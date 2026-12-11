@@ -589,6 +589,21 @@ void main() {
       expect(_total(figures), 16);
     });
 
+    test('after a meanwhile it stays custom (agent\'s call)', () async {
+      // Not corpus wording. A container's count is its parts'.
+      final figures = await _import({
+        'A1': [
+          '(8) Partner balance while men cross by left',
+          '(0) Form facing star',
+          '(8) Balance facing star',
+        ],
+      });
+      expect(figures.first.isContainer, isTrue);
+      expect(figures.first.note, isNull);
+      expect(figures[1].isCustom, isTrue);
+      expect(_total(figures), 16);
+    });
+
     test('after an either-or figure it stays custom', () async {
       // Not corpus wording.
       final figures = await _import({

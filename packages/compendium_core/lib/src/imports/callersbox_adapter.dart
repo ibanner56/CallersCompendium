@@ -454,12 +454,10 @@ class CallersBoxAdapter implements SourceAdapter {
         !_isEitherOr(next.first, eitherOrFigures);
   }
 
-  /// Whether [f] is read from an either-or line: recorded in
-  /// [eitherOrFigures], or a custom figure whose text has a top-level `//`.
+  /// Whether [f] is read from an either-or line, custom or not
+  /// ([_parseFigureLine] records every figure of one in [eitherOrFigures]).
   static bool _isEitherOr(Figure f, Set<Figure> eitherOrFigures) =>
-      eitherOrFigures.contains(f) ||
-      (f.isCustom &&
-          hasTopLevelSeparator(f.params['text'] as String? ?? '', '//'));
+      eitherOrFigures.contains(f);
 
   /// A short wave formed at the end of one phrase (`Partner seesaw 1 & 1/4;
   /// form wave of four`) and balanced and slid at the start of the next
