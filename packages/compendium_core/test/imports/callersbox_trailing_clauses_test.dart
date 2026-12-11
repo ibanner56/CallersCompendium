@@ -582,6 +582,30 @@ void main() {
       expect(p.recheck!.isCustom, isTrue);
     });
 
+    // ContraDB reads these as the first move with `// …` as its note; the
+    // Caller's Box reading, which keeps the hand and the subject, must win
+    // on every path.
+    for (final (id, line) in const [
+      ('17541', "Ones balance (RH) // Ones box the gnat (dancer's choice)"),
+      ('180', "Women swing // Men swing (caller's choice)"),
+      ('4389', 'Neighbors turn alone // Partners turn as couples'),
+      ('Not corpus wording', 'Turn alone // Turn as couples'),
+    ]) {
+      test('dance $id: "$line" reads as import does on every path', () {
+        final imported = parseFigureLines(
+          scrubFigureText(line),
+          beats: 4,
+          frontEnd: tcbFigureFrontEnd,
+        );
+        expect(imported.single.isCustom, isFalse);
+        expect(imported.single.note, startsWith('or '));
+        final p = _paths(line, 4);
+        expect(p.csv, imported);
+        expect(p.typed, imported);
+        expect(p.recheck, imported.single);
+      });
+    }
+
     test('Re-check upgrades a stored custom either-or line', () {
       final stored = Figure(
         move: 'custom',
