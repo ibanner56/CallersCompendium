@@ -1120,19 +1120,6 @@ Figure? fallBackLongWaveFromDoublePipe(
   required String Function(String)? scrub,
   required FigureFrontEnd frontEnd,
 }) {
-  if (_eitherOrSpansClauses(rawText, frontEnd)) {
-    return runZoned(
-      () => fallBackLongWaveFromDoublePipe(
-        rawText,
-        beats: beats,
-        progression: progression,
-        taxonomy: taxonomy,
-        scrub: scrub,
-        frontEnd: frontEnd,
-      ),
-      zoneValues: {_eitherOrOffKey: true},
-    );
-  }
   final sides = _splitTopLevel(rawText, '||');
   if (sides.length != 2 || sides.any((side) => side.isEmpty)) return null;
   final scrubFn = scrub ?? scrubFigureText;

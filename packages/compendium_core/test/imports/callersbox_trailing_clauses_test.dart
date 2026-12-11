@@ -352,6 +352,15 @@ void main() {
       }
     });
 
+    test('a `//` in a modifier\'s part keeps the line custom', () {
+      // Not corpus wording.
+      const line =
+          'Long lines forward and back while partner roll away // Neighbor '
+          'roll away';
+      _expectCustom(line);
+      expect(_paths(line, 8).recheck!.isCustom, isTrue);
+    });
+
     test('a three-line fold takes no either-or line (agent\'s call)', () async {
       // Not corpus wording: the meltdown set-up and shoulder round would fold
       // into the swing, which is one choice of two.
