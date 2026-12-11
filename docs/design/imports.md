@@ -11,11 +11,11 @@
 
 - [Pipeline](#pipeline) — 21 lines
 - [Author resolution (resolve-or-create seam)](#author-resolution-resolve-or-create-seam) — 404 lines
-- [Sources](#sources) — 3770 lines
+- [Sources](#sources) — 3783 lines
   - [1. CallersBox — by link (primary)](#1-callersbox--by-link-primary) — 211 lines
   - [2. Caller's Companion migration (6.5)](#2-callers-companion-migration-65) — 433 lines
   - [3. ContraDB (6.4)](#3-contradb-64) — 47 lines
-  - [Pass-list shorthands: grand right and left, weave the ring and weave the line (#295)](#pass-list-shorthands-grand-right-and-left-weave-the-ring-and-weave-the-line-295) — 355 lines
+  - [Pass-list shorthands: grand right and left, weave the ring and weave the line (#295)](#pass-list-shorthands-grand-right-and-left-weave-the-ring-and-weave-the-line-295) — 368 lines
   - [4. Generic JSON (6.6)](#4-generic-json-66) — 117 lines
   - [Signed published collections (#862)](#signed-published-collections-862) — 49 lines
   - [5. A list of titles (#823)](#5-a-list-of-titles-823) — 99 lines
@@ -1223,17 +1223,22 @@ custom.
   the **singular** `parseFigureLineFanOut`, whose Caller's Box attempt now
   tries both readers too *(agent's call, accepted by the session,
   2026-12-11)*: a grand right and left or weave the ring is one sequence, so
-  Re-check upgrades a stored custom of it, with three limits that keep it to
+  Re-check upgrades a stored custom of it, with four limits that keep it to
   what import reads. A grand right and left of more than four passes is
   several figures, which the singular path cannot return, so it stays custom
   there. A grand right and left or weave the ring that is one side of a
   meanwhile (dance 1834, `Square through 4 (PR;NL;PR;NL) || Grand right and
-  left (PR;C3L;C2R;C1L)`) stays custom, as import leaves it: a side is read
-  one figure at a time, and its beats are the container's, so no even split
-  was checked. And a stray top-level `;` (`Grand right and left (N1R;N2L);`)
-  keeps the line custom on every path, as `parseFigureLines`' split does.
-  Re-check does not see the phrase, so it neither rebalances a 10-count line
-  nor checks the phrase fit below.
+  left (PR;C3L;C2R;C1L)`) or one part of a modifier stays custom, as import
+  leaves it: a side is read one figure at a time, and its beats are the
+  container's, so no even split was checked. A stray top-level `;` (`Grand
+  right and left (N1R;N2L);`) keeps the line custom on every path, as
+  `parseFigureLines`' split does. And the sequence must fit the phrase it
+  starts in, checked as below against the dance's phrase structure from
+  where the figure starts; a stored line with no phrase structure to check
+  against stays custom *(agent's call, 2026-12-11: the fail-safe; the app's
+  Re-check always passes the dance's own)*. Re-check does not rebalance a
+  10-count line: it reads one stored figure at a time, not the phrase entry
+  with its 6-count partner, so the line stays custom there.
 - **Trailing clauses wait.** `Grand right and left (R;L;R;L); face across`
   and the like stay custom; reading the trailer as a note is left to a later
   batch *(agent's call, accepted by the session, 2026-12-11)*.
@@ -1281,7 +1286,8 @@ custom.
   one corpus line hit the decline (`(8) Grand right and left (N0L;N1R;N2L)`);
   since the mixer partner codes mapped (taxonomy v24), the common
   `(10) Grand right and left (P1R;P2L;P3R;P4L)` hits it too. On a line of its
-  own (typed entry, CSV import, Re-check, which have no phrase) it stays
+  own (typed entry, CSV import, Re-check, which read one line, not its
+  phrase entry) it stays
   custom.
 - **A 10-count, four-pass grand right and left in its phrase.** The
   maintainer's ruling, 2026-12-11: "Read them as 2 beats each and hand the
@@ -1309,8 +1315,15 @@ custom.
   not hold a longer one. One that does not fit becomes, for a plain grand
   right and left, the flat run it read as before 2026-12-11; for anything
   else (a weave the ring, or a grand right and left with a note or hand-only
-  codes, read only since then), the custom line it was. Typed entry and CSV
-  import have no phrase structure, and do not check.
+  codes, read only since then), the custom line it was. A child of a
+  compound (`(16) Mixer:` over `(12) Grand right and left (…)`) is never one
+  of these sequences, since nothing there knows where it starts: a plain
+  grand right and left child is its flat run, and any other keeps the block
+  on its custom fallback *(agent's call, 2026-12-11: the corpus writes no such
+  child)*. Re-check makes the same check (above). Typed entry and CSV import
+  have no phrase structure, and do not check. So no grand right and left or
+  weave the ring sequence the importer or Re-check makes is longer than the
+  phrase it starts in.
 - **Shorthand preserved.** The sequence's title is `Grand right and left`, and
   a titled container's canonical line opens with its title, so the
   caller-meaningful name stays searchable. A flat run of more than four passes
