@@ -337,7 +337,11 @@ void main() {
 
     test('a `//` beside a `while` keeps the line custom', () {
       // Not corpus wording.
-      _expectCustom('Partner balance while men cross by left // Swing', 4);
+      const line = 'Partner balance while men cross by left // Swing';
+      _expectCustom(line, 4);
+      final p = _paths(line, 4);
+      expect(p.csv.single.isCustom, isTrue);
+      expect(p.recheck!.isCustom, isTrue);
     });
 
     test('a three-line fold takes no either-or line (agent\'s call)', () async {
