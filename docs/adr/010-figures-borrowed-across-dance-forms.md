@@ -1,11 +1,11 @@
 # ADR-010: Figures borrowed across dance forms
 
-- **Status**: Proposed (11 December 2026). If accepted, it revises two
-  rulings of the maintainer for contra and English dances: ADR-006 §12.2
-  S1, that the figure editor offers only the dance's own form's figures
-  (stated for squares in ADR-007 §3 and §5.1), and the ruling of
-  24 November 2026 recorded in ADR-007 §12.3, that text is not read into
-  figures of another form's taxonomy.
+- **Status**: Proposed (11 December 2026). If accepted, it revises, for
+  contra and English dances, ADR-006 §12.2 S1 (the figure editor offers
+  only the dance's own form's figures; stated for squares in ADR-007 §3 and
+  §5.1). It also departs from the maintainer's ruling of 24 November 2026
+  (ADR-007 §12.3), which was made about squares and which this record reads
+  as covering every form (open question 1).
 - **Roadmap item**: "ECD and Squares support" (Later milestones in
   [ROADMAP.md](../ROADMAP.md))
 - **Deciders**: Maintainers
@@ -18,8 +18,7 @@ Each part says who made it:
   gave on 11 December 2026, in the request that commissioned this record.
 - **Author's proposal** marks a choice the author of this record made, with
   the alternative it rejected. The maintainer reviews these in the pull
-  request. A proposal that needs a ruling revised says which open question
-  decides it.
+  request. A proposal that depends on an open question says which.
 - **Open question** marks a choice left to the maintainer; §7 lists them,
   each with the author's recommendation.
 
@@ -42,17 +41,20 @@ built, English dances from ECDDB may hold contra figures in the same way.
   `TaxonomyRegistry.anyForm` resolves a stored ID of any form. An ECD dance
   already holds contra moves: those saved before ECD had a taxonomy
   (ADR-006 §12.1 F5).
-- **A dance is edited with its own form's taxonomy laid over contra's**
-  (`TaxonomyRegistry.forForm`; the dance editor's `taxonomy`). A contra
-  dance is edited with contra's alone, which does not know an `ecd_` ID: the
-  editor shows such a figure read-only, as an unknown move. The dance's
-  taxonomy supplies the picker's choices, a new row's parameters and
-  defaults, and the check of required parameters that holds back a save.
+- **A dance is edited and shown with its own form's taxonomy laid over
+  contra's** (`TaxonomyRegistry.forForm`; the dance editor's `taxonomy`).
+  A contra dance uses contra's alone, which does not know an `ecd_` ID: the
+  editor shows such a figure read-only, as an unknown move, and screens
+  such as the repertoire show its raw ID. The dance's taxonomy supplies the
+  picker's choices, a new row's parameters and defaults, and the check of
+  required parameters that holds back a save. The repository, programs and
+  sync resolve figures through `anyForm`.
 - **The picker offers only the dance's own figures** (ADR-006 §12.2 S1;
   `_offeredInForm` in `move_autocomplete.dart`). A figure of another form
   that a dance already holds is kept and shown, but not offered again. The
-  picker matches what is typed anywhere in a figure's name, dialect name,
-  ID or search keywords.
+  picker lists nothing until something is typed, then matches it anywhere
+  in a figure's name, dialect name, ID or search keywords, and puts an exact
+  match first.
 - **Typed text is not read into another form's figures.** The maintainer
   ruled on 24 November 2026: "we should not parse out figures from the
   wrong taxonomy - we need to match the selected dance type" (ADR-007
@@ -63,16 +65,20 @@ built, English dances from ECDDB may hold contra figures in the same way.
   whose imports still read their lines as contra figures (ADR-007 §12.3,
   [imports.md](../design/imports.md)).
 - **The editor warns about another form's figures** (`other_form_figures`
-  in `dance_editor_controller.dart`): "This dance is Contra, but 2 figures
-  are from English (ECD). They are kept as they are, but the figure picker
-  offers only Contra figures." It treats them as leftovers of a change of
-  form or an import.
-- **Some figures are defined in more than one taxonomy.** `box_the_gnat`,
-  `mad_robin`, `petronella`, `poussette`, `star` and `circle` are both
-  contra and ECD moves, but not all of them are the same figure. "Convert
-  English dances" (below) leaves a contra Mad Robin or poussette as it is,
-  because its `who` names a different group in each form, and a contra
-  petronella, which includes the balance
+  in `dance_editor_controller.dart`): one warning per dance, counting the
+  figures of the most frequent other form: "This dance is Contra, but 2
+  figures are from English (ECD). They are kept as they are, but the figure
+  picker offers only Contra figures." It treats them as leftovers of a
+  change of form or an import. The combination editor refuses to save a
+  combination that holds another form's figures.
+- **Many figures are defined in both contra's and ECD's taxonomy**, with
+  the same display name or ID stem: among them `circle`, `star`, `swing`,
+  `balance`, `chain`, `promenade`, `box_the_gnat`, `mad_robin` and
+  `poussette`. Not all of them are the same figure. "Convert English
+  dances" (below) leaves a contra hey, circular hey, Mad Robin, poussette or
+  form long waves as it is, because its `who` names a different group in
+  each form; a contra petronella, which includes the balance; and form
+  short waves, whose centre and sides the English short wave does not show
   ([imports.md](../design/imports.md)). A pull request that changes a figure
   gets an advisory listing its namesakes in the other taxonomies
   (`tools/ci/report_figure_namesakes.py`; "Namesakes across dance forms" in
@@ -81,10 +87,11 @@ built, English dances from ECDDB may hold contra figures in the same way.
 - **Figures with different names can also be the same figure.** The twin
   table of "Convert English dances" (`_twins` in `ecd_migration.dart`) maps
   contra's allemande to ECD's hand turn, its do si do and see saw both to
-  back to back, and its right left through to right and left through. It
-  maps one way, contra to ECD. Other pairs are related but named apart with
-  no mapping, such as contra's "figure 8" and ECD's "figure eight", and
-  ADR-007 §5.1 already notes that the namesake report misses pairs like
+  back to back, and its right left through to right and left through, as
+  well as same-named pairs such as circle and star. It maps one way, contra
+  to ECD, keyed by the contra figure. Other pairs are related but named
+  apart with no mapping, such as contra's "figure 8" and ECD's "figure
+  eight"; ADR-007 §5.1 notes that the namesake report misses pairs like
   these.
 - **Two mechanisms move figures from one definition to another.**
   "Switch to the app's figure" moves the uses of a user's own figure onto a
@@ -116,16 +123,21 @@ another that:
 - **Borrowed figure**: a figure in a dance whose form is not the figure's
   home form.
 - **Names compare** as glossary names do (`normalizeGlossaryName`:
-  trimmed, lower case, single spaces), over a figure's display name, its
-  dialect name and its search keywords.
-- **Counterpart**: a figure of the dance's own form, shipped or the user's
-  own, that stands for another form's figure. It is one of:
+  trimmed, lower case, single spaces).
+- **Counterpart**: a shipped figure of the dance's own form that stands for
+  another form's figure. It is one of:
   - a **namesake**, whose display name or ID stem (the ID after the form's
-    prefix) compares equal;
-  - a **declared twin** (§4.6), whatever its name;
-  - a **listed pair**: a pair the taxonomy lists as related without a
-    mapping, such as contra's figure 8 and ECD's figure eight, or contra's
-    hey and ECD's heys (§4.6).
+    prefix) compares equal to the other figure's. Search keywords and
+    dialect names do not count, so shadowing does not depend on a keyword
+    list or on the user's dialect.
+  - a **twin** (§4.6): a figure declared as a copy of the other, whatever
+    its name. A twin is a counterpart only in dances of its own form: ECD's
+    hand turn shadows contra's allemande in English dances, but contra's
+    allemande does not shadow ECD's hand turn in contra dances.
+  - a **listed pair** (§4.6): two related figures with different names and
+    no mapping, such as contra's figure 8 and ECD's figure eight, or
+    contra's hey and ECD's hey for four. Each shadows the other.
+  Whether the user's own figures can be counterparts is open question 5.
 - **Shadowed**: a figure of another form is shadowed in a dance when the
   dance's own form has a counterpart for it.
 
@@ -133,13 +145,13 @@ another that:
 
 *Author's proposal, contingent on open question 1.* A contra dance may hold
 English figures, and an English dance contra figures. A borrowed figure is
-stored under its home ID and edited and checked with its home form's
-taxonomy, as it would be in a dance of its own form. The editor offers
-another form's figure only where the dance's own form has no counterpart
-for it, and adds no control for it. When a later taxonomy version copies a
-figure into another form, it declares the copy as a twin; the borrowed
-figure is then shadowed for new entry, and existing uses switch to the copy
-when the caller chooses.
+stored under its home ID, and edited, checked and shown with its home
+form's taxonomy, as it would be in a dance of its own form. The editor
+offers another form's figure only where the dance's own form has no
+counterpart for it, and adds no control for it. When a later taxonomy
+version copies a figure into another form, it declares the copy as a twin;
+the borrowed figure is then shadowed for new entry, and existing uses
+switch to the copy when the caller chooses.
 
 ## 4. The parts of the decision
 
@@ -149,7 +161,8 @@ when the caller chooses.
 contra dance) and its home form's parameter values. Nothing is added to a
 stored figure or a dance: the prefix already names the home form. There is
 no new field to classify in the privacy registry and no change to the
-stored or synced format.
+stored or synced format. The twin and pair declarations of §4.6 are
+shipped taxonomy data, not stored data (open question 7).
 
 The prefix does not say whether a figure was borrowed on purpose or left
 over from a change of form or an import. This record does not record that.
@@ -173,32 +186,33 @@ taxonomy shows an `ecd_` figure as an unknown move.
 
 ### 4.2 Which taxonomy does what
 
-*Author's proposal.*
+*Author's proposal, contingent on open question 1.*
 
 | Use | Taxonomy |
 | --- | --- |
 | The picker's own-form choices, reading typed text | the dance's form's (`forForm`), as today |
 | The picker's other-form choices | the other form's own taxonomy, under §4.3 |
 | A row's parameters, defaults and required parameters, and the check of a stored figure | the figure's home form's (resolved through `anyForm`) |
+| Showing a figure anywhere (the dance, the repertoire, print, perform, figure titles) | the figure's home form's (resolved through `anyForm`); which dialect words it is open question 3 |
 | Checks of the dance as a whole (beats, phrases, a square's sequence span) | the dance's form's, as today |
 
 ### 4.3 The figure picker
 
 *Author's proposal, contingent on open question 1.*
 
-- With nothing typed, the picker lists the dance's own figures, as today.
 - As the user types, the dance's own figures that match are listed first,
-  as today.
-- Another form's figure is listed after them only when it is not shadowed
-  and either one of its names compares equal to what is typed (§2), or
-  nothing of the dance's own form, shipped or the user's own, matches what
-  is typed. So typing "turn" in a contra dance lists contra's figures and
-  no English ones, and typing "siding" or "turn single" lists ECD's.
+  as today, an exact match first among them.
+- Another form's figure is listed after all of the dance's own, even when
+  it matches exactly, and only when it is not shadowed and either its
+  display name compares equal to what is typed, or nothing of the dance's
+  own form, shipped or the user's own, matches what is typed. So typing
+  "turn" in a contra dance lists contra's figures and no English ones, and
+  typing "siding" or "turn single" lists ECD's.
 - Each other-form figure is always labelled with its form ("siding ·
-  English (ECD)"). This is a new rule for the dance editor's picker:
-  `moveLabelWithForm`, which search, the By phrase panel and the perform
-  swap sheet share, labels a figure only when it is named like one of the
-  taxonomy's own, and stays as it is.
+  English (ECD)"). This needs a new mode of `moveLabelWithForm`, which the
+  picker shares with search, the By phrase panel and the perform swap
+  sheet; today it labels a figure only when it is named like one of the
+  taxonomy's own, and the other surfaces keep that behaviour.
 - No switch, setting or field is added.
 
 *Rejected:* listing every other-form figure that matches as a substring.
@@ -210,67 +224,80 @@ must find and understand before borrowing a figure.
 
 ### 4.4 Reading text
 
-*Author's proposal, contingent on open questions 1 and 6.* This reverses the
-ruling of 24 November 2026 for figures that are not shadowed, between
-contra and English dances.
+This departs from the ruling of 24 November 2026 for figures that are not
+shadowed, between contra and English dances.
 
-- A line is read with the dance's own form's grammar first, as today. When
-  that reads it, nothing changes.
-- When it does not, **free-text entry** tries the other form's grammar. A
-  reading is accepted only when the whole line reads as figures of that
-  form, none of them shadowed. Otherwise the line stays an unrecognized
-  figure, as today. The user sees the result as they type, labelled with
-  its form.
-- **Importers and the re-read of unrecognized lines** do not fall back to
-  the other form's grammar until a measurement shows what it would read
-  (open question 6). Every Caller's Box and ContraDB dance imports as a
-  contra dance, so a fallback there would run the ECD grammar over every
-  line contra's grammar misses, and figures such as ECD's cross, lead, fall
-  back and arch have no contra counterpart to shadow them.
+- *Author's proposal, contingent on open question 1.* A line is read with
+  the dance's own form's grammar first, as today; when that reads it,
+  nothing changes. When it does not, **free-text entry** tries the other
+  form's grammar. A reading is accepted only when the whole line reads as
+  figures of that form, none of them shadowed. Otherwise the line stays an
+  unrecognized figure, as today. The user sees the result as they type,
+  labelled with its form.
+- *Author's proposal, contingent on open question 6.* **Importers and the
+  re-read of unrecognized lines** do not fall back to the other form's
+  grammar until a measurement shows what it would read. Every Caller's Box
+  and ContraDB dance imports as a contra dance, so a fallback there would
+  run the ECD grammar over every line contra's grammar misses, and figures
+  such as ECD's cross, lead, fall back and arch have no contra counterpart
+  to shadow them.
 
-### 4.5 The warning
+### 4.5 What the editor says about borrowed figures
 
-*Author's proposal.* For contra and English dances, the
-`other_form_figures` warning is replaced:
+*Author's proposal, contingent on open question 1.* In contra and English
+dances, each borrowed figure falls in exactly one of these cases, taken in
+this order:
 
-- A borrowed figure that is not shadowed carries its form's label on its
-  row and nothing more.
-- A borrowed figure with a declared twin in the dance's own form keeps a
-  notice that names the twin and offers to switch to it, with the twin's
-  mapping (§4.6). Today that is a contra figure in an English dance, whose
-  switch is "Convert English dances" for the one dance.
-- Any other shadowed figure, by a namesake or a listed pair (a contra Mad
-  Robin in an English dance), keeps today's warning, and no switch is
-  offered: there is no mapping to switch it by.
+1. **A square call** (`sq_`) in a contra or English dance: out of scope
+   (§4.7), and counted by the dance's warning as today.
+2. **A twin in the dance's own form whose mapping carries every value the
+   figure holds**: the row names the twin and offers to switch to it
+   (§4.6). Today that is a contra figure in an English dance, whose switch
+   is "Convert English dances" for the one dance. A twin takes precedence
+   over a namesake: a contra circle in an English dance is this case.
+3. **Any other shadowed figure**, by a twin whose mapping cannot carry the
+   figure's values, a namesake or a listed pair (a contra Mad Robin in an
+   English dance): counted by the dance's warning, and no switch is
+   offered, since there is no mapping that carries it.
+4. **Not shadowed**: the row carries its form's label and nothing more.
+   "Convert English dances" may still propose converting such a contra
+   figure, if the ECD grammar reads its words (§4.6, point 5).
 
-Square dances keep today's warning unchanged (§4.7).
+The dance's one warning keeps its place but counts only cases 1 and 3, and
+its wording changes, since the picker no longer offers only the dance's own
+figures: it says that the figures have a figure of the dance's own form
+standing for them, or are square calls. Square dances keep today's warning
+and wording unchanged (§4.7). The row labels and the switch offer of case 2
+are new to the editor.
 
 ### 4.6 Twins and listed pairs: copying a figure into a taxonomy
 
 *Author's proposal*, for R3 and R4.
 
-**A twin is declared by the figure that copies, and maps one way:** from
-the copied figure (the source) to the copy (the target). A source has at
-most one target; a target may have several sources, as ECD's back to back
-has contra's do si do and see saw. A twin shadows its source in dances of
-the target's form only. When contra gains a set modelled on `ecd_set`:
+**A twin is declared by the copy (the target), which names the figures it
+copies (its sources)** and maps each source's parameters and values to its
+own. A target may have several sources, as ECD's back to back has contra's
+do si do and see saw; a source has at most one target in each other form,
+which a test over the shipped declarations checks. `_twins` in
+`ecd_migration.dart` is the same information keyed the other way, and
+becomes the declarations of ECD's targets. When contra gains a set
+modelled on `ecd_set`:
 
-1. **Contra's set declares its twin**: `ecd_set`, and for each of that
-   figure's parameters and values, the parameter and value it becomes.
-   This generalizes `_twins` in `ecd_migration.dart`, which is a table of
-   twins from contra to ECD already declared. The declaration is shipped
-   taxonomy data, so the mapping is the taxonomy author's, not the user's.
+1. **Contra's set names `ecd_set` as its source**, with the mapping of its
+   parameters and values. The declaration is shipped taxonomy data (open
+   question 7), so the mapping is the taxonomy author's, not the user's.
 2. **From that version on, `ecd_set` is shadowed in contra dances**: the
    picker and free-text entry find contra's set (§4.3, §4.4). Nothing
    stored changes.
-3. **A structured search for the target also finds its sources**, so a
-   "Has figure" search for contra's set also finds the contra dances that
-   still hold `ecd_set`. Search for a source does not find the target or
-   the target's other sources. Because the existing table counts, a search
-   for ECD's back to back would also start finding the English dances that
-   still hold a contra do si do or see saw. A program's matrix keeps one
-   column per stored ID until the uses are switched, as it keeps `circle`
-   and `ecd_circle` apart today.
+3. **A structured search for the target also finds its sources in dances
+   of the target's form**, so a "Has figure" search for contra's set also
+   finds the contra dances that still hold `ecd_set`, and not English
+   dances. A search for a source does not find the target. Applying this to
+   the existing table would widen today's searches for ECD figures, such
+   as back to back finding English dances that hold a contra do si do; that
+   is open question 8. A program's matrix keeps one column per stored ID
+   until the uses are switched, as it keeps `circle` and `ecd_circle` apart
+   today.
 4. **Existing uses switch when the caller chooses**, for one dance or for
    all, as "Convert English dances" and "Switch to the app's figure" work
    today. A use with a value the mapping cannot carry stays as it is, as
@@ -281,11 +308,10 @@ the target's form only. When contra gains a set modelled on `ecd_set`:
    leaves the figure as it is.
 
 **A listed pair** names two related figures of different forms with no
-mapping: contra's figure 8 and ECD's figure eight, contra's hey and ECD's
-hey for three and hey for four. It shadows in both directions, so neither
-is offered in a dance of the other's form. It extends the extra pairs
-ADR-007 §5.1 already proposes for the namesake report, and the two should
-be one list.
+mapping: contra's figure 8 and ECD's figure eight, and contra's hey and
+ECD's hey for four. It shadows in both directions. The pairs live with the
+taxonomies in `compendium_core`, and the namesake report reads them, which
+gives it the extra pairs ADR-007 §5.1 asks for.
 
 This is the path a user's own figure takes when the taxonomy adds one with
 its name: a shipped figure takes over, and uses move to it with a mapping.
@@ -294,10 +320,10 @@ Here the mapping ships with the taxonomy.
 ### 4.7 Scope of the first implementation
 
 *Author's proposal:* contra figures in English dances, and English figures
-in contra dances. Squares follow once their imports read square lines with
-the square grammar; today a square imported from text reads as contra
-figures (ADR-007 §12.3), and quiet labels on those figures would hide that
-gap. See open question 4.
+in contra dances. Square calls are not offered in either, and squares
+follow once their imports read square lines with the square grammar;
+today a square imported from text reads as contra figures (ADR-007 §12.3),
+and quiet labels on those figures would hide that gap. See open question 4.
 
 ## 5. Rationale
 
@@ -329,12 +355,11 @@ suggestion, and a mapping that moves uses from one figure to another.
   (`dialect_editor_screen.dart`), so a borrowed figure cannot be given a
   name in the borrowing form's dialect.
 - **A counterpart hides the other form's figure.** Where two forms' figures
-  are namesakes or a listed pair but differ (a Mad Robin), a dance gets
-  its own form's figure from the picker and from free-text entry. A caller
-  who means the other form's can only enter it as an unrecognized figure.
-  This keeps, for counterparts, the protection the ruling of 24 November
-  2026 wanted.
-- **Searching for an existing twin target widens** (§4.6, point 3).
+  are namesakes or a listed pair but differ (a Mad Robin), a dance gets its
+  own form's figure from the picker and from free-text entry. A caller who
+  means the other form's can only enter it as an unrecognized figure. In
+  the author's reading, this keeps for counterparts what the ruling of
+  24 November 2026 protects.
 - **Each twin is work for the taxonomy author:** a mapping for every
   parameter and value. A figure whose parameters do not map is not a copy,
   and gets a listed pair or a name of its own instead.
@@ -348,10 +373,11 @@ suggestion, and a mapping that moves uses from one figure to another.
 
 ## 7. Open questions
 
-1. **Revise the two rulings.** Let the picker (§4.3) and free-text entry
-   (§4.4) reach another form's figures that are not shadowed, between
-   contra and English dances, revising ADR-006 §12.2 S1 and the ruling of
-   24 November 2026 (ADR-007 §12.3)? *Recommendation: yes.*
+1. **Borrowing between contra and English.** Let a contra dance hold
+   English figures and an English dance contra figures, offered by the
+   picker (§4.3) and read by free-text entry (§4.4) where not shadowed?
+   This revises ADR-006 §12.2 S1 and departs from the ruling of
+   24 November 2026 (ADR-007 §12.3). *Recommendation: yes.*
 2. **Switching to a twin.** When a mapping carries every value a use holds,
    switch it without asking, or always leave it to the caller?
    *Recommendation: leave it to the caller,* as F5 does: the borrowed
@@ -368,9 +394,11 @@ suggestion, and a mapping that moves uses from one figure to another.
    imports use the square grammar? *Recommendation: yes.*
 5. **The user's own figures and combinations.** May a figure or
    combination of the user's own, made for one form, be used in a dance of
-   another under the same rule; and may "Switch to the app's figure" target
+   another (the combination editor refuses one today); can the user's own
+   figure be a counterpart; and may "Switch to the app's figure" target
    another form's figure? *Recommendation: defer* until borrowing shipped
-   figures has been used.
+   figures has been used. Meanwhile the user's own figures count only as
+   matches in §4.3.
 6. **Importers and the re-read.** Should imports and "Re-check
    unrecognized figures" fall back to the other form's grammar?
    *Recommendation: decide after measuring.* Run the ECD grammar over the
@@ -379,6 +407,17 @@ suggestion, and a mapping that moves uses from one figure to another.
    figures here. Allow the fallback only if the sample reads as English
    figures a caller would accept, and only for the figures it reads
    correctly.
+7. **Declarations in the taxonomy.** Twins and listed pairs become shipped
+   taxonomy data: a field of a figure's definition naming its sources with
+   their mappings, and a list of pairs, each added in a taxonomy version.
+   *Recommendation: yes,* in the version that adds the copy, as other
+   additions are; the existing twin table moves into ECD's definitions
+   without a version change of its own.
+8. **Search across existing twins.** Should a structured search for an
+   existing twin target, such as ECD's back to back or hand turn, also find
+   English dances that still hold its contra sources? *Recommendation: yes,*
+   since those dances mean the same figure, and say so in the release
+   notes.
 
 ## 8. Revisit triggers
 
