@@ -394,6 +394,9 @@ final RegExp _tcbCommaShiftRe = RegExp(
 ///   all-or-nothing rule above, discard the formation clause with it). The fold
 ///   consumes both clauses and preserves the pair's beats budget; a bare
 ///   `walk forward` with no foldable follower still degrades to custom.
+/// - **A centre wave with no subject takes the clause before it's (Caller's
+///   Box only).** `Men allemande left 1 & 3/4; form long wave in center` is
+///   the men's wave; see [_tcbCentreWaveTakesSubject].
 List<Figure> parseFigureLines(
   String rawText, {
   int beats = 0,
@@ -554,6 +557,9 @@ List<Figure> parseFigureLines(
   // takes this path).
   final noteFallbackReachable = clauses.length <= _maxNoteFallbackClauses;
   final declined = <_DeclinedClause>[];
+  // The clause the last figure in `parsed` came from, for
+  // [_tcbCentreWaveTakesSubject].
+  var lastFigureClause = -1;
   for (var i = 0; i < clauses.length; i++) {
     // Option A beats distribution: the source's combined total rides on the
     // first clause; every later clause is parsed beats-absent (then, for an
@@ -584,6 +590,7 @@ List<Figure> parseFigureLines(
       if (folded != null) {
         parsed.addAll(folded);
         i++; // both clauses consumed
+        lastFigureClause = i;
         continue;
       }
     }
@@ -609,7 +616,14 @@ List<Figure> parseFigureLines(
       // clauses for one).
       declined.add(_DeclinedClause(i, parsed.length - 1));
     } else {
-      parsed.add(f);
+      parsed.add(
+        identical(frontEnd, tcbFigureFrontEnd) &&
+                parsed.isNotEmpty &&
+                lastFigureClause == i - 1
+            ? _tcbCentreWaveTakesSubject(f, parsed.last)
+            : f,
+      );
+      lastFigureClause = i;
     }
   }
   _moveTurnAloneWithNotes(parsed, declined);
@@ -621,6 +635,69 @@ List<Figure> parseFigureLines(
       ? _laterClausesShareLineCount(split, beats, taxonomy)
       : split;
 }
+
+/// The Caller's Box's `Men allemande left 1 & 3/4; form long wave in center`
+/// (dance 135): a centre wave whose clause names no dancers, straight after a
+/// clause whose subject is one role or couple, is that subject's wave, when
+/// that clause is an allemande or a do si do ([_centreWaveTurningMoves]). The
+/// dancers who turned in the centre are the ones who form the wave there, so
+/// [wave] takes [previous]'s role as `who` and its subject is no longer
+/// assumed. After any other move (`Ones swing; form long wave in center`)
+/// the wave keeps its default *(agent's call, 2026-12-11: the corpus
+/// has this wording only after an allemande, a do si do or a walk forward,
+/// and a swing or a chain does not leave its dancers in the centre; the
+/// alternative, any move with a role subject, was rejected)*. Without it the wave keeps the move's default, `role2s`, and the
+/// men's balance on the next line disagrees with it and stays text. *(Agent's
+/// call, 2026-12-10: the alternative was leaving the default, which gives the
+/// wave to the other role.)*
+///
+/// The subjects carried are [_centreWaveSubjects]: `role1s`, `role2s`,
+/// `ones` and `twos` as they are, and `N2 men` (`nextRole1s`) as `role1s`.
+/// The maintainer's ruling, 2026-12-11: "N2 men is the Callers Box wording
+/// for next role1s. Yes, the long wave goes to the role1s." `N2 women`
+/// (`nextRole2s`) as `role2s` is the same reading *(agent's call, not
+/// ruled)*. Any other subject (`partners`) is not carried. A wave clause that
+/// states its own subject (`…; men form long wave in center`) keeps it, and
+/// the caller passes only the figure of the clause straight before the
+/// wave's, so a clause kept as a note between the two (`…; face out; form
+/// long wave in center`) stops it. A `walk forward` clause gives its subject
+/// to the wave through [_walkForwardIntoFormation] instead.
+///
+/// Caller's Box front end only, which every reader that splits a line and
+/// tries every front end (`parseFigureLinesFanOut`) also reaches: typing a
+/// figure, call shorthands, CSV import, Caller's Companion import, and the
+/// plain-text export's check that joined figures read back *(agent's call,
+/// 2026-12-11: the wording means the same wave wherever it is read)*. Re-check does not: it reads one line whole
+/// (`parseFigureLineFanOut`), never `;`-splitting it, so this reading never
+/// runs there.
+Figure _tcbCentreWaveTakesSubject(Figure wave, Figure previous) {
+  if (wave.move != 'form_a_long_wave' || wave.params.containsKey('who')) {
+    return wave;
+  }
+  if (previous.isCustom) return wave;
+  if (!_centreWaveTurningMoves.contains(previous.move)) return wave;
+  final who = _centreWaveSubjects[previous.params['who']];
+  if (who == null) return wave;
+  return wave.copyWith(
+    params: {...wave.params, 'who': who},
+    assumedSubject: false,
+  );
+}
+
+/// The moves after which [_tcbCentreWaveTakesSubject] gives a centre wave the
+/// clause's subject: the ones that leave their dancers in the centre.
+const Set<String> _centreWaveTurningMoves = {'allemande', 'do_si_do'};
+
+/// The subjects [_tcbCentreWaveTakesSubject] carries onto a centre wave, and
+/// the role each gives it.
+const Map<String, String> _centreWaveSubjects = {
+  'role1s': 'role1s',
+  'role2s': 'role2s',
+  'ones': 'ones',
+  'twos': 'twos',
+  'nextRole1s': 'role1s',
+  'nextRole2s': 'role2s',
+};
 
 /// Stores an explicit `beats: 0` on every figure after the first of a `;`
 /// line that states a count ([lineBeats] > 0) and leaves the count out, so a
