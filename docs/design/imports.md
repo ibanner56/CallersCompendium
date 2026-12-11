@@ -647,6 +647,16 @@ such a unit and reads it in one of three ways, in order:
   emitted half-structured (e.g. `(12) Grand partner flutterwheel:`, whose
   `(4) Women star right ½` child does not structure, stays whole-custom).
 
+**A parent that reads only by a T6 batch D note** (`Modified right and left
+through with partner:`, `As threesomes, right and left through with
+partners:`) is a known parent only when its children do not all structure:
+then the move, with `modified` (or the prefix) and the decomposition as its
+note, replaces the whole-custom fallback above. When every child structures,
+the block keeps the titled sequence it had, so the batch costs no structured
+child *(agent's call; the rejected alternative let the note reading collapse
+those children into the note)*. The adapter checks this by reading the parent
+with the batch D readers switched off (`parseTcbFigureLineWithoutQualifierNotes`).
+
 **Confidence guard (tolerant / OWASP).** The collapse fires only when there is
 ≥1 indented child, the parent beats are numeric and > 0, and the children's
 beats sum **exactly** to the parent's. If beats are missing/non-numeric,
@@ -1215,8 +1225,10 @@ custom.
   i.e. after the `||` (meanwhile) and `;` (clause-split) branches decline. A
   `FigureMatch` pre-recognizer can only return ONE move, so this cannot live in
   `tcbFigureFrontEnd.preRecognizers`. Running it only on that fall-through is
-  deliberate: `Grand right and left (N1R;N2L); face across` keeps its
-  whole-custom reading instead of silently dropping the trailing clause. The
+  deliberate: a trailing clause is never silently dropped. The one exception
+  is a trailing facing (`Grand right and left (PR;C3L;C2R;C1L); face opposite
+  neighbor`), which is the sequence's note (T6 batch D, below); any other
+  trailing clause keeps the line whole-custom. The
   plural free-text fan-out (`parseFigureLinesFanOut`) inherits it, so typing a
   figure (`demoteNoteTails: true`) and CSV import (without it) read the same
   sequence or flat run as the Caller's Box import. Re-check reads one line with
@@ -1513,6 +1525,84 @@ group twice running), when that group is outside `who2`'s vocabulary, and on
 any failure of the square-through checks above. Lines imported before this
 change keep their custom text; there is no backfill (maintainer decision on the
 PR that added this mapping).
+
+### Caller's Box T6 batch D: either-or, `Modified`, formation prefixes and trailing clauses
+
+Family P11 of the Caller's Box custom-figure survey (2026-12-11), read in
+`tcbFigureFrontEnd` and `parseFigureLines`
+(`imports/callersbox_figure_dialect.dart`). Each reader reads a line only when
+every other reader and the shared grammar leave it unread, so it changes no
+line that read before. Measured on the full-permission corpus against `main`
+at 5845716b2: 190 dances change, custom figures fall from 12,230 to 11,988,
+no dance's total beats change, and no structured figure is lost: in five
+dances, seven balance lines now fold into the petronella or long wave they
+balance, as the existing cross-line folds do, kept as `balance: true`.
+
+Who decided each reading:
+
+- **Either-or (the maintainer).** `A // B (dancer's choice)`: "Read the first,
+  second as a note". The note is `or B` (`or B or C` for more). The line
+  reads only when the first alternative reads cleanly, as a structured figure
+  with no note of its own; otherwise it stays custom, as do `Person one and
+  person five …` and `P-1 partner …` lines (the maintainer). An alternative
+  that is only a bracket (`go down the hall (M1-W2-M2-W1) // (M1-W1-M2-W2)`)
+  is another order of the same figure and keeps the line custom; an
+  either-or figure folds into no line beside it, so its note stays on its
+  own line (both agent's calls; the rejected alternative let a `Partner
+  balance // Neighbor balance` fold into the swing after it).
+- **`Modified` (the maintainer's ruling 2).** "'Modified' on any move …
+  becomes a note, as on contra corners": the word is removed, the rest read,
+  and `modified` leads the note. A line with the word twice, one where no word
+  follows it, and one marked `(continued)` stay custom (agent's calls).
+- **A formation prefix (the maintainer's ruling 1).** On a move with no
+  formation param (`In lines of three, neighbor do si do`, `As couples,
+  partner seesaw`), the prefix, lower-cased, is a note on the move. The
+  prefixes are `In (a) line(s) of two`–`eight`, `In long lines`, `In (a) wave
+  of four`, `In a two-faced line`, `In (a|two) big ring(s)`, `In a ring (of
+  n)`, `As couples`, `As a couple`, `As twosomes`, `As threesomes` and `As
+  long lines`, each before a comma *(agent's call)*. A balance, a balance the
+  ring, a star and a circle keep the line custom until #2808 and #2809 decide
+  them, and so do `down the hall` and `up the hall`, whose `In a line of
+  four,` names the hall's own line and would fold the turn after it
+  differently *(agent's calls)*.
+- **Trailing clauses.** On the Caller's Box only, a trailing clause that is
+  not on the shared note allowlist is still a note after a `contra_corners`
+  (any clause: the maintainer, "recognize the semicolon split as two separate
+  figures when appropriate, otherwise parse to a note"), a `do_si_do`
+  (`finish back-to-back …`, `<dancer> face …`), a `star` (those and `form
+  arches`) or an `allemande` (`form diagonal wave of four …`) (the
+  coordinator's proposed readings, approved for the batch). `Form long wave
+  of <role> in center` reads as `form_a_long_wave` by that role. `Turn
+  contra corners 1/2` waits for #2847.
+- **The coordinator's calls.** `Right and left through in a triangle (…)` is
+  `right_left_through` with the rest as its note; `<role> balance while
+  <move>` is a meanwhile of the two when both read; a grand right and left
+  followed by a facing is the sequence with the facing as its note.
+
+These stay custom *(agent's calls, each waiting for the maintainer)*: a long
+wave `for all in center` (the 2026-11-23 ruling says neither long-wave move
+can say "for all", which the proposed reading contradicts); `Form facing
+star`, since `facing_star` has no unspecified number of places and the figure
+would state a turn the line does not; a long wave of one role `holding left
+hands`; `finish on original side` after a star; intersecting waves (the
+maintainer). Row 38's other two readings, keeping a sequence when one
+indented step stays custom and reading a header with no colon, are not built:
+the first changes the compound rule that a block is never half-structured,
+and the second would change 26 dances' total beats.
+
+In the importer, a centre wave read this way that leaves the role balance
+after it with nothing to read against (dances 4379, 5825) is put back as the
+text it was, so the balance keeps its reading *(agent's call)*.
+
+**Parity.** Typed entry, CSV import and the Caller's Companion import read a
+line through `parseFigureLinesFanOut`, so they read these lines as the import
+does; typed entry's leftover rule (#1971) keeps custom a line whose note names
+a move or a turn amount (`Partner allemande left 1 // Partner allemande left
+1 & 1/2`). Re-check (`reparseImportGapFigures`, through
+`parseFigureLineFanOut`) reads one stored line and never splits it at a `;`,
+so it reads the either-or, `Modified`, prefix, `balance while` and grand right
+and left lines as the import does, and leaves a stored custom with any other
+`;` tail as it is.
 
 ### 4. Generic JSON (6.6)
 - Our own canonical archive format (figures, programs, custom fields, provenance,
@@ -2630,8 +2720,8 @@ Which is which, derived from the code rather than from memory:
   reading the hall as across the set is the agent's call, which the
   maintainer confirmed on 2026-12-10); a
   leading `Modified` as the note `modified` (the maintainer ruled
-  "Modified" a note on any move; reading it on the hey alone is the agent's
-  call, as a reader for every move would reach families not yet surveyed);
+  "Modified" a note on any move; T6 batch D, below, reads it on every other
+  move);
   and a ricochet by the ones or twos (`2 ricochet`) as it reads one by the
   men or women. The ricochet slots count the centre passes: the odd places
   in the list when its first pass is by a pair that can ricochet (`role1s`,
