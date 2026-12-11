@@ -385,6 +385,59 @@ void main() {
     });
   });
 
+  group('either-or lines fold across no phrase boundary', () {
+    test(
+      'a structured either-or wave takes no balance from the next phrase',
+      () async {
+        // Not corpus wording (a review's probe, 2026-12-11).
+        final figures = await _import({
+          'A1': ['(8) Partner swing', '(0) Form long wave // Form short waves'],
+          'A2': ['(4) Balance long wave', '(4) Partner swing'],
+        });
+        expect(figures[1].move, 'form_long_waves');
+        expect(figures[1].beats, 0);
+        expect(figures[1].note, 'or Form short waves');
+        expect(figures[2].isCustom, isTrue);
+        expect(_total(figures), 16);
+      },
+    );
+
+    test(
+      'a custom either-or balance is not taken into a centre wave',
+      () async {
+        // Not corpus wording (a review's probe, 2026-12-11).
+        final figures = await _import({
+          'A1': [
+            '(8) Partner allemande left 1 & 1/4; form long wave of women in '
+                'center',
+          ],
+          'A2': [
+            '(4) Women balance long wave in center // Partner balance',
+            '(4) Partner swing',
+          ],
+        });
+        expect(figures[1].move, 'form_a_long_wave');
+        expect(figures[1].beats, 0);
+        expect(figures[2].isCustom, isTrue);
+        expect(_total(figures), 16);
+      },
+    );
+
+    test('nor into a wave in its own phrase', () async {
+      // Not corpus wording.
+      final figures = await _import({
+        'A1': [
+          '(8) Partner swing',
+          '(0) Form long wave',
+          '(4) Balance long wave // Partner balance',
+          '(4) Partner swing',
+        ],
+      });
+      expect(figures[2].isCustom, isTrue);
+      expect(_total(figures), 16);
+    });
+  });
+
   group('a batch D note stays on its own move through the folds', () {
     test('dance 12702: a modified shoulder round does not fold into the swing '
         '(agent\'s call)', () async {
@@ -504,6 +557,57 @@ void main() {
       });
       expect(figures.last.isCustom, isTrue);
       expect(figures.first.note, 'or Neighbor swing');
+    });
+
+    for (final line in const [
+      '(8) Form facing star; balance facing star',
+      '(8) Form facing star || Men balance',
+      '(8) Form facing star // Partner swing',
+      '(8) Form facing star while men balance',
+      '(8) Form facing star (MR, WL) (free hand to neighbor)',
+      '(8) Form facing star, then pass through',
+    ]) {
+      test(
+        '"$line" is more than the forming, so it stays its own line',
+        () async {
+          // Not corpus wording (a review's probe, 2026-12-11).
+          final figures = await _import({
+            'A1': ['(8) Neighbor swing', line],
+          });
+          expect(figures.first.move, 'swing');
+          expect(figures.first.beats, 8);
+          expect(figures.first.note, isNull);
+          expect(figures.last.isCustom, isTrue);
+          expect(_total(figures), 16);
+        },
+      );
+    }
+
+    test('a square through keeps its own handling (agent\'s call)', () async {
+      // Not corpus wording. A copy of the square through would lose the
+      // handling the importer keeps for it by identity.
+      final figures = await _import({
+        'A1': ['(8) Square through 4 (PR;NL;PR;NL)', '(0) Form facing star'],
+      });
+      expect(figures.first.move, 'square_through');
+      expect(figures.first.note, isNull);
+      expect(figures.last.isCustom, isTrue);
+    });
+
+    test('a bare long wave keeps its own handling (agent\'s call)', () async {
+      // Not corpus wording.
+      final figures = await _import({
+        'A1': [
+          '(8) Partner swing',
+          '(0) Form long wave',
+          '(0) Form facing star',
+        ],
+        'A2': ['(4) Balance long wave', '(4) Partner swing'],
+      });
+      expect(figures[1].move, 'form_long_waves');
+      expect(figures[1].note, isNull);
+      expect(figures[2].isCustom, isTrue);
+      expect(_total(figures), 16);
     });
 
     test('dance 6871: after a `;` it is the line\'s note (agent\'s call)', () {
