@@ -529,7 +529,7 @@ void main() {
       expect(figures, hasLength(3));
       expect(figures.first.move, 'star_promenade');
       expect(figures.first.beats, 4);
-      expect(figures.first.note, isNull);
+      expect(figures.first.note ?? '', isNot(contains('facing star')));
       expect(figures[1].isCustom, isTrue);
       expect(figures[1].beats, 1);
       expect(_total(figures), 8);

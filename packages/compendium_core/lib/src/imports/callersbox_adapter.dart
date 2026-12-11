@@ -1378,11 +1378,12 @@ class CallersBoxAdapter implements SourceAdapter {
     'form_long_waves',
   };
 
-  /// [current] with [next]'s `Form facing star …` as its note and [next]'s
-  /// count placed by [_facingStarFormingWithBeats], or `null`. The
-  /// maintainer (2026-12-11): "I imagine the next figure *is* the facing
+  /// [current] with [next]'s `Form facing star …` as its note, or `null`.
+  /// The maintainer (2026-12-11): "I imagine the next figure *is* the facing
   /// star, so forming a facing star could just be a note on the preceding
-  /// figure". [next] must be a custom line of exactly that wording, with at
+  /// figure"; and of a forming line with its own count, "Leave these
+  /// custom", so [next] must take 0 beats and no beat moves. [next] must
+  /// also be a custom line of exactly that wording, with at
   /// most one bracket after it ([_formFacingStarLine]) and no top-level `;`,
   /// `||`, `//` or `while`; [current] a structured figure that is not a
   /// container (whose beats are its parts') *(agent's call)*. The caller
@@ -1393,7 +1394,10 @@ class CallersBoxAdapter implements SourceAdapter {
     Figure current,
     Figure next,
   ) {
-    if (current.isCustom || current.isContainer || !next.isCustom) {
+    if (current.isCustom ||
+        current.isContainer ||
+        !next.isCustom ||
+        next.beats != 0) {
       return null;
     }
     final text = (next.params['text'] as String? ?? '').trim();
@@ -1403,19 +1407,8 @@ class CallersBoxAdapter implements SourceAdapter {
       return null;
     }
     final note = '${text[0].toLowerCase()}${text.substring(1)}';
-    return _facingStarFormingWithBeats(
-      current.copyWith(note: combineFigureNotes(current.note, note)),
-      next.beats,
-    );
+    return current.copyWith(note: combineFigureNotes(current.note, note));
   }
-
-  /// Where a counted `Form facing star` line's beats go: to the figure before
-  /// it, which keeps the dance's total *(agent's call, 2026-12-11; the
-  /// maintainer has not ruled on it, so this is the one place to change)*.
-  static Figure _facingStarFormingWithBeats(Figure host, int beats) =>
-      beats == 0
-      ? host
-      : host.copyWith(params: {...host.params, 'beats': host.beats + beats});
 
   /// `Form (a) facing star`, then at most one `(…)` or `[…]`, and nothing
   /// else: the corpus's forms (`Form facing star (MR, WL, free hand to
@@ -1520,9 +1513,8 @@ class CallersBoxAdapter implements SourceAdapter {
       final currentHeld = qualifiedFigures.contains(current);
       final nextHeld = next != null && qualifiedFigures.contains(next);
       if (next != null) {
-        // `Form facing star [with N2]` on a line of its own is a note on the
-        // figure before it, which takes the line's count (the maintainer,
-        // 2026-12-11; giving it the count is the agent's call).
+        // A 0-count `Form facing star` line is a note on the figure before
+        // it; a counted one stays custom (the maintainer, 2026-12-11).
         final formed = tracked(current)
             ? null
             : _foldFacingStarFormingIntoPrevious(current, next);
