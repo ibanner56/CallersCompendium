@@ -1,6 +1,7 @@
 import 'dart:convert';
 
 import 'package:compendium_core/compendium_core.dart';
+import 'package:compendium_core/testing.dart';
 import 'package:test/test.dart';
 
 import '../figures_support.dart';
@@ -767,7 +768,7 @@ void main() {
     test(
       'the flat run is only for a plain line whose passes name a dancer',
       () {
-        Figure pass(String hand, [String? who]) => Figure(
+        Figure pass(String hand, [String? who]) => testFigure(
           move: 'pull_by',
           params: {'who': ?who, 'hand': hand, 'beats': 2},
         );
