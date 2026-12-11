@@ -159,9 +159,8 @@ and every reader of text (free-text entry, the re-read of unrecognized
 lines, and the importers) offer or read another form's figure where the
 dance's own form has no counterpart for it; and a borrowed figure that a
 twin in the dance's own form maps fully is upgraded to that twin silently.
-Whether that also covers the contra figures already in English dances is
-this record's reading of question 2, not yet confirmed by the maintainer
-(§4.6, §7).
+That covers the contra figures already in English dances too (§7,
+question 2, confirmed in a follow-up).
 
 *Author's call* (§4): a borrowed figure is stored under its home ID, and
 edited, checked and shown with its home form's taxonomy, as it would be in
@@ -183,9 +182,8 @@ not stored data.
 
 The prefix does not say whether a figure was borrowed on purpose or left
 over from a change of form or an import. This record does not record that.
-A figure that is not shadowed reads correctly either way, and, in this
-record's reading of question 2 (§7), one that a twin maps fully is
-upgraded either way (§4.6).
+A figure that is not shadowed reads correctly either way, and one that a
+twin maps fully is upgraded either way (§4.6; §7, question 2).
 
 *Rejected:* a per-figure "borrowed on purpose" field. It is a new
 persisted field that every importer and the editor would have to set, and
@@ -295,8 +293,8 @@ unchanged (§4.8). The row labels are new to the editor.
 *The maintainer decided* that twins and listed pairs are recorded as tables
 in code, as `_twins` is today, with no field on figure definitions (§7,
 question 7), and that a figure a twin maps fully is upgraded to it silently
-(§7, question 2). *Author's call* on the rest, including how far the
-upgrade reaches, which follows this record's reading of question 2:
+(§7, question 2), including the contra figures already in English dances.
+*Author's call* on the rest:
 
 - **A twin table** maps figures of one form (the sources) to a figure of
   another (the target), with each source's parameters and values mapped to
@@ -323,9 +321,8 @@ upgrade reaches, which follows this record's reading of question 2:
   figures until its form is changed. The first build with the shared
   tables counts today's `_twins` entries as new, so its pass over the
   collection upgrades the contra figures in English dances that those
-  entries map fully, which today wait for "Convert English dances".
-  *Rejected:* leaving those to "Convert English dances"; the maintainer
-  expects to retire it (§7, question 2).
+  entries map fully, which today wait for "Convert English dances". The
+  maintainer confirmed that the upgrade covers them (§7, question 2).
 - **Sync.** Two devices may upgrade the same figure before they sync. Both
   write the same twin with the same values; how sync settles two such
   edits is to be checked when this is implemented (§6).
@@ -422,7 +419,7 @@ suggestion, and a table that maps one figure onto another.
 
 ## 7. Questions and the maintainer's answers
 
-The maintainer answered on 11 December 2026. Questions 2 and 7 needed a
+The maintainer answered on 11 December 2026. Questions 2 and 7 needed
 follow-up the same day.
 
 1. **Borrowing between contra and English.** Let the picker (§4.3) and
@@ -440,10 +437,11 @@ follow-up the same day.
    figures from another". The maintainer added that "Convert English
    dances" dates from before English was a dance type and "will likely be
    retired soon, now that users can specify on USR import that the
-   incoming collection is ECD vs Contra". This record reads the answer as
-   covering a contra figure in an English dance as well as an English
-   figure in a contra dance, and never a figure in a dance of its own form
-   (§4.6).
+   incoming collection is ECD vs Contra". Asked again whether the upgrade
+   covers the contra figures already in English dances, the maintainer
+   answered: "Yes, cover them". It covers a contra figure in an English
+   dance as well as an English figure in a contra dance, and never a
+   figure in a dance of its own form (§4.6).
 3. **Wording.** Which dialect words a borrowed figure: its home form's for
    its name and wording, and the dance's for role terms? **Answer: yes.**
 4. **Scope.** Start with contra and English, and add squares once square
