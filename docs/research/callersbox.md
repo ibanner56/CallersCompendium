@@ -15,9 +15,9 @@ The web DB is extracted from Chris's personal desktop database, which is not pub
 
 - [Key findings](#key-findings) — 13 lines
 - [Record format (JSON)](#record-format-json) — 44 lines
-- [Notation conventions (documented in Brief-glossary.htm / Glossary.htm)](#notation-conventions-documented-in-brief-glossaryhtm--glossaryhtm) — 300 lines
+- [Notation conventions (documented in Brief-glossary.htm / Glossary.htm)](#notation-conventions-documented-in-brief-glossaryhtm--glossaryhtm) — 304 lines
   - [Compound figures — `(beats) Name:` with indented children](#compound-figures--beats-name-with-indented-children) — 26 lines
-  - [Grand right and left & flutterwheel — compound shorthands (2026-07-31, issue #295)](#grand-right-and-left--flutterwheel--compound-shorthands-2026-07-31-issue-295) — 174 lines
+  - [Grand right and left & flutterwheel — compound shorthands (2026-07-31, issue #295)](#grand-right-and-left--flutterwheel--compound-shorthands-2026-07-31-issue-295) — 178 lines
   - [Residual variance to handle in the snapshot pipeline](#residual-variance-to-handle-in-the-snapshot-pipeline) — 6 lines
   - [Figure-line sample: mad robin & butterfly whirl (2026-07-31, issue #295)](#figure-line-sample-mad-robin--butterfly-whirl-2026-07-31-issue-295) — 38 lines
   - [Gate lines (surveyed 2026-07-31 over the full 24,107-dance mirror)](#gate-lines-surveyed-2026-07-31-over-the-full-24107-dance-mirror) — 36 lines
@@ -195,7 +195,11 @@ and added `opposites` and `thirdCorners`, so C1, C2 and C3 are `firstCorners`,
 importer now maps them (issue #732, PR E). `P6`+, every `P-n`,
 `N5`+/`N-1`/`S3`+ have no token, and `Ph*` (phantoms) / `TB*`
 (trail buddy) / bare `R`/`L` name no representable dancer — every
-one of those declines the whole line to `custom`.
+one of those declines the whole line to `custom`. (Since the maintainer's
+rulings of 2026-12-11, a list of bare `R`/`L` after `In columns across the
+hall,` reads as pull-bys that name no dancer, and a grand right and left is a
+sequence titled "Grand right and left"; see `docs/design/imports.md`. The
+measurements below predate both.)
 
 #### Corpus measurements (full local TCB mirror, 24 107 dance files / 152 589 figure lines)
 

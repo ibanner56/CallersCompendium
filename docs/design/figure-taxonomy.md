@@ -14,7 +14,7 @@ community usage (aligned with The Caller's Box, e.g. "shoulder round" not
 - [Structure](#structure) — 101 lines
 - [Parameter types](#parameter-types) — 28 lines
 - [Move list v1 (~47)](#move-list-v1-47) — 37 lines
-- [Implementation status (v0.1 engine, roadmap 2.4)](#implementation-status-v01-engine-roadmap-24) — 669 lines
+- [Implementation status (v0.1 engine, roadmap 2.4)](#implementation-status-v01-engine-roadmap-24) — 672 lines
 - [Validation & rendering](#validation--rendering) — 88 lines
 - [Taxonomy version history](#taxonomy-version-history) — 1824 lines
 - [Open questions (to resolve during implementation, with user input)](#open-questions-to-resolve-during-implementation-with-user-input) — 10 lines
@@ -447,6 +447,9 @@ choosers, defaults, `goodBeats`, aliases) is archived in the session files as
     databases — *334* by Diane Silver, TCB #10042 A2
     `(4) Grand right and left (N3R;N2L)` == ContraDB #3403 A2
     `[2] 3rd neighbors pull by right` + `[2] 2nd neighbors pull by left`.
+    Since the maintainer's ruling of 2026-12-11 ("named sequence container of
+    pull-bys") the pull-bys sit in one `sequence` titled "Grand right and
+    left", still with no move of its own; see `docs/design/imports.md`.
   - **`flutterwheel` → its own children.** TCB writes every one of its 143
     corpus lines as a compound whose children are `allemande ½` +
     `star promenade ½`; ContraDB models no flutterwheel either. The importer

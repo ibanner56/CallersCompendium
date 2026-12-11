@@ -11,11 +11,11 @@
 
 - [Pipeline](#pipeline) — 21 lines
 - [Author resolution (resolve-or-create seam)](#author-resolution-resolve-or-create-seam) — 404 lines
-- [Sources](#sources) — 3336 lines
+- [Sources](#sources) — 3398 lines
   - [1. CallersBox — by link (primary)](#1-callersbox--by-link-primary) — 211 lines
   - [2. Caller's Companion migration (6.5)](#2-callers-companion-migration-65) — 417 lines
   - [3. ContraDB (6.4)](#3-contradb-64) — 47 lines
-  - [Compound-shorthand fan-out: grand right and left (#295)](#compound-shorthand-fan-out-grand-right-and-left-295) — 244 lines
+  - [Compound-shorthand fan-out: grand right and left (#295)](#compound-shorthand-fan-out-grand-right-and-left-295) — 305 lines
   - [4. Generic JSON (6.6)](#4-generic-json-66) — 117 lines
   - [Signed published collections (#862)](#signed-published-collections-862) — 49 lines
   - [5. A list of titles (#823)](#5-a-list-of-titles-823) — 99 lines
@@ -1163,8 +1163,49 @@ index), but it does carry `pull by dancers` / `pull by direction` — both alrea
 in our taxonomy. A2 settles the beats too: TCB's 4 beats over 2 passes is
 ContraDB's 2 + 2. So **no `grand_right_and_left` move is added**;
 `grandRightAndLeftFromPassList` (`imports/callersbox_figure_dialect.dart`)
-lowers the line onto one `pull_by_dancers` per stated pass, carrying that pass's
+lowers the line onto one `pull_by` per stated pass, carrying that pass's
 `who` and `hand`.
+
+**A titled sequence (maintainer's rulings, 2026-12-11).** The maintainer ruled
+that a grand right and left is a "named sequence container of pull-bys", so the
+pull-bys are wrapped in one `sequence` titled `Grand right and left`, which
+carries the line's count. Asked whether the grand right and lefts that already
+imported as a flat run of pull-bys should be wrapped too, so that re-importing
+changes what those dances store, the maintainer said "Go ahead". A sequence
+holds at most `kMaxSequenceFigures` (4) figures, so a pass list longer than that
+keeps the flat run it had, the name as the first pass's note *(agent's call:
+splitting it into several sequences would invent a grouping, and leaving it
+custom would lose a reading the line has today)*. Only a plain line takes that
+flat reading. The same rulings read:
+
+- a clause-final `[with N2]` naming dancers the notation resolves, kept as the
+  sequence's note (`with N2`); a bracket that names no one it resolves
+  (`[with phantoms]`) still stays custom;
+- a leading `In columns across the hall,`, kept as the note `in columns across
+  the hall`, since `pull_by` has no formation param (a ruling from another
+  batch that also applies here). Only that wording is read *(agent's call: it
+  is the only formation the corpus writes before a grand right and left)*;
+- after that formation, hand-only codes (`(R;L)`), as the ruling asks when a
+  formation names the pairs. No pull by states a `who`, since the line does
+  not say who meets *(agent's call; guessing a dancer from the line before was
+  rejected)*. Hand-only codes with no formation, a list that mixes coded and
+  hand-only cells (`(PL;R;L)`), and a second parenthetical saying who starts
+  with whom (`(ones and threes begin with neighbor, twos with partner)`, where
+  each dancer starts with someone different, which one `who` per pass cannot
+  say) stay custom.
+
+`Weave the ring (<pass list>)` becomes a sequence titled `Weave the ring` of one
+`pass_by` per pass, with the pass's `who` and `shoulder`: the maintainer's ruling,
+2026-12-11, "weave the ring is probably a named sequence of pass-by's"
+(`weaveTheRingFromPassList`). It takes the same codes, the same even split and
+at most four passes; anything else (`P-n`, `C4`, `SRTBR`, prose inside the
+list, a second parenthetical, `Progressive weave the ring …`) stays custom.
+
+`Weave the line with neighbor N2 (L;R to S1; R;L to S2)` reads as `Weave the
+line with N2 neighbor` would: `zig_zag` with `who: nextNeighbors`, the slide
+from the codes and the codes as the note (the maintainer's ruling, 2026-12-11,
+"weave the line is a zigzag"). `N0`–`N4` are read; a later neighbour stays
+custom.
 
 - **Where it runs.** `parseFigureLines`' no-top-level-separator fall-through,
   i.e. after the `||` (meanwhile) and `;` (clause-split) branches decline. A
@@ -1172,9 +1213,14 @@ lowers the line onto one `pull_by_dancers` per stated pass, carrying that pass's
   `tcbFigureFrontEnd.preRecognizers`. Running it only on that fall-through is
   deliberate: `Grand right and left (N1R;N2L); face across` keeps its
   whole-custom reading instead of silently dropping the trailing clause. The
-  plural free-text fan-out (`parseFigureLinesFanOut`) inherits it; the
-  **singular** reparse path (`parseFigureLineFanOut`) returns one figure and so
-  cannot host an N-figure fan-out — the same limitation the `;`-splitter has.
+  plural free-text fan-out (`parseFigureLinesFanOut`) inherits it, so typing a
+  figure (`demoteNoteTails: true`) and CSV import (without it) read the same
+  sequence or flat run as the Caller's Box import. Re-check reads one line with
+  the **singular** `parseFigureLineFanOut`, whose Caller's Box attempt now
+  tries both readers too *(agent's call, 2026-12-11)*: a grand right and left
+  or weave the ring is one sequence, so Re-check upgrades a stored custom of it.
+  A grand right and left of more than four passes is several figures, which
+  the singular path cannot return, so it stays custom there.
 - **Pass codes** are decoded with the SAME people-code map the hey pass-list
   decoder uses (one notation, one map). Glossary-backed:
   `N`/`N1`→`neighbors`, `N0`→`prevNeighbors`, `N2`→`nextNeighbors`,
@@ -1206,27 +1252,42 @@ lowers the line onto one `pull_by_dancers` per stated pass, carrying that pass's
   for its single cell) read `SRN`/`SRN1` as `sameRoles`, through their own
   `_heyPassPeople` lookup rather than this map.
   Every other `SR*` code, and every other decoder, still declines.
-- **Whole-line strictness.** The text outside the pass list must be exactly
-  `grand right and left` (modulo filler), so `Progressive grand right and left`
-  (its own glossary figure), `Same-role grand right and left`, `… to place`, a
-  `[with N2]` qualifier and any second parenthetical all stay custom.
+- **Whole-line strictness.** Apart from the formation and bracket above, the
+  text outside the pass list must be exactly `grand right and left` (modulo
+  filler), so `Progressive grand right and left` (its own glossary figure),
+  `Same-role grand right and left`, `… to place` and any second parenthetical
+  all stay custom.
 - **Beats: even split, or decline.** Each pass gets `beats ~/ passCount`, and a
   line whose beats do **not** divide evenly stays custom — an uneven split would
   invent a per-pass duration the source never states. The emitted figures
-  therefore sum **exactly** to the source total, so `deriveSections` is
-  unaffected. Exactly one corpus line hits the decline
-  (`(8) Grand right and left (N0L;N1R;N2L)`).
-- **Shorthand preserved.** The first emitted pass carries the note
-  `grand right and left`, so the caller-meaningful name stays searchable.
+  therefore sum **exactly** to the source total, which is also the sequence's
+  own count, so `deriveSections` is unaffected. When this was written exactly
+  one corpus line hit the decline (`(8) Grand right and left (N0L;N1R;N2L)`);
+  since the mixer partner codes mapped (taxonomy v24), the common
+  `(10) Grand right and left (P1R;P2L;P3R;P4L)` hits it too, and stays custom.
+- **Shorthand preserved.** The sequence's title is `Grand right and left`, and
+  a titled container's canonical line opens with its title, so the
+  caller-meaningful name stays searchable. A flat run of more than four passes
+  keeps it as the first pass's note `grand right and left`, as every grand
+  right and left did before 2026-12-11.
 - **Security (OWASP).** Imported text is untrusted: the fan-out is capped at
   `kMaxPassListCells` (12; the corpus maximum is 8), mirroring
   `kMaxMeanwhileSides`. Over the cap — or on any malformed input — the line
   degrades to the unchanged whole-custom figure, never an unbounded fan-out or a
   throw.
-- **Corpus outcome:** 128 of the 353 `grand right and left` lines decompose; the
+- **Corpus outcome (at #295; see below for 2026-12-11):** 128 of the 353 `grand right and left` lines decompose; the
   rest decline honestly (163 on an unmappable code, 56 on leftover prose, 3 with
   no pass list, 2 degenerate, 1 on non-divisible beats). Whole-corpus structured
   share, with the compound-children change below: **75.09% → 76.24%**.
+- **Corpus outcome of the 2026-12-11 rulings** (every `Permission: full` dance
+  of the local Caller's Box mirror imported before and after, from main at
+  `27ebaabeb`): 141 dances change. In 122 the only change is a flat run of
+  pull-bys becoming the titled sequence (175 runs of 2, 3 or 4 passes across 124
+  dances; the 2 six-pass runs, dances 12008 and 12009, stay flat). In 19, 24
+  custom lines now read: the 6 `In columns across the hall, grand right and left
+  (R;L)`, `Grand right and left (PR;C1L;C2R;C3L) [with N3]`, 9 weave the rings
+  and 8 weave the lines with a numbered neighbour. No structured figure is lost,
+  and every new sequence fits the phrase it starts in.
 
 #### The unified `gate` (taxonomy v22)
 
@@ -2906,7 +2967,8 @@ has to be judged in its own context.
   `counterclockwise`. Unrelated trailing text remains a note.
   **Grand right and left & flutterwheel (#295, NO taxonomy change):** both are
   compound shorthands, so neither becomes a move — `Grand right and left
-  (<pass list>)` fans into one `pull_by_dancers` per stated pass (see
+  (<pass list>)` becomes a sequence titled `Grand right and left` of one
+  `pull_by` per stated pass, or past four passes the flat run (see
   "Compound-shorthand fan-out" above) and `flutterwheel` emits the
   `allemande` + `star promenade` children TCB itself writes, as one sequence
   titled with the block's name (see "Compound figures" above). A pass code the taxonomy cannot faithfully represent, any

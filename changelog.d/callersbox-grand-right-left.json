@@ -1,0 +1,20 @@
+{
+  "id": "callersbox-grand-right-left",
+  "user_visible": true,
+  "app": {
+    "changed": [
+      "A grand right and left from The Caller's Box now imports as one group titled \"Grand right and left\" holding its pull bys, instead of separate pull bys with the name on the first, so re-importing a dance that has one changes how it is stored. A grand right and left of more than four passes still imports as separate pull bys."
+    ],
+    "fixed": [
+      "More Caller's Box figures now import as figures instead of plain text: a weave the ring with its passes (\"Weave the ring (P1R;P2L;P3R;P4L)\"), as a group titled \"Weave the ring\" of pass bys; a grand right and left with a bracket naming the dancers (\"[with N3]\"), which keeps the bracket as a note; a grand right and left in columns with only hands given (\"In columns across the hall, grand right and left (R;L)\"), which names no dancers; and a weave the line with a numbered neighbor (\"Weave the line with neighbor N2 (L;R to S1; R;L to S2)\"). Typing a figure, CSV import and Re-check unrecognized figures read these the same way, except that Re-check leaves a grand right and left of more than four passes as it is."
+    ]
+  },
+  "core": {
+    "changed": [
+      "`grandRightAndLeftFromPassList` returns one `sequence` titled \"Grand right and left\" of `pull_by`s carrying the line's count, for 2 to `kMaxSequenceFigures` passes (maintainer's ruling 2026-12-11, \"named sequence container of pull-bys\", applied to the lines that imported flat by the maintainer's \"Go ahead\"); a longer list keeps the flat run with the note `grand right and left` on the first pass. It also reads a clause-final `[with <dancer>]` and a leading `In columns across the hall,` as the sequence's note, and, after that formation, hand-only codes as `pull_by`s with no `who` (maintainer's rulings 2026-12-11)."
+    ],
+    "added": [
+      "`weaveTheRingFromPassList`: The Caller's Box's `Weave the ring (<pass list>)` as a `sequence` titled \"Weave the ring\" of `pass_by`s (maintainer's ruling 2026-12-11), from `parseFigureLines`' no-separator fall-through. `parseFigureLineFanOut`'s Caller's Box attempt now tries both readers, so Re-check reads a grand right and left or weave the ring that is one sequence (agent's call). The Caller's Box `Weave the line with neighbor N2 (…)` reads its subject as `who` (`N0`–`N4`), like `with N2 neighbor`."
+    ]
+  }
+}
