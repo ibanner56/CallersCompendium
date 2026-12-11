@@ -1,0 +1,552 @@
+import 'dart:convert';
+
+import 'package:compendium_core/compendium_core.dart';
+import 'package:compendium_core/testing.dart';
+import 'package:test/test.dart';
+
+import '../figures_support.dart';
+
+/// T6 batch D of the Caller's Box custom-figure survey (family P11): either-or
+/// lines, `Modified …`, formation prefixes, and trailing clauses.
+///
+/// Who decided each reading:
+///
+/// - The maintainer: a contra corners' trailing clause is a second figure
+///   when it reads, otherwise "parse to a note"; an either-or line `A // B
+///   (dancer's choice)`: "Read the first, second as a note"; ruling 1, a
+///   formation prefix on a move with no formation param is "a note on the
+///   move"; ruling 2, "'Modified' on any move … becomes a note, as on contra
+///   corners"; intersecting waves, `Person one and person five …` and `P-1
+///   partner` stay custom.
+/// - The coordinator's proposed readings, approved for the batch: the do si
+///   do, star and allemande tail notes; `Right and left through in a
+///   triangle`; `<role> balance while <move>` as a meanwhile; a grand right
+///   and left's trailing facing as its note.
+/// - The agent's calls, each named where it is tested: `for all` waves and
+///   `Form facing star` stay custom; the hall lines and the held moves keep
+///   their prefix custom; an either-or figure folds into no line beside it;
+///   `(continued)` and a trailing `modified` stay custom.
+///
+/// Each wording is quoted from the corpus with a dance id that writes it,
+/// unless marked "Not corpus wording".
+
+/// One line read the way the Caller's Box adapter reads it.
+List<Figure> _line(String text, int beats) => parseFigureLines(
+  text,
+  beats: beats,
+  frontEnd: tcbFigureFrontEnd,
+  laterClausesShareLineCount: true,
+);
+
+Figure _one(String text, [int beats = 8]) {
+  final figures = _line(text, beats);
+  expect(figures, hasLength(1), reason: text);
+  return figures.single;
+}
+
+void _expectCustom(String text, [int beats = 8]) {
+  final figures = _line(text, beats);
+  expect(figures, hasLength(1), reason: text);
+  expect(figures.single.isCustom, isTrue, reason: '$text: ${figures.single}');
+  expect(figures.single.beats, beats);
+}
+
+/// A dance of [phrases] (name to lines) imported by the Caller's Box adapter;
+/// its top-level figures.
+Future<List<Figure>> _import(Map<String, List<String>> phrases) async {
+  final adapter = CallersBoxAdapter();
+  final payload = jsonEncode({
+    'ID': '9002',
+    'Name': 'Trailing clauses',
+    'Permission': 'full',
+    'phrases': [
+      for (final e in phrases.entries) {'name': e.key, 'figures': e.value},
+    ],
+  });
+  final found = await adapter.discover(ImportRequest(payload: payload));
+  return figuresOf(adapter.parse(await adapter.fetch(found.single)).dance);
+}
+
+int _total(List<Figure> figures) => figures.fold(0, (sum, f) => sum + f.beats);
+
+/// Typed entry (`demoteNoteTails`), CSV import, and Re-check's single-line
+/// reader, for [line] of [beats].
+({List<Figure> typed, List<Figure> csv, Figure? recheck}) _paths(
+  String line,
+  int beats,
+) => (
+  typed: parseFigureLinesFanOut(line, beats: beats, demoteNoteTails: true),
+  csv: parseFigureLinesFanOut(line, beats: beats),
+  recheck: parseFigureLineFanOut(line, beats: beats, demoteNoteTails: true),
+);
+
+void main() {
+  group('contra corners: a trailing clause is a note', () {
+    for (final (id, line, who, note) in const [
+      (
+        '4119',
+        'Ones turn contra corners; ones face first contra corner',
+        'ones',
+        'ones face first contra corner',
+      ),
+      (
+        '689',
+        'Women turn contra corners; finish on other side',
+        'role2s',
+        'finish on other side',
+      ),
+      (
+        '2933',
+        'Ones turn contra corners; form long wave without hands (twos face in)',
+        'ones',
+        'form long wave without hands (twos face in)',
+      ),
+    ]) {
+      test('dance $id: "$line"', () {
+        final f = _one(line, 16);
+        expect(f.move, 'contra_corners');
+        expect(f.params['who'], who);
+        expect(f.note, note);
+        expect(f.beats, 16);
+      });
+    }
+
+    test('"turn contra corners 1/2" stays custom (waits for #2847)', () {
+      // Dances 11753, 12273.
+      _expectCustom('Center people turn contra corners 1/2; return to place');
+      _expectCustom('Ones turn contra corners 1/2 (same-role)');
+    });
+  });
+
+  group('do si do: a trailing clause is a note', () {
+    test('dance 16955: finish back-to-back', () {
+      final f = _one('Partner do-si-do; finish back-to-back with partner');
+      expect(f.move, 'do_si_do');
+      expect(f.params['who'], 'partners');
+      expect(f.note, 'finish back-to-back with partner');
+    });
+
+    test('dance 5232: a dancer facing out', () {
+      final f = _one('Ones do-si-do; woman one face out');
+      expect(f.move, 'do_si_do');
+      expect(f.params['who'], 'ones');
+      expect(f.note, 'role2 one face out');
+    });
+
+    test('a long wave "for all" stays custom (agent\'s call)', () {
+      // Dance 11492. The maintainer's ruling of 2026-11-23 says neither
+      // long-wave move can say "for all", so the proposed reading as a
+      // form_a_long_wave waits for the maintainer.
+      _expectCustom(
+        'Partner do-si-do 1 & 1/4 (across); form long wave for all in center',
+      );
+    });
+
+    test('any other trailing clause after a do si do stays custom', () {
+      // Not corpus wording.
+      _expectCustom('Partner do-si-do; partner gets dizzy');
+    });
+  });
+
+  group('star: a trailing clause is a note or a long wave', () {
+    test('dance 10535: form arches', () {
+      final f = _one('Hands-across star right 1; form arches');
+      expect(f.move, 'star');
+      expect(f.params['grip'], 'handsAcross');
+      expect(f.note, 'form arches');
+    });
+
+    test('dance 2518: a long wave of one role in the centre', () {
+      final figures = _line(
+        'Hands-across star right 5/8; form long wave of women in center',
+        6,
+      );
+      expect(figures.map((f) => f.move), ['star', 'form_a_long_wave']);
+      expect(figures.last.params['who'], 'role2s');
+      expect(figures.last.note, isNull);
+      expect(_total(figures), 6);
+    });
+
+    test('a long wave of one role holding hands stays custom', () {
+      // Dance 4379's line ends without one; this is Not corpus wording.
+      _expectCustom(
+        'Star left 1; form long wave of men in center, holding left hands',
+      );
+    });
+
+    test('"Form facing star" stays custom (agent\'s call)', () {
+      // facing_star has no unspecified number of places, so the line would
+      // gain a turn amount it never states.
+      _expectCustom('Form facing star [with N2]', 0);
+    });
+
+    test('intersecting waves stay custom (the maintainer)', () {
+      // Dance 10672.
+      _expectCustom(
+        'Men hands-across star left 1; form intersecting waves of four',
+      );
+    });
+
+    test('"finish on original side" after a star stays custom', () {
+      // Not corpus wording after a star (dance 10400 writes it after a
+      // two-hand turn).
+      _expectCustom('Star right 1; finish on original side');
+    });
+  });
+
+  group('allemande: a diagonal wave is a note', () {
+    test('dance 184', () {
+      final f = _one(
+        'Neighbor allemande right 3/4; form diagonal wave of four '
+        '[M1 with N0, W1 with N1]',
+        4,
+      );
+      expect(f.move, 'allemande');
+      expect(f.params['hand'], 'right');
+      expect(f.params['travel'], 0.75);
+      expect(f.note, 'form diagonal wave of four [M1 with N0, W1 with N1]');
+    });
+
+    test('a diagonal wave after another move stays custom', () {
+      // Not corpus wording.
+      _expectCustom('Partner swing; form diagonal wave of four');
+    });
+  });
+
+  group('either-or: the first alternative, the rest as a note', () {
+    for (final (id, line, move, note) in const [
+      (
+        '16897',
+        "Partner allemande left 1 // Partner allemande left 1 & 1/2 "
+            "(dancer's choice)",
+        'allemande',
+        "or Partner allemande left 1 & 1/2 (dancer's choice)",
+      ),
+      (
+        '19514',
+        'Circle left 3/4 // Circle right 3/4',
+        'circle',
+        'or Circle '
+            'right 3/4',
+      ),
+      (
+        '8144',
+        "Turn alone // Turn as couples (dancer's choice)",
+        'turn_alone',
+        "or Turn as couples (dancer's choice)",
+      ),
+      (
+        '6818',
+        'Women allemande left 1 & 1/2 // Women allemande left (1 or 2)',
+        'allemande',
+        'or role2s allemande left (1 or 2)',
+      ),
+    ]) {
+      test('dance $id: "$line"', () {
+        final f = _one(line);
+        expect(f.move, move);
+        expect(f.note, note);
+      });
+    }
+
+    test('stays custom unless the first alternative reads cleanly', () {
+      // Dance 14882 and the P-1 lines (10681) stay custom: the maintainer.
+      _expectCustom(
+        'Person one and person five arm left 1 & 1/2 // Neighbor swing',
+      );
+      _expectCustom('P-1 partner allemande left 1/2 // Partner swing', 4);
+      // The first alternative reads only with a note of its own. Not corpus
+      // wording.
+      _expectCustom('Partner swing (in center) // Neighbor swing');
+    });
+
+    test('an alternative that is only a bracket keeps the line custom', () {
+      // Dance 4389.
+      _expectCustom(
+        'In a line of four, go down the hall (M1-W2-M2-W1) // (M1-W1-M2-W2)',
+        6,
+      );
+    });
+
+    test(
+      'an either-or figure folds into no line beside it (agent\'s call)',
+      () async {
+        // Dance 6818: on its own line a balance would fold into the swing
+        // after it, moving "or Neighbor balance" onto the swing.
+        final figures = await _import({
+          'B2': [
+            '(4) Partner balance // Neighbor balance',
+            '(12) Partner swing // Neighbor swing',
+          ],
+        });
+        expect(figures.map((f) => f.move), ['balance', 'swing']);
+        expect(figures.first.note, 'or Neighbor balance');
+        expect(figures.last.note, 'or Neighbor swing');
+        expect(figures.last.params['prefix'], isNull);
+        expect(_total(figures), 16);
+      },
+    );
+  });
+
+  group('a formation prefix is a note on a move with no formation', () {
+    for (final (id, line, move, note) in const [
+      (
+        '433',
+        'In lines of three, neighbor do-si-do 1 & 1/2',
+        'do_si_do',
+        'in lines of three',
+      ),
+      ('3366', 'As couples, partner seesaw', 'see_saw', 'as couples'),
+      (
+        '18780',
+        'In long lines, shift left (grapevine step)',
+        'slide_along_set',
+        'in long lines; grapevine step',
+      ),
+      (
+        '3558',
+        'As couples, neighbor allemande right 1',
+        'allemande',
+        'as couples',
+      ),
+    ]) {
+      test('dance $id: "$line"', () {
+        final f = _one(line);
+        expect(f.move, move);
+        expect(f.note, note);
+      });
+    }
+
+    test('a balance, star or circle stays custom (#2808, #2809)', () {
+      // Not corpus wording.
+      _expectCustom('As couples, partner balance', 4);
+      _expectCustom('In lines of four, circle left 1');
+    });
+
+    test('a hall line keeps its reading (agent\'s call)', () {
+      // Dance 1308 writes the line; the prefix is how the corpus names the
+      // hall's line, and reading it here folds the turn after it differently.
+      final plain = parseTcbFigureLinesWithoutQualifierNotes(
+        'In a line of two, go down the hall',
+        beats: 4,
+      );
+      expect(_line('In a line of two, go down the hall', 4), plain);
+    });
+  });
+
+  group('"modified" is a note', () {
+    for (final (id, line, move, note) in const [
+      ('18809', 'Modified men chain', 'chain', 'modified'),
+      (
+        '18235',
+        'Partner modified right shoulder round',
+        'shoulder_round',
+        'modified',
+      ),
+      (
+        '16918',
+        'Partner modified figure eight 1/2 down (ricochet against partner) '
+            '[with phantoms]',
+        'figure_8',
+        'modified; ricochet against partner; with phantoms',
+      ),
+    ]) {
+      test('dance $id: "$line"', () {
+        final f = _one(line);
+        expect(f.move, move);
+        expect(f.note, note);
+      });
+    }
+
+    test('a line marked "(continued)" stays custom (agent\'s call)', () {
+      // Not corpus wording (the corpus marks a split contra corners header).
+      _expectCustom('Ones modified turn contra corners (continued)', 16);
+    });
+
+    test('"modified" twice stays custom', () {
+      // Not corpus wording.
+      _expectCustom('Modified partner modified swing');
+    });
+
+    test('a header whose steps all read keeps its titled sequence', () async {
+      // Dance 18465: the steps read, so the sequence of them keeps them.
+      final figures = await _import({
+        'A1': [
+          '(6) Modified right and left through with partner:',
+          '     (3) Pass through across (NR)',
+          '     (3) Partner courtesy turn',
+          '(10) Partner swing',
+        ],
+      });
+      expect(figures.first.isSequence, isTrue);
+      expect(figures.first.subFigures.map((f) => f.move), [
+        'pass_through',
+        'courtesy_turn',
+      ]);
+      expect(_total(figures), 16);
+    });
+
+    test('a header whose steps do not all read is the move, the steps its '
+        'note', () async {
+      // Dance 18465 (its courtesy turn is "without hands", which does not
+      // read).
+      final figures = await _import({
+        'A1': [
+          '(6) Modified right and left through with partner:',
+          '     (3) Pass through across (NR)',
+          '     (3) Partner courtesy turn without hands',
+          '(10) Partner swing',
+        ],
+      });
+      expect(figures.first.move, 'right_left_through');
+      expect(
+        figures.first.note,
+        'modified — (3) Pass through across (NR); (3) Partner courtesy '
+        'turn without hands',
+      );
+      expect(_total(figures), 16);
+    });
+  });
+
+  group('the coordinator\'s calls', () {
+    test('dance 15575: right and left through in a triangle', () {
+      final f = _one(
+        'Right and left through in a triangle (pull right by current corner; '
+        'courtesy turn next)',
+      );
+      expect(f.move, 'right_left_through');
+      expect(
+        f.note,
+        'in a triangle (pull right by current corner; courtesy turn next)',
+      );
+    });
+
+    test('dance 4000: a balance while a move is a meanwhile', () {
+      final f = _one('Partner balance while men cross by left', 4);
+      expect(f.move, 'meanwhile');
+      expect(f.beats, 4);
+      expect(f.subFigures.map((s) => s.move), ['balance', 'pass_by']);
+      expect(f.subFigures.last.params['who'], 'role1s');
+    });
+
+    test('a balance while a move that does not read stays custom', () {
+      // Not corpus wording.
+      _expectCustom('Partner balance while men wander off', 4);
+      // Not a balance: unchanged.
+      _expectCustom('Partner swing while men cross by left', 4);
+    });
+
+    test('dance 5319: a grand right and left keeps its facing as a note', () {
+      final f = _one(
+        'Grand right and left (PR;C3L;C2R;C1L); face opposite neighbor',
+        12,
+      );
+      expect(f.containerTitle, 'Grand right and left');
+      expect(f.note, 'face opposite neighbor');
+      expect(f.subFigures, hasLength(4));
+      expect(f.beats, 12);
+    });
+
+    test('a grand right and left that does not read keeps the line custom', () {
+      // Dance 6940.
+      _expectCustom('Grand right and left (R;L;R;L); face across', 10);
+    });
+  });
+
+  group('a long wave of one role in the centre', () {
+    test('dance 2498: as a meanwhile side', () {
+      final f = _one(
+        'Form long wave of women in center || Men stand behind partner',
+        1,
+      );
+      expect(f.subFigures.first.move, 'form_a_long_wave');
+      expect(f.subFigures.first.params['who'], 'role2s');
+    });
+
+    test('dance 4379: the role balance after it keeps its reading', () async {
+      // Read on its own, the wave would leave the next line's role balance
+      // with no centre wave to read against, and it would go custom; the
+      // line is put back as it read before *(agent's call)*.
+      final figures = await _import({
+        'A2': [
+          '(8) N3 neighbor do-si-do (in center)',
+          '(8) Hands-across star left 7/8 [with N3]; form long wave of men in '
+              'center',
+        ],
+        'B1': [
+          '(4) Men balance long wave in center || Women balance wave of two',
+          '(4) N4 men allemande right 1/2',
+          '(8) Star left 7/8 [with N4, shadow]',
+        ],
+      });
+      final meanwhile = figures.firstWhere((f) => f.move == 'meanwhile');
+      expect(meanwhile.subFigures.where((s) => s.isCustom), isEmpty);
+      expect(_total(figures), 32);
+    });
+  });
+
+  // Typed entry and CSV import read a line as the importer does. Re-check
+  // reads one stored line and never splits it at a `;`, so it leaves a `;`
+  // tail's custom as it is, but reads the `//`, `modified`, prefix, `while`
+  // and grand right and left lines as the import does.
+  group('typed entry, CSV import and Re-check', () {
+    for (final (line, beats) in const [
+      ("Partner allemande left 1 // Partner swing (dancer's choice)", 8),
+      ('Modified men chain', 8),
+      ('As couples, partner seesaw', 8),
+      ('Partner balance while men cross by left', 4),
+      ('Grand right and left (PR;C3L;C2R;C1L); face opposite neighbor', 12),
+      ('Right and left through in a triangle', 8),
+    ]) {
+      test('"$line" reads the same on all three', () {
+        final imported = parseFigureLines(
+          scrubFigureText(line),
+          beats: beats,
+          frontEnd: tcbFigureFrontEnd,
+        );
+        expect(imported, hasLength(1));
+        expect(imported.single.isCustom, isFalse);
+        final p = _paths(line, beats);
+        expect(p.typed, imported);
+        expect(p.csv, imported);
+        expect(p.recheck, imported.single);
+      });
+    }
+
+    for (final (line, beats) in const [
+      ('Partner do-si-do; finish back-to-back with partner', 8),
+      ('Ones turn contra corners; ones face first contra corner', 16),
+    ]) {
+      test('"$line": typed and CSV read it, Re-check leaves it', () {
+        final p = _paths(line, beats);
+        expect(p.typed.single.isCustom, isFalse);
+        expect(p.csv, p.typed);
+        expect(p.recheck!.isCustom, isTrue);
+      });
+    }
+
+    test('a "//" note naming a turn amount is demoted where typed', () {
+      // The leftover rule: a typed line whose note names a move or a turn
+      // amount is kept custom, so nothing unread passes as read.
+      const line =
+          "Partner allemande left 1 // Partner allemande left 1 & 1/2 "
+          "(dancer's choice)";
+      final p = _paths(line, 8);
+      expect(p.csv.single.move, 'allemande');
+      expect(p.typed.single.isCustom, isTrue);
+      expect(p.recheck!.isCustom, isTrue);
+    });
+
+    test('Re-check upgrades a stored custom either-or line', () {
+      final stored = Figure(
+        move: 'custom',
+        params: const {'text': 'Circle left 3/4 // Swing', 'beats': 8},
+        customOrigin: CustomOrigin.importGap,
+      );
+      final outcome = reparseImportGapFigures([stored]);
+      expect(outcome.upgradedCount, 1);
+      expect(outcome.figures.single.move, 'circle');
+      expect(outcome.figures.single.note, 'or Swing');
+    });
+  });
+}
