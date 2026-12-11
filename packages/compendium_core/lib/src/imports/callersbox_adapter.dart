@@ -20,6 +20,7 @@ import 'import_error.dart';
 import 'raw_record.dart';
 import 'source_adapter.dart';
 import 'structured_draft.dart';
+import 'while_container.dart' show whileConnective;
 import '../taxonomy/contra_taxonomy.dart' show contraTaxonomy;
 import '../taxonomy/param_types.dart' show ParamVocab, roryTwoPlacesParam;
 
@@ -344,6 +345,11 @@ class CallersBoxAdapter implements SourceAdapter {
     // [_promoteRoleCentreWaveBalances]: over the whole dance, since that pass
     // does.
     final batchDCentreWaveLines = Map<Figure, _WaveLine>.identity();
+    // Figures from either-or lines (custom ones included) and figures read
+    // with a batch D note: over the whole dance, since the folds across a
+    // phrase boundary consult them too ([_mergeCrossLineFigures]).
+    final eitherOrFigures = Set<Figure>.identity();
+    final qualifiedFigures = Set<Figure>.identity();
     // Whether the phrase before this one gave figures, so its last figure
     // is `figures.last` ([_foldCentreWaveAcrossPhrases]).
     var previousPhraseHadFigures = false;
@@ -369,8 +375,6 @@ class CallersBoxAdapter implements SourceAdapter {
       final waveLines = Map<Figure, _WaveLine>.identity();
       final roryBalances = Map<Figure, Figure>.identity();
       final passListLines = Map<Figure, Figure>.identity();
-      final eitherOrFigures = Set<Figure>.identity();
-      final qualifiedFigures = Set<Figure>.identity();
       // Where this phrase's figures start: the beats of every figure before
       // them, as `deriveSections` will count the dance.
       final phraseStart = figures.fold(0, (sum, f) => sum + f.beats);
@@ -392,6 +396,11 @@ class CallersBoxAdapter implements SourceAdapter {
             roryBalances: roryBalances,
             eitherOrFigures: eitherOrFigures,
             qualifiedFigures: qualifiedFigures,
+            tracked: (f) =>
+                waveLines.containsKey(f) ||
+                passListLines.containsKey(f) ||
+                standaloneSquareThroughs.containsKey(f) ||
+                batchDCentreWaveLines.containsKey(f),
           ),
           namedCompounds,
           structure: structure,
@@ -408,20 +417,56 @@ class CallersBoxAdapter implements SourceAdapter {
             null => f,
           },
       ];
-      _foldLongWaveAcrossPhrases(
+      // An either-or line takes part in no fold across the boundary either,
+      // and a figure read with a batch D note is not folded away into the
+      // wave ([_foldsAcrossPhrases]).
+      if (_foldsAcrossPhrases(
         figures,
         phraseFigures,
-        promotedFrom,
-        previousWaveLines,
-      );
-      _foldRoryWaveAcrossPhrases(figures, phraseFigures, roryBalances);
-      if (followsFigures) _foldCentreWaveAcrossPhrases(figures, phraseFigures);
+        eitherOrFigures,
+        qualifiedFigures,
+      )) {
+        _foldLongWaveAcrossPhrases(
+          figures,
+          phraseFigures,
+          promotedFrom,
+          previousWaveLines,
+        );
+        _foldRoryWaveAcrossPhrases(figures, phraseFigures, roryBalances);
+        if (followsFigures) {
+          _foldCentreWaveAcrossPhrases(figures, phraseFigures);
+        }
+      }
       figures.addAll(phraseFigures);
       previousWaveLines = waveLines;
       previousPhraseHadFigures = phraseFigures.isNotEmpty;
     }
     return _promoteRoleCentreWaveBalances(figures, batchDCentreWaveLines);
   }
+
+  /// Whether the folds across a phrase boundary may join the last figure of
+  /// [figures] and the first of [next]: neither may be from an either-or line
+  /// (a custom line with a top-level `//` included, [_isEitherOr]), and the
+  /// first of [next], which each of those folds takes into the wave, may not
+  /// carry a batch D note (T6 batch D, a review's finding, 2026-12-11).
+  static bool _foldsAcrossPhrases(
+    List<Figure> figures,
+    List<Figure> next,
+    Set<Figure> eitherOrFigures,
+    Set<Figure> qualifiedFigures,
+  ) {
+    if (figures.isEmpty || next.isEmpty) return true;
+    return !_isEitherOr(figures.last, eitherOrFigures) &&
+        !_isEitherOr(next.first, eitherOrFigures) &&
+        !qualifiedFigures.contains(next.first);
+  }
+
+  /// Whether [f] is read from an either-or line: recorded in
+  /// [eitherOrFigures], or a custom figure whose text has a top-level `//`.
+  static bool _isEitherOr(Figure f, Set<Figure> eitherOrFigures) =>
+      eitherOrFigures.contains(f) ||
+      (f.isCustom &&
+          hasTopLevelSeparator(f.params['text'] as String? ?? '', '//'));
 
   /// A short wave formed at the end of one phrase (`Partner seesaw 1 & 1/4;
   /// form wave of four`) and balanced and slid at the start of the next
@@ -1142,7 +1187,7 @@ class CallersBoxAdapter implements SourceAdapter {
     }
     final out = withBeatImpliedBalance(text, figures);
     if (eitherOrFigures != null && hasTopLevelSeparator(text, '//')) {
-      eitherOrFigures.addAll(out.where((f) => !f.isCustom));
+      eitherOrFigures.addAll(out);
     }
     // A figure only the T6 batch D readers give, with the note they add
     // (`modified`, a formation prefix, a trailing clause), is held out of
@@ -1340,6 +1385,59 @@ class CallersBoxAdapter implements SourceAdapter {
     'form_long_waves',
   };
 
+  /// [current] with [next]'s `Form facing star …` as its note and [next]'s
+  /// count placed by [_facingStarFormingWithBeats], or `null`. The
+  /// maintainer (2026-12-11): "I imagine the next figure *is* the facing
+  /// star, so forming a facing star could just be a note on the preceding
+  /// figure". [next] must be a custom line of exactly that wording, with at
+  /// most one bracket after it ([_formFacingStarLine]) and no top-level `;`,
+  /// `||`, `//` or `while`; [current] a structured figure that is not a
+  /// container (whose beats are its parts') *(agent's call)*. The caller
+  /// also declines an either-or [current], and one an identity-keyed map
+  /// tracks for later handling (a bare long wave, a pass list, a square
+  /// through), which a copy would drop out of *(agent's call)*.
+  static Figure? _foldFacingStarFormingIntoPrevious(
+    Figure current,
+    Figure next,
+  ) {
+    if (current.isCustom || current.isContainer || !next.isCustom) {
+      return null;
+    }
+    final text = (next.params['text'] as String? ?? '').trim();
+    if (text.isEmpty ||
+        text.length > kMaxClauseNote ||
+        !_formFacingStarLine.hasMatch(text) ||
+        hasTopLevelSeparator(text, ';') ||
+        hasTopLevelSeparator(text, '||') ||
+        hasTopLevelSeparator(text, '//') ||
+        splitTopLevelOnWord(text, whileConnective) != null) {
+      return null;
+    }
+    final note = '${text[0].toLowerCase()}${text.substring(1)}';
+    return _facingStarFormingWithBeats(
+      current.copyWith(note: combineFigureNotes(current.note, note)),
+      next.beats,
+    );
+  }
+
+  /// Where a counted `Form facing star` line's beats go: to the figure before
+  /// it, which keeps the dance's total *(agent's call, 2026-12-11; the
+  /// maintainer has not ruled on it, so this is the one place to change)*.
+  static Figure _facingStarFormingWithBeats(Figure host, int beats) =>
+      beats == 0
+      ? host
+      : host.copyWith(params: {...host.params, 'beats': host.beats + beats});
+
+  /// `Form (a) facing star`, then at most one `(…)` or `[…]`, and nothing
+  /// else: the corpus's forms (`Form facing star (MR, WL, free hand to
+  /// neighbor)`, `Form facing star [with N2]`).
+  static final RegExp _formFacingStarLine = RegExp(
+    r'^form\s+(?:a\s+)?facing\s+star(?:\s*(?:\([^()]*\)|\[[^\[\]]*\]))?$',
+    caseSensitive: false,
+  );
+
+  static bool _untracked(Figure _) => false;
+
   /// Folds figures that The Caller's Box writes as separate lines into a single
   /// structured move, flipping PR3a's neutral cross-line values to real ones:
   ///  - a balance LINE immediately preceding a swing / petronella /
@@ -1399,38 +1497,6 @@ class CallersBoxAdapter implements SourceAdapter {
   /// balance`, [eitherOrFigures]) takes part in no fold: its note names the
   /// other choices for that line alone, so it must not move onto the figure
   /// it would fold into *(agent's call, T6 batch D, 2026-12-11)*.
-  /// [current] with [next]'s `Form facing star …` as its note and [next]'s
-  /// beats added to its own, or `null`. The maintainer (2026-12-11): "I
-  /// imagine the next figure *is* the facing star, so forming a facing star
-  /// could just be a note on the preceding figure". [next] must be a custom
-  /// line of that wording, and [current] a structured figure that is not a
-  /// container (whose beats are its parts') *(agent's call)*. An either-or
-  /// [current] never gets here ([_mergeCrossLineFigures]).
-  static Figure? _foldFacingStarFormingIntoPrevious(
-    Figure current,
-    Figure next,
-  ) {
-    if (current.isCustom || current.isContainer || !next.isCustom) {
-      return null;
-    }
-    final text = (next.params['text'] as String? ?? '').trim();
-    if (text.isEmpty ||
-        text.length > kMaxClauseNote ||
-        !_formFacingStarLine.hasMatch(text)) {
-      return null;
-    }
-    final note = '${text[0].toLowerCase()}${text.substring(1)}';
-    return current.copyWith(
-      params: {...current.params, 'beats': current.beats + next.beats},
-      note: combineFigureNotes(current.note, note),
-    );
-  }
-
-  static final RegExp _formFacingStarLine = RegExp(
-    r'^form\s+(?:a\s+)?facing\s+star\b',
-    caseSensitive: false,
-  );
-
   static List<Figure> _mergeCrossLineFigures(
     List<Figure> figures, {
     Map<Figure, Figure>? promotedFrom,
@@ -1438,6 +1504,7 @@ class CallersBoxAdapter implements SourceAdapter {
     Map<Figure, Figure>? roryBalances,
     Set<Figure> eitherOrFigures = const {},
     Set<Figure> qualifiedFigures = const {},
+    bool Function(Figure) tracked = _untracked,
   }) {
     // A copy: a fold that joins two lines writes the result in place.
     figures = List.of(figures);
@@ -1447,8 +1514,8 @@ class CallersBoxAdapter implements SourceAdapter {
       var current = figures[i];
       final next = i + 1 < figures.length ? figures[i + 1] : null;
       final third = i + 2 < figures.length ? figures[i + 2] : null;
-      if (eitherOrFigures.contains(current) ||
-          (next != null && eitherOrFigures.contains(next))) {
+      if (_isEitherOr(current, eitherOrFigures) ||
+          (next != null && _isEitherOr(next, eitherOrFigures))) {
         merged.add(current);
         i += 1;
         continue;
@@ -1458,15 +1525,19 @@ class CallersBoxAdapter implements SourceAdapter {
       // (`modified`, a formation prefix, a trailing clause) may take in the
       // line beside it, but is never folded away into another figure, which
       // would then wear its note.
-      final thirdEitherOr = third != null && eitherOrFigures.contains(third);
+      final thirdEitherOr =
+          third != null && _isEitherOr(third, eitherOrFigures);
       final currentHeld = qualifiedFigures.contains(current);
       final nextHeld = next != null && qualifiedFigures.contains(next);
       if (next != null) {
         // `Form facing star [with N2]` on a line of its own is a note on the
         // figure before it, which takes the line's count (the maintainer,
         // 2026-12-11; giving it the count is the agent's call).
-        if (_foldFacingStarFormingIntoPrevious(current, next)
-            case final formed?) {
+        final formed = tracked(current)
+            ? null
+            : _foldFacingStarFormingIntoPrevious(current, next);
+        if (formed != null) {
+          if (currentHeld) qualifiedFigures.add(formed);
           merged.add(formed);
           i += 2;
           continue;
