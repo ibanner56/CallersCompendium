@@ -663,10 +663,11 @@ List<Figure> parseFigureLines(
 /// long wave in center`) stops it. A `walk forward` clause gives its subject
 /// to the wave through [_walkForwardIntoFormation] instead.
 ///
-/// Caller's Box front end only, which the readers that split a line and try
-/// every front end (`parseFigureLinesFanOut`: typing a figure, CSV import)
-/// also reach *(agent's call, 2026-12-11: the wording means the same
-/// wave when typed)*. Re-check does not: it reads one line whole
+/// Caller's Box front end only, which every reader that splits a line and
+/// tries every front end (`parseFigureLinesFanOut`) also reaches: typing a
+/// figure, call shorthands, CSV import, Caller's Companion import, and the
+/// plain-text export's check that joined figures read back *(agent's call,
+/// 2026-12-11: the wording means the same wave wherever it is read)*. Re-check does not: it reads one line whole
 /// (`parseFigureLineFanOut`), never `;`-splitting it, so this reading never
 /// runs there.
 Figure _tcbCentreWaveTakesSubject(Figure wave, Figure previous) {

@@ -2486,16 +2486,18 @@ Which is which, derived from the code rather than from memory:
   keeps the line custom. A starburst of `1/2` stays `custom` *(agent's call: a
   count of couples passed is whole)*. These six sit in `tcbFigureFrontEnd`,
   which `figureFanOutFrontEnds` also tries, so a typed figure (free-text
-  entry), a CSV import and Re-check of custom figures read these wordings
-  too, as they do every earlier entry of that front end.
+  entry), call shorthands, a CSV import, Caller's Companion import and
+  Re-check of custom figures read these wordings too, as they do every
+  earlier entry of that front end.
   The same survey's hey rows (6, 12 and 26), also in `tcbFigureFrontEnd`
-  (typed entry, CSV import and Re-check try them too, but keep no reading
+  (every fan-out reader tries them too; typed entry and Re-check keep no reading
   whose note opens with an amount, by the #1971 rule, so a dolphin hey with a
   fraction, a `5/8` or `7/8` hey, an eighth of a hey and a `1 pull by R` hey
-  stay `custom` in typed entry and Re-check; CSV import, which does not
-  demote a note's tail, reads one whose note opens with another clause, a
-  diagonal or `Modified`, first. Typed entry and CSV import split a hey past
-  one whole hey only when both heys read, and Re-check, one figure per line,
+  stay `custom` in typed entry and Re-check; the readers that do not demote
+  a note's tail (CSV import, call shorthands, and Caller's Companion import
+  outside its comma split) read one whose note opens with another clause, a
+  diagonal or `Modified`, first. The readers that split a line (all but
+  Re-check) split a hey past one whole hey only when both heys read, and Re-check, one figure per line,
   never splits it):
   `_hey` reads a pull by in its pass list (`Hey 1/2 (P pull by R;ML;NR;WL)`)
   as that pass, its hand the pass's shoulder, noted `P pull by R`; a trailing
@@ -4048,9 +4050,11 @@ role1s." `N2 women` (`nextRole2s`) gives it to the role2s by the same reading
 *(agent's call, not ruled)*. Any other subject (`partners`) is not carried, a
 wave clause with its own subject keeps it, and a clause kept as a note between
 the two stops it. The reading belongs to the Caller's Box front end, so the
-readers that split a line and try every front end (typing a figure, CSV
-import) reach it too *(agent's call, 2026-12-11: the wording means the
-same wave when typed)*. Re-check does not: it reads a line whole, never
+readers that split a line and try every front end (`parseFigureLinesFanOut`)
+reach it too: typing a figure, call shorthands, CSV import, Caller's Companion
+import, and the plain-text export's check that joined figures read back
+*(agent's call, 2026-12-11: the wording means the same wave wherever it is
+read)*. Re-check does not: it reads a line whole, never
 splitting it at `;`. The folds after it are the Caller's Box importer's only.
 
 A role's balance with a one-hand code of its own (`Ones balance long wave in
