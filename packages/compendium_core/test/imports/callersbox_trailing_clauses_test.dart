@@ -642,10 +642,12 @@ void main() {
     });
   });
 
-  // Typed entry and CSV import read a line as the importer does. Re-check
-  // reads one stored line and never splits it at a `;`, so it leaves a `;`
-  // tail's custom as it is, but reads the `//`, `modified`, prefix, `while`
-  // and grand right and left lines as the import does.
+  // CSV import reads a line as the importer does. Typed entry and Re-check
+  // keep the leftover rule (#1971): a line whose note names a move or a turn
+  // amount stays custom there, which keeps 11 of the corpus's 42 either-or
+  // wordings custom (tested below). Re-check also reads one stored line and
+  // never splits it at a `;`, so it leaves a `;` tail's custom as it is. The
+  // lines tested for all three here read as the import does everywhere.
   group('typed entry, CSV import and Re-check', () {
     for (final (line, beats) in const [
       ("Partner allemande left 1 // Partner swing (dancer's choice)", 8),

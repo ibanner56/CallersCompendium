@@ -1530,13 +1530,21 @@ PR that added this mapping).
 
 Family P11 of the Caller's Box custom-figure survey (2026-12-11), read in
 `tcbFigureFrontEnd` and `parseFigureLines`
-(`imports/callersbox_figure_dialect.dart`). Each reader reads a line only when
-every other reader and the shared grammar leave it unread, so it changes no
-line that read before. Measured on the full-permission corpus against `main`
-at 5845716b2: 190 dances change, custom figures fall from 12,230 to 11,988,
-no dance's total beats change, and no structured figure is lost: in five
-dances, seven balance lines now fold into the petronella or long wave they
-balance, as the existing cross-line folds do, kept as `balance: true`.
+(`imports/callersbox_figure_dialect.dart`). The `Modified`, formation
+prefix, centre-wave and triangle readers read a line only when every other
+reader and the shared grammar leave it unread. The either-or reader is listed
+first and claims a top-level `//` line before the others, reading its first
+alternative through them; no other reader read such a line before it. The
+`;` tail notes, the `balance while` meanwhile and the grand right and left's
+facing note each need a clause or side that does not read on its own, so
+they read only lines that were custom before. Measured on the
+full-permission corpus against `main` at 5845716b2: 187 dances change, custom
+figures fall from 12,230 to 11,991, no dance's total beats change, and no
+structured figure is lost. Seven balance lines in five dances now fold into
+the figure they balance, kept as `balance: true`, as the existing cross-line
+folds do: a `Balance ring` into the `As couples, petronella turn` after it
+(dances 2573, 2574, 11956), and a role balance into the centre wave the line
+before it now reads (9814, 14001).
 
 Who decided each reading:
 
@@ -1546,14 +1554,20 @@ Who decided each reading:
   with no note of its own; otherwise it stays custom, as do `Person one and
   person five …` and `P-1 partner …` lines (the maintainer). An alternative
   that is only a bracket (`go down the hall (M1-W2-M2-W1) // (M1-W1-M2-W2)`)
-  is another order of the same figure and keeps the line custom; an
-  either-or figure folds into no line beside it, so its note stays on its
-  own line (both agent's calls; the rejected alternative let a `Partner
-  balance // Neighbor balance` fold into the swing after it).
+  is another order of the same figure and keeps the line custom. An
+  either-or figure takes part in no fold, as either line of a two-line fold
+  or any line of a three-line one, so its note stays on its own line (both
+  agent's calls; the rejected alternative let a `Partner balance // Neighbor
+  balance` fold into the swing after it). A `//` that shares its line with
+  a `;`, `||` or `while` clause reads as it did before batch D, the reader
+  off for the whole line: `A // B || C // D` (dance 10157) does not mean the
+  first alternatives danced together, and in `A // B; face across` the
+  facing may belong to either *(agent's call, from a review)*.
 - **`Modified` (the maintainer's ruling 2).** "'Modified' on any move …
   becomes a note, as on contra corners": the word is removed, the rest read,
-  and `modified` leads the note. A line with the word twice, one where no word
-  follows it, and one marked `(continued)` stay custom (agent's calls).
+  and `modified` goes before the notes of that reading. A line with the word
+  twice, one where no word follows it, and one marked `(continued)` stay
+  custom (agent's calls).
 - **A formation prefix (the maintainer's ruling 1).** On a move with no
   formation param (`In lines of three, neighbor do si do`, `As couples,
   partner seesaw`), the prefix, lower-cased, is a note on the move. The
@@ -1590,19 +1604,42 @@ indented step stays custom and reading a header with no colon, are not built:
 the first changes the compound rule that a block is never half-structured,
 and the second would change 26 dances' total beats.
 
-In the importer, a centre wave read this way that leaves the role balance
-after it with nothing to read against (dances 4379, 5825) is put back as the
-text it was, so the balance keeps its reading *(agent's call)*.
+**Note order.** Each reader puts its note before the notes of the reading it
+wraps. The batch D readers claim a line only after every other reader
+declines it, so another reader that claims the line wraps them and its note
+comes first (`Partner modified Jersey twirl` is `Jersey twirl; modified`);
+between two of them the one listed first wraps the other (`modified; in
+lines of three`).
+
+**Folds.** In the importer, a figure read with a batch D note (`modified`, a
+formation prefix, a trailing clause) may take in the line beside it, as the
+petronella above takes the balance before it, but is never folded away into
+another figure, which would then wear its note: dance 12702's `Neighbor
+modified right shoulder round (keep …)` stays a shoulder round before its
+swing rather than becoming a meltdown swing noted `modified` *(the
+coordinator's call, from a review)*. A centre wave read this way that leaves
+the role balance after it with nothing to read against (dances 4379, 5825) is
+put back as the text it was, so the balance keeps its reading *(agent's
+call)*.
 
 **Parity.** Typed entry, CSV import and the Caller's Companion import read a
-line through `parseFigureLinesFanOut`, so they read these lines as the import
-does; typed entry's leftover rule (#1971) keeps custom a line whose note names
-a move or a turn amount (`Partner allemande left 1 // Partner allemande left
-1 & 1/2`). Re-check (`reparseImportGapFigures`, through
-`parseFigureLineFanOut`) reads one stored line and never splits it at a `;`,
-so it reads the either-or, `Modified`, prefix, `balance while` and grand right
-and left lines as the import does, and leaves a stored custom with any other
-`;` tail as it is.
+line through `parseFigureLinesFanOut`, which also tries ContraDB's front end
+and takes the reading that leaves least unexplained. ContraDB reads `A // B`
+as `A` with the note `// B`, so the tie-break does not count the `or` that
+joins an either-or note's alternatives and counts a `//` left in a note as
+two, and the Caller's Box reading, with its hand or subject (`Ones balance
+(RH) // …` keeps `hand: right`), wins on every path. CSV import then reads
+all 42 either-or wordings the import reads as the import does. Typed entry
+and Re-check keep the leftover rule (#1971), which keeps custom a line whose
+note names a move or a turn amount: 11 of the 42 (`Partner allemande left 1
+// Partner allemande left 1 & 1/2 (dancer's choice)`, `Circle left 3/4 //
+Circle right 3/4`) and `Right and left through in a triangle (pull right by
+current corner; courtesy turn next)` stay custom there; the other 31 read as
+the import does (`Ones swing // Neighbor swing (ones' choice)`). Re-check
+(`reparseImportGapFigures`, through `parseFigureLineFanOut`) reads one stored
+line and never splits it at a `;`, so it reads the either-or, `Modified`,
+prefix, `balance while` and grand right and left lines as typed entry does,
+and leaves a stored custom with any other `;` tail as it is.
 
 ### 4. Generic JSON (6.6)
 - Our own canonical archive format (figures, programs, custom fields, provenance,

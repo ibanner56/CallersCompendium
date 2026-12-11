@@ -1311,10 +1311,11 @@ Figure? balanceWhileMeanwhile(
 }) {
   if (_qualifierNotesOff ||
       hasTopLevelSeparator(rawText, ';') ||
-      hasTopLevelSeparator(rawText, '||') ||
-      hasTopLevelSeparator(rawText, '//')) {
+      hasTopLevelSeparator(rawText, '||')) {
     return null;
   }
+  // A `//` in either half is left custom by [meanwhileFromDoublePipe], which
+  // reads such a line with the either-or reader off.
   final sides = splitTopLevelOnWord(rawText, whileConnective);
   if (sides == null || sides.length != 2 || sides.any((s) => s.isEmpty)) {
     return null;
