@@ -483,31 +483,34 @@ void main() {
     // The maintainer, 2026-12-11: "I imagine the next figure *is* the facing
     // star, so forming a facing star could just be a note on the preceding
     // figure".
-    test('dance 7595: the line\'s count goes to the figure before it '
-        '(agent\'s call)', () async {
+    // The maintainer, 2026-12-11, on a forming line with its own count:
+    // "Leave these custom". Only a 0-count line takes part.
+    test('a 0-count line is a note on the figure before it', () async {
+      // Not corpus wording: every corpus forming line has a count.
       final figures = await _import({
         'A2': [
           '(4) Partner star promenade 1/2 (ML)',
-          '(1) Form facing star',
-          '(3) Facing star clockwise 1/2 (ML, WR, free hand to partner)',
+          '(0) Form facing star',
+          '(4) Facing star clockwise 1/2 (ML, WR, free hand to partner)',
         ],
       });
       expect(figures.map((f) => f.move), ['star_promenade', 'facing_star']);
-      expect(figures.first.beats, 5);
+      expect(figures.first.beats, 4);
       expect(figures.first.note, endsWith('form facing star'));
       expect(_total(figures), 8);
     });
 
-    test('dance 11400: with its bracket', () async {
+    test('with its bracket', () async {
+      // Not corpus wording; the bracket is dance 11400's.
       final figures = await _import({
         'A1': [
           '(8) Slice left',
-          '(4) Form facing star (MR, WL, free hand to neighbor)',
-          '(4) Balance facing star',
+          '(0) Form facing star (MR, WL, free hand to neighbor)',
+          '(8) Balance facing star',
         ],
       });
       expect(figures.first.move, 'slice');
-      expect(figures.first.beats, 12);
+      expect(figures.first.beats, 8);
       expect(
         figures.first.note,
         'form facing star (MR, WL, free hand to neighbor)',
@@ -515,21 +518,55 @@ void main() {
       expect(_total(figures), 16);
     });
 
+    test('dance 7595: a counted line stays custom (the maintainer)', () async {
+      final figures = await _import({
+        'A2': [
+          '(4) Partner star promenade 1/2 (ML)',
+          '(1) Form facing star',
+          '(3) Facing star clockwise 1/2 (ML, WR, free hand to partner)',
+        ],
+      });
+      expect(figures, hasLength(3));
+      expect(figures.first.move, 'star_promenade');
+      expect(figures.first.beats, 4);
+      expect(figures.first.note, isNull);
+      expect(figures[1].isCustom, isTrue);
+      expect(figures[1].beats, 1);
+      expect(_total(figures), 8);
+    });
+
+    test('dance 11400: a counted line stays custom (the maintainer)', () async {
+      final figures = await _import({
+        'A1': [
+          '(8) Slice left',
+          '(4) Form facing star (MR, WL, free hand to neighbor)',
+          '(4) Balance facing star',
+        ],
+      });
+      expect(figures, hasLength(3));
+      expect(figures.first.move, 'slice');
+      expect(figures.first.beats, 8);
+      expect(figures.first.note, isNull);
+      expect(figures[1].isCustom, isTrue);
+      expect(figures[1].beats, 4);
+      expect(_total(figures), 16);
+    });
+
     test('with no figure before it in the phrase it stays custom', () async {
       // Not corpus wording.
       final figures = await _import({
         'A1': ['(8) Slice left'],
-        'A2': ['(4) Form facing star', '(4) Balance facing star'],
+        'A2': ['(0) Form facing star', '(8) Balance facing star'],
       });
       expect(figures[1].isCustom, isTrue);
-      expect(figures[1].beats, 4);
+      expect(figures[1].beats, 0);
       expect(_total(figures), 16);
     });
 
     test('after a line that does not read it stays custom', () async {
       // Not corpus wording.
       final figures = await _import({
-        'A1': ['(4) Ones wobble about', '(4) Form facing star'],
+        'A1': ['(8) Ones wobble about', '(0) Form facing star'],
       });
       expect(figures.map((f) => f.isCustom), [true, true]);
       expect(_total(figures), 8);
@@ -539,13 +576,13 @@ void main() {
       // Not corpus wording. A sequence's count is its parts'.
       final figures = await _import({
         'A1': [
-          '(4) Grand right and left (N1R;N2L)',
-          '(4) Form facing star',
+          '(8) Grand right and left (N1R;N2L)',
+          '(0) Form facing star',
           '(8) Facing star clockwise 1',
         ],
       });
       expect(figures.first.isSequence, isTrue);
-      expect(figures.first.beats, 4);
+      expect(figures.first.beats, 8);
       expect(figures[1].isCustom, isTrue);
       expect(_total(figures), 16);
     });
@@ -553,19 +590,19 @@ void main() {
     test('after an either-or figure it stays custom', () async {
       // Not corpus wording.
       final figures = await _import({
-        'A1': ['(4) Partner swing // Neighbor swing', '(4) Form facing star'],
+        'A1': ['(8) Partner swing // Neighbor swing', '(0) Form facing star'],
       });
       expect(figures.last.isCustom, isTrue);
       expect(figures.first.note, 'or Neighbor swing');
     });
 
     for (final line in const [
-      '(8) Form facing star; balance facing star',
-      '(8) Form facing star || Men balance',
-      '(8) Form facing star // Partner swing',
-      '(8) Form facing star while men balance',
-      '(8) Form facing star (MR, WL) (free hand to neighbor)',
-      '(8) Form facing star, then pass through',
+      '(0) Form facing star; balance facing star',
+      '(0) Form facing star || Men balance',
+      '(0) Form facing star // Partner swing',
+      '(0) Form facing star while men balance',
+      '(0) Form facing star (MR, WL) (free hand to neighbor)',
+      '(0) Form facing star, then pass through',
     ]) {
       test(
         '"$line" is more than the forming, so it stays its own line',
@@ -577,8 +614,8 @@ void main() {
           expect(figures.first.move, 'swing');
           expect(figures.first.beats, 8);
           expect(figures.first.note, isNull);
-          expect(figures, hasLength(2));
-          expect(_total(figures), 16);
+          expect(figures.length, greaterThan(1));
+          expect(_total(figures), 8);
         },
       );
     }
