@@ -8,7 +8,7 @@
   points 1, 2, 5 and 6) are revised by
   [ADR-009](009-ecd-formations-aligned-with-ecddb.md), proposed
   8 December 2026, which also corrects this record's account of ECDDB
-  (§2). One question raised on 10 December 2026 is open (§9.5).
+  (§2). Two questions raised on 10 December 2026 are open (§9.5, §9.6).
 - **Roadmap item**: "ECD and Squares support" (Later milestones in
   [ROADMAP.md](../ROADMAP.md))
 - **Deciders**: Maintainers, with community review
@@ -23,6 +23,13 @@ readers outside this repository. In the template's terms: §1.1 and §2–§3
 are the *context* (§1.1 states the requirements), §5–§7 and §12 the
 *decision*, §3 and §5 the *rationale*, and §9–§10 the *consequences* and
 *revisit triggers*.
+
+### What changed when the line reader met a lead with a distance (10 December 2026)
+
+The maintainer opened a second question (§9.6): the shape of `lead`, which
+has no distance, although callers write "lead up a double". It is to be put to
+ECDDB's maintainers before it is answered. Until then the line reader keeps
+"lead up a double" as source text.
 
 ### What changed when an open question was added (10 December 2026)
 
@@ -190,7 +197,7 @@ entry. Two-hand turns and arm turns are movements of their own (Q12).
 
 The registry (§7) has **52 movements**, each with parameters and a draft
 display, and two aliases. The points left open on acceptance have been answered (§9.1).
-One question raised since is open (§9.5).
+Two questions raised since are open (§9.5, §9.6).
 Movements left out on purpose are listed in §10.
 
 ### 1.1 Requirements
@@ -1048,8 +1055,8 @@ other than the recommendation, it says so. The maintainer's notes are quoted
 as written, except where a paraphrase is marked. Outside reviewers can still challenge any answer after testing
 the implementation (§11).
 
-§9.5 is the exception: a question raised after acceptance and not yet
-answered.
+§9.5 and §9.6 are the exceptions: questions raised after acceptance and not
+yet answered.
 
 **Q1. Who dances, when the source doesn't say?** On acceptance the
 maintainer chose `["everyone"]`, not `["unspecified"]`, which was the
@@ -1499,6 +1506,42 @@ Linked points:
   changes their parameters. How shorthand is written out in a
   transcription is in §5.7.
 
+### 9.6 Still open: the shape of a lead
+
+**Status: open.** The maintainer opened this question on 10 December 2026,
+to be put to ECDDB's maintainers for input before it is answered (§11).
+
+`lead` (§7.5) holds `who`, `where` (`up`, `down`, `out`, `toTheMiddle`,
+`back`), `whom` (the route, "lead through 2s") and `destination`. Measuring
+the line reader against a large set of English dance instructions showed
+wordings it cannot hold:
+
+- **A distance.** "Lead up a double" is common, usually followed by "and
+  fall back" or "and back". The distance stated is nearly always a double;
+  a single is rare. `lead` has no `distance`, and `forward_and_back` is not
+  always the same movement (the maintainer, 10 December 2026), so such a
+  line stays source text.
+- **More directions.** Callers also lead in, away, forward, across and
+  between, which `where` does not list.
+- **The dancer led.** "Lead partner up a double" names who is led, which
+  is neither `who` nor the route `whom`.
+- **"In the lead"** names who goes first in a chase or a hey. It is not the
+  movement, and is out of scope here.
+
+Questions for review:
+
+1. Should `lead` gain `distance` (`double`, `single`), as `fall_back` has?
+   Then "lead up a double and fall back" is a lead and a fall back, and
+   "lead up a double and back" a lead and a lead back.
+2. Or is "lead up a double and back" a forward and back led by the hand,
+   better held by `forward_and_back` with a flag?
+3. Which further `where` values does a lead need?
+4. Does the dancer led need a parameter, or is "lead partner" always the
+   partners leading together (`who = partners`)?
+
+Any answer is a taxonomy change with a version bump
+([figure-taxonomy.md](../design/figure-taxonomy.md#ecd-taxonomy-versions)).
+
 ## 10. Out of scope
 
 - **ECDDB import.** It stays the import target (R5), but is not part of the
@@ -1537,6 +1580,8 @@ Partial answers help:
   (ECDDB record, published book, or a video with clear teaching).
 - Correct the worked examples in §8.
 - Say how you would mark the parts of a multi-part dance (§9.5).
+- Say what a lead needs to hold: a distance, more directions, the dancer led
+  (§9.6).
 - Where ECDDB's own model decides something differently, please say so.
   The aim is to align with it (§2).
 

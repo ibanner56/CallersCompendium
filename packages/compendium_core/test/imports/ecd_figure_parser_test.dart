@@ -1445,4 +1445,461 @@ void main() {
       }
     });
   });
+
+  // Wordings callers write for figures the taxonomy already holds, which the
+  // grammar did not read (the maintainer's go-ahead of 10 December 2026 to fix
+  // the parser before revising the taxonomy). Every phrase here is our own.
+  group('wordings the grammar reads (parser gaps)', () {
+    Figure read(String line, {int beats = 8, int? ring = 4}) {
+      final f = parseEcdFigureLine(line, beats: beats, ringDancers: ring);
+      expect(f, isNotNull, reason: line);
+      return f!;
+    }
+
+    /// [line] read as one figure of [move] with exactly [params] (the line's
+    /// count included).
+    void reads(
+      String line,
+      String move,
+      Map<String, Object?> params, {
+      int beats = 8,
+      int? ring = 4,
+    }) {
+      final f = read(line, beats: beats, ring: ring);
+      expect(f.isCustom, isFalse, reason: line);
+      expect(f.move, move, reason: line);
+      expect(f.params, {...params, 'beats': beats}, reason: line);
+    }
+
+    /// [line] read as a sequence of [steps] (move, params), under its count.
+    void readsSteps(
+      String line,
+      List<(String, Map<String, Object?>)> steps, {
+      int beats = 8,
+      int? ring = 4,
+    }) {
+      final f = read(line, beats: beats, ring: ring);
+      expect(f.move, sequenceMove, reason: line);
+      expect(f.beats, beats, reason: line);
+      expect(
+        [
+          for (final c in f.subFigures) {'move': c.move, ...c.params},
+        ],
+        [
+          for (final (move, params) in steps) {'move': move, ...params},
+        ],
+        reason: line,
+      );
+    }
+
+    void staysCustom(String line, {int? ring = 4}) {
+      expect(read(line, ring: ring).isCustom, isTrue, reason: line);
+    }
+
+    group('sentences and `;` clauses are steps of one sequence', () {
+      test('each sentence is read on its own, under the line\'s count', () {
+        readsSteps('Partners set. Turn single to the left.', [
+          (
+            'ecd_set',
+            {
+              'who': ['partners'],
+            },
+          ),
+          ('ecd_turn_single', {'shoulder': 'left'}),
+        ]);
+        readsSteps('star right; circle left', [
+          ('ecd_star', {'hand': 'right'}),
+          ('ecd_circle', {'direction': 'left'}),
+        ], beats: 16);
+      });
+
+      test('a sentence\'s own sequence is opened into the line\'s', () {
+        readsSteps('Neighbors set and turn single! Star left.', [
+          (
+            'ecd_set',
+            {
+              'who': ['neighbors'],
+            },
+          ),
+          (
+            'ecd_turn_single',
+            {
+              'who': ['neighbors'],
+            },
+          ),
+          ('ecd_star', {'hand': 'left'}),
+        ], beats: 16);
+      });
+
+      test('a meanwhile is one step of the sequence', () {
+        final f = read('1s cast as 2s lead up. All circle left.', beats: 16);
+        expect(f.move, sequenceMove);
+        expect(f.subFigures.map((c) => c.move), [meanwhileMove, 'ecd_circle']);
+      });
+
+      test('a sentence that opens with `while` is the other side', () {
+        final f = read('1s cast down. While 2s lead up.');
+        expect(f.move, meanwhileMove);
+        expect(f.subFigures.map((c) => c.move), ['ecd_cast', 'ecd_lead']);
+      });
+
+      test('a line of more steps than a sequence holds stays custom', () {
+        staysCustom('Set. Turn single. Circle left. Star right. Cross over.');
+      });
+
+      test('a line that reads with its stops ignored still does', () {
+        // A sentence that opens with a connector, or a capital after an
+        // abbreviation's stop, does not read alone: the line reads as it did
+        // before stops ended sentences.
+        readsSteps('Neighbors set. Then turn single', [
+          (
+            'ecd_set',
+            {
+              'who': ['neighbors'],
+            },
+          ),
+          (
+            'ecd_turn_single',
+            {
+              'who': ['neighbors'],
+            },
+          ),
+        ]);
+        readsSteps('star left. And back', [
+          ('ecd_star', {'hand': 'left'}),
+          ('ecd_star', {'destination': 'place'}),
+        ]);
+        reads('2s turn L. Hand', 'ecd_hand_turn', {
+          'who': ['twos'],
+          'hand': 'left',
+        });
+        reads('half Fig. Eight', 'ecd_figure_eight', {'fraction': 'half'});
+        expect(
+          read('2s cast. As 1s lead up and set, 3s cast.').move,
+          meanwhileMove,
+        );
+      });
+
+      test('any sentence that does not read keeps the line custom', () {
+        staysCustom('Circle left. Wander about the hall.');
+      });
+
+      test('a stop after an abbreviation the grammar reads ends a sentence '
+          'only before a capital', () {
+        reads('1s half fig. 8 through 2s', 'ecd_figure_eight', {
+          'who': ['ones'],
+          'whom': 'twos',
+          'fraction': 'half',
+        });
+        readsSteps('R. hand turn ptr. Set.', [
+          (
+            'ecd_hand_turn',
+            {
+              'who': ['partners'],
+              'hand': 'right',
+            },
+          ),
+          ('ecd_set', {}),
+        ]);
+      });
+
+      test('a `:` names what follows, so the line is not read', () {
+        staysCustom('Siding: partners shoulder round right');
+        staysCustom('Neighbors set: turn single');
+      });
+
+      test('an import reads a `;` line whole when a clause does not read '
+          'alone', () {
+        final read = readEcdLineFigures(
+          '2s cast up; while 1s lead down',
+          beats: 8,
+          ringDancers: 4,
+        );
+        expect(read.single.move, meanwhileMove);
+        expect(read.single.subFigures.map((f) => f.move), [
+          'ecd_cast',
+          'ecd_lead',
+        ]);
+      });
+
+      test('an import still reads a `;` line as one figure per clause', () {
+        expect(
+          readEcdLineFigures(
+            'star right; circle left',
+            beats: 8,
+            ringDancers: 4,
+          ).map((f) => f.move),
+          ['ecd_star', 'ecd_circle'],
+        );
+      });
+    });
+
+    test('a stop or `;` at either end states nothing', () {
+      reads('2s circle right;', 'ecd_circle', {
+        'who': ['twos'],
+        'direction': 'right',
+      });
+      reads('; star right.', 'ecd_star', {'hand': 'right'});
+    });
+
+    test('`the` before dancers adds nothing', () {
+      reads('3s gate the 2s', 'ecd_gate', {
+        'who': ['threes'],
+        'whom': 'twos',
+      });
+      reads('The first corners set', 'ecd_set', {
+        'who': ['firstCorners'],
+      });
+      // `the top` is still where a cast ends, not dancers.
+      reads('1s cast to the top', 'ecd_cast', {
+        'who': ['ones'],
+        'destination': 'top',
+      });
+    });
+
+    group('abbreviations', () {
+      test('M and W, alone or with a couple\'s number', () {
+        reads('W cross', 'ecd_cross', {
+          'who': ['role2s'],
+        });
+        reads('M1 set to W2', 'ecd_set', {
+          'who': ['onesRole1'],
+          'whom': 'twosRole2',
+        });
+        reads('2M fall back', 'ecd_fall_back', {
+          'who': ['twosRole1'],
+        });
+      });
+
+      test('RHT, LHT, RHA, LHA', () {
+        reads('RHT ptr', 'ecd_hand_turn', {
+          'who': ['partners'],
+          'hand': 'right',
+        });
+        reads('nbr LHT', 'ecd_hand_turn', {
+          'who': ['neighbors'],
+          'hand': 'left',
+        });
+        reads('LHA once round', 'ecd_star', {'hand': 'left', 'places': 4});
+        reads('RHA', 'ecd_star', {'hand': 'right'});
+      });
+
+      test('Rsh, Lsh, R-sh', () {
+        reads('Partners siding Lsh', 'ecd_siding', {
+          'who': ['partners'],
+          'shoulder': 'left',
+        });
+        reads('Neighbors R-sh shoulder round', 'ecd_shoulder_round', {
+          'who': ['neighbors'],
+          'shoulder': 'right',
+        });
+      });
+
+      test('ptr, nbr, CW, ACW', () {
+        reads('1s orbit ACW', 'ecd_orbit', {
+          'who': ['ones'],
+          'direction': 'counterclockwise',
+        });
+        reads('Ptr arm right', 'ecd_arm_turn', {
+          'who': ['partners'],
+          'hand': 'right',
+        });
+      });
+
+      test('R-file and L-file', () {
+        reads('L-file cast down', 'ecd_cast', {
+          'who': ['leftFile'],
+          'direction': 'down',
+        });
+        reads('R-file set to L-file', 'ecd_set', {
+          'who': ['rightFile'],
+          'whom': 'leftFile',
+        });
+      });
+
+      test('#1L names a dancer by position, which no selector holds', () {
+        staysCustom('#1L cast');
+      });
+    });
+
+    group('`and back`', () {
+      test('a lead down the middle and back is two leads', () {
+        readsSteps('1s lead down the middle and back', [
+          (
+            'ecd_lead',
+            {
+              'who': ['ones'],
+              'where': 'down',
+            },
+          ),
+          (
+            'ecd_lead',
+            {
+              'who': ['ones'],
+              'where': 'back',
+            },
+          ),
+        ]);
+      });
+
+      test('a lead up or down a double is not a forward and back', () {
+        // A lead is not always a forward and back, and holds no distance
+        // (the maintainer, 10 December 2026).
+        staysCustom('2s lead down a double and back');
+        staysCustom('Partners lead up a single');
+      });
+
+      test('a chain and back is a chain, then one back to place', () {
+        readsSteps('Role2s chain and back', [
+          (
+            'ecd_chain',
+            {
+              'who': ['role2s'],
+            },
+          ),
+          ('ecd_chain', {'destination': 'place'}),
+        ], beats: 16);
+      });
+
+      test('a balance forward and back is one balance forward', () {
+        // The maintainer, 10 December 2026.
+        reads('Neighbors balance forward and back', 'ecd_balance', {
+          'who': ['neighbors'],
+          'where': 'forward',
+        });
+        staysCustom('Neighbors balance across and back');
+      });
+    });
+
+    test('`lines` before a fall back states no dancers', () {
+      reads('Lines fall back a single', 'ecd_fall_back', {
+        'distance': 'single',
+      });
+    });
+
+    group('a ring\'s size as `hands`', () {
+      test('`circle 6-hands to right once round`', () {
+        reads('Circle 6-hands to right once round', 'ecd_circle', {
+          'direction': 'right',
+          'places': 6,
+        }, ring: null);
+      });
+
+      test('`hands six` names a circle of six', () {
+        reads('Hands six to the right halfway', 'ecd_circle', {
+          'direction': 'right',
+          'places': 3,
+        }, ring: null);
+      });
+
+      test('a size with no fraction has nowhere to go', () {
+        staysCustom('Hands four, star right');
+        staysCustom('Circle six hands to the left', ring: 6);
+      });
+    });
+
+    group('the dancers or side after the movement', () {
+      test('`with` names who dance a pair movement, beside `all`', () {
+        reads(
+          'Everyone back to back with neighbor by the right shoulder',
+          'ecd_back_to_back',
+          {
+            'who': ['neighbors'],
+            'shoulder': 'right',
+          },
+        );
+        reads('Swing with neighbor', 'ecd_swing', {
+          'who': ['neighbors'],
+        });
+      });
+
+      test('`with` two sets of dancers, or beside other dancers, is not '
+          'read', () {
+        staysCustom('All siding with partners and neighbors');
+        staysCustom('1s swing with 2s');
+      });
+
+      test('a comma before the side passed', () {
+        reads(
+          'Neighbors change places, passing by the left shoulder',
+          'ecd_change_places',
+          {
+            'who': ['neighbors'],
+            'hand': 'left',
+          },
+        );
+        reads('Corners turn once around, by the right', 'ecd_hand_turn', {
+          'who': ['corners'],
+          'hand': 'right',
+          'travel': 1.0,
+        });
+      });
+    });
+
+    group('slipping', () {
+      test('`slip up`/`slip down` is a galop', () {
+        reads('1s slip down the middle and back', 'ecd_galop', {
+          'who': ['ones'],
+          'where': 'down',
+          'goBack': true,
+        });
+      });
+
+      test('`slipping circle` is a circle\'s slipping step', () {
+        reads('Slipping circle to the right', 'ecd_circle', {
+          'direction': 'right',
+          'step': 'slipping',
+        });
+      });
+    });
+
+    test('where a movement finishes, after a comma or `and`', () {
+      reads('2s turn by the left, ending in own places', 'ecd_hand_turn', {
+        'who': ['twos'],
+        'hand': 'left',
+        'destination': 'place',
+      });
+      reads('Neighbors cross and end in original places', 'ecd_cross', {
+        'who': ['neighbors'],
+        'destination': 'originalPlaces',
+      });
+      // Not in the destinations the taxonomy holds.
+      staysCustom('Star right to new places');
+    });
+
+    group('simultaneous groups', () {
+      test('a third side with `as`', () {
+        final f = read('2s cast up as 1s lead down as 3s set');
+        expect(f.move, meanwhileMove);
+        expect(
+          [
+            for (final c in f.subFigures) {'move': c.move, ...c.params},
+          ],
+          [
+            {
+              'move': 'ecd_cast',
+              'who': ['twos'],
+              'direction': 'up',
+            },
+            {
+              'move': 'ecd_lead',
+              'who': ['ones'],
+              'where': 'down',
+            },
+            {
+              'move': 'ecd_set',
+              'who': ['threes'],
+            },
+          ],
+        );
+      });
+
+      test('a line that opens with `as`', () {
+        final f = read('As 1s cast down, 2s lead up');
+        expect(f.move, meanwhileMove);
+        expect(f.subFigures.map((c) => c.move), ['ecd_cast', 'ecd_lead']);
+        staysCustom('As 1s cast down');
+      });
+    });
+  });
 }

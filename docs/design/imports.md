@@ -1822,9 +1822,12 @@ alone (`A`, `B`, `C`, the names a structure takes) is read off only with the
 export's two spaces after it (`B  circle left`), since `A` with one space may
 be the article. An English row's lines are read by `parseEcdFigureLine`, with
 the row's meter and its formation's ring size (`ecdRingDancers`), as an
-English dance reads a typed line: a `;` line the ECD grammar keeps as one
-custom is read clause by clause (`recognizeEcdLine`, as `parseFreeTextFigureEntry`
-reads one), unless it has a bar range, which both keep whole. Its count goes on
+English dance reads a typed line: a `;` line is read clause by clause first
+(`recognizeEcdLine`, as `parseFreeTextFigureEntry` reads one), unless it has a
+bar range, which both keep whole; only when a clause does not read alone is the
+line's whole reading taken, one figure: a custom, or a structured figure where
+its `;`s join one sequence or, before a `while`/`as` clause (`1s cast down;
+while 2s lead up`), a meanwhile. Its count goes on
 the first figure; unlike the editor, and as this import reads any counted `;`
 line, a later figure with no count stores 0 (a sequence keeps its span). Where
 its clauses state their own counts, each clause is read as its own line (as
@@ -3349,15 +3352,37 @@ ECD dance.
   bracketed aside (`(on the side)`) is the figure's note.
 - **Steps.** One to four steps joined by `and`, `then` or a comma make one
   `sequence` (§5.4), its span the line's count (or, with none, the sum of its
-  steps' usual beats); the steps carry no timing of their own (§5.5). One `as`
-  or `while` makes a `meanwhile`. `, bending the line` makes a `modifier`. A
+  steps' usual beats); the steps carry no timing of their own (§5.5). So do
+  sentences and `;` clauses (`Partners set. Turn single right.`, `star right;
+  circle left`): each is read on its own, a sentence's own sequence is opened
+  into the line's, and a sentence takes no subject from the one before it
+  (implementer's call: the words do not say whose it is). A sentence that
+  opens with `while` or `as` and holds no comma is the other side of the
+  sentence before it. A stop after an abbreviation the grammar reads (`fig.`,
+  `R.`, `ptr.`) ends a sentence only before a capital, so `half fig. 8` is one
+  figure. When the sentences do not each read, the line is read again with
+  its stops ignored, as it was before stops ended sentences, so no line that
+  read then stops reading (`partners set. Then turn single`, `1s turn R.
+  Hand`). A `;` line read whole here (Re-check unrecognized figures, a Caller's
+  Companion line) is one sequence, where the CSV import and the editor, which
+  split at `;` first, make a figure of each clause. A `:` is not read (the maintainer agreed, 10 December 2026): callers write it after a
+  heading or a name (`Chorus: circle left`), so splitting there
+  would add a figure the line names rather than dances. `as` or `while` makes
+  a `meanwhile`, of up to six sides (`2s cast up as 1s lead down as 3s set`);
+  a line that opens with `as`/`while` (`As 1s cast, 2s lead up`) has its first
+  side end at the first comma. `, bending the line` makes a `modifier`. A
   subject on the first step is each later step's too ("1st corners set and
   turn single", §8.1), unless a later step names other dancers, which leaves
   whose the rest are unclear, so none is given. A ring movement (circle,
   star, chain, rights and lefts, the heys, poussette) never takes it: "1s set
   and circle left" does not say the 1s circle alone. `and back` after a star is a
-  star back to place (§8.1); after a forward and back or a galop it is that
-  movement's `goBack`.
+  star back to place (§8.1), and after a chain a chain back to place, as a
+  chain crosses back as a star turns back (the maintainer, 10 December 2026);
+  after a lead, whose `where` holds `back`, it is a second lead with `where =
+  back` (`lead down the middle and back`); after a balance forward it is the
+  balance's own return, so `balance forward and back` is one balance with
+  `where = forward` (the maintainer, same day); after a forward and back or a
+  galop it is that movement's `goBack`.
 - **Not guessed.** A bare `hey` (no number of dancers), a turn with no hand,
   `up` or `down` without a distance (`robin up`), and a bare side after
   `cross` (hand or shoulder?) stay custom. So does a word the movement has no
@@ -3428,6 +3453,34 @@ ECD dance.
   off two places`) or where it ends (`cast off to the bottom`). A bare `cast
   around`, with no dancers, has no parameter to hold it and stays custom.
   `hand cast` is a gate, stored under its own alias `ecd_hand_cast`.
+- **More shorthand** (wordings found when measuring the grammar against a
+  large set of English dance instructions; the maintainer's go-ahead of 10
+  December 2026 to fix the parser before revising the taxonomy). `M`/`W` are
+  role1s/role2s, and `M1`, `W2`, `1M` one couple's (`onesRole1`, `twosRole2`).
+  `RHT`/`LHT` are a hand turn by that hand, `RHA`/`LHA` a star by that hand,
+  `Rsh`/`Lsh`/`R-sh` a shoulder, `ptr` partners, `R-file`/`L-file` the files.
+  `the` before dancers adds nothing (`3s gate the 2s`); `to the top` after a
+  movement is still where it ends. `to left` is `to the left`. A ring's size
+  may be written with `hands` (`circle 4-hands`, `hands six halfway`), and,
+  as before, a size with no fraction is not read. `slip up`/`slip down` is a
+  galop; `slip left` stays a slipping circle. `lead up a double` stays
+  custom: a lead holds no distance, and is not always a forward and back
+  (the maintainer, 10 December 2026); its shape is an open question
+  ([ADR-006 §9.6](../adr/006-english-country-dance-canonical-grammar.md#96-still-open-the-shape-of-a-lead)). `down the middle` after
+  a lead or a galop adds nothing to `down`. `Lines fall back` states no
+  dancers, as `lines` before a forward and back does not (§7.5). `with X` after
+  a movement whose `who` is the pair and which has no `whom` (back to back,
+  siding, a turn, a swing) names `who` as `X` straight after it does, and a
+  subject of `all` beside it adds no one (`Everyone siding with neighbor` is
+  neighbors); `with` two sets (`with partners and neighbors`) is not read. A
+  comma may come before the side passed (`cross, passing by the left
+  shoulder`) or where a movement ends (`, ending in original places`), and
+  `and` before an ending that says so (`and end in original places`);
+  `finishing in`/`ending in`/`end in` take `place` (`same places`, `own
+  places`), `original places`, `progressed places`, a numbered place or
+  partner's place. Not read: `#1L`/`#1R`, which name a dancer by position in
+  the couple rather than by role (no selector holds that; the maintainer
+  agreed, 10 December 2026), and `to new places`, which is not one of the destinations.
 - **Rings.** A circle's or star's fraction ("half way") is a number of places
   from the size of the ring (§7.3): a size the line states (`circle six left
   half way`), the couples the subject names, or the dance's formation
