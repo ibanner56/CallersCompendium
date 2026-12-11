@@ -337,7 +337,12 @@ class CallersBoxAdapter implements SourceAdapter {
     if (phrases is! List) return const [];
     final figures = <Figure>[];
     var previousWaveLines = Map<Figure, _WaveLine>.identity();
+    // Whether the phrase before this one gave figures, so its last figure
+    // is `figures.last` ([_foldCentreWaveAcrossPhrases]).
+    var previousPhraseHadFigures = false;
     for (final phrase in phrases) {
+      final followsFigures = previousPhraseHadFigures;
+      previousPhraseHadFigures = false;
       if (phrase is! Map) continue;
       final lines = phrase['figures'];
       if (lines is! List) continue;
@@ -388,8 +393,10 @@ class CallersBoxAdapter implements SourceAdapter {
         previousWaveLines,
       );
       _foldRoryWaveAcrossPhrases(figures, phraseFigures, roryBalances);
+      if (followsFigures) _foldCentreWaveAcrossPhrases(figures, phraseFigures);
       figures.addAll(phraseFigures);
       previousWaveLines = waveLines;
+      previousPhraseHadFigures = phraseFigures.isNotEmpty;
     }
     return _promoteRoleCentreWaveBalances(figures);
   }
@@ -490,6 +497,52 @@ class CallersBoxAdapter implements SourceAdapter {
     figures.removeLast();
     next[0] = folded;
   }
+
+  /// A 0-beat centre wave that ends one phrase (`Men allemande right 1 & 1/4;
+  /// form long wave in center`, dance 953 A1) and the same role's balance of
+  /// it that opens the next (`Men balance long wave in center`, A2) are one
+  /// figure: the wave leaves the earlier phrase and takes the balance's place
+  /// as `form_a_long_wave` with `balance: true` and the balance's beats, while
+  /// the clause before it (the allemande) stays where it was. The
+  /// maintainer's ruling, 2026-12-11: "in this case the allemande would
+  /// remain in B1 but the form long wave would move to the B2 to join the
+  /// balance - this is preferable to multiple "form long/short waves" lines
+  /// where the first one is a 0 beat form-a-wave figure and the immediately
+  /// following line is the same wave but with a balance."
+  ///
+  /// [figures] holds the earlier phrases, and the caller calls this only
+  /// when the phrase just before [next] gave figures, so `figures.last` is
+  /// that phrase's last figure; [next] is this phrase's figures, already
+  /// merged. The wave takes no beats, so no other figure's section moves.
+  /// The decision is the in-phrase fold's ([_foldTrailingBalanceIntoWave]),
+  /// and the balance must name the wave's own role (its stated `who`, else
+  /// the move's default), so the pair stays apart when the balance is
+  /// another role's or names none, when the wave is already balanced, and
+  /// when the wave has beats of its own (`(2) Men walk forward; form long
+  /// wave in center`, dance 15285).
+  static void _foldCentreWaveAcrossPhrases(
+    List<Figure> figures,
+    List<Figure> next,
+  ) {
+    if (figures.isEmpty || next.isEmpty) return;
+    final wave = figures.last;
+    if (wave.isCustom || wave.move != 'form_a_long_wave' || wave.beats != 0) {
+      return;
+    }
+    final balance = next.first;
+    if (!balance.isCustom || !_isBalanceWaveLine(balance)) return;
+    final balanceWho = _balanceWaveWho(balance);
+    if (balanceWho == null || balanceWho != _centreWaveWho(wave)) return;
+    final folded = _foldTrailingBalanceIntoWave(wave, balance);
+    if (folded == null) return;
+    figures.removeLast();
+    next[0] = folded;
+  }
+
+  /// A centre wave's `who`: the one it states, else the move's default.
+  static Object? _centreWaveWho(Figure wave) =>
+      wave.params['who'] ??
+      contraTaxonomy.resolve(wave.move)?.params['who']?.defaultValue;
 
   /// Parses one phrase's raw figure lines into figures, collapsing TCB's
   /// compound convention ([_tryParseCompound]) into one or more figures and
@@ -2007,7 +2060,10 @@ class CallersBoxAdapter implements SourceAdapter {
     // that annotation in the fold: an annotation is carried over only as
     // decoded params and a decoded note. Refuse, so the line stays custom
     // with its text intact.
-    if (decoded == null && balance.isCustom && _hasAnnotation(balance)) {
+    if (decoded == null &&
+        balance.isCustom &&
+        _hasAnnotation(balance) &&
+        !_isOwnHandCodeOnCentreWave(wave, balance)) {
       return null;
     }
     final extra = decoded == null
@@ -2061,6 +2117,27 @@ class CallersBoxAdapter implements SourceAdapter {
       },
       note: combineFigureNotes(wave.note, balanceNote),
     );
+  }
+
+  /// Whether [balance] is the centre wave's own role balancing it with a
+  /// one-hand code (`Women balance long wave in center (WL)` after the
+  /// women's `form long wave in center`, dance 18022): the role must be the
+  /// wave's `who` ([_centreWaveWho]) and the code's dancer that role or left
+  /// out, as [_roleWaveBalance] reads it. Such a line folds, and the code is
+  /// kept as the note in its brackets ([_balanceWaveLeftover]). The
+  /// maintainer's ruling, 2026-12-11: "Yes", keep the code as the note. A
+  /// two-hand code (`(R;L)`) and one naming other dancers still refuse the
+  /// fold.
+  static bool _isOwnHandCodeOnCentreWave(Figure wave, Figure balance) {
+    if (wave.move != 'form_a_long_wave' || !balance.isCustom) return false;
+    final m = _roleBalanceInCentreWaveRe.firstMatch(_customText(balance));
+    if (m == null || m[3] == null) return false;
+    final who = m[1]!.toLowerCase();
+    if (who != _centreWaveWho(wave)) return false;
+    final codeDancer = m[2]?.toLowerCase();
+    return codeDancer == null ||
+        codeDancer.isEmpty ||
+        _waveRoleCodes[codeDancer] == who;
   }
 
   /// What a custom balance-wave line says after the balance of [wave]
@@ -2692,7 +2769,6 @@ class CallersBoxAdapter implements SourceAdapter {
 
   static Figure? _roleBalanceInCentreWave(Figure f, Figure? previous) {
     if (!f.isCustom ||
-        previous?.move == 'form_a_long_wave' ||
         (previous != null &&
             (_isTcbLongWave(previous) ||
                 _isUnstructuredWaveFormingLine(previous)))) {
@@ -2700,6 +2776,14 @@ class CallersBoxAdapter implements SourceAdapter {
     }
     final m = _roleBalanceInCentreWaveRe.firstMatch(_customText(f));
     if (m == null) return null;
+    // After a centre wave, only a second balance by the role that formed
+    // and balanced it reads (dance 4483: `Ones balance long wave in center
+    // (1R)` twice after the ones' wave, the first folded into it).
+    if (previous?.move == 'form_a_long_wave' &&
+        (previous!.params['balance'] != true ||
+            _centreWaveWho(previous) != m[1]!.toLowerCase())) {
+      return null;
+    }
     return _roleWaveBalance(f, m, 'long wave in center');
   }
 
