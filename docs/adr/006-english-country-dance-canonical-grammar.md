@@ -1715,6 +1715,8 @@ an all-English evening.
   dance's own form. This ADR reads the note as meaning there is no "dance
   forms I call" setting. Each form has its own dialect, with everything a
   contra dialect has today (§9.1, point 1).
+  *ADR-010 (proposed 11 December 2026) would let contra and English dances
+  borrow each other's figures where the dance's own form has no counterpart.*
 - **S2. A new dance's form** comes from a setting: "Make this a user
   setting with each dance form as an option along with "last used"". The
   recommendation was the last form used on the device, with no setting.
