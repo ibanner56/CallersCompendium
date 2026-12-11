@@ -17,7 +17,14 @@ import '../figures_support.dart';
 /// - "weave the line is a zigzag", `who` from the subject, the codes the note;
 /// - a `[with N2]` is kept as a note, as is a leading `In columns across the
 ///   hall,`, after which hand-only codes (`(R;L)`) are read;
-/// - `P6` and negative partners stay custom.
+/// - a 10-count, four-pass grand right and left is read "as 2 beats each",
+///   handing "the extra remainder back to whatever 6-count figure shares the
+///   phrase with them".
+///
+/// `P6` and negative partners stay custom: they have no taxonomy token, and
+/// the custom-figure survey's proposed reading counts them under another
+/// family (T4); that is not one of these rulings. Which other uneven counts
+/// stay custom is the coordinator's call.
 ///
 /// Each wording is quoted from the corpus with a dance id that writes it,
 /// unless marked "Not corpus wording".

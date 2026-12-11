@@ -11,20 +11,20 @@
 
 - [Pipeline](#pipeline) — 21 lines
 - [Author resolution (resolve-or-create seam)](#author-resolution-resolve-or-create-seam) — 404 lines
-- [Sources](#sources) — 3398 lines
+- [Sources](#sources) — 3770 lines
   - [1. CallersBox — by link (primary)](#1-callersbox--by-link-primary) — 211 lines
-  - [2. Caller's Companion migration (6.5)](#2-callers-companion-migration-65) — 417 lines
+  - [2. Caller's Companion migration (6.5)](#2-callers-companion-migration-65) — 433 lines
   - [3. ContraDB (6.4)](#3-contradb-64) — 47 lines
-  - [Compound-shorthand fan-out: grand right and left (#295)](#compound-shorthand-fan-out-grand-right-and-left-295) — 305 lines
+  - [Pass-list shorthands: grand right and left, weave the ring and weave the line (#295)](#pass-list-shorthands-grand-right-and-left-weave-the-ring-and-weave-the-line-295) — 355 lines
   - [4. Generic JSON (6.6)](#4-generic-json-66) — 117 lines
   - [Signed published collections (#862)](#signed-published-collections-862) — 49 lines
   - [5. A list of titles (#823)](#5-a-list-of-titles-823) — 99 lines
-  - [6. A spreadsheet (CSV) (#2329)](#6-a-spreadsheet-csv-2329) — 232 lines
+  - [6. A spreadsheet (CSV) (#2329)](#6-a-spreadsheet-csv-2329) — 235 lines
   - [7. A text or Markdown file (#2330)](#7-a-text-or-markdown-file-2330) — 85 lines
-  - [8. A Dance Organiser database (#2806)](#8-a-dance-organiser-database-2806) — 270 lines
+  - [8. A Dance Organiser database (#2806)](#8-a-dance-organiser-database-2806) — 304 lines
   - [Simultaneous-action fan-out (`meanwhile`) (#591/#572)](#simultaneous-action-fan-out-meanwhile-591572) — 61 lines
-  - [Shared free-text figure parser (cross-cutting)](#shared-free-text-figure-parser-cross-cutting) — 1298 lines
-  - [Balance-a-wave lines (CallersBox, #295 / taxonomy v21)](#balance-a-wave-lines-callersbox-295--taxonomy-v21) — 204 lines
+  - [Shared free-text figure parser (cross-cutting)](#shared-free-text-figure-parser-cross-cutting) — 1475 lines
+  - [Balance-a-wave lines (CallersBox, #295 / taxonomy v21)](#balance-a-wave-lines-callersbox-295--taxonomy-v21) — 297 lines
 - [Error handling & testing](#error-handling--testing) — 16 lines
 <!-- /section-index -->
 
@@ -1146,7 +1146,7 @@ declines the collapse.
   ContraDB corpus or dump exists locally, and none is documented in
   `docs/research/contradb.md`.
 
-### Compound-shorthand fan-out: grand right and left (#295)
+### Pass-list shorthands: grand right and left, weave the ring and weave the line (#295)
 
 Some source shorthands are best represented as a **sequence of moves we already
 have** rather than as a new taxonomy move. `Grand right and left` is the
@@ -1171,12 +1171,16 @@ that a grand right and left is a "named sequence container of pull-bys", so the
 pull-bys are wrapped in one `sequence` titled `Grand right and left`, which
 carries the line's count. Asked whether the grand right and lefts that already
 imported as a flat run of pull-bys should be wrapped too, so that re-importing
-changes what those dances store, the maintainer said "Go ahead". A sequence
-holds at most `kMaxSequenceFigures` (4) figures, so a pass list longer than that
-keeps the flat run it had, the name as the first pass's note *(agent's call:
-splitting it into several sequences would invent a grouping, and leaving it
-custom would lose a reading the line has today)*. Only a plain line takes that
-flat reading. The same rulings read:
+changes what those dances store, the maintainer said "Go ahead". Every flat
+run of 2 to 4 passes is wrapped *(agent's call, accepted by the session,
+2026-12-11)*. A sequence holds at most `kMaxSequenceFigures` (4) figures, so a
+pass list longer than that keeps the flat run it had, the name as the first
+pass's note *(agent's call, accepted by the session, 2026-12-11: splitting it
+into several sequences would invent a grouping, and leaving it custom would
+lose a reading the line has today)*. Only a plain line takes that flat
+reading: one with a `[with N2]` or a formation, or hand-only codes, stays
+custom past four passes, since the flat run has nowhere to keep the note or
+the missing dancer. The same rulings read:
 
 - a clause-final `[with N2]` naming dancers the notation resolves, kept as the
   sequence's note (`with N2`); a bracket that names no one it resolves
@@ -1217,10 +1221,22 @@ custom.
   figure (`demoteNoteTails: true`) and CSV import (without it) read the same
   sequence or flat run as the Caller's Box import. Re-check reads one line with
   the **singular** `parseFigureLineFanOut`, whose Caller's Box attempt now
-  tries both readers too *(agent's call, 2026-12-11)*: a grand right and left
-  or weave the ring is one sequence, so Re-check upgrades a stored custom of it.
-  A grand right and left of more than four passes is several figures, which
-  the singular path cannot return, so it stays custom there.
+  tries both readers too *(agent's call, accepted by the session,
+  2026-12-11)*: a grand right and left or weave the ring is one sequence, so
+  Re-check upgrades a stored custom of it, with three limits that keep it to
+  what import reads. A grand right and left of more than four passes is
+  several figures, which the singular path cannot return, so it stays custom
+  there. A grand right and left or weave the ring that is one side of a
+  meanwhile (dance 1834, `Square through 4 (PR;NL;PR;NL) || Grand right and
+  left (PR;C3L;C2R;C1L)`) stays custom, as import leaves it: a side is read
+  one figure at a time, and its beats are the container's, so no even split
+  was checked. And a stray top-level `;` (`Grand right and left (N1R;N2L);`)
+  keeps the line custom on every path, as `parseFigureLines`' split does.
+  Re-check does not see the phrase, so it neither rebalances a 10-count line
+  nor checks the phrase fit below.
+- **Trailing clauses wait.** `Grand right and left (R;L;R;L); face across`
+  and the like stay custom; reading the trailer as a note is left to a later
+  batch *(agent's call, accepted by the session, 2026-12-11)*.
 - **Pass codes** are decoded with the SAME people-code map the hey pass-list
   decoder uses (one notation, one map). Glossary-backed:
   `N`/`N1`→`neighbors`, `N0`→`prevNeighbors`, `N2`→`nextNeighbors`,
@@ -1264,7 +1280,37 @@ custom.
   own count, so `deriveSections` is unaffected. When this was written exactly
   one corpus line hit the decline (`(8) Grand right and left (N0L;N1R;N2L)`);
   since the mixer partner codes mapped (taxonomy v24), the common
-  `(10) Grand right and left (P1R;P2L;P3R;P4L)` hits it too, and stays custom.
+  `(10) Grand right and left (P1R;P2L;P3R;P4L)` hits it too. On a line of its
+  own (typed entry, CSV import, Re-check, which have no phrase) it stays
+  custom.
+- **A 10-count, four-pass grand right and left in its phrase.** The
+  maintainer's ruling, 2026-12-11: "Read them as 2 beats each and hand the
+  extra remainder back to whatever 6-count figure shares the phrase with
+  them". The Caller's Box importer does this in its phrase pass
+  (`_rebalanceTenCountGrandRightAndLeft`), before the lines are read: when a
+  phrase entry holds exactly two lines, a `(10)` grand right and left of four
+  passes and one other line stating `(6)`, in either order, both are read as
+  `(8)` (dance 17836: `(6) N2 C1 corner allemande left 1` / `(10) Grand right
+  and left (PR;C3L;C2R;C1L) [with N2]` becomes a custom figure of 8 and a
+  sequence of four 2-beat pull-bys). The phrase total does not change. Only
+  that shape is rebalanced *(the coordinator's call, 2026-12-11)*: three
+  passes in 8 or 10, 16 over 6 or 7, the `begin with` lines and 5 over 2 all
+  stay custom. The pair is left as it was when the grand right and left would
+  not read at 8 (negative partners, `C4`+, hand-only codes with no formation),
+  when the other line states a span, or when the other line would read
+  differently at 8 than at 6 but for its count (`Square through 2` is
+  balanced in 8, not in 6). A custom 6-count line takes the remainder too
+  *(agent's call, 2026-12-11: the ruling says "whatever" 6-count figure, and
+  a custom figure's count is as much the dancers' time as any other's)*.
+- **The sequence fits its phrase.** The Caller's Box importer keeps a grand
+  right and left or weave the ring sequence only where it is no longer than
+  the phrase it starts in (`_fitPassListSequences`), the check
+  `_groupNamedCompounds` makes for a named compound, since the editor will
+  not hold a longer one. One that does not fit becomes, for a plain grand
+  right and left, the flat run it read as before 2026-12-11; for anything
+  else (a weave the ring, or a grand right and left with a note or hand-only
+  codes, read only since then), the custom line it was. Typed entry and CSV
+  import have no phrase structure, and do not check.
 - **Shorthand preserved.** The sequence's title is `Grand right and left`, and
   a titled container's canonical line opens with its title, so the
   caller-meaningful name stays searchable. A flat run of more than four passes
@@ -1281,13 +1327,17 @@ custom.
   share, with the compound-children change below: **75.09% → 76.24%**.
 - **Corpus outcome of the 2026-12-11 rulings** (every `Permission: full` dance
   of the local Caller's Box mirror imported before and after, from main at
-  `27ebaabeb`): 141 dances change. In 122 the only change is a flat run of
+  `27ebaabeb`): 178 dances change. In 122 the only change is a flat run of
   pull-bys becoming the titled sequence (175 runs of 2, 3 or 4 passes across 124
-  dances; the 2 six-pass runs, dances 12008 and 12009, stay flat). In 19, 24
+  dances; the 2 six-pass runs, dances 12008 and 12009, stay flat). In 56, 61
   custom lines now read: the 6 `In columns across the hall, grand right and left
-  (R;L)`, `Grand right and left (PR;C1L;C2R;C3L) [with N3]`, 9 weave the rings
-  and 8 weave the lines with a numbered neighbour. No structured figure is lost,
-  and every new sequence fits the phrase it starts in.
+  (R;L)`, `Grand right and left (PR;C1L;C2R;C3L) [with N3]`, 9 weave the rings,
+  8 weave the lines with a numbered neighbour, and 37 10-count grand right and
+  lefts rebalanced with their 6-count figure (of the 43 phrases of that shape;
+  the other 6 have passes that do not read). Custom figures go from 12,291 to
+  12,230. No structured figure is lost, no dance's total beats change, and
+  none of the new sequences was too long for its phrase in this corpus, so the
+  phrase-fit check above changed nothing here.
 
 #### The unified `gate` (taxonomy v22)
 
@@ -2969,7 +3019,7 @@ has to be judged in its own context.
   compound shorthands, so neither becomes a move — `Grand right and left
   (<pass list>)` becomes a sequence titled `Grand right and left` of one
   `pull_by` per stated pass, or past four passes the flat run (see
-  "Compound-shorthand fan-out" above) and `flutterwheel` emits the
+  "Pass-list shorthands" above) and `flutterwheel` emits the
   `allemande` + `star promenade` children TCB itself writes, as one sequence
   titled with the block's name (see "Compound figures" above). A pass code the taxonomy cannot faithfully represent, any
   leftover prose, or a child that fails to structure all keep the line custom.

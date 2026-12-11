@@ -6391,13 +6391,14 @@ const String _weaveTheRingTitle = 'Weave the ring';
 /// the grand right and lefts that already imported as a flat run of pull-bys
 /// should be wrapped too, so that re-importing changes what those dances
 /// store: "Go ahead". So the list holds ONE [Figure.sequence] titled
-/// [_grandRightAndLeftTitle], carrying the line's count and any note.
-/// A sequence holds at most [kMaxSequenceFigures] figures, so a pass list
-/// longer than that keeps the earlier flat reading (one `pull_by` per pass,
-/// [_grandRightAndLeftNote] on the first, the line's progression on the
-/// last) *(agent's call: the alternatives, splitting the run into several
-/// sequences or leaving it custom, would invent a grouping or lose a reading
-/// the line has today)*. Only a line with nothing but the pass list takes
+/// [_grandRightAndLeftTitle], carrying the line's count and any note, for
+/// every list of 2 to 4 passes *(agent's call, accepted by the session,
+/// 2026-12-11)*. A sequence holds at most [kMaxSequenceFigures] figures, so a
+/// pass list longer than that keeps the earlier flat reading (one `pull_by`
+/// per pass, [_grandRightAndLeftNote] on the first, the line's progression on
+/// the last) *(agent's call, accepted by the session, 2026-12-11: the
+/// alternatives, splitting the run into several sequences or leaving it
+/// custom, would invent a grouping or lose a reading the line has today)*. Only a line with nothing but the pass list takes
 /// that flat reading; one with a note or hand-only codes stays custom.
 ///
 /// **What else is read**, each the maintainer's ruling of 2026-12-11 unless
@@ -6432,8 +6433,9 @@ const String _weaveTheRingTitle = 'Weave the ring';
 ///   neighbor…)`) or any other leftover prose;
 /// - any cell is not `<people-code><R|L>` with the people code present in
 ///   [tcbPassPeople] — square corners past `C3` (`C1`..`C3` map since taxonomy
-///   v38, #1975), out-of-range mixer partner codes (`P6`+/`P-n`, counted
-///   elsewhere and left custom by the maintainer's ruling), out-of-range
+///   v38, #1975), out-of-range mixer partner codes (`P6`+/`P-n`, which have
+///   no taxonomy token; the custom-figure survey's proposed reading counts
+///   them under another family, T4), out-of-range
 ///   neighbors/shadows, phantoms, trail buddies and a hand with no dancer
 ///   (other than after a formation, above) therefore all stay custom rather
 ///   than being approximated onto a token that means something else;
@@ -6441,7 +6443,11 @@ const String _weaveTheRingTitle = 'Weave the ring';
 ///   arithmetic the source corroborates (TCB's 4 beats over 2 passes == ContraDB's
 ///   2 + 2); an UNEVEN split would invent a per-pass duration nothing states,
 ///   so the line stays custom instead (`(10) Grand right and left
-///   (P1R;P2L;P3R;P4L)`, `(8) Grand right and left (N0L;N1R;N2L)`);
+///   (P1R;P2L;P3R;P4L)`, `(8) Grand right and left (N0L;N1R;N2L)`). The
+///   Caller's Box importer reads the first at 8 when a 6-count figure shares
+///   its phrase, before this runs (the maintainer's ruling, 2026-12-11; see
+///   `CallersBoxAdapter`), and keeps the sequence only where it fits its
+///   phrase;
 /// - any emitted figure fails taxonomy validation (defensive).
 ///
 /// **Lossless beats.** The per-pass share is `beats ~/ passCount` with an exact
