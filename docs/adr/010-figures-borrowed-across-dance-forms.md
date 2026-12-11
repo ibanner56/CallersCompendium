@@ -159,6 +159,9 @@ and every reader of text (free-text entry, the re-read of unrecognized
 lines, and the importers) offer or read another form's figure where the
 dance's own form has no counterpart for it; and a borrowed figure that a
 twin in the dance's own form maps fully is upgraded to that twin silently.
+Whether that also covers the contra figures already in English dances is
+this record's reading of question 2, not yet confirmed by the maintainer
+(§4.6, §7).
 
 *Author's call* (§4): a borrowed figure is stored under its home ID, and
 edited, checked and shown with its home form's taxonomy, as it would be in
