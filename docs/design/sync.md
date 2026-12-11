@@ -809,6 +809,19 @@ ratchet's scope widened.
 All payloads are UTF-8 JSON. All requests and responses may use
 `Content-Encoding: gzip`.
 
+**A sender writes a gzip body as one member, and a receiver may refuse more or
+read only the first.** RFC 1952 lets a gzip body hold several members, read as
+their contents run together, but the app and the server each write one, and no
+sender needs more.
+Before Dart 3.15, `dart:io`'s gzip decoder mishandles a member that ends with no
+output while more input follows it: it can throw or lose data
+(dart-lang/sdk#64218). So the server and the app's sync client read gzip with
+`strictGzipDecoder` instead, which reads one member and refuses what follows
+it, unless what follows ends with the first member's own checksum and length;
+then it reads only the first member, as §4 allows. Accepting several members,
+as RFC 1952 allows, would need a decoder that handles that case correctly, for
+bodies no implementation of this protocol sends.
+
 **Timestamps are emitted at one-tick precision, and rejected on ingest if they
 are not.** The receiver does not trust the sender — but it also does not repair
 it. A blob or manifest carrying a stray fractional second is refused as
@@ -4643,6 +4656,12 @@ must say this plainly rather than implying sync is opaque to us.
   justification cites as a same-second-edit generator, so leaving it unspecified
   would have manufactured exactly the state the rule exists to surface.
 - **Server caps** — each limit rejected at the boundary, not after allocation.
+- **A gzip body of several members is refused, or read as its first member**
+  — a member that holds data, followed by a run of empty members, is refused
+  as malformed (the server answers `400`); a run of empty members alone reads
+  as an empty body. Mutation: read gzip with `dart:io`'s decoder, which before
+  Dart 3.15 mishandles such a run (dart-lang/sdk#64218). Covered on the
+  server's body reader and both of the sync client's.
 - **≥3-device convergence** — three devices, interleaved edits, all reach the
   same state. Two devices cannot exercise the max-`updatedAt`-across-N rule.
 - **A stale peer does not roll back newer data** — the B2 case: peer publishes an

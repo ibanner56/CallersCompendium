@@ -1,0 +1,14 @@
+{
+  "id": "ecd-parser-wording-gaps",
+  "user_visible": true,
+  "app": {
+    "changed": [
+      "More English country dance lines are recognized as figures when you type, import or re-check them. A line of several sentences, or parts split by \";\", becomes those figures in order; a trailing \";\" no longer keeps a line unrecognized; and three groups dancing at once (\"1s cross as 2s cast up as 3s set\") are read, as is a line that opens with \"As\". Callers' shorthand is read too: M and W, M1 or 1M, RHT, LHT, RHA, LHA, Rsh, Lsh, ptr, R-file and L-file, \"the\" before dancers, \"with neighbor\" after a figure two dancers share, \"circle 6-hands to the right once round\" and \"hands six halfway\", \"slip down and back\", \"lead down the middle and back\", \"chain and back\", \"partners balance forward and back\", \"lines fall back\", and where a figure ends after a comma (\", ending in original places\"). Anything the app can't read exactly is still kept as you typed it."
+    ]
+  },
+  "core": {
+    "changed": [
+      "`parseEcdFigureLine` and `recognizeEcdLine` read sentences and `;` clauses as steps of one sequence, up to six `meanwhile` sides, a leading `as`/`while`, and the callers' shorthand listed in `docs/design/imports.md`. `readEcdLineFigures` reads a `;` line clause by clause before reading it whole, so an import and the export's join check still give one figure per clause. No taxonomy change."
+    ]
+  }
+}

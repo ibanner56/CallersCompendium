@@ -786,7 +786,10 @@ uncompressed body and MUST NOT require the header. A receiver that accepts a
 compressed body MUST enforce the decompression limits in §5.4 while inflating —
 aborting as soon as a running total is exceeded, never after inflating to
 completion. Compression is a transport encoding only: it MUST NOT change the
-bytes that the content hash in §4.2 is computed over.
+bytes that the content hash in §4.2 is computed over. A sender SHOULD write a
+compressed body as one gzip member (RFC 1952 §2.2), and a receiver MAY refuse,
+as malformed, one that is not or that has bytes after its member, or MAY read
+only its first member.
 
 ### 4.1 Canonical JSON
 

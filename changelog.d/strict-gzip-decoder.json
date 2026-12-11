@@ -1,0 +1,9 @@
+{
+  "id": "strict-gzip-decoder",
+  "user_visible": false,
+  "core": {
+    "added": [
+      "`strictGzipDecoder` (`package:compendium_core/strict_gzip.dart`, a separate entry point because it imports `dart:io`) reads a body of one gzip member without `dart:io`'s gzip decoder, which before Dart 3.15 can throw or lose data on a body of several gzip members (dart-lang/sdk#64218). Device Sync's client and the Athenaeum server now read gzip bodies with it."
+    ]
+  }
+}

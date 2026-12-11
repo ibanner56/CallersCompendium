@@ -1822,9 +1822,12 @@ alone (`A`, `B`, `C`, the names a structure takes) is read off only with the
 export's two spaces after it (`B  circle left`), since `A` with one space may
 be the article. An English row's lines are read by `parseEcdFigureLine`, with
 the row's meter and its formation's ring size (`ecdRingDancers`), as an
-English dance reads a typed line: a `;` line the ECD grammar keeps as one
-custom is read clause by clause (`recognizeEcdLine`, as `parseFreeTextFigureEntry`
-reads one), unless it has a bar range, which both keep whole. Its count goes on
+English dance reads a typed line: a `;` line is read clause by clause first
+(`recognizeEcdLine`, as `parseFreeTextFigureEntry` reads one), unless it has a
+bar range, which both keep whole; only when a clause does not read alone is the
+line's whole reading taken, one figure: a custom, or a structured figure where
+its `;`s join one sequence or, before a `while`/`as` clause (`1s cast down;
+while 2s lead up`), a meanwhile. Its count goes on
 the first figure; unlike the editor, and as this import reads any counted `;`
 line, a later figure with no count stores 0 (a sequence keeps its span). Where
 its clauses state their own counts, each clause is read as its own line (as
@@ -2378,10 +2381,13 @@ shared reading", "becomes an unrecognized figure") over the bare verb.
 
 Which is which, derived from the code rather than from memory:
 
-- `tcbFigureFrontEnd` registers **thirty-six** pre-recognizers:
-  `_amountAlternativeAnnotation`, `_tcbDiagonalPrefix`, `_tcbNumberedCorner`,
+- `tcbFigureFrontEnd` registers **forty-five** pre-recognizers:
+  `_amountAlternativeAnnotation`, `_tcbDiagonalPrefix`,
+  `_tcbToNumberedTarget`, `_tcbStandStill`, `_tcbNumberedCorner`,
   `_tcbGroupForwardAndBack`, `_tcbMoveUpOrDown`, `_tcbCouplePassThrough`,
-  `_eighthHey`, `_hey`, `_tcbNumberedRolePair`,
+  `_tcbShoulderRoundGroup`, `_tcbChainShifting`, `_tcbTwirlToSwap`,
+  `_tcbTrailingPairCode`, `_tcbArky`, `_tcbStarburst`,
+  `_eighthHey`, `_hey`, `_tcbDolphinHey`, `_tcbNumberedRolePair`,
   `_tcbBracketedRolePair`, `_passTheOceanToWave`, `_asCouplesDoSiDo`,
   `_jerseyTwirl`, `_circulate`,
   `_waveBalanceCirculate`, `_circulateCrossBracket`,
@@ -2425,7 +2431,7 @@ Which is which, derived from the code rather than from memory:
   with the note `Jersey twirl`) re-read the same way, and fall through unless
   the re-read gives that move. `_eighthHey` reads `Hey 1/8 (WR)` as one pass by
   (`pass_by`, note `1/8 hey`) and falls through on anything but a single cell
-  it decodes. The five after `_amountAlternativeAnnotation` (2026-12-08,
+  it decodes, followed by nothing or by the annotations listed for it below. The five after `_amountAlternativeAnnotation` (2026-12-08,
   from a run of the importer over the full-permission Caller's Box corpus) are
   the falls-through kind too, and none makes a `custom` result itself:
   `_tcbGroupForwardAndBack` reads `In lines of three, go forward and back`
@@ -2481,7 +2487,71 @@ Which is which, derived from the code rather than from memory:
   count of couples passed is whole)*. These six sit in `tcbFigureFrontEnd`,
   which `figureFanOutFrontEnds` also tries, so a typed figure (free-text
   entry), a CSV import and Re-check of custom figures read these wordings
-  too, as they do every earlier entry of that front end. `parseFigureLines` also keeps
+  too, as they do every earlier entry of that front end.
+  The same survey's hey rows (6, 12 and 26), also in `tcbFigureFrontEnd`
+  (typed entry, CSV import and Re-check try them too, but keep no reading
+  whose note opens with an amount, by the #1971 rule, so a dolphin hey with a
+  fraction, a `5/8` or `7/8` hey, an eighth of a hey and a `1 pull by R` hey
+  stay `custom` in typed entry and Re-check; CSV import, which does not
+  demote a note's tail, reads one whose note opens with another clause, a
+  diagonal or `Modified`, first. Typed entry and CSV import split a hey past
+  one whole hey only when both heys read, and Re-check, one figure per line,
+  never splits it):
+  `_hey` reads a pull by in its pass list (`Hey 1/2 (P pull by R;ML;NR;WL)`)
+  as that pass, its hand the pass's shoulder, noted `P pull by R`; a trailing
+  `(along the set)`, `(across the set)` or `(across the hall)` as `where`
+  (`along` or `across`; with a diagonal too, the line stays `custom`;
+  reading the hall as across the set is the agent's call, which the
+  maintainer confirmed on 2026-12-10); a
+  leading `Modified` as the note `modified` (the maintainer ruled
+  "Modified" a note on any move; reading it on the hey alone is the agent's
+  call, as a reader for every move would reach families not yet surveyed);
+  and a ricochet by the ones or twos (`2 ricochet`) as it reads one by the
+  men or women. The ricochet slots count the centre passes: the odd places
+  in the list when its first pass is by a pair that can ricochet (`role1s`,
+  `role2s`, `ones`, `twos`), the even places when only its second is
+  (`Ricochet hey (NR;2 ricochet;NR;1L)`, `rico1`) *(the agent's call,
+  matching how the display names a hey's ricochets, and confirmed by the
+  maintainer on 2026-12-10; the rejected alternative left those lines
+  `custom`)*. A ricochet must name the pair the display will
+  name for its slot, the first centre pair on an odd slot and the other on
+  an even one, or the line stays `custom` *(agent's call; before this a
+  `Ricochet hey 1/2 (M ricochet;NR;M ricochet;NR)` read as a ricochet by
+  the women on the second pass)*. `_eighthHey` takes the same trailing
+  `(along the set)` as the pass by's `where`, and a `[with N2]` bracket as
+  its note, as `_hey` does *(applying both to the eighth hey: agent's
+  call)*. A `5/8` or `7/8` hey is `betweenHalfAndFull`, noted with its
+  fraction (maintainer's ruling, 2026-12-10). A hey past one whole hey
+  (`Ricochet hey 1 & 1/4 (<nine passes>)`) becomes two heys, by the
+  maintainer's ruling of the same day: `parseFigureLines`'
+  `_tcbHeyPastWhole` reads the first eight passes as a full hey with the
+  line's head, and the passes after them as a hey of the fraction after `1 &`
+  (`Ricochet hey 1/4 (ML)`), kept even if it stays `custom`. The first must
+  read, or the line stays `custom`, and so does one leaving a whole hey's
+  passes or more for the second; the second hey's length is the fraction's,
+  not checked against its pass count. The line's beats are shared by the
+  passes each hey has, the second keeping at least one on a line of two
+  beats or more (the corpus's `(16)` lines give 14 and 2) *(the beat split
+  and the upper bound: agent's calls)*.
+  `_tcbDolphinHey` reads `Dolphin hey 1 & 1/6 (twos pass W1R to
+  begin) [with N2]` as a `dolphin_hey` by `who` (`ones`, `twos`, `role1s`
+  or `role2s`) passing `whom` (`W1` is `onesRole2`, through `M4`/`W4`) by
+  that shoulder; `dolphin_hey` has no length, so the fraction is the note
+  (`1 & 1/6; with N2`), as is a `[with …]` bracket naming dancers or the
+  first or second contra corners, the corners' codes kept when the bracket
+  gives them (`with first contra corners (W1+W3)`, agent's call). A
+  diagonal before it is noted by `_tcbDiagonalPrefix`, since the move has
+  no `where`. These stay `custom`: a pass code with no dancer (`N6`, `?R`,
+  a bare `L`, `TB`, `O`), a compound code (`SRN2R`, `1CL`, `1SR`,
+  `W1+M2R`); an `A // B (dancer's choice)` cell (every one in the corpus
+  also carries a `?` code); a hey past one whole hey whose list leaves no
+  pass after the first eight; prose in or after the
+  list (`(role1s begin by looping left)`, `W ricochet to the left across
+  the set`); `Ricochet hey 1/8 (W ricochet)`; a bare `Women ricochet`;
+  `Double dolphin hey`; a dolphin hey started by `center two`; and a
+  dolphin hey whose starters include the dancer they pass (`twos pass M2R
+  to begin`, the agent's call; the maintainer agreed on 2026-12-10, reading
+  it as likely a transcription error). `parseFigureLines` also keeps
   `Ones right shoulder round 1; woman one face out` as the shoulder round
   with the note `role2 one face out` (a two-clause line only, after a
   shoulder round only). `Ones do a right-hand Women chain to neighbor`
@@ -3282,15 +3352,37 @@ ECD dance.
   bracketed aside (`(on the side)`) is the figure's note.
 - **Steps.** One to four steps joined by `and`, `then` or a comma make one
   `sequence` (§5.4), its span the line's count (or, with none, the sum of its
-  steps' usual beats); the steps carry no timing of their own (§5.5). One `as`
-  or `while` makes a `meanwhile`. `, bending the line` makes a `modifier`. A
+  steps' usual beats); the steps carry no timing of their own (§5.5). So do
+  sentences and `;` clauses (`Partners set. Turn single right.`, `star right;
+  circle left`): each is read on its own, a sentence's own sequence is opened
+  into the line's, and a sentence takes no subject from the one before it
+  (implementer's call: the words do not say whose it is). A sentence that
+  opens with `while` or `as` and holds no comma is the other side of the
+  sentence before it. A stop after an abbreviation the grammar reads (`fig.`,
+  `R.`, `ptr.`) ends a sentence only before a capital, so `half fig. 8` is one
+  figure. When the sentences do not each read, the line is read again with
+  its stops ignored, as it was before stops ended sentences, so no line that
+  read then stops reading (`partners set. Then turn single`, `1s turn R.
+  Hand`). A `;` line read whole here (Re-check unrecognized figures, a Caller's
+  Companion line) is one sequence, where the CSV import and the editor, which
+  split at `;` first, make a figure of each clause. A `:` is not read (the maintainer agreed, 10 December 2026): callers write it after a
+  heading or a name (`Chorus: circle left`), so splitting there
+  would add a figure the line names rather than dances. `as` or `while` makes
+  a `meanwhile`, of up to six sides (`2s cast up as 1s lead down as 3s set`);
+  a line that opens with `as`/`while` (`As 1s cast, 2s lead up`) has its first
+  side end at the first comma. `, bending the line` makes a `modifier`. A
   subject on the first step is each later step's too ("1st corners set and
   turn single", §8.1), unless a later step names other dancers, which leaves
   whose the rest are unclear, so none is given. A ring movement (circle,
   star, chain, rights and lefts, the heys, poussette) never takes it: "1s set
   and circle left" does not say the 1s circle alone. `and back` after a star is a
-  star back to place (§8.1); after a forward and back or a galop it is that
-  movement's `goBack`.
+  star back to place (§8.1), and after a chain a chain back to place, as a
+  chain crosses back as a star turns back (the maintainer, 10 December 2026);
+  after a lead, whose `where` holds `back`, it is a second lead with `where =
+  back` (`lead down the middle and back`); after a balance forward it is the
+  balance's own return, so `balance forward and back` is one balance with
+  `where = forward` (the maintainer, same day); after a forward and back or a
+  galop it is that movement's `goBack`.
 - **Not guessed.** A bare `hey` (no number of dancers), a turn with no hand,
   `up` or `down` without a distance (`robin up`), and a bare side after
   `cross` (hand or shoulder?) stay custom. So does a word the movement has no
@@ -3361,6 +3453,34 @@ ECD dance.
   off two places`) or where it ends (`cast off to the bottom`). A bare `cast
   around`, with no dancers, has no parameter to hold it and stays custom.
   `hand cast` is a gate, stored under its own alias `ecd_hand_cast`.
+- **More shorthand** (wordings found when measuring the grammar against a
+  large set of English dance instructions; the maintainer's go-ahead of 10
+  December 2026 to fix the parser before revising the taxonomy). `M`/`W` are
+  role1s/role2s, and `M1`, `W2`, `1M` one couple's (`onesRole1`, `twosRole2`).
+  `RHT`/`LHT` are a hand turn by that hand, `RHA`/`LHA` a star by that hand,
+  `Rsh`/`Lsh`/`R-sh` a shoulder, `ptr` partners, `R-file`/`L-file` the files.
+  `the` before dancers adds nothing (`3s gate the 2s`); `to the top` after a
+  movement is still where it ends. `to left` is `to the left`. A ring's size
+  may be written with `hands` (`circle 4-hands`, `hands six halfway`), and,
+  as before, a size with no fraction is not read. `slip up`/`slip down` is a
+  galop; `slip left` stays a slipping circle. `lead up a double` stays
+  custom: a lead holds no distance, and is not always a forward and back
+  (the maintainer, 10 December 2026); its shape is an open question
+  ([ADR-006 §9.6](../adr/006-english-country-dance-canonical-grammar.md#96-still-open-the-shape-of-a-lead)). `down the middle` after
+  a lead or a galop adds nothing to `down`. `Lines fall back` states no
+  dancers, as `lines` before a forward and back does not (§7.5). `with X` after
+  a movement whose `who` is the pair and which has no `whom` (back to back,
+  siding, a turn, a swing) names `who` as `X` straight after it does, and a
+  subject of `all` beside it adds no one (`Everyone siding with neighbor` is
+  neighbors); `with` two sets (`with partners and neighbors`) is not read. A
+  comma may come before the side passed (`cross, passing by the left
+  shoulder`) or where a movement ends (`, ending in original places`), and
+  `and` before an ending that says so (`and end in original places`);
+  `finishing in`/`ending in`/`end in` take `place` (`same places`, `own
+  places`), `original places`, `progressed places`, a numbered place or
+  partner's place. Not read: `#1L`/`#1R`, which name a dancer by position in
+  the couple rather than by role (no selector holds that; the maintainer
+  agreed, 10 December 2026), and `to new places`, which is not one of the destinations.
 - **Rings.** A circle's or star's fraction ("half way") is a number of places
   from the size of the ring (§7.3): a size the line states (`circle six left
   half way`), the couples the subject names, or the dance's formation

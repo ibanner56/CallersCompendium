@@ -258,6 +258,58 @@ void main() {
     expect(await statuses(response), List.filled(20, 201));
   });
 
+  // `dart:io`'s gzip decoder, before Dart 3.15, mishandles a run of empty gzip
+  // members (dart-lang/sdk#64218). The run fits under the route's
+  // encoded-bytes cap.
+  test('refuses a gzip body that is more than one member', () async {
+    final emptyMember = [
+      0x1f, 0x8b, 8, 0, 0, 0, 0, 0, 0, 0xff, 3, 0, //
+      0, 0, 0, 0, 0, 0, 0, 0,
+    ];
+    final run = [
+      for (var i = 0; i < (1500 << 10) ~/ emptyMember.length; i++)
+        ...emptyMember,
+    ];
+    final blob = utf8.encode('{"n":1}');
+
+    final afterMember = await upload(
+      [
+        ...gzip.encode(frames([blob])),
+        ...run,
+      ],
+      headers: {'content-encoding': 'gzip'},
+    );
+    expect(afterMember.statusCode, 400);
+    expect(
+      await afterMember.readAsString(),
+      contains('malformed compressed body'),
+    );
+
+    // Every trailer in the run matches the first member, which holds
+    // nothing, so the body reads as an empty batch, which stores nothing.
+    final alone = await upload(run, headers: {'content-encoding': 'gzip'});
+    expect(await statuses(alone), isEmpty);
+  });
+
+  test(
+    'refuses a gzip body cut short, and reads an empty one as empty',
+    () async {
+      final whole = gzip.encode(frames([utf8.encode('{"n":1}')]));
+      final cut = await upload(
+        whole.sublist(0, whole.length - 4),
+        headers: {'content-encoding': 'gzip'},
+      );
+      expect(cut.statusCode, 400);
+      expect(await cut.readAsString(), contains('malformed compressed body'));
+
+      final empty = await upload(
+        const [],
+        headers: {'content-encoding': 'gzip'},
+      );
+      expect(await statuses(empty), isEmpty);
+    },
+  );
+
   group('costing (spec §5.4)', () {
     var now = DateTime.utc(2026, 10, 12);
     late AthenaeumApp limited;
