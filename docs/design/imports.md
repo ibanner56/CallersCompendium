@@ -1538,8 +1538,8 @@ alternative through them; no other reader read such a line before it. The
 `;` tail notes, the `balance while` meanwhile and the grand right and left's
 facing note each need a clause or side that does not read on its own, so
 they read only lines that were custom before. Measured on the
-full-permission corpus against `main` at 5845716b2: 187 dances change, custom
-figures fall from 12,230 to 11,991, no dance's total beats change, and no
+full-permission corpus against `main` at 5845716b2: 194 dances change, custom
+figures fall from 12,230 to 11,983, no dance's total beats change, and no
 structured figure is lost. Seven balance lines in five dances now fold into
 the figure they balance, kept as `balance: true`, as the existing cross-line
 folds do: a `Balance ring` into the `As couples, petronella turn` after it
@@ -1576,9 +1576,14 @@ Who decided each reading:
   n)`, `As couples`, `As a couple`, `As twosomes`, `As threesomes` and `As
   long lines`, each before a comma *(agent's call)*. A balance, a balance the
   ring, a star and a circle keep the line custom until #2808 and #2809 decide
-  them, and so do `down the hall` and `up the hall`, whose `In a line of
-  four,` names the hall's own line and would fold the turn after it
-  differently *(agent's calls)*.
+  them *(agent's call)*. `In a line of four, go down the hall` already read
+  before batch D, without its prefix, which the maintainer confirmed on
+  2026-12-11: "Just drop the 'In a line of four' - it's understood and
+  standard for contra dance". The other hall prefixes (`In a line of two`,
+  `In a line of three`) keep their line custom, as before *(the
+  coordinator's call on the ruling's scope)*. The hall reading that existed
+  before also drops a line-of-four hall's dancer order (`(M1-W2-M2-W1)`);
+  batch D does not change that.
 - **Trailing clauses.** On the Caller's Box only, a trailing clause that is
   not on the shared note allowlist is still a note after a `contra_corners`
   (any clause: the maintainer, "recognize the semicolon split as two separate
@@ -1593,16 +1598,29 @@ Who decided each reading:
   <move>` is a meanwhile of the two when both read; a grand right and left
   followed by a facing is the sequence with the facing as its note.
 
-These stay custom *(agent's calls, each waiting for the maintainer)*: a long
-wave `for all in center` (the 2026-11-23 ruling says neither long-wave move
-can say "for all", which the proposed reading contradicts); `Form facing
-star`, since `facing_star` has no unspecified number of places and the figure
-would state a turn the line does not; a long wave of one role `holding left
-hands`; `finish on original side` after a star; intersecting waves (the
-maintainer). Row 38's other two readings, keeping a sequence when one
+**Forming a facing star (the maintainer, 2026-12-11).** "I imagine the next
+figure *is* the facing star, so forming a facing star could just be a note on
+the preceding figure." A `Form facing star …` line of its own becomes a note
+on the structured figure before it in its phrase, which takes the line's
+count (dance 7595: `(4) Partner star promenade 1/2` and `(1) Form facing
+star` become one 5-count star promenade) *(giving it the count, and
+declining a container or an either-or figure before it, are the agent's
+calls)*. With no such figure before it, the line stays custom, as it does
+when typed or stored, and it never reads as a `facing_star` of its own. A
+`; form facing star` clause is the line's note after any figure *(agent's
+call: the same ruling)*. In dances 6871, 11400, 16189 and 16190 the figure
+after it is a `Balance facing star`, or the line ends the phrase, rather
+than a facing star move.
+
+These stay custom: a long wave `for all in center` (the 2026-11-23 ruling
+says neither long-wave move can say "for all"; asked again, the maintainer
+"agreed" on 2026-12-11); a long wave of one role `holding left hands` and
+`finish on original side` after a star *(agent's calls)*; intersecting waves
+(the maintainer). Row 38's other two readings, keeping a sequence when one
 indented step stays custom and reading a header with no colon, are not built:
-the first changes the compound rule that a block is never half-structured,
-and the second would change 26 dances' total beats.
+the maintainer, 2026-12-11, "neither for now". The first would change the
+compound rule that a block is never half-structured, and the second 26
+dances' total beats.
 
 **Note order.** Each reader puts its note before the notes of the reading it
 wraps. The batch D readers claim a line only after every other reader

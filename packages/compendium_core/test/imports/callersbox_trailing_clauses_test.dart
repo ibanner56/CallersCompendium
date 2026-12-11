@@ -21,10 +21,13 @@ import '../figures_support.dart';
 ///   do, star and allemande tail notes; a right and left through in a
 ///   triangle; `<role> balance while <move>` as a meanwhile; a grand right
 ///   and left's trailing facing as its note.
-/// - The agent's calls, each named where it is tested: `for all` waves and
-///   `Form facing star` stay custom; the hall lines and the held moves keep
-///   their prefix custom; an either-or figure folds into no line beside it;
-///   `(continued)` and a trailing `modified` stay custom.
+/// - The maintainer's answers of 2026-12-11: a `for all` long wave stays
+///   custom ("agreed"); forming a facing star is a note on the figure before
+///   it; `In a line of four,` before a hall is dropped, as it already was.
+/// - The agent's calls, each named where it is tested: the other hall
+///   prefixes and the held moves keep their line custom; an either-or figure
+///   takes part in no fold; `(continued)` and a trailing `modified` stay
+///   custom.
 ///
 /// Each wording is quoted from the corpus with a dance id that writes it,
 /// unless marked "Not corpus wording".
@@ -144,10 +147,10 @@ void main() {
       expect(f.note, 'role2 one face out');
     });
 
-    test('a long wave "for all" stays custom (agent\'s call)', () {
+    test('a long wave "for all" stays custom (the maintainer)', () {
       // Dance 11492. The maintainer's ruling of 2026-11-23 says neither
-      // long-wave move can say "for all", so the proposed reading as a
-      // form_a_long_wave waits for the maintainer.
+      // long-wave move can say "for all"; asked again on 2026-12-11 whether
+      // it stays custom: "agreed".
       _expectCustom(
         'Partner do-si-do 1 & 1/4 (across); form long wave for all in center',
       );
@@ -552,7 +555,16 @@ void main() {
       _expectCustom('In a line of two, long lines forward and back');
     });
 
-    test('a hall line keeps its reading (agent\'s call)', () {
+    test('"In a line of four," before a hall is dropped (the maintainer)', () {
+      // Dance 1 and about 2,000 others. Already read so before batch D; the
+      // maintainer, 2026-12-11: "Just drop the 'In a line of four' - it's
+      // understood and standard for contra dance".
+      final f = _one('In a line of four, go down the hall (M1-W2-M2-W1)');
+      expect(f.move, 'down_the_hall');
+      expect(f.note, isNull);
+    });
+
+    test('another hall prefix keeps its reading (the coordinator)', () {
       // Dance 1308 writes the line; the prefix is how the corpus names the
       // hall's line, and reading it here folds the turn after it differently.
       final plain = parseTcbFigureLinesWithoutQualifierNotes(

@@ -2499,12 +2499,13 @@ const Set<String> _formationPrefixHeldMoves = {
   'circle',
 };
 
-/// Moves [_tcbFormationPrefix] leaves alone because the corpus writes them
-/// with a prefix on lines outside this family: `In a line of two, go down the
-/// hall` and its kin (about 260 lines) *(agent's call, 2026-12-11: reading
-/// them folds the next line's ender into the hall, which turns a structured
-/// turn as couples or turn alone into the hall's ender, and drops the
-/// line's `(M1-W1-M2)` order; that is a question for the maintainer)*.
+/// Moves [_tcbFormationPrefix] leaves alone. `In a line of four, go down the
+/// hall` already reads, without its prefix, which the maintainer confirmed
+/// on 2026-12-11 ("Just drop the 'In a line of four' - it's understood and
+/// standard for contra dance"). The other hall prefixes (`In a line of two`,
+/// `In a line of three`, about 100 lines) stay custom, as before *(the
+/// coordinator's call on that ruling's scope; reading them here would fold
+/// the next line's ender into the hall differently)*.
 const Set<String> _formationPrefixHallMoves = {'down_the_hall', 'up_the_hall'};
 
 /// The Caller's Box's `form long wave of women in center`: the centre wave
