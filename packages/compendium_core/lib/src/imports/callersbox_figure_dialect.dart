@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import '../model/figure.dart';
 import '../taxonomy/contra_taxonomy.dart';
 import '../taxonomy/dance_vocabulary.dart' show seriesDancerWords;
@@ -43,9 +45,16 @@ import 'while_container.dart';
 /// `()`/`[]` recognition-only annotation strip. Pass this as the `frontEnd` to
 /// [parseFigureLine]/[parseFigureLines] to recognize the full TCB dialect.
 ///
-/// **Pre-recognizer ordering.** `_amountAlternativeAnnotation` is first: it
-/// writes a `(1 or 2)` line's first amount into the line and reads the result
-/// through every other entry. The next thirty-nine entries (through
+/// **Pre-recognizer ordering.** `_tcbEitherOr` is first: it reads an
+/// either-or line's first alternative through every other entry, so a `(1 or
+/// 2)` in a later alternative stays that alternative's words.
+/// `_amountAlternativeAnnotation` is next: it writes a `(1 or 2)` line's first
+/// amount into the line and reads the result through every other entry. The
+/// four T6 batch D entries after it (`_tcbModified`, `_tcbFormationPrefix`,
+/// `_tcbCentreWaveOfRole`, `_tcbTriangleRightLeftThrough`) each read a line
+/// only when every other entry and the shared grammar leave it unread, so
+/// they can take nothing from the entries below. The next thirty-nine
+/// entries (through
 /// `_singleFileCircleRecognizer`) all anchor on a move keyword (or, for
 /// `_tcbNumberedRolePair`, `_tcbBracketedRolePair`, `_asCouplesDoSiDo`,
 /// `_tcbDiagonalPrefix`, `_tcbNumberedCorner` and `_tcbGroupForwardAndBack`,
@@ -101,9 +110,22 @@ import 'while_container.dart';
 /// claims whatever the bespoke decoders left behind.
 final FigureFrontEnd tcbFigureFrontEnd = FigureFrontEnd(
   preRecognizers: [
+    // T6 batch D: `A // B (dancer's choice)` reads the first alternative
+    // through every other entry here and keeps the rest as the note, so it is
+    // listed first: a `(1 or 2)` in a later alternative is that alternative's
+    // words, not the first one's amount.
+    _tcbEitherOr,
     // #2331 follow-up: `(1 or 2)` writes the first amount into the line and
     // reads the result through every other entry here, so it is listed first.
     _amountAlternativeAnnotation,
+    // T6 batch D: `Modified …`, a formation prefix, `form long wave of <role>
+    // in center` and `Right and left through in a triangle`. Each reads a line
+    // only when every other entry here and the shared grammar leave it
+    // unread, so it can claim nothing an existing reader already reads.
+    _tcbModified,
+    _tcbFormationPrefix,
+    _tcbCentreWaveOfRole,
+    _tcbTriangleRightLeftThrough,
     // Five wordings measured on the 2026-12-08 corpus survey. Each anchors on
     // its own whole-line shape; the three that rewrite or strip part of the
     // line read the rest through every other entry here, so they are listed
@@ -390,9 +412,24 @@ final RegExp _tcbCommaShiftRe = RegExp(
 ///   per stated pass (past [kMaxSequenceFigures] passes, the flat run of
 ///   pull-bys it always was), and then to [weaveTheRingFromPassList], a
 ///   sequence titled "Weave the ring" of `pass_by`s. Both are attempted only
-///   on that no-separator fall-through, so a line like `Grand right and left
-///   (N1R;N2L); face across` keeps its whole-custom reading rather than
-///   silently dropping the trailing clause.
+///   on that no-separator fall-through. A line of two `;` clauses whose
+///   second is a facing (`Grand right and left (PR;C3L;C2R;C1L); face
+///   opposite neighbor`) is the one sequence with the facing as its note
+///   ([grandRightAndLeftWithFacingTail], T6 batch D, the coordinator's brief
+///   2026-12-11); any other trailing clause keeps the line whole-custom
+///   rather than silently dropping it.
+/// - **T6 batch D (2026-12-11): a Caller's Box tail note on four moves.** On
+///   [tcbFigureFrontEnd] only, a trailing clause outside the allowlist is
+///   still a note when the figure before it is `contra_corners` (any clause:
+///   the maintainer's ruling "recognize the semicolon split as two separate
+///   figures when appropriate, otherwise parse to a note"), a `do_si_do`
+///   (`finish back-to-back …`, `<dancer> face …`), a `star` (those two and
+///   `form arches`) or an `allemande` (`form diagonal wave of four …`). The
+///   do si do, star and allemande lists are the coordinator's proposed
+///   readings, approved for the batch.
+/// - **T6 batch D: `<role> balance while <move>` is a meanwhile** of the two
+///   when both read ([balanceWhileMeanwhile], Caller's Box only); any other
+///   `while` line is unchanged.
 /// - **A bare `walk forward` clause reads with the clause AFTER it (#733).**
 ///   TCB's `[<dancer>] walk forward; form <formation>` states the inbound
 ///   travel and its destination formation as two clauses of one figure, so the
@@ -496,6 +533,17 @@ List<Figure> parseFigureLines(
       frontEnd: frontEnd,
     );
     if (whileModifier != null) return [whileModifier];
+    if (identical(frontEnd, tcbFigureFrontEnd)) {
+      final balanceWhile = balanceWhileMeanwhile(
+        rawText,
+        beats: beats,
+        progression: progression,
+        taxonomy: taxonomy,
+        scrub: scrub,
+        frontEnd: frontEnd,
+      );
+      if (balanceWhile != null) return [balanceWhile];
+    }
     // No top-level separator: TCB's `Grand right and left (<pass list>)`
     // shorthand (#295) becomes one titled sequence of pull-bys, or, past
     // [kMaxSequenceFigures] passes, the one place a single line still fans out
@@ -537,6 +585,16 @@ List<Figure> parseFigureLines(
   // line: `A;` structures via the normal edge-`;` strip, while a genuinely
   // malformed `A;;B` reaches no recognizer and stays honestly custom.
   if (clauses.any((c) => c.isEmpty)) return wholeAsList();
+  if (identical(frontEnd, tcbFigureFrontEnd)) {
+    final facingGrandRightAndLeft = grandRightAndLeftWithFacingTail(
+      rawText,
+      beats: beats,
+      progression: progression,
+      taxonomy: taxonomy,
+      scrub: scrub,
+    );
+    if (facingGrandRightAndLeft != null) return [facingGrandRightAndLeft];
+  }
   final facingNote = _tcbShoulderRoundFacingNote(
     clauses,
     beats: beats,
@@ -646,7 +704,13 @@ List<Figure> parseFigureLines(
   _moveTurnAloneWithNotes(parsed, declined);
   final split = declined.isEmpty
       ? parsed
-      : _withClauseNotes(clauses, parsed, declined, scrub);
+      : _withClauseNotes(
+          clauses,
+          parsed,
+          declined,
+          scrub,
+          tcb: identical(frontEnd, tcbFigureFrontEnd),
+        );
   if (split == null) return wholeAsList();
   return laterClausesShareLineCount
       ? _laterClausesShareLineCount(split, beats, taxonomy)
@@ -828,8 +892,9 @@ List<Figure>? _withClauseNotes(
   List<String> clauses,
   List<Figure> parsed,
   List<_DeclinedClause> declined,
-  String Function(String)? scrub,
-) {
+  String Function(String)? scrub, {
+  bool tcb = false,
+}) {
   if (parsed.isEmpty) return null;
   if (clauses.length > _maxNoteFallbackClauses) return null;
   final scrubFn = scrub ?? scrubFigureText;
@@ -837,12 +902,15 @@ List<Figure>? _withClauseNotes(
   final notes = <int, String>{};
   for (final d in declined) {
     final text = scrubFn(clauses[d.clause]).trim();
-    if (!_noteEligibleClause(text)) return null;
     // The host is the last structured figure emitted BEFORE this clause. -1
     // means the clause precedes every figure -> decline (the leading-clause
     // rule).
     final host = d.host;
     if (host < 0) return null;
+    if (!_noteEligibleClause(text) &&
+        !(tcb && _tcbHostTailNote(parsed[host], text))) {
+      return null;
+    }
     final combined = combineFigureNotes(notes[host], text);
     if (combined == null) return null; // Unreachable: `text` is non-empty.
     notes[host] = combined;
@@ -902,6 +970,69 @@ bool _noteEligibleClause(String scrubbed) {
   if (_facingClause.hasMatch(normalized)) return true;
   return _exactClauseNotes.contains(normalized);
 }
+
+/// Whether [scrubbed], a `;` clause that did not read, is kept as a note on
+/// [host], the figure before it, by the Caller's Box's trailing-clause
+/// readings (T6 batch D). [_noteEligibleClause] holds the clauses that are a
+/// note after any figure; these are a note only after their own move:
+///
+/// - after **contra corners**, any clause (row 16, the maintainer: "recognize
+///   the semicolon split as two separate figures when appropriate, otherwise
+///   parse to a note"): `Ones turn contra corners; ones face first contra
+///   corner`, `…; finish on other side`, `…; form long wave without hands
+///   (twos face in)`. A clause that reads is its own figure, as before;
+/// - after a **do si do**, `finish back-to-back …` and `<dancer> face …`
+///   (`role2 one face out`, `ones face right diagonal`) (row 21, the
+///   coordinator's proposed reading, which the maintainer let stand; that
+///   `<dancer> face` takes any facing, not only `out`, is the agent's call);
+/// - after a **star**, the same as after a do si do ("same tail split"), and
+///   `form arches` (row 24, proposed reading let stand);
+/// - after an **allemande**, `form diagonal wave of four …` (row 8, proposed
+///   reading let stand): the wave the allemande leaves, with or without the
+///   dancers it names.
+///
+/// Length-bounded like [_noteEligibleClause]. Never throws.
+bool _tcbHostTailNote(Figure host, String scrubbed) {
+  if (_qualifierNotesOff ||
+      host.isCustom ||
+      scrubbed.isEmpty ||
+      scrubbed.length > kMaxClauseNote) {
+    return false;
+  }
+  switch (host.move) {
+    case 'contra_corners':
+      return true;
+    case 'do_si_do':
+      return _finishBackToBackRe.hasMatch(scrubbed) ||
+          _dancerFacingRe.hasMatch(scrubbed);
+    case 'star':
+      return _finishBackToBackRe.hasMatch(scrubbed) ||
+          _dancerFacingRe.hasMatch(scrubbed) ||
+          _formArchesRe.hasMatch(scrubbed);
+    case 'allemande':
+      return _formDiagonalWaveRe.hasMatch(scrubbed);
+  }
+  return false;
+}
+
+final RegExp _finishBackToBackRe = RegExp(
+  r'^finish\s+back-to-back\b',
+  caseSensitive: false,
+);
+
+/// `<dancer> face …`: a numbered role (`role2 one`), a role, a couple
+/// (`ones`) or a relationship, then `face`.
+final RegExp _dancerFacingRe = RegExp(
+  r'^(?:role[12]\s+(?:one|two|three|four)|role[12]s|ones|twos|threes|partners?|neighbors?)\s+face\b',
+  caseSensitive: false,
+);
+
+final RegExp _formArchesRe = RegExp(r'^form\s+arches$', caseSensitive: false);
+
+final RegExp _formDiagonalWaveRe = RegExp(
+  r'^form\s+(?:a\s+)?diagonal\s+wave\s+of\s+four\b',
+  caseSensitive: false,
+);
 
 const Set<String> _exactClauseNotes = {
   'finish proper',
@@ -1114,6 +1245,94 @@ Figure? meanwhileFromDoublePipe(
     beats: safeBeats,
     progression: progression,
   );
+}
+
+/// The Caller's Box's `Partner balance while men cross by left` (row 35,
+/// T6 batch D): a balance danced while others dance something else is a
+/// [Figure.meanwhile] of the two, when both halves read (the coordinator's
+/// proposed reading). The split is on the first top-level `while`
+/// ([splitTopLevelOnWord]); the first half must read as a `balance` and the
+/// second as any structured figure, or `null` is returned and the line reads
+/// as before (custom). The rest of the row (`Balance the star while …` and
+/// other shapes) waits for #2809. The line's count rides on the container, as
+/// on a `||` line. Shared by [parseFigureLines] and the single-line fan-out
+/// (`parseFigureLineFanOut`), so typed entry, CSV import and Re-check read it
+/// as the importer does.
+Figure? balanceWhileMeanwhile(
+  String rawText, {
+  required int beats,
+  required bool progression,
+  required Taxonomy? taxonomy,
+  required String Function(String)? scrub,
+  required FigureFrontEnd frontEnd,
+}) {
+  if (_qualifierNotesOff ||
+      hasTopLevelSeparator(rawText, ';') ||
+      hasTopLevelSeparator(rawText, '||')) {
+    return null;
+  }
+  final sides = splitTopLevelOnWord(rawText, whileConnective);
+  if (sides == null || sides.length != 2 || sides.any((s) => s.isEmpty)) {
+    return null;
+  }
+  final first = parseFigureLine(
+    sides.first,
+    taxonomy: taxonomy,
+    scrub: scrub,
+    frontEnd: frontEnd,
+  );
+  if (first == null || first.isCustom || first.move != 'balance') return null;
+  final meanwhile = meanwhileFromDoublePipe(
+    '${sides[0]} || ${sides[1]}',
+    beats: beats,
+    progression: progression,
+    taxonomy: taxonomy,
+    scrub: scrub,
+    frontEnd: frontEnd,
+  );
+  if (meanwhile == null || meanwhile.subFigures.any((f) => f.isCustom)) {
+    return null;
+  }
+  return meanwhile;
+}
+
+/// The Caller's Box's `Grand right and left (PR;C3L;C2R;C1L); face opposite
+/// neighbor` (T6 batch D): the grand right and left's titled sequence
+/// ([grandRightAndLeftFromPassList]) with the facing as the sequence's note,
+/// rather than the whole line custom. Exactly two `;` clauses, the second a
+/// `face …` clause ([_facingClause], a note after any figure), and the first
+/// a grand right and left that reads as ONE sequence; a longer pass list (the
+/// flat run) or one that does not read leaves the line as it read before
+/// *(note on the sequence: the coordinator's instruction; reading it here and
+/// in the single-line fan-out alike, so Re-check reads it too: agent's call)*.
+/// `Grand right and left (R;L;R;L); face across` (dance 6940) stays custom:
+/// its hand-only codes name no dancer outside `In columns across the hall`.
+Figure? grandRightAndLeftWithFacingTail(
+  String rawText, {
+  required int beats,
+  required bool progression,
+  required Taxonomy? taxonomy,
+  required String Function(String)? scrub,
+}) {
+  if (_qualifierNotesOff) return null;
+  final clauses = _splitTopLevel(rawText, ';');
+  if (clauses.length != 2 || clauses.any((c) => c.isEmpty)) return null;
+  final facing = (scrub ?? scrubFigureText)(clauses[1]).trim();
+  if (!_facingClause.hasMatch(facing) || !_noteEligibleClause(facing)) {
+    return null;
+  }
+  final read = grandRightAndLeftFromPassList(
+    clauses.first,
+    beats: beats,
+    progression: progression,
+    taxonomy: taxonomy,
+    scrub: scrub,
+  );
+  if (read == null || read.length != 1 || !read.single.isSequence) {
+    return null;
+  }
+  final sequence = read.single;
+  return sequence.copyWith(note: combineFigureNotes(sequence.note, facing));
 }
 
 /// Fans a top-level `while` line whose two sides are a whole-set core and a
@@ -1941,6 +2160,323 @@ FigureMatch? _asCouplesDoSiDo(String scrubbed) {
 
 final RegExp _asCouplesRe = RegExp(
   r'^as\s+couples,\s+(\S.{0,200})$',
+  caseSensitive: false,
+);
+
+// --- T6 batch D: either-or, `Modified`, formation prefixes, trailing clauses -
+//
+// The Caller's Box lines of the 2026-12-10 survey's trailing-clause family
+// (P11). Each reader here says who decided its reading. The four that rewrite
+// a line (`_tcbModified`, `_tcbFormationPrefix`, `_tcbCentreWaveOfRole`,
+// `_tcbTriangleRightLeftThrough`) first read the whole line through every
+// other entry and keep that reading when there is one, so they only ever
+// claim a line that would otherwise stay custom. They are also switched off by
+// [parseTcbFigureLineWithoutQualifierNotes], which the Caller's Box importer's
+// compound reader uses to tell a named compound's parent that reads only
+// through one of them, so a block whose children all read stays the titled
+// sequence it was.
+
+/// Zone key that switches the batch D qualifier readers off: see
+/// [parseTcbFigureLineWithoutQualifierNotes].
+final Object _qualifierNotesOffKey = Object();
+
+bool get _qualifierNotesOff => Zone.current[_qualifierNotesOffKey] == true;
+
+/// [parseFigureLine] through [tcbFigureFrontEnd] with the batch D readers
+/// that read a line by keeping a qualifier as its note (`A // B`,
+/// `Modified …`, a formation prefix, `form long wave of <role> in center`,
+/// `Right and left through in a triangle`) switched off: how the line read
+/// before them. The Caller's Box importer's compound reader uses it so a
+/// parent such as `Modified right and left through with partner:` whose
+/// children all read stays the sequence titled with its name, as before,
+/// rather than becoming one right and left through with the children in its
+/// note *(agent's call, 2026-12-11: the alternative, the known-parent
+/// collapse, would drop the structured steps of 141 blocks)*.
+Figure? parseTcbFigureLineWithoutQualifierNotes(String text, {int beats = 0}) =>
+    runZoned(
+      () => parseFigureLine(text, beats: beats, frontEnd: tcbFigureFrontEnd),
+      zoneValues: {_qualifierNotesOffKey: true},
+    );
+
+/// [parseFigureLines] through [tcbFigureFrontEnd] with the batch D qualifier
+/// readings off, as [parseTcbFigureLineWithoutQualifierNotes]: how a `;` line
+/// read before them. The Caller's Box importer uses it to find a line whose
+/// centre wave only these readings structure.
+List<Figure> parseTcbFigureLinesWithoutQualifierNotes(
+  String text, {
+  int beats = 0,
+}) => runZoned(
+  () => parseFigureLines(
+    text,
+    beats: beats,
+    frontEnd: tcbFigureFrontEnd,
+    laterClausesShareLineCount: true,
+  ),
+  zoneValues: {_qualifierNotesOffKey: true},
+);
+
+/// Runs the batch D rewriting reader [read] on [scrubbed]: first the reading
+/// of the whole line by every other TCB entry and the shared grammar, which
+/// is returned when there is one (or an entry vetoes the line), so the reader
+/// never changes a line something else already reads; else [read]'s own.
+///
+/// An entry that re-reads the same text through every entry
+/// (`_tcbDiagonalPrefix` checks its whole line that way) would come back
+/// here with that text, and two of these readers would call each other on it
+/// without end, so a batch D reader already at work on [scrubbed] declines
+/// it ([_qualifierReadsInProgress]).
+FigureMatch? _qualifierReading(
+  String scrubbed,
+  FigureMatch? Function(String) self,
+  FigureMatch? Function() read,
+) {
+  if (!_qualifierReadsInProgress.add(scrubbed)) return null;
+  try {
+    return _tcbReadWithout(scrubbed, self) ?? read();
+  } finally {
+    _qualifierReadsInProgress.remove(scrubbed);
+  }
+}
+
+/// The lines a batch D rewriting reader is at work on: see
+/// [_qualifierReading]. Parsing is synchronous, so this holds only the
+/// current call chain's lines.
+final Set<String> _qualifierReadsInProgress = {};
+
+/// The Caller's Box's `A // B (dancer's choice)`: `//` is its either-or
+/// (research/callersbox.md). The maintainer's ruling on the 2026-12-10
+/// survey: "Read the first, second as a note" (the maintainer recorded that
+/// this was not the agent's recommendation). The first alternative is read
+/// through every other entry here and the shared grammar, and the rest is its
+/// note, `or <B>` (`or <B> or <C>` for more), in the source's words with any
+/// `(dancer's choice)` they carry *(the `or` wording: agent's call; keeping
+/// the `//` was the alternative, rejected as notation a reader outside the
+/// Caller's Box would not know)*.
+///
+/// Applied to every move, as the coordinator asked (turn alone, box the gnat
+/// and circle carry it too), but only when the first alternative reads
+/// cleanly: structured, with no note of its own *(agent's call: "cleanly" is
+/// the fan-out's clean tier, so `Partner swing (in center) // …` and a rounded
+/// `5/8` stay custom rather than stack two notes)*. A first alternative that
+/// does not read (`Person one and person five …`, `P-1 partner …`, a hey pass
+/// list with a `?` code) leaves the line custom. Declines a line with a
+/// top-level `;` or `||`, which the splitters own, more than
+/// [_maxEitherOrAlternatives] alternatives, an empty one, a later one that
+/// opens with a bracket, or a note longer than [kMaxClauseNote]. A line it
+/// declines reads exactly as it did before this reader: every other entry
+/// reads it with this one switched off, and it stays custom when none does.
+/// The Caller's Box importer folds no either-or figure into a line beside
+/// it (`CallersBoxAdapter`).
+FigureMatch? _tcbEitherOr(String scrubbed) {
+  if (_qualifierNotesOff || Zone.current[_eitherOrOffKey] == true) {
+    return null;
+  }
+  if (!hasTopLevelSeparator(scrubbed, '//')) return null;
+  final read = _readEitherOr(scrubbed);
+  if (read != null) return read;
+  // Declined: the line reads as it did before this reader, with no entry
+  // reading a `//` line inside another's rewrite of it (`N1 role2s … //
+  // N1 role2s …` is rewritten whole by `_tcbNumberedRolePair`, which would
+  // then hand this reader a line whose first alternative lost its `N1`).
+  return runZoned(
+        () => _tcbReadWithout(scrubbed, _tcbEitherOr),
+        zoneValues: {_eitherOrOffKey: true},
+      ) ??
+      const FigureMatch.customFallback();
+}
+
+/// [_tcbEitherOr]'s reading, or `null` when it declines.
+FigureMatch? _readEitherOr(String scrubbed) {
+  if (hasTopLevelSeparator(scrubbed, ';') ||
+      hasTopLevelSeparator(scrubbed, '||')) {
+    return null;
+  }
+  final alternatives = _splitTopLevel(scrubbed, '//');
+  if (alternatives.length < 2 ||
+      alternatives.length > _maxEitherOrAlternatives ||
+      alternatives.any((a) => a.isEmpty) ||
+      // A later alternative that is only a bracket (`go down the hall
+      // (M1-W2-M2-W1) // (M1-W1-M2-W2)`) is another order of the same
+      // figure, not another figure.
+      alternatives.skip(1).any((a) => !_opensWithLetter.hasMatch(a))) {
+    return null;
+  }
+  final first = _tcbReadWithout(alternatives.first, _tcbEitherOr);
+  if (first == null || first.forceCustom || first.note != null) return null;
+  final note = 'or ${alternatives.skip(1).join(' or ')}';
+  if (note.length > kMaxClauseNote) return null;
+  return _withAnnotationNote(first, note);
+}
+
+/// Zone key that switches [_tcbEitherOr] off while it reads a line it
+/// declined the way the line read before it.
+final Object _eitherOrOffKey = Object();
+
+final RegExp _opensWithLetter = RegExp('^[A-Za-z]');
+
+/// Bound on the alternatives of one `//` line (OWASP: untrusted import text).
+/// The corpus's longest has four.
+const int _maxEitherOrAlternatives = 4;
+
+/// The Caller's Box's `Modified <move>` (`Modified role2s chain`, `Partner
+/// modified right shoulder round`, `Ones modified turn contra corners`): the
+/// maintainer's ruling 2 on the 2026-12-10 survey, "'Modified' on any move
+/// … becomes a note, as on contra corners". The line is read without the one
+/// word `modified` through every other entry here, and `modified` leads the
+/// note. A line with the word twice, or one marked `(continued)` (the second
+/// half of a modified contra corners split across phrases, which as a figure
+/// of its own would state a second contra corners), stays as it read before
+/// *(the `(continued)` exclusion: agent's call)*. So does a line whose
+/// `modified` is not followed by a word (`Hey modified (WR;PL;MR;NL)`, not
+/// corpus wording), where the word qualifies nothing the line goes on to name
+/// *(agent's call; the rejected alternative read it as a note wherever it
+/// stands)*. The hey already read its own `Modified` (batch A) and keeps that
+/// reading.
+FigureMatch? _tcbModified(String scrubbed) {
+  if (_qualifierNotesOff) return null;
+  final hits = _modifiedWordRe.allMatches(scrubbed).take(2).toList();
+  if (hits.length != 1 || _continuedRe.hasMatch(scrubbed)) return null;
+  final hit = hits.single;
+  if (!_wordFollowsRe.hasMatch(scrubbed.substring(hit.end))) return null;
+  return _qualifierReading(scrubbed, _tcbModified, () {
+    final rest =
+        '${scrubbed.substring(0, hit.start)} ${scrubbed.substring(hit.end)}'
+            .replaceAll(_castWhitespaceRe, ' ')
+            .trim();
+    if (rest.isEmpty) return null;
+    final inner = _tcbReadWithout(rest, _tcbModified);
+    if (inner == null || inner.forceCustom) return null;
+    return _withLeadingNote(inner, 'modified');
+  });
+}
+
+final RegExp _modifiedWordRe = RegExp(r'\bmodified\b', caseSensitive: false);
+final RegExp _continuedRe = RegExp(r'\bcontinued\b', caseSensitive: false);
+final RegExp _wordFollowsRe = RegExp(r'^\s+[A-Za-z]');
+
+/// The Caller's Box's formation prefix on a move that takes no formation
+/// (`In lines of three, neighbor do si do`, `As couples, partner right
+/// shoulder round`): the maintainer's ruling 1 on the 2026-12-10 survey, "keep
+/// it as a note on the move". The rest of the line is read through every other
+/// entry here, and the prefix, lower-cased, leads the note.
+///
+/// The prefixes are [_formationPrefixRe]'s, the group formations the corpus
+/// writes before a comma *(which phrases count as a formation: agent's call; a
+/// diagonal, `with <dancer>` and `In columns across the hall` are not among
+/// them, and `In columns across the hall, grand right and left` keeps its own
+/// reading)*. A move that takes a `formation` (forward and back) is left to
+/// [_tcbGroupForwardAndBack], and so are [_formationPrefixHeldMoves], whose
+/// shape is waiting on a taxonomy change (#2808 for a star or circle, #2809
+/// for a balance) *(agent's call: noting the shape there would settle what
+/// those issues are open to decide)*.
+FigureMatch? _tcbFormationPrefix(String scrubbed) {
+  if (_qualifierNotesOff) return null;
+  final m = _formationPrefixRe.firstMatch(scrubbed.trim());
+  if (m == null) return null;
+  return _qualifierReading(scrubbed, _tcbFormationPrefix, () {
+    final inner = _tcbReadWithout(m[2]!, _tcbFormationPrefix);
+    if (inner == null || inner.forceCustom) return null;
+    final def = contraTaxonomy.resolve(inner.moveId);
+    if (def == null ||
+        def.params.containsKey('formation') ||
+        _formationPrefixHeldMoves.contains(def.id) ||
+        _formationPrefixHallMoves.contains(def.id)) {
+      return null;
+    }
+    return _withLeadingNote(
+      inner,
+      m[1]!.toLowerCase().replaceAll(_castWhitespaceRe, ' '),
+    );
+  });
+}
+
+/// Group 1 the formation prefix, group 2 the rest of the line. Anchored and
+/// bounded.
+final RegExp _formationPrefixRe = RegExp(
+  r'^(in\s+(?:a\s+)?lines?\s+of\s+(?:two|three|four|five|six|seven|eight)'
+  r'|in\s+long\s+lines|in\s+(?:a\s+)?wave\s+of\s+four'
+  r'|in\s+a\s+two-faced\s+line|in\s+(?:a\s+)?big\s+ring|in\s+two\s+big\s+rings'
+  r'|in\s+a\s+ring(?:\s+of\s+(?:three|four|five|six|eight))?'
+  r'|as\s+couples|as\s+a\s+couple|as\s+twosomes|as\s+threesomes'
+  r'|as\s+long\s+lines),\s+(\S.{0,200})$',
+  caseSensitive: false,
+);
+
+/// Moves [_tcbFormationPrefix] leaves alone: their shape with a group is
+/// waiting on a taxonomy change (#2808, #2809).
+const Set<String> _formationPrefixHeldMoves = {
+  'balance',
+  'balance_the_ring',
+  'star',
+  'circle',
+};
+
+/// Moves [_tcbFormationPrefix] leaves alone because the corpus writes them
+/// with a prefix on lines outside this family: `In a line of two, go down the
+/// hall` and its kin (about 260 lines) *(agent's call, 2026-12-11: reading
+/// them folds the next line's ender into the hall, which turns a structured
+/// turn as couples or turn alone into the hall's ender, and drops the
+/// line's `(M1-W1-M2)` order; that is a question for the maintainer)*.
+const Set<String> _formationPrefixHallMoves = {'down_the_hall', 'up_the_hall'};
+
+/// The Caller's Box's `form long wave of women in center`: the centre wave
+/// those dancers form, read as `<role> form long wave in center` reads
+/// (`form_a_long_wave` with that `who`), so `Hands-across star right 5/8;
+/// form long wave of women in center` is the star and the women's wave *(the
+/// coordinator's proposed reading for the star and do si do tails, which the
+/// maintainer let stand; the rewrite is the agent's call)*. A role, `ones` or
+/// `twos` only; anything after `center` (`…, holding left hands`) keeps the
+/// clause custom.
+FigureMatch? _tcbCentreWaveOfRole(String scrubbed) {
+  if (_qualifierNotesOff) return null;
+  final m = _centreWaveOfRoleRe.firstMatch(scrubbed.trim());
+  if (m == null) return null;
+  return _qualifierReading(scrubbed, _tcbCentreWaveOfRole, () {
+    final inner = _tcbReadWithout(
+      '${m[1]!.toLowerCase()} form long wave in center',
+      _tcbCentreWaveOfRole,
+    );
+    if (inner == null ||
+        inner.forceCustom ||
+        inner.moveId != 'form_a_long_wave' ||
+        inner.note != null) {
+      return null;
+    }
+    return inner;
+  });
+}
+
+final RegExp _centreWaveOfRoleRe = RegExp(
+  r'^form\s+(?:a\s+)?long\s+wave\s+of\s+(role1s|role2s|ones|twos)\s+in\s+(?:the\s+)?center$',
+  caseSensitive: false,
+);
+
+/// The Caller's Box's `Right and left through in a triangle (pull right by
+/// current corner; courtesy turn next)`: a right and left through, the rest
+/// of the line its note in the source's words (row 38 (c), the coordinator's
+/// proposal, not objected to). Only `in a triangle`, with at most one
+/// parenthetical after it.
+FigureMatch? _tcbTriangleRightLeftThrough(String scrubbed) {
+  if (_qualifierNotesOff) return null;
+  final m = _triangleRightLeftThroughRe.firstMatch(scrubbed.trim());
+  if (m == null) return null;
+  return _qualifierReading(scrubbed, _tcbTriangleRightLeftThrough, () {
+    final inner = _tcbReadWithout(
+      'right and left through',
+      _tcbTriangleRightLeftThrough,
+    );
+    if (inner == null ||
+        inner.forceCustom ||
+        inner.moveId != 'right_left_through') {
+      return null;
+    }
+    return _withAnnotationNote(inner, m[1]!.trim());
+  });
+}
+
+/// Group 1 the qualifier: `in a triangle` and at most one `(…)`.
+final RegExp _triangleRightLeftThroughRe = RegExp(
+  r'^right\s+and\s+left\s+through\s+(in\s+a\s+triangle(?:\s*\([^()]{1,120}\))?)$',
   caseSensitive: false,
 );
 

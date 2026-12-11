@@ -223,11 +223,9 @@ void main() {
         'Grand right and left (Ph1R;Ph2L;Ph3R;Ph4L) [with phantoms]',
         8,
       ),
-      // A trailing clause.
-      'dance 5319': (
-        'Grand right and left (PR;C3L;C2R;C1L); face opposite neighbor',
-        12,
-      ),
+      // A trailing facing after a line that does not read on its own. (A
+      // facing after one that does is its note: dance 5319, in
+      // callersbox_trailing_clauses_test.dart.)
       'dance 6940': ('Grand right and left (R;L;R;L); face across', 10),
       'Not corpus wording: hand-only and coded cells after the formation': (
         'In columns across the hall, grand right and left (PR;L)',

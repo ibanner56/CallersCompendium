@@ -289,15 +289,18 @@ void main() {
     });
 
     test(
-      'a trailing `;` clause keeps the WHOLE line custom (nothing dropped)',
+      'a trailing `;` clause that is not a facing keeps the WHOLE line custom '
+      '(nothing dropped)',
       () {
-        // Decomposing here would silently drop "face across".
+        // Decomposing here would silently drop "separate". A trailing facing
+        // (`; face across`) is the sequence's note instead (T6 batch D,
+        // callersbox_trailing_clauses_test.dart).
         final figures = _line(
-          'Grand right and left (N1R;N2L); face across',
+          'Grand right and left (N1R;N2L); separate',
           beats: 8,
         );
         expect(figures.single.isCustom, isTrue);
-        expect(_text(figures.single).toLowerCase(), contains('face across'));
+        expect(_text(figures.single).toLowerCase(), contains('separate'));
         expect(_totalBeats(figures), 8);
       },
     );

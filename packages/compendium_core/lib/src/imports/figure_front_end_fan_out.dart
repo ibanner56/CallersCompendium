@@ -563,6 +563,14 @@ List<Figure> _attemptLines(
 /// meanwhile's side or a modifier's part, and keeps it only where it fits the
 /// phrase it starts in. It does not rebalance a 10-count line, which only the
 /// Caller's Box importer does, reading the line with its phrase partner.
+///
+/// T6 batch D: the TCB attempt also reads `<role> balance while <move>` as a
+/// meanwhile ([balanceWhileMeanwhile]) and `Grand right and left (…); face
+/// …` as the sequence with the facing as its note
+/// ([grandRightAndLeftWithFacingTail]), as [parseFigureLines] does. The other
+/// batch D `;` tails (`Partner do si do; finish back-to-back …`) need the
+/// `;` split this path never makes, so Re-check leaves such a stored custom
+/// as it is.
 Figure? _attemptLine(
   String rawText,
   FigureFrontEnd frontEnd, {
@@ -598,6 +606,26 @@ Figure? _attemptLine(
       frontEnd: frontEnd,
     );
     if (whileModifier != null) return whileModifier;
+    // T6 batch D: `Partner balance while men cross by left` is a meanwhile,
+    // and `Grand right and left (…); face …` the sequence with the facing as
+    // its note, as `parseFigureLines` reads them.
+    final balanceWhile = balanceWhileMeanwhile(
+      rawText,
+      beats: beats,
+      progression: progression,
+      taxonomy: taxonomy,
+      scrub: null,
+      frontEnd: frontEnd,
+    );
+    if (balanceWhile != null) return balanceWhile;
+    final facingGrandRightAndLeft = grandRightAndLeftWithFacingTail(
+      rawText,
+      beats: beats,
+      progression: progression,
+      taxonomy: taxonomy,
+      scrub: null,
+    );
+    if (facingGrandRightAndLeft != null) return facingGrandRightAndLeft;
     // A grand right and left or weave the ring is one titled sequence (the
     // maintainer's rulings, 2026-12-11), so the single-line path takes it
     // too. A grand right and left of more passes than a sequence holds is

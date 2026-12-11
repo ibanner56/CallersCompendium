@@ -258,7 +258,7 @@ void main() {
     test('a facing after a line that does not read stays custom', () {
       // Not corpus wording.
       expect(
-        _one('Ones modified right shoulder round; woman one face out').isCustom,
+        _one('Ones wobbly right shoulder round; woman one face out').isCustom,
         isTrue,
       );
     });
@@ -350,8 +350,12 @@ void main() {
       });
     }
 
-    test('"Partner modified twirl to swap" stays custom', () {
-      expect(_one('Partner modified twirl to swap').isCustom, isTrue);
+    test('"Partner modified twirl to swap" keeps "modified" as a note', () {
+      // The maintainer's ruling 2 for T6 batch D.
+      final f = _one('Partner modified twirl to swap');
+      expect(f.move, 'turn_as_couples');
+      expect(f.params['who'], 'partners');
+      expect(f.note, 'modified');
     });
   });
 
@@ -383,13 +387,24 @@ void main() {
     for (final line in const [
       'Someone give-and-take partner to progressed place',
       'Women give-and-take other neighbor',
-      'Women modified give-and-take neighbor',
     ]) {
       test('"$line" stays custom', () {
         expect(_one(line).isCustom, isTrue);
       });
     }
   });
+
+  test(
+    '"Women modified give-and-take neighbor" keeps "modified" as a note',
+    () {
+      // The maintainer's ruling 2 for T6 batch D.
+      final f = _one('Women modified give-and-take neighbor');
+      expect(f.move, 'give_and_take');
+      expect(f.params['who'], 'role2s');
+      expect(f.params['whom'], 'neighbors');
+      expect(f.note, 'modified');
+    },
+  );
 
   group('row 44: arky is a note', () {
     // The maintainer: "arky turns into a note \"robin on the left, lark on the
