@@ -299,6 +299,106 @@ void main() {
     );
   });
 
+  group('either-or lines share no clause or fold', () {
+    test('dance 10157: a `//` on a side of a `||` keeps the sides custom '
+        '(agent\'s call)', () {
+      // Reading each side's first alternative would pair them, which the
+      // source does not mean. The line reads as it did before batch D.
+      const line =
+          "Women allemande left 1 // Men allemande right 1 || Women star "
+          "left 3/4 // Men star right 3/4 (caller's choice)";
+      final f = _one(line, 6);
+      expect(f.move, 'meanwhile');
+      expect(f.subFigures.every((s) => s.isCustom), isTrue);
+      final p = _paths(line, 6);
+      expect(p.csv.single.subFigures.every((s) => s.isCustom), isTrue);
+      expect(p.recheck!.subFigures.every((s) => s.isCustom), isTrue);
+    });
+
+    test('dance 327: a `//` on one side of a `||` keeps that side custom', () {
+      final f = _one(
+        'Men allemande left 1 || Women left shoulder round 1 // Women '
+        'allemande left 1 [with woman from another major set]',
+        6,
+      );
+      expect(f.subFigures.first.move, 'allemande');
+      expect(f.subFigures.last.isCustom, isTrue);
+    });
+
+    test('a `//` before a `;` keeps the line custom (agent\'s call)', () {
+      // Not corpus wording. The facing may belong to either alternative.
+      const line = 'Partner swing // Neighbor swing; face across';
+      _expectCustom(line);
+      final p = _paths(line, 8);
+      expect(p.csv.single.isCustom, isTrue);
+      expect(p.typed.single.isCustom, isTrue);
+      expect(p.recheck!.isCustom, isTrue);
+    });
+
+    test('a `//` beside a `while` keeps the line custom', () {
+      // Not corpus wording.
+      _expectCustom('Partner balance while men cross by left // Swing', 4);
+    });
+
+    test('a three-line fold takes no either-or line (agent\'s call)', () async {
+      // Not corpus wording: the meltdown set-up and shoulder round would fold
+      // into the swing, which is one choice of two.
+      final figures = await _import({
+        'B1': [
+          '(2) Women cast back || Men go forward',
+          '(6) N2 neighbor right shoulder round',
+          "(8) N2 neighbor swing // Partner swing (dancer's choice)",
+        ],
+      });
+      expect(figures.last.move, 'swing');
+      expect(figures.last.params['prefix'], isNull);
+      expect(figures.last.beats, 8);
+      expect(figures.last.note, "or Partner swing (dancer's choice)");
+      expect(_total(figures), 16);
+    });
+  });
+
+  group('a batch D note stays on its own move through the folds', () {
+    test('dance 12702: a modified shoulder round does not fold into the swing '
+        '(agent\'s call)', () async {
+      final figures = await _import({
+        'A2': [
+          "(8) Neighbor modified right shoulder round (keep men's left, "
+              "women's right handhold)",
+          '(8) Neighbor swing',
+        ],
+      });
+      expect(figures.map((f) => f.move), ['shoulder_round', 'swing']);
+      expect(figures.first.note, startsWith('modified; '));
+      expect(figures.last.note, isNull);
+      expect(_total(figures), 16);
+    });
+
+    test('dance 2573: a prefixed petronella still takes the balance before '
+        'it', () async {
+      final figures = await _import({
+        'A1': ['(4) Balance ring', '(4) As couples, petronella turn'],
+      });
+      expect(figures.single.move, 'petronella');
+      expect(figures.single.params['balance'], isTrue);
+      expect(figures.single.note, 'as couples');
+      expect(figures.single.beats, 8);
+    });
+
+    test('a prefixed line is not folded into a hall before it', () async {
+      // Not corpus wording.
+      final figures = await _import({
+        'A1': [
+          '(6) In a line of four, go down the hall',
+          '(2) As couples, turn alone',
+        ],
+      });
+      expect(figures.map((f) => f.move), ['down_the_hall', 'turn_alone']);
+      expect(figures.last.note, 'as couples');
+      expect(_total(figures), 8);
+    });
+  });
+
   group('a formation prefix is a note on a move with no formation', () {
     for (final (id, line, move, note) in const [
       (
