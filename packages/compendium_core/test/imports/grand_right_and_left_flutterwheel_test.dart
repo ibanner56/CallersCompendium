@@ -13,7 +13,11 @@ import '../figures_support.dart';
 ///   pass. Decisive evidence: *334* by Diane Silver, transcribed in BOTH
 ///   sources — TCB #10042 A2 `(4) Grand right and left (N3R;N2L)` is ContraDB
 ///   #3403 A2 `[2] 3rd neighbors pull by right` + `[2] 2nd neighbors pull by
-///   left`. ContraDB carries no grand-right-and-left figure at all.
+///   left`. ContraDB carries no grand-right-and-left figure at all. Since the
+///   maintainer's ruling of 2026-12-11 the pull-bys are one sequence titled
+///   "Grand right and left" (up to [kMaxSequenceFigures] passes; a longer
+///   list stays a flat run). The newer wordings are pinned in
+///   `callersbox_grand_right_left_test.dart`.
 /// * `(8) <who> flutterwheel:` + indented children → the children, which TCB
 ///   itself writes as `allemande ½` + `star promenade ½`, as one sequence
 ///   titled with the block's name (`"Neighbor flutterwheel - …"`), so the
@@ -43,6 +47,17 @@ Future<List<Figure>> _figures(List<String> lines) async =>
 /// Parses ONE figure line the way the CallersBox adapter does.
 List<Figure> _line(String text, {int beats = 0}) =>
     parseFigureLines(text, beats: beats, frontEnd: tcbFigureFrontEnd);
+
+/// The pull-bys a grand right and left line reads as: the children of the
+/// one titled sequence it becomes, or the flat run a list longer than a
+/// sequence holds stays.
+List<Figure> _passes(List<Figure> figures) {
+  if (figures.length == 1 && figures.single.isSequence) {
+    expect(figures.single.containerTitle, 'Grand right and left');
+    return figures.single.subFigures;
+  }
+  return figures;
+}
 
 int _totalBeats(Iterable<Figure> figures) =>
     figures.fold(0, (sum, f) => sum + f.beats);
@@ -83,7 +98,9 @@ void main() {
       // TCB: `(4) Grand right and left (N3R;N2L)`
       // ContraDB: `[2] 3rd neighbors pull by right` + `[2] 2nd neighbors pull
       // by left`. Same dancers, same hands, same 2-beat shares, same 4 total.
-      final figures = _line('Grand right and left (N3R;N2L)', beats: 4);
+      final line = _line('Grand right and left (N3R;N2L)', beats: 4);
+      expect(line.single.beats, 4);
+      final figures = _passes(line);
       expect(figures.map((f) => f.move), ['pull_by', 'pull_by']);
       expect(figures[0].params['who'], 'thirdNeighbors');
       expect(figures[0].params['hand'], 'right');
@@ -94,10 +111,24 @@ void main() {
       expect(_totalBeats(figures), 4);
     });
 
-    test('the shorthand name is preserved as a note on the first pass', () {
-      final figures = _line('Grand right and left (N1R;N2L)', beats: 4);
+    test('the shorthand name is the sequence title, not a pass note', () {
+      // The maintainer's ruling (2026-12-11): a named sequence container of
+      // pull-bys. The title carries the name, so no pass repeats it.
+      final sequence = _line('Grand right and left (N1R;N2L)', beats: 4).single;
+      expect(sequence.containerTitle, 'Grand right and left');
+      expect(sequence.note, isNull);
+      expect(sequence.subFigures.map((f) => f.note), [null, null]);
+    });
+
+    test('a list longer than a sequence holds keeps the flat run, name on the '
+        'first pass', () {
+      final figures = _line(
+        'Grand right and left (P0L;P1R;P2L;P3R;P4L;P5R)',
+        beats: 12,
+      );
+      expect(figures.length, 6);
+      expect(figures.any((f) => f.isContainer), isFalse);
       expect(figures.first.note, 'grand right and left');
-      // Only the first — the name belongs to the block, not to every pass.
       expect(figures[1].note, isNull);
     });
 
@@ -166,7 +197,7 @@ void main() {
       test('corpus shape: $line', () {
         // 12 divides 2, 3 and 4 passes evenly, so one beat count exercises
         // every shape without the divisibility guard interfering.
-        final figures = _line(line, beats: 12);
+        final figures = _passes(_line(line, beats: 12));
         if (expected.isEmpty) {
           expect(figures.single.isCustom, isTrue);
           return;
@@ -182,7 +213,9 @@ void main() {
     });
 
     test('a beats-absent line yields beats-absent passes', () {
-      final figures = _line('Grand right and left (N1R;N2L)');
+      final line = _line('Grand right and left (N1R;N2L)');
+      expect(line.single.beats, 0);
+      final figures = _passes(line);
       expect(figures.length, 2);
       expect(figures.every((f) => f.beats == 0), isTrue);
       expect(figures.every((f) => f.params.containsKey('beats')), isFalse);
@@ -228,10 +261,14 @@ void main() {
           'Progressive grand right and left (N1R;N2L)',
       'same-role grand right and left is a different figure':
           'Same-role grand right and left (N1R;N2L)',
-      'a trailing qualifier': 'Grand right and left (N1R;N2L) [with N2]',
-      'a leading qualifier':
-          'In columns across the hall, grand right and left '
-          '(N1R;N2L)',
+      // A `[with N2]` naming dancers and `In columns across the hall,` are
+      // read since 2026-12-11 (callersbox_grand_right_left_test.dart); a
+      // bracket that names nobody the notation resolves, or another leading
+      // formation, still is not.
+      'a trailing qualifier naming no dancer':
+          'Grand right and left (N1R;N2L) [with phantoms]',
+      'a leading qualifier that is not the columns formation':
+          'In lines of four, grand right and left (N1R;N2L)',
       'a second parenthetical':
           'Grand right and left (N1R;N2L) (ones and twos '
           'begin with neighbor)',
@@ -273,7 +310,10 @@ void main() {
       expect(figures.single.isCustom, isTrue);
       expect(figures.single.beats, 8);
       // The same shape DOES decompose when the beats divide.
-      expect(_line('Grand right and left (N0L;N1R;N2L)', beats: 6).length, 3);
+      expect(
+        _passes(_line('Grand right and left (N0L;N1R;N2L)', beats: 6)).length,
+        3,
+      );
     });
 
     test(
@@ -386,7 +426,9 @@ void main() {
       expect(hey.move, 'hey');
       expect(hey.params['pass1'], 'firstCorners');
       expect(hey.params['pass2'], 'opposites');
-      final grand = _line('Grand right and left (PR;C3L;C2R;C1L)', beats: 16);
+      final grand = _passes(
+        _line('Grand right and left (PR;C3L;C2R;C1L)', beats: 16),
+      );
       expect(grand.every((f) => !f.isCustom), isTrue);
       expect(
         [for (final f in grand) f.params['who'] ?? f.params['whom']],
@@ -1066,9 +1108,12 @@ void main() {
     });
 
     test('both grand-right-and-lefts decompose to 2 pull-bys each', () {
-      final pullBys = figuresOf(
+      final grands = figuresOf(
         draft.dance,
-      ).where((f) => f.move == 'pull_by').toList();
+      ).where((f) => f.containerTitle == 'Grand right and left').toList();
+      expect(grands.map((f) => f.beats), [4, 4]);
+      final pullBys = [for (final g in grands) ...g.subFigures];
+      expect(pullBys.map((f) => f.move), everyElement('pull_by'));
       expect(pullBys.length, 4);
       expect(pullBys.map((f) => f.params['who']), [
         'neighbors',
@@ -1103,9 +1148,9 @@ void main() {
       expect(byLabel['A2'], 16);
       expect(byLabel['B1'], 16);
       expect(byLabel['B2'], 16);
-      // The first grand-right-and-left pass starts mid-A1, at beat 4.
+      // The first grand right and left starts mid-A1, at beat 4.
       final firstPullBy = sections.firstWhere(
-        (s) => s.figure.move == 'pull_by',
+        (s) => s.figure.containerTitle == 'Grand right and left',
       );
       expect(firstPullBy.startBeat, 4);
       expect(firstPullBy.label, 'A1');

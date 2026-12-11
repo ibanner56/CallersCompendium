@@ -551,6 +551,14 @@ List<Figure> _attemptLines(
 /// split); [contraDbHtmlFigureFrontEnd] is routed through
 /// [parseContraDbFigureLine], which already runs the full recognizer
 /// pipeline before attempting its own `while`/`whiles` fallback.
+///
+/// The TCB attempt also reads a `Grand right and left (<pass list>)` or
+/// `Weave the ring (<pass list>)` line as the one titled sequence
+/// [parseFigureLines] gives it ([grandRightAndLeftFromPassList],
+/// [weaveTheRingFromPassList]), so Re-check upgrades such a stored custom.
+/// A grand right and left of more passes than a sequence holds is several
+/// figures, which this single-figure path never returns, so it stays custom
+/// here *(agent's call, 2026-12-11)*.
 Figure? _attemptLine(
   String rawText,
   FigureFrontEnd frontEnd, {
@@ -586,6 +594,28 @@ Figure? _attemptLine(
       frontEnd: frontEnd,
     );
     if (whileModifier != null) return whileModifier;
+    // A grand right and left or weave the ring is one titled sequence (the
+    // maintainer's rulings, 2026-12-11), so the single-line path takes it
+    // too. A grand right and left of more passes than a sequence holds is
+    // still several figures, which this path never returns.
+    final grandRightAndLeft = grandRightAndLeftFromPassList(
+      rawText,
+      beats: beats,
+      progression: progression,
+      taxonomy: taxonomy,
+      scrub: null,
+    );
+    if (grandRightAndLeft != null && grandRightAndLeft.length == 1) {
+      return grandRightAndLeft.single;
+    }
+    final weaveTheRing = weaveTheRingFromPassList(
+      rawText,
+      beats: beats,
+      progression: progression,
+      taxonomy: taxonomy,
+      scrub: null,
+    );
+    if (weaveTheRing != null) return weaveTheRing;
     return parseFigureLine(
       rawText,
       beats: beats,

@@ -25,8 +25,10 @@ import 'while_container.dart';
 ///   `(WR;NL;MR)` notation;
 /// - the grand-right-and-left pass-list decoder
 ///   ([grandRightAndLeftFromPassList]), which reads the SAME people-code
-///   notation and lowers TCB's compound shorthand onto a sequence of
-///   canonical `pull_by` figures; and
+///   notation and lowers TCB's compound shorthand onto a titled `sequence`
+///   container of canonical `pull_by` figures, and its `weave the ring`
+///   sibling ([weaveTheRingFromPassList]), a titled sequence of `pass_by`s;
+///   and
 /// - the `()`/`[]` recognition-only annotation stripper (TCB appends `(NR)` /
 ///   `(W1-M2-W2-M1)` param/shoulder notes).
 ///
@@ -380,12 +382,17 @@ final RegExp _tcbCommaShiftRe = RegExp(
 ///   tell it from a figure given no count. The cumulative beat total is
 ///   then byte-identical to the un-split compound, and nothing the source
 ///   actually stated is dropped or invented.
-/// - **`Grand right and left (<pass list>)` decomposes (#295).** A line with NO
-///   top-level separator is offered to [grandRightAndLeftFromPassList], which
-///   lowers TCB's compound shorthand into one canonical `pull_by` figure per
-///   stated pass. It is attempted only on that no-separator fall-through, so a
-///   line like `Grand right and left (N1R;N2L); face across` keeps its
-///   whole-custom reading rather than silently dropping the trailing clause.
+/// - **`Grand right and left (<pass list>)` and its `Weave the ring`
+///   sibling become titled sequences (#295; maintainer's rulings
+///   2026-12-11).** A line with NO top-level separator is offered to
+///   [grandRightAndLeftFromPassList], which lowers TCB's compound shorthand
+///   into a sequence titled "Grand right and left" of one canonical `pull_by`
+///   per stated pass (past [kMaxSequenceFigures] passes, the flat run of
+///   pull-bys it always was), and then to [weaveTheRingFromPassList], a
+///   sequence titled "Weave the ring" of `pass_by`s. Both are attempted only
+///   on that no-separator fall-through, so a line like `Grand right and left
+///   (N1R;N2L); face across` keeps its whole-custom reading rather than
+///   silently dropping the trailing clause.
 /// - **A bare `walk forward` clause reads with the clause AFTER it (#733).**
 ///   TCB's `[<dancer>] walk forward; form <formation>` states the inbound
 ///   travel and its destination formation as two clauses of one figure, so the
@@ -489,10 +496,12 @@ List<Figure> parseFigureLines(
       frontEnd: frontEnd,
     );
     if (whileModifier != null) return [whileModifier];
-    // No top-level separator: this is the one place a single line may still fan
-    // out into several figures — TCB's `Grand right and left (<pass list>)`
-    // shorthand (#295). Declines (→ the ordinary whole-line reading) for any
-    // line that is not a fully decodable grand right and left.
+    // No top-level separator: TCB's `Grand right and left (<pass list>)`
+    // shorthand (#295) becomes one titled sequence of pull-bys, or, past
+    // [kMaxSequenceFigures] passes, the one place a single line still fans out
+    // into several figures; `Weave the ring (<pass list>)` becomes a titled
+    // sequence of pass-bys. Each declines (→ the ordinary whole-line reading)
+    // for any line it cannot fully decode.
     final grandRightAndLeft = grandRightAndLeftFromPassList(
       rawText,
       beats: beats,
@@ -501,6 +510,14 @@ List<Figure> parseFigureLines(
       scrub: scrub,
     );
     if (grandRightAndLeft != null) return grandRightAndLeft;
+    final weaveTheRing = weaveTheRingFromPassList(
+      rawText,
+      beats: beats,
+      progression: progression,
+      taxonomy: taxonomy,
+      scrub: scrub,
+    );
+    if (weaveTheRing != null) return [weaveTheRing];
     if (identical(frontEnd, tcbFigureFrontEnd)) {
       final split = _tcbHeyPastWhole(
         rawText,
@@ -4207,6 +4224,10 @@ bool _annotationBodyHasLowercase(String body) =>
 /// derives the zag as the mirror of the zig (`renderer.dart`) — and a line
 /// that is not `zig_zag` after annotation stripping is not a weave.
 ///
+/// `with neighbor N2` (`N0`–`N4`) is read as `with N2 neighbor`, so the
+/// subject is the `who` (the maintainer's ruling, 2026-12-11: "weave the line
+/// is a zigzag", with `who` from the subject and the codes as the note).
+///
 /// The annotation is kept as the note whenever it carries prose (`R;L to N2`:
 /// the destination is not modelled), through the same lowercase shape gate
 /// [_proseAnnotation] applies. A bare `(R;L)` is all-uppercase shorthand that
@@ -4228,8 +4249,13 @@ FigureMatch? _weaveSlideAnnotation(String scrubbed) {
   }
   if (slideShaped != 1 || slide == null) return null;
 
+  // `with neighbor N2` names the same dancers as `with N2 neighbor`, the order
+  // the shared dancer reader takes.
   final match = recognizeSharedFigureLine(
-    scrubbed,
+    scrubbed.replaceFirstMapped(
+      _weaveNeighborCodeRe,
+      (m) => 'with ${m[2]} ${m[1]}',
+    ),
     recognitionNormalize: _stripAnnotations,
   );
   if (match == null || match.moveId != 'zig_zag') return null;
@@ -4253,6 +4279,14 @@ FigureMatch? _weaveSlideAnnotation(String scrubbed) {
 }
 
 final RegExp _weaveAnchor = RegExp(r'\bweave\b', caseSensitive: false);
+
+/// `with neighbor N2`: group 1 the word, group 2 the neighbor code. Only
+/// `N0`–`N4`, the codes the shared reader maps; `with neighbor N5` stays
+/// unread, and so custom.
+final RegExp _weaveNeighborCodeRe = RegExp(
+  r'\bwith\s+(neighbors?)\s+(n[0-4])\b',
+  caseSensitive: false,
+);
 
 /// `R;L`/`L;R` at the start of a bracket body, then end or whitespace (so
 /// `R;L2`, `R;Lx` and a longer pass list `R;L;R` are not slide-shaped).
@@ -4461,7 +4495,8 @@ bool _isSquareRoleSetDescriptor(String body) =>
 /// consume paths already exist ([_hey], [grandRightAndLeftFromPassList],
 /// [_squareThroughPassList], and the adapter's balance-a-wave decoder), each
 /// tied to one move because each LOWERS the run onto a bespoke structure — a
-/// hey's ricochet slots, one canonical `pull_by` per pass. This one does not
+/// hey's ricochet slots, a sequence of one canonical `pull_by` per pass. This
+/// one does not
 /// lower anything: it reads the same notation and fills whatever slots the
 /// move it landed on happens to declare. Writing eleven more pre-recognizers
 /// for the eleven remaining move keys would duplicate one cell walk eleven
@@ -4938,9 +4973,10 @@ const Set<String> _filler = {'your', 'the', 'a', 'an'};
 /// TCB pass-list people codes -> canonical dancer set (TCB glossary, see
 /// docs/research/callersbox.md). Post-scrub these compact codes survive intact
 /// (they are not word-boundary role terms), so map them here. Shared by the hey
-/// decoder ([_hey]) and the grand-right-and-left decoder
-/// ([grandRightAndLeftFromPassList]) — TCB uses ONE people-code notation for
-/// both — and by the CallersBox adapter's balance-a-wave decoder (#295), which
+/// decoder ([_hey]), the grand-right-and-left decoder
+/// ([grandRightAndLeftFromPassList]) and the weave-the-ring decoder
+/// ([weaveTheRingFromPassList]) — TCB uses ONE people-code notation for
+/// all three — and by the CallersBox adapter's balance-a-wave decoder (#295), which
 /// reads the SAME codes out of a `(NR,WL)` wave annotation — so there is
 /// exactly one map. Public for that cross-file reuse; treat it as read-only.
 ///
@@ -4952,7 +4988,8 @@ const Set<String> _filler = {'your', 'the', 'a', 'an'};
 /// untrue:
 ///
 /// - **The run IS the figure's structure** — [_hey],
-///   [grandRightAndLeftFromPassList], and [_squareThroughPassList]'s
+///   [grandRightAndLeftFromPassList], [weaveTheRingFromPassList], and
+///   [_squareThroughPassList]'s
 ///   `without hands` form (a circular hey). Without the pass list there is
 ///   nothing to build, so the line goes to the custom fallback.
 ///   `Hey 1/2 (P6R;P7L)` and `Square through 3 without hands (C1R;C2L;C1R)`
@@ -4987,7 +5024,9 @@ const Set<String> _filler = {'your', 'the', 'a', 'an'};
 ///   This map was not extended to match: pass codes like `S-1R` (about ten
 ///   corpus dances) still decline the run, as they did before that ruling.
 /// - `Ph*` (phantoms), `TB*` (trail buddy), `SR*` (same-role), and bare `R`/`L`
-///   (states a hand but no dancer at all). One exception sits outside this
+///   (states a hand but no dancer at all; [grandRightAndLeftFromPassList]
+///   reads a whole list of them after `In columns across the hall,`, with no
+///   `who`, by the maintainer's ruling of 2026-12-11). One exception sits outside this
 ///   map: the hey decoders alone ([_hey], and [_eighthHey] for its single
 ///   cell) read `SRN`/`SRN1` as `sameRoles` (see [_heyPassPeople]). Every
 ///   other `SR*` code, and every other decoder, still declines.
@@ -6317,25 +6356,66 @@ List<String>? _boundedPassListCellsIn(String lower, int open, int close) {
   return _boundedPassListCells(lower.substring(open + 1, close));
 }
 
-/// The shorthand name preserved on the FIRST emitted pass. The decomposition
-/// represents every fact the pass list states, but "grand right and left" is
-/// itself the caller-meaningful name of the figure, so it is kept as a note
-/// rather than silently dropped (mirroring the compound-figure convention,
-/// which preserves the source decomposition in `Figure.note`).
+/// The title of the sequence a grand right and left becomes. The maintainer
+/// ruled (2026-12-11) that a grand right and left is a "named sequence
+/// container of pull-bys", so its name is the container's title, which the
+/// canonical line (and so search) carries, rather than a note on the first
+/// pull by.
+const String _grandRightAndLeftTitle = 'Grand right and left';
+
+/// The note a grand right and left of more passes than a sequence holds
+/// ([kMaxSequenceFigures]) keeps on its first pull by, as every grand right
+/// and left did before the 2026-12-11 ruling.
 const String _grandRightAndLeftNote = 'grand right and left';
 
-/// Decomposes TCB's `Grand right and left (<pass list>)` shorthand into one
-/// [Figure] per stated pass — a canonical `pull_by` carrying that pass's
-/// dancer (`who`) and stated `hand` — or returns `null` to leave the line alone
-/// (→ the caller's ordinary whole-line/custom reading).
+/// The title of the sequence `Weave the ring (<pass list>)` becomes: the
+/// maintainer's ruling (2026-12-11), "weave the ring is probably a named
+/// sequence of pass-by's".
+const String _weaveTheRingTitle = 'Weave the ring';
+
+/// Reads TCB's `Grand right and left (<pass list>)` shorthand as a sequence
+/// titled "Grand right and left" of one canonical `pull_by` per stated pass,
+/// each carrying that pass's dancer (`who`) and `hand`, or returns `null` to
+/// leave the line alone (→ the caller's ordinary whole-line/custom reading).
 ///
-/// **Why a sequence and not a move (#295).** ContraDB transcribes the SAME
-/// choreography as consecutive pull-bys and carries no grand-right-and-left
-/// figure at all. *334* by Diane Silver is the decisive side-by-side: TCB
-/// #10042 A2 writes `(4) Grand right and left (N3R;N2L)` where ContraDB #3403
-/// A2 writes `[2] 3rd neighbors pull by right` + `[2] 2nd neighbors pull by
-/// left`. So the shorthand is lowered onto the canonical `pull_by` move from
-/// taxonomy v35; legacy aliases are normalized at persisted-data boundaries.
+/// **Why pull-bys (#295).** ContraDB transcribes the SAME choreography as
+/// consecutive pull-bys and carries no grand-right-and-left figure at all.
+/// *334* by Diane Silver is the decisive side-by-side: TCB #10042 A2 writes
+/// `(4) Grand right and left (N3R;N2L)` where ContraDB #3403 A2 writes `[2]
+/// 3rd neighbors pull by right` + `[2] 2nd neighbors pull by left`. So the
+/// shorthand is lowered onto the canonical `pull_by` move from taxonomy v35;
+/// legacy aliases are normalized at persisted-data boundaries.
+///
+/// **Why a sequence.** The maintainer ruled (2026-12-11) that a grand right
+/// and left is a "named sequence container of pull-bys", and, asked whether
+/// the grand right and lefts that already imported as a flat run of pull-bys
+/// should be wrapped too, so that re-importing changes what those dances
+/// store: "Go ahead". So the list holds ONE [Figure.sequence] titled
+/// [_grandRightAndLeftTitle], carrying the line's count and any note.
+/// A sequence holds at most [kMaxSequenceFigures] figures, so a pass list
+/// longer than that keeps the earlier flat reading (one `pull_by` per pass,
+/// [_grandRightAndLeftNote] on the first, the line's progression on the
+/// last) *(agent's call: the alternatives, splitting the run into several
+/// sequences or leaving it custom, would invent a grouping or lose a reading
+/// the line has today)*. Only a line with nothing but the pass list takes
+/// that flat reading; one with a note or hand-only codes stays custom.
+///
+/// **What else is read**, each the maintainer's ruling of 2026-12-11 unless
+/// marked:
+/// - a clause-final `[with N2]` naming dancers the notation resolves is kept
+///   as the sequence's note (`with N2`);
+/// - a leading `In columns across the hall,` is kept as the note `in columns
+///   across the hall`, since `pull_by` has no formation param (a ruling from
+///   another batch that also applies here);
+/// - after that formation, hand-only codes (`(R;L)`) are read, as the ruling
+///   asks when a formation names the pairs. Which dancers meet is not
+///   written, so each `pull_by` states no `who` *(agent's call: the
+///   alternative, guessing a dancer from the line before, was rejected)*.
+///   Hand-only codes with no formation (`Grand right and left (R;L)`), or
+///   with a second parenthetical saying who starts with whom (`(ones and
+///   threes begin with neighbor, twos with partner)`), stay custom: each
+///   dancer starts with a different person, which one `who` per pass cannot
+///   say without guessing.
 ///
 /// **Strictness (conservative / prefer-custom).** Runs on the SCRUBBED text
 /// before the front-end's annotation strip, like the hey decoder, because the
@@ -6343,30 +6423,33 @@ const String _grandRightAndLeftNote = 'grand right and left';
 /// Declines — returning `null`, never a partial structuring — when:
 /// - there is no `(...)` pass list, or fewer than 2 / more than
 ///   [kMaxPassListCells] non-empty cells;
-/// - the text OUTSIDE the pass list is not exactly the words `grand right and
-///   left` (modulo filler). This is what keeps the corpus's genuinely different
-///   figures custom: `Progressive grand right and left …` (its own glossary
-///   entry), `Same-role grand right and left …`, `… to place`, a `[with N2]`
-///   qualifier, a second parenthetical (`(ones and twos begin with neighbor…)`)
-///   or any other leftover prose;
+/// - the text OUTSIDE the pass list, the formation and the bracket is not
+///   exactly the words `grand right and left` (modulo filler). This is what
+///   keeps the corpus's genuinely different figures custom: `Progressive
+///   grand right and left …` (its own glossary entry), `Same-role grand right
+///   and left …`, `… to place`, a bracket that names no dancer (`[with
+///   phantoms]`), a second parenthetical (`(ones and twos begin with
+///   neighbor…)`) or any other leftover prose;
 /// - any cell is not `<people-code><R|L>` with the people code present in
 ///   [tcbPassPeople] — square corners past `C3` (`C1`..`C3` map since taxonomy
-///   v38, #1975), out-of-range mixer partner
-///   codes (`P6`+/`P-n`), out-of-range neighbors/shadows, phantoms, trail
-///   buddies and bare `R`/`L` (a hand with no dancer) therefore all stay custom
-///   rather than being approximated onto a token that means something else;
+///   v38, #1975), out-of-range mixer partner codes (`P6`+/`P-n`, counted
+///   elsewhere and left custom by the maintainer's ruling), out-of-range
+///   neighbors/shadows, phantoms, trail buddies and a hand with no dancer
+///   (other than after a formation, above) therefore all stay custom rather
+///   than being approximated onto a token that means something else;
 /// - [beats] does not divide evenly by the pass count. An even split is
 ///   arithmetic the source corroborates (TCB's 4 beats over 2 passes == ContraDB's
-///   2 + 2); an UNEVEN split would invent a per-pass duration nothing states, so
-///   the line stays custom instead. Exactly one corpus line hits this
-///   (`(8) Grand right and left (N0L;N1R;N2L)`);
+///   2 + 2); an UNEVEN split would invent a per-pass duration nothing states,
+///   so the line stays custom instead (`(10) Grand right and left
+///   (P1R;P2L;P3R;P4L)`, `(8) Grand right and left (N0L;N1R;N2L)`);
 /// - any emitted figure fails taxonomy validation (defensive).
 ///
 /// **Lossless beats.** The per-pass share is `beats ~/ passCount` with an exact
-/// divisibility precondition, so the emitted figures' beats sum EXACTLY to the
-/// source line's total and [deriveSections]' cumulative section placement is
-/// unchanged. A beats-absent line (`beats == 0`) divides trivially and yields
-/// beats-absent figures.
+/// divisibility precondition, so the passes' beats sum EXACTLY to the source
+/// line's total, which is also the sequence's own count, and
+/// [deriveSections]' cumulative section placement is unchanged. A
+/// beats-absent line (`beats == 0`) divides trivially and yields beats-absent
+/// passes in a sequence of 0 beats.
 List<Figure>? grandRightAndLeftFromPassList(
   String rawText, {
   required int beats,
@@ -6377,21 +6460,40 @@ List<Figure>? grandRightAndLeftFromPassList(
   try {
     final scrubbed = (scrub ?? scrubFigureText)(rawText);
     if (scrubbed.isEmpty) return null;
-    final passes = _decodeGrandRightAndLeftPasses(scrubbed);
-    if (passes == null) return null;
+    final read = _decodeGrandRightAndLeftPasses(scrubbed);
+    if (read == null) return null;
+    final passes = read.passes;
 
     final safeBeats = beats < 0 ? 0 : beats;
     if (safeBeats % passes.length != 0) return null;
     final share = safeBeats ~/ passes.length;
-
     final tax = taxonomy ?? contraTaxonomy;
+
+    if (passes.length <= kMaxSequenceFigures) {
+      final sequence = _passSequence(
+        passes,
+        move: 'pull_by',
+        sideKey: 'hand',
+        share: share,
+        beats: safeBeats,
+        title: _grandRightAndLeftTitle,
+        note: read.note,
+        progression: progression,
+        taxonomy: tax,
+      );
+      return sequence == null ? null : [sequence];
+    }
+
+    // Too many passes for one sequence: the reading every grand right and
+    // left had before the 2026-12-11 ruling, for a plain line only.
+    if (read.note != null || passes.any((p) => p.who == null)) return null;
     final figures = <Figure>[];
     for (var i = 0; i < passes.length; i++) {
       final figure = Figure(
         move: 'pull_by',
         params: {
           'who': passes[i].who,
-          'hand': passes[i].hand,
+          'hand': passes[i].side,
           if (share > 0) 'beats': share,
         },
         note: i == 0 ? _grandRightAndLeftNote : null,
@@ -6399,10 +6501,7 @@ List<Figure>? grandRightAndLeftFromPassList(
         // progresses at the end of the sequence, so it rides on the last pass.
         progression: progression && i == passes.length - 1,
       );
-      final hasError = tax
-          .validateFigure(figure)
-          .any((issue) => issue.severity == ValidationSeverity.error);
-      if (hasError) return null;
+      if (_hasValidationError(tax, figure)) return null;
       figures.add(figure);
     }
     return figures;
@@ -6413,26 +6512,176 @@ List<Figure>? grandRightAndLeftFromPassList(
   }
 }
 
-/// One decoded pass: the dancer set met and the hand used.
-class _GrandRightAndLeftPass {
-  const _GrandRightAndLeftPass(this.who, this.hand);
-  final String who;
-  final String hand;
+/// Reads TCB's `Weave the ring (<pass list>)` as a sequence titled "Weave the
+/// ring" of one `pass_by` per stated pass, each carrying that pass's dancer
+/// (`who`) and `shoulder` (the maintainer's ruling, 2026-12-11: "weave the
+/// ring is probably a named sequence of pass-by's"), or returns `null` to leave
+/// the line alone.
+///
+/// The line must be exactly `Weave the ring (<pass list>)`: every cell a
+/// [tcbPassPeople] code and a shoulder, at most [kMaxSequenceFigures] cells,
+/// and [beats] dividing evenly among them, as for
+/// [grandRightAndLeftFromPassList]. Anything else stays custom: `P-n` and
+/// `C4` codes, a cell with no dancer, a code the map does not hold (`SRTBR`),
+/// prose inside the list (`N2 MR while N3 women allemande right 1`), a second
+/// parenthetical, and `Progressive weave the ring …`.
+Figure? weaveTheRingFromPassList(
+  String rawText, {
+  required int beats,
+  required bool progression,
+  required Taxonomy? taxonomy,
+  required String Function(String)? scrub,
+}) {
+  try {
+    final scrubbed = (scrub ?? scrubFigureText)(rawText);
+    if (scrubbed.isEmpty) return null;
+    final m = _weaveTheRingRe.firstMatch(scrubbed.trim().toLowerCase());
+    if (m == null) return null;
+    final cells = _boundedPassListCells(m[1]!);
+    if (cells == null ||
+        cells.length < 2 ||
+        cells.length > kMaxSequenceFigures) {
+      return null;
+    }
+    final passes = <_Pass>[];
+    for (final cell in cells) {
+      final pass = _codedPass(cell, sides: const {'r': 'right', 'l': 'left'});
+      if (pass == null) return null;
+      passes.add(pass);
+    }
+    final safeBeats = beats < 0 ? 0 : beats;
+    if (safeBeats % passes.length != 0) return null;
+    return _passSequence(
+      passes,
+      move: 'pass_by',
+      sideKey: 'shoulder',
+      share: safeBeats ~/ passes.length,
+      beats: safeBeats,
+      title: _weaveTheRingTitle,
+      note: null,
+      progression: progression,
+      taxonomy: taxonomy ?? contraTaxonomy,
+    );
+  } catch (_) {
+    return null;
+  }
 }
 
-/// Decodes the pass list of a `Grand right and left (...)` line, or `null` when
-/// the line is not an exact, fully-mappable grand right and left. See
+/// `weave the ring (<cells>)`, lower-cased: group 1 the pass list. Bounded by
+/// [_boundedPassListCells], which the caller applies to group 1.
+final RegExp _weaveTheRingRe = RegExp(r'^weave\s+the\s+ring\s*\(([^()]*)\)$');
+
+/// [passes] as a sequence of [move] titled [title]: each pass a figure with
+/// its `who` (when stated), its side under [sideKey] and [share] beats, the
+/// sequence carrying [beats], [note] and [progression]. `null` when a pass
+/// fails taxonomy validation or the model will not hold the sequence.
+Figure? _passSequence(
+  List<_Pass> passes, {
+  required String move,
+  required String sideKey,
+  required int share,
+  required int beats,
+  required String title,
+  required String? note,
+  required bool progression,
+  required Taxonomy taxonomy,
+}) {
+  final children = <Figure>[];
+  for (final pass in passes) {
+    final figure = Figure(
+      move: move,
+      params: {
+        'who': ?pass.who,
+        sideKey: pass.side,
+        if (share > 0) 'beats': share,
+      },
+    );
+    if (_hasValidationError(taxonomy, figure)) return null;
+    children.add(figure);
+  }
+  try {
+    return Figure.sequence(
+      figures: children,
+      beats: beats,
+      title: title,
+      note: note,
+      progression: progression,
+    );
+  } on ArgumentError {
+    return null;
+  }
+}
+
+bool _hasValidationError(Taxonomy taxonomy, Figure figure) => taxonomy
+    .validateFigure(figure)
+    .any((issue) => issue.severity == ValidationSeverity.error);
+
+/// One decoded pass: the dancer set met (`null` for a hand-only code) and the
+/// hand or shoulder used.
+class _Pass {
+  const _Pass(this.who, this.side);
+  final String? who;
+  final String side;
+}
+
+/// A `<people-code><side letter>` cell as a [_Pass], or `null` when the side
+/// letter is not one of [sides] or the people code is not in
+/// [tcbPassPeople]. A bare side letter states no dancer, so it is `null` too.
+_Pass? _codedPass(String cell, {required Map<String, String> sides}) {
+  if (cell.length < 2) return null;
+  final side = sides[cell[cell.length - 1]];
+  if (side == null) return null;
+  final who = tcbPassPeople[cell.substring(0, cell.length - 1)];
+  return who == null ? null : _Pass(who, side);
+}
+
+/// A grand right and left's passes and the note its formation and bracket
+/// leave.
+typedef _GrandRightAndLeftRead = ({List<_Pass> passes, String? note});
+
+/// A leading formation on a grand right and left, lower-cased: `in columns
+/// across the hall,`. Group 1 is the formation's words, kept as the note.
+/// Only this wording is read *(agent's call: it is the only formation the
+/// corpus writes before a grand right and left)*.
+final RegExp _grandRightAndLeftFormationRe = RegExp(
+  r'^(in\s+columns\s+across\s+the\s+hall)\s*,\s*',
+);
+
+/// Decodes a `Grand right and left (...)` line, or `null` when the line is not
+/// an exact, fully-mappable grand right and left. See
 /// [grandRightAndLeftFromPassList] for the rules.
-List<_GrandRightAndLeftPass>? _decodeGrandRightAndLeftPasses(String scrubbed) {
-  final lower = scrubbed.toLowerCase();
+_GrandRightAndLeftRead? _decodeGrandRightAndLeftPasses(String scrubbed) {
+  var lower = scrubbed.trim().toLowerCase();
+
+  String? formationNote;
+  final formation = _grandRightAndLeftFormationRe.firstMatch(lower);
+  if (formation != null) {
+    formationNote = formation[1]!.replaceAll(_wsRe, ' ');
+    lower = lower.substring(formation.end);
+  }
+
+  String? bracketNote;
+  final bracket = _heyTrailingBracketRe.firstMatch(lower);
+  if (bracket != null) {
+    final body = bracket[2]!.trim();
+    final relation = _squareBracketRelationRe.firstMatch(body);
+    if (relation == null ||
+        relation[1] != 'with' ||
+        resolveDancerSetPhrase(relation[2]!) == null) {
+      return null;
+    }
+    bracketNote = _canonicalSquareBracketNote(body);
+    lower = bracket[1]!.trim();
+  }
+
   final open = lower.indexOf('(');
   if (open == -1) return null;
   final close = lower.indexOf(')', open + 1);
   if (close == -1) return null;
 
   // The non-paren remainder must be EXACTLY "grand right and left" (+ filler);
-  // a second parenthetical, a `[...]` qualifier or any other prose lands here
-  // as unexplained words and declines the whole line.
+  // a second parenthetical, a second `[...]` or any other prose lands here as
+  // unexplained words and declines the whole line.
   final outside = '${lower.substring(0, open)} ${lower.substring(close + 1)}';
   final words = outside
       .split(_wsRe)
@@ -6449,23 +6698,24 @@ List<_GrandRightAndLeftPass>? _decodeGrandRightAndLeftPasses(String scrubbed) {
     return null;
   }
 
-  final passes = <_GrandRightAndLeftPass>[];
+  const hands = {'r': 'right', 'l': 'left'};
+  final passes = <_Pass>[];
   for (final cell in cells) {
-    if (cell.isEmpty) return null;
-    final handChar = cell[cell.length - 1];
-    final hand = handChar == 'r'
-        ? 'right'
-        : handChar == 'l'
-        ? 'left'
-        : null;
-    if (hand == null) return null;
-    // A bare `R`/`L` cell states a hand but no dancer, so there is nothing to
-    // put in `who` — the empty people code is absent from the map and declines.
-    final who = tcbPassPeople[cell.substring(0, cell.length - 1)];
-    if (who == null) return null;
-    passes.add(_GrandRightAndLeftPass(who, hand));
+    // After a formation, a bare `R`/`L` is a pass whose dancers the formation
+    // places; anywhere else it states a hand but no dancer, so there is
+    // nothing to put in `who` and the line declines.
+    final handOnly = formationNote == null ? null : hands[cell];
+    final pass = handOnly != null
+        ? _Pass(null, handOnly)
+        : _codedPass(cell, sides: hands);
+    if (pass == null) return null;
+    passes.add(pass);
   }
-  return passes;
+  // A list that mixes hand-only and coded cells (`(PL;R;L)`) names some
+  // dancers and not others: left custom.
+  final handOnlyCount = passes.where((p) => p.who == null).length;
+  if (handOnlyCount != 0 && handOnlyCount != passes.length) return null;
+  return (passes: passes, note: combineFigureNotes(formationNote, bracketNote));
 }
 
 const List<String> _grandRightAndLeftWords = ['grand', 'right', 'and', 'left'];
