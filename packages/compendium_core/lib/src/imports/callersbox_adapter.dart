@@ -1399,6 +1399,38 @@ class CallersBoxAdapter implements SourceAdapter {
   /// balance`, [eitherOrFigures]) takes part in no fold: its note names the
   /// other choices for that line alone, so it must not move onto the figure
   /// it would fold into *(agent's call, T6 batch D, 2026-12-11)*.
+  /// [current] with [next]'s `Form facing star …` as its note and [next]'s
+  /// beats added to its own, or `null`. The maintainer (2026-12-11): "I
+  /// imagine the next figure *is* the facing star, so forming a facing star
+  /// could just be a note on the preceding figure". [next] must be a custom
+  /// line of that wording, and [current] a structured figure that is not a
+  /// container (whose beats are its parts') *(agent's call)*. An either-or
+  /// [current] never gets here ([_mergeCrossLineFigures]).
+  static Figure? _foldFacingStarFormingIntoPrevious(
+    Figure current,
+    Figure next,
+  ) {
+    if (current.isCustom || current.isContainer || !next.isCustom) {
+      return null;
+    }
+    final text = (next.params['text'] as String? ?? '').trim();
+    if (text.isEmpty ||
+        text.length > kMaxClauseNote ||
+        !_formFacingStarLine.hasMatch(text)) {
+      return null;
+    }
+    final note = '${text[0].toLowerCase()}${text.substring(1)}';
+    return current.copyWith(
+      params: {...current.params, 'beats': current.beats + next.beats},
+      note: combineFigureNotes(current.note, note),
+    );
+  }
+
+  static final RegExp _formFacingStarLine = RegExp(
+    r'^form\s+(?:a\s+)?facing\s+star\b',
+    caseSensitive: false,
+  );
+
   static List<Figure> _mergeCrossLineFigures(
     List<Figure> figures, {
     Map<Figure, Figure>? promotedFrom,
@@ -1430,6 +1462,15 @@ class CallersBoxAdapter implements SourceAdapter {
       final currentHeld = qualifiedFigures.contains(current);
       final nextHeld = next != null && qualifiedFigures.contains(next);
       if (next != null) {
+        // `Form facing star [with N2]` on a line of its own is a note on the
+        // figure before it, which takes the line's count (the maintainer,
+        // 2026-12-11; giving it the count is the agent's call).
+        if (_foldFacingStarFormingIntoPrevious(current, next)
+            case final formed?) {
+          merged.add(formed);
+          i += 2;
+          continue;
+        }
         if (third != null && !thirdEitherOr && !currentHeld && !nextHeld) {
           final meltdown = _foldMeltdownSetupIntoSwing(
             current,

@@ -1006,7 +1006,12 @@ bool _noteEligibleClause(String scrubbed) {
 ///   `form arches` (row 24, proposed reading let stand);
 /// - after an **allemande**, `form diagonal wave of four …` (row 8, proposed
 ///   reading let stand): the wave the allemande leaves, with or without the
-///   dancers it names.
+///   dancers it names;
+/// - after **any** figure, `form facing star …`: the maintainer
+///   (2026-12-11), "I imagine the next figure *is* the facing star, so
+///   forming a facing star could just be a note on the preceding figure"
+///   *(reading the `;` clause by it, as well as a line of its own, is the
+///   agent's call)*.
 ///
 /// Length-bounded like [_noteEligibleClause]. Never throws.
 bool _tcbHostTailNote(Figure host, String scrubbed) {
@@ -1016,6 +1021,7 @@ bool _tcbHostTailNote(Figure host, String scrubbed) {
       scrubbed.length > kMaxClauseNote) {
     return false;
   }
+  if (_formFacingStarRe.hasMatch(scrubbed)) return true;
   switch (host.move) {
     case 'contra_corners':
       return true;
@@ -1045,6 +1051,15 @@ final RegExp _dancerFacingRe = RegExp(
 );
 
 final RegExp _formArchesRe = RegExp(r'^form\s+arches$', caseSensitive: false);
+
+/// A Caller's Box `Form facing star …` clause or line, which the maintainer
+/// reads as a note on the figure before it (2026-12-11). The Caller's Box
+/// importer moves such a line of its own onto the figure before it
+/// (`CallersBoxAdapter._formFacingStarLine`).
+final RegExp _formFacingStarRe = RegExp(
+  r'^form\s+(?:a\s+)?facing\s+star\b',
+  caseSensitive: false,
+);
 
 final RegExp _formDiagonalWaveRe = RegExp(
   r'^form\s+(?:a\s+)?diagonal\s+wave\s+of\s+four\b',
