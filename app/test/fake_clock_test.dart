@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 
@@ -102,4 +103,25 @@ void main() {
       ),
     );
   });
+
+  test(
+    "core's copy of the helper matches the app's but for its test import",
+    () {
+      // Run from app/, as `flutter test` runs.
+      final app = File('test/support/fake_clock.dart').readAsStringSync();
+      final core = File(
+        '../packages/compendium_core/test/support/fake_clock.dart',
+      ).readAsStringSync();
+      expect(app, contains(_appImport));
+      expect(core, contains(_coreImport));
+      expect(
+        core.replaceFirst(_coreImport, _appImport),
+        app,
+        reason: 'change both copies together',
+      );
+    },
+  );
 }
+
+const _appImport = "import 'package:flutter_test/flutter_test.dart';";
+const _coreImport = "import 'package:test/test.dart';";

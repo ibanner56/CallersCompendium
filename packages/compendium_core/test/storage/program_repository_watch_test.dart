@@ -4,6 +4,7 @@ import 'package:compendium_core/compendium_core.dart';
 import 'package:drift/drift.dart' show UpdateKind, Variable;
 import 'package:test/test.dart';
 
+import '../support/fake_clock.dart';
 import 'test_database.dart';
 
 /// Tests for the reactive reads introduced by issue #768
@@ -318,7 +319,7 @@ void main() {
       );
     });
 
-    test('issue #340: one write produces exactly one emit', () async {
+    testOnFakeClock('issue #340: one write produces exactly one emit', () async {
       await programs.create(
         program(
           id: 'p1',
@@ -350,7 +351,7 @@ void main() {
       expect(probe.values.length - before, 1);
     });
 
-    test('ignores writes about a different dance', () async {
+    testOnFakeClock('ignores writes about a different dance', () async {
       await programs.create(
         program(
           id: 'p1',
@@ -541,33 +542,36 @@ void main() {
       expect(both.lastCalled, await programs.lastCalledByDance());
     });
 
-    test('issue #340: one write produces exactly one emit', () async {
-      await programs.create(
-        program(
-          id: 'p1',
-          slots: [ProgramSlot(id: 's1', position: 0, danceId: 'd1')],
-        ),
-      );
-      final probe = _Probe(programs.watchProgramDerivedCounts());
-      addTearDown(probe.cancel);
-      await probe.next();
-      final before = probe.values.length;
+    testOnFakeClock(
+      'issue #340: one write produces exactly one emit',
+      () async {
+        await programs.create(
+          program(
+            id: 'p1',
+            slots: [ProgramSlot(id: 's1', position: 0, danceId: 'd1')],
+          ),
+        );
+        final probe = _Probe(programs.watchProgramDerivedCounts());
+        addTearDown(probe.cancel);
+        await probe.next();
+        final before = probe.values.length;
 
-      await programs.update(
-        program(
-          id: 'p1',
-          updatedAt: DateTime.utc(2026, 2),
-          slots: [
-            ProgramSlot(id: 's1', position: 0, danceId: 'd1'),
-            ProgramSlot(id: 's2', position: 1, danceId: 'd1'),
-          ],
-        ),
-      );
-      await probe.next();
-      await probe.quiet();
+        await programs.update(
+          program(
+            id: 'p1',
+            updatedAt: DateTime.utc(2026, 2),
+            slots: [
+              ProgramSlot(id: 's1', position: 0, danceId: 'd1'),
+              ProgramSlot(id: 's2', position: 1, danceId: 'd1'),
+            ],
+          ),
+        );
+        await probe.next();
+        await probe.quiet();
 
-      expect(probe.values.length - before, 1);
-    });
+        expect(probe.values.length - before, 1);
+      },
+    );
   });
 
   group('watchAll', () {

@@ -8,7 +8,9 @@ import 'package:drift/drift.dart' show driftRuntimeOptions;
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import '../support/fake_clock.dart';
 import '../support/test_repositories.dart';
+import '../support/wait_until.dart';
 
 /// Tests for the live [CollectionData] stream (issue #768).
 ///
@@ -164,7 +166,7 @@ void main() {
     expect(first.tunes, everyElement(predicate<String>((t) => t == t.trim())));
   });
 
-  test('re-emits when a dance is written elsewhere', () async {
+  testOnFakeClock('re-emits when a dance is written elsewhere', () async {
     final repos = openRepos();
     await repos.dances.create(dance('d1', 'Petronella'));
     final seen = <int>[];
@@ -181,46 +183,48 @@ void main() {
     expect(seen.last, 2);
   });
 
-  test('issue #340: a batch of N writes reloads ONCE, not N times', () async {
-    final repos = openRepos();
-    for (var i = 0; i < 10; i++) {
-      await repos.dances.create(dance('d$i', 'Dance $i'));
-    }
-    // ignore: unused_result
-    await repos.tags.upsert(Tag(id: 't1', name: 'Gentle'));
-    final seen = <int>[];
-    final sub = CollectionData.watch(repos).listen((_) => seen.add(1));
-    addTearDown(sub.cancel);
-    await pumpEventQueue();
-    expect(seen, hasLength(1), reason: 'the initial snapshot');
+  testOnFakeClock(
+    'issue #340: a batch of N writes reloads ONCE, not N times',
+    () async {
+      final repos = openRepos();
+      for (var i = 0; i < 10; i++) {
+        await repos.dances.create(dance('d$i', 'Dance $i'));
+      }
+      // ignore: unused_result
+      await repos.tags.upsert(Tag(id: 't1', name: 'Gentle'));
+      final seen = <int>[];
+      final sub = CollectionData.watch(repos).listen((_) => seen.add(1));
+      addTearDown(sub.cancel);
+      await pumpEventQueue();
+      expect(seen, hasLength(1), reason: 'the initial snapshot');
 
-    // Exactly the shape of `_applyBatchTags`: one dance per transaction, in
-    // a loop, with an await between each.
-    for (var i = 0; i < 10; i++) {
-      final d = (await repos.dances.getById('d$i'))!;
-      await repos.dances.update(
-        d.copyWith(tagIds: const ['t1'], updatedAt: DateTime.utc(2026, 2)),
+      // Exactly the shape of `_applyBatchTags`: one dance per transaction, in
+      // a loop, with an await between each.
+      for (var i = 0; i < 10; i++) {
+        final d = (await repos.dances.getById('d$i'))!;
+        await repos.dances.update(
+          d.copyWith(tagIds: const ['t1'], updatedAt: DateTime.utc(2026, 2)),
+        );
+      }
+      await Future<void>.delayed(const Duration(milliseconds: 200));
+
+      // The regression signal is "one reload per write", so that is what this
+      // asserts — strictly fewer than the ten writes made. It does not check
+      // the coalescing window: each reload takes every change made since the
+      // last, so a burst queues few reloads with or without one, and removing
+      // the window leaves this green. The window's collapsing is pinned in the
+      // transformer test below, where no database is involved.
+      expect(
+        seen.length - 1,
+        lessThan(10),
+        reason:
+            'a 10-dance batch must not produce one reload per write; '
+            'saw \$seen',
       );
-    }
-    await Future<void>.delayed(const Duration(milliseconds: 200));
+    },
+  );
 
-    // The regression signal is "one reload per write", so that is what this
-    // asserts — strictly fewer than the ten writes made. A tighter bound
-    // (<= 2) would encode the *current* timing rather than the property:
-    // the coalescer is rate-based, so a slower machine can legitimately
-    // fit more than one window into the same burst without any
-    // regression. The exact collapsing is pinned deterministically in the
-    // transformer test below, where no database timing is involved.
-    expect(
-      seen.length - 1,
-      lessThan(10),
-      reason:
-          'a 10-dance batch must not produce one reload per write; '
-          'saw \$seen',
-    );
-  });
-
-  test('the last emit of a burst carries the final state', () async {
+  testOnFakeClock('the last emit of a burst carries the final state', () async {
     final repos = openRepos();
     for (var i = 0; i < 5; i++) {
       await repos.dances.create(dance('d$i', 'Dance $i'));
@@ -242,25 +246,30 @@ void main() {
     );
   });
 
-  test('a synchronous burst collapses to exactly two emits', () async {
-    // Deterministic counterpart to the end-to-end ceiling above: events are
-    // delivered in one synchronous block, so no database or machine timing can
-    // stretch the burst across two windows. Exactly one leading emit plus one
-    // trailing emit carrying the final value.
-    final source = StreamController<int>();
-    final seen = <int>[];
-    final sub = source.stream
-        .transform(debugCoalesceTrailing<int>(const Duration(milliseconds: 24)))
-        .listen(seen.add);
-    addTearDown(sub.cancel);
+  testOnFakeClock(
+    'a synchronous burst collapses to exactly two emits',
+    () async {
+      // Deterministic counterpart to the end-to-end ceiling above: events are
+      // delivered in one synchronous block, so no database or machine timing can
+      // stretch the burst across two windows. Exactly one leading emit plus one
+      // trailing emit carrying the final value.
+      final source = StreamController<int>();
+      final seen = <int>[];
+      final sub = source.stream
+          .transform(
+            debugCoalesceTrailing<int>(const Duration(milliseconds: 24)),
+          )
+          .listen(seen.add);
+      addTearDown(sub.cancel);
 
-    for (var i = 1; i <= 10; i++) {
-      source.add(i);
-    }
-    await Future<void>.delayed(const Duration(milliseconds: 120));
+      for (var i = 1; i <= 10; i++) {
+        source.add(i);
+      }
+      await Future<void>.delayed(const Duration(milliseconds: 120));
 
-    expect(seen, [1, 10], reason: 'leading edge, then the final value');
-  });
+      expect(seen, [1, 10], reason: 'leading edge, then the final value');
+    },
+  );
 
   test(
     'a burst still delivers its final state when the source ends mid-window',
@@ -352,12 +361,20 @@ void main() {
         onDone: () => done++,
       );
       addTearDown(sub.cancel);
-      await Future<void>.delayed(const Duration(milliseconds: 60));
-      expect(parker.didPark, isTrue, reason: 'the watched query was parked');
+      // Real timers, not a fake clock: closing the database under a parked
+      // query does not finish on one. The check that nothing was delivered
+      // does not depend on the wait, as the parked query cannot deliver.
+      await waitUntil(
+        () => parker.didPark,
+        description: 'the watched query to park',
+      );
       expect(emitted, 0, reason: 'nothing can have been delivered');
 
       closing = repos.db.close();
-      await Future<void>.delayed(const Duration(milliseconds: 60));
+      await waitUntil(
+        () => done + errored > 0,
+        description: 'the stream to end',
+      );
 
       expect(done, 1, reason: 'the source ended');
       expect(emitted, 0, reason: 'and it ended having emitted nothing');
@@ -403,13 +420,18 @@ void main() {
           }
         },
       );
-      await Future<void>.delayed(const Duration(milliseconds: 40));
-      expect(parker.didPark, isTrue);
+      // Real timers, as in the test above. Nothing below waits for a
+      // timer: the parked query cannot deliver, and cancelling runs no
+      // callback at all.
+      await waitUntil(
+        () => parker.didPark,
+        description: 'the watched query to park',
+      );
       expect(first.isCompleted, isFalse, reason: 'no value has arrived');
 
       // The abandonment: cancel without settling, as the old code did.
       await sub.cancel();
-      await Future<void>.delayed(const Duration(milliseconds: 40));
+      await pumpEventQueue();
 
       expect(
         first.isCompleted,
@@ -451,28 +473,31 @@ void main() {
     },
   );
 
-  test('a program-side write refreshes the per-dance call tallies', () async {
-    final repos = openRepos();
-    await repos.dances.create(dance('d1', 'Petronella'));
-    CollectionData? latest;
-    final sub = CollectionData.watch(repos).listen((d) => latest = d);
-    addTearDown(sub.cancel);
-    await pumpEventQueue();
-    expect(latest!.callCounts, isEmpty);
+  testOnFakeClock(
+    'a program-side write refreshes the per-dance call tallies',
+    () async {
+      final repos = openRepos();
+      await repos.dances.create(dance('d1', 'Petronella'));
+      CollectionData? latest;
+      final sub = CollectionData.watch(repos).listen((d) => latest = d);
+      addTearDown(sub.cancel);
+      await pumpEventQueue();
+      expect(latest!.callCounts, isEmpty);
 
-    await repos.programs.create(
-      Program(
-        id: 'p1',
-        title: 'Friday',
-        slots: [ProgramSlot(id: 's1', position: 0, danceId: 'd1')],
-        createdAt: now,
-        updatedAt: now,
-      ),
-    );
-    await Future<void>.delayed(const Duration(milliseconds: 120));
+      await repos.programs.create(
+        Program(
+          id: 'p1',
+          title: 'Friday',
+          slots: [ProgramSlot(id: 's1', position: 0, danceId: 'd1')],
+          createdAt: now,
+          updatedAt: now,
+        ),
+      );
+      await Future<void>.delayed(const Duration(milliseconds: 120));
 
-    expect(latest!.callCounts['d1']?.all, 1);
-  });
+      expect(latest!.callCounts['d1']?.all, 1);
+    },
+  );
 
   group('counts-only reload for program writes', () {
     final programSlot = ProgramSlot(id: 's1', position: 0, danceId: 'd1');
@@ -499,7 +524,7 @@ void main() {
     bool reads(_RecordSelects log, String table) =>
         log.statements.any((s) => s.contains('FROM "$table"'));
 
-    test(
+    testOnFakeClock(
       'a programs write while a watch is live issues no dances read',
       () async {
         final (:repos, :log) = openRecording();
@@ -527,7 +552,7 @@ void main() {
       },
     );
 
-    test(
+    testOnFakeClock(
       'a counts-only emit preserves the previous snapshot content',
       () async {
         final repos = openRepos();
@@ -560,7 +585,7 @@ void main() {
       },
     );
 
-    test('a mixed burst in one window runs one full load', () async {
+    testOnFakeClock('a mixed burst in one window runs one full load', () async {
       final (:repos, :log) = openRecording();
       await repos.dances.create(dance('d1', 'Petronella'));
       final snapshots = <CollectionData>[];
@@ -660,23 +685,26 @@ void main() {
           ),
         ];
     for (final c in cases) {
-      test('a ${c.table} write runs a ${c.full ? 'full' : 'counts-only'} '
-          'reload', () async {
-        final (:repos, :log) = openRecording();
-        await repos.dances.create(dance('d1', 'Petronella'));
-        final sub = CollectionData.watch(repos).listen((_) {});
-        addTearDown(sub.cancel);
-        await pumpEventQueue();
+      testOnFakeClock(
+        'a ${c.table} write runs a ${c.full ? 'full' : 'counts-only'} '
+        'reload',
+        () async {
+          final (:repos, :log) = openRecording();
+          await repos.dances.create(dance('d1', 'Petronella'));
+          final sub = CollectionData.watch(repos).listen((_) {});
+          addTearDown(sub.cancel);
+          await pumpEventQueue();
 
-        log.arm();
-        await c.write(repos);
-        await Future<void>.delayed(const Duration(milliseconds: 120));
+          log.arm();
+          await c.write(repos);
+          await Future<void>.delayed(const Duration(milliseconds: 120));
 
-        expect(reads(log, 'dances'), c.full, reason: '${log.statements}');
-      });
+          expect(reads(log, 'dances'), c.full, reason: '${log.statements}');
+        },
+      );
     }
 
-    test('a failed content reload is retried in full by the next '
+    testOnFakeClock('a failed content reload is retried in full by the next '
         'program-only write', () async {
       final failer = _FailNextDancesSelect();
       final repos = CompendiumRepositories(
@@ -713,7 +741,7 @@ void main() {
       expect(snapshots.last.callCounts['d1']?.all, 1);
     });
 
-    test('a program_slots-only write is counts-only', () async {
+    testOnFakeClock('a program_slots-only write is counts-only', () async {
       final (:repos, :log) = openRecording();
       await repos.dances.create(dance('d1', 'Petronella'));
       await repos.programs.create(program('p1'));
@@ -730,30 +758,33 @@ void main() {
       expect(reads(log, 'dances'), isFalse, reason: '${log.statements}');
     });
 
-    test('a venues-only write is counts-only for watchVenues subscribers, '
-        'and invisible to others', () async {
-      final (:repos, :log) = openRecording();
-      await repos.dances.create(dance('d1', 'Petronella'));
-      var withVenues = 0;
-      var without = 0;
-      final subA = CollectionData.watch(
-        repos,
-        watchVenues: true,
-      ).listen((_) => withVenues++);
-      final subB = CollectionData.watch(repos).listen((_) => without++);
-      addTearDown(subA.cancel);
-      addTearDown(subB.cancel);
-      await pumpEventQueue();
-      expect((withVenues, without), (1, 1));
+    testOnFakeClock(
+      'a venues-only write is counts-only for watchVenues subscribers, '
+      'and invisible to others',
+      () async {
+        final (:repos, :log) = openRecording();
+        await repos.dances.create(dance('d1', 'Petronella'));
+        var withVenues = 0;
+        var without = 0;
+        final subA = CollectionData.watch(
+          repos,
+          watchVenues: true,
+        ).listen((_) => withVenues++);
+        final subB = CollectionData.watch(repos).listen((_) => without++);
+        addTearDown(subA.cancel);
+        addTearDown(subB.cancel);
+        await pumpEventQueue();
+        expect((withVenues, without), (1, 1));
 
-      log.arm();
-      await repos.venues.upsert(Venue(id: 'v1', name: 'Town Hall'));
-      await Future<void>.delayed(const Duration(milliseconds: 120));
+        log.arm();
+        await repos.venues.upsert(Venue(id: 'v1', name: 'Town Hall'));
+        await Future<void>.delayed(const Duration(milliseconds: 120));
 
-      expect(withVenues, 2, reason: 'a venue write still emits for them');
-      expect(without, 1, reason: 'and does not wake a plain subscriber');
-      expect(reads(log, 'dances'), isFalse, reason: '${log.statements}');
-    });
+        expect(withVenues, 2, reason: 'a venue write still emits for them');
+        expect(without, 1, reason: 'and does not wake a plain subscriber');
+        expect(reads(log, 'dances'), isFalse, reason: '${log.statements}');
+      },
+    );
   });
 
   group('CoalesceTrailing input validation', () {

@@ -3,6 +3,7 @@ import 'package:compendium_core/compendium_core.dart';
 import 'package:drift/drift.dart' show driftRuntimeOptions;
 import 'package:flutter_test/flutter_test.dart';
 
+import '../support/fake_clock.dart';
 import '../support/test_repositories.dart';
 
 /// Tests for the live [DanceDetailData] stream (issue #768).
@@ -67,7 +68,7 @@ void main() {
     expect(seen.single, isNull);
   });
 
-  test('re-emits when the dance is edited elsewhere', () async {
+  testOnFakeClock('re-emits when the dance is edited elsewhere', () async {
     final repos = openTestRepositories();
     await repos.dances.create(dance(id: 'd1', title: 'Alpha'));
 
@@ -83,33 +84,36 @@ void main() {
     expect(seen.last?.dance.title, 'Renamed');
   });
 
-  test('re-emits when a TAG this dance carries is renamed', () async {
-    // The join tables (`dance_tags` here) are deliberately absent from the
-    // watched set, on the invariant that every writer of one also writes a
-    // watched table in the same transaction. A tag rename is the case that
-    // exercises the other half of it: nothing about `dance_tags` changes, and
-    // the chip's text comes from `tags`.
-    final repos = openTestRepositories();
-    // ignore: unused_result
-    await repos.tags.upsert(Tag(id: 't1', name: 'Gentle'));
-    await repos.dances.create(
-      dance(id: 'd1', title: 'Alpha').copyWith(tagIds: const ['t1']),
-    );
+  testOnFakeClock(
+    're-emits when a TAG this dance carries is renamed',
+    () async {
+      // The join tables (`dance_tags` here) are deliberately absent from the
+      // watched set, on the invariant that every writer of one also writes a
+      // watched table in the same transaction. A tag rename is the case that
+      // exercises the other half of it: nothing about `dance_tags` changes, and
+      // the chip's text comes from `tags`.
+      final repos = openTestRepositories();
+      // ignore: unused_result
+      await repos.tags.upsert(Tag(id: 't1', name: 'Gentle'));
+      await repos.dances.create(
+        dance(id: 'd1', title: 'Alpha').copyWith(tagIds: const ['t1']),
+      );
 
-    final seen = <DanceDetailData?>[];
-    final sub = DanceDetailData.watch(repos, 'd1').listen(seen.add);
-    addTearDown(sub.cancel);
-    await pumpEventQueue();
-    expect(seen.single?.tagNames, ['Gentle']);
+      final seen = <DanceDetailData?>[];
+      final sub = DanceDetailData.watch(repos, 'd1').listen(seen.add);
+      addTearDown(sub.cancel);
+      await pumpEventQueue();
+      expect(seen.single?.tagNames, ['Gentle']);
 
-    // ignore: unused_result
-    await repos.tags.upsert(Tag(id: 't1', name: 'Easy'));
-    await Future<void>.delayed(const Duration(milliseconds: 120));
+      // ignore: unused_result
+      await repos.tags.upsert(Tag(id: 't1', name: 'Easy'));
+      await Future<void>.delayed(const Duration(milliseconds: 120));
 
-    expect(seen.last?.tagNames, ['Easy']);
-  });
+      expect(seen.last?.tagNames, ['Easy']);
+    },
+  );
 
-  test('a program-side write does NOT wake this stream', () async {
+  testOnFakeClock('a program-side write does NOT wake this stream', () async {
     final repos = openTestRepositories();
     await repos.dances.create(dance(id: 'd1', title: 'Alpha'));
 
@@ -154,64 +158,69 @@ void main() {
     );
   });
 
-  test('a burst of writes to OTHER dances does not re-read once per write', () {
-    // The bound this asserts is what issue #340 records: a batch operation must
-    // not re-run this fan-out per row it touches. Batch tagging writes one
-    // dance per transaction in a loop, so a 10-dance batch is 10 commits on
-    // `dances` while the record on screen changed at most once.
-    return _burst(repos: openTestRepositories(), writes: 10).then((emits) {
-      expect(
-        emits,
-        lessThan(10),
-        reason: 'a 10-write burst must not produce one re-read per write',
+  testOnFakeClock(
+    'a burst of writes to OTHER dances does not re-read once per write',
+    () {
+      // The bound this asserts is what issue #340 records: a batch operation must
+      // not re-run this fan-out per row it touches. Batch tagging writes one
+      // dance per transaction in a loop, so a 10-dance batch is 10 commits on
+      // `dances` while the record on screen changed at most once.
+      return _burst(repos: openTestRepositories(), writes: 10).then((emits) {
+        expect(
+          emits,
+          lessThan(10),
+          reason: 'a 10-write burst must not produce one re-read per write',
+        );
+      });
+    },
+  );
+
+  testOnFakeClock(
+    'the coalescing window reduces re-reads for a sequentially-written '
+    'burst',
+    () async {
+      // The obvious red-run for a coalescing window — "delete it and watch the
+      // batch leak" — does NOT go red here, and that is the finding this test
+      // exists to pin. A subscriber that maps each wake to an async load pauses
+      // the source while the load runs, and drift collapses the updates arriving
+      // during that pause into one re-run on resume. Backpressure therefore
+      // supplies a bound before the window does anything, and a test that only
+      // checked "the batch did not leak" would credit the window with it.
+      //
+      // So what is asserted is the DIFFERENCE, on the shape the app actually
+      // produces: batch tagging awaits each dance's write in turn.
+      final windowed = await _burst(
+        repos: openTestRepositories(),
+        writes: 40,
+        coalesce: DanceDetailData.coalesceWindow,
       );
-    });
-  });
+      final unwindowed = await _burst(
+        repos: openTestRepositories(),
+        writes: 40,
+        coalesce: _noCoalescing,
+      );
 
-  test('the coalescing window reduces re-reads for a sequentially-written '
-      'burst', () async {
-    // The obvious red-run for a coalescing window — "delete it and watch the
-    // batch leak" — does NOT go red here, and that is the finding this test
-    // exists to pin. A subscriber that maps each wake to an async load pauses
-    // the source while the load runs, and drift collapses the updates arriving
-    // during that pause into one re-run on resume. Backpressure therefore
-    // supplies a bound before the window does anything, and a test that only
-    // checked "the batch did not leak" would credit the window with it.
-    //
-    // So what is asserted is the DIFFERENCE, on the shape the app actually
-    // produces: batch tagging awaits each dance's write in turn.
-    final windowed = await _burst(
-      repos: openTestRepositories(),
-      writes: 40,
-      coalesce: DanceDetailData.coalesceWindow,
-    );
-    final unwindowed = await _burst(
-      repos: openTestRepositories(),
-      writes: 40,
-      coalesce: _noCoalescing,
-    );
+      // 40 writes, not 10. On real timers the margin at 10 was a single
+      // re-read, and a slower host once measured 2 and 2, failing on main with
+      // nothing changed; `DanceDetailData.coalesceWindow` records those
+      // figures. On the fake clock the counts no longer depend on the host:
+      // 1 vs 4 at 40 writes, 1 vs 2 at 10. 40 keeps the wider margin.
+      //
+      // Strict, so removing the transformer fails this test rather than leaving
+      // a constant nothing checks. Do not relax it to `<=`, which would pass
+      // for a window that does nothing at all.
+      expect(
+        windowed,
+        lessThan(unwindowed),
+        reason:
+            'the coalescing window must reduce re-reads for a burst written '
+            'one transaction at a time. Saw windowed=$windowed '
+            'unwindowed=$unwindowed',
+      );
+    },
+  );
 
-    // 40 writes, not 10: at 10 the margin is a single re-read (1 vs 2 where
-    // the window was first measured) and on a slower host both sides came out
-    // at 2, failing on main with nothing changed. At 40 the same host measured
-    // 2 vs 5 on every run, and removing the window still gives 5 vs 5 (red).
-    // `DanceDetailData.coalesceWindow` records the figures.
-    //
-    // Strict, so removing the transformer fails this test rather than leaving
-    // a constant nothing checks. If it ever becomes flaky the honest fix is to
-    // widen the burst, not to relax this to `<=` — which would pass for a
-    // window that does nothing at all.
-    expect(
-      windowed,
-      lessThan(unwindowed),
-      reason:
-          'the coalescing window must reduce re-reads for a burst written '
-          'one transaction at a time. Saw windowed=$windowed '
-          'unwindowed=$unwindowed',
-    );
-  });
-
-  test(
+  testOnFakeClock(
     'a burst the database already merged leaves the window nothing to do',
     () async {
       // The other half of the same finding, and the reason the assertion above

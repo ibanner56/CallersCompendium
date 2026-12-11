@@ -1,3 +1,8 @@
+// A copy of this file lives in each of `app/test/support/` and
+// `packages/compendium_core/test/support/`, identical but for the `test`
+// import (core has no Flutter). `app/test/fake_clock_test.dart` fails when
+// they differ.
+
 import 'dart:async';
 
 import 'package:fake_async/fake_async.dart';

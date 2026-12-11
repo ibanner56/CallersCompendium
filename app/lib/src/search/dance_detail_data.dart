@@ -119,7 +119,10 @@ class DanceDetailData {
   /// | 10 writes issued together (`Future.wait`) | 1 | 1 |
   ///
   /// The 10-write row was measured where this window was introduced; on a
-  /// slower host the same burst gave 2 and 2, which is why the test uses 40.
+  /// slower host the same burst gave 2 and 2, which is why the test first
+  /// used 40. The test now runs on a fake clock, where the counts do not
+  /// depend on the host (1 and 2 at 10 writes, 1 and 4 at 40); it keeps 40
+  /// for the wider margin.
   /// So what this constant buys on a sequential burst is a few re-reads, not
   /// one per write: backpressure already collapses most of the burst before the
   /// window sees it.
