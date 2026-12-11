@@ -577,7 +577,7 @@ void main() {
           expect(figures.first.move, 'swing');
           expect(figures.first.beats, 8);
           expect(figures.first.note, isNull);
-          expect(figures.last.isCustom, isTrue);
+          expect(figures, hasLength(2));
           expect(_total(figures), 16);
         },
       );
@@ -660,7 +660,10 @@ void main() {
     });
 
     test('"In a line of four," before a hall is dropped (the maintainer)', () {
-      // Dance 1 and about 2,000 others. Already read so before batch D; the
+      // Dance 1 and others: about 2,500 lines in about 1,300 dances write
+      // `In a line of four, go down|up the hall` (2,477 lines in 1,269
+      // dances counting every permission; 2,275 in 1,103 with full
+      // permission, 2026-12-11). Already read so before batch D; the
       // maintainer, 2026-12-11: "Just drop the 'In a line of four' - it's
       // understood and standard for contra dance".
       final f = _one('In a line of four, go down the hall (M1-W2-M2-W1)');
@@ -860,8 +863,11 @@ void main() {
 
   // CSV import reads a line as the importer does. Typed entry and Re-check
   // keep the leftover rule (#1971): a line whose note names a move or a turn
-  // amount stays custom there, which keeps 11 of the corpus's 42 either-or
-  // wordings custom (tested below). Re-check also reads one stored line and
+  // amount stays custom there. Of the 42 distinct either-or wordings the
+  // import reads (full-permission corpus, 2026-12-11: lines with a top-level
+  // `//`, beat count and indentation removed, deduplicated, not a
+  // meanwhile), that keeps 11 custom; one of them is tested below, and the
+  // others are the same rule. Re-check also reads one stored line and
   // never splits it at a `;`, so it leaves a `;` tail's custom as it is. The
   // lines tested for all three here read as the import does everywhere.
   group('typed entry, CSV import and Re-check', () {

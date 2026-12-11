@@ -1603,10 +1603,21 @@ figure *is* the facing star, so forming a facing star could just be a note on
 the preceding figure." A `Form facing star …` line of its own becomes a note
 on the structured figure before it in its phrase, which takes the line's
 count (dance 7595: `(4) Partner star promenade 1/2` and `(1) Form facing
-star` become one 5-count star promenade) *(giving it the count, and
-declining a container or an either-or figure before it, are the agent's
-calls)*. With no such figure before it, the line stays custom, as it does
-when typed or stored, and it never reads as a `facing_star` of its own. A
+star` become one 5-count star promenade) *(giving it the count is the
+agent's call, pending the maintainer, and kept in one helper so the target
+can change; so is declining a container, an either-or figure, or a figure
+the importer tracks for later handling: a bare long wave, a pass list, a
+square through)*. The line must be `Form (a) facing star` with at most one
+bracket after it and no `;`, `||`, `//` or `while`; anything more stays its
+own line. With no such figure before it, the line stays custom, as it does
+when typed or stored, and it never reads as a `facing_star` of its own. When
+the figure before it was itself made by a fold of two lines (a balance and
+the swing it folded into), the forming line stays custom too *(agent's call:
+the folds take two or three lines at a time, and offering it to the folded
+figure would be a second pass this rule does not need for any corpus line)*.
+An either-or line, custom or not, also takes part in none of the folds
+across a phrase boundary, and a figure with a batch D note is not taken into
+a wave there. A
 `; form facing star` clause is the line's note after any figure *(agent's
 call: the same ruling)*. In dances 6871, 11400, 16189 and 16190 the figure
 after it is a `Balance facing star`, or the line ends the phrase, rather
