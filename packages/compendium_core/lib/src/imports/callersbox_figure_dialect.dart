@@ -1010,8 +1010,9 @@ bool _noteEligibleClause(String scrubbed) {
 /// - after **any** figure, `form facing star …`: the maintainer
 ///   (2026-12-11), "I imagine the next figure *is* the facing star, so
 ///   forming a facing star could just be a note on the preceding figure"
-///   *(reading the `;` clause by it, as well as a line of its own, is the
-///   agent's call)*.
+///   *(reading the `;` clause by it is the agent's call)*. A line of its own
+///   is the Caller's Box importer's, and only with no count of its own: of a
+///   counted one the maintainer said "Leave these custom".
 ///
 /// Length-bounded like [_noteEligibleClause]. Never throws.
 bool _tcbHostTailNote(Figure host, String scrubbed) {
@@ -1054,8 +1055,8 @@ final RegExp _formArchesRe = RegExp(r'^form\s+arches$', caseSensitive: false);
 
 /// A Caller's Box `Form facing star …` clause or line, which the maintainer
 /// reads as a note on the figure before it (2026-12-11). The Caller's Box
-/// importer moves such a line of its own onto the figure before it
-/// (`CallersBoxAdapter._formFacingStarLine`).
+/// importer moves such a line of its own, when it takes no count, onto the
+/// figure before it (`CallersBoxAdapter._formFacingStarLine`).
 final RegExp _formFacingStarRe = RegExp(
   r'^form\s+(?:a\s+)?facing\s+star\b',
   caseSensitive: false,

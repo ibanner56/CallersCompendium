@@ -23,7 +23,9 @@ import '../figures_support.dart';
 ///   and left's trailing facing as its note.
 /// - The maintainer's answers of 2026-12-11: a `for all` long wave stays
 ///   custom ("agreed"); forming a facing star is a note on the figure before
-///   it; `In a line of four,` before a hall is dropped, as it already was.
+///   it, but a forming line with its own count stays custom ("Leave these
+///   custom"); `In a line of four,` before a hall is dropped, as it already
+///   was.
 /// - The agent's calls, each named where it is tested: the other hall
 ///   prefixes and the held moves keep their line custom; an either-or figure
 ///   takes part in no fold; `(continued)` and a trailing `modified` stay
@@ -192,8 +194,8 @@ void main() {
       // The maintainer (2026-12-11): "forming a facing star could just be a
       // note on the preceding figure". On its own there is no preceding
       // figure, so the line, typed or stored, stays custom; the importer
-      // moves it onto the figure before it (below). Not a facing_star of its
-      // own.
+      // moves a 0-count one onto the figure before it (below). Not a
+      // facing_star of its own.
       _expectCustom('Form facing star [with N2]', 0);
     });
 
