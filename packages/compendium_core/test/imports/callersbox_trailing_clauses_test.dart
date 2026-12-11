@@ -118,6 +118,18 @@ void main() {
     });
   });
 
+  test('the tail notes are the Caller\'s Box\'s alone', () {
+    // Not corpus wording for another source: the shared grammar keeps its
+    // all-or-nothing rule.
+    for (final line in const [
+      'Partner do si do; finish back-to-back with partner',
+      'Ones turn contra corners; ones face first contra corner',
+    ]) {
+      final figures = parseFigureLines(line, beats: 8);
+      expect(figures.single.isCustom, isTrue, reason: line);
+    }
+  });
+
   group('do si do: a trailing clause is a note', () {
     test('dance 16955: finish back-to-back', () {
       final f = _one('Partner do-si-do; finish back-to-back with partner');
