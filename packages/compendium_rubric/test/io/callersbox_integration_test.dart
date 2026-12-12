@@ -2599,6 +2599,41 @@ void main() {
         expect(bridged.warnings.map((w) => w.detail), contains(contains('N3')));
       });
 
+      // Taxonomy v41 (#2705): "(R;L to N3)" imports as a weave whose
+      // destination is the third neighbours, which is that progression, as a
+      // weave to N2 is the first; it is not a mention that puts it before.
+      test('a one-place weave to N3 is the second progression itself', () {
+        expect(
+          laterNeighborsProgressionIndex(
+            dance([
+              figure('circle'),
+              figure('zig_zag', {'destination': 'nextNeighbors'}),
+              figure('swing', {'who': 'nextNeighbors'}),
+              figure('circle'),
+              figure('zig_zag', {'destination': 'thirdNeighbors'}),
+              figure('swing', {'who': 'partners'}),
+            ]),
+            n: 3,
+            after: 1,
+          ),
+          4,
+        );
+      });
+
+      test('a weave ending on neighbours is not a mention of them', () {
+        // A later `destination: neighbors` must not make an earlier note
+        // mention of N2 an excursion.
+        final d = _shapedLike(
+          shape: core.FormationShape.dupleImproper,
+          figures: [
+            figure('circle'),
+            noted('balance', 'with nextNeighbors'),
+            figure('zig_zag', {'destination': 'neighbors'}),
+          ],
+        );
+        expect(nextNeighborsProgressionIndex(d), 0);
+      });
+
       test('a note dancing with N3 is a reach; facing N3 is the figure', () {
         expect(
           laterNeighborsProgressionIndex(

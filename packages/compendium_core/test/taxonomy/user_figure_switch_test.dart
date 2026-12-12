@@ -111,6 +111,26 @@ void main() {
       );
     });
 
+    test('places does not map onto a narrower places (zig_zag, 1 to 5)', () {
+      // Taxonomy v41 (#2705): a use holding 6 to 10 could not move across.
+      expect(
+        userFigureSwitchTargets(
+          UserFigureParam(key: 'n', kind: ParamKind.places),
+          'zig_zag',
+          taxonomy,
+        ),
+        isEmpty,
+      );
+      expect(
+        userFigureSwitchTargets(
+          UserFigureParam(key: 'n', kind: ParamKind.places),
+          'circle',
+          taxonomy,
+        ),
+        ['places'],
+      );
+    });
+
     test('places maps onto a plain number, never the other way', () {
       // Every places count (1 to 10) is a number (0 to 99); a number can be 0
       // or above 10, which no places holds.

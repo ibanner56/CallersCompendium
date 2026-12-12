@@ -2155,7 +2155,7 @@ void main() {
           {'places': 1},
           {'destination': 'unspecified'},
         ]) {
-          final f = Figure(move: 'zig_zag', params: params);
+          final f = testFigure(move: 'zig_zag', params: params);
           expect(
             renderer.render(f, d),
             'zig left zag right with partner',

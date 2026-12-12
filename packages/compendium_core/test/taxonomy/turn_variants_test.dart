@@ -8,7 +8,7 @@ void main() {
 
   test('taxonomy v35 registers both turn variants', () {
     expect(contraTaxonomyVersion, 41);
-    expect(tax.version, 40);
+    expect(tax.version, 41);
     expect(tax.resolve('turn_as_couples')?.id, 'turn_as_couples');
     expect(tax.resolve('two_hand_turn')?.id, 'two_hand_turn');
   });

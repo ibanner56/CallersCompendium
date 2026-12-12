@@ -4844,9 +4844,9 @@ bool _annotationBodyHasLowercase(String body) =>
 
 // --- Weave-the-line slide direction (#1415) ---------------------------------
 
-/// TCB writes `Weave the line with partner (R;L to N2)`. The bracket is a
-/// SLIDE direction, not a pass list: `R;L` slides right, then left, so the line
-/// is `zig_zag` with `slide: right` (`L;R` → `left`). The shared
+/// TCB writes `Weave the line with partner (R;L to N2)`. The bracket is the
+/// weave's path of SLIDES, not a pass list: `R;L` slides right, then left, so
+/// the line is `zig_zag` with `slide: right` (`L;R` → `left`). The shared
 /// [_weaveTheLine] recognizer cannot read it because `_normalize` drops the
 /// bracket first, so `slide` fell back to the taxonomy default `left` and
 /// `(R;L …)` and `(L;R …)` imported identically.
@@ -4867,7 +4867,8 @@ bool _annotationBodyHasLowercase(String body) =>
 ///
 /// `with neighbor N2` (`N0`–`N4`) is read as `with N2 neighbor`, so the
 /// subject is the `who` (the maintainer's ruling, 2026-12-11: "weave the line
-/// is a zigzag", with `who` from the subject and the codes as the note).
+/// is a zigzag", with `who` from the subject and the codes as the note, which
+/// since v41 holds only a bracket that is not a whole path).
 ///
 /// A bracket read whole as a path is not kept as a note: what it states now
 /// lives in the params. Any other annotation is kept as the note whenever it

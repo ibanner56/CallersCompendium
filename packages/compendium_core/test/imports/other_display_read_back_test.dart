@@ -1,4 +1,5 @@
 import 'package:compendium_core/compendium_core.dart';
+import 'package:compendium_core/testing.dart';
 import 'package:test/test.dart';
 
 /// The remaining moves read back from the app's own display wording (#2121);
@@ -97,7 +98,7 @@ void main() {
         {'places': 2, 'destination': 'opposites'},
         {'destination': 'nextNeighbors', 'ender': 'allemande'},
       ]) {
-        final figure = Figure(move: 'zig_zag', params: params);
+        final figure = testFigure(move: 'zig_zag', params: params);
         final line = renderer.renderSummary(figure, Dialect.larksRobins);
         final read = only(line).params;
         for (final MapEntry(key: key, value: value) in params.entries) {

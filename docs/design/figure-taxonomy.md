@@ -2722,8 +2722,10 @@ If the amended change needs that pass to re-run, it needs a marker of its own.
     as missing. The verbose line gives every word its verb, the last after
     "and": "zigging left, zagging right and zigging left".
   - **Canonical text is unchanged** (decision 4): `renderTemplate` stays
-    `{who} {move} {slide}`, so both params can be filtered on but not found
-    by typing their words into search. No rebuild.
+    `{who} {move} {slide}`, so neither param is found by typing its words
+    into search. No rebuild. Advanced search offers `destination` as a
+    dancer-set filter; it offers no control for `places`, as for every places
+    param (`figureParamChoices` has no list for the kind).
   - **Read-back.** The ContraDB dialect's `_zigZag` and the display reader
     `_zigZagDisplay` read further alternating words as places and a `to
     <dancers>` after them as the destination (Caller's Companion's `Zig L, Zag
@@ -2741,7 +2743,15 @@ If the amended change needs that pass to re-run, it needs a marker of its own.
     path's bracket is no longer kept as a note.
   - **Interop:** ContraDB's zig zag has no formal for either param, so the
     ContraDB adapter and the Advanced-search translation leave them out (the
-    latter names them in `ignored`), with comments saying so.
+    latter names them in `ignored`, except `places: 1`, which every ContraDB
+    zig zag is), with comments saying so.
+  - **Elsewhere:** a figure of your own's places param is no longer offered
+    `zig_zag.places` as a switch target, since a use of 6 to 10 would not
+    fit, and a compound's places argument bound to it stops at 5. The
+    rubric (`packages/compendium_rubric`) defers a weave of more than one
+    place, and reads a one-place weave whose `destination` is the next,
+    third or fourth neighbours as that progression, as it read the note
+    "to N2" before.
   - Privacy: both are figure params inside the already-classified dance
     figures column, so no registry entry is added.
   - Migration: none, and no rebuild. **Older devices (v40)**, checked against

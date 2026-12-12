@@ -39,7 +39,7 @@ void main() {
   group('taxonomy', () {
     test('contraTaxonomyVersion is 41', () {
       expect(contraTaxonomyVersion, 41);
-      expect(tax.version, 40);
+      expect(tax.version, 41);
     });
 
     test('mad_robin gains direction + whom, keeping who/travel/beats', () {
