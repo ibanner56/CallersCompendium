@@ -1,0 +1,14 @@
+{
+  "id": "2808-meanwhile-side-custom-formation",
+  "user_visible": true,
+  "app": {
+    "changed": [
+      "A forward and back in a custom formation is now read on a side of a \"||\" line, and of a \"while\" line you type or import from ContraDB (\"Ones forward and back while twos balance\"), as it is on a line of its own, where that side stayed free text. Dances you have already imported read such a side the same way when you re-check unrecognized figures in Settings, though a line such as \"Ones forward and back while larks roll away neighbors\" that was saved as two figures danced at once stays so there; re-import the dance or retype the line to read the roll away as changing the forward and back."
+    ]
+  },
+  "core": {
+    "changed": [
+      "`parseMeanwhileSide` reads one side of a meanwhile or `while` modifier with its front end, then, if that leaves it custom, as a forward and back by the Caller's Box reading (`forwardAndBackSideFrontEnd`) and the typed-line reading (`displayedForwardAndBackSide`); the ContraDB `while` split and the Caller's Box `||` and `while` splits use it, and Re-check (`reparseImportGapFigures`) tries `forwardAndBackSide` on a stored custom side of a meanwhile or modifier."
+    ]
+  }
+}

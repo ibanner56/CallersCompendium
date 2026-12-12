@@ -1,4 +1,10 @@
 import '../model/figure.dart';
+import '../taxonomy/contra_taxonomy.dart';
+import '../taxonomy/taxonomy.dart';
+import 'callersbox_figure_dialect.dart' show forwardAndBackSideFrontEnd;
+import 'figure_parser.dart';
+import 'figure_text_scrub.dart';
+import 'free_text_entry.dart' show displayedForwardAndBackSide;
 
 /// Moves that can be the CORE of a `while` modifier: whole-set moves whose
 /// dancing another group can change without becoming a separate group. A
@@ -47,4 +53,74 @@ Figure? whileModifierContainer(
     beats: beats < 0 ? 0 : beats,
     progression: progression,
   );
+}
+
+/// One side of a meanwhile (`A || B`, `A while B`) or of a `while` modifier,
+/// read with [frontEnd] as [parseFigureLine] reads it. A side that reads as
+/// custom text is then read as a forward and back the way a line of its own
+/// is (#2808): by the Caller's Box reading (`Ones go forward and back`,
+/// [forwardAndBackSideFrontEnd]) and by the typed-line reading (`lines of
+/// eight forward and back`, `role2s forward and back`,
+/// [displayedForwardAndBackSide]). Either takes only a shape or a group of
+/// dancers it names, so a side such as `partners rock forward and back` stays
+/// custom text. A side either reading reads as anything but a forward and
+/// back (long lines being one) is left as [frontEnd] read it.
+///
+/// Before this, each front end read a side with its own grammar alone, so a
+/// side that named a custom formation stayed custom text although the same
+/// words on a line of their own did not (the maintainer's ask, 2026-12-12,
+/// recorded in the description of the PR that adds it; running both readings,
+/// and keeping only a forward and back, is the agent's call).
+Figure? parseMeanwhileSide(
+  String side, {
+  required Taxonomy? taxonomy,
+  required String Function(String)? scrub,
+  required FigureFrontEnd frontEnd,
+}) {
+  final read = parseFigureLine(
+    side,
+    taxonomy: taxonomy,
+    scrub: scrub,
+    frontEnd: frontEnd,
+  );
+  if (read == null || !read.isCustom) return read;
+  return forwardAndBackSide(side, taxonomy: taxonomy, scrub: scrub) ?? read;
+}
+
+/// [side], one side of a meanwhile or a part of a `while` modifier, as a
+/// forward and back the way a line of its own reads one (#2808): by the
+/// Caller's Box reading ([forwardAndBackSideFrontEnd]), then the typed-line
+/// reading ([displayedForwardAndBackSide]). Null when neither reads it as a
+/// `forward_and_back` or `long_lines`, whatever else either would make of it.
+/// [parseMeanwhileSide] tries it on a side its front end left custom, and
+/// Re-check (`reparseImportGapFigures`) on a stored custom side.
+Figure? forwardAndBackSide(
+  String side, {
+  required Taxonomy? taxonomy,
+  String Function(String)? scrub,
+}) {
+  bool isForwardAndBack(Figure? f) =>
+      f != null &&
+      !f.isCustom &&
+      (f.move == 'forward_and_back' || f.move == 'long_lines');
+  final caller = parseFigureLine(
+    side,
+    taxonomy: taxonomy,
+    scrub: scrub,
+    frontEnd: forwardAndBackSideFrontEnd,
+  );
+  if (isForwardAndBack(caller)) return caller;
+  final String scrubbed;
+  try {
+    scrubbed = (scrub ?? scrubFigureText)(side);
+  } catch (_) {
+    // The scrub's failure is [parseFigureLine]'s to report: it already read
+    // the side as custom text.
+    return null;
+  }
+  final typed = displayedForwardAndBackSide(
+    scrubbed,
+    taxonomy ?? contraTaxonomy,
+  );
+  return isForwardAndBack(typed) ? typed : null;
 }

@@ -8,6 +8,7 @@ import '../taxonomy/taxonomy.dart';
 import 'beat_implied_balance.dart';
 import 'callersbox_figure_dialect.dart';
 import 'ecd_bars.dart';
+import 'while_container.dart' show forwardAndBackSide;
 import 'ecd_figure_parser.dart';
 import 'figure_front_end_fan_out.dart';
 import 'free_text_entry.dart';
@@ -161,6 +162,12 @@ FigureReparseOutcome reparseImportGapFigures(
             child,
             taxonomy,
             allowContainerReplacement: containerDepth < kMaxContainerDepth,
+            // A side is upgraded in place: the container keeps its kind. A
+            // stored meanwhile does not say whether it was a `||` line or a
+            // `while` line (ContraDB or typed), and only the second becomes a
+            // modifier on a fresh import (`whileModifierContainer`), so Re-check does
+            // not rebuild one.
+            side: !figure.isSequence,
             meter: meter,
             timing: timing,
             phraseStructure: phraseStructure,
@@ -215,6 +222,7 @@ bool _isLegalContainerChild(Figure parent, Figure child) {
   Figure figure,
   Taxonomy? taxonomy, {
   bool allowContainerReplacement = true,
+  bool side = false,
   String? meter,
   BarTiming? timing,
   PhraseStructure? phraseStructure,
@@ -223,6 +231,7 @@ bool _isLegalContainerChild(Figure parent, Figure child) {
   final replacement = _tryUpgrade(
     figure,
     taxonomy,
+    side: side,
     meter: meter,
     timing: timing,
     phraseStructure: phraseStructure,
@@ -240,6 +249,7 @@ bool _isLegalContainerChild(Figure parent, Figure child) {
 Figure? _tryUpgrade(
   Figure figure,
   Taxonomy? taxonomy, {
+  bool side = false,
   String? meter,
   BarTiming? timing,
   PhraseStructure? phraseStructure,
@@ -286,7 +296,7 @@ Figure? _tryUpgrade(
       walkthroughOverride: figure.walkthroughOverride,
     );
   }
-  final parsed = parseFigureLineFanOut(
+  final read = parseFigureLineFanOut(
     line.text,
     beats: line.beats,
     progression: figure.progression,
@@ -296,6 +306,12 @@ Figure? _tryUpgrade(
     // this upgrade would undo the demotion that made it one.
     demoteNoteTails: true,
   );
+  // A side of a meanwhile, or a part of a modifier, reads a forward and back
+  // as an import now reads that side ([forwardAndBackSide], #2808), so a
+  // side stored before then as custom text is upgraded too.
+  final parsed = side && (read == null || read.isCustom)
+      ? forwardAndBackSide(line.text, taxonomy: taxonomy) ?? read
+      : read;
 
   // Keep the original when the re-parse is empty or still custom: an import-gap
   // figure that re-parses to custom stays exactly as it was (idempotent).

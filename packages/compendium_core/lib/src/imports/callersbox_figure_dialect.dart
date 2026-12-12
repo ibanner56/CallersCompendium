@@ -1237,8 +1237,9 @@ final RegExp _numberedRoleRe = RegExp(r'^(?:prev|next)Role([12])s$');
 ///
 /// Fidelity rules for a successful fan-out:
 /// - **Prefer-custom (locked #572 behaviour).** Each side is parsed via the
-///   SAME per-side [parseFigureLine]/[frontEnd] used everywhere else, so a
-///   side that fails to structure becomes its own custom sub-figure (already
+///   SAME per-side [parseFigureLine]/[frontEnd] used everywhere else, then,
+///   if that leaves it custom, as a forward and back ([parseMeanwhileSide],
+///   #2808), so a side that fails to structure becomes its own custom sub-figure (already
 ///   scrubbed/sanitised — parity with #444/#611 is automatic, since
 ///   [parseFigureLine] always scrubs first) — it is kept inside the
 ///   container, never collapsed back to one whole-line custom.
@@ -1282,7 +1283,7 @@ Figure? meanwhileFromDoublePipe(
   final safeBeats = beats < 0 ? 0 : beats;
   final figures = <Figure>[];
   for (final side in sides) {
-    final f = parseFigureLine(
+    final f = parseMeanwhileSide(
       side,
       taxonomy: taxonomy,
       scrub: scrub,
@@ -1455,7 +1456,7 @@ Figure? modifierFromWhile(
 
   final figures = <Figure>[];
   for (final side in sides) {
-    final f = parseFigureLine(
+    final f = parseMeanwhileSide(
       side,
       taxonomy: taxonomy,
       scrub: scrub,
@@ -2651,8 +2652,10 @@ final RegExp _triangleRightLeftThroughRe = RegExp(
 ///
 /// Left custom on purpose: a phrase [_tcbCustomFormationRe] does not list
 /// (`In a ring of 6`, `Partners go forward`), so a line that is not a forward
-/// and back is not read as one, and every `… while …` line, which only
-/// [modifierFromWhile] reads (it reads this figure as the core of one).
+/// and back is not read as one, and every `… while …` line as a whole, which
+/// [modifierFromWhile] and the meanwhile readers split. Each side they split
+/// off is read here too ([forwardAndBackSideFrontEnd], [parseMeanwhileSide]),
+/// whatever front end read the line.
 FigureMatch? _tcbGroupForwardAndBack(String scrubbed) {
   final m = _tcbGroupForwardAndBackRe.firstMatch(scrubbed.trim());
   if (m == null) return null;
@@ -2701,6 +2704,15 @@ FigureMatch? _tcbGroupForwardAndBack(String scrubbed) {
     note: _joinAnnotations(kept),
   );
 }
+
+/// A front end of [_tcbGroupForwardAndBack] alone, for one side of a
+/// meanwhile or a `while` line ([parseMeanwhileSide]), so a side reads a
+/// Caller's Box forward and back (`Ones go forward and back`, `In lines of
+/// eight, go forward and back`) as a line of its own does (#2808), and nothing
+/// else the Caller's Box front end reads.
+const FigureFrontEnd forwardAndBackSideFrontEnd = FigureFrontEnd(
+  preRecognizers: [_tcbGroupForwardAndBack],
+);
 
 /// The phrases [_tcbGroupForwardAndBack] reads as a `custom` formation
 /// (#2808), lowercased with single spaces: lines of a size or at a side no
