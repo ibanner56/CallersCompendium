@@ -3249,8 +3249,7 @@ If the amended change needs that pass to re-run, it needs a marker of its own.
       #2847): 26 custom figures in 13 dances write `contra corners 1/2`, and
       no other fraction. The plain lines (`Ones`, `Twos`, `role1s`) and those
       with a bracket or a `;` clause after them read; the 8 that open `Center
-      people` stay custom, because `Center people` reads as no dancer on any
-      move.
+      people` stayed custom until #2893 read `Center people` as `centers`.
     - **Why no `other`:** the corpus writes only half, and an `other` needs an
       `amount` sibling (#2120). The spec lists `choices: ['half', 'full']`, so
       the editor offers two values and `validateFigure` refuses the rest.
