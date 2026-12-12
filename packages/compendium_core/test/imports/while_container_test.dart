@@ -154,5 +154,17 @@ void main() {
         );
       }
     });
+
+    test('a side is read only as a forward and back, not as whatever else '
+        'the extra readings would take', () {
+      // ContraDB's `star promenade` names the centre role, so its front end
+      // leaves it custom on purpose (taxonomy v26, #843); the Caller's Box
+      // side reading runs the shared grammar too, which would structure it.
+      final f = parseFigureLinesFanOut(
+        'Gentlespoons star promenade right 1 while ladles swing',
+      ).single;
+      expect(f.subFigures.first.isCustom, isTrue);
+      expect(f.subFigures.last.move, 'swing');
+    });
   });
 }
