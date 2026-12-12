@@ -1,4 +1,5 @@
 import 'package:compendium_core/compendium_core.dart';
+import 'package:compendium_core/testing.dart';
 import 'package:test/test.dart';
 
 /// ECD taxonomy v2 (#2860, ADR-006 §6.4): a `custom` destination with its own
@@ -11,7 +12,7 @@ String _show(Figure f, [Dialect? dialect]) =>
     _renderer.render(f, dialect ?? Dialect.canonical);
 
 Figure _fig(String move, Map<String, Object?> params) =>
-    Figure(move: move, params: params);
+    testFigure(move: move, params: params);
 
 /// [params] after the editor changes [key] to [value] on an ECD [move].
 Map<String, Object?> _change(
@@ -29,7 +30,7 @@ Map<String, Object?> _change(
     value: value,
     beatsTouched: false,
     aggressiveBeats: false,
-  )..toString();
+  );
   return out..remove('beats');
 }
 
