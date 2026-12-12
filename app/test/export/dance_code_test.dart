@@ -24,7 +24,6 @@ String _bundle({String? title, String? walkthrough, List<Figure>? figures}) {
   dance = dance.copyWith(
     title: title ?? dance.title,
     walkthrough: walkthrough ?? dance.walkthrough,
-    figures: figures,
   );
   if (figures != null) dance = dance.copyWith(figures: figures);
   final people = {for (final c in read.archive.choreographers) c.id: c};

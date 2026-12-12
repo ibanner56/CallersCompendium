@@ -207,7 +207,10 @@ void main() {
 
     // A wording without the split is complete: {center} is only suggested.
     expect(find.textContaining('omits available slots'), findsNothing);
-    expect(find.textContaining('omits optional slots: {center}'), findsOneWidget);
+    expect(
+      find.textContaining('omits optional slots: {center}'),
+      findsOneWidget,
+    );
 
     await tester.enterText(
       find.byKey(const ValueKey('dialect-wording-allemande')),

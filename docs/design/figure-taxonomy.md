@@ -2804,12 +2804,15 @@ If the amended change needs that pass to re-run, it needs a marker of its own.
       split ("ones split twos"), the maintainer's ruling (2026-12-12), over
       the agent's proposal of using no wording for a mirror. It is optional,
       as `{move}` is, so no wording saved before v41 becomes incomplete; a
-      wording without it shows the split after a comma, as the default line
-      does, and on a figure that is not mirrored the slot is empty (write
-      `[ ({center})]` to drop the brackets with it). A wording without
-      `{move}` is not used for a mirror figure, whose side slot is empty, so
-      it would lose the mirror ("turn by the {hand}"); the default line reads
-      instead (the agent's call). The dialect editor lists the slot and
+      line that does not place the split (no `{center}`, or one in a branch
+      that did not apply) shows it after a comma, as the default line does,
+      and on a figure that is not mirrored or names no center the slot is
+      empty (write `[ ({center})]` to drop the brackets with it). A wording
+      whose line does not show the move name is not used for a mirror figure,
+      whose side slot is empty, so it would lose the mirror ("turn by the
+      {hand}"); the default line reads instead (the agent's call). Both are
+      judged on the rendered line (a marked `{center}`), not on the slots the
+      wording names. The dialect editor lists the slot and
       previews a mirror figure when a wording uses it. Where a line turns the move into a gerund (a modifier's "partner
       swing, neighbor …", a gerundive child), a mirror reads `doing a mirror
       dosido` rather than the move's fixed gerund, which would drop the word. The walkthrough snippet key adds the

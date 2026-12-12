@@ -585,10 +585,20 @@ void main() {
           mirrorCenterParam: 'ones',
         },
       );
-      String withWording(Figure f, String wording) => renderer.render(
-        f,
-        Dialect.canonical.copyWith(moveWordings: {'allemande': wording}),
-      );
+      // Stored as the dialect editor stores it, so a condition reads.
+      String withWording(Figure f, String wording) {
+        final check = checkWording(
+          wording,
+          renderer.moveWordingVocabulary('allemande', Dialect.canonical),
+        );
+        expect(check.error, isNull, reason: '$wording: ${check.error}');
+        return renderer.render(
+          f,
+          Dialect.canonical.copyWith(
+            moveWordings: {'allemande': check.stored!},
+          ),
+        );
+      }
 
       test('offers the split as an optional {center} slot', () {
         for (final move in [...mirrorSideParams.keys, 'pass_by', 'see_saw']) {
@@ -626,8 +636,44 @@ void main() {
       });
 
       test('without {center}, shows the split after a comma', () {
+        // Words the default line lacks, so the wording is shown to be used.
         expect(
-          withWording(figure, '{who} {move} {travel}'),
+          withWording(figure, '{who} {move} {travel} smoothly'),
+          'neighbor mirror allemande 1½ smoothly, ones split twos',
+        );
+      });
+
+      test('a {center} in a branch that does not apply places nothing, so '
+          'the split follows after a comma', () {
+        final twos = testFigure(
+          move: 'allemande',
+          params: {...figure.params, mirrorCenterParam: 'twos'},
+        );
+        expect(
+          withWording(
+            twos,
+            '[if center is ones then {who} {move} {travel} '
+            '(ones in the middle, {center}) else {who} {move} {travel}]',
+          ),
+          'neighbor mirror allemande 1½, twos split ones',
+        );
+        expect(
+          withWording(
+            figure,
+            '{who} {move} {hand} {travel}[if hand is left then  ({center})]',
+          ),
+          'neighbor mirror allemande 1½, ones split twos',
+        );
+      });
+
+      test('a {move} in a branch that does not apply loses the mirror, so '
+          'the default line reads', () {
+        expect(
+          withWording(
+            figure,
+            '[if hand is left then {who} {move} left {travel} '
+            'else {who} turn by the {hand} {travel}]',
+          ),
           'neighbor mirror allemande 1½, ones split twos',
         );
       });

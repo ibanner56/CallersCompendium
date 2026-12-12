@@ -678,14 +678,14 @@ class FigureRenderer {
           includeSilencedDefaults: true,
         );
         // A mirror figure's split (v41, #2829), the whole "ones split
-        // twos"; empty on a figure that is not mirrored.
+        // twos"; empty on a figure that is not mirrored or names no center.
+        // Marked, so the line can tell whether the wording placed it: a
+        // `{center}` in a branch that did not apply places nothing.
         if (mirrorSideParams.containsKey(def.id)) {
-          wordingSlots[mirrorCenterParam] = _mirrorSplitWords(
-            def,
-            params,
-            dialect,
-            false,
-          );
+          final split = _mirrorSplitWords(def, params, dialect, false);
+          wordingSlots[mirrorCenterParam] = split.isEmpty
+              ? ''
+              : '$_mirrorSplitSentinel$split$_mirrorSplitSentinel';
         }
         // An ECD slot reads in a wording as it does in the default line
         // ("back to place", a set's unsaid right).
@@ -793,21 +793,35 @@ class FigureRenderer {
                 evaluateWordingCondition(condition, subjects),
           ),
         );
-        // A wording that does not place a mirror's split shows it after a
-        // comma, as the default line does, so the split is never lost.
-        final line = _wordingSlotNames(wording).contains(mirrorCenterParam)
-            ? worded
-            : _withMirrorSplit(worded, def, params, dialect, false);
-        final displayLine = def.id == 'circle' && params['singleFile'] == true
-            ? (line.trimLeft().startsWith('single file ')
-                  ? line
-                  : 'single file $line')
-            : isEcdMove(def.id)
-            ? ecdWordingLine(line)
-            : line;
-        return figure.assumedSubject
-            ? _spliceAssumedSubjectMarker(displayLine)
-            : _stripSubjectMark(displayLine);
+        // A mirror figure (v41, #2829) judged by what the wording rendered,
+        // not by the slots it names, since a branch may not apply: a line
+        // that did not place the split shows it after a comma, as the default
+        // line does, and one that did not show the move name ("mirror
+        // allemande") would lose the mirror, so the default line reads
+        // instead.
+        final placedSplit = worded.contains(_mirrorSplitSentinel);
+        final unmarked = worded.replaceAll(_mirrorSplitSentinel, '');
+        final moveWords = displayTemplate.slots['move'];
+        final keepsMirror =
+            !isMirrored(def.id, params) ||
+            (moveWords != null &&
+                moveWords.isNotEmpty &&
+                unmarked.contains(moveWords));
+        if (keepsMirror) {
+          final line = placedSplit
+              ? unmarked
+              : _withMirrorSplit(unmarked, def, params, dialect, false);
+          final displayLine = def.id == 'circle' && params['singleFile'] == true
+              ? (line.trimLeft().startsWith('single file ')
+                    ? line
+                    : 'single file $line')
+              : isEcdMove(def.id)
+              ? ecdWordingLine(line)
+              : line;
+          return figure.assumedSubject
+              ? _spliceAssumedSubjectMarker(displayLine)
+              : _stripSubjectMark(displayLine);
+        }
       }
       final displayBase = _displayBaseFor(figure, def);
       if (displayBase != null) {
@@ -1711,37 +1725,6 @@ class FigureRenderer {
     String? canonicalMoveId,
     Map<String, Object?>? effectiveParams,
   ]) {
-    final wording = _resolvedSidedMoveWording(
-      figure,
-      dialect,
-      canonicalMoveId,
-      effectiveParams,
-    );
-    if (wording == null) return null;
-    // A mirror figure (taxonomy v41, #2829) takes a move wording only if it
-    // places `{move}`, which reads "mirror allemande": one that names the
-    // move in its own words ("turn by the {hand}") would lose the mirror,
-    // whose side slot is empty. The default line reads instead; a dialect's
-    // own move name still applies. The split reads in `{center}`, or after a
-    // comma where the wording has none.
-    final moveId = canonicalMoveId ?? taxonomy.resolve(figure.move)?.id;
-    if (moveId != null &&
-        isMirrored(
-          moveId,
-          effectiveParams ?? taxonomy.effectiveParams(figure),
-        ) &&
-        !_wordingSlotNames(wording).contains('move')) {
-      return null;
-    }
-    return wording;
-  }
-
-  String? _resolvedSidedMoveWording(
-    Figure figure,
-    Dialect dialect,
-    String? canonicalMoveId,
-    Map<String, Object?>? effectiveParams,
-  ) {
     final moveId = canonicalMoveId ?? taxonomy.resolve(figure.move)?.id;
     if (moveId == null) return null;
     // An alias with its own dialect name ([MoveAlias.listedAsMove])
@@ -4778,6 +4761,10 @@ class FigureRenderer {
   /// noncharacter, like [_subjectMarkSentinel], so it cannot collide with
   /// real text.
   static const String _articleSentinel = '\uFDD1';
+
+  /// Marks a mirror figure's split in a wording's `{center}` slot, so the
+  /// rendered line shows whether the wording placed it (taxonomy v41).
+  static const String _mirrorSplitSentinel = '\uFDD2';
 
   /// Replaces each [_articleSentinel] in [line] with the indefinite article
   /// for the text that follows it.

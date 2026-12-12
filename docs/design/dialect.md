@@ -52,10 +52,13 @@ built figure.
   injects nothing, so "turn by the %S hand" reads "mirror turn by the hand".
   The six mirror moves' wordings also offer an optional `{center}` slot, the
   split (`ones split twos`). A wording without it shows the split after a
-  comma, as the default line does; on a figure that is not mirrored the slot
-  is empty, so write `[ ({center})]` to drop its brackets too. A wording
-  without `{move}` is not used for a mirror figure, which would lose the
-  word "mirror"; the default line reads instead.
+  comma, as the default line does, and so does one whose `{center}` sits in a
+  branch that did not apply. The slot is empty on a figure that is not
+  mirrored or names no center, so write `[ ({center})]` to drop its brackets
+  too. A wording whose line does not show the move name (`mirror allemande`),
+  such as one without `{move}`, is not used for a mirror figure, which would
+  lose the word "mirror"; the default line reads instead. Both are judged on
+  the rendered line, not on the slots the wording names.
 - `dancers` substitutes the dancer tokens (ContraDB's parallel `dancers` map) —
   the positional/relational sets (`neighbors`, `ones`, `partners`,
   `nextNeighbors`, `centers`) **and** the single-dancer identities

@@ -3,7 +3,7 @@
   "user_visible": true,
   "app": {
     "added": [
-      "Mirror figures: an allemande, dosido, pass through, shoulder round, mad robin or pull by can be a mirror, where two pairs do it by opposite hands or shoulders. You can also say which pair splits the other, as in \"neighbor mirror allemande 1½, ones split twos\". Dances from The Caller's Box that write these figures now import them as figures instead of plain text."
+      "Mirror figures: an allemande, dosido, pass through, shoulder round, mad robin or pull by can be a mirror, where two pairs do it by opposite hands or shoulders. You can also say which pair splits the other, as in \"neighbor mirror allemande 1½, ones split twos\". Dances from The Caller's Box that write these figures now import them as figures instead of plain text. A dialect's move wording can place who splits whom with the new optional {center} slot."
     ]
   },
   "core": {
