@@ -7,7 +7,8 @@
     ],
     "changed": [
       "Star promenades imported from ContraDB keep their structure, with the dancers ContraDB names in the center, instead of arriving as custom text. Figures imported as custom text before are left as they are.",
-      "A hand typed after \"star promenade\" (\"neighbor star promenade right ½\") is kept as the center's hand instead of being dropped."
+      "A hand typed after \"star promenade\" (\"neighbor star promenade right ½\") is kept as the center's hand instead of being dropped.",
+      "A star promenade typed without saying whom the dancers pick up (\"star promenade ½\") leaves that unstated instead of assuming the larks (or gents, in your dialect)."
     ],
     "data_migrations": [
       "A star promenade whose note is exactly the center The Caller's Box import wrote (\"robins by the right in the center\") has that note moved into the figure's center and hand, once, when you open the app."
@@ -18,7 +19,7 @@
       "Taxonomy v41: `star_promenade` gains `center` and `centerHand`, both defaulting to unspecified and stored only while stated; `who` admits unspecified."
     ],
     "changed": [
-      "ContraDB imports map a star promenade's subject and hand to `center` and `centerHand` with `who: unspecified`; The Caller's Box center annotation and a typed hand fill the same params; a one-time pass moves stored center notes into them."
+      "ContraDB imports map a star promenade's subject and hand to `center` and `centerHand` with `who: unspecified`; The Caller's Box center annotation and a typed hand fill the same params; a one-time pass moves stored center notes into them. A star promenade read with no subject is `who: unspecified`, not the `role1s` default."
     ]
   }
 }

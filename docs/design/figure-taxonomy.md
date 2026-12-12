@@ -2783,9 +2783,12 @@ If the amended change needs that pass to re-run, it needs a marker of its own.
       stated reads `, right hands in the center` — the author's wording, not
       ruled; the alternative, dropping a lone hand, would lose a stated fact.
       The display reads back to the same params (`figure_round_trip_test.dart`
-      and `star_promenade_center_test.dart`), except that an unstated `who` and
-      the `role1s` default display identically, so that read-back yields the
-      default.
+      and `star_promenade_center_test.dart`), `who` included: a star promenade
+      with no subject reads as `who: unspecified` (the maintainer's ruling,
+      2026-12-12, option c on the issue), so a ContraDB import's line reads back
+      as it was. A figure carrying the `role1s` default displays without its
+      subject too, so retyping its line now states no pick-up; typed text no
+      longer states one it does not name.
     - **ContraDB** maps `who`+`hand` to `center`+`centerHand` and writes `who:
       unspecified` explicitly; `who`'s `role1s` default stays, and `who` admits
       the sentinel. A value the mapping cannot express (a center outside
@@ -2828,8 +2831,9 @@ If the amended change needs that pass to re-run, it needs a marker of its own.
       humanized, and its figure editor replaces the value with `role1s` when the
       figure is opened, so saving the figure there rewrites it, as v39
       does with v40's role series. Raised on #2789 before landing, as its
-      acceptance criterion 7 asks. Read in the current code, not run on a
-      v40 build.
+      acceptance criterion 7 asks, and accepted by the maintainer (2026-12-12,
+      option a on the issue). Read in the current code, not run on a v40
+      build.
   - **Also in v41: `roll_away`** (issue #2736; it joined the unreleased
     v41 of #2705 rather than adding v42, per the rule above): a roll away
     says whether the guiding dancer stays put, and where the rolled dancer
