@@ -2494,6 +2494,37 @@ void main() {
       );
     });
 
+    // Mutation caught: recording the changed param alone, which keeps a
+    // shape default once its balance is no longer everyone's.
+    testWidgets('a balance default leaving everyone drops its shape', (
+      tester,
+    ) async {
+      final repos = openTestRepositories();
+      await repos.settings.set(
+        kDefaultMoveParamOverridesKey,
+        encodeMoveParamOverrides({
+          'balance': {'who': 'everyone', 'formation': 'diamond'},
+        }),
+      );
+      await _pumpDefaults(tester, repos);
+      await tester.binding.setSurfaceSize(const Size(1200, 6400));
+      await tester.pumpAndSettle();
+      await tester.tap(
+        find.byKey(const ValueKey('move-default-balance-who')).last,
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('partners').last);
+      await tester.pumpAndSettle();
+      expect(
+        moveParamOverridesFromStored(
+          await repos.settings.get(kDefaultMoveParamOverridesKey),
+        ),
+        {
+          'balance': {'who': 'partners'},
+        },
+      );
+    });
+
     testWidgets('ticking balance on form short waves saves its 4 beats', (
       tester,
     ) async {
