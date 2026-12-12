@@ -192,7 +192,8 @@ and produces no Android artifact.
    ```
 
    The fragment inventory is the trigger for a package bump, not a diff against
-   the previous tag. Confirm every user-visible package outcome
+   the previous tag (the server's extra triggers below each end in a fragment
+   too). Confirm every user-visible package outcome
    (`user_visible: true`) has the corresponding `app` entry in the same
    fragment, then inspect the package entries before compiling:
 
@@ -200,19 +201,19 @@ and produces no Android artifact.
    find changelog.d -name '*.json' -print
    ```
 
-   The server has two more triggers, because it admits exactly what the
-   `compendium_core` it is built from calls shareable, whether or not anyone
-   records it:
+   The server has two more triggers, because the wire fields and settings
+   keys it admits are whatever the `compendium_core` it is built from calls
+   shareable, whether or not anyone records it:
 
    - `kCompendiumSchemaVersion` changed since the previous tag; or
-   - what the server admits changed since the previous tag with the schema
-     unchanged: a shareable settings key or key prefix was added, removed or
-     reclassified in
-     `packages/compendium_core/lib/src/privacy/settings_registry.dart` (the
-     server accepts a setting's value only when that registry classifies its
-     key `EgressClass.shareable`), or
-     `packages/compendium_core/lib/src/sync/generated_sync_allow_list.dart`
-     differs.
+   - the wire fields or settings keys the server admits changed since the
+     previous tag: `generated_sync_allow_list.dart` differs, or a change to
+     `packages/compendium_core/lib/src/privacy/settings_registry.dart`
+     alters whether `classifySettingsKey` returns `EgressClass.shareable` for
+     any key. The server accepts a setting's value only then. Resolution is
+     exact key first, then longest matching prefix, so adding a non-shareable
+     key or narrower prefix under a shareable prefix counts, and so does
+     editing a classification constant that many keys share.
 
    ```sh
    git diff <previous-tag> origin/main -- \
@@ -220,13 +221,22 @@ and produces no Android artifact.
      packages/compendium_core/lib/src/privacy/settings_registry.dart
    ```
 
-   A registry diff that touches only non-shareable entries or notes is not a
-   trigger. Either trigger makes a new server version. If no pending fragment
-   already records the change under `server`, add one release-prep fragment,
+   Check this even when the schema moved, so the fragment names every key. A
+   registry diff that changes no key's shareable result (notes, or
+   non-shareable keys outside any shareable prefix) is not a trigger. Either
+   trigger makes a new server version. If no pending fragment already records
+   the change under `server`, add one release-prep fragment,
    `changelog.d/release-X-Y-Z-server.json` (a fragment id has no dots;
    `user_visible: false`, `server.changed` only), giving the schema range if
    it moved and the wire fields, record kinds and settings keys or prefixes
-   the server now accepts or no longer accepts.
+   the server now accepts or no longer accepts. Anything newly accepted means
+   this server must be deployed before clients on the new app; anything no
+   longer accepted means older clients that still send it get `422` from this
+   server. Say whichever applies.
+
+   These triggers cover fields and keys only. A core change to how the server
+   decodes or validates (the manifest codec, the body-validation walk, record
+   kinds) is not caught here; its PR must carry a `server` entry.
 
    For each package, if no fragment has its audience object, do not touch that
    package's pubspec or CHANGELOG; the compiler fails a package pubspec version
