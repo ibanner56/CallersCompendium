@@ -21,6 +21,22 @@
   [ROADMAP.md](../ROADMAP.md))
 - **Deciders**: Maintainers, with community review
 
+### What changed when the rest of v2 was scheduled (12 December 2026)
+
+The maintainer ruled on 12 December 2026 that every ECD taxonomy change from
+the assessment ships together in ECD taxonomy v2, and that all of them are
+being worked on now, for the next release. No release that touches ECD goes
+out before they have all merged. Until then, sharing one bump was this
+ADR's call (§9.7). The changes still open are:
+
+- a set to one side only ([#2850](https://github.com/ibanner56/CallersCompendium/issues/2850));
+- end facing ([#2861](https://github.com/ibanner56/CallersCompendium/issues/2861));
+- a `double` Mad Robin ([#2862](https://github.com/ibanner56/CallersCompendium/issues/2862));
+- head couples ([#2864](https://github.com/ibanner56/CallersCompendium/issues/2864));
+- mirror figures on ECD's moves ([#2829](https://github.com/ibanner56/CallersCompendium/issues/2829));
+- the hey for five ([#2873](https://github.com/ibanner56/CallersCompendium/issues/2873));
+- a destination on the containers ([#2875](https://github.com/ibanner56/CallersCompendium/issues/2875)).
+
 ### What changed when the destinations were implemented (12 December 2026)
 
 ECD taxonomy v2 implements the three destination rulings of §9.7
@@ -99,8 +115,9 @@ ruling with the issue that tracks it. They cover:
 - set shapes as destinations (ruled on separately, above).
 
 The maintainer held the one-sided set for a version bump after the
-assessment; holding the other taxonomy changes for the same bump is this
-ADR's call (§9.7). The maintainer confirmed on 12 December 2026 that the
+assessment. Holding the other taxonomy changes for the same bump was this
+ADR's call (§9.7), until the maintainer ruled on 12 December 2026 that all
+of them ship together in v2, in the next release (above). The maintainer confirmed on 12 December 2026 that the
 assessment is done. Spiral opened ECD taxonomy v2 (above); `crosses` and
 `casts` joined it
 ([#2863](https://github.com/ibanner56/CallersCompendium/issues/2863)), and so
@@ -1683,9 +1700,10 @@ ECDDB, line by line. The maintainer ruled on what that found on 10 and
 Each taxonomy change below needs a version bump
 ([figure-taxonomy.md](../design/figure-taxonomy.md#ecd-taxonomy-versions)).
 The maintainer decided to hold the first of these ([#2850](https://github.com/ibanner56/CallersCompendium/issues/2850)) until the
-assessment is done, and on 12 December 2026 ruled it done. The issues hold
-the rest the same way, which is this ADR's call, so the changes can share one
-bump. Spiral
+assessment is done, and on 12 December 2026 ruled it done. The issues held
+the rest the same way, which was this ADR's call, so the changes could share
+one bump; on 12 December 2026 the maintainer ruled that they all ship
+together in v2, in the next release, and are being worked on now. Spiral
 ([#2874](https://github.com/ibanner56/CallersCompendium/issues/2874)) was
 implemented first, at the maintainer's request of 12 December 2026, and opened
 that bump (v2); the rest join v2 while it is unreleased, as `crosses` and
