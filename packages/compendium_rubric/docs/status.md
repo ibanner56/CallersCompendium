@@ -1647,6 +1647,8 @@ from this table because the compiler never ran against them. **Pass rate** is
 ### Amounts and fractions
 
 - `poussette` and `figure_8` support half and full amounts only.
+- `contra_corners` supports full only: a half one (taxonomy v41, #2847) is
+  deferred, as the ruled landing is a full one's.
 - `hey` defers mid-pass lengths and late ricochets that cannot occur at the
   stated length. A side-opening half hey is built (user-ruled 2026-11-23).
 
