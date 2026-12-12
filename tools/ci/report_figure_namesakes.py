@@ -331,7 +331,8 @@ def namesakes(
     """``(id, files where it changed, [(namesake id, file, reasons)])`` per changed id.
 
     ``links`` adds each id's twins and listed pairs (:func:`counterpart_links`).
-    Only ids with at least one namesake in another form are returned.
+    Only ids with at least one namesake, twin or listed pair in another form are
+    returned.
     """
     defined_in = {b.id: b.file for b in head if b.kind == "move"}
     names: dict[str, str] = {}
