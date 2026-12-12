@@ -340,6 +340,13 @@ class CallersBoxAdapter implements SourceAdapter {
     if (phrases is! List) return const [];
     final figures = <Figure>[];
     var previousWaveLines = Map<Figure, _WaveLine>.identity();
+    // Lines whose centre wave only T6 batch D's readings structure, for
+    // [_promoteRoleCentreWaveBalances]: over the whole dance, since that pass
+    // does.
+    final batchDCentreWaveLines = Map<Figure, _WaveLine>.identity();
+    // Figures from either-or lines: over the whole dance, since the folds
+    // across a phrase boundary consult them too ([_foldsAcrossPhrases]).
+    final eitherOrFigures = Set<Figure>.identity();
     // Whether the phrase before this one gave figures, so its last figure
     // is `figures.last` ([_foldCentreWaveAcrossPhrases]).
     var previousPhraseHadFigures = false;
@@ -365,6 +372,7 @@ class CallersBoxAdapter implements SourceAdapter {
       final waveLines = Map<Figure, _WaveLine>.identity();
       final roryBalances = Map<Figure, Figure>.identity();
       final passListLines = Map<Figure, Figure>.identity();
+      final qualifiedFigures = Set<Figure>.identity();
       // Where this phrase's figures start: the beats of every figure before
       // them, as `deriveSections` will count the dance.
       final phraseStart = figures.fold(0, (sum, f) => sum + f.beats);
@@ -377,10 +385,20 @@ class CallersBoxAdapter implements SourceAdapter {
               namedCompounds,
               waveLines,
               passListLines,
+              batchDCentreWaveLines,
+              eitherOrFigures,
+              qualifiedFigures,
             ),
             promotedFrom: promotedFrom,
             waveLines: waveLines,
             roryBalances: roryBalances,
+            eitherOrFigures: eitherOrFigures,
+            qualifiedFigures: qualifiedFigures,
+            tracked: (f) =>
+                waveLines.containsKey(f) ||
+                passListLines.containsKey(f) ||
+                standaloneSquareThroughs.containsKey(f) ||
+                batchDCentreWaveLines.containsKey(f),
           ),
           namedCompounds,
           structure: structure,
@@ -397,20 +415,49 @@ class CallersBoxAdapter implements SourceAdapter {
             null => f,
           },
       ];
-      _foldLongWaveAcrossPhrases(
-        figures,
-        phraseFigures,
-        promotedFrom,
-        previousWaveLines,
-      );
-      _foldRoryWaveAcrossPhrases(figures, phraseFigures, roryBalances);
-      if (followsFigures) _foldCentreWaveAcrossPhrases(figures, phraseFigures);
+      // An either-or line takes part in no fold across the boundary either
+      // ([_foldsAcrossPhrases]).
+      if (_foldsAcrossPhrases(figures, phraseFigures, eitherOrFigures)) {
+        _foldLongWaveAcrossPhrases(
+          figures,
+          phraseFigures,
+          promotedFrom,
+          previousWaveLines,
+        );
+        _foldRoryWaveAcrossPhrases(figures, phraseFigures, roryBalances);
+        if (followsFigures) {
+          _foldCentreWaveAcrossPhrases(figures, phraseFigures);
+        }
+      }
       figures.addAll(phraseFigures);
       previousWaveLines = waveLines;
       previousPhraseHadFigures = phraseFigures.isNotEmpty;
     }
-    return _promoteRoleCentreWaveBalances(figures);
+    return _promoteRoleCentreWaveBalances(figures, batchDCentreWaveLines);
   }
+
+  /// Whether the folds across a phrase boundary may join the last figure of
+  /// [figures] and the first of [next]: neither may be from an either-or line
+  /// (a custom line with a top-level `//` included, [_isEitherOr]) *(agent's
+  /// call, T6 batch D, a review's finding, 2026-12-11)*. A figure with a
+  /// batch D note needs no check here: what these folds take from [next] is
+  /// a custom balance line, a balanced `form_short_waves` the import never
+  /// reads with such a note, or a Rory O'More whose in-phrase fold already
+  /// declines one ([_mergeCrossLineFigures]).
+  static bool _foldsAcrossPhrases(
+    List<Figure> figures,
+    List<Figure> next,
+    Set<Figure> eitherOrFigures,
+  ) {
+    if (figures.isEmpty || next.isEmpty) return true;
+    return !_isEitherOr(figures.last, eitherOrFigures) &&
+        !_isEitherOr(next.first, eitherOrFigures);
+  }
+
+  /// Whether [f] is read from an either-or line, custom or not
+  /// ([_parseFigureLine] records every figure of one in [eitherOrFigures]).
+  static bool _isEitherOr(Figure f, Set<Figure> eitherOrFigures) =>
+      eitherOrFigures.contains(f);
 
   /// A short wave formed at the end of one phrase (`Partner seesaw 1 & 1/4;
   /// form wave of four`) and balanced and slid at the start of the next
@@ -574,6 +621,9 @@ class CallersBoxAdapter implements SourceAdapter {
     List<_NamedCompound> namedCompounds,
     Map<Figure, _WaveLine> waveLines,
     Map<Figure, Figure> passListLines,
+    Map<Figure, _WaveLine> batchDCentreWaveLines,
+    Set<Figure> eitherOrFigures,
+    Set<Figure> qualifiedFigures,
   ) {
     final out = <Figure>[];
     var i = 0;
@@ -591,6 +641,9 @@ class CallersBoxAdapter implements SourceAdapter {
           standaloneSquareThroughs,
           waveLines,
           passListLines,
+          batchDCentreWaveLines,
+          eitherOrFigures,
+          qualifiedFigures,
         ),
       );
       i += 1;
@@ -684,11 +737,28 @@ class CallersBoxAdapter implements SourceAdapter {
     if (doubleSlice != null) {
       base = doubleSlice;
     } else {
-      final parsed = parseFigureLine(
+      var parsed = parseFigureLine(
         parentText,
         beats: parentBeats,
         frontEnd: tcbFigureFrontEnd,
       );
+      // A parent that reads only by keeping a qualifier as its note (T6 batch
+      // D: `Modified right and left through with partner:`, `Right and left
+      // through in a triangle:`) is a known parent only when its children do
+      // not all read: a block whose children all read stays the sequence
+      // titled with its name, as it was before those readings *(agent's
+      // call, 2026-12-11; see parseTcbFigureLineWithoutQualifierNotes)*.
+      if (parsed != null && !parsed.isCustom) {
+        final plain = parseTcbFigureLineWithoutQualifierNotes(
+          parentText,
+          beats: parentBeats,
+        );
+        if (plain != null &&
+            plain.isCustom &&
+            _structuredCompoundChildren(childTexts, childBeats) != null) {
+          parsed = plain;
+        }
+      }
       if (parsed != null &&
           !parsed.isCustom &&
           !hasTopLevelSeparator(parentText, ';')) {
@@ -1059,6 +1129,9 @@ class CallersBoxAdapter implements SourceAdapter {
     Map<Figure, String> standaloneSquareThroughs, [
     Map<Figure, _WaveLine>? waveLines,
     Map<Figure, Figure>? passListLines,
+    Map<Figure, _WaveLine>? batchDCentreWaveLines,
+    Set<Figure>? eitherOrFigures,
+    Set<Figure>? qualifiedFigures,
   ]) {
     final match = _beatsPrefix.firstMatch(line);
     int beats = 0;
@@ -1104,6 +1177,42 @@ class CallersBoxAdapter implements SourceAdapter {
       );
     }
     final out = withBeatImpliedBalance(text, figures);
+    if (eitherOrFigures != null && hasTopLevelSeparator(text, '//')) {
+      eitherOrFigures.addAll(out);
+    }
+    // A figure only the T6 batch D readers give, with the note they add
+    // (`modified`, a formation prefix, a trailing clause), is held out of
+    // any fold that would move that note onto another figure
+    // ([_mergeCrossLineFigures]).
+    if (qualifiedFigures != null &&
+        out.any((f) => !f.isCustom && f.note != null)) {
+      final plain = withBeatImpliedBalance(
+        text,
+        parseTcbFigureLinesWithoutQualifierNotes(
+          text,
+          beats: beats,
+        ).map(_preserveBalanceWaveBracketNote).toList(),
+      );
+      qualifiedFigures.addAll(
+        out.where((f) => !f.isCustom && f.note != null && !plain.contains(f)),
+      );
+    }
+    if (batchDCentreWaveLines != null &&
+        out.length > 1 &&
+        out.last.move == 'form_a_long_wave' &&
+        parseTcbFigureLinesWithoutQualifierNotes(
+          text,
+          beats: beats,
+        ).every((f) => f.isCustom)) {
+      batchDCentreWaveLines[out.last] = _WaveLine(
+        figures: out,
+        asText: customFigure(
+          scrubFigureText(text),
+          beats: beats,
+          origin: CustomOrigin.importGap,
+        ),
+      );
+    }
     if (waveLines != null && out.isNotEmpty && _isBareLongWave(out.last)) {
       waveLines[out.last] = _WaveLine(
         figures: out,
@@ -1267,6 +1376,49 @@ class CallersBoxAdapter implements SourceAdapter {
     'form_long_waves',
   };
 
+  /// [current] with [next]'s `Form facing star …` as its note, or `null`.
+  /// The maintainer (2026-12-11): "I imagine the next figure *is* the facing
+  /// star, so forming a facing star could just be a note on the preceding
+  /// figure"; and of a forming line with its own count, "Leave these
+  /// custom", so [next] must take 0 beats and no beat moves. [next] must
+  /// also be a custom line of exactly that wording, with at
+  /// most one bracket after it ([_formFacingStarLine]) and no top-level `;`,
+  /// `||`, `//` or `while`; [current] a structured figure that is not a
+  /// container (whose beats are its parts') *(agent's call)*. The caller
+  /// also declines an either-or [current], and one an identity-keyed map
+  /// tracks for later handling (a bare long wave, a pass list, a square
+  /// through), which a copy would drop out of *(agent's call)*.
+  static Figure? _foldFacingStarFormingIntoPrevious(
+    Figure current,
+    Figure next,
+  ) {
+    if (current.isCustom ||
+        current.isContainer ||
+        !next.isCustom ||
+        next.beats != 0) {
+      return null;
+    }
+    final text = (next.params['text'] as String? ?? '').trim();
+    if (text.isEmpty ||
+        text.length > kMaxClauseNote ||
+        !_formFacingStarLine.hasMatch(text)) {
+      return null;
+    }
+    final note = '${text[0].toLowerCase()}${text.substring(1)}';
+    return current.copyWith(note: combineFigureNotes(current.note, note));
+  }
+
+  /// `Form (a) facing star`, then at most one `(…)` or `[…]`, and nothing
+  /// else: the corpus's forms (`Form facing star (MR, WL, free hand to
+  /// neighbor)`, `Form facing star [with N2]`). Anchored at both ends, so a
+  /// line with a top-level `;`, `||`, `//` or `while` never matches.
+  static final RegExp _formFacingStarLine = RegExp(
+    r'^form\s+(?:a\s+)?facing\s+star(?:\s*(?:\([^()]*\)|\[[^\[\]]*\]))?$',
+    caseSensitive: false,
+  );
+
+  static bool _untracked(Figure _) => false;
+
   /// Folds figures that The Caller's Box writes as separate lines into a single
   /// structured move, flipping PR3a's neutral cross-line values to real ones:
   ///  - a balance LINE immediately preceding a swing / petronella /
@@ -1321,11 +1473,19 @@ class CallersBoxAdapter implements SourceAdapter {
   /// into a following petronella. Losing the note there would make structuring
   /// cost information the custom fallback kept. Folds 2/3/4 consume only CUSTOM
   /// lines, which carry no note, so the propagation is defence in depth there.
+  ///
+  /// A figure read from an either-or line (`Partner balance // Neighbor
+  /// balance`, [eitherOrFigures]) takes part in no fold: its note names the
+  /// other choices for that line alone, so it must not move onto the figure
+  /// it would fold into *(agent's call, T6 batch D, 2026-12-11)*.
   static List<Figure> _mergeCrossLineFigures(
     List<Figure> figures, {
     Map<Figure, Figure>? promotedFrom,
     Map<Figure, _WaveLine> waveLines = const {},
     Map<Figure, Figure>? roryBalances,
+    Set<Figure> eitherOrFigures = const {},
+    Set<Figure> qualifiedFigures = const {},
+    bool Function(Figure) tracked = _untracked,
   }) {
     // A copy: a fold that joins two lines writes the result in place.
     figures = List.of(figures);
@@ -1334,8 +1494,35 @@ class CallersBoxAdapter implements SourceAdapter {
     while (i < figures.length) {
       var current = figures[i];
       final next = i + 1 < figures.length ? figures[i + 1] : null;
+      final third = i + 2 < figures.length ? figures[i + 2] : null;
+      if (_isEitherOr(current, eitherOrFigures) ||
+          (next != null && _isEitherOr(next, eitherOrFigures))) {
+        merged.add(current);
+        i += 1;
+        continue;
+      }
+      // An either-or figure takes part in no fold, the third line of a
+      // three-line fold included. A figure read with a batch D note
+      // (`modified`, a formation prefix, a trailing clause) may take in the
+      // line beside it, but is never folded away into another figure, which
+      // would then wear its note.
+      final thirdEitherOr =
+          third != null && _isEitherOr(third, eitherOrFigures);
+      final currentHeld = qualifiedFigures.contains(current);
+      final nextHeld = next != null && qualifiedFigures.contains(next);
       if (next != null) {
-        if (i + 2 < figures.length) {
+        // A 0-count `Form facing star` line is a note on the figure before
+        // it; a counted one stays custom (the maintainer, 2026-12-11).
+        final formed = tracked(current)
+            ? null
+            : _foldFacingStarFormingIntoPrevious(current, next);
+        if (formed != null) {
+          if (currentHeld) qualifiedFigures.add(formed);
+          merged.add(formed);
+          i += 2;
+          continue;
+        }
+        if (third != null && !thirdEitherOr && !currentHeld && !nextHeld) {
           final meltdown = _foldMeltdownSetupIntoSwing(
             current,
             next,
@@ -1348,7 +1535,7 @@ class CallersBoxAdapter implements SourceAdapter {
           }
         }
         // Fold 1: balance line → following mergeable move.
-        if (_isBalanceLine(current)) {
+        if (!currentHeld && _isBalanceLine(current)) {
           final folded = _foldBalanceIntoMove(current, next);
           if (folded != null) {
             merged.add(folded);
@@ -1359,7 +1546,9 @@ class CallersBoxAdapter implements SourceAdapter {
         // TCB writes a meltdown swing as adjacent right shoulder-round and
         // swing lines. This is a source-specific composition, not a generic
         // shoulder-round/swing grammar.
-        final meltdown = _foldShoulderRoundIntoSwing(current, next);
+        final meltdown = currentHeld
+            ? null
+            : _foldShoulderRoundIntoSwing(current, next);
         if (meltdown != null) {
           merged.add(meltdown);
           i += 2;
@@ -1368,7 +1557,9 @@ class CallersBoxAdapter implements SourceAdapter {
         // TCB's Rory O'More is a balance-wave line followed immediately by a
         // slide. Promote the pair before the generic balance-wave promotion so
         // the wave is not left as a separate formation figure.
-        final rory = _foldBalanceWaveIntoRory(current, next);
+        final rory = currentHeld
+            ? null
+            : _foldBalanceWaveIntoRory(current, next);
         if (rory != null) {
           roryBalances?[rory] = current;
           merged.add(rory);
@@ -1377,21 +1568,23 @@ class CallersBoxAdapter implements SourceAdapter {
         }
         // TCB writes a give and take as two lines, `Men go forward` /
         // `Men bring back partner`.
-        final giveAndTake = _foldGoForwardIntoGiveAndTake(current, next);
+        final giveAndTake = currentHeld
+            ? null
+            : _foldGoForwardIntoGiveAndTake(current, next);
         if (giveAndTake != null) {
           merged.add(giveAndTake);
           i += 2;
           continue;
         }
         // Fold 2: structured hall → following bend-the-line line.
-        if (_isHall(current) && _isBendLine(next)) {
+        if (!nextHeld && _isHall(current) && _isBendLine(next)) {
           merged.add(_foldEnderIntoHall(current, next, 'bendTheLine'));
           i += 2;
           continue;
         }
         // TCB writes the cozy, cloverleaf and right-hand-high hall enders as
         // their own adjacent line too.
-        if (_isHall(current)) {
+        if (!nextHeld && _isHall(current)) {
           final ender = _hallEnderLine(next);
           if (ender != null) {
             final folded = _foldEnderIntoHall(current, next, ender.$1);
@@ -1403,7 +1596,8 @@ class CallersBoxAdapter implements SourceAdapter {
           }
         }
         // TCB writes the turn-alone hall ender as its own adjacent line.
-        if (_isHall(current) &&
+        if (!nextHeld &&
+            _isHall(current) &&
             next.move == 'turn_alone' &&
             _sameEffectiveWho(current, next)) {
           merged.add(_foldEnderIntoHall(current, next, 'turnAlone'));
@@ -1416,7 +1610,7 @@ class CallersBoxAdapter implements SourceAdapter {
         // hall / bend the line"). turn_as_couples has no taxonomy move (custom;
         // tracked on #295), but it IS a valid hall `ender` — fold it in so the
         // hall carries `ender: turnCouple` and the standalone custom is removed.
-        if (_isHall(current) && _isTurnAsCouplesLine(next)) {
+        if (!nextHeld && _isHall(current) && _isTurnAsCouplesLine(next)) {
           merged.add(_foldEnderIntoHall(current, next, 'turnCouple'));
           i += 2;
           continue;
@@ -1458,16 +1652,21 @@ class CallersBoxAdapter implements SourceAdapter {
         // in)` (dance 15461, #2331 follow-up), never two long-waves figures.
         // The joined figure takes the second line's place, so the balance
         // after both still folds into it.
-        if (_foldLongWaveLines(current, next) case final both?) {
+        final joinedWaves = currentHeld
+            ? null
+            : _foldLongWaveLines(current, next);
+        if (joinedWaves case final both?) {
           figures[i + 1] = both;
           i += 1;
           continue;
         }
-        if (_isOceanWaveMove(current) && _isBalanceWaveLine(next)) {
+        if (!nextHeld &&
+            _isOceanWaveMove(current) &&
+            _isBalanceWaveLine(next)) {
           // Forming line, balance and slide: the wave is formed, then
           // balanced and slid as a Rory O'More, as the last two lines read
           // without the forming line before them.
-          if (i + 2 < figures.length) {
+          if (third != null && !thirdEitherOr) {
             final formed = _foldFormedWaveIntoRory(
               current,
               next,
@@ -2820,10 +3019,29 @@ class CallersBoxAdapter implements SourceAdapter {
   /// in the dialect (`Men allemande left 1 & 3/4; form long wave in center`,
   /// `_tcbCentreWaveTakesSubject`), so the men's balance after it folds,
   /// also from the next phrase ([_foldCentreWaveAcrossPhrases]).
-  static List<Figure> _promoteRoleCentreWaveBalances(List<Figure> figures) {
+  ///
+  /// A line whose centre wave only T6 batch D reads (`Hands-across star left
+  /// 7/8 [with N3]; form long wave of men in center`, dances 4379 and 5825),
+  /// [batchDCentreWaveLines], goes back to the text it was when the
+  /// meanwhile after it has a side, the same role's centre-wave balance, that
+  /// the wave would leave custom and that read before, after the text: so the
+  /// reading never turns a structured balance into text *(agent's call,
+  /// 2026-12-11, under the coordinator's rule that no structured figure may
+  /// be lost; reading the side into the wave was the alternative, rejected as
+  /// a change to the 2026-12-10 meanwhile-side rule above)*.
+  static List<Figure> _promoteRoleCentreWaveBalances(
+    List<Figure> figures, [
+    Map<Figure, _WaveLine> batchDCentreWaveLines = const {},
+  ]) {
     final out = <Figure>[];
     for (final f in figures) {
-      final previous = out.isEmpty ? null : out.last;
+      var previous = out.isEmpty ? null : out.last;
+      if (previous != null &&
+          batchDCentreWaveLines.containsKey(previous) &&
+          _sideReadsOnlyAfterText(f, previous) &&
+          _putWaveLineBackAsText(out, previous, batchDCentreWaveLines)) {
+        previous = out.last;
+      }
       out.add(
         _roleBalanceInCentreWave(f, previous) ??
             _interlockingLongWavesBalance(f, previous) ??
@@ -2835,6 +3053,16 @@ class CallersBoxAdapter implements SourceAdapter {
     }
     return out;
   }
+
+  /// Whether a side of the meanwhile [f] is a centre-wave balance that
+  /// [wave] leaves custom and that reads after a line of text.
+  static bool _sideReadsOnlyAfterText(Figure f, Figure wave) =>
+      f.move == meanwhileMove &&
+      f.subFigures.any(
+        (side) =>
+            _roleBalanceInCentreWave(side, wave) == null &&
+            _roleBalanceInCentreWave(side, null) != null,
+      );
 
   /// The sides of a `||` meanwhile (`Women balance long wave in center (L;R)
   /// || Men balance wave of two (R;L)`, dance 2478) take the two balance

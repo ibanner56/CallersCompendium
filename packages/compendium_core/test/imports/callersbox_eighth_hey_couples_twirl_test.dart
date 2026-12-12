@@ -82,14 +82,20 @@ void main() {
       expect(f.note, 'as couples; 1 or 2');
     });
 
-    test('a move other than a do si do stays custom', () {
-      expect(_parse('As couples, partner swing').isCustom, isTrue);
+    test('a move other than a do si do is left to the other entries', () {
+      // A move with no formation param keeps the prefix as its note (the
+      // maintainer's ruling 1 for T6 batch D,
+      // callersbox_trailing_clauses_test.dart).
+      final swing = _parse('As couples, partner swing');
+      expect(swing.move, 'swing');
+      expect(swing.note, 'as couples');
       // `As couples, go forward and back` is read by another entry, as a
       // forward and back; this one never claims it.
       expect(
         _parse('As couples, go forward and back').move,
         'forward_and_back',
       );
+      // A balance waits for #2809.
       expect(_parse('As couples, partner balance').isCustom, isTrue);
     });
   });
@@ -110,8 +116,14 @@ void main() {
       expect(jersey.note, 'Jersey twirl');
     });
 
-    test('a qualified twirl stays custom', () {
-      expect(_parse('Partner modified Jersey twirl').isCustom, isTrue);
+    test('a modified twirl keeps "modified" as a note', () {
+      // The maintainer's ruling 2 for T6 batch D.
+      final f = _parse('Partner modified Jersey twirl');
+      expect(f.move, 'california_twirl');
+      expect(f.note, 'Jersey twirl; modified');
+    });
+
+    test('a twirl with a bracketed group stays custom', () {
       expect(
         _parse('[Center four] Opposite neighbor Jersey twirl').isCustom,
         isTrue,

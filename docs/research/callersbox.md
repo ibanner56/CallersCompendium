@@ -101,9 +101,11 @@ B2: (8) Ladies chain to neighbor / (8) Star left 1
   ones/twos, `1CC/2CC` contra corners, `SRN` same-role neighbor.
 - Operators: `;` then · `,`/`||` while (a literal `while` also appears in
   prose, e.g. `long lines … while N2 neighbor roll away (…)`; the importer reads
-  the core+modifier pairings only, #1415) · `[]` who does it · `()` detail ·
+  the core+modifier pairings, #1415, and `<role> balance while <move>` as a
+  meanwhile) · `[]` who does it · `()` detail ·
   `~` partial hey pass (on a hey's last pass the importer keeps it as the note
-  `last pass partial`) · `//` either-or · `&` in fractions (`1 & 1/2`) ·
+  `last pass partial`) · `//` either-or (the importer reads the first
+  alternative and keeps the rest as its note) · `&` in fractions (`1 & 1/2`) ·
   `" "` spoken vs `' '` literal-from-source.
 - Rotation amounts: allemandes in quarters (`allemande left 1 & 1/2`), circles/
   stars in full turns (`Circle left 3/4`), heys in fractions with pass lists

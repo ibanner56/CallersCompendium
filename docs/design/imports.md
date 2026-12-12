@@ -647,6 +647,16 @@ such a unit and reads it in one of three ways, in order:
   emitted half-structured (e.g. `(12) Grand partner flutterwheel:`, whose
   `(4) Women star right ½` child does not structure, stays whole-custom).
 
+**A parent that reads only by a T6 batch D note** (`Modified right and left
+through with partner:`, `As threesomes, right and left through with
+partners:`) is a known parent only when its children do not all structure:
+then the move, with `modified` (or the prefix) and the decomposition as its
+note, replaces the whole-custom fallback above. When every child structures,
+the block keeps the titled sequence it had, so the batch costs no structured
+child *(agent's call; the rejected alternative let the note reading collapse
+those children into the note)*. The adapter checks this by reading the parent
+with the batch D readers switched off (`parseTcbFigureLineWithoutQualifierNotes`).
+
 **Confidence guard (tolerant / OWASP).** The collapse fires only when there is
 ≥1 indented child, the parent beats are numeric and > 0, and the children's
 beats sum **exactly** to the parent's. If beats are missing/non-numeric,
@@ -1215,8 +1225,10 @@ custom.
   i.e. after the `||` (meanwhile) and `;` (clause-split) branches decline. A
   `FigureMatch` pre-recognizer can only return ONE move, so this cannot live in
   `tcbFigureFrontEnd.preRecognizers`. Running it only on that fall-through is
-  deliberate: `Grand right and left (N1R;N2L); face across` keeps its
-  whole-custom reading instead of silently dropping the trailing clause. The
+  deliberate: a trailing clause is never silently dropped. The one exception
+  is a trailing facing (`Grand right and left (PR;C3L;C2R;C1L); face opposite
+  neighbor`), which is the sequence's note (T6 batch D, below); any other
+  trailing clause keeps the line whole-custom. The
   plural free-text fan-out (`parseFigureLinesFanOut`) inherits it, so typing a
   figure (`demoteNoteTails: true`) and CSV import (without it) read the same
   sequence or flat run as the Caller's Box import. Re-check reads one line with
@@ -1513,6 +1525,155 @@ group twice running), when that group is outside `who2`'s vocabulary, and on
 any failure of the square-through checks above. Lines imported before this
 change keep their custom text; there is no backfill (maintainer decision on the
 PR that added this mapping).
+
+### Caller's Box T6 batch D: either-or, `Modified`, formation prefixes and trailing clauses
+
+Family P11 of the Caller's Box custom-figure survey (2026-12-11), read in
+`tcbFigureFrontEnd` and `parseFigureLines`
+(`imports/callersbox_figure_dialect.dart`). The `Modified`, formation
+prefix, centre-wave and triangle readers read a line only when every other
+reader and the shared grammar leave it unread. The either-or reader is listed
+first and claims a top-level `//` line before the others, reading its first
+alternative through them; no other reader read such a line before it. The
+`;` tail notes, the `balance while` meanwhile and the grand right and left's
+facing note each need a clause or side that does not read on its own, so
+they read only lines that were custom before. Measured on the
+full-permission corpus against `main` at 5845716b2: 192 dances change, custom
+figures fall from 12,230 to 11,985, no dance's total beats change, and no
+structured figure is lost. Seven balance lines in five dances now fold into
+the figure they balance, kept as `balance: true`, as the existing cross-line
+folds do: a `Balance ring` into the `As couples, petronella turn` after it
+(dances 2573, 2574, 11956), and a role balance into the centre wave the line
+before it now reads (9814, 14001).
+
+Who decided each reading:
+
+- **Either-or (the maintainer).** `A // B (dancer's choice)`: "Read the first,
+  second as a note". The note is `or B` (`or B or C` for more). The line
+  reads only when the first alternative reads cleanly, as a structured figure
+  with no note of its own; otherwise it stays custom, as do `Person one and
+  person five …` and `P-1 partner …` lines (the maintainer). An alternative
+  that is only a bracket (`go down the hall (M1-W2-M2-W1) // (M1-W1-M2-W2)`)
+  is another order of the same figure and keeps the line custom. An
+  either-or figure takes part in no fold, as either line of a two-line fold
+  or any line of a three-line one, so its note stays on its own line (both
+  agent's calls; the rejected alternative let a `Partner balance // Neighbor
+  balance` fold into the swing after it). A `//` that shares its line with
+  a `;`, `||` or `while` clause reads as it did before batch D, the reader
+  off for the whole line: `A // B || C // D` (dance 10157) does not mean the
+  first alternatives danced together, and in `A // B; face across` the
+  facing may belong to either *(agent's call, from a review)*.
+- **`Modified` (the maintainer's ruling 2).** "'Modified' on any move …
+  becomes a note, as on contra corners": the word is removed, the rest read,
+  and `modified` goes before the notes of that reading. A line with the word
+  twice, one where no word follows it, and one marked `(continued)` stay
+  custom (agent's calls).
+- **A formation prefix (the maintainer's ruling 1).** On a move with no
+  formation param (`In lines of three, neighbor do si do`, `As couples,
+  partner seesaw`), the prefix, lower-cased, is a note on the move. The
+  prefixes are `In (a) line(s) of two`–`eight`, `In long lines`, `In (a) wave
+  of four`, `In a two-faced line`, `In (a|two) big ring(s)`, `In a ring (of
+  n)`, `As couples`, `As a couple`, `As twosomes`, `As threesomes` and `As
+  long lines`, each before a comma *(agent's call)*. A balance, a balance the
+  ring, a star and a circle keep the line custom until #2808 and #2809 decide
+  them *(agent's call)*. `In a line of four, go down the hall` already read
+  before batch D, without its prefix, which the maintainer confirmed on
+  2026-12-11: "Just drop the 'In a line of four' - it's understood and
+  standard for contra dance". The other hall prefixes (`In a line of two`,
+  `In a line of three`) keep their line custom, as before *(the
+  coordinator's call on the ruling's scope)*. The hall reading that existed
+  before also drops a line-of-four hall's dancer order (`(M1-W2-M2-W1)`);
+  batch D does not change that.
+- **Trailing clauses.** On the Caller's Box only, a trailing clause that is
+  not on the shared note allowlist is still a note after a `contra_corners`
+  (any clause: the maintainer, "recognize the semicolon split as two separate
+  figures when appropriate, otherwise parse to a note"), a `do_si_do`
+  (`finish back-to-back …`, `<dancer> face …`), a `star` (those and `form
+  arches`) or an `allemande` (`form diagonal wave of four …`) (the
+  coordinator's proposed readings, approved for the batch). `Form long wave
+  of <role> in center` reads as `form_a_long_wave` by that role. `Turn
+  contra corners 1/2` waits for #2847.
+- **The coordinator's calls.** `Right and left through in a triangle (…)` is
+  `right_left_through` with the rest as its note; `<role> balance while
+  <move>` is a meanwhile of the two when both read; a grand right and left
+  followed by a facing is the sequence with the facing as its note.
+
+**Forming a facing star (the maintainer, 2026-12-11).** "I imagine the next
+figure *is* the facing star, so forming a facing star could just be a note on
+the preceding figure." A `; form facing star` clause is the line's note after
+any figure *(agent's call: the same ruling)*. A `Form facing star …` line of
+its own becomes a note on the structured figure before it in its phrase only
+when it takes no count. Of a forming line with its own count, the maintainer
+said "Leave these custom", so it stays custom on every path and no beat
+moves: every such line in the corpus has a count (dance 7595's `(1) Form
+facing star`, 11400's `(4) Form facing star (MR, WL, free hand to
+neighbor)`, 19511's `(2) Form facing star [with N2]`), so all of them read
+as on main. A `Balance facing star` after the forming line (dances 6871,
+11400, 16189, 16190) is the facing star the note refers to (the maintainer,
+2026-12-11: "Yes"), and those lines read as they did.
+
+For a 0-count line, the line must be `Form (a) facing star` with at most one
+bracket after it, so nothing with a `;`, `||`, `//` or `while` takes part
+*(agent's call, from a review's finding)*. These are the agent's calls too:
+the line stays custom after a container, after an either-or figure, after a
+figure the importer tracks for later handling (a bare long wave, a pass
+list, a square through, which a copy would drop out of), and after a figure
+itself made by a fold of two lines (a balance and the swing it folded into;
+offering it to the folded figure would be a second pass no corpus line
+needs). With no such figure before it, the line stays custom, as it does
+when typed or stored, and it never reads as a `facing_star` of its own.
+
+An either-or line, custom or not, also takes part in none of the folds
+across a phrase boundary *(agent's call, from a review's finding)*.
+
+These stay custom: a long wave `for all in center` (the 2026-11-23 ruling
+says neither long-wave move can say "for all"; asked again, the maintainer
+"agreed" on 2026-12-11); a long wave of one role `holding left hands` and
+`finish on original side` after a star *(agent's calls)*; intersecting waves
+(the maintainer). Row 38's other two readings, keeping a sequence when one
+indented step stays custom and reading a header with no colon, are not built:
+the maintainer, 2026-12-11, "neither for now". The first would change the
+compound rule that a block is never half-structured, and the second 26
+dances' total beats.
+
+**Note order.** Each reader puts its note before the notes of the reading it
+wraps. The batch D readers claim a line only after every other reader
+declines it, so another reader that claims the line wraps them and its note
+comes first (`Partner modified Jersey twirl` is `Jersey twirl; modified`);
+between two of them the one listed first wraps the other (`modified; in
+lines of three`).
+
+**Folds.** In the importer, a figure read with a batch D note (`modified`, a
+formation prefix, a trailing clause) may take in the line beside it, as the
+petronella above takes the balance before it, but is never folded away into
+another figure, which would then wear its note: dance 12702's `Neighbor
+modified right shoulder round (keep …)` stays a shoulder round before its
+swing rather than becoming a meltdown swing noted `modified` *(the
+coordinator's call, from a review)*. A centre wave read this way that leaves
+the role balance after it with nothing to read against (dances 4379, 5825) is
+put back as the text it was, so the balance keeps its reading *(agent's
+call)*.
+
+**Parity.** Typed entry, CSV import and the Caller's Companion import read a
+line through `parseFigureLinesFanOut`, which also tries ContraDB's front end
+and takes the reading that leaves least unexplained. ContraDB reads `A // B`
+as `A` with the note `// B`, so the tie-break does not count the `or` that
+joins an either-or note's alternatives and counts a `//` left in a note as
+two, and the Caller's Box reading, with its hand or subject (`Ones balance
+(RH) // …` keeps `hand: right`), wins on every path. Of the corpus's 66
+distinct wordings with a top-level `//` (beat count removed; the same 66 in
+full-permission dances), the import reads 38 with no custom part (counted
+2026-12-11), and CSV import reads all 38 as the import does. Typed entry
+and Re-check keep the leftover rule (#1971), which keeps custom a line whose
+note names a move or a turn amount: 11 of the 38 (`Partner allemande left 1
+// Partner allemande left 1 & 1/2 (dancer's choice)`, `Circle left 3/4 //
+Circle right 3/4`) and `Right and left through in a triangle (pull right by
+current corner; courtesy turn next)` stay custom there; the other 27 read as
+the import does (`Ones swing // Neighbor swing (ones' choice)`). Re-check
+(`reparseImportGapFigures`, through `parseFigureLineFanOut`) reads one stored
+line and never splits it at a `;`, so it reads the either-or, `Modified`,
+prefix, `balance while` and grand right and left lines as typed entry does,
+and leaves a stored custom with any other `;` tail as it is.
 
 ### 4. Generic JSON (6.6)
 - Our own canonical archive format (figures, programs, custom fields, provenance,
@@ -2630,8 +2791,8 @@ Which is which, derived from the code rather than from memory:
   reading the hall as across the set is the agent's call, which the
   maintainer confirmed on 2026-12-10); a
   leading `Modified` as the note `modified` (the maintainer ruled
-  "Modified" a note on any move; reading it on the hey alone is the agent's
-  call, as a reader for every move would reach families not yet surveyed);
+  "Modified" a note on any move; T6 batch D, below, reads it on every other
+  move);
   and a ricochet by the ones or twos (`2 ricochet`) as it reads one by the
   men or women. The ricochet slots count the centre passes: the odd places
   in the list when its first pass is by a pair that can ricochet (`role1s`,

@@ -271,15 +271,35 @@ const Set<ParamKind> _amountKinds = {
 /// their notes, sub-figures included. Brackets and punctuation do not count, so
 /// a front-end that only tidies `(NR)` to `NR` does not outrank one that kept
 /// the brackets (#1971).
+///
+/// Either-or lines (T6 batch D): the Caller's Box reads `A // B` as `A` with
+/// the note `or B`, and another front-end can read `A` with the note `// B`.
+/// The word `or` that joins an either-or note's alternatives does not count,
+/// and a `//` left in a note counts as two, since it is the source's either-or
+/// operator kept unread. So the reading that explained the `//` wins, rather
+/// than tying and falling to precedence.
 int _unexplainedChars(List<Figure> figures) {
   var n = 0;
   for (final note in _allNotes(figures)) {
-    n += note.replaceAll(_notLetterOrDigit, '').length;
+    for (final part in note.split(';')) {
+      final text = _eitherOrNote.hasMatch(part)
+          ? part.replaceAll(_orWord, ' ')
+          : part;
+      n += text.replaceAll(_notLetterOrDigit, '').length;
+      n += 2 * _eitherOrOperator.allMatches(text).length;
+    }
   }
   return n;
 }
 
+final RegExp _eitherOrOperator = RegExp('//');
+
 final RegExp _notLetterOrDigit = RegExp(r'[^A-Za-z0-9]');
+
+/// A note clause that opens with `or `: an either-or note's alternatives.
+final RegExp _eitherOrNote = RegExp(r'^\s*or\s', caseSensitive: false);
+
+final RegExp _orWord = RegExp(r'\bor\b', caseSensitive: false);
 
 /// Every non-null note on [figures] and, recursively, their sub-figures.
 Iterable<String> _allNotes(
@@ -563,6 +583,14 @@ List<Figure> _attemptLines(
 /// meanwhile's side or a modifier's part, and keeps it only where it fits the
 /// phrase it starts in. It does not rebalance a 10-count line, which only the
 /// Caller's Box importer does, reading the line with its phrase partner.
+///
+/// T6 batch D: the TCB attempt also reads `<role> balance while <move>` as a
+/// meanwhile ([balanceWhileMeanwhile]) and `Grand right and left (…); face
+/// …` as the sequence with the facing as its note
+/// ([grandRightAndLeftWithFacingTail]), as [parseFigureLines] does. The other
+/// batch D `;` tails (`Partner do si do; finish back-to-back …`) need the
+/// `;` split this path never makes, so Re-check leaves such a stored custom
+/// as it is.
 Figure? _attemptLine(
   String rawText,
   FigureFrontEnd frontEnd, {
@@ -598,6 +626,26 @@ Figure? _attemptLine(
       frontEnd: frontEnd,
     );
     if (whileModifier != null) return whileModifier;
+    // T6 batch D: `Partner balance while men cross by left` is a meanwhile,
+    // and `Grand right and left (…); face …` the sequence with the facing as
+    // its note, as `parseFigureLines` reads them.
+    final balanceWhile = balanceWhileMeanwhile(
+      rawText,
+      beats: beats,
+      progression: progression,
+      taxonomy: taxonomy,
+      scrub: null,
+      frontEnd: frontEnd,
+    );
+    if (balanceWhile != null) return balanceWhile;
+    final facingGrandRightAndLeft = grandRightAndLeftWithFacingTail(
+      rawText,
+      beats: beats,
+      progression: progression,
+      taxonomy: taxonomy,
+      scrub: null,
+    );
+    if (facingGrandRightAndLeft != null) return facingGrandRightAndLeft;
     // A grand right and left or weave the ring is one titled sequence (the
     // maintainer's rulings, 2026-12-11), so the single-line path takes it
     // too. A grand right and left of more passes than a sequence holds is

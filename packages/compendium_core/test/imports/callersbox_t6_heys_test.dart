@@ -303,7 +303,7 @@ void main() {
       expect(f.note, 'modified; last pass partial');
     });
 
-    test('"modified" anywhere but first stays custom', () {
+    test('"modified" followed by no word stays custom', () {
       // Not corpus wording.
       _expectCustom('Hey modified (WR;PL;MR;NL)');
     });
