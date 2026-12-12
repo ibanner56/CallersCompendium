@@ -1,7 +1,5 @@
 import 'package:compendium_core/compendium_core.dart';
 import 'package:compendium_core/testing.dart';
-import 'package:compendium_core/src/imports/callersbox_figure_dialect.dart'
-    show tcbFigureFrontEnd;
 import 'package:test/test.dart';
 
 /// Mirror figures (taxonomy v41, #2829): a `mirror` value of each move's side
