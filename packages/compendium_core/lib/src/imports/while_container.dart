@@ -68,8 +68,9 @@ Figure? whileModifierContainer(
 ///
 /// Before this, each front end read a side with its own grammar alone, so a
 /// side that named a custom formation stayed custom text although the same
-/// words on a line of their own did not *(the maintainer's ask, 2026-12-12;
-/// running both readings is the agent's call)*.
+/// words on a line of their own did not (the maintainer's ask, 2026-12-12,
+/// recorded in the description of the PR that adds it; running both readings,
+/// and keeping only a forward and back, is the agent's call).
 Figure? parseMeanwhileSide(
   String side, {
   required Taxonomy? taxonomy,

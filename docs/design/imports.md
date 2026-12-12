@@ -2781,7 +2781,11 @@ Which is which, derived from the code rather than from memory:
   `inARing` reading and note (the agent's call: a listed formation is more
   than words, and figures imported before v41 are not migrated). The
   give-and-take and meltdown-setup folds in `callersbox_adapter.dart` read a
-  role's `go forward` in either form; `_tcbMoveUpOrDown` reads `Twos move up` / `Ones sashay
+  role's `go forward` in either form. One side of a meanwhile or `while` line
+  is read by this reader too, and by the typed-line reading, whichever front
+  end split it (`parseMeanwhileSide` in `while_container.dart`, after #2889),
+  so `Ones forward and back while twos balance` and `Lines of eight forward and
+  back || partners swing` keep the forward and back; `_tcbMoveUpOrDown` reads `Twos move up` / `Ones sashay
   down` as `shift` (a sashay noted `sashay`); `_tcbCouplePassThrough` reads
   `Ones pass through across (1R)` as a `pass_through` by the ones, only when
   the code names the subject's own couple or role; `_tcbNumberedCorner` reads

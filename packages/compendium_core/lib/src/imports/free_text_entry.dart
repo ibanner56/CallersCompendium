@@ -1123,9 +1123,11 @@ final RegExp _closingStop = RegExp(r'\s*[.!]$');
 /// A forward and back as the app displays one (taxonomy v39): a formation's
 /// words, then `forward & back` (or `forward and back`, or [dialect]'s name
 /// for the move), or `forward` alone when the dancers do not come back. Read
-/// only by the free-text entry, so the shared import grammar is unchanged (an
-/// importer that reads its lines as typed text, as Dance Organiser's does,
-/// reads them too). The Caller's Box writes them its own
+/// by the free-text entry (an importer that reads its lines as typed text, as
+/// Dance Organiser's does, reads them too), and, for one side of a meanwhile
+/// or `while` line that every importer reads, through
+/// [displayedForwardAndBackSide]; a line of its own in an import is otherwise
+/// read by the shared grammar alone. The Caller's Box writes them its own
 /// way (`In lines of three, go forward and back`), which its front end reads
 /// (`_tcbGroupForwardAndBack`), and long lines going forward and back the
 /// shared grammar already reads. The figure is returned under the id it would be stored with, so a

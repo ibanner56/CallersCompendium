@@ -2651,8 +2651,10 @@ final RegExp _triangleRightLeftThroughRe = RegExp(
 ///
 /// Left custom on purpose: a phrase [_tcbCustomFormationRe] does not list
 /// (`In a ring of 6`, `Partners go forward`), so a line that is not a forward
-/// and back is not read as one, and every `… while …` line, which only
-/// [modifierFromWhile] reads (it reads this figure as the core of one).
+/// and back is not read as one, and every `… while …` line as a whole, which
+/// [modifierFromWhile] and the meanwhile readers split. Each side they split
+/// off is read here too ([forwardAndBackSideFrontEnd], [parseMeanwhileSide]),
+/// whatever front end read the line.
 FigureMatch? _tcbGroupForwardAndBack(String scrubbed) {
   final m = _tcbGroupForwardAndBackRe.firstMatch(scrubbed.trim());
   if (m == null) return null;

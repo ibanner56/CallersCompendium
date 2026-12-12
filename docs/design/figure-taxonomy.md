@@ -2986,7 +2986,16 @@ If the amended change needs that pass to re-run, it needs a marker of its own.
       formation typed with a digit or without its `in` (`lines of 4`, `lines at
       sides`) is that formation. Not before `forward` alone, which ends too
       many other lines. Dance Organiser's importer reads its sentences through
-      the same entry, so it reads them too. A typed `ring of six` is the
+      the same entry, so it reads them too. One side of a meanwhile (`A || B`,
+      `A while B`) or of a `while` modifier is read the same way, in every
+      importer as in typed text (`parseMeanwhileSide`, the maintainer's ask
+      after #2889, 2026-12-12, recorded in the description of the PR that
+      adds it): a side left custom text by its front end is tried with both
+      the typed-line reading and the Caller's Box reading, and kept only if
+      either reads it as a forward and back (`Ones forward and back while twos
+      balance`; `Gentlespoons star promenade … while …` stays custom, as the
+      ContraDB front end leaves it). A forward and back core with a `roll
+      away` or `give and take` after `while` is a modifier, as before. A typed `ring of six` is the
       `custom` formation, while the Caller's Box's `In a ring of six` keeps
       `inARing` with its note: two forms of one shape, the agent's call (the
       import keeps its searchable formation; the typed line has no note to keep
