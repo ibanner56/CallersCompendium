@@ -2902,8 +2902,8 @@ If the amended change needs that pass to re-run, it needs a marker of its own.
         default, or true for a box circulate's `balance`) for every
         `ParamKind.flag`, and only for flags (the implementer's call: other
         kinds can mean something other than one fixed value when left out,
-        such as a chain's hand). The app's Advanced search offers no flag to
-        pick yet.
+        such as a chain's hand). The app's Advanced search offers each flag
+        as "Any …", "Yes" or "No" (`advancedFigureFlagOffered`).
       - New `where` (`ParamKind.choice`: `across`, `along`, `diagonally`;
         default `unspecified`, decision 4). It is a `choice`, not a `direction`,
         because `diagonally` is not in `ParamVocab.directions`. The template is
