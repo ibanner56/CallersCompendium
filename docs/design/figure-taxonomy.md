@@ -2987,8 +2987,11 @@ If the amended change needs that pass to re-run, it needs a marker of its own.
       sides`) is that formation. Not before `forward` alone, which ends too
       many other lines. Dance Organiser's importer reads its sentences through
       the same entry, so it reads them too. One side of a meanwhile (`A || B`,
-      `A while B`) or of a `while` modifier is read the same way, in every
-      importer as in typed text (`parseMeanwhileSide`, the maintainer's ask
+      `A while B`) or of a `while` modifier is read the same way, wherever a
+      contra front end splits one (ContraDB's `while`, the Caller's Box `||` and
+      `while` modifier, typed text, and Re-check of a stored side; the ECD
+      reader splits its own lines and is unchanged), with the Caller's Box
+      reading of a group going `forward` alone too (`parseMeanwhileSide`, the maintainer's ask
       after #2889, 2026-12-12, recorded in the description of the PR that
       adds it): a side left custom text by its front end is tried with both
       the typed-line reading and the Caller's Box reading, and kept only if

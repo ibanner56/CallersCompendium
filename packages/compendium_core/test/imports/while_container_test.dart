@@ -164,6 +164,27 @@ void main() {
       }
     });
 
+    test('Re-check upgrades a side stored before as custom text', () {
+      Figure gap(String text) => Figure(
+        move: 'custom',
+        params: {'text': text},
+        customOrigin: CustomOrigin.importGap,
+      );
+      // Words only the typed-line reading takes, so a side's own line read
+      // by the import fan-out would leave them custom.
+      final meanwhile = Figure.meanwhile(
+        figures: [
+          gap('Lines of eight forward and back'),
+          testFigure(move: 'swing', params: const {'who': 'partners'}),
+        ],
+        beats: 8,
+      );
+      final upgraded = reparseImportGapFigures([meanwhile]).figures.single;
+      expect(upgraded.subFigures.first.move, 'forward_and_back');
+      expect(upgraded.subFigures.first.params, fab('lines of eight'));
+      expect(upgraded.subFigures.last.move, 'swing');
+    });
+
     test('a side is read only as a forward and back, not as whatever else '
         'the extra readings would take', () {
       // ContraDB's `star promenade` names the centre role, so its front end

@@ -136,8 +136,9 @@ final RegExp _whileConnective = whileConnective;
 /// ## Fidelity rules (mirrors the CallersBox `||` fan-out in
 /// `callersbox_figure_dialect.dart`)
 /// - **Prefer-custom.** Each side is parsed via the SAME [parseFigureLine] +
-///   [contraDbHtmlFigureFrontEnd] used for the whole line, so a side that
-///   fails to structure becomes its own custom sub-figure (already
+///   [contraDbHtmlFigureFrontEnd] used for the whole line, then, if that
+///   leaves it custom, as a forward and back ([parseMeanwhileSide], #2808), so
+///   a side that fails to structure becomes its own custom sub-figure (already
 ///   scrubbed/sanitised — #444/#611 parity is automatic, since
 ///   [parseFigureLine] always scrubs first) rather than collapsing the whole
 ///   line back to one whole-line custom figure.

@@ -1142,8 +1142,10 @@ final RegExp _closingStop = RegExp(r'\s*[.!]$');
 /// `forward` alone, which ends too many lines that are not a forward and back.
 /// The words are stored as read, role words as their tokens (the caller reads
 /// the dialect's role words first), with the first letter lowercased as the
-/// app shows a formation. Every reading before this one in
-/// [parseFreeTextFigureEntry] has missed the line by the time it runs.
+/// app shows a formation. In [parseFreeTextFigureEntry], every reading
+/// before this one has missed the line by the time it runs; for a meanwhile
+/// side ([displayedForwardAndBackSide]), the side's own front end and the
+/// Caller's Box reading have.
 Figure? _displayedForwardAndBack(
   String text,
   int beats,

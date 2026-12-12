@@ -1237,8 +1237,9 @@ final RegExp _numberedRoleRe = RegExp(r'^(?:prev|next)Role([12])s$');
 ///
 /// Fidelity rules for a successful fan-out:
 /// - **Prefer-custom (locked #572 behaviour).** Each side is parsed via the
-///   SAME per-side [parseFigureLine]/[frontEnd] used everywhere else, so a
-///   side that fails to structure becomes its own custom sub-figure (already
+///   SAME per-side [parseFigureLine]/[frontEnd] used everywhere else, then,
+///   if that leaves it custom, as a forward and back ([parseMeanwhileSide],
+///   #2808), so a side that fails to structure becomes its own custom sub-figure (already
 ///   scrubbed/sanitised — parity with #444/#611 is automatic, since
 ///   [parseFigureLine] always scrubs first) — it is kept inside the
 ///   container, never collapsed back to one whole-line custom.

@@ -84,6 +84,21 @@ Figure? parseMeanwhileSide(
     frontEnd: frontEnd,
   );
   if (read == null || !read.isCustom) return read;
+  return forwardAndBackSide(side, taxonomy: taxonomy, scrub: scrub) ?? read;
+}
+
+/// [side], one side of a meanwhile or a part of a `while` modifier, as a
+/// forward and back the way a line of its own reads one (#2808): by the
+/// Caller's Box reading ([forwardAndBackSideFrontEnd]), then the typed-line
+/// reading ([displayedForwardAndBackSide]). Null when neither reads it as a
+/// `forward_and_back` or `long_lines`, whatever else either would make of it.
+/// [parseMeanwhileSide] tries it on a side its front end left custom, and
+/// Re-check (`reparseImportGapFigures`) on a stored custom side.
+Figure? forwardAndBackSide(
+  String side, {
+  required Taxonomy? taxonomy,
+  String Function(String)? scrub,
+}) {
   bool isForwardAndBack(Figure? f) =>
       f != null &&
       !f.isCustom &&
@@ -101,11 +116,11 @@ Figure? parseMeanwhileSide(
   } catch (_) {
     // The scrub's failure is [parseFigureLine]'s to report: it already read
     // the side as custom text.
-    return read;
+    return null;
   }
   final typed = displayedForwardAndBackSide(
     scrubbed,
     taxonomy ?? contraTaxonomy,
   );
-  return isForwardAndBack(typed) ? typed : read;
+  return isForwardAndBack(typed) ? typed : null;
 }

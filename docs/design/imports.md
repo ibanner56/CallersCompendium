@@ -2622,7 +2622,8 @@ encrypted case is the first with one bit of its masked encoding key (offset
   (`imports/callersbox_figure_dialect.dart`) splits the line on a top-level
   `||` (bracket-depth aware, mirroring the existing `;`-compound splitter),
   parses each side independently through the normal per-side `parseFigureLine`
-  front-end, and builds the container with the line's single combined beat
+  front-end (then, for a side left custom, as a forward and back:
+  `parseMeanwhileSide`, #2808), and builds the container with the line's single combined beat
   count. `parseFigureLines` calls it before falling back to the pre-#591
   whole-custom behaviour.
 - **ContraDB `while`/`whiles`:** `parseContraDbFigureLine`
@@ -2781,11 +2782,17 @@ Which is which, derived from the code rather than from memory:
   `inARing` reading and note (the agent's call: a listed formation is more
   than words, and figures imported before v41 are not migrated). The
   give-and-take and meltdown-setup folds in `callersbox_adapter.dart` read a
-  role's `go forward` in either form. One side of a meanwhile or `while` line
-  is read by this reader too, and by the typed-line reading, whichever front
-  end split it (`parseMeanwhileSide` in `while_container.dart`, after #2889),
-  so `Ones forward and back while twos balance` and `Lines of eight forward and
-  back || partners swing` keep the forward and back; `_tcbMoveUpOrDown` reads `Twos move up` / `Ones sashay
+  role's `go forward` in either form. A side of a meanwhile, or a part of a
+  `while` modifier, that its front end leaves custom is read by this reader
+  too, and by the typed-line reading, whichever contra front end split it
+  (`parseMeanwhileSide` in `while_container.dart`, after #2889), and Re-check
+  reads a stored side the same way. So `Lines of eight forward and back ||
+  partners swing` keeps the forward and back in a Caller's Box import, and
+  `Ones forward and back while twos balance` does in a ContraDB import or
+  typed (a Caller's Box `while` line is read only as a modifier, so that one
+  stays custom there). This reader takes a group going `forward` alone (`Women
+  go forward while men go back`) on any such side, as on a Caller's Box line
+  of its own, though the typed-line reading does not; `_tcbMoveUpOrDown` reads `Twos move up` / `Ones sashay
   down` as `shift` (a sashay noted `sashay`); `_tcbCouplePassThrough` reads
   `Ones pass through across (1R)` as a `pass_through` by the ones, only when
   the code names the subject's own couple or role; `_tcbNumberedCorner` reads
