@@ -12,7 +12,7 @@ void main() {
   final today = DateTime(2026, 11, 23);
   final context = SavedSearchContext(today: today, taxonomy: taxonomy);
 
-  bool resolves(String moveId, String param, String value) {
+  bool resolves(String moveId, String param, Object value) {
     final state = CollectionPanelState();
     state.advanced.children.add(
       BuilderFigure(move: moveId, params: {param: value}),
@@ -27,6 +27,7 @@ void main() {
     final disagreements = <String>[];
     var offeredCount = 0;
     var withheldCount = 0;
+    var flagCount = 0;
     for (final moveId in ids) {
       final move = taxonomy.resolve(moveId);
       if (move == null) continue;
@@ -35,12 +36,18 @@ void main() {
         final offered = listed == null
             ? const <String>{}
             : figureParamSelectableChoices(listed).toSet();
-        final candidates = {
+        final flag = advancedFigureFlagOffered(taxonomy, moveId, param);
+        if (flag) flagCount++;
+        final candidates = <Object>{
           ...?figureParamChoices(spec),
           ParamVocab.unspecified,
+          true,
+          false,
         };
         for (final value in candidates) {
-          final panel = offered.contains(value);
+          // A flag's dropdown offers yes and no, stored as bools; every
+          // other dropdown offers strings.
+          final panel = value is bool ? flag : offered.contains(value);
           panel ? offeredCount++ : withheldCount++;
           if (panel != resolves(moveId, param, value)) {
             disagreements.add(
@@ -56,6 +63,14 @@ void main() {
     // audit found.
     expect(offeredCount, greaterThan(100));
     expect(withheldCount, greaterThan(10));
+    expect(flagCount, greaterThan(5));
+    expect(resolves('roll_away', 'halfSashay', false), isTrue);
+    // A figure 8 never stores `double: false`, but a search for it still
+    // finds the figures that leave it out (an unset flag reads as its
+    // default, `unsetFlagReading`), so a flag skips `neverStoresParamValue`.
+    expect(resolves('figure_8', figure8DoubleParam, false), isTrue);
+    expect(resolves('roll_away', 'halfSashay', 'false'), isFalse);
+    expect(resolves('pass_through', 'passType', true), isFalse);
     expect(resolves('pass_through', 'passType', 'by'), isFalse);
     expect(resolves('forward_and_back', 'formation', 'longLines'), isFalse);
     expect(
