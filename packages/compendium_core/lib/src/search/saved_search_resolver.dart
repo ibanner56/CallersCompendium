@@ -3,6 +3,7 @@ import '../model/enums.dart' show CustomFieldType;
 import '../storage/calling_history_scope.dart' show CallingHistoryTracking;
 import '../sync/sync_record_kind.dart';
 import '../taxonomy/figure_param_domain.dart';
+import '../taxonomy/param_types.dart' show ParamKind;
 import '../taxonomy/taxonomy.dart';
 import '../taxonomy/user_figure_use.dart'
     show userFigureReferenceKeys, userFigureRefKey;
@@ -347,6 +348,20 @@ void _figure(
     if (userFigureReferenceKeys.contains(e.key)) continue;
     if (move == null) continue;
     final spec = move.params[e.key];
+    // A flag is searched yes or no (the panel's `advancedFigureFlagOffered`).
+    if (spec?.kind == ParamKind.flag &&
+        !pinned.containsKey(e.key) &&
+        !c.taxonomy.isParamNamedById(moveId!, e.key)) {
+      if (value is! bool) {
+        out.add(
+          MissingReference(
+            MissingReferenceKind.figureParam,
+            '${move.id}.${e.key}=$value',
+          ),
+        );
+      }
+      continue;
+    }
     final domain =
         spec == null ||
             pinned.containsKey(e.key) ||
