@@ -133,6 +133,15 @@ the app could save it, reads `an unstated amount of figure 8` and asks you to
 choose the amount; nothing is filled in for you. Your own figures and the per-figure defaults in Settings
 don't offer "other", because they have no amount to go with it.
 
+A **forward and back** names its formation: long lines, lines of three to
+six, squares, couples, head or side couples, a ring, or lines at the heads or
+sides. For any other, choose **custom** and type it in the **formation or
+dancers** field that appears: the formation (`lines of eight`, `two rings`) or
+the dancers who go (`ones`, `robins`). The figure then reads with your words in
+the formation's place, as in `lines of eight forward & back`. Typing a line such
+as `ones forward and back` fills this in for you. The per-figure defaults in
+Settings don't offer "custom", because they have no words to go with it.
+
 **Pass by** and **pass through** are one figure under two names, and both are
 in the move list. Each says who passes, in which direction, by which shoulder,
 and its beats; **Pass type** under **More options** switches between the two.
@@ -149,7 +158,9 @@ only when everyone balances, and then offers no hand, except in a star:
 `everyone balance in a star` can say which hand. Choosing a subject clears the
 shape. A shape or hand the figure already states, from an import or an
 earlier version of the app, is always shown, so you can change or clear it.
-The same applies to a balance's defaults in Settings. **Balance the ring** is
+The same applies to a balance's defaults in Settings, which don't offer
+"custom", as for a forward and back. A custom shape needs its words before the
+dance saves. **Balance the ring** is
 the same figure as a balance of everyone in a ring with no hand, and stays
 in the move list under its own name.
 

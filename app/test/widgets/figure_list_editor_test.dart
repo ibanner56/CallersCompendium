@@ -1330,6 +1330,52 @@ void main() {
     });
   });
 
+  group('a custom forward and back formation (#2808, taxonomy v41)', () {
+    testWidgets('its words show only while the formation is custom', (
+      tester,
+    ) async {
+      final drafts = <FigureDraft>[
+        FigureDraft.fromFigure(Figure(move: 'long_lines')),
+      ];
+      await _pump(tester, drafts);
+      await _openFigure(tester, 0);
+      const words = ValueKey('figure-0-formationText');
+
+      // A listed formation: no words field.
+      expect(find.byKey(words), findsNothing);
+
+      // Picking custom moves a long lines to forward and back, and shows the
+      // field, labelled, with nothing stored until words are typed.
+      await _selectDropdownOption(tester, 'figure-0-formation', 'custom');
+      expect(drafts.single.move, 'forward_and_back');
+      expect(drafts.single.params['formation'], 'custom');
+      expect(find.byKey(words), findsOneWidget);
+      expect(find.text('formation or dancers'), findsOneWidget);
+      expect(drafts.single.params.containsKey('formationText'), isFalse);
+
+      await tester.enterText(find.byKey(words), 'lines of eight');
+      await tester.pumpAndSettle();
+      expect(drafts.single.params['formationText'], 'lines of eight');
+      expect(
+        drafts.single.toFigure()!.params['formationText'],
+        'lines of eight',
+      );
+
+      // Blanking the words stores none.
+      await tester.enterText(find.byKey(words), '  ');
+      await tester.pumpAndSettle();
+      expect(drafts.single.params.containsKey('formationText'), isFalse);
+
+      // A listed formation again: the field goes and the words with it.
+      await tester.enterText(find.byKey(words), 'ring of six');
+      await tester.pumpAndSettle();
+      await _selectDropdownOption(tester, 'figure-0-formation', 'in a ring');
+      expect(find.byKey(words), findsNothing);
+      expect(drafts.single.params['formation'], 'inARing');
+      expect(drafts.single.params.containsKey('formationText'), isFalse);
+    });
+  });
+
   group('fraction amount (#2120, taxonomy v39)', () {
     testWidgets('the amount shows only for other, which seeds and keeps one', (
       tester,
@@ -1502,6 +1548,10 @@ void main() {
       await _selectDropdownOption(tester, 'figure-0-formation', 'custom');
       expect(field('hand'), findsNothing);
       expect(field('formationText'), findsOneWidget);
+      // Its own label: forward and back's "formation or dancers" (#2808)
+      // names dancers, which a balance's shape does not.
+      expect(find.text('formation text'), findsOneWidget);
+      expect(find.text('formation or dancers'), findsNothing);
       await tester.enterText(field('formationText'), 'wave of two');
       await tester.pumpAndSettle();
       expect(drafts.single.params['formation'], 'custom');

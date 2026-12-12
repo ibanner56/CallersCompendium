@@ -407,6 +407,55 @@ void main() {
       expect(renderer.render(f, canonical), 'everyone balance wave of two');
     });
 
+    test('a custom shape shows its role words in the dialect, as a forward '
+        'and back does (#2808)', () {
+      final f = balance({
+        'who': 'everyone',
+        'formation': 'custom',
+        'formationText': 'role2s',
+      });
+      expect(
+        renderer.render(f, Dialect.larksRobins),
+        'everyone balance robins',
+      );
+      expect(
+        renderer.render(
+          testFigure(
+            move: 'forward_and_back',
+            params: {'formation': 'custom', 'formationText': 'role2s'},
+          ),
+          Dialect.larksRobins,
+        ),
+        startsWith('robins '),
+      );
+    });
+
+    test('a custom shape with no words holds back the save, as a forward '
+        'and back does (#2808)', () {
+      expect(
+        tax.unstatedRequiredParams(
+          balance({'who': 'everyone', 'formation': 'custom'}),
+        ),
+        contains(balanceFormationTextParam),
+      );
+      expect(
+        tax.unstatedRequiredParams(
+          balance({
+            'who': 'everyone',
+            'formation': 'custom',
+            'formationText': 'a triangle',
+          }),
+        ),
+        isNot(contains(balanceFormationTextParam)),
+      );
+      expect(
+        ecdTaxonomy.unstatedRequiredParams(
+          testFigure(move: 'ecd_balance', params: {'formation': 'custom'}),
+        ),
+        contains(balanceFormationTextParam),
+      );
+    });
+
     test('a custom shape with no words reads as none', () {
       expect(
         renderer.renderCanonical(

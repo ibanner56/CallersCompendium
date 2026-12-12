@@ -37,6 +37,8 @@ void main() {
         ..remove(fractionAmountParam) // seeded only with `other` (#2120)
         ..remove(figure8DoubleParam) // stored only while true
         ..remove(roryTwoPlacesParam) // stored only while stated (v40)
+        // stored only while a `custom` formation states words (v41)
+        ..remove(forwardAndBackFormationTextParam)
         // A roll away's where, stored only while stated (v41, #2736).
         ..removeWhere((k, _) => id == 'roll_away' && k == 'where');
       if (id == 'balance') {

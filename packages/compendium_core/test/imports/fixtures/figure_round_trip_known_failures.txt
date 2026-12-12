@@ -26,3 +26,24 @@ Leads/Follows	down_the_hall	{"ender":"bendTheLine"}	down the hall and bend the l
 Leads/Follows	up_the_hall	{"ender":"bendTheLine"}	up the hall and bend the line
 Leads/Follows	slice	{"return":"none"}	slice left
 Leads/Follows	figure_8	{"where":"none"}	ones half figure 8
+# A balance's custom shape (taxonomy v41, #2809), in words the line reader
+# reads only as the shapes it lists; added by hand by the PR that gave
+# a balance its shape, which states the decision.
+Canonical	balance	{"formation":"custom","formationText":"lines of eight"}	neighbor balance lines of eight
+Canonical	balance	{"formation":"custom","formationText":"diagonal lines of four"}	neighbor balance diagonal lines of four
+Canonical	balance	{"formation":"custom","formationText":"a ring of six"}	neighbor balance a ring of six
+Canonical	balance	{"formation":"custom","formationText":"two concentric circles"}	neighbor balance two concentric circles
+Canonical	balance	{"formation":"custom","formationText":"ones"}	neighbor balance ones
+Canonical	balance	{"formation":"custom","formationText":"role2s"}	neighbor balance role2s
+Larks/Robins	balance	{"formation":"custom","formationText":"lines of eight"}	neighbor balance lines of eight
+Larks/Robins	balance	{"formation":"custom","formationText":"diagonal lines of four"}	neighbor balance diagonal lines of four
+Larks/Robins	balance	{"formation":"custom","formationText":"a ring of six"}	neighbor balance a ring of six
+Larks/Robins	balance	{"formation":"custom","formationText":"two concentric circles"}	neighbor balance two concentric circles
+Larks/Robins	balance	{"formation":"custom","formationText":"ones"}	neighbor balance ones
+Larks/Robins	balance	{"formation":"custom","formationText":"role2s"}	neighbor balance robins
+Leads/Follows	balance	{"formation":"custom","formationText":"lines of eight"}	neighbor balance lines of eight
+Leads/Follows	balance	{"formation":"custom","formationText":"diagonal lines of four"}	neighbor balance diagonal lines of four
+Leads/Follows	balance	{"formation":"custom","formationText":"a ring of six"}	neighbor balance a ring of six
+Leads/Follows	balance	{"formation":"custom","formationText":"two concentric circles"}	neighbor balance two concentric circles
+Leads/Follows	balance	{"formation":"custom","formationText":"ones"}	neighbor balance ones
+Leads/Follows	balance	{"formation":"custom","formationText":"role2s"}	neighbor balance follows

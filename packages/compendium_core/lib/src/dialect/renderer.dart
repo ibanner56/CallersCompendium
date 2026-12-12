@@ -1566,7 +1566,14 @@ class FigureRenderer {
       // a `custom` one as its own words.
       if (name == balanceFormationParam &&
           (def.id == 'balance' || def.id == 'ecd_balance')) {
-        slots[name] = balanceFormationWords(params);
+        slots[name] = _balanceShapeWords(params, dialect);
+        continue;
+      }
+      // A `custom` formation reads its sibling words (#2808).
+      if (name == 'formation' &&
+          params[name] == forwardAndBackCustomFormation &&
+          def.params.containsKey(forwardAndBackFormationTextParam)) {
+        slots[name] = _customFormationWords(params, dialect);
         continue;
       }
       // A fraction reads its sibling amount while it is `other` (#2120).
@@ -3080,6 +3087,33 @@ class FigureRenderer {
     'fifthPartners': 'fifth partner',
   };
 
+  /// The words a forward and back's `custom` formation (taxonomy v41, #2808)
+  /// shows in the formation's place, on one line, as a text param renders,
+  /// with its role tokens in [dialect]'s words as a custom figure's text has
+  /// them ([renderFreeText]: the Caller's Box importer stores `role2s` for
+  /// its `Women`); empty when it states none, so the line is the move alone
+  /// rather than the word "custom".
+  String _customFormationWords(Map<String, Object?> params, Dialect dialect) {
+    final words = statedFormationText(params);
+    if (words == null) return '';
+    return renderFreeText(
+      sanitizeImportedText(
+        words.replaceAll(_lineBreaks, ' '),
+        allowLineBreaks: false,
+      ),
+      dialect,
+    );
+  }
+
+  /// A balance's shape (contra v41, ECD v2; #2809) as [balanceFormationWords]
+  /// words it, except that a `custom` shape's words are shown as a forward and
+  /// back's are ([_customFormationWords]): on one line, with their role tokens
+  /// in [dialect]'s words.
+  String _balanceShapeWords(Map<String, Object?> params, Dialect dialect) =>
+      params[balanceFormationParam] == balanceFormationCustom
+      ? _customFormationWords(params, dialect)
+      : balanceFormationWords(params);
+
   /// The display base renderer for [figure], whose move resolves to [def].
   ///
   /// `long_lines` takes none although `forward_and_back`, its target since
@@ -3139,15 +3173,19 @@ class FigureRenderer {
     // for the move replaces "forward & back"; "forward" alone is a direction
     // word, not the move's name, and is never substituted.
     'forward_and_back': (r, def, params, dialect, verbose, decimals) {
-      final formation = r._renderValue(
-        'formation',
-        params['formation'],
-        def.params['formation'],
-        dialect,
-        verbose,
-        decimals,
-        false,
-      );
+      // A `custom` formation (taxonomy v41, #2808) reads its words in the
+      // formation's place: "lines of eight forward & back".
+      final formation = params['formation'] == forwardAndBackCustomFormation
+          ? r._customFormationWords(params, dialect)
+          : r._renderValue(
+              'formation',
+              params['formation'],
+              def.params['formation'],
+              dialect,
+              verbose,
+              decimals,
+              false,
+            );
       final move = params['goBack'] == false
           ? 'forward'
           : r._renderMoveName(
@@ -3219,7 +3257,7 @@ class FigureRenderer {
         'who': r._subjectWho(params, dialect),
         'move': r._renderMoveName(def.id, def.displayName, params, dialect),
         'hand': _isUnspecified(hand) ? '' : _displayScalar(hand),
-        'formation': balanceFormationWords(params),
+        'formation': r._balanceShapeWords(params, dialect),
       }, '{who} {move}[ {hand} hand][ {formation}]');
     },
     // Give-and-take's `give` flag changes the spoken move name. The canonical

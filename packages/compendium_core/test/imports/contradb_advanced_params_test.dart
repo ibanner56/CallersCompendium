@@ -185,7 +185,8 @@ void main() {
         // The alias pins it to long lines, the only formation ContraDB has
         // (taxonomy v39); any other is a `forward_and_back`, which ContraDB
         // does not define.
-        'long_lines': ['formation'],
+        // Nor words for a `custom` formation (taxonomy v41, #2808).
+        'long_lines': ['formation', 'formationText'],
         'mad_robin': ['direction', 'whom'],
         // One figure since taxonomy v40. ContraDB keeps pass by and pass
         // through apart, each with the params it had: the figure name says

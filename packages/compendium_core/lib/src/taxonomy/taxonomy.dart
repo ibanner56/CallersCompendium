@@ -253,13 +253,23 @@ class Taxonomy {
   /// The [ParamSpec.requiredOnEntry] params [figure] leaves unstated, in the
   /// move's param order: those its effective value holds as
   /// [ParamVocab.unspecified]. Empty for an unknown move.
+  ///
+  /// A forward and back's [forwardAndBackFormationTextParam] is one too while
+  /// its formation is `custom` and it states no words (taxonomy v41, #2808):
+  /// with none it would show as the bare move, which reads as long lines.
+  /// Unlike a fraction of `other`, which is seeded its amount when picked,
+  /// `custom` seeds no words, so the dance editor holds back the save of any
+  /// figure, entered new or not, until they are typed.
   List<String> unstatedRequiredParams(Figure figure) {
     final def = resolve(figure.move);
     if (def == null) return const [];
     final effective = effectiveParams(figure);
     return [
       for (final MapEntry(:key, :value) in def.params.entries)
-        if (value.requiredOnEntry && effective[key] == ParamVocab.unspecified)
+        if (value.requiredOnEntry && effective[key] == ParamVocab.unspecified ||
+            key == forwardAndBackFormationTextParam &&
+                effective['formation'] == forwardAndBackCustomFormation &&
+                statedFormationText(effective) == null)
           key,
     ];
   }
@@ -273,8 +283,9 @@ class Taxonomy {
   /// eight's `crosses` and `casts` (ECD v2) unless they name dancers on a
   /// double figure eight, an ECD destination's `destinationOf` or
   /// `destinationText` (ECD v2, #2860) unless its `placeOf` or `custom`
-  /// destination states it, and a balance's unstated shape (v41,
-  /// [_dropUnstatedBalanceParams]). None is an entry
+  /// destination states it, a forward and back's `formationText` (v41)
+  /// unless a `custom` formation states words, and a balance's unstated
+  /// shape (v41, [_dropUnstatedBalanceParams]). None is an entry
   /// default, so a figure that states none stores no such key, and a peer on
   /// an older taxonomy (whose `validateFigure` rejects a param it does not
   /// know) only ever meets one on a figure that states it. Every path that fills a figure's params from
@@ -293,6 +304,9 @@ class Taxonomy {
     }
     if (moveId == 'roll_away' && params['where'] == ParamVocab.unspecified) {
       params.remove('where');
+    }
+    if (statedFormationText(params) == null) {
+      params.remove(forwardAndBackFormationTextParam);
     }
     if (moveId == ecdFigureEightMoveId) {
       // Only a double figure eight says who crosses and who casts.

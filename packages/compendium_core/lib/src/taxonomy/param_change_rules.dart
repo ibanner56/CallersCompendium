@@ -42,6 +42,9 @@ void seedChainHand(String moveId, Map<String, Object?> params) {
 ///   ([figure8DoubleParam]).
 /// - **a Rory O'More's `twoPlaces`** (v40) is stored only while it names
 ///   dancers: clearing it removes the key ([roryTwoPlacesParam]).
+/// - **a forward and back's `formationText`** (v41) is stored only while a
+///   `custom` formation states words: blanking it, or changing the formation
+///   to a named one, removes the key ([forwardAndBackFormationTextParam]).
 /// - **an ECD figure eight's `crosses` and `casts`** (ECD v2, #2863) are
 ///   stored only while they name dancers: clearing one removes the key, and
 ///   turning `double` off sets both back to unspecified, which removes them
@@ -107,6 +110,10 @@ String applyParamChange(
       (value == null || value == ParamVocab.unspecified)) {
     // Stored only while stated (see [roryTwoPlacesParam]); no beats rule.
     params.remove(key);
+    return move;
+  }
+  // Stored only while a `custom` formation states words; no beats rule.
+  if (applyFormationTextChange(params: params, key: key, value: value)) {
     return move;
   }
   if (applyFigureEightStartChange(
@@ -264,6 +271,38 @@ bool applyFractionAmountChange(
     params.remove(fractionAmountParam);
     params.addAll(normalized);
     return true;
+  }
+  return false;
+}
+
+/// Applies a change of [key] to [value] in [params] under the rule for a
+/// forward and back's words (#2808, taxonomy v41): its
+/// [forwardAndBackFormationTextParam] is stored only while the formation is
+/// `custom` and the words are not blank, so blanking them removes the key, and
+/// a change of formation to a named one removes it too.
+///
+/// Returns true when [key] is the words, which this has set or removed; false
+/// for any other key, which the caller still sets (a change of `formation`
+/// included: this only removes the words it leaves behind). Shared by
+/// [applyParamChange] and the meanwhile side editor, which sets a side's
+/// params without it.
+bool applyFormationTextChange({
+  required Map<String, Object?> params,
+  required String key,
+  required Object? value,
+}) {
+  if (key == forwardAndBackFormationTextParam) {
+    if (value is String &&
+        value.trim().isNotEmpty &&
+        params['formation'] == forwardAndBackCustomFormation) {
+      params[key] = value;
+    } else {
+      params.remove(key);
+    }
+    return true;
+  }
+  if (key == 'formation' && value != forwardAndBackCustomFormation) {
+    params.remove(forwardAndBackFormationTextParam);
   }
   return false;
 }
