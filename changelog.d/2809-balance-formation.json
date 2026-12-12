@@ -16,5 +16,10 @@
       "Contra taxonomy v41: `balance` gains `formation` and `formationText`; `balance_the_ring` becomes a listed alias of `balance` pinned to `who: everyone, formation: ring, hand: unspecified`. ECD taxonomy v2: `ecd_balance` gains the same params; `ecd_balance_ring` becomes a listed alias pinned to `who: [everyone], formation: ring` and an unstated `hand` and `where`.",
       "An inverse-pair alias may pin more than one param."
     ]
+  },
+  "rubric": {
+    "changed": [
+      "A `balance` that states a `formation` (core's contra taxonomy v41) is deferred rather than danced as a plain balance. `balance_the_ring`, now an alias of `balance`, still builds its own operation while the figure holds every pin of the alias, and a `balance` that states every pin of `balance_the_ring` (or leaves one at `balance`'s default) is read as one."
+    ]
   }
 }

@@ -176,58 +176,74 @@ and produces no Android artifact.
      literals in those files, while the release workflow requires the pubspec
      core to match the tag; together that makes the static hints match the
      latest release after the tag lands.
-2. **Prepare the core version, then compile the pending fragments** so the
+2. **Prepare the package versions, then compile the pending fragments** so the
    release has real notes
    (this is what the draft's body is generated from — see
    [CHANGELOG-driven release notes](#changelog-driven-release-notes)). Normal
    PRs add independent `changelog.d/<id>.json` files; only release preparation
-   updates the two committed historical changelogs. First validate the inventory:
+   updates the committed historical changelogs: the app's, and one for each
+   versioned package — `compendium_core` (`packages/compendium_core`, the
+   fragments' `core` audience), `compendium_rubric`
+   (`packages/compendium_rubric`, `rubric`) and the Athenaeum server (`server`,
+   `server`). First validate the inventory:
 
    ```sh
    python3 tools/release/compile_changelog_fragments.py --check
    ```
 
-   The fragment inventory is the trigger for a core bump, not a diff against
-   the previous tag. Confirm every user-visible core outcome
+   The fragment inventory is the trigger for a package bump, not a diff against
+   the previous tag. Confirm every user-visible package outcome
    (`user_visible: true`) has the corresponding `app` entry in the same
-   fragment, then inspect the core entries before compiling:
+   fragment, then inspect the package entries before compiling:
 
    ```sh
    find changelog.d -name '*.json' -print
    ```
 
-   If no fragment has a `core` object, do not touch the core pubspec or core
-   CHANGELOG; the compiler fails a core pubspec version that has no section in
-   the core CHANGELOG while no core entry is pending. If core entries exist, ask
-   the maintainer for a new core version, showing the current value for
-   context:
+   The server has one more trigger: if `kCompendiumSchemaVersion` changed since
+   the previous tag, the server built from this tag accepts the new schema's
+   wire fields and must be recorded as a new server version. If no pending
+   fragment already records that schema range under `server`, add one
+   release-prep fragment, `changelog.d/release-X-Y-Z-server.json` (a fragment
+   id has no dots; `user_visible: false`, `server.changed` only), giving the
+   range and the wire fields and record kinds the generated sync allow-list now
+   accepts.
+
+   For each package, if no fragment has its audience object, do not touch that
+   package's pubspec or CHANGELOG; the compiler fails a package pubspec version
+   that has no section in the package's CHANGELOG while no entry for it is
+   pending. If a package has entries, ask the maintainer for its new version,
+   showing the current value for context:
 
    ```sh
-   grep '^version:' packages/compendium_core/pubspec.yaml
+   grep '^version:' packages/compendium_core/pubspec.yaml packages/compendium_rubric/pubspec.yaml server/pubspec.yaml
    ```
 
-   Set `packages/compendium_core/pubspec.yaml` to that bare `X.Y.Z`, then pass
-   the same value as `--core-version`. It must be a new core version with no
-   existing section in the core CHANGELOG; unlike the app's shared beta/stable
-   section, each core bump gets its own heading. The compiler rejects an
-   existing core target rather than silently appending to a released section.
+   Set that package's `pubspec.yaml` to that bare `X.Y.Z`, then pass the same
+   value as `--core-version`, `--rubric-version` or `--server-version`. It must
+   be a new version with no existing section in the package's CHANGELOG; unlike
+   the app's shared beta/stable section, each package bump gets its own
+   heading. The compiler rejects an existing target rather than silently
+   appending to a released section.
 
-   **A core entry never replaces an app entry.** `app/CHANGELOG.md` is the only
-   CHANGELOG consumed to generate the published release notes. If a change
-   recorded in a fragment's `core` object changes behavior visible to an app
-   user, the same fragment must also have an `app` entry. The core entry records
-   the core package version; the app entry tells users what changed. This belongs
-   in the behavioral-change PR, not in a release-prep diff where the context may
-   no longer be recoverable.
+   **A package entry never replaces an app entry.** `app/CHANGELOG.md` is the
+   only CHANGELOG consumed to generate the published release notes. If a change
+   recorded in a fragment's `core`, `rubric` or `server` object changes behavior
+   visible to an app user, the same fragment must also have an `app` entry. The
+   package entry records the package version; the app entry tells users what
+   changed. This belongs in the behavioral-change PR, not in a release-prep diff
+   where the context may no longer be recoverable.
 
-   The compiler requires an explicit app version and release date.    It will merge an app beta/stable pair into its shared app section, create a
-   new core section when core entries exist, preserve the historical
+   The compiler requires an explicit app version and release date. It will
+   merge an app beta/stable pair into its shared app section, create a new
+   section in each package CHANGELOG that has entries, preserve the historical
    preamble and older sections, and consume fragments only after all inputs
-   validate:
+   validate. Pass only the package versions whose entries are pending:
 
    ```sh
    python3 tools/release/compile_changelog_fragments.py \
-     --app-version X.Y.Z --core-version A.B.C --date YYYY-MM-DD --write
+     --app-version X.Y.Z [--core-version A.B.C] [--rubric-version D.E.F] \
+     [--server-version G.H.I] --date YYYY-MM-DD --write
    ```
 
    Review the generated diff. Do not hand-edit it: the compiler deterministically

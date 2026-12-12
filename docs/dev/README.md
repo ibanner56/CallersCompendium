@@ -144,7 +144,8 @@ marker of its own, because the bundle is rendered verbatim in the app and a
 comment line would be user-visible. Edit `docs/user/`, then run the tool with
 `--write`.
 
-`app/CHANGELOG.md` and `packages/compendium_core/CHANGELOG.md` are
+`app/CHANGELOG.md`, `packages/compendium_core/CHANGELOG.md`,
+`packages/compendium_rubric/CHANGELOG.md` and `server/CHANGELOG.md` are
 release-managed historical records. Their pending source is
 [`changelog.d/`](../../changelog.d/); the release compiler preserves prior
 history while consuming validated JSON fragments, so these are not fully
