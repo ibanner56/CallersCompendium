@@ -73,7 +73,7 @@ void main() {
           reason: def.id,
         );
       }
-      expect(seen, 41);
+      expect(seen, 42);
     });
 
     test('a new figure seeds neither param', () {

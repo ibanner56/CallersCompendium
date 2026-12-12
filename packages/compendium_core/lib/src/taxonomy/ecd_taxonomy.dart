@@ -7,7 +7,8 @@ import 'taxonomy.dart';
 /// [contraTaxonomyVersion], a documentary marker that nothing reads at
 /// runtime, logged under "ECD taxonomy versions" (inside "Taxonomy version
 /// history") in `docs/design/figure-taxonomy.md`. Version 1 is the registry ADR-006 §7
-/// accepted; version 2 adds the destinations of #2860 (§6.4).
+/// accepted; version 2 adds `spiral` (#2874) and the destinations of
+/// #2860 (§6.4).
 const int ecdTaxonomyVersion = 2;
 
 /// The prefix of every ECD move ID (ADR-006 §5.1). The IDs in ADR-006's
@@ -1097,6 +1098,25 @@ final Taxonomy ecdTaxonomy = Taxonomy(
       renderTemplate:
           '{who} {move} [{where}] [{?goBack}and back] [, {destination}]',
       searchKeywords: const ['gallop'],
+    ),
+    // The set travelling single file round a ring while winding in towards
+    // the centre or out of it (#2874; ADR-006 §7.5, §9.7). A fall back after
+    // it is its own figure.
+    MoveDef(
+      id: '${_p}spiral',
+      displayName: 'spiral',
+      params: {
+        'who': _who,
+        'inOut': _where(['in', 'out']),
+        'direction': _spin,
+        'travel': _travel,
+        'destination': _destination,
+        ecdDestinationOfParam: _destinationOf,
+        ecdDestinationTextParam: _destinationText,
+        'beats': _beats(8),
+      },
+      renderTemplate:
+          '{who} {move} [{inOut}] [{direction}] [{travel}] [, {destination}]',
     ),
     MoveDef(
       id: '${_p}chevron',
