@@ -164,8 +164,8 @@ FigureReparseOutcome reparseImportGapFigures(
             allowContainerReplacement: containerDepth < kMaxContainerDepth,
             // A side is upgraded in place: the container keeps its kind. A
             // stored meanwhile does not say whether it was a `||` line or a
-            // ContraDB `while` line, and only the second becomes a modifier
-            // on a fresh import (`whileModifierContainer`), so Re-check does
+            // `while` line (ContraDB or typed), and only the second becomes a
+            // modifier on a fresh import (`whileModifierContainer`), so Re-check does
             // not rebuild one.
             side: !figure.isSequence,
             meter: meter,

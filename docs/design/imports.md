@@ -2669,7 +2669,8 @@ encrypted case is the first with one bit of its masked encoding key (offset
 - **Reparse upgrade:** the singular fan-out (`parseFigureLineFanOut`,
   `imports/reparse_custom_figures.dart`) gets the same `||`/`while` fan-out,
   so an old import-gap custom that predates #591 upgrades to a `meanwhile`
-  container the next time reparse runs — the same low-risk mechanism already
+  container (or a `while` modifier, as `whileModifierContainer` decides) the
+  next time reparse runs — the same low-risk mechanism already
   used to upgrade old customs when recognizer coverage improves.
 
 ### Shared free-text figure parser (cross-cutting)
@@ -2787,15 +2788,16 @@ Which is which, derived from the code rather than from memory:
   too, and by the typed-line reading, whichever contra front end split it
   (`parseMeanwhileSide` in `while_container.dart`, after #2889), and Re-check
   reads a stored side the same way. Re-check keeps the container it finds: a
-  stored meanwhile does not record whether it was a `||` line (a meanwhile on
-  a fresh import too) or a ContraDB `while` line (now a modifier when its core
-  reads as a forward and back and its other side is a roll away or give and
-  take), so it stays a meanwhile, and re-importing the dance gives the
+  stored meanwhile does not record whether it was a `||` line (a meanwhile
+  when imported from Caller's Box or typed) or a `while` line imported from
+  ContraDB or typed (now a modifier when its core reads as a forward and back
+  and its other side is a roll away or give and take), so it stays a
+  meanwhile, and re-importing the dance or retyping the line gives the
   modifier (the agent's call). So `Lines of eight forward and back ||
   partners swing` keeps the forward and back in a Caller's Box import, and
   `Ones forward and back while twos balance` does in a ContraDB import or
-  typed (a Caller's Box `while` line is read only as a modifier, so that one
-  stays custom there). This reader takes a group going `forward` alone (`Women
+  typed (a Caller's Box `while` line of a forward and back is read only as a
+  modifier, so that one stays custom there). This reader takes a group going `forward` alone (`Women
   go forward while men go back`) on any such side, as on a Caller's Box line
   of its own, though the typed-line reading does not; `_tcbMoveUpOrDown` reads `Twos move up` / `Ones sashay
   down` as `shift` (a sashay noted `sashay`); `_tcbCouplePassThrough` reads

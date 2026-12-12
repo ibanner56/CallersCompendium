@@ -204,6 +204,8 @@ void main() {
         beats: 8,
       );
       final upgraded = reparseImportGapFigures([meanwhile]).figures.single;
+      // The premise: these sides make a modifier on a fresh `while` import.
+      expect(whileModifierContainer(upgraded.subFigures, beats: 8), isNotNull);
       expect(upgraded.isMeanwhile, isTrue);
       expect(upgraded.subFigures.first.move, 'forward_and_back');
       expect(upgraded.subFigures.last.move, 'roll_away');
