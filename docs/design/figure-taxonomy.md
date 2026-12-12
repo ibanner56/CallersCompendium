@@ -3379,7 +3379,7 @@ and the #2808 forward and back formations already have.
 
 **No version 3 dance link for now.** A v3 would rebuild the dictionary with
 the vocabulary added since. The maintainer decided against starting one on
-2026-12-12, recorded in PR #PRNUM. The measurement and reasoning that follow
+2026-12-12, recorded in PR #2902. The measurement and reasoning that follow
 are the proposing session's, not the maintainer's.
 
 - **Measured** with an uncommitted script against `main` at 100630247
