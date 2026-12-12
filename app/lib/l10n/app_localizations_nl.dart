@@ -15925,11 +15925,11 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get danceEditorFigureNeedsValues =>
-      'Kies een waarde voor elk veld van deze figuur voordat je opslaat.';
+      'Vul elk veld van deze figuur in voordat je opslaat.';
 
   @override
   String get danceEditorSaveNeedsFigureValues =>
-      'Sommige toegevoegde figuren hebben nog lege velden. Vul ze in om op te slaan.';
+      'Sommige figuren hebben nog lege velden. Vul ze in om op te slaan.';
 
   @override
   String get programTemplateAddSlotRule => 'Slotregel toevoegen';

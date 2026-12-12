@@ -2286,8 +2286,9 @@ class _FigureDraftCardState extends State<_FigureDraftCard> {
     // A group not complete enough to save, said on its row as the Warnings
     // card says it (AUTH-2), so the row is not mistaken for part of the dance.
     final incomplete = draft.isIncomplete;
-    // A figure entered in this edit that must still state a value, said on
-    // its row too, so it can be found with the row closed (taxonomy v40).
+    // A figure that must still state a value (taxonomy v40, v41:
+    // [unstatedParamsBlockingSave]), said on its row too, so it can be found
+    // with the row closed.
     final needsValues =
         widget.requireStatedParams &&
         _draftNeedsValues(draft, widget.taxonomy, orChildren: true);
@@ -4078,8 +4079,8 @@ class _FigureDraftCardState extends State<_FigureDraftCard> {
       ],
     );
 
-    // A figure entered in this edit states every required param before the
-    // dance saves (taxonomy v40); say so on the figure itself.
+    // A figure states what it must before the dance saves (taxonomy v40,
+    // v41: [unstatedParamsBlockingSave]); say so on the figure itself.
     final missingNotice =
         !widget.requireStatedParams ||
             !_draftNeedsValues(draft, widget.taxonomy)

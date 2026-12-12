@@ -16051,11 +16051,11 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get danceEditorFigureNeedsValues =>
-      'Choisissez une valeur pour chaque champ de cette figure avant d’enregistrer.';
+      'Remplissez chaque champ de cette figure avant d’enregistrer.';
 
   @override
   String get danceEditorSaveNeedsFigureValues =>
-      'Certaines figures ajoutées ont encore des champs vides. Remplissez-les pour enregistrer.';
+      'Certaines figures ont encore des champs vides. Remplissez-les pour enregistrer.';
 
   @override
   String get programTemplateAddSlotRule => 'Ajouter une règle de créneau';

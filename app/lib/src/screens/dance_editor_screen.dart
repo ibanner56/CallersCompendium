@@ -620,9 +620,10 @@ class _DanceEditorScreenState extends State<DanceEditorScreen> {
       });
       return;
     }
-    // A figure entered in this edit that leaves a required param unstated
-    // (taxonomy v40: a pass by's or pass through's who and where) says so on
-    // its card; the dance waits until it is filled in.
+    // A figure that must still state a value says so on its card, and the
+    // dance waits until it is filled in: one entered in this edit that leaves
+    // a required param unstated (taxonomy v40: a pass by's or pass through's
+    // who and where), or any `custom` formation with no words (v41).
     if (_controller.figuresMissingRequiredParams.isNotEmpty) {
       setState(() {});
       ScaffoldMessenger.of(context).showSnackBar(
