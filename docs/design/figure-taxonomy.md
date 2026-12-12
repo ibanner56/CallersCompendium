@@ -2730,6 +2730,44 @@ instead, which the gate cannot see.
     of `ecd_gate` that pins nothing, with `listedAsMove`, as contra's
     `hand_cast` is. v1 had not shipped in a release tag, so it was amended in
     place rather than bumped (CONTRIBUTING.md "Versioned formats").
+- v2: the destinations of ADR-006 §6.4 and §9.7 (#2860; the maintainer's
+    rulings of 10, 11 and 12 December 2026).
+  - `destination` gains `placeOf`, `lineOfFour`, `square`, `diamond`,
+    `becket` and `custom`, on every movement that takes one, `ecd_cast`
+    included. Each of those movements gains two params:
+    `destinationOf` (`ecdDestinationOfParam`, a `ParamKind.dancerSet` over
+    `ecdSelectors`), the dancers a `placeOf` names, and `destinationText`
+    (`ecdDestinationTextParam`, `ParamKind.text`), the words of a `custom`
+    one. Each is stored only while its value reads it and it states
+    something (`keepsEcdDestinationOf`, `keepsEcdDestinationText`):
+    `entryParams` seeds neither, `dropUnstatedParams` removes them, and
+    `applyParamChange` (`applyEcdDestinationChange`) drops one when the
+    destination leaves its value, so the editor shows each only beside it
+    (`hidesDependentParam`). `placeOf` with `partners`, `neighbors` or
+    `diagonal` is stored as `partnersPlace`, `neighborsPlace` or
+    `diagonalsPlace` (`ecdPlaceOfShorthand`), so a place has one encoding.
+  - A line of four's facing is the movement's `endFacing` (`up` or `down`),
+    shown with it: "into a line of four facing up". Today seven movements take
+    `endFacing`; #2861 gives it to the rest.
+  - Wording: "to first corners' place" (the selector in the dialect's terms,
+    plural possessive), "to {words}" for `custom`, "into a line of four",
+    "into a square", "into a diamond", "into Becket formation". A `placeOf`
+    or `custom` that states no dancers or words reads as nothing.
+  - The line reader reads "to {selector}'s place", the four shapes after
+    `into`, `to`, `ending in` or `finishing in`, and keeps any other "to ...
+    place" or "... position" it can't name as `custom` words. A line it
+    left unread before can now be read.
+  - **Keys.** `figureCanonicalKey` drops both params unless their value reads
+    them, and `figureSnippetSignature` adds them only when it does, so no key
+    of a figure stored at v1 changes: no canonical/FTS rebuild and no snippet
+    signature bump are owed. Canonical text changes only for figures with a
+    v2 value.
+  - Migration: none. Every v1 value keeps its meaning and wording.
+  - **Older devices.** An ECD v1 build doesn't know the six values or the
+    two params. Where it validates (import, a shared dance, a figure of the
+    user's own), `validateFigure` refuses a figure that holds one. Elsewhere
+    it shows the value's words without its params ("to place of", "to
+    custom"), and keeps what it was sent.
 
 ### Square taxonomy versions
 

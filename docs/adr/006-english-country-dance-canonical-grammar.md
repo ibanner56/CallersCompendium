@@ -21,6 +21,17 @@
   [ROADMAP.md](../ROADMAP.md))
 - **Deciders**: Maintainers, with community review
 
+### What changed when the destinations were implemented (12 December 2026)
+
+ECD taxonomy v2 implements the three destination rulings of §9.7
+([#2860](https://github.com/ibanner56/CallersCompendium/issues/2860)): a
+`custom` destination with words of its own, the place of any selector, and
+the four set shapes (§6.4). On 12 December 2026 the maintainer decided what
+the issue had left open: the assessment is done; a line of four takes its
+facing from `endFacing`; the names; the older per-relationship values are
+kept; and a square or Becket destination does not change the dance's
+formation (§9.7). The other §9.7 rulings are not implemented yet.
+
 **Feedback is still welcome.** Outside reviewers will mostly respond after
 trying the implementation hands-on. Corrections, missing vocabulary and
 community practice can change the taxonomy later through the versioning
@@ -44,8 +55,8 @@ ECDDB's maintainers say exactly what they are, so they are open questions
 The maintainer ruled which set shapes become destinations: a line of four
 facing up or down, a square, a diamond and a Becket arrangement (§9.7). A
 wavy line is a long or short wave, and every other shape is a note or a
-custom figure. Like the other rulings in §9.7, it is not implemented yet and
-is held for the same version bump.
+custom figure. It was implemented in ECD taxonomy v2 on 12 December 2026
+(above).
 
 ### What changed when the assessment against English sources was ruled on (11 December 2026)
 
@@ -64,9 +75,11 @@ ruling with the issue that tracks it. They cover:
 - a citation for Antony's Database;
 - set shapes as destinations (ruled on separately, above).
 
-None is implemented yet. The maintainer held the one-sided set for a
-version bump after the assessment; holding the other taxonomy changes for
-the same bump is this ADR's call (§9.7).
+The maintainer held the one-sided set for a version bump after the
+assessment; holding the other taxonomy changes for the same bump is this
+ADR's call (§9.7). On 12 December 2026 the maintainer ruled the assessment
+done. The destinations are implemented in ECD taxonomy v2; the rest are not
+implemented yet.
 
 ### What changed when the line reader met a lead with a distance (10 December 2026)
 
@@ -853,6 +866,12 @@ already means the dancers end where the line began. It doesn't take
 | `all improper` | Everyone ends improper: on the opposite side of the set from their proper side | "ending improper" |
 | `all proper` | Everyone ends on their proper side | "ending proper" |
 | `top`, `bottom` | The top or bottom of the set; `cast` only (§9.4) | "to the top", "to the bottom" |
+| `place of` | The place of the dancers a selector names (§6.2), held in `destinationOf`: where they were when the line began (v2) | "to first corners' place" |
+| `line of four` | The dancers end in a line of four. Its facing is the movement's `endFacing`, `up` or `down` (v2) | "into a line of four facing up" |
+| `square` | The dancers end in a square (v2) | "into a square" |
+| `diamond` | The dancers end in a diamond (v2) | "into a diamond" |
+| `becket` | The dancers end in a Becket arrangement (v2) | "into Becket formation" |
+| `custom` | A place no other value names, in words held in `destinationText` (v2) | "to the middle of the set" |
 
 - **Numbered places depend on the formation.** The editor offers only the
   places a formation has: two in a duple minor, three in a triple minor or
@@ -863,12 +882,31 @@ already means the dancers end where the line began. It doesn't take
   the limit for now. Longer sets may extend it.
 - **"Back to" is display.** `place` is one value, whichever words the
   source used for it.
-- **Decided since (§9.7, [#2860](https://github.com/ibanner56/CallersCompendium/issues/2860)):** a `custom` value with free text,
-  "place of" any selector, and four set shapes: a line of four facing up or
-  down, a square, a diamond and a Becket arrangement. A shape here is where
+- **Added in ECD taxonomy v2 (§9.7, [#2860](https://github.com/ibanner56/CallersCompendium/issues/2860)):**
+  `custom`, `placeOf` and the four set shapes. A shape here is where
   dancers end, not the formation the dance starts in (ADR-009), and not the
   `formation` a movement is danced in (`linesOfFour` on `forward_and_back`,
-  §6.1).
+  §6.1). A `square` or `becket` destination partway through a dance doesn't
+  change the dance's formation (the maintainer, 12 December 2026).
+- **`custom` is a fallback.** In the maintainer's words: "a structured list
+  with standardized values and a custom entry as a fallback". The editor
+  shows the `destinationText` field only while `custom` is chosen, and clears
+  it when another value is chosen, as it does a fraction's amount
+  (`applyParamChange`). The line reader keeps a stated place it can't name
+  ("to new places") as `custom` words rather than leaving the line unread;
+  it reads only words that end in "place" or "position" this way.
+- **`placeOf` names any selector.** `destinationOf` holds it, and the editor
+  shows it only while `placeOf` is chosen. `partnersPlace`, `neighborsPlace`
+  and `diagonalsPlace` stay, and `placeOf` with `partners`, `neighbors` or
+  `diagonal` is stored as them, so each place has one encoding (the
+  maintainer, 12 December 2026). The display uses the dialect's name for
+  the dancers, in the plural ("to larks' place"); that wording is this
+  ADR's.
+- **A line of four's facing is `endFacing`** (the maintainer, 12 December
+  2026), and the display says them together: "into a line of four facing
+  up". Today only the turns, swing, gate, dolphin hey and cross take
+  `endFacing`; the movements without it gain it with
+  [#2861](https://github.com/ibanner56/CallersCompendium/issues/2861).
 - **The list may grow.** It ships as it is, and values are added as
   testers find gaps (Q3). Adding a value doesn't break stored dances.
 
@@ -1510,6 +1548,12 @@ shape from the start, so that re-reading a contra-imported English dance
    §6.4 list, as contra's `cast` does: The Caller's Box writes "cast down to
    bottom" 104 times and "to top" 16 times. Giving them to `cast` alone,
    rather than to every movement's `destination`, is this document's call.
+   Since ECD taxonomy v2, ECD's `cast` also takes the v2 destinations and
+   their `destinationOf` and `destinationText`, which contra's `cast` does
+   not. Every contra value is still an ECD one, so the re-read stays one to
+   one. Taking them is this document's call, made on 12 December 2026 and
+   not yet put to the maintainer; the alternative, a cast without them,
+   would leave "cast into a line of four" unread.
 5. **Hand cast** is a `gate`. The maintainer's reason: The Caller's Box
    glossary calls a hand cast "a cast off figure done with hands… very
    similar to a gate", and its Gate entry says the reverse. As in contra,
@@ -1609,16 +1653,16 @@ ECDDB, line by line. The maintainer ruled on what that found on 10 and
 Each taxonomy change below needs a version bump
 ([figure-taxonomy.md](../design/figure-taxonomy.md#ecd-taxonomy-versions)).
 The maintainer decided to hold the first of these ([#2850](https://github.com/ibanner56/CallersCompendium/issues/2850)) until the
-assessment is done. The issues hold the rest the same way, which is this
+assessment is done, and on 12 December 2026 ruled it done. The issues hold the rest the same way, which is this
 ADR's call, so the changes can share one bump. The shapes in each issue are
 proposals; the rulings here are not.
 
 | Ruling | Who decided | Tracked in |
 | --- | --- | --- |
 | **A set to one side only** ("set left", not left and right) gets its own value, apart from a set that starts on that side (`set`, §7.1). | The maintainer, 10 December | [#2850](https://github.com/ibanner56/CallersCompendium/issues/2850) |
-| **A `custom` destination:** a value of `destination` that opens a free-text field, which is cleared when another value is chosen. It is a fallback beside the standard values, not free text on every figure (§6.4). | The maintainer, 10 December | [#2860](https://github.com/ibanner56/CallersCompendium/issues/2860) |
-| **Destinations built from selectors:** "to the place of" any selector, not a value per relationship (§6.4). The names, and what happens to the existing per-relationship values, are open in the issue. | The maintainer, 10 December, approving the author's recommendation. A flat list was rejected because it needs a value for every relationship. | [#2860](https://github.com/ibanner56/CallersCompendium/issues/2860) |
-| **Set shapes as destinations:** only four shapes become destinations: a line of four, with an up or down facing; a square; a diamond; and a Becket arrangement (§6.4). A wavy line is `form_long_wave` or `form_short_wave` (§7.3). Every other shape, such as a triangle or a horseshoe, is a note on the figure or a custom figure, not a value. Open in the issue: how the line of four holds its facing, and how a square or Becket destination relates to the dance's starting formation (ADR-009) when a dance changes into one partway through. | The maintainer, 11 December. The author had proposed a wavy line as a value as well, and leaving square and Becket to formations; the maintainer chose otherwise. | [#2860](https://github.com/ibanner56/CallersCompendium/issues/2860) |
+| **A `custom` destination:** a value of `destination` that opens a free-text field, which is cleared when another value is chosen. It is a fallback beside the standard values, not free text on every figure (§6.4). | The maintainer, 10 December. Implemented in v2. | [#2860](https://github.com/ibanner56/CallersCompendium/issues/2860) |
+| **Destinations built from selectors:** "to the place of" any selector, not a value per relationship (§6.4). The names are `placeOf` and `destinationOf`. The existing per-relationship values are kept, and `placeOf` with their selector is stored as them. | The maintainer, 10 December, approving the author's recommendation. A flat list was rejected because it needs a value for every relationship. The names and the older values: the maintainer, 12 December, approving the author's recommendation. Implemented in v2. | [#2860](https://github.com/ibanner56/CallersCompendium/issues/2860) |
+| **Set shapes as destinations:** only four shapes become destinations: a line of four, with an up or down facing; a square; a diamond; and a Becket arrangement (§6.4). A wavy line is `form_long_wave` or `form_short_wave` (§7.3). Every other shape, such as a triangle or a horseshoe, is a note on the figure or a custom figure, not a value. A line of four holds its facing in `endFacing`, rather than as two values. A square or Becket destination doesn't change the dance's starting formation (ADR-009). | The maintainer, 11 December. The author had proposed a wavy line as a value as well, and leaving square and Becket to formations; the maintainer chose otherwise. The facing and the formation: the maintainer, 12 December. Implemented in v2. | [#2860](https://github.com/ibanner56/CallersCompendium/issues/2860) |
 | **End facing:** a structured list with a `custom` fallback, with values built from selectors ("facing first corner"). It is held on travelling movements, and also as a facing step of its own ("all face up") (§6.1). | The maintainer, 10 December. The list with a fallback is the maintainer's own; building it from selectors, and holding it on travelling movements and as a standalone step, approve the author's recommendations. | [#2861](https://github.com/ibanner56/CallersCompendium/issues/2861) |
 | **Mad Robin:** in ECD the standard figure has one couple moving while the other stands, so `mad_robin` needs a `double` flag like `figure_eight`'s (§7.2). | The maintainer, 10 December | [#2862](https://github.com/ibanner56/CallersCompendium/issues/2862) |
 | **Double figure eight:** the couple that starts by crossing and the couple that starts by casting are named `crosses` and `casts` (§7.4). | The maintainer, 10 December. The author had proposed reusing `who` and `whom`. | [#2863](https://github.com/ibanner56/CallersCompendium/issues/2863) |
