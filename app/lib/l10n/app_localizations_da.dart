@@ -15832,11 +15832,11 @@ class AppLocalizationsDa extends AppLocalizations {
 
   @override
   String get danceEditorFigureNeedsValues =>
-      'Vælg en værdi i hvert felt i denne figur, før du gemmer.';
+      'Udfyld hvert felt i denne figur, før du gemmer.';
 
   @override
   String get danceEditorSaveNeedsFigureValues =>
-      'Nogle figurer, du har tilføjet, har stadig tomme felter. Udfyld dem for at gemme.';
+      'Nogle figurer har stadig tomme felter. Udfyld dem for at gemme.';
 
   @override
   String get programTemplateAddSlotRule => 'Tilføj slotregel';

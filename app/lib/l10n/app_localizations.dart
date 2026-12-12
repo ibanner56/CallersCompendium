@@ -22750,13 +22750,13 @@ abstract class AppLocalizations {
   /// Shown under the fields of a figure the user has just added (picked or typed) while one of the fields it must state is still empty: for a pass by or pass through, who passes and where. Also shown under any forward and back, or balance, whose formation is set to custom while its words (a text field) are empty, even one that was already in the dance. The dance cannot be saved until they are filled in. Otherwise a figure that was already saved with such a field empty is not flagged.
   ///
   /// In en, this message translates to:
-  /// **'Choose a value for every field of this figure before saving.'**
+  /// **'Fill in every field of this figure before saving.'**
   String get danceEditorFigureNeedsValues;
 
   /// Snackbar shown when the user taps Save while a figure they added in this edit still has an empty field it must state (for a pass by or pass through, who and where), or while any forward and back's or balance's custom formation has no words. The dance is not saved; each such figure shows danceEditorFigureNeedsValues under its fields, and on its row while the row is closed.
   ///
   /// In en, this message translates to:
-  /// **'Some figures you added still have empty fields. Fill them in to save.'**
+  /// **'Some figures still have empty fields. Fill them in to save.'**
   String get danceEditorSaveNeedsFigureValues;
 
   /// Secondary button in the program template editor that adds a slot rule: a slot that describes a kind of dance (with a saved search) instead of naming one (#2338).

@@ -15187,11 +15187,11 @@ class AppLocalizationsJa extends AppLocalizations {
   String get syncReviewKindEventRule => 'イベントルール';
 
   @override
-  String get danceEditorFigureNeedsValues => '保存する前に、このフィギュアのすべての項目で値を選んでください。';
+  String get danceEditorFigureNeedsValues => '保存する前に、このフィギュアのすべての項目を入力してください。';
 
   @override
   String get danceEditorSaveNeedsFigureValues =>
-      '追加したフィギュアに空欄の項目が残っています。入力すると保存できます。';
+      'フィギュアに空欄の項目が残っています。入力すると保存できます。';
 
   @override
   String get programTemplateAddSlotRule => 'スロットのルールを追加';
