@@ -10,6 +10,10 @@ const _coreCalls = {
   'turn_alone', 'shoulder_round', //
 };
 
+/// ADR-007 §7.2's borrowed club calls registered so far (taxonomy v2 on),
+/// without the `sq_` prefix.
+const _borrowedCalls = {'sweep_a_quarter'};
+
 final _square = shippedTaxonomies.forForm(DanceForm.square);
 final _renderer = FigureRenderer(_square);
 
@@ -21,10 +25,11 @@ int? _beats(String move, [Map<String, Object?> params = const {}]) =>
 
 void main() {
   group('the registry', () {
-    test('holds exactly ADR-007 §7.1\'s calls, each prefixed', () {
+    test('holds exactly ADR-007 §7.1\'s calls and the §7.2 calls added so '
+        'far, each prefixed', () {
       expect(squareTaxonomy.form, DanceForm.square);
       expect(squareTaxonomy.moves.keys.toSet(), {
-        for (final id in _coreCalls) 'sq_$id',
+        for (final id in {..._coreCalls, ..._borrowedCalls}) 'sq_$id',
       });
       for (final id in squareTaxonomy.aliases.keys) {
         expect(id, startsWith(squareMovePrefix));
@@ -559,6 +564,63 @@ void main() {
           ),
         ),
         'balance & swing corners',
+      );
+    });
+  });
+
+  group('sweep a quarter (ADR-007 §7.2, taxonomy v2)', () {
+    test('is a Mainstream call with only who and beats', () {
+      final def = squareTaxonomy.moves['sq_sweep_a_quarter']!;
+      expect(def.displayName, 'sweep a quarter');
+      expect(def.params.keys.toSet(), {'who', 'beats'});
+      expect(
+        squareCallPrograms['sq_sweep_a_quarter'],
+        CallerlabProgram.mainstream,
+      );
+    });
+
+    test('is 4 beats for four couples; 2, for two, is not flagged', () {
+      expect(_beats('sq_sweep_a_quarter'), 4);
+      for (final beats in [2, 4]) {
+        expect(
+          _square
+              .validateFigure(
+                testFigure(
+                  move: 'sq_sweep_a_quarter',
+                  params: {'who': 'heads', 'beats': beats},
+                ),
+              )
+              .map((i) => i.code),
+          isNot(contains('atypical_beats')),
+          reason: '$beats',
+        );
+      }
+      expect(
+        _square
+            .validateFigure(
+              testFigure(move: 'sq_sweep_a_quarter', params: {'beats': 8}),
+            )
+            .map((i) => i.code),
+        contains('atypical_beats'),
+      );
+    });
+
+    test('reads who sweeps, and says nothing unstated', () {
+      expect(
+        _canonical(Figure(move: 'sq_sweep_a_quarter')),
+        'sweep a quarter',
+      );
+      expect(
+        _canonical(
+          Figure(move: 'sq_sweep_a_quarter', params: {'who': 'heads'}),
+        ),
+        'heads sweep a quarter',
+      );
+      expect(
+        _shown(
+          Figure(move: 'sq_sweep_a_quarter', params: {'who': 'sideRole2s'}),
+        ),
+        'side robins sweep a quarter',
       );
     });
   });

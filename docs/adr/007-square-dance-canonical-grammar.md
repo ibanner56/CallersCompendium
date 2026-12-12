@@ -1444,6 +1444,23 @@ The maintainer answered two questions from the held-squares archive work on
    counter-clockwise default would contradict (this ADR author's call; no
    held square uses it).
 
+### 12.5 Sweep a quarter ahead of phase 2
+
+On 12 December 2026 the maintainer asked for `sweep_a_quarter` to be
+implemented on its own, ahead of the rest of §7.2 (delivery phase 2, §9).
+It is square taxonomy v2. Its parameters are §7.2's, `who` alone. The rest
+are the implementing session's calls, not the maintainer's:
+
+- The default count is 4, CALLERLAB's count for four couples, because a new
+  line starts on `everyone`; 2, the count for two couples, is also typical
+  (`goodBeats`). Deriving the count from `who` was rejected: a selector such
+  as `facing` or `centers` does not say how many couples it names.
+- No search keywords: CALLERLAB spells the call as the display name reads.
+- The CALLERLAB program label is Mainstream, as §7.2's table gives it.
+
+Nothing else in §7.2 or §7.4 is registered yet, and "sweep a half" is not a
+call of this registry: §7.2 lists only the quarter.
+
 ---
 
 ## Appendix A: worked examples

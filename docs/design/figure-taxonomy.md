@@ -73,8 +73,8 @@ searchKeywords: [allemande, almond]
   `formHasSequenceSpan`). The containers and `custom`
   stay shared and unprefixed.
 - **Traditional squares have their own taxonomy** (`squareTaxonomy`,
-  `square_taxonomy.dart`): ADR-007 §7.1's traditional core, stored under
-  `sq_` IDs whose stems follow their contra namesakes. Its `who` is a single
+  `square_taxonomy.dart`): ADR-007 §7.1's traditional core, and from v2
+  §7.2's sweep a quarter, stored under `sq_` IDs whose stems follow their contra namesakes. Its `who` is a single
   `dancerSet` token from ADR-007 §6.2's selectors (`squareSelectors`), and
   every `who`, `whom`, hand and amount a source can leave out defaults to
   `unspecified`; the editor's starting values are `entryDefault`s (everyone,
@@ -3568,6 +3568,21 @@ bumps](#dance-links-and-taxonomy-bumps)).
     either, so the rebuild a release runs writes the amended text. **Older devices.** A build without
     this taxonomy shows an `sq_` figure as an unknown move and keeps it as it
     is (ADR-007 §5.1).
+- v2: `sq_sweep_a_quarter`, the first of ADR-007 §7.2's borrowed club calls,
+    added at the maintainer's request of 12 December 2026 ahead of the rest of
+    §7.2 (ADR-007 §12.5). Its params are §7.2's, `who` alone, and `beats`:
+    the dancers keep turning a quarter more the way the call before turned
+    them, so it takes no direction. CALLERLAB counts 2 beats for two couples
+    and 4 for four; no param says how many couples dance it, so the default
+    is 4, the four couples a new line's `everyone` names, and `goodBeats` is
+    `[2, 4]` (the authoring session's call; a `who`-driven count was
+    rejected because a selector such as `facing` does not say how many
+    couples it names). `squareCallPrograms` labels it Mainstream. It has no
+    search keywords: CALLERLAB's own spelling is the display name. Migration:
+    none, and no rebuild: nothing could store an `sq_sweep_a_quarter` before
+    v2, and no stored figure is converted. **Older devices (v1).** A
+    `sq_sweep_a_quarter` figure is an unknown move there and displays as its
+    raw id, as every added move does.
 
 ## Dance links and taxonomy bumps
 
