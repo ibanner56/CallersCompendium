@@ -1418,8 +1418,26 @@ List<String>? advancedFigureParamChoices(
   if (choices == null) return null;
   return [
     for (final choice in choices)
-      if (!_storedAsListedAlias(taxonomy, move.id, param, choice)) choice,
+      if (!_storedAsListedAlias(taxonomy, move.id, param, choice) &&
+          !_neverStored(taxonomy, move.id, param, choice))
+        choice,
   ];
+}
+
+/// Whether a figure of [moveId] never stores [param] as [value]: the taxonomy
+/// keeps that param only while it states something else
+/// ([Taxonomy.dropUnstatedParams]), so a leaf for it, which compiles to the
+/// stored value, could never match. A full contra corners stores no
+/// `fraction` (taxonomy v41), so the panel offers only `half`.
+bool _neverStored(
+  Taxonomy taxonomy,
+  String moveId,
+  String param,
+  String value,
+) {
+  final probe = <String, Object?>{param: value};
+  taxonomy.dropUnstatedParams(moveId, probe);
+  return !probe.containsKey(param);
 }
 
 /// Whether a figure of [moveId] already says [param] by its id, so the panel

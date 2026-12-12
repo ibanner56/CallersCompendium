@@ -62,5 +62,11 @@ void main() {
       advancedFigureParamChoices(taxonomy, 'forward_and_back', 'formation'),
       isNot(contains('longLines')),
     );
+    // A full contra corners stores no fraction (v41, #2847): neither side
+    // offers a value no stored figure holds.
+    expect(resolves('contra_corners', 'fraction', 'full'), isFalse);
+    expect(advancedFigureParamChoices(taxonomy, 'contra_corners', 'fraction'), [
+      'half',
+    ]);
   });
 }
