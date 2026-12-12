@@ -3958,10 +3958,12 @@ class _FigureDraftCardState extends State<_FigureDraftCard> {
     // when `other` is picked and drops it when a named fraction is.
     // A balance (contra v41, ECD v2; #2809) shows `formation` only for
     // everyone and `hand` otherwise, or in a star, and the formation's own
-    // words only for `custom`; core's `applyParamChange` clears a field the
-    // change hides.
+    // words only for `custom`; an ECD figure eight's `crosses` and `casts`
+    // (#2863) only while it is double. Core's `applyParamChange` clears a
+    // field the change hides.
     var entries = def.params.entries
         .where((e) => !hidesFractionAmount(e.key, draft.params))
+        .where((e) => !hidesFigureEightStart(def.id, e.key, draft.params))
         .where(
           (e) => !hidesBalanceField(
             widget.taxonomy,
@@ -4816,6 +4818,7 @@ class _MeanwhileSideEditorState extends State<_MeanwhileSideEditor> {
         // As for a top-level figure: the amount only while `other`, and the
         // fraction rule below keeps `other` with one (#2120).
         .where((e) => !hidesFractionAmount(e.key, draft.params))
+        .where((e) => !hidesFigureEightStart(def.id, e.key, draft.params))
         // And a balance's hidden field (#2809), as for a top-level figure.
         .where(
           (e) => !hidesBalanceField(
@@ -4879,6 +4882,18 @@ class _MeanwhileSideEditorState extends State<_MeanwhileSideEditor> {
                 key: entry.key,
                 value: v,
               );
+              // An ECD figure eight's `crosses` and `casts` (#2863) follow
+              // the same rule as a top-level figure's: cleared with
+              // `double`, and stored only while they name dancers.
+              if (applyFigureEightStartChange(
+                move: draft.move!,
+                params: draft.params,
+                key: entry.key,
+                value: v,
+              )) {
+                widget.onChanged();
+                return;
+              }
               // A fraction and its amount follow the same rule as a
               // top-level figure's (#2120): `other` is never stored without
               // an amount. Beats are left alone, as the container's count.

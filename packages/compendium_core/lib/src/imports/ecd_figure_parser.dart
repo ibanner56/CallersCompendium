@@ -62,6 +62,7 @@ import '../model/bar_timing.dart';
 import '../model/figure.dart';
 import '../model/formation.dart';
 import '../taxonomy/ecd_taxonomy.dart';
+import '../taxonomy/param_types.dart';
 import '../validation/validation.dart';
 import 'callersbox_figure_dialect.dart' show splitTopLevel;
 import 'ecd_bars.dart';
@@ -287,9 +288,41 @@ final RegExp _sideWord = RegExp(r'\b(?:left|right)\b', caseSensitive: false);
 /// The ECD figure [scrubbed] reads as in full, or null when it does not.
 /// [scrubbed] has been through [scrubFigureText] already. See
 /// [parseEcdFigureLine] for [beats] and [ringDancers]. Never throws.
-Figure? recognizeEcdLine(String scrubbed, {int beats = 0, int? ringDancers}) {
+Figure? recognizeEcdLine(String scrubbed, {int beats = 0, int? ringDancers}) =>
+    _recognizeEcdLine(scrubbed, beats: beats, ringDancers: ringDancers);
+
+/// [recognizeEcdLine], reading a double figure eight's closing `to start`
+/// only while [foldStart]: the line without it is read once, with
+/// [foldStart] off, so a line of many `to start`s costs two readings, not
+/// one per `to start`.
+Figure? _recognizeEcdLine(
+  String scrubbed, {
+  required int beats,
+  required int? ringDancers,
+  bool foldStart = true,
+}) {
   try {
     if (scrubbed.length > maxEcdLineLength) return null;
+    final toStart = foldStart && _doubleEight.hasMatch(scrubbed)
+        ? _closingToStart(scrubbed)
+        : null;
+    if (toStart != null) {
+      final after = scrubbed.substring(toStart.end);
+      final read = _recognizeEcdLine(
+        scrubbed.substring(0, toStart.start) + after,
+        beats: beats,
+        ringDancers: ringDancers,
+        foldStart: false,
+      );
+      final folded = read == null
+          ? null
+          : _withFigureEightStart(
+              read,
+              beats,
+              ending: after.trimLeft().startsWith(','),
+            );
+      if (folded != null) return folded;
+    }
     final lexed = _lex(_withGoBelowAside(scrubbed));
     if (lexed == null || lexed.tokens.isEmpty) return null;
     final asideSides = {
@@ -333,6 +366,100 @@ Figure? recognizeEcdLine(String scrubbed, {int beats = 0, int? ringDancers}) {
   } catch (_) {
     return null;
   }
+}
+
+/// A `to start` in a line ([_closingToStart]).
+final RegExp _toStart = RegExp(r'\s+to\s+start\b', caseSensitive: false);
+
+/// What may follow the `to start` that closes who crosses and who casts: the
+/// end of the line, a comma (the figure's ending, "…to start, back to
+/// place") or a bracketed aside.
+final RegExp _afterToStart = RegExp(r'^\s*(?:[,(\[]|$)');
+
+/// "double figure eight", "double figure 8", "double fig 8" and the like: a
+/// line without one has no `to start` to fold ([_withFigureEightStart]).
+final RegExp _doubleEight = RegExp(
+  r'\bdouble\s+fig(?:ure)?\.?\s+(?:of\s+)?(?:8|eight)\b',
+  caseSensitive: false,
+);
+
+/// The last `to start` in [line], when it closes who crosses and who casts
+/// in a double figure eight's display, "double figure eight, 1s cross and 2s
+/// cast to start" (#2863): followed by nothing, a comma or a bracketed
+/// aside ([_afterToStart]). Null otherwise.
+RegExpMatch? _closingToStart(String line) {
+  RegExpMatch? last;
+  for (final m in _toStart.allMatches(line)) {
+    last = m;
+  }
+  if (last == null || !_afterToStart.hasMatch(line.substring(last.end))) {
+    return null;
+  }
+  return last;
+}
+
+/// [read], the line before its closing `to start` ([_closingToStart]), as one
+/// double figure eight naming who crosses and who casts to start (#2863), or
+/// null when it is not one: a sequence of a double figure eight then a cross,
+/// a cast, or a cross and a cast, in either order, each of a single named
+/// group and nothing else. [beats] is the line's count, as
+/// [recognizeEcdLine] was given it. With [ending], the line went on after
+/// `to start` with a comma, and the ending it read onto the last cross or
+/// cast (`…to start, back to place`) is the figure eight's.
+///
+/// Only the words `to start` say the cross and the cast begin the figure
+/// eight. `1s cast and 2s cross up, double figure 8` is left a sequence of
+/// its three steps, since a cross or a cast before a figure eight can be a
+/// movement of its own, and the `up` would have no place to go (the
+/// author's call).
+Figure? _withFigureEightStart(Figure read, int beats, {bool ending = false}) {
+  if (read.move != sequenceMove) return null;
+  final steps = read.subFigures;
+  if (steps.length < 2 || steps.length > 3) return null;
+  final eight = steps.first;
+  if (eight.move != ecdFigureEightMoveId ||
+      eight.params['double'] != true ||
+      eight.note != null ||
+      eight.params.keys.any(ecdFigureEightStartParams.contains)) {
+    return null;
+  }
+  final params = {...eight.params};
+  for (final (i, step) in steps.skip(1).indexed) {
+    var stepParams = step.params;
+    final destination = stepParams['destination'];
+    if (ending && i == steps.length - 2 && destination != null) {
+      if (params.containsKey('destination')) return null;
+      params['destination'] = destination;
+      stepParams = {...stepParams}..remove('destination');
+    }
+    final key = switch (step.move) {
+      'ecd_cross' => ecdFigureEightCrossesParam,
+      'ecd_cast' => ecdFigureEightCastsParam,
+      _ => null,
+    };
+    final who = stepParams['who'];
+    if (key == null ||
+        params.containsKey(key) ||
+        step.note != null ||
+        stepParams.length != 1 ||
+        who is! List ||
+        who.length != 1 ||
+        who.single == ParamVocab.unspecified) {
+      return null;
+    }
+    params[key] = who.single;
+  }
+  // One couple cannot both cross and cast to start.
+  if (params[ecdFigureEightCrossesParam] != null &&
+      params[ecdFigureEightCrossesParam] == params[ecdFigureEightCastsParam]) {
+    return null;
+  }
+  if (beats > 0) params['beats'] = beats;
+  final figure = eight.copyWith(params: params, note: read.note);
+  final invalid = ecdTaxonomy
+      .validateFigure(figure)
+      .any((i) => i.severity == ValidationSeverity.error);
+  return invalid ? null : figure;
 }
 
 /// The figure [sentences] read as, or null when one does not read. One
