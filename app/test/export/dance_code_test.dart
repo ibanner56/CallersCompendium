@@ -216,6 +216,30 @@ void main() {
       expect(contraTaxonomy.validateFigure(back), isEmpty);
     });
 
+    test('a double Mad Robin reads back double (ECD taxonomy v2, #2862)', () {
+      // The frozen dictionary predates the ECD flag; the link must still
+      // carry it, or a shared double Mad Robin arrives as a plain one.
+      final figure = Figure(
+        move: 'ecd_mad_robin',
+        params: const {
+          'who': ['ones'],
+          'whom': 'twos',
+          'direction': 'clockwise',
+          ecdMadRobinDoubleParam: true,
+          'beats': 8,
+        },
+      );
+      final json = _bundle(figures: [figure]);
+      final read = decodeArchive(decodeDanceLink(encodeDanceLink(json)));
+      expect(read.errors, isEmpty);
+      final source = read.archive.dances.single.figuresSource;
+      final back = (source as DecodedFigures).figures.single;
+      expect(back.move, 'ecd_mad_robin');
+      expect(back.params, figure.params);
+      expect(back.params[ecdMadRobinDoubleParam], isTrue);
+      expect(ecdTaxonomy.validateFigure(back), isEmpty);
+    });
+
     test('keeps characters outside Latin-1 byte for byte', () {
       final json = _bundle(title: 'Æblegrød 薔薇の舞 🌹 café');
       expect(json, contains('薔薇の舞'));
