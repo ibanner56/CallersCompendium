@@ -1,0 +1,15 @@
+{
+  "id": "2860-ecd-destinations",
+  "user_visible": true,
+  "app": {
+    "added": [
+      "In an English dance, a figure can end in the place of any dancers you name (\"to first corners' place\"), in a line of four facing up or down, a square, a diamond or Becket formation, or, for anywhere else, a place you describe in your own words.",
+      "The English line reader reads these destinations, and keeps a place it can't name as your words instead of leaving the line unread."
+    ]
+  },
+  "core": {
+    "added": [
+      "ECD taxonomy v2: `destination` gains `placeOf`, `lineOfFour`, `square`, `diamond`, `becket` and `custom`, with `destinationOf` and `destinationText` params stored only beside the value that reads them (#2860)."
+    ]
+  }
+}

@@ -7,8 +7,8 @@ import 'taxonomy.dart';
 /// [contraTaxonomyVersion], a documentary marker that nothing reads at
 /// runtime, logged under "ECD taxonomy versions" (inside "Taxonomy version
 /// history") in `docs/design/figure-taxonomy.md`. Version 1 is the registry ADR-006 §7
-/// accepted; version 2 adds `spiral` (#2874) and a double figure eight's
-/// `crosses` and `casts` (#2863).
+/// accepted; version 2 adds `spiral` (#2874), a double figure eight's
+/// `crosses` and `casts` (#2863), and the destinations of #2860 (§6.4).
 const int ecdTaxonomyVersion = 2;
 
 /// The prefix of every ECD move ID (ADR-006 §5.1). The IDs in ADR-006's
@@ -89,6 +89,17 @@ const List<String> _statedDestinations = [
   'diagonalsPlace',
   'allImproper',
   'allProper',
+  // v2 (#2860, ADR-006 §6.4). `placeOf` names whose place in
+  // `destinationOf`; `custom` holds its words in `destinationText`
+  // (`param_types.dart`). A line of four takes its facing from the
+  // movement's `endFacing`, and a square or Becket here is only where the
+  // figure ends, never the dance's formation (the maintainer, 2026-12-12).
+  'placeOf',
+  'lineOfFour',
+  'square',
+  'diamond',
+  'becket',
+  'custom',
 ];
 
 const _u = ParamVocab.unspecified;
@@ -152,6 +163,12 @@ const _castDestination = ParamSpec(
   defaultValue: _u,
   choices: [..._statedDestinations, 'top', 'bottom', _u],
 );
+const _destinationOf = ParamSpec(
+  ParamKind.dancerSet,
+  defaultValue: _u,
+  choices: ecdSelectors,
+);
+const _destinationText = ParamSpec(ParamKind.text, defaultValue: '');
 const _no = ParamSpec(ParamKind.flag, defaultValue: false);
 
 ParamSpec _where(List<String> values) =>
@@ -246,6 +263,8 @@ final Taxonomy ecdTaxonomy = Taxonomy(
           choices: ['right', 'left', 'cloverleaf', _u],
         ),
         'destination': _destination,
+        ecdDestinationOfParam: _destinationOf,
+        ecdDestinationTextParam: _destinationText,
         'beats': _beats(4),
       },
       renderTemplate: '{who} {move} [{shoulder}] [{destination}]',
@@ -258,6 +277,8 @@ final Taxonomy ecdTaxonomy = Taxonomy(
         'who': _who,
         'custom': const ParamSpec(ParamKind.text, defaultValue: ''),
         'destination': _destination,
+        ecdDestinationOfParam: _destinationOf,
+        ecdDestinationTextParam: _destinationText,
         'beats': _beats(4),
       },
       renderTemplate: '{who} {move} [{custom}] [, {destination}]',
@@ -271,6 +292,8 @@ final Taxonomy ecdTaxonomy = Taxonomy(
         'travel': _travel,
         'endFacing': _endFacing,
         'destination': _destination,
+        ecdDestinationOfParam: _destinationOf,
+        ecdDestinationTextParam: _destinationText,
         'beats': _beats(8),
       },
       renderTemplate:
@@ -294,6 +317,8 @@ final Taxonomy ecdTaxonomy = Taxonomy(
         'direction': _spin,
         'endFacing': _endFacing,
         'destination': _destination,
+        ecdDestinationOfParam: _destinationOf,
+        ecdDestinationTextParam: _destinationText,
         'beats': _beats(8),
       },
       renderTemplate:
@@ -310,6 +335,8 @@ final Taxonomy ecdTaxonomy = Taxonomy(
         'travel': _travel,
         'endFacing': _endFacing,
         'destination': _destination,
+        ecdDestinationOfParam: _destinationOf,
+        ecdDestinationTextParam: _destinationText,
         'beats': _beats(8),
       },
       renderTemplate:
@@ -325,6 +352,8 @@ final Taxonomy ecdTaxonomy = Taxonomy(
         'shoulder': _shoulder,
         'travel': _travel,
         'destination': _destination,
+        ecdDestinationOfParam: _destinationOf,
+        ecdDestinationTextParam: _destinationText,
         'beats': _beats(8),
       },
       renderTemplate:
@@ -341,6 +370,8 @@ final Taxonomy ecdTaxonomy = Taxonomy(
         'who': _who,
         'endFacing': _endFacing,
         'destination': _destination,
+        ecdDestinationOfParam: _destinationOf,
+        ecdDestinationTextParam: _destinationText,
         'beats': _beats(8),
       },
       renderTemplate: '{who} {move} [and face {endFacing}] [, {destination}]',
@@ -359,6 +390,8 @@ final Taxonomy ecdTaxonomy = Taxonomy(
         ),
         'balance': _no,
         'destination': _destination,
+        ecdDestinationOfParam: _destinationOf,
+        ecdDestinationTextParam: _destinationText,
         'beats': _beats(4),
       },
       renderTemplate: '{who} [{?balance}balance and] {move} [, {destination}]',
@@ -374,6 +407,8 @@ final Taxonomy ecdTaxonomy = Taxonomy(
         'travel': _travel,
         'endFacing': _endFacing,
         'destination': _destination,
+        ecdDestinationOfParam: _destinationOf,
+        ecdDestinationTextParam: _destinationText,
         'beats': _beats(8),
       },
       renderTemplate:
@@ -389,6 +424,8 @@ final Taxonomy ecdTaxonomy = Taxonomy(
         'direction': _spin,
         'travel': _travel,
         'destination': _destination,
+        ecdDestinationOfParam: _destinationOf,
+        ecdDestinationTextParam: _destinationText,
         'beats': _beats(8),
       },
       renderTemplate:
@@ -404,6 +441,8 @@ final Taxonomy ecdTaxonomy = Taxonomy(
         'travel': _travel,
         'direction': _spin,
         'destination': _destination,
+        ecdDestinationOfParam: _destinationOf,
+        ecdDestinationTextParam: _destinationText,
         'beats': _beats(8),
       },
       renderTemplate:
@@ -436,6 +475,8 @@ final Taxonomy ecdTaxonomy = Taxonomy(
         'places': _places,
         'direction': _side,
         'destination': _destination,
+        ecdDestinationOfParam: _destinationOf,
+        ecdDestinationTextParam: _destinationText,
         'beats': _beats(4),
       },
       renderTemplate:
@@ -462,6 +503,8 @@ final Taxonomy ecdTaxonomy = Taxonomy(
           choices: ['slipping', 'skipping', _u],
         ),
         'destination': _destination,
+        ecdDestinationOfParam: _destinationOf,
+        ecdDestinationTextParam: _destinationText,
         'beats': _beats(8),
       },
       renderTemplate:
@@ -478,6 +521,8 @@ final Taxonomy ecdTaxonomy = Taxonomy(
         'hand': _hand,
         'places': _places,
         'destination': _destination,
+        ecdDestinationOfParam: _destinationOf,
+        ecdDestinationTextParam: _destinationText,
         'beats': _beats(8),
       },
       renderTemplate:
@@ -525,6 +570,8 @@ final Taxonomy ecdTaxonomy = Taxonomy(
         'where': _where(['along', 'across', 'diagonally']),
         'shoulder': _shoulder,
         'destination': _destination,
+        ecdDestinationOfParam: _destinationOf,
+        ecdDestinationTextParam: _destinationText,
         'beats': _beats(8),
       },
       renderTemplate:
@@ -543,6 +590,8 @@ final Taxonomy ecdTaxonomy = Taxonomy(
         'where': _where(['along', 'across', 'diagonally']),
         'hand': _hand,
         'destination': _destination,
+        ecdDestinationOfParam: _destinationOf,
+        ecdDestinationTextParam: _destinationText,
         'beats': _beats(8),
       },
       renderTemplate:
@@ -559,6 +608,8 @@ final Taxonomy ecdTaxonomy = Taxonomy(
         'where': _where(['along', 'across', 'diagonally']),
         'open': _no,
         'destination': _destination,
+        ecdDestinationOfParam: _destinationOf,
+        ecdDestinationTextParam: _destinationText,
         'beats': _beats(8),
       },
       renderTemplate:
@@ -581,6 +632,8 @@ final Taxonomy ecdTaxonomy = Taxonomy(
         ecdFigureEightCrossesParam: _whom,
         ecdFigureEightCastsParam: _whom,
         'destination': _destination,
+        ecdDestinationOfParam: _destinationOf,
+        ecdDestinationTextParam: _destinationText,
         'beats': _beats(8),
       },
       renderTemplate:
@@ -600,6 +653,8 @@ final Taxonomy ecdTaxonomy = Taxonomy(
         'fraction': _fraction,
         'endFacing': _endFacing,
         'destination': _destination,
+        ecdDestinationOfParam: _destinationOf,
+        ecdDestinationTextParam: _destinationText,
         'beats': _beats(16),
       },
       renderTemplate:
@@ -617,6 +672,8 @@ final Taxonomy ecdTaxonomy = Taxonomy(
         'where': _where(_heyPaths),
         'fraction': _fraction,
         'destination': _destination,
+        ecdDestinationOfParam: _destinationOf,
+        ecdDestinationTextParam: _destinationText,
         'beats': _beats(16),
       },
       renderTemplate:
@@ -634,6 +691,8 @@ final Taxonomy ecdTaxonomy = Taxonomy(
         'where': _where(_heyPaths),
         'fraction': _fraction,
         'destination': _destination,
+        ecdDestinationOfParam: _destinationOf,
+        ecdDestinationTextParam: _destinationText,
         'beats': _beats(16),
       },
       renderTemplate:
@@ -651,6 +710,8 @@ final Taxonomy ecdTaxonomy = Taxonomy(
         'where': _where(_heyPaths),
         'fraction': _fraction,
         'destination': _destination,
+        ecdDestinationOfParam: _destinationOf,
+        ecdDestinationTextParam: _destinationText,
         'beats': _beats(16),
       },
       renderTemplate:
@@ -667,6 +728,8 @@ final Taxonomy ecdTaxonomy = Taxonomy(
         'shoulder': _shoulder,
         'where': _where(_heyPaths),
         'destination': _destination,
+        ecdDestinationOfParam: _destinationOf,
+        ecdDestinationTextParam: _destinationText,
         'beats': _beats(16),
       },
       renderTemplate:
@@ -682,6 +745,8 @@ final Taxonomy ecdTaxonomy = Taxonomy(
         'whom': _whom,
         'fraction': _fraction,
         'destination': _destination,
+        ecdDestinationOfParam: _destinationOf,
+        ecdDestinationTextParam: _destinationText,
         'beats': _beats(16),
       },
       renderTemplate:
@@ -698,6 +763,8 @@ final Taxonomy ecdTaxonomy = Taxonomy(
         'changes': _changes,
         'hand': _hand,
         'destination': _destination,
+        ecdDestinationOfParam: _destinationOf,
+        ecdDestinationTextParam: _destinationText,
         'beats': _beats(8),
       },
       renderTemplate:
@@ -714,6 +781,8 @@ final Taxonomy ecdTaxonomy = Taxonomy(
         'where': _where(['diagonally', 'along', 'across', 'up', 'down']),
         'endFacing': _endFacing,
         'destination': _destination,
+        ecdDestinationOfParam: _destinationOf,
+        ecdDestinationTextParam: _destinationText,
         'beats': _beats(4),
       },
       renderTemplate:
@@ -735,6 +804,8 @@ final Taxonomy ecdTaxonomy = Taxonomy(
           choices: ['yes', 'no', _u],
         ),
         'destination': _destination,
+        ecdDestinationOfParam: _destinationOf,
+        ecdDestinationTextParam: _destinationText,
         'beats': _beats(8),
       },
       renderTemplate:
@@ -755,6 +826,8 @@ final Taxonomy ecdTaxonomy = Taxonomy(
           choices: ['double', 'single', _u],
         ),
         'destination': _destination,
+        ecdDestinationOfParam: _destinationOf,
+        ecdDestinationTextParam: _destinationText,
         'beats': _beats(4),
       },
       renderTemplate:
@@ -808,6 +881,8 @@ final Taxonomy ecdTaxonomy = Taxonomy(
         'travel': _travel,
         'where': _where(['across', 'along']),
         'destination': _destination,
+        ecdDestinationOfParam: _destinationOf,
+        ecdDestinationTextParam: _destinationText,
         'beats': _beats(8),
       },
       renderTemplate:
@@ -828,6 +903,8 @@ final Taxonomy ecdTaxonomy = Taxonomy(
           choices: ['straight', 'swirly', _u],
         ),
         'destination': _destination,
+        ecdDestinationOfParam: _destinationOf,
+        ecdDestinationTextParam: _destinationText,
         'beats': _beats(8),
       },
       renderTemplate:
@@ -843,6 +920,8 @@ final Taxonomy ecdTaxonomy = Taxonomy(
         'where': _where(['along', 'across', 'diagonally', 'up', 'down']),
         'shoulder': _shoulder,
         'destination': _destination,
+        ecdDestinationOfParam: _destinationOf,
+        ecdDestinationTextParam: _destinationText,
         'beats': _beats(4),
       },
       renderTemplate:
@@ -859,6 +938,8 @@ final Taxonomy ecdTaxonomy = Taxonomy(
         'places': _places,
         'singleFile': _no,
         'destination': _destination,
+        ecdDestinationOfParam: _destinationOf,
+        ecdDestinationTextParam: _destinationText,
         'beats': _beats(8),
       },
       renderTemplate:
@@ -883,6 +964,8 @@ final Taxonomy ecdTaxonomy = Taxonomy(
         ),
         'switchPush': _no,
         'destination': _destination,
+        ecdDestinationOfParam: _destinationOf,
+        ecdDestinationTextParam: _destinationText,
         'beats': _beats(8),
       },
       renderTemplate:
@@ -905,6 +988,8 @@ final Taxonomy ecdTaxonomy = Taxonomy(
         'where': _where(['along', 'across', 'up', 'down']),
         'halfSashay': _no,
         'destination': _destination,
+        ecdDestinationOfParam: _destinationOf,
+        ecdDestinationTextParam: _destinationText,
         'beats': _beats(4),
       },
       renderTemplate:
@@ -926,6 +1011,8 @@ final Taxonomy ecdTaxonomy = Taxonomy(
         ),
         'where': _where(['along', 'across', 'diagonally', 'up', 'down']),
         'destination': _destination,
+        ecdDestinationOfParam: _destinationOf,
+        ecdDestinationTextParam: _destinationText,
         'beats': _beats(4),
       },
       renderTemplate:
@@ -941,6 +1028,8 @@ final Taxonomy ecdTaxonomy = Taxonomy(
         'hand': _hand,
         'where': _where(['along', 'across', 'diagonally']),
         'destination': _destination,
+        ecdDestinationOfParam: _destinationOf,
+        ecdDestinationTextParam: _destinationText,
         'beats': _beats(2),
       },
       renderTemplate:
@@ -953,6 +1042,8 @@ final Taxonomy ecdTaxonomy = Taxonomy(
         // The dancers who turn their corners, usually the 1s.
         'who': _who,
         'destination': _destination,
+        ecdDestinationOfParam: _destinationOf,
+        ecdDestinationTextParam: _destinationText,
         'beats': _beats(16),
       },
       renderTemplate: '{who} {move} [, {destination}]',
@@ -965,6 +1056,8 @@ final Taxonomy ecdTaxonomy = Taxonomy(
         'where': _where(['up', 'down', 'out', 'toTheMiddle', 'back']),
         'whom': _whom,
         'destination': _destination,
+        ecdDestinationOfParam: _destinationOf,
+        ecdDestinationTextParam: _destinationText,
         'beats': _beats(4),
       },
       renderTemplate:
@@ -985,6 +1078,8 @@ final Taxonomy ecdTaxonomy = Taxonomy(
         'places': _places,
         'whom': _whom,
         'destination': _castDestination,
+        ecdDestinationOfParam: _destinationOf,
+        ecdDestinationTextParam: _destinationText,
         'beats': _beats(4),
       },
       // `{direction}` is always worded: "back" when unstated, "back left",
@@ -1002,6 +1097,8 @@ final Taxonomy ecdTaxonomy = Taxonomy(
         'where': _where(['up', 'down', 'along', 'across']),
         'goBack': _no,
         'destination': _destination,
+        ecdDestinationOfParam: _destinationOf,
+        ecdDestinationTextParam: _destinationText,
         'beats': _beats(8),
       },
       renderTemplate:
@@ -1020,6 +1117,8 @@ final Taxonomy ecdTaxonomy = Taxonomy(
         'direction': _spin,
         'travel': _travel,
         'destination': _destination,
+        ecdDestinationOfParam: _destinationOf,
+        ecdDestinationTextParam: _destinationText,
         'beats': _beats(8),
       },
       renderTemplate:
@@ -1035,6 +1134,8 @@ final Taxonomy ecdTaxonomy = Taxonomy(
         'whom': _whom,
         'castShoulder': _shoulder,
         'destination': _destination,
+        ecdDestinationOfParam: _destinationOf,
+        ecdDestinationTextParam: _destinationText,
         'beats': _beats(8),
       },
       renderTemplate:
