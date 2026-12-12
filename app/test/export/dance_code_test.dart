@@ -6,6 +6,7 @@ import 'package:compendium_app/src/export/dance_code.dart';
 import 'package:compendium_app/src/export/dance_link_dictionary.dart';
 import 'package:compendium_app/src/export/dance_share_bundle.dart';
 import 'package:compendium_core/compendium_core.dart';
+import 'package:compendium_core/testing.dart';
 import 'package:crypto/crypto.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:qr/qr.dart';
@@ -165,7 +166,7 @@ void main() {
 
     test('a mirror figure and its center read back (taxonomy v41)', () {
       final figures = [
-        Figure(
+        testFigure(
           move: 'allemande',
           params: const {
             'who': 'neighbors',
@@ -175,7 +176,7 @@ void main() {
             'beats': 8,
           },
         ),
-        Figure(
+        testFigure(
           move: 'mad_robin',
           params: const {
             'who': ParamVocab.unspecified,

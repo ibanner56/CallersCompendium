@@ -1,4 +1,5 @@
 import 'package:compendium_core/compendium_core.dart';
+import 'package:compendium_core/testing.dart';
 import 'package:compendium_core/src/imports/callersbox_figure_dialect.dart'
     show tcbFigureFrontEnd;
 import 'package:test/test.dart';
@@ -166,7 +167,7 @@ void main() {
   group('rendering', () {
     final cases = <(Figure, String, String)>[
       (
-        Figure(
+        testFigure(
           move: 'allemande',
           params: {
             'who': 'neighbors',
@@ -179,7 +180,7 @@ void main() {
         'neighbor mirror allemande 1½, ones split twos',
       ),
       (
-        Figure(
+        testFigure(
           move: 'do_si_do',
           params: {
             'who': 'neighbors',
@@ -191,7 +192,7 @@ void main() {
         'neighbor mirror dosido once, ones split twos',
       ),
       (
-        Figure(
+        testFigure(
           move: 'pass_through',
           params: {
             'who': 'neighbors',
@@ -204,7 +205,7 @@ void main() {
         'neighbor mirror pass through, ones split twos',
       ),
       (
-        Figure(
+        testFigure(
           move: 'shoulder_round',
           params: {
             'who': 'nextNeighbors',
@@ -216,7 +217,7 @@ void main() {
         'second neighbor mirror shoulder round once, ones split twos',
       ),
       (
-        Figure(
+        testFigure(
           move: 'mad_robin',
           params: {
             'who': ParamVocab.unspecified,
@@ -229,7 +230,7 @@ void main() {
         'mirror mad robin around neighbor, twos split ones',
       ),
       (
-        Figure(
+        testFigure(
           move: 'pull_by',
           params: {
             'who': 'neighbors',
@@ -249,7 +250,7 @@ void main() {
     }
 
     test('a mirror with no center reads without a split', () {
-      final figure = Figure(
+      final figure = testFigure(
         move: 'allemande',
         params: {'who': 'partners', 'hand': mirrorSide, 'travel': 1.0},
       );
@@ -262,8 +263,11 @@ void main() {
 
     test('a mirror and a plain figure never share canonical text', () {
       for (final MapEntry(key: move, value: side) in mirrorSideParams.entries) {
-        final plain = Figure(move: move, params: {side: 'right'});
-        final mirrored = Figure(move: move, params: {side: mirrorSide});
+        // A real side for each move: mad robin turns, the others name a
+        // hand or shoulder.
+        final real = side == 'direction' ? 'clockwise' : 'right';
+        final plain = testFigure(move: move, params: {side: real});
+        final mirrored = testFigure(move: move, params: {side: mirrorSide});
         expect(
           renderer.renderCanonical(mirrored),
           isNot(renderer.renderCanonical(plain)),
@@ -275,8 +279,8 @@ void main() {
     test('a center on a figure that is not mirrored changes nothing', () {
       // Canonical text is the dedupe key: a stray center must not move it.
       for (final move in mirrorSideParams.keys) {
-        final plain = Figure(move: move);
-        final stray = Figure(
+        final plain = testFigure(move: move);
+        final stray = testFigure(
           move: move,
           params: const {mirrorCenterParam: 'ones'},
         );
@@ -294,7 +298,7 @@ void main() {
     });
 
     test('a built-in side name is skipped for a mirror', () {
-      final figure = Figure(
+      final figure = testFigure(
         move: 'pass_by',
         params: const {'shoulder': mirrorSide},
       );
@@ -412,7 +416,7 @@ void main() {
   group('round trip', () {
     test('a displayed mirror figure reads back as itself', () {
       final figures = [
-        Figure(
+        testFigure(
           move: 'allemande',
           params: {
             'who': 'neighbors',
@@ -421,7 +425,7 @@ void main() {
             mirrorCenterParam: 'ones',
           },
         ),
-        Figure(
+        testFigure(
           move: 'do_si_do',
           params: {
             'who': 'neighbors',
@@ -430,7 +434,7 @@ void main() {
             mirrorCenterParam: 'role2s',
           },
         ),
-        Figure(
+        testFigure(
           move: 'mad_robin',
           params: {
             'who': ParamVocab.unspecified,
@@ -439,7 +443,7 @@ void main() {
             mirrorCenterParam: 'twos',
           },
         ),
-        Figure(
+        testFigure(
           move: 'pull_by',
           params: {
             'who': 'neighbors',

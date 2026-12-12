@@ -2738,8 +2738,9 @@ If the amended change needs that pass to re-run, it needs a marker of its own.
     plain one still does not. The Caller's Box's `(ones split twos)`
     annotation fills `center` (`_mirrorSplitAnnotation`); every other
     annotation on the line, such as a per-group hand list or a split the
-    vocabulary cannot name, is kept as the note. ContraDB has no mirror, and
-    its importers write neither value.
+    vocabulary cannot name, is kept as the note. ContraDB has no mirror, so
+    its own wording never reads as one; its text dialect reads the app's
+    display of a mirror mad robin, so that reads back.
   - **Older devices (v40)**, read in the current code, not run on a v40
     build: `validateFigure` reports `invalid_param_value` for `mirror` and
     `unknown_param` for `center`. Its display shows the word where the

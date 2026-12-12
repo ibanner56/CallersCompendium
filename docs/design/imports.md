@@ -1449,8 +1449,11 @@ line on an `allemande`, `do_si_do`, `pass_through`, `shoulder_round`,
     (`(Ones R, Twos L, Threes R, Fours L)`), a split naming dancers no token
     holds (`(right-end pair split left-end pair)`), and a split that changes
     during the figure (`(twos split ones to begin)`).
-- **ContraDB** has no mirror figure; its importers never write `mirror` or
-  `center`.
+- **ContraDB** has no mirror figure, so its own wording never reads as one,
+  and its structured params map to neither value
+  (`contradb_advanced_params_test.dart`). Its text dialect does read the
+  app's display of a mirror mad robin (`mirror mad robin around neighbor,
+  twos split ones`), so a displayed figure reads back.
 
 #### Square through pass list (#799)
 
