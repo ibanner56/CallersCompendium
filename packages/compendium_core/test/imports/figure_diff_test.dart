@@ -32,23 +32,21 @@ void main() {
       );
     });
 
-    // Mutation caught: folding a missing `who` into the `role1s` default,
+    // Mutations caught: folding a missing `who` into the `role1s` default,
     // which keyed a subjectless star promenade stored before v41 apart from
-    // the same line read now (`who: unspecified`, #2789 ruling 2c).
-    test('a star promenade with no who keys as an unspecified one', () {
-      final stored = Figure(move: 'star_promenade', params: {'travel': 0.5});
-      final readNow = Figure(
-        move: 'star_promenade',
-        params: {'who': 'unspecified', 'travel': 0.5},
-      );
-      final larks = Figure(
-        move: 'star_promenade',
-        params: {'who': 'role1s', 'travel': 0.5},
-      );
-      expect(figureCanonicalKey(stored, tax), figureCanonicalKey(readNow, tax));
+    // the same line read now (`who: unspecified`, #2789 ruling 2c); and
+    // keying only a missing `who` as unspecified, which kept an editor-entered
+    // `role1s` figure, displayed as the same subjectless line, apart from it.
+    test('a star promenade keys its pick-up as the display shows it', () {
+      Figure star(Map<String, Object?> params) =>
+          Figure(move: 'star_promenade', params: {'travel': 0.5, ...params});
+      final readNow = figureCanonicalKey(star({'who': 'unspecified'}), tax);
+      expect(figureCanonicalKey(star({}), tax), readNow);
+      expect(figureCanonicalKey(star({'who': 'role1s'}), tax), readNow);
+      expect(figureCanonicalKey(star({'who': 'role2s'}), tax), isNot(readNow));
       expect(
-        figureCanonicalKey(larks, tax),
-        isNot(figureCanonicalKey(readNow, tax)),
+        figureCanonicalKey(star({'who': 'partners'}), tax),
+        isNot(readNow),
       );
     });
 
