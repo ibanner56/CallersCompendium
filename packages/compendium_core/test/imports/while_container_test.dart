@@ -51,4 +51,108 @@ void main() {
       });
     });
   });
+
+  // #2808 follow-up: a side of a meanwhile, or of a `while` modifier, reads a
+  // forward and back in a custom formation as a line of its own does.
+  group('a meanwhile side reads a custom forward and back formation', () {
+    Map<String, Object?> fab(String words, {bool goBack = true}) => {
+      'formation': 'custom',
+      'formationText': words,
+      if (!goBack) 'goBack': false,
+    };
+
+    // Each side as read, through both entry points every importer and typed
+    // line reaches: the import fan-out and the free-text entry.
+    void expectSides(String line, String container, List<Object> sides) {
+      for (final (via, figures) in [
+        ('fan-out', parseFigureLinesFanOut(line)),
+        ('typed', parseFreeTextFigureEntry(line)),
+      ]) {
+        final f = figures.single;
+        expect(f.move, container, reason: '$via: $line');
+        expect(f.subFigures, hasLength(sides.length), reason: '$via: $line');
+        for (final (i, side) in sides.indexed) {
+          final read = f.subFigures[i];
+          if (side is Map) {
+            expect(read.move, 'forward_and_back', reason: '$via: $line [$i]');
+            expect(read.params, side, reason: '$via: $line [$i]');
+          } else {
+            expect(read.move, side, reason: '$via: $line [$i]');
+          }
+        }
+      }
+    }
+
+    test('either side of a while, by the typed-line reading', () {
+      expectSides('Ones forward and back while twos balance', 'meanwhile', [
+        fab('ones'),
+        'balance',
+      ]);
+      expectSides(
+        'Partners swing while lines of eight forward and back',
+        'meanwhile',
+        ['swing', fab('lines of eight')],
+      );
+      // A role word is stored as its token, as custom text stores it.
+      expectSides(
+        'Robins forward and back while larks allemande left',
+        'meanwhile',
+        [fab('role2s'), 'allemande'],
+      );
+    });
+
+    test('either side of a while, by the Caller\'s Box reading', () {
+      expectSides(
+        'Balance the ring while ones go forward and back',
+        'meanwhile',
+        ['balance_the_ring', fab('ones')],
+      );
+      expectSides(
+        'In two rings, go forward and back while ones swing',
+        'meanwhile',
+        [fab('in two rings'), 'swing'],
+      );
+      expectSides('Ones go forward while twos stand still', 'meanwhile', [
+        fab('ones', goBack: false),
+        'custom',
+      ]);
+    });
+
+    test('a side of a `||` line', () {
+      expectSides(
+        'Lines of eight forward and back || partners swing',
+        'meanwhile',
+        [fab('lines of eight'), 'swing'],
+      );
+      expect(
+        parseFigureLines(
+          'ones forward and back || twos balance',
+          frontEnd: tcbFigureFrontEnd,
+        ).single.subFigures.first.params,
+        fab('ones'),
+      );
+    });
+
+    test('the core of a while modifier', () {
+      expectSides(
+        'Ones forward and back while larks roll away neighbors',
+        'modifier',
+        [fab('ones'), 'roll_away'],
+      );
+    });
+
+    test('a side that names no shape or group stays custom text', () {
+      for (final line in [
+        'Partners rock forward and back while ones swing',
+        'All go forward and back while the ones cross',
+        'Everyone forward and back while ones cross',
+      ]) {
+        expect(
+          parseFigureLinesFanOut(line).single.subFigures.first.isCustom,
+          isTrue,
+          reason: line,
+        );
+      }
+    });
+  });
 }

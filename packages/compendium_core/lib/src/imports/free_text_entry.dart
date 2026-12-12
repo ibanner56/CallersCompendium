@@ -1228,6 +1228,14 @@ Figure? _displayedForwardAndBack(
   return null;
 }
 
+/// [_displayedForwardAndBack] for one side of a meanwhile or a `while` line
+/// ([parseMeanwhileSide]): [scrubbed] is the side as the import scrub wrote it,
+/// so its role words are already tokens (`role2s forward and back`). It reads
+/// a side the way it reads a typed line of its own, so a side that names a
+/// shape or a group of dancers is the same forward and back there (#2808).
+Figure? displayedForwardAndBackSide(String scrubbed, Taxonomy taxonomy) =>
+    _displayedForwardAndBack(scrubbed, 0, taxonomy, null);
+
 /// `go` between the words and `forward`, which the verb owns, with the comma
 /// the Caller's Box writes before it (`In lines of eight, go forward`). A
 /// comma with no `go` stays, so `Slice left, forward and back` has no words

@@ -1282,7 +1282,7 @@ Figure? meanwhileFromDoublePipe(
   final safeBeats = beats < 0 ? 0 : beats;
   final figures = <Figure>[];
   for (final side in sides) {
-    final f = parseFigureLine(
+    final f = parseMeanwhileSide(
       side,
       taxonomy: taxonomy,
       scrub: scrub,
@@ -1455,7 +1455,7 @@ Figure? modifierFromWhile(
 
   final figures = <Figure>[];
   for (final side in sides) {
-    final f = parseFigureLine(
+    final f = parseMeanwhileSide(
       side,
       taxonomy: taxonomy,
       scrub: scrub,
@@ -2701,6 +2701,15 @@ FigureMatch? _tcbGroupForwardAndBack(String scrubbed) {
     note: _joinAnnotations(kept),
   );
 }
+
+/// A front end of [_tcbGroupForwardAndBack] alone, for one side of a
+/// meanwhile or a `while` line ([parseMeanwhileSide]), so a side reads a
+/// Caller's Box forward and back (`Ones go forward and back`, `In lines of
+/// eight, go forward and back`) as a line of its own does (#2808), and nothing
+/// else the Caller's Box front end reads.
+const FigureFrontEnd forwardAndBackSideFrontEnd = FigureFrontEnd(
+  preRecognizers: [_tcbGroupForwardAndBack],
+);
 
 /// The phrases [_tcbGroupForwardAndBack] reads as a `custom` formation
 /// (#2808), lowercased with single spaces: lines of a size or at a side no

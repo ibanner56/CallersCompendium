@@ -210,7 +210,7 @@ Figure? parseContraDbFigureLine(
   final safeBeats = beats < 0 ? 0 : beats;
   final figures = <Figure>[];
   for (final side in sides) {
-    final f = parseFigureLine(
+    final f = parseMeanwhileSide(
       side,
       taxonomy: taxonomy,
       scrub: scrub,
