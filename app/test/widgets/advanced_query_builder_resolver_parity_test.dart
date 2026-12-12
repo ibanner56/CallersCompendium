@@ -68,5 +68,37 @@ void main() {
     expect(advancedFigureParamChoices(taxonomy, 'contra_corners', 'fraction'), [
       'half',
     ]);
+    // A param kept only beside a sibling is still searchable: a stored
+    // `placeOf` destination holds `destinationOf`, and a double ECD figure
+    // eight holds `crosses` and `casts`. Judging the value with no sibling
+    // stated would withhold every one of them.
+    expect(
+      advancedFigureParamChoices(
+        taxonomy,
+        'ecd_turn_single',
+        ecdDestinationOfParam,
+      ),
+      contains('ones'),
+    );
+    expect(
+      resolves('ecd_turn_single', ecdDestinationOfParam, 'ones'),
+      isTrue,
+    );
+    expect(
+      advancedFigureParamChoices(
+        taxonomy,
+        ecdFigureEightMoveId,
+        ecdFigureEightCrossesParam,
+      ),
+      contains('ones'),
+    );
+    expect(
+      resolves(ecdFigureEightMoveId, ecdFigureEightCrossesParam, 'ones'),
+      isTrue,
+    );
+    expect(
+      resolves(ecdFigureEightMoveId, ecdFigureEightCastsParam, 'twos'),
+      isTrue,
+    );
   });
 }
