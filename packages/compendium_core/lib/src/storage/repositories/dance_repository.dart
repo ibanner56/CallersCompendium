@@ -5,6 +5,7 @@ import 'package:drift/drift.dart';
 import '../../dialect/canonicalize.dart';
 import '../../dialect/dialect.dart';
 import '../../dialect/renderer.dart';
+import '../../taxonomy/roll_away_relationships.dart';
 import '../../model/custom_field.dart';
 import '../../model/dance.dart';
 import '../../model/dance_link.dart';
@@ -89,6 +90,13 @@ const Set<String> _legacyCallersBoxRollAwayRelationships = {
   'neighbors',
   'partners',
 };
+
+/// One clause of a Caller's Box roll-away note as the importer before taxonomy
+/// v41 stored it (#2736): a role rolling (with or without a direction) or
+/// staying put.
+final RegExp _callersBoxStayPutClauseRe = RegExp(
+  r'^(role1s|role2s) (roll|stays? put)(?: (?:left|right))?$',
+);
 
 final RegExp _legacyCallersBoxRollAwayClauseRe = RegExp(
   r'^(role1s|role2s) (roll|side-step|step aside)(?: (left|right))?$',
@@ -460,6 +468,115 @@ class DanceRepository {
   static final RegExp _starPromenadeCenterNoteRe = RegExp(
     r'^([A-Za-z0-9]+) by the (right|left) in the center$',
   );
+
+  /// Repairs Caller's Box `roll_away` figures imported before contra taxonomy
+  /// v41 from a `(W roll R, M stay put)` line (#2736; see
+  /// [callersBoxRollAwayStayPutRepairDoneKey]), recursing into
+  /// structural-container sub-figures, so they read as a fresh import does:
+  /// the role that stays put is `who` and `halfSashay` is false. The caller
+  /// must scope this pass to Caller's Box provenance; this transformer only
+  /// recognizes the shapes the earlier importer stored, with no `halfSashay`
+  /// and the annotation kept only as a note such as `role2s roll right,
+  /// role1s stay put`: either no `who`, an assumed subject and a relationship
+  /// `whom` (`Partner roll away (…)`), or a `who` the line named that is the
+  /// role staying put (`Gents roll away partners (W roll R, M stay put)`). A
+  /// stated `halfSashay` is left alone, so a flag set by hand is kept (the
+  /// implementer's call), even though a fresh import of a line that also says
+  /// "with a half sashay" reads the annotation instead.
+  List<Figure> repairCallersBoxStayPutRollAwayFiguresPublic(
+    List<Figure> figures,
+  ) => _mapFigures(figures, _repairCallersBoxStayPutRollAway);
+
+  /// [repairCallersBoxStayPutRollAwayFiguresPublic] over a whole [dance],
+  /// leaving unreadable stored figures exactly as they are (#1347).
+  Dance repairCallersBoxStayPutRollAwayPublic(Dance dance) {
+    final source = switch (dance.figuresSource) {
+      DecodedFigures(:final figures) => figures,
+      UnreadableFigures() => null,
+    };
+    if (source == null) return dance;
+    final repaired = repairCallersBoxStayPutRollAwayFiguresPublic(source);
+    if (identical(repaired, source)) return dance;
+    return dance.copyWith(figures: repaired);
+  }
+
+  Figure _repairCallersBoxStayPutRollAway(Figure figure) {
+    if (figure.move != 'roll_away' || figure.params.containsKey('halfSashay')) {
+      return figure;
+    }
+    final stayer = _callersBoxStayPutRole(figure.note);
+    if (stayer == null) return figure;
+    final who = figure.params['who'];
+    if (who == null) {
+      if (!figure.assumedSubject ||
+          !rollAwayRelationships.contains(figure.params['whom'])) {
+        return figure;
+      }
+      return figure.copyWith(
+        params: {...figure.params, 'who': stayer, 'halfSashay': false},
+        assumedSubject: false,
+      );
+    }
+    if (who != stayer) return figure;
+    return figure.copyWith(params: {...figure.params, 'halfSashay': false});
+  }
+
+  /// The role a stored Caller's Box roll-away note says stays put: the one
+  /// segment (annotations are joined with `; `) that is exactly two clauses,
+  /// one role rolling and the other role staying put. Null otherwise.
+  String? _callersBoxStayPutRole(String? note) {
+    if (note == null) return null;
+    String? found;
+    for (final segment in note.split('; ')) {
+      final clauses = segment.split(', ');
+      if (clauses.length != 2) continue;
+      final parsed = [
+        for (final clause in clauses)
+          _callersBoxStayPutClauseRe.firstMatch(clause),
+      ];
+      if (parsed.any((m) => m == null)) continue;
+      final rolls = parsed.where((m) => m!.group(2) == 'roll').toList();
+      final stays = parsed.where((m) => m!.group(2) != 'roll').toList();
+      if (rolls.length != 1 || stays.length != 1) continue;
+      if (rolls.single!.group(1) == stays.single!.group(1)) continue;
+      if (found != null) return null;
+      found = stays.single!.group(1);
+    }
+    return found;
+  }
+
+  /// Maps [transform] over [figures] and, recursively, over the sub-figures
+  /// of structural containers. Returns [figures] itself, and a container
+  /// itself, when nothing changes.
+  List<Figure> _mapFigures(
+    List<Figure> figures,
+    Figure Function(Figure) transform,
+  ) {
+    List<Figure>? mapped;
+    for (var i = 0; i < figures.length; i++) {
+      final figure = figures[i];
+      Figure result;
+      if (figure.isContainer) {
+        final subs = figure.subFigures;
+        final mappedSubs = _mapFigures(subs, transform);
+        result = identical(mappedSubs, subs)
+            ? figure
+            : figure.copyWith(
+                params: {
+                  ...figure.params,
+                  'figures': List<Figure>.unmodifiable(mappedSubs),
+                },
+              );
+      } else {
+        result = transform(figure);
+      }
+      if (!identical(result, figure) && mapped == null) {
+        mapped = figures.sublist(0, i);
+      }
+      mapped?.add(result);
+    }
+    return mapped ?? figures;
+  }
 
   /// Repairs the legacy CallersBox `roll_away` subject/relationship assignment
   /// (#1192), recursing into structural-container sub-figures. The caller must

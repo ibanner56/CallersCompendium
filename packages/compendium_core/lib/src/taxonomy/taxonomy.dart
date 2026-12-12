@@ -3,6 +3,7 @@ import 'package:meta/meta.dart';
 import '../model/enums.dart';
 import '../model/figure.dart';
 import '../validation/validation.dart';
+import 'mirror_figures.dart';
 import 'move_def.dart';
 import 'param_types.dart';
 import 'user_figure_use.dart';
@@ -286,8 +287,10 @@ class Taxonomy {
   /// double figure eight, an ECD destination's `destinationOf` or
   /// `destinationText` (ECD v2, #2860) unless its `placeOf` or `custom`
   /// destination states it, a forward and back's `formationText` (v41)
-  /// unless a `custom` formation states words, and a balance's unstated
-  /// shape (v41, [_dropUnstatedBalanceParams]). None is an entry
+  /// unless a `custom` formation states words, a balance's unstated shape
+  /// (v41, [_dropUnstatedBalanceParams]), and a mirror figure's `center`
+  /// (v41, #2829) unless it names a pair and the figure is mirrored. None is
+  /// an entry
   /// default, so a figure that states none stores no such key, and a peer on
   /// an older taxonomy (whose `validateFigure` rejects a param it does not
   /// know) only ever meets one on a figure that states it. Every path that fills a figure's params from
@@ -331,6 +334,12 @@ class Taxonomy {
     final balance = resolve(moveId)?.id;
     if (balance == 'balance' || balance == 'ecd_balance') {
       _dropUnstatedBalanceParams(moveId, balance!, params);
+    }
+    final resolvedId = resolve(moveId)?.id ?? moveId;
+    if (mirrorSideParams.containsKey(resolvedId) &&
+        (params[mirrorCenterParam] == ParamVocab.unspecified ||
+            !isMirrored(resolvedId, params))) {
+      params.remove(mirrorCenterParam);
     }
   }
 

@@ -108,6 +108,7 @@ void main() {
       callersBoxRollAwayRoleRepairDoneKey,
       starPromenadeCenterNoteMigrationDoneKey,
       rollAwayPreV41HalfSashayRepairDoneKey,
+      callersBoxRollAwayStayPutRepairDoneKey,
       normalisationDerivedIndexRepairDoneKey,
       customFieldIndexRepairDoneKey,
       customNumberIndexRepairDoneKey,

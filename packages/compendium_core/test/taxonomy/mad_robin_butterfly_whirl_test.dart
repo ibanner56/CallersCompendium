@@ -44,7 +44,14 @@ void main() {
 
     test('mad_robin gains direction + whom, keeping who/travel/beats', () {
       final def = tax.resolve('mad_robin')!;
-      expect(def.params.keys, ['who', 'travel', 'direction', 'whom', 'beats']);
+      expect(def.params.keys, [
+        'who',
+        'travel',
+        'direction',
+        'whom',
+        'beats',
+        'center', // v41, #2829
+      ]);
       expect(def.params['who']!.defaultValue, 'role2s');
       expect(def.params['who']!.choices, [
         'everyone',
@@ -117,10 +124,12 @@ void main() {
       // whole file passes green against that same mutation.
       //
       // So changing `ParamVocab.spins` SHOULD break this test. That is the
-      // point of it — do not "fix" it.
+      // point of it — do not "fix" it. `mirror` joined it in v41 (#2829):
+      // the mirror mad robin.
       expect(def.params['direction']!.choices, [
         'clockwise',
         'counterclockwise',
+        'mirror',
         'unspecified',
       ]);
       // The point of the natural kind is that it costs nothing: a typed spin
@@ -137,8 +146,8 @@ void main() {
       expect(def.params.keys, ['who', 'direction', 'beats']);
       expect(def.params['who']!.defaultValue, ParamVocab.unspecified);
       expect(def.params['direction']!.defaultValue, ParamVocab.unspecified);
-      // Issue #739: shares `_spinOrUnspecified` with `mad_robin.direction`, so
-      // it carries the same natural kind and the same sentinel admission.
+      // Issue #739: the natural kind and the sentinel admission, as
+      // `mad_robin.direction` has (which also admits `mirror` since v41).
       expect(def.params['direction']!.kind, ParamKind.spinDirection);
       // Literals again, deliberately — see the note on `mad_robin.direction`
       // above. This is a domain-content pin, not an identity assertion.

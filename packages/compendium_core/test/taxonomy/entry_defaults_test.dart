@@ -52,6 +52,9 @@ void main() {
           ..remove(balanceFormationParam)
           ..remove(balanceFormationTextParam);
       }
+      // A mirror figure's center, stored only while stated (v41, #2829);
+      // other moves' own `center` params are seeded as ever.
+      if (mirrorSideParams.containsKey(id)) expected.remove(mirrorCenterParam);
       expect(
         entry,
         expected,

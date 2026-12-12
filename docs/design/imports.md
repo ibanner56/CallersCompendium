@@ -1439,6 +1439,44 @@ merge is lossless:
   line the pre-recognizer can't fully resolve falls through untouched — never a
   half-structured figure, never a throw.
 
+#### Mirror figures (#2829, taxonomy v41)
+
+TCB writes a mirror figure as the word `mirror` and, on most lines, who
+splits whom: `Neighbor mirror allemande 1 & 1/2 (ones split twos)`,
+`Mirror mad robin around neighbor (twos split ones)`. Before v41 every such
+line on an `allemande`, `do_si_do`, `pass_through`, `shoulder_round`,
+`mad_robin` or `pull_by` was `custom`.
+
+- **The shared grammar** (`figure_parser.dart`, `_takeMirror`) reads `mirror`
+  on those six moves into the side param (`hand`, `shoulder`, or the mad
+  robin's `direction`), and a `<pair> split <pair>` in the words into
+  `center`, so the display's own `neighbor mirror allemande 1½, ones split
+  twos` reads back. A mirror line that also states a side (`mirror allemande
+  left`, `mirror seesaw`) contradicts itself and stays `custom`. The
+  `pass_by` alias reads `mirror pass by` too (`_passByNamed`), as the display
+  writes it. A mirror pass
+  through reads its leading dancer set as `who`; a plain one still does not
+  (the walk-forward notes under the shared parser say why).
+- **The `(X split Y)` annotation** is read by the `_mirrorSplitAnnotation`
+  pre-recognizer, shaped like the gate's: it fires only on a line holding
+  `mirror` with an annotation that the shared grammar reads as a mirrored
+  figure of one of the six moves.
+  - `(ones split twos)`, `(women split men)`: the first pair goes to
+    `center`. The split pair is derived from it (`invertPairDancerSet`), never
+    stored, by the maintainer's ruling (2026-12-12).
+  - A split whose pairs are not each other's inverse (`(ones split threes)`)
+    declines the whole line to `custom`, so no figure shows the wrong split
+    pair (the agent's call, recorded on #2829).
+  - Every other annotation is kept verbatim as the note: per-group hands
+    (`(Ones R, Twos L, Threes R, Fours L)`), a split naming dancers no token
+    holds (`(right-end pair split left-end pair)`), and a split that changes
+    during the figure (`(twos split ones to begin)`).
+- **ContraDB** has no mirror figure, so its own wording never reads as one,
+  and its structured params map to neither value
+  (`contradb_advanced_params_test.dart`). Its text dialect does read the
+  app's display of a mirror mad robin (`mirror mad robin around neighbor,
+  twos split ones`), so a displayed figure reads back.
+
 #### Square through pass list (#799)
 
 TCB writes a square through's dancer sets and hands as a compact pass list —
@@ -3185,7 +3223,15 @@ has to be judged in its own context.
   `diagonally [across]` as `where` (it used to discard them), and the
   display's `, <who> stay put` clause as `halfSashay: false`; a stayer that is
   not the line's roller, or a line that also says "half sashay", is not read
-  that way.
+  that way. A Caller's Box roll away imported before v41 from such a line
+  (stored with no `who`, an assumed subject and the annotation only as a
+  note, or with the stay-put role as a `who` the line named) is repaired once
+  at startup, and on restoring a backup, to the same reading
+  (`callersBoxRollAwayStayPutRepairDoneKey`; the maintainer's decision of
+  2026-12-12 that stay-put dances import without a half sashay). Neither the
+  reader nor the repair takes a bracketed `[W roll R, M stay put]`, role words
+  such as `Ladies`/`Gents`, or a roll away with no partner or neighbour: none
+  is in the issue's examples (the implementer's call).
   **Box circulate balance from beats (#1975, maintainer decision):** a box
   circulate that is a whole line gets `balance: true` in 8 beats and `balance:
   false` in 4 (explicitly, because the renderer shows a box circulate's

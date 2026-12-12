@@ -1330,6 +1330,86 @@ void main() {
     });
   });
 
+  group('mirror figures (#2829, taxonomy v41)', () {
+    testWidgets('the center shows only on a mirror, and goes with it', (
+      tester,
+    ) async {
+      final drafts = <FigureDraft>[
+        FigureDraft.fromFigure(
+          Figure(
+            move: 'allemande',
+            params: const {
+              'who': 'neighbors',
+              'hand': 'right',
+              'travel': 1.5,
+              'beats': 8,
+            },
+          ),
+        ),
+      ];
+      await _pump(tester, drafts);
+      await _openFigure(tester, 0);
+      await tester.tap(find.byKey(const ValueKey('figure-0-more-options')));
+      await tester.pumpAndSettle();
+
+      // A plain allemande has no pair splitting another.
+      expect(find.byKey(const ValueKey('figure-0-center')), findsNothing);
+
+      await _selectDropdownOption(tester, 'figure-0-hand', 'mirror');
+      expect(drafts.single.params['hand'], 'mirror');
+      expect(find.byKey(const ValueKey('figure-0-center')), findsOneWidget);
+      // Nothing is seeded: a mirror need not name who splits whom.
+      expect(drafts.single.params.containsKey('center'), isFalse);
+
+      await _selectDropdownOption(tester, 'figure-0-center', 'ones');
+      expect(drafts.single.params['center'], 'ones');
+
+      // Leaving the mirror hides the field and drops the stored center.
+      await _selectDropdownOption(tester, 'figure-0-hand', 'left');
+      expect(find.byKey(const ValueKey('figure-0-center')), findsNothing);
+      expect(drafts.single.params.containsKey('center'), isFalse);
+    });
+
+    testWidgets('a meanwhile side shows the center only on a mirror', (
+      tester,
+    ) async {
+      final drafts = <FigureDraft>[
+        FigureDraft(
+          meanwhileSides: [
+            FigureDraft(
+              move: 'allemande',
+              params: {'who': 'neighbors', 'hand': 'right', 'beats': 8},
+            ),
+            FigureDraft(move: 'swing', params: {'beats': 8, 'who': 'partners'}),
+          ],
+        )..params['beats'] = 8,
+      ];
+      await _pump(tester, drafts);
+      await _openFigure(tester, 0);
+
+      expect(
+        find.byKey(const ValueKey('figure-0-side-0-center')),
+        findsNothing,
+      );
+      await _selectDropdownOption(tester, 'figure-0-side-0-hand', 'mirror');
+      expect(
+        find.byKey(const ValueKey('figure-0-side-0-center')),
+        findsOneWidget,
+      );
+      final side = drafts.single.meanwhileSides!.first;
+      await _selectDropdownOption(tester, 'figure-0-side-0-center', 'ones');
+      expect(side.params['center'], 'ones');
+
+      // Leaving the mirror drops the stored center, as at the top level.
+      await _selectDropdownOption(tester, 'figure-0-side-0-hand', 'left');
+      expect(
+        find.byKey(const ValueKey('figure-0-side-0-center')),
+        findsNothing,
+      );
+      expect(side.params.containsKey('center'), isFalse);
+    });
+  });
+
   group('a custom forward and back formation (#2808, taxonomy v41)', () {
     testWidgets('its words show only while the formation is custom', (
       tester,

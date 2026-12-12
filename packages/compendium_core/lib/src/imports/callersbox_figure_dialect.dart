@@ -2,6 +2,7 @@ import 'dart:async';
 
 import '../model/figure.dart';
 import '../taxonomy/contra_taxonomy.dart';
+import '../taxonomy/mirror_figures.dart';
 import '../taxonomy/dance_vocabulary.dart' show seriesDancerWords;
 import '../taxonomy/move_def.dart';
 import '../taxonomy/param_types.dart';
@@ -10,7 +11,7 @@ import '../validation/validation.dart';
 import 'bracket_blank.dart';
 import 'figure_parser.dart';
 import 'figure_text_scrub.dart';
-import 'roll_away_relationships.dart';
+import '../taxonomy/roll_away_relationships.dart';
 import 'while_container.dart';
 
 /// The CallersBox / The Caller's Box (TCB) figure-text **front-end**: the
@@ -185,6 +186,12 @@ final FigureFrontEnd tcbFigureFrontEnd = FigureFrontEnd(
     // `(…)` codes. After the hand readers, which claim a `(RH)` star.
     _balanceCustomShapeAnnotation,
     _gateAnnotation,
+    // Taxonomy v41 (#2829): `Neighbor mirror allemande 1 & 1/2 (ones split
+    // twos)`. Fires only on a mirror figure of one of the six moves that
+    // carries an annotation, so its position among these is not
+    // correctness-critical; it must stay before `_proseAnnotation`, which
+    // would keep the split as a note.
+    _mirrorSplitAnnotation,
     _courtesyTurnAnnotation,
     // Taxonomy v40 (#770): TCB's `(past …)` count on a cast. It fires only on
     // a cast line carrying one, and reads the rest of the line through every
@@ -2116,10 +2123,18 @@ Object? _effective(FigureMatch match, String key) {
 /// `destination` is not such a dancer: it is who the figure ends up facing,
 /// not one it is done with (zig zag's, taxonomy v41, #2705, as
 /// [_counterpartParams] says of a promenade's).
+///
+/// A mirror figure's `center` (v41) counts only when the line states it: its
+/// `unspecified` default names no dancer of a figure that is not a mirror.
 bool _namesAnotherDancer(FigureMatch match) {
-  final specs = contraTaxonomy.resolve(match.moveId)?.params ?? const {};
+  final def = contraTaxonomy.resolve(match.moveId);
+  final specs = def?.params ?? const {};
   for (final MapEntry(key: key, value: spec) in specs.entries) {
     if (key == 'who' || key == 'destination') continue;
+    if (key == mirrorCenterParam && mirrorSideParams.containsKey(def?.id)) {
+      if (match.params[key] != null) return true;
+      continue;
+    }
     if (spec.kind != ParamKind.dancerSet && spec.kind != ParamKind.dancerPair) {
       continue;
     }
@@ -3626,6 +3641,86 @@ final RegExp _forwardRe = RegExp(
 );
 
 final RegExp _gateAnchor = RegExp(r'\bgates?\b', caseSensitive: false);
+
+// --- Mirror figures (taxonomy v41, #2829) -------------------------------------
+
+/// The Caller's Box writes who splits whom in a mirror figure as an
+/// annotation: `Neighbor mirror allemande 1 & 1/2 (ones split twos)`, on 273
+/// of the corpus's split lines (#2829). [_stripAnnotations] drops it for
+/// recognition, so, as for the gate's `(twos forward)`, this reads the line
+/// through the shared recognizers and then:
+///
+///   * **structures the first `<pair> split <pair>` annotation onto
+///     `center`** when the second pair is the first one's inverse
+///     ([invertPairDancerSet]); the split pair is derived from it, never
+///     stored (the maintainer's ruling, 2026-12-12);
+///   * **declines the line to custom** when a split names two pairs that are
+///     not each other's inverse (`(ones split threes)`): storing the center
+///     alone would render the wrong split pair (the agent's call, recorded on
+///     the issue); and
+///   * **keeps every other annotation verbatim as the note**, so a per-group
+///     hand list (`(Ones R, Twos L, Threes R, Fours L)`), a split the
+///     vocabulary cannot name (`(right-end pair split left-end pair)`) or one
+///     that changes during the figure (`(twos split ones to begin)`) is not
+///     lost.
+///
+/// Fires only when the line holds the word `mirror`, carries an annotation,
+/// and the shared recognizers read it as a mirrored figure of one of
+/// [mirrorSideParams]' moves. Anything else takes the normal path.
+FigureMatch? _mirrorSplitAnnotation(String scrubbed) {
+  if (!_mirrorAnchor.hasMatch(scrubbed)) return null;
+  final annotations = _annotations(scrubbed);
+  if (annotations.isEmpty) return null;
+  final match = recognizeSharedFigureLine(
+    scrubbed,
+    recognitionNormalize: _stripAnnotations,
+  );
+  if (match == null) return null;
+  final side = mirrorSideParams[match.moveId];
+  if (side == null || match.params[side] != mirrorSide) return null;
+  String? center;
+  final kept = <String>[];
+  for (final body in annotations) {
+    // Only the first split is read; a second would name two splits, which
+    // no line does, so it is kept as written.
+    final pair = center == null ? _splitPair(body) : null;
+    if (pair == null) {
+      kept.add(body);
+      continue;
+    }
+    if (invertPairDancerSet(pair.center) != pair.split) {
+      return const FigureMatch.customFallback();
+    }
+    center = pair.center;
+  }
+  return _withAnnotationNote(
+    match,
+    _joinAnnotations(kept),
+    // Never clobber a center the line's own words stated.
+    extraParams: center != null && !match.params.containsKey(mirrorCenterParam)
+        ? {mirrorCenterParam: center}
+        : const {},
+  );
+}
+
+/// The two dancer sets of a `<pair> split <pair>` annotation, or null when
+/// [body] is not one or either side names no set the vocabulary models.
+({String center, String split})? _splitPair(String body) {
+  final m = _splitRe.firstMatch(body.trim());
+  if (m == null) return null;
+  final center = resolveDancerSetPhrase(m[1]!);
+  final split = resolveDancerSetPhrase(m[2]!);
+  if (center == null || split == null) return null;
+  return (center: center, split: split);
+}
+
+/// `{1,40}` bounds each dancer phrase, as [_forwardRe] does.
+final RegExp _splitRe = RegExp(
+  r'^(.{1,40}?)\s+split\s+(.{1,40})$',
+  caseSensitive: false,
+);
+
+final RegExp _mirrorAnchor = RegExp(r'\bmirror\b', caseSensitive: false);
 
 // --- Courtesy-turn annotation preservation (taxonomy v23) --------------------
 

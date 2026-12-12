@@ -580,20 +580,25 @@ class ArchiveRestorer {
     return restoredRecords;
   }
 
-  /// Applies the same conservative legacy repair used by the startup sweep to
-  /// incoming CallersBox dances before their derived rows are created. A
-  /// restored backup may arrive after the one-time completion marker was set.
+  /// Applies the same conservative legacy repairs used by the startup sweeps
+  /// to incoming dances before their derived rows are created. A restored
+  /// backup may arrive after the one-time completion markers were set.
   ///
-  /// Also moves a star promenade's center from the note an older build wrote
-  /// into its params (taxonomy v41, #2789), as the startup pass guarded by
-  /// `starPromenadeCenterNoteMigrationDoneKey` does, for every dance, since
-  /// that pass is not scoped to a source either.
+  /// Every dance has a star promenade's center moved from the note an older
+  /// build wrote into its params (taxonomy v41, #2789), as the startup pass
+  /// guarded by `starPromenadeCenterNoteMigrationDoneKey` does, since that
+  /// pass is not scoped to a source either. A CallersBox dance also has its
+  /// roll away repaired: the roller assignment (#1192) and the stay put read
+  /// since taxonomy v41 (#2736).
   Dance _repairRestoredLegacyFigures(Dance dance) {
     final migrated = _repos.dances.migrateStarPromenadeCenterNotesPublic(dance);
     if (migrated.provenance?.source != ProvenanceSource.callersbox) {
       return migrated;
     }
-    return _repos.dances.repairLegacyCallersBoxRollAwayPublic(migrated);
+    final dances = _repos.dances;
+    return dances.repairCallersBoxStayPutRollAwayPublic(
+      dances.repairLegacyCallersBoxRollAwayPublic(migrated),
+    );
   }
 
   /// Remaps a dance's entity references from archived ids to the ids that were

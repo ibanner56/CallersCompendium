@@ -965,6 +965,56 @@ void main() {
       },
     );
 
+    test('restore repairs a pre-v41 CallersBox stay-put roll away even after '
+        'startup (#2736)', () async {
+      final db = openTestDatabase();
+      addTearDown(db.close);
+      final repos = CompendiumRepositories(db, contraTaxonomy);
+      await repos.settings.set(
+        callersBoxRollAwayStayPutRepairDoneKey,
+        '"done"',
+      );
+
+      // As the importer before taxonomy v41 stored
+      // `(4) Partner roll away (W roll R, M stay put)`.
+      final archive = CompendiumArchive(
+        exportedAt: DateTime.utc(2026, 7, 15),
+        dances: [
+          Dance(
+            id: 'stay-put',
+            title: 'La Grande Voyage',
+            figures: [
+              Figure(
+                move: 'roll_away',
+                params: {'whom': 'partners', 'beats': 4},
+                note: 'role2s roll right, role1s stay put',
+                assumedSubject: true,
+              ),
+            ],
+            provenance: Provenance(
+              source: ProvenanceSource.callersbox,
+              externalId: '15227',
+              importedAt: DateTime.utc(2024),
+            ),
+            createdAt: DateTime.utc(2026, 1, 1),
+            updatedAt: DateTime.utc(2026, 1, 1),
+          ),
+        ],
+      );
+
+      final result = await ArchiveRestorer(
+        repos,
+      ).restore(archive, mode: RestoreMode.merge);
+      expect(result.hasErrors, isFalse, reason: result.errors.join('\n'));
+
+      final figure = figuresOf(
+        (await repos.dances.getById('stay-put'))!,
+      ).single;
+      expect(figure.params['who'], 'role1s');
+      expect(figure.params['halfSashay'], isFalse);
+      expect(figure.assumedSubject, isFalse);
+    });
+
     test('merge revives a tombstoned program with a causal stamp', () async {
       final db = openTestDatabase();
       addTearDown(db.close);

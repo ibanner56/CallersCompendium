@@ -96,6 +96,13 @@ const String kCallersBoxRollAwayRoleRepairDoneKey =
 const String kRollAwayPreV41HalfSashayRepairDoneKey =
     '__roll_away_pre_v41_half_sashay_repair_done__';
 
+/// App-side name for the storage-owned one-shot repair marker of Caller's Box
+/// stay-put `roll_away` figures imported before taxonomy v41 (#2736); see the
+/// note above [kTaxonomyV33CanonicalRebuildDoneKey] for why this duplicate
+/// exists.
+const String kCallersBoxRollAwayStayPutRepairDoneKey =
+    '__callersbox_roll_away_stay_put_repair_done__';
+
 /// App-side name for the storage-owned one-shot derived-index repair marker's
 /// denylist entry (#1346). The core constant
 /// ([normalisationDerivedIndexRepairDoneKey]) remains the migration source of
@@ -129,7 +136,7 @@ const String kNormalisationDerivedIndexRepairDoneKey =
 ///   (off / weekly / monthly) and the reminder fires from [kLastBackupAtKey],
 ///   which is the value that must stay local. It was denylisted from G.5
 ///   (#167) until the 2026 audit found it `shareable` in the registry and
-///   "must not travel" here at once; the registry's reading was kept. Twelve of
+///   "must not travel" here at once; the registry's reading was kept. Thirteen of
 ///   those are named through app-side `k…` duplicates declared above; the
 ///   other twelve are the core constants exported by `compendium_core`
 ///   ([derivedRebuildRequiredKey], [purgeCorruptionRepairDoneKey],
@@ -141,7 +148,7 @@ const String kNormalisationDerivedIndexRepairDoneKey =
 ///   [customFieldIndexRepairDoneKey], [customNumberIndexRepairDoneKey],
 ///   [starPromenadeCenterNoteMigrationDoneKey]) named
 ///   directly — the settings ratchet no longer needs a `k`-prefixed twin to
-///   see a key, so no new duplicates are added. All twenty-four are `_installState` in
+///   see a key, so a new marker need not add one. All twenty-five are `_installState` in
 ///   `settings_registry.dart`: a marker says a pass has run over *this*
 ///   database's rows, which is false on any other install.
 ///   [kUpdateRetirementNoticeKey] is installation state of the same kind: the
@@ -188,6 +195,7 @@ const Set<String> kBackupSettingsDenylist = {
   kSquareTaxonomyCanonicalRebuildDoneKey,
   kCallersBoxRollAwayRoleRepairDoneKey,
   kRollAwayPreV41HalfSashayRepairDoneKey,
+  kCallersBoxRollAwayStayPutRepairDoneKey,
   kNormalisationDerivedIndexRepairDoneKey,
   derivedRebuildRequiredKey,
   purgeCorruptionRepairDoneKey,

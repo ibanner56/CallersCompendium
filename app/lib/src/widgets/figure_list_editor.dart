@@ -2286,8 +2286,9 @@ class _FigureDraftCardState extends State<_FigureDraftCard> {
     // A group not complete enough to save, said on its row as the Warnings
     // card says it (AUTH-2), so the row is not mistaken for part of the dance.
     final incomplete = draft.isIncomplete;
-    // A figure entered in this edit that must still state a value, said on
-    // its row too, so it can be found with the row closed (taxonomy v40).
+    // A figure that must still state a value (taxonomy v40, v41:
+    // [unstatedParamsBlockingSave]), said on its row too, so it can be found
+    // with the row closed.
     final needsValues =
         widget.requireStatedParams &&
         _draftNeedsValues(draft, widget.taxonomy, orChildren: true);
@@ -3959,6 +3960,7 @@ class _FigureDraftCardState extends State<_FigureDraftCard> {
     // destination's selector and words (v2, #2860) follow the same pattern,
     // shown only for `placeOf` and `custom`, as do a forward and back's words
     // (#2808), only while its formation is `custom`.
+    // A mirror figure's `center` (v41, #2829) only while it is mirrored.
     // A balance (contra v41, ECD v2; #2809) shows `formation` only for
     // everyone and `hand` otherwise, or in a star, and the formation's own
     // words only for `custom`; an ECD figure eight's `crosses` and `casts`
@@ -3966,6 +3968,7 @@ class _FigureDraftCardState extends State<_FigureDraftCard> {
     // field the change hides.
     var entries = def.params.entries
         .where((e) => !hidesDependentParam(e.key, draft.params))
+        .where((e) => !hidesMirrorCenter(def.id, e.key, draft.params))
         .where((e) => !hidesFigureEightStart(def.id, e.key, draft.params))
         .where(
           (e) => !hidesBalanceField(
@@ -4078,8 +4081,8 @@ class _FigureDraftCardState extends State<_FigureDraftCard> {
       ],
     );
 
-    // A figure entered in this edit states every required param before the
-    // dance saves (taxonomy v40); say so on the figure itself.
+    // A figure states what it must before the dance saves (taxonomy v40,
+    // v41: [unstatedParamsBlockingSave]); say so on the figure itself.
     final missingNotice =
         !widget.requireStatedParams ||
             !_draftNeedsValues(draft, widget.taxonomy)
@@ -4824,6 +4827,7 @@ class _MeanwhileSideEditorState extends State<_MeanwhileSideEditor> {
         // and a forward and back's words only while its formation is `custom`
         // (#2808).
         .where((e) => !hidesDependentParam(e.key, draft.params))
+        .where((e) => !hidesMirrorCenter(def.id, e.key, draft.params))
         .where((e) => !hidesFigureEightStart(def.id, e.key, draft.params))
         // And a balance's hidden field (#2809), as for a top-level figure.
         .where(
@@ -4927,6 +4931,13 @@ class _MeanwhileSideEditorState extends State<_MeanwhileSideEditor> {
                     value: v,
                   )) {
                 draft.params[entry.key] = v;
+              }
+              // As applyParamChange does for a top-level figure: a mirror
+              // figure's center is kept only while it is mirrored and names
+              // a pair (taxonomy v41, #2829).
+              final resolvedId = widget.taxonomy.resolve(draft.move!)?.id;
+              if (resolvedId != null) {
+                dropStrayMirrorCenter(resolvedId, draft.params);
               }
               // #976: a `who` edit on a chain rewrites its role-implied
               // hand, mirroring ContraDB's `chainChange` (figure.js:256-263)
