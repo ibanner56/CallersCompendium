@@ -2701,14 +2701,23 @@ _Match? _giveAndTake(List<String> w) {
 /// "contra corners", a missing "turn", a dancer that does not lead, or any
 /// leftover token all force the custom fallback (defaulting `who` would
 /// fabricate the couple).
+///
+/// A trailing `1/2` is half a contra corners (taxonomy v41, #2847): `Ones
+/// turn contra corners 1/2`, 8 beats. It is the only fraction the Caller's
+/// Box writes on one, and the only one the move holds besides full, so any
+/// other amount leaves a token and the line custom.
 _Match? _contraCorners(List<String> w) {
   final who = _takeLeadingDancer(w);
   if (who == null) return null; // couple must be stated and lead
   if (!_consumePhrase(w, ['turn'])) return null; // identifying "turn" keyword
   if (!_consumePhrase(w, ['contra', 'corners'])) return null;
+  final half = _consumePhrase(w, ['1/2']);
   _dropFiller(w);
   if (w.isNotEmpty) return null;
-  return _Match('contra_corners', {'who': who});
+  return _Match('contra_corners', {
+    'who': who,
+    if (half) contraCornersFractionParam: 'half',
+  });
 }
 
 _Match? _longLines(List<String> w) {

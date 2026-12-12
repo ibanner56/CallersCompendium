@@ -38,7 +38,13 @@ void main() {
         {...effective, ...overrides}
           ..remove(fractionAmountParam) // seeded only with `other` (#2120)
           ..remove(figure8DoubleParam) // stored only while true
-          ..remove(roryTwoPlacesParam), // stored only while stated (v40)
+          ..remove(roryTwoPlacesParam) // stored only while stated (v40)
+          // Stored only while half (v41). Scoped to the move: a figure 8's
+          // and a poussette's `fraction` is seeded like any other param.
+          ..removeWhere(
+            (key, _) =>
+                id == 'contra_corners' && key == contraCornersFractionParam,
+          ),
         reason:
             '$id: entry params should be its defaults plus '
             '${overrides.isEmpty ? 'nothing' : overrides}',

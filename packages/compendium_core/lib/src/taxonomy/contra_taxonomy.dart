@@ -24,7 +24,7 @@ import 'taxonomy.dart';
 /// Bump only when the current value has shipped in a release. While it has
 /// not, a taxonomy change joins that version and amends its entry instead
 /// (CONTRIBUTING.md, "Versioned formats").
-const int contraTaxonomyVersion = 40;
+const int contraTaxonomyVersion = 41;
 
 /// `pass_through.passType` (taxonomy v40): which of the two merged figures a
 /// pass is. `by` is the `pass_by` alias's pin.
@@ -1437,10 +1437,29 @@ final Taxonomy contraTaxonomy = Taxonomy(
         // Embedded turning-figure text; structured (the value humanizer would
         // mangle free-text case), surfaced by the verbose renderer.
         'custom': ParamSpec(ParamKind.text, defaultValue: ''),
+        // Half a contra corners (v41, #2847): `Ones turn contra corners 1/2`
+        // in The Caller's Box. Only half and full: the corpus writes no other
+        // fraction, and without `other` there is no amount param to state.
+        // Stored only while half (see [contraCornersFractionParam]), so a
+        // full contra corners carries no key an older build would reject.
+        contraCornersFractionParam: ParamSpec(
+          ParamKind.fraction,
+          defaultValue: 'full',
+          choices: ['half', 'full'],
+        ),
         'beats': ParamSpec(ParamKind.beats, defaultValue: 16),
       },
-      renderTemplate: '{who} {move}',
-      goodBeats: [16],
+      // `{fraction}` renders `halfway` for half and nothing for full, on the
+      // canonical path too (see the renderer's `contra_corners` slot), so a
+      // full contra corners keeps its canonical text: `ones contra corners`.
+      renderTemplate: '{who} {move} {fraction}',
+      // Half the figure, half the beats: a full contra corners is 16 (the
+      // ContraDB default) and half of one 8, as figure 8's fraction does.
+      goodBeats: [8, 16],
+      paramBeats: ParamBeats(
+        param: contraCornersFractionParam,
+        byValue: {'half': 8, 'full': 16},
+      ),
     ),
     const MoveDef(
       id: 'turn_alone',

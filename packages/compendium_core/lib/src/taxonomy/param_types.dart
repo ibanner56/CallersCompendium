@@ -317,6 +317,14 @@ const String figure8DoubleParam = 'double';
 /// would refuse.
 const String roryTwoPlacesParam = 'twoPlaces';
 
+/// The contra corners param saying how much of it is danced (taxonomy v41,
+/// #2847): `half` or `full`, the default. Stored only while half:
+/// [Taxonomy.entryParams] seeds none and `applyParamChange` removes it when set
+/// back to full, so a full contra corners carries no key a peer on taxonomy
+/// v40 (whose `validateFigure` rejects a param it does not know) would refuse,
+/// and its canonical text is the one it always had.
+const String contraCornersFractionParam = 'fraction';
+
 /// Whether a fraction field with no amount beside it offers [choice] when its
 /// value is [current] (#2120): every fraction but `other`, which would be
 /// stored with no amount. Such fields are a figure of the user's own, whose
