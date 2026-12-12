@@ -1958,7 +1958,8 @@ If the amended change needs that pass to re-run, it needs a marker of its own.
       `ParamKind.choice` of `longLines`, `inSquares`, `linesOfThree`,
       `linesOfFour`, `linesOfFive`, `linesOfSix`, `asCouples`, `headCouples`,
       `sideCouples`, `inARing`, `inLinesAtHeads` and `inLinesAtSides`
-      (`forwardAndBackFormations`), defaulting to `longLines`. ContraDB has
+      (`forwardAndBackFormations`; v41 adds `custom`, below), defaulting to
+      `longLines`. ContraDB has
       long lines only, so its advanced filter refuses a `forward_and_back`
       leaf, and `long_lines` there carries no formation.
     - `long_lines` is an alias pinning `formation: longLines`, with
@@ -2693,6 +2694,57 @@ If the amended change needs that pass to re-run, it needs a marker of its own.
       left-hand chain. That reaches imported dances too: a Caller's
       Box dance with an `N2 Men …` or `N0 Women …` line, imported on a v40
       device, can hold one.
+- v41 (#2808): a forward and back in **any formation, in words**.
+  `forward_and_back.formation` gains the value `custom`, and the figure gains
+  `formationText` (`ParamKind.text`, default empty), which holds a `custom`
+  formation's words. The maintainer ruled (2026-12-12, recorded in the
+  description of the PR that adds it) that one `custom` choice showing a
+  free-text field, as a fraction's `other` shows its amount, replaces every
+  shape #2808 listed (lines of eight, diagonal lines, a double square, two
+  rings, a ring's size) and the `who` param it proposed: a caller types the
+  dancers ("ones") in the formation's place. The rest is the author's call,
+  with the alternative rejected:
+  - **Names.** The value is `custom`, the maintainer's word. The param is
+    `formationText` (`forwardAndBackFormationTextParam`). Rejected: `custom`,
+    which `contra_corners` and `turn_alone` already use for text of another
+    kind, and which would read `custom: custom`.
+  - **Stored only while it says something.** `formationText` is read only
+    while the formation is `custom`, and stored only while its words are not
+    blank: `applyParamChange` (and `applyFormationTextChange`, which the
+    meanwhile side editor shares) removes it when the words are blanked or
+    the formation changes, and `dropUnstatedParams` keeps `entryParams` from
+    seeding it, as `fraction`'s `amount` is kept (#2120). So a forward and
+    back in a listed formation carries no key a v40 build rejects.
+  - **Display.** The words stand where the formation's label does, through
+    the dialect's role words as custom text is (`role2s` shows "robins"):
+    "lines of eight forward & back", and "forward" alone when `goBack` is
+    false. A `custom` with no words is the bare move ("forward & back"), never
+    the word "custom". The canonical text is the same with "forward and back".
+  - **Keys.** The words join the snippet signature and the figure diff key
+    only while stated, so every figure that could be stored before v41 keeps
+    both keys and no signature version bump is owed.
+  - **Editor.** The words field shows only while the formation is `custom`,
+    labelled "formation or dancers". A per-move default in Settings offers
+    neither `custom` nor the words (a default would seed a formation with no
+    words), as it offers neither `other` nor an amount. A figure of the
+    user's own may still bind `custom` from an argument; with no words bound
+    beside it, it shows as the bare move.
+  - **Reading.** Typed free text reads one to six plain words before
+    `forward & back` or `forward and back` as a `custom` formation, unless the
+    words read as a figure themselves (`slice left`); a listed formation
+    typed with a digit or without its `in` (`lines of 4`, `lines at sides`) is
+    that formation. Not before `forward` alone, which ends too many other
+    lines. The Caller's Box front end is in `imports.md`.
+  - Migration: none, and no rebuild. A sized ring imported before v41
+    (`inARing`, noted `ring of six`) is left as it is. **Older devices (v40)**
+    do not know `custom` or `formationText`: `validateFigure` reports
+    `invalid_param_value` and `unknown_param` for such a figure, and its line
+    reads the token humanized ("custom forward & back", the words not shown;
+    checked against the current code with an unknown token).
+    Its figure editor replaces a value it does not know with the param's
+    default when the figure is opened (read in the current code, not run on a
+    v40 build), so editing it there makes it long lines and leaves the words
+    behind, unread, as with v40's new dancer tokens.
 
 ### ECD taxonomy versions
 

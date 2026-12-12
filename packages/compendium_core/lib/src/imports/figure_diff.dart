@@ -139,6 +139,15 @@ String figureCanonicalKey(Figure figure, Taxonomy taxonomy) {
       statedFractionAmount(effective) == null) {
     effective.remove(fractionAmountParam);
   }
+  // A forward and back's `custom` words (#2808) count only while a `custom`
+  // formation states them, so every forward and back stored before taxonomy
+  // v41 keeps its key.
+  if ((def?.params.containsKey(forwardAndBackFormationTextParam) ?? false) &&
+      statedFormationText(effective) == null) {
+    effective.remove(forwardAndBackFormationTextParam);
+  } else if (statedFormationText(effective) case final words?) {
+    effective[forwardAndBackFormationTextParam] = words;
+  }
   final keys = effective.keys.toList()..sort();
   final parts = <String>[];
   for (final name in keys) {

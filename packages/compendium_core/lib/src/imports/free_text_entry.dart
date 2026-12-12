@@ -7,6 +7,7 @@ import '../model/figure.dart';
 import '../model/formation.dart';
 import '../taxonomy/contra_taxonomy.dart';
 import '../taxonomy/form_figures.dart';
+import '../taxonomy/param_types.dart';
 import '../taxonomy/taxonomy.dart';
 import '../validation/validation.dart';
 import 'beat_implied_balance.dart';
@@ -962,7 +963,15 @@ List<Figure> _parseSplit(
           .map((text) => _displayedTradeTheWave(text, split.beats, names))
           .nonNulls
           .firstOrNull ??
-      _displayedForwardAndBack(split.text, split.beats, names, dialect) ??
+      // The role words read first, so a custom formation's words store them
+      // as custom text does (`robins forward & back` keeps `role2s`).
+      [...readTexts, split.text]
+          .map(
+            (text) =>
+                _displayedForwardAndBack(text, split.beats, names, dialect),
+          )
+          .nonNulls
+          .firstOrNull ??
       [split.text, ...readTexts, ..._starburstVerbSplits(split.text, dialect)]
           .map((text) => _displayedStarburst(text, split.beats, names, dialect))
           .nonNulls
@@ -1120,6 +1129,15 @@ final RegExp _closingStop = RegExp(r'\s*[.!]$');
 /// (`_tcbGroupForwardAndBack`), and long lines going forward and back the
 /// shared grammar already reads. The figure is returned under the id it would be stored with, so a
 /// formation of long lines reads as `long_lines`.
+///
+/// Words that name no listed formation, before `forward & back` or `forward
+/// and back` (or [dialect]'s name), are a `custom` formation in those words
+/// (taxonomy v41, #2808), as the display writes one: `lines of eight forward
+/// & back`, `ones forward and back`. Only plain words ([_customFormationWords])
+/// are taken, and not before `forward` alone, which ends too many lines that
+/// are not a forward and back (`ones walk forward`): there, as before, such a
+/// line stays custom text. This reader runs only once every other reading of
+/// the line has missed, so a line any of them reads keeps that reading.
 Figure? _displayedForwardAndBack(
   String text,
   int beats,
@@ -1143,31 +1161,125 @@ Figure? _displayedForwardAndBack(
       (dialectName.trim().replaceAll(_whitespaceRun, ' ').toLowerCase(), true),
     ('forward', false),
   ];
+  Figure stored(Map<String, Object?> params) {
+    final figure = Figure(move: 'forward_and_back', params: params);
+    final id = taxonomy.resolvedMoveId(figure);
+    return figure.copyWith(
+      move: id,
+      params: taxonomy.withoutListedAliasPins(id, figure.params),
+    );
+  }
+
   for (final (ending, goBack) in endings) {
     if (ending.isEmpty || !line.endsWith(' $ending')) continue;
     final words = line.substring(0, line.length - ending.length - 1);
     for (final token in formations) {
-      if (FigureRenderer.displayToken(token, spec, Dialect.canonical) !=
-          words) {
+      if (token == forwardAndBackCustomFormation ||
+          FigureRenderer.displayToken(token, spec, Dialect.canonical) !=
+              words) {
         continue;
       }
-      final figure = Figure(
-        move: 'forward_and_back',
-        params: {
-          'formation': token,
-          if (!goBack) 'goBack': false,
-          if (beats > 0) 'beats': beats,
-        },
-      );
-      final stored = taxonomy.resolvedMoveId(figure);
-      return figure.copyWith(
-        move: stored,
-        params: taxonomy.withoutListedAliasPins(stored, figure.params),
-      );
+      return stored({
+        'formation': token,
+        if (!goBack) 'goBack': false,
+        if (beats > 0) 'beats': beats,
+      });
     }
+  }
+  // A `custom` formation: the words as typed, case and all.
+  if (!formations.contains(forwardAndBackCustomFormation)) return null;
+  final typed = text
+      .trim()
+      .replaceFirst(_closingStop, '')
+      .replaceAll(_whitespaceRun, ' ');
+  // Lowercasing kept every offset, so an ending found in [line] is at the
+  // same place in [typed].
+  if (typed.length != line.length) return null;
+  for (final (ending, goBack) in endings) {
+    if (ending.isEmpty || !line.endsWith(' $ending')) continue;
+    // `All go forward and back`: `go` is the verb, not the dancers.
+    final words = typed
+        .substring(0, typed.length - ending.length - 1)
+        .replaceFirst(_trailingGo, '');
+    // A listed formation spelled as typed rather than as displayed (`Lines of
+    // 4`, `lines at sides`) is that formation, not words.
+    final listed = _listedFormationAsTyped(words, formations, spec);
+    if (listed != null) {
+      return stored({
+        'formation': listed,
+        if (!goBack) 'goBack': false,
+        if (beats > 0) 'beats': beats,
+      });
+    }
+    if (!goBack ||
+        !_customFormationWords.hasMatch(words) ||
+        _readsAsFigure(words, taxonomy, dialect)) {
+      continue;
+    }
+    return stored({
+      'formation': forwardAndBackCustomFormation,
+      forwardAndBackFormationTextParam: words,
+      if (beats > 0) 'beats': beats,
+    });
   }
   return null;
 }
+
+/// `go` between the words and `forward`, which the verb owns, with the comma
+/// the Caller's Box writes before it (`In lines of eight, go forward`). A
+/// comma with no `go` stays, so `Slice left, forward and back` has no words
+/// [_customFormationWords] takes.
+final RegExp _trailingGo = RegExp(r',?\s+go$', caseSensitive: false);
+
+/// Whether [words] read as a figure of their own (`slice left`, `mad robin`):
+/// then the line is that figure and a forward and back, not a forward and back
+/// in a formation of those words.
+bool _readsAsFigure(String words, Taxonomy taxonomy, Dialect? dialect) =>
+    parseFigureLinesFanOut(words, taxonomy: taxonomy).any((f) => !f.isCustom) ||
+    figureFromTypedName(
+          words,
+          beats: 0,
+          taxonomy: taxonomy,
+          dialect: dialect,
+        ) !=
+        null;
+
+/// The listed formation [words] name when a count is written as a digit
+/// (`lines of 4`) or the display's leading `in` is left out or added (`lines
+/// at sides`), or null. Never `custom`.
+String? _listedFormationAsTyped(
+  String words,
+  List<String> formations,
+  ParamSpec? spec,
+) {
+  const counts = {
+    '2': 'two',
+    '3': 'three',
+    '4': 'four',
+    '5': 'five',
+    '6': 'six',
+  };
+  final spelled = words.toLowerCase().replaceAllMapped(
+    RegExp(r'\b[2-6]\b'),
+    (m) => counts[m[0]]!,
+  );
+  final bare = spelled.startsWith('in ') ? spelled.substring(3) : spelled;
+  for (final token in formations) {
+    if (token == forwardAndBackCustomFormation) continue;
+    final shown = FigureRenderer.displayToken(token, spec, Dialect.canonical);
+    if (shown == spelled || shown == bare || shown == 'in $bare') return token;
+  }
+  return null;
+}
+
+/// The words [_displayedForwardAndBack] takes as a `custom` formation: one to
+/// six words of letters and digits (an apostrophe, hyphen or quote within),
+/// so a line with a clause before its forward and back (`circle left, forward
+/// and back`) is not one.
+final RegExp _customFormationWords = RegExp(
+  r"""^[\p{L}\p{N}"'’-]+(?: [\p{L}\p{N}"'’-]+){0,5}$""",
+  unicode: true,
+);
 
 /// A courtesy turn naming `whom` as the app displays one (#2121), read only
 /// here so imports keep leaving `whom` out ([readDisplayedCourtesyTurnWithWhom]

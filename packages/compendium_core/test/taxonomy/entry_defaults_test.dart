@@ -38,7 +38,9 @@ void main() {
         {...effective, ...overrides}
           ..remove(fractionAmountParam) // seeded only with `other` (#2120)
           ..remove(figure8DoubleParam) // stored only while true
-          ..remove(roryTwoPlacesParam), // stored only while stated (v40)
+          ..remove(roryTwoPlacesParam) // stored only while stated (v40)
+          // stored only while a `custom` formation states words (v41)
+          ..remove(forwardAndBackFormationTextParam),
         reason:
             '$id: entry params should be its defaults plus '
             '${overrides.isEmpty ? 'nothing' : overrides}',

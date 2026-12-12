@@ -14259,6 +14259,10 @@
   "@figureParamFacingStarBackingUp": {
     "description": "Display-only label for the facing star move's `who` parameter in figure editors and search controls."
   },
+  "figureParamFormationText": "formation or dancers",
+  "@figureParamFormationText": {
+    "description": "Label of the text field a forward and back shows when its formation is 'custom' (taxonomy v41): the caller types the formation, or the dancers who go forward and back, in their own words (\"lines of eight\", \"ones\"). Lowercase, like the other figure-parameter labels."
+  },
   "danceEditorParamChooseValue": "choose a value",
   "@danceEditorParamChooseValue": {
     "description": "Hint in a figure parameter's dropdown when its stored value is no longer one it accepts and must be replaced: one of the user's own figures (#709) was changed after the value was chosen, or gained a parameter. Lowercase, like the 'not stated' hint."

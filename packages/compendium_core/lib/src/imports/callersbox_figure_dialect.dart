@@ -2605,9 +2605,21 @@ final RegExp _triangleRightLeftThroughRe = RegExp(
 /// read as heads. `with two-step` is kept as the note, as `(two-step)` is, and
 /// on long lines going forward and back the line is read here for it.
 ///
-/// Left custom on purpose: `In a line of two` and `In lines of eight` (no
-/// token), `In a double square`, a subject with no formation (`Ones go forward
-/// and back`, `Individually, …`), and every `… while …` line, which only
+/// A shape no token names, or a subject in place of a formation, is the
+/// `custom` formation (taxonomy v41, #2808) with the phrase as its words
+/// ([_tcbCustomFormationRe] lists which): `In lines of eight`, `In diagonal
+/// lines of four`, `In a double square`, `In two big rings`, `Ones go forward
+/// and back`, `Top and bottom couple go forward and back`, `Individually, …`.
+/// The words are the phrase as written, its first letter lowercased as the
+/// app shows a formation ("in lines of eight forward & back"). One custom
+/// formation stands for all of them, rather than a token or a `who` param
+/// each (the maintainer's ruling, 2026-12-12, recorded in the description of
+/// the PR that adds it). A role is stored as the scrub writes it (`role1s`
+/// for `Men`), as custom text stores it, and shown in the dialect's words.
+///
+/// Left custom on purpose: a phrase [_tcbCustomFormationRe] does not list
+/// (`In a ring of 6`, `Partners go forward`), so a line that is not a forward
+/// and back is not read as one, and every `… while …` line, which only
 /// [modifierFromWhile] reads (it reads this figure as the core of one).
 FigureMatch? _tcbGroupForwardAndBack(String scrubbed) {
   final m = _tcbGroupForwardAndBackRe.firstMatch(scrubbed.trim());
@@ -2621,7 +2633,10 @@ FigureMatch? _tcbGroupForwardAndBack(String scrubbed) {
   final ring = _tcbSizedRingRe.firstMatch(phrase);
   final formation = ring != null
       ? 'inARing'
-      : _tcbForwardAndBackFormations[phrase];
+      : _tcbForwardAndBackFormations[phrase] ??
+            (_tcbCustomFormationRe.hasMatch(phrase)
+                ? forwardAndBackCustomFormation
+                : null);
   if (formation == null) return null;
   final kept = [
     if (ring != null) 'ring of ${ring[1]}',
@@ -2641,12 +2656,39 @@ FigureMatch? _tcbGroupForwardAndBack(String scrubbed) {
       note: _joinAnnotations(kept),
     );
   }
+  final words = m[1]!.replaceAll('"', '').replaceAll(_castWhitespaceRe, ' ');
   return FigureMatch(
     'forward_and_back',
-    params: {'formation': formation, if (!goBack) 'goBack': false},
+    params: {
+      'formation': formation,
+      if (formation == forwardAndBackCustomFormation)
+        forwardAndBackFormationTextParam:
+            '${words[0].toLowerCase()}${words.substring(1)}',
+      if (!goBack) 'goBack': false,
+    },
     note: _joinAnnotations(kept),
   );
 }
+
+/// The phrases [_tcbGroupForwardAndBack] reads as a `custom` formation
+/// (#2808), lowercased with single spaces: lines of a size or at a side no
+/// token names (`in lines of eight`, `in a line of two`, `in lines of five at
+/// sides`), diagonal lines (`in other diagonal lines of four`), a double
+/// square, two rings (`in two big rings`, `in two concentric circles`), and a
+/// subject with no formation: a numbered couple or a role (`ones`, and
+/// `role2s`, which the scrub writes for the source's `Women` or `Ladies`),
+/// `top and bottom couple`, or `individually`. Phrases
+/// [_tcbForwardAndBackFormations] holds are looked up there first.
+final RegExp _tcbCustomFormationRe = RegExp(
+  r'^(?:in (?:a |other )?(?:diagonal )?lines? of '
+  r'(?:two|three|four|five|six|seven|eight)(?: at (?:sides|heads))?'
+  r'|in (?:a )?double squares?'
+  r'|in two (?:big )?(?:rings|circles)'
+  r'|in two concentric (?:rings|circles)'
+  r'|(?:the )?(?:ones|twos|threes|fours|role1s|role2s)'
+  r'|(?:the )?top and bottom couples?'
+  r'|individually)$',
+);
 
 /// The formation phrases [_tcbGroupForwardAndBack] reads, lowercased with
 /// single spaces. `In a big ring` is the whole set in one ring, which is what
@@ -2684,11 +2726,12 @@ final RegExp _tcbSizedRingRe = RegExp(
 );
 
 /// Group 1 the formation phrase (looked up in [_tcbForwardAndBackFormations],
-/// or a [_tcbSizedRingRe] ring), group 2 `and back` when the dancers come back,
+/// or a [_tcbSizedRingRe] ring, or [_tcbCustomFormationRe]), whose first word
+/// may end in a role's digit (`role2s`, as the scrub writes `Women`), group 2 `and back` when the dancers come back,
 /// group 3 `with two-step`, group 4 the trailing annotations. Each annotation body is capped at 120
 /// characters, as [_annotationRe]'s is.
 final RegExp _tcbGroupForwardAndBackRe = RegExp(
-  r'^((?:in\s+)?[a-z]+(?:\s+"?[a-z]+"?){0,5}?)\s*,?\s+(?:go\s+)?forward(\s+and\s+back)?'
+  r'^((?:in\s+)?[a-z][a-z12]*(?:\s+"?[a-z]+"?){0,5}?)\s*,?\s+(?:go\s+)?forward(\s+and\s+back)?'
   r'(\s+with\s+two-step)?'
   r'((?:\s*(?:\([^()]{1,120}\)|\[[^\[\]]{1,120}\]))*)$',
   caseSensitive: false,

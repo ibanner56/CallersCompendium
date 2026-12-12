@@ -2723,7 +2723,19 @@ Which is which, derived from the code rather than from memory:
   (and `In a big ring`, `In a square`, `As couples`, `Heads`, …) as
   `forward_and_back` with that `formation`, `[go] forward` alone as the same
   figure with `goBack: false` (long lines too, as `long_lines`), and `In a ring
-  of six` as `inARing` noted `ring of six` (2026-12-09); `_tcbMoveUpOrDown` reads `Twos move up` / `Ones sashay
+  of six` as `inARing` noted `ring of six` (2026-12-09). Since contra
+  taxonomy v41 (#2808) it reads the shapes no token names, and a subject in a
+  formation's place, as the `custom` formation in the line's own words
+  (`formationText`, its first letter lowercased): `In lines of eight`, `In a
+  line of two`, `In lines of five at sides`, `In (other) diagonal lines of
+  four`, `In a double square`, `In two big rings`, `In two concentric
+  circles`, `Ones` / `role2s` (the scrub's `Women`) / `Top and bottom couple`
+  / `Individually`. Any other phrase still falls through, so `In a ring of 6`
+  and `Partners go forward and back` stay `custom`; a sized ring keeps its
+  `inARing` reading and note (the agent's call: a listed formation is more
+  than words, and figures imported before v41 are not migrated). The
+  give-and-take and meltdown-setup folds in `callersbox_adapter.dart` read a
+  role's `go forward` in either form; `_tcbMoveUpOrDown` reads `Twos move up` / `Ones sashay
   down` as `shift` (a sashay noted `sashay`); `_tcbCouplePassThrough` reads
   `Ones pass through across (1R)` as a `pass_through` by the ones, only when
   the code names the subject's own couple or role; `_tcbNumberedCorner` reads
@@ -2732,8 +2744,8 @@ Which is which, derived from the code rather than from memory:
   diagonal `where`, and otherwise sets that diagonal as the `where` (looked up
   through an alias, so `pass_by` takes `pass_through`'s), adding the note
   `slight right diagonal` for a slight one; a line the shared grammar already
-  read with a diagonal comes out as the same figure. `In a line of two`,
-  `In lines of eight` and `Others move up` stay `custom`. Three more came
+  read with a diagonal comes out as the same figure. `Others move up` stays
+  `custom`. Three more came
   from the 2026-12-09 re-survey: `_tcbToNumberedTarget` reads `role2s chain
   to shadow S2` and `role1s orbit … to corner C1` as the chain or orbit with
   the target as its note (no param holds it), and leaves any other move to

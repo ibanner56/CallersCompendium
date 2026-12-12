@@ -15722,6 +15722,12 @@ abstract class AppLocalizations {
   /// **'backing up'**
   String get figureParamFacingStarBackingUp;
 
+  /// Label of the text field a forward and back shows when its formation is 'custom' (taxonomy v41): the caller types the formation, or the dancers who go forward and back, in their own words ("lines of eight", "ones"). Lowercase, like the other figure-parameter labels.
+  ///
+  /// In en, this message translates to:
+  /// **'formation or dancers'**
+  String get figureParamFormationText;
+
   /// Hint in a figure parameter's dropdown when its stored value is no longer one it accepts and must be replaced: one of the user's own figures (#709) was changed after the value was chosen, or gained a parameter. Lowercase, like the 'not stated' hint.
   ///
   /// In en, this message translates to:

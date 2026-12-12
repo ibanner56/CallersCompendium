@@ -24,7 +24,7 @@ import 'taxonomy.dart';
 /// Bump only when the current value has shipped in a release. While it has
 /// not, a taxonomy change joins that version and amends its entry instead
 /// (CONTRIBUTING.md, "Versioned formats").
-const int contraTaxonomyVersion = 40;
+const int contraTaxonomyVersion = 41;
 
 /// `pass_through.passType` (taxonomy v40): which of the two merged figures a
 /// pass is. `by` is the `pass_by` alias's pin.
@@ -140,6 +140,12 @@ const _heyMeetTargetChoices = [
 /// back in. Each token humanizes to its label ("lines of three", "in a
 /// ring"); `longLines` is the default and the value the `long_lines` alias
 /// pins.
+///
+/// `custom` (v41, #2808) is any other formation, or any other dancers, named
+/// in words: the words are its sibling [forwardAndBackFormationTextParam],
+/// shown in the formation's place. It stands for every shape the list does
+/// not name (lines of eight, a ring of six, "Role2s go forward and back"), so
+/// none of them needs a token of its own.
 const List<String> forwardAndBackFormations = [
   'longLines',
   'inSquares',
@@ -153,6 +159,7 @@ const List<String> forwardAndBackFormations = [
   'inARing',
   'inLinesAtHeads',
   'inLinesAtSides',
+  forwardAndBackCustomFormation,
 ];
 
 // The single-dancer identities (ContraDB chooser_dancer: 1st/2nd couple x
@@ -444,6 +451,13 @@ final Taxonomy contraTaxonomy = Taxonomy(
           ParamKind.choice,
           defaultValue: 'longLines',
           choices: forwardAndBackFormations,
+        ),
+        // v41 (#2808): the words of a `custom` formation, read only while the
+        // formation is `custom`. Stored only while it holds words
+        // ([forwardAndBackFormationTextParam]).
+        forwardAndBackFormationTextParam: ParamSpec(
+          ParamKind.text,
+          defaultValue: '',
         ),
         'goBack': ParamSpec(ParamKind.flag, defaultValue: true),
         'beats': ParamSpec(ParamKind.beats, defaultValue: 8),

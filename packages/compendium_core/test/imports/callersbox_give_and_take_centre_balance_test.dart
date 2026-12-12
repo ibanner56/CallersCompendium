@@ -55,19 +55,31 @@ void main() {
     test(
       'different roles, or another second line, stay as they were',
       () async {
-        final mixed = await _figuresFor([
-          '(4) Women go forward',
-          '(4) Men bring back partner',
-        ]);
-        expect(mixed, hasLength(2));
-        expect(mixed.every((f) => f.isCustom), isTrue);
+        // Unfolded, `… go forward` is that role's forward and back, going
+        // forward only (taxonomy v41, #2808); the second line stays custom.
+        void unfolded(List<Figure> figures, String role) {
+          expect(figures, hasLength(2));
+          expect(figures.first.move, 'forward_and_back');
+          expect(figures.first.params, {
+            'formation': 'custom',
+            'formationText': role,
+            'goBack': false,
+            'beats': 4,
+          });
+          expect(figures.last.isCustom, isTrue);
+        }
 
-        final fallBack = await _figuresFor([
-          '(4) Men go forward',
-          '(4) Men fall back',
-        ]);
-        expect(fallBack, hasLength(2));
-        expect(fallBack.every((f) => f.isCustom), isTrue);
+        unfolded(
+          await _figuresFor([
+            '(4) Women go forward',
+            '(4) Men bring back partner',
+          ]),
+          'role2s',
+        );
+        unfolded(
+          await _figuresFor(['(4) Men go forward', '(4) Men fall back']),
+          'role1s',
+        );
       },
     );
   });

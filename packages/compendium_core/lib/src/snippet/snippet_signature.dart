@@ -142,6 +142,23 @@ String? figureSnippetSignature(Figure figure, Taxonomy taxonomy) {
       ..add(fractionAmountParam)
       ..sort();
   }
+  // A `custom` formation's words (#2808) are likewise what the line shows in
+  // place of the formation: lines of eight and a ring of six are different
+  // figures. Only stated words join, so every forward and back that could be
+  // stored before taxonomy v41 keeps its key.
+  // The words go in with their whitespace collapsed and the signature's own
+  // delimiters (`(`, `)`, `,`, `=`) read as spaces, so the key still parses.
+  final words = def.params.containsKey(forwardAndBackFormationTextParam)
+      ? statedFormationText(effective)
+      : null;
+  if (words != null) {
+    effective[forwardAndBackFormationTextParam] = words
+        .replaceAll(RegExp(r'[(),=\s]+'), ' ')
+        .trim();
+    salient
+      ..add(forwardAndBackFormationTextParam)
+      ..sort();
+  }
   final parts = <String>[];
   for (final name in salient) {
     final value = effective[name];

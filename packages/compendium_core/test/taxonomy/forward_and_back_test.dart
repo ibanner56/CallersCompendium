@@ -16,7 +16,7 @@ void main() {
 
   group('the move and its alias', () {
     test(
-      'formation offers exactly the twelve formations, long lines first',
+      'formation offers exactly the thirteen formations, long lines first',
       () {
         final spec = tax.moves['forward_and_back']!.params['formation']!;
         expect(spec.kind, ParamKind.choice);
@@ -34,6 +34,8 @@ void main() {
           'inARing',
           'inLinesAtHeads',
           'inLinesAtSides',
+          // v41 (#2808): any other shape, or dancers, in words.
+          'custom',
         ]);
       },
     );
@@ -41,6 +43,8 @@ void main() {
     test('carries every param long lines had, plus formation', () {
       expect(tax.moves['forward_and_back']!.params.keys, [
         'formation',
+        // v41 (#2808): a `custom` formation's words.
+        'formationText',
         'goBack',
         'beats',
       ]);
@@ -54,7 +58,12 @@ void main() {
 
     test('a stored long lines figure keeps its meaning', () {
       final params = tax.effectiveParams(Figure(move: 'long_lines'));
-      expect(params, {'formation': 'longLines', 'goBack': true, 'beats': 8});
+      expect(params, {
+        'formation': 'longLines',
+        'formationText': '',
+        'goBack': true,
+        'beats': 8,
+      });
       expect(
         tax.effectiveParams(
           Figure(move: 'long_lines', params: {'goBack': false}),
@@ -177,30 +186,77 @@ void main() {
         'inARing': 'in a ring',
         'inLinesAtHeads': 'in lines at heads',
         'inLinesAtSides': 'in lines at sides',
+        // With no words, the move alone (v41, #2808); its words are below.
+        'custom': '',
       };
       expect(words.keys, forwardAndBackFormations);
       for (final MapEntry(key: formation, value: phrase) in words.entries) {
         final there = fab({'formation': formation});
         final forward = fab({'formation': formation, 'goBack': false});
+        final before = phrase.isEmpty ? '' : '$phrase ';
         expect(
           renderer.renderCanonical(there),
-          '$phrase forward and back',
+          '${before}forward and back',
           reason: formation,
         );
         // The direction is not canonical text, as it never was for long lines.
-        expect(renderer.renderCanonical(forward), '$phrase forward and back');
-        expect(renderer.render(there, canonical), '$phrase forward & back');
+        expect(renderer.renderCanonical(forward), '${before}forward and back');
+        expect(renderer.render(there, canonical), '${before}forward & back');
         expect(
           renderer.renderSummary(there, canonical),
-          '$phrase forward & back',
+          '${before}forward & back',
         );
         expect(
           renderer.renderSummary(there, canonical, verbose: true),
-          '$phrase forward and back',
+          '${before}forward and back',
         );
-        expect(renderer.render(forward, canonical), '$phrase forward');
-        expect(renderer.renderSummary(forward, canonical), '$phrase forward');
+        expect(renderer.render(forward, canonical), '${before}forward');
+        expect(renderer.renderSummary(forward, canonical), '${before}forward');
       }
+    });
+
+    test('a custom formation reads its words in the formation\'s place', () {
+      // #2808: the words as written, case and all, on one line.
+      for (final (words, shown) in [
+        ('lines of eight', 'lines of eight'),
+        ('Role2s', 'Role2s'),
+        ('  a ring\nof six ', 'a ring of six'),
+      ]) {
+        final there = fab({'formation': 'custom', 'formationText': words});
+        final forward = fab({
+          'formation': 'custom',
+          'formationText': words,
+          'goBack': false,
+        });
+        expect(renderer.renderCanonical(there), '$shown forward and back');
+        expect(renderer.renderCanonical(forward), '$shown forward and back');
+        expect(
+          renderer.renderSummary(there, canonical),
+          '$shown forward & back',
+        );
+        expect(renderer.renderSummary(forward, canonical), '$shown forward');
+        expect(tax.validateFigure(there), isEmpty);
+      }
+      // Blank words are no words.
+      expect(
+        renderer.renderSummary(
+          fab({'formation': 'custom', 'formationText': '  '}),
+          canonical,
+        ),
+        'forward & back',
+      );
+    });
+
+    test('words beside a listed formation are not read', () {
+      // Only `custom` reads them; a figure whose words outlived a change of
+      // formation (an import, or a peer's) shows its formation.
+      expect(
+        renderer.renderSummary(
+          fab({'formation': 'linesOfThree', 'formationText': 'lines of eight'}),
+          canonical,
+        ),
+        'lines of three forward & back',
+      );
     });
 
     test('as a modifier side it reads as going forward', () {
@@ -217,6 +273,113 @@ void main() {
       expect(rendered, contains('lines of three going forward & back'));
       expect(rendered, contains('in a ring going forward'));
       expect(rendered, contains('forming long lines'));
+    });
+  });
+
+  group('a custom formation\'s words (#2808)', () {
+    String change(Map<String, Object?> params, String key, Object? value) {
+      applyParamChange(
+        tax,
+        move: 'forward_and_back',
+        params: params,
+        key: key,
+        value: value,
+        beatsTouched: false,
+        aggressiveBeats: false,
+      );
+      return params.containsKey('formationText')
+          ? params['formationText']! as String
+          : '<none>';
+    }
+
+    test('are stored only while a custom formation states them', () {
+      final params = <String, Object?>{'formation': 'custom'};
+      expect(
+        change(params, 'formationText', 'lines of eight'),
+        'lines of eight',
+      );
+      expect(change(params, 'formationText', '   '), '<none>');
+      expect(change(params, 'formationText', 'ring of six'), 'ring of six');
+      // A named formation drops them.
+      expect(change(params, 'formation', 'inARing'), '<none>');
+      // And words typed beside a named formation are not kept.
+      expect(change(params, 'formationText', 'ones'), '<none>');
+    });
+
+    test('the meanwhile side rule is the same rule', () {
+      final params = <String, Object?>{'formation': 'custom'};
+      expect(
+        applyFormationTextChange(
+          params: params,
+          key: 'formationText',
+          value: 'ones',
+        ),
+        isTrue,
+      );
+      expect(params['formationText'], 'ones');
+      // A formation change is the caller's to set; this only drops the words.
+      expect(
+        applyFormationTextChange(
+          params: params,
+          key: 'formation',
+          value: 'longLines',
+        ),
+        isFalse,
+      );
+      expect(params, isNot(contains('formationText')));
+      expect(params['formation'], 'custom');
+    });
+
+    test('are not seeded when the move is picked', () {
+      expect(
+        tax.entryParams('forward_and_back'),
+        isNot(contains('formationText')),
+      );
+      final params = {'formation': 'linesOfThree', 'formationText': 'x'};
+      tax.dropUnstatedParams('forward_and_back', params);
+      expect(params, {'formation': 'linesOfThree'});
+    });
+
+    test('count in the canonical key only while a custom formation states '
+        'them', () {
+      String key(Map<String, Object?> params) =>
+          figureCanonicalKey(fab(params), tax);
+      // A forward and back stored before v41 keeps its key.
+      expect(
+        key({'formation': 'linesOfThree'}),
+        isNot(contains('formationText')),
+      );
+      expect(
+        key({'formation': 'linesOfThree', 'formationText': 'stale'}),
+        key({'formation': 'linesOfThree'}),
+      );
+      expect(key({'formation': 'custom'}), isNot(contains('formationText')));
+      expect(
+        key({'formation': 'custom', 'formationText': ' ones '}),
+        contains('formationText=ones'),
+      );
+    });
+
+    test('tell two custom formations apart in the snippet key', () {
+      String? key(Map<String, Object?> params) =>
+          figureSnippetSignature(fab(params), tax);
+      // Every figure that could be stored before v41 keeps its key.
+      expect(
+        key({'formation': 'linesOfThree'}),
+        'forward_and_back(formation=linesofthree)',
+      );
+      expect(
+        key({'formation': 'linesOfThree', 'formationText': 'stale'}),
+        'forward_and_back(formation=linesofthree)',
+      );
+      expect(
+        key({'formation': 'custom', 'formationText': 'Lines (of), eight'}),
+        'forward_and_back(formation=custom,formationText=lines of eight)',
+      );
+      expect(
+        key({'formation': 'custom', 'formationText': 'ring of six'}),
+        isNot(key({'formation': 'custom', 'formationText': 'lines of eight'})),
+      );
     });
   });
 
@@ -294,7 +457,10 @@ void main() {
     Figure read(String text) => parseFreeTextFigureEntry(text).single;
 
     test('every formation, both directions', () {
-      for (final formation in forwardAndBackFormations) {
+      // `custom` is read with its words, below.
+      for (final formation in forwardAndBackFormations.where(
+        (f) => f != 'custom',
+      )) {
         for (final goBack in [true, false]) {
           final figure = fab({
             'formation': formation,
@@ -345,9 +511,51 @@ void main() {
       expect(f.params, isEmpty);
     });
 
-    test('a formation it does not offer stays custom', () {
-      expect(read('lines of seven forward & back').isCustom, isTrue);
+    test('a formation it does not offer is a custom formation', () {
+      // v41 (#2808): the words before the move, as typed.
+      final f = read('Lines of Seven forward & back');
+      expect(f.move, 'forward_and_back');
+      expect(f.params, {
+        'formation': 'custom',
+        'formationText': 'Lines of Seven',
+      });
+      expect(read('(8) ones forward and back.').params, {
+        'formation': 'custom',
+        'formationText': 'ones',
+        'beats': 8,
+      });
+      // The display of one reads back to it.
+      final shown = fab({
+        'formation': 'custom',
+        'formationText': 'two concentric circles',
+      });
+      final back = read(renderer.renderSummary(shown, canonical));
+      expect(back.params, shown.params);
+    });
+
+    test('a line that is not one stays custom', () {
       expect(read('in squares backward').isCustom, isTrue);
+      // `forward` alone ends too many other lines.
+      expect(read('ones walk forward').isCustom, isTrue);
+      expect(read('lines of seven forward').isCustom, isTrue);
+      // A clause before it, or more than six words, is not a formation.
+      expect(read('turn alone: forward & back').isCustom, isTrue);
+      expect(
+        read(
+          'the ones in the middle of the set facing up forward & back',
+        ).isCustom,
+        isTrue,
+      );
+    });
+
+    test('a custom formation with no words reads back as long lines', () {
+      // Its display is the bare move, which has always been long lines.
+      final text = renderer.renderSummary(
+        fab({'formation': 'custom'}),
+        canonical,
+      );
+      expect(text, 'forward & back');
+      expect(read(text).move, 'long_lines');
     });
   });
 

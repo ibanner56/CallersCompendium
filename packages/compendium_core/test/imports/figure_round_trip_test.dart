@@ -37,13 +37,27 @@ const _knownFailuresPath =
 /// One figure for each of [contraTaxonomy]'s moves at its defaults, then one
 /// per value of each param a closed domain can enumerate (beats, rotations,
 /// places and free text are left at their defaults).
+///
+/// A forward and back's `custom` formation (#2808) is swept with words in
+/// it, as [_customFormationWords] gives them: with none it is the bare move,
+/// whose test in `forward_and_back_test.dart` says what it reads back as.
 List<Figure> _sweep() => [
   for (final move in contraTaxonomy.moves.values)
     if (move.id != customMove) ...[
       testFigure(move: move.id),
       for (final MapEntry(key: name, value: spec) in move.params.entries)
         for (final value in _domain(spec))
-          testFigure(move: move.id, params: {name: value}),
+          if (!(name == 'formation' && value == forwardAndBackCustomFormation))
+            testFigure(move: move.id, params: {name: value}),
+      if (move.params[forwardAndBackFormationTextParam] != null)
+        for (final words in _customFormationWords)
+          testFigure(
+            move: move.id,
+            params: {
+              'formation': forwardAndBackCustomFormation,
+              forwardAndBackFormationTextParam: words,
+            },
+          ),
       // Each amount an `other` fraction can state (#2120).
       if (move.params[fractionAmountParam] != null)
         for (var amount = 1.25; amount <= 2.5; amount += 0.25)
@@ -52,6 +66,18 @@ List<Figure> _sweep() => [
             params: {'fraction': 'other', fractionAmountParam: amount},
           ),
     ],
+];
+
+/// Words a `custom` forward and back formation holds (#2808): shapes no
+/// token names, and dancers named in place of a formation.
+const _customFormationWords = [
+  'lines of eight',
+  'diagonal lines of four',
+  'a ring of six',
+  'two concentric circles',
+  'ones',
+  // A role as the Caller's Box scrub stores it, shown in the dialect's words.
+  'role2s',
 ];
 
 List<Object?> _domain(ParamSpec spec) => switch (spec.kind) {
