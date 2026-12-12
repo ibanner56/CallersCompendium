@@ -168,10 +168,14 @@ void main() {
       expect(leftOut, const {
         // ContraDB has no such param, or the importer never sets it (it sees
         // only the rendered prose), so no ContraDB value corresponds.
+        // ContraDB has no mirror figure, so no pair splits another (the
+        // mirror figures' `center`, taxonomy v41, #2829).
+        'allemande': ['center'],
         'balance': ['hand'],
         'butterfly_whirl': ['direction', 'who'],
         'circle': ['singleFile'],
         'contra_corners': ['custom'],
+        'do_si_do': ['center'],
         // ContraDB's half_or_full stops at full, so an amount past it has
         // no ContraDB value (#2120); it has no double figure 8 either.
         'figure_8': ['amount', 'double', 'lead'],
@@ -182,17 +186,20 @@ void main() {
         // (taxonomy v39); any other is a `forward_and_back`, which ContraDB
         // does not define.
         'long_lines': ['formation'],
-        'mad_robin': ['direction', 'whom'],
+        'mad_robin': ['center', 'direction', 'whom'],
         // One figure since taxonomy v40. ContraDB keeps pass by and pass
         // through apart, each with the params it had: the figure name says
         // the type, and neither has the other's `who` or `where`.
-        'pass_by': ['passType', 'where'],
-        'pass_through': ['passType', 'who'],
+        'pass_by': ['center', 'passType', 'where'],
+        'pass_through': ['center', 'passType', 'who'],
         'poussette': ['amount'],
         'promenade': ['destination', 'singleFile'],
+        'pull_by': ['center'],
         'roll_away': ['halfSashay'],
         // ContraDB's Rory O'More has no longer slide (taxonomy v40).
         'rory_o_more': ['twoPlaces'],
+        'see_saw': ['center'],
+        'shoulder_round': ['center'],
         'slice': ['by', 'return'],
         'swing': ['endFacing'],
         'turn_alone': ['custom'],

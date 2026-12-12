@@ -3,6 +3,7 @@ import 'package:meta/meta.dart';
 import '../model/enums.dart';
 import '../model/figure.dart';
 import '../validation/validation.dart';
+import 'mirror_figures.dart';
 import 'move_def.dart';
 import 'param_types.dart';
 import 'user_figure_use.dart';
@@ -266,8 +267,10 @@ class Taxonomy {
 
   /// Removes the params a figure keeps only while they are stated, from
   /// [params] in place: a fraction's `amount` (#2120) unless an `other`
-  /// fraction states it, a figure 8's `double` unless it is true, and a Rory
-  /// O'More's `twoPlaces` (v40) unless it names dancers. None is an entry
+  /// fraction states it, a figure 8's `double` unless it is true, a Rory
+  /// O'More's `twoPlaces` (v40) unless it names dancers, and a mirror
+  /// figure's `center` (v41, #2829) unless it names a pair and the figure is
+  /// mirrored. None is an entry
   /// default, so a figure that states none stores no such key, and a peer on
   /// an older taxonomy (whose `validateFigure` rejects a param it does not
   /// know) only ever meets one on a figure that states it. Every path that fills a figure's params from
@@ -283,6 +286,12 @@ class Taxonomy {
     if (moveId == 'rory_o_more' &&
         params[roryTwoPlacesParam] == ParamVocab.unspecified) {
       params.remove(roryTwoPlacesParam);
+    }
+    final resolvedId = resolve(moveId)?.id ?? moveId;
+    if (mirrorSideParams.containsKey(resolvedId) &&
+        (params[mirrorCenterParam] == ParamVocab.unspecified ||
+            !isMirrored(resolvedId, params))) {
+      params.remove(mirrorCenterParam);
     }
   }
 

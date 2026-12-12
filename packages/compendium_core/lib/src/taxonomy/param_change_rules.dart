@@ -1,4 +1,5 @@
 import '../model/figure.dart';
+import 'mirror_figures.dart';
 import 'param_types.dart';
 import 'taxonomy.dart';
 
@@ -42,6 +43,10 @@ void seedChainHand(String moveId, Map<String, Object?> params) {
 ///   ([figure8DoubleParam]).
 /// - **a Rory O'More's `twoPlaces`** (v40) is stored only while it names
 ///   dancers: clearing it removes the key ([roryTwoPlacesParam]).
+/// - **a mirror figure's `center`** (v41, #2829) is stored only while it
+///   names a pair and the figure is mirrored: clearing it removes the key,
+///   and so does changing the side param ([mirrorSideParams]) to anything
+///   but [mirrorSide].
 /// - **a `balance` flag** shifts `beats` by +4 (on) or -4 (off) from the
 ///   current count, clamped to 0..64, including a manual override, and returns
 ///   before the rules below.
@@ -84,6 +89,19 @@ String applyParamChange(
     // Stored only while stated (see [roryTwoPlacesParam]); no beats rule.
     params.remove(key);
     return move;
+  }
+  final mirrorMove = taxonomy.resolve(move)?.id;
+  if (mirrorSideParams.containsKey(mirrorMove)) {
+    if (key == mirrorCenterParam &&
+        (value == null || value == ParamVocab.unspecified)) {
+      // Stored only while it names a pair (see [mirrorCenterParam]).
+      params.remove(key);
+      return move;
+    }
+    // A figure that stops being mirrored has no pair splitting the other.
+    if (key == mirrorSideParams[mirrorMove] && value != mirrorSide) {
+      params.remove(mirrorCenterParam);
+    }
   }
   final setByFractionRule = applyFractionAmountChange(
     taxonomy,

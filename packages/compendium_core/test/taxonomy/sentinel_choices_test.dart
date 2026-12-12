@@ -112,8 +112,8 @@ void main() {
     // vocabularies has no reason to be a `choice` — it is that kind. A `choice`
     // that merely OVERLAPS a fixed vocabulary is legitimate and must not be
     // flagged: `gate.direction` is `spins` PLUS `mirror` (the two-couple gate,
-    // which `ParamKind.spinDirection` cannot express, so converting it would
-    // silently drop `mirror`), and `swing.endFacing`/`gate.face` are the
+    // which `ParamKind.spinDirection`'s fixed vocabulary does not hold, so
+    // converting it without `choices` would silently drop `mirror`), and `swing.endFacing`/`gate.face` are the
     // set-relative `gateFacings`, a different concept from
     // `ParamKind.direction`'s eight spatial tokens.
     //

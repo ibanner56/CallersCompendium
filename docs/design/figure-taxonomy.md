@@ -677,7 +677,8 @@ choosers, defaults, `goodBeats`, aliases) is archived in the session files as
     `mad_robin.direction` / `butterfly_whirl.direction` are
     `ParamKind.spinDirection`s, each still listing the sentinel in `choices`.
     (`gate.direction` stays a `choice` for an unrelated reason — its domain
-    includes `mirror`, which no typed kind can express.) This param keeps the
+    includes `mirror`, which a typed kind holds only by listing it in
+    `choices`, as the v41 mirror figures do; the gate's param predates them.) This param keeps the
     honest `ParamKind.spinDirection` and no sentinel because a courtesy turn
     wheels clockwise by construction — so `clockwise` is a real default, not a
     fabricated one.
@@ -2693,6 +2694,62 @@ If the amended change needs that pass to re-run, it needs a marker of its own.
       left-hand chain. That reaches imported dances too: a Caller's
       Box dance with an `N2 Men …` or `N0 Women …` line, imported on a v40
       device, can hold one.
+
+- v41 (mirror figures, issue #2829): two pairs doing the same move by
+  opposite hands or shoulders, with one pair splitting the other, as The
+  Caller's Box writes `Neighbor mirror allemande 1 & 1/2 (ones split twos)`.
+  The issue's survey of the Caller's Box corpus (not re-measured for this
+  entry) counts 468 such lines in 313 dances, every one `custom` before v41
+  except the gate's.
+  - **Six moves take a mirror**, the maintainer's list (2026-12-09):
+    `allemande.hand`, `do_si_do.shoulder`, `pass_through.shoulder`,
+    `shoulder_round.shoulder`, `mad_robin.direction` and `pull_by.hand`
+    (`mirrorSideParams`). **The mirror is a `mirror` value of that param**,
+    as `gate.direction` has one: the maintainer's ruling (2026-12-12), over
+    the agent's proposal of a separate flag. The kinds do not change: each
+    param lists `mirror` in its `choices`, which the typed kinds'
+    validators, the figure editor and the search facet all read (#726). A
+    mirrored figure stores no hand or shoulder for either pair.
+  - **`center`** (`ParamKind.dancerSet`, default `unspecified`): the pair
+    that goes through the middle. Its choices are the pairs
+    `invertPairDancerSet` inverts. **The split pair is derived, not
+    stored** (`mirrorSplit`): the maintainer's ruling (2026-12-12), over an
+    explicit `split` param. So a line whose pairs are not each other's
+    inverse (`ones split threes`, 14 lines per the issue) stays `custom`
+    rather than being stored with the wrong split (the agent's call). Stored
+    only while it names a pair and the figure is mirrored, like v40's
+    `twoPlaces`: `entryParams` seeds none, `dropUnstatedParams` and
+    `applyParamChange` remove it when it is cleared or the side param leaves
+    `mirror`, and the editor shows it only on a mirrored figure.
+  - **Rendering.** "mirror" reads before the move name on every path, the
+    side slot is empty, and the split follows: display `neighbor mirror
+    allemande 1½, ones split twos`, canonical `neighbors mirror allemande 1½
+    ones split twos`. A built-in `%S` name ("%S shoulder round", "pass by %S
+    shoulders") is skipped for a mirror; a dialect's own name still applies.
+    A dialect wording may place the split as `{center}`. A figure that is not
+    mirrored renders exactly as before, so **no stored canonical text
+    changes**: no migration, no rebuild. A mirror is its own opposite in a
+    compound (`ParamOpposites`).
+  - **Import.** The shared grammar reads `mirror` (and a trailing `<pair>
+    split <pair>`, so a displayed figure reads back) on the six moves; a
+    mirror with a stated side (`mirror allemande left`, a mirror seesaw)
+    contradicts itself and stays `custom`. A mirror pass through also reads
+    its leading dancer set as `who` (`Neighbor mirror pass through along`); a
+    plain one still does not. The Caller's Box's `(ones split twos)`
+    annotation fills `center` (`_mirrorSplitAnnotation`); every other
+    annotation on the line, such as a per-group hand list or a split the
+    vocabulary cannot name, is kept as the note. ContraDB has no mirror, and
+    its importers write neither value.
+  - **Older devices (v40)**, read in the current code, not run on a v40
+    build: `validateFigure` reports `invalid_param_value` for `mirror` and
+    `unknown_param` for `center`. Its display shows the word where the
+    move's line shows the side (`neighbor allemande mirror 1½`, `neighbor
+    mirror shoulder round once`, `pass through mirror shoulders`, `mad robin
+    mirror around neighbor`, `neighbor pull by mirror`); a dosido's line
+    shows no shoulder, so a mirror dosido reads as a plain one there. No v40
+    line shows the split. Its editor replaces the `mirror` it does not know with the
+    param's default when the figure is opened, as with v40's own new tokens,
+    so editing such a figure there loses the mirror.
 
 ### ECD taxonomy versions
 

@@ -1,3 +1,4 @@
+import 'mirror_figures.dart';
 import 'param_types.dart';
 
 /// How far a [ParamKind] has an opposite (#709).
@@ -123,11 +124,18 @@ abstract final class ParamOpposites {
     'fourthNeighbors',
   };
 
-  static const Map<String, String> _sides = {'right': 'left', 'left': 'right'};
+  // A mirror (v41, #2829) is its own opposite: swapping each pair's hand,
+  // shoulder or rotation leaves the two pairs still doing opposite ones.
+  static const Map<String, String> _sides = {
+    'right': 'left',
+    'left': 'right',
+    mirrorSide: mirrorSide,
+  };
 
   static const Map<String, String> _spins = {
     'clockwise': 'counterclockwise',
     'counterclockwise': 'clockwise',
+    mirrorSide: mirrorSide,
   };
 
   /// `along` and `across` name an axis, not one end of it, so they have none.

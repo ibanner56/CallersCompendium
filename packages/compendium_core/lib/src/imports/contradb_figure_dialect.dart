@@ -1,5 +1,6 @@
 import '../model/figure.dart';
 import '../taxonomy/contra_taxonomy.dart';
+import '../taxonomy/mirror_figures.dart';
 import '../taxonomy/dance_vocabulary.dart'
     show displayDirectionPhrases, displayFacingPhrases, seriesDancerPhrases;
 import '../taxonomy/param_opposites.dart';
@@ -1162,10 +1163,17 @@ String? _displayFacing(_Scan s) {
 /// is unspecified, so a line without it states `who: unspecified`. A bare
 /// `mad robin` states nothing this wording adds and is left to the existing
 /// readers; only the whole line is read.
+///
+/// A mirror mad robin (taxonomy v41, #2829) reads `mirror` before the name,
+/// in place of a spin, and may end with the pair that splits the other
+/// (`, twos split ones`), whose second pair must be the first's inverse.
 FigureMatch? _madRobinDisplay(String text) {
   final s = _Scan(text);
+  final mirror = s.eat(mirrorSide);
   if (!s.eatPhrase('mad robin')) return null;
-  final direction = _displaySpin(s);
+  final spin = _displaySpin(s);
+  if (mirror && spin != null) return null;
+  final direction = mirror ? mirrorSide : spin;
   final save = s.pos;
   final turn = _rotation(s.peek());
   if (turn != null) s.take();
@@ -1180,10 +1188,27 @@ FigureMatch? _madRobinDisplay(String text) {
     return null;
   }
   final around = s.pos != save;
+  String? center;
+  // ", ones split twos": only on a mirror, and only with the inverse pair.
+  bool takeSplit() {
+    if (!mirror || center != null) return false;
+    final at = s.pos;
+    final first = _displaySubject(s);
+    if (first != null &&
+        s.eat('split') &&
+        _displaySubject(s) == invertPairDancerSet(first)) {
+      center = first;
+      return true;
+    }
+    s.reset(at);
+    return false;
+  }
+
   String? who;
-  if (s.peek() != null) {
+  if (s.peek() != null && !takeSplit()) {
     who = _displaySubject(s);
     if (who == null || !s.eatPhrase('in front')) return null;
+    if (s.peek() != null) takeSplit();
   }
   if (s.peek() != null) return null;
   if (direction == null && !around && who == null) return null;
@@ -1194,6 +1219,7 @@ FigureMatch? _madRobinDisplay(String text) {
       'travel': ?turn,
       'whom': ?whom,
       'who': who ?? ParamVocab.unspecified,
+      mirrorCenterParam: ?center,
     },
   );
 }

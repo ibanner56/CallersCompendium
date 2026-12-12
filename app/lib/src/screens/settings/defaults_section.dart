@@ -2583,7 +2583,10 @@ class _MoveDefaultsEditor extends StatelessWidget {
                     // does its target where its id says it (a pass through's
                     // pass type, taxonomy v40): a default `by` would turn every
                     // pass through picked into a pass by.
+                    // A mirror figure's `center` (v41) is never a default:
+                    // a new figure stores none.
                     if (entry.key != fractionAmountParam &&
+                        !hidesMirrorCenter(def.id, entry.key, const {}) &&
                         !contraTaxonomy.isParamNamedById(moveId, entry.key))
                       FigureParamEditor(
                         key: ValueKey('move-default-$moveId-${entry.key}'),

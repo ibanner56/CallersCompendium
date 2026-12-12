@@ -1,0 +1,470 @@
+import 'package:compendium_core/compendium_core.dart';
+import 'package:compendium_core/src/imports/callersbox_figure_dialect.dart'
+    show tcbFigureFrontEnd;
+import 'package:test/test.dart';
+
+/// Mirror figures (taxonomy v41, #2829): a `mirror` value of each move's side
+/// param (the maintainer's ruling, 2026-12-12) and a `center` naming the pair
+/// that splits the other, with the split pair derived, never stored.
+void main() {
+  final tax = contraTaxonomy;
+  final renderer = FigureRenderer(tax);
+
+  Figure tcb(String line) =>
+      parseFigureLines(line, frontEnd: tcbFigureFrontEnd).single;
+
+  group('taxonomy', () {
+    test('the six moves, each with the param that takes the mirror', () {
+      expect(mirrorSideParams, {
+        'allemande': 'hand',
+        'do_si_do': 'shoulder',
+        'pass_through': 'shoulder',
+        'shoulder_round': 'shoulder',
+        'mad_robin': 'direction',
+        'pull_by': 'hand',
+      });
+    });
+
+    for (final MapEntry(key: move, value: side) in mirrorSideParams.entries) {
+      test('$move.$side admits mirror and keeps its kind', () {
+        final spec = tax.moves[move]!.params[side]!;
+        expect(spec.validate(mirrorSide), isTrue);
+        expect(spec.kind, isNot(ParamKind.choice));
+        // The values it held before still validate, and nothing else does.
+        expect(spec.validate('sideways'), isFalse);
+      });
+
+      test('$move.center names only a pair with an inverse', () {
+        final spec = tax.moves[move]!.params[mirrorCenterParam]!;
+        expect(spec.kind, ParamKind.dancerSet);
+        expect(spec.defaultValue, ParamVocab.unspecified);
+        expect(spec.choices, [
+          ...ParamVocab.pairInverse.keys,
+          ParamVocab.unspecified,
+        ]);
+      });
+    }
+
+    test('the version is 41', () => expect(contraTaxonomyVersion, 41));
+
+    test('the split pair is the center\'s inverse', () {
+      expect(mirrorSplit({mirrorCenterParam: 'ones'}), (
+        center: 'ones',
+        split: 'twos',
+      ));
+      expect(mirrorSplit({mirrorCenterParam: 'role2s'}), (
+        center: 'role2s',
+        split: 'role1s',
+      ));
+      expect(mirrorSplit({mirrorCenterParam: 'threes'}), isNull);
+      expect(mirrorSplit({}), isNull);
+    });
+
+    test('a mirror is its own opposite', () {
+      expect(ParamOpposites.of(ParamKind.handedness, mirrorSide), mirrorSide);
+      expect(ParamOpposites.of(ParamKind.shoulder, mirrorSide), mirrorSide);
+      expect(
+        ParamOpposites.of(ParamKind.spinDirection, mirrorSide),
+        mirrorSide,
+      );
+    });
+  });
+
+  group('stored only while stated', () {
+    test('a new figure seeds no center', () {
+      for (final move in mirrorSideParams.keys) {
+        expect(
+          tax.entryParams(move).containsKey(mirrorCenterParam),
+          isFalse,
+          reason: move,
+        );
+      }
+    });
+
+    test('dropUnstatedParams keeps a center only on a mirrored figure', () {
+      final mirrored = {'hand': mirrorSide, mirrorCenterParam: 'ones'};
+      tax.dropUnstatedParams('allemande', mirrored);
+      expect(mirrored[mirrorCenterParam], 'ones');
+
+      final plain = {'hand': 'right', mirrorCenterParam: 'ones'};
+      tax.dropUnstatedParams('allemande', plain);
+      expect(plain.containsKey(mirrorCenterParam), isFalse);
+
+      final unstated = {
+        'hand': mirrorSide,
+        mirrorCenterParam: ParamVocab.unspecified,
+      };
+      tax.dropUnstatedParams('allemande', unstated);
+      expect(unstated.containsKey(mirrorCenterParam), isFalse);
+    });
+
+    test('another move\'s own center is untouched', () {
+      final waves = {'center': 'role1s'};
+      tax.dropUnstatedParams('form_short_waves', waves);
+      expect(waves['center'], 'role1s');
+    });
+
+    String change(
+      String move,
+      Map<String, Object?> params,
+      String key,
+      Object? value,
+    ) => applyParamChange(
+      tax,
+      move: move,
+      params: params,
+      key: key,
+      value: value,
+      beatsTouched: false,
+      aggressiveBeats: false,
+    );
+
+    test('leaving the mirror drops the center', () {
+      final params = <String, Object?>{
+        'who': 'neighbors',
+        'shoulder': mirrorSide,
+        mirrorCenterParam: 'ones',
+        'beats': 8,
+      };
+      change('do_si_do', params, 'shoulder', 'right');
+      expect(params.containsKey(mirrorCenterParam), isFalse);
+      expect(params['shoulder'], 'right');
+    });
+
+    test('clearing the center removes the key', () {
+      final params = <String, Object?>{
+        'hand': mirrorSide,
+        mirrorCenterParam: 'ones',
+        'beats': 8,
+      };
+      change('allemande', params, mirrorCenterParam, ParamVocab.unspecified);
+      expect(params.containsKey(mirrorCenterParam), isFalse);
+      expect(params['hand'], mirrorSide);
+    });
+
+    test('a seesaw made a mirror becomes a mirror dosido', () {
+      final params = <String, Object?>{'shoulder': 'left', 'beats': 8};
+      final move = change('see_saw', params, 'shoulder', mirrorSide);
+      expect(move, 'do_si_do');
+      expect(params['shoulder'], mirrorSide);
+    });
+
+    test('the editor shows the center only on a mirrored figure', () {
+      expect(hidesMirrorCenter('allemande', mirrorCenterParam, {}), isTrue);
+      expect(
+        hidesMirrorCenter('allemande', mirrorCenterParam, {'hand': mirrorSide}),
+        isFalse,
+      );
+      expect(
+        hidesMirrorCenter('form_short_waves', 'center', const {}),
+        isFalse,
+      );
+      expect(hidesMirrorCenter('allemande', 'hand', const {}), isFalse);
+    });
+  });
+
+  group('rendering', () {
+    final cases = <(Figure, String, String)>[
+      (
+        Figure(
+          move: 'allemande',
+          params: {
+            'who': 'neighbors',
+            'hand': mirrorSide,
+            'travel': 1.5,
+            mirrorCenterParam: 'ones',
+          },
+        ),
+        'neighbors mirror allemande 1½ ones split twos',
+        'neighbor mirror allemande 1½, ones split twos',
+      ),
+      (
+        Figure(
+          move: 'do_si_do',
+          params: {
+            'who': 'neighbors',
+            'shoulder': mirrorSide,
+            mirrorCenterParam: 'ones',
+          },
+        ),
+        'neighbors mirror dosido once ones split twos',
+        'neighbor mirror dosido once, ones split twos',
+      ),
+      (
+        Figure(
+          move: 'pass_through',
+          params: {
+            'who': 'neighbors',
+            'where': 'along',
+            'shoulder': mirrorSide,
+            mirrorCenterParam: 'ones',
+          },
+        ),
+        'neighbors mirror pass through along ones split twos',
+        'neighbor mirror pass through, ones split twos',
+      ),
+      (
+        Figure(
+          move: 'shoulder_round',
+          params: {
+            'who': 'nextNeighbors',
+            'shoulder': mirrorSide,
+            mirrorCenterParam: 'ones',
+          },
+        ),
+        'next neighbors mirror shoulder round once ones split twos',
+        'second neighbor mirror shoulder round once, ones split twos',
+      ),
+      (
+        Figure(
+          move: 'mad_robin',
+          params: {
+            'who': ParamVocab.unspecified,
+            'direction': mirrorSide,
+            'whom': 'neighbors',
+            mirrorCenterParam: 'twos',
+          },
+        ),
+        'mirror mad robin once neighbors twos split ones',
+        'mirror mad robin around neighbor, twos split ones',
+      ),
+      (
+        Figure(
+          move: 'pull_by',
+          params: {
+            'who': 'neighbors',
+            'hand': mirrorSide,
+            mirrorCenterParam: 'ones',
+          },
+        ),
+        'neighbors mirror pull by ones split twos',
+        'neighbor mirror pull by, ones split twos',
+      ),
+    ];
+    for (final (figure, canonical, display) in cases) {
+      test('${figure.move}: canonical and display', () {
+        expect(renderer.renderCanonical(figure), canonical);
+        expect(renderer.render(figure, Dialect.canonical), display);
+      });
+    }
+
+    test('a mirror with no center reads without a split', () {
+      final figure = Figure(
+        move: 'allemande',
+        params: {'who': 'partners', 'hand': mirrorSide, 'travel': 1.0},
+      );
+      expect(
+        renderer.render(figure, Dialect.canonical),
+        'partner mirror '
+        'allemande once',
+      );
+    });
+
+    test('a mirror and a plain figure never share canonical text', () {
+      for (final MapEntry(key: move, value: side) in mirrorSideParams.entries) {
+        final plain = Figure(move: move, params: {side: 'right'});
+        final mirrored = Figure(move: move, params: {side: mirrorSide});
+        expect(
+          renderer.renderCanonical(mirrored),
+          isNot(renderer.renderCanonical(plain)),
+          reason: move,
+        );
+      }
+    });
+
+    test('a center on a figure that is not mirrored changes nothing', () {
+      // Canonical text is the dedupe key: a stray center must not move it.
+      for (final move in mirrorSideParams.keys) {
+        final plain = Figure(move: move);
+        final stray = Figure(
+          move: move,
+          params: const {mirrorCenterParam: 'ones'},
+        );
+        expect(
+          renderer.renderCanonical(stray),
+          renderer.renderCanonical(plain),
+          reason: move,
+        );
+        expect(
+          renderer.render(stray, Dialect.canonical),
+          renderer.render(plain, Dialect.canonical),
+          reason: move,
+        );
+      }
+    });
+
+    test('a built-in side name is skipped for a mirror', () {
+      final figure = Figure(
+        move: 'pass_by',
+        params: const {'shoulder': mirrorSide},
+      );
+      expect(
+        renderer.render(figure, Dialect.canonical),
+        isNot(contains('shoulders')),
+      );
+    });
+  });
+
+  group("The Caller's Box", () {
+    final lines = <String, Map<String, Object?>>{
+      'Neighbor mirror allemande 1 & 1/2 (ones split twos)': {
+        'move': 'allemande',
+        'hand': mirrorSide,
+        'who': 'neighbors',
+        'travel': 1.5,
+      },
+      'Neighbor mirror do-si-do (ones split twos)': {
+        'move': 'do_si_do',
+        'shoulder': mirrorSide,
+        'who': 'neighbors',
+      },
+      'Neighbor mirror pass through along (ones split twos)': {
+        'move': 'pass_through',
+        'shoulder': mirrorSide,
+        'who': 'neighbors',
+        'where': 'along',
+      },
+      'N2 neighbor mirror shoulder round 1 (ones split twos)': {
+        'move': 'shoulder_round',
+        'shoulder': mirrorSide,
+        'who': 'nextNeighbors',
+      },
+      'Mirror mad robin around neighbor (twos split ones)': {
+        'move': 'mad_robin',
+        'direction': mirrorSide,
+        'whom': 'neighbors',
+      },
+      'Neighbor mirror pull by (ones split twos)': {
+        'move': 'pull_by',
+        'hand': mirrorSide,
+        'who': 'neighbors',
+      },
+    };
+    for (final MapEntry(key: line, value: want) in lines.entries) {
+      test(line, () {
+        final figure = tcb(line);
+        expect(figure.move, want['move']);
+        for (final MapEntry(:key, :value) in want.entries) {
+          if (key == 'move') continue;
+          expect(figure.params[key], value, reason: key);
+        }
+        expect(
+          figure.params[mirrorCenterParam],
+          line.contains('(twos split') ? 'twos' : 'ones',
+        );
+        expect(figure.note, isNull);
+        expect(tax.validateFigure(figure), isEmpty);
+      });
+    }
+
+    test('women split men is the role2s splitting the role1s', () {
+      final figure = tcb('Neighbor mirror allemande 1 (women split men)');
+      expect(figure.params[mirrorCenterParam], 'role2s');
+    });
+
+    test('a split whose pairs are not inverses stays custom', () {
+      expect(
+        tcb('Neighbor mirror allemande 1 (ones split threes)').isCustom,
+        isTrue,
+      );
+    });
+
+    test('a mirror that states a side stays custom', () {
+      expect(
+        tcb('Neighbor mirror allemande left 1 (ones split twos)').isCustom,
+        isTrue,
+      );
+      expect(tcb('Neighbor mirror see saw').isCustom, isTrue);
+      expect(
+        tcb('Mirror mad robin clockwise around neighbor').isCustom,
+        isTrue,
+      );
+    });
+
+    test('every other annotation is kept as the note', () {
+      final hands = tcb(
+        'Partner mirror allemande 1 (Ones R, Twos L, Threes R, Fours L)',
+      );
+      expect(hands.params['hand'], mirrorSide);
+      expect(hands.params.containsKey(mirrorCenterParam), isFalse);
+      expect(hands.note, 'Ones R, Twos L, Threes R, Fours L');
+
+      final toBegin = tcb(
+        'Neighbor mirror allemande 1 (twos split ones to '
+        'begin)',
+      );
+      expect(toBegin.params.containsKey(mirrorCenterParam), isFalse);
+      expect(toBegin.note, 'twos split ones to begin');
+    });
+
+    test('a plain pass through still reads no subject', () {
+      expect(tcb('Neighbor pass through along').isCustom, isTrue);
+    });
+
+    test('a mirror gate is read as before', () {
+      final gate = tcb('Neighbor mirror gate 3/4 (twos forward)');
+      expect(gate.move, 'gate');
+      expect(gate.params['direction'], mirrorSide);
+      expect(gate.params['whom'], 'twos');
+    });
+  });
+
+  group('round trip', () {
+    test('a displayed mirror figure reads back as itself', () {
+      final figures = [
+        Figure(
+          move: 'allemande',
+          params: {
+            'who': 'neighbors',
+            'hand': mirrorSide,
+            'travel': 1.5,
+            mirrorCenterParam: 'ones',
+          },
+        ),
+        Figure(
+          move: 'do_si_do',
+          params: {
+            'who': 'neighbors',
+            'shoulder': mirrorSide,
+            'travel': 1.0,
+            mirrorCenterParam: 'role2s',
+          },
+        ),
+        Figure(
+          move: 'mad_robin',
+          params: {
+            'who': ParamVocab.unspecified,
+            'direction': mirrorSide,
+            'whom': 'neighbors',
+            mirrorCenterParam: 'twos',
+          },
+        ),
+        Figure(
+          move: 'pull_by',
+          params: {
+            'who': 'neighbors',
+            'hand': mirrorSide,
+            mirrorCenterParam: 'ones',
+          },
+        ),
+      ];
+      for (final dialect in Dialect.presets) {
+        for (final figure in figures) {
+          final text = renderer.render(figure, dialect);
+          final back = parseFreeTextFigureEntry(text, dialect: dialect);
+          expect(back, hasLength(1), reason: text);
+          expect(
+            renderer.render(back.single, dialect),
+            text,
+            reason: '${dialect.name}: $text',
+          );
+          expect(
+            back.single.params[mirrorCenterParam],
+            figure.params[mirrorCenterParam],
+            reason: text,
+          );
+        }
+      }
+    });
+  });
+}

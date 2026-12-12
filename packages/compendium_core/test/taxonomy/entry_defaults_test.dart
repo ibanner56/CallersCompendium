@@ -33,12 +33,16 @@ void main() {
       final effective = tax.effectiveParams(testFigure(move: id));
       final entry = tax.entryParams(id);
       final overrides = expectedEntryOverrides[id] ?? const {};
+      final expected = {...effective, ...overrides}
+        ..remove(fractionAmountParam) // seeded only with `other` (#2120)
+        ..remove(figure8DoubleParam) // stored only while true
+        ..remove(roryTwoPlacesParam); // stored only while stated (v40)
+      // A mirror figure's center, stored only while stated (v41, #2829);
+      // other moves' own `center` params are seeded as ever.
+      if (mirrorSideParams.containsKey(id)) expected.remove(mirrorCenterParam);
       expect(
         entry,
-        {...effective, ...overrides}
-          ..remove(fractionAmountParam) // seeded only with `other` (#2120)
-          ..remove(figure8DoubleParam) // stored only while true
-          ..remove(roryTwoPlacesParam), // stored only while stated (v40)
+        expected,
         reason:
             '$id: entry params should be its defaults plus '
             '${overrides.isEmpty ? 'nothing' : overrides}',

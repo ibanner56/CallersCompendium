@@ -147,13 +147,17 @@ void main() {
         'prefix',
         'endFacing',
       ]);
+      // `center` (v41) is a mirror allemande's splitting pair.
       expect(userFigureSwitchTargets(mine.params[1], 'allemande', taxonomy), [
         'who',
         'hand',
+        'center',
       ], reason: 'from their kinds\' shared words; never a rotation');
+      // A mirror allemande (v41) is a hand value too.
       expect(userFigureSwitchValues('allemande', 'hand', taxonomy), [
         'right',
         'left',
+        'mirror',
       ]);
       expect(
         userFigureSwitchTargets(mine.params[1], 'gate', taxonomy),

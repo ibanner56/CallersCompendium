@@ -1,0 +1,14 @@
+{
+  "id": "2829-mirror-figures",
+  "user_visible": true,
+  "app": {
+    "added": [
+      "Mirror figures: an allemande, dosido, pass through, shoulder round, mad robin or pull by can be a mirror, where two pairs do it by opposite hands or shoulders. You can also say which pair splits the other, as in \"neighbor mirror allemande 1½, ones split twos\". Dances from The Caller's Box that write these figures now import them as figures instead of plain text."
+    ]
+  },
+  "core": {
+    "added": [
+      "Contra taxonomy v41: `mirror` joins the side param of `allemande`, `do_si_do`, `pass_through`, `shoulder_round`, `mad_robin` and `pull_by`, and each gains a `center` param naming the pair that splits the other; the split pair is derived with `invertPairDancerSet`. Canonical text is unchanged for every figure that is not mirrored."
+    ]
+  }
+}

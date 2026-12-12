@@ -1419,6 +1419,39 @@ merge is lossless:
   line the pre-recognizer can't fully resolve falls through untouched — never a
   half-structured figure, never a throw.
 
+#### Mirror figures (#2829, taxonomy v41)
+
+TCB writes a mirror figure as the word `mirror` and, on most lines, who
+splits whom: `Neighbor mirror allemande 1 & 1/2 (ones split twos)`,
+`Mirror mad robin around neighbor (twos split ones)`. Before v41 every such
+line on an `allemande`, `do_si_do`, `pass_through`, `shoulder_round`,
+`mad_robin` or `pull_by` was `custom`.
+
+- **The shared grammar** (`figure_parser.dart`, `_takeMirror`) reads `mirror`
+  on those six moves into the side param (`hand`, `shoulder`, or the mad
+  robin's `direction`), and a `<pair> split <pair>` in the words into
+  `center`, so the display's own `neighbor mirror allemande 1½, ones split
+  twos` reads back. A mirror line that also states a side (`mirror allemande
+  left`, `mirror seesaw`) contradicts itself and stays `custom`. A mirror pass
+  through reads its leading dancer set as `who`; a plain one still does not
+  (the walk-forward notes under the shared parser say why).
+- **The `(X split Y)` annotation** is read by the `_mirrorSplitAnnotation`
+  pre-recognizer, shaped like the gate's: it fires only on a line holding
+  `mirror` with an annotation that the shared grammar reads as a mirrored
+  figure of one of the six moves.
+  - `(ones split twos)`, `(women split men)`: the first pair goes to
+    `center`. The split pair is derived from it (`invertPairDancerSet`), never
+    stored, by the maintainer's ruling (2026-12-12).
+  - A split whose pairs are not each other's inverse (`(ones split threes)`)
+    declines the whole line to `custom`, so no figure shows the wrong split
+    pair (the agent's call, recorded on #2829).
+  - Every other annotation is kept verbatim as the note: per-group hands
+    (`(Ones R, Twos L, Threes R, Fours L)`), a split naming dancers no token
+    holds (`(right-end pair split left-end pair)`), and a split that changes
+    during the figure (`(twos split ones to begin)`).
+- **ContraDB** has no mirror figure; its importers never write `mirror` or
+  `center`.
+
 #### Square through pass list (#799)
 
 TCB writes a square through's dancer sets and hands as a compact pass list —
