@@ -160,6 +160,71 @@ void main() {
     });
   });
 
+  group('a flag is searched yes or no (#2736)', () {
+    // Mutation caught: no dropdown for a flag (the panel before this), or one
+    // that stores anything but a bool.
+    testWidgets('a roll away offers Any, Yes and No for its half sashay', (
+      tester,
+    ) async {
+      var changes = 0;
+      final figure = BuilderFigure(move: 'roll_away');
+      await _pump(
+        tester,
+        root: BuilderGroup(children: [figure]),
+        onChanged: () => changes++,
+      );
+      final key = ValueKey('param-${figure.id}-halfSashay');
+      final dropdown = tester.widget<AppDropdownField<bool?>>(find.byKey(key));
+      expect([for (final e in dropdown.entries) e.value], [null, true, false]);
+
+      await tester.tap(find.byKey(key));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('No').last);
+      await tester.pumpAndSettle();
+      expect(figure.params['halfSashay'], isFalse);
+      expect(changes, 1);
+
+      await tester.tap(find.byKey(key));
+      await tester.pumpAndSettle();
+      await tester.tap(find.textContaining('Any ').last);
+      await tester.pumpAndSettle();
+      expect(figure.params.containsKey('halfSashay'), isFalse);
+    });
+
+    // Mutation caught: an offered flag also listed as one no dropdown offers,
+    // so a reopened search shows its dropdown and a notice besides.
+    testWidgets('a stored bool reopens in its dropdown, with no notice', (
+      tester,
+    ) async {
+      final figure = BuilderFigure(
+        move: 'roll_away',
+        params: {'halfSashay': false},
+      );
+      await _pump(tester, root: BuilderGroup(children: [figure]));
+      final dropdown = tester.widget<AppDropdownField<bool?>>(
+        find.byKey(ValueKey('param-${figure.id}-halfSashay')),
+      );
+      expect(dropdown.initialValue, isFalse);
+      expect(find.byType(InputChip), findsNothing);
+    });
+
+    testWidgets('a stored flag that is not a bool is kept with a notice', (
+      tester,
+    ) async {
+      final figure = BuilderFigure(
+        move: 'roll_away',
+        params: {'halfSashay': 'yes'},
+      );
+      await _pump(tester, root: BuilderGroup(children: [figure]));
+      expect(
+        find.byKey(ValueKey('param-${figure.id}-halfSashay')),
+        findsNothing,
+      );
+      expect(find.byType(InputChip), findsOneWidget);
+      expect(figure.params['halfSashay'], 'yes');
+    });
+  });
+
   group('long lines, listed as a move (taxonomy v39)', () {
     testWidgets('offers no formation to narrow it by', (tester) async {
       await _pump(

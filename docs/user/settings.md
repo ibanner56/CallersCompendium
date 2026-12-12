@@ -702,6 +702,11 @@ these per dance; [Write & edit dances](./authoring.md) covers them in context.
 - **Move defaults** — preferred values for a [move](./glossary.md#move)'s
   parameters, used when you insert it, whether you pick it or type it. They
   override the move's built-in defaults, but not a value you type in the line.
+  A few parameters have no default here, because a plain line already says
+  them: a figure 8 is single, a Rory O'More slides one place and a contra
+  corners is full unless the line says otherwise. A default you saved for a
+  double figure 8 or a Rory O'More's two places before they were removed is
+  no longer applied.
   While Custom Figures is on, **Custom Figures defaults** lists your own
   figures: each keeps its own starting values and beats, and you choose one to
   change them.

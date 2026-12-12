@@ -702,10 +702,11 @@ class _DefaultsSectionState extends State<DefaultsSection> {
         moveId,
         () => <String, Object?>{},
       );
-      // A value the move keeps only while stated (a Rory O'More's
-      // `twoPlaces` cleared to unstated, a figure 8's `double` turned off)
-      // is the entry state, not an override: saved, it would be written into
-      // every new figure, where an older peer rejects the key.
+      // A value the move keeps only while stated (a roll away's `where`
+      // cleared to unstated; Settings offers no figure 8 `double` or Rory
+      // O'More `twoPlaces` since #2894) is the entry state, not an override:
+      // saved, it would be written into every new figure, where an older peer
+      // rejects the key.
       bool unstated(String key, Object? v) {
         final probe = {key: v};
         contraTaxonomy.dropUnstatedParams(moveId, probe);
@@ -2610,17 +2611,16 @@ class _MoveDefaultsEditor extends StatelessWidget {
                     // A balance shows one of its shape and its hand, as the
                     // dance editor does (taxonomy v41, #2809).
                     //
-                    // Nor is a contra corners' fraction (v41, #2847): a full
-                    // one stores no `fraction`, so a saved `half` would be
-                    // laid over every contra corners typed as full (which
-                    // states no key), and picking the move would keep its
-                    // 16 beats beside it.
+                    // Nor is a param a plain line states by leaving it out
+                    // ([statedByOmission]: a figure 8's `double`, a Rory
+                    // O'More's `twoPlaces`, #2894, and a contra corners'
+                    // `fraction`, #2847): a saved value would be laid over
+                    // every plain line typed, which states no key.
                     if (entry.key != fractionAmountParam &&
                         entry.key != forwardAndBackFormationTextParam &&
                         !hidesMirrorCenter(def.id, entry.key, const {}) &&
                         !contraTaxonomy.isParamNamedById(moveId, entry.key) &&
-                        !(moveId == 'contra_corners' &&
-                            entry.key == contraCornersFractionParam) &&
+                        !statedByOmission(moveId, entry.key) &&
                         !hidesBalanceField(contraTaxonomy, moveId, entry.key, {
                           ...effective,
                           ...moveOverrides,
