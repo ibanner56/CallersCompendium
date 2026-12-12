@@ -44,7 +44,10 @@ const int kMaxFigureDiffLines = 200;
 ///
 /// `key = moveId '(' sorted "name=value" of every DECLARED taxonomy param,
 /// via [Taxonomy.effectiveParams] (so a stated value and a defaulted value
-/// collapse identically), MINUS `beats` ')'`. [Figure.progression] is a
+/// collapse identically), MINUS `beats` ')'`. One unstated value keys apart
+/// from its default: a star promenade with no `who` keys as `unspecified`, not
+/// `role1s`, because since taxonomy v41 the words it was read from read as
+/// `unspecified` (#2789; see below). [Figure.progression] is a
 /// top-level [Figure] field (not a taxonomy param), so it never enters the
 /// key by construction — no special-case removal needed. A structural
 /// container (`meanwhile`, `modifier` or `sequence`, including one legal
@@ -132,6 +135,16 @@ String figureCanonicalKey(Figure figure, Taxonomy taxonomy) {
   final moveId = def?.id ?? figure.move;
   final effective = Map<String, Object?>.of(taxonomy.effectiveParams(figure))
     ..remove('beats');
+  // A star promenade with no `who` was read from words that named no
+  // pick-up: since taxonomy v41 (#2789, the maintainer's ruling 2c) the same
+  // words read as `who: unspecified`, so a dance stored before keeps matching
+  // a copy read now. (A stated pick-up, and every figure entered in the
+  // editor, store `who`.) The author's call; rejected: leaving the `role1s`
+  // default, which saved a duplicate variation of the same dance from a
+  // second source.
+  if (moveId == 'star_promenade' && !figure.params.containsKey('who')) {
+    effective['who'] = ParamVocab.unspecified;
+  }
   // An `other` fraction's amount (#2120) counts only while it is stated: an
   // amount left behind under a named fraction means nothing, and an unstated
   // one keeps the key every figure 8 and poussette had before taxonomy v39.

@@ -2792,7 +2792,15 @@ If the amended change needs that pass to re-run, it needs a marker of its own.
       2026-12-12, option c on the issue), so a ContraDB import's line reads back
       as it was. A figure carrying the `role1s` default displays without its
       subject too, so retyping its line now states no pick-up; typed text no
-      longer states one it does not name.
+      longer states one it does not name. The ruling reaches every front end
+      that reads a star promenade's words through the shared recognizer
+      (typed entry, CSV, Caller's Companion, The Caller's Box), not only
+      ContraDB. `figureCanonicalKey` keys a star promenade with no stored `who`
+      as `unspecified`, so a dance stored before v41 still matches the same
+      dance read now from a second source instead of saving a duplicate
+      variation (the author's call; rejected: the `role1s` default, which kept
+      them apart). A Caller's Box revolving door carries its star promenade
+      child's pick-up into `whom` only when it is stated.
     - **ContraDB** maps `who`+`hand` to `center`+`centerHand` and writes `who:
       unspecified` explicitly; `who`'s `role1s` default stays, and `who` admits
       the sentinel. A value the mapping cannot express (a center outside
@@ -2830,7 +2838,8 @@ If the amended change needs that pass to re-run, it needs a marker of its own.
     - **Older devices (v40).** Sync does not validate. A v40 build renders and
       keys only the params its MoveDef declares, so a stated `center` or
       `centerHand` is not shown there and is kept by its editor's draft. `who:
-      unspecified` (a ContraDB import) is not in v40's choices: its
+      unspecified` (a ContraDB import, or any star promenade read without a
+      subject) is not in v40's choices: its
       `validateFigure` reports `invalid_param_value`, its line shows the token
       humanized, and its figure editor replaces the value with `role1s` when the
       figure is opened, so saving the figure there rewrites it, as v39

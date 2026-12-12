@@ -279,7 +279,7 @@ class Taxonomy {
   /// [params] in place: a fraction's `amount` (#2120) unless an `other`
   /// fraction states it, a figure 8's `double` unless it is true, a Rory
   /// O'More's `twoPlaces` (v40) unless it names dancers, a star promenade's
-  /// `center` and `centerHand` (v41) unless they are stated, and a roll away's
+  /// `center` and `centerHand` (v41) unless they are stated, a roll away's
   /// `where` (v41) unless it is stated (the figure codec writes it back on a
   /// roll away whose guiding dancer stays put, #2736), an ECD figure
   /// eight's `crosses` and `casts` (ECD v2) unless they name dancers on a

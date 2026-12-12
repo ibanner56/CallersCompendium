@@ -861,8 +861,12 @@ class CallersBoxAdapter implements SourceAdapter {
           if (turnHand is String) hand = turnHand;
         }
       } else if (child.move == 'star_promenade' && whom == null) {
+        // A child with no subject states `who: unspecified` (#2789, ruling
+        // 2c); `whom` admits no such value, so it stays unstated.
         final carried = child.params['who'];
-        if (carried is String) whom = carried;
+        if (carried is String && carried != ParamVocab.unspecified) {
+          whom = carried;
+        }
       }
     }
     final turner = who;

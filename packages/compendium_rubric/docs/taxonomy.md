@@ -2103,10 +2103,11 @@ To be defined later with worked examples.
   `center` and `centerHand`, v41/#2789, are read into `centre` and `centreHand` below):
   - `who` — dancer set, default `role1s`. **The dancer you pick up on the side** (Compendium
     v26/#843 owner ruling — *not* the pair with a hand in the center). **Styling** for the
-    whole/half cases (no distinct positional effect). Stated as `unspecified` (a Compendium
-    ContraDB import since v41, which knows the centre but not the pick-up) the figure is
-    **deferred**, not read as the default. *(Agent's call, 2026-12-12, as for a ring's unstated
-    `places`.)*
+    whole/half cases (no distinct positional effect). Stated as `unspecified` (since v41: a Compendium
+    ContraDB import, which knows the centre but not the pick-up, or any star promenade read
+    without a subject) it is read as the default at a half or whole turn, where it places no
+    one, and the figure is **deferred** at an odd quarter, where it decides the centre line.
+    *(Agent's call, 2026-12-12, as for a ring's unstated `places`.)*
   - `travel` — rotation, default `0.5`. Rotation amount.
   - *(no `hand`: the Compendium **removed** `star_promenade.hand` at v26/#843 — it described the
     center pair while rendering as though it qualified `who`. We accept `hand` only as an ignored

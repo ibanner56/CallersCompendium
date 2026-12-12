@@ -148,7 +148,12 @@ void main() {
       final door = figuresOf(draft.dance).single;
       expect(door.move, 'revolving_door');
       expect(door.params.containsKey('whom'), isFalse);
-      expect(contraTaxonomy.validateFigure(door), isEmpty);
+      expect(
+        contraTaxonomy
+            .validateFigure(door)
+            .where((issue) => issue.severity == ValidationSeverity.error),
+        isEmpty,
+      );
     });
 
     test(

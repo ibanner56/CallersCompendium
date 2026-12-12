@@ -11,6 +11,7 @@ import '../engine/success_criterion.dart';
 import '../ops/diagnostics.dart';
 import '../ops/operation.dart';
 import '../ops/params.dart';
+import '../ops/transforms.dart' show rotationAmountOf;
 
 /// A dance record could not be turned into a [Dance].
 ///
@@ -516,26 +517,31 @@ Operation _buildOrbit(_Params p) => Orbit(
 /// The centres the core's `center` spelling is read for.
 const Set<String> _roleCentre = {'role1s', 'role2s'};
 
-/// Since taxonomy v41 (#2789) a ContraDB import states `who` as `unspecified`:
-/// ContraDB names the dancers in the centre, never whom they pick up. Omitted,
-/// `who` means the `role1s` default; stated as `unspecified`, the record does
-/// not say who is picked up, and that decides where everyone lands, so the
-/// figure is deferred rather than guessed (as [_statedPlaces] does). The
+/// Since taxonomy v41 (#2789) `who` may be stated as `unspecified`: a ContraDB
+/// import names the dancers in the centre, never whom they pick up, and a
+/// star promenade read with no subject (typed, or from The Caller's Box) names
+/// no pick-up either. Omitted, `who` means the `role1s` default. Stated as
+/// `unspecified`, it is read as that default at a half or whole turn, where
+/// the pick-up places no one ([StarPromenade.who]); at an odd quarter it
+/// decides who stands where in the centre line, so the figure is deferred
+/// rather than guessed (as [_statedPlaces] does). The
 /// centre is read from this package's own `centre`/`centreHand`, else from the
 /// core's `center`/`centerHand` when it names a role, as the Caller's Box
 /// bridge reads it (`_starCentre`): a centre of corners or couples was never
 /// read before v41, and is still ignored rather than refused.
 Operation _buildStarPromenade(_Params p) {
-  if (p._raw['who'] == _Params._unspecified) {
+  final turn = p.numberOr(['travel', 'turn'], 0.5);
+  if (p._raw['who'] == _Params._unspecified &&
+      rotationAmountOf(turn).landsInWave) {
     p._fail(
       'who',
-      'star_promenade with no stated pick-up is deferred',
+      'star_promenade at a quarter with no stated pick-up is deferred',
       deferred: true,
     );
   }
   return StarPromenade(
     who: p.enumOr(['who'], WhoSet.fromWhoKey, WhoSet.role1s),
-    turn: p.numberOr(['travel', 'turn'], 0.5),
+    turn: turn,
     centre: p._raw.containsKey('centre')
         ? p.optionalEnum(['centre'], WhoSet.fromWhoKey)
         : _roleCentre.contains(p._raw['center'])

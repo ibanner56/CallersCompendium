@@ -8,7 +8,7 @@
     "changed": [
       "Star promenades imported from ContraDB keep their structure, with the dancers ContraDB names in the center, instead of arriving as custom text. Figures imported as custom text before are left as they are.",
       "A hand typed after \"star promenade\" (\"neighbor star promenade right ½\") is kept as the center's hand instead of being dropped.",
-      "A star promenade typed without saying whom the dancers pick up (\"star promenade ½\") leaves that unstated instead of assuming the larks (or gents, in your dialect)."
+      "A star promenade typed or imported without saying whom the dancers pick up (\"star promenade ½\") leaves that unstated instead of assuming the larks (or gents, in your dialect)."
     ],
     "data_migrations": [
       "A star promenade whose note is exactly the center The Caller's Box import wrote (\"robins by the right in the center\") has that note moved into the figure's center and hand, once, when you open the app."
