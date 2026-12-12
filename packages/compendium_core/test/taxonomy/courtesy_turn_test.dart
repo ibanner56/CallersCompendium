@@ -26,9 +26,9 @@ void main() {
       parseFigureLines(rawText, beats: beats, frontEnd: tcbFigureFrontEnd);
 
   group('taxonomy — the v23 move', () {
-    test('contraTaxonomyVersion is 40', () {
-      expect(contraTaxonomyVersion, 40);
-      expect(tax.version, 40);
+    test('contraTaxonomyVersion is 41', () {
+      expect(contraTaxonomyVersion, 41);
+      expect(tax.version, 41);
     });
 
     test('v23 is purely additive — it owed no schema migration of its own', () {
