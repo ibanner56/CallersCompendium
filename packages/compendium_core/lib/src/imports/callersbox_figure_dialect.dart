@@ -181,6 +181,9 @@ final FigureFrontEnd tcbFigureFrontEnd = FigureFrontEnd(
     _squareThroughPassList,
     _balanceHandAnnotation,
     _balancePairHandAnnotation,
+    // Taxonomy v41 (#2809): a balance in a shape no token names keeps its
+    // `(…)` codes. After the hand readers, which claim a `(RH)` star.
+    _balanceCustomShapeAnnotation,
     _gateAnnotation,
     _courtesyTurnAnnotation,
     // Taxonomy v40 (#770): TCB's `(past …)` count on a cast. It fires only on
@@ -1300,7 +1303,10 @@ Figure? meanwhileFromDoublePipe(
 /// ([splitTopLevelOnWord]); the first half must read as a `balance` and the
 /// second as any structured figure, or `null` is returned and the line reads
 /// as before (custom). The rest of the row (`Balance the star while …` and
-/// other shapes) waits for #2809. The line's count rides on the container, as
+/// other shapes) stays custom: a balance's formation (taxonomy v41, #2809)
+/// reads `Balance star`, not `Balance the star`, and a balance in a shape is
+/// not read as half of a meanwhile here *(agent's call)*. The line's count
+/// rides on the container, as
 /// on a `||` line. Shared by [parseFigureLines] and the single-line fan-out
 /// (`parseFigureLineFanOut`), so typed entry, CSV import and Re-check read it
 /// as the importer does.
@@ -2461,10 +2467,14 @@ final RegExp _wordFollowsRe = RegExp(r'^\s+[A-Za-z]');
 /// them, and `In columns across the hall, grand right and left` keeps its own
 /// reading)*. A move that takes a `formation` (forward and back) is left to
 /// [_tcbGroupForwardAndBack], and so are [_formationPrefixHeldMoves], whose
-/// shape with a group no param holds: #2809 is open for a balance's; a star's
-/// or circle's has no issue, since #2808 (taxonomy v41) gave only forward and
-/// back a `custom` formation *(agent's call: noting the shape there would
-/// settle what a taxonomy change is open to decide)*.
+/// shape with a group no param holds. A balance's `formation` (taxonomy v41,
+/// #2809) names the whole set's shape, which a group is not, so a prefixed
+/// balance stays custom on that test: its prefixes name lines and rings of a
+/// size, which no balance formation is, and reading the few that are (`In
+/// long lines, balance`) is not done here. A star's or circle's shape has no
+/// issue, since taxonomy v41 gave a `custom` formation only to forward and
+/// back (#2808) and a balance (#2809) *(agent's call: noting the shape there would settle what a
+/// taxonomy change is open to decide)*.
 FigureMatch? _tcbFormationPrefix(String scrubbed) {
   if (_qualifierNotesOff) return null;
   final m = _formationPrefixRe.firstMatch(scrubbed.trim());
@@ -2499,7 +2509,10 @@ final RegExp _formationPrefixRe = RegExp(
 );
 
 /// Moves [_tcbFormationPrefix] leaves alone: no param holds their shape with
-/// a group (#2809 is open for a balance's; a star's or circle's has no issue).
+/// a group (a star's or circle's has no issue). `balance` takes a `formation`
+/// since taxonomy v41 (#2809), and `balance_the_ring` resolves to it, so the
+/// `formation` test already leaves both alone; they stay listed so that
+/// holds whichever test is changed.
 const Set<String> _formationPrefixHeldMoves = {
   'balance',
   'balance_the_ring',
@@ -3424,6 +3437,29 @@ FigureMatch? _balanceHandAnnotation(String scrubbed) {
 }
 
 final RegExp _balanceAnchor = RegExp(r'\bbalance\b', caseSensitive: false);
+
+/// A balance in a shape no `balance.formation` token names (taxonomy v41,
+/// #2809: `Balance wave of six (PR,NL)`), with every `(…)` annotation kept
+/// as its note, codes included. The codes say who holds which hand in that
+/// shape, and a custom shape is the only place they can still be read, so
+/// they are not dropped as shorthand on other structured figures is
+/// ([_proseAnnotation]) *(agent's call)*. Null unless the line reads as such
+/// a balance and carries an annotation.
+FigureMatch? _balanceCustomShapeAnnotation(String scrubbed) {
+  if (!_balanceAnchor.hasMatch(scrubbed)) return null;
+  final annotations = _parenAnnotations(scrubbed);
+  if (annotations.isEmpty) return null;
+  final match = recognizeSharedFigureLine(
+    scrubbed,
+    recognitionNormalize: _stripAnnotations,
+  );
+  if (match == null ||
+      match.moveId != 'balance' ||
+      match.params[balanceFormationParam] != balanceFormationCustom) {
+    return null;
+  }
+  return _withAnnotationNote(match, _joinAnnotations(annotations));
+}
 
 /// Matches `(RH)` or `(LH)` — the TCB hand annotation on balance lines.
 /// Case-insensitive, bounded to exactly two characters inside the parens.

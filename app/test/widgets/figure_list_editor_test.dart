@@ -1515,6 +1515,118 @@ void main() {
     });
   });
 
+  group('a balance shows one of formation and hand (#2809, taxonomy v41)', () {
+    Finder field(String key) => find.byKey(ValueKey('figure-0-$key'));
+
+    testWidgets('formation for everyone, hand otherwise; hidden is cleared', (
+      tester,
+    ) async {
+      final drafts = <FigureDraft>[
+        FigureDraft.fromFigure(
+          Figure(
+            move: 'balance',
+            params: const {'who': 'neighbors', 'hand': 'right', 'beats': 4},
+          ),
+        ),
+      ];
+      await _pump(tester, drafts);
+      await _openFigure(tester, 0);
+      expect(field('hand'), findsOneWidget);
+      expect(field('formation'), findsNothing);
+      expect(field('formationText'), findsNothing);
+
+      await _selectDropdownOption(tester, 'figure-0-who', 'everyone');
+      expect(field('hand'), findsNothing);
+      expect(field('formation'), findsOneWidget);
+      expect(drafts.single.params.containsKey('hand'), isFalse);
+
+      // A star keeps its hand (the maintainer, 2026-12-09).
+      await _selectDropdownOption(tester, 'figure-0-formation', 'star');
+      expect(field('hand'), findsOneWidget);
+
+      // A custom shape asks for its words, and stores them.
+      await _selectDropdownOption(tester, 'figure-0-formation', 'custom');
+      expect(field('hand'), findsNothing);
+      expect(field('formationText'), findsOneWidget);
+      // Its own label: forward and back's "formation or dancers" (#2808)
+      // names dancers, which a balance's shape does not.
+      expect(find.text('formation text'), findsOneWidget);
+      expect(find.text('formation or dancers'), findsNothing);
+      await tester.enterText(field('formationText'), 'wave of two');
+      await tester.pumpAndSettle();
+      expect(drafts.single.params['formation'], 'custom');
+      expect(drafts.single.params['formationText'], 'wave of two');
+
+      // Leaving everyone clears the shape and its words.
+      await _selectDropdownOption(tester, 'figure-0-who', 'partners');
+      expect(field('formation'), findsNothing);
+      expect(field('hand'), findsOneWidget);
+      expect(drafts.single.params.containsKey('formationText'), isFalse);
+      expect(drafts.single.move, 'balance');
+    });
+
+    // Mutation caught: hiding by the rule alone, which leaves a hand a build
+    // before v41 stored on an everyone balance with no field to show it.
+    testWidgets('a stated hand on everyone is shown, so it can be cleared', (
+      tester,
+    ) async {
+      final drafts = <FigureDraft>[
+        FigureDraft.fromFigure(
+          Figure(
+            move: 'balance',
+            params: const {'who': 'everyone', 'hand': 'right', 'beats': 4},
+          ),
+        ),
+      ];
+      await _pump(tester, drafts);
+      await _openFigure(tester, 0);
+      expect(field('hand'), findsOneWidget);
+      expect(field('formation'), findsOneWidget);
+    });
+
+    testWidgets('a balance the ring put in a diamond is a balance', (
+      tester,
+    ) async {
+      final drafts = <FigureDraft>[
+        FigureDraft.fromFigure(
+          Figure(move: 'balance_the_ring', params: const {'beats': 4}),
+        ),
+      ];
+      await _pump(tester, drafts);
+      await _openFigure(tester, 0);
+      expect(field('formation'), findsOneWidget);
+      expect(field('hand'), findsNothing);
+
+      await _selectDropdownOption(tester, 'figure-0-formation', 'diamond');
+      expect(drafts.single.move, 'balance');
+      expect(drafts.single.params['who'], 'everyone');
+      expect(drafts.single.params['formation'], 'diamond');
+    });
+
+    testWidgets('a meanwhile side clears what it hides too', (tester) async {
+      final drafts = <FigureDraft>[
+        FigureDraft(
+          meanwhileSides: [
+            FigureDraft(
+              move: 'balance',
+              params: {'who': 'neighbors', 'hand': 'left', 'beats': 4},
+            ),
+            FigureDraft(move: 'swing', params: {'beats': 8, 'who': 'partners'}),
+          ],
+        )..params['beats'] = 8,
+      ];
+      await _pump(tester, drafts);
+      await _openFigure(tester, 0);
+      expect(field('side-0-formation'), findsNothing);
+
+      await _selectDropdownOption(tester, 'figure-0-side-0-who', 'everyone');
+      final side = drafts.single.meanwhileSides!.first;
+      expect(side.params.containsKey('hand'), isFalse);
+      expect(field('side-0-hand'), findsNothing);
+      expect(field('side-0-formation'), findsOneWidget);
+    });
+  });
+
   group('fraction amount beside the top level (#2120)', () {
     testWidgets('a meanwhile side never stores other without an amount', (
       tester,

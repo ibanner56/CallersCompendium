@@ -765,8 +765,8 @@ class FigureDraft {
         copy['text'] = canonicalizeNote(text);
       }
     }
-    // A forward and back's `custom` words (#2808) are one line of figure text
-    // too, stored with their role words canonical (`robins` as `role2s`), as
+    // A `custom` formation's words (a forward and back's, #2808, or a
+    // balance's shape, #2809) are one line of figure text too, stored with their role words canonical (`robins` as `role2s`), as
     // an import and a typed line store them.
     final words = copy[forwardAndBackFormationTextParam];
     if (words is String && words.isNotEmpty) {
@@ -1206,8 +1206,8 @@ FigureBarsRescale rescaleFigureBars(
 /// The params [draft] must state before the dance editor saves it
 /// ([Taxonomy.unstatedRequiredParams]). A figure entered in this edit
 /// ([FigureDraft.enteredNew]) must state all of them, as taxonomy v40 asks; a
-/// figure already in the dance need only give a `custom` forward and back
-/// formation its words (#2808), which it can lack only if the formation was
+/// figure already in the dance need only give a `custom` formation its words
+/// (a forward and back's, #2808, or a balance's, #2809), which it can lack only if the formation was
 /// changed in this edit: no import, and no app before taxonomy v41, stores
 /// one without them. A use of a compound is never held back.
 List<String> unstatedParamsBlockingSave(FigureDraft draft, Taxonomy taxonomy) {

@@ -149,6 +149,21 @@ When you add one to a dance, choose who passes and the direction before you save
 you do, the figure says so under its fields and the dance doesn't save. A pass
 already saved, or imported, with either one unstated saves as it is.
 
+A **balance** can say the shape it is danced in, under **formation**. In a
+contra dance that is a ring, star, diamond, facing star, cloverleaf or long
+lines; in an English dance, a ring, line of four, square, diamond or Becket
+formation. Choose **custom** to write a shape of your own in **formation
+text**, as in `everyone balance wave of six`. A contra balance offers a shape
+only when everyone balances, and then offers no hand, except in a star:
+`everyone balance in a star` can say which hand. Choosing a subject clears the
+shape. A shape or hand the figure already states, from an import or an
+earlier version of the app, is always shown, so you can change or clear it.
+The same applies to a balance's defaults in Settings, which don't offer
+"custom", as for a forward and back. A custom shape needs its words before the
+dance saves. **Balance the ring** is
+the same figure as a balance of everyone in a ring with no hand, and stays
+in the move list under its own name.
+
 A figure 8 also has a **Double** switch. Turned on, the first pair leads the
 figure 8 and the other pair casts the mirror way round the outside, as in
 `ones lead a double half figure 8 up between twos, twos cast down the outside`

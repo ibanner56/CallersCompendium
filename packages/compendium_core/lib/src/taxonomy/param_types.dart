@@ -333,10 +333,13 @@ const String forwardAndBackCustomFormation = 'custom';
 /// the formation to a named one removes it ([applyParamChange]), and
 /// [Taxonomy.entryParams] does not seed it. So a figure that names a listed
 /// formation carries no key a peer on taxonomy v40 (whose `validateFigure`
-/// rejects a param it does not know) would refuse.
+/// rejects a param it does not know) would refuse. A balance's custom shape
+/// (contra v41, ECD v2; #2809) holds its words under the same key
+/// ([balanceFormationTextParam]), so every rule keyed on it holds there too.
 const String forwardAndBackFormationTextParam = 'formationText';
 
-/// The words a forward and back's `custom` formation states, trimmed: its
+/// The words a `custom` formation states (a forward and back's, #2808, or a
+/// balance's, #2809), trimmed: its
 /// [forwardAndBackFormationTextParam] while the formation is
 /// [forwardAndBackCustomFormation] and the words are not blank, else null.
 String? statedFormationText(Map<String, Object?> params) {
@@ -349,8 +352,8 @@ String? statedFormationText(Map<String, Object?> params) {
 
 /// Whether a choice field of the param [key] with no text field beside it
 /// offers [choice] when its value is [current]: every choice but a
-/// forward and back's `custom` formation (#2808), which would be stored with
-/// no words. The field is a per-move default in Settings, which seeds no
+/// `custom` formation (a forward and back's, #2808, or a balance's, #2809),
+/// which would be stored with no words. The field is a per-move default in Settings, which seeds no
 /// words. A figure of the user's own still offers `custom`, since its
 /// template or another argument can supply the words. One already chosen is
 /// still offered, so it is shown rather than hidden.
@@ -446,14 +449,26 @@ bool offersFractionChoice(String choice, Object? current) =>
 /// [key] is left unapplied (#2120): a fraction of `other`, which would seed a
 /// figure with no amount (one saved before taxonomy v39 is still stored and
 /// shown, see [offersFractionChoice]), and an amount, which Settings no
-/// longer offers. Likewise a forward and back's `custom` formation and its
-/// words (#2808), which Settings does not offer: a default `custom` would
+/// longer offers. Likewise a `custom` formation and its words (a forward and
+/// back's, #2808, or a balance's, #2809), which Settings does not offer: a default `custom` would
 /// seed a formation with no words.
 bool skipsMoveDefault(String key, Object? value) =>
     key == fractionAmountParam ||
     (key == 'fraction' && value == 'other') ||
     key == forwardAndBackFormationTextParam ||
     (key == 'formation' && value == forwardAndBackCustomFormation);
+
+/// The `formation` of a balance (contra v41, ECD v2; #2809): the shape the
+/// dancers balance in.
+const String balanceFormationParam = 'formation';
+
+/// A balance's own words for its shape, read only while its
+/// [balanceFormationParam] is [balanceFormationCustom].
+const String balanceFormationTextParam = 'formationText';
+
+/// The [balanceFormationParam] value for a shape no token names; its words
+/// are in [balanceFormationTextParam].
+const String balanceFormationCustom = 'custom';
 
 /// Whether an editor leaves the param [key] out for a figure with [params]:
 /// [fractionAmountParam] while the fraction is not `other`, the only value
@@ -465,9 +480,9 @@ bool hidesFractionAmount(String key, Map<String, Object?> params) =>
 /// because the value that reads it is not chosen: a fraction's amount
 /// ([hidesFractionAmount]), an ECD destination's [ecdDestinationOfParam]
 /// unless it is `placeOf` and [ecdDestinationTextParam] unless it is
-/// `custom` (ECD v2, #2860), and a forward and back's
-/// [forwardAndBackFormationTextParam] while the formation is not `custom`
-/// (#2808).
+/// `custom` (ECD v2, #2860), and [forwardAndBackFormationTextParam] while
+/// the formation is not `custom` (a forward and back's, #2808, or a
+/// balance's, #2809).
 bool hidesDependentParam(String key, Map<String, Object?> params) =>
     hidesFractionAmount(key, params) ||
     (key == ecdDestinationOfParam && params['destination'] != 'placeOf') ||

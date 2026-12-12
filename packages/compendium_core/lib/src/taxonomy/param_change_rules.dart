@@ -45,6 +45,7 @@ void seedChainHand(String moveId, Map<String, Object?> params) {
 /// - **a forward and back's `formationText`** (v41) is stored only while a
 ///   `custom` formation states words: blanking it, or changing the formation
 ///   to a named one, removes the key ([forwardAndBackFormationTextParam]).
+///   A balance's custom shape (#2809) uses the same keys and the same rule.
 /// - **an ECD figure eight's `crosses` and `casts`** (ECD v2, #2863) are
 ///   stored only while they name dancers: clearing one removes the key, and
 ///   turning `double` off sets both back to unspecified, which removes them
@@ -54,6 +55,13 @@ void seedChainHand(String moveId, Map<String, Object?> params) {
 ///   only those values read; a `placeOf` whose selector already has a value
 ///   of its own ([ecdPlaceOfShorthand]) is stored as that value; and an
 ///   emptied `destinationOf` or `destinationText` is removed, not stored.
+/// - **a balance's shape** (contra v41, ECD v2; #2809): a contra balance
+///   shows `formation` only while `who` is `everyone`, and `hand` otherwise
+///   or in a star ([hidesBalanceField]), so the change that hides one clears
+///   it. `who` leaving `everyone` resets `formation` to the sentinel, and `who`
+///   becoming `everyone` drops `hand` unless the formation is a star; a
+///   formation other than a star, while `who` is `everyone`, drops `hand`
+///   too. In both forms a formation other than `custom` drops its text.
 /// - **a `balance` flag** shifts `beats` by +4 (on) or -4 (off) from the
 ///   current count, clamped to 0..64, including a manual override, and returns
 ///   before the rules below.
@@ -84,6 +92,14 @@ String applyParamChange(
       params['direction'] = ParamVocab.unspecified;
     }
   }
+  final balanceKind = _balanceKind(taxonomy, move);
+  clearHiddenBalanceFields(
+    taxonomy,
+    move: move,
+    params: params,
+    key: key,
+    value: value,
+  );
   final oldDefault = canonicalBeatsFor(taxonomy, move, params);
   if (move == 'figure_8' && key == figure8DoubleParam && value != true) {
     // Stored only while true (see [figure8DoubleParam]); it has no beats rule.
@@ -145,6 +161,10 @@ String applyParamChange(
   if (move == 'chain' && key == 'who') seedChainHand('chain', params);
   final resolved = taxonomy.resolvedMoveId(Figure(move: move, params: params));
   if (resolved != move) keepOmittedMeaning(taxonomy, move, resolved, params);
+  // A formation written as the sentinel only to leave an alias's pin
+  // (`balance_the_ring` → `balance`) is not stored (see
+  // [Taxonomy.dropUnstatedParams]).
+  if (balanceKind != null) taxonomy.dropUnstatedParams(resolved, params);
   final newDefault = canonicalBeatsFor(taxonomy, resolved, params);
   if (newDefault == null) return resolved;
   if (beatsTouched) {
@@ -260,7 +280,8 @@ bool applyFractionAmountChange(
 /// forward and back's words (#2808, taxonomy v41): its
 /// [forwardAndBackFormationTextParam] is stored only while the formation is
 /// `custom` and the words are not blank, so blanking them removes the key, and
-/// a change of formation to a named one removes it too.
+/// a change of formation to a named one removes it too. The rule reads only
+/// the keys, so it holds for a balance's custom shape (#2809) as well.
 ///
 /// Returns true when [key] is the words, which this has set or removed; false
 /// for any other key, which the caller still sets (a change of `formation`
@@ -321,6 +342,95 @@ bool _effectiveBalance(
       Figure(move: move, params: Map<String, Object?>.of(params)),
     )['balance'] ==
     true;
+
+/// Which balance [move] is, by the move it resolves to: `contra` for
+/// `balance` (and its `balance_the_ring` alias), `ecd` for `ecd_balance` (and
+/// `ecd_balance_ring`), null for any other move.
+String? _balanceKind(Taxonomy taxonomy, String move) =>
+    switch (taxonomy.resolve(move)?.id) {
+      'balance' => 'contra',
+      'ecd_balance' => 'ecd',
+      _ => null,
+    };
+
+/// Whether an editor leaves the param [key] out for a balance of [move] with
+/// [params] (contra taxonomy v41, ECD v2; #2809), false for any other move:
+///
+/// - the formation's own words ([balanceFormationTextParam]) unless the
+///   formation is [balanceFormationCustom];
+/// - on a contra balance, `formation` unless `who` is `everyone` (a source
+///   that names a shape names the whole set), and `hand` while `who` is
+///   `everyone`, unless the formation is a star, where a balance always
+///   states its hand (the maintainer's ruling, 2026-12-09).
+///
+/// [applyParamChange] clears a field the moment a change hides it, so a
+/// hidden value cannot go stale. A field that holds a stated value is never
+/// hidden, whatever the others say: one an import, a per-move default or a
+/// build before v41 stored (`everyone balance right hand`) is shown, so it
+/// can be seen and cleared.
+bool hidesBalanceField(
+  Taxonomy taxonomy,
+  String move,
+  String key,
+  Map<String, Object?> params,
+) {
+  final kind = _balanceKind(taxonomy, move);
+  if (kind == null) return false;
+  final stated = params[key];
+  if (stated != null && stated != ParamVocab.unspecified && stated != '') {
+    return false;
+  }
+  final effective = taxonomy.effectiveParams(
+    Figure(move: move, params: params),
+  );
+  final formation = effective[balanceFormationParam];
+  if (key == balanceFormationTextParam) {
+    return formation != balanceFormationCustom;
+  }
+  if (kind != 'contra') return false;
+  final everyone = effective['who'] == 'everyone';
+  if (key == balanceFormationParam) return !everyone;
+  if (key == 'hand') return everyone && formation != 'star';
+  return false;
+}
+
+/// The clearing half of [hidesBalanceField], for a change of [key] to
+/// [value] on a balance of [move]: whatever the change hides is cleared
+/// from [params] before it is applied (the caller then sets [key]). A no-op
+/// for any other move. `formation` is reset to the sentinel rather than
+/// removed, so a `balance_the_ring` leaving its pin does not read it back as
+/// `ring`; `hand` and the formation's words are removed. Part of
+/// [applyParamChange]; public for an editor that does not reconcile beats (a
+/// meanwhile side or modifier child), as [applyFractionAmountChange] is.
+void clearHiddenBalanceFields(
+  Taxonomy taxonomy, {
+  required String move,
+  required Map<String, Object?> params,
+  required String key,
+  required Object? value,
+}) {
+  final kind = _balanceKind(taxonomy, move);
+  if (kind == null) return;
+  if (key == balanceFormationParam && value != balanceFormationCustom) {
+    params.remove(balanceFormationTextParam);
+  }
+  if (kind != 'contra') return;
+  final effective = taxonomy.effectiveParams(
+    Figure(move: move, params: params),
+  );
+  if (key == 'who') {
+    if (value != 'everyone') {
+      params[balanceFormationParam] = ParamVocab.unspecified;
+      params.remove(balanceFormationTextParam);
+    } else if (effective[balanceFormationParam] != 'star') {
+      params.remove('hand');
+    }
+  } else if (key == balanceFormationParam &&
+      value != 'star' &&
+      effective['who'] == 'everyone') {
+    params.remove('hand');
+  }
+}
 
 /// Applies the ECD destination rule (v2, #2860) for a change of [key] to
 /// [value] on a figure of [move] whose params are [params], and returns

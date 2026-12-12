@@ -22,7 +22,11 @@ import 'source_adapter.dart';
 import 'structured_draft.dart';
 import '../taxonomy/contra_taxonomy.dart' show contraTaxonomy;
 import '../taxonomy/param_types.dart'
-    show ParamVocab, roryTwoPlacesParam, statedFormationText;
+    show
+        ParamVocab,
+        balanceFormationParam,
+        roryTwoPlacesParam,
+        statedFormationText;
 
 /// A [SourceAdapter] that imports dances from **The Caller's Box** (TCB)
 /// per-dance JSON, as served by
@@ -1918,15 +1922,19 @@ class CallersBoxAdapter implements SourceAdapter {
   ///    instead, which [_promoteBalanceWaveLines] maps onto the wave-formation
   ///    move with `balance: true` when it can decode the line.
   ///  * A custom balance line naming the ring folds only into petronella.
-  ///  * Any other custom balance line (`Balance diamond`) names a formation we
-  ///    do not identify, so it never folds: merging would drop the formation
-  ///    word and assert a balance of a different set.
+  ///  * Any other custom balance line names a formation we do not identify,
+  ///    so it never folds: merging would drop the formation word and assert a
+  ///    balance of a different set. Nor does a `balance` that states its
+  ///    shape (`Balance diamond`, taxonomy v41).
   static bool _balanceMatchesMove(Figure balance, Figure move) {
     final target = move.move;
     final ringOrWave =
         _ringBalanceMoves.contains(target) ||
         _waveBalanceMoves.contains(target);
     if (balance.move == 'balance') {
+      // A balance in a shape (taxonomy v41, #2809) names a formation no
+      // merged figure keeps, so it never folds.
+      if (balanceStatesShape(balance)) return false;
       if (balance.assumedSubject) return ringOrWave;
       final balanceWho = balance.params['who'];
       final moveWho = _effectiveWho(move);
@@ -4281,4 +4289,13 @@ class _WaveLine {
 
   final List<Figure> figures;
   final Figure asText;
+}
+
+/// Whether [balance] is a `balance` that states the shape it is danced in
+/// (taxonomy v41, #2809): a balance in a diamond or a star is not the
+/// balance of whatever figure follows it, so no fold may claim it.
+bool balanceStatesShape(Figure balance) {
+  if (balance.move != 'balance') return false;
+  final formation = balance.params[balanceFormationParam];
+  return formation != null && formation != ParamVocab.unspecified;
 }

@@ -40,9 +40,10 @@ const Map<String, FigureDefinition> contraFigureDefinitions = {
     definition:
         'Dancers step toward someone and back again, in place, without traveling.',
     description:
-        'A balance takes 4 beats of footwork, often a step in and a step back. Communities differ on whether hands are held and which ones; the figure can name a hand. It usually comes right before a swing, a turn, or a figure that trades places.',
+        'A balance takes 4 beats of footwork, often a step in and a step back. Communities differ on whether hands are held and which ones; the figure can name a hand. When the whole set balances together, the figure can name the shape it is in, such as a ring, a star or a diamond. It usually comes right before a swing, a turn, or a figure that trades places.',
   ),
-  // TCB "Balance ring".
+  // TCB "Balance ring". A balance by everyone in a ring, its alias since
+  // taxonomy v41, keeps its own entry, as long lines does.
   'balance_the_ring': FigureDefinition(
     definition:
         'A ring of four, hands joined, steps in toward the center and back out together.',

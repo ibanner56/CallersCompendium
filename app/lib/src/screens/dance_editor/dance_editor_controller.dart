@@ -156,8 +156,8 @@ class DanceEditorController extends ChangeNotifier {
           !isUserFigureDraft(draft)) {
         draft.params['text'] = _renderNote(text);
       }
-      // A forward and back's `custom` words (#2808) are stored canonical the
-      // same way, so their role words show in the active dialect.
+      // A `custom` formation's words (a forward and back's, #2808, or a
+      // balance's, #2809) are stored canonical the same way, so their role words show in the active dialect.
       final words = draft.params[forwardAndBackFormationTextParam];
       if (words is String && words.isNotEmpty) {
         draft.params[forwardAndBackFormationTextParam] = _renderNote(words);

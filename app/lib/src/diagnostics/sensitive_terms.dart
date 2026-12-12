@@ -99,8 +99,8 @@ Future<Set<String>> collectSensitiveTerms(
     // it through the dialect chokepoint, so role words are canonical here.
     // The text as typed may still differ (for example in an autosave draft).
     add(figure.params['text']);
-    // A forward and back's `custom` formation words (#2808) are typed free
-    // text too, and may name dancers ("Jane and Bob").
+    // A `custom` formation's words (a forward and back's, #2808, or a
+    // balance's, #2809) are typed free text too, and may name dancers ("Jane and Bob").
     add(figure.params[forwardAndBackFormationTextParam]);
     // A use of a figure of your own (#1023) carries its arguments, which the
     // stored line may not show (a parameter the wording leaves out).

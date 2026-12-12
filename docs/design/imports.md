@@ -4183,7 +4183,10 @@ role stepping in.
    out of a swing (it folds only into petronella), keeps a bare `Balance` —
    whose subject the recognizer assumed — out of every subject move, and folds
    a stated subject (`Partner balance`) only into a move with the SAME
-   effective `who`. Measured over the 11,499 full-permission dances: of the
+   effective `who`, and keeps a balance in a stated shape (`Balance diamond`,
+   taxonomy v41, #2809) out of every move: no move it could fold into holds
+   that shape. The Caller's Companion comma split (`_foldBalance`) applies the
+   same rule (`balanceStatesShape`). Measured over the 11,499 full-permission dances: of the
    3,773 balance-wave lines that reach the merge, Fold 1 claims **211** (all
    before a box circulate); it claimed 353 before this rule, the other 142
    being swings (124), box the gnats (14), swat the fleas (2) and square
@@ -4275,10 +4278,25 @@ twice), and the same centre/sides model ContraDB already uses. `who` on
 Roles reach the decoder already canonicalized ("women face in" is stored as
 "role2s face in").
 
+**A balance in a shape no wave models** (taxonomy v41, #2809): `Balance wave
+of three/five/six/eight`, `Balance circular wave`, `Balance magic wave`,
+`Balance two-faced line`, `Balance line(s) of three/four` and `Balance alone`
+read as a `balance` of everyone with `formation: custom` and the shape's words
+as `formationText`; a `(…)` annotation, whose pair codes the balance has no
+slot for, is kept whole as the note (`_balanceCustomShapeAnnotation`). The
+named shapes read as their tokens: `Balance ring` is still `balance_the_ring`,
+and `Balance star`, `facing star`, `diamond`, `cloverleaf` and `long lines` set
+`formation`, with a star's stated hand (`Balance star (RH)`) kept as `hand`.
+A subject with a bare shape word (`Partner balance diamond`) stays custom: a
+bare shape is the whole set's, and the taxonomy cannot say a subset's. The
+shared grammar reads the app's own wording (`in a diamond`) after any
+subject, so its display text reads back.
+
 **Deliberately still custom** (prefer-custom — the whole line must be accounted
-for): wave sizes we do not model (`wave of two/three/five/six/seven/eight`;
-a subject's `balance wave of two` is the plain balance below),
-exotic formations (`intersecting`, `circular wave`), a diagonal wave of four
+for): wave sizes we do not model (`wave of two`, `wave of seven`;
+a subject's `balance wave of two` is the plain balance below, and a bare
+`Balance wave of two (PR)` names its pair in the code, which a shape cannot
+hold), exotic formations (`intersecting`), a diagonal wave of four
 that does not say which diagonal (`axis` has no value for it), two
 hand-holds by the same hand or with the same pair (`(N2R,N1R, women face in)`),
 people codes with no

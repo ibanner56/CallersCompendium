@@ -164,7 +164,7 @@ class MoveAlias {
   /// pickers that offer moves and not aliases (the dialect editor, Advanced
   /// search's "Has figure", Settings' per-move defaults) offer it too, without
   /// its pinned params, and a dialect's name and wording for it apply to it
-  /// while its target's never do. False for every alias but four. One is
+  /// while its target's never do. False for every alias but six. One is
   /// `long_lines` (taxonomy v39), which was a move until then: its figures
   /// are stored under its own id, so a search must be able to name it;
   /// dialects hold entries keyed on it; and its name is a formation where its
@@ -175,6 +175,9 @@ class MoveAlias {
   /// dialect's name for a gate would otherwise rename every hand cast. The
   /// fourth is `pass_by` (taxonomy v40), a move until then and now
   /// `pass_through` pinned to `passType: by`, listed for `long_lines`' reasons.
+  /// The last two are `balance_the_ring` (taxonomy v41) and ECD's
+  /// `ecd_balance_ring` (ECD v2), moves until then and now `balance` and
+  /// `ecd_balance` pinned to a ring (#2809), listed for the same reasons.
   /// Every other alias takes its target's dialect entries.
   final bool listedAsMove;
 }
