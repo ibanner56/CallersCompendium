@@ -1,16 +1,17 @@
 #!/usr/bin/env python3
-"""Offline tests for ``report_missing_core_changelog.py`` -- the core-changelog advisory.
+"""Offline tests for ``report_missing_package_changelog.py`` -- the package-changelog advisory.
 
 Pure-stdlib, assert-based, run directly::
 
-    python3 tools/ci/test_report_missing_core_changelog.py
+    python3 tools/ci/test_report_missing_package_changelog.py
 
 Each case builds a throwaway git repository with a base commit and a head
 commit, and drives the real script. Two groups: the advisory must print for a
-core library change that ships no ``core`` record, and must stay silent for every
-exempt diff shape. A third group pins the property that makes it a report and
-not a gate: it exits 0 no matter what, and says ``unavailable`` when it cannot
-tell instead of guessing.
+package source change (core, rubric or server) that ships no record for that
+package, and must stay silent for every exempt diff shape. A third group pins
+the property that makes it a report and not a gate: it exits 0 no matter what,
+and says ``unavailable`` when it cannot tell instead of guessing. A last check
+pins the script's package table to the changelog compiler's.
 """
 
 from __future__ import annotations
@@ -22,10 +23,14 @@ import tempfile
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
-SCRIPT = HERE / "report_missing_core_changelog.py"
+SCRIPT = HERE / "report_missing_package_changelog.py"
 
 CORE_FILE = "packages/compendium_core/lib/src/codec.dart"
 OTHER_CORE_FILE = "packages/compendium_core/lib/src/other.dart"
+RUBRIC_FILE = "packages/compendium_rubric/lib/src/compiler.dart"
+RUBRIC_BIN = "packages/compendium_rubric/bin/rubric.dart"
+SERVER_FILE = "server/lib/src/athenaeum_app.dart"
+SERVER_BIN = "server/bin/server.dart"
 # The advisory's own line; the "unavailable" notice shares the annotation prefix, so
 # that prefix alone cannot tell the two apart.
 ADVISORY = "Advisory: "
@@ -50,6 +55,8 @@ class Repo:
         self._git("config", "user.name", "test")
         self.write(CORE_FILE, "// v1\n")
         self.write(OTHER_CORE_FILE, "// v1\n")
+        for path in (RUBRIC_FILE, RUBRIC_BIN, SERVER_FILE, SERVER_BIN):
+            self.write(path, "// v1\n")
         self.write("app/lib/src/screen.dart", "// v1\n")
         self.write("changelog.d/README.md", "# fragments\n")
         self.commit("base")
@@ -95,6 +102,10 @@ def scenario(name: str, change) -> tuple[subprocess.CompletedProcess, Repo]:
 
 def advises(res: subprocess.CompletedProcess) -> bool:
     return ADVISORY in res.stdout
+
+
+def advises_for(res: subprocess.CompletedProcess, audience: str) -> bool:
+    return f"carries a `{audience}` record" in res.stdout
 
 
 def main() -> int:
@@ -185,6 +196,53 @@ def main() -> int:
         print("  skip symlinks unavailable here")
     else:
         check("advises: a type change is a change", advises(res), res.stdout)
+
+    # ---- the other packages: rubric and server -------------------------------
+
+    for audience, path in (("rubric", RUBRIC_FILE), ("rubric", RUBRIC_BIN), ("server", SERVER_FILE), ("server", SERVER_BIN)):
+        res, _ = scenario(f"{audience} change under {path.rsplit('/', 2)[-2]}/, no fragment", lambda r, p=path: r.write(p, "// v2\n"))
+        check(f"advises for {audience}", advises_for(res, audience), res.stdout)
+        check("names the file", path in res.stdout, res.stdout)
+        check("titles the notice by package", f"title={audience.capitalize()} changelog advisory" in res.stdout, res.stdout)
+        check("does not advise for core", not advises_for(res, "core"), res.stdout)
+
+    def rubric_with_core_record(r: Repo) -> None:
+        r.write(RUBRIC_FILE, "// v2\n")
+        r.write("changelog.d/1-x.json", fragment(core={"fixed": ["x"]}))
+
+    res, _ = scenario("rubric change with only a core record", rubric_with_core_record)
+    check("still advises for rubric: another package's record does not count", advises_for(res, "rubric"), res.stdout)
+
+    for audience, path in (("rubric", RUBRIC_FILE), ("server", SERVER_FILE)):
+        def recorded(r: Repo, a=audience, p=path) -> None:
+            r.write(p, "// v2\n")
+            r.write("changelog.d/1-x.json", fragment(user_visible=False, **{a: {"changed": ["y"]}}))
+
+        res, _ = scenario(f"{audience} change with a {audience} record", recorded)
+        check("silent", res.stdout == "", res.stdout)
+
+    def three_packages_one_record(r: Repo) -> None:
+        r.write(CORE_FILE, "// v2\n")
+        r.write(RUBRIC_FILE, "// v2\n")
+        r.write(SERVER_FILE, "// v2\n")
+        r.write("changelog.d/1-x.json", fragment(core={"fixed": ["x"]}))
+        r.write("changelog.d/2-y.json", fragment(server={"fixed": ["z"]}).replace('"1-x"', '"2-y"'))
+
+    res, _ = scenario("core, rubric and server changed; core and server recorded in two fragments", three_packages_one_record)
+    check("advises for rubric only", advises_for(res, "rubric") and not advises_for(res, "core") and not advises_for(res, "server"), res.stdout)
+    check("one advisory", res.stdout.count(ADVISORY) == 1, res.stdout)
+
+    def all_unrecorded(r: Repo) -> None:
+        r.write(CORE_FILE, "// v2\n")
+        r.write(RUBRIC_FILE, "// v2\n")
+        r.write(SERVER_BIN, "// v2\n")
+
+    res, _ = scenario("core, rubric and server changed, no fragment", all_unrecorded)
+    check("one advisory per package", all(advises_for(res, a) for a in ("core", "rubric", "server")) and res.stdout.count(ADVISORY) == 3, res.stdout)
+
+    for path in ("server/test/app_test.dart", "server/pubspec.yaml", "server/deploy/fly.toml", "packages/compendium_rubric/test/x_test.dart", "packages/compendium_rubric/tool/gen.dart"):
+        res, _ = scenario(f"{path} only", lambda r, p=path: r.write(p, "# x\n"))
+        check("silent: not a package source folder", res.stdout == "", res.stdout)
 
     # ---- the advisory must stay SILENT -------------------------------------
 
@@ -294,6 +352,26 @@ def main() -> int:
         print("not a git repository:")
         res = subprocess.run([sys.executable, str(SCRIPT), "main"], cwd=tmp, capture_output=True, text=True, check=False)
         check("exits 0 and says unavailable", res.returncode == 0 and "unavailable" in res.stdout, f"exit={res.returncode} {res.stdout}{res.stderr}")
+
+    # ---- the package table matches the compiler's ---------------------------
+
+    print("package table:")
+    sys.path.insert(0, str(HERE))
+    sys.path.insert(0, str(HERE.parent / "release"))
+    import compile_changelog_fragments as compiler  # noqa: E402
+    import report_missing_package_changelog as report  # noqa: E402
+
+    check(
+        "audiences equal the compiler's PACKAGE_AUDIENCES",
+        tuple(report.SOURCES) == compiler.PACKAGE_AUDIENCES,
+        f"{tuple(report.SOURCES)} != {compiler.PACKAGE_AUDIENCES}",
+    )
+    root = HERE.parent.parent
+    for audience, folders in report.SOURCES.items():
+        package = next(p for p in compiler.PACKAGES if p.audience == audience)
+        for folder in folders:
+            check(f"{folder} exists in this repo", (root / folder).is_dir())
+            check(f"{folder} is inside {audience}'s package", folder.startswith(f"{package.changelog.parent.as_posix()}/"), folder)
 
     for tmp in TEMP_DIRS:
         tmp.cleanup()
