@@ -188,7 +188,18 @@ differently in some cases (see
 [Word it differently in some cases](#word-it-differently-in-some-cases)).
 
 - If a template leaves out one of its available slots, the editor asks you to
-  confirm before saving, because that detail won't appear on the dance.
+  confirm before saving, because that detail won't appear on the dance. Two
+  slots are optional and the editor only points them out: `{move}`, and a
+  mirror figure's `{center}` (below).
+- An allemande, dosido, pass through, shoulder round, mad robin or pull by can
+  be a mirror figure, where one pair splits the other. Its template's
+  `{center}` slot holds who splits whom ("ones split twos"). Leave it out and
+  the split shows after a comma at the end of the line; it's empty when the
+  figure isn't mirrored or doesn't say who splits whom, so write
+  `[ ({center})]` to leave its brackets out too. A template that doesn't show
+  `{move}` for a mirror figure (it leaves it out, or puts it in a case that
+  doesn't apply) isn't used for one, since it would lose the word "mirror";
+  the app's own wording shows instead.
 - Some slots hide themselves when they add nothing. For example, a chain's
   `{hand}` is left out when the role already implies it (a robins chain is
   right-hand). Put a `!` in front of the slot, as in `{!hand}`, and it always

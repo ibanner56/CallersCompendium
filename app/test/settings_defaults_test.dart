@@ -2288,6 +2288,30 @@ void main() {
       );
     });
 
+    testWidgets('a mirror move offers no center default (#2829)', (
+      tester,
+    ) async {
+      final repos = openTestRepositories();
+      await repos.settings.set(
+        kDefaultMoveParamOverridesKey,
+        encodeMoveParamOverrides({
+          'allemande': {'hand': 'left'},
+        }),
+      );
+      await _pumpDefaults(tester, repos);
+      await tester.binding.setSurfaceSize(const Size(1200, 6400));
+      await tester.pumpAndSettle();
+
+      expect(
+        find.byKey(const ValueKey('move-default-allemande-hand')),
+        findsWidgets,
+      );
+      expect(
+        find.byKey(const ValueKey('move-default-allemande-center')),
+        findsNothing,
+      );
+    });
+
     testWidgets('a figure 8 default offers no amount and no other (#2120)', (
       tester,
     ) async {

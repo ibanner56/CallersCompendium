@@ -129,8 +129,8 @@ to look, not a claim of drift.
 |---|---|---|
 | dancerSet | everyone, larks*, robins*, ones, twos, threes, fours, partners, neighbors, sameRoles, shadows, secondShadows, prevNeighbors, prevRole1s, prevRole2s, nextNeighbors, nextRole1s, nextRole2s, thirdNeighbors, fourthNeighbors, firstCorners, secondCorners, thirdCorners, opposites, prevPartners, nextPartners, … | *canonical role IDs are `role1`/`role2` — see below. Positional/relational tokens (all except `role1s`/`role2s`) are also **dialect-substitutable** via the dialect `dancers` map. The four `prevRole1s`/`prevRole2s`/`nextRole1s`/`nextRole2s` (v40) read in the dialect's role words ("next larks") unless it rewords them. The five mixer partner-series tokens (`prevPartners`/`nextPartners`/`thirdPartners`/`fourthPartners`/`fifthPartners`) are offered in the **figure editor dropdown only when the dance is marked a mixer** — unless the figure already stores one of them, in which case it remains visible and selectable on that figure (see `offerableDancerSets`). The tokens are unrestricted everywhere else (dialect editor, search, etc.). |
 | dancerPair | subset of dancerSet valid for the move | |
-| handedness / shoulder | right, left | |
-| spinDirection | clockwise, counterclockwise | |
+| handedness / shoulder | right, left | a param's `choices` may add values, such as `unspecified`, `mirror` (v41: `allemande.hand`, `pull_by.hand`, and the `shoulder` of `do_si_do`, `pass_through` and `shoulder_round`) or `cloverleaf` (ECD `turn_single.shoulder`) |
+| spinDirection | clockwise, counterclockwise | a param's `choices` may add values, such as `unspecified`, or `mirror` (v41: `mad_robin.direction`) |
 | rotation | 0.25 … 2.5 in quarter steps | replaces ContraDB degrees (90–900) |
 | places | 1 … 10 int | ring/star travel; replaces ContraDB degrees; renders "N places". `circle.places` and `star.places` may also be `unspecified`, which renders nothing (v39). A spec may set a lower maximum (`ParamSpec.maxPlaces`): `zig_zag.places` is 1 … 5 and renders as extra zig and zag words, not "N places" (v41) |
 | number | 0 … 99 int | a plain count; renders the digits alone, no unit word. Figures of your own, and `starburst.travel` (v39), the one built-in slot of this kind |
@@ -681,7 +681,8 @@ choosers, defaults, `goodBeats`, aliases) is archived in the session files as
     `mad_robin.direction` / `butterfly_whirl.direction` are
     `ParamKind.spinDirection`s, each still listing the sentinel in `choices`.
     (`gate.direction` stays a `choice` for an unrelated reason — its domain
-    includes `mirror`, which no typed kind can express.) This param keeps the
+    includes `mirror`, which a typed kind holds only by listing it in
+    `choices`, as the v41 mirror figures do; the gate's param predates them.) This param keeps the
     honest `ParamKind.spinDirection` and no sentinel because a courtesy turn
     wheels clockwise by construction — so `clockwise` is a real default, not a
     fabricated one.
@@ -2698,7 +2699,8 @@ If the amended change needs that pass to re-run, it needs a marker of its own.
       left-hand chain. That reaches imported dances too: a Caller's
       Box dance with an `N2 Men …` or `N0 Women …` line, imported on a v40
       device, can hold one.
-- v41 (`zig_zag.places` and `zig_zag.destination`, issue #2705): a weave
+- v41 (`zig_zag.places` and `zig_zag.destination`, issue #2705; also mirror
+  figures, issue #2829, and `roll_away`, issue #2736, below): a weave
   that travels more than one place, and who the dancers end up facing. The
   maintainer's examples are two Caller's Box dances, Ahead of the Curve
   (#11624, `Weave the line with neighbor (L;R to S1; R;L to S2)`) and
@@ -2764,6 +2766,87 @@ If the amended change needs that pass to re-run, it needs a marker of its own.
     ("zig left zag right with partner into a ring" for a two-place weave to
     third neighbours), and `validateFigure` reports `unknown_param` for each.
     Whether its figure editor keeps the unknown params on save was not run.
+  - **Also in v41: mirror figures** (issue #2829): two pairs doing the same move by
+    opposite hands or shoulders, with one pair splitting the other, as The
+    Caller's Box writes `Neighbor mirror allemande 1 & 1/2 (ones split twos)`.
+    The issue's survey of the Caller's Box corpus (not re-measured for this
+    entry) counts 468 such lines in 313 dances, every one `custom` before v41
+    except the gate's.
+    - **Six moves take a mirror**, the maintainer's list (2026-12-09):
+      `allemande.hand`, `do_si_do.shoulder`, `pass_through.shoulder`,
+      `shoulder_round.shoulder`, `mad_robin.direction` and `pull_by.hand`
+      (`mirrorSideParams`). **The mirror is a `mirror` value of that param**,
+      as `gate.direction` has one: the maintainer's ruling (2026-12-12), over
+      the agent's proposal of a separate flag. The kinds do not change: each
+      param lists `mirror` in its `choices`, which the typed kinds'
+      validators, the figure editor and the search facet all read (#726). A
+      mirrored figure stores no hand or shoulder for either pair.
+    - **`center`** (`ParamKind.dancerSet`, default `unspecified`): the pair
+      that goes through the middle. Its choices are the pairs
+      `invertPairDancerSet` inverts. **The split pair is derived, not
+      stored** (`mirrorSplit`): the maintainer's ruling (2026-12-12), over an
+      explicit `split` param. So a line whose pairs are not each other's
+      inverse (`ones split threes`, 14 lines per the issue) stays `custom`
+      rather than being stored with the wrong split (the agent's call). Stored
+      only while it names a pair and the figure is mirrored, like v40's
+      `twoPlaces`: `entryParams` seeds none, `dropUnstatedParams` and
+      `applyParamChange` remove it when it is cleared or the side param leaves
+      `mirror` (and `applyParamChange` stores none on a figure that is not
+      mirrored, and the figure editor clears it the same way on a meanwhile
+      side or modifier child). The figure editor and the compound editor offer
+      it only on a mirrored figure; the defaults screen never offers it.
+    - **Rendering.** "mirror" reads before the move name on every path, the
+      side slot is empty, and the split follows: display `neighbor mirror
+      allemande 1½, ones split twos`, canonical `neighbors mirror allemande 1½
+      ones split twos`. A built-in `%S` name ("%S shoulder round", "pass by %S
+      shoulders") is skipped for a mirror; a dialect's own name still applies,
+      its `%S` empty. **A dialect wording has a `{center}` slot** for the
+      split ("ones split twos"), the maintainer's ruling (2026-12-12), over
+      the agent's proposal of using no wording for a mirror. It is optional,
+      as `{move}` is, so no wording saved before v41 becomes incomplete; a
+      line that does not place the split (no `{center}`, or one in a branch
+      that did not apply) shows it after a comma, as the default line does,
+      and on a figure that is not mirrored or names no center the slot is
+      empty (write `[ ({center})]` to drop the brackets with it). A wording
+      whose line does not show the move name is not used for a mirror figure,
+      whose side slot is empty, so it would lose the mirror ("turn by the
+      {hand}"); the default line reads instead (the agent's call). Both are
+      judged on the rendered line (a marked `{center}`), not on the slots the
+      wording names. The dialect editor lists the slot and
+      previews a mirror figure when a wording uses it. Where a line turns the move into a gerund (a modifier's "partner
+      swing, neighbor …", a gerundive child), a mirror reads `doing a mirror
+      dosido` rather than the move's fixed gerund, which would drop the word. The walkthrough snippet key adds the
+      side param and a stated `center` for a mirrored figure only (the
+      maintainer's ruling, 2026-12-12)
+      (`figureSnippetSignature`), so a snippet written for a plain dosido is
+      not reused for a mirror one, and every key stored before v41 is
+      unchanged. A figure that is not
+      mirrored renders exactly as before, so **no stored canonical text
+      changes**: no migration, no rebuild. A mirror is its own opposite in a
+      compound (`ParamOpposites`).
+    - **Import.** The shared grammar reads `mirror` (and a trailing `<pair>
+      split <pair>`, so a displayed figure reads back) on the six moves; a
+      mirror with a stated side (`mirror allemande left`, a mirror seesaw)
+      contradicts itself and stays `custom`. The `pass_by` alias reads `mirror
+      pass by` as the editor offers and the display writes it. A mirror pass
+      through also reads
+      its leading dancer set as `who` (`Neighbor mirror pass through along`); a
+      plain one still does not. The Caller's Box's `(ones split twos)`
+      annotation fills `center` (`_mirrorSplitAnnotation`); every other
+      annotation on the line, such as a per-group hand list or a split the
+      vocabulary cannot name, is kept as the note. ContraDB has no mirror, so
+      its own wording never reads as one; its text dialect reads the app's
+      display of a mirror mad robin, so that reads back.
+    - **Older devices (v40)**, read in the current code, not run on a v40
+      build: `validateFigure` reports `invalid_param_value` for `mirror` and
+      `unknown_param` for `center`. Its display shows the word where the
+      move's line shows the side (`neighbor allemande mirror 1½`, `neighbor
+      mirror shoulder round once`, `pass through mirror shoulders`, `mad robin
+      mirror around neighbor`, `neighbor pull by mirror`); a dosido's line
+      shows no shoulder, so a mirror dosido reads as a plain one there. No v40
+      line shows the split. Its editor replaces the `mirror` it does not know with the
+      param's default when the figure is opened, as with v40's own new tokens,
+      so editing such a figure there loses the mirror.
   - **Also in v41: `roll_away`** (issue #2736; it joined the unreleased
     v41 of #2705 rather than adding v42, per the rule above): a roll away
     says whether the guiding dancer stays put, and where the rolled dancer

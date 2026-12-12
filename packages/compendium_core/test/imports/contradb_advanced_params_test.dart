@@ -168,6 +168,9 @@ void main() {
       expect(leftOut, const {
         // ContraDB has no such param, or the importer never sets it (it sees
         // only the rendered prose), so no ContraDB value corresponds.
+        // ContraDB has no mirror figure, so no pair splits another (the
+        // mirror figures' `center`, taxonomy v41, #2829).
+        'allemande': ['center'],
         // ContraDB's balance names no shape (taxonomy v41, #2809).
         'balance': ['formation', 'formationText', 'hand'],
         // The alias pins the whole set in a ring, which ContraDB's figure
@@ -176,6 +179,7 @@ void main() {
         'butterfly_whirl': ['direction', 'who'],
         'circle': ['singleFile'],
         'contra_corners': ['custom'],
+        'do_si_do': ['center'],
         // ContraDB's half_or_full stops at full, so an amount past it has
         // no ContraDB value (#2120); it has no double figure 8 either.
         'figure_8': ['amount', 'double', 'lead'],
@@ -187,20 +191,23 @@ void main() {
         // does not define.
         // Nor words for a `custom` formation (taxonomy v41, #2808).
         'long_lines': ['formation', 'formationText'],
-        'mad_robin': ['direction', 'whom'],
+        'mad_robin': ['center', 'direction', 'whom'],
         // One figure since taxonomy v40. ContraDB keeps pass by and pass
         // through apart, each with the params it had: the figure name says
         // the type, and neither has the other's `who` or `where`.
-        'pass_by': ['passType', 'where'],
-        'pass_through': ['passType', 'who'],
+        'pass_by': ['center', 'passType', 'where'],
+        'pass_through': ['center', 'passType', 'who'],
         'poussette': ['amount'],
         'promenade': ['destination', 'singleFile'],
+        'pull_by': ['center'],
         // ContraDB's own flag is not sent: it defaults to false and is
         // almost never set, so it says nothing about the dances it finds
         // (#2736, maintainer decision 2). It has no direction (v41).
         'roll_away': ['halfSashay', 'where'],
         // ContraDB's Rory O'More has no longer slide (taxonomy v40).
         'rory_o_more': ['twoPlaces'],
+        'see_saw': ['center'],
+        'shoulder_round': ['center'],
         'slice': ['by', 'return'],
         'swing': ['endFacing'],
         'turn_alone': ['custom'],
