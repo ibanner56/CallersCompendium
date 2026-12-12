@@ -2053,8 +2053,10 @@ If the amended change needs that pass to re-run, it needs a marker of its own.
       back with the pin. The built-in long lines column follows forward and
       back's, where it stood as a move, and is labelled by a dialect's name for
       long lines, never for forward and back.
-    - Migration: none, and no rebuild: no stored figure's canonical text
-      changes, since nothing could store a `forward_and_back` before v39.
+    - Migration: none: no stored figure's canonical text changes. A v38
+      device could hold a `forward_and_back` only from a v39 peer or archive,
+      indexed as the raw id; the v39 canonical rebuild
+      (`taxonomyV39CanonicalRebuildDoneKey`) re-indexes it on update.
       **Older devices (v38).** A `forward_and_back` figure is an unknown move
       there and displays as its raw id, as every added move does. No long lines
       stores `formation`: `Taxonomy.withoutListedAliasPins` drops the alias's pin
@@ -2113,10 +2115,11 @@ If the amended change needs that pass to re-run, it needs a marker of its own.
       the search keyword `trade wave`) as a move's name, so a typed line whose
       note would start with it (`neighbors balance, trade the wave`) stays
       custom rather than a figure with that note.
-    - Migration: none, and no rebuild: nothing could store a `trade_the_wave`
-      before v39, and no stored figure is converted. Uses of a figure of your
-      own with this name become the move only through the existing switch
-      (#1023), which the user starts. **Older devices (v38).** A
+    - Migration: none, and no stored figure is converted. A v38 device could
+      hold a `trade_the_wave` only from a v39 peer or archive, indexed as the
+      raw id; the v39 canonical rebuild re-indexes it on update. Uses of a
+      figure of your own with this name become the move only through the
+      existing switch (#1023), which the user starts. **Older devices (v38).** A
       `trade_the_wave` figure is an unknown move there and displays as its raw
       id, as every added move does.
   - v39 also adds `starburst`: a zig zag's path danced without hands, the
@@ -2205,7 +2208,8 @@ If the amended change needs that pass to re-run, it needs a marker of its own.
       them reads as the figure when the user re-checks unrecognized figures.
       The per-role annotation synthesis is unchanged: `(M1 past M3, W1 past
       W2)` still declines.
-    - Migration: none, and no rebuild: nothing could store them before.
+    - Migration: none. A v38 device could hold one only from a newer peer or
+      archive; the v39 canonical rebuild re-indexes it on update.
       **Older devices (v38).** A v38 build displays one humanized (`threes
       role1`), and its figure editor replaces a value it does not know with
       the param's default when the figure is opened (for a param whose
@@ -3573,16 +3577,22 @@ bumps](#dance-links-and-taxonomy-bumps)).
     §7.2 (ADR-007 §12.5). Its params are §7.2's, `who` alone, and `beats`:
     the dancers keep turning a quarter more the way the call before turned
     them, so it takes no direction. CALLERLAB counts 2 beats for two couples
-    and 4 for four; no param says how many couples dance it, so the default
-    is 4, the four couples a new line's `everyone` names, and `goodBeats` is
-    `[2, 4]` (the authoring session's call; a `who`-driven count was
-    rejected because a selector such as `facing` does not say how many
-    couples it names). `squareCallPrograms` labels it Mainstream. It has no
-    search keywords: CALLERLAB's own spelling is the display name. Migration:
-    none, and no rebuild: nothing could store an `sq_sweep_a_quarter` before
-    v2, and no stored figure is converted. **Older devices (v1).** A
-    `sq_sweep_a_quarter` figure is an unknown move there and displays as its
-    raw id, as every added move does.
+    and 4 for four: `paramBeats` gives 2 for a `who` that names two couples
+    (`heads`, `sides`, `headPosition`, `sidePosition`, `centerFour`,
+    `outsideFour`), and any other `who`, or none, keeps the flat 4, the four
+    couples a new line's `everyone` names. `goodBeats` is `[2, 4]`. (The
+    authoring session's calls, after review: a count derived from every
+    `who` was rejected because a selector such as `facing` does not say how
+    many couples it names.) `squareCallPrograms` labels it Mainstream. It has
+    no search keywords: CALLERLAB's own spelling is the display name.
+    Migration: no stored figure is converted, and no rebuild runs. A v1
+    device can still hold one, synced from a v2 peer or read from an archive
+    or dance link, and it indexes that figure's canonical and search text as
+    the raw id; after the device updates, that dance keeps the stale text
+    until it is next saved, because nothing rebuilds from a taxonomy version
+    (see `squareTaxonomyCanonicalRebuildDoneKey`). This is a known gap, not
+    closed here. **Older devices (v1).** A `sq_sweep_a_quarter` figure is an
+    unknown move there and displays as its raw id, as every added move does.
 
 ## Dance links and taxonomy bumps
 

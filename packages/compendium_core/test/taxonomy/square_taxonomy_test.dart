@@ -579,8 +579,30 @@ void main() {
       );
     });
 
-    test('is 4 beats for four couples; 2, for two, is not flagged', () {
+    test('is 2 beats for two couples, 4 for four or an unstated who', () {
       expect(_beats('sq_sweep_a_quarter'), 4);
+      expect(_beats('sq_sweep_a_quarter', {'who': 'everyone'}), 4);
+      for (final twoCouples in [
+        'heads',
+        'sides',
+        'headPosition',
+        'sidePosition',
+        'centerFour',
+        'outsideFour',
+      ]) {
+        expect(
+          _beats('sq_sweep_a_quarter', {'who': twoCouples}),
+          2,
+          reason: twoCouples,
+        );
+      }
+      // A selector that does not say how many couples keeps the default.
+      expect(_beats('sq_sweep_a_quarter', {'who': 'facing'}), 4);
+      // A stated count always wins.
+      expect(_beats('sq_sweep_a_quarter', {'who': 'heads', 'beats': 4}), 4);
+    });
+
+    test('2 and 4 beats are not flagged', () {
       for (final beats in [2, 4]) {
         expect(
           _square

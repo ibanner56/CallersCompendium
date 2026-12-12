@@ -565,14 +565,26 @@ final Taxonomy squareTaxonomy = Taxonomy(
     // ADR-007 §7.2's first borrowed club call (taxonomy v2): the dancers
     // keep turning a quarter more the way the call before turned them, so
     // it takes no direction of its own. CALLERLAB counts 2 beats for two
-    // couples and 4 for four; nothing stored says how many couples, so the
-    // default is the four couples a new line's `everyone` names.
+    // couples and 4 for four. A `who` that names two couples gives 2; any
+    // other, or none, keeps 4, the four couples a new line's `everyone`
+    // names.
     MoveDef(
       id: '${_p}sweep_a_quarter',
       displayName: 'sweep a quarter',
       params: {'who': _who, 'beats': _beats(4)},
       renderTemplate: '{who} {move}',
       goodBeats: const [2, 4],
+      paramBeats: const ParamBeats(
+        param: 'who',
+        byValue: {
+          'heads': 2,
+          'sides': 2,
+          'headPosition': 2,
+          'sidePosition': 2,
+          'centerFour': 2,
+          'outsideFour': 2,
+        },
+      ),
     ),
   ],
   aliases: const [

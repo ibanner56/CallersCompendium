@@ -1451,10 +1451,12 @@ implemented on its own, ahead of the rest of §7.2 (delivery phase 2, §9).
 It is square taxonomy v2. Its parameters are §7.2's, `who` alone. The rest
 are the implementing session's calls, not the maintainer's:
 
-- The default count is 4, CALLERLAB's count for four couples, because a new
-  line starts on `everyone`; 2, the count for two couples, is also typical
-  (`goodBeats`). Deriving the count from `who` was rejected: a selector such
-  as `facing` or `centers` does not say how many couples it names.
+- The count follows `who` where it can: 2, CALLERLAB's count for two
+  couples, for heads, sides, the head or side positions, the center four or
+  the outside four; otherwise 4, CALLERLAB's count for four couples, which a
+  new line's `everyone` names. Deriving it from every `who` was rejected: a
+  selector such as `facing` or `centers` does not say how many couples it
+  names.
 - No search keywords: CALLERLAB spells the call as the display name reads.
 - The CALLERLAB program label is Mainstream, as §7.2's table gives it.
 

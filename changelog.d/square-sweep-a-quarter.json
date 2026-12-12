@@ -3,12 +3,12 @@
   "user_visible": true,
   "app": {
     "added": [
-      "Square dances can use sweep a quarter, the CALLERLAB Mainstream call. It counts 4 beats unless you set its beats, and 2 (for two couples) isn't flagged."
+      "Square dances can use sweep a quarter, the CALLERLAB Mainstream call. It counts 2 beats when the heads, the sides, the center four or the outside four sweep, and 4 otherwise. An older version of the app shows a synced sweep a quarter as \"sq_sweep_a_quarter\"."
     ]
   },
   "core": {
     "added": [
-      "Square taxonomy v2: `sq_sweep_a_quarter` (`who`, `beats` 4; good beats 2 and 4), labelled Mainstream in `squareCallPrograms`."
+      "Square taxonomy v2: `sq_sweep_a_quarter` (`who`, `beats` 4, or 2 for a `who` naming two couples; good beats 2 and 4), labelled Mainstream in `squareCallPrograms`."
     ]
   }
 }
