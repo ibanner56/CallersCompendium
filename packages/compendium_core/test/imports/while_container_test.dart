@@ -165,7 +165,7 @@ void main() {
     });
 
     test('Re-check upgrades a side stored before as custom text', () {
-      Figure gap(String text) => Figure(
+      Figure gap(String text) => testFigure(
         move: 'custom',
         params: {'text': text},
         customOrigin: CustomOrigin.importGap,
