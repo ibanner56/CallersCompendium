@@ -41,6 +41,8 @@ void seedChainHand(String moveId, Map<String, Object?> params) {
 /// - **a figure 8's `double`** (v39) is stored only while true: turning it off
 ///   removes the key, so a figure 8 that is not double carries none
 ///   ([figure8DoubleParam]).
+/// - **an ECD Mad Robin's `double`** (ECD v2, #2862) is stored only while
+///   true, the same way ([ecdMadRobinDoubleParam]).
 /// - **a Rory O'More's `twoPlaces`** (v40) is stored only while it names
 ///   dancers: clearing it removes the key ([roryTwoPlacesParam]).
 /// - **a forward and back's `formationText`** (v41) is stored only while a
@@ -109,6 +111,13 @@ String applyParamChange(
   final oldDefault = canonicalBeatsFor(taxonomy, move, params);
   if (move == 'figure_8' && key == figure8DoubleParam && value != true) {
     // Stored only while true (see [figure8DoubleParam]); it has no beats rule.
+    params.remove(key);
+    return move;
+  }
+  if (move == 'ecd_mad_robin' &&
+      key == ecdMadRobinDoubleParam &&
+      value != true) {
+    // Stored only while true (see [ecdMadRobinDoubleParam]); no beats rule.
     params.remove(key);
     return move;
   }

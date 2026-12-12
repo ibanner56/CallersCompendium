@@ -88,9 +88,14 @@ String migrateFigureSnippetSignature(String signature) {
 /// Rule (deterministic, stable across dances):
 /// `signature = moveId '(' sorted "name=value" of DISPLAY-SALIENT params ')'`.
 ///
-/// - **Display-salient params** = exactly the params referenced by the move's
+/// - **Display-salient params** = the params referenced by the move's
 ///   [MoveDef.renderTemplate] placeholders (e.g. `{who} {move} {hand} {turn}`),
-///   MINUS the implicit `{move}` name and MINUS `beats` (duration, not reading).
+///   MINUS the implicit `{move}` name and MINUS `beats` (duration, not reading),
+///   with exceptions, each commented in the body, for params added to a
+///   template later: such a param joins the key only while it states
+///   something (some also join from outside the template, such as a stated
+///   `other` fraction's amount), so every key stored before it was added
+///   still holds.
 ///   This set is read from the taxonomy, so it is deterministic and versionable.
 /// - **Values** come from [Taxonomy.effectiveParams] (taxonomy defaults folded
 ///   in), so an explicit `hand: right` and a defaulted `hand` collapse to the
@@ -219,6 +224,15 @@ String? figureSnippetSignature(Figure figure, Taxonomy taxonomy) {
     // since, which must state both.
     if ((def.params[name]?.requiredOnEntry ?? false) &&
         taxonomy.defaultParamValue(keyId, name) == ParamVocab.unspecified) {
+      continue;
+    }
+    // An ECD Mad Robin's `double` (ECD taxonomy v2, #2862) joins only while
+    // set, as an `other` fraction's amount does above: every Mad Robin that
+    // could be stored before it keeps its key, and no signature version bump
+    // is owed.
+    if (keyId == 'ecd_mad_robin' &&
+        name == ecdMadRobinDoubleParam &&
+        value != true) {
       continue;
     }
     parts.add('$name=${_normalizeValue(value)}');

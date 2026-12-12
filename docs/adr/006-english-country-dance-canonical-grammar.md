@@ -31,7 +31,6 @@ bump was this ADR's call (§9.7). The changes still open are:
 
 - a set to one side only ([#2850](https://github.com/ibanner56/CallersCompendium/issues/2850));
 - end facing ([#2861](https://github.com/ibanner56/CallersCompendium/issues/2861));
-- a `double` Mad Robin ([#2862](https://github.com/ibanner56/CallersCompendium/issues/2862));
 - head couples, whose shape is still to be ruled on ([#2864](https://github.com/ibanner56/CallersCompendium/issues/2864));
 - mirror figures on ECD's moves ([#2829](https://github.com/ibanner56/CallersCompendium/issues/2829));
 - the hey for five ([#2873](https://github.com/ibanner56/CallersCompendium/issues/2873));
@@ -63,6 +62,20 @@ readers outside this repository. In the template's terms: §1.1 and §2–§3
 are the *context* (§1.1 states the requirements), §5–§7 and §12 the
 *decision*, §3 and §5 the *rationale*, and §9–§10 the *consequences* and
 *revisit triggers*.
+
+### What changed when the double Mad Robin was added (12 December 2026)
+
+`mad_robin` gained `double` (§7.2): set, both couples move; unset, one
+couple moves round the other, who stand, the ECD standard. It joins ECD
+taxonomy v2, which the spiral opened (below). The maintainer said on
+12 December 2026 to start it and approved the shape proposed in
+[#2862](https://github.com/ibanner56/CallersCompendium/issues/2862); the
+description of the pull request that closes #2862 records both. A device
+still on v1 indexes a v2 figure, such as a double Mad Robin, with v1's
+wording, so v2 also brings a one-time rebuild of the search index. The
+maintainer ruled the same day that it covers every v2 change, as several
+contra taxonomy bumps have had one
+([figure-taxonomy.md](../design/figure-taxonomy.md#ecd-taxonomy-versions)).
 
 ### What changed when spiral was added (12 December 2026)
 
@@ -127,7 +140,11 @@ same day that the assessment is done. Spiral opened ECD taxonomy v2 (above); `cr
 `casts` joined it
 ([#2863](https://github.com/ibanner56/CallersCompendium/issues/2863)), and so
 did the destinations
-([#2860](https://github.com/ibanner56/CallersCompendium/issues/2860)). The
+([#2860](https://github.com/ibanner56/CallersCompendium/issues/2860)), a
+balance's shape
+([#2809](https://github.com/ibanner56/CallersCompendium/issues/2809)) and
+the double Mad Robin
+([#2862](https://github.com/ibanner56/CallersCompendium/issues/2862)). The
 others are not implemented yet, and join v2 while it is unreleased
 (CONTRIBUTING.md, "Versioned formats").
 
@@ -998,7 +1015,7 @@ transcriptions (§3). Each count is of captions, not of performances.
 | `swat_the_flea` | as `box_the_gnat`, with `hand` fixed to `left` | *as contra*: `{who} swat the flea` | Identical to contra apart from the optional `destination`. A separately named entry stored as `box_the_gnat` with the hand fixed, so the two names never merge. |
 | `gate` | `who`, `whom`, `pair`, `direction`, `travel`, `endFacing` | *as contra* | Not a turn: one dancer pivots while the other travels around (§4). A "hand cast" is a gate: `hand_cast` is an alias of `gate` that pins nothing, listed as a movement of its own so search can name it and a dialect's name for gate never renames it (the maintainer's decision, §9.4). |
 | `orbit` | `who`, `whom`, `direction`, `travel` | `{who} orbit {direction} {travel} [around {whom}]` | Evidence: 3 captions in *The Shrewsbury Lasses* ("orbit outside, same direction, ending improper"). "Ending improper" is `destination = allImproper` (§6.4). |
-| `mad_robin` | `who`, `whom`, `travel`, `direction` | *as contra* | In ECD the standard figure has one couple moving round while the other stands. A `double` flag for both couples moving is decided (§9.7, [#2862](https://github.com/ibanner56/CallersCompendium/issues/2862)). |
+| `mad_robin` | `who`, `whom`, `travel`, `direction`, `double` | *as contra*; renders "double mad robin" when `double` is set | In ECD the standard figure has one couple moving round while the other stands: `who` moves round `whom`. `double`, a flag stored only while set, means both couples move. A Mad Robin stored before ECD taxonomy v2 reads as not double. Contra's `mad_robin` has no such flag (§9.7, [#2862](https://github.com/ibanner56/CallersCompendium/issues/2862)). |
 
 ### 7.3 Rings, stars and balances
 
@@ -1716,9 +1733,13 @@ together in v2, in the next release, and are being worked on now. Spiral
 ([#2874](https://github.com/ibanner56/CallersCompendium/issues/2874)) was
 implemented first, at the maintainer's request of 12 December 2026, and opened
 that bump (v2); the rest join v2 while it is unreleased, as `crosses` and
-`casts` ([#2863](https://github.com/ibanner56/CallersCompendium/issues/2863))
-and the destinations
-([#2860](https://github.com/ibanner56/CallersCompendium/issues/2860)) have. The
+`casts` ([#2863](https://github.com/ibanner56/CallersCompendium/issues/2863)),
+the destinations
+([#2860](https://github.com/ibanner56/CallersCompendium/issues/2860)), a
+balance's shape
+([#2809](https://github.com/ibanner56/CallersCompendium/issues/2809)) and the
+double Mad Robin
+([#2862](https://github.com/ibanner56/CallersCompendium/issues/2862)) have. The
 maintainer confirmed on 12 December that the assessment is done. The shapes in
 each issue are
 proposals; the rulings here are not.
@@ -1731,7 +1752,7 @@ proposals; the rulings here are not.
 | **Set shapes as destinations:** only four shapes become destinations: a line of four, with an up or down facing; a square; a diamond; and a Becket arrangement (§6.4). A wavy line is `form_long_wave` or `form_short_wave` (§7.3). Every other shape, such as a triangle or a horseshoe, is a note on the figure or a custom figure, not a value. A line of four holds its facing in `endFacing`, rather than as two values. A square or Becket destination doesn't change the dance's starting formation (ADR-009). | The maintainer, 11 December. The author had proposed a wavy line as a value as well, and leaving square and Becket to formations; the maintainer chose otherwise. The facing and the formation: the maintainer, 12 December. Implemented in v2. | [#2860](https://github.com/ibanner56/CallersCompendium/issues/2860) |
 | **A balance's shape:** `balance` gains `formation`, with `custom` and free text, as contra's `balance` does (contra taxonomy v41). Its values are the set shapes ruled on for destinations (a line of four, a square, a diamond, a Becket formation) and a ring; any other shape is `custom`, and a wavy line stays a wave movement. `balance_ring` becomes an alias pinning the ring. Implemented in ECD taxonomy v2. | The maintainer: the widening to ECD on 11 December ("ECD likely needs the same change"); the token list and shipping it now, with contra's change, on 12 December. The author proposed the list. | [#2809](https://github.com/ibanner56/CallersCompendium/issues/2809) |
 | **End facing:** a structured list with a `custom` fallback, with values built from selectors ("facing first corner"). It is held on travelling movements, and also as a facing step of its own ("all face up") (§6.1). | The maintainer, 10 December. The list with a fallback is the maintainer's own; building it from selectors, and holding it on travelling movements and as a standalone step, approve the author's recommendations. | [#2861](https://github.com/ibanner56/CallersCompendium/issues/2861) |
-| **Mad Robin:** in ECD the standard figure has one couple moving while the other stands, so `mad_robin` needs a `double` flag like `figure_eight`'s (§7.2). | The maintainer, 10 December | [#2862](https://github.com/ibanner56/CallersCompendium/issues/2862) |
+| **Mad Robin:** in ECD the standard figure has one couple moving while the other stands, so `mad_robin` needs a `double` flag like `figure_eight`'s (§7.2). **Implemented** in ECD taxonomy v2, with the issue's proposed shape, which the maintainer approved on 12 December (recorded in the description of the pull request that closes the issue). | The maintainer, 10 December | [#2862](https://github.com/ibanner56/CallersCompendium/issues/2862) |
 | **Double figure eight:** the couple that starts by crossing and the couple that starts by casting are named `crosses` and `casts` (§7.4). Turning `double` off sets them back to unstated; an unstated one is not stored; and the line keeps `who` as well as naming them. Implemented in ECD v2. | The maintainer, 10 December (the names; the author had proposed reusing `who` and `whom`) and 12 December (the rest). | [#2863](https://github.com/ibanner56/CallersCompendium/issues/2863) |
 | **Head couples** as a selector, beside `sideCouples` (§6.2). | The author's recommendation; the maintainer asked on 11 December for it to be tracked. Its shape is not yet ruled on. | [#2864](https://github.com/ibanner56/CallersCompendium/issues/2864) |
 | **Mirror figures:** mirror directions in English dances are tracked with contra's. They include a mirror shoulder round, and turn single "away from" or "toward" partner, which is a mirror turn (§7.2). | The maintainer, 10 and 11 December | [#2829](https://github.com/ibanner56/CallersCompendium/issues/2829) |

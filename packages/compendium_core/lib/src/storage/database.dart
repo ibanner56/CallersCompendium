@@ -340,6 +340,16 @@ const String ecdTaxonomyCanonicalRebuildDoneKey =
 const String squareTaxonomyCanonicalRebuildDoneKey =
     '__square_taxonomy_canonical_rebuild_done__';
 
+/// Settings key for the one-time canonical/FTS rebuild owed by ECD taxonomy
+/// v2 (ADR-006 §9.7). A build on v1 indexes a v2 figure it receives (by
+/// sync, a backup or a share link) with v1's wording: a spiral as its bare
+/// ID, a double Mad Robin (#2862) as a plain one. Nothing rebuilds from a
+/// taxonomy version, so this marker does, once, after the update. It covers
+/// every v2 change (the maintainer's ruling of 12 December 2026), so a
+/// change added to v2 before it ships needs no marker of its own.
+const String ecdTaxonomyV2CanonicalRebuildDoneKey =
+    '__ecd_taxonomy_v2_canonical_rebuild_done__';
+
 /// Settings key for the one-time canonical/FTS rebuild owed by the modifier
 /// container structural tokens. Existing figures gain searchable canonical
 /// container text without changing their source JSON.

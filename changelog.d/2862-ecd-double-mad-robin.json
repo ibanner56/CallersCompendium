@@ -1,0 +1,18 @@
+{
+  "id": "2862-ecd-double-mad-robin",
+  "user_visible": true,
+  "app": {
+    "added": [
+      "In an English country dance, you can mark a Mad Robin as double, with both couples moving. A plain Mad Robin is the English standard, with one couple moving round the other. Typing or importing \"double Mad Robin\" sets it."
+    ],
+    "data_migrations": [
+      "The first time the app opens after this update, it rebuilds its search index once. Your dances are not changed. An English dance that reached this device from a newer one before the update, with a double Mad Robin or another figure this update adds words for, is then found by searching for those words."
+    ]
+  },
+  "core": {
+    "added": [
+      "ECD taxonomy v2: ecd_mad_robin gains a double flag (default false), stored only while true, shown as \"double mad robin\" and read from \"double mad robin\" by the ECD line reader (#2862). Contra's mad_robin is unchanged.",
+      "Add ecdTaxonomyV2CanonicalRebuildDoneKey, a one-time canonical/FTS rebuild listed in oneTimeRepairMarkers, owed because a build on ECD taxonomy v1 indexes a double Mad Robin as a plain one."
+    ]
+  }
+}

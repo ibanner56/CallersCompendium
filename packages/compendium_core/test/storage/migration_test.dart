@@ -204,6 +204,7 @@ void main() {
           taxonomyV39CanonicalRebuildDoneKey,
           ecdTaxonomyCanonicalRebuildDoneKey,
           squareTaxonomyCanonicalRebuildDoneKey,
+          ecdTaxonomyV2CanonicalRebuildDoneKey,
           chainHandBackfillDoneKey,
         ]) {
           await repos.settings.set(key, 'done');
@@ -584,9 +585,7 @@ void main() {
             .getSingle();
         expect(marker.read<String>('value_json'), '"done"');
 
-        final rebuilds = repos.rebuildAttempts;
-        await repos.ensureMigrated();
-        expect(repos.rebuildAttempts, rebuilds);
+        await _expectNoRebuildOnRelaunch(db, contraTaxonomy);
       },
     );
   });
@@ -685,9 +684,7 @@ void main() {
             .getSingle();
         expect(marker.read<String>('value_json'), '"done"');
 
-        final rebuilds = repos.rebuildAttempts;
-        await repos.ensureMigrated();
-        expect(repos.rebuildAttempts, rebuilds, reason: 'runs once');
+        await _expectNoRebuildOnRelaunch(db, contraTaxonomy);
       },
     );
   });
@@ -766,9 +763,7 @@ void main() {
             .getSingle();
         expect(marker.read<String>('value_json'), '"done"');
 
-        final rebuilds = repos.rebuildAttempts;
-        await repos.ensureMigrated();
-        expect(repos.rebuildAttempts, rebuilds, reason: 'runs once');
+        await _expectNoRebuildOnRelaunch(db, contraTaxonomy);
       },
     );
   });
@@ -849,9 +844,88 @@ void main() {
         contains(taxonomyV39CanonicalRebuildDoneKey),
       );
 
-      final rebuilds = repos.rebuildAttempts;
+      await _expectNoRebuildOnRelaunch(db, contraTaxonomy);
+    });
+  });
+
+  group('ECD taxonomy v2 canonical rebuild (#2862)', () {
+    test('a double Mad Robin indexed on v1 re-derives with "double"', () async {
+      final db = CompendiumDatabase(NativeDatabase.memory());
+      final repos = _CountingRepositories(db, shippedTaxonomies.anyForm);
+      addTearDown(db.close);
+
+      await repos.dances.create(
+        Dance(
+          id: 'ecd-double-mad-robin',
+          title: 'An English dance',
+          form: DanceForm.ecd,
+          figures: [
+            Figure(
+              move: 'ecd_mad_robin',
+              params: {
+                'who': ['ones'],
+                'whom': 'twos',
+                'double': true,
+                'beats': 8,
+              },
+            ),
+          ],
+          createdAt: DateTime.utc(2026),
+          updatedAt: DateTime.utc(2026),
+        ),
+      );
+      await _markPre1192SweepsComplete(repos);
+      await repos.settings.remove(ecdTaxonomyV2CanonicalRebuildDoneKey);
+      // What a build on ECD taxonomy v1 derived: no `double` in its
+      // template.
+      await db.customUpdate(
+        'UPDATE dance_figures SET canonical_text = ? WHERE dance_id = ?',
+        variables: [
+          Variable<String>('ones mad robin around twos'),
+          Variable<String>('ecd-double-mad-robin'),
+        ],
+      );
+      final sourceBefore =
+          (await db
+                  .customSelect(
+                    'SELECT figures_json FROM dances WHERE id = ?',
+                    variables: [Variable<String>('ecd-double-mad-robin')],
+                  )
+                  .getSingle())
+              .read<String>('figures_json');
+
       await repos.ensureMigrated();
-      expect(repos.rebuildAttempts, rebuilds, reason: 'runs once');
+
+      final indexed = await db
+          .customSelect(
+            'SELECT canonical_text FROM dance_figures WHERE dance_id = ?',
+            variables: [Variable<String>('ecd-double-mad-robin')],
+          )
+          .get();
+      expect(indexed.map((row) => row.read<String>('canonical_text')), [
+        'ones double mad robin around twos',
+      ]);
+      // Only the index is rebuilt: the stored figure is untouched.
+      final sourceAfter =
+          (await db
+                  .customSelect(
+                    'SELECT figures_json FROM dances WHERE id = ?',
+                    variables: [Variable<String>('ecd-double-mad-robin')],
+                  )
+                  .getSingle())
+              .read<String>('figures_json');
+      expect(sourceAfter, sourceBefore);
+      expect(
+        repos.oneTimeRepairMarkers,
+        contains(ecdTaxonomyV2CanonicalRebuildDoneKey),
+      );
+      expect(
+        await repos.settings.get(ecdTaxonomyV2CanonicalRebuildDoneKey),
+        isNotNull,
+        reason: 'the marker is written',
+      );
+
+      await _expectNoRebuildOnRelaunch(db, shippedTaxonomies.anyForm);
     });
   });
 
@@ -909,9 +983,7 @@ void main() {
           contains(ecdTaxonomyCanonicalRebuildDoneKey),
         );
 
-        final rebuilds = repos.rebuildAttempts;
-        await repos.ensureMigrated();
-        expect(repos.rebuildAttempts, rebuilds, reason: 'runs once');
+        await _expectNoRebuildOnRelaunch(db, shippedTaxonomies.anyForm);
       },
     );
   });
@@ -961,9 +1033,7 @@ void main() {
         contains(squareTaxonomyCanonicalRebuildDoneKey),
       );
 
-      final rebuilds = repos.rebuildAttempts;
-      await repos.ensureMigrated();
-      expect(repos.rebuildAttempts, rebuilds, reason: 'runs once');
+      await _expectNoRebuildOnRelaunch(db, shippedTaxonomies.anyForm);
     });
   });
 
@@ -2506,6 +2576,7 @@ Future<void> _markPre1192SweepsComplete(CompendiumRepositories repos) async {
     taxonomyV39CanonicalRebuildDoneKey,
     ecdTaxonomyCanonicalRebuildDoneKey,
     squareTaxonomyCanonicalRebuildDoneKey,
+    ecdTaxonomyV2CanonicalRebuildDoneKey,
     chainHandBackfillDoneKey,
   ]) {
     await repos.settings.set(key, 'done');
@@ -2532,6 +2603,19 @@ class _FailingOnceRepositories extends CompendiumRepositories {
     }
     await super.runDerivedRebuild(onProgress: onProgress);
   }
+}
+
+/// Asserts that the next launch over [db] runs no derived rebuild: a one-time
+/// sweep's marker, not [CompendiumRepositories.ensureMigrated]'s memo, must
+/// stop it. A second `ensureMigrated` on the same repositories object returns
+/// the memoized first run, so it could never show a sweep running twice.
+Future<void> _expectNoRebuildOnRelaunch(
+  CompendiumDatabase db,
+  Taxonomy taxonomy,
+) async {
+  final relaunched = _CountingRepositories(db, taxonomy);
+  await relaunched.ensureMigrated();
+  expect(relaunched.rebuildAttempts, 0, reason: 'runs once');
 }
 
 /// Counts [runDerivedRebuild] calls without interfering with the real rebuild.

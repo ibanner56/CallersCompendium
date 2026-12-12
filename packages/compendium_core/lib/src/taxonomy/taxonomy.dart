@@ -278,8 +278,9 @@ class Taxonomy {
 
   /// Removes the params a figure keeps only while they are stated, from
   /// [params] in place: a fraction's `amount` (#2120) unless an `other`
-  /// fraction states it, a figure 8's `double` unless it is true, a Rory
-  /// O'More's `twoPlaces` (v40) unless it names dancers, a roll away's
+  /// fraction states it, a figure 8's or an ECD Mad Robin's `double` unless
+  /// it is true, a Rory O'More's `twoPlaces` (v40) unless it names dancers,
+  /// a roll away's
   /// `where` (v41) unless it is stated (the figure codec writes it back on a
   /// roll away whose guiding dancer stays put, #2736), an ECD figure
   /// eight's `crosses` and `casts` (ECD v2) unless they name dancers on a
@@ -301,6 +302,9 @@ class Taxonomy {
     }
     if (moveId == 'figure_8' && params[figure8DoubleParam] != true) {
       params.remove(figure8DoubleParam);
+    }
+    if (moveId == 'ecd_mad_robin' && params[ecdMadRobinDoubleParam] != true) {
+      params.remove(ecdMadRobinDoubleParam);
     }
     if (moveId == 'rory_o_more' &&
         params[roryTwoPlacesParam] == ParamVocab.unspecified) {

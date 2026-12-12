@@ -971,6 +971,7 @@ class CompendiumRepositories {
     taxonomyV39CanonicalRebuildDoneKey: null,
     ecdTaxonomyCanonicalRebuildDoneKey: null,
     squareTaxonomyCanonicalRebuildDoneKey: null,
+    ecdTaxonomyV2CanonicalRebuildDoneKey: null,
     chainHandBackfillDoneKey: null,
     callersBoxRollAwayRoleRepairDoneKey: null,
     rollAwayPreV41HalfSashayRepairDoneKey: null,
@@ -1108,6 +1109,10 @@ class CompendiumRepositories {
         onProgress: onDerivedRebuildProgress,
       );
       rebuiltThisCall = await _emitSquareTaxonomyCanonicalTextIfNeeded(
+        alreadyRebuilt: rebuiltThisCall,
+        onProgress: onDerivedRebuildProgress,
+      );
+      rebuiltThisCall = await _emitEcdTaxonomyV2CanonicalTextIfNeeded(
         alreadyRebuilt: rebuiltThisCall,
         onProgress: onDerivedRebuildProgress,
       );
@@ -2709,6 +2714,33 @@ class CompendiumRepositories {
       await runDerivedRebuild(onProgress: onProgress);
     }
     await _writeSweepMarker(squareTaxonomyCanonicalRebuildDoneKey, '"done"');
+    return true;
+  }
+
+  /// One-time canonical/FTS rebuild owed by ECD taxonomy v2
+  /// ([ecdTaxonomyV2CanonicalRebuildDoneKey]), shaped like
+  /// [_emitEcdTaxonomyCanonicalTextIfNeeded]: a v2 figure indexed by a build
+  /// on v1 (a double Mad Robin, #2862, read as a plain one) renders with v2's
+  /// wording now. No row changes, so one derived rebuild (shared with any
+  /// earlier sweep of this call), then the marker.
+  Future<bool> _emitEcdTaxonomyV2CanonicalTextIfNeeded({
+    bool alreadyRebuilt = false,
+    DerivedRebuildProgressCallback? onProgress,
+  }) async {
+    final done = await db
+        .customSelect(
+          'SELECT 1 FROM settings WHERE key = ? AND deleted_at IS NULL',
+          variables: [
+            Variable.withString(ecdTaxonomyV2CanonicalRebuildDoneKey),
+          ],
+        )
+        .get();
+    if (done.isNotEmpty) return alreadyRebuilt;
+
+    if (!alreadyRebuilt) {
+      await runDerivedRebuild(onProgress: onProgress);
+    }
+    await _writeSweepMarker(ecdTaxonomyV2CanonicalRebuildDoneKey, '"done"');
     return true;
   }
 

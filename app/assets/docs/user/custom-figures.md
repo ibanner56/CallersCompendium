@@ -357,8 +357,9 @@ a newer one saves:
   **Needs repair** on an older device, though it is kept as it is. A dance
   that uses it shows the wording the line last had.
 - A figure whose wording uses conditions, or a combination that uses a figure 8
-  or poussette with another amount or a double figure 8, is marked **Needs
-  repair** there too.
+  or poussette with another amount, a double figure 8 or an English double
+  Mad Robin, or that lets you choose whether its Mad Robin is double, is
+  marked **Needs repair** there too.
 
 Repairing such a figure on the older device would drop what it can't read, and
 the change would then sync to your other devices. Update the older device

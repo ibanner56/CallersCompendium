@@ -83,6 +83,11 @@ const String kEcdTaxonomyCanonicalRebuildDoneKey =
 const String kSquareTaxonomyCanonicalRebuildDoneKey =
     '__square_taxonomy_canonical_rebuild_done__';
 
+/// App-side name for the one-shot ECD taxonomy v2 canonical/FTS rebuild
+/// marker's denylist entry, as [kEcdTaxonomyCanonicalRebuildDoneKey] is v1's.
+const String kEcdTaxonomyV2CanonicalRebuildDoneKey =
+    '__ecd_taxonomy_v2_canonical_rebuild_done__';
+
 /// App-side name for the storage-owned one-shot repair marker's denylist
 /// entry; the core constant remains the migration source of truth. See the
 /// note above [kTaxonomyV33CanonicalRebuildDoneKey] for why this duplicate
@@ -192,6 +197,7 @@ const Set<String> kBackupSettingsDenylist = {
   kTaxonomyV39CanonicalRebuildDoneKey,
   kEcdTaxonomyCanonicalRebuildDoneKey,
   kSquareTaxonomyCanonicalRebuildDoneKey,
+  kEcdTaxonomyV2CanonicalRebuildDoneKey,
   kCallersBoxRollAwayRoleRepairDoneKey,
   kRollAwayPreV41HalfSashayRepairDoneKey,
   kCallersBoxRollAwayStayPutRepairDoneKey,

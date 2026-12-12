@@ -74,6 +74,9 @@ void main() {
     await SettingsRepository(
       db,
     ).set(squareTaxonomyCanonicalRebuildDoneKey, 'done');
+    await SettingsRepository(
+      db,
+    ).set(ecdTaxonomyV2CanonicalRebuildDoneKey, 'done');
   });
   tearDown(() => db.close());
 
