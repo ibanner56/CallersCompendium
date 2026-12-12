@@ -261,8 +261,9 @@ is stored as the movement `hand_turn` with `who = partners`, `hand = right`,
 `travel = 1`. It is not stored as a separate "right-hand turn partners"
 entry. Two-hand turns and arm turns are movements of their own (Q12).
 
-The registry (§7) has **53 movements**, each with parameters and a draft
-display, and two aliases. The points left open on acceptance have been answered (§9.1).
+The registry (§7) has **52 movements**, each with parameters and a draft
+display, and three aliases (`swat_the_flea`, and `balance_ring` and
+`hand_cast`, each listed as a movement of its own). The points left open on acceptance have been answered (§9.1).
 Two questions raised since are open (§9.5, §9.6), and so are four named
 figures (§9.8). Rulings made since, and
 the issues that track them, are in §9.7.

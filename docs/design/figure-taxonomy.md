@@ -56,9 +56,9 @@ searchKeywords: [allemande, almond]
   Settings defaults surfaces, including decoding a stored compound's figures,
   still use contra's taxonomy directly, until they gain a form of their own.
 - **English Country Dance has its own taxonomy** (`ecdTaxonomy`,
-  `ecd_taxonomy.dart`): the 53 movements of ADR-006 §7, each stored under an
-  `ecd_` ID, and two aliases (`ecd_swat_the_flea`, and `ecd_hand_cast`,
-  which is listed as a move of its own). Its `who` is a
+  `ecd_taxonomy.dart`): the 52 movements of ADR-006 §7, each stored under an
+  `ecd_` ID, and three aliases (`ecd_swat_the_flea`, and `ecd_balance_ring`
+  and `ecd_hand_cast`, each listed as a move of its own). Its `who` is a
   [`dancerList`](#parameter-types), and every value a source can leave out
   defaults to `unspecified` (ADR-006 §5.3); the editor's suggestions
   (`everyone`, a set to the right, a right turn single, forward) are
