@@ -318,12 +318,13 @@ const Map<String, FigureDefinition> contraFigureDefinitions = {
   ),
   // TCB "Weave the line" (zig zag is TCB's weave the line, per the
   // maintainer, #1765); contra_taxonomy.dart `zig_zag` (who default partners,
-  // slide default left, ender, 6 beats).
+  // slide default left, ender, places default 1 and an optional destination
+  // since v41, 6 beats).
   'zig_zag': FigureDefinition(
     definition:
         'Couples facing along the set weave past each other on alternating diagonals, like a hey danced in pairs.',
     description:
-        'Holding near hands with the dancer beside them, each pair steps forward and to one side, usually the left, then forward and to the other, sliding past the oncoming couple until everyone has moved on to face someone new. It usually takes 6 beats and can finish by forming a ring or with the trailing dancers catching hands.',
+        'Holding near hands with the dancer beside them, each pair steps forward and to one side, usually the left, then forward and to the other, sliding past the oncoming couple until everyone has moved on one place to face someone new. A longer weave travels further, one more step to alternating sides for each extra place, and the figure can name who the dancers end up facing. It usually takes 6 beats and can finish by forming a ring or with the trailing dancers catching hands.',
   ),
   // contra_taxonomy.dart `starburst` (taxonomy v39; direction default
   // counterclockwise, travel default 1, who default role1s, whom default

@@ -322,42 +322,67 @@ void main() {
   });
 
   group('weave the line with neighbor N2 is a zig zag', () {
-    final read = <String, (String, int, String, String, String)>{
+    // Since taxonomy v41 (#2705) a bracket that is only the weave's path
+    // fills `places` and `destination` and is not kept as a note; the
+    // midpoint (`to S1`) is dropped. A path with a word for a destination
+    // (`to partner`) or a leg begun and not finished (`; R`) is read as
+    // before: the first pair's slide, the bracket as the note.
+    final read = <String, (String, int, Map<String, Object?>, String?)>{
       'dances 10965, 927': (
         'Weave the line with neighbor N2 (L;R to S1; R;L to S2)',
         8,
-        'nextNeighbors',
-        'left',
-        'L;R to S1; R;L to S2',
+        {
+          'who': 'nextNeighbors',
+          'slide': 'left',
+          'places': 2,
+          'destination': 'secondShadows',
+        },
+        null,
       ),
       'dance 14182': (
         'Weave the line with neighbor N2 (R;L to S1; L;R to S2)',
         8,
-        'nextNeighbors',
-        'right',
-        'R;L to S1; L;R to S2',
+        {
+          'who': 'nextNeighbors',
+          'slide': 'right',
+          'places': 2,
+          'destination': 'secondShadows',
+        },
+        null,
       ),
       'dance 10865': (
         'Weave the line with neighbor N3 (L;R to S1; R;L to partner)',
         8,
-        'thirdNeighbors',
-        'left',
+        {
+          'who': 'thirdNeighbors',
+          'slide': 'left',
+          'places': null,
+          'destination': null,
+        },
         'L;R to S1; R;L to partner',
       ),
       'dance 15257': (
         'Weave the line with neighbor N2 (L;R to P)',
         8,
-        'nextNeighbors',
-        'left',
-        'L;R to P',
+        {
+          'who': 'nextNeighbors',
+          'slide': 'left',
+          'places': null,
+          'destination': 'partners',
+        },
+        null,
       ),
       // Reads as `Weave the line with partner (L;R to N2; R); form
       // two-faced line` (dance 14826) already does.
       'dance 10028': (
         'Weave the line with neighbor N2 (L;R to P; R); form two-faced line',
         8,
-        'nextNeighbors',
-        'left',
+        {
+          'who': 'nextNeighbors',
+          'slide': 'left',
+          'places': null,
+          'destination': null,
+        },
         'L;R to P; R; form two-faced line',
       ),
     };
@@ -365,9 +390,10 @@ void main() {
       test(label, () {
         final f = _line(c.$1, c.$2).single;
         expect(f.move, 'zig_zag');
-        expect(f.params['who'], c.$3);
-        expect(f.params['slide'], c.$4);
-        expect(f.note, c.$5);
+        for (final MapEntry(key: key, value: value) in c.$3.entries) {
+          expect(f.params[key], value, reason: key);
+        }
+        expect(f.note, c.$4);
         expect(f.beats, c.$2);
       });
     });

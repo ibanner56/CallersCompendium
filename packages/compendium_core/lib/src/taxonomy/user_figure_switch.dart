@@ -103,7 +103,8 @@ bool _widens(ParamKind from, ParamKind to) =>
 ///   empty), value by value;
 /// - any other kind, to one of the same kind that takes every value [param]
 ///   can hold, so that no use is lost to a narrower list (a dancer set onto a
-///   "who" that only takes role1s or role2s is not offered). A dancer set is
+///   "who" that only takes role1s or role2s is not offered, nor places onto
+///   `zig_zag.places`, which stops at 5). A dancer set is
 ///   measured against contra's groups whatever form the figure is for, since
 ///   a shipped figure it switches to is always contra's: a use that holds a
 ///   group only an English figure has (`ends`) cannot move across, and is
@@ -133,6 +134,11 @@ List<String> userFigureSwitchTargets(
       );
     }
     if (spec.kind != param.kind) return _widens(param.kind, spec.kind);
+    // A places param with a lower maximum (`zig_zag.places`, 1 to 5, taxonomy
+    // v41) cannot hold every count the user's 1 to 10 can.
+    if (spec.kind == ParamKind.places) {
+      return spec.placesMax >= param.specIn(DanceForm.contra.name).placesMax;
+    }
     if (mine == null) return true;
     final theirs = _wordValues(spec) ?? const [];
     return mine.every(theirs.contains);

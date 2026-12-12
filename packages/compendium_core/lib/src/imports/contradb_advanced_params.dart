@@ -64,11 +64,21 @@ ContraDbParamTranslation? translateContraDbFigureParams(
   final expression = spec(params, applied);
   final ignored = {
     for (final entry in params.entries)
-      if (!applied.contains(entry.key) && entry.value != 'unspecified')
+      if (!applied.contains(entry.key) &&
+          entry.value != 'unspecified' &&
+          _everyContraDbFigureHolds[move]?[entry.key] != entry.value)
         '$move.${entry.key}',
   };
   return ContraDbParamTranslation(applied.isEmpty ? null : expression, ignored);
 }
+
+/// Values every ContraDB figure of a move holds, though ContraDB has no formal
+/// for them: a filter for one is exact without being sent, so it is not
+/// reported as left out. Every ContraDB zig zag travels one place (taxonomy
+/// v41, #2705).
+const Map<String, Map<String, Object?>> _everyContraDbFigureHolds = {
+  'zig_zag': {'places': 1},
+};
 
 /// Every ContraDB figure the table can send parameters to: the Collection move
 /// it serves, the figure's ContraDB name, and the position of each app
@@ -747,6 +757,10 @@ final Map<String, List<_Alt>> _alts = {
       textPositions: const {1},
     ),
   ],
+  // `places` and `destination` (taxonomy v41, #2705) have no ContraDB formal,
+  // so a leaf that sets them searches by its other params and names them in
+  // `ignored`, as for any param ContraDB lacks, except `places: 1`, which
+  // every ContraDB zig zag is ([_everyContraDbFigureHolds]).
   'zig_zag': [
     _Alt('zig zag', {
       'who': _who,
