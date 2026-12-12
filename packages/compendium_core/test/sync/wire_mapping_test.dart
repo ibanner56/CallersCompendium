@@ -85,10 +85,32 @@ void main() {
       );
       expect(admission.keys, ['a']);
       expect(admission.prefixes, ['p:']);
-      expect(admission.carveOuts, ['p:', 'p:local', 'p:own:']);
+      expect(admission.narrowingKeys, ['p:', 'p:local']);
+      expect(admission.narrowingPrefixes, ['p:own:']);
+    });
+
+    test('an exact key and a prefix of the same spelling record apart', () {
+      // `p:xy` is admitted in the first registry and refused in the second,
+      // so the two must not render identically.
+      final shareable = classified(EgressClass.shareable);
+      final local = classified(EgressClass.deviceLocal);
+      final asKey = generator.settingsAdmission(
+        exact: {'p:x': local},
+        prefixes: {'p:': shareable},
+      );
+      final asPrefix = generator.settingsAdmission(
+        exact: {},
+        prefixes: {'p:': shareable, 'p:x': local},
+      );
+      expect(asKey.narrowingKeys, ['p:x']);
+      expect(asKey.narrowingPrefixes, isEmpty);
+      expect(asPrefix.narrowingKeys, isEmpty);
+      expect(asPrefix.narrowingPrefixes, ['p:x']);
     });
 
     test('every recorded key and prefix classifies as the record says', () {
+      expect(generatedShareableSettingsKeys, isNotEmpty);
+      expect(generatedShareableSettingsPrefixes, isNotEmpty);
       for (final key in generatedShareableSettingsKeys) {
         expect(
           classifySettingsKey(key)?.egress,
@@ -103,13 +125,11 @@ void main() {
           reason: prefix,
         );
       }
-      for (final entry in generatedNonShareableSettingsUnderShareablePrefix) {
-        expect(
-          classifySettingsKey(entry)?.egress,
-          isNot(EgressClass.shareable),
-          reason: entry,
-        );
-      }
+      // Empty while test/privacy/settings_registry_test.dart forbids a key or
+      // prefix under another registered prefix. If that rule is relaxed, this
+      // fails: check the narrowing sets record what the server now refuses.
+      expect(generatedNarrowingSettingsKeys, isEmpty);
+      expect(generatedNarrowingSettingsPrefixes, isEmpty);
     });
   });
 

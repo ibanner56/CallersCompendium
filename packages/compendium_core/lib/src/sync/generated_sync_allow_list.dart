@@ -179,7 +179,7 @@ const Map<SyncRecordKind, Set<String>> generatedShareableWirePaths = {
   },
 };
 
-// The three sets below record which settings keys the server admits a
+// The four sets below record which settings keys the server admits a
 // value for, so that release prep sees a change to it in this file's
 // diff. Nothing reads them at runtime: admission calls
 // classifySettingsKey in privacy/settings_registry.dart directly.
@@ -290,5 +290,8 @@ const Set<String> generatedShareableSettingsPrefixes = {
   'sync_capabilities:',
 };
 
-/// Non-shareable exact keys and prefixes under a shareable prefix.
-const Set<String> generatedNonShareableSettingsUnderShareablePrefix = {};
+/// Non-shareable exact keys that a shareable prefix matches.
+const Set<String> generatedNarrowingSettingsKeys = {};
+
+/// Non-shareable prefixes that a shareable prefix matches.
+const Set<String> generatedNarrowingSettingsPrefixes = {};

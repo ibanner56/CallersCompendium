@@ -91,12 +91,19 @@ String renderSyncAllowList() {
 ///
 /// Admission itself calls [classifySettingsKey]: exact key first, then the
 /// longest matching prefix, and only an [EgressClass.shareable] result admits
-/// a value. Three sets determine that answer for every key: the shareable
-/// exact keys, the shareable prefixes, and every non-shareable exact key or
-/// longer prefix that a shareable prefix matches, which narrows it. A
+/// a value. Four sets determine that answer for every key, given that
+/// resolution rule: the shareable exact keys, the shareable prefixes, and,
+/// kept apart because an exact key and a prefix of the same spelling mean
+/// different things, the non-shareable exact keys and the non-shareable
+/// prefixes that a shareable prefix matches, each of which narrows it. A
 /// non-shareable entry no shareable prefix matches changes nothing and is
-/// left out.
-({List<String> keys, List<String> prefixes, List<String> carveOuts})
+/// left out. A change to the resolution rule itself does not show here.
+({
+  List<String> keys,
+  List<String> prefixes,
+  List<String> narrowingKeys,
+  List<String> narrowingPrefixes,
+})
 settingsAdmission({
   Map<String, DataClassification>? exact,
   Map<String, DataClassification>? prefixes,
@@ -108,28 +115,21 @@ settingsAdmission({
     for (final entry in prefixes.entries)
       if (shareable(entry.value)) entry.key,
   ]..sort();
-  // An exact key spelled like a shareable prefix still wins over it; a prefix
-  // narrows another only if it is longer.
-  bool matchedByShareablePrefix(String key, {required bool isPrefix}) =>
-      shareablePrefixes.any(
-        (prefix) => key.startsWith(prefix) && !(isPrefix && key == prefix),
-      );
+  // A non-shareable prefix can never equal a shareable one (they are keys of
+  // the same map), so startsWith alone finds the longer prefixes it narrows.
+  bool matched(String key) => shareablePrefixes.any(key.startsWith);
+  List<String> narrowing(Map<String, DataClassification> entries) => [
+    for (final entry in entries.entries)
+      if (!shareable(entry.value) && matched(entry.key)) entry.key,
+  ]..sort();
   return (
     keys: [
       for (final entry in exact.entries)
         if (shareable(entry.value)) entry.key,
     ]..sort(),
     prefixes: shareablePrefixes,
-    carveOuts: [
-      for (final entry in exact.entries)
-        if (!shareable(entry.value) &&
-            matchedByShareablePrefix(entry.key, isPrefix: false))
-          entry.key,
-      for (final entry in prefixes.entries)
-        if (!shareable(entry.value) &&
-            matchedByShareablePrefix(entry.key, isPrefix: true))
-          entry.key,
-    ]..sort(),
+    narrowingKeys: narrowing(exact),
+    narrowingPrefixes: narrowing(prefixes),
   );
 }
 
@@ -152,7 +152,7 @@ void _writeSettingsAdmission(StringBuffer buffer) {
   buffer
     ..writeln()
     ..writeln(
-      '// The three sets below record which settings keys the server admits a',
+      '// The four sets below record which settings keys the server admits a',
     )
     ..writeln(
       '// value for, so that release prep sees a change to it in this file\'s',
@@ -172,13 +172,24 @@ void _writeSettingsAdmission(StringBuffer buffer) {
     admission.prefixes,
   );
   writeSet(
-    '/// Non-shareable exact keys and prefixes under a shareable prefix.',
-    'generatedNonShareableSettingsUnderShareablePrefix',
-    admission.carveOuts,
+    '/// Non-shareable exact keys that a shareable prefix matches.',
+    'generatedNarrowingSettingsKeys',
+    admission.narrowingKeys,
+  );
+  writeSet(
+    '/// Non-shareable prefixes that a shareable prefix matches.',
+    'generatedNarrowingSettingsPrefixes',
+    admission.narrowingPrefixes,
   );
 }
 
+/// A single-quoted Dart literal for [value]. A settings key with a control
+/// character is refused rather than escaped: none exists, and one would
+/// more likely be a mistake.
 String _literal(String value) {
+  if (value.codeUnits.any((unit) => unit < 0x20 || unit == 0x7f)) {
+    throw StateError('Settings key has a control character: $value');
+  }
   final escaped = value
       .replaceAll(r'\', r'\\')
       .replaceAll("'", r"\'")
