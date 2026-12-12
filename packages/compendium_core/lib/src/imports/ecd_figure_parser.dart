@@ -62,6 +62,7 @@ import '../model/bar_timing.dart';
 import '../model/figure.dart';
 import '../model/formation.dart';
 import '../taxonomy/ecd_taxonomy.dart';
+import '../taxonomy/param_types.dart';
 import '../validation/validation.dart';
 import 'callersbox_figure_dialect.dart' show splitTopLevel;
 import 'ecd_bars.dart';
@@ -702,6 +703,11 @@ final Map<String, String> _destinationPhrases = {
   'to the bottom': 'bottom',
   'to end proper': 'allProper',
   'end proper': 'allProper',
+  // Set shapes (ECD v2, #2860). A line of four's facing is the movement's
+  // `endFacing` (`into a line of four facing up`).
+  for (final lead in const ['into', 'to', 'ending in', 'finishing in'])
+    for (final MapEntry(key: shape, value: value) in _shapePhrases.entries)
+      '$lead $shape': value,
   for (final MapEntry(key: word, value: n) in _ordinals.entries)
     if (n <= 5) ...{
       'to $word place': _placeName(n),
@@ -722,6 +728,25 @@ final Map<String, String> _destinationPhrases = {
   ])
     for (final MapEntry(key: place, value: value) in _endPlaces.entries)
       '$lead $place': value,
+};
+
+/// The set shapes a movement may end in (ADR-006 §6.4, ECD v2): only these
+/// four, by the maintainer's ruling of 11 December 2026.
+const Map<String, String> _shapePhrases = {
+  'a line of four': 'lineOfFour',
+  'a line of 4': 'lineOfFour',
+  'line of four': 'lineOfFour',
+  'line of 4': 'lineOfFour',
+  'lines of four': 'lineOfFour',
+  'lines of 4': 'lineOfFour',
+  'a square': 'square',
+  'a square set': 'square',
+  'square formation': 'square',
+  'a diamond': 'diamond',
+  'diamond formation': 'diamond',
+  'a becket': 'becket',
+  'becket formation': 'becket',
+  'a becket formation': 'becket',
 };
 
 /// The places a movement may end in, as [_destinationPhrases] reads them
@@ -2206,9 +2231,22 @@ class _Reader {
     }
     final rule = _rules[verb.rule];
     String move = rule?.id ?? '';
-    final raw = verb.rule == 'turn'
+    final built = verb.rule == 'turn'
         ? _turnParams(bag, context, (id) => move = id)
         : rule!.build(bag, context);
+    // A `placeOf` or `custom` destination's own words travel beside it, read
+    // only by a movement that took the destination (ECD v2, #2860).
+    final raw = built == null
+        ? null
+        : {
+            ...built,
+            if (built['destination'] == 'placeOf')
+              ecdDestinationOfParam: ?bag.take<String>(ecdDestinationOfParam),
+            if (built['destination'] == 'custom')
+              ecdDestinationTextParam: ?bag.take<String>(
+                ecdDestinationTextParam,
+              ),
+          };
     if (raw == null || !bag.allTaken) {
       pos = start;
       return null;
@@ -2499,9 +2537,85 @@ class _Reader {
 
   bool takeDestination(_Bag bag) {
     final hit = phraseAt(pos, _destinationPhrases);
-    if (hit == null) return false;
+    if (hit == null) return takePlaceOf(bag) || takeCustomPlace(bag);
     if (!bag.put('destination', hit.$1)) return false;
     pos += hit.$2;
+    return true;
+  }
+
+  /// The words that open a destination [takePlaceOf] and [takeCustomPlace]
+  /// read: `to`, `into`, and the words that say a movement ends there
+  /// (`finishing in`), with their length.
+  int? _placeLead(int i) {
+    final word = at(i);
+    if (word == 'to' && _finishWords.contains(at(i + 1)) && at(i + 2) == 'in') {
+      return 3;
+    }
+    if (_finishWords.contains(word) && at(i + 1) == 'in') return 2;
+    if (word == 'to' || word == 'into') return 1;
+    return null;
+  }
+
+  /// The index of the `place` (or `places`, `position`, `positions`) that
+  /// ends a destination whose words start at [from], within a few words and
+  /// before any connector, or null.
+  int? _placeNoun(int from) {
+    for (var i = from; i < from + 6 && i < tokens.length; i++) {
+      final word = tokens[i];
+      if (_boundaryWords.contains(word) || _isBreak(word)) return null;
+      if (const {'place', 'places', 'position', 'positions'}.contains(word)) {
+        return i > from ? i : null;
+      }
+    }
+    return null;
+  }
+
+  /// `to first corners' place`, `into 2nd diagonal's place`: the place of
+  /// dancers a selector names (`placeOf`, ECD v2, #2860). Dancers whose place
+  /// has a value of its own are stored as it (`to partner's place` is
+  /// `partnersPlace`, [ecdPlaceOfShorthand]).
+  bool takePlaceOf(_Bag bag) {
+    final lead = _placeLead(pos);
+    if (lead == null) return false;
+    var from = pos + lead;
+    if (at(from) == 'your') from++;
+    final noun = _placeNoun(from);
+    if (noun == null) return false;
+    final owner = tokens[noun - 1];
+    final String stem;
+    if (owner.endsWith("'s")) {
+      stem = owner.substring(0, owner.length - 2);
+    } else if (owner.endsWith("s'")) {
+      stem = owner.substring(0, owner.length - 1);
+    } else {
+      return false;
+    }
+    if (stem.isEmpty) return false;
+    tokens[noun - 1] = stem;
+    final dancer = dancerAt(from);
+    tokens[noun - 1] = owner;
+    if (dancer == null || from + dancer.$2 != noun) return false;
+    final shorthand = ecdPlaceOfShorthand[dancer.$1];
+    if (!bag.put('destination', shorthand ?? 'placeOf')) return false;
+    if (shorthand == null) bag.put(ecdDestinationOfParam, dancer.$1);
+    pos = noun + 1;
+    return true;
+  }
+
+  /// Any other place a line says a movement ends in (`to the middle place`,
+  /// `ending in Jane's place`), kept as a `custom` destination's words rather
+  /// than leaving the line unread (ECD v2, #2860). Only words that end in
+  /// `place` or `position` are read so: `to` before anything else is a
+  /// preposition the movement reads, or the line is not read.
+  bool takeCustomPlace(_Bag bag) {
+    final lead = _placeLead(pos);
+    if (lead == null) return false;
+    final from = pos + lead;
+    final noun = _placeNoun(from);
+    if (noun == null) return false;
+    if (!bag.put('destination', 'custom')) return false;
+    bag.put(ecdDestinationTextParam, tokens.sublist(from, noun + 1).join(' '));
+    pos = noun + 1;
     return true;
   }
 

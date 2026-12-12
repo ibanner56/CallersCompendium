@@ -685,6 +685,14 @@ class FigureRenderer {
               name,
               params,
               forCanonical: false,
+              placeOfWords: _ecdPlaceOfWords(
+                def,
+                params,
+                dialect,
+                verbose,
+                decimals,
+                forCanonical: false,
+              ),
             );
             if (words != null) wordingSlots[name] = words;
           }
@@ -720,6 +728,14 @@ class FigureRenderer {
                 name,
                 params,
                 forCanonical: false,
+                placeOfWords: _ecdPlaceOfWords(
+                  def,
+                  params,
+                  dialect,
+                  verbose,
+                  decimals,
+                  forCanonical: false,
+                ),
               );
               if (words != null && words.isNotEmpty) value = words;
             }
@@ -949,6 +965,14 @@ class FigureRenderer {
           name,
           params,
           forCanonical: forCanonical,
+          placeOfWords: _ecdPlaceOfWords(
+            def,
+            params,
+            dialect,
+            verbose,
+            decimals,
+            forCanonical: forCanonical,
+          ),
         );
         if (words != null) slots[name] = words;
       }
@@ -974,6 +998,28 @@ class FigureRenderer {
         ? _spliceAssumedSubjectMarker(line)
         : _stripSubjectMark(line);
   }
+
+  /// The words of the selector a `placeOf` destination names ("first
+  /// corners"), in [dialect]'s terms, for [ecdSlotWords]; empty for any other
+  /// destination (ECD v2, #2860).
+  String _ecdPlaceOfWords(
+    MoveDef def,
+    Map<String, Object?> params,
+    Dialect dialect,
+    bool verbose,
+    bool decimals, {
+    required bool forCanonical,
+  }) => params['destination'] == 'placeOf'
+      ? _renderValue(
+          ecdDestinationOfParam,
+          params[ecdDestinationOfParam],
+          def.params[ecdDestinationOfParam],
+          dialect,
+          verbose,
+          decimals,
+          forCanonical,
+        )
+      : '';
 
   /// [lines], a sequence's display lines for [children], with an ECD star
   /// that ends the sequence back in place by a stated hand, after a star of

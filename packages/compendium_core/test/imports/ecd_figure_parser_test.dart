@@ -1863,8 +1863,13 @@ void main() {
         'who': ['neighbors'],
         'destination': 'originalPlaces',
       });
-      // Not in the destinations the taxonomy holds.
-      staysCustom('Star right to new places');
+      // A place no value names is kept as a `custom` destination's words
+      // (ECD v2, #2860), not left unread.
+      reads('Star right to new places', 'ecd_star', {
+        'hand': 'right',
+        'destination': 'custom',
+        'destinationText': 'new places',
+      });
     });
 
     group('simultaneous groups', () {

@@ -18,11 +18,13 @@ import 'param_types.dart';
 /// "cast back".
 const List<String> castDirections = ['left', 'right', 'up', 'down'];
 
-/// The stated endpoint of a cast. The same tokens as ECD's destinations
-/// (ADR-006 §6.4, `ecdDestinations`) plus `top` and `bottom`, which The
-/// Caller's Box writes ("cast down to bottom", "cast up to top"). Kept as its
-/// own list rather than read from ECD's, so that neither taxonomy changes when
-/// the other does; a test pins that every ECD destination is here.
+/// The stated endpoint of a cast. The same tokens as ECD taxonomy v1's
+/// destinations (ADR-006 §6.4, `ecdDestinations`) plus `top` and `bottom`,
+/// which The Caller's Box writes ("cast down to bottom", "cast up to top").
+/// Kept as its own list rather than read from ECD's, so that neither taxonomy
+/// changes when the other does; a test pins that every ECD v1 destination is
+/// here. ECD v2's (#2860) are ECD's own, so ECD's cast takes every value here
+/// and more.
 const List<String> castDestinations = [
   'place',
   'firstPlace',

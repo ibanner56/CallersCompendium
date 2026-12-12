@@ -317,6 +317,42 @@ const String figure8DoubleParam = 'double';
 /// would refuse.
 const String roryTwoPlacesParam = 'twoPlaces';
 
+/// The selector whose place a `placeOf` destination names ("to first
+/// corners' place"), ADR-006 §6.4, v2. Stored only while the destination is
+/// `placeOf` and it names someone ([Taxonomy.dropUnstatedParams]), so a figure
+/// with any other destination carries no key an ECD v1 build would refuse.
+const String ecdDestinationOfParam = 'destinationOf';
+
+/// The words of a `custom` destination ("to the middle of the set"), ADR-006
+/// §6.4, v2: a fallback for a place no value names. Stored only while the
+/// destination is `custom` and it holds words, as [ecdDestinationOfParam] is.
+const String ecdDestinationTextParam = 'destinationText';
+
+/// The selectors whose `placeOf` destination is stored as an older value
+/// instead, so each place has one encoding: `placeOf` with `partners` is
+/// `partnersPlace` (the maintainer, 2026-12-12).
+const Map<String, String> ecdPlaceOfShorthand = {
+  'partners': 'partnersPlace',
+  'neighbors': 'neighborsPlace',
+  'diagonal': 'diagonalsPlace',
+};
+
+/// Whether [params], an ECD figure's, keep [ecdDestinationOfParam]: only
+/// while the destination is `placeOf` and it names someone.
+bool keepsEcdDestinationOf(Map<String, Object?> params) =>
+    params['destination'] == 'placeOf' &&
+    params[ecdDestinationOfParam] is String &&
+    params[ecdDestinationOfParam] != ParamVocab.unspecified;
+
+/// Whether [params], an ECD figure's, keep [ecdDestinationTextParam]: only
+/// while the destination is `custom` and the text holds words.
+bool keepsEcdDestinationText(Map<String, Object?> params) {
+  final text = params[ecdDestinationTextParam];
+  return params['destination'] == 'custom' &&
+      text is String &&
+      text.trim().isNotEmpty;
+}
+
 /// Whether a fraction field with no amount beside it offers [choice] when its
 /// value is [current] (#2120): every fraction but `other`, which would be
 /// stored with no amount. Such fields are a figure of the user's own, whose
@@ -340,6 +376,16 @@ bool skipsMoveDefault(String key, Object? value) =>
 /// that reads it (#2120). An absent fraction is the spec default, `half`.
 bool hidesFractionAmount(String key, Map<String, Object?> params) =>
     key == fractionAmountParam && params['fraction'] != 'other';
+
+/// Whether an editor leaves the param [key] out for a figure with [params]
+/// because the value that reads it is not chosen: a fraction's amount
+/// ([hidesFractionAmount]), and an ECD destination's [ecdDestinationOfParam]
+/// unless it is `placeOf` and [ecdDestinationTextParam] unless it is
+/// `custom` (ECD v2, #2860).
+bool hidesDependentParam(String key, Map<String, Object?> params) =>
+    hidesFractionAmount(key, params) ||
+    (key == ecdDestinationOfParam && params['destination'] != 'placeOf') ||
+    (key == ecdDestinationTextParam && params['destination'] != 'custom');
 
 /// The amount the editor seeds when a caller picks `other` (#2120): one and a
 /// half, the commonest amount no named fraction states.

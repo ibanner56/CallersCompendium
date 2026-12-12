@@ -267,7 +267,9 @@ class Taxonomy {
   /// Removes the params a figure keeps only while they are stated, from
   /// [params] in place: a fraction's `amount` (#2120) unless an `other`
   /// fraction states it, a figure 8's `double` unless it is true, and a Rory
-  /// O'More's `twoPlaces` (v40) unless it names dancers. None is an entry
+  /// O'More's `twoPlaces` (v40) unless it names dancers, and an ECD
+  /// destination's `destinationOf` or `destinationText` (ECD v2, #2860)
+  /// unless its `placeOf` or `custom` destination states it. None is an entry
   /// default, so a figure that states none stores no such key, and a peer on
   /// an older taxonomy (whose `validateFigure` rejects a param it does not
   /// know) only ever meets one on a figure that states it. Every path that fills a figure's params from
@@ -283,6 +285,10 @@ class Taxonomy {
     if (moveId == 'rory_o_more' &&
         params[roryTwoPlacesParam] == ParamVocab.unspecified) {
       params.remove(roryTwoPlacesParam);
+    }
+    if (!keepsEcdDestinationOf(params)) params.remove(ecdDestinationOfParam);
+    if (!keepsEcdDestinationText(params)) {
+      params.remove(ecdDestinationTextParam);
     }
   }
 
