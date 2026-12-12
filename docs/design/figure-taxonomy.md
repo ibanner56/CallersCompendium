@@ -2709,17 +2709,25 @@ If the amended change needs that pass to re-run, it needs a marker of its own.
       but before v41 `false` was its default, and the figure editor
       (`entryParams`) stored it on every roll away it created, as the
       ContraDB importer did on every one it read. So `figure_codec.dart`
-      writes a v41 roll away without a half sashay with its `where` (unset is
-      `unspecified`), which no older build writes, and decodes a `false`
-      without a `where` beside it as the default: that is how a roll away
-      arriving from a v40 device, by Device Sync, a backup, an archive or a
-      dance link, reads as a half sashay. A one-time sweep
+      writes a v41 roll away without a half sashay with a marker,
+      `guideStaysPut: true` (`rollAwayStaysPutMarker`), which no older build
+      writes and which never reaches a figure in memory, and decodes a
+      `false` without it as the default: that is how a roll away arriving
+      from a v40 device, by Device Sync, a backup, an archive or a dance link,
+      reads as a half sashay. A one-time sweep
       (`rollAwayPreV41HalfSashayRepairDoneKey`) rewrites the dances stored on
-      this device so, and rebuilds their derived index. A v41 stay-put roll
-      away synced to a v40 device shows there as a plain roll away and
-      reports its `where` as an unknown param; whether a v40 editor keeps
-      that `where` when it saves the figure was not checked, and if it drops
-      it the figure reads back on v41 as a half sashay.
+      this device so, and rebuilds their derived index. The marker is a key
+      of its own, not the presence of `where` (the maintainer's decision of
+      2026-12-12, on PR review): a v40 build saves a param it does not know
+      untouched (`param_types.dart`), so a v40 user who turns the flag off on
+      a v41 roll away that states a `where` (an ordinary roll away, there)
+      sends back `where` beside a `false` that has to read as a half sashay.
+      A v41 stay-put roll away synced to a v40 device shows there as a plain
+      roll away, reports the marker (and a stated `where`) as unknown params,
+      and keeps both when saved, so it reads back on v41 as stay put. One
+      edge is left: if a v40 user ticks the flag on such a figure and then
+      unticks it, the kept marker makes it read back as stay put, which is
+      what it was.
     - New `where` (`ParamKind.choice`: `across`, `along`, `diagonally`;
       default `unspecified`, decision 4). It is a `choice`, not a `direction`,
       because `diagonally` is not in `ParamVocab.directions`. The template is
@@ -2754,8 +2762,8 @@ If the amended change needs that pass to re-run, it needs a marker of its own.
       `who` (decision 3). ContraDB never produces `false` (decision 2): the adapter
       drops a `half_sashay` of false, and the dialect reads "with a half
       sashay" as the flag rather than a note.
-    - `compendium_rubric` reads the new default (and a `false` without
-      `where` as a half sashay, as the codec does) and `where` (which names
+    - `compendium_rubric` reads the new default (and a `false` without the
+      stay-put marker as a half sashay, as the codec does) and `where` (which names
       the direction of the trade, not which pair trades), and defers a
       stay-put roll away, whose end position it does not model (the
       implementer's call; the maintainer asked for the rubric to be updated
@@ -2764,8 +2772,8 @@ If the amended change needs that pass to re-run, it needs a marker of its own.
       the contra figure leaves it unstated (ECD's own default is no), carries
       `where`, and is declined for a stay-put roll away or a `diagonally`,
       which ECD's figure does not describe.
-    - **Older devices (v40)** do not know `where`: `validateFigure` reports
-      `unknown_param` for a figure that states one, and v40 displays a roll
+    - **Older devices (v40)** do not know `where` or the stay-put marker:
+      `validateFigure` reports `unknown_param` for a figure that holds one, and v40 displays a roll
       away without the half-sashay or stay-put clause, as it always did.
       (Read from the current code's validator and v40's renderer, which has
       no roll-away display line; not run on a v40 build.)

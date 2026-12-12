@@ -362,13 +362,27 @@ void main() {
       );
     });
 
-    test('a v41 stay-put roll away is written with its where', () {
-      final f = rollAway({'halfSashay': false});
-      final json = figureToJson(f);
-      expect(json['params'], containsPair('where', ParamVocab.unspecified));
-      final back = figureFromJson(json);
-      expect(back.params['halfSashay'], isFalse);
-      expect(renderer.render(back, larks), renderer.render(f, larks));
+    test('a v41 stay-put roll away is written with its marker', () {
+      for (final where in [null, 'along']) {
+        final f = rollAway({'halfSashay': false, 'where': ?where});
+        final json = figureToJson(f);
+        expect(json['params'], containsPair(rollAwayStaysPutMarker, true));
+        final back = figureFromJson(json);
+        expect(back, f, reason: 'the marker never reaches memory');
+        expect(renderer.render(back, larks), renderer.render(f, larks));
+      }
+      // Only a stay put carries it, whatever a figure in memory holds.
+      final stray = invalidTestFigure(
+        move: 'roll_away',
+        params: {'halfSashay': true, rollAwayStaysPutMarker: true},
+        reason: 'a stray marker in memory, which encoding must not write',
+      );
+      expect(
+        (figureToJson(stray)['params'] as Map).containsKey(
+          rollAwayStaysPutMarker,
+        ),
+        isFalse,
+      );
     });
 
     test('a roll away that states no where stores none, as v40 needs', () {
@@ -392,17 +406,32 @@ void main() {
     });
 
     test('a v40 peer turning the flag off reads back as the old default', () {
-      // A v41 half sashay, edited on v40 (where `false` is the ordinary
-      // roll away), comes back without `where` and decodes as a half sashay.
+      // A v41 half sashay, edited on v40 (where `false` is the ordinary roll
+      // away, and an unknown param such as `where` is saved untouched), comes
+      // back without the stay-put marker and decodes as a half sashay.
+      for (final where in [null, 'along', 'diagonally']) {
+        final v41 = figureToJson(
+          rollAway({
+            ...contraTaxonomy.entryParams('roll_away'),
+            'where': ?where,
+          }),
+        );
+        final edited = {
+          ...v41,
+          'params': {...(v41['params'] as Map), 'halfSashay': false},
+        };
+        final back = decodeFigures(jsonEncode([edited])).single;
+        expect(back.params.containsKey('halfSashay'), isFalse, reason: where);
+        expect(back.params['where'], where ?? isNull);
+      }
+    });
+
+    test('a v40 peer saving a v41 stay put untouched keeps it', () {
       final v41 = figureToJson(
-        rollAway(contraTaxonomy.entryParams('roll_away')),
+        rollAway({'halfSashay': false, 'where': 'along'}),
       );
-      final edited = {
-        ...v41,
-        'params': {...(v41['params'] as Map), 'halfSashay': false},
-      };
-      final back = decodeFigures(jsonEncode([edited])).single;
-      expect(back.params.containsKey('halfSashay'), isFalse);
+      final back = decodeFigures(jsonEncode([v41])).single;
+      expect(back.params['halfSashay'], isFalse);
     });
 
     test('inside a container too', () {
@@ -419,7 +448,7 @@ void main() {
       (((((v40.single as Map)['params'] as Map)['figures'] as List).last
                   as Map)['params']
               as Map)
-          .remove('where');
+          .remove(rollAwayStaysPutMarker);
       expect(hasPreV41RollAwayHalfSashay(v40), isTrue);
       expect(
         decodeFigures(

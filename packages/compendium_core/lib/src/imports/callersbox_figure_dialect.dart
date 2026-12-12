@@ -4627,13 +4627,7 @@ Map<String, Object?> _rollAwayAnnotationParams(
   final assignment = roleAssignments.single;
   final who = roller ?? match.params['who'];
   final staysPut = assignment.staysPut && who == assignment.nonRollingRole;
-  return {
-    'who': ?roller,
-    if (staysPut) 'halfSashay': false,
-    // As the codec writes a stay-put roll away (`figure_codec.dart`, #2736).
-    if (staysPut && !match.params.containsKey('where'))
-      'where': ParamVocab.unspecified,
-  };
+  return {'who': ?roller, if (staysPut) 'halfSashay': false};
 }
 
 /// The role a "Neighbor roll away (W roll R, M side-step L)" annotation names

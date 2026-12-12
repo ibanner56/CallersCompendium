@@ -107,7 +107,7 @@ Map<String, Object?> figureToJson(Figure figure) {
 /// holds in-memory [Figure] children which are each re-encoded via
 /// [figureToJson], so nested sub-figures use the exact same codec.
 Map<String, Object?> _paramsToJson(Figure figure) {
-  final params = _rollAwayWhereAsStored(figure.move, figure.params);
+  final params = _rollAwayAsStored(figure.move, figure.params);
   if (!figure.isContainer || params['figures'] is! List) return params;
   return {
     for (final entry in params.entries)
@@ -190,57 +190,73 @@ Figure _figureFromJson(Map<String, Object?> json, int depth) {
   );
 }
 
-/// The roll away param whose presence marks a v41 writer (#2736).
-const String rollAwayWhereParam = 'where';
-
-/// [params] of a figure of [move] with a roll away's `where` as it is
-/// stored (taxonomy v41, #2736).
+/// The key a v41 build writes beside a roll away's `halfSashay: false`, and
+/// only there (taxonomy v41, #2736): the guiding dancer stays put.
 ///
-/// A roll away without a half sashay is written with its `where`, which no
-/// build before v41 writes, so that decoding can tell it from the `false`
-/// those builds stored as the plain default ([_withoutPreV41HalfSashay]).
-/// Every other roll away leaves an unspecified `where` out: a build before
-/// v41 knows no `where` and its `validateFigure` rejects the key (dropping,
-/// among others, a synced shorthand that holds the figure), so it meets one
-/// only on a figure that states one or stays put.
-Map<String, Object?> _rollAwayWhereAsStored(
+/// It is not a taxonomy param. Encoding adds it and decoding removes it, so a
+/// figure in memory never holds it. It is how decoding tells a stay put from
+/// the `false` that builds before v41 stored as the plain default
+/// ([_withoutPreV41HalfSashay]), and it has to be a key of its own, written
+/// only with that `false`: a v40 build saves a param it does not know
+/// untouched, so a v40 user who turns the flag off on a v41 roll away (an
+/// ordinary roll away, there) sends back a `false` without it, whatever else
+/// the figure states.
+const String rollAwayStaysPutMarker = 'guideStaysPut';
+
+/// [params] of a figure of [move] as a roll away stores them (taxonomy v41,
+/// #2736): with [rollAwayStaysPutMarker] beside a `halfSashay: false`, and
+/// without an unspecified `where`. A build before v41 knows neither key and
+/// its `validateFigure` rejects both (dropping, among others, a synced
+/// shorthand that holds the figure), so it meets one only on a roll away that
+/// states a `where` or stays put.
+Map<String, Object?> _rollAwayAsStored(
   String move,
   Map<String, Object?> params,
 ) {
   if (move != 'roll_away') return params;
-  if (_isRollAwayWithoutWhere(move, params)) {
-    return {...params, rollAwayWhereParam: ParamVocab.unspecified};
-  }
-  if (params['halfSashay'] != false &&
-      params[rollAwayWhereParam] == ParamVocab.unspecified) {
-    return {...params}..remove(rollAwayWhereParam);
-  }
-  return params;
+  final staysPut = params['halfSashay'] == false;
+  final unstatedWhere = params['where'] == ParamVocab.unspecified;
+  final marked = params[rollAwayStaysPutMarker] == true;
+  if (staysPut == marked && !unstatedWhere) return params;
+  return {
+    for (final e in params.entries)
+      if (e.key != rollAwayStaysPutMarker &&
+          !(e.key == 'where' && unstatedWhere))
+        e.key: e.value,
+    if (staysPut) rollAwayStaysPutMarker: true,
+  };
 }
 
-bool _isRollAwayWithoutWhere(String move, Map<String, Object?> params) =>
+bool _isPreV41HalfSashay(String move, Map<String, Object?> params) =>
     move == 'roll_away' &&
     params['halfSashay'] == false &&
-    !params.containsKey(rollAwayWhereParam);
+    params[rollAwayStaysPutMarker] != true;
 
-/// [params] of a figure of [move], without a roll away's `halfSashay: false`
-/// when it has no `where` beside it (taxonomy v41, #2736, the maintainer's
-/// decision to read every roll away stored before v41 as a half sashay).
+/// [params] of a figure of [move], without [rollAwayStaysPutMarker], and
+/// without a roll away's `halfSashay: false` when the marker is not beside it
+/// (taxonomy v41, #2736, the maintainer's decision to read every roll away
+/// stored before v41 as a half sashay).
 ///
 /// Before v41 `false` was the flag's default and meant an ordinary roll away:
 /// the figure editor stored it on every roll away it created, and the
-/// ContraDB importer on every one it read. Since v41 it means the guiding
-/// dancer stays put, and a v41 build always writes `where` with it
-/// ([_paramsToJson]). A `false` without `where` was therefore written before
-/// v41, by this device or by an older one over Device Sync, a backup, an
-/// archive or a dance link, and decodes as the default, a half sashay.
-/// `DanceRepository`'s one-time sweep rewrites the dances stored here so.
+/// ContraDB importer on every one it read, and a v40 build still writes it so
+/// when its user turns the flag off. Since v41 it means the guiding dancer
+/// stays put, and a v41 build always writes the marker with it
+/// ([_rollAwayAsStored]). A `false` without the marker was therefore written
+/// by a build before v41, on this device or on another one over Device Sync,
+/// a backup, an archive or a dance link, and decodes as the default, a half
+/// sashay. `DanceRepository`'s one-time sweep rewrites the dances stored here
+/// so.
 Map<String, Object?> _withoutPreV41HalfSashay(
   String move,
   Map<String, Object?> params,
 ) {
-  if (!_isRollAwayWithoutWhere(move, params)) return params;
-  return {...params}..remove('halfSashay');
+  if (move != 'roll_away') return params;
+  final preV41 = _isPreV41HalfSashay(move, params);
+  if (!preV41 && !params.containsKey(rollAwayStaysPutMarker)) return params;
+  return {...params}
+    ..remove(rollAwayStaysPutMarker)
+    ..removeWhere((k, _) => preV41 && k == 'halfSashay');
 }
 
 /// Whether [raw], a decoded `figures_json` array, holds a roll away whose
@@ -253,7 +269,7 @@ bool hasPreV41RollAwayHalfSashay(Object? raw) {
     final move = entry['move'];
     final params = entry['params'];
     if (move is! String || params is! Map) continue;
-    if (_isRollAwayWithoutWhere(move, params.cast<String, Object?>())) {
+    if (_isPreV41HalfSashay(move, params.cast<String, Object?>())) {
       return true;
     }
     if (isContainerMove(move) &&

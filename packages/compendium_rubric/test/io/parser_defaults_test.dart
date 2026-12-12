@@ -229,7 +229,11 @@ void main() {
           'figures': [
             {
               'move': 'roll_away',
-              'params': {'halfSashay': false, 'where': 'diagonally'},
+              'params': {
+                'halfSashay': false,
+                'where': 'diagonally',
+                'guideStaysPut': true,
+              },
             },
           ],
         }),
@@ -238,11 +242,16 @@ void main() {
       final error = (result as Err<Object?, DanceParseError>).error;
       expect(error.deferred, isTrue);
       expect(error.path, endsWith('.halfSashay'));
-      // A false with no where was written before v41, when false was the
-      // plain default: it reads as a half sashay, as core's codec reads it.
+      // A false without the stay-put marker was written by a build before
+      // v41, when false was the plain default (a v40 build also keeps an
+      // unknown `where`): it reads as a half sashay, as core's codec reads it.
       expect(
         parseFigure('roll_away', {'halfSashay': false}),
         const RollAway(who: WhoSet.role1s),
+      );
+      expect(
+        parseFigure('roll_away', {'halfSashay': false, 'where': 'along'}),
+        const RollAway(who: WhoSet.role1s, where: 'along'),
       );
     });
 

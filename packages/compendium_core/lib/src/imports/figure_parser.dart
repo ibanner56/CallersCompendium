@@ -3296,9 +3296,7 @@ _Match? _rollAway(List<String> w) {
     {
       'who': ?who,
       'whom': ?whom,
-      // A stay-put roll away states its `where`, unspecified or not, as the
-      // codec writes it (`figure_codec.dart`, #2736).
-      'where': ?(where ?? (stayer != null ? ParamVocab.unspecified : null)),
+      'where': ?where,
       if (half) 'halfSashay': true,
       if (stayer != null) 'halfSashay': false,
     },
