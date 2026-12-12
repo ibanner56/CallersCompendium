@@ -559,10 +559,12 @@ void main() {
       // ring and lines of four are distinct formations from long lines, and
       // are never folded into `long_lines`: The Caller's Box front end reads
       // them as `forward_and_back` with that `formation` (taxonomy v39;
-      // `callersbox_survey_wordings_test.dart`). A formation no token holds
-      // stays custom.
-      'In lines of eight, go forward and back',
-      'In a line of two, go forward and back',
+      // `callersbox_survey_wordings_test.dart`). Since taxonomy v41 a shape
+      // no token holds is its `custom` formation, in the line's words
+      // (`In lines of eight`); a phrase that front end does not list stays
+      // custom.
+      'In a ring of 6, go forward and back',
+      'Partners go forward and back',
       // "Rory O'More" IS recognised now, but trailing structure (a second move)
       // or an out-of-domain dancer set forces custom:
       "Rory O'More and swing",

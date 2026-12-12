@@ -302,6 +302,10 @@ String figureParamKeyLabel(
   if (moveId == 'facing_star' && paramKey == 'who') {
     return l10n.figureParamFacingStarBackingUp;
   }
+  // A forward and back's `custom` formation, in the caller's words (#2808).
+  if (paramKey == forwardAndBackFormationTextParam) {
+    return l10n.figureParamFormationText;
+  }
   return humanizeToken(paramKey);
 }
 

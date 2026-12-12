@@ -701,11 +701,14 @@ void main() {
       });
     }
 
-    test('a balance, star or circle stays custom (#2808, #2809)', () {
-      // Not corpus wording.
-      _expectCustom('As couples, partner balance', 4);
-      _expectCustom('In lines of four, circle left 1');
-    });
+    test(
+      'a balance, star or circle stays custom (no param holds the shape; #2809)',
+      () {
+        // Not corpus wording.
+        _expectCustom('As couples, partner balance', 4);
+        _expectCustom('In lines of four, circle left 1');
+      },
+    );
 
     test('a move that takes a formation stays custom', () {
       // Not corpus wording: the prefix would contradict the move's own

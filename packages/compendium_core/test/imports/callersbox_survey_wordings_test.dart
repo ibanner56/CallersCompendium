@@ -100,21 +100,96 @@ void main() {
       expect(f.note, 'along the set');
     });
 
+    // Taxonomy v41 (#2808): a shape no token names, or a subject in place of
+    // a formation, is the `custom` formation in the line's own words.
+    for (final (line, words, goBack, note) in const [
+      (
+        'In lines of eight, go forward and back',
+        'in lines of eight',
+        true,
+        null,
+      ),
+      (
+        'In lines of five at sides, go forward and back',
+        'in lines of five at sides',
+        true,
+        null,
+      ),
+      (
+        'In lines of five at sides, go forward',
+        'in lines of five at sides',
+        false,
+        null,
+      ),
+      (
+        'In diagonal lines of four, go forward and back',
+        'in diagonal lines of four',
+        true,
+        null,
+      ),
+      (
+        'In other diagonal lines of four, go forward and back',
+        'in other diagonal lines of four',
+        true,
+        null,
+      ),
+      (
+        'In a double square, go forward and back',
+        'in a double square',
+        true,
+        null,
+      ),
+      ('In two big rings, go forward', 'in two big rings', false, null),
+      (
+        'In two concentric circles, go forward and back (facing center of circle)',
+        'in two concentric circles',
+        true,
+        'facing center of circle',
+      ),
+      ('In a line of two, go forward and back', 'in a line of two', true, null),
+      ('Ones go forward and back', 'ones', true, null),
+      // The scrub writes a role as its token, as custom text stores it.
+      ('Women go forward', 'role2s', false, null),
+      ('Men go forward and back', 'role1s', true, null),
+      (
+        'Top and bottom couple go forward and back (along the set)',
+        'top and bottom couple',
+        true,
+        'along the set',
+      ),
+      (
+        'Individually, go forward and back (role1s out and back; role2s in and back)',
+        'individually',
+        true,
+        'role1s out and back; role2s in and back',
+      ),
+      // Not corpus wording: a size no token names.
+      (
+        'In lines of seven, go forward and back',
+        'in lines of seven',
+        true,
+        null,
+      ),
+    ]) {
+      test('"$line" is a custom formation in its own words', () {
+        final f = _parse(line);
+        expect(f.move, 'forward_and_back');
+        expect(f.params['formation'], 'custom');
+        expect(f.params['formationText'], words);
+        expect(f.params['goBack'], goBack ? isNull : isFalse);
+        expect(f.note, note);
+        expect(contraTaxonomy.validateFigure(f), isEmpty);
+      });
+    }
+
     for (final line in const [
-      // No token for a line of two, or lines of eight.
-      'In a line of two, go forward and back',
-      'In a line of two, go forward',
-      'In lines of eight, go forward and back',
-      'In a double square, go forward and back',
       // Not corpus wording: a ring of an odd size is no set's ring.
       'In a ring of five, go forward and back',
       // Not corpus wording: the corpus writes a ring's size in words only.
       'In a ring of 6, go forward and back',
-      // Not corpus wording: a formation the map does not hold.
-      'In lines of seven, go forward and back',
-      // A subject, not a formation.
-      'Ones go forward and back',
-      'Individually, go forward and back (facing partner)',
+      // Not corpus wording: a phrase the custom formation does not list.
+      'Partners go forward and back',
+      'Balance and swing, go forward',
     ]) {
       test('"$line" stays custom', () => expect(_parse(line).isCustom, isTrue));
     }
