@@ -402,4 +402,19 @@ void main() {
       },
     );
   });
-}
+}      // Mutation caught: carrying a subjectless child's `who: unspecified`
+      // (#2789, ruling 2c) into `whom`, which admits no `unspecified`: the
+      // figure failed validation and read "drop off unspecified".
+      test('a subjectless star promenade child leaves whom unstated', () async {
+        final draft = await _importFigures([
+          '(6) Revolving door:',
+          '     (4) Star promenade 1/2 (WR)',
+          '     (2) Women allemande right 1/2',
+        ]);
+        final door = figuresOf(draft.dance).single;
+        expect(door.move, 'revolving_door');
+        expect(door.params.containsKey('whom'), isFalse);
+        expect(contraTaxonomy.validateFigure(door), isEmpty);
+      });
+
+

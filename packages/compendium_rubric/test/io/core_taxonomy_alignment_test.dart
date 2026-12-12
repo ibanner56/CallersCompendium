@@ -292,6 +292,9 @@ void main() {
           // The in-front pair of a mad robin is descriptive: the figure lands
           // the same whoever steps in front, so its default cannot mislead.
           if (id == 'mad_robin.who') continue;
+          // A star promenade's pick-up places no one at a half or whole turn
+          // (the default travel), and is deferred at a quarter (tested below).
+          if (id == 'star_promenade.who') continue;
           // A bare "form long wave" (v40) reads as before v40, when it stated
           // no `who`: the role1s default (agent's call, `dance_json.dart`).
           if (id == 'form_long_waves.who') continue;
@@ -345,6 +348,26 @@ void main() {
           'centerHand': 'right',
         }),
         const StarPromenade(who: WhoSet.partners, turn: 0.5),
+      );
+    });
+
+    // Mutation caught: deferring every unstated pick-up, which deferred a
+    // subjectless half star promenade (#2789 ruling 2c) that compiled before,
+    // though the pick-up places no one at a half or whole turn.
+    test('a star promenade with no pick-up is deferred only at a quarter', () {
+      expect(
+        buildFigure('star_promenade', const {
+          'who': 'unspecified',
+          'travel': 0.5,
+        }),
+        const StarPromenade(who: WhoSet.role1s, turn: 0.5),
+      );
+      expect(
+        buildFigure('star_promenade', const {
+          'who': 'unspecified',
+          'travel': 0.75,
+        }),
+        isNull,
       );
     });
 
