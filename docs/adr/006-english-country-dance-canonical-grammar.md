@@ -39,6 +39,14 @@ the Schiehallion reel and the cloverleaf hey. They can't be structured until
 ECDDB's maintainers say exactly what they are, so they are open questions
 (§9.8).
 
+### What changed when set shapes were ruled on (11 December 2026)
+
+The maintainer ruled which set shapes become destinations: a line of four
+facing up or down, a square, a diamond and a Becket arrangement (§9.7). A
+wavy line is a long or short wave, and every other shape is a note or a
+custom figure. Like the other rulings in §9.7, it is not implemented yet and
+is held for the same version bump.
+
 ### What changed when the assessment against English sources was ruled on (11 December 2026)
 
 The taxonomy was checked against the instructions in ECDDB. The maintainer
@@ -53,7 +61,8 @@ ruling with the issue that tracks it. They cover:
 - `crosses` and `casts` in a double figure eight;
 - head couples (tracked at the maintainer's request, not yet ruled on);
 - mirror figures;
-- a citation for Antony's Database.
+- a citation for Antony's Database;
+- set shapes as destinations (ruled on separately, above).
 
 None is implemented yet. The maintainer held the one-sided set for a
 version bump after the assessment; holding the other taxonomy changes for
@@ -719,7 +728,7 @@ movements*. They are not deleted from any source.
 | `changes` | Changes in a hey, chain or rights-and-lefts | a positive whole number |
 | `endFacing` | Which way dancers face at the end | `up`, `down`, `in`, `out`; values built from selectors, a `custom` fallback and a standalone facing step are decided (§9.7, [#2861](https://github.com/ibanner56/CallersCompendium/issues/2861)) |
 | `singleFile` | Single-file variant (yes/no) | |
-| `destination` | Where dancers end, when **stated** (§6.4) | The values in §6.4; a `custom` value and "place of" any selector are decided (§9.7, [#2860](https://github.com/ibanner56/CallersCompendium/issues/2860)) |
+| `destination` | Where dancers end, when **stated** (§6.4) | The values in §6.4; a `custom` value, "place of" any selector and four set shapes are decided (§9.7, [#2860](https://github.com/ibanner56/CallersCompendium/issues/2860)) |
 | `goBack` | The movement returns the way it came ("and back") (yes/no) | |
 | `distance` | A named distance travelled | `double`, `single`, `unspecified` (not for `forward_and_back`, which stores `double` when none is stated, §7.5) |
 | `formation` | The grouping a movement is danced in, where it varies | `linesOfThree`, `linesOfFour` |
@@ -854,8 +863,12 @@ already means the dancers end where the line began. It doesn't take
   the limit for now. Longer sets may extend it.
 - **"Back to" is display.** `place` is one value, whichever words the
   source used for it.
-- **Decided since (§9.7, [#2860](https://github.com/ibanner56/CallersCompendium/issues/2860)):** a `custom` value with free text, and
-  "place of" any selector.
+- **Decided since (§9.7, [#2860](https://github.com/ibanner56/CallersCompendium/issues/2860)):** a `custom` value with free text,
+  "place of" any selector, and four set shapes: a line of four facing up or
+  down, a square, a diamond and a Becket arrangement. A shape here is where
+  dancers end, not the formation the dance starts in (ADR-009), and not the
+  `formation` a movement is danced in (`linesOfFour` on `forward_and_back`,
+  §6.1).
 - **The list may grow.** It ships as it is, and values are added as
   testers find gaps (Q3). Adding a value doesn't break stored dances.
 
@@ -1603,6 +1616,7 @@ proposals; the rulings here are not.
 | **A set to one side only** ("set left", not left and right) gets its own value, apart from a set that starts on that side (`set`, §7.1). | The maintainer, 10 December | [#2850](https://github.com/ibanner56/CallersCompendium/issues/2850) |
 | **A `custom` destination:** a value of `destination` that opens a free-text field, which is cleared when another value is chosen. It is a fallback beside the standard values, not free text on every figure (§6.4). | The maintainer, 10 December | [#2860](https://github.com/ibanner56/CallersCompendium/issues/2860) |
 | **Destinations built from selectors:** "to the place of" any selector, not a value per relationship (§6.4). The names, and what happens to the existing per-relationship values, are open in the issue. | The maintainer, 10 December, approving the author's recommendation. A flat list was rejected because it needs a value for every relationship. | [#2860](https://github.com/ibanner56/CallersCompendium/issues/2860) |
+| **Set shapes as destinations:** only four shapes become destinations: a line of four, with an up or down facing; a square; a diamond; and a Becket arrangement (§6.4). A wavy line is `form_long_wave` or `form_short_wave` (§7.3). Every other shape, such as a triangle or a horseshoe, is a note on the figure or a custom figure, not a value. Open in the issue: how the line of four holds its facing, and how a square or Becket destination relates to the dance's starting formation (ADR-009) when a dance changes into one partway through. | The maintainer, 11 December. The author had proposed a wavy line as a value as well, and leaving square and Becket to formations; the maintainer chose otherwise. | [#2860](https://github.com/ibanner56/CallersCompendium/issues/2860) |
 | **End facing:** a structured list with a `custom` fallback, with values built from selectors ("facing first corner"). It is held on travelling movements, and also as a facing step of its own ("all face up") (§6.1). | The maintainer, 10 December. The list with a fallback is the maintainer's own; building it from selectors, and holding it on travelling movements and as a standalone step, approve the author's recommendations. | [#2861](https://github.com/ibanner56/CallersCompendium/issues/2861) |
 | **Mad Robin:** in ECD the standard figure has one couple moving while the other stands, so `mad_robin` needs a `double` flag like `figure_eight`'s (§7.2). | The maintainer, 10 December | [#2862](https://github.com/ibanner56/CallersCompendium/issues/2862) |
 | **Double figure eight:** the couple that starts by crossing and the couple that starts by casting are named `crosses` and `casts` (§7.4). | The maintainer, 10 December. The author had proposed reusing `who` and `whom`. | [#2863](https://github.com/ibanner56/CallersCompendium/issues/2863) |
