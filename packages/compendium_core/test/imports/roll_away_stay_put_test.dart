@@ -522,5 +522,29 @@ void main() {
       expect(await dances.searchText('roll away along'), ['a']);
       expect(await dances.searchText('roll away diagonally'), isEmpty);
     });
+
+    test(
+      'a half sashay search finds a roll away that leaves the flag out',
+      () async {
+        // The index stores only what a figure states; a roll away that leaves
+        // `halfSashay` out means the default, a half sashay.
+        await dances.create(dance('a', const {}));
+        await dances.create(dance('bb', {'halfSashay': true}));
+        await dances.create(dance('ccc', {'halfSashay': false}));
+        Future<List<String>> find(bool flag) async => (await dances.search(
+          FigureFilter(FigureLeaf('roll_away', params: {'halfSashay': flag})),
+        ))..sort();
+        expect(await find(true), ['a', 'bb']);
+        expect(await find(false), ['ccc']);
+        expect(
+          await dances.search(
+            FigureFilter(
+              FigureNot(FigureLeaf('roll_away', params: {'halfSashay': true})),
+            ),
+          ),
+          ['ccc'],
+        );
+      },
+    );
   });
 }
