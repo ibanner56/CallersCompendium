@@ -126,10 +126,12 @@ void main() {
   });
 
   group('a balance in a shape never folds into the next figure', () {
-    test('before a swing', () async {
+    test('before a swing by the same dancers', () async {
+      // Not corpus wording: a swing by everyone would take a balance by
+      // everyone, were it not in a shape.
       final figures = await _figuresFor([
         '(4) Balance diamond',
-        '(12) Neighbor swing',
+        '(12) Everyone swing',
       ]);
       expect(figures.map((f) => f.move), ['balance', 'swing']);
       expect(figures.first.params['formation'], 'diamond');
