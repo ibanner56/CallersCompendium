@@ -441,6 +441,17 @@ void main() {
         'destinationText': "jane's place",
         'beats': 8,
       });
+      for (final line in [
+        '1s cross to the middle place',
+        '1s cross into the middle place',
+      ]) {
+        expect(_read(line).params, {
+          'who': ['ones'],
+          'destination': 'custom',
+          'destinationText': 'the middle place',
+          'beats': 8,
+        }, reason: line);
+      }
       expect(_read('1s cross finishing in the middle place').params, {
         'who': ['ones'],
         'destination': 'custom',

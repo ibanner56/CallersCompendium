@@ -744,6 +744,9 @@ final Map<String, String> _destinationPhrases = {
       '$lead $place': value,
 };
 
+/// The words that end a place a line names (`to the middle place`).
+const Set<String> _placeNouns = {'place', 'places', 'position', 'positions'};
+
 /// The set shapes a movement may end in (ADR-006 §6.4, ECD v2): only these
 /// four, by the maintainer's ruling of 11 December 2026.
 const Map<String, String> _shapePhrases = {
@@ -2615,7 +2618,7 @@ class _Reader {
     for (var i = from; i < from + 6 && i < tokens.length; i++) {
       final word = tokens[i];
       if (_boundaryWords.contains(word) || _isBreak(word)) return null;
-      if (const {'place', 'places', 'position', 'positions'}.contains(word)) {
+      if (_placeNouns.contains(word)) {
         return i > from ? i : null;
       }
     }
@@ -2906,7 +2909,11 @@ class _Reader {
 
   bool takeWhere(_Bag bag) {
     final hit = phraseAt(pos, _wherePhrases);
-    if (hit == null || !bag.put('where', hit.$1)) return false;
+    if (hit == null) return false;
+    // `to the middle place`: a place the line names, which [takeCustomPlace]
+    // keeps as its words (ECD v2), not the direction `to the middle`.
+    if (_placeNouns.contains(at(pos + hit.$2))) return false;
+    if (!bag.put('where', hit.$1)) return false;
     pos += hit.$2;
     return true;
   }

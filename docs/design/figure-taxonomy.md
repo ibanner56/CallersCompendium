@@ -2931,8 +2931,11 @@ instead, which the gate cannot see.
       or `custom` that states no dancers or words reads as nothing.
     - The line reader reads "to {selector}'s place", the four shapes after
       `into`, `to`, `ending in` or `finishing in`, and keeps any other "to ...
-      place" or "... position" it can't name as `custom` words, unless they
-      open with a movement or a facing ("to change places"). Its words are
+      place" or "... position" it can't name as `custom` words ("to the
+      middle place"), unless they open with a movement or a facing ("to change
+      places") or hold a side or a count, which read as before ("to the left
+      three places" is a side and a count of places). Those words are tried
+      only after every other reading of the step. Its words are
       lowercase, as the reader sees them. A line it
       left unread before can now be read.
     - **Keys.** `figureCanonicalKey` drops both params unless their value reads
