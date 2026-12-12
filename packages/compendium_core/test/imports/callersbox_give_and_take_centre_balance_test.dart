@@ -80,6 +80,14 @@ void main() {
           await _figuresFor(['(4) Men go forward', '(4) Men fall back']),
           'role1s',
         );
+
+        // A forward line with a note says more than the fold reads.
+        final noted = await _figuresFor([
+          '(4) Men go forward (toward partner)',
+          '(4) Men bring back partner',
+        ]);
+        expect(noted.map((f) => f.move), ['forward_and_back', 'custom']);
+        expect(noted.first.note, 'toward partner');
       },
     );
   });

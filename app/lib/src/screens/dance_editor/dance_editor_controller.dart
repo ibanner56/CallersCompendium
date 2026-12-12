@@ -156,6 +156,12 @@ class DanceEditorController extends ChangeNotifier {
           !isUserFigureDraft(draft)) {
         draft.params['text'] = _renderNote(text);
       }
+      // A forward and back's `custom` words (#2808) are stored canonical the
+      // same way, so their role words show in the active dialect.
+      final words = draft.params[forwardAndBackFormationTextParam];
+      if (words is String && words.isNotEmpty) {
+        draft.params[forwardAndBackFormationTextParam] = _renderNote(words);
+      }
       // A group's title is saved through the same chokepoint as a note, so it
       // is shown back in the active dialect the same way.
       if (draft.isContainerDraft && draft.containerTitle.isNotEmpty) {
@@ -189,6 +195,10 @@ class DanceEditorController extends ChangeNotifier {
             text.isNotEmpty &&
             !isUserFigureDraft(draft)) {
           draft.params['text'] = convert(text);
+        }
+        final words = draft.params[forwardAndBackFormationTextParam];
+        if (words is String && words.isNotEmpty) {
+          draft.params[forwardAndBackFormationTextParam] = convert(words);
         }
         if (draft.isContainerDraft && draft.containerTitle.isNotEmpty) {
           draft.containerTitle = convert(draft.containerTitle);
@@ -856,6 +866,8 @@ class DanceEditorController extends ChangeNotifier {
       final y = b[i];
       if (x.note != y.note ||
           x.params['text'] != y.params['text'] ||
+          x.params[forwardAndBackFormationTextParam] !=
+              y.params[forwardAndBackFormationTextParam] ||
           x.params[containerTitleKey] != y.params[containerTitleKey]) {
         return false;
       }

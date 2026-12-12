@@ -2724,17 +2724,30 @@ If the amended change needs that pass to re-run, it needs a marker of its own.
     only while stated, so every figure that could be stored before v41 keeps
     both keys and no signature version bump is owed.
   - **Editor.** The words field shows only while the formation is `custom`,
-    labelled "formation or dancers". A per-move default in Settings offers
+    labelled "formation or dancers". A `custom` formation entered new must
+    state words before the dance saves: `unstatedRequiredParams` lists
+    `formationText` while they are missing, as it lists a pass's `who`, since
+    with none the line is the bare move, which reads back as long lines. The
+    words are figure text: the editor shows them, and Save stores them,
+    through the same dialect chokepoint as a custom figure's text, so `robins`
+    is stored as `role2s`. A per-move default in Settings offers
     neither `custom` nor the words (a default would seed a formation with no
     words), as it offers neither `other` nor an amount. A figure of the
     user's own may still bind `custom` from an argument; with no words bound
     beside it, it shows as the bare move.
-  - **Reading.** Typed free text reads one to six plain words before
-    `forward & back` or `forward and back` as a `custom` formation, unless the
-    words read as a figure themselves (`slice left`); a listed formation
-    typed with a digit or without its `in` (`lines of 4`, `lines at sides`) is
-    that formation. Not before `forward` alone, which ends too many other
-    lines. The Caller's Box front end is in `imports.md`.
+  - **Reading.** Typed free text reads a shape or a group of dancers before
+    `forward & back` or `forward and back` as a `custom` formation: lines of
+    a size, diagonal lines, a double square, two rings, a ring of a size, a
+    numbered couple, a role, top and bottom couples, or `individually`. Other
+    words stay custom text (`partners rock forward and back`). A listed
+    formation typed with a digit or without its `in` (`lines of 4`, `lines at
+    sides`) is that formation. Not before `forward` alone, which ends too
+    many other lines. Dance Organiser's importer reads its sentences through
+    the same entry, so it reads them too. A typed `ring of six` is the
+    `custom` formation, while the Caller's Box's `In a ring of six` keeps
+    `inARing` with its note: two forms of one shape, the agent's call (the
+    import keeps its searchable formation; the typed line has no note to keep
+    the size in). The Caller's Box front end is in `imports.md`.
   - Migration: none, and no rebuild. A sized ring imported before v41
     (`inARing`, noted `ring of six`) is left as it is. **Older devices (v40)**
     do not know `custom` or `formationText`: `validateFigure` reports
@@ -2744,7 +2757,12 @@ If the amended change needs that pass to re-run, it needs a marker of its own.
     Its figure editor replaces a value it does not know with the param's
     default when the figure is opened (read in the current code, not run on a
     v40 build), so editing it there makes it long lines and leaves the words
-    behind, unread, as with v40's new dancer tokens.
+    behind, unread, as with v40's new dancer tokens. A v40 device also drops
+    a synced shorthand whose figure is such a forward and back:
+    `ShorthandMappings.decode` refuses a mapping whose figure fails
+    `validateFigure` (read in the current code), the hazard v39 avoided for
+    a long lines by never storing its pinned `formation`; a `custom` formation
+    cannot avoid it, as its words are what it says.
 
 ### ECD taxonomy versions
 

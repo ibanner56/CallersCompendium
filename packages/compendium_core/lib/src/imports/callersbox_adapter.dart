@@ -2294,9 +2294,9 @@ class CallersBoxAdapter implements SourceAdapter {
   ///
   /// Both lines must say exactly that, with the same role on both, so a `Men
   /// go forward` that ends otherwise stays as it was. The second line is
-  /// custom; the first is a forward and back by that role going forward only
-  /// (taxonomy v41 reads it as the `custom` formation `role1s`), or custom
-  /// text saying so.
+  /// custom; the first is a forward and back by that role going forward only,
+  /// with no note (taxonomy v41 reads it as the `custom` formation `role1s`),
+  /// or custom text saying so.
   static Figure? _foldGoForwardIntoGiveAndTake(Figure forward, Figure back) {
     if (!back.isCustom) return null;
     final role = _goForwardRole(forward);
@@ -2320,7 +2320,11 @@ class CallersBoxAdapter implements SourceAdapter {
     if (f.isCustom) {
       return _goForwardRe.firstMatch(_customText(f))?[1]!.toLowerCase();
     }
-    if (f.move != 'forward_and_back' || f.params['goBack'] != false) {
+    // A note (`with two-step`, `(…)`) says more than the custom text the
+    // fold read before v41 accepted.
+    if (f.move != 'forward_and_back' ||
+        f.params['goBack'] != false ||
+        f.note != null) {
       return null;
     }
     final words = statedFormationText(f.params)?.toLowerCase();

@@ -10344,7 +10344,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get figureParamFacingStarBackingUp => '後退する人';
 
   @override
-  String get figureParamFormationText => '隊形またはダンサー';
+  String get figureParamFormationText => 'フォーメーションまたはダンサー';
 
   @override
   String get danceEditorParamChooseValue => '値を選択';

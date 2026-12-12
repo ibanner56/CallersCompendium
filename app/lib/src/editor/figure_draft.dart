@@ -742,9 +742,10 @@ class FigureDraft {
     );
   }
 
-  /// Copy of [params] for persistence. A custom figure's `params['text']` is
-  /// figure-like (one line beside structured figures), so it goes through the
-  /// same [canonicalizeNote] chokepoint as [note], unlike the dance-level prose
+  /// Copy of [params] for persistence. A custom figure's `params['text']`,
+  /// and a forward and back's `custom` words (#2808), are figure-like (one
+  /// line beside structured figures), so they go through the same
+  /// [canonicalizeNote] chokepoint as [note], unlike the dance-level prose
   /// fields, which stay verbatim (#613). Re-saving already-canonical text is
   /// idempotent (DIA-02).
   Map<String, Object?> _canonicalParams(
@@ -763,6 +764,13 @@ class FigureDraft {
       if (text.isNotEmpty) {
         copy['text'] = canonicalizeNote(text);
       }
+    }
+    // A forward and back's `custom` words (#2808) are one line of figure text
+    // too, stored with their role words canonical (`robins` as `role2s`), as
+    // an import and a typed line store them.
+    final words = copy[forwardAndBackFormationTextParam];
+    if (words is String && words.isNotEmpty) {
+      copy[forwardAndBackFormationTextParam] = canonicalizeNote(words);
     }
     return copy;
   }

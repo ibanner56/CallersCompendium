@@ -1575,8 +1575,10 @@ Who decided each reading:
   of four`, `In a two-faced line`, `In (a|two) big ring(s)`, `In a ring (of
   n)`, `As couples`, `As a couple`, `As twosomes`, `As threesomes` and `As
   long lines`, each before a comma *(agent's call)*. A balance, a balance the
-  ring, a star and a circle keep the line custom until #2808 and #2809 decide
-  them *(agent's call)*. `In a line of four, go down the hall` already read
+  ring, a star and a circle keep the line custom: no param holds their shape
+  with a group, #2809 is open for a balance's, and a star's or circle's has
+  no issue (#2808 gave only forward and back a `custom` formation, taxonomy
+  v41) *(agent's call)*. `In a line of four, go down the hall` already read
   before batch D, without its prefix, which the maintainer confirmed on
   2026-12-11: "Just drop the 'In a line of four' - it's understood and
   standard for contra dance". The other hall prefixes (`In a line of two`,

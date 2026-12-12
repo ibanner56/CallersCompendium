@@ -2458,9 +2458,10 @@ final RegExp _wordFollowsRe = RegExp(r'^\s+[A-Za-z]');
 /// them, and `In columns across the hall, grand right and left` keeps its own
 /// reading)*. A move that takes a `formation` (forward and back) is left to
 /// [_tcbGroupForwardAndBack], and so are [_formationPrefixHeldMoves], whose
-/// shape is waiting on a taxonomy change (#2808 for a star or circle, #2809
-/// for a balance) *(agent's call: noting the shape there would settle what
-/// those issues are open to decide)*.
+/// shape with a group no param holds: #2809 is open for a balance's; a star's
+/// or circle's has no issue, since #2808 (taxonomy v41) gave only forward and
+/// back a `custom` formation *(agent's call: noting the shape there would
+/// settle what a taxonomy change is open to decide)*.
 FigureMatch? _tcbFormationPrefix(String scrubbed) {
   if (_qualifierNotesOff) return null;
   final m = _formationPrefixRe.firstMatch(scrubbed.trim());
@@ -2494,8 +2495,8 @@ final RegExp _formationPrefixRe = RegExp(
   caseSensitive: false,
 );
 
-/// Moves [_tcbFormationPrefix] leaves alone: their shape with a group is
-/// waiting on a taxonomy change (#2808, #2809).
+/// Moves [_tcbFormationPrefix] leaves alone: no param holds their shape with
+/// a group (#2809 is open for a balance's; a star's or circle's has no issue).
 const Set<String> _formationPrefixHeldMoves = {
   'balance',
   'balance_the_ring',
@@ -2719,8 +2720,8 @@ const Map<String, String> _tcbForwardAndBackFormations = {
 /// the size as written. Only an even count of four to twelve dancers, in
 /// words, is a size: the corpus never writes one in digits, and
 /// [_tcbGroupForwardAndBackRe]'s phrase is words of letters (each may be
-/// quoted, as `"cozy"`), so `In a ring of 6`
-/// stays custom.
+/// quoted, as `"cozy"`; only the first may end in a role's digit), so `In a
+/// ring of 6` stays custom.
 final RegExp _tcbSizedRingRe = RegExp(
   r'^in a (?:big )?ring of (four|six|eight|ten|twelve)$',
 );

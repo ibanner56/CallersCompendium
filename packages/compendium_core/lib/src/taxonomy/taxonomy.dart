@@ -253,13 +253,22 @@ class Taxonomy {
   /// The [ParamSpec.requiredOnEntry] params [figure] leaves unstated, in the
   /// move's param order: those its effective value holds as
   /// [ParamVocab.unspecified]. Empty for an unknown move.
+  ///
+  /// A forward and back's [forwardAndBackFormationTextParam] is one too while
+  /// its formation is `custom` and it states no words (taxonomy v41, #2808):
+  /// with none it would show as the bare move, which reads as long lines, so a
+  /// `custom` formation entered new is not saved without them, as a fraction
+  /// of `other` is never stored without its amount.
   List<String> unstatedRequiredParams(Figure figure) {
     final def = resolve(figure.move);
     if (def == null) return const [];
     final effective = effectiveParams(figure);
     return [
       for (final MapEntry(:key, :value) in def.params.entries)
-        if (value.requiredOnEntry && effective[key] == ParamVocab.unspecified)
+        if (value.requiredOnEntry && effective[key] == ParamVocab.unspecified ||
+            key == forwardAndBackFormationTextParam &&
+                effective['formation'] == forwardAndBackCustomFormation &&
+                statedFormationText(effective) == null)
           key,
     ];
   }

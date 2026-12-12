@@ -111,7 +111,7 @@ const Map<String, FigureDefinition> contraFigureDefinitions = {
     definition:
         'Dancers in a named formation walk forward together toward the center or the facing dancers, then back to place.',
     description:
-        'The figure names the formation: long lines, lines of three to six, squares, couples, head or side couples, a ring, or lines at the heads or sides. Any other formation, or the dancers who go on their own (the ones, the robins), is written in words. Forward and back usually takes 8 beats, 4 in and 4 out; a figure that goes forward only takes 4.',
+        'The figure names the formation: long lines, lines of three to six, squares, couples, head or side couples, a ring, or lines at the heads or sides. Any other formation, or the dancers who go on their own (the ones, or the role2s), is written in words. Forward and back usually takes 8 beats, 4 in and 4 out; a figure that goes forward only takes 4.',
   ),
   // TCB "Long lines, go forward and back".
   'long_lines': FigureDefinition(

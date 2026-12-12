@@ -330,6 +330,21 @@ void main() {
       expect(params['formation'], 'custom');
     });
 
+    test('must be stated on a custom formation entered new', () {
+      List<String> missing(Map<String, Object?> params) =>
+          tax.unstatedRequiredParams(fab(params));
+      expect(missing({'formation': 'custom'}), ['formationText']);
+      expect(missing({'formation': 'custom', 'formationText': ' '}), [
+        'formationText',
+      ]);
+      expect(
+        missing({'formation': 'custom', 'formationText': 'ones'}),
+        isEmpty,
+      );
+      expect(missing({'formation': 'linesOfThree'}), isEmpty);
+      expect(tax.unstatedRequiredParams(Figure(move: 'long_lines')), isEmpty);
+    });
+
     test('are not seeded when the move is picked', () {
       expect(
         tax.entryParams('forward_and_back'),
@@ -512,12 +527,29 @@ void main() {
     });
 
     test('a formation it does not offer is a custom formation', () {
-      // v41 (#2808): the words before the move, as typed.
+      // v41 (#2808): the words before the move, as typed but for the first
+      // letter, which the app shows lowercased as it shows a formation.
       final f = read('Lines of Seven forward & back');
       expect(f.move, 'forward_and_back');
       expect(f.params, {
         'formation': 'custom',
-        'formationText': 'Lines of Seven',
+        'formationText': 'lines of Seven',
+      });
+      // A dialect's role word is stored as its token, as custom text is.
+      expect(
+        parseFreeTextFigureEntry(
+          'robins forward & back',
+          dialect: Dialect.presets.firstWhere((d) => d.name == 'Larks/Robins'),
+        ).single.params,
+        {'formation': 'custom', 'formationText': 'role2s'},
+      );
+      // A listed formation typed with a digit, or without its `in`.
+      expect(read('Lines of 4 forward and back').params, {
+        'formation': 'linesOfFour',
+      });
+      expect(read('lines at sides go forward').params, {
+        'formation': 'inLinesAtSides',
+        'goBack': false,
       });
       expect(read('(8) ones forward and back.').params, {
         'formation': 'custom',
@@ -535,6 +567,17 @@ void main() {
 
     test('a line that is not one stays custom', () {
       expect(read('in squares backward').isCustom, isTrue);
+      // Words that name no shape or group of dancers.
+      for (final line in [
+        'partners rock forward and back',
+        'then forward and back',
+        'everyone step forward and back',
+        'lines forward and back',
+        'all go forward and back',
+        '(8) slice left, forward and back',
+      ]) {
+        expect(read(line).isCustom, isTrue, reason: line);
+      }
       // `forward` alone ends too many other lines.
       expect(read('ones walk forward').isCustom, isTrue);
       expect(read('lines of seven forward').isCustom, isTrue);

@@ -1123,8 +1123,9 @@ final RegExp _closingStop = RegExp(r'\s*[.!]$');
 /// A forward and back as the app displays one (taxonomy v39): a formation's
 /// words, then `forward & back` (or `forward and back`, or [dialect]'s name
 /// for the move), or `forward` alone when the dancers do not come back. Read
-/// only here, so imports' grammar is unchanged: no source writes these
-/// formations in the display's words. The Caller's Box writes them its own
+/// only by the free-text entry, so the shared import grammar is unchanged (an
+/// importer that reads its lines as typed text, as Dance Organiser's does,
+/// reads them too). The Caller's Box writes them its own
 /// way (`In lines of three, go forward and back`), which its front end reads
 /// (`_tcbGroupForwardAndBack`), and long lines going forward and back the
 /// shared grammar already reads. The figure is returned under the id it would be stored with, so a
@@ -1133,11 +1134,14 @@ final RegExp _closingStop = RegExp(r'\s*[.!]$');
 /// Words that name no listed formation, before `forward & back` or `forward
 /// and back` (or [dialect]'s name), are a `custom` formation in those words
 /// (taxonomy v41, #2808), as the display writes one: `lines of eight forward
-/// & back`, `ones forward and back`. Only plain words ([_customFormationWords])
-/// are taken, and not before `forward` alone, which ends too many lines that
-/// are not a forward and back (`ones walk forward`): there, as before, such a
-/// line stays custom text. This reader runs only once every other reading of
-/// the line has missed, so a line any of them reads keeps that reading.
+/// & back`, `ones forward and back`. Only a shape or a group of dancers
+/// [_customFormationShape] names is taken, so `partners rock forward and
+/// back` and `then forward and back` stay custom text; and not before
+/// `forward` alone, which ends too many lines that are not a forward and back.
+/// The words are stored as read, role words as their tokens (the caller reads
+/// the dialect's role words first), with the first letter lowercased as the
+/// app shows a formation. Every reading before this one in
+/// [parseFreeTextFigureEntry] has missed the line by the time it runs.
 Figure? _displayedForwardAndBack(
   String text,
   int beats,
@@ -1211,14 +1215,13 @@ Figure? _displayedForwardAndBack(
         if (beats > 0) 'beats': beats,
       });
     }
-    if (!goBack ||
-        !_customFormationWords.hasMatch(words) ||
-        _readsAsFigure(words, taxonomy, dialect)) {
+    if (!goBack || !_customFormationShape.hasMatch(words.toLowerCase())) {
       continue;
     }
     return stored({
       'formation': forwardAndBackCustomFormation,
-      forwardAndBackFormationTextParam: words,
+      forwardAndBackFormationTextParam:
+          '${words[0].toLowerCase()}${words.substring(1)}',
       if (beats > 0) 'beats': beats,
     });
   }
@@ -1228,21 +1231,8 @@ Figure? _displayedForwardAndBack(
 /// `go` between the words and `forward`, which the verb owns, with the comma
 /// the Caller's Box writes before it (`In lines of eight, go forward`). A
 /// comma with no `go` stays, so `Slice left, forward and back` has no words
-/// [_customFormationWords] takes.
+/// [_customFormationShape] takes.
 final RegExp _trailingGo = RegExp(r',?\s+go$', caseSensitive: false);
-
-/// Whether [words] read as a figure of their own (`slice left`, `mad robin`):
-/// then the line is that figure and a forward and back, not a forward and back
-/// in a formation of those words.
-bool _readsAsFigure(String words, Taxonomy taxonomy, Dialect? dialect) =>
-    parseFigureLinesFanOut(words, taxonomy: taxonomy).any((f) => !f.isCustom) ||
-    figureFromTypedName(
-          words,
-          beats: 0,
-          taxonomy: taxonomy,
-          dialect: dialect,
-        ) !=
-        null;
 
 /// The listed formation [words] name when a count is written as a digit
 /// (`lines of 4`) or the display's leading `in` is left out or added (`lines
@@ -1272,13 +1262,25 @@ String? _listedFormationAsTyped(
   return null;
 }
 
-/// The words [_displayedForwardAndBack] takes as a `custom` formation: one to
-/// six words of letters and digits (an apostrophe, hyphen or quote within),
-/// so a line with a clause before its forward and back (`circle left, forward
-/// and back`) is not one.
-final RegExp _customFormationWords = RegExp(
-  r"""^[\p{L}\p{N}"'’-]+(?: [\p{L}\p{N}"'’-]+){0,5}$""",
-  unicode: true,
+/// The words [_displayedForwardAndBack] takes as a `custom` formation,
+/// lowercased: lines of a size (`lines of eight`, `a line of 2`, `diagonal
+/// lines of four`, `lines of five at sides`), a double square, two rings or
+/// circles, a ring of a size, or a group of dancers with no formation (a
+/// numbered couple, a role token, `top and bottom couples`, `individually`),
+/// each with or without a leading `in` or `the`. The shapes are the ones the
+/// Caller's Box writes (`_tcbCustomFormationRe`), and the groups the ones a
+/// forward and back is called for.
+final RegExp _customFormationShape = RegExp(
+  r'^(?:in )?(?:the )?(?:'
+  r'(?:a |other |two )?(?:diagonal )?lines? of '
+  r'(?:two|three|four|five|six|seven|eight|[2-8])(?: at (?:sides|heads))?'
+  r'|(?:a )?double squares?'
+  r'|two (?:big |concentric )?(?:rings|circles)'
+  r'|(?:a )?(?:big )?(?:ring|circle) of (?:four|six|eight|ten|twelve|\d{1,2})'
+  r'|ones|twos|threes|fours|role1s|role2s'
+  r'|top and bottom couples?'
+  r'|individually'
+  r')$',
 );
 
 /// A courtesy turn naming `whom` as the app displays one (#2121), read only

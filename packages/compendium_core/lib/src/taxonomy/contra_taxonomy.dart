@@ -144,7 +144,7 @@ const _heyMeetTargetChoices = [
 /// `custom` (v41, #2808) is any other formation, or any other dancers, named
 /// in words: the words are its sibling [forwardAndBackFormationTextParam],
 /// shown in the formation's place. It stands for every shape the list does
-/// not name (lines of eight, a ring of six, "Role2s go forward and back"), so
+/// not name (lines of eight, two rings, "Ones go forward and back"), so
 /// none of them needs a token of its own.
 const List<String> forwardAndBackFormations = [
   'longLines',

@@ -325,7 +325,7 @@ const String roryTwoPlacesParam = 'twoPlaces';
 const String forwardAndBackCustomFormation = 'custom';
 
 /// The sibling param of `forward_and_back.formation` that holds a `custom`
-/// formation's words (taxonomy v41, #2808): `lines of eight`, `ring of six`,
+/// formation's words (taxonomy v41, #2808): `lines of eight`, `two rings`,
 /// `role2s`. A [ParamKind.text] read **only** while the formation is
 /// [forwardAndBackCustomFormation], and stored only while it holds words, as
 /// [fractionAmountParam] is stored only beside an `other` fraction: changing
@@ -349,8 +349,9 @@ String? statedFormationText(Map<String, Object?> params) {
 /// Whether a choice field of the param [key] with no text field beside it
 /// offers [choice] when its value is [current]: every choice but a
 /// forward and back's `custom` formation (#2808), which would be stored with
-/// no words. Such fields are those [offersFractionChoice] names: a figure of
-/// the user's own and a per-move default in Settings. One already chosen is
+/// no words. The field is a per-move default in Settings, which seeds no
+/// words. A figure of the user's own still offers `custom`, since its
+/// template or another argument can supply the words. One already chosen is
 /// still offered, so it is shown rather than hidden.
 bool offersFormationChoice(String key, String choice, Object? current) =>
     key != 'formation' ||
