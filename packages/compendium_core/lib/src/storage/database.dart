@@ -374,6 +374,18 @@ const String callersBoxRollAwayRoleRepairDoneKey =
 const String starPromenadeCenterNoteMigrationDoneKey =
     '__star_promenade_center_note_migration_done__';
 
+/// Settings key for the one-time rewrite of `roll_away` figures stored before
+/// contra taxonomy v41 with `halfSashay: false` (#2736).
+///
+/// Before v41 that was the flag's default, written on every roll away the
+/// figure editor created and every one ContraDB imported; since v41 it means
+/// the guiding dancer stays put. Decoding already reads such a figure as a
+/// half sashay (`figure_codec.dart`); the sweep drops the stored `false` so the
+/// bytes and the derived index agree with that reading. The marker is written
+/// after the source rewrite and derived-index rebuild succeed.
+const String rollAwayPreV41HalfSashayRepairDoneKey =
+    '__roll_away_pre_v41_half_sashay_repair_done__';
+
 /// Settings marker containing the shareable-text normalization algorithm and
 /// exact scope that has been backfilled successfully.
 const String shareableTextNormalisationScopeKey =

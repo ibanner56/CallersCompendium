@@ -107,6 +107,7 @@ void main() {
       squareTaxonomyCanonicalRebuildDoneKey,
       callersBoxRollAwayRoleRepairDoneKey,
       starPromenadeCenterNoteMigrationDoneKey,
+      rollAwayPreV41HalfSashayRepairDoneKey,
       normalisationDerivedIndexRepairDoneKey,
       customFieldIndexRepairDoneKey,
       customNumberIndexRepairDoneKey,

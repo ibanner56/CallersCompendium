@@ -614,6 +614,7 @@ final Map<String, DataClassification> settingsClassifications = {
   // *this* database's rows, which a restore onto another install would make
   // false; its value is `"done"`.
   '__star_promenade_center_note_migration_done__': _installState,
+  '__roll_away_pre_v41_half_sashay_repair_done__': _installState,
   '__normalisation_derived_index_repair_done__': _installState,
   // Added with its pass (maintainer decision search-index (a), 2026-10-29).
   // Like its siblings it says the pass ran over *this* database's index, which

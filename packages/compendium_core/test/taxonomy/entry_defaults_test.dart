@@ -39,11 +39,13 @@ void main() {
           ..remove(fractionAmountParam) // seeded only with `other` (#2120)
           ..remove(figure8DoubleParam) // stored only while true
           ..remove(roryTwoPlacesParam) // stored only while stated (v40)
-          // stored only while stated (v41)
+          // A star promenade's center params, stored only while stated (v41).
           ..removeWhere(
             (k, _) =>
                 id == 'star_promenade' && starPromenadeCenterParams.contains(k),
-          ),
+          )
+          // A roll away's where, stored only while stated (v41, #2736).
+          ..removeWhere((k, _) => id == 'roll_away' && k == 'where'),
         reason:
             '$id: entry params should be its defaults plus '
             '${overrides.isEmpty ? 'nothing' : overrides}',

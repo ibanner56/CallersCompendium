@@ -2197,28 +2197,34 @@ FigureMatch? _giveAndTakeWith(
   return null;
 }
 
-/// roll away (generic renderer): `<who> roll away <whom> [half sashay]`. Any
-/// half-sashay detail is preserved verbatim as the note rather than guessed.
+/// roll away (generic renderer): `<who> roll away <whom>`, then "with a half
+/// sashay" as ContraDB's libfigure (param.js) writes the flag. The phrase
+/// sets `halfSashay`; its absence sets nothing, so the roll away keeps the
+/// taxonomy's default, a half sashay. ContraDB's flag defaults to false and is
+/// almost never set, so a ContraDB roll away never reads as one where the
+/// guiding dancer stays put (maintainer decision 2 on #2736). Any other
+/// trailing detail is kept verbatim as the note rather than guessed.
 FigureMatch? _rollAway(String text) {
   final s = _Scan(text);
   final who = _subject(s);
   if (who == null) return null;
   if (!s.eatPhrase('roll away')) return null;
   final whom = _subject(s);
+  final half = s.eatPhrase('with a half sashay');
   if (whom == null && rollAwayRelationships.contains(who)) {
     // ContraDB always renders both; a lone relationship ("Neighbors roll
     // away") is whom the roll away is with, as the shared reader has it
     // (#1975), and the roller keeps its default.
     return FigureMatch(
       'roll_away',
-      params: {'whom': who},
+      params: {'whom': who, if (half) 'halfSashay': true},
       note: s.note(),
       assumedSubject: true,
     );
   }
   return FigureMatch(
     'roll_away',
-    params: {'who': who, 'whom': ?whom},
+    params: {'who': who, 'whom': ?whom, if (half) 'halfSashay': true},
     note: s.note(),
   );
 }

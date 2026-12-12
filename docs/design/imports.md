@@ -3158,6 +3158,20 @@ has to be judged in its own context.
   re-reads them, so re-importing the same dance can differ from the stored
   copy. An import-gap custom that **Re-check unrecognized figures** re-reads gets
   the new reading. `rollaway` and `w/ half sashay` read too.
+  **Roll away that stays put, and its direction (#2736, maintainer
+  decisions; taxonomy v41):** the Caller's Box `(W roll R, M stay put)` and
+  its three siblings (`M roll R, W stay put`, and both with `L`) read as
+  `halfSashay: false` with the role that stays put as `who`, alongside the
+  #1192 note; a `side-step`/`step aside` clause reads as before and stores no
+  flag, so the roll away keeps the default half sashay. The Caller's Box is
+  the one source read for the flag. ContraDB never yields `false`: the
+  adapter drops a `half_sashay` of false (ContraDB defaults it to false and
+  rarely sets it), and the dialect reads "with a half sashay" as the flag
+  instead of a note. The shared reader takes a trailing `across`, `along` or
+  `diagonally [across]` as `where` (it used to discard them), and the
+  display's `, <who> stay put` clause as `halfSashay: false`; a stayer that is
+  not the line's roller, or a line that also says "half sashay", is not read
+  that way.
   **Box circulate balance from beats (#1975, maintainer decision):** a box
   circulate that is a whole line gets `balance: true` in 8 beats and `balance:
   false` in 4 (explicitly, because the renderer shows a box circulate's
@@ -3695,7 +3709,7 @@ ECD dance.
   subject on the first step is each later step's too ("1st corners set and
   turn single", §8.1), unless a later step names other dancers, which leaves
   whose the rest are unclear, so none is given. A ring movement (circle,
-  star, chain, rights and lefts, the heys, poussette) never takes it: "1s set
+  star, chain, rights and lefts, the heys, poussette, spiral) never takes it: "1s set
   and circle left" does not say the 1s circle alone. `and back` after a star is a
   star back to place (§8.1), and after a chain a chain back to place, as a
   chain crosses back as a star turns back (the maintainer, 10 December 2026);
@@ -3802,6 +3816,14 @@ ECD dance.
   partner's place. Not read: `#1L`/`#1R`, which name a dancer by position in
   the couple rather than by role (no selector holds that; the maintainer
   agreed, 10 December 2026), and `to new places`, which is not one of the destinations.
+- **Spiral** (#2874, ECD taxonomy v2). `spiral`, and `spiral`, `spiralling`
+  or `spiraling` followed by `in` or `out`, is `ecd_spiral` with that
+  `inOut`. A spin (`clockwise`, `ACW`) is its `direction`, an amount
+  (`once and a half`, `1½`) its `travel`, and a destination is where it
+  ends, so its display reads back. `spiral in, fall back` is two figures,
+  and a spiral, danced by the set, never takes an earlier step's subject.
+  A hand or a `where` (`up the set`) has no place to be held, so such a
+  line stays custom.
 - **Rings.** A circle's or star's fraction ("half way") is a number of places
   from the size of the ring (§7.3): a size the line states (`circle six left
   half way`), the couples the subject names, or the dance's formation

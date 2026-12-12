@@ -217,8 +217,10 @@ void main() {
       );
       expect(
         renderer.renderSummary(figure, d),
+        // A roll away is a half sashay unless it says otherwise (taxonomy
+        // v41, #2736).
         'circle left 3 places, neighbor balancing and larks rolling away '
-        'partner',
+        'partner with a half sashay',
       );
     });
   });
