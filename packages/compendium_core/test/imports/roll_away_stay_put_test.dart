@@ -174,8 +174,25 @@ void main() {
     });
 
     test('a stayer that is not the roller is not read as stay put', () {
+      // The words are kept as a note on the roll away, as any trailing words
+      // the reader cannot place are.
       final f = single('larks roll away partner, robins stay put');
-      expect(f.params['halfSashay'], isNot(false));
+      expect(f.move, 'roll_away');
+      expect(f.params.containsKey('halfSashay'), isFalse);
+      expect(f.note, contains('stay put'));
+    });
+
+    test('a stayer that is whom it rolls away is not read as stay put', () {
+      // #1975: neighbors do not roll one another away.
+      // The line is kept whole as custom text rather than read wrongly.
+      final f = single('neighbor roll away, neighbors stay put');
+      expect(f.isCustom, isTrue);
+    });
+
+    test('the modifier line\'s "staying put" reads as stay put', () {
+      final f = single('larks roll away partner across, larks staying put');
+      expect(f.params['halfSashay'], isFalse);
+      expect(f.params['where'], 'across');
     });
   });
 
@@ -194,7 +211,7 @@ void main() {
         ImportRequest(payload: payload),
       );
       final raw = await adapter.fetch(discovered.single);
-      return figuresOf((await adapter.parse(raw)).dance);
+      return figuresOf(adapter.parse(raw).dance);
     }
 
     test("La Grande Voyage's B1 and B2, verbatim", () async {
@@ -241,6 +258,21 @@ void main() {
         expect(figures[1].params.containsKey('halfSashay'), isFalse);
       },
     );
+
+    test('"stays put" reads as "stay put"', () async {
+      final figures = await import([
+        '(4) Partner roll away (W roll R, M stays put)',
+      ]);
+      expect(figures.single.params['who'], 'role1s');
+      expect(figures.single.params['halfSashay'], isFalse);
+    });
+
+    test('an imported stay-put roll away survives a save and a load', () async {
+      final figures = await import([
+        '(4) Partner roll away (M roll R, W stay put)',
+      ]);
+      expect(figureFromJson(figureToJson(figures.single)), figures.single);
+    });
 
     test("Cascade Rollaway's A1 and the fourth sibling", () async {
       final figures = await import([
@@ -315,6 +347,88 @@ void main() {
     });
   });
 
+  group('stored before v41 (decision 1; the maintainer chose a rewrite)', () {
+    const v40Bytes =
+        '[{"schemaVersion":1,"move":"roll_away","params":{"who":"role1s",'
+        '"whom":"partners","halfSashay":false,"beats":4}}]';
+
+    test('a false written before v41 decodes as a half sashay', () {
+      // Every roll away the v40 editor or ContraDB importer stored.
+      final f = decodeFigures(v40Bytes).single;
+      expect(f.params.containsKey('halfSashay'), isFalse);
+      expect(
+        renderer.render(f, larks),
+        'larks roll away partner with a half sashay',
+      );
+    });
+
+    test('a v41 stay-put roll away is written with its where', () {
+      final f = rollAway({'halfSashay': false});
+      final json = figureToJson(f);
+      expect(json['params'], containsPair('where', ParamVocab.unspecified));
+      final back = figureFromJson(json);
+      expect(back.params['halfSashay'], isFalse);
+      expect(renderer.render(back, larks), renderer.render(f, larks));
+    });
+
+    test('inside a container too', () {
+      final modifier = Figure.modifier(
+        figures: [
+          testFigure(move: 'swing'),
+          rollAway({'halfSashay': false}),
+        ],
+        beats: 8,
+      );
+      final back = decodeFigures(encodeFigures([modifier])).single;
+      expect(back.subFigures.last.params['halfSashay'], isFalse);
+      final v40 = jsonDecode(encodeFigures([modifier])) as List;
+      ((((v40.single as Map)['params'] as Map)['figures'] as List).last
+                as Map)['params']
+            as Map
+        ..remove('where');
+      expect(hasPreV41RollAwayHalfSashay(v40), isTrue);
+      expect(
+        decodeFigures(
+          jsonEncode(v40),
+        ).single.subFigures.last.params.containsKey('halfSashay'),
+        isFalse,
+      );
+    });
+  });
+
+  group('a dialect wording written for the plain roll away', () {
+    final dialect = Dialect(
+      name: 'Custom',
+      roles: Dialect.larksRobins.roles,
+      moveWordings: const {'roll_away': '{who} roll {whom} away'},
+    );
+
+    test('is used for a half sashay', () {
+      expect(renderer.render(rollAway(), dialect), 'larks roll partner away');
+    });
+
+    test('gives way to the default line when the guide stays put', () {
+      expect(
+        renderer.render(rollAway({'halfSashay': false}), dialect),
+        'larks roll away partner, larks stay put',
+      );
+    });
+
+    test('is used when it says who stays put', () {
+      final saysIt = Dialect(
+        name: 'Custom',
+        roles: Dialect.larksRobins.roles,
+        moveWordings: const {
+          'roll_away': '{who} roll {whom} away[, {stayPut}]',
+        },
+      );
+      expect(
+        renderer.render(rollAway({'halfSashay': false}), saysIt),
+        'larks roll partner away, larks stay put',
+      );
+    });
+  });
+
   group('search', () {
     late CompendiumDatabase db;
     late DanceRepository dances;
@@ -332,7 +446,7 @@ void main() {
         // A title of its own: no word of it may match the search.
         title: 'Dance ${id.length}',
         formation: const Formation(FormationShape.dupleImproper),
-        figures: [Figure(move: 'roll_away', params: params)],
+        figures: [testFigure(move: 'roll_away', params: params)],
         createdAt: now,
         updatedAt: now,
       );

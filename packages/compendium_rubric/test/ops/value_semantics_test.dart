@@ -101,7 +101,7 @@ void main() {
   checkValueSemantics(const RollAway(), const RollAway(), {
     'who': const RollAway(who: WhoSet.partners),
     'whom': const RollAway(whom: WhoSet.neighbors),
-    'halfSashay': const RollAway(halfSashay: true),
+    'where': const RollAway(where: 'along'),
   });
 
   checkValueSemantics(const PullByDancers(), const PullByDancers(), {

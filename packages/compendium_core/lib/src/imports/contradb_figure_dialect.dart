@@ -2101,7 +2101,7 @@ FigureMatch? _giveAndTakeWith(
 }
 
 /// roll away (generic renderer): `<who> roll away <whom>`, then "with a half
-/// sashay" as ContraDB's `stringParamHalfSashay` writes the flag. The phrase
+/// sashay" as ContraDB's libfigure (param.js) writes the flag. The phrase
 /// sets `halfSashay`; its absence sets nothing, so the roll away keeps the
 /// taxonomy's default, a half sashay. ContraDB's flag defaults to false and is
 /// almost never set, so a ContraDB roll away never reads as one where the

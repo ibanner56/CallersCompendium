@@ -4627,7 +4627,13 @@ Map<String, Object?> _rollAwayAnnotationParams(
   final assignment = roleAssignments.single;
   final who = roller ?? match.params['who'];
   final staysPut = assignment.staysPut && who == assignment.nonRollingRole;
-  return {'who': ?roller, if (staysPut) 'halfSashay': false};
+  return {
+    'who': ?roller,
+    if (staysPut) 'halfSashay': false,
+    // As the codec writes a stay-put roll away (`figure_codec.dart`, #2736).
+    if (staysPut && !match.params.containsKey('where'))
+      'where': ParamVocab.unspecified,
+  };
 }
 
 /// The role a "Neighbor roll away (W roll R, M side-step L)" annotation names
@@ -4666,7 +4672,7 @@ _PerRoleChoreo? _synthesizePerRoleChoreo(String body) {
         (clause) =>
             clause.action == 'side-step' ||
             clause.action == 'step aside' ||
-            clause.action == _stayPutAction,
+            _stayPutActions.contains(clause.action),
       )
       .toList();
   final supportsRoleAssignment =
@@ -4679,13 +4685,14 @@ _PerRoleChoreo? _synthesizePerRoleChoreo(String body) {
     note: note,
     nonRollingRole: supportsRoleAssignment ? nonRolling.single.who : null,
     staysPut:
-        supportsRoleAssignment && nonRolling.single.action == _stayPutAction,
+        supportsRoleAssignment &&
+        _stayPutActions.contains(nonRolling.single.action),
   );
 }
 
 /// The Caller's Box clause for a guiding dancer who does not move:
-/// `(W roll R, M stay put)` (#2736).
-const String _stayPutAction = 'stay put';
+/// `(W roll R, M stay put)` (#2736), or `stays put`.
+const Set<String> _stayPutActions = {'stay put', 'stays put'};
 
 /// Parses a single per-role clause: `[WM]\d? <action> [RL]?`.
 _PerRoleClause? _parsePerRoleClause(String clause) {
@@ -5069,10 +5076,9 @@ FigureMatch? _bracketAnnotation(String scrubbed) {
   }
 
   if (roller != null) extraParams['who'] = roller;
-  if (_rollAwayAnnotationParams(match, rollerAssignments)['halfSashay']
-      case final halfSashay?) {
-    extraParams['halfSashay'] = halfSashay;
-  }
+  final rollAway = _rollAwayAnnotationParams(match, rollerAssignments)
+    ..remove('who');
+  extraParams.addAll(rollAway);
   if (notes.isEmpty && extraParams.isEmpty) {
     // A square bracket with only code-like parentheses belongs to a later
     // specialist or the normal recognition path; do not claim it here.

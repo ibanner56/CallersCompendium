@@ -1,6 +1,7 @@
 import 'dart:convert';
 
 import '../model/figure.dart';
+import '../taxonomy/param_types.dart' show ParamVocab;
 
 /// JSON (de)serialization for [Figure] lists — the `figures_json` format.
 ///
@@ -107,6 +108,13 @@ Map<String, Object?> figureToJson(Figure figure) {
 /// [figureToJson], so nested sub-figures use the exact same codec.
 Map<String, Object?> _paramsToJson(Figure figure) {
   final params = figure.params;
+  if (_isRollAwayWithoutWhere(figure.move, params)) {
+    // Taxonomy v41 (#2736): a roll away without a half sashay is written with
+    // its `where`, which no build before v41 writes, so that decoding can tell
+    // it from the `false` those builds stored as the plain default
+    // ([_withoutPreV41HalfSashay]).
+    return {...params, rollAwayWhereParam: ParamVocab.unspecified};
+  }
   if (!figure.isContainer || params['figures'] is! List) return params;
   return {
     for (final entry in params.entries)
@@ -169,6 +177,7 @@ Figure _figureFromJson(Map<String, Object?> json, int depth) {
     walkthroughOverride = null;
   }
   final wordingOverride = _optionalOverride(json['wordingOverride']);
+  final decodedParams = params.map((k, v) => MapEntry(k.toString(), v));
   return Figure(
     schemaVersion: schemaVersion,
     move: move,
@@ -178,7 +187,7 @@ Figure _figureFromJson(Map<String, Object?> json, int depth) {
             params.map((k, v) => MapEntry(k.toString(), v)),
             depth,
           )
-        : params.map((k, v) => MapEntry(k.toString(), v)),
+        : _withoutPreV41HalfSashay(move, decodedParams),
     note: note as String?,
     progression: progression,
     customOrigin: customOrigin,
@@ -186,6 +195,55 @@ Figure _figureFromJson(Map<String, Object?> json, int depth) {
     walkthroughOverride: walkthroughOverride,
     wordingOverride: wordingOverride,
   );
+}
+
+/// The roll away param whose presence marks a v41 writer (#2736).
+const String rollAwayWhereParam = 'where';
+
+bool _isRollAwayWithoutWhere(String move, Map<String, Object?> params) =>
+    move == 'roll_away' &&
+    params['halfSashay'] == false &&
+    !params.containsKey(rollAwayWhereParam);
+
+/// [params] of a figure of [move], without a roll away's `halfSashay: false`
+/// when it has no `where` beside it (taxonomy v41, #2736, the maintainer's
+/// decision to read every roll away stored before v41 as a half sashay).
+///
+/// Before v41 `false` was the flag's default and meant an ordinary roll away:
+/// the figure editor stored it on every roll away it created, and the
+/// ContraDB importer on every one it read. Since v41 it means the guiding
+/// dancer stays put, and a v41 build always writes `where` with it
+/// ([_paramsToJson]). A `false` without `where` was therefore written before
+/// v41, by this device or by an older one over Device Sync, a backup, an
+/// archive or a dance link, and decodes as the default, a half sashay.
+/// `DanceRepository`'s one-time sweep rewrites the dances stored here so.
+Map<String, Object?> _withoutPreV41HalfSashay(
+  String move,
+  Map<String, Object?> params,
+) {
+  if (!_isRollAwayWithoutWhere(move, params)) return params;
+  return {...params}..remove('halfSashay');
+}
+
+/// Whether [raw], a decoded `figures_json` array, holds a roll away whose
+/// `halfSashay: false` was written before taxonomy v41 (#2736): one that
+/// decoding reads as a half sashay. Recurses into structural containers.
+bool hasPreV41RollAwayHalfSashay(Object? raw) {
+  if (raw is! List) return false;
+  for (final entry in raw) {
+    if (entry is! Map) continue;
+    final move = entry['move'];
+    final params = entry['params'];
+    if (move is! String || params is! Map) continue;
+    if (_isRollAwayWithoutWhere(move, params.cast<String, Object?>())) {
+      return true;
+    }
+    if (isContainerMove(move) &&
+        hasPreV41RollAwayHalfSashay(params['figures'])) {
+      return true;
+    }
+  }
+  return false;
 }
 
 String? _optionalOverride(Object? raw) {

@@ -3285,7 +3285,10 @@ _Match? _rollAway(List<String> w) {
   _dropFiller(w);
   if (w.isNotEmpty) return null;
   if (stayer != null) {
-    if (half || (who != null && who != stayer)) return null;
+    // A stayer that is not the roller, or that is whom it rolls away ("neighbor
+    // roll away, neighbors stay put": #1975's neighbors do not roll one another
+    // away), is not a stay-put roll away.
+    if (half || (who != null && who != stayer) || stayer == whom) return null;
     who = stayer;
   }
   return _Match(
@@ -3293,7 +3296,9 @@ _Match? _rollAway(List<String> w) {
     {
       'who': ?who,
       'whom': ?whom,
-      'where': ?where,
+      // A stay-put roll away states its `where`, unspecified or not, as the
+      // codec writes it (`figure_codec.dart`, #2736).
+      'where': ?(where ?? (stayer != null ? ParamVocab.unspecified : null)),
       if (half) 'halfSashay': true,
       if (stayer != null) 'halfSashay': false,
     },
@@ -3302,15 +3307,21 @@ _Match? _rollAway(List<String> w) {
   );
 }
 
+/// The verb forms of "stay put" a line can hold: the display's "stay", "stays",
+/// and the modifier line's "staying" ("larks rolling away partner, larks
+/// staying put").
+const Set<String> _stayWords = {'stay', 'stays', 'staying'};
+
 /// [_takeStayPut]'s answer for a "stay put" with no dancer set before it.
 const String _unreadStayPut = '';
 
-/// Removes a "`<dancer>` stay put" (or "stays put") clause from [w] and returns
+/// Removes a "`<dancer>` stay put" (or "stays put", "staying put") clause from
+/// [w] and returns
 /// its dancer set: null when the line has none, [_unreadStayPut] when it
 /// has one whose dancer cannot be read.
 String? _takeStayPut(List<String> w) {
   for (var i = 1; i + 1 < w.length; i++) {
-    if ((w[i] != 'stay' && w[i] != 'stays') || w[i + 1] != 'put') continue;
+    if (!_stayWords.contains(w[i]) || w[i + 1] != 'put') continue;
     // The longest run of words just before "stay put" that is one dancer set
     // and nothing else ("next larks", "same-role neighbors", "larks").
     for (var start = i - 3 < 0 ? 0 : i - 3; start < i; start++) {

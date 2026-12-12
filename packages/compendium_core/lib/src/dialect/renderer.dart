@@ -1625,9 +1625,19 @@ class FigureRenderer {
       if (branch != _moveWordingDefaultBranches[moveId]) return null;
     }
     final legacy = dialect.moveWordings[moveId];
-    return _isUsableMoveWording(legacy) && _wordingFitsMove(moveId, legacy!)
-        ? legacy
-        : null;
+    if (!_isUsableMoveWording(legacy) || !_wordingFitsMove(moveId, legacy!)) {
+      return null;
+    }
+    // A roll away without a half sashay (taxonomy v41, #2736) is a different
+    // figure from the one a wording saved before v41 was written for: one
+    // that does not say who stays put would show the line as a plain roll
+    // away, so the default line, which does, is shown instead.
+    if (moveId == 'roll_away' &&
+        params['halfSashay'] == false &&
+        !_wordingSlotNames(legacy).contains('stayPut')) {
+      return null;
+    }
+    return legacy;
   }
 
   static bool _isCompleteBranchWording(
@@ -4415,7 +4425,7 @@ class FigureRenderer {
       }, '{who} {move} {shoulder} {direction}');
     },
     // roll_away (taxonomy v41, #2736): the half sashay is shown as ContraDB's
-    // `stringParamHalfSashay` shows it, "with a half sashay" after the line.
+    // libfigure param.js shows it, "with a half sashay" after the line.
     // Without one, the guiding dancer stays put, and the line says so:
     // "larks roll away partner diagonally across, larks stay put" (the
     // maintainer's example). An unstated `where` reads nothing, and
