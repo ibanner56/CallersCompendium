@@ -1515,6 +1515,25 @@ void main() {
       expect(drafts.single.move, 'balance');
     });
 
+    // Mutation caught: hiding by the rule alone, which leaves a hand a build
+    // before v41 stored on an everyone balance with no field to show it.
+    testWidgets('a stated hand on everyone is shown, so it can be cleared', (
+      tester,
+    ) async {
+      final drafts = <FigureDraft>[
+        FigureDraft.fromFigure(
+          Figure(
+            move: 'balance',
+            params: const {'who': 'everyone', 'hand': 'right', 'beats': 4},
+          ),
+        ),
+      ];
+      await _pump(tester, drafts);
+      await _openFigure(tester, 0);
+      expect(field('hand'), findsOneWidget);
+      expect(field('formation'), findsOneWidget);
+    });
+
     testWidgets('a balance the ring put in a diamond is a balance', (
       tester,
     ) async {

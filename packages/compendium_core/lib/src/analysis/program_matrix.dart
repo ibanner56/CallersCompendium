@@ -688,6 +688,9 @@ String columnKeyForFigure(
         taxonomy,
       );
       if (constraint.move != canonicalId) continue;
+      if (_storedApartFrom(figure, column.baseMove, column.params, taxonomy)) {
+        continue;
+      }
       final matches = constraint.params.entries.every(
         (entry) =>
             effective.containsKey(entry.key) &&
@@ -776,6 +779,35 @@ String? userFigureColumnKeyOf(
   return (move: alias.targetMove, params: {...alias.pinnedParams, ...params});
 }
 
+/// Whether [figure], stored under an alias listed as a move whose pair pins
+/// more than one param (`balance_the_ring`, taxonomy v41, #2809), is kept
+/// out of a constraint on that alias's target [move]: a column on `balance`
+/// counts balances, as it did while balance the ring was a move of its own.
+/// [_resolvedConstraint] does the same for a pair on one param by adding the
+/// target's own default (a pass through's `passType`); with several pins
+/// there is no one value to add. A constraint that states every pin still
+/// counts the figure, as one on the alias itself does.
+bool _storedApartFrom(
+  Figure figure,
+  String move,
+  Map<String, Object?> params,
+  Taxonomy taxonomy,
+) {
+  final alias = taxonomy.aliases[figure.move];
+  if (alias == null ||
+      !alias.listedAsMove ||
+      alias.targetMove != move ||
+      alias.inversePairId != move ||
+      alias.pinnedParams.length < 2) {
+    return false;
+  }
+  return !alias.pinnedParams.entries.every(
+    (pin) =>
+        params.containsKey(pin.key) &&
+        Taxonomy.pinHolds(params[pin.key], pin.value),
+  );
+}
+
 /// A column constraint ([ParameterizedColumn.baseMove] and params, or a
 /// [StepMatcher]'s) as it is saved: one on [move] that states the value an
 /// alias of it listed as a move pins ([MoveAlias.listedAsMove]) is saved on
@@ -810,6 +842,7 @@ bool _stepMatchesFigure(Figure figure, StepMatcher step, Taxonomy taxonomy) {
   final canonicalId = taxonomy.resolve(figure.move)?.id;
   final constraint = _resolvedConstraint(step.move, step.params, taxonomy);
   if (canonicalId != constraint.move) return false;
+  if (_storedApartFrom(figure, step.move, step.params, taxonomy)) return false;
   final effective = taxonomy.effectiveParams(figure);
   return constraint.params.entries.every(
     (entry) =>

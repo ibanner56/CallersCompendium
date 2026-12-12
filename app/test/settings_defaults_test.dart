@@ -2445,6 +2445,55 @@ void main() {
       );
     });
 
+    // Mutation caught: offering every balance param, which saves a shape
+    // default for a balance of neighbours, seeded where the editor hides it
+    // (taxonomy v41, #2809).
+    testWidgets('a balance default offers its shape only for everyone', (
+      tester,
+    ) async {
+      final repos = openTestRepositories();
+      await repos.settings.set(
+        kDefaultMoveParamOverridesKey,
+        encodeMoveParamOverrides({
+          'balance': {'beats': 8},
+        }),
+      );
+      await _pumpDefaults(tester, repos);
+      await tester.binding.setSurfaceSize(const Size(1200, 6400));
+      await tester.pumpAndSettle();
+      expect(
+        find.byKey(const ValueKey('move-default-balance-formation')),
+        findsNothing,
+      );
+      expect(
+        find.byKey(const ValueKey('move-default-balance-hand')),
+        findsWidgets,
+      );
+    });
+
+    testWidgets('a balance default for everyone offers its shape, no hand', (
+      tester,
+    ) async {
+      final repos = openTestRepositories();
+      await repos.settings.set(
+        kDefaultMoveParamOverridesKey,
+        encodeMoveParamOverrides({
+          'balance': {'who': 'everyone'},
+        }),
+      );
+      await _pumpDefaults(tester, repos);
+      await tester.binding.setSurfaceSize(const Size(1200, 6400));
+      await tester.pumpAndSettle();
+      expect(
+        find.byKey(const ValueKey('move-default-balance-formation')),
+        findsWidgets,
+      );
+      expect(
+        find.byKey(const ValueKey('move-default-balance-hand')),
+        findsNothing,
+      );
+    });
+
     testWidgets('ticking balance on form short waves saves its 4 beats', (
       tester,
     ) async {

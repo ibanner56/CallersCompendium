@@ -741,6 +741,26 @@ class _DefaultsSectionState extends State<DefaultsSection> {
         );
         record('beats', params['beats']);
       }
+      // A balance's shape and hand follow the editor's rule (taxonomy v41,
+      // #2809): a change that hides one clears its default, so no new
+      // figure is seeded with a value its editor does not show.
+      final before = {...entry, ...inner};
+      final after = Map<String, Object?>.of(before);
+      clearHiddenBalanceFields(
+        contraTaxonomy,
+        move: moveId,
+        params: after,
+        key: paramKey,
+        value: value,
+      );
+      for (final key in before.keys) {
+        if (key == paramKey) continue;
+        if (!after.containsKey(key)) {
+          inner.remove(key);
+        } else if (after[key] != before[key]) {
+          record(key, after[key]);
+        }
+      }
       record(paramKey, value);
       if (inner.isEmpty) _defaultMoveParamOverrides.remove(moveId);
     });
@@ -2583,8 +2603,14 @@ class _MoveDefaultsEditor extends StatelessWidget {
                     // does its target where its id says it (a pass through's
                     // pass type, taxonomy v40): a default `by` would turn every
                     // pass through picked into a pass by.
+                    // A balance shows one of its shape and its hand, as the
+                    // dance editor does (taxonomy v41, #2809).
                     if (entry.key != fractionAmountParam &&
-                        !contraTaxonomy.isParamNamedById(moveId, entry.key))
+                        !contraTaxonomy.isParamNamedById(moveId, entry.key) &&
+                        !hidesBalanceField(contraTaxonomy, moveId, entry.key, {
+                          ...effective,
+                          ...moveOverrides,
+                        }))
                       FigureParamEditor(
                         key: ValueKey('move-default-$moveId-${entry.key}'),
                         keyPrefix: 'move-default-$moveId',

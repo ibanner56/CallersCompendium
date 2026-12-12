@@ -348,7 +348,7 @@ class Taxonomy {
       if (alias != null &&
           alias.listedAsMove &&
           alias.pinnedParams.containsKey(key) &&
-          alias.pinnedParams[key] == value) {
+          pinHolds(value, alias.pinnedParams[key])) {
         return true;
       }
       if (pairAlias != null &&
@@ -517,6 +517,20 @@ class Taxonomy {
 
   /// Returns the move id [figure] should carry given its effective params.
   ///
+  /// Whether a param's [value] is an alias's [pin]: equal, or, for a
+  /// dancer list (ECD's `who`), the same dancers in the same order. ECD's
+  /// `ecd_balance_ring` pins `who: [everyone]` (ECD taxonomy v2, #2809).
+  static bool pinHolds(Object? value, Object? pin) {
+    if (value is List && pin is List) {
+      if (value.length != pin.length) return false;
+      for (var i = 0; i < value.length; i++) {
+        if (value[i] != pin[i]) return false;
+      }
+      return true;
+    }
+    return value == pin;
+  }
+
   /// For inverse-pair aliases (`box_the_gnat` ⇄ `swat_the_flea` on `hand`,
   /// `do_si_do` ⇄ `see_saw` on `shoulder`, `forward_and_back` ⇄ `long_lines`
   /// on `formation`), the move id routes to the half whose pin matches the
@@ -533,7 +547,7 @@ class Taxonomy {
     if (pair == null) return figure.move;
     final effective = effectiveParams(figure);
     final holdsPins = pair.pins.entries.every(
-      (pin) => effective[pin.key] == pin.value,
+      (pin) => pinHolds(effective[pin.key], pin.value),
     );
     // For the ALIAS side (e.g. swat_the_flea pins hand=left):
     //   If any effective value differs from its pin → re-route to

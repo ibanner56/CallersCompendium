@@ -1065,13 +1065,22 @@ final Taxonomy ecdTaxonomy = Taxonomy(
     ),
     // v2 (#2809): a movement until v1, now a balance in a ring, as contra's
     // `balance_the_ring` is. Stored under its own id and listed as a move,
-    // so its figures and any dialect name for it are unchanged. Routes to
-    // `ecd_balance` when its formation changes, and back again on a ring.
+    // so its figures and any dialect name for it are unchanged. It pins the
+    // whole set, as the editor seeds `who`, and what a v1 balance the ring
+    // left unsaid, an unstated hand and direction: only a figure a v1 build
+    // could store routes to it, and one naming a subset, a hand or a
+    // direction stays an `ecd_balance` in a ring, which shows them. Routes to
+    // `ecd_balance` when any pin changes, and back again.
     MoveAlias(
       id: '${_p}balance_ring',
       displayName: 'balance the ring',
       targetMove: '${_p}balance',
-      pinnedParams: {balanceFormationParam: 'ring'},
+      pinnedParams: {
+        'who': ['everyone'],
+        balanceFormationParam: 'ring',
+        'hand': _u,
+        'where': _u,
+      },
       inversePairId: '${_p}balance',
       listedAsMove: true,
     ),

@@ -1437,7 +1437,27 @@ final Map<String, _MoveRule> _rules = {
       },
     }),
   ),
-  'balance_ring': _MoveRule('ecd_balance_ring', (b, c) => const {}),
+  // `balance the ring` / `balance in a ring`. With a subset, a hand or a
+  // direction stated, an `ecd_balance` in a ring, which is how the app
+  // writes one (ECD taxonomy v2, #2809): `ecd_balance_ring` pins the whole
+  // set and leaves the rest unsaid.
+  'balance_ring': _MoveRule('ecd_balance_ring', (b, c) {
+    final who = _whoOf(b);
+    final where = _where(b, const ['forward', 'along', 'across', 'diagonally']);
+    final hand = _hand(b);
+    if (who == _fail || where == _fail || hand == _fail) return null;
+    final whole =
+        who == null ||
+        (who is List && who.length == 1 && who.single == 'everyone');
+    if (whole && where == null && hand == null) return const {};
+    return _params({
+      _moveSlot: 'ecd_balance',
+      'who': who,
+      'where': where,
+      'hand': hand,
+      'formation': 'ring',
+    });
+  }),
   'petronella': _MoveRule(
     'ecd_petronella',
     (b, c) => _params({

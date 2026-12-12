@@ -85,7 +85,11 @@ void main() {
         final alias = tax.aliases['balance_the_ring']!;
         expect(tax.moves.containsKey('balance_the_ring'), isFalse);
         expect(alias.targetMove, 'balance');
-        expect(alias.pinnedParams, {'who': 'everyone', 'formation': 'ring'});
+        expect(alias.pinnedParams, {
+          'who': 'everyone',
+          'formation': 'ring',
+          'hand': ParamVocab.unspecified,
+        });
         expect(alias.inversePairId, 'balance');
         expect(alias.listedAsMove, isTrue);
       },
@@ -119,6 +123,23 @@ void main() {
         tax.resolvedMoveId(balance({'who': 'partners', 'formation': 'ring'})),
         'balance',
       );
+    });
+
+    // Mutation caught: pinning only who and formation, which routes a
+    // stated hand to `balance_the_ring`, whose text hides it and which a v40
+    // build rejects as an unknown param.
+    test('a balance in a ring that states a hand stays a balance', () {
+      final f = balance({
+        'who': 'everyone',
+        'formation': 'ring',
+        'hand': 'right',
+      });
+      expect(tax.resolvedMoveId(f), 'balance');
+      expect(
+        renderer.render(f, canonical),
+        'everyone balance right hand in a ring',
+      );
+      expect(tax.resolvedMoveId(ring({'hand': 'left'})), 'balance');
     });
 
     test('a balance the ring in another shape is a balance', () {
@@ -198,6 +219,44 @@ void main() {
 
     test('no other move is touched', () {
       expect(hides('allemande', 'hand', {'who': 'everyone'}), isFalse);
+    });
+
+    // Mutation caught: hiding by the rule alone, which leaves a stored hand
+    // (a v40 `everyone balance right hand`, an import's `Balance diamond
+    // (RH)`) or a subset's shape with no field to see or clear it.
+    test('a field that holds a stated value is always shown', () {
+      expect(
+        hides('balance', 'hand', {'who': 'everyone', 'hand': 'right'}),
+        isFalse,
+      );
+      expect(
+        hides('balance', 'hand', {
+          'who': 'everyone',
+          'formation': 'diamond',
+          'hand': 'right',
+        }),
+        isFalse,
+      );
+      expect(
+        hides('balance', 'formation', {'who': 'partners', 'formation': 'star'}),
+        isFalse,
+      );
+      expect(
+        hides('balance', 'formationText', {
+          'who': 'everyone',
+          'formation': 'diamond',
+          'formationText': 'wave of six',
+        }),
+        isFalse,
+      );
+      // Unstated, the rule hides it as before.
+      expect(
+        hides('balance', 'hand', {
+          'who': 'everyone',
+          'hand': ParamVocab.unspecified,
+        }),
+        isTrue,
+      );
     });
   });
 
@@ -404,6 +463,64 @@ void main() {
     });
   });
 
+  // Mutation caught: matching a column by resolved id alone, which takes
+  // every balance the ring into a column on `balance` (the multi-pin pair
+  // has no one default to add, as a pass through's has).
+  group('program matrix columns', () {
+    MatrixColumnConfig on(String move, Map<String, Object?> params) =>
+        MatrixColumnConfig(
+          parameterized: [
+            ParameterizedColumn(id: 'param:x', baseMove: move, params: params),
+          ],
+        );
+
+    test('a column on balance counts balances, not balance the ring', () {
+      for (final params in const <Map<String, Object?>>[
+        {},
+        {'who': 'everyone'},
+        {'hand': 'unspecified'},
+      ]) {
+        final config = on('balance', params);
+        expect(
+          columnKeyForFigure(ring({'beats': 4}), tax, config),
+          'balance_the_ring',
+          reason: '$params',
+        );
+      }
+      expect(
+        columnKeyForFigure(
+          balance({'who': 'everyone', 'formation': 'diamond'}),
+          tax,
+          on('balance', {'who': 'everyone'}),
+        ),
+        'param:x',
+      );
+    });
+
+    test('a column on balance the ring, or stating its pins, counts it', () {
+      expect(
+        columnKeyForFigure(
+          ring({'beats': 4}),
+          tax,
+          on('balance_the_ring', const {}),
+        ),
+        'param:x',
+      );
+      expect(
+        columnKeyForFigure(
+          ring({'beats': 4}),
+          tax,
+          on('balance', {
+            'who': 'everyone',
+            'formation': 'ring',
+            'hand': 'unspecified',
+          }),
+        ),
+        'param:x',
+      );
+    });
+  });
+
   group('ECD', () {
     final ecd = ecdTaxonomy;
     final ecdRenderer = FigureRenderer(shippedTaxonomies.anyForm);
@@ -431,9 +548,66 @@ void main() {
       final alias = ecd.aliases['ecd_balance_ring']!;
       expect(ecd.moves.containsKey('ecd_balance_ring'), isFalse);
       expect(alias.targetMove, 'ecd_balance');
-      expect(alias.pinnedParams, {'formation': 'ring'});
+      expect(alias.pinnedParams, {
+        'who': ['everyone'],
+        'formation': 'ring',
+        'hand': ParamVocab.unspecified,
+        'where': ParamVocab.unspecified,
+      });
       expect(alias.inversePairId, 'ecd_balance');
       expect(alias.listedAsMove, isTrue);
+    });
+
+    // Mutation caught: pinning the ring alone, which routes a subset, a hand
+    // or a direction to `ecd_balance_ring`, which a v1 build rejects; and
+    // comparing the `who` list by identity, which never routes back.
+    group('only a v1-shaped ring is a balance the ring', () {
+      Figure ecdBalance(Map<String, Object?> params) =>
+          testFigure(move: 'ecd_balance', params: params);
+
+      test('everyone in a ring, with nothing else stated', () {
+        expect(
+          ecd.resolvedMoveId(
+            ecdBalance({
+              'who': ['everyone'],
+              'formation': 'ring',
+            }),
+          ),
+          'ecd_balance_ring',
+        );
+        final entry = ecd.entryParams('ecd_balance_ring');
+        expect(
+          ecd.resolvedMoveId(
+            testFigure(move: 'ecd_balance_ring', params: entry),
+          ),
+          'ecd_balance_ring',
+        );
+        expect(ecd.withoutListedAliasPins('ecd_balance_ring', entry), {
+          'beats': 4,
+        });
+      });
+
+      for (final (name, params) in [
+        (
+          'a subset',
+          {
+            'who': ['partners'],
+          },
+        ),
+        ('a hand', {'hand': 'right'}),
+        ('a direction', {'where': 'forward'}),
+      ]) {
+        test('not with $name', () {
+          final f = ecdBalance({
+            'who': ['everyone'],
+            'formation': 'ring',
+            ...params,
+          });
+          expect(ecd.resolvedMoveId(f), 'ecd_balance');
+          final aliased = testFigure(move: 'ecd_balance_ring', params: params);
+          expect(ecd.resolvedMoveId(aliased), 'ecd_balance');
+        });
+      }
     });
 
     test('a stored balance the ring loads and renders as before', () {
@@ -446,7 +620,13 @@ void main() {
     test('a balance in a ring is a balance the ring, and back', () {
       expect(
         ecd.resolvedMoveId(
-          testFigure(move: 'ecd_balance', params: {'formation': 'ring'}),
+          testFigure(
+            move: 'ecd_balance',
+            params: {
+              'who': ['everyone'],
+              'formation': 'ring',
+            },
+          ),
         ),
         'ecd_balance_ring',
       );
@@ -513,6 +693,34 @@ void main() {
       test('a balance in a ring is a balance the ring', () {
         final f = parseEcdFigureLine('Balance in a ring', beats: 4)!;
         expect(f.move, 'ecd_balance_ring');
+      });
+
+      // Mutation caught: the ring phrase reading as `ecd_balance_ring` with
+      // nothing else, which leaves a subset's ring, as the app writes it,
+      // unread.
+      test('a subset in a ring reads back as the app writes it', () {
+        for (final line in const [
+          'Partners balance in a ring',
+          'Partners balance the ring',
+        ]) {
+          final f = parseEcdFigureLine(line, beats: 4)!;
+          expect(f.move, 'ecd_balance', reason: line);
+          expect(f.params['formation'], 'ring', reason: line);
+          expect(f.params['who'], ['partners'], reason: line);
+        }
+        final written = testFigure(
+          move: 'ecd_balance',
+          params: {
+            'who': ['partners'],
+            'formation': 'ring',
+            'beats': 4,
+          },
+        );
+        final text = ecdRenderer.render(written, Dialect.canonical);
+        final read = parseEcdFigureLine(text, beats: 4)!;
+        expect(read.move, 'ecd_balance', reason: text);
+        expect(read.params['formation'], 'ring', reason: text);
+        expect(read.params['who'], ['partners'], reason: text);
       });
 
       test('another movement in a diamond is not read', () {

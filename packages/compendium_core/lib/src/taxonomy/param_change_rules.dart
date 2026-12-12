@@ -267,7 +267,10 @@ String? _balanceKind(Taxonomy taxonomy, String move) =>
 ///   states its hand (the maintainer's ruling, 2026-12-09).
 ///
 /// [applyParamChange] clears a field the moment a change hides it, so a
-/// hidden value cannot go stale.
+/// hidden value cannot go stale. A field that holds a stated value is never
+/// hidden, whatever the others say: one an import, a per-move default or a
+/// build before v41 stored (`everyone balance right hand`) is shown, so it
+/// can be seen and cleared.
 bool hidesBalanceField(
   Taxonomy taxonomy,
   String move,
@@ -276,6 +279,10 @@ bool hidesBalanceField(
 ) {
   final kind = _balanceKind(taxonomy, move);
   if (kind == null) return false;
+  final stated = params[key];
+  if (stated != null && stated != ParamVocab.unspecified && stated != '') {
+    return false;
+  }
   final effective = taxonomy.effectiveParams(
     Figure(move: move, params: params),
   );

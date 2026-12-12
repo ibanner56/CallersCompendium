@@ -2183,14 +2183,22 @@ final Taxonomy contraTaxonomy = Taxonomy(
     // v41 (#2809): a move until v40, now `balance` pinned to the whole set
     // in a ring. Listed as a move for the reasons `long_lines` is: its
     // figures are stored under its own id, and dialects hold names and
-    // wordings keyed on it. Routes to `balance` when either pin changes, and
-    // a balance by everyone in a ring is stored as `balance_the_ring`,
-    // keeping its canonical text.
+    // wordings keyed on it. It pins what a v40 balance the ring left unsaid
+    // too, an unstated hand, so only a figure a v40 build could store routes
+    // to it: one stating a hand stays a `balance` in a ring, which shows the
+    // hand ("balance the ring" would hide it, and a v40 build would reject
+    // it as an unknown param). Routes to `balance` when any pin changes, and
+    // a balance by everyone in a ring with no hand is stored as
+    // `balance_the_ring`, keeping its canonical text.
     const MoveAlias(
       id: 'balance_the_ring',
       displayName: 'balance the ring',
       targetMove: 'balance',
-      pinnedParams: {'who': 'everyone', balanceFormationParam: 'ring'},
+      pinnedParams: {
+        'who': 'everyone',
+        balanceFormationParam: 'ring',
+        'hand': ParamVocab.unspecified,
+      },
       inversePairId: 'balance',
       listedAsMove: true,
     ),
