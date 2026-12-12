@@ -2821,8 +2821,8 @@ If the amended change needs that pass to re-run, it needs a marker of its own.
       ContraDB custom is structured only by a re-import (acceptance criterion 5);
       rejected for now: routing by the dance's provenance, which would thread
       its source through the `FigureReparser` signature and both re-check
-      queries. The cost is that a Caller's Box or typed star promenade custom
-      is not upgraded either.
+      queries; filed as #2891. The cost is that a Caller's Box or typed star
+      promenade custom is not upgraded either.
     - **Stored only while stated.** `dropUnstatedParams` and `applyParamChange`
       keep an unstated `center`/`centerHand` out of stored params
       (`starPromenadeCenterParams`), as `roryTwoPlacesParam` does, so a figure

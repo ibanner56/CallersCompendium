@@ -296,7 +296,8 @@ Figure? _tryUpgrade(
   // (`who`), and the fan-out reads it the second way. A ContraDB custom is
   // structured only by a re-import, which knows its source *(agent's call,
   // 2026-12-12; rejected: reading it as The Caller's Box's, which put
-  // ContraDB's center in `who` from v26 on)*.
+  // ContraDB's center in `who` from v26 on; routing by the dance's source is
+  // #2891)*.
   if (mentionsStarPromenade(line.text)) return null;
 
   final parsed = parseFigureLineFanOut(
