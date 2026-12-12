@@ -2372,7 +2372,8 @@ To be defined later with worked examples.
 
 - **summary:** In a Becket-style line, dancers **weave along the set**, passing an oncoming couple
   by the given shoulder ("zig") — a single along-the-set pass. (Also called *weave the line*.)
-- **params** (meets CallersCompendium baseline `{who, slide, ender, beats}`):
+- **params** (meets CallersCompendium baseline `{who, slide, ender, beats}`; taxonomy v41 adds
+  `places` and `destination`, below):
   - `who` — dancer set, default `partners`. Descriptive/actor context (who weaves together);
     **no end-position effect**.
   - `slide` — enum {`left`, `right`}, default `left`. Which shoulder starts the weave; **no
@@ -2385,14 +2386,21 @@ To be defined later with worked examples.
     Boys from Brooklyn; see `docs/fundamentals.md` §8.5.12). The Caller's Box bridge reads a note
     clause "form two-faced line" on the weave as `ender: allemande`.
   - `beats` — int, default 6 (baseline good=[6]).
+  - `places` (taxonomy v41, #2705) — int 1–5, default 1. Only `1` compiles: a longer weave
+    is refused as **deferred** (`dance_json.dart`) rather than compiled as one pass.
+  - `destination` (taxonomy v41) — dancer set, default `unspecified`. Who the weave ends up
+    facing. **No end-position effect** here; the Caller's Box bridge reads a one-place weave to
+    `nextNeighbors` as the progression, as it reads a note clause "to N2"
+    (`callersbox_source.dart`).
 - **preconditions:** dancers stand along the set (a completed h4). Orientation-agnostic for the
   baseline swap.
 - **effect:** **single row swap** within each side column — `(r0,c) ↔ (r1,c)` for all dancers
   (one along-the-set pass; **identical net permutation to `pass_through` `dir:along`**).
   Role/number/couple-identity travel with each dancer.
-  - **Note (future):** distance is fixed at one pass **for now**. A `count`/`places` param (the
-    number of couples woven past — odd = net row swap, even = net zero, per the verifier's
-    couple-pass model) may be added later to support multi-couple weaves.
+  - **Note (future):** distance is fixed at one pass **for now**. Upstream's `places` param
+    (taxonomy v41; the number of couples woven past — odd = net row swap, even = net zero, per
+    the verifier's couple-pass model) exists, but any value but 1 is deferred until this
+    effect models it.
   - With `ender: allemande`, each hands four's two couples then stand side by side in a
     two-faced line: the couple in the band's bottom row on the west half (`c0`, `c1`) and the top
     row's on the east half (`c3`, `c4`) for `slide: left`, the reverse for `slide: right`.

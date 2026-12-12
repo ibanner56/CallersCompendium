@@ -1287,9 +1287,11 @@ Map<String, Object?>? _displayFraction(_Scan s) {
 }
 
 /// The zig-zag in the app's display wording (#2121): "zig SIDE zag OTHER
-/// [with WHO]" and an ender, " into a ring" or ", trailing two catching
-/// hands". The zag is the zig's mirror, so a line where it is not is not this
-/// wording. Only the whole line is read.
+/// [zig SIDE …] [with WHO] [to DESTINATION]" and an ender, " into a ring" or
+/// ", trailing two catching hands". The zag is the zig's mirror, so a line
+/// where it is not is not this wording. Each word after the zag is one more
+/// place (v41, #2705), up to `zig_zag.places`'s 5. Only the whole line is
+/// read.
 FigureMatch? _zigZagDisplay(String text) {
   final s = _Scan(text);
   if (!s.eat('zig')) return null;
@@ -1297,10 +1299,17 @@ FigureMatch? _zigZagDisplay(String text) {
   if (slide == null) return null;
   s.take();
   if (!s.eat('zag') || !s.eat(_otherSide(slide))) return null;
+  final places = _zigZagMorePlaces(s, slide, _leftRight);
+  if (places == null) return null;
   String? who;
   if (s.eat('with')) {
     who = _displaySubject(s);
     if (who == null) return null;
+  }
+  String? destination;
+  if (s.eat('to')) {
+    destination = _displaySubject(s);
+    if (destination == null) return null;
   }
   String? ender;
   if (s.eatPhrase('into a ring')) {
@@ -1311,9 +1320,48 @@ FigureMatch? _zigZagDisplay(String text) {
   if (s.peek() != null) return null;
   return FigureMatch(
     'zig_zag',
-    params: {'slide': slide, 'who': ?who, 'ender': ?ender},
+    params: {
+      'slide': slide,
+      'who': ?who,
+      if (places > 1) 'places': places,
+      'destination': ?destination,
+      'ender': ?ender,
+    },
   );
 }
+
+/// Reads the zig-zag's words after its first zig and zag (v41, #2705): each
+/// further `zig <slide>` or `zag <other side>`, alternating, is one more
+/// place. Returns the places travelled, 1 when no word follows, leaving [s]
+/// after the last word read. A word whose side breaks the alternation, or a
+/// zig or zag with no side, ends the run unread, so it stays in the note.
+/// Null when the line travels more places than `zig_zag.places` holds (5),
+/// which this reader leaves to its caller to decline: a weave it cannot hold
+/// whole is not read as a shorter one. [side] reads one side word.
+int? _zigZagMorePlaces(
+  _Scan s,
+  String slide,
+  String? Function(String? token) side,
+) {
+  var places = 1;
+  while (true) {
+    final save = s.pos;
+    final zig = places.isOdd; // the word after an odd count is a zig
+    if (!s.eat(zig ? 'zig' : 'zag') ||
+        side(s.peek()) != (zig ? slide : _otherSide(slide))) {
+      s.reset(save);
+      break;
+    }
+    s.take();
+    places++;
+  }
+  return places <= _zigZagMaxPlaces ? places : null;
+}
+
+/// `zig_zag.places`'s largest value, read from the taxonomy so the readers
+/// cannot drift from it.
+final int _zigZagMaxPlaces =
+    contraTaxonomy.moves['zig_zag']!.params['places']!.placesMax;
 
 /// The poussette in the app's display wording (#2121): "FRACTION poussette -
 /// WHO pull [whom] back then left|right", where left is clockwise. Only the
@@ -2459,6 +2507,12 @@ String? _roryTwoPlaces(_Scan s) {
 
 /// zigZagWords: `[<who>] zig <dir> zag <dir> [, <ender>]`. Captures the zig
 /// (turn) direction; the ender, if any, survives verbatim as the note.
+///
+/// v41 (#2705): further alternating words are more places (Caller's
+/// Companion's `Zig L, Zag R, Zig L` is two), and a `to <dancers>` straight
+/// after them is the destination (`Zag R to new Neighbors`). A run longer than
+/// `zig_zag.places` holds is read as one place with the rest as the note, as
+/// before v41, rather than as a shorter weave.
 FigureMatch? _zigZag(String text) {
   final s = _Scan(text);
   final who = _subject(s);
@@ -2467,9 +2521,24 @@ FigureMatch? _zigZag(String text) {
   if (turn == null) return null;
   s.take();
   if (!s.eat('zag')) return null;
-  if (_zigZagSide(s.peek()) != null) s.take(); // the (derived) return direction
+  final zagSide = _zigZagSide(s.peek());
+  if (zagSide != null) s.take(); // the (derived) return direction
   final params = <String, Object?>{'slide': turn};
   if (who != null) params['who'] = who;
+  // Only a mirrored zag continues the run: with `zig left zag left` the
+  // alternation the words after it would be read against is already broken.
+  if (zagSide == null || zagSide == _otherSide(turn)) {
+    final afterZag = s.pos;
+    final places = _zigZagMorePlaces(s, turn, _zigZagSide);
+    if (places == null) {
+      s.reset(afterZag);
+    } else if (places > 1) {
+      params['places'] = places;
+    }
+    if (_promenadeDestination(s) case final destination?) {
+      params['destination'] = destination;
+    }
+  }
   return FigureMatch('zig_zag', params: params, note: s.note());
 }
 

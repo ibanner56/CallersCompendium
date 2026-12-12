@@ -252,7 +252,7 @@ class FigureParamEditor extends StatelessWidget {
               ? null
               : (spec.defaultValue is int ? spec.defaultValue! as int : 1),
           min: 1,
-          max: 10,
+          max: spec.placesMax,
           allowsUnset: placesUnset,
           onChanged: onChanged,
         );
