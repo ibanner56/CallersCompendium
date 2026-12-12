@@ -16,7 +16,7 @@ community usage (aligned with The Caller's Box, e.g. "shoulder round" not
 - [Move list v1 (~47)](#move-list-v1-47) — 37 lines
 - [Implementation status (v0.1 engine, roadmap 2.4)](#implementation-status-v01-engine-roadmap-24) — 673 lines
 - [Validation & rendering](#validation--rendering) — 88 lines
-- [Taxonomy version history](#taxonomy-version-history) — 1888 lines
+- [Taxonomy version history](#taxonomy-version-history) — 1893 lines
 - [Open questions (to resolve during implementation, with user input)](#open-questions-to-resolve-during-implementation-with-user-input) — 10 lines
 <!-- /section-index -->
 
@@ -2784,6 +2784,11 @@ If the amended change needs that pass to re-run, it needs a marker of its own.
       silenced on both). So every full contra corners keeps its canonical text,
       `ones contra corners`, and needs no index rebuild or migration; a half
       one's is `ones contra corners halfway`.
+    - **Snippet signature:** `figureSnippetSignature` keys on the template's
+      params, so `fraction` would have joined every contra corners' key as
+      `fraction=full`. It joins only when half, so a full one keeps
+      `contra_corners(who=…)`, a snippet written for one still applies, and
+      `kFigureSnippetSignatureVersion` stays 2.
     - **Stored only while half:** `Taxonomy.dropUnstatedParams` and
       `applyParamChange` remove `fraction` unless it is half, as they remove a
       figure 8's `double` unless true. `entryParams` seeds none. The figure
