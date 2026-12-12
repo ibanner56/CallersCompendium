@@ -2605,7 +2605,6 @@ class _FailingOnceRepositories extends CompendiumRepositories {
   }
 }
 
-/// Counts [runDerivedRebuild] calls without interfering with the real rebuild.
 /// Asserts that the next launch over [db] runs no derived rebuild: a one-time
 /// sweep's marker, not [CompendiumRepositories.ensureMigrated]'s memo, must
 /// stop it. A second `ensureMigrated` on the same repositories object returns
@@ -2619,6 +2618,7 @@ Future<void> _expectNoRebuildOnRelaunch(
   expect(relaunched.rebuildAttempts, 0, reason: 'runs once');
 }
 
+/// Counts [runDerivedRebuild] calls without interfering with the real rebuild.
 class _CountingRepositories extends CompendiumRepositories {
   _CountingRepositories(super.db, super.taxonomy);
 
