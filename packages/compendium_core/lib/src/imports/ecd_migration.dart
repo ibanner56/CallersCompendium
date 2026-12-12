@@ -433,7 +433,16 @@ const Map<String, _Twin> _twins = {
     'shoulder',
     'beats',
   }),
-  'balance': _Twin('ecd_balance', {..._who, 'hand', 'beats'}),
+  // A balance's shape (taxonomy v41, ECD v2, #2809) carries when ECD names
+  // it too (a ring, a diamond, custom words); a star, facing star, cloverleaf
+  // or long lines fails ECD's validation, and the figure stays as it is.
+  'balance': _Twin('ecd_balance', {
+    ..._who,
+    'hand',
+    'formation',
+    'formationText',
+    'beats',
+  }),
   'balance_the_ring': _Twin('ecd_balance_ring', {'beats'}),
   'box_the_gnat': _Twin('ecd_box_the_gnat', {
     ..._who,
@@ -517,13 +526,21 @@ Figure? ecdTwinOfContraMove(Figure figure) {
       // A value the move's own name states (a see saw's left shoulder) is
       // the twin's to state too.
       if (twin.stated[key] == value) continue;
-      if (key == 'formation' && value == 'longLines') continue;
+      if (key == 'formation' &&
+          value == 'longLines' &&
+          figure.move != 'balance') {
+        continue;
+      }
       return null;
     }
     params[key] = key == 'who' && value is String ? [value] : value;
   }
   // A forward and back in long lines: the formation is the movement's own.
-  if (params['formation'] == 'longLines') params.remove('formation');
+  // A balance in long lines is not: ECD's balance has no such shape, and
+  // the figure stays as it is (#2809).
+  if (params['formation'] == 'longLines' && figure.move != 'balance') {
+    params.remove('formation');
+  }
   for (final entry in (twin.fill ?? const <String, Object>{}).entries) {
     params.putIfAbsent(entry.key, () => entry.value);
   }
