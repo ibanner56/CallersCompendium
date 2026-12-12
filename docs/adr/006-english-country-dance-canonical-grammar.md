@@ -1787,10 +1787,10 @@ and display, and the line reader learns to read it, so it stores as
 structured data rather than as `custom`. That needs the ECD taxonomy, its
 version
 ([figure-taxonomy.md](../design/figure-taxonomy.md#ecd-taxonomy-versions)),
-the line reader, and a test that it round-trips through a dance link (the
-dance link dictionary itself is frozen and does not change:
-[figure-taxonomy.md](../design/figure-taxonomy.md#taxonomy-version-history)),
-and it is recorded here and in §7.4 or §7.5.
+the line reader, and a test that it round-trips through a dance link, and it
+is recorded here and in §7.4 or §7.5. The dance link dictionary itself does
+not change: it is frozen
+([figure-taxonomy.md](../design/figure-taxonomy.md#dance-links-and-taxonomy-bumps)).
 
 ## 10. Out of scope
 
