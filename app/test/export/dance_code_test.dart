@@ -6,13 +6,15 @@ import 'package:compendium_app/src/export/dance_code.dart';
 import 'package:compendium_app/src/export/dance_link_dictionary.dart';
 import 'package:compendium_app/src/export/dance_share_bundle.dart';
 import 'package:compendium_core/compendium_core.dart';
+import 'package:compendium_core/testing.dart';
 import 'package:crypto/crypto.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:qr/qr.dart';
 
 final _now = DateTime.utc(2026, 11, 22);
 
-/// The six-figure seed dance, through the real share-bundle builder.
+/// The six-figure seed dance, through the real share-bundle builder, with
+/// [figures] in place of its own when given.
 String _bundle({String? title, String? walkthrough, List<Figure>? figures}) {
   final read = decodeArchive(
     File('assets/seed/baby_rose.json').readAsStringSync(),
@@ -160,6 +162,37 @@ void main() {
       expect(decodeDanceLink(link), json);
       // No state is kept between calls.
       expect(decodeDanceLink(encodeDanceLink(json)), json);
+    });
+
+    test('a mirror figure and its center read back (taxonomy v41)', () {
+      final figures = [
+        testFigure(
+          move: 'allemande',
+          params: const {
+            'who': 'neighbors',
+            'hand': mirrorSide,
+            'travel': 1.5,
+            mirrorCenterParam: 'ones',
+            'beats': 8,
+          },
+        ),
+        testFigure(
+          move: 'mad_robin',
+          params: const {
+            'who': ParamVocab.unspecified,
+            'direction': mirrorSide,
+            'whom': 'neighbors',
+            mirrorCenterParam: 'twos',
+            'beats': 8,
+          },
+        ),
+      ];
+      final json = _bundle(figures: figures);
+      final read = decodeArchive(decodeDanceLink(encodeDanceLink(json)));
+      expect(read.errors, isEmpty);
+      final source = read.archive.dances.single.figuresSource;
+      expect(source, isA<DecodedFigures>());
+      expect((source as DecodedFigures).figures, figures);
     });
 
     test('a custom forward and back formation reads back with its words', () {

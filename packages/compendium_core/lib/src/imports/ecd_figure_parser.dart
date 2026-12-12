@@ -58,6 +58,7 @@
 /// role words read the same way.
 library;
 
+import '../dialect/renderer.dart';
 import '../model/bar_timing.dart';
 import '../model/figure.dart';
 import '../model/formation.dart';
@@ -331,10 +332,10 @@ Figure? _recognizeEcdLine(
     };
     // A reading the containers refuse (nested too deep) throws: it is no
     // reading, and the other way is still tried.
-    Figure? readSplit(List<String> tokens) {
+    Figure? readSplit({required bool keepStops}) {
       try {
         return _readSentences(
-          _sentences(tokens),
+          _sentences(lexed.tokens, keepStops: keepStops),
           beats < 0 ? 0 : beats,
           ringDancers: ringDancers,
           asideSides: asideSides,
@@ -347,13 +348,12 @@ Figure? _recognizeEcdLine(
     // When the sentences do not each read, the line is read with its stops
     // ignored, as it was before stops ended sentences, so a line that reads
     // so (`partners set. Then turn single`, `1s turn R. Hand`) still does.
+    // Where each stop stood is kept, as a divider for
+    // [_foldFigureEightLead].
     final figure =
-        readSplit(lexed.tokens) ??
+        readSplit(keepStops: false) ??
         (lexed.tokens.contains(_sentenceBreak)
-            ? readSplit([
-                for (final t in lexed.tokens)
-                  if (t != _sentenceBreak) t,
-              ])
+            ? readSplit(keepStops: true)
             : null);
     if (figure == null) return null;
     final read = _withPassList(figure, lexed.notes);
@@ -407,11 +407,8 @@ RegExpMatch? _closingToStart(String line) {
 /// `to start` with a comma, and the ending it read onto the last cross or
 /// cast (`…to start, back to place`) is the figure eight's.
 ///
-/// Only the words `to start` say the cross and the cast begin the figure
-/// eight. `1s cast and 2s cross up, double figure 8` is left a sequence of
-/// its three steps, since a cross or a cast before a figure eight can be a
-/// movement of its own, and the `up` would have no place to go (the
-/// author's call).
+/// A cross and a cast said before the figure eight are
+/// [_foldFigureEightLead]'s.
 Figure? _withFigureEightStart(Figure read, int beats, {bool ending = false}) {
   if (read.move != sequenceMove) return null;
   final steps = read.subFigures;
@@ -453,7 +450,7 @@ Figure? _withFigureEightStart(Figure read, int beats, {bool ending = false}) {
         stepParams.length != 1 ||
         who is! List ||
         who.length != 1 ||
-        who.single == ParamVocab.unspecified) {
+        !_figureEightStartGroups.contains(who.single)) {
       return null;
     }
     params[key] = who.single;
@@ -479,13 +476,17 @@ Figure? _withFigureEightStart(Figure read, int beats, {bool ending = false}) {
 /// a later one takes no dancers from an earlier one. A line of more steps than
 /// a sequence holds ([kMaxSequenceFigures]) is not read.
 Figure? _readSentences(
-  List<List<String>> sentences,
+  List<_Sentence> sentences,
   int beats, {
   required int? ringDancers,
   required Set<String> asideSides,
 }) {
-  _Reader reader(List<String> tokens) =>
-      _Reader(tokens, ringDancers: ringDancers, asideSides: asideSides);
+  _Reader reader(_Sentence sentence) => _Reader(
+    sentence.tokens,
+    ringDancers: ringDancers,
+    asideSides: asideSides,
+    stops: sentence.stops,
+  );
   if (sentences.length == 1) return reader(sentences.single).readLine(beats);
   final figures = <Figure>[];
   for (final sentence in sentences) {
@@ -631,27 +632,43 @@ const Set<String> _abbreviations = {
   return (tokens: out, notes: notes);
 }
 
+/// A sentence's or clause's tokens, and where in them a break was dropped
+/// ([_sentences]).
+typedef _Sentence = ({List<String> tokens, Set<int> stops});
+
 /// [tokens] split at each break ([_isBreak]): one list per sentence or
-/// clause.
+/// clause. With [keepStops], a stop does not split: like a break dropped
+/// when two sentences are kept together, it is recorded in `stops` as the
+/// index of the token after it, so a reading of the joined words still
+/// knows a stop stood there ([_foldFigureEightLead]).
 ///
 /// A sentence that opens with `as` or `while` and holds no comma (`Role1s
 /// forward a double. While role2s fall back a double.`) is the other side of
 /// the sentence before it, so it stays with it. One with a comma (`As 1s
 /// cast, 2s lead up`) is a meanwhile of its own ([_Reader.readLine]).
-List<List<String>> _sentences(List<String> tokens) {
-  final out = <List<String>>[[]];
+List<_Sentence> _sentences(List<String> tokens, {bool keepStops = false}) {
+  _Sentence empty() => (tokens: <String>[], stops: <int>{});
+  final out = [empty()];
   for (final token in tokens) {
-    if (_isBreak(token)) {
-      out.add([]);
+    if (keepStops && token == _sentenceBreak) {
+      out.last.stops.add(out.last.tokens.length);
+    } else if (_isBreak(token)) {
+      out.add(empty());
     } else {
-      out.last.add(token);
+      out.last.tokens.add(token);
     }
   }
   for (var i = out.length - 1; i > 0; i--) {
-    final sentence = out[i];
+    final sentence = out[i].tokens;
     if ((sentence.first == 'as' || sentence.first == 'while') &&
         !sentence.contains(',')) {
-      out[i - 1].addAll(out.removeAt(i));
+      final before = out[i - 1];
+      final after = out.removeAt(i);
+      final offset = before.tokens.length;
+      before.stops
+        ..add(offset)
+        ..addAll([for (final stop in after.stops) stop + offset]);
+      before.tokens.addAll(after.tokens);
     }
   }
   return out;
@@ -2165,10 +2182,17 @@ class _Step {
 }
 
 class _Reader {
-  _Reader(this.tokens, {required int? ringDancers, this.asideSides = const {}})
-    : context = _Context(ringDancers: ringDancers);
+  _Reader(
+    this.tokens, {
+    required int? ringDancers,
+    this.asideSides = const {},
+    this.stops = const {},
+  }) : context = _Context(ringDancers: ringDancers);
 
   final List<String> tokens;
+
+  /// The indexes in [tokens] a dropped break stood before ([_sentences]).
+  final Set<int> stops;
 
   /// The sides (`left`, `right`) the line's asides name (`(take left
   /// hands)`), which the line's note keeps: a cross before `go below` trades
@@ -2206,6 +2230,9 @@ class _Reader {
     // sides. A line that opens with `as` or `while` (`As 1s cast, 2s lead
     // up`) has its first side end at the first bare comma.
     final sides = <List<_Step>>[[]];
+    // The connector before each step of each side (null before its first),
+    // for [_foldFigureEightLead].
+    final joins = <List<String?>>[[]];
     String? lastConnector;
     var opensWithAs = false;
     if (at(pos) == 'as' || at(pos) == 'while') {
@@ -2213,6 +2240,7 @@ class _Reader {
       pos++;
     }
     while (!atEnd) {
+      final stopped = stops.contains(pos);
       if (sides.last.isNotEmpty) {
         var connector = takeConnector();
         if (connector == null) return null;
@@ -2222,14 +2250,21 @@ class _Reader {
         if (connector == 'as' || connector == 'while') {
           if (sides.length == kMaxMeanwhileSides) return null;
           sides.add([]);
+          joins.add([]);
         }
         lastConnector = connector;
       }
+      final join = sides.last.isEmpty
+          ? null
+          : stopped
+          ? _sentenceBreak
+          : lastConnector;
       final current = sides.last;
       // `and back` after a star: a second star back to place (§5.4).
       final back = readReturn(current);
       if (back != null) {
         current.add(back);
+        joins.last.add(join);
       } else {
         final start = pos;
         final step = readStep();
@@ -2269,11 +2304,19 @@ class _Reader {
         }
         // `, bending the line` makes the step before it a modifier.
         current.add(step);
+        joins.last.add(join);
       }
       if (current.length > _maxSteps) return null;
     }
     if (lastConnector != null && sides.last.isEmpty) return null;
-    final built = [for (final side in sides) _inheritWho(side)];
+    final built = [
+      for (final (i, side) in sides.indexed)
+        _foldFigureEightLead(
+          _inheritWho(side),
+          joins[i],
+          alone: sides.length == 1,
+        ),
+    ];
     if (built.any((side) => side.isEmpty)) return null;
     // `As 1s cast` with no second side says nothing more than `1s cast`
     // with a word left over.
@@ -3297,6 +3340,114 @@ class _Reader {
   }
 }
 
+/// [side] with a cross, a cast, or a cross and a cast said just before a
+/// double figure eight, with no stop, `;` or `then` between them, read as
+/// who starts it (#2863): "1s cast and 2s cross up, double figure 8" is one
+/// figure eight with `casts: ones` and `crosses: twos`. [joins] is the
+/// connector before each step, or a stop where one was dropped to read the
+/// line ([_sentences]) and stood between two steps; a `;` ends a clause, which is read on its own. Those
+/// are every clear divider; on one line with no clear
+/// divider between them, the steps are one figure (the maintainer's ruling
+/// of 12 December 2026; which words divide is the author's call). [side]
+/// is returned as it is when no such steps are there.
+///
+/// The author's calls, besides the dividers:
+/// - Each cross or cast names its own dancers, one couple
+///   ([_figureEightStartGroups]), not the same couple as the other.
+/// - It may also say which way it goes ("cross up"), which has no param on
+///   the figure eight, so that step is kept as the figure's note in its
+///   canonical words ("twos cross up").
+/// - A cross or cast just before the figure eight that is not a start (it
+///   says more, such as a place, or names no couple of its own) keeps every
+///   step as it is, so a start is never read in half.
+/// - It reads at most the two steps just before the figure eight; a cross
+///   or cast before those stays its own step.
+/// - On a line with `as` or `while` ([alone] false), only a whole start,
+///   a cross and a cast, is read: the other side may hold the rest of it
+///   ("1s cast while 2s cross up, double figure 8", "2s cross up, double
+///   figure 8 while 1s cast").
+/// - Run after [_inheritWho], so later steps keep the subject the line gives
+///   them; the figure eight keeps a `who` only when the line states it of
+///   the figure eight itself.
+List<_Step> _foldFigureEightLead(
+  List<_Step> side,
+  List<String?> joins, {
+  required bool alone,
+}) {
+  final k = side.lastIndexWhere(
+    (step) =>
+        step.move == ecdFigureEightMoveId &&
+        step.params['double'] == true &&
+        step.note == null &&
+        !step.params.keys.any(ecdFigureEightStartParams.contains),
+  );
+  if (k < 1 || joins.length != side.length) return side;
+  final eight = side[k];
+  final params = {...eight.params};
+  if (!eight.statedWho) params.remove('who');
+  String? note;
+  var start = k;
+  while (start > 0 &&
+      k - start < 2 &&
+      joins[start] != 'then' &&
+      joins[start] != _sentenceBreak) {
+    final step = side[start - 1];
+    final key = switch (step.move) {
+      'ecd_cross' => ecdFigureEightCrossesParam,
+      'ecd_cast' => ecdFigureEightCastsParam,
+      _ => null,
+    };
+    if (key == null) break;
+    final who = step.params['who'];
+    final said = {
+      for (final MapEntry(:key, :value) in step.params.entries)
+        if (key != 'who' && key != 'beats') key: value,
+    };
+    if (params.containsKey(key) ||
+        step.note != null ||
+        !step.statedWho ||
+        who is! List ||
+        who.length != 1 ||
+        !_figureEightStartGroups.contains(who.single) ||
+        // Only which way it goes, which its canonical words keep as said.
+        said.keys.any((k) => !const {'where', 'direction'}.contains(k))) {
+      return side;
+    }
+    params[key] = who.single;
+    if (said.isNotEmpty) {
+      final words = FigureRenderer(
+        ecdTaxonomy,
+      ).renderCanonical(Figure(move: step.move, params: step.params));
+      note = note == null ? words : '$words; $note';
+    }
+    start--;
+  }
+  if (start == k) return side;
+  if (!alone &&
+      (params[ecdFigureEightCrossesParam] == null ||
+          params[ecdFigureEightCastsParam] == null)) {
+    return side;
+  }
+  if (params[ecdFigureEightCrossesParam] != null &&
+      params[ecdFigureEightCrossesParam] == params[ecdFigureEightCastsParam]) {
+    return side;
+  }
+  // No validation here: each param added names one of
+  // [_figureEightStartGroups], a value both take, so the folded figure is
+  // invalid only if the figure eight was, which [_figureOf] rejects either
+  // way.
+  return [
+    ...side.take(start),
+    _Step(ecdFigureEightMoveId, params, note: note, statedWho: eight.statedWho),
+    ...side.skip(k + 1),
+  ];
+}
+
+/// The couples a parsed line may name as who crosses or casts to start a
+/// double figure eight (#2863): a numbered couple, not a role, a corner, a
+/// single dancer or everyone (the author's call): each of [_coupleTokens].
+final Set<String> _figureEightStartGroups = {..._coupleTokens};
+
 /// [side] with the first step's stated subject given to each later step that
 /// states none, as "1st corners set and turn single" is read (§8.1).
 List<_Step> _inheritWho(List<_Step> side) {
@@ -3304,7 +3455,7 @@ List<_Step> _inheritWho(List<_Step> side) {
   final first = side.first;
   final who = first.statedWho ? _whoParam(first) : null;
   if (who == null) return side;
-  // A later step that names other dancers (`1s cast and 2s cross up, double
+  // A later step that names other dancers (`1s cast and 2s lead up, double
   // figure 8`) leaves it unclear whose the steps after it are, so no step
   // takes a subject it does not state.
   if (side.skip(1).any((step) => step.statedWho)) return side;

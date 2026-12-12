@@ -1,6 +1,7 @@
 import '../dialect/dialect.dart';
 import '../dialect/renderer.dart';
 import '../model/figure.dart';
+import '../taxonomy/mirror_figures.dart';
 import '../taxonomy/param_types.dart';
 import '../taxonomy/taxonomy.dart';
 import '../taxonomy/taxonomy_registry.dart' show danceFormMovePrefixes;
@@ -180,6 +181,23 @@ String? figureSnippetSignature(Figure figure, Taxonomy taxonomy) {
             RegExp(r'\s+'),
             ' ',
           );
+    }
+    salient.sort();
+  }
+  // A mirror figure (taxonomy v41, #2829) is a different figure from a plain
+  // one, and "ones split twos" from "twos split ones": its side param and a
+  // stated center join the key even where the template omits them. Only a
+  // mirrored figure gains them, so every key that could be stored before v41
+  // is unchanged and no signature version bump is owed.
+  if (isMirrored(def.id, effective)) {
+    final mirrorParams = [
+      mirrorSideParams[def.id]!,
+      if (effective[mirrorCenterParam] case final String center
+          when center != ParamVocab.unspecified)
+        mirrorCenterParam,
+    ];
+    for (final name in mirrorParams) {
+      if (!salient.contains(name)) salient.add(name);
     }
     salient.sort();
   }

@@ -764,11 +764,14 @@ void main() {
           renderer.moveWordingTemplate('pull_by'),
           '{who} {move} {hand} {where}',
         );
+        // Plus a mirror's optional split (`{center}`, taxonomy v41), which
+        // the default line appends after a comma rather than templating.
         expect(renderer.moveWordingSlots('pull_by'), {
           'who',
           'move',
           'hand',
           'where',
+          'center',
         });
       });
 

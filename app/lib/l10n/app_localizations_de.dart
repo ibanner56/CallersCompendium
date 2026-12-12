@@ -15966,11 +15966,11 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get danceEditorFigureNeedsValues =>
-      'Wähle vor dem Speichern für jedes Feld dieser Figur einen Wert.';
+      'Fülle vor dem Speichern jedes Feld dieser Figur aus.';
 
   @override
   String get danceEditorSaveNeedsFigureValues =>
-      'Einige hinzugefügte Figuren haben noch leere Felder. Fülle sie aus, um zu speichern.';
+      'Einige Figuren haben noch leere Felder. Fülle sie aus, um zu speichern.';
 
   @override
   String get programTemplateAddSlotRule => 'Slot-Regel hinzufügen';
