@@ -279,7 +279,8 @@ class Taxonomy {
   /// Removes the params a figure keeps only while they are stated, from
   /// [params] in place: a fraction's `amount` (#2120) unless an `other`
   /// fraction states it, a figure 8's `double` unless it is true, a Rory
-  /// O'More's `twoPlaces` (v40) unless it names dancers, a roll away's
+  /// O'More's `twoPlaces` (v40) unless it names dancers, a star promenade's
+  /// `center` and `centerHand` (v41) unless they are stated, a roll away's
   /// `where` (v41) unless it is stated (the figure codec writes it back on a
   /// roll away whose guiding dancer stays put, #2736), an ECD figure
   /// eight's `crosses` and `casts` (ECD v2) unless they name dancers on a
@@ -359,7 +360,8 @@ class Taxonomy {
   /// Whether a figure of [moveId] never stores [param] as [value], whatever
   /// else it states: the rules of [dropUnstatedParams] that read only the
   /// param's own value. A figure 8's `double` is stored only while true, a
-  /// Rory O'More's `twoPlaces` and a roll away's `where` only while stated,
+  /// Rory O'More's `twoPlaces`, a star promenade's `center` and `centerHand`
+  /// and a roll away's `where` only while stated,
   /// and a contra corners' `fraction` (v41) only while half. Search judges a
   /// value by this (the Advanced panel offers none it is true of, and the
   /// saved-search resolver reports one), because a leaf for such a value
@@ -377,7 +379,9 @@ class Taxonomy {
       switch ((moveId, param)) {
         ('figure_8', figure8DoubleParam) => value != true,
         ('rory_o_more', roryTwoPlacesParam) ||
-        ('roll_away', 'where') => value == ParamVocab.unspecified,
+        ('roll_away', 'where') ||
+        ('star_promenade', 'center') ||
+        ('star_promenade', 'centerHand') => value == ParamVocab.unspecified,
         ('contra_corners', contraCornersFractionParam) => value != 'half',
         _ => false,
       };

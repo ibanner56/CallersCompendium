@@ -419,14 +419,10 @@ void main() {
     test('moves whose ContraDB meaning differs or is lossy', () {
       // `meltdown_swing`: the importer stores a meltdown swing as a `swing`
       // with `prefix: meltdown`, so a leaf for the alias id matches nothing.
-      // `custom` / `star_promenade`: the importer sends unrecognised and
-      // declined lines to the Collection's `custom`, so the two sets differ.
-      for (final id in [
-        'meltdown_swing',
-        'custom',
-        'star_promenade',
-        'allemande_orbit',
-      ]) {
+      // `custom`: the importer sends unrecognised lines to the Collection's
+      // `custom`, so the two sets differ. (`star_promenade` was refused too
+      // until taxonomy v41, #2789, which structures ContraDB's.)
+      for (final id in ['meltdown_swing', 'custom', 'allemande_orbit']) {
         expect(
           refusal(FigureFilter.leaf(id)),
           ContraDbAdvancedUnsupported.figureName,
@@ -550,7 +546,6 @@ void main() {
         'pull_by_dancers',
         'pull_by_direction',
         'shift',
-        'star_promenade',
         'star_through',
         'starburst',
         'trade_the_wave',
@@ -599,7 +594,6 @@ void main() {
       () {
         for (final id in const [
           'meltdown_swing',
-          'star_promenade',
           'allemande_orbit',
           'pass_the_ocean',
           'form_short_waves',
