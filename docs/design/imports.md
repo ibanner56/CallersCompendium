@@ -1804,8 +1804,8 @@ form short waves. The others can be notes".
   star (one corpus case, inside a meanwhile). `; face up; face down` keeps
   the first as the param and the second as a note *(agent's calls)*.
 
-Measured on the full-permission corpus against `main` at 878b7aee3: 711
-dances change, custom figures fall from 11,186 to 10,851, and no dance's
+Measured on the full-permission corpus against `main` at 3d0bdf572: 729
+dances change, custom figures fall from 11,111 to 10,775, and no dance's
 total beats change. Of the 213 lines the survey found foldable, 204 read;
 the other nine are the wave-of-four lines above and the `and` line. 36
 structured figures in the dances that change fold into the move that now
