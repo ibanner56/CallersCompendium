@@ -255,6 +255,25 @@ def main() -> int:
         committed.stderr,
     )
 
+    # Every changelog the fragment compiler writes is checked by default: a
+    # package added to the compiler's table but not here would compile into a
+    # file this gate never reads.
+    sys.path.insert(0, str(repo_root / "tools" / "release"))
+    sys.path.insert(0, str(HERE))
+    import check_changelog_structure  # noqa: E402
+    import compile_changelog_fragments  # noqa: E402
+
+    compiled = {
+        compile_changelog_fragments.APP_PATH,
+        *(package.changelog for package in compile_changelog_fragments.PACKAGES),
+    }
+    checked = set(check_changelog_structure.DEFAULT_CHANGELOGS)
+    check(
+        "every compiled changelog is checked by default",
+        compiled == checked,
+        f"compiled {sorted(map(str, compiled))} but checked {sorted(map(str, checked))}",
+    )
+
     if FAILURES:
         for failure in FAILURES:
             print(f"::error::{failure}")

@@ -1,10 +1,11 @@
 #!/usr/bin/env python3
-"""Structural gate for the two release-managed historical CHANGELOGs.
+"""Structural gate for the release-managed historical CHANGELOGs.
 
-``app/CHANGELOG.md`` and ``packages/compendium_core/CHANGELOG.md`` are compiled
-from pending fragments at release time. Only the app CHANGELOG feeds
-``tools/release/gen_release_notes.py``; the core CHANGELOG is the core package's
-version record. Two structural mistakes are invisible to every other gate and
+``app/CHANGELOG.md`` and the CHANGELOGs of the versioned packages
+(``packages/compendium_core``, ``packages/compendium_rubric`` and ``server``)
+are compiled from pending fragments at release time. Only the app CHANGELOG
+feeds ``tools/release/gen_release_notes.py``; each package CHANGELOG is that
+package's version record. Two structural mistakes are invisible to every other gate and
 to a rendered preview, because both of them render as valid Markdown:
 
 **A repeated category inside one version section.** Appending a second
@@ -32,7 +33,7 @@ mode this gate exists to remove.
 Usage:
     check_changelog_structure.py [path ...]
 
-With no arguments it checks both changelogs, relative to the current directory.
+With no arguments it checks all four changelogs, relative to the current directory.
 Exit codes: 0 = OK, 1 = structural violation, 2 = usage / unreadable file.
 """
 
@@ -47,6 +48,8 @@ from pathlib import Path
 DEFAULT_CHANGELOGS = (
     Path("app/CHANGELOG.md"),
     Path("packages/compendium_core/CHANGELOG.md"),
+    Path("packages/compendium_rubric/CHANGELOG.md"),
+    Path("server/CHANGELOG.md"),
 )
 
 UNRELEASED_HEADING = "## [Unreleased]"
@@ -219,7 +222,7 @@ def main(argv: list[str] | None = None) -> int:
         nargs="*",
         type=Path,
         default=list(DEFAULT_CHANGELOGS),
-        help="changelogs to check (default: the app and compendium_core ones)",
+        help="changelogs to check (default: the app, compendium_core, compendium_rubric and server ones)",
     )
     args = parser.parse_args(argv)
     changelogs = args.changelogs or list(DEFAULT_CHANGELOGS)
