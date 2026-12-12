@@ -872,12 +872,14 @@ Operation _buildSquareThrough(_Params p) => SquareThrough(
 
 // --- Stationary ------------------------------------------------------------
 
-/// `balance`. A stated shape (core taxonomy v41, #2809: a star, a diamond,
-/// long lines, a custom one) is a different shape on the floor from the
-/// pair facing that [Balance] models, so it is deferred rather than danced
-/// as a plain balance, as `forward_and_back` defers its other formations. A
-/// balance by everyone in a ring with nothing else stated is a
-/// `balance_the_ring` and reaches [_buildBalanceTheRing] instead.
+/// `balance`. Any stated shape (core taxonomy v41, #2809: a ring, a star, a
+/// diamond, a facing star, a cloverleaf, long lines, a custom one) is a
+/// different shape on the floor from the pair facing that [Balance] models,
+/// so it is deferred rather than danced as a plain balance, as
+/// `forward_and_back` defers its other formations. A balance by everyone in
+/// a ring with nothing else stated is a `balance_the_ring` and reaches
+/// [_buildBalanceTheRing] instead; a ring that states a hand, or is danced
+/// by fewer than everyone, stays a `balance` and is deferred here.
 Operation _buildBalance(_Params p) {
   final formation = p.optionalString(['formation']) ?? 'unspecified';
   if (formation != 'unspecified') {

@@ -1681,9 +1681,12 @@ from this table because the compiler never ran against them. **Pass rate** is
 - `swing` supports side-column landings but not `where:center`; a `role1s` or
   `role2s` swing is danced in the centre from where the pair stand
   (`fundamentals.md` §8.5.9).
-- `balance` is built with no stated shape only: a star, diamond, long-lines
-  or custom `formation` (taxonomy v41) is deferred, as `forward_and_back`
-  defers its other formations. A `balance_the_ring` is unaffected.
+- `balance` is built with no stated shape only: any stated `formation`
+  (taxonomy v41) is deferred, as `forward_and_back` defers its other
+  formations. That is a star, diamond, facing star, cloverleaf, long lines or
+  custom shape, and a ring that is not a plain `balance_the_ring` (one that
+  states a hand, or is danced by fewer than everyone). A `balance_the_ring`
+  is unaffected.
 - `roll_away` is built with the guiding dancer half-sashaying across; one who
   stays put (`halfSashay: false` with `guideStaysPut`, taxonomy v41) moves
   only the rolled dancer, which is deferred.
