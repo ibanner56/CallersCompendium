@@ -245,11 +245,12 @@ void main() {
           final back = read.single;
           expect(back.move, 'star_promenade', reason: text);
           expect(renderer.renderSummary(back, d), text, reason: text);
-          // The params themselves, not only the text: the display leaves an
-          // unstated `who` and the `role1s` default alike unsaid, so those
-          // two read back as the default; everything else as stated.
+          // The params themselves, not only the text, `who` included: a
+          // display with no subject reads back as `unspecified` (#2789, the
+          // maintainer's ruling of 2026-12-12, option c). Mutation caught:
+          // leaving a subjectless line's `who` to the `role1s` default.
           final effective = tax.effectiveParams(back);
-          for (final key in const ['center', 'centerHand']) {
+          for (final key in const ['who', 'center', 'centerHand']) {
             expect(effective[key], params[key], reason: '$key: $text');
           }
         }

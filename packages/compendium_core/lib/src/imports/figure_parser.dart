@@ -3166,6 +3166,12 @@ _Match? _weaveTheLine(List<String> w) {
 /// and leaves `center` unstated, because the words do not say who is in the
 /// center.
 ///
+/// **No subject states no pick-up** (#2789, the maintainer's ruling of
+/// 2026-12-12): `star promenade ½` reads as `who: unspecified`, not as the
+/// `role1s` default, which the display also leaves out. A ContraDB import's
+/// unspecified `who` therefore reads back from its own display as it was, and
+/// typed text no longer states a pick-up it does not name.
+///
 /// The app's own display ends a star promenade with that clause
 /// (`, larks by the left in the center`, `, larks in the center`, `, right
 /// hands in the center`), which is read back here into `center` and
@@ -3190,7 +3196,11 @@ _Match? _starPromenade(List<String> w) {
   final centerHand = hand ?? center.hand;
   if (hand != null && center.hand != null && hand != center.hand) return null;
   return _Match('star_promenade', {
-    'who': ?who2,
+    // No subject states no pick-up: `unspecified`, not the `role1s` default
+    // (the maintainer's ruling on #2789, 2026-12-12, option c). The display
+    // omits the subject for both, so this is also how its read-back keeps a
+    // ContraDB import's `who: unspecified`.
+    'who': who2 ?? ParamVocab.unspecified,
     'travel': ?turn,
     'center': ?center.dancers,
     'centerHand': ?centerHand,

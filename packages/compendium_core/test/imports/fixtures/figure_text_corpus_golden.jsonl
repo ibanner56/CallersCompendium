@@ -2300,7 +2300,7 @@
 {"in":"right left through","fanOut":"[{\"schemaVersion\":1,\"move\":\"right_left_through\"}]"}
 {"in":"role vocabulary migrates gentlespoons/ladles → role1s/role2s","scrub":"role vocabulary migrates role1s/role2s → role1s/role2s","fanOut":"[{\"schemaVersion\":1,\"move\":\"custom\",\"params\":{\"text\":\"role vocabulary migrates role1s/role2s → role1s/role2s\"},\"customOrigin\":\"importGap\"}]"}
 {"in":"ladles","scrub":"role2s","fanOut":"[{\"schemaVersion\":1,\"move\":\"custom\",\"params\":{\"text\":\"role2s\"},\"customOrigin\":\"importGap\"}]"}
-{"in":"star promenade","fanOut":"[{\"schemaVersion\":1,\"move\":\"star_promenade\"}]"}
+{"in":"star promenade","fanOut":"[{\"schemaVersion\":1,\"move\":\"star_promenade\",\"params\":{\"who\":\"unspecified\"}}]"}
 {"in":"gentlespoons","scrub":"role1s","fanOut":"[{\"schemaVersion\":1,\"move\":\"custom\",\"params\":{\"text\":\"role1s\"},\"customOrigin\":\"importGap\"}]"}
 {"in":"issue #290 — \"form an ocean wave\" maps to pass_the_ocean","fanOut":"[{\"schemaVersion\":1,\"move\":\"custom\",\"params\":{\"text\":\"issue #290 — \\\"form an ocean wave\\\" maps to pass_the_ocean\"},\"customOrigin\":\"importGap\"}]"}
 {"in":"(ContraDB pass_through default; legacy move removed at v14)","fanOut":"[{\"schemaVersion\":1,\"move\":\"custom\",\"params\":{\"text\":\"(ContraDB pass_through default; legacy move removed at v14)\"},\"customOrigin\":\"importGap\"}]"}
@@ -2551,8 +2551,8 @@
 {"in":"Rory O'More","fanOut":"[{\"schemaVersion\":1,\"move\":\"rory_o_more\",\"params\":{\"balance\":false}}]"}
 {"in":"balance rory o'more right","fanOut":"[{\"schemaVersion\":1,\"move\":\"rory_o_more\",\"params\":{\"balance\":true,\"slide\":\"right\"}}]"}
 {"in":"star promenade falls to custom (v26 — the hand names the center)","fanOut":"[{\"schemaVersion\":1,\"move\":\"custom\",\"params\":{\"text\":\"star promenade falls to custom (v26 — the hand names the center)\"},\"customOrigin\":\"importGap\"}]"}
-{"in":"star promenade left ½","fanOut":"[{\"schemaVersion\":1,\"move\":\"star_promenade\",\"params\":{\"travel\":0.5,\"centerHand\":\"left\"}}]"}
-{"in":"star promenade left","fanOut":"[{\"schemaVersion\":1,\"move\":\"star_promenade\",\"params\":{\"centerHand\":\"left\"}}]"}
+{"in":"star promenade left ½","fanOut":"[{\"schemaVersion\":1,\"move\":\"star_promenade\",\"params\":{\"who\":\"unspecified\",\"travel\":0.5,\"centerHand\":\"left\"}}]"}
+{"in":"star promenade left","fanOut":"[{\"schemaVersion\":1,\"move\":\"star_promenade\",\"params\":{\"who\":\"unspecified\",\"centerHand\":\"left\"}}]"}
 {"in":"allemande orbit combined line -> meanwhile[allemande, orbit]","fanOut":"[{\"schemaVersion\":1,\"move\":\"custom\",\"params\":{\"text\":\"allemande orbit combined line -> meanwhile[allemande, orbit]\"},\"customOrigin\":\"importGap\"}]"}
 {"in":"(issue #295: fused allemande_orbit retired)","fanOut":"[{\"schemaVersion\":1,\"move\":\"custom\",\"params\":{\"text\":\"(issue #295: fused allemande_orbit retired)\"},\"customOrigin\":\"importGap\"}]"}
 {"in":"gentlespoons allemande left 1½ around while the ladles orbit clockwise ½ around","scrub":"role1s allemande left 1½ around while the role2s orbit clockwise ½ around","fanOut":"[{\"schemaVersion\":1,\"move\":\"meanwhile\",\"params\":{\"beats\":0,\"figures\":[{\"schemaVersion\":1,\"move\":\"allemande\",\"params\":{\"who\":\"role1s\",\"hand\":\"left\",\"travel\":1.5}},{\"schemaVersion\":1,\"move\":\"orbit\",\"params\":{\"who\":\"role2s\",\"direction\":\"clockwise\",\"travel\":0.5}}]}}]"}
@@ -6553,7 +6553,7 @@
 {"in":"Double Dose: couples dsd 1/2, individual N dsd 1/2 to finish","fanOut":"[{\"schemaVersion\":1,\"move\":\"custom\",\"params\":{\"text\":\"Double Dose: couples dsd 1/2, individual N dsd 1/2 to finish\"},\"customOrigin\":\"importGap\"}]"}
 {"in":"Walk forward to new waves","fanOut":"[{\"schemaVersion\":1,\"move\":\"custom\",\"params\":{\"text\":\"Walk forward to new waves\"},\"customOrigin\":\"importGap\"}]"}
 {"in":"Star Promenade (Rob scoop P) 3/4, Larks link Left elbow","scrub":"Star Promenade (Rob scoop P) 3/4, role1s link Left elbow","fanOut":"[{\"schemaVersion\":1,\"move\":\"custom\",\"params\":{\"text\":\"Star Promenade (Rob scoop P) 3/4, role1s link Left elbow\"},\"customOrigin\":\"importGap\"}]"}
-{"in":"Star Promenade 3/4","fanOut":"[{\"schemaVersion\":1,\"move\":\"star_promenade\",\"params\":{\"travel\":0.75}}]"}
+{"in":"Star Promenade 3/4","fanOut":"[{\"schemaVersion\":1,\"move\":\"star_promenade\",\"params\":{\"who\":\"unspecified\",\"travel\":0.75}}]"}
 {"in":"Partner butterfly twirl","fanOut":"[{\"schemaVersion\":1,\"move\":\"custom\",\"params\":{\"text\":\"Partner butterfly twirl\"},\"customOrigin\":\"importGap\"}]"}
 {"in":"Next corner (opposite) swing","fanOut":"[{\"schemaVersion\":1,\"move\":\"custom\",\"params\":{\"text\":\"Next corner (opposite) swing\"},\"customOrigin\":\"importGap\"}]"}
 {"in":"Robins grand chain to Partner","scrub":"role2s grand chain to Partner","fanOut":"[{\"schemaVersion\":1,\"move\":\"custom\",\"params\":{\"text\":\"role2s grand chain to Partner\"},\"customOrigin\":\"importGap\"}]"}
