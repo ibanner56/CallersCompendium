@@ -650,8 +650,13 @@ Operation _buildMeanwhile(_Params p) => Meanwhile(_containerFigures(p));
 /// [RollAway] does not model yet, so that figure is deferred rather than
 /// answered as a trade. `where` (across, along or diagonally) names the
 /// direction of the trade and does not change which pair trades.
+///
+/// A `false` with no `where` beside it was written before v41, when `false`
+/// was the plain default, and is read as a half sashay, as core's figure codec
+/// reads it (a v41 writer always stores `where` with a stay-put roll away).
 Operation _buildRollAway(_Params p) {
-  final halfSashay = p.boolOr(['halfSashay'], true);
+  final halfSashay =
+      p.boolOr(['halfSashay'], true) || !p._raw.containsKey('where');
   if (!halfSashay) {
     p._fail(
       p._blameKey(['halfSashay']),

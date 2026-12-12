@@ -238,6 +238,12 @@ void main() {
       final error = (result as Err<Object?, DanceParseError>).error;
       expect(error.deferred, isTrue);
       expect(error.path, endsWith('.halfSashay'));
+      // A false with no where was written before v41, when false was the
+      // plain default: it reads as a half sashay, as core's codec reads it.
+      expect(
+        parseFigure('roll_away', {'halfSashay': false}),
+        const RollAway(who: WhoSet.role1s),
+      );
     });
 
     test('give_and_take keeps who and whom apart', () {

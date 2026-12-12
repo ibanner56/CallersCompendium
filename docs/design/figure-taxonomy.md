@@ -2731,7 +2731,11 @@ If the amended change needs that pass to re-run, it needs a marker of its own.
       implementer's call). A stated `where` reaches canonical text as its raw
       token (`role1s roll away partners diagonally`, decision 6), so "roll
       away along" finds it. Canonical keeps `diagonally`, not "diagonally
-      across" (the implementer's call: the word alone already finds it).
+      across" (the maintainer's decision of 2026-12-12: no import source
+      writes that wording). An unstated `where` is not stored
+      (`dropUnstatedParams`, and the codec drops it from any roll away that
+      keeps its half sashay), so a v40 device meets the key only on a figure
+      that states one or stays put.
     - Display (`_displayBaseRenderers['roll_away']`): `<who> roll away <whom>
       [<where>] with a half sashay`, or, without one, `<who> roll away <whom>
       [<where>], <who> stay put` (decision 5's example: `larks roll away
@@ -2750,7 +2754,8 @@ If the amended change needs that pass to re-run, it needs a marker of its own.
       `who` (decision 3). ContraDB never produces `false` (decision 2): the adapter
       drops a `half_sashay` of false, and the dialect reads "with a half
       sashay" as the flag rather than a note.
-    - `compendium_rubric` reads the new default and `where` (which names
+    - `compendium_rubric` reads the new default (and a `false` without
+      `where` as a half sashay, as the codec does) and `where` (which names
       the direction of the trade, not which pair trades), and defers a
       stay-put roll away, whose end position it does not model (the
       implementer's call; the maintainer asked for the rubric to be updated
