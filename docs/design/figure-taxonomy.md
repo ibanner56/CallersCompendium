@@ -16,7 +16,7 @@ community usage (aligned with The Caller's Box, e.g. "shoulder round" not
 - [Move list v1 (~47)](#move-list-v1-47) — 37 lines
 - [Implementation status (v0.1 engine, roadmap 2.4)](#implementation-status-v01-engine-roadmap-24) — 673 lines
 - [Validation & rendering](#validation--rendering) — 88 lines
-- [Taxonomy version history](#taxonomy-version-history) — 1824 lines
+- [Taxonomy version history](#taxonomy-version-history) — 1896 lines
 - [Open questions (to resolve during implementation, with user input)](#open-questions-to-resolve-during-implementation-with-user-input) — 10 lines
 <!-- /section-index -->
 
@@ -978,6 +978,9 @@ rather than adding a version no release will carry. CONTRIBUTING.md
 because the constant does not move. A one-time rebuild pass that already ran
 on a dev database at that version (a `…DoneKey` marker) does not run again.
 If the amended change needs that pass to re-run, it needs a marker of its own.
+
+**A bump leaves the dance link dictionary alone**, in all three taxonomies: see
+[Dance links and taxonomy bumps](#dance-links-and-taxonomy-bumps).
 
 - v2: roadmap 2.4a PR2 (dancer-interaction moves).
 - v3: roadmap 2.4a PR3 (choice-enum moves + `centers`/single-dancer vocab).
@@ -3125,6 +3128,78 @@ If the amended change needs that pass to re-run, it needs a marker of its own.
     #2886 merged):** reading "facing star/cloverleaf" in the maintainer's
     token list as two tokens, `facingStar` and `cloverleaf` (rejected: one
     token for both).
+  - **Also in v41: half a contra corners** (issue #2847, amending this
+    unreleased version as CONTRIBUTING.md's vNext rule asks):
+    `contra_corners` gains `fraction` (`contraCornersFractionParam`), a
+    `ParamKind.fraction` of `half` or `full`, default `full`. The maintainer decided the shape on 2026-12-12,
+    on #2847's proposal: half and full only, stored only while half, half 8
+    beats and full 16, and the display `ones contra corners halfway`.
+    - Measured on cb-dances (survey exclusions, 11,208 dances, recorded in
+      #2847): 26 custom figures in 13 dances write `contra corners 1/2`, and
+      no other fraction. The plain lines (`Ones`, `Twos`, `role1s`) and those
+      with a bracket or a `;` clause after them read; the 8 that open `Center
+      people` stay custom, because `Center people` reads as no dancer on any
+      move.
+    - **Why no `other`:** the corpus writes only half, and an `other` needs an
+      `amount` sibling (#2120). The spec lists `choices: ['half', 'full']`, so
+      the editor offers two values and `validateFigure` refuses the rest.
+    - **Beats:** `paramBeats` derives half 8 and full 16, so changing the
+      fraction moves untouched beats; `goodBeats` is `[8, 16]`, as figure 8's
+      (the maintainer's ruling of the shape). An 8-beat full contra corners no
+      longer warns `atypical_beats`, as an 8-beat full figure 8 never has.
+    - **Canonical text:** the template is `{who} {move} {fraction}`, and the
+      renderer's `contra_corners` slot gives `halfway` for half and nothing for
+      full on the canonical path as well as the display (as `chain.hand` is
+      silenced on both). So every full contra corners keeps its canonical text,
+      `ones contra corners`, and needs no index rebuild or migration; a half
+      one's is `ones contra corners halfway`.
+    - **Snippet signature:** `figureSnippetSignature` keys on the template's
+      params, so `fraction` would have joined every contra corners' key as
+      `fraction=full`. It joins only when half, so a full one keeps
+      `contra_corners(who=…)`, a snippet written for one still applies, and
+      `kFigureSnippetSignatureVersion` stays 2.
+    - **Stored only while half:** `Taxonomy.dropUnstatedParams` and
+      `applyParamChange` remove `fraction` unless it is half, as they remove a
+      figure 8's `double` unless true. `entryParams` seeds none. The figure
+      editor's meanwhile sides and modifier children, which do not go through
+      `applyParamChange`, now call `dropUnstatedParams` after an edit too, so
+      a side set back to full stores no key (nor a side figure 8 `double:
+      false`, which they used to keep).
+    - **Search:** the Advanced panel and the saved-search resolver leave out a
+      value the taxonomy never stores (`Taxonomy.neverStoresParamValue`, the
+      rules of `dropUnstatedParams` that read only the param's own value), so
+      a contra corners' fraction offers only `half`: a leaf for `full` could
+      match no stored figure. A full one is found by the move alone. A param
+      kept only beside a sibling (an ECD `destinationOf`, a double figure
+      eight's `crosses`) stays searchable, as a stored figure holds it.
+    - **Settings defaults** offer no fraction for contra corners (the agent's
+      call): a full one stores no key, so a saved `half` would be laid over
+      every contra corners typed as full, and picking the move would keep 16
+      beats beside it. A figure 8's `double` and a Rory O'More's `twoPlaces`
+      defaults have the same first gap and are left as they were.
+    - **Reading text:** `parseFigureLines` reads `<dancers> turn contra corners
+      1/2` and the display's own `<dancers> contra corners halfway` (no `turn`
+      needed with `halfway`) as half, so the round-trip sweep reads every
+      displayed half contra corners back. ContraDB's front end reads `<who>
+      contra corners` first, as a full one with any tail as its note, so a
+      ContraDB import never sets the fraction.
+    - **Custom wordings:** a dialect wording for `contra_corners` saved before
+      v41 has no `{fraction}` slot, so in that dialect a half one reads like a
+      full one until the wording is edited, as with any slot a move gains.
+    - **Editor:** `fraction` is declared after `who`, so it is among the three
+      params shown inline; `beats` moves behind "More options" on a contra
+      corners, as on a figure 8 (the agent's call; the alternative, `fraction`
+      last, would hide the new value behind the disclosure instead).
+    - **Elsewhere:** Contra DB's contra corners has no fraction, so its imports
+      never set one. ECD migration leaves a half contra corners as it is
+      (`ecd_contra_corners` has no fraction to carry); a full one migrates as
+      before. The rubric compiler defers a half one rather than dancing it as
+      full (`compendium_rubric`, `_buildContraCorners`).
+    - **Older devices (v40)** do not know the param: `validateFigure` reports
+      `unknown_param` on a half contra corners, and its line reads `ones
+      contra corners` (the v40 template has no `{fraction}` slot), read from
+      the v40 code, not run on a v40 build. A full one carries no key and
+      reads as before.
 
 ### ECD taxonomy versions
 
@@ -3135,7 +3210,9 @@ marker for the English Country Dance taxonomy, logged here.
 `tools/ci/check_version_history.py` fails a PR that moves the constant without
 a `- vN` entry under this heading; a contra entry above it does not count. A
 change added to a version that has not shipped yet amends that version's entry
-instead, which the gate cannot see.
+instead, which the gate cannot see. A bump leaves the dance link
+dictionary alone (see [Dance links and taxonomy
+bumps](#dance-links-and-taxonomy-bumps)).
 
 - v1: ADR-006 §7's registry: 52 movements under `ecd_` IDs, the
     `ecd_swat_the_flea` and `ecd_hand_cast` aliases, `ParamKind.dancerList`
@@ -3342,7 +3419,9 @@ documentary marker for the traditional square taxonomy (ADR-007), logged here.
 `tools/ci/check_version_history.py` fails a PR that moves the constant without
 a `- vN` entry under this heading; a contra or ECD entry does not count. A
 change added to a version that has not shipped yet amends that version's entry
-instead, which the gate cannot see.
+instead, which the gate cannot see. A bump leaves the dance link
+dictionary alone (see [Dance links and taxonomy
+bumps](#dance-links-and-taxonomy-bumps)).
 
 - v1: ADR-007 §7.1's traditional core: 19 calls under `sq_` IDs, whose stems
     follow their contra namesakes (`sq_pass_through`, `sq_do_si_do`), and the
@@ -3379,6 +3458,45 @@ instead, which the gate cannot see.
     either, so the rebuild a release runs writes the amended text. **Older devices.** A build without
     this taxonomy shows an `sq_` figure as an unknown move and keeps it as it
     is (ADR-007 §5.1).
+
+## Dance links and taxonomy bumps
+
+A taxonomy bump, in contra, ECD or square, does not change
+[`dance_link_dictionary.dart`](../../app/lib/src/export/dance_link_dictionary.dart).
+The dictionary is frozen: version 2 dance links, written since 0.11.2, can be
+read only against its exact bytes, and a test in
+[`dance_code_test.dart`](../../app/test/export/dance_code_test.dart) pins its
+length and SHA-256. A move, param or value the dictionary does not hold costs
+its own bytes in the link rather than a short back-reference, and still reads
+back exactly. So the bump's PR adds a test to `dance_code_test.dart` that a
+figure using it round-trips through a dance link, as the v41 mirror figures
+and the #2808 forward and back formations already have.
+
+**No version 3 dance link for now.** A v3 would rebuild the dictionary with
+the vocabulary added since. The maintainer decided against starting one on
+2026-12-12, recorded in PR #2902. The measurement and reasoning that follow
+are the proposing session's, not the maintainer's.
+
+- **Measured** with an uncommitted script against `main` at 100630247
+  (contra v41, ECD v2, square v1), on 300 synthetic dances of ten figures per
+  form with random parameter values. Compressed bundles averaged 137 bytes
+  (contra), 291 (ECD) and 179 (square) with the frozen dictionary. Rebuilt
+  dictionaries of 26,000 and 29,500 bytes, which added every move and
+  parameter value the frozen one lacks, never made the average smaller: ECD
+  came within a byte (292), the most any one ECD dance shrank was 41 bytes,
+  and contra and square grew by 20 to 120 bytes. The rebuilds were naive
+  insertions, not tuned as the frozen dictionary was, so a tuned v3 could do
+  better; but the vocabulary the frozen dictionary lacks is not where the
+  bytes are.
+- **Cost of a v3.** A version 2 reader and dictionary kept for good, and an
+  "update the app" message for a v3 link on every build older than the one
+  that writes v3.
+- **Reconsider** when real ECD dances are reported as too long for a code
+  (`DanceCodeTooLong` from `planDanceCode` in
+  [`dance_code.dart`](../../app/lib/src/export/dance_code.dart)), or once the
+  ECD taxonomy changes open on 2026-12-12 (#2850, #2861, #2862, #2864, #2873,
+  #2875) have landed. One idea for a v3 then, not measured: a dictionary per
+  dance form, so that no form's vocabulary crowds out another's.
 
 ## Open questions (to resolve during implementation, with user input)
 

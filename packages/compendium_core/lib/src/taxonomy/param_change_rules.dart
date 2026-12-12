@@ -68,6 +68,10 @@ void seedChainHand(String moveId, Map<String, Object?> params) {
 ///   becoming `everyone` drops `hand` unless the formation is a star; a
 ///   formation other than a star, while `who` is `everyone`, drops `hand`
 ///   too. In both forms a formation other than `custom` drops its text.
+/// - **a contra corners' `fraction`** (v41) is stored only while half:
+///   setting it back to full removes the key ([contraCornersFractionParam]).
+///   Unlike those above it carries beats (half 8, full 16), so the beats
+///   rule below still runs.
 /// - **a `balance` flag** shifts `beats` by +4 (on) or -4 (off) from the
 ///   current count, clamped to 0..64, including a manual override, and returns
 ///   before the rules below.
@@ -181,6 +185,13 @@ String applyParamChange(
     return move;
   }
   if (!setByFractionRule) params[key] = value;
+  if (move == 'contra_corners' &&
+      key == contraCornersFractionParam &&
+      value != 'half') {
+    // Stored only while half (see [contraCornersFractionParam]); the beats
+    // reconcile below from the default it falls back to.
+    params.remove(key);
+  }
   if (move == 'chain' && key == 'who') seedChainHand('chain', params);
   final resolved = taxonomy.resolvedMoveId(Figure(move: move, params: params));
   if (resolved != move) keepOmittedMeaning(taxonomy, move, resolved, params);

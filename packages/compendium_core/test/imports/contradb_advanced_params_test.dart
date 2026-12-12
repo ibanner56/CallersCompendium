@@ -178,7 +178,8 @@ void main() {
         'balance_the_ring': ['formation', 'formationText', 'hand', 'who'],
         'butterfly_whirl': ['direction', 'who'],
         'circle': ['singleFile'],
-        'contra_corners': ['custom'],
+        // ContraDB's contra corners has no fraction (taxonomy v41, #2847).
+        'contra_corners': ['custom', 'fraction'],
         'do_si_do': ['center'],
         // ContraDB's half_or_full stops at full, so an amount past it has
         // no ContraDB value (#2120); it has no double figure 8 either.

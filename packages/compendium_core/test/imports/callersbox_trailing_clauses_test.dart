@@ -115,10 +115,61 @@ void main() {
       });
     }
 
-    test('"turn contra corners 1/2" stays custom (waits for #2847)', () {
-      // Dances 11753, 12273.
+    test('half a contra corners keeps its trailing clause as a note', () {
+      // Dance 11753 writes it after `Center people`, which reads as no dancer
+      // (below); `Ones` is not corpus wording on this line.
+      final f = _one('Ones turn contra corners 1/2; return to place');
+      expect(f.move, 'contra_corners');
+      expect(f.params[contraCornersFractionParam], 'half');
+      expect(f.note, 'return to place');
+      expect(f.beats, 8);
+    });
+  });
+
+  group('half a contra corners (taxonomy v41, #2847)', () {
+    // The maintainer's shape (2026-12-12): `1/2` is the `half` fraction,
+    // 8 beats. The wordings are the issue's corpus table.
+    for (final (line, who, note) in const [
+      ('Ones turn contra corners 1/2', 'ones', null),
+      ('Twos turn contra corners 1/2', 'twos', null),
+      ('role1s turn contra corners 1/2', 'role1s', null),
+      // Dance 12273.
+      ('Ones turn contra corners 1/2 (same-role)', 'ones', 'same-role'),
+      (
+        'Ones turn contra corners 1/2 [with second contra corners]',
+        'ones',
+        'with second contra corners',
+      ),
+      ('Ones modified turn contra corners 1/2', 'ones', 'modified'),
+    ]) {
+      test('"$line"', () {
+        final f = _one(line);
+        expect(f.move, 'contra_corners');
+        expect(f.params['who'], who);
+        expect(f.params[contraCornersFractionParam], 'half');
+        expect(f.note, note);
+        expect(f.beats, 8);
+        expect(contraTaxonomy.validateFigure(f), isEmpty);
+      });
+    }
+
+    test('a full one stores no fraction', () {
+      final f = _one('Ones turn contra corners', 16);
+      expect(f.move, 'contra_corners');
+      expect(f.params, isNot(contains(contraCornersFractionParam)));
+    });
+
+    test('any other amount stays custom', () {
+      // Not corpus wording: the corpus writes no other fraction, and the move
+      // holds only half and full.
+      _expectCustom('Ones turn contra corners 3/4');
+      _expectCustom('Ones turn contra corners 1/4');
+    });
+
+    test('"Center people" still reads as no dancer', () {
+      // Dance 11753. `Center people` is read on no move yet: the line waits
+      // for that, not for the fraction.
       _expectCustom('Center people turn contra corners 1/2; return to place');
-      _expectCustom('Ones turn contra corners 1/2 (same-role)');
     });
   });
 

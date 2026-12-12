@@ -40,7 +40,13 @@ void main() {
         // stored only while a `custom` formation states words (v41)
         ..remove(forwardAndBackFormationTextParam)
         // A roll away's where, stored only while stated (v41, #2736).
-        ..removeWhere((k, _) => id == 'roll_away' && k == 'where');
+        ..removeWhere((k, _) => id == 'roll_away' && k == 'where')
+        // Stored only while half (v41, #2847). Scoped to the move: a figure
+        // 8's and a poussette's `fraction` is seeded like any other param.
+        ..removeWhere(
+          (key, _) =>
+              id == 'contra_corners' && key == contraCornersFractionParam,
+        );
       if (id == 'balance') {
         // A balance's shape is stored only while stated (v41, #2809).
         expected

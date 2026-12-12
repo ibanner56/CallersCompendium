@@ -2609,10 +2609,18 @@ class _MoveDefaultsEditor extends StatelessWidget {
                     // a new figure stores none.
                     // A balance shows one of its shape and its hand, as the
                     // dance editor does (taxonomy v41, #2809).
+                    //
+                    // Nor is a contra corners' fraction (v41, #2847): a full
+                    // one stores no `fraction`, so a saved `half` would be
+                    // laid over every contra corners typed as full (which
+                    // states no key), and picking the move would keep its
+                    // 16 beats beside it.
                     if (entry.key != fractionAmountParam &&
                         entry.key != forwardAndBackFormationTextParam &&
                         !hidesMirrorCenter(def.id, entry.key, const {}) &&
                         !contraTaxonomy.isParamNamedById(moveId, entry.key) &&
+                        !(moveId == 'contra_corners' &&
+                            entry.key == contraCornersFractionParam) &&
                         !hidesBalanceField(contraTaxonomy, moveId, entry.key, {
                           ...effective,
                           ...moveOverrides,
