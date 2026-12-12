@@ -70,8 +70,8 @@ change it as you would in a dance of its own type, with that type's choices:
 an English siding in a contra dance has the siding's choices. When the dance's
 own type has no figure like it, its row names its type, as in "siding ·
 English (ECD)" in a contra dance or "give and take · Contra" in an English
-one. A square call in a contra or English dance, or another type's figure in
-a square dance, still shows as it was saved and can't be changed.
+one. A square call in a contra or English dance, or an English figure in a
+square dance, still shows as it was saved and can't be changed.
 
 *The dance editor while entering figures, with recognized rows and the running
 beat total visible below the list.*

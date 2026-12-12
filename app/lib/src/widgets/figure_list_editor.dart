@@ -5143,7 +5143,11 @@ class _LingoCustomTextFieldState extends State<_LingoCustomTextField> {
       _controller.updateDialect(widget.dialect);
     }
     if (widget.taxonomy != old.taxonomy) {
-      _controller.updateTaxonomy(widget.taxonomy);
+      // The entry taxonomy, as in initState: words are read with the dance's
+      // own form, not the wider taxonomy rows are resolved with.
+      _controller.updateTaxonomy(
+        BorrowedFiguresScope.entryTaxonomyReadOf(context, widget.taxonomy),
+      );
     }
   }
 
@@ -5273,7 +5277,11 @@ class _NoteFieldState extends State<_NoteField> {
       _controller.updateDialect(widget.dialect);
     }
     if (widget.taxonomy != old.taxonomy) {
-      _controller.updateTaxonomy(widget.taxonomy);
+      // The entry taxonomy, as in initState: words are read with the dance's
+      // own form, not the wider taxonomy rows are resolved with.
+      _controller.updateTaxonomy(
+        BorrowedFiguresScope.entryTaxonomyReadOf(context, widget.taxonomy),
+      );
     }
   }
 
@@ -5375,7 +5383,11 @@ class _SnippetFieldState extends State<_SnippetField> {
       _controller.updateDialect(widget.dialect);
     }
     if (widget.taxonomy != old.taxonomy) {
-      _controller.updateTaxonomy(widget.taxonomy);
+      // The entry taxonomy, as in initState: words are read with the dance's
+      // own form, not the wider taxonomy rows are resolved with.
+      _controller.updateTaxonomy(
+        BorrowedFiguresScope.entryTaxonomyReadOf(context, widget.taxonomy),
+      );
     }
   }
 
