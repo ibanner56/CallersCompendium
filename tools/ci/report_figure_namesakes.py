@@ -30,6 +30,12 @@ What it looks at, in the whole PR (``<base>...<head>``, against the merge base):
   its id starts with; an id with no prefix is the base taxonomy's (contra, ADR-006
   §5.1). A figure's display name is that of the ``MoveDef`` or ``MoveAlias`` with
   its id, so a ``FigureDefinition`` entry is matched by the name its figure has.
+- Its **twins** and **listed pairs** (ADR-010 §4.6), read from the tables in
+  ``figure_counterparts.dart``: figures of another form that stand for it under
+  another name (contra ``allemande`` and ECD ``ecd_hand_turn``; contra
+  ``figure_8`` and ECD ``ecd_figure_eight``). A twin is listed both ways here,
+  though it stands for its source only in dances of its own form, since a
+  change to either side may break the mapping between them.
 
 The forms and their prefixes are read from ``danceFormMovePrefixes`` in
 ``taxonomy_registry.dart``, not listed here, so a registered squares form is
@@ -58,6 +64,8 @@ from dataclasses import dataclass
 
 TAXONOMY_DIR = "packages/compendium_core/lib/src/taxonomy/"
 REGISTRY = TAXONOMY_DIR + "taxonomy_registry.dart"
+# ADR-010 §4.6: twins and listed pairs, the counterparts with different names.
+COUNTERPARTS = TAXONOMY_DIR + "figure_counterparts.dart"
 # ADR-006 §5.1: an id with no prefix is contra's, whatever the dance's form.
 BASE_FORM = "contra"
 NOTICE = "::notice title=Figure namesake advisory::"
@@ -260,6 +268,48 @@ def prefixes(registry_src: str) -> dict[str, str]:
     return found
 
 
+def counterpart_links(src: str) -> dict[str, set[tuple[str, str]]]:
+    """``{id: {(other id, "twin" | "listed pair")}}`` from ``figure_counterparts.dart``.
+
+    A twin entry is ``'<source>': FigureTwin('<target>', ...)``; a listed pair is
+    ``('<a>', '<b>')`` inside the ``listedFigurePairs`` list. Entries in comments
+    are skipped. Each link is recorded both ways.
+    """
+    masked = mask(src)
+    links: dict[str, set[tuple[str, str]]] = {}
+
+    def link(a: str, b: str, reason: str) -> None:
+        links.setdefault(a, set()).add((b, reason))
+        links.setdefault(b, set()).add((a, reason))
+
+    twins = 0
+    for m in re.finditer(r"'([a-z0-9_]+)'\s*:\s*(FigureTwin)\(\s*'([a-z0-9_]+)'", src):
+        if masked[m.start(2)] != "F":
+            continue  # inside a comment
+        link(m.group(1), m.group(3), "twin")
+        twins += 1
+    # Every map entry whose value is a FigureTwin, read from the code alone: one
+    # whose key or twin ID is not a string literal would otherwise drop silently.
+    entries = len(re.findall(r":\s*FigureTwin\(", masked))
+    if entries != twins:
+        raise Unavailable(f"figure_counterparts.dart holds {entries} FigureTwin entries, of which this report can read {twins}")
+    start = re.search(r"\blistedFigurePairs\s*=\s*(?:const\s+)?(?:<[^\n=]*>)?\s*\[", masked)
+    if start is None:
+        raise Unavailable("listedFigurePairs not found in figure_counterparts.dart")
+    depth = 0
+    for k in range(start.end() - 1, len(masked)):
+        depth += {"[": 1, "]": -1}.get(masked[k], 0)
+        if depth == 0:
+            break
+    else:
+        raise Unavailable("listedFigurePairs never closes")
+    for m in re.finditer(r"\(\s*'([a-z0-9_]+)'\s*,\s*'([a-z0-9_]+)'\s*\)", src[start.end() : k]):
+        if masked[start.end() + m.start()] != "(":
+            continue  # inside a comment
+        link(m.group(1), m.group(2), "listed pair")
+    return links
+
+
 def form_and_stem(ident: str, by_form: dict[str, str]) -> tuple[str, str]:
     """The form an id belongs to and the id without that form's prefix."""
     for form, prefix in sorted(by_form.items(), key=lambda kv: -len(kv[1])):
@@ -273,12 +323,17 @@ def normal_name(name: str) -> str:
 
 
 def namesakes(
-    changed: list[Block], head: list[Block], by_form: dict[str, str]
+    changed: list[Block],
+    head: list[Block],
+    by_form: dict[str, str],
+    links: dict[str, set[tuple[str, str]]] | None = None,
 ) -> list[tuple[str, list[str], list[tuple[str, str, list[str]]]]]:
     """``(id, files where it changed, [(namesake id, file, reasons)])`` per changed id.
 
+    ``links`` adds each id's twins and listed pairs (:func:`counterpart_links`).
     Only ids with at least one namesake in another form are returned.
     """
+    defined_in = {b.id: b.file for b in head if b.kind == "move"}
     names: dict[str, str] = {}
     for block in head:
         if block.kind == "move" and block.display_name:
@@ -303,6 +358,9 @@ def namesakes(
                 if other.kind == "move":
                     file = other.file  # where the figure is defined, not its prose
                 found[other.id] = (file, known | reasons)
+        for other, reason in sorted((links or {}).get(ident, set())):
+            file, known = found.get(other, (defined_in.get(other, COUNTERPARTS), set()))
+            found[other] = (file, known | {reason})
         if found:
             result.append(
                 (
@@ -367,25 +425,39 @@ def advise(base: str, head: str) -> list[str]:
         raise Unavailable(f"cannot read {REGISTRY} at {head}")
     by_form = prefixes(registry)
     changed, head_blocks = changed_blocks(base, head)
-    hits = namesakes(changed, head_blocks, by_form)
+    counterparts = _show(head, COUNTERPARTS)
+    if counterparts is None:
+        raise Unavailable(f"cannot read {COUNTERPARTS} at {head}")
+    links = counterpart_links(counterparts)
+    hits = namesakes(changed, head_blocks, by_form, links)
     if not hits:
         return []
     lines = [
-        f"{NOTICE}{len(hits)} changed figure(s) have a same-named figure in another dance "
-        "form's taxonomy. Namesakes may legitimately differ; check, do not assume drift. "
+        f"{NOTICE}{len(hits)} changed figure(s) have a same-named figure, a twin or a listed pair "
+        "in another dance form's taxonomy. Namesakes may legitimately differ; check, do not "
+        "assume drift. "
         "Advisory only; it never fails the build.",
         f"Advisory: {len(hits)} changed figure definition(s) have a namesake in another taxonomy "
-        "(matched on display name and on the id after the form's prefix). Each form's figures may "
+        "(matched on display name and on the id after the form's prefix), or a twin or listed pair "
+        "in figure_counterparts.dart. Each form's figures may "
         "legitimately differ; this is a prompt to check, not a claim of drift:",
     ]
     for ident, files, others in hits[:LISTED]:
         form, _stem = form_and_stem(ident, by_form)
         lines.append(f"  {ident} ({form}; changed in {', '.join(f.rpartition('/')[2] for f in files)})")
         for other, file, reasons in others:
-            lines.append(f"    -> {other} ({form_and_stem(other, by_form)[0]}; {file.rpartition('/')[2]}; same {' and '.join(reasons)})")
+            lines.append(f"    -> {other} ({form_and_stem(other, by_form)[0]}; {file.rpartition('/')[2]}; {_reasons(reasons)})")
     if len(hits) > LISTED:
         lines.append(f"  ... and {len(hits) - LISTED} more")
     return lines
+
+
+def _reasons(reasons: list[str]) -> str:
+    """``same display name and id stem``, ``twin``, or both joined with ``; ``."""
+    same = [r for r in reasons if r in ("display name", "id stem")]
+    other = [r for r in reasons if r not in same]
+    parts = ([f"same {' and '.join(same)}"] if same else []) + other
+    return "; ".join(parts)
 
 
 def main(argv: list[str]) -> int:

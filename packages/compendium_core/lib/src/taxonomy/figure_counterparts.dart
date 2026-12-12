@@ -1,0 +1,530 @@
+/// Figures of one dance form that stand for figures of another (ADR-010 §2,
+/// §4.6): twins, which map one figure onto another with its values, and
+/// listed pairs, related figures named apart with no mapping.
+///
+/// Both are tables in code, not fields on a figure definition (the
+/// maintainer's decision, ADR-010 §7 question 7). A borrowed figure, one in a
+/// dance whose form is not the figure's home form, is *shadowed* when the
+/// dance's own form has a counterpart for it: a namesake, a twin or a listed
+/// pair ([FigureCounterparts.isShadowed]).
+library;
+
+import 'package:meta/meta.dart';
+
+import '../model/enums.dart';
+import '../model/figure.dart';
+import '../validation/validation.dart';
+import 'form_figures.dart';
+import 'glossary_names.dart';
+import 'param_types.dart';
+import 'taxonomy.dart';
+import 'taxonomy_registry.dart';
+
+/// One source figure's twin in another form: the twin's ID, the source's
+/// params carried across unchanged, and the values the source's own name
+/// states.
+@immutable
+final class FigureTwin {
+  const FigureTwin(
+    this.id,
+    this.carried, {
+    this.stated = const {},
+    this.fill,
+    this.declines = const {},
+    this.keeps = const {},
+  });
+
+  /// The twin's move ID, in the table's target form.
+  final String id;
+
+  /// The source params carried across with the same meaning.
+  final Set<String> carried;
+
+  /// Values the source move's name states, stored on the twin whatever the
+  /// source figure stores (`see saw` is a left-shoulder back to back).
+  final Map<String, Object> stated;
+
+  /// Values the source move means when the source figure leaves them
+  /// unstated, stored then only (`forward and back` goes back; a roll away
+  /// is a half sashay).
+  final Map<String, Object>? fill;
+
+  /// Stored values the twin cannot hold with the same meaning, though it
+  /// carries the param: a source figure storing one has no twin (a contra
+  /// roll away whose guiding dancer stays put, `halfSashay: false`).
+  final Map<String, Object> declines;
+
+  /// Params the twin carries even with a value its table counts as stating
+  /// nothing ([FigureTwinTable.unstatedValues]): a contra balance in long
+  /// lines, which ECD's balance cannot hold, so the figure keeps no twin.
+  final Set<String> keeps;
+}
+
+/// The twins of one form's figures (the sources, by move ID) in another
+/// form. A source has at most one twin in each other form: a table is keyed
+/// by source, and a registry takes one table per pair of forms
+/// ([FigureCounterparts]).
+@immutable
+final class FigureTwinTable {
+  const FigureTwinTable({
+    required this.from,
+    required this.to,
+    required this.twins,
+    this.noOpValues = const {},
+    this.unstatedValues = const {},
+  });
+
+  /// The sources' form.
+  final DanceForm from;
+
+  /// The twins' form.
+  final DanceForm to;
+
+  /// Each source move ID's twin.
+  final Map<String, FigureTwin> twins;
+
+  /// Values of a param a twin does not carry that state nothing in the source
+  /// form, so the twin need not hold them (a contra star with no grip named).
+  final Map<String, Object> noOpValues;
+
+  /// Values that state nothing in the target form whether the twin carries
+  /// the param or not: dropped from the twin, unless it [FigureTwin.keeps]
+  /// the param (a contra figure's long lines, the movement's own shape in an
+  /// ECD forward and back).
+  final Map<String, Object> unstatedValues;
+}
+
+const _who = {'who'};
+
+/// The contra moves with an ECD twin of the same meaning, and which of their
+/// params carry across (ADR-006 §12.1 F5; ADR-010 §4.6). A move not listed
+/// here has none: a contra hey, poussette, mad robin, circular hey or form
+/// long waves, whose `who` names a different group in each form (the pair
+/// that pushes, steps in front, passes first or faces in, against ECD's
+/// subject), a petronella, which in contra includes a balance, and form short
+/// waves, whose center and sides dancers the ECD short wave does not show.
+const FigureTwinTable contraToEcdTwins = FigureTwinTable(
+  from: DanceForm.contra,
+  to: DanceForm.ecd,
+  noOpValues: {
+    'grip': 'none',
+    'prefix': 'none',
+    // A figure 8's `none` says no direction (contra_taxonomy.dart).
+    'where': 'none',
+  },
+  // A forward and back in long lines: the formation is the movement's own.
+  unstatedValues: {'formation': 'longLines'},
+  twins: {
+    'circle': FigureTwin('ecd_circle', {
+      'direction',
+      'places',
+      'singleFile',
+      'beats',
+    }),
+    'star': FigureTwin('ecd_star', {'hand', 'places', 'beats'}),
+    'allemande': FigureTwin('ecd_hand_turn', {
+      ..._who,
+      'hand',
+      'travel',
+      'beats',
+    }),
+    'two_hand_turn': FigureTwin('ecd_two_hand_turn', {
+      ..._who,
+      'travel',
+      'beats',
+    }),
+    'do_si_do': FigureTwin('ecd_back_to_back', {
+      ..._who,
+      'shoulder',
+      'travel',
+      'beats',
+    }),
+    'see_saw': FigureTwin(
+      'ecd_back_to_back',
+      {..._who, 'travel', 'beats'},
+      stated: {'shoulder': 'left'},
+    ),
+    'shoulder_round': FigureTwin('ecd_shoulder_round', {
+      ..._who,
+      'shoulder',
+      'travel',
+      'beats',
+    }),
+    'swing': FigureTwin('ecd_swing', {..._who, 'endFacing', 'beats'}),
+    'chain': FigureTwin('ecd_chain', {..._who, 'hand', 'where', 'beats'}),
+    'dolphin_hey': FigureTwin('ecd_dolphin_hey', {
+      ..._who,
+      'whom',
+      'shoulder',
+      'beats',
+    }),
+    'hey_for_three': FigureTwin('ecd_hey_for_three', {
+      ..._who,
+      'whom',
+      'shoulder',
+      'beats',
+    }),
+    // A balance's shape (taxonomy v41, ECD v2, #2809) carries when ECD names
+    // it too (a ring, a diamond, custom words); a star, facing star,
+    // cloverleaf or long lines fails ECD's validation, and the figure has no
+    // twin.
+    'balance': FigureTwin(
+      'ecd_balance',
+      {..._who, 'hand', 'formation', 'formationText', 'beats'},
+      keeps: {'formation'},
+    ),
+    'balance_the_ring': FigureTwin('ecd_balance_ring', {'beats'}),
+    'box_the_gnat': FigureTwin('ecd_box_the_gnat', {
+      ..._who,
+      'hand',
+      'balance',
+      'beats',
+    }),
+    'swat_the_flea': FigureTwin('ecd_swat_the_flea', {
+      ..._who,
+      'hand',
+      'balance',
+      'beats',
+    }),
+    'forward_and_back': FigureTwin(
+      'ecd_forward_and_back',
+      {'formation', 'goBack', 'beats'},
+      fill: {'goBack': true, 'distance': 'double'},
+    ),
+    'long_lines': FigureTwin(
+      'ecd_forward_and_back',
+      {'goBack', 'beats'},
+      fill: {'goBack': true, 'distance': 'double'},
+    ),
+    'pass_through': FigureTwin('ecd_pass_through', {
+      ..._who,
+      'where',
+      'shoulder',
+      'beats',
+    }),
+    'right_left_through': FigureTwin('ecd_right_left_through', {
+      'where',
+      'beats',
+    }),
+    // Since taxonomy v41 (#2736) a contra roll away is a half sashay unless
+    // it says otherwise, while ECD's flag defaults to no, so the twin is
+    // told. A contra roll away without one (the guiding dancer stays put) is
+    // a figure ECD's `halfSashay: false` does not describe, and a
+    // `diagonally` is no ECD `where`: both have no twin.
+    'roll_away': FigureTwin(
+      'ecd_rollaway',
+      {..._who, 'whom', 'where', 'halfSashay', 'beats'},
+      fill: {'halfSashay': true},
+      declines: {'halfSashay': false},
+    ),
+    'orbit': FigureTwin('ecd_orbit', {..._who, 'direction', 'travel', 'beats'}),
+    'gate': FigureTwin('ecd_gate', {
+      ..._who,
+      'whom',
+      'pair',
+      'direction',
+      'travel',
+      'endFacing',
+      'beats',
+    }),
+    'pull_by': FigureTwin('ecd_pull_by', {..._who, 'hand', 'where', 'beats'}),
+    'contra_corners': FigureTwin('ecd_contra_corners', {..._who, 'beats'}),
+    'turn_alone': FigureTwin('ecd_turn_alone', {..._who, 'custom', 'beats'}),
+  },
+);
+
+/// The ECD figures with a contra twin: a figure contra copies from ECD's
+/// (ADR-010 §4.6, "Copying a figure into a taxonomy"). None yet; when contra
+/// gains a set modelled on `ecd_set`, its entry goes here in the same
+/// taxonomy version.
+const FigureTwinTable ecdToContraTwins = FigureTwinTable(
+  from: DanceForm.ecd,
+  to: DanceForm.contra,
+  twins: {},
+);
+
+/// Related figures of two forms, named apart, with no mapping of their values
+/// (ADR-010 §4.6). Each shadows the other in a dance of its own form.
+const List<(String, String)> listedFigurePairs = [
+  ('figure_8', 'ecd_figure_eight'),
+  ('hey', 'ecd_hey_for_four'),
+];
+
+/// Every form's counterparts for another form's figures (ADR-010 §2).
+///
+/// A **counterpart** of a figure X, in a dance of form F, is a shipped figure
+/// of F's own figures ([ownFigureForm]) that stands for X: a **namesake**,
+/// whose display name ([normalizeGlossaryName]) or ID stem (the ID after its
+/// form's prefix) equals X's; X's **twin** in F; or X's **listed pair** in F.
+/// A twin counts only in dances of its target's form, so ECD's hand turn
+/// stands for contra's allemande in English dances, never the reverse. The
+/// user's own figures are never counterparts (ADR-010 §7, question 5).
+@immutable
+final class FigureCounterparts {
+  /// Throws [ArgumentError] when a table maps a form to itself, two tables
+  /// map the same pair of forms, or an ID in a table or pair does not resolve
+  /// in its form's own taxonomy, or a pair holds two figures of one form.
+  FigureCounterparts({
+    TaxonomyRegistry? registry,
+    List<FigureTwinTable> twinTables = const [
+      contraToEcdTwins,
+      ecdToContraTwins,
+    ],
+    List<(String, String)> listedPairs = listedFigurePairs,
+  }) : registry = registry ?? shippedTaxonomies,
+       _tables = _validatedTables(registry ?? shippedTaxonomies, twinTables),
+       _pairs = _validatedPairs(registry ?? shippedTaxonomies, listedPairs);
+
+  final TaxonomyRegistry registry;
+
+  /// `(source form, target form)` → table.
+  final Map<(DanceForm, DanceForm), FigureTwinTable> _tables;
+
+  /// Move ID → its listed partners.
+  final Map<String, Set<String>> _pairs;
+
+  /// Every twin table, in registration order.
+  Iterable<FigureTwinTable> get twinTables => _tables.values;
+
+  /// Whether [moveId], a shipped figure, is borrowed in a dance of
+  /// [danceForm]: it resolves, and does not fit the dance's own figures
+  /// ([moveFitsForm]). A custom line, a user's own figure or an ID no
+  /// taxonomy knows is never borrowed.
+  bool isBorrowed(String moveId, DanceForm danceForm) =>
+      moveId != customMove &&
+      !isContainerMove(moveId) &&
+      registry.anyForm.resolve(moveId) != null &&
+      !moveFitsForm(moveId, danceForm, registry: registry);
+
+  /// [moveId]'s twin in [danceForm]'s own figures, or null when it has none.
+  /// [moveId] need not be borrowed; a figure of the dance's own form has no
+  /// twin in it.
+  FigureTwin? twinIn(String moveId, DanceForm danceForm) {
+    final from = registry.formOfMoveId(moveId);
+    final to = ownFigureForm(danceForm, registry: registry);
+    if (from == to) return null;
+    return _tables[(from, to)]?.twins[moveId];
+  }
+
+  /// The IDs of [moveId]'s counterparts among [danceForm]'s own figures:
+  /// namesakes, its twin and its listed pairs. Empty for a figure of the
+  /// dance's own form, and for one no taxonomy knows.
+  Set<String> counterpartsOf(String moveId, DanceForm danceForm) {
+    final own = ownFigureForm(danceForm, registry: registry);
+    final home = registry.formOfMoveId(moveId);
+    if (home == own) return const {};
+    final homeTaxonomy = registry.ownTaxonomy(home);
+    final ownTaxonomy = registry.ownTaxonomy(own);
+    if (homeTaxonomy == null || ownTaxonomy == null) return const {};
+    final name = _displayName(homeTaxonomy, moveId);
+    if (name == null) return const {};
+    final found = <String>{};
+    final wanted = normalizeGlossaryName(name);
+    final stem = _stem(moveId);
+    for (final (id, display) in _figures(ownTaxonomy)) {
+      if (normalizeGlossaryName(display) == wanted || _stem(id) == stem) {
+        found.add(id);
+      }
+    }
+    final twin = twinIn(moveId, danceForm);
+    if (twin != null) found.add(twin.id);
+    for (final partner in _pairs[moveId] ?? const <String>{}) {
+      if (registry.formOfMoveId(partner) == own) found.add(partner);
+    }
+    return found;
+  }
+
+  /// Whether [moveId] is shadowed in a dance of [danceForm]: the dance's own
+  /// form has a counterpart for it ([counterpartsOf]).
+  bool isShadowed(String moveId, DanceForm danceForm) =>
+      counterpartsOf(moveId, danceForm).isNotEmpty;
+
+  /// [figure], a borrowed figure ([isBorrowed]) in a dance of [danceForm], as
+  /// its twin in the dance's own figures, when the twin *maps it fully*: every
+  /// value it stores has a value in the twin's mapping (ADR-010 §2). Null
+  /// when it is not borrowed, is a container or custom line, has no twin, or
+  /// stores a value the twin cannot hold with the same meaning.
+  ///
+  /// Only a value the source figure *stores* is carried, never one of its
+  /// defaults, so the twin states nothing the figure did not; the exceptions
+  /// are values the source move's own name states ([FigureTwin.stated],
+  /// [FigureTwin.fill]) and its count: a figure with no stored beats keeps
+  /// the count it danced in its home form when the twin's usual count would
+  /// differ, so the dance keeps its length. A `who` the importer assumed
+  /// rather than read ([Figure.assumedSubject]) is not carried. Its note,
+  /// progression mark, walkthrough and wording overrides are kept.
+  Figure? fullTwin(Figure figure, DanceForm danceForm) {
+    if (figure.isContainer || figure.isCustom) return null;
+    if (!isBorrowed(figure.move, danceForm)) return null;
+    final from = registry.formOfMoveId(figure.move);
+    final to = ownFigureForm(danceForm, registry: registry);
+    final table = _tables[(from, to)];
+    if (table == null) return null;
+    return twinOf(figure, table, registry: registry);
+  }
+
+  static Iterable<(String, String)> _figures(Taxonomy taxonomy) sync* {
+    for (final move in taxonomy.moves.values) {
+      yield (move.id, move.displayName);
+    }
+    for (final alias in taxonomy.aliases.values) {
+      yield (alias.id, alias.displayName);
+    }
+  }
+
+  static String? _displayName(Taxonomy taxonomy, String moveId) =>
+      taxonomy.moves[moveId]?.displayName ??
+      taxonomy.aliases[moveId]?.displayName;
+
+  static String _stem(String moveId) {
+    for (final prefix in danceFormMovePrefixes.values) {
+      if (moveId.startsWith(prefix)) return moveId.substring(prefix.length);
+    }
+    return moveId;
+  }
+
+  static bool _defines(TaxonomyRegistry registry, DanceForm form, String id) {
+    final own = registry.ownTaxonomy(form);
+    return own != null &&
+        registry.formOfMoveId(id) == form &&
+        _displayName(own, id) != null;
+  }
+
+  static Map<(DanceForm, DanceForm), FigureTwinTable> _validatedTables(
+    TaxonomyRegistry registry,
+    List<FigureTwinTable> tables,
+  ) {
+    final out = <(DanceForm, DanceForm), FigureTwinTable>{};
+    for (final table in tables) {
+      if (table.from == table.to) {
+        throw ArgumentError('a twin table maps ${table.from.name} to itself');
+      }
+      if (out.containsKey((table.from, table.to))) {
+        throw ArgumentError(
+          'more than one twin table maps ${table.from.name} to '
+          '${table.to.name}',
+        );
+      }
+      for (final MapEntry(key: source, value: twin) in table.twins.entries) {
+        if (!_defines(registry, table.from, source)) {
+          throw ArgumentError(
+            'twin source "$source" is no ${table.from.name} figure',
+          );
+        }
+        if (!_defines(registry, table.to, twin.id)) {
+          throw ArgumentError(
+            'twin "${twin.id}" of "$source" is no ${table.to.name} figure',
+          );
+        }
+      }
+      out[(table.from, table.to)] = table;
+    }
+    return Map.unmodifiable(out);
+  }
+
+  static Map<String, Set<String>> _validatedPairs(
+    TaxonomyRegistry registry,
+    List<(String, String)> pairs,
+  ) {
+    final out = <String, Set<String>>{};
+    for (final (a, b) in pairs) {
+      final formA = registry.formOfMoveId(a);
+      final formB = registry.formOfMoveId(b);
+      if (formA == formB) {
+        throw ArgumentError('listed pair "$a", "$b" is of one form');
+      }
+      if (!_defines(registry, formA, a) || !_defines(registry, formB, b)) {
+        throw ArgumentError('listed pair "$a", "$b" names an unknown figure');
+      }
+      (out[a] ??= {}).add(b);
+      (out[b] ??= {}).add(a);
+    }
+    return Map.unmodifiable(out);
+  }
+}
+
+/// [figure], a figure of [table]'s source form, as its twin in [table], or
+/// null when it has none there or stores a value the twin cannot hold with
+/// the same meaning ([FigureCounterparts.fullTwin] says what carries).
+Figure? twinOf(
+  Figure figure,
+  FigureTwinTable table, {
+  TaxonomyRegistry? registry,
+}) {
+  if (figure.isContainer || figure.isCustom) return null;
+  final twin = table.twins[figure.move];
+  if (twin == null) return null;
+  final r = registry ?? shippedTaxonomies;
+  final source = r.forForm(table.from);
+  final target = r.forForm(table.to);
+  final targetDef = target.resolve(twin.id);
+  if (targetDef == null) return null;
+  for (final MapEntry(:key, :value) in twin.declines.entries) {
+    if (figure.params[key] == value) return null;
+  }
+  bool unstated(String key, Object? value) =>
+      !twin.keeps.contains(key) && table.unstatedValues[key] == value;
+  final params = <String, Object?>{};
+  for (final MapEntry(:key, :value) in figure.params.entries) {
+    if (value == null) continue;
+    if (key == 'who' && figure.assumedSubject) continue;
+    if (!twin.carried.contains(key)) {
+      // A value that changes nothing in the source form (a `false` flag, the
+      // `unspecified` sentinel, a no-op value) is not a statement the twin
+      // must hold.
+      if (value == false || value == 'unspecified' || value == '') continue;
+      if (table.noOpValues[key] == value) continue;
+      // A value the move's own name states (a see saw's left shoulder) is
+      // the twin's to state too.
+      if (twin.stated[key] == value) continue;
+      if (unstated(key, value)) continue;
+      return null;
+    }
+    if (unstated(key, value)) continue;
+    params[key] = key == 'who'
+        ? _carriedWho(targetDef.params[key], value)
+        : value;
+  }
+  for (final entry in (twin.fill ?? const <String, Object>{}).entries) {
+    params.putIfAbsent(entry.key, () => entry.value);
+  }
+  params.addAll(twin.stated);
+  var candidate = Figure(
+    move: twin.id,
+    params: params,
+    note: figure.note,
+    progression: figure.progression,
+    walkthroughOverride: figure.walkthroughOverride,
+    wordingOverride: figure.wordingOverride,
+  );
+  // A figure with no stored count danced its home move's usual count for
+  // what it states (a forward and back that does not go back is 4 beats);
+  // keep that length where the twin's usual count differs.
+  if (!params.containsKey('beats')) {
+    final danced = source.effectiveParams(figure)['beats'];
+    final usual = target.effectiveParams(candidate)['beats'];
+    if (danced != null && danced != usual) {
+      candidate = candidate.copyWith(params: {...params, 'beats': danced});
+    }
+  }
+  final invalid = target
+      .validateFigure(candidate)
+      .any((issue) => issue.severity == ValidationSeverity.error);
+  return invalid ? null : candidate;
+}
+
+/// A `who` [value] as the twin's [spec] holds it: a one-dancer set as a
+/// one-dancer list (contra's `who` in ECD's dancer list), and a one-dancer
+/// list as that dancer where the twin holds one. Anything else is carried as
+/// it is, and the twin's validation judges it.
+Object? _carriedWho(ParamSpec? spec, Object? value) {
+  final kind = spec?.kind;
+  if (kind == ParamKind.dancerList && value is String) return [value];
+  if (kind == ParamKind.dancerSet && value is List && value.length == 1) {
+    return value.single;
+  }
+  return value;
+}
+
+/// The counterparts of the taxonomies this build ships ([shippedTaxonomies]).
+final FigureCounterparts shippedCounterparts = FigureCounterparts();

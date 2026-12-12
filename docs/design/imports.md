@@ -4086,8 +4086,10 @@ migration that turns them into ECD figures. Nothing runs it on its own.
 
 - `ecd_migration.dart` (`migrateEcdDance`) does four things to one dance:
   1. a contra move with an ECD twin of the same meaning becomes that twin
-     (`ecdTwinOfContraMove`), inside containers too. The twin table lists, per
-     move, the params that carry across unchanged. A move storing any other
+     (`ecdTwinOfContraMove`), inside containers too. The twin table
+     (`contraToEcdTwins` in `figure_counterparts.dart`, shared with ADR-010's
+     figures borrowed across forms) lists, per move, the params that carry
+     across unchanged. A move storing any other
      param with a real value (a star's wrist grip, a swing's balance prefix, a
      forward and back in squares) stays contra; an empty text or a value the
      move's own name states (a see saw's left shoulder) is not in the way. A
