@@ -145,7 +145,7 @@ final RegExp _whileConnective = whileConnective;
 /// The named combined moves `boxCirculateWords` ([_boxCirculate], "box
 /// circulate - WHO cross while OTHER loop …") and the bare ContraDB form
 /// ([_boxCirculateBare], "WHO cross while OTHER loop …") — and every OTHER
-/// recognizer in [contraDbHtmlFigureFrontEnd] (plus the canonical shared
+/// recognizer in the front end this call reads with (plus the canonical shared
 /// recognizers) get
 /// their full, unmodified first attempt at the WHOLE line via the ordinary
 /// [parseFigureLine] call below. Only when that degrades to custom does this
@@ -173,8 +173,9 @@ final RegExp _whileConnective = whileConnective;
 ///
 /// ## Fidelity rules (mirrors the CallersBox `||` fan-out in
 /// `callersbox_figure_dialect.dart`)
-/// - **Prefer-custom.** Each side is parsed via the SAME [parseFigureLine] +
-///   [contraDbHtmlFigureFrontEnd] used for the whole line, so a side that
+/// - **Prefer-custom.** Each side is parsed via the SAME [parseFigureLine] and
+///   front end used for the whole line ([contraDbImportFigureFrontEnd] when
+///   `fromContraDb`, else [contraDbHtmlFigureFrontEnd]), so a side that
 ///   fails to structure becomes its own custom sub-figure (already
 ///   scrubbed/sanitised — #444/#611 parity is automatic, since
 ///   [parseFigureLine] always scrubs first) rather than collapsing the whole

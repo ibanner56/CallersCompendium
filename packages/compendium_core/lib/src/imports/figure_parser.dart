@@ -146,7 +146,8 @@ class FigureMatch {
 ///
 /// [canonicalFigureFrontEnd] is the neutral default (no pre-recognizers, no
 /// normalization) — the ContraDB-aligned canonical dialect. Concrete source
-/// front-ends (`tcbFigureFrontEnd`, `contraDbHtmlFigureFrontEnd`,
+/// front-ends (`tcbFigureFrontEnd`, `contraDbHtmlFigureFrontEnd` and the
+/// ContraDB import's `contraDbImportFigureFrontEnd`,
 /// `callersCompanionFigureFrontEnd`) are defined next to their adapters and are
 /// independently callable, so a future free-text fan-out can select among them.
 class FigureFrontEnd {

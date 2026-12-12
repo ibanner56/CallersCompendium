@@ -2889,8 +2889,9 @@ Which is which, derived from the code rather than from memory:
     `custom` itself and has no veto.
 
   A claim about ContraDB declines must therefore say *which* of the two it
-  means. An unqualified "ContraDB has no whole-line decline" is false; it has
-  exactly one, and it is not a recognizer.
+  means. An unqualified "ContraDB has no whole-line decline" is false: the
+  fan-out's front end has exactly one, and it is not a recognizer; the import
+  front end's one (since v41) is `_contraDbStarPromenade`, a recognizer.
 - `canonicalFigureFrontEnd` registers none, so for it every decline is a
   whole-line decline.
 - `FigureFrontEnd.declineToCustom` is the veto row of the table above: it
@@ -2899,7 +2900,9 @@ Which is which, derived from the code rather than from memory:
   and will claim the line anyway. Both `contraDbHtmlFigureFrontEnd`
   (`_declineStarPromenade`) and `tcbFigureFrontEnd` (`_tcbDeclineToCustom`)
   supply one. A source can also force `custom` from a pre-recognizer that
-  returns `FigureMatch.customFallback()`, as the five TCB ones listed above do.
+  returns `FigureMatch.customFallback()`, as the five TCB ones listed above do,
+  and, since v41, ContraDB's `_contraDbStarPromenade` in
+  `contraDbImportFigureFrontEnd`.
 
 **"Verbatim" — say verbatim *against what*.** The word carries at least three
 senses here, and only one of them is ever wrong. The custom fallback stores the
