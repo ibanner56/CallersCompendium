@@ -3,6 +3,7 @@ import 'package:meta/meta.dart';
 import '../model/enums.dart';
 import '../model/figure.dart';
 import '../validation/validation.dart';
+import 'mirror_figures.dart';
 import 'move_def.dart';
 import 'param_types.dart';
 import 'user_figure_use.dart';
@@ -49,11 +50,14 @@ class Taxonomy {
       }
     }
     // Build the inverse-pair lookup table from aliases that declare one.
-    // Each alias with an inversePairId pins exactly ONE param; the lookup maps
-    // (moveId, paramKey, pinnedValue) → counterpartId in BOTH directions. The
-    // axis may have more than two values (`long_lines` ⇄ `forward_and_back`
-    // on `formation`): the alias side routes away on any value but its pin,
-    // and the target side routes to the alias on the pin alone.
+    // The lookup maps each half to its pins and its counterpart, in BOTH
+    // directions. An alias usually pins one param, and the axis may have more
+    // than two values (`long_lines` ⇄ `forward_and_back` on `formation`): the
+    // alias side routes away on any value but its pin, and the target side
+    // routes to the alias on the pin alone. One that pins several
+    // (`balance_the_ring`: `who: everyone`, `formation: ring` and an
+    // unstated `hand`, taxonomy v41) routes away when any of them leaves its pin, and its target routes
+    // to it only when all of them hold theirs.
     final pairs = <String, _InversePairEntry>{};
     for (final alias in aliases) {
       final inversePairId = alias.inversePairId;
@@ -69,22 +73,20 @@ class Taxonomy {
           'which is neither a known move nor a known alias',
         );
       }
-      if (alias.pinnedParams.length != 1) {
+      if (alias.pinnedParams.isEmpty) {
         throw ArgumentError(
           'alias "${alias.id}" declares an inversePairId but pins '
-          '${alias.pinnedParams.length} params (expected exactly 1)',
+          'no params (expected at least 1)',
         );
       }
-      final paramKey = alias.pinnedParams.keys.single;
-      final pinnedValue = alias.pinnedParams[paramKey];
-      // Alias side: when the pinned param takes the OPPOSITE value, re-route
-      // to the inverse pair id.
+      final pins = Map<String, Object?>.unmodifiable(alias.pinnedParams);
+      // Alias side: when a pinned param leaves its pin, re-route to the
+      // inverse pair id.
       pairs[alias.id] = _InversePairEntry(
-        paramKey: paramKey,
-        pinnedValue: pinnedValue,
+        pins: pins,
         inversePairId: inversePairId,
       );
-      // Target side: when the target move takes the ALIAS's pinned value,
+      // Target side: when the target move takes the ALIAS's pinned values,
       // re-route to the alias. A duplicate target would half-register the
       // second pair and silently break the "both directions" guarantee.
       if (pairs.containsKey(alias.targetMove)) {
@@ -95,8 +97,7 @@ class Taxonomy {
         );
       }
       pairs[alias.targetMove] = _InversePairEntry(
-        paramKey: paramKey,
-        pinnedValue: pinnedValue,
+        pins: pins,
         inversePairId: alias.id,
       );
     }
@@ -253,13 +254,24 @@ class Taxonomy {
   /// The [ParamSpec.requiredOnEntry] params [figure] leaves unstated, in the
   /// move's param order: those its effective value holds as
   /// [ParamVocab.unspecified]. Empty for an unknown move.
+  ///
+  /// A forward and back's [forwardAndBackFormationTextParam] is one too while
+  /// its formation is `custom` and it states no words (taxonomy v41, #2808):
+  /// with none it would show as the bare move, which reads as long lines.
+  /// A balance's custom shape (v41, ECD v2; #2809) uses the same keys, so it
+  /// is one too: with no words its shape would show as none. Unlike a fraction of `other`, which is seeded its amount when picked,
+  /// `custom` seeds no words, so the dance editor holds back the save of any
+  /// figure, entered new or not, until they are typed.
   List<String> unstatedRequiredParams(Figure figure) {
     final def = resolve(figure.move);
     if (def == null) return const [];
     final effective = effectiveParams(figure);
     return [
       for (final MapEntry(:key, :value) in def.params.entries)
-        if (value.requiredOnEntry && effective[key] == ParamVocab.unspecified)
+        if (value.requiredOnEntry && effective[key] == ParamVocab.unspecified ||
+            key == forwardAndBackFormationTextParam &&
+                effective['formation'] == forwardAndBackCustomFormation &&
+                statedFormationText(effective) == null)
           key,
     ];
   }
@@ -273,8 +285,11 @@ class Taxonomy {
   /// eight's `crosses` and `casts` (ECD v2) unless they name dancers on a
   /// double figure eight, an ECD destination's `destinationOf` or
   /// `destinationText` (ECD v2, #2860) unless its `placeOf` or `custom`
-  /// destination states it, and a contra corners' `fraction` (v41) unless
-  /// it is half. None is an entry
+  /// destination states it, a forward and back's `formationText` (v41)
+  /// unless a `custom` formation states words, a balance's unstated shape
+  /// (v41, [_dropUnstatedBalanceParams]), a mirror figure's `center`
+  /// (v41, #2829) unless it names a pair and the figure is mirrored, and a
+  /// contra corners' `fraction` (v41) unless it is half. None is an entry
   /// default, so a figure that states none stores no such key, and a peer on
   /// an older taxonomy (whose `validateFigure` rejects a param it does not
   /// know) only ever meets one on a figure that states it. Every path that fills a figure's params from
@@ -287,6 +302,9 @@ class Taxonomy {
     params.removeWhere(
       (key, value) => neverStoresParamValue(moveId, key, value),
     );
+    if (statedFormationText(params) == null) {
+      params.remove(forwardAndBackFormationTextParam);
+    }
     if (moveId == ecdFigureEightMoveId) {
       // Only a double figure eight says who crosses and who casts.
       final isDouble = params['double'] == true;
@@ -299,6 +317,42 @@ class Taxonomy {
     if (!keepsEcdDestinationOf(params)) params.remove(ecdDestinationOfParam);
     if (!keepsEcdDestinationText(params)) {
       params.remove(ecdDestinationTextParam);
+    }
+    final balance = resolve(moveId)?.id;
+    if (balance == 'balance' || balance == 'ecd_balance') {
+      _dropUnstatedBalanceParams(moveId, balance!, params);
+    }
+    final resolvedId = resolve(moveId)?.id ?? moveId;
+    if (mirrorSideParams.containsKey(resolvedId) &&
+        (params[mirrorCenterParam] == ParamVocab.unspecified ||
+            !isMirrored(resolvedId, params))) {
+      params.remove(mirrorCenterParam);
+    }
+  }
+
+  /// [dropUnstatedParams] for a balance (contra v41, ECD v2; #2809): its
+  /// `formation` unless it states a shape, the formation's words unless the
+  /// formation is `custom`, and, on a contra balance, a `hand` the editor
+  /// hides (`who: everyone`, not in a star) while it states none. So a
+  /// balance that names no shape stores no key a build before the bump would
+  /// reject, nor does a `balance_the_ring`, which stores only its beats.
+  void _dropUnstatedBalanceParams(
+    String moveId,
+    String balance,
+    Map<String, Object?> params,
+  ) {
+    if (params[balanceFormationParam] == ParamVocab.unspecified) {
+      params.remove(balanceFormationParam);
+    }
+    final effective = effectiveParams(Figure(move: moveId, params: params));
+    if (effective[balanceFormationParam] != balanceFormationCustom) {
+      params.remove(balanceFormationTextParam);
+    }
+    if (balance == 'balance' &&
+        params['hand'] == ParamVocab.unspecified &&
+        effective['who'] == 'everyone' &&
+        effective[balanceFormationParam] != 'star') {
+      params.remove('hand');
     }
   }
 
@@ -314,9 +368,11 @@ class Taxonomy {
   /// The rules that read a sibling are left out on purpose: an amount kept
   /// only beside an `other` fraction, an ECD destination's `destinationOf` or
   /// `destinationText` kept only beside a `placeOf` or `custom` destination,
-  /// and an ECD figure eight's `crosses` and `casts` kept only on a double
-  /// one. A value of one of those is stored on a figure that states its
-  /// sibling, so judging it alone would hide a filter that matches.
+  /// an ECD figure eight's `crosses` and `casts` kept only on a double one, a
+  /// `formationText` kept only beside a `custom` formation, a balance's shape,
+  /// and a mirror figure's `center` kept only while it is mirrored. A value of
+  /// one of those is stored on a figure that states its sibling, so judging
+  /// it alone would hide a filter that matches.
   bool neverStoresParamValue(String moveId, String param, Object? value) =>
       switch ((moveId, param)) {
         ('figure_8', figure8DoubleParam) => value != true,
@@ -339,7 +395,9 @@ class Taxonomy {
   /// (a pass through's `passType: through`; its id says it), and a
   /// [ParamSpec.requiredOnEntry] param is not stored as
   /// [ParamVocab.unspecified] where leaving it out already means that (a pass
-  /// through's `who`, a pass by's `where`).
+  /// through's `who`, a pass by's `where`). A balance (contra v41, ECD v2)
+  /// also drops what [dropUnstatedParams] drops from it: an unstated shape,
+  /// and on a contra balance a hand the editor hides while it states none.
   /// Returns [params] itself when nothing is dropped.
   Map<String, Object?> withoutListedAliasPins(
     String move,
@@ -355,15 +413,18 @@ class Taxonomy {
       if (alias != null &&
           alias.listedAsMove &&
           alias.pinnedParams.containsKey(key) &&
-          alias.pinnedParams[key] == value) {
+          pinHolds(value, alias.pinnedParams[key])) {
         return true;
       }
       if (pairAlias != null &&
           pairAlias.listedAsMove &&
-          key == pair!.paramKey &&
+          // Only a pair on one param: a `balance` (whose alias pins `who` as
+          // well as `formation`, v41) keeps the `who` it states.
+          pair!.pins.length == 1 &&
+          pair.pins.containsKey(key) &&
           // Never the alias's own pin: a `forward_and_back` left in long
           // lines (its default) is a `long_lines` that has not been routed.
-          value != pair.pinnedValue &&
+          value != pair.pins[key] &&
           value == def?.params[key]?.defaultValue) {
         return true;
       }
@@ -372,11 +433,23 @@ class Taxonomy {
           defaultParamValue(move, key) == ParamVocab.unspecified;
     }
 
-    if (!params.entries.any((e) => dropped(e.key, e.value))) return params;
-    return {
-      for (final e in params.entries)
-        if (!dropped(e.key, e.value)) e.key: e.value,
-    };
+    var kept = params;
+    if (params.entries.any((e) => dropped(e.key, e.value))) {
+      kept = {
+        for (final e in params.entries)
+          if (!dropped(e.key, e.value)) e.key: e.value,
+      };
+    }
+    // A balance (v41) stores its shape, and a hand the editor hides, only
+    // while stated, so a balance by everyone in a ring routed here is a
+    // `balance_the_ring` with its beats alone, as one stored before v41 is.
+    final balance = def?.id;
+    if (balance == 'balance' || balance == 'ecd_balance') {
+      final trimmed = Map<String, Object?>.of(kept);
+      _dropUnstatedBalanceParams(move, balance!, trimmed);
+      if (trimmed.length != kept.length) kept = trimmed;
+    }
+    return kept;
   }
 
   /// Converts v34 move ids and parameter keys to the v35 representation.
@@ -507,6 +580,20 @@ class Taxonomy {
     return true;
   }
 
+  /// Whether a param's [value] is an alias's [pin]: equal, or, for a
+  /// dancer list (ECD's `who`), the same dancers in the same order. ECD's
+  /// `ecd_balance_ring` pins `who: [everyone]` (ECD taxonomy v2, #2809).
+  static bool pinHolds(Object? value, Object? pin) {
+    if (value is List && pin is List) {
+      if (value.length != pin.length) return false;
+      for (var i = 0; i < value.length; i++) {
+        if (value[i] != pin[i]) return false;
+      }
+      return true;
+    }
+    return value == pin;
+  }
+
   /// Returns the move id [figure] should carry given its effective params.
   ///
   /// For inverse-pair aliases (`box_the_gnat` ⇄ `swat_the_flea` on `hand`,
@@ -524,20 +611,20 @@ class Taxonomy {
     final pair = _inversePairs[figure.move];
     if (pair == null) return figure.move;
     final effective = effectiveParams(figure);
-    final value = effective[pair.paramKey];
+    final holdsPins = pair.pins.entries.every(
+      (pin) => pinHolds(effective[pin.key], pin.value),
+    );
     // For the ALIAS side (e.g. swat_the_flea pins hand=left):
-    //   If the effective value differs from the pin → re-route to inversePairId.
+    //   If any effective value differs from its pin → re-route to
+    //   inversePairId.
     // For the TARGET side (e.g. box_the_gnat, no pin):
-    //   If the effective value EQUALS the alias's pin → re-route to the alias.
+    //   If every effective value EQUALS the alias's pin → re-route to the
+    //   alias.
     final alias = aliases[figure.move];
     if (alias != null) {
-      // Figure is on the alias side: re-route if the effective value differs
-      // from the pinned value.
-      return value != pair.pinnedValue ? pair.inversePairId : figure.move;
+      return holdsPins ? figure.move : pair.inversePairId;
     }
-    // Figure is on the target (MoveDef) side: re-route if the effective value
-    // equals the alias's pinned value.
-    return value == pair.pinnedValue ? pair.inversePairId : figure.move;
+    return holdsPins ? pair.inversePairId : figure.move;
   }
 
   /// Validates the supplied figure as-is against this taxonomy.
@@ -626,21 +713,15 @@ class Taxonomy {
 /// Internal descriptor for one half of an inverse-pair alias relationship.
 @immutable
 class _InversePairEntry {
-  const _InversePairEntry({
-    required this.paramKey,
-    required this.pinnedValue,
-    required this.inversePairId,
-  });
+  const _InversePairEntry({required this.pins, required this.inversePairId});
 
-  /// The param axis the pair pivots on (e.g. `'hand'`, `'shoulder'`).
-  final String paramKey;
+  /// The params the alias pins and the value of each (`{'hand': 'left'}`).
+  /// For the target (MoveDef) side these are the values that, all held,
+  /// trigger re-routing TO the alias; for the alias side these are the values
+  /// that keep the alias, and a departure from any triggers re-routing to
+  /// [inversePairId].
+  final Map<String, Object?> pins;
 
-  /// The value the alias pins (e.g. `'left'`). For the target (MoveDef) side
-  /// this is the value that triggers re-routing TO the alias; for the alias
-  /// side this is the value that keeps the alias and a departure triggers
-  /// re-routing to [inversePairId].
-  final Object? pinnedValue;
-
-  /// The counterpart id to re-route to when the effective param disagrees.
+  /// The counterpart id to re-route to when the effective params disagree.
   final String inversePairId;
 }

@@ -1,0 +1,9 @@
+{
+  "id": "2808-save-warning-wording",
+  "user_visible": true,
+  "app": {
+    "changed": [
+      "The dance editor's warning about empty fields no longer says the figures are ones you added, since a figure already in the dance whose formation you set to custom is held back the same way until you type its words."
+    ]
+  }
+}

@@ -21,6 +21,26 @@
   [ROADMAP.md](../ROADMAP.md))
 - **Deciders**: Maintainers, with community review
 
+### What changed when the rest of v2 was scheduled (12 December 2026)
+
+The maintainer ruled on 12 December 2026 that every ECD taxonomy change from
+the assessment ships together in ECD taxonomy v2, and that all of them are
+being worked on now, for the next release. It follows that ECD taxonomy v2
+is not released until they have all merged. Before this ruling, sharing one
+bump was this ADR's call (§9.7). The changes still open are:
+
+- a set to one side only ([#2850](https://github.com/ibanner56/CallersCompendium/issues/2850));
+- end facing ([#2861](https://github.com/ibanner56/CallersCompendium/issues/2861));
+- a `double` Mad Robin ([#2862](https://github.com/ibanner56/CallersCompendium/issues/2862));
+- head couples, whose shape is still to be ruled on ([#2864](https://github.com/ibanner56/CallersCompendium/issues/2864));
+- mirror figures on ECD's moves ([#2829](https://github.com/ibanner56/CallersCompendium/issues/2829));
+- the hey for five ([#2873](https://github.com/ibanner56/CallersCompendium/issues/2873));
+- a destination on the containers ([#2875](https://github.com/ibanner56/CallersCompendium/issues/2875)).
+
+The last two were asked for on the maintainer's decision sheet for the
+assessment, on 11 December 2026, as their issues record; §9.7's table does
+not list them yet.
+
 ### What changed when the destinations were implemented (12 December 2026)
 
 ECD taxonomy v2 implements the three destination rulings of §9.7
@@ -53,7 +73,8 @@ On 12 December the maintainer asked for it to be implemented, ahead of the
 rest of the assessment, and approved the issue's proposed names and values.
 The approval is recorded in the pull request that implemented #2874. It is
 ECD taxonomy v2, the first change after v1 shipped. The other rulings in
-§9.7 can be added to v2 as long as no release ships it first.
+§9.7 join v2 before it is released (see "What changed when the rest of v2
+was scheduled").
 
 ### What changed when four named figures were opened as questions (11 December 2026)
 
@@ -69,6 +90,17 @@ facing up or down, a square, a diamond and a Becket arrangement (§9.7). A
 wavy line is a long or short wave, and every other shape is a note or a
 custom figure. It was implemented in ECD taxonomy v2 on 12 December 2026
 (above).
+
+### What changed when a balance took a shape (12 December 2026)
+
+A balance can now name the shape the dancers balance in: a ring, a line of
+four, a square, a diamond, a Becket formation, or a `custom` shape in the
+dancer's own words (§7.3, §9.7, [#2809](https://github.com/ibanner56/CallersCompendium/issues/2809)). `balance_ring` became an alias of
+`balance` that pins the whole set in a ring with no hand or direction
+stated, so stored balances of the ring load and display as before, and a
+ring that names a subset, a hand or a direction stays a `balance` that shows
+them. It joins ECD taxonomy version 2, which the spiral opened, while v2
+is unreleased.
 
 ### What changed when the assessment against English sources was ruled on (11 December 2026)
 
@@ -88,9 +120,10 @@ ruling with the issue that tracks it. They cover:
 - set shapes as destinations (ruled on separately, above).
 
 The maintainer held the one-sided set for a version bump after the
-assessment; holding the other taxonomy changes for the same bump is this
-ADR's call (§9.7). The maintainer confirmed on 12 December 2026 that the
-assessment is done. Spiral opened ECD taxonomy v2 (above); `crosses` and
+assessment. Holding the other taxonomy changes for the same bump was this
+ADR's call (§9.7), until the maintainer ruled on 12 December 2026 that all
+of them ship together in v2, in the next release (above), and confirmed the
+same day that the assessment is done. Spiral opened ECD taxonomy v2 (above); `crosses` and
 `casts` joined it
 ([#2863](https://github.com/ibanner56/CallersCompendium/issues/2863)), and so
 did the destinations
@@ -269,8 +302,9 @@ is stored as the movement `hand_turn` with `who = partners`, `hand = right`,
 `travel = 1`. It is not stored as a separate "right-hand turn partners"
 entry. Two-hand turns and arm turns are movements of their own (Q12).
 
-The registry (§7) has **53 movements**, each with parameters and a draft
-display, and two aliases. The points left open on acceptance have been answered (§9.1).
+The registry (§7) has **52 movements**, each with parameters and a draft
+display, and three aliases (`swat_the_flea`, and `balance_ring` and
+`hand_cast`, each listed as a movement of its own). The points left open on acceptance have been answered (§9.1).
 Two questions raised since are open (§9.5, §9.6), and so are four named
 figures (§9.8). Rulings made since, and
 the issues that track them, are in §9.7.
@@ -970,8 +1004,8 @@ transcriptions (§3). Each count is of captions, not of performances.
 
 | Movement | Parameters | Draft display | Notes |
 | --- | --- | --- | --- |
-| `balance` | `who`, `where`, `hand` | *as contra* | Captions include "partner right hand balance" and "balance forward and back". |
-| `balance_ring` | none | `balance the ring` | |
+| `balance` | `who`, `where`, `hand`, `formation`, `formationText` | `{who} [{hand} hand] {move} [{where}] [{formation}]` | Captions include "partner right hand balance" and "balance forward and back". `formation` (ECD taxonomy v2, §9.7) is the shape the dancers balance in: `ring`, `lineOfFour`, `square`, `diamond`, `becket`, or `custom` with the dancer's own words in `formationText`, shown only then and cleared when another shape is chosen. Unstated by default. `where` and `formation` can both be stated: "balance forward in a diamond". |
+| `balance_ring` | none | `balance the ring` | An alias of `balance` pinning `who = everyone`, `formation = ring` and an unstated hand and direction since ECD taxonomy v2, listed as a movement of its own so its stored figures and any dialect name for it are unchanged. |
 | `petronella` | `who`, `places`, `direction` | `{who} petronella [{places}] [to the {direction}]` | Added from a caller's notes (§9.3): "Balance the ring, petronella", "petronella one place to the right". `direction` is `left` or `right`. The parameters are this ADR's. |
 | `circle` | `who`, `direction`, `places`, `singleFile`, `step` | *as contra*; with `step`, the step word replaces "circle" ("slip left 3 places"); with `who`, prefixed "{who}, ..." | `who` is offered only outside duple minor ("2s and 3s circle left"). Evidence: 10 captions in 7 dances. 6 give the extent as "half" or "half way", not a number of places. One states a side ("circle six left"). Single-file circles are called clockwise/counter-clockwise. "Half" and "half way" are stored as `places`, derived from the size of the ring: half the number of dancers in it. The ring is normally set by the formation: two places in a duple minor (four dancers), three in a triple minor (six dancers). When `who` names only some of the couples, the ring is those couples: "1s+2s circle half" in a triple minor is two places. An unstated extent is `places = unspecified`. "Chase" ("chase single file CCW ¾") is a single-file circle, and a name it can be found by (§9.3). |
 | `star` | `who`, `hand`, `places` | `[{who}, ] {hand} hands across [{places}]`; "and back by the {hand}" when it is the last step of a sequence and has `destination = place` | ECD stars are hands across, so the star takes no grip (Q13e). In the maintainer's words: "Pretty sure ECD only uses hands-across, so don't specify a grip for now and we'll add one if we need to later." The display always says "hands across"; that wording is this ADR's. The extent is `places` only (Q13b): "once around" is stored as the number of places in the ring, worked out as for `circle`. An unstated extent is `places = unspecified`. Evidence: all 3 transcribed stars say "hands across", and one gives the extent as "once around". |
@@ -1569,9 +1603,13 @@ shape from the start, so that re-reading a contra-imported English dance
    Since ECD taxonomy v2, ECD's `cast` also takes the v2 destinations and
    their `destinationOf` and `destinationText`, which contra's `cast` does
    not. Every contra value is still an ECD one, so the re-read stays one to
-   one. Taking them is this document's call, made on 12 December 2026 and
-   not yet put to the maintainer; the alternative, a cast without them,
-   would leave "cast into a line of four" unread.
+   one. This document proposed taking them on 12 December 2026, and the
+   maintainer accepted it the same day, after the pull request that
+   implemented [#2860](https://github.com/ibanner56/CallersCompendium/issues/2860)
+   merged. The acceptance is recorded in the pull request that added this
+   sentence ([#2892](https://github.com/ibanner56/CallersCompendium/pull/2892)).
+   The alternative, a cast without them, would leave "cast into a line of
+   four" unread.
 5. **Hand cast** is a `gate`. The maintainer's reason: The Caller's Box
    glossary calls a hand cast "a cast off figure done with hands… very
    similar to a gate", and its Gate entry says the reverse. As in contra,
@@ -1671,9 +1709,10 @@ ECDDB, line by line. The maintainer ruled on what that found on 10 and
 Each taxonomy change below needs a version bump
 ([figure-taxonomy.md](../design/figure-taxonomy.md#ecd-taxonomy-versions)).
 The maintainer decided to hold the first of these ([#2850](https://github.com/ibanner56/CallersCompendium/issues/2850)) until the
-assessment is done, and on 12 December 2026 ruled it done. The issues hold
-the rest the same way, which is this ADR's call, so the changes can share one
-bump. Spiral
+assessment is done, and on 12 December 2026 ruled it done. The issues held
+the rest the same way, which was this ADR's call, so the changes could share
+one bump; on 12 December 2026 the maintainer ruled that they all ship
+together in v2, in the next release, and are being worked on now. Spiral
 ([#2874](https://github.com/ibanner56/CallersCompendium/issues/2874)) was
 implemented first, at the maintainer's request of 12 December 2026, and opened
 that bump (v2); the rest join v2 while it is unreleased, as `crosses` and
@@ -1690,6 +1729,7 @@ proposals; the rulings here are not.
 | **A `custom` destination:** a value of `destination` that opens a free-text field, which is cleared when another value is chosen. It is a fallback beside the standard values, not free text on every figure (§6.4). | The maintainer, 10 December. Implemented in v2. | [#2860](https://github.com/ibanner56/CallersCompendium/issues/2860) |
 | **Destinations built from selectors:** "to the place of" any selector, not a value per relationship (§6.4). The names are `placeOf` and `destinationOf`. The existing per-relationship values are kept, and `placeOf` with their selector is stored as them. | The maintainer, 10 December, approving the author's recommendation. A flat list was rejected because it needs a value for every relationship. The names and the older values: the maintainer, 12 December, approving the author's recommendation. Implemented in v2. | [#2860](https://github.com/ibanner56/CallersCompendium/issues/2860) |
 | **Set shapes as destinations:** only four shapes become destinations: a line of four, with an up or down facing; a square; a diamond; and a Becket arrangement (§6.4). A wavy line is `form_long_wave` or `form_short_wave` (§7.3). Every other shape, such as a triangle or a horseshoe, is a note on the figure or a custom figure, not a value. A line of four holds its facing in `endFacing`, rather than as two values. A square or Becket destination doesn't change the dance's starting formation (ADR-009). | The maintainer, 11 December. The author had proposed a wavy line as a value as well, and leaving square and Becket to formations; the maintainer chose otherwise. The facing and the formation: the maintainer, 12 December. Implemented in v2. | [#2860](https://github.com/ibanner56/CallersCompendium/issues/2860) |
+| **A balance's shape:** `balance` gains `formation`, with `custom` and free text, as contra's `balance` does (contra taxonomy v41). Its values are the set shapes ruled on for destinations (a line of four, a square, a diamond, a Becket formation) and a ring; any other shape is `custom`, and a wavy line stays a wave movement. `balance_ring` becomes an alias pinning the ring. Implemented in ECD taxonomy v2. | The maintainer: the widening to ECD on 11 December ("ECD likely needs the same change"); the token list and shipping it now, with contra's change, on 12 December. The author proposed the list. | [#2809](https://github.com/ibanner56/CallersCompendium/issues/2809) |
 | **End facing:** a structured list with a `custom` fallback, with values built from selectors ("facing first corner"). It is held on travelling movements, and also as a facing step of its own ("all face up") (§6.1). | The maintainer, 10 December. The list with a fallback is the maintainer's own; building it from selectors, and holding it on travelling movements and as a standalone step, approve the author's recommendations. | [#2861](https://github.com/ibanner56/CallersCompendium/issues/2861) |
 | **Mad Robin:** in ECD the standard figure has one couple moving while the other stands, so `mad_robin` needs a `double` flag like `figure_eight`'s (§7.2). | The maintainer, 10 December | [#2862](https://github.com/ibanner56/CallersCompendium/issues/2862) |
 | **Double figure eight:** the couple that starts by crossing and the couple that starts by casting are named `crosses` and `casts` (§7.4). Turning `double` off sets them back to unstated; an unstated one is not stored; and the line keeps `who` as well as naming them. Implemented in ECD v2. | The maintainer, 10 December (the names; the author had proposed reusing `who` and `whom`) and 12 December (the rest). | [#2863](https://github.com/ibanner56/CallersCompendium/issues/2863) |
@@ -1916,7 +1956,7 @@ its notes in §7 say so.
 | `star` | `hand` (left), `places` (4; may be unspecified since v39), `grip` (none) | `star {hand} {places}` plus a "hands across" / "wrist grip" clause when grip is set |
 | `circular_hey` (**not** the ECD §7.4 entry) | `who` (neighbors, passes first), `changes` (4; any whole number 1-10), `shoulder` (right), `who2` (unspecified; v37, passed second by the other shoulder), `where` (across) | `{fraction} circular hey, {who} pass {shoulder} {where}[, {who2} pass {other shoulder}]`; fraction (`changes`/4) shown unless `changes` is 4 |
 | `figure_8` | `who` (ones), `where` (above / below / across / none), `lead` (a single dancer, ones' role2), `fraction` (half), `double` (no; v39) | `{who} {fraction} figure 8` |
-| `forward_and_back` (**not** the ECD §7.5 entry; v39, with `long_lines` its alias) | `formation` (longLines), `goBack` (yes) | `{formation} forward and back`; the `long_lines` alias reads `long lines` |
+| `forward_and_back` (**not** the ECD §7.5 entry; v39, with `long_lines` its alias) | `formation` (longLines; v41 adds `custom`), `formationText` (v41: a `custom` formation's words), `goBack` (yes) | `{formation} forward and back`, a `custom` formation reading its words there; the `long_lines` alias reads `long lines` |
 | `poussette` | `who` (role1s), `whom` (neighbors), `fraction` (half), `direction` (clockwise) | `{who} poussette {whom} {fraction} {direction}` |
 | `gate` | `who`, `pair`, `whom`, `direction`, `travel`, `endFacing` (all unspecified) | `{who} {pair} gate {whom} {direction} {travel} {endFacing}` |
 | `roll_away` | `who` (role1s), `whom` (partners), `halfSashay` (no; yes since contra taxonomy v41, #2736), `where` (unspecified; across, along or diagonally, since v41) | `{who} roll away {whom}`; since v41, `{who} roll away {whom} [{where}] with a half sashay`, or without one `{who} roll away {whom} [{where}], {who} stay put` |

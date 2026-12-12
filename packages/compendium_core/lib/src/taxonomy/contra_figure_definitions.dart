@@ -40,9 +40,10 @@ const Map<String, FigureDefinition> contraFigureDefinitions = {
     definition:
         'Dancers step toward someone and back again, in place, without traveling.',
     description:
-        'A balance takes 4 beats of footwork, often a step in and a step back. Communities differ on whether hands are held and which ones; the figure can name a hand. It usually comes right before a swing, a turn, or a figure that trades places.',
+        'A balance takes 4 beats of footwork, often a step in and a step back. Communities differ on whether hands are held and which ones; the figure can name a hand. When the whole set balances together, the figure can name the shape it is in, such as a ring, a star or a diamond. It usually comes right before a swing, a turn, or a figure that trades places.',
   ),
-  // TCB "Balance ring".
+  // TCB "Balance ring". A balance by everyone in a ring, its alias since
+  // taxonomy v41, keeps its own entry, as long lines does.
   'balance_the_ring': FigureDefinition(
     definition:
         'A ring of four, hands joined, steps in toward the center and back out together.',
@@ -54,7 +55,7 @@ const Map<String, FigureDefinition> contraFigureDefinitions = {
     definition:
         'Two dancers join right or left hands and walk around each other, turning by the joined hands.',
     description:
-        'Hands are held in a firm, palm-to-palm grip at about shoulder height, with a little weight given so the turn has energy. The figure names the hand and how far to turn, such as once around or one and a half. Once around usually takes 8 beats.',
+        'Hands are held in a firm, palm-to-palm grip at about shoulder height, with a little weight given so the turn has energy. The figure names the hand and how far to turn, such as once around or one and a half. Once around usually takes 8 beats. In a mirror allemande two pairs turn by opposite hands, and the figure can name the pair that goes through the middle, splitting the other.',
   ),
   // TCB "Two-hand turn" (clockwise by default).
   'two_hand_turn': FigureDefinition(
@@ -68,7 +69,7 @@ const Map<String, FigureDefinition> contraFigureDefinitions = {
     definition:
         'Two dancers face each other, pass right shoulders, go back to back, and return to place.',
     description:
-        'Dancers keep facing the same way throughout: forward, a step to the side, then backward to place, without taking hands. Once around usually takes 8 beats; the figure can name a longer distance, such as one and a half. The left-shoulder version is the seesaw.',
+        'Dancers keep facing the same way throughout: forward, a step to the side, then backward to place, without taking hands. Once around usually takes 8 beats; the figure can name a longer distance, such as one and a half. The left-shoulder version is the seesaw. In a mirror dosido two pairs pass opposite shoulders, and the figure can name the pair that splits the other.',
   ),
   // TCB "Box the gnat", "Twirl to swap"; Jennings "TWIRL TO SWAP".
   'box_the_gnat': FigureDefinition(
@@ -95,7 +96,7 @@ const Map<String, FigureDefinition> contraFigureDefinitions = {
     definition:
         'Two dancers walk around each other face to face, without touching, keeping eye contact.',
     description:
-        'Think of it as a hands-free allemande. A right shoulder round turns clockwise and a left shoulder round turns counterclockwise. The figure names the shoulder and how far to go; once around usually takes 8 beats, and when a swing comes next the distance is often left open.',
+        'Think of it as a hands-free allemande. A right shoulder round turns clockwise and a left shoulder round turns counterclockwise. The figure names the shoulder and how far to go; once around usually takes 8 beats, and when a swing comes next the distance is often left open. In a mirror shoulder round two pairs turn by opposite shoulders, and the figure can name the pair that splits the other.',
   ),
   // TCB "Petronella turn".
   'petronella': FigureDefinition(
@@ -111,7 +112,7 @@ const Map<String, FigureDefinition> contraFigureDefinitions = {
     definition:
         'Dancers in a named formation walk forward together toward the center or the facing dancers, then back to place.',
     description:
-        'The figure names the formation: long lines, lines of three to six, squares, couples, head or side couples, a ring, or lines at the heads or sides. Forward and back usually takes 8 beats, 4 in and 4 out; a figure that goes forward only takes 4.',
+        'The figure names the formation: long lines, lines of three to six, squares, couples, head or side couples, a ring, or lines at the heads or sides. Any other formation, or the dancers who go on their own (the ones, or the role2s), is written in words. Forward and back usually takes 8 beats, 4 in and 4 out; a figure that goes forward only takes 4.',
   ),
   // TCB "Long lines, go forward and back".
   'long_lines': FigureDefinition(
@@ -125,7 +126,7 @@ const Map<String, FigureDefinition> contraFigureDefinitions = {
     definition:
         'Dancers facing each other walk forward, passing right shoulders, to take each other\'s places.',
     description:
-        'No hands are taken. It usually takes 2 beats and is most often done along the set to meet new neighbors; the figure names the direction when it is across or on a diagonal, and a left-shoulder pass when that is wanted.',
+        'No hands are taken. It usually takes 2 beats and is most often done along the set to meet new neighbors; the figure names the direction when it is across or on a diagonal, and a left-shoulder pass when that is wanted. In a mirror pass through two pairs pass opposite shoulders, and the figure can name the pair that splits the other.',
   ),
   // TCB "Right and left through".
   'right_left_through': FigureDefinition(
@@ -229,7 +230,7 @@ const Map<String, FigureDefinition> contraFigureDefinitions = {
     definition:
         'A sideways dosido around the dancer beside you, keeping eye contact with someone across the set.',
     description:
-        'Dancers keep eye contact across the set while they slide around their neighbor or partner, one passing in front and the other behind, then back to place. In a clockwise mad robin the dancer on the left passes in front first; counterclockwise, the dancer on the right. The figure names who goes in front first and whom you travel around. Once around takes 6 to 8 beats.',
+        'Dancers keep eye contact across the set while they slide around their neighbor or partner, one passing in front and the other behind, then back to place. In a clockwise mad robin the dancer on the left passes in front first; counterclockwise, the dancer on the right. The figure names who goes in front first and whom you travel around. Once around takes 6 to 8 beats. In a mirror mad robin two pairs travel opposite ways, and the figure can name the pair that splits the other.',
   ),
   // TCB "Revolving door".
   'revolving_door': FigureDefinition(
@@ -293,7 +294,7 @@ const Map<String, FigureDefinition> contraFigureDefinitions = {
     definition:
         'Two dancers take hands and pull past each other, letting go as they pass and continuing on.',
     description:
-        'It is usually done by the right hand. A pull by takes 2 beats, or 4 with a balance first. The figure can name the dancers, often neighbors, or the direction, such as along or across the set.',
+        'It is usually done by the right hand. A pull by takes 2 beats, or 4 with a balance first. The figure can name the dancers, often neighbors, or the direction, such as along or across the set. In a mirror pull by two pairs pull by opposite hands, and the figure can name the pair that splits the other.',
   ),
   // TCB "Cross trail through".
   'cross_trails': FigureDefinition(

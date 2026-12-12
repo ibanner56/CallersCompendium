@@ -56,9 +56,9 @@ searchKeywords: [allemande, almond]
   Settings defaults surfaces, including decoding a stored compound's figures,
   still use contra's taxonomy directly, until they gain a form of their own.
 - **English Country Dance has its own taxonomy** (`ecdTaxonomy`,
-  `ecd_taxonomy.dart`): the 53 movements of ADR-006 §7, each stored under an
-  `ecd_` ID, and two aliases (`ecd_swat_the_flea`, and `ecd_hand_cast`,
-  which is listed as a move of its own). Its `who` is a
+  `ecd_taxonomy.dart`): the 52 movements of ADR-006 §7, each stored under an
+  `ecd_` ID, and three aliases (`ecd_swat_the_flea`, and `ecd_balance_ring`
+  and `ecd_hand_cast`, each listed as a move of its own). Its `who` is a
   [`dancerList`](#parameter-types), and every value a source can leave out
   defaults to `unspecified` (ADR-006 §5.3); the editor's suggestions
   (`everyone`, a set to the right, a right turn single, forward) are
@@ -86,11 +86,13 @@ searchKeywords: [allemande, almond]
   §5.2) that nothing shows yet.
 - **Aliases** are entries that resolve to a canonical move with pinned params
   (seesaw → dosido{shoulder: left}; swat the flea → box the gnat{hand:
-  left}; long lines → forward and back{formation: longLines}). A structured
+  left}; long lines → forward and back{formation: longLines}; balance the
+  ring → balance{who: everyone, formation: ring, hand: unspecified}). A structured
   search matches the id a figure is stored under, so a search for the move
   does not find its alias's figures. An alias with an `inversePairId` routes
-  a figure between itself and its target as the pinned param changes
-  (`Taxonomy.resolvedMoveId`).
+  a figure between itself and its target as the pinned params change
+  (`Taxonomy.resolvedMoveId`): away from the alias when any pin changes, and
+  to it when all of them hold (an alias pins more than one param since v41).
 - **`custom`** is a first-class move: `{text, beats}`; its text is
   dialect-processed and FTS-indexed. `contra corners` and `turn alone` embed an
   optional custom sub-text the same way.
@@ -127,8 +129,8 @@ to look, not a claim of drift.
 |---|---|---|
 | dancerSet | everyone, larks*, robins*, ones, twos, threes, fours, partners, neighbors, sameRoles, shadows, secondShadows, prevNeighbors, prevRole1s, prevRole2s, nextNeighbors, nextRole1s, nextRole2s, thirdNeighbors, fourthNeighbors, firstCorners, secondCorners, thirdCorners, opposites, prevPartners, nextPartners, … | *canonical role IDs are `role1`/`role2` — see below. Positional/relational tokens (all except `role1s`/`role2s`) are also **dialect-substitutable** via the dialect `dancers` map. The four `prevRole1s`/`prevRole2s`/`nextRole1s`/`nextRole2s` (v40) read in the dialect's role words ("next larks") unless it rewords them. The five mixer partner-series tokens (`prevPartners`/`nextPartners`/`thirdPartners`/`fourthPartners`/`fifthPartners`) are offered in the **figure editor dropdown only when the dance is marked a mixer** — unless the figure already stores one of them, in which case it remains visible and selectable on that figure (see `offerableDancerSets`). The tokens are unrestricted everywhere else (dialect editor, search, etc.). |
 | dancerPair | subset of dancerSet valid for the move | |
-| handedness / shoulder | right, left | |
-| spinDirection | clockwise, counterclockwise | |
+| handedness / shoulder | right, left | a param's `choices` may add values, such as `unspecified`, `mirror` (v41: `allemande.hand`, `pull_by.hand`, and the `shoulder` of `do_si_do`, `pass_through` and `shoulder_round`) or `cloverleaf` (ECD `turn_single.shoulder`) |
+| spinDirection | clockwise, counterclockwise | a param's `choices` may add values, such as `unspecified`, or `mirror` (v41: `mad_robin.direction`) |
 | rotation | 0.25 … 2.5 in quarter steps | replaces ContraDB degrees (90–900) |
 | places | 1 … 10 int | ring/star travel; replaces ContraDB degrees; renders "N places". `circle.places` and `star.places` may also be `unspecified`, which renders nothing (v39). A spec may set a lower maximum (`ParamSpec.maxPlaces`): `zig_zag.places` is 1 … 5 and renders as extra zig and zag words, not "N places" (v41) |
 | number | 0 … 99 int | a plain count; renders the digits alone, no unit word. Figures of your own, and `starburst.travel` (v39), the one built-in slot of this kind |
@@ -153,7 +155,8 @@ gendered presets are deliberately not baked in.
 
 Adopted from ContraDB, with renames noted:
 
-allemande · arch & dive · balance · balance the ring ·
+allemande · arch & dive · balance (shapes, v41) · balance the ring (an alias of
+balance since v41) ·
 box circulate · box the gnat (alias: swat the flea) · butterfly whirl ·
 California twirl · cast (v40, not in ContraDB) · chain (role-parameterized, not "ladies chain") · circle ·
 circular hey (alias: square hey; v36, not in ContraDB) · contra corners · cross trails · **custom** · dosido (alias: seesaw) ·
@@ -678,7 +681,8 @@ choosers, defaults, `goodBeats`, aliases) is archived in the session files as
     `mad_robin.direction` / `butterfly_whirl.direction` are
     `ParamKind.spinDirection`s, each still listing the sentinel in `choices`.
     (`gate.direction` stays a `choice` for an unrelated reason — its domain
-    includes `mirror`, which no typed kind can express.) This param keeps the
+    includes `mirror`, which a typed kind holds only by listing it in
+    `choices`, as the v41 mirror figures do; the gate's param predates them.) This param keeps the
     honest `ParamKind.spinDirection` and no sentinel because a courtesy turn
     wheels clockwise by construction — so `clockwise` is a real default, not a
     fabricated one.
@@ -1959,7 +1963,8 @@ If the amended change needs that pass to re-run, it needs a marker of its own.
       `ParamKind.choice` of `longLines`, `inSquares`, `linesOfThree`,
       `linesOfFour`, `linesOfFive`, `linesOfSix`, `asCouples`, `headCouples`,
       `sideCouples`, `inARing`, `inLinesAtHeads` and `inLinesAtSides`
-      (`forwardAndBackFormations`), defaulting to `longLines`. ContraDB has
+      (`forwardAndBackFormations`; v41 adds `custom`, below), defaulting to
+      `longLines`. ContraDB has
       long lines only, so its advanced filter refuses a `forward_and_back`
       leaf, and `long_lines` there carries no formation.
     - `long_lines` is an alias pinning `formation: longLines`, with
@@ -2694,7 +2699,8 @@ If the amended change needs that pass to re-run, it needs a marker of its own.
       left-hand chain. That reaches imported dances too: a Caller's
       Box dance with an `N2 Men …` or `N0 Women …` line, imported on a v40
       device, can hold one.
-- v41 (`zig_zag.places` and `zig_zag.destination`, issue #2705): a weave
+- v41 (`zig_zag.places` and `zig_zag.destination`, issue #2705; also mirror
+  figures, issue #2829, and `roll_away`, issue #2736, below): a weave
   that travels more than one place, and who the dancers end up facing. The
   maintainer's examples are two Caller's Box dances, Ahead of the Curve
   (#11624, `Weave the line with neighbor (L;R to S1; R;L to S2)`) and
@@ -2760,6 +2766,87 @@ If the amended change needs that pass to re-run, it needs a marker of its own.
     ("zig left zag right with partner into a ring" for a two-place weave to
     third neighbours), and `validateFigure` reports `unknown_param` for each.
     Whether its figure editor keeps the unknown params on save was not run.
+  - **Also in v41: mirror figures** (issue #2829): two pairs doing the same move by
+    opposite hands or shoulders, with one pair splitting the other, as The
+    Caller's Box writes `Neighbor mirror allemande 1 & 1/2 (ones split twos)`.
+    The issue's survey of the Caller's Box corpus (not re-measured for this
+    entry) counts 468 such lines in 313 dances, every one `custom` before v41
+    except the gate's.
+    - **Six moves take a mirror**, the maintainer's list (2026-12-09):
+      `allemande.hand`, `do_si_do.shoulder`, `pass_through.shoulder`,
+      `shoulder_round.shoulder`, `mad_robin.direction` and `pull_by.hand`
+      (`mirrorSideParams`). **The mirror is a `mirror` value of that param**,
+      as `gate.direction` has one: the maintainer's ruling (2026-12-12), over
+      the agent's proposal of a separate flag. The kinds do not change: each
+      param lists `mirror` in its `choices`, which the typed kinds'
+      validators, the figure editor and the search facet all read (#726). A
+      mirrored figure stores no hand or shoulder for either pair.
+    - **`center`** (`ParamKind.dancerSet`, default `unspecified`): the pair
+      that goes through the middle. Its choices are the pairs
+      `invertPairDancerSet` inverts. **The split pair is derived, not
+      stored** (`mirrorSplit`): the maintainer's ruling (2026-12-12), over an
+      explicit `split` param. So a line whose pairs are not each other's
+      inverse (`ones split threes`, 14 lines per the issue) stays `custom`
+      rather than being stored with the wrong split (the agent's call). Stored
+      only while it names a pair and the figure is mirrored, like v40's
+      `twoPlaces`: `entryParams` seeds none, `dropUnstatedParams` and
+      `applyParamChange` remove it when it is cleared or the side param leaves
+      `mirror` (and `applyParamChange` stores none on a figure that is not
+      mirrored, and the figure editor clears it the same way on a meanwhile
+      side or modifier child). The figure editor and the compound editor offer
+      it only on a mirrored figure; the defaults screen never offers it.
+    - **Rendering.** "mirror" reads before the move name on every path, the
+      side slot is empty, and the split follows: display `neighbor mirror
+      allemande 1½, ones split twos`, canonical `neighbors mirror allemande 1½
+      ones split twos`. A built-in `%S` name ("%S shoulder round", "pass by %S
+      shoulders") is skipped for a mirror; a dialect's own name still applies,
+      its `%S` empty. **A dialect wording has a `{center}` slot** for the
+      split ("ones split twos"), the maintainer's ruling (2026-12-12), over
+      the agent's proposal of using no wording for a mirror. It is optional,
+      as `{move}` is, so no wording saved before v41 becomes incomplete; a
+      line that does not place the split (no `{center}`, or one in a branch
+      that did not apply) shows it after a comma, as the default line does,
+      and on a figure that is not mirrored or names no center the slot is
+      empty (write `[ ({center})]` to drop the brackets with it). A wording
+      whose line does not show the move name is not used for a mirror figure,
+      whose side slot is empty, so it would lose the mirror ("turn by the
+      {hand}"); the default line reads instead (the agent's call). Both are
+      judged on the rendered line (a marked `{center}`), not on the slots the
+      wording names. The dialect editor lists the slot and
+      previews a mirror figure when a wording uses it. Where a line turns the move into a gerund (a modifier's "partner
+      swing, neighbor …", a gerundive child), a mirror reads `doing a mirror
+      dosido` rather than the move's fixed gerund, which would drop the word. The walkthrough snippet key adds the
+      side param and a stated `center` for a mirrored figure only (the
+      maintainer's ruling, 2026-12-12)
+      (`figureSnippetSignature`), so a snippet written for a plain dosido is
+      not reused for a mirror one, and every key stored before v41 is
+      unchanged. A figure that is not
+      mirrored renders exactly as before, so **no stored canonical text
+      changes**: no migration, no rebuild. A mirror is its own opposite in a
+      compound (`ParamOpposites`).
+    - **Import.** The shared grammar reads `mirror` (and a trailing `<pair>
+      split <pair>`, so a displayed figure reads back) on the six moves; a
+      mirror with a stated side (`mirror allemande left`, a mirror seesaw)
+      contradicts itself and stays `custom`. The `pass_by` alias reads `mirror
+      pass by` as the editor offers and the display writes it. A mirror pass
+      through also reads
+      its leading dancer set as `who` (`Neighbor mirror pass through along`); a
+      plain one still does not. The Caller's Box's `(ones split twos)`
+      annotation fills `center` (`_mirrorSplitAnnotation`); every other
+      annotation on the line, such as a per-group hand list or a split the
+      vocabulary cannot name, is kept as the note. ContraDB has no mirror, so
+      its own wording never reads as one; its text dialect reads the app's
+      display of a mirror mad robin, so that reads back.
+    - **Older devices (v40)**, read in the current code, not run on a v40
+      build: `validateFigure` reports `invalid_param_value` for `mirror` and
+      `unknown_param` for `center`. Its display shows the word where the
+      move's line shows the side (`neighbor allemande mirror 1½`, `neighbor
+      mirror shoulder round once`, `pass through mirror shoulders`, `mad robin
+      mirror around neighbor`, `neighbor pull by mirror`); a dosido's line
+      shows no shoulder, so a mirror dosido reads as a plain one there. No v40
+      line shows the split. Its editor replaces the `mirror` it does not know with the
+      param's default when the figure is opened, as with v40's own new tokens,
+      so editing such a figure there loses the mirror.
   - **Also in v41: `roll_away`** (issue #2736; it joined the unreleased
     v41 of #2705 rather than adding v42, per the rule above): a roll away
     says whether the guiding dancer stays put, and where the rolled dancer
@@ -2843,6 +2930,178 @@ If the amended change needs that pass to re-run, it needs a marker of its own.
         away without the half-sashay or stay-put clause, as it always did.
         (Read from the current code's validator and v40's renderer, which has
         no roll-away display line; not run on a v40 build.)
+  - **Also in v41: a forward and back's `custom` formation** (issue #2808;
+    it joined the unreleased v41 of #2705, per the rule above): a forward
+    and back in **any formation, in words**.
+    `forward_and_back.formation` gains the value `custom`, and the figure gains
+    `formationText` (`ParamKind.text`, default empty), which holds a `custom`
+    formation's words. The maintainer ruled (2026-12-12, recorded in the
+    description of the PR that adds it) that one `custom` choice showing a
+    free-text field, as a fraction's `other` shows its amount, replaces every
+    shape #2808 listed (lines of eight, diagonal lines, a double square, two
+    rings, a ring's size) and the `who` param it proposed: a caller types the
+    dancers ("ones") in the formation's place. The rest is the author's call,
+    with the alternative rejected:
+    - **Names.** The value is `custom`, the maintainer's word. The param is
+      `formationText` (`forwardAndBackFormationTextParam`). Rejected: `custom`,
+      which `contra_corners` and `turn_alone` already use for text of another
+      kind, and which would read `custom: custom`.
+    - **Stored only while it says something.** `formationText` is read only
+      while the formation is `custom`, and stored only while its words are not
+      blank: `applyParamChange` (and `applyFormationTextChange`, which the
+      meanwhile side editor shares) removes it when the words are blanked or
+      the formation changes, and `dropUnstatedParams` keeps `entryParams` from
+      seeding it, as `fraction`'s `amount` is kept (#2120). So a forward and
+      back in a listed formation carries no key a v40 build rejects.
+    - **Display.** The words stand where the formation's label does, through
+      the dialect's role words as custom text is (`role2s` shows "robins"):
+      "lines of eight forward & back", and "forward" alone when `goBack` is
+      false. A `custom` with no words is the bare move ("forward & back"), never
+      the word "custom". The canonical text is the same with "forward and back".
+    - **Keys.** The words join the snippet signature and the figure diff key
+      only while stated, so every figure that could be stored before v41 keeps
+      both keys and no signature version bump is owed.
+    - **Editor.** The words field shows only while the formation is `custom`,
+      labelled "formation or dancers". A `custom` formation must state words
+      before the dance saves: `unstatedRequiredParams` lists `formationText`
+      while they are missing, as it lists a pass's `who`, since with none the
+      line is the bare move, which reads back as long lines. Unlike a pass's
+      `who`, this holds back any figure, not only one entered new
+      (`unstatedParamsBlockingSave` in the app), because a figure already in the
+      dance becomes `custom` only by an edit: no import, and nothing before v41,
+      stores it without words. The words are figure text: the dance editor and
+      the compound editor show them, and Save stores them, through the same
+      dialect chokepoint as a custom figure's text, so `robins` is stored as
+      `role2s`. Crash-report redaction collects them, as it collects a custom
+      figure's text. A per-move default in Settings offers
+      neither `custom` nor the words (a default would seed a formation with no
+      words), as it offers neither `other` nor an amount. A figure of the
+      user's own may still bind `custom` from an argument; with no words bound
+      beside it, it shows as the bare move.
+    - **Reading.** Typed free text reads a shape or a group of dancers before
+      `forward & back` or `forward and back` as a `custom` formation: lines of
+      a size, diagonal lines, a double square, two rings, a ring of a size, a
+      numbered couple, a role, top and bottom couples, or `individually`. Other
+      words stay custom text (`partners rock forward and back`). A listed
+      formation typed with a digit or without its `in` (`lines of 4`, `lines at
+      sides`) is that formation. Not before `forward` alone, which ends too
+      many other lines. Dance Organiser's importer reads its sentences through
+      the same entry, so it reads them too. A typed `ring of six` is the
+      `custom` formation, while the Caller's Box's `In a ring of six` keeps
+      `inARing` with its note: two forms of one shape, the agent's call (the
+      import keeps its searchable formation; the typed line has no note to keep
+      the size in). The Caller's Box front end is in `imports.md`.
+    - Migration: none, and no rebuild. A sized ring imported before v41
+      (`inARing`, noted `ring of six`) is left as it is. **Older devices (v40)**
+      do not know `custom` or `formationText`: `validateFigure` reports
+      `invalid_param_value` and `unknown_param` for such a figure, and its line
+      reads the token humanized ("custom forward & back", the words not shown;
+      checked against the current code with an unknown token).
+      Its figure editor replaces a value it does not know with the param's
+      default when the figure is opened (read in the current code, not run on a
+      v40 build), so editing it there makes it long lines and leaves the words
+      behind, unread, as with v40's new dancer tokens. A v40 device also drops
+      a synced shorthand whose figure is such a forward and back:
+      `ShorthandMappings.decode` refuses a mapping whose figure fails
+      `validateFigure` (read in the current code), the hazard v39 avoided for
+      a long lines by never storing its pinned `formation`; a `custom` formation
+      cannot avoid it, as its words are what it says.
+
+- v41, also (`balance.formation`, with `balance_the_ring` as its alias,
+  issue #2809): added to the unreleased v41 rather than bumped again
+  (CONTRIBUTING.md "Versioned formats"). A balance can name the shape the
+  whole set balances in.
+  - **`balance.formation`** (`choice`, default `unspecified`): `ring`,
+    `star`, `diamond`, `facingStar`, `cloverleaf`, `longLines`, or `custom`
+    with the dancer's own words in **`formationText`** (`text`). The
+    maintainer chose the named shapes (2026-12-12) from #2809's count of The
+    Caller's Box corpus; every other shape is `custom`. Waves of four, long
+    waves, diagonal and interlocking waves are not formations: the wave
+    figures hold them (the maintainer, 2026-12-09), and intersecting waves of
+    four stay a custom figure by the same ruling.
+  - **One field at a time** (the maintainer's design): the editor shows
+    `formation` only while `who` is `everyone`, and `hand` otherwise, or when
+    the formation is `star`, where a balance always states its hand (ruled
+    2026-12-09; the facing star is not included). `formationText` shows only
+    for `custom`. `applyParamChange` clears a field the moment a change hides
+    it, so a user compound gets the same rule (`hidesBalanceField`,
+    `clearHiddenBalanceFields`). A field that holds a stated value is never
+    hidden (a v40 `everyone balance right hand`, an import's `Balance diamond
+    (RH)`), so whatever is stored can be seen and cleared. Settings' per-move
+    defaults follow the same rule.
+  - **`balance_the_ring`** is no longer a move: it is an alias of `balance`
+    pinning `who: everyone`, `formation: ring` and `hand: unspecified`, with
+    `inversePairId: balance` and `listedAsMove`, as `long_lines` is. It is the
+    first inverse pair on more than one pin: it routes to `balance` when any
+    pin changes, and a balance by everyone in a ring stating no hand is
+    stored as `balance_the_ring`. The hand pin keeps a ring that states a
+    hand a `balance` (`everyone balance right hand in a ring`), which shows
+    it and which a v40 build reads as a balance with an unknown param rather
+    than as a balance the ring with one. Its 4-beat count, display line,
+    dialect names and wordings are its own as before. A program-matrix column
+    on `balance` does not count it, as it did not while it was a move.
+  - **Canonical text.** `balance`'s template is `{who} {move} {formation}`.
+    An unstated formation renders nothing, and the alias blanks its pins, so
+    no stored figure's canonical text changes: `neighbors balance` and
+    `balance the ring` stay byte-identical (the maintainer, 2026-12-12). A
+    named shape reads as a phrase (`everyone balance in a diamond`), a custom
+    one as its words. The display adds it after the hand: `everyone balance
+    right hand in a star`.
+  - **Stored only while stated.** `Taxonomy.dropUnstatedParams` and
+    `withoutListedAliasPins` drop an unstated formation, the words of a
+    formation that is not `custom`, and an unstated hand the editor hides, so
+    a balance that names no shape stores no new key, and a
+    `balance_the_ring` stores its beats alone, as before v41.
+  - **Imports.** The shared grammar reads the app's own phrase (`neighbors
+    balance in a diamond`) after any subject, and The Caller's Box's bare
+    shape with no subject or `everyone` (`Balance diamond`, `Balance star
+    (RH)`, `Balance wave of three`), the custom shapes from a list of the
+    corpus's (`custom shapes`, `figure_parser.dart`). A wave of two stays as
+    it was: its code names the pair that balances, not the whole set. A
+    custom shape keeps its `(…)` codes as the note
+    (`_balanceCustomShapeAnnotation`). A balance in a shape never folds into
+    the next figure (`balanceStatesShape`). `Balance ring` still reads as
+    `balance_the_ring`, and ContraDB and Caller's Companion readings keep the
+    id. A subject with a bare shape (`Partner balance wave of two`) and a
+    prefixed group (`[Groups of four] balance ring`) are not read.
+  - Migration: none, and no rebuild. **Older devices (v40)** know no
+    `formation` on a balance: their `validateFigure` rejects one as
+    `unknown_param`, as for every added param, so only a balance that states
+    a shape meets it. `balance_the_ring` is a move there, and a stored one
+    reads the same on both. The rubric compiler defers a balance in a stated
+    shape, as it defers `forward_and_back`'s other formations.
+  - **Shared with forward and back's `custom` (#2808).** Both use
+    `formation: custom` and `formationText`, so the rules #2808 wrote for
+    those keys hold for a balance as well: the words show through the
+    dialect's role words (`role2s` shows "robins"); a `custom` with no words
+    holds back the dance's save (`unstatedRequiredParams`); a per-move
+    default in Settings offers neither `custom` nor the words
+    (`offersFormationChoice`, `skipsMoveDefault`); the words are stored only
+    while stated, and join the snippet signature and the figure diff key only
+    then; Save and redaction treat them as figure text. The field keeps the
+    label "formation text" on a balance, since #2808's "formation or
+    dancers" names dancers, which a balance's shape does not *(agent's call;
+    rejected: a new localized label, which needs four translations)*. The
+    round-trip sweep samples a balance's custom shape with everyone
+    balancing, the only subject whose shape the editor offers, in the
+    corpus's custom shapes the line reader lists; forward and back's words
+    (`ones`, `lines of eight`) on a neighbor balance would be a figure no
+    editor makes. A custom shape outside that list does not read back from
+    its display.
+  - **Proposed by the agent, ratified by the maintainer (2026-12-12, in
+    the session that implemented #2809):** showing a hidden field that
+    already holds a stated value, where #2809's design hides it, because a
+    v40 `everyone balance right hand` and an import's `Balance diamond (RH)`
+    would otherwise hold a value no field shows or clears (rejected:
+    clearing such a value on load, which would change stored data
+    silently); and pinning `hand: unspecified` on `balance_the_ring` (and
+    ECD's whole set, hand and direction on `ecd_balance_ring`), where
+    #2809's design pinned `who` and `formation` only, so that a ring stating
+    more is never a figure an older build rejects or a text that hides it.
+  - **Proposed by the agent, ratified by the maintainer (2026-12-12, after
+    #2886 merged):** reading "facing star/cloverleaf" in the maintainer's
+    token list as two tokens, `facingStar` and `cloverleaf` (rejected: one
+    token for both).
   - **Also in v41: half a contra corners** (issue #2847, amending this
     unreleased version as CONTRIBUTING.md's vNext rule asks):
     `contra_corners` gains `fraction` (`contraCornersFractionParam`), a
@@ -3010,17 +3269,45 @@ instead, which the gate cannot see.
       signature version stays 2. `double` appears in two of the template's
       groups, and is keyed once.
     - **Import.** The ECD parser reads its own line back when the couples
-      are named by number or selector ("1s", "ones", "1st corners"): a
+      are numbered couples ("1s", "ones"; the author's call: not a role, a
+      corner, a single dancer or everyone, which the editor still offers): a
       double figure eight followed by `<group> cross`, `<group> cast` or
       both, in either order and not the same group, closed by its last `to
       start` (and optionally an ending after a comma and a bracketed
       aside). A group named by a role word ("larks cast", "men cast") is
       not read, as a cast by a role word alone is not; the line stays
       custom. The fold is tried only on a line with a double figure eight
-      in it, and reads the line without `to start` once. A line without `to
-      start`, such as "1s cast and 2s cross up, double figure 8", stays a sequence of its steps,
-      since a cross or cast before a figure eight can be a movement of its
-      own.
+      in it, and reads the line without `to start` once.
+    - **A cross and a cast said first.** A cross, a cast, or both (one
+      group each, each naming its own dancers, not the same group) said
+      just before a double figure eight, with no clear divider between them
+      and it, are who starts it: "1s cast and 2s cross up, double figure 8"
+      reads as `casts: ones`, `crosses: twos`. That is the maintainer's
+      ruling of 12 December 2026 ("if that's on one line without a clear
+      divider between them, read it as one figure"). What counts as a
+      divider, a stop, a `;` or `then`, is the author's call, as is the
+      rest (`_foldFigureEightLead`):
+      - Only a divider between them counts: "Partners set. 1s cast and 2s
+        cross up, double figure 8" is a set, then the figure eight with its
+        start; "1s cast, then 2s cross and double figure 8" keeps the cast
+        and reads the cross as the start.
+      - A cross or cast may also say which way it goes ("up", "down"), which
+        the figure eight has no param for, so that step is kept as the
+        figure's note in its canonical words ("twos cross up").
+      - A start is read whole or not at all: a cross or cast just before
+        the figure eight that is not a start (it says more, such as "cast
+        to second place" or "cross by the right", or names no numbered
+        couple of its own) keeps every step as it is.
+      - Only the two steps just before the figure eight are read; a cross
+        or cast before those stays its own step.
+      - On a line with `as` or `while`, only a whole start, a cross and a
+        cast, is read, since the other side may hold the rest of it: "1s
+        cast while 2s cross up, double figure 8" and "2s cross up, double
+        figure 8 while 1s cast" stay meanwhiles as they were.
+      - Later steps keep the subject the line gives them ("1s cross, double
+        figure 8, then lead up the middle": the lead is the 1s'), and the
+        figure eight keeps a `who` only when the line states it of the
+        figure eight itself.
     - **Older devices (ECD v1)** do not declare the params. Their
       `validateFigure` rejects a figure eight that states one as
       `unknown_param`; one that states neither is unaffected. As with
@@ -3075,6 +3362,25 @@ instead, which the gate cannot see.
       a build does not know. Sibling params (contra v39's choice for a
       fraction's amount) would avoid that, but the rulings make these values
       of `destination` itself.
+
+- v2, also (`ecd_balance.formation`, with `ecd_balance_ring` as its alias, issue
+    #2809, ADR-006 §9.7): as contra's v41. `formation` is `ring`,
+    `lineOfFour`, `square`, `diamond`, `becket`, or `custom` with
+    `formationText`, the set shapes ruled on for destinations (#2860) and a
+    ring, chosen by the maintainer on 2026-12-12. `ecd_balance_ring` is an
+    alias pinning `who: [everyone]` (the editor's seed), `formation: ring`,
+    and an unstated `hand` and `where` (`inversePairId: ecd_balance`,
+    `listedAsMove`), so only a ring a v1 build could store routes to it; one
+    naming a subset, a hand or a direction stays an `ecd_balance` in a ring
+    (`partners balance in a ring`), which the line reader reads back. A list
+    pin is compared element by element (`Taxonomy.pinHolds`). ECD has no
+    rule between `who` and `formation`: `hand` always shows, and only the
+    custom words hide. `where` and `formation` can
+    both be stated (`balance forward in a diamond`). The ECD line reader reads
+    each shape in the words the display writes. No stored figure changes; an
+    older build rejects a stated `formation` as `unknown_param`. The
+    maintainer chose to ship it now, with contra's change (2026-12-12), rather
+    than hold it for the end of the gap assessment as #2809 first proposed.
 
 ### Square taxonomy versions
 

@@ -2286,8 +2286,9 @@ class _FigureDraftCardState extends State<_FigureDraftCard> {
     // A group not complete enough to save, said on its row as the Warnings
     // card says it (AUTH-2), so the row is not mistaken for part of the dance.
     final incomplete = draft.isIncomplete;
-    // A figure entered in this edit that must still state a value, said on
-    // its row too, so it can be found with the row closed (taxonomy v40).
+    // A figure that must still state a value (taxonomy v40, v41:
+    // [unstatedParamsBlockingSave]), said on its row too, so it can be found
+    // with the row closed.
     final needsValues =
         widget.requireStatedParams &&
         _draftNeedsValues(draft, widget.taxonomy, orChildren: true);
@@ -3957,12 +3958,26 @@ class _FigureDraftCardState extends State<_FigureDraftCard> {
     // `other`, so it is offered only then; core's `applyParamChange` seeds it
     // when `other` is picked and drops it when a named fraction is. An ECD
     // destination's selector and words (v2, #2860) follow the same pattern,
-    // shown only for `placeOf` and `custom`.
-    // An ECD figure eight's `crosses` and `casts` (#2863) only while it is
-    // double; turning `double` off clears them in core's `applyParamChange`.
+    // shown only for `placeOf` and `custom`, as do a forward and back's words
+    // (#2808), only while its formation is `custom`.
+    // A mirror figure's `center` (v41, #2829) only while it is mirrored.
+    // A balance (contra v41, ECD v2; #2809) shows `formation` only for
+    // everyone and `hand` otherwise, or in a star, and the formation's own
+    // words only for `custom`; an ECD figure eight's `crosses` and `casts`
+    // (#2863) only while it is double. Core's `applyParamChange` clears a
+    // field the change hides.
     var entries = def.params.entries
         .where((e) => !hidesDependentParam(e.key, draft.params))
+        .where((e) => !hidesMirrorCenter(def.id, e.key, draft.params))
         .where((e) => !hidesFigureEightStart(def.id, e.key, draft.params))
+        .where(
+          (e) => !hidesBalanceField(
+            widget.taxonomy,
+            draft.move!,
+            e.key,
+            draft.params,
+          ),
+        )
         .toList();
     // issue #576: hey's `meetTarget` is meaningful only for the two partial
     // lengths — surface it in the editor ONLY when `length ∈ {lessThanHalf,
@@ -4066,8 +4081,8 @@ class _FigureDraftCardState extends State<_FigureDraftCard> {
       ],
     );
 
-    // A figure entered in this edit states every required param before the
-    // dance saves (taxonomy v40); say so on the figure itself.
+    // A figure states what it must before the dance saves (taxonomy v40,
+    // v41: [unstatedParamsBlockingSave]); say so on the figure itself.
     final missingNotice =
         !widget.requireStatedParams ||
             !_draftNeedsValues(draft, widget.taxonomy)
@@ -4808,9 +4823,21 @@ class _MeanwhileSideEditorState extends State<_MeanwhileSideEditor> {
         .where((e) => isStep || e.key != 'beats')
         // As for a top-level figure: the amount only while `other`, and the
         // fraction rule below keeps `other` with one (#2120); an ECD
-        // destination's selector or words only while their value is chosen.
+        // destination's selector or words only while their value is chosen,
+        // and a forward and back's words only while its formation is `custom`
+        // (#2808).
         .where((e) => !hidesDependentParam(e.key, draft.params))
+        .where((e) => !hidesMirrorCenter(def.id, e.key, draft.params))
         .where((e) => !hidesFigureEightStart(def.id, e.key, draft.params))
+        // And a balance's hidden field (#2809), as for a top-level figure.
+        .where(
+          (e) => !hidesBalanceField(
+            widget.taxonomy,
+            draft.move!,
+            e.key,
+            draft.params,
+          ),
+        )
         .toList(growable: false);
     if (entries.isEmpty) return const SizedBox.shrink();
     final fields = Wrap(
@@ -4856,6 +4883,15 @@ class _MeanwhileSideEditorState extends State<_MeanwhileSideEditor> {
                 widget.onChanged();
                 return;
               }
+              // A balance's hidden field is cleared as on a top-level
+              // figure (#2809).
+              clearHiddenBalanceFields(
+                widget.taxonomy,
+                move: draft.move!,
+                params: draft.params,
+                key: entry.key,
+                value: v,
+              );
               // An ECD figure eight's `crosses` and `casts` (#2863) follow
               // the same rule as a top-level figure's: cleared with
               // `double`, and stored only while they name dancers.
@@ -4872,8 +4908,15 @@ class _MeanwhileSideEditorState extends State<_MeanwhileSideEditor> {
               // top-level figure's (#2120): `other` is never stored without
               // an amount. Beats are left alone, as the container's count.
               // An ECD destination's words likewise follow the value that
-              // reads them (ECD v2, #2860).
-              if (!applyFractionAmountChange(
+              // reads them (ECD v2, #2860), and so do a forward and back's
+              // words (#2808): stored only while a `custom` formation states
+              // them.
+              if (!applyFormationTextChange(
+                    params: draft.params,
+                    key: entry.key,
+                    value: v,
+                  ) &&
+                  !applyFractionAmountChange(
                     widget.taxonomy,
                     move: draft.move!,
                     params: draft.params,
@@ -4889,9 +4932,16 @@ class _MeanwhileSideEditorState extends State<_MeanwhileSideEditor> {
                   )) {
                 draft.params[entry.key] = v;
               }
+              // As applyParamChange does for a top-level figure: a mirror
+              // figure's center is kept only while it is mirrored and names
+              // a pair (taxonomy v41, #2829).
+              final resolvedId = widget.taxonomy.resolve(draft.move!)?.id;
+              if (resolvedId != null) {
+                dropStrayMirrorCenter(resolvedId, draft.params);
+              }
               // The params a figure keeps only while stated (a contra
               // corners' `fraction` unless half, v41; a figure 8's `double`
-              // unless true) go as a top-level figure's do through
+              // unless true; and the rest of `dropUnstatedParams`) go as a top-level figure's do through
               // `applyParamChange`, so a side never stores a key an older
               // peer rejects.
               widget.taxonomy.dropUnstatedParams(draft.move!, draft.params);
@@ -5624,23 +5674,15 @@ List<MoveOption> _userEntryPickerOptions(
     ),
 ];
 
-/// Whether [draft], entered in this edit ([FigureDraft.enteredNew]), leaves a
-/// param it must state unstated ([Taxonomy.unstatedRequiredParams]); with
-/// [orChildren], whether any figure of a group it is does.
+/// Whether [draft] leaves a param it must state before saving unstated
+/// ([unstatedParamsBlockingSave]); with [orChildren], whether any figure of a
+/// group it is does.
 bool _draftNeedsValues(
   FigureDraft draft,
   Taxonomy taxonomy, {
   bool orChildren = false,
 }) {
-  final move = draft.move;
-  if (draft.enteredNew &&
-      move != null &&
-      draft.compound == null &&
-      taxonomy
-          .unstatedRequiredParams(Figure(move: move, params: draft.params))
-          .isNotEmpty) {
-    return true;
-  }
+  if (unstatedParamsBlockingSave(draft, taxonomy).isNotEmpty) return true;
   if (!orChildren) return false;
   return [
     ...?draft.meanwhileSides,

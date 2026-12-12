@@ -2,6 +2,7 @@ import '../model/enums.dart';
 import '../model/figure.dart' show customMoveId;
 import 'cast_vocabulary.dart';
 import 'gate_facing.dart';
+import 'mirror_figures.dart';
 import 'move_def.dart';
 import 'param_types.dart';
 import 'taxonomy.dart';
@@ -149,6 +150,12 @@ const _heyMeetTargetChoices = [
 /// back in. Each token humanizes to its label ("lines of three", "in a
 /// ring"); `longLines` is the default and the value the `long_lines` alias
 /// pins.
+///
+/// `custom` (v41, #2808) is any other formation, or any other dancers, named
+/// in words: the words are its sibling [forwardAndBackFormationTextParam],
+/// shown in the formation's place. It stands for every shape the list does
+/// not name (lines of eight, two rings, "Ones go forward and back"), so
+/// none of them needs a token of its own.
 const List<String> forwardAndBackFormations = [
   'longLines',
   'inSquares',
@@ -162,6 +169,27 @@ const List<String> forwardAndBackFormations = [
   'inARing',
   'inLinesAtHeads',
   'inLinesAtSides',
+  forwardAndBackCustomFormation,
+];
+
+/// `balance.formation` (v41, #2809): the shape the whole set balances in.
+/// Cut from the Caller's Box corpus (cb-dances): ring, star, diamond, facing
+/// star, cloverleaf and long lines, the shapes the maintainer chose
+/// (2026-12-12). Every other shape, waves of two, three, six or eight among
+/// them, is [balanceFormationCustom] with its own words in
+/// [balanceFormationTextParam]. Waves of four, long waves, diagonal and
+/// interlocking waves are not here: the wave figures hold them. `ring` is the
+/// value the `balance_the_ring` alias pins. [ParamVocab.unspecified], the
+/// default, states no shape.
+const List<String> balanceFormations = [
+  'ring',
+  'star',
+  'diamond',
+  'facingStar',
+  'cloverleaf',
+  'longLines',
+  balanceFormationCustom,
+  ParamVocab.unspecified,
 ];
 
 // The single-dancer identities (ContraDB chooser_dancer: 1st/2nd couple x
@@ -178,7 +206,8 @@ const _pairOrUnspecified = _heyMeetTargetChoices;
 
 // v20 (issue #295): the rotation direction TCB states for `mad_robin` and
 // `butterfly_whirl` — exactly [ParamVocab.spins] plus the `unspecified`
-// sentinel, so this introduces no new vocabulary. The sentinel is the default
+// sentinel, so this introduces no new vocabulary. (`mad_robin` has used
+// `_spinMirrorOrUnspecified`, this plus `mirror`, since v41.) The sentinel is the default
 // because ContraDB models no direction for either move and a ContraDB import
 // must keep asserting none.
 //
@@ -227,16 +256,42 @@ const _invertiblePairs = [
 // subject chooser would reject.)
 const _dancerOrUnspecified = [...ParamVocab.dancerSets, ParamVocab.unspecified];
 
+// v41 (#2829, mirror figures): a hand, shoulder or rotation, or [mirrorSide]
+// when two pairs do the move by opposite ones. The maintainer ruled
+// (2026-12-12) that the mirror is a value of the side param, as
+// `gate.direction` has one. The kinds stay [ParamKind.handedness],
+// [ParamKind.shoulder] and [ParamKind.spinDirection]: their validators and
+// the editor read `choices` (#726), so the token needs no `choice` laundering.
+const _sideOrMirror = [...ParamVocab.sides, mirrorSide];
+const _spinMirrorOrUnspecified = [
+  ...ParamVocab.spins,
+  mirrorSide,
+  ParamVocab.unspecified,
+];
+
+// v41 (#2829): who splits whom in a mirror figure — the pair that goes
+// through the middle ([mirrorCenterParam]). Only pairs with an inverse, as
+// the split pair is derived ([mirrorSplit]), not stored.
+const _mirrorCenter = ParamSpec(
+  ParamKind.dancerSet,
+  defaultValue: ParamVocab.unspecified,
+  choices: [..._invertiblePairs, ParamVocab.unspecified],
+);
+
 // v22 (gate merge): the TCB rotation qualifier plus the sentinel.
 //
-// ⚠️ This IS a `choice`, and must stay one — for a reason that has nothing to
-// do with the sentinel. Its domain is `gateDirections`, which includes
-// `mirror`: the two-couple gate, which has no ContraDB equivalent and which
-// [ParamKind.spinDirection] (`clockwise`/`counterclockwise` only) cannot
-// express. This is therefore NOT an instance of the obsolete sentinel
-// workaround issue #739 unwound from `_spinOrUnspecified` /
-// `_handOrUnspecified`; "finishing the job" here would silently drop `mirror`
-// from the domain of every gate.
+// ⚠️ This IS a `choice` — for a reason that has nothing to do with the
+// sentinel. Its domain is `gateDirections`, which includes `mirror`: the
+// two-couple gate, which has no ContraDB equivalent and which
+// [ParamKind.spinDirection]'s fixed vocabulary (`clockwise`/
+// `counterclockwise`) does not hold. A typed kind holds `mirror` only by
+// listing it in `choices`, as the v41 mirror figures' `hand`, `shoulder` and
+// `mad_robin.direction` do (#2829); this param predates that, and converting
+// it would change how its readers treat it (its opposite, its search facet),
+// which nobody has asked for. So it is NOT an instance of the obsolete
+// sentinel workaround issue #739 unwound from `_spinOrUnspecified` /
+// `_handOrUnspecified`, and "finishing the job" by dropping its `choices`
+// would silently drop `mirror` from the domain of every gate.
 const _gateDirectionOrUnspecified = [...gateDirections, ParamVocab.unspecified];
 
 // v22 (gate merge): ContraDB `gate_face` (the ENDING facing) plus the sentinel.
@@ -314,16 +369,27 @@ final Taxonomy contraTaxonomy = Taxonomy(
           defaultValue: ParamVocab.unspecified,
           choices: _handOrUnspecified,
         ),
+        // v41 (#2809): the shape the whole set balances in. Unstated by
+        // default, as `hand` is: a source that names no shape states none.
+        // The editor offers it only while `who` is `everyone`, and `hand`
+        // only otherwise or in a star, unless it already holds a value
+        // ([hidesBalanceField]); a field that is hidden is cleared
+        // ([applyParamChange]). Stored only while stated
+        // ([Taxonomy.dropUnstatedParams]), so a balance that names no shape
+        // carries no key a build before v41 would reject.
+        balanceFormationParam: ParamSpec(
+          ParamKind.choice,
+          defaultValue: ParamVocab.unspecified,
+          choices: balanceFormations,
+        ),
+        // The dancer's own words for a `custom` formation, read only then.
+        balanceFormationTextParam: ParamSpec(ParamKind.text, defaultValue: ''),
         'beats': _beats4,
       },
-      renderTemplate: '{who} {move}',
-      goodBeats: [4],
-    ),
-    const MoveDef(
-      id: 'balance_the_ring',
-      displayName: 'balance the ring',
-      params: {'beats': _beats4},
-      renderTemplate: '{move}',
+      // Canonical: the formation after the name. Unstated renders nothing, so
+      // a balance that names no shape keeps its canonical text, and the
+      // `balance_the_ring` alias blanks its pins and reads "balance the ring".
+      renderTemplate: '{who} {move} {formation}',
       goodBeats: [4],
     ),
     const MoveDef(
@@ -331,9 +397,14 @@ final Taxonomy contraTaxonomy = Taxonomy(
       displayName: 'allemande',
       params: {
         'who': ParamSpec(ParamKind.dancerSet, defaultValue: 'neighbors'),
-        'hand': ParamSpec(ParamKind.handedness, defaultValue: 'right'),
+        'hand': ParamSpec(
+          ParamKind.handedness,
+          defaultValue: 'right',
+          choices: _sideOrMirror,
+        ),
         'travel': ParamSpec(ParamKind.rotation, defaultValue: 1.5),
         'beats': ParamSpec(ParamKind.beats, defaultValue: 8),
+        mirrorCenterParam: _mirrorCenter,
       },
       renderTemplate: '{who} {move} {hand} {travel}',
       goodBeats: [8],
@@ -354,9 +425,14 @@ final Taxonomy contraTaxonomy = Taxonomy(
       displayName: 'dosido',
       params: {
         'who': ParamSpec(ParamKind.dancerSet, defaultValue: 'neighbors'),
-        'shoulder': ParamSpec(ParamKind.shoulder, defaultValue: 'right'),
+        'shoulder': ParamSpec(
+          ParamKind.shoulder,
+          defaultValue: 'right',
+          choices: _sideOrMirror,
+        ),
         'travel': ParamSpec(ParamKind.rotation, defaultValue: 1.0),
         'beats': ParamSpec(ParamKind.beats, defaultValue: 8),
+        mirrorCenterParam: _mirrorCenter,
       },
       renderTemplate: '{who} {move} {travel}',
       searchKeywords: ['do si do', 'do-si-do'],
@@ -416,9 +492,14 @@ final Taxonomy contraTaxonomy = Taxonomy(
       displayName: 'shoulder round',
       params: {
         'who': ParamSpec(ParamKind.dancerSet, defaultValue: 'neighbors'),
-        'shoulder': ParamSpec(ParamKind.shoulder, defaultValue: 'right'),
+        'shoulder': ParamSpec(
+          ParamKind.shoulder,
+          defaultValue: 'right',
+          choices: _sideOrMirror,
+        ),
         'travel': ParamSpec(ParamKind.rotation, defaultValue: 1.0),
         'beats': ParamSpec(ParamKind.beats, defaultValue: 8),
+        mirrorCenterParam: _mirrorCenter,
       },
       // %S lets a dialect inject the shoulder side ("right shoulder round").
       renderTemplate: '{who} {move} {travel}',
@@ -453,6 +534,13 @@ final Taxonomy contraTaxonomy = Taxonomy(
           ParamKind.choice,
           defaultValue: 'longLines',
           choices: forwardAndBackFormations,
+        ),
+        // v41 (#2808): the words of a `custom` formation, read only while the
+        // formation is `custom`. Stored only while it holds words
+        // ([forwardAndBackFormationTextParam]).
+        forwardAndBackFormationTextParam: ParamSpec(
+          ParamKind.text,
+          defaultValue: '',
         ),
         'goBack': ParamSpec(ParamKind.flag, defaultValue: true),
         'beats': ParamSpec(ParamKind.beats, defaultValue: 8),
@@ -493,8 +581,13 @@ final Taxonomy contraTaxonomy = Taxonomy(
           allowManualClear: false,
           requiredOnEntry: true,
         ),
-        'shoulder': ParamSpec(ParamKind.shoulder, defaultValue: 'right'),
+        'shoulder': ParamSpec(
+          ParamKind.shoulder,
+          defaultValue: 'right',
+          choices: _sideOrMirror,
+        ),
         'beats': ParamSpec(ParamKind.beats, defaultValue: 2),
+        mirrorCenterParam: _mirrorCenter,
         // Last, so the editor shows it under "More options". Never stored:
         // the figure's id says it (`withoutListedAliasPins` drops it), so a
         // build before v40 meets no such key.
@@ -644,12 +737,13 @@ final Taxonomy contraTaxonomy = Taxonomy(
         // into new params. Issue #739 unwound the three declarations that used
         // it: `form_long_waves.hand` (via `_handOrUnspecified`) now carries
         // `ParamKind.handedness`, and `mad_robin.direction` /
-        // `butterfly_whirl.direction` (via `_spinOrUnspecified`) now carry
+        // `butterfly_whirl.direction` (via `_spinOrUnspecified`; the mad
+        // robin's via `_spinMirrorOrUnspecified` since v41) now carry
         // `ParamKind.spinDirection` — each still listing the sentinel in
         // `choices`. The one sentinel-bearing `choice` that REMAINS,
         // `gate.direction`, is not an instance of the workaround: its domain
-        // includes `mirror`, which no typed kind can express (see
-        // `_gateDirectionOrUnspecified`). THIS param keeps the honest
+        // includes `mirror`, which a typed kind holds only through `choices`
+        // (see `_gateDirectionOrUnspecified`). THIS param keeps the honest
         // `ParamKind.spinDirection` and no sentinel because a courtesy turn
         // has a real default rotation (counterclockwise, since v37) rather
         // than a fabricated one.
@@ -761,7 +855,8 @@ final Taxonomy contraTaxonomy = Taxonomy(
         // ⚠️ Owner-decided default is the CONCRETE `'counterclockwise'`, not the
         // `unspecified` sentinel `mad_robin.direction` / `butterfly_whirl.direction`
         // use for the same [ParamKind.spinDirection] (`contra_taxonomy.dart`
-        // `_spinOrUnspecified`, v20 #295). #771's own "Decision requested"
+        // `_spinOrUnspecified`, v20 #295; the mad robin's has also admitted
+        // `mirror` since v41). #771's own "Decision requested"
         // section asked for the sentinel default ("so existing figures render
         // exactly as they do today … no migration"); **that ruling is
         // SUPERSEDED by this owner decision (2026-08-18)**, made with the
@@ -1037,7 +1132,7 @@ final Taxonomy contraTaxonomy = Taxonomy(
         'direction': ParamSpec(
           ParamKind.spinDirection,
           defaultValue: ParamVocab.unspecified,
-          choices: _spinOrUnspecified,
+          choices: _spinMirrorOrUnspecified,
         ),
         // v20 (#295): TCB's "around <whom>" — the pair you travel around. TCB
         // glossary: "you travel in an oval AROUND THE PERSON AT YOUR SIDE…
@@ -1049,6 +1144,7 @@ final Taxonomy contraTaxonomy = Taxonomy(
           choices: _pairOrUnspecified,
         ),
         'beats': ParamSpec(ParamKind.beats, defaultValue: 6),
+        mirrorCenterParam: _mirrorCenter,
       },
       renderTemplate: '{who} {move} {travel} {direction} {whom}',
       goodBeats: [6, 8],
@@ -1184,9 +1280,9 @@ final Taxonomy contraTaxonomy = Taxonomy(
           defaultValue: ParamVocab.unspecified,
           choices: _pairOrUnspecified,
         ),
-        // TCB rotation qualifier. A dedicated choice (NOT
-        // ParamKind.spinDirection, which is cw/ccw only and cannot express the
-        // two-couple `mirror` gate). ContraDB models no rotation sense.
+        // TCB rotation qualifier, including the two-couple `mirror` gate. A
+        // dedicated choice; see `_gateDirectionOrUnspecified` for why it is
+        // not a ParamKind.spinDirection. ContraDB models no rotation sense.
         'direction': ParamSpec(
           ParamKind.choice,
           defaultValue: ParamVocab.unspecified,
@@ -1294,8 +1390,13 @@ final Taxonomy contraTaxonomy = Taxonomy(
           defaultValue: ParamVocab.unspecified,
           choices: [...ParamVocab.directions, ParamVocab.unspecified],
         ),
-        'hand': ParamSpec(ParamKind.handedness, defaultValue: 'right'),
+        'hand': ParamSpec(
+          ParamKind.handedness,
+          defaultValue: 'right',
+          choices: _sideOrMirror,
+        ),
         'beats': ParamSpec(ParamKind.beats, defaultValue: 2),
+        mirrorCenterParam: _mirrorCenter,
       },
       renderTemplate: '{who} {move} {where} {hand}',
       searchKeywords: ['pull by dancers', 'pull by direction'],
@@ -2213,6 +2314,28 @@ final Taxonomy contraTaxonomy = Taxonomy(
       id: 'hand_cast',
       displayName: 'hand cast',
       targetMove: 'gate',
+      listedAsMove: true,
+    ),
+    // v41 (#2809): a move until v40, now `balance` pinned to the whole set
+    // in a ring. Listed as a move for the reasons `long_lines` is: its
+    // figures are stored under its own id, and dialects hold names and
+    // wordings keyed on it. It pins what a v40 balance the ring left unsaid
+    // too, an unstated hand, so only a figure a v40 build could store routes
+    // to it: one stating a hand stays a `balance` in a ring, which shows the
+    // hand ("balance the ring" would hide it, and a v40 build would reject
+    // it as an unknown param). Routes to `balance` when any pin changes, and
+    // a balance by everyone in a ring with no hand is stored as
+    // `balance_the_ring`, keeping its canonical text.
+    const MoveAlias(
+      id: 'balance_the_ring',
+      displayName: 'balance the ring',
+      targetMove: 'balance',
+      pinnedParams: {
+        'who': 'everyone',
+        balanceFormationParam: 'ring',
+        'hand': ParamVocab.unspecified,
+      },
+      inversePairId: 'balance',
       listedAsMove: true,
     ),
     const MoveAlias(

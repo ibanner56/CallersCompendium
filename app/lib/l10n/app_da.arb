@@ -10354,6 +10354,10 @@
   "@figureParamFacingStarBackingUp": {
     "x-sourceSha256": "49f28675862c00650eb5afa2fa95181cf4958c29f0200e5a5b64a047b19d460d"
   },
+  "figureParamFormationText": "formation eller dansere",
+  "@figureParamFormationText": {
+    "x-sourceSha256": "7fdcab4f964935138580e55e6d4f298ea9ba21ee7b04b27b3cd118be31bd13ea"
+  },
   "danceEditorParamChooseValue": "vælg en værdi",
   "@danceEditorParamChooseValue": {
     "x-sourceSha256": "de32937efbbfb15ead0171e5b7488dc7d8920d88f0a6036cf5af3543a75ce9f2"
@@ -15002,13 +15006,13 @@
   "@syncReviewKindEventRule": {
     "x-sourceSha256": "96fb57b9ffec4dfa2e5ec8c3fe6cf0221b2a4c2c69bc9bcfe40ba99a35f6c804"
   },
-  "danceEditorFigureNeedsValues": "Vælg en værdi i hvert felt i denne figur, før du gemmer.",
+  "danceEditorFigureNeedsValues": "Udfyld hvert felt i denne figur, før du gemmer.",
   "@danceEditorFigureNeedsValues": {
-    "x-sourceSha256": "61017bcbb23d7350414081cf02df28c3b55cfeaa28b58390310d5828198ae1a8"
+    "x-sourceSha256": "c2f5e66ba8ec32f0f62c10fa9cad11b85102ef476412f977b89574b1de78d762"
   },
-  "danceEditorSaveNeedsFigureValues": "Nogle figurer, du har tilføjet, har stadig tomme felter. Udfyld dem for at gemme.",
+  "danceEditorSaveNeedsFigureValues": "Nogle figurer har stadig tomme felter. Udfyld dem for at gemme.",
   "@danceEditorSaveNeedsFigureValues": {
-    "x-sourceSha256": "899a2bb2764967487b319de39f17f242eb5d834d40066036fca864e6461c7e90"
+    "x-sourceSha256": "8deab61fdd62d2fff204244b03bdc3b3e292d4d53e1e95ddb94ecc04b9fa8552"
   },
   "programTemplateAddSlotRule": "Tilføj slotregel",
   "@programTemplateAddSlotRule": {

@@ -2,6 +2,7 @@ import '../model/figure.dart';
 import '../taxonomy/cast_vocabulary.dart';
 import '../taxonomy/contra_taxonomy.dart';
 import '../taxonomy/dance_vocabulary.dart';
+import '../taxonomy/mirror_figures.dart';
 import '../taxonomy/param_types.dart';
 import '../taxonomy/taxonomy.dart';
 import '../validation/validation.dart';
@@ -963,6 +964,54 @@ String? _takeSide(List<String> w) {
   return null;
 }
 
+/// What a line says of a mirror figure (taxonomy v41, #2829): whether it
+/// holds the word `mirror`, and the pair that splits the other, from a
+/// `<pair> split <pair>` (canonical text's ", ones split twos"; The Caller's
+/// Box's `(ones split twos)` is read by its own front-end). [declines] when
+/// the split names pairs that are not each other's inverse
+/// ([invertPairDancerSet]; `ones split threes`), or a split with no mirror:
+/// the split pair is derived from the center, never stored, so such a line
+/// stays a figure of its own text. Takes its words out of [w].
+({bool mirror, String? center, bool declines}) _takeMirror(List<String> w) {
+  String? center;
+  var declines = false;
+  final at = w.indexOf('split');
+  if (at > 0 && at + 1 < w.length) {
+    // Each pair may take more than one word (`first corners`): the longest
+    // run of up to three words on each side that is wholly one dancer set.
+    ({String token, int length})? pairAt(int from, int to) {
+      for (var length = 3; length >= 1; length--) {
+        final start = to < 0 ? from - length : from;
+        final end = to < 0 ? from : from + length;
+        if (start < 0 || end > w.length) continue;
+        final words = w.sublist(start, end);
+        final token = _takeDancer(words);
+        if (token != null && words.isEmpty) {
+          return (token: token, length: length);
+        }
+      }
+      return null;
+    }
+
+    final first = pairAt(at, -1);
+    final second = pairAt(at + 1, 1);
+    if (first != null && second != null) {
+      w.removeRange(at - first.length, at + 1 + second.length);
+      if (invertPairDancerSet(first.token) == second.token) {
+        center = first.token;
+      } else {
+        declines = true;
+      }
+    }
+  }
+  final mirror = _consumePhrase(w, [mirrorSide]);
+  return (
+    mirror: mirror,
+    center: center,
+    declines: declines || (center != null && !mirror),
+  );
+}
+
 /// Removes and returns the side of the first stated hand, or null: a
 /// hyphenated `left-hand`/`right-hand` token (one word after [_normalize]),
 /// else a spaced `left hand`/`right hand` pair, else a bare side
@@ -1523,8 +1572,20 @@ _Match? _balance(List<String> w) {
   // a bare side; a second hand after one already read is left over, so the
   // line declines to custom.
   final stated = hand ?? _takeStatedHand(w);
+  // The shape (taxonomy v41, #2809): the app's own `in a diamond` after any
+  // subject, and, with no subject or `everyone`, the bare shape the
+  // Caller's Box writes (`Balance diamond`), which is the whole set's.
+  final shape = _takeBalanceShape(w, whole: who2 == null || who2 == 'everyone');
   _dropFiller(w);
   if (w.isNotEmpty) return null;
+  if (shape != null) {
+    return _Match('balance', {
+      'who': who2 ?? 'everyone',
+      'hand': ?stated,
+      'formation': shape.formation,
+      'formationText': ?shape.text,
+    });
+  }
   return _Match(
     'balance',
     {'who': who2 ?? 'neighbors', 'hand': ?stated},
@@ -1532,6 +1593,93 @@ _Match? _balance(List<String> w) {
     who2 == null,
   );
 }
+
+/// The shape of a balance (taxonomy v41, #2809) at the head of [w], taken
+/// from it: `formation` one of `balance.formation`'s tokens and `text` the
+/// words of a `custom` one. Null, and [w] untouched, when it holds none.
+///
+/// The app's display phrase (`in a star`) is read after any subject. The
+/// bare words the Caller's Box writes (`Balance diamond`, `Balance wave of
+/// two`) are read only for the [whole] set: with a subject, a shape is a
+/// subset's, which the taxonomy cannot say (#2809). The custom shapes are
+/// the corpus's, each in a few dances *(agent's list, from #2809's table)*;
+/// a wave of four, a long wave, a diagonal or interlocking wave, which the
+/// wave figures hold, and intersecting waves, which stay a custom figure by
+/// the maintainer's ruling, are none of them, so they read as before.
+({String formation, String? text})? _takeBalanceShape(
+  List<String> w, {
+  required bool whole,
+}) {
+  for (final MapEntry(key: phrase, value: token)
+      in _balanceShapePhrases.entries) {
+    if (_consumeLeadingWords(w, phrase)) return (formation: token, text: null);
+  }
+  if (!whole) return null;
+  for (final MapEntry(key: phrase, value: token)
+      in _balanceShapeWords.entries) {
+    if (_consumeLeadingWords(w, phrase)) return (formation: token, text: null);
+  }
+  for (final phrase in _balanceCustomShapes) {
+    if (_consumeLeadingWords(w, phrase)) {
+      return (formation: 'custom', text: phrase);
+    }
+  }
+  return null;
+}
+
+/// [phrase]'s words at the head of [w], consumed. False, [w] untouched,
+/// when [w] does not start with them.
+bool _consumeLeadingWords(List<String> w, String phrase) {
+  final words = phrase.split(' ');
+  if (w.length < words.length) return false;
+  for (var i = 0; i < words.length; i++) {
+    if (w[i] != words[i]) return false;
+  }
+  w.removeRange(0, words.length);
+  return true;
+}
+
+/// The app's display phrase for each named balance shape, as the renderer
+/// writes it (`FigureRenderer.balanceFormationWords`).
+const Map<String, String> _balanceShapePhrases = {
+  'in a ring': 'ring',
+  'in a facing star': 'facingStar',
+  'in a star': 'star',
+  'in a diamond': 'diamond',
+  'in a cloverleaf': 'cloverleaf',
+  'in long lines': 'longLines',
+};
+
+/// The Caller's Box's bare words for each named balance shape but the ring,
+/// which `Balance ring` already reads as `balance_the_ring`.
+const Map<String, String> _balanceShapeWords = {
+  'facing star': 'facingStar',
+  'star': 'star',
+  'diamond': 'diamond',
+  'cloverleaf': 'cloverleaf',
+  'long lines': 'longLines',
+};
+
+/// The shapes the corpus balances in that no token names, read as a
+/// `custom` formation with these words.
+///
+/// Not a wave of two: The Caller's Box's code on one names the pair that
+/// balances (`Balance wave of two (PR)`), not the whole set, so it stays as
+/// it was *(agent's call, from row 56's guard)*.
+const List<String> _balanceCustomShapes = [
+  'wave of three',
+  'wave of five',
+  'wave of six',
+  'wave of eight',
+  'circular wave',
+  'magic wave',
+  'two-faced line',
+  'line of three',
+  'line of four',
+  'lines of three',
+  'lines of four',
+  'alone',
+];
 
 /// Takes the hand Caller's Companion names before a balance (#1975):
 /// `R-hand balance`, `Right-hand balance`, `Right hand balance`, `RH-balance`.
@@ -1566,23 +1714,36 @@ const Map<String, String> _balanceSides = {
 };
 
 _Match? _shoulderRound(List<String> w) {
+  if (_phraseIndex(w, ['shoulder', 'round']) == -1) return null;
+  final mirror = _takeMirror(w);
+  if (mirror.declines) return null;
   final who = _takeDancer(w);
   final side = _takeSide(w); // leading "left shoulder round"
   if (!_consumePhrase(w, ['shoulder', 'round'])) return null;
   final who2 = who ?? _takeDancer(w);
   final side2 = side ?? _takeSide(w);
+  // A mirror is no one side: "mirror left shoulder round" contradicts itself.
+  if (mirror.mirror && side2 != null) return null;
   final turn = _takeRotation(w);
   _dropFiller(w);
   if (w.isNotEmpty) return null;
   return _Match(
     'shoulder_round',
-    {'who': who2 ?? 'neighbors', 'shoulder': ?side2, 'travel': ?turn},
+    {
+      'who': who2 ?? 'neighbors',
+      'shoulder': ?(mirror.mirror ? mirrorSide : side2),
+      'travel': ?turn,
+      mirrorCenterParam: ?mirror.center,
+    },
     null,
     who2 == null,
   );
 }
 
 _Match? _allemande(List<String> w) {
+  if (!w.contains('allemande')) return null;
+  final mirror = _takeMirror(w);
+  if (mirror.declines) return null;
   final who = _takeDancer(w);
   if (!_consumePhrase(w, ['allemande'])) return null;
   // "allemande left 1 1/2 with neighbor": a trailing `with <dancer>` names the
@@ -1590,12 +1751,18 @@ _Match? _allemande(List<String> w) {
   _consumePhrase(w, ['with']);
   final who2 = who ?? _takeDancer(w);
   final hand = _takeSide(w);
+  if (mirror.mirror && hand != null) return null;
   final turn = _takeRotation(w);
   _dropFiller(w);
   if (w.isNotEmpty) return null;
   return _Match(
     'allemande',
-    {'who': who2 ?? 'neighbors', 'hand': ?hand, 'travel': ?turn},
+    {
+      'who': who2 ?? 'neighbors',
+      'hand': ?(mirror.mirror ? mirrorSide : hand),
+      'travel': ?turn,
+      mirrorCenterParam: ?mirror.center,
+    },
     null,
     who2 == null,
   );
@@ -1649,6 +1816,8 @@ _Match? _twoHandTurn(List<String> w) {
 }
 
 _Match? _doSiDo(List<String> w) {
+  final mirror = _takeMirror(w);
+  if (mirror.declines) return null;
   final who = _takeDancer(w);
   final seeSaw =
       _consumePhrase(w, ['see', 'saw']) || _consumePhrase(w, ['seesaw']);
@@ -1657,6 +1826,8 @@ _Match? _doSiDo(List<String> w) {
       _consumePhrase(w, ['do', 'sa', 'do']) ||
       _consumePhrase(w, ['dosido']);
   if (!seeSaw && !isDoSiDo) return null;
+  // A seesaw is the left shoulder: a mirror seesaw contradicts itself.
+  if (mirror.mirror && seeSaw) return null;
   final who2 = who ?? _takeDancer(w);
   final turn = _takeRotation(w);
   _dropFiller(w);
@@ -1664,7 +1835,12 @@ _Match? _doSiDo(List<String> w) {
   final moveId = seeSaw ? 'see_saw' : 'do_si_do';
   return _Match(
     moveId,
-    {'who': who2 ?? 'neighbors', 'travel': ?turn},
+    {
+      'who': who2 ?? 'neighbors',
+      if (mirror.mirror) 'shoulder': mirrorSide,
+      'travel': ?turn,
+      mirrorCenterParam: ?mirror.center,
+    },
     null,
     who2 == null,
   );
@@ -2320,6 +2496,14 @@ _Match? _rightLeftThrough(List<String> w) {
 }
 
 _Match? _passThrough(List<String> w) {
+  if (_phraseIndex(w, ['pass', 'through']) == -1) return null;
+  final mirror = _takeMirror(w);
+  if (mirror.declines) return null;
+  // A mirror pass through names the pairs that pass (`Neighbor mirror pass
+  // through along`), read as `who` (v40). Only a mirror one: a plain pass
+  // through's subject is not read here, as it never has been (see
+  // `_walkForwardTo` for why The Caller's Box's subject is not `who`).
+  final who = mirror.mirror ? _takeDancer(w) : null;
   if (!_consumePhrase(w, ['pass', 'through'])) return null;
   String? dir;
   if (_consumePhrase(w, ['across'])) {
@@ -2329,7 +2513,12 @@ _Match? _passThrough(List<String> w) {
   }
   _dropFiller(w);
   if (w.isNotEmpty) return null;
-  return _Match('pass_through', {'where': ?dir});
+  return _Match('pass_through', {
+    'who': ?who,
+    'where': ?dir,
+    if (mirror.mirror) 'shoulder': mirrorSide,
+    mirrorCenterParam: ?mirror.center,
+  });
 }
 
 /// Tier B (#733): TCB writes "Walk forward to N2" / "… to shadow" / "… to N1"
@@ -2891,8 +3080,15 @@ _Match? _orbit(List<String> w) {
 /// direction, a missing "around `<target>`", or ANY leftover token yields null so
 /// the line degrades to a faithful custom figure.
 _Match? _madRobin(List<String> w) {
+  if (_phraseIndex(w, ['mad', 'robin']) == -1) return null;
+  final mirror = _takeMirror(w);
+  if (mirror.declines) return null;
   if (!_consumePhrase(w, ['mad', 'robin'])) return null;
-  final direction = _takeSpinDirection(w);
+  final spin = _takeSpinDirection(w);
+  // A mirror is the direction (v41): the two pairs turn opposite ways, so a
+  // mirror line that also states one contradicts itself.
+  if (mirror.mirror && spin != null) return null;
+  final direction = mirror.mirror ? mirrorSide : spin;
   if (direction == null) return null; // TCB always states the direction
   final turn = _takeRotation(w);
   if (!_consumePhrase(w, ['around'])) return null;
@@ -2907,6 +3103,7 @@ _Match? _madRobin(List<String> w) {
       'direction': direction,
       'travel': ?turn,
       'whom': whom,
+      mirrorCenterParam: ?mirror.center,
     },
     null,
     false,
@@ -3230,24 +3427,29 @@ _Match? _squareThrough(List<String> w) {
 /// 481, 467). A named dancer set and/or spatial direction maps to the unified
 /// `pull_by` move; absent axes remain the taxonomy sentinel.
 _Match? _pullBy(List<String> w) {
+  if (_phraseIndex(w, ['pull', 'by']) == -1) return null;
+  final mirror = _takeMirror(w);
+  if (mirror.declines) return null;
   final who = _takeDancer(w);
   if (!_consumePhrase(w, ['pull', 'by'])) return null;
   final who2 = who ?? _takeDancer(w);
-  final hand = _takeSide(w);
+  final side = _takeSide(w);
+  if (mirror.mirror && side != null) return null;
+  final hand = mirror.mirror ? mirrorSide : side;
   String? where;
   if (_consumePhrase(w, ['across'])) {
     where = 'across';
   } else if (_consumePhrase(w, ['along'])) {
     where = 'along';
   }
-  if (who2 != null) {
-    _dropFiller(w);
-    if (w.isNotEmpty) return null;
-    return _Match('pull_by', {'who': who2, 'where': ?where, 'hand': ?hand});
-  }
   _dropFiller(w);
   if (w.isNotEmpty) return null;
-  return _Match('pull_by', {'where': ?where, 'hand': ?hand});
+  return _Match('pull_by', {
+    'who': ?who2,
+    'where': ?where,
+    'hand': ?hand,
+    mirrorCenterParam: ?mirror.center,
+  });
 }
 
 /// Tier B: TCB writes "Neighbor roll away" / "Partner roll away (W roll R, M
@@ -3557,6 +3759,11 @@ bool _startsWithAt(List<String> w, int at, List<String> phrase) {
 /// a stated hand (`pass by left hand`) is left over and declines, and so is a
 /// dancer after the move (`pass by the ladies` names whom they pass, not who).
 _Match? _passByNamed(List<String> w) {
+  if (_phraseIndex(w, ['pass', 'by']) == -1) return null;
+  // A mirror pass by (taxonomy v41, #2829), which the renderer writes as
+  // "mirror pass by" with an optional ", ones split twos".
+  final mirror = _takeMirror(w);
+  if (mirror.declines) return null;
   var at = -1;
   for (var i = 0; i + 1 < w.length; i++) {
     if (w[i] == 'pass' && w[i + 1] == 'by') {
@@ -3595,9 +3802,15 @@ _Match? _passByNamed(List<String> w) {
     }
   }
   if (i != tail.length) return null;
+  if (mirror.mirror && shoulder != null) return null;
   return _Match(
     'pass_by',
-    {'who': ?who, 'shoulder': ?shoulder, 'where': ?dir},
+    {
+      'who': ?who,
+      'shoulder': ?(mirror.mirror ? mirrorSide : shoulder),
+      'where': ?dir,
+      mirrorCenterParam: ?mirror.center,
+    },
     null,
     who == null,
   );

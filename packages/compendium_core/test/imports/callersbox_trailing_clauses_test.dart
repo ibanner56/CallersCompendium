@@ -752,7 +752,8 @@ void main() {
       });
     }
 
-    test('a balance, star or circle stays custom (#2808, #2809)', () {
+    test('a balance, star or circle stays custom (no param holds the shape; a '
+        'group is no balance formation, #2809)', () {
       // Not corpus wording.
       _expectCustom('As couples, partner balance', 4);
       _expectCustom('In lines of four, circle left 1');

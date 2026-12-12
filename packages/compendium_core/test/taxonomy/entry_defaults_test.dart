@@ -33,20 +33,32 @@ void main() {
       final effective = tax.effectiveParams(testFigure(move: id));
       final entry = tax.entryParams(id);
       final overrides = expectedEntryOverrides[id] ?? const {};
+      final expected = {...effective, ...overrides}
+        ..remove(fractionAmountParam) // seeded only with `other` (#2120)
+        ..remove(figure8DoubleParam) // stored only while true
+        ..remove(roryTwoPlacesParam) // stored only while stated (v40)
+        // stored only while a `custom` formation states words (v41)
+        ..remove(forwardAndBackFormationTextParam)
+        // A roll away's where, stored only while stated (v41, #2736).
+        ..removeWhere((k, _) => id == 'roll_away' && k == 'where')
+        // Stored only while half (v41, #2847). Scoped to the move: a figure
+        // 8's and a poussette's `fraction` is seeded like any other param.
+        ..removeWhere(
+          (key, _) =>
+              id == 'contra_corners' && key == contraCornersFractionParam,
+        );
+      if (id == 'balance') {
+        // A balance's shape is stored only while stated (v41, #2809).
+        expected
+          ..remove(balanceFormationParam)
+          ..remove(balanceFormationTextParam);
+      }
+      // A mirror figure's center, stored only while stated (v41, #2829);
+      // other moves' own `center` params are seeded as ever.
+      if (mirrorSideParams.containsKey(id)) expected.remove(mirrorCenterParam);
       expect(
         entry,
-        {...effective, ...overrides}
-          ..remove(fractionAmountParam) // seeded only with `other` (#2120)
-          ..remove(figure8DoubleParam) // stored only while true
-          ..remove(roryTwoPlacesParam) // stored only while stated (v40)
-          // A roll away's where, stored only while stated (v41, #2736).
-          ..removeWhere((k, _) => id == 'roll_away' && k == 'where')
-          // Stored only while half (v41). Scoped to the move: a figure 8's
-          // and a poussette's `fraction` is seeded like any other param.
-          ..removeWhere(
-            (key, _) =>
-                id == 'contra_corners' && key == contraCornersFractionParam,
-          ),
+        expected,
         reason:
             '$id: entry params should be its defaults plus '
             '${overrides.isEmpty ? 'nothing' : overrides}',

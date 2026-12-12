@@ -1,6 +1,7 @@
 import '../dialect/dialect.dart';
 import '../dialect/renderer.dart';
 import '../model/figure.dart';
+import '../taxonomy/mirror_figures.dart';
 import '../taxonomy/param_types.dart';
 import '../taxonomy/taxonomy.dart';
 import '../taxonomy/taxonomy_registry.dart' show danceFormMovePrefixes;
@@ -142,6 +143,24 @@ String? figureSnippetSignature(Figure figure, Taxonomy taxonomy) {
       ..add(fractionAmountParam)
       ..sort();
   }
+  // A `custom` formation's words (#2808) are likewise what the line shows in
+  // place of the formation: lines of eight and a ring of six are different
+  // figures; so are a balance's custom shapes (#2809), under the same key.
+  // Only stated words join, so every figure that could be stored before
+  // taxonomy v41 keeps its key.
+  // The words go in with their whitespace collapsed and the signature's own
+  // delimiters (`(`, `)`, `,`, `=`) read as spaces, so the key still parses.
+  final words = def.params.containsKey(forwardAndBackFormationTextParam)
+      ? statedFormationText(effective)
+      : null;
+  if (words != null) {
+    effective[forwardAndBackFormationTextParam] = words
+        .replaceAll(RegExp(r'[(),=\s]+'), ' ')
+        .trim();
+    salient
+      ..add(forwardAndBackFormationTextParam)
+      ..sort();
+  }
   // Likewise an ECD `placeOf` or `custom` destination's own words (ECD v2,
   // #2860): the line shows them in place of the bare value, so "to first
   // corners' place" and "to second corners' place" are different figures.
@@ -157,6 +176,23 @@ String? figureSnippetSignature(Figure figure, Taxonomy taxonomy) {
             RegExp(r'\s+'),
             ' ',
           );
+    }
+    salient.sort();
+  }
+  // A mirror figure (taxonomy v41, #2829) is a different figure from a plain
+  // one, and "ones split twos" from "twos split ones": its side param and a
+  // stated center join the key even where the template omits them. Only a
+  // mirrored figure gains them, so every key that could be stored before v41
+  // is unchanged and no signature version bump is owed.
+  if (isMirrored(def.id, effective)) {
+    final mirrorParams = [
+      mirrorSideParams[def.id]!,
+      if (effective[mirrorCenterParam] case final String center
+          when center != ParamVocab.unspecified)
+        mirrorCenterParam,
+    ];
+    for (final name in mirrorParams) {
+      if (!salient.contains(name)) salient.add(name);
     }
     salient.sort();
   }

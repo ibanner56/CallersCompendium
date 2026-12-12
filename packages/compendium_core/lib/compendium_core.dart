@@ -276,6 +276,7 @@ export 'src/taxonomy/ecd_taxonomy.dart';
 export 'src/taxonomy/square_taxonomy.dart';
 export 'src/taxonomy/figure_glossary.dart';
 export 'src/taxonomy/gate_facing.dart';
+export 'src/taxonomy/mirror_figures.dart';
 export 'src/taxonomy/glossary_names.dart';
 export 'src/taxonomy/move_def.dart';
 export 'src/taxonomy/offerable_dancer_sets.dart';

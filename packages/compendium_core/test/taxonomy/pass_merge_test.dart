@@ -22,13 +22,14 @@ void main() {
       expect(tax.moves.containsKey('pass_by'), isFalse);
     });
 
-    test('the merged figure has who, where, shoulder, beats and passType, in '
-        'that order', () {
+    test('the merged figure has who, where, shoulder, beats, center (v41) '
+        'and passType, in that order', () {
       expect(tax.moves['pass_through']!.params.keys, [
         'who',
         'where',
         'shoulder',
         'beats',
+        'center',
         'passType',
       ]);
     });

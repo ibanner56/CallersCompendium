@@ -21,7 +21,12 @@ import 'raw_record.dart';
 import 'source_adapter.dart';
 import 'structured_draft.dart';
 import '../taxonomy/contra_taxonomy.dart' show contraTaxonomy;
-import '../taxonomy/param_types.dart' show ParamVocab, roryTwoPlacesParam;
+import '../taxonomy/param_types.dart'
+    show
+        ParamVocab,
+        balanceFormationParam,
+        roryTwoPlacesParam,
+        statedFormationText;
 
 /// A [SourceAdapter] that imports dances from **The Caller's Box** (TCB)
 /// per-dance JSON, as served by
@@ -1917,15 +1922,19 @@ class CallersBoxAdapter implements SourceAdapter {
   ///    instead, which [_promoteBalanceWaveLines] maps onto the wave-formation
   ///    move with `balance: true` when it can decode the line.
   ///  * A custom balance line naming the ring folds only into petronella.
-  ///  * Any other custom balance line (`Balance diamond`) names a formation we
-  ///    do not identify, so it never folds: merging would drop the formation
-  ///    word and assert a balance of a different set.
+  ///  * Any other custom balance line names a formation we do not identify,
+  ///    so it never folds: merging would drop the formation word and assert a
+  ///    balance of a different set. Nor does a `balance` that states its
+  ///    shape (`Balance diamond`, taxonomy v41).
   static bool _balanceMatchesMove(Figure balance, Figure move) {
     final target = move.move;
     final ringOrWave =
         _ringBalanceMoves.contains(target) ||
         _waveBalanceMoves.contains(target);
     if (balance.move == 'balance') {
+      // A balance in a shape (taxonomy v41, #2809) names a formation no
+      // merged figure keeps, so it never folds.
+      if (balanceStatesShape(balance)) return false;
       if (balance.assumedSubject) return ringOrWave;
       final balanceWho = balance.params['who'];
       final moveWho = _effectiveWho(move);
@@ -2100,10 +2109,18 @@ class CallersBoxAdapter implements SourceAdapter {
               f.params['direction'] != 'up' &&
               f.params['direction'] != 'down',
         );
+    // Since taxonomy v41 (#2808) the "Men go forward" side reads as a
+    // forward and back by that role, going forward only.
+    final forwardSide =
+        figure.isMeanwhile && figure.subFigures.any(_goesForwardOnly);
     return (castSide || (words.contains('cast') && words.contains('back'))) &&
-        words.contains('go') &&
-        words.contains('forward');
+        (forwardSide || (words.contains('go') && words.contains('forward')));
   }
+
+  /// Whether [f] is a forward and back that goes forward only.
+  static bool _goesForwardOnly(Figure f) =>
+      (f.move == 'forward_and_back' || f.move == 'long_lines') &&
+      f.params['goBack'] == false;
 
   static Object? _effectiveWho(Figure figure) {
     final explicit = figure.params['who'];
@@ -2283,14 +2300,16 @@ class CallersBoxAdapter implements SourceAdapter {
   /// probably just give+take"; reading every such pair as one is the agent's
   /// call, measured on the corpus.)*
   ///
-  /// Both lines must be custom and say exactly that, with the same role on
-  /// both, so a `Men go forward` that ends otherwise stays as it was.
+  /// Both lines must say exactly that, with the same role on both, so a `Men
+  /// go forward` that ends otherwise stays as it was. The second line is
+  /// custom; the first is a forward and back by that role going forward only,
+  /// with no note (taxonomy v41 reads it as the `custom` formation `role1s`),
+  /// or custom text saying so.
   static Figure? _foldGoForwardIntoGiveAndTake(Figure forward, Figure back) {
-    if (!forward.isCustom || !back.isCustom) return null;
-    final go = _goForwardRe.firstMatch(_customText(forward));
+    if (!back.isCustom) return null;
+    final role = _goForwardRole(forward);
     final bring = _bringBackRe.firstMatch(_customText(back));
-    if (go == null || bring == null) return null;
-    final role = go[1]!.toLowerCase();
+    if (role == null || bring == null) return null;
     if (role != bring[1]!.toLowerCase()) return null;
     return Figure(
       move: 'give_and_take',
@@ -2301,6 +2320,23 @@ class CallersBoxAdapter implements SourceAdapter {
       },
       note: combineFigureNotes(forward.note, back.note),
     );
+  }
+
+  /// The role that goes forward alone in [f] (`role1s` for `Men go
+  /// forward`), or null.
+  static String? _goForwardRole(Figure f) {
+    if (f.isCustom) {
+      return _goForwardRe.firstMatch(_customText(f))?[1]!.toLowerCase();
+    }
+    // A note (`with two-step`, `(…)`) says more than the custom text the
+    // fold read before v41 accepted.
+    if (f.move != 'forward_and_back' ||
+        f.params['goBack'] != false ||
+        f.note != null) {
+      return null;
+    }
+    final words = statedFormationText(f.params)?.toLowerCase();
+    return words == 'role1s' || words == 'role2s' ? words : null;
   }
 
   static String _customText(Figure f) {
@@ -4253,4 +4289,13 @@ class _WaveLine {
 
   final List<Figure> figures;
   final Figure asText;
+}
+
+/// Whether [balance] is a `balance` that states the shape it is danced in
+/// (taxonomy v41, #2809): a balance in a diamond or a star is not the
+/// balance of whatever figure follows it, so no fold may claim it.
+bool balanceStatesShape(Figure balance) {
+  if (balance.move != 'balance') return false;
+  final formation = balance.params[balanceFormationParam];
+  return formation != null && formation != ParamVocab.unspecified;
 }

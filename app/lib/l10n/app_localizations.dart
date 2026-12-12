@@ -15722,6 +15722,12 @@ abstract class AppLocalizations {
   /// **'backing up'**
   String get figureParamFacingStarBackingUp;
 
+  /// Label of the text field a forward and back shows when its formation is 'custom' (taxonomy v41): the caller types the formation, or the dancers who go forward and back, in their own words ("lines of eight", "ones"). Lowercase, like the other figure-parameter labels.
+  ///
+  /// In en, this message translates to:
+  /// **'formation or dancers'**
+  String get figureParamFormationText;
+
   /// Hint in a figure parameter's dropdown when its stored value is no longer one it accepts and must be replaced: one of the user's own figures (#709) was changed after the value was chosen, or gained a parameter. Lowercase, like the 'not stated' hint.
   ///
   /// In en, this message translates to:
@@ -22741,16 +22747,16 @@ abstract class AppLocalizations {
   /// **'Event rule'**
   String get syncReviewKindEventRule;
 
-  /// Shown under the fields of a figure the user has just added (picked or typed) while one of the fields it must state is still empty: for a pass by or pass through, who passes and where. The dance cannot be saved until they are chosen. A figure that was already saved with such a field empty is not flagged.
+  /// Shown under the fields of a figure, on its row while the row is closed, and in the row's screen-reader label, for a figure the user has just added (picked or typed) while one of the fields it must state is still empty: for a pass by or pass through, who passes and where. Also shown under any forward and back, or balance, whose formation is set to custom while its words (a text field) are empty, even one that was already in the dance. The dance cannot be saved until they are filled in. Otherwise a figure that was already saved with such a field empty is not flagged.
   ///
   /// In en, this message translates to:
-  /// **'Choose a value for every field of this figure before saving.'**
+  /// **'Fill in every field of this figure before saving.'**
   String get danceEditorFigureNeedsValues;
 
-  /// Snackbar shown when the user taps Save while a figure they added in this edit still has an empty field it must state (for a pass by or pass through, who and where). The dance is not saved; each such figure shows danceEditorFigureNeedsValues under its fields, and on its row while the row is closed.
+  /// Snackbar shown when the user taps Save while a figure they added in this edit still has an empty field it must state (for a pass by or pass through, who and where), or while any forward and back's or balance's custom formation has no words. The dance is not saved; each such figure shows danceEditorFigureNeedsValues under its fields, and on its row while the row is closed.
   ///
   /// In en, this message translates to:
-  /// **'Some figures you added still have empty fields. Fill them in to save.'**
+  /// **'Some figures still have empty fields. Fill them in to save.'**
   String get danceEditorSaveNeedsFigureValues;
 
   /// Secondary button in the program template editor that adds a slot rule: a slot that describes a kind of dance (with a saved search) instead of naming one (#2338).

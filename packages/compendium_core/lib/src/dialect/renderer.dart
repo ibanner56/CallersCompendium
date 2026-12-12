@@ -6,6 +6,7 @@ import 'flag_words.dart';
 import '../taxonomy/dance_vocabulary.dart'
     show displayDirectionPhrases, displayFacingPhrases;
 import '../taxonomy/gate_facing.dart';
+import '../taxonomy/mirror_figures.dart';
 import '../taxonomy/move_def.dart';
 import '../taxonomy/param_opposites.dart';
 import '../taxonomy/param_types.dart';
@@ -335,24 +336,23 @@ class FigureRenderer {
         ),
       );
     }
-    if (!figure.isCustom &&
-        _resolvedMoveWording(figure, dialect) != null &&
-        !figure.isMeanwhile) {
-      return _render(
-        figure,
-        dialect,
-        verbose: verbose,
-        decimals: decimals,
-        canonicalizeDiscouragedTerms: canonicalizeDiscouragedTerms,
-      );
-    }
+    // A wording set aside for the default line (a mirror figure's, #2829)
+    // takes the default line's balance and suffix too.
+    var wordingSetAside = false;
     final base = _render(
       figure,
       dialect,
       verbose: verbose,
       decimals: decimals,
       canonicalizeDiscouragedTerms: canonicalizeDiscouragedTerms,
+      onWordingSetAside: () => wordingSetAside = true,
     );
+    if (!figure.isCustom &&
+        !wordingSetAside &&
+        _resolvedMoveWording(figure, dialect) != null &&
+        !figure.isMeanwhile) {
+      return base;
+    }
     if (figure.isCustom) return base;
     final def = taxonomy.resolve(figure.move);
     if (def == null) return base;
@@ -484,6 +484,7 @@ class FigureRenderer {
     bool decimals = false,
     bool forCanonical = false,
     bool canonicalizeDiscouragedTerms = false,
+    void Function()? onWordingSetAside,
   }) => _withContainerTitle(
     _renderUntitled(
       figure,
@@ -492,6 +493,7 @@ class FigureRenderer {
       decimals: decimals,
       forCanonical: forCanonical,
       canonicalizeDiscouragedTerms: canonicalizeDiscouragedTerms,
+      onWordingSetAside: onWordingSetAside,
     ),
     figure,
     dialect,
@@ -499,6 +501,11 @@ class FigureRenderer {
   );
 
   /// [_render] without a container's title.
+  ///
+  /// [onWordingSetAside] is called when the dialect's move wording resolved
+  /// but the line read the default way instead (a mirror figure whose worded
+  /// line lost the move name), so [renderSummary] dresses it as a default
+  /// line.
   String _renderUntitled(
     Figure figure,
     Dialect dialect, {
@@ -506,6 +513,7 @@ class FigureRenderer {
     bool decimals = false,
     bool forCanonical = false,
     bool canonicalizeDiscouragedTerms = false,
+    void Function()? onWordingSetAside,
   }) {
     if (figure.isCustom) {
       final live = _renderUserFigure(
@@ -676,6 +684,16 @@ class FigureRenderer {
           forCanonical: false,
           includeSilencedDefaults: true,
         );
+        // A mirror figure's split (v41, #2829), the whole "ones split
+        // twos"; empty on a figure that is not mirrored or names no center.
+        // Marked, so the line can tell whether the wording placed it: a
+        // `{center}` in a branch that did not apply places nothing.
+        if (mirrorSideParams.containsKey(def.id)) {
+          final split = _mirrorSplitWords(def, params, dialect, false);
+          wordingSlots[mirrorCenterParam] = split.isEmpty
+              ? ''
+              : '$_mirrorSplitSentinel$split$_mirrorSplitSentinel';
+        }
         // An ECD slot reads in a wording as it does in the default line
         // ("back to place", a set's unsaid right).
         if (isEcdMove(def.id)) {
@@ -770,7 +788,7 @@ class FigureRenderer {
         // must say "an along half hey", not "a along half hey". Conditions
         // still test the default line's article.
         final hasArticle = displayTemplate.slots.containsKey('article');
-        final line = _resolveArticles(
+        final worded = _resolveArticles(
           _assembleDisplayTemplate(
             (
               slots: hasArticle
@@ -782,27 +800,53 @@ class FigureRenderer {
                 evaluateWordingCondition(condition, subjects),
           ),
         );
-        final displayLine = def.id == 'circle' && params['singleFile'] == true
-            ? (line.trimLeft().startsWith('single file ')
-                  ? line
-                  : 'single file $line')
-            : isEcdMove(def.id)
-            ? ecdWordingLine(line)
-            : line;
-        return figure.assumedSubject
-            ? _spliceAssumedSubjectMarker(displayLine)
-            : _stripSubjectMark(displayLine);
+        // A mirror figure (v41, #2829) judged by what the wording rendered,
+        // not by the slots it names, since a branch may not apply: a line
+        // that did not place the split shows it after a comma, as the default
+        // line does, and one that did not show the move name ("mirror
+        // allemande") would lose the mirror, so the default line reads
+        // instead.
+        final placedSplit = worded.contains(_mirrorSplitSentinel);
+        final unmarked = worded.replaceAll(_mirrorSplitSentinel, '');
+        // Spaces collapsed, as the assembled line's already are: a dialect
+        // name with stray double spaces still counts as shown.
+        final moveWords = _collapseSpaces(displayTemplate.slots['move'] ?? '');
+        final keepsMirror =
+            !isMirrored(def.id, params) ||
+            (moveWords.isNotEmpty && unmarked.contains(moveWords));
+        if (keepsMirror) {
+          final line = placedSplit
+              ? unmarked
+              : _withMirrorSplit(unmarked, def, params, dialect, false);
+          final displayLine = def.id == 'circle' && params['singleFile'] == true
+              ? (line.trimLeft().startsWith('single file ')
+                    ? line
+                    : 'single file $line')
+              : isEcdMove(def.id)
+              ? ecdWordingLine(line)
+              : line;
+          return figure.assumedSubject
+              ? _spliceAssumedSubjectMarker(displayLine)
+              : _stripSubjectMark(displayLine);
+        }
+        onWordingSetAside?.call();
       }
       final displayBase = _displayBaseFor(figure, def);
       if (displayBase != null) {
-        final line = _assembleDisplayTemplate(
-          _withoutSideStatedByName(
-            displayBase(this, def, params, dialect, verbose, decimals),
-            figure,
-            def,
-            params,
-            dialect,
+        final line = _withMirrorSplit(
+          _assembleDisplayTemplate(
+            _withoutSideStatedByName(
+              displayBase(this, def, params, dialect, verbose, decimals),
+              figure,
+              def,
+              params,
+              dialect,
+            ),
           ),
+          def,
+          params,
+          dialect,
+          false,
         );
         // Base lines tag the subject's exact end with [_subjectMarkSentinel]
         // (via [_subjectWho]); splice the marker there when the subject was
@@ -994,9 +1038,10 @@ class FigureRenderer {
     // choreography never reads as source-stated fact (#460). The marker is
     // spliced at the sentinel emitted next to the subject above; the search/
     // dedupe (canonical) render never emits the sentinel and stays byte-stable.
+    final split = _withMirrorSplit(line, def, params, dialect, forCanonical);
     return (!forCanonical && figure.assumedSubject)
-        ? _spliceAssumedSubjectMarker(line)
-        : _stripSubjectMark(line);
+        ? _spliceAssumedSubjectMarker(split)
+        : _stripSubjectMark(split);
   }
 
   /// The words of the selector a `placeOf` destination names ("first
@@ -1315,6 +1360,11 @@ class FigureRenderer {
         sourceName,
         isTakeOnly
             ? 'taking'
+            // A mirror figure (taxonomy v41, #2829): the fixed gerunds below
+            // replace the whole name and would drop the word "mirror", and a
+            // dialect name's first word is now "mirror" itself.
+            : isMirrored(def.id, taxonomy.effectiveParams(figure))
+            ? 'doing a $renderedName'
             : hasDialectMoveSubstitution
             ? _gerundiveDialectMoveName(renderedName)
             : _gerundiveMoveName(figure.move, def.id, renderedName),
@@ -1565,12 +1615,32 @@ class FigureRenderer {
         slots[name] = params[name] == 'half' ? 'halfway' : '';
         continue;
       }
+      // A mirror figure's side (v41, #2829) reads as "mirror" before the
+      // move name ([_renderMoveName]), on every path, so its slot is empty.
+      if (name == mirrorSideParams[def.id] && params[name] == mirrorSide) {
+        slots[name] = '';
+        continue;
+      }
       // Display-only omission of a param whose value equals its silenced
       // default (direction/facing) or the move's default subject.
       if (!forCanonical &&
           !includeSilencedDefaults &&
           _isDisplaySilenced(def, name, params[name])) {
         slots[name] = '';
+        continue;
+      }
+      // A balance's shape (contra v41, ECD v2; #2809) reads as a phrase, and
+      // a `custom` one as its own words.
+      if (name == balanceFormationParam &&
+          (def.id == 'balance' || def.id == 'ecd_balance')) {
+        slots[name] = _balanceShapeWords(params, dialect);
+        continue;
+      }
+      // A `custom` formation reads its sibling words (#2808).
+      if (name == 'formation' &&
+          params[name] == forwardAndBackCustomFormation &&
+          def.params.containsKey(forwardAndBackFormationTextParam)) {
+        slots[name] = _customFormationWords(params, dialect);
         continue;
       }
       // A fraction reads its sibling amount while it is `other` (#2120).
@@ -1978,8 +2048,22 @@ class FigureRenderer {
       }
       slots.add(slot);
     }
+    // A mirror figure's split (taxonomy v41, #2829): "ones split twos". The
+    // default line appends it after a comma, so it is in no template; a
+    // wording may place it, and need not ([isOptionalMoveWordingSlot]).
+    if (mirrorSideParams.containsKey(taxonomy.resolve(moveId)?.id)) {
+      slots.add(mirrorCenterParam);
+    }
     return slots;
   }
+
+  /// Whether a wording of [moveId] may leave [slot] out without being
+  /// incomplete: `{move}`, and a mirror move's `{center}`, whose split a
+  /// wording without it shows after a comma, as the default line does.
+  bool isOptionalMoveWordingSlot(String moveId, String slot) =>
+      slot == 'move' ||
+      (slot == mirrorCenterParam &&
+          mirrorSideParams.containsKey(taxonomy.resolve(moveId)?.id));
 
   /// Starting wordings that differ from the move's default display template.
   /// `slide_along_set` reads "slide left along set", spelling the name around the side; a wording seeded with
@@ -2004,7 +2088,8 @@ class FigureRenderer {
 
   /// Returns missing wording slots that must be acknowledged before saving.
   Set<String> moveWordingErrorMissingSlots(String moveId, String wording) =>
-      moveWordingMissingSlots(moveId, wording)..remove('move');
+      moveWordingMissingSlots(moveId, wording)
+        ..removeWhere((slot) => isOptionalMoveWordingSlot(moveId, slot));
 
   /// Formats wording slots for the editor, including hey's interchangeable
   /// shoulder forms as one choice.
@@ -2214,18 +2299,70 @@ class FigureRenderer {
     //
     // [figureMove] is the figure's own id. An alias with its own dialect name
     // ([MoveAlias.listedAsMove]) takes only that, never its target's.
+    //
+    // A mirror figure (v41, #2829) reads "mirror" before the name on every
+    // path, canonical included, as a mirror gate does ("mirror gate"); its
+    // side slot is left empty ([_renderTemplateSlots]).
+    // The built-in `%S` names only exist to show the side, so a mirror skips
+    // them ("mirror pass by", not "mirror pass by shoulders"); a dialect's own
+    // name still applies.
+    final mirrored = isMirrored(moveId, params);
+    final mirror = mirrored ? '$mirrorSide ' : '';
+    final builtIn = forCanonical || mirrored
+        ? const <String, String>{}
+        : _displayMoveNameOverrides;
     if (figureMove != null && _listedAsMove(figureMove)) {
-      return _applyMoveSubstitution(
-        dialect.moves[figureMove] ??
-            (forCanonical ? null : _displayMoveNameOverrides[figureMove]),
-        displayName,
-        params,
-      );
+      return mirror +
+          _applyMoveSubstitution(
+            dialect.moves[figureMove] ?? builtIn[figureMove],
+            displayName,
+            params,
+          );
     }
-    final substitution =
-        dialect.moves[moveId] ??
-        (forCanonical ? null : _displayMoveNameOverrides[moveId]);
-    return _applyMoveSubstitution(substitution, displayName, params);
+    final substitution = dialect.moves[moveId] ?? builtIn[moveId];
+    return mirror + _applyMoveSubstitution(substitution, displayName, params);
+  }
+
+  /// [line] with a mirror figure's split appended (v41, #2829): ", ones
+  /// split twos" in display, " ones split twos" in canonical text, so the
+  /// words are searchable. Unchanged for a figure that is not mirrored or
+  /// names no center, so no other figure's canonical text moves.
+  String _withMirrorSplit(
+    String line,
+    MoveDef def,
+    Map<String, Object?> params,
+    Dialect dialect,
+    bool forCanonical,
+  ) {
+    final words = _mirrorSplitWords(def, params, dialect, forCanonical);
+    if (words.isEmpty) return line;
+    return forCanonical ? '$line $words' : '$line, $words';
+  }
+
+  /// "ones split twos" for a mirrored figure of [def] whose center has an
+  /// inverse, else empty. The split pair is derived, never stored
+  /// ([mirrorSplit]).
+  String _mirrorSplitWords(
+    MoveDef def,
+    Map<String, Object?> params,
+    Dialect dialect,
+    bool forCanonical,
+  ) {
+    if (!isMirrored(def.id, params)) return '';
+    final pair = mirrorSplit(params);
+    if (pair == null) return '';
+    String name(String token) => forCanonical
+        ? _renderValue(
+            mirrorCenterParam,
+            token,
+            def.params[mirrorCenterParam],
+            dialect,
+            false,
+            false,
+            true,
+          )
+        : _displaySubject(token, dialect, plural: true);
+    return '${name(pair.center)} split ${name(pair.split)}';
   }
 
   /// DISPLAY-ONLY rendering of a single dancer/role [token] for the
@@ -2473,7 +2610,11 @@ class FigureRenderer {
     // %S injects the figure's shoulder/hand side word; an unstated side
     // (`unspecified`) injects nothing, never the word.
     final side = params['shoulder'] ?? params['hand'];
-    if (side is String && side != ParamVocab.unspecified) {
+    // A mirror (v41) is no one side: the name reads "mirror" before it
+    // instead ([_renderMoveName]).
+    if (side is String &&
+        side != ParamVocab.unspecified &&
+        side != mirrorSide) {
       return substitution.replaceAll('%S', side);
     }
     // No side: drop `%S` with the joiner written against it, so "%S-hand
@@ -2512,7 +2653,11 @@ class FigureRenderer {
     if (!def.renderTemplate.contains('{move}')) return null;
     final name = params['shoulder'] != null ? 'shoulder' : 'hand';
     final side = params[name];
-    return side is String && side != ParamVocab.unspecified ? name : null;
+    return side is String &&
+            side != ParamVocab.unspecified &&
+            side != mirrorSide
+        ? name
+        : null;
   }
 
   /// The [_displayBaseRenderers] whose `hand`/`shoulder` slot is the bare
@@ -3084,12 +3229,41 @@ class FigureRenderer {
     'fifthPartners': 'fifth partner',
   };
 
+  /// The words a `custom` formation (taxonomy v41: a forward and back's,
+  /// #2808, or a balance's shape, #2809, via [_balanceShapeWords]) shows in
+  /// the formation's place, on one line, as a text param renders,
+  /// with its role tokens in [dialect]'s words as a custom figure's text has
+  /// them ([renderFreeText]: the Caller's Box importer stores `role2s` for
+  /// its `Women`); empty when it states none, so the line is the move alone
+  /// rather than the word "custom".
+  String _customFormationWords(Map<String, Object?> params, Dialect dialect) {
+    final words = statedFormationText(params);
+    if (words == null) return '';
+    return renderFreeText(
+      sanitizeImportedText(
+        words.replaceAll(_lineBreaks, ' '),
+        allowLineBreaks: false,
+      ),
+      dialect,
+    );
+  }
+
+  /// A balance's shape (contra v41, ECD v2; #2809) as [balanceFormationWords]
+  /// words it, except that a `custom` shape's words are shown as a forward and
+  /// back's are ([_customFormationWords]): on one line, with their role tokens
+  /// in [dialect]'s words.
+  String _balanceShapeWords(Map<String, Object?> params, Dialect dialect) =>
+      params[balanceFormationParam] == balanceFormationCustom
+      ? _customFormationWords(params, dialect)
+      : balanceFormationWords(params);
+
   /// The display base renderer for [figure], whose move resolves to [def].
   ///
   /// `long_lines` takes none although `forward_and_back`, its target since
   /// taxonomy v39, has one: it keeps the line it had as a move, "long lines"
   /// from its template with the direction added by [renderSummary]. Nor does
-  /// `pass_by` (v40), whose target is `pass_through`.
+  /// `pass_by` (v40), whose target is `pass_through`, nor `balance_the_ring`
+  /// (v41), whose target is `balance`.
   ///
   /// `hand_cast` (taxonomy v40), an alias of `gate` listed as a move, takes
   /// `gate`'s renderer under its own id and name, so it reads "hand cast" with
@@ -3097,8 +3271,15 @@ class FigureRenderer {
   /// dialect's name for it, never one for `gate`, applies.
   static _DisplayBaseRenderer? _displayBaseFor(Figure figure, MoveDef def) {
     // `pass_by` (an alias of `pass_through` since v40) likewise keeps the
-    // line it had as a move: its template with "pass by %S shoulders".
-    if (figure.move == 'long_lines' || figure.move == 'pass_by') return null;
+    // line it had as a move: its template with "pass by %S shoulders". So
+    // does `balance_the_ring` (an alias of `balance` since v41): its pins
+    // are its name, "balance the ring", which the balance line would say
+    // again ("everyone balance in a ring").
+    if (figure.move == 'long_lines' ||
+        figure.move == 'pass_by' ||
+        figure.move == 'balance_the_ring') {
+      return null;
+    }
     final base = _displayBaseRenderers[def.id];
     if (figure.move != 'hand_cast' || base == null) return base;
     final aliasId = figure.move;
@@ -3135,15 +3316,19 @@ class FigureRenderer {
     // for the move replaces "forward & back"; "forward" alone is a direction
     // word, not the move's name, and is never substituted.
     'forward_and_back': (r, def, params, dialect, verbose, decimals) {
-      final formation = r._renderValue(
-        'formation',
-        params['formation'],
-        def.params['formation'],
-        dialect,
-        verbose,
-        decimals,
-        false,
-      );
+      // A `custom` formation (taxonomy v41, #2808) reads its words in the
+      // formation's place: "lines of eight forward & back".
+      final formation = params['formation'] == forwardAndBackCustomFormation
+          ? r._customFormationWords(params, dialect)
+          : r._renderValue(
+              'formation',
+              params['formation'],
+              def.params['formation'],
+              dialect,
+              verbose,
+              decimals,
+              false,
+            );
       final move = params['goBack'] == false
           ? 'forward'
           : r._renderMoveName(
@@ -3206,13 +3391,17 @@ class FigureRenderer {
     // humanizes, surfacing malformed data rather than hiding it. The slot
     // holds the bare side, so a dialect wording can phrase it its own way
     // (`[with {hand} hands]`).
+    //
+    // The shape (taxonomy v41, #2809) follows the hand ("everyone balance
+    // right hand in a star"), worded as on the canonical line.
     'balance': (r, def, params, dialect, verbose, decimals) {
       final hand = params['hand'];
       return _displayTemplate({
         'who': r._subjectWho(params, dialect),
         'move': r._renderMoveName(def.id, def.displayName, params, dialect),
         'hand': _isUnspecified(hand) ? '' : _displayScalar(hand),
-      }, '{who} {move}[ {hand} hand]');
+        'formation': r._balanceShapeWords(params, dialect),
+      }, '{who} {move}[ {hand} hand][ {formation}]');
     },
     // Give-and-take's `give` flag changes the spoken move name. The canonical
     // template keeps the full "give & take" vocabulary; display omits "give &"
@@ -3584,7 +3773,10 @@ class FigureRenderer {
     // rather than doubling the word "around".
     'mad_robin': (r, def, params, dialect, verbose, decimals) {
       final move = r._renderMoveName(def.id, def.displayName, params, dialect);
-      final dir = _displayChoice(params['direction']);
+      // A mirror reads before the name ([_renderMoveName]), not after it.
+      final dir = params['direction'] == mirrorSide
+          ? ''
+          : _displayChoice(params['direction']);
       final dirWord = dir.isEmpty ? '' : ' $dir';
       final turn = params['travel'];
       final turnWord = (turn is num && turn != 1.0)
@@ -4498,7 +4690,9 @@ class FigureRenderer {
       final shoulder = params['shoulder'];
       // Suppress the default 'right' shoulder; render 'left shoulders' / '* shoulders'
       // for any other value, matching ContraDB `stringParamShoulders` word forms.
-      final shoulderClause = (shoulder is String && shoulder != 'right')
+      // A mirror reads before the name ([_renderMoveName]).
+      final shoulderClause =
+          (shoulder is String && shoulder != 'right' && shoulder != mirrorSide)
           ? '$shoulder shoulders'
           : '';
       final dir = params['where'];
@@ -4587,6 +4781,10 @@ class FigureRenderer {
   /// real text.
   static const String _articleSentinel = '\uFDD1';
 
+  /// Marks a mirror figure's split in a wording's `{center}` slot, so the
+  /// rendered line shows whether the wording placed it (taxonomy v41).
+  static const String _mirrorSplitSentinel = '\uFDD2';
+
   /// Replaces each [_articleSentinel] in [line] with the indefinite article
   /// for the text that follows it.
   static String _resolveArticles(String line) {
@@ -4639,6 +4837,28 @@ class FigureRenderer {
     // `figure.move` is 'swat_the_flea' and it renders under its own name.
     'box_the_gnat': _BalancePlacement.afterWho,
     'swat_the_flea': _BalancePlacement.afterWho,
+  };
+
+  /// The words of a balance's named shape (contra taxonomy v41, ECD v2;
+  /// #2809) as a phrase ("in a diamond"), on the canonical and display lines
+  /// alike, and an unstated one as nothing. A `custom` shape's words are
+  /// [_balanceShapeWords]'s, since they need the dialect.
+  static String balanceFormationWords(Map<String, Object?> params) {
+    final formation = params[balanceFormationParam];
+    if (formation is! String || formation == ParamVocab.unspecified) return '';
+    return _balanceFormationPhrases[formation] ?? _humanize(formation);
+  }
+
+  static const Map<String, String> _balanceFormationPhrases = {
+    'ring': 'in a ring',
+    'star': 'in a star',
+    'diamond': 'in a diamond',
+    'facingStar': 'in a facing star',
+    'cloverleaf': 'in a cloverleaf',
+    'longLines': 'in long lines',
+    'lineOfFour': 'in a line of four',
+    'square': 'in a square',
+    'becket': 'in Becket formation',
   };
 
   static String _humanize(String token) =>

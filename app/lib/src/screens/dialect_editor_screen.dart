@@ -1442,13 +1442,21 @@ class _MoveWordingsEditor extends StatelessWidget {
     final missing = valid
         ? (renderer.moveWordingMissingSlots(id, text).toList()..sort())
         : const <String>[];
-    final errorMissing = missing.where((slot) => slot != 'move').toList();
-    final optionalMissing = missing.where((slot) => slot == 'move').toList();
+    final errorMissing = missing
+        .where((slot) => !renderer.isOptionalMoveWordingSlot(id, slot))
+        .toList();
+    final optionalMissing = missing
+        .where((slot) => renderer.isOptionalMoveWordingSlot(id, slot))
+        .toList();
     final previewDialect = dialect.copyWith(
       moveWordings: {...dialect.moveWordings, id: check.stored ?? ''},
     );
     final preview = renderer.render(
-      _wordedFigure(id, renderer.taxonomy),
+      _wordedFigure(
+        id,
+        renderer.taxonomy,
+        mirrored: used.contains(mirrorCenterParam),
+      ),
       previewDialect,
     );
 
@@ -2149,7 +2157,22 @@ class _DialectPreview extends StatelessWidget {
 /// move ([MoveAlias.listedAsMove]), which takes only its own wording. A
 /// forward and back at its defaults is a long lines (taxonomy v39), so it is
 /// previewed in the first formation that keeps it a forward and back.
-Figure _wordedFigure(String moveId, Taxonomy taxonomy) {
+///
+/// With [mirrored], a wording that places a mirror's split (`{center}`,
+/// taxonomy v41) previews a mirror figure whose ones split the twos, so the
+/// slot shows what it holds.
+Figure _wordedFigure(
+  String moveId,
+  Taxonomy taxonomy, {
+  bool mirrored = false,
+}) {
+  final side = mirrorSideParams[taxonomy.resolve(moveId)?.id];
+  if (mirrored && side != null) {
+    return Figure(
+      move: moveId,
+      params: {side: mirrorSide, mirrorCenterParam: 'ones'},
+    );
+  }
   final plain = Figure(move: moveId);
   if (taxonomy.resolvedMoveId(plain) == moveId) return plain;
   for (final alias in taxonomy.aliases.values) {

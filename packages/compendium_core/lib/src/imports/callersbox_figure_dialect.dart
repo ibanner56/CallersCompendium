@@ -2,6 +2,7 @@ import 'dart:async';
 
 import '../model/figure.dart';
 import '../taxonomy/contra_taxonomy.dart';
+import '../taxonomy/mirror_figures.dart';
 import '../taxonomy/dance_vocabulary.dart' show seriesDancerWords;
 import '../taxonomy/move_def.dart';
 import '../taxonomy/param_types.dart';
@@ -181,7 +182,16 @@ final FigureFrontEnd tcbFigureFrontEnd = FigureFrontEnd(
     _squareThroughPassList,
     _balanceHandAnnotation,
     _balancePairHandAnnotation,
+    // Taxonomy v41 (#2809): a balance in a shape no token names keeps its
+    // `(…)` codes. After the hand readers, which claim a `(RH)` star.
+    _balanceCustomShapeAnnotation,
     _gateAnnotation,
+    // Taxonomy v41 (#2829): `Neighbor mirror allemande 1 & 1/2 (ones split
+    // twos)`. Fires only on a mirror figure of one of the six moves that
+    // carries an annotation, so its position among these is not
+    // correctness-critical; it must stay before `_proseAnnotation`, which
+    // would keep the split as a note.
+    _mirrorSplitAnnotation,
     _courtesyTurnAnnotation,
     // Taxonomy v40 (#770): TCB's `(past …)` count on a cast. It fires only on
     // a cast line carrying one, and reads the rest of the line through every
@@ -1300,7 +1310,10 @@ Figure? meanwhileFromDoublePipe(
 /// ([splitTopLevelOnWord]); the first half must read as a `balance` and the
 /// second as any structured figure, or `null` is returned and the line reads
 /// as before (custom). The rest of the row (`Balance the star while …` and
-/// other shapes) waits for #2809. The line's count rides on the container, as
+/// other shapes) stays custom: a balance's formation (taxonomy v41, #2809)
+/// reads `Balance star`, not `Balance the star`, and a balance in a shape is
+/// not read as half of a meanwhile here *(agent's call)*. The line's count
+/// rides on the container, as
 /// on a `||` line. Shared by [parseFigureLines] and the single-line fan-out
 /// (`parseFigureLineFanOut`), so typed entry, CSV import and Re-check read it
 /// as the importer does.
@@ -2110,10 +2123,18 @@ Object? _effective(FigureMatch match, String key) {
 /// `destination` is not such a dancer: it is who the figure ends up facing,
 /// not one it is done with (zig zag's, taxonomy v41, #2705, as
 /// [_counterpartParams] says of a promenade's).
+///
+/// A mirror figure's `center` (v41) counts only when the line states it: its
+/// `unspecified` default names no dancer of a figure that is not a mirror.
 bool _namesAnotherDancer(FigureMatch match) {
-  final specs = contraTaxonomy.resolve(match.moveId)?.params ?? const {};
+  final def = contraTaxonomy.resolve(match.moveId);
+  final specs = def?.params ?? const {};
   for (final MapEntry(key: key, value: spec) in specs.entries) {
     if (key == 'who' || key == 'destination') continue;
+    if (key == mirrorCenterParam && mirrorSideParams.containsKey(def?.id)) {
+      if (match.params[key] != null) return true;
+      continue;
+    }
     if (spec.kind != ParamKind.dancerSet && spec.kind != ParamKind.dancerPair) {
       continue;
     }
@@ -2461,9 +2482,14 @@ final RegExp _wordFollowsRe = RegExp(r'^\s+[A-Za-z]');
 /// them, and `In columns across the hall, grand right and left` keeps its own
 /// reading)*. A move that takes a `formation` (forward and back) is left to
 /// [_tcbGroupForwardAndBack], and so are [_formationPrefixHeldMoves], whose
-/// shape is waiting on a taxonomy change (#2808 for a star or circle, #2809
-/// for a balance) *(agent's call: noting the shape there would settle what
-/// those issues are open to decide)*.
+/// shape with a group no param holds. A balance's `formation` (taxonomy v41,
+/// #2809) names the whole set's shape, which a group is not, so a prefixed
+/// balance stays custom on that test: its prefixes name lines and rings of a
+/// size, which no balance formation is, and reading the few that are (`In
+/// long lines, balance`) is not done here. A star's or circle's shape has no
+/// issue, since taxonomy v41 gave a `custom` formation only to forward and
+/// back (#2808) and a balance (#2809) *(agent's call: noting the shape there would settle what a
+/// taxonomy change is open to decide)*.
 FigureMatch? _tcbFormationPrefix(String scrubbed) {
   if (_qualifierNotesOff) return null;
   final m = _formationPrefixRe.firstMatch(scrubbed.trim());
@@ -2497,8 +2523,11 @@ final RegExp _formationPrefixRe = RegExp(
   caseSensitive: false,
 );
 
-/// Moves [_tcbFormationPrefix] leaves alone: their shape with a group is
-/// waiting on a taxonomy change (#2808, #2809).
+/// Moves [_tcbFormationPrefix] leaves alone: no param holds their shape with
+/// a group (a star's or circle's has no issue). `balance` takes a `formation`
+/// since taxonomy v41 (#2809), and `balance_the_ring` resolves to it, so the
+/// `formation` test already leaves both alone; they stay listed so that
+/// holds whichever test is changed.
 const Set<String> _formationPrefixHeldMoves = {
   'balance',
   'balance_the_ring',
@@ -2608,9 +2637,21 @@ final RegExp _triangleRightLeftThroughRe = RegExp(
 /// read as heads. `with two-step` is kept as the note, as `(two-step)` is, and
 /// on long lines going forward and back the line is read here for it.
 ///
-/// Left custom on purpose: `In a line of two` and `In lines of eight` (no
-/// token), `In a double square`, a subject with no formation (`Ones go forward
-/// and back`, `Individually, …`), and every `… while …` line, which only
+/// A shape no token names, or a subject in place of a formation, is the
+/// `custom` formation (taxonomy v41, #2808) with the phrase as its words
+/// ([_tcbCustomFormationRe] lists which): `In lines of eight`, `In diagonal
+/// lines of four`, `In a double square`, `In two big rings`, `Ones go forward
+/// and back`, `Top and bottom couple go forward and back`, `Individually, …`.
+/// The words are the phrase as written, its first letter lowercased as the
+/// app shows a formation ("in lines of eight forward & back"). One custom
+/// formation stands for all of them, rather than a token or a `who` param
+/// each (the maintainer's ruling, 2026-12-12, recorded in the description of
+/// the PR that adds it). A role is stored as the scrub writes it (`role1s`
+/// for `Men`), as custom text stores it, and shown in the dialect's words.
+///
+/// Left custom on purpose: a phrase [_tcbCustomFormationRe] does not list
+/// (`In a ring of 6`, `Partners go forward`), so a line that is not a forward
+/// and back is not read as one, and every `… while …` line, which only
 /// [modifierFromWhile] reads (it reads this figure as the core of one).
 FigureMatch? _tcbGroupForwardAndBack(String scrubbed) {
   final m = _tcbGroupForwardAndBackRe.firstMatch(scrubbed.trim());
@@ -2624,7 +2665,10 @@ FigureMatch? _tcbGroupForwardAndBack(String scrubbed) {
   final ring = _tcbSizedRingRe.firstMatch(phrase);
   final formation = ring != null
       ? 'inARing'
-      : _tcbForwardAndBackFormations[phrase];
+      : _tcbForwardAndBackFormations[phrase] ??
+            (_tcbCustomFormationRe.hasMatch(phrase)
+                ? forwardAndBackCustomFormation
+                : null);
   if (formation == null) return null;
   final kept = [
     if (ring != null) 'ring of ${ring[1]}',
@@ -2644,12 +2688,39 @@ FigureMatch? _tcbGroupForwardAndBack(String scrubbed) {
       note: _joinAnnotations(kept),
     );
   }
+  final words = m[1]!.replaceAll('"', '').replaceAll(_castWhitespaceRe, ' ');
   return FigureMatch(
     'forward_and_back',
-    params: {'formation': formation, if (!goBack) 'goBack': false},
+    params: {
+      'formation': formation,
+      if (formation == forwardAndBackCustomFormation)
+        forwardAndBackFormationTextParam:
+            '${words[0].toLowerCase()}${words.substring(1)}',
+      if (!goBack) 'goBack': false,
+    },
     note: _joinAnnotations(kept),
   );
 }
+
+/// The phrases [_tcbGroupForwardAndBack] reads as a `custom` formation
+/// (#2808), lowercased with single spaces: lines of a size or at a side no
+/// token names (`in lines of eight`, `in a line of two`, `in lines of five at
+/// sides`), diagonal lines (`in other diagonal lines of four`), a double
+/// square, two rings (`in two big rings`, `in two concentric circles`), and a
+/// subject with no formation: a numbered couple or a role (`ones`, and
+/// `role2s`, which the scrub writes for the source's `Women` or `Ladies`),
+/// `top and bottom couple`, or `individually`. Phrases
+/// [_tcbForwardAndBackFormations] holds are looked up there first.
+final RegExp _tcbCustomFormationRe = RegExp(
+  r'^(?:in (?:a |other )?(?:diagonal )?lines? of '
+  r'(?:two|three|four|five|six|seven|eight)(?: at (?:sides|heads))?'
+  r'|in (?:a )?double squares?'
+  r'|in two (?:big )?(?:rings|circles)'
+  r'|in two concentric (?:rings|circles)'
+  r'|(?:the )?(?:ones|twos|threes|fours|role1s|role2s)'
+  r'|(?:the )?top and bottom couples?'
+  r'|individually)$',
+);
 
 /// The formation phrases [_tcbGroupForwardAndBack] reads, lowercased with
 /// single spaces. `In a big ring` is the whole set in one ring, which is what
@@ -2680,18 +2751,19 @@ const Map<String, String> _tcbForwardAndBackFormations = {
 /// the size as written. Only an even count of four to twelve dancers, in
 /// words, is a size: the corpus never writes one in digits, and
 /// [_tcbGroupForwardAndBackRe]'s phrase is words of letters (each may be
-/// quoted, as `"cozy"`), so `In a ring of 6`
-/// stays custom.
+/// quoted, as `"cozy"`; only the first may end in a role's digit), so `In a
+/// ring of 6` stays custom.
 final RegExp _tcbSizedRingRe = RegExp(
   r'^in a (?:big )?ring of (four|six|eight|ten|twelve)$',
 );
 
 /// Group 1 the formation phrase (looked up in [_tcbForwardAndBackFormations],
-/// or a [_tcbSizedRingRe] ring), group 2 `and back` when the dancers come back,
+/// or a [_tcbSizedRingRe] ring, or [_tcbCustomFormationRe]), whose first word
+/// may end in a role's digit (`role2s`, as the scrub writes `Women`), group 2 `and back` when the dancers come back,
 /// group 3 `with two-step`, group 4 the trailing annotations. Each annotation body is capped at 120
 /// characters, as [_annotationRe]'s is.
 final RegExp _tcbGroupForwardAndBackRe = RegExp(
-  r'^((?:in\s+)?[a-z]+(?:\s+"?[a-z]+"?){0,5}?)\s*,?\s+(?:go\s+)?forward(\s+and\s+back)?'
+  r'^((?:in\s+)?[a-z][a-z12]*(?:\s+"?[a-z]+"?){0,5}?)\s*,?\s+(?:go\s+)?forward(\s+and\s+back)?'
   r'(\s+with\s+two-step)?'
   r'((?:\s*(?:\([^()]{1,120}\)|\[[^\[\]]{1,120}\]))*)$',
   caseSensitive: false,
@@ -3381,6 +3453,29 @@ FigureMatch? _balanceHandAnnotation(String scrubbed) {
 
 final RegExp _balanceAnchor = RegExp(r'\bbalance\b', caseSensitive: false);
 
+/// A balance in a shape no `balance.formation` token names (taxonomy v41,
+/// #2809: `Balance wave of six (PR,NL)`), with every `(…)` annotation kept
+/// as its note, codes included. The codes say who holds which hand in that
+/// shape, and a custom shape is the only place they can still be read, so
+/// they are not dropped as shorthand on other structured figures is
+/// ([_proseAnnotation]) *(agent's call)*. Null unless the line reads as such
+/// a balance and carries an annotation.
+FigureMatch? _balanceCustomShapeAnnotation(String scrubbed) {
+  if (!_balanceAnchor.hasMatch(scrubbed)) return null;
+  final annotations = _parenAnnotations(scrubbed);
+  if (annotations.isEmpty) return null;
+  final match = recognizeSharedFigureLine(
+    scrubbed,
+    recognitionNormalize: _stripAnnotations,
+  );
+  if (match == null ||
+      match.moveId != 'balance' ||
+      match.params[balanceFormationParam] != balanceFormationCustom) {
+    return null;
+  }
+  return _withAnnotationNote(match, _joinAnnotations(annotations));
+}
+
 /// Matches `(RH)` or `(LH)` — the TCB hand annotation on balance lines.
 /// Case-insensitive, bounded to exactly two characters inside the parens.
 final RegExp _balanceHandRe = RegExp(r'\(\s*([RrLl][Hh])\s*\)');
@@ -3546,6 +3641,86 @@ final RegExp _forwardRe = RegExp(
 );
 
 final RegExp _gateAnchor = RegExp(r'\bgates?\b', caseSensitive: false);
+
+// --- Mirror figures (taxonomy v41, #2829) -------------------------------------
+
+/// The Caller's Box writes who splits whom in a mirror figure as an
+/// annotation: `Neighbor mirror allemande 1 & 1/2 (ones split twos)`, on 273
+/// of the corpus's split lines (#2829). [_stripAnnotations] drops it for
+/// recognition, so, as for the gate's `(twos forward)`, this reads the line
+/// through the shared recognizers and then:
+///
+///   * **structures the first `<pair> split <pair>` annotation onto
+///     `center`** when the second pair is the first one's inverse
+///     ([invertPairDancerSet]); the split pair is derived from it, never
+///     stored (the maintainer's ruling, 2026-12-12);
+///   * **declines the line to custom** when a split names two pairs that are
+///     not each other's inverse (`(ones split threes)`): storing the center
+///     alone would render the wrong split pair (the agent's call, recorded on
+///     the issue); and
+///   * **keeps every other annotation verbatim as the note**, so a per-group
+///     hand list (`(Ones R, Twos L, Threes R, Fours L)`), a split the
+///     vocabulary cannot name (`(right-end pair split left-end pair)`) or one
+///     that changes during the figure (`(twos split ones to begin)`) is not
+///     lost.
+///
+/// Fires only when the line holds the word `mirror`, carries an annotation,
+/// and the shared recognizers read it as a mirrored figure of one of
+/// [mirrorSideParams]' moves. Anything else takes the normal path.
+FigureMatch? _mirrorSplitAnnotation(String scrubbed) {
+  if (!_mirrorAnchor.hasMatch(scrubbed)) return null;
+  final annotations = _annotations(scrubbed);
+  if (annotations.isEmpty) return null;
+  final match = recognizeSharedFigureLine(
+    scrubbed,
+    recognitionNormalize: _stripAnnotations,
+  );
+  if (match == null) return null;
+  final side = mirrorSideParams[match.moveId];
+  if (side == null || match.params[side] != mirrorSide) return null;
+  String? center;
+  final kept = <String>[];
+  for (final body in annotations) {
+    // Only the first split is read; a second would name two splits, which
+    // no line does, so it is kept as written.
+    final pair = center == null ? _splitPair(body) : null;
+    if (pair == null) {
+      kept.add(body);
+      continue;
+    }
+    if (invertPairDancerSet(pair.center) != pair.split) {
+      return const FigureMatch.customFallback();
+    }
+    center = pair.center;
+  }
+  return _withAnnotationNote(
+    match,
+    _joinAnnotations(kept),
+    // Never clobber a center the line's own words stated.
+    extraParams: center != null && !match.params.containsKey(mirrorCenterParam)
+        ? {mirrorCenterParam: center}
+        : const {},
+  );
+}
+
+/// The two dancer sets of a `<pair> split <pair>` annotation, or null when
+/// [body] is not one or either side names no set the vocabulary models.
+({String center, String split})? _splitPair(String body) {
+  final m = _splitRe.firstMatch(body.trim());
+  if (m == null) return null;
+  final center = resolveDancerSetPhrase(m[1]!);
+  final split = resolveDancerSetPhrase(m[2]!);
+  if (center == null || split == null) return null;
+  return (center: center, split: split);
+}
+
+/// `{1,40}` bounds each dancer phrase, as [_forwardRe] does.
+final RegExp _splitRe = RegExp(
+  r'^(.{1,40}?)\s+split\s+(.{1,40})$',
+  caseSensitive: false,
+);
+
+final RegExp _mirrorAnchor = RegExp(r'\bmirror\b', caseSensitive: false);
 
 // --- Courtesy-turn annotation preservation (taxonomy v23) --------------------
 

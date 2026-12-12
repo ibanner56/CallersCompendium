@@ -2288,6 +2288,30 @@ void main() {
       );
     });
 
+    testWidgets('a mirror move offers no center default (#2829)', (
+      tester,
+    ) async {
+      final repos = openTestRepositories();
+      await repos.settings.set(
+        kDefaultMoveParamOverridesKey,
+        encodeMoveParamOverrides({
+          'allemande': {'hand': 'left'},
+        }),
+      );
+      await _pumpDefaults(tester, repos);
+      await tester.binding.setSurfaceSize(const Size(1200, 6400));
+      await tester.pumpAndSettle();
+
+      expect(
+        find.byKey(const ValueKey('move-default-allemande-hand')),
+        findsWidgets,
+      );
+      expect(
+        find.byKey(const ValueKey('move-default-allemande-center')),
+        findsNothing,
+      );
+    });
+
     testWidgets('a figure 8 default offers no amount and no other (#2120)', (
       tester,
     ) async {
@@ -2468,6 +2492,86 @@ void main() {
         ),
         {
           'box_the_gnat': {'who': 'partners'},
+        },
+      );
+    });
+
+    // Mutation caught: offering every balance param, which saves a shape
+    // default for a balance of neighbours, seeded where the editor hides it
+    // (taxonomy v41, #2809).
+    testWidgets('a balance default offers its shape only for everyone', (
+      tester,
+    ) async {
+      final repos = openTestRepositories();
+      await repos.settings.set(
+        kDefaultMoveParamOverridesKey,
+        encodeMoveParamOverrides({
+          'balance': {'beats': 8},
+        }),
+      );
+      await _pumpDefaults(tester, repos);
+      await tester.binding.setSurfaceSize(const Size(1200, 6400));
+      await tester.pumpAndSettle();
+      expect(
+        find.byKey(const ValueKey('move-default-balance-formation')),
+        findsNothing,
+      );
+      expect(
+        find.byKey(const ValueKey('move-default-balance-hand')),
+        findsWidgets,
+      );
+    });
+
+    testWidgets('a balance default for everyone offers its shape, no hand', (
+      tester,
+    ) async {
+      final repos = openTestRepositories();
+      await repos.settings.set(
+        kDefaultMoveParamOverridesKey,
+        encodeMoveParamOverrides({
+          'balance': {'who': 'everyone'},
+        }),
+      );
+      await _pumpDefaults(tester, repos);
+      await tester.binding.setSurfaceSize(const Size(1200, 6400));
+      await tester.pumpAndSettle();
+      expect(
+        find.byKey(const ValueKey('move-default-balance-formation')),
+        findsWidgets,
+      );
+      expect(
+        find.byKey(const ValueKey('move-default-balance-hand')),
+        findsNothing,
+      );
+    });
+
+    // Mutation caught: recording the changed param alone, which keeps a
+    // shape default once its balance is no longer everyone's.
+    testWidgets('a balance default leaving everyone drops its shape', (
+      tester,
+    ) async {
+      final repos = openTestRepositories();
+      await repos.settings.set(
+        kDefaultMoveParamOverridesKey,
+        encodeMoveParamOverrides({
+          'balance': {'who': 'everyone', 'formation': 'diamond'},
+        }),
+      );
+      await _pumpDefaults(tester, repos);
+      await tester.binding.setSurfaceSize(const Size(1200, 6400));
+      await tester.pumpAndSettle();
+      await tester.tap(
+        find.byKey(const ValueKey('move-default-balance-who')).last,
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('partners').last);
+      await tester.pumpAndSettle();
+      expect(
+        moveParamOverridesFromStored(
+          await repos.settings.get(kDefaultMoveParamOverridesKey),
+        ),
+        {
+          'balance': {'who': 'partners'},
         },
       );
     });

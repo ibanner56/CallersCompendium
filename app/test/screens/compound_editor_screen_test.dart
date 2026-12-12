@@ -1118,6 +1118,53 @@ void main() {
     expect(definition.figures.first.note, 'role1s step out');
   });
 
+  testWidgets('a custom forward and back formation\'s words are shown in the '
+      'dialect and stored canonical (#2808)', (tester) async {
+    final initial = twoPullBys();
+    final payload = Map<String, Object?>.of(
+      initial.payload! as Map<String, Object?>,
+    );
+    payload['figures'] = [
+      ...payload['figures']! as List,
+      figureToJson(
+        Figure(
+          move: 'forward_and_back',
+          params: const {'formation': 'custom', 'formationText': 'role2s'},
+        ),
+      ),
+    ];
+    final repos = await pump(
+      tester,
+      initial: UserGlossaryEntry(
+        id: initial.id,
+        kindName: initial.kindName,
+        name: initial.name,
+        definition: initial.definition,
+        description: initial.description,
+        payload: payload,
+        createdAt: initial.createdAt,
+      ),
+    );
+    await tester.tap(find.byKey(const ValueKey('figure-2-summary')));
+    await tester.pumpAndSettle();
+    String shown() => tester
+        .widget<EditableText>(
+          find.descendant(
+            of: find.byKey(const ValueKey('figure-2-formationText')),
+            matching: find.byType(EditableText),
+          ),
+        )
+        .controller
+        .text;
+    expect(shown(), 'robins', reason: 'rendered into the dialect for editing');
+    await save(tester);
+    final saved = (await tester.runAsync(
+      () => repos.userGlossary.getById('pb2'),
+    ))!;
+    final definition = decodeCompoundDefinition(saved.payload, contraTaxonomy)!;
+    expect(definition.figures.last.params['formationText'], 'role2s');
+  });
+
   testWidgets('Save applies a move named exactly in a Move box still being '
       'typed in (AUTH-1)', (tester) async {
     final repos = await pump(
@@ -1160,6 +1207,56 @@ void main() {
           .widget<FigureListEditor>(find.byType(FigureListEditor))
           .allowCustom,
       isFalse,
+    );
+  });
+
+  testWidgets('a mirror center is a slot only on a mirrored part (#2829)', (
+    tester,
+  ) async {
+    await pump(tester, initial: twoPullBys());
+    expect(
+      find.byKey(const ValueKey('compound-binding-0-hand')),
+      findsOneWidget,
+    );
+    expect(
+      find.byKey(const ValueKey('compound-binding-0-center')),
+      findsNothing,
+    );
+  });
+
+  testWidgets('a mirrored part offers its center as a slot (#2829)', (
+    tester,
+  ) async {
+    await pump(
+      tester,
+      initial: UserGlossaryEntry(
+        id: 'mpb',
+        kindName: UserGlossaryEntryKind.compound.name,
+        name: 'mirror pull by',
+        definition: 'A mirror pull by.',
+        description: 'A mirror pull by.',
+        payload: CompoundDefinition(
+          params: const [CompoundParam(key: 'who', kind: ParamKind.dancerSet)],
+          figures: [
+            Figure(
+              move: 'pull_by',
+              params: const {'who': 'neighbors', 'hand': 'mirror', 'beats': 2},
+            ),
+          ],
+          bindings: const [
+            CompoundSlotBinding(
+              figureIndex: 0,
+              slotKey: 'who',
+              paramKey: 'who',
+            ),
+          ],
+        ).toJson(),
+        createdAt: created,
+      ),
+    );
+    expect(
+      find.byKey(const ValueKey('compound-binding-0-center')),
+      findsOneWidget,
     );
   });
 
