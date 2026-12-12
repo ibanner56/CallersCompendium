@@ -185,6 +185,46 @@ void main() {
     expect(text, isNot(contains('role1s')));
   });
 
+  testWidgets('a mirror move offers {center}, optional, and previews it '
+      '(#2829)', (tester) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        localizationsDelegates: testLocalizationsDelegates,
+        supportedLocales: testSupportedLocales,
+        home: DialectEditorScreen(
+          form: DanceForm.contra,
+          initial: Dialect(
+            name: 'Wording',
+            moveWordings: const {'allemande': '{who} {move} {hand} {travel}'},
+          ),
+        ),
+      ),
+    );
+    final toggle = find.byKey(const ValueKey('dialect-wordings-toggle'));
+    await reveal(tester, toggle);
+    await tester.tap(toggle);
+    await tester.pumpAndSettle();
+
+    // A wording without the split is complete: {center} is only suggested.
+    expect(find.textContaining('omits available slots'), findsNothing);
+    expect(find.textContaining('omits optional slots: {center}'), findsOneWidget);
+
+    await tester.enterText(
+      find.byKey(const ValueKey('dialect-wording-allemande')),
+      '{who} {move} {travel} ({center})',
+    );
+    await tester.pump();
+    expect(find.textContaining('Unknown slots are empty'), findsNothing);
+    expect(
+      tester
+          .widget<Text>(
+            find.byKey(const ValueKey('dialect-wording-preview-allemande')),
+          )
+          .data,
+      contains('mirror allemande 1½ (ones split twos)'),
+    );
+  });
+
   testWidgets(
     'move wording templates show slots, warnings, and reset separately',
     (tester) async {

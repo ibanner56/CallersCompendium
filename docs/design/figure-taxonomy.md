@@ -2800,14 +2800,21 @@ If the amended change needs that pass to re-run, it needs a marker of its own.
       allemande 1½, ones split twos`, canonical `neighbors mirror allemande 1½
       ones split twos`. A built-in `%S` name ("%S shoulder round", "pass by %S
       shoulders") is skipped for a mirror; a dialect's own name still applies,
-      its `%S` empty. A dialect's move wording is not used for a mirror: it is
-      written for a sided figure and would drop the split (or the mirror,
-      where it names the side in place of `{move}`), so the default line reads
-      instead (the agent's call; the dialect editor offers no slot for the
-      split). Where a line turns the move into a gerund (a modifier's "partner
+      its `%S` empty. **A dialect wording has a `{center}` slot** for the
+      split ("ones split twos"), the maintainer's ruling (2026-12-12), over
+      the agent's proposal of using no wording for a mirror. It is optional,
+      as `{move}` is, so no wording saved before v41 becomes incomplete; a
+      wording without it shows the split after a comma, as the default line
+      does, and on a figure that is not mirrored the slot is empty (write
+      `[ ({center})]` to drop the brackets with it). A wording without
+      `{move}` is not used for a mirror figure, whose side slot is empty, so
+      it would lose the mirror ("turn by the {hand}"); the default line reads
+      instead (the agent's call). The dialect editor lists the slot and
+      previews a mirror figure when a wording uses it. Where a line turns the move into a gerund (a modifier's "partner
       swing, neighbor …", a gerundive child), a mirror reads `doing a mirror
       dosido` rather than the move's fixed gerund, which would drop the word. The walkthrough snippet key adds the
-      side param and a stated `center` for a mirrored figure only
+      side param and a stated `center` for a mirrored figure only (the
+      maintainer's ruling, 2026-12-12)
       (`figureSnippetSignature`), so a snippet written for a plain dosido is
       not reused for a mirror one, and every key stored before v41 is
       unchanged. A figure that is not

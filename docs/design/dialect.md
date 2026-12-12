@@ -50,8 +50,12 @@ built figure.
   dialect wording writes out. A mirror figure (taxonomy v41) states no side:
   a built-in `%S` name is skipped for it, and a dialect's own `%S` name
   injects nothing, so "turn by the %S hand" reads "mirror turn by the hand".
-  A move wording is not used for a mirror figure: the default line reads,
-  with its split (`, ones split twos`).
+  The six mirror moves' wordings also offer an optional `{center}` slot, the
+  split (`ones split twos`). A wording without it shows the split after a
+  comma, as the default line does; on a figure that is not mirrored the slot
+  is empty, so write `[ ({center})]` to drop its brackets too. A wording
+  without `{move}` is not used for a mirror figure, which would lose the
+  word "mirror"; the default line reads instead.
 - `dancers` substitutes the dancer tokens (ContraDB's parallel `dancers` map) —
   the positional/relational sets (`neighbors`, `ones`, `partners`,
   `nextNeighbors`, `centers`) **and** the single-dancer identities

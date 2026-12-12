@@ -677,6 +677,16 @@ class FigureRenderer {
           forCanonical: false,
           includeSilencedDefaults: true,
         );
+        // A mirror figure's split (v41, #2829), the whole "ones split
+        // twos"; empty on a figure that is not mirrored.
+        if (mirrorSideParams.containsKey(def.id)) {
+          wordingSlots[mirrorCenterParam] = _mirrorSplitWords(
+            def,
+            params,
+            dialect,
+            false,
+          );
+        }
         // An ECD slot reads in a wording as it does in the default line
         // ("back to place", a set's unsaid right).
         if (isEcdMove(def.id)) {
@@ -771,7 +781,7 @@ class FigureRenderer {
         // must say "an along half hey", not "a along half hey". Conditions
         // still test the default line's article.
         final hasArticle = displayTemplate.slots.containsKey('article');
-        final line = _resolveArticles(
+        final worded = _resolveArticles(
           _assembleDisplayTemplate(
             (
               slots: hasArticle
@@ -783,6 +793,11 @@ class FigureRenderer {
                 evaluateWordingCondition(condition, subjects),
           ),
         );
+        // A wording that does not place a mirror's split shows it after a
+        // comma, as the default line does, so the split is never lost.
+        final line = _wordingSlotNames(wording).contains(mirrorCenterParam)
+            ? worded
+            : _withMirrorSplit(worded, def, params, dialect, false);
         final displayLine = def.id == 'circle' && params['singleFile'] == true
             ? (line.trimLeft().startsWith('single file ')
                   ? line
@@ -1703,17 +1718,19 @@ class FigureRenderer {
       effectiveParams,
     );
     if (wording == null) return null;
-    // A mirror figure (taxonomy v41, #2829) takes no move wording: a
-    // wording is written for a sided figure, and would drop the split, and
-    // the mirror too where it names the side in place of `{move}` ("turn by
-    // the {hand}"). The default line reads instead; a dialect's own move
-    // name still applies.
+    // A mirror figure (taxonomy v41, #2829) takes a move wording only if it
+    // places `{move}`, which reads "mirror allemande": one that names the
+    // move in its own words ("turn by the {hand}") would lose the mirror,
+    // whose side slot is empty. The default line reads instead; a dialect's
+    // own move name still applies. The split reads in `{center}`, or after a
+    // comma where the wording has none.
     final moveId = canonicalMoveId ?? taxonomy.resolve(figure.move)?.id;
     if (moveId != null &&
         isMirrored(
           moveId,
           effectiveParams ?? taxonomy.effectiveParams(figure),
-        )) {
+        ) &&
+        !_wordingSlotNames(wording).contains('move')) {
       return null;
     }
     return wording;
@@ -2029,8 +2046,22 @@ class FigureRenderer {
       }
       slots.add(slot);
     }
+    // A mirror figure's split (taxonomy v41, #2829): "ones split twos". The
+    // default line appends it after a comma, so it is in no template; a
+    // wording may place it, and need not ([isOptionalMoveWordingSlot]).
+    if (mirrorSideParams.containsKey(taxonomy.resolve(moveId)?.id)) {
+      slots.add(mirrorCenterParam);
+    }
     return slots;
   }
+
+  /// Whether a wording of [moveId] may leave [slot] out without being
+  /// incomplete: `{move}`, and a mirror move's `{center}`, whose split a
+  /// wording without it shows after a comma, as the default line does.
+  bool isOptionalMoveWordingSlot(String moveId, String slot) =>
+      slot == 'move' ||
+      (slot == mirrorCenterParam &&
+          mirrorSideParams.containsKey(taxonomy.resolve(moveId)?.id));
 
   /// Starting wordings that differ from the move's default display template.
   /// `slide_along_set` reads "slide left along set", spelling the name around the side; a wording seeded with
@@ -2055,7 +2086,8 @@ class FigureRenderer {
 
   /// Returns missing wording slots that must be acknowledged before saving.
   Set<String> moveWordingErrorMissingSlots(String moveId, String wording) =>
-      moveWordingMissingSlots(moveId, wording)..remove('move');
+      moveWordingMissingSlots(moveId, wording)
+        ..removeWhere((slot) => isOptionalMoveWordingSlot(moveId, slot));
 
   /// Formats wording slots for the editor, including hey's interchangeable
   /// shoulder forms as one choice.

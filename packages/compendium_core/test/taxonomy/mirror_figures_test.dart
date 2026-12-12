@@ -575,7 +575,7 @@ void main() {
       }
     });
 
-    test('a move wording is not used for a mirror figure', () {
+    group('a dialect wording', () {
       final figure = testFigure(
         move: 'allemande',
         params: {
@@ -585,33 +585,82 @@ void main() {
           mirrorCenterParam: 'ones',
         },
       );
-      final sided = Dialect.canonical.copyWith(
-        moveWordings: {'allemande': '{who} turn by the {hand} {travel}'},
+      String withWording(Figure f, String wording) => renderer.render(
+        f,
+        Dialect.canonical.copyWith(moveWordings: {'allemande': wording}),
       );
-      expect(
-        renderer.render(figure, sided),
-        'neighbor mirror allemande 1½, ones split twos',
-      );
-      // The wording still reads for a sided allemande.
-      expect(
-        renderer.render(
-          testFigure(
-            move: 'allemande',
-            params: {'who': 'neighbors', 'hand': 'left', 'travel': 1.5},
+
+      test('offers the split as an optional {center} slot', () {
+        for (final move in [...mirrorSideParams.keys, 'pass_by', 'see_saw']) {
+          expect(
+            renderer.moveWordingSlots(move),
+            contains(mirrorCenterParam),
+            reason: move,
+          );
+          expect(
+            renderer.isOptionalMoveWordingSlot(move, mirrorCenterParam),
+            isTrue,
+            reason: move,
+          );
+        }
+        // A wording saved before v41 is not made incomplete by it.
+        expect(
+          renderer.moveWordingErrorMissingSlots(
+            'allemande',
+            '{who} {move} {hand} {travel}',
           ),
-          sided,
-        ),
-        'neighbor turn by the left 1½',
-      );
-      // Nor a wording that names the split: the dialect editor offers no
-      // slot for it, and a mirror figure takes no wording at all.
-      final placed = Dialect.canonical.copyWith(
-        moveWordings: {'allemande': '{who} {move} {travel} ({center})'},
-      );
-      expect(
-        renderer.render(figure, placed),
-        'neighbor mirror allemande 1½, ones split twos',
-      );
+          isEmpty,
+        );
+        // Another move's own `center` is not a mirror's.
+        expect(
+          renderer.isOptionalMoveWordingSlot('form_short_waves', 'center'),
+          isFalse,
+        );
+      });
+
+      test('places the split where {center} stands', () {
+        expect(
+          withWording(figure, '{who} {move} {travel} ({center})'),
+          'neighbor mirror allemande 1½ (ones split twos)',
+        );
+      });
+
+      test('without {center}, shows the split after a comma', () {
+        expect(
+          withWording(figure, '{who} {move} {travel}'),
+          'neighbor mirror allemande 1½, ones split twos',
+        );
+      });
+
+      test('without {move}, is not used for a mirror figure', () {
+        // Its side slot is empty for a mirror, so it would lose the mirror.
+        const sided = '{who} turn by the {hand} {travel}';
+        expect(
+          withWording(figure, sided),
+          'neighbor mirror allemande 1½, ones split twos',
+        );
+        expect(
+          withWording(
+            testFigure(
+              move: 'allemande',
+              params: {'who': 'neighbors', 'hand': 'left', 'travel': 1.5},
+            ),
+            sided,
+          ),
+          'neighbor turn by the left 1½',
+        );
+      });
+
+      test('a figure that is not mirrored leaves {center} empty', () {
+        final plain = testFigure(
+          move: 'allemande',
+          params: {'who': 'neighbors', 'hand': 'left', 'travel': 1.5},
+        );
+        expect(
+          withWording(plain, '{who} {move} {hand} {travel}[ ({center})]'),
+          'neighbor allemande left 1½',
+        );
+      });
     });
   });
 }
