@@ -3054,6 +3054,16 @@ class CallersBoxAdapter implements SourceAdapter {
     return out;
   }
 
+  /// Whether a side of the meanwhile [f] is a centre-wave balance that
+  /// [wave] leaves custom and that reads after a line of text.
+  static bool _sideReadsOnlyAfterText(Figure f, Figure wave) =>
+      f.move == meanwhileMove &&
+      f.subFigures.any(
+        (side) =>
+            _roleBalanceInCentreWave(side, wave) == null &&
+            _roleBalanceInCentreWave(side, null) != null,
+      );
+
   /// The sides of a `||` meanwhile (`Women balance long wave in center (L;R)
   /// || Men balance wave of two (R;L)`, dance 2478) take the two balance
   /// readings a line takes on its own: [_roleBalanceInCentreWave] and
@@ -3070,16 +3080,6 @@ class CallersBoxAdapter implements SourceAdapter {
   /// would read that balance and state the wave's balance twice.)* The
   /// interlocking-waves and slide readings are not applied to a side: no
   /// corpus side was measured for them.
-  /// Whether a side of the meanwhile [f] is a centre-wave balance that
-  /// [wave] leaves custom and that reads after a line of text.
-  static bool _sideReadsOnlyAfterText(Figure f, Figure wave) =>
-      f.move == meanwhileMove &&
-      f.subFigures.any(
-        (side) =>
-            _roleBalanceInCentreWave(side, wave) == null &&
-            _roleBalanceInCentreWave(side, null) != null,
-      );
-
   static Figure? _meanwhileRoleBalances(Figure f, Figure? previous) {
     if (f.move != meanwhileMove) return null;
     var changed = false;

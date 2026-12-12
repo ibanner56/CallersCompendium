@@ -2207,8 +2207,11 @@ final RegExp _eighthHeyRe = RegExp(
 /// The Caller's Box's `As couples, neighbor do si do`: each couple does a
 /// do si do around the other couple. Every dancer ends where the same do si do
 /// danced alone would leave them, so it is read as that do si do with the
-/// note `as couples` *(user-ruled 2026-11-24)*. The rest of the line must read
-/// as a `do_si_do`, or the line stays custom.
+/// note `as couples` *(user-ruled 2026-11-24)*. This recognizer declines when
+/// the rest of the line does not read as a `do_si_do`; the line is then left
+/// to [_tcbFormationPrefix], which keeps `as couples` as a note on a move with
+/// no formation param and leaves the held moves (balance, balance the ring,
+/// star, circle) custom.
 FigureMatch? _asCouplesDoSiDo(String scrubbed) {
   final m = _asCouplesRe.firstMatch(scrubbed.trim());
   if (m == null) return null;
