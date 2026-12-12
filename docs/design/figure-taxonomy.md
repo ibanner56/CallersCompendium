@@ -16,7 +16,7 @@ community usage (aligned with The Caller's Box, e.g. "shoulder round" not
 - [Move list v1 (~47)](#move-list-v1-47) — 37 lines
 - [Implementation status (v0.1 engine, roadmap 2.4)](#implementation-status-v01-engine-roadmap-24) — 673 lines
 - [Validation & rendering](#validation--rendering) — 88 lines
-- [Taxonomy version history](#taxonomy-version-history) — 1824 lines
+- [Taxonomy version history](#taxonomy-version-history) — 1865 lines
 - [Open questions (to resolve during implementation, with user input)](#open-questions-to-resolve-during-implementation-with-user-input) — 10 lines
 <!-- /section-index -->
 
@@ -2693,6 +2693,47 @@ If the amended change needs that pass to re-run, it needs a marker of its own.
       left-hand chain. That reaches imported dances too: a Caller's
       Box dance with an `N2 Men …` or `N0 Women …` line, imported on a v40
       device, can hold one.
+- v41 (half a contra corners, issue #2847): `contra_corners` gains
+  `fraction` (`contraCornersFractionParam`), a `ParamKind.fraction` of `half`
+  or `full`, default `full`. The maintainer decided the shape on 2026-12-12,
+  on #2847's proposal: half and full only, stored only while half, half 8
+  beats and full 16, and the display `ones contra corners halfway`.
+  - Measured on cb-dances (survey exclusions, 11,208 dances, recorded in
+    #2847): 26 custom figures in 13 dances write `contra corners 1/2`, and
+    no other fraction. The plain lines (`Ones`, `Twos`, `role1s`) and those
+    with a bracket or a `;` clause after them read; the 8 that open `Center
+    people` stay custom, because `Center people` reads as no dancer on any
+    move.
+  - **Why no `other`:** the corpus writes only half, and an `other` needs an
+    `amount` sibling (#2120). The spec lists `choices: ['half', 'full']`, so
+    the editor offers two values and `validateFigure` refuses the rest.
+  - **Beats:** `paramBeats` derives half 8 and full 16, so changing the
+    fraction moves untouched beats; `goodBeats` is `[8, 16]`, as figure 8's
+    (the maintainer's ruling of the shape). An 8-beat full contra corners no
+    longer warns `atypical_beats`, as an 8-beat full figure 8 never has.
+  - **Canonical text:** the template is `{who} {move} {fraction}`, and the
+    renderer's `contra_corners` slot gives `halfway` for half and nothing for
+    full on the canonical path as well as the display (as `chain.hand` is
+    silenced on both). So every full contra corners keeps its canonical text,
+    `ones contra corners`, and needs no index rebuild or migration; a half
+    one's is `ones contra corners halfway`.
+  - **Stored only while half:** `Taxonomy.dropUnstatedParams` and
+    `applyParamChange` remove `fraction` unless it is half, as they remove a
+    figure 8's `double` unless true. `entryParams` seeds none.
+  - **Editor:** `fraction` is declared after `who`, so it is among the three
+    params shown inline; `beats` moves behind "More options" on a contra
+    corners, as on a figure 8 (the agent's call; the alternative, `fraction`
+    last, would hide the new value behind the disclosure instead).
+  - **Elsewhere:** Contra DB's contra corners has no fraction, so its imports
+    never set one. ECD migration leaves a half contra corners as it is
+    (`ecd_contra_corners` has no fraction to carry); a full one migrates as
+    before. The rubric compiler defers a half one rather than dancing it as
+    full (`compendium_rubric`, `_buildContraCorners`).
+  - **Older devices (v40)** do not know the param: `validateFigure` reports
+    `unknown_param` on a half contra corners, and its line reads `ones
+    contra corners` (the v40 template has no `{fraction}` slot), read from
+    the v40 code, not run on a v40 build. A full one carries no key and
+    reads as before.
 
 ### ECD taxonomy versions
 

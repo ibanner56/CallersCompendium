@@ -1434,12 +1434,12 @@ final Taxonomy contraTaxonomy = Taxonomy(
       displayName: 'contra corners',
       params: {
         'who': ParamSpec(ParamKind.dancerSet, defaultValue: 'ones'),
-        // Embedded turning-figure text; structured (the value humanizer would
-        // mangle free-text case), surfaced by the verbose renderer.
-        'custom': ParamSpec(ParamKind.text, defaultValue: ''),
         // Half a contra corners (v41, #2847): `Ones turn contra corners 1/2`
         // in The Caller's Box. Only half and full: the corpus writes no other
         // fraction, and without `other` there is no amount param to state.
+        // Declared after `who` so the editor shows it inline (its first
+        // three params); `beats`, last as on every move, goes behind "More
+        // options", as a figure 8's does.
         // Stored only while half (see [contraCornersFractionParam]), so a
         // full contra corners carries no key an older build would reject.
         contraCornersFractionParam: ParamSpec(
@@ -1447,6 +1447,9 @@ final Taxonomy contraTaxonomy = Taxonomy(
           defaultValue: 'full',
           choices: ['half', 'full'],
         ),
+        // Embedded turning-figure text; structured (the value humanizer would
+        // mangle free-text case), surfaced by the verbose renderer.
+        'custom': ParamSpec(ParamKind.text, defaultValue: ''),
         'beats': ParamSpec(ParamKind.beats, defaultValue: 16),
       },
       // `{fraction}` renders `halfway` for half and nothing for full, on the

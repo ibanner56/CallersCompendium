@@ -1,0 +1,14 @@
+{
+  "id": "2847-half-contra-corners",
+  "user_visible": true,
+  "app": {
+    "added": [
+      "Contra corners can be half a contra corners. Pick “half” for its fraction and it reads “ones contra corners halfway”, 8 beats. A Caller's Box dance that writes “Ones turn contra corners 1/2” now imports it as that figure instead of keeping the line as text."
+    ]
+  },
+  "core": {
+    "added": [
+      "Contra taxonomy v41: `contra_corners` gains `fraction` (`contraCornersFractionParam`), a `ParamKind.fraction` limited to `half` and `full`, default `full`, stored only while half (`Taxonomy.dropUnstatedParams`, `applyParamChange`). `paramBeats` derives half 8 and full 16, and `goodBeats` is `[8, 16]`. The renderer reads a half as `halfway` after the move on the display and canonical paths, and a full one as nothing, so a full contra corners keeps its canonical text. `parseFigureLines` reads a trailing `1/2` on `<dancers> turn contra corners` as half."
+    ]
+  }
+}

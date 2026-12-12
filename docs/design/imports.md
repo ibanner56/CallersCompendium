@@ -11,7 +11,7 @@
 
 - [Pipeline](#pipeline) — 21 lines
 - [Author resolution (resolve-or-create seam)](#author-resolution-resolve-or-create-seam) — 404 lines
-- [Sources](#sources) — 3783 lines
+- [Sources](#sources) — 3785 lines
   - [1. CallersBox — by link (primary)](#1-callersbox--by-link-primary) — 211 lines
   - [2. Caller's Companion migration (6.5)](#2-callers-companion-migration-65) — 433 lines
   - [3. ContraDB (6.4)](#3-contradb-64) — 47 lines
@@ -1591,8 +1591,10 @@ Who decided each reading:
   (`finish back-to-back …`, `<dancer> face …`), a `star` (those and `form
   arches`) or an `allemande` (`form diagonal wave of four …`) (the
   coordinator's proposed readings, approved for the batch). `Form long wave
-  of <role> in center` reads as `form_a_long_wave` by that role. `Turn
-  contra corners 1/2` waits for #2847.
+  of <role> in center` reads as `form_a_long_wave` by that role. `<dancers>
+  turn contra corners 1/2` is half a contra corners (taxonomy v41, #2847),
+  its trailing clause a note as on a full one; `Center people` reads as no
+  dancer, so those lines stay custom.
 - **The coordinator's calls.** `Right and left through in a triangle (…)` is
   `right_left_through` with the rest as its note; `<role> balance while
   <move>` is a meanwhile of the two when both read; a grand right and left

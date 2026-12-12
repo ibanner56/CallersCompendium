@@ -348,7 +348,7 @@ const Map<String, FigureDefinition> contraFigureDefinitions = {
     definition:
         'The active dancers turn each other, then each of their two corners in turn, in a chain of four allemandes.',
     description:
-        'Facing across, your first corner is on your right diagonal and your second on your left. The actives turn each other by the right, a corner by the left, each other again, and the other corner by the left. It usually takes 16 beats and often ends with a swing in the center; a dance can note its own variation.',
+        'Facing across, your first corner is on your right diagonal and your second on your left. The actives turn each other by the right, a corner by the left, each other again, and the other corner by the left. It usually takes 16 beats and often ends with a swing in the center; a dance can note its own variation. A half contra corners takes 8 beats.',
   ),
   // TCB "Turn alone".
   'turn_alone': FigureDefinition(
