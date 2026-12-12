@@ -3015,8 +3015,10 @@ If the amended change needs that pass to re-run, it needs a marker of its own.
     ECD's whole set, hand and direction on `ecd_balance_ring`), where
     #2809's design pinned `who` and `formation` only, so that a ring stating
     more is never a figure an older build rejects or a text that hides it.
-  - **The agent's call, not ratified:** reading "facing star/cloverleaf" in
-    the maintainer's token list as two tokens.
+  - **Proposed by the agent, ratified by the maintainer (2026-12-12, after
+    #2886 merged):** reading "facing star/cloverleaf" in the maintainer's
+    token list as two tokens, `facingStar` and `cloverleaf` (rejected: one
+    token for both).
 
 ### ECD taxonomy versions
 
