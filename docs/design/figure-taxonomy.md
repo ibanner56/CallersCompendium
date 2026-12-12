@@ -2162,8 +2162,9 @@ If the amended change needs that pass to re-run, it needs a marker of its own.
       name.
     - ContraDB has no such figure, so its advanced filter refuses a
       `starburst` leaf.
-    - Migration: none, and no rebuild: no stored figure can reference a move
-      that did not exist. A v38 build displays a `starburst` by its raw id, as
+    - Migration: none. A v38 device could hold a `starburst` only from a v39
+      peer or archive; the v39 canonical rebuild re-indexes it on update. A
+      v38 build displays a `starburst` by its raw id, as
       it does every added move. A figure of your own named starburst now
       shares a shipped figure's name, which the app reports as it does any
       such collision (#1023). A switch must map every parameter, onto one of
@@ -2249,8 +2250,9 @@ If the amended change needs that pass to re-run, it needs a marker of its own.
       line for it, from a beta tester's Caller's Companion library (`Hey for
       3 along set (N1 pass R, N2 L-sh, …)`), which states a direction and a
       four-pass list the move has no slots for; it stays custom text.
-    - Migration: none, and no rebuild: no stored figure can reference a move
-      that did not exist. A v38 build displays a `hey_for_three` by its raw
+    - Migration: none. A v38 device could hold a `hey_for_three` only from a
+      v39 peer or archive; the v39 canonical rebuild re-indexes it on update.
+      A v38 build displays a `hey_for_three` by its raw
       id, as it does every added move. A figure of your own named hey for
       three now shares a shipped figure's name, which the app reports as it
       does any such collision (#1023), offering to switch its uses to the
@@ -2295,8 +2297,9 @@ If the amended change needs that pass to re-run, it needs a marker of its own.
       `circle left` or the display of an unstated circle, still reads as
       `places` omitted, so it comes back with the default. Free-text entry of
       an unstated circle's display line therefore gains a count.
-    - Migration: none, and no rebuild: no stored figure could hold the
-      sentinel before, and every canonical text is unchanged. **Older devices
+    - Migration: none, and every canonical text a v38 device wrote is
+      unchanged. A v38 device could hold the sentinel only from a v39 peer or
+      archive; the v39 canonical rebuild re-indexes it on update. **Older devices
       (v38).** A v38 build has no sentinel in these specs, so it renders such a
       figure as `circle left unspecified` (`star left unspecified`, `star left
       - wrist grip - unspecified`). Its places field shows the default without

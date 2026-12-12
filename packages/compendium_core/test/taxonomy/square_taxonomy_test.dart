@@ -628,10 +628,7 @@ void main() {
     });
 
     test('reads who sweeps, and says nothing unstated', () {
-      expect(
-        _canonical(Figure(move: 'sq_sweep_a_quarter')),
-        'sweep a quarter',
-      );
+      expect(_canonical(Figure(move: 'sq_sweep_a_quarter')), 'sweep a quarter');
       expect(
         _canonical(
           Figure(move: 'sq_sweep_a_quarter', params: {'who': 'heads'}),
