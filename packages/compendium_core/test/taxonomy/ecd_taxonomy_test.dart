@@ -588,6 +588,9 @@ void main() {
         'places',
         'whom',
         'destination',
+        // ECD v2 (#2860): a `placeOf` or `custom` destination's own words.
+        ecdDestinationOfParam,
+        ecdDestinationTextParam,
         'beats',
       });
       expect(def.params['direction']!.kind, ParamKind.choice);

@@ -46,6 +46,11 @@ void seedChainHand(String moveId, Map<String, Object?> params) {
 ///   stored only while they name dancers: clearing one removes the key, and
 ///   turning `double` off sets both back to unspecified, which removes them
 ///   ([ecdFigureEightStartParams]).
+/// - **an ECD destination** (v2, #2860): leaving `custom` drops
+///   `destinationText`, and leaving `placeOf` drops `destinationOf`, which
+///   only those values read; a `placeOf` whose selector already has a value
+///   of its own ([ecdPlaceOfShorthand]) is stored as that value; and an
+///   emptied `destinationOf` or `destinationText` is removed, not stored.
 /// - **a `balance` flag** shifts `beats` by +4 (on) or -4 (off) from the
 ///   current count, clamped to 0..64, including a manual override, and returns
 ///   before the rules below.
@@ -90,6 +95,15 @@ String applyParamChange(
     return move;
   }
   if (applyFigureEightStartChange(
+    move: move,
+    params: params,
+    key: key,
+    value: value,
+  )) {
+    return move;
+  }
+  if (applyEcdDestinationChange(
+    taxonomy,
     move: move,
     params: params,
     key: key,
@@ -268,3 +282,42 @@ bool _effectiveBalance(
       Figure(move: move, params: Map<String, Object?>.of(params)),
     )['balance'] ==
     true;
+
+/// Applies the ECD destination rule (v2, #2860) for a change of [key] to
+/// [value] on a figure of [move] whose params are [params], and returns
+/// whether it handled the change (so the caller sets nothing more). Only a
+/// change of `destination`, [ecdDestinationOfParam] or
+/// [ecdDestinationTextParam] is handled, on a move that has them (an ECD
+/// movement that takes a destination; contra's `destination` is left to the
+/// ordinary path). None of the three moves beats.
+///
+/// Public for an editor that does not reconcile beats (a meanwhile side or a
+/// modifier child) but must still store a destination's words only while its
+/// value reads them.
+bool applyEcdDestinationChange(
+  Taxonomy taxonomy, {
+  required String move,
+  required Map<String, Object?> params,
+  required String key,
+  required Object? value,
+}) {
+  if (key != 'destination' &&
+      key != ecdDestinationOfParam &&
+      key != ecdDestinationTextParam) {
+    return false;
+  }
+  final def = taxonomy.resolve(move);
+  if (def == null || !def.params.containsKey(ecdDestinationOfParam)) {
+    return false;
+  }
+  params[key] = value;
+  final shorthand = ecdPlaceOfShorthand[params[ecdDestinationOfParam]];
+  if (params['destination'] == 'placeOf' && shorthand != null) {
+    params['destination'] = shorthand;
+  }
+  if (!keepsEcdDestinationOf(params)) params.remove(ecdDestinationOfParam);
+  if (!keepsEcdDestinationText(params)) {
+    params.remove(ecdDestinationTextParam);
+  }
+  return true;
+}
