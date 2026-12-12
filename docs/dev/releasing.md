@@ -200,14 +200,33 @@ and produces no Android artifact.
    find changelog.d -name '*.json' -print
    ```
 
-   The server has one more trigger: if `kCompendiumSchemaVersion` changed since
-   the previous tag, the server built from this tag accepts the new schema's
-   wire fields and must be recorded as a new server version. If no pending
-   fragment already records that schema range under `server`, add one
-   release-prep fragment, `changelog.d/release-X-Y-Z-server.json` (a fragment
-   id has no dots; `user_visible: false`, `server.changed` only), giving the
-   range and the wire fields and record kinds the generated sync allow-list now
-   accepts.
+   The server has two more triggers, because it admits exactly what the
+   `compendium_core` it is built from calls shareable, whether or not anyone
+   records it:
+
+   - `kCompendiumSchemaVersion` changed since the previous tag; or
+   - what the server admits changed since the previous tag with the schema
+     unchanged: a shareable settings key or key prefix was added, removed or
+     reclassified in
+     `packages/compendium_core/lib/src/privacy/settings_registry.dart` (the
+     server accepts a setting's value only when that registry classifies its
+     key `EgressClass.shareable`), or
+     `packages/compendium_core/lib/src/sync/generated_sync_allow_list.dart`
+     differs.
+
+   ```sh
+   git diff <previous-tag> origin/main -- \
+     packages/compendium_core/lib/src/sync/generated_sync_allow_list.dart \
+     packages/compendium_core/lib/src/privacy/settings_registry.dart
+   ```
+
+   A registry diff that touches only non-shareable entries or notes is not a
+   trigger. Either trigger makes a new server version. If no pending fragment
+   already records the change under `server`, add one release-prep fragment,
+   `changelog.d/release-X-Y-Z-server.json` (a fragment id has no dots;
+   `user_visible: false`, `server.changed` only), giving the schema range if
+   it moved and the wire fields, record kinds and settings keys or prefixes
+   the server now accepts or no longer accepts.
 
    For each package, if no fragment has its audience object, do not touch that
    package's pubspec or CHANGELOG; the compiler fails a package pubspec version

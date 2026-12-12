@@ -200,9 +200,11 @@ Documentation drift is this repo's most persistent defect class.
     silently suppresses the bump as well as the note.
   - `rubric` — any behavioural change under `packages/compendium_rubric/lib/**`
     or `bin/**`, and `server` — any under `server/lib/**` or `server/bin/**`.
-    Each is that package's only bump trigger, the same way. A schema bump also
-    reaches the server through its generated sync allow-list; release prep
-    records that, so a PR that bumps the schema owes no `server` entry for it.
+    Each is that package's only bump trigger, the same way. A schema bump, a
+    change to the generated sync allow-list, or a shareable settings key added,
+    removed or reclassified in `settings_registry.dart` also reaches the
+    server, which admits what core calls shareable; release prep records
+    those, so such a PR owes no `server` entry for them.
   - **A package entry does not substitute for an app entry.** If a core, rubric
     or server change has a user-visible outcome in the app, require an entry in
     both audience objects and `user_visible: true`: the package entry records
