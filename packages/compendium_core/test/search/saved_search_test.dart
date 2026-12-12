@@ -1273,6 +1273,46 @@ void main() {
       });
     });
 
+    // Mutation caught: a flag judged as a closed-domain param (always needing
+    // attention), one accepted as text, or one offered under an alias that
+    // pins it (no shipped move has such an alias, so the app's parity sweep
+    // cannot catch that one).
+    test('a flag holds a bool, and is not one an alias pins', () {
+      final taxonomy = Taxonomy(
+        version: 1,
+        form: DanceForm.contra,
+        moves: [
+          const MoveDef(
+            id: 'm',
+            displayName: 'm',
+            params: {'f': ParamSpec(ParamKind.flag, defaultValue: true)},
+            renderTemplate: '{move}',
+          ),
+        ],
+        aliases: [
+          const MoveAlias(
+            id: 'a',
+            displayName: 'a',
+            targetMove: 'm',
+            pinnedParams: {'f': true},
+          ),
+        ],
+      );
+      final c = SavedSearchContext(today: today, taxonomy: taxonomy);
+      ResolvedSavedSearch of(String move, Object value) {
+        final s = CollectionPanelState();
+        s.advanced.children.add(
+          BuilderFigure(move: move, params: {'f': value}),
+        );
+        return resolveSavedSearch(specOf(s), c);
+      }
+
+      expect(of('m', false), isA<ResolvedFilter>());
+      expect(of('m', true), isA<ResolvedFilter>());
+      expect(names(of('m', 'false')), {'figureParam:m.f=false'});
+      expect(names(of('a', true)), {'figureParam:m.f=true'});
+    });
+
     test(
       'a move written with stray spaces is judged as the filter reads it',
       () {

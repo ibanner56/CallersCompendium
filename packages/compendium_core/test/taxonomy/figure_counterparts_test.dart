@@ -1,0 +1,241 @@
+import 'package:compendium_core/compendium_core.dart';
+import 'package:compendium_core/testing.dart';
+import 'package:test/test.dart';
+
+Figure _f(String move, [Map<String, Object?> params = const {}]) =>
+    testFigure(move: move, params: params);
+
+void main() {
+  final counterparts = shippedCounterparts;
+
+  group('the shipped tables', () {
+    test('every source and twin is a figure of its table\'s form', () {
+      // The constructor checks this; a shipped table that broke it would
+      // throw when [shippedCounterparts] is first read.
+      expect(FigureCounterparts.new, returnsNormally);
+      for (final table in counterparts.twinTables) {
+        for (final MapEntry(key: source, value: twin) in table.twins.entries) {
+          expect(shippedTaxonomies.formOfMoveId(source), table.from);
+          expect(shippedTaxonomies.formOfMoveId(twin.id), table.to);
+        }
+      }
+    });
+
+    test('a source has at most one twin in each other form', () {
+      // One table per pair of forms, keyed by source, so a second table for
+      // the same pair is the only way to give a source two twins.
+      expect(
+        () => FigureCounterparts(
+          twinTables: [
+            contraToEcdTwins,
+            const FigureTwinTable(
+              from: DanceForm.contra,
+              to: DanceForm.ecd,
+              twins: {'circle': FigureTwin('ecd_star', {})},
+            ),
+          ],
+        ),
+        throwsArgumentError,
+      );
+    });
+
+    test('a table must map one form to another, and name real figures', () {
+      expect(
+        () => FigureCounterparts(
+          twinTables: const [
+            FigureTwinTable(from: DanceForm.ecd, to: DanceForm.ecd, twins: {}),
+          ],
+        ),
+        throwsArgumentError,
+      );
+      expect(
+        () => FigureCounterparts(
+          twinTables: const [
+            FigureTwinTable(
+              from: DanceForm.contra,
+              to: DanceForm.ecd,
+              twins: {'circle': FigureTwin('ecd_no_such_figure', {})},
+            ),
+          ],
+        ),
+        throwsArgumentError,
+      );
+      expect(
+        () => FigureCounterparts(
+          twinTables: const [
+            FigureTwinTable(
+              from: DanceForm.contra,
+              to: DanceForm.ecd,
+              // A source of the wrong form.
+              twins: {'ecd_circle': FigureTwin('ecd_star', {})},
+            ),
+          ],
+        ),
+        throwsArgumentError,
+      );
+    });
+
+    test('a listed pair holds figures of two forms that exist', () {
+      expect(
+        () => FigureCounterparts(listedPairs: const [('circle', 'star')]),
+        throwsArgumentError,
+      );
+      expect(
+        () => FigureCounterparts(listedPairs: const [('hey', 'ecd_no_hey')]),
+        throwsArgumentError,
+      );
+    });
+  });
+
+  group('isBorrowed', () {
+    test('a shipped figure of another form is borrowed', () {
+      expect(counterparts.isBorrowed('ecd_siding', DanceForm.contra), isTrue);
+      expect(counterparts.isBorrowed('mad_robin', DanceForm.ecd), isTrue);
+    });
+
+    test('a figure of the dance\'s own form is not', () {
+      expect(counterparts.isBorrowed('mad_robin', DanceForm.contra), isFalse);
+      expect(counterparts.isBorrowed('ecd_siding', DanceForm.ecd), isFalse);
+      // A square dance takes contra's stand still as its placeholder.
+      expect(
+        counterparts.isBorrowed(standStillMove, DanceForm.square),
+        isFalse,
+      );
+    });
+
+    test('a custom line, a container or an unknown ID is never borrowed', () {
+      expect(counterparts.isBorrowed(customMove, DanceForm.ecd), isFalse);
+      expect(
+        counterparts.isBorrowed('ecd_not_a_figure', DanceForm.contra),
+        isFalse,
+      );
+      expect(counterparts.isBorrowed('meanwhile', DanceForm.ecd), isFalse);
+    });
+  });
+
+  group('counterpartsOf', () {
+    test(
+      'a namesake and a twin shadow a contra circle in an English dance',
+      () {
+        expect(
+          counterparts.counterpartsOf('circle', DanceForm.ecd),
+          contains('ecd_circle'),
+        );
+      },
+    );
+
+    test('a twin of another name shadows only in its own form\'s dances', () {
+      // ECD's hand turn stands for contra's allemande in English dances...
+      expect(
+        counterparts.counterpartsOf('allemande', DanceForm.ecd),
+        contains('ecd_hand_turn'),
+      );
+      // ...but the contra-to-ECD table does not make contra's allemande
+      // stand for ECD's hand turn in contra dances.
+      expect(
+        counterparts.counterpartsOf('ecd_hand_turn', DanceForm.contra),
+        isNot(contains('allemande')),
+      );
+    });
+
+    test('a listed pair shadows both ways', () {
+      expect(
+        counterparts.counterpartsOf('figure_8', DanceForm.ecd),
+        contains('ecd_figure_eight'),
+      );
+      expect(
+        counterparts.counterpartsOf('ecd_figure_eight', DanceForm.contra),
+        contains('figure_8'),
+      );
+      expect(counterparts.isShadowed('hey', DanceForm.ecd), isTrue);
+      expect(
+        counterparts.isShadowed('ecd_hey_for_four', DanceForm.contra),
+        isTrue,
+      );
+    });
+
+    test('a figure with no counterpart is not shadowed', () {
+      // Contra has no siding (ADR-010 §1.2).
+      expect(counterparts.isShadowed('ecd_siding', DanceForm.contra), isFalse);
+    });
+
+    test('a figure of the dance\'s own form has no counterpart', () {
+      expect(counterparts.counterpartsOf('circle', DanceForm.contra), isEmpty);
+    });
+
+    test('names compare as glossary names do, keywords do not count', () {
+      // Contra's roll away and ECD's rollaway share only a display name (the
+      // ID stems differ), so with no tables only the name links them.
+      final byName = FigureCounterparts(
+        twinTables: const [],
+        listedPairs: const [],
+      );
+      expect(
+        byName.counterpartsOf('roll_away', DanceForm.ecd),
+        contains('ecd_rollaway'),
+      );
+      expect(byName.isShadowed('allemande', DanceForm.ecd), isFalse);
+    });
+  });
+
+  group('fullTwin', () {
+    test('a contra figure a twin maps fully, in an English dance', () {
+      final twin = counterparts.fullTwin(
+        _f('allemande', {'who': 'neighbors', 'hand': 'right', 'beats': 8}),
+        DanceForm.ecd,
+      );
+      expect(twin?.move, 'ecd_hand_turn');
+      expect(twin?.params['who'], ['neighbors']);
+      expect(twin?.params['hand'], 'right');
+    });
+
+    test('never in a dance of the figure\'s own form', () {
+      expect(
+        counterparts.fullTwin(
+          _f('allemande', {'hand': 'right'}),
+          DanceForm.contra,
+        ),
+        isNull,
+      );
+    });
+
+    test('not when the twin cannot hold a stored value', () {
+      expect(
+        counterparts.fullTwin(
+          _f('roll_away', {'halfSashay': false}),
+          DanceForm.ecd,
+        ),
+        isNull,
+      );
+    });
+
+    test('not for a figure with no twin', () {
+      expect(counterparts.fullTwin(_f('mad_robin'), DanceForm.ecd), isNull);
+      expect(counterparts.fullTwin(_f('ecd_siding'), DanceForm.contra), isNull);
+    });
+
+    test('an ECD-to-contra twin carries a one-dancer list as that dancer', () {
+      final withCopy = FigureCounterparts(
+        twinTables: const [
+          FigureTwinTable(
+            from: DanceForm.ecd,
+            to: DanceForm.contra,
+            twins: {
+              'ecd_swing': FigureTwin('swing', {'who', 'beats'}),
+            },
+          ),
+        ],
+      );
+      final twin = withCopy.fullTwin(
+        _f('ecd_swing', {
+          'who': ['partners'],
+          'beats': 8,
+        }),
+        DanceForm.contra,
+      );
+      expect(twin?.move, 'swing');
+      expect(twin?.params['who'], 'partners');
+      expect(withCopy.isShadowed('ecd_swing', DanceForm.contra), isTrue);
+    });
+  });
+}

@@ -10,5 +10,10 @@
     "added": [
       "Contra taxonomy v41: `contra_corners` gains `fraction` (`contraCornersFractionParam`), a `ParamKind.fraction` limited to `half` and `full`, default `full`, stored only while half (`Taxonomy.dropUnstatedParams`, `applyParamChange`). `paramBeats` derives half 8 and full 16, and `goodBeats` is `[8, 16]`. The renderer reads a half as `halfway` after the move on the display and canonical paths, and a full one as nothing, so a full contra corners keeps its canonical text. `parseFigureLines` reads a trailing `1/2` on `<dancers> turn contra corners`, and the display's `<dancers> contra corners halfway`, as half; the ContraDB front end never sets it. The saved-search resolver reports a figure param value the taxonomy never stores (`dropUnstatedParams` would remove it) as missing, as the Advanced panel no longer offers one."
     ]
+  },
+  "rubric": {
+    "changed": [
+      "A `contra_corners` whose `fraction` (core's contra taxonomy v41) is anything but `full` is deferred rather than compiled with a full contra corners' landing; a full one compiles as before."
+    ]
   }
 }

@@ -36,4 +36,5 @@
 
 - [ ] Added or updated this PR's `changelog.d/<id>.json` fragment, including its
   explicit `user_visible` decision
-- [ ] No changelog entry is needed (no user-visible or core-package change)
+- [ ] No changelog entry is needed (no user-visible change, and no change to
+  `compendium_core`, `compendium_rubric` or the server)

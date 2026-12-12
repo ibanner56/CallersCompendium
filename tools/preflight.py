@@ -737,7 +737,7 @@ STEPS: tuple[Step, ...] = (
     ),
     Step(
         "changelog-structure",
-        "both CHANGELOGs well-formed, every pending changelog.d fragment valid, "
+        "every compiled CHANGELOG well-formed, every pending changelog.d fragment valid, "
         "and a release-preparation tree's notes as the tag will check them",
         # Mirrors ci.yml's changelog-structure-gate step for step. The fragment
         # compiler's --check used to run only in CI, so a malformed fragment --

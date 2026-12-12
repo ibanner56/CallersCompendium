@@ -123,6 +123,18 @@ the id after the form's prefix (`tools/ci/report_figure_namesakes.py`). It reads
 the forms from `danceFormMovePrefixes` and never fails the build; it is a prompt
 to look, not a claim of drift.
 
+Figures of two forms can also stand for each other under different names
+(ADR-010 §4.6). `figure_counterparts.dart` holds them as tables in code, not
+fields on a definition: **twin tables** (`contraToEcdTwins`, `ecdToContraTwins`)
+map a figure of one form, with its params and values, onto a figure of another,
+and **listed pairs** (`listedFigurePairs`) name related figures with no mapping,
+such as contra's `figure_8` and ECD's `ecd_figure_eight`. A source has at most
+one twin in each other form. `FigureCounterparts` answers which of a dance's own
+figures stand for a figure of another form (a namesake, its twin or its listed
+pair), and the namesake report lists twins and listed pairs alongside namesakes.
+When a taxonomy version copies another form's figure, the same version adds the
+copy as a twin of the original.
+
 ## Parameter types
 
 | Type | Values | Notes |
@@ -2905,8 +2917,8 @@ If the amended change needs that pass to re-run, it needs a marker of its own.
         default, or true for a box circulate's `balance`) for every
         `ParamKind.flag`, and only for flags (the implementer's call: other
         kinds can mean something other than one fixed value when left out,
-        such as a chain's hand). The app's Advanced search offers no flag to
-        pick yet.
+        such as a chain's hand). The app's Advanced search offers each flag
+        as "Any …", "Yes" or "No" (`advancedFigureFlagOffered`).
       - New `where` (`ParamKind.choice`: `across`, `along`, `diagonally`;
         default `unspecified`, decision 4). It is a `choice`, not a `direction`,
         because `diagonally` is not in `ParamVocab.directions`. The template is
@@ -3012,7 +3024,19 @@ If the amended change needs that pass to re-run, it needs a marker of its own.
       formation typed with a digit or without its `in` (`lines of 4`, `lines at
       sides`) is that formation. Not before `forward` alone, which ends too
       many other lines. Dance Organiser's importer reads its sentences through
-      the same entry, so it reads them too. A typed `ring of six` is the
+      the same entry, so it reads them too. One side of a meanwhile (`A || B`,
+      `A while B`) or of a `while` modifier is read the same way, wherever a
+      contra front end splits one (ContraDB's `while`, the Caller's Box `||` and
+      `while` modifier, typed text, and Re-check of a stored side; the ECD
+      reader splits its own lines and is unchanged), with the Caller's Box
+      reading of a group going `forward` alone too (`parseMeanwhileSide`, the maintainer's ask
+      after #2889, 2026-12-12, recorded in the description of the PR that
+      adds it): a side left custom text by its front end is tried with both
+      the typed-line reading and the Caller's Box reading, and kept only if
+      either reads it as a forward and back (`Ones forward and back while twos
+      balance`; `Gentlespoons star promenade … while …` stays custom, as the
+      ContraDB front end leaves it). A forward and back core with a `roll
+      away` or `give and take` after `while` is a modifier, as before. A typed `ring of six` is the
       `custom` formation, while the Caller's Box's `In a ring of six` keeps
       `inARing` with its note: two forms of one shape, the agent's call (the
       import keeps its searchable formation; the typed line has no note to keep

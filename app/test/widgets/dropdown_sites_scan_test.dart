@@ -141,6 +141,8 @@ const _sites = <String, List<(String, String)>>{
     // B2, so it stays a short list: select-only.
     (r"ValueKey('section-${figure.id}')", 'false'),
     (r"ValueKey('param-${figure.id}-$paramKey')", 'false'),
+    // A flag's Any, Yes and No: select-only.
+    (r"ValueKey('param-${figure.id}-$paramKey')", 'false'),
   ],
   'lib/src/widgets/batch_custom_field_dialog.dart': [
     (r"ValueKey('batch-custom-field-value-${def.id}')", 'true'),
