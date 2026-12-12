@@ -808,13 +808,12 @@ class FigureRenderer {
         // instead.
         final placedSplit = worded.contains(_mirrorSplitSentinel);
         final unmarked = worded.replaceAll(_mirrorSplitSentinel, '');
-        // Both sides with their spaces collapsed, as the rendered line's are:
-        // a dialect name with stray double spaces still counts.
+        // Spaces collapsed, as the assembled line's already are: a dialect
+        // name with stray double spaces still counts as shown.
         final moveWords = _collapseSpaces(displayTemplate.slots['move'] ?? '');
         final keepsMirror =
             !isMirrored(def.id, params) ||
-            (moveWords.isNotEmpty &&
-                _collapseSpaces(unmarked).contains(moveWords));
+            (moveWords.isNotEmpty && unmarked.contains(moveWords));
         if (keepsMirror) {
           final line = placedSplit
               ? unmarked
