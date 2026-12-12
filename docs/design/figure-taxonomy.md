@@ -3114,17 +3114,45 @@ instead, which the gate cannot see.
       signature version stays 2. `double` appears in two of the template's
       groups, and is keyed once.
     - **Import.** The ECD parser reads its own line back when the couples
-      are named by number or selector ("1s", "ones", "1st corners"): a
+      are numbered couples ("1s", "ones"; the author's call: not a role, a
+      corner, a single dancer or everyone, which the editor still offers): a
       double figure eight followed by `<group> cross`, `<group> cast` or
       both, in either order and not the same group, closed by its last `to
       start` (and optionally an ending after a comma and a bracketed
       aside). A group named by a role word ("larks cast", "men cast") is
       not read, as a cast by a role word alone is not; the line stays
       custom. The fold is tried only on a line with a double figure eight
-      in it, and reads the line without `to start` once. A line without `to
-      start`, such as "1s cast and 2s cross up, double figure 8", stays a sequence of its steps,
-      since a cross or cast before a figure eight can be a movement of its
-      own.
+      in it, and reads the line without `to start` once.
+    - **A cross and a cast said first.** A cross, a cast, or both (one
+      group each, each naming its own dancers, not the same group) said
+      just before a double figure eight, with no clear divider between them
+      and it, are who starts it: "1s cast and 2s cross up, double figure 8"
+      reads as `casts: ones`, `crosses: twos`. That is the maintainer's
+      ruling of 12 December 2026 ("if that's on one line without a clear
+      divider between them, read it as one figure"). What counts as a
+      divider, a stop, a `;` or `then`, is the author's call, as is the
+      rest (`_foldFigureEightLead`):
+      - Only a divider between them counts: "Partners set. 1s cast and 2s
+        cross up, double figure 8" is a set, then the figure eight with its
+        start; "1s cast, then 2s cross and double figure 8" keeps the cast
+        and reads the cross as the start.
+      - A cross or cast may also say which way it goes ("up", "down"), which
+        the figure eight has no param for, so that step is kept as the
+        figure's note in its canonical words ("twos cross up").
+      - A start is read whole or not at all: a cross or cast just before
+        the figure eight that is not a start (it says more, such as "cast
+        to second place" or "cross by the right", or names no numbered
+        couple of its own) keeps every step as it is.
+      - Only the two steps just before the figure eight are read; a cross
+        or cast before those stays its own step.
+      - On a line with `as` or `while`, only a whole start, a cross and a
+        cast, is read, since the other side may hold the rest of it: "1s
+        cast while 2s cross up, double figure 8" and "2s cross up, double
+        figure 8 while 1s cast" stay meanwhiles as they were.
+      - Later steps keep the subject the line gives them ("1s cross, double
+        figure 8, then lead up the middle": the lead is the 1s'), and the
+        figure eight keeps a `who` only when the line states it of the
+        figure eight itself.
     - **Older devices (ECD v1)** do not declare the params. Their
       `validateFigure` rejects a figure eight that states one as
       `unknown_param`; one that states neither is unaffected. As with
