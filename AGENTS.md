@@ -2,7 +2,7 @@
 
 Operational rules for automated agents and contributors. This file is
 **resident context** — injected into every turn of every session — so it holds
-only what binds in *every* session. Everything else is one line away.
+only what binds in *every* session.
 
 See [CONTRIBUTING.md](CONTRIBUTING.md) for the contributor guide,
 [docs/dev/README.md](docs/dev/README.md) for a map of which document answers
@@ -16,13 +16,13 @@ which question, and [docs/dev/agents/](docs/dev/agents/) for the chapters below.
 | [docs/dev/agents/merging.md](docs/dev/agents/merging.md) | Merging: review/CI freshness, unresolved threads, what the PR closes |
 | [docs/dev/agents/verification.md](docs/dev/agents/verification.md) | Proving a guard test can fail; any red run that mutates the tree |
 | [docs/dev/agents/triage.md](docs/dev/agents/triage.md) | Triaging or scoping an issue |
+| [CONTRIBUTING.md#issue-status](CONTRIBUTING.md#issue-status) | Starting or stopping work on an issue |
 | [docs/dev/agents/releasing.md](docs/dev/agents/releasing.md) | Cutting a release |
 | [docs/dev/agents/session-cost.md](docs/dev/agents/session-cost.md) | Scoping or orchestrating agents, or adding to these instructions |
-| [docs/dev/agents/incidents.md](docs/dev/agents/incidents.md) | You want the evidence behind a rule — PR numbers, SHAs, reproductions |
+| [docs/dev/agents/incidents.md](docs/dev/agents/incidents.md) | You want the evidence behind a rule |
 
-Rules that apply to one area of the tree are attached to that area instead, in
-[.github/instructions/](.github/instructions/), and load only for sessions that
-touch it.
+Path-scoped rules live in [.github/instructions/](.github/instructions/) and
+load only for sessions that touch them.
 
 ## Run the gates before you push
 

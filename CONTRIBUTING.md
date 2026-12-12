@@ -48,6 +48,45 @@ Working through an agent? [`AGENTS.md`](AGENTS.md) is the resident guide, and
   atomic and self-explanatory — reviewers and future maintainers read history.
 - PRs must pass CI (build, tests, lint, formatting) before review.
 
+### Issue status
+
+Every issue has a GitHub **status**: the dropdown under its title (Backlog,
+Todo, In progress, In review; closed as Done, Not planned or Duplicate). It is
+how everyone, human or agent, can tell at a glance whether an issue is free to
+pick up. Keep it true while you work on one:
+
+1. **Before you start**, read it. An issue in **In progress** or **In review**
+   already has someone on it: look at its assignee and linked pull requests, and
+   ask on the issue before starting parallel work.
+2. **When you start**, assign yourself and set it to **In progress**.
+3. **Open the PR with a closing keyword** (`Closes #123`). GitHub then moves the
+   issue to **In review** once the PR is ready for review, and back to **In
+   progress** if the PR returns to draft or closes unmerged. Check that it moved;
+   if the PR does not close the issue, set the status yourself.
+4. **If you stop before finishing**, set it back to **Todo** (or **Backlog**) and
+   leave a comment saying what is done and what is left. GitHub only moves
+   statuses forward, so nobody else will.
+5. **Closing** is done by merging the PR, which marks the issue **Done**. Closing
+   as **Not planned** or **Duplicate** is a maintainer decision.
+
+Setting a status needs triage access or higher. If you don't have it, comment on
+the issue that you are taking it (or letting it go), and a maintainer will set
+it. Agents and scripts set it through the REST API:
+
+```sh
+gh api -X PATCH repos/ibanner56/CallersCompendium/issues/<N> -f status="In progress"
+```
+
+and find issues by it with the `status:` search qualifier, for example
+`is:issue is:open status:"In progress"`.
+
+The `status: …` *labels* are a separate thing: the triage lifecycle in the
+[triage rubric](docs/beta/triage-rubric.md#status-the-lifecycle), which
+maintainers and automation keep. Working on an issue does not change them.
+GitHub's issue statuses are in public preview, so the API and the automatic
+moves may change; [GitHub's docs](https://docs.github.com/en/issues/tracking-your-work-with-issues/learning-about-issues/about-issue-statuses)
+are the reference.
+
 ### Testing expectations
 All business logic ships with comprehensive tests covering happy paths,
 error paths, and edge cases. UI changes include widget tests where practical
