@@ -89,6 +89,18 @@ void main() {
     expect(find.text('Enter a whole number from 1 to 10'), findsOneWidget);
   });
 
+  testWidgets('bound to a zig zag: the field stops at its 5 places', (
+    tester,
+  ) async {
+    // Taxonomy v41 (#2705): `zig_zag.places` holds 1 to 5.
+    final def = definition('zig_zag', places: 2);
+    final read = await pump(tester, def, 2);
+    await tester.enterText(find.byKey(const ValueKey('arg-n')), '7');
+    await tester.pump();
+    expect(read(), isNot(7));
+    expect(find.text('Enter a whole number from 1 to 5'), findsOneWidget);
+  });
+
   test('the summary reads "not stated", not the sentinel token', () {
     final l10n = lookupAppLocalizations(const Locale('en'));
     expect(

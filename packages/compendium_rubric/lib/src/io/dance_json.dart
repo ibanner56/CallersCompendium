@@ -754,7 +754,22 @@ Operation _buildPassThrough(_Params p) {
   );
 }
 
-Operation _buildZigZag(_Params p) => ZigZag(
+Operation _buildZigZag(_Params p) {
+  // Taxonomy v41 (#2705): a weave may travel more than one place. [ZigZag]
+  // performs one, so a longer one is deferred rather than compiled as a
+  // shorter weave. `destination` only names who the weave meets; it is read
+  // as the progression by `callersbox_source.dart`, not here.
+  if (p.intOr(['places'], 1) != 1) {
+    p._fail(
+      'places',
+      'zig_zag of more than one place is deferred',
+      deferred: true,
+    );
+  }
+  return _zigZag(p);
+}
+
+Operation _zigZag(_Params p) => ZigZag(
   who: p.enumOr(['who'], WhoSet.fromWhoKey, WhoSet.partners),
   turn: p.enumOr(['slide', 'turn'], Hand.fromKey, Hand.left),
   ender: p.enumOr(['ender'], ZigZagEnder.fromKey, ZigZagEnder.none),

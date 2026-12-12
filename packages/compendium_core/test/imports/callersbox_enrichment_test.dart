@@ -382,24 +382,37 @@ void main() {
   });
 
   group('weave the line slide direction (#1415)', () {
-    test('"(R;L to N2)" → slide right, annotation kept as the note', () {
+    // Taxonomy v41 (#2705): `to N2` is the destination, so the bracket is no
+    // longer kept as the note.
+    test('"(R;L to N2)" → slide right, destination the next neighbors', () {
       final f = _parse('Weave the line with partner (R;L to N2)');
       expect(f!.move, 'zig_zag');
       expect(f.params['who'], 'partners');
       expect(f.params['slide'], 'right');
-      expect(f.note, 'R;L to N2');
+      expect(f.params['destination'], 'nextNeighbors');
+      expect(f.params.containsKey('places'), isFalse);
+      expect(f.note, isNull);
     });
 
     test('"(L;R to N2)" → slide left (the two spellings differ)', () {
       final f = _parse('Weave the line with partner (L;R to N2)');
       expect(f!.move, 'zig_zag');
       expect(f.params['slide'], 'left');
-      expect(f.note, 'L;R to N2');
+      expect(f.params['destination'], 'nextNeighbors');
+      expect(f.note, isNull);
     });
 
     test('lowercase and spaced bracket reads the same', () {
       final f = _parse('Weave the line with partner ( r ; l to n2)');
       expect(f!.params['slide'], 'right');
+      expect(f.params['destination'], 'nextNeighbors');
+    });
+
+    test('a destination that is not a code keeps the bracket as the note', () {
+      final f = _parse('Weave the line with partner (R;L to new neighbors)');
+      expect(f!.params['slide'], 'right');
+      expect(f.params.containsKey('destination'), isFalse);
+      expect(f.note, 'R;L to new neighbors');
     });
 
     test('a bare "(R;L)" sets the slide; all-uppercase shorthand gets no '
@@ -433,9 +446,18 @@ void main() {
       expect(f.note, 'R;R to N2');
     });
 
-    test('a longer pass list or a glued suffix is not a slide', () {
+    // Taxonomy v41 (#2705): a longer mirrored pass list is more places.
+    test('a longer mirrored pass list is more places', () {
+      final f = _parse('Weave the line with partner (R;L;R)');
+      expect(f!.move, 'zig_zag');
+      expect(f.params['slide'], 'right');
+      expect(f.params['places'], 2);
+      expect(f.params.containsKey('destination'), isFalse);
+      expect(f.note, isNull);
+    });
+
+    test('a glued suffix or a lone side is not a slide', () {
       for (final line in [
-        'Weave the line with partner (R;L;R)',
         'Weave the line with partner (R;L2)',
         'Weave the line with partner (R)',
       ]) {
@@ -443,6 +465,57 @@ void main() {
         expect(f!.move, 'zig_zag', reason: line);
         expect(f.params.containsKey('slide'), isFalse, reason: line);
       }
+    });
+
+    test('a pass list longer than five places is not read', () {
+      // `zig_zag.places` holds at most 5 (decision 5 on #2705).
+      final f = _parse('Weave the line with partner (R;L;R;L;R;L;R)');
+      expect(f!.move, 'zig_zag');
+      expect(f.params.containsKey('slide'), isFalse);
+      expect(f.params.containsKey('places'), isFalse);
+      final five = _parse('Weave the line with partner (R;L;R;L;R;L)');
+      expect(five!.params['places'], 5);
+    });
+
+    // Decision 6 on #2705: a repeated side between legs is one continuous
+    // slide. Both lines are verbatim from The Caller's Box (fetched
+    // 2026-12-04); a midpoint (`to S1`) is dropped.
+    test('Ahead of the Curve (#11624) A2: two places to second shadows', () {
+      final f = _parse('Weave the line with neighbor (L;R to S1; R;L to S2)');
+      expect(f!.move, 'zig_zag');
+      expect(f.params['who'], 'neighbors');
+      expect(f.params['places'], 2);
+      expect(f.params['slide'], 'left');
+      expect(f.params['destination'], 'secondShadows');
+      expect(f.note, isNull);
+    });
+
+    test("Valerie's Trip to Portland (#517) B2: two places to third "
+        'neighbors', () {
+      final f = _parse('Weave the line with partner (L;R to N2; R;L to N3)');
+      expect(f!.move, 'zig_zag');
+      expect(f.params['who'], 'partners');
+      expect(f.params['places'], 2);
+      expect(f.params['slide'], 'left');
+      expect(f.params['destination'], 'thirdNeighbors');
+      expect(f.note, isNull);
+    });
+
+    test('legs that do not chain decline, as "(R;R …)" does', () {
+      final f = _parse('Weave the line with partner (L;R to N2; L;R to N3)');
+      expect(f!.move, 'zig_zag');
+      expect(f.params.containsKey('slide'), isFalse);
+      expect(f.params.containsKey('places'), isFalse);
+      expect(f.params.containsKey('destination'), isFalse);
+      expect(f.note, 'L;R to N2; L;R to N3');
+    });
+
+    test('a leg begun and not finished keeps the first pair, as before', () {
+      final f = _parse('Weave the line with partner (R;L to N2; L)');
+      expect(f!.params['slide'], 'right');
+      expect(f.params.containsKey('places'), isFalse);
+      expect(f.params.containsKey('destination'), isFalse);
+      expect(f.note, 'R;L to N2; L');
     });
 
     test('two slide-shaped brackets are ambiguous → default slide', () {

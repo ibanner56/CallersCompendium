@@ -2112,11 +2112,14 @@ Object? _effective(FigureMatch match, String key) {
 /// param besides `who` that the line set, or that its alias or move gives a
 /// value (a bare `roll away` is done with partners; even an `unspecified`
 /// default counts, since the move names that dancer). Then the figure is not
-/// only the two role1s or role2s, so the role token does not apply.
+/// only the two role1s or role2s, so the role token does not apply. A
+/// `destination` is not such a dancer: it is who the figure ends up facing,
+/// not one it is done with (zig zag's, taxonomy v41, #2705, as
+/// [_counterpartParams] says of a promenade's).
 bool _namesAnotherDancer(FigureMatch match) {
   final specs = contraTaxonomy.resolve(match.moveId)?.params ?? const {};
   for (final MapEntry(key: key, value: spec) in specs.entries) {
-    if (key == 'who') continue;
+    if (key == 'who' || key == 'destination') continue;
     if (spec.kind != ParamKind.dancerSet && spec.kind != ParamKind.dancerPair) {
       continue;
     }
@@ -4876,42 +4879,66 @@ bool _annotationBodyHasLowercase(String body) =>
 
 // --- Weave-the-line slide direction (#1415) ---------------------------------
 
-/// TCB writes `Weave the line with partner (R;L to N2)`. The bracket is a
-/// SLIDE direction, not a pass list: `R;L` slides right, then left, so the line
-/// is `zig_zag` with `slide: right` (`L;R` → `left`). The shared
+/// TCB writes `Weave the line with partner (R;L to N2)`. The bracket is the
+/// weave's path of SLIDES, not a pass list: `R;L` slides right, then left, so
+/// the line is `zig_zag` with `slide: right` (`L;R` → `left`). The shared
 /// [_weaveTheLine] recognizer cannot read it because `_normalize` drops the
 /// bracket first, so `slide` fell back to the taxonomy default `left` and
 /// `(R;L …)` and `(L;R …)` imported identically.
 ///
+/// Since taxonomy v41 (#2705) a bracket that is only a path, [_weavePath]'s
+/// alternating sides with `to <code>` at each leg's end, also fills `places`
+/// and `destination`: `(L;R to N2; R;L to N3)` is `slide: left`, `places: 2`,
+/// `destination: thirdNeighbors`, and `(R;L;R)` is two places.
+///
 /// Declines (→ today's reading, `slide` defaulted, bracket kept as a note when
-/// it has prose) unless EXACTLY ONE bracket is `R;L` or `L;R`, optionally
-/// followed by whitespace and more text. A
+/// it has prose) unless EXACTLY ONE bracket is such a path or starts `R;L` or
+/// `L;R`, optionally followed by whitespace and more text. A
 /// non-mirrored pair (`R;R`) cannot be shown faithfully — the renderer always
-/// derives the zag as the mirror of the zig (`renderer.dart`) — and a line
-/// that is not `zig_zag` after annotation stripping is not a weave.
+/// derives the zag as the mirror of the zig (`renderer.dart`) — nor can a
+/// second leg that does not start where the first ended (`L;R to N2; L;R to
+/// N3`), and a line that is not `zig_zag` after annotation stripping is not a
+/// weave.
 ///
 /// `with neighbor N2` (`N0`–`N4`) is read as `with N2 neighbor`, so the
 /// subject is the `who` (the maintainer's ruling, 2026-12-11: "weave the line
-/// is a zigzag", with `who` from the subject and the codes as the note).
+/// is a zigzag", with `who` from the subject and the codes as the note, which
+/// since v41 holds only a bracket that is not a whole path).
 ///
-/// The annotation is kept as the note whenever it carries prose (`R;L to N2`:
-/// the destination is not modelled), through the same lowercase shape gate
-/// [_proseAnnotation] applies. A bare `(R;L)` is all-uppercase shorthand that
-/// gate never preserves, and the fact it states now lives in `slide`, so it
-/// gets no note.
+/// A bracket read whole as a path is not kept as a note: what it states now
+/// lives in the params. Any other annotation is kept as the note whenever it
+/// carries prose (`R;L to new neighbors`, whose destination is not a code),
+/// through the same lowercase shape gate [_proseAnnotation] applies. A bare
+/// `(R;L)` is all-uppercase shorthand that gate never preserves, and it is a
+/// path besides, so it gets no note.
 FigureMatch? _weaveSlideAnnotation(String scrubbed) {
   if (!_weaveAnchor.hasMatch(scrubbed)) return null;
   final annotations = _parenAnnotations(scrubbed);
   String? slide;
+  _WeavePath? path;
+  String? pathBody;
   var slideShaped = 0;
   for (final body in annotations) {
+    final whole = _weavePath(body);
+    if (whole != null) {
+      slideShaped++;
+      slide = whole.slide;
+      path = whole;
+      pathBody = body;
+      continue;
+    }
     final m = _weaveSlideRe.firstMatch(body);
     if (m == null) continue;
     final first = m.group(1)!.toUpperCase();
     final second = m.group(2)!.toUpperCase();
     slideShaped++;
-    if (first == second) return null;
+    // A next leg that does not start where the last one ended (`L;R to N2;
+    // L;R to N3`) is not this figure either (decision 6 on #2705). One that
+    // does but that [_weavePath] cannot read whole (`R;L to N2; L`, a leg
+    // begun and not finished) keeps the first pair's slide, as before v41.
+    if (first == second || _weaveLegsBreakChain(body)) return null;
     slide = first == 'R' ? 'right' : 'left';
+    path = null;
   }
   if (slideShaped != 1 || slide == null) return null;
 
@@ -4929,9 +4956,12 @@ FigureMatch? _weaveSlideAnnotation(String scrubbed) {
   // A body that is ONLY the slide pair (`R;L`, `r;l`) is fully consumed by
   // `slide`; the case-insensitive match must not let a lowercase spelling pass
   // the lowercase prose gate and duplicate it as a note.
+  // A body read whole as a path is fully consumed by the params too, midpoint
+  // included (see [_weavePath]).
   final prose = annotations
       .where(
         (b) =>
+            b != pathBody &&
             _annotationBodyHasLowercase(b) &&
             !_looksLikePerRoleBody(b) &&
             !_weaveBareSlideRe.hasMatch(b),
@@ -4940,9 +4970,98 @@ FigureMatch? _weaveSlideAnnotation(String scrubbed) {
   return _withAnnotationNote(
     match,
     _joinAnnotations(prose),
-    extraParams: {'slide': slide},
+    extraParams: {
+      'slide': slide,
+      if (path != null && path.places > 1) 'places': path.places,
+      'destination': ?path?.destination,
+    },
   );
 }
+
+/// A weave's bracket read whole by [_weavePath].
+typedef _WeavePath = ({String slide, int places, String? destination});
+
+/// Reads a weave's whole bracket body as the path it travels (taxonomy v41,
+/// #2705), or null when the body is not only that.
+///
+/// The body is `;`-separated sides, `R` or `L`, alternating, one more than
+/// the places travelled: `R;L` is one place, `R;L;R` two. A side may end a
+/// leg with `to <code>`, the dancers met there, and The Caller's Box writes
+/// the next leg starting on the side the last one ended on: `L;R to N2; R;L to
+/// N3`. That repeated side is one continuous slide (the maintainer's decision
+/// 6 on #2705), so it is read once and the body is `left`, two places, to
+/// `thirdNeighbors`. A leg that does not chain (`L;R to N2; L;R to N3`), a
+/// repeated side anywhere else (`R;R`), a code [tcbPassPeople] does not map, a
+/// stated midpoint with no final destination, or more places than
+/// `zig_zag.places` holds (5) is not this figure, and the caller falls back to
+/// reading the first pair alone.
+///
+/// Only the final destination is kept. A midpoint (`to S1` in `L;R to S1; R;L
+/// to S2`) is dropped rather than noted: it is the dancers met one place
+/// before the destination, which the places and the destination already say.
+_WeavePath? _weavePath(String body) {
+  final sides = <String>[];
+  String? destination;
+  var legEnded = false;
+  final segments = body.split(';');
+  for (final segment in segments) {
+    final m = _weaveSideRe.firstMatch(segment.trim());
+    if (m == null) return null;
+    final side = m.group(1)!.toUpperCase();
+    final code = m.group(2)?.toLowerCase();
+    if (legEnded) {
+      // The next leg's first side repeats the last leg's last: one slide.
+      if (side != sides.last || code != null) return null;
+      legEnded = false;
+      continue;
+    }
+    if (sides.isNotEmpty && side == sides.last) return null;
+    sides.add(side);
+    if (code != null) {
+      destination = tcbPassPeople[code];
+      if (destination == null) return null;
+      legEnded = true;
+    }
+  }
+  // A body ending on a chained side (`L;R to N2; R`) states a leg it never
+  // travels, and one whose last side states no `to` after an earlier one did
+  // gives only a midpoint.
+  if (!legEnded && destination != null) return null;
+  final places = sides.length - 1;
+  if (places < 1 || places > _zigZagMaxPlaces) return null;
+  return (
+    slide: sides.first == 'R' ? 'right' : 'left',
+    places: places,
+    destination: destination,
+  );
+}
+
+/// Whether a leg of [body] after a `to <code>` starts on a side other than
+/// the one the leg before it ended on: `L;R to N2; L;R to N3`. A segment that
+/// is not a side ([_weaveSideRe]) is not judged.
+bool _weaveLegsBreakChain(String body) {
+  String? legEnd;
+  for (final segment in body.split(';')) {
+    final m = _weaveSideRe.firstMatch(segment.trim());
+    if (m == null) return false;
+    final side = m.group(1)!.toUpperCase();
+    if (legEnd != null && side != legEnd) return true;
+    legEnd = m.group(2) == null ? null : side;
+  }
+  return false;
+}
+
+/// One side of a weave's path, `R` or `L`, optionally ending a leg with `to
+/// <code>` (`N2`, `S1`, `P`): group 1 the side, group 2 the code.
+final RegExp _weaveSideRe = RegExp(
+  r'^([RL])(?:\s+to\s+([a-z][0-9]?))?$',
+  caseSensitive: false,
+);
+
+/// `zig_zag.places`'s largest value, read from the taxonomy so this reader
+/// cannot drift from it.
+final int _zigZagMaxPlaces =
+    contraTaxonomy.moves['zig_zag']!.params['places']!.placesMax;
 
 final RegExp _weaveAnchor = RegExp(r'\bweave\b', caseSensitive: false);
 
@@ -4955,7 +5074,8 @@ final RegExp _weaveNeighborCodeRe = RegExp(
 );
 
 /// `R;L`/`L;R` at the start of a bracket body, then end or whitespace (so
-/// `R;L2`, `R;Lx` and a longer pass list `R;L;R` are not slide-shaped).
+/// `R;L2`, `R;Lx` and a longer pass list `R;L;R` are not slide-shaped; since
+/// v41 [_weavePath] reads `R;L;R` whole before this is tried).
 /// Bounded: the body is already capped at 120 characters by
 /// [_parenAnnotationRe].
 final RegExp _weaveBareSlideRe = RegExp(

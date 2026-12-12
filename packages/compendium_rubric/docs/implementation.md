@@ -888,7 +888,8 @@ a "slight diagonal" note) apply only when its provenance is The Caller's Box
 > 2026-12-05, from Hudson's note on Mountains in Sunny Windows)*. A weave the
 > line that takes the hands four to the next neighbours ("Weave the line with
 > partner (R;L to N2; L)", a `zig_zag` with a note clause `to N2` that speaks
-> of the whole hands four, or such a weave inside a container) is the
+> of the whole hands four, a one-place `zig_zag` whose `destination` is
+> `nextNeighbors` (taxonomy v41), or such a weave inside a container) is the
 > progression itself (unless the figure also names `nextNeighbors` in a
 > param, which places the progression before it) and is never skipped as an
 > excursion, also in the alternating

@@ -1399,6 +1399,22 @@ final Taxonomy contraTaxonomy = Taxonomy(
           defaultValue: 'none',
           choices: ['none', 'ring', 'allemande'],
         ),
+        // v41 (#2705): how many places the weave travels. Each place beyond
+        // the first adds one more alternating zig or zag to the display line
+        // ("zig left zag right zig left"). A concrete `1`, not the sentinel,
+        // so every figure stored before v41 reads as it did (maintainer
+        // decision 1 on the issue); at most 5 (decision 5, tentative).
+        'places': ParamSpec(ParamKind.places, defaultValue: 1, maxPlaces: 5),
+        // v41 (#2705): who the dancers end up facing, "to third neighbors".
+        // The full dancer-set domain with the sentinel default, as
+        // `promenade.destination` (decision 2); dropped from the line while
+        // unstated. Neither new param reaches canonical text (decision 4):
+        // `renderTemplate` below is unchanged.
+        'destination': ParamSpec(
+          ParamKind.dancerSet,
+          defaultValue: ParamVocab.unspecified,
+          choices: _dancerOrUnspecified,
+        ),
         'beats': ParamSpec(ParamKind.beats, defaultValue: 6),
       },
       renderTemplate: '{who} {move} {slide}',

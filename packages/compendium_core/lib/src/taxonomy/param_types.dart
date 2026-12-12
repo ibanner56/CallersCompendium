@@ -30,7 +30,8 @@ enum ParamKind {
   rotation,
 
   /// Distance travelled around a ring/star, 1–10 "places" (circle, star,
-  /// facing star, square through). Stored as places directly (not ContraDB's
+  /// facing star, square through), or fewer where a spec sets
+  /// [ParamSpec.maxPlaces] (`zig_zag.places`, 1–5). Stored as places directly (not ContraDB's
   /// degrees), analogous to [rotation] being stored in turns.
   ///
   /// A spec may opt into [ParamVocab.unspecified] by listing it in
@@ -407,6 +408,7 @@ class ParamSpec {
     this.choices,
     this.allowManualClear = true,
     this.requiredOnEntry = false,
+    this.maxPlaces,
   });
 
   final ParamKind kind;
@@ -462,6 +464,17 @@ class ParamSpec {
   /// opens and saves as it is. Requires [choices] to admit the sentinel.
   final bool requiredOnEntry;
 
+  /// A [ParamKind.places] spec's own upper bound, below the kind's 10
+  /// ([placesMax]). Null keeps the kind's. `zig_zag.places` (taxonomy v41,
+  /// #2705) is the first to set it, to 5. [validate], the figure editor's
+  /// field, the wording-condition range and the param opposites all read the
+  /// bound through [placesMax], so they agree on what the param can hold.
+  final int? maxPlaces;
+
+  /// The largest value this [ParamKind.places] spec accepts: [maxPlaces], else
+  /// the kind's 10.
+  int get placesMax => maxPlaces ?? 10;
+
   /// Whether [value] belongs to this parameter's domain.
   bool validate(Object? value) {
     switch (kind) {
@@ -507,7 +520,7 @@ class ParamSpec {
               value == ParamVocab.unspecified &&
               choices!.contains(value);
         }
-        return value is int && value >= 1 && value <= 10;
+        return value is int && value >= 1 && value <= placesMax;
       case ParamKind.number:
         return value is int && value >= 0 && value <= 99;
       case ParamKind.fraction:
