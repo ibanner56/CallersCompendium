@@ -2763,8 +2763,10 @@ If the amended change needs that pass to re-run, it needs a marker of its own.
     third neighbours), and `validateFigure` reports `unknown_param` for each.
     Whether its figure editor keeps the unknown params on save was not run.
 
-- v41 (`balance.formation`, with `balance_the_ring` as its alias, issue
-  #2809): a balance can name the shape the whole set balances in.
+- v41, also (`balance.formation`, with `balance_the_ring` as its alias,
+  issue #2809): added to the unreleased v41 rather than bumped again
+  (CONTRIBUTING.md "Versioned formats"). A balance can name the shape the
+  whole set balances in.
   - **`balance.formation`** (`choice`, default `unspecified`): `ring`,
     `star`, `diamond`, `facingStar`, `cloverleaf`, `longLines`, or `custom`
     with the dancer's own words in **`formationText`** (`text`). The
