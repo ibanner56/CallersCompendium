@@ -606,7 +606,8 @@ class _CompoundEditorScreenState extends State<CompoundEditorScreen> {
   // ---------------------------------------------------------------- model --
 
   /// The slots of [draft]'s move a parameter may fill, in the move's order:
-  /// every slot but beats, and none an alias pins without an inverse pair.
+  /// every slot but beats, none an alias pins without an inverse pair, and
+  /// no mirror center on a figure that is not mirrored.
   List<MapEntry<String, ParamSpec>> _slotsOf(FigureDraft draft) {
     final move = draft.move;
     if (move == null || draft.isContainerDraft || move == customMove) {
@@ -620,7 +621,10 @@ class _CompoundEditorScreenState extends State<CompoundEditorScreen> {
         if (slot.key != 'beats' &&
             !(alias != null &&
                 alias.inversePairId == null &&
-                alias.pinnedParams.containsKey(slot.key)))
+                alias.pinnedParams.containsKey(slot.key)) &&
+            // A mirror figure's center (taxonomy v41, #2829) is a slot only
+            // while the figure is mirrored, as in the figure editor.
+            !hidesMirrorCenter(def.id, slot.key, draft.params))
           slot,
     ];
   }

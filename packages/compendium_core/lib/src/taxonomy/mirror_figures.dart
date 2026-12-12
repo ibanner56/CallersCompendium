@@ -21,8 +21,8 @@ const String mirrorSide = 'mirror';
 /// line whose center has no inverse (`ones split threes`) is not read as a
 /// mirror figure. Stored only while it names a pair
 /// and the figure is mirrored: [Taxonomy.entryParams] seeds none, and
-/// `applyParamChange` removes it when it is cleared or the figure stops being
-/// mirrored, so a figure that is not a split mirror carries no key a peer on
+/// `applyParamChange` stores none on a figure that is not mirrored and
+/// removes it when it is cleared or the figure stops being mirrored, so a figure that is not a split mirror carries no key a peer on
 /// taxonomy v40 (whose `validateFigure` rejects a param it does not know)
 /// would refuse.
 const String mirrorCenterParam = 'center';

@@ -118,6 +118,17 @@ void main() {
       aggressiveBeats: false,
     );
 
+    test('a center set on a figure that is not mirrored is not stored', () {
+      // A compound's bound `center` reaches here: a figure that is not
+      // mirrored must not carry a key a taxonomy v40 peer rejects.
+      final params = <String, Object?>{'who': 'neighbors', 'hand': 'right'};
+      change('allemande', params, mirrorCenterParam, 'ones');
+      expect(params.containsKey(mirrorCenterParam), isFalse);
+      final mirrored = <String, Object?>{'hand': mirrorSide};
+      change('allemande', mirrored, mirrorCenterParam, 'ones');
+      expect(mirrored[mirrorCenterParam], 'ones');
+    });
+
     test('leaving the mirror drops the center', () {
       final params = <String, Object?>{
         'who': 'neighbors',
@@ -449,6 +460,36 @@ void main() {
             mirrorCenterParam: 'ones',
           },
         ),
+        testFigure(
+          move: 'pass_through',
+          params: {
+            'who': 'neighbors',
+            'where': 'along',
+            'shoulder': mirrorSide,
+            mirrorCenterParam: 'ones',
+          },
+        ),
+        testFigure(
+          move: 'shoulder_round',
+          params: {
+            'who': 'nextNeighbors',
+            'shoulder': mirrorSide,
+            mirrorCenterParam: 'twos',
+          },
+        ),
+        // The alias the editor offers a mirror on, and its bare form.
+        testFigure(
+          move: 'pass_by',
+          params: {
+            'who': 'neighbors',
+            'shoulder': mirrorSide,
+            mirrorCenterParam: 'ones',
+          },
+        ),
+        testFigure(
+          move: 'pass_by',
+          params: {'who': 'neighbors', 'shoulder': mirrorSide},
+        ),
       ];
       for (final dialect in Dialect.presets) {
         for (final figure in figures) {
@@ -468,5 +509,91 @@ void main() {
         }
       }
     });
+  });
+
+  group('what else reads a mirror', () {
+    test('a mirror figure has its own snippet key, and so does its center', () {
+      String? key(String move, Map<String, Object?> params) =>
+          figureSnippetSignature(testFigure(move: move, params: params), tax);
+      for (final MapEntry(key: move, value: side) in mirrorSideParams.entries) {
+        final real = side == 'direction' ? 'clockwise' : 'right';
+        final plain = key(move, {side: real});
+        final bare = key(move, {side: mirrorSide});
+        final ones = key(move, {side: mirrorSide, mirrorCenterParam: 'ones'});
+        final twos = key(move, {side: mirrorSide, mirrorCenterParam: 'twos'});
+        expect({plain, bare, ones, twos}, hasLength(4), reason: move);
+        // A stray center on a plain figure leaves its key alone.
+        expect(
+          key(move, {side: real, mirrorCenterParam: 'ones'}),
+          plain,
+          reason: move,
+        );
+      }
+    });
+
+    test('a "while" line keeps the mirror', () {
+      final swing = testFigure(move: 'swing', params: {'who': 'partners'});
+      for (final MapEntry(key: move, value: side) in mirrorSideParams.entries) {
+        final line = renderer.render(
+          Figure.modifier(
+            figures: [
+              swing,
+              testFigure(
+                move: move,
+                params: {
+                  'who': 'neighbors',
+                  side: mirrorSide,
+                  mirrorCenterParam: 'ones',
+                },
+              ),
+            ],
+            beats: 8,
+          ),
+          Dialect.canonical,
+        );
+        expect(line, contains('doing a mirror '), reason: line);
+        expect(line, endsWith(', ones split twos'), reason: line);
+      }
+    });
+
+    test(
+      'a wording that does not place the split is not used for a mirror',
+      () {
+        final figure = testFigure(
+          move: 'allemande',
+          params: {
+            'who': 'neighbors',
+            'hand': mirrorSide,
+            'travel': 1.5,
+            mirrorCenterParam: 'ones',
+          },
+        );
+        final sided = Dialect.canonical.copyWith(
+          moveWordings: {'allemande': '{who} turn by the {hand} {travel}'},
+        );
+        expect(
+          renderer.render(figure, sided),
+          'neighbor mirror allemande 1½, ones split twos',
+        );
+        // The wording still reads for a sided allemande.
+        expect(
+          renderer.render(
+            testFigure(
+              move: 'allemande',
+              params: {'who': 'neighbors', 'hand': 'left', 'travel': 1.5},
+            ),
+            sided,
+          ),
+          'neighbor turn by the left 1½',
+        );
+        final placed = Dialect.canonical.copyWith(
+          moveWordings: {'allemande': '{who} {move} {travel} ({center})'},
+        );
+        expect(
+          renderer.render(figure, placed),
+          'neighbor mirror allemande 1½ (ones split twos)',
+        );
+      },
+    );
   });
 }

@@ -47,7 +47,11 @@ built figure.
   balance, star and pass-through base lines. A line whose template never shows
   the move name (ECD's `{hand} hands across`, `arm {hand}`) keeps its side, as
   do a side worded inside a phrase ("take {hand} hands") and any slot a
-  dialect wording writes out.
+  dialect wording writes out. A mirror figure (taxonomy v41) states no side:
+  a built-in `%S` name is skipped for it, and a dialect's own `%S` name
+  injects nothing, so "turn by the %S hand" reads "mirror turn by the hand".
+  A wording is used for a mirror figure only if it places the split as
+  `{center}` (`ones split twos`); otherwise the default line reads.
 - `dancers` substitutes the dancer tokens (ContraDB's parallel `dancers` map) —
   the positional/relational sets (`neighbors`, `ones`, `partners`,
   `nextNeighbors`, `centers`) **and** the single-dancer identities

@@ -45,8 +45,9 @@ void seedChainHand(String moveId, Map<String, Object?> params) {
 ///   dancers: clearing it removes the key ([roryTwoPlacesParam]).
 /// - **a mirror figure's `center`** (v41, #2829) is stored only while it
 ///   names a pair and the figure is mirrored: clearing it removes the key,
-///   and so does changing the side param ([mirrorSideParams]) to anything
-///   but [mirrorSide].
+///   setting it on a figure that is not mirrored stores nothing, and
+///   changing the side param ([mirrorSideParams]) to anything but
+///   [mirrorSide] removes it.
 /// - **a `balance` flag** shifts `beats` by +4 (on) or -4 (off) from the
 ///   current count, clamped to 0..64, including a manual override, and returns
 ///   before the rules below.
@@ -93,8 +94,12 @@ String applyParamChange(
   final mirrorMove = taxonomy.resolve(move)?.id;
   if (mirrorSideParams.containsKey(mirrorMove)) {
     if (key == mirrorCenterParam &&
-        (value == null || value == ParamVocab.unspecified)) {
-      // Stored only while it names a pair (see [mirrorCenterParam]).
+        (value == null ||
+            value == ParamVocab.unspecified ||
+            !isMirrored(mirrorMove!, params))) {
+      // Stored only while it names a pair and the figure is mirrored (see
+      // [mirrorCenterParam]): a figure that is not mirrored has no pair
+      // splitting the other, and a taxonomy v40 device rejects the key.
       params.remove(key);
       return move;
     }

@@ -1285,6 +1285,11 @@ class FigureRenderer {
       sourceName,
       isTakeOnly
           ? 'taking'
+          // A mirror figure (taxonomy v41, #2829): the fixed gerunds below
+          // replace the whole name and would drop the word "mirror", and a
+          // dialect name's first word is now "mirror" itself.
+          : isMirrored(def.id, taxonomy.effectiveParams(figure))
+          ? 'doing a $renderedName'
           : hasDialectMoveSubstitution
           ? _gerundiveDialectMoveName(renderedName)
           : _gerundiveMoveName(figure.move, def.id, renderedName),
@@ -1606,6 +1611,36 @@ class FigureRenderer {
     String? canonicalMoveId,
     Map<String, Object?>? effectiveParams,
   ]) {
+    final wording = _resolvedSidedMoveWording(
+      figure,
+      dialect,
+      canonicalMoveId,
+      effectiveParams,
+    );
+    if (wording == null) return null;
+    // A mirror figure (taxonomy v41, #2829) takes a wording only if the
+    // wording places its split (`{center}`). One written before v41 was
+    // written for a sided figure: it would drop the split, and the mirror
+    // too where it names the side in place of `{move}` ("turn by the
+    // {hand}"), so the default line is used.
+    final moveId = canonicalMoveId ?? taxonomy.resolve(figure.move)?.id;
+    if (moveId != null &&
+        isMirrored(
+          moveId,
+          effectiveParams ?? taxonomy.effectiveParams(figure),
+        ) &&
+        !_wordingSlotNames(wording).contains(mirrorCenterParam)) {
+      return null;
+    }
+    return wording;
+  }
+
+  String? _resolvedSidedMoveWording(
+    Figure figure,
+    Dialect dialect,
+    String? canonicalMoveId,
+    Map<String, Object?>? effectiveParams,
+  ) {
     final moveId = canonicalMoveId ?? taxonomy.resolve(figure.move)?.id;
     if (moveId == null) return null;
     // An alias with its own dialect name ([MoveAlias.listedAsMove])

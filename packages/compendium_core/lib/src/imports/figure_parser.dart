@@ -3570,6 +3570,11 @@ bool _startsWithAt(List<String> w, int at, List<String> phrase) {
 /// a stated hand (`pass by left hand`) is left over and declines, and so is a
 /// dancer after the move (`pass by the ladies` names whom they pass, not who).
 _Match? _passByNamed(List<String> w) {
+  if (_phraseIndex(w, ['pass', 'by']) == -1) return null;
+  // A mirror pass by (taxonomy v41, #2829), which the renderer writes as
+  // "mirror pass by" with an optional ", ones split twos".
+  final mirror = _takeMirror(w);
+  if (mirror.declines) return null;
   var at = -1;
   for (var i = 0; i + 1 < w.length; i++) {
     if (w[i] == 'pass' && w[i + 1] == 'by') {
@@ -3608,9 +3613,15 @@ _Match? _passByNamed(List<String> w) {
     }
   }
   if (i != tail.length) return null;
+  if (mirror.mirror && shoulder != null) return null;
   return _Match(
     'pass_by',
-    {'who': ?who, 'shoulder': ?shoulder, 'where': ?dir},
+    {
+      'who': ?who,
+      'shoulder': ?(mirror.mirror ? mirrorSide : shoulder),
+      'where': ?dir,
+      mirrorCenterParam: ?mirror.center,
+    },
     null,
     who == null,
   );

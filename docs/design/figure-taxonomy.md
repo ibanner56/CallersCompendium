@@ -127,8 +127,8 @@ to look, not a claim of drift.
 |---|---|---|
 | dancerSet | everyone, larks*, robins*, ones, twos, threes, fours, partners, neighbors, sameRoles, shadows, secondShadows, prevNeighbors, prevRole1s, prevRole2s, nextNeighbors, nextRole1s, nextRole2s, thirdNeighbors, fourthNeighbors, firstCorners, secondCorners, thirdCorners, opposites, prevPartners, nextPartners, … | *canonical role IDs are `role1`/`role2` — see below. Positional/relational tokens (all except `role1s`/`role2s`) are also **dialect-substitutable** via the dialect `dancers` map. The four `prevRole1s`/`prevRole2s`/`nextRole1s`/`nextRole2s` (v40) read in the dialect's role words ("next larks") unless it rewords them. The five mixer partner-series tokens (`prevPartners`/`nextPartners`/`thirdPartners`/`fourthPartners`/`fifthPartners`) are offered in the **figure editor dropdown only when the dance is marked a mixer** — unless the figure already stores one of them, in which case it remains visible and selectable on that figure (see `offerableDancerSets`). The tokens are unrestricted everywhere else (dialect editor, search, etc.). |
 | dancerPair | subset of dancerSet valid for the move | |
-| handedness / shoulder | right, left | |
-| spinDirection | clockwise, counterclockwise | |
+| handedness / shoulder | right, left | a move's `choices` may add values: `mirror` on the six mirror moves (v41), `cloverleaf` on ECD `turn_single.shoulder` |
+| spinDirection | clockwise, counterclockwise | `mad_robin.direction` also takes `mirror` (v41) and `unspecified` |
 | rotation | 0.25 … 2.5 in quarter steps | replaces ContraDB degrees (90–900) |
 | places | 1 … 10 int | ring/star travel; replaces ContraDB degrees; renders "N places". `circle.places` and `star.places` may also be `unspecified`, which renders nothing (v39) |
 | number | 0 … 99 int | a plain count; renders the digits alone, no unit word. Figures of your own, and `starburst.travel` (v39), the one built-in slot of this kind |
@@ -2720,20 +2720,33 @@ If the amended change needs that pass to re-run, it needs a marker of its own.
     only while it names a pair and the figure is mirrored, like v40's
     `twoPlaces`: `entryParams` seeds none, `dropUnstatedParams` and
     `applyParamChange` remove it when it is cleared or the side param leaves
-    `mirror`, and the editor shows it only on a mirrored figure.
+    `mirror` (and `applyParamChange` stores none on a figure that is not
+    mirrored), and the figure editor, the compound editor and the defaults
+    screen offer it only on a mirrored figure.
   - **Rendering.** "mirror" reads before the move name on every path, the
     side slot is empty, and the split follows: display `neighbor mirror
     allemande 1½, ones split twos`, canonical `neighbors mirror allemande 1½
     ones split twos`. A built-in `%S` name ("%S shoulder round", "pass by %S
-    shoulders") is skipped for a mirror; a dialect's own name still applies.
-    A dialect wording may place the split as `{center}`. A figure that is not
+    shoulders") is skipped for a mirror; a dialect's own name still applies,
+    its `%S` empty. A dialect wording is used for a mirror only if it places
+    the split as `{center}`: one written before v41 was written for a sided
+    figure and would drop the split (or the mirror, where it names the side
+    in place of `{move}`), so the default line reads instead. In a "while"
+    line a mirror reads `doing a mirror dosido` rather than the move's fixed
+    gerund, which would drop the word. The walkthrough snippet key adds the
+    side param and a stated `center` for a mirrored figure only
+    (`figureSnippetSignature`), so a snippet written for a plain dosido is
+    not reused for a mirror one, and every key stored before v41 is
+    unchanged. A figure that is not
     mirrored renders exactly as before, so **no stored canonical text
     changes**: no migration, no rebuild. A mirror is its own opposite in a
     compound (`ParamOpposites`).
   - **Import.** The shared grammar reads `mirror` (and a trailing `<pair>
     split <pair>`, so a displayed figure reads back) on the six moves; a
     mirror with a stated side (`mirror allemande left`, a mirror seesaw)
-    contradicts itself and stays `custom`. A mirror pass through also reads
+    contradicts itself and stays `custom`. The `pass_by` alias reads `mirror
+    pass by` as the editor offers and the display writes it. A mirror pass
+    through also reads
     its leading dancer set as `who` (`Neighbor mirror pass through along`); a
     plain one still does not. The Caller's Box's `(ones split twos)`
     annotation fills `center` (`_mirrorSplitAnnotation`); every other

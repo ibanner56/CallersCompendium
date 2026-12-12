@@ -1432,7 +1432,9 @@ line on an `allemande`, `do_si_do`, `pass_through`, `shoulder_round`,
   robin's `direction`), and a `<pair> split <pair>` in the words into
   `center`, so the display's own `neighbor mirror allemande 1½, ones split
   twos` reads back. A mirror line that also states a side (`mirror allemande
-  left`, `mirror seesaw`) contradicts itself and stays `custom`. A mirror pass
+  left`, `mirror seesaw`) contradicts itself and stays `custom`. The
+  `pass_by` alias reads `mirror pass by` too (`_passByNamed`), as the display
+  writes it. A mirror pass
   through reads its leading dancer set as `who`; a plain one still does not
   (the walk-forward notes under the shared parser say why).
 - **The `(X split Y)` annotation** is read by the `_mirrorSplitAnnotation`
