@@ -139,13 +139,15 @@ void main() {
         'modifier',
         [fab('ones'), 'roll_away'],
       );
-      // The Caller's Box front end's own `while` modifier reads it too.
+      // The Caller's Box front end's own `while` modifier reads it too, here
+      // in words only the typed-line reading takes (the Caller's Box writes
+      // `In lines of eight, go forward and back`).
       final tcb = parseFigureLines(
-        'Ones forward and back while larks roll away neighbors',
+        'Lines of eight forward and back while larks roll away neighbors',
         frontEnd: tcbFigureFrontEnd,
       ).single;
       expect(tcb.isModifier, isTrue);
-      expect(tcb.subFigures.first.params, fab('ones'));
+      expect(tcb.subFigures.first.params, fab('lines of eight'));
     });
 
     test('a side that names no shape or group stays custom text', () {
