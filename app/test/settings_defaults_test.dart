@@ -2369,6 +2369,44 @@ void main() {
       );
     });
 
+    testWidgets(
+      "a figure 8 offers no double default, nor a Rory O'More two places "
+      '(#2894)',
+      (tester) async {
+        // A plain line states each by leaving it out, so a default would be
+        // laid over every plain figure 8 or Rory O'More typed.
+        final repos = openTestRepositories();
+        await repos.settings.set(
+          kDefaultMoveParamOverridesKey,
+          encodeMoveParamOverrides({
+            'figure_8': {'where': 'below'},
+            'rory_o_more': {'slide': 'left'},
+          }),
+        );
+        await _pumpDefaults(tester, repos);
+        await tester.binding.setSurfaceSize(const Size(1200, 6400));
+        await tester.pumpAndSettle();
+
+        expect(
+          find.byKey(const ValueKey('move-default-figure_8-double')),
+          findsNothing,
+        );
+        expect(
+          find.byKey(const ValueKey('move-default-rory_o_more-twoPlaces')),
+          findsNothing,
+        );
+        // Positive control: their other params are still offered.
+        expect(
+          find.byKey(const ValueKey('move-default-figure_8-where')),
+          findsWidgets,
+        );
+        expect(
+          find.byKey(const ValueKey('move-default-rory_o_more-slide')),
+          findsWidgets,
+        );
+      },
+    );
+
     testWidgets('facing star labels its who override backing up', (
       tester,
     ) async {
@@ -2645,24 +2683,69 @@ void main() {
       );
     });
 
-    testWidgets('clearing a Rory O\'More\'s two places saves no key', (
-      tester,
-    ) async {
-      // `twoPlaces` (taxonomy v40) is kept only while it names dancers: a
-      // saved `unspecified` would be written into every new Rory O'More,
-      // where an older peer rejects the key.
+    testWidgets(
+      'a double or two places saved before #2894 is shown nowhere and '
+      'left as stored',
+      (tester) async {
+        // Settings no longer offers either (#2894): a value saved before is
+        // ignored when a figure is typed or picked (figure_draft_test,
+        // figure_list_editor_test), not migrated, so opening Settings
+        // neither shows it nor rewrites it.
+        final repos = openTestRepositories();
+        final saved = encodeMoveParamOverrides({
+          'figure_8': {'where': 'below', figure8DoubleParam: true},
+          'rory_o_more': {'slide': 'left', roryTwoPlacesParam: 'role2s'},
+        });
+        await repos.settings.set(kDefaultMoveParamOverridesKey, saved);
+        await _pumpDefaults(tester, repos);
+        await tester.binding.setSurfaceSize(const Size(1200, 6400));
+        await tester.pumpAndSettle();
+
+        expect(
+          find.byKey(const ValueKey('move-default-figure_8-double')),
+          findsNothing,
+        );
+        expect(
+          find.byKey(const ValueKey('move-default-rory_o_more-twoPlaces')),
+          findsNothing,
+        );
+        expect(
+          find.byKey(
+            const ValueKey('move-default-rory_o_more-twoPlaces-clear'),
+          ),
+          findsNothing,
+        );
+        // Positive control: both moves' cards are shown, with their other
+        // saved default.
+        expect(
+          find.byKey(const ValueKey('move-default-figure_8-where')),
+          findsWidgets,
+        );
+        expect(
+          find.byKey(const ValueKey('move-default-rory_o_more-slide')),
+          findsWidgets,
+        );
+        expect(await repos.settings.get(kDefaultMoveParamOverridesKey), saved);
+      },
+    );
+
+    testWidgets("clearing a roll away's where saves no key", (tester) async {
+      // `where` (taxonomy v41, #2736) is kept only while stated and not seeded
+      // on entry: a saved `unspecified` would be written into every new roll
+      // away, where an older peer rejects the key. Since #2894 this is the
+      // only clearable field the unstated-value guard serves.
       final repos = openTestRepositories();
       await repos.settings.set(
         kDefaultMoveParamOverridesKey,
         encodeMoveParamOverrides({
-          'rory_o_more': {'slide': 'left', 'twoPlaces': 'role2s'},
+          'roll_away': {'halfSashay': false, 'where': 'across'},
         }),
       );
       await _pumpDefaults(tester, repos);
       await tester.binding.setSurfaceSize(const Size(1200, 6400));
       await tester.pumpAndSettle();
       final clear = find.byKey(
-        const ValueKey('move-default-rory_o_more-twoPlaces-clear'),
+        const ValueKey('move-default-roll_away-where-clear'),
       );
       await tester.ensureVisible(clear);
       await tester.tap(clear);
@@ -2672,40 +2755,7 @@ void main() {
           await repos.settings.get(kDefaultMoveParamOverridesKey),
         ),
         {
-          'rory_o_more': {'slide': 'left'},
-        },
-      );
-    });
-
-    testWidgets('a figure 8 double turned on then off saves no key', (
-      tester,
-    ) async {
-      final repos = openTestRepositories();
-      await repos.settings.set(
-        kDefaultMoveParamOverridesKey,
-        encodeMoveParamOverrides({
-          'figure_8': {'fraction': 'full'},
-        }),
-      );
-      await _pumpDefaults(tester, repos);
-      await tester.binding.setSurfaceSize(const Size(1200, 6400));
-      await tester.pumpAndSettle();
-      final double = find.byWidgetPredicate(
-        (w) =>
-            w is Switch &&
-            w.key == const ValueKey('move-default-figure_8-double'),
-      );
-      await tester.ensureVisible(double);
-      await tester.tap(double);
-      await tester.pumpAndSettle();
-      await tester.tap(double);
-      await tester.pumpAndSettle();
-      expect(
-        moveParamOverridesFromStored(
-          await repos.settings.get(kDefaultMoveParamOverridesKey),
-        ),
-        {
-          'figure_8': {'fraction': 'full'},
+          'roll_away': {'halfSashay': false},
         },
       );
     });

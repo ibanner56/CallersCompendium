@@ -3,6 +3,7 @@ import '../model/enums.dart' show CustomFieldType;
 import '../storage/calling_history_scope.dart' show CallingHistoryTracking;
 import '../sync/sync_record_kind.dart';
 import '../taxonomy/figure_param_domain.dart';
+import '../taxonomy/param_types.dart' show ParamKind;
 import '../taxonomy/taxonomy.dart';
 import '../taxonomy/user_figure_use.dart'
     show userFigureReferenceKeys, userFigureRefKey;
@@ -309,18 +310,19 @@ void _operand(
 }
 
 /// A stored figure param is judged by what the Advanced panel can show and
-/// clear (`advancedFigureParamChoices` in the app's
-/// `advanced_query_builder.dart` keeps the same rule, and an app test sweeps
-/// the shipped taxonomy to hold the two together): it must be a param the move
-/// declares, that an alias does not pin and the figure's id does not already
-/// name ([Taxonomy.isParamNamedById]), with a closed domain, holding a value in
-/// the
+/// clear (`advancedFigureParamChoices` and `advancedFigureFlagOffered` in the
+/// app's `advanced_query_builder.dart` keep the same rule, and an app test
+/// sweeps the shipped taxonomy to hold the two together): it must be a param
+/// the move declares, that an alias does not pin and the figure's id does not
+/// already name ([Taxonomy.isParamNamedById]), and either a yes/no flag
+/// ([ParamKind.flag]) holding a bool, or a param with a closed domain holding
+/// a value in the
 /// **selectable** domain ([figureParamSelectableChoices]) that is not stored
 /// under an alias listed as a move instead ([_storedAsListedAlias]), and that
 /// the taxonomy stores at all ([Taxonomy.neverStoresParamValue]). Anything
 /// else would narrow the search with no control to clear it, or to a value no
 /// stored figure holds: a stored `unspecified`, a param a newer taxonomy
-/// dropped, a free-valued param the panel never renders, a pass through's
+/// dropped, a free-valued param the panel never renders, a flag stored as text, a pass through's
 /// `passType: by` (stored as `pass_by`) or a forward and back's
 /// `formation: longLines` (stored as `long_lines`) or a contra corners'
 /// `fraction: full` (never stored, v41). A move the taxonomy does
@@ -349,6 +351,20 @@ void _figure(
     if (userFigureReferenceKeys.contains(e.key)) continue;
     if (move == null) continue;
     final spec = move.params[e.key];
+    // A flag is searched yes or no (the panel's `advancedFigureFlagOffered`).
+    if (spec?.kind == ParamKind.flag &&
+        !pinned.containsKey(e.key) &&
+        !c.taxonomy.isParamNamedById(moveId!, e.key)) {
+      if (value is! bool) {
+        out.add(
+          MissingReference(
+            MissingReferenceKind.figureParam,
+            '${move.id}.${e.key}=$value',
+          ),
+        );
+      }
+      continue;
+    }
     final domain =
         spec == null ||
             pinned.containsKey(e.key) ||
