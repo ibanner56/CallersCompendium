@@ -8,15 +8,6 @@ explicitly mark N/A with a reason. "Gate" = must pass before tagging.
 > external beta, Play testing tracks, listings, privacy/data forms) is in
 > [`store-submission/`](store-submission/README.md).
 
-## Next release from main
-
-`v0.11.1-beta` is the newest tag, cut from its preparation commit (#2770: app
-`0.11.1`, compendium_core `0.12.1`). Since `v0.11.0-beta`, `main` has not moved
-the schema (42), the schema floor (40) or the contra taxonomy (40), so the next
-release may be a patch tag on the 0.11 line unless a change raises the schema
-first (§1: never raise the schema in a patch release). Update this section when
-the next release's preparation lands.
-
 ## 0. Pre-flight
 - [ ] main is green: your target commit's CI passed — Format/analyze/test and the
  5-platform Build matrix (android/ios/linux/macos/windows). (The **Schema
@@ -29,9 +20,8 @@ the next release's preparation lands.
 ## 1. Version & metadata (Gate)
 - [ ] Inputs are decided and recorded: beta status and valid no-leading-zero
  `X.Y.Z`. The only tags are `vX.Y.Z-beta` and `vX.Y.Z`; the selected tag
- determines channel and prerelease status. Check it against **Next release
- from main** above. If `main` has moved the schema or the taxonomy since the
- last tag, that tag is not a stable
+ determines channel and prerelease status. If `main` has moved the schema
+ or the taxonomy since the last tag, that tag is not a stable
  promotion of the last beta: a release with a schema or taxonomy change gets
  a full beta soak first ([releasing.md](releasing.md#release-cadence)), so it
  is a new `X.Y`'s beta. The tooling does not check this.
