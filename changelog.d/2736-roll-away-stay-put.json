@@ -18,7 +18,7 @@
       "Taxonomy v41: `roll_away.where` (`across`, `along`, `diagonally`, default `unspecified`), which reaches canonical text only when stated. The display renders the half-sashay or stay-put clause; the free-text, ContraDB and Caller's Box readers read them."
     ],
     "changed": [
-      "Taxonomy v41: `roll_away.halfSashay` defaults to true, with no migration. ContraDB's `half_sashay: false` is no longer imported, and the ECD migration's roll away twin carries the half sashay and declines a stay-put or diagonal roll away.",
+      "Taxonomy v41: `roll_away.halfSashay` defaults to true; an unstated `where` is not stored. ContraDB's `half_sashay: false` is no longer imported, and the ECD migration's roll away twin carries the half sashay and declines a stay-put or diagonal roll away.",
       "`figure_codec` writes a stay-put `roll_away` with its `where` and decodes a `halfSashay: false` without one, as written before v41, as the default; a one-time sweep (`rollAwayPreV41HalfSashayRepairDoneKey`) rewrites stored dances and rebuilds their derived index. `compendium_rubric` defers a stay-put roll away."
     ]
   }

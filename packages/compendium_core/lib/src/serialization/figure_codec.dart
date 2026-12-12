@@ -107,14 +107,7 @@ Map<String, Object?> figureToJson(Figure figure) {
 /// holds in-memory [Figure] children which are each re-encoded via
 /// [figureToJson], so nested sub-figures use the exact same codec.
 Map<String, Object?> _paramsToJson(Figure figure) {
-  final params = figure.params;
-  if (_isRollAwayWithoutWhere(figure.move, params)) {
-    // Taxonomy v41 (#2736): a roll away without a half sashay is written with
-    // its `where`, which no build before v41 writes, so that decoding can tell
-    // it from the `false` those builds stored as the plain default
-    // ([_withoutPreV41HalfSashay]).
-    return {...params, rollAwayWhereParam: ParamVocab.unspecified};
-  }
+  final params = _rollAwayWhereAsStored(figure.move, figure.params);
   if (!figure.isContainer || params['figures'] is! List) return params;
   return {
     for (final entry in params.entries)
@@ -199,6 +192,31 @@ Figure _figureFromJson(Map<String, Object?> json, int depth) {
 
 /// The roll away param whose presence marks a v41 writer (#2736).
 const String rollAwayWhereParam = 'where';
+
+/// [params] of a figure of [move] with a roll away's `where` as it is
+/// stored (taxonomy v41, #2736).
+///
+/// A roll away without a half sashay is written with its `where`, which no
+/// build before v41 writes, so that decoding can tell it from the `false`
+/// those builds stored as the plain default ([_withoutPreV41HalfSashay]).
+/// Every other roll away leaves an unspecified `where` out: a build before
+/// v41 knows no `where` and its `validateFigure` rejects the key (dropping,
+/// among others, a synced shorthand that holds the figure), so it meets one
+/// only on a figure that states one or stays put.
+Map<String, Object?> _rollAwayWhereAsStored(
+  String move,
+  Map<String, Object?> params,
+) {
+  if (move != 'roll_away') return params;
+  if (_isRollAwayWithoutWhere(move, params)) {
+    return {...params, rollAwayWhereParam: ParamVocab.unspecified};
+  }
+  if (params['halfSashay'] != false &&
+      params[rollAwayWhereParam] == ParamVocab.unspecified) {
+    return {...params}..remove(rollAwayWhereParam);
+  }
+  return params;
+}
 
 bool _isRollAwayWithoutWhere(String move, Map<String, Object?> params) =>
     move == 'roll_away' &&

@@ -20,7 +20,7 @@ void main() {
   group('taxonomy', () {
     final def = contraTaxonomy.resolve('roll_away')!;
 
-    test('halfSashay defaults on, with no migration (decision 1)', () {
+    test('halfSashay defaults on (decision 1)', () {
       expect(def.params['halfSashay']!.defaultValue, isTrue);
       expect(
         contraTaxonomy.effectiveParams(Figure(move: 'roll_away')),
@@ -369,6 +369,40 @@ void main() {
       final back = figureFromJson(json);
       expect(back.params['halfSashay'], isFalse);
       expect(renderer.render(back, larks), renderer.render(f, larks));
+    });
+
+    test('a roll away that states no where stores none, as v40 needs', () {
+      // A build before v41 knows no `where`, and its validateFigure rejects
+      // the key: a synced shorthand holding the figure would be dropped.
+      final entry = contraTaxonomy.entryParams('roll_away');
+      expect(entry.containsKey('where'), isFalse);
+      for (final flag in [true, null]) {
+        final json = figureToJson(
+          rollAway({'halfSashay': ?flag, 'where': ParamVocab.unspecified}),
+        );
+        expect(
+          (json['params'] as Map?)?.containsKey('where') ?? false,
+          isFalse,
+        );
+      }
+      expect(
+        figureToJson(rollAway({'where': 'along'}))['params'],
+        containsPair('where', 'along'),
+      );
+    });
+
+    test('a v40 peer turning the flag off reads back as the old default', () {
+      // A v41 half sashay, edited on v40 (where `false` is the ordinary
+      // roll away), comes back without `where` and decodes as a half sashay.
+      final v41 = figureToJson(
+        rollAway(contraTaxonomy.entryParams('roll_away')),
+      );
+      final edited = {
+        ...v41,
+        'params': {...(v41['params'] as Map), 'halfSashay': false},
+      };
+      final back = decodeFigures(jsonEncode([edited])).single;
+      expect(back.params.containsKey('halfSashay'), isFalse);
     });
 
     test('inside a container too', () {
