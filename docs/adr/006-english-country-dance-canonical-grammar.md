@@ -21,6 +21,26 @@
   [ROADMAP.md](../ROADMAP.md))
 - **Deciders**: Maintainers, with community review
 
+### What changed when the rest of v2 was scheduled (12 December 2026)
+
+The maintainer ruled on 12 December 2026 that every ECD taxonomy change from
+the assessment ships together in ECD taxonomy v2, and that all of them are
+being worked on now, for the next release. It follows that ECD taxonomy v2
+is not released until they have all merged. Before this ruling, sharing one
+bump was this ADR's call (§9.7). The changes still open are:
+
+- a set to one side only ([#2850](https://github.com/ibanner56/CallersCompendium/issues/2850));
+- end facing ([#2861](https://github.com/ibanner56/CallersCompendium/issues/2861));
+- a `double` Mad Robin ([#2862](https://github.com/ibanner56/CallersCompendium/issues/2862));
+- head couples, whose shape is still to be ruled on ([#2864](https://github.com/ibanner56/CallersCompendium/issues/2864));
+- mirror figures on ECD's moves ([#2829](https://github.com/ibanner56/CallersCompendium/issues/2829));
+- the hey for five ([#2873](https://github.com/ibanner56/CallersCompendium/issues/2873));
+- a destination on the containers ([#2875](https://github.com/ibanner56/CallersCompendium/issues/2875)).
+
+The last two were asked for on the maintainer's decision sheet for the
+assessment, on 11 December 2026, as their issues record; §9.7's table does
+not list them yet.
+
 ### What changed when the destinations were implemented (12 December 2026)
 
 ECD taxonomy v2 implements the three destination rulings of §9.7
@@ -53,7 +73,8 @@ On 12 December the maintainer asked for it to be implemented, ahead of the
 rest of the assessment, and approved the issue's proposed names and values.
 The approval is recorded in the pull request that implemented #2874. It is
 ECD taxonomy v2, the first change after v1 shipped. The other rulings in
-§9.7 can be added to v2 as long as no release ships it first.
+§9.7 join v2 before it is released (see "What changed when the rest of v2
+was scheduled").
 
 ### What changed when four named figures were opened as questions (11 December 2026)
 
@@ -99,9 +120,10 @@ ruling with the issue that tracks it. They cover:
 - set shapes as destinations (ruled on separately, above).
 
 The maintainer held the one-sided set for a version bump after the
-assessment; holding the other taxonomy changes for the same bump is this
-ADR's call (§9.7). The maintainer confirmed on 12 December 2026 that the
-assessment is done. Spiral opened ECD taxonomy v2 (above); `crosses` and
+assessment. Holding the other taxonomy changes for the same bump was this
+ADR's call (§9.7), until the maintainer ruled on 12 December 2026 that all
+of them ship together in v2, in the next release (above), and confirmed the
+same day that the assessment is done. Spiral opened ECD taxonomy v2 (above); `crosses` and
 `casts` joined it
 ([#2863](https://github.com/ibanner56/CallersCompendium/issues/2863)), and so
 did the destinations
@@ -1581,9 +1603,13 @@ shape from the start, so that re-reading a contra-imported English dance
    Since ECD taxonomy v2, ECD's `cast` also takes the v2 destinations and
    their `destinationOf` and `destinationText`, which contra's `cast` does
    not. Every contra value is still an ECD one, so the re-read stays one to
-   one. Taking them is this document's call, made on 12 December 2026 and
-   not yet put to the maintainer; the alternative, a cast without them,
-   would leave "cast into a line of four" unread.
+   one. This document proposed taking them on 12 December 2026, and the
+   maintainer accepted it the same day, after the pull request that
+   implemented [#2860](https://github.com/ibanner56/CallersCompendium/issues/2860)
+   merged. The acceptance is recorded in the pull request that added this
+   sentence ([#2892](https://github.com/ibanner56/CallersCompendium/pull/2892)).
+   The alternative, a cast without them, would leave "cast into a line of
+   four" unread.
 5. **Hand cast** is a `gate`. The maintainer's reason: The Caller's Box
    glossary calls a hand cast "a cast off figure done with hands… very
    similar to a gate", and its Gate entry says the reverse. As in contra,
@@ -1683,9 +1709,10 @@ ECDDB, line by line. The maintainer ruled on what that found on 10 and
 Each taxonomy change below needs a version bump
 ([figure-taxonomy.md](../design/figure-taxonomy.md#ecd-taxonomy-versions)).
 The maintainer decided to hold the first of these ([#2850](https://github.com/ibanner56/CallersCompendium/issues/2850)) until the
-assessment is done, and on 12 December 2026 ruled it done. The issues hold
-the rest the same way, which is this ADR's call, so the changes can share one
-bump. Spiral
+assessment is done, and on 12 December 2026 ruled it done. The issues held
+the rest the same way, which was this ADR's call, so the changes could share
+one bump; on 12 December 2026 the maintainer ruled that they all ship
+together in v2, in the next release, and are being worked on now. Spiral
 ([#2874](https://github.com/ibanner56/CallersCompendium/issues/2874)) was
 implemented first, at the maintainer's request of 12 December 2026, and opened
 that bump (v2); the rest join v2 while it is unreleased, as `crosses` and
