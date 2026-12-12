@@ -80,10 +80,7 @@ void main() {
       ),
       contains('ones'),
     );
-    expect(
-      resolves('ecd_turn_single', ecdDestinationOfParam, 'ones'),
-      isTrue,
-    );
+    expect(resolves('ecd_turn_single', ecdDestinationOfParam, 'ones'), isTrue);
     expect(
       advancedFigureParamChoices(
         taxonomy,

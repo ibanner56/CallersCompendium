@@ -317,7 +317,7 @@ void _operand(
 /// the
 /// **selectable** domain ([figureParamSelectableChoices]) that is not stored
 /// under an alias listed as a move instead ([_storedAsListedAlias]), and that
-/// the taxonomy stores at all ([_neverStored]). Anything
+/// the taxonomy stores at all ([Taxonomy.neverStoresParamValue]). Anything
 /// else would narrow the search with no control to clear it, or to a value no
 /// stored figure holds: a stored `unspecified`, a param a newer taxonomy
 /// dropped, a free-valued param the panel never renders, a pass through's
@@ -359,7 +359,7 @@ void _figure(
         value is! String ||
         !figureParamSelectableChoices(domain).contains(value) ||
         _storedAsListedAlias(c.taxonomy, move.id, e.key, value) ||
-        _neverStored(c.taxonomy, move.id, e.key, value)) {
+        c.taxonomy.neverStoresParamValue(move.id, e.key, value)) {
       out.add(
         MissingReference(
           MissingReferenceKind.figureParam,
@@ -368,23 +368,6 @@ void _figure(
       );
     }
   }
-}
-
-/// Whether a figure of [moveId] never stores [param] as [value], because the
-/// taxonomy keeps that param only while it states something else
-/// ([Taxonomy.dropUnstatedParams]): a full contra corners stores no
-/// `fraction` (taxonomy v41), so a leaf for it could never match. The
-/// Advanced panel leaves such a value out by the same test (its own
-/// `_neverStored`).
-bool _neverStored(
-  Taxonomy taxonomy,
-  String moveId,
-  String param,
-  String value,
-) {
-  final probe = <String, Object?>{param: value};
-  taxonomy.dropUnstatedParams(moveId, probe);
-  return !probe.containsKey(param);
 }
 
 /// Whether a figure of [moveId] whose [param] is [value] is stored under an

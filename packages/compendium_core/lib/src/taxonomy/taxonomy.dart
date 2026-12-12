@@ -284,16 +284,9 @@ class Taxonomy {
     if (statedFractionAmount(params) == null) {
       params.remove(fractionAmountParam);
     }
-    if (moveId == 'figure_8' && params[figure8DoubleParam] != true) {
-      params.remove(figure8DoubleParam);
-    }
-    if (moveId == 'rory_o_more' &&
-        params[roryTwoPlacesParam] == ParamVocab.unspecified) {
-      params.remove(roryTwoPlacesParam);
-    }
-    if (moveId == 'roll_away' && params['where'] == ParamVocab.unspecified) {
-      params.remove('where');
-    }
+    params.removeWhere(
+      (key, value) => neverStoresParamValue(moveId, key, value),
+    );
     if (moveId == ecdFigureEightMoveId) {
       // Only a double figure eight says who crosses and who casts.
       final isDouble = params['double'] == true;
@@ -307,11 +300,31 @@ class Taxonomy {
     if (!keepsEcdDestinationText(params)) {
       params.remove(ecdDestinationTextParam);
     }
-    if (moveId == 'contra_corners' &&
-        params[contraCornersFractionParam] != 'half') {
-      params.remove(contraCornersFractionParam);
-    }
   }
+
+  /// Whether a figure of [moveId] never stores [param] as [value], whatever
+  /// else it states: the rules of [dropUnstatedParams] that read only the
+  /// param's own value. A figure 8's `double` is stored only while true, a
+  /// Rory O'More's `twoPlaces` and a roll away's `where` only while stated,
+  /// and a contra corners' `fraction` (v41) only while half. Search judges a
+  /// value by this (the Advanced panel offers none it is true of, and the
+  /// saved-search resolver reports one), because a leaf for such a value
+  /// could match no stored figure.
+  ///
+  /// The rules that read a sibling are left out on purpose: an amount kept
+  /// only beside an `other` fraction, an ECD destination's `destinationOf` or
+  /// `destinationText` kept only beside a `placeOf` or `custom` destination,
+  /// and an ECD figure eight's `crosses` and `casts` kept only on a double
+  /// one. A value of one of those is stored on a figure that states its
+  /// sibling, so judging it alone would hide a filter that matches.
+  bool neverStoresParamValue(String moveId, String param, Object? value) =>
+      switch ((moveId, param)) {
+        ('figure_8', figure8DoubleParam) => value != true,
+        ('rory_o_more', roryTwoPlacesParam) ||
+        ('roll_away', 'where') => value == ParamVocab.unspecified,
+        ('contra_corners', contraCornersFractionParam) => value != 'half',
+        _ => false,
+      };
 
   /// [params] as a figure of [move] stores them: without a value an alias
   /// listed as a move ([MoveAlias.listedAsMove]) pins, which the alias

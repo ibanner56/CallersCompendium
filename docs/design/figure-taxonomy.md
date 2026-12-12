@@ -16,7 +16,7 @@ community usage (aligned with The Caller's Box, e.g. "shoulder round" not
 - [Move list v1 (~47)](#move-list-v1-47) — 37 lines
 - [Implementation status (v0.1 engine, roadmap 2.4)](#implementation-status-v01-engine-roadmap-24) — 673 lines
 - [Validation & rendering](#validation--rendering) — 88 lines
-- [Taxonomy version history](#taxonomy-version-history) — 1893 lines
+- [Taxonomy version history](#taxonomy-version-history) — 1896 lines
 - [Open questions (to resolve during implementation, with user input)](#open-questions-to-resolve-during-implementation-with-user-input) — 10 lines
 <!-- /section-index -->
 
@@ -2881,9 +2881,12 @@ If the amended change needs that pass to re-run, it needs a marker of its own.
       a side set back to full stores no key (nor a side figure 8 `double:
       false`, which they used to keep).
     - **Search:** the Advanced panel and the saved-search resolver leave out a
-      value the taxonomy never stores (`_neverStored` in each), so a contra
-      corners' fraction offers only `half`: a leaf for `full` could match no
-      stored figure. A full one is found by the move alone.
+      value the taxonomy never stores (`Taxonomy.neverStoresParamValue`, the
+      rules of `dropUnstatedParams` that read only the param's own value), so
+      a contra corners' fraction offers only `half`: a leaf for `full` could
+      match no stored figure. A full one is found by the move alone. A param
+      kept only beside a sibling (an ECD `destinationOf`, a double figure
+      eight's `crosses`) stays searchable, as a stored figure holds it.
     - **Settings defaults** offer no fraction for contra corners (the agent's
       call): a full one stores no key, so a saved `half` would be laid over
       every contra corners typed as full, and picking the move would keep 16

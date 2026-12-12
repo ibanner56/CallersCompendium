@@ -1397,7 +1397,8 @@ class _ParamNotice extends StatelessWidget {
 /// `unspecified` sentinel; `null` when the panel shows no dropdown for it: the
 /// move or param is unknown, the id already says the param
 /// ([_paramSaidById]), or its values are not a closed list. A value stored
-/// under an alias listed as a move is left out ([_storedAsListedAlias]).
+/// under an alias listed as a move is left out ([_storedAsListedAlias]), and
+/// so is one the taxonomy never stores ([Taxonomy.neverStoresParamValue]).
 ///
 /// The saved-search resolver in core keeps the same rule privately: a stored
 /// value outside `figureParamSelectableChoices` of this list needs attention
@@ -1419,25 +1420,9 @@ List<String>? advancedFigureParamChoices(
   return [
     for (final choice in choices)
       if (!_storedAsListedAlias(taxonomy, move.id, param, choice) &&
-          !_neverStored(taxonomy, move.id, param, choice))
+          !taxonomy.neverStoresParamValue(move.id, param, choice))
         choice,
   ];
-}
-
-/// Whether a figure of [moveId] never stores [param] as [value]: the taxonomy
-/// keeps that param only while it states something else
-/// ([Taxonomy.dropUnstatedParams]), so a leaf for it, which compiles to the
-/// stored value, could never match. A full contra corners stores no
-/// `fraction` (taxonomy v41), so the panel offers only `half`.
-bool _neverStored(
-  Taxonomy taxonomy,
-  String moveId,
-  String param,
-  String value,
-) {
-  final probe = <String, Object?>{param: value};
-  taxonomy.dropUnstatedParams(moveId, probe);
-  return !probe.containsKey(param);
 }
 
 /// Whether a figure of [moveId] already says [param] by its id, so the panel
