@@ -329,7 +329,8 @@ void main() {
       final now = DateTime.utc(2026, 1, 1);
       return Dance(
         id: id,
-        title: 'Dance $id',
+        // A title of its own: no word of it may match the search.
+        title: 'Dance ${id.length}',
         formation: const Formation(FormationShape.dupleImproper),
         figures: [Figure(move: 'roll_away', params: params)],
         createdAt: now,
@@ -338,10 +339,10 @@ void main() {
     }
 
     test('"roll away along" finds a roll away along the set', () async {
-      await dances.create(dance('along', {'where': 'along'}));
-      await dances.create(dance('across', {'where': 'across'}));
-      await dances.create(dance('plain', const {}));
-      expect(await dances.searchText('roll away along'), ['along']);
+      await dances.create(dance('a', {'where': 'along'}));
+      await dances.create(dance('bb', {'where': 'across'}));
+      await dances.create(dance('ccc', const {}));
+      expect(await dances.searchText('roll away along'), ['a']);
       expect(await dances.searchText('roll away diagonally'), isEmpty);
     });
   });

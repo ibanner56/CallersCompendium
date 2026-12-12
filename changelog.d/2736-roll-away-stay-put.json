@@ -1,0 +1,21 @@
+{
+  "id": "2736-roll-away-stay-put",
+  "user_visible": true,
+  "app": {
+    "added": [
+      "A roll away can say where the rolled dancer goes (across, along or diagonally across) and whether the guiding dancer stays put. The figure line shows it: \"larks roll away partner diagonally across, larks stay put\". Searching \"roll away along\" finds a roll away along the set.",
+      "Importing from The Caller's Box reads \"(W roll R, M stay put)\" and its siblings: the roll away has no half sashay, and the dancer who stays put is the one guiding the roll."
+    ],
+    "changed": [
+      "A roll away is now a roll away with a half sashay unless it says the guiding dancer stays put, and its line says \"with a half sashay\". Roll aways you already have read this way too. ContraDB imports are always read as half sashays, because ContraDB rarely sets that detail."
+    ]
+  },
+  "core": {
+    "added": [
+      "Taxonomy v41: `roll_away.where` (`across`, `along`, `diagonally`, default `unspecified`), which reaches canonical text only when stated. The display renders the half-sashay or stay-put clause; the free-text, ContraDB and Caller's Box readers read them."
+    ],
+    "changed": [
+      "Taxonomy v41: `roll_away.halfSashay` defaults to true, with no migration. ContraDB's `half_sashay: false` is no longer imported, and the ECD migration's roll away twin carries the half sashay and declines a stay-put or diagonal roll away."
+    ]
+  }
+}

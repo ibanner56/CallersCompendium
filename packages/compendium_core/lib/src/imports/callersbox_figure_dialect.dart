@@ -4536,7 +4536,9 @@ final RegExp _balancePairHandRe = RegExp(
 ///
 /// **Pattern.** Two comma-separated clauses, each: an uppercase role letter
 /// (`W` or `M`), an optional digit, a lowercase action phrase (`roll`,
-/// `side-step`, `step aside`), and an optional uppercase direction (`R`/`L`).
+/// `side-step`, `step aside`, `stay put`), and an optional uppercase direction
+/// (`R`/`L`). A `stay put` clause also says the roll away has no half sashay
+/// ([_rollAwayAnnotationParams], #2736).
 /// The role letter is decoded through [tcbPassPeople] (`w`→`role2s`,
 /// `m`→`role1s`); direction `R`/`L` maps to `right`/`left`; the action
 /// phrase is preserved verbatim.

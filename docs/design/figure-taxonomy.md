@@ -217,7 +217,8 @@ choosers, defaults, `goodBeats`, aliases) is archived in the session files as
   list-based `goodBeats` model and is not enforced.
 - **PR2 (dancer-interaction, no new vocab):** added `gate`, `give_and_take`,
   `pull_by_dancers`, `pull_by_direction`, `cross_trails`, and extended
-  `roll_away` with ContraDB's `whom` param. `who`/`whom` pairings are modeled as
+  `roll_away` with ContraDB's `whom` param (v41, #2736, adds `where` and makes
+  `halfSashay` default to true; see the version history). `who`/`whom` pairings are modeled as
   `dancerSet` (defaults required by `ParamSpec`); `give_and_take.who` is narrowed
   to `role1s`/`role2s`. `gate.face` (up/down/in/out) is a dedicated `choice`
   rather than spatial `direction` — it is the gate's **ending facing** (ContraDB
@@ -2693,6 +2694,50 @@ If the amended change needs that pass to re-run, it needs a marker of its own.
       left-hand chain. That reaches imported dances too: a Caller's
       Box dance with an `N2 Men …` or `N0 Women …` line, imported on a v40
       device, can hold one.
+
+- v41 (`roll_away`, issue #2736): a roll away says whether the guiding
+    dancer stays put, and where the rolled dancer goes. The maintainer's
+    decisions are recorded on the issue (2026-12-05).
+    - `halfSashay` now says whether `who`, the dancer guiding the roll,
+      sidesteps across (on) or stays put (off), and **defaults to true**
+      (decision 1). Stored roll aways that never set the flag now read as half
+      sashays; no migration writes `false` onto them. Their canonical text is
+      unchanged, because the flag is in no template.
+    - New `where` (`ParamKind.choice`: `across`, `along`, `diagonally`;
+      default `unspecified`, decision 4). It is a `choice`, not a `direction`,
+      because `diagonally` is not in `ParamVocab.directions`. The template is
+      `{who} {move} {whom} {where}`, and an unspecified `where` renders
+      nothing, so every stored figure keeps its canonical text and nothing is
+      rebuilt; a test pins that. The issue asked for an optional
+      `[{where}]`; contra templates are expanded without optional groups, and
+      the sentinel already renders empty, so the brackets were left out (the
+      implementer's call). A stated `where` reaches canonical text as its raw
+      token (`role1s roll away partners diagonally`, decision 6), so "roll
+      away along" finds it. Canonical keeps `diagonally`, not "diagonally
+      across" (the implementer's call: the word alone already finds it).
+    - Display (`_displayBaseRenderers['roll_away']`): `<who> roll away <whom>
+      [<where>] with a half sashay`, or, without one, `<who> roll away <whom>
+      [<where>], <who> stay put` (decision 5's example: `larks roll away
+      partner diagonally across, larks stay put`). `diagonally` reads
+      "diagonally across". As a modifier it reads "rolling away …, larks
+      staying put". A custom wording has the slots `who`, `move`, `whom`,
+      `where`, `sashay` and `stayPut`.
+    - Readers: the shared reader takes `across`, `along`, `diagonally
+      [across]` as `where` and `, <who> stay put` as `halfSashay: false` with
+      that `who`. The Caller's Box reads `(W roll R, M stay put)` and its
+      three siblings as `halfSashay: false`, the stay-put role being `who`
+      (decision 3). ContraDB never produces `false` (decision 2): the adapter
+      drops a `half_sashay` of false, and the dialect reads "with a half
+      sashay" as the flag rather than a note.
+    - ECD migration: the `ecd_rollaway` twin is given `halfSashay: true` when
+      the contra figure leaves it unstated (ECD's own default is no), carries
+      `where`, and is declined for a stay-put roll away or a `diagonally`,
+      which ECD's figure does not describe.
+    - **Older devices (v40)** do not know `where`: `validateFigure` reports
+      `unknown_param` for a figure that states one, and v40 displays a roll
+      away without the half-sashay or stay-put clause, as it always did.
+      (Read from the current code's validator and v40's renderer, which has
+      no roll-away display line; not run on a v40 build.)
 
 ### ECD taxonomy versions
 
