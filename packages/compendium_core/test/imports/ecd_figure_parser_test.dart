@@ -1877,17 +1877,13 @@ void main() {
       });
 
       test('its display reads back', () {
-        reads(
-          'ones spiral in clockwise 1½, to original places',
-          'ecd_spiral',
-          {
-            'who': ['ones'],
-            'inOut': 'in',
-            'direction': 'clockwise',
-            'travel': 1.5,
-            'destination': 'originalPlaces',
-          },
-        );
+        reads('ones spiral in clockwise 1½, to original places', 'ecd_spiral', {
+          'who': ['ones'],
+          'inOut': 'in',
+          'direction': 'clockwise',
+          'travel': 1.5,
+          'destination': 'originalPlaces',
+        });
         reads('spiral out once', 'ecd_spiral', {'inOut': 'out', 'travel': 1.0});
       });
 
