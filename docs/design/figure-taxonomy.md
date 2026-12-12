@@ -16,7 +16,7 @@ community usage (aligned with The Caller's Box, e.g. "shoulder round" not
 - [Move list v1 (~47)](#move-list-v1-47) — 37 lines
 - [Implementation status (v0.1 engine, roadmap 2.4)](#implementation-status-v01-engine-roadmap-24) — 673 lines
 - [Validation & rendering](#validation--rendering) — 88 lines
-- [Taxonomy version history](#taxonomy-version-history) — 1896 lines
+- [Taxonomy version history](#taxonomy-version-history) — 1897 lines
 - [Open questions (to resolve during implementation, with user input)](#open-questions-to-resolve-during-implementation-with-user-input) — 10 lines
 <!-- /section-index -->
 
@@ -2461,10 +2461,11 @@ If the amended change needs that pass to re-run, it needs a marker of its own.
     **Stored only while it names dancers** (`roryTwoPlacesParam`), as
     `figure_8.double` is: `entryParams` seeds none, `applyParamChange` removes
     it when cleared, and `dropUnstatedParams` drops an unstated one. Settings ▸
-    Defaults now records neither a cleared `twoPlaces` nor a `double` turned
-    off as a move default, and picking a move or typing a figure drops one a
-    saved default still holds; before this, a `double` toggled on and off in
-    Settings was saved as `false` and seeded into every new figure 8.
+    Defaults recorded neither a cleared `twoPlaces` nor a `double` turned off
+    as a move default, and picking a move or typing a figure drops one a saved
+    default still holds; before this, a `double` toggled on and off in
+    Settings was saved as `false` and seeded into every new figure 8. (#2894
+    later removed both defaults from Settings: see `statedByOmission`.)
     **Older devices (v39)** do not declare the param. They show the Rory
     O'More without the clause, and their dance editor copies every stored
     param into its draft (`FigureDraft.fromFigure`), so the value should
@@ -3199,8 +3200,8 @@ If the amended change needs that pass to re-run, it needs a marker of its own.
     - **Settings defaults** offer no fraction for contra corners (the agent's
       call): a full one stores no key, so a saved `half` would be laid over
       every contra corners typed as full, and picking the move would keep 16
-      beats beside it. A figure 8's `double` and a Rory O'More's `twoPlaces`
-      defaults have the same first gap and are left as they were.
+      beats beside it. #2894 later did the same for a figure 8's `double` and
+      a Rory O'More's `twoPlaces` (`statedByOmission`).
     - **Reading text:** `parseFigureLines` reads `<dancers> turn contra corners
       1/2` and the display's own `<dancers> contra corners halfway` (no `turn`
       needed with `halfway`) as half, so the round-trip sweep reads every
