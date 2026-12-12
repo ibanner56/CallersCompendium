@@ -7,6 +7,30 @@ void main() {
   final tax = contraTaxonomy;
 
   group('figureSnippetSignature', () {
+    test('a full contra corners keeps its pre-v41 key; a half has its own', () {
+      // Taxonomy v41 (#2847) put `{fraction}` in the template. The key a
+      // contra corners had before (`contra_corners(who=ones)`) must not
+      // change, or every snippet saved for one stops applying.
+      final stored = testFigure(
+        move: 'contra_corners',
+        params: {'who': 'ones', 'beats': 16},
+      );
+      final full = testFigure(
+        move: 'contra_corners',
+        params: {'who': 'ones', 'fraction': 'full', 'beats': 16},
+      );
+      final half = testFigure(
+        move: 'contra_corners',
+        params: {'who': 'ones', 'fraction': 'half', 'beats': 8},
+      );
+      expect(figureSnippetSignature(stored, tax), 'contra_corners(who=ones)');
+      expect(figureSnippetSignature(full, tax), 'contra_corners(who=ones)');
+      expect(
+        figureSnippetSignature(half, tax),
+        'contra_corners(fraction=half,who=ones)',
+      );
+    });
+
     test('migrates legacy pull-by dimensions and zig-zag slide keys', () {
       expect(
         migrateFigureSnippetSignature('pull_by_dancers(who=neighbors)'),

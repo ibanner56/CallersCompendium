@@ -327,6 +327,14 @@ const String roryTwoPlacesParam = 'twoPlaces';
 /// rejects a param it does not know) would refuse.
 const List<String> starPromenadeCenterParams = ['center', 'centerHand'];
 
+/// The contra corners param saying how much of it is danced (taxonomy v41,
+/// #2847): `half` or `full`, the default. Stored only while half:
+/// [Taxonomy.entryParams] seeds none and `applyParamChange` removes it when set
+/// back to full, so a full contra corners carries no key a peer on taxonomy
+/// v40 (whose `validateFigure` rejects a param it does not know) would refuse,
+/// and its canonical text is the one it always had.
+const String contraCornersFractionParam = 'fraction';
+
 /// The `forward_and_back` formation that names its dancers in words (taxonomy
 /// v41, #2808), held in [forwardAndBackFormationTextParam]. One choice stands
 /// for every shape the formation list does not name, rather than a token for

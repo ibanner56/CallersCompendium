@@ -45,6 +45,12 @@ void main() {
         ..removeWhere(
           (k, _) =>
               id == 'star_promenade' && starPromenadeCenterParams.contains(k),
+        )
+        // Stored only while half (v41, #2847). Scoped to the move: a figure
+        // 8's and a poussette's `fraction` is seeded like any other param.
+        ..removeWhere(
+          (key, _) =>
+              id == 'contra_corners' && key == contraCornersFractionParam,
         );
       if (id == 'balance') {
         // A balance's shape is stored only while stated (v41, #2809).

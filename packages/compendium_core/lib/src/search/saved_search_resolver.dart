@@ -316,12 +316,14 @@ void _operand(
 /// name ([Taxonomy.isParamNamedById]), with a closed domain, holding a value in
 /// the
 /// **selectable** domain ([figureParamSelectableChoices]) that is not stored
-/// under an alias listed as a move instead ([_storedAsListedAlias]). Anything
+/// under an alias listed as a move instead ([_storedAsListedAlias]), and that
+/// the taxonomy stores at all ([Taxonomy.neverStoresParamValue]). Anything
 /// else would narrow the search with no control to clear it, or to a value no
 /// stored figure holds: a stored `unspecified`, a param a newer taxonomy
 /// dropped, a free-valued param the panel never renders, a pass through's
 /// `passType: by` (stored as `pass_by`) or a forward and back's
-/// `formation: longLines` (stored as `long_lines`). A move the taxonomy does
+/// `formation: longLines` (stored as `long_lines`) or a contra corners'
+/// `fraction: full` (never stored, v41). A move the taxonomy does
 /// not know cannot be judged and is built as written.
 void _figure(
   BuilderFigure fig,
@@ -356,7 +358,8 @@ void _figure(
     if (domain == null ||
         value is! String ||
         !figureParamSelectableChoices(domain).contains(value) ||
-        _storedAsListedAlias(c.taxonomy, move.id, e.key, value)) {
+        _storedAsListedAlias(c.taxonomy, move.id, e.key, value) ||
+        c.taxonomy.neverStoresParamValue(move.id, e.key, value)) {
       out.add(
         MissingReference(
           MissingReferenceKind.figureParam,
