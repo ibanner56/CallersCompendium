@@ -310,17 +310,18 @@ void _operand(
 }
 
 /// A stored figure param is judged by what the Advanced panel can show and
-/// clear (`advancedFigureParamChoices` in the app's
-/// `advanced_query_builder.dart` keeps the same rule, and an app test sweeps
-/// the shipped taxonomy to hold the two together): it must be a param the move
-/// declares, that an alias does not pin and the figure's id does not already
-/// name ([Taxonomy.isParamNamedById]), with a closed domain, holding a value in
-/// the
+/// clear (`advancedFigureParamChoices` and `advancedFigureFlagOffered` in the
+/// app's `advanced_query_builder.dart` keep the same rule, and an app test
+/// sweeps the shipped taxonomy to hold the two together): it must be a param
+/// the move declares, that an alias does not pin and the figure's id does not
+/// already name ([Taxonomy.isParamNamedById]), and either a yes/no flag
+/// ([ParamKind.flag]) holding a bool, or a param with a closed domain holding
+/// a value in the
 /// **selectable** domain ([figureParamSelectableChoices]) that is not stored
 /// under an alias listed as a move instead ([_storedAsListedAlias]). Anything
 /// else would narrow the search with no control to clear it, or to a value no
 /// stored figure holds: a stored `unspecified`, a param a newer taxonomy
-/// dropped, a free-valued param the panel never renders, a pass through's
+/// dropped, a free-valued param the panel never renders, a flag stored as text, a pass through's
 /// `passType: by` (stored as `pass_by`) or a forward and back's
 /// `formation: longLines` (stored as `long_lines`). A move the taxonomy does
 /// not know cannot be judged and is built as written.

@@ -191,6 +191,23 @@ void main() {
       expect(figure.params.containsKey('halfSashay'), isFalse);
     });
 
+    // Mutation caught: an offered flag also listed as one no dropdown offers,
+    // so a reopened search shows its dropdown and a notice besides.
+    testWidgets('a stored bool reopens in its dropdown, with no notice', (
+      tester,
+    ) async {
+      final figure = BuilderFigure(
+        move: 'roll_away',
+        params: {'halfSashay': false},
+      );
+      await _pump(tester, root: BuilderGroup(children: [figure]));
+      final dropdown = tester.widget<AppDropdownField<bool?>>(
+        find.byKey(ValueKey('param-${figure.id}-halfSashay')),
+      );
+      expect(dropdown.initialValue, isFalse);
+      expect(find.byType(InputChip), findsNothing);
+    });
+
     testWidgets('a stored flag that is not a bool is kept with a notice', (
       tester,
     ) async {

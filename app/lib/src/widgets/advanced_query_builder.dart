@@ -1474,12 +1474,13 @@ class _ParamNotice extends StatelessWidget {
 /// [moveId] lists, before [figureParamSelectableChoices] drops the
 /// `unspecified` sentinel; `null` when the panel shows no dropdown for it: the
 /// move or param is unknown, the id already says the param
-/// ([_paramSaidById]), or its values are not a closed list. A value stored
+/// ([_paramSaidById]), or its values are not a closed list (a yes/no flag has
+/// its own dropdown instead: [advancedFigureFlagOffered]). A value stored
 /// under an alias listed as a move is left out ([_storedAsListedAlias]).
 ///
 /// The saved-search resolver in core keeps the same rule privately: a stored
-/// value outside `figureParamSelectableChoices` of this list needs attention
-/// there. `advanced_query_builder_resolver_parity_test.dart` holds the two to
+/// value outside `figureParamSelectableChoices` of this list, other than a
+/// bool for an offered flag, needs attention there. `advanced_query_builder_resolver_parity_test.dart` holds the two to
 /// it over the shipped taxonomy.
 @visibleForTesting
 List<String>? advancedFigureParamChoices(
