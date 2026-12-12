@@ -71,7 +71,7 @@ tree. Conforms to [ux.md](ux.md) §1 and [dialect.md](dialect.md)
    so `do_si_do` is sent as `["&", ["figure", "do si do"], ["not", ["figure",
    "see saw"]]]`. A display name, a ContraDB spelling or a dialect term is
    refused: the translator never sees the dialect. `meltdown_swing`, `custom`,
-   `star_promenade`, `allemande_orbit`, `pass_the_ocean`, `form_short_waves` (two
+   `allemande_orbit`, `pass_the_ocean`, `form_short_waves` (two
    halves of ContraDB's one `form an ocean wave`) and the moves with no
    ContraDB figure are refused.
 
@@ -82,7 +82,7 @@ tree. Conforms to [ux.md](ux.md) §1 and [dialect.md](dialect.md)
    swing while twos circle", "balance and swing") is one `custom` figure on
    ContraDB but structured figures (flattened leaves, #590) here; `form an
    ocean wave & balance` is one figure there and two here; a figure the
-   importer cannot read (`*-hand chain`, `star promenade`, a balanced `swat
+   importer cannot read (`*-hand chain`, a balanced `swat
    the flea`) is a `custom` leaf here, so the Collection under-matches it; and
    typed prose the importer structures (`ladles trade by the left shoulder`
    becomes `pass_by`, which ContraDB files under `custom`) over-matches. An `allemande orbit` is one figure on ContraDB and

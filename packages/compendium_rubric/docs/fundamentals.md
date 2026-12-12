@@ -1189,10 +1189,10 @@ facing the way they travelled. Two rows per hands four cannot hold that line, so
 it faces west and c2 and c3 when it faces east, with the dancer outside the star (not of the
 centre role) in c2, since that is usually the one catching hands with the next hands four.
 
-The direction comes from the record. The Compendium has no hand for a star promenade, but
-Caller's Box writes the centre pair as "(WR)", "(ML)" and so on, which the import keeps as the
-note "role2s by the right in the center". The bridge reads that note into the record's
-`centre` and `centreHand`, and a right-hand star turns clockwise. With no such note a quarter
+The direction comes from the record. Caller's Box writes the centre pair as "(WR)", "(ML)" and
+so on, which the import stores in the figure's `center` and `centerHand` (taxonomy v41,
+#2789; before that, as the note "role2s by the right in the center"). The bridge reads either
+into the record's `centre` and `centreHand`, and a right-hand star turns clockwise. With no such note a quarter
 is still deferred.
 
 **Into the line.** From couples standing as column-mates on the side lines, each couple's place

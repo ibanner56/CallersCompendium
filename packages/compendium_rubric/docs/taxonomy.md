@@ -2099,19 +2099,27 @@ To be defined later with worked examples.
 
 - **summary:** A **ring rotation** of all four dancers around a central star (couples travel as a
   unit). Same swap-family shape as the orbit figures, but a full-ring rotation.
-- **params** (meets CallersCompendium baseline `{who, travel, beats}`):
+- **params** (meets CallersCompendium baseline `{who, travel, beats}`; the Compendium's
+  `center` and `centerHand`, v41/#2789, are read into `centre` and `centreHand` below):
   - `who` — dancer set, default `role1s`. **The dancer you pick up on the side** (Compendium
     v26/#843 owner ruling — *not* the pair with a hand in the center). **Styling** for the
-    whole/half cases (no distinct positional effect).
+    whole/half cases (no distinct positional effect). Stated as `unspecified` (a Compendium
+    ContraDB import since v41, which knows the centre but not the pick-up) the figure is
+    **deferred**, not read as the default. *(Agent's call, 2026-12-12, as for a ring's unstated
+    `places`.)*
   - `travel` — rotation, default `0.5`. Rotation amount.
   - *(no `hand`: the Compendium **removed** `star_promenade.hand` at v26/#843 — it described the
     center pair while rendering as though it qualified `who`. We accept `hand` only as an ignored
     legacy key, never as a determinant of the effect.)*
   - `beats` — int, default 4 (baseline good=[4]).
-  - `centre`, `centreHand` — **Rubric only, not Compendium params**: the role whose dancers join
-    hands in the centre and the hand they join, which the Caller's Box bridge reads from the
-    note the import keeps for "(WR)", "(ML)" and the like ("role2s by the right in the
-    center"). Absent unless the record states them. *(Agent's call, 2026-12-09.)*
+  - `centre`, `centreHand` — the role whose dancers join hands in the centre and the hand they
+    join. A dance record may spell them `center` and `centerHand`, as the Compendium stores them;
+    that spelling is read only for a role centre, and another is ignored, as before v41.
+    The Caller's Box bridge reads them from the Compendium's `center` and `centerHand`
+    (taxonomy v41, #2789), which the import fills for "(WR)", "(ML)" and the like; before v41
+    the import kept those as the note "role2s by the right in the center", which the bridge
+    still reads for a figure stored that way. Only a role centre is read. Absent unless the
+    record states them. *(Agent's call, 2026-12-09; the params since #2789.)*
 - **preconditions:** four dancers present in the h4; a quarter needs `centre` and `centreHand`, a
   partner `who`, and the couples on the side lines as column-mates or in the centre line.
 - **effect:** by `turn` amount (ring O = `[(topRow,c0),(topRow,c4),(botRow,c4),(botRow,c0)]`):
@@ -2121,7 +2129,8 @@ To be defined later with worked examples.
   - **quarter** (¼, ¾, 1¼…) → with `centre` and `centreHand` stated, into or out of the long line
     down the centre, drawn compressed with each couple in one row (fundamentals §8.5.16, agent's
     calls from Hudson's Wave Turns sheet). Without them **deferred** (a 1-place rotation whose
-    *direction* is undetermined: the Compendium removed the `hand` param at v26).
+    *direction* is undetermined: the Compendium removed the `hand` param at v26, and its
+    `centerHand`, v41, is often unstated).
   Role/number/couple-identity travel with each dancer.
 - **normalization:** none, except that a quarter out of the centre line bands the set one
   grouping over when its stars stand one row down, marking the couples left at the ends

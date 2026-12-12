@@ -231,22 +231,80 @@ void main() {
             ),
           );
           expect(_figureFor(draft, 'chain').params['who'], 'role2s');
-          // Taxonomy v26 (#843): the `star promenade` _MoveMap entry was
-          // REMOVED, so this figure now imports as custom rather than carrying
-          // a `who` that would mean the center pair here and the pick-up
-          // relationship everywhere else. The role-vocabulary migration this
-          // test is really about is asserted on the `chain` above; the star
-          // promenade stays in the fixture as the guard that the entry has not
-          // been quietly restored.
-          //
-          // Falsification target: re-add the 'star promenade' _MoveMap entry in
-          // `contradb_adapter.dart` and this test goes red.
-          expect(
-            figuresOf(draft.dance).any((f) => f.move == 'star_promenade'),
-            isFalse,
-          );
+          // Taxonomy v41 (#2789): ContraDB's star promenade `who` names the
+          // CENTER, so the migrated role lands in `center`, never in our
+          // `who` (whom the dancers pick up, #843), which ContraDB does not
+          // state.
+          final star = _figureFor(draft, 'star_promenade');
+          expect(star.params['center'], 'role1s');
+          expect(star.params['who'], ParamVocab.unspecified);
         },
       );
+
+      group('star promenade (taxonomy v41, #2789)', () {
+        Future<Figure> importStar(List<Object?> params) async {
+          final draft = await _importOne(
+            jsonEncode(_dance(figures: [_fig('star promenade', params)])),
+          );
+          return figuresOf(draft.dance).single;
+        }
+
+        // Mutation caught: mapping ContraDB's `who` onto our `who` (the
+        // v25 reading #843 removed), or leaving `who` to its `role1s`
+        // default, which would claim the dancers pick up role1s.
+        test('ContraDB\'s who fills center, never who', () async {
+          for (final (raw, token) in [
+            ('gentlespoons', 'role1s'),
+            ('ladles', 'role2s'),
+            ('ones', 'ones'),
+            ('twos', 'twos'),
+            ('first corners', 'firstCorners'),
+            ('second corners', 'secondCorners'),
+          ]) {
+            final f = await importStar([raw, 'left', 180, 4]);
+            expect(f.move, 'star_promenade', reason: raw);
+            expect(f.params['center'], token, reason: raw);
+            expect(f.params['who'], ParamVocab.unspecified, reason: raw);
+            expect(f.params['centerHand'], 'left', reason: raw);
+            expect(f.params['travel'], 0.5, reason: raw);
+            expect(f.params['beats'], 4, reason: raw);
+          }
+        });
+
+        // Unstated, and not stored: a peer on taxonomy v40 rejects a param
+        // it does not know (`starPromenadeCenterParams`).
+        test('`*` and a missing hand leave centerHand unstored', () async {
+          for (final hand in ['*', null]) {
+            final f = await importStar(['ladles', hand, 180, 4]);
+            expect(f.move, 'star_promenade', reason: '$hand');
+            expect(f.params['center'], 'role2s', reason: '$hand');
+            expect(
+              f.params.containsKey('centerHand'),
+              isFalse,
+              reason: '$hand',
+            );
+            expect(
+              contraTaxonomy.effectiveParams(f)['centerHand'],
+              ParamVocab.unspecified,
+            );
+          }
+        });
+
+        // Mutation caught: dropping `strict`, which would keep a center
+        // ContraDB's chooser does not offer as the `unspecified` default and
+        // structure a figure that lost what its source said.
+        test('a value the mapping cannot express declines to custom', () async {
+          for (final params in [
+            ['partners', 'right', 180, 4],
+            ['ladles', 'sideways', 180, 4],
+            ['ladles', 'right', 'lots', 4],
+          ]) {
+            final f = await importStar(params);
+            expect(f.isCustom, isTrue, reason: '$params');
+            expect(f.params['text'], contains('star promenade'));
+          }
+        });
+      });
 
       test(
         'issue #290 — "form an ocean wave" maps to pass_the_ocean '

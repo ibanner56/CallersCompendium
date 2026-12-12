@@ -3914,50 +3914,43 @@ final RegExp _rightLeftThroughAnchor = RegExp(
   caseSensitive: false,
 );
 
-// --- Star-promenade center annotation (taxonomy v26, #843) -------------------
+// --- Star-promenade center annotation (taxonomy v26 #843, v41 #2789) --------
 
 /// TCB states the CENTER of a star promenade in a trailing parenthetical —
 /// `Neighbor star promenade 1/2 (WR)`, `Partner star promenade 3/4 (ML)` — and
-/// [_stripAnnotations] drops it for recognition.
+/// [_stripAnnotations] drops it for recognition. Since taxonomy v41 (#2789) a
+/// single mapped `<people-code><R|L>` cell fills `center` and `centerHand`:
+/// `(ML)` is `center: role1s, centerHand: left`. Until then the cell was kept
+/// as the note `role1s by the left in the center`, which the one-time
+/// `starPromenadeCenterNoteMigrationDoneKey` pass moves into the params.
 ///
-/// **Why this is a note and not a param.** The parenthetical does NOT qualify
-/// `who`. `(WR)` notates *"the women have right hands in the center"*, while
-/// `who` names the dancer you PICK UP on the side. The two facts coexist, and
-/// TCB's own flutterwheel decomposition shows both in one figure:
+/// **The parenthetical does NOT qualify `who`.** `(WR)` notates *"the women
+/// have right hands in the center"*, while `who` names the dancer you PICK UP
+/// on the side (#843). The two facts coexist, and TCB's own flutterwheel
+/// decomposition shows both in one figure:
 ///
 /// ```
 /// (8) Neighbor flutterwheel  ->  (4) Women allemande right 1/2
 ///                            +  (4) Neighbor star promenade 1/2 (WR)
 /// ```
 ///
-/// `who` is `neighbors`; `(WR)` names the women. Different sets. Until taxonomy
-/// v26 the center hand lived in a `star_promenade.hand` param that rendered
-/// beside the subject — *"Neighbor star promenade right ½"* — implying a
-/// right-hand connection with the NEIGHBOR when the right-hand connection is
-/// between the two dancers in the center. The owner removed the param on
-/// 2026-08-06; this pre-recognizer is what keeps the fact the param used to
-/// (mis)carry.
-///
-/// **The note stores CANONICAL ROLE TOKENS, never `W`/`M`.** `role2s by the
-/// right in the center` renders as *"Robins by the right in the center"* under
-/// larks/robins and *"Ladies …"* under a gendered dialect, because notes go
-/// through the renderer's `renderFreeText` role substitution. A literal `W`
-/// would be frozen gendered text forever, in every dialect, permanently.
-///
-/// **`who` is never written or overwritten here.** It comes from the prose
-/// subject via the shared recognizer, which is the whole point of the ruling:
-/// the annotation names a different set, so letting it reach `who` would
-/// reintroduce the exact confusion v26 removed.
+/// `who` is `neighbors`; `(WR)` names the women. Different sets, so **`who` is
+/// never written or overwritten here**: it comes from the prose subject via
+/// the shared recognizer. The center is stored as a canonical token
+/// (`role2s`), never `W`/`M`, so it renders in the active dialect.
 ///
 /// Conservative, and shares [_annotatedMatch] with the gate / courtesy-turn /
 /// walk-forward / chain paths — so the OWASP caps (`_maxAnnotations`,
 /// `_maxAnnotationNote`, the per-run length bound in `_annotationRe`, rune-safe
-/// truncation) are the SAME ones and this adds no new bound. An annotation that
-/// is not exactly one `<people-code><R|L>` cell — a multi-cell run, an unmapped
-/// people code (`O`, `Ph`, `SRN`, …), a missing or non-`R`/`L` tail — is
-/// PRESERVED VERBATIM as the note rather than approximated onto a role token
-/// that means something else. That mirrors `_gateAnnotation`'s treatment of
-/// `(men stay put)`: prefer-custom applied at param granularity.
+/// truncation) are the SAME ones and this adds no new bound. Only the FIRST
+/// annotation that is exactly one mapped `<people-code><R|L>` cell is read, as
+/// `_gateAnnotation` reads only its first `<dancers> forward`; and not when the
+/// line's own words state a different hand. A second mapped cell, or one
+/// whose hand the line contradicts, stays in the note as the pre-v41 phrase
+/// (`role1s by the left in the center`). Everything else — a multi-cell run,
+/// an unmapped people code (`O`, `Ph`, `SRN`, …), a missing or non-`R`/`L`
+/// tail — is PRESERVED VERBATIM as the note rather than approximated onto a
+/// token that means something else.
 FigureMatch? _starPromenadeAnnotation(String scrubbed) {
   final base = _annotatedMatch(
     scrubbed,
@@ -3965,24 +3958,49 @@ FigureMatch? _starPromenadeAnnotation(String scrubbed) {
     'star_promenade',
   );
   if (base == null) return null;
+  final match = base.match;
+  final statedHand = match.params['centerHand'];
 
-  final phrases = <String>[];
+  ({String center, String hand})? read;
+  final kept = <String>[];
   for (final body in base.annotations) {
-    phrases.add(_centerHandPhrase(body) ?? body);
+    final cell = _centerHandCell(body);
+    if (cell != null &&
+        read == null &&
+        !match.params.containsKey('center') &&
+        ParamVocab.dancerSets.contains(cell.center) &&
+        (statedHand == null || statedHand == cell.hand)) {
+      read = cell;
+    } else {
+      // A cell not read into the params keeps the canonical phrase it was
+      // written as until v41, so it renders in the active dialect rather than
+      // as a gendered `W`/`M`.
+      kept.add(
+        cell == null
+            ? body
+            : '${cell.center} by the ${cell.hand} in the center',
+      );
+    }
   }
-  final note = _joinAnnotations(phrases);
-  if (note == null) return null;
-  return _withAnnotationNote(base.match, note);
+  if (read == null && kept.isEmpty) return null;
+  return _withAnnotationNote(
+    match,
+    _joinAnnotations(kept),
+    extraParams: read == null
+        ? const {}
+        : {'center': read.center, 'centerHand': read.hand},
+  );
 }
 
-/// `<people-code><R|L>` → `<canonical role token> by the <hand> in the center`,
+/// `<people-code><R|L>` → the center's canonical dancer token and its hand,
 /// or `null` when the body is not exactly one such cell (the caller then keeps
-/// it verbatim).
+/// it verbatim). The caller fills the params only with a token `center`
+/// offers: another would fail validation and send the whole line to custom.
 ///
 /// Deliberately STRICTER than the pass-list decoders: a star promenade has one
 /// center, so a `;`-run states something this phrasing cannot express, and is
 /// left verbatim rather than being collapsed onto its first cell.
-String? _centerHandPhrase(String body) {
+({String center, String hand})? _centerHandCell(String body) {
   final cell = body.trim().toLowerCase();
   if (cell.length < 2 || cell.contains(';')) return null;
   final handChar = cell[cell.length - 1];
@@ -3992,9 +4010,9 @@ String? _centerHandPhrase(String body) {
       ? 'left'
       : null;
   if (hand == null) return null;
-  final who = tcbPassPeople[cell.substring(0, cell.length - 1)];
-  if (who == null) return null;
-  return '$who by the $hand in the center';
+  final center = tcbPassPeople[cell.substring(0, cell.length - 1)];
+  if (center == null) return null;
+  return (center: center, hand: hand);
 }
 
 final RegExp _starPromenadeAnchor = RegExp(

@@ -416,7 +416,9 @@ class FigureRenderer {
   /// direction, and a Rory O'More's `twoPlaces` produce a clause; a hey's
   /// length is already on its display base line, so it adds none. A Rory
   /// O'More's `twoPlaces` (taxonomy v40) names, in [dialect]'s words, who
-  /// slides two places across the set: ", robins 2 places".
+  /// slides two places across the set: ", robins 2 places". A star
+  /// promenade's center (taxonomy v41) does the same: ", larks by the left in
+  /// the center" ([_starPromenadeCenterClause]).
   String _summarySuffix(
     String moveId,
     Map<String, Object?> params,
@@ -430,6 +432,8 @@ class FigureRenderer {
           return '';
         }
         return ', ${_displayGroup(twoPlaces, dialect)} 2 places';
+      case 'star_promenade':
+        return _starPromenadeCenterClause(params, dialect);
       case 'down_the_hall':
       case 'up_the_hall':
         // ContraDB `upOrDownTheHallWords`: `words(..., sfacing, "and", sender)`.
@@ -465,6 +469,33 @@ class FigureRenderer {
       default:
         return '';
     }
+  }
+
+  /// A star promenade's center (taxonomy v41, #2789):
+  /// `, <center> by the <centerHand> in the center`, the wording the Caller's
+  /// Box import used to write as a note, so a figure whose note was moved into
+  /// the params reads as before (the maintainer's decision 3). It keeps the
+  /// hand with the dancers who hold it, away from the subject (#843). An
+  /// unstated hand drops `by the <hand>`; an unstated center leaves
+  /// `, <hand> hands in the center` (this wording is the implementing
+  /// session's call: decision 3 does not cover a hand without a center, which
+  /// free text states); with neither there is no clause. Not in the canonical
+  /// text (decision 5).
+  String _starPromenadeCenterClause(
+    Map<String, Object?> params,
+    Dialect dialect,
+  ) {
+    String? stated(Object? value) =>
+        value is String && value != ParamVocab.unspecified ? value : null;
+    final center = stated(params['center']);
+    final hand = stated(params['centerHand']);
+    if (center == null) {
+      return hand == null ? '' : ', $hand hands in the center';
+    }
+    final dancers = _displayGroup(center, dialect);
+    return hand == null
+        ? ', $dancers in the center'
+        : ', $dancers by the $hand in the center';
   }
 
   /// Renders [figure]. When [forCanonical] is true (only [renderCanonical]),
@@ -3019,12 +3050,15 @@ class FigureRenderer {
   ///
   /// **star_promenade's entry no longer describes a ROLE-subject omission**
   /// (taxonomy v26, #843). Its `who` now means the dancer you PICK UP on the
-  /// side, so the norm for an imported figure is a RELATIONSHIP value
+  /// side, so the norm for a Caller's Box import is a RELATIONSHIP value
   /// (`neighbors`/`partners`) — which is non-default and therefore renders.
-  /// The `role1s` default it silences is now the residue of the old ContraDB
-  /// reading rather than the common case, and ContraDB star promenades no
-  /// longer import as this move at all. The entry is kept so a figure that
-  /// really does carry the default subject renders as it always did.
+  /// The `role1s` default it silences is the residue of the old ContraDB
+  /// reading rather than the common case. ContraDB star promenades import as
+  /// this move again since taxonomy v41 (#2789), but with `who: unspecified`
+  /// (ContraDB never says whom the dancers pick up), which renders as nothing
+  /// whatever this set says; their subject is shown as the center instead
+  /// ([_summarySuffix]). The entry is kept so a figure that really does carry
+  /// the default subject renders as it always did.
   static const Set<String> _omitDefaultSubject = {
     'down_the_hall',
     'up_the_hall',

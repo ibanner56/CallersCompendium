@@ -106,6 +106,7 @@ void main() {
       ecdTaxonomyCanonicalRebuildDoneKey,
       squareTaxonomyCanonicalRebuildDoneKey,
       callersBoxRollAwayRoleRepairDoneKey,
+      starPromenadeCenterNoteMigrationDoneKey,
       rollAwayPreV41HalfSashayRepairDoneKey,
       normalisationDerivedIndexRepairDoneKey,
       customFieldIndexRepairDoneKey,
@@ -170,6 +171,10 @@ void main() {
     );
     expect(
       isBackupEligibleSettingKey(callersBoxRollAwayRoleRepairDoneKey),
+      isFalse,
+    );
+    expect(
+      isBackupEligibleSettingKey(starPromenadeCenterNoteMigrationDoneKey),
       isFalse,
     );
 

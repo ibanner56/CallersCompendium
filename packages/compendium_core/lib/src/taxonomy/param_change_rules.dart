@@ -113,6 +113,13 @@ String applyParamChange(
     params.remove(key);
     return move;
   }
+  if (move == 'star_promenade' &&
+      starPromenadeCenterParams.contains(key) &&
+      (value == null || value == ParamVocab.unspecified)) {
+    // Stored only while stated (see [starPromenadeCenterParams]).
+    params.remove(key);
+    return move;
+  }
   // Stored only while a `custom` formation states words; no beats rule.
   if (applyFormationTextChange(params: params, key: key, value: value)) {
     return move;

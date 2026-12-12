@@ -40,7 +40,12 @@ void main() {
         // stored only while a `custom` formation states words (v41)
         ..remove(forwardAndBackFormationTextParam)
         // A roll away's where, stored only while stated (v41, #2736).
-        ..removeWhere((k, _) => id == 'roll_away' && k == 'where');
+        ..removeWhere((k, _) => id == 'roll_away' && k == 'where')
+        // A star promenade's center params, stored only while stated (v41).
+        ..removeWhere(
+          (k, _) =>
+              id == 'star_promenade' && starPromenadeCenterParams.contains(k),
+        );
       if (id == 'balance') {
         // A balance's shape is stored only while stated (v41, #2809).
         expected

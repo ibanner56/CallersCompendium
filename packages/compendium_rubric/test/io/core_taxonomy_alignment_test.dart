@@ -315,6 +315,39 @@ void main() {
       );
     });
 
+    // Mutation caught: reading only this package's `centre` spelling, which
+    // drops the centre a v41 dance states (#2789).
+    test('a star promenade reads the core\'s center params (v41)', () {
+      expect(
+        buildFigure('star_promenade', const {
+          'who': 'neighbors',
+          'travel': 0.5,
+          'center': 'role2s',
+          'centerHand': 'right',
+        }),
+        const StarPromenade(
+          who: WhoSet.neighbors,
+          turn: 0.5,
+          centre: WhoSet.role2s,
+          centreHand: Hand.right,
+        ),
+      );
+    });
+
+    // Mutation caught: reading any core `center`, which refuses a corners
+    // centre that compiled before v41, when it was only a note.
+    test('a star promenade ignores a core center that is not a role', () {
+      expect(
+        buildFigure('star_promenade', const {
+          'who': 'partners',
+          'travel': 0.5,
+          'center': 'firstCorners',
+          'centerHand': 'right',
+        }),
+        const StarPromenade(who: WhoSet.partners, turn: 0.5),
+      );
+    });
+
     test('long_lines in another formation is not danced as long lines', () {
       expect(buildFigure('long_lines', const {'formation': 'inARing'}), isNull);
     });

@@ -146,7 +146,8 @@ class FigureMatch {
 ///
 /// [canonicalFigureFrontEnd] is the neutral default (no pre-recognizers, no
 /// normalization) — the ContraDB-aligned canonical dialect. Concrete source
-/// front-ends (`tcbFigureFrontEnd`, `contraDbHtmlFigureFrontEnd`,
+/// front-ends (`tcbFigureFrontEnd`, `contraDbHtmlFigureFrontEnd` and the
+/// ContraDB import's `contraDbImportFigureFrontEnd`,
 /// `callersCompanionFigureFrontEnd`) are defined next to their adapters and are
 /// independently callable, so a future free-text fan-out can select among them.
 class FigureFrontEnd {
@@ -173,9 +174,11 @@ class FigureFrontEnd {
   /// `figure_parser.dart` are source-neutral by design, so a grammar this
   /// front-end removes from its own dialect file can still be claimed by the
   /// shared layer — which is exactly what happened to ContraDB's
-  /// `star promenade`, whose `who` means the CENTER role there and the pick-up
-  /// relationship everywhere else. Structuring it would assert the wrong
-  /// dancers, so it must not structure AT ALL for this source.
+  /// `star promenade`, whose subject names the CENTER there and the pick-up
+  /// relationship (`who`) everywhere else. Structuring it as `who` would
+  /// assert the wrong dancers. Since taxonomy v41 (#2789) a ContraDB import
+  /// reads the line with a front-end of its own that maps the subject to
+  /// `center`; the veto stays for text not known to be ContraDB's.
   ///
   /// Use sparingly, and only where a source's wording means something
   /// materially different from the shared reading. When it fires the line takes
@@ -3253,29 +3256,114 @@ _Match? _weaveTheLine(List<String> w) {
 /// The optional dancer set maps to `who` — the dancer you PICK UP on the side
 /// (taxonomy v26, #843) — and a rotation amount to `travel`.
 ///
-/// **A stated hand is consumed and DISCARDED here, on purpose.** `star_promenade`
-/// declared a `hand` until v26, and prose like "Neighbor star promenade right
-/// 1/2" set it. The owner ruled (2026-08-06) that rendering the hand beside the
-/// subject implies a right-hand connection with the neighbor when the
-/// connection is between the two dancers in the CENTER, so the param was
-/// removed. The side is still EATEN rather than left in `w`, because an
-/// unconsumed token forces the whole line to the custom fallback and would
-/// regress every "star promenade right" line from structured to custom.
+/// **A stated hand is the CENTER's hand** (`centerHand`, taxonomy v41, #2789;
+/// the maintainer's decision 4 there). `star_promenade` declared a `hand` until
+/// v26, which rendered beside the subject, so "Neighbor star promenade right
+/// 1/2" read as a right-hand connection with the neighbor; the hand is held by
+/// the two dancers in the center. From v26 to v40 the side was consumed and
+/// discarded (so the line still structured); since v41 it fills `centerHand`
+/// and leaves `center` unstated, because the words do not say who is in the
+/// center.
 ///
-/// TCB's `(WR)`/`(ML)` annotations state the center pair. `_normalize` strips
-/// them before this runs, so they are picked up earlier by
-/// `_starPromenadeAnnotation` in `callersbox_figure_dialect.dart`, which
-/// preserves them as a note. Must precede `_star` in `_recognizers` so the
-/// shared "star" lead phrase resolves to this more specific move first.
+/// **No subject states no pick-up** (#2789, the maintainer's ruling of
+/// 2026-12-12): `star promenade ½` reads as `who: unspecified`, not as the
+/// `role1s` default, which the display also leaves out. A ContraDB import's
+/// unspecified `who` therefore reads back from its own display as it was, and
+/// typed text no longer states a pick-up it does not name.
+///
+/// The app's own display ends a star promenade with that clause
+/// (`, larks by the left in the center`, `, larks in the center`, `, right
+/// hands in the center`), which is read back here into `center` and
+/// `centerHand` (#2121). TCB's `(WR)`/`(ML)` annotations state the same thing;
+/// `_normalize` strips them before this runs, so they are read earlier, by
+/// `_starPromenadeAnnotation` in `callersbox_figure_dialect.dart`. Must
+/// precede `_star` in `_recognizers` so the shared "star" lead phrase resolves
+/// to this more specific move first.
 _Match? _starPromenade(List<String> w) {
+  if (!_hasPhrase(w, const ['star', 'promenade'])) return null;
+  // First: the subject and side below are searched for anywhere in the line,
+  // and would otherwise take the clause's dancers or hand.
+  final center = _takeStarPromenadeCenter(w);
+  if (center == null) return null;
   final who = _takeDancer(w);
   if (!_consumePhrase(w, ['star', 'promenade'])) return null;
   final who2 = who ?? _takeDancer(w);
-  _takeSide(w); // consumed, then discarded — see the doc comment above.
+  final hand = _takeSide(w);
   final turn = _takeRotation(w);
   _dropFiller(w);
   if (w.isNotEmpty) return null;
-  return _Match('star_promenade', {'who': ?who2, 'travel': ?turn});
+  final centerHand = hand ?? center.hand;
+  if (hand != null && center.hand != null && hand != center.hand) return null;
+  return _Match('star_promenade', {
+    // No subject states no pick-up: `unspecified`, not the `role1s` default
+    // (the maintainer's ruling on #2789, 2026-12-12, option c). The display
+    // omits the subject for both, so this is also how its read-back keeps a
+    // ContraDB import's `who: unspecified`.
+    'who': who2 ?? ParamVocab.unspecified,
+    'travel': ?turn,
+    'center': ?center.dancers,
+    'centerHand': ?centerHand,
+  });
+}
+
+/// The display's trailing center clause on a star promenade (taxonomy v41,
+/// #2789), consumed from the end of [w]:
+/// `<dancers> by the <side> in the center`, `<dancers> in the center`, or
+/// `<side> hands in the center`. The
+/// renderer writes it after a comma, which `_normalize` has already dropped.
+/// Returns an empty reading when [w] does not end in `in the center`, and
+/// `null` when it does but the words before it are not one of the three forms
+/// (the line then stays unread rather than lose them).
+({String? dancers, String? hand})? _takeStarPromenadeCenter(List<String> w) {
+  const tail = ['in', 'the', 'center'];
+  if (w.length < tail.length || !_listEndsWith(w, tail)) {
+    return (dancers: null, hand: null);
+  }
+  // The clause follows the move's own words (`star promenade`, an amount):
+  // the longest run of words before `in the center` that reads as the clause.
+  final at = _phraseIndex(w, const ['star', 'promenade']);
+  if (at < 0) return null;
+  final promenade = at + 2;
+  final end = w.length - tail.length;
+  for (var start = promenade; start < end; start++) {
+    final clause = _starPromenadeCenterWords(w.sublist(start, end));
+    if (clause == null) continue;
+    w.removeRange(start, w.length);
+    return clause;
+  }
+  return null;
+}
+
+/// [words] as a star promenade's center clause without its `in the center`:
+/// `<dancers> by the <side>`, `<dancers>`, or `<side> hands`. `null` when the
+/// words are anything else.
+({String? dancers, String? hand})? _starPromenadeCenterWords(
+  List<String> words,
+) {
+  bool side(String word) => word == 'left' || word == 'right';
+  if (words.length == 2 && side(words.first) && words.last == 'hands') {
+    return (dancers: null, hand: words.first);
+  }
+  String? hand;
+  var dancerWords = words;
+  if (words.length >= 3 &&
+      words[words.length - 3] == 'by' &&
+      words[words.length - 2] == 'the' &&
+      side(words.last)) {
+    hand = words.last;
+    dancerWords = words.sublist(0, words.length - 3);
+  }
+  final rest = List<String>.of(dancerWords);
+  final dancers = _takeDancer(rest);
+  if (dancers == null || rest.isNotEmpty) return null;
+  return (dancers: dancers, hand: hand);
+}
+
+bool _listEndsWith(List<String> w, List<String> tail) {
+  for (var i = 0; i < tail.length; i++) {
+    if (w[w.length - tail.length + i] != tail[i]) return false;
+  }
+  return true;
 }
 
 /// Tier A: TCB writes "Square through 3" / "Square through 4" (dance id 322

@@ -1121,14 +1121,36 @@ final Taxonomy contraTaxonomy = Taxonomy(
     // v26 (#843): `who` names the dancer you PICK UP on the side (TCB's
     // reading, per the owner's 2026-08-06 ruling) — NOT the pair with a hand in
     // the center. The `hand` param was removed with this ruling: it described
-    // the center pair while rendering as though it qualified `who`. The center
-    // survives as a note written by the TCB import; see the v26 entry above.
+    // the center pair while rendering as though it qualified `who`.
+    //
+    // v41 (#2789): the center pair and its hand have their own params, so the
+    // hand is attached to the dancers who hold it. The Caller's Box `(WR)`
+    // cell and ContraDB's `who` + `hand` fill them; a ContraDB figure states no
+    // pick-up relationship, so it stores `who: unspecified` (which the
+    // display leaves out) while `role1s` stays the default. Neither param is
+    // in `renderTemplate`: they show in the display's trailing clause but not
+    // in canonical (search and dedupe) text — the maintainer's decision 5 on
+    // #2789. See the v41 entry in `docs/design/figure-taxonomy.md`.
     const MoveDef(
       id: 'star_promenade',
       displayName: 'star promenade',
       params: {
-        'who': ParamSpec(ParamKind.dancerSet, defaultValue: 'role1s'),
+        'who': ParamSpec(
+          ParamKind.dancerSet,
+          defaultValue: 'role1s',
+          choices: _dancerOrUnspecified,
+        ),
         'travel': ParamSpec(ParamKind.rotation, defaultValue: 0.5),
+        'center': ParamSpec(
+          ParamKind.dancerSet,
+          defaultValue: ParamVocab.unspecified,
+          choices: _dancerOrUnspecified,
+        ),
+        'centerHand': ParamSpec(
+          ParamKind.handedness,
+          defaultValue: ParamVocab.unspecified,
+          choices: _handOrUnspecified,
+        ),
         'beats': ParamSpec(ParamKind.beats, defaultValue: 4),
       },
       renderTemplate: '{who} {move} {travel}',

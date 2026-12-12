@@ -3,6 +3,11 @@
 // star promenades fall to custom, and stored figures are retired by a one-time
 // pass.
 //
+// Taxonomy v41 (#2789) gives the center its own params (`center`,
+// `centerHand`), so the A3 cases below now assert params where they asserted
+// the note, and a real ContraDB import structures again (A4). The v41
+// behaviour has its own file, `star_promenade_center_test.dart`.
+//
 // ## Why the note, and not a param
 //
 // `star_promenade.who` used to mean two different things depending on which
@@ -94,7 +99,14 @@ void main() {
     // Mutation caught: re-declaring the param, in any form.
     test('the MoveDef declares no hand param', () {
       final def = tax.resolve('star_promenade')!;
-      expect(def.params.keys, ['who', 'travel', 'beats']);
+      // v41 (#2789) added the center's own pair, not `hand` back.
+      expect(def.params.keys, [
+        'who',
+        'travel',
+        'center',
+        'centerHand',
+        'beats',
+      ]);
       expect(def.params.containsKey('hand'), isFalse);
     });
 
@@ -154,45 +166,47 @@ void main() {
   // A3 — TCB keeps `who`, and notes the center
   // -------------------------------------------------------------------------
 
-  group('A3 — TCB import keeps `who` and notes the center', () {
+  group('A3 — TCB import keeps `who` and states the center', () {
     // THE test for this part. The naive implementation — the one a reader who
     // has not internalised the ruling would write — reads `(WR)` as the
     // subject and overwrites `who` with `role2s`. This asserts both halves
-    // unconditionally, so that mutation cannot pass.
-    test('`(WR)` becomes a center note and never touches `who`', () async {
+    // unconditionally, so that mutation cannot pass. Since v41 (#2789) the
+    // cell fills `center`/`centerHand` instead of the note.
+    test('`(WR)` fills the center and never touches `who`', () async {
       final f = await _importTcbLine('(4) Neighbor star promenade 1/2 (WR)');
       expect(f.move, 'star_promenade');
       expect(f.params['who'], 'neighbors');
-      expect(f.note, 'role2s by the right in the center');
+      expect(f.params['center'], 'role2s');
+      expect(f.params['centerHand'], 'right');
+      expect(f.params['travel'], 0.5);
+      expect(f.note, isNull);
     });
 
+    // The maintainer's worked example on #2789.
     test('`(ML)` decodes the other role and the other hand', () async {
       final f = await _importTcbLine('(4) Partner star promenade 1/2 (ML)');
       expect(f.move, 'star_promenade');
       expect(f.params['who'], 'partners');
-      expect(f.note, 'role1s by the left in the center');
+      expect(f.params['center'], 'role1s');
+      expect(f.params['centerHand'], 'left');
+      expect(f.params['travel'], 0.5);
+      expect(f.note, isNull);
     });
 
     // Mutation caught: emitting the source letter (`W`/`M`) instead of the
     // canonical role token. That would render as frozen gendered text in every
     // dialect, permanently — the failure mode is invisible under the canonical
     // dialect, so the dialect render is asserted explicitly.
-    test('the note holds a canonical role token, never W/M', () async {
+    test('the center holds a canonical role token, never W/M', () async {
       final f = await _importTcbLine('(4) Neighbor star promenade 1/2 (WR)');
-      final note = f.note!;
-      expect(note, contains('role2s'));
-      expect(note, isNot(matches(RegExp(r'\b[WM]\b'))));
-      // renderFreeText preserves the source's case, and the stored token is
-      // lowercase — so the substitution shows up as `robins` / `follows`. The
-      // point is that the WORD changes with the dialect, which a literal `W`
-      // never would.
+      expect(f.params['center'], 'role2s');
       expect(
-        renderer.renderFreeText(note, Dialect.larksRobins),
-        'robins by the right in the center',
+        renderer.renderSummary(f, Dialect.larksRobins),
+        'neighbor star promenade ½, robins by the right in the center',
       );
       expect(
-        renderer.renderFreeText(note, Dialect.leadsFollows),
-        'follows by the right in the center',
+        renderer.renderSummary(f, Dialect.leadsFollows),
+        'neighbor star promenade ½, follows by the right in the center',
       );
     });
 
@@ -209,7 +223,7 @@ void main() {
         expect(f.move, 'star_promenade');
         expect(f.params['who'], 'partners');
         expect(f.note, 'CL');
-        expect(f.note, isNot(contains('in the center')));
+        expect(f.params.containsKey('center'), isFalse);
       },
     );
 
@@ -220,42 +234,45 @@ void main() {
       final f = await _importTcbLine('(4) Partner star promenade 1/2 (WR;ML)');
       expect(f.move, 'star_promenade');
       expect(f.note, 'WR;ML');
-      expect(f.note, isNot(contains('in the center')));
+      expect(f.params.containsKey('center'), isFalse);
     });
 
     // Structuring a line must never cost information the unstructured reading
     // kept. Before v26 this line's trailing qualifier was dropped outright.
-    test('an unconsumed annotation rides alongside the center note', () async {
+    test('an unconsumed annotation rides alongside the center', () async {
       final f = await _importTcbLine(
         '(4) Neighbor star promenade 1/2 (WR) (hand-in-hand with neighbor)',
       );
-      expect(
-        f.note,
-        'role2s by the right in the center; hand-in-hand with neighbor',
-      );
+      expect(f.params['center'], 'role2s');
+      expect(f.params['centerHand'], 'right');
+      expect(f.note, 'hand-in-hand with neighbor');
     });
 
     // A line with no annotation at all must be untouched by the new
     // pre-recognizer — it has nothing to say about the center.
-    test('an unannotated line gains no note', () async {
+    test('an unannotated line gains no note and no center', () async {
       final f = await _importTcbLine('(4) Partner star promenade 1/2');
       expect(f.move, 'star_promenade');
       expect(f.params['who'], 'partners');
+      expect(f.params.containsKey('center'), isFalse);
       expect(f.note, isNull);
     });
 
-    // Mutation caught: leaving `_takeSide` out of the shared recognizer after
-    // dropping the param. An unconsumed token forces the whole line custom, so
-    // every "star promenade right" line would silently regress from structured
-    // to custom. The corpus has none of these today, but the free-text entry
-    // and re-parse paths share this grammar, so a hand-typed line must still
-    // structure.
-    test('a prose hand still structures — and is discarded', () async {
+    // Mutation caught: leaving `_takeSide` out of the shared recognizer. An
+    // unconsumed token forces the whole line custom, so every "star promenade
+    // right" line would silently regress from structured to custom. The
+    // corpus has none of these today, but the free-text entry and re-parse
+    // paths share this grammar, so a hand-typed line must still structure.
+    // From v26 to v40 the side was discarded; since v41 (#2789, the
+    // maintainer's decision 4) it is the center's hand.
+    test('a prose hand structures as the center hand', () async {
       final f = await _importTcbLine('(4) Neighbor star promenade right 1/2');
       expect(f.move, 'star_promenade');
       expect(f.isCustom, isFalse);
       expect(f.params['who'], 'neighbors');
       expect(f.params.containsKey('hand'), isFalse);
+      expect(f.params['centerHand'], 'right');
+      expect(f.params.containsKey('center'), isFalse);
       expect(f.params['travel'], 0.5);
     });
 
@@ -272,15 +289,17 @@ void main() {
   });
 
   // -------------------------------------------------------------------------
-  // A4 — ContraDB star promenades fall to custom
+  // A4 — text of unknown origin keeps the veto; a ContraDB import does not
   // -------------------------------------------------------------------------
 
-  group('A4 — ContraDB star promenades decline to custom', () {
-    // Mutation caught: restoring the dialect recognizer. Note that deleting it
-    // is NOT sufficient on its own — the SHARED recognizer in
-    // figure_parser.dart claims the line for every front-end — which is why the
-    // front-end carries an explicit veto. Removing the veto reproduces the bug
-    // even with the dialect recognizer gone, and this test catches that too.
+  group('A4 — the ContraDB veto, outside a ContraDB import', () {
+    // Mutation caught: adding the ContraDB reading to the front-end the
+    // free-text fan-out uses, or removing its veto. Deleting a recognizer is
+    // NOT sufficient on its own — the SHARED recognizer in figure_parser.dart
+    // claims the line for every front-end — which is why the front-end carries
+    // an explicit veto. Since v41 (#2789) a real ContraDB import reads the line
+    // through `contraDbImportFigureFrontEnd` instead; see
+    // `star_promenade_center_test.dart`.
     test('the HTML dialect declines the line', () {
       final f = parseFigureLine(
         'gentlespoons star promenade right 1',
