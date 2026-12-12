@@ -2904,6 +2904,55 @@ instead, which the gate cannot see.
     when it adds a figure, and contra adds moves without a rebuild (v36). ECD
     v1 and square v1 did add a one-time rebuild marker for this case, because
     every move in those taxonomies was new at once.
+  - **Amended before release (2026-12-12): `figure_eight.crosses` and
+    `figure_eight.casts`**
+    ([#2863](https://github.com/ibanner56/CallersCompendium/issues/2863)):
+    in a double figure eight, the couple that starts by crossing and the
+    couple that starts by casting. The maintainer chose the names
+    (2026-12-10), that turning `double` off sets them back to unstated, that
+    an unstated one is not stored, and the line "{who} double figure eight,
+    {crosses} cross and {casts} cast to start", naming the dancers twice
+    (2026-12-12). The rest is the author's:
+    - Each is a single selector (`ParamKind.dancerSet`, ECD's selectors,
+      default `unspecified`), like `whom`.
+    - **Stored only while it names dancers on a double figure eight**
+      (`ecdFigureEightStartParams`),
+      as contra's `figure_8.double` and `rory_o_more.twoPlaces` are:
+      `entryParams` seeds neither, `applyParamChange` (and, for a meanwhile
+      side or modifier child, `applyFigureEightStartChange`) removes one
+      cleared and both when `double` is turned off, and `dropUnstatedParams`
+      drops an unstated one, and both from a figure eight that is not
+      double. A snippet key names them only when stated on a double figure
+      eight. The editor offers them only while `double` is
+      set (`hidesFigureEightStart`).
+    - **Display and canonical text.** The template's group
+      `[{?double}, {crosses} cross and {casts} cast to start]` is in
+      canonical text, so search and dedupe read it. One that names only one
+      of them reads "…, 1s cross to start" (`ecdTemplateFor`, and the
+      seeded wording's matching condition). A figure eight that names
+      neither, as every one stored before v2 does, renders and canonicalizes
+      exactly as before, so no rebuild is owed.
+    - **Snippet keys.** `figureSnippetSignature` keys on them only when
+      stated on a double figure eight, as on an `amount` only when
+      stated, so every figure eight stored before v2 keeps its key and the
+      signature version stays 2. `double` appears in two of the template's
+      groups, and is keyed once.
+    - **Import.** The ECD parser reads its own line back when the couples
+      are named by number or selector ("1s", "ones", "1st corners"): a
+      double figure eight followed by `<group> cross`, `<group> cast` or
+      both, in either order and not the same group, closed by its last `to
+      start` (and optionally an ending after a comma and a bracketed
+      aside). A group named by a role word ("larks cast", "men cast") is
+      not read, as a cast by a role word alone is not; the line stays
+      custom. The fold is tried only on a line with a double figure eight
+      in it, and reads the line without `to start` once. A line without `to
+      start`, such as "1s cast and 2s cross up, double figure 8", stays a sequence of its steps,
+      since a cross or cast before a figure eight can be a movement of its
+      own.
+    - **Older devices (ECD v1)** do not declare the params. Their
+      `validateFigure` rejects a figure eight that states one as
+      `unknown_param`; one that states neither is unaffected. As with
+      `twoPlaces`, no v1 build was run to check how its editor treats one.
 
 ### Square taxonomy versions
 

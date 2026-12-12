@@ -1,0 +1,14 @@
+{
+  "id": "2863-ecd-double-figure-eight-start",
+  "user_visible": true,
+  "app": {
+    "added": [
+      "An English country dance's double figure eight can now say which couple crosses and which casts to start, such as \"1s & 2s double figure eight, 1s cross and 2s cast to start\". The two fields appear once you mark the figure eight as double, and turning double off clears them. Typing or importing that line reads it back when it names the couples, such as 1s and 2s; a line that names them by role, such as \"larks cast\", is kept as you typed it, as it already was."
+    ]
+  },
+  "core": {
+    "added": [
+      "ECD taxonomy v2: `ecd_figure_eight.crosses` and `ecd_figure_eight.casts` (single selectors, default unspecified), stored only while they name dancers, in canonical text, and in a snippet key only when stated on a double figure eight. `dropUnstatedParams` drops them from a figure eight that is not double; the ECD parser does not take one couple as both. `applyParamChange` and the new `applyFigureEightStartChange` clear them when `double` is turned off; `hidesFigureEightStart` hides them from an editor while it is not double. The ECD parser reads \"double figure eight, 1s cross and 2s cast to start\"."
+    ]
+  }
+}
