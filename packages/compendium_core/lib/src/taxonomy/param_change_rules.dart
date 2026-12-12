@@ -80,9 +80,13 @@ String applyParamChange(
     }
   }
   final balanceKind = _balanceKind(taxonomy, move);
-  if (balanceKind != null) {
-    _clearHiddenBalanceFields(taxonomy, balanceKind, move, params, key, value);
-  }
+  clearHiddenBalanceFields(
+    taxonomy,
+    move: move,
+    params: params,
+    key: key,
+    value: value,
+  );
   final oldDefault = canonicalBeatsFor(taxonomy, move, params);
   if (move == 'figure_8' && key == figure8DoubleParam && value != true) {
     // Stored only while true (see [figure8DoubleParam]); it has no beats rule.
@@ -288,17 +292,21 @@ bool hidesBalanceField(
 
 /// The clearing half of [hidesBalanceField], for a change of [key] to
 /// [value] on a balance of [move]: whatever the change hides is cleared
-/// before it is applied. `formation` is reset to the sentinel rather than
-/// removed, so a `balance_the_ring` leaving its pin does not read it back
-/// as `ring`; `hand` and the formation's words are removed.
-void _clearHiddenBalanceFields(
-  Taxonomy taxonomy,
-  String kind,
-  String move,
-  Map<String, Object?> params,
-  String key,
-  Object? value,
-) {
+/// from [params] before it is applied (the caller then sets [key]). A no-op
+/// for any other move. `formation` is reset to the sentinel rather than
+/// removed, so a `balance_the_ring` leaving its pin does not read it back as
+/// `ring`; `hand` and the formation's words are removed. Part of
+/// [applyParamChange]; public for an editor that does not reconcile beats (a
+/// meanwhile side or modifier child), as [applyFractionAmountChange] is.
+void clearHiddenBalanceFields(
+  Taxonomy taxonomy, {
+  required String move,
+  required Map<String, Object?> params,
+  required String key,
+  required Object? value,
+}) {
+  final kind = _balanceKind(taxonomy, move);
+  if (kind == null) return;
   if (key == balanceFormationParam && value != balanceFormationCustom) {
     params.remove(balanceFormationTextParam);
   }
