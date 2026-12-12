@@ -493,6 +493,23 @@ void main() {
       expect(misread, isEmpty);
     });
 
+    test('a side and a count of places are read as before, not as a '
+        'custom place', () {
+      expect(
+        parseEcdFigureLine(
+          'circle to the left three places',
+          beats: 8,
+          ringDancers: 4,
+        )!.params,
+        {'direction': 'left', 'places': 3, 'beats': 8},
+      );
+      expect(_read('petronella to the right one place').params, {
+        'places': 1,
+        'direction': 'right',
+        'beats': 8,
+      });
+    });
+
     test('a movement or a facing after `to` is not a custom place', () {
       expect(_read('1s cross to change places').isCustom, isTrue);
       expect(_read("1s cross to face partner's place").isCustom, isTrue);
@@ -502,6 +519,7 @@ void main() {
       for (final line in [
         'partners turn single to your place',
         '1s cross to own places',
+        '1s cross to your own places',
       ]) {
         expect(_read(line).params['destination'], 'place', reason: line);
       }

@@ -675,6 +675,10 @@ final Map<String, String> _destinationPhrases = {
   'back to your place': 'place',
   'to your place': 'place',
   'to your places': 'place',
+  'to your own place': 'place',
+  'to your own places': 'place',
+  'back to your own place': 'place',
+  'back to your own places': 'place',
   'to own place': 'place',
   'to own places': 'place',
   'to their own places': 'place',
@@ -2489,7 +2493,7 @@ class _Reader {
   /// A word or phrase that may come after the movement.
   bool takePostModifier(_Bag bag) =>
       takeFacing(bag) ||
-      takeDestination(bag) ||
+      takeNamedDestination(bag) ||
       takePlaceCount(bag) ||
       takeAmount(bag) ||
       takeHand(bag) ||
@@ -2505,7 +2509,10 @@ class _Reader {
       takeFixed(bag) ||
       takeWhere(bag) ||
       takeMiddle(bag) ||
-      takeObject(bag);
+      takeObject(bag) ||
+      // Last: a place a selector or the line's own words name (ECD v2).
+      takePlaceOf(bag) ||
+      takeCustomPlace(bag);
 
   /// A phrase after a movement that starts with a comma or `and`: `and back`,
   /// `and face up`, `and balance`, `, to progressed place`, `, robins push`.
@@ -2573,9 +2580,16 @@ class _Reader {
     return false;
   }
 
-  bool takeDestination(_Bag bag) {
+  bool takeDestination(_Bag bag) =>
+      takeNamedDestination(bag) || takePlaceOf(bag) || takeCustomPlace(bag);
+
+  /// A destination one of [_destinationPhrases] names. A step's words after
+  /// its movement try this first, and [takePlaceOf] and [takeCustomPlace]
+  /// only once every other reading has failed ([takePostModifier]), so `to
+  /// the left three places` stays a side and a count.
+  bool takeNamedDestination(_Bag bag) {
     final hit = phraseAt(pos, _destinationPhrases);
-    if (hit == null) return takePlaceOf(bag) || takeCustomPlace(bag);
+    if (hit == null) return false;
     if (!bag.put('destination', hit.$1)) return false;
     pos += hit.$2;
     return true;
@@ -2660,10 +2674,15 @@ class _Reader {
     final noun = _placeNoun(from);
     if (noun == null) return false;
     // `to change places`, `to face partner's place`: a movement or a facing,
-    // not a place.
+    // not a place. `to the left three places`: a side and a count of places.
     final first = at(from)!;
     if (verbAt(from) != null || first == 'face' || first == 'facing') {
       return false;
+    }
+    for (var i = from; i < noun; i++) {
+      if (_sideWords.containsKey(tokens[i]) || _counts.containsKey(tokens[i])) {
+        return false;
+      }
     }
     if (!bag.put('destination', 'custom')) return false;
     bag.put(ecdDestinationTextParam, tokens.sublist(from, noun + 1).join(' '));
