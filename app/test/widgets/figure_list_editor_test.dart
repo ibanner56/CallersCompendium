@@ -1660,6 +1660,99 @@ void main() {
     });
   });
 
+  group('ECD double figure eight crosses and casts (#2863)', () {
+    testWidgets('offered only while double, and cleared with it', (
+      tester,
+    ) async {
+      final drafts = <FigureDraft>[
+        FigureDraft.fromFigure(
+          Figure(
+            move: 'ecd_figure_eight',
+            params: const {
+              'double': true,
+              'crosses': 'ones',
+              'casts': 'twos',
+              'beats': 8,
+            },
+          ),
+        ),
+      ];
+      await _pump(
+        tester,
+        drafts,
+        taxonomy: shippedTaxonomies.forForm(DanceForm.ecd),
+      );
+      await _openFigure(tester, 0);
+      await tester.tap(find.byKey(const ValueKey('figure-0-more-options')));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const ValueKey('figure-0-crosses')), findsOneWidget);
+      expect(find.byKey(const ValueKey('figure-0-casts')), findsOneWidget);
+
+      await tester.ensureVisible(find.byKey(const ValueKey('figure-0-double')));
+      await tester.tap(find.byKey(const ValueKey('figure-0-double')));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const ValueKey('figure-0-crosses')), findsNothing);
+      expect(find.byKey(const ValueKey('figure-0-casts')), findsNothing);
+      expect(drafts.single.params['double'], isFalse);
+      expect(drafts.single.params.containsKey('crosses'), isFalse);
+      expect(drafts.single.params.containsKey('casts'), isFalse);
+
+      // Turned back on, the fields return empty: nothing was kept hidden.
+      await tester.tap(find.byKey(const ValueKey('figure-0-double')));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const ValueKey('figure-0-crosses')), findsOneWidget);
+      expect(drafts.single.params.containsKey('crosses'), isFalse);
+    });
+
+    testWidgets('a meanwhile side follows the same rule', (tester) async {
+      final drafts = <FigureDraft>[
+        FigureDraft(
+          meanwhileSides: [
+            FigureDraft(
+              move: 'ecd_figure_eight',
+              params: {
+                'double': true,
+                'crosses': 'ones',
+                'casts': 'twos',
+                'beats': 8,
+              },
+            ),
+            FigureDraft(
+              move: 'ecd_set',
+              params: {
+                'who': ['threes'],
+                'beats': 8,
+              },
+            ),
+          ],
+        )..params['beats'] = 8,
+      ];
+      await _pump(
+        tester,
+        drafts,
+        taxonomy: shippedTaxonomies.forForm(DanceForm.ecd),
+      );
+      await _openFigure(tester, 0);
+      expect(
+        find.byKey(const ValueKey('figure-0-side-0-crosses')),
+        findsOneWidget,
+      );
+      await tester.ensureVisible(
+        find.byKey(const ValueKey('figure-0-side-0-double')),
+      );
+      await tester.tap(find.byKey(const ValueKey('figure-0-side-0-double')));
+      await tester.pumpAndSettle();
+      final side = drafts.single.meanwhileSides!.first;
+      expect(side.params['double'], isFalse);
+      expect(side.params.containsKey('crosses'), isFalse);
+      expect(side.params.containsKey('casts'), isFalse);
+      expect(
+        find.byKey(const ValueKey('figure-0-side-0-crosses')),
+        findsNothing,
+      );
+    });
+  });
+
   group('per-move insert defaults (DD.3)', () {
     testWidgets('overlay overrides the taxonomy default on select', (
       tester,
