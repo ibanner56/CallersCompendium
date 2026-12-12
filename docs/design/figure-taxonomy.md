@@ -123,6 +123,18 @@ the id after the form's prefix (`tools/ci/report_figure_namesakes.py`). It reads
 the forms from `danceFormMovePrefixes` and never fails the build; it is a prompt
 to look, not a claim of drift.
 
+Figures of two forms can also stand for each other under different names
+(ADR-010 §4.6). `figure_counterparts.dart` holds them as tables in code, not
+fields on a definition: **twin tables** (`contraToEcdTwins`, `ecdToContraTwins`)
+map a figure of one form, with its params and values, onto a figure of another,
+and **listed pairs** (`listedFigurePairs`) name related figures with no mapping,
+such as contra's `figure_8` and ECD's `ecd_figure_eight`. A source has at most
+one twin in each other form. `FigureCounterparts` answers which of a dance's own
+figures stand for a figure of another form (a namesake, its twin or its listed
+pair), and the namesake report lists twins and listed pairs alongside namesakes.
+When a taxonomy version copies another form's figure, the same version adds the
+copy as a twin of the original.
+
 ## Parameter types
 
 | Type | Values | Notes |

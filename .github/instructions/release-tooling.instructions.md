@@ -10,6 +10,10 @@ applyTo:
   - "changelog.d/**"
   - "packages/compendium_core/pubspec.yaml"
   - "packages/compendium_core/CHANGELOG.md"
+  - "packages/compendium_rubric/pubspec.yaml"
+  - "packages/compendium_rubric/CHANGELOG.md"
+  - "server/pubspec.yaml"
+  - "server/CHANGELOG.md"
   - "tools/ci/check_changelog_structure.py"
   - "tools/ci/check_changelog_promoted.py"
   - "tools/release/compile_changelog_fragments.py"
@@ -52,25 +56,28 @@ prevent on its own are in
   while a release is being prepared. The Data/Migrations section is where users
   learn what is about to happen to their data.
 - **Derive the next tag from the existing tags.** Do not assume the increment.
-- **`packages/compendium_core` has its own version, and it is not the tag's.**
-  Bump it if and only if pending fragments contain `core` entries, and get the
-  new number by **asking the maintainer**,
-  showing them the current one. Nothing resolves that `version:` at build time
-  (the app takes the core by workspace `path:`), so no build failure will tell
-  you it is wrong. The compiler checks the two halves of the rule: a pubspec
-  version with no section in the core CHANGELOG and no pending `core` entry
-  fails `--check` (so in PR CI) and `--write`, and `--write` (only) refuses
-  pending core entries whose `--core-version` is not the pubspec's, so with core
-  entries pending `--check` cannot tell which number is right. It cannot judge
-  the number itself; it is a record, and a bump invented to look tidy is a false
-  one. Unlike the app's shared `## [X.Y.Z]` section, each core bump gets
-  its own new heading.
-- **A core fragment entry never replaces an app one.** The release-notes
-  generator reads `app/CHANGELOG.md` only. If a `packages/compendium_core`
-  change has a user-visible effect in the app, record that outcome under the
-  same fragment's `app` record as well as recording the core change under `core`.
-  The two entries have different audiences: the core entry is the package
-  version record; the app entry is the published user-facing release note.
+- **Each versioned package has its own version, and it is not the tag's.**
+  `packages/compendium_core`, `packages/compendium_rubric` and `server` each
+  bump if and only if pending fragments contain entries in their audience
+  (`core`, `rubric`, `server`), and the new number comes from **asking the
+  maintainer**, showing them the current one. Nothing resolves the core's or
+  the rubric's `version:` at build time (the workspace takes them by `path:`),
+  so no build failure will tell you it is wrong. The compiler checks the two
+  halves of the rule for each package: a pubspec version with no section in
+  the package's CHANGELOG and no pending entry for it fails `--check` (so in
+  PR CI) and `--write`, and `--write` (only) refuses pending entries whose
+  `--core-version`, `--rubric-version` or `--server-version` is not the
+  pubspec's, so with entries pending `--check` cannot tell which number is
+  right. It cannot judge the number itself; it is a record, and a bump
+  invented to look tidy is a false one. Unlike the app's shared `## [X.Y.Z]`
+  section, each package bump gets its own new heading.
+- **A package fragment entry never replaces an app one.** The release-notes
+  generator reads `app/CHANGELOG.md` only. If a core, rubric or server change
+  has a user-visible effect in the app, record that outcome under the same
+  fragment's `app` record as well as recording the package change under its
+  own audience. The two entries have different audiences: the package entry is
+  the package version record; the app entry is the published user-facing
+  release note.
 - **Issue-form build hints are static.** GitHub cannot substitute the latest
   release tag when a reporter opens a form. On every app version bump, update
   every explicit build-version literal in `.github/ISSUE_TEMPLATE/*.yml` and

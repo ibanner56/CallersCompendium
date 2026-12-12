@@ -7,17 +7,19 @@ step-by-step does not prevent on its own.
 - **Compiling fragments is the release's highest-risk moment.** Contributors add
   independent JSON records under `changelog.d/`; release preparation validates,
   compiles, and then consumes them. Give the compiler an explicit app
-  version, date, and (when core entries exist) maintainer-chosen core version.
+  version, date, and, for each package with pending entries (`core`, `rubric`,
+  `server`), the maintainer-chosen package version.
   Review the generated diff before merging the release PR.
 - **A passing compiler is not evidence the notes are true.** It proves input and
   structure, not prose accuracy. Render the notes, read them, and confirm they
   describe this release — then read the rendered draft on the release page before
   publishing.
-- **The core CHANGELOG is not a second source of published release notes.**
+- **A package CHANGELOG is not a second source of published release notes.**
   `tools/release/gen_release_notes.py` reads `app/CHANGELOG.md` only. A
-  user-visible outcome of a `packages/compendium_core` change must therefore be
-  recorded in both audience objects of the same fragment: the core entry is the
-  package version record, and the app entry is what users receive. The release-prep
+  user-visible outcome of a `packages/compendium_core`,
+  `packages/compendium_rubric` or `server` change must therefore be recorded in
+  both audience objects of the same fragment: the package entry is the package
+  version record, and the app entry is what users receive. The release-prep
   session cannot reliably reconstruct that context, so catch the missing app
   entry in the behavioral-change PR.
 - **Release-preparation identity is part of the process.** Use

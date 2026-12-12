@@ -2,15 +2,22 @@
 """Validate and compile pending JSON changelog fragments into release history.
 
 Normal pull requests add one file to ``changelog.d`` rather than concurrently
-editing either compiled CHANGELOG. A release invocation validates every
-fragment, builds both output files in memory, writes them, and only then removes
-the consumed fragments.
+editing a compiled CHANGELOG. A release invocation validates every fragment,
+builds every output file in memory, writes them, and only then removes the
+consumed fragments.
+
+A fragment has an ``app`` audience -- the published release notes -- and one
+audience per versioned package in ``PACKAGES``: ``core``
+(``packages/compendium_core``), ``rubric`` (``packages/compendium_rubric``) and
+``server`` (``server``). Each package has its own CHANGELOG and its own
+``pubspec.yaml`` version, independent of the app's, and is bumped if and only if
+pending fragments carry entries for it.
 
 Usage:
     compile_changelog_fragments.py --check
     compile_changelog_fragments.py --app-version X.Y.Z --date YYYY-MM-DD --write
-    compile_changelog_fragments.py --app-version X.Y.Z --core-version X.Y.Z \
-        --date YYYY-MM-DD --write
+    compile_changelog_fragments.py --app-version X.Y.Z [--core-version X.Y.Z] \
+        [--rubric-version X.Y.Z] [--server-version X.Y.Z] --date YYYY-MM-DD --write
 """
 
 from __future__ import annotations
@@ -19,14 +26,12 @@ import argparse
 import json
 import re
 import sys
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from datetime import date
 from pathlib import Path
 
 APP_PATH = Path("app/CHANGELOG.md")
 APP_PUBSPEC_PATH = Path("app/pubspec.yaml")
-CORE_PATH = Path("packages/compendium_core/CHANGELOG.md")
-CORE_PUBSPEC_PATH = Path("packages/compendium_core/pubspec.yaml")
 FRAGMENTS_PATH = Path("changelog.d")
 MARKER = "<!-- release-managed-by: tools/release/compile_changelog_fragments.py -->"
 CATEGORIES = ("added", "changed", "fixed", "removed")
@@ -42,6 +47,27 @@ VERSION = re.compile(r"^(?:0|[1-9]\d*)\.(?:0|[1-9]\d*)\.(?:0|[1-9]\d*)$")
 DATE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
 SECTION = re.compile(r"^## \[(?P<version>[^\]]+)\](?: - \d{4}-\d{2}-\d{2})?$", re.MULTILINE)
 CATEGORY = re.compile(r"^### (?P<category>.+?)\s*$", re.MULTILINE)
+
+
+@dataclass(frozen=True)
+class Package:
+    """A versioned package whose CHANGELOG is compiled from its own audience."""
+
+    audience: str
+    changelog: Path
+    pubspec: Path
+
+    @property
+    def option(self) -> str:
+        return f"--{self.audience}-version"
+
+
+PACKAGES = (
+    Package("core", Path("packages/compendium_core/CHANGELOG.md"), Path("packages/compendium_core/pubspec.yaml")),
+    Package("rubric", Path("packages/compendium_rubric/CHANGELOG.md"), Path("packages/compendium_rubric/pubspec.yaml")),
+    Package("server", Path("server/CHANGELOG.md"), Path("server/pubspec.yaml")),
+)
+PACKAGE_AUDIENCES = tuple(package.audience for package in PACKAGES)
 
 
 class FragmentError(ValueError):
@@ -62,14 +88,25 @@ class Fragment:
     identifier: str
     user_visible: bool
     app: dict[str, tuple[str, ...]]
-    core: dict[str, tuple[str, ...]]
+    packages: dict[str, dict[str, tuple[str, ...]]] = field(default_factory=dict)
+
+    @property
+    def core(self) -> dict[str, tuple[str, ...]]:
+        return self.package("core")
+
+    def package(self, audience: str) -> dict[str, tuple[str, ...]]:
+        return self.packages.get(audience, {})
 
 
 @dataclass(frozen=True)
 class ApplyResult:
     app_entries: int
-    core_entries: int
+    package_entries: dict[str, int]
     consumed_fragments: int
+
+    @property
+    def core_entries(self) -> int:
+        return self.package_entries.get("core", 0)
 
 
 def _entries(value: object, *, identifier: str, audience: str, category: str) -> tuple[str, ...]:
@@ -109,6 +146,7 @@ def load_fragments(directory: Path) -> list[Fragment]:
     """Load, fully validate, and return fragments in deterministic ID order."""
     fragments: list[Fragment] = []
     seen: set[str] = set()
+    allowed_keys = {"id", "user_visible", "app", *PACKAGE_AUDIENCES}
     for path in fragment_paths(directory):
         try:
             data = json.loads(
@@ -118,8 +156,10 @@ def load_fragments(directory: Path) -> list[Fragment]:
             raise FragmentError(f"{path}: invalid JSON: {error}") from error
         if not isinstance(data, dict):
             raise FragmentError(f"{path}: fragment must be a JSON object")
-        if set(data) - {"id", "user_visible", "app", "core"}:
-            raise FragmentError(f"{path}: only id, user_visible, app, and core are allowed")
+        if set(data) - allowed_keys:
+            raise FragmentError(
+                f"{path}: only id, user_visible, app, and {', '.join(PACKAGE_AUDIENCES)} are allowed"
+            )
         identifier = data.get("id")
         if not isinstance(identifier, str) or not re.fullmatch(r"[a-z0-9][a-z0-9-]*", identifier):
             raise FragmentError(f"{path}: id must be lowercase letters, digits, and hyphens")
@@ -132,15 +172,25 @@ def load_fragments(directory: Path) -> list[Fragment]:
         if not isinstance(user_visible, bool):
             raise FragmentError(f"{identifier}: user_visible must be a boolean")
         app = _audience(data.get("app"), identifier=identifier, audience="app", allowed=APP_CATEGORIES)
-        core = _audience(data.get("core"), identifier=identifier, audience="core", allowed=CATEGORIES)
-        if not app and not core:
-            raise FragmentError(f"{identifier}: add an app or core entry")
+        packages = {
+            audience: entries
+            for audience in PACKAGE_AUDIENCES
+            if (
+                entries := _audience(
+                    data.get(audience), identifier=identifier, audience=audience, allowed=CATEGORIES
+                )
+            )
+        }
+        if not app and not packages:
+            raise FragmentError(
+                f"{identifier}: add an app or {' or '.join(PACKAGE_AUDIENCES)} entry"
+            )
         if user_visible and not app:
             raise FragmentError(f"{identifier}: user-visible changes require an app entry")
         if not user_visible and app:
             raise FragmentError(f"{identifier}: non-user-visible changes cannot have an app entry")
         fragments.append(
-            Fragment(identifier=identifier, user_visible=user_visible, app=app, core=core)
+            Fragment(identifier=identifier, user_visible=user_visible, app=app, packages=packages)
         )
     return fragments
 
@@ -178,8 +228,8 @@ def _unreleased_has_content(changelog: str) -> bool:
 
 
 def check_pending_state(root: Path) -> None:
-    """Reject direct contributor writes to either compiled compatibility section."""
-    for relative_path in (APP_PATH, CORE_PATH):
+    """Reject direct contributor writes to any compiled compatibility section."""
+    for relative_path in (APP_PATH, *(package.changelog for package in PACKAGES)):
         path = root / relative_path
         try:
             changelog = path.read_text(encoding="utf-8")
@@ -192,37 +242,46 @@ def check_pending_state(root: Path) -> None:
             )
 
 
-def check_core_version_recorded(root: Path, fragments: list[Fragment]) -> None:
-    """Refuse a core version that has no changelog section and no core entry to make one.
+def _has_entries(fragments: list[Fragment], audience: str) -> bool:
+    return any(item for fragment in fragments for item in fragment.package(audience).values())
 
-    ``packages/compendium_core`` bumps if and only if pending fragments carry
-    ``core`` entries. The "if" half is enforced when release prep writes
-    (``apply_release``); this is the "only if" half: with no pending core entry
-    the pubspec version is a record of a release that already happened, so its
-    section must already exist. A bump with nothing to record fails here, by
-    version. The number itself is the maintainer's choice and is never judged.
+
+def _entry_count(fragments: list[Fragment], audience: str) -> int:
+    return sum(len(item) for fragment in fragments for item in fragment.package(audience).values())
+
+
+def check_package_versions_recorded(root: Path, fragments: list[Fragment]) -> None:
+    """Refuse a package version that has no changelog section and no entry to make one.
+
+    Each package in ``PACKAGES`` bumps if and only if pending fragments carry
+    entries in its audience. The "if" half is enforced when release prep writes
+    (``apply_release``); this is the "only if" half: with no pending entry for a
+    package, its pubspec version is a record of a release that already
+    happened, so its section must already exist. A bump with nothing to record
+    fails here, by version. The number itself is the maintainer's choice and is
+    never judged.
     """
-    if any(item for fragment in fragments for item in fragment.core.values()):
-        return
-    version = _pubspec_version(root / CORE_PUBSPEC_PATH)
-    path = root / CORE_PATH
-    try:
-        changelog = path.read_text(encoding="utf-8")
-    except OSError as error:
-        raise FragmentError(f"could not read {CORE_PATH}: {error}") from error
-    if _section_bounds(changelog, version) is None:
-        suffix_hint = (
-            ""
-            if VERSION.fullmatch(version)
-            else " (core's pubspec version must be a bare X.Y.Z, with no prerelease suffix or build metadata)"
-        )
-        raise FragmentError(
-            f"{CORE_PUBSPEC_PATH} is {version}{suffix_hint} but {CORE_PATH} has no [{version}] "
-            "section and no pending fragment has a core entry: a core version "
-            "bump needs a core entry to record. Revert the bump, or add the "
-            "core entry that justifies it (the version number is the "
-            "maintainer's choice)."
-        )
+    for package in PACKAGES:
+        if _has_entries(fragments, package.audience):
+            continue
+        version = _pubspec_version(root / package.pubspec)
+        try:
+            changelog = (root / package.changelog).read_text(encoding="utf-8")
+        except OSError as error:
+            raise FragmentError(f"could not read {package.changelog}: {error}") from error
+        if _section_bounds(changelog, version) is None:
+            suffix_hint = (
+                ""
+                if VERSION.fullmatch(version)
+                else f" ({package.audience}'s pubspec version must be a bare X.Y.Z, with no prerelease suffix or build metadata)"
+            )
+            raise FragmentError(
+                f"{package.pubspec} is {version}{suffix_hint} but {package.changelog} has no "
+                f"[{version}] section and no pending fragment has a {package.audience} entry: "
+                f"a {package.audience} version bump needs a {package.audience} entry to record. "
+                f"Revert the bump, or add the {package.audience} entry that justifies it (the "
+                "version number is the maintainer's choice)."
+            )
 
 
 def _section_bounds(changelog: str, version: str) -> tuple[int, int] | None:
@@ -306,14 +365,6 @@ def _replace_or_insert(changelog: str, *, version: str, date: str, entries: dict
     return changelog[:start] + section + "\n" + changelog[end:]
 
 
-def _collect(fragments: list[Fragment], audience: str, categories: tuple[str, ...]) -> dict[str, list[str]]:
-    result = {category: [] for category in categories}
-    for fragment in fragments:
-        for category, entries in getattr(fragment, audience).items():
-            result[category].extend(entries)
-    return result
-
-
 def _pubspec_version(path: Path) -> str:
     try:
         text = path.read_text(encoding="utf-8")
@@ -325,16 +376,37 @@ def _pubspec_version(path: Path) -> str:
     return match.group(1)
 
 
+def _collect_app(fragments: list[Fragment]) -> dict[str, list[str]]:
+    result: dict[str, list[str]] = {category: [] for category in APP_CATEGORIES}
+    for fragment in fragments:
+        for category, entries in fragment.app.items():
+            result[category].extend(entries)
+    return result
+
+
+def _collect_package(fragments: list[Fragment], audience: str) -> dict[str, list[str]]:
+    result: dict[str, list[str]] = {category: [] for category in CATEGORIES}
+    for fragment in fragments:
+        for category, entries in fragment.package(audience).items():
+            result[category].extend(entries)
+    return result
+
+
 def compile_changelogs(
     *,
     app_changelog: str,
-    core_changelog: str,
+    package_changelogs: dict[str, str],
     fragments: list[Fragment],
     app_version: str,
-    core_version: str | None,
+    package_versions: dict[str, str | None],
     release_date: str,
-) -> tuple[str, str]:
-    """Return both release-managed changelogs without changing files."""
+) -> tuple[str, dict[str, str]]:
+    """Return every release-managed changelog without changing files.
+
+    ``package_changelogs`` and the returned mapping are keyed by audience
+    (``core``, ``rubric``, ``server``); a package with no pending entries is
+    returned unchanged.
+    """
     if not VERSION.fullmatch(app_version) or not DATE.fullmatch(release_date):
         raise FragmentError("app version must be X.Y.Z and date must be YYYY-MM-DD")
     try:
@@ -342,68 +414,87 @@ def compile_changelogs(
     except ValueError as error:
         raise FragmentError("release date must be a valid calendar date") from error
     _require_managed(app_changelog, APP_PATH)
-    _require_managed(core_changelog, CORE_PATH)
-    app_entries = _collect(fragments, "app", APP_CATEGORIES)
-    core_entries = _collect(fragments, "core", CATEGORIES)
-    if any(core_entries.values()) and (core_version is None or not VERSION.fullmatch(core_version)):
-        raise FragmentError("a valid core version is required when pending core entries exist")
-    if any(core_entries.values()) and _section_bounds(core_changelog, core_version) is not None:
-        raise FragmentError("core version already has a changelog section; choose a new version")
+    for package in PACKAGES:
+        _require_managed(package_changelogs[package.audience], package.changelog)
+    app_entries = _collect_app(fragments)
+    package_results: dict[str, str] = {}
+    for package in PACKAGES:
+        changelog = package_changelogs[package.audience]
+        entries = _collect_package(fragments, package.audience)
+        if not any(entries.values()):
+            package_results[package.audience] = changelog
+            continue
+        version = package_versions.get(package.audience)
+        if version is None or not VERSION.fullmatch(version):
+            raise FragmentError(
+                f"a valid {package.audience} version is required when pending "
+                f"{package.audience} entries exist ({package.option})"
+            )
+        if _section_bounds(changelog, version) is not None:
+            raise FragmentError(
+                f"{package.audience} version already has a changelog section; choose a new version"
+            )
+        package_results[package.audience] = _replace_or_insert(
+            changelog, version=version, date=release_date, entries=entries, categories=CATEGORIES
+        )
     if not any(app_entries.values()) and _section_bounds(app_changelog, app_version) is None:
         raise FragmentError("a new app release section requires app entries")
     app_result = _replace_or_insert(
         app_changelog, version=app_version, date=release_date, entries=app_entries, categories=APP_CATEGORIES
     )
-    core_result = core_changelog
-    if any(core_entries.values()):
-        core_result = _replace_or_insert(
-            core_changelog,
-            version=core_version,
-            date=release_date,
-            entries=core_entries,
-            categories=CATEGORIES,
-        )
-    return app_result, core_result
+    return app_result, package_results
 
 
 def apply_release(
-    *, root: Path, fragments: list[Fragment], app_version: str, core_version: str | None, release_date: str
+    *,
+    root: Path,
+    fragments: list[Fragment],
+    app_version: str,
+    package_versions: dict[str, str | None],
+    release_date: str,
 ) -> ApplyResult:
     """Compile after all inputs validate, then consume the fragments."""
-    app_path, core_path = root / APP_PATH, root / CORE_PATH
+    unknown = set(package_versions) - set(PACKAGE_AUDIENCES)
+    if unknown:
+        raise FragmentError(f"unknown packages: {', '.join(sorted(unknown))}")
+    app_path = root / APP_PATH
+    package_paths = {package.audience: root / package.changelog for package in PACKAGES}
     check_pending_state(root)
-    check_core_version_recorded(root, fragments)
+    check_package_versions_recorded(root, fragments)
     if _pubspec_version(root / APP_PUBSPEC_PATH) != app_version:
         raise FragmentError("app version must match app/pubspec.yaml before compilation")
-    core_entries = sum(
-        len(item) for fragment in fragments for item in fragment.core.values()
-    )
-    if core_entries and _pubspec_version(root / CORE_PUBSPEC_PATH) != core_version:
-        raise FragmentError(
-            "core version must match packages/compendium_core/pubspec.yaml before compilation"
-        )
+    for package in PACKAGES:
+        if _has_entries(fragments, package.audience) and _pubspec_version(
+            root / package.pubspec
+        ) != package_versions.get(package.audience):
+            raise FragmentError(
+                f"{package.audience} version must match {package.pubspec} before compilation"
+            )
     fragment_paths_to_consume = [
         root / FRAGMENTS_PATH / f"{fragment.identifier}.json" for fragment in fragments
     ]
+    changelog_paths = [app_path, *package_paths.values()]
     original_files = {
-        app_path: app_path.read_bytes(),
-        core_path: core_path.read_bytes(),
+        **{path: path.read_bytes() for path in changelog_paths},
         **{path: path.read_bytes() for path in fragment_paths_to_consume},
     }
-    app, core = compile_changelogs(
+    app, packages = compile_changelogs(
         app_changelog=original_files[app_path].decode("utf-8"),
-        core_changelog=original_files[core_path].decode("utf-8"),
+        package_changelogs={
+            audience: original_files[path].decode("utf-8") for audience, path in package_paths.items()
+        },
         fragments=fragments,
         app_version=app_version,
-        core_version=core_version,
+        package_versions=package_versions,
         release_date=release_date,
     )
-    temporary_app, temporary_core = app_path.with_suffix(".md.tmp"), core_path.with_suffix(".md.tmp")
+    outputs = {app_path: app, **{package_paths[audience]: text for audience, text in packages.items()}}
+    temporaries = {path: path.with_suffix(".md.tmp") for path in outputs}
     try:
-        temporary_app.write_text(app, encoding="utf-8")
-        temporary_core.write_text(core, encoding="utf-8")
-        temporary_app.replace(app_path)
-        temporary_core.replace(core_path)
+        for path, text in outputs.items():
+            temporaries[path].write_text(text, encoding="utf-8")
+        for path in outputs:
+            temporaries[path].replace(path)
         for path in fragment_paths_to_consume:
             path.unlink()
     except OSError as error:
@@ -418,23 +509,28 @@ def apply_release(
             raise FragmentError(f"release failed and rollback failed: {details}") from error
         raise FragmentError(f"release failed; all changes rolled back: {error}") from error
     finally:
-        for temporary in (temporary_app, temporary_core):
+        for temporary in temporaries.values():
             if temporary.exists():
                 temporary.unlink()
     return ApplyResult(
         app_entries=sum(len(item) for fragment in fragments for item in fragment.app.values()),
-        core_entries=core_entries,
+        package_entries={audience: _entry_count(fragments, audience) for audience in PACKAGE_AUDIENCES},
         consumed_fragments=len(fragments),
     )
 
 
 def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(description=__doc__)
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--root", type=Path, default=Path("."))
     parser.add_argument("--check", action="store_true", help="validate fragments without writing")
     parser.add_argument("--write", action="store_true", help="compile and consume all pending fragments")
     parser.add_argument("--app-version")
-    parser.add_argument("--core-version")
+    for package in PACKAGES:
+        parser.add_argument(
+            package.option,
+            dest=f"{package.audience}_version",
+            help=f"new {package.pubspec.parent} version; required when {package.audience} entries are pending",
+        )
     parser.add_argument("--date", dest="release_date")
     args = parser.parse_args(argv)
     if args.check == args.write:
@@ -443,7 +539,7 @@ def main(argv: list[str] | None = None) -> int:
         fragments = load_fragments(args.root / FRAGMENTS_PATH)
         if args.check:
             check_pending_state(args.root)
-            check_core_version_recorded(args.root, fragments)
+            check_package_versions_recorded(args.root, fragments)
             print(f"OK: {len(fragments)} changelog fragment(s) are valid.")
             return 0
         if not args.app_version or not args.release_date:
@@ -452,14 +548,17 @@ def main(argv: list[str] | None = None) -> int:
             root=args.root,
             fragments=fragments,
             app_version=args.app_version,
-            core_version=args.core_version,
+            package_versions={
+                package.audience: getattr(args, f"{package.audience}_version") for package in PACKAGES
+            },
             release_date=args.release_date,
         )
     except (OSError, FragmentError) as error:
         print(f"::error::{error}", file=sys.stderr)
         return 1
+    counts = ", ".join(f"{result.package_entries[audience]} {audience}" for audience in PACKAGE_AUDIENCES)
     print(
-        f"OK: compiled {result.app_entries} app and {result.core_entries} core entries; "
+        f"OK: compiled {result.app_entries} app, {counts} entries; "
         f"consumed {result.consumed_fragments} fragment(s)."
     )
     return 0

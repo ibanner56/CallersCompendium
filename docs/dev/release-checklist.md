@@ -70,27 +70,31 @@ explicitly mark N/A with a reason. "Gate" = must pass before tagging.
  The compiler establishes it from pending fragments; beta-to-stable fixes are
  added to that same section from later pending fragments.
 - [ ] Every user-visible outcome has an `app` fragment entry, including an
- outcome caused by a `packages/compendium_core` change. The core changelog does
- **not** feed published release notes and never substitutes for the app entry.
-- [ ] Pending `core` fragment entries have been read. **None → the core pubspec
- and core CHANGELOG are untouched by this release** (mark this row N/A with
- that reason). Core entries → the rows below apply. Fragment content, not a
- diff of `packages/compendium_core`, is the trigger.
-- [ ] If core entries exist: the new core version came from **asking the
- maintainer**, with the current `packages/compendium_core/pubspec.yaml`
- `version:` presented for context. It is not derived from the tag, from the app
- version, or from the shape of the changes.
-- [ ] If core entries exist: `packages/compendium_core/pubspec.yaml` `version:`
- is that exact bare `X.Y.Z` — no `v`, no prerelease suffix, no build metadata —
- and the compiler creates the dated core section from those entries. Unlike the
- app's shared section, a core section is **always new**: the core version is
- not the tag's core, so a beta and a later stable that both carry core changes
- get two sections.
+ outcome caused by a `packages/compendium_core`, `packages/compendium_rubric`
+ or `server` change. A package changelog does **not** feed published release
+ notes and never substitutes for the app entry.
+- [ ] Pending `core`, `rubric` and `server` fragment entries have been read, and
+ if `kCompendiumSchemaVersion` changed since the previous tag, a `server` entry
+ records the schema range. **A package with no entries → its pubspec and
+ CHANGELOG are untouched by this release** (mark its rows N/A with that
+ reason). A package with entries → the rows below apply to it. Fragment
+ content, not a diff of the package, is the trigger.
+- [ ] For each package with entries: its new version came from **asking the
+ maintainer**, with the current `version:` of its `pubspec.yaml`
+ (`packages/compendium_core`, `packages/compendium_rubric` or `server`)
+ presented for context. It is not derived from the tag, from the app version,
+ or from the shape of the changes.
+- [ ] For each package with entries: its `pubspec.yaml` `version:` is that exact
+ bare `X.Y.Z` — no `v`, no prerelease suffix, no build metadata — and the
+ compiler creates the dated package section from those entries. Unlike the
+ app's shared section, a package section is **always new**: a package version
+ is not the tag's core, so a beta and a later stable that both carry changes
+ to one package get two sections.
 - [ ] The compiler consumed every pending fragment, `changelog.d/` has no
  `*.json` files, and exactly one `## [X.Y.Z]` app section remains for the tag.
-- [ ] Both CHANGELOGs pass the structure gate — version sections strictly
- descending by SemVer precedence and
- no repeated `###` subheading inside one `##` section:
+- [ ] Every compiled CHANGELOG (app, core, rubric, server) passes the structure
+ gate — version sections strictly descending by SemVer precedence and no
+ repeated `###` subheading inside one `##` section:
 
  ```sh
  python3 tools/ci/check_changelog_structure.py
