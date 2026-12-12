@@ -1,37 +1,37 @@
 {
   "manifestSchemaVersion": 1,
   "channel": "beta",
-  "version": "0.11.1-beta",
-  "releaseNotesUrl": "https://github.com/ibanner56/CallersCompendium/releases/tag/v0.11.1-beta",
-  "pubDate": "2026-12-06T01:53:47Z",
+  "version": "0.11.2-beta",
+  "releaseNotesUrl": "https://github.com/ibanner56/CallersCompendium/releases/tag/v0.11.2-beta",
+  "pubDate": "2026-12-12T04:26:58Z",
   "artifacts": [
     {
       "platform": "android",
       "arch": "universal",
-      "url": "https://github.com/ibanner56/CallersCompendium/releases/download/v0.11.1-beta/CallersCompendium-0.11.1-beta-android-universal.apk",
-      "sha256": "2def16e841eb0cbda743415b078fd47a4ff7785d0f34daa191fa6b36a7a6b142",
-      "size": 125848282
+      "url": "https://github.com/ibanner56/CallersCompendium/releases/download/v0.11.2-beta/CallersCompendium-0.11.2-beta-android-universal.apk",
+      "sha256": "f11c4a016fa8555635147e5d88303e80385281d86a1bfb6b286ff95ccd78a4c6",
+      "size": 127009315
     },
     {
       "platform": "linux",
       "arch": "x64",
-      "url": "https://github.com/ibanner56/CallersCompendium/releases/download/v0.11.1-beta/CallersCompendium-0.11.1-beta-linux-x64.AppImage",
-      "sha256": "912cd7aa6159f532a9911f4e7e723216793268d3ed4177d62df4e44180016e16",
-      "size": 24312312
+      "url": "https://github.com/ibanner56/CallersCompendium/releases/download/v0.11.2-beta/CallersCompendium-0.11.2-beta-linux-x64.AppImage",
+      "sha256": "87b25be9932407293a3143aed6b43924ded053dc0a4527f91d0ed3e4ef87cccb",
+      "size": 24574456
     },
     {
       "platform": "macos",
       "arch": "universal",
-      "url": "https://github.com/ibanner56/CallersCompendium/releases/download/v0.11.1-beta/CallersCompendium-0.11.1-beta-macos-universal.dmg",
-      "sha256": "a74fd2bf3a31cb217edaafcf6a275728ed05fe2597b5b801030d5f9257a4a1aa",
-      "size": 46108400
+      "url": "https://github.com/ibanner56/CallersCompendium/releases/download/v0.11.2-beta/CallersCompendium-0.11.2-beta-macos-universal.dmg",
+      "sha256": "577f2e62455ec701df908d78cbc9d9cb0e88908a78b8f4408666e97d8328f41d",
+      "size": 46728558
     },
     {
       "platform": "windows",
       "arch": "x64",
-      "url": "https://github.com/ibanner56/CallersCompendium/releases/download/v0.11.1-beta/CallersCompendium-0.11.1-beta-windows-x64.exe",
-      "sha256": "e16d3ce81cb81a9136a73a8e60071c890fdcb9d47a84d3eec97d88f61812836a",
-      "size": 21987648
+      "url": "https://github.com/ibanner56/CallersCompendium/releases/download/v0.11.2-beta/CallersCompendium-0.11.2-beta-windows-x64.exe",
+      "sha256": "6d47b3fefc787fe25d9fe5485103d2dcc5eb96184877e04ccd3b04635cbd4c8f",
+      "size": 22120720
     }
   ],
   "codename": "Give and Take",
