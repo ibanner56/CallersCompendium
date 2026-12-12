@@ -15,7 +15,7 @@
       "Contra taxonomy v41: forward_and_back.formation gains the value `custom`, whose words are the new text param `formationText`, read and stored only while the formation is `custom`."
     ],
     "changed": [
-      "The Caller's Box front end reads lines of an unnamed size, diagonal lines, a double square, two rings, and a role, numbered couple, top and bottom couple or \"Individually\" going forward as a forward_and_back with the custom formation. Typed free text reads words before `forward & back` as the custom formation, and a listed formation spelled with a digit or without its \"in\" as that formation."
+      "The Caller's Box front end reads lines of an unnamed size, diagonal lines, a double square, two rings, and a role, numbered couple, top and bottom couple or \"Individually\" going forward as a forward_and_back with the custom formation. Typed free text reads a named shape or group of dancers before `forward and back` (lines of eight, a ring of six, the ones, the role2s) as the custom formation, and a listed formation spelled with a digit or without its \"in\" as that formation."
     ]
   }
 }

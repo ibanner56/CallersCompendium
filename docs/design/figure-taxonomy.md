@@ -2724,13 +2724,18 @@ If the amended change needs that pass to re-run, it needs a marker of its own.
     only while stated, so every figure that could be stored before v41 keeps
     both keys and no signature version bump is owed.
   - **Editor.** The words field shows only while the formation is `custom`,
-    labelled "formation or dancers". A `custom` formation entered new must
-    state words before the dance saves: `unstatedRequiredParams` lists
-    `formationText` while they are missing, as it lists a pass's `who`, since
-    with none the line is the bare move, which reads back as long lines. The
-    words are figure text: the editor shows them, and Save stores them,
-    through the same dialect chokepoint as a custom figure's text, so `robins`
-    is stored as `role2s`. A per-move default in Settings offers
+    labelled "formation or dancers". A `custom` formation must state words
+    before the dance saves: `unstatedRequiredParams` lists `formationText`
+    while they are missing, as it lists a pass's `who`, since with none the
+    line is the bare move, which reads back as long lines. Unlike a pass's
+    `who`, this holds back any figure, not only one entered new
+    (`unstatedParamsBlockingSave` in the app), because a figure already in the
+    dance becomes `custom` only by an edit: no import, and nothing before v41,
+    stores it without words. The words are figure text: the dance editor and
+    the compound editor show them, and Save stores them, through the same
+    dialect chokepoint as a custom figure's text, so `robins` is stored as
+    `role2s`. Crash-report redaction collects them, as it collects a custom
+    figure's text. A per-move default in Settings offers
     neither `custom` nor the words (a default would seed a formation with no
     words), as it offers neither `other` nor an amount. A figure of the
     user's own may still bind `custom` from an argument; with no words bound

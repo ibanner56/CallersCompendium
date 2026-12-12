@@ -1202,3 +1202,23 @@ FigureBarsRescale rescaleFigureBars(
   }
   return FigureBarsRescale.rescaled;
 }
+
+/// The params [draft] must state before the dance editor saves it
+/// ([Taxonomy.unstatedRequiredParams]). A figure entered in this edit
+/// ([FigureDraft.enteredNew]) must state all of them, as taxonomy v40 asks; a
+/// figure already in the dance need only give a `custom` forward and back
+/// formation its words (#2808), which it can lack only if the formation was
+/// changed in this edit: no import, and no app before taxonomy v41, stores
+/// one without them. A use of a compound is never held back.
+List<String> unstatedParamsBlockingSave(FigureDraft draft, Taxonomy taxonomy) {
+  final move = draft.move;
+  if (move == null || draft.compound != null) return const [];
+  final missing = taxonomy.unstatedRequiredParams(
+    Figure(move: move, params: draft.params),
+  );
+  if (draft.enteredNew) return missing;
+  return [
+    for (final key in missing)
+      if (key == forwardAndBackFormationTextParam) key,
+  ];
+}

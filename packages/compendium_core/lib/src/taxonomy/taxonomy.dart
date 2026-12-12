@@ -256,9 +256,10 @@ class Taxonomy {
   ///
   /// A forward and back's [forwardAndBackFormationTextParam] is one too while
   /// its formation is `custom` and it states no words (taxonomy v41, #2808):
-  /// with none it would show as the bare move, which reads as long lines, so a
-  /// `custom` formation entered new is not saved without them, as a fraction
-  /// of `other` is never stored without its amount.
+  /// with none it would show as the bare move, which reads as long lines.
+  /// Unlike a fraction of `other`, which is seeded its amount when picked,
+  /// `custom` seeds no words, so the dance editor holds back the save of any
+  /// figure, entered new or not, until they are typed.
   List<String> unstatedRequiredParams(Figure figure) {
     final def = resolve(figure.move);
     if (def == null) return const [];

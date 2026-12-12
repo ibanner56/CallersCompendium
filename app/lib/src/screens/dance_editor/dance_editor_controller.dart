@@ -2720,22 +2720,19 @@ class DanceEditorController extends ChangeNotifier {
     }
   }
 
-  /// The figures entered in this edit ([FigureDraft.enteredNew]) that still
-  /// leave a required param unstated ([Taxonomy.unstatedRequiredParams]),
-  /// each with those params, in list order and groups' figures in theirs.
-  /// The dance does not save while any remains (taxonomy v40).
+  /// The figures that still leave a param unstated that they must state
+  /// before saving ([unstatedParamsBlockingSave]: every required param for a
+  /// figure entered in this edit, a `custom` forward and back formation's
+  /// words for any figure), each with those params, in list order and groups'
+  /// figures in theirs. The dance does not save while any remains (taxonomy
+  /// v40, v41).
   List<({FigureDraft draft, List<String> params})>
   get figuresMissingRequiredParams {
     final found = <({FigureDraft draft, List<String> params})>[];
     void visit(Iterable<FigureDraft> drafts) {
       for (final draft in drafts) {
-        final move = draft.move;
-        if (draft.enteredNew && move != null && draft.compound == null) {
-          final missing = taxonomy.unstatedRequiredParams(
-            Figure(move: move, params: draft.params),
-          );
-          if (missing.isNotEmpty) found.add((draft: draft, params: missing));
-        }
+        final missing = unstatedParamsBlockingSave(draft, taxonomy);
+        if (missing.isNotEmpty) found.add((draft: draft, params: missing));
         visit(draft.meanwhileSides ?? const []);
         visit(draft.modifierFigures ?? const []);
         visit(draft.sequenceFigures ?? const []);

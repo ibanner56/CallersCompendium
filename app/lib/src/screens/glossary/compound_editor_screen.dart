@@ -292,6 +292,12 @@ class _CompoundEditorScreenState extends State<CompoundEditorScreen> {
     void reshowNotes(List<FigureDraft> drafts) {
       for (final draft in drafts) {
         draft.note = noteText(draft.note);
+        // A forward and back's `custom` words (#2808) are saved through the
+        // same chokepoint as a note, so they are shown the same way.
+        final words = draft.params[forwardAndBackFormationTextParam];
+        if (words is String && words.isNotEmpty) {
+          draft.params[forwardAndBackFormationTextParam] = noteText(words);
+        }
         reshowNotes(draft.containerChildren ?? const []);
       }
     }
@@ -492,6 +498,10 @@ class _CompoundEditorScreenState extends State<CompoundEditorScreen> {
         }
         final draft = FigureDraft.fromFigure(figure);
         draft.note = shown(draft.note);
+        final words = draft.params[forwardAndBackFormationTextParam];
+        if (words is String && words.isNotEmpty) {
+          draft.params[forwardAndBackFormationTextParam] = shown(words);
+        }
         draftsByIndex[i] = draft;
         _drafts.add(draft);
       } on Object {

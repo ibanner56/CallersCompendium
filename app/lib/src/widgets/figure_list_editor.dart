@@ -5599,23 +5599,15 @@ List<MoveOption> _userEntryPickerOptions(
     ),
 ];
 
-/// Whether [draft], entered in this edit ([FigureDraft.enteredNew]), leaves a
-/// param it must state unstated ([Taxonomy.unstatedRequiredParams]); with
-/// [orChildren], whether any figure of a group it is does.
+/// Whether [draft] leaves a param it must state before saving unstated
+/// ([unstatedParamsBlockingSave]); with [orChildren], whether any figure of a
+/// group it is does.
 bool _draftNeedsValues(
   FigureDraft draft,
   Taxonomy taxonomy, {
   bool orChildren = false,
 }) {
-  final move = draft.move;
-  if (draft.enteredNew &&
-      move != null &&
-      draft.compound == null &&
-      taxonomy
-          .unstatedRequiredParams(Figure(move: move, params: draft.params))
-          .isNotEmpty) {
-    return true;
-  }
+  if (unstatedParamsBlockingSave(draft, taxonomy).isNotEmpty) return true;
   if (!orChildren) return false;
   return [
     ...?draft.meanwhileSides,
