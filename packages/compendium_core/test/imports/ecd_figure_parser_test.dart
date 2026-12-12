@@ -317,13 +317,209 @@ void main() {
     });
 
     test('a step naming other dancers stops the subject being shared', () {
-      final f = _one('1s cast and 2s cross up, double figure 8');
+      final f = _one('1s cast and 2s lead up, double figure 8');
       expect(f.subFigures.last.move, 'ecd_figure_eight');
       expect(f.subFigures.last.params, {'double': true});
     });
 
-    // #2863: the double figure eight's own line reads back, and only the
-    // words `to start` say the cross and the cast begin it.
+    // #2863: a cross and a cast before a double figure eight on one line,
+    // with no clear divider, are who starts it (maintainer, 12 December).
+    test('a cross and a cast before a double figure eight start it', () {
+      final f = _one('1s cast and 2s cross up, double figure 8');
+      expect(f.move, 'ecd_figure_eight');
+      expect(f.params, {'double': true, 'casts': 'ones', 'crosses': 'twos'});
+      expect(f.note, 'twos cross up');
+      expect(_one('1s cross and 2s cast, double figure eight').params, {
+        'double': true,
+        'crosses': 'ones',
+        'casts': 'twos',
+      });
+      // Every numbered couple, 5s included, in either form.
+      for (final line in [
+        '4s cross and 5s cast, double figure 8',
+        'double figure eight, 4s cross and 5s cast to start',
+      ]) {
+        expect(_one(line).params, {
+          'double': true,
+          'crosses': 'fours',
+          'casts': 'fives',
+        }, reason: line);
+      }
+      // The figure eight does not take a lone crosser as its dancers.
+      expect(_one('2s cross, double figure 8').params, {
+        'double': true,
+        'crosses': 'twos',
+      });
+    });
+
+    test('a start is read whole or not at all', () {
+      // A cross or cast that says more keeps the other one its own too.
+      for (final line in [
+        '1s cross by the right and 2s cast, double figure 8',
+        '1s cast to second place and 2s cross, double figure 8',
+        // Only a numbered couple crosses or casts to start.
+        'everyone cross, double figure 8',
+        'double figure eight, 1st corners cross to start',
+        // A cast whose couple the line only shares from an earlier step.
+        '1s set and cast, double figure 8',
+        '1s cross and cast, double figure 8',
+      ]) {
+        final f = _one(line);
+        expect(
+          f.isSequence ? f.subFigures.last.params.keys : f.params.keys,
+          isNot(anyOf(contains('crosses'), contains('casts'))),
+          reason: line,
+        );
+      }
+      // The other side of `while` or `as` may hold the rest of the start,
+      // so half a start there is left, on either side.
+      for (final line in [
+        '1s cast while 2s cross up, double figure 8',
+        '2s cross up, double figure 8 while 1s cast',
+        '2s cross up and double figure 8 as 1s cast',
+      ]) {
+        final both = _one(line);
+        expect(both.isMeanwhile, isTrue, reason: line);
+        expect(
+          _leaves([both]).map((f) => f.params.keys),
+          everyElement(isNot(anyOf(contains('crosses'), contains('casts')))),
+          reason: line,
+        );
+      }
+      // A whole start there is read.
+      final whole = _one(
+        '1s cast and 2s cross up, double figure 8 while 3s set',
+      );
+      expect(whole.isMeanwhile, isTrue);
+      expect(whole.subFigures.first.params, {
+        'double': true,
+        'casts': 'ones',
+        'crosses': 'twos',
+      });
+    });
+
+    test('only the two steps just before the figure eight start it', () {
+      final f = _one('2s cross, 1s cast and 2s cross up, double figure 8');
+      expect(f.subFigures.map((s) => [s.move, s.params]), [
+        [
+          'ecd_cross',
+          {
+            'who': ['twos'],
+          },
+        ],
+        [
+          'ecd_figure_eight',
+          {'double': true, 'casts': 'ones', 'crosses': 'twos'},
+        ],
+      ]);
+    });
+
+    test('steps after the start keep the line\'s subject', () {
+      final f = _one('1s cross, double figure 8, then lead up the middle');
+      expect(f.subFigures.map((s) => [s.move, s.params]), [
+        [
+          'ecd_figure_eight',
+          {'double': true, 'crosses': 'ones'},
+        ],
+        [
+          'ecd_lead',
+          {
+            'who': ['ones'],
+            'where': 'up',
+          },
+        ],
+      ]);
+      // A `who` the line states of the figure eight itself is kept.
+      expect(
+        _one(
+          '1s cast and 2s cross up, 1s and 2s double figure 8',
+        ).params['who'],
+        ['ones', 'twos'],
+      );
+    });
+
+    test('only a divider between them and the figure eight matters', () {
+      // A divider elsewhere on the line leaves the start read, and the
+      // figure eight takes no earlier step's dancers.
+      for (final line in [
+        'Partners set. 1s cast and 2s cross up, double figure 8',
+        'partners set, then 1s cast and 2s cross up, double figure 8',
+      ]) {
+        final f = _one(line);
+        expect(f.isSequence, isTrue, reason: line);
+        expect(f.subFigures.map((s) => s.move), [
+          'ecd_set',
+          'ecd_figure_eight',
+        ], reason: line);
+        final eight = f.subFigures.last;
+        expect(eight.params, {
+          'double': true,
+          'crosses': 'twos',
+          'casts': 'ones',
+        }, reason: line);
+        expect(eight.note, 'twos cross up', reason: line);
+      }
+      // A stop dropped to read the line still divides: `And` opens no
+      // sentence that reads alone, so the line is read with its stops
+      // ignored.
+      final stopped = _one('1s cast. And 2s cross up, double figure 8');
+      expect(stopped.subFigures.map((s) => [s.move, s.params]), [
+        [
+          'ecd_cast',
+          {
+            'who': ['ones'],
+          },
+        ],
+        [
+          'ecd_figure_eight',
+          {'double': true, 'crosses': 'twos'},
+        ],
+      ]);
+      // So does one in a clause kept with the clause before it (`; while`),
+      // where the line is read whole (a reparse), not split at its `;`.
+      final merged = recognizeEcdLine(
+        '3s set; while 1s cast. And 2s cross and double figure 8',
+      );
+      expect(merged?.isMeanwhile, isTrue);
+      expect(
+        _leaves([merged!]).map((f) => f.move),
+        containsAllInOrder(['ecd_cast', 'ecd_cross', 'ecd_figure_eight']),
+      );
+      // A `then` between the cast and the cross leaves the cast its own.
+      final split = _one('1s cast, then 2s cross and double figure 8');
+      expect(split.subFigures.map((s) => [s.move, s.params]), [
+        [
+          'ecd_cast',
+          {
+            'who': ['ones'],
+          },
+        ],
+        [
+          'ecd_figure_eight',
+          {'double': true, 'crosses': 'twos'},
+        ],
+      ]);
+    });
+
+    test('a divider, or a step that says more, keeps the steps apart', () {
+      for (final line in [
+        '1s cast and 2s cross up. Double figure 8',
+        '1s cast and 2s cross up, then double figure 8',
+        '1s cast and 1s cross, double figure 8',
+        '1s cast and 2s cross up, figure 8',
+        '1s cast to second place, double figure 8',
+      ]) {
+        final f = _one(line);
+        expect(f.isSequence, isTrue, reason: line);
+        expect(
+          f.subFigures.last.params.keys,
+          isNot(contains('crosses')),
+          reason: line,
+        );
+      }
+    });
+
+    // #2863: the double figure eight's own line reads back.
     test('a double figure eight reads who crosses and who casts to start', () {
       expect(
         _one('double figure eight, 1s cross and 2s cast to start').params,
