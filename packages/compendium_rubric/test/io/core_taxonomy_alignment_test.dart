@@ -314,6 +314,7 @@ void main() {
           'star.places',
           'mad_robin.who',
           'promenade.direction',
+          'star_promenade.who',
         ]),
       );
     });
@@ -361,6 +362,13 @@ void main() {
           'travel': 0.5,
         }),
         const StarPromenade(who: WhoSet.role1s, turn: 0.5),
+      );
+      expect(
+        buildFigure('star_promenade', const {
+          'who': 'unspecified',
+          'travel': 1.5,
+        }),
+        const StarPromenade(who: WhoSet.role1s, turn: 1.5),
       );
       expect(
         buildFigure('star_promenade', const {

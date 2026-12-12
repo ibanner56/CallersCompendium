@@ -44,10 +44,9 @@ const int kMaxFigureDiffLines = 200;
 ///
 /// `key = moveId '(' sorted "name=value" of every DECLARED taxonomy param,
 /// via [Taxonomy.effectiveParams] (so a stated value and a defaulted value
-/// collapse identically), MINUS `beats` ')'`. One unstated value keys apart
-/// from its default: a star promenade with no `who` keys as `unspecified`, not
-/// `role1s`, because since taxonomy v41 the words it was read from read as
-/// `unspecified` (#2789; see below). [Figure.progression] is a
+/// collapse identically), MINUS `beats` ')'`. A star promenade's `who` also
+/// keys `role1s` (stated or defaulted) as `unspecified`, as its display shows
+/// them alike (taxonomy v41, #2789; see below). [Figure.progression] is a
 /// top-level [Figure] field (not a taxonomy param), so it never enters the
 /// key by construction — no special-case removal needed. A structural
 /// container (`meanwhile`, `modifier` or `sequence`, including one legal
@@ -135,14 +134,17 @@ String figureCanonicalKey(Figure figure, Taxonomy taxonomy) {
   final moveId = def?.id ?? figure.move;
   final effective = Map<String, Object?>.of(taxonomy.effectiveParams(figure))
     ..remove('beats');
-  // A star promenade with no `who` was read from words that named no
-  // pick-up: since taxonomy v41 (#2789, the maintainer's ruling 2c) the same
-  // words read as `who: unspecified`, so a dance stored before keeps matching
-  // a copy read now. (A stated pick-up, and every figure entered in the
-  // editor, store `who`.) The author's call; rejected: leaving the `role1s`
-  // default, which saved a duplicate variation of the same dance from a
-  // second source.
-  if (moveId == 'star_promenade' && !figure.params.containsKey('who')) {
+  // A star promenade's pick-up keys as its display shows it: the display
+  // leaves out the `role1s` default, and since taxonomy v41 (#2789, the
+  // maintainer's ruling 2c) a line with no subject reads back as `who:
+  // unspecified`. So no `who` (a line stored before v41), `role1s` (the
+  // editor's default) and `unspecified` (the same line read now) key alike,
+  // and a dance stored before keeps matching a copy read now from a second
+  // source. The author's call; rejected: keying only a missing `who` this
+  // way, which kept an editor-entered figure apart from its own display read
+  // back, and keeping the `role1s` default, which kept a line read now apart
+  // from the same line stored before. Each saved a duplicate variation.
+  if (moveId == 'star_promenade' && effective['who'] == 'role1s') {
     effective['who'] = ParamVocab.unspecified;
   }
   // An `other` fraction's amount (#2120) counts only while it is stated: an

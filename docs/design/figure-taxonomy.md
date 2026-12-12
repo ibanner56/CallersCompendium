@@ -2795,11 +2795,14 @@ If the amended change needs that pass to re-run, it needs a marker of its own.
       longer states one it does not name. The ruling reaches every front end
       that reads a star promenade's words through the shared recognizer
       (typed entry, CSV, Caller's Companion, The Caller's Box), not only
-      ContraDB. `figureCanonicalKey` keys a star promenade with no stored `who`
-      as `unspecified`, so a dance stored before v41 still matches the same
-      dance read now from a second source instead of saving a duplicate
-      variation (the author's call; rejected: the `role1s` default, which kept
-      them apart). A Caller's Box revolving door carries its star promenade
+      ContraDB. `figureCanonicalKey` keys a star promenade's `role1s` pick-up,
+      stated or defaulted, as `unspecified`, as the display shows them alike,
+      so a dance stored before v41 or entered in the editor still matches the
+      same dance read now from a second source instead of saving a duplicate
+      variation (the author's call; rejected: keying only a missing `who` so,
+      which kept an editor-entered figure apart from its own display read
+      back). Search's canonical text and the walkthrough snippet signature
+      still read a missing `who` as `role1s`. A Caller's Box revolving door carries its star promenade
       child's pick-up into `whom` only when it is stated.
     - **ContraDB** maps `who`+`hand` to `center`+`centerHand` and writes `who:
       unspecified` explicitly; `who`'s `role1s` default stays, and `who` admits
