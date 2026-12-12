@@ -3026,6 +3026,56 @@ instead, which the gate cannot see.
       `validateFigure` rejects a figure eight that states one as
       `unknown_param`; one that states neither is unaffected. As with
       `twoPlaces`, no v1 build was run to check how its editor treats one.
+  - **Also in v2, before release: the destinations** of ADR-006 §6.4 and
+    §9.7 (#2860; the maintainer's rulings of 10, 11 and 12 December 2026).
+    - `destination` gains `placeOf`, `lineOfFour`, `square`, `diamond`,
+      `becket` and `custom`, on every movement that takes one, `ecd_cast`
+      included. Each of those movements gains two params:
+      `destinationOf` (`ecdDestinationOfParam`, a `ParamKind.dancerSet` over
+      `ecdSelectors`), the dancers a `placeOf` names, and `destinationText`
+      (`ecdDestinationTextParam`, `ParamKind.text`), the words of a `custom`
+      one. Each is stored only while its value reads it and it states
+      something (`keepsEcdDestinationOf`, `keepsEcdDestinationText`):
+      `entryParams` seeds neither, `dropUnstatedParams` removes them, and
+      `applyParamChange` (`applyEcdDestinationChange`) drops one when the
+      destination leaves its value, so the editor shows each only beside it
+      (`hidesDependentParam`). `placeOf` with `partners`, `neighbors` or
+      `diagonal` is stored as `partnersPlace`, `neighborsPlace` or
+      `diagonalsPlace` (`ecdPlaceOfShorthand`), so a place has one encoding.
+    - A line of four's facing is the movement's `endFacing` (`up` or `down`),
+      shown in that param's own words: "two-hand turn and face up, into a line
+      of four". So a dialect's wording keeps the facing whether or not it
+      shows the destination. Today seven movements take `endFacing`; #2861
+      gives it to the rest.
+    - Wording: "to first corners' place" (the selector in the dialect's terms,
+      made possessive as they stand), "to {words}" for `custom`, "into a line of four",
+      "into a square", "into a diamond", "into Becket formation". A `placeOf`
+      or `custom` that states no dancers or words reads as nothing.
+    - The line reader reads "to {selector}'s place", the four shapes after
+      `into`, `to`, `ending in` or `finishing in`, and keeps any other "to ...
+      place" or "... position" it can't name as `custom` words ("to the
+      middle place"), unless they open with a movement or a facing ("to change
+      places") or hold a side or a count, which read as before ("to the left
+      three places" is a side and a count of places). Those words are tried
+      only after every other reading of the step. Its words are
+      lowercase, as the reader sees them. A line it
+      left unread before can now be read.
+    - **Keys.** `figureCanonicalKey` drops both params unless their value reads
+      them, and `figureSnippetSignature` adds them only when it does, so
+      neither param changes the key of a figure stored at v1: they owe no
+      canonical/FTS rebuild and no snippet signature bump. Canonical text changes only for figures with a
+      v2 value.
+    - Migration: none. Every v1 value keeps its meaning and wording.
+    - **Older devices.** An ECD v1 build doesn't know the six values or the
+      two params. Where it validates (import, a shared dance, a figure of the
+      user's own), `validateFigure` refuses a figure that holds one. Its line
+      shows the value's words without its params ("to place of", "to
+      custom"). Opening such a figure in its editor resets the destination
+      field to not stated (the dropdown's out-of-domain correction in
+      `figure_param_editors.dart`), and that edit syncs back, as for any value
+      a build does not know. Sibling params (contra v39's choice for a
+      fraction's amount) would avoid that, but the rulings make these values
+      of `destination` itself.
 
 ### Square taxonomy versions
 

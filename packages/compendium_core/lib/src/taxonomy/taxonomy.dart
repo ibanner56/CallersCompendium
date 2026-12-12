@@ -272,8 +272,10 @@ class Taxonomy {
   /// `where` (v41) unless it is stated (the figure codec writes it back on a
   /// roll away whose guiding dancer stays put, #2736), an ECD figure
   /// eight's `crosses` and `casts` (ECD v2) unless they name dancers on a
-  /// double figure eight, and a mirror figure's `center` (v41, #2829) unless
-  /// it names a pair and the figure is mirrored. None is an entry
+  /// double figure eight, an ECD destination's `destinationOf` or
+  /// `destinationText` (ECD v2, #2860) unless its `placeOf` or `custom`
+  /// destination states it, and a mirror figure's `center` (v41, #2829)
+  /// unless it names a pair and the figure is mirrored. None is an entry
   /// default, so a figure that states none stores no such key, and a peer on
   /// an older taxonomy (whose `validateFigure` rejects a param it does not
   /// know) only ever meets one on a figure that states it. Every path that fills a figure's params from
@@ -301,6 +303,10 @@ class Taxonomy {
             ecdFigureEightStartParams.contains(key) &&
             (value == ParamVocab.unspecified || !isDouble),
       );
+    }
+    if (!keepsEcdDestinationOf(params)) params.remove(ecdDestinationOfParam);
+    if (!keepsEcdDestinationText(params)) {
+      params.remove(ecdDestinationTextParam);
     }
     final resolvedId = resolve(moveId)?.id ?? moveId;
     if (mirrorSideParams.containsKey(resolvedId) &&

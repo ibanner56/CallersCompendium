@@ -131,7 +131,7 @@ String? figureSnippetSignature(Figure figure, Taxonomy taxonomy) {
         ..sort();
   if (salient.isEmpty) return keyId;
 
-  final effective = taxonomy.effectiveParams(figure);
+  final effective = Map<String, Object?>.of(taxonomy.effectiveParams(figure));
   // An `other` fraction's amount (#2120) is not in the template, but it is
   // what the line shows in place of the fraction: a 1½ and a 2 figure 8 are
   // different figures. Only a STATED amount joins, so the key of every figure
@@ -142,6 +142,24 @@ String? figureSnippetSignature(Figure figure, Taxonomy taxonomy) {
     salient
       ..add(fractionAmountParam)
       ..sort();
+  }
+  // Likewise an ECD `placeOf` or `custom` destination's own words (ECD v2,
+  // #2860): the line shows them in place of the bare value, so "to first
+  // corners' place" and "to second corners' place" are different figures.
+  // Only words a v2 value states join, so no stored key changes.
+  if (salient.contains('destination')) {
+    if (keepsEcdDestinationOf(effective)) salient.add(ecdDestinationOfParam);
+    if (keepsEcdDestinationText(effective)) {
+      salient.add(ecdDestinationTextParam);
+      // Words that differ only in their spacing are one place, as they
+      // display alike.
+      effective[ecdDestinationTextParam] =
+          (effective[ecdDestinationTextParam]! as String).trim().replaceAll(
+            RegExp(r'\s+'),
+            ' ',
+          );
+    }
+    salient.sort();
   }
   // A mirror figure (taxonomy v41, #2829) is a different figure from a plain
   // one, and "ones split twos" from "twos split ones": its side param and a

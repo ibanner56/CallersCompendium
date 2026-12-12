@@ -7,8 +7,9 @@ import 'param_types.dart';
 /// The maintainer decided (2026-11-19) that contra's `cast` and ECD's
 /// `ecd_cast` share one parameter shape, so that ADR-006 F5 can re-read a
 /// contra-imported ECD dance one to one. This file is the contra side of that
-/// shape; ECD's `ecd_cast` takes the same (ADR-006 §9.4), and
-/// `cast_test.dart` pins that the two agree.
+/// shape; ECD's `ecd_cast` takes the same, plus the destinations ECD
+/// taxonomy v2 added and their two params (ADR-006 §9.4), and
+/// `cast_test.dart` pins that every contra value is an ECD one.
 
 /// Which way a cast turns or travels. `left` and `right` are the SHOULDER the
 /// dancer turns over, not a side of the set: The Caller's Box's "cast
@@ -18,11 +19,13 @@ import 'param_types.dart';
 /// "cast back".
 const List<String> castDirections = ['left', 'right', 'up', 'down'];
 
-/// The stated endpoint of a cast. The same tokens as ECD's destinations
-/// (ADR-006 §6.4, `ecdDestinations`) plus `top` and `bottom`, which The
-/// Caller's Box writes ("cast down to bottom", "cast up to top"). Kept as its
-/// own list rather than read from ECD's, so that neither taxonomy changes when
-/// the other does; a test pins that every ECD destination is here.
+/// The stated endpoint of a cast. The same tokens as ECD taxonomy v1's
+/// destinations (ADR-006 §6.4, `ecdDestinations`) plus `top` and `bottom`,
+/// which The Caller's Box writes ("cast down to bottom", "cast up to top").
+/// Kept as its own list rather than read from ECD's, so that neither taxonomy
+/// changes when the other does; a test pins that every ECD v1 destination is
+/// here. ECD v2's (#2860) are ECD's own, so ECD's cast takes every value here
+/// and more.
 const List<String> castDestinations = [
   'place',
   'firstPlace',

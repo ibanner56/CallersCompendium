@@ -3955,13 +3955,15 @@ class _FigureDraftCardState extends State<_FigureDraftCard> {
     final draft = widget.draft;
     // A fraction's `amount` (#2120) is read only while the fraction is
     // `other`, so it is offered only then; core's `applyParamChange` seeds it
-    // when `other` is picked and drops it when a named fraction is.
+    // when `other` is picked and drops it when a named fraction is. An ECD
+    // destination's selector and words (v2, #2860) follow the same pattern,
+    // shown only for `placeOf` and `custom`.
     // A mirror figure's `center` (v41, #2829) only while it is mirrored;
-    // `applyParamChange` drops it when the figure stops being. An ECD figure
-    // eight's `crosses` and `casts` (#2863) only while it is double; turning
-    // `double` off clears them in core's `applyParamChange`.
+    // `applyParamChange` drops it when the figure stops being.
+    // An ECD figure eight's `crosses` and `casts` (#2863) only while it is
+    // double; turning `double` off clears them in core's `applyParamChange`.
     var entries = def.params.entries
-        .where((e) => !hidesFractionAmount(e.key, draft.params))
+        .where((e) => !hidesDependentParam(e.key, draft.params))
         .where((e) => !hidesMirrorCenter(def.id, e.key, draft.params))
         .where((e) => !hidesFigureEightStart(def.id, e.key, draft.params))
         .toList();
@@ -4808,8 +4810,9 @@ class _MeanwhileSideEditorState extends State<_MeanwhileSideEditor> {
     final entries = def.params.entries
         .where((e) => isStep || e.key != 'beats')
         // As for a top-level figure: the amount only while `other`, and the
-        // fraction rule below keeps `other` with one (#2120).
-        .where((e) => !hidesFractionAmount(e.key, draft.params))
+        // fraction rule below keeps `other` with one (#2120); an ECD
+        // destination's selector or words only while their value is chosen.
+        .where((e) => !hidesDependentParam(e.key, draft.params))
         .where((e) => !hidesMirrorCenter(def.id, e.key, draft.params))
         .where((e) => !hidesFigureEightStart(def.id, e.key, draft.params))
         .toList(growable: false);
@@ -4872,13 +4875,22 @@ class _MeanwhileSideEditorState extends State<_MeanwhileSideEditor> {
               // A fraction and its amount follow the same rule as a
               // top-level figure's (#2120): `other` is never stored without
               // an amount. Beats are left alone, as the container's count.
+              // An ECD destination's words likewise follow the value that
+              // reads them (ECD v2, #2860).
               if (!applyFractionAmountChange(
-                widget.taxonomy,
-                move: draft.move!,
-                params: draft.params,
-                key: entry.key,
-                value: v,
-              )) {
+                    widget.taxonomy,
+                    move: draft.move!,
+                    params: draft.params,
+                    key: entry.key,
+                    value: v,
+                  ) &&
+                  !applyEcdDestinationChange(
+                    widget.taxonomy,
+                    move: draft.move!,
+                    params: draft.params,
+                    key: entry.key,
+                    value: v,
+                  )) {
                 draft.params[entry.key] = v;
               }
               // As applyParamChange does for a top-level figure: a mirror
