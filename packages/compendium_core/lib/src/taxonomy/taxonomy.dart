@@ -515,8 +515,6 @@ class Taxonomy {
     return true;
   }
 
-  /// Returns the move id [figure] should carry given its effective params.
-  ///
   /// Whether a param's [value] is an alias's [pin]: equal, or, for a
   /// dancer list (ECD's `who`), the same dancers in the same order. ECD's
   /// `ecd_balance_ring` pins `who: [everyone]` (ECD taxonomy v2, #2809).
@@ -531,6 +529,8 @@ class Taxonomy {
     return value == pin;
   }
 
+  /// Returns the move id [figure] should carry given its effective params.
+  ///
   /// For inverse-pair aliases (`box_the_gnat` ⇄ `swat_the_flea` on `hand`,
   /// `do_si_do` ⇄ `see_saw` on `shoulder`, `forward_and_back` ⇄ `long_lines`
   /// on `formation`), the move id routes to the half whose pin matches the

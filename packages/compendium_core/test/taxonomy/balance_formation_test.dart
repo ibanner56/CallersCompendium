@@ -497,6 +497,61 @@ void main() {
       );
     });
 
+    // Mutation caught: requiring every pin stated, which leaves a column on
+    // balance by everyone in a ring (the matrix editor offers moves only, so
+    // that is how one is built) counting no balance the ring, as the hand
+    // pin is never stated.
+    test('a column on everyone in a ring is a balance the ring column', () {
+      final params = {'who': 'everyone', 'formation': 'ring'};
+      expect(
+        columnKeyForFigure(ring({'beats': 4}), tax, on('balance', params)),
+        'param:x',
+      );
+      final saved = savedMatrixConstraint('balance', params, tax);
+      expect(saved.move, 'balance_the_ring');
+      expect(saved.params, isEmpty);
+      // Stating a hand is not one.
+      expect(
+        columnKeyForFigure(
+          ring({'beats': 4}),
+          tax,
+          on('balance', {...params, 'hand': 'right'}),
+        ),
+        'balance_the_ring',
+      );
+      // A forward and back that leaves its formation unstated is not long
+      // lines, though long lines is its default.
+      expect(
+        savedMatrixConstraint('forward_and_back', const {}, tax).move,
+        'forward_and_back',
+      );
+    });
+
+    test('ECD: a column stating the ring alias\'s list pin counts it', () {
+      final ecd = ecdTaxonomy;
+      final config = MatrixColumnConfig(
+        parameterized: [
+          ParameterizedColumn(
+            id: 'param:x',
+            baseMove: 'ecd_balance',
+            params: {
+              'who': ['everyone'],
+              'formation': 'ring',
+            },
+          ),
+        ],
+      );
+      final stored = testFigure(move: 'ecd_balance_ring', params: {'beats': 4});
+      expect(columnKeyForFigure(stored, ecd, config), 'param:x');
+      expect(
+        savedMatrixConstraint('ecd_balance', {
+          'who': ['everyone'],
+          'formation': 'ring',
+        }, ecd).move,
+        'ecd_balance_ring',
+      );
+    });
+
     test('a column on balance the ring, or stating its pins, counts it', () {
       expect(
         columnKeyForFigure(

@@ -51,6 +51,7 @@ import '../model/phrase_structure.dart';
 import '../model/program.dart';
 import '../search/title_sort_key.dart' show foldForTitleMatch;
 import '../taxonomy/taxonomy_registry.dart';
+import '../taxonomy/move_def.dart' show MoveAlias;
 import '../taxonomy/taxonomy.dart';
 import '../taxonomy/user_figure_use.dart';
 import 'matrix_column_config.dart';
@@ -694,7 +695,7 @@ String columnKeyForFigure(
       final matches = constraint.params.entries.every(
         (entry) =>
             effective.containsKey(entry.key) &&
-            effective[entry.key] == entry.value,
+            Taxonomy.pinHolds(effective[entry.key], entry.value),
       );
       if (!matches) continue;
       // Counted on the resolved constraint, so a column saved on an alias
@@ -785,8 +786,9 @@ String? userFigureColumnKeyOf(
 /// counts balances, as it did while balance the ring was a move of its own.
 /// [_resolvedConstraint] does the same for a pair on one param by adding the
 /// target's own default (a pass through's `passType`); with several pins
-/// there is no one value to add. A constraint that states every pin still
-/// counts the figure, as one on the alias itself does.
+/// there is no one value to add. A constraint that holds every pin
+/// ([_constraintHoldsPins]) still counts the figure, as one on the alias
+/// itself does.
 bool _storedApartFrom(
   Figure figure,
   String move,
@@ -801,11 +803,31 @@ bool _storedApartFrom(
       alias.pinnedParams.length < 2) {
     return false;
   }
-  return !alias.pinnedParams.entries.every(
-    (pin) =>
-        params.containsKey(pin.key) &&
-        Taxonomy.pinHolds(params[pin.key], pin.value),
-  );
+  return !_constraintHoldsPins(alias, params, taxonomy);
+}
+
+/// Whether a constraint's [params] on [alias]'s target are that alias: it
+/// states at least one pin, and each pin is stated at its value or left at
+/// the target's own default. A column on balance by everyone in a ring
+/// leaves the hand unstated, as `balance_the_ring` pins it (taxonomy v41),
+/// and is that alias; one on forward and back that leaves the formation
+/// unstated is not long lines, though long lines is its default.
+bool _constraintHoldsPins(
+  MoveAlias alias,
+  Map<String, Object?> params,
+  Taxonomy taxonomy,
+) {
+  final target = taxonomy.moves[alias.targetMove];
+  var stated = false;
+  for (final MapEntry(:key, value: pin) in alias.pinnedParams.entries) {
+    if (params.containsKey(key)) {
+      if (!Taxonomy.pinHolds(params[key], pin)) return false;
+      stated = true;
+    } else if (!Taxonomy.pinHolds(target?.params[key]?.defaultValue, pin)) {
+      return false;
+    }
+  }
+  return stated;
 }
 
 /// A column constraint ([ParameterizedColumn.baseMove] and params, or a
@@ -823,11 +845,8 @@ bool _storedApartFrom(
 ) {
   for (final alias in taxonomy.aliases.values) {
     if (!alias.listedAsMove || alias.targetMove != move) continue;
-    final pins = alias.pinnedParams.entries;
-    if (pins.isEmpty ||
-        !pins.every(
-          (pin) => params.containsKey(pin.key) && params[pin.key] == pin.value,
-        )) {
+    if (alias.pinnedParams.isEmpty ||
+        !_constraintHoldsPins(alias, params, taxonomy)) {
       continue;
     }
     return (
@@ -846,7 +865,8 @@ bool _stepMatchesFigure(Figure figure, StepMatcher step, Taxonomy taxonomy) {
   final effective = taxonomy.effectiveParams(figure);
   return constraint.params.entries.every(
     (entry) =>
-        effective.containsKey(entry.key) && effective[entry.key] == entry.value,
+        effective.containsKey(entry.key) &&
+        Taxonomy.pinHolds(effective[entry.key], entry.value),
   );
 }
 
