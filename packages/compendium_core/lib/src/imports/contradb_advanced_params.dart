@@ -747,6 +747,9 @@ final Map<String, List<_Alt>> _alts = {
       textPositions: const {1},
     ),
   ],
+  // `places` and `destination` (taxonomy v41, #2705) have no ContraDB formal,
+  // so a leaf that sets them searches by its other params and names them in
+  // `ignored`, as for any param ContraDB lacks.
   'zig_zag': [
     _Alt('zig zag', {
       'who': _who,

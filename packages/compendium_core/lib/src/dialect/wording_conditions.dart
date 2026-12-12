@@ -2904,7 +2904,7 @@ final class _DisplayReader {
 
   (num, num) _rangeOf(WordingName info) => switch (info.spec?.kind) {
     ParamKind.rotation => (0.25, 2.5),
-    ParamKind.places => (1, 10),
+    ParamKind.places => (1, info.spec!.placesMax),
     ParamKind.number => (0, 99),
     _ => (0, 64),
   };

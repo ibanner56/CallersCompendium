@@ -26,8 +26,8 @@ void main() {
       parseFigureLines(rawText, beats: beats, frontEnd: tcbFigureFrontEnd);
 
   group('taxonomy — the v23 move', () {
-    test('contraTaxonomyVersion is 40', () {
-      expect(contraTaxonomyVersion, 40);
+    test('contraTaxonomyVersion is 41', () {
+      expect(contraTaxonomyVersion, 41);
       expect(tax.version, 40);
     });
 

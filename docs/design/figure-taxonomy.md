@@ -130,7 +130,7 @@ to look, not a claim of drift.
 | handedness / shoulder | right, left | |
 | spinDirection | clockwise, counterclockwise | |
 | rotation | 0.25 … 2.5 in quarter steps | replaces ContraDB degrees (90–900) |
-| places | 1 … 10 int | ring/star travel; replaces ContraDB degrees; renders "N places". `circle.places` and `star.places` may also be `unspecified`, which renders nothing (v39) |
+| places | 1 … 10 int | ring/star travel; replaces ContraDB degrees; renders "N places". `circle.places` and `star.places` may also be `unspecified`, which renders nothing (v39). A spec may set a lower maximum (`ParamSpec.maxPlaces`): `zig_zag.places` is 1 … 5 and renders as extra zig and zag words, not "N places" (v41) |
 | number | 0 … 99 int | a plain count; renders the digits alone, no unit word. Figures of your own, and `starburst.travel` (v39), the one built-in slot of this kind |
 | fraction | 1/4, 1/2, 3/4, full, other | figure 8, poussette; `other` states its amount in the move's `amount` param (v39) |
 | beats | 0–64 int | 0 allowed for formation labels |
@@ -2693,6 +2693,62 @@ If the amended change needs that pass to re-run, it needs a marker of its own.
       left-hand chain. That reaches imported dances too: a Caller's
       Box dance with an `N2 Men …` or `N0 Women …` line, imported on a v40
       device, can hold one.
+- v41 (`zig_zag.places` and `zig_zag.destination`, issue #2705): a weave
+  that travels more than one place, and who the dancers end up facing. The
+  maintainer's examples are two Caller's Box dances, Ahead of the Curve
+  (#11624, `Weave the line with neighbor (L;R to S1; R;L to S2)`) and
+  Valerie's Trip to Portland (#517, `Weave the line with partner (L;R to N2;
+  R;L to N3)`), which v40 imported as one place with the whole bracket as the
+  note. The maintainer's decisions (2026-12-04, recorded on the issue):
+  - **`places`** is `ParamKind.places`, a concrete default of `1` (not the
+    sentinel, so no stored figure changes), at most 5. The maximum is new
+    infrastructure: `ParamSpec.maxPlaces`, read through `placesMax` by
+    `validate`, the figure editor's field, the wording-condition range and
+    `paramDomain`; every other places param keeps 1–10. The maintainer called
+    five tentative ("Five, I guess?") and asked for a check that no known
+    dance needs more. The corpus fixture (`figure_text_corpus.txt`) and both
+    dances need at most two; the full Caller's Box corpus was not scanned.
+  - **`destination`** is the full dancer-set domain with an `unspecified`
+    default, as `promenade.destination` (v29) is.
+  - **Display:** `places + 1` alternating zig and zag words from `slide`, then
+    `with <who>`, then `to <destination>` when stated, then the ender: "zig
+    left zag right zig left with partner to third neighbors into a ring". The
+    display template gains two wording slots, `{more}` (the words after the
+    zag) and `{destination}` ("to …"): `zig {turn} zag {zag} {more}{with}
+    {destination}`. The slot name `{more}` is the author's call (rejected:
+    `{places}`, which is the param's own name and would read as a count). A
+    dialect wording of `zig_zag` saved before v41 has neither slot, so it
+    shows a weave of any length as one place; the dialect editor lists the two
+    as missing. The verbose line gives every word its verb, the last after
+    "and": "zigging left, zagging right and zigging left".
+  - **Canonical text is unchanged** (decision 4): `renderTemplate` stays
+    `{who} {move} {slide}`, so both params can be filtered on but not found
+    by typing their words into search. No rebuild.
+  - **Read-back.** The ContraDB dialect's `_zigZag` and the display reader
+    `_zigZagDisplay` read further alternating words as places and a `to
+    <dancers>` after them as the destination (Caller's Companion's `Zig L, Zag
+    R, Zig L` is two places; `Zig Left, Zag R to new Neighbors` goes to
+    `nextNeighbors`). A run longer than five places is read as one place with
+    the rest as the note, as in v40, not as a shorter weave. The Caller's Box
+    reader (`_weavePath`) reads a bracket that is only a path: alternating
+    sides, `to <code>` ending each leg, and a next leg that starts on the side
+    the last ended on, which is one continuous slide (decision 6). So `(L;R to
+    N2; R;L to N3)` is `left`, two places, to `thirdNeighbors`, and `(R;L;R)`
+    is `right`, two places. A bracket whose legs do not chain (`L;R to N2; L;R
+    to N3`) declines as `(R;R …)` does. A midpoint (`to S1`) is not modelled
+    (decision 7); the author's call is to drop it rather than keep it as a
+    note, since it is the dancers met one place before the destination. A
+    path's bracket is no longer kept as a note.
+  - **Interop:** ContraDB's zig zag has no formal for either param, so the
+    ContraDB adapter and the Advanced-search translation leave them out (the
+    latter names them in `ignored`), with comments saying so.
+  - Privacy: both are figure params inside the already-classified dance
+    figures column, so no registry entry is added.
+  - Migration: none, and no rebuild. **Older devices (v40)**, checked against
+    the v0.11.2-beta code: a figure stating either param renders without it
+    ("zig left zag right with partner into a ring" for a two-place weave to
+    third neighbours), and `validateFigure` reports `unknown_param` for each.
+    Whether its figure editor keeps the unknown params on save was not run.
 
 ### ECD taxonomy versions
 

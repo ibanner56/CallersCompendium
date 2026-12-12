@@ -196,7 +196,7 @@ void main() {
         'slice': ['by', 'return'],
         'swing': ['endFacing'],
         'turn_alone': ['custom'],
-        'zig_zag': ['ender'],
+        'zig_zag': ['destination', 'ender', 'places'],
       });
     });
 

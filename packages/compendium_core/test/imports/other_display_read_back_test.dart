@@ -60,6 +60,68 @@ void main() {
     test('a zag that is not the mirror of the zig is not this wording', () {
       expect(only('zig left zag left with partner').params['who'], isNull);
     });
+
+    // Taxonomy v41 (#2705): the display line of a longer weave, and its
+    // destination, before the ender.
+    test('reads more places and the destination', () {
+      expect(
+        only(
+          'zig left zag right zig left with partner to third neighbors',
+        ).params,
+        {
+          'slide': 'left',
+          'places': 2,
+          'who': 'partners',
+          'destination': 'thirdNeighbors',
+        },
+      );
+      expect(
+        only(
+          'zig right zag left zig right zag left with neighbor to second '
+          'shadows into a ring',
+        ).params,
+        {
+          'slide': 'right',
+          'places': 3,
+          'who': 'neighbors',
+          'destination': 'secondShadows',
+          'ender': 'ring',
+        },
+      );
+    });
+
+    test('the displayed line of each new param reads back to it', () {
+      final renderer = FigureRenderer(contraTaxonomy);
+      for (final params in <Map<String, Object?>>[
+        {'places': 5},
+        {'places': 2, 'destination': 'opposites'},
+        {'destination': 'nextNeighbors', 'ender': 'allemande'},
+      ]) {
+        final figure = Figure(move: 'zig_zag', params: params);
+        final line = renderer.renderSummary(figure, Dialect.larksRobins);
+        final read = only(line).params;
+        for (final MapEntry(key: key, value: value) in params.entries) {
+          expect(read[key], value, reason: '$line: $key');
+        }
+      }
+    });
+
+    test('a word that breaks the alternation is not this wording', () {
+      expect(
+        only('zig left zag right zig right with partner').params['who'],
+        isNull,
+      );
+    });
+
+    test('more places than zig_zag.places holds is not this wording', () {
+      expect(
+        only(
+          'zig left zag right zig left zag right zig left zag right zig left '
+          'with partner',
+        ).params.containsKey('places'),
+        isFalse,
+      );
+    });
   });
 
   group('figure 8', () {

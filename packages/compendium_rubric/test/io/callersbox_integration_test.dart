@@ -2211,6 +2211,37 @@ void main() {
       expect(nextNeighborsProgressionIndex(dance), 0);
     });
 
+    // Taxonomy v41 (#2705): the import reads "(L;R to N2)" as
+    // `destination: nextNeighbors` and keeps no note.
+    test('a one-place weave to the next neighbours is the progression', () {
+      final dance = _shapedLike(
+        shape: core.FormationShape.dupleImproper,
+        figures: [
+          figure('circle'),
+          figure('zig_zag', {
+            'who': 'partners',
+            'slide': 'left',
+            'destination': 'nextNeighbors',
+          }),
+          figure('star_promenade', {'who': 'partners'}),
+          figure('swing', {'who': 'partners'}),
+        ],
+      );
+      expect(nextNeighborsProgressionIndex(dance), 1);
+    });
+
+    test('a weave to other dancers is not the progression', () {
+      final dance = _shapedLike(
+        shape: core.FormationShape.dupleImproper,
+        figures: [
+          figure('circle'),
+          figure('zig_zag', {'who': 'partners', 'destination': 'shadows'}),
+          figure('swing', {'who': 'partners'}),
+        ],
+      );
+      expect(nextNeighborsProgressionIndex(dance), isNull);
+    });
+
     test(
       'a weave whose N2 clause speaks of one role is not the progression',
       () {
