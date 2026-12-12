@@ -207,11 +207,11 @@ and produces no Android artifact.
 
    - `kCompendiumSchemaVersion` changed since the previous tag; or
    - the record kinds, wire fields or settings keys the server admits changed
-     since the previous tag, which shows as any diff in the generated sync
-     allow-list. It records the shareable wire paths per record kind and,
-     generated from `settings_registry.dart`, the settings keys and prefixes
-     whose value the server accepts, with every non-shareable key or prefix
-     that narrows a shareable prefix.
+     since the previous tag, which shows as a change to the wire paths or
+     settings sets in the generated sync allow-list. It records the shareable
+     wire paths per record kind and, generated from `settings_registry.dart`,
+     the settings keys and prefixes whose value the server accepts, with the
+     non-shareable keys and prefixes that narrow a shareable prefix.
 
    ```sh
    git diff <previous-tag> origin/main -- \
@@ -224,8 +224,9 @@ and produces no Android artifact.
    settings; for that release, read the
    `packages/compendium_core/lib/src/privacy/settings_registry.dart` diff
    instead and ask whether it changes which keys `classifySettingsKey` calls
-   shareable. Either
-   trigger makes a new server version. If no pending fragment already records
+   shareable.
+
+   Either trigger makes a new server version. If no pending fragment already records
    the change under `server`, add one release-prep fragment,
    `changelog.d/release-X-Y-Z-server.json` (a fragment id has no dots;
    `user_visible: false`, `server.changed` only), giving the schema range if
@@ -237,8 +238,8 @@ and produces no Android artifact.
 
    These triggers cover the record kinds, fields and keys the server admits.
    A core change to how the server decodes or validates (the manifest codec,
-   the body-validation walk) is not caught here; its PR must carry a `server`
-   entry.
+   the body-validation walk, settings-key resolution in `classifySettingsKey`)
+   is not caught here; its PR must carry a `server` entry.
 
    For each package, if no fragment has its audience object, do not touch that
    package's pubspec or CHANGELOG; the compiler fails a package pubspec version

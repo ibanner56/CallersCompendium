@@ -206,8 +206,8 @@ Documentation drift is this repo's most persistent defect class.
     admitted fields and keys are what core calls shareable; release prep
     records those, so such a PR owes no `server` entry for them. A core
     change to how the server decodes or validates (the manifest codec, the
-    body-validation walk in `wire_mapping.dart`) is not covered and owes a
-    `server` entry.
+    body-validation walk in `wire_mapping.dart`, settings-key resolution in
+    `classifySettingsKey`) is not covered and owes a `server` entry.
   - **A package entry does not substitute for an app entry.** If a core, rubric
     or server change has a user-visible outcome in the app, require an entry in
     both audience objects and `user_visible: true`: the package entry records
