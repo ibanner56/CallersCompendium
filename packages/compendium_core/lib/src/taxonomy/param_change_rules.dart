@@ -42,6 +42,10 @@ void seedChainHand(String moveId, Map<String, Object?> params) {
 ///   ([figure8DoubleParam]).
 /// - **a Rory O'More's `twoPlaces`** (v40) is stored only while it names
 ///   dancers: clearing it removes the key ([roryTwoPlacesParam]).
+/// - **an ECD figure eight's `crosses` and `casts`** (ECD v2, #2863) are
+///   stored only while they name dancers: clearing one removes the key, and
+///   turning `double` off sets both back to unspecified, which removes them
+///   ([ecdFigureEightStartParams]).
 /// - **an ECD destination** (v2, #2860): leaving `custom` drops
 ///   `destinationText`, and leaving `placeOf` drops `destinationOf`, which
 ///   only those values read; a `placeOf` whose selector already has a value
@@ -88,6 +92,14 @@ String applyParamChange(
       (value == null || value == ParamVocab.unspecified)) {
     // Stored only while stated (see [roryTwoPlacesParam]); no beats rule.
     params.remove(key);
+    return move;
+  }
+  if (applyFigureEightStartChange(
+    move: move,
+    params: params,
+    key: key,
+    value: value,
+  )) {
     return move;
   }
   if (applyEcdDestinationChange(
@@ -139,6 +151,36 @@ String applyParamChange(
     params['beats'] = newDefault;
   }
   return resolved;
+}
+
+/// Applies the rule of an ECD figure eight's `crosses` and `casts` (ECD v2,
+/// #2863) for a change of [key] to [value] on a figure of [move], and returns
+/// whether it stored the change itself (so the caller does not set [key]
+/// again). Part of [applyParamChange]; public for an editor that does not
+/// reconcile beats (a meanwhile side or modifier child).
+///
+/// Who crosses and who casts to start is said only of a double figure eight:
+/// turning `double` off sets both back to unspecified, which is stored as no
+/// key, and returns false, so the caller stores `double`. Clearing either to
+/// unspecified removes its key ([ecdFigureEightStartParams]). Any other
+/// change returns false and touches nothing.
+bool applyFigureEightStartChange({
+  required String move,
+  required Map<String, Object?> params,
+  required String key,
+  required Object? value,
+}) {
+  if (move != ecdFigureEightMoveId) return false;
+  if (key == 'double' && value != true) {
+    params.removeWhere((k, _) => ecdFigureEightStartParams.contains(k));
+    return false;
+  }
+  if (ecdFigureEightStartParams.contains(key) &&
+      (value == null || value == ParamVocab.unspecified)) {
+    params.remove(key);
+    return true;
+  }
+  return false;
 }
 
 /// Writes into [params] each param it leaves out whose omitted meaning

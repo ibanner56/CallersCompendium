@@ -269,9 +269,11 @@ class Taxonomy {
   /// fraction states it, a figure 8's `double` unless it is true, a Rory
   /// O'More's `twoPlaces` (v40) unless it names dancers, a roll away's
   /// `where` (v41) unless it is stated (the figure codec writes it back on a
-  /// roll away whose guiding dancer stays put, #2736), and an ECD
-  /// destination's `destinationOf` or `destinationText` (ECD v2, #2860)
-  /// unless its `placeOf` or `custom` destination states it. None is an entry
+  /// roll away whose guiding dancer stays put, #2736), an ECD figure
+  /// eight's `crosses` and `casts` (ECD v2) unless they name dancers on a
+  /// double figure eight, and an ECD destination's `destinationOf` or
+  /// `destinationText` (ECD v2, #2860) unless its `placeOf` or `custom`
+  /// destination states it. None is an entry
   /// default, so a figure that states none stores no such key, and a peer on
   /// an older taxonomy (whose `validateFigure` rejects a param it does not
   /// know) only ever meets one on a figure that states it. Every path that fills a figure's params from
@@ -290,6 +292,15 @@ class Taxonomy {
     }
     if (moveId == 'roll_away' && params['where'] == ParamVocab.unspecified) {
       params.remove('where');
+    }
+    if (moveId == ecdFigureEightMoveId) {
+      // Only a double figure eight says who crosses and who casts.
+      final isDouble = params['double'] == true;
+      params.removeWhere(
+        (key, value) =>
+            ecdFigureEightStartParams.contains(key) &&
+            (value == ParamVocab.unspecified || !isDouble),
+      );
     }
     if (!keepsEcdDestinationOf(params)) params.remove(ecdDestinationOfParam);
     if (!keepsEcdDestinationText(params)) {

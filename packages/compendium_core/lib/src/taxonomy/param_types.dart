@@ -354,6 +354,43 @@ bool keepsEcdDestinationText(Map<String, Object?> params) {
       text.trim().isNotEmpty;
 }
 
+/// The ECD figure eight param naming the couple that starts a double figure
+/// eight by crossing (`ecdTaxonomyVersion` 2, #2863). See
+/// [ecdFigureEightStartParams].
+const String ecdFigureEightCrossesParam = 'crosses';
+
+/// The ECD figure eight param naming the couple that starts a double figure
+/// eight by casting (`ecdTaxonomyVersion` 2, #2863). See
+/// [ecdFigureEightStartParams].
+const String ecdFigureEightCastsParam = 'casts';
+
+/// The ECD figure eight's [ecdFigureEightCrossesParam] and
+/// [ecdFigureEightCastsParam]. Each is stored only while it names dancers,
+/// as [roryTwoPlacesParam] is: [Taxonomy.entryParams] seeds neither,
+/// `applyParamChange` removes one cleared to [ParamVocab.unspecified] and
+/// sets both back to it (so removes them) when `double` is turned off, and
+/// [Taxonomy.dropUnstatedParams] drops an unstated one, and both on a
+/// figure eight that is not double. So an ECD figure
+/// eight that states neither carries no key a peer on ECD taxonomy v1 (whose
+/// `validateFigure` rejects a param it does not know) would refuse, and the
+/// snippet signature of every figure eight stored before v2 is unchanged
+/// (it keys on them only when stated on a double figure eight).
+/// The editor offers them only while `double` is set.
+const Set<String> ecdFigureEightStartParams = {
+  ecdFigureEightCrossesParam,
+  ecdFigureEightCastsParam,
+};
+
+/// The ECD figure eight's move ID.
+const String ecdFigureEightMoveId = 'ecd_figure_eight';
+
+/// The group of the ECD figure eight's template that names who crosses and
+/// who casts to start (ADR-006 §6.3 notation): shown only for a double
+/// figure eight, and only with both named. `ecdTemplateFor` words a figure
+/// eight that names only one of them.
+const String ecdFigureEightStartGroup =
+    '[{?double}, {crosses} cross and {casts} cast to start]';
+
 /// Whether a fraction field with no amount beside it offers [choice] when its
 /// value is [current] (#2120): every fraction but `other`, which would be
 /// stored with no amount. Such fields are a figure of the user's own, whose
@@ -387,6 +424,20 @@ bool hidesDependentParam(String key, Map<String, Object?> params) =>
     hidesFractionAmount(key, params) ||
     (key == ecdDestinationOfParam && params['destination'] != 'placeOf') ||
     (key == ecdDestinationTextParam && params['destination'] != 'custom');
+
+/// Whether an editor leaves the param [key] of a figure of [moveId] with
+/// [params] out: an ECD figure eight's [ecdFigureEightStartParams] while it
+/// is not double, since only a double figure eight has a couple that starts
+/// by crossing and one that starts by casting (#2863). Turning `double` off
+/// clears them (`applyParamChange`), so a hidden one never holds a value.
+bool hidesFigureEightStart(
+  String moveId,
+  String key,
+  Map<String, Object?> params,
+) =>
+    moveId == ecdFigureEightMoveId &&
+    ecdFigureEightStartParams.contains(key) &&
+    params['double'] != true;
 
 /// The amount the editor seeds when a caller picks `other` (#2120): one and a
 /// half, the commonest amount no named fraction states.

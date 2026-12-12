@@ -88,9 +88,14 @@ ruling with the issue that tracks it. They cover:
 
 The maintainer held the one-sided set for a version bump after the
 assessment; holding the other taxonomy changes for the same bump is this
-ADR's call (§9.7). On 12 December 2026 the maintainer ruled the assessment
-done. The destinations are implemented in ECD taxonomy v2; the rest are not
-implemented yet.
+ADR's call (§9.7). The maintainer confirmed on 12 December 2026 that the
+assessment is done. Spiral opened ECD taxonomy v2 (above); `crosses` and
+`casts` joined it
+([#2863](https://github.com/ibanner56/CallersCompendium/issues/2863)), and so
+did the destinations
+([#2860](https://github.com/ibanner56/CallersCompendium/issues/2860)). The
+others are not implemented yet, and join v2 while it is unreleased
+(CONTRIBUTING.md, "Versioned formats").
 
 ### What changed when the line reader met a lead with a distance (10 December 2026)
 
@@ -979,7 +984,7 @@ transcriptions (§3). Each count is of captions, not of performances.
 | `circular_hey` | `who`, `whom`, `slow`, `changes`, `where`, `shoulder` | `[{who} dance] {changes} [slow] changes of a circular hey, {whom} pass {shoulder} {where}` | Alias: "square hey". Passes by shoulders rather than hands. Evidence: 5 captions in 4 dances, all stating `changes` and whom to start with. One is captioned "(no hands)", which suggests hands are what separate it from rights and lefts. |
 | `rights_and_lefts` | `who`, `whom`, `slow`, `changes`, `where`, `hand` | `[{who} dance] {changes} [slow] changes of rights and lefts, {whom} pull by {hand} {where} to start` | Not contra's "right and left through". Closer to a contra square through without a balance. Evidence: 9 captions in 6 dances. 8 state `changes`, several name the starting partner or neighbor, and none states a hand. |
 | `chain` | `who`, `hand`, `where`, `open` | `{who} {hand}-hand [open] chain [{where}]` | Always shows the hand. `open` is a yes/no flag. |
-| `figure_eight` | `who`, `whom`, `where`, `fraction`, `lead`, `double` | *as contra `figure_8`*; renders "double figure eight" when `double` is set | `double` means both couples move. Contra's `figure_8` gained the same flag in v39. `whom` names the couple danced around, which is ambiguous in non-duple dances. Evidence: "1s half figure 8 up through 2s", "Middles half figure 8 through nearest end". In a double figure eight, which couple crosses and which casts to start are to be named `crosses` and `casts` (§9.7, [#2863](https://github.com/ibanner56/CallersCompendium/issues/2863)). |
+| `figure_eight` | `who`, `whom`, `where`, `fraction`, `lead`, `double`, `crosses`, `casts` | *as contra `figure_8`*; renders "double figure eight" when `double` is set, then ", {crosses} cross and {casts} cast to start" when either is named | `double` means both couples move. Contra's `figure_8` gained the same flag in v39. `whom` names the couple danced around, which is ambiguous in non-duple dances. Evidence: "1s half figure 8 up through 2s", "Middles half figure 8 through nearest end". In a double figure eight, `crosses` and `casts` (ECD v2, §9.7, [#2863](https://github.com/ibanner56/CallersCompendium/issues/2863)) name the couple that starts by crossing and the couple that starts by casting: each a single selector, stored only while it names dancers, offered only while `double` is set, and set back to unstated when `double` is turned off. `who` still names the dancers as the subject, so the line names them twice ("1s & 2s double figure eight, 1s cross and 2s cast to start"), which the maintainer chose (12 December). |
 | `dolphin_hey` | `who`, `whom`, `shoulder`, `where`, `fraction`, `endFacing` | `{fraction} dolphin hey {where}: {who} pass {whom} {shoulder} shoulder to start, end facing {endFacing}` | |
 | `hey_for_three` | `who`, `whom`, `shoulder`, `where`, `fraction` | `[{fraction}] hey for three [{where}], {who} pass {whom} {shoulder} shoulder to start` | Heys are separate movements by the number of dancers (Q4, the maintainer's answer). `who` starts the hey by passing `whom` first. `where` is the path (`along`, `across`, `diagonally`). Heys danced at the same time by different groups are a `meanwhile`, and parallel or end heys are stored that way, or as source text where that would lose a stated detail. Those storage rules are this ADR's. Contra's `hey_for_three` (v39) is a starting point, but the ECD movement is defined independently. Evidence: "1s left shoulder heys with end couples". |
 | `hey_for_four` | as `hey_for_three` | `[{fraction}] hey for four [{where}], {who} pass {whom} {shoulder} shoulder to start` | As `hey_for_three`, for four dancers (Q4). |
@@ -1670,8 +1675,12 @@ the rest the same way, which is this ADR's call, so the changes can share one
 bump. Spiral
 ([#2874](https://github.com/ibanner56/CallersCompendium/issues/2874)) was
 implemented first, at the maintainer's request of 12 December 2026, and opened
-that bump (v2); the rest join v2 while it is unreleased, as the destinations
-([#2860](https://github.com/ibanner56/CallersCompendium/issues/2860)) have. The shapes in each issue are
+that bump (v2); the rest join v2 while it is unreleased, as `crosses` and
+`casts` ([#2863](https://github.com/ibanner56/CallersCompendium/issues/2863))
+and the destinations
+([#2860](https://github.com/ibanner56/CallersCompendium/issues/2860)) have. The
+maintainer confirmed on 12 December that the assessment is done. The shapes in
+each issue are
 proposals; the rulings here are not.
 
 | Ruling | Who decided | Tracked in |
@@ -1682,7 +1691,7 @@ proposals; the rulings here are not.
 | **Set shapes as destinations:** only four shapes become destinations: a line of four, with an up or down facing; a square; a diamond; and a Becket arrangement (§6.4). A wavy line is `form_long_wave` or `form_short_wave` (§7.3). Every other shape, such as a triangle or a horseshoe, is a note on the figure or a custom figure, not a value. A line of four holds its facing in `endFacing`, rather than as two values. A square or Becket destination doesn't change the dance's starting formation (ADR-009). | The maintainer, 11 December. The author had proposed a wavy line as a value as well, and leaving square and Becket to formations; the maintainer chose otherwise. The facing and the formation: the maintainer, 12 December. Implemented in v2. | [#2860](https://github.com/ibanner56/CallersCompendium/issues/2860) |
 | **End facing:** a structured list with a `custom` fallback, with values built from selectors ("facing first corner"). It is held on travelling movements, and also as a facing step of its own ("all face up") (§6.1). | The maintainer, 10 December. The list with a fallback is the maintainer's own; building it from selectors, and holding it on travelling movements and as a standalone step, approve the author's recommendations. | [#2861](https://github.com/ibanner56/CallersCompendium/issues/2861) |
 | **Mad Robin:** in ECD the standard figure has one couple moving while the other stands, so `mad_robin` needs a `double` flag like `figure_eight`'s (§7.2). | The maintainer, 10 December | [#2862](https://github.com/ibanner56/CallersCompendium/issues/2862) |
-| **Double figure eight:** the couple that starts by crossing and the couple that starts by casting are named `crosses` and `casts` (§7.4). | The maintainer, 10 December. The author had proposed reusing `who` and `whom`. | [#2863](https://github.com/ibanner56/CallersCompendium/issues/2863) |
+| **Double figure eight:** the couple that starts by crossing and the couple that starts by casting are named `crosses` and `casts` (§7.4). Turning `double` off sets them back to unstated; an unstated one is not stored; and the line keeps `who` as well as naming them. Implemented in ECD v2. | The maintainer, 10 December (the names; the author had proposed reusing `who` and `whom`) and 12 December (the rest). | [#2863](https://github.com/ibanner56/CallersCompendium/issues/2863) |
 | **Head couples** as a selector, beside `sideCouples` (§6.2). | The author's recommendation; the maintainer asked on 11 December for it to be tracked. Its shape is not yet ruled on. | [#2864](https://github.com/ibanner56/CallersCompendium/issues/2864) |
 | **Mirror figures:** mirror directions in English dances are tracked with contra's. They include a mirror shoulder round, and turn single "away from" or "toward" partner, which is a mirror turn (§7.2). | The maintainer, 10 and 11 December | [#2829](https://github.com/ibanner56/CallersCompendium/issues/2829) |
 | **Spiral:** a movement with parameters for direction, travel, and in or out (§7.5). Implemented in ECD taxonomy v2. | The maintainer, 11 December, on the decision sheet for this assessment. On 12 December the maintainer asked for it to be implemented and approved the proposed names and values. | [#2874](https://github.com/ibanner56/CallersCompendium/issues/2874) |
