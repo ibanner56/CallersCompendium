@@ -3238,11 +3238,17 @@ _Match? _pullBy(List<String> w) {
 /// sashay …": the dancer before "roll away" is `who`, a dancer after it
 /// `whom`. A relationship that is the line's only dancer set is `whom`
 /// instead, with `who` left to the default (#1975): neighbors do not roll one
-/// another away. "with a half
-/// sashay" sets the `halfSashay` flag. roll_away has NO direction slot, so a
-/// trailing across/along (canonical spelling; TCB's is a stripped annotation)
-/// is consumed and not represented — the taxonomy deliberately omits it.
+/// another away. "with a half sashay" sets the `halfSashay` flag.
+///
+/// Since taxonomy v41 (#2736) a direction is `where`: `across`, `along`, or
+/// `diagonally` (the display writes "diagonally across", and canonical text
+/// the bare `diagonally`). The display's closing clause for a roll away
+/// without a half sashay, ", larks stay put", sets `halfSashay` false and
+/// names `who`, the dancer who stays put; a line whose stayer is not its
+/// roller, or that also says "half sashay", is not read.
 _Match? _rollAway(List<String> w) {
+  final stayer = _takeStayPut(w);
+  if (stayer == _unreadStayPut) return null;
   final lead = _takeDancer(w);
   if (!_consumePhrase(w, ['roll', 'away']) &&
       !_consumePhrase(w, ['rollaway'])) {
@@ -3255,7 +3261,8 @@ _Match? _rollAway(List<String> w) {
     // A relationship that is the line's only dancer set is whom the roll away
     // is with: Caller's Companion's "Neighbor Roll Away" (#1975). `lead` is
     // the first dancer set anywhere on the line, so "roll away neighbors"
-    // reads the same way. The roller keeps its default.
+    // reads the same way. The roller keeps its default, unless the line says
+    // who stays put.
     whom = lead;
   } else {
     who = lead ?? after;
@@ -3266,16 +3273,56 @@ _Match? _rollAway(List<String> w) {
       _consumePhrase(w, ['with', 'half', 'sashay']) ||
       _consumePhrase(w, ['w/', 'half', 'sashay']) ||
       _consumePhrase(w, ['half', 'sashay']);
-  _consumePhrase(w, ['across']);
-  _consumePhrase(w, ['along']);
+  final where = _consumePhrase(w, ['diagonally', 'across'])
+      ? 'diagonally'
+      : _consumePhrase(w, ['diagonally'])
+      ? 'diagonally'
+      : _consumePhrase(w, ['across'])
+      ? 'across'
+      : _consumePhrase(w, ['along'])
+      ? 'along'
+      : null;
   _dropFiller(w);
   if (w.isNotEmpty) return null;
+  if (stayer != null) {
+    if (half || (who != null && who != stayer)) return null;
+    who = stayer;
+  }
   return _Match(
     'roll_away',
-    {'who': ?who, 'whom': ?whom, if (half) 'halfSashay': true},
+    {
+      'who': ?who,
+      'whom': ?whom,
+      'where': ?where,
+      if (half) 'halfSashay': true,
+      if (stayer != null) 'halfSashay': false,
+    },
     null,
     who == null,
   );
+}
+
+/// [_takeStayPut]'s answer for a "stay put" with no dancer set before it.
+const String _unreadStayPut = '';
+
+/// Removes a "`<dancer>` stay put" (or "stays put") clause from [w] and returns
+/// its dancer set: null when the line has none, [_unreadStayPut] when it
+/// has one whose dancer cannot be read.
+String? _takeStayPut(List<String> w) {
+  for (var i = 1; i + 1 < w.length; i++) {
+    if ((w[i] != 'stay' && w[i] != 'stays') || w[i + 1] != 'put') continue;
+    // The longest run of words just before "stay put" that is one dancer set
+    // and nothing else ("next larks", "same-role neighbors", "larks").
+    for (var start = i - 3 < 0 ? 0 : i - 3; start < i; start++) {
+      final words = w.sublist(start, i);
+      final dancer = _takeDancer(words);
+      if (dancer == null || words.isNotEmpty) continue;
+      w.removeRange(start, i + 2);
+      return dancer;
+    }
+    return _unreadStayPut;
+  }
+  return null;
 }
 
 /// Tier B: TCB writes "Cross trail through (PR;NL)" — the pass-list annotation

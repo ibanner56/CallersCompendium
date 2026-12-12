@@ -4598,13 +4598,34 @@ FigureMatch? _perRoleChoreoAnnotation(String scrubbed) {
   );
   if (match == null) return null;
 
-  final roller = _rollAwayRoller(match, roleAssignments);
+  final rollAway = _rollAwayAnnotationParams(match, roleAssignments);
   return _withAnnotationNote(
     match,
     _joinAnnotations(notes),
-    extraParams: {'who': ?roller},
-    subjectStated: roller != null,
+    extraParams: rollAway,
+    subjectStated: rollAway.containsKey('who'),
   );
+}
+
+/// The params a roll away's per-role annotation states: `who`, from
+/// [_rollAwayRoller], and, for a `(W roll R, M stay put)` clause, `halfSashay`
+/// false (taxonomy v41, #2736: the Caller's Box is the one source whose
+/// annotation is read for the flag, maintainer decision 3). The stay-put
+/// role is `who`, so a line that states a different roller says nothing
+/// about the flag. A `side-step` clause leaves the flag to its default, a
+/// half sashay.
+Map<String, Object?> _rollAwayAnnotationParams(
+  FigureMatch match,
+  List<_PerRoleChoreo> roleAssignments,
+) {
+  final roller = _rollAwayRoller(match, roleAssignments);
+  if (match.moveId != 'roll_away' || roleAssignments.length != 1) {
+    return {'who': ?roller};
+  }
+  final assignment = roleAssignments.single;
+  final who = roller ?? match.params['who'];
+  final staysPut = assignment.staysPut && who == assignment.nonRollingRole;
+  return {'who': ?roller, if (staysPut) 'halfSashay': false};
 }
 
 /// The role a "Neighbor roll away (W roll R, M side-step L)" annotation names
@@ -4641,7 +4662,9 @@ _PerRoleChoreo? _synthesizePerRoleChoreo(String body) {
   final nonRolling = clauses
       .where(
         (clause) =>
-            clause.action == 'side-step' || clause.action == 'step aside',
+            clause.action == 'side-step' ||
+            clause.action == 'step aside' ||
+            clause.action == _stayPutAction,
       )
       .toList();
   final supportsRoleAssignment =
@@ -4653,8 +4676,14 @@ _PerRoleChoreo? _synthesizePerRoleChoreo(String body) {
   return _PerRoleChoreo(
     note: note,
     nonRollingRole: supportsRoleAssignment ? nonRolling.single.who : null,
+    staysPut:
+        supportsRoleAssignment && nonRolling.single.action == _stayPutAction,
   );
 }
+
+/// The Caller's Box clause for a guiding dancer who does not move:
+/// `(W roll R, M stay put)` (#2736).
+const String _stayPutAction = 'stay put';
 
 /// Parses a single per-role clause: `[WM]\d? <action> [RL]?`.
 _PerRoleClause? _parsePerRoleClause(String clause) {
@@ -4698,10 +4727,18 @@ class _PerRoleClause {
 }
 
 class _PerRoleChoreo {
-  const _PerRoleChoreo({required this.note, this.nonRollingRole});
+  const _PerRoleChoreo({
+    required this.note,
+    this.nonRollingRole,
+    this.staysPut = false,
+  });
 
   final String note;
   final String? nonRollingRole;
+
+  /// Whether [nonRollingRole] stays put rather than side-stepping: the roll
+  /// away has no half sashay (#2736).
+  final bool staysPut;
 
   bool get supportsRollAwayRoleAssignment => nonRollingRole != null;
 }
@@ -4978,7 +5015,7 @@ FigureMatch? _bracketAnnotation(String scrubbed) {
   // A roll away's roller named by a `()` annotation is read first, so a leading
   // bracket naming the women cannot claim `who` against it; the bracket then
   // stays a note.
-  final roller = _rollAwayRoller(match, [
+  final rollerAssignments = [
     for (final annotation in annotations)
       if (!annotation.isSquare) ...[
         if (_synthesizePerRoleChoreo(annotation.body) case final synthesized?
@@ -4987,7 +5024,8 @@ FigureMatch? _bracketAnnotation(String scrubbed) {
         if (_namedRoleRoller(annotation.body) case final role?)
           _PerRoleChoreo(note: annotation.body, nonRollingRole: role),
       ],
-  ]);
+  ];
+  final roller = _rollAwayRoller(match, rollerAssignments);
 
   for (final annotation in annotations) {
     final body = annotation.body;
@@ -5029,6 +5067,10 @@ FigureMatch? _bracketAnnotation(String scrubbed) {
   }
 
   if (roller != null) extraParams['who'] = roller;
+  if (_rollAwayAnnotationParams(match, rollerAssignments)['halfSashay']
+      case final halfSashay?) {
+    extraParams['halfSashay'] = halfSashay;
+  }
   if (notes.isEmpty && extraParams.isEmpty) {
     // A square bracket with only code-like parentheses belongs to a later
     // specialist or the normal recognition path; do not claim it here.
