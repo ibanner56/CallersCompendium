@@ -830,6 +830,30 @@ void main() {
         expect(dance.figures.single.operation, const ContraCorners());
       });
 
+      // Taxonomy v41 (#2705): ZigZag performs one place.
+      test(
+        'a zig_zag of more than one place is deferred, not danced as one',
+        () {
+          final error = _parseErr(
+            _record('{"move": "zig_zag", "params": {"places": 2}}'),
+          );
+
+          expect(error.path, 'figures[0].params.places');
+          expect(error.deferred, isTrue);
+        },
+      );
+
+      test('a zig_zag of one place, with a destination, compiles', () {
+        final dance = _parseOk(
+          _record(
+            '{"move": "zig_zag", "params": '
+            '{"places": 1, "destination": "nextNeighbors"}}',
+          ),
+        );
+
+        expect(dance.figures.single.operation, const ZigZag());
+      });
+
       for (final move in ['circle', 'star']) {
         test('a $move with its places stated unspecified is deferred', () {
           // Omitting `places` means the default; stating `unspecified` means

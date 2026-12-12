@@ -568,6 +568,42 @@ void main() {
       final f = _parse('partners zig left zag right');
       expect(f.move, 'zig_zag');
       expect(f.params['slide'], 'left');
+      expect(f.params.containsKey('places'), isFalse);
+      expect(f.params.containsKey('destination'), isFalse);
+    });
+
+    // Taxonomy v41 (#2705).
+    test('zig zag: further alternating words are more places', () {
+      final f = _parse('partners zig left zag right zig left');
+      expect(f.params['slide'], 'left');
+      expect(f.params['places'], 2);
+      expect(f.note, isNull);
+      // Caller's Companion's bare sides (#1975).
+      final cc = _parse('Zig L, Zag R, Zig L');
+      expect(cc.params['places'], 2);
+      expect(cc.note, isNull);
+    });
+
+    test('zig zag: a trailing "to <dancers>" is the destination', () {
+      final f = _parse('Zig Left, Zag R to new Neighbors');
+      expect(f.params['slide'], 'left');
+      expect(f.params['destination'], 'nextNeighbors');
+      expect(f.note, isNull);
+    });
+
+    test('zig zag: a word that breaks the alternation stays in the note', () {
+      final f = _parse('partners zig left zag right zig right');
+      expect(f.params.containsKey('places'), isFalse);
+      expect(f.note, 'zig right');
+    });
+
+    test('zig zag: a run longer than five places is one place and a note', () {
+      final f = _parse(
+        'partners zig left zag right zig left zag right zig left zag right '
+        'zig left',
+      );
+      expect(f.params.containsKey('places'), isFalse);
+      expect(f.note, 'zig left zag right zig left zag right zig left');
     });
 
     test('box circulate', () {
