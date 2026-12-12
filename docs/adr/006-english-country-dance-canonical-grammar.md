@@ -1909,7 +1909,7 @@ its notes in §7 say so.
 | `forward_and_back` (**not** the ECD §7.5 entry; v39, with `long_lines` its alias) | `formation` (longLines), `goBack` (yes) | `{formation} forward and back`; the `long_lines` alias reads `long lines` |
 | `poussette` | `who` (role1s), `whom` (neighbors), `fraction` (half), `direction` (clockwise) | `{who} poussette {whom} {fraction} {direction}` |
 | `gate` | `who`, `pair`, `whom`, `direction`, `travel`, `endFacing` (all unspecified) | `{who} {pair} gate {whom} {direction} {travel} {endFacing}` |
-| `roll_away` | `who` (role1s), `whom` (partners), `halfSashay` (no) | `{who} roll away {whom}` |
+| `roll_away` | `who` (role1s), `whom` (partners), `halfSashay` (no; yes since contra taxonomy v41, #2736), `where` (unspecified; across, along or diagonally, since v41) | `{who} roll away {whom}`; since v41, `{who} roll away {whom} [{where}] with a half sashay`, or without one `{who} roll away {whom} [{where}], {who} stay put` |
 | `mad_robin` | `who` (role2s), `travel` (1), `direction`, `whom` | `{who} mad robin {travel} {direction} {whom}` |
 | `form_short_waves` | `axis` (across), `balance` (no), `center` (role2s), `centerHand` (left), `sides` (neighbors) | `form short waves` |
 | `form_long_waves` | `who` (role1s), `whom`, `whomHand` (both unspecified), `balance` (no; the editor seeds yes) | `{who} form long waves` |
