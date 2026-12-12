@@ -9,7 +9,7 @@ import '../taxonomy/taxonomy.dart';
 import 'contradb_dancer_vocab.dart';
 import 'figure_parser.dart';
 import 'figure_text_scrub.dart';
-import 'roll_away_relationships.dart';
+import '../taxonomy/roll_away_relationships.dart';
 import 'while_container.dart';
 
 /// The ContraDB-HTML figure front-end: a set of reverse-parsers that mirror

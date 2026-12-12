@@ -3202,7 +3202,15 @@ has to be judged in its own context.
   `diagonally [across]` as `where` (it used to discard them), and the
   display's `, <who> stay put` clause as `halfSashay: false`; a stayer that is
   not the line's roller, or a line that also says "half sashay", is not read
-  that way.
+  that way. A Caller's Box roll away imported before v41 from such a line
+  (stored with no `who`, an assumed subject and the annotation only as a
+  note, or with the stay-put role as a `who` the line named) is repaired once
+  at startup, and on restoring a backup, to the same reading
+  (`callersBoxRollAwayStayPutRepairDoneKey`; the maintainer's decision of
+  2026-12-12 that stay-put dances import without a half sashay). Neither the
+  reader nor the repair takes a bracketed `[W roll R, M stay put]`, role words
+  such as `Ladies`/`Gents`, or a roll away with no partner or neighbour: none
+  is in the issue's examples (the implementer's call).
   **Box circulate balance from beats (#1975, maintainer decision):** a box
   circulate that is a whole line gets `balance: true` in 8 beats and `balance:
   false` in 4 (explicitly, because the renderer shows a box circulate's

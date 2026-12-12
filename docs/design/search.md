@@ -464,6 +464,8 @@ EXISTS (SELECT 1 FROM dance_figures f
         WHERE f.dance_id = dances.id
           AND f.move = ?
           [AND json_extract(f.params_json, '$.<key>') = ?]   -- per param
+          [AND COALESCE(json_extract(f.params_json, '$.<key>'), ?) = ?]
+                                                -- per flag param, below
           [AND f.section = ?])                                -- if section set
 ```
 
@@ -477,6 +479,17 @@ EXISTS (SELECT 1 FROM dance_figures f
   `'partners'` and `{beats: 16}` binds the integer `16` — this differs from the
   existing `danceIdsWithFigure()` primitive, which compares pre-encoded JSON
   text; the compiler supersedes that primitive.
+- A param that is a `ParamKind.flag` of the leaf's move compares as
+  `COALESCE(json_extract(...), <unset>) = ?`: the index stores only what a
+  figure states, and a figure that leaves a flag out reads as one fixed value,
+  `unsetFlagReading` (`taxonomy/unset_flag.dart`), which the renderer reads
+  too. That is the flag's default, so `{halfSashay: true}` on `roll_away`
+  (default true, taxonomy v41, #2736) finds a roll away that stores no flag,
+  except a box circulate's `balance`, which the figure line shows while it is
+  unset (a ratified exception to its false default), so `{balance: true}`
+  finds an unset one. Only flags: another kind can mean something else when
+  left out (a chain's hand follows its `who`), and is matched only where it
+  is stored.
 - `section`, when present, binds the derived phrase label (`'B1'`, …).
 - A use of a figure of your own (#1023) is asked for as the index stores it:
   `FigureLeaf('custom', params: {'userFigure': <id>})`. The index keeps that
