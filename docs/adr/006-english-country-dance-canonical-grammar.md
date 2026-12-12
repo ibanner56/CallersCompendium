@@ -8,7 +8,8 @@
   points 1, 2, 5 and 6) are revised by
   [ADR-009](009-ecd-formations-aligned-with-ecddb.md), proposed
   8 December 2026, which also corrects this record's account of ECDDB
-  (§2). Two questions raised on 10 December 2026 are open (§9.5, §9.6).
+  (§2). Two questions raised on 10 December 2026 are open (§9.5, §9.6),
+  and so are four figures raised on 11 December 2026 (§9.8).
   Rulings made on 10 and 11 December 2026, after the taxonomy was checked
   against English dance sources, are recorded in §9.7 with the issues that
   track them, beside one item tracked at the maintainer's request but not
@@ -30,6 +31,13 @@ readers outside this repository. In the template's terms: §1.1 and §2–§3
 are the *context* (§1.1 states the requirements), §5–§7 and §12 the
 *decision*, §3 and §5 the *rationale*, and §9–§10 the *consequences* and
 *revisit triggers*.
+
+### What changed when four named figures were opened as questions (11 December 2026)
+
+The maintainer wants four named figures added: Pothooks, the Exwood hey,
+the Schiehallion reel and the cloverleaf hey. They can't be structured until
+ECDDB's maintainers say exactly what they are, so they are open questions
+(§9.8).
 
 ### What changed when set shapes were ruled on (11 December 2026)
 
@@ -233,7 +241,8 @@ entry. Two-hand turns and arm turns are movements of their own (Q12).
 
 The registry (§7) has **52 movements**, each with parameters and a draft
 display, and two aliases. The points left open on acceptance have been answered (§9.1).
-Two questions raised since are open (§9.5, §9.6). Rulings made since, and
+Two questions raised since are open (§9.5, §9.6), and so are four named
+figures (§9.8). Rulings made since, and
 the issues that track them, are in §9.7.
 Movements left out on purpose are listed in §10.
 
@@ -951,7 +960,7 @@ transcriptions (§3). Each count is of captions, not of performances.
 | `lead` | `who`, `where`, `whom`, `destination` | `{who} lead {where} [through {whom}] [to {destination}]` | Defined on acceptance (Q7). `where` covers "up", "down", "out", "to the middle" and "back". `whom` is the route ("lead through 2s"). Evidence (counted together with cast, because the two often share a caption): 16 captions in 11 dances. They consistently state who, where and a destination ("to progressed place", "home", "to 2nd place", "to the ends of a line of four"). |
 | `cast` | `who`, `direction`, `places`, `whom`, `destination` | `{who} cast {back \| back {direction} \| {direction}} [{places}] [around {whom}] [to {destination}]` | Defined on acceptance (Q7), and given the parameters of contra's `cast` (contra taxonomy v40, #770) by the maintainer's decision of 19 November 2026 (§9.4). `direction` is `left`, `right`, `up`, `down` or `unspecified`. `left` and `right` are the shoulder the dancer turns over, not a side of the set: a cast clockwise is over the right shoulder, counterclockwise over the left. An unstated direction reads "cast back"; `left` and `right` read "cast back left" and "cast back right", always, even when the shoulder is the one a role usually turns over; `up` and `down` read "cast up" and "cast down". No shoulder is assumed from the dancers' role (§9.4). `places` counts places moved ("cast down one place" is `down` with `places = 1`). "Cast off" is `down` with `places = 1` unless a number is stated, and "cast off" stays a name it can be found by. "Cast around 2s" is `whom`. `destination` also takes `top` and `bottom` ("cast down to bottom"), which no other ECD movement takes. "Long corners cast" is `who = longCorners`. A cast while another group leads is a `meanwhile` only when the source says so with "as" or "while". Actions joined only by a comma are separate figures in order (§5.6, Q7). Evidence: the same captions as `lead`. One couple casting while another leads occurs in 9 captions in 7 dances: five join the two with "as", four with a comma. |
 | `galop` | `who`, `where`, `goBack` | `{who} galop {where} [and back]` | A movement, not a travelling style (Q10b, the maintainer's answer). The parameters are this ADR's. |
-| `chevron` | `who`, `shoulder`, `whom`, `castShoulder` | `chevron: {who} cross passing {shoulder} shoulder and back into {whom}'s places, as {whom} cast over the {castShoulder} shoulder into {who}'s places` | The maintainer's definition (Q10d), from FODA2 in the Compendium Analect archive: "One pair of dancers crosses passing by a specified shoulder, then backs up into the other pair's place while that pair casts over their left or right shoulder into the crossing pair's place." `who` is the crossing pair, `whom` the casting pair, and `castShoulder` the casting pair's shoulder. The parameter names are this ADR's. "Pothooks" is an alias. The draft wrote "Chevron/Pothooks", and the maintainer's answer was that it is "probably" another name for chevron (§9.1), so it can be split out if testers show otherwise. |
+| `chevron` | `who`, `shoulder`, `whom`, `castShoulder` | `chevron: {who} cross passing {shoulder} shoulder and back into {whom}'s places, as {whom} cast over the {castShoulder} shoulder into {who}'s places` | The maintainer's definition (Q10d), from FODA2 in the Compendium Analect archive: "One pair of dancers crosses passing by a specified shoulder, then backs up into the other pair's place while that pair casts over their left or right shoulder into the crossing pair's place." `who` is the crossing pair, `whom` the casting pair, and `castShoulder` the casting pair's shoulder. The parameter names are this ADR's. "Pothooks" is an alias. The draft wrote "Chevron/Pothooks", and the maintainer's answer was that it is "probably" another name for chevron (§9.1), so it can be split out if testers show otherwise. Whether it is a separate figure is now an open question (§9.8). |
 | `bend_line` | `who` | `bending the line` | The modifier in a `modifier` container, as in "up a double and back, *bending the line*" (Q10c). It is not used as a line on its own. |
 
 ### 7.6 Movements that were open
@@ -1101,8 +1110,8 @@ other than the recommendation, it says so. The maintainer's notes are quoted
 as written, except where a paraphrase is marked. Outside reviewers can still challenge any answer after testing
 the implementation (§11).
 
-§9.5 and §9.6 are the exceptions: questions raised after acceptance and not
-yet answered. §9.7 records rulings made after acceptance, each with the
+§9.5, §9.6 and §9.8 are the exceptions: questions raised after acceptance
+and not yet answered. §9.7 records rulings made after acceptance, each with the
 issue that tracks it.
 
 **Q1. Who dances, when the source doesn't say?** On acceptance the
@@ -1181,7 +1190,8 @@ Recording no facing is this ADR's proposal.
   So `chevron` and `mirror_hey` are defined (§7.4, §7.5), and long and short
   waves follow contra (§7.3). Keeping tidal waves out of scope (§10) is this
   ADR's reading of the note. The draft wrote "Chevron/Pothooks". Pothooks
-  is recorded as an alias of chevron (§9.1, point 8).
+  is recorded as an alias of chevron (§9.1, point 8). That is now an open
+  question (§9.8).
 - *Single-file promenade and single-file circle* stay distinct.
 
 **Q11. Aliases that must not merge.** These stay distinct until testers
@@ -1299,7 +1309,8 @@ document still had to make a call to apply an answer, it says so.
    free text is shown as typed.
 8. **Pothooks** (Q10d). Is it another name for chevron, or a separate
    figure? Answer: "yeah probably". It is an alias of `chevron` (§7.5),
-   and can be split out if testers show it is a different figure.
+   and can be split out if testers show it is a different figure. On
+   11 December 2026 the maintainer reopened this (§9.8).
 9. **Heywood's "Back to back for four"** (the draft's Q11). What does it
    mean? Answer: "no clue". It is not supported, and a line that uses it
    stays source text (§10).
@@ -1626,6 +1637,47 @@ These need no change to the taxonomy:
   11 December).
 - **Repeats** need no special handling (§9.5).
 
+### 9.8 Still open: four named figures
+
+**Status: open.** On 11 December 2026 the maintainer asked for four named
+English figures to be added. The maintainer doesn't know them well enough to
+define their parameters, so each is to be put to ECDDB's maintainers before
+it is designed (§11). The maintainer will decide when to ask.
+
+1. **Pothooks.** The maintainer: "Dilip has mentioned that Pot Hooks is
+   different from a chevron but they're related. This may be a flag/toggle
+   on a shared figure." Today Pothooks is an alias of `chevron` (§7.5,
+   §9.1 point 8), and the line reader reads "pothooks" as a chevron. How
+   does it differ from a chevron, in which one pair crosses and backs into
+   the other pair's places while that pair casts? Is it the same path with
+   one difference (this ADR's example: both pairs cross), or a different
+   path? Would a flag on `chevron` hold it, or does it need a movement of
+   its own?
+2. **Exwood hey.** The maintainer: "We need to add an exwood hey but I
+   don't know the figure well enough to define the structured parameters."
+   What is its path, who starts it, and how many changes make a whole one?
+3. **Schiehallion reel.** The maintainer: "We need to add an Schiehallion
+   reel but I don't know the figure well enough to define the structured
+   parameters." The same questions: its path, who starts it, and how many
+   changes make a whole one.
+4. **Cloverleaf hey.** The maintainer: "We need to add a cloverleaf hey but
+   I don't know the figure well enough to define the structured
+   parameters." The same questions again. Is it related to the cloverleaf
+   turn single (§7.2)?
+
+Until they are answered, Pothooks stays a chevron, and a line that uses one
+of the three heys stays source text, or is a titled container where its
+steps can be structured (§5.6).
+
+Once a figure is answered, with the answer cited, it is designed as a
+movement or as a flag on an existing one. The design gives its parameters
+and display, and the line reader learns to read it, so it stores as
+structured data rather than as `custom`. That needs the ECD taxonomy, its
+version
+([figure-taxonomy.md](../design/figure-taxonomy.md#ecd-taxonomy-versions)),
+the line reader and the dance link, and it is recorded here and in §7.4 or
+§7.5.
+
 ## 10. Out of scope
 
 - **ECDDB import.** It stays the import target (R5), but is not part of the
@@ -1666,6 +1718,8 @@ Partial answers help:
 - Say how you would mark the parts of a multi-part dance (§9.5).
 - Say what a lead needs to hold: a distance, more directions, the dancer led
   (§9.6).
+- Describe Pothooks, the Exwood hey, the Schiehallion reel and the
+  cloverleaf hey (§9.8).
 - Where ECDDB's own model decides something differently, please say so.
   The aim is to align with it (§2).
 

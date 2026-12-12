@@ -1017,7 +1017,8 @@ final Taxonomy ecdTaxonomy = Taxonomy(
           '{move}: {who} cross [passing {shoulder} shoulder] and back into '
           'the other pair\'s places [, as {whom} cast] '
           '[over the {castShoulder} shoulder] [, {destination}]',
-      // "Pothooks" is probably another name for chevron (§9.1 point 8).
+      // "Pothooks" is read as chevron for now (§9.1 point 8); whether it is
+      // a separate figure is open (ADR-006 §9.8).
       searchKeywords: const ['pothooks'],
     ),
     MoveDef(
