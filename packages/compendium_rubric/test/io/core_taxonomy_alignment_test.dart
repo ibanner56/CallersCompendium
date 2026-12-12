@@ -239,19 +239,38 @@ void main() {
         buildFigure('balance', const {'who': 'everyone', 'formation': 'ring'}),
         equals(ring),
       );
-      // Any other shape or subject is a balance.
+      // A stated hand is not one: the ring pins an unstated hand.
       expect(
-        buildFigure('balance_the_ring', const {'formation': 'diamond'}),
-        equals(
-          buildFigure('balance', const {
-            'who': 'everyone',
-            'formation': 'diamond',
-          }),
-        ),
-      );
-      expect(
-        buildFigure('balance', const {'who': 'partners', 'formation': 'ring'}),
+        buildFigure('balance', const {
+          'who': 'everyone',
+          'formation': 'ring',
+          'hand': 'right',
+        }),
         isNot(equals(ring)),
+      );
+      // Any other shape or subject is a balance in that shape, which is
+      // deferred, as forward and back's other formations are.
+      for (final (move, params) in const [
+        ('balance_the_ring', {'formation': 'diamond'}),
+        ('balance', {'who': 'everyone', 'formation': 'diamond'}),
+        ('balance', {'who': 'partners', 'formation': 'ring'}),
+        ('balance', {'who': 'everyone', 'formation': 'custom'}),
+      ]) {
+        final parsed = parseDance({
+          'title': 'shape probe',
+          'formation': {'shape': 'dupleImproper'},
+          'progression': 'single',
+          'figures': [
+            {'move': move, 'params': params},
+          ],
+        });
+        expect(parsed.valueOrNull, isNull, reason: '$move $params');
+        expect(parsed.errorOrNull?.deferred, isTrue, reason: '$move $params');
+      }
+      // A balance with no shape is still a balance.
+      expect(
+        buildFigure('balance', const {'who': 'everyone', 'hand': 'right'}),
+        isA<Balance>(),
       );
     });
 

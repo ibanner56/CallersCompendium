@@ -52,8 +52,10 @@ is held for the same version bump.
 A balance can now name the shape the dancers balance in: a ring, a line of
 four, a square, a diamond, a Becket formation, or a `custom` shape in the
 dancer's own words (§7.3, §9.7, [#2809](https://github.com/ibanner56/CallersCompendium/issues/2809)). `balance_ring` became an alias of
-`balance` that pins the ring, so stored balances of the ring load and display
-as before. This is ECD taxonomy version 2, the first of §9.7's changes to
+`balance` that pins the whole set in a ring with no hand or direction
+stated, so stored balances of the ring load and display as before, and a
+ring that names a subset, a hand or a direction stays a `balance` that shows
+them. This is ECD taxonomy version 2, the first of §9.7's changes to
 ship; the others join it while it is unreleased.
 
 ### What changed when the assessment against English sources was ruled on (11 December 2026)
@@ -925,7 +927,7 @@ transcriptions (§3). Each count is of captions, not of performances.
 | Movement | Parameters | Draft display | Notes |
 | --- | --- | --- | --- |
 | `balance` | `who`, `where`, `hand`, `formation`, `formationText` | `{who} [{hand} hand] {move} [{where}] [{formation}]` | Captions include "partner right hand balance" and "balance forward and back". `formation` (ECD taxonomy v2, §9.7) is the shape the dancers balance in: `ring`, `lineOfFour`, `square`, `diamond`, `becket`, or `custom` with the dancer's own words in `formationText`, shown only then and cleared when another shape is chosen. Unstated by default. `where` and `formation` can both be stated: "balance forward in a diamond". |
-| `balance_ring` | none | `balance the ring` | An alias of `balance` pinning `formation = ring` since ECD taxonomy v2, listed as a movement of its own so its stored figures and any dialect name for it are unchanged. |
+| `balance_ring` | none | `balance the ring` | An alias of `balance` pinning `who = everyone`, `formation = ring` and an unstated hand and direction since ECD taxonomy v2, listed as a movement of its own so its stored figures and any dialect name for it are unchanged. |
 | `petronella` | `who`, `places`, `direction` | `{who} petronella [{places}] [to the {direction}]` | Added from a caller's notes (§9.3): "Balance the ring, petronella", "petronella one place to the right". `direction` is `left` or `right`. The parameters are this ADR's. |
 | `circle` | `who`, `direction`, `places`, `singleFile`, `step` | *as contra*; with `step`, the step word replaces "circle" ("slip left 3 places"); with `who`, prefixed "{who}, ..." | `who` is offered only outside duple minor ("2s and 3s circle left"). Evidence: 10 captions in 7 dances. 6 give the extent as "half" or "half way", not a number of places. One states a side ("circle six left"). Single-file circles are called clockwise/counter-clockwise. "Half" and "half way" are stored as `places`, derived from the size of the ring: half the number of dancers in it. The ring is normally set by the formation: two places in a duple minor (four dancers), three in a triple minor (six dancers). When `who` names only some of the couples, the ring is those couples: "1s+2s circle half" in a triple minor is two places. An unstated extent is `places = unspecified`. "Chase" ("chase single file CCW ¾") is a single-file circle, and a name it can be found by (§9.3). |
 | `star` | `who`, `hand`, `places` | `[{who}, ] {hand} hands across [{places}]`; "and back by the {hand}" when it is the last step of a sequence and has `destination = place` | ECD stars are hands across, so the star takes no grip (Q13e). In the maintainer's words: "Pretty sure ECD only uses hands-across, so don't specify a grip for now and we'll add one if we need to later." The display always says "hands across"; that wording is this ADR's. The extent is `places` only (Q13b): "once around" is stored as the number of places in the ring, worked out as for `circle`. An unstated extent is `places = unspecified`. Evidence: all 3 transcribed stars say "hands across", and one gives the extent as "once around". |

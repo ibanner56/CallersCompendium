@@ -54,8 +54,8 @@ class Taxonomy {
     // than two values (`long_lines` ⇄ `forward_and_back` on `formation`): the
     // alias side routes away on any value but its pin, and the target side
     // routes to the alias on the pin alone. One that pins several
-    // (`balance_the_ring`: `who: everyone` and `formation: ring`, taxonomy
-    // v41) routes away when any of them leaves its pin, and its target routes
+    // (`balance_the_ring`: `who: everyone`, `formation: ring` and an
+    // unstated `hand`, taxonomy v41) routes away when any of them leaves its pin, and its target routes
     // to it only when all of them hold theirs.
     final pairs = <String, _InversePairEntry>{};
     for (final alias in aliases) {

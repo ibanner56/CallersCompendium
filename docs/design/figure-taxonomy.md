@@ -87,7 +87,7 @@ searchKeywords: [allemande, almond]
 - **Aliases** are entries that resolve to a canonical move with pinned params
   (seesaw → dosido{shoulder: left}; swat the flea → box the gnat{hand:
   left}; long lines → forward and back{formation: longLines}; balance the
-  ring → balance{who: everyone, formation: ring}). A structured
+  ring → balance{who: everyone, formation: ring, hand: unspecified}). A structured
   search matches the id a figure is stored under, so a search for the move
   does not find its alias's figures. An alias with an `inversePairId` routes
   a figure between itself and its target as the pinned params change
@@ -2713,14 +2713,21 @@ If the amended change needs that pass to re-run, it needs a marker of its own.
     2026-12-09; the facing star is not included). `formationText` shows only
     for `custom`. `applyParamChange` clears a field the moment a change hides
     it, so a user compound gets the same rule (`hidesBalanceField`,
-    `clearHiddenBalanceFields`).
+    `clearHiddenBalanceFields`). A field that holds a stated value is never
+    hidden (a v40 `everyone balance right hand`, an import's `Balance diamond
+    (RH)`), so whatever is stored can be seen and cleared. Settings' per-move
+    defaults follow the same rule.
   - **`balance_the_ring`** is no longer a move: it is an alias of `balance`
-    pinning `who: everyone` and `formation: ring`, with
+    pinning `who: everyone`, `formation: ring` and `hand: unspecified`, with
     `inversePairId: balance` and `listedAsMove`, as `long_lines` is. It is the
-    first inverse pair on more than one pin: it routes to `balance` when
-    either pin changes, and a balance by everyone in a ring is stored as
-    `balance_the_ring`. Its 4-beat count, display line, dialect names and
-    wordings are its own as before.
+    first inverse pair on more than one pin: it routes to `balance` when any
+    pin changes, and a balance by everyone in a ring stating no hand is
+    stored as `balance_the_ring`. The hand pin keeps a ring that states a
+    hand a `balance` (`everyone balance right hand in a ring`), which shows
+    it and which a v40 build reads as a balance with an unknown param rather
+    than as a balance the ring with one. Its 4-beat count, display line,
+    dialect names and wordings are its own as before. A program-matrix column
+    on `balance` does not count it, as it did not while it was a move.
   - **Canonical text.** `balance`'s template is `{who} {move} {formation}`.
     An unstated formation renders nothing, and the alias blanks its pins, so
     no stored figure's canonical text changes: `neighbors balance` and
@@ -2749,7 +2756,8 @@ If the amended change needs that pass to re-run, it needs a marker of its own.
     `formation` on a balance: their `validateFigure` rejects one as
     `unknown_param`, as for every added param, so only a balance that states
     a shape meets it. `balance_the_ring` is a move there, and a stored one
-    reads the same on both.
+    reads the same on both. The rubric compiler defers a balance in a stated
+    shape, as it defers `forward_and_back`'s other formations.
 
 ### ECD taxonomy versions
 
@@ -2793,9 +2801,14 @@ instead, which the gate cannot see.
     `lineOfFour`, `square`, `diamond`, `becket`, or `custom` with
     `formationText`, the set shapes ruled on for destinations (#2860) and a
     ring, chosen by the maintainer on 2026-12-12. `ecd_balance_ring` is an
-    alias pinning `formation: ring` (one pin, `inversePairId: ecd_balance`,
-    `listedAsMove`). ECD has no rule between `who` and `formation`: `hand`
-    always shows, and only the custom words hide. `where` and `formation` can
+    alias pinning `who: [everyone]` (the editor's seed), `formation: ring`,
+    and an unstated `hand` and `where` (`inversePairId: ecd_balance`,
+    `listedAsMove`), so only a ring a v1 build could store routes to it; one
+    naming a subset, a hand or a direction stays an `ecd_balance` in a ring
+    (`partners balance in a ring`), which the line reader reads back. A list
+    pin is compared element by element (`Taxonomy.pinHolds`). ECD has no
+    rule between `who` and `formation`: `hand` always shows, and only the
+    custom words hide. `where` and `formation` can
     both be stated (`balance forward in a diamond`). The ECD line reader reads
     each shape in the words the display writes. No stored figure changes; an
     older build rejects a stated `formation` as `unknown_param`. The

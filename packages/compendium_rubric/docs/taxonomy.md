@@ -1711,7 +1711,7 @@ To be defined later with worked examples.
 - **progression-eligible:** no (baseline is not progression-capable; no net displacement).
 - **sources:** ContraDanceVerifier `TryBalance` (`balance ring` branch — no positional change,
   FigureSimulator.cs:783); CallersCompendium taxonomy `balance_the_ring`, a MoveDef until v40 and since
-  v41 an alias of `balance` pinned to `who: everyone, formation: ring` (#2809), which keeps this
+  v41 an alias of `balance` pinned to `who: everyone, formation: ring, hand: unspecified` (#2809), which keeps this
   operation while its pins hold (`beats` 4).
 
 ### `box_the_gnat`

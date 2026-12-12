@@ -328,8 +328,9 @@ final Taxonomy contraTaxonomy = Taxonomy(
         // v41 (#2809): the shape the whole set balances in. Unstated by
         // default, as `hand` is: a source that names no shape states none.
         // The editor offers it only while `who` is `everyone`, and `hand`
-        // only otherwise or in a star ([hidesBalanceField]); a field that is
-        // hidden is cleared ([applyParamChange]). Stored only while stated
+        // only otherwise or in a star, unless it already holds a value
+        // ([hidesBalanceField]); a field that is hidden is cleared
+        // ([applyParamChange]). Stored only while stated
         // ([Taxonomy.dropUnstatedParams]), so a balance that names no shape
         // carries no key a build before v41 would reject.
         balanceFormationParam: ParamSpec(

@@ -147,8 +147,11 @@ formation. Choose **custom** to write a shape of your own in **formation
 text**, as in `everyone balance wave of six`. A contra balance offers a shape
 only when everyone balances, and then offers no hand, except in a star:
 `everyone balance in a star` can say which hand. Choosing a subject clears the
-shape. **Balance the ring** is the same figure as a balance of everyone in a
-ring, and stays in the move list under its own name.
+shape. A shape or hand the figure already states, from an import or an
+earlier version of the app, is always shown, so you can change or clear it.
+The same applies to a balance's defaults in Settings. **Balance the ring** is
+the same figure as a balance of everyone in a ring with no hand, and stays
+in the move list under its own name.
 
 A figure 8 also has a **Double** switch. Turned on, the first pair leads the
 figure 8 and the other pair casts the mirror way round the outside, as in

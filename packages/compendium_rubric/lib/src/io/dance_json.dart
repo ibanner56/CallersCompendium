@@ -816,12 +816,29 @@ Operation _buildSquareThrough(_Params p) => SquareThrough(
 
 // --- Stationary ------------------------------------------------------------
 
-Operation _buildBalance(_Params p) => Balance(
-  who: p.enumOr(['who'], WhoSet.fromWhoKey, WhoSet.neighbors),
-  // Most balances state no hand, and defaulting to a side would assert
-  // something the source never said.
-  hand: p.optionalEnum(['hand'], Hand.fromKey),
-);
+/// `balance`. A stated shape (core taxonomy v41, #2809: a star, a diamond,
+/// long lines, a custom one) is a different shape on the floor from the
+/// pair facing that [Balance] models, so it is deferred rather than danced
+/// as a plain balance, as `forward_and_back` defers its other formations. A
+/// balance by everyone in a ring with nothing else stated is a
+/// `balance_the_ring` and reaches [_buildBalanceTheRing] instead.
+Operation _buildBalance(_Params p) {
+  final formation = p.optionalString(['formation']) ?? 'unspecified';
+  if (formation != 'unspecified') {
+    p._fail(
+      'formation',
+      'balance is modelled with no stated shape only; '
+          'formation:$formation is deferred',
+      deferred: true,
+    );
+  }
+  return Balance(
+    who: p.enumOr(['who'], WhoSet.fromWhoKey, WhoSet.neighbors),
+    // Most balances state no hand, and defaulting to a side would assert
+    // something the source never said.
+    hand: p.optionalEnum(['hand'], Hand.fromKey),
+  );
+}
 
 Operation _buildBalanceTheRing(_Params p) => const BalanceTheRing();
 
@@ -1190,7 +1207,16 @@ OperationInvocation _parseFigureAt(Object? raw, String path) {
           candidate.inversePairId == move &&
           _registry.containsKey(candidate.id) &&
           candidate.pinnedParams.entries.every(
-            (pin) => stated[pin.key] == pin.value,
+            // Stated, or left at the target's own default (a balance's hand
+            // is unstated unless given, as `balance_the_ring` pins it).
+            (pin) =>
+                (stated.containsKey(pin.key)
+                    ? stated[pin.key]
+                    : contraTaxonomy
+                          .moves[move]
+                          ?.params[pin.key]
+                          ?.defaultValue) ==
+                pin.value,
           )) {
         ownOperation = candidate.id;
         alias = candidate;
