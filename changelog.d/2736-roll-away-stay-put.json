@@ -8,6 +8,9 @@
     ],
     "changed": [
       "A roll away is now a roll away with a half sashay unless it says the guiding dancer stays put, and its line says \"with a half sashay\". Roll aways you already have read this way too. ContraDB imports are always read as half sashays, because ContraDB rarely sets that detail."
+    ],
+    "data_migrations": [
+      "Roll aways saved before this version are read as roll aways with a half sashay, as they were always meant: the app clears the old setting from your saved dances once, the first time it opens. A roll away shared from a device that has not been updated reads the same way."
     ]
   },
   "core": {
@@ -15,7 +18,8 @@
       "Taxonomy v41: `roll_away.where` (`across`, `along`, `diagonally`, default `unspecified`), which reaches canonical text only when stated. The display renders the half-sashay or stay-put clause; the free-text, ContraDB and Caller's Box readers read them."
     ],
     "changed": [
-      "Taxonomy v41: `roll_away.halfSashay` defaults to true, with no migration. ContraDB's `half_sashay: false` is no longer imported, and the ECD migration's roll away twin carries the half sashay and declines a stay-put or diagonal roll away."
+      "Taxonomy v41: `roll_away.halfSashay` defaults to true, with no migration. ContraDB's `half_sashay: false` is no longer imported, and the ECD migration's roll away twin carries the half sashay and declines a stay-put or diagonal roll away.",
+      "`figure_codec` writes a stay-put `roll_away` with its `where` and decodes a `halfSashay: false` without one, as written before v41, as the default; a one-time sweep (`rollAwayPreV41HalfSashayRepairDoneKey`) rewrites stored dances and rebuilds their derived index. `compendium_rubric` defers a stay-put roll away."
     ]
   }
 }

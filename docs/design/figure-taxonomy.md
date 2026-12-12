@@ -2697,12 +2697,29 @@ If the amended change needs that pass to re-run, it needs a marker of its own.
 
 - v41 (`roll_away`, issue #2736): a roll away says whether the guiding
     dancer stays put, and where the rolled dancer goes. The maintainer's
-    decisions are recorded on the issue (2026-12-05).
+    decisions are recorded on the issue (2026-12-05), with one more made
+    while it was implemented (2026-12-12, below).
     - `halfSashay` now says whether `who`, the dancer guiding the roll,
       sidesteps across (on) or stays put (off), and **defaults to true**
-      (decision 1). Stored roll aways that never set the flag now read as half
-      sashays; no migration writes `false` onto them. Their canonical text is
-      unchanged, because the flag is in no template.
+      (decision 1). Their canonical text is unchanged, because the flag is in
+      no template.
+    - **Stored roll aways and v40 peers** (the maintainer's decision of
+      2026-12-12, in the implementing session: a one-time pass plus handling
+      for older devices). Decision 1 assumed old figures leave the flag unset,
+      but before v41 `false` was its default, and the figure editor
+      (`entryParams`) stored it on every roll away it created, as the
+      ContraDB importer did on every one it read. So `figure_codec.dart`
+      writes a v41 roll away without a half sashay with its `where` (unset is
+      `unspecified`), which no older build writes, and decodes a `false`
+      without a `where` beside it as the default: that is how a roll away
+      arriving from a v40 device, by Device Sync, a backup, an archive or a
+      dance link, reads as a half sashay. A one-time sweep
+      (`rollAwayPreV41HalfSashayRepairDoneKey`) rewrites the dances stored on
+      this device so, and rebuilds their derived index. A v41 stay-put roll
+      away synced to a v40 device shows there as a plain roll away and
+      reports its `where` as an unknown param; whether a v40 editor keeps
+      that `where` when it saves the figure was not checked, and if it drops
+      it the figure reads back on v41 as a half sashay.
     - New `where` (`ParamKind.choice`: `across`, `along`, `diagonally`;
       default `unspecified`, decision 4). It is a `choice`, not a `direction`,
       because `diagonally` is not in `ParamVocab.directions`. The template is
@@ -2721,14 +2738,23 @@ If the amended change needs that pass to re-run, it needs a marker of its own.
       partner diagonally across, larks stay put`). `diagonally` reads
       "diagonally across". As a modifier it reads "rolling away …, larks
       staying put". A custom wording has the slots `who`, `move`, `whom`,
-      `where`, `sashay` and `stayPut`.
+      `where`, `sashay` and `stayPut`; a saved wording without `{stayPut}`
+      gives way to the default line for a roll away without a half sashay, so
+      it cannot show one as a plain roll away.
     - Readers: the shared reader takes `across`, `along`, `diagonally
-      [across]` as `where` and `, <who> stay put` as `halfSashay: false` with
-      that `who`. The Caller's Box reads `(W roll R, M stay put)` and its
-      three siblings as `halfSashay: false`, the stay-put role being `who`
-      (decision 3). ContraDB never produces `false` (decision 2): the adapter
+      [across]` as `where` and `, <who> stay put` (or `stays`, or the
+      modifier line's `staying put`) as `halfSashay: false` with that `who`;
+      a stayer that is not the roller, or is whom it rolls away, is not read
+      so. The Caller's Box reads `(W roll R, M stay put)` (or `stays put`)
+      and its three siblings as `halfSashay: false`, the stay-put role being
+      `who` (decision 3). ContraDB never produces `false` (decision 2): the adapter
       drops a `half_sashay` of false, and the dialect reads "with a half
       sashay" as the flag rather than a note.
+    - `compendium_rubric` reads the new default and `where` (which names
+      the direction of the trade, not which pair trades), and defers a
+      stay-put roll away, whose end position it does not model (the
+      implementer's call; the maintainer asked for the rubric to be updated
+      in this change).
     - ECD migration: the `ecd_rollaway` twin is given `halfSashay: true` when
       the contra figure leaves it unstated (ECD's own default is no), carries
       `where`, and is declined for a stay-put roll away or a `diagonally`,
