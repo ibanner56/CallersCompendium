@@ -402,26 +402,51 @@ class DanceRepository {
   /// structural-container sub-figures, so they read as a fresh import does:
   /// the role that stays put is `who` and `halfSashay` is false. The caller
   /// must scope this pass to Caller's Box provenance; this transformer only
-  /// recognizes the exact shape the earlier importer stored: no `who`, an
-  /// assumed subject, a relationship `whom`, and the annotation kept only as
-  /// a note such as `role2s roll right, role1s stay put`.
+  /// recognizes the shapes the earlier importer stored, with no `halfSashay`
+  /// and the annotation kept only as a note such as `role2s roll right,
+  /// role1s stay put`: either no `who`, an assumed subject and a relationship
+  /// `whom` (`Partner roll away (…)`), or a `who` the line named that is the
+  /// role staying put (`Gents roll away partners (W roll R, M stay put)`). A
+  /// stated `halfSashay` is left alone, so a flag set by hand is kept (the
+  /// implementer's call), even though a fresh import of a line that also says
+  /// "with a half sashay" reads the annotation instead.
   List<Figure> repairCallersBoxStayPutRollAwayFiguresPublic(
     List<Figure> figures,
   ) => _mapFigures(figures, _repairCallersBoxStayPutRollAway);
 
+  /// [repairCallersBoxStayPutRollAwayFiguresPublic] over a whole [dance],
+  /// leaving unreadable stored figures exactly as they are (#1347).
+  Dance repairCallersBoxStayPutRollAwayPublic(Dance dance) {
+    final source = switch (dance.figuresSource) {
+      DecodedFigures(:final figures) => figures,
+      UnreadableFigures() => null,
+    };
+    if (source == null) return dance;
+    final repaired = repairCallersBoxStayPutRollAwayFiguresPublic(source);
+    if (identical(repaired, source)) return dance;
+    return dance.copyWith(figures: repaired);
+  }
+
   Figure _repairCallersBoxStayPutRollAway(Figure figure) {
     if (figure.move != 'roll_away' ||
-        !figure.assumedSubject ||
-        figure.params.containsKey('who') ||
-        !rollAwayRelationships.contains(figure.params['whom'])) {
+        figure.params.containsKey('halfSashay')) {
       return figure;
     }
     final stayer = _callersBoxStayPutRole(figure.note);
     if (stayer == null) return figure;
-    return figure.copyWith(
-      params: {...figure.params, 'who': stayer, 'halfSashay': false},
-      assumedSubject: false,
-    );
+    final who = figure.params['who'];
+    if (who == null) {
+      if (!figure.assumedSubject ||
+          !rollAwayRelationships.contains(figure.params['whom'])) {
+        return figure;
+      }
+      return figure.copyWith(
+        params: {...figure.params, 'who': stayer, 'halfSashay': false},
+        assumedSubject: false,
+      );
+    }
+    if (who != stayer) return figure;
+    return figure.copyWith(params: {...figure.params, 'halfSashay': false});
   }
 
   /// The role a stored Caller's Box roll-away note says stays put: the one

@@ -580,14 +580,19 @@ class ArchiveRestorer {
     return restoredRecords;
   }
 
-  /// Applies the same conservative legacy repair used by the startup sweep to
-  /// incoming CallersBox dances before their derived rows are created. A
-  /// restored backup may arrive after the one-time completion marker was set.
+  /// Applies the same conservative legacy repairs used by the startup sweeps
+  /// to incoming CallersBox dances before their derived rows are created: the
+  /// roller assignment (#1192) and the stay put read since taxonomy v41
+  /// (#2736). A restored backup may arrive after the one-time completion
+  /// markers were set.
   Dance _repairRestoredCallersBoxRollAway(Dance dance) {
     if (dance.provenance?.source != ProvenanceSource.callersbox) {
       return dance;
     }
-    return _repos.dances.repairLegacyCallersBoxRollAwayPublic(dance);
+    final dances = _repos.dances;
+    return dances.repairCallersBoxStayPutRollAwayPublic(
+      dances.repairLegacyCallersBoxRollAwayPublic(dance),
+    );
   }
 
   /// Remaps a dance's entity references from archived ids to the ids that were

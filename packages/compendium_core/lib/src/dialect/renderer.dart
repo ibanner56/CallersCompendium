@@ -7,6 +7,7 @@ import '../taxonomy/dance_vocabulary.dart'
     show displayDirectionPhrases, displayFacingPhrases;
 import '../taxonomy/gate_facing.dart';
 import '../taxonomy/move_def.dart';
+import '../taxonomy/unset_flag.dart';
 import '../taxonomy/param_opposites.dart';
 import '../taxonomy/param_types.dart';
 import '../taxonomy/square_taxonomy.dart' show squareRoleTokenWords;
@@ -366,10 +367,11 @@ class FigureRenderer {
     // prefix BY DEFAULT. We keep the taxonomy default false (canonical stays
     // byte-stable) and instead treat an *unset* balance as shown here, checking
     // the raw `figure.params` so an explicit `balance:false` still suppresses.
+    // The rule lives in [unsetFlagReading], so a search agrees with the line.
     final showBalance =
         params['balance'] == true ||
-        (figure.move == 'box_circulate' &&
-            !figure.params.containsKey('balance'));
+        (!figure.params.containsKey('balance') &&
+            unsetFlagReading(taxonomy, figure.move, 'balance') == true);
     if (showBalance) {
       final placement = normalizedMove == 'pull_by'
           ? (_isUnspecified(params['who'])

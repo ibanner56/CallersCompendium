@@ -2806,14 +2806,21 @@ If the amended change needs that pass to re-run, it needs a marker of its own.
         sashay. A one-time, provenance-scoped repair
         (`callersBoxRollAwayStayPutRepairDoneKey`) gives those figures the
         reading a fresh import gives: the role that stays put as `who`,
-        `halfSashay: false`. It has a marker of its own, per the rule above.
+        `halfSashay: false`. It also takes a line that named its subject, when
+        that subject is the role staying put (`Gents roll away partners (W
+        roll R, M stay put)`), and leaves a stated `halfSashay` alone (the
+        implementer's call, so a flag set by hand survives). A restored backup
+        gets the same repair (`ArchiveRestorer`), as with the #1192 repair. It
+        has a marker of its own, per the rule above.
       - **Search** (the same decision): a figure that leaves a flag out means
         its default, so a structured search for `halfSashay: true` finds a
         roll away that does not store the flag. `FilterCompiler` reads an
-        absent key as the default for every `ParamKind.flag`, and only for
-        flags (the implementer's call: other kinds can mean something other
-        than their static default when left out, such as a chain's hand). The
-        app's Advanced search offers no flag to pick yet.
+        absent key as the figure line reads it (`unsetFlagReading`: the
+        default, or true for a box circulate's `balance`) for every
+        `ParamKind.flag`, and only for flags (the implementer's call: other
+        kinds can mean something other than one fixed value when left out,
+        such as a chain's hand). The app's Advanced search offers no flag to
+        pick yet.
       - New `where` (`ParamKind.choice`: `across`, `along`, `diagonally`;
         default `unspecified`, decision 4). It is a `choice`, not a `direction`,
         because `diagonally` is not in `ParamVocab.directions`. The template is

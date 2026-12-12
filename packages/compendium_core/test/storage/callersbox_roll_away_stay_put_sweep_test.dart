@@ -54,10 +54,17 @@ void main() {
     importedAt: DateTime.utc(2024),
   );
 
+  // The lines [before] was stored from, in order (the modifier aside).
+  const lines = [
+    '(4) Partner roll away (W roll R, M stay put)',
+    '(4) Partner roll away (M roll R, W stays put)',
+    '(4) Gents roll away partners (W roll R, M stay put)',
+  ];
+
   // Exactly what the importer before v41 stored for La Grande Voyage's
-  // `(4) Partner roll away (W roll R, M stay put)` and
-  // `(4) Partner roll away (M roll R, W stay put)` (run on the commit before
-  // the v41 change), and for the same line inside a modifier.
+  // `(4) Partner roll away (W roll R, M stay put)`, a `stays put` sibling,
+  // the same line inside a modifier, and a line that names its subject (each
+  // run on the commit before the v41 change).
   const before =
       '[{"schemaVersion":1,"move":"roll_away","params":{"whom":"partners",'
       '"beats":4},"note":"role2s roll right, role1s stay put",'
@@ -69,11 +76,16 @@ void main() {
       '{"schemaVersion":1,"move":"long_lines","params":{"beats":8}},'
       '{"schemaVersion":1,"move":"roll_away","params":{"whom":"neighbors",'
       '"beats":4},"note":"role1s stay put, role2s roll left",'
-      '"assumedSubject":true}]}}]';
+      '"assumedSubject":true}]}},'
+      '{"schemaVersion":1,"move":"roll_away","params":{"who":"role1s",'
+      '"whom":"partners","beats":4},"note":"role2s roll right, role1s stay '
+      'put"}]';
 
   // Shapes the repair must leave alone: a side-step (a half sashay), a roll
-  // away that already names who, both roles staying put, and a note with no
-  // roll clause.
+  // away whose who is the roller, both roles staying put, a note with no roll
+  // clause, a flag already stated (`with a half sashay`, or set by hand), and
+  // a named subject that rolls rather than stays (`Gents roll away partners
+  // (M roll R, W stay put)`, which a fresh import also reads as no stay put).
   const untouched =
       '[{"schemaVersion":1,"move":"roll_away","params":{"whom":"partners",'
       '"beats":4},"note":"role2s roll right, role1s side-step left",'
@@ -85,7 +97,13 @@ void main() {
       '"beats":4},"note":"role2s stay put, role1s stay put",'
       '"assumedSubject":true},'
       '{"schemaVersion":1,"move":"roll_away","params":{"whom":"partners",'
-      '"beats":4},"note":"role1s stay put","assumedSubject":true}]';
+      '"beats":4},"note":"role1s stay put","assumedSubject":true},'
+      '{"schemaVersion":1,"move":"roll_away","params":{"whom":"partners",'
+      '"halfSashay":true,"beats":4},"note":"role2s roll right, role1s stay '
+      'put","assumedSubject":true},'
+      '{"schemaVersion":1,"move":"roll_away","params":{"who":"role1s",'
+      '"whom":"partners","beats":4},"note":"role1s roll right, role2s stay '
+      'put"}]';
 
   Future<void> rerunSweep() async {
     await db.customStatement('DELETE FROM settings WHERE key = ?', [
@@ -118,6 +136,7 @@ void main() {
       (figures[0], 'role1s'),
       (figures[1], 'role2s'),
       (modifierRoll, 'role1s'),
+      (figures[3], 'role1s'),
     ]) {
       expect(figure.params['who'], who);
       expect(figure.params['halfSashay'], isFalse);
@@ -133,27 +152,30 @@ void main() {
     );
   });
 
-  test('a fresh import and a repaired one store the same bytes', () async {
-    // The repaired figure is what the v41 importer produces for the line.
+  test('a repaired figure is the figure a fresh import gives', () async {
     await repos.dances.create(
       sampleDance(id: 'cb', provenance: callersBox('15227')),
     );
     await repos.ensureMigrated();
     await storeRaw('cb', before);
     await rerunSweep();
-    final first = (jsonDecode(await stored('cb')) as List).first;
-    expect(first, {
-      'schemaVersion': 1,
-      'move': 'roll_away',
-      'params': {
-        'whom': 'partners',
-        'beats': 4,
-        'who': 'role1s',
-        'halfSashay': false,
-        'guideStaysPut': true,
-      },
-      'note': 'role2s roll right, role1s stay put',
+    final repaired = figuresOf((await repos.dances.getById('cb'))!);
+
+    final adapter = CallersBoxAdapter();
+    final payload = jsonEncode({
+      'ID': '1',
+      'Name': 'Fresh',
+      'Permission': 'full',
+      'phrases': [
+        {'name': 'A1', 'figures': lines},
+      ],
     });
+    final discovered = await adapter.discover(ImportRequest(payload: payload));
+    final fresh = figuresOf(
+      adapter.parse(await adapter.fetch(discovered.single)).dance,
+    );
+    expect(fresh, hasLength(3));
+    expect([repaired[0], repaired[1], repaired[3]], fresh);
   });
 
   test('only Caller\'s Box dances are repaired', () async {

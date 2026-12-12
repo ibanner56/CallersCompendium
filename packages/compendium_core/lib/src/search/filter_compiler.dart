@@ -5,6 +5,7 @@ import '../dialect/substitution.dart';
 import '../model/enums.dart';
 import '../model/figure.dart' show customMoveId;
 import '../taxonomy/param_types.dart' show ParamKind;
+import '../taxonomy/unset_flag.dart';
 import '../taxonomy/taxonomy.dart';
 import '../taxonomy/taxonomy_registry.dart' show danceFormMovePrefixes;
 import '../taxonomy/user_figure_use.dart';
@@ -1278,21 +1279,19 @@ class FilterCompiler {
     return parts.length == 1 ? parts.first : '(${parts.join(' AND ')})';
   }
 
-  /// What a figure of [move] means by leaving the flag [key] out, bound as
-  /// `json_extract` reads a bool (1/0); null when [key] is not a
-  /// [ParamKind.flag] of [move] or there is no taxonomy.
+  /// What a figure of [move] means by leaving the flag [key] out
+  /// ([unsetFlagReading]), bound as `json_extract` reads a bool (1/0); null
+  /// when [key] is not a [ParamKind.flag] of [move] or there is no taxonomy.
   ///
-  /// Only flags: a flag's default is a fixed value, whereas a figure can mean
-  /// something else by leaving another kind of param out (a chain's hand
-  /// follows its `who`, and `beats` is derived from other params), so a stored
-  /// row without the key is matched only for a flag.
+  /// Only flags: a flag left out reads as one fixed value, whereas a figure
+  /// can mean something else by leaving another kind of param out (a chain's
+  /// hand follows its `who`, and `beats` is derived from other params), so a
+  /// stored row without the key is matched only for a flag.
   int? _flagDefault(String move, String key) {
     final t = taxonomy;
     if (t == null) return null;
-    final id = _canonicalizeMove(move);
-    if (t.resolve(id)?.params[key]?.kind != ParamKind.flag) return null;
-    final value = t.defaultParamValue(id, key);
-    if (value is! bool) return null;
+    final value = unsetFlagReading(t, _canonicalizeMove(move), key);
+    if (value == null) return null;
     return value ? 1 : 0;
   }
 

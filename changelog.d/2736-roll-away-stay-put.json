@@ -21,7 +21,7 @@
     "changed": [
       "Taxonomy v41: `roll_away.halfSashay` defaults to true; an unstated `where` is not stored. ContraDB's `half_sashay: false` is no longer imported, and the ECD migration's roll away twin carries the half sashay and declines a stay-put or diagonal roll away.",
       "`figure_codec` writes a stay-put `roll_away` with a `guideStaysPut: true` marker (`rollAwayStaysPutMarker`) and decodes a `halfSashay: false` without it, as written before v41 or by a v40 peer, as the default; a one-time sweep (`rollAwayPreV41HalfSashayRepairDoneKey`) rewrites stored dances and rebuilds their derived index. `compendium_rubric` defers a stay-put roll away.",
-      "A Caller's Box `roll_away` stored before v41 from a stay-put line (no `who`, the annotation only as a note) is repaired once (`callersBoxRollAwayStayPutRepairDoneKey`). `FilterCompiler` reads an absent `ParamKind.flag` param as its default (the app's Advanced search offers no flag yet)."
+      "A Caller's Box `roll_away` stored before v41 from a stay-put line (the annotation only as a note) is repaired once (`callersBoxRollAwayStayPutRepairDoneKey`) and on archive restore. `FilterCompiler` reads an absent `ParamKind.flag` param as the figure line does (`unsetFlagReading`; the app's Advanced search offers no flag yet)."
     ]
   }
 }

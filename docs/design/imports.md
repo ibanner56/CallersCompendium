@@ -3166,7 +3166,8 @@ has to be judged in its own context.
   not the line's roller, or a line that also says "half sashay", is not read
   that way. A Caller's Box roll away imported before v41 from such a line
   (stored with no `who`, an assumed subject and the annotation only as a
-  note) is repaired once at startup to the same reading
+  note, or with the stay-put role as a `who` the line named) is repaired once
+  at startup, and on restoring a backup, to the same reading
   (`callersBoxRollAwayStayPutRepairDoneKey`; the maintainer's decision of
   2026-12-12 that stay-put dances import without a half sashay). Neither the
   reader nor the repair takes a bracketed `[W roll R, M stay put]`, role words
