@@ -2765,9 +2765,14 @@ instead, which the gate cannot see.
   - Migration: none. Every v1 value keeps its meaning and wording.
   - **Older devices.** An ECD v1 build doesn't know the six values or the
     two params. Where it validates (import, a shared dance, a figure of the
-    user's own), `validateFigure` refuses a figure that holds one. Elsewhere
-    it shows the value's words without its params ("to place of", "to
-    custom"), and keeps what it was sent.
+    user's own), `validateFigure` refuses a figure that holds one. Its line
+    shows the value's words without its params ("to place of", "to
+    custom"). Opening such a figure in its editor resets the destination
+    field to not stated (the dropdown's out-of-domain correction in
+    `figure_param_editors.dart`), and that edit syncs back, as for any value
+    a build does not know. Sibling params (contra v39's choice for a
+    fraction's amount) would avoid that, but the rulings make these values
+    of `destination` itself.
 
 ### Square taxonomy versions
 

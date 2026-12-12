@@ -3768,7 +3768,13 @@ ECD dance.
   places`), `original places`, `progressed places`, a numbered place or
   partner's place. Not read: `#1L`/`#1R`, which name a dancer by position in
   the couple rather than by role (no selector holds that; the maintainer
-  agreed, 10 December 2026), and `to new places`, which is not one of the destinations.
+  agreed, 10 December 2026). Since ECD taxonomy v2 (#2860), `to {dancers}'s
+  place` is `placeOf` (`to first corners' place`), or the older value for
+  partners, neighbors and a diagonal; `into a line of four`, `a square`, `a
+  diamond` and `Becket formation` are the set shapes, a line of four's
+  `facing up` its `endFacing`; and a place no value names (`to new places`)
+  is a `custom` destination with those words. Only words ending in `place`
+  or `position` are read so: `cast to 2s` stays custom.
 - **Rings.** A circle's or star's fraction ("half way") is a number of places
   from the size of the ring (§7.3): a size the line states (`circle six left
   half way`), the couples the subject names, or the dance's formation
