@@ -799,8 +799,9 @@ bool _isSameRolePair(List<String> w, int i) =>
 /// its own displayed text. Since v40 it also reads The Caller's Box's role
 /// word before a couple number (`role2 one`, from "Woman one"), which the
 /// display never writes: the maintainer's ruling ([_singleDancers]). It
-/// reads The Caller's Box's `Center people` as `centers` (#2893, built on the
-/// maintainer's go-ahead), which the display never writes either.
+/// reads The Caller's Box's `Center people` as `centers`, which the display
+/// never writes either: #2893's acceptance criterion, proposed by the
+/// implementing agent.
 String? _takeNamedDancerAt(List<String> w, int i) {
   final word = w[i];
   final next = i + 1 < w.length ? w[i + 1] : null;
