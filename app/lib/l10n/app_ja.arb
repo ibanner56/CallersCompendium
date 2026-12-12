@@ -15010,7 +15010,7 @@
   "@danceEditorFigureNeedsValues": {
     "x-sourceSha256": "c2f5e66ba8ec32f0f62c10fa9cad11b85102ef476412f977b89574b1de78d762"
   },
-  "danceEditorSaveNeedsFigureValues": "フィギュアに空欄の項目が残っています。入力すると保存できます。",
+  "danceEditorSaveNeedsFigureValues": "一部のフィギュアに空欄の項目が残っています。入力すると保存できます。",
   "@danceEditorSaveNeedsFigureValues": {
     "x-sourceSha256": "8deab61fdd62d2fff204244b03bdc3b3e292d4d53e1e95ddb94ecc04b9fa8552"
   },

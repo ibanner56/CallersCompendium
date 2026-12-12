@@ -15191,7 +15191,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get danceEditorSaveNeedsFigureValues =>
-      'フィギュアに空欄の項目が残っています。入力すると保存できます。';
+      '一部のフィギュアに空欄の項目が残っています。入力すると保存できます。';
 
   @override
   String get programTemplateAddSlotRule => 'スロットのルールを追加';

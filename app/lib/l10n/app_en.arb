@@ -21271,7 +21271,7 @@
   },
   "danceEditorFigureNeedsValues": "Fill in every field of this figure before saving.",
   "@danceEditorFigureNeedsValues": {
-    "description": "Shown under the fields of a figure the user has just added (picked or typed) while one of the fields it must state is still empty: for a pass by or pass through, who passes and where. Also shown under any forward and back, or balance, whose formation is set to custom while its words (a text field) are empty, even one that was already in the dance. The dance cannot be saved until they are filled in. Otherwise a figure that was already saved with such a field empty is not flagged."
+    "description": "Shown under the fields of a figure, on its row while the row is closed, and in the row's screen-reader label, for a figure the user has just added (picked or typed) while one of the fields it must state is still empty: for a pass by or pass through, who passes and where. Also shown under any forward and back, or balance, whose formation is set to custom while its words (a text field) are empty, even one that was already in the dance. The dance cannot be saved until they are filled in. Otherwise a figure that was already saved with such a field empty is not flagged."
   },
   "danceEditorSaveNeedsFigureValues": "Some figures still have empty fields. Fill them in to save.",
   "@danceEditorSaveNeedsFigureValues": {
