@@ -130,6 +130,9 @@ def commit(root: Path, message: str) -> None:
     git(root, "commit", "-q", "--allow-empty", "-m", message)
 
 
+COUNTERPARTS = "const contraToEcdTwins = FigureTwinTable(twins: {});\nconst List<(String, String)> listedFigurePairs = [];\n"
+
+
 def make_repo(root: Path, registry: str = REGISTRY, extra: dict[str, str] | None = None) -> None:
     git(root, "init", "-q", ".")
     git(root, "config", "user.email", "t@example.invalid")
@@ -138,6 +141,7 @@ def make_repo(root: Path, registry: str = REGISTRY, extra: dict[str, str] | None
     write(root, "contra_taxonomy.dart", CONTRA)
     write(root, "ecd_taxonomy.dart", ECD)
     write(root, "contra_figure_definitions.dart", DEFS)
+    write(root, "figure_counterparts.dart", COUNTERPARTS)
     for name, text in (extra or {}).items():
         write(root, name, text)
     commit(root, "base")
@@ -320,6 +324,12 @@ def main() -> int:
     # A form that cannot be read must be said, not dropped without a word.
     tmp, root = fresh()
     with tmp:
+        git(root, "rm", "-q", D + "figure_counterparts.dart")
+        edit(root, "contra_taxonomy.dart", "defaultValue: 4)},\n    ),\n    const MoveDef(\n      id: 'do_si_do'", "defaultValue: 6)},\n    ),\n    const MoveDef(\n      id: 'do_si_do'")
+        res = run(root)
+        check("e2e: a counterparts file it cannot read is unavailable, never a report without twins", res.returncode == 0 and "unavailable" in res.stdout and "figure_counterparts.dart" in res.stdout, res.stdout)
+    tmp, root = fresh()
+    with tmp:
         edit(root, "ecd_taxonomy.dart", "const String _p = 'ecd_';", "const String _p = 'ecd_' + 'x';")
         edit(root, "contra_taxonomy.dart", "defaultValue: 4)},\n    ),\n    const MoveDef(\n      id: 'do_si_do'", "defaultValue: 8)},\n    ),\n    const MoveDef(\n      id: 'do_si_do'")
         res = run(root)
@@ -366,6 +376,34 @@ def main() -> int:
         res = run(root)
         check("unavailable: a registry it cannot read", res.returncode == 0 and "unavailable" in res.stdout and "danceFormMovePrefixes" in res.stdout, res.stdout)
 
+    # ---- twins and listed pairs (ADR-010 §4.6)
+    links = gate.counterpart_links(
+        "// 'swing': FigureTwin('ecd_commented_out', {}),\n"
+        "const t = FigureTwinTable(twins: {\n"
+        "  'allemande': FigureTwin('ecd_hand_turn', {'who'}),\n"
+        "  // 'circle': FigureTwin('ecd_not_this', {}),\n"
+        "});\n"
+        "const List<(String, String)> listedFigurePairs = [\n"
+        "  ('figure_8', 'ecd_figure_eight'),\n"
+        "  // ('hey', 'ecd_not_this_either'),\n"
+        "];\n"
+    )
+    check("links: a twin entry links both ways", ("ecd_hand_turn", "twin") in links.get("allemande", set()) and ("allemande", "twin") in links.get("ecd_hand_turn", set()), repr(links))
+    check("links: a listed pair links both ways", ("ecd_figure_eight", "listed pair") in links.get("figure_8", set()) and ("figure_8", "listed pair") in links.get("ecd_figure_eight", set()), repr(links))
+    check("links: entries in comments are skipped", not any(o.startswith("ecd_not_this") or o == "ecd_commented_out" for v in links.values() for o, _ in v), repr(links))
+    try:
+        gate.counterpart_links("const m = {\n  'a': FigureTwin('ecd_a', {}),\n  kB: FigureTwin('ecd_b', {}),\n};\nconst listedFigurePairs = [];\n")
+        check("links: a twin entry it cannot read is unavailable", False, "no Unavailable raised")
+    except gate.Unavailable:
+        check("links: a twin entry it cannot read is unavailable", True)
+    empty = gate.counterpart_links("final class FigureTwin { const FigureTwin(this.id); }\nconst m = <String, FigureTwin>{};\nconst listedFigurePairs = <(String, String)>[];\n")
+    check("links: empty tables beside the class's own constructor are not unavailable", empty == {}, repr(empty))
+    hand = gate.Block("move", "ecd_hand_turn", D + "ecd_taxonomy.dart", "", "hand turn")
+    allemande = gate.Block("move", "allemande", D + "contra_taxonomy.dart", "", "allemande")
+    hits = gate.namesakes([allemande], [allemande, hand], {"ecd": "ecd_"}, links)
+    check("links: a changed figure lists its twin of another name", bool(hits) and hits[0][2] == [("ecd_hand_turn", D + "ecd_taxonomy.dart", ["twin"])], repr(hits))
+    check("links: without them the twin is not listed", gate.namesakes([allemande], [allemande, hand], {"ecd": "ecd_"}) == [])
+
     # ---- positive control on the real taxonomy
     real = []
     for path in sorted((REPO / D).glob("*.dart")):
@@ -375,6 +413,10 @@ def main() -> int:
     check("control: the real taxonomy yields many blocks (a scanner that finds none would pass too)", len(real) >= 150, str(len(real)))
     hits = gate.namesakes([b for b in real if b.id == "box_the_gnat"], real, real_forms)
     check("control: the real box_the_gnat has the namesake ecd_box_the_gnat", bool(hits) and any(o[0] == "ecd_box_the_gnat" for o in hits[0][2]), repr(hits))
+    real_links = gate.counterpart_links((REPO / gate.COUNTERPARTS).read_text(encoding="utf-8"))
+    check("control: the real twin table links allemande to ecd_hand_turn", ("ecd_hand_turn", "twin") in real_links.get("allemande", set()), repr(real_links.get("allemande")))
+    check("control: the real twin table yields many twins", sum(1 for v in real_links.values() for _, r in v if r == "twin") >= 40, str(len(real_links)))
+    check("control: the real listed pairs link figure_8 to ecd_figure_eight", ("ecd_figure_eight", "listed pair") in real_links.get("figure_8", set()), repr(real_links.get("figure_8")))
 
     if FAILURES:
         print(f"\n{len(FAILURES)} check(s) failed")

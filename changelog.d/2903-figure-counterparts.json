@@ -1,0 +1,12 @@
+{
+  "id": "2903-figure-counterparts",
+  "user_visible": false,
+  "core": {
+    "added": [
+      "`FigureCounterparts` and `shippedCounterparts` (ADR-010 §4.6): whether a figure is borrowed in a dance of another form, which of the dance's own figures stand for it (a namesake, a twin or a listed pair), and its twin when the twin maps every stored value. The tables are `contraToEcdTwins`, `ecdToContraTwins` (empty) and `listedFigurePairs`; `twinOf` converts one figure by a `FigureTwin`."
+    ],
+    "changed": [
+      "The contra-to-ECD twin table that `ecdTwinOfContraMove` and `migrateEcdDance` read moved from `ecd_migration.dart` to `contraToEcdTwins`; their results are unchanged."
+    ]
+  }
+}
