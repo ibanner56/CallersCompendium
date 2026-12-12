@@ -1887,6 +1887,20 @@ void main() {
         reads('spiral out once', 'ecd_spiral', {'inOut': 'out', 'travel': 1.0});
       });
 
+      // A spiral is danced by the set, as a circle is: `1s set and spiral
+      // in` does not say the 1s spiral alone (R2).
+      test('it never takes an earlier step\'s subject', () {
+        readsSteps('1s set and spiral in', [
+          (
+            'ecd_set',
+            {
+              'who': ['ones'],
+            },
+          ),
+          ('ecd_spiral', {'inOut': 'in'}),
+        ]);
+      });
+
       test('a fall back after it is its own figure, in order', () {
         readsSteps('spiral in, fall back', [
           ('ecd_spiral', {'inOut': 'in'}),

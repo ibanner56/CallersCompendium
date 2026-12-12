@@ -2967,6 +2967,8 @@ const Set<String> _ringMoves = {
   'ecd_hey_for_four',
   'ecd_hey_for_six',
   'ecd_mirror_hey',
+  // Danced by the set round a ring (#2874).
+  'ecd_spiral',
   'ecd_tandem_reel',
   'ecd_form_long_wave',
   'ecd_poussette',
