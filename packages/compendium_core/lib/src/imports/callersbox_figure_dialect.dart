@@ -1187,10 +1187,10 @@ final RegExp _facingStatementRe = RegExp(
 /// (2026-12-12): where the figure "already carr[ies] an endFacing … fold the
 /// facing into those as a parameterized value".
 ///
-/// - a **swing** or a **gate**: `up`, `down`, `out` and `along`. `face in`
-///   and `face across` stay notes: `in` (across) is the default, which the
-///   display does not show, so as the param the words would vanish from the
-///   figure *(agent's call, from a review; the alternative stored `in`)*;
+/// - a **swing** or a **gate**: `up`, `down`, `out`, `in` and `along`, and
+///   `across`, which is `in`: the maintainer (2026-12-12), "face across is a
+///   swing with endfacing=in". `face in` and a gate's `across` follow the
+///   same reading *(agent's call)*;
 /// - a **courtesy turn**: a dancer, its param's domain (`face N2` →
 ///   `nextNeighbors`, `face partner` → `partners`). A cardinal facing stays a
 ///   note there: that param is a dancer, never a direction.
@@ -1206,9 +1206,10 @@ Figure? tcbWithEndFacing(Figure host, String scrubbed) {
   switch (host.move) {
     case 'swing':
     case 'gate':
-      // `in` is the default the display hides, so `face in` and `face
-      // across` stay notes rather than vanish from the figure.
-      value = words != 'in' && gateFacings.contains(words) ? words : null;
+      // The maintainer (2026-12-12): `face across` is `endFacing: in`.
+      value = words == 'across'
+          ? 'in'
+          : (gateFacings.contains(words) ? words : null);
     case 'courtesy_turn':
       value = tcbPassPeople[words] ?? resolveDancerSetPhrase(words);
     default:

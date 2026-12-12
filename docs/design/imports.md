@@ -1750,10 +1750,11 @@ form short waves. The others can be notes".
   without hands (NR,ML)`) keeps its line custom rather than hiding the
   figure in a note *(agent's call)*.
 - **The param.** A bare `face <x>` after a swing or a gate is its
-  `endFacing` when `<x>` is `up`, `down`, `out` or `along`. `face in` and
-  `face across` stay notes: `in` is the default the display hides, so as the
-  param the words would vanish *(agent's call, from a review; the
-  alternative stored `in`)*. After a
+  `endFacing` when `<x>` is `up`, `down`, `out`, `in` or `along`, or
+  `across`, which is `in` (the maintainer, 2026-12-12: "face across is a
+  swing with endfacing=in"; `face in` and a gate's `across` the same, the
+  agent's call). The display does not show a swing's `in`, its default.
+  After a
   courtesy turn, a dancer (`face N3`) is its `endFacing`; a cardinal stays a
   note, since that param is a dancer. A figure that already states its
   facing keeps it, and the clause is a note (`tcbWithEndFacing`). This

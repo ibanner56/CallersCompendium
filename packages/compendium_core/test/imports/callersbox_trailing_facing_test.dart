@@ -16,8 +16,9 @@ import '../figures_support.dart';
 ///   fold the rest into the figure note"; `form wave of four` "is an existing
 ///   figure, form short waves. The others can be notes"; a counted facing
 ///   line after a hall is #2911, not this.
-/// - The agent's calls, each named where it is tested: `face in` and `face
-///   across` stay notes (`in` is the default the display hides); a side of a meanwhile reads a trailing facing
+/// - The maintainer (2026-12-12): "face across is a swing with
+///   endfacing=in".
+/// - The agent's calls, each named where it is tested: a side of a meanwhile reads a trailing facing
 ///   only when the whole side is one figure; a wave-of-four clause that does
 ///   not read stays text; a clause with `and` in it is not a facing.
 ///
@@ -139,17 +140,17 @@ void main() {
       });
     }
 
-    // The agent's call, from a review: `in` is the default the display
-    // hides, so as the param the words would vanish.
+    // The maintainer (2026-12-12): "face across is a swing with
+    // endfacing=in"; `face in` the same (agent's call).
     for (final (id, line, beats) in const [
       ('dance 10809', 'Partner swing; face across', 12),
       ('Not corpus wording', 'Partner swing; face in', 8),
     ]) {
-      test('$id: "$line" keeps the facing as a note', () {
+      test('$id: "$line" is endFacing in', () {
         final f = _one(line, beats);
         expect(f.move, 'swing');
-        expect(f.params.containsKey('endFacing'), isFalse);
-        expect(f.note, line.split('; ').last);
+        expect(f.params['endFacing'], 'in');
+        expect(f.note, isNull);
       });
     }
 
