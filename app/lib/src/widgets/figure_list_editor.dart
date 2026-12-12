@@ -3956,8 +3956,11 @@ class _FigureDraftCardState extends State<_FigureDraftCard> {
     // A fraction's `amount` (#2120) is read only while the fraction is
     // `other`, so it is offered only then; core's `applyParamChange` seeds it
     // when `other` is picked and drops it when a named fraction is.
+    // An ECD figure eight's `crosses` and `casts` (#2863) only while it is
+    // double; turning `double` off clears them in core's `applyParamChange`.
     var entries = def.params.entries
         .where((e) => !hidesFractionAmount(e.key, draft.params))
+        .where((e) => !hidesFigureEightStart(def.id, e.key, draft.params))
         .toList();
     // issue #576: hey's `meetTarget` is meaningful only for the two partial
     // lengths — surface it in the editor ONLY when `length ∈ {lessThanHalf,
@@ -4804,6 +4807,7 @@ class _MeanwhileSideEditorState extends State<_MeanwhileSideEditor> {
         // As for a top-level figure: the amount only while `other`, and the
         // fraction rule below keeps `other` with one (#2120).
         .where((e) => !hidesFractionAmount(e.key, draft.params))
+        .where((e) => !hidesFigureEightStart(def.id, e.key, draft.params))
         .toList(growable: false);
     if (entries.isEmpty) return const SizedBox.shrink();
     final fields = Wrap(
@@ -4846,6 +4850,18 @@ class _MeanwhileSideEditorState extends State<_MeanwhileSideEditor> {
                   // stays untimed.
                   if (keepUntimed) draft.params.remove('beats');
                 }
+                widget.onChanged();
+                return;
+              }
+              // An ECD figure eight's `crosses` and `casts` (#2863) follow
+              // the same rule as a top-level figure's: cleared with
+              // `double`, and stored only while they name dancers.
+              if (applyFigureEightStartChange(
+                move: draft.move!,
+                params: draft.params,
+                key: entry.key,
+                value: v,
+              )) {
                 widget.onChanged();
                 return;
               }

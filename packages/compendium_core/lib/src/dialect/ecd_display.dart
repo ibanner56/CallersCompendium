@@ -144,7 +144,8 @@ String? ecdSlotWords(
 /// worded: a run of changes that states no count reads "a circular hey",
 /// "rights and lefts", not "changes of", and a forward and back that states
 /// no direction names the movement rather than leaving a bare "a double",
-/// and a hey that states whom its starters pass but not who they are reads
+/// a double figure eight that names only who crosses or who casts says that
+/// alone, and a hey that states whom its starters pass but not who they are reads
 /// "hey for four, pass neighbor".
 String ecdTemplateFor(
   String moveId,
@@ -172,6 +173,20 @@ String ecdTemplateFor(
   }
   if (move == 'forward_and_back' && !_stated(params['where'])) {
     return '{who} [{formation}] forward and back, a {distance}';
+  }
+  // A double figure eight that names only who crosses, or only who casts,
+  // says that alone (#2863); the template's group needs both.
+  if (move == 'figure_eight') {
+    final crosses = _stated(params[ecdFigureEightCrossesParam]);
+    final casts = _stated(params[ecdFigureEightCastsParam]);
+    if (crosses != casts) {
+      template = template.replaceFirst(
+        ecdFigureEightStartGroup,
+        crosses
+            ? '[{?double}, {crosses} cross to start]'
+            : '[{?double}, {casts} cast to start]',
+      );
+    }
   }
   return template;
 }
@@ -204,7 +219,8 @@ String ecdTemplateAsWording(String template) => template
       (m) => '[if ${m[2]} then ${('${m[1]}${m[3]}').trim()}]',
     )
     // The wording form of [ecdTemplateFor]'s choices: a run of changes
-    // with no count, a hey with no `who`, and a forward and back with no
+    // with no count, a hey with no `who`, a double figure eight that names
+    // only who crosses or who casts, and a forward and back with no
     // direction.
     .replaceFirst(' changes of ', ' [if changes then changes of] ')
     .replaceFirstMapped(
@@ -212,6 +228,12 @@ String ecdTemplateAsWording(String template) => template
       (m) =>
           '[${m[1]} {who}] [if who then [pass {whom}] '
           'else [${m[1]} pass {whom}]]',
+    )
+    .replaceFirst(
+      '[if double then , {crosses} cross and {casts} cast to start]',
+      '[if double and crosses and casts then , {crosses} cross and {casts} '
+          'cast to start else [if double and crosses then , {crosses} cross '
+          'to start] [if double and casts then , {casts} cast to start]]',
     )
     .replaceFirst(
       '{where} a {distance} [if goBack then and back]',
