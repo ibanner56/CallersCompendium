@@ -1,0 +1,14 @@
+{
+  "id": "2705-zig-zag-places-destination",
+  "user_visible": true,
+  "app": {
+    "added": [
+      "A zig zag can now travel more than one place and say who the dancers end up facing, such as \"zig left zag right zig left with partner to third neighbors\". Imports from The Caller's Box, ContraDB and Caller's Companion read both, so weaves like the ones in Ahead of the Curve and Valerie's Trip to Portland come in whole instead of leaving the extra places in a note."
+    ]
+  },
+  "core": {
+    "added": [
+      "Taxonomy v41: `zig_zag.places` (1–5, default 1) and `zig_zag.destination` (dancer set, default unspecified), shown on screen but not in canonical text. `ParamSpec.maxPlaces` lets a places param set a maximum below 10."
+    ]
+  }
+}
