@@ -200,11 +200,11 @@ Documentation drift is this repo's most persistent defect class.
     silently suppresses the bump as well as the note.
   - `rubric` — any behavioural change under `packages/compendium_rubric/lib/**`
     or `bin/**`, and `server` — any under `server/lib/**` or `server/bin/**`.
-    Each is that package's only fragment trigger, the same way. A schema bump,
-    a change to the generated sync allow-list, or a change to which settings
-    keys `settings_registry.dart` makes shareable also reaches the server,
-    whose admitted fields and keys are what core calls shareable; release
-    prep records those, so such a PR owes no `server` entry for them. A core
+    Each is that package's only fragment trigger, the same way. A schema bump
+    or a change to the generated sync allow-list (which records the shareable
+    settings keys as well as the wire fields) also reaches the server, whose
+    admitted fields and keys are what core calls shareable; release prep
+    records those, so such a PR owes no `server` entry for them. A core
     change to how the server decodes or validates (the manifest codec, the
     body-validation walk in `wire_mapping.dart`) is not covered and owes a
     `server` entry.

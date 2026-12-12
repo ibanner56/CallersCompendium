@@ -134,7 +134,7 @@ gate fails first (the brand PNGs are not checked).
 | the `/guide/` section of the Pages site | `docs/user/*.md` | `tools/site/render_user_docs.py` |
 | `app/lib/l10n/*.dart` | `app/lib/l10n/*.arb` | `flutter gen-l10n` |
 | `packages/compendium_core/lib/src/storage/database.g.dart` | `tables.dart` | `build_runner` (drift) |
-| `packages/compendium_core/lib/src/sync/generated_sync_allow_list.dart` | `privacy/field_registry.dart` and `sync/wire_mapping.dart` | `packages/compendium_core/tool/generate_sync_allow_list.dart` (`test/sync/wire_mapping_test.dart` fails when it is stale) |
+| `packages/compendium_core/lib/src/sync/generated_sync_allow_list.dart` | `privacy/field_registry.dart`, `privacy/settings_registry.dart` and `sync/wire_mapping.dart` | `packages/compendium_core/tool/generate_sync_allow_list.dart` (`test/sync/wire_mapping_test.dart` fails when it is stale) |
 | `packages/compendium_core/drift_schemas/generated/*.json` and `packages/compendium_core/test/storage/generated/*.dart` | a database written by `tool/write_head_database.dart` at each schema version | `drift_dev` — see [`drift_schemas/README.md`](../../packages/compendium_core/drift_schemas/README.md) |
 | launcher icons, launch marks, `app/assets/brand/mark-raised.png` and the macOS DMG background (committed PNGs) | the SVGs in `app/assets/brand/` | the scripts in `tools/brand/` — local only, not run or checked in CI; see [`app/assets/brand/README.md`](../../app/assets/brand/README.md) |
 
