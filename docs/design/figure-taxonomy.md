@@ -56,7 +56,7 @@ searchKeywords: [allemande, almond]
   Settings defaults surfaces, including decoding a stored compound's figures,
   still use contra's taxonomy directly, until they gain a form of their own.
 - **English Country Dance has its own taxonomy** (`ecdTaxonomy`,
-  `ecd_taxonomy.dart`): the 52 movements of ADR-006 §7, each stored under an
+  `ecd_taxonomy.dart`): the 53 movements of ADR-006 §7, each stored under an
   `ecd_` ID, and two aliases (`ecd_swat_the_flea`, and `ecd_hand_cast`,
   which is listed as a move of its own). Its `who` is a
   [`dancerList`](#parameter-types), and every value a source can leave out
@@ -217,7 +217,8 @@ choosers, defaults, `goodBeats`, aliases) is archived in the session files as
   list-based `goodBeats` model and is not enforced.
 - **PR2 (dancer-interaction, no new vocab):** added `gate`, `give_and_take`,
   `pull_by_dancers`, `pull_by_direction`, `cross_trails`, and extended
-  `roll_away` with ContraDB's `whom` param. `who`/`whom` pairings are modeled as
+  `roll_away` with ContraDB's `whom` param (v41, #2736, adds `where` and makes
+  `halfSashay` default to true; see the version history). `who`/`whom` pairings are modeled as
   `dancerSet` (defaults required by `ParamSpec`); `give_and_take.who` is narrowed
   to `role1s`/`role2s`. `gate.face` (up/down/in/out) is a dedicated `choice`
   rather than spatial `direction` — it is the gate's **ending facing** (ContraDB
@@ -2694,8 +2695,7 @@ If the amended change needs that pass to re-run, it needs a marker of its own.
       left-hand chain. That reaches imported dances too: a Caller's
       Box dance with an `N2 Men …` or `N0 Women …` line, imported on a v40
       device, can hold one.
-- v41 (`zig_zag.places` and `zig_zag.destination`, issue #2705; also a
-  forward and back's `custom` formation, #2808, below): a weave
+- v41 (`zig_zag.places` and `zig_zag.destination`, issue #2705): a weave
   that travels more than one place, and who the dancers end up facing. The
   maintainer's examples are two Caller's Box dances, Ahead of the Curve
   (#11624, `Weave the line with neighbor (L;R to S1; R;L to S2)`) and
@@ -2761,80 +2761,165 @@ If the amended change needs that pass to re-run, it needs a marker of its own.
     ("zig left zag right with partner into a ring" for a two-place weave to
     third neighbours), and `validateFigure` reports `unknown_param` for each.
     Whether its figure editor keeps the unknown params on save was not run.
-- v41, continued (#2808): a forward and back in **any formation, in words**.
-  `forward_and_back.formation` gains the value `custom`, and the figure gains
-  `formationText` (`ParamKind.text`, default empty), which holds a `custom`
-  formation's words. The maintainer ruled (2026-12-12, recorded in the
-  description of the PR that adds it) that one `custom` choice showing a
-  free-text field, as a fraction's `other` shows its amount, replaces every
-  shape #2808 listed (lines of eight, diagonal lines, a double square, two
-  rings, a ring's size) and the `who` param it proposed: a caller types the
-  dancers ("ones") in the formation's place. The rest is the author's call,
-  with the alternative rejected:
-  - **Names.** The value is `custom`, the maintainer's word. The param is
-    `formationText` (`forwardAndBackFormationTextParam`). Rejected: `custom`,
-    which `contra_corners` and `turn_alone` already use for text of another
-    kind, and which would read `custom: custom`.
-  - **Stored only while it says something.** `formationText` is read only
-    while the formation is `custom`, and stored only while its words are not
-    blank: `applyParamChange` (and `applyFormationTextChange`, which the
-    meanwhile side editor shares) removes it when the words are blanked or
-    the formation changes, and `dropUnstatedParams` keeps `entryParams` from
-    seeding it, as `fraction`'s `amount` is kept (#2120). So a forward and
-    back in a listed formation carries no key a v40 build rejects.
-  - **Display.** The words stand where the formation's label does, through
-    the dialect's role words as custom text is (`role2s` shows "robins"):
-    "lines of eight forward & back", and "forward" alone when `goBack` is
-    false. A `custom` with no words is the bare move ("forward & back"), never
-    the word "custom". The canonical text is the same with "forward and back".
-  - **Keys.** The words join the snippet signature and the figure diff key
-    only while stated, so every figure that could be stored before v41 keeps
-    both keys and no signature version bump is owed.
-  - **Editor.** The words field shows only while the formation is `custom`,
-    labelled "formation or dancers". A `custom` formation must state words
-    before the dance saves: `unstatedRequiredParams` lists `formationText`
-    while they are missing, as it lists a pass's `who`, since with none the
-    line is the bare move, which reads back as long lines. Unlike a pass's
-    `who`, this holds back any figure, not only one entered new
-    (`unstatedParamsBlockingSave` in the app), because a figure already in the
-    dance becomes `custom` only by an edit: no import, and nothing before v41,
-    stores it without words. The words are figure text: the dance editor and
-    the compound editor show them, and Save stores them, through the same
-    dialect chokepoint as a custom figure's text, so `robins` is stored as
-    `role2s`. Crash-report redaction collects them, as it collects a custom
-    figure's text. A per-move default in Settings offers
-    neither `custom` nor the words (a default would seed a formation with no
-    words), as it offers neither `other` nor an amount. A figure of the
-    user's own may still bind `custom` from an argument; with no words bound
-    beside it, it shows as the bare move.
-  - **Reading.** Typed free text reads a shape or a group of dancers before
-    `forward & back` or `forward and back` as a `custom` formation: lines of
-    a size, diagonal lines, a double square, two rings, a ring of a size, a
-    numbered couple, a role, top and bottom couples, or `individually`. Other
-    words stay custom text (`partners rock forward and back`). A listed
-    formation typed with a digit or without its `in` (`lines of 4`, `lines at
-    sides`) is that formation. Not before `forward` alone, which ends too
-    many other lines. Dance Organiser's importer reads its sentences through
-    the same entry, so it reads them too. A typed `ring of six` is the
-    `custom` formation, while the Caller's Box's `In a ring of six` keeps
-    `inARing` with its note: two forms of one shape, the agent's call (the
-    import keeps its searchable formation; the typed line has no note to keep
-    the size in). The Caller's Box front end is in `imports.md`.
-  - Migration: none, and no rebuild. A sized ring imported before v41
-    (`inARing`, noted `ring of six`) is left as it is. **Older devices (v40)**
-    do not know `custom` or `formationText`: `validateFigure` reports
-    `invalid_param_value` and `unknown_param` for such a figure, and its line
-    reads the token humanized ("custom forward & back", the words not shown;
-    checked against the current code with an unknown token).
-    Its figure editor replaces a value it does not know with the param's
-    default when the figure is opened (read in the current code, not run on a
-    v40 build), so editing it there makes it long lines and leaves the words
-    behind, unread, as with v40's new dancer tokens. A v40 device also drops
-    a synced shorthand whose figure is such a forward and back:
-    `ShorthandMappings.decode` refuses a mapping whose figure fails
-    `validateFigure` (read in the current code), the hazard v39 avoided for
-    a long lines by never storing its pinned `formation`; a `custom` formation
-    cannot avoid it, as its words are what it says.
+  - **Also in v41: `roll_away`** (issue #2736; it joined the unreleased
+    v41 of #2705 rather than adding v42, per the rule above): a roll away
+    says whether the guiding dancer stays put, and where the rolled dancer
+    goes. The maintainer's decisions are recorded on the issue (2026-12-05),
+    with more made while it was implemented (2026-12-12, below).
+      - `halfSashay` now says whether `who`, the dancer guiding the roll,
+        sidesteps across (on) or stays put (off), and **defaults to true**
+        (decision 1). Their canonical text is unchanged, because the flag is in
+        no template.
+      - **Stored roll aways and v40 peers** (the maintainer's decision of
+        2026-12-12, in the implementing session: a one-time pass plus handling
+        for older devices). Decision 1 assumed old figures leave the flag unset,
+        but before v41 `false` was its default, and the figure editor
+        (`entryParams`) stored it on every roll away it created, as the
+        ContraDB importer did on every one it read. So `figure_codec.dart`
+        writes a v41 roll away without a half sashay with a marker,
+        `guideStaysPut: true` (`rollAwayStaysPutMarker`), which no older build
+        writes and which never reaches a figure in memory, and decodes a
+        `false` without it as the default: that is how a roll away arriving
+        from a v40 device, by Device Sync, a backup, an archive or a dance link,
+        reads as a half sashay. A one-time sweep
+        (`rollAwayPreV41HalfSashayRepairDoneKey`) rewrites the dances stored on
+        this device so, and rebuilds their derived index. The marker is a key
+        of its own, not the presence of `where` (the maintainer's decision of
+        2026-12-12, on PR review): a v40 build saves a param it does not know
+        untouched (`param_types.dart`), so a v40 user who turns the flag off on
+        a v41 roll away that states a `where` (an ordinary roll away, there)
+        sends back `where` beside a `false` that has to read as a half sashay.
+        A v41 stay-put roll away synced to a v40 device shows there as a plain
+        roll away, reports the marker (and a stated `where`) as unknown params,
+        and keeps both when saved, so it reads back on v41 as stay put. One
+        edge is left: if a v40 user ticks the flag on such a figure and then
+        unticks it, the kept marker makes it read back as stay put, which is
+        what it was.
+      - New `where` (`ParamKind.choice`: `across`, `along`, `diagonally`;
+        default `unspecified`, decision 4). It is a `choice`, not a `direction`,
+        because `diagonally` is not in `ParamVocab.directions`. The template is
+        `{who} {move} {whom} {where}`, and an unspecified `where` renders
+        nothing, so every stored figure keeps its canonical text and nothing is
+        rebuilt; a test pins that. The issue asked for an optional
+        `[{where}]`; contra templates are expanded without optional groups, and
+        the sentinel already renders empty, so the brackets were left out (the
+        implementer's call). A stated `where` reaches canonical text as its raw
+        token (`role1s roll away partners diagonally`, decision 6), so "roll
+        away along" finds it. Canonical keeps `diagonally`, not "diagonally
+        across" (the maintainer's decision of 2026-12-12: no import source
+        writes that wording). An unstated `where` is not stored
+        (`dropUnstatedParams`, and the codec drops it from any roll away that
+        keeps its half sashay), so a v40 device meets the key only on a figure
+        that states one or stays put.
+      - Display (`_displayBaseRenderers['roll_away']`): `<who> roll away <whom>
+        [<where>] with a half sashay`, or, without one, `<who> roll away <whom>
+        [<where>], <who> stay put` (decision 5's example: `larks roll away
+        partner diagonally across, larks stay put`). `diagonally` reads
+        "diagonally across". As a modifier it reads "rolling away …, larks
+        staying put". A custom wording has the slots `who`, `move`, `whom`,
+        `where`, `sashay` and `stayPut`; a saved wording without `{stayPut}`
+        gives way to the default line for a roll away without a half sashay, so
+        it cannot show one as a plain roll away.
+      - Readers: the shared reader takes `across`, `along`, `diagonally
+        [across]` as `where` and `, <who> stay put` (or `stays`, or the
+        modifier line's `staying put`) as `halfSashay: false` with that `who`;
+        a stayer that is not the roller, or is whom it rolls away, is not read
+        so. The Caller's Box reads `(W roll R, M stay put)` (or `stays put`)
+        and its three siblings as `halfSashay: false`, the stay-put role being
+        `who` (decision 3). ContraDB never produces `false` (decision 2): the adapter
+        drops a `half_sashay` of false, and the dialect reads "with a half
+        sashay" as the flag rather than a note.
+      - `compendium_rubric` reads the new default (and a `false` without the
+        stay-put marker as a half sashay, as the codec does) and `where` (which names
+        the direction of the trade, not which pair trades), and defers a
+        stay-put roll away, whose end position it does not model (the
+        implementer's call; the maintainer asked for the rubric to be updated
+        in this change).
+      - ECD migration: the `ecd_rollaway` twin is given `halfSashay: true` when
+        the contra figure leaves it unstated (ECD's own default is no), carries
+        `where`, and is declined for a stay-put roll away or a `diagonally`,
+        which ECD's figure does not describe.
+      - **Older devices (v40)** do not know `where` or the stay-put marker:
+        `validateFigure` reports `unknown_param` for a figure that holds one, and v40 displays a roll
+        away without the half-sashay or stay-put clause, as it always did.
+        (Read from the current code's validator and v40's renderer, which has
+        no roll-away display line; not run on a v40 build.)
+  - **Also in v41: a forward and back's `custom` formation** (issue #2808;
+    it joined the unreleased v41 of #2705, per the rule above): a forward
+    and back in **any formation, in words**.
+    `forward_and_back.formation` gains the value `custom`, and the figure gains
+    `formationText` (`ParamKind.text`, default empty), which holds a `custom`
+    formation's words. The maintainer ruled (2026-12-12, recorded in the
+    description of the PR that adds it) that one `custom` choice showing a
+    free-text field, as a fraction's `other` shows its amount, replaces every
+    shape #2808 listed (lines of eight, diagonal lines, a double square, two
+    rings, a ring's size) and the `who` param it proposed: a caller types the
+    dancers ("ones") in the formation's place. The rest is the author's call,
+    with the alternative rejected:
+    - **Names.** The value is `custom`, the maintainer's word. The param is
+      `formationText` (`forwardAndBackFormationTextParam`). Rejected: `custom`,
+      which `contra_corners` and `turn_alone` already use for text of another
+      kind, and which would read `custom: custom`.
+    - **Stored only while it says something.** `formationText` is read only
+      while the formation is `custom`, and stored only while its words are not
+      blank: `applyParamChange` (and `applyFormationTextChange`, which the
+      meanwhile side editor shares) removes it when the words are blanked or
+      the formation changes, and `dropUnstatedParams` keeps `entryParams` from
+      seeding it, as `fraction`'s `amount` is kept (#2120). So a forward and
+      back in a listed formation carries no key a v40 build rejects.
+    - **Display.** The words stand where the formation's label does, through
+      the dialect's role words as custom text is (`role2s` shows "robins"):
+      "lines of eight forward & back", and "forward" alone when `goBack` is
+      false. A `custom` with no words is the bare move ("forward & back"), never
+      the word "custom". The canonical text is the same with "forward and back".
+    - **Keys.** The words join the snippet signature and the figure diff key
+      only while stated, so every figure that could be stored before v41 keeps
+      both keys and no signature version bump is owed.
+    - **Editor.** The words field shows only while the formation is `custom`,
+      labelled "formation or dancers". A `custom` formation must state words
+      before the dance saves: `unstatedRequiredParams` lists `formationText`
+      while they are missing, as it lists a pass's `who`, since with none the
+      line is the bare move, which reads back as long lines. Unlike a pass's
+      `who`, this holds back any figure, not only one entered new
+      (`unstatedParamsBlockingSave` in the app), because a figure already in the
+      dance becomes `custom` only by an edit: no import, and nothing before v41,
+      stores it without words. The words are figure text: the dance editor and
+      the compound editor show them, and Save stores them, through the same
+      dialect chokepoint as a custom figure's text, so `robins` is stored as
+      `role2s`. Crash-report redaction collects them, as it collects a custom
+      figure's text. A per-move default in Settings offers
+      neither `custom` nor the words (a default would seed a formation with no
+      words), as it offers neither `other` nor an amount. A figure of the
+      user's own may still bind `custom` from an argument; with no words bound
+      beside it, it shows as the bare move.
+    - **Reading.** Typed free text reads a shape or a group of dancers before
+      `forward & back` or `forward and back` as a `custom` formation: lines of
+      a size, diagonal lines, a double square, two rings, a ring of a size, a
+      numbered couple, a role, top and bottom couples, or `individually`. Other
+      words stay custom text (`partners rock forward and back`). A listed
+      formation typed with a digit or without its `in` (`lines of 4`, `lines at
+      sides`) is that formation. Not before `forward` alone, which ends too
+      many other lines. Dance Organiser's importer reads its sentences through
+      the same entry, so it reads them too. A typed `ring of six` is the
+      `custom` formation, while the Caller's Box's `In a ring of six` keeps
+      `inARing` with its note: two forms of one shape, the agent's call (the
+      import keeps its searchable formation; the typed line has no note to keep
+      the size in). The Caller's Box front end is in `imports.md`.
+    - Migration: none, and no rebuild. A sized ring imported before v41
+      (`inARing`, noted `ring of six`) is left as it is. **Older devices (v40)**
+      do not know `custom` or `formationText`: `validateFigure` reports
+      `invalid_param_value` and `unknown_param` for such a figure, and its line
+      reads the token humanized ("custom forward & back", the words not shown;
+      checked against the current code with an unknown token).
+      Its figure editor replaces a value it does not know with the param's
+      default when the figure is opened (read in the current code, not run on a
+      v40 build), so editing it there makes it long lines and leaves the words
+      behind, unread, as with v40's new dancer tokens. A v40 device also drops
+      a synced shorthand whose figure is such a forward and back:
+      `ShorthandMappings.decode` refuses a mapping whose figure fails
+      `validateFigure` (read in the current code), the hazard v39 avoided for
+      a long lines by never storing its pinned `formation`; a `custom` formation
+      cannot avoid it, as its words are what it says.
 
 ### ECD taxonomy versions
 
@@ -2872,6 +2957,30 @@ instead, which the gate cannot see.
     of `ecd_gate` that pins nothing, with `listedAsMove`, as contra's
     `hand_cast` is. v1 had not shipped in a release tag, so it was amended in
     place rather than bumped (CONTRIBUTING.md "Versioned formats").
+- v2: adds `ecd_spiral` (#2874; ADR-006 §7.5, §9.7): the set travelling
+    single file round a ring while winding in towards the centre or out of
+    it. Params: `who`, `inOut` (`in`, `out` or `unspecified`), `direction`
+    (`clockwise`, `counterclockwise` or `unspecified`), `travel` (turns
+    round, the `rotation` kind), `destination` and `beats` (8). Display:
+    "ones spiral in clockwise 1½, to original places"; an unstated value is
+    left out. Adding spiral with direction, travel and in or out is the
+    maintainer's ruling of 11 December 2026. The parameter names and values
+    are the issue's proposal, which the maintainer approved on 12 December
+    2026 (recorded in the pull request for #2874). The display follows the
+    proposal in ECD notation, and the 8 beats, as for `orbit`, are the
+    implementer's call. The line reader reads `spiral`, and `spiral`,
+    `spiralling` or `spiraling` followed by `in` or `out`, and reads the
+    display back. A fall back after it is a figure of its own, and like a
+    circle it never takes an earlier step's subject. Purely
+    additive, as contra's v36 was: no stored figure changes, so no
+    migration and no rebuild. **Older devices (v1)** show a synced
+    `ecd_spiral` as an unknown move, its bare ID, and keep it as it is
+    (ADR-006 §5.1). Like an unknown contra move, its search text stays that
+    ID once the device updates, until something else rebuilds the index.
+    On 12 December 2026 the maintainer chose to handle this as contra does
+    when it adds a figure, and contra adds moves without a rebuild (v36). ECD
+    v1 and square v1 did add a one-time rebuild marker for this case, because
+    every move in those taxonomies was new at once.
 
 ### Square taxonomy versions
 
