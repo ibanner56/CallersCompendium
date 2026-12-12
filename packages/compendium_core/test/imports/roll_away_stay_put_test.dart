@@ -382,10 +382,10 @@ void main() {
       final back = decodeFigures(encodeFigures([modifier])).single;
       expect(back.subFigures.last.params['halfSashay'], isFalse);
       final v40 = jsonDecode(encodeFigures([modifier])) as List;
-      ((((v40.single as Map)['params'] as Map)['figures'] as List).last
-                as Map)['params']
-            as Map
-        ..remove('where');
+      (((((v40.single as Map)['params'] as Map)['figures'] as List).last
+                  as Map)['params']
+              as Map)
+          .remove('where');
       expect(hasPreV41RollAwayHalfSashay(v40), isTrue);
       expect(
         decodeFigures(
