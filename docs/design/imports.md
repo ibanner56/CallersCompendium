@@ -1653,8 +1653,11 @@ Who decided each reading:
   coordinator's proposed readings, approved for the batch). `Form long wave
   of <role> in center` reads as `form_a_long_wave` by that role. `<dancers>
   turn contra corners 1/2` is half a contra corners (taxonomy v41, #2847),
-  its trailing clause a note as on a full one; `Center people` reads as no
-  dancer, so those lines stay custom.
+  its trailing clause a note as on a full one. `Center people` reads as
+  `centers` wherever `Centers` does (#2893's acceptance criterion, the
+  implementing agent's proposal); with another dancer
+  (`Center people and right-end partner …`) the line stays custom, as
+  `centers` does not name the pair.
 - **The coordinator's calls.** `Right and left through in a triangle (…)` is
   `right_left_through` with the rest as its note; `<role> balance while
   <move>` is a meanwhile of the two when both read; a grand right and left

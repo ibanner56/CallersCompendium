@@ -801,7 +801,10 @@ bool _isSameRolePair(List<String> w, int i) =>
 /// Those are the implementing author's call, so that a figure reads back from
 /// its own displayed text. Since v40 it also reads The Caller's Box's role
 /// word before a couple number (`role2 one`, from "Woman one"), which the
-/// display never writes: the maintainer's ruling ([_singleDancers]).
+/// display never writes: the maintainer's ruling ([_singleDancers]). It
+/// reads The Caller's Box's `Center people` as `centers`, which the display
+/// never writes either: #2893's acceptance criterion, proposed by the
+/// implementing agent.
 String? _takeNamedDancerAt(List<String> w, int i) {
   final word = w[i];
   final next = i + 1 < w.length ? w[i + 1] : null;
@@ -825,6 +828,11 @@ String? _takeNamedDancerAt(List<String> w, int i) {
   }
   if (word == 'centers') {
     w.removeAt(i);
+    return 'centers';
+  }
+  // The Caller's Box's name for the same group: `Center people` (#2893).
+  if (word == 'center' && next == 'people') {
+    w.removeRange(i, i + 2);
     return 'centers';
   }
   if (_singleDancers[(word, next)] case final dancer?) {
