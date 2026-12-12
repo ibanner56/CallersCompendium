@@ -428,9 +428,18 @@ Figure? _withFigureEightStart(Figure read, int beats, {bool ending = false}) {
     var stepParams = step.params;
     final destination = stepParams['destination'];
     if (ending && i == steps.length - 2 && destination != null) {
-      if (params.containsKey('destination')) return null;
-      params['destination'] = destination;
-      stepParams = {...stepParams}..remove('destination');
+      // The destination moves with the dancers or words a `placeOf` or
+      // `custom` one names (ECD v2, #2860).
+      const moved = {
+        'destination',
+        ecdDestinationOfParam,
+        ecdDestinationTextParam,
+      };
+      if (params.keys.any(moved.contains)) return null;
+      stepParams = {...stepParams};
+      for (final k in moved) {
+        if (stepParams.containsKey(k)) params[k] = stepParams.remove(k);
+      }
     }
     final key = switch (step.move) {
       'ecd_cross' => ecdFigureEightCrossesParam,

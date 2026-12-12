@@ -504,6 +504,26 @@ void main() {
       expect(misread, isEmpty);
     });
 
+    test('a double figure eight that names who starts reads back with a '
+        'placeOf or custom destination', () {
+      for (final destination in <Map<String, Object?>>[
+        {'destination': 'placeOf', 'destinationOf': 'firstCorners'},
+        {'destination': 'custom', 'destinationText': 'the middle place'},
+      ]) {
+        final params = <String, Object?>{
+          'who': ['ones', 'twos'],
+          'double': true,
+          'crosses': 'ones',
+          'casts': 'twos',
+          ...destination,
+        };
+        final shown = _show(_fig('ecd_figure_eight', params));
+        final read = _read(shown);
+        expect(read.move, 'ecd_figure_eight', reason: shown);
+        expect(read.params, {...params, 'beats': 8}, reason: shown);
+      }
+    });
+
     test('a side and a count of places are read as before, not as a '
         'custom place', () {
       expect(

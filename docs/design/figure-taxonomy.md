@@ -2988,9 +2988,9 @@ instead, which the gate cannot see.
       lowercase, as the reader sees them. A line it
       left unread before can now be read.
     - **Keys.** `figureCanonicalKey` drops both params unless their value reads
-      them, and `figureSnippetSignature` adds them only when it does, so no key
-      of a figure stored at v1 changes: no canonical/FTS rebuild and no snippet
-      signature bump are owed. Canonical text changes only for figures with a
+      them, and `figureSnippetSignature` adds them only when it does, so
+      neither param changes the key of a figure stored at v1: they owe no
+      canonical/FTS rebuild and no snippet signature bump. Canonical text changes only for figures with a
       v2 value.
     - Migration: none. Every v1 value keeps its meaning and wording.
     - **Older devices.** An ECD v1 build doesn't know the six values or the

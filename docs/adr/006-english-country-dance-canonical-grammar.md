@@ -30,7 +30,8 @@ the four set shapes (§6.4). On 12 December 2026 the maintainer decided what
 the issue had left open: the assessment is done; a line of four takes its
 facing from `endFacing`; the names; the older per-relationship values are
 kept; and a square or Becket destination does not change the dance's
-formation (§9.7). The other §9.7 rulings are not implemented yet.
+formation (§9.7). Spiral and a double figure eight's `crosses` and `casts`
+are in v2 too; the other §9.7 rulings are not implemented yet.
 
 **Feedback is still welcome.** Outside reviewers will mostly respond after
 trying the implementation hands-on. Corrections, missing vocabulary and
