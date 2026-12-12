@@ -5,7 +5,7 @@ import 'package:drift/drift.dart';
 import '../../dialect/canonicalize.dart';
 import '../../dialect/dialect.dart';
 import '../../dialect/renderer.dart';
-import '../../imports/roll_away_relationships.dart';
+import '../../taxonomy/roll_away_relationships.dart';
 import '../../model/custom_field.dart';
 import '../../model/dance.dart';
 import '../../model/dance_link.dart';
@@ -428,8 +428,7 @@ class DanceRepository {
   }
 
   Figure _repairCallersBoxStayPutRollAway(Figure figure) {
-    if (figure.move != 'roll_away' ||
-        figure.params.containsKey('halfSashay')) {
+    if (figure.move != 'roll_away' || figure.params.containsKey('halfSashay')) {
       return figure;
     }
     final stayer = _callersBoxStayPutRole(figure.note);

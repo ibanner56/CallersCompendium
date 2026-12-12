@@ -6,7 +6,7 @@ import '../taxonomy/param_types.dart';
 import '../taxonomy/taxonomy.dart';
 import '../validation/validation.dart';
 import 'figure_text_scrub.dart';
-import 'roll_away_relationships.dart';
+import '../taxonomy/roll_away_relationships.dart';
 import 'structured_draft.dart';
 
 /// Upper bound on a COMBINED [Figure.note] built by [combineFigureNotes].
