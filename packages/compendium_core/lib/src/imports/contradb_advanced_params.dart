@@ -268,6 +268,16 @@ final _swingPrefix = _strings(const {
 });
 final _heyLength = _strings(const {'full': 'full', 'half': 'half'});
 
+/// A star promenade's center: ContraDB's `chooser_pair` only.
+final _starPromenadeCenter = _strings(const {
+  'role1s': 'gentlespoons',
+  'role2s': 'ladles',
+  'ones': 'ones',
+  'twos': 'twos',
+  'firstCorners': 'first corners',
+  'secondCorners': 'second corners',
+});
+
 /// `figure 8`'s `where`: `above` is stored both as `''` (silent) and as
 /// `above` (printed), and the importer reads both as `above`.
 Object? _figure8Where(Object? v) => switch (v) {
@@ -728,6 +738,18 @@ final Map<String, List<_Alt>> _alts = {
       'hand': const _P(0, _hand),
       'places': const _P(1, _places),
       'grip': _P(2, _grip),
+      'beats': _beatsPos(3),
+    }),
+  ],
+  // Taxonomy v41 (#2789): ContraDB's `who` and `hand` are the dancers in the
+  // center and their hand, which the importer stores as `center` and
+  // `centerHand`. Our `who` (whom the dancers pick up) has no ContraDB
+  // counterpart, so a leaf that sets it is reported as ignored.
+  'star_promenade': [
+    _Alt('star promenade', {
+      'center': _P(0, _starPromenadeCenter),
+      'centerHand': const _P(1, _hand),
+      'travel': const _P(2, _rotation),
       'beats': _beatsPos(3),
     }),
   ],

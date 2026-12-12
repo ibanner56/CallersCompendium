@@ -41,6 +41,11 @@ void main() {
         ..remove(forwardAndBackFormationTextParam)
         // A roll away's where, stored only while stated (v41, #2736).
         ..removeWhere((k, _) => id == 'roll_away' && k == 'where')
+        // A star promenade's center params, stored only while stated (v41).
+        ..removeWhere(
+          (k, _) =>
+              id == 'star_promenade' && starPromenadeCenterParams.contains(k),
+        )
         // Stored only while half (v41, #2847). Scoped to the move: a figure
         // 8's and a poussette's `fraction` is seeded like any other param.
         ..removeWhere(

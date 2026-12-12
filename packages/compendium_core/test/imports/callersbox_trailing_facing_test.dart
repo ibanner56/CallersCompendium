@@ -171,6 +171,18 @@ void main() {
       expect(n2.move, 'gate');
       expect(n2.params['endFacing'], anyOf(isNull, ParamVocab.unspecified));
       expect(n2.note, contains('face N2'));
+      // Not corpus wording. A gate's `in` is shown (` to face in`), and
+      // `across` is `in` as for the swing (agent's call, after the
+      // maintainer's ruling on the swing).
+      for (final line in const [
+        'Partner gate clockwise 1/2; face in',
+        'Partner gate clockwise 1/2; face across',
+      ]) {
+        final f = _one(line, 4);
+        expect(f.move, 'gate', reason: line);
+        expect(f.params['endFacing'], 'in', reason: line);
+        expect(f.note, isNull, reason: line);
+      }
     });
 
     test('dance 18756: a courtesy turn holds a dancer', () {

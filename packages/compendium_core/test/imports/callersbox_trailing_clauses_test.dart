@@ -116,8 +116,8 @@ void main() {
     }
 
     test('half a contra corners keeps its trailing clause as a note', () {
-      // Dance 11753 writes it after `Center people`, which reads as no dancer
-      // (below); `Ones` is not corpus wording on this line.
+      // Dance 11753 writes it after `Center people` (below); `Ones` is not
+      // corpus wording on this line.
       final f = _one('Ones turn contra corners 1/2; return to place');
       expect(f.move, 'contra_corners');
       expect(f.params[contraCornersFractionParam], 'half');
@@ -166,10 +166,42 @@ void main() {
       _expectCustom('Ones turn contra corners 1/4');
     });
 
-    test('"Center people" still reads as no dancer', () {
-      // Dance 11753. `Center people` is read on no move yet: the line waits
-      // for that, not for the fraction.
-      _expectCustom('Center people turn contra corners 1/2; return to place');
+    test('"Center people" turn half a contra corners (#2893)', () {
+      // Dance 11753.
+      final f = _one('Center people turn contra corners 1/2; return to place');
+      expect(f.move, 'contra_corners');
+      expect(f.params['who'], 'centers');
+      expect(f.params[contraCornersFractionParam], 'half');
+      expect(f.note, 'return to place');
+      expect(f.beats, 8);
+    });
+  });
+
+  group('"Center people" is the centers (#2893)', () {
+    // The Caller's Box writes `Center people` where the display writes
+    // `centers`, the centre dancers as a group; the issue's acceptance
+    // criterion is that it reads wherever `Centers` does.
+    // Each with the dance's own count.
+    for (final (id, line, beats, move) in const [
+      ('9860', 'Center people swing; return to place', 8, 'swing'),
+      ('12198', 'Center people allemande right 1 & 1/2', 8, 'allemande'),
+      ('12198', 'Center people pass right', 2, 'pass_by'),
+      ('17957', 'Center people balance (RH)', 4, 'balance'),
+      ('6570', 'Center people do-si-do', 8, 'do_si_do'),
+    ]) {
+      test('dance $id: "$line"', () {
+        final f = _one(line, beats);
+        expect(f.move, move);
+        expect(f.params['who'], 'centers');
+        expect(contraTaxonomy.validateFigure(f), isEmpty);
+      });
+    }
+
+    test('with another dancer, the line stays custom', () {
+      // Dances 12196 and 3585. The pair is a centre dancer with one end, which
+      // `centers` does not name, so the end is not dropped from the figure.
+      _expectCustom('Center people and right-end partner swing');
+      _expectCustom('Center people and left-diagonal neighbor balance');
     });
   });
 

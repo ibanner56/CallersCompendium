@@ -519,11 +519,16 @@ void main() {
       },
     );
 
-    test('a star promenade center note still fires (#843 Part A)', () async {
-      final f = await _importTcbLine('(4) Neighbor star promenade 1/2 (WR)');
-      expect(f.move, 'star_promenade');
-      expect(f.params['who'], 'neighbors');
-      expect(f.note, 'role2s by the right in the center');
-    });
+    test(
+      'a star promenade center cell still fires (#843 Part A, v41 #2789)',
+      () async {
+        final f = await _importTcbLine('(4) Neighbor star promenade 1/2 (WR)');
+        expect(f.move, 'star_promenade');
+        expect(f.params['who'], 'neighbors');
+        expect(f.params['center'], 'role2s');
+        expect(f.params['centerHand'], 'right');
+        expect(f.note, isNull);
+      },
+    );
   });
 }
