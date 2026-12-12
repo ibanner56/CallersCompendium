@@ -5,6 +5,7 @@ import 'package:compendium_app/src/data/archive_intake_service.dart';
 import 'package:compendium_app/src/data/dance_link_intake.dart';
 import 'package:compendium_app/src/export/dance_code.dart';
 import 'package:compendium_core/compendium_core.dart';
+import 'package:compendium_core/testing.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../support/dance_links.dart';
@@ -59,7 +60,7 @@ void main() {
     test('a half contra corners comes back as it went (v41, #2847)', () async {
       // A move param the frozen v2 dictionary predates: it compresses as
       // plain text and reads back exactly, and intake still accepts it.
-      final figure = Figure(
+      final figure = testFigure(
         move: 'contra_corners',
         params: const {
           'who': 'ones',

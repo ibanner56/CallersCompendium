@@ -2706,12 +2706,21 @@ _Match? _giveAndTake(List<String> w) {
 /// turn contra corners 1/2`, 8 beats. It is the only fraction the Caller's
 /// Box writes on one, and the only one the move holds besides full, so any
 /// other amount leaves a token and the line custom.
+///
+/// The app's own display of a half one, `ones contra corners halfway`, reads
+/// back too (#2121's round trip): a trailing `halfway` is half, and with it
+/// the `turn` is not needed, as the display does not write one. Without
+/// `halfway` the `turn` is still required. ContraDB's front end reads a
+/// `<who> contra corners` line first, as a full one with any tail its note,
+/// so a ContraDB import never reaches this and never sets the fraction.
 _Match? _contraCorners(List<String> w) {
   final who = _takeLeadingDancer(w);
   if (who == null) return null; // couple must be stated and lead
-  if (!_consumePhrase(w, ['turn'])) return null; // identifying "turn" keyword
+  final turn = _consumePhrase(w, ['turn']); // identifying "turn" keyword
   if (!_consumePhrase(w, ['contra', 'corners'])) return null;
-  final half = _consumePhrase(w, ['1/2']);
+  final halfway = _consumePhrase(w, ['halfway']);
+  if (!turn && !halfway) return null;
+  final half = halfway || _consumePhrase(w, ['1/2']);
   _dropFiller(w);
   if (w.isNotEmpty) return null;
   return _Match('contra_corners', {

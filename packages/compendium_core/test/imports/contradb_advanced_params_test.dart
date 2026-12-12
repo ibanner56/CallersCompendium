@@ -171,7 +171,8 @@ void main() {
         'balance': ['hand'],
         'butterfly_whirl': ['direction', 'who'],
         'circle': ['singleFile'],
-        'contra_corners': ['custom'],
+        // ContraDB's contra corners has no fraction (taxonomy v41, #2847).
+        'contra_corners': ['custom', 'fraction'],
         // ContraDB's half_or_full stops at full, so an amount past it has
         // no ContraDB value (#2120); it has no double figure 8 either.
         'figure_8': ['amount', 'double', 'lead'],

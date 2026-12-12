@@ -1501,6 +1501,37 @@ void main() {
       expect(side.params.containsKey('amount'), isFalse);
     });
 
+    testWidgets(
+      'a meanwhile side keeps a contra corners full by no key (v41)',
+      (tester) async {
+        // A full contra corners stores no `fraction` (#2847), on a side as at
+        // the top level, so a v40 peer meets no key it rejects.
+        final drafts = <FigureDraft>[
+          FigureDraft(
+            meanwhileSides: [
+              FigureDraft(
+                move: 'contra_corners',
+                params: {'who': 'ones', 'beats': 16},
+              ),
+              FigureDraft(
+                move: 'swing',
+                params: {'beats': 8, 'who': 'partners'},
+              ),
+            ],
+          )..params['beats'] = 16,
+        ];
+        await _pump(tester, drafts);
+        await _openFigure(tester, 0);
+        final side = drafts.single.meanwhileSides!.first;
+
+        await _selectDropdownOption(tester, 'figure-0-side-0-fraction', 'half');
+        expect(side.params['fraction'], 'half');
+
+        await _selectDropdownOption(tester, 'figure-0-side-0-fraction', 'full');
+        expect(side.params.containsKey('fraction'), isFalse);
+      },
+    );
+
     testWidgets('a saved other default is not applied to a new figure', (
       tester,
     ) async {

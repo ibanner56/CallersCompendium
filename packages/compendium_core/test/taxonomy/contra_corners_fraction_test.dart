@@ -181,6 +181,37 @@ void main() {
     });
   });
 
+  group('reading text', () {
+    test('the display of a half one reads back as half', () {
+      final read = parseFreeTextFigureEntry(
+        'ones contra corners halfway',
+        dialect: larks,
+      );
+      expect(read, hasLength(1));
+      expect(read.single.move, 'contra_corners');
+      expect(read.single.params[contraCornersFractionParam], 'half');
+      expect(read.single.note, isNull);
+    });
+
+    test('a ContraDB line never sets the fraction', () {
+      // ContraDB's contra corners has no fraction: a tail is its note, even
+      // one that spells the display's word.
+      final f = parseFigureLine(
+        'ones contra corners halfway',
+        beats: 16,
+        frontEnd: contraDbHtmlFigureFrontEnd,
+      )!;
+      expect(f.move, 'contra_corners');
+      expect(f.params, isNot(contains(contraCornersFractionParam)));
+      expect(f.note, 'halfway');
+    });
+
+    test('without "halfway" the shared grammar still needs "turn"', () {
+      final f = parseFigureLine('ones contra corners', beats: 16);
+      expect(f!.isCustom, isTrue);
+    });
+  });
+
   group('ECD migration', () {
     test('a full contra corners becomes its ECD twin, as before', () {
       expect(
