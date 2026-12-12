@@ -4,6 +4,8 @@ import '../dialect/role_canonicalizer.dart';
 import '../dialect/substitution.dart';
 import '../model/enums.dart';
 import '../model/figure.dart' show customMoveId;
+import '../taxonomy/param_types.dart' show ParamKind;
+import '../taxonomy/unset_flag.dart';
 import '../taxonomy/taxonomy.dart';
 import '../taxonomy/taxonomy_registry.dart' show danceFormMovePrefixes;
 import '../taxonomy/user_figure_use.dart';
@@ -1257,7 +1259,17 @@ class FilterCompiler {
       if (!_paramKeyPattern.hasMatch(key)) {
         throw ArgumentError.value(key, 'params key', 'illegal JSON path key');
       }
-      parts.add("json_extract($alias.params_json, '\$.$key') = ?");
+      final extract = "json_extract($alias.params_json, '\$.$key')";
+      final absent = _flagDefault(leaf.move, key);
+      if (absent == null) {
+        parts.add('$extract = ?');
+      } else {
+        // A figure that leaves a flag out means its default, and the index
+        // stores only what a figure states, so an absent flag reads as the
+        // default (#2736: `roll_away.halfSashay` defaults to true).
+        parts.add('COALESCE($extract, ?) = ?');
+        binds.add(absent);
+      }
       binds.add(_paramBind(key, leaf.params[key]));
     }
     if (leaf.section != null) {
@@ -1265,6 +1277,22 @@ class FilterCompiler {
       binds.add(leaf.section);
     }
     return parts.length == 1 ? parts.first : '(${parts.join(' AND ')})';
+  }
+
+  /// What a figure of [move] means by leaving the flag [key] out
+  /// ([unsetFlagReading]), bound as `json_extract` reads a bool (1/0); null
+  /// when [key] is not a [ParamKind.flag] of [move] or there is no taxonomy.
+  ///
+  /// Only flags: a flag left out reads as one fixed value, whereas a figure
+  /// can mean something else by leaving another kind of param out (a chain's
+  /// hand follows its `who`, and `beats` is derived from other params), so a
+  /// stored row without the key is matched only for a flag.
+  int? _flagDefault(String move, String key) {
+    final t = taxonomy;
+    if (t == null) return null;
+    final value = unsetFlagReading(t, _canonicalizeMove(move), key);
+    if (value == null) return null;
+    return value ? 1 : 0;
   }
 
   /// Canonicalizes a move name via the active dialect's (reversed) move

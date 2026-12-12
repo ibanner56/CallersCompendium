@@ -974,6 +974,7 @@ class CompendiumRepositories {
     chainHandBackfillDoneKey: null,
     callersBoxRollAwayRoleRepairDoneKey: null,
     rollAwayPreV41HalfSashayRepairDoneKey: null,
+    callersBoxRollAwayStayPutRepairDoneKey: null,
     shareableTextNormalisationScopeKey: _normalisationScope,
     normalisationDerivedIndexRepairDoneKey: null,
     customFieldIndexRepairDoneKey: null,
@@ -1119,6 +1120,12 @@ class CompendiumRepositories {
         onProgress: onDerivedRebuildProgress,
       );
       rebuiltThisCall = await _repairRollAwayPreV41HalfSashayIfNeeded(
+        alreadyRebuilt: rebuiltThisCall,
+        onProgress: onDerivedRebuildProgress,
+      );
+      // After the half-sashay sweep, which leaves these figures alone (they
+      // store no flag): this one sets `false` with the stay-put marker.
+      rebuiltThisCall = await _repairCallersBoxStayPutRollAwayIfNeeded(
         alreadyRebuilt: rebuiltThisCall,
         onProgress: onDerivedRebuildProgress,
       );
@@ -2856,23 +2863,70 @@ class CompendiumRepositories {
   /// was previously retained only as a note (#1192). The source provenance is
   /// part of the predicate because raw CallersBox payloads were removed in
   /// schema v21 and an identical figure may have been authored elsewhere.
+  /// See [_repairCallersBoxFiguresIfNeeded] for how the rewrite and rebuild
+  /// commit.
+  Future<bool> _repairCallersBoxRollAwayIfNeeded({
+    required bool alreadyRebuilt,
+    DerivedRebuildProgressCallback? onProgress,
+  }) async {
+    final rebuilt = await _repairCallersBoxFiguresIfNeeded(
+      doneKey: callersBoxRollAwayRoleRepairDoneKey,
+      repair: dances.repairLegacyCallersBoxRollAwayFiguresPublic,
+      alreadyRebuilt: alreadyRebuilt,
+      onProgress: onProgress,
+    );
+    if (rebuilt == null) return alreadyRebuilt;
+    await _writeSweepMarker(callersBoxRollAwayRoleRepairDoneKey, '"done"');
+    return rebuilt;
+  }
+
+  /// Gives the role that stays put to `who`, and `halfSashay: false`, on every
+  /// Caller's Box `roll_away` imported before contra taxonomy v41 from a
+  /// `(W roll R, M stay put)` line (#2736; see
+  /// [callersBoxRollAwayStayPutRepairDoneKey]), so it reads as a fresh import
+  /// does rather than as v41's default half sashay. Provenance-scoped, like
+  /// [_repairCallersBoxRollAwayIfNeeded], because the note it reads could be
+  /// written by hand on a figure from anywhere else.
+  Future<bool> _repairCallersBoxStayPutRollAwayIfNeeded({
+    required bool alreadyRebuilt,
+    DerivedRebuildProgressCallback? onProgress,
+  }) async {
+    final rebuilt = await _repairCallersBoxFiguresIfNeeded(
+      doneKey: callersBoxRollAwayStayPutRepairDoneKey,
+      repair: dances.repairCallersBoxStayPutRollAwayFiguresPublic,
+      alreadyRebuilt: alreadyRebuilt,
+      onProgress: onProgress,
+    );
+    if (rebuilt == null) return alreadyRebuilt;
+    await _writeSweepMarker(callersBoxRollAwayStayPutRepairDoneKey, '"done"');
+    return rebuilt;
+  }
+
+  /// Runs [repair] over the figures of every dance with Caller's Box
+  /// provenance, rewriting each dance it changes, unless [doneKey] is already
+  /// written; returns null then, and otherwise whether a derived rebuild has
+  /// run (this call's, or [alreadyRebuilt]). The caller writes [doneKey]
+  /// itself, after this returns, so each marker is written where its own
+  /// constant is named.
   ///
   /// Row rewrites and the durable derived-rebuild marker are committed
   /// together. If the rebuild fails after that transaction, the next startup
   /// rebuilds from the already-repaired source rows before this sweep retries;
   /// this closes the gap where an idempotent rescan would otherwise find no
   /// rewrites and incorrectly skip the rebuild.
-  Future<bool> _repairCallersBoxRollAwayIfNeeded({
+  Future<bool?> _repairCallersBoxFiguresIfNeeded({
+    required String doneKey,
+    required List<Figure> Function(List<Figure>) repair,
     required bool alreadyRebuilt,
     DerivedRebuildProgressCallback? onProgress,
   }) async {
     final done = await db
         .customSelect(
           'SELECT 1 FROM settings WHERE key = ? AND deleted_at IS NULL',
-          variables: [Variable.withString(callersBoxRollAwayRoleRepairDoneKey)],
+          variables: [Variable.withString(doneKey)],
         )
         .get();
-    if (done.isNotEmpty) return alreadyRebuilt;
+    if (done.isNotEmpty) return null;
 
     final legacyRows = await db
         .customSelect(
@@ -2891,9 +2945,7 @@ class CompendiumRepositories {
         final figures = _decodeSweepFigures(row.read<String>('figures_json'));
         // Skipped, not rewritten: the stored bytes stay exactly as they are.
         if (figures == null) continue;
-        final repaired = dances.repairLegacyCallersBoxRollAwayFiguresPublic(
-          figures,
-        );
+        final repaired = repair(figures);
         if (identical(repaired, figures)) continue;
         rewroteAny = true;
         // Rewrite only figures_json; the bulk rebuild below refreshes all
@@ -2927,7 +2979,6 @@ class CompendiumRepositories {
       );
     }
 
-    await _writeSweepMarker(callersBoxRollAwayRoleRepairDoneKey, '"done"');
     return alreadyRebuilt || rewroteAny;
   }
 

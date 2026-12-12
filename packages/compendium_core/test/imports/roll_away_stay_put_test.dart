@@ -522,5 +522,57 @@ void main() {
       expect(await dances.searchText('roll away along'), ['a']);
       expect(await dances.searchText('roll away diagonally'), isEmpty);
     });
+
+    test(
+      'a half sashay search finds a roll away that leaves the flag out',
+      () async {
+        // The index stores only what a figure states; a roll away that leaves
+        // `halfSashay` out means the default, a half sashay.
+        await dances.create(dance('a', const {}));
+        await dances.create(dance('bb', {'halfSashay': true}));
+        await dances.create(dance('ccc', {'halfSashay': false}));
+        Future<List<String>> find(bool flag) async => (await dances.search(
+          FigureFilter(FigureLeaf('roll_away', params: {'halfSashay': flag})),
+        ))..sort();
+        expect(await find(true), ['a', 'bb']);
+        expect(await find(false), ['ccc']);
+        expect(
+          await dances.search(
+            FigureFilter(
+              FigureNot(FigureLeaf('roll_away', params: {'halfSashay': true})),
+            ),
+          ),
+          ['ccc'],
+        );
+      },
+    );
+
+    test('an unset flag searches as the line reads it', () async {
+      // A box circulate shows "balance &" while its balance is unset (a
+      // ratified exception to the flag's false default), so a search for a
+      // balanced one finds it.
+      Dance box(String id, Map<String, Object?> params) => Dance(
+        id: id,
+        title: 'Dance ${id.length}',
+        formation: const Formation(FormationShape.dupleImproper),
+        figures: [testFigure(move: 'box_circulate', params: params)],
+        createdAt: DateTime.utc(2026, 1, 1),
+        updatedAt: DateTime.utc(2026, 1, 1),
+      );
+      await dances.create(box('a', const {'beats': 8}));
+      await dances.create(box('bb', const {'balance': false, 'beats': 4}));
+      Future<List<String>> find(bool flag) => dances.search(
+        FigureFilter(FigureLeaf('box_circulate', params: {'balance': flag})),
+      );
+      expect(await find(true), ['a']);
+      expect(await find(false), ['bb']);
+      expect(
+        renderer.renderSummary(
+          testFigure(move: 'box_circulate', params: const {'beats': 8}),
+          larks,
+        ),
+        startsWith('balance'),
+      );
+    });
   });
 }
