@@ -138,7 +138,7 @@ String figureCanonicalKey(Figure figure, Taxonomy taxonomy) {
   // leaves out the `role1s` default, and since taxonomy v41 (#2789, the
   // maintainer's ruling 2c) a line with no subject reads back as `who:
   // unspecified`. So no `who` (a line stored before v41), `role1s` (the
-  // editor's default) and `unspecified` (the same line read now) key alike,
+  // editor's default, or larks stated in words) and `unspecified` (the same line read now) key alike,
   // and a dance stored before keeps matching a copy read now from a second
   // source. The author's call; rejected: keying only a missing `who` this
   // way, which kept an editor-entered figure apart from its own display read

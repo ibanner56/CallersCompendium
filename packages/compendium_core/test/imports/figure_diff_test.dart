@@ -38,8 +38,10 @@ void main() {
     // keying only a missing `who` as unspecified, which kept an editor-entered
     // `role1s` figure, displayed as the same subjectless line, apart from it.
     test('a star promenade keys its pick-up as the display shows it', () {
-      Figure star(Map<String, Object?> params) =>
-          Figure(move: 'star_promenade', params: {'travel': 0.5, ...params});
+      Figure star(Map<String, Object?> params) => testFigure(
+        move: 'star_promenade',
+        params: {'travel': 0.5, ...params},
+      );
       final readNow = figureCanonicalKey(star({'who': 'unspecified'}), tax);
       expect(figureCanonicalKey(star({}), tax), readNow);
       expect(figureCanonicalKey(star({'who': 'role1s'}), tax), readNow);

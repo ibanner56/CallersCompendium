@@ -293,7 +293,7 @@ void main() {
           // the same whoever steps in front, so its default cannot mislead.
           if (id == 'mad_robin.who') continue;
           // A star promenade's pick-up places no one at a half or whole turn
-          // (the default travel), and is deferred at a quarter (tested below).
+          // (the default travel), and is deferred at an odd quarter (tested below).
           if (id == 'star_promenade.who') continue;
           // A bare "form long wave" (v40) reads as before v40, when it stated
           // no `who`: the role1s default (agent's call, `dance_json.dart`).

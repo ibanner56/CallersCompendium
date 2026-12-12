@@ -2802,8 +2802,9 @@ If the amended change needs that pass to re-run, it needs a marker of its own.
       variation (the author's call; rejected: keying only a missing `who` so,
       which kept an editor-entered figure apart from its own display read
       back). Search's canonical text and the walkthrough snippet signature
-      still read a missing `who` as `role1s`. A Caller's Box revolving door carries its star promenade
-      child's pick-up into `whom` only when it is stated.
+      still read a missing `who` as `role1s`. A Caller's Box revolving door
+      carries its star promenade child's pick-up into `whom` only when it is
+      stated.
     - **ContraDB** maps `who`+`hand` to `center`+`centerHand` and writes `who:
       unspecified` explicitly; `who`'s `role1s` default stays, and `who` admits
       the sentinel. A value the mapping cannot express (a center outside
