@@ -267,7 +267,9 @@ class Taxonomy {
   /// Removes the params a figure keeps only while they are stated, from
   /// [params] in place: a fraction's `amount` (#2120) unless an `other`
   /// fraction states it, a figure 8's `double` unless it is true, a Rory
-  /// O'More's `twoPlaces` (v40) unless it names dancers, and a balance's
+  /// O'More's `twoPlaces` (v40) unless it names dancers, a roll away's
+  /// `where` (v41) unless it is stated (the figure codec writes it back on a
+  /// roll away whose guiding dancer stays put, #2736), and a balance's
   /// unstated shape (v41, [_dropUnstatedBalanceParams]). None is an entry
   /// default, so a figure that states none stores no such key, and a peer on
   /// an older taxonomy (whose `validateFigure` rejects a param it does not
@@ -284,6 +286,9 @@ class Taxonomy {
     if (moveId == 'rory_o_more' &&
         params[roryTwoPlacesParam] == ParamVocab.unspecified) {
       params.remove(roryTwoPlacesParam);
+    }
+    if (moveId == 'roll_away' && params['where'] == ParamVocab.unspecified) {
+      params.remove('where');
     }
     final balance = resolve(moveId)?.id;
     if (balance == 'balance' || balance == 'ecd_balance') {

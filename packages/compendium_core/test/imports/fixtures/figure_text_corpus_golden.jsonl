@@ -1292,7 +1292,7 @@
 {"in":"Neighbor roll away (W roll R, M roll L)","fanOut":"[{\"schemaVersion\":1,\"move\":\"roll_away\",\"params\":{\"whom\":\"neighbors\"},\"note\":\"role2s roll right, role1s roll left\",\"assumedSubject\":true}]"}
 {"in":"Neighbor roll away (W spin R, M side-step L)","fanOut":"[{\"schemaVersion\":1,\"move\":\"roll_away\",\"params\":{\"whom\":\"neighbors\"},\"note\":\"role2s spin right, role1s side-step left\",\"assumedSubject\":true}]"}
 {"in":"canonical \"role1s roll away neighbors with a half sashay along\"","fanOut":"[{\"schemaVersion\":1,\"move\":\"custom\",\"params\":{\"text\":\"canonical \\\"role1s roll away neighbors with a half sashay along\\\"\"},\"customOrigin\":\"importGap\"}]"}
-{"in":"role1s roll away neighbors with a half sashay along","fanOut":"[{\"schemaVersion\":1,\"move\":\"roll_away\",\"params\":{\"who\":\"role1s\",\"whom\":\"neighbors\",\"halfSashay\":true}}]"}
+{"in":"role1s roll away neighbors with a half sashay along","fanOut":"[{\"schemaVersion\":1,\"move\":\"roll_away\",\"params\":{\"who\":\"role1s\",\"whom\":\"neighbors\",\"where\":\"along\",\"halfSashay\":true}}]"}
 {"in":"halfSashay","fanOut":"[{\"schemaVersion\":1,\"move\":\"custom\",\"params\":{\"text\":\"halfSashay\"},\"customOrigin\":\"importGap\"}]"}
 {"in":"bare \"roll away\" defaults who and flags assumedSubject","fanOut":"[{\"schemaVersion\":1,\"move\":\"custom\",\"params\":{\"text\":\"bare \\\"roll away\\\" defaults who and flags assumedSubject\"},\"customOrigin\":\"importGap\"}]"}
 {"in":"trade → pass_by","fanOut":"[{\"schemaVersion\":1,\"move\":\"custom\",\"params\":{\"text\":\"trade → pass_by\"},\"customOrigin\":\"importGap\"}]"}
@@ -5062,8 +5062,8 @@
 {"in":"Marshmallows in Flight","fanOut":"[{\"schemaVersion\":1,\"move\":\"custom\",\"params\":{\"text\":\"Marshmallows in Flight\"},\"customOrigin\":\"importGap\"}]"}
 {"in":"by: Rich Goss","fanOut":"[{\"schemaVersion\":1,\"move\":\"custom\",\"params\":{\"text\":\"by: Rich Goss\"},\"customOrigin\":\"importGap\"}]"}
 {"in":"introduces moves: balance the ring , roll away , give & take , California twirl","fanOut":"[{\"schemaVersion\":1,\"move\":\"custom\",\"params\":{\"text\":\"introduces moves: balance the ring , roll away , give & take , California twirl\"},\"customOrigin\":\"importGap\"}]"}
-{"in":"gentlespoons roll away neighbors with a half sashay along","scrub":"role1s roll away neighbors with a half sashay along","fanOut":"[{\"schemaVersion\":1,\"move\":\"roll_away\",\"params\":{\"who\":\"role1s\",\"whom\":\"neighbors\",\"halfSashay\":true}}]"}
-{"in":"gentlespoons roll away partners with a half sashay across","scrub":"role1s roll away partners with a half sashay across","fanOut":"[{\"schemaVersion\":1,\"move\":\"roll_away\",\"params\":{\"who\":\"role1s\",\"whom\":\"partners\",\"halfSashay\":true}}]"}
+{"in":"gentlespoons roll away neighbors with a half sashay along","scrub":"role1s roll away neighbors with a half sashay along","fanOut":"[{\"schemaVersion\":1,\"move\":\"roll_away\",\"params\":{\"who\":\"role1s\",\"whom\":\"neighbors\",\"where\":\"along\",\"halfSashay\":true}}]"}
+{"in":"gentlespoons roll away partners with a half sashay across","scrub":"role1s roll away partners with a half sashay across","fanOut":"[{\"schemaVersion\":1,\"move\":\"roll_away\",\"params\":{\"who\":\"role1s\",\"whom\":\"partners\",\"where\":\"across\",\"halfSashay\":true}}]"}
 {"in":"gentlespoons give & take partners","scrub":"role1s give & take partners","fanOut":"[{\"schemaVersion\":1,\"move\":\"give_and_take\",\"params\":{\"who\":\"role1s\",\"give\":true,\"whom\":\"partners\"}}]"}
 {"in":"partners California twirl ⁋","fanOut":"[{\"schemaVersion\":1,\"move\":\"california_twirl\",\"params\":{\"who\":\"partners\"},\"note\":\"⁋\"}]"}
 {"in":"Hey in the Barn","fanOut":"[{\"schemaVersion\":1,\"move\":\"custom\",\"params\":{\"text\":\"Hey in the Barn\"},\"customOrigin\":\"importGap\"}]"}

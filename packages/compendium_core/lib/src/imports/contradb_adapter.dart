@@ -845,6 +845,16 @@ Object? _direction(Object? raw) {
 Object? Function(Object?) _flag() =>
     (raw) => _asFlag(raw);
 
+/// roll_away's `half_sashay`: true stores true; false stores nothing (an
+/// empty [_ParamGroup], so no "did not convert" issue is raised), leaving the
+/// default half sashay (#2736, decision 2). An unreadable value is null, as
+/// [_flag]'s is.
+Object? _halfSashayFlag(Object? raw) => switch (_asFlag(raw)) {
+  true => true,
+  false => const _ParamGroup({}),
+  null => null,
+};
+
 Object? Function(Object?) _beatsConv() =>
     (raw) => _asBeats(raw);
 
@@ -981,7 +991,11 @@ final Map<String, _MoveMap> _moveMappings = {
   'roll away': _MoveMap('roll_away', [
     _PosParam('who', _dancers),
     _PosParam('whom', _dancers),
-    _PosParam('halfSashay', _flag()),
+    // ContraDB's `half_sashay` defaults to false and is almost never set,
+    // so it is not read as meaning the guiding dancer stays put: a false
+    // stores nothing and the roll away keeps the taxonomy's default, a half
+    // sashay (maintainer decision 2 on #2736).
+    _PosParam('halfSashay', _halfSashayFlag),
     _PosParam('beats', _beatsConv()),
   ]),
   'butterfly whirl': _MoveMap('butterfly_whirl', [

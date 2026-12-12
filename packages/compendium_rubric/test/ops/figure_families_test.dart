@@ -278,8 +278,10 @@ void main() {
       expectLands(const RollAway(whom: WhoSet.neighbors), rowSwap);
     });
 
-    test('a half sashay lands where a plain roll away does', () {
-      expectLands(const RollAway(halfSashay: true), columnSwap);
+    test('a stated where lands where an unstated one does', () {
+      // Taxonomy v41 (#2736): `where` names the direction of the trade, not
+      // which pair trades.
+      expectLands(const RollAway(where: 'diagonally'), columnSwap);
     });
   });
 

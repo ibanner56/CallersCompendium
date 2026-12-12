@@ -1080,6 +1080,11 @@ final List<_VerbPhrase> _verbPhrases = [
   _v('go below', 'cast', {'where': 'down', 'placeCount': 1}),
   _v('galop', 'galop'),
   _v('gallop', 'galop'),
+  _v('spiral', 'spiral'),
+  // `spiral in`, `spiralling out`: winding towards the centre or out of it.
+  for (final verb in const ['spiral', 'spiralling', 'spiraling'])
+    for (final way in const ['in', 'out'])
+      _v('$verb $way', 'spiral', {'inOut': way}),
   _v('chevron', 'chevron'),
   _v('pothooks', 'chevron'),
 ]..sort((a, b) => b.words.length.compareTo(a.words.length));
@@ -1409,6 +1414,16 @@ final Map<String, _MoveRule> _rules = {
     (b, c) => _params({
       'who': _whoOf(b, objectIsWho: false),
       'whom': _whom(b, const {'around'}),
+      'direction': b.take<String>('spin'),
+      'travel': _travel(b),
+      'destination': _dest(b),
+    }),
+  ),
+  'spiral': _MoveRule(
+    'ecd_spiral',
+    (b, c) => _params({
+      'who': _whoOf(b, objectIsWho: false),
+      'inOut': b.take<String>('inOut'),
       'direction': b.take<String>('spin'),
       'travel': _travel(b),
       'destination': _dest(b),
@@ -3009,6 +3024,8 @@ const Set<String> _ringMoves = {
   'ecd_hey_for_four',
   'ecd_hey_for_six',
   'ecd_mirror_hey',
+  // Danced by the set round a ring (#2874).
+  'ecd_spiral',
   'ecd_tandem_reel',
   'ecd_form_long_wave',
   'ecd_poussette',

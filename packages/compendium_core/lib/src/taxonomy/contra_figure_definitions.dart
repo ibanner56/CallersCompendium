@@ -166,7 +166,7 @@ const Map<String, FigureDefinition> contraFigureDefinitions = {
     definition:
         'Two dancers side by side trade places: one sidesteps across while gently guiding the other to roll across in front of them.',
     description:
-        'The rolled dancer turns once around as they cross, never turning their back on the other. Both end facing the same way as they started. Many dances call it a roll away with a half sashay. The figure names who guides and who is rolled. It usually takes 4 beats.',
+        'The rolled dancer turns once around as they cross, never turning their back on the other. Both end facing the same way as they started. Many dances call it a roll away with a half sashay, and a roll away is taken to be one unless it says otherwise. In some dances the guiding dancer stays put and only the rolled dancer moves. The figure names who guides and who is rolled, and can name where the rolled dancer goes: across, along the set, or diagonally across. It usually takes 4 beats.',
   ),
   // TCB "Butterfly whirl".
   'butterfly_whirl': FigureDefinition(
