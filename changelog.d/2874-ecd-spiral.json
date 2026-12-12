@@ -3,7 +3,7 @@
   "user_visible": true,
   "app": {
     "added": [
-      "English Country Dance has a spiral: the set winds in towards the centre of a ring, or out of it. You can record its direction and how far round it goes, and a typed or imported line such as \"1s spiral in clockwise once and a half\" is read as one."
+      "English Country Dance has a spiral: the set winds in towards the centre of a ring, or out of it. You can record its direction and how far round it goes, and a typed or imported line such as \"1s spiral in clockwise once and a half\" is read as one. An older version of the app shows a synced spiral as \"ecd_spiral\" and keeps it unchanged."
     ]
   },
   "core": {

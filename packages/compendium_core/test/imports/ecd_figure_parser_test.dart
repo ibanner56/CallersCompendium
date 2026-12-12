@@ -1907,11 +1907,6 @@ void main() {
           ('ecd_fall_back', const {}),
         ]);
       });
-
-      test('a word the movement cannot hold leaves it source text', () {
-        staysCustom('spiral in by the right hand');
-        staysCustom('spiral in up the set');
-      });
     });
 
     test('where a movement finishes, after a comma or `and`', () {

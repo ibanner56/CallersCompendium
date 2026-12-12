@@ -3662,7 +3662,7 @@ ECD dance.
   subject on the first step is each later step's too ("1st corners set and
   turn single", §8.1), unless a later step names other dancers, which leaves
   whose the rest are unclear, so none is given. A ring movement (circle,
-  star, chain, rights and lefts, the heys, poussette) never takes it: "1s set
+  star, chain, rights and lefts, the heys, poussette, spiral) never takes it: "1s set
   and circle left" does not say the 1s circle alone. `and back` after a star is a
   star back to place (§8.1), and after a chain a chain back to place, as a
   chain crosses back as a star turns back (the maintainer, 10 December 2026);
@@ -3773,7 +3773,8 @@ ECD dance.
   or `spiraling` followed by `in` or `out`, is `ecd_spiral` with that
   `inOut`. A spin (`clockwise`, `ACW`) is its `direction`, an amount
   (`once and a half`, `1½`) its `travel`, and a destination is where it
-  ends, so its display reads back. `spiral in, fall back` is two figures.
+  ends, so its display reads back. `spiral in, fall back` is two figures,
+  and a spiral, danced by the set, never takes an earlier step's subject.
   A hand or a `where` (`up the set`) has no place to be held, so such a
   line stays custom.
 - **Rings.** A circle's or star's fraction ("half way") is a number of places

@@ -2737,18 +2737,23 @@ instead, which the gate cannot see.
     round, the `rotation` kind), `destination` and `beats` (8). Display:
     "ones spiral in clockwise 1½, to original places"; an unstated value is
     left out. Adding spiral with direction, travel and in or out is the
-    maintainer's ruling of 11 December 2026; the parameter names, values
-    and display are the issue's proposal, which the maintainer approved on
-    12 December 2026. The line reader reads `spiral`, and `spiral`,
+    maintainer's ruling of 11 December 2026. The parameter names and values
+    are the issue's proposal, which the maintainer approved on 12 December
+    2026 (recorded in the pull request for #2874). The display follows the
+    proposal in ECD notation, and the 8 beats, as for `orbit`, are the
+    implementer's call. The line reader reads `spiral`, and `spiral`,
     `spiralling` or `spiraling` followed by `in` or `out`, and reads the
-    display back; a fall back after it is a figure of its own. Purely
+    display back. A fall back after it is a figure of its own, and like a
+    circle it never takes an earlier step's subject. Purely
     additive, as contra's v36 was: no stored figure changes, so no
     migration and no rebuild. **Older devices (v1)** show a synced
     `ecd_spiral` as an unknown move, its bare ID, and keep it as it is
     (ADR-006 §5.1). Like an unknown contra move, its search text stays that
-    ID once the device updates, until something else rebuilds the index;
-    following contra's precedent instead of adding a rebuild marker is the
-    maintainer's choice of 12 December 2026.
+    ID once the device updates, until something else rebuilds the index.
+    On 12 December 2026 the maintainer chose to handle this as contra does
+    when it adds a figure, and contra adds moves without a rebuild (v36). ECD
+    v1 and square v1 did add a one-time rebuild marker for this case, because
+    every move in those taxonomies was new at once.
 
 ### Square taxonomy versions
 
