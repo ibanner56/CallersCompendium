@@ -157,15 +157,15 @@ void main() {
       expect(key('firstCorners'), isNot(key('secondCorners')));
     });
 
-    test('words that differ only in outer spaces share a key', () {
+    test('words that differ only in spacing share a key', () {
       Figure f(String text) =>
           _fig('ecd_cross', {'destination': 'custom', 'destinationText': text});
       expect(
-        figureCanonicalKey(f('the middle '), _ecd),
+        figureCanonicalKey(f(' the  middle '), _ecd),
         figureCanonicalKey(f('the middle'), _ecd),
       );
       expect(
-        figureSnippetSignature(f('the middle '), _ecd),
+        figureSnippetSignature(f(' the  middle '), _ecd),
         figureSnippetSignature(f('the middle'), _ecd),
       );
     });
@@ -340,33 +340,42 @@ void main() {
       );
     });
 
-    test("a dialect's wording that shows only {endFacing} keeps the "
-        'facing', () {
-      final dialect = Dialect.canonical.copyWith(
-        moveWordings: {'ecd_cross': '{who} cross and face {endFacing}'},
-      );
-      final f = _fig('ecd_cross', {
-        'who': ['ones'],
-        'endFacing': 'up',
-        'destination': 'lineOfFour',
-      });
-      expect(_show(f, dialect), 'ones cross and face up');
-    });
-
-    test('a line of four says its facing with it', () {
+    test("a line of four's facing is endFacing's own words", () {
       final f = _fig('ecd_two_hand_turn', {
         'who': ['partners'],
         'endFacing': 'up',
         'destination': 'lineOfFour',
       });
-      expect(_show(f), 'partner two-hand turn, into a line of four facing up');
-      // Any other destination keeps the facing where it was.
-      final g = _fig('ecd_two_hand_turn', {
-        'who': ['partners'],
+      expect(
+        _show(f),
+        'partner two-hand turn and face up, into a line of four',
+      );
+    });
+
+    test('a wording keeps the facing whether or not it shows the '
+        'destination, and says it once', () {
+      final f = _fig('ecd_cross', {
+        'who': ['ones'],
         'endFacing': 'up',
-        'destination': 'square',
+        'destination': 'lineOfFour',
       });
-      expect(_show(g), 'partner two-hand turn and face up, into a square');
+      for (final (wording, line) in [
+        ('{who} cross and face {endFacing}', 'ones cross and face up'),
+        (
+          "{who} cross and face {endFacing}[{?if destination is 'square'}, "
+              '{destination}]',
+          'ones cross and face up',
+        ),
+        (
+          '{who} cross and face {!endFacing}, {destination}',
+          'ones cross and face up, into a line of four',
+        ),
+      ]) {
+        final dialect = Dialect.canonical.copyWith(
+          moveWordings: {'ecd_cross': wording},
+        );
+        expect(_show(f, dialect), line, reason: wording);
+      }
     });
   });
 

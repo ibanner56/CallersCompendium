@@ -148,9 +148,13 @@ String figureCanonicalKey(Figure figure, Taxonomy taxonomy) {
   if (!keepsEcdDestinationText(effective)) {
     effective.remove(ecdDestinationTextParam);
   } else {
-    // Words that differ only in their outer spaces are one place.
+    // Words that differ only in their spacing are one place, as they
+    // display alike.
     effective[ecdDestinationTextParam] =
-        (effective[ecdDestinationTextParam]! as String).trim();
+        (effective[ecdDestinationTextParam]! as String).trim().replaceAll(
+          RegExp(r'\s+'),
+          ' ',
+        );
   }
   final keys = effective.keys.toList()..sort();
   final parts = <String>[];

@@ -150,9 +150,13 @@ String? figureSnippetSignature(Figure figure, Taxonomy taxonomy) {
     if (keepsEcdDestinationOf(effective)) salient.add(ecdDestinationOfParam);
     if (keepsEcdDestinationText(effective)) {
       salient.add(ecdDestinationTextParam);
-      // Words that differ only in their outer spaces are one place.
+      // Words that differ only in their spacing are one place, as they
+      // display alike.
       effective[ecdDestinationTextParam] =
-          (effective[ecdDestinationTextParam]! as String).trim();
+          (effective[ecdDestinationTextParam]! as String).trim().replaceAll(
+            RegExp(r'\s+'),
+            ' ',
+          );
     }
     salient.sort();
   }

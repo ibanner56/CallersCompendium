@@ -867,7 +867,7 @@ already means the dancers end where the line began. It doesn't take
 | `all proper` | Everyone ends on their proper side | "ending proper" |
 | `top`, `bottom` | The top or bottom of the set; `cast` only (§9.4) | "to the top", "to the bottom" |
 | `place of` | The place of the dancers a selector names (§6.2), held in `destinationOf`: where they were when the line began (v2) | "to first corners' place" |
-| `line of four` | The dancers end in a line of four. Its facing is the movement's `endFacing`, `up` or `down` (v2) | "into a line of four facing up" |
+| `line of four` | The dancers end in a line of four. Its facing is the movement's `endFacing`, `up` or `down` (v2) | "and face up, into a line of four" |
 | `square` | The dancers end in a square (v2) | "into a square" |
 | `diamond` | The dancers end in a diamond (v2) | "into a diamond" |
 | `becket` | The dancers end in a Becket arrangement (v2) | "into Becket formation" |
@@ -903,8 +903,8 @@ already means the dancers end where the line began. It doesn't take
   dancers possessive as it stands ("to larks' place", "to prev neighbor's
   place"), and the line reader reads it back; that wording is this ADR's.
 - **A line of four's facing is `endFacing`** (the maintainer, 12 December
-  2026), and the display says them together: "into a line of four facing
-  up". Today only the turns, swing, gate, dolphin hey and cross take
+  2026), shown in its own words: "two-hand turn and face up, into a line
+  of four". Today only the turns, swing, gate, dolphin hey and cross take
   `endFacing`; the movements without it gain it with
   [#2861](https://github.com/ibanner56/CallersCompendium/issues/2861).
 - **The list may grow.** It ships as it is, and values are added as

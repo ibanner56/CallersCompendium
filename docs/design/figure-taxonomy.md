@@ -2813,14 +2813,14 @@ instead, which the gate cannot see.
     `diagonal` is stored as `partnersPlace`, `neighborsPlace` or
     `diagonalsPlace` (`ecdPlaceOfShorthand`), so a place has one encoding.
   - A line of four's facing is the movement's `endFacing` (`up` or `down`),
-    shown with it: "into a line of four facing up". Today seven movements take
-    `endFacing`; #2861 gives it to the rest.
+    shown in that param's own words: "two-hand turn and face up, into a line
+    of four". So a dialect's wording keeps the facing whether or not it
+    shows the destination. Today seven movements take `endFacing`; #2861
+    gives it to the rest.
   - Wording: "to first corners' place" (the selector in the dialect's terms,
     made possessive as they stand), "to {words}" for `custom`, "into a line of four",
     "into a square", "into a diamond", "into Becket formation". A `placeOf`
-    or `custom` that states no dancers or words reads as nothing. A dialect's
-    own wording of a move that shows `{endFacing}` but not `{destination}` keeps
-    the facing there.
+    or `custom` that states no dancers or words reads as nothing.
   - The line reader reads "to {selector}'s place", the four shapes after
     `into`, `to`, `ending in` or `finishing in`, and keeps any other "to ...
     place" or "... position" it can't name as `custom` words, unless they
