@@ -2999,12 +2999,12 @@ If the amended change needs that pass to re-run, it needs a marker of its own.
     label "formation text" on a balance, since #2808's "formation or
     dancers" names dancers, which a balance's shape does not *(agent's call;
     rejected: a new localized label, which needs four translations)*. The
-    line reader reads a balance's shape only from the shapes it lists, so
-    the round-trip sweep, which since #2808 sweeps a `custom` formation's
-    words on every move that has them, lists a balance's 18 as known
-    failures *(agent's call, raising that list's count as the test allows
-    with a statement in the PR; rejected: reading any words after `balance`
-    as a shape, which would also take `balance & swing` and other tails)*.
+    round-trip sweep samples a balance's custom shape with everyone
+    balancing, the only subject whose shape the editor offers, in the
+    corpus's custom shapes the line reader lists; forward and back's words
+    (`ones`, `lines of eight`) on a neighbor balance would be a figure no
+    editor makes. A custom shape outside that list does not read back from
+    its display.
   - **Proposed by the agent, ratified by the maintainer (2026-12-12, in
     the session that implemented #2809):** showing a hidden field that
     already holds a stated value, where #2809's design hides it, because a

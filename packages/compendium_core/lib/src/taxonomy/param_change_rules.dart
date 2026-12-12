@@ -45,6 +45,7 @@ void seedChainHand(String moveId, Map<String, Object?> params) {
 /// - **a forward and back's `formationText`** (v41) is stored only while a
 ///   `custom` formation states words: blanking it, or changing the formation
 ///   to a named one, removes the key ([forwardAndBackFormationTextParam]).
+///   A balance's custom shape (#2809) uses the same keys and the same rule.
 /// - **an ECD figure eight's `crosses` and `casts`** (ECD v2, #2863) are
 ///   stored only while they name dancers: clearing one removes the key, and
 ///   turning `double` off sets both back to unspecified, which removes them
@@ -279,7 +280,8 @@ bool applyFractionAmountChange(
 /// forward and back's words (#2808, taxonomy v41): its
 /// [forwardAndBackFormationTextParam] is stored only while the formation is
 /// `custom` and the words are not blank, so blanking them removes the key, and
-/// a change of formation to a named one removes it too.
+/// a change of formation to a named one removes it too. The rule reads only
+/// the keys, so it holds for a balance's custom shape (#2809) as well.
 ///
 /// Returns true when [key] is the words, which this has set or removed; false
 /// for any other key, which the caller still sets (a change of `formation`

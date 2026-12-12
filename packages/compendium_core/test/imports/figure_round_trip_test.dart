@@ -41,6 +41,8 @@ const _knownFailuresPath =
 /// A forward and back's `custom` formation (#2808) is swept with words in
 /// it, as [_customFormationWords] gives them: with none it is the bare move,
 /// whose test in `forward_and_back_test.dart` says what it reads back as.
+/// A balance's `custom` shape (#2809) is swept with everyone balancing, the
+/// only subject whose shape the editor offers, in [_customBalanceShapes].
 List<Figure> _sweep() => [
   for (final move in contraTaxonomy.moves.values)
     if (move.id != customMove) ...[
@@ -49,7 +51,19 @@ List<Figure> _sweep() => [
         for (final value in _domain(spec))
           if (!(name == 'formation' && value == forwardAndBackCustomFormation))
             testFigure(move: move.id, params: {name: value}),
-      if (move.params[forwardAndBackFormationTextParam] != null)
+      if (move.id == 'balance')
+        // A balance's custom shape (#2809) is the whole set's, so it is
+        // swept with everyone balancing, in shapes the corpus names.
+        for (final words in _customBalanceShapes)
+          testFigure(
+            move: move.id,
+            params: {
+              'who': 'everyone',
+              'formation': balanceFormationCustom,
+              balanceFormationTextParam: words,
+            },
+          )
+      else if (move.params[forwardAndBackFormationTextParam] != null)
         for (final words in _customFormationWords)
           testFigure(
             move: move.id,
@@ -78,6 +92,23 @@ const _customFormationWords = [
   'ones',
   // A role as the Caller's Box scrub stores it, shown in the dialect's words.
   'role2s',
+];
+
+/// Custom balance shapes The Caller's Box corpus names, which the line reader
+/// lists (`_balanceCustomShapes` in `figure_parser.dart`).
+const _customBalanceShapes = [
+  'wave of three',
+  'wave of five',
+  'wave of six',
+  'wave of eight',
+  'circular wave',
+  'magic wave',
+  'two-faced line',
+  'line of three',
+  'line of four',
+  'lines of three',
+  'lines of four',
+  'alone',
 ];
 
 List<Object?> _domain(ParamSpec spec) => switch (spec.kind) {

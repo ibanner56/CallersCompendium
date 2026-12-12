@@ -3087,8 +3087,9 @@ class FigureRenderer {
     'fifthPartners': 'fifth partner',
   };
 
-  /// The words a forward and back's `custom` formation (taxonomy v41, #2808)
-  /// shows in the formation's place, on one line, as a text param renders,
+  /// The words a `custom` formation (taxonomy v41: a forward and back's,
+  /// #2808, or a balance's shape, #2809, via [_balanceShapeWords]) shows in
+  /// the formation's place, on one line, as a text param renders,
   /// with its role tokens in [dialect]'s words as a custom figure's text has
   /// them ([renderFreeText]: the Caller's Box importer stores `role2s` for
   /// its `Women`); empty when it states none, so the line is the move alone
@@ -4687,16 +4688,12 @@ class FigureRenderer {
     'swat_the_flea': _BalancePlacement.afterWho,
   };
 
-  /// The words of a balance's shape (contra taxonomy v41, ECD v2; #2809):
-  /// a named one as a phrase ("in a diamond"), a `custom` one as the dancer's
-  /// own words, trimmed, and an unstated one, or a `custom` one with no
-  /// words, as nothing. One wording on the canonical and display lines alike.
+  /// The words of a balance's named shape (contra taxonomy v41, ECD v2;
+  /// #2809) as a phrase ("in a diamond"), on the canonical and display lines
+  /// alike, and an unstated one as nothing. A `custom` shape's words are
+  /// [_balanceShapeWords]'s, since they need the dialect.
   static String balanceFormationWords(Map<String, Object?> params) {
     final formation = params[balanceFormationParam];
-    if (formation == balanceFormationCustom) {
-      final text = params[balanceFormationTextParam];
-      return text is String ? _collapseSpaces(text) : '';
-    }
     if (formation is! String || formation == ParamVocab.unspecified) return '';
     return _balanceFormationPhrases[formation] ?? _humanize(formation);
   }

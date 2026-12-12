@@ -257,7 +257,8 @@ class Taxonomy {
   /// A forward and back's [forwardAndBackFormationTextParam] is one too while
   /// its formation is `custom` and it states no words (taxonomy v41, #2808):
   /// with none it would show as the bare move, which reads as long lines.
-  /// Unlike a fraction of `other`, which is seeded its amount when picked,
+  /// A balance's custom shape (v41, ECD v2; #2809) uses the same keys, so it
+  /// is one too: with no words its shape would show as none. Unlike a fraction of `other`, which is seeded its amount when picked,
   /// `custom` seeds no words, so the dance editor holds back the save of any
   /// figure, entered new or not, until they are typed.
   List<String> unstatedRequiredParams(Figure figure) {
