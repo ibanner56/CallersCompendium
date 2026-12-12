@@ -36,7 +36,9 @@ void main() {
       final expected = {...effective, ...overrides}
         ..remove(fractionAmountParam) // seeded only with `other` (#2120)
         ..remove(figure8DoubleParam) // stored only while true
-        ..remove(roryTwoPlacesParam); // stored only while stated (v40)
+        ..remove(roryTwoPlacesParam) // stored only while stated (v40)
+        // A roll away's where, stored only while stated (v41, #2736).
+        ..removeWhere((k, _) => id == 'roll_away' && k == 'where');
       // A mirror figure's center, stored only while stated (v41, #2829);
       // other moves' own `center` params are seeded as ever.
       if (mirrorSideParams.containsKey(id)) expected.remove(mirrorCenterParam);

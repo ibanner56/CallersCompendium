@@ -37,6 +37,15 @@ const List<String> _passWhoChoices = [
   ParamVocab.unspecified,
 ];
 
+/// `roll_away.where` (taxonomy v41, #2736): where the rolled dancer goes, or
+/// unstated. `diagonally` displays as "diagonally across".
+const List<String> rollAwayWheres = [
+  'across',
+  'along',
+  'diagonally',
+  ParamVocab.unspecified,
+];
+
 /// `pass_through.where`: any direction, or unstated (v40).
 const List<String> _passWhereChoices = [
   ...ParamVocab.directions,
@@ -847,10 +856,28 @@ final Taxonomy contraTaxonomy = Taxonomy(
         // ContraDB roll_away's `whom` (chooser_pairs_or_ones_or_twos): the
         // relationship being rolled away.
         'whom': ParamSpec(ParamKind.dancerSet, defaultValue: 'partners'),
-        'halfSashay': ParamSpec(ParamKind.flag, defaultValue: false),
+        // v41 (#2736): where the rolled dancer goes. A `choice`, not a
+        // `direction`: `diagonally` is not in the shared direction vocabulary
+        // (the display writes it "diagonally across"). Unstated by default,
+        // so a figure stored before v41 states no direction.
+        'where': ParamSpec(
+          ParamKind.choice,
+          defaultValue: ParamVocab.unspecified,
+          choices: rollAwayWheres,
+        ),
+        // v41 (#2736): whether `who`, the dancer guiding the roll, sidesteps
+        // across as the other rolls (on: the usual roll away) or stays put
+        // (off: only the rolled dancer moves, "(W roll R, M stay put)" in the
+        // Caller's Box). Defaults on, because that is what a roll away is
+        // broadly taken to mean, so a figure stored before v41 without the
+        // flag now reads as a half sashay (maintainer decision 1 on #2736).
+        'halfSashay': ParamSpec(ParamKind.flag, defaultValue: true),
         'beats': ParamSpec(ParamKind.beats, defaultValue: 4),
       },
-      renderTemplate: '{who} {move} {whom}',
+      // `{where}` renders nothing while `where` is unspecified, so every figure
+      // stored before v41 keeps its canonical text. The display line (with
+      // its half-sashay or stay-put clause) is `_displayBaseRenderers`'.
+      renderTemplate: '{who} {move} {whom} {where}',
       goodBeats: [4],
     ),
     // --- Roadmap 2.4a: simple moves (PR1) ---

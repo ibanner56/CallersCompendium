@@ -1270,20 +1270,42 @@ class FigureRenderer {
     if (sourceName.isEmpty || !rendered.contains(sourceName)) {
       return _gerundiveRenderedFallback(figure.move, rendered);
     }
-    return rendered.replaceFirst(
-      sourceName,
-      isTakeOnly
-          ? 'taking'
-          // A mirror figure (taxonomy v41, #2829): the fixed gerunds below
-          // replace the whole name and would drop the word "mirror", and a
-          // dialect name's first word is now "mirror" itself.
-          : isMirrored(def.id, taxonomy.effectiveParams(figure))
-          ? 'doing a $renderedName'
-          : hasDialectMoveSubstitution
-          ? _gerundiveDialectMoveName(renderedName)
-          : _gerundiveMoveName(figure.move, def.id, renderedName),
+    return _gerundiveStayPut(
+      figure,
+      def,
+      rendered.replaceFirst(
+        sourceName,
+        isTakeOnly
+            ? 'taking'
+            // A mirror figure (taxonomy v41, #2829): the fixed gerunds below
+            // replace the whole name and would drop the word "mirror", and a
+            // dialect name's first word is now "mirror" itself.
+            : isMirrored(def.id, taxonomy.effectiveParams(figure))
+            ? 'doing a $renderedName'
+            : hasDialectMoveSubstitution
+            ? _gerundiveDialectMoveName(renderedName)
+            : _gerundiveMoveName(figure.move, def.id, renderedName),
+      ),
     );
   }
+
+  /// A roll away without a half sashay ends its display line with the
+  /// guiding dancer's clause, ", larks stay put" (taxonomy v41, #2736); as a
+  /// modifier it reads ", larks staying put", as the move name reads "rolling
+  /// away". Only a line that ends with that clause changes, and never a
+  /// figure's own wording override, which is left as written.
+  String _gerundiveStayPut(Figure figure, MoveDef def, String line) {
+    if (def.id != 'roll_away' ||
+        figure.wordingOverride != null ||
+        taxonomy.effectiveParams(figure)['halfSashay'] != false ||
+        !line.endsWith(_stayPutSuffix)) {
+      return line;
+    }
+    return '${line.substring(0, line.length - _stayPutSuffix.length)}'
+        ' staying put';
+  }
+
+  static const String _stayPutSuffix = ' stay put';
 
   String _gerundiveDialectMoveName(String renderedName) {
     final words = renderedName.split(' ');
@@ -1665,9 +1687,19 @@ class FigureRenderer {
       if (branch != _moveWordingDefaultBranches[moveId]) return null;
     }
     final legacy = dialect.moveWordings[moveId];
-    return _isUsableMoveWording(legacy) && _wordingFitsMove(moveId, legacy!)
-        ? legacy
-        : null;
+    if (!_isUsableMoveWording(legacy) || !_wordingFitsMove(moveId, legacy!)) {
+      return null;
+    }
+    // A roll away without a half sashay (taxonomy v41, #2736) is a different
+    // figure from the one a wording saved before v41 was written for: one
+    // that does not say who stays put would show the line as a plain roll
+    // away, so the default line, which does, is shown instead.
+    if (moveId == 'roll_away' &&
+        params['halfSashay'] == false &&
+        !_wordingSlotNames(legacy).contains('stayPut')) {
+      return null;
+    }
+    return legacy;
   }
 
   static bool _isCompleteBranchWording(
@@ -4537,6 +4569,32 @@ class FigureRenderer {
         'shoulder': shoulderClause,
         'direction': dirClause,
       }, '{who} {move} {shoulder} {direction}');
+    },
+    // roll_away (taxonomy v41, #2736): the half sashay is shown as ContraDB's
+    // libfigure param.js shows it, "with a half sashay" after the line.
+    // Without one, the guiding dancer stays put, and the line says so:
+    // "larks roll away partner diagonally across, larks stay put" (the
+    // maintainer's example). An unstated `where` reads nothing, and
+    // `diagonally` reads "diagonally across". `renderCanonical` keeps
+    // expanding `renderTemplate`, which has neither clause.
+    'roll_away': (r, def, params, dialect, verbose, decimals) {
+      final where = params['where'];
+      final whereClause = where is! String || _isUnspecified(where)
+          ? ''
+          : where == 'diagonally'
+          ? 'diagonally across'
+          : _displayScalar(where);
+      final stays = params['halfSashay'] == false;
+      return _displayTemplate({
+        'who': r._subjectWho(params, dialect),
+        'move': r._renderMoveName(def.id, def.displayName, params, dialect),
+        'whom': r._displaySubject(params['whom'], dialect),
+        'where': whereClause,
+        'sashay': stays ? '' : 'with a half sashay',
+        'stayPut': stays
+            ? '${r._displaySubject(params['who'], dialect)} stay put'
+            : '',
+      }, '{who} {move} {whom}[ {where}][ {sashay}][, {stayPut}]');
     },
   };
 
