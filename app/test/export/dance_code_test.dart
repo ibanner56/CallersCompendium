@@ -12,8 +12,9 @@ import 'package:qr/qr.dart';
 
 final _now = DateTime.utc(2026, 11, 22);
 
-/// The six-figure seed dance, through the real share-bundle builder.
-String _bundle({String? title, String? walkthrough}) {
+/// The six-figure seed dance, through the real share-bundle builder, with
+/// [figures] in place of its own when given.
+String _bundle({String? title, String? walkthrough, List<Figure>? figures}) {
   final read = decodeArchive(
     File('assets/seed/baby_rose.json').readAsStringSync(),
   );
@@ -22,6 +23,7 @@ String _bundle({String? title, String? walkthrough}) {
   dance = dance.copyWith(
     title: title ?? dance.title,
     walkthrough: walkthrough ?? dance.walkthrough,
+    figures: figures,
   );
   final people = {for (final c in read.archive.choreographers) c.id: c};
   return buildDanceShareBundle(
@@ -159,6 +161,37 @@ void main() {
       expect(decodeDanceLink(link), json);
       // No state is kept between calls.
       expect(decodeDanceLink(encodeDanceLink(json)), json);
+    });
+
+    test('a mirror figure and its center read back (taxonomy v41)', () {
+      final figures = [
+        Figure(
+          move: 'allemande',
+          params: const {
+            'who': 'neighbors',
+            'hand': mirrorSide,
+            'travel': 1.5,
+            mirrorCenterParam: 'ones',
+            'beats': 8,
+          },
+        ),
+        Figure(
+          move: 'mad_robin',
+          params: const {
+            'who': ParamVocab.unspecified,
+            'direction': mirrorSide,
+            'whom': 'neighbors',
+            mirrorCenterParam: 'twos',
+            'beats': 8,
+          },
+        ),
+      ];
+      final json = _bundle(figures: figures);
+      final read = decodeArchive(decodeDanceLink(encodeDanceLink(json)));
+      expect(read.errors, isEmpty);
+      final source = read.archive.dances.single.figuresSource;
+      expect(source, isA<DecodedFigures>());
+      expect((source as DecodedFigures).figures, figures);
     });
 
     test('keeps characters outside Latin-1 byte for byte', () {
