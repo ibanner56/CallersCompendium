@@ -292,6 +292,9 @@ void main() {
           // The in-front pair of a mad robin is descriptive: the figure lands
           // the same whoever steps in front, so its default cannot mislead.
           if (id == 'mad_robin.who') continue;
+          // A star promenade's pick-up places no one at a half or whole turn
+          // (the default travel), and is deferred at an odd quarter (tested below).
+          if (id == 'star_promenade.who') continue;
           // A bare "form long wave" (v40) reads as before v40, when it stated
           // no `who`: the role1s default (agent's call, `dance_json.dart`).
           if (id == 'form_long_waves.who') continue;
@@ -311,7 +314,68 @@ void main() {
           'star.places',
           'mad_robin.who',
           'promenade.direction',
+          'star_promenade.who',
         ]),
+      );
+    });
+
+    // Mutation caught: reading only this package's `centre` spelling, which
+    // drops the centre a v41 dance states (#2789).
+    test('a star promenade reads the core\'s center params (v41)', () {
+      expect(
+        buildFigure('star_promenade', const {
+          'who': 'neighbors',
+          'travel': 0.5,
+          'center': 'role2s',
+          'centerHand': 'right',
+        }),
+        const StarPromenade(
+          who: WhoSet.neighbors,
+          turn: 0.5,
+          centre: WhoSet.role2s,
+          centreHand: Hand.right,
+        ),
+      );
+    });
+
+    // Mutation caught: reading any core `center`, which refuses a corners
+    // centre that compiled before v41, when it was only a note.
+    test('a star promenade ignores a core center that is not a role', () {
+      expect(
+        buildFigure('star_promenade', const {
+          'who': 'partners',
+          'travel': 0.5,
+          'center': 'firstCorners',
+          'centerHand': 'right',
+        }),
+        const StarPromenade(who: WhoSet.partners, turn: 0.5),
+      );
+    });
+
+    // Mutation caught: deferring every unstated pick-up, which deferred a
+    // subjectless half star promenade (#2789 ruling 2c) that compiled before,
+    // though the pick-up places no one at a half or whole turn.
+    test('a star promenade with no pick-up is deferred only at a quarter', () {
+      expect(
+        buildFigure('star_promenade', const {
+          'who': 'unspecified',
+          'travel': 0.5,
+        }),
+        const StarPromenade(who: WhoSet.role1s, turn: 0.5),
+      );
+      expect(
+        buildFigure('star_promenade', const {
+          'who': 'unspecified',
+          'travel': 1.5,
+        }),
+        const StarPromenade(who: WhoSet.role1s, turn: 1.5),
+      );
+      expect(
+        buildFigure('star_promenade', const {
+          'who': 'unspecified',
+          'travel': 0.75,
+        }),
+        isNull,
       );
     });
 

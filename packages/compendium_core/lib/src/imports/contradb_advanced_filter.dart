@@ -275,9 +275,11 @@ Object _combine<T>(
 /// - **`meltdown_swing`**: the importer stores a meltdown swing as a `swing`
 ///   with `prefix: meltdown`, so a leaf for the alias id matches no stored
 ///   figure.
-/// - **`custom`** and **`star_promenade`**: the importer sends every line it
-///   cannot structure (and every `star promenade`, by owner ruling #843) to the
+/// - **`custom`**: the importer sends every line it cannot structure to the
 ///   Collection's `custom`, so that set is not ContraDB's `custom` set.
+///   (`star_promenade` was refused here too while the importer sent every
+///   ContraDB `star promenade` to `custom`, taxonomy v26 to v40; since v41,
+///   #2789, it imports as `star_promenade` and is in the map below.)
 /// - **`allemande_orbit`**: not a figure the live importer produces; ContraDB's
 ///   `allemande orbit` is one figure, the Collection's is a container.
 /// - **`pull_by_dancers`** and **`pull_by_direction`**: the Collection's
@@ -364,6 +366,7 @@ const Map<String, List<Object?>> _contraDbForCollectionMove = {
   'square_through': ['figure', 'square through'],
   'stand_still': ['figure', 'stand still'],
   'star': ['figure', 'star'],
+  'star_promenade': ['figure', 'star promenade'],
   'swat_the_flea': ['figure', 'swat the flea'],
   'swing': ['figure', 'swing'],
   'turn_alone': ['figure', 'turn alone'],
