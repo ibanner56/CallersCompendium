@@ -872,7 +872,8 @@ class _FigureEditor extends StatelessWidget {
     };
     final any = figure.isAnyFigure;
     // A stored param with no dropdown at all (a param the move does not
-    // declare, one its id already says, or one with no closed vocabulary) is
+    // declare, one its id already says, or one with no closed vocabulary and
+    // that is not a flag, which has a yes/no dropdown of its own) is
     // kept and shown, as a value out of a dropdown's domain is
     // ([_ParamDropdown]). The saved-search resolver (`_figure` in core's
     // `saved_search_resolver.dart`) reports such a param, and a value the
@@ -884,7 +885,8 @@ class _FigureEditor extends StatelessWidget {
             key != userFigureRefKey &&
             !userFigureReferenceKeys.contains(key) &&
             (paramSpecs[key] == null ||
-                figureParamChoices(paramSpecs[key]!) == null))
+                (figureParamChoices(paramSpecs[key]!) == null &&
+                    paramSpecs[key]!.kind != ParamKind.flag)))
           key,
     ];
     return Column(
@@ -949,6 +951,18 @@ class _FigureEditor extends StatelessWidget {
                       paramKey: entry.key,
                       spec: entry.value,
                       choices: choices,
+                      dialect: dialect,
+                      onChanged: onChanged,
+                    )
+                  else if (advancedFigureFlagOffered(
+                    taxonomy,
+                    figure.move!,
+                    entry.key,
+                  ))
+                    _FlagParamDropdown(
+                      figure: figure,
+                      paramKey: entry.key,
+                      spec: entry.value,
                       dialect: dialect,
                       onChanged: onChanged,
                     ),
@@ -1348,6 +1362,70 @@ class _ParamDropdown extends StatelessWidget {
   }
 }
 
+/// The yes/no dropdown for a figure's flag ([ParamKind.flag]): "Any <param>",
+/// "Yes" or "No", stored as a bool.
+///
+/// A search for a flag matches a figure that leaves it out the way its line
+/// reads it (`unsetFlagReading` in core): a roll away that states no
+/// `halfSashay` is found by "Yes", its default (#2736).
+class _FlagParamDropdown extends StatelessWidget {
+  const _FlagParamDropdown({
+    required this.figure,
+    required this.paramKey,
+    required this.spec,
+    required this.dialect,
+    required this.onChanged,
+  });
+
+  final BuilderFigure figure;
+  final String paramKey;
+  final ParamSpec spec;
+  final Dialect dialect;
+  final VoidCallback onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final raw = figure.params[paramKey];
+    // A stored value that is not a bool came in with a panel state (a saved
+    // search, or another caller's): kept and shown with a notice, for the
+    // reason [_ParamDropdown] gives.
+    if (raw != null && raw is! bool) {
+      return _ParamNotice(
+        figure: figure,
+        paramKey: paramKey,
+        spec: spec,
+        dialect: dialect,
+        onChanged: onChanged,
+      );
+    }
+    final label = figureParamKeyLabel(l10n, paramKey, moveId: figure.move);
+    return Semantics(
+      label: label,
+      child: AppDropdownField<bool?>(
+        key: ValueKey('param-${figure.id}-$paramKey'),
+        compact: true,
+        fillWidth: false,
+        value: raw as bool?,
+        onChanged: (v) {
+          v == null
+              ? figure.params.remove(paramKey)
+              : figure.params[paramKey] = v;
+          onChanged();
+        },
+        entries: [
+          AppDropdownEntry(
+            value: null,
+            label: l10n.collectionQueryAnyParam(label),
+          ),
+          AppDropdownEntry(value: true, label: l10n.commonYes),
+          AppDropdownEntry(value: false, label: l10n.commonNo),
+        ],
+      ),
+    );
+  }
+}
+
 /// A stored figure param that no dropdown offers, kept and shown with a
 /// notice, removable ([_ParamDropdown] says when and why).
 class _ParamNotice extends StatelessWidget {
@@ -1396,14 +1474,16 @@ class _ParamNotice extends StatelessWidget {
 /// [moveId] lists, before [figureParamSelectableChoices] drops the
 /// `unspecified` sentinel; `null` when the panel shows no dropdown for it: the
 /// move or param is unknown, the id already says the param
-/// ([_paramSaidById]), or its values are not a closed list. A value stored
+/// ([_paramSaidById]), or its values are not a closed list (a yes/no flag has
+/// its own dropdown instead: [advancedFigureFlagOffered]). A value stored
 /// under an alias listed as a move is left out ([_storedAsListedAlias]), and
 /// so is one the taxonomy never stores ([Taxonomy.neverStoresParamValue]).
 ///
 /// The saved-search resolver in core keeps the same rule privately: a stored
-/// value outside `figureParamSelectableChoices` of this list needs attention
-/// there. `advanced_query_builder_resolver_parity_test.dart` holds the two to
-/// it over the shipped taxonomy.
+/// value outside `figureParamSelectableChoices` of this list, other than a
+/// bool for an offered flag, needs attention there.
+/// `advanced_query_builder_resolver_parity_test.dart` holds the two to it over
+/// the shipped taxonomy.
 @visibleForTesting
 List<String>? advancedFigureParamChoices(
   Taxonomy taxonomy,
@@ -1423,6 +1503,19 @@ List<String>? advancedFigureParamChoices(
           !taxonomy.neverStoresParamValue(move.id, param, choice))
         choice,
   ];
+}
+
+/// Whether the Advanced panel offers a yes/no dropdown for [param] of a figure
+/// of [moveId]: a [ParamKind.flag] the move declares and its id does not
+/// already say ([_paramSaidById]). The saved-search resolver in core keeps
+/// the same rule (a stored flag must be a bool there), held to it by
+/// `advanced_query_builder_resolver_parity_test.dart`.
+@visibleForTesting
+bool advancedFigureFlagOffered(Taxonomy taxonomy, String moveId, String param) {
+  final spec = taxonomy.resolve(moveId)?.params[param];
+  return spec != null &&
+      spec.kind == ParamKind.flag &&
+      !_paramSaidById(taxonomy, moveId, param);
 }
 
 /// Whether a figure of [moveId] already says [param] by its id, so the panel

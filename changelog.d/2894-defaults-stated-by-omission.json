@@ -1,0 +1,17 @@
+{
+  "id": "2894-defaults-stated-by-omission",
+  "user_visible": true,
+  "app": {
+    "changed": [
+      "Settings ▸ Defaults no longer offers a default for a figure 8's \"double\" or a Rory O'More's \"two places\". A plain \"figure 8\" is a single one and a plain Rory O'More slides one place, so a saved default turned every plain one you typed or picked into a double figure 8 or a two-place Rory O'More. A default you saved for either before is no longer applied; it is not shown, and the rest of that move's defaults still apply."
+    ]
+  },
+  "core": {
+    "added": [
+      "`statedByOmission(moveId, key)` names the params a plain line states by carrying no key: a figure 8's `double`, a Rory O'More's `twoPlaces` and a contra corners' `fraction`."
+    ],
+    "changed": [
+      "`skipsMoveDefault` takes the move id first, and also skips every param `statedByOmission` names."
+    ]
+  }
+}

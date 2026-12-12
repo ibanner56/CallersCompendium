@@ -2111,7 +2111,7 @@ class _FigureDraftCardState extends State<_FigureDraftCard> {
     if (schema == null) return;
     for (final entry in overrides.entries) {
       if (schema.containsKey(entry.key) &&
-          !skipsMoveDefault(entry.key, entry.value)) {
+          !skipsMoveDefault(moveId, entry.key, entry.value)) {
         widget.draft.params[entry.key] = entry.value;
         // A saved per-move beats default is a user-configured value; treat it
         // as owned so a later non-beats edit's resync won't revert it to the
@@ -2122,7 +2122,8 @@ class _FigureDraftCardState extends State<_FigureDraftCard> {
       }
     }
     // A default saved before Settings stopped recording them may hold a value
-    // kept only while stated (`double: false`, `twoPlaces: unspecified`).
+    // kept only while stated (a roll away's `where: unspecified`; a saved
+    // `double` or `twoPlaces` is skipped above since #2894).
     widget.taxonomy.dropUnstatedParams(moveId, widget.draft.params);
   }
 
@@ -4356,7 +4357,7 @@ String _storedMoveIdForPick(
     params: {
       ...taxonomy.entryParams(picked),
       for (final MapEntry(:key, :value) in (defaults ?? const {}).entries)
-        if (!skipsMoveDefault(key, value)) key: value,
+        if (!skipsMoveDefault(picked, key, value)) key: value,
     },
   ),
 );
@@ -4570,7 +4571,7 @@ class _MeanwhileSideEditorState extends State<_MeanwhileSideEditor> {
     final draft = widget.draft;
     for (final entry in overrides.entries) {
       if (schema.containsKey(entry.key) &&
-          !skipsMoveDefault(entry.key, entry.value)) {
+          !skipsMoveDefault(moveId, entry.key, entry.value)) {
         draft.params[entry.key] = entry.value;
         if (entry.key == 'beats') draft.beatsTouched = true;
       }
