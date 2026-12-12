@@ -148,6 +148,23 @@ String figureCanonicalKey(Figure figure, Taxonomy taxonomy) {
   } else if (statedFormationText(effective) case final words?) {
     effective[forwardAndBackFormationTextParam] = words;
   }
+  // An ECD destination's selector or words (ECD v2, #2860) likewise count
+  // only beside the value that reads them, so neither changes the key of a
+  // figure stored before v2.
+  if (!keepsEcdDestinationOf(effective)) {
+    effective.remove(ecdDestinationOfParam);
+  }
+  if (!keepsEcdDestinationText(effective)) {
+    effective.remove(ecdDestinationTextParam);
+  } else {
+    // Words that differ only in their spacing are one place, as they
+    // display alike.
+    effective[ecdDestinationTextParam] =
+        (effective[ecdDestinationTextParam]! as String).trim().replaceAll(
+          RegExp(r'\s+'),
+          ' ',
+        );
+  }
   final keys = effective.keys.toList()..sort();
   final parts = <String>[];
   for (final name in keys) {

@@ -3955,12 +3955,14 @@ class _FigureDraftCardState extends State<_FigureDraftCard> {
     final draft = widget.draft;
     // A fraction's `amount` (#2120) is read only while the fraction is
     // `other`, so it is offered only then; core's `applyParamChange` seeds it
-    // when `other` is picked and drops it when a named fraction is. A forward
-    // and back's words (#2808) likewise only while its formation is `custom`.
+    // when `other` is picked and drops it when a named fraction is. An ECD
+    // destination's selector and words (v2, #2860) follow the same pattern,
+    // shown only for `placeOf` and `custom`, as do a forward and back's words
+    // (#2808), only while its formation is `custom`.
     // An ECD figure eight's `crosses` and `casts` (#2863) only while it is
     // double; turning `double` off clears them in core's `applyParamChange`.
     var entries = def.params.entries
-        .where((e) => !hidesUnreadParam(e.key, draft.params))
+        .where((e) => !hidesDependentParam(e.key, draft.params))
         .where((e) => !hidesFigureEightStart(def.id, e.key, draft.params))
         .toList();
     // issue #576: hey's `meetTarget` is meaningful only for the two partial
@@ -4806,9 +4808,11 @@ class _MeanwhileSideEditorState extends State<_MeanwhileSideEditor> {
     final entries = def.params.entries
         .where((e) => isStep || e.key != 'beats')
         // As for a top-level figure: the amount only while `other`, and the
-        // fraction rule below keeps `other` with one (#2120); a forward and
-        // back's words only while its formation is `custom` (#2808).
-        .where((e) => !hidesUnreadParam(e.key, draft.params))
+        // fraction rule below keeps `other` with one (#2120); an ECD
+        // destination's selector or words only while their value is chosen,
+        // and a forward and back's words only while its formation is `custom`
+        // (#2808).
+        .where((e) => !hidesDependentParam(e.key, draft.params))
         .where((e) => !hidesFigureEightStart(def.id, e.key, draft.params))
         .toList(growable: false);
     if (entries.isEmpty) return const SizedBox.shrink();
@@ -4870,14 +4874,23 @@ class _MeanwhileSideEditorState extends State<_MeanwhileSideEditor> {
               // A fraction and its amount follow the same rule as a
               // top-level figure's (#2120): `other` is never stored without
               // an amount. Beats are left alone, as the container's count.
-              // So do a forward and back's words (#2808): stored only while
-              // a `custom` formation states them.
+              // An ECD destination's words likewise follow the value that
+              // reads them (ECD v2, #2860), and so do a forward and back's
+              // words (#2808): stored only while a `custom` formation states
+              // them.
               if (!applyFormationTextChange(
                     params: draft.params,
                     key: entry.key,
                     value: v,
                   ) &&
                   !applyFractionAmountChange(
+                    widget.taxonomy,
+                    move: draft.move!,
+                    params: draft.params,
+                    key: entry.key,
+                    value: v,
+                  ) &&
+                  !applyEcdDestinationChange(
                     widget.taxonomy,
                     move: draft.move!,
                     params: draft.params,
