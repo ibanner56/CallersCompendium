@@ -21,9 +21,9 @@ void main() {
   final tax = contraTaxonomy;
   final renderer = FigureRenderer(tax);
 
-  test('contraTaxonomyVersion is 40', () {
-    expect(contraTaxonomyVersion, 40);
-    expect(tax.version, 40);
+  test('contraTaxonomyVersion is 41', () {
+    expect(contraTaxonomyVersion, 41);
+    expect(tax.version, 41);
   });
 
   group('box_circulate', () {

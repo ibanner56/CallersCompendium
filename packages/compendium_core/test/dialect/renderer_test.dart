@@ -2147,6 +2147,129 @@ void main() {
       });
     });
 
+    // Taxonomy v41 (#2705): `places` and `destination`.
+    group('zig-zag places and destination', () {
+      test('one place with no destination reads as before v41', () {
+        for (final params in <Map<String, Object?>>[
+          {},
+          {'places': 1},
+          {'destination': 'unspecified'},
+        ]) {
+          final f = testFigure(move: 'zig_zag', params: params);
+          expect(
+            renderer.render(f, d),
+            'zig left zag right with partner',
+            reason: '$params',
+          );
+          expect(
+            renderer.renderVerbose(f, d),
+            'zig left zag right with partner',
+            reason: '$params',
+          );
+        }
+      });
+
+      test("the issue's example: two places to third neighbors", () {
+        expect(
+          renderer.render(
+            Figure(
+              move: 'zig_zag',
+              params: {
+                'who': 'partners',
+                'places': 2,
+                'destination': 'thirdNeighbors',
+              },
+            ),
+            d,
+          ),
+          'zig left zag right zig left with partner to third neighbors',
+        );
+      });
+
+      test('each place alternates from the slide', () {
+        expect(
+          renderer.render(
+            Figure(move: 'zig_zag', params: {'places': 5, 'slide': 'right'}),
+            d,
+          ),
+          'zig right zag left zig right zag left zig right zag left '
+          'with partner',
+        );
+      });
+
+      test('the ender follows the destination (decision 3)', () {
+        expect(
+          renderer.renderSummary(
+            Figure(
+              move: 'zig_zag',
+              params: {
+                'places': 2,
+                'destination': 'thirdNeighbors',
+                'ender': 'ring',
+              },
+            ),
+            d,
+          ),
+          'zig left zag right zig left with partner to third neighbors '
+          'into a ring',
+        );
+      });
+
+      test('neither param reaches canonical text (decision 4)', () {
+        final plain = renderer.renderCanonical(Figure(move: 'zig_zag'));
+        expect(
+          renderer.renderCanonical(
+            Figure(
+              move: 'zig_zag',
+              params: {'places': 3, 'destination': 'thirdNeighbors'},
+            ),
+          ),
+          plain,
+        );
+      });
+
+      test('the gerund form gives every word its verb', () {
+        final two = Figure.modifier(
+          figures: [
+            Figure(move: 'swing'),
+            Figure(move: 'zig_zag'),
+          ],
+          beats: 8,
+        );
+        expect(
+          renderer.renderSummary(two, Dialect.canonical),
+          contains('zigging left and zagging right'),
+        );
+        final three = Figure.modifier(
+          figures: [
+            Figure(move: 'swing'),
+            Figure(move: 'zig_zag', params: {'places': 2}),
+          ],
+          beats: 8,
+        );
+        expect(
+          renderer.renderSummary(three, Dialect.canonical),
+          contains('zigging left, zagging right and zigging left'),
+        );
+      });
+
+      test('places is 1 to 5', () {
+        final spec = contraTaxonomy.moves['zig_zag']!.params['places']!;
+        expect(spec.validate(1), isTrue);
+        expect(spec.validate(5), isTrue);
+        expect(spec.validate(6), isFalse);
+        expect(spec.validate(0), isFalse);
+        expect(spec.validate('unspecified'), isFalse);
+      });
+
+      test('the wording slots offer the new words', () {
+        expect(
+          renderer.moveWordingSlots('zig_zag'),
+          containsAll(['turn', 'zag', 'more', 'with', 'destination']),
+        );
+      });
+    });
+
     group('balance flag prefix (ContraDB "balance &")', () {
       test(
         'petronella (leading, default balance) → "balance & petronella"',
