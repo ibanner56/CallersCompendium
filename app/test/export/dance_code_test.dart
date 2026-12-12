@@ -219,7 +219,7 @@ void main() {
     test('a double Mad Robin reads back double (ECD taxonomy v2, #2862)', () {
       // The frozen dictionary predates the ECD flag; the link must still
       // carry it, or a shared double Mad Robin arrives as a plain one.
-      final figure = Figure(
+      final figure = testFigure(
         move: 'ecd_mad_robin',
         params: const {
           'who': ['ones'],
