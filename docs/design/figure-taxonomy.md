@@ -86,11 +86,13 @@ searchKeywords: [allemande, almond]
   §5.2) that nothing shows yet.
 - **Aliases** are entries that resolve to a canonical move with pinned params
   (seesaw → dosido{shoulder: left}; swat the flea → box the gnat{hand:
-  left}; long lines → forward and back{formation: longLines}). A structured
+  left}; long lines → forward and back{formation: longLines}; balance the
+  ring → balance{who: everyone, formation: ring}). A structured
   search matches the id a figure is stored under, so a search for the move
   does not find its alias's figures. An alias with an `inversePairId` routes
-  a figure between itself and its target as the pinned param changes
-  (`Taxonomy.resolvedMoveId`).
+  a figure between itself and its target as the pinned params change
+  (`Taxonomy.resolvedMoveId`): away from the alias when any pin changes, and
+  to it when all of them hold (an alias pins more than one param since v41).
 - **`custom`** is a first-class move: `{text, beats}`; its text is
   dialect-processed and FTS-indexed. `contra corners` and `turn alone` embed an
   optional custom sub-text the same way.
@@ -153,7 +155,8 @@ gendered presets are deliberately not baked in.
 
 Adopted from ContraDB, with renames noted:
 
-allemande · arch & dive · balance · balance the ring ·
+allemande · arch & dive · balance (shapes, v41) · balance the ring (an alias of
+balance since v41) ·
 box circulate · box the gnat (alias: swat the flea) · butterfly whirl ·
 California twirl · cast (v40, not in ContraDB) · chain (role-parameterized, not "ladies chain") · circle ·
 circular hey (alias: square hey; v36, not in ContraDB) · contra corners · cross trails · **custom** · dosido (alias: seesaw) ·
@@ -2694,6 +2697,60 @@ If the amended change needs that pass to re-run, it needs a marker of its own.
       Box dance with an `N2 Men …` or `N0 Women …` line, imported on a v40
       device, can hold one.
 
+- v41 (`balance.formation`, with `balance_the_ring` as its alias, issue
+  #2809): a balance can name the shape the whole set balances in.
+  - **`balance.formation`** (`choice`, default `unspecified`): `ring`,
+    `star`, `diamond`, `facingStar`, `cloverleaf`, `longLines`, or `custom`
+    with the dancer's own words in **`formationText`** (`text`). The
+    maintainer chose the named shapes (2026-12-12) from #2809's count of The
+    Caller's Box corpus; every other shape is `custom`. Waves of four, long
+    waves, diagonal and interlocking waves are not formations: the wave
+    figures hold them (the maintainer, 2026-12-09), and intersecting waves of
+    four stay a custom figure by the same ruling.
+  - **One field at a time** (the maintainer's design): the editor shows
+    `formation` only while `who` is `everyone`, and `hand` otherwise, or when
+    the formation is `star`, where a balance always states its hand (ruled
+    2026-12-09; the facing star is not included). `formationText` shows only
+    for `custom`. `applyParamChange` clears a field the moment a change hides
+    it, so a user compound gets the same rule (`hidesBalanceField`,
+    `clearHiddenBalanceFields`).
+  - **`balance_the_ring`** is no longer a move: it is an alias of `balance`
+    pinning `who: everyone` and `formation: ring`, with
+    `inversePairId: balance` and `listedAsMove`, as `long_lines` is. It is the
+    first inverse pair on more than one pin: it routes to `balance` when
+    either pin changes, and a balance by everyone in a ring is stored as
+    `balance_the_ring`. Its 4-beat count, display line, dialect names and
+    wordings are its own as before.
+  - **Canonical text.** `balance`'s template is `{who} {move} {formation}`.
+    An unstated formation renders nothing, and the alias blanks its pins, so
+    no stored figure's canonical text changes: `neighbors balance` and
+    `balance the ring` stay byte-identical (the maintainer, 2026-12-12). A
+    named shape reads as a phrase (`everyone balance in a diamond`), a custom
+    one as its words. The display adds it after the hand: `everyone balance
+    right hand in a star`.
+  - **Stored only while stated.** `Taxonomy.dropUnstatedParams` and
+    `withoutListedAliasPins` drop an unstated formation, the words of a
+    formation that is not `custom`, and an unstated hand the editor hides, so
+    a balance that names no shape stores no new key, and a
+    `balance_the_ring` stores its beats alone, as before v41.
+  - **Imports.** The shared grammar reads the app's own phrase (`neighbors
+    balance in a diamond`) after any subject, and The Caller's Box's bare
+    shape with no subject or `everyone` (`Balance diamond`, `Balance star
+    (RH)`, `Balance wave of three`), the custom shapes from a list of the
+    corpus's (`custom shapes`, `figure_parser.dart`). A wave of two stays as
+    it was: its code names the pair that balances, not the whole set. A
+    custom shape keeps its `(…)` codes as the note
+    (`_balanceCustomShapeAnnotation`). A balance in a shape never folds into
+    the next figure (`balanceStatesShape`). `Balance ring` still reads as
+    `balance_the_ring`, and ContraDB and Caller's Companion readings keep the
+    id. A subject with a bare shape (`Partner balance wave of two`) and a
+    prefixed group (`[Groups of four] balance ring`) are not read.
+  - Migration: none, and no rebuild. **Older devices (v40)** know no
+    `formation` on a balance: their `validateFigure` rejects one as
+    `unknown_param`, as for every added param, so only a balance that states
+    a shape meets it. `balance_the_ring` is a move there, and a stored one
+    reads the same on both.
+
 ### ECD taxonomy versions
 
 `ecdTaxonomyVersion` (`ecd_taxonomy.dart`) is the same kind of documentary
@@ -2730,6 +2787,20 @@ instead, which the gate cannot see.
     of `ecd_gate` that pins nothing, with `listedAsMove`, as contra's
     `hand_cast` is. v1 had not shipped in a release tag, so it was amended in
     place rather than bumped (CONTRIBUTING.md "Versioned formats").
+
+- v2 (`ecd_balance.formation`, with `ecd_balance_ring` as its alias, issue
+    #2809, ADR-006 §9.7): as contra's v41. `formation` is `ring`,
+    `lineOfFour`, `square`, `diamond`, `becket`, or `custom` with
+    `formationText`, the set shapes ruled on for destinations (#2860) and a
+    ring, chosen by the maintainer on 2026-12-12. `ecd_balance_ring` is an
+    alias pinning `formation: ring` (one pin, `inversePairId: ecd_balance`,
+    `listedAsMove`). ECD has no rule between `who` and `formation`: `hand`
+    always shows, and only the custom words hide. `where` and `formation` can
+    both be stated (`balance forward in a diamond`). The ECD line reader reads
+    each shape in the words the display writes. No stored figure changes; an
+    older build rejects a stated `formation` as `unknown_param`. The
+    maintainer chose to ship it now, with contra's change (2026-12-12), rather
+    than hold it for the end of the gap assessment as #2809 first proposed.
 
 ### Square taxonomy versions
 
