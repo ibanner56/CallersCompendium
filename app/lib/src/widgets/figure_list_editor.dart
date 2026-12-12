@@ -4865,6 +4865,13 @@ class _MeanwhileSideEditorState extends State<_MeanwhileSideEditor> {
               )) {
                 draft.params[entry.key] = v;
               }
+              // As applyParamChange does for a top-level figure: a mirror
+              // figure's center is kept only while it is mirrored and names
+              // a pair (taxonomy v41, #2829).
+              final resolvedId = widget.taxonomy.resolve(draft.move!)?.id;
+              if (resolvedId != null) {
+                dropStrayMirrorCenter(resolvedId, draft.params);
+              }
               // #976: a `who` edit on a chain rewrites its role-implied
               // hand, mirroring ContraDB's `chainChange` (figure.js:256-263)
               // — an explicit hand set for the OLD role must not silently

@@ -677,17 +677,6 @@ class FigureRenderer {
           forCanonical: false,
           includeSilencedDefaults: true,
         );
-        // A mirror figure's split (v41, #2829) is offered to a wording as
-        // `{center}`, the whole "ones split twos"; the default line appends
-        // it after a comma ([_withMirrorSplit]).
-        if (mirrorSideParams.containsKey(def.id)) {
-          wordingSlots[mirrorCenterParam] = _mirrorSplitWords(
-            def,
-            params,
-            dialect,
-            false,
-          );
-        }
         // An ECD slot reads in a wording as it does in the default line
         // ("back to place", a set's unsaid right).
         if (isEcdMove(def.id)) {
@@ -1618,18 +1607,17 @@ class FigureRenderer {
       effectiveParams,
     );
     if (wording == null) return null;
-    // A mirror figure (taxonomy v41, #2829) takes a wording only if the
-    // wording places its split (`{center}`). One written before v41 was
-    // written for a sided figure: it would drop the split, and the mirror
-    // too where it names the side in place of `{move}` ("turn by the
-    // {hand}"), so the default line is used.
+    // A mirror figure (taxonomy v41, #2829) takes no move wording: a
+    // wording is written for a sided figure, and would drop the split, and
+    // the mirror too where it names the side in place of `{move}` ("turn by
+    // the {hand}"). The default line reads instead; a dialect's own move
+    // name still applies.
     final moveId = canonicalMoveId ?? taxonomy.resolve(figure.move)?.id;
     if (moveId != null &&
         isMirrored(
           moveId,
           effectiveParams ?? taxonomy.effectiveParams(figure),
-        ) &&
-        !_wordingSlotNames(wording).contains(mirrorCenterParam)) {
+        )) {
       return null;
     }
     return wording;

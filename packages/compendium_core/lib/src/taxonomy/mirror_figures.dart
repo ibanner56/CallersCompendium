@@ -19,12 +19,13 @@ const String mirrorSide = 'mirror';
 /// other (`ones` in "ones split twos"). Its choices are the pairs
 /// [invertPairDancerSet] inverts, so the split pair is always nameable; a
 /// line whose center has no inverse (`ones split threes`) is not read as a
-/// mirror figure. Stored only while it names a pair
-/// and the figure is mirrored: [Taxonomy.entryParams] seeds none, and
-/// `applyParamChange` stores none on a figure that is not mirrored and
-/// removes it when it is cleared or the figure stops being mirrored, so a figure that is not a split mirror carries no key a peer on
-/// taxonomy v40 (whose `validateFigure` rejects a param it does not know)
-/// would refuse.
+/// mirror figure. Stored only while it names a pair and the figure is
+/// mirrored: [Taxonomy.entryParams] seeds none, and `applyParamChange` (and
+/// [dropStrayMirrorCenter], for an editor that sets params itself) stores
+/// none on a figure that is not mirrored and removes it when it is cleared
+/// or the figure stops being mirrored. So a figure that is not a split
+/// mirror carries no key a peer on taxonomy v40 (whose `validateFigure`
+/// rejects a param it does not know) would refuse.
 const String mirrorCenterParam = 'center';
 
 /// The moves that take a mirror (the maintainer's list, 2026-12-09), each
@@ -69,3 +70,17 @@ bool hidesMirrorCenter(
     key == mirrorCenterParam &&
     mirrorSideParams.containsKey(moveId) &&
     !isMirrored(moveId, params);
+
+/// Removes [mirrorCenterParam] from [params] unless [moveId] (a resolved id)
+/// is mirrored and the center names a pair: the rule `applyParamChange`
+/// applies, for an editor that writes params directly (a meanwhile side or
+/// modifier child). Leaves every other move's own `center` alone.
+void dropStrayMirrorCenter(String moveId, Map<String, Object?> params) {
+  if (!mirrorSideParams.containsKey(moveId)) return;
+  final center = params[mirrorCenterParam];
+  if (center == null ||
+      center == ParamVocab.unspecified ||
+      !isMirrored(moveId, params)) {
+    params.remove(mirrorCenterParam);
+  }
+}

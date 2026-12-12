@@ -1396,6 +1396,17 @@ void main() {
         find.byKey(const ValueKey('figure-0-side-0-center')),
         findsOneWidget,
       );
+      final side = drafts.single.meanwhileSides!.first;
+      await _selectDropdownOption(tester, 'figure-0-side-0-center', 'ones');
+      expect(side.params['center'], 'ones');
+
+      // Leaving the mirror drops the stored center, as at the top level.
+      await _selectDropdownOption(tester, 'figure-0-side-0-hand', 'left');
+      expect(
+        find.byKey(const ValueKey('figure-0-side-0-center')),
+        findsNothing,
+      );
+      expect(side.params.containsKey('center'), isFalse);
     });
   });
 

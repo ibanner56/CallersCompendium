@@ -556,44 +556,43 @@ void main() {
       }
     });
 
-    test(
-      'a wording that does not place the split is not used for a mirror',
-      () {
-        final figure = testFigure(
-          move: 'allemande',
-          params: {
-            'who': 'neighbors',
-            'hand': mirrorSide,
-            'travel': 1.5,
-            mirrorCenterParam: 'ones',
-          },
-        );
-        final sided = Dialect.canonical.copyWith(
-          moveWordings: {'allemande': '{who} turn by the {hand} {travel}'},
-        );
-        expect(
-          renderer.render(figure, sided),
-          'neighbor mirror allemande 1½, ones split twos',
-        );
-        // The wording still reads for a sided allemande.
-        expect(
-          renderer.render(
-            testFigure(
-              move: 'allemande',
-              params: {'who': 'neighbors', 'hand': 'left', 'travel': 1.5},
-            ),
-            sided,
+    test('a move wording is not used for a mirror figure', () {
+      final figure = testFigure(
+        move: 'allemande',
+        params: {
+          'who': 'neighbors',
+          'hand': mirrorSide,
+          'travel': 1.5,
+          mirrorCenterParam: 'ones',
+        },
+      );
+      final sided = Dialect.canonical.copyWith(
+        moveWordings: {'allemande': '{who} turn by the {hand} {travel}'},
+      );
+      expect(
+        renderer.render(figure, sided),
+        'neighbor mirror allemande 1½, ones split twos',
+      );
+      // The wording still reads for a sided allemande.
+      expect(
+        renderer.render(
+          testFigure(
+            move: 'allemande',
+            params: {'who': 'neighbors', 'hand': 'left', 'travel': 1.5},
           ),
-          'neighbor turn by the left 1½',
-        );
-        final placed = Dialect.canonical.copyWith(
-          moveWordings: {'allemande': '{who} {move} {travel} ({center})'},
-        );
-        expect(
-          renderer.render(figure, placed),
-          'neighbor mirror allemande 1½ (ones split twos)',
-        );
-      },
-    );
+          sided,
+        ),
+        'neighbor turn by the left 1½',
+      );
+      // Nor a wording that names the split: the dialect editor offers no
+      // slot for it, and a mirror figure takes no wording at all.
+      final placed = Dialect.canonical.copyWith(
+        moveWordings: {'allemande': '{who} {move} {travel} ({center})'},
+      );
+      expect(
+        renderer.render(figure, placed),
+        'neighbor mirror allemande 1½, ones split twos',
+      );
+    });
   });
 }
