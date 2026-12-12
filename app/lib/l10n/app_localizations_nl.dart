@@ -10972,46 +10972,6 @@ class AppLocalizationsNl extends AppLocalizations {
       'Je gegevens zijn niet door de veiligheidscontrole gekomen en zijn mogelijk beschadigd. Overweeg te herstellen vanuit een back-up.';
 
   @override
-  String get startupEcdConvertTitle => 'ECD-dansen converteren?';
-
-  @override
-  String get startupEcdConvertMessage =>
-      'Wil je alle niet-Engelse dansen in je collectie met de tag “ECD” converteren naar Engelse dansen?';
-
-  @override
-  String get startupEcdConvertDontShowAgain => 'Dit niet meer tonen';
-
-  @override
-  String get startupEcdConvertDecline => 'Niet nu';
-
-  @override
-  String get startupEcdConvertConfirm => 'Converteren';
-
-  @override
-  String startupEcdConvertSnackbar(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count dansen geconverteerd naar Engels (ECD).',
-      one: '1 dans geconverteerd naar Engels (ECD).',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String startupEcdConvertUndoneSnackbar(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count dansen teruggezet.',
-      one: '1 dans teruggezet.',
-      zero:
-          'Er zijn geen dansen teruggezet: van elke dans zijn sindsdien het type of de tags gewijzigd.',
-    );
-    return '$_temp0';
-  }
-
-  @override
   String get appClosingMessage => 'Bezig met sluiten…';
 
   @override

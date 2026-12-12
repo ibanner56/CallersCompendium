@@ -506,7 +506,8 @@ one pull request per step, in this order. Each step updates this section.
 *The maintainer decided* (12 December 2026) to retire both conversions that
 predate English as a dance type, since an import can now say a collection is
 English: the on-launch prompt that changes dances tagged "ECD" to English
-dances, in its own pull request, and "Convert English dances" (§4.6), once
+dances, in its own pull request (done: the prompt is gone, and its setting is
+kept classified but no longer read), and "Convert English dances" (§4.6), once
 the silent upgrade has landed. The upgrade then covers its twins, and step 4
 its re-reading of unrecognized lines. Re-reading a contra figure's words with
 the ECD grammar, and converting a contra formation to its ECD shape, are

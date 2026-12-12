@@ -533,11 +533,21 @@ final Map<String, DataClassification> settingsClassifications = {
   // Records that the one-time custom-field sharing disclosure was shown on
   // this device. A boolean latch; contains no personal data.
   'custom_fields.sharing.disclosed': _backupLocalState,
-  // Opt-out latch for the on-launch "convert ECD-tagged dances" prompt: set
-  // only when the user checks its "don't show this again" box. Same shape as
-  // the custom-field disclosure latch above (a UI dismissal flag, no personal
-  // data), so it gets the same classification.
-  'ecd_convert_prompt_dismissed': _backupLocalState,
+  // Opt-out latch for the retired on-launch "convert ECD-tagged dances"
+  // prompt. A UI dismissal flag with no personal data, classified like the
+  // custom-field disclosure latch above.
+  'ecd_convert_prompt_dismissed': const DataClassification(
+    term: DpvTerm.nonPersonal,
+    subject: DataSubject.none,
+    egress: EgressClass.deviceLocal,
+    note:
+        'No longer read or written by this version (the on-launch "convert '
+        'ECD-tagged dances" prompt was retired). Kept classified, and in the '
+        'backup settings schema, so older builds and backups that still '
+        'carry it round-trip it unchanged; non-shareable installation state '
+        'retained in a user-controlled local backup, but not sent to project '
+        'infrastructure.',
+  ),
   'update_auto_check': _backupLocalState,
   'calendar_feed_url': const DataClassification(
     term: DpvTerm.unclassifiedPersonal,
