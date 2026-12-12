@@ -336,24 +336,23 @@ class FigureRenderer {
         ),
       );
     }
-    if (!figure.isCustom &&
-        _resolvedMoveWording(figure, dialect) != null &&
-        !figure.isMeanwhile) {
-      return _render(
-        figure,
-        dialect,
-        verbose: verbose,
-        decimals: decimals,
-        canonicalizeDiscouragedTerms: canonicalizeDiscouragedTerms,
-      );
-    }
+    // A wording set aside for the default line (a mirror figure's, #2829)
+    // takes the default line's balance and suffix too.
+    var wordingSetAside = false;
     final base = _render(
       figure,
       dialect,
       verbose: verbose,
       decimals: decimals,
       canonicalizeDiscouragedTerms: canonicalizeDiscouragedTerms,
+      onWordingSetAside: () => wordingSetAside = true,
     );
+    if (!figure.isCustom &&
+        !wordingSetAside &&
+        _resolvedMoveWording(figure, dialect) != null &&
+        !figure.isMeanwhile) {
+      return base;
+    }
     if (figure.isCustom) return base;
     final def = taxonomy.resolve(figure.move);
     if (def == null) return base;
@@ -485,6 +484,7 @@ class FigureRenderer {
     bool decimals = false,
     bool forCanonical = false,
     bool canonicalizeDiscouragedTerms = false,
+    void Function()? onWordingSetAside,
   }) => _withContainerTitle(
     _renderUntitled(
       figure,
@@ -493,6 +493,7 @@ class FigureRenderer {
       decimals: decimals,
       forCanonical: forCanonical,
       canonicalizeDiscouragedTerms: canonicalizeDiscouragedTerms,
+      onWordingSetAside: onWordingSetAside,
     ),
     figure,
     dialect,
@@ -500,6 +501,11 @@ class FigureRenderer {
   );
 
   /// [_render] without a container's title.
+  ///
+  /// [onWordingSetAside] is called when the dialect's move wording resolved
+  /// but the line read the default way instead (a mirror figure whose worded
+  /// line lost the move name), so [renderSummary] dresses it as a default
+  /// line.
   String _renderUntitled(
     Figure figure,
     Dialect dialect, {
@@ -507,6 +513,7 @@ class FigureRenderer {
     bool decimals = false,
     bool forCanonical = false,
     bool canonicalizeDiscouragedTerms = false,
+    void Function()? onWordingSetAside,
   }) {
     if (figure.isCustom) {
       final live = _renderUserFigure(
@@ -801,12 +808,13 @@ class FigureRenderer {
         // instead.
         final placedSplit = worded.contains(_mirrorSplitSentinel);
         final unmarked = worded.replaceAll(_mirrorSplitSentinel, '');
-        final moveWords = displayTemplate.slots['move'];
+        // Both sides with their spaces collapsed, as the rendered line's are:
+        // a dialect name with stray double spaces still counts.
+        final moveWords = _collapseSpaces(displayTemplate.slots['move'] ?? '');
         final keepsMirror =
             !isMirrored(def.id, params) ||
-            (moveWords != null &&
-                moveWords.isNotEmpty &&
-                unmarked.contains(moveWords));
+            (moveWords.isNotEmpty &&
+                _collapseSpaces(unmarked).contains(moveWords));
         if (keepsMirror) {
           final line = placedSplit
               ? unmarked
@@ -822,6 +830,7 @@ class FigureRenderer {
               ? _spliceAssumedSubjectMarker(displayLine)
               : _stripSubjectMark(displayLine);
         }
+        onWordingSetAside?.call();
       }
       final displayBase = _displayBaseFor(figure, def);
       if (displayBase != null) {

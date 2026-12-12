@@ -702,9 +702,46 @@ void main() {
           move: 'allemande',
           params: {'who': 'neighbors', 'hand': 'left', 'travel': 1.5},
         );
+        // Words the default line lacks, so the wording is shown to be used.
         expect(
-          withWording(plain, '{who} {move} {hand} {travel}[ ({center})]'),
-          'neighbor allemande left 1½',
+          withWording(plain, '{who} {move} {hand} {travel} smoothly{center}'),
+          'neighbor allemande left 1½ smoothly',
+        );
+      });
+
+      test('a dialect move name with doubled spaces still counts as shown', () {
+        final dialect = Dialect.canonical.copyWith(
+          moves: {'allemande': 'turn  around'},
+          moveWordings: {
+            'allemande': '{who} {move} {travel} smoothly ({center})',
+          },
+        );
+        expect(
+          renderer.render(figure, dialect),
+          'neighbor mirror turn around 1½ smoothly (ones split twos)',
+        );
+      });
+
+      test('set aside, the summary keeps the default line\'s balance', () {
+        final balanced = testFigure(
+          move: 'pull_by',
+          params: {
+            'who': 'neighbors',
+            'hand': mirrorSide,
+            mirrorCenterParam: 'ones',
+            'balance': true,
+          },
+        );
+        final unworded = renderer.renderSummary(balanced, Dialect.canonical);
+        expect(unworded, 'neighbor balance & mirror pull by, ones split twos');
+        expect(
+          renderer.renderSummary(
+            balanced,
+            Dialect.canonical.copyWith(
+              moveWordings: {'pull_by': '{who} pull by the {hand} {where}'},
+            ),
+          ),
+          unworded,
         );
       });
     });
