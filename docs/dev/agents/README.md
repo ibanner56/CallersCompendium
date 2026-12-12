@@ -19,6 +19,10 @@ to load it.
 | [session-cost.md](session-cost.md) | Scoping or orchestrating agent work, scheduling check-ins, or adding to the resident instructions |
 | [incidents.md](incidents.md) | You want the evidence behind a rule: the PR numbers, SHAs and reproductions |
 
+One row of the core's table is not a chapter: work on an issue (starting,
+stopping, finishing) routes to [CONTRIBUTING.md § Issue status](../../../CONTRIBUTING.md#issue-status),
+because human contributors follow the same steps.
+
 Path-scoped instructions live in [`.github/instructions/`](../../../.github/instructions/).
 Those attach automatically to sessions touching the matching paths, so a session
 that never opens `packages/compendium_core/lib/src/privacy/` never pays for the

@@ -129,7 +129,8 @@ report that needs clarification detours through `needs-info` and back. Not every
 issue reaches every stage — a duplicate or a `wont-fix` exits early.
 
 These labels are separate from GitHub's own issue status, the dropdown under an
-issue's title. Whoever is working on an issue keeps that one up to date; see
+issue's title. Maintainers set the labels; whoever is working on an issue keeps
+its GitHub status up to date. See
 [Issue status](../../CONTRIBUTING.md#issue-status).
 
 ## Priority: when will it be scheduled?

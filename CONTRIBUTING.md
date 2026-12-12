@@ -50,41 +50,51 @@ Working through an agent? [`AGENTS.md`](AGENTS.md) is the resident guide, and
 
 ### Issue status
 
-Every issue has a GitHub **status**: the dropdown under its title (Backlog,
-Todo, In progress, In review; closed as Done, Not planned or Duplicate). It is
-how everyone, human or agent, can tell at a glance whether an issue is free to
-pick up. Keep it true while you work on one:
+Issues have a GitHub **status**: the dropdown under the title (Backlog, Todo,
+In progress, In review; closed as Done, Not planned or Duplicate). Issues filed
+before the repository adopted statuses may have none until someone sets one. The
+status is how everyone, human or agent, can tell at a glance whether an issue is
+free to pick up, so keep it true while you work on one.
 
-1. **Before you start**, read it. An issue in **In progress** or **In review**
-   already has someone on it: look at its assignee and linked pull requests, and
-   ask on the issue before starting parallel work.
-2. **When you start**, assign yourself and set it to **In progress**.
+Assigning and setting a status need triage access or higher. Without it, GitHub
+ignores the change: comment on the issue instead to say you are taking it (or
+letting it go), so a maintainer can update it.
+
+1. **Before you start**, read the status. An issue in **In progress** or **In
+   review** already has someone on it: look at its assignee and linked pull
+   requests, and ask on the issue before starting parallel work.
+2. **When you start**, assign yourself and set the status to **In progress**.
+   (Assigning alone only moves an issue to **Todo**.)
 3. **Open the PR with a closing keyword** (`Closes #123`). GitHub then moves the
-   issue to **In review** once the PR is ready for review, and back to **In
-   progress** if the PR returns to draft or closes unmerged. Check that it moved;
-   if the PR does not close the issue, set the status yourself.
-4. **If you stop before finishing**, set it back to **Todo** (or **Backlog**) and
-   leave a comment saying what is done and what is left. GitHub only moves
-   statuses forward, so nobody else will.
-5. **Closing** is done by merging the PR, which marks the issue **Done**. Closing
-   as **Not planned** or **Duplicate** is a maintainer decision.
+   issue to **In progress** while the PR is a draft and **In review** once it is
+   ready for review, and back to **In progress** if the last such PR returns to
+   draft, closes unmerged or is unlinked. Check that it moved; if your PR does
+   not close the issue, set the status yourself.
+4. **If you stop before finishing**, unassign yourself, set the status back to
+   **Todo** if the work is still planned (**Backlog** if not), and leave a
+   comment saying what is done and what is left. GitHub never moves an issue
+   back to Todo or Backlog on its own.
+5. **Closing** happens when the PR merges into `main`, which closes the issue as
+   completed and marks it **Done**. Closing as **Not planned** or **Duplicate**
+   is a maintainer decision.
 
-Setting a status needs triage access or higher. If you don't have it, comment on
-the issue that you are taking it (or letting it go), and a maintainer will set
-it. Agents and scripts set it through the REST API:
+Agents and scripts set the status through the REST API, and must check the
+value it returns, because a status the caller may not set is dropped without an
+error:
 
 ```sh
-gh api -X PATCH repos/ibanner56/CallersCompendium/issues/<N> -f status="In progress"
+gh api -X PATCH repos/ibanner56/CallersCompendium/issues/<N> -f status="In progress" --jq .status.name
 ```
 
-and find issues by it with the `status:` search qualifier, for example
+Search by status with the quoted name, for example
 `is:issue is:open status:"In progress"`.
 
 The `status: …` *labels* are a separate thing: the triage lifecycle in the
-[triage rubric](docs/beta/triage-rubric.md#status-the-lifecycle), which
-maintainers and automation keep. Working on an issue does not change them.
-GitHub's issue statuses are in public preview, so the API and the automatic
-moves may change; [GitHub's docs](https://docs.github.com/en/issues/tracking-your-work-with-issues/learning-about-issues/about-issue-statuses)
+[triage rubric](docs/beta/triage-rubric.md#status-the-lifecycle). Maintainers
+and automation set those, including `status: in-progress`; contributors don't
+need to. GitHub's issue statuses are in public preview, so the API and the
+automatic moves may change;
+[GitHub's docs](https://docs.github.com/en/issues/tracking-your-work-with-issues/learning-about-issues/about-issue-statuses)
 are the reference.
 
 ### Testing expectations

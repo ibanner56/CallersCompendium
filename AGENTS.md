@@ -22,7 +22,7 @@ which question, and [docs/dev/agents/](docs/dev/agents/) for the chapters below.
 | [docs/dev/agents/incidents.md](docs/dev/agents/incidents.md) | You want the evidence behind a rule |
 
 Path-scoped rules live in [.github/instructions/](.github/instructions/) and
-load only for sessions that touch them.
+load only for sessions that touch those paths.
 
 ## Run the gates before you push
 
