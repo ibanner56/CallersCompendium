@@ -152,6 +152,15 @@ class CompoundArgumentEditor extends StatelessWidget {
             const [ParamVocab.unspecified],
           _ => null,
         },
+        // The field stops at the largest count every slot takes, so a slot
+        // with a lower maximum (`zig_zag.places`, 1 to 5, taxonomy v41) is
+        // not offered counts it would refuse.
+        maxPlaces: param.kind == ParamKind.places
+            ? allowed?.whereType<int>().fold<int?>(
+                null,
+                (max, v) => max == null || v > max ? v : max,
+              )
+            : null,
       ),
       dialect: dialect,
       mixer: mixer,

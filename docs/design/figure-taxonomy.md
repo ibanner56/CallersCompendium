@@ -130,7 +130,7 @@ to look, not a claim of drift.
 | handedness / shoulder | right, left | |
 | spinDirection | clockwise, counterclockwise | |
 | rotation | 0.25 … 2.5 in quarter steps | replaces ContraDB degrees (90–900) |
-| places | 1 … 10 int | ring/star travel; replaces ContraDB degrees; renders "N places". `circle.places` and `star.places` may also be `unspecified`, which renders nothing (v39) |
+| places | 1 … 10 int | ring/star travel; replaces ContraDB degrees; renders "N places". `circle.places` and `star.places` may also be `unspecified`, which renders nothing (v39). A spec may set a lower maximum (`ParamSpec.maxPlaces`): `zig_zag.places` is 1 … 5 and renders as extra zig and zag words, not "N places" (v41) |
 | number | 0 … 99 int | a plain count; renders the digits alone, no unit word. Figures of your own, and `starburst.travel` (v39), the one built-in slot of this kind |
 | fraction | 1/4, 1/2, 3/4, full, other | figure 8, poussette; `other` states its amount in the move's `amount` param (v39) |
 | beats | 0–64 int | 0 allowed for formation labels |
@@ -2694,89 +2694,155 @@ If the amended change needs that pass to re-run, it needs a marker of its own.
       left-hand chain. That reaches imported dances too: a Caller's
       Box dance with an `N2 Men …` or `N0 Women …` line, imported on a v40
       device, can hold one.
-
-- v41 (`roll_away`, issue #2736): a roll away says whether the guiding
-    dancer stays put, and where the rolled dancer goes. The maintainer's
-    decisions are recorded on the issue (2026-12-05), with one more made
-    while it was implemented (2026-12-12, below).
-    - `halfSashay` now says whether `who`, the dancer guiding the roll,
-      sidesteps across (on) or stays put (off), and **defaults to true**
-      (decision 1). Their canonical text is unchanged, because the flag is in
-      no template.
-    - **Stored roll aways and v40 peers** (the maintainer's decision of
-      2026-12-12, in the implementing session: a one-time pass plus handling
-      for older devices). Decision 1 assumed old figures leave the flag unset,
-      but before v41 `false` was its default, and the figure editor
-      (`entryParams`) stored it on every roll away it created, as the
-      ContraDB importer did on every one it read. So `figure_codec.dart`
-      writes a v41 roll away without a half sashay with a marker,
-      `guideStaysPut: true` (`rollAwayStaysPutMarker`), which no older build
-      writes and which never reaches a figure in memory, and decodes a
-      `false` without it as the default: that is how a roll away arriving
-      from a v40 device, by Device Sync, a backup, an archive or a dance link,
-      reads as a half sashay. A one-time sweep
-      (`rollAwayPreV41HalfSashayRepairDoneKey`) rewrites the dances stored on
-      this device so, and rebuilds their derived index. The marker is a key
-      of its own, not the presence of `where` (the maintainer's decision of
-      2026-12-12, on PR review): a v40 build saves a param it does not know
-      untouched (`param_types.dart`), so a v40 user who turns the flag off on
-      a v41 roll away that states a `where` (an ordinary roll away, there)
-      sends back `where` beside a `false` that has to read as a half sashay.
-      A v41 stay-put roll away synced to a v40 device shows there as a plain
-      roll away, reports the marker (and a stated `where`) as unknown params,
-      and keeps both when saved, so it reads back on v41 as stay put. One
-      edge is left: if a v40 user ticks the flag on such a figure and then
-      unticks it, the kept marker makes it read back as stay put, which is
-      what it was.
-    - New `where` (`ParamKind.choice`: `across`, `along`, `diagonally`;
-      default `unspecified`, decision 4). It is a `choice`, not a `direction`,
-      because `diagonally` is not in `ParamVocab.directions`. The template is
-      `{who} {move} {whom} {where}`, and an unspecified `where` renders
-      nothing, so every stored figure keeps its canonical text and nothing is
-      rebuilt; a test pins that. The issue asked for an optional
-      `[{where}]`; contra templates are expanded without optional groups, and
-      the sentinel already renders empty, so the brackets were left out (the
-      implementer's call). A stated `where` reaches canonical text as its raw
-      token (`role1s roll away partners diagonally`, decision 6), so "roll
-      away along" finds it. Canonical keeps `diagonally`, not "diagonally
-      across" (the maintainer's decision of 2026-12-12: no import source
-      writes that wording). An unstated `where` is not stored
-      (`dropUnstatedParams`, and the codec drops it from any roll away that
-      keeps its half sashay), so a v40 device meets the key only on a figure
-      that states one or stays put.
-    - Display (`_displayBaseRenderers['roll_away']`): `<who> roll away <whom>
-      [<where>] with a half sashay`, or, without one, `<who> roll away <whom>
-      [<where>], <who> stay put` (decision 5's example: `larks roll away
-      partner diagonally across, larks stay put`). `diagonally` reads
-      "diagonally across". As a modifier it reads "rolling away …, larks
-      staying put". A custom wording has the slots `who`, `move`, `whom`,
-      `where`, `sashay` and `stayPut`; a saved wording without `{stayPut}`
-      gives way to the default line for a roll away without a half sashay, so
-      it cannot show one as a plain roll away.
-    - Readers: the shared reader takes `across`, `along`, `diagonally
-      [across]` as `where` and `, <who> stay put` (or `stays`, or the
-      modifier line's `staying put`) as `halfSashay: false` with that `who`;
-      a stayer that is not the roller, or is whom it rolls away, is not read
-      so. The Caller's Box reads `(W roll R, M stay put)` (or `stays put`)
-      and its three siblings as `halfSashay: false`, the stay-put role being
-      `who` (decision 3). ContraDB never produces `false` (decision 2): the adapter
-      drops a `half_sashay` of false, and the dialect reads "with a half
-      sashay" as the flag rather than a note.
-    - `compendium_rubric` reads the new default (and a `false` without the
-      stay-put marker as a half sashay, as the codec does) and `where` (which names
-      the direction of the trade, not which pair trades), and defers a
-      stay-put roll away, whose end position it does not model (the
-      implementer's call; the maintainer asked for the rubric to be updated
-      in this change).
-    - ECD migration: the `ecd_rollaway` twin is given `halfSashay: true` when
-      the contra figure leaves it unstated (ECD's own default is no), carries
-      `where`, and is declined for a stay-put roll away or a `diagonally`,
-      which ECD's figure does not describe.
-    - **Older devices (v40)** do not know `where` or the stay-put marker:
-      `validateFigure` reports `unknown_param` for a figure that holds one, and v40 displays a roll
-      away without the half-sashay or stay-put clause, as it always did.
-      (Read from the current code's validator and v40's renderer, which has
-      no roll-away display line; not run on a v40 build.)
+- v41 (`zig_zag.places` and `zig_zag.destination`, issue #2705): a weave
+  that travels more than one place, and who the dancers end up facing. The
+  maintainer's examples are two Caller's Box dances, Ahead of the Curve
+  (#11624, `Weave the line with neighbor (L;R to S1; R;L to S2)`) and
+  Valerie's Trip to Portland (#517, `Weave the line with partner (L;R to N2;
+  R;L to N3)`), which v40 imported as one place with the whole bracket as the
+  note. The maintainer's decisions (2026-12-04, recorded on the issue):
+  - **`places`** is `ParamKind.places`, a concrete default of `1` (not the
+    sentinel, so no stored figure changes), at most 5. The maximum is new
+    infrastructure: `ParamSpec.maxPlaces`, read through `placesMax` by
+    `validate`, the figure editor's field, the wording-condition range and
+    `paramDomain`; every other places param keeps 1–10. The maintainer called
+    five tentative ("Five, I guess?") and asked for a check that no known
+    dance needs more. The corpus fixture (`figure_text_corpus.txt`) and both
+    dances need at most two; the full Caller's Box corpus was not scanned.
+  - **`destination`** is the full dancer-set domain with an `unspecified`
+    default, as `promenade.destination` (v29) is.
+  - **Display:** `places + 1` alternating zig and zag words from `slide`, then
+    `with <who>`, then `to <destination>` when stated, then the ender: "zig
+    left zag right zig left with partner to third neighbors into a ring". The
+    display template gains two wording slots, `{more}` (the words after the
+    zag) and `{destination}` ("to …"): `zig {turn} zag {zag} {more}{with}
+    {destination}`. The slot name `{more}` is the author's call (rejected:
+    `{places}`, which is the param's own name and would read as a count). A
+    dialect wording of `zig_zag` saved before v41 has neither slot, so it
+    shows a weave of any length as one place; the dialect editor lists the two
+    as missing. The verbose line gives every word its verb, the last after
+    "and": "zigging left, zagging right and zigging left".
+  - **Canonical text is unchanged** (decision 4): `renderTemplate` stays
+    `{who} {move} {slide}`, so neither param is found by typing its words
+    into search. No rebuild. Advanced search offers `destination` as a
+    dancer-set filter; it offers no control for `places`, as for every places
+    param (`figureParamChoices` has no list for the kind).
+  - **Read-back.** The ContraDB dialect's `_zigZag` and the display reader
+    `_zigZagDisplay` read further alternating words as places and a `to
+    <dancers>` after them as the destination (Caller's Companion's `Zig L, Zag
+    R, Zig L` is two places; `Zig Left, Zag R to new Neighbors` goes to
+    `nextNeighbors`). A run longer than five places is read as one place with
+    the rest as the note, as in v40, not as a shorter weave. The Caller's Box
+    reader (`_weavePath`) reads a bracket that is only a path: alternating
+    sides, `to <code>` ending each leg, and a next leg that starts on the side
+    the last ended on, which is one continuous slide (decision 6). So `(L;R to
+    N2; R;L to N3)` is `left`, two places, to `thirdNeighbors`, and `(R;L;R)`
+    is `right`, two places. A bracket whose legs do not chain (`L;R to N2; L;R
+    to N3`) declines as `(R;R …)` does. A midpoint (`to S1`) is not modelled
+    (decision 7); the author's call is to drop it rather than keep it as a
+    note, since it is the dancers met one place before the destination. A
+    path's bracket is no longer kept as a note.
+  - **Interop:** ContraDB's zig zag has no formal for either param, so the
+    ContraDB adapter and the Advanced-search translation leave them out (the
+    latter names them in `ignored`, except `places: 1`, which every ContraDB
+    zig zag is), with comments saying so.
+  - **Elsewhere:** a figure of your own's places param is no longer offered
+    `zig_zag.places` as a switch target, since a use of 6 to 10 would not
+    fit, and a compound's places argument bound to it stops at 5. The
+    rubric (`packages/compendium_rubric`) defers a weave of more than one
+    place, and reads a one-place weave whose `destination` is the next,
+    third or fourth neighbours as that progression, as it read the note
+    "to N2" before.
+  - Privacy: both are figure params inside the already-classified dance
+    figures column, so no registry entry is added.
+  - Migration: none, and no rebuild. **Older devices (v40)**, checked against
+    the v0.11.2-beta code: a figure stating either param renders without it
+    ("zig left zag right with partner into a ring" for a two-place weave to
+    third neighbours), and `validateFigure` reports `unknown_param` for each.
+    Whether its figure editor keeps the unknown params on save was not run.
+  - **Also in v41: `roll_away`** (issue #2736; it joined the unreleased
+    v41 of #2705 rather than adding v42, per the rule above): a roll away
+    says whether the guiding dancer stays put, and where the rolled dancer
+    goes. The maintainer's decisions are recorded on the issue (2026-12-05),
+    with more made while it was implemented (2026-12-12, below).
+      - `halfSashay` now says whether `who`, the dancer guiding the roll,
+        sidesteps across (on) or stays put (off), and **defaults to true**
+        (decision 1). Their canonical text is unchanged, because the flag is in
+        no template.
+      - **Stored roll aways and v40 peers** (the maintainer's decision of
+        2026-12-12, in the implementing session: a one-time pass plus handling
+        for older devices). Decision 1 assumed old figures leave the flag unset,
+        but before v41 `false` was its default, and the figure editor
+        (`entryParams`) stored it on every roll away it created, as the
+        ContraDB importer did on every one it read. So `figure_codec.dart`
+        writes a v41 roll away without a half sashay with a marker,
+        `guideStaysPut: true` (`rollAwayStaysPutMarker`), which no older build
+        writes and which never reaches a figure in memory, and decodes a
+        `false` without it as the default: that is how a roll away arriving
+        from a v40 device, by Device Sync, a backup, an archive or a dance link,
+        reads as a half sashay. A one-time sweep
+        (`rollAwayPreV41HalfSashayRepairDoneKey`) rewrites the dances stored on
+        this device so, and rebuilds their derived index. The marker is a key
+        of its own, not the presence of `where` (the maintainer's decision of
+        2026-12-12, on PR review): a v40 build saves a param it does not know
+        untouched (`param_types.dart`), so a v40 user who turns the flag off on
+        a v41 roll away that states a `where` (an ordinary roll away, there)
+        sends back `where` beside a `false` that has to read as a half sashay.
+        A v41 stay-put roll away synced to a v40 device shows there as a plain
+        roll away, reports the marker (and a stated `where`) as unknown params,
+        and keeps both when saved, so it reads back on v41 as stay put. One
+        edge is left: if a v40 user ticks the flag on such a figure and then
+        unticks it, the kept marker makes it read back as stay put, which is
+        what it was.
+      - New `where` (`ParamKind.choice`: `across`, `along`, `diagonally`;
+        default `unspecified`, decision 4). It is a `choice`, not a `direction`,
+        because `diagonally` is not in `ParamVocab.directions`. The template is
+        `{who} {move} {whom} {where}`, and an unspecified `where` renders
+        nothing, so every stored figure keeps its canonical text and nothing is
+        rebuilt; a test pins that. The issue asked for an optional
+        `[{where}]`; contra templates are expanded without optional groups, and
+        the sentinel already renders empty, so the brackets were left out (the
+        implementer's call). A stated `where` reaches canonical text as its raw
+        token (`role1s roll away partners diagonally`, decision 6), so "roll
+        away along" finds it. Canonical keeps `diagonally`, not "diagonally
+        across" (the maintainer's decision of 2026-12-12: no import source
+        writes that wording). An unstated `where` is not stored
+        (`dropUnstatedParams`, and the codec drops it from any roll away that
+        keeps its half sashay), so a v40 device meets the key only on a figure
+        that states one or stays put.
+      - Display (`_displayBaseRenderers['roll_away']`): `<who> roll away <whom>
+        [<where>] with a half sashay`, or, without one, `<who> roll away <whom>
+        [<where>], <who> stay put` (decision 5's example: `larks roll away
+        partner diagonally across, larks stay put`). `diagonally` reads
+        "diagonally across". As a modifier it reads "rolling away …, larks
+        staying put". A custom wording has the slots `who`, `move`, `whom`,
+        `where`, `sashay` and `stayPut`; a saved wording without `{stayPut}`
+        gives way to the default line for a roll away without a half sashay, so
+        it cannot show one as a plain roll away.
+      - Readers: the shared reader takes `across`, `along`, `diagonally
+        [across]` as `where` and `, <who> stay put` (or `stays`, or the
+        modifier line's `staying put`) as `halfSashay: false` with that `who`;
+        a stayer that is not the roller, or is whom it rolls away, is not read
+        so. The Caller's Box reads `(W roll R, M stay put)` (or `stays put`)
+        and its three siblings as `halfSashay: false`, the stay-put role being
+        `who` (decision 3). ContraDB never produces `false` (decision 2): the adapter
+        drops a `half_sashay` of false, and the dialect reads "with a half
+        sashay" as the flag rather than a note.
+      - `compendium_rubric` reads the new default (and a `false` without the
+        stay-put marker as a half sashay, as the codec does) and `where` (which names
+        the direction of the trade, not which pair trades), and defers a
+        stay-put roll away, whose end position it does not model (the
+        implementer's call; the maintainer asked for the rubric to be updated
+        in this change).
+      - ECD migration: the `ecd_rollaway` twin is given `halfSashay: true` when
+        the contra figure leaves it unstated (ECD's own default is no), carries
+        `where`, and is declined for a stay-put roll away or a `diagonally`,
+        which ECD's figure does not describe.
+      - **Older devices (v40)** do not know `where` or the stay-put marker:
+        `validateFigure` reports `unknown_param` for a figure that holds one, and v40 displays a roll
+        away without the half-sashay or stay-put clause, as it always did.
+        (Read from the current code's validator and v40's renderer, which has
+        no roll-away display line; not run on a v40 build.)
 
 ### ECD taxonomy versions
 

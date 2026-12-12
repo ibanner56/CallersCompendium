@@ -198,7 +198,8 @@ tree. Conforms to [ux.md](ux.md) §1 and [dialect.md](dialect.md)
    `figure_8.lead`, `form_long_waves.balance`/`whom`/`whom2`/`whomHand`, `gate.pair`/
    `direction`/`travel`, `hey.meetTarget`/`pass2`, `mad_robin.direction`/`whom`,
    `promenade.destination`/`singleFile`, `roll_away.halfSashay`/`where`,
-   `slice.by`/`return`, `swing.endFacing`, `turn_alone.custom`, `zig_zag.ender`.
+   `slice.by`/`return`, `swing.endFacing`, `turn_alone.custom`, `zig_zag.ender`/
+   `places`/`destination` (taxonomy v41).
    Most are parameters the importer never sets (it sees only rendered prose).
 
    *Mechanics that are easy to get wrong.* `*` means "any" at every formal

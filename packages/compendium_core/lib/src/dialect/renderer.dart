@@ -1405,9 +1405,23 @@ class FigureRenderer {
       return rendered.replaceFirst(_forwardWord, 'going forward');
     }
     if (moveId != 'zig_zag') return rendered;
-    final zigged = rendered.replaceFirst(RegExp(r'\bzig\b'), 'zigging');
-    return zigged.replaceFirst(RegExp(r'\bzag\b'), 'and zagging');
+    // Every zig and zag takes the verb, the last after "and" and any before it
+    // after a comma (v41, #2705): "zigging left, zagging right and zigging
+    // left". Two words, every line before v41, read "zigging left and zagging
+    // right" as they always have.
+    final count = _zigZagWord.allMatches(rendered).length;
+    var index = 0;
+    return rendered.replaceAllMapped(_zigZagWord, (match) {
+      final i = index++;
+      final gerund = '${match[2]}ging';
+      if (i == 0) return '${match[1]}$gerund';
+      return i == count - 1 ? ' and $gerund' : ', $gerund';
+    });
   }
+
+  /// A zig or zag word of the zig-zag's display line, with the space before
+  /// it (group 1) and the word (group 2).
+  static final RegExp _zigZagWord = RegExp(r'(\s*)\b(zig|zag)\b');
 
   Map<String, String> _renderTemplateSlots(
     Figure figure,
@@ -3420,7 +3434,14 @@ class FigureRenderer {
     // The zag direction is the mirror of the zig (`turn`) direction. ContraDB
     // omits the partners subject; per the ratified decision we instead surface
     // it as a trailing "with <subject>" (singular, per PR1). The ender clause is
-    // appended separately by [_summarySuffix].
+    // appended separately by [_summarySuffix], so it follows the destination.
+    //
+    // v41 (#2705): each place beyond the first adds one more alternating word
+    // after the zag, in `{more}` ("zig left" for two places), and a stated
+    // `destination` reads "to <dancers>" after the subject, in
+    // `{destination}`: "zig left zag right zig left with partner to third
+    // neighbors". One place with no destination, every figure stored before
+    // v41, leaves both slots empty and reads as it always has.
     'zig_zag': (r, def, params, dialect, verbose, decimals) {
       final turnRaw = params['slide'];
       final turn = turnRaw is String
@@ -3437,11 +3458,23 @@ class FigureRenderer {
       // Omit the "with <subject>" suffix entirely when the subject renders
       // empty — never emit a dangling "with".
       final suffix = swho.isEmpty ? '' : ' with $swho';
+      final placesRaw = params['places'];
+      final places = placesRaw is int ? placesRaw : 1;
+      final more = [
+        // Word i (0 the zig, 1 the zag) slides `turn` when even, else `zag`.
+        for (var i = 2; i <= places; i++) i.isEven ? 'zig $turn' : 'zag $zag',
+      ].join(' ');
+      final destRaw = params['destination'];
+      final destination = destRaw == null || _isUnspecified(destRaw)
+          ? ''
+          : 'to ${destRaw is String ? r._displayGroup(destRaw, dialect) : _displayScalar(destRaw)}';
       return _displayTemplate({
         'turn': turn,
         'zag': zag,
+        'more': more,
         'with': suffix,
-      }, 'zig {turn} zag {zag}{with}');
+        'destination': destination,
+      }, 'zig {turn} zag {zag} {more}{with} {destination}');
     },
     // ContraDB `slice` has no `words` fn → `figureGenericWords` over its labels:
     // words(smove, sslide, sincrement, sreturn). `slice_increment` couple→"",

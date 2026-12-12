@@ -199,7 +199,7 @@ void main() {
         'slice': ['by', 'return'],
         'swing': ['endFacing'],
         'turn_alone': ['custom'],
-        'zig_zag': ['ender'],
+        'zig_zag': ['destination', 'ender', 'places'],
       });
     });
 
@@ -296,6 +296,13 @@ void main() {
       // Not a quarter turn, or not a whole number of places: left out.
       expect(ignoredBy('mad_robin', {'travel': 1.3}), {'mad_robin.travel'});
       expect(ignoredBy('circle', {'places': 11}), {'circle.places'});
+      // Taxonomy v41 (#2705): every ContraDB zig zag is one place, so that
+      // filter is exact; more places, or a destination, are left out.
+      expect(ignoredBy('zig_zag', {'places': 1}), isEmpty);
+      expect(ignoredBy('zig_zag', {'places': 2}), {'zig_zag.places'});
+      expect(ignoredBy('zig_zag', {'destination': 'nextNeighbors'}), {
+        'zig_zag.destination',
+      });
       expect(leaf('square_through', {'places': 3}), [
         'figure',
         'square through',
