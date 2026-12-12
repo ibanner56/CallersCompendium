@@ -3172,8 +3172,8 @@ If the amended change needs that pass to re-run, it needs a marker of its own.
     - **Settings defaults** offer no fraction for contra corners (the agent's
       call): a full one stores no key, so a saved `half` would be laid over
       every contra corners typed as full, and picking the move would keep 16
-      beats beside it. A figure 8's `double` and a Rory O'More's `twoPlaces`
-      defaults have the same first gap and are left as they were.
+      beats beside it. #2894 later did the same for a figure 8's `double` and
+      a Rory O'More's `twoPlaces` (`statedByOmission`).
     - **Reading text:** `parseFigureLines` reads `<dancers> turn contra corners
       1/2` and the display's own `<dancers> contra corners halfway` (no `turn`
       needed with `halfway`) as half, so the round-trip sweep reads every
