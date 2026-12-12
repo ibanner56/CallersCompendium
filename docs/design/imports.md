@@ -3769,6 +3769,13 @@ ECD dance.
   partner's place. Not read: `#1L`/`#1R`, which name a dancer by position in
   the couple rather than by role (no selector holds that; the maintainer
   agreed, 10 December 2026), and `to new places`, which is not one of the destinations.
+- **Spiral** (#2874, ECD taxonomy v2). `spiral`, and `spiral`, `spiralling`
+  or `spiraling` followed by `in` or `out`, is `ecd_spiral` with that
+  `inOut`. A spin (`clockwise`, `ACW`) is its `direction`, an amount
+  (`once and a half`, `1½`) its `travel`, and a destination is where it
+  ends, so its display reads back. `spiral in, fall back` is two figures.
+  A hand or a `where` (`up the set`) has no place to be held, so such a
+  line stays custom.
 - **Rings.** A circle's or star's fraction ("half way") is a number of places
   from the size of the ring (§7.3): a size the line states (`circle six left
   half way`), the couples the subject names, or the dance's formation
