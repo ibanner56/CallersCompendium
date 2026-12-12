@@ -142,6 +142,17 @@ String? figureSnippetSignature(Figure figure, Taxonomy taxonomy) {
       ..add(fractionAmountParam)
       ..sort();
   }
+  // Likewise an ECD `placeOf` or `custom` destination's own words (ECD v2,
+  // #2860): the line shows them in place of the bare value, so "to first
+  // corners' place" and "to second corners' place" are different figures.
+  // Only words a v2 value states join, so no stored key changes.
+  if (salient.contains('destination')) {
+    if (keepsEcdDestinationOf(effective)) salient.add(ecdDestinationOfParam);
+    if (keepsEcdDestinationText(effective)) {
+      salient.add(ecdDestinationTextParam);
+    }
+    salient.sort();
+  }
   final parts = <String>[];
   for (final name in salient) {
     final value = effective[name];

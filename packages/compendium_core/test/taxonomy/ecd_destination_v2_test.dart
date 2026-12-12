@@ -137,6 +137,46 @@ void main() {
     });
   });
 
+  group('stored keys', () {
+    test("a v1 figure's canonical key is unchanged", () {
+      final f = _fig('ecd_cross', {
+        'who': ['partners'],
+        'destination': 'partnersPlace',
+      });
+      final key = figureCanonicalKey(f, _ecd);
+      expect(key, isNot(contains(ecdDestinationOfParam)));
+      expect(key, isNot(contains(ecdDestinationTextParam)));
+    });
+
+    test("a v2 destination's own words are in its canonical key", () {
+      String key(String who) => figureCanonicalKey(
+        _fig('ecd_cross', {'destination': 'placeOf', 'destinationOf': who}),
+        _ecd,
+      );
+      expect(key('firstCorners'), isNot(key('secondCorners')));
+    });
+
+    test("a v2 destination's own words are in its snippet key", () {
+      String? key(Map<String, Object?> p) =>
+          figureSnippetSignature(_fig('ecd_cross', p), _ecd);
+      expect(
+        key({'destination': 'placeOf', 'destinationOf': 'firstCorners'}),
+        isNot(
+          key({'destination': 'placeOf', 'destinationOf': 'secondCorners'}),
+        ),
+      );
+      expect(
+        key({'destination': 'custom', 'destinationText': 'a'}),
+        isNot(key({'destination': 'custom', 'destinationText': 'b'})),
+      );
+      // A v1 figure's key names neither.
+      expect(
+        key({'destination': 'place'}),
+        isNot(contains(ecdDestinationOfParam)),
+      );
+    });
+  });
+
   group('editor rules', () {
     test('custom keeps its words; leaving it clears them', () {
       var p = _change('ecd_cross', {}, 'destination', 'custom');

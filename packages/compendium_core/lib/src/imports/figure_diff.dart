@@ -139,6 +139,15 @@ String figureCanonicalKey(Figure figure, Taxonomy taxonomy) {
       statedFractionAmount(effective) == null) {
     effective.remove(fractionAmountParam);
   }
+  // An ECD destination's selector or words (ECD v2, #2860) likewise count
+  // only beside the value that reads them, so every figure stored before v2
+  // keeps its key.
+  if (!keepsEcdDestinationOf(effective)) {
+    effective.remove(ecdDestinationOfParam);
+  }
+  if (!keepsEcdDestinationText(effective)) {
+    effective.remove(ecdDestinationTextParam);
+  }
   final keys = effective.keys.toList()..sort();
   final parts = <String>[];
   for (final name in keys) {
