@@ -973,6 +973,7 @@ class CompendiumRepositories {
     squareTaxonomyCanonicalRebuildDoneKey: null,
     chainHandBackfillDoneKey: null,
     callersBoxRollAwayRoleRepairDoneKey: null,
+    starPromenadeCenterNoteMigrationDoneKey: null,
     shareableTextNormalisationScopeKey: _normalisationScope,
     normalisationDerivedIndexRepairDoneKey: null,
     customFieldIndexRepairDoneKey: null,
@@ -1114,6 +1115,10 @@ class CompendiumRepositories {
         onProgress: onDerivedRebuildProgress,
       );
       rebuiltThisCall = await _repairCallersBoxRollAwayIfNeeded(
+        alreadyRebuilt: rebuiltThisCall,
+        onProgress: onDerivedRebuildProgress,
+      );
+      rebuiltThisCall = await _migrateStarPromenadeCenterNotesIfNeeded(
         alreadyRebuilt: rebuiltThisCall,
         onProgress: onDerivedRebuildProgress,
       );
@@ -2923,6 +2928,86 @@ class CompendiumRepositories {
     }
 
     await _writeSweepMarker(callersBoxRollAwayRoleRepairDoneKey, '"done"');
+    return alreadyRebuilt || rewroteAny;
+  }
+
+  /// Moves a star promenade's center from the note The Caller's Box import
+  /// wrote before taxonomy v41 into the `center` and `centerHand` params
+  /// (#2789, the maintainer's decision 1): only a figure whose whole note is
+  /// exactly one `<dancers> by the <right|left> in the center` phrase and that
+  /// states neither param yet, and the note is cleared in the same write
+  /// ([DanceRepository.migrateStarPromenadeCenterNoteFigures]). Every other
+  /// note is left alone, so a second run finds nothing to do.
+  ///
+  /// Not scoped to The Caller's Box's provenance, unlike
+  /// [_repairCallersBoxRollAwayIfNeeded]: the phrase means the same whoever
+  /// stored it, and a figure copied into a dance of another source keeps its
+  /// note's meaning.
+  ///
+  /// Row rewrites and the durable derived-rebuild marker are committed
+  /// together, then the derived rows are rebuilt (the moved center is in each
+  /// row's stored params, which structured search reads), then the marker is
+  /// written. The rebuild is owed by the rewrite alone: an earlier rebuild in
+  /// the same call read the rows before it.
+  Future<bool> _migrateStarPromenadeCenterNotesIfNeeded({
+    required bool alreadyRebuilt,
+    DerivedRebuildProgressCallback? onProgress,
+  }) async {
+    final done = await db
+        .customSelect(
+          'SELECT 1 FROM settings WHERE key = ? AND deleted_at IS NULL',
+          variables: [
+            Variable.withString(starPromenadeCenterNoteMigrationDoneKey),
+          ],
+        )
+        .get();
+    if (done.isNotEmpty) return alreadyRebuilt;
+
+    final rows = await db
+        .customSelect(
+          'SELECT id, figures_json FROM dances',
+          readsFrom: {db.dances},
+        )
+        .get();
+    var rewroteAny = false;
+    await db.transaction(() async {
+      for (final row in rows) {
+        final figures = _decodeSweepFigures(row.read<String>('figures_json'));
+        // Skipped, not rewritten: the stored bytes stay exactly as they are.
+        if (figures == null) continue;
+        final migrated = dances.migrateStarPromenadeCenterNoteFigures(figures);
+        if (identical(migrated, figures)) continue;
+        rewroteAny = true;
+        // normalization-structure-exempt: derived maintenance writes encoded
+        // figures already produced from the canonical dance model.
+        await db.customUpdate(
+          // sync-invariant-exclusion: maintenance-backfill is idempotent; not a sync record edit.
+          'UPDATE ${db.dances.actualTableName} SET figures_json = ? '
+          'WHERE id = ?',
+          variables: [
+            Variable<String>(encodeFigures(migrated)),
+            Variable<String>(row.read<String>('id')),
+          ],
+          updates: {db.dances},
+          updateKind: UpdateKind.update,
+        );
+      }
+      if (rewroteAny) {
+        await _writeSweepMarker(derivedRebuildRequiredKey, 'true');
+      }
+    });
+
+    if (rewroteAny) {
+      await runDerivedRebuild(onProgress: onProgress);
+      await db.customUpdate(
+        'DELETE FROM ${db.settings.actualTableName} WHERE key = ?',
+        variables: [Variable<String>(derivedRebuildRequiredKey)],
+        updates: {db.settings},
+        updateKind: UpdateKind.delete,
+      );
+    }
+
+    await _writeSweepMarker(starPromenadeCenterNoteMigrationDoneKey, '"done"');
     return alreadyRebuilt || rewroteAny;
   }
 }

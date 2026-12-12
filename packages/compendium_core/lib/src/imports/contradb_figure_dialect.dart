@@ -43,13 +43,41 @@ import 'while_container.dart';
 /// OWASP display-spoofing hygiene), so an extracted note is sanitised plain
 /// data. Notes are stored as data on [Figure.note] and never interpreted or
 /// rendered as HTML.
+///
+/// This is the front-end for text that is NOT known to come from ContraDB: it
+/// is first in the free-text fan-out (`figureFanOutFrontEnds`), which reads
+/// typed lines, the app's own display and saved import-gap customs. A real
+/// ContraDB import reads with [contraDbImportFigureFrontEnd] instead, which
+/// differs only in how it reads a star promenade.
 const FigureFrontEnd contraDbHtmlFigureFrontEnd = FigureFrontEnd(
   preRecognizers: _recognizers,
   declineToCustom: _declineStarPromenade,
 );
 
-/// Vetoes ContraDB `star promenade` lines so they reach the custom fallback
-/// rather than being structured (taxonomy v26, #843).
+/// The front-end for a line ContraDB rendered: [contraDbHtmlFigureFrontEnd],
+/// plus ContraDB's star promenade (taxonomy v41, #2789).
+///
+/// ContraDB's subject on a star promenade names the dancers in the CENTER,
+/// while the app's own wording, and The Caller's Box's, names whom they pick
+/// up (`who`, #843). The two read the same words differently (`role2s star
+/// promenade ½` is a center of role2s here and a `who` of role2s anywhere
+/// else), so only a line known to be ContraDB's is read the ContraDB way:
+/// `contradb_html_adapter.dart` passes `fromContraDb` to
+/// [parseContraDbFigureLine]. Every other caller keeps the veto, so text typed
+/// into the app, its own display read back, and a saved custom reparsed all
+/// read the subject as `who`, as before.
+///
+/// No veto here: [_contraDbStarPromenade] runs first and either structures the
+/// line or sends it to custom itself, so the shared recognizer, which reads
+/// the subject as `who`, never sees it.
+const FigureFrontEnd contraDbImportFigureFrontEnd = FigureFrontEnd(
+  preRecognizers: [_contraDbStarPromenade, ..._recognizers],
+);
+
+/// Vetoes `star promenade` lines in text not known to be ContraDB's, so they
+/// reach the custom fallback rather than being structured by this front-end
+/// (taxonomy v26, #843). The fan-out then lets The Caller's Box front-end
+/// read them, with the subject as `who`.
 ///
 /// **Deleting the recognizer is not enough, and that is the whole reason this
 /// hook exists.** The shared recognizers in `figure_parser.dart` are
@@ -63,6 +91,10 @@ const FigureFrontEnd contraDbHtmlFigureFrontEnd = FigureFrontEnd(
 ///
 /// Anchored on the two-word phrase so a plain `promenade` — a different move,
 /// with an unaffected reading — is untouched.
+///
+/// A real ContraDB import no longer comes through here: since taxonomy v41
+/// (#2789) [contraDbImportFigureFrontEnd] structures it, with ContraDB's
+/// subject as the `center`.
 ///
 /// **Case-insensitivity comes from the regex flag, NOT from the input.**
 /// Matching runs on the SCRUBBED text, which is role-canonicalized but is
@@ -78,6 +110,13 @@ const FigureFrontEnd contraDbHtmlFigureFrontEnd = FigureFrontEnd(
 /// and you ship a matcher that silently misses every capitalised line.
 bool _declineStarPromenade(String scrubbed) =>
     _starPromenadeVeto.hasMatch(scrubbed);
+
+/// Whether [text] names a star promenade, by the words [_declineStarPromenade]
+/// vetoes. The re-check of import-gap customs (`reparse_custom_figures.dart`)
+/// keeps such a line custom: it cannot tell whose wording the line is, and a
+/// ContraDB line read as The Caller's Box's puts ContraDB's center in `who`
+/// (#2789; only a re-import structures a ContraDB custom).
+bool mentionsStarPromenade(String text) => _starPromenadeVeto.hasMatch(text);
 
 /// `caseSensitive: false` is LOAD-BEARING — see [_declineStarPromenade]. The
 /// scrubbed text this runs against retains its source casing.
@@ -151,20 +190,29 @@ final RegExp _whileConnective = whileConnective;
 ///   from [parseFigureLine], so this importer path cannot create a nested
 ///   container and the direct factory call is safe. The persisted model still
 ///   permits one bounded other-kind nesting level.
+///
+/// [fromContraDb] says the line is ContraDB's own rendering (a ContraDB
+/// import), which reads a star promenade's subject as its center
+/// ([contraDbImportFigureFrontEnd]); without it the line is read as text of
+/// unknown origin ([contraDbHtmlFigureFrontEnd]).
 Figure? parseContraDbFigureLine(
   String rawText, {
   int beats = 0,
   bool progression = false,
   Taxonomy? taxonomy,
   String Function(String)? scrub,
+  bool fromContraDb = false,
 }) {
+  final frontEnd = fromContraDb
+      ? contraDbImportFigureFrontEnd
+      : contraDbHtmlFigureFrontEnd;
   final whole = parseFigureLine(
     rawText,
     beats: beats,
     progression: progression,
     taxonomy: taxonomy,
     scrub: scrub,
-    frontEnd: contraDbHtmlFigureFrontEnd,
+    frontEnd: frontEnd,
   );
   if (whole == null) return null;
   // Issue #295: the combined `allemandeOrbitWords` line becomes
@@ -213,7 +261,7 @@ Figure? parseContraDbFigureLine(
       side,
       taxonomy: taxonomy,
       scrub: scrub,
-      frontEnd: contraDbHtmlFigureFrontEnd,
+      frontEnd: frontEnd,
     );
     // `f` is only `null` when `side` is empty after scrubbing (defensive —
     // decline the fan-out rather than drop a side; `whole` still preserves
@@ -2440,22 +2488,73 @@ String? _roryTwoPlaces(_Scan s) {
   return null;
 }
 
-/// ContraDB's `starPromenadeWords` — the `[who] star promenade HAND ROTATION`
-/// grammar — has **no recognizer here, deliberately** (taxonomy v26, #843).
+/// ContraDB's `starPromenadeWords`:
+/// `[<center>] star promenade <hand> <rotation>`, read only for a real ContraDB import
+/// ([contraDbImportFigureFrontEnd]; taxonomy v41, #2789).
 ///
-/// ContraDB's `who`+`hand` name, as a pair, the dancers with a hand in the
-/// CENTER; our `who` now names the dancer you PICK UP on the side (owner
-/// ruling, 2026-08-06). The pick-up relationship is not recoverable from the
-/// center role, and approximating it would assert the wrong dancers — so these
-/// lines fall to the custom fallback, which keeps ContraDB's own wording
-/// verbatim. This is a deliberate, owner-accepted structure regression, not an
-/// oversight.
+/// ContraDB's `who` + `hand` name the dancers in the CENTER and the hand they
+/// hold, so they fill `center` and `centerHand`. ContraDB never says whom the
+/// dancers pick up, which is our `who` (#843), so `who` is written as
+/// `unspecified` (the maintainer's decision 2 on #2789) and never from the
+/// line. libfigure leaves the subject out when it is `gentlespoons`
+/// (`words(who != "gentlespoons" && swho, …)`), so a line with none is a
+/// center of `role1s`. Its `xhand_spin` renders `right`, `left`, `* hand` (any
+/// hand) or `____` (none chosen); the last two state no hand.
 ///
-/// The recognizer was DELETED rather than left unregistered: it emitted a
-/// `hand` param that `star_promenade` no longer declares, so re-registering it
-/// would write a param the taxonomy would silently ignore. The corresponding
-/// `contradb_adapter.dart` `_MoveMap` entry is likewise absent, with a comment
-/// pointing here.
+/// Every `star promenade` line ends here: one this grammar cannot read (a
+/// subject ContraDB's `chooser_pair` does not offer, a word before the
+/// subject) goes to custom text rather than to the shared recognizer, which
+/// would read its subject as `who`.
+FigureMatch? _contraDbStarPromenade(String text) {
+  if (!_starPromenadeVeto.hasMatch(text)) return null;
+  final s = _Scan(text);
+  final subject = _subject(s);
+  final center = subject ?? 'role1s';
+  if (!_contraDbStarPromenadeCenters.contains(center) ||
+      !s.eatPhrase('star promenade')) {
+    return const FigureMatch.customFallback();
+  }
+  final params = <String, Object?>{
+    'who': ParamVocab.unspecified,
+    'center': center,
+  };
+  final hand = _leftRight(s.peek());
+  if (hand != null) {
+    s.take();
+    params['centerHand'] = hand;
+  } else {
+    // Any hand, or none chosen: nothing stated, so nothing stored
+    // (`starPromenadeCenterParams`).
+    s.eatPhrase('* hand') || s.eat('____');
+  }
+  final rot = _rotation(s.peek());
+  if (rot != null) {
+    s.take();
+    params['travel'] = rot;
+  }
+  // An amount this cannot read (`1 1/4` read as `1` then `1/4`, or none read
+  // at all) declines rather than leaving the ½ default standing in for it, as
+  // the JSON adapter's `strict` table does.
+  final next = s.peek();
+  if (next != null && _amountToken.hasMatch(next)) {
+    return const FigureMatch.customFallback();
+  }
+  return FigureMatch('star_promenade', params: params, note: s.note());
+}
+
+/// A token that states an amount: a digit or a vulgar fraction.
+final RegExp _amountToken = RegExp('[0-9\u00BC-\u00BE\u2150-\u215E]');
+
+/// ContraDB's `chooser_pair` (libfigure `param.js`), the only dancers its star
+/// promenade offers for the center, as our tokens.
+const Set<String> _contraDbStarPromenadeCenters = {
+  'role1s',
+  'role2s',
+  'ones',
+  'twos',
+  'firstCorners',
+  'secondCorners',
+};
 
 /// zigZagWords: `[<who>] zig <dir> zag <dir> [, <ender>]`. Captures the zig
 /// (turn) direction; the ender, if any, survives verbatim as the note.

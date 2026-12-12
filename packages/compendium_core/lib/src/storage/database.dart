@@ -360,6 +360,20 @@ const String taxonomyV35FigureNormalizationDoneKey =
 const String callersBoxRollAwayRoleRepairDoneKey =
     '__callersbox_roll_away_role_repair_done__';
 
+/// Settings key for the one-time move of a star promenade's center from its
+/// note into the `center` and `centerHand` params (taxonomy v41, #2789).
+///
+/// Until v41 The Caller's Box import wrote a `(WR)`-style cell as the note
+/// `<dancers> by the <right|left> in the center`; now it fills the params. The
+/// pass rewrites a stored `star_promenade` only when its whole note is exactly
+/// one such phrase and neither param is stated yet (the maintainer's decision
+/// 1 on #2789), clearing the note in the same write. Every other note is left
+/// alone. The marker is written after the source rewrite and the derived
+/// rebuild succeed, so an interrupted pass retries on the next open. A backup
+/// restored later is converted as it is restored (`ArchiveRestorer`).
+const String starPromenadeCenterNoteMigrationDoneKey =
+    '__star_promenade_center_note_migration_done__';
+
 /// Settings marker containing the shareable-text normalization algorithm and
 /// exact scope that has been backfilled successfully.
 const String shareableTextNormalisationScopeKey =

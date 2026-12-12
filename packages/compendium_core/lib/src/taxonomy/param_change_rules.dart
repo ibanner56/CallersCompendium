@@ -85,6 +85,13 @@ String applyParamChange(
     params.remove(key);
     return move;
   }
+  if (move == 'star_promenade' &&
+      starPromenadeCenterParams.contains(key) &&
+      (value == null || value == ParamVocab.unspecified)) {
+    // Stored only while stated (see [starPromenadeCenterParams]).
+    params.remove(key);
+    return move;
+  }
   final setByFractionRule = applyFractionAmountChange(
     taxonomy,
     move: move,

@@ -326,9 +326,9 @@ class FigureParamEditor extends StatelessWidget {
         value != ParamVocab.unspecified) {
       // An out-of-domain value with no valid substitute available: when a
       // sentinel-admitting spec defaults to the sentinel, the default rung
-      // misses too and the chain lands on `null`. (Two sentinel-admitting specs
-      // have concrete defaults: `mad_robin.who` and `promenade.turn`. For
-      // either, the default rung above does NOT miss, `current` lands on the
+      // misses too and the chain lands on `null`. (Some sentinel-admitting specs
+      // have concrete defaults, such as `mad_robin.who`, `star_promenade.who`
+      // and `circle.places`. For those, the default rung above does NOT miss, `current` lands on the
       // concrete default instead of `null`, and this branch is simply never
       // reached. That is the correct, desired self-healing behaviour for a
       // concrete default: an out-of-domain value corrects to that declared

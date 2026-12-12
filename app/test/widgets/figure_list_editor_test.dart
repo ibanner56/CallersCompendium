@@ -3831,13 +3831,14 @@ void main() {
   testWidgets('3 or fewer params render inline with no disclosure', (
     tester,
   ) async {
-    // star_promenade has 3 params (who, travel, beats) — all inline, no
-    // disclosure. (chain gained a 4th param, `hand`, in #976, so it no
-    // longer demonstrates the ≤3 case this test is about.)
+    // two_hand_turn has 3 params (who, travel, beats) — all inline, no
+    // disclosure. (chain gained a 4th param, `hand`, in #976, and
+    // star_promenade a 4th and 5th, `center` and `centerHand`, in #2789, so
+    // neither demonstrates the ≤3 case this test is about any more.)
     final drafts = <FigureDraft>[
       FigureDraft(
-        move: 'star_promenade',
-        params: {'who': 'role1s', 'travel': 0.5, 'beats': 4},
+        move: 'two_hand_turn',
+        params: {'who': 'partners', 'travel': 1.0, 'beats': 8},
       ),
     ];
     await _pump(tester, drafts);

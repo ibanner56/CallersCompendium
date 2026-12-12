@@ -317,6 +317,15 @@ const String figure8DoubleParam = 'double';
 /// would refuse.
 const String roryTwoPlacesParam = 'twoPlaces';
 
+/// The star promenade params naming the dancers in the center and the hand
+/// they hold (taxonomy v41, #2789). Stored only while stated, like
+/// [roryTwoPlacesParam]: [Taxonomy.entryParams] seeds neither,
+/// `applyParamChange` removes one when it is cleared, and the importers write
+/// one only when their source states it. So a star promenade that states no
+/// center carries no key a peer on taxonomy v40 (whose `validateFigure`
+/// rejects a param it does not know) would refuse.
+const List<String> starPromenadeCenterParams = ['center', 'centerHand'];
+
 /// Whether a fraction field with no amount beside it offers [choice] when its
 /// value is [current] (#2120): every fraction but `other`, which would be
 /// stored with no amount. Such fields are a figure of the user's own, whose

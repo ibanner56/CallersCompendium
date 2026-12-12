@@ -915,7 +915,7 @@ bool _qualifiesNextWord(String? word) {
 /// it does not qualify the next word ([_qualifiesNextWord]), and the retry is
 /// one plain figure with no note whose `hand` is that side. The hand check
 /// rules out readings that take the side as something else (`left circle`
-/// reads it as a direction, `left star promenade` discards it), and the
+/// reads it as a direction, `left star promenade` as the center's hand), and the
 /// next-word check rules out a side that belongs to a diagonal or a dancer,
 /// which the hand check cannot see (`allemande your right lady` reads as
 /// `role2s`, hand right). A note would hold the rewritten words rather than

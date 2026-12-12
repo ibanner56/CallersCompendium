@@ -388,6 +388,79 @@ class DanceRepository {
     return backfilled != null ? dance.copyWith(figures: backfilled) : dance;
   }
 
+  /// Moves a star promenade's center from its note into the `center` and
+  /// `centerHand` params (taxonomy v41, #2789), recursing into
+  /// structural-container sub-figures; see
+  /// [starPromenadeCenterNoteMigrationDoneKey]. Returns [dance] itself when
+  /// nothing changes, and leaves unreadable stored figures as they are.
+  Dance migrateStarPromenadeCenterNotesPublic(Dance dance) {
+    final source = switch (dance.figuresSource) {
+      DecodedFigures(:final figures) => figures,
+      UnreadableFigures() => null,
+    };
+    if (source == null) return dance;
+    final migrated = migrateStarPromenadeCenterNoteFigures(source);
+    if (identical(migrated, source)) return dance;
+    return dance.copyWith(figures: migrated);
+  }
+
+  /// [migrateStarPromenadeCenterNotesPublic] over a figure list: [figures]
+  /// itself when no figure changes.
+  List<Figure> migrateStarPromenadeCenterNoteFigures(List<Figure> figures) {
+    List<Figure>? migrated;
+    for (var i = 0; i < figures.length; i++) {
+      final figure = figures[i];
+      final result = _migrateStarPromenadeCenterNote(figure);
+      if (!identical(result, figure) && migrated == null) {
+        migrated = figures.sublist(0, i);
+      }
+      migrated?.add(result);
+    }
+    return migrated ?? figures;
+  }
+
+  Figure _migrateStarPromenadeCenterNote(Figure figure) {
+    if (figure.isContainer) {
+      final subFigures = figure.subFigures;
+      final migrated = migrateStarPromenadeCenterNoteFigures(subFigures);
+      if (identical(migrated, subFigures)) return figure;
+      return figure.copyWith(
+        params: {
+          ...figure.params,
+          'figures': List<Figure>.unmodifiable(migrated),
+        },
+      );
+    }
+    if (figure.move != 'star_promenade') return figure;
+    bool unstated(Object? value) =>
+        value == null || value == ParamVocab.unspecified;
+    if (!unstated(figure.params['center']) ||
+        !unstated(figure.params['centerHand'])) {
+      return figure;
+    }
+    final match = _starPromenadeCenterNoteRe.firstMatch(figure.note ?? '');
+    if (match == null) return figure;
+    final center = match.group(1)!;
+    if (!ParamVocab.dancerSets.contains(center)) return figure;
+    // Built whole, not with `copyWith`, which cannot clear the note.
+    return Figure(
+      schemaVersion: figure.schemaVersion,
+      move: figure.move,
+      params: {...figure.params, 'center': center, 'centerHand': match[2]},
+      progression: figure.progression,
+      customOrigin: figure.customOrigin,
+      assumedSubject: figure.assumedSubject,
+      walkthroughOverride: figure.walkthroughOverride,
+      wordingOverride: figure.wordingOverride,
+    );
+  }
+
+  /// The whole note the Caller's Box import wrote for a `(WR)`-style cell
+  /// before taxonomy v41: a canonical dancer token, then the hand.
+  static final RegExp _starPromenadeCenterNoteRe = RegExp(
+    r'^([A-Za-z0-9]+) by the (right|left) in the center$',
+  );
+
   /// Repairs the legacy CallersBox `roll_away` subject/relationship assignment
   /// (#1192), recursing into structural-container sub-figures. The caller must
   /// scope this pass to CallersBox provenance; this transformer only recognizes

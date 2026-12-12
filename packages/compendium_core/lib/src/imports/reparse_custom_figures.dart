@@ -7,6 +7,7 @@ import '../taxonomy/form_figures.dart';
 import '../taxonomy/taxonomy.dart';
 import 'beat_implied_balance.dart';
 import 'callersbox_figure_dialect.dart';
+import 'contradb_figure_dialect.dart' show mentionsStarPromenade;
 import 'ecd_bars.dart';
 import 'ecd_figure_parser.dart';
 import 'figure_front_end_fan_out.dart';
@@ -46,6 +47,9 @@ const int maxReparseTextLength = 2000;
 ///   String no longer than [maxReparseTextLength]; beats coerced to a safe
 ///   non-negative int). [parseFigureLineFanOut] itself never throws (parse-
 ///   never-fails), so a malformed line degrades to custom rather than crashing.
+/// - A line naming a star promenade is never upgraded (#2789): its stored text
+///   does not say whether its subject is ContraDB's center or The Caller's
+///   Box's `who`, so only a re-import structures it.
 /// - When nothing changes the input list is returned unchanged (identity
 ///   preserved) so repository callers can cheaply skip the write.
 ///
@@ -286,6 +290,15 @@ Figure? _tryUpgrade(
       walkthroughOverride: figure.walkthroughOverride,
     );
   }
+  // A star promenade stays custom (#2789): the stored text does not say whose
+  // wording it is, and the two sources read its subject differently. ContraDB's
+  // names the dancers in the center, The Caller's Box's the dancer picked up
+  // (`who`), and the fan-out reads it the second way. A ContraDB custom is
+  // structured only by a re-import, which knows its source *(agent's call,
+  // 2026-12-12; rejected: reading it as The Caller's Box's, which put
+  // ContraDB's center in `who` from v26 on)*.
+  if (mentionsStarPromenade(line.text)) return null;
+
   final parsed = parseFigureLineFanOut(
     line.text,
     beats: line.beats,

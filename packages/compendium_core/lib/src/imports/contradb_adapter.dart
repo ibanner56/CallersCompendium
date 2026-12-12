@@ -378,6 +378,25 @@ class ContraDbAdapter implements SourceAdapter {
       final raw = paramList[p];
       if (raw == null) continue;
       final converted = spec.convert(raw);
+      if (converted == null && mapping.strict) {
+        issues.add(
+          ImportIssue(
+            severity: ImportIssueSeverity.warning,
+            code: 'contradb_move_fallback',
+            message:
+                'Move "$moveName" parameter "${spec.name}" value '
+                '"$raw" has no taxonomy mapping; imported as custom.',
+            figureIndex: index,
+            data: {'param': spec.name},
+          ),
+        );
+        return customFigure(
+          sanitizeImportedText(_reconstructText(moveName, paramList, note)),
+          beats: explicitBeats ?? _trailingBeats(paramList) ?? 0,
+          progression: progression,
+          origin: CustomOrigin.importGap,
+        );
+      }
       if (converted == null) {
         issues.add(
           ImportIssue(
@@ -430,6 +449,14 @@ class ContraDbAdapter implements SourceAdapter {
 
     // An explicit figure-level beats overrides any positional value.
     if (explicitBeats != null) params['beats'] = explicitBeats;
+
+    // A star promenade's center params are stored only while stated
+    // (taxonomy v41, `starPromenadeCenterParams`): ContraDB's `*` hand is not.
+    if (mapping.move == 'star_promenade') {
+      for (final key in starPromenadeCenterParams) {
+        if (params[key] == ParamVocab.unspecified) params.remove(key);
+      }
+    }
 
     // Issue #295: the fused `allemande_orbit` move was retired; the ContraDB
     // combined figure is now modeled as `meanwhile[allemande, orbit]`. The
@@ -693,10 +720,22 @@ class _PosParam {
 /// ordered [positional] parameter conversion table, and any [pinned] params
 /// (aliases / term migrations, e.g. see saw → do si do left shoulder).
 class _MoveMap {
-  const _MoveMap(this.move, this.positional, {this.pinned = const {}});
+  const _MoveMap(
+    this.move,
+    this.positional, {
+    this.pinned = const {},
+    this.strict = false,
+  });
   final String move;
   final List<_PosParam> positional;
   final Map<String, Object?> pinned;
+
+  /// Whether a stated value that does not convert sends the whole figure to
+  /// custom text, instead of being dropped (with an info issue) for the
+  /// taxonomy default. For a move whose default would state something the
+  /// source did not say: a star promenade's `center` read from a value it
+  /// cannot express (#2789).
+  final bool strict;
 }
 
 String _normalizeMove(String name) =>
@@ -754,6 +793,27 @@ Object? _hand(Object? raw) {
 }
 
 Object? _shoulder(Object? raw) => _hand(raw);
+
+/// ContraDB's `chooser_pair`, the only dancers its star promenade offers for
+/// the center (libfigure `param.js`, `subject_pair_gentlespoons`), mapped to
+/// our tokens. Any other value is not a center this table can express.
+const Map<String, String> _contradbStarPromenadeCenters = {
+  'gentlespoons': 'role1s',
+  'ladles': 'role2s',
+  'ones': 'ones',
+  'twos': 'twos',
+  'first corners': 'firstCorners',
+  'second corners': 'secondCorners',
+};
+
+Object? _starPromenadeCenter(Object? raw) =>
+    _contradbStarPromenadeCenters[_asString(raw)?.trim().toLowerCase()];
+
+/// A star promenade's `xhand_spin`: `right`/`left`, or ContraDB's `*` (any
+/// hand), which states none and so reads as `unspecified` here; the builder
+/// then leaves it unstored ([starPromenadeCenterParams]).
+Object? _starPromenadeHand(Object? raw) =>
+    _asString(raw)?.trim() == '*' ? ParamVocab.unspecified : _hand(raw);
 
 Object? _spin(Object? raw) {
   final s = _asString(raw);
@@ -972,12 +1032,30 @@ final Map<String, _MoveMap> _moveMappings = {
     _PosParam('where', _direction),
     _PosParam('beats', _beatsConv()),
   ]),
-  // v26 (#843): `star promenade` is DELIBERATELY ABSENT. ContraDB's
-  // `who`+`hand` name the pair with a hand in the CENTER, but our `who` now
-  // means the dancer you PICK UP on the side (owner ruling, 2026-08-06). The
-  // relationship is not recoverable from ContraDB's center role, and we will
-  // not guess it, so these lines fall to the custom fallback — a deliberate,
-  // owner-accepted structure regression rather than a silently wrong `who`.
+  // ContraDB's `who` + `hand` name the dancers in the CENTER of the star, and
+  // our `who` names the dancer picked up on the side (#843), which ContraDB
+  // never states. Since taxonomy v41 (#2789) the center has its own params:
+  // ContraDB's `who` fills `center` and its `hand` fills `centerHand`, and
+  // `who` is pinned to `unspecified` so ContraDB's value can never reach it
+  // (the maintainer's decision 2 on #2789). `strict`: a center, hand or
+  // amount this table cannot express sends the line to custom text rather
+  // than leaving a default standing in for it.
+  // A null center leaves `center` unstated. The HTML import reads an absent
+  // subject as `gentlespoons` instead, because there libfigure's prose leaves
+  // out exactly that default (`who != "gentlespoons" && swho`); a null in the
+  // JSON is no such omission *(agent's call, 2026-12-12; rejected: `role1s`,
+  // which would state a center the record does not)*.
+  'star promenade': _MoveMap(
+    'star_promenade',
+    [
+      _PosParam('center', _starPromenadeCenter),
+      _PosParam('centerHand', _starPromenadeHand),
+      _PosParam('travel', _turns),
+      _PosParam('beats', _beatsConv()),
+    ],
+    pinned: {'who': ParamVocab.unspecified},
+    strict: true,
+  ),
   'roll away': _MoveMap('roll_away', [
     _PosParam('who', _dancers),
     _PosParam('whom', _dancers),

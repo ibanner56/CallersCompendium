@@ -1814,18 +1814,27 @@ int? _circleEighths(core.Figure figure) {
   return eighths;
 }
 
-/// The centre pair a `star_promenade`'s note states ("role2s by the right in
-/// the center", Caller's Box's "(WR)"), as the record's `centre` and
-/// `centreHand`, or nothing when it states none (§8.5.16).
+/// The centre pair a `star_promenade` states, as the record's `centre` and
+/// `centreHand`, or nothing when it states none (§8.5.16). Caller's Box writes
+/// it as "(WR)": since `compendium_core`'s taxonomy v41 (#2789) the import
+/// fills the figure's `center` and `centerHand` params; before that it kept
+/// the note "role2s by the right in the center", which is still read for a
+/// figure stored that way. Only a role centre is read, as before.
 Map<String, String> _starCentre(core.Figure figure) {
+  final centre = figure.params['center'];
+  final hand = figure.params['centerHand'];
+  if ((centre == 'role1s' || centre == 'role2s') &&
+      (hand == 'right' || hand == 'left')) {
+    return {'centre': centre! as String, 'centreHand': hand! as String};
+  }
   final stated = {
     for (final match in _starCentreNote.allMatches(figure.note ?? ''))
       (match.group(1)!, match.group(2)!),
   };
   // Two different centres in one note say nothing usable.
   if (stated.length != 1) return const {};
-  final (centre, hand) = stated.single;
-  return {'centre': centre, 'centreHand': hand};
+  final (noteCentre, noteHand) = stated.single;
+  return {'centre': noteCentre, 'centreHand': noteHand};
 }
 
 final _starCentreNote = RegExp(

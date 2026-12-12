@@ -289,6 +289,9 @@ class ContraDbHtmlAdapter implements SourceAdapter {
         beats: beats,
         progression: hasProgression,
         scrub: (s) => s,
+        // ContraDB's own rendering: a star promenade's subject is its center
+        // (taxonomy v41, #2789).
+        fromContraDb: true,
       )!;
 
       // Ocean-wave balance split: ContraDB renders "form an ocean wave &

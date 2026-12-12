@@ -919,6 +919,52 @@ void main() {
       },
     );
 
+    // Taxonomy v41 (#2789): a backup an older build wrote holds a star
+    // promenade's center as its note. The startup pass has already run, so
+    // only the restore can move it. Mutation caught: restoring without
+    // `migrateStarPromenadeCenterNotesPublic`.
+    test(
+      'restore moves a star promenade center note into its params',
+      () async {
+        final db = openTestDatabase();
+        addTearDown(db.close);
+        final repos = CompendiumRepositories(db, contraTaxonomy);
+        await repos.ensureMigrated();
+
+        final archive = CompendiumArchive(
+          exportedAt: DateTime.utc(2026, 7, 15),
+          dances: [
+            Dance(
+              id: 'legacy-star',
+              title: 'Legacy',
+              figures: [
+                Figure(
+                  move: 'star_promenade',
+                  params: {'who': 'partners', 'travel': 0.5, 'beats': 4},
+                  note: 'role1s by the left in the center',
+                ),
+              ],
+              createdAt: DateTime.utc(2026, 1, 1),
+              updatedAt: DateTime.utc(2026, 1, 1),
+            ),
+          ],
+        );
+
+        final result = await ArchiveRestorer(
+          repos,
+        ).restore(archive, mode: RestoreMode.merge);
+        expect(result.hasErrors, isFalse, reason: result.errors.join('\n'));
+
+        final figure = figuresOf(
+          (await repos.dances.getById('legacy-star'))!,
+        ).single;
+        expect(figure.params['who'], 'partners');
+        expect(figure.params['center'], 'role1s');
+        expect(figure.params['centerHand'], 'left');
+        expect(figure.note, isNull);
+      },
+    );
+
     test('merge revives a tombstoned program with a causal stamp', () async {
       final db = openTestDatabase();
       addTearDown(db.close);

@@ -1135,26 +1135,40 @@ declines the collapse.
   `Formation.detail`, and only `notes` is stored in `callingNotes`. If an
   unclassified `start_type` and preamble coexist, both are retained in detail
   with the preamble first.
-- **`star promenade` is DECLINED, not mapped (taxonomy v26, #843).** ContraDB's
-  `who`+`hand` name, as a pair, the dancers with a hand in the CENTRE. Our `who`
-  names the dancer you PICK UP on the side (owner ruling, 2026-08-06), and the
-  pick-up relationship is not recoverable from the centre role, so structuring
-  the line would assert the wrong dancers. These lines therefore reach the custom
-  fallback, which keeps ContraDB's own wording (scrubbed, so role terms are
-  canonicalized — see `figure_parser.dart`'s `declineToCustom`) — a deliberate,
-  owner-accepted structure regression.
+- **`star promenade` maps to the CENTRE params (taxonomy v41, #2789).**
+  ContraDB's `who`+`hand` name, as a pair, the dancers with a hand in the
+  CENTRE. Our `who` names the dancer you PICK UP on the side (owner ruling,
+  2026-08-06, #843), which ContraDB never states. From v26 to v40 these lines
+  were therefore declined to custom text; since v41 the centre has params of its
+  own, so ContraDB's `who` fills `center` (`gentlespoons`/`ladles`/`ones`/`twos`/
+  `first corners`/`second corners` → `role1s`/`role2s`/`ones`/`twos`/
+  `firstCorners`/`secondCorners`), its `hand` fills `centerHand` (`*` or none
+  states no hand, and nothing is stored), its `circling` fills `travel`, and
+  `who` is written as `unspecified` (the maintainer's decision 2 on #2789).
+  ContraDB's `who` never reaches ours. A centre, hand or amount the mapping
+  cannot express still goes to custom text. Figures stored as custom by an
+  earlier import are not rewritten; a re-import structures them.
 
-  **Deleting the recognizer was not sufficient, and this is the general lesson.**
+  **Only a line known to be ContraDB's is read this way.** The HTML import
+  parses with `contraDbImportFigureFrontEnd` (`parseContraDbFigureLine(…,
+  fromContraDb: true)`), whose `_contraDbStarPromenade` reads the subject as the
+  centre (none means `gentlespoons`, which libfigure leaves out) and sends any
+  `star promenade` line it cannot read to custom, so the shared recognizer never
+  sees it. `contraDbHtmlFigureFrontEnd`, first in the free-text fan-out, keeps
+  its `declineToCustom` veto (`_declineStarPromenade`, added by #843): text typed
+  into the app, its own display and reparsed customs read the subject as `who`,
+  through The Caller's Box front end, because the same words (`role2s star
+  promenade ½`) mean a centre in ContraDB's wording and a `who` in the app's.
+  For the same reason the re-check of import-gap customs never upgrades a line
+  naming a star promenade: the stored text does not say which source wrote it.
+
+  **Deleting a recognizer is not sufficient, and this is the general lesson.**
   The shared recognizers in `figure_parser.dart` are source-neutral: a grammar a
-  dialect file removes can still be claimed by the shared layer, silently. So
-  `contraDbHtmlFigureFrontEnd` carries an explicit `declineToCustom` veto (a
-  `FigureFrontEnd` hook added by the same change), which runs ahead of every
-  recognizer. The deprecated JSON adapter's `_MoveMap` entry is removed too, so
-  both producing paths are closed.
-
-  The number of ContraDB dances that lose structure is **not measured**: no
-  ContraDB corpus or dump exists locally, and none is documented in
-  `docs/research/contradb.md`.
+  dialect file removes can still be claimed by the shared layer, silently. That
+  is why the veto exists, and why the import front end's recognizer sends an
+  unreadable line to custom itself instead of returning nothing. The deprecated
+  JSON adapter's `_MoveMap` entry (`star promenade`) maps the same way, with
+  `strict` set so an unconvertible value declines the figure.
 
 ### Pass-list shorthands: grand right and left, weave the ring and weave the line (#295)
 
@@ -2860,9 +2874,13 @@ Which is which, derived from the code rather than from memory:
     is wrong about the mechanism even when it is right about the outcome.
   - Its *veto* (`_declineStarPromenade`) is the opposite: it does send a line
     straight to `custom`, ahead of both layers. Verified — `gentlespoons star
-    promenade right 1` imports as `custom` under this front end while the
+    promenade right 1` reads as `custom` under this front end while the
     canonical front end structures the identical line as `star_promenade`, so
-    the veto alone is what changes the outcome.
+    the veto alone is what changes the outcome. Since taxonomy v41 (#2789) a
+    ContraDB import no longer uses this front end for that line:
+    `contraDbImportFigureFrontEnd` adds one recognizer,
+    `_contraDbStarPromenade`, which can send a `star promenade` line to
+    `custom` itself and has no veto.
 
   A claim about ContraDB declines must therefore say *which* of the two it
   means. An unqualified "ContraDB has no whole-line decline" is false; it has
@@ -3583,7 +3601,7 @@ has to be judged in its own context.
     whose balance its beats give, already keeps `Square through 2, balance the
     wave` text.
 
-  **Star promenade centre (#843, taxonomy v26, NO new slot):** TCB writes the
+  **Star promenade centre (#843, taxonomy v26; params since v41, #2789):** TCB writes the
   centre in a trailing parenthetical — `Neighbor star promenade 1/2 (WR)` — on
   **all 626** of the corpus lines that import as `star_promenade` (measured
   against `c9a0185f`). It does **not** qualify `who`: `(WR)` says *the women
@@ -3592,22 +3610,28 @@ has to be judged in its own context.
   decomposition (`(4) Women allemande right 1/2` + `(4) Neighbor star promenade
   1/2 (WR)`), so they cannot share a slot — which is why taxonomy v26 removed
   the `hand` param rather than re-pointing it.
-  The annotation becomes the figure's **note**, via the same
-  annotation-preserving pre-recognizer mechanism `gate` and `courtesy_turn` use:
-  `role2s by the right in the center`. It stores **canonical role tokens**, so
-  the note renders under the active dialect ("robins…", "follows…") instead of
-  freezing the source's gendered `W` forever. `who` is never written or
-  overwritten from the annotation.
+  Since taxonomy v41 the first annotation that is one mapped cell fills the
+  figure's own `center` and `centerHand` params (`(WR)` → `center: role2s,
+  centerHand: right`), via the same annotation-preserving pre-recognizer
+  mechanism `gate` and `courtesy_turn` use; from v26 to v40 it became the
+  **note** `role2s by the right in the center`, which a one-time pass
+  (`starPromenadeCenterNoteMigrationDoneKey`) moves into the params. Either way
+  it stores **canonical tokens**, so it renders under the active dialect
+  ("robins…", "follows…") instead of freezing the source's gendered `W`
+  forever. `who` is never written or overwritten from the annotation. A cell
+  whose hand contradicts a hand the line's words state, and a second cell, stay
+  in the note as that phrase.
   *Stays verbatim (never approximated):* an unmapped people code (1 corpus line,
   a `c` square-corner prefix), a multi-cell `;` run (a star promenade has one
   centre, so a run states something this phrasing cannot express), and any
   annotation with no `R`/`L` tail. *Secondary effect:* other annotations on
   these lines — `(hand-in-hand with neighbor)`, `[with N1]` — were previously
-  dropped outright and are now kept alongside the centre note.
+  dropped outright and are now kept as the note.
   Prefix mix across the 626: `m` 358 → `role1s`, `w` 265 → `role2s`, `n`/`n1` 2
   → `neighbors`, 1 unmapped. **Zero** lines state a prose hand, so the visible
-  change is the removal of a DEFAULTED "right" that used to render on every one
-  of these figures.
+  change at v26 was the removal of a DEFAULTED "right" that used to render on
+  every one of these figures. A prose hand (`star promenade right 1/2`) fills
+  `centerHand` since v41; from v26 to v40 it was read and discarded.
   **Out (→ custom
   for now, tracked on #295):** cast off,
   ECD figures outside the contra taxonomy, promenade

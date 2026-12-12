@@ -1,0 +1,24 @@
+{
+  "id": "2789-star-promenade-center",
+  "user_visible": true,
+  "app": {
+    "added": [
+      "A star promenade can say who is in the center and which hand they hold, and shows it as \"neighbor star promenade ½, robins by the right in the center\"."
+    ],
+    "changed": [
+      "Star promenades imported from ContraDB keep their structure, with the dancers ContraDB names in the center, instead of arriving as custom text. Figures imported as custom text before are left as they are.",
+      "A hand typed after \"star promenade\" (\"neighbor star promenade right ½\") is kept as the center's hand instead of being dropped."
+    ],
+    "data_migrations": [
+      "A star promenade whose note is exactly the center The Caller's Box import wrote (\"robins by the right in the center\") has that note moved into the figure's center and hand, once, when you open the app."
+    ]
+  },
+  "core": {
+    "added": [
+      "Taxonomy v41: `star_promenade` gains `center` and `centerHand`, both defaulting to unspecified and stored only while stated; `who` admits unspecified."
+    ],
+    "changed": [
+      "ContraDB imports map a star promenade's subject and hand to `center` and `centerHand` with `who: unspecified`; The Caller's Box center annotation and a typed hand fill the same params; a one-time pass moves stored center notes into them."
+    ]
+  }
+}

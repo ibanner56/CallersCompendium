@@ -773,6 +773,11 @@ choosers, defaults, `goodBeats`, aliases) is archived in the session files as
   changes, and a stored `hand` is inert the moment the MoveDef stops declaring
   it.
 
+  Since v41 (#2789) the centre has params of its own, `center` and
+  `centerHand`: the TCB annotation and a ContraDB line fill them, a one-time
+  pass moves the stored note into them, and ContraDB star promenades structure
+  again (with `who: unspecified`). See the v41 entry in the version history.
+
 - **v28 (`chain.hand`, issue #976):** `chain` gains a fourth param, `hand`
   (`ParamKind.handedness`, `defaultValue: ParamVocab.unspecified`), matching
   ContraDB's `by_right_hand` (`figure.js:288-293`). The role→side table is
@@ -2693,6 +2698,69 @@ If the amended change needs that pass to re-run, it needs a marker of its own.
       left-hand chain. That reaches imported dances too: a Caller's
       Box dance with an `N2 Men …` or `N0 Women …` line, imported on a v40
       device, can hold one.
+
+- v41 (#2789): `star_promenade` gains `center` (dancerSet) and `centerHand`
+  (handedness), both defaulting to `unspecified`, for who is in the center and
+  which hand they join. This answers what v26 (#843, above) left open: v26
+  removed `hand` because it described the CENTER pair while rendering next to
+  the pick-up `who`, and kept the TCB centre only as a note. The two facts now
+  have a slot each, so `who` still means only the dancer you pick up. The
+  maintainer's decisions on #2789 (2026-12-08), each recorded where it applies:
+  - **Display**: `<who> star promenade <travel>, <center> by the <centerHand>
+    in the center`; the clause, or its hand part, is dropped when unstated, and
+    an unstated `who` omits the subject. The clause is display-only
+    (`_summarySuffix`): neither param reaches canonical text, and
+    `renderTemplate` stays `{who} {move} {travel}`. A hand with no center
+    stated reads `, right hands in the center` — the author's wording, not
+    ruled; the alternative, dropping a lone hand, would lose a stated fact.
+    The display reads back to the same params (`figure_round_trip_test.dart`
+    and `star_promenade_center_test.dart`), except that an unstated `who` and
+    the `role1s` default display identically, so that read-back yields the
+    default.
+  - **ContraDB** maps `who`+`hand` to `center`+`centerHand` and writes `who:
+    unspecified` explicitly; `who`'s `role1s` default stays, and `who` admits
+    the sentinel. A value the mapping cannot express (a center outside
+    `role1s`/`role2s`/`ones`/`twos`/`firstCorners`/`secondCorners`, or an
+    amount it cannot read) declines to custom. Figures an earlier import
+    stored as custom are not rewritten. See `imports.md` for the import-only
+    front end that keeps the veto for text of unknown origin.
+  - **The Caller's Box**: the first `(WR)`-style cell fills the params where
+    it used to write the note. A one-time pass
+    (`_migrateStarPromenadeCenterNotesIfNeeded`, marker
+    `starPromenadeCenterNoteMigrationDoneKey`) moves a stored note into the
+    params only when the whole note is exactly one generated `<role token> by
+    the <right|left> in the center` phrase and neither param is set, clears the
+    note in the same write, rebuilds derived data, then writes the marker. It
+    runs on every dance, not only Caller's Box imports (the author's call: the
+    phrase is generated text, and a hand-typed note of exactly that shape
+    states the same fact); a restored backup is converted the same way. A
+    second cell, or one whose hand the line's words contradict, stays in the
+    note as that phrase.
+  - **Free text**: a stated hand (`Neighbor star promenade right 1/2`) fills
+    `centerHand`, where v26 to v40 read and discarded it.
+  - **Re-check of import-gap customs.** A stored custom that names a star
+    promenade is never upgraded (`mentionsStarPromenade`): its text does not
+    say whose wording it is, and the fan-out would read a ContraDB subject as
+    `who`, which it did from v26 to v40. The author's call, so that a stored
+    ContraDB custom is structured only by a re-import (acceptance criterion 5);
+    rejected for now: routing by the dance's provenance, which would thread
+    its source through the `FigureReparser` signature and both re-check
+    queries. The cost is that a Caller's Box or typed star promenade custom
+    is not upgraded either.
+  - **Stored only while stated.** `dropUnstatedParams` and `applyParamChange`
+    keep an unstated `center`/`centerHand` out of stored params
+    (`starPromenadeCenterParams`), as `roryTwoPlacesParam` does, so a figure
+    that states neither stores what it did at v40.
+  - **Older devices (v40).** Sync does not validate. A v40 build renders and
+    keys only the params its MoveDef declares, so a stated `center` or
+    `centerHand` is not shown there and is kept by its editor's draft. `who:
+    unspecified` (a ContraDB import) is not in v40's choices: its
+    `validateFigure` reports `invalid_param_value`, its line shows the token
+    humanized, and its figure editor replaces the value with `role1s` when the
+    figure is opened, so saving the figure there rewrites it, as v39
+    does with v40's role series. Raised on #2789 before landing, as its
+    acceptance criterion 7 asks. Read in the current code, not run on a
+    v40 build.
 
 ### ECD taxonomy versions
 

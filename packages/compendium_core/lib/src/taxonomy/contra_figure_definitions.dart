@@ -243,7 +243,7 @@ const Map<String, FigureDefinition> contraFigureDefinitions = {
     definition:
         'Two couples walk forward together, the center dancers holding hands across the middle and arms around the dancer beside them.',
     description:
-        'Each couple stands side by side with arms around each other\'s backs, while one dancer from each couple joins hands in the center. The whole shape turns forward, usually halfway, to the opposite side of the set. It usually takes 4 beats and a butterfly whirl almost always comes next.',
+        'Each couple stands side by side with arms around each other\'s backs, while one dancer from each couple joins hands in the center. The whole shape turns forward, usually halfway, to the opposite side of the set. The figure names whom the dancers pick up, who joins hands in the center and with which hand, and how far it turns. It usually takes 4 beats and a butterfly whirl almost always comes next.',
   ),
   // TCB "Orbit".
   'orbit': FigureDefinition(

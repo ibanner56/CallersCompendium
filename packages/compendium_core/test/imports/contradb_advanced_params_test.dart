@@ -56,6 +56,7 @@ const Map<String, int> _lastFormal = {
   'square through': 5,
   'stand still': 0,
   'star': 3,
+  'star promenade': 3,
   'swat the flea': 3,
   'swing': 2,
   'turn alone': 2,
@@ -194,6 +195,9 @@ void main() {
         // ContraDB's Rory O'More has no longer slide (taxonomy v40).
         'rory_o_more': ['twoPlaces'],
         'slice': ['by', 'return'],
+        // ContraDB never says whom the dancers pick up (#843); its `who` is
+        // the center (taxonomy v41, #2789).
+        'star_promenade': ['who'],
         'swing': ['endFacing'],
         'turn_alone': ['custom'],
         'zig_zag': ['ender'],
@@ -210,6 +214,32 @@ void main() {
   });
 
   group('translated parameters', () {
+    // Taxonomy v41 (#2789): ContraDB's star promenade `who` and `hand` are
+    // the center and its hand. Mutation caught: sending our `who` (whom the
+    // dancers pick up) at position 0, which would ask ContraDB for a center.
+    test('a star promenade sends its center, never its who', () {
+      expect(
+        leaf('star_promenade', {
+          'center': 'role2s',
+          'centerHand': 'right',
+          'travel': 0.5,
+          'beats': 4,
+        }),
+        ['figure', 'star promenade', 'ladles', true, 180, 4],
+      );
+      expect(leaf('star_promenade', {'who': 'neighbors'}), [
+        'figure',
+        'star promenade',
+      ]);
+      expect(ignoredBy('star_promenade', {'who': 'neighbors'}), {
+        'star_promenade.who',
+      });
+      // A center ContraDB's `chooser_pair` does not offer is left out.
+      expect(ignoredBy('star_promenade', {'center': 'neighbors'}), {
+        'star_promenade.center',
+      });
+    });
+
     test('who and beats go to their positions, with * between', () {
       expect(leaf('swing', {'who': 'partners', 'beats': 16}), [
         'figure',
