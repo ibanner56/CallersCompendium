@@ -382,6 +382,19 @@ const String callersBoxRollAwayRoleRepairDoneKey =
 const String rollAwayPreV41HalfSashayRepairDoneKey =
     '__roll_away_pre_v41_half_sashay_repair_done__';
 
+/// Settings key for the one-time repair of Caller's Box `roll_away` figures
+/// imported before contra taxonomy v41 from a `(W roll R, M stay put)` line
+/// (#2736).
+///
+/// The importer before v41 did not read `stay put`: it left `who` unset and
+/// kept the annotation only as a note, so under v41's default such a figure
+/// reads as a half sashay. The pass is provenance-scoped, rewrites only that
+/// exact shape (setting `who` to the role that stays put and `halfSashay` to
+/// false, as a fresh import does), and the marker is written after the source
+/// rewrite and derived-index rebuild succeed.
+const String callersBoxRollAwayStayPutRepairDoneKey =
+    '__callersbox_roll_away_stay_put_repair_done__';
+
 /// Settings marker containing the shareable-text normalization algorithm and
 /// exact scope that has been backfilled successfully.
 const String shareableTextNormalisationScopeKey =

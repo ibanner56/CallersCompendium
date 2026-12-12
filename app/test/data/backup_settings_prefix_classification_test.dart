@@ -108,6 +108,7 @@ void main() {
       ecdTaxonomyV2CanonicalRebuildDoneKey,
       callersBoxRollAwayRoleRepairDoneKey,
       rollAwayPreV41HalfSashayRepairDoneKey,
+      callersBoxRollAwayStayPutRepairDoneKey,
       normalisationDerivedIndexRepairDoneKey,
       customFieldIndexRepairDoneKey,
       customNumberIndexRepairDoneKey,

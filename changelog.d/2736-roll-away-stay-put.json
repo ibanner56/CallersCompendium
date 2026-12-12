@@ -10,7 +10,8 @@
       "A roll away is now a roll away with a half sashay unless it says the guiding dancer stays put, and its line says \"with a half sashay\". Roll aways you already have read this way too. ContraDB imports are always read as half sashays, because ContraDB rarely sets that detail."
     ],
     "data_migrations": [
-      "Roll aways saved before this version are read as roll aways with a half sashay, as they were always meant: the app clears the old setting from your saved dances once, the first time it opens. A roll away shared from a device that has not been updated reads the same way."
+      "Roll aways saved before this version are read as roll aways with a half sashay, as they were always meant: the app clears the old setting from your saved dances once, the first time it opens. A roll away shared from a device that has not been updated reads the same way.",
+      "Dances imported from The Caller's Box before this version with a \"(W roll R, M stay put)\" roll away are corrected once, the first time the app opens: the roll away has no half sashay, and the dancer who stays put is the one guiding the roll, as a fresh import reads it."
     ]
   },
   "core": {
@@ -19,7 +20,8 @@
     ],
     "changed": [
       "Taxonomy v41: `roll_away.halfSashay` defaults to true; an unstated `where` is not stored. ContraDB's `half_sashay: false` is no longer imported, and the ECD migration's roll away twin carries the half sashay and declines a stay-put or diagonal roll away.",
-      "`figure_codec` writes a stay-put `roll_away` with a `guideStaysPut: true` marker (`rollAwayStaysPutMarker`) and decodes a `halfSashay: false` without it, as written before v41 or by a v40 peer, as the default; a one-time sweep (`rollAwayPreV41HalfSashayRepairDoneKey`) rewrites stored dances and rebuilds their derived index. `compendium_rubric` defers a stay-put roll away."
+      "`figure_codec` writes a stay-put `roll_away` with a `guideStaysPut: true` marker (`rollAwayStaysPutMarker`) and decodes a `halfSashay: false` without it, as written before v41 or by a v40 peer, as the default; a one-time sweep (`rollAwayPreV41HalfSashayRepairDoneKey`) rewrites stored dances and rebuilds their derived index. `compendium_rubric` defers a stay-put roll away.",
+      "A Caller's Box `roll_away` stored before v41 from a stay-put line (the annotation only as a note) is repaired once (`callersBoxRollAwayStayPutRepairDoneKey`) and on archive restore. `FilterCompiler` reads an absent `ParamKind.flag` param as the figure line does (`unsetFlagReading`; the app's Advanced search offers no flag yet)."
     ]
   }
 }
