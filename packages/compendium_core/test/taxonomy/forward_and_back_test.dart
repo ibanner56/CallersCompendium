@@ -85,6 +85,8 @@ void main() {
         'pass_by',
         // v40 (#770): an alias of `gate`, pinning nothing.
         'hand_cast',
+        // v41 (#2809): an alias of `balance`, pinning the whole set in a ring.
+        'balance_the_ring',
       ]);
     });
   });

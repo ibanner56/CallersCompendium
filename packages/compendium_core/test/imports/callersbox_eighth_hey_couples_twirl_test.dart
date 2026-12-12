@@ -95,7 +95,8 @@ void main() {
         _parse('As couples, go forward and back').move,
         'forward_and_back',
       );
-      // A balance waits for #2809.
+      // A prefixed balance stays custom: a couple is no balance formation
+      // (taxonomy v41, #2809).
       expect(_parse('As couples, partner balance').isCustom, isTrue);
     });
   });

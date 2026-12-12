@@ -168,7 +168,11 @@ void main() {
       expect(leftOut, const {
         // ContraDB has no such param, or the importer never sets it (it sees
         // only the rendered prose), so no ContraDB value corresponds.
-        'balance': ['hand'],
+        // ContraDB's balance names no shape (taxonomy v41, #2809).
+        'balance': ['formation', 'formationText', 'hand'],
+        // The alias pins the whole set in a ring, which ContraDB's figure
+        // name says; any other shape or subject is a `balance`.
+        'balance_the_ring': ['formation', 'formationText', 'hand', 'who'],
         'butterfly_whirl': ['direction', 'who'],
         'circle': ['singleFile'],
         'contra_corners': ['custom'],

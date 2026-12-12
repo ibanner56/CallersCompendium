@@ -1160,12 +1160,45 @@ OperationInvocation _parseFigureAt(Object? raw, String path) {
     );
   }
 
+  final params = raw['params'];
+  if (params != null && params is! Map<String, Object?>) {
+    throw _ParseFailure(
+      DanceParseError('expected a params object', path: '$path.params'),
+    );
+  }
+  final stated = (params as Map<String, Object?>?) ?? const {};
+
   // An alias is `compendium_core`'s name for a target move with some params
   // fixed -- `see_saw` is a `do_si_do` by the left shoulder. Resolving through
   // `contraTaxonomy.aliases` rather than a table of our own keeps the one
   // definition upstream, which is the point of depending on core at all.
-  final alias = contraTaxonomy.aliases[move];
-  final moveId = alias?.targetMove ?? move;
+  //
+  // An alias this compiler has an operation of its own for
+  // (`balance_the_ring`, an alias of `balance` since core's taxonomy v41)
+  // builds that operation while the figure holds every pin, as core keeps
+  // the figure under the alias's id; a target stating every pin of such an
+  // alias is that alias, as core's `resolvedMoveId` routes it.
+  var alias = contraTaxonomy.aliases[move];
+  String? ownOperation;
+  if (alias != null) {
+    if (_registry.containsKey(move) && _holdsPins(alias.pinnedParams, stated)) {
+      ownOperation = move;
+    }
+  } else {
+    for (final candidate in contraTaxonomy.aliases.values) {
+      if (candidate.targetMove == move &&
+          candidate.inversePairId == move &&
+          _registry.containsKey(candidate.id) &&
+          candidate.pinnedParams.entries.every(
+            (pin) => stated[pin.key] == pin.value,
+          )) {
+        ownOperation = candidate.id;
+        alias = candidate;
+        break;
+      }
+    }
+  }
+  final moveId = ownOperation ?? alias?.targetMove ?? move;
 
   final build = _registry[moveId];
   if (build == null) {
@@ -1179,13 +1212,6 @@ OperationInvocation _parseFigureAt(Object? raw, String path) {
     );
   }
 
-  final params = raw['params'];
-  if (params != null && params is! Map<String, Object?>) {
-    throw _ParseFailure(
-      DanceParseError('expected a params object', path: '$path.params'),
-    );
-  }
-
   final progression = raw['progression'];
   if (progression != null && progression is! bool) {
     throw _ParseFailure(
@@ -1194,9 +1220,13 @@ OperationInvocation _parseFigureAt(Object? raw, String path) {
   }
 
   final figureParams = <String, Object?>{
-    ...(params as Map<String, Object?>?) ?? const {},
+    // The alias's own operation takes none of its pins: its name says them.
+    for (final entry in stated.entries)
+      if (ownOperation == null ||
+          !(alias?.pinnedParams.containsKey(entry.key) ?? false))
+        entry.key: entry.value,
   };
-  if (alias != null) {
+  if (alias != null && ownOperation == null) {
     // A pin fills only a value the record does not state, exactly as
     // `Taxonomy.effectiveParams` reads it upstream. A stated value that
     // contradicts the pin is not this alias any more: core routes it to the
@@ -1231,3 +1261,9 @@ OperationInvocation _parseFigureAt(Object? raw, String path) {
     progression: (progression as bool?) ?? false,
   );
 }
+
+/// Whether [stated] leaves every pin in [pins] at its value or unstated.
+bool _holdsPins(Map<String, Object?> pins, Map<String, Object?> stated) =>
+    pins.entries.every(
+      (pin) => !stated.containsKey(pin.key) || stated[pin.key] == pin.value,
+    );

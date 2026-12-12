@@ -1,7 +1,8 @@
 import '../model/figure.dart';
 import '../taxonomy/contra_taxonomy.dart';
 import '../taxonomy/gate_facing.dart';
-import 'callersbox_adapter.dart' show balanceFoldMoves, balanceHandNote;
+import 'callersbox_adapter.dart'
+    show balanceFoldMoves, balanceHandNote, balanceStatesShape;
 import 'callersbox_figure_dialect.dart' show splitTopLevel;
 import 'figure_front_end_fan_out.dart';
 import 'figure_parser.dart';
@@ -226,6 +227,8 @@ Figure? _foldBalance(Figure balance, Figure move) {
     );
   }
   if (balance.move != 'balance') return null;
+  // A balance in a shape (taxonomy v41) is not the move's balance.
+  if (balanceStatesShape(balance)) return null;
   if (!balanceFoldMoves.contains(move.move)) return null;
   final def = contraTaxonomy.resolve(move.move);
   if (def == null) return null;

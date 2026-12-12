@@ -1690,14 +1690,17 @@ void main() {
       });
 
       test(
-        'an unidentified custom balance does NOT fold into a petronella',
+        'a balance in another shape does NOT fold into a petronella',
         () async {
           final figures = await figuresFor([
             '(4) Balance diamond',
             '(4) Petronella turn',
           ]);
           expect(figures, hasLength(2));
-          expect(figures[0].isCustom, isTrue);
+          // A balance in a diamond since taxonomy v41 (#2809), and still its
+          // own figure: the petronella's balance is in a ring.
+          expect(figures[0].move, 'balance');
+          expect(figures[0].params['formation'], 'diamond');
           expect(figures[1].move, 'petronella');
           expect(figures[1].params['balance'], isNot(true));
         },

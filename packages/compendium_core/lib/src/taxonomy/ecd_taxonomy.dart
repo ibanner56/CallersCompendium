@@ -7,8 +7,8 @@ import 'taxonomy.dart';
 /// [contraTaxonomyVersion], a documentary marker that nothing reads at
 /// runtime, logged under "ECD taxonomy versions" (inside "Taxonomy version
 /// history") in `docs/design/figure-taxonomy.md`. Version 1 is the registry ADR-006 §7
-/// accepted.
-const int ecdTaxonomyVersion = 1;
+/// accepted; version 2 adds a balance's formation (#2809).
+const int ecdTaxonomyVersion = 2;
 
 /// The prefix of every ECD move ID (ADR-006 §5.1). The IDs in ADR-006's
 /// tables are written without it.
@@ -61,6 +61,22 @@ const List<String> ecdSelectors = [
   'leftFile',
   'rightFile',
   ...ParamVocab.singleDancers,
+  ParamVocab.unspecified,
+];
+
+/// `ecd_balance.formation` (ECD taxonomy v2, #2809): the shape the dancers
+/// balance in. The set shapes the maintainer ruled on for ECD destinations
+/// (#2860: line of four, square, diamond, Becket) and a ring, chosen by the
+/// maintainer on 2026-12-12. Any other shape is [balanceFormationCustom],
+/// with its own words; waves stay with the wave movements. `ring` is the
+/// value the `ecd_balance_ring` alias pins.
+const List<String> ecdBalanceFormations = [
+  'ring',
+  'lineOfFour',
+  'square',
+  'diamond',
+  'becket',
+  balanceFormationCustom,
   ParamVocab.unspecified,
 ];
 
@@ -417,15 +433,23 @@ final Taxonomy ecdTaxonomy = Taxonomy(
         'who': _who,
         'where': _where(['forward', 'back', 'along', 'across', 'diagonally']),
         'hand': _hand,
+        // v2 (#2809): the shape the dancers balance in, with the dancer's own
+        // words for a `custom` one. Both unstated by default and stored only
+        // while stated, as contra's are.
+        balanceFormationParam: const ParamSpec(
+          ParamKind.choice,
+          defaultValue: _u,
+          choices: ecdBalanceFormations,
+        ),
+        balanceFormationTextParam: const ParamSpec(
+          ParamKind.text,
+          defaultValue: '',
+        ),
         'beats': _beats(4),
       },
-      renderTemplate: '{who} [{hand} hand] {move} [{where}]',
-    ),
-    MoveDef(
-      id: '${_p}balance_ring',
-      displayName: 'balance the ring',
-      params: {'beats': _beats(4)},
-      renderTemplate: '{move}',
+      // The `ecd_balance_ring` alias blanks its pinned formation, so a
+      // stored balance the ring keeps reading "balance the ring".
+      renderTemplate: '{who} [{hand} hand] {move} [{where}] [{formation}]',
     ),
     MoveDef(
       id: '${_p}petronella',
@@ -1038,6 +1062,18 @@ final Taxonomy ecdTaxonomy = Taxonomy(
       targetMove: '${_p}box_the_gnat',
       pinnedParams: {'hand': 'left'},
       inversePairId: '${_p}box_the_gnat',
+    ),
+    // v2 (#2809): a movement until v1, now a balance in a ring, as contra's
+    // `balance_the_ring` is. Stored under its own id and listed as a move,
+    // so its figures and any dialect name for it are unchanged. Routes to
+    // `ecd_balance` when its formation changes, and back again on a ring.
+    MoveAlias(
+      id: '${_p}balance_ring',
+      displayName: 'balance the ring',
+      targetMove: '${_p}balance',
+      pinnedParams: {balanceFormationParam: 'ring'},
+      inversePairId: '${_p}balance',
+      listedAsMove: true,
     ),
     // A hand cast is a gate, pinning nothing (the maintainer's decision of
     // 2026-11-19, §9.4), as contra's `hand_cast` is. Listed as a move of

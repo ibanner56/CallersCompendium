@@ -207,11 +207,17 @@ void main() {
           final stated = {pin.key: contradiction};
           checked++;
           // An alias's own meanings for an omitted param (v40's `pass_by`)
-          // still apply once it is routed, as `effectiveParams` reads them.
+          // still apply once it is routed, as `effectiveParams` reads them,
+          // and so do its other pins, which the figure leaves unstated (a
+          // `balance_the_ring` in a star is still everyone's, v41).
           expect(
             buildFigure(entry.key, stated),
             equals(
-              buildFigure(target, {...entry.value.defaultParams, ...stated}),
+              buildFigure(target, {
+                ...entry.value.defaultParams,
+                ...entry.value.pinnedParams,
+                ...stated,
+              }),
             ),
             reason:
                 '${entry.key} stating ${pin.key}: $contradiction should read '
@@ -221,6 +227,32 @@ void main() {
       }
       // Every pinned alias but none of them skipped silently.
       expect(checked, greaterThanOrEqualTo(6));
+    });
+
+    test('an alias with its own operation keeps it while its pins hold', () {
+      // Core's taxonomy v41: `balance_the_ring` is `balance` by everyone in a
+      // ring, and this compiler has an operation of its own for it.
+      final ring = buildFigure('balance_the_ring', const {});
+      expect(ring, isNotNull);
+      expect(buildFigure('balance_the_ring', const {'beats': 4}), equals(ring));
+      expect(
+        buildFigure('balance', const {'who': 'everyone', 'formation': 'ring'}),
+        equals(ring),
+      );
+      // Any other shape or subject is a balance.
+      expect(
+        buildFigure('balance_the_ring', const {'formation': 'diamond'}),
+        equals(
+          buildFigure('balance', const {
+            'who': 'everyone',
+            'formation': 'diamond',
+          }),
+        ),
+      );
+      expect(
+        buildFigure('balance', const {'who': 'partners', 'formation': 'ring'}),
+        isNot(equals(ring)),
+      );
     });
 
     test('a stated `unspecified` is not read as a concrete default', () {

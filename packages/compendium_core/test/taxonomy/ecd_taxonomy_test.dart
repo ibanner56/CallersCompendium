@@ -10,8 +10,8 @@ const _adrMovements = {
   // §7.2 (swat the flea is an alias of box the gnat)
   'turn_single', 'turn_alone', 'hand_turn', 'two_hand_turn', 'arm_turn',
   'shoulder_round', 'swing', 'box_the_gnat', 'gate', 'orbit', 'mad_robin',
-  // §7.3
-  'balance', 'balance_ring', 'circle', 'star', 'form_short_wave',
+  // §7.3 (balance the ring is an alias of balance, ECD taxonomy v2)
+  'balance', 'circle', 'star', 'form_short_wave',
   'form_long_wave',
   // §7.4
   'circular_hey', 'rights_and_lefts', 'chain', 'figure_eight', 'dolphin_hey',
@@ -54,7 +54,12 @@ void main() {
       expect(ecdTaxonomy.moves.keys.toSet(), {
         for (final id in _adrMovements) 'ecd_$id',
       });
-      expect(ecdTaxonomy.aliases.keys, ['ecd_swat_the_flea', 'ecd_hand_cast']);
+      expect(ecdTaxonomy.aliases.keys, [
+        'ecd_swat_the_flea',
+        // ECD taxonomy v2 (#2809): a balance in a ring.
+        'ecd_balance_ring',
+        'ecd_hand_cast',
+      ]);
       expect(ecdTaxonomy.form, DanceForm.ecd);
     });
 

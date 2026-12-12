@@ -1128,6 +1128,16 @@ String? _single(List<String>? dancers) =>
 /// builder means the step is unreadable.
 const Object _fail = Object();
 
+/// The set shapes a balance is danced in (ECD taxonomy v2, #2809), in the
+/// words the app writes for each, and the token. `in a ring` is read with the
+/// movements' other formations, and a balance maps it to `ring`.
+const List<(List<String>, String)> _balanceShapes = [
+  (['in', 'a', 'line', 'of', 'four'], 'lineOfFour'),
+  (['in', 'a', 'square'], 'square'),
+  (['in', 'a', 'diamond'], 'diamond'),
+  (['in', 'becket', 'formation'], 'becket'),
+];
+
 Map<String, Object?>? _params(Map<String, Object?> stated) {
   if (stated.values.contains(_fail)) return null;
   return {
@@ -1420,6 +1430,11 @@ final Map<String, _MoveRule> _rules = {
       'who': _whoOf(b),
       'where': _where(b, const ['forward', 'along', 'across', 'diagonally']),
       'hand': _hand(b),
+      // ECD taxonomy v2 (#2809): `in a ring` is the balance's `ring`.
+      'formation': switch (b.take<String>('formation')) {
+        'inARing' => 'ring',
+        final other => other,
+      },
     }),
   ),
   'balance_ring': _MoveRule('ecd_balance_ring', (b, c) => const {}),
@@ -2412,6 +2427,7 @@ class _Reader {
 
   /// A word or phrase that may come after the movement.
   bool takePostModifier(_Bag bag) =>
+      takeBalanceShape(bag) ||
       takeFacing(bag) ||
       takeDestination(bag) ||
       takePlaceCount(bag) ||
@@ -2813,6 +2829,27 @@ class _Reader {
       pos += 3;
       return bag.put('formation', 'inARing') || _undo(start);
     }
+    return takeBalanceShape(bag) || _takeLinesFormation(bag);
+  }
+
+  /// A balance's set shape (ECD taxonomy v2, #2809), as the app writes it
+  /// (`in a diamond`), before or after the movement. Only a balance takes
+  /// one; on any other movement the figure does not validate, and the line
+  /// reads as it did before.
+  bool takeBalanceShape(_Bag bag) {
+    final start = pos;
+    for (final (words, token) in _balanceShapes) {
+      if (wordsAt(pos, words)) {
+        pos += words.length;
+        return bag.put('formation', token) || _undo(start);
+      }
+    }
+    return false;
+  }
+
+  /// `lines`, or lines of three to six, before the movement.
+  bool _takeLinesFormation(_Bag bag) {
+    final start = pos;
     if (at(pos) != 'lines' && at(pos) != 'line') return false;
     if (at(pos) == 'lines' && at(pos + 1) != 'of') {
       // `lines forward and back` names the movement's own lines (§7.5).

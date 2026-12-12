@@ -42,6 +42,13 @@ void seedChainHand(String moveId, Map<String, Object?> params) {
 ///   ([figure8DoubleParam]).
 /// - **a Rory O'More's `twoPlaces`** (v40) is stored only while it names
 ///   dancers: clearing it removes the key ([roryTwoPlacesParam]).
+/// - **a balance's shape** (contra v41, ECD v2; #2809): a contra balance
+///   shows `formation` only while `who` is `everyone`, and `hand` otherwise
+///   or in a star ([hidesBalanceField]), so the change that hides one clears
+///   it. `who` leaving `everyone` resets `formation` to the sentinel, and `who`
+///   becoming `everyone` drops `hand` unless the formation is a star; a
+///   formation other than a star, while `who` is `everyone`, drops `hand`
+///   too. In both forms a formation other than `custom` drops its text.
 /// - **a `balance` flag** shifts `beats` by +4 (on) or -4 (off) from the
 ///   current count, clamped to 0..64, including a manual override, and returns
 ///   before the rules below.
@@ -71,6 +78,10 @@ String applyParamChange(
     if (rotationless.contains(value)) {
       params['direction'] = ParamVocab.unspecified;
     }
+  }
+  final balanceKind = _balanceKind(taxonomy, move);
+  if (balanceKind != null) {
+    _clearHiddenBalanceFields(taxonomy, balanceKind, move, params, key, value);
   }
   final oldDefault = canonicalBeatsFor(taxonomy, move, params);
   if (move == 'figure_8' && key == figure8DoubleParam && value != true) {
@@ -112,6 +123,10 @@ String applyParamChange(
   if (move == 'chain' && key == 'who') seedChainHand('chain', params);
   final resolved = taxonomy.resolvedMoveId(Figure(move: move, params: params));
   if (resolved != move) keepOmittedMeaning(taxonomy, move, resolved, params);
+  // A formation written as the sentinel only to leave an alias's pin
+  // (`balance_the_ring` → `balance`) is not stored (see
+  // [Taxonomy.dropUnstatedParams]).
+  if (balanceKind != null) taxonomy.dropUnstatedParams(resolved, params);
   final newDefault = canonicalBeatsFor(taxonomy, resolved, params);
   if (newDefault == null) return resolved;
   if (beatsTouched) {
@@ -226,3 +241,81 @@ bool _effectiveBalance(
       Figure(move: move, params: Map<String, Object?>.of(params)),
     )['balance'] ==
     true;
+
+/// Which balance [move] is, by the move it resolves to: `contra` for
+/// `balance` (and its `balance_the_ring` alias), `ecd` for `ecd_balance` (and
+/// `ecd_balance_ring`), null for any other move.
+String? _balanceKind(Taxonomy taxonomy, String move) =>
+    switch (taxonomy.resolve(move)?.id) {
+      'balance' => 'contra',
+      'ecd_balance' => 'ecd',
+      _ => null,
+    };
+
+/// Whether an editor leaves the param [key] out for a balance of [move] with
+/// [params] (contra taxonomy v41, ECD v2; #2809), false for any other move:
+///
+/// - the formation's own words ([balanceFormationTextParam]) unless the
+///   formation is [balanceFormationCustom];
+/// - on a contra balance, `formation` unless `who` is `everyone` (a source
+///   that names a shape names the whole set), and `hand` while `who` is
+///   `everyone`, unless the formation is a star, where a balance always
+///   states its hand (the maintainer's ruling, 2026-12-09).
+///
+/// [applyParamChange] clears a field the moment a change hides it, so a
+/// hidden value cannot go stale.
+bool hidesBalanceField(
+  Taxonomy taxonomy,
+  String move,
+  String key,
+  Map<String, Object?> params,
+) {
+  final kind = _balanceKind(taxonomy, move);
+  if (kind == null) return false;
+  final effective = taxonomy.effectiveParams(
+    Figure(move: move, params: params),
+  );
+  final formation = effective[balanceFormationParam];
+  if (key == balanceFormationTextParam) {
+    return formation != balanceFormationCustom;
+  }
+  if (kind != 'contra') return false;
+  final everyone = effective['who'] == 'everyone';
+  if (key == balanceFormationParam) return !everyone;
+  if (key == 'hand') return everyone && formation != 'star';
+  return false;
+}
+
+/// The clearing half of [hidesBalanceField], for a change of [key] to
+/// [value] on a balance of [move]: whatever the change hides is cleared
+/// before it is applied. `formation` is reset to the sentinel rather than
+/// removed, so a `balance_the_ring` leaving its pin does not read it back
+/// as `ring`; `hand` and the formation's words are removed.
+void _clearHiddenBalanceFields(
+  Taxonomy taxonomy,
+  String kind,
+  String move,
+  Map<String, Object?> params,
+  String key,
+  Object? value,
+) {
+  if (key == balanceFormationParam && value != balanceFormationCustom) {
+    params.remove(balanceFormationTextParam);
+  }
+  if (kind != 'contra') return;
+  final effective = taxonomy.effectiveParams(
+    Figure(move: move, params: params),
+  );
+  if (key == 'who') {
+    if (value != 'everyone') {
+      params[balanceFormationParam] = ParamVocab.unspecified;
+      params.remove(balanceFormationTextParam);
+    } else if (effective[balanceFormationParam] != 'star') {
+      params.remove('hand');
+    }
+  } else if (key == balanceFormationParam &&
+      value != 'star' &&
+      effective['who'] == 'everyone') {
+    params.remove('hand');
+  }
+}

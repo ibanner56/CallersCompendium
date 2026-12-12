@@ -45,9 +45,9 @@ void main() {
   // -------------------------------------------------------------------------
 
   group('Part 1 — balance.hand param', () {
-    test('contraTaxonomyVersion is 40', () {
-      expect(contraTaxonomyVersion, 40);
-      expect(tax.version, 40);
+    test('contraTaxonomyVersion is 41', () {
+      expect(contraTaxonomyVersion, 41);
+      expect(tax.version, 41);
     });
 
     test('balance exposes a hand param defaulting to unspecified', () {
@@ -416,23 +416,25 @@ void main() {
   // -------------------------------------------------------------------------
 
   group('alias enumeration', () {
-    test('exactly eight aliases in the contra taxonomy', () {
+    test('exactly nine aliases in the contra taxonomy', () {
       // v40 (#770) added `hand_cast`, an alias of `gate` with no inverse pair,
-      // and made `pass_by` an alias of `pass_through`.
-      expect(tax.aliases.length, 8);
+      // and made `pass_by` an alias of `pass_through`. v41 (#2809) made
+      // `balance_the_ring` an alias of `balance`.
+      expect(tax.aliases.length, 9);
     });
 
-    test('exactly four inverse pairs: two handedness, a formation, a pass '
-        'type', () {
+    test('exactly five inverse pairs: two handedness, a formation, a pass '
+        'type, and a balance\'s subject and shape', () {
       final pairs = tax.aliases.values
           .where((a) => a.inversePairId != null)
           .toList();
-      expect(pairs.length, 4);
+      expect(pairs.length, 5);
       expect(pairs.map((a) => a.id).toSet(), {
         'swat_the_flea',
         'see_saw',
         'long_lines',
         'pass_by',
+        'balance_the_ring',
       });
     });
 

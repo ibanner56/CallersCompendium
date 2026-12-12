@@ -1480,6 +1480,13 @@ class FigureRenderer {
         slots[name] = '';
         continue;
       }
+      // A balance's shape (contra v41, ECD v2; #2809) reads as a phrase, and
+      // a `custom` one as its own words.
+      if (name == balanceFormationParam &&
+          (def.id == 'balance' || def.id == 'ecd_balance')) {
+        slots[name] = balanceFormationWords(params);
+        continue;
+      }
       // A fraction reads its sibling amount while it is `other` (#2120).
       final value = def.params[name]?.kind == ParamKind.fraction
           ? _renderFraction(
@@ -2986,7 +2993,8 @@ class FigureRenderer {
   /// `long_lines` takes none although `forward_and_back`, its target since
   /// taxonomy v39, has one: it keeps the line it had as a move, "long lines"
   /// from its template with the direction added by [renderSummary]. Nor does
-  /// `pass_by` (v40), whose target is `pass_through`.
+  /// `pass_by` (v40), whose target is `pass_through`, nor `balance_the_ring`
+  /// (v41), whose target is `balance`.
   ///
   /// `hand_cast` (taxonomy v40), an alias of `gate` listed as a move, takes
   /// `gate`'s renderer under its own id and name, so it reads "hand cast" with
@@ -2994,8 +3002,15 @@ class FigureRenderer {
   /// dialect's name for it, never one for `gate`, applies.
   static _DisplayBaseRenderer? _displayBaseFor(Figure figure, MoveDef def) {
     // `pass_by` (an alias of `pass_through` since v40) likewise keeps the
-    // line it had as a move: its template with "pass by %S shoulders".
-    if (figure.move == 'long_lines' || figure.move == 'pass_by') return null;
+    // line it had as a move: its template with "pass by %S shoulders". So
+    // does `balance_the_ring` (an alias of `balance` since v41): its pins
+    // are its name, "balance the ring", which the balance line would say
+    // again ("everyone balance in a ring").
+    if (figure.move == 'long_lines' ||
+        figure.move == 'pass_by' ||
+        figure.move == 'balance_the_ring') {
+      return null;
+    }
     final base = _displayBaseRenderers[def.id];
     if (figure.move != 'hand_cast' || base == null) return base;
     final aliasId = figure.move;
@@ -3103,13 +3118,17 @@ class FigureRenderer {
     // humanizes, surfacing malformed data rather than hiding it. The slot
     // holds the bare side, so a dialect wording can phrase it its own way
     // (`[with {hand} hands]`).
+    //
+    // The shape (taxonomy v41, #2809) follows the hand ("everyone balance
+    // right hand in a star"), worded as on the canonical line.
     'balance': (r, def, params, dialect, verbose, decimals) {
       final hand = params['hand'];
       return _displayTemplate({
         'who': r._subjectWho(params, dialect),
         'move': r._renderMoveName(def.id, def.displayName, params, dialect),
         'hand': _isUnspecified(hand) ? '' : _displayScalar(hand),
-      }, '{who} {move}[ {hand} hand]');
+        'formation': balanceFormationWords(params),
+      }, '{who} {move}[ {hand} hand][ {formation}]');
     },
     // Give-and-take's `give` flag changes the spoken move name. The canonical
     // template keeps the full "give & take" vocabulary; display omits "give &"
@@ -4491,6 +4510,32 @@ class FigureRenderer {
     // `figure.move` is 'swat_the_flea' and it renders under its own name.
     'box_the_gnat': _BalancePlacement.afterWho,
     'swat_the_flea': _BalancePlacement.afterWho,
+  };
+
+  /// The words of a balance's shape (contra taxonomy v41, ECD v2; #2809):
+  /// a named one as a phrase ("in a diamond"), a `custom` one as the dancer's
+  /// own words, trimmed, and an unstated one, or a `custom` one with no
+  /// words, as nothing. One wording on the canonical and display lines alike.
+  static String balanceFormationWords(Map<String, Object?> params) {
+    final formation = params[balanceFormationParam];
+    if (formation == balanceFormationCustom) {
+      final text = params[balanceFormationTextParam];
+      return text is String ? _collapseSpaces(text) : '';
+    }
+    if (formation is! String || formation == ParamVocab.unspecified) return '';
+    return _balanceFormationPhrases[formation] ?? _humanize(formation);
+  }
+
+  static const Map<String, String> _balanceFormationPhrases = {
+    'ring': 'in a ring',
+    'star': 'in a star',
+    'diamond': 'in a diamond',
+    'facingStar': 'in a facing star',
+    'cloverleaf': 'in a cloverleaf',
+    'longLines': 'in long lines',
+    'lineOfFour': 'in a line of four',
+    'square': 'in a square',
+    'becket': 'in Becket formation',
   };
 
   static String _humanize(String token) =>

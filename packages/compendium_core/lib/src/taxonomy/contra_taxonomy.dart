@@ -24,7 +24,7 @@ import 'taxonomy.dart';
 /// Bump only when the current value has shipped in a release. While it has
 /// not, a taxonomy change joins that version and amends its entry instead
 /// (CONTRIBUTING.md, "Versioned formats").
-const int contraTaxonomyVersion = 40;
+const int contraTaxonomyVersion = 41;
 
 /// `pass_through.passType` (taxonomy v40): which of the two merged figures a
 /// pass is. `by` is the `pass_by` alias's pin.
@@ -153,6 +153,26 @@ const List<String> forwardAndBackFormations = [
   'inARing',
   'inLinesAtHeads',
   'inLinesAtSides',
+];
+
+/// `balance.formation` (v41, #2809): the shape the whole set balances in.
+/// Cut from the Caller's Box corpus (cb-dances): ring, star, diamond, facing
+/// star, cloverleaf and long lines, the shapes the maintainer chose
+/// (2026-12-12). Every other shape, waves of two, three, six or eight among
+/// them, is [balanceFormationCustom] with its own words in
+/// [balanceFormationTextParam]. Waves of four, long waves, diagonal and
+/// interlocking waves are not here: the wave figures hold them. `ring` is the
+/// value the `balance_the_ring` alias pins. [ParamVocab.unspecified], the
+/// default, states no shape.
+const List<String> balanceFormations = [
+  'ring',
+  'star',
+  'diamond',
+  'facingStar',
+  'cloverleaf',
+  'longLines',
+  balanceFormationCustom,
+  ParamVocab.unspecified,
 ];
 
 // The single-dancer identities (ContraDB chooser_dancer: 1st/2nd couple x
@@ -305,16 +325,26 @@ final Taxonomy contraTaxonomy = Taxonomy(
           defaultValue: ParamVocab.unspecified,
           choices: _handOrUnspecified,
         ),
+        // v41 (#2809): the shape the whole set balances in. Unstated by
+        // default, as `hand` is: a source that names no shape states none.
+        // The editor offers it only while `who` is `everyone`, and `hand`
+        // only otherwise or in a star ([hidesBalanceField]); a field that is
+        // hidden is cleared ([applyParamChange]). Stored only while stated
+        // ([Taxonomy.dropUnstatedParams]), so a balance that names no shape
+        // carries no key a build before v41 would reject.
+        balanceFormationParam: ParamSpec(
+          ParamKind.choice,
+          defaultValue: ParamVocab.unspecified,
+          choices: balanceFormations,
+        ),
+        // The dancer's own words for a `custom` formation, read only then.
+        balanceFormationTextParam: ParamSpec(ParamKind.text, defaultValue: ''),
         'beats': _beats4,
       },
-      renderTemplate: '{who} {move}',
-      goodBeats: [4],
-    ),
-    const MoveDef(
-      id: 'balance_the_ring',
-      displayName: 'balance the ring',
-      params: {'beats': _beats4},
-      renderTemplate: '{move}',
+      // Canonical: the formation after the name. Unstated renders nothing, so
+      // a balance that names no shape keeps its canonical text, and the
+      // `balance_the_ring` alias blanks its pins and reads "balance the ring".
+      renderTemplate: '{who} {move} {formation}',
       goodBeats: [4],
     ),
     const MoveDef(
@@ -2148,6 +2178,20 @@ final Taxonomy contraTaxonomy = Taxonomy(
       id: 'hand_cast',
       displayName: 'hand cast',
       targetMove: 'gate',
+      listedAsMove: true,
+    ),
+    // v41 (#2809): a move until v40, now `balance` pinned to the whole set
+    // in a ring. Listed as a move for the reasons `long_lines` is: its
+    // figures are stored under its own id, and dialects hold names and
+    // wordings keyed on it. Routes to `balance` when either pin changes, and
+    // a balance by everyone in a ring is stored as `balance_the_ring`,
+    // keeping its canonical text.
+    const MoveAlias(
+      id: 'balance_the_ring',
+      displayName: 'balance the ring',
+      targetMove: 'balance',
+      pinnedParams: {'who': 'everyone', balanceFormationParam: 'ring'},
+      inversePairId: 'balance',
       listedAsMove: true,
     ),
     const MoveAlias(

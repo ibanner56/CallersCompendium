@@ -335,6 +335,18 @@ bool offersFractionChoice(String choice, Object? current) =>
 bool skipsMoveDefault(String key, Object? value) =>
     key == fractionAmountParam || (key == 'fraction' && value == 'other');
 
+/// The `formation` of a balance (contra v41, ECD v2; #2809): the shape the
+/// dancers balance in.
+const String balanceFormationParam = 'formation';
+
+/// A balance's own words for its shape, read only while its
+/// [balanceFormationParam] is [balanceFormationCustom].
+const String balanceFormationTextParam = 'formationText';
+
+/// The [balanceFormationParam] value for a shape no token names; its words
+/// are in [balanceFormationTextParam].
+const String balanceFormationCustom = 'custom';
+
 /// Whether an editor leaves the param [key] out for a figure with [params]:
 /// [fractionAmountParam] while the fraction is not `other`, the only value
 /// that reads it (#2120). An absent fraction is the spec default, `half`.
