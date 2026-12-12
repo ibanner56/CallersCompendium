@@ -1230,10 +1230,16 @@ at most four passes; anything else (`P-n`, `C4`, `SRTBR`, prose inside the
 list, a second parenthetical, `Progressive weave the ring …`) stays custom.
 
 `Weave the line with neighbor N2 (L;R to S1; R;L to S2)` reads as `Weave the
-line with N2 neighbor` would: `zig_zag` with `who: nextNeighbors`, the slide
-from the codes and the codes as the note (the maintainer's ruling, 2026-12-11,
-"weave the line is a zigzag"). `N0`–`N4` are read; a later neighbour stays
-custom.
+line with N2 neighbor` would: `zig_zag` with `who: nextNeighbors` (the
+maintainer's ruling, 2026-12-11, "weave the line is a zigzag"). `N0`–`N4` are
+read; a later neighbour stays custom. Since taxonomy v41 (#2705) a bracket that
+is only the weave's path fills `slide`, `places` and `destination` and is not
+kept as a note: this line is two places, `slide: left`, to `secondShadows`,
+with the midpoint `to S1` dropped. A bracket that is not only a path (`L;R to
+S1; R;L to partner`, `R;L to N2; L`) keeps the first pair's slide and the
+bracket as the note, as every weave did before v41, and one whose second leg
+does not start where the first ended (`L;R to N2; L;R to N3`) is not read at
+all. `_weavePath` in `callersbox_figure_dialect.dart` has the grammar.
 
 - **Where it runs.** `parseFigureLines`' no-top-level-separator fall-through,
   i.e. after the `||` (meanwhile) and `;` (clause-split) branches decline. A

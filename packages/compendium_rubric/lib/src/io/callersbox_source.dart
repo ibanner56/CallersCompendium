@@ -1735,10 +1735,11 @@ int _slidesIn(core.Figure figure) =>
 ///   the end of that figure, so the figure itself is the placement; a walk
 ///   forward to them ("Walk forward to N2", [_walksToNextNeighbours]) does
 ///   the same;
-/// - a weave the line to them ("R;L to N2; L", [_weavesToNextNeighbours]) is
-///   the progression itself, unless the figure also names `nextNeighbors`
-///   in a param, which places the progression before it as above; it is
-///   never skipped as an excursion.
+/// - a weave the line to them ("R;L to N2; L", [_weavesToNextNeighbours], or
+///   since taxonomy v41 a one-place weave with `destination: nextNeighbors`)
+///   is the progression itself, unless the figure also names `nextNeighbors`
+///   in another param, which places the progression before it as above; it
+///   is never skipped as an excursion.
 ///
 /// A dance that names the next neighbours and later names plain `neighbors`
 /// again has left its minor set and come back, so that N2 is not a
@@ -1778,17 +1779,40 @@ int? nextNeighborsProgressionIndex(core.Dance dance) {
 /// A container's children are danced in its slot, so a roll away with the next
 /// neighbours inside a modifier reaches for them as surely as one on its own
 /// line. *(Agent's call, 2026-11-23.)*
+///
+/// A weave's `destination` (taxonomy v41, #2705) is not such a mention: it is
+/// where the weave ends, the weave to them that [_weavesToNextNeighbours]
+/// reads as the progression itself, as the note "R;L to N2" was before v41.
+/// *(Agent's call, 2026-12-12.)*
 bool _namesNextNeighbors(core.Figure figure) =>
-    figure.params.values.any(
-      (value) => value == 'nextNeighbors' || value == 'nextNeighbor',
-    ) ||
+    _mentionValues(
+      figure,
+    ).any((value) => value == 'nextNeighbors' || value == 'nextNeighbor') ||
     figure.subFigures.any(_namesNextNeighbors);
+
+/// [figure]'s own param values that can mention a neighbour set: every one
+/// but a weave's `destination` (taxonomy v41, #2705), which is where the
+/// weave ends, read by [_weavesTo] as the progression itself rather than as a
+/// figure danced with those neighbours. *(Agent's call, 2026-12-12.)*
+Iterable<Object?> _mentionValues(core.Figure figure) => [
+  for (final MapEntry(key: key, value: value) in figure.params.entries)
+    if (!(figure.move == 'zig_zag' && key == 'destination')) value,
+];
+
+/// Whether [figure], or a figure inside it, is a one-place weave whose
+/// `destination` is [neighbours] (taxonomy v41, #2705): the import's reading
+/// of "(R;L to N2)", which until v41 it kept as the note "R;L to N2".
+bool _weavesTo(core.Figure figure, String neighbours) =>
+    (figure.move == 'zig_zag' &&
+        figure.params['destination'] == neighbours &&
+        (figure.params['places'] ?? 1) == 1) ||
+    figure.subFigures.any((child) => _weavesTo(child, neighbours));
 
 /// Whether [figure], or any figure inside it, names plain `neighbors`.
 bool _namesNeighbors(core.Figure figure) =>
-    figure.params.values.any(
-      (value) => value == 'neighbors' || value == 'neighbor',
-    ) ||
+    _mentionValues(
+      figure,
+    ).any((value) => value == 'neighbors' || value == 'neighbor') ||
     figure.subFigures.any(_namesNeighbors);
 
 /// A note clause that dances with the next neighbours: "with N2", or the
@@ -1930,9 +1954,13 @@ bool _walksToNextNeighbours(core.Figure figure) =>
 /// ([_partialMention]). The weave is the progression *(Hudson's
 /// failure-sheet note on Ebb and Flow, Caller's Box #10408, 2026-12-08:
 /// "Progression is on figure 1"; reading every such weave this way is the
-/// agent's call)*.
+/// agent's call)*. Since taxonomy v41 (#2705) the import reads a bracket
+/// that is only the path, "(L;R to N2)", into `destination: nextNeighbors`
+/// and keeps no note, so a one-place weave stating that destination counts
+/// too.
 bool _weavesToNextNeighbours(core.Figure figure) =>
     (figure.move == 'zig_zag' && _noteSays(figure, _toNextNeighbours)) ||
+    _weavesTo(figure, 'nextNeighbors') ||
     figure.subFigures.any(_weavesToNextNeighbours);
 
 final _toNextNeighbours = RegExp(r'\bto\s+N2\b', caseSensitive: false);
@@ -1978,7 +2006,7 @@ RegExp _partialNthMention(int n) => RegExp(
 
 /// Whether [figure], or any figure inside it, names the [n]th neighbours.
 bool _namesNthNeighbors(core.Figure figure, int n) =>
-    figure.params.values.any(
+    _mentionValues(figure).any(
       (value) =>
           value == _laterNeighbours[n]!.key ||
           value ==
@@ -2004,7 +2032,8 @@ bool _namesNearerNeighbors(core.Figure figure, int n) =>
 /// The later steps of [nextNeighborsProgressionIndex]'s rule *(user-ruled
 /// 2026-11-23: "N3 marks the second", "N4 marks a third")*. A figure naming
 /// that set, or whose note dances "with N3", puts the progression on the
-/// figure before; a note ending "face N3" puts it on that figure. As with
+/// figure before; a note ending "face N3", or a one-place weave whose
+/// `destination` is them (taxonomy v41), puts it on that figure. As with
 /// N2, a note-only mention followed later by a figure naming a nearer
 /// neighbour set is an excursion and is skipped *(agent's call, mirroring
 /// the N2 rule)*, and a clause about only some dancers does not count. Each
@@ -2023,6 +2052,9 @@ int? laterNeighborsProgressionIndex(
   for (var index = after + 1; index < figures.length; index++) {
     final figure = figures[index];
     if (_namesNthNeighbors(figure, n)) return later(index - 1);
+    // A one-place weave to them is the progression itself, as a weave to
+    // N2 is ([_weavesToNextNeighbours]). *(Agent's call, 2026-12-12.)*
+    if (_weavesTo(figure, _laterNeighbours[n]!.key)) return later(index);
     final reaches = _noteSays(figure, withPattern, partial: partial);
     final faces = _noteSays(figure, facePattern, partial: partial);
     if (!reaches && !faces) continue;

@@ -1146,6 +1146,12 @@ final Map<String, _MoveMap> _moveMappings = {
     _PosParam('ender', _choice(_downTheHallEnders)),
     _PosParam('beats', _beatsConv()),
   ]),
+  // `zig_zag.places` and `destination` (taxonomy v41, #2705) are left out on
+  // purpose: ContraDB's zig zag has no formal for either (its four are who,
+  // spin, ender and beats), so a ContraDB figure is always one place with no
+  // stated destination, the defaults. This adapter keeps a figure's note as
+  // written; only the figure-text reader (`contradb_figure_dialect.dart`'s
+  // `_zigZag`) reads a "to <dancers>" from the text.
   'zig zag': _MoveMap('zig_zag', [
     _PosParam('who', _dancers),
     _PosParam('slide', _choice({'left', 'right'})),
