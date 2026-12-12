@@ -453,14 +453,32 @@ const String ecdFigureEightStartGroup =
 bool offersFractionChoice(String choice, Object? current) =>
     choice != 'other' || current == 'other';
 
+/// Whether a plain line of [moveId] states its [key] by carrying no key, so
+/// the param takes no per-move default: Settings ▸ Defaults offers none, and
+/// one already saved is not applied ([skipsMoveDefault]). A plain figure 8 is
+/// a single one ([figure8DoubleParam]), a plain Rory O'More slides one place
+/// ([roryTwoPlacesParam]) and a plain contra corners is a full one
+/// ([contraCornersFractionParam], #2847). Each is stored only while it says
+/// something else, so a default would be laid over every plain line typed,
+/// as if the line had not stated it (#2894, the maintainer's ruling: hide
+/// these defaults, and ignore saved ones when read rather than migrate them).
+bool statedByOmission(String moveId, String key) => switch ((moveId, key)) {
+  ('figure_8', figure8DoubleParam) ||
+  ('rory_o_more', roryTwoPlacesParam) ||
+  ('contra_corners', contraCornersFractionParam) => true,
+  _ => false,
+};
+
 /// Whether a saved per-move default (Settings ▸ Defaults) of [value] for
 /// [key] is left unapplied (#2120): a fraction of `other`, which would seed a
 /// figure with no amount (one saved before taxonomy v39 is still stored and
 /// shown, see [offersFractionChoice]), and an amount, which Settings no
 /// longer offers. Likewise a `custom` formation and its words (a forward and
 /// back's, #2808, or a balance's, #2809), which Settings does not offer: a default `custom` would
-/// seed a formation with no words.
-bool skipsMoveDefault(String key, Object? value) =>
+/// seed a formation with no words. And any param a plain line of [moveId]
+/// states by leaving it out ([statedByOmission], #2894).
+bool skipsMoveDefault(String moveId, String key, Object? value) =>
+    statedByOmission(moveId, key) ||
     key == fractionAmountParam ||
     (key == 'fraction' && value == 'other') ||
     key == forwardAndBackFormationTextParam ||

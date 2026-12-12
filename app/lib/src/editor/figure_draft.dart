@@ -269,7 +269,7 @@ class FigureDraft {
       for (final entry in overrides.entries)
         if (schema.containsKey(entry.key) &&
             entry.key != 'text' &&
-            !skipsMoveDefault(entry.key, entry.value))
+            !skipsMoveDefault(figure.move, entry.key, entry.value))
           entry.key: entry.value,
     };
     bool stated(String key) =>
