@@ -1369,6 +1369,34 @@ void main() {
       expect(find.byKey(const ValueKey('figure-0-center')), findsNothing);
       expect(drafts.single.params.containsKey('center'), isFalse);
     });
+
+    testWidgets('a meanwhile side shows the center only on a mirror', (
+      tester,
+    ) async {
+      final drafts = <FigureDraft>[
+        FigureDraft(
+          meanwhileSides: [
+            FigureDraft(
+              move: 'allemande',
+              params: {'who': 'neighbors', 'hand': 'right', 'beats': 8},
+            ),
+            FigureDraft(move: 'swing', params: {'beats': 8, 'who': 'partners'}),
+          ],
+        )..params['beats'] = 8,
+      ];
+      await _pump(tester, drafts);
+      await _openFigure(tester, 0);
+
+      expect(
+        find.byKey(const ValueKey('figure-0-side-0-center')),
+        findsNothing,
+      );
+      await _selectDropdownOption(tester, 'figure-0-side-0-hand', 'mirror');
+      expect(
+        find.byKey(const ValueKey('figure-0-side-0-center')),
+        findsOneWidget,
+      );
+    });
   });
 
   group('fraction amount (#2120, taxonomy v39)', () {
