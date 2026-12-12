@@ -85,6 +85,37 @@ void main() {
     }
   });
 
+  group('a saved default for a param a plain line states by leaving it out '
+      '(#2894)', () {
+    // A plain `figure 8` is a single one and a plain Rory O'More slides one
+    // place: each states its value by carrying no key, so a saved default
+    // for it, kept from before Settings stopped offering one, is not laid
+    // over the line. The move's other defaults still apply.
+    test('figure 8 stays single', () {
+      final draft = FigureDraft.fromFreeTextFigure(
+        testFigure(move: 'figure_8'),
+        contraTaxonomy,
+        moveParamDefaults: const {
+          'figure_8': {figure8DoubleParam: true, 'where': 'below'},
+        },
+      );
+      expect(draft.params.containsKey(figure8DoubleParam), isFalse);
+      expect(draft.params['where'], 'below');
+    });
+
+    test("Rory O'More keeps its one place", () {
+      final draft = FigureDraft.fromFreeTextFigure(
+        testFigure(move: 'rory_o_more'),
+        contraTaxonomy,
+        moveParamDefaults: const {
+          'rory_o_more': {roryTwoPlacesParam: 'ones', 'slide': 'left'},
+        },
+      );
+      expect(draft.params.containsKey(roryTwoPlacesParam), isFalse);
+      expect(draft.params['slide'], 'left');
+    });
+  });
+
   group('childStartBeatsOfDraft (#2303)', () {
     FigureDraft step(int beats) =>
         FigureDraft(move: 'ecd_lead', params: {'beats': beats});

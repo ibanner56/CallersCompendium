@@ -2369,6 +2369,44 @@ void main() {
       );
     });
 
+    testWidgets(
+      "a figure 8 offers no double default, nor a Rory O'More two places "
+      '(#2894)',
+      (tester) async {
+        // A plain line states each by leaving it out, so a default would be
+        // laid over every plain figure 8 or Rory O'More typed.
+        final repos = openTestRepositories();
+        await repos.settings.set(
+          kDefaultMoveParamOverridesKey,
+          encodeMoveParamOverrides({
+            'figure_8': {'where': 'below'},
+            'rory_o_more': {'slide': 'left'},
+          }),
+        );
+        await _pumpDefaults(tester, repos);
+        await tester.binding.setSurfaceSize(const Size(1200, 6400));
+        await tester.pumpAndSettle();
+
+        expect(
+          find.byKey(const ValueKey('move-default-figure_8-double')),
+          findsNothing,
+        );
+        expect(
+          find.byKey(const ValueKey('move-default-rory_o_more-twoPlaces')),
+          findsNothing,
+        );
+        // Positive control: their other params are still offered.
+        expect(
+          find.byKey(const ValueKey('move-default-figure_8-where')),
+          findsWidgets,
+        );
+        expect(
+          find.byKey(const ValueKey('move-default-rory_o_more-slide')),
+          findsWidgets,
+        );
+      },
+    );
+
     testWidgets('facing star labels its who override backing up', (
       tester,
     ) async {

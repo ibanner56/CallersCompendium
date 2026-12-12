@@ -582,6 +582,24 @@ void main() {
     expect(drafts.single.params['goBack'], isFalse);
   });
 
+  testWidgets('picking a figure 8 does not apply a saved double (#2894)', (
+    tester,
+  ) async {
+    final drafts = <FigureDraft>[FigureDraft()];
+    await _pump(
+      tester,
+      drafts,
+      moveParamDefaults: const {
+        'figure_8': {figure8DoubleParam: true, 'where': 'below'},
+      },
+    );
+    await _selectMove(tester, 0, 'figure 8', 'figure_8');
+
+    expect(drafts.single.params.containsKey(figure8DoubleParam), isFalse);
+    // Positive control: the move's other saved default applies.
+    expect(drafts.single.params['where'], 'below');
+  });
+
   testWidgets('a forward and back default formation keeps the pick', (
     tester,
   ) async {
