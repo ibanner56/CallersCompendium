@@ -16,7 +16,7 @@ community usage (aligned with The Caller's Box, e.g. "shoulder round" not
 - [Move list v1 (~47)](#move-list-v1-47) — 37 lines
 - [Implementation status (v0.1 engine, roadmap 2.4)](#implementation-status-v01-engine-roadmap-24) — 673 lines
 - [Validation & rendering](#validation--rendering) — 88 lines
-- [Taxonomy version history](#taxonomy-version-history) — 1884 lines
+- [Taxonomy version history](#taxonomy-version-history) — 1886 lines
 - [Open questions (to resolve during implementation, with user input)](#open-questions-to-resolve-during-implementation-with-user-input) — 10 lines
 <!-- /section-index -->
 
@@ -2729,7 +2729,9 @@ If the amended change needs that pass to re-run, it needs a marker of its own.
     corners' fraction offers only `half`: a leaf for `full` could match no
     stored figure. A full one is found by the move alone.
   - **Settings defaults** offer the move's own fractions, half and full,
-    where they offered every fraction but `other`.
+    where they offered every fraction but `other`, and show a param the entry
+    params leave out at its default: shown as nothing, the dropdown wrote the
+    default back, the save dropped it, and the screen never settled.
   - **Reading text:** `parseFigureLines` reads `<dancers> turn contra corners
     1/2` and the display's own `<dancers> contra corners halfway` (no `turn`
     needed with `halfway`) as half, so the round-trip sweep reads every
