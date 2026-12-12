@@ -55,8 +55,9 @@ ECDDB's maintainers say exactly what they are, so they are open questions
 The maintainer ruled which set shapes become destinations: a line of four
 facing up or down, a square, a diamond and a Becket arrangement (§9.7). A
 wavy line is a long or short wave, and every other shape is a note or a
-custom figure. Like the other rulings in §9.7 except spiral, it is not
-implemented yet and is held for the same version bump.
+custom figure. Like the other rulings in §9.7 except spiral and the double
+figure eight's `crosses` and `casts`, it is not implemented yet, and joins
+ECD v2 while it is unreleased.
 
 ### What changed when the assessment against English sources was ruled on (11 December 2026)
 
