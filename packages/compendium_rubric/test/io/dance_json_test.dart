@@ -812,6 +812,24 @@ void main() {
         expect(error.deferred, isTrue);
       });
 
+      test('a half contra corners is deferred, not danced full', () {
+        // Taxonomy v41 (#2847): the ruled landing is a full one's.
+        final error = _parseErr(
+          _record('{"move": "contra_corners", "params": {"fraction": "half"}}'),
+        );
+
+        expect(error.path, 'figures[0].params.fraction');
+        expect(error.deferred, isTrue);
+      });
+
+      test('a full contra corners stated outright dances as before', () {
+        final dance = _parseOk(
+          _record('{"move": "contra_corners", "params": {"fraction": "full"}}'),
+        );
+
+        expect(dance.figures.single.operation, const ContraCorners());
+      });
+
       for (final move in ['circle', 'star']) {
         test('a $move with its places stated unspecified is deferred', () {
           // Omitting `places` means the default; stating `unspecified` means
