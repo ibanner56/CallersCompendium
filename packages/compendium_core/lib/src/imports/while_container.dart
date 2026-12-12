@@ -1,7 +1,8 @@
 import '../model/figure.dart';
 import '../taxonomy/contra_taxonomy.dart';
 import '../taxonomy/taxonomy.dart';
-import 'callersbox_figure_dialect.dart' show forwardAndBackSideFrontEnd;
+import 'callersbox_figure_dialect.dart'
+    show forwardAndBackSideFrontEnd, lineWithTrailingFacings, tcbFigureFrontEnd;
 import 'figure_parser.dart';
 import 'figure_text_scrub.dart';
 import 'free_text_entry.dart' show displayedForwardAndBackSide;
@@ -84,7 +85,11 @@ Figure? parseMeanwhileSide(
     frontEnd: frontEnd,
   );
   if (read == null || !read.isCustom) return read;
-  return forwardAndBackSide(side, taxonomy: taxonomy, scrub: scrub) ?? read;
+  return forwardAndBackSide(side, taxonomy: taxonomy, scrub: scrub) ??
+      (identical(frontEnd, tcbFigureFrontEnd)
+          ? lineWithTrailingFacings(side, taxonomy: taxonomy, scrub: scrub)
+          : null) ??
+      read;
 }
 
 /// [side], one side of a meanwhile or a part of a `while` modifier, as a
