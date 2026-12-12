@@ -322,6 +322,65 @@ void main() {
       expect(f.subFigures.last.params, {'double': true});
     });
 
+    // #2863: the double figure eight's own line reads back, and only the
+    // words `to start` say the cross and the cast begin it.
+    test('a double figure eight reads who crosses and who casts to start', () {
+      expect(
+        _one('double figure eight, 1s cross and 2s cast to start').params,
+        {'double': true, 'crosses': 'ones', 'casts': 'twos'},
+      );
+      expect(
+        _one(
+          'ones and twos double figure eight, ones cross and twos cast to start',
+        ).params,
+        {
+          'who': ['ones', 'twos'],
+          'double': true,
+          'crosses': 'ones',
+          'casts': 'twos',
+        },
+      );
+      expect(_one('double figure 8, 2s cast and 1s cross to start').params, {
+        'double': true,
+        'casts': 'twos',
+        'crosses': 'ones',
+      });
+      expect(_one('half double figure 8, 2s cast to start').params, {
+        'fraction': 'half',
+        'double': true,
+        'casts': 'twos',
+      });
+      final ended = _one(
+        'double figure eight, 1s cross and 2s cast to start, back to place',
+      );
+      expect(ended.move, 'ecd_figure_eight');
+      expect(ended.params['destination'], 'place');
+      expect(ended.params['casts'], 'twos');
+      final aside = _one('double figure 8, 1s cross to start (slowly)');
+      expect(aside.params, {'double': true, 'crosses': 'ones'});
+      expect(aside.note, 'slowly');
+    });
+
+    test(
+      'a cross or cast that is not a figure eight\'s start stays its own',
+      () {
+        // Not double, a cross with more to say, a second cross, or no `to
+        // start`: none is a figure eight's start.
+        for (final line in [
+          'figure 8, 1s cross to start',
+          'double figure 8, 1s cross up to start',
+          'double figure 8, 1s cross and 2s cross to start',
+          'double figure 8, 1s cross to start, then partners set',
+          'double figure eight, 1s cross and 1s cast to start',
+        ]) {
+          expect(_one(line).isCustom, isTrue, reason: line);
+        }
+        final seq = _one('double figure 8, 1s cross and 2s cast');
+        expect(seq.isSequence, isTrue);
+        expect(seq.subFigures.first.params.keys, isNot(contains('crosses')));
+      },
+    );
+
     test('`as` makes a meanwhile of its two sides', () {
       final f = _one('1s cast down as 2s lead up');
       expect(f.isMeanwhile, isTrue);

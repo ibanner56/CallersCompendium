@@ -153,6 +153,16 @@ String? figureSnippetSignature(Figure figure, Taxonomy taxonomy) {
     // `pass_by(who=neighbors)`), no signature version bump is owed, and a
     // snippet written for one before v40 still applies to a pass entered
     // since, which must state both.
+    // An ECD figure eight's `crosses` and `casts` (ECD v2, #2863) join the
+    // key only when stated on a double figure eight, the only line that
+    // shows them, as an `amount` joins only when stated. So the key of
+    // every figure eight stored before v2 is unchanged and no signature
+    // version bump is owed.
+    if (def.id == ecdFigureEightMoveId &&
+        ecdFigureEightStartParams.contains(name) &&
+        (value == ParamVocab.unspecified || effective['double'] != true)) {
+      continue;
+    }
     if ((def.params[name]?.requiredOnEntry ?? false) &&
         taxonomy.defaultParamValue(keyId, name) == ParamVocab.unspecified) {
       continue;
@@ -166,12 +176,15 @@ final RegExp _placeholder = RegExp(r'\{\??(\w+)\}');
 
 /// Extracts `{name}` placeholder names, and an ECD template's `{?flag}`
 /// (ADR-006 §6.3), from a render template, excluding the
-/// implicit `{move}` (the display name, not a stored param). Order-independent;
-/// callers sort.
+/// implicit `{move}` (the display name, not a stored param), each once: the
+/// ECD figure eight reads `{?double}` in two groups (#2863), and its key
+/// names `double` once. No template before ECD v2 named a param twice, so no
+/// key changes. Order-independent; callers sort.
 Iterable<String> _salientParamNames(String renderTemplate) => _placeholder
     .allMatches(renderTemplate)
     .map((m) => m.group(1)!)
-    .where((name) => name != 'move');
+    .where((name) => name != 'move')
+    .toSet();
 
 /// Canonicalizes a param value to a stable string token for the signature:
 /// integral numbers render without a trailing `.0`, other numbers trim trailing

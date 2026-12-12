@@ -7,8 +7,8 @@ import 'taxonomy.dart';
 /// [contraTaxonomyVersion], a documentary marker that nothing reads at
 /// runtime, logged under "ECD taxonomy versions" (inside "Taxonomy version
 /// history") in `docs/design/figure-taxonomy.md`. Version 1 is the registry ADR-006 §7
-/// accepted.
-const int ecdTaxonomyVersion = 1;
+/// accepted; version 2 adds what the ECD gap assessment found missing.
+const int ecdTaxonomyVersion = 2;
 
 /// The prefix of every ECD move ID (ADR-006 §5.1). The IDs in ADR-006's
 /// tables are written without it.
@@ -574,12 +574,18 @@ final Taxonomy ecdTaxonomy = Taxonomy(
         'fraction': _fraction,
         'lead': _whom,
         'double': _no,
+        // v2 (#2863): in a double figure eight, the couple that starts by
+        // crossing and the couple that starts by casting. Stored only while
+        // they name dancers ([ecdFigureEightStartParams]).
+        ecdFigureEightCrossesParam: _whom,
+        ecdFigureEightCastsParam: _whom,
         'destination': _destination,
         'beats': _beats(8),
       },
       renderTemplate:
           '{who} [{fraction}] [{?double}double] {move} [{where}] '
-          '[through {whom}] [{lead} leading] [, {destination}]',
+          '[through {whom}] [{lead} leading] '
+          '$ecdFigureEightStartGroup [, {destination}]',
       searchKeywords: const ['figure 8', 'half figure 8', 'double figure 8'],
     ),
     MoveDef(
