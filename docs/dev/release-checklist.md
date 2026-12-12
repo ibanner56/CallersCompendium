@@ -347,8 +347,9 @@ explicitly mark N/A with a reason. "Gate" = must pass before tagging.
 
 ## 10. Post-release
 - [ ] Open PRs that amend an unreleased version (vNext of the schema, a
-  taxonomy or the wire format) now amend a shipped one, if this tag carries
-  that number. Tell each author to rebase into a bump instead.
+  taxonomy, the wire format or the dance link format) now amend a shipped
+  one, if this tag carries that number. Tell each author to rebase into a
+  bump instead.
   `check_schema_migration.py` now refuses their change to the released dump
   or schema class, but no gate sees an edit to the released `if (from < N)`
   step itself ([CONTRIBUTING.md](../../CONTRIBUTING.md#adding-to-an-unreleased-version)).

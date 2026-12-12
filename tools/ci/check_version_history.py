@@ -2,10 +2,10 @@
 """Version-history gate: a version bump must append its entry to the design doc.
 
 Six constants each carry an append-only per-version log in a design doc:
-``contraTaxonomyVersion``, ``ecdTaxonomyVersion``, ``squareTaxonomyVersion`` and
-``danceLinkVersion`` in ``docs/design/figure-taxonomy.md``, ``kCompendiumSchemaVersion`` in
-``docs/design/storage.md``, and ``syncWireVersion`` in
-``docs/design/sync-spec.md``. The taxonomy and schema logs used to live as doc
+``contraTaxonomyVersion``, ``ecdTaxonomyVersion``, ``squareTaxonomyVersion``
+and ``danceLinkVersion`` in ``docs/design/figure-taxonomy.md``,
+``kCompendiumSchemaVersion`` in ``docs/design/storage.md``, and
+``syncWireVersion`` in ``docs/design/sync-spec.md``. The taxonomy and schema logs used to live as doc
 comments on the declarations themselves, where they had grown to 40.7 KiB and
 19.4 KiB -- read in full by every session that opened either file, to reach a
 one-line constant -- which is why they moved to the docs.
@@ -76,8 +76,8 @@ SQUARE_HEADING = "### Square taxonomy versions"
 
 DANCE_LINK_SOURCE = "app/lib/src/export/dance_code.dart"
 # The dance link log is a ``###`` under ``## Dance links and taxonomy bumps``,
-# keyed on its own heading for the reason ECD's is: the square log sits just
-# before it, and a square bullet must not satisfy a dance link bump.
+# keyed on its own heading because that ``##`` opens with bulleted prose: keyed
+# on the ``##``, a ``- vN`` bullet in the prose would satisfy a dance link bump.
 DANCE_LINK_HEADING = "### Dance link versions"
 
 LEDGERS = (

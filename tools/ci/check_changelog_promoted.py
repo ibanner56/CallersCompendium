@@ -7,9 +7,9 @@ It also holds a release to the schema rule in ``CONTRIBUTING.md`` ("Never bump
 Of the versioned constants, only two owe the release notes a range: the schema
 (``kCompendiumSchemaVersion``) and the contra taxonomy
 (``contraTaxonomyVersion``), each in the release's Data / Migrations section.
-The sync wire, ECD taxonomy and square taxonomy versions are gated elsewhere
-(``check_version_history.py``, ``check_version_bump_policy.py``) but owe no
-line here.
+The sync wire, ECD taxonomy, square taxonomy and dance link versions are gated
+elsewhere (``check_version_history.py``, ``check_version_bump_policy.py``) but
+owe no line here.
 
 release.yml runs this on the tag. ``--release-prep`` runs the same check
 earlier, in PR CI. It reads the version from ``app/pubspec.yaml`` and the

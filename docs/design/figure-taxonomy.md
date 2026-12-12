@@ -6,17 +6,18 @@ community usage (aligned with The Caller's Box, e.g. "shoulder round" not
 "gypsy"/"gyre"). Canonical IDs are permanent; display names go through dialect.*
 
 <!-- section-index -->
-> **Section index.** This document is ~191 KB — read the section you
+> **Section index.** This document is ~247 KB — read the section you
 > need rather than the whole file. Line counts indicate size, not position;
 > follow the anchor. Keep this index current when you add or retitle a
 > section.
 
-- [Structure](#structure) — 101 lines
+- [Structure](#structure) — 115 lines
 - [Parameter types](#parameter-types) — 28 lines
-- [Move list v1 (~47)](#move-list-v1-47) — 37 lines
-- [Implementation status (v0.1 engine, roadmap 2.4)](#implementation-status-v01-engine-roadmap-24) — 673 lines
+- [Move list v1 (~47)](#move-list-v1-47) — 38 lines
+- [Implementation status (v0.1 engine, roadmap 2.4)](#implementation-status-v01-engine-roadmap-24) — 677 lines
 - [Validation & rendering](#validation--rendering) — 88 lines
-- [Taxonomy version history](#taxonomy-version-history) — 1897 lines
+- [Taxonomy version history](#taxonomy-version-history) — 2518 lines
+- [Dance links and taxonomy bumps](#dance-links-and-taxonomy-bumps) — 65 lines
 - [Open questions (to resolve during implementation, with user input)](#open-questions-to-resolve-during-implementation-with-user-input) — 10 lines
 <!-- /section-index -->
 
@@ -3546,7 +3547,8 @@ fails a second bump before a release (CONTRIBUTING.md, "Versioned formats").
     the bundle compressed by zlib against the frozen preset dictionary
     (`dance_link_dictionary.dart`, above), the stream's fixed six-byte header
     left out and its Adler-32 checksum kept, each seven bytes written as
-    seventeen digits for the QR code's numeric mode.
+    seventeen digits (a last group of 1 to 6 bytes as 3, 5, 8, 10, 13 or 15)
+    for the QR code's numeric mode.
 
 ## Open questions (to resolve during implementation, with user input)
 

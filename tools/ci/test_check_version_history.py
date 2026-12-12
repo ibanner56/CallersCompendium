@@ -78,6 +78,7 @@ def taxonomy_doc(
     ecd: tuple[str, ...] = ("v1: registry.",),
     square: tuple[str, ...] = ("v1: core calls.",),
     links: tuple[str, ...] = ("v1: Base64.", "v2: digits."),
+    links_prose: tuple[str, ...] = (),
 ) -> str:
     """The real figure-taxonomy.md shape: the ECD and square logs are ``###``s inside
     contra's ``##``, and the dance link log is a ``###`` under a ``##`` of its own."""
@@ -85,11 +86,12 @@ def taxonomy_doc(
     ecd_body = "\n".join(f"- {e}" for e in ecd)
     square_body = "\n".join(f"- {e}" for e in square)
     links_body = "\n".join(f"- {e}" for e in links)
+    prose = "".join(f"- {e}\n" for e in links_prose)
     return (
         f"# Figure taxonomy\n\n## Taxonomy version history\n\n{body}\n\n"
         f"### ECD taxonomy versions\n\n{ecd_body}\n\n"
         f"### Square taxonomy versions\n\n{square_body}\n\n"
-        f"## Dance links and taxonomy bumps\n\n### Dance link versions\n\n{links_body}\n\n## Next\n"
+        f"## Dance links and taxonomy bumps\n\n{prose}\n### Dance link versions\n\n{links_body}\n\n## Next\n"
     )
 
 
@@ -313,7 +315,7 @@ def main() -> int:
 
     @case("dance link bump logged only as a square entry")
     def _(repo: Repo) -> None:
-        # The square log sits just before the dance link log, so a square ``- v3`` must not count.
+        # Keying on ``## Taxonomy version history`` or the square heading would count this.
         repo.write(DANCE_LINK_SOURCE, dance_link_source(3))
         repo.write(
             TAXONOMY_DOC,
@@ -328,6 +330,23 @@ def main() -> int:
         check("exits 1", res.returncode == 1, f"exit={res.returncode}")
         check("names the links' v3", "danceLinkVersion changed (2 -> 3)" in res.stdout, res.stdout)
         check("names the dance link heading", "'### Dance link versions'" in res.stdout, res.stdout)
+
+    @case("dance link bump logged only in the prose above the dance link log")
+    def _(repo: Repo) -> None:
+        # The ``##`` above the log holds bulleted prose, so keying on that ``##``
+        # would let a ``- v3`` there count.
+        repo.write(DANCE_LINK_SOURCE, dance_link_source(3))
+        repo.write(
+            TAXONOMY_DOC,
+            taxonomy_doc(
+                "v27 (#749): grip params.",
+                "v28 (#976): chain hand.",
+                links_prose=("v3: a bullet in the prose, not the log.",),
+            ),
+        )
+        repo.commit("bump links, bullet in prose")
+        res = repo.run("HEAD~1")
+        check("exits 1", res.returncode == 1, f"exit={res.returncode}")
 
     @case("dance link bump with its entry under the dance link heading")
     def _(repo: Repo) -> None:
