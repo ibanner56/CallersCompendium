@@ -475,3 +475,39 @@ follow-up the same day.
 - Users ask to name borrowed figures in the borrowing form's dialect.
 - "Convert English dances" is retired.
 - A fourth dance form is registered, or squares join (question 4).
+
+## 9. Implementation
+
+Tracked in [#2903](https://github.com/ibanner56/callerscompendium/issues/2903),
+one pull request per step, in this order. Each step updates this section.
+
+1. **Twin and listed-pair tables** (§4.6): landed. `_twins` moved out of
+   `ecd_migration.dart` into `contraToEcdTwins` in `figure_counterparts.dart`,
+   beside an empty `ecdToContraTwins` and `listedFigurePairs` (contra's
+   `figure_8` and ECD's `ecd_figure_eight`; contra's `hey` and ECD's
+   `ecd_hey_for_four`). `FigureCounterparts` answers whether a figure is
+   borrowed, its counterparts in a dance's own form, and its twin when the twin
+   maps it fully. "Convert English dances" reads the same table and behaves as
+   before. The namesake report lists twins and listed pairs.
+   *Implementer's call:* a twin table holds its form's quirks as data (values
+   that state nothing, values a twin declines), so `ecdTwinOfContraMove` and
+   the upgrade share one conversion instead of keeping a contra-to-ECD one
+   apart. The rejected alternative kept that conversion in
+   `ecd_migration.dart` and wrote a second one for later tables.
+2. **Showing and editing borrowed figures** (§4.2, §4.7): not started.
+3. **The picker and the editor's warning** (§4.3, §4.5): not started.
+4. **Reading text** (§4.4): not started.
+5. **The silent upgrade** (§4.6): not started. *The maintainer decided*
+   (12 December 2026) that the pass over the collection is gated by a
+   per-installation marker holding a fingerprint of the twin tables, and runs
+   when the fingerprint changes. The rejected alternatives were a version
+   number bumped by hand and a scan at every launch.
+
+*The maintainer decided* (12 December 2026) to retire both conversions that
+predate English as a dance type, since an import can now say a collection is
+English: the on-launch prompt that changes dances tagged "ECD" to English
+dances, in its own pull request, and "Convert English dances" (§4.6), once
+the silent upgrade has landed. The upgrade then covers its twins, and step 4
+its re-reading of unrecognized lines. Re-reading a contra figure's words with
+the ECD grammar, and converting a contra formation to its ECD shape, are
+retired with it.

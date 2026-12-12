@@ -1123,9 +1123,11 @@ final RegExp _closingStop = RegExp(r'\s*[.!]$');
 /// A forward and back as the app displays one (taxonomy v39): a formation's
 /// words, then `forward & back` (or `forward and back`, or [dialect]'s name
 /// for the move), or `forward` alone when the dancers do not come back. Read
-/// only by the free-text entry, so the shared import grammar is unchanged (an
-/// importer that reads its lines as typed text, as Dance Organiser's does,
-/// reads them too). The Caller's Box writes them its own
+/// by the free-text entry (an importer that reads its lines as typed text, as
+/// Dance Organiser's does, reads them too), and, for one side of a meanwhile
+/// or `while` line that every importer reads, through
+/// [displayedForwardAndBackSide]; a line of its own in an import is otherwise
+/// read by the shared grammar alone. The Caller's Box writes them its own
 /// way (`In lines of three, go forward and back`), which its front end reads
 /// (`_tcbGroupForwardAndBack`), and long lines going forward and back the
 /// shared grammar already reads. The figure is returned under the id it would be stored with, so a
@@ -1140,8 +1142,10 @@ final RegExp _closingStop = RegExp(r'\s*[.!]$');
 /// `forward` alone, which ends too many lines that are not a forward and back.
 /// The words are stored as read, role words as their tokens (the caller reads
 /// the dialect's role words first), with the first letter lowercased as the
-/// app shows a formation. Every reading before this one in
-/// [parseFreeTextFigureEntry] has missed the line by the time it runs.
+/// app shows a formation. In [parseFreeTextFigureEntry], every reading
+/// before this one has missed the line by the time it runs; for a meanwhile
+/// side ([displayedForwardAndBackSide]), the side's own front end and the
+/// Caller's Box reading have.
 Figure? _displayedForwardAndBack(
   String text,
   int beats,
@@ -1227,6 +1231,14 @@ Figure? _displayedForwardAndBack(
   }
   return null;
 }
+
+/// [_displayedForwardAndBack] for one side of a meanwhile or a `while` line
+/// ([parseMeanwhileSide]): [scrubbed] is the side as the import scrub wrote it,
+/// so its role words are already tokens (`role2s forward and back`). It reads
+/// a side the way it reads a typed line of its own, so a side that names a
+/// shape or a group of dancers is the same forward and back there (#2808).
+Figure? displayedForwardAndBackSide(String scrubbed, Taxonomy taxonomy) =>
+    _displayedForwardAndBack(scrubbed, 0, taxonomy, null);
 
 /// `go` between the words and `forward`, which the verb owns, with the comma
 /// the Caller's Box writes before it (`In lines of eight, go forward`). A

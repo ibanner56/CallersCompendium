@@ -198,12 +198,18 @@ Documentation drift is this repo's most persistent defect class.
     `packages/compendium_core/lib/**`. Core fragments are the sole trigger for
     considering a core package bump at release time, so a missing entry
     silently suppresses the bump as well as the note.
-  - **A core entry does not substitute for an app entry.** If a core change has
-    a user-visible outcome in the app, require an entry in both audience objects and `user_visible: true`:
-    the core entry records the core package version, while the app entry is what
+  - `rubric` — any behavioural change under `packages/compendium_rubric/lib/**`
+    or `bin/**`, and `server` — any under `server/lib/**` or `server/bin/**`.
+    Each is that package's only bump trigger, the same way. A schema bump also
+    reaches the server through its generated sync allow-list; release prep
+    records that, so a PR that bumps the schema owes no `server` entry for it.
+  - **A package entry does not substitute for an app entry.** If a core, rubric
+    or server change has a user-visible outcome in the app, require an entry in
+    both audience objects and `user_visible: true`: the package entry records
+    the package version, while the app entry is what
     `tools/release/gen_release_notes.py` publishes. Flag a PR that has only the
-    core entry for that outcome.
-  - Neither is owed by a pure refactor, a test-only change, or a docs-only
+    package entry for that outcome.
+  - None is owed by a pure refactor, a test-only change, or a docs-only
     change. Say which of those applies rather than staying silent, so the
     omission reads as considered rather than forgotten.
   - The `Advisory reports` CI job prints a `Core changelog advisory` when

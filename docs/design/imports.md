@@ -2624,7 +2624,8 @@ encrypted case is the first with one bit of its masked encoding key (offset
   (`imports/callersbox_figure_dialect.dart`) splits the line on a top-level
   `||` (bracket-depth aware, mirroring the existing `;`-compound splitter),
   parses each side independently through the normal per-side `parseFigureLine`
-  front-end, and builds the container with the line's single combined beat
+  front-end (then, for a side left custom, as a forward and back:
+  `parseMeanwhileSide`, #2808), and builds the container with the line's single combined beat
   count. `parseFigureLines` calls it before falling back to the pre-#591
   whole-custom behaviour.
 - **ContraDB `while`/`whiles`:** `parseContraDbFigureLine`
@@ -2670,7 +2671,8 @@ encrypted case is the first with one bit of its masked encoding key (offset
 - **Reparse upgrade:** the singular fan-out (`parseFigureLineFanOut`,
   `imports/reparse_custom_figures.dart`) gets the same `||`/`while` fan-out,
   so an old import-gap custom that predates #591 upgrades to a `meanwhile`
-  container the next time reparse runs — the same low-risk mechanism already
+  container (or a `while` modifier, as `whileModifierContainer` decides) the
+  next time reparse runs — the same low-risk mechanism already
   used to upgrade old customs when recognizer coverage improves.
 
 ### Shared free-text figure parser (cross-cutting)
@@ -2783,7 +2785,23 @@ Which is which, derived from the code rather than from memory:
   `inARing` reading and note (the agent's call: a listed formation is more
   than words, and figures imported before v41 are not migrated). The
   give-and-take and meltdown-setup folds in `callersbox_adapter.dart` read a
-  role's `go forward` in either form; `_tcbMoveUpOrDown` reads `Twos move up` / `Ones sashay
+  role's `go forward` in either form. A side of a meanwhile, or a part of a
+  `while` modifier, that its front end leaves custom is read by this reader
+  too, and by the typed-line reading, whichever contra front end split it
+  (`parseMeanwhileSide` in `while_container.dart`, after #2889), and Re-check
+  reads a stored side the same way. Re-check keeps the container it finds: a
+  stored meanwhile does not record whether it was a `||` line (a meanwhile
+  when imported from Caller's Box or typed) or a `while` line imported from
+  ContraDB or typed (now a modifier when its core reads as a forward and back
+  and its other side is a roll away or give and take), so it stays a
+  meanwhile, and re-importing the dance or retyping the line gives the
+  modifier (the agent's call). So `Lines of eight forward and back ||
+  partners swing` keeps the forward and back in a Caller's Box import, and
+  `Ones forward and back while twos balance` does in a ContraDB import or
+  typed (a Caller's Box `while` line of a forward and back is read only as a
+  modifier, so that one stays custom there). This reader takes a group going `forward` alone (`Women
+  go forward while men go back`) on any such side, as on a Caller's Box line
+  of its own, though the typed-line reading does not; `_tcbMoveUpOrDown` reads `Twos move up` / `Ones sashay
   down` as `shift` (a sashay noted `sashay`); `_tcbCouplePassThrough` reads
   `Ones pass through across (1R)` as a `pass_through` by the ones, only when
   the code names the subject's own couple or role; `_tcbNumberedCorner` reads
@@ -4086,8 +4104,10 @@ migration that turns them into ECD figures. Nothing runs it on its own.
 
 - `ecd_migration.dart` (`migrateEcdDance`) does four things to one dance:
   1. a contra move with an ECD twin of the same meaning becomes that twin
-     (`ecdTwinOfContraMove`), inside containers too. The twin table lists, per
-     move, the params that carry across unchanged. A move storing any other
+     (`ecdTwinOfContraMove`), inside containers too. The twin table
+     (`contraToEcdTwins` in `figure_counterparts.dart`, shared with ADR-010's
+     figures borrowed across forms) lists, per move, the params that carry
+     across unchanged. A move storing any other
      param with a real value (a star's wrist grip, a swing's balance prefix, a
      forward and back in squares) stays contra; an empty text or a value the
      move's own name states (a see saw's left shoulder) is not in the way. A

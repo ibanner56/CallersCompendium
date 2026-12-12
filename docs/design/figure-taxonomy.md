@@ -123,6 +123,18 @@ the id after the form's prefix (`tools/ci/report_figure_namesakes.py`). It reads
 the forms from `danceFormMovePrefixes` and never fails the build; it is a prompt
 to look, not a claim of drift.
 
+Figures of two forms can also stand for each other under different names
+(ADR-010 §4.6). `figure_counterparts.dart` holds them as tables in code, not
+fields on a definition: **twin tables** (`contraToEcdTwins`, `ecdToContraTwins`)
+map a figure of one form, with its params and values, onto a figure of another,
+and **listed pairs** (`listedFigurePairs`) name related figures with no mapping,
+such as contra's `figure_8` and ECD's `ecd_figure_eight`. A source has at most
+one twin in each other form. `FigureCounterparts` answers which of a dance's own
+figures stand for a figure of another form (a namesake, its twin or its listed
+pair), and the namesake report lists twins and listed pairs alongside namesakes.
+When a taxonomy version copies another form's figure, the same version adds the
+copy as a twin of the original.
+
 ## Parameter types
 
 | Type | Values | Notes |
@@ -978,6 +990,9 @@ rather than adding a version no release will carry. CONTRIBUTING.md
 because the constant does not move. A one-time rebuild pass that already ran
 on a dev database at that version (a `…DoneKey` marker) does not run again.
 If the amended change needs that pass to re-run, it needs a marker of its own.
+
+**A bump leaves the dance link dictionary alone**, in all three taxonomies: see
+[Dance links and taxonomy bumps](#dance-links-and-taxonomy-bumps).
 
 - v2: roadmap 2.4a PR2 (dancer-interaction moves).
 - v3: roadmap 2.4a PR3 (choice-enum moves + `centers`/single-dancer vocab).
@@ -3010,7 +3025,19 @@ If the amended change needs that pass to re-run, it needs a marker of its own.
       formation typed with a digit or without its `in` (`lines of 4`, `lines at
       sides`) is that formation. Not before `forward` alone, which ends too
       many other lines. Dance Organiser's importer reads its sentences through
-      the same entry, so it reads them too. A typed `ring of six` is the
+      the same entry, so it reads them too. One side of a meanwhile (`A || B`,
+      `A while B`) or of a `while` modifier is read the same way, wherever a
+      contra front end splits one (ContraDB's `while`, the Caller's Box `||` and
+      `while` modifier, typed text, and Re-check of a stored side; the ECD
+      reader splits its own lines and is unchanged), with the Caller's Box
+      reading of a group going `forward` alone too (`parseMeanwhileSide`, the maintainer's ask
+      after #2889, 2026-12-12, recorded in the description of the PR that
+      adds it): a side left custom text by its front end is tried with both
+      the typed-line reading and the Caller's Box reading, and kept only if
+      either reads it as a forward and back (`Ones forward and back while twos
+      balance`; `Gentlespoons star promenade … while …` stays custom, as the
+      ContraDB front end leaves it). A forward and back core with a `roll
+      away` or `give and take` after `while` is a modifier, as before. A typed `ring of six` is the
       `custom` formation, while the Caller's Box's `In a ring of six` keeps
       `inARing` with its note: two forms of one shape, the agent's call (the
       import keeps its searchable formation; the typed line has no note to keep
@@ -3208,7 +3235,9 @@ marker for the English Country Dance taxonomy, logged here.
 `tools/ci/check_version_history.py` fails a PR that moves the constant without
 a `- vN` entry under this heading; a contra entry above it does not count. A
 change added to a version that has not shipped yet amends that version's entry
-instead, which the gate cannot see.
+instead, which the gate cannot see. A bump leaves the dance link
+dictionary alone (see [Dance links and taxonomy
+bumps](#dance-links-and-taxonomy-bumps)).
 
 - v1: ADR-006 §7's registry: 52 movements under `ecd_` IDs, the
     `ecd_swat_the_flea` and `ecd_hand_cast` aliases, `ParamKind.dancerList`
@@ -3415,7 +3444,9 @@ documentary marker for the traditional square taxonomy (ADR-007), logged here.
 `tools/ci/check_version_history.py` fails a PR that moves the constant without
 a `- vN` entry under this heading; a contra or ECD entry does not count. A
 change added to a version that has not shipped yet amends that version's entry
-instead, which the gate cannot see.
+instead, which the gate cannot see. A bump leaves the dance link
+dictionary alone (see [Dance links and taxonomy
+bumps](#dance-links-and-taxonomy-bumps)).
 
 - v1: ADR-007 §7.1's traditional core: 19 calls under `sq_` IDs, whose stems
     follow their contra namesakes (`sq_pass_through`, `sq_do_si_do`), and the
@@ -3452,6 +3483,45 @@ instead, which the gate cannot see.
     either, so the rebuild a release runs writes the amended text. **Older devices.** A build without
     this taxonomy shows an `sq_` figure as an unknown move and keeps it as it
     is (ADR-007 §5.1).
+
+## Dance links and taxonomy bumps
+
+A taxonomy bump, in contra, ECD or square, does not change
+[`dance_link_dictionary.dart`](../../app/lib/src/export/dance_link_dictionary.dart).
+The dictionary is frozen: version 2 dance links, written since 0.11.2, can be
+read only against its exact bytes, and a test in
+[`dance_code_test.dart`](../../app/test/export/dance_code_test.dart) pins its
+length and SHA-256. A move, param or value the dictionary does not hold costs
+its own bytes in the link rather than a short back-reference, and still reads
+back exactly. So the bump's PR adds a test to `dance_code_test.dart` that a
+figure using it round-trips through a dance link, as the v41 mirror figures
+and the #2808 forward and back formations already have.
+
+**No version 3 dance link for now.** A v3 would rebuild the dictionary with
+the vocabulary added since. The maintainer decided against starting one on
+2026-12-12, recorded in PR #2902. The measurement and reasoning that follow
+are the proposing session's, not the maintainer's.
+
+- **Measured** with an uncommitted script against `main` at 100630247
+  (contra v41, ECD v2, square v1), on 300 synthetic dances of ten figures per
+  form with random parameter values. Compressed bundles averaged 137 bytes
+  (contra), 291 (ECD) and 179 (square) with the frozen dictionary. Rebuilt
+  dictionaries of 26,000 and 29,500 bytes, which added every move and
+  parameter value the frozen one lacks, never made the average smaller: ECD
+  came within a byte (292), the most any one ECD dance shrank was 41 bytes,
+  and contra and square grew by 20 to 120 bytes. The rebuilds were naive
+  insertions, not tuned as the frozen dictionary was, so a tuned v3 could do
+  better; but the vocabulary the frozen dictionary lacks is not where the
+  bytes are.
+- **Cost of a v3.** A version 2 reader and dictionary kept for good, and an
+  "update the app" message for a v3 link on every build older than the one
+  that writes v3.
+- **Reconsider** when real ECD dances are reported as too long for a code
+  (`DanceCodeTooLong` from `planDanceCode` in
+  [`dance_code.dart`](../../app/lib/src/export/dance_code.dart)), or once the
+  ECD taxonomy changes open on 2026-12-12 (#2850, #2861, #2862, #2864, #2873,
+  #2875) have landed. One idea for a v3 then, not measured: a dictionary per
+  dance form, so that no form's vocabulary crowds out another's.
 
 ## Open questions (to resolve during implementation, with user input)
 
