@@ -8,7 +8,8 @@
   points 1, 2, 5 and 6) are revised by
   [ADR-009](009-ecd-formations-aligned-with-ecddb.md), proposed
   8 December 2026, which also corrects this record's account of ECDDB
-  (§2). Two questions raised on 10 December 2026 are open (§9.5, §9.6).
+  (§2). Two questions raised on 10 December 2026 are open (§9.5, §9.6),
+  and so are four figures raised on 11 December 2026 (§9.8).
   Rulings made on 10 and 11 December 2026, after the taxonomy was checked
   against English dance sources, are recorded in §9.7 with the issues that
   track them, beside one item tracked at the maintainer's request but not
@@ -30,6 +31,13 @@ readers outside this repository. In the template's terms: §1.1 and §2–§3
 are the *context* (§1.1 states the requirements), §5–§7 and §12 the
 *decision*, §3 and §5 the *rationale*, and §9–§10 the *consequences* and
 *revisit triggers*.
+
+### What changed when four named figures were opened as questions (11 December 2026)
+
+The maintainer wants four named figures added: the pothook, the Exwood hey,
+the Schiehallion reel and the cloverleaf hey. They can't be structured until
+ECDDB's maintainers say exactly what they are, so they are open questions
+(§9.8).
 
 ### What changed when the assessment against English sources was ruled on (11 December 2026)
 
@@ -224,7 +232,8 @@ entry. Two-hand turns and arm turns are movements of their own (Q12).
 
 The registry (§7) has **52 movements**, each with parameters and a draft
 display, and two aliases. The points left open on acceptance have been answered (§9.1).
-Two questions raised since are open (§9.5, §9.6). Rulings made since, and
+Two questions raised since are open (§9.5, §9.6), and so are four named
+figures (§9.8). Rulings made since, and
 the issues that track them, are in §9.7.
 Movements left out on purpose are listed in §10.
 
@@ -1088,8 +1097,8 @@ other than the recommendation, it says so. The maintainer's notes are quoted
 as written, except where a paraphrase is marked. Outside reviewers can still challenge any answer after testing
 the implementation (§11).
 
-§9.5 and §9.6 are the exceptions: questions raised after acceptance and not
-yet answered. §9.7 records rulings made after acceptance, each with the
+§9.5, §9.6 and §9.8 are the exceptions: questions raised after acceptance
+and not yet answered. §9.7 records rulings made after acceptance, each with the
 issue that tracks it.
 
 **Q1. Who dances, when the source doesn't say?** On acceptance the
@@ -1612,6 +1621,33 @@ These need no change to the taxonomy:
   11 December).
 - **Repeats** need no special handling (§9.5).
 
+### 9.8 Still open: four named figures
+
+**Status: open.** On 11 December 2026 the maintainer asked for four named
+English figures to be added. The maintainer doesn't know them well enough to
+define their parameters, so each is to be put to ECDDB's maintainers before
+it is designed (§11). The maintainer will decide when to ask.
+
+1. **Pothook.** The maintainer: "Dilip has mentioned that Pot Hooks is
+   different from a chevron but they're related. This may be a flag/toggle
+   on a shared figure." How does it differ from `chevron` (§7.5), in which
+   one pair crosses and backs into the other pair's places while that pair
+   casts? Would a flag on `chevron` hold it, or does it need a movement of
+   its own?
+2. **Exwood hey.** What is its path, who starts it, and how many changes
+   make a whole one?
+3. **Schiehallion reel.** The same questions: its path, who starts it, and
+   how many changes make a whole one.
+4. **Cloverleaf hey.** The same questions again. Is it related to the
+   cloverleaf turn single (§7.2)?
+
+For each of the three heys the maintainer said: "We need to add [it] but I
+don't know the figure well enough to define the structured parameters."
+Until then a line that uses one of these figures stays source text, or is a
+titled container where its steps can be structured (§5.6). Any answer is a
+taxonomy change with a version bump
+([figure-taxonomy.md](../design/figure-taxonomy.md#ecd-taxonomy-versions)).
+
 ## 10. Out of scope
 
 - **ECDDB import.** It stays the import target (R5), but is not part of the
@@ -1652,6 +1688,8 @@ Partial answers help:
 - Say how you would mark the parts of a multi-part dance (§9.5).
 - Say what a lead needs to hold: a distance, more directions, the dancer led
   (§9.6).
+- Describe the pothook, the Exwood hey, the Schiehallion reel and the
+  cloverleaf hey (§9.8).
 - Where ECDDB's own model decides something differently, please say so.
   The aim is to align with it (§2).
 
