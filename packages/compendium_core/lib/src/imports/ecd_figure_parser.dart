@@ -62,6 +62,7 @@ import '../model/bar_timing.dart';
 import '../model/figure.dart';
 import '../model/formation.dart';
 import '../taxonomy/ecd_taxonomy.dart';
+import '../taxonomy/param_types.dart';
 import '../validation/validation.dart';
 import 'callersbox_figure_dialect.dart' show splitTopLevel;
 import 'ecd_bars.dart';
@@ -287,9 +288,41 @@ final RegExp _sideWord = RegExp(r'\b(?:left|right)\b', caseSensitive: false);
 /// The ECD figure [scrubbed] reads as in full, or null when it does not.
 /// [scrubbed] has been through [scrubFigureText] already. See
 /// [parseEcdFigureLine] for [beats] and [ringDancers]. Never throws.
-Figure? recognizeEcdLine(String scrubbed, {int beats = 0, int? ringDancers}) {
+Figure? recognizeEcdLine(String scrubbed, {int beats = 0, int? ringDancers}) =>
+    _recognizeEcdLine(scrubbed, beats: beats, ringDancers: ringDancers);
+
+/// [recognizeEcdLine], reading a double figure eight's closing `to start`
+/// only while [foldStart]: the line without it is read once, with
+/// [foldStart] off, so a line of many `to start`s costs two readings, not
+/// one per `to start`.
+Figure? _recognizeEcdLine(
+  String scrubbed, {
+  required int beats,
+  required int? ringDancers,
+  bool foldStart = true,
+}) {
   try {
     if (scrubbed.length > maxEcdLineLength) return null;
+    final toStart = foldStart && _doubleEight.hasMatch(scrubbed)
+        ? _closingToStart(scrubbed)
+        : null;
+    if (toStart != null) {
+      final after = scrubbed.substring(toStart.end);
+      final read = _recognizeEcdLine(
+        scrubbed.substring(0, toStart.start) + after,
+        beats: beats,
+        ringDancers: ringDancers,
+        foldStart: false,
+      );
+      final folded = read == null
+          ? null
+          : _withFigureEightStart(
+              read,
+              beats,
+              ending: after.trimLeft().startsWith(','),
+            );
+      if (folded != null) return folded;
+    }
     final lexed = _lex(_withGoBelowAside(scrubbed));
     if (lexed == null || lexed.tokens.isEmpty) return null;
     final asideSides = {
@@ -333,6 +366,109 @@ Figure? recognizeEcdLine(String scrubbed, {int beats = 0, int? ringDancers}) {
   } catch (_) {
     return null;
   }
+}
+
+/// A `to start` in a line ([_closingToStart]).
+final RegExp _toStart = RegExp(r'\s+to\s+start\b', caseSensitive: false);
+
+/// What may follow the `to start` that closes who crosses and who casts: the
+/// end of the line, a comma (the figure's ending, "…to start, back to
+/// place") or a bracketed aside.
+final RegExp _afterToStart = RegExp(r'^\s*(?:[,(\[]|$)');
+
+/// "double figure eight", "double figure 8", "double fig 8" and the like: a
+/// line without one has no `to start` to fold ([_withFigureEightStart]).
+final RegExp _doubleEight = RegExp(
+  r'\bdouble\s+fig(?:ure)?\.?\s+(?:of\s+)?(?:8|eight)\b',
+  caseSensitive: false,
+);
+
+/// The last `to start` in [line], when it closes who crosses and who casts
+/// in a double figure eight's display, "double figure eight, 1s cross and 2s
+/// cast to start" (#2863): followed by nothing, a comma or a bracketed
+/// aside ([_afterToStart]). Null otherwise.
+RegExpMatch? _closingToStart(String line) {
+  RegExpMatch? last;
+  for (final m in _toStart.allMatches(line)) {
+    last = m;
+  }
+  if (last == null || !_afterToStart.hasMatch(line.substring(last.end))) {
+    return null;
+  }
+  return last;
+}
+
+/// [read], the line before its closing `to start` ([_closingToStart]), as one
+/// double figure eight naming who crosses and who casts to start (#2863), or
+/// null when it is not one: a sequence of a double figure eight then a cross,
+/// a cast, or a cross and a cast, in either order, each of a single named
+/// group and nothing else. [beats] is the line's count, as
+/// [recognizeEcdLine] was given it. With [ending], the line went on after
+/// `to start` with a comma, and the ending it read onto the last cross or
+/// cast (`…to start, back to place`) is the figure eight's.
+///
+/// Only the words `to start` say the cross and the cast begin the figure
+/// eight. `1s cast and 2s cross up, double figure 8` is left a sequence of
+/// its three steps, since a cross or a cast before a figure eight can be a
+/// movement of its own, and the `up` would have no place to go (the
+/// author's call).
+Figure? _withFigureEightStart(Figure read, int beats, {bool ending = false}) {
+  if (read.move != sequenceMove) return null;
+  final steps = read.subFigures;
+  if (steps.length < 2 || steps.length > 3) return null;
+  final eight = steps.first;
+  if (eight.move != ecdFigureEightMoveId ||
+      eight.params['double'] != true ||
+      eight.note != null ||
+      eight.params.keys.any(ecdFigureEightStartParams.contains)) {
+    return null;
+  }
+  final params = {...eight.params};
+  for (final (i, step) in steps.skip(1).indexed) {
+    var stepParams = step.params;
+    final destination = stepParams['destination'];
+    if (ending && i == steps.length - 2 && destination != null) {
+      // The destination moves with the dancers or words a `placeOf` or
+      // `custom` one names (ECD v2, #2860).
+      const moved = {
+        'destination',
+        ecdDestinationOfParam,
+        ecdDestinationTextParam,
+      };
+      if (params.keys.any(moved.contains)) return null;
+      stepParams = {...stepParams};
+      for (final k in moved) {
+        if (stepParams.containsKey(k)) params[k] = stepParams.remove(k);
+      }
+    }
+    final key = switch (step.move) {
+      'ecd_cross' => ecdFigureEightCrossesParam,
+      'ecd_cast' => ecdFigureEightCastsParam,
+      _ => null,
+    };
+    final who = stepParams['who'];
+    if (key == null ||
+        params.containsKey(key) ||
+        step.note != null ||
+        stepParams.length != 1 ||
+        who is! List ||
+        who.length != 1 ||
+        who.single == ParamVocab.unspecified) {
+      return null;
+    }
+    params[key] = who.single;
+  }
+  // One couple cannot both cross and cast to start.
+  if (params[ecdFigureEightCrossesParam] != null &&
+      params[ecdFigureEightCrossesParam] == params[ecdFigureEightCastsParam]) {
+    return null;
+  }
+  if (beats > 0) params['beats'] = beats;
+  final figure = eight.copyWith(params: params, note: read.note);
+  final invalid = ecdTaxonomy
+      .validateFigure(figure)
+      .any((i) => i.severity == ValidationSeverity.error);
+  return invalid ? null : figure;
 }
 
 /// The figure [sentences] read as, or null when one does not read. One
@@ -660,6 +796,10 @@ final Map<String, String> _dancerPhrases = {
   'fourth neighbors': 'fourthNeighbors',
   'prev partners': 'prevPartners',
   'next partners': 'nextPartners',
+  // The display names them so, and a `placeOf` reads them back (ECD v2).
+  'third partners': 'thirdPartners',
+  'fourth partners': 'fourthPartners',
+  'fifth partners': 'fifthPartners',
 };
 
 /// Where a stated destination is written (ADR-006 §6.4). Longer phrases are
@@ -668,6 +808,16 @@ final Map<String, String> _destinationPhrases = {
   'back to place': 'place',
   'back to places': 'place',
   'back to your place': 'place',
+  'to your place': 'place',
+  'to your places': 'place',
+  'to your own place': 'place',
+  'to your own places': 'place',
+  'back to your own place': 'place',
+  'back to your own places': 'place',
+  'to own place': 'place',
+  'to own places': 'place',
+  'to their own places': 'place',
+  'to same places': 'place',
   'to place': 'place',
   'to places': 'place',
   'into place': 'place',
@@ -702,6 +852,11 @@ final Map<String, String> _destinationPhrases = {
   'to the bottom': 'bottom',
   'to end proper': 'allProper',
   'end proper': 'allProper',
+  // Set shapes (ECD v2, #2860). A line of four's facing is the movement's
+  // `endFacing` (`into a line of four facing up`).
+  for (final lead in const ['into', 'to', 'ending in', 'finishing in'])
+    for (final MapEntry(key: shape, value: value) in _shapePhrases.entries)
+      '$lead $shape': value,
   for (final MapEntry(key: word, value: n) in _ordinals.entries)
     if (n <= 5) ...{
       'to $word place': _placeName(n),
@@ -722,6 +877,28 @@ final Map<String, String> _destinationPhrases = {
   ])
     for (final MapEntry(key: place, value: value) in _endPlaces.entries)
       '$lead $place': value,
+};
+
+/// The words that end a place a line names (`to the middle place`).
+const Set<String> _placeNouns = {'place', 'places', 'position', 'positions'};
+
+/// The set shapes a movement may end in (ADR-006 §6.4, ECD v2): only these
+/// four, by the maintainer's ruling of 11 December 2026.
+const Map<String, String> _shapePhrases = {
+  'a line of four': 'lineOfFour',
+  'a line of 4': 'lineOfFour',
+  'line of four': 'lineOfFour',
+  'line of 4': 'lineOfFour',
+  'lines of four': 'lineOfFour',
+  'lines of 4': 'lineOfFour',
+  'a square': 'square',
+  'a square set': 'square',
+  'square formation': 'square',
+  'a diamond': 'diamond',
+  'diamond formation': 'diamond',
+  'a becket': 'becket',
+  'becket formation': 'becket',
+  'a becket formation': 'becket',
 };
 
 /// The places a movement may end in, as [_destinationPhrases] reads them
@@ -1133,6 +1310,16 @@ String? _single(List<String>? dancers) =>
 /// builder means the step is unreadable.
 const Object _fail = Object();
 
+/// The set shapes a balance is danced in (ECD taxonomy v2, #2809), in the
+/// words the app writes for each, and the token. `in a ring` is read with the
+/// movements' other formations, and a balance maps it to `ring`.
+const List<(List<String>, String)> _balanceShapes = [
+  (['in', 'a', 'line', 'of', 'four'], 'lineOfFour'),
+  (['in', 'a', 'square'], 'square'),
+  (['in', 'a', 'diamond'], 'diamond'),
+  (['in', 'becket', 'formation'], 'becket'),
+];
+
 Map<String, Object?>? _params(Map<String, Object?> stated) {
   if (stated.values.contains(_fail)) return null;
   return {
@@ -1260,6 +1447,21 @@ Object? _flag(_Bag bag, String slot) =>
     bag.take<bool>(slot) == true ? true : null;
 
 Object? _dest(_Bag bag) => bag.take<String>('destination');
+
+/// [params] with the words a `placeOf` or `custom` destination carries beside
+/// it in [bag], read only when [params] took that destination (ECD v2,
+/// #2860). Every path that builds a step from a bag with a destination comes
+/// through here, so a `placeOf` never loses whose place it names.
+Map<String, Object?> _withDestinationWords(
+  Map<String, Object?> params,
+  _Bag bag,
+) => {
+  ...params,
+  if (params['destination'] == 'placeOf')
+    ecdDestinationOfParam: ?bag.take<String>(ecdDestinationOfParam),
+  if (params['destination'] == 'custom')
+    ecdDestinationTextParam: ?bag.take<String>(ecdDestinationTextParam),
+};
 
 /// `places` for a ring of [ring] dancers from a stated count of places or a
 /// fraction of the ring (ADR-006 §7.3), or the fraction's words as a note
@@ -1435,9 +1637,34 @@ final Map<String, _MoveRule> _rules = {
       'who': _whoOf(b),
       'where': _where(b, const ['forward', 'along', 'across', 'diagonally']),
       'hand': _hand(b),
+      // ECD taxonomy v2 (#2809): `in a ring` is the balance's `ring`.
+      'formation': switch (b.take<String>('formation')) {
+        'inARing' => 'ring',
+        final other => other,
+      },
     }),
   ),
-  'balance_ring': _MoveRule('ecd_balance_ring', (b, c) => const {}),
+  // `balance the ring` / `balance in a ring`. With a subset, a hand or a
+  // direction stated, an `ecd_balance` in a ring, which is how the app
+  // writes one (ECD taxonomy v2, #2809): `ecd_balance_ring` pins the whole
+  // set and leaves the rest unsaid.
+  'balance_ring': _MoveRule('ecd_balance_ring', (b, c) {
+    final who = _whoOf(b);
+    final where = _where(b, const ['forward', 'along', 'across', 'diagonally']);
+    final hand = _hand(b);
+    if (who == _fail || where == _fail || hand == _fail) return null;
+    final whole =
+        who == null ||
+        (who is List && who.length == 1 && who.single == 'everyone');
+    if (whole && where == null && hand == null) return const {};
+    return _params({
+      _moveSlot: 'ecd_balance',
+      'who': who,
+      'where': where,
+      'hand': hand,
+      'formation': 'ring',
+    });
+  }),
   'petronella': _MoveRule(
     'ecd_petronella',
     (b, c) => _params({
@@ -2158,7 +2385,15 @@ class _Reader {
       pos = start;
       return null;
     }
-    return _Step(move, {'where': 'back', 'destination': ?_dest(bag)});
+    final params = _withDestinationWords({
+      'where': 'back',
+      'destination': ?_dest(bag),
+    }, bag);
+    if (!bag.allTaken) {
+      pos = start;
+      return null;
+    }
+    return _Step(move, params);
   }
 
   _Step? readStep() {
@@ -2221,9 +2456,12 @@ class _Reader {
     }
     final rule = _rules[verb.rule];
     String move = rule?.id ?? '';
-    final raw = verb.rule == 'turn'
+    final built = verb.rule == 'turn'
         ? _turnParams(bag, context, (id) => move = id)
         : rule!.build(bag, context);
+    // A `placeOf` or `custom` destination's own words travel beside it, read
+    // only by a movement that took the destination (ECD v2, #2860).
+    final raw = built == null ? null : _withDestinationWords(built, bag);
     if (raw == null || !bag.allTaken) {
       pos = start;
       return null;
@@ -2427,8 +2665,9 @@ class _Reader {
 
   /// A word or phrase that may come after the movement.
   bool takePostModifier(_Bag bag) =>
+      takeBalanceShape(bag) ||
       takeFacing(bag) ||
-      takeDestination(bag) ||
+      takeNamedDestination(bag) ||
       takePlaceCount(bag) ||
       takeAmount(bag) ||
       takeHand(bag) ||
@@ -2444,7 +2683,10 @@ class _Reader {
       takeFixed(bag) ||
       takeWhere(bag) ||
       takeMiddle(bag) ||
-      takeObject(bag);
+      takeObject(bag) ||
+      // Last: a place a selector or the line's own words name (ECD v2).
+      takePlaceOf(bag) ||
+      takeCustomPlace(bag);
 
   /// A phrase after a movement that starts with a comma or `and`: `and back`,
   /// `and face up`, `and balance`, `, to progressed place`, `, robins push`.
@@ -2512,11 +2754,113 @@ class _Reader {
     return false;
   }
 
-  bool takeDestination(_Bag bag) {
+  bool takeDestination(_Bag bag) =>
+      takeNamedDestination(bag) || takePlaceOf(bag) || takeCustomPlace(bag);
+
+  /// A destination one of [_destinationPhrases] names. A step's words after
+  /// its movement try this first, and [takePlaceOf] and [takeCustomPlace]
+  /// only once every other reading has failed ([takePostModifier]), so `to
+  /// the left three places` stays a side and a count.
+  bool takeNamedDestination(_Bag bag) {
     final hit = phraseAt(pos, _destinationPhrases);
     if (hit == null) return false;
     if (!bag.put('destination', hit.$1)) return false;
     pos += hit.$2;
+    return true;
+  }
+
+  /// The words that open a destination [takePlaceOf] and [takeCustomPlace]
+  /// read: `to`, `into`, and the words that say a movement ends there
+  /// (`finishing in`), with their length.
+  int? _placeLead(int i) {
+    final word = at(i);
+    if (word == 'to' && _finishWords.contains(at(i + 1)) && at(i + 2) == 'in') {
+      return 3;
+    }
+    if (_finishWords.contains(word) && at(i + 1) == 'in') return 2;
+    if (word == 'to' || word == 'into') return 1;
+    return null;
+  }
+
+  /// The index of the `place` (or `places`, `position`, `positions`) that
+  /// ends a destination whose words start at [from], within a few words and
+  /// before any connector, or null.
+  int? _placeNoun(int from) {
+    for (var i = from; i < from + 6 && i < tokens.length; i++) {
+      final word = tokens[i];
+      if (_boundaryWords.contains(word) || _isBreak(word)) return null;
+      if (_placeNouns.contains(word)) {
+        return i > from ? i : null;
+      }
+    }
+    return null;
+  }
+
+  /// `to first corners' place`, `into 2nd diagonal's place`: the place of
+  /// dancers a selector names (`placeOf`, ECD v2, #2860). Dancers whose place
+  /// has a value of its own are stored as it (`to partner's place` is
+  /// `partnersPlace`, [ecdPlaceOfShorthand]).
+  bool takePlaceOf(_Bag bag) {
+    final lead = _placeLead(pos);
+    if (lead == null) return false;
+    var from = pos + lead;
+    if (at(from) == 'your') from++;
+    final noun = _placeNoun(from);
+    if (noun == null) return false;
+    final owner = tokens[noun - 1];
+    final String stem;
+    if (owner.endsWith("'s")) {
+      stem = owner.substring(0, owner.length - 2);
+    } else if (owner.endsWith("s'")) {
+      stem = owner.substring(0, owner.length - 1);
+    } else {
+      return false;
+    }
+    if (stem.isEmpty) return false;
+    // The display makes the dialect's words possessive as they stand, so a
+    // selector it names in the singular ("prev neighbor's place") is read as
+    // that word's plural when the singular is not a phrase of its own.
+    (String, int)? dancerOwning(String word) {
+      tokens[noun - 1] = word;
+      final dancer = dancerAt(from);
+      tokens[noun - 1] = owner;
+      return dancer != null && from + dancer.$2 == noun ? dancer : null;
+    }
+
+    final dancer = dancerOwning(stem) ?? dancerOwning('${stem}s');
+    if (dancer == null) return false;
+    final shorthand = ecdPlaceOfShorthand[dancer.$1];
+    if (!bag.put('destination', shorthand ?? 'placeOf')) return false;
+    if (shorthand == null) bag.put(ecdDestinationOfParam, dancer.$1);
+    pos = noun + 1;
+    return true;
+  }
+
+  /// Any other place a line says a movement ends in (`to the middle place`,
+  /// `ending in Jane's place`), kept as a `custom` destination's words rather
+  /// than leaving the line unread (ECD v2, #2860). Only words that end in
+  /// `place` or `position` are read so: `to` before anything else is a
+  /// preposition the movement reads, or the line is not read.
+  bool takeCustomPlace(_Bag bag) {
+    final lead = _placeLead(pos);
+    if (lead == null) return false;
+    final from = pos + lead;
+    final noun = _placeNoun(from);
+    if (noun == null) return false;
+    // `to change places`, `to face partner's place`: a movement or a facing,
+    // not a place. `to the left three places`: a side and a count of places.
+    final first = at(from)!;
+    if (verbAt(from) != null || first == 'face' || first == 'facing') {
+      return false;
+    }
+    for (var i = from; i < noun; i++) {
+      if (_sideWords.containsKey(tokens[i]) || _counts.containsKey(tokens[i])) {
+        return false;
+      }
+    }
+    if (!bag.put('destination', 'custom')) return false;
+    bag.put(ecdDestinationTextParam, tokens.sublist(from, noun + 1).join(' '));
+    pos = noun + 1;
     return true;
   }
 
@@ -2736,7 +3080,11 @@ class _Reader {
 
   bool takeWhere(_Bag bag) {
     final hit = phraseAt(pos, _wherePhrases);
-    if (hit == null || !bag.put('where', hit.$1)) return false;
+    if (hit == null) return false;
+    // `to the middle place`: a place the line names, which [takeCustomPlace]
+    // keeps as its words (ECD v2), not the direction `to the middle`.
+    if (_placeNouns.contains(at(pos + hit.$2))) return false;
+    if (!bag.put('where', hit.$1)) return false;
     pos += hit.$2;
     return true;
   }
@@ -2828,6 +3176,27 @@ class _Reader {
       pos += 3;
       return bag.put('formation', 'inARing') || _undo(start);
     }
+    return takeBalanceShape(bag) || _takeLinesFormation(bag);
+  }
+
+  /// A balance's set shape (ECD taxonomy v2, #2809), as the app writes it
+  /// (`in a diamond`), before or after the movement. Only a balance takes
+  /// one; on any other movement the figure does not validate, and the line
+  /// reads as it did before.
+  bool takeBalanceShape(_Bag bag) {
+    final start = pos;
+    for (final (words, token) in _balanceShapes) {
+      if (wordsAt(pos, words)) {
+        pos += words.length;
+        return bag.put('formation', token) || _undo(start);
+      }
+    }
+    return false;
+  }
+
+  /// `lines`, or lines of three to six, before the movement.
+  bool _takeLinesFormation(_Bag bag) {
+    final start = pos;
     if (at(pos) != 'lines' && at(pos) != 'line') return false;
     if (at(pos) == 'lines' && at(pos + 1) != 'of') {
       // `lines forward and back` names the movement's own lines (§7.5).

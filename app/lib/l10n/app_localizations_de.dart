@@ -10873,6 +10873,9 @@ class AppLocalizationsDe extends AppLocalizations {
   String get figureParamFacingStarBackingUp => 'rückwärts';
 
   @override
+  String get figureParamFormationText => 'Formation oder Tanzende';
+
+  @override
   String get danceEditorParamChooseValue => 'einen Wert wählen';
 
   @override

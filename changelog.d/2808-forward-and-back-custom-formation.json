@@ -1,0 +1,21 @@
+{
+  "id": "2808-forward-and-back-custom-formation",
+  "user_visible": true,
+  "app": {
+    "added": [
+      "A forward and back can now be in any formation: pick \"custom\" as its formation and type the formation, or the dancers who go, in your own words (\"lines of eight\", \"ones\"). Typing a line such as \"ones forward and back\" fills it in for you."
+    ],
+    "changed": [
+      "Caller's Box imports now read more forward and back lines as a forward and back rather than as free text: lines of other sizes, diagonal lines, a double square, two rings, and a role or couple going forward on its own (\"Ones go forward and back\", \"Women go forward\"). The shape is kept in the line's own words. Dances you have already imported read them the same way when you re-check unrecognized figures in Settings, or import them again; until then they are unchanged.",
+      "Typed lines such as \"Lines of 4 forward and back\" or \"lines at sides forward and back\" are read as that listed formation, where they stayed free text."
+    ]
+  },
+  "core": {
+    "added": [
+      "Contra taxonomy v41: forward_and_back.formation gains the value `custom`, whose words are the new text param `formationText`, read and stored only while the formation is `custom`."
+    ],
+    "changed": [
+      "The Caller's Box front end reads lines of an unnamed size, diagonal lines, a double square, two rings, and a role, numbered couple, top and bottom couple or \"Individually\" going forward as a forward_and_back with the custom formation. Typed free text reads a named shape or group of dancers before `forward and back` (lines of eight, a ring of six, the ones, the role2s) as the custom formation, and a listed formation spelled with a digit or without its \"in\" as that formation."
+    ]
+  }
+}

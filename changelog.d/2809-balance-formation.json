@@ -1,0 +1,20 @@
+{
+  "id": "2809-balance-formation",
+  "user_visible": true,
+  "app": {
+    "added": [
+      "A balance can say the shape it is danced in: a ring, star, diamond, facing star, cloverleaf, or long lines in a contra dance, and a ring, line of four, square, diamond, or Becket formation in an English dance, or your own words. When everyone balances, you choose the shape instead of a hand, except in a star.",
+      "Caller's Box lines such as \"Balance diamond\", \"Balance star (RH)\" and \"Balance wave of six\" now import as balances in that shape instead of custom text.",
+      "Moving a dance to English terms keeps a balance's shape, and leaves a balance in a shape English dances do not use as it was."
+    ],
+    "changed": [
+      "Balance the ring is now a balance in a ring. Your dances, dialect names and settings for it are unchanged."
+    ]
+  },
+  "core": {
+    "added": [
+      "Contra taxonomy v41: `balance` gains `formation` and `formationText`; `balance_the_ring` becomes a listed alias of `balance` pinned to `who: everyone, formation: ring, hand: unspecified`. ECD taxonomy v2: `ecd_balance` gains the same params; `ecd_balance_ring` becomes a listed alias pinned to `who: [everyone], formation: ring` and an unstated `hand` and `where`.",
+      "An inverse-pair alias may pin more than one param."
+    ]
+  }
+}

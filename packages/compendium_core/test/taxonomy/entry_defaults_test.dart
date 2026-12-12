@@ -33,19 +33,28 @@ void main() {
       final effective = tax.effectiveParams(testFigure(move: id));
       final entry = tax.entryParams(id);
       final overrides = expectedEntryOverrides[id] ?? const {};
+      final expected = {...effective, ...overrides}
+        ..remove(fractionAmountParam) // seeded only with `other` (#2120)
+        ..remove(figure8DoubleParam) // stored only while true
+        ..remove(roryTwoPlacesParam) // stored only while stated (v40)
+        // stored only while a `custom` formation states words (v41)
+        ..remove(forwardAndBackFormationTextParam)
+        // A roll away's where, stored only while stated (v41, #2736).
+        ..removeWhere((k, _) => id == 'roll_away' && k == 'where')
+        // A star promenade's center params, stored only while stated (v41).
+        ..removeWhere(
+          (k, _) =>
+              id == 'star_promenade' && starPromenadeCenterParams.contains(k),
+        );
+      if (id == 'balance') {
+        // A balance's shape is stored only while stated (v41, #2809).
+        expected
+          ..remove(balanceFormationParam)
+          ..remove(balanceFormationTextParam);
+      }
       expect(
         entry,
-        {...effective, ...overrides}
-          ..remove(fractionAmountParam) // seeded only with `other` (#2120)
-          ..remove(figure8DoubleParam) // stored only while true
-          ..remove(roryTwoPlacesParam) // stored only while stated (v40)
-          // A star promenade's center params, stored only while stated (v41).
-          ..removeWhere(
-            (k, _) =>
-                id == 'star_promenade' && starPromenadeCenterParams.contains(k),
-          )
-          // A roll away's where, stored only while stated (v41, #2736).
-          ..removeWhere((k, _) => id == 'roll_away' && k == 'where'),
+        expected,
         reason:
             '$id: entry params should be its defaults plus '
             '${overrides.isEmpty ? 'nothing' : overrides}',

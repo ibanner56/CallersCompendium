@@ -169,7 +169,11 @@ void main() {
       expect(leftOut, const {
         // ContraDB has no such param, or the importer never sets it (it sees
         // only the rendered prose), so no ContraDB value corresponds.
-        'balance': ['hand'],
+        // ContraDB's balance names no shape (taxonomy v41, #2809).
+        'balance': ['formation', 'formationText', 'hand'],
+        // The alias pins the whole set in a ring, which ContraDB's figure
+        // name says; any other shape or subject is a `balance`.
+        'balance_the_ring': ['formation', 'formationText', 'hand', 'who'],
         'butterfly_whirl': ['direction', 'who'],
         'circle': ['singleFile'],
         'contra_corners': ['custom'],
@@ -182,7 +186,8 @@ void main() {
         // The alias pins it to long lines, the only formation ContraDB has
         // (taxonomy v39); any other is a `forward_and_back`, which ContraDB
         // does not define.
-        'long_lines': ['formation'],
+        // Nor words for a `custom` formation (taxonomy v41, #2808).
+        'long_lines': ['formation', 'formationText'],
         'mad_robin': ['direction', 'whom'],
         // One figure since taxonomy v40. ContraDB keeps pass by and pass
         // through apart, each with the params it had: the figure name says

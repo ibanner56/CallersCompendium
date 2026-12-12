@@ -408,6 +408,37 @@ void main() {
     });
   });
 
+  group('a balance keeps its shape (taxonomy v41, ECD v2, #2809)', () {
+    test('a shape ECD names carries', () {
+      final diamond = _twin('balance', {
+        'who': 'everyone',
+        'formation': 'diamond',
+      })!;
+      expect(diamond.move, 'ecd_balance');
+      expect(diamond.params['formation'], 'diamond');
+      final custom = _twin('balance', {
+        'who': 'everyone',
+        'formation': 'custom',
+        'formationText': 'wave of six',
+      })!;
+      expect(custom.params['formation'], 'custom');
+      expect(custom.params['formationText'], 'wave of six');
+    });
+
+    test('a shape ECD cannot hold is never dropped', () {
+      for (final shape in ['star', 'facingStar', 'cloverleaf', 'longLines']) {
+        final figure = _f('balance', {'who': 'everyone', 'formation': shape});
+        expect(ecdTwinOfContraMove(figure), isNull, reason: shape);
+        final out = migrateEcdDance(
+          figures: [figure],
+          formation: const Formation(FormationShape.dupleMinor),
+        );
+        expect(out.figures.single.move, 'balance', reason: shape);
+        expect(out.figures.single.params['formation'], shape, reason: shape);
+      }
+    });
+  });
+
   test('note, progression and overrides are kept', () {
     final f = Figure(
       move: 'circle',

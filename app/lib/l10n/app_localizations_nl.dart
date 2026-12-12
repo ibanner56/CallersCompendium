@@ -10838,6 +10838,9 @@ class AppLocalizationsNl extends AppLocalizations {
   String get figureParamFacingStarBackingUp => 'achteruit';
 
   @override
+  String get figureParamFormationText => 'formatie of dansers';
+
+  @override
   String get danceEditorParamChooseValue => 'kies een waarde';
 
   @override

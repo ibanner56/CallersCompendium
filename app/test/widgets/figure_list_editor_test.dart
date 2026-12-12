@@ -1330,6 +1330,52 @@ void main() {
     });
   });
 
+  group('a custom forward and back formation (#2808, taxonomy v41)', () {
+    testWidgets('its words show only while the formation is custom', (
+      tester,
+    ) async {
+      final drafts = <FigureDraft>[
+        FigureDraft.fromFigure(Figure(move: 'long_lines')),
+      ];
+      await _pump(tester, drafts);
+      await _openFigure(tester, 0);
+      const words = ValueKey('figure-0-formationText');
+
+      // A listed formation: no words field.
+      expect(find.byKey(words), findsNothing);
+
+      // Picking custom moves a long lines to forward and back, and shows the
+      // field, labelled, with nothing stored until words are typed.
+      await _selectDropdownOption(tester, 'figure-0-formation', 'custom');
+      expect(drafts.single.move, 'forward_and_back');
+      expect(drafts.single.params['formation'], 'custom');
+      expect(find.byKey(words), findsOneWidget);
+      expect(find.text('formation or dancers'), findsOneWidget);
+      expect(drafts.single.params.containsKey('formationText'), isFalse);
+
+      await tester.enterText(find.byKey(words), 'lines of eight');
+      await tester.pumpAndSettle();
+      expect(drafts.single.params['formationText'], 'lines of eight');
+      expect(
+        drafts.single.toFigure()!.params['formationText'],
+        'lines of eight',
+      );
+
+      // Blanking the words stores none.
+      await tester.enterText(find.byKey(words), '  ');
+      await tester.pumpAndSettle();
+      expect(drafts.single.params.containsKey('formationText'), isFalse);
+
+      // A listed formation again: the field goes and the words with it.
+      await tester.enterText(find.byKey(words), 'ring of six');
+      await tester.pumpAndSettle();
+      await _selectDropdownOption(tester, 'figure-0-formation', 'in a ring');
+      expect(find.byKey(words), findsNothing);
+      expect(drafts.single.params['formation'], 'inARing');
+      expect(drafts.single.params.containsKey('formationText'), isFalse);
+    });
+  });
+
   group('fraction amount (#2120, taxonomy v39)', () {
     testWidgets('the amount shows only for other, which seeds and keeps one', (
       tester,
@@ -1469,6 +1515,118 @@ void main() {
     });
   });
 
+  group('a balance shows one of formation and hand (#2809, taxonomy v41)', () {
+    Finder field(String key) => find.byKey(ValueKey('figure-0-$key'));
+
+    testWidgets('formation for everyone, hand otherwise; hidden is cleared', (
+      tester,
+    ) async {
+      final drafts = <FigureDraft>[
+        FigureDraft.fromFigure(
+          Figure(
+            move: 'balance',
+            params: const {'who': 'neighbors', 'hand': 'right', 'beats': 4},
+          ),
+        ),
+      ];
+      await _pump(tester, drafts);
+      await _openFigure(tester, 0);
+      expect(field('hand'), findsOneWidget);
+      expect(field('formation'), findsNothing);
+      expect(field('formationText'), findsNothing);
+
+      await _selectDropdownOption(tester, 'figure-0-who', 'everyone');
+      expect(field('hand'), findsNothing);
+      expect(field('formation'), findsOneWidget);
+      expect(drafts.single.params.containsKey('hand'), isFalse);
+
+      // A star keeps its hand (the maintainer, 2026-12-09).
+      await _selectDropdownOption(tester, 'figure-0-formation', 'star');
+      expect(field('hand'), findsOneWidget);
+
+      // A custom shape asks for its words, and stores them.
+      await _selectDropdownOption(tester, 'figure-0-formation', 'custom');
+      expect(field('hand'), findsNothing);
+      expect(field('formationText'), findsOneWidget);
+      // Its own label: forward and back's "formation or dancers" (#2808)
+      // names dancers, which a balance's shape does not.
+      expect(find.text('formation text'), findsOneWidget);
+      expect(find.text('formation or dancers'), findsNothing);
+      await tester.enterText(field('formationText'), 'wave of two');
+      await tester.pumpAndSettle();
+      expect(drafts.single.params['formation'], 'custom');
+      expect(drafts.single.params['formationText'], 'wave of two');
+
+      // Leaving everyone clears the shape and its words.
+      await _selectDropdownOption(tester, 'figure-0-who', 'partners');
+      expect(field('formation'), findsNothing);
+      expect(field('hand'), findsOneWidget);
+      expect(drafts.single.params.containsKey('formationText'), isFalse);
+      expect(drafts.single.move, 'balance');
+    });
+
+    // Mutation caught: hiding by the rule alone, which leaves a hand a build
+    // before v41 stored on an everyone balance with no field to show it.
+    testWidgets('a stated hand on everyone is shown, so it can be cleared', (
+      tester,
+    ) async {
+      final drafts = <FigureDraft>[
+        FigureDraft.fromFigure(
+          Figure(
+            move: 'balance',
+            params: const {'who': 'everyone', 'hand': 'right', 'beats': 4},
+          ),
+        ),
+      ];
+      await _pump(tester, drafts);
+      await _openFigure(tester, 0);
+      expect(field('hand'), findsOneWidget);
+      expect(field('formation'), findsOneWidget);
+    });
+
+    testWidgets('a balance the ring put in a diamond is a balance', (
+      tester,
+    ) async {
+      final drafts = <FigureDraft>[
+        FigureDraft.fromFigure(
+          Figure(move: 'balance_the_ring', params: const {'beats': 4}),
+        ),
+      ];
+      await _pump(tester, drafts);
+      await _openFigure(tester, 0);
+      expect(field('formation'), findsOneWidget);
+      expect(field('hand'), findsNothing);
+
+      await _selectDropdownOption(tester, 'figure-0-formation', 'diamond');
+      expect(drafts.single.move, 'balance');
+      expect(drafts.single.params['who'], 'everyone');
+      expect(drafts.single.params['formation'], 'diamond');
+    });
+
+    testWidgets('a meanwhile side clears what it hides too', (tester) async {
+      final drafts = <FigureDraft>[
+        FigureDraft(
+          meanwhileSides: [
+            FigureDraft(
+              move: 'balance',
+              params: {'who': 'neighbors', 'hand': 'left', 'beats': 4},
+            ),
+            FigureDraft(move: 'swing', params: {'beats': 8, 'who': 'partners'}),
+          ],
+        )..params['beats'] = 8,
+      ];
+      await _pump(tester, drafts);
+      await _openFigure(tester, 0);
+      expect(field('side-0-formation'), findsNothing);
+
+      await _selectDropdownOption(tester, 'figure-0-side-0-who', 'everyone');
+      final side = drafts.single.meanwhileSides!.first;
+      expect(side.params.containsKey('hand'), isFalse);
+      expect(field('side-0-hand'), findsNothing);
+      expect(field('side-0-formation'), findsOneWidget);
+    });
+  });
+
   group('fraction amount beside the top level (#2120)', () {
     testWidgets('a meanwhile side never stores other without an amount', (
       tester,
@@ -1577,6 +1735,99 @@ void main() {
       expect(find.byKey(const ValueKey('figure-0-destination')), findsNothing);
       expect(drafts.single.params['direction'], ParamVocab.unspecified);
       expect(drafts.single.params['destination'], 'nextNeighbors');
+    });
+  });
+
+  group('ECD double figure eight crosses and casts (#2863)', () {
+    testWidgets('offered only while double, and cleared with it', (
+      tester,
+    ) async {
+      final drafts = <FigureDraft>[
+        FigureDraft.fromFigure(
+          Figure(
+            move: 'ecd_figure_eight',
+            params: const {
+              'double': true,
+              'crosses': 'ones',
+              'casts': 'twos',
+              'beats': 8,
+            },
+          ),
+        ),
+      ];
+      await _pump(
+        tester,
+        drafts,
+        taxonomy: shippedTaxonomies.forForm(DanceForm.ecd),
+      );
+      await _openFigure(tester, 0);
+      await tester.tap(find.byKey(const ValueKey('figure-0-more-options')));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const ValueKey('figure-0-crosses')), findsOneWidget);
+      expect(find.byKey(const ValueKey('figure-0-casts')), findsOneWidget);
+
+      await tester.ensureVisible(find.byKey(const ValueKey('figure-0-double')));
+      await tester.tap(find.byKey(const ValueKey('figure-0-double')));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const ValueKey('figure-0-crosses')), findsNothing);
+      expect(find.byKey(const ValueKey('figure-0-casts')), findsNothing);
+      expect(drafts.single.params['double'], isFalse);
+      expect(drafts.single.params.containsKey('crosses'), isFalse);
+      expect(drafts.single.params.containsKey('casts'), isFalse);
+
+      // Turned back on, the fields return empty: nothing was kept hidden.
+      await tester.tap(find.byKey(const ValueKey('figure-0-double')));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const ValueKey('figure-0-crosses')), findsOneWidget);
+      expect(drafts.single.params.containsKey('crosses'), isFalse);
+    });
+
+    testWidgets('a meanwhile side follows the same rule', (tester) async {
+      final drafts = <FigureDraft>[
+        FigureDraft(
+          meanwhileSides: [
+            FigureDraft(
+              move: 'ecd_figure_eight',
+              params: {
+                'double': true,
+                'crosses': 'ones',
+                'casts': 'twos',
+                'beats': 8,
+              },
+            ),
+            FigureDraft(
+              move: 'ecd_set',
+              params: {
+                'who': ['threes'],
+                'beats': 8,
+              },
+            ),
+          ],
+        )..params['beats'] = 8,
+      ];
+      await _pump(
+        tester,
+        drafts,
+        taxonomy: shippedTaxonomies.forForm(DanceForm.ecd),
+      );
+      await _openFigure(tester, 0);
+      expect(
+        find.byKey(const ValueKey('figure-0-side-0-crosses')),
+        findsOneWidget,
+      );
+      await tester.ensureVisible(
+        find.byKey(const ValueKey('figure-0-side-0-double')),
+      );
+      await tester.tap(find.byKey(const ValueKey('figure-0-side-0-double')));
+      await tester.pumpAndSettle();
+      final side = drafts.single.meanwhileSides!.first;
+      expect(side.params['double'], isFalse);
+      expect(side.params.containsKey('crosses'), isFalse);
+      expect(side.params.containsKey('casts'), isFalse);
+      expect(
+        find.byKey(const ValueKey('figure-0-side-0-crosses')),
+        findsNothing,
+      );
     });
   });
 

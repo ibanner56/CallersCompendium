@@ -7,6 +7,7 @@ import '../model/figure.dart';
 import '../model/formation.dart';
 import '../taxonomy/contra_taxonomy.dart';
 import '../taxonomy/form_figures.dart';
+import '../taxonomy/param_types.dart';
 import '../taxonomy/taxonomy.dart';
 import '../validation/validation.dart';
 import 'beat_implied_balance.dart';
@@ -962,7 +963,15 @@ List<Figure> _parseSplit(
           .map((text) => _displayedTradeTheWave(text, split.beats, names))
           .nonNulls
           .firstOrNull ??
-      _displayedForwardAndBack(split.text, split.beats, names, dialect) ??
+      // The role words read first, so a custom formation's words store them
+      // as custom text does (`robins forward & back` keeps `role2s`).
+      [...readTexts, split.text]
+          .map(
+            (text) =>
+                _displayedForwardAndBack(text, split.beats, names, dialect),
+          )
+          .nonNulls
+          .firstOrNull ??
       [split.text, ...readTexts, ..._starburstVerbSplits(split.text, dialect)]
           .map((text) => _displayedStarburst(text, split.beats, names, dialect))
           .nonNulls
@@ -1114,12 +1123,25 @@ final RegExp _closingStop = RegExp(r'\s*[.!]$');
 /// A forward and back as the app displays one (taxonomy v39): a formation's
 /// words, then `forward & back` (or `forward and back`, or [dialect]'s name
 /// for the move), or `forward` alone when the dancers do not come back. Read
-/// only here, so imports' grammar is unchanged: no source writes these
-/// formations in the display's words. The Caller's Box writes them its own
+/// only by the free-text entry, so the shared import grammar is unchanged (an
+/// importer that reads its lines as typed text, as Dance Organiser's does,
+/// reads them too). The Caller's Box writes them its own
 /// way (`In lines of three, go forward and back`), which its front end reads
 /// (`_tcbGroupForwardAndBack`), and long lines going forward and back the
 /// shared grammar already reads. The figure is returned under the id it would be stored with, so a
 /// formation of long lines reads as `long_lines`.
+///
+/// Words that name no listed formation, before `forward & back` or `forward
+/// and back` (or [dialect]'s name), are a `custom` formation in those words
+/// (taxonomy v41, #2808), as the display writes one: `lines of eight forward
+/// & back`, `ones forward and back`. Only a shape or a group of dancers
+/// [_customFormationShape] names is taken, so `partners rock forward and
+/// back` and `then forward and back` stay custom text; and not before
+/// `forward` alone, which ends too many lines that are not a forward and back.
+/// The words are stored as read, role words as their tokens (the caller reads
+/// the dialect's role words first), with the first letter lowercased as the
+/// app shows a formation. Every reading before this one in
+/// [parseFreeTextFigureEntry] has missed the line by the time it runs.
 Figure? _displayedForwardAndBack(
   String text,
   int beats,
@@ -1143,31 +1165,123 @@ Figure? _displayedForwardAndBack(
       (dialectName.trim().replaceAll(_whitespaceRun, ' ').toLowerCase(), true),
     ('forward', false),
   ];
+  Figure stored(Map<String, Object?> params) {
+    final figure = Figure(move: 'forward_and_back', params: params);
+    final id = taxonomy.resolvedMoveId(figure);
+    return figure.copyWith(
+      move: id,
+      params: taxonomy.withoutListedAliasPins(id, figure.params),
+    );
+  }
+
   for (final (ending, goBack) in endings) {
     if (ending.isEmpty || !line.endsWith(' $ending')) continue;
     final words = line.substring(0, line.length - ending.length - 1);
     for (final token in formations) {
-      if (FigureRenderer.displayToken(token, spec, Dialect.canonical) !=
-          words) {
+      if (token == forwardAndBackCustomFormation ||
+          FigureRenderer.displayToken(token, spec, Dialect.canonical) !=
+              words) {
         continue;
       }
-      final figure = Figure(
-        move: 'forward_and_back',
-        params: {
-          'formation': token,
-          if (!goBack) 'goBack': false,
-          if (beats > 0) 'beats': beats,
-        },
-      );
-      final stored = taxonomy.resolvedMoveId(figure);
-      return figure.copyWith(
-        move: stored,
-        params: taxonomy.withoutListedAliasPins(stored, figure.params),
-      );
+      return stored({
+        'formation': token,
+        if (!goBack) 'goBack': false,
+        if (beats > 0) 'beats': beats,
+      });
     }
+  }
+  // A `custom` formation: the words as typed, case and all.
+  if (!formations.contains(forwardAndBackCustomFormation)) return null;
+  final typed = text
+      .trim()
+      .replaceFirst(_closingStop, '')
+      .replaceAll(_whitespaceRun, ' ');
+  // Lowercasing kept every offset, so an ending found in [line] is at the
+  // same place in [typed].
+  if (typed.length != line.length) return null;
+  for (final (ending, goBack) in endings) {
+    if (ending.isEmpty || !line.endsWith(' $ending')) continue;
+    // `All go forward and back`: `go` is the verb, not the dancers.
+    final words = typed
+        .substring(0, typed.length - ending.length - 1)
+        .replaceFirst(_trailingGo, '');
+    // A listed formation spelled as typed rather than as displayed (`Lines of
+    // 4`, `lines at sides`) is that formation, not words.
+    final listed = _listedFormationAsTyped(words, formations, spec);
+    if (listed != null) {
+      return stored({
+        'formation': listed,
+        if (!goBack) 'goBack': false,
+        if (beats > 0) 'beats': beats,
+      });
+    }
+    if (!goBack || !_customFormationShape.hasMatch(words.toLowerCase())) {
+      continue;
+    }
+    return stored({
+      'formation': forwardAndBackCustomFormation,
+      forwardAndBackFormationTextParam:
+          '${words[0].toLowerCase()}${words.substring(1)}',
+      if (beats > 0) 'beats': beats,
+    });
   }
   return null;
 }
+
+/// `go` between the words and `forward`, which the verb owns, with the comma
+/// the Caller's Box writes before it (`In lines of eight, go forward`). A
+/// comma with no `go` stays, so `Slice left, forward and back` has no words
+/// [_customFormationShape] takes.
+final RegExp _trailingGo = RegExp(r',?\s+go$', caseSensitive: false);
+
+/// The listed formation [words] name when a count is written as a digit
+/// (`lines of 4`) or the display's leading `in` is left out or added (`lines
+/// at sides`), or null. Never `custom`.
+String? _listedFormationAsTyped(
+  String words,
+  List<String> formations,
+  ParamSpec? spec,
+) {
+  const counts = {
+    '2': 'two',
+    '3': 'three',
+    '4': 'four',
+    '5': 'five',
+    '6': 'six',
+  };
+  final spelled = words.toLowerCase().replaceAllMapped(
+    RegExp(r'\b[2-6]\b'),
+    (m) => counts[m[0]]!,
+  );
+  final bare = spelled.startsWith('in ') ? spelled.substring(3) : spelled;
+  for (final token in formations) {
+    if (token == forwardAndBackCustomFormation) continue;
+    final shown = FigureRenderer.displayToken(token, spec, Dialect.canonical);
+    if (shown == spelled || shown == bare || shown == 'in $bare') return token;
+  }
+  return null;
+}
+
+/// The words [_displayedForwardAndBack] takes as a `custom` formation,
+/// lowercased: lines of a size (`lines of eight`, `a line of 2`, `diagonal
+/// lines of four`, `lines of five at sides`), a double square, two rings or
+/// circles, a ring of a size, or a group of dancers with no formation (a
+/// numbered couple, a role token, `top and bottom couples`, `individually`),
+/// each with or without a leading `in` or `the`. The shapes are the ones the
+/// Caller's Box writes (`_tcbCustomFormationRe`), and the groups the ones a
+/// forward and back is called for.
+final RegExp _customFormationShape = RegExp(
+  r'^(?:in )?(?:the )?(?:'
+  r'(?:a |other |two )?(?:diagonal )?lines? of '
+  r'(?:two|three|four|five|six|seven|eight|[2-8])(?: at (?:sides|heads))?'
+  r'|(?:a )?double squares?'
+  r'|two (?:big |concentric )?(?:rings|circles)'
+  r'|(?:a )?(?:big )?(?:ring|circle) of (?:four|six|eight|ten|twelve|\d{1,2})'
+  r'|ones|twos|threes|fours|role1s|role2s'
+  r'|top and bottom couples?'
+  r'|individually'
+  r')$',
+);
 
 /// A courtesy turn naming `whom` as the app displays one (#2121), read only
 /// here so imports keep leaving `whom` out ([readDisplayedCourtesyTurnWithWhom]

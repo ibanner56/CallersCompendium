@@ -741,6 +741,26 @@ class _DefaultsSectionState extends State<DefaultsSection> {
         );
         record('beats', params['beats']);
       }
+      // A balance's shape and hand follow the editor's rule (taxonomy v41,
+      // #2809): a change that hides one clears its default, so no new
+      // figure is seeded with a value its editor does not show.
+      final before = {...entry, ...inner};
+      final after = Map<String, Object?>.of(before);
+      clearHiddenBalanceFields(
+        contraTaxonomy,
+        move: moveId,
+        params: after,
+        key: paramKey,
+        value: value,
+      );
+      for (final key in before.keys) {
+        if (key == paramKey) continue;
+        if (!after.containsKey(key)) {
+          inner.remove(key);
+        } else if (after[key] != before[key]) {
+          record(key, after[key]);
+        }
+      }
       record(paramKey, value);
       if (inner.isEmpty) _defaultMoveParamOverrides.remove(moveId);
     });
@@ -2577,14 +2597,23 @@ class _MoveDefaultsEditor extends StatelessWidget {
                 children: [
                   for (final entry in def.params.entries)
                     // A default has no amount beside its fraction, so neither
-                    // the amount nor a fraction of `other` is offered (#2120).
+                    // the amount nor a fraction of `other` is offered (#2120),
+                    // and no words beside a forward and back's formation, so
+                    // neither the words nor a `custom` formation is (#2808).
                     // An alias listed as a move (`long lines`) has no default
                     // for the param it pins: that value is what it names. Nor
                     // does its target where its id says it (a pass through's
                     // pass type, taxonomy v40): a default `by` would turn every
                     // pass through picked into a pass by.
+                    // A balance shows one of its shape and its hand, as the
+                    // dance editor does (taxonomy v41, #2809).
                     if (entry.key != fractionAmountParam &&
-                        !contraTaxonomy.isParamNamedById(moveId, entry.key))
+                        entry.key != forwardAndBackFormationTextParam &&
+                        !contraTaxonomy.isParamNamedById(moveId, entry.key) &&
+                        !hidesBalanceField(contraTaxonomy, moveId, entry.key, {
+                          ...effective,
+                          ...moveOverrides,
+                        }))
                       FigureParamEditor(
                         key: ValueKey('move-default-$moveId-${entry.key}'),
                         keyPrefix: 'move-default-$moveId',
@@ -2596,6 +2625,21 @@ class _MoveDefaultsEditor extends StatelessWidget {
                                 choices: [
                                   for (final v in ParamVocab.fractions)
                                     if (offersFractionChoice(
+                                      v,
+                                      moveOverrides[entry.key],
+                                    ))
+                                      v,
+                                ],
+                              )
+                            : entry.key == 'formation' &&
+                                  entry.value.choices != null
+                            ? ParamSpec(
+                                entry.value.kind,
+                                defaultValue: entry.value.defaultValue,
+                                choices: [
+                                  for (final v in entry.value.choices!)
+                                    if (offersFormationChoice(
+                                      entry.key,
                                       v,
                                       moveOverrides[entry.key],
                                     ))

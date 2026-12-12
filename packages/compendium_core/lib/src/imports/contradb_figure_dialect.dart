@@ -397,7 +397,8 @@ FigureMatch? _longLines(String text) {
   return FigureMatch('long_lines', params: {'goBack': goBack}, note: s.note());
 }
 
-/// `balance the ring` (a distinct move from a plain `balance`).
+/// `balance the ring`, stored under its own id: `balance_the_ring`, an alias
+/// of `balance` pinned to everyone in a ring since taxonomy v41 (#2809).
 FigureMatch? _balanceTheRing(String text) {
   final s = _Scan(text);
   if (!s.eatPhrase('balance the ring')) return null;
