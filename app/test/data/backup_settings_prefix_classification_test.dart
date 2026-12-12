@@ -105,6 +105,7 @@ void main() {
       taxonomyV39CanonicalRebuildDoneKey,
       ecdTaxonomyCanonicalRebuildDoneKey,
       squareTaxonomyCanonicalRebuildDoneKey,
+      ecdTaxonomyV2CanonicalRebuildDoneKey,
       callersBoxRollAwayRoleRepairDoneKey,
       normalisationDerivedIndexRepairDoneKey,
       customFieldIndexRepairDoneKey,

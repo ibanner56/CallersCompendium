@@ -204,6 +204,7 @@ void main() {
           taxonomyV39CanonicalRebuildDoneKey,
           ecdTaxonomyCanonicalRebuildDoneKey,
           squareTaxonomyCanonicalRebuildDoneKey,
+          ecdTaxonomyV2CanonicalRebuildDoneKey,
           chainHandBackfillDoneKey,
         ]) {
           await repos.settings.set(key, 'done');
@@ -847,6 +848,84 @@ void main() {
       expect(
         repos.oneTimeRepairMarkers,
         contains(taxonomyV39CanonicalRebuildDoneKey),
+      );
+
+      final rebuilds = repos.rebuildAttempts;
+      await repos.ensureMigrated();
+      expect(repos.rebuildAttempts, rebuilds, reason: 'runs once');
+    });
+  });
+
+  group('ECD taxonomy v2 canonical rebuild (#2862)', () {
+    test('a double Mad Robin indexed on v1 re-derives with "double"', () async {
+      final db = CompendiumDatabase(NativeDatabase.memory());
+      final repos = _CountingRepositories(db, shippedTaxonomies.anyForm);
+      addTearDown(db.close);
+
+      await repos.dances.create(
+        Dance(
+          id: 'ecd-double-mad-robin',
+          title: 'An English dance',
+          form: DanceForm.ecd,
+          figures: [
+            Figure(
+              move: 'ecd_mad_robin',
+              params: {
+                'who': ['ones'],
+                'whom': 'twos',
+                'double': true,
+                'beats': 8,
+              },
+            ),
+          ],
+          createdAt: DateTime.utc(2026),
+          updatedAt: DateTime.utc(2026),
+        ),
+      );
+      await _markPre1192SweepsComplete(repos);
+      await repos.settings.remove(ecdTaxonomyV2CanonicalRebuildDoneKey);
+      // What a build on ECD taxonomy v1 derived: no `double` in its
+      // template.
+      await db.customUpdate(
+        'UPDATE dance_figures SET canonical_text = ? WHERE dance_id = ?',
+        variables: [
+          Variable<String>('ones mad robin around twos'),
+          Variable<String>('ecd-double-mad-robin'),
+        ],
+      );
+      final sourceBefore =
+          (await db
+                  .customSelect(
+                    'SELECT figures_json FROM dances WHERE id = ?',
+                    variables: [Variable<String>('ecd-double-mad-robin')],
+                  )
+                  .getSingle())
+              .read<String>('figures_json');
+
+      await repos.ensureMigrated();
+
+      final indexed = await db
+          .customSelect(
+            'SELECT canonical_text FROM dance_figures WHERE dance_id = ?',
+            variables: [Variable<String>('ecd-double-mad-robin')],
+          )
+          .get();
+      expect(indexed.map((row) => row.read<String>('canonical_text')), [
+        'ones double mad robin around twos',
+      ]);
+      // Only the index is rebuilt: the stored figure is untouched.
+      final sourceAfter =
+          (await db
+                  .customSelect(
+                    'SELECT figures_json FROM dances WHERE id = ?',
+                    variables: [Variable<String>('ecd-double-mad-robin')],
+                  )
+                  .getSingle())
+              .read<String>('figures_json');
+      expect(sourceAfter, sourceBefore);
+      expect(
+        repos.oneTimeRepairMarkers,
+        contains(ecdTaxonomyV2CanonicalRebuildDoneKey),
       );
 
       final rebuilds = repos.rebuildAttempts;
@@ -2506,6 +2585,7 @@ Future<void> _markPre1192SweepsComplete(CompendiumRepositories repos) async {
     taxonomyV39CanonicalRebuildDoneKey,
     ecdTaxonomyCanonicalRebuildDoneKey,
     squareTaxonomyCanonicalRebuildDoneKey,
+    ecdTaxonomyV2CanonicalRebuildDoneKey,
     chainHandBackfillDoneKey,
   ]) {
     await repos.settings.set(key, 'done');

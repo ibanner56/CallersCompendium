@@ -2829,9 +2829,18 @@ instead, which the gate cannot see.
       (`figureCanonicalKey`) keys every declared param, so every ECD Mad
       Robin's gains `double=false`; it is computed on both sides of each
       diff and never stored, so nothing is migrated.
-    - Migration: none, and no rebuild. A Mad Robin stored before v2 holds no
-      `double` and reads as not double, the ECD standard; its canonical text
-      and snippet key are unchanged.
+    - Migration: no stored figure changes. A Mad Robin stored before v2
+      holds no `double` and reads as not double, the ECD standard; its
+      canonical text and snippet key are unchanged. But a build on v1
+      indexes a double Mad Robin it receives (by sync, a backup or a share
+      link) as a plain one, and nothing re-indexes it after that device
+      updates, so v2 owes a one-time canonical/FTS rebuild, guarded by
+      `ecdTaxonomyV2CanonicalRebuildDoneKey` and listed in
+      `oneTimeRepairMarkers`. It is named for v2, not the Mad Robin, so
+      later v2 changes that alter canonical text share the one rebuild
+      while v2 is unreleased. The maintainer chose the rebuild, named for
+      v2, on 12 December 2026, over documenting the stale index, approving
+      the author's recommendation in the session that wrote this.
     - **Older devices (ECD v1, v0.11.0-beta to v0.11.2-beta).** A build on
       v1 keeps a `double` it receives, but its template does not show it, so
       a double Mad Robin reads there as a plain one. Its `validateFigure`

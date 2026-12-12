@@ -606,8 +606,7 @@ void main() {
         'ones double mad robin around twos clockwise',
       );
       // Canonical text is the search index and dedupe key: a figure that
-      // states no double keeps the text it had before the flag existed, so
-      // no rebuild is owed.
+      // states no double keeps the text it had before the flag existed.
       for (final f in [madRobin(), madRobin(doubled: false)]) {
         expect(_show(f), 'ones mad robin around twos clockwise');
         expect(
