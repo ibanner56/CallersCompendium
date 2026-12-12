@@ -32,6 +32,17 @@ are the *context* (§1.1 states the requirements), §5–§7 and §12 the
 *decision*, §3 and §5 the *rationale*, and §9–§10 the *consequences* and
 *revisit triggers*.
 
+### What changed when spiral was added (12 December 2026)
+
+`spiral` is a new movement in §7.5: the set travelling single file round a
+ring while winding in or out, with `inOut`, `direction` and `travel`. The
+maintainer ruled on 11 December that it be added with those three (§9.7).
+On 12 December the maintainer asked for it to be implemented, ahead of the
+rest of the assessment, and approved the issue's proposed names and values.
+The approval is recorded in the pull request that implemented #2874. It is
+ECD taxonomy v2, the first change after v1 shipped. The other rulings in
+§9.7 can be added to v2 as long as no release ships it first.
+
 ### What changed when four named figures were opened as questions (11 December 2026)
 
 The maintainer wants four named figures added: Pothooks, the Exwood hey,
@@ -44,8 +55,8 @@ ECDDB's maintainers say exactly what they are, so they are open questions
 The maintainer ruled which set shapes become destinations: a line of four
 facing up or down, a square, a diamond and a Becket arrangement (§9.7). A
 wavy line is a long or short wave, and every other shape is a note or a
-custom figure. Like the other rulings in §9.7, it is not implemented yet and
-is held for the same version bump.
+custom figure. Like the other rulings in §9.7 except spiral, it is not
+implemented yet and is held for the same version bump.
 
 ### What changed when the assessment against English sources was ruled on (11 December 2026)
 
@@ -67,9 +78,10 @@ ruling with the issue that tracks it. They cover:
 The maintainer held the one-sided set for a version bump after the
 assessment; holding the other taxonomy changes for the same bump is this
 ADR's call (§9.7). The maintainer confirmed on 12 December 2026 that the
-assessment is done. `crosses` and `casts` are the first to ship, in ECD
-taxonomy v2 ([#2863](https://github.com/ibanner56/CallersCompendium/issues/2863));
-the others are not implemented yet, and join v2 while it is unreleased
+assessment is done. Spiral opened ECD taxonomy v2 (above); `crosses` and
+`casts` joined it
+([#2863](https://github.com/ibanner56/CallersCompendium/issues/2863)). The
+others are not implemented yet, and join v2 while it is unreleased
 (CONTRIBUTING.md, "Versioned formats").
 
 ### What changed when the line reader met a lead with a distance (10 December 2026)
@@ -243,7 +255,7 @@ is stored as the movement `hand_turn` with `who = partners`, `hand = right`,
 `travel = 1`. It is not stored as a separate "right-hand turn partners"
 entry. Two-hand turns and arm turns are movements of their own (Q12).
 
-The registry (§7) has **52 movements**, each with parameters and a draft
+The registry (§7) has **53 movements**, each with parameters and a draft
 display, and two aliases. The points left open on acceptance have been answered (§9.1).
 Two questions raised since are open (§9.5, §9.6), and so are four named
 figures (§9.8). Rulings made since, and
@@ -964,6 +976,7 @@ transcriptions (§3). Each count is of captions, not of performances.
 | `lead` | `who`, `where`, `whom`, `destination` | `{who} lead {where} [through {whom}] [to {destination}]` | Defined on acceptance (Q7). `where` covers "up", "down", "out", "to the middle" and "back". `whom` is the route ("lead through 2s"). Evidence (counted together with cast, because the two often share a caption): 16 captions in 11 dances. They consistently state who, where and a destination ("to progressed place", "home", "to 2nd place", "to the ends of a line of four"). |
 | `cast` | `who`, `direction`, `places`, `whom`, `destination` | `{who} cast {back \| back {direction} \| {direction}} [{places}] [around {whom}] [to {destination}]` | Defined on acceptance (Q7), and given the parameters of contra's `cast` (contra taxonomy v40, #770) by the maintainer's decision of 19 November 2026 (§9.4). `direction` is `left`, `right`, `up`, `down` or `unspecified`. `left` and `right` are the shoulder the dancer turns over, not a side of the set: a cast clockwise is over the right shoulder, counterclockwise over the left. An unstated direction reads "cast back"; `left` and `right` read "cast back left" and "cast back right", always, even when the shoulder is the one a role usually turns over; `up` and `down` read "cast up" and "cast down". No shoulder is assumed from the dancers' role (§9.4). `places` counts places moved ("cast down one place" is `down` with `places = 1`). "Cast off" is `down` with `places = 1` unless a number is stated, and "cast off" stays a name it can be found by. "Cast around 2s" is `whom`. `destination` also takes `top` and `bottom` ("cast down to bottom"), which no other ECD movement takes. "Long corners cast" is `who = longCorners`. A cast while another group leads is a `meanwhile` only when the source says so with "as" or "while". Actions joined only by a comma are separate figures in order (§5.6, Q7). Evidence: the same captions as `lead`. One couple casting while another leads occurs in 9 captions in 7 dances: five join the two with "as", four with a comma. |
 | `galop` | `who`, `where`, `goBack` | `{who} galop {where} [and back]` | A movement, not a travelling style (Q10b, the maintainer's answer). The parameters are this ADR's. |
+| `spiral` | `who`, `inOut`, `direction`, `travel` | `{who} spiral [{inOut}] [{direction}] [{travel}]` | The set travelling single file round a ring while winding in towards the centre (`inOut = in`) or out of it (`out`). `direction` is `clockwise` or `counterclockwise`, and `travel` is how far round, in turns. Each is `unspecified` when the source leaves it out, and is then not shown. The maintainer ruled on 11 December 2026 that it be added with those three (§9.7), and on 12 December approved the proposed names and values. The display follows the proposal in this ADR's notation, and the default of 8 beats, as for `orbit`, is the implementer's. A spiral is danced by the set, so like a circle it never takes an earlier step's subject in the line reader. A fall back after a spiral is a `fall_back` of its own, in order. Added in ECD taxonomy v2 ([#2874](https://github.com/ibanner56/CallersCompendium/issues/2874)). |
 | `chevron` | `who`, `shoulder`, `whom`, `castShoulder` | `chevron: {who} cross passing {shoulder} shoulder and back into {whom}'s places, as {whom} cast over the {castShoulder} shoulder into {who}'s places` | The maintainer's definition (Q10d), from FODA2 in the Compendium Analect archive: "One pair of dancers crosses passing by a specified shoulder, then backs up into the other pair's place while that pair casts over their left or right shoulder into the crossing pair's place." `who` is the crossing pair, `whom` the casting pair, and `castShoulder` the casting pair's shoulder. The parameter names are this ADR's. "Pothooks" is an alias. The draft wrote "Chevron/Pothooks", and the maintainer's answer was that it is "probably" another name for chevron (§9.1), so it can be split out if testers show otherwise. Whether it is a separate figure is now an open question (§9.8). |
 | `bend_line` | `who` | `bending the line` | The modifier in a `modifier` container, as in "up a double and back, *bending the line*" (Q10c). It is not used as a line on its own. |
 
@@ -1614,8 +1627,11 @@ Each taxonomy change below needs a version bump
 ([figure-taxonomy.md](../design/figure-taxonomy.md#ecd-taxonomy-versions)).
 The maintainer decided to hold the first of these ([#2850](https://github.com/ibanner56/CallersCompendium/issues/2850)) until the
 assessment is done. The issues hold the rest the same way, which is this
-ADR's call, so the changes can share one bump. The maintainer confirmed on
-12 December that the assessment is done; that bump is ECD v2. The shapes in each issue are
+ADR's call, so the changes can share one bump. Spiral
+([#2874](https://github.com/ibanner56/CallersCompendium/issues/2874)) was
+implemented first, at the maintainer's request of 12 December 2026, and opened
+that bump (v2); the rest join v2 while it is unreleased. The maintainer
+confirmed on 12 December that the assessment is done. The shapes in each issue are
 proposals; the rulings here are not.
 
 | Ruling | Who decided | Tracked in |
@@ -1629,6 +1645,7 @@ proposals; the rulings here are not.
 | **Double figure eight:** the couple that starts by crossing and the couple that starts by casting are named `crosses` and `casts` (§7.4). Turning `double` off sets them back to unstated; an unstated one is not stored; and the line keeps `who` as well as naming them. Implemented in ECD v2. | The maintainer, 10 December (the names; the author had proposed reusing `who` and `whom`) and 12 December (the rest). | [#2863](https://github.com/ibanner56/CallersCompendium/issues/2863) |
 | **Head couples** as a selector, beside `sideCouples` (§6.2). | The author's recommendation; the maintainer asked on 11 December for it to be tracked. Its shape is not yet ruled on. | [#2864](https://github.com/ibanner56/CallersCompendium/issues/2864) |
 | **Mirror figures:** mirror directions in English dances are tracked with contra's. They include a mirror shoulder round, and turn single "away from" or "toward" partner, which is a mirror turn (§7.2). | The maintainer, 10 and 11 December | [#2829](https://github.com/ibanner56/CallersCompendium/issues/2829) |
+| **Spiral:** a movement with parameters for direction, travel, and in or out (§7.5). Implemented in ECD taxonomy v2. | The maintainer, 11 December, on the decision sheet for this assessment. On 12 December the maintainer asked for it to be implemented and approved the proposed names and values. | [#2874](https://github.com/ibanner56/CallersCompendium/issues/2874) |
 | **Antony's Database** (Antony Heywood's catalogue, §3): a dance's ID there is recorded as a source citation, not as the import provenance. How the ID is held in the citation is proposed in the issue. | The maintainer, 10 December, approving the author's recommendation. The author rejected `Provenance.externalId`, because a dance has one provenance, which records where it was imported from. | [#2865](https://github.com/ibanner56/CallersCompendium/issues/2865) |
 
 These need no change to the taxonomy:
@@ -1852,7 +1869,7 @@ its notes in §7 say so.
 | `forward_and_back` (**not** the ECD §7.5 entry; v39, with `long_lines` its alias) | `formation` (longLines), `goBack` (yes) | `{formation} forward and back`; the `long_lines` alias reads `long lines` |
 | `poussette` | `who` (role1s), `whom` (neighbors), `fraction` (half), `direction` (clockwise) | `{who} poussette {whom} {fraction} {direction}` |
 | `gate` | `who`, `pair`, `whom`, `direction`, `travel`, `endFacing` (all unspecified) | `{who} {pair} gate {whom} {direction} {travel} {endFacing}` |
-| `roll_away` | `who` (role1s), `whom` (partners), `halfSashay` (no) | `{who} roll away {whom}` |
+| `roll_away` | `who` (role1s), `whom` (partners), `halfSashay` (no; yes since contra taxonomy v41, #2736), `where` (unspecified; across, along or diagonally, since v41) | `{who} roll away {whom}`; since v41, `{who} roll away {whom} [{where}] with a half sashay`, or without one `{who} roll away {whom} [{where}], {who} stay put` |
 | `mad_robin` | `who` (role2s), `travel` (1), `direction`, `whom` | `{who} mad robin {travel} {direction} {whom}` |
 | `form_short_waves` | `axis` (across), `balance` (no), `center` (role2s), `centerHand` (left), `sides` (neighbors) | `form short waves` |
 | `form_long_waves` | `who` (role1s), `whom`, `whomHand` (both unspecified), `balance` (no; the editor seeds yes) | `{who} form long waves` |
