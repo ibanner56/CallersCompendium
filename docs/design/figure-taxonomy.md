@@ -2910,17 +2910,18 @@ If the amended change needs that pass to re-run, it needs a marker of its own.
     a shape meets it. `balance_the_ring` is a move there, and a stored one
     reads the same on both. The rubric compiler defers a balance in a stated
     shape, as it defers `forward_and_back`'s other formations.
-  - **The agent's calls, not the maintainer's** (each open to reversal):
-    reading "facing star/cloverleaf" in the maintainer's token list as two
-    tokens; pinning `hand: unspecified` on `balance_the_ring` (and ECD's
-    whole set, hand and direction on `ecd_balance_ring`), where #2809's
-    design pinned `who` and `formation` only, so that a ring stating more is
-    never a figure an older build rejects or a text that hides it; and
-    showing a hidden field that already holds a stated value, where #2809's
-    design hides it, because a v40 `everyone balance right hand` and an
-    import's `Balance diamond (RH)` would otherwise hold a value no field
-    shows or clears. The rejected alternative for the last, clearing such a
-    value on load, would change stored data silently.
+  - **Proposed by the agent, ratified by the maintainer (2026-12-12, in
+    the session that implemented #2809):** showing a hidden field that
+    already holds a stated value, where #2809's design hides it, because a
+    v40 `everyone balance right hand` and an import's `Balance diamond (RH)`
+    would otherwise hold a value no field shows or clears (rejected:
+    clearing such a value on load, which would change stored data
+    silently); and pinning `hand: unspecified` on `balance_the_ring` (and
+    ECD's whole set, hand and direction on `ecd_balance_ring`), where
+    #2809's design pinned `who` and `formation` only, so that a ring stating
+    more is never a figure an older build rejects or a text that hides it.
+  - **The agent's call, not ratified:** reading "facing star/cloverleaf" in
+    the maintainer's token list as two tokens.
 
 ### ECD taxonomy versions
 
