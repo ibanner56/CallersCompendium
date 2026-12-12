@@ -2607,9 +2607,19 @@ class _MoveDefaultsEditor extends StatelessWidget {
                                 ],
                               )
                             : entry.value,
+                        // A param the move stores only while stated (a
+                        // full contra corners' `fraction`, v41) is absent
+                        // from the entry params: show its default, as the
+                        // dance editor does. Shown as nothing, the dropdown
+                        // would write the default back, which is dropped
+                        // again on save, and loop.
                         value: moveOverrides.containsKey(entry.key)
                             ? moveOverrides[entry.key]
-                            : effective[entry.key],
+                            : effective[entry.key] ??
+                                  contraTaxonomy.defaultParamValue(
+                                    moveId,
+                                    entry.key,
+                                  ),
                         onChanged: (v) =>
                             onMoveParamOverrideChanged(moveId, entry.key, v),
                         dialect: dialect,
