@@ -141,7 +141,7 @@ const String kNormalisationDerivedIndexRepairDoneKey =
 ///   (off / weekly / monthly) and the reminder fires from [kLastBackupAtKey],
 ///   which is the value that must stay local. It was denylisted from G.5
 ///   (#167) until the 2026 audit found it `shareable` in the registry and
-///   "must not travel" here at once; the registry's reading was kept. Thirteen of
+///   "must not travel" here at once; the registry's reading was kept. Fourteen of
 ///   those are named through app-side `k…` duplicates declared above; the
 ///   other twelve are the core constants exported by `compendium_core`
 ///   ([derivedRebuildRequiredKey], [purgeCorruptionRepairDoneKey],
@@ -153,7 +153,7 @@ const String kNormalisationDerivedIndexRepairDoneKey =
 ///   [customFieldIndexRepairDoneKey], [customNumberIndexRepairDoneKey],
 ///   [starPromenadeCenterNoteMigrationDoneKey]) named
 ///   directly — the settings ratchet no longer needs a `k`-prefixed twin to
-///   see a key, so a new marker need not add one. All twenty-five are `_installState` in
+///   see a key, so a new marker need not add one. All twenty-six are `_installState` in
 ///   `settings_registry.dart`: a marker says a pass has run over *this*
 ///   database's rows, which is false on any other install.
 ///   [kUpdateRetirementNoticeKey] is installation state of the same kind: the
