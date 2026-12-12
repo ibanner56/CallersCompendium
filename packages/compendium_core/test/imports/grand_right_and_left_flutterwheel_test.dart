@@ -488,14 +488,14 @@ void main() {
         FigureRenderer(contraTaxonomy).renderSummary(group, Dialect.canonical),
         startsWith('Partner flutterwheel - '),
       );
-      // Taxonomy v26 (#843): the star promenade's own annotations now survive.
-      // `(WR)` becomes the center note (canonical role token, so it renders
-      // under the active dialect) and the trailing prose qualifier — which this
-      // line previously dropped outright — is preserved verbatim beside it.
-      expect(
-        figures[1].note,
-        'role2s by the right in the center; hand-in-hand with partner',
-      );
+      // The star promenade's own annotations survive: since taxonomy v41
+      // (#2789) `(WR)` fills the center params (a canonical role token, so it
+      // renders under the active dialect; v26 to v40 kept it as a note), and
+      // the trailing prose qualifier — which this line dropped outright before
+      // v26 — is preserved verbatim as the note.
+      expect(figures[1].params['center'], 'role2s');
+      expect(figures[1].params['centerHand'], 'right');
+      expect(figures[1].note, 'hand-in-hand with partner');
     });
 
     final variants = <String, List<String>>{
@@ -923,13 +923,13 @@ void main() {
         expect(group.containerTitle, 'Modified revolving door');
         final modified = group.subFigures;
         expect(modified.map((f) => f.move), ['star_promenade', 'allemande']);
-        // v26 (#843): the star promenade's `(WR)` center annotation and its
-        // `[with N1]` qualifier both survive now — the latter was silently
-        // dropped before. The block's name is the title, not part of it.
-        expect(
-          modified.first.note,
-          'role2s by the right in the center; with N1',
-        );
+        // The star promenade's `(WR)` center annotation (the center params
+        // since taxonomy v41, #2789; a note from v26) and its `[with N1]`
+        // qualifier both survive — the latter was silently dropped before
+        // v26. The block's name is the title, not part of it.
+        expect(modified.first.params['center'], 'role2s');
+        expect(modified.first.params['centerHand'], 'right');
+        expect(modified.first.note, 'with N1');
         expect(_totalBeats(modified), 10);
         expect(group.beats, 10);
 

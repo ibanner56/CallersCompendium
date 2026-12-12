@@ -11,6 +11,7 @@ import '../engine/success_criterion.dart';
 import '../ops/diagnostics.dart';
 import '../ops/operation.dart';
 import '../ops/params.dart';
+import '../ops/transforms.dart' show rotationAmountOf;
 
 /// A dance record could not be turned into a [Dance].
 ///
@@ -513,12 +514,46 @@ Operation _buildOrbit(_Params p) => Orbit(
   amount: p.numberOr(['travel', 'amount'], 0.5),
 );
 
-Operation _buildStarPromenade(_Params p) => StarPromenade(
-  who: p.enumOr(['who'], WhoSet.fromWhoKey, WhoSet.role1s),
-  turn: p.numberOr(['travel', 'turn'], 0.5),
-  centre: p.optionalEnum(['centre'], WhoSet.fromWhoKey),
-  centreHand: p.optionalEnum(['centreHand'], Hand.fromKey),
-);
+/// The centres the core's `center` spelling is read for.
+const Set<String> _roleCentre = {'role1s', 'role2s'};
+
+/// Since taxonomy v41 (#2789) `who` may be stated as `unspecified`: a ContraDB
+/// import names the dancers in the centre, never whom they pick up, and a
+/// star promenade read with no subject (typed, or from The Caller's Box) names
+/// no pick-up either. Omitted, `who` means the `role1s` default. Stated as
+/// `unspecified`, it is read as that default at a half or whole turn, where
+/// the pick-up places no one ([StarPromenade.who]); at an odd quarter it
+/// decides who stands where in the centre line, so the figure is deferred
+/// rather than guessed (as [_statedPlaces] does). The
+/// centre is read from this package's own `centre`/`centreHand`, else from the
+/// core's `center`/`centerHand` when it names a role, as the Caller's Box
+/// bridge reads it (`_starCentre`): a centre of corners or couples was never
+/// read before v41, and is still ignored rather than refused.
+Operation _buildStarPromenade(_Params p) {
+  final turn = p.numberOr(['travel', 'turn'], 0.5);
+  if (p._raw['who'] == _Params._unspecified &&
+      rotationAmountOf(turn).landsInWave) {
+    p._fail(
+      'who',
+      'star_promenade at a quarter with no stated pick-up is deferred',
+      deferred: true,
+    );
+  }
+  return StarPromenade(
+    who: p.enumOr(['who'], WhoSet.fromWhoKey, WhoSet.role1s),
+    turn: turn,
+    centre: p._raw.containsKey('centre')
+        ? p.optionalEnum(['centre'], WhoSet.fromWhoKey)
+        : _roleCentre.contains(p._raw['center'])
+        ? p.optionalEnum(['center'], WhoSet.fromWhoKey)
+        : null,
+    centreHand: p._raw.containsKey('centreHand')
+        ? p.optionalEnum(['centreHand'], Hand.fromKey)
+        : _roleCentre.contains(p._raw['center'])
+        ? p.optionalEnum(['centerHand'], Hand.fromKey)
+        : null,
+  );
+}
 
 // Taxonomy default `twos` (the arch couple).
 Operation _buildArchAndDive(_Params p) =>
@@ -872,12 +907,14 @@ Operation _buildSquareThrough(_Params p) => SquareThrough(
 
 // --- Stationary ------------------------------------------------------------
 
-/// `balance`. A stated shape (core taxonomy v41, #2809: a star, a diamond,
-/// long lines, a custom one) is a different shape on the floor from the
-/// pair facing that [Balance] models, so it is deferred rather than danced
-/// as a plain balance, as `forward_and_back` defers its other formations. A
-/// balance by everyone in a ring with nothing else stated is a
-/// `balance_the_ring` and reaches [_buildBalanceTheRing] instead.
+/// `balance`. Any stated shape (core taxonomy v41, #2809: a ring, a star, a
+/// diamond, a facing star, a cloverleaf, long lines, a custom one) is a
+/// different shape on the floor from the pair facing that [Balance] models,
+/// so it is deferred rather than danced as a plain balance, as
+/// `forward_and_back` defers its other formations. A balance by everyone in
+/// a ring with nothing else stated is a `balance_the_ring` and reaches
+/// [_buildBalanceTheRing] instead; a ring that states a hand, or is danced
+/// by fewer than everyone, stays a `balance` and is deferred here.
 Operation _buildBalance(_Params p) {
   final formation = p.optionalString(['formation']) ?? 'unspecified';
   if (formation != 'unspecified') {
