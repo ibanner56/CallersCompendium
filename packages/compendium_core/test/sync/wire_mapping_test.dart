@@ -3,6 +3,7 @@ import 'dart:io';
 
 import 'package:compendium_core/compendium_core.dart';
 import 'package:compendium_core/src/serialization/archive_entity_codec.dart';
+import 'package:compendium_core/src/sync/generated_sync_allow_list.dart';
 import 'package:compendium_core/src/sync/sync_event_rule_body.dart';
 import 'package:compendium_core/src/sync/sync_glossary_body.dart';
 import 'package:compendium_core/testing.dart';
@@ -55,6 +56,61 @@ void main() {
       ).readAsStringSync().replaceAll('\r\n', '\n'),
       generator.renderSyncAllowList(),
     );
+  });
+
+  group('settings admission record', () {
+    DataClassification classified(EgressClass egress) => DataClassification(
+      term: DpvTerm.nonPersonal,
+      subject: DataSubject.appUser,
+      egress: egress,
+    );
+
+    test('records narrowing entries and leaves out the ones that change '
+        'nothing', () {
+      final shareable = classified(EgressClass.shareable);
+      final local = classified(EgressClass.deviceLocal);
+      final scoped = classified(EgressClass.deviceScoped);
+      final admission = generator.settingsAdmission(
+        exact: {
+          'a': shareable,
+          'p:local': local, // under a shareable prefix: narrows it
+          'p:': local, // spelled like the prefix: the exact key still wins
+          'q:x': local, // under no shareable prefix
+        },
+        prefixes: {
+          'p:': shareable,
+          'p:own:': scoped, // a longer prefix under it: narrows it
+          'z:': scoped, // under no shareable prefix
+        },
+      );
+      expect(admission.keys, ['a']);
+      expect(admission.prefixes, ['p:']);
+      expect(admission.carveOuts, ['p:', 'p:local', 'p:own:']);
+    });
+
+    test('every recorded key and prefix classifies as the record says', () {
+      for (final key in generatedShareableSettingsKeys) {
+        expect(
+          classifySettingsKey(key)?.egress,
+          EgressClass.shareable,
+          reason: key,
+        );
+      }
+      for (final prefix in generatedShareableSettingsPrefixes) {
+        expect(
+          settingsPrefixClassifications[prefix]?.egress,
+          EgressClass.shareable,
+          reason: prefix,
+        );
+      }
+      for (final entry in generatedNonShareableSettingsUnderShareablePrefix) {
+        expect(
+          classifySettingsKey(entry)?.egress,
+          isNot(EgressClass.shareable),
+          reason: entry,
+        );
+      }
+    });
   });
 
   test('maps every real archive wire path to a classified source field', () {

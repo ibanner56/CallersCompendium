@@ -2,6 +2,7 @@ import 'dart:io';
 
 import 'package:compendium_core/src/privacy/data_classification.dart';
 import 'package:compendium_core/src/privacy/field_registry.dart';
+import 'package:compendium_core/src/privacy/settings_registry.dart';
 import 'package:compendium_core/src/sync/sync_record_kind.dart';
 import 'package:compendium_core/src/sync/wire_mapping.dart';
 
@@ -80,7 +81,109 @@ String renderSyncAllowList() {
     }
   }
   buffer.writeln('};');
+  _writeSettingsAdmission(buffer);
   return buffer.toString();
+}
+
+/// Which settings keys the server admits a value for, from the given exact
+/// and prefix classifications (the real registries by default), so that a
+/// change to it shows in the generated file's diff.
+///
+/// Admission itself calls [classifySettingsKey]: exact key first, then the
+/// longest matching prefix, and only an [EgressClass.shareable] result admits
+/// a value. Three sets determine that answer for every key: the shareable
+/// exact keys, the shareable prefixes, and every non-shareable exact key or
+/// longer prefix that a shareable prefix matches, which narrows it. A
+/// non-shareable entry no shareable prefix matches changes nothing and is
+/// left out.
+({List<String> keys, List<String> prefixes, List<String> carveOuts})
+settingsAdmission({
+  Map<String, DataClassification>? exact,
+  Map<String, DataClassification>? prefixes,
+}) {
+  exact ??= settingsClassifications;
+  prefixes ??= settingsPrefixClassifications;
+  bool shareable(DataClassification c) => c.egress == EgressClass.shareable;
+  final shareablePrefixes = [
+    for (final entry in prefixes.entries)
+      if (shareable(entry.value)) entry.key,
+  ]..sort();
+  // An exact key spelled like a shareable prefix still wins over it; a prefix
+  // narrows another only if it is longer.
+  bool matchedByShareablePrefix(String key, {required bool isPrefix}) =>
+      shareablePrefixes.any(
+        (prefix) => key.startsWith(prefix) && !(isPrefix && key == prefix),
+      );
+  return (
+    keys: [
+      for (final entry in exact.entries)
+        if (shareable(entry.value)) entry.key,
+    ]..sort(),
+    prefixes: shareablePrefixes,
+    carveOuts: [
+      for (final entry in exact.entries)
+        if (!shareable(entry.value) &&
+            matchedByShareablePrefix(entry.key, isPrefix: false))
+          entry.key,
+      for (final entry in prefixes.entries)
+        if (!shareable(entry.value) &&
+            matchedByShareablePrefix(entry.key, isPrefix: true))
+          entry.key,
+    ]..sort(),
+  );
+}
+
+void _writeSettingsAdmission(StringBuffer buffer) {
+  final admission = settingsAdmission();
+  void writeSet(String doc, String name, List<String> values) {
+    buffer
+      ..writeln()
+      ..writeln(doc);
+    if (values.isEmpty) {
+      buffer.writeln('const Set<String> $name = {};');
+      return;
+    }
+    buffer
+      ..writeln('const Set<String> $name = {')
+      ..writeln(values.map((value) => '  ${_literal(value)},').join('\n'))
+      ..writeln('};');
+  }
+
+  buffer
+    ..writeln()
+    ..writeln(
+      '// The three sets below record which settings keys the server admits a',
+    )
+    ..writeln(
+      '// value for, so that release prep sees a change to it in this file\'s',
+    )
+    ..writeln('// diff. Nothing reads them at runtime: admission calls')
+    ..writeln(
+      '// classifySettingsKey in privacy/settings_registry.dart directly.',
+    );
+  writeSet(
+    '/// Exact settings keys classified shareable.',
+    'generatedShareableSettingsKeys',
+    admission.keys,
+  );
+  writeSet(
+    '/// Settings key prefixes classified shareable.',
+    'generatedShareableSettingsPrefixes',
+    admission.prefixes,
+  );
+  writeSet(
+    '/// Non-shareable exact keys and prefixes under a shareable prefix.',
+    'generatedNonShareableSettingsUnderShareablePrefix',
+    admission.carveOuts,
+  );
+}
+
+String _literal(String value) {
+  final escaped = value
+      .replaceAll(r'\', r'\\')
+      .replaceAll("'", r"\'")
+      .replaceAll(r'$', r'\$');
+  return "'$escaped'";
 }
 
 bool _isShareable(String source) {
