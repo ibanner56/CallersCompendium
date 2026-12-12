@@ -791,6 +791,11 @@ choosers, defaults, `goodBeats`, aliases) is archived in the session files as
   changes, and a stored `hand` is inert the moment the MoveDef stops declaring
   it.
 
+  Since v41 (#2789) the centre has params of its own, `center` and
+  `centerHand`: the TCB annotation and a ContraDB line fill them, a one-time
+  pass moves the stored note into them, and ContraDB star promenades structure
+  again (with `who: unspecified`). See the v41 entry in the version history.
+
 - **v28 (`chain.hand`, issue #976):** `chain` gains a fourth param, `hand`
   (`ParamKind.handedness`, `defaultValue: ParamVocab.unspecified`), matching
   ContraDB's `by_right_hand` (`figure.js:288-293`). The role→side table is
@@ -2716,8 +2721,9 @@ If the amended change needs that pass to re-run, it needs a marker of its own.
       left-hand chain. That reaches imported dances too: a Caller's
       Box dance with an `N2 Men …` or `N0 Women …` line, imported on a v40
       device, can hold one.
-- v41 (`zig_zag.places` and `zig_zag.destination`, issue #2705; also mirror
-  figures, issue #2829, and `roll_away`, issue #2736, below): a weave
+- v41 (`zig_zag.places` and `zig_zag.destination`, issue #2705; also
+  `star_promenade.center` and `centerHand`, #2789, mirror figures, issue
+  #2829, and `roll_away`, issue #2736, below): a weave
   that travels more than one place, and who the dancers end up facing. The
   maintainer's examples are two Caller's Box dances, Ahead of the Curve
   (#11624, `Weave the line with neighbor (L;R to S1; R;L to S2)`) and
@@ -2783,6 +2789,86 @@ If the amended change needs that pass to re-run, it needs a marker of its own.
     ("zig left zag right with partner into a ring" for a two-place weave to
     third neighbours), and `validateFigure` reports `unknown_param` for each.
     Whether its figure editor keeps the unknown params on save was not run.
+  - **`star_promenade.center` and `centerHand`** (#2789, the same v41):
+    `star_promenade` gains `center` (dancerSet) and `centerHand`
+    (handedness), both defaulting to `unspecified`, for who is in the center and
+    which hand they join. This answers what v26 (#843, above) left open: v26
+    removed `hand` because it described the CENTER pair while rendering next to
+    the pick-up `who`, and kept the TCB centre only as a note. The two facts now
+    have a slot each, so `who` still means only the dancer you pick up. The
+    maintainer's decisions on #2789 (2026-12-08), each recorded where it applies:
+    - **Display**: `<who> star promenade <travel>, <center> by the <centerHand>
+      in the center`; the clause, or its hand part, is dropped when unstated, and
+      an unstated `who` omits the subject. The clause is display-only
+      (`_summarySuffix`): neither param reaches canonical text, and
+      `renderTemplate` stays `{who} {move} {travel}`. A hand with no center
+      stated reads `, right hands in the center` — the author's wording, not
+      ruled; the alternative, dropping a lone hand, would lose a stated fact.
+      The display reads back to the same params (`figure_round_trip_test.dart`
+      and `star_promenade_center_test.dart`), `who` included: a star promenade
+      with no subject reads as `who: unspecified` (the maintainer's ruling,
+      2026-12-12, option c on the issue), so a ContraDB import's line reads back
+      as it was. A figure carrying the `role1s` default displays without its
+      subject too, so retyping its line now states no pick-up; typed text no
+      longer states one it does not name. The ruling reaches every front end
+      that reads a star promenade's words through the shared recognizer
+      (typed entry, CSV, Caller's Companion, The Caller's Box), not only
+      ContraDB. `figureCanonicalKey` keys a star promenade's `role1s` pick-up,
+      stated or defaulted, as `unspecified`, as the display shows them alike,
+      so a dance stored before v41 or entered in the editor still matches the
+      same dance read now from a second source instead of saving a duplicate
+      variation (the author's call; rejected: keying only a missing `who` so,
+      which kept an editor-entered figure apart from its own display read
+      back). Search's canonical text and the walkthrough snippet signature
+      still read a missing `who` as `role1s`. A Caller's Box revolving door
+      carries its star promenade child's pick-up into `whom` only when it is
+      stated.
+    - **ContraDB** maps `who`+`hand` to `center`+`centerHand` and writes `who:
+      unspecified` explicitly; `who`'s `role1s` default stays, and `who` admits
+      the sentinel. A value the mapping cannot express (a center outside
+      `role1s`/`role2s`/`ones`/`twos`/`firstCorners`/`secondCorners`, or an
+      amount it cannot read) declines to custom. Figures an earlier import
+      stored as custom are not rewritten. See `imports.md` for the import-only
+      front end that keeps the veto for text of unknown origin.
+    - **The Caller's Box**: the first `(WR)`-style cell fills the params where
+      it used to write the note. A one-time pass
+      (`_migrateStarPromenadeCenterNotesIfNeeded`, marker
+      `starPromenadeCenterNoteMigrationDoneKey`) moves a stored note into the
+      params only when the whole note is exactly one generated `<role token> by
+      the <right|left> in the center` phrase and neither param is set, clears the
+      note in the same write, rebuilds derived data, then writes the marker. It
+      runs on every dance, not only Caller's Box imports (the author's call: the
+      phrase is generated text, and a hand-typed note of exactly that shape
+      states the same fact); a restored backup is converted the same way. A
+      second cell, or one whose hand the line's words contradict, stays in the
+      note as that phrase.
+    - **Free text**: a stated hand (`Neighbor star promenade right 1/2`) fills
+      `centerHand`, where v26 to v40 read and discarded it.
+    - **Re-check of import-gap customs.** A stored custom that names a star
+      promenade is never upgraded (`mentionsStarPromenade`): its text does not
+      say whose wording it is, and the fan-out would read a ContraDB subject as
+      `who`, which it did from v26 to v40. The author's call, so that a stored
+      ContraDB custom is structured only by a re-import (acceptance criterion 5);
+      rejected for now: routing by the dance's provenance, which would thread
+      its source through the `FigureReparser` signature and both re-check
+      queries; filed as #2891. The cost is that a Caller's Box or typed star
+      promenade custom is not upgraded either.
+    - **Stored only while stated.** `dropUnstatedParams` and `applyParamChange`
+      keep an unstated `center`/`centerHand` out of stored params
+      (`starPromenadeCenterParams`), as `roryTwoPlacesParam` does, so a figure
+      that states neither stores what it did at v40.
+    - **Older devices (v40).** Sync does not validate. A v40 build renders and
+      keys only the params its MoveDef declares, so a stated `center` or
+      `centerHand` is not shown there and is kept by its editor's draft. `who:
+      unspecified` (a ContraDB import, or any star promenade read without a
+      subject) is not in v40's choices: its
+      `validateFigure` reports `invalid_param_value`, its line shows the token
+      humanized, and its figure editor replaces the value with `role1s` when the
+      figure is opened, so saving the figure there rewrites it, as v39
+      does with v40's role series. Raised on #2789 before landing, as its
+      acceptance criterion 7 asks, and accepted by the maintainer (2026-12-12,
+      option a on the issue). Read in the current code, not run on a v40
+      build.
   - **Also in v41: mirror figures** (issue #2829): two pairs doing the same move by
     opposite hands or shoulders, with one pair splitting the other, as The
     Caller's Box writes `Neighbor mirror allemande 1 & 1/2 (ones split twos)`.
@@ -3164,8 +3250,7 @@ If the amended change needs that pass to re-run, it needs a marker of its own.
       #2847): 26 custom figures in 13 dances write `contra corners 1/2`, and
       no other fraction. The plain lines (`Ones`, `Twos`, `role1s`) and those
       with a bracket or a `;` clause after them read; the 8 that open `Center
-      people` stay custom, because `Center people` reads as no dancer on any
-      move.
+      people` stayed custom until #2893 read `Center people` as `centers`.
     - **Why no `other`:** the corpus writes only half, and an `other` needs an
       `amount` sibling (#2120). The spec lists `choices: ['half', 'full']`, so
       the editor offers two values and `validateFigure` refuses the rest.

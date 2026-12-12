@@ -1510,8 +1510,8 @@ the implementation may have a defect.
 
 | Status | Count | Figures |
 | --- | ---: | --- |
-| **Full parameter surface** | 27 | `arch_and_dive`, `balance`, `balance_the_ring`, `box_circulate`, `box_the_gnat`, `butterfly_whirl`, `california_twirl`, `circle`, `courtesy_turn`, `dolphin_hey` (a no-op, user-ruled 2026-12-05), `facing_star`, `form_a_long_wave`, `form_long_waves`, `give_and_take`*, `pass_the_ocean`, `petronella`, `revolving_door`, `roll_away`, `rory_o_more`, `slide_along_set`, `square_through`, `stand_still`, `star`, `star_through`, `turn_alone`, `turn_as_couples`, `zig_zag` |
-| **Implemented with explicit deferrals** | 27 | `allemande`, `cast`, `chain`, `circular_hey`, `contra_corners` (a half one, taxonomy v41), `cross_trails`, `do_si_do`, `down_the_hall`, `figure_8`, `form_short_waves`, `gate`, `hey`, `long_lines`, `mad_robin`, `orbit`, `pass_through`, `poussette`, `promenade`, `pull_by`, `right_left_through`, `shift`, `shoulder_round`, `slice`, `star_promenade`, `swing`, `two_hand_turn`, `up_the_hall` |
+| **Full parameter surface** | 24 | `arch_and_dive`, `balance_the_ring`, `box_circulate`, `box_the_gnat`, `butterfly_whirl`, `california_twirl`, `circle`, `courtesy_turn`, `dolphin_hey` (a no-op, user-ruled 2026-12-05), `facing_star`, `form_a_long_wave`, `form_long_waves`, `give_and_take`*, `pass_the_ocean`, `petronella`, `revolving_door`, `rory_o_more`, `slide_along_set`, `square_through`, `stand_still`, `star`, `star_through`, `turn_alone`, `turn_as_couples` |
+| **Implemented with explicit deferrals** | 30 | `allemande`, `balance` (a stated shape, taxonomy v41), `cast`, `chain`, `circular_hey`, `contra_corners` (a half one, taxonomy v41), `cross_trails`, `do_si_do`, `down_the_hall`, `figure_8`, `form_short_waves`, `gate`, `hey`, `long_lines`, `mad_robin`, `orbit`, `pass_through`, `poussette`, `promenade`, `pull_by`, `right_left_through`, `roll_away` (a guiding dancer who stays put, taxonomy v41), `shift`, `shoulder_round`, `slice`, `star_promenade`, `swing`, `two_hand_turn`, `up_the_hall`, `zig_zag` (more than one place, taxonomy v41) |
 | **Structural containers** | 3 | `meanwhile` (simultaneous figures by different dancers), `modifier` (a main figure changed by ordered modifier figures) and a nested `sequence`; none is an ordinary taxonomy move. Built 2026-11-23 |
 
 The external vocabulary (`supportedMoves`) reports 65 supported names: the 54
@@ -1547,7 +1547,7 @@ from this table because the compiler never ran against them. **Pass rate** is
 | Figure | Status | Pass | Mismatch | Refused | Crash | At figure | Pass rate |
 | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: |
 | `allemande` | Partial | 1,239 | 144 | 745 | 2 | 96 | 58.2% |
-| `balance` | Full | 92 | 6 | 44 | 0 | 4 | 64.8% |
+| `balance` | Partial | 92 | 6 | 44 | 0 | 4 | 64.8% |
 | `balance_the_ring` | Full | 403 | 22 | 146 | 0 | 0 | 70.6% |
 | `box_circulate` | Full | 44 | 6 | 17 | 0 | 0 | 65.7% |
 | `box_the_gnat` | Full | 165 | 18 | 71 | 0 | 15 | 65.0% |
@@ -1576,7 +1576,7 @@ from this table because the compiler never ran against them. **Pass rate** is
 | `poussette` | Partial | 34 | 5 | 15 | 0 | 0 | 63.0% |
 | `pull_by` | Partial | 112 | 20 | 96 | 1 | 7 | 48.9% |
 | `right_left_through` | Partial | 384 | 47 | 252 | 0 | 76 | 56.2% |
-| `roll_away` | Full | 201 | 19 | 87 | 0 | 10 | 65.5% |
+| `roll_away` | Partial | 201 | 19 | 87 | 0 | 10 | 65.5% |
 | `rory_o_more` | Full | 4 | 0 | 70 | 0 | 55 | 5.4% |
 | `shoulder_round` | Partial | 154 | 37 | 121 | 0 | 29 | 49.4% |
 | `slide_along_set` | Full | 163 | 45 | 154 | 1 | 2 | 44.9% |
@@ -1590,7 +1590,7 @@ from this table because the compiler never ran against them. **Pass rate** is
 | `turn_as_couples` | Full | 1 | 0 | 0 | 0 | 0 | 100.0% |
 | `two_hand_turn` | Partial | 0 | 0 | 0 | 0 | 0 | - |
 | `up_the_hall` | Partial | 146 | 23 | 146 | 0 | 0 | 46.3% |
-| `zig_zag` | Full | 37 | 12 | 47 | 0 | 0 | 38.5% |
+| `zig_zag` | Partial | 37 | 12 | 47 | 0 | 0 | 38.5% |
 
 ## Explicit deferrals inside implemented figures
 
@@ -1613,7 +1613,8 @@ from this table because the compiler never ran against them. **Pass rate** is
   Flexible.
 - `two_hand_turn` and `orbit` defer quarter and three-quarter amounts
   entirely, apart from an orbit ¼ in a Celtic knot quarter (§8.5.18), `star_promenade` does unless the record states its centre pair
-  (§8.5.16), and `mad_robin` does unless its direction
+  (§8.5.16) and does not state its pick-up as `unspecified` (taxonomy v41,
+  #2789), and `mad_robin` does unless its direction
   is stated and every hands four stands as column-mates on the side lines
   (§8.5.6). A mixed pair's `two_hand_turn`, `allemande` or `shoulder_round`
   quarter that refuses straight after one role's turn may still compile, as
@@ -1681,6 +1682,17 @@ from this table because the compiler never ran against them. **Pass rate** is
 - `swing` supports side-column landings but not `where:center`; a `role1s` or
   `role2s` swing is danced in the centre from where the pair stand
   (`fundamentals.md` §8.5.9).
+- `balance` is built with no stated shape only: any stated `formation`
+  (taxonomy v41) is deferred, as `forward_and_back` defers its other
+  formations. That is a star, diamond, facing star, cloverleaf, long lines or
+  custom shape, and a ring that is not a plain `balance_the_ring` (one that
+  states a hand, or is danced by fewer than everyone). A `balance_the_ring`
+  is unaffected.
+- `roll_away` is built with the guiding dancer half-sashaying across; one who
+  stays put (`halfSashay: false` with `guideStaysPut`, taxonomy v41) moves
+  only the rolled dancer, which is deferred.
+- `zig_zag` is built for one place; more than one place (taxonomy v41) is
+  deferred.
 - Couple-`who` `orbit` executes under the existing ruling, but its true
   compound `meanwhile` interaction remains unresolved. It is less strongly
   grounded than the same-role case.
