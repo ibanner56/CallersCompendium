@@ -957,7 +957,8 @@ tree. This section specifies the mapping; the widget shipped as
   taxonomy v39), whose figures are stored under its own id; its pinned
   `formation` is not offered as a param. The
   By phrase chips read in the active dialect. `params` = named-param pickers
-  from the move's schema; `section` = dropdown of the dance form's phrase labels (`A1 A2 B1 B2 …`).
+  from the move's schema (a yes/no flag, such as a roll away's half sashay,
+  gets "Any …", "Yes" or "No", stored as a bool); `section` = dropdown of the dance form's phrase labels (`A1 A2 B1 B2 …`).
 - **Sequence row**: two figure-row editors joined by "then"; each side is a
   `FigureQuery` (a figure leaf, or a `FigureAnd`/`FigureOr` group of figure leaves).
 - **Accessibility**: result counts are announced politely to AT via a live
@@ -1065,12 +1066,14 @@ whose type changed (it would refuse to build) or whose choice was removed; a
 figure of your own that was deleted; and a figure parameter the
 Advanced panel could not show and clear: one the move does not declare, one
 the figure's id already says (an alias pins it, or `Taxonomy.isParamNamedById`
-names it: a pass through's `passType`), one without a closed domain, one
+names it: a pass through's `passType`), a yes/no flag (`ParamKind.flag`)
+stored as anything but a bool, any other param without a closed domain, one
 outside the **selectable** domain (`figureParamSelectableChoices`, so a stored
 `unspecified` is refused as the panel refuses it), or a value stored under an
 alias listed as a move instead (a forward and back's `formation: longLines` is
 stored as `long_lines`, so a leaf for it could never match). The panel's side
-of that rule is `advancedFigureParamChoices`; a test sweeps the shipped
+of that rule is `advancedFigureParamChoices`, and `advancedFigureFlagOffered`
+for flags; a test sweeps the shipped
 taxonomy to keep the two in step. A typed venue (`text:` key) names
 no record and is never missing. Ids are read through the aliases first
 (`id_aliases`, losing id to surviving id, chains followed, a cycle left as it was

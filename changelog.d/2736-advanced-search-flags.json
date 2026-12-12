@@ -1,0 +1,14 @@
+{
+  "id": "2736-advanced-search-flags",
+  "user_visible": true,
+  "app": {
+    "added": [
+      "Advanced search can narrow a figure by its yes/no settings, such as a roll away with or without a half sashay, or a box circulate with a balance. A figure that leaves the setting out is found by its default: a roll away that doesn't say is found by \"Yes\" for half sashay."
+    ]
+  },
+  "core": {
+    "changed": [
+      "The saved-search resolver accepts a yes/no flag stored as a bool, as the Advanced panel now offers it (`advancedFigureFlagOffered`); a flag stored as anything else still needs attention."
+    ]
+  }
+}
