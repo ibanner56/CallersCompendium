@@ -1163,6 +1163,56 @@ void main() {
     );
   });
 
+  testWidgets('a mirror center is a slot only on a mirrored part (#2829)', (
+    tester,
+  ) async {
+    await pump(tester, initial: twoPullBys());
+    expect(
+      find.byKey(const ValueKey('compound-binding-0-hand')),
+      findsOneWidget,
+    );
+    expect(
+      find.byKey(const ValueKey('compound-binding-0-center')),
+      findsNothing,
+    );
+  });
+
+  testWidgets('a mirrored part offers its center as a slot (#2829)', (
+    tester,
+  ) async {
+    await pump(
+      tester,
+      initial: UserGlossaryEntry(
+        id: 'mpb',
+        kindName: UserGlossaryEntryKind.compound.name,
+        name: 'mirror pull by',
+        definition: 'A mirror pull by.',
+        description: 'A mirror pull by.',
+        payload: CompoundDefinition(
+          params: const [CompoundParam(key: 'who', kind: ParamKind.dancerSet)],
+          figures: [
+            Figure(
+              move: 'pull_by',
+              params: const {'who': 'neighbors', 'hand': 'mirror', 'beats': 2},
+            ),
+          ],
+          bindings: const [
+            CompoundSlotBinding(
+              figureIndex: 0,
+              slotKey: 'who',
+              paramKey: 'who',
+            ),
+          ],
+        ).toJson(),
+        createdAt: created,
+      ),
+    );
+    expect(
+      find.byKey(const ValueKey('compound-binding-0-center')),
+      findsOneWidget,
+    );
+  });
+
   testWidgets('a parameter of another kind is shown, disabled, with the '
       'reason', (tester) async {
     await pump(tester, initial: twoPullBys());
