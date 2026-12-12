@@ -96,10 +96,14 @@ void main() {
       ]);
     });
 
-    test('its destinations include every ECD destination, plus top and '
+    test('its destinations include every ECD v1 destination, plus top and '
         'bottom', () {
-      // The maintainer's decision: contra's and ECD's casts share one shape.
-      final ecd = ecdDestinations.where((d) => d != ParamVocab.unspecified);
+      // The maintainer's decision: contra's and ECD's casts share one shape,
+      // so a contra cast re-reads as an ECD one (ADR-006 §9.4). ECD v2's
+      // destinations (#2860) are ECD's own: contra's taxonomy is unchanged.
+      final ecd = ecdDestinations.where(
+        (d) => d != ParamVocab.unspecified && !_ecdV2Destinations.contains(d),
+      );
       expect(castDestinations, containsAll(ecd));
       expect(castDestinations, containsAll(['top', 'bottom']));
     });
@@ -110,9 +114,18 @@ void main() {
       // one to one: the same param names, `direction` choices and
       // `destination` choices. Only `who` differs in kind, as it does for
       // every ECD movement (a list, ADR-006 §5.2).
+      //
+      // ECD v2 (#2860) adds to ECD's cast the destinations every ECD
+      // movement gained, with their two params; contra's cast stays as it
+      // was. Every contra value is still an ECD one, so the re-read is still
+      // one to one.
       final ecd = contraOrEcd('ecd_cast')!;
       final contra = contraTaxonomy.resolve('cast')!;
-      expect(ecd.params.keys.toSet(), contra.params.keys.toSet());
+      expect(ecd.params.keys.toSet(), {
+        ...contra.params.keys,
+        ecdDestinationOfParam,
+        ecdDestinationTextParam,
+      });
       expect(contra.params.keys.toSet(), {
         'who',
         'direction',
@@ -123,7 +136,9 @@ void main() {
       });
       for (final name in ['direction', 'destination']) {
         expect(
-          ecd.params[name]!.choices,
+          ecd.params[name]!.choices!.where(
+            (c) => !_ecdV2Destinations.contains(c),
+          ),
           contra.params[name]!.choices,
           reason: name,
         );
@@ -496,3 +511,14 @@ void main() {
     });
   });
 }
+
+/// The destinations ECD taxonomy v2 added (#2860), which contra's cast does
+/// not take.
+const Set<String> _ecdV2Destinations = {
+  'placeOf',
+  'lineOfFour',
+  'square',
+  'diamond',
+  'becket',
+  'custom',
+};
