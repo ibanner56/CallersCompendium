@@ -139,6 +139,13 @@ void main() {
         'modifier',
         [fab('ones'), 'roll_away'],
       );
+      // The Caller's Box front end's own `while` modifier reads it too.
+      final tcb = parseFigureLines(
+        'Ones forward and back while larks roll away neighbors',
+        frontEnd: tcbFigureFrontEnd,
+      ).single;
+      expect(tcb.isModifier, isTrue);
+      expect(tcb.subFigures.first.params, fab('ones'));
     });
 
     test('a side that names no shape or group stays custom text', () {
