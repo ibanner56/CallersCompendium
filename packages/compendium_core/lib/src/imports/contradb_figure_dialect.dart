@@ -176,8 +176,9 @@ final RegExp _whileConnective = whileConnective;
 /// `callersbox_figure_dialect.dart`)
 /// - **Prefer-custom.** Each side is parsed via the SAME [parseFigureLine] and
 ///   front end used for the whole line ([contraDbImportFigureFrontEnd] when
-///   `fromContraDb`, else [contraDbHtmlFigureFrontEnd]), so a side that
-///   fails to structure becomes its own custom sub-figure (already
+///   `fromContraDb`, else [contraDbHtmlFigureFrontEnd]), then, if that leaves
+///   it custom, as a forward and back ([parseMeanwhileSide], #2808), so a side
+///   that fails to structure becomes its own custom sub-figure (already
 ///   scrubbed/sanitised — #444/#611 parity is automatic, since
 ///   [parseFigureLine] always scrubs first) rather than collapsing the whole
 ///   line back to one whole-line custom figure.
@@ -259,7 +260,7 @@ Figure? parseContraDbFigureLine(
   final safeBeats = beats < 0 ? 0 : beats;
   final figures = <Figure>[];
   for (final side in sides) {
-    final f = parseFigureLine(
+    final f = parseMeanwhileSide(
       side,
       taxonomy: taxonomy,
       scrub: scrub,
