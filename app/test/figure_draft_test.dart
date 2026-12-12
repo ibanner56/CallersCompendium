@@ -103,6 +103,18 @@ void main() {
       expect(draft.params['where'], 'below');
     });
 
+    test('contra corners stays full', () {
+      final draft = FigureDraft.fromFreeTextFigure(
+        testFigure(move: 'contra_corners'),
+        contraTaxonomy,
+        moveParamDefaults: const {
+          'contra_corners': {contraCornersFractionParam: 'half', 'who': 'twos'},
+        },
+      );
+      expect(draft.params.containsKey(contraCornersFractionParam), isFalse);
+      expect(draft.params['who'], 'twos');
+    });
+
     test("Rory O'More keeps its one place", () {
       final draft = FigureDraft.fromFreeTextFigure(
         testFigure(move: 'rory_o_more'),

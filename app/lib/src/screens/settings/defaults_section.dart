@@ -702,10 +702,11 @@ class _DefaultsSectionState extends State<DefaultsSection> {
         moveId,
         () => <String, Object?>{},
       );
-      // A value the move keeps only while stated (a Rory O'More's
-      // `twoPlaces` cleared to unstated, a figure 8's `double` turned off)
-      // is the entry state, not an override: saved, it would be written into
-      // every new figure, where an older peer rejects the key.
+      // A value the move keeps only while stated (a roll away's `where`
+      // cleared to unstated; Settings offers no figure 8 `double` or Rory
+      // O'More `twoPlaces` since #2894) is the entry state, not an override:
+      // saved, it would be written into every new figure, where an older peer
+      // rejects the key.
       bool unstated(String key, Object? v) {
         final probe = {key: v};
         contraTaxonomy.dropUnstatedParams(moveId, probe);

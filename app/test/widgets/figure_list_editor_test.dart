@@ -600,6 +600,23 @@ void main() {
     expect(drafts.single.params['where'], 'below');
   });
 
+  testWidgets("picking a Rory O'More does not apply a saved two places", (
+    tester,
+  ) async {
+    final drafts = <FigureDraft>[FigureDraft()];
+    await _pump(
+      tester,
+      drafts,
+      moveParamDefaults: const {
+        'rory_o_more': {roryTwoPlacesParam: 'ones', 'slide': 'left'},
+      },
+    );
+    await _selectMove(tester, 0, "Rory O'More", 'rory_o_more');
+
+    expect(drafts.single.params.containsKey(roryTwoPlacesParam), isFalse);
+    expect(drafts.single.params['slide'], 'left');
+  });
+
   testWidgets('a forward and back default formation keeps the pick', (
     tester,
   ) async {

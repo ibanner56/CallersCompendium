@@ -2729,6 +2729,37 @@ void main() {
       },
     );
 
+    testWidgets("clearing a roll away's where saves no key", (tester) async {
+      // `where` (taxonomy v41, #2736) is kept only while stated and not seeded
+      // on entry: a saved `unspecified` would be written into every new roll
+      // away, where an older peer rejects the key. Since #2894 this is the
+      // only clearable field the unstated-value guard serves.
+      final repos = openTestRepositories();
+      await repos.settings.set(
+        kDefaultMoveParamOverridesKey,
+        encodeMoveParamOverrides({
+          'roll_away': {'halfSashay': false, 'where': 'across'},
+        }),
+      );
+      await _pumpDefaults(tester, repos);
+      await tester.binding.setSurfaceSize(const Size(1200, 6400));
+      await tester.pumpAndSettle();
+      final clear = find.byKey(
+        const ValueKey('move-default-roll_away-where-clear'),
+      );
+      await tester.ensureVisible(clear);
+      await tester.tap(clear);
+      await tester.pumpAndSettle();
+      expect(
+        moveParamOverridesFromStored(
+          await repos.settings.get(kDefaultMoveParamOverridesKey),
+        ),
+        {
+          'roll_away': {'halfSashay': false},
+        },
+      );
+    });
+
     testWidgets('removing a move override persists and hides its card', (
       tester,
     ) async {

@@ -2115,7 +2115,8 @@ class _FigureDraftCardState extends State<_FigureDraftCard> {
       }
     }
     // A default saved before Settings stopped recording them may hold a value
-    // kept only while stated (`double: false`, `twoPlaces: unspecified`).
+    // kept only while stated (a roll away's `where: unspecified`; a saved
+    // `double` or `twoPlaces` is skipped above since #2894).
     widget.taxonomy.dropUnstatedParams(moveId, widget.draft.params);
   }
 
