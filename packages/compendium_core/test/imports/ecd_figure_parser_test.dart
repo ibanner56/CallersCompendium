@@ -1853,6 +1853,57 @@ void main() {
       });
     });
 
+    // #2874: the set winding in towards the centre of a ring, or out of it.
+    group('spiral', () {
+      test('in or out, a direction and how far round', () {
+        reads('1s spiral in clockwise once and a half', 'ecd_spiral', {
+          'who': ['ones'],
+          'inOut': 'in',
+          'direction': 'clockwise',
+          'travel': 1.5,
+        });
+        reads('All spiralling out ACW', 'ecd_spiral', {
+          'who': ['everyone'],
+          'inOut': 'out',
+          'direction': 'counterclockwise',
+        });
+        reads('spiraling in twice', 'ecd_spiral', {
+          'inOut': 'in',
+          'travel': 2.0,
+        });
+        reads('Spiral, to original places', 'ecd_spiral', {
+          'destination': 'originalPlaces',
+        });
+      });
+
+      test('its display reads back', () {
+        reads(
+          'ones spiral in clockwise 1½, to original places',
+          'ecd_spiral',
+          {
+            'who': ['ones'],
+            'inOut': 'in',
+            'direction': 'clockwise',
+            'travel': 1.5,
+            'destination': 'originalPlaces',
+          },
+        );
+        reads('spiral out once', 'ecd_spiral', {'inOut': 'out', 'travel': 1.0});
+      });
+
+      test('a fall back after it is its own figure, in order', () {
+        readsSteps('spiral in, fall back', [
+          ('ecd_spiral', {'inOut': 'in'}),
+          ('ecd_fall_back', const {}),
+        ]);
+      });
+
+      test('a word the movement cannot hold leaves it source text', () {
+        staysCustom('spiral in by the right hand');
+        staysCustom('spiral in up the set');
+      });
+    });
+
     test('where a movement finishes, after a comma or `and`', () {
       reads('2s turn by the left, ending in own places', 'ecd_hand_turn', {
         'who': ['twos'],
