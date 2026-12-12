@@ -585,9 +585,7 @@ void main() {
             .getSingle();
         expect(marker.read<String>('value_json'), '"done"');
 
-        final rebuilds = repos.rebuildAttempts;
-        await repos.ensureMigrated();
-        expect(repos.rebuildAttempts, rebuilds);
+        await _expectNoRebuildOnRelaunch(db, contraTaxonomy);
       },
     );
   });
@@ -686,9 +684,7 @@ void main() {
             .getSingle();
         expect(marker.read<String>('value_json'), '"done"');
 
-        final rebuilds = repos.rebuildAttempts;
-        await repos.ensureMigrated();
-        expect(repos.rebuildAttempts, rebuilds, reason: 'runs once');
+        await _expectNoRebuildOnRelaunch(db, contraTaxonomy);
       },
     );
   });
@@ -767,9 +763,7 @@ void main() {
             .getSingle();
         expect(marker.read<String>('value_json'), '"done"');
 
-        final rebuilds = repos.rebuildAttempts;
-        await repos.ensureMigrated();
-        expect(repos.rebuildAttempts, rebuilds, reason: 'runs once');
+        await _expectNoRebuildOnRelaunch(db, contraTaxonomy);
       },
     );
   });
@@ -850,9 +844,7 @@ void main() {
         contains(taxonomyV39CanonicalRebuildDoneKey),
       );
 
-      final rebuilds = repos.rebuildAttempts;
-      await repos.ensureMigrated();
-      expect(repos.rebuildAttempts, rebuilds, reason: 'runs once');
+      await _expectNoRebuildOnRelaunch(db, contraTaxonomy);
     });
   });
 
@@ -933,12 +925,7 @@ void main() {
         reason: 'the marker is written',
       );
 
-      // `ensureMigrated` runs once per repositories object, so the next
-      // launch is a fresh one over the same database: the marker, not the
-      // memo, must stop the rebuild.
-      final relaunched = _CountingRepositories(db, shippedTaxonomies.anyForm);
-      await relaunched.ensureMigrated();
-      expect(relaunched.rebuildAttempts, 0, reason: 'runs once');
+      await _expectNoRebuildOnRelaunch(db, shippedTaxonomies.anyForm);
     });
   });
 
@@ -996,9 +983,7 @@ void main() {
           contains(ecdTaxonomyCanonicalRebuildDoneKey),
         );
 
-        final rebuilds = repos.rebuildAttempts;
-        await repos.ensureMigrated();
-        expect(repos.rebuildAttempts, rebuilds, reason: 'runs once');
+        await _expectNoRebuildOnRelaunch(db, shippedTaxonomies.anyForm);
       },
     );
   });
@@ -1048,9 +1033,7 @@ void main() {
         contains(squareTaxonomyCanonicalRebuildDoneKey),
       );
 
-      final rebuilds = repos.rebuildAttempts;
-      await repos.ensureMigrated();
-      expect(repos.rebuildAttempts, rebuilds, reason: 'runs once');
+      await _expectNoRebuildOnRelaunch(db, shippedTaxonomies.anyForm);
     });
   });
 
@@ -2623,6 +2606,19 @@ class _FailingOnceRepositories extends CompendiumRepositories {
 }
 
 /// Counts [runDerivedRebuild] calls without interfering with the real rebuild.
+/// Asserts that the next launch over [db] runs no derived rebuild: a one-time
+/// sweep's marker, not [CompendiumRepositories.ensureMigrated]'s memo, must
+/// stop it. A second `ensureMigrated` on the same repositories object returns
+/// the memoized first run, so it could never show a sweep running twice.
+Future<void> _expectNoRebuildOnRelaunch(
+  CompendiumDatabase db,
+  Taxonomy taxonomy,
+) async {
+  final relaunched = _CountingRepositories(db, taxonomy);
+  await relaunched.ensureMigrated();
+  expect(relaunched.rebuildAttempts, 0, reason: 'runs once');
+}
+
 class _CountingRepositories extends CompendiumRepositories {
   _CountingRepositories(super.db, super.taxonomy);
 
