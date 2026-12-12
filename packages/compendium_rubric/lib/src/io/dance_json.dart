@@ -351,8 +351,35 @@ Operation _buildStar(_Params p) => Star(
   },
 );
 
-Operation _buildPetronella(_Params p) =>
-    Petronella(balance: p.boolOr(['balance'], true));
+Operation _buildPetronella(_Params p) {
+  // Taxonomy v41 gave the petronella the ECD petronella's shape: who turns,
+  // as a pair (`twoPerson`) or the ring, how many places and which way. Each
+  // is stored only while it differs from a plain petronella. [Petronella]
+  // dances the plain one, the whole ring one place to the right, so any
+  // other is deferred rather than compared at the wrong landing.
+  if (p.boolOr(['twoPerson'], false)) {
+    p._fail('twoPerson', 'a two-person petronella is deferred', deferred: true);
+  }
+  if (p.optionalString(['who']) case final who? when who != 'everyone') {
+    p._fail('who', 'a petronella by $who is deferred', deferred: true);
+  }
+  if (p.intOr(['places'], 1) != 1) {
+    p._fail(
+      'places',
+      'a petronella of more than one place is deferred',
+      deferred: true,
+    );
+  }
+  if (p.optionalString(['direction']) case final direction?
+      when direction != 'right') {
+    p._fail(
+      'direction',
+      'a petronella to the $direction is deferred',
+      deferred: true,
+    );
+  }
+  return Petronella(balance: p.boolOr(['balance'], true));
+}
 
 Operation _buildSwing(_Params p) => Swing(
   who: p.enumOr(['who'], WhoSet.fromWhoKey, WhoSet.partners),

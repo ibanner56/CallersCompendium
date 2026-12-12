@@ -230,8 +230,9 @@ void main() {
       expect(others.map((f) => f.move), ['balance', 'box_the_gnat']);
       expect(others.last.params.containsKey('balance'), isFalse);
 
-      // A move that cannot hold the pair: a petronella has no `who`, and a
-      // Rory O'More's takes no relationship.
+      // A move that cannot take the pair: a petronella's balance is the
+      // ring's (its `who`, contra v41, names who turns), and a Rory O'More's
+      // `who` takes no relationship.
       for (final (line, move) in [
         ('(8) Neighbor balance, petronella', 'petronella'),
         ("(8) Neighbor balance, Rory O'More", 'rory_o_more'),
@@ -239,6 +240,29 @@ void main() {
         final figures = await _ccFigures(line);
         expect(figures.map((f) => f.move), ['balance', move], reason: line);
         expect(figures.first.params['who'], 'neighbors', reason: line);
+        expect(figures.last.params.containsKey('who'), isFalse, reason: line);
+      }
+      // A ring balance stays apart from a petronella only some dancers turn.
+      final pair = await _ccFigures(
+        '(8) Ring balance, partner two-person petronella',
+      );
+      expect(pair.map((f) => f.move), ['balance_the_ring', 'petronella']);
+      expect(pair.last.params.containsKey('balance'), isFalse);
+      // Nor does a bare balance, which is the ring's too.
+      for (final line in [
+        '(8) Balance, partner two-person petronella',
+        '(8) Balance, ones petronella',
+      ]) {
+        final figures = await _ccFigures(line);
+        expect(figures.map((f) => f.move), [
+          'balance',
+          'petronella',
+        ], reason: line);
+        expect(
+          figures.last.params.containsKey('balance'),
+          isFalse,
+          reason: line,
+        );
       }
 
       final pullBy = await _ccFigures('(8) Partner R-hand balance, pull by');

@@ -25,6 +25,7 @@ import '../taxonomy/param_types.dart'
     show
         ParamVocab,
         balanceFormationParam,
+        petronellaTwoPersonParam,
         roryTwoPlacesParam,
         statedFormationText;
 
@@ -1909,14 +1910,18 @@ class CallersBoxAdapter implements SourceAdapter {
   ///    `Neighbor balance (RH)`, `Ones balance`) folds only into a move whose
   ///    effective `who` (explicit, else the taxonomy default) is the SAME set.
   ///    `Neighbor balance` / `Partner swing` stay two figures, and so does
-  ///    `Partner balance` / `Petronella` — petronella has no subject; its
-  ///    balance is the whole ring's.
+  ///    `Partner balance` / `Petronella` — a petronella's `who` (contra v41)
+  ///    defaults to everyone, whose balance is the whole ring's. `Partner
+  ///    balance` / `Partner two-person petronella turn` folds: the pair that
+  ///    turns is the pair that balanced.
   ///  * A bare `Balance` (the recognizer ASSUMED its subject —
   ///    [Figure.assumedSubject]) folds only into a ring or wave move, whose
   ///    render names no balancing subject. Folded into a swing it would render
   ///    `partners balance & swing`: a partner balance the source never stated.
   ///  * `Balance ring` / `Balance the ring` folds only into petronella, whose
-  ///    balance IS the ring's. Folded into a swing it would turn the whole
+  ///    balance IS the ring's, and only one the whole ring dances: a bare
+  ///    `Balance` and a ring balance stay their own figures before `Partner
+  ///    two-person petronella turn` or `Ones petronella turn` (contra v41). Folded into a swing it would turn the whole
   ///    ring's balance into the swing pair's.
   ///  * A custom balance line naming a WAVE (`Balance wave of four (NR,WL)`,
   ///    `Balance long wave (NR, women face in)`) folds only into a wave move.
@@ -1932,9 +1937,10 @@ class CallersBoxAdapter implements SourceAdapter {
   ///    shape (`Balance diamond`, taxonomy v41).
   static bool _balanceMatchesMove(Figure balance, Figure move) {
     final target = move.move;
-    final ringOrWave =
-        _ringBalanceMoves.contains(target) ||
-        _waveBalanceMoves.contains(target);
+    // A petronella is a ring move only while the whole ring turns (contra
+    // v41): one by a pair, or by some of the dancers, names its subject.
+    final ring = _ringBalanceMoves.contains(target) && _isRingPetronella(move);
+    final ringOrWave = ring || _waveBalanceMoves.contains(target);
     if (balance.move == 'balance') {
       // A balance in a shape (taxonomy v41, #2809) names a formation no
       // merged figure keeps, so it never folds.
@@ -1944,9 +1950,7 @@ class CallersBoxAdapter implements SourceAdapter {
       final moveWho = _effectiveWho(move);
       return balanceWho != null && moveWho != null && balanceWho == moveWho;
     }
-    if (balance.move == 'balance_the_ring') {
-      return _ringBalanceMoves.contains(target);
-    }
+    if (balance.move == 'balance_the_ring') return ring;
     if (!balance.isCustom) return false;
     final words = _figureWords(balance).map(_stripEdgePunctuation).toSet();
     if (words.contains('wave') || words.contains('waves')) {
@@ -1954,9 +1958,15 @@ class CallersBoxAdapter implements SourceAdapter {
     }
     // Fold only a formation we positively identify; an unknown one
     // (`Balance diamond`) stays its own figure.
-    if (words.contains('ring')) return _ringBalanceMoves.contains(target);
+    if (words.contains('ring')) return ring;
     return false;
   }
+
+  /// Whether [move] is a petronella the whole ring dances: no `who` but
+  /// everyone, and not two-person (contra v41).
+  static bool _isRingPetronella(Figure move) =>
+      _effectiveWho(move) == 'everyone' &&
+      move.params[petronellaTwoPersonParam] != true;
 
   /// Returns [move] with the preceding [balance] folded in, or `null` when
   /// [move] is not a mergeable target (leaving both as separate figures) or

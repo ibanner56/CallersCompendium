@@ -3310,6 +3310,85 @@ If the amended change needs that pass to re-run, it needs a marker of its own.
       contra corners` (the v40 template has no `{fraction}` slot), read from
       the v40 code, not run on a v40 build. A full one carries no key and
       reads as before.
+  - **Also in v41: the petronella's shape** (amending this unreleased
+    version): `petronella` takes the ECD petronella's (`ecd_petronella`)
+    `who`, `places` and `direction`, in contra terms, and a `twoPerson` flag
+    (`petronellaTwoPersonParam`).
+    - **The maintainer's request** (2026-12-12): `who`, `places` and
+      `direction` under "More options", defaulting to `everyone`, `1` and
+      `right`; `who` is contra's dancer-set picker (`ParamKind.dancerSet`),
+      not ECD's dancer list; the display line is `{who} {two-person}
+      petronella {N places} {to the direction}`, each part shown only while
+      it is not the default; and The Caller's Box's reverse, two-person and
+      multi-place petronellas read as petronellas.
+    - **The agent's calls:** two-person is a flag of its own (rejected:
+      reading it from `who`, since the corpus writes both `Women petronella
+      turn` and `Women two-person petronella turn`). Params are declared
+      `balance`, `beats`, `twoPerson`, `who`, `places`, `direction`, so the
+      editor's first three inline fields are the balance, the beats and
+      two-person, and the three the maintainer named sit behind "More
+      options" (rejected: `twoPerson` behind the disclosure as well, which
+      leaves `who` inline, since the first three always show). `places` is a
+      whole number, 1 to 10, as `circle.places` (rejected: a fraction, for
+      the corpus's `1 & 1/2 places` and `1/2 places`, which stay custom).
+      `direction` is a `choice` of `right` or `left`, like `circle.direction`,
+      so it has no param opposite (`param_opposites_test.dart`). Canonical
+      text is unchanged: `renderTemplate` stays `{move}` (rejected: adding
+      the params to it, which would put words such as "two-person" into
+      search text, as zig zag's places were kept out above).
+    - **Stored only while stated:** each of the four is dropped at a plain
+      petronella's value (`Taxonomy.neverStoresParamValue`, so
+      `dropUnstatedParams` and, for this move, `applyParamChange`), and
+      `entryParams` seeds none, so a plain petronella stores no new key and
+      a v40 peer meets one only on a petronella that states it. Settings ▸
+      Defaults offers none of them (`statedByOmission`), as a plain line
+      states each by leaving it out. The Advanced panel offers only the
+      values that are stored (`advancedFigureParamChoices`): `left` for
+      direction, and every dancer set but `everyone` for who; two-person is
+      its yes/no flag, where a figure without the key reads as no. It offers
+      no control for `places`, as for every places param.
+    - **Display:** the renderer's `petronella` base line is `{who}
+      {twoPerson} {move} {places} {direction}`: "ones two-person petronella
+      2 places to the left". The balance stays the leading "balance &". A
+      dialect wording of `petronella` saved before v41 has none of the new
+      slots, so in that dialect the line shows the move alone until the
+      wording is edited.
+    - **Reading text:** the shared line grammar (`_petronella`,
+      `figure_parser.dart`) reads a leading dancer set, `two-person`,
+      `reverse` or `to the left`, a whole `N places` (with `around (the)
+      ring`), and The Caller's Box's gloss `move CW one place around ring
+      while spinning CCW` when it matches the line; `imports.md` lists what
+      stays custom. Free-text entry reads the display line back. Measured on
+      every cb-dances figure line naming a petronella (2,856 occurrences of
+      96 distinct lines, no survey exclusions, read with `parseFigureLines`
+      and The Caller's Box front end, line by line, not through the whole
+      importer): custom fell from 241 to 67, and the 174 newly read each
+      state a new param (51 reverse petronellas, 35 `Partner two-person
+      petronella turn`, 11 of 2 places, and the rest); no line that read
+      before stopped reading.
+    - **Balance folds:** a petronella's balance is the ring's, so The
+      Caller's Box's Fold 1 folds a ring balance or a bare `Balance` only
+      into a petronella the whole ring dances (`who` everyone, not
+      two-person), and a pair's balance (`Partner balance`) only into a
+      petronella whose `who` is that pair. Caller's Companion's comma split
+      follows the same rule and never gives a petronella the balance's pair.
+      Both kept `Partner balance` / `Petronella` apart before v41 and still
+      do. A line that states a plain petronella's value (`1 place`, `to the
+      right`) reads as the plain petronella and stores no key.
+    - **Elsewhere:** ContraDB's petronella has none of the four, so its
+      imports never set them, and the Advanced-search translation treats a
+      plain petronella's values as exact (`_everyContraDbFigureHolds`) and
+      names any other in `ignored`. ECD migration still never re-reads a
+      petronella. The rubric compiler defers any petronella but the plain
+      one (`compendium_rubric`, `_buildPetronella`).
+    - Privacy: figure params inside the already-classified dance figures
+      column, so no registry entry is added.
+    - Migration: none, and no rebuild. **Older devices (v40)** do not know
+      the params: as for the other v41 params above, `validateFigure`
+      reports `unknown_param` on a petronella that states one, and its line
+      reads "petronella" (the v40 display has no slot for them); not checked
+      against a v40 build for this move. A plain petronella carries no key
+      and reads as before.
 
 ### ECD taxonomy versions
 

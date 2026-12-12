@@ -1523,13 +1523,121 @@ _Match? _petronella(List<String> w) {
   }
   // Optional leading "balance and" (petronella's balance flag defaults true).
   _consumePhrase(w, ['balance', 'and']);
+  // Contra v41: The Caller's Box's `Partner two-person petronella turn`,
+  // `Ones reverse petronella turn` and `Petronella turn 2 places around
+  // ring`, and the app's own display line, `ones two-person petronella 2
+  // places to the left`.
+  final twoPerson =
+      _consumePhrase(w, ['two-person']) || _consumePhrase(w, ['two', 'person']);
+  final who = _takeLeadingDancer(w);
+  final reverse = _consumePhrase(w, ['reverse']);
   if (!_consumePhrase(w, ['petronella'])) return null;
   // Optional trailing descriptor.
   _consumePhrase(w, ['turn']);
   _consumePhrase(w, ['spin']);
   _consumePhrase(w, ['twirl']);
+  final places = _takePetronellaPlaces(w);
+  if (places == 0) return null;
+  var direction = reverse ? 'left' : null;
+  final stated = _takePetronellaDirection(w);
+  if (stated != null) {
+    if (direction != null && direction != stated) return null;
+    direction = stated;
+  }
+  // TCB glosses a petronella's travel after a colon: `Reverse petronella
+  // turn: move CW one place around ring while spinning CCW`. A gloss that
+  // says what the line already does is dropped; one that disagrees with it,
+  // or names another shape (a square, a star), leaves the line custom.
+  if (!_takePetronellaGloss(w, direction ?? 'right', places ?? 1)) {
+    return null;
+  }
   _dropFiller(w);
-  return w.isEmpty ? const _Match('petronella') : null;
+  if (w.isNotEmpty) return null;
+  // A plain petronella's values are not stored (contra v41), so a line that
+  // states one (`1 place`, `to the right`) reads as the plain petronella.
+  return _Match('petronella', {
+    if (twoPerson) petronellaTwoPersonParam: true,
+    if (who != null && who != 'everyone') 'who': who,
+    if (places != null && places != 1) 'places': places,
+    if (direction != null && direction != 'right') 'direction': direction,
+  });
+}
+
+/// A petronella's whole-number travel, `N places` or `N place` with an
+/// optional `around (the) ring`, from 1 to 10; null when the line states
+/// none, and 0 when it states one the petronella cannot hold (a fraction,
+/// `1 & 1/2 places`, or more than 10), so the line stays custom.
+int? _takePetronellaPlaces(List<String> w) {
+  for (var i = 0; i + 1 < w.length; i++) {
+    if (w[i + 1] != 'places' && w[i + 1] != 'place') continue;
+    // A spelled-out count is the gloss's (`move CW one place`), read there.
+    if (!w[i].contains(_digit)) continue;
+    final n = int.tryParse(w[i]);
+    if (n == null || n < 1 || n > 10) return 0;
+    if (i > 0 && w[i - 1] == 'and') return 0;
+    w.removeRange(i, i + 2);
+    // Only straight after the count: a later `around ring` is the gloss's.
+    for (final ring in const [
+      ['around', 'the', 'ring'],
+      ['around', 'ring'],
+    ]) {
+      if (i + ring.length <= w.length &&
+          [for (var j = 0; j < ring.length; j++) w[i + j]].join(' ') ==
+              ring.join(' ')) {
+        w.removeRange(i, i + ring.length);
+        break;
+      }
+    }
+    return n;
+  }
+  return null;
+}
+
+/// Any digit, for [_takePetronellaPlaces].
+final RegExp _digit = RegExp(r'\d');
+
+/// `to the left` / `to the right` (or without `the`) in a petronella line.
+String? _takePetronellaDirection(List<String> w) {
+  for (final side in ParamVocab.sides) {
+    if (_consumePhrase(w, ['to', 'the', side]) ||
+        _consumePhrase(w, ['to', side])) {
+      return side;
+    }
+  }
+  return null;
+}
+
+/// Consumes TCB's gloss of a petronella in a ring, `move CW one place around
+/// ring while spinning CCW`, and returns whether the line may still be a
+/// petronella: true when there is no gloss, or when it moves the way
+/// [direction] does (right is counterclockwise around the ring, spinning
+/// clockwise) by [places]; false when it says otherwise.
+bool _takePetronellaGloss(List<String> w, String direction, int places) {
+  final at = w.indexOf('move');
+  if (at < 0) return true;
+  final travel = direction == 'right' ? 'ccw' : 'cw';
+  final spin = direction == 'right' ? 'cw' : 'ccw';
+  final count = places == 1 ? const ['one', '1'] : ['$places'];
+  final noun = places == 1 ? 'place' : 'places';
+  for (final n in count) {
+    for (final ring in const [
+      ['around', 'ring'],
+      ['around', 'the', 'ring'],
+    ]) {
+      final gloss = [
+        'move',
+        travel,
+        n,
+        noun,
+        ...ring,
+        'while',
+        'spinning',
+        spin,
+      ];
+      if (_consumePhrase(w, gloss)) return true;
+    }
+  }
+  return false;
 }
 
 /// Whether [w] is exactly a ring balance and then a spin to the right, in
