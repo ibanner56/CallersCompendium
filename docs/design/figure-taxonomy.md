@@ -3162,9 +3162,23 @@ instead, which the gate cannot see.
     On 12 December 2026 the maintainer chose to handle this as contra does
     when it adds a figure, and contra adds moves without a rebuild (v36). ECD
     v1 and square v1 did add a one-time rebuild marker for this case, because
-    every move in those taxonomies was new at once. Since then v2 has
-    gained a one-time rebuild for the double Mad Robin (below), which
-    re-indexes a spiral indexed on v1 as well.
+    every move in those taxonomies was new at once. Later the same day the
+    maintainer ruled that v2 rebuilds the index once for all its changes
+    (below), so a spiral a v1 build indexed is re-indexed when the device
+    updates.
+  - **A one-time rebuild for all of v2** (`ecdTaxonomyV2CanonicalRebuildDoneKey`,
+    listed in `oneTimeRepairMarkers`; added with #2862). A v1 build indexes
+    a v2 figure it receives (by sync, a backup or a share link) with v1's
+    wording: a spiral as its bare ID, a double Mad Robin as a plain one, a
+    double figure eight without its `crosses` and `casts`, a v2 destination
+    or a balance's `formation` without its words. Nothing re-indexes such a
+    figure after the device updates, so v2 runs one canonical/FTS rebuild of
+    the whole index, then writes the marker. No stored figure changes. The
+    maintainer ruled on 12 December 2026 that the rebuild covers every v2
+    change, not one in particular, as several contra bumps have had one
+    (v33, v34, v37, v38 and v39); the entries in v2 that say "no
+    rebuild" reason only about figures stored at v1, which keep their text.
+    A change added to v2 before it ships needs no marker of its own.
   - **Amended before release (2026-12-12): `figure_eight.crosses` and
     `figure_eight.casts`**
     ([#2863](https://github.com/ibanner56/CallersCompendium/issues/2863)):
@@ -3324,21 +3338,9 @@ instead, which the gate cannot see.
       diff and never stored, so nothing is migrated.
     - Migration: no stored figure changes. A Mad Robin stored before v2
       holds no `double` and reads as not double, the ECD standard; its
-      canonical text and snippet key are unchanged. But a build on v1
-      indexes a double Mad Robin it receives (by sync, a backup or a share
-      link) as a plain one, and nothing re-indexes it after that device
-      updates, so v2 owes a one-time canonical/FTS rebuild, guarded by
-      `ecdTaxonomyV2CanonicalRebuildDoneKey` and listed in
-      `oneTimeRepairMarkers`. It is named for v2, not the Mad Robin, so
-      every v2 change shares the one rebuild while v2 is unreleased. The
-      rebuild re-derives the whole index, so it also refreshes a figure a v1
-      build indexed with v1's wording although it holds another v2 value: a
-      spiral, a double figure eight's `crosses` and `casts`, a v2
-      destination, or a balance's `formation`. The entries above that say no
-      rebuild is owed reason about figures stored at v1, which they leave
-      unchanged. The maintainer chose the rebuild, named for
-      v2, on 12 December 2026, over documenting the stale index, approving
-      the author's recommendation in the session that wrote this.
+      canonical text and snippet key are unchanged. A double Mad Robin a v1
+      build indexed as a plain one is re-indexed by v2's one-time rebuild
+      (above), which this change added.
     - **Older devices (ECD v1, v0.11.0-beta to v0.11.2-beta).** A build on
       v1 keeps a `double` it receives, but its template does not show it, so
       a double Mad Robin reads there as a plain one. Its `validateFigure`

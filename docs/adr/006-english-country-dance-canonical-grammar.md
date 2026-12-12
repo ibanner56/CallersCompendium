@@ -71,9 +71,11 @@ taxonomy v2, which the spiral opened (below). The maintainer said on
 12 December 2026 to start it and approved the shape proposed in
 [#2862](https://github.com/ibanner56/CallersCompendium/issues/2862); the
 description of the pull request that closes #2862 records both. A device
-still on v1 indexes a double Mad Robin as a plain one, so v2 also brings a
-one-time rebuild of the search index, which the maintainer chose the same
-day ([figure-taxonomy.md](../design/figure-taxonomy.md#ecd-taxonomy-versions)).
+still on v1 indexes a v2 figure, such as a double Mad Robin, with v1's
+wording, so v2 also brings a one-time rebuild of the search index. The
+maintainer ruled the same day that it covers every v2 change, as several
+contra taxonomy bumps have had one
+([figure-taxonomy.md](../design/figure-taxonomy.md#ecd-taxonomy-versions)).
 
 ### What changed when spiral was added (12 December 2026)
 
