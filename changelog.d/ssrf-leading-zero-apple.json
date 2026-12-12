@@ -1,9 +1,0 @@
-{
-  "id": "ssrf-leading-zero-apple",
-  "user_visible": true,
-  "app": {
-    "fixed": [
-      "On Mac, iPhone and iPad, an import or calendar link whose address is a number with a leading zero, such as `0177.0.0.1`, is now refused like any other address on your own device or network, instead of being fetched."
-    ]
-  }
-}

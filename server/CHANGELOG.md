@@ -8,6 +8,8 @@ the app and of `compendium_core`; version headings below refer to
 
 ## [Unreleased]
 
+## [0.7.0] - 2026-12-11
+
 ### Changed
 
 - Gzip request bodies are read with `compendium_core`'s `strictGzipDecoder`,

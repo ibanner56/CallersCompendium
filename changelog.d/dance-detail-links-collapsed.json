@@ -1,9 +1,0 @@
-{
-  "id": "dance-detail-links-collapsed",
-  "user_visible": true,
-  "app": {
-    "changed": [
-      "On a dance's page, the **Links** section now starts folded away, so a long list of videos and sources no longer pushes the sections below it down. The folded heading says how many links it holds, such as **Links (3)**; select it to open the section."
-    ]
-  }
-}
