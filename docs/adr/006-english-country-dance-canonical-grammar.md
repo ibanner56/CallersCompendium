@@ -1581,9 +1581,11 @@ shape from the start, so that re-reading a contra-imported English dance
    Since ECD taxonomy v2, ECD's `cast` also takes the v2 destinations and
    their `destinationOf` and `destinationText`, which contra's `cast` does
    not. Every contra value is still an ECD one, so the re-read stays one to
-   one. Taking them is this document's call, made on 12 December 2026 and
-   not yet put to the maintainer; the alternative, a cast without them,
-   would leave "cast into a line of four" unread.
+   one. This document proposed taking them on 12 December 2026, and the
+   maintainer accepted it the same day, after
+   [#2860](https://github.com/ibanner56/CallersCompendium/issues/2860) merged.
+   The alternative, a cast without them, would leave "cast into a line of
+   four" unread.
 5. **Hand cast** is a `gate`. The maintainer's reason: The Caller's Box
    glossary calls a hand cast "a cast off figure done with hands… very
    similar to a gate", and its Gate entry says the reverse. As in contra,
