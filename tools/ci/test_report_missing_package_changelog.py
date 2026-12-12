@@ -200,7 +200,7 @@ def main() -> int:
     # ---- the other packages: rubric and server -------------------------------
 
     for audience, path in (("rubric", RUBRIC_FILE), ("rubric", RUBRIC_BIN), ("server", SERVER_FILE), ("server", SERVER_BIN)):
-        res, _ = scenario(f"{audience} change under {path.rsplit('/', 2)[-2]}/, no fragment", lambda r, p=path: r.write(p, "// v2\n"))
+        res, _ = scenario(f"{audience} change to {path}, no fragment", lambda r, p=path: r.write(p, "// v2\n"))
         check(f"advises for {audience}", advises_for(res, audience), res.stdout)
         check("names the file", path in res.stdout, res.stdout)
         check("titles the notice by package", f"title={audience.capitalize()} changelog advisory" in res.stdout, res.stdout)
@@ -221,14 +221,14 @@ def main() -> int:
         res, _ = scenario(f"{audience} change with a {audience} record", recorded)
         check("silent", res.stdout == "", res.stdout)
 
-    def three_packages_one_record(r: Repo) -> None:
+    def three_packages_two_records(r: Repo) -> None:
         r.write(CORE_FILE, "// v2\n")
         r.write(RUBRIC_FILE, "// v2\n")
         r.write(SERVER_FILE, "// v2\n")
         r.write("changelog.d/1-x.json", fragment(core={"fixed": ["x"]}))
         r.write("changelog.d/2-y.json", fragment(server={"fixed": ["z"]}).replace('"1-x"', '"2-y"'))
 
-    res, _ = scenario("core, rubric and server changed; core and server recorded in two fragments", three_packages_one_record)
+    res, _ = scenario("core, rubric and server changed; core and server recorded in two fragments", three_packages_two_records)
     check("advises for rubric only", advises_for(res, "rubric") and not advises_for(res, "core") and not advises_for(res, "server"), res.stdout)
     check("one advisory", res.stdout.count(ADVISORY) == 1, res.stdout)
 
@@ -368,7 +368,10 @@ def main() -> int:
     )
     root = HERE.parent.parent
     for audience, folders in report.SOURCES.items():
-        package = next(p for p in compiler.PACKAGES if p.audience == audience)
+        package = next((p for p in compiler.PACKAGES if p.audience == audience), None)
+        check(f"{audience} is a compiled package", package is not None)
+        if package is None:
+            continue
         for folder in folders:
             check(f"{folder} exists in this repo", (root / folder).is_dir())
             check(f"{folder} is inside {audience}'s package", folder.startswith(f"{package.changelog.parent.as_posix()}/"), folder)
