@@ -56,7 +56,7 @@ searchKeywords: [allemande, almond]
   Settings defaults surfaces, including decoding a stored compound's figures,
   still use contra's taxonomy directly, until they gain a form of their own.
 - **English Country Dance has its own taxonomy** (`ecdTaxonomy`,
-  `ecd_taxonomy.dart`): the 52 movements of ADR-006 §7, each stored under an
+  `ecd_taxonomy.dart`): the 53 movements of ADR-006 §7, each stored under an
   `ecd_` ID, and two aliases (`ecd_swat_the_flea`, and `ecd_hand_cast`,
   which is listed as a move of its own). Its `who` is a
   [`dancerList`](#parameter-types), and every value a source can leave out
@@ -2796,6 +2796,30 @@ instead, which the gate cannot see.
     of `ecd_gate` that pins nothing, with `listedAsMove`, as contra's
     `hand_cast` is. v1 had not shipped in a release tag, so it was amended in
     place rather than bumped (CONTRIBUTING.md "Versioned formats").
+- v2: adds `ecd_spiral` (#2874; ADR-006 §7.5, §9.7): the set travelling
+    single file round a ring while winding in towards the centre or out of
+    it. Params: `who`, `inOut` (`in`, `out` or `unspecified`), `direction`
+    (`clockwise`, `counterclockwise` or `unspecified`), `travel` (turns
+    round, the `rotation` kind), `destination` and `beats` (8). Display:
+    "ones spiral in clockwise 1½, to original places"; an unstated value is
+    left out. Adding spiral with direction, travel and in or out is the
+    maintainer's ruling of 11 December 2026. The parameter names and values
+    are the issue's proposal, which the maintainer approved on 12 December
+    2026 (recorded in the pull request for #2874). The display follows the
+    proposal in ECD notation, and the 8 beats, as for `orbit`, are the
+    implementer's call. The line reader reads `spiral`, and `spiral`,
+    `spiralling` or `spiraling` followed by `in` or `out`, and reads the
+    display back. A fall back after it is a figure of its own, and like a
+    circle it never takes an earlier step's subject. Purely
+    additive, as contra's v36 was: no stored figure changes, so no
+    migration and no rebuild. **Older devices (v1)** show a synced
+    `ecd_spiral` as an unknown move, its bare ID, and keep it as it is
+    (ADR-006 §5.1). Like an unknown contra move, its search text stays that
+    ID once the device updates, until something else rebuilds the index.
+    On 12 December 2026 the maintainer chose to handle this as contra does
+    when it adds a figure, and contra adds moves without a rebuild (v36). ECD
+    v1 and square v1 did add a one-time rebuild marker for this case, because
+    every move in those taxonomies was new at once.
 
 ### Square taxonomy versions
 
