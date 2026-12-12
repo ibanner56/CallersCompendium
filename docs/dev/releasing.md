@@ -234,9 +234,10 @@ and produces no Android artifact.
    longer accepted means older clients that still send it get `422` from this
    server. Say whichever applies.
 
-   These triggers cover fields and keys only. A core change to how the server
-   decodes or validates (the manifest codec, the body-validation walk, record
-   kinds) is not caught here; its PR must carry a `server` entry.
+   These triggers cover the record kinds, fields and keys the server admits.
+   A core change to how the server decodes or validates (the manifest codec,
+   the body-validation walk) is not caught here; its PR must carry a `server`
+   entry.
 
    For each package, if no fragment has its audience object, do not touch that
    package's pubspec or CHANGELOG; the compiler fails a package pubspec version
