@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """Version-history gate: a version bump must append its entry to the design doc.
 
-Five constants each carry an append-only per-version log in a design doc:
-``contraTaxonomyVersion``, ``ecdTaxonomyVersion`` and ``squareTaxonomyVersion`` in
-``docs/design/figure-taxonomy.md``, ``kCompendiumSchemaVersion`` in
+Six constants each carry an append-only per-version log in a design doc:
+``contraTaxonomyVersion``, ``ecdTaxonomyVersion``, ``squareTaxonomyVersion`` and
+``danceLinkVersion`` in ``docs/design/figure-taxonomy.md``, ``kCompendiumSchemaVersion`` in
 ``docs/design/storage.md``, and ``syncWireVersion`` in
 ``docs/design/sync-spec.md``. The taxonomy and schema logs used to live as doc
 comments on the declarations themselves, where they had grown to 40.7 KiB and
@@ -74,12 +74,19 @@ SQUARE_SOURCE = "packages/compendium_core/lib/src/taxonomy/square_taxonomy.dart"
 # for the reason ECD's is.
 SQUARE_HEADING = "### Square taxonomy versions"
 
+DANCE_LINK_SOURCE = "app/lib/src/export/dance_code.dart"
+# The dance link log is a ``###`` under ``## Dance links and taxonomy bumps``,
+# keyed on its own heading for the reason ECD's is: the square log sits just
+# before it, and a square bullet must not satisfy a dance link bump.
+DANCE_LINK_HEADING = "### Dance link versions"
+
 LEDGERS = (
     Ledger("contraTaxonomyVersion", TAXONOMY_SOURCE, TAXONOMY_DOC, TAXONOMY_HEADING),
     Ledger("kCompendiumSchemaVersion", SCHEMA_SOURCE, SCHEMA_DOC, SCHEMA_HEADING),
     Ledger("syncWireVersion", WIRE_SOURCE, WIRE_DOC, WIRE_HEADING),
     Ledger("ecdTaxonomyVersion", ECD_SOURCE, TAXONOMY_DOC, ECD_HEADING),
     Ledger("squareTaxonomyVersion", SQUARE_SOURCE, TAXONOMY_DOC, SQUARE_HEADING),
+    Ledger("danceLinkVersion", DANCE_LINK_SOURCE, TAXONOMY_DOC, DANCE_LINK_HEADING),
 )
 
 

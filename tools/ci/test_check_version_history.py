@@ -36,6 +36,7 @@ WIRE_SOURCE = "packages/compendium_core/lib/src/sync/sync_codec.dart"
 WIRE_DOC = "docs/design/sync-spec.md"
 ECD_SOURCE = "packages/compendium_core/lib/src/taxonomy/ecd_taxonomy.dart"
 SQUARE_SOURCE = "packages/compendium_core/lib/src/taxonomy/square_taxonomy.dart"
+DANCE_LINK_SOURCE = "app/lib/src/export/dance_code.dart"
 
 FAILURES: list[str] = []
 
@@ -68,19 +69,27 @@ def square_source(version: int) -> str:
     return f"const int squareTaxonomyVersion = {version};\n"
 
 
+def dance_link_source(version: int) -> str:
+    return f"const int danceLinkVersion = {version};\n"
+
+
 def taxonomy_doc(
     *entries: str,
     ecd: tuple[str, ...] = ("v1: registry.",),
     square: tuple[str, ...] = ("v1: core calls.",),
+    links: tuple[str, ...] = ("v1: Base64.", "v2: digits."),
 ) -> str:
-    """The real figure-taxonomy.md shape: the ECD and square logs are ``###``s inside contra's ``##``."""
+    """The real figure-taxonomy.md shape: the ECD and square logs are ``###``s inside
+    contra's ``##``, and the dance link log is a ``###`` under a ``##`` of its own."""
     body = "\n".join(f"- {e}" for e in entries)
     ecd_body = "\n".join(f"- {e}" for e in ecd)
     square_body = "\n".join(f"- {e}" for e in square)
+    links_body = "\n".join(f"- {e}" for e in links)
     return (
         f"# Figure taxonomy\n\n## Taxonomy version history\n\n{body}\n\n"
         f"### ECD taxonomy versions\n\n{ecd_body}\n\n"
-        f"### Square taxonomy versions\n\n{square_body}\n\n## Next\n"
+        f"### Square taxonomy versions\n\n{square_body}\n\n"
+        f"## Dance links and taxonomy bumps\n\n### Dance link versions\n\n{links_body}\n\n## Next\n"
     )
 
 
@@ -135,7 +144,7 @@ class Repo:
 
 
 def seed(repo: Repo) -> None:
-    """A base at contra v28, schema v25, wire v1, ECD v1 and squares v1, all properly logged."""
+    """A base at contra v28, schema v25, wire v1, ECD v1, squares v1 and dance links v2, all properly logged."""
     repo.write(TAXONOMY_SOURCE, taxonomy_source(28))
     repo.write(SCHEMA_SOURCE, schema_source(25))
     repo.write(TAXONOMY_DOC, taxonomy_doc("v27 (#749): grip params.", "v28 (#976): chain hand."))
@@ -147,6 +156,7 @@ def seed(repo: Repo) -> None:
     repo.write(WIRE_DOC, wire_doc("v1: the envelope."))
     repo.write(ECD_SOURCE, ecd_source(1))
     repo.write(SQUARE_SOURCE, square_source(1))
+    repo.write(DANCE_LINK_SOURCE, dance_link_source(2))
     repo.commit("base")
 
 
@@ -295,6 +305,39 @@ def main() -> int:
                 "v27 (#749): grip params.",
                 "v28 (#976): chain hand.",
                 square=("v1: core calls.", "v2: borrowed calls."),
+            ),
+        )
+        repo.commit("bump and log")
+        res = repo.run("HEAD~1")
+        check("exits 0", res.returncode == 0, res.stdout + res.stderr)
+
+    @case("dance link bump logged only as a square entry")
+    def _(repo: Repo) -> None:
+        # The square log sits just before the dance link log, so a square ``- v3`` must not count.
+        repo.write(DANCE_LINK_SOURCE, dance_link_source(3))
+        repo.write(
+            TAXONOMY_DOC,
+            taxonomy_doc(
+                "v27 (#749): grip params.",
+                "v28 (#976): chain hand.",
+                square=("v1: core calls.", "v3: not the links'."),
+            ),
+        )
+        repo.commit("bump links, log under square")
+        res = repo.run("HEAD~1")
+        check("exits 1", res.returncode == 1, f"exit={res.returncode}")
+        check("names the links' v3", "danceLinkVersion changed (2 -> 3)" in res.stdout, res.stdout)
+        check("names the dance link heading", "'### Dance link versions'" in res.stdout, res.stdout)
+
+    @case("dance link bump with its entry under the dance link heading")
+    def _(repo: Repo) -> None:
+        repo.write(DANCE_LINK_SOURCE, dance_link_source(3))
+        repo.write(
+            TAXONOMY_DOC,
+            taxonomy_doc(
+                "v27 (#749): grip params.",
+                "v28 (#976): chain hand.",
+                links=("v1: Base64.", "v2: digits.", "v3: per-form dictionaries."),
             ),
         )
         repo.commit("bump and log")

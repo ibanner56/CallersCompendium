@@ -541,7 +541,7 @@ jobs:
         run: python3 tools/ci/check_version_history.py "$BASE_SHA"
       # Same base ref again, for the opposite mistake: a PR that bumps a
       # versioned format when main already carries an unreleased vNext should
-      # have amended it. It watches the same five constants as the step above
+      # have amended it. It watches the same six constants as the step above
       # (CONTRIBUTING.md's versioned-formats table). Compares the latest release
       # tag, base and head, so it needs the tags this checkout's fetch-depth: 0
       # brings. See tools/ci/check_version_bump_policy.py.

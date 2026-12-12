@@ -3523,6 +3523,31 @@ are the proposing session's, not the maintainer's.
   #2875) have landed. One idea for a v3 then, not measured: a dictionary per
   dance form, so that no form's vocabulary crowds out another's.
 
+### Dance link versions
+
+`danceLinkVersion`, declared in
+[`dance_code.dart`](../../app/lib/src/export/dance_code.dart), is the number
+after `ccdance://` in every dance link the app writes. Unlike the taxonomy
+versions, the app reads it: a build refuses a link whose version is later than
+its own and asks the user to update the app, and keeps reading every earlier
+version. A bump is therefore a new link format that no earlier build can read.
+
+**Every bump appends an entry here, in the same PR.**
+`tools/ci/check_version_history.py` fails a PR that moves the constant without
+a `- vN` entry under this heading; an entry in any other log does not count. A
+change to a version that has not shipped yet amends that version's entry
+instead, which the gate cannot see, and `tools/ci/check_version_bump_policy.py`
+fails a second bump before a release (CONTRIBUTING.md, "Versioned formats").
+
+- v1 (#2378, first released in 0.11.0): `ccdance://1/`, then the share bundle
+    compressed with raw DEFLATE and Base64url-encoded without padding. Still
+    read, never written since v2.
+- v2 (#2781, first released in 0.11.2): `ccdance://2/`, then decimal digits:
+    the bundle compressed by zlib against the frozen preset dictionary
+    (`dance_link_dictionary.dart`, above), the stream's fixed six-byte header
+    left out and its Adler-32 checksum kept, each seven bytes written as
+    seventeen digits for the QR code's numeric mode.
+
 ## Open questions (to resolve during implementation, with user input)
 
 1. Exact positional definition of role1/role2 across formations (esp. Becket).
