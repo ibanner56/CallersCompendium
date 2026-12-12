@@ -218,6 +218,7 @@ export 'src/storage/database.dart'
         ecdTaxonomyCanonicalRebuildDoneKey,
         squareTaxonomyCanonicalRebuildDoneKey,
         callersBoxRollAwayRoleRepairDoneKey,
+        rollAwayPreV41HalfSashayRepairDoneKey,
         shareableTextNormalisationScopeKey,
         normalisationDerivedIndexRepairDoneKey,
         customFieldIndexRepairDoneKey,

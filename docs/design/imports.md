@@ -3137,6 +3137,20 @@ has to be judged in its own context.
   re-reads them, so re-importing the same dance can differ from the stored
   copy. An import-gap custom that **Re-check unrecognized figures** re-reads gets
   the new reading. `rollaway` and `w/ half sashay` read too.
+  **Roll away that stays put, and its direction (#2736, maintainer
+  decisions; taxonomy v41):** the Caller's Box `(W roll R, M stay put)` and
+  its three siblings (`M roll R, W stay put`, and both with `L`) read as
+  `halfSashay: false` with the role that stays put as `who`, alongside the
+  #1192 note; a `side-step`/`step aside` clause reads as before and stores no
+  flag, so the roll away keeps the default half sashay. The Caller's Box is
+  the one source read for the flag. ContraDB never yields `false`: the
+  adapter drops a `half_sashay` of false (ContraDB defaults it to false and
+  rarely sets it), and the dialect reads "with a half sashay" as the flag
+  instead of a note. The shared reader takes a trailing `across`, `along` or
+  `diagonally [across]` as `where` (it used to discard them), and the
+  display's `, <who> stay put` clause as `halfSashay: false`; a stayer that is
+  not the line's roller, or a line that also says "half sashay", is not read
+  that way.
   **Box circulate balance from beats (#1975, maintainer decision):** a box
   circulate that is a whole line gets `balance: true` in 8 beats and `balance:
   false` in 4 (explicitly, because the renderer shows a box circulate's

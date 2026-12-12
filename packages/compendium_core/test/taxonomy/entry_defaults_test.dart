@@ -38,7 +38,9 @@ void main() {
         {...effective, ...overrides}
           ..remove(fractionAmountParam) // seeded only with `other` (#2120)
           ..remove(figure8DoubleParam) // stored only while true
-          ..remove(roryTwoPlacesParam), // stored only while stated (v40)
+          ..remove(roryTwoPlacesParam) // stored only while stated (v40)
+          // A roll away's where, stored only while stated (v41, #2736).
+          ..removeWhere((k, _) => id == 'roll_away' && k == 'where'),
         reason:
             '$id: entry params should be its defaults plus '
             '${overrides.isEmpty ? 'nothing' : overrides}',
