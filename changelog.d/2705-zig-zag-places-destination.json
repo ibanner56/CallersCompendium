@@ -10,5 +10,10 @@
     "added": [
       "Taxonomy v41: `zig_zag.places` (1–5, default 1) and `zig_zag.destination` (dancer set, default unspecified), shown on screen but not in canonical text. `ParamSpec.maxPlaces` lets a places param set a maximum below 10."
     ]
+  },
+  "rubric": {
+    "changed": [
+      "`zig_zag` follows core's taxonomy v41: a weave of more than one place is deferred rather than compiled as a one-place weave, and a one-place weave whose `destination` is the next neighbours, third or fourth neighbours is read as the progression to them, as the note \"R;L to N2\" was before v41. A weave's `destination` no longer counts as a figure danced with those neighbours."
+    ]
   }
 }

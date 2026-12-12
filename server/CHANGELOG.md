@@ -1,3 +1,4 @@
+<!-- release-managed-by: tools/release/compile_changelog_fragments.py -->
 # Changelog
 
 All notable changes to the Athenaeum server are documented in this file.
@@ -5,6 +6,12 @@ All notable changes to the Athenaeum server are documented in this file.
 The server package has its own version history. Its releases are independent of
 the app and of `compendium_core`; version headings below refer to
 `server/pubspec.yaml`.
+
+This file is compiled at release time from the `server` entries of
+`changelog.d/*.json` fragments: do not edit it by hand, and leave the
+Unreleased section empty. See [`changelog.d/README.md`](../changelog.d/README.md).
+The server bumps only when pending fragments carry `server` entries. Sections
+from `## [0.7.0]` down were written by hand before the fragments took over.
 
 ## [Unreleased]
 

@@ -525,7 +525,7 @@ def test_docs_bundle_and_changelog_gates_run_on_markdown_only_diffs() -> None:
     )
     expect(
         # The core version bump is checked against the core changelog and the
-        # pending fragments (check_core_version_recorded), so a PR that changes
+        # pending fragments (check_package_versions_recorded), so a PR that changes
         # only this file has to start the changelog gate. It is not Markdown, so
         # it also runs the ordinary suites a pubspec change always has.
         "core package pubspec.yaml starts the changelog gate",
@@ -536,6 +536,33 @@ def test_docs_bundle_and_changelog_gates_run_on_markdown_only_diffs() -> None:
         app_tests_changed=True,
         server_tests_changed=True,
         builds_changed=True,
+        changelog_changed=True,
+    )
+    # The rubric and server CHANGELOGs are compiled from fragments too, and
+    # each package's version bump is checked against its own changelog, so
+    # their CHANGELOGs and pubspecs start the gate as core's do.
+    expect(
+        "rubric package CHANGELOG.md alone",
+        (b"packages/compendium_rubric/CHANGELOG.md",),
+        changelog_changed=True,
+    )
+    expect(
+        "rubric package pubspec.yaml starts the changelog gate",
+        (b"packages/compendium_rubric/pubspec.yaml",),
+        validation_changed=True,
+        rubric_tests_changed=True,
+        changelog_changed=True,
+    )
+    expect(
+        "server CHANGELOG.md alone",
+        (b"server/CHANGELOG.md",),
+        changelog_changed=True,
+    )
+    expect(
+        "server pubspec.yaml starts the changelog gate",
+        (b"server/pubspec.yaml",),
+        validation_changed=True,
+        server_tests_changed=True,
         changelog_changed=True,
     )
     expect(
@@ -562,7 +589,44 @@ def test_docs_bundle_and_changelog_gates_run_on_markdown_only_diffs() -> None:
     )
 
 
+def test_changelog_paths_cover_every_compiled_package() -> None:
+    """Every package the fragment compiler writes starts the changelog gate.
+
+    The compiler's ``PACKAGES`` table, ``CHANGELOG_EXACT_PATHS`` and the two
+    ``paths:`` filters in changelog-structure.yml are written out separately; a
+    package added to the table alone would have its version bump checked by
+    nothing on the PR that makes it.
+    """
+    print("changelog gate paths cover every compiled package:")
+    root = Path(__file__).resolve().parents[2]
+    sys.path.insert(0, str(root / "tools" / "release"))
+    import classify_changes  # noqa: E402
+    import compile_changelog_fragments  # noqa: E402
+
+    required = {"app/CHANGELOG.md"}
+    for package in compile_changelog_fragments.PACKAGES:
+        required |= {str(package.changelog), str(package.pubspec)}
+    exact = {path.decode() for path in classify_changes.CHANGELOG_EXACT_PATHS}
+    workflow = (root / ".github/workflows/changelog-structure.yml").read_text(encoding="utf-8")
+    blocks = re.findall(r"^    paths:\n((?:      - '[^']+'\n)+)", workflow, re.MULTILINE)
+    lists = [set(re.findall(r"- '([^']+)'", block)) for block in blocks]
+    for name, paths in (
+        ("CHANGELOG_EXACT_PATHS", exact),
+        ("changelog-structure.yml push paths", lists[0] if len(lists) > 0 else set()),
+        ("changelog-structure.yml pull_request paths", lists[1] if len(lists) > 1 else set()),
+    ):
+        missing = sorted(required - paths)
+        if missing:
+            FAILURES.append(f"{name} lacks {missing}")
+            print(f"  FAIL {name} lacks {missing}")
+        else:
+            print(f"  ok   {name}")
+    if len(lists) != 2:
+        FAILURES.append(f"expected 2 paths: blocks in changelog-structure.yml, found {len(lists)}")
+
+
 def main() -> int:
+    test_changelog_paths_cover_every_compiled_package()
     test_changed_paths_falls_back_to_the_whole_pull_request()
     test_ordinary_markdown_only_skips_everything()
     test_generated_classification_doc_forces_core_tests()

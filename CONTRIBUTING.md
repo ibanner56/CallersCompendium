@@ -391,8 +391,10 @@ of them is a bug — say which in your PR.
 ### Changelog
 
 `app/CHANGELOG.md` records what changed from the user's seat, not from the
-developer's. It and `packages/compendium_core/CHANGELOG.md` are release-managed
-historical records: normal PRs must not edit either file. Instead, add one
+developer's. It and the CHANGELOGs of the three versioned packages —
+`packages/compendium_core/CHANGELOG.md`, `packages/compendium_rubric/CHANGELOG.md`
+and `server/CHANGELOG.md` — are release-managed historical records: normal PRs
+must not edit any of them. Instead, add one
 uniquely named JSON fragment under [`changelog.d/`](changelog.d/), then run:
 
 ```sh
@@ -401,10 +403,11 @@ python3 tools/release/compile_changelog_fragments.py --check
 
 Use the fragment's `app` entry for user-facing prose in second person —
 "You can now…", "X no longer…" — in `added`, `changed`, `fixed`, `removed`, or
-`data_migrations`. Use `core` for the Compendium Core package version record.
-A fragment must declare `user_visible`; a core change visible to app users
-needs both entries, while an internal core-only change uses `false` and may
-have only `core`. See
+`data_migrations`. Use `core`, `rubric` and `server` for the version records of
+`compendium_core`, `compendium_rubric` and the Athenaeum server.
+A fragment must declare `user_visible`; a package change visible to app users
+needs both its package entry and an `app` entry, while an internal
+package-only change uses `false` and may have only package entries. See
 [`changelog.d/README.md`](changelog.d/README.md) for the exact schema and
 filename rules.
 

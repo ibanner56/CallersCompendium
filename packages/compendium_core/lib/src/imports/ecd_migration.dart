@@ -17,6 +17,7 @@ import '../model/formation.dart';
 import '../model/phrase_structure.dart';
 import '../taxonomy/contra_taxonomy.dart';
 import '../taxonomy/ecd_taxonomy.dart';
+import '../taxonomy/figure_counterparts.dart';
 import '../taxonomy/taxonomy_registry.dart';
 import '../validation/validation.dart';
 import 'ecd_figure_parser.dart';
@@ -147,10 +148,14 @@ EcdMigration migrateEcdDance({
 
 final FigureRenderer _contraWords = FigureRenderer(contraTaxonomy);
 
-/// Contra moves never re-read from their wording: the ones [_twins] leaves
-/// out because their `who` names another group in ECD, form short waves,
-/// whose center and sides the reading would lose, and a petronella, whose
-/// contra display hides whether it includes the balance.
+Map<String, FigureTwin> get _twins => contraToEcdTwins.twins;
+
+Map<String, Object> get _noOpValues => contraToEcdTwins.noOpValues;
+
+/// Contra moves never re-read from their wording: the ones
+/// [contraToEcdTwins] leaves out because their `who` names another group in
+/// ECD, form short waves, whose center and sides the reading would lose, and
+/// a petronella, whose contra display hides whether it includes the balance.
 const Set<String> _unlikeInEcd = {
   'hey',
   'poussette',
@@ -372,214 +377,18 @@ bool _allEcd(Figure figure) => figure.isContainer
     ? figure.subFigures.every(_allEcd)
     : !figure.isCustom && ecdTaxonomy.resolve(figure.move) != null;
 
-/// One contra move's ECD twin: the twin's id, the contra params carried
-/// across unchanged, and values the contra move's name itself states.
-class _Twin {
-  const _Twin(this.id, this.carried, {this.stated = const {}, this.fill});
-  final String id;
-  final Set<String> carried;
-
-  /// Values the contra move's name states, stored on the twin whatever the
-  /// contra figure stores (`see saw` is a left-shoulder back to back).
-  final Map<String, Object> stated;
-
-  /// Values the contra move means when the contra figure leaves them
-  /// unstated, stored then only (`forward and back` goes back; a roll away
-  /// is a half sashay).
-  final Map<String, Object>? fill;
-}
-
-const _who = {'who'};
-
-/// The contra moves with an ECD twin of the same meaning, and which of their
-/// params carry across (ADR-006 §12.1 F5). A move not listed here is left as
-/// it is: a contra hey, poussette, mad robin, circular hey or form long waves,
-/// whose `who` names a different group in each form (the pair that pushes,
-/// steps in front, passes first or faces in, against ECD's subject), a
-/// petronella, which in contra includes a balance, and form short waves,
-/// whose center and sides dancers the ECD short wave does not show.
-const Map<String, _Twin> _twins = {
-  'circle': _Twin('ecd_circle', {'direction', 'places', 'singleFile', 'beats'}),
-  'star': _Twin('ecd_star', {'hand', 'places', 'beats'}),
-  'allemande': _Twin('ecd_hand_turn', {..._who, 'hand', 'travel', 'beats'}),
-  'two_hand_turn': _Twin('ecd_two_hand_turn', {..._who, 'travel', 'beats'}),
-  'do_si_do': _Twin('ecd_back_to_back', {
-    ..._who,
-    'shoulder',
-    'travel',
-    'beats',
-  }),
-  'see_saw': _Twin(
-    'ecd_back_to_back',
-    {..._who, 'travel', 'beats'},
-    stated: {'shoulder': 'left'},
-  ),
-  'shoulder_round': _Twin('ecd_shoulder_round', {
-    ..._who,
-    'shoulder',
-    'travel',
-    'beats',
-  }),
-  'swing': _Twin('ecd_swing', {..._who, 'endFacing', 'beats'}),
-  'chain': _Twin('ecd_chain', {..._who, 'hand', 'where', 'beats'}),
-  'dolphin_hey': _Twin('ecd_dolphin_hey', {
-    ..._who,
-    'whom',
-    'shoulder',
-    'beats',
-  }),
-  'hey_for_three': _Twin('ecd_hey_for_three', {
-    ..._who,
-    'whom',
-    'shoulder',
-    'beats',
-  }),
-  // A balance's shape (taxonomy v41, ECD v2, #2809) carries when ECD names
-  // it too (a ring, a diamond, custom words); a star, facing star, cloverleaf
-  // or long lines fails ECD's validation, and the figure stays as it is.
-  'balance': _Twin('ecd_balance', {
-    ..._who,
-    'hand',
-    'formation',
-    'formationText',
-    'beats',
-  }),
-  'balance_the_ring': _Twin('ecd_balance_ring', {'beats'}),
-  'box_the_gnat': _Twin('ecd_box_the_gnat', {
-    ..._who,
-    'hand',
-    'balance',
-    'beats',
-  }),
-  'swat_the_flea': _Twin('ecd_swat_the_flea', {
-    ..._who,
-    'hand',
-    'balance',
-    'beats',
-  }),
-  'forward_and_back': _Twin(
-    'ecd_forward_and_back',
-    {'formation', 'goBack', 'beats'},
-    fill: {'goBack': true, 'distance': 'double'},
-  ),
-  'long_lines': _Twin(
-    'ecd_forward_and_back',
-    {'goBack', 'beats'},
-    fill: {'goBack': true, 'distance': 'double'},
-  ),
-  'pass_through': _Twin('ecd_pass_through', {
-    ..._who,
-    'where',
-    'shoulder',
-    'beats',
-  }),
-  'right_left_through': _Twin('ecd_right_left_through', {'where', 'beats'}),
-  // Since taxonomy v41 (#2736) a contra roll away is a half sashay unless it
-  // says otherwise, while ECD's flag defaults to no, so the twin is told. A
-  // contra roll away without one (the guiding dancer stays put) is a figure
-  // ECD's `halfSashay: false` does not describe, and a `diagonally` is no
-  // ECD `where`: [ecdTwinOfContraMove] declines both, and they stay contra.
-  'roll_away': _Twin(
-    'ecd_rollaway',
-    {..._who, 'whom', 'where', 'halfSashay', 'beats'},
-    fill: {'halfSashay': true},
-  ),
-  'orbit': _Twin('ecd_orbit', {..._who, 'direction', 'travel', 'beats'}),
-  'gate': _Twin('ecd_gate', {
-    ..._who,
-    'whom',
-    'pair',
-    'direction',
-    'travel',
-    'endFacing',
-    'beats',
-  }),
-  'pull_by': _Twin('ecd_pull_by', {..._who, 'hand', 'where', 'beats'}),
-  'contra_corners': _Twin('ecd_contra_corners', {..._who, 'beats'}),
-  'turn_alone': _Twin('ecd_turn_alone', {..._who, 'custom', 'beats'}),
-};
-
-/// Contra values that state nothing: a star with no grip named, a swing
-/// with no balance or meltdown before it.
-const Map<String, Object> _noOpValues = {
-  'grip': 'none',
-  'prefix': 'none',
-  // A figure 8's `none` says no direction (contra_taxonomy.dart).
-  'where': 'none',
-};
-
 /// The contra move ids [ecdTwinOfContraMove] converts.
 Set<String> get ecdMigratableContraMoves => _twins.keys.toSet();
 
-/// [figure], a contra move, as its ECD twin, or null when it has none or
-/// stores a value the twin cannot hold with the same meaning. Its note,
-/// progression mark, walkthrough and wording overrides are kept.
+/// [figure], a contra move, as its ECD twin ([contraToEcdTwins]), or null
+/// when it has none or stores a value the twin cannot hold with the same
+/// meaning ([twinOf] says what carries). Its note, progression mark,
+/// walkthrough and wording overrides are kept.
 ///
 /// A `who` the importer assumed rather than read ([Figure.assumedSubject]) is
 /// not carried: the twin leaves it unspecified (R2).
 Figure? ecdTwinOfContraMove(Figure figure) {
-  if (figure.isContainer || figure.isCustom) return null;
-  final twin = _twins[figure.move];
-  if (twin == null) return null;
-  if (figure.move == 'roll_away' && figure.params['halfSashay'] == false) {
-    return null;
-  }
-  final params = <String, Object?>{};
-  for (final entry in figure.params.entries) {
-    final key = entry.key;
-    final value = entry.value;
-    if (value == null) continue;
-    if (key == 'who' && figure.assumedSubject) continue;
-    if (!twin.carried.contains(key)) {
-      // A value that changes nothing in contra (a `false` flag, the
-      // `unspecified` sentinel, long lines' own formation) is not a
-      // statement the twin must hold.
-      if (value == false || value == 'unspecified' || value == '') continue;
-      if (_noOpValues[key] == value) continue;
-      // A value the move's own name states (a see saw's left shoulder) is
-      // the twin's to state too.
-      if (twin.stated[key] == value) continue;
-      if (key == 'formation' &&
-          value == 'longLines' &&
-          figure.move != 'balance') {
-        continue;
-      }
-      return null;
-    }
-    params[key] = key == 'who' && value is String ? [value] : value;
-  }
-  // A forward and back in long lines: the formation is the movement's own.
-  // A balance in long lines is not: ECD's balance has no such shape, and
-  // the figure stays as it is (#2809).
-  if (params['formation'] == 'longLines' && figure.move != 'balance') {
-    params.remove('formation');
-  }
-  for (final entry in (twin.fill ?? const <String, Object>{}).entries) {
-    params.putIfAbsent(entry.key, () => entry.value);
-  }
-  params.addAll(twin.stated);
-  var candidate = Figure(
-    move: twin.id,
-    params: params,
-    note: figure.note,
-    progression: figure.progression,
-    walkthroughOverride: figure.walkthroughOverride,
-    wordingOverride: figure.wordingOverride,
-  );
-  // A figure with no stored count danced the contra move's usual count for
-  // what it states (a forward and back that does not go back is 4 beats);
-  // keep that length where the twin's usual count differs.
-  if (!params.containsKey('beats')) {
-    final danced = contraTaxonomy.effectiveParams(figure)['beats'];
-    final usual = ecdTaxonomy.effectiveParams(candidate)['beats'];
-    if (danced != null && danced != usual) {
-      candidate = candidate.copyWith(params: {...params, 'beats': danced});
-    }
-  }
-  final invalid = ecdTaxonomy
-      .validateFigure(candidate)
-      .any((issue) => issue.severity == ValidationSeverity.error);
-  return invalid ? null : candidate;
+  return twinOf(figure, contraToEcdTwins);
 }
 
 /// [migrateEcdDance] as the repository's [EcdDanceMigrator], for
