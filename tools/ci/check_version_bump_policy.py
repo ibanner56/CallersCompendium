@@ -63,7 +63,7 @@ class Constant:
 # (ecdTaxonomyVersion was added on the maintainer's go-ahead, #2254;
 # squareTaxonomyVersion on the maintainer's approval of pre-release audit
 # finding H-06; danceLinkVersion on the maintainer's go-ahead of 2026-12-12,
-# recorded in the PR that added it). The same six are the ledgers
+# recorded in #2912). The same six are the ledgers
 # check_version_history.py gates.
 CONSTANTS = (
     Constant("kCompendiumSchemaVersion", f"{CORE_LIB}/storage/database.dart"),
