@@ -1581,8 +1581,10 @@ Who decided each reading:
   of four`, `In a two-faced line`, `In (a|two) big ring(s)`, `In a ring (of
   n)`, `As couples`, `As a couple`, `As twosomes`, `As threesomes` and `As
   long lines`, each before a comma *(agent's call)*. A balance, a balance the
-  ring, a star and a circle keep the line custom until #2808 and #2809 decide
-  them *(agent's call)*. `In a line of four, go down the hall` already read
+  ring, a star and a circle keep the line custom: no param holds their shape
+  with a group, #2809 is open for a balance's, and a star's or circle's has
+  no issue (#2808 gave only forward and back a `custom` formation, taxonomy
+  v41) *(agent's call)*. `In a line of four, go down the hall` already read
   before batch D, without its prefix, which the maintainer confirmed on
   2026-12-11: "Just drop the 'In a line of four' - it's understood and
   standard for contra dance". The other hall prefixes (`In a line of two`,
@@ -2729,7 +2731,19 @@ Which is which, derived from the code rather than from memory:
   (and `In a big ring`, `In a square`, `As couples`, `Heads`, …) as
   `forward_and_back` with that `formation`, `[go] forward` alone as the same
   figure with `goBack: false` (long lines too, as `long_lines`), and `In a ring
-  of six` as `inARing` noted `ring of six` (2026-12-09); `_tcbMoveUpOrDown` reads `Twos move up` / `Ones sashay
+  of six` as `inARing` noted `ring of six` (2026-12-09). Since contra
+  taxonomy v41 (#2808) it reads the shapes no token names, and a subject in a
+  formation's place, as the `custom` formation in the line's own words
+  (`formationText`, its first letter lowercased): `In lines of eight`, `In a
+  line of two`, `In lines of five at sides`, `In (other) diagonal lines of
+  four`, `In a double square`, `In two big rings`, `In two concentric
+  circles`, `Ones` / `role2s` (the scrub's `Women`) / `Top and bottom couple`
+  / `Individually`. Any other phrase still falls through, so `In a ring of 6`
+  and `Partners go forward and back` stay `custom`; a sized ring keeps its
+  `inARing` reading and note (the agent's call: a listed formation is more
+  than words, and figures imported before v41 are not migrated). The
+  give-and-take and meltdown-setup folds in `callersbox_adapter.dart` read a
+  role's `go forward` in either form; `_tcbMoveUpOrDown` reads `Twos move up` / `Ones sashay
   down` as `shift` (a sashay noted `sashay`); `_tcbCouplePassThrough` reads
   `Ones pass through across (1R)` as a `pass_through` by the ones, only when
   the code names the subject's own couple or role; `_tcbNumberedCorner` reads
@@ -2738,8 +2752,8 @@ Which is which, derived from the code rather than from memory:
   diagonal `where`, and otherwise sets that diagonal as the `where` (looked up
   through an alias, so `pass_by` takes `pass_through`'s), adding the note
   `slight right diagonal` for a slight one; a line the shared grammar already
-  read with a diagonal comes out as the same figure. `In a line of two`,
-  `In lines of eight` and `Others move up` stay `custom`. Three more came
+  read with a diagonal comes out as the same figure. `Others move up` stays
+  `custom`. Three more came
   from the 2026-12-09 re-survey: `_tcbToNumberedTarget` reads `role2s chain
   to shadow S2` and `role1s orbit … to corner C1` as the chain or orbit with
   the target as its note (no param holds it), and leaves any other move to
@@ -3137,6 +3151,20 @@ has to be judged in its own context.
   re-reads them, so re-importing the same dance can differ from the stored
   copy. An import-gap custom that **Re-check unrecognized figures** re-reads gets
   the new reading. `rollaway` and `w/ half sashay` read too.
+  **Roll away that stays put, and its direction (#2736, maintainer
+  decisions; taxonomy v41):** the Caller's Box `(W roll R, M stay put)` and
+  its three siblings (`M roll R, W stay put`, and both with `L`) read as
+  `halfSashay: false` with the role that stays put as `who`, alongside the
+  #1192 note; a `side-step`/`step aside` clause reads as before and stores no
+  flag, so the roll away keeps the default half sashay. The Caller's Box is
+  the one source read for the flag. ContraDB never yields `false`: the
+  adapter drops a `half_sashay` of false (ContraDB defaults it to false and
+  rarely sets it), and the dialect reads "with a half sashay" as the flag
+  instead of a note. The shared reader takes a trailing `across`, `along` or
+  `diagonally [across]` as `where` (it used to discard them), and the
+  display's `, <who> stay put` clause as `halfSashay: false`; a stayer that is
+  not the line's roller, or a line that also says "half sashay", is not read
+  that way.
   **Box circulate balance from beats (#1975, maintainer decision):** a box
   circulate that is a whole line gets `balance: true` in 8 beats and `balance:
   false` in 4 (explicitly, because the renderer shows a box circulate's
@@ -3668,7 +3696,7 @@ ECD dance.
   subject on the first step is each later step's too ("1st corners set and
   turn single", §8.1), unless a later step names other dancers, which leaves
   whose the rest are unclear, so none is given. A ring movement (circle,
-  star, chain, rights and lefts, the heys, poussette) never takes it: "1s set
+  star, chain, rights and lefts, the heys, poussette, spiral) never takes it: "1s set
   and circle left" does not say the 1s circle alone. `and back` after a star is a
   star back to place (§8.1), and after a chain a chain back to place, as a
   chain crosses back as a star turns back (the maintainer, 10 December 2026);
@@ -3774,7 +3802,24 @@ ECD dance.
   places`), `original places`, `progressed places`, a numbered place or
   partner's place. Not read: `#1L`/`#1R`, which name a dancer by position in
   the couple rather than by role (no selector holds that; the maintainer
-  agreed, 10 December 2026), and `to new places`, which is not one of the destinations.
+  agreed, 10 December 2026). Since ECD taxonomy v2 (#2860), `to {dancers}'s
+  place` is `placeOf` (`to first corners' place`), or the older value for
+  partners, neighbors and a diagonal; `into a line of four`, `a square`, `a
+  diamond` and `Becket formation` are the set shapes, a line of four's
+  `facing up` its `endFacing`; and a place no value names (`to new places`)
+  is a `custom` destination with those words (`to the middle place`). Only
+  words ending in `place` or `position` are read so, and only after every
+  other reading of the step: `cast to 2s` stays custom, `to change places`
+  (a movement) and `to face partner's place` (a facing) leave the line
+  unread, and `to the left three places` is still a side and a count.
+- **Spiral** (#2874, ECD taxonomy v2). `spiral`, and `spiral`, `spiralling`
+  or `spiraling` followed by `in` or `out`, is `ecd_spiral` with that
+  `inOut`. A spin (`clockwise`, `ACW`) is its `direction`, an amount
+  (`once and a half`, `1½`) its `travel`, and a destination is where it
+  ends, so its display reads back. `spiral in, fall back` is two figures,
+  and a spiral, danced by the set, never takes an earlier step's subject.
+  A hand or a `where` (`up the set`) has no place to be held, so such a
+  line stays custom.
 - **Rings.** A circle's or star's fraction ("half way") is a number of places
   from the size of the ring (§7.3): a size the line states (`circle six left
   half way`), the couples the subject names, or the dance's formation
@@ -4138,7 +4183,10 @@ role stepping in.
    out of a swing (it folds only into petronella), keeps a bare `Balance` —
    whose subject the recognizer assumed — out of every subject move, and folds
    a stated subject (`Partner balance`) only into a move with the SAME
-   effective `who`. Measured over the 11,499 full-permission dances: of the
+   effective `who`, and keeps a balance in a stated shape (`Balance diamond`,
+   taxonomy v41, #2809) out of every move: no move it could fold into holds
+   that shape. The Caller's Companion comma split (`_foldBalance`) applies the
+   same rule (`balanceStatesShape`). Measured over the 11,499 full-permission dances: of the
    3,773 balance-wave lines that reach the merge, Fold 1 claims **211** (all
    before a box circulate); it claimed 353 before this rule, the other 142
    being swings (124), box the gnats (14), swat the fleas (2) and square
@@ -4230,10 +4278,25 @@ twice), and the same centre/sides model ContraDB already uses. `who` on
 Roles reach the decoder already canonicalized ("women face in" is stored as
 "role2s face in").
 
+**A balance in a shape no wave models** (taxonomy v41, #2809): `Balance wave
+of three/five/six/eight`, `Balance circular wave`, `Balance magic wave`,
+`Balance two-faced line`, `Balance line(s) of three/four` and `Balance alone`
+read as a `balance` of everyone with `formation: custom` and the shape's words
+as `formationText`; a `(…)` annotation, whose pair codes the balance has no
+slot for, is kept whole as the note (`_balanceCustomShapeAnnotation`). The
+named shapes read as their tokens: `Balance ring` is still `balance_the_ring`,
+and `Balance star`, `facing star`, `diamond`, `cloverleaf` and `long lines` set
+`formation`, with a star's stated hand (`Balance star (RH)`) kept as `hand`.
+A subject with a bare shape word (`Partner balance diamond`) stays custom: a
+bare shape is the whole set's, and the taxonomy cannot say a subset's. The
+shared grammar reads the app's own wording (`in a diamond`) after any
+subject, so its display text reads back.
+
 **Deliberately still custom** (prefer-custom — the whole line must be accounted
-for): wave sizes we do not model (`wave of two/three/five/six/seven/eight`;
-a subject's `balance wave of two` is the plain balance below),
-exotic formations (`intersecting`, `circular wave`), a diagonal wave of four
+for): wave sizes we do not model (`wave of two`, `wave of seven`;
+a subject's `balance wave of two` is the plain balance below, and a bare
+`Balance wave of two (PR)` names its pair in the code, which a shape cannot
+hold), exotic formations (`intersecting`), a diagonal wave of four
 that does not say which diagonal (`axis` has no value for it), two
 hand-holds by the same hand or with the same pair (`(N2R,N1R, women face in)`),
 people codes with no

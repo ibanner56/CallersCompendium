@@ -133,7 +133,7 @@ String? figureSnippetSignature(Figure figure, Taxonomy taxonomy) {
         ..sort();
   if (salient.isEmpty) return keyId;
 
-  final effective = taxonomy.effectiveParams(figure);
+  final effective = Map<String, Object?>.of(taxonomy.effectiveParams(figure));
   // An `other` fraction's amount (#2120) is not in the template, but it is
   // what the line shows in place of the fraction: a 1½ and a 2 figure 8 are
   // different figures. Only a STATED amount joins, so the key of every figure
@@ -145,10 +145,56 @@ String? figureSnippetSignature(Figure figure, Taxonomy taxonomy) {
       ..add(fractionAmountParam)
       ..sort();
   }
+  // A `custom` formation's words (#2808) are likewise what the line shows in
+  // place of the formation: lines of eight and a ring of six are different
+  // figures; so are a balance's custom shapes (#2809), under the same key.
+  // Only stated words join, so every figure that could be stored before
+  // taxonomy v41 keeps its key.
+  // The words go in with their whitespace collapsed and the signature's own
+  // delimiters (`(`, `)`, `,`, `=`) read as spaces, so the key still parses.
+  final words = def.params.containsKey(forwardAndBackFormationTextParam)
+      ? statedFormationText(effective)
+      : null;
+  if (words != null) {
+    effective[forwardAndBackFormationTextParam] = words
+        .replaceAll(RegExp(r'[(),=\s]+'), ' ')
+        .trim();
+    salient
+      ..add(forwardAndBackFormationTextParam)
+      ..sort();
+  }
+  // Likewise an ECD `placeOf` or `custom` destination's own words (ECD v2,
+  // #2860): the line shows them in place of the bare value, so "to first
+  // corners' place" and "to second corners' place" are different figures.
+  // Only words a v2 value states join, so no stored key changes.
+  if (salient.contains('destination')) {
+    if (keepsEcdDestinationOf(effective)) salient.add(ecdDestinationOfParam);
+    if (keepsEcdDestinationText(effective)) {
+      salient.add(ecdDestinationTextParam);
+      // Words that differ only in their spacing are one place, as they
+      // display alike.
+      effective[ecdDestinationTextParam] =
+          (effective[ecdDestinationTextParam]! as String).trim().replaceAll(
+            RegExp(r'\s+'),
+            ' ',
+          );
+    }
+    salient.sort();
+  }
   final parts = <String>[];
   for (final name in salient) {
     final value = effective[name];
     if (value == null) continue;
+    // An ECD figure eight's `crosses` and `casts` (ECD v2, #2863) join the
+    // key only when stated on a double figure eight, the only line that
+    // shows them, as an `amount` joins only when stated. So the key of
+    // every figure eight stored before v2 is unchanged and no signature
+    // version bump is owed.
+    if (def.id == ecdFigureEightMoveId &&
+        ecdFigureEightStartParams.contains(name) &&
+        (value == ParamVocab.unspecified || effective['double'] != true)) {
+      continue;
+    }
     // Taxonomy v40 merged pass by and pass through: each gained the other's
     // `who` or `where` in its template (the param whose omission means
     // unstated on that id). It stays out of the key whatever its value, so
@@ -178,12 +224,15 @@ final RegExp _placeholder = RegExp(r'\{\??(\w+)\}');
 
 /// Extracts `{name}` placeholder names, and an ECD template's `{?flag}`
 /// (ADR-006 §6.3), from a render template, excluding the
-/// implicit `{move}` (the display name, not a stored param). Order-independent;
-/// callers sort.
+/// implicit `{move}` (the display name, not a stored param), each once: the
+/// ECD figure eight reads `{?double}` in two groups (#2863), and its key
+/// names `double` once. No template before ECD v2 named a param twice, so no
+/// key changes. Order-independent; callers sort.
 Iterable<String> _salientParamNames(String renderTemplate) => _placeholder
     .allMatches(renderTemplate)
     .map((m) => m.group(1)!)
-    .where((name) => name != 'move');
+    .where((name) => name != 'move')
+    .toSet();
 
 /// Canonicalizes a param value to a stable string token for the signature:
 /// integral numbers render without a trailing `.0`, other numbers trim trailing

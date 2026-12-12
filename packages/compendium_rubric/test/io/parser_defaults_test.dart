@@ -214,6 +214,47 @@ void main() {
       );
     });
 
+    test('roll_away reads where, and a stay-put roll away is deferred', () {
+      // Taxonomy v41 (#2736): a half sashay, the default, trades the pair; a
+      // roll away where the guiding dancer stays put is not modelled.
+      expect(
+        parseFigure('roll_away', {'where': 'along', 'halfSashay': true}),
+        const RollAway(who: WhoSet.role1s, where: 'along'),
+      );
+      final result = parseDanceJson(
+        jsonEncode({
+          'title': 'stay put probe',
+          'formation': {'shape': 'dupleImproper'},
+          'progression': 'single',
+          'figures': [
+            {
+              'move': 'roll_away',
+              'params': {
+                'halfSashay': false,
+                'where': 'diagonally',
+                'guideStaysPut': true,
+              },
+            },
+          ],
+        }),
+      );
+      expect(result, isA<Err<Object?, DanceParseError>>());
+      final error = (result as Err<Object?, DanceParseError>).error;
+      expect(error.deferred, isTrue);
+      expect(error.path, endsWith('.halfSashay'));
+      // A false without the stay-put marker was written by a build before
+      // v41, when false was the plain default (a v40 build also keeps an
+      // unknown `where`): it reads as a half sashay, as core's codec reads it.
+      expect(
+        parseFigure('roll_away', {'halfSashay': false}),
+        const RollAway(who: WhoSet.role1s),
+      );
+      expect(
+        parseFigure('roll_away', {'halfSashay': false, 'where': 'along'}),
+        const RollAway(who: WhoSet.role1s, where: 'along'),
+      );
+    });
+
     test('give_and_take keeps who and whom apart', () {
       expect(
         parseFigure('give_and_take', {

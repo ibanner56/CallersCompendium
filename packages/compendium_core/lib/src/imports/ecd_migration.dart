@@ -383,8 +383,9 @@ class _Twin {
   /// contra figure stores (`see saw` is a left-shoulder back to back).
   final Map<String, Object> stated;
 
-  /// Values the contra move's name states, stored only when the contra
-  /// figure leaves them unstated (`forward and back` goes back).
+  /// Values the contra move means when the contra figure leaves them
+  /// unstated, stored then only (`forward and back` goes back; a roll away
+  /// is a half sashay).
   final Map<String, Object>? fill;
 }
 
@@ -433,7 +434,16 @@ const Map<String, _Twin> _twins = {
     'shoulder',
     'beats',
   }),
-  'balance': _Twin('ecd_balance', {..._who, 'hand', 'beats'}),
+  // A balance's shape (taxonomy v41, ECD v2, #2809) carries when ECD names
+  // it too (a ring, a diamond, custom words); a star, facing star, cloverleaf
+  // or long lines fails ECD's validation, and the figure stays as it is.
+  'balance': _Twin('ecd_balance', {
+    ..._who,
+    'hand',
+    'formation',
+    'formationText',
+    'beats',
+  }),
   'balance_the_ring': _Twin('ecd_balance_ring', {'beats'}),
   'box_the_gnat': _Twin('ecd_box_the_gnat', {
     ..._who,
@@ -464,7 +474,16 @@ const Map<String, _Twin> _twins = {
     'beats',
   }),
   'right_left_through': _Twin('ecd_right_left_through', {'where', 'beats'}),
-  'roll_away': _Twin('ecd_rollaway', {..._who, 'whom', 'halfSashay', 'beats'}),
+  // Since taxonomy v41 (#2736) a contra roll away is a half sashay unless it
+  // says otherwise, while ECD's flag defaults to no, so the twin is told. A
+  // contra roll away without one (the guiding dancer stays put) is a figure
+  // ECD's `halfSashay: false` does not describe, and a `diagonally` is no
+  // ECD `where`: [ecdTwinOfContraMove] declines both, and they stay contra.
+  'roll_away': _Twin(
+    'ecd_rollaway',
+    {..._who, 'whom', 'where', 'halfSashay', 'beats'},
+    fill: {'halfSashay': true},
+  ),
   'orbit': _Twin('ecd_orbit', {..._who, 'direction', 'travel', 'beats'}),
   'gate': _Twin('ecd_gate', {
     ..._who,
@@ -502,6 +521,9 @@ Figure? ecdTwinOfContraMove(Figure figure) {
   if (figure.isContainer || figure.isCustom) return null;
   final twin = _twins[figure.move];
   if (twin == null) return null;
+  if (figure.move == 'roll_away' && figure.params['halfSashay'] == false) {
+    return null;
+  }
   final params = <String, Object?>{};
   for (final entry in figure.params.entries) {
     final key = entry.key;
@@ -517,13 +539,21 @@ Figure? ecdTwinOfContraMove(Figure figure) {
       // A value the move's own name states (a see saw's left shoulder) is
       // the twin's to state too.
       if (twin.stated[key] == value) continue;
-      if (key == 'formation' && value == 'longLines') continue;
+      if (key == 'formation' &&
+          value == 'longLines' &&
+          figure.move != 'balance') {
+        continue;
+      }
       return null;
     }
     params[key] = key == 'who' && value is String ? [value] : value;
   }
   // A forward and back in long lines: the formation is the movement's own.
-  if (params['formation'] == 'longLines') params.remove('formation');
+  // A balance in long lines is not: ECD's balance has no such shape, and
+  // the figure stays as it is (#2809).
+  if (params['formation'] == 'longLines' && figure.move != 'balance') {
+    params.remove('formation');
+  }
   for (final entry in (twin.fill ?? const <String, Object>{}).entries) {
     params.putIfAbsent(entry.key, () => entry.value);
   }

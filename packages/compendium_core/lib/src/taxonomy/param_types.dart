@@ -330,6 +330,123 @@ const String ecdMadRobinDoubleParam = 'double';
 /// would refuse.
 const String roryTwoPlacesParam = 'twoPlaces';
 
+/// The `forward_and_back` formation that names its dancers in words (taxonomy
+/// v41, #2808), held in [forwardAndBackFormationTextParam]. One choice stands
+/// for every shape the formation list does not name, rather than a token for
+/// each (the maintainer's ruling, 2026-12-12, recorded in the description of
+/// the PR that adds it).
+const String forwardAndBackCustomFormation = 'custom';
+
+/// The sibling param of `forward_and_back.formation` that holds a `custom`
+/// formation's words (taxonomy v41, #2808): `lines of eight`, `two rings`,
+/// `role2s`. A [ParamKind.text] read **only** while the formation is
+/// [forwardAndBackCustomFormation], and stored only while it holds words, as
+/// [fractionAmountParam] is stored only beside an `other` fraction: changing
+/// the formation to a named one removes it ([applyParamChange]), and
+/// [Taxonomy.entryParams] does not seed it. So a figure that names a listed
+/// formation carries no key a peer on taxonomy v40 (whose `validateFigure`
+/// rejects a param it does not know) would refuse. A balance's custom shape
+/// (contra v41, ECD v2; #2809) holds its words under the same key
+/// ([balanceFormationTextParam]), so every rule keyed on it holds there too.
+const String forwardAndBackFormationTextParam = 'formationText';
+
+/// The words a `custom` formation states (a forward and back's, #2808, or a
+/// balance's, #2809), trimmed: its
+/// [forwardAndBackFormationTextParam] while the formation is
+/// [forwardAndBackCustomFormation] and the words are not blank, else null.
+String? statedFormationText(Map<String, Object?> params) {
+  if (params['formation'] != forwardAndBackCustomFormation) return null;
+  final text = params[forwardAndBackFormationTextParam];
+  if (text is! String) return null;
+  final trimmed = text.trim();
+  return trimmed.isEmpty ? null : trimmed;
+}
+
+/// Whether a choice field of the param [key] with no text field beside it
+/// offers [choice] when its value is [current]: every choice but a
+/// `custom` formation (a forward and back's, #2808, or a balance's, #2809),
+/// which would be stored with no words. The field is a per-move default in Settings, which seeds no
+/// words. A figure of the user's own still offers `custom`, since its
+/// template or another argument can supply the words. One already chosen is
+/// still offered, so it is shown rather than hidden.
+bool offersFormationChoice(String key, String choice, Object? current) =>
+    key != 'formation' ||
+    choice != forwardAndBackCustomFormation ||
+    current == forwardAndBackCustomFormation;
+
+/// The selector whose place a `placeOf` destination names ("to first
+/// corners' place"), ADR-006 §6.4, v2. Stored only while the destination is
+/// `placeOf` and it names someone ([Taxonomy.dropUnstatedParams]), so a figure
+/// with any other destination carries no key an ECD v1 build would refuse.
+const String ecdDestinationOfParam = 'destinationOf';
+
+/// The words of a `custom` destination ("to the middle of the set"), ADR-006
+/// §6.4, v2: a fallback for a place no value names. Stored only while the
+/// destination is `custom` and it holds words, as [ecdDestinationOfParam] is.
+const String ecdDestinationTextParam = 'destinationText';
+
+/// The selectors whose `placeOf` destination is stored as an older value
+/// instead, so each place has one encoding: `placeOf` with `partners` is
+/// `partnersPlace` (the maintainer, 2026-12-12).
+const Map<String, String> ecdPlaceOfShorthand = {
+  'partners': 'partnersPlace',
+  'neighbors': 'neighborsPlace',
+  'diagonal': 'diagonalsPlace',
+};
+
+/// Whether [params], an ECD figure's, keep [ecdDestinationOfParam]: only
+/// while the destination is `placeOf` and it names someone.
+bool keepsEcdDestinationOf(Map<String, Object?> params) =>
+    params['destination'] == 'placeOf' &&
+    params[ecdDestinationOfParam] is String &&
+    params[ecdDestinationOfParam] != ParamVocab.unspecified;
+
+/// Whether [params], an ECD figure's, keep [ecdDestinationTextParam]: only
+/// while the destination is `custom` and the text holds words.
+bool keepsEcdDestinationText(Map<String, Object?> params) {
+  final text = params[ecdDestinationTextParam];
+  return params['destination'] == 'custom' &&
+      text is String &&
+      text.trim().isNotEmpty;
+}
+
+/// The ECD figure eight param naming the couple that starts a double figure
+/// eight by crossing (`ecdTaxonomyVersion` 2, #2863). See
+/// [ecdFigureEightStartParams].
+const String ecdFigureEightCrossesParam = 'crosses';
+
+/// The ECD figure eight param naming the couple that starts a double figure
+/// eight by casting (`ecdTaxonomyVersion` 2, #2863). See
+/// [ecdFigureEightStartParams].
+const String ecdFigureEightCastsParam = 'casts';
+
+/// The ECD figure eight's [ecdFigureEightCrossesParam] and
+/// [ecdFigureEightCastsParam]. Each is stored only while it names dancers,
+/// as [roryTwoPlacesParam] is: [Taxonomy.entryParams] seeds neither,
+/// `applyParamChange` removes one cleared to [ParamVocab.unspecified] and
+/// sets both back to it (so removes them) when `double` is turned off, and
+/// [Taxonomy.dropUnstatedParams] drops an unstated one, and both on a
+/// figure eight that is not double. So an ECD figure
+/// eight that states neither carries no key a peer on ECD taxonomy v1 (whose
+/// `validateFigure` rejects a param it does not know) would refuse, and the
+/// snippet signature of every figure eight stored before v2 is unchanged
+/// (it keys on them only when stated on a double figure eight).
+/// The editor offers them only while `double` is set.
+const Set<String> ecdFigureEightStartParams = {
+  ecdFigureEightCrossesParam,
+  ecdFigureEightCastsParam,
+};
+
+/// The ECD figure eight's move ID.
+const String ecdFigureEightMoveId = 'ecd_figure_eight';
+
+/// The group of the ECD figure eight's template that names who crosses and
+/// who casts to start (ADR-006 §6.3 notation): shown only for a double
+/// figure eight, and only with both named. `ecdTemplateFor` words a figure
+/// eight that names only one of them.
+const String ecdFigureEightStartGroup =
+    '[{?double}, {crosses} cross and {casts} cast to start]';
+
 /// Whether a fraction field with no amount beside it offers [choice] when its
 /// value is [current] (#2120): every fraction but `other`, which would be
 /// stored with no amount. Such fields are a figure of the user's own, whose
@@ -344,15 +461,60 @@ bool offersFractionChoice(String choice, Object? current) =>
 /// [key] is left unapplied (#2120): a fraction of `other`, which would seed a
 /// figure with no amount (one saved before taxonomy v39 is still stored and
 /// shown, see [offersFractionChoice]), and an amount, which Settings no
-/// longer offers.
+/// longer offers. Likewise a `custom` formation and its words (a forward and
+/// back's, #2808, or a balance's, #2809), which Settings does not offer: a default `custom` would
+/// seed a formation with no words.
 bool skipsMoveDefault(String key, Object? value) =>
-    key == fractionAmountParam || (key == 'fraction' && value == 'other');
+    key == fractionAmountParam ||
+    (key == 'fraction' && value == 'other') ||
+    key == forwardAndBackFormationTextParam ||
+    (key == 'formation' && value == forwardAndBackCustomFormation);
+
+/// The `formation` of a balance (contra v41, ECD v2; #2809): the shape the
+/// dancers balance in.
+const String balanceFormationParam = 'formation';
+
+/// A balance's own words for its shape, read only while its
+/// [balanceFormationParam] is [balanceFormationCustom].
+const String balanceFormationTextParam = 'formationText';
+
+/// The [balanceFormationParam] value for a shape no token names; its words
+/// are in [balanceFormationTextParam].
+const String balanceFormationCustom = 'custom';
 
 /// Whether an editor leaves the param [key] out for a figure with [params]:
 /// [fractionAmountParam] while the fraction is not `other`, the only value
 /// that reads it (#2120). An absent fraction is the spec default, `half`.
 bool hidesFractionAmount(String key, Map<String, Object?> params) =>
     key == fractionAmountParam && params['fraction'] != 'other';
+
+/// Whether an editor leaves the param [key] out for a figure with [params]
+/// because the value that reads it is not chosen: a fraction's amount
+/// ([hidesFractionAmount]), an ECD destination's [ecdDestinationOfParam]
+/// unless it is `placeOf` and [ecdDestinationTextParam] unless it is
+/// `custom` (ECD v2, #2860), and [forwardAndBackFormationTextParam] while
+/// the formation is not `custom` (a forward and back's, #2808, or a
+/// balance's, #2809).
+bool hidesDependentParam(String key, Map<String, Object?> params) =>
+    hidesFractionAmount(key, params) ||
+    (key == ecdDestinationOfParam && params['destination'] != 'placeOf') ||
+    (key == ecdDestinationTextParam && params['destination'] != 'custom') ||
+    (key == forwardAndBackFormationTextParam &&
+        params['formation'] != forwardAndBackCustomFormation);
+
+/// Whether an editor leaves the param [key] of a figure of [moveId] with
+/// [params] out: an ECD figure eight's [ecdFigureEightStartParams] while it
+/// is not double, since only a double figure eight has a couple that starts
+/// by crossing and one that starts by casting (#2863). Turning `double` off
+/// clears them (`applyParamChange`), so a hidden one never holds a value.
+bool hidesFigureEightStart(
+  String moveId,
+  String key,
+  Map<String, Object?> params,
+) =>
+    moveId == ecdFigureEightMoveId &&
+    ecdFigureEightStartParams.contains(key) &&
+    params['double'] != true;
 
 /// The amount the editor seeds when a caller picks `other` (#2120): one and a
 /// half, the commonest amount no named fraction states.

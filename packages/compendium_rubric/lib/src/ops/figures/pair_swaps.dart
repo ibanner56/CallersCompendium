@@ -15,12 +15,19 @@ part of '../operation.dart';
 /// Note that it is `whom`, not `who`, that names the swapping pair: `who` is
 /// actor context and has no positional effect. Getting that the wrong way round
 /// would silently swap a different pair.
+///
+/// Only the half-sashay roll away is modelled: since CallersCompendium taxonomy
+/// v41 (#2736) that is the default, and a roll away where the guiding dancer
+/// stays put is deferred when it is read (`_buildRollAway`).
 final class RollAway extends Operation {
   const RollAway({
     this.who = WhoSet.neighbors,
     this.whom = WhoSet.partners,
-    this.halfSashay = false,
+    this.where,
   });
+
+  /// The values [where] may hold (taxonomy v41).
+  static const Set<String> wheres = {'across', 'along', 'diagonally'};
 
   /// Actor context. Descriptive; no end-position effect.
   final WhoSet who;
@@ -28,8 +35,9 @@ final class RollAway extends Operation {
   /// **The relationship that trades** — this names the swapping pair.
   final WhoSet whom;
 
-  /// Styling: a sashay rather than a roll. No end-state effect.
-  final bool halfSashay;
+  /// The direction of the trade (taxonomy v41), or null when unstated.
+  /// Descriptive: the [whom] pair trades whichever way it faces.
+  final String? where;
 
   @override
   String get name => 'roll_away';
@@ -52,10 +60,10 @@ final class RollAway extends Operation {
       other is RollAway &&
       other.who == who &&
       other.whom == whom &&
-      other.halfSashay == halfSashay;
+      other.where == where;
 
   @override
-  int get hashCode => Object.hash(name, who, whom, halfSashay);
+  int get hashCode => Object.hash(name, who, whom, where);
 
   @override
   String toString() => 'roll_away(${who.key}, ${whom.key})';

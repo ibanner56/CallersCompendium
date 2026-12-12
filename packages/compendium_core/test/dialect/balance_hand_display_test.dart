@@ -52,9 +52,15 @@ void main() {
     test('the editor seeds and lists the hand slot', () {
       expect(
         renderer.moveWordingTemplate('balance'),
-        '{who} {move}[ {hand} hand]',
+        '{who} {move}[ {hand} hand][ {formation}]',
       );
-      expect(renderer.moveWordingSlots('balance'), {'who', 'move', 'hand'});
+      expect(renderer.moveWordingSlots('balance'), {
+        'who',
+        'move',
+        'hand',
+        // Taxonomy v41 (#2809): the shape the whole set balances in.
+        'formation',
+      });
     });
 
     test('a wording phrases the bare side its own way', () {

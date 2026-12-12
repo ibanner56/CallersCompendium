@@ -95,6 +95,12 @@ const String kEcdTaxonomyV2CanonicalRebuildDoneKey =
 const String kCallersBoxRollAwayRoleRepairDoneKey =
     '__callersbox_roll_away_role_repair_done__';
 
+/// App-side name for the storage-owned one-shot `roll_away` half-sashay
+/// rewrite marker's denylist entry (#2736); see the note above
+/// [kTaxonomyV33CanonicalRebuildDoneKey] for why this duplicate exists.
+const String kRollAwayPreV41HalfSashayRepairDoneKey =
+    '__roll_away_pre_v41_half_sashay_repair_done__';
+
 /// App-side name for the storage-owned one-shot derived-index repair marker's
 /// denylist entry (#1346). The core constant
 /// ([normalisationDerivedIndexRepairDoneKey]) remains the migration source of
@@ -186,6 +192,7 @@ const Set<String> kBackupSettingsDenylist = {
   kSquareTaxonomyCanonicalRebuildDoneKey,
   kEcdTaxonomyV2CanonicalRebuildDoneKey,
   kCallersBoxRollAwayRoleRepairDoneKey,
+  kRollAwayPreV41HalfSashayRepairDoneKey,
   kNormalisationDerivedIndexRepairDoneKey,
   derivedRebuildRequiredKey,
   purgeCorruptionRepairDoneKey,

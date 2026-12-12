@@ -1364,7 +1364,7 @@ void main() {
           jsonEncode(
             _dance(
               phrases: [
-                _phrase('A2', ['(6) In a line of two, go forward and back']),
+                _phrase('A2', ['(6) In a ring of 6, go forward and back']),
                 _phrase('B2', ['(2) Bend the line', '(8) Star left 1']),
               ],
             ),
@@ -1373,7 +1373,7 @@ void main() {
         expect(figuresOf(draft.dance)[0].isCustom, isTrue);
         expect(
           _text(figuresOf(draft.dance)[0]),
-          'In a line of two, go forward and back',
+          'In a ring of 6, go forward and back',
         );
         expect(figuresOf(draft.dance)[1].isCustom, isTrue);
         expect(_text(figuresOf(draft.dance)[1]), 'Bend the line');
@@ -1690,14 +1690,17 @@ void main() {
       });
 
       test(
-        'an unidentified custom balance does NOT fold into a petronella',
+        'a balance in another shape does NOT fold into a petronella',
         () async {
           final figures = await figuresFor([
             '(4) Balance diamond',
             '(4) Petronella turn',
           ]);
           expect(figures, hasLength(2));
-          expect(figures[0].isCustom, isTrue);
+          // A balance in a diamond since taxonomy v41 (#2809), and still its
+          // own figure: the petronella's balance is in a ring.
+          expect(figures[0].move, 'balance');
+          expect(figures[0].params['formation'], 'diamond');
           expect(figures[1].move, 'petronella');
           expect(figures[1].params['balance'], isNot(true));
         },

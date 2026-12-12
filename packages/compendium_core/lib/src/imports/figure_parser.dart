@@ -1523,8 +1523,20 @@ _Match? _balance(List<String> w) {
   // a bare side; a second hand after one already read is left over, so the
   // line declines to custom.
   final stated = hand ?? _takeStatedHand(w);
+  // The shape (taxonomy v41, #2809): the app's own `in a diamond` after any
+  // subject, and, with no subject or `everyone`, the bare shape the
+  // Caller's Box writes (`Balance diamond`), which is the whole set's.
+  final shape = _takeBalanceShape(w, whole: who2 == null || who2 == 'everyone');
   _dropFiller(w);
   if (w.isNotEmpty) return null;
+  if (shape != null) {
+    return _Match('balance', {
+      'who': who2 ?? 'everyone',
+      'hand': ?stated,
+      'formation': shape.formation,
+      'formationText': ?shape.text,
+    });
+  }
   return _Match(
     'balance',
     {'who': who2 ?? 'neighbors', 'hand': ?stated},
@@ -1532,6 +1544,93 @@ _Match? _balance(List<String> w) {
     who2 == null,
   );
 }
+
+/// The shape of a balance (taxonomy v41, #2809) at the head of [w], taken
+/// from it: `formation` one of `balance.formation`'s tokens and `text` the
+/// words of a `custom` one. Null, and [w] untouched, when it holds none.
+///
+/// The app's display phrase (`in a star`) is read after any subject. The
+/// bare words the Caller's Box writes (`Balance diamond`, `Balance wave of
+/// two`) are read only for the [whole] set: with a subject, a shape is a
+/// subset's, which the taxonomy cannot say (#2809). The custom shapes are
+/// the corpus's, each in a few dances *(agent's list, from #2809's table)*;
+/// a wave of four, a long wave, a diagonal or interlocking wave, which the
+/// wave figures hold, and intersecting waves, which stay a custom figure by
+/// the maintainer's ruling, are none of them, so they read as before.
+({String formation, String? text})? _takeBalanceShape(
+  List<String> w, {
+  required bool whole,
+}) {
+  for (final MapEntry(key: phrase, value: token)
+      in _balanceShapePhrases.entries) {
+    if (_consumeLeadingWords(w, phrase)) return (formation: token, text: null);
+  }
+  if (!whole) return null;
+  for (final MapEntry(key: phrase, value: token)
+      in _balanceShapeWords.entries) {
+    if (_consumeLeadingWords(w, phrase)) return (formation: token, text: null);
+  }
+  for (final phrase in _balanceCustomShapes) {
+    if (_consumeLeadingWords(w, phrase)) {
+      return (formation: 'custom', text: phrase);
+    }
+  }
+  return null;
+}
+
+/// [phrase]'s words at the head of [w], consumed. False, [w] untouched,
+/// when [w] does not start with them.
+bool _consumeLeadingWords(List<String> w, String phrase) {
+  final words = phrase.split(' ');
+  if (w.length < words.length) return false;
+  for (var i = 0; i < words.length; i++) {
+    if (w[i] != words[i]) return false;
+  }
+  w.removeRange(0, words.length);
+  return true;
+}
+
+/// The app's display phrase for each named balance shape, as the renderer
+/// writes it (`FigureRenderer.balanceFormationWords`).
+const Map<String, String> _balanceShapePhrases = {
+  'in a ring': 'ring',
+  'in a facing star': 'facingStar',
+  'in a star': 'star',
+  'in a diamond': 'diamond',
+  'in a cloverleaf': 'cloverleaf',
+  'in long lines': 'longLines',
+};
+
+/// The Caller's Box's bare words for each named balance shape but the ring,
+/// which `Balance ring` already reads as `balance_the_ring`.
+const Map<String, String> _balanceShapeWords = {
+  'facing star': 'facingStar',
+  'star': 'star',
+  'diamond': 'diamond',
+  'cloverleaf': 'cloverleaf',
+  'long lines': 'longLines',
+};
+
+/// The shapes the corpus balances in that no token names, read as a
+/// `custom` formation with these words.
+///
+/// Not a wave of two: The Caller's Box's code on one names the pair that
+/// balances (`Balance wave of two (PR)`), not the whole set, so it stays as
+/// it was *(agent's call, from row 56's guard)*.
+const List<String> _balanceCustomShapes = [
+  'wave of three',
+  'wave of five',
+  'wave of six',
+  'wave of eight',
+  'circular wave',
+  'magic wave',
+  'two-faced line',
+  'line of three',
+  'line of four',
+  'lines of three',
+  'lines of four',
+  'alone',
+];
 
 /// Takes the hand Caller's Companion names before a balance (#1975):
 /// `R-hand balance`, `Right-hand balance`, `Right hand balance`, `RH-balance`.
@@ -3238,11 +3337,17 @@ _Match? _pullBy(List<String> w) {
 /// sashay …": the dancer before "roll away" is `who`, a dancer after it
 /// `whom`. A relationship that is the line's only dancer set is `whom`
 /// instead, with `who` left to the default (#1975): neighbors do not roll one
-/// another away. "with a half
-/// sashay" sets the `halfSashay` flag. roll_away has NO direction slot, so a
-/// trailing across/along (canonical spelling; TCB's is a stripped annotation)
-/// is consumed and not represented — the taxonomy deliberately omits it.
+/// another away. "with a half sashay" sets the `halfSashay` flag.
+///
+/// Since taxonomy v41 (#2736) a direction is `where`: `across`, `along`, or
+/// `diagonally` (the display writes "diagonally across", and canonical text
+/// the bare `diagonally`). The display's closing clause for a roll away
+/// without a half sashay, ", larks stay put", sets `halfSashay` false and
+/// names `who`, the dancer who stays put; a line whose stayer is not its
+/// roller, or that also says "half sashay", is not read.
 _Match? _rollAway(List<String> w) {
+  final stayer = _takeStayPut(w);
+  if (stayer == _unreadStayPut) return null;
   final lead = _takeDancer(w);
   if (!_consumePhrase(w, ['roll', 'away']) &&
       !_consumePhrase(w, ['rollaway'])) {
@@ -3255,7 +3360,8 @@ _Match? _rollAway(List<String> w) {
     // A relationship that is the line's only dancer set is whom the roll away
     // is with: Caller's Companion's "Neighbor Roll Away" (#1975). `lead` is
     // the first dancer set anywhere on the line, so "roll away neighbors"
-    // reads the same way. The roller keeps its default.
+    // reads the same way. The roller keeps its default, unless the line says
+    // who stays put.
     whom = lead;
   } else {
     who = lead ?? after;
@@ -3266,16 +3372,65 @@ _Match? _rollAway(List<String> w) {
       _consumePhrase(w, ['with', 'half', 'sashay']) ||
       _consumePhrase(w, ['w/', 'half', 'sashay']) ||
       _consumePhrase(w, ['half', 'sashay']);
-  _consumePhrase(w, ['across']);
-  _consumePhrase(w, ['along']);
+  final where = _consumePhrase(w, ['diagonally', 'across'])
+      ? 'diagonally'
+      : _consumePhrase(w, ['diagonally'])
+      ? 'diagonally'
+      : _consumePhrase(w, ['across'])
+      ? 'across'
+      : _consumePhrase(w, ['along'])
+      ? 'along'
+      : null;
   _dropFiller(w);
   if (w.isNotEmpty) return null;
+  if (stayer != null) {
+    // A stayer that is not the roller, or that is whom it rolls away ("neighbor
+    // roll away, neighbors stay put": #1975's neighbors do not roll one another
+    // away), is not a stay-put roll away.
+    if (half || (who != null && who != stayer) || stayer == whom) return null;
+    who = stayer;
+  }
   return _Match(
     'roll_away',
-    {'who': ?who, 'whom': ?whom, if (half) 'halfSashay': true},
+    {
+      'who': ?who,
+      'whom': ?whom,
+      'where': ?where,
+      if (half) 'halfSashay': true,
+      if (stayer != null) 'halfSashay': false,
+    },
     null,
     who == null,
   );
+}
+
+/// The verb forms of "stay put" a line can hold: the display's "stay", "stays",
+/// and the modifier line's "staying" ("larks rolling away partner, larks
+/// staying put").
+const Set<String> _stayWords = {'stay', 'stays', 'staying'};
+
+/// [_takeStayPut]'s answer for a "stay put" with no dancer set before it.
+const String _unreadStayPut = '';
+
+/// Removes a "`<dancer>` stay put" (or "stays put", "staying put") clause from
+/// [w] and returns
+/// its dancer set: null when the line has none, [_unreadStayPut] when it
+/// has one whose dancer cannot be read.
+String? _takeStayPut(List<String> w) {
+  for (var i = 1; i + 1 < w.length; i++) {
+    if (!_stayWords.contains(w[i]) || w[i + 1] != 'put') continue;
+    // The longest run of words just before "stay put" that is one dancer set
+    // and nothing else ("next larks", "same-role neighbors", "larks").
+    for (var start = i - 3 < 0 ? 0 : i - 3; start < i; start++) {
+      final words = w.sublist(start, i);
+      final dancer = _takeDancer(words);
+      if (dancer == null || words.isNotEmpty) continue;
+      w.removeRange(start, i + 2);
+      return dancer;
+    }
+    return _unreadStayPut;
+  }
+  return null;
 }
 
 /// Tier B: TCB writes "Cross trail through (PR;NL)" — the pass-list annotation

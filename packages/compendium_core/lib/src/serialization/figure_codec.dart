@@ -1,6 +1,7 @@
 import 'dart:convert';
 
 import '../model/figure.dart';
+import '../taxonomy/param_types.dart' show ParamVocab;
 
 /// JSON (de)serialization for [Figure] lists — the `figures_json` format.
 ///
@@ -106,7 +107,7 @@ Map<String, Object?> figureToJson(Figure figure) {
 /// holds in-memory [Figure] children which are each re-encoded via
 /// [figureToJson], so nested sub-figures use the exact same codec.
 Map<String, Object?> _paramsToJson(Figure figure) {
-  final params = figure.params;
+  final params = _rollAwayAsStored(figure.move, figure.params);
   if (!figure.isContainer || params['figures'] is! List) return params;
   return {
     for (final entry in params.entries)
@@ -169,6 +170,7 @@ Figure _figureFromJson(Map<String, Object?> json, int depth) {
     walkthroughOverride = null;
   }
   final wordingOverride = _optionalOverride(json['wordingOverride']);
+  final decodedParams = params.map((k, v) => MapEntry(k.toString(), v));
   return Figure(
     schemaVersion: schemaVersion,
     move: move,
@@ -178,7 +180,7 @@ Figure _figureFromJson(Map<String, Object?> json, int depth) {
             params.map((k, v) => MapEntry(k.toString(), v)),
             depth,
           )
-        : params.map((k, v) => MapEntry(k.toString(), v)),
+        : _withoutPreV41HalfSashay(move, decodedParams),
     note: note as String?,
     progression: progression,
     customOrigin: customOrigin,
@@ -186,6 +188,96 @@ Figure _figureFromJson(Map<String, Object?> json, int depth) {
     walkthroughOverride: walkthroughOverride,
     wordingOverride: wordingOverride,
   );
+}
+
+/// The key a v41 build writes beside a roll away's `halfSashay: false`, and
+/// only there (taxonomy v41, #2736): the guiding dancer stays put.
+///
+/// It is not a taxonomy param. Encoding adds it and decoding removes it, so a
+/// figure in memory never holds it. It is how decoding tells a stay put from
+/// the `false` that builds before v41 stored as the plain default
+/// ([_withoutPreV41HalfSashay]), and it has to be a key of its own, written
+/// only with that `false`: a v40 build saves a param it does not know
+/// untouched, so a v40 user who turns the flag off on a v41 roll away (an
+/// ordinary roll away, there) sends back a `false` without it, whatever else
+/// the figure states.
+const String rollAwayStaysPutMarker = 'guideStaysPut';
+
+/// [params] of a figure of [move] as a roll away stores them (taxonomy v41,
+/// #2736): with [rollAwayStaysPutMarker] beside a `halfSashay: false`, and
+/// without an unspecified `where`. A build before v41 knows neither key and
+/// its `validateFigure` rejects both (dropping, among others, a synced
+/// shorthand that holds the figure), so it meets one only on a roll away that
+/// states a `where` or stays put.
+Map<String, Object?> _rollAwayAsStored(
+  String move,
+  Map<String, Object?> params,
+) {
+  if (move != 'roll_away') return params;
+  final staysPut = params['halfSashay'] == false;
+  final unstatedWhere = params['where'] == ParamVocab.unspecified;
+  final marked = params[rollAwayStaysPutMarker] == true;
+  if (staysPut == marked && !unstatedWhere) return params;
+  return {
+    for (final e in params.entries)
+      if (e.key != rollAwayStaysPutMarker &&
+          !(e.key == 'where' && unstatedWhere))
+        e.key: e.value,
+    if (staysPut) rollAwayStaysPutMarker: true,
+  };
+}
+
+bool _isPreV41HalfSashay(String move, Map<String, Object?> params) =>
+    move == 'roll_away' &&
+    params['halfSashay'] == false &&
+    params[rollAwayStaysPutMarker] != true;
+
+/// [params] of a figure of [move], without [rollAwayStaysPutMarker], and
+/// without a roll away's `halfSashay: false` when the marker is not beside it
+/// (taxonomy v41, #2736, the maintainer's decision to read every roll away
+/// stored before v41 as a half sashay).
+///
+/// Before v41 `false` was the flag's default and meant an ordinary roll away:
+/// the figure editor stored it on every roll away it created, and the
+/// ContraDB importer on every one it read, and a v40 build still writes it so
+/// when its user turns the flag off. Since v41 it means the guiding dancer
+/// stays put, and a v41 build always writes the marker with it
+/// ([_rollAwayAsStored]). A `false` without the marker was therefore written
+/// by a build before v41, on this device or on another one over Device Sync,
+/// a backup, an archive or a dance link, and decodes as the default, a half
+/// sashay. `DanceRepository`'s one-time sweep rewrites the dances stored here
+/// so.
+Map<String, Object?> _withoutPreV41HalfSashay(
+  String move,
+  Map<String, Object?> params,
+) {
+  if (move != 'roll_away') return params;
+  final preV41 = _isPreV41HalfSashay(move, params);
+  if (!preV41 && !params.containsKey(rollAwayStaysPutMarker)) return params;
+  return {...params}
+    ..remove(rollAwayStaysPutMarker)
+    ..removeWhere((k, _) => preV41 && k == 'halfSashay');
+}
+
+/// Whether [raw], a decoded `figures_json` array, holds a roll away whose
+/// `halfSashay: false` was written before taxonomy v41 (#2736): one that
+/// decoding reads as a half sashay. Recurses into structural containers.
+bool hasPreV41RollAwayHalfSashay(Object? raw) {
+  if (raw is! List) return false;
+  for (final entry in raw) {
+    if (entry is! Map) continue;
+    final move = entry['move'];
+    final params = entry['params'];
+    if (move is! String || params is! Map) continue;
+    if (_isPreV41HalfSashay(move, params.cast<String, Object?>())) {
+      return true;
+    }
+    if (isContainerMove(move) &&
+        hasPreV41RollAwayHalfSashay(params['figures'])) {
+      return true;
+    }
+  }
+  return false;
 }
 
 String? _optionalOverride(Object? raw) {

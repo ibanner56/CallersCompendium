@@ -39,6 +39,15 @@ void main() {
       expect(figures.every((f) => !f.params.containsKey('beats')), isTrue);
     });
 
+    test('a balance in a shape keeps its own figure (taxonomy v41)', () async {
+      // Not corpus wording: a whole-set balance in a diamond is not the
+      // swing's balance, though both name everyone.
+      final figures = await _ccFigures('(16) Balance diamond, everyone swing');
+      expect(figures.map((f) => f.move), ['balance', 'swing']);
+      expect(figures.first.params['formation'], 'diamond');
+      expect(figures.last.params['prefix'], isNot('balance'));
+    });
+
     test('nothing left for the last figure keeps the line text', () async {
       // Not read as figures danced at the same time (decision 9).
       for (final line in [

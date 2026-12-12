@@ -1710,7 +1710,9 @@ To be defined later with worked examples.
 - **h4 contribution** (D7): 0.
 - **progression-eligible:** no (baseline is not progression-capable; no net displacement).
 - **sources:** ContraDanceVerifier `TryBalance` (`balance ring` branch — no positional change,
-  FigureSimulator.cs:783); CallersCompendium taxonomy `balance_the_ring` MoveDef (`beats` 4).
+  FigureSimulator.cs:783); CallersCompendium taxonomy `balance_the_ring`, a MoveDef until v40 and since
+  v41 an alias of `balance` pinned to `who: everyone, formation: ring, hand: unspecified` (#2809), which keeps this
+  operation while its pins hold (`beats` 4).
 
 ### `box_the_gnat`
 
@@ -1923,12 +1925,20 @@ To be defined later with worked examples.
 
 - **summary:** Two dancers of the `whom` pair **trade places**, one rolling across in front of
   the other (optionally with a half sashay).
-- **params** (meets CallersCompendium baseline `{who, whom, halfSashay, beats}`):
+- **params** (meets CallersCompendium baseline `{who, whom, where, halfSashay, beats}`, taxonomy
+  v41):
   - `who` — dancer set, default `role1s` (`neighbors` until taxonomy v38). Descriptive/actor context; **no end-position
     effect**.
   - `whom` — dancer set, default `partners`. **The relationship that trades** — names the
     swapping pair.
-  - `halfSashay` — flag, default `false`. Styling (sashay vs. roll); **no end-state effect**.
+  - `where` — `across`, `along` or `diagonally`, default unstated (taxonomy v41, #2736). The
+    direction of the trade; **no end-position effect**: the `whom` pair trades wherever it
+    stands.
+  - `halfSashay` — flag, default `true` since taxonomy v41 (`false` before it, when it was
+    styling). On, the guiding dancer sidesteps across and the pair trades places. Off, the
+    guiding dancer **stays put** and only the rolled dancer moves, to a place this compiler does
+    not model yet, so that figure is **deferred** when read, not answered as a trade (agent's
+    call on #2736, 2026-12-12).
   - `beats` — int, default 4 (baseline good=[4]).
 - **preconditions:** the `whom` pair must be resolvable within the h4. Positionally
   **orientation-agnostic** — the pair swaps wherever they stand.
@@ -1957,7 +1967,8 @@ To be defined later with worked examples.
   in.
 - **sources:** ContraDanceVerifier `TryRollAway` / `DoRollAway` (full position swap of the pair,
   orientation-agnostic, FigureSimulator.cs:2506/2542); user (swap the `whom` pair; `who` /
-  `halfSashay` are styling); CallersCompendium taxonomy `roll_away` MoveDef.
+  `halfSashay` are styling, which held until `halfSashay` gained the stay-put reading in
+  taxonomy v41); CallersCompendium taxonomy `roll_away` MoveDef.
 
 ### `california_twirl`
 

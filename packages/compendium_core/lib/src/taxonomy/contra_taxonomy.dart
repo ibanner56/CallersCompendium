@@ -36,6 +36,15 @@ const List<String> _passWhoChoices = [
   ParamVocab.unspecified,
 ];
 
+/// `roll_away.where` (taxonomy v41, #2736): where the rolled dancer goes, or
+/// unstated. `diagonally` displays as "diagonally across".
+const List<String> rollAwayWheres = [
+  'across',
+  'along',
+  'diagonally',
+  ParamVocab.unspecified,
+];
+
 /// `pass_through.where`: any direction, or unstated (v40).
 const List<String> _passWhereChoices = [
   ...ParamVocab.directions,
@@ -140,6 +149,12 @@ const _heyMeetTargetChoices = [
 /// back in. Each token humanizes to its label ("lines of three", "in a
 /// ring"); `longLines` is the default and the value the `long_lines` alias
 /// pins.
+///
+/// `custom` (v41, #2808) is any other formation, or any other dancers, named
+/// in words: the words are its sibling [forwardAndBackFormationTextParam],
+/// shown in the formation's place. It stands for every shape the list does
+/// not name (lines of eight, two rings, "Ones go forward and back"), so
+/// none of them needs a token of its own.
 const List<String> forwardAndBackFormations = [
   'longLines',
   'inSquares',
@@ -153,6 +168,27 @@ const List<String> forwardAndBackFormations = [
   'inARing',
   'inLinesAtHeads',
   'inLinesAtSides',
+  forwardAndBackCustomFormation,
+];
+
+/// `balance.formation` (v41, #2809): the shape the whole set balances in.
+/// Cut from the Caller's Box corpus (cb-dances): ring, star, diamond, facing
+/// star, cloverleaf and long lines, the shapes the maintainer chose
+/// (2026-12-12). Every other shape, waves of two, three, six or eight among
+/// them, is [balanceFormationCustom] with its own words in
+/// [balanceFormationTextParam]. Waves of four, long waves, diagonal and
+/// interlocking waves are not here: the wave figures hold them. `ring` is the
+/// value the `balance_the_ring` alias pins. [ParamVocab.unspecified], the
+/// default, states no shape.
+const List<String> balanceFormations = [
+  'ring',
+  'star',
+  'diamond',
+  'facingStar',
+  'cloverleaf',
+  'longLines',
+  balanceFormationCustom,
+  ParamVocab.unspecified,
 ];
 
 // The single-dancer identities (ContraDB chooser_dancer: 1st/2nd couple x
@@ -305,16 +341,27 @@ final Taxonomy contraTaxonomy = Taxonomy(
           defaultValue: ParamVocab.unspecified,
           choices: _handOrUnspecified,
         ),
+        // v41 (#2809): the shape the whole set balances in. Unstated by
+        // default, as `hand` is: a source that names no shape states none.
+        // The editor offers it only while `who` is `everyone`, and `hand`
+        // only otherwise or in a star, unless it already holds a value
+        // ([hidesBalanceField]); a field that is hidden is cleared
+        // ([applyParamChange]). Stored only while stated
+        // ([Taxonomy.dropUnstatedParams]), so a balance that names no shape
+        // carries no key a build before v41 would reject.
+        balanceFormationParam: ParamSpec(
+          ParamKind.choice,
+          defaultValue: ParamVocab.unspecified,
+          choices: balanceFormations,
+        ),
+        // The dancer's own words for a `custom` formation, read only then.
+        balanceFormationTextParam: ParamSpec(ParamKind.text, defaultValue: ''),
         'beats': _beats4,
       },
-      renderTemplate: '{who} {move}',
-      goodBeats: [4],
-    ),
-    const MoveDef(
-      id: 'balance_the_ring',
-      displayName: 'balance the ring',
-      params: {'beats': _beats4},
-      renderTemplate: '{move}',
+      // Canonical: the formation after the name. Unstated renders nothing, so
+      // a balance that names no shape keeps its canonical text, and the
+      // `balance_the_ring` alias blanks its pins and reads "balance the ring".
+      renderTemplate: '{who} {move} {formation}',
       goodBeats: [4],
     ),
     const MoveDef(
@@ -444,6 +491,13 @@ final Taxonomy contraTaxonomy = Taxonomy(
           ParamKind.choice,
           defaultValue: 'longLines',
           choices: forwardAndBackFormations,
+        ),
+        // v41 (#2808): the words of a `custom` formation, read only while the
+        // formation is `custom`. Stored only while it holds words
+        // ([forwardAndBackFormationTextParam]).
+        forwardAndBackFormationTextParam: ParamSpec(
+          ParamKind.text,
+          defaultValue: '',
         ),
         'goBack': ParamSpec(ParamKind.flag, defaultValue: true),
         'beats': ParamSpec(ParamKind.beats, defaultValue: 8),
@@ -797,10 +851,28 @@ final Taxonomy contraTaxonomy = Taxonomy(
         // ContraDB roll_away's `whom` (chooser_pairs_or_ones_or_twos): the
         // relationship being rolled away.
         'whom': ParamSpec(ParamKind.dancerSet, defaultValue: 'partners'),
-        'halfSashay': ParamSpec(ParamKind.flag, defaultValue: false),
+        // v41 (#2736): where the rolled dancer goes. A `choice`, not a
+        // `direction`: `diagonally` is not in the shared direction vocabulary
+        // (the display writes it "diagonally across"). Unstated by default,
+        // so a figure stored before v41 states no direction.
+        'where': ParamSpec(
+          ParamKind.choice,
+          defaultValue: ParamVocab.unspecified,
+          choices: rollAwayWheres,
+        ),
+        // v41 (#2736): whether `who`, the dancer guiding the roll, sidesteps
+        // across as the other rolls (on: the usual roll away) or stays put
+        // (off: only the rolled dancer moves, "(W roll R, M stay put)" in the
+        // Caller's Box). Defaults on, because that is what a roll away is
+        // broadly taken to mean, so a figure stored before v41 without the
+        // flag now reads as a half sashay (maintainer decision 1 on #2736).
+        'halfSashay': ParamSpec(ParamKind.flag, defaultValue: true),
         'beats': ParamSpec(ParamKind.beats, defaultValue: 4),
       },
-      renderTemplate: '{who} {move} {whom}',
+      // `{where}` renders nothing while `where` is unspecified, so every figure
+      // stored before v41 keeps its canonical text. The display line (with
+      // its half-sashay or stay-put clause) is `_displayBaseRenderers`'.
+      renderTemplate: '{who} {move} {whom} {where}',
       goodBeats: [4],
     ),
     // --- Roadmap 2.4a: simple moves (PR1) ---
@@ -2164,6 +2236,28 @@ final Taxonomy contraTaxonomy = Taxonomy(
       id: 'hand_cast',
       displayName: 'hand cast',
       targetMove: 'gate',
+      listedAsMove: true,
+    ),
+    // v41 (#2809): a move until v40, now `balance` pinned to the whole set
+    // in a ring. Listed as a move for the reasons `long_lines` is: its
+    // figures are stored under its own id, and dialects hold names and
+    // wordings keyed on it. It pins what a v40 balance the ring left unsaid
+    // too, an unstated hand, so only a figure a v40 build could store routes
+    // to it: one stating a hand stays a `balance` in a ring, which shows the
+    // hand ("balance the ring" would hide it, and a v40 build would reject
+    // it as an unknown param). Routes to `balance` when any pin changes, and
+    // a balance by everyone in a ring with no hand is stored as
+    // `balance_the_ring`, keeping its canonical text.
+    const MoveAlias(
+      id: 'balance_the_ring',
+      displayName: 'balance the ring',
+      targetMove: 'balance',
+      pinnedParams: {
+        'who': 'everyone',
+        balanceFormationParam: 'ring',
+        'hand': ParamVocab.unspecified,
+      },
+      inversePairId: 'balance',
       listedAsMove: true,
     ),
     const MoveAlias(

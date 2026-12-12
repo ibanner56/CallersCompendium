@@ -207,11 +207,17 @@ void main() {
           final stated = {pin.key: contradiction};
           checked++;
           // An alias's own meanings for an omitted param (v40's `pass_by`)
-          // still apply once it is routed, as `effectiveParams` reads them.
+          // still apply once it is routed, as `effectiveParams` reads them,
+          // and so do its other pins, which the figure leaves unstated (a
+          // `balance_the_ring` in a star is still everyone's, v41).
           expect(
             buildFigure(entry.key, stated),
             equals(
-              buildFigure(target, {...entry.value.defaultParams, ...stated}),
+              buildFigure(target, {
+                ...entry.value.defaultParams,
+                ...entry.value.pinnedParams,
+                ...stated,
+              }),
             ),
             reason:
                 '${entry.key} stating ${pin.key}: $contradiction should read '
@@ -221,6 +227,51 @@ void main() {
       }
       // Every pinned alias but none of them skipped silently.
       expect(checked, greaterThanOrEqualTo(6));
+    });
+
+    test('an alias with its own operation keeps it while its pins hold', () {
+      // Core's taxonomy v41: `balance_the_ring` is `balance` by everyone in a
+      // ring, and this compiler has an operation of its own for it.
+      final ring = buildFigure('balance_the_ring', const {});
+      expect(ring, isNotNull);
+      expect(buildFigure('balance_the_ring', const {'beats': 4}), equals(ring));
+      expect(
+        buildFigure('balance', const {'who': 'everyone', 'formation': 'ring'}),
+        equals(ring),
+      );
+      // A stated hand is not one: the ring pins an unstated hand.
+      expect(
+        buildFigure('balance', const {
+          'who': 'everyone',
+          'formation': 'ring',
+          'hand': 'right',
+        }),
+        isNot(equals(ring)),
+      );
+      // Any other shape or subject is a balance in that shape, which is
+      // deferred, as forward and back's other formations are.
+      for (final (move, params) in const [
+        ('balance_the_ring', {'formation': 'diamond'}),
+        ('balance', {'who': 'everyone', 'formation': 'diamond'}),
+        ('balance', {'who': 'partners', 'formation': 'ring'}),
+        ('balance', {'who': 'everyone', 'formation': 'custom'}),
+      ]) {
+        final parsed = parseDance({
+          'title': 'shape probe',
+          'formation': {'shape': 'dupleImproper'},
+          'progression': 'single',
+          'figures': [
+            {'move': move, 'params': params},
+          ],
+        });
+        expect(parsed.valueOrNull, isNull, reason: '$move $params');
+        expect(parsed.errorOrNull?.deferred, isTrue, reason: '$move $params');
+      }
+      // A balance with no shape is still a balance.
+      expect(
+        buildFigure('balance', const {'who': 'everyone', 'hand': 'right'}),
+        isA<Balance>(),
+      );
     });
 
     test('a stated `unspecified` is not read as a concrete default', () {

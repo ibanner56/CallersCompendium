@@ -742,9 +742,10 @@ class FigureDraft {
     );
   }
 
-  /// Copy of [params] for persistence. A custom figure's `params['text']` is
-  /// figure-like (one line beside structured figures), so it goes through the
-  /// same [canonicalizeNote] chokepoint as [note], unlike the dance-level prose
+  /// Copy of [params] for persistence. A custom figure's `params['text']`,
+  /// and a forward and back's `custom` words (#2808), are figure-like (one
+  /// line beside structured figures), so they go through the same
+  /// [canonicalizeNote] chokepoint as [note], unlike the dance-level prose
   /// fields, which stay verbatim (#613). Re-saving already-canonical text is
   /// idempotent (DIA-02).
   Map<String, Object?> _canonicalParams(
@@ -763,6 +764,13 @@ class FigureDraft {
       if (text.isNotEmpty) {
         copy['text'] = canonicalizeNote(text);
       }
+    }
+    // A `custom` formation's words (a forward and back's, #2808, or a
+    // balance's shape, #2809) are one line of figure text too, stored with their role words canonical (`robins` as `role2s`), as
+    // an import and a typed line store them.
+    final words = copy[forwardAndBackFormationTextParam];
+    if (words is String && words.isNotEmpty) {
+      copy[forwardAndBackFormationTextParam] = canonicalizeNote(words);
     }
     return copy;
   }
@@ -1193,4 +1201,24 @@ FigureBarsRescale rescaleFigureBars(
     draft.params['beats'] = beats;
   }
   return FigureBarsRescale.rescaled;
+}
+
+/// The params [draft] must state before the dance editor saves it
+/// ([Taxonomy.unstatedRequiredParams]). A figure entered in this edit
+/// ([FigureDraft.enteredNew]) must state all of them, as taxonomy v40 asks; a
+/// figure already in the dance need only give a `custom` formation its words
+/// (a forward and back's, #2808, or a balance's, #2809), which it can lack only if the formation was
+/// changed in this edit: no import, and no app before taxonomy v41, stores
+/// one without them. A use of a compound is never held back.
+List<String> unstatedParamsBlockingSave(FigureDraft draft, Taxonomy taxonomy) {
+  final move = draft.move;
+  if (move == null || draft.compound != null) return const [];
+  final missing = taxonomy.unstatedRequiredParams(
+    Figure(move: move, params: draft.params),
+  );
+  if (draft.enteredNew) return missing;
+  return [
+    for (final key in missing)
+      if (key == forwardAndBackFormationTextParam) key,
+  ];
 }

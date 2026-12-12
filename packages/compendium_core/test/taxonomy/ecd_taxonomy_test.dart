@@ -10,8 +10,8 @@ const _adrMovements = {
   // §7.2 (swat the flea is an alias of box the gnat)
   'turn_single', 'turn_alone', 'hand_turn', 'two_hand_turn', 'arm_turn',
   'shoulder_round', 'swing', 'box_the_gnat', 'gate', 'orbit', 'mad_robin',
-  // §7.3
-  'balance', 'balance_ring', 'circle', 'star', 'form_short_wave',
+  // §7.3 (balance the ring is an alias of balance, ECD taxonomy v2)
+  'balance', 'circle', 'star', 'form_short_wave',
   'form_long_wave',
   // §7.4
   'circular_hey', 'rights_and_lefts', 'chain', 'figure_eight', 'dolphin_hey',
@@ -22,6 +22,8 @@ const _adrMovements = {
   'back_to_back', 'siding', 'pass_through', 'promenade', 'poussette', 'arch',
   'rollaway', 'change_places', 'lead', 'cast', 'galop', 'chevron',
   'bend_line',
+  // §7.5, added in taxonomy v2 (#2874)
+  'spiral',
   // §9.3, from the check against one caller's notes
   'pull_by', 'hey_for_six', 'petronella', 'contra_corners',
 };
@@ -54,7 +56,12 @@ void main() {
       expect(ecdTaxonomy.moves.keys.toSet(), {
         for (final id in _adrMovements) 'ecd_$id',
       });
-      expect(ecdTaxonomy.aliases.keys, ['ecd_swat_the_flea', 'ecd_hand_cast']);
+      expect(ecdTaxonomy.aliases.keys, [
+        'ecd_swat_the_flea',
+        // ECD taxonomy v2 (#2809): a balance in a ring.
+        'ecd_balance_ring',
+        'ecd_hand_cast',
+      ]);
       expect(ecdTaxonomy.form, DanceForm.ecd);
     });
 
@@ -682,6 +689,9 @@ void main() {
         'places',
         'whom',
         'destination',
+        // ECD v2 (#2860): a `placeOf` or `custom` destination's own words.
+        ecdDestinationOfParam,
+        ecdDestinationTextParam,
         'beats',
       });
       expect(def.params['direction']!.kind, ParamKind.choice);
@@ -851,6 +861,35 @@ void main() {
       expect(
         ecdTaxonomy.moves['ecd_cast']!.searchKeywords,
         contains('cast off'),
+      );
+    });
+  });
+
+  group('spiral (§7.5, #2874)', () {
+    Figure spiral(Map<String, Object> params) =>
+        testFigure(move: 'ecd_spiral', params: params);
+
+    test('shows in or out, direction, travel and destination as stated', () {
+      expect(
+        _show(
+          spiral({
+            'who': ['ones'],
+            'inOut': 'in',
+            'direction': 'clockwise',
+            'travel': 1.5,
+            'destination': 'originalPlaces',
+          }),
+        ),
+        'ones spiral in clockwise 1½, to original places',
+      );
+      expect(_show(spiral({'inOut': 'out', 'travel': 1.0})), 'spiral out once');
+    });
+
+    test('an unstated value is left out, not assumed', () {
+      expect(_show(spiral(const {})), 'spiral');
+      expect(
+        ecdTaxonomy.effectiveParams(Figure(move: 'ecd_spiral'))['inOut'],
+        ParamVocab.unspecified,
       );
     });
   });

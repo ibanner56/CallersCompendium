@@ -685,6 +685,14 @@ class FigureRenderer {
               name,
               params,
               forCanonical: false,
+              placeOfWords: _ecdPlaceOfWords(
+                def,
+                params,
+                dialect,
+                verbose,
+                decimals,
+                forCanonical: false,
+              ),
             );
             if (words != null) wordingSlots[name] = words;
           }
@@ -720,6 +728,14 @@ class FigureRenderer {
                 name,
                 params,
                 forCanonical: false,
+                placeOfWords: _ecdPlaceOfWords(
+                  def,
+                  params,
+                  dialect,
+                  verbose,
+                  decimals,
+                  forCanonical: false,
+                ),
               );
               if (words != null && words.isNotEmpty) value = words;
             }
@@ -949,6 +965,14 @@ class FigureRenderer {
           name,
           params,
           forCanonical: forCanonical,
+          placeOfWords: _ecdPlaceOfWords(
+            def,
+            params,
+            dialect,
+            verbose,
+            decimals,
+            forCanonical: forCanonical,
+          ),
         );
         if (words != null) slots[name] = words;
       }
@@ -974,6 +998,28 @@ class FigureRenderer {
         ? _spliceAssumedSubjectMarker(line)
         : _stripSubjectMark(line);
   }
+
+  /// The words of the selector a `placeOf` destination names ("first
+  /// corners"), in [dialect]'s terms, for [ecdSlotWords]; empty for any other
+  /// destination (ECD v2, #2860).
+  String _ecdPlaceOfWords(
+    MoveDef def,
+    Map<String, Object?> params,
+    Dialect dialect,
+    bool verbose,
+    bool decimals, {
+    required bool forCanonical,
+  }) => params['destination'] == 'placeOf'
+      ? _renderValue(
+          ecdDestinationOfParam,
+          params[ecdDestinationOfParam],
+          def.params[ecdDestinationOfParam],
+          dialect,
+          verbose,
+          decimals,
+          forCanonical,
+        )
+      : '';
 
   /// [lines], a sequence's display lines for [children], with an ECD star
   /// that ends the sequence back in place by a stated hand, after a star of
@@ -1262,15 +1308,37 @@ class FigureRenderer {
     if (sourceName.isEmpty || !rendered.contains(sourceName)) {
       return _gerundiveRenderedFallback(figure.move, rendered);
     }
-    return rendered.replaceFirst(
-      sourceName,
-      isTakeOnly
-          ? 'taking'
-          : hasDialectMoveSubstitution
-          ? _gerundiveDialectMoveName(renderedName)
-          : _gerundiveMoveName(figure.move, def.id, renderedName),
+    return _gerundiveStayPut(
+      figure,
+      def,
+      rendered.replaceFirst(
+        sourceName,
+        isTakeOnly
+            ? 'taking'
+            : hasDialectMoveSubstitution
+            ? _gerundiveDialectMoveName(renderedName)
+            : _gerundiveMoveName(figure.move, def.id, renderedName),
+      ),
     );
   }
+
+  /// A roll away without a half sashay ends its display line with the
+  /// guiding dancer's clause, ", larks stay put" (taxonomy v41, #2736); as a
+  /// modifier it reads ", larks staying put", as the move name reads "rolling
+  /// away". Only a line that ends with that clause changes, and never a
+  /// figure's own wording override, which is left as written.
+  String _gerundiveStayPut(Figure figure, MoveDef def, String line) {
+    if (def.id != 'roll_away' ||
+        figure.wordingOverride != null ||
+        taxonomy.effectiveParams(figure)['halfSashay'] != false ||
+        !line.endsWith(_stayPutSuffix)) {
+      return line;
+    }
+    return '${line.substring(0, line.length - _stayPutSuffix.length)}'
+        ' staying put';
+  }
+
+  static const String _stayPutSuffix = ' stay put';
 
   String _gerundiveDialectMoveName(String renderedName) {
     final words = renderedName.split(' ');
@@ -1494,6 +1562,20 @@ class FigureRenderer {
         slots[name] = '';
         continue;
       }
+      // A balance's shape (contra v41, ECD v2; #2809) reads as a phrase, and
+      // a `custom` one as its own words.
+      if (name == balanceFormationParam &&
+          (def.id == 'balance' || def.id == 'ecd_balance')) {
+        slots[name] = _balanceShapeWords(params, dialect);
+        continue;
+      }
+      // A `custom` formation reads its sibling words (#2808).
+      if (name == 'formation' &&
+          params[name] == forwardAndBackCustomFormation &&
+          def.params.containsKey(forwardAndBackFormationTextParam)) {
+        slots[name] = _customFormationWords(params, dialect);
+        continue;
+      }
       // A fraction reads its sibling amount while it is `other` (#2120).
       final value = def.params[name]?.kind == ParamKind.fraction
           ? _renderFraction(
@@ -1617,9 +1699,19 @@ class FigureRenderer {
       if (branch != _moveWordingDefaultBranches[moveId]) return null;
     }
     final legacy = dialect.moveWordings[moveId];
-    return _isUsableMoveWording(legacy) && _wordingFitsMove(moveId, legacy!)
-        ? legacy
-        : null;
+    if (!_isUsableMoveWording(legacy) || !_wordingFitsMove(moveId, legacy!)) {
+      return null;
+    }
+    // A roll away without a half sashay (taxonomy v41, #2736) is a different
+    // figure from the one a wording saved before v41 was written for: one
+    // that does not say who stays put would show the line as a plain roll
+    // away, so the default line, which does, is shown instead.
+    if (moveId == 'roll_away' &&
+        params['halfSashay'] == false &&
+        !_wordingSlotNames(legacy).contains('stayPut')) {
+      return null;
+    }
+    return legacy;
   }
 
   static bool _isCompleteBranchWording(
@@ -2995,12 +3087,41 @@ class FigureRenderer {
     'fifthPartners': 'fifth partner',
   };
 
+  /// The words a `custom` formation (taxonomy v41: a forward and back's,
+  /// #2808, or a balance's shape, #2809, via [_balanceShapeWords]) shows in
+  /// the formation's place, on one line, as a text param renders,
+  /// with its role tokens in [dialect]'s words as a custom figure's text has
+  /// them ([renderFreeText]: the Caller's Box importer stores `role2s` for
+  /// its `Women`); empty when it states none, so the line is the move alone
+  /// rather than the word "custom".
+  String _customFormationWords(Map<String, Object?> params, Dialect dialect) {
+    final words = statedFormationText(params);
+    if (words == null) return '';
+    return renderFreeText(
+      sanitizeImportedText(
+        words.replaceAll(_lineBreaks, ' '),
+        allowLineBreaks: false,
+      ),
+      dialect,
+    );
+  }
+
+  /// A balance's shape (contra v41, ECD v2; #2809) as [balanceFormationWords]
+  /// words it, except that a `custom` shape's words are shown as a forward and
+  /// back's are ([_customFormationWords]): on one line, with their role tokens
+  /// in [dialect]'s words.
+  String _balanceShapeWords(Map<String, Object?> params, Dialect dialect) =>
+      params[balanceFormationParam] == balanceFormationCustom
+      ? _customFormationWords(params, dialect)
+      : balanceFormationWords(params);
+
   /// The display base renderer for [figure], whose move resolves to [def].
   ///
   /// `long_lines` takes none although `forward_and_back`, its target since
   /// taxonomy v39, has one: it keeps the line it had as a move, "long lines"
   /// from its template with the direction added by [renderSummary]. Nor does
-  /// `pass_by` (v40), whose target is `pass_through`.
+  /// `pass_by` (v40), whose target is `pass_through`, nor `balance_the_ring`
+  /// (v41), whose target is `balance`.
   ///
   /// `hand_cast` (taxonomy v40), an alias of `gate` listed as a move, takes
   /// `gate`'s renderer under its own id and name, so it reads "hand cast" with
@@ -3008,8 +3129,15 @@ class FigureRenderer {
   /// dialect's name for it, never one for `gate`, applies.
   static _DisplayBaseRenderer? _displayBaseFor(Figure figure, MoveDef def) {
     // `pass_by` (an alias of `pass_through` since v40) likewise keeps the
-    // line it had as a move: its template with "pass by %S shoulders".
-    if (figure.move == 'long_lines' || figure.move == 'pass_by') return null;
+    // line it had as a move: its template with "pass by %S shoulders". So
+    // does `balance_the_ring` (an alias of `balance` since v41): its pins
+    // are its name, "balance the ring", which the balance line would say
+    // again ("everyone balance in a ring").
+    if (figure.move == 'long_lines' ||
+        figure.move == 'pass_by' ||
+        figure.move == 'balance_the_ring') {
+      return null;
+    }
     final base = _displayBaseRenderers[def.id];
     if (figure.move != 'hand_cast' || base == null) return base;
     final aliasId = figure.move;
@@ -3046,15 +3174,19 @@ class FigureRenderer {
     // for the move replaces "forward & back"; "forward" alone is a direction
     // word, not the move's name, and is never substituted.
     'forward_and_back': (r, def, params, dialect, verbose, decimals) {
-      final formation = r._renderValue(
-        'formation',
-        params['formation'],
-        def.params['formation'],
-        dialect,
-        verbose,
-        decimals,
-        false,
-      );
+      // A `custom` formation (taxonomy v41, #2808) reads its words in the
+      // formation's place: "lines of eight forward & back".
+      final formation = params['formation'] == forwardAndBackCustomFormation
+          ? r._customFormationWords(params, dialect)
+          : r._renderValue(
+              'formation',
+              params['formation'],
+              def.params['formation'],
+              dialect,
+              verbose,
+              decimals,
+              false,
+            );
       final move = params['goBack'] == false
           ? 'forward'
           : r._renderMoveName(
@@ -3117,13 +3249,17 @@ class FigureRenderer {
     // humanizes, surfacing malformed data rather than hiding it. The slot
     // holds the bare side, so a dialect wording can phrase it its own way
     // (`[with {hand} hands]`).
+    //
+    // The shape (taxonomy v41, #2809) follows the hand ("everyone balance
+    // right hand in a star"), worded as on the canonical line.
     'balance': (r, def, params, dialect, verbose, decimals) {
       final hand = params['hand'];
       return _displayTemplate({
         'who': r._subjectWho(params, dialect),
         'move': r._renderMoveName(def.id, def.displayName, params, dialect),
         'hand': _isUnspecified(hand) ? '' : _displayScalar(hand),
-      }, '{who} {move}[ {hand} hand]');
+        'formation': r._balanceShapeWords(params, dialect),
+      }, '{who} {move}[ {hand} hand][ {formation}]');
     },
     // Give-and-take's `give` flag changes the spoken move name. The canonical
     // template keeps the full "give & take" vocabulary; display omits "give &"
@@ -4425,6 +4561,32 @@ class FigureRenderer {
         'direction': dirClause,
       }, '{who} {move} {shoulder} {direction}');
     },
+    // roll_away (taxonomy v41, #2736): the half sashay is shown as ContraDB's
+    // libfigure param.js shows it, "with a half sashay" after the line.
+    // Without one, the guiding dancer stays put, and the line says so:
+    // "larks roll away partner diagonally across, larks stay put" (the
+    // maintainer's example). An unstated `where` reads nothing, and
+    // `diagonally` reads "diagonally across". `renderCanonical` keeps
+    // expanding `renderTemplate`, which has neither clause.
+    'roll_away': (r, def, params, dialect, verbose, decimals) {
+      final where = params['where'];
+      final whereClause = where is! String || _isUnspecified(where)
+          ? ''
+          : where == 'diagonally'
+          ? 'diagonally across'
+          : _displayScalar(where);
+      final stays = params['halfSashay'] == false;
+      return _displayTemplate({
+        'who': r._subjectWho(params, dialect),
+        'move': r._renderMoveName(def.id, def.displayName, params, dialect),
+        'whom': r._displaySubject(params['whom'], dialect),
+        'where': whereClause,
+        'sashay': stays ? '' : 'with a half sashay',
+        'stayPut': stays
+            ? '${r._displaySubject(params['who'], dialect)} stay put'
+            : '',
+      }, '{who} {move} {whom}[ {where}][ {sashay}][, {stayPut}]');
+    },
   };
 
   /// DISPLAY-ONLY: the four-dancer pairing tokens ContraDB's `dancerIsPair`
@@ -4524,6 +4686,28 @@ class FigureRenderer {
     // `figure.move` is 'swat_the_flea' and it renders under its own name.
     'box_the_gnat': _BalancePlacement.afterWho,
     'swat_the_flea': _BalancePlacement.afterWho,
+  };
+
+  /// The words of a balance's named shape (contra taxonomy v41, ECD v2;
+  /// #2809) as a phrase ("in a diamond"), on the canonical and display lines
+  /// alike, and an unstated one as nothing. A `custom` shape's words are
+  /// [_balanceShapeWords]'s, since they need the dialect.
+  static String balanceFormationWords(Map<String, Object?> params) {
+    final formation = params[balanceFormationParam];
+    if (formation is! String || formation == ParamVocab.unspecified) return '';
+    return _balanceFormationPhrases[formation] ?? _humanize(formation);
+  }
+
+  static const Map<String, String> _balanceFormationPhrases = {
+    'ring': 'in a ring',
+    'star': 'in a star',
+    'diamond': 'in a diamond',
+    'facingStar': 'in a facing star',
+    'cloverleaf': 'in a cloverleaf',
+    'longLines': 'in long lines',
+    'lineOfFour': 'in a line of four',
+    'square': 'in a square',
+    'becket': 'in Becket formation',
   };
 
   static String _humanize(String token) =>

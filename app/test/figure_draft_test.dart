@@ -339,6 +339,19 @@ void main() {
       expect(draft.toFigure(canonicalizeNote: canon)!.params['who'], 'Larks');
     });
 
+    test('a custom forward and back formation stores its words canonically '
+        '(#2808)', () {
+      final draft = FigureDraft(
+        move: 'forward_and_back',
+        params: {'formation': 'custom', 'formationText': 'Robins'},
+      );
+      expect(draft.toFigure(canonicalizeNote: canon)!.params, {
+        'formation': 'custom',
+        'formationText': 'role2s',
+      });
+      expect(draft.params['formationText'], 'Robins');
+    });
+
     test('a custom child inside a meanwhile is canonicalised', () {
       final container = FigureDraft(
         meanwhileSides: [

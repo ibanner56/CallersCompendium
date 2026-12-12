@@ -974,6 +974,7 @@ class CompendiumRepositories {
     ecdTaxonomyV2CanonicalRebuildDoneKey: null,
     chainHandBackfillDoneKey: null,
     callersBoxRollAwayRoleRepairDoneKey: null,
+    rollAwayPreV41HalfSashayRepairDoneKey: null,
     shareableTextNormalisationScopeKey: _normalisationScope,
     normalisationDerivedIndexRepairDoneKey: null,
     customFieldIndexRepairDoneKey: null,
@@ -1119,6 +1120,10 @@ class CompendiumRepositories {
         onProgress: onDerivedRebuildProgress,
       );
       rebuiltThisCall = await _repairCallersBoxRollAwayIfNeeded(
+        alreadyRebuilt: rebuiltThisCall,
+        onProgress: onDerivedRebuildProgress,
+      );
+      rebuiltThisCall = await _repairRollAwayPreV41HalfSashayIfNeeded(
         alreadyRebuilt: rebuiltThisCall,
         onProgress: onDerivedRebuildProgress,
       );
@@ -2955,6 +2960,84 @@ class CompendiumRepositories {
     }
 
     await _writeSweepMarker(callersBoxRollAwayRoleRepairDoneKey, '"done"');
+    return alreadyRebuilt || rewroteAny;
+  }
+
+  /// Drops `halfSashay: false` from every `roll_away` a dance stored before
+  /// contra taxonomy v41 (#2736; see [rollAwayPreV41HalfSashayRepairDoneKey]),
+  /// so it reads as the half sashay it always meant. Every source, not only
+  /// ContraDB: the figure editor stored the same `false` as the default.
+  ///
+  /// Only a dance whose stored JSON holds such a roll away is rewritten
+  /// ([hasPreV41RollAwayHalfSashay]); decoding has already dropped the flag,
+  /// so re-encoding writes it without. As in
+  /// [_repairCallersBoxRollAwayIfNeeded], the rewrites and the durable
+  /// derived-rebuild marker commit together.
+  Future<bool> _repairRollAwayPreV41HalfSashayIfNeeded({
+    required bool alreadyRebuilt,
+    DerivedRebuildProgressCallback? onProgress,
+  }) async {
+    final done = await db
+        .customSelect(
+          'SELECT 1 FROM settings WHERE key = ? AND deleted_at IS NULL',
+          variables: [
+            Variable.withString(rollAwayPreV41HalfSashayRepairDoneKey),
+          ],
+        )
+        .get();
+    if (done.isNotEmpty) return alreadyRebuilt;
+
+    final rows = await db
+        .customSelect(
+          'SELECT id, figures_json FROM dances',
+          readsFrom: {db.dances},
+        )
+        .get();
+    var rewroteAny = false;
+    await db.transaction(() async {
+      for (final row in rows) {
+        final stored = row.read<String>('figures_json');
+        final Object? raw;
+        try {
+          raw = jsonDecode(stored);
+        } on FormatException {
+          continue;
+        }
+        if (!hasPreV41RollAwayHalfSashay(raw)) continue;
+        final figures = _decodeSweepFigures(stored);
+        // Skipped, not rewritten: the stored bytes stay exactly as they are.
+        if (figures == null) continue;
+        rewroteAny = true;
+        // normalization-structure-exempt: derived maintenance writes encoded
+        // figures already produced from the canonical dance model.
+        await db.customUpdate(
+          // sync-invariant-exclusion: maintenance-backfill is idempotent; not a sync record edit.
+          'UPDATE ${db.dances.actualTableName} SET figures_json = ? '
+          'WHERE id = ?',
+          variables: [
+            Variable<String>(encodeFigures(figures)),
+            Variable<String>(row.read<String>('id')),
+          ],
+          updates: {db.dances},
+          updateKind: UpdateKind.update,
+        );
+      }
+      if (rewroteAny) {
+        await _writeSweepMarker(derivedRebuildRequiredKey, 'true');
+      }
+    });
+
+    if (rewroteAny) {
+      await runDerivedRebuild(onProgress: onProgress);
+      await db.customUpdate(
+        'DELETE FROM ${db.settings.actualTableName} WHERE key = ?',
+        variables: [Variable<String>(derivedRebuildRequiredKey)],
+        updates: {db.settings},
+        updateKind: UpdateKind.delete,
+      );
+    }
+
+    await _writeSweepMarker(rollAwayPreV41HalfSashayRepairDoneKey, '"done"');
     return alreadyRebuilt || rewroteAny;
   }
 }
