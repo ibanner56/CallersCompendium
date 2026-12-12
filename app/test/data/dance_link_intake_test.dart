@@ -4,6 +4,7 @@ import 'package:compendium_app/l10n/app_localizations_en.dart';
 import 'package:compendium_app/src/data/archive_intake_service.dart';
 import 'package:compendium_app/src/data/dance_link_intake.dart';
 import 'package:compendium_app/src/export/dance_code.dart';
+import 'package:compendium_core/compendium_core.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../support/dance_links.dart';
@@ -53,6 +54,40 @@ void main() {
       expect(validation.isRejected, isFalse);
       expect(validation.json, danceLinkBundleJson());
       expect(validation.archive!.dances.single.title, danceLinkTitle);
+    });
+
+    test('a half contra corners comes back as it went (v41, #2847)', () async {
+      // A move param the frozen v2 dictionary predates: it compresses as
+      // plain text and reads back exactly, and intake still accepts it.
+      final figure = Figure(
+        move: 'contra_corners',
+        params: const {
+          'who': 'ones',
+          contraCornersFractionParam: 'half',
+          'beats': 8,
+        },
+      );
+      final bundle = encodeArchive(
+        CompendiumArchive(
+          exportedAt: DateTime.utc(2026, 12, 12),
+          dances: [
+            Dance(
+              id: 'cc-half',
+              title: 'Half Corners',
+              createdAt: DateTime.utc(2026, 1, 1),
+              updatedAt: DateTime.utc(2026, 1, 1),
+              figures: [figure],
+            ),
+          ],
+        ),
+      );
+      final validation = await validateDanceLink(encodeDanceLink(bundle));
+      expect(validation.isRejected, isFalse);
+      final back =
+          validation.archive!.dances.single.sectionedFigures.single.figure;
+      expect(back.move, 'contra_corners');
+      expect(back.params, figure.params);
+      expect(contraTaxonomy.validateFigure(back), isEmpty);
     });
 
     // A link of a few hundred characters can inflate to 512 KiB of tiny JSON
