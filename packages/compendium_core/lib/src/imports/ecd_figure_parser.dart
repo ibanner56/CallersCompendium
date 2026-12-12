@@ -3441,8 +3441,8 @@ List<_Step> _foldFigureEightLead(
 
 /// The couples a parsed line may name as who crosses or casts to start a
 /// double figure eight (#2863): a numbered couple, not a role, a corner, a
-/// single dancer or everyone (the author's call).
-const Set<String> _figureEightStartGroups = {'ones', 'twos', 'threes', 'fours'};
+/// single dancer or everyone (the author's call): each of [_coupleTokens].
+final Set<String> _figureEightStartGroups = {..._coupleTokens};
 
 /// [side] with the first step's stated subject given to each later step that
 /// states none, as "1st corners set and turn single" is read (§8.1).

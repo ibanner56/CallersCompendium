@@ -334,6 +334,17 @@ void main() {
         'crosses': 'ones',
         'casts': 'twos',
       });
+      // Every numbered couple, 5s included, in either form.
+      for (final line in [
+        '4s cross and 5s cast, double figure 8',
+        'double figure eight, 4s cross and 5s cast to start',
+      ]) {
+        expect(_one(line).params, {
+          'double': true,
+          'crosses': 'fours',
+          'casts': 'fives',
+        }, reason: line);
+      }
       // The figure eight does not take a lone crosser as its dancers.
       expect(_one('2s cross, double figure 8').params, {
         'double': true,
