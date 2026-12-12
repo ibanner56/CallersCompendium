@@ -304,7 +304,14 @@ void main() {
         expect(figures, hasLength(2));
         expect(figures[0].move, 'pass_the_ocean');
         expect(figures[0].params.containsKey('balance'), isFalse);
-        expect(figures[1].isCustom, isTrue);
+        // A circular wave is a balance's custom shape since taxonomy v41
+        // (#2809), which keeps the qualifier; the others stay custom.
+        if (line.contains('circular')) {
+          expect(figures[1].move, 'balance');
+          expect(figures[1].params['formationText'], 'circular wave');
+        } else {
+          expect(figures[1].isCustom, isTrue);
+        }
         // Beats are untouched either way — the fold summed them, and not
         // folding leaves the same two counts in place.
         expect(_totalBeats(figures), 8);

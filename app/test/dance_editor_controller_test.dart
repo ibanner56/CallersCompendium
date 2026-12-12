@@ -4264,6 +4264,82 @@ void main() {
         },
       );
 
+      test('a custom forward and back formation\'s words read in the dialect '
+          'and save as tokens (#2808)', () async {
+        final controller = DanceEditorController(
+          repositories: openTestRepositories(),
+          danceId: 'd1',
+          dialects: DialectsByForm.all(Dialect.larksRobins),
+          debounce: testDebounce,
+        );
+        addTearDown(controller.dispose);
+        await controller.load(
+          dance: sampleDance(id: 'd1').copyWith(
+            figures: [
+              testFigure(
+                move: 'forward_and_back',
+                params: const {
+                  'formation': 'custom',
+                  'formationText': 'role2s',
+                },
+              ),
+            ],
+          ),
+          fieldDefs: const [],
+        );
+        expect(
+          controller.figureDrafts.single.params['formationText'],
+          'robins',
+        );
+
+        controller.updateDialects(DialectsByForm.all(Dialect.leadsFollows));
+
+        expect(
+          controller.figureDrafts.single.params['formationText'],
+          'follows',
+        );
+        expect(
+          figuresOf(controller.buildDance()).single.params['formationText'],
+          'role2s',
+        );
+      });
+
+      test(
+        'a forward and back already in the dance, changed to a custom '
+        'formation, holds back the save until it has words (#2808)',
+        () async {
+          final controller = DanceEditorController(
+            repositories: openTestRepositories(),
+            danceId: 'd1',
+            dialects: DialectsByForm.all(Dialect.larksRobins),
+            debounce: testDebounce,
+          );
+          addTearDown(controller.dispose);
+          await controller.load(
+            dance: sampleDance(id: 'd1').copyWith(
+              figures: [
+                testFigure(
+                  move: 'forward_and_back',
+                  params: const {'formation': 'inLinesAtSides'},
+                ),
+              ],
+            ),
+            fieldDefs: const [],
+          );
+          final draft = controller.figureDrafts.single;
+          expect(draft.enteredNew, isFalse);
+          expect(controller.figuresMissingRequiredParams, isEmpty);
+
+          draft.params['formation'] = 'custom';
+          expect(controller.figuresMissingRequiredParams.map((m) => m.params), [
+            ['formationText'],
+          ]);
+
+          draft.params['formationText'] = 'lines of eight';
+          expect(controller.figuresMissingRequiredParams, isEmpty);
+        },
+      );
+
       test('a dialect change re-renders a group title when nothing else names '
           'a role', () async {
         final controller = DanceEditorController(

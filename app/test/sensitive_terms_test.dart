@@ -83,6 +83,13 @@ void main() {
             beats: 8,
           ),
           Figure(move: 'swing', note: 'scoop them up gently'),
+          testFigure(
+            move: 'forward_and_back',
+            params: const {
+              'formation': 'custom',
+              'formationText': 'Jane and Bob',
+            },
+          ),
         ],
         customFields: [
           CustomFieldValue(fieldId: 'cf1', value: 'commissioned for Sam'),
@@ -133,6 +140,7 @@ void main() {
       'Hollow Valley Spin', // container title
       'Twin Rivers Shuffle', // nested container title
       'scoop them up gently', // figure note
+      'Jane and Bob', // forward and back custom formation words (#2808)
       'commissioned for Sam', // custom-field value
       // Custom-field definitions.
       'Commission Notes',

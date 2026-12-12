@@ -1572,8 +1572,20 @@ _Match? _balance(List<String> w) {
   // a bare side; a second hand after one already read is left over, so the
   // line declines to custom.
   final stated = hand ?? _takeStatedHand(w);
+  // The shape (taxonomy v41, #2809): the app's own `in a diamond` after any
+  // subject, and, with no subject or `everyone`, the bare shape the
+  // Caller's Box writes (`Balance diamond`), which is the whole set's.
+  final shape = _takeBalanceShape(w, whole: who2 == null || who2 == 'everyone');
   _dropFiller(w);
   if (w.isNotEmpty) return null;
+  if (shape != null) {
+    return _Match('balance', {
+      'who': who2 ?? 'everyone',
+      'hand': ?stated,
+      'formation': shape.formation,
+      'formationText': ?shape.text,
+    });
+  }
   return _Match(
     'balance',
     {'who': who2 ?? 'neighbors', 'hand': ?stated},
@@ -1581,6 +1593,93 @@ _Match? _balance(List<String> w) {
     who2 == null,
   );
 }
+
+/// The shape of a balance (taxonomy v41, #2809) at the head of [w], taken
+/// from it: `formation` one of `balance.formation`'s tokens and `text` the
+/// words of a `custom` one. Null, and [w] untouched, when it holds none.
+///
+/// The app's display phrase (`in a star`) is read after any subject. The
+/// bare words the Caller's Box writes (`Balance diamond`, `Balance wave of
+/// two`) are read only for the [whole] set: with a subject, a shape is a
+/// subset's, which the taxonomy cannot say (#2809). The custom shapes are
+/// the corpus's, each in a few dances *(agent's list, from #2809's table)*;
+/// a wave of four, a long wave, a diagonal or interlocking wave, which the
+/// wave figures hold, and intersecting waves, which stay a custom figure by
+/// the maintainer's ruling, are none of them, so they read as before.
+({String formation, String? text})? _takeBalanceShape(
+  List<String> w, {
+  required bool whole,
+}) {
+  for (final MapEntry(key: phrase, value: token)
+      in _balanceShapePhrases.entries) {
+    if (_consumeLeadingWords(w, phrase)) return (formation: token, text: null);
+  }
+  if (!whole) return null;
+  for (final MapEntry(key: phrase, value: token)
+      in _balanceShapeWords.entries) {
+    if (_consumeLeadingWords(w, phrase)) return (formation: token, text: null);
+  }
+  for (final phrase in _balanceCustomShapes) {
+    if (_consumeLeadingWords(w, phrase)) {
+      return (formation: 'custom', text: phrase);
+    }
+  }
+  return null;
+}
+
+/// [phrase]'s words at the head of [w], consumed. False, [w] untouched,
+/// when [w] does not start with them.
+bool _consumeLeadingWords(List<String> w, String phrase) {
+  final words = phrase.split(' ');
+  if (w.length < words.length) return false;
+  for (var i = 0; i < words.length; i++) {
+    if (w[i] != words[i]) return false;
+  }
+  w.removeRange(0, words.length);
+  return true;
+}
+
+/// The app's display phrase for each named balance shape, as the renderer
+/// writes it (`FigureRenderer.balanceFormationWords`).
+const Map<String, String> _balanceShapePhrases = {
+  'in a ring': 'ring',
+  'in a facing star': 'facingStar',
+  'in a star': 'star',
+  'in a diamond': 'diamond',
+  'in a cloverleaf': 'cloverleaf',
+  'in long lines': 'longLines',
+};
+
+/// The Caller's Box's bare words for each named balance shape but the ring,
+/// which `Balance ring` already reads as `balance_the_ring`.
+const Map<String, String> _balanceShapeWords = {
+  'facing star': 'facingStar',
+  'star': 'star',
+  'diamond': 'diamond',
+  'cloverleaf': 'cloverleaf',
+  'long lines': 'longLines',
+};
+
+/// The shapes the corpus balances in that no token names, read as a
+/// `custom` formation with these words.
+///
+/// Not a wave of two: The Caller's Box's code on one names the pair that
+/// balances (`Balance wave of two (PR)`), not the whole set, so it stays as
+/// it was *(agent's call, from row 56's guard)*.
+const List<String> _balanceCustomShapes = [
+  'wave of three',
+  'wave of five',
+  'wave of six',
+  'wave of eight',
+  'circular wave',
+  'magic wave',
+  'two-faced line',
+  'line of three',
+  'line of four',
+  'lines of three',
+  'lines of four',
+  'alone',
+];
 
 /// Takes the hand Caller's Companion names before a balance (#1975):
 /// `R-hand balance`, `Right-hand balance`, `Right hand balance`, `RH-balance`.

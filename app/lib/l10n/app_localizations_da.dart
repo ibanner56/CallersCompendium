@@ -10774,6 +10774,9 @@ class AppLocalizationsDa extends AppLocalizations {
   String get figureParamFacingStarBackingUp => 'bakker baglæns';
 
   @override
+  String get figureParamFormationText => 'formation eller dansere';
+
+  @override
   String get danceEditorParamChooseValue => 'vælg en værdi';
 
   @override

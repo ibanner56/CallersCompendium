@@ -10929,6 +10929,9 @@ class AppLocalizationsFr extends AppLocalizations {
   String get figureParamFacingStarBackingUp => 'à reculons';
 
   @override
+  String get figureParamFormationText => 'formation ou danseurs';
+
+  @override
   String get danceEditorParamChooseValue => 'choisissez une valeur';
 
   @override

@@ -286,6 +286,15 @@ final RegExp _camelBoundary = RegExp(
   r'(?<=[a-z])(?=[A-Z])|(?<=[A-Z])(?=[A-Z][a-z])',
 );
 
+/// The balances whose `formationText` is a shape's words (contra v41, ECD v2;
+/// #2809), aliases included.
+const Set<String> _balanceMoves = {
+  'balance',
+  'balance_the_ring',
+  'ecd_balance',
+  'ecd_balance_ring',
+};
+
 /// Human-readable label for a figure parameter's KEY (`meetTarget` -> "meet
 /// target"), for field labels and the facet's "Any <param>" option.
 ///
@@ -301,6 +310,13 @@ String figureParamKeyLabel(
 }) {
   if (moveId == 'facing_star' && paramKey == 'who') {
     return l10n.figureParamFacingStarBackingUp;
+  }
+  // A forward and back's `custom` formation, in the caller's words (#2808).
+  // A balance's custom shape (#2809) shares the key but names no dancers, so
+  // it keeps the humanized key ("formation text").
+  if (paramKey == forwardAndBackFormationTextParam &&
+      !_balanceMoves.contains(moveId)) {
+    return l10n.figureParamFormationText;
   }
   return humanizeToken(paramKey);
 }

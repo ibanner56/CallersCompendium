@@ -37,8 +37,16 @@ void main() {
         ..remove(fractionAmountParam) // seeded only with `other` (#2120)
         ..remove(figure8DoubleParam) // stored only while true
         ..remove(roryTwoPlacesParam) // stored only while stated (v40)
+        // stored only while a `custom` formation states words (v41)
+        ..remove(forwardAndBackFormationTextParam)
         // A roll away's where, stored only while stated (v41, #2736).
         ..removeWhere((k, _) => id == 'roll_away' && k == 'where');
+      if (id == 'balance') {
+        // A balance's shape is stored only while stated (v41, #2809).
+        expected
+          ..remove(balanceFormationParam)
+          ..remove(balanceFormationTextParam);
+      }
       // A mirror figure's center, stored only while stated (v41, #2829);
       // other moves' own `center` params are seeded as ever.
       if (mirrorSideParams.containsKey(id)) expected.remove(mirrorCenterParam);

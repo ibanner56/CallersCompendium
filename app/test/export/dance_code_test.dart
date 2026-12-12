@@ -26,6 +26,7 @@ String _bundle({String? title, String? walkthrough, List<Figure>? figures}) {
     walkthrough: walkthrough ?? dance.walkthrough,
     figures: figures,
   );
+  if (figures != null) dance = dance.copyWith(figures: figures);
   final people = {for (final c in read.archive.choreographers) c.id: c};
   return buildDanceShareBundle(
     dance,
@@ -193,6 +194,27 @@ void main() {
       final source = read.archive.dances.single.figuresSource;
       expect(source, isA<DecodedFigures>());
       expect((source as DecodedFigures).figures, figures);
+    });
+
+    test('a custom forward and back formation reads back with its words', () {
+      // #2808 (taxonomy v41): a value and a param the frozen dictionary has
+      // never seen still read back exactly, and import as the same figure.
+      final figure = Figure(
+        move: 'forward_and_back',
+        params: const {
+          'formation': 'custom',
+          'formationText': 'lines of eight',
+          'beats': 8,
+        },
+      );
+      final json = _bundle(figures: [figure]);
+      final read = decodeArchive(decodeDanceLink(encodeDanceLink(json)));
+      expect(read.errors, isEmpty);
+      final source = read.archive.dances.single.figuresSource;
+      final back = (source as DecodedFigures).figures.single;
+      expect(back.move, 'forward_and_back');
+      expect(back.params, figure.params);
+      expect(contraTaxonomy.validateFigure(back), isEmpty);
     });
 
     test('keeps characters outside Latin-1 byte for byte', () {
