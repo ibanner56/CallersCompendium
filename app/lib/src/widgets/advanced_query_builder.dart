@@ -1397,7 +1397,8 @@ class _ParamNotice extends StatelessWidget {
 /// `unspecified` sentinel; `null` when the panel shows no dropdown for it: the
 /// move or param is unknown, the id already says the param
 /// ([_paramSaidById]), or its values are not a closed list. A value stored
-/// under an alias listed as a move is left out ([_storedAsListedAlias]).
+/// under an alias listed as a move is left out ([_storedAsListedAlias]), and
+/// so is one the taxonomy never stores ([Taxonomy.neverStoresParamValue]).
 ///
 /// The saved-search resolver in core keeps the same rule privately: a stored
 /// value outside `figureParamSelectableChoices` of this list needs attention
@@ -1418,7 +1419,9 @@ List<String>? advancedFigureParamChoices(
   if (choices == null) return null;
   return [
     for (final choice in choices)
-      if (!_storedAsListedAlias(taxonomy, move.id, param, choice)) choice,
+      if (!_storedAsListedAlias(taxonomy, move.id, param, choice) &&
+          !taxonomy.neverStoresParamValue(move.id, param, choice))
+        choice,
   ];
 }
 

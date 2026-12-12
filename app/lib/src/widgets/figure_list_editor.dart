@@ -4939,6 +4939,12 @@ class _MeanwhileSideEditorState extends State<_MeanwhileSideEditor> {
               if (resolvedId != null) {
                 dropStrayMirrorCenter(resolvedId, draft.params);
               }
+              // The params a figure keeps only while stated (a contra
+              // corners' `fraction` unless half, v41; a figure 8's `double`
+              // unless true; and the rest of `dropUnstatedParams`) go as a top-level figure's do through
+              // `applyParamChange`, so a side never stores a key an older
+              // peer rejects.
+              widget.taxonomy.dropUnstatedParams(draft.move!, draft.params);
               // #976: a `who` edit on a chain rewrites its role-implied
               // hand, mirroring ContraDB's `chainChange` (figure.js:256-263)
               // — an explicit hand set for the OLD role must not silently

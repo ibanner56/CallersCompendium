@@ -62,5 +62,40 @@ void main() {
       advancedFigureParamChoices(taxonomy, 'forward_and_back', 'formation'),
       isNot(contains('longLines')),
     );
+    // A full contra corners stores no fraction (v41, #2847): neither side
+    // offers a value no stored figure holds.
+    expect(resolves('contra_corners', 'fraction', 'full'), isFalse);
+    expect(advancedFigureParamChoices(taxonomy, 'contra_corners', 'fraction'), [
+      'half',
+    ]);
+    // A param kept only beside a sibling is still searchable: a stored
+    // `placeOf` destination holds `destinationOf`, and a double ECD figure
+    // eight holds `crosses` and `casts`. Judging the value with no sibling
+    // stated would withhold every one of them.
+    expect(
+      advancedFigureParamChoices(
+        taxonomy,
+        'ecd_turn_single',
+        ecdDestinationOfParam,
+      ),
+      contains('ones'),
+    );
+    expect(resolves('ecd_turn_single', ecdDestinationOfParam, 'ones'), isTrue);
+    expect(
+      advancedFigureParamChoices(
+        taxonomy,
+        ecdFigureEightMoveId,
+        ecdFigureEightCrossesParam,
+      ),
+      contains('ones'),
+    );
+    expect(
+      resolves(ecdFigureEightMoveId, ecdFigureEightCrossesParam, 'ones'),
+      isTrue,
+    );
+    expect(
+      resolves(ecdFigureEightMoveId, ecdFigureEightCastsParam, 'twos'),
+      isTrue,
+    );
   });
 }

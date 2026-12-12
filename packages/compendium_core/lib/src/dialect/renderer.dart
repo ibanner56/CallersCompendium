@@ -1606,6 +1606,17 @@ class FigureRenderer {
             : '$rawHand-hand';
         continue;
       }
+      // A contra corners' fraction (v41, #2847), on BOTH paths, like
+      // `chain.hand` above: half reads `halfway` after the move ("ones contra
+      // corners halfway"); full, the default and the only amount before v41,
+      // reads as nothing, so every full contra corners keeps the canonical
+      // text it always had and needs no index rebuild. `{!fraction}` in a
+      // custom wording shows nothing on a full one either: there is no word
+      // to show that the plain line does not already mean.
+      if (def.id == 'contra_corners' && name == contraCornersFractionParam) {
+        slots[name] = params[name] == 'half' ? 'halfway' : '';
+        continue;
+      }
       // A mirror figure's side (v41, #2829) reads as "mirror" before the
       // move name ([_renderMoveName]), on every path, so its slot is empty.
       if (name == mirrorSideParams[def.id] && params[name] == mirrorSide) {
