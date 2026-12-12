@@ -2191,12 +2191,15 @@ To be defined later with worked examples.
 - **summary:** The actives turn each other by the right, a corner by the left, each other
   again, and the other corner by the left. **User-ruled (2026-11-22): a full-phrase contra
   corners returns the actives to their partner's place, in the centre facing each other.**
-- **params** (meets CallersCompendium baseline `{who, custom, beats}`):
+- **params** (meets CallersCompendium baseline `{who, fraction, custom, beats}`):
   - `who` — dancer set, default `ones`. The actives.
+  - `fraction` — `half` or `full`, default `full` (taxonomy v41, #2847; stored only while
+    half). `full` dances as below. A `half` is **deferred**: the ruling fixes a full one's
+    landing only, and dancing a half as a full would compare the wrong landing.
   - `custom` — free text, default `''`. The record's note on the variation ("same-role",
     "opposite-role", …). Carried for fidelity; it does not change the landing, since whichever
     corners are turned, they turn once around and end home.
-  - `beats` — int, default 16.
+  - `beats` — int, default 16 (8 for a half).
 - **preconditions:** exactly one `who` pair in each hands four. Anything else is refused
   (`UnresolvableDancerSet`) rather than guessed. Where the pair stands is not checked: the
   ruling fixes the landing (each in the other's place), not the start.

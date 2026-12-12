@@ -524,10 +524,24 @@ Operation _buildStarPromenade(_Params p) => StarPromenade(
 Operation _buildArchAndDive(_Params p) =>
     ArchAndDive(who: p.enumOr(['who'], WhoSet.fromWhoKey, WhoSet.twos));
 
-Operation _buildContraCorners(_Params p) => ContraCorners(
-  who: p.enumOr(['who'], WhoSet.fromWhoKey, WhoSet.ones),
-  custom: p.optionalString(['custom']) ?? '',
-);
+Operation _buildContraCorners(_Params p) {
+  // Taxonomy v41's `fraction` (stored only while half, #2847). The ruled
+  // landing is a full contra corners'; dancing a half as one would compare
+  // the wrong landing against the oracle, so it is deferred instead, as a
+  // double figure 8 is. `full` is the default and dances as before.
+  if (p.optionalString(['fraction']) case final fraction?
+      when fraction != 'full') {
+    p._fail(
+      'fraction',
+      'a $fraction contra_corners is deferred',
+      deferred: true,
+    );
+  }
+  return ContraCorners(
+    who: p.enumOr(['who'], WhoSet.fromWhoKey, WhoSet.ones),
+    custom: p.optionalString(['custom']) ?? '',
+  );
+}
 
 // Taxonomy v20: both default to `unspecified`, which this parser reads as
 // absent, so an unstated pair or sense is carried as null.

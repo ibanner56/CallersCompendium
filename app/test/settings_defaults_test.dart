@@ -2342,6 +2342,33 @@ void main() {
       expect(find.textContaining('other amount'), findsNothing);
     });
 
+    testWidgets('a contra corners offers no fraction default (v41)', (
+      tester,
+    ) async {
+      // A full contra corners stores no `fraction` (#2847), so a default of
+      // half would turn every contra corners typed as full into a half one.
+      final repos = openTestRepositories();
+      await repos.settings.set(
+        kDefaultMoveParamOverridesKey,
+        encodeMoveParamOverrides({
+          'contra_corners': {'who': 'twos'},
+        }),
+      );
+      await _pumpDefaults(tester, repos);
+      await tester.binding.setSurfaceSize(const Size(1200, 6400));
+      await tester.pumpAndSettle();
+
+      expect(
+        find.byKey(const ValueKey('move-default-contra_corners-fraction')),
+        findsNothing,
+      );
+      // Positive control: its other params are still offered.
+      expect(
+        find.byKey(const ValueKey('move-default-contra_corners-who')),
+        findsWidgets,
+      );
+    });
+
     testWidgets('facing star labels its who override backing up', (
       tester,
     ) async {

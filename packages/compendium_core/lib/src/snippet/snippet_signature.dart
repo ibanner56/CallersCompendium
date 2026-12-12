@@ -226,6 +226,16 @@ String? figureSnippetSignature(Figure figure, Taxonomy taxonomy) {
         taxonomy.defaultParamValue(keyId, name) == ParamVocab.unspecified) {
       continue;
     }
+    // Taxonomy v41 (#2847) put `{fraction}` in contra corners' template. A
+    // full one, every contra corners stored before v41, stores none, and its
+    // default stays out of the key, so it keeps `contra_corners(who=…)`, no
+    // signature version bump is owed, and a snippet written for one still
+    // applies. Only a half one joins, under a key of its own.
+    if (def.id == 'contra_corners' &&
+        name == contraCornersFractionParam &&
+        value != 'half') {
+      continue;
+    }
     // An ECD Mad Robin's `double` (ECD taxonomy v2, #2862) joins only while
     // set, as an `other` fraction's amount does above: every Mad Robin that
     // could be stored before it keeps its key, and no signature version bump
