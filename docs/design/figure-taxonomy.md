@@ -2796,6 +2796,53 @@ instead, which the gate cannot see.
     of `ecd_gate` that pins nothing, with `listedAsMove`, as contra's
     `hand_cast` is. v1 had not shipped in a release tag, so it was amended in
     place rather than bumped (CONTRIBUTING.md "Versioned formats").
+- v2: the changes ruled on after the taxonomy was checked against English
+    sources (ADR-006 §9.7). v1 shipped in v0.11.0-beta, so they bank in v2
+    until it ships, each amending this entry.
+  - **A double Mad Robin** (#2862). In ECD the standard Mad Robin has one
+    couple moving round while the other stands, which ECD `mad_robin`, "as
+    contra", could not say. It gains `double` (`ParamKind.flag`, default
+    false), as `ecd_figure_eight` has: set, both couples move; unset, `who`
+    moves round `whom`, who stand. The flag is the maintainer's ruling of
+    10 December 2026 (ADR-006 §9.7); its name, default, wording and reading
+    are the issue's proposal, which the maintainer approved on 12 December
+    2026 in the session that wrote this. Contra's `mad_robin` is unchanged.
+    - Wording: `{who} [{?double}double] {move} …`, so a double Mad Robin
+      reads "ones double mad robin around twos clockwise" in display and
+      canonical text alike, and a plain one reads as it did.
+    - Reading: the ECD line reader reads "double" right before "mad robin"
+      as the flag, as it does before "figure eight". A plain "mad robin"
+      stores no flag, even when the line names both couples ("1s and 2s mad
+      robin"). No contra importer is changed, and the ECD migration still
+      never turns a contra `mad_robin` figure into an ECD one. Its re-read of
+      an English dance's unrecognized lines goes through the ECD reader, so
+      such a line saying "double mad robin" now becomes a double Mad Robin.
+    - **Stored only while true** (`ecdMadRobinDoubleParam`), as contra's
+      `figure_8.double` is: `Taxonomy.dropUnstatedParams` drops it unless
+      true and `applyParamChange` removes it when turned off. The
+      walkthrough-snippet signature (`figureSnippetSignature`) writes it
+      only while true, so every Mad Robin that could be stored before keeps
+      its key and no signature version bump is owed. That is the author's
+      call: keying it like ECD's other `{?flag}`s would have added
+      `double=false` to every stored Mad Robin's key and orphaned its
+      snippets, or owed a signature migration. The re-import diff key
+      (`figureCanonicalKey`) keys every declared param, so every ECD Mad
+      Robin's gains `double=false`; it is computed on both sides of each
+      diff and never stored, so nothing is migrated.
+    - Migration: none, and no rebuild. A Mad Robin stored before v2 holds no
+      `double` and reads as not double, the ECD standard; its canonical text
+      and snippet key are unchanged.
+    - **Older devices (ECD v1, v0.11.0-beta to v0.11.2-beta).** A build on
+      v1 keeps a `double` it receives, but its template does not show it, so
+      a double Mad Robin reads there as a plain one. Its `validateFigure`
+      rejects the unknown param, so a figure of the user's own whose template
+      holds a double Mad Robin, or offers `double` as an argument, is marked
+      "needs repair" there (`unknown_param`, or `compound_dangling_binding`
+      for the argument), as for v39's double figure 8. A dialect's own
+      wording for `ecd_mad_robin` written before v2 has no `double` slot, so
+      a double Mad Robin reads as a plain one under it until the wording is
+      edited. A Mad Robin that is not double stores no key and meets none of
+      this.
 
 ### Square taxonomy versions
 

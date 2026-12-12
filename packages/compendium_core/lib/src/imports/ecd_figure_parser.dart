@@ -1411,6 +1411,7 @@ final Map<String, _MoveRule> _rules = {
       'whom': _whom(b, const {'around'}),
       'direction': b.take<String>('spin'),
       'travel': _travel(b),
+      'double': _flag(b, 'double'),
       'destination': _dest(b),
     }),
   ),
@@ -2845,7 +2846,10 @@ class _Reader {
     }
 
     if (wordsAt(pos, const ['single', 'file'])) return flag('singleFile', 2);
-    if (at(pos) == 'double' && verbAt(pos + 1)?.rule == 'figure_eight') {
+    // "double" names both couples moving only right before a figure eight
+    // or a Mad Robin; before any other word it is a distance.
+    if (at(pos) == 'double' &&
+        const {'figure_eight', 'mad_robin'}.contains(verbAt(pos + 1)?.rule)) {
       return flag('double', 1);
     }
     if (at(pos) == 'slow') return flag('slow', 1);

@@ -1,0 +1,14 @@
+{
+  "id": "2862-ecd-double-mad-robin",
+  "user_visible": true,
+  "app": {
+    "added": [
+      "In an English country dance, you can mark a Mad Robin as double, with both couples moving. A plain Mad Robin is the English standard, with one couple moving round the other. Typing or importing \"double Mad Robin\" sets it."
+    ]
+  },
+  "core": {
+    "added": [
+      "ECD taxonomy v2: ecd_mad_robin gains a double flag (default false), stored only while true, shown as \"double mad robin\" and read from \"double mad robin\" by the ECD line reader (#2862). Contra's mad_robin is unchanged."
+    ]
+  }
+}

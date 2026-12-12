@@ -310,6 +310,18 @@ const String fractionAmountParam = 'amount';
 /// `validateFigure` rejects a param it does not know) would refuse.
 const String figure8DoubleParam = 'double';
 
+/// The ECD Mad Robin param that makes it a double Mad Robin, both couples
+/// moving (ECD taxonomy v2, ADR-006 §7.2, #2862). Unset, `who` moves round
+/// `whom`, who stand: the ECD standard. Stored only while true, as
+/// [figure8DoubleParam] is: [Taxonomy.entryParams] seeds none and
+/// `applyParamChange` removes it when turned off, so a Mad Robin that is not
+/// double carries no key a peer on ECD taxonomy v1 (whose `validateFigure`
+/// rejects a param it does not know) would refuse, and keeps the walkthrough
+/// snippet key it had before the flag existed (`figureSnippetSignature`).
+/// A figure of your own that offers the flag as an argument binds a slot v1
+/// does not know, so it needs repair there whatever the uses state.
+const String ecdMadRobinDoubleParam = 'double';
+
 /// The Rory O'More param naming who slides two places, across the set, while
 /// the others slide one (taxonomy v40). Stored only while it names dancers:
 /// [Taxonomy.entryParams] seeds none and `applyParamChange` removes it when

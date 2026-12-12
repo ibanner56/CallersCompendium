@@ -904,6 +904,26 @@ void main() {
       );
     });
 
+    test('a double mad robin is read only from the word "double" (#2862)', () {
+      final doubled = _one('1s double mad robin around 2s');
+      expect(doubled.move, 'ecd_mad_robin');
+      expect(doubled.params['double'], isTrue);
+      expect(doubled.params['who'], ['ones']);
+      expect(doubled.params['whom'], 'twos');
+      expect(_one('1s and 2s double mad robin').params['double'], isTrue);
+      // A plain Mad Robin is the ECD standard, one couple moving, even when
+      // the line names both couples: no `double` key is stored.
+      for (final line in ['1s mad robin around 2s', '1s and 2s mad robin']) {
+        final plain = _one(line);
+        expect(plain.move, 'ecd_mad_robin', reason: line);
+        expect(plain.params.containsKey('double'), isFalse, reason: line);
+      }
+      // "double" before another movement is not this flag.
+      final eight = _one('1s double figure eight');
+      expect(eight.move, 'ecd_figure_eight');
+      expect(eight.params['double'], isTrue);
+    });
+
     test('gentleman and gentlemen are read as role words, never shown', () {
       final f = _one('gentlemen cross');
       expect(f.move, 'ecd_cross');

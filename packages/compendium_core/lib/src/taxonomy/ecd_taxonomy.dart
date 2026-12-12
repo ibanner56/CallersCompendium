@@ -7,8 +7,9 @@ import 'taxonomy.dart';
 /// [contraTaxonomyVersion], a documentary marker that nothing reads at
 /// runtime, logged under "ECD taxonomy versions" (inside "Taxonomy version
 /// history") in `docs/design/figure-taxonomy.md`. Version 1 is the registry ADR-006 §7
-/// accepted.
-const int ecdTaxonomyVersion = 1;
+/// accepted; version 2 opens with the first of the changes ruled on in
+/// ADR-006 §9.7, which the rest amend while it is unreleased.
+const int ecdTaxonomyVersion = 2;
 
 /// The prefix of every ECD move ID (ADR-006 §5.1). The IDs in ADR-006's
 /// tables are written without it.
@@ -402,11 +403,16 @@ final Taxonomy ecdTaxonomy = Taxonomy(
         'whom': _whom,
         'travel': _travel,
         'direction': _spin,
+        // Both couples move (§7.2, #2862); unset, `who` moves round `whom`,
+        // who stand, the ECD standard. Stored only while true
+        // ([ecdMadRobinDoubleParam]).
+        ecdMadRobinDoubleParam: _no,
         'destination': _destination,
         'beats': _beats(8),
       },
       renderTemplate:
-          '{who} {move} [around {whom}] [{direction}] [{travel}] '
+          '{who} [{?double}double] {move} [around {whom}] [{direction}] '
+          '[{travel}] '
           '[, {destination}]',
     ),
     // §7.3 Rings, stars and balances.
