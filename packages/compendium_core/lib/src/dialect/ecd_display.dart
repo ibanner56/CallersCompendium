@@ -55,7 +55,7 @@ String expandEcdTemplate(
 /// [params] are the figure's, for the values that read a sibling (ECD v2,
 /// #2860): a `custom` destination's words ([ecdDestinationTextParam]), and a
 /// line of four's facing (`endFacing` up or down, "into a line of four facing
-/// up"). [placeOfWords] are the words of a `placeOf` destination's selector
+/// up", unless [withFacing] is false). [placeOfWords] are the words of a `placeOf` destination's selector
 /// as the dialect names it ("first corners"). A `placeOf` or `custom` that
 /// does not yet say whose place or which words reads as nothing, as an
 /// unstated destination does.
@@ -63,6 +63,7 @@ String ecdDestinationPhrase(
   Object? value, {
   Map<String, Object?> params = const {},
   String placeOfWords = '',
+  bool withFacing = true,
 }) => switch (value) {
   'place' => 'back to place',
   'allImproper' => 'ending improper',
@@ -79,7 +80,7 @@ String ecdDestinationPhrase(
     final String text when text.trim().isNotEmpty => 'to ${text.trim()}',
     _ => '',
   },
-  'lineOfFour' => switch (_lineOfFourFacing(params)) {
+  'lineOfFour' => switch (withFacing ? _lineOfFourFacing(params) : null) {
     final String facing => 'into a line of four facing $facing',
     null => 'into a line of four',
   },
@@ -100,8 +101,8 @@ String? _lineOfFourFacing(Map<String, Object?> params) =>
       _ => null,
     };
 
-/// [words] as a possessive: "first corners'" for a plural, "the top couple's"
-/// otherwise.
+/// [words] as a possessive: "first corners'" for words ending in s, "prev
+/// neighbor's" otherwise.
 String _possessive(String words) =>
     words.endsWith('s') ? "$words'" : "$words's";
 
@@ -112,12 +113,16 @@ String _possessive(String words) =>
 ///
 /// [placeOfWords] are the words of a `placeOf` destination's selector, which
 /// the caller names through the dialect ([ecdDestinationPhrase]).
+/// [facingInDestination] is false for a dialect's own wording of the move
+/// that shows `{endFacing}` but not `{destination}`: there a line of four's
+/// facing stays in its own slot rather than being lost.
 String? ecdSlotWords(
   String moveId,
   String name,
   Map<String, Object?> params, {
   required bool forCanonical,
   String placeOfWords = '',
+  bool facingInDestination = true,
 }) {
   final value = params[name];
   final move = moveId.substring(ecdMovePrefix.length);
@@ -131,11 +136,13 @@ String? ecdSlotWords(
         value,
         params: params,
         placeOfWords: placeOfWords,
+        withFacing: facingInDestination,
       );
     // A line of four's facing is said with it: "into a line of four facing
     // up", not "and face up, into a line of four" (ECD v2, #2860).
     case 'endFacing'
-        when params['destination'] == 'lineOfFour' &&
+        when facingInDestination &&
+            params['destination'] == 'lineOfFour' &&
             _lineOfFourFacing(params) != null:
       return '';
     case 'withHands':

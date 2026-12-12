@@ -156,6 +156,19 @@ void main() {
       expect(key('firstCorners'), isNot(key('secondCorners')));
     });
 
+    test('words that differ only in outer spaces share a key', () {
+      Figure f(String text) =>
+          _fig('ecd_cross', {'destination': 'custom', 'destinationText': text});
+      expect(
+        figureCanonicalKey(f('the middle '), _ecd),
+        figureCanonicalKey(f('the middle'), _ecd),
+      );
+      expect(
+        figureSnippetSignature(f('the middle '), _ecd),
+        figureSnippetSignature(f('the middle'), _ecd),
+      );
+    });
+
     test("a v2 destination's own words are in its snippet key", () {
       String? key(Map<String, Object?> p) =>
           figureSnippetSignature(_fig('ecd_cross', p), _ecd);
@@ -326,6 +339,19 @@ void main() {
       );
     });
 
+    test("a dialect's wording that shows only {endFacing} keeps the "
+        'facing', () {
+      final dialect = Dialect.canonical.copyWith(
+        moveWordings: {'ecd_cross': '{who} cross and face {endFacing}'},
+      );
+      final f = _fig('ecd_cross', {
+        'who': ['ones'],
+        'endFacing': 'up',
+        'destination': 'lineOfFour',
+      });
+      expect(_show(f, dialect), 'ones cross and face up');
+    });
+
     test('a line of four says its facing with it', () {
       final f = _fig('ecd_two_hand_turn', {
         'who': ['partners'],
@@ -411,6 +437,64 @@ void main() {
         'destinationText': 'the middle place',
         'beats': 8,
       });
+    });
+
+    test('"and back to" a place keeps whose place it is', () {
+      final f = _read("1s lead down and back to first corners' place");
+      expect(f.move, sequenceMove);
+      expect(f.subFigures.last.params, {
+        'who': ['ones'],
+        'where': 'back',
+        'destination': 'placeOf',
+        'destinationOf': 'firstCorners',
+      });
+      expect(
+        _read(
+          '1s lead down and back to the middle place',
+        ).subFigures.last.params,
+        {
+          'who': ['ones'],
+          'where': 'back',
+          'destination': 'custom',
+          'destinationText': 'the middle place',
+        },
+      );
+    });
+
+    test('every selector the display names reads back as itself', () {
+      final misread = <String>[];
+      for (final who in ecdSelectors) {
+        if (who == ParamVocab.unspecified) continue;
+        final shown = _show(
+          _fig('ecd_cross', {
+            'who': ['ones'],
+            'destination': 'placeOf',
+            'destinationOf': who,
+          }),
+        );
+        final params = _read(shown).params;
+        final shorthand = ecdPlaceOfShorthand[who];
+        final ok = shorthand != null
+            ? params['destination'] == shorthand
+            : params['destination'] == 'placeOf' &&
+                  params['destinationOf'] == who;
+        if (!ok) misread.add('$who: "$shown" -> $params');
+      }
+      expect(misread, isEmpty);
+    });
+
+    test('a movement or a facing after `to` is not a custom place', () {
+      expect(_read('1s cross to change places').isCustom, isTrue);
+      expect(_read("1s cross to face partner's place").isCustom, isTrue);
+    });
+
+    test('your own place is place', () {
+      for (final line in [
+        'partners turn single to your place',
+        '1s cross to own places',
+      ]) {
+        expect(_read(line).params['destination'], 'place', reason: line);
+      }
     });
 
     test('words that do not end in a place are read as before', () {

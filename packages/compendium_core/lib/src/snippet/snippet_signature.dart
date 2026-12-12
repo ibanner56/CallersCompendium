@@ -130,7 +130,7 @@ String? figureSnippetSignature(Figure figure, Taxonomy taxonomy) {
         ..sort();
   if (salient.isEmpty) return keyId;
 
-  final effective = taxonomy.effectiveParams(figure);
+  final effective = Map<String, Object?>.of(taxonomy.effectiveParams(figure));
   // An `other` fraction's amount (#2120) is not in the template, but it is
   // what the line shows in place of the fraction: a 1½ and a 2 figure 8 are
   // different figures. Only a STATED amount joins, so the key of every figure
@@ -150,6 +150,9 @@ String? figureSnippetSignature(Figure figure, Taxonomy taxonomy) {
     if (keepsEcdDestinationOf(effective)) salient.add(ecdDestinationOfParam);
     if (keepsEcdDestinationText(effective)) {
       salient.add(ecdDestinationTextParam);
+      // Words that differ only in their outer spaces are one place.
+      effective[ecdDestinationTextParam] =
+          (effective[ecdDestinationTextParam]! as String).trim();
     }
     salient.sort();
   }

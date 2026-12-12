@@ -661,6 +661,10 @@ final Map<String, String> _dancerPhrases = {
   'fourth neighbors': 'fourthNeighbors',
   'prev partners': 'prevPartners',
   'next partners': 'nextPartners',
+  // The display names them so, and a `placeOf` reads them back (ECD v2).
+  'third partners': 'thirdPartners',
+  'fourth partners': 'fourthPartners',
+  'fifth partners': 'fifthPartners',
 };
 
 /// Where a stated destination is written (ADR-006 §6.4). Longer phrases are
@@ -669,6 +673,12 @@ final Map<String, String> _destinationPhrases = {
   'back to place': 'place',
   'back to places': 'place',
   'back to your place': 'place',
+  'to your place': 'place',
+  'to your places': 'place',
+  'to own place': 'place',
+  'to own places': 'place',
+  'to their own places': 'place',
+  'to same places': 'place',
   'to place': 'place',
   'to places': 'place',
   'into place': 'place',
@@ -1280,6 +1290,21 @@ Object? _flag(_Bag bag, String slot) =>
     bag.take<bool>(slot) == true ? true : null;
 
 Object? _dest(_Bag bag) => bag.take<String>('destination');
+
+/// [params] with the words a `placeOf` or `custom` destination carries beside
+/// it in [bag], read only when [params] took that destination (ECD v2,
+/// #2860). Every path that builds a step from a bag with a destination comes
+/// through here, so a `placeOf` never loses whose place it names.
+Map<String, Object?> _withDestinationWords(
+  Map<String, Object?> params,
+  _Bag bag,
+) => {
+  ...params,
+  if (params['destination'] == 'placeOf')
+    ecdDestinationOfParam: ?bag.take<String>(ecdDestinationOfParam),
+  if (params['destination'] == 'custom')
+    ecdDestinationTextParam: ?bag.take<String>(ecdDestinationTextParam),
+};
 
 /// `places` for a ring of [ring] dancers from a stated count of places or a
 /// fraction of the ring (ADR-006 §7.3), or the fraction's words as a note
@@ -2168,7 +2193,15 @@ class _Reader {
       pos = start;
       return null;
     }
-    return _Step(move, {'where': 'back', 'destination': ?_dest(bag)});
+    final params = _withDestinationWords({
+      'where': 'back',
+      'destination': ?_dest(bag),
+    }, bag);
+    if (!bag.allTaken) {
+      pos = start;
+      return null;
+    }
+    return _Step(move, params);
   }
 
   _Step? readStep() {
@@ -2236,17 +2269,7 @@ class _Reader {
         : rule!.build(bag, context);
     // A `placeOf` or `custom` destination's own words travel beside it, read
     // only by a movement that took the destination (ECD v2, #2860).
-    final raw = built == null
-        ? null
-        : {
-            ...built,
-            if (built['destination'] == 'placeOf')
-              ecdDestinationOfParam: ?bag.take<String>(ecdDestinationOfParam),
-            if (built['destination'] == 'custom')
-              ecdDestinationTextParam: ?bag.take<String>(
-                ecdDestinationTextParam,
-              ),
-          };
+    final raw = built == null ? null : _withDestinationWords(built, bag);
     if (raw == null || !bag.allTaken) {
       pos = start;
       return null;
@@ -2591,10 +2614,18 @@ class _Reader {
       return false;
     }
     if (stem.isEmpty) return false;
-    tokens[noun - 1] = stem;
-    final dancer = dancerAt(from);
-    tokens[noun - 1] = owner;
-    if (dancer == null || from + dancer.$2 != noun) return false;
+    // The display makes the dialect's words possessive as they stand, so a
+    // selector it names in the singular ("prev neighbor's place") is read as
+    // that word's plural when the singular is not a phrase of its own.
+    (String, int)? dancerOwning(String word) {
+      tokens[noun - 1] = word;
+      final dancer = dancerAt(from);
+      tokens[noun - 1] = owner;
+      return dancer != null && from + dancer.$2 == noun ? dancer : null;
+    }
+
+    final dancer = dancerOwning(stem) ?? dancerOwning('${stem}s');
+    if (dancer == null) return false;
     final shorthand = ecdPlaceOfShorthand[dancer.$1];
     if (!bag.put('destination', shorthand ?? 'placeOf')) return false;
     if (shorthand == null) bag.put(ecdDestinationOfParam, dancer.$1);
@@ -2613,6 +2644,12 @@ class _Reader {
     final from = pos + lead;
     final noun = _placeNoun(from);
     if (noun == null) return false;
+    // `to change places`, `to face partner's place`: a movement or a facing,
+    // not a place.
+    final first = at(from)!;
+    if (verbAt(from) != null || first == 'face' || first == 'facing') {
+      return false;
+    }
     if (!bag.put('destination', 'custom')) return false;
     bag.put(ecdDestinationTextParam, tokens.sublist(from, noun + 1).join(' '));
     pos = noun + 1;

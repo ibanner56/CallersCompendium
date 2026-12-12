@@ -147,6 +147,10 @@ String figureCanonicalKey(Figure figure, Taxonomy taxonomy) {
   }
   if (!keepsEcdDestinationText(effective)) {
     effective.remove(ecdDestinationTextParam);
+  } else {
+    // Words that differ only in their outer spaces are one place.
+    effective[ecdDestinationTextParam] =
+        (effective[ecdDestinationTextParam]! as String).trim();
   }
   final keys = effective.keys.toList()..sort();
   final parts = <String>[];

@@ -7,8 +7,9 @@ import 'param_types.dart';
 /// The maintainer decided (2026-11-19) that contra's `cast` and ECD's
 /// `ecd_cast` share one parameter shape, so that ADR-006 F5 can re-read a
 /// contra-imported ECD dance one to one. This file is the contra side of that
-/// shape; ECD's `ecd_cast` takes the same (ADR-006 §9.4), and
-/// `cast_test.dart` pins that the two agree.
+/// shape; ECD's `ecd_cast` takes the same, plus the destinations ECD
+/// taxonomy v2 added and their two params (ADR-006 §9.4), and
+/// `cast_test.dart` pins that every contra value is an ECD one.
 
 /// Which way a cast turns or travels. `left` and `right` are the SHOULDER the
 /// dancer turns over, not a side of the set: The Caller's Box's "cast

@@ -684,6 +684,7 @@ class FigureRenderer {
               def.id,
               name,
               params,
+              facingInDestination: _wordingShowsDestination(wording!),
               forCanonical: false,
               placeOfWords: _ecdPlaceOfWords(
                 def,
@@ -727,6 +728,7 @@ class FigureRenderer {
                 def.id,
                 name,
                 params,
+                facingInDestination: _wordingShowsDestination(wording),
                 forCanonical: false,
                 placeOfWords: _ecdPlaceOfWords(
                   def,
@@ -998,6 +1000,13 @@ class FigureRenderer {
         ? _spliceAssumedSubjectMarker(line)
         : _stripSubjectMark(line);
   }
+
+  /// Whether [wording], a dialect's wording of an ECD move, shows the
+  /// destination, so a line of four can say its facing there ("into a line
+  /// of four facing up") as the default line does; one that shows only
+  /// `{endFacing}` keeps the facing in its own slot (ECD v2, #2860).
+  static bool _wordingShowsDestination(String wording) =>
+      wording.contains('{destination}') || wording.contains('{!destination}');
 
   /// The words of the selector a `placeOf` destination names ("first
   /// corners"), in [dialect]'s terms, for [ecdSlotWords]; empty for any other

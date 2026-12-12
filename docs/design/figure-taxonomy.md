@@ -2750,12 +2750,16 @@ instead, which the gate cannot see.
     shown with it: "into a line of four facing up". Today seven movements take
     `endFacing`; #2861 gives it to the rest.
   - Wording: "to first corners' place" (the selector in the dialect's terms,
-    plural possessive), "to {words}" for `custom`, "into a line of four",
+    made possessive as they stand), "to {words}" for `custom`, "into a line of four",
     "into a square", "into a diamond", "into Becket formation". A `placeOf`
-    or `custom` that states no dancers or words reads as nothing.
+    or `custom` that states no dancers or words reads as nothing. A dialect's
+    own wording of a move that shows `{endFacing}` but not `{destination}` keeps
+    the facing there.
   - The line reader reads "to {selector}'s place", the four shapes after
     `into`, `to`, `ending in` or `finishing in`, and keeps any other "to ...
-    place" or "... position" it can't name as `custom` words. A line it
+    place" or "... position" it can't name as `custom` words, unless they
+    open with a movement or a facing ("to change places"). Its words are
+    lowercase, as the reader sees them. A line it
     left unread before can now be read.
   - **Keys.** `figureCanonicalKey` drops both params unless their value reads
     them, and `figureSnippetSignature` adds them only when it does, so no key
