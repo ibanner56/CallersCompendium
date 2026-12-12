@@ -21,5 +21,10 @@
     "changed": [
       "ContraDB imports map a star promenade's subject and hand to `center` and `centerHand` with `who: unspecified`; The Caller's Box center annotation and a typed hand fill the same params; a one-time pass moves stored center notes into them. A star promenade read with no subject is `who: unspecified`, not the `role1s` default."
     ]
+  },
+  "rubric": {
+    "changed": [
+      "`star_promenade` follows core's taxonomy v41: `dance_json` reads the core's `center` and `centerHand` into `centre` and `centreHand` when the centre is `role1s` or `role2s` (any other centre is ignored, as before), and the Caller's Box bridge reads them before the note. A stated `who: unspecified` is read as the `role1s` default at a half or whole turn and is deferred at an odd quarter."
+    ]
   }
 }
