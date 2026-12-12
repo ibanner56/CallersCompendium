@@ -3,12 +3,12 @@
   "user_visible": true,
   "app": {
     "added": [
-      "Contra corners can be half a contra corners. Pick “half” for its fraction and it reads “ones contra corners halfway”, 8 beats. A Caller's Box dance that writes “Ones turn contra corners 1/2” now imports it as that figure instead of keeping the line as text."
+      "Contra corners can be half a contra corners. Pick “half” for its fraction and it reads “ones contra corners halfway”, 8 beats; typing or pasting that line gives the same figure back. A Caller's Box dance that writes “Ones turn contra corners 1/2” now imports it as that figure instead of keeping the line as text, and Advanced search can find half contra corners."
     ]
   },
   "core": {
     "added": [
-      "Contra taxonomy v41: `contra_corners` gains `fraction` (`contraCornersFractionParam`), a `ParamKind.fraction` limited to `half` and `full`, default `full`, stored only while half (`Taxonomy.dropUnstatedParams`, `applyParamChange`). `paramBeats` derives half 8 and full 16, and `goodBeats` is `[8, 16]`. The renderer reads a half as `halfway` after the move on the display and canonical paths, and a full one as nothing, so a full contra corners keeps its canonical text. `parseFigureLines` reads a trailing `1/2` on `<dancers> turn contra corners` as half."
+      "Contra taxonomy v41: `contra_corners` gains `fraction` (`contraCornersFractionParam`), a `ParamKind.fraction` limited to `half` and `full`, default `full`, stored only while half (`Taxonomy.dropUnstatedParams`, `applyParamChange`). `paramBeats` derives half 8 and full 16, and `goodBeats` is `[8, 16]`. The renderer reads a half as `halfway` after the move on the display and canonical paths, and a full one as nothing, so a full contra corners keeps its canonical text. `parseFigureLines` reads a trailing `1/2` on `<dancers> turn contra corners`, and the display's `<dancers> contra corners halfway`, as half; the ContraDB front end never sets it. The saved-search resolver reports a figure param value the taxonomy never stores (`dropUnstatedParams` would remove it) as missing, as the Advanced panel no longer offers one."
     ]
   }
 }

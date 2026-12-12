@@ -16,7 +16,7 @@ community usage (aligned with The Caller's Box, e.g. "shoulder round" not
 - [Move list v1 (~47)](#move-list-v1-47) — 37 lines
 - [Implementation status (v0.1 engine, roadmap 2.4)](#implementation-status-v01-engine-roadmap-24) — 673 lines
 - [Validation & rendering](#validation--rendering) — 88 lines
-- [Taxonomy version history](#taxonomy-version-history) — 1865 lines
+- [Taxonomy version history](#taxonomy-version-history) — 1884 lines
 - [Open questions (to resolve during implementation, with user input)](#open-questions-to-resolve-during-implementation-with-user-input) — 10 lines
 <!-- /section-index -->
 
@@ -2719,7 +2719,26 @@ If the amended change needs that pass to re-run, it needs a marker of its own.
     one's is `ones contra corners halfway`.
   - **Stored only while half:** `Taxonomy.dropUnstatedParams` and
     `applyParamChange` remove `fraction` unless it is half, as they remove a
-    figure 8's `double` unless true. `entryParams` seeds none.
+    figure 8's `double` unless true. `entryParams` seeds none. The figure
+    editor's meanwhile sides and modifier children, which do not go through
+    `applyParamChange`, now call `dropUnstatedParams` after an edit too, so
+    a side set back to full stores no key (nor a side figure 8 `double:
+    false`, which they used to keep).
+  - **Search:** the Advanced panel and the saved-search resolver leave out a
+    value the taxonomy never stores (`_neverStored` in each), so a contra
+    corners' fraction offers only `half`: a leaf for `full` could match no
+    stored figure. A full one is found by the move alone.
+  - **Settings defaults** offer the move's own fractions, half and full,
+    where they offered every fraction but `other`.
+  - **Reading text:** `parseFigureLines` reads `<dancers> turn contra corners
+    1/2` and the display's own `<dancers> contra corners halfway` (no `turn`
+    needed with `halfway`) as half, so the round-trip sweep reads every
+    displayed half contra corners back. ContraDB's front end reads `<who>
+    contra corners` first, as a full one with any tail as its note, so a
+    ContraDB import never sets the fraction.
+  - **Custom wordings:** a dialect wording for `contra_corners` saved before
+    v41 has no `{fraction}` slot, so in that dialect a half one reads like a
+    full one until the wording is edited, as with any slot a move gains.
   - **Editor:** `fraction` is declared after `who`, so it is among the three
     params shown inline; `beats` moves behind "More options" on a contra
     corners, as on a figure 8 (the agent's call; the alternative, `fraction`

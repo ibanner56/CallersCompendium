@@ -2318,6 +2318,31 @@ void main() {
       expect(find.textContaining('other amount'), findsNothing);
     });
 
+    testWidgets('a contra corners default offers only half and full (v41)', (
+      tester,
+    ) async {
+      final repos = openTestRepositories();
+      await repos.settings.set(
+        kDefaultMoveParamOverridesKey,
+        encodeMoveParamOverrides({
+          'contra_corners': {'who': 'twos'},
+        }),
+      );
+      await _pumpDefaults(tester, repos);
+      await tester.binding.setSurfaceSize(const Size(1200, 6400));
+      await tester.pumpAndSettle();
+
+      await tester.tap(
+        find.byKey(const ValueKey('move-default-contra_corners-fraction')).last,
+      );
+      await tester.pumpAndSettle();
+      expect(find.text('half'), findsWidgets);
+      // A quarter or three quarters is no contra corners (#2847); offered,
+      // picking one would be dropped as the default snapped back to full.
+      expect(find.text('three quarter'), findsNothing);
+      expect(find.text('quarter'), findsNothing);
+    });
+
     testWidgets('facing star labels its who override backing up', (
       tester,
     ) async {

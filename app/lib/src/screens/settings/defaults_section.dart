@@ -2593,8 +2593,12 @@ class _MoveDefaultsEditor extends StatelessWidget {
                             ? ParamSpec(
                                 ParamKind.fraction,
                                 defaultValue: entry.value.defaultValue,
+                                // The move's own fractions: a contra
+                                // corners holds only half and full (v41).
                                 choices: [
-                                  for (final v in ParamVocab.fractions)
+                                  for (final v
+                                      in entry.value.choices ??
+                                          ParamVocab.fractions)
                                     if (offersFractionChoice(
                                       v,
                                       moveOverrides[entry.key],
