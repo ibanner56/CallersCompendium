@@ -977,12 +977,28 @@ String? _takeSide(List<String> w) {
   var declines = false;
   final at = w.indexOf('split');
   if (at > 0 && at + 1 < w.length) {
-    final first = dancerWords[w[at - 1]];
-    final second = dancerWords[w[at + 1]];
+    // Each pair may take more than one word (`first corners`): the longest
+    // run of up to three words on each side that is wholly one dancer set.
+    ({String token, int length})? pairAt(int from, int to) {
+      for (var length = 3; length >= 1; length--) {
+        final start = to < 0 ? from - length : from;
+        final end = to < 0 ? from : from + length;
+        if (start < 0 || end > w.length) continue;
+        final words = w.sublist(start, end);
+        final token = _takeDancer(words);
+        if (token != null && words.isEmpty) {
+          return (token: token, length: length);
+        }
+      }
+      return null;
+    }
+
+    final first = pairAt(at, -1);
+    final second = pairAt(at + 1, 1);
     if (first != null && second != null) {
-      w.removeRange(at - 1, at + 2);
-      if (invertPairDancerSet(first) == second) {
-        center = first;
+      w.removeRange(at - first.length, at + 1 + second.length);
+      if (invertPairDancerSet(first.token) == second.token) {
+        center = first.token;
       } else {
         declines = true;
       }

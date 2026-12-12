@@ -490,6 +490,25 @@ void main() {
           move: 'pass_by',
           params: {'who': 'neighbors', 'shoulder': mirrorSide},
         ),
+        // A center of more than one word on each side of `split`.
+        testFigure(
+          move: 'allemande',
+          params: {
+            'who': 'neighbors',
+            'hand': mirrorSide,
+            'travel': 1.5,
+            mirrorCenterParam: 'firstCorners',
+          },
+        ),
+        testFigure(
+          move: 'do_si_do',
+          params: {
+            'who': 'neighbors',
+            'shoulder': mirrorSide,
+            'travel': 1.0,
+            mirrorCenterParam: 'secondCorners',
+          },
+        ),
       ];
       for (final dialect in Dialect.presets) {
         for (final figure in figures) {
