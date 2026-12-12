@@ -927,10 +927,18 @@ void main() {
         repos.oneTimeRepairMarkers,
         contains(ecdTaxonomyV2CanonicalRebuildDoneKey),
       );
+      expect(
+        await repos.settings.get(ecdTaxonomyV2CanonicalRebuildDoneKey),
+        isNotNull,
+        reason: 'the marker is written',
+      );
 
-      final rebuilds = repos.rebuildAttempts;
-      await repos.ensureMigrated();
-      expect(repos.rebuildAttempts, rebuilds, reason: 'runs once');
+      // `ensureMigrated` runs once per repositories object, so the next
+      // launch is a fresh one over the same database: the marker, not the
+      // memo, must stop the rebuild.
+      final relaunched = _CountingRepositories(db, shippedTaxonomies.anyForm);
+      await relaunched.ensureMigrated();
+      expect(relaunched.rebuildAttempts, 0, reason: 'runs once');
     });
   });
 

@@ -138,7 +138,9 @@ same day that the assessment is done. Spiral opened ECD taxonomy v2 (above); `cr
 `casts` joined it
 ([#2863](https://github.com/ibanner56/CallersCompendium/issues/2863)), and so
 did the destinations
-([#2860](https://github.com/ibanner56/CallersCompendium/issues/2860)) and
+([#2860](https://github.com/ibanner56/CallersCompendium/issues/2860)), a
+balance's shape
+([#2809](https://github.com/ibanner56/CallersCompendium/issues/2809)) and
 the double Mad Robin
 ([#2862](https://github.com/ibanner56/CallersCompendium/issues/2862)). The
 others are not implemented yet, and join v2 while it is unreleased
@@ -1731,7 +1733,9 @@ implemented first, at the maintainer's request of 12 December 2026, and opened
 that bump (v2); the rest join v2 while it is unreleased, as `crosses` and
 `casts` ([#2863](https://github.com/ibanner56/CallersCompendium/issues/2863)),
 the destinations
-([#2860](https://github.com/ibanner56/CallersCompendium/issues/2860)) and the
+([#2860](https://github.com/ibanner56/CallersCompendium/issues/2860)), a
+balance's shape
+([#2809](https://github.com/ibanner56/CallersCompendium/issues/2809)) and the
 double Mad Robin
 ([#2862](https://github.com/ibanner56/CallersCompendium/issues/2862)) have. The
 maintainer confirmed on 12 December that the assessment is done. The shapes in

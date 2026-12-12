@@ -90,9 +90,11 @@ String migrateFigureSnippetSignature(String signature) {
 /// - **Display-salient params** = the params referenced by the move's
 ///   [MoveDef.renderTemplate] placeholders (e.g. `{who} {move} {hand} {turn}`),
 ///   MINUS the implicit `{move}` name and MINUS `beats` (duration, not reading),
-///   with the exceptions in the body: a stated `other` fraction's amount
-///   joins, and a pass's required-on-entry param and an ECD Mad Robin's
-///   unset `double` stay out, so keys stored before each was added hold.
+///   with exceptions, each commented in the body, for params added to a
+///   template later: such a param joins the key only while it states
+///   something (some also join from outside the template, such as a stated
+///   `other` fraction's amount), so every key stored before it was added
+///   still holds.
 ///   This set is read from the taxonomy, so it is deterministic and versionable.
 /// - **Values** come from [Taxonomy.effectiveParams] (taxonomy defaults folded
 ///   in), so an explicit `hand: right` and a defaulted `hand` collapse to the

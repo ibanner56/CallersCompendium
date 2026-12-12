@@ -6,7 +6,7 @@
       "In an English country dance, you can mark a Mad Robin as double, with both couples moving. A plain Mad Robin is the English standard, with one couple moving round the other. Typing or importing \"double Mad Robin\" sets it."
     ],
     "data_migrations": [
-      "The first time the app opens after this update, it rebuilds its search index once. Your dances are not changed. An English dance with a double Mad Robin that reached this device before the update is then found by searching \"double mad robin\"."
+      "The first time the app opens after this update, it rebuilds its search index once. Your dances are not changed. An English dance that reached this device from a newer one before the update, with a double Mad Robin or another figure this update adds words for, is then found by searching for those words."
     ]
   },
   "core": {

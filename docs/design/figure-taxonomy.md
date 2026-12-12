@@ -3219,8 +3219,13 @@ instead, which the gate cannot see.
       updates, so v2 owes a one-time canonical/FTS rebuild, guarded by
       `ecdTaxonomyV2CanonicalRebuildDoneKey` and listed in
       `oneTimeRepairMarkers`. It is named for v2, not the Mad Robin, so
-      later v2 changes that alter canonical text share the one rebuild
-      while v2 is unreleased. The maintainer chose the rebuild, named for
+      every v2 change shares the one rebuild while v2 is unreleased. The
+      rebuild re-derives the whole index, so it also refreshes a figure a v1
+      build indexed with v1's wording although it holds another v2 value: a
+      spiral, a double figure eight's `crosses` and `casts`, a v2
+      destination, or a balance's `formation`. The entries above that say no
+      rebuild is owed reason about figures stored at v1, which they leave
+      unchanged. The maintainer chose the rebuild, named for
       v2, on 12 December 2026, over documenting the stale index, approving
       the author's recommendation in the session that wrote this.
     - **Older devices (ECD v1, v0.11.0-beta to v0.11.2-beta).** A build on
