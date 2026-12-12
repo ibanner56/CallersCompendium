@@ -1582,8 +1582,10 @@ shape from the start, so that re-reading a contra-imported English dance
    their `destinationOf` and `destinationText`, which contra's `cast` does
    not. Every contra value is still an ECD one, so the re-read stays one to
    one. This document proposed taking them on 12 December 2026, and the
-   maintainer accepted it the same day, after
-   [#2860](https://github.com/ibanner56/CallersCompendium/issues/2860) merged.
+   maintainer accepted it the same day, after the pull request that
+   implemented [#2860](https://github.com/ibanner56/CallersCompendium/issues/2860)
+   merged. The acceptance is recorded in the pull request that added this
+   sentence ([#2892](https://github.com/ibanner56/CallersCompendium/pull/2892)).
    The alternative, a cast without them, would leave "cast into a line of
    four" unread.
 5. **Hand cast** is a `gate`. The maintainer's reason: The Caller's Box
