@@ -979,6 +979,33 @@ because the constant does not move. A one-time rebuild pass that already ran
 on a dev database at that version (a `…DoneKey` marker) does not run again.
 If the amended change needs that pass to re-run, it needs a marker of its own.
 
+**A bump does not touch the dance link dictionary**, in any of the three
+taxonomies (contra, ECD, square).
+[`dance_link_dictionary.dart`](../../app/lib/src/export/dance_link_dictionary.dart)
+is frozen: version 2 dance links, written since 0.11.2, can only be read
+against its exact bytes, and a test in
+[`dance_code_test.dart`](../../app/test/export/dance_code_test.dart) pins its
+length and SHA-256. A move, param or value the dictionary does not hold is
+stored in the link as plain text and reads back exactly, so the bump's PR adds
+a test there that a figure using it round-trips through a dance link.
+
+**No version 3 dance link for now** (the maintainer's decision of 2026-12-12).
+A v3 would rebuild the dictionary with today's vocabulary. Measured on contra
+v41, ECD v2 and square v1, with 300 synthetic dances of ten figures per form
+and random parameter values: a dictionary of up to 32 KB that added every
+move and value the frozen one lacks changed ECD links by half a byte on average
+(from 291 bytes), and made contra and square links larger. The limit is room,
+not vocabulary: DEFLATE looks back at most 32 KiB, the dictionary already takes
+22,776 bytes of that, and
+the dance being compressed needs the rest, so the dictionary cannot grow with
+the taxonomies. A v3 would also cost a version 2 reader and dictionary kept
+for good, and an "update the app" message for anyone on 0.11.2. Reconsider
+when real ECD dances stop fitting the largest code the app shows
+(`kMaxDanceCodeVersion` in
+[`dance_code.dart`](../../app/lib/src/export/dance_code.dart)), or once the ECD
+gap assessment is done. A v3 then might give each dance form its own
+dictionary, so each gets the whole window; that is an idea, not measured.
+
 - v2: roadmap 2.4a PR2 (dancer-interaction moves).
 - v3: roadmap 2.4a PR3 (choice-enum moves + `centers`/single-dancer vocab).
 - v4: roadmap 2.4a PR4 (places family + `ParamKind.places`).
