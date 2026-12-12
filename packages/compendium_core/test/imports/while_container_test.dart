@@ -185,6 +185,30 @@ void main() {
       expect(upgraded.subFigures.last.move, 'swing');
     });
 
+    test('Re-check keeps a stored meanwhile a meanwhile, though its sides '
+        'would now make a modifier', () {
+      Figure gap(String text) => testFigure(
+        move: 'custom',
+        params: {'text': text},
+        customOrigin: CustomOrigin.importGap,
+      );
+      // A stored meanwhile does not say whether it was a `||` line (a
+      // meanwhile on import) or a ContraDB `while` line (a modifier on import
+      // now), so Re-check upgrades the side and keeps the container.
+      final rollAway = parseFigureLinesFanOut(
+        'Larks roll away neighbors',
+      ).single;
+      expect(rollAway.move, 'roll_away');
+      final meanwhile = Figure.meanwhile(
+        figures: [gap('Lines of eight forward and back'), rollAway],
+        beats: 8,
+      );
+      final upgraded = reparseImportGapFigures([meanwhile]).figures.single;
+      expect(upgraded.isMeanwhile, isTrue);
+      expect(upgraded.subFigures.first.move, 'forward_and_back');
+      expect(upgraded.subFigures.last.move, 'roll_away');
+    });
+
     test('a side is read only as a forward and back, not as whatever else '
         'the extra readings would take', () {
       // ContraDB's `star promenade` names the centre role, so its front end

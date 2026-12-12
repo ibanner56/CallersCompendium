@@ -2786,7 +2786,12 @@ Which is which, derived from the code rather than from memory:
   `while` modifier, that its front end leaves custom is read by this reader
   too, and by the typed-line reading, whichever contra front end split it
   (`parseMeanwhileSide` in `while_container.dart`, after #2889), and Re-check
-  reads a stored side the same way. So `Lines of eight forward and back ||
+  reads a stored side the same way. Re-check keeps the container it finds: a
+  stored meanwhile does not record whether it was a `||` line (a meanwhile on
+  a fresh import too) or a ContraDB `while` line (now a modifier when its core
+  reads as a forward and back and its other side is a roll away or give and
+  take), so it stays a meanwhile, and re-importing the dance gives the
+  modifier (the agent's call). So `Lines of eight forward and back ||
   partners swing` keeps the forward and back in a Caller's Box import, and
   `Ones forward and back while twos balance` does in a ContraDB import or
   typed (a Caller's Box `while` line is read only as a modifier, so that one
