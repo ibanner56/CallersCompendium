@@ -22,6 +22,8 @@ const _adrMovements = {
   'back_to_back', 'siding', 'pass_through', 'promenade', 'poussette', 'arch',
   'rollaway', 'change_places', 'lead', 'cast', 'galop', 'chevron',
   'bend_line',
+  // §7.5, added in taxonomy v2 (#2874)
+  'spiral',
   // §9.3, from the check against one caller's notes
   'pull_by', 'hey_for_six', 'petronella', 'contra_corners',
 };
@@ -755,6 +757,35 @@ void main() {
       expect(
         ecdTaxonomy.moves['ecd_cast']!.searchKeywords,
         contains('cast off'),
+      );
+    });
+  });
+
+  group('spiral (§7.5, #2874)', () {
+    Figure spiral(Map<String, Object> params) =>
+        testFigure(move: 'ecd_spiral', params: params);
+
+    test('shows in or out, direction, travel and destination as stated', () {
+      expect(
+        _show(
+          spiral({
+            'who': ['ones'],
+            'inOut': 'in',
+            'direction': 'clockwise',
+            'travel': 1.5,
+            'destination': 'originalPlaces',
+          }),
+        ),
+        'ones spiral in clockwise 1½, to original places',
+      );
+      expect(_show(spiral({'inOut': 'out', 'travel': 1.0})), 'spiral out once');
+    });
+
+    test('an unstated value is left out, not assumed', () {
+      expect(_show(spiral(const {})), 'spiral');
+      expect(
+        ecdTaxonomy.effectiveParams(Figure(move: 'ecd_spiral'))['inOut'],
+        ParamVocab.unspecified,
       );
     });
   });

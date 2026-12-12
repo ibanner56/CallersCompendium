@@ -658,12 +658,39 @@ Operation _buildSequence(_Params p) =>
 
 Operation _buildMeanwhile(_Params p) => Meanwhile(_containerFigures(p));
 
-Operation _buildRollAway(_Params p) => RollAway(
-  // Taxonomy v38: `neighbors` -> `role1s`.
-  who: p.enumOr(['who'], WhoSet.fromWhoKey, WhoSet.role1s),
-  whom: p.enumOr(['whom'], WhoSet.fromKey, WhoSet.partners),
-  halfSashay: p.boolOr(['halfSashay'], false),
-);
+/// `roll_away`. Since taxonomy v41 (#2736) `halfSashay` defaults to true and
+/// says the guiding dancer sidesteps across, so the pair trades places; off,
+/// the guiding dancer stays put and only the rolled dancer moves, to a place
+/// [RollAway] does not model yet, so that figure is deferred rather than
+/// answered as a trade. `where` (across, along or diagonally) names the
+/// direction of the trade and does not change which pair trades.
+///
+/// A `false` without `guideStaysPut: true` beside it was written by a build
+/// before v41, when `false` was the plain default, and is read as a half
+/// sashay, as core's figure codec reads it (a v41 writer always stores that
+/// marker with a stay-put roll away).
+Operation _buildRollAway(_Params p) {
+  final halfSashay =
+      p.boolOr(['halfSashay'], true) || p._raw['guideStaysPut'] != true;
+  if (!halfSashay) {
+    p._fail(
+      p._blameKey(['halfSashay']),
+      'a roll away where the guiding dancer stays put moves only the rolled '
+      'dancer, which roll_away does not model yet',
+      deferred: true,
+    );
+  }
+  final where = p.optionalString(['where']);
+  if (where != null && !RollAway.wheres.contains(where)) {
+    p._fail(p._blameKey(['where']), 'unknown roll away where "$where"');
+  }
+  return RollAway(
+    // Taxonomy v38: `neighbors` -> `role1s`.
+    who: p.enumOr(['who'], WhoSet.fromWhoKey, WhoSet.role1s),
+    whom: p.enumOr(['whom'], WhoSet.fromKey, WhoSet.partners),
+    where: where,
+  );
+}
 
 Operation _buildPullBy(_Params p) {
   final who = p.optionalEnum(['who'], WhoSet.fromWhoKey);

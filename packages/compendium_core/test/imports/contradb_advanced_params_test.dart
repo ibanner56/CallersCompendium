@@ -191,7 +191,10 @@ void main() {
         'pass_through': ['passType', 'who'],
         'poussette': ['amount'],
         'promenade': ['destination', 'singleFile'],
-        'roll_away': ['halfSashay'],
+        // ContraDB's own flag is not sent: it defaults to false and is
+        // almost never set, so it says nothing about the dances it finds
+        // (#2736, maintainer decision 2). It has no direction (v41).
+        'roll_away': ['halfSashay', 'where'],
         // ContraDB's Rory O'More has no longer slide (taxonomy v40).
         'rory_o_more': ['twoPlaces'],
         'slice': ['by', 'return'],
