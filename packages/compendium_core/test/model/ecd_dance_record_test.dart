@@ -235,12 +235,17 @@ void main() {
 
     test('the choreography fingerprint ignores them, as an older build '
         'does', () {
+      // The dance as a save stores it, its contra figures already English
+      // (ADR-010 §4.6): a borrowed figure with no count would otherwise be
+      // counted in the meter's bars, so its figures would differ by meter.
+      final ecd = upgradeBorrowedTwins(_ecdDance()).dance;
       final plain = sampleDance().copyWith(
         form: DanceForm.ecd,
         formation: const Formation(FormationShape.dupleMinor),
+        figures: (ecd.figuresSource as DecodedFigures).figures,
       );
       expect(
-        choreographyFingerprintForDance(_ecdDance()),
+        choreographyFingerprintForDance(ecd),
         choreographyFingerprintForDance(plain),
       );
       expect(
