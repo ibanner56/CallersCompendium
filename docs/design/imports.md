@@ -471,7 +471,9 @@ is.
   kept only under ADR-010 §4.4's rule (`readTcbBorrowedFigures`). A line
   that only says which way the dancers face or what shape they form is not
   read again: this import's own facing rulings place it (a note, the figure
-  before it's `endFacing`, or custom text), ahead of ECD's `face` step.
+  before it's `endFacing`, a hall walk's `face` ender, or custom text), ahead
+  of ECD's `face` step. A facing joined to a move (`Face neighbor and fall
+  back`) is not such a line, and may be borrowed.
   Long-tail/complex notation (per-pass hey lists) falls to unrecognized figures —
   refined iteratively; parser coverage is measured against the full corpus and
   reported (target: ≥80% of figure lines structured in first release,
