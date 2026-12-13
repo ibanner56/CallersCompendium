@@ -674,8 +674,13 @@ one pull request per step, in this order. Each step updates this section.
    share, and the import review's figure diff upgrade an incoming body's
    borrowed figures before comparing it, so a file or a peer's body that
    still holds a contra figure matches the English dance the upgrade
-   rewrote. A build before step 5 compares them as sent, and so leaves
-   such a pair unmerged at fresh attach where this build merges it. The
+   rewrote; legacy move IDs are normalised first, as a save does. The
+   comparison uses the build's own twin tables, so two builds whose tables
+   differ (a build before step 5 and one after, or two after it with
+   different twin entries) can disagree about which pairs are duplicates
+   at fresh attach, and one leaves as two dances a pair the other merges,
+   until every device runs the same version. *The maintainer decided*
+   (13 December 2026, "Accept, document") to accept and document this. The
    editor's warning no longer counts a figure a twin maps fully (case 2 of
    §4.5), which step 3 counted until now. *The maintainer decided*
    (12 December 2026) that the pass over the collection is gated by a
@@ -689,10 +694,28 @@ one pull request per step, in this order. Each step updates this section.
    clock or the backup's creation time. It then outranks only that body: a
    human edit of the dance made anywhere after it, still in flight or made
    after a backup, has a later stamp and wins last-writer-wins (§6.3)
-   instead of losing to a rewrite of the version it replaced; and two
-   devices that upgrade the same version write the same body under the
+   instead of losing to a rewrite of the version it replaced — unless the
+   edit is stamped in the same one-second slot as the upgrade (stamps are
+   whole seconds), when the two tie; and two devices with the same twin
+   tables that upgrade the same version write the same body under the
    same stamp. The rejected alternative stamped at the clock (or, for a
    restore, the backup's creation time), which can beat such an edit.
+   *The maintainer decided* (13 December 2026, "One tick past +
+   auto-resolve") to keep the one-tick stamp and have sync merge settle
+   the ties it makes routine: devices whose builds have different twin
+   tables upgrade one version to different bodies under one stamp, and a
+   build before step 5 can save the version it holds in the same second.
+   Sync merge settles an equal-stamp tie between dances without asking
+   when each copy, its figures read as a save on that build stores them
+   (move IDs normalised, borrowed figures a twin maps fully upgraded), has
+   every field the user is shown equal; it keeps a copy already stored
+   that way, else the copy with the lowest content hash, which the upgrade
+   after the sync pass then rewrites one tick past its stamp, the same on
+   every device running that build (sync-spec §6.3, amended 13 December
+   2026). A build whose twin tables cannot see the two as one, an older
+   build among them, still asks, as does a same-second human edit that
+   differs in anything but such figures: it is an ordinary equal-stamp
+   conflict.
    *Agent's call* (likewise): the marker is written once the pass has
    examined every candidate, even if some dance failed. The rejected
    alternative withheld it after any failure, rerunning the whole pass at
@@ -726,11 +749,15 @@ one pull request per step, in this order. Each step updates this section.
    editor's warning even before the dance is saved. The rejected
    alternative counted it until saved, naming a figure that the save then
    silently changes.
-   Two devices that upgrade one version of a dance before they sync write
-   the same body under the same stamp, so under sync-spec §6.3 the pair is
-   not a tie (the bodies are equal) and they converge (checked against the
-   specification and by a test that upgrades one body in two databases,
-   not by a two-device sync test).
+   Two devices on one build that upgrade one version of a dance before
+   they sync publish the same record, body and stamps, so under sync-spec
+   §6.3 the pair is not a tie and they converge (checked against the
+   specification and by a test that upgrades one body in two databases and
+   compares the records each would publish, not by a two-device sync test).
+   Devices whose builds have different twin tables write different bodies
+   under one stamp: a tie, which the merge rule above settles on a build
+   that maps both to one body (checked by merge-plan tests, not by a
+   two-device sync test).
 
 *The maintainer decided* (12 December 2026) to retire both conversions that
 predate English as a dance type, since an import can now say a collection is

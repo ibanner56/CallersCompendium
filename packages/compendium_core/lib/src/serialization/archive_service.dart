@@ -262,7 +262,10 @@ class ArchiveRestorer {
       // (ADR-010 §4.6). Its stamp is one tick past the dance's own, as every
       // automatic upgrade's is, so it outranks only the archived body it
       // rewrote: anything another device changed in that dance after it was
-      // stamped, before the backup or after, still wins. A dance it cannot
+      // stamped, before the backup or after, still wins, unless stamped in
+      // the same second as the upgrade, when the two tie (sync-spec §6.3
+      // settles the tie only if they are one dance once upgraded). A dance
+      // it cannot
       // write keeps the archive's figures, reported to [onRecoverableError],
       // and is upgraded at its next save or after the next sync pass that
       // applies a dance.

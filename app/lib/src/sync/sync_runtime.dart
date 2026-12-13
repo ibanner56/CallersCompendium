@@ -119,7 +119,9 @@ Future<void> Function(Set<SyncRecordKind> kinds) syncAppliedKindsHandler(
 /// §6.5), so the upgrade cannot happen inside the apply; it runs here, on the
 /// main connection, once the pass has ended. Each dance it changes is stamped
 /// one tick past the `updatedAt` of the body it rewrote, not at the clock, so
-/// a later human edit on any device still wins; its write reaches
+/// a human edit on any device stamped in a later second still wins (one in
+/// the same second ties with it: sync merge settles the tie only if the two
+/// are the same dance once upgraded, sync-spec §6.3); its write reaches
 /// `SyncController` as a local edit, which schedules a pass (or marks a
 /// running one dirty) to upload it.
 /// A dance with nothing to upgrade is not written (I2).

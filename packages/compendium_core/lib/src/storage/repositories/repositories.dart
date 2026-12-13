@@ -909,7 +909,10 @@ class CompendiumRepositories {
   ///
   /// [onRecoverableError] hears the failures of a pass that does not stop
   /// startup: a dance the borrowed-figure upgrade could not write
-  /// ([_upgradeBorrowedTwinsIfNeeded]), which is retried at the next open.
+  /// ([_upgradeBorrowedTwinsIfNeeded]), which waits for its next save or the
+  /// next sync pass that applies a dance (the pass's marker is written all
+  /// the same), and a failure of that pass as a whole, which writes no marker
+  /// and so runs again at the next open.
   Future<void> ensureMigrated({
     DerivedRebuildProgressCallback? onDerivedRebuildProgress,
     void Function(Object error, StackTrace stack)? onRecoverableError,

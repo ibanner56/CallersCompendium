@@ -3250,7 +3250,10 @@ class DanceRepository {
 
   /// The stamp of an automatic upgrade of a body stamped [current]: one
   /// stored tick past it, whatever the clock says
-  /// ([upgradeBorrowedTwinsInStore]).
+  /// ([upgradeBorrowedTwinsInStore]). Deterministic, so every device that
+  /// upgrades one version stamps it alike; the bodies agree too only where
+  /// the devices' twin tables do, and a tie between bodies that differ only
+  /// by the upgrade is settled by sync merge (sync-spec §6.3).
   static DateTime _upgradeStamp(DateTime current) =>
       _stampAfter(current, current);
 
@@ -4215,8 +4218,15 @@ class DanceRepository {
   /// The upgrade is an automatic rewrite of one body, so it outranks that
   /// body alone: a human edit made anywhere after it, at a later stamp, still
   /// wins last-writer-wins (sync-spec §6.3) rather than losing to a rewrite
-  /// of the version it replaced, and two devices that upgrade the same
-  /// version write the same body under the same stamp. A dance with nothing to
+  /// of the version it replaced. Stamps are whole seconds, so a human edit
+  /// stamped in the same second as the upgrade ties with it instead; sync
+  /// merge settles that tie without asking only if the two are the same
+  /// dance once each is stored as a save stores it (`SyncMergeEngine`), and
+  /// otherwise it is an ordinary equal-stamp conflict. Two devices with the
+  /// same twin tables that upgrade the same version write the same body under
+  /// the same stamp; devices whose builds' tables differ can write different
+  /// bodies under it, a tie the same merge rule settles on a build that maps
+  /// both to one body (an older build still asks). A dance with nothing to
   /// upgrade is not written, so it keeps its `updatedAt` (sync-spec §6.5,
   /// I2), and running this twice changes nothing more. Like
   /// [migrateEcdDances] it re-expresses content already stored, each figure

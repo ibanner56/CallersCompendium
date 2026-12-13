@@ -2065,7 +2065,9 @@ class _CompendiumAppState extends State<CompendiumApp>
       onDerivedRebuildProgress: (progress) =>
           _derivedRebuildProgress.value = progress,
       // A pass that does not stop startup (the borrowed-figure upgrade)
-      // reports what it could not do here, and retries at the next open.
+      // reports what it could not do here. A dance it could not write waits
+      // for its next save or the next sync pass that applies a dance; only a
+      // pass that throws outright runs again at the next open.
       onRecoverableError: (error, stack) =>
           logCaughtError(error, stack, source: 'startup.ensure_migrated'),
     );
