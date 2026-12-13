@@ -4345,7 +4345,9 @@ bumps](#dance-links-and-taxonomy-bumps)).
     Search is not widened with it: a hey for five is found by its name,
     "hey for 5" and "reel of five" (`searchKeywords`), as a hey for six is
     by "hey for 6" and "reel of six". A line naming a reel of couples (`reel for three
-    couples`) still stays custom. Purely additive, as spiral is: no stored
+    couples`) still stays custom. Inside a modifier it reads "with a hey for five",
+    by #2945's ruling of "with a" before a named figure, as the other heys
+    do. Purely additive, as spiral is: no stored
     figure changes, so no migration and no marker of its own (v2's one-time
     rebuild covers it). A line stored as text before this reads as a hey for
     five once the user re-checks their imported figures. **Older devices
