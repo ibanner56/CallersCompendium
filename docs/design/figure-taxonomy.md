@@ -3528,6 +3528,56 @@ bumps](#dance-links-and-taxonomy-bumps)).
     maintainer chose to ship it now, with contra's change (2026-12-12), rather
     than hold it for the end of the gap assessment as #2809 first proposed.
 
+- v2, also (`ecd_set.bothSides`, issue #2850, ADR-006 §7.1): whether a set
+    goes to its `direction` and back to the other side (`true`, the usual
+    set) or to that side only (`false`). Before it, "set left" and "set left
+    and right" were both stored as `direction: left`.
+    - **Who decided.** That a set to one side gets its own value: the
+      maintainer, 10 December 2026. Its shape, on 13 December 2026 in the
+      request for this change: a flag (the issue's option B), held by its own
+      name in canonical text, labelled in the figure editor from the
+      direction ("and right" while the set goes left, "and left" while it
+      goes right), true by default, and a one-time migration that writes the
+      default into every stored set that has no value. The name `bothSides`,
+      the display words below, the figure editor's "both sides" label while
+      no side is chosen, and the parser's readings are the implementer's
+      calls.
+    - **Param.** `bothSides` (`ecdSetBothSidesParam`, `ParamKind.flag`,
+      default `true`). `entryParams` seeds it, as for any flag, so a set
+      entered new states it.
+    - **Canonical text** holds the flag by its name when true: "partners set
+      left bothSides"; a set to one side is "partners set left". Every stored
+      set's canonical text therefore changes, which the migration's rebuild
+      covers.
+    - **Display.** "set left and right" for a set that starts left; "set"
+      for one that starts right, or names no side, as before; "set left" and
+      "set right" for a set to that side only; "set to one side" for a set
+      to one side that names none (`ecdSlotWords`).
+    - **Figure editor.** The switch is labelled "and right" while the
+      direction is left, "and left" while it is right, and "both sides"
+      otherwise (`figureParamKeyLabel` with the figure's params).
+    - **Line reader.** "set left and right" and "set L & R" are a set
+      starting left, to both sides; "set left", "set to the left" and "set
+      left only" are to the left only; "set" with no side keeps the default.
+      "set only", with no side, and "set right and left only" are not read.
+    - **Keys.** `figureSnippetSignature` keys the flag only when it is
+      false, so a set to both sides, as every set stored before v2 is, keeps
+      its key and the signature version stays 2. `figureCanonicalKey`
+      follows canonical text.
+    - **Migration.** A one-time pass (`_backfillEcdSetBothSidesIfNeeded`,
+      marker `ecdSetBothSidesBackfillDoneKey`, in `oneTimeRepairMarkers`)
+      writes `bothSides: true` into every stored `ecd_set` that has no value,
+      inside containers too, and rebuilds the derived rows when it rewrote
+      any. A set that states the flag is left alone. A restored backup is
+      converted as it is restored (`ArchiveRestorer`). Search already read a
+      missing flag as its default (`unsetFlagReading`).
+    - **Older devices (ECD v1)** do not declare the flag. Sync keeps it on a
+      set as it does any extra param, but where a v1 build validates (an
+      import, a shared dance, a figure of the user's own) `validateFigure`
+      rejects a set that holds it as `unknown_param`. Because the flag is
+      stored on every set, that is every set a v2 build writes. No v1 build
+      was run to see how each of those paths shows the refusal.
+
 ### Square taxonomy versions
 
 `squareTaxonomyVersion` (`square_taxonomy.dart`) is the same kind of
