@@ -665,13 +665,14 @@ choosers, defaults, `goodBeats`, aliases) is archived in the session files as
     is `, face N<n>`, which `tcbPassPeople` maps to
     `prevNeighbors`/`nextNeighbors`/`thirdNeighbors`.
     The corpus **does** also contain cardinal facings (`Ones courtesy turn; face
-    down`, `Partner courtesy turn (power turn); face out`), but every one of
-    them uses a **semicolon**, and the all-or-nothing `;`-compound rule keeps
-    such a line whole-`custom` because its `; face down` clause structures to
-    nothing. They therefore never reach the slot. This is worth stating
-    explicitly rather than leaving implicit: anyone who later loosens that `;`
-    handling would start feeding `down`/`out` into a dancer domain. A cardinal
-    ending facing, if ever needed here, needs its **own** param.
+    down`, `Partner courtesy turn (power turn); face out`), every one of them
+    after a **semicolon**. The Caller's Box reads such a clause as the
+    figure's note, and reads a `; face <dancer>` clause (`; face N3`) into
+    this slot (`tcbWithEndFacing`, 2026-12-12), which takes only a dancer, so
+    a cardinal never reaches it. This is worth stating explicitly rather than
+    leaving implicit: a reader that put `down`/`out` here would feed a
+    direction into a dancer domain. A cardinal ending facing, if ever needed
+    here, needs its **own** param.
   - **`direction` deliberately has NO `unspecified` sentinel** — but only because
     the move has no semantic need for one, *not* because a sentinel would be
     unsafe on a typed kind. It once was: `ParamKind.spinDirection` used to render

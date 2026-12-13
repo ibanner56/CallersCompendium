@@ -1397,6 +1397,16 @@ class CallersBoxAdapter implements SourceAdapter {
   /// also declines an either-or [current], and one an identity-keyed map
   /// tracks for later handling (a bare long wave, a pass list, a square
   /// through), which a copy would drop out of *(agent's call)*.
+  ///
+  /// The same holds for a 0-count line that only says what shape the dancers
+  /// form or which way they face ([isTcbFacingOrFormingStatement]: `Form
+  /// lines at sides (ones in center)`, `Individually, face N2`), the
+  /// maintainer's ruling on the survey's T5 lines (2026-12-12): a bare
+  /// `Face <x>` that [current]'s `endFacing` holds becomes that param
+  /// ([tcbWithEndFacing]), anything else its note. Such a line must have no
+  /// top-level `;`, `||` or `//` and no `while` *(agent's call, as for the
+  /// facing star)*. A counted facing line stays custom: the hall's facing
+  /// ender that would take one is #2911.
   static Figure? _foldFacingStarFormingIntoPrevious(
     Figure current,
     Figure next,
@@ -1408,14 +1418,23 @@ class CallersBoxAdapter implements SourceAdapter {
       return null;
     }
     final text = (next.params['text'] as String? ?? '').trim();
-    if (text.isEmpty ||
-        text.length > kMaxClauseNote ||
-        !_formFacingStarLine.hasMatch(text)) {
-      return null;
+    if (text.isEmpty || text.length > kMaxClauseNote) return null;
+    if (!_formFacingStarLine.hasMatch(text)) {
+      if (!isTcbFacingOrFormingStatement(text) ||
+          hasTopLevelSeparator(text, ';') ||
+          hasTopLevelSeparator(text, '||') ||
+          hasTopLevelSeparator(text, '//') ||
+          _whileWord.hasMatch(text)) {
+        return null;
+      }
+      final faced = tcbWithEndFacing(current, text);
+      if (faced != null) return faced;
     }
     final note = '${text[0].toLowerCase()}${text.substring(1)}';
     return current.copyWith(note: combineFigureNotes(current.note, note));
   }
+
+  static final RegExp _whileWord = RegExp(r'\bwhile\b', caseSensitive: false);
 
   /// `Form (a) facing star`, then at most one `(…)` or `[…]`, and nothing
   /// else: the corpus's forms (`Form facing star (MR, WL, free hand to
@@ -1520,8 +1539,10 @@ class CallersBoxAdapter implements SourceAdapter {
       final currentHeld = qualifiedFigures.contains(current);
       final nextHeld = next != null && qualifiedFigures.contains(next);
       if (next != null) {
-        // A 0-count `Form facing star` line is a note on the figure before
-        // it; a counted one stays custom (the maintainer, 2026-12-11).
+        // A 0-count `Form facing star` line, or one that only says what
+        // shape the dancers form or which way they face, is a note on the
+        // figure before it (or its `endFacing`); a counted one stays custom
+        // (the maintainer, 2026-12-11 and 2026-12-12).
         final formed = tracked(current)
             ? null
             : _foldFacingStarFormingIntoPrevious(current, next);
