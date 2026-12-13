@@ -886,10 +886,10 @@ final Map<String, String> _dancerPhrases = {
   'side role1': 'sideRole1s',
   'side role2': 'sideRole2s',
   // The role words "leads" and "follows". The scrub leaves them as written,
-  // because outside a Leads/Follows dialect they are as often the verbs
-  // ([canonicalizeText]); they are read here only where a dancer is. Plural
-  // only: a singular `lead` or `follow` there is the verb (`1s lead down`,
-  // `partners follow`).
+  // because they are as often the verbs (`canonicalizeText` reads them as
+  // roles only for the Leads/Follows role words); they are read here only
+  // where a dancer is. Plural only: a singular `lead` or `follow` there is
+  // the verb (`Lead down the middle`).
   'leads': 'role1s',
   'follows': 'role2s',
   'head leads': 'headRole1s',
@@ -2756,6 +2756,15 @@ class _Reader {
     if (couple != null) return couple;
     final phrase = phraseAt(i, _dancerPhrases);
     if (phrase == null) return null;
+    // `side role1` with nothing after it, or a comma, is the siding verb and
+    // the role (`Set and side lady`, `Side man, turn single`), as it read
+    // before the singular named the side dancers.
+    if (phrase.$2 == 2 &&
+        word == 'side' &&
+        const {'role1', 'role2'}.contains(at(i + 1)) &&
+        const {null, ',', ';', '.'}.contains(at(i + 2))) {
+      return null;
+    }
     // `top`/`bottom` alone are places, not dancers, unless a movement follows
     // (`top couple` is read above).
     return phrase;

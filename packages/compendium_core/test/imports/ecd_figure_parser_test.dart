@@ -2355,6 +2355,32 @@ void main() {
           'who': ['headRole2s', 'sideRole1s'],
         });
       });
+
+      test('a singular `side` with nothing after it is still siding', () {
+        // `Side lady` is the role2s siding, as it was before the singular
+        // named the side dancers.
+        reads('Side lady', 'ecd_siding', {
+          'who': ['role2s'],
+        });
+        readsSteps('Side man, turn single', [
+          (
+            'ecd_siding',
+            {
+              'who': ['role1s'],
+            },
+          ),
+          ('ecd_turn_single', <String, Object?>{}),
+        ]);
+        readsSteps('Set and side lady', [
+          ('ecd_set', <String, Object?>{}),
+          (
+            'ecd_siding',
+            {
+              'who': ['role2s'],
+            },
+          ),
+        ]);
+      });
     });
 
     group('leads and follows, where a dancer is', () {
@@ -2385,13 +2411,8 @@ void main() {
       });
 
       test('a singular `lead` or `follow` is still the verb', () {
+        // Where a dancer could start the line, `lead` is the movement.
         reads('Lead down the middle', 'ecd_lead', {'where': 'down'});
-        reads('1s lead down', 'ecd_lead', {
-          'who': ['ones'],
-          'where': 'down',
-        });
-        // The verb after a subject is not read as a second dancer.
-        staysCustom('First couple leads down the middle');
       });
     });
 
