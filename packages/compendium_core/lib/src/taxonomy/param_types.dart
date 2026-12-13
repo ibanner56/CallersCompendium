@@ -453,6 +453,58 @@ const String ecdDestinationOfParam = 'destinationOf';
 /// destination is `custom` and it holds words, as [ecdDestinationOfParam] is.
 const String ecdDestinationTextParam = 'destinationText';
 
+/// The `endFacing` value for a dancer faced at the end ("end facing first
+/// corner"), ADR-006 §6.1, v2 (#2861): who is faced is
+/// [ecdEndFacingWhomParam]. Built from a selector, as a `placeOf` destination
+/// is, rather than a value per relationship (the maintainer, 10 December
+/// 2026; the name, 13 December 2026).
+const String ecdEndFacingDancer = 'facingDancer';
+
+/// The `endFacing` value for a facing no other value names, with its own
+/// words in [ecdEndFacingTextParam] (ECD v2, #2861).
+const String ecdEndFacingCustom = 'custom';
+
+/// The selector a [ecdEndFacingDancer] facing faces. Stored only while
+/// `endFacing` is [ecdEndFacingDancer] and it names someone
+/// ([Taxonomy.dropUnstatedParams]), so a figure with any other facing carries
+/// no key an ECD v1 build would refuse.
+const String ecdEndFacingWhomParam = 'endFacingWhom';
+
+/// The words of a `custom` end facing ("face the music"), ECD v2 (#2861).
+/// Stored only while `endFacing` is `custom` and it holds words, as
+/// [ecdEndFacingWhomParam] is.
+const String ecdEndFacingTextParam = 'endFacingText';
+
+/// The ECD movements that held `endFacing` in ECD taxonomy v1 (ADR-006 §7).
+/// Every other movement that takes a destination gained it in v2 (#2861),
+/// and the snippet signature leaves an unstated one out of their key, so no
+/// stored key changes.
+const Set<String> ecdEndFacingV1Moves = {
+  'ecd_hand_turn',
+  'ecd_two_hand_turn',
+  'ecd_arm_turn',
+  'ecd_swing',
+  'ecd_gate',
+  'ecd_dolphin_hey',
+  'ecd_cross',
+};
+
+/// Whether [params], an ECD figure's, keep [ecdEndFacingWhomParam]: only
+/// while `endFacing` is [ecdEndFacingDancer] and it names someone.
+bool keepsEcdEndFacingWhom(Map<String, Object?> params) =>
+    params['endFacing'] == ecdEndFacingDancer &&
+    params[ecdEndFacingWhomParam] is String &&
+    params[ecdEndFacingWhomParam] != ParamVocab.unspecified;
+
+/// Whether [params], an ECD figure's, keep [ecdEndFacingTextParam]: only
+/// while `endFacing` is `custom` and the text holds words.
+bool keepsEcdEndFacingText(Map<String, Object?> params) {
+  final text = params[ecdEndFacingTextParam];
+  return params['endFacing'] == ecdEndFacingCustom &&
+      text is String &&
+      text.trim().isNotEmpty;
+}
+
 /// The selectors whose `placeOf` destination is stored as an older value
 /// instead, so each place has one encoding: `placeOf` with `partners` is
 /// `partnersPlace` (the maintainer, 2026-12-12).
@@ -584,13 +636,19 @@ bool hidesFractionAmount(String key, Map<String, Object?> params) =>
 /// because the value that reads it is not chosen: a fraction's amount
 /// ([hidesFractionAmount]), an ECD destination's [ecdDestinationOfParam]
 /// unless it is `placeOf` and [ecdDestinationTextParam] unless it is
-/// `custom` (ECD v2, #2860), and [forwardAndBackFormationTextParam] while
+/// `custom` (ECD v2, #2860), an ECD end facing's [ecdEndFacingWhomParam]
+/// unless it is [ecdEndFacingDancer] and [ecdEndFacingTextParam] unless it is
+/// `custom` (ECD v2, #2861), and [forwardAndBackFormationTextParam] while
 /// the formation is not `custom` (a forward and back's, #2808, or a
 /// balance's, #2809).
 bool hidesDependentParam(String key, Map<String, Object?> params) =>
     hidesFractionAmount(key, params) ||
     (key == ecdDestinationOfParam && params['destination'] != 'placeOf') ||
     (key == ecdDestinationTextParam && params['destination'] != 'custom') ||
+    (key == ecdEndFacingWhomParam &&
+        params['endFacing'] != ecdEndFacingDancer) ||
+    (key == ecdEndFacingTextParam &&
+        params['endFacing'] != ecdEndFacingCustom) ||
     (key == forwardAndBackFormationTextParam &&
         params['formation'] != forwardAndBackCustomFormation);
 

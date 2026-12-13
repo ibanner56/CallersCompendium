@@ -199,6 +199,20 @@ String? figureSnippetSignature(Figure figure, Taxonomy taxonomy) {
     }
     salient.sort();
   }
+  // Likewise an ECD end facing's dancer or words (ECD v2, #2861): "and face
+  // first corners" and "and face partners" are different figures.
+  if (salient.contains('endFacing')) {
+    if (keepsEcdEndFacingWhom(effective)) salient.add(ecdEndFacingWhomParam);
+    if (keepsEcdEndFacingText(effective)) {
+      salient.add(ecdEndFacingTextParam);
+      effective[ecdEndFacingTextParam] =
+          (effective[ecdEndFacingTextParam]! as String).trim().replaceAll(
+            RegExp(r'\s+'),
+            ' ',
+          );
+    }
+    salient.sort();
+  }
   // A mirror figure (taxonomy v41, #2829) is a different figure from a plain
   // one, and "ones split twos" from "twos split ones": its side param and a
   // stated center join the key even where the template omits them. Only a
@@ -243,6 +257,17 @@ String? figureSnippetSignature(Figure figure, Taxonomy taxonomy) {
     // `pass_by(who=neighbors)`), no signature version bump is owed, and a
     // snippet written for one before v40 still applies to a pass entered
     // since, which must state both.
+    // ECD v2 (#2861) put `{endFacing}` in the template of every movement
+    // that takes a destination. An unstated one, every such figure stored
+    // before v2, stays out of the key, so it keeps the key it had and no
+    // signature version bump is owed. The movements that held an end facing
+    // in v1 ([ecdEndFacingV1Moves]) keep theirs, unstated included.
+    if (name == 'endFacing' &&
+        value == ParamVocab.unspecified &&
+        def.params.containsKey(ecdEndFacingWhomParam) &&
+        !ecdEndFacingV1Moves.contains(def.id)) {
+      continue;
+    }
     if ((def.params[name]?.requiredOnEntry ?? false) &&
         taxonomy.defaultParamValue(keyId, name) == ParamVocab.unspecified) {
       continue;

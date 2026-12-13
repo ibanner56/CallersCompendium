@@ -905,9 +905,20 @@ you typed it, because a `:` usually follows a name or a heading.
 `As 1s cast down, 2s lead up` for two.
 
 A detail a figure has no option for is kept as its note: `turn single right
-forward` is a turn single with the note "forward", `turn single right face P`
-one with the note "end facing partners", and `Second corners cast partner
-follow` a cast with the note "partner follow". A circle or star "half way"
+forward` is a turn single with the note "forward", and `Second corners cast
+partner follow` a cast with the note "partner follow".
+
+In English country dances, the way dancers face at the end of a movement can
+follow it: `and face up`, `and face partner`, `end facing first corners` or
+`ending facing out` (`turn single right face P` ends facing partners). A
+movement with no end facing of its own, such as a set, takes `and face ...`
+as a step of its own, so `Partners set and face partner` is a set, then a
+face. `All face up` and `Turn to face partner` are a face step too. Words the
+app can't name (`and face the music`) leave the line as you typed it; you
+can pick "custom" in the figure's editor and type them there. A turn single
+saved by an earlier version with the note "end facing partners" or "end
+facing neighbors" is given that end facing instead, once, when the app
+opens. A circle or star "half way"
 counts places from the dance's formation: two in a duple minor and three in a
 triple minor.
 
