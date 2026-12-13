@@ -1516,12 +1516,12 @@ compiler does not model at all and a role among the neighbours
 (`nextRole1s`, ...) outside `who` (both under [Dancer sets](#dancer-sets)),
 and a refusal of the set's shape rather than of a parameter (dancing from,
 progressing into or ending in the long line down the centre or a Celtic knot
-line, or re-grouping while a two-faced line stands). *(Agent's calls on
-#2916. Counting only reachable deferrals was rejected because it would make
-the row depend on importer behaviour outside this package; holding the
-cross-cutting refusals against each figure was rejected because nearly every
-figure has a dancer-set slot, so the row would say nothing about the figures
-themselves.)*
+line, or re-grouping while a two-faced line stands). *(Both rules
+user-ruled 2026-12-13, ratifying the agent's proposal on #2916. Counting only
+reachable deferrals was rejected because it would make the row depend on
+importer behaviour outside this package; holding the cross-cutting refusals
+against each figure was rejected because nearly every figure has a dancer-set
+slot, so the row would say nothing about the figures themselves.)*
 
 "Full parameter surface" does not mean every dance containing the figure
 compiles: another figure may fail, the final state may mismatch, or the

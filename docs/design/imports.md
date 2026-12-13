@@ -3500,6 +3500,16 @@ Which is which, derived from the code rather than from memory:
   in any formation is also a core `whileModifierContainer` takes, so `In
   lines of four, go forward and back while partner roll away (…)` is a
   `modifier`, as the long-lines line always was.
+  A chain's bare `to opposite(s)` or `to corner(s)` is not a front-end entry:
+  the shared grammar keeps it as the chain's note, as it does a grand chain's
+  (#2997), so `Robins chain to opposite` reads alike on import, in Re-check
+  and in typed entry. It is read wherever it stands in the line, as `to
+  neighbor` is, so `Robins chain across to opposite` is a chain going
+  `across`, and a trailing `(…)` is joined to the note as it is after any
+  other chain target. A target followed by more words (`to opposite N2`, `to
+  first corner`, `to opposite role`) stays `custom` in the Caller's Box
+  reading; typed entry and Re-check read those through ContraDB's front end,
+  which keeps whatever follows `chain` as the note.
 - `contraDbHtmlFigureFrontEnd` registers its **entire grammar** as
   pre-recognizers, **and** supplies a veto. Both halves matter, and they pull in
   opposite directions, which is why this front end is the one most likely to be

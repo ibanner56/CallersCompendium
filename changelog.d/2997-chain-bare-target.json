@@ -1,0 +1,14 @@
+{
+  "id": "2997-chain-bare-target",
+  "user_visible": true,
+  "app": {
+    "fixed": [
+      "Dances you import from The Caller's Box or Caller's Companion now read \"Robins chain to opposite\" (and \"to opposites\", \"to corner\", \"to corners\") as a chain with the target kept as its note, as typing the line in and \"Re-check unrecognized figures\" already did, instead of leaving it as text, so a re-import matches them."
+    ]
+  },
+  "core": {
+    "fixed": [
+      "The shared figure grammar keeps a chain's bare `to opposite(s)` / `to corner(s)` as the chain's note, as it does for a grand chain, so the Caller's Box and Caller's Companion importers read the line the way Re-check and typed entry do."
+    ]
+  }
+}
