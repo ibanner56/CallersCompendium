@@ -6034,6 +6034,7 @@ void main() {
       CompendiumRepositories repos, {
       String meter = '',
       List<Figure>? figures,
+      DialectsByForm? dialects,
     }) async {
       await repos.dances.create(
         Dance(
@@ -6063,7 +6064,7 @@ void main() {
       final controller = DanceEditorController(
         repositories: repos,
         danceId: 'd1',
-        dialects: DialectsByForm.all(Dialect.larksRobins),
+        dialects: dialects ?? DialectsByForm.all(Dialect.larksRobins),
         debounce: testDebounce,
       );
       await controller.load(
@@ -6361,6 +6362,49 @@ void main() {
       expect(controller.form, DanceForm.ecd);
       controller.setForm(DanceForm.contra);
       expect(counts(controller).first, 2);
+    });
+
+    test('a note in each form\'s own role words, or edited while English, '
+        'does not keep a count from its contra count', () async {
+      final repos = openTestRepositories();
+      final controller = await openContra(
+        repos,
+        meter: '4/4',
+        dialects: DialectsByForm.all(
+          Dialect.larksRobins,
+        ).withForm(DanceForm.ecd, Dialect.leadsFollows),
+        figures: [
+          Figure(
+            move: 'pass_through',
+            params: const {'beats': 2},
+            note: 'larks pass right',
+          ),
+          Figure.meanwhile(
+            figures: [
+              Figure(move: 'circle', params: const {'beats': 8}),
+              Figure(move: 'star', params: const {'beats': 8}),
+            ],
+            beats: 16,
+          ),
+        ],
+      );
+      List<Object?> all() => [
+        for (final d in controller.figureDrafts) ...[
+          d.beats,
+          for (final c in d.containerChildren ?? const <FigureDraft>[]) c.beats,
+        ],
+      ];
+      controller.setForm(DanceForm.ecd);
+      expect(all(), [4, 32, 16, 16]);
+      // The note is shown in English's role words.
+      expect(controller.figureDrafts.first.note, isNot('larks pass right'));
+      controller.figureDrafts.last.containerChildren!.first.note = 'slowly';
+      controller.pushUndoNow();
+      controller.setForm(DanceForm.contra);
+      expect(controller.figureDrafts.first.note, 'larks pass right');
+      expect(all(), [2, 16, 8, 8]);
+      controller.setForm(DanceForm.ecd);
+      expect(all(), [4, 32, 16, 16]);
     });
 
     test('a count its conversion would take past a count\'s bound is left '
