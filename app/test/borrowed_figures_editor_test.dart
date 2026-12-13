@@ -163,8 +163,8 @@ void main() {
     tester,
   ) async {
     // ECD's hey for four must not shadow contra's reading of the words:
-    // text is read with the dance's own figures (ADR-010 §4.2; reading
-    // another form's is a later step).
+    // text is read with the dance's own figures first, and another form's
+    // only for a line they leave unrecognized (ADR-010 §4.2, §4.4).
     final repos = await pump(tester, freeTextEntry: true);
     await tester.ensureVisible(find.byKey(const ValueKey('figure-add')));
     await tester.pumpAndSettle();
@@ -187,6 +187,54 @@ void main() {
       [for (final f in figuresOf(dance)) f.move],
       ['ecd_siding', 'ecd_circle', 'swing', 'hey'],
     );
+  });
+
+  testWidgets('an English-only line typed in a contra dance is the English '
+      'figure, labelled on its row', (tester) async {
+    final repos = await pump(
+      tester,
+      freeTextEntry: true,
+      figures: [
+        Figure(move: 'swing', params: const {'beats': 16}),
+      ],
+    );
+    // Control: contra's grammar alone leaves the line unrecognized.
+    expect(
+      parseFreeTextFigureEntry(
+        'siding',
+        taxonomy: shippedTaxonomies.forForm(DanceForm.contra),
+      ).single.isCustom,
+      isTrue,
+    );
+    await tester.ensureVisible(find.byKey(const ValueKey('figure-add')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('figure-add')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('figure-add-figure')));
+    await tester.pumpAndSettle();
+    await tester.enterText(
+      find.byKey(const ValueKey('figure-free-text-field')),
+      'siding',
+    );
+    await tester.tap(find.byKey(const ValueKey('figure-free-text-submit')));
+    await tester.pumpAndSettle();
+    expect(rowText(tester, 1), contains('siding · English (ECD)'));
+
+    await tester.tap(find.byKey(const ValueKey('save-dance')));
+    await tester.pumpAndSettle();
+    final dance = (await tester.runAsync(
+      () => repos.dances.getById('borrowing'),
+    ))!;
+    expect([for (final f in figuresOf(dance)) f.move], ['swing', 'ecd_siding']);
+    // Its row was built with ECD's definition (ADR-010 §4.2), so it is seeded
+    // with each of ECD's siding's values, as one typed in an English dance
+    // is, not left with only its count.
+    final siding = shippedTaxonomies
+        .forForm(DanceForm.ecd)
+        .resolve('ecd_siding')!;
+    const seeded = ['who', 'shoulder', 'beats'];
+    expect(siding.params.keys, containsAll(seeded));
+    expect(figuresOf(dance).last.params.keys, containsAll(seeded));
   });
 
   testWidgets('in an English dance a contra figure English lacks is '

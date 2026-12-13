@@ -6,6 +6,7 @@ import '../storage/figure_reparse.dart';
 import '../taxonomy/form_figures.dart';
 import '../taxonomy/taxonomy.dart';
 import 'beat_implied_balance.dart';
+import 'borrowed_figure_reading.dart';
 import 'callersbox_figure_dialect.dart';
 import 'contradb_figure_dialect.dart' show mentionsStarPromenade;
 import 'ecd_bars.dart';
@@ -42,10 +43,16 @@ const int maxReparseTextLength = 2000;
 ///   pass through byte-identical — this is the whole point of the #398 flag.
 /// - A figure is replaced ONLY when its re-parse yields a non-null, non-custom
 ///   figure of the dance's own form ([figureFitsForm] for [taxonomy]'s form):
-///   a square's line is never upgraded to a contra call. If the re-parse
-///   still degrades to custom (no confident match), the original figure is
-///   kept unchanged (still import-gap). This makes the
-///   operation idempotent: a second run finds nothing further to upgrade.
+///   a square's line is never upgraded to a contra call. The one exception
+///   is a figure borrowed from another form (ADR-010 §4.4): with
+///   [borrowing], in a contra or English dance, a line the dance's
+///   own grammar does not read is read with the other form's, and replaced
+///   when the whole line reads as that form's figures, none of them shadowed
+///   in the dance ([readBorrowedFigures]): `siding` in a contra dance becomes
+///   ECD's siding. A square dance's line never is. If the re-parse still
+///   degrades to custom (no confident match), the original figure is kept
+///   unchanged (still import-gap). This makes the operation idempotent: a
+///   second run finds nothing further to upgrade.
 /// - Untrusted stored text is guarded before parsing (must be a non-empty
 ///   String no longer than [maxReparseTextLength]; beats coerced to a safe
 ///   non-negative int). [parseFigureLineFanOut] itself never throws (parse-
@@ -68,12 +75,18 @@ const int maxReparseTextLength = 2000;
 /// weave the ring) is upgraded only where it is no longer than
 /// [phraseStructure]'s phrase at the beat it starts; with no
 /// [phraseStructure] it stays custom.
+///
+/// [borrowing] is off only for "Convert English dances"
+/// (`migrateEcdDance`), which re-reads an English dance's lines with the ECD
+/// grammar alone, as it always has.
 FigureReparseOutcome reparseImportGapFigures(
   List<Figure> figures, {
   Taxonomy? taxonomy,
   String? meter,
   PhraseStructure? phraseStructure,
+  bool borrowing = true,
 }) {
+  final borrowFor = borrowing ? taxonomy?.form : null;
   BarTiming? timing;
   if (phraseStructure != null) {
     if (phraseStructure.hasMixedMeter) {
@@ -93,6 +106,7 @@ FigureReparseOutcome reparseImportGapFigures(
         ? _tryUpgradeContainer(
             figure,
             taxonomy,
+            borrowFor: borrowFor,
             containerDepth: 1,
             meter: meter,
             timing: timing,
@@ -102,6 +116,7 @@ FigureReparseOutcome reparseImportGapFigures(
         : _tryUpgradeLeaf(
             figure,
             taxonomy,
+            borrowFor: borrowFor,
             meter: meter,
             timing: timing,
             phraseStructure: phraseStructure,
@@ -139,6 +154,7 @@ FigureReparseOutcome reparseImportGapFigures(
 ({Figure figure, int count})? _tryUpgradeContainer(
   Figure figure,
   Taxonomy? taxonomy, {
+  DanceForm? borrowFor,
   required int containerDepth,
   String? meter,
   BarTiming? timing,
@@ -158,6 +174,7 @@ FigureReparseOutcome reparseImportGapFigures(
         ? _tryUpgradeContainer(
             child,
             taxonomy,
+            borrowFor: borrowFor,
             containerDepth: containerDepth + 1,
             meter: meter,
             timing: timing,
@@ -167,6 +184,7 @@ FigureReparseOutcome reparseImportGapFigures(
         : _tryUpgradeLeaf(
             child,
             taxonomy,
+            borrowFor: borrowFor,
             allowContainerReplacement: containerDepth < kMaxContainerDepth,
             // A side is upgraded in place: the container keeps its kind. A
             // stored meanwhile does not say whether it was a `||` line or a
@@ -227,6 +245,7 @@ bool _isLegalContainerChild(Figure parent, Figure child) {
 ({Figure figure, int count})? _tryUpgradeLeaf(
   Figure figure,
   Taxonomy? taxonomy, {
+  DanceForm? borrowFor,
   bool allowContainerReplacement = true,
   bool side = false,
   String? meter,
@@ -237,6 +256,7 @@ bool _isLegalContainerChild(Figure parent, Figure child) {
   final replacement = _tryUpgrade(
     figure,
     taxonomy,
+    borrowFor: borrowFor,
     side: side,
     meter: meter,
     timing: timing,
@@ -252,9 +272,16 @@ bool _isLegalContainerChild(Figure parent, Figure child) {
 
 /// Returns a structured replacement for [figure] if it is an import-gap custom
 /// whose stored text now parses to a structured move, else `null` (leave as-is).
+///
+/// The line is read with [taxonomy]'s grammar first. With [borrowFor], the
+/// form of the dance it is in, a line that grammar leaves unread is read
+/// with the other borrowing form's, and taken when the whole line reads as
+/// that form's figures, none shadowed in the dance (ADR-010 §4.4,
+/// [readBorrowedFigures]).
 Figure? _tryUpgrade(
   Figure figure,
   Taxonomy? taxonomy, {
+  DanceForm? borrowFor,
   bool side = false,
   String? meter,
   BarTiming? timing,
@@ -283,8 +310,40 @@ Figure? _tryUpgrade(
   final line = splitForReparse(text, beats);
   if (line == null) return null;
 
+  Figure? readWith(Taxonomy? taxonomy) => _upgradeFromLine(
+    figure,
+    line,
+    taxonomy,
+    side: side,
+    meter: meter,
+    timing: timing,
+    phraseStructure: phraseStructure,
+    startBeat: startBeat,
+  );
+  final own = readWith(taxonomy);
+  if (own != null) return own;
+  return readBorrowedFigures(borrowFor, (lender) {
+    final read = readWith(lender);
+    return read == null ? null : [read];
+  })?.single;
+}
+
+/// [figure]'s stored [line], read with [taxonomy]'s grammar alone, as its
+/// structured replacement, or null when that grammar does not read it as a
+/// figure of [taxonomy]'s form. See [_tryUpgrade].
+Figure? _upgradeFromLine(
+  Figure figure,
+  ({String text, int beats}) line,
+  Taxonomy? taxonomy, {
+  required bool side,
+  String? meter,
+  BarTiming? timing,
+  PhraseStructure? phraseStructure,
+  required int startBeat,
+}) {
   // An English dance's line is read by the ECD grammar, never into a contra
-  // move (ADR-006 §5.1, W6). It does not see the dance's formation, so a
+  // move (ADR-006 §5.1, W6); a contra figure borrowed into it is read after
+  // this, with contra's grammar ([_tryUpgrade]). It does not see the dance's formation, so a
   // ring's fraction ("circle half way") stays a note rather than a guessed
   // count of places. A leading bar range counts in bars of [meter].
   if (taxonomy?.form == DanceForm.ecd) {
