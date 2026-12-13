@@ -1548,6 +1548,15 @@ class FigureRenderer {
       'pull_by_direction': 'pulling by',
       'see_saw': 'seesawing',
       'swat_the_flea': 'swatting the flea',
+      // English movements (ADR-006). `bend_line` and `siding` are named as
+      // gerunds already, so they read as named ("up a double and back,
+      // bending the line", not "bending the lining"); `set` and `clap`
+      // double their last consonant. The rest of ECD's names still take the
+      // general rule below.
+      'ecd_bend_line': 'bending the line',
+      'ecd_siding': 'siding',
+      'ecd_set': 'setting',
+      'ecd_clap': 'clapping',
     };
     final explicit = explicitGerundives[moveId];
     if (explicit != null) return explicit;

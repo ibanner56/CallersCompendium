@@ -605,6 +605,43 @@ void main() {
         'ecd_forward_and_back',
         'ecd_bend_line',
       ]);
+      // It reads as written, not "bending the lining", and back the same.
+      final line = FigureRenderer(
+        shippedTaxonomies.forForm(DanceForm.ecd),
+      ).render(f, Dialect.canonical);
+      expect(line, 'up a double and back, bending the line');
+      expect(parseEcdFigureLine(line), f);
+    });
+
+    test('a modifier child named as a gerund, or doubling its consonant, '
+        'reads right', () {
+      final renderer = FigureRenderer(shippedTaxonomies.forForm(DanceForm.ecd));
+      final lead = Figure(
+        move: 'ecd_lead',
+        params: const {
+          'who': ['ones'],
+          'where': 'up',
+        },
+      );
+      for (final (move, words) in [
+        ('ecd_bend_line', 'bending the line'),
+        ('ecd_siding', 'siding'),
+        ('ecd_set', 'setting'),
+        ('ecd_clap', 'clapping'),
+      ]) {
+        final modifier = Figure.modifier(
+          figures: [
+            lead,
+            Figure(move: move, params: const {}),
+          ],
+          beats: 8,
+        );
+        expect(
+          renderer.render(modifier, Dialect.canonical),
+          'ones lead up, $words',
+          reason: move,
+        );
+      }
     });
 
     test('`balance and box the gnat` is the gnat\'s balance flag', () {
