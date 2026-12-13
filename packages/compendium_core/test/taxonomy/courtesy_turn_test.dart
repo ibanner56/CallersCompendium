@@ -561,10 +561,18 @@ void main() {
           reason: entry.key,
         );
       }
+      // A shape clause is a note too since the maintainer's ruling on the
+      // Caller's Box facing and shape lines (2026-12-12).
+      final ring = parseTcbLines(
+        'Partner courtesy turn (in center); form ring',
+        beats: 4,
+      ).single;
+      expect(ring.move, 'courtesy_turn');
+      expect(ring.note, 'in center; form ring');
+      expect(ring.params.containsKey('endFacing'), isFalse);
       // A clause outside the note allowlist still collapses the whole line.
       for (final line in [
         'Partner courtesy turn 2; face clockwise around the major set',
-        'Partner courtesy turn (in center); form ring',
       ]) {
         final figs = parseTcbLines(line, beats: 4);
         expect(figs, hasLength(1), reason: line);

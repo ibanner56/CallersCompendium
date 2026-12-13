@@ -24,6 +24,7 @@ import 'container_title_length_limit.dart';
 import 'figure_param_editors.dart';
 import 'import_gap_badge.dart';
 import 'lingo_text_editing_controller.dart';
+import 'borrowed_figures_scope.dart';
 import 'move_autocomplete.dart';
 import 'user_figure_use_editor.dart';
 import '../theme/app_motion.dart';
@@ -898,7 +899,10 @@ class _FigureListEditorState extends State<FigureListEditor>
     final timing = widget.barTimingOf?.call();
     final figures = parseFreeTextFigureEntry(
       _freeTextController.text,
-      taxonomy: widget.taxonomy,
+      taxonomy: BorrowedFiguresScope.entryTaxonomyReadOf(
+        context,
+        widget.taxonomy,
+      ),
       shorthands: widget.shorthandMappings,
       dialect: _dialect,
       formationShape: widget.formationShape,
@@ -974,7 +978,10 @@ class _FigureListEditorState extends State<FigureListEditor>
     final timing = widget.barTimingOf?.call();
     final figures = parseFreeTextFigureEntry(
       line,
-      taxonomy: widget.taxonomy,
+      taxonomy: BorrowedFiguresScope.entryTaxonomyReadOf(
+        context,
+        widget.taxonomy,
+      ),
       shorthands: widget.shorthandMappings,
       dialect: _dialect,
       formationShape: widget.formationShape,
@@ -2258,6 +2265,17 @@ class _FigureDraftCardState extends State<_FigureDraftCard> {
   }
 
   // --- Collapsed summary row ------------------------------------------------
+  /// The form to name on [figure]'s row: its home form, when it is borrowed
+  /// into the dance of the [BorrowedFiguresScope] above with no counterpart
+  /// there ([FigureCounterparts.isLabelledBorrowing]); else null.
+  DanceForm? _labelledBorrowedForm(BuildContext context, Figure? figure) {
+    final scope = BorrowedFiguresScope.maybeOf(context);
+    if (scope == null || figure == null || figure.isContainer) return null;
+    return shippedCounterparts.isLabelledBorrowing(figure.move, scope.danceForm)
+        ? shippedTaxonomies.formOfMoveId(figure.move)
+        : null;
+  }
+
   Widget _buildSummary(BuildContext context) {
     final theme = Theme.of(context);
     final l10n = AppLocalizations.of(context);
@@ -2299,15 +2317,23 @@ class _FigureDraftCardState extends State<_FigureDraftCard> {
     final compoundUnavailable =
         compound != null &&
         (resolve == null || expandPlaceholder(compound, resolve) == null);
+    // A borrowed figure the dance's own form has no counterpart for says its
+    // form on its row (ADR-010 §4.5).
+    final borrowedForm = _labelledBorrowedForm(context, figure);
+    String withForm(String text) => borrowedForm == null
+        ? text
+        : '$text · ${danceFormLabel(l10n, borrowedForm)}';
     final sentence = compound != null
         ? capitalizeFirstLetter(
             _compoundSummary(l10n, compound),
             capitalize: CapitalizeFiguresScope.of(context),
           )
         : hasMove
-        ? capitalizeFirstLetter(
-            displaySummary(verbose: false),
-            capitalize: CapitalizeFiguresScope.of(context),
+        ? withForm(
+            capitalizeFirstLetter(
+              displaySummary(verbose: false),
+              capitalize: CapitalizeFiguresScope.of(context),
+            ),
           )
         : l10n.danceEditorEmptyFigureSummary;
     final spoken = compound != null
@@ -2316,7 +2342,7 @@ class _FigureDraftCardState extends State<_FigureDraftCard> {
             compoundUnavailable ? 'yes' : 'no',
           )
         : hasMove
-        ? displaySummary(verbose: true)
+        ? withForm(displaySummary(verbose: true))
         : l10n.danceEditorEmptyFigureSemantic;
     final note = draft.note.trim();
     final hasNote = note.isNotEmpty;
@@ -2923,7 +2949,10 @@ class _FigureDraftCardState extends State<_FigureDraftCard> {
               MoveAutocomplete(
                 key: _key('move'),
                 fieldKey: 'figure-${widget.index}-move',
-                taxonomy: widget.taxonomy,
+                taxonomy: BorrowedFiguresScope.entryTaxonomyOf(
+                  context,
+                  widget.taxonomy,
+                ),
                 dialect: widget.dialect,
                 initialText: moveText,
                 autofocus: move == null || move == _standStillMove,
@@ -3043,7 +3072,10 @@ class _FigureDraftCardState extends State<_FigureDraftCard> {
               MoveAutocomplete(
                 key: _key('move'),
                 fieldKey: 'figure-${widget.index}-move',
-                taxonomy: widget.taxonomy,
+                taxonomy: BorrowedFiguresScope.entryTaxonomyOf(
+                  context,
+                  widget.taxonomy,
+                ),
                 dialect: widget.dialect,
                 initialText: name,
                 // A placeholder is never a container's child, so the
@@ -3155,7 +3187,10 @@ class _FigureDraftCardState extends State<_FigureDraftCard> {
               MoveAutocomplete(
                 key: _key('move'),
                 fieldKey: 'figure-${widget.index}-move',
-                taxonomy: widget.taxonomy,
+                taxonomy: BorrowedFiguresScope.entryTaxonomyOf(
+                  context,
+                  widget.taxonomy,
+                ),
                 dialect: widget.dialect,
                 initialText: name,
                 includeModifier: widget.allowModifierSelection,
@@ -4696,7 +4731,10 @@ class _MeanwhileSideEditorState extends State<_MeanwhileSideEditor> {
             MoveAutocomplete(
               key: ValueKey('${widget.keyPrefix}-move'),
               fieldKey: '${widget.keyPrefix}-move',
-              taxonomy: widget.taxonomy,
+              taxonomy: BorrowedFiguresScope.entryTaxonomyOf(
+                context,
+                widget.taxonomy,
+              ),
               dialect: widget.dialect,
               initialText: moveText,
               autofocus: false,
@@ -5087,7 +5125,10 @@ class _LingoCustomTextFieldState extends State<_LingoCustomTextField> {
     _controller = LingoTextEditingController(
       text: widget.value,
       dialect: widget.dialect,
-      taxonomy: widget.taxonomy,
+      taxonomy: BorrowedFiguresScope.entryTaxonomyReadOf(
+        context,
+        widget.taxonomy,
+      ),
     );
   }
 
@@ -5103,7 +5144,11 @@ class _LingoCustomTextFieldState extends State<_LingoCustomTextField> {
       _controller.updateDialect(widget.dialect);
     }
     if (widget.taxonomy != old.taxonomy) {
-      _controller.updateTaxonomy(widget.taxonomy);
+      // The entry taxonomy, as in initState: words are read with the dance's
+      // own form, not the wider taxonomy rows are resolved with.
+      _controller.updateTaxonomy(
+        BorrowedFiguresScope.entryTaxonomyReadOf(context, widget.taxonomy),
+      );
     }
   }
 
@@ -5214,7 +5259,10 @@ class _NoteFieldState extends State<_NoteField> {
     _controller = LingoTextEditingController(
       text: widget.value,
       dialect: widget.dialect,
-      taxonomy: widget.taxonomy,
+      taxonomy: BorrowedFiguresScope.entryTaxonomyReadOf(
+        context,
+        widget.taxonomy,
+      ),
     );
   }
 
@@ -5230,7 +5278,11 @@ class _NoteFieldState extends State<_NoteField> {
       _controller.updateDialect(widget.dialect);
     }
     if (widget.taxonomy != old.taxonomy) {
-      _controller.updateTaxonomy(widget.taxonomy);
+      // The entry taxonomy, as in initState: words are read with the dance's
+      // own form, not the wider taxonomy rows are resolved with.
+      _controller.updateTaxonomy(
+        BorrowedFiguresScope.entryTaxonomyReadOf(context, widget.taxonomy),
+      );
     }
   }
 
@@ -5307,7 +5359,10 @@ class _SnippetFieldState extends State<_SnippetField> {
     _controller = LingoTextEditingController(
       text: widget.value,
       dialect: widget.dialect,
-      taxonomy: widget.taxonomy,
+      taxonomy: BorrowedFiguresScope.entryTaxonomyReadOf(
+        context,
+        widget.taxonomy,
+      ),
     );
     _focusNode = FocusNode(debugLabel: widget.fieldKey);
     _focusNode.addListener(_onFocusChange);
@@ -5329,7 +5384,11 @@ class _SnippetFieldState extends State<_SnippetField> {
       _controller.updateDialect(widget.dialect);
     }
     if (widget.taxonomy != old.taxonomy) {
-      _controller.updateTaxonomy(widget.taxonomy);
+      // The entry taxonomy, as in initState: words are read with the dance's
+      // own form, not the wider taxonomy rows are resolved with.
+      _controller.updateTaxonomy(
+        BorrowedFiguresScope.entryTaxonomyReadOf(context, widget.taxonomy),
+      );
     }
   }
 

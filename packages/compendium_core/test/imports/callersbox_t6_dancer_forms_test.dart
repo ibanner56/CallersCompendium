@@ -247,12 +247,13 @@ void main() {
       });
     }
 
-    test('a facing after a move that is not a shoulder round stays custom', () {
-      // Not corpus wording.
-      expect(
-        _one('Partner allemande right 1; woman one face out').isCustom,
-        isTrue,
-      );
+    test('a facing after any other move is its note too', () {
+      // Not corpus wording. This stayed custom until the maintainer's ruling
+      // on the survey's T5 lines (2026-12-12): a clause that only says which
+      // way dancers face is a note on the figure before it, whatever it is.
+      final f = _one('Partner allemande right 1; woman one face out');
+      expect(f.move, 'allemande');
+      expect(f.note, 'role2 one face out');
     });
 
     test('a facing after a line that does not read stays custom', () {
