@@ -48,11 +48,12 @@ explicitly mark N/A with a reason. "Gate" = must pass before tagging.
 - [ ] `kCompendiumSchemaVersion` matches the schema actually shipped; if it moved
  since the last tag, a migration + migration test exists for every step.
  (Never bump schema in a patch release; `check_changelog_promoted.py` refuses it.)
-- [ ] If `kCompendiumSchemaVersion` or `contraTaxonomyVersion` moved since the
- versioned CHANGELOG section was last compiled, that section has a **Data /
- Migrations** entry stating old → new and what the migration does. Each moved
- constant needs its own labelled range (`schema … 20 → 25`,
- `taxonomy … 23 → 27`); the gate checks them separately.
+- [ ] If `kCompendiumSchemaVersion`, `contraTaxonomyVersion` or
+ `danceLinkVersion` moved since the versioned CHANGELOG section was last
+ compiled, that section has a **Data / Migrations** entry stating old → new
+ and what the migration does. Each moved constant needs its own labelled range
+ (`schema … 20 → 25`, `taxonomy … 23 → 27`, `dance links … 2 → 3`); the gate
+ checks them separately.
 - [ ] Every pending `changelog.d/*.json` fragment validates, has the required
  app/core audience entries, and is included in the reviewed compiler diff.
 - [ ] The app notes describe the difference from the **last published tag**
@@ -352,8 +353,9 @@ explicitly mark N/A with a reason. "Gate" = must pass before tagging.
 
 ## 10. Post-release
 - [ ] Open PRs that amend an unreleased version (vNext of the schema, a
-  taxonomy or the wire format) now amend a shipped one, if this tag carries
-  that number. Tell each author to rebase into a bump instead.
+  taxonomy, the wire format or the dance link format) now amend a shipped
+  one, if this tag carries that number. Tell each author to rebase into a
+  bump instead.
   `check_schema_migration.py` now refuses their change to the released dump
   or schema class, but no gate sees an edit to the released `if (from < N)`
   step itself ([CONTRIBUTING.md](../../CONTRIBUTING.md#adding-to-an-unreleased-version)).

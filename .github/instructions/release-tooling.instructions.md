@@ -52,9 +52,9 @@ prevent on its own are in
 - **Review the compiler diff and rendered notes.** The compiler prevents shared
   edit conflicts and makes formatting deterministic, but it cannot determine
   whether the prose accurately describes the release.
-- **Re-derive schema and taxonomy versions from source at tag time.** They move
-  while a release is being prepared. The Data/Migrations section is where users
-  learn what is about to happen to their data.
+- **Re-derive schema, taxonomy and dance link versions from source at tag
+  time.** They move while a release is being prepared. The Data/Migrations
+  section is where users learn what is about to happen to their data.
 - **Derive the next tag from the existing tags.** Do not assume the increment.
 - **Each versioned package has its own version, and it is not the tag's.**
   `packages/compendium_core`, `packages/compendium_rubric` and `server` each
