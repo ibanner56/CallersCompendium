@@ -1408,6 +1408,10 @@ final List<_Recognizer> _recognizers = [
   // specific "star promenade" move before the bare-star recognizer.
   _starPromenade,
   _star,
+  // Taxonomy v41 (#2950): anchors on `grand chain` or `grand <role> chain`,
+  // which `_chain` never reads (its `chain` must lead the rest of the line),
+  // so its place here is for locality.
+  _grandChain,
   _chain,
   // Taxonomy v23: TCB's standalone `courtesy turn`. Anchors on the two-word
   // `courtesy turn` phrase, which no other recognizer consumes, so its position
@@ -2527,6 +2531,56 @@ _Match? _chain(List<String> w) {
   // site wrote the figure.
   final hand = who2 == null ? null : (statedHand ?? chainHandForWho(who2));
   return _Match('chain', {'who': ?who2, 'hand': ?hand, 'where': ?dir}, note);
+}
+
+/// The Caller's Box's grand ladies chain (taxonomy v41, #2950):
+///
+/// ```text
+/// <role>? "grand" <role>? "chain" (<count> "place"|"places")?
+///                                  ("to" <dancer> <neighbour number>?)?
+/// ```
+///
+/// The Caller's Box writes the role first (`Robins grand chain`), its
+/// glossary between the words (`Grand ladies chain one place`); a line names
+/// at most one. No role leaves `who` unset for the taxonomy default, as
+/// [_chain] does. Only a role is a grand chain's `who`: any other dancer
+/// set declines the line. A `to <dancer>` target, with a neighbour number
+/// after it (`to neighbor n2`), is kept as the note in the line's words, as
+/// [_chain] keeps its own; anything else left over declines the line to
+/// custom. The Caller's Box's `to corner C2` is its front end's
+/// (`_tcbToNumberedTarget`).
+_Match? _grandChain(List<String> w) {
+  final grand = w.indexOf('grand');
+  if (grand == -1 || grand > 1) return null;
+  String? who;
+  if (grand == 1) {
+    who = w[0];
+    w.removeAt(0);
+  }
+  w.removeAt(0); // grand
+  if (who == null && w.length > 1 && w[1] == 'chain') {
+    who = w.removeAt(0);
+  }
+  if (w.isEmpty || w[0] != 'chain') return null;
+  w.removeAt(0);
+  if (who != null && who != 'role1s' && who != 'role2s') return null;
+  int? places;
+  final count = w.isEmpty ? null : _castPlaceCount(w[0]);
+  if (count != null &&
+      w.length > 1 &&
+      w[1] == (count == 1 ? 'place' : 'places')) {
+    places = count;
+    w.removeRange(0, 2);
+  }
+  String? note;
+  if (w.length >= 2 && w[0] == 'to' && dancerWords.containsKey(w[1])) {
+    final end = w.length > 2 && _neighborNumbers.contains(w[2]) ? 3 : 2;
+    note = w.sublist(0, end).join(' ');
+    w.removeRange(0, end);
+  }
+  _dropFiller(w);
+  if (w.isNotEmpty) return null;
+  return _Match('grand_chain', {'who': ?who, 'places': ?places}, note);
 }
 
 // The Caller's Box's standalone courtesy turn (taxonomy v23). Grammar:

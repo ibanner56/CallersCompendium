@@ -712,6 +712,34 @@ final Taxonomy contraTaxonomy = Taxonomy(
       renderTemplate: '{who} {hand} {move} {where}',
       goodBeats: [8],
     ),
+    // v41 (#2950): The Caller's Box's grand chain ("Grand [role2s] chain" in
+    // its glossary), CALLERLAB Mainstream 21.b. More than two couples face
+    // into a ring; one role stars in the middle (the role2s by the right
+    // hand, the role1s by the left) and each is courtesy turned by a dancer
+    // other than the one they left. A move of its own, not a flag on `chain`: its
+    // amount is places round the ring, where `chain` has a direction across
+    // or along the set (the maintainer's choice). It shares its name with
+    // ECD's `ecd_grand_chain`, a different movement counted in changes, so
+    // each shadows the other as a borrowed figure (ADR-010 §2).
+    const MoveDef(
+      id: 'grand_chain',
+      displayName: 'grand chain',
+      params: {
+        'who': ParamSpec(
+          ParamKind.dancerSet,
+          defaultValue: 'role2s',
+          choices: ['role1s', 'role2s'],
+        ),
+        // The Caller's Box's default is two places, to the diagonal opposite
+        // in a square of four couples. A ring of four couples has three
+        // places to go.
+        'places': ParamSpec(ParamKind.places, defaultValue: 2, maxPlaces: 3),
+        'beats': ParamSpec(ParamKind.beats, defaultValue: 8),
+      },
+      renderTemplate: '{who} {move} {places}',
+      // CALLERLAB: 8, or 10 for three quarters (three places).
+      goodBeats: [8, 10],
+    ),
     // v23: The Caller's Box's standalone courtesy turn. ContraDB models this
     // figure NOWHERE (0 hits repo-wide for "courtesy" at contradb/contra @
     // master) — it treats the courtesy turn as an unparameterized sub-component
@@ -2098,7 +2126,13 @@ final Taxonomy contraTaxonomy = Taxonomy(
     // where `dolphin_hey.who` takes any dancers. Its default is the author's:
     // `dolphin_hey`'s `ones` is not one dancer, so `who` takes `twosRole2`,
     // keeping `whom`'s default and so not starting the hey by passing
-    // themselves. Not in ContraDB or The Caller's Box's grammar.
+    // themselves. Not in ContraDB's grammar.
+    //
+    // v41 (survey batch F): `where`, the standard `hey`'s spec (the
+    // maintainer, 2026-12-12: "match the `where` used on the standard hey"),
+    // so The Caller's Box's `Hey for three along (…)` keeps its direction. Its
+    // default, `across`, is not displayed, as the hey's is not, so a figure
+    // stored before it displays as it did.
     const MoveDef(
       id: 'hey_for_three',
       displayName: 'hey for three',
@@ -2114,6 +2148,7 @@ final Taxonomy contraTaxonomy = Taxonomy(
           choices: _singleDancers,
         ),
         'shoulder': ParamSpec(ParamKind.shoulder, defaultValue: 'right'),
+        'where': ParamSpec(ParamKind.direction, defaultValue: 'across'),
         'beats': ParamSpec(ParamKind.beats, defaultValue: 16),
       },
       renderTemplate: '{who} {move} {shoulder}',

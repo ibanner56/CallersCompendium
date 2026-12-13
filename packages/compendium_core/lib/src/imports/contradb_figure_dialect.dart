@@ -1171,11 +1171,14 @@ FigureMatch? readDisplayedStarburst(String text, {String name = 'starburst'}) {
 }
 
 /// A hey for three in the app's display wording (taxonomy v39), the dolphin
-/// hey's with a single dancer starting: "hey for three - start with WHO
-/// passing WHOM by SIDE shoulders", where WHO and WHOM are single dancers
-/// ("second role2", as [_singleDancer] reads one). No source's grammar reads
-/// this figure, so only free-text entry calls it (`parseFreeTextFigureEntry`),
-/// so a figure the app displays reads back, and no import's grammar changes.
+/// hey's with a single dancer starting: "hey for three[ WHERE] - start with
+/// WHO passing WHOM by SIDE shoulders", where WHO and WHOM are single dancers
+/// ("second role2", as [_singleDancer] reads one) and WHERE is a direction
+/// other than `across` (v41, [_displayDirectionPhrase]). No source writes this
+/// display wording, so only free-text entry calls it
+/// (`parseFreeTextFigureEntry`), so a figure the app displays reads back, and
+/// no import's grammar changes. (The Caller's Box's own hey for three
+/// wording is `tcbTwoHeysForThree`'s.)
 /// Every slot is required and only the whole line is read: a line that leaves
 /// one out is not this display, and stays as typed.
 ///
@@ -1187,6 +1190,7 @@ FigureMatch? readDisplayedHeyForThree(
 }) {
   final s = _Scan(text);
   if (name.isEmpty || !s.eatPhrase(name)) return null;
+  final where = _displayDirectionPhrase(s);
   if (!s.eat('-') || !s.eatPhrase('start with')) return null;
   final who = _singleDancer(s);
   if (who == null || !s.eat('passing')) return null;
@@ -1196,7 +1200,7 @@ FigureMatch? readDisplayedHeyForThree(
   if (shoulder == null || s.peek() != null) return null;
   return FigureMatch(
     'hey_for_three',
-    params: {'who': who, 'whom': whom, 'shoulder': shoulder},
+    params: {'who': who, 'whom': whom, 'shoulder': shoulder, 'where': ?where},
   );
 }
 
