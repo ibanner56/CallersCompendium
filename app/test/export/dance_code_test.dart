@@ -447,8 +447,8 @@ void main() {
       }
     });
 
-    test('an ECD mirror shoulder round and a turn single relative to the '
-        'partner read back (#2829)', () {
+    test('ECD mirror figures and a turn single relative to the partner '
+        'read back (#2829)', () {
       // ECD taxonomy v2: values the frozen dictionary has never seen travel
       // as plain text and read back exactly.
       final figures = [
@@ -468,6 +468,21 @@ void main() {
               'who': const ['partners'],
               'shoulder': side,
               'beats': 4,
+            },
+          ),
+        // Siding, back to back, hand and arm turns take the same mirror.
+        for (final (move, side) in [
+          ('ecd_siding', 'shoulder'),
+          ('ecd_back_to_back', 'shoulder'),
+          ('ecd_hand_turn', 'hand'),
+          ('ecd_arm_turn', 'hand'),
+        ])
+          testFigure(
+            move: move,
+            params: {
+              'who': const ['neighbors'],
+              side: mirrorSide,
+              'beats': 8,
             },
           ),
       ];
