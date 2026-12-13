@@ -1939,7 +1939,7 @@ before keeps its two figures until it is imported again.
 
 Measured on the 382 dances of the live catalogue (database of 2026-06-25)
 that have a `hall` line followed by a `face` line, imported on `main` at
-66c53ca93 and on this change merged with it: 105 dances change, custom figures fall from
+7b23abad9 and on this change merged with it: 105 dances change, custom figures fall from
 581 to 464 (105 facing lines of the ten wordings above, 3 of `Face across`
 and `Face center`, and 9 `Bend the line; face …`), and no dance's total
 beats change. The issue's own census, from the maintainer's mirror, counts
