@@ -393,10 +393,11 @@ Map<String, Object?> _mergeDanceBodies(
     }
   }
   // The tempo (#2969) from a copy of the merged dance's own form too, as the
-  // Barnes reference, but with its own test of which copy speaks for it: no
-  // build up to v0.11.2-beta writes it, and those builds do write the keys
-  // above, so a latest copy that holds them may still know nothing of a
-  // tempo. A copy that holds no tempo cannot say it cleared one, so the most
+  // Barnes reference, but with its own test of which copy speaks for it: a
+  // build up to v0.11.2-beta never sets one (it only keeps and puts back a
+  // tempo a newer build sent it), and those builds do write the keys above,
+  // so a latest copy that holds them may not carry a tempo: a duplicate such
+  // a build created never had one. A copy that holds no tempo cannot say it cleared one, so the most
   // recent copy of the same form that holds one supplies it.
   final tempo = _mostRecentDanceCandidate(
     candidates,

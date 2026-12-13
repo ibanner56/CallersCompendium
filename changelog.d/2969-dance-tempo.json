@@ -10,7 +10,8 @@
     ],
     "changed": [
       "The \"Meter, key and Barnes\" shared dance field is now \"Meter, key, tempo and Barnes\".",
-      "Re-importing an English dance from a source that makes it a contra dance now also removes its tempo, and the preview says so."
+      "Re-importing an English dance from a source that makes it a contra dance now also removes its tempo, and the preview says so.",
+      "A spreadsheet column headed Tempo is now read as the dance's tempo, even if you have a custom field named Tempo, and that custom field is exported as \"Tempo (2)\". To import an older spreadsheet's Tempo column into your custom field, choose the field for that column before importing."
     ],
     "data_migrations": [
       "The app adds an empty tempo to your saved dances the first time it opens; nothing else changes. A backup or shared file that holds a dance with a tempo can't be restored by an older version of the app, and an older version imports such a shared file without the tempo, after a warning that the file is from a newer version."
@@ -23,7 +24,12 @@
       "Archive v9 (`archiveSchemaVersionDanceTempo`): a dance's `tempo`, written only when set; an archive is stamped v9 only when a dance has one.",
       "Device Sync carries the dance key `tempo`, omitted when null (`omittedDanceDefaults`), without a wire bump; a fresh-attach merge takes it from the most recent copy of the merged dance's form that holds one.",
       "`TempoFilter({int? min, int? max})`, compiled to an inclusive range on `dances.tempo`; the `tempo` facet (`CollectionFacetIds.tempo`, `FacetSelections.setTempo`) and its saved-search key `\"tempo\": {\"min\", \"max\"}`.",
-      "`CsvColumnTarget.tempo`; the Dance Organiser and Caller's Companion `.USR` mappings fill `tempo` from `Tempo`; `ExportLabels.tempo` puts it on a card's music line."
+      "`CsvColumnTarget.tempo`; the Dance Organiser and Caller's Companion `.USR` mappings fill `tempo` from `Tempo`; `DanceExportLabels.tempo` puts it on a card's music line."
+    ]
+  },
+  "server": {
+    "changed": [
+      "Built for app schema v42 → v43 (`kCompendiumSchemaVersion`). **Deploy this server before any client that sends a dance's tempo syncs with it.** The generated sync allow-list now accepts the `dance` record field `tempo` (an English dance's beats per minute); a server built before it refuses such a dance as carrying a non-shareable field, which stops that device sharing until the server is updated. No wire version change."
     ]
   }
 }

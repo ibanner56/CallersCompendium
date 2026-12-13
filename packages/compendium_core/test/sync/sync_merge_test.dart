@@ -1405,7 +1405,7 @@ void main() {
     });
   });
 
-  group('a tempo (#2969), which no build up to v0.11.2-beta writes', () {
+  group('a tempo (#2969), which no build up to v0.11.2-beta sets', () {
     const ecd = {'form': 'ecd'};
 
     test('comes from the most recent copy of the merged form that holds one, '

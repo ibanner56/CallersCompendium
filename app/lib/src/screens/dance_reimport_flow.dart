@@ -328,7 +328,8 @@ class _ReimportLinkDialogState extends State<_ReimportLinkDialog> {
 /// The notice a re-import preview shows when taking [change]'s choreography
 /// changes the saved dance's form ([reimportFormChange]), naming what the
 /// change removes; null when the form stays. A dropped tempo is named in a
-/// sentence of its own after the rest.
+/// sentence of its own, on a line after the rest, so no locale's sentences
+/// are joined by a space.
 String? danceReimportNotice(AppLocalizations l10n, ReimportFormChange? change) {
   if (change == null) return null;
   final dropped = switch ((change.dropsBarnesReference, change.dropsImproper)) {
@@ -342,7 +343,7 @@ String? danceReimportNotice(AppLocalizations l10n, ReimportFormChange? change) {
     danceFormLabel(l10n, change.form),
   );
   return change.dropsTempo
-      ? '$notice ${l10n.danceReimportFormChangeTempoNotice}'
+      ? '$notice\n${l10n.danceReimportFormChangeTempoNotice}'
       : notice;
 }
 

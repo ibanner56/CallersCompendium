@@ -4395,7 +4395,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String danceEditorTempoOutOfRange(int min, int max) {
-    return 'Geben Sie ein Tempo von $min bis $max Schlägen pro Minute ein, oder lassen Sie das Feld leer';
+    return 'Gib ein Tempo von $min bis $max Schlägen pro Minute ein oder lass das Feld leer';
   }
 
   @override

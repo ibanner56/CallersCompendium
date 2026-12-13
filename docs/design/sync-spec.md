@@ -4189,9 +4189,10 @@ fingerprint, which a build older than v42 computes without them.
 
 `tempo` (#2969) is taken only from a copy of the merged dance's form too,
 since only an ECD dance holds one (`formHasTempo`), but not by the rule
-below: no build up to v0.11.2-beta writes it, and those builds do write the
-other fields, so a latest copy that holds them may still know nothing of a
-tempo. The merged dance takes the tempo of the most recent copy of its form
+below: a build up to v0.11.2-beta never sets one (it only keeps and puts back
+a tempo a newer build sent it, as for any unknown top-level key), and those
+builds do write the other fields, so a latest copy that holds them may not
+carry a tempo: a duplicate such a build created never had one. The merged dance takes the tempo of the most recent copy of its form
 that holds one (ties as below), or none. It is not part of the choreography
 fingerprint. **Limit:** a tempo cleared on the latest copy comes back from an
 older copy of the same form that still holds one; the person clears it again.

@@ -4440,7 +4440,7 @@
   "@danceEditorTempoSuffix": {
     "x-sourceSha256": "33ea6fb83a9644a111b7028e5e76e30f8822b1ef715455ec822fe22d48907d37"
   },
-  "danceEditorTempoOutOfRange": "Geben Sie ein Tempo von {min} bis {max} Schlägen pro Minute ein, oder lassen Sie das Feld leer",
+  "danceEditorTempoOutOfRange": "Gib ein Tempo von {min} bis {max} Schlägen pro Minute ein oder lass das Feld leer",
   "@danceEditorTempoOutOfRange": {
     "x-sourceSha256": "6dc75380de9b39ab6a32424223667bb450c7106374326067928546b017205f5f"
   },

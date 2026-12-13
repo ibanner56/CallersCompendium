@@ -318,7 +318,7 @@ void main() {
         dropsImproper: false,
         dropsTempo: true,
       )),
-      '$base ${_l10n.danceReimportFormChangeTempoNotice}',
+      '$base\n${_l10n.danceReimportFormChangeTempoNotice}',
     );
     expect(
       danceReimportNotice(_l10n, (

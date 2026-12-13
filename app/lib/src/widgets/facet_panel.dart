@@ -1537,7 +1537,6 @@ class _TextFieldFacetState extends State<_TextFieldFacet> {
   }
 }
 
-/// Number custom-field facet: operator chips (=, <, >, between) + input(s).
 /// The Tempo facet (#2969): a range of beats per minute, either end of which
 /// may be left open ([TempoFilter]). Two digits-only fields, From and To, as
 /// a number custom field's "between" is entered, without its operator
@@ -1649,6 +1648,7 @@ class _TempoFacetState extends State<_TempoFacet> {
   }
 }
 
+/// Number custom-field facet: operator chips (=, <, >, between) + input(s).
 class _NumberFieldFacet extends StatefulWidget {
   const _NumberFieldFacet({
     super.key,

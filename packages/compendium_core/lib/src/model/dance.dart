@@ -76,7 +76,8 @@ const int kMaxBarnesReferenceLength = 100;
 bool formHasTempo(DanceForm form) => form == DanceForm.ecd;
 
 /// The slowest [Dance.tempo], in beats per minute. The same bounds as the
-/// Perform screen's tap-tempo metronome, which reads these constants.
+/// Perform screen's tap-tempo metronome, which keeps its own copies
+/// (`TapTempoMetronome.minBpm` and `maxBpm`); an app test pins them equal.
 const int kMinDanceTempo = 30;
 
 /// The fastest [Dance.tempo], in beats per minute; see [kMinDanceTempo].

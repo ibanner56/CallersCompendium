@@ -620,7 +620,11 @@ How the values come in:
   dance; on another type of dance it goes into the calling notes. A **Tempo**
   is a whole number of beats per minute from 30 to 300, kept on an English
   dance; anything else, or a tempo on another type of dance, goes into the
-  calling notes.
+  calling notes. A column headed **Tempo** is read as this field even if you
+  have a custom field named Tempo (a Caller's Companion import may have made
+  one). That field's column in an export from an earlier version is read the
+  same way: choose your custom field for the column before importing to keep
+  its values there. The app now exports such a field as **Tempo (2)**.
 - **Tags** are separated by commas, matched to your tags by name, and added
   when new. Your **Import defaults** tags are added too. To keep a comma inside
   a tag, write `\,` (the app's own export does); a backslash is written `\\`,
