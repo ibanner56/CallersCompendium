@@ -17,6 +17,7 @@ rendering.
 | What did the maintainer decide on the November 2026 pre-release audit's decision sheet? | [`audits/2026-11-pre-release/maintainer-decisions.md`](audits/2026-11-pre-release/maintainer-decisions.md) — one heading per question, so "decision sheet question N" resolves there |
 | What did the November 2026 pre-release audit find, and what became of each finding? | [`audits/2026-11-pre-release/findings.md`](audits/2026-11-pre-release/findings.md) — one heading per finding, so "pre-release audit finding X" resolves there |
 | How do I contribute / set up the toolchain? | [`CONTRIBUTING.md`](../../CONTRIBUTING.md) |
+| How do I show I am working on an issue, or that I stopped? | [`CONTRIBUTING.md` § Issue status](../../CONTRIBUTING.md#issue-status) |
 | What is planned, and what is done? | [`docs/ROADMAP.md`](../ROADMAP.md) (open work), [`docs/ROADMAP-archive.md`](../ROADMAP-archive.md) (completed phases) |
 | Why is the stack what it is? | [`docs/adr/`](../adr/) — 001 stack, 002 distribution/update channels, 003 Linux packaging, 004 Device Sync and the Athenaeum server, 005 difficulty vocabulary, 006 English country dance grammar, 007 square dance grammar, 008 Rubric choreography checking and assistance, 009 English formations aligned with ECDDB, 010 figures borrowed across dance forms |
 | How does Device Sync work? | [`docs/design/sync.md`](../design/sync.md), [`sync-spec.md`](../design/sync-spec.md) (the wire contract), [`sync-implementation.md`](../design/sync-implementation.md); the server is [`server/README.md`](../../server/README.md) |
@@ -134,7 +135,7 @@ gate fails first (the brand PNGs are not checked).
 | the `/guide/` section of the Pages site | `docs/user/*.md` | `tools/site/render_user_docs.py` |
 | `app/lib/l10n/*.dart` | `app/lib/l10n/*.arb` | `flutter gen-l10n` |
 | `packages/compendium_core/lib/src/storage/database.g.dart` | `tables.dart` | `build_runner` (drift) |
-| `packages/compendium_core/lib/src/sync/generated_sync_allow_list.dart` | `privacy/field_registry.dart` and `sync/wire_mapping.dart` | `packages/compendium_core/tool/generate_sync_allow_list.dart` (`test/sync/wire_mapping_test.dart` fails when it is stale) |
+| `packages/compendium_core/lib/src/sync/generated_sync_allow_list.dart` | `privacy/field_registry.dart`, `privacy/settings_registry.dart` and `sync/wire_mapping.dart` | `packages/compendium_core/tool/generate_sync_allow_list.dart` (`test/sync/wire_mapping_test.dart` fails when it is stale) |
 | `packages/compendium_core/drift_schemas/generated/*.json` and `packages/compendium_core/test/storage/generated/*.dart` | a database written by `tool/write_head_database.dart` at each schema version | `drift_dev` — see [`drift_schemas/README.md`](../../packages/compendium_core/drift_schemas/README.md) |
 | launcher icons, launch marks, `app/assets/brand/mark-raised.png` and the macOS DMG background (committed PNGs) | the SVGs in `app/assets/brand/` | the scripts in `tools/brand/` — local only, not run or checked in CI; see [`app/assets/brand/README.md`](../../app/assets/brand/README.md) |
 

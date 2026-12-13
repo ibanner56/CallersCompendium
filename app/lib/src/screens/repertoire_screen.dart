@@ -342,7 +342,9 @@ class _RepertoireScreenState extends State<RepertoireScreen> {
     }
     for (final MapEntry(key: form, value: figures) in byForm.entries) {
       final total = stats.danceCountsByForm[form] ?? 0;
-      final taxonomy = shippedTaxonomies.forForm(form);
+      // A figure borrowed from another form is named by its home form's
+      // definition (ADR-010 §4.2), not shown as its raw ID.
+      final taxonomy = shippedCounterparts.figureTaxonomy(form);
       final renderer = FigureRenderer(taxonomy);
       final dialect = dialects?.forForm(form) ?? Dialect.larksRobins;
       String label(String move) => taxonomy.resolve(move) == null

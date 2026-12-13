@@ -250,6 +250,11 @@ const List<(String, String)> listedFigurePairs = [
   ('hey', 'ecd_hey_for_four'),
 ];
 
+/// The forms whose dances borrow each other's figures: contra and English
+/// (ADR-010 §4.8, the maintainer's decision). Square calls are not borrowed
+/// yet, nor squares' dances given the others' figures.
+const Set<DanceForm> borrowingForms = {DanceForm.contra, DanceForm.ecd};
+
 /// Every form's counterparts for another form's figures (ADR-010 §2).
 ///
 /// A **counterpart** of a figure X, in a dance of form F, is a shipped figure
@@ -283,15 +288,63 @@ final class FigureCounterparts {
   /// Move ID → its listed partners.
   final Map<String, Set<String>> _pairs;
 
+  late final Map<DanceForm, Taxonomy> _figureTaxonomies = {
+    for (final form in DanceForm.values) form: _figureTaxonomyOf(form),
+  };
+
+  /// The taxonomy a figure in a dance of [form] is shown, edited and checked
+  /// with (ADR-010 §4.2): [TaxonomyRegistry.forForm] with, for a form in
+  /// [borrowingForms], the other borrowing forms' own taxonomies laid under
+  /// it, so a borrowed figure resolves through its home form's definition.
+  /// Its own figures come first, so a lookup by name that keeps the first
+  /// match finds the dance's own; it is not a vocabulary to read text with
+  /// (use [TaxonomyRegistry.forForm]). Identical to `forForm(form)` when
+  /// that already resolves every borrowing form's IDs (an English dance's,
+  /// which lays ECD's over contra's).
+  Taxonomy figureTaxonomy(DanceForm form) => _figureTaxonomies[form]!;
+
+  Taxonomy _figureTaxonomyOf(DanceForm form) {
+    final own = registry.forForm(form);
+    if (!borrowingForms.contains(form)) return own;
+    final extra = [
+      for (final other in borrowingForms)
+        if (other != ownFigureForm(form, registry: registry))
+          if (registry.ownTaxonomy(other) case final taxonomy?)
+            if (!taxonomy.moves.keys.every(own.moves.containsKey)) taxonomy,
+    ];
+    if (extra.isEmpty) return own;
+    return Taxonomy(
+      version: own.version,
+      form: own.form,
+      label: own.label,
+      moves: [own, ...extra].expand((t) => t.moves.values).toList(),
+      aliases: [own, ...extra].expand((t) => t.aliases.values).toList(),
+    );
+  }
+
+  /// Whether [moveId], in a dance of [danceForm], is a borrowed figure the
+  /// dance's own form has no counterpart for, between [borrowingForms]: the
+  /// figure whose row carries its form's label (ADR-010 §4.5, case 4). A
+  /// square call, a shadowed figure, or one in a square dance is not
+  /// (the maintainer's decision, 12 December 2026: a figure the dance's own
+  /// form defines stands on its own).
+  bool isLabelledBorrowing(String moveId, DanceForm danceForm) =>
+      borrowingForms.contains(danceForm) &&
+      borrowingForms.contains(registry.formOfMoveId(moveId)) &&
+      isBorrowed(moveId, danceForm) &&
+      !isShadowed(moveId, danceForm);
+
   /// Every twin table, in registration order.
   Iterable<FigureTwinTable> get twinTables => _tables.values;
 
   /// Whether [moveId], a shipped figure, is borrowed in a dance of
   /// [danceForm]: it resolves, and does not fit the dance's own figures
   /// ([moveFitsForm]). A custom line, a user's own figure or an ID no
-  /// taxonomy knows is never borrowed.
+  /// taxonomy knows is never borrowed, nor contra's stand still, the
+  /// placeholder a new dance's rows start as in every form ([standStillMove]).
   bool isBorrowed(String moveId, DanceForm danceForm) =>
       moveId != customMove &&
+      moveId != standStillMove &&
       !isContainerMove(moveId) &&
       registry.anyForm.resolve(moveId) != null &&
       !moveFitsForm(moveId, danceForm, registry: registry);
