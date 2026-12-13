@@ -449,8 +449,9 @@ class AppShellState extends State<AppShell> {
         // The horizontal top bar is a desktop-window choice: a narrow layout
         // already has its bar across the screen, and the setting is not
         // offered on a phone or tablet, so one restored from a desktop's
-        // backup must not take effect there. Reading the scopes registers the
-        // rebuilds that turn the bar on and off, and resize it, live.
+        // backup, or synced from a desktop, must not take effect there.
+        // Reading the scopes registers the rebuilds that turn the bar on and
+        // off, and resize it, live.
         final topNav =
             wide &&
             isDesktopNavPlatform(Theme.of(context).platform) &&

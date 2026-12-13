@@ -40,7 +40,8 @@ Visual design: Material 3 adaptive (Flutter), light/dark/high-contrast themes.*
   leading edge and Search at the far right; its "Navigation bar size" setting
   draws the tabs at the rail's scale (Full size, the default: icon pill, label
   underneath), or with the icon beside the label (Medium), or smaller
-  (Compact). Both are per-screen preferences, so they are not synced. From
+  (Compact). Both sync, so every desktop has the same choice; a phone or
+  tablet ignores them. From
   900 px, list/detail split panes, where the row open in
   the detail pane carries a `primary` bar down its left edge (plus a `primary`
   title; `selectedRowShape`, issue #2156 — a bar and not a fill, because the
@@ -89,7 +90,8 @@ Visual design: Material 3 adaptive (Flutter), light/dark/high-contrast themes.*
   its icon, with the label as its tooltip. With Settings ▸ Appearance ▸
   "Dance details beside the figures" on (off by default), a dance's page and
   its editor split once the dance's own pane, not the window, is 1,000 px
-  wide (#2231; `AppBreakpoints.sidePanel`).
+  wide (#2231; `AppBreakpoints.sidePanel`). It syncs, so every device has
+  the same choice; a pane under 1,000 px stays one column.
 
 ## Screens
 

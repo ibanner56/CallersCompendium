@@ -8,14 +8,15 @@
   points 1, 2, 5 and 6) are revised by
   [ADR-009](009-ecd-formations-aligned-with-ecddb.md), proposed
   8 December 2026, which also corrects this record's account of ECDDB
-  (§2). Two questions raised on 10 December 2026 are open (§9.5, §9.6),
-  and so are four figures raised on 11 December 2026 and two more raised on
-  13 December 2026 (§9.8). A question about glossary text, raised on
-  13 December 2026, is open too (§9.9).
+  (§2). Two questions raised on 10 December 2026 are open (§9.5, §9.6);
+  §9.5 also holds alternatives and per-time variants since 13 December
+  2026. Four figures raised on 11 December 2026, and three more and two
+  terms raised on 13 December 2026, are open (§9.8). A question about
+  glossary text, raised on 13 December 2026, is open too (§9.9).
   Rulings made on 10 and 11 December 2026, after the taxonomy was checked
   against English dance sources, are recorded in §9.7 with the issues that
-  track them. So are the head couples and the named figures, ruled on
-  13 December 2026. §12.2 S1 is revised for figures borrowed
+  track them. So are the head couples, the named figures, and the
+  patterns from the coverage recount, ruled on 13 December 2026. §12.2 S1 is revised for figures borrowed
   between contra and English dances by
   [ADR-010](010-figures-borrowed-across-dance-forms.md), accepted
   11 December 2026, and implemented in steps (ADR-010 §9); its figure
@@ -23,6 +24,33 @@
 - **Roadmap item**: "ECD and Squares support" (Later milestones in
   [ROADMAP.md](../ROADMAP.md))
 - **Deciders**: Maintainers, with community review
+
+### What changed when the coverage recount was ruled on (13 December 2026)
+
+The agent recounted ECDDB's dances against the taxonomy as it stands after
+the v2 work, and listed the patterns no ruling or issue covered. The
+maintainer ruled on them the same day:
+
+- **Two questions widen.** Alternatives and per-time variants ("or",
+  "the second time") join part headings as an open question (§9.5). The
+  Shetland reel, and the terms "Presence" and "Hullichan", join the
+  questions for ECDDB's maintainers (§9.8, points 7 and 8).
+- **The rest are the maintainer's readings, most of them hedged**, and are
+  recorded with their hedges in §9.7: a canon is likely a `meanwhile`;
+  miscellaneous details can likely be notes; roles within a group may be
+  added to the selectors case by case; an orbit round a group is `orbit`
+  when `whom` can name the group; sub-couples and phantom places are
+  probably transcription wording, and fancy allemandes probably notes; a
+  couple-as-a-unit hey is likely a dolphin hey; a crossover hey is a
+  modifier on a mirror hey; weave, basket and double star are probably
+  expressible with today's figures; grand square is to be borrowed from
+  square dancing after ADR-010; commentary and state lines are likely
+  notes, destinations or end facings; and position diagrams are notes or
+  attachments.
+- **Dip and dive** is not decided (§9.7).
+- **One-off figures** can remain custom figures (§10).
+
+None of these changes the taxonomy, and none is implemented by this entry.
 
 ### What changed when glossary text was opened as a question (13 December 2026)
 
@@ -531,8 +559,8 @@ entry. Two-hand turns and arm turns are movements of their own (Q12).
 The registry (§7) has **57 movements**, each with parameters and a draft
 display, and three aliases (`swat_the_flea`, and `balance_ring` and
 `hand_cast`, each listed as a movement of its own). The points left open on acceptance have been answered (§9.1).
-Two questions raised since are open (§9.5, §9.6), and so are six named
-figures (§9.8) and a question about glossary text (§9.9). Rulings made
+Two questions raised since are open (§9.5, §9.6), and so are seven named
+figures and two terms (§9.8) and a question about glossary text (§9.9). Rulings made
 since, and
 the issues that track them, are in §9.7.
 Movements left out on purpose are listed in §10.
@@ -1978,7 +2006,7 @@ shape from the start, so that re-reading a contra-imported English dance
 The taxonomy had not been released, so its version 1 was amended in place
 ([figure-taxonomy.md](../design/figure-taxonomy.md#ecd-taxonomy-versions)).
 
-### 9.5 Still open: headings in the figure list
+### 9.5 Still open: headings in the figure list, and alternatives
 
 Raised by the maintainer on 10 December 2026, while English dance sources
 were being checked against the taxonomy. It is not decided, and will be
@@ -2004,11 +2032,19 @@ isn't designed yet (§10).
 **The open question:** does the figure list need a heading or part marker
 beyond these, or are they enough?
 
+**Alternatives and per-time variants**, open with it since 13 December
+2026, at the maintainer's request. English instructions often give another
+way to dance a passage ("or ..."), or say that a passage changes the
+second or last time through. Nothing in a dance's figure list holds an
+alternative, or marks a figure as danced on one time through only. The
+question: does the figure list need a way to hold them, or are a note and
+a free-text line enough? How a dance stores its variants affects contra
+too.
+
 Linked points:
 
-- **Headings that introduce another version** overlap the wider question
-  of how a dance stores its variants, which affects contra too. That
-  question is open as well.
+- **Headings that introduce another version** are part of the
+  alternatives question above.
 - **Headings that only say "repeat"** are not part of this question. On
   10 December 2026 the maintainer ruled that a repeat needs no special
   handling: with structured entry, an author copies the figures and
@@ -2136,11 +2172,55 @@ These need no change to the taxonomy:
   already brings the dancers together, so it is redundant wording (the
   maintainer, 12 December).
 
-### 9.8 Still open: six named figures
+Ruled on 13 December, from the agent's recount of the patterns no ruling or
+issue covered. Each is the maintainer's reading, and "likely", "probably"
+and "may" are the maintainer's own hedges. Sentences marked as the agent's
+are not part of the ruling.
+
+- **A canon, or timing per dancer** ("one after another", "in turn") is
+  likely written with `meanwhile`. Otherwise it would need a canon
+  container, which the maintainer would like to avoid.
+- **Miscellaneous details** (who claps with whom, how a set and link is
+  danced) can likely be notes on the figure.
+- **Roles within a group** ("end men", "right-hand couples") may be added
+  to the selectors (§6.2) case by case, over time.
+- **An orbit round a group** is the existing `orbit` (§7.2) when the group
+  is one the `whom` picker offers. `whom` takes one selector from the same
+  list as `who` (the agent's reading of `ecd_taxonomy.dart`), so a group
+  that needs several selectors, as `who` allows, would need `whom` to take
+  a list instead: the maintainer, "we may need to update orbit's `whom` to
+  use the people selector instead".
+- **Sub-couples** ("1a", "1b") are probably transcription wording.
+- **A couple-as-a-unit hey** (a "poussette hey" or "promenade hey") is
+  likely a dolphin hey (§7.4).
+- **A crossover hey** is "a modifier on a mirror hey" (`mirror_hey`,
+  §7.4). Whether that is a `modifier` container (§5.6) or a parameter of
+  `mirror_hey` is not said.
+- **Weave, basket and double star** are probably expressible with today's
+  figures, and are left as they are.
+- **Grand square** "will be borrow-able from square dancing after ADR-10".
+  It isn't in the square taxonomy today (the agent's check); the
+  maintainer will see to that.
+- **Fancy allemandes** (an overhead allemande, a turn under) are probably
+  notes on the figure.
+- **Phantom places** (a hey whose ends loop round empty places) are
+  probably transcription wording, and need no cover.
+- **Commentary and state lines**, such as a line saying where the dancers
+  now stand, are likely notes on the figure, destinations (§6.4) or end
+  facings (§6.1).
+- **Position diagrams** are notes or attachments. An importer may skip the
+  graphics themselves.
+- **Dip and dive** is not decided. The maintainer thinks it is probably
+  related to contra's arch and dive (`arch_and_dive`) but isn't sure. The
+  agent's note: until it is decided, the line reader keeps it as source
+  text.
+
+### 9.8 Still open: seven named figures and two terms
 
 **Status: open.** On 11 December 2026 the maintainer asked for four named
 English figures to be added, and on 13 December 2026 added two more
-questions (points 5 and 6). The maintainer doesn't know the first four well
+questions (points 5 and 6), then the Shetland reel and two terms (points 7
+and 8). The maintainer doesn't know the first four well
 enough to define their parameters, and asked for pivot and the Morris hey to
 be added to the questions. Each is to be put to ECDDB's maintainers before
 it is designed (§11). The maintainer will decide when to ask.
@@ -2175,8 +2255,20 @@ it is designed (§11). The maintainer will decide when to ask.
    or a figure of its own? §10 leaves the Morris-derived hey families out
    of scope; this asks about the Morris hey alone.
 
-Until they are answered, Pothooks stays a chevron, and a line that uses one
-of the three heys, a pivot or a Morris hey stays source text, or is a titled container where its
+7. **Shetland reel.** The maintainer, 13 December 2026: "Add Shetland reel
+   to the list of figures we need help defining in the taxonomy." Today
+   "Shetland reel" is an alias of `tandem_reel` (§7.4), and finds it by
+   search. Is a Shetland reel the same figure as a tandem reel? If not,
+   what is its path, and who starts it?
+8. **"Presence" and "Hullichan".** The maintainer asked for the terms
+   whose meaning is unknown to be put as one question. What does
+   "Presence" mean in an English dance? What is a Hullichan hold, or a
+   Hullichan turn?
+   ("Long cast", once with them, is a note on a cast: §9.7.)
+
+Until they are answered, Pothooks stays a chevron, a Shetland reel stays a
+tandem reel, and a line that uses one of the three heys, a pivot, a Morris
+hey, "Presence" or "Hullichan" stays source text, or is a titled container where its
 steps can be structured (§5.6).
 
 Once a figure is answered, with the answer cited, it is designed as a
@@ -2243,7 +2335,9 @@ definition in the Glossary.
 - **One-off named figures.** Tiroir, Yearn, Weathervane, Celtic knot,
   Lichfield hey, Four Winds, Serpentine (*Beach Spring*). These stay as
   source text, or as a titled container where their steps can be structured
-  (§5.6). They are not movements.
+  (§5.6). They are not movements. On 13 December 2026 the maintainer ruled
+  the same for the one-off figures the coverage recount found: they "can
+  remain customs" (§9.7).
 - **Heywood's "Back to back for four".** Its meaning is unknown (§9.1,
   point 9), so a line that uses it stays source text.
 - **Side step and serpentine change**, for now (§9.3, point 8). Some may
@@ -2265,11 +2359,13 @@ Partial answers help:
   these parameters, ideally with a link to an **English-style** source
   (ECDDB record, published book, or a video with clear teaching).
 - Correct the worked examples in §8.
-- Say how you would mark the parts of a multi-part dance (§9.5).
+- Say how you would mark the parts of a multi-part dance, and how you would
+  store alternatives and passages danced only on one time through (§9.5).
 - Say what a lead needs to hold: a distance, more directions, the dancer led
   (§9.6).
 - Describe Pothooks, the Exwood hey, the Schiehallion reel, the
-  cloverleaf hey, the pivot and the Morris hey (§9.8).
+  cloverleaf hey, the pivot, the Morris hey and the Shetland reel, and say
+  what "Presence" and "Hullichan" mean (§9.8).
 - Offer glossary text for turn as a couple, the California twirl and the
   courtesy turn (§9.9).
 - Where ECDDB's own model decides something differently, please say so.
