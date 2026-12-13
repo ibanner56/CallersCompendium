@@ -18,6 +18,7 @@ import '../../theme/destructive_button_style.dart';
 import '../../theme/keyboard_dismiss.dart';
 import '../../widgets/bar_timing.dart';
 import '../../widgets/figure_list_editor.dart';
+import '../../widgets/borrowed_figures_scope.dart';
 import '../../widgets/figure_text_sheet.dart';
 import '../../widgets/section_header.dart';
 import '../../widgets/warnings_card.dart';
@@ -555,95 +556,108 @@ class DanceEditorForm extends StatelessWidget {
                 ],
                 const SizedBox(height: AppSpacing.xs),
                 _withBarTiming(
-                  FigureListEditor(
-                    drafts: controller.figureDrafts,
-                    taxonomy: taxonomy,
-                    // The dance editor refuses the save while a figure
-                    // entered here leaves a required param unstated.
-                    requireStatedParams: true,
-                    phraseStructure: controller.figurePhraseStructure,
-                    freeForm: controller.isFreeForm,
-                    dialect: dialect,
-                    mixer: controller.mixer,
-                    formationShape: controller.formationShape,
-                    formationDetailOf: () =>
-                        controller.formationDetailController.text,
-                    meterOf: () => _meterForBars,
-                    barTimingOf: () => _barTimingForBars,
-                    moveParamDefaults: moveParamDefaults,
-                    onChanged: controller.onFiguresChanged,
-                    onAdd: controller.addFigure,
-                    onAddMeanwhile: controller.addMeanwhile,
-                    onAddModifier: controller.addModifier,
-                    onAddSequence: controller.addSequence,
-                    freeTextEntry: freeTextEntry,
-                    shorthandMappings: shorthandMappings,
-                    canonicalizeDiscouragedTerms:
-                        CanonicalDiscouragedTermsScope.of(context),
-                    onAddFreeText: controller.insertFreeTextFigures,
-                    onAddFromText: () => _addFromText(context),
-                    freeTextComposerController: controller.freeTextComposer,
-                    figureEntryController: controller.figureEntry,
-                    pendingMoveTextController: controller.pendingMoveText,
-                    onReplaceWithFreeText:
-                        controller.replaceWithFreeTextFigures,
-                    onSubmitCompoundShorthand: _shorthandSubmit(context),
-                    onReplaceWithShorthand: _shorthandSubmit(context) == null
-                        ? null
-                        : (draft, line) => _shorthandSubmit(
-                            context,
-                            replacing: draft,
-                          )!(line),
-                    isOwnShorthandToken: _shorthandSubmit(context) == null
-                        ? null
-                        : _isOwnShorthandToken,
-                    onDelete: controller.deleteFigure,
-                    onDuplicate: controller.duplicateFigure,
-                    onReorder: controller.reorderFigure,
-                    showWordingOverride: true,
-                    onGroupWithNext: controller.groupFigureWithNext,
-                    onGroupWithNextAsModifier:
-                        controller.groupFigureWithNextAsModifier,
-                    onGroupWithNextAsSequence:
-                        controller.groupFigureWithNextAsSequence,
-                    onCollapseMeanwhileGroup: controller.collapseMeanwhileGroup,
-                    onConvertToMeanwhile:
-                        controller.convertContainerToMeanwhile,
-                    onConvertToModifier: controller.convertContainerToModifier,
-                    onConvertToSequence: controller.convertContainerToSequence,
-                    onUngroupContainer: controller.ungroupContainer,
-                    // The user's own compounds are offered while Custom Figures
-                    // is on; a placeholder already in the draft still expands
-                    // with it off (#709).
-                    compoundOptions: customFiguresShown(context)
-                        ? controller.compoundEntries
-                        : null,
-                    resolveCompound: controller.resolveCompound,
-                    // And so are their new figures (#1023); a use already in
-                    // the draft still renders and edits with it off.
-                    userFigureOptions: customFiguresShown(context)
-                        ? controller.userFigureEntries
-                        : null,
-                    snippetLibraryDefaultFor: snippetLib == null
-                        ? null
-                        : (draft) {
-                            // A placeholder has no walkthrough step of its own.
-                            if (draft.isCompoundPlaceholder) return null;
-                            final figure = draft.toFigure();
-                            if (figure == null) return null;
-                            return snippetLib.resolve(
-                              figureSnippetSignature(figure, taxonomy),
-                            );
-                          },
-                    onSnippetCommitted: snippetLib == null
-                        ? null
-                        : (draft) => _handleWalkthroughSnippetCommit(
-                            context,
-                            draft,
-                            controller,
-                            taxonomy,
-                            snippetLib,
-                          ),
+                  // Rows resolve a borrowed figure through its home form; figures
+                  // are entered and read by name with this dance's own
+                  // (ADR-010 §4.2).
+                  BorrowedFiguresScope(
+                    danceForm: controller.form,
+                    entryTaxonomy: taxonomy,
+                    child: FigureListEditor(
+                      drafts: controller.figureDrafts,
+                      taxonomy: controller.figureTaxonomy,
+                      // The dance editor refuses the save while a figure
+                      // entered here leaves a required param unstated.
+                      requireStatedParams: true,
+                      phraseStructure: controller.figurePhraseStructure,
+                      freeForm: controller.isFreeForm,
+                      dialect: dialect,
+                      mixer: controller.mixer,
+                      formationShape: controller.formationShape,
+                      formationDetailOf: () =>
+                          controller.formationDetailController.text,
+                      meterOf: () => _meterForBars,
+                      barTimingOf: () => _barTimingForBars,
+                      moveParamDefaults: moveParamDefaults,
+                      onChanged: controller.onFiguresChanged,
+                      onAdd: controller.addFigure,
+                      onAddMeanwhile: controller.addMeanwhile,
+                      onAddModifier: controller.addModifier,
+                      onAddSequence: controller.addSequence,
+                      freeTextEntry: freeTextEntry,
+                      shorthandMappings: shorthandMappings,
+                      canonicalizeDiscouragedTerms:
+                          CanonicalDiscouragedTermsScope.of(context),
+                      onAddFreeText: controller.insertFreeTextFigures,
+                      onAddFromText: () => _addFromText(context),
+                      freeTextComposerController: controller.freeTextComposer,
+                      figureEntryController: controller.figureEntry,
+                      pendingMoveTextController: controller.pendingMoveText,
+                      onReplaceWithFreeText:
+                          controller.replaceWithFreeTextFigures,
+                      onSubmitCompoundShorthand: _shorthandSubmit(context),
+                      onReplaceWithShorthand: _shorthandSubmit(context) == null
+                          ? null
+                          : (draft, line) => _shorthandSubmit(
+                              context,
+                              replacing: draft,
+                            )!(line),
+                      isOwnShorthandToken: _shorthandSubmit(context) == null
+                          ? null
+                          : _isOwnShorthandToken,
+                      onDelete: controller.deleteFigure,
+                      onDuplicate: controller.duplicateFigure,
+                      onReorder: controller.reorderFigure,
+                      showWordingOverride: true,
+                      onGroupWithNext: controller.groupFigureWithNext,
+                      onGroupWithNextAsModifier:
+                          controller.groupFigureWithNextAsModifier,
+                      onGroupWithNextAsSequence:
+                          controller.groupFigureWithNextAsSequence,
+                      onCollapseMeanwhileGroup:
+                          controller.collapseMeanwhileGroup,
+                      onConvertToMeanwhile:
+                          controller.convertContainerToMeanwhile,
+                      onConvertToModifier:
+                          controller.convertContainerToModifier,
+                      onConvertToSequence:
+                          controller.convertContainerToSequence,
+                      onUngroupContainer: controller.ungroupContainer,
+                      // The user's own compounds are offered while Custom Figures
+                      // is on; a placeholder already in the draft still expands
+                      // with it off (#709).
+                      compoundOptions: customFiguresShown(context)
+                          ? controller.compoundEntries
+                          : null,
+                      resolveCompound: controller.resolveCompound,
+                      // And so are their new figures (#1023); a use already in
+                      // the draft still renders and edits with it off.
+                      userFigureOptions: customFiguresShown(context)
+                          ? controller.userFigureEntries
+                          : null,
+                      snippetLibraryDefaultFor: snippetLib == null
+                          ? null
+                          : (draft) {
+                              // A placeholder has no walkthrough step of its own.
+                              if (draft.isCompoundPlaceholder) return null;
+                              final figure = draft.toFigure();
+                              if (figure == null) return null;
+                              return snippetLib.resolve(
+                                figureSnippetSignature(
+                                  figure,
+                                  controller.figureTaxonomy,
+                                ),
+                              );
+                            },
+                      onSnippetCommitted: snippetLib == null
+                          ? null
+                          : (draft) => _handleWalkthroughSnippetCommit(
+                              context,
+                              draft,
+                              controller,
+                              controller.figureTaxonomy,
+                              snippetLib,
+                            ),
+                    ),
                   ),
                 ),
                 if (controller.warnings.isNotEmpty) ...[
@@ -724,7 +738,7 @@ class DanceEditorForm extends StatelessWidget {
                       onPressed: () => _fillWalkthroughFromSnippets(
                         context,
                         controller,
-                        taxonomy,
+                        controller.figureTaxonomy,
                         snippetLib,
                       ),
                       icon: const Icon(Icons.auto_awesome_outlined, size: 18),
