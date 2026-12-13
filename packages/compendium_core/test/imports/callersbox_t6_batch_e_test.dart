@@ -149,6 +149,11 @@ void main() {
       ('11244', 'Reverse-order slice left', 'reverse-order'),
       ('10155', 'Slice left with neighbor', 'with neighbor'),
       ('Not corpus wording', 'Half slice right', 'half'),
+      (
+        '10473',
+        'Half slice left; form line of four facing down the hall',
+        'half; form line of four facing down the hall',
+      ),
     ]) {
       test('$id: "$line"', () {
         final f = _one(line);

@@ -1837,10 +1837,11 @@ and give and take are each read as one line first.
   steps in front, which the parser leaves unspecified for The Caller's Box,
   and `around stationary neighbor` keeps `stationary` as the note *(agent's
   calls)*.
-- **Slices (row 50).** `Reverse-order slice left` and `Slice left with
-  neighbor` (and `Half slice left`, not corpus wording: the corpus's one
-  half slice has a `; form line of four …` tail and stays custom) are slices with the qualifier as the note: "the
-  rest are just standard slices with notes". `Double slice left` stays
+- **Slices (row 50).** `Reverse-order slice left`, `Slice left with
+  neighbor` and `Half slice left` (in the corpus with a `; form line of four
+  facing down the hall` tail, which the facing and shape reading above makes
+  the note too) are slices with the qualifier as the note: "the rest are
+  just standard slices with notes". `Double slice left` stays
   custom: as a compound's header it is a slice with a diagonal return only
   when its steps say so *(agent's call)*. `Slice right; role2s
   give-and-take neighbor N2` is one `modifier` of the slice and the give and
@@ -1885,8 +1886,8 @@ read these as the import does (`parseFigureLines`), and Re-check
   sequence titled with the heading; a `Modified` line typed or Re-checked,
   with no steps to see, stays custom. This is pending the maintainer.
 
-Measured on the full-permission corpus against `main` at 3d0bdf572: 78
-dances change and custom figures fall from 11,111 to 11,052. Total beats
+Measured on the full-permission corpus against `main` at 67b48fe00: 79
+dances change and custom figures fall from 10,775 to 10,715. Total beats
 change only in the two dances with a colonless hole-in-the-wall heading
 (975, 10153), which counted the heading and its steps both; their two
 shoulder rounds, now the heading's note, are the only structured figures
