@@ -181,9 +181,9 @@ const _shoulderOrMirror = ParamSpec(
 );
 
 /// The hand of ECD `hand_turn` and `arm_turn` (ECD taxonomy v2, after
-/// #2829): a side, or [mirrorSide], as contra's allemande takes it. The maintainer
-/// ruled on 13 December 2026 that hand and arm turns carry a mirror. No
-/// `center`, as for [_shoulderOrMirror].
+/// #2829): a side, or [mirrorSide], as contra's allemande takes it. The
+/// maintainer ruled on 13 December 2026 that hand and arm turns carry a
+/// mirror. No `center`, as for [_shoulderOrMirror].
 const _handOrMirror = ParamSpec(
   ParamKind.handedness,
   defaultValue: _u,
