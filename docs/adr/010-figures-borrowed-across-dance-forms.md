@@ -539,7 +539,9 @@ one pull request per step, in this order. Each step updates this section.
    typing "cross" in a contra dance and leaving puts the row's text back
    rather than borrowing ECD's cross over contra's cross trails. The
    rejected alternative took the figure the text names exactly (AUTH-1),
-   so Enter and leaving the box chose differently. *Implementer's call:*
+   so Enter and leaving the box chose differently. Nor does another form's
+   figure named exactly keep a shorthand of the user's own from being sent,
+   on Enter or on leaving the box. *Implementer's call:*
    a borrowed figure named exactly is kept within the list's cap of eight
    by taking the last slot. The rejected alternative let eight of the
    dance's own crowd it out.

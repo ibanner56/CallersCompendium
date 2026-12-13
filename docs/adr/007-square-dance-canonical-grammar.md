@@ -313,7 +313,9 @@ not.
   phrase of the dance until the maintainer changed it on 23 November 2026).
   That warning judges a sequence's length, not whether the calls fill each
   phrase: there is no per-phrase fill check, for ECD either. The editor adds `other_form_figures`
-  for a dance that holds another form's figures, and, for ECD only,
+  for a dance that holds another form's figures (in contra and English
+  dances, since ADR-010 §4.5, only square calls and figures the dance's own
+  form has a counterpart for), and, for ECD only,
   `sequence_span_mismatch`.
 
 ## 4. Evidence and sources
