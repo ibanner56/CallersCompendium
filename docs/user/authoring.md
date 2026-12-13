@@ -1345,10 +1345,16 @@ English twin its count in the new dance's bars, as if it had been picked
 there: a pass through picked while the dance was contra, 2 beats (one bar of
 two), becomes 3 beats in 3/4, and becomes an English pass through of 3 beats
 when you save. Sequences' steps change the same way, and so does the
-sequence's length. A count that would be no whole number of beats in the new
-bars, or more than the English figure can hold, stays as it was, as does
-every count when the new bars are two beats, and when the phrases differ in
-beats to the bar. One **Undo** takes back the Type and the counts together.
+sequence's length, and a meanwhile's or modifier's count with the figures in
+it. Contra figures with no English twin, figures the English twin can't
+fully stand for, and your own combinations keep their counts. So does a count
+that would be no whole number of beats in the new bars, or more than the
+English figure can hold, and every count when the new bars are two beats, or
+when the phrases differ in beats to the bar. A converted count stays as it is
+when you later change one of the figure's settings, as a count you typed
+does. One **Undo** takes back the Type and the counts together. Changing the
+dance back to **Contra** gives each converted count you haven't changed since
+its contra count again, so changing back and forth doesn't convert it twice.
 
 #### When you change the phrases
 
