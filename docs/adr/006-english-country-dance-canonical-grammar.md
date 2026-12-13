@@ -29,16 +29,17 @@ in 4/4 is often counted in 2. Until now the meter decided, so such a dance
 counted every figure at twice the bars its source meant
 ([#2970](https://github.com/ibanner56/CallersCompendium/issues/2970)).
 §5.5 records the new rule; §9.2 point 11 records the details.
-- **The maintainer (13 December 2026, on #2970)** chose the storage, option
-  (b) of the two the agent set out: a new nullable dance field,
+- **The maintainer (13 December 2026, in the triage session recorded on
+  #2970)** chose the storage, option (b) of the two the agent set out: a new nullable dance field,
   `Dance.beatsPerBar` (`dances.beats_per_bar`, schema v43 and archive v9),
   that outranks the meter and also sets the phrase structure's beats per bar.
 - **The agent proposed, in the issue**, the rule order (a stated count, then
   the meter, then the phrase structure; a tune whose phrases differ in beats
   per bar still counts phrase by phrase), the inputs (the editor and a CSV
-  column) and the display ("Counted in 2" beside the meter). The maintainer
-  chose (b) in reply and raised no objection to these; they are the agent's
-  proposal, not a ruling of the maintainer's.
+  column) and the display ("Counted in 2" beside the meter). The
+  maintainer's recorded decision covers the storage only; these were adopted
+  without objection, and they are the agent's proposal, not a ruling of the
+  maintainer's.
 
 This replaces the rule of 19 November 2026 that the meter decides how a bar
 is counted. With no stated count, a dance counts as before.
