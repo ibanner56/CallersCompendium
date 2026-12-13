@@ -1484,9 +1484,10 @@
 > stays custom.
 
 The compiler implements 54 canonical figures. Seventeen have no
-deliberately deferred parameter values, 37 have an implemented core with
-explicit deferrals (see [Implementation summary](#implementation-summary)), and none of the figures this table has tracked since
-September remains entirely deferred (`dolphin_hey`, the last, was built as a
+figure-specific deferred parameter value, 37 have an implemented core with
+explicit deferrals (see
+[Implementation summary](#implementation-summary)), and none of the figures
+this table has tracked since September remains entirely deferred (`dolphin_hey`, the last, was built as a
 no-op 2026-12-05; taxonomy v36 to v40 added five more, of which
 `circular_hey` and `cast` are now built, and v40 also added `shift`, built
 2026-11-25; see `implementation.md` §15). The
@@ -1511,13 +1512,16 @@ no importer writes the value today, as with the `unspecified` sentinel for a
 `circle` or `star` count: what an importer writes can change, and the figure
 still refuses the value. Three kinds of refusal are not held against one
 figure, because they apply to every figure alike: a dancer-set value the
-compiler does not model at all (see [Dancer sets](#dancer-sets)), a role
-among the neighbours (`nextRole1s`, ...) in any slot but `who`, and a refusal
-of the set's shape rather than a parameter (danced from the long line down the
-centre or a Celtic knot line, re-grouping while a two-faced line stands, or a
-distance set reached against the direction of travel). *(Agent's call on
-#2916; the alternative, counting only reachable deferrals, would make the row
-depend on importer behaviour outside this package.)*
+compiler does not model at all and a role among the neighbours
+(`nextRole1s`, ...) outside `who` (both under [Dancer sets](#dancer-sets)),
+and a refusal of the set's shape rather than of a parameter (dancing from,
+progressing into or ending in the long line down the centre or a Celtic knot
+line, or re-grouping while a two-faced line stands). *(Agent's calls on
+#2916. Counting only reachable deferrals was rejected because it would make
+the row depend on importer behaviour outside this package; holding the
+cross-cutting refusals against each figure was rejected because nearly every
+figure has a dancer-set slot, so the row would say nothing about the figures
+themselves.)*
 
 "Full parameter surface" does not mean every dance containing the figure
 compiles: another figure may fail, the final state may mismatch, or the
@@ -1661,15 +1665,22 @@ from this table because the compiler never ran against them. **Pass rate** is
   corner sets and the other dancer sets the compiler does not model (among
   them `threes`, `fours`, `sameRoles`, `opposites`, `centers`, the numbered
   partners and a numbered couple's role, such as `onesRole1`) are still
-  refused at parse time as unmodelled vocabulary values, in every figure.
+  deferred at parse time as unmodelled vocabulary values, in every slot the
+  parser reads as a dancer set. A slot it does not read is not checked:
+  `star_promenade`'s core `center` is read only when it names `role1s` or
+  `role2s` and is otherwise ignored, and `form_long_waves`' `whom2` is not
+  read at all.
 - A role among the previous or next neighbours (`prevRole1s`, `nextRole2s`,
-  ...) is read as the plain role in a figure's own `who` slot only; in any
-  other slot (`whom`, `who2`, `center`, `sides`, ...) it is deferred at parse
-  time, in every figure (`WhoSet.fromWhoKey`).
-- `shadows` is deferred at parse time in the slots that do not choose the
-  band phase: `hey`'s `pass2` and `meetTarget`, `cast`'s `who` and `whom`,
-  `circular_hey`'s `who2`, `courtesy_turn`'s `endFacing` and
-  `form_long_waves`' `whom` (`optionalWhoBesidesShadows`).
+  ...) is read as the plain role in a figure's own `who` slot
+  (`WhoSet.fromWhoKey`), except `cast`'s `who`, which defers it. In any
+  other dancer-set slot (`whom`, `who2`, `sides`, ...) it is deferred at
+  parse time.
+- `shadows` is deferred at parse time in `hey`'s `pass2` (across the set
+  only; a diagonal hey reads it) and `meetTarget`, `cast`'s `who` and
+  `whom`, `circular_hey`'s `who2`, `courtesy_turn`'s `endFacing` and
+  `form_long_waves`' `whom` (`optionalWhoBesidesShadows`). Most of these
+  slots do not choose the band phase, so a shadow pairing there would be
+  read in the wrong place.
 
 ### Amounts and fractions
 
@@ -1708,8 +1719,11 @@ from this table because the compiler never ran against them. **Pass rate** is
 - `circle` and `star` defer a count (`places`) stated as the `unspecified`
   sentinel (taxonomy v39) rather than guessing the default; no importer
   writes the sentinel today.
-- `pass_the_ocean` passes across the set only: a stated `where` along or on
-  a diagonal reaches `form_short_waves`' across-only wave and is refused.
+- `pass_the_ocean` passes across the set only: any other stated `where`
+  (along, a diagonal, in, out, up or down) reaches `form_short_waves`'
+  across-only wave and is refused.
+- `courtesy_turn` defers `endFacing: shadows`, and `form_long_waves` defers
+  `whom: shadows` (see [Dancer sets](#dancer-sets)).
 - `rory_o_more` takes `twoPlaces` as one role only (`role1s` or `role2s`);
   `ends`, which names no role, is deferred.
 - `swing` supports side-column landings but not `where:center`; a `role1s` or
