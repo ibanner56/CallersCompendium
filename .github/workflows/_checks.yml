@@ -524,7 +524,7 @@ jobs:
           channel: stable
           cache: true
       - run: flutter pub get --enforce-lockfile
-      - name: Guard compendium_core against Flutter (ADR-001)
+      - name: Guard compendium_core and compendium_rubric against Flutter (ADR-001, ADR-008)
         run: python3 tools/ci/check_core_flutter_free.py
       # The figure-fixture ratchet (#747) used to run here; it moved to
       # `validate` because it scans app/test as well, and this job is skipped
@@ -553,6 +553,11 @@ jobs:
           channel: stable
           cache: true
       - run: flutter pub get --enforce-lockfile
+      # The app depends on compendium_rubric (ADR-008 §5.6), which must stay
+      # pure Dart; the guard checks compendium_core in the same run.
+      - name: Guard compendium_rubric against Flutter (ADR-008)
+        working-directory: packages/compendium_rubric
+        run: python3 ../../tools/ci/check_core_flutter_free.py
       - name: Analyze compendium_rubric
         working-directory: packages/compendium_rubric
         run: dart analyze

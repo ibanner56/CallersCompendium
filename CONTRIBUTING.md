@@ -555,7 +555,8 @@ symlink you can point your editor/PATH at — see the FVM docs.)
    pubspec, an ARB file, an asset, Markdown inside the package) runs it whole.
    Which suites run is narrower than CI in one case: a change to
    `compendium_core` runs its own tests and leaves the app, server and rubric
-   suites, which depend on it, to the pull request's CI. A step left out
+   suites, which depend on it, to the pull request's CI, and a change to
+   `compendium_rubric` leaves the app suite to it the same way. A step left out
    prints `omit` with the reason, a suite run in part says how many of its test
    files ran, and `--all` runs everything. The details are in
    [docs/dev/agents/verification.md](docs/dev/agents/verification.md#what-a-default-run-selects).

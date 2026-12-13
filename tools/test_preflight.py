@@ -151,6 +151,7 @@ def test_rubric_tests_are_wired_end_to_end() -> None:
     rubric = next(step for step in preflight.STEPS if step.name == "rubric-tests")
     assert rubric.cwd == preflight.ROOT / "packages" / "compendium_rubric"
     assert rubric.commands == (
+        preflight.fvm_py("../../tools/ci/check_core_flutter_free.py"),
         preflight.fvm("dart", "analyze"),
         preflight.fvm("dart", "test", "-j", str(preflight.TEST_JOBS)),
     )
@@ -2917,8 +2918,16 @@ def test_scopes_follow_ci_routing_narrowed_to_a_suites_own_inputs() -> None:
     V, C, A, S = preflight.VALIDATE, preflight.CORE, preflight.APP, preflight.SERVER
     R = preflight.RUBRIC
     cases = {
-        "a rubric change runs the rubric suite only": (
-            (b"packages/compendium_rubric/lib/src/engine/compiler.dart",), {V, R}, set()),
+        "a rubric library change runs the rubric suite and leaves the app's to CI": (
+            (b"packages/compendium_rubric/lib/src/engine/compiler.dart",), {V, R}, {A}),
+        "a rubric test change runs the rubric suite only": (
+            (b"packages/compendium_rubric/test/io/verification_test.dart",), {V, R}, set()),
+        "rubric and app together run both, and leave nothing to CI": (
+            (b"packages/compendium_rubric/lib/src/engine/compiler.dart",) + APP_CHANGE,
+            {V, R, A}, set()),
+        "core and rubric together leave the app and the server to CI": (
+            CORE_CHANGE + (b"packages/compendium_rubric/lib/src/engine/compiler.dart",),
+            {V, C, R}, {A, S}),
         "an app change runs the app suite, not core's or the server's": (
             APP_CHANGE, {V, A}, set()),
         "an app test alone still runs the app suite": (
@@ -2966,6 +2975,15 @@ def test_what_is_left_to_ci_is_what_ci_selects() -> None:
     )
     assert ci_only == set(), "a suite whose own inputs changed is run here"
     assert here == set(preflight.SCOPE_CI_OUTPUT), here
+
+
+def test_rubric_change_says_the_app_suite_is_left_to_ci() -> None:
+    with steps_for_test(scoped_step(preflight.RUBRIC, NOOP), scoped_step(preflight.APP)):
+        with changes_for_test((b"packages/compendium_rubric/lib/src/engine/compiler.dart",)):
+            code, output = invoke()
+    assert code == 0, output
+    assert "ok   rubric-step" in output, output
+    assert f"omit app-step         {preflight.LEFT_TO_CI}" in output, output
 
 
 def test_default_run_omits_a_step_no_changed_path_routes_to() -> None:

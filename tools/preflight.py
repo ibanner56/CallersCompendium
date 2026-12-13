@@ -35,7 +35,9 @@ a whole suite, so it is left to CI when part of one ran.
 Which suites run is narrower than CI in one way, on purpose: a change to
 compendium_core is followed into compendium_core's suite only. The app, the
 server and compendium_rubric depend on it, and CI runs all three suites on the
-pull request; here they run for their own inputs.
+pull request; here they run for their own inputs. A change to
+compendium_rubric's library is followed the same way into its own suite only,
+leaving the app suite, which depends on it, to CI.
 
 A step left out prints `omit` and its reason, and counts as neither passed nor
 skipped; a suite run in part says how many of its test files ran. `--all` turns
@@ -229,6 +231,9 @@ SCOPE_CI_OUTPUT = {
     SERVER: "server_tests_changed",
 }
 CORE_PREFIX = b"packages/compendium_core/"
+# The app depends on compendium_rubric as it does on compendium_core
+# (ADR-008 §5.6), and a change to it leaves the app suite to CI the same way.
+RUBRIC_PREFIX = b"packages/compendium_rubric/"
 # Stands for "some change that is not Markdown" when CI's table is asked which
 # suites one path selects. It is no path of this repository, and selects none.
 NOT_MARKDOWN = b"<a change that is not Markdown>"
@@ -888,7 +893,7 @@ STEPS: tuple[Step, ...] = (
     ),
     Step(
         "core-flutter-free",
-        "compendium_core's dependency closure and source directives exclude Flutter",
+        "compendium_core's and compendium_rubric's dependency closures and source directives exclude Flutter",
         (fvm_py("tools/ci/check_core_flutter_free.py"),),
         fast=False,
         scope=CORE,
@@ -938,8 +943,12 @@ STEPS: tuple[Step, ...] = (
     ),
     Step(
         "rubric-tests",
-        "compendium_rubric analyzer and suite",
+        "compendium_rubric Flutter-free guard, analyzer and suite",
         (
+            # The guard reads the whole workspace from the repository root,
+            # wherever it is run from; CI runs it in the rubric job too, from
+            # the same directory.
+            fvm_py("../../tools/ci/check_core_flutter_free.py"),
             fvm("dart", "analyze"),
             fvm("dart", "test", "-j", str(TEST_JOBS)),
         ),
@@ -1157,9 +1166,11 @@ def scopes_for(paths: Iterable[bytes]) -> tuple[frozenset[str], frozenset[str]]:
     `ci.yml` would run those jobs for the same paths.
 
     The app, server and rubric suites are narrower. CI also runs them for a change to
-    compendium_core, because all three depend on it. Here each runs for its own
-    inputs only, which is CI's rule applied to the change with its
-    compendium_core paths left out: the workspace-wide `analyze` still fails a
+    compendium_core, because all three depend on it, and the app suite for a
+    change to compendium_rubric's library, which the app depends on. Here each
+    runs for its own inputs only, which is CI's rule applied to the change with
+    the paths of the packages it depends on left out (`_upstream_of`): the
+    workspace-wide `analyze` still fails a
     core change that no longer compiles against any of them, and a behavioural break
     costs one CI run rather than most of the app suite on every core edit: that
     is how many of the app's test files import a typical compendium_core
@@ -1167,22 +1178,33 @@ def scopes_for(paths: Iterable[bytes]) -> tuple[frozenset[str], frozenset[str]]:
     it left to CI.
 
     What is left are asked about beside a change that is not Markdown, as
-    `inputs_of` asks: the compendium_core paths taken out may be all of the
+    `inputs_of` asks: the paths taken out may be all of the
     change that was not, and Markdown under the app is still the app suite's
     input then.
     """
     paths = tuple(paths)
     ci = classify(paths)
-    own = classify(
-        (*(path for path in paths if not path.startswith(CORE_PREFIX)), NOT_MARKDOWN)
-    )
     in_ci = {scope for scope, output in SCOPE_CI_OUTPUT.items() if ci[output]}
     here = {
         scope
         for scope in in_ci
-        if scope in (VALIDATE, CORE) or own[SCOPE_CI_OUTPUT[scope]]
+        if scope in (VALIDATE, CORE)
+        or classify(
+            (*(path for path in paths if not _upstream_of(scope, path)), NOT_MARKDOWN)
+        )[SCOPE_CI_OUTPUT[scope]]
     }
     return frozenset(here), frozenset(in_ci - here)
+
+
+def _upstream_of(scope: str, path: bytes) -> bool:
+    """Whether `path` is in a package that `scope`'s suite depends on, rather
+    than one of its own inputs: compendium_core for every suite but core's,
+    and compendium_rubric as well for the app's."""
+    if scope == CORE:
+        return False
+    if path.startswith(CORE_PREFIX):
+        return True
+    return scope == APP and path.startswith(RUBRIC_PREFIX)
 
 
 def inputs_of(scope: str, paths: Iterable[bytes]) -> tuple[str, ...]:
@@ -1203,7 +1225,7 @@ def inputs_of(scope: str, paths: Iterable[bytes]) -> tuple[str, ...]:
     return tuple(
         os.fsdecode(path)
         for path in paths
-        if (scope == CORE or not path.startswith(CORE_PREFIX))
+        if not _upstream_of(scope, path)
         and classify((path, NOT_MARKDOWN))[output]
     )
 
@@ -1243,10 +1265,12 @@ class Plan:
 
 NOT_ROUTED = "no changed path routes to it"
 LEFT_TO_CI = (
-    "compendium_core changed and this suite's own inputs did not: "
+    "a package it depends on changed and this suite's own inputs did not: "
     "the pull request's CI runs it"
 )
-CORE_LEFT_TO_CI = "; what changed in compendium_core is followed into this suite by CI only"
+CORE_LEFT_TO_CI = (
+    "; what changed in the packages it depends on is followed into this suite by CI only"
+)
 NOTHING_REACHED = "no test file imports what changed"
 PART_RAN = "{step} does not run its whole suite; the pull request's CI measures this over all of it"
 
@@ -1298,7 +1322,6 @@ def plan(steps: Sequence[Step], base_ref: str, named: bool = False) -> Plan:
             )
         except ChangesUnknown as error:
             suites, whole = [], f"; whole suites: {error}"
-    core_changed = any(path.startswith(CORE_PREFIX) for path in paths)
     for step in suites:
         suite = step.suite
         inputs = inputs_of(step.scope, paths)
@@ -1318,7 +1341,9 @@ def plan(steps: Sequence[Step], base_ref: str, named: bool = False) -> Plan:
             step, commands=commands, cwd=ROOT / suite.run_from
         )
         parts[step.name] = why + (
-            CORE_LEFT_TO_CI if core_changed and step.scope != CORE else ""
+            CORE_LEFT_TO_CI
+            if any(_upstream_of(step.scope, path) for path in paths)
+            else ""
         )
     for step in steps:
         if step.whole in narrowed or omitted.get(step.whole) == NOTHING_REACHED:
