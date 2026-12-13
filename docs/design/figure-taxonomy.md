@@ -139,7 +139,7 @@ copy as a twin of the original.
 
 | Type | Values | Notes |
 |---|---|---|
-| dancerSet | everyone, larks*, robins*, ones, twos, threes, fours, fives, partners, neighbors, sameRoles, shadows, secondShadows, prevNeighbors, prevRole1s, prevRole2s, nextNeighbors, nextRole1s, nextRole2s, thirdNeighbors, fourthNeighbors, fifthNeighbors, oppositeNeighbors, trailBuddies, firstCorners, secondCorners, thirdCorners, opposites, prevPartners, nextPartners, … | *canonical role IDs are `role1`/`role2` — see below. Positional/relational tokens (all except `role1s`/`role2s`) are also **dialect-substitutable** via the dialect `dancers` map. The four `prevRole1s`/`prevRole2s`/`nextRole1s`/`nextRole2s` (v40) read in the dialect's role words ("next larks") unless it rewords them. The five mixer partner-series tokens (`prevPartners`/`nextPartners`/`thirdPartners`/`fourthPartners`/`fifthPartners`) are offered in the **figure editor dropdown only when the dance is marked a mixer** — unless the figure already stores one of them, in which case it remains visible and selectable on that figure (see `offerableDancerSets`). The two four-face-four relationships (`oppositeNeighbors`/`trailBuddies`, v41) are gated the same way by the dance's formation: offered only in a four-face-four or three-face-three dance (`fourFaceFourShapes`), or on a figure that already stores one. The tokens are unrestricted everywhere else (dialect editor, search, etc.). |
+| dancerSet | everyone, larks*, robins*, ones, twos, threes, fours, fives, partners, neighbors, sameRoles, shadows, secondShadows, prevNeighbors, prevRole1s, prevRole2s, nextNeighbors, nextRole1s, nextRole2s, thirdNeighbors, fourthNeighbors, fifthNeighbors, oppositeNeighbors, trailBuddies, firstCorners, secondCorners, thirdCorners, opposites, prevPartners, nextPartners, … | *canonical role IDs are `role1`/`role2` — see below. Positional/relational tokens (all except `role1s`/`role2s`) are also **dialect-substitutable** via the dialect `dancers` map. The four `prevRole1s`/`prevRole2s`/`nextRole1s`/`nextRole2s` (v40) read in the dialect's role words ("next larks") unless it rewords them. The five mixer partner-series tokens (`prevPartners`/`nextPartners`/`thirdPartners`/`fourthPartners`/`fifthPartners`) are offered in the **figure editor dropdown only when the dance is marked a mixer** — unless the figure already stores one of them, in which case it remains visible and selectable on that figure (see `offerableDancerSets`). The two four-face-four relationships (`oppositeNeighbors`/`trailBuddies`, v41) are gated the same way by the dance's formation: offered only in a four-face-four or three-face-three dance (`fourFaceFourShapes`), or on a figure that already stores one. The figure editors that have no dance (collection defaults, shorthands, figures of your own, program-matrix columns) offer neither the partner series nor these two. The tokens are unrestricted everywhere else (dialect editor, search, etc.). |
 | dancerPair | subset of dancerSet valid for the move | |
 | handedness / shoulder | right, left | a param's `choices` may add values, such as `unspecified`, `mirror` (v41: `allemande.hand`, `pull_by.hand`, and the `shoulder` of `do_si_do`, `pass_through` and `shoulder_round`) or `cloverleaf` (ECD `turn_single.shoulder`) |
 | spinDirection | clockwise, counterclockwise | a param's `choices` may add values, such as `unspecified`, or `mirror` (v41: `mad_robin.direction`) |
@@ -3349,11 +3349,17 @@ If the amended change needs that pass to re-run, it needs a marker of its own.
     none rather than the duple improper it assumes for the dance. Every pass
     decoder reads `TB` through `tcbPassPerson`. The app's own wording (what
     a person types into a figure, and the display read back) is read inside
-    `withOwnWording`, where "trail buddies" is always `trailBuddies`, the
-    token's own name *(the implementer's call; rejected: reading typed text by
-    the dance's formation, which would turn a stored `trailBuddies`, displayed
-    and typed back, into `shadows`)*. A line read with neither set, as
-    Re-check reads, leaves a trail buddy as written.
+    `withOwnWording`, where the words "trail buddies" are always
+    `trailBuddies`, the token's own name *(the implementer's call; rejected:
+    reading typed words by the dance's formation, which would turn a stored
+    `trailBuddies`, displayed and typed back, into `shadows`)*. A pasted `TB`
+    code is The Caller's Box's notation, so it still reads by the dance's
+    formation there. An importer that reads its lines through free-text entry
+    sets its own formation first, which then stands: the Dance Organiser
+    importer passes the formation its file's Format states, or none for an
+    empty Format. A line read with neither set, as Re-check reads, and as the
+    Caller's Companion importer still reads, leaves a trail buddy as
+    written.
   - **`fifthNeighbors`** is `N5`, and **`fives`** the fifth couple, the token
     ECD's selectors already use, as v40 added `threes` and `fours`.
   - **Ruled out**, so still read as written: `N6`+, `N-n`, `S3`+, `S-n`,
