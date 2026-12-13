@@ -395,7 +395,13 @@ void main() {
         ),
         Dialect.canonical,
       );
-      expect(line, contains('doing a mirror shoulder round'), reason: line);
+      // As an English shoulder round reads there, not contra's "doing a"
+      // (the maintainer's ruling of 13 December 2026).
+      expect(
+        line,
+        'ones lead, neighbor turning mirror shoulder round',
+        reason: line,
+      );
     });
 
     test('a figure that is not mirrored keeps its canonical text', () {

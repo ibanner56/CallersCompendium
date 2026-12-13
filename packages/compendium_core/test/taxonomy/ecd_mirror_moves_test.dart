@@ -296,11 +296,15 @@ void main() {
 
     test('a "while" line keeps the mirror', () {
       for (final (move, side, words) in [
-        // A siding is named as a gerund already: "straight mirror siding",
-        // not "straight doing a mirror siding".
-        ('ecd_siding', 'shoulder', 'neighbor straight mirror siding'),
-        ('ecd_hand_turn', 'hand', 'mirror hand turn'),
-        ('ecd_arm_turn', 'hand', 'mirror arm'),
+        // Each says its mirror after the movement's own verb, not contra's
+        // "doing a" (the maintainer's ruling of 13 December 2026).
+        (
+          'ecd_siding',
+          'shoulder',
+          'neighbor straight siding by mirror shoulders',
+        ),
+        ('ecd_hand_turn', 'hand', 'neighbor turning by mirror hands'),
+        ('ecd_arm_turn', 'hand', 'neighbor turning by mirror arms'),
       ]) {
         final line = _renderer.render(
           Figure.modifier(
@@ -318,7 +322,35 @@ void main() {
           ),
           Dialect.canonical,
         );
-        expect(line, contains(words), reason: line);
+        expect(line, 'ones lead, $words', reason: line);
+      }
+    });
+
+    test('under a dialect\'s own name, a "while" line reads "turning"', () {
+      // The movement's rule does not know the dialect's name, so the general
+      // one words it: "turning", never contra's "doing a"; a siding, a
+      // gerund already, as named. (An arm turn's line shows no name for
+      // the move, a dialect's or its own.)
+      for (final (move, side, name, words) in [
+        ('ecd_hand_turn', 'hand', 'wheel', 'neighbor turning mirror wheel'),
+        ('ecd_siding', 'shoulder', 'side', 'neighbor mirror side'),
+      ]) {
+        final line = _renderer.render(
+          Figure.modifier(
+            figures: [
+              _f('ecd_lead', {
+                'who': ['ones'],
+              }),
+              _f(move, {
+                'who': ['neighbors'],
+                side: mirrorSide,
+              }),
+            ],
+            beats: 8,
+          ),
+          Dialect.canonical.copyWith(moves: {move: name}),
+        );
+        expect(line, 'ones lead, $words', reason: line);
       }
     });
 

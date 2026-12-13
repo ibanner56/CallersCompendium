@@ -1532,11 +1532,18 @@ class FigureRenderer {
             ? 'doing a $sourceName'
             // A mirror figure (taxonomy v41, #2829): the fixed gerunds below
             // replace the whole name and would drop the word "mirror", and a
-            // dialect name's first word is now "mirror" itself. A siding is
-            // named as a gerund already, so a mirror one reads as named
-            // ("ones lead, neighbor swirly mirror siding").
+            // dialect name's first word is now "mirror" itself. An English
+            // one gets here only under a dialect's own name for its
+            // movement, which [_ecdModifierLine]'s rules do not know: it
+            // reads "turning", as the maintainer ruled for English mirrors
+            // (13 December 2026), and a siding, named as a gerund already,
+            // reads as named ("ones lead, neighbor swirly mirror siding").
             : readsAsMirror(def.id, taxonomy.effectiveParams(figure))
-            ? (def.id == 'ecd_siding' ? renderedName : 'doing a $renderedName')
+            ? (def.id == 'ecd_siding'
+                  ? renderedName
+                  : isEcdMove(def.id)
+                  ? 'turning $renderedName'
+                  : 'doing a $renderedName')
             : hasDialectMoveSubstitution
             ? _gerundiveDialectMoveName(renderedName)
             : _gerundiveMoveName(figure.move, def.id, renderedName),
@@ -1549,8 +1556,10 @@ class FigureRenderer {
   /// "ones lead up, turning single", not "turn singling". Returns null for a
   /// movement [_ecdModifierWordings] does not list, for a figure the dialect
   /// words itself (a wording of the dialect's for the move, or the figure's
-  /// own override), for a mirror figure, and for one whose line is not as
-  /// its rule expects: those take the general rule, as before.
+  /// own override), and for one whose line is not as its rule expects: those
+  /// take the general rule, as before. A mirror figure takes its movement's
+  /// rule too, not contra's "doing a" (the maintainer's ruling of 13
+  /// December 2026): "turning mirror shoulder round".
   ///
   /// [without] renders the figure with the named params unstated. The rule
   /// works on the movement's own words, the line without its dancers (and a
@@ -1565,12 +1574,8 @@ class FigureRenderer {
   ) {
     final rule = _ecdModifierWordings[figure.move];
     if (rule == null) return null;
-    final moveId = taxonomy.resolve(figure.move)?.id ?? figure.move;
     if (figure.wordingOverride != null ||
-        _resolvedMoveWording(figure, dialect) != null ||
-        // A mirror reads "doing a mirror shoulder round", as in contra
-        // (#2829).
-        readsAsMirror(moveId, taxonomy.effectiveParams(figure))) {
+        _resolvedMoveWording(figure, dialect) != null) {
       return null;
     }
     final keys = _ecdModifierLeadParams[figure.move] ?? const {'who'};
@@ -1608,19 +1613,35 @@ class FigureRenderer {
   /// gives them as a modifier's child reads, or null when they are not as the
   /// rule expects. The movements whose name only changes to its -ing form
   /// are in [_explicitGerundives] instead; a test checks that every English
-  /// movement is in one table or the other.
+  /// movement is in one table or the other. A circle and a siding are in
+  /// both: the rule here words only a stated step or a mirror, and gives
+  /// null otherwise, so the -ing form there reads.
   static final Map<String, String? Function(String)> _ecdModifierWordings = {
     // -ing on each verb of the name.
     'ecd_honor': (w) =>
         _replaceWords(w, _stepAndHonor, (_) => 'stepping and honoring'),
-    // Its line names no turn: "arm right" reads "arming right".
-    'ecd_arm_turn': (w) => _replaceWords(w, _armWord, (_) => 'arming'),
-    // "turning by the right hand".
-    'ecd_hand_turn': (w) => _replaceWords(
-      w,
-      _handTurn,
-      (m) => 'turning by the ${m[1] == null ? '' : '${m[1]} '}hand',
-    ),
+    // Its line names no turn: "arm right" reads "arming right". A mirror
+    // one, "mirror arm", reads as a mirror hand turn does.
+    'ecd_arm_turn': (w) =>
+        _replaceWords(w, _mirrorArm, (_) => 'turning by mirror arms') ??
+        _replaceWords(w, _armWord, (_) => 'arming'),
+    // "turning by the right hand", "turning by mirror hands".
+    'ecd_hand_turn': (w) =>
+        _replaceWords(w, _mirrorHandTurn, (_) => 'turning by mirror hands') ??
+        _replaceWords(
+          w,
+          _handTurn,
+          (m) => 'turning by the ${m[1] == null ? '' : '${m[1]} '}hand',
+        ),
+    // A siding is named as a gerund already ([_explicitGerundives]); a
+    // mirror one says its shoulders after it, as a mirror hand turn says its
+    // hands: "straight siding by mirror shoulders".
+    'ecd_siding': (w) =>
+        _replaceWords(w, _mirrorSiding, (_) => 'siding by mirror shoulders'),
+    // A stated step replaces "circle" in its line (§7.3): "slip left" reads
+    // "slipping left". A circle with no step is in [_explicitGerundives].
+    'ecd_circle': (w) =>
+        _replaceWords(w, _circleStep, (m) => '${m[1] ?? ''}${m[2]}ping'),
     // A balance before it, or after it, takes the -ing too.
     'ecd_box_the_gnat': (w) => _replaceWords(
       w,
@@ -1653,7 +1674,7 @@ class FigureRenderer {
       'grand_chain',
       'right_left_through',
       'back_to_back',
-      // Not ruled on with the rest: the author's calls, as named figures.
+      // Ruled on 13 December 2026, after the rest.
       'california_twirl',
       'courtesy_turn',
     ])
@@ -1670,6 +1691,10 @@ class FigureRenderer {
 
   static final RegExp _stepAndHonor = RegExp(r'\bstep and honor\b');
   static final RegExp _armWord = RegExp(r'^arm\b');
+  static final RegExp _mirrorArm = RegExp(r'^mirror arm\b');
+  static final RegExp _mirrorHandTurn = RegExp(r'^mirror hand turn\b');
+  static final RegExp _mirrorSiding = RegExp(r'\bmirror siding\b');
+  static final RegExp _circleStep = RegExp(r'^(single file )?(slip|skip)\b');
   static final RegExp _handTurn = RegExp(r'^(?:(\S+)-)?hand turn\b');
   static final RegExp _boxTheGnat = RegExp(r'^(balance and )?box the gnat\b');
   static final RegExp _swatTheFlea = RegExp(r'^(balance and )?swat the flea\b');

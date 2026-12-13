@@ -4235,7 +4235,9 @@ bumps](#dance-links-and-taxonomy-bumps)).
       word goes before the move name, a dialect's own name included, and the
       side slot is empty, as for contra's mirror. A dialect wording that does
       not show the move name falls back to the default line, which keeps the
-      mirror, and a "while" line reads "doing a mirror shoulder round".
+      mirror. A "while" line reads "turning mirror shoulder round" (ADR-006
+      §5.6, the maintainer's ruling of 2026-12-13; "doing a mirror shoulder
+      round", as in contra, before it).
       "neighbor mirror siding", "partner mirror back-to-back", "neighbor
       mirror hand turn" likewise. An arm turn's line has no move name
       ("partners arm right"), so the ECD template says "partners mirror
@@ -4313,6 +4315,19 @@ bumps](#dance-links-and-taxonomy-bumps)).
       the same figure; a test now reads the new one back.
     - **Older devices (ECD v1)** still show and index the doubled word. No
       stored figure changes.
+- v2, also (a slow circular hey, #2945 follow-up): a slow circular hey that
+    states no count read "slow a circular hey", in display and canonical
+    text, as `ecdTemplateFor` dropped "changes of" from after "slow". It now
+    reads "a slow circular hey" (`ones dance a slow circular hey`), and its
+    seed wording says the same. A slow one with a count is unchanged ("3 slow
+    changes of a circular hey"), as are rights and lefts ("slow rights and
+    lefts"). The maintainer directed the fix on 2026-12-13.
+    - **Canonical text** changes for a slow circular hey with no count. ECD
+      v2 has not shipped, so the v2 rebuild re-indexes it, as for the
+      shoulder round above. The ECD line reader read neither wording before
+      and reads neither now (it reads `slow circular hey`); no stored figure
+      changes.
+    - **Older devices (ECD v1)** still show and index "slow a circular hey".
 
 ### Square taxonomy versions
 
