@@ -136,8 +136,9 @@ class DanceRepository {
   /// with (#417), whose form is the dance's; the app passes
   /// `shippedTaxonomies.forForm`. An import-gap line in a contra dance is
   /// read as another form's figures only as the re-parse reads borrowed
-  /// figures (ADR-010 §4.4: English ones, none shadowed), and a square's
-  /// never is. Without it, every form re-parses with [_taxonomy].
+  /// figures (ADR-010 §4.4: English ones, none shadowed), and with it a
+  /// square's never is. Without it, every form re-parses with [_taxonomy],
+  /// and borrows as [_taxonomy]'s form does.
   DanceRepository(this._db, this._taxonomy, {this._taxonomyForForm});
 
   final CompendiumDatabase _db;

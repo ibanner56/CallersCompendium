@@ -792,9 +792,10 @@ StructuredDraft csvRowToDraft(
   // A line the dance's own grammar leaves unread is read with the other
   // borrowing form's, and kept as that form's figures when the whole line
   // reads and none is shadowed in this dance (ADR-010 §4.4): a contra row's
-  // `siding` is ECD's siding. An English line read for a contra row counts
-  // its bars by the row's stated meter, with no ring of dancers to count a
-  // circle's places by.
+  // `siding` is ECD's siding. The lender's reading counts bars as the row's
+  // own does ([timing]: an English row's stated meter, so a borrowed contra
+  // figure the export wrote in bars keeps its count). An English line read
+  // for a contra row has no ring of dancers to count a circle's places by.
   List<Figure> readOrBorrow(String text) {
     final figures = read(text);
     if (!leavesLineUnread(figures)) return figures;
@@ -803,6 +804,7 @@ StructuredDraft csvRowToDraft(
           (lender) => _figuresOf(
             text,
             vocab,
+            timing: timing,
             english: lender.form == DanceForm.ecd
                 ? (ringDancers: null, meter: meter)
                 : null,

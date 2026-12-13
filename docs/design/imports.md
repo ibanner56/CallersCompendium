@@ -4101,9 +4101,13 @@ has to be judged in its own context.
 #### English Country Dance lines (ADR-006 W6)
 
 A line of an ECD dance is read by its own grammar, `ecd_figure_parser.dart`
-(`parseEcdFigureLine`, `recognizeEcdLine`), never by the contra front-ends
-above: an unprefixed move in an ECD dance means one stored before the ECD
-taxonomy existed (ADR-006 §5.1), so new entry must not create one. It is used
+(`parseEcdFigureLine`, `recognizeEcdLine`), not by the contra front-ends
+above: read through them, an English line became a contra move with a value
+the line never stated. Only a line this grammar leaves unread is read again by
+the contra grammar, and kept as contra's figures when the whole line reads and
+none is shadowed in an English dance (ADR-010 §4.4, `readBorrowedFigures`);
+that is the one way new entry creates an unprefixed move in an
+ECD dance, a figure borrowed from contra. It is used
 by free-text entry when the dance's taxonomy is ECD's
 (`shippedTaxonomies.forForm(DanceForm.ecd)`), by a Caller's Companion dance
 whose Type is English (or every dance, squares included, of a `.USR` file the person
@@ -4111,8 +4115,10 @@ says holds English dances), and by **Re-check unrecognized figures** for an
 ECD dance.
 
 - **Same contract.** A line not read in full is a custom `importGap` figure
-  with its scrubbed text; nothing throws; every structured leaf is validated
-  against `ecdTaxonomy` alone, with no contra under it.
+  with its scrubbed text; nothing throws; every structured leaf this parser
+  produces is validated against `ecdTaxonomy` alone, with no contra under it
+  (a borrowed contra reading is the contra grammar's, taken whole or not at
+  all).
 - **Store what the words say** (ADR-006 §5.3). An unstated value is not
   stored, so it reads as `unspecified` (`who` included). The one exception is
   ADR-006's own: a forward and back with no distance is a double. A

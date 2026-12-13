@@ -6,10 +6,12 @@
 /// write calls, and its moves are contra's. Read through it, an English line
 /// in an ECD dance became a contra move (`star left` → contra `star`) or, worse,
 /// a contra move with a value the line never stated (`balance and swing` →
-/// contra `swing` with `who = partners`). An unprefixed move in an ECD dance
-/// is meant to be a contra move stored before the ECD taxonomy existed
-/// (ADR-006 §5.1), so new entry must not create one. This parser is the ECD
-/// counterpart: same contract, ECD vocabulary.
+/// contra `swing` with `who = partners`). This parser is the ECD counterpart:
+/// same contract, ECD vocabulary. A line it leaves unread may still be read by
+/// the contra grammar and kept as a figure borrowed from contra, but only
+/// whole and only where no ECD figure shadows it (ADR-010 §4.4,
+/// `borrowed_figure_reading.dart`); this parser itself never produces a contra
+/// move.
 ///
 /// ## Contract (as `parseFigureLine`'s)
 /// - **Parse never fails.** A line it cannot read in full becomes a custom

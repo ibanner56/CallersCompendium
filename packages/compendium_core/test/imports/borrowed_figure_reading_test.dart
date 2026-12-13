@@ -271,6 +271,51 @@ void main() {
         'custom',
       ]);
     });
+
+    test("an English row's borrowed contra figure keeps its count in bars, "
+        "as the app's own export writes it", () async {
+      // Positive control: the ECD grammar leaves the line unread and the
+      // contra grammar reads it, unshadowed, at a default other than the
+      // stated count.
+      const line = 'box circulate (4 bars)';
+      expect(typed(line, ecd).single.isCustom, isTrue);
+      final contraReading = typed('box circulate', contra);
+      expect(moves(contraReading), ['box_circulate']);
+      expect(contraReading.single.params['beats'], isNot(12));
+      expect(counterparts.isShadowed('box_circulate', DanceForm.ecd), isFalse);
+
+      final db = openTestDatabase();
+      addTearDown(db.close);
+      final pipeline = ImportPipeline(
+        DanceRepository(db, contraTaxonomy),
+        ChoreographerRepository(db),
+      );
+      final batch = await pipeline.plan(
+        CsvAdapter(),
+        ImportRequest(
+          payload:
+              'Title,Form,Meter,Figures\r\n'
+              'A,english,3/4,"A1  $line"\r\n',
+          options: {
+            CsvAdapter.mappingOption: CsvImportMapping(
+              separator: ',',
+              hasHeader: true,
+              columns: const [
+                CsvColumnMapping(CsvColumnTarget.title),
+                CsvColumnMapping(CsvColumnTarget.form),
+                CsvColumnMapping(CsvColumnTarget.meter),
+                CsvColumnMapping(CsvColumnTarget.figures),
+              ],
+            ),
+          },
+        ),
+      );
+      final dance = batch.records.single.draft.dance;
+      expect(dance.form, DanceForm.ecd);
+      final figures = (dance.figuresSource as DecodedFigures).figures;
+      expect(moves(figures), ['box_circulate']);
+      expect(figures.single.params['beats'], 12);
+    });
   });
   // Real lines, from the frozen import corpus
   // (`test/imports/fixtures/figure_text_corpus.txt`).
@@ -459,12 +504,17 @@ void main() {
   });
 
   group("the Caller's Companion import", () {
-    Dance imported(String type, List<String> lines) => mapCallersCompanionDance(
+    Dance imported(
+      String type,
+      List<String> lines, {
+      CcFigureLineCache? lineCache,
+    }) => mapCallersCompanionDance(
       CcDanceRecord(
         name: 'Probe',
         type: type,
         body: [CcBodySection(label: 'A1', lines: lines)],
       ),
+      lineCache: lineCache,
     ).dance;
     List<Figure> figures(Dance dance) =>
         (dance.figuresSource as DecodedFigures).figures;
@@ -508,6 +558,29 @@ void main() {
       expect(moves(figures(imported('Contra', ['(8) $shadowedLine']))), [
         'custom',
       ]);
+    });
+
+    test("a shared line cache never hands a contra dance's borrowed reading "
+        'to a square dance', () {
+      // A contra dance and a square dance share the contra-grammar cache
+      // key. Were the borrowed choice cached, the square would read
+      // `ecd_cross` from it.
+      final cache = CcFigureLineCache();
+      final contraDance = imported('Contra', [
+        '(4) $crossLine',
+      ], lineCache: cache);
+      expect(moves(figures(contraDance)), ['ecd_cross']);
+      final squareDance = imported('Square', [
+        '(4) $crossLine',
+      ], lineCache: cache);
+      expect(moves(figures(squareDance)), ['custom']);
+      // And back: the contra dance's line borrows again, from the cache.
+      expect(
+        moves(
+          figures(imported('Contra', ['(4) $crossLine'], lineCache: cache)),
+        ),
+        ['ecd_cross'],
+      );
     });
 
     test("never reads a square dance's line again", () {

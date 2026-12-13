@@ -460,7 +460,8 @@ Figure? _upgradeFromLine(
   // Keep the original when the re-parse is empty or still custom: an import-gap
   // figure that re-parses to custom stays exactly as it was (idempotent).
   if (parsed == null || parsed.isCustom) return null;
-  // Only the dance's own form's calls (Hudson, 24 November 2026): contra's
+  // Only the calls of [taxonomy]'s form, the dance's own or, for a line read
+  // as borrowed figures, the lender's (Hudson, 24 November 2026): contra's
   // grammar reads a square's line into contra's calls, so until squares have
   // a grammar of their own such a line stays as it is.
   if (taxonomy != null && !figureFitsForm(parsed, taxonomy.form)) return null;
