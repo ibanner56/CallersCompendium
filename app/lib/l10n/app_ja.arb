@@ -15341,5 +15341,125 @@
   "programsCombinedRepeatAlternateEverywhereChip": "代替のみ",
   "@programsCombinedRepeatAlternateEverywhereChip": {
     "x-sourceSha256": "8713ea0bc6805700f46835b47b4e5646d69bd4054f46d7bd11cab902d4d36782"
+  },
+  "danceCheckTooltip": "振り付けチェック（試験的）",
+  "@danceCheckTooltip": {
+    "x-sourceSha256": "3b6d3504d9be2e2dc3f3c1f1e246dfa3684f06a64b8f3aa5fc3d6ab340499204"
+  },
+  "danceCheckRunning": "振り付けをチェック中…",
+  "@danceCheckRunning": {
+    "x-sourceSha256": "2178acb6426a7860d54f78d21468e2c772113a4241bd9cdfffe927af786c14a8"
+  },
+  "danceCheckWorks": "踊れます",
+  "@danceCheckWorks": {
+    "x-sourceSha256": "2b4c8c6d38db43a9b038d256f1b54d9685ecc1578603d82f3f49f2bda9922efe"
+  },
+  "danceCheckWorksIfProgressionAssumed": "踊れます（プログレッションは推定）",
+  "@danceCheckWorksIfProgressionAssumed": {
+    "x-sourceSha256": "9d77b8fb75fd362766c68c790aeca1413b36afbbcc079c71bf2df3bed33fbb16"
+  },
+  "danceCheckDoesNotProgress": "プログレッションしません",
+  "@danceCheckDoesNotProgress": {
+    "x-sourceSha256": "5cc309cde34da19cf37134fd4ced2a8298b363d7ab92c5b6b3cace428b153cda"
+  },
+  "danceCheckFigureDidNotFit": "合わなかったフィギュアがあります",
+  "@danceCheckFigureDidNotFit": {
+    "x-sourceSha256": "0d1ce65351e2ec5077745194ec1ba345936122a9bc080c240bd639985585dc06"
+  },
+  "danceCheckCannotCheckYet": "まだチェックできません",
+  "@danceCheckCannotCheckYet": {
+    "x-sourceSha256": "2b832690af5557274e7c7401d89f0186cc956a35be0f85580f5496c517fd1345"
+  },
+  "danceCheckWorksBody": "どのフィギュアもダンサーの立ち位置から踊ることができ、ダンスの指定どおりにセットがプログレッションします。",
+  "@danceCheckWorksBody": {
+    "x-sourceSha256": "7f583a2b11a62ee7d849223f0b2164a80d16de10a775167d967a12a0682c4741"
+  },
+  "danceCheckWorksIfProgressionAssumedBody": "どのフィギュアも踊ることができ、チェックが推定した位置でプログレッションするならセットはプログレッションします。",
+  "@danceCheckWorksIfProgressionAssumedBody": {
+    "x-sourceSha256": "331e7f6c5b5729d34fcdfe89648a792144e43d2a0b3e2243374b808511904f8c"
+  },
+  "danceCheckAssumedNote": "ダンスにプログレッションの位置が示されていないため、チェックでは次の位置と推定しました：",
+  "@danceCheckAssumedNote": {
+    "x-sourceSha256": "f446929b76b3be4b41a8881ecc70db76e4788fb658dee75c2464bbbcc9ce17cc"
+  },
+  "danceCheckAssumedHint": "別の位置でプログレッションする場合は、エディターでそのフィギュアをプログレッションとして指定してください。",
+  "@danceCheckAssumedHint": {
+    "x-sourceSha256": "42a1f0eb30e805505edf4d0a7d32d40a811fb2a7ed894e36d6d0c20d9fa649f2"
+  },
+  "danceCheckDoesNotProgressBody": "どのフィギュアも踊ることができますが、ダンサーはダンスのプログレッションが示す位置に到達しません。",
+  "@danceCheckDoesNotProgressBody": {
+    "x-sourceSha256": "d6910417d0fe78afddb2aea4e834d2f77639d954a7c58b0c4cb961fa1c07f052"
+  },
+  "danceCheckFigureDidNotFitBody": "次のフィギュアは、ダンサーの立ち位置から踊ることができませんでした：",
+  "@danceCheckFigureDidNotFitBody": {
+    "x-sourceSha256": "6348489062fb243e88b3ef01e3b6bc0c9913f064e46a8dc9beb8aa7236f35019"
+  },
+  "danceCheckNoFigurePerformsProgression": "ダンスが示すプログレッションを行うフィギュアがありません。",
+  "@danceCheckNoFigurePerformsProgression": {
+    "x-sourceSha256": "f8319b3fee6f53384cd5d0658736ed405ebc4f46d89d1314705c968b114ee9e2"
+  },
+  "danceCheckFreeTextBody": "自由記述のフィギュアがあり、チェックでは読み取れません。",
+  "@danceCheckFreeTextBody": {
+    "x-sourceSha256": "293d1ab2a1946b15f60f4eaf5ca55b1502bf298aefc5eed42ab9af08438b945d"
+  },
+  "danceCheckNoFiguresBody": "このダンスにはチェックするフィギュアがありません。",
+  "@danceCheckNoFiguresBody": {
+    "x-sourceSha256": "5405a001b629273e44465cf19eafa65ec51d361dfe215a463c14e367e3109ac0"
+  },
+  "danceCheckNotYetFigureBody": "このフィギュア、またはそのオプションの一部には、チェックがまだ対応していません：",
+  "@danceCheckNotYetFigureBody": {
+    "x-sourceSha256": "f30aa03c4b2f8af4391bb462c638d64f82c42b635aa6dc559b11240aa6ba81f8"
+  },
+  "danceCheckNotYetDanceBody": "このダンスのフィギュアの一部、フォーメーション、またはプログレッションには、チェックがまだ対応していません。",
+  "@danceCheckNotYetDanceBody": {
+    "x-sourceSha256": "da8d9d7c89e63e57638fbf15024ffe20fd5a60432997aa15d76b0bb1c8a39ddd"
+  },
+  "danceCheckUnreadableBody": "フィギュアを読み取れませんでした。",
+  "@danceCheckUnreadableBody": {
+    "x-sourceSha256": "424c3554a38145d632e09b7f22405be6cba0ed4d6e702b1ed2388fdd1a5f435b"
+  },
+  "danceCheckInternalErrorBody": "このダンスのチェック中に、チェック自体の問題が発生しました。",
+  "@danceCheckInternalErrorBody": {
+    "x-sourceSha256": "b98425486a7a67ef0c6f5171f3626799e877b1eabdf209680e33d20a31a36af2"
+  },
+  "danceCheckExperimentalNote": "このチェックは試験的なものです。フィギュアを順に踊って見つかったことを示すもので、ダンスの良し悪しを判定するものではありません。すべてのフィギュアの一般的な解釈にまだ対応していない可能性があります。",
+  "@danceCheckExperimentalNote": {
+    "x-sourceSha256": "02932c6fcee51ad78981e63d770fe780c6b90de1669f6fc47a09f59c246b407b"
+  },
+  "danceCheckFigureInPart": "{part}：{figure}",
+  "@danceCheckFigureInPart": {
+    "x-sourceSha256": "269c73b5cabe9a0aeebaec15a397ad72e873c7a2e905cda351fb6edcc4d1b2be"
+  },
+  "danceCheckFigureNumbered": "フィギュア{number}：{figure}",
+  "@danceCheckFigureNumbered": {
+    "x-sourceSha256": "e10eef0ff049ffcc4ffd2068eaa31a19f9a9b49fbf9f4827fc8950725baadb57"
+  },
+  "settingsExperimentalCheckChoreographyHeader": "振り付けチェック",
+  "@settingsExperimentalCheckChoreographyHeader": {
+    "x-sourceSha256": "4374f997a5abcee60c42dcec21976b7b4d5c06472cc113ee0c0e4a28f20edbae"
+  },
+  "settingsExperimentalCheckChoreographyTitle": "振り付けをチェック",
+  "@settingsExperimentalCheckChoreographyTitle": {
+    "x-sourceSha256": "7d02f6bd189fc985cf6179e91691ce8e1492c2bea9e940bbc815f244fb879a3d"
+  },
+  "settingsExperimentalCheckChoreographySubtitle": "コントラのダンスの詳細に、フィギュアを順に踊れるか、セットがプログレッションするかを表示します。表示される結果は、ダンスではなくチェック側の不足による場合があります。",
+  "@settingsExperimentalCheckChoreographySubtitle": {
+    "x-sourceSha256": "ec8c375d0515f1150e467eeeba1ff350ca917e23ae4c163fe4daf48e87f7519d"
+  },
+  "danceCheckDoesNotProgressIfProgressionAssumed": "プログレッションしません（プログレッションは推定）",
+  "@danceCheckDoesNotProgressIfProgressionAssumed": {
+    "x-sourceSha256": "7cabe01af777f2e2ee49ac0555a9a6cc730ae49bf7fbdd10c775b57399d70308"
+  },
+  "danceCheckFigureDidNotFitIfProgressionAssumed": "合わなかったフィギュアがあります（プログレッションは推定）",
+  "@danceCheckFigureDidNotFitIfProgressionAssumed": {
+    "x-sourceSha256": "75caa8e0df241038640aa02bd2472e0757afed41b48397c840791584d1d0d20e"
+  },
+  "danceCheckFigureDidNotFitUnnamedBody": "ダンサーの立ち位置から踊ることができなかったフィギュアがあります。",
+  "@danceCheckFigureDidNotFitUnnamedBody": {
+    "x-sourceSha256": "24228925e8a33f0916e72549000adc79bb42a23a6ec19658775184ed892db869"
+  },
+  "danceCheckAssumedUnnamedNote": "ダンスにプログレッションの位置が示されていないため、チェックでは位置を推定しました。",
+  "@danceCheckAssumedUnnamedNote": {
+    "x-sourceSha256": "858f9f12eef283bc496c148b81ee8e0eb557fc6e7262f840ca37ae979f72c660"
   }
 }

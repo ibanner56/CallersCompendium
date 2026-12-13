@@ -89,6 +89,7 @@ import 'src/data/show_custom_figures_scope.dart';
 import 'src/data/calling_card_settings_scope.dart';
 import 'src/data/show_glossary_scope.dart';
 import 'src/data/show_repertoire_scope.dart';
+import 'src/data/check_choreography_scope.dart';
 import 'src/data/event_rules_scope.dart';
 import 'src/data/weekends_and_series_scope.dart';
 import 'src/data/suggestions_scope.dart';
@@ -741,6 +742,12 @@ class _CompendiumAppState extends State<CompendiumApp>
   );
   final _showRepertoireNotifier = PreferenceNotifier<bool>(
     key: kShowRepertoireDashboardKey,
+    defaultValue: false,
+    decode: (Object? v) => v is bool ? v : false,
+    encode: (v) => v,
+  );
+  final _checkChoreographyNotifier = PreferenceNotifier<bool>(
+    key: kCheckChoreographyKey,
     defaultValue: false,
     decode: (Object? v) => v is bool ? v : false,
     encode: (v) => v,
@@ -1490,6 +1497,7 @@ class _CompendiumAppState extends State<CompendiumApp>
     _showGlossaryNotifier,
     _showCustomFiguresNotifier,
     _showRepertoireNotifier,
+    _checkChoreographyNotifier,
     _suggestionsEnabledNotifier,
     _eventRulesEnabledNotifier,
     _eventRulesCheckPerformSwapNotifier,
@@ -2622,6 +2630,7 @@ class _CompendiumAppState extends State<CompendiumApp>
     _showGlossaryNotifier.dispose();
     _showCustomFiguresNotifier.dispose();
     _showRepertoireNotifier.dispose();
+    _checkChoreographyNotifier.dispose();
     _suggestionsEnabledNotifier.dispose();
     _eventRulesEnabledNotifier.dispose();
     _eventRulesCheckPerformSwapNotifier.dispose();
@@ -3339,6 +3348,10 @@ class _CompendiumAppState extends State<CompendiumApp>
     ),
     (child) =>
         ShowRepertoireScope(notifier: _showRepertoireNotifier, child: child),
+    (child) => CheckChoreographyScope(
+      notifier: _checkChoreographyNotifier,
+      child: child,
+    ),
     (child) => SuggestionsEnabledScope(
       notifier: _suggestionsEnabledNotifier,
       child: child,
