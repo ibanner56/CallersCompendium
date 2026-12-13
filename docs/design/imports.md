@@ -4098,6 +4098,17 @@ ECD dance.
   other reading of the step: `cast to 2s` stays custom, `to change places`
   (a movement) and `to face partner's place` (a facing) leave the line
   unread, and `to the left three places` is still a side and a count.
+  Since #2875 (also ECD taxonomy v2), a whole line read as a `meanwhile` or
+  `sequence` whose last step ends everyone improper or proper, or in a set
+  shape (`1s cast down as 2s lead up, ending improper`), gives that
+  destination to the outermost group rather than the step
+  (`groupWideDestinations`); a place or a numbered place stays the step's,
+  and a `modifier` keeps it on its core. Only the line's very last step is
+  looked at, so a group inside a longer line keeps it on its step, and the
+  CSV import and the editor, which read clause by clause, give it to a
+  clause's own group. Comparing two dances moves it back onto the step
+  where that step's move takes it, so a line stored by an earlier build
+  matches the same line read now.
 - **Spiral** (#2874, ECD taxonomy v2). `spiral`, and `spiral`, `spiralling`
   or `spiraling` followed by `in` or `out`, is `ecd_spiral` with that
   `inOut`. A spin (`clockwise`, `ACW`) is its `direction`, an amount

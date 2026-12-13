@@ -1101,6 +1101,18 @@ found by search. Role words in it, such as larks or gents, follow each reader's
 dialect, as they do in a note. A group inside another group has a title field
 of its own. Leave the field empty for no name.
 
+In an English dance, a group can also say where the whole group ends, in
+**destination** under its title: everyone ending improper or proper, a line of
+four, a square, a diamond or Becket formation, a numbered place, the place of
+the dancers you name in **destination of**, or a place in your own words in
+**destination text**. It is shown after the group's whole line, as in
+`ones cast down while twos lead up, ending improper`, and is found by search. A
+figure inside the group keeps its own destination, which says where that
+figure ends. When the app reads an English line whose last figure ends with
+everyone improper or proper or in one of those shapes, such as "1s cast down as
+2s lead up, ending improper", the whole group takes it. Contra and square
+dances don't offer a group destination.
+
 ### Modifier figures
 
 Use **Group with next as modifier** when one figure describes the main action

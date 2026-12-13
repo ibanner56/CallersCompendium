@@ -2,6 +2,7 @@ import 'package:collection/collection.dart';
 
 import '../model/figure.dart';
 import '../taxonomy/cast_vocabulary.dart';
+import '../taxonomy/container_destination.dart';
 import 'flag_words.dart';
 import '../taxonomy/dance_vocabulary.dart'
     show displayDirectionPhrases, displayFacingPhrases;
@@ -294,6 +295,16 @@ class FigureRenderer {
       dialect,
       canonicalizeDiscouragedTerms: canonicalizeDiscouragedTerms,
     );
+    // So do they a container's destination (#2875), which a wording override
+    // replaces as it replaces the rest of the line.
+    String dest(String line) => _withContainerDestination(
+      line,
+      figure,
+      dialect,
+      verbose: verbose,
+      decimals: decimals,
+      forCanonical: false,
+    );
     if (override != null) return titled(override);
     if (figure.isMeanwhile) {
       final children = figure.subFigures;
@@ -314,26 +325,28 @@ class FigureRenderer {
             ),
           )
           .join(' while ');
-      return titled(sides);
+      return titled(dest(sides));
     }
     if (figure.isSequence) {
       final children = figure.subFigures;
       if (children.isEmpty) return titled(sequenceMove);
       return titled(
-        _sequenceLine(
-          children,
-          _withEcdStarReturn(children, [
-            for (final child in children)
-              _renderSummary(
-                child,
-                dialect,
-                verbose: verbose,
-                decimals: decimals,
-                canonicalizeDiscouragedTerms: canonicalizeDiscouragedTerms,
-              ),
-          ]),
-          dialect,
-          canonicalizeDiscouragedTerms: canonicalizeDiscouragedTerms,
+        dest(
+          _sequenceLine(
+            children,
+            _withEcdStarReturn(children, [
+              for (final child in children)
+                _renderSummary(
+                  child,
+                  dialect,
+                  verbose: verbose,
+                  decimals: decimals,
+                  canonicalizeDiscouragedTerms: canonicalizeDiscouragedTerms,
+                ),
+            ]),
+            dialect,
+            canonicalizeDiscouragedTerms: canonicalizeDiscouragedTerms,
+          ),
         ),
       );
     }
@@ -604,7 +617,14 @@ class FigureRenderer {
                 canonicalizeDiscouragedTerms: canonicalizeDiscouragedTerms,
               );
       });
-      return rendered.join(forCanonical ? ' $meanwhileMove ' : ' while ');
+      return _withContainerDestination(
+        rendered.join(forCanonical ? ' $meanwhileMove ' : ' while '),
+        figure,
+        dialect,
+        verbose: verbose,
+        decimals: decimals,
+        forCanonical: forCanonical,
+      );
     }
     if (!forCanonical) {
       final override = _renderWordingOverride(
@@ -632,14 +652,21 @@ class FigureRenderer {
             canonicalizeDiscouragedTerms: canonicalizeDiscouragedTerms,
           ),
       ];
-      return forCanonical
-          ? rendered.join(' $sequenceMove ')
-          : _sequenceLine(
-              children,
-              _withEcdStarReturn(children, rendered),
-              dialect,
-              canonicalizeDiscouragedTerms: canonicalizeDiscouragedTerms,
-            );
+      return _withContainerDestination(
+        forCanonical
+            ? rendered.join(' $sequenceMove ')
+            : _sequenceLine(
+                children,
+                _withEcdStarReturn(children, rendered),
+                dialect,
+                canonicalizeDiscouragedTerms: canonicalizeDiscouragedTerms,
+              ),
+        figure,
+        dialect,
+        verbose: verbose,
+        decimals: decimals,
+        forCanonical: forCanonical,
+      );
     }
     if (figure.isModifier) {
       final children = figure.subFigures;
@@ -682,12 +709,20 @@ class FigureRenderer {
                 canonicalizeDiscouragedTerms: canonicalizeDiscouragedTerms,
               );
       });
+      String dest(String line) => _withContainerDestination(
+        line,
+        figure,
+        dialect,
+        verbose: verbose,
+        decimals: decimals,
+        forCanonical: forCanonical,
+      );
       if (forCanonical) {
-        return [core, ...modifiers].join(' $modifierMove ');
+        return dest([core, ...modifiers].join(' $modifierMove '));
       }
       final renderedModifiers = modifiers.toList();
-      if (renderedModifiers.isEmpty) return core;
-      return '$core, ${_andList(renderedModifiers)}';
+      if (renderedModifiers.isEmpty) return dest(core);
+      return dest('$core, ${_andList(renderedModifiers)}');
     }
 
     final def = taxonomy.resolve(figure.move);
@@ -1275,12 +1310,20 @@ class FigureRenderer {
             canonicalizeDiscouragedTerms: canonicalizeDiscouragedTerms,
           );
     // As in [_renderSummary]: these branches skip [_render], so they add a
-    // container's title themselves.
+    // container's title and destination themselves.
     String titled(String line) => _withContainerTitle(
       line,
       figure,
       dialect,
       canonicalizeDiscouragedTerms: canonicalizeDiscouragedTerms,
+    );
+    String dest(String line) => _withContainerDestination(
+      line,
+      figure,
+      dialect,
+      verbose: verbose,
+      decimals: decimals,
+      forCanonical: false,
     );
     if (override != null) return titled(override);
     if (figure.isMeanwhile) {
@@ -1313,26 +1356,28 @@ class FigureRenderer {
             canonicalizeDiscouragedTerms: canonicalizeDiscouragedTerms,
           ),
       ];
-      return titled(rendered.join(' while '));
+      return titled(dest(rendered.join(' while ')));
     }
     if (figure.isSequence) {
       final children = figure.subFigures;
       if (children.isEmpty) return titled(sequenceMove);
       return titled(
-        _sequenceLine(
-          children,
-          [
-            for (final child in children)
-              _renderGerundive(
-                child,
-                dialect,
-                verbose: verbose,
-                decimals: decimals,
-                canonicalizeDiscouragedTerms: canonicalizeDiscouragedTerms,
-              ),
-          ],
-          dialect,
-          canonicalizeDiscouragedTerms: canonicalizeDiscouragedTerms,
+        dest(
+          _sequenceLine(
+            children,
+            [
+              for (final child in children)
+                _renderGerundive(
+                  child,
+                  dialect,
+                  verbose: verbose,
+                  decimals: decimals,
+                  canonicalizeDiscouragedTerms: canonicalizeDiscouragedTerms,
+                ),
+            ],
+            dialect,
+            canonicalizeDiscouragedTerms: canonicalizeDiscouragedTerms,
+          ),
         ),
       );
     }
@@ -1514,6 +1559,15 @@ class FigureRenderer {
       'pull_by_direction': 'pulling by',
       'see_saw': 'seesawing',
       'swat_the_flea': 'swatting the flea',
+      // English movements (ADR-006). `bend_line` and `siding` are named as
+      // gerunds already, so they read as named ("up a double and back,
+      // bending the line", not "bending the lining"); `set` and `clap`
+      // double their last consonant. The rest of ECD's names still take the
+      // general rule below.
+      'ecd_bend_line': 'bending the line',
+      'ecd_siding': 'siding',
+      'ecd_set': 'setting',
+      'ecd_clap': 'clapping',
     };
     final explicit = explicitGerundives[moveId];
     if (explicit != null) return explicit;
@@ -2219,6 +2273,47 @@ class FigureRenderer {
         ? renderFreeTextWithCanonicalDiscouragedTerms(title, dialect)
         : renderFreeText(title, dialect);
     return '$shown - $line';
+  }
+
+  /// [line], a container's whole line, followed by where the group ends, its
+  /// stated destination (ECD taxonomy v2, #2875): ", ending improper",
+  /// ", into a line of four", ", to first corners' place". The words are a
+  /// movement's ([ecdDestinationPhrase], ADR-006 §6.4), and canonical text
+  /// keeps them too, so the group's end is found by typing it. A container
+  /// with no destination, as every one stored before v2, reads exactly as
+  /// before, so no index row changes.
+  ///
+  /// Read whatever [taxonomy] this renderer has: the repository and export
+  /// render with `shippedTaxonomies.anyForm`, whose form is contra's
+  /// (`container_destination.dart`).
+  String _withContainerDestination(
+    String line,
+    Figure figure,
+    Dialect dialect, {
+    required bool verbose,
+    required bool decimals,
+    required bool forCanonical,
+  }) {
+    final destination = containerDestinationOf(figure);
+    if (destination == null) return line;
+    final params = figure.params;
+    final placeOfWords = destination == 'placeOf'
+        ? _renderValue(
+            ecdDestinationOfParam,
+            params[ecdDestinationOfParam],
+            containerDestinationSpecs[ecdDestinationOfParam],
+            dialect,
+            verbose,
+            decimals,
+            forCanonical,
+          )
+        : '';
+    final words = ecdDestinationPhrase(
+      destination,
+      params: params,
+      placeOfWords: placeOfWords,
+    );
+    return words.isEmpty ? line : '$line, $words';
   }
 
   String? _renderWordingOverride(
