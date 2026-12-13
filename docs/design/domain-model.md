@@ -205,7 +205,9 @@ decide what counts and override all four.
   read as one. When two dances' figures are compared
   (`figuresCanonicallyIdentical`, `diffFigures`), a top-level sequence counts
   as its steps, so grouping or naming figures alone never makes a dance a
-  "variation" (the maintainer's decision, made with container titles).
+  "variation" (the maintainer's decision, made with container titles). A
+  sequence with a destination (below) stands whole, since where the group
+  ends belongs to no one step.
 
   The editor saves a title through the same role-word canonicalization as a
   figure's note and a custom figure's text, and shows it back in the reader's
@@ -222,6 +224,26 @@ decide what counts and override all four.
   The editor's length limit measures a title after that rewrite, so Save
   never shortens what was typed. It is a name, not choreography, so the figure-diff
   key (`figureCanonicalKey`) leaves it out, as it does notes.
+- **Container destination** (ECD taxonomy v2, #2875): in an English dance a
+  container may say where the whole group ends, in its `params` beside its
+  title: `destination`, with `destinationOf` beside `placeOf` and
+  `destinationText` beside `custom` (`container_destination.dart`), ECD's
+  destination values without cast's `top` and `bottom`. Read it through
+  `containerDestinationOf`, which reads a value outside that list as none
+  and keeps it. Every render, `renderCanonical` included, adds ", " and the
+  destination's words after the group's whole line (a title still opens
+  it), so it is found by typing; a wording override
+  replaces it with the rest of the display line. A child keeps its own
+  destination. It is additive like the title: no container stored before
+  has one, so no index row changes, and an older build keeps one without
+  showing it. Unlike the title, it counts in `figureCanonicalKey`, and a
+  top-level sequence with one stands whole in `figuresCanonicallyIdentical`
+  rather than as its steps (the implementer's call). Only the editor of an
+  English dance offers it, and only the ECD line reader writes one (the
+  maintainer's rulings of 13 December 2026); every renderer reads a stored
+  one, whatever taxonomy it has, because the repository renders with
+  `shippedTaxonomies.anyForm`. Structured filters do not see it: they read
+  one row per leaf figure.
 - **Display convention** (#594): every human-facing render
   (`FigureRenderer.render`/`renderVerbose`/`renderSummary` — the dance detail
   table, Perform, plain-text export, and PDF export all use these) joins a

@@ -3527,6 +3527,26 @@ bumps](#dance-links-and-taxonomy-bumps)).
     older build rejects a stated `formation` as `unknown_param`. The
     maintainer chose to ship it now, with contra's change (2026-12-12), rather
     than hold it for the end of the gap assessment as #2809 first proposed.
+- v2, also (a container's destination, issue #2875, ADR-006 §5.6, §6.4):
+    where a whole `sequence`, `meanwhile` or `modifier` ends, in its
+    `params`: `destination` with `destinationOf` and `destinationText`
+    (`ecdContainerDestinationParams`; `container_destination.dart`), ECD's
+    values without cast's `top` and `bottom`. Containers are in no taxonomy,
+    so no `MoveDef` changes and the version number stays 2. Display and
+    canonical text add ", " and the destination's words after the group's
+    whole line ("ones cast down while twos lead up, ending improper");
+    variation detection keys on it, and a top-level sequence with one stands
+    whole rather than as its steps. The ECD line reader gives a `meanwhile`
+    or `sequence` the group-wide destination (`allImproper`, `allProper`, a
+    set shape) its last step ends with. The maintainer's rulings
+    (2026-12-13): only an English dance offers it (option A), the three
+    params, the display, canonical text, a child keeping its own
+    destination, and the line reader's rule for both containers. Keying it in
+    variation detection is the implementer's call. **Migration:** none. No
+    container stored before has one, so no index row changes. **Older
+    devices** keep a synced one in the container's params without showing or
+    indexing it, as they keep a title; once updated, that dance's search text
+    lacks it until something rebuilds the index, as for `ecd_spiral`.
 
 ### Square taxonomy versions
 

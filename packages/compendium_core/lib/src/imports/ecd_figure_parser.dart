@@ -37,7 +37,9 @@
 /// not each read, the line with its stops ignored; a `:` is not read.
 /// A line with `as` or `while` is a `meanwhile` of its sides (§5.6), up to
 /// [kMaxMeanwhileSides]; one that opens with `as` ends its first side at the
-/// first comma. A step is an optional
+/// first comma. A `sequence` or `meanwhile` whose last step ends everyone
+/// improper or proper, or in a set shape, takes that destination for the
+/// whole group (#2875, [_withGroupDestination]). A step is an optional
 /// subject (`1s`, `1st corners`, `partners`, `1s and 2s`, a role), words that
 /// come before the movement (`right hand`, `half`, `single file`), the
 /// movement, and words after it (`by the left`, `once and a half`, `back to
