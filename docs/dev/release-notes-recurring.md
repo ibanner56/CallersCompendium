@@ -30,8 +30,9 @@ list — or collect it under a terse "Internal" footer. Group the rest as:
 - **Data / Migrations** — ANY schema change gets called out explicitly, with a
  one-line "what happens to your existing data on upgrade" (it should be
  automatic + lossless; say so). This section is mandatory whenever
- kCompendiumSchemaVersion or contraTaxonomyVersion moved, or a new one-time
- repair marker appeared (`check_changelog_promoted.py` enforces all three; see
+ kCompendiumSchemaVersion, contraTaxonomyVersion or danceLinkVersion moved,
+ or a new one-time repair marker appeared (`check_changelog_promoted.py`
+ enforces all four; see
  [releasing.md](releasing.md#cutting-a-release), step 2).
 - **Known issues** — carried-forward + newly discovered limitations.
 
