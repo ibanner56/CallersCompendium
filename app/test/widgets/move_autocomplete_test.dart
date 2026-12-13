@@ -22,6 +22,7 @@ Future<void> _pump(
   bool includeModifier = false,
   bool includeAliases = true,
   Taxonomy? taxonomy,
+  DanceForm? borrowingFor,
 }) async {
   await tester.pumpWidget(
     MaterialApp(
@@ -39,6 +40,7 @@ Future<void> _pump(
           compoundOptions: compoundOptions,
           includeModifier: includeModifier,
           includeAliases: includeAliases,
+          borrowingFor: borrowingFor,
         ),
       ),
     ),
@@ -152,6 +154,196 @@ void main() {
         }
       },
     );
+  });
+
+  group('figures borrowed from another form (ADR-010 §4.3)', () {
+    Finder box() => find.byKey(const ValueKey('move-input'));
+    Finder option(String id) => find.byKey(ValueKey('move-option-$id'));
+
+    /// The ids offered, in order.
+    List<String> offered(WidgetTester tester) => [
+      for (final tile in tester.widgetList<ListTile>(find.byType(ListTile)))
+        if (tile.key case ValueKey<String>(
+          :final value,
+        ) when value.startsWith('move-option-'))
+          value.substring('move-option-'.length),
+    ];
+
+    Future<void> pumpDance(
+      WidgetTester tester,
+      DanceForm form, {
+      ValueChanged<MoveOption>? onSelected,
+      List<MoveOption> compoundOptions = const [],
+      bool borrowing = true,
+    }) => _pump(
+      tester,
+      taxonomy: shippedTaxonomies.forForm(form),
+      borrowingFor: borrowing ? form : null,
+      onSelected: onSelected,
+      compoundOptions: compoundOptions,
+    );
+
+    testWidgets('"turn" in a contra dance lists contra\'s figures and no '
+        'English ones', (tester) async {
+      // Positive control: English turns that are borrowable in a contra
+      // dance, which only the rule keeps out.
+      expect(
+        shippedCounterparts.isLabelledBorrowing(
+          'ecd_turn_single',
+          DanceForm.contra,
+        ),
+        isTrue,
+      );
+      await pumpDance(tester, DanceForm.contra);
+      await tester.enterText(box(), 'turn');
+      await tester.pumpAndSettle();
+      final ids = offered(tester);
+      expect(ids, contains('two_hand_turn'));
+      expect(ids.where((id) => id.startsWith('ecd_')), isEmpty);
+    });
+
+    testWidgets('"siding" and "turn single" in a contra dance list '
+        'English\'s, labelled with the form', (tester) async {
+      await pumpDance(tester, DanceForm.contra);
+      await tester.enterText(box(), 'siding');
+      await tester.pumpAndSettle();
+      expect(offered(tester), ['ecd_siding']);
+      expect(find.text('siding · English (ECD)'), findsOneWidget);
+
+      await tester.enterText(box(), 'turn single');
+      await tester.pumpAndSettle();
+      expect(offered(tester).first, 'ecd_turn_single');
+      expect(find.text('turn single · English (ECD)'), findsOneWidget);
+    });
+
+    testWidgets('without borrowing, a contra dance offers no English '
+        'figure', (tester) async {
+      await pumpDance(tester, DanceForm.contra, borrowing: false);
+      await tester.enterText(box(), 'siding');
+      await tester.pumpAndSettle();
+      expect(offered(tester), isEmpty);
+    });
+
+    testWidgets('a shadowed figure is never offered', (tester) async {
+      // Named exactly, each would be offered were it not shadowed: contra's
+      // circle and mad robin stand for ECD's in a contra dance.
+      for (final (id, name) in [
+        ('ecd_circle', 'circle'),
+        ('ecd_mad_robin', 'mad robin'),
+      ]) {
+        expect(
+          shippedCounterparts.isShadowed(id, DanceForm.contra),
+          isTrue,
+          reason: id,
+        );
+        await pumpDance(tester, DanceForm.contra);
+        await tester.enterText(box(), name);
+        await tester.pumpAndSettle();
+        expect(offered(tester), isNotEmpty, reason: name);
+        expect(option(id), findsNothing, reason: name);
+      }
+    });
+
+    testWidgets('an English dance offers a contra figure when nothing '
+        'English matches', (tester) async {
+      await pumpDance(tester, DanceForm.ecd);
+      await tester.enterText(box(), 'give and take');
+      await tester.pumpAndSettle();
+      expect(offered(tester), ['give_and_take']);
+      expect(find.text('give & take · Contra'), findsOneWidget);
+    });
+
+    testWidgets('one named exactly follows every figure of the dance\'s '
+        'own, and Enter takes the dance\'s own', (tester) async {
+      final picked = <MoveOption>[];
+      await pumpDance(tester, DanceForm.contra, onSelected: picked.add);
+      await tester.enterText(box(), 'cross');
+      await tester.pumpAndSettle();
+      final ids = offered(tester);
+      expect(ids.last, 'ecd_cross');
+      expect(ids.first, 'cross_trails');
+      await tester.testTextInput.receiveAction(TextInputAction.done);
+      await tester.pumpAndSettle();
+      expect(picked.last.id, 'cross_trails');
+    });
+
+    testWidgets('Enter takes the borrowed figure when it is all there is', (
+      tester,
+    ) async {
+      final picked = <MoveOption>[];
+      await pumpDance(tester, DanceForm.contra, onSelected: picked.add);
+      await tester.enterText(box(), 'siding');
+      await tester.pumpAndSettle();
+      await tester.testTextInput.receiveAction(TextInputAction.done);
+      await tester.pumpAndSettle();
+      expect(picked.last.id, 'ecd_siding');
+    });
+
+    testWidgets('a user\'s own figure that matches keeps other forms\' out, '
+        'unless one is named exactly', (tester) async {
+      const mine = MoveOption(
+        id: 'u1',
+        displayName: 'siding swirl',
+        kind: MoveOptionKind.userFigure,
+      );
+      await pumpDance(tester, DanceForm.contra, compoundOptions: [mine]);
+      await tester.enterText(box(), 'sidin');
+      await tester.pumpAndSettle();
+      expect(offered(tester), ['userFigure:u1']);
+
+      await tester.enterText(box(), 'siding');
+      await tester.pumpAndSettle();
+      expect(offered(tester), ['userFigure:u1', 'ecd_siding']);
+    });
+
+    testWidgets('square calls are never offered', (tester) async {
+      // "sq_" is in no contra figure's name, ID or keywords, so every
+      // borrowable figure it finds would be offered: every square call's ID
+      // holds it, and none is offered.
+      await pumpDance(tester, DanceForm.contra);
+      await tester.enterText(box(), 'sq_');
+      await tester.pumpAndSettle();
+      expect(offered(tester).where((id) => id.startsWith('sq_')), isEmpty);
+    });
+
+    testWidgets('leaving the box on a borrowed figure\'s exact name '
+        'chooses it', (tester) async {
+      final picked = <MoveOption>[];
+      var current = '';
+      await tester.pumpWidget(
+        MaterialApp(
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: Scaffold(
+            body: StatefulBuilder(
+              builder: (context, setState) => Column(
+                children: [
+                  MoveAutocomplete(
+                    taxonomy: shippedTaxonomies.forForm(DanceForm.contra),
+                    borrowingFor: DanceForm.contra,
+                    initialText: current,
+                    fieldKey: 'move',
+                    commitOnBlur: true,
+                    onSelected: (o) {
+                      picked.add(o);
+                      // As a row shows its move: by name, without the label.
+                      setState(() => current = 'siding');
+                    },
+                  ),
+                  const TextField(key: ValueKey('elsewhere')),
+                ],
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.enterText(box(), 'Siding ');
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const ValueKey('elsewhere')));
+      await tester.pumpAndSettle();
+      expect([for (final o in picked) o.id], ['ecd_siding']);
+      expect(tester.widget<TextField>(box()).controller!.text, 'siding');
+    });
   });
 
   testWidgets('matches and displays a dialect move substitution', (

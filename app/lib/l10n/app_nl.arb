@@ -9566,6 +9566,14 @@
   "@validationOtherFormFigures": {
     "x-sourceSha256": "c9ecc275ac684f779261f8efede22076a2dd84f87b5d8b0f4ec812630fbc8e77"
   },
+  "validationOtherFormFiguresSquareCalls": "Dit is een {danceForm}-dans, maar {count, plural, =1{1 figuur is een squaredans-call} other{{count} figuren zijn squaredans-calls}}. Ze blijven zoals ze zijn.",
+  "@validationOtherFormFiguresSquareCalls": {
+    "x-sourceSha256": "9d48e4162ce08ca5c42d62bb27870d3a4f1b8be3b193068cfcb160fdaccf4971"
+  },
+  "validationOtherFormFiguresShadowed": "Dit is een {danceForm}-dans, maar {count, plural, =1{1 figuur komt} other{{count} figuren komen}} uit {figureForm}, en {danceForm} heeft voor elk een eigen figuur. Ze blijven zoals ze zijn.",
+  "@validationOtherFormFiguresShadowed": {
+    "x-sourceSha256": "f3c2da376d078322e08f40e947fe1cc6bc0fe8c462e864b14804246977b87639"
+  },
   "validationFigureCrossesPhrase": "Figuur {position} loopt door tot voorbij het einde van {label}. In een squaredans horen de calls van elke frase die precies te vullen.",
   "@validationFigureCrossesPhrase": {
     "x-sourceSha256": "30e0b45cbe0c7888f4176602ea75398eb936512e6ddb481cd4f98626fc9d1ba7"

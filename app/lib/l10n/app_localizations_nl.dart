@@ -9882,6 +9882,32 @@ class AppLocalizationsNl extends AppLocalizations {
   }
 
   @override
+  String validationOtherFormFiguresSquareCalls(int count, String danceForm) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count figuren zijn squaredans-calls',
+      one: '1 figuur is een squaredans-call',
+    );
+    return 'Dit is een $danceForm-dans, maar $_temp0. Ze blijven zoals ze zijn.';
+  }
+
+  @override
+  String validationOtherFormFiguresShadowed(
+    int count,
+    String danceForm,
+    String figureForm,
+  ) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count figuren komen',
+      one: '1 figuur komt',
+    );
+    return 'Dit is een $danceForm-dans, maar $_temp0 uit $figureForm, en $danceForm heeft voor elk een eigen figuur. Ze blijven zoals ze zijn.';
+  }
+
+  @override
   String validationFigureCrossesPhrase(int position, String label) {
     return 'Figuur $position loopt door tot voorbij het einde van $label. In een squaredans horen de calls van elke frase die precies te vullen.';
   }

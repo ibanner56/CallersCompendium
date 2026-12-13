@@ -16,7 +16,8 @@
   yet ruled on. §12.2 S1 is revised for figures borrowed
   between contra and English dances by
   [ADR-010](010-figures-borrowed-across-dance-forms.md), accepted
-  11 December 2026, and not yet implemented.
+  11 December 2026, and implemented in steps (ADR-010 §9); its figure
+  picker landed 13 December 2026.
 - **Roadmap item**: "ECD and Squares support" (Later milestones in
   [ROADMAP.md](../ROADMAP.md))
 - **Deciders**: Maintainers, with community review
@@ -1902,9 +1903,16 @@ an all-English evening.
   contra dialect has today (§9.1, point 1).
 
   *Revised by [ADR-010](010-figures-borrowed-across-dance-forms.md)
-  (accepted 11 December 2026, not yet implemented): contra and English
+  (accepted 11 December 2026): contra and English
   dances may borrow each other's figures where the dance's own form has
   nothing standing for them (ADR-010 §3).*
+
+  *Note (13 December 2026): "the figure editor offers only the figures of
+  the dance's own form" is superseded for contra and English dances by
+  [ADR-010 §4.3](010-figures-borrowed-across-dance-forms.md#43-the-figure-picker):
+  the picker also offers the other form's figures that the dance's own form
+  has nothing standing for, after its own and labelled with their form. A
+  square dance's picker still offers only square calls.*
 - **S2. A new dance's form** comes from a setting: "Make this a user
   setting with each dance form as an option along with "last used"". The
   recommendation was the last form used on the device, with no setting.

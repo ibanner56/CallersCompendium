@@ -23,6 +23,7 @@ class MoveOption {
     required this.displayName,
     this.kind = MoveOptionKind.move,
     this.searchTerms = const [],
+    this.borrowed = false,
   });
 
   final String id;
@@ -35,6 +36,11 @@ class MoveOption {
 
   /// Other words that find one of the user's own figures: its keywords.
   final List<String> searchTerms;
+
+  /// Whether this is another form's figure, offered for borrowing into a
+  /// dance ([MoveAutocomplete.borrowingFor]): listed after every option of
+  /// the dance's own, and labelled with its form.
+  final bool borrowed;
 }
 
 /// A keyboard-first type-ahead move picker over a [Taxonomy]'s moves (and,
@@ -65,9 +71,23 @@ class MoveAutocomplete extends StatefulWidget {
     this.hintText = 'e.g. swing',
     this.labelText = 'Move',
     this.autofocus = false,
+    this.borrowingFor,
   });
 
   final Taxonomy taxonomy;
+
+  /// The form of the dance a figure is picked for, when the picker offers
+  /// other forms' figures for borrowing into it (ADR-010 §4.3); null (the
+  /// default) offers only [taxonomy]'s, as search, the By phrase panel and
+  /// the perform swap sheet do.
+  ///
+  /// For a form in [borrowingForms], the other borrowing forms' figures
+  /// that the dance's own form has no counterpart for
+  /// ([FigureCounterparts.isShadowed]) follow every option of the dance's
+  /// own, each labelled with its form: one whose name is exactly the text
+  /// typed, or any that matches when nothing of the dance's own does,
+  /// shipped or the user's own. Square calls are never offered (§4.8).
+  final DanceForm? borrowingFor;
 
   /// Active dialect. When non-null (and non-canonical), option labels and the
   /// resting field text render via the dialect's move substitutions and typing
@@ -307,17 +327,30 @@ class _MoveAutocompleteState extends State<MoveAutocomplete> {
   /// shorthand ([MoveAutocomplete.submitsAsText]), none, so Enter sends it to
   /// [MoveAutocomplete.onCustomSubmitted]; else every option it finds, in
   /// their usual order.
+  ///
+  /// Another form's figure ([MoveOption.borrowed]) never moves ahead of the
+  /// dance's own, even named exactly (ADR-010 §4.3): it moves to the front
+  /// of the borrowed ones, and so is first only when nothing of the dance's
+  /// own is offered. One named exactly is kept within the cap.
   List<MoveOption> _optionsFor(String query) {
     final q = _labelKey(query);
     final options = _matchingOptions(q);
+    var firstBorrowed = options.indexWhere((o) => o.borrowed);
+    if (firstBorrowed == -1) firstBorrowed = options.length;
     final exact = options.indexWhere((o) => _namesExactly(o, q));
     if (exact > 0) {
-      options.insert(0, options.removeAt(exact));
+      final front = exact < firstBorrowed ? 0 : firstBorrowed;
+      options.insert(front, options.removeAt(exact));
     } else if (exact == -1 && (widget.submitsAsText?.call(q) ?? false)) {
       return const [];
     }
-    return options.take(8).toList();
+    if (exact >= firstBorrowed && firstBorrowed >= _maxOptions) {
+      return [...options.take(_maxOptions - 1), options[firstBorrowed]];
+    }
+    return options.take(_maxOptions).toList();
   }
+
+  static const _maxOptions = 8;
 
   /// Every option [query] finds, in the order they are offered.
   List<MoveOption> _matchingOptions(String query) {
@@ -431,16 +464,108 @@ class _MoveAutocompleteState extends State<MoveAutocomplete> {
         }
       }
     }
+    if (_borrowedTaxonomy case final borrowed?) {
+      options.addAll(
+        _borrowedOptions(q, borrowed, dialect, matches, ownMatched: options),
+      );
+    }
     return options;
   }
 
-  /// Whether the move or alias [id] is offered: in a taxonomy that lays a
-  /// form's own figures over the base's (an ECD dance's), only that form's
-  /// own, so the editor offers only the figures of the dance's form
-  /// (ADR-006 §12.2, S1). A base move the dance already holds still shows,
-  /// and saves, as it is; it just is not offered for a new figure. The
-  /// custom figure, a base move every form uses, is always offered where
-  /// [MoveAutocomplete.includeCustomMove] asks for it.
+  /// The taxonomy other forms' figures are offered from and named with
+  /// ([FigureCounterparts.figureTaxonomy]), or null when the picker offers
+  /// none ([MoveAutocomplete.borrowingFor]).
+  Taxonomy? get _borrowedTaxonomy => switch (widget.borrowingFor) {
+    final form? when borrowingForms.contains(form) =>
+      shippedCounterparts.figureTaxonomy(form),
+    _ => null,
+  };
+
+  /// Other forms' figures offered for [q] in a dance of
+  /// [MoveAutocomplete.borrowingFor] (ADR-010 §4.3): of [_borrowableIds],
+  /// each whose name is exactly [q], or, when none of [ownMatched] is a
+  /// figure of the dance's own (shipped or the user's own; the structural
+  /// options and the custom figure do not count), each [matches] finds.
+  List<MoveOption> _borrowedOptions(
+    String q,
+    Taxonomy borrowed,
+    Dialect dialect,
+    bool Function(String, String, String, List<String>) matches, {
+    required List<MoveOption> ownMatched,
+  }) {
+    final nothingOwn = !ownMatched.any(
+      (o) => o.isUsers || (o.kind == MoveOptionKind.move && o.id != customMove),
+    );
+    final renderer = FigureRenderer(borrowed);
+    final found = <MoveOption>[];
+    for (final id in _borrowableIds(widget.borrowingFor!)) {
+      final definition = borrowed.moves[id];
+      final alias = borrowed.aliases[id];
+      final name = definition?.displayName ?? alias?.displayName;
+      if (name == null) continue;
+      final shown = renderer.displayMoveName(id, dialect);
+      final named = _labelKey(name) == q || _labelKey(shown) == q;
+      final keywords =
+          definition?.searchKeywords ?? alias?.searchKeywords ?? const [];
+      if (!named && !(nothingOwn && matches(id, name, shown, keywords))) {
+        continue;
+      }
+      found.add(
+        MoveOption(
+          id: id,
+          displayName: moveLabelWithForm(
+            context,
+            widget.taxonomy,
+            id,
+            shown,
+            always: true,
+          ),
+          borrowed: true,
+        ),
+      );
+    }
+    return found;
+  }
+
+  static final _borrowable = <DanceForm, List<String>>{};
+
+  /// The figures a dance of [danceForm] may be offered from other forms, in
+  /// [FigureCounterparts.figureTaxonomy]'s order: each move, or alias listed
+  /// as a move, whose home form is another of [borrowingForms] and which the
+  /// dance's own form has no counterpart for. Contra's stand still and the
+  /// custom figure are never borrowed; square calls are not offered
+  /// (ADR-010 §4.8). Worked out once per form: the shipped taxonomies do not
+  /// change while the app runs.
+  static List<String> _borrowableIds(DanceForm danceForm) =>
+      _borrowable.putIfAbsent(danceForm, () {
+        final own = ownFigureForm(danceForm);
+        final taxonomy = shippedCounterparts.figureTaxonomy(danceForm);
+        bool offered(String id) {
+          final home = shippedTaxonomies.formOfMoveId(id);
+          return home != own &&
+              borrowingForms.contains(home) &&
+              id != standStillMove &&
+              id != customMove &&
+              !shippedCounterparts.isShadowed(id, danceForm);
+        }
+
+        return List.unmodifiable([
+          for (final m in taxonomy.moves.values)
+            if (offered(m.id)) m.id,
+          for (final a in taxonomy.aliases.values)
+            if (a.listedAsMove && offered(a.id)) a.id,
+        ]);
+      });
+
+  /// Whether the move or alias [id] is offered among [MoveAutocomplete.taxonomy]'s
+  /// own options: in a taxonomy that lays a form's own figures over the
+  /// base's (an ECD dance's), only that form's own (ADR-006 §12.2, S1).
+  /// Another form's figures reach a dance only as borrowed options
+  /// ([MoveAutocomplete.borrowingFor], ADR-010 §4.3), listed after these
+  /// and labelled with their form; without it, a base move the dance already
+  /// holds still shows, and saves, as it is, but is not offered for a new
+  /// figure. The custom figure, a base move every form uses, is always
+  /// offered where [MoveAutocomplete.includeCustomMove] asks for it.
   ///
   /// A taxonomy of the base form that lays every form together (search
   /// over all dances) offers everything: [_withOtherFormLabel] tells moves
@@ -462,14 +587,18 @@ class _MoveAutocompleteState extends State<MoveAutocomplete> {
     ownFormNames: ownFormNames,
   );
 
+  static String? _nameIn(Taxonomy taxonomy, String id) =>
+      taxonomy.moves[id]?.displayName ?? taxonomy.aliases[id]?.displayName;
+
   /// Whether [option] is named [q]: its label, or for a move or alias, its
-  /// own name or its id with spaces.
+  /// own name or its id with spaces. A borrowed option's label carries its
+  /// form, so its own name is what names it.
   bool _namesExactly(MoveOption option, String q) {
     if (_labelKey(option.displayName) == q) return true;
     if (option.kind != MoveOptionKind.move) return false;
-    final name =
-        widget.taxonomy.moves[option.id]?.displayName ??
-        widget.taxonomy.aliases[option.id]?.displayName;
+    final name = option.borrowed
+        ? _nameIn(_borrowedTaxonomy!, option.id)
+        : _nameIn(widget.taxonomy, option.id);
     return (name != null && _labelKey(name) == q) ||
         option.id.replaceAll('_', ' ') == q;
   }
@@ -580,15 +709,23 @@ Set<String> ownFormMoveNames(Taxonomy taxonomy) => {
 /// again (a "Has figure" row, a By phrase chip), so the two read alike.
 /// [ownFormNames] is [ownFormMoveNames] of [taxonomy], passed when a caller
 /// labels many moves at once.
+///
+/// With [always], any move of another form than [taxonomy]'s is labelled,
+/// named like one of its own or not: the move picker's figures borrowed from
+/// another form ("siding · English (ECD)" in a contra dance, ADR-010 §4.3).
 String moveLabelWithForm(
   BuildContext context,
   Taxonomy taxonomy,
   String id,
   String label, {
   Set<String>? ownFormNames,
+  bool always = false,
 }) {
   final form = shippedTaxonomies.formOfMoveId(id);
   if (form == taxonomy.form) return label;
+  if (always) {
+    return '$label · ${danceFormLabel(AppLocalizations.of(context), form)}';
+  }
   final name =
       taxonomy.moves[id]?.displayName ?? taxonomy.aliases[id]?.displayName;
   if (name == null ||
