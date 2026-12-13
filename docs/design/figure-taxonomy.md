@@ -11,12 +11,12 @@ community usage (aligned with The Caller's Box, e.g. "shoulder round" not
 > follow the anchor. Keep this index current when you add or retitle a
 > section.
 
-- [Structure](#structure) — 101 lines
+- [Structure](#structure) — 115 lines
 - [Parameter types](#parameter-types) — 28 lines
-- [Move list v1 (~47)](#move-list-v1-47) — 37 lines
-- [Implementation status (v0.1 engine, roadmap 2.4)](#implementation-status-v01-engine-roadmap-24) — 673 lines
+- [Move list v1 (~47)](#move-list-v1-47) — 38 lines
+- [Implementation status (v0.1 engine, roadmap 2.4)](#implementation-status-v01-engine-roadmap-24) — 683 lines
 - [Validation & rendering](#validation--rendering) — 88 lines
-- [Taxonomy version history](#taxonomy-version-history) — 1897 lines
+- [Taxonomy version history](#taxonomy-version-history) — 2672 lines
 - [Open questions (to resolve during implementation, with user input)](#open-questions-to-resolve-during-implementation-with-user-input) — 10 lines
 <!-- /section-index -->
 
@@ -3318,6 +3318,52 @@ If the amended change needs that pass to re-run, it needs a marker of its own.
       contra corners` (the v40 template has no `{fraction}` slot), read from
       the v40 code, not run on a v40 build. A full one carries no key and
       reads as before.
+  - **Also in v41: a hall walk's `face` ender** (issue #2911; it joined the
+    unreleased v41 rather than bumping again, CONTRIBUTING.md "Versioned
+    formats"). The Caller's Box writes a line that turns to face someone at
+    the end of a walk down or up the hall as a counted line of its own,
+    `(6) In a line of four, go up the hall` then `(2) Face neighbor`; 105 such
+    lines in 95 dances of the live catalogue (#2911's triage), which v40 kept
+    as custom figures.
+    - **The maintainer's decisions (2026-12-13, recorded on the issue):** one
+      `ender` value, **`face`**, on both `down_the_hall` and `up_the_hall`,
+      plus a dancer param for whom the line faces. Rejected: a fixed set of
+      enders (`faceNeighbor`, `facePartner`, …), which grows with every
+      wording and names the dancer in the ender; and a bare `face` with every
+      word in the note, which leaves whom unfilterable. A facing of one dancer
+      (`Face woman two`) folds too.
+    - **`faceWhom`** (`dancerSet`, default `unspecified`, the full dancer
+      domain plus the sentinel) is that dancer, as a courtesy turn's
+      `endFacing` is. Named `faceWhom` rather than `endFacing` because a
+      swing's `endFacing` holds a direction, and the hall already has a
+      `facing`, the way the line faces while it walks *(agent's call)*.
+    - **Stored only beside `face`.** `Taxonomy.dropUnstatedParams` drops an
+      unstated `faceWhom`, and any `faceWhom` while the ender is not `face`;
+      `applyParamChange` removes it when cleared, when set beside another
+      ender, and when the ender leaves `face`; the editor shows it only
+      beside `face` (`hidesDependentParam`). So no hall walk that does not end
+      facing someone stores a new key. Neither hall's default ender is `face`.
+    - **Canonical text is unchanged**: like every hall ender, `face` and
+      `faceWhom` are not in the `{who} {move} {facing}` template, so no
+      stored figure's FTS or dedupe text moves and no derived rebuild runs.
+      The display summary adds ` and turn to face <dancer>` in the dialect's
+      words (`up the hall and turn to face neighbor`), or ` and turn to face`
+      when no dancer is stated, where the importer keeps the source's words as
+      the note *(agent's call)*. ContraDB has no such ender, so like
+      `bendTheLine` the wording is our own.
+    - **Imports.** The Caller's Box cross-line merge folds a counted facing
+      line straight after a hall walk in the same phrase into it, summing the
+      beats; see `docs/design/imports.md`. ContraDB's ender chooser has no
+      facing value, so its imports never set one, and the repository has no
+      ContraDB export.
+    - **Elsewhere:** the rubric holds `face` (`compendium_rubric`
+      `HallEnder.face`, `UnsupportedParam`, with the shape enders). Re-check
+      does not fold across figures, so a dance imported before keeps its
+      two figures until it is imported again.
+    - **Older devices (v40)** do not know either: `validateFigure` reports
+      `invalid_param_value` for `ender: face` and `unknown_param` for
+      `faceWhom`, read from the v40 code, not run on a v40 build. A hall walk
+      with any other ender carries neither and reads as before.
 
 ### ECD taxonomy versions
 
