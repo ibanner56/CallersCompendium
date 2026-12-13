@@ -34,6 +34,10 @@ exits. On Linux the runner is also killed if the driver dies some other way
 (SIGKILL), though anything it started may then be left. On Windows only the
 runner's own process tree is ended, through ``taskkill``.
 
+The run that decides the step's result ends by naming its failing tests
+(``failing_tests.summarise``), in a bounded block that is also an annotation
+on the run; a run retried for a drop is not summarised, as no test failed in it.
+
 CI wraps this script in ``retry_transient.sh``, which reruns all of it after a
 failed download; each of those attempts can run the suite up to ``MAX_RUNS``
 times here.
@@ -52,6 +56,9 @@ import tempfile
 import time
 from dataclasses import dataclass, field
 from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import failing_tests  # noqa: E402
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 CORE_DIR = REPO_ROOT / "packages" / "compendium_core"
@@ -84,6 +91,9 @@ class Outcome:
     # for a file that did not load), with its error messages and whether it
     # is a file's load test (one outside every group).
     failures: dict[str, tuple[bool, list[str]]] = field(default_factory=dict)
+    # The lines that name the failing tests (tools/ci/failing_tests.py), for
+    # the run that decides the step's result; empty for a run that passed.
+    summary: list[str] = field(default_factory=list)
 
     def load_drops(self) -> list[str]:
         """The files that failed only by losing the VM service connection
@@ -108,35 +118,10 @@ def read_report(report: Path) -> tuple[bool, dict[str, tuple[bool, list[str]]]]:
     """Whether the JSON report has its final ``done`` event, and each test
     that failed or reported an error (a test can error after it passed), with
     whether it is a load test and its errors."""
-    names: dict[int, str] = {}
-    load_tests: set[int] = set()
-    errors: dict[int, list[str]] = {}
-    failed: list[int] = []
-    done = False
-    if not report.exists():
-        return False, {}
-    for line in report.read_text(encoding="utf-8", errors="replace").splitlines():
-        try:
-            event = json.loads(line)
-        except json.JSONDecodeError:
-            continue  # the last line can be half written while the run goes on
-        kind = event.get("type")
-        if kind == "testStart":
-            test = event["test"]
-            names[test["id"]] = test["name"]
-            if not test.get("groupIDs"):
-                load_tests.add(test["id"])
-        elif kind == "error":
-            errors.setdefault(event["testID"], []).append(event.get("error", ""))
-        elif kind == "testDone" and event.get("result") != "success":
-            failed.append(event["testID"])
-        elif kind == "done":
-            done = True
-    bad = [*failed, *(i for i in errors if i not in failed)]
-    failures = {
-        names.get(i, f"test {i}"): (i in load_tests, errors.get(i, [])) for i in bad
+    read = failing_tests.read_report(report)
+    return read.done, {
+        failure.name: (failure.is_load, failure.errors) for failure in read.failures
     }
-    return done, failures
 
 
 def _stop(process: subprocess.Popen) -> None:
@@ -206,11 +191,17 @@ def run_once(
             os.killpg(process.pid, signal.SIGKILL)
         except OSError:
             pass
-    done, failures = read_report(report)
+    read = failing_tests.read_report(report)
     returncode = process.returncode
     if stopped and returncode == 0:
         returncode = 1
-    return Outcome(returncode=returncode, done=done, stopped=stopped, failures=failures)
+    return Outcome(
+        returncode=returncode,
+        done=read.done,
+        stopped=stopped,
+        failures={f.name: (f.is_load, f.errors) for f in read.failures},
+        summary=failing_tests.summarise(read, returncode, core_dir),
+    )
 
 
 def _watch(
@@ -279,6 +270,7 @@ def run(
             )
             drops = outcome.load_drops()
             if not drops:
+                failing_tests.emit(outcome.summary)
                 return outcome.returncode
             if attempt == MAX_RUNS:
                 break
@@ -295,6 +287,7 @@ def run(
             "runs, so the step fails. Last run's drops: " + ", ".join(drops),
             flush=True,
         )
+        failing_tests.emit(outcome.summary)
         return outcome.returncode or 1
 
 
