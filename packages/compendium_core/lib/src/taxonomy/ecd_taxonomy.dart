@@ -19,8 +19,9 @@ import 'taxonomy.dart';
 /// turns, and a turn single toward or away from the partner, three
 /// movements contra already had, each twinned with contra's: turn as a
 /// couple (#2964), California twirl (#2965) and courtesy turn (#2966), a
-/// shoulder round that names its shoulder once (#2945), and a slow circular
-/// hey with no count that reads "a slow circular hey".
+/// shoulder round that names its shoulder once (#2945), a forward and back
+/// on the right or left diagonal (#2968), and a slow circular hey with no
+/// count that reads "a slow circular hey".
 const int ecdTaxonomyVersion = 2;
 
 /// `ecd_set.bothSides` (ECD taxonomy v2, #2850): whether a set goes to its
@@ -35,8 +36,8 @@ const String ecdSetBothSidesParam = 'bothSides';
 const String _p = 'ecd_';
 
 /// The selectors an ECD `who` or `whom` may name (ADR-006 §6.2), in that
-/// list's order, then the single-dancer tokens, then
-/// [ParamVocab.unspecified].
+/// list's order, then the single-dancer tokens, the fifth couple's
+/// ([ecdFifthCoupleDancers]) last among them, then [ParamVocab.unspecified].
 ///
 /// Gendered role terms are never a selector: storage is role-neutral
 /// (`role1s`/`role2s`), and the dialect names the roles (§4, §9.1 point 7).
@@ -90,8 +91,17 @@ const List<String> ecdSelectors = [
   'leftFile',
   'rightFile',
   ...ParamVocab.singleDancers,
+  ...ecdFifthCoupleDancers,
   ParamVocab.unspecified,
 ];
+
+/// The fifth couple's two dancers (ECD taxonomy v2, at the maintainer's
+/// request): an English set can run to five couples (`fives`), and a figure
+/// can name any one of its dancers (ADR-006 §6.2). Keeping them ECD's alone is
+/// the author's call: contra's [ParamVocab.singleDancers] still stop at the
+/// fourth couple, since nobody has asked for a fifth there, and adding them
+/// would change contra's taxonomy too.
+const List<String> ecdFifthCoupleDancers = ['fivesRole1', 'fivesRole2'];
 
 /// `ecd_balance.formation` (ECD taxonomy v2, #2809): the shape the dancers
 /// balance in. The set shapes the maintainer ruled on for ECD destinations
@@ -1135,12 +1145,23 @@ final Taxonomy ecdTaxonomy = Taxonomy(
       displayName: 'forward and back',
       params: {
         'who': _who,
-        // Forward is the editor's suggestion, as a double is.
+        // Forward is the editor's suggestion, as a double is. A right or
+        // left diagonal (ECD taxonomy v2, #2968) is the shared direction
+        // vocabulary's `rightDiagonal`/`leftDiagonal`, added to this
+        // `choice` (not a `direction` kind, which would word `up` as
+        // "facing up"); the display words them ([ecdTemplateFor]).
         'where': const ParamSpec(
           ParamKind.choice,
           defaultValue: _u,
           entryDefault: 'forward',
-          choices: ['up', 'down', 'forward', _u],
+          choices: [
+            'up',
+            'down',
+            'forward',
+            'rightDiagonal',
+            'leftDiagonal',
+            _u,
+          ],
         ),
         'formation': _where([
           'linesOfThree',
