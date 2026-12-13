@@ -1363,9 +1363,9 @@ when you later change one of the figure's settings, as a count you typed
 does. One **Undo** takes back the Type and the counts together. Changing the
 dance straight back to **Contra** gives each converted figure whose count,
 settings and figure in its row you haven't changed since its contra count
-again, so changing back and forth doesn't convert it twice; editing its note
-doesn't count as a change. Going back by way of another Type gives no count
-back.
+again, so changing back and forth doesn't convert it twice. Editing its note
+doesn't count as a change, nor does a Meter or phrase change that kept its
+bars. Going back by way of another Type gives no count back.
 
 #### When you change the phrases
 
