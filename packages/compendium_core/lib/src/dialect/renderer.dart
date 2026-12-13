@@ -55,13 +55,14 @@ final RegExp _camelBoundary = RegExp(
   r'(?<=[a-z])(?=[A-Z])|(?<=[A-Z])(?=[A-Z][a-z])',
 );
 
-/// Shape of the single-dancer identity tokens ([ParamVocab.singleDancers]) —
-/// one couple (`ones`/`twos`/`threes`/`fours`) × one role. Unlike
+/// Shape of the single-dancer identity tokens ([ParamVocab.singleDancers],
+/// and ECD's [ecdFifthCoupleDancers]) — one couple (`ones` … `fives`) × one
+/// role. Unlike
 /// [roleTokens] these are COMPOUND, so a whole-token membership test never
 /// matches them and the embedded role would never be substituted (issue
 /// #832).
 final RegExp _singleDancerShape = RegExp(
-  r'^(ones|twos|threes|fours)(Role[12])$',
+  r'^(ones|twos|threes|fours|fives)(Role[12])$',
 );
 
 /// The ordinal each [_singleDancerShape] couple reads as.
@@ -70,6 +71,7 @@ const Map<String, String> _singleDancerOrdinals = {
   'twos': 'second',
   'threes': 'third',
   'fours': 'fourth',
+  'fives': 'fifth',
 };
 
 /// A display template's computed slots and literal sentence structure.
@@ -2180,6 +2182,11 @@ class FigureRenderer {
     if (moveId == 'zig_zag' && params['places'] == halfPlaceValue) {
       return null;
     }
+    // A loop, a cast of 0 places (v41), comes back to its own place, which a
+    // cast wording written for a cast that travels does not say: it would
+    // show "back" or "0 places". The default line, "role1s cast right", is
+    // shown instead (the agent's call, as for the veer above).
+    if (moveId == 'cast' && params['places'] == 0) return null;
     return legacy;
   }
 
@@ -2929,8 +2936,9 @@ class FigureRenderer {
   /// `null` for every other token, so callers can chain it ahead of their own
   /// fallback. Mirrors ContraDB's `chooser_dancer` "first/second
   /// gentlespoon/ladle" naming (`app/javascript/libfigure/chooser.js`
-  /// @13f38a5), extended to the third and fourth couples (v39). The ordinal
-  /// (ones→first, twos→second, threes→third, fours→fourth) is fixed
+  /// @13f38a5), extended to the third and fourth couples (v39) and, for ECD,
+  /// the fifth ([ecdFifthCoupleDancers], ECD v2). The ordinal (ones→first,
+  /// twos→second, threes→third, fours→fourth, fives→fifth) is fixed
   /// structural vocabulary; the role word is the active dialect's role term.
   ///
   /// DELIBERATELY IGNORES [Dialect.dancers]: this is the wording a token reads
@@ -2962,7 +2970,7 @@ class FigureRenderer {
 
   /// DISPLAY-ONLY: label for a single-dancer identity [value], via
   /// [_singleDancerTerm]. A value that does not match the
-  /// `(ones|twos|threes|fours)(Role1|Role2)` shape falls back to [_displayDancer] so unknown
+  /// `(ones|twos|threes|fours|fives)(Role1|Role2)` shape falls back to [_displayDancer] so unknown
   /// values are still surfaced, not blanked.
   String _singleDancerLabel(Object? value, Dialect dialect) {
     if (value is! String) return _displaySubject(value, dialect);
@@ -3006,7 +3014,11 @@ class FigureRenderer {
   /// that sets dancers apart in a rendered line (calling cards), never for
   /// parsing.
   Set<String> dancerTerms(Dialect dialect) => {
-    for (final token in [...roleTokens, ...ParamVocab.dancerSets])
+    for (final token in [
+      ...roleTokens,
+      ...ParamVocab.dancerSets,
+      ...ecdFifthCoupleDancers,
+    ])
       for (final term in [
         _displayDancer(token, dialect),
         _displayGroup(token, dialect),
@@ -4080,9 +4092,10 @@ class FigureRenderer {
     // An unstated direction reads "cast back"; a shoulder (`left`/`right`)
     // reads "cast back left"/"cast back right", even when it is the dancers'
     // role's usual one (the maintainer's ruling: unlike a chain's hand, it is
-    // never left unsaid); `up`/`down` read bare. The
-    // canonical render keeps expanding the flat template, so search and dedupe
-    // see the stored token ("cast right") rather than this wording.
+    // never left unsaid); `up`/`down` read bare. A cast of 0 places, a loop
+    // (v41), drops the "back": "larks cast left" (the maintainer, 2026-12-12).
+    // The canonical render keeps expanding the flat template, so search and
+    // dedupe see the stored token ("cast right") rather than this wording.
     'cast': (r, def, params, dialect, verbose, decimals) {
       final swho = r._subjectToken(
         params['who'],
@@ -4091,17 +4104,28 @@ class FigureRenderer {
       );
       final move = r._renderMoveName(def.id, def.displayName, params, dialect);
       final directionRaw = params['direction'];
+      final placesRaw = params['places'];
+      final whomRaw = params['whom'];
+      final hasWhom = !_isUnspecified(whomRaw) && whomRaw != null;
+      // The loop line is only the shape the parsers read back as one: a side,
+      // and no one to go around or place to go to. Any other cast of 0 places
+      // (only the editor makes one) shows its count, "cast up 0 places", so
+      // its display still reads back as itself (the agent's call).
+      final loop =
+          placesRaw == 0 &&
+          (directionRaw == 'left' || directionRaw == 'right') &&
+          !hasWhom &&
+          castDestinationPhrase(params['destination']).isEmpty;
       final direction = switch (directionRaw) {
         'up' || 'down' => directionRaw as String,
+        'left' || 'right' when loop => directionRaw as String,
         'left' || 'right' => 'back $directionRaw',
         // An unexpected value is surfaced after "back" rather than dropped.
         _ when _isUnspecified(directionRaw) || directionRaw == null => 'back',
         _ => 'back ${_displayScalar(directionRaw)}',
       };
-      final placesRaw = params['places'];
-      final places = placesRaw is int ? _formatPlaces(placesRaw) : '';
-      final whomRaw = params['whom'];
-      final around = (!_isUnspecified(whomRaw) && whomRaw != null)
+      final places = placesRaw is int && !loop ? _formatPlaces(placesRaw) : '';
+      final around = hasWhom
           ? 'around ${r._displaySubject(whomRaw, dialect)}'
           : '';
       final destination = castDestinationPhrase(params['destination']);

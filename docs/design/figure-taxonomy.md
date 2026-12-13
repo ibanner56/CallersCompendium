@@ -145,7 +145,7 @@ copy as a twin of the original.
 | handedness / shoulder | right, left | a param's `choices` may add values, such as `unspecified`, `mirror` (v41: `allemande.hand`, `pull_by.hand`, and the `shoulder` of `do_si_do`, `pass_through` and `shoulder_round`; ECD v2: `ecd_shoulder_round.shoulder`), `cloverleaf`, `towardPartner` or `awayFromPartner` (ECD `turn_single.shoulder`, the last two since ECD v2) |
 | spinDirection | clockwise, counterclockwise | a param's `choices` may add values, such as `unspecified`, or `mirror` (v41: `mad_robin.direction`) |
 | rotation | 0.25 … 2.5 in quarter steps | replaces ContraDB degrees (90–900) |
-| places | 1 … 10 int | ring/star travel; replaces ContraDB degrees; renders "N places". `circle.places` and `star.places` may also be `unspecified`, which renders nothing (v39). A spec may set a lower maximum (`ParamSpec.maxPlaces`): `zig_zag.places` is 1 … 5 and renders as extra zig and zag words, not "N places" (v41). A spec may also take half a place (`ParamSpec.halfPlace`), the number 0.5: only `zig_zag.places`, a veer (v41, #2919) |
+| places | 1 … 10 int | ring/star travel; replaces ContraDB degrees; renders "N places". `circle.places` and `star.places` may also be `unspecified`, which renders nothing (v39). A spec may set a lower maximum (`ParamSpec.maxPlaces`): `zig_zag.places` is 1 … 5 and renders as extra zig and zag words, not "N places" (v41). A spec may also take half a place (`ParamSpec.halfPlace`), the number 0.5: only `zig_zag.places`, a veer (v41, #2919). A spec may also take 0 (`ParamSpec.zeroPlace`): only `cast.places`, a loop (v41, survey batch F) |
 | number | 0 … 99 int | a plain count; renders the digits alone, no unit word. Figures of your own, and `starburst.travel` (v39), the one built-in slot of this kind |
 | fraction | 1/4, 1/2, 3/4, full, other | figure 8, poussette; `other` states its amount in the move's `amount` param (v39) |
 | beats | 0–64 int | 0 allowed for formation labels |
@@ -2334,7 +2334,9 @@ If the amended change needs that pass to re-run, it needs a marker of its own.
       the left.
     - The display reads an unstated direction as "cast back", a shoulder as
       "cast back left/right", and up/down bare. The canonical (search and
-      dedupe) line keeps the stored token: `role2s cast right`.
+      dedupe) line keeps the stored token: `role2s cast right`. *(Later,
+      v41: a cast of 0 places, a loop, shows its shoulder bare, "role1s
+      cast right"; see the v41 entry.)*
     - "Cast off" is `down` with `places` 1 unless the line states a number:
       the glossary's "ones peel down the outside into second place" is a cast
       down one place. Whether the cast is assisted is not a param; the
@@ -2869,6 +2871,53 @@ If the amended change needs that pass to re-run, it needs a marker of its own.
       so only along lines carry it. (Read from the current code's validator
       and v40's renderer, whose hey for three line has no direction slot; not
       run on a v40 build.)
+  - **`cast.places` takes 0, a loop** (survey batch F, T6 row 23, the same
+    v41). The Caller's Box writes `role1s loop right`, a cast that turns out
+    and comes back to the same place. In the custom-figure survey's corpus,
+    35 figures that imported as custom text read as loops now (39 dances
+    change; see `imports.md`).
+    - **The maintainer's decisions:** a loop is "`cast`, but updated to
+      accept 0 places. When places is zero, the text goes from "larks cast
+      back left" to just a plain "larks cast left". All loop lines with
+      recognized named dancers parse to this, but unrecognized groups remain
+      custom" (2026-12-12, on the survey's decisions sheet); loop left and
+      right are the cast's `direction`, and a loop around someone stays
+      custom (2026-12-12). A bare `cast left`/`cast right` (no "back", no
+      count) now reads as 0 places, so the display reads back as itself;
+      `cast back left` keeps places unstated (2026-12-13). No new taxonomy
+      version: v41 was unreleased.
+    - **Storage:** `cast.places` also takes the number `0`, set on the spec
+      by `ParamSpec.zeroPlace`; no other places param takes it.
+      `placesValues(spec)` lists it first.
+    - **Display:** "role1s cast right": no "back" and no count. The agent's
+      calls: only that shape drops them, the one the parsers read back as a
+      loop; any other cast of 0 places, which only the editor makes (no
+      side, up or down, around someone, to a place), shows its count ("ones
+      cast up 0 places"), which reads back. A dialect's cast wording does
+      not apply to a loop, which shows the default line, as for the veer
+      above. Canonical text keeps expanding the template ("role1s cast right
+      0 places").
+    - **Entry:** the figure editor's places field for a cast takes 0; so
+      does a compound's places argument bound only to a cast's places.
+      "Loop" is not a search keyword: a keyword is rewritten to the move's
+      name, so it would find every cast (the agent's call, as for give &
+      take's `take`).
+    - **Snippet keys:** `places` is in a cast's signature, so a loop has a
+      key of its own. A bare cast stored before this change (places
+      unstated) keeps its key; the same line imported again now reads as a
+      loop and no longer shares that key, or a walkthrough saved under it.
+    - **Elsewhere:** the rubric already defers a cast left or right; ECD's
+      `ecd_cast` takes no 0, and the ECD migration leaves a loop as it is
+      (its words read in ECD as a cast with no count, which would drop the
+      0). That makes a loop the one contra cast value ECD's does not share
+      (ADR-006 §9.4). The maintainer ruled on 13 December 2026 that ECD's
+      cast takes 0 as well; that change is tracked on #2967.
+    - **Older devices (v40)** know `cast` but not a count of 0:
+      `validateFigure` reports `invalid_param_value` for a loop, and v40 shows it
+      as "cast back right 0 places". (Read from the current code's validator
+      and v40's renderer; not run on a v40 build.)
+    - **Read-back and import:** `_loop` and `_cast` in `figure_parser.dart`;
+      see `imports.md`.
   - **`star_promenade.center` and `centerHand`** (#2789, the same v41):
     `star_promenade` gains `center` (dancerSet) and `centerHand`
     (handedness), both defaulting to `unspecified`, for who is in the center and
@@ -4308,6 +4357,24 @@ bumps](#dance-links-and-taxonomy-bumps)).
     - **Older devices (ECD v1)** show a synced one as an unknown move, its
       bare ID, as for `ecd_spiral`; v2's one-time rebuild re-indexes it once
       the device updates.
+- v2, also (the fifth couple's dancers, ADR-006 §6.2): `ecdSelectors`
+    gains `fivesRole1` and `fivesRole2` (`ecdFifthCoupleDancers`). The
+    maintainer asked for them on 2026-12-13. The rest is the author's call:
+    - **ECD's alone.** They follow the shared `ParamVocab.singleDancers`,
+      which still stop at the fourth couple. Rejected: adding them to that
+      list, which would change contra's choices (its hey for three, figure
+      eight lead and dolphin hey) without a ruling or a contra version.
+    - **Picker order.** Straight after `foursRole2`, before `unspecified`.
+    - **Display.** "fifth" and the role's singular term ("fifth lark"),
+      through the renderer's single-dancer shape; a dialect's `dancers`
+      map can reword them, and the dialect editor lists them.
+    - **Reading.** The ECD line reader reads `M5`/`W5`, `5M`/`5W`,
+      `fifth`/`5th` before a role and a role before `5`, as it reads the
+      first four couples'. A sixth couple stays text.
+    - **Older devices (ECD v1)** show a synced one as "fives role1" and
+      reject the value in validation, as for any value a build does not
+      know; v2's one-time rebuild (`ecdTaxonomyV2CanonicalRebuildDoneKey`)
+      re-indexes it once the device updates. No stored figure changes.
 - v2, also (a shoulder round's shoulder, #2945): `ecd_shoulder_round`'s
     template named the shoulder twice: "partners right shoulder shoulder
     round" in canonical text, and the same doubled word in display ("partner

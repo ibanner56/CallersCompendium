@@ -1179,6 +1179,9 @@ void main() {
             'third robin',
             'fourth lark',
             'fourth robin',
+            // ECD v2: the fifth couple's dancers.
+            'fifth lark',
+            'fifth robin',
           ]),
         );
         for (final raw in [
@@ -1190,6 +1193,8 @@ void main() {
           'threes role2',
           'fours role1',
           'fours role2',
+          'fives role1',
+          'fives role2',
         ]) {
           expect(
             menu.labels,
