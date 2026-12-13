@@ -192,6 +192,21 @@ String? ecdSlotWords(
   return null;
 }
 
+/// The words of an English set's [ecdSetBothSidesParam] when a dialect's
+/// wording forces it (`{!bothSides}`), which the plain line can leave unsaid:
+/// the second side after the first ("and left" after a set to the right),
+/// "to both sides" with no side, "to one side" for a set to one side that
+/// names none, and nothing for a set to a named side only, whose side already
+/// says it (#2850).
+String ecdSetBothSidesForcedWords(Map<String, Object?> params) =>
+    switch ((params[ecdSetBothSidesParam] != false, params['direction'])) {
+      (true, 'left') => 'and right',
+      (true, 'right') => 'and left',
+      (true, _) => 'to both sides',
+      (false, 'left' || 'right') => '',
+      (false, _) => 'to one side',
+    };
+
 /// [template], the template of ECD move [moveId], as [params] need it
 /// worded: a run of changes that states no count reads "a circular hey",
 /// "rights and lefts", not "changes of", and a forward and back that states

@@ -48,7 +48,10 @@ void main() {
       isTrue,
     );
     expect(taxonomy.entryParams('ecd_set')[ecdSetBothSidesParam], isTrue);
-    expect(taxonomy.validateFigure(_set({ecdSetBothSidesParam: false})), []);
+    expect(
+      taxonomy.validateFigure(_set({ecdSetBothSidesParam: false})),
+      isEmpty,
+    );
   });
 
   group('the bothSides backfill', () {

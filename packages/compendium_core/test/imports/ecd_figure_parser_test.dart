@@ -2006,6 +2006,11 @@ void main() {
         });
       });
 
+      test('a set to one side that names none reads back', () {
+        reads('set to one side', 'ecd_set', {'bothSides': false});
+        staysCustom('set to one side and right');
+      });
+
       test('a set that names no side keeps the default, both sides', () {
         reads('set', 'ecd_set', {});
       });

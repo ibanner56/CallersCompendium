@@ -1524,8 +1524,9 @@ final Map<String, _MoveRule> _rules = {
   }),
   'set': _MoveRule('ecd_set', (b, c) {
     // `set left and right` names both sides; `set left`, `set to the left`
-    // and `set left only` name one (#2850). A set that names no side keeps
-    // the default, both sides, unless it says `only`, which needs a side.
+    // and `set left only` name one, and `set to one side` one it does not
+    // name (#2850). A set that names no side keeps the default, both sides,
+    // unless it says `only`, which needs a side.
     final bothSides = b.take<bool>(ecdSetBothSidesParam);
     final only = b.take<bool>('setOnly') == true;
     final direction = _sideAs(b, 'direction');
@@ -2498,6 +2499,14 @@ class _Reader {
       }
       // `set right and left`: the side set to first, then the other.
       if (verb.rule == 'set' && takeSetSides(bag)) continue;
+      // `set to one side`: one side, not named (#2850), as the display writes
+      // a set to one side that states none.
+      if (verb.rule == 'set' &&
+          wordsAt(pos, const ['to', 'one', 'side']) &&
+          bag.put(ecdSetBothSidesParam, false)) {
+        pos += 3;
+        continue;
+      }
       // `set left only`: that side and not the other (#2850).
       if (verb.rule == 'set' && word == 'only' && bag.put('setOnly', true)) {
         pos++;

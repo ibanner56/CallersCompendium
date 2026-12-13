@@ -166,6 +166,18 @@ void main() {
       expect(kinds, isNot(contains(ParamKind.dancerList)), reason: id);
     }
   });
+  test('a copy of an English set leaves its both-sides flag out (#2850)', () {
+    // The set words the flag from its direction ("and right"), which a
+    // figure of the user's cannot; a copy reads "set left" as it did before.
+    final seed = userFigureSeedFromMove(
+      shippedTaxonomies.forForm(DanceForm.ecd),
+      'ecd_set',
+    )!;
+    expect(seed.params.map((p) => p.key), isNot(contains('bothSides')));
+    expect(seed.template, isNot(contains('bothSides')));
+    expect(seed.params.map((p) => p.key), contains('direction'));
+  });
+
   group('an English copy takes English\'s groups of dancers (#2294)', () {
     final ecd = shippedTaxonomies.forForm(DanceForm.ecd);
 
