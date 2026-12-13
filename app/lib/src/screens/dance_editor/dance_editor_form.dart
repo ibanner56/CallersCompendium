@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:compendium_core/compendium_core.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
@@ -17,6 +19,9 @@ import '../../theme/app_motion.dart';
 import '../../theme/app_spacing.dart';
 import '../../theme/destructive_button_style.dart';
 import '../../theme/keyboard_dismiss.dart';
+import '../../data/dance_side_panel_scope.dart';
+import '../../theme/app_breakpoints.dart';
+import '../../widgets/keep_across_layouts.dart';
 import '../../widgets/bar_timing.dart';
 import '../../widgets/figure_count.dart';
 import '../../widgets/figure_list_editor.dart';
@@ -63,6 +68,7 @@ class DanceEditorForm extends StatelessWidget {
     required this.controller,
     required this.formKey,
     required this.scrollController,
+    required this.figuresScrollController,
     required this.setupController,
     required this.moreDetailsController,
     this.openPanelsInstantly = false,
@@ -99,6 +105,10 @@ class DanceEditorForm extends StatelessWidget {
   /// The form's scroll position, so Save can bring the top of the page, where
   /// the custom-number message is, into view.
   final ScrollController scrollController;
+
+  /// The figures pane's scroll position, where the form shows the details
+  /// beside the figures ([_DanceFormLayout]).
+  final ScrollController figuresScrollController;
 
   /// Folds and opens the setup panel ([_buildSetup]): the screen opens it
   /// when a save finds an error in one of its fields.
@@ -447,10 +457,14 @@ class DanceEditorForm extends StatelessWidget {
     final target = _titleHandsOn;
     if (target != null) {
       final entry = controller.figureEntry;
-      while (!entry.isAttached && scrollController.hasClients) {
-        final position = scrollController.position;
+      // The figures scroll on their own where the details are beside them.
+      final scroll = figuresScrollController.hasClients
+          ? figuresScrollController
+          : scrollController;
+      while (!entry.isAttached && scroll.hasClients) {
+        final position = scroll.position;
         if (position.pixels >= position.maxScrollExtent) break;
-        scrollController.jumpTo(
+        scroll.jumpTo(
           (position.pixels + position.viewportDimension).clamp(
             position.minScrollExtent,
             position.maxScrollExtent,
@@ -471,15 +485,10 @@ class DanceEditorForm extends StatelessWidget {
     final snippetLib = WalkthroughSnippetLibraryScope.maybeOf(context);
     return Form(
       key: formKey,
-      child: ListView(
-        controller: scrollController,
-        keyboardDismissBehavior: textEntryKeyboardDismiss(),
-        // Section headers carry their own padding; each section's content is
-        // wrapped in horizontal AppSpacing.md so headers align with the fields
-        // they label. Nothing floats over the form, so the trailing gap is an
-        // ordinary section gap.
-        padding: const EdgeInsets.only(bottom: AppSpacing.lg),
-        children: [
+      child: _DanceFormLayout(
+        scrollController: scrollController,
+        figuresScrollController: figuresScrollController,
+        lead: [
           if (controller.hasInvalidCustomFieldNumber)
             Padding(
               padding: const EdgeInsets.fromLTRB(
@@ -494,280 +503,304 @@ class DanceEditorForm extends StatelessWidget {
                 style: TextStyle(color: Theme.of(context).colorScheme.error),
               ),
             ),
-          SectionHeader(title: l10n.danceEditorDetailsSection),
-          Padding(
+        ],
+        detailsHeader: SectionHeader(title: l10n.danceEditorDetailsSection),
+        title: KeptSection(
+          name: 'title',
+          child: Padding(
             padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                TextFormField(
-                  key: const ValueKey('title-field'),
-                  controller: controller.titleController,
-                  focusNode: controller.titleFocusNode,
-                  autofocus: isNew,
-                  // A new dance's Title hands on to its figures: Next opens
-                  // the first one still to fill, or starts the first, so the
-                  // keyboard stays up for the Move box. What follows Title
-                  // in the page takes no typing (the setup panel's header,
-                  // or a picker), so focusing it would close the keyboard
-                  // under a Next key; with no figure to fill, or on an
-                  // existing dance, the key is Done and closes it on purpose.
-                  textInputAction: _titleHandsOn == null
-                      ? TextInputAction.done
-                      : TextInputAction.next,
-                  onEditingComplete: _handOnFromTitle,
-                  decoration: InputDecoration(
-                    labelText: l10n.danceEditorTitleRequiredLabel,
-                  ),
-                  onChanged: (_) => controller.onTextEdited(),
-                  validator: (value) => (value == null || value.trim().isEmpty)
-                      ? l10n.danceEditorTitleRequired
-                      : null,
-                ),
-                const SizedBox(height: AppSpacing.sm),
-                _buildSetup(context),
-              ],
+            child: TextFormField(
+              key: const ValueKey('title-field'),
+              controller: controller.titleController,
+              focusNode: controller.titleFocusNode,
+              autofocus: isNew,
+              // A new dance's Title hands on to its figures: Next opens
+              // the first one still to fill, or starts the first, so the
+              // keyboard stays up for the Move box. What follows Title
+              // in the page takes no typing (the setup panel's header,
+              // or a picker), so focusing it would close the keyboard
+              // under a Next key; with no figure to fill, or on an
+              // existing dance, the key is Done and closes it on purpose.
+              textInputAction: _titleHandsOn == null
+                  ? TextInputAction.done
+                  : TextInputAction.next,
+              onEditingComplete: _handOnFromTitle,
+              decoration: InputDecoration(
+                labelText: l10n.danceEditorTitleRequiredLabel,
+              ),
+              onChanged: (_) => controller.onTextEdited(),
+              validator: (value) => (value == null || value.trim().isEmpty)
+                  ? l10n.danceEditorTitleRequired
+                  : null,
             ),
           ),
+        ),
+        setup: KeptSection(
+          name: 'setup',
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(
+              AppSpacing.md,
+              AppSpacing.sm,
+              AppSpacing.md,
+              0,
+            ),
+            child: _buildSetup(context),
+          ),
+        ),
+        figures: [
           SectionHeader(title: l10n.danceEditorFiguresSection),
-          Padding(
-            // Keyed so a child shown or hidden above it (the custom-number
-            // banner) moves this section rather than rebuilding it, which
-            // would lose a line waiting in the free-text composer.
-            key: const ValueKey('figures-section'),
-            padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                // With free-text entry on, unmatched text is parsed rather than
-                // kept whole as a custom figure (#1177), so the help says so.
-                Text(
-                  freeTextEntry
-                      ? l10n.danceEditorFiguresHelpFreeText
-                      : l10n.danceEditorFiguresHelp,
-                  style: Theme.of(context).textTheme.bodySmall,
-                ),
-                // An empty figure list here would otherwise read as "this dance
-                // has no figures", when in fact the stored text could not be
-                // decoded and is being preserved untouched (#1347).
-                if (controller.openedWithUnreadableFigures) ...[
-                  const SizedBox(height: AppSpacing.xs),
+          KeptSection(
+            name: 'figures',
+            child: Padding(
+              // Keyed so a child shown or hidden above it (the custom-number
+              // banner) moves this section rather than rebuilding it, which
+              // would lose a line waiting in the free-text composer.
+              key: const ValueKey('figures-section'),
+              padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  // With free-text entry on, unmatched text is parsed rather than
+                  // kept whole as a custom figure (#1177), so the help says so.
                   Text(
-                    l10n.danceEditorFiguresUnreadable,
-                    style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                      color: Theme.of(context).colorScheme.error,
+                    freeTextEntry
+                        ? l10n.danceEditorFiguresHelpFreeText
+                        : l10n.danceEditorFiguresHelp,
+                    style: Theme.of(context).textTheme.bodySmall,
+                  ),
+                  // An empty figure list here would otherwise read as "this dance
+                  // has no figures", when in fact the stored text could not be
+                  // decoded and is being preserved untouched (#1347).
+                  if (controller.openedWithUnreadableFigures) ...[
+                    const SizedBox(height: AppSpacing.xs),
+                    Text(
+                      l10n.danceEditorFiguresUnreadable,
+                      style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                        color: Theme.of(context).colorScheme.error,
+                      ),
+                    ),
+                  ],
+                  const SizedBox(height: AppSpacing.xs),
+                  _withBarTiming(
+                    // Rows resolve a borrowed figure through its home form; figures
+                    // are entered and read by name with this dance's own
+                    // (ADR-010 §4.2), and a typed line they leave unrecognized
+                    // with the other borrowing form's (§4.4).
+                    BorrowedFiguresScope(
+                      danceForm: controller.form,
+                      entryTaxonomy: taxonomy,
+                      child: FigureListEditor(
+                        drafts: controller.figureDrafts,
+                        taxonomy: controller.figureTaxonomy,
+                        // The dance editor refuses the save while a figure
+                        // entered here leaves a required param unstated.
+                        requireStatedParams: true,
+                        phraseStructure: controller.figurePhraseStructure,
+                        freeForm: controller.isFreeForm,
+                        dialect: dialect,
+                        mixer: controller.mixer,
+                        formationShape: controller.formationShape,
+                        formationDetailOf: () =>
+                            controller.formationDetailController.text,
+                        meterOf: () => _meterForBars,
+                        barTimingOf: () => _barTimingForBars,
+                        moveParamDefaults: moveParamDefaults,
+                        onChanged: controller.onFiguresChanged,
+                        onAdd: controller.addFigure,
+                        onAddMeanwhile: controller.addMeanwhile,
+                        onAddModifier: controller.addModifier,
+                        onAddSequence: controller.addSequence,
+                        freeTextEntry: freeTextEntry,
+                        shorthandMappings: shorthandMappings,
+                        canonicalizeDiscouragedTerms:
+                            CanonicalDiscouragedTermsScope.of(context),
+                        onAddFreeText: controller.insertFreeTextFigures,
+                        onAddFromText: () => _addFromText(context),
+                        freeTextComposerController: controller.freeTextComposer,
+                        figureEntryController: controller.figureEntry,
+                        pendingMoveTextController: controller.pendingMoveText,
+                        onReplaceWithFreeText:
+                            controller.replaceWithFreeTextFigures,
+                        onSubmitCompoundShorthand: _shorthandSubmit(context),
+                        onReplaceWithShorthand:
+                            _shorthandSubmit(context) == null
+                            ? null
+                            : (draft, line) => _shorthandSubmit(
+                                context,
+                                replacing: draft,
+                              )!(line),
+                        isOwnShorthandToken: _shorthandSubmit(context) == null
+                            ? null
+                            : _isOwnShorthandToken,
+                        onDelete: controller.deleteFigure,
+                        onDuplicate: controller.duplicateFigure,
+                        onReorder: controller.reorderFigure,
+                        showWordingOverride: true,
+                        onGroupWithNext: controller.groupFigureWithNext,
+                        onGroupWithNextAsModifier:
+                            controller.groupFigureWithNextAsModifier,
+                        onGroupWithNextAsSequence:
+                            controller.groupFigureWithNextAsSequence,
+                        onCollapseMeanwhileGroup:
+                            controller.collapseMeanwhileGroup,
+                        onConvertToMeanwhile:
+                            controller.convertContainerToMeanwhile,
+                        onConvertToModifier:
+                            controller.convertContainerToModifier,
+                        onConvertToSequence:
+                            controller.convertContainerToSequence,
+                        onUngroupContainer: controller.ungroupContainer,
+                        // The user's own compounds are offered while Custom Figures
+                        // is on; a placeholder already in the draft still expands
+                        // with it off (#709).
+                        compoundOptions: customFiguresShown(context)
+                            ? controller.compoundEntries
+                            : null,
+                        resolveCompound: controller.resolveCompound,
+                        // And so are their new figures (#1023); a use already in
+                        // the draft still renders and edits with it off.
+                        userFigureOptions: customFiguresShown(context)
+                            ? controller.userFigureEntries
+                            : null,
+                        snippetLibraryDefaultFor: snippetLib == null
+                            ? null
+                            : (draft) {
+                                // A placeholder has no walkthrough step of its own.
+                                if (draft.isCompoundPlaceholder) return null;
+                                final figure = draft.toFigure();
+                                if (figure == null) return null;
+                                return snippetLib.resolve(
+                                  figureSnippetSignature(
+                                    figure,
+                                    controller.figureTaxonomy,
+                                  ),
+                                );
+                              },
+                        onSnippetCommitted: snippetLib == null
+                            ? null
+                            : (draft) => _handleWalkthroughSnippetCommit(
+                                context,
+                                draft,
+                                controller,
+                                controller.figureTaxonomy,
+                                snippetLib,
+                              ),
+                      ),
                     ),
                   ),
-                ],
-                const SizedBox(height: AppSpacing.xs),
-                _withBarTiming(
-                  // Rows resolve a borrowed figure through its home form; figures
-                  // are entered and read by name with this dance's own
-                  // (ADR-010 §4.2), and a typed line they leave unrecognized
-                  // with the other borrowing form's (§4.4).
-                  BorrowedFiguresScope(
-                    danceForm: controller.form,
-                    entryTaxonomy: taxonomy,
-                    child: FigureListEditor(
-                      drafts: controller.figureDrafts,
-                      taxonomy: controller.figureTaxonomy,
-                      // The dance editor refuses the save while a figure
-                      // entered here leaves a required param unstated.
-                      requireStatedParams: true,
-                      phraseStructure: controller.figurePhraseStructure,
-                      freeForm: controller.isFreeForm,
-                      dialect: dialect,
-                      mixer: controller.mixer,
-                      formationShape: controller.formationShape,
-                      formationDetailOf: () =>
-                          controller.formationDetailController.text,
-                      meterOf: () => _meterForBars,
-                      barTimingOf: () => _barTimingForBars,
-                      moveParamDefaults: moveParamDefaults,
-                      onChanged: controller.onFiguresChanged,
-                      onAdd: controller.addFigure,
-                      onAddMeanwhile: controller.addMeanwhile,
-                      onAddModifier: controller.addModifier,
-                      onAddSequence: controller.addSequence,
-                      freeTextEntry: freeTextEntry,
-                      shorthandMappings: shorthandMappings,
-                      canonicalizeDiscouragedTerms:
-                          CanonicalDiscouragedTermsScope.of(context),
-                      onAddFreeText: controller.insertFreeTextFigures,
-                      onAddFromText: () => _addFromText(context),
-                      freeTextComposerController: controller.freeTextComposer,
-                      figureEntryController: controller.figureEntry,
-                      pendingMoveTextController: controller.pendingMoveText,
-                      onReplaceWithFreeText:
-                          controller.replaceWithFreeTextFigures,
-                      onSubmitCompoundShorthand: _shorthandSubmit(context),
-                      onReplaceWithShorthand: _shorthandSubmit(context) == null
-                          ? null
-                          : (draft, line) => _shorthandSubmit(
-                              context,
-                              replacing: draft,
-                            )!(line),
-                      isOwnShorthandToken: _shorthandSubmit(context) == null
-                          ? null
-                          : _isOwnShorthandToken,
-                      onDelete: controller.deleteFigure,
-                      onDuplicate: controller.duplicateFigure,
-                      onReorder: controller.reorderFigure,
-                      showWordingOverride: true,
-                      onGroupWithNext: controller.groupFigureWithNext,
-                      onGroupWithNextAsModifier:
-                          controller.groupFigureWithNextAsModifier,
-                      onGroupWithNextAsSequence:
-                          controller.groupFigureWithNextAsSequence,
-                      onCollapseMeanwhileGroup:
-                          controller.collapseMeanwhileGroup,
-                      onConvertToMeanwhile:
-                          controller.convertContainerToMeanwhile,
-                      onConvertToModifier:
-                          controller.convertContainerToModifier,
-                      onConvertToSequence:
-                          controller.convertContainerToSequence,
-                      onUngroupContainer: controller.ungroupContainer,
-                      // The user's own compounds are offered while Custom Figures
-                      // is on; a placeholder already in the draft still expands
-                      // with it off (#709).
-                      compoundOptions: customFiguresShown(context)
-                          ? controller.compoundEntries
-                          : null,
-                      resolveCompound: controller.resolveCompound,
-                      // And so are their new figures (#1023); a use already in
-                      // the draft still renders and edits with it off.
-                      userFigureOptions: customFiguresShown(context)
-                          ? controller.userFigureEntries
-                          : null,
-                      snippetLibraryDefaultFor: snippetLib == null
-                          ? null
-                          : (draft) {
-                              // A placeholder has no walkthrough step of its own.
-                              if (draft.isCompoundPlaceholder) return null;
-                              final figure = draft.toFigure();
-                              if (figure == null) return null;
-                              return snippetLib.resolve(
-                                figureSnippetSignature(
-                                  figure,
-                                  controller.figureTaxonomy,
-                                ),
-                              );
-                            },
-                      onSnippetCommitted: snippetLib == null
-                          ? null
-                          : (draft) => _handleWalkthroughSnippetCommit(
-                              context,
-                              draft,
-                              controller,
-                              controller.figureTaxonomy,
-                              snippetLib,
-                            ),
+                  if (controller.warnings.isNotEmpty) ...[
+                    const SizedBox(height: AppSpacing.md),
+                    WarningsCard(
+                      warnings: controller.warnings,
+                      timing: _barTiming,
                     ),
-                  ),
-                ),
-                if (controller.warnings.isNotEmpty) ...[
-                  const SizedBox(height: AppSpacing.md),
-                  WarningsCard(
-                    warnings: controller.warnings,
-                    timing: _barTiming,
-                  ),
+                  ],
+                  // The experimental choreography check (#1031, ADR-008
+                  // §5.6), on the dance as Save would store it now: off by
+                  // default, and only for contra dances, the one form Rubric
+                  // models.
+                  if (CheckChoreographyScope.of(context) &&
+                      controller.form == DanceForm.contra)
+                    _choreographyCheck(context),
                 ],
-                // The experimental choreography check (#1031, ADR-008
-                // §5.6), on the dance as Save would store it now: off by
-                // default, and only for contra dances, the one form Rubric
-                // models.
-                if (CheckChoreographyScope.of(context) &&
-                    controller.form == DanceForm.contra)
-                  _choreographyCheck(context),
-              ],
+              ),
             ),
           ),
+        ],
+        notes: [
           SectionHeader(title: l10n.danceEditorNotesSection),
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                TextFormField(
-                  key: const ValueKey('notes-field'),
-                  controller: controller.notesController,
-                  minLines: 2,
-                  maxLines: 6,
-                  decoration: InputDecoration(
-                    labelText: l10n.danceEditorCallingNotesLabel,
-                    alignLabelWithHint: true,
+          KeptSection(
+            name: 'notes',
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  TextFormField(
+                    key: const ValueKey('notes-field'),
+                    controller: controller.notesController,
+                    minLines: 2,
+                    maxLines: 6,
+                    decoration: InputDecoration(
+                      labelText: l10n.danceEditorCallingNotesLabel,
+                      alignLabelWithHint: true,
+                    ),
+                    onChanged: (_) => controller.onTextEdited(),
                   ),
-                  onChanged: (_) => controller.onTextEdited(),
-                ),
-                LingoDiscouragedHint(
-                  controller: controller.notesController,
-                  dialect: dialect,
-                  fieldKey: 'notes',
-                ),
-                const SizedBox(height: AppSpacing.md),
-                TextFormField(
-                  key: const ValueKey('hook-field'),
-                  controller: controller.hookController,
-                  decoration: InputDecoration(
-                    labelText: l10n.danceEditorHookLabel,
-                    hintText: l10n.danceEditorHookHint,
-                    helperText: l10n.danceEditorHookHelper,
-                    helperMaxLines: 4,
+                  LingoDiscouragedHint(
+                    controller: controller.notesController,
+                    dialect: dialect,
+                    fieldKey: 'notes',
                   ),
-                  onChanged: (_) => controller.onTextEdited(),
-                ),
-                LingoDiscouragedHint(
-                  controller: controller.hookController,
-                  dialect: dialect,
-                  fieldKey: 'hook',
-                ),
-                const SizedBox(height: AppSpacing.md),
-                TextFormField(
-                  key: const ValueKey('walkthrough-field'),
-                  controller: controller.walkthroughController,
-                  minLines: 4,
-                  maxLines: 12,
-                  maxLength: kMaxWalkthroughLength,
-                  keyboardType: TextInputType.multiline,
-                  decoration: InputDecoration(
-                    labelText: l10n.danceEditorWalkthroughLabel,
-                    helperText: l10n.danceEditorWalkthroughHelper,
-                    helperMaxLines: 2,
-                    alignLabelWithHint: true,
+                  const SizedBox(height: AppSpacing.md),
+                  TextFormField(
+                    key: const ValueKey('hook-field'),
+                    controller: controller.hookController,
+                    decoration: InputDecoration(
+                      labelText: l10n.danceEditorHookLabel,
+                      hintText: l10n.danceEditorHookHint,
+                      helperText: l10n.danceEditorHookHelper,
+                      helperMaxLines: 4,
+                    ),
+                    onChanged: (_) => controller.onTextEdited(),
                   ),
-                  onChanged: (_) => controller.onTextEdited(),
-                ),
-                LingoDiscouragedHint(
-                  controller: controller.walkthroughController,
-                  dialect: dialect,
-                  fieldKey: 'walkthrough',
-                ),
-                if (snippetLib != null)
-                  Align(
-                    alignment: Alignment.centerLeft,
-                    child: TextButton.icon(
-                      key: const ValueKey('fill-walkthrough-from-snippets'),
-                      onPressed: () => _fillWalkthroughFromSnippets(
-                        context,
-                        controller,
-                        controller.figureTaxonomy,
-                        snippetLib,
-                      ),
-                      icon: const Icon(Icons.auto_awesome_outlined, size: 18),
-                      label: Text(l10n.danceEditorFillWalkthroughFromSnippets),
-                      style: TextButton.styleFrom(
-                        visualDensity: VisualDensity.compact,
+                  LingoDiscouragedHint(
+                    controller: controller.hookController,
+                    dialect: dialect,
+                    fieldKey: 'hook',
+                  ),
+                  const SizedBox(height: AppSpacing.md),
+                  TextFormField(
+                    key: const ValueKey('walkthrough-field'),
+                    controller: controller.walkthroughController,
+                    minLines: 4,
+                    maxLines: 12,
+                    maxLength: kMaxWalkthroughLength,
+                    keyboardType: TextInputType.multiline,
+                    decoration: InputDecoration(
+                      labelText: l10n.danceEditorWalkthroughLabel,
+                      helperText: l10n.danceEditorWalkthroughHelper,
+                      helperMaxLines: 2,
+                      alignLabelWithHint: true,
+                    ),
+                    onChanged: (_) => controller.onTextEdited(),
+                  ),
+                  LingoDiscouragedHint(
+                    controller: controller.walkthroughController,
+                    dialect: dialect,
+                    fieldKey: 'walkthrough',
+                  ),
+                  if (snippetLib != null)
+                    Align(
+                      alignment: Alignment.centerLeft,
+                      child: TextButton.icon(
+                        key: const ValueKey('fill-walkthrough-from-snippets'),
+                        onPressed: () => _fillWalkthroughFromSnippets(
+                          context,
+                          controller,
+                          controller.figureTaxonomy,
+                          snippetLib,
+                        ),
+                        icon: const Icon(Icons.auto_awesome_outlined, size: 18),
+                        label: Text(
+                          l10n.danceEditorFillWalkthroughFromSnippets,
+                        ),
+                        style: TextButton.styleFrom(
+                          visualDensity: VisualDensity.compact,
+                        ),
                       ),
                     ),
-                  ),
-              ],
+                ],
+              ),
             ),
           ),
           const SizedBox(height: AppSpacing.lg),
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
-            child: _buildMoreDetails(context),
+          KeptSection(
+            name: 'more-details',
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
+              child: _buildMoreDetails(context),
+            ),
           ),
         ],
       ),
@@ -2048,5 +2081,192 @@ String? phraseStructureFieldError(
     // diagnostics: silent — FormatException is the expected signal from PhraseStructure.parse
     // for invalid user input; this is intentional validation control flow, not an unexpected error
     return phraseStructureErrorMessage(l10n, e);
+  }
+}
+
+/// The form: [lead] (the custom-number message), the Details section
+/// ([detailsHeader], [title] and the [setup] panel), [figures] and [notes]
+/// (Notes and More details). One list in that order, or, with Settings ›
+/// Appearance › "Dance details beside the figures" on and the form at least
+/// [AppBreakpoints.sidePanel] wide, two panes (#2231, maintainer): Title above
+/// the figures on the left, and on the right the custom-number message, the
+/// Details heading over the setup panel (credits, formation and music kept
+/// together), Notes and More details.
+///
+/// Split, the left pane scrolls by [figuresScrollController] and the right by
+/// [scrollController], so the save's scroll to the custom-number message
+/// still finds it. The left pane comes first in focus order: a new dance's
+/// Title is first, its Next opens the first figure, and Tab goes on through
+/// the figures before the right pane.
+///
+/// The sections that hold state (Title, the setup panel, Figures, Notes and
+/// More details, each a [KeptSection]) are kept across a change of layout (a
+/// window crossing the cut, or the setting changing) by [keepAcrossLayouts],
+/// so an open figure, what is typed in it and the focus stay put.
+class _DanceFormLayout extends StatefulWidget {
+  const _DanceFormLayout({
+    required this.scrollController,
+    required this.figuresScrollController,
+    required this.lead,
+    required this.detailsHeader,
+    required this.title,
+    required this.setup,
+    required this.figures,
+    required this.notes,
+  });
+
+  final ScrollController scrollController;
+  final ScrollController figuresScrollController;
+  final List<Widget> lead;
+  final Widget detailsHeader;
+  final Widget title;
+  final Widget setup;
+  final List<Widget> figures;
+  final List<Widget> notes;
+
+  @override
+  State<_DanceFormLayout> createState() => _DanceFormLayoutState();
+}
+
+class _DanceFormLayoutState extends State<_DanceFormLayout> {
+  final _keys = <String, GlobalKey>{};
+
+  /// Whether the last frame was split; null before the first.
+  bool? _wasSplit;
+
+  /// Set for the one frame in which the layout changes: the new lists build
+  /// every item, not only those near the top, so each [KeptSection] is moved
+  /// into them rather than dropped with its state and focus (a lazy list
+  /// starts at its top, and Notes below a long dance's figures is far from
+  /// it). The frame after shows the focused field and goes back to building
+  /// lazily.
+  bool _buildingAll = false;
+
+  void _onLayoutChanged() {
+    _buildingAll = true;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      final focus = FocusManager.instance.primaryFocus?.context;
+      if (focus != null &&
+          focus.mounted &&
+          focus.findAncestorStateOfType<_DanceFormLayoutState>() == this &&
+          _laidOutInItsList(focus)) {
+        unawaited(Scrollable.ensureVisible(focus, alignment: 0.5));
+      }
+      setState(() => _buildingAll = false);
+    });
+  }
+
+  /// Whether [context] is laid out inside its nearest list's viewport, not
+  /// in an overlay above it (a menu a field of the form opened), where
+  /// [Scrollable.ensureVisible] has nothing to reveal it in.
+  static bool _laidOutInItsList(BuildContext context) {
+    final viewport = Scrollable.maybeOf(context)?.context.findRenderObject();
+    RenderObject? node = context.findRenderObject();
+    while (node != null) {
+      if (identical(node, viewport)) return true;
+      node = node.parent;
+    }
+    return false;
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    // Section headers carry their own padding; each section's content is
+    // wrapped in horizontal AppSpacing.md so headers align with the fields
+    // they label. Nothing floats over the form, so the trailing gap is an
+    // ordinary section gap.
+    const padding = EdgeInsets.only(bottom: AppSpacing.lg);
+    final lead = keepAcrossLayouts(_keys, widget.lead);
+    final [title, setup] = keepAcrossLayouts(_keys, [
+      widget.title,
+      widget.setup,
+    ]);
+    final figures = keepAcrossLayouts(_keys, widget.figures);
+    final notes = keepAcrossLayouts(_keys, widget.notes);
+    final sidePanel = DanceSidePanelScope.of(context);
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final split =
+            sidePanel && constraints.maxWidth >= AppBreakpoints.sidePanel;
+        if (_wasSplit != null && _wasSplit != split) _onLayoutChanged();
+        _wasSplit = split;
+        // Large enough to build the whole form; finite, as a viewport needs.
+        final cacheExtent = _buildingAll
+            ? const ScrollCacheExtent.pixels(1e6)
+            : null;
+        if (!split) {
+          return ListView(
+            controller: widget.scrollController,
+            scrollCacheExtent: cacheExtent,
+            keyboardDismissBehavior: textEntryKeyboardDismiss(),
+            padding: padding,
+            children: [
+              ...lead,
+              widget.detailsHeader,
+              // One item, as before the split existed: the lazy list keeps
+              // or lets go of Title and the panel together.
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [title, setup],
+              ),
+              ...figures,
+              ...notes,
+            ],
+          );
+        }
+        return FocusTraversalGroup(
+          policy: OrderedTraversalPolicy(),
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Expanded(
+                child: FocusTraversalOrder(
+                  order: const NumericFocusOrder(0),
+                  child: FocusTraversalGroup(
+                    child: ListView(
+                      key: const ValueKey('dance-editor-figures-pane'),
+                      controller: widget.figuresScrollController,
+                      scrollCacheExtent: cacheExtent,
+                      keyboardDismissBehavior: textEntryKeyboardDismiss(),
+                      padding: padding,
+                      children: [
+                        // No heading over Title: Details heads the other
+                        // pane, over the setup panel.
+                        const SizedBox(height: AppSpacing.md),
+                        title,
+                        ...figures,
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+              const VerticalDivider(width: 1),
+              SizedBox(
+                width: dancePageSidePanelWidth(constraints.maxWidth),
+                child: FocusTraversalOrder(
+                  order: const NumericFocusOrder(1),
+                  child: FocusTraversalGroup(
+                    child: ListView(
+                      key: const ValueKey('dance-editor-side-pane'),
+                      controller: widget.scrollController,
+                      scrollCacheExtent: cacheExtent,
+                      keyboardDismissBehavior: textEntryKeyboardDismiss(),
+                      padding: padding,
+                      children: [
+                        ...lead,
+                        widget.detailsHeader,
+                        setup,
+                        ...notes,
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+            ],
+          ),
+        );
+      },
+    );
   }
 }

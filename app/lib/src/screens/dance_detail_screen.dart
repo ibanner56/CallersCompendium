@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../l10n/app_localizations.dart';
 import '../widgets/bar_timing.dart';
 import '../data/user_figures_scope.dart';
+import '../data/dance_side_panel_scope.dart';
 import '../data/active_dialect_scope.dart';
 import '../data/calling_card_settings_scope.dart';
 import '../data/canonical_discouraged_terms_scope.dart';
@@ -1187,15 +1188,8 @@ class _DanceDetailScreenState extends State<DanceDetailScreen> {
         )
         .toList();
 
-    return ListView(
-      // The bottom inset lets the last section scroll clear of the Edit FAB.
-      padding: const EdgeInsets.fromLTRB(
-        AppSpacing.md,
-        AppSpacing.md,
-        AppSpacing.md,
-        AppSpacing.fabClearance,
-      ),
-      children: [
+    return _layOutBody(
+      figures: [
         if (widget.importNotice case final notice?) ...[
           _ImportNotice(notice),
           const SizedBox(height: AppSpacing.sm),
@@ -1490,6 +1484,8 @@ class _DanceDetailScreenState extends State<DanceDetailScreen> {
             l10n.danceFiguresUnreadable,
           ),
         },
+      ],
+      details: [
         if (dance.callingNotes.isNotEmpty) ...[
           const SizedBox(height: AppSpacing.lg),
           SelectableLine(
@@ -1710,6 +1706,65 @@ class _DanceDetailScreenState extends State<DanceDetailScreen> {
             onOpenProgram: _openProgram,
           ),
       ],
+    );
+  }
+
+  /// The page's [figures] (the header, tags and figure table) and its other
+  /// [details] (notes, walkthrough, tunes, Barnes books, links, sources, custom fields and
+  /// calling history): one column, or, with Settings › Appearance › "Dance
+  /// details beside the figures" on and a pane at least
+  /// [AppBreakpoints.sidePanel] wide, two (#2231). Each pane scrolls on its
+  /// own, and both stay in the page's one selection region.
+  Widget _layOutBody({
+    required List<Widget> figures,
+    required List<Widget> details,
+  }) {
+    // The bottom inset lets the last section scroll clear of the Edit FAB.
+    const padding = EdgeInsets.fromLTRB(
+      AppSpacing.md,
+      AppSpacing.md,
+      AppSpacing.md,
+      AppSpacing.fabClearance,
+    );
+    final sidePanel = DanceSidePanelScope.of(context);
+    // A window crossing the cut, or the setting changing, builds the page
+    // again in its new layout. What a reader opened survives it: the Links
+    // section keeps its open state in the page's PageStorage. Only the scroll
+    // position and a text selection start over.
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        // Nothing to put beside the figures (a preview of a dance with only
+        // figures): no empty pane.
+        if (!sidePanel ||
+            details.isEmpty ||
+            constraints.maxWidth < AppBreakpoints.sidePanel) {
+          return ListView(padding: padding, children: [...figures, ...details]);
+        }
+        final sideWidth = dancePageSidePanelWidth(constraints.maxWidth);
+        return Row(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Expanded(
+              child: ListView(
+                key: const ValueKey('dance-detail-figures-pane'),
+                padding: padding,
+                children: figures,
+              ),
+            ),
+            const VerticalDivider(width: 1),
+            SizedBox(
+              width: sideWidth,
+              child: ListView(
+                key: const ValueKey('dance-detail-side-pane'),
+                // One primary scroll view a page: the figures are the main one.
+                primary: false,
+                padding: padding,
+                children: details,
+              ),
+            ),
+          ],
+        );
+      },
     );
   }
 

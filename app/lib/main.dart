@@ -84,6 +84,7 @@ import 'src/data/soft_delete_retention.dart';
 import 'src/data/sort_ignore_articles_scope.dart';
 import 'src/data/verbose_figure_rendering_scope.dart';
 import 'src/data/capitalize_figures_scope.dart';
+import 'src/data/dance_side_panel_scope.dart';
 import 'src/data/figure_count_format.dart';
 import 'src/data/show_custom_figures_scope.dart';
 import 'src/data/calling_card_settings_scope.dart';
@@ -831,6 +832,12 @@ class _CompendiumAppState extends State<CompendiumApp>
     decode: (Object? v) => v is bool ? v : false,
     encode: (v) => v,
   );
+  final _danceSidePanelNotifier = PreferenceNotifier<bool>(
+    key: kDanceSidePanelKey,
+    defaultValue: false,
+    decode: (Object? v) => v is bool ? v : false,
+    encode: (v) => v,
+  );
   final _setListColorCodingNotifier = PreferenceNotifier<bool>(
     key: kSetListColorCodingKey,
     defaultValue: true,
@@ -1511,6 +1518,7 @@ class _CompendiumAppState extends State<CompendiumApp>
     _venueEntityModeNotifier,
     _autoCommitProgramChangesNotifier,
     _colourDanceThemeNotifier,
+    _danceSidePanelNotifier,
     _setListColorCodingNotifier,
     _horizontalTopNavNotifier,
     _horizontalTopNavSizeNotifier,
@@ -2638,6 +2646,7 @@ class _CompendiumAppState extends State<CompendiumApp>
     _venueEntityModeNotifier.dispose();
     _autoCommitProgramChangesNotifier.dispose();
     _colourDanceThemeNotifier.dispose();
+    _danceSidePanelNotifier.dispose();
     _setListColorCodingNotifier.dispose();
     _horizontalTopNavNotifier.dispose();
     _horizontalTopNavSizeNotifier.dispose();
@@ -3386,6 +3395,8 @@ class _CompendiumAppState extends State<CompendiumApp>
       notifier: _colourDanceThemeNotifier,
       child: child,
     ),
+    (child) =>
+        DanceSidePanelScope(notifier: _danceSidePanelNotifier, child: child),
     (child) => SetListColorCodingScope(
       notifier: _setListColorCodingNotifier,
       child: child,

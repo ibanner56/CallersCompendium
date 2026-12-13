@@ -595,6 +595,11 @@ The detail view brings together:
 When a dance's notes mention another dance by name, that title
 becomes a link you can select to jump straight to it.
 
+On a wide window you can keep the figures in view while you read the rest:
+turn on
+[Settings ▸ Appearance ▸ Dance details beside the figures](./settings.md#dance-pages),
+and everything after the figures moves into a column of its own beside them.
+
 ### Check a dance's choreography
 
 *Experimental.* With **Check choreography** on in

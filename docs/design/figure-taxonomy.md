@@ -4323,14 +4323,20 @@ bumps](#dance-links-and-taxonomy-bumps)).
     - **Who decided.** The maintainer asked on 13 December 2026 for an issue
       for each, from the assessment's list of named figures the taxonomy
       lacked, and ruled that "wheel around" is a turn as a couple (recorded
-      in #2964). Their shapes are the implementer's calls, not yet ratified:
-      each takes `who`, the end facing params, the destination params and 4
-      beats; the California twirl has no `hand`, as in contra; the courtesy
-      turn takes contra's `whom` and `direction`, but `direction` defaults to
-      `unspecified` (R2) rather than contra's `counterclockwise`. Making it
-      counterclockwise, as contra's is, was rejected: an English figure
-      would then state a rotation its source never named, and the default
-      is the maintainer's exception to make (ADR-006 §5.3).
+      in #2964). Their shapes are the implementer's calls. The maintainer
+      ratified two of them on 13 December 2026 (recorded in
+      [#2966](https://github.com/ibanner56/CallersCompendium/issues/2966#issuecomment-7677193555)):
+      - the courtesy turn's `direction` defaults to `unspecified` (R2,
+        ADR-006 §5.3) rather than contra's `counterclockwise`, and a stored
+        counterclockwise is not carried to the twin (see Counterparts).
+        Making it counterclockwise, as contra's is, was rejected: an English
+        figure would then state a rotation its source never named;
+      - the line reader keeps a courtesy turn after a chain or a right and
+        left through as text;
+      - not yet ratified: each takes `who`, the end facing params, the
+        destination params and 4 beats; the California twirl has no
+        `hand`, as in contra; and the courtesy turn takes contra's `whom`
+        and `direction`.
     - **Display.** "partner turn as a couple", "partner California twirl",
       "partner courtesy turn clockwise", each with "and face …" and the
       destination when stated. No stored ECD figure holds these IDs, so no
@@ -4388,6 +4394,34 @@ bumps](#dance-links-and-taxonomy-bumps)).
       the same figure; a test now reads the new one back.
     - **Older devices (ECD v1)** still show and index the doubled word. No
       stored figure changes.
+- v2, also (a forward and back on a diagonal, #2968, ADR-006 §7.5):
+    `ecd_forward_and_back.where` gains `rightDiagonal` and `leftDiagonal`
+    (the maintainer asked on 2026-12-13). The rest is the author's call unless
+    noted (the maintainer also ruled that an unsided diagonal stays text):
+    - **A `choice`, not a `direction`** (the maintainer's ruling of
+      2026-12-13, taking the author's recommendation). The values are the shared direction
+      vocabulary's strings, added to the existing `choice`. Rejected: making
+      `where` a `direction` kind, which words `up` as "facing up" and would
+      change the canonical text of every stored `up a double`. A `choice` has
+      no opposites (`ParamOpposites`), so nothing flips the two; the issue's
+      "mirrored" was dropped for that reason (no mirror operation reaches a
+      built-in ECD `where`).
+    - **Display and canonical text.** A diagonal reads "forward on the right
+      diagonal a double and back" (`ecdTemplateFor`, a special case on the two
+      values). The movement's `renderTemplate` is untouched, so no stored
+      figure's canonical text changes, and v2's one-time rebuild
+      (`ecdTaxonomyV2CanonicalRebuildDoneKey`) is all that re-indexes.
+    - **Reading.** The ECD line reader reads `forward and back`, `go forward
+      and back`, `advance and retire`, `forward` and `go forward` followed by
+      `on the right diagonal` or `on right diagonal` (and left), and reads
+      `advance and retire` alone as a forward and back. A diagonal with no side
+      (`on the diagonal`, `diagonally`) stays source text (the maintainer's
+      ruling, as The Caller's Box adapter keeps an unsided diagonal); the
+      displayed line reads back as the same figure.
+    - **Older devices (ECD v1)** reject the value in validation, as for any
+      value a build does not know; the v2 rebuild re-indexes it once the
+      device updates. No stored figure changes, and the dance-link dictionary
+      is untouched (it already holds both values).
 
 ### Square taxonomy versions
 

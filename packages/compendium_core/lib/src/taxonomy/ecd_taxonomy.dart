@@ -19,7 +19,8 @@ import 'taxonomy.dart';
 /// turns, and a turn single toward or away from the partner, three
 /// movements contra already had, each twinned with contra's: turn as a
 /// couple (#2964), California twirl (#2965) and courtesy turn (#2966), and a
-/// shoulder round that names its shoulder once (#2945).
+/// shoulder round that names its shoulder once (#2945), and a forward and
+/// back on the right or left diagonal (#2968).
 const int ecdTaxonomyVersion = 2;
 
 /// `ecd_set.bothSides` (ECD taxonomy v2, #2850): whether a set goes to its
@@ -1143,12 +1144,23 @@ final Taxonomy ecdTaxonomy = Taxonomy(
       displayName: 'forward and back',
       params: {
         'who': _who,
-        // Forward is the editor's suggestion, as a double is.
+        // Forward is the editor's suggestion, as a double is. A right or
+        // left diagonal (ECD taxonomy v2, #2968) is the shared direction
+        // vocabulary's `rightDiagonal`/`leftDiagonal`, added to this
+        // `choice` (not a `direction` kind, which would word `up` as
+        // "facing up"); the display words them ([ecdTemplateFor]).
         'where': const ParamSpec(
           ParamKind.choice,
           defaultValue: _u,
           entryDefault: 'forward',
-          choices: ['up', 'down', 'forward', _u],
+          choices: [
+            'up',
+            'down',
+            'forward',
+            'rightDiagonal',
+            'leftDiagonal',
+            _u,
+          ],
         ),
         'formation': _where([
           'linesOfThree',
