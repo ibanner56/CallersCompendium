@@ -328,11 +328,7 @@ void main() {
     });
 
     test('California twirl reads under each of its names', () {
-      for (final line in [
-        'California twirl',
-        'Cal twirl',
-        'California turn',
-      ]) {
+      for (final line in ['California twirl', 'Cal twirl', 'California turn']) {
         final f = _one('partners $line');
         expect(f.move, 'ecd_california_twirl', reason: line);
         expect(f.params['who'], ['partners'], reason: line);
@@ -409,10 +405,10 @@ void main() {
         'ecd_courtesy_turn',
       ]);
       // A `;` row after a through that is not a courtesy turn is its own.
-      expect(_typed('right and left through; partners set').map((f) => f.move), [
-        'ecd_right_left_through',
-        'ecd_set',
-      ]);
+      expect(
+        _typed('right and left through; partners set').map((f) => f.move),
+        ['ecd_right_left_through', 'ecd_set'],
+      );
       // A courtesy turn before a chain is a step of its own.
       final before = _one('partners courtesy turn, then ladies chain');
       expect(before.subFigures.map((s) => s.move), [

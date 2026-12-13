@@ -531,8 +531,8 @@ final Taxonomy ecdTaxonomy = Taxonomy(
     ),
     // A couple side by side turning together to face the other way, one
     // walking forward round the other, who backs up (ECD v2, #2964). Contra's
-    // `turn_as_couples` is its twin. Whether "wheel around" names it waits on
-    // the maintainer (ADR-006 §10), so the line reader leaves that alone.
+    // `turn_as_couples` is its twin. "Wheel around" names it too (the
+    // maintainer, 13 December 2026, recorded in #2964).
     MoveDef(
       id: '${_p}turn_as_couples',
       displayName: 'turn as a couple',

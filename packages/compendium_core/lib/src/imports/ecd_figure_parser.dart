@@ -313,10 +313,7 @@ Figure? recognizeEcdLine(String scrubbed, {int beats = 0, int? ringDancers}) {
 
 /// The movements whose own path ends in a courtesy turn: a chain, and a
 /// right and left through, whose `whom` is the dancer courtesy turned.
-const Set<String> _endsInCourtesyTurn = {
-  'ecd_chain',
-  'ecd_right_left_through',
-};
+const Set<String> _endsInCourtesyTurn = {'ecd_chain', 'ecd_right_left_through'};
 
 /// Whether [steps], figures danced one after another (a line's steps, or the
 /// rows typed entry makes of a line's `;` clauses), hold a courtesy turn
@@ -350,11 +347,13 @@ bool ecdCourtesyTurnRepeats(List<Figure> steps) {
 }
 
 bool _endsInCourtesyTurnStep(Figure step) => step.move == sequenceMove
-    ? step.subFigures.isNotEmpty && _endsInCourtesyTurnStep(step.subFigures.last)
+    ? step.subFigures.isNotEmpty &&
+          _endsInCourtesyTurnStep(step.subFigures.last)
     : _endsInCourtesyTurn.contains(step.move);
 
 bool _startsWithCourtesyTurn(Figure step) => step.move == sequenceMove
-    ? step.subFigures.isNotEmpty && _startsWithCourtesyTurn(step.subFigures.first)
+    ? step.subFigures.isNotEmpty &&
+          _startsWithCourtesyTurn(step.subFigures.first)
     : step.move == 'ecd_courtesy_turn';
 
 /// [read] with a group-wide destination ([groupWideDestinations]: everyone

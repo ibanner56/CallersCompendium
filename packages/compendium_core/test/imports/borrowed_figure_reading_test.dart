@@ -109,10 +109,7 @@ void main() {
     test("a contra-only line in an English dance is contra's figure", () {
       expect(moves(typed('star through', ecd)), ['custom']);
       expect(moves(typed('star through', contra)), ['star_through']);
-      expect(
-        counterparts.isShadowed('star_through', DanceForm.ecd),
-        isFalse,
-      );
+      expect(counterparts.isShadowed('star_through', DanceForm.ecd), isFalse);
 
       expect(moves(typed('star through', ecd, danceForm: DanceForm.ecd)), [
         'star_through',
@@ -214,9 +211,7 @@ void main() {
 
     test("upgrades a contra-only line in an English dance to contra's "
         'figure', () {
-      final out = reparseImportGapFigures([
-        gap('star through'),
-      ], taxonomy: ecd);
+      final out = reparseImportGapFigures([gap('star through')], taxonomy: ecd);
       expect(moves(out.figures), ['star_through']);
     });
 

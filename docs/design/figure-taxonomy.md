@@ -4136,7 +4136,8 @@ bumps](#dance-links-and-taxonomy-bumps)).
     `ecd_courtesy_turn`, movements contra already had.
     - **Who decided.** The maintainer asked on 13 December 2026 for an issue
       for each, from the assessment's list of named figures the taxonomy
-      lacked. Their shapes are the implementer's calls, not yet ratified:
+      lacked, and ruled that "wheel around" is a turn as a couple (recorded
+      in #2964). Their shapes are the implementer's calls, not yet ratified:
       each takes `who`, the end facing params, the destination params and 4
       beats; the California twirl has no `hand`, as in contra; the courtesy
       turn takes contra's `whom` and `direction`, but `direction` defaults to
@@ -4154,7 +4155,11 @@ bumps](#dance-links-and-taxonomy-bumps)).
       `endFacing` is a dancer, which the twin holds as `facingDancer` with
       that dancer in `endFacingWhom` (`FigureTwin.facesDancer`); a dancer ECD
       has no selector for (`opposites`) keeps the figure contra's. Contra's
-      default rotation is not carried. "Convert English dances" converts
+      default rotation, which its figure editor seeds every new courtesy
+      turn with and its display leaves unsaid, is not carried, nor are the
+      `unspecified` sentinels it seeds (`FigureTwin.seeded`): a stored
+      `counterclockwise` cannot tell a choice from the seed. A clockwise one
+      is carried. "Convert English dances" converts
       them; the silent upgrade waits on ADR-010's step 5 (#2903). In an
       English dance, contra's three are shadowed from v2 on, so the picker
       offers ECD's and a line is no longer borrowed from contra's grammar.

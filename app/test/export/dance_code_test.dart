@@ -358,7 +358,11 @@ void main() {
       final back = (source as DecodedFigures).figures;
       expect(back, figures);
       for (final figure in back) {
-        expect(ecdTaxonomy.validateFigure(figure), isEmpty, reason: figure.move);
+        expect(
+          ecdTaxonomy.validateFigure(figure),
+          isEmpty,
+          reason: figure.move,
+        );
       }
     });
 

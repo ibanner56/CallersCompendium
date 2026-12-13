@@ -4460,25 +4460,35 @@ ECD dance.
   custom). With a side or `cloverleaf` as well, or toward anyone but a
   partner, the line stays custom.
 - **Couple turns** (#2964, #2965, #2966, ECD taxonomy v2). `turn as a
-  couple`, `turn as couples`, `wheel as a couple`, `wheel as couples` and
-  `couples wheel` are `ecd_turn_as_couples`; in `couples wheel`, `couples` is
+  couple`, `turn as couples`, `wheel as a couple`, `wheel as couples`,
+  `couples wheel`, and `wheel around` or `wheel round` (the maintainer, 13
+  December 2026, recorded in #2964) are `ecd_turn_as_couples`; in `couples wheel`, `couples` is
   the movement's name, not its subject, and the `as` inside these names
   never starts the other side of a `meanwhile`. `California twirl`, `Cal
   twirl` and `California turn` are `ecd_california_twirl`. `courtesy turn`
   is `ecd_courtesy_turn`, with its dancers before or after it (`partners
   courtesy turn`, `courtesy turn with partner`), a rotation (`clockwise`,
-  `cw`), and an end facing (`, face next neighbors`); a line naming dancers
-  on both sides (`1s courtesy turn 2s`) is not read, since no source names
-  who is turned. A courtesy turn straight after a chain or a right and left
-  through, in one line (`right and left through, courtesy turn`, `ladies
-  chain. Courtesy turn.`), stays custom: it is that movement's own turn,
-  and two steps would dance it twice. Typed entry still makes a row of each
-  `;` clause, as contra's does. `wheel around` stays custom until the
-  maintainer rules whether it is a turn as a couple (ADR-006 §9.3). The
-  Caller's Box's `N2` and its other numbered neighbors are not ECD
-  selectors, so `partners courtesy turn, face N2`, which contra's grammar
-  read and an English dance borrowed before v2, now stays custom, as `N2`
-  does after any ECD movement.
+  `cw`), and an end facing (`, face next neighbors`). Dancers named on both
+  sides (`1s courtesy turn 2s`) are its `who` and `whom`, as the display
+  words them. A courtesy turn straight after a chain or a right and left
+  through (`right and left through, courtesy turn`, `ladies chain.
+  Courtesy turn.`, or typed as `right and left through; courtesy turn`,
+  whose `;` clauses would otherwise be two rows) stays custom: it is that
+  movement's own turn, and two steps would dance it twice. The sides of a
+  `meanwhile` are danced at once, so `1s right and left through as 2s
+  courtesy turn` reads.
+  - **Lines no longer borrowed (implementer's note).** In an English dance,
+    contra's three figures are shadowed from v2 on (ADR-010 §4.4), so a line
+    the ECD grammar does not read in full is no longer taken from contra's
+    grammar and stays custom. Lines that read through contra's grammar
+    before and are custom now include The Caller's Box's numbered dancers
+    (`N2 neighbor courtesy turn`, `P2 partner courtesy turn`, `partners
+    courtesy turn, face N2`, `N2 neighbor California twirl`), which are not
+    ECD selectors after any ECD movement; `arky` (`Partner arky courtesy
+    turn`); and a `;` clause contra's reader keeps as a note (`Partner
+    courtesy turn (in center); form ring`). Typed with `;`, `ones courtesy
+    turn; face down` is two rows, a courtesy turn and a `face` step, where
+    contra's reading kept one courtesy turn.
 - **Rings.** A circle's or star's fraction ("half way") is a number of places
   from the size of the ring (§7.3): a size the line states (`circle six left
   half way`), the couples the subject names, or the dance's formation

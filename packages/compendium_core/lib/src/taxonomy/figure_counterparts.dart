@@ -253,10 +253,7 @@ const FigureTwinTable contraToEcdTwins = FigureTwinTable(
     'turn_alone': FigureTwin('ecd_turn_alone', {..._who, 'custom', 'beats'}),
     // ECD taxonomy v2 (#2964, #2965, #2966).
     'turn_as_couples': FigureTwin('ecd_turn_as_couples', {..._who, 'beats'}),
-    'california_twirl': FigureTwin('ecd_california_twirl', {
-      ..._who,
-      'beats',
-    }),
+    'california_twirl': FigureTwin('ecd_california_twirl', {..._who, 'beats'}),
     // Contra's rotation defaults to counterclockwise, which contra's editor
     // seeds a new figure with and its display leaves unsaid, so a stored
     // counterclockwise states nothing: the twin's stays unspecified, as an
@@ -267,10 +264,7 @@ const FigureTwinTable contraToEcdTwins = FigureTwinTable(
       'ecd_courtesy_turn',
       {..._who, 'whom', 'direction', 'endFacing', 'beats'},
       facesDancer: {'endFacing'},
-      seeded: {
-        'direction': 'counterclockwise',
-        'whom': ParamVocab.unspecified,
-      },
+      seeded: {'direction': 'counterclockwise', 'whom': ParamVocab.unspecified},
     ),
   },
 );

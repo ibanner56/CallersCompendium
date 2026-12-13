@@ -38,7 +38,7 @@ void main() {
         ]) {
           expect(def.params, contains(key), reason: '$id.$key');
         }
-        expect(ecdTaxonomy.effectiveParams(Figure(move: id))['beats'], 4);
+        expect(ecdTaxonomy.effectiveParams(testFigure(move: id))['beats'], 4);
       }
     });
 
@@ -58,7 +58,9 @@ void main() {
       );
       // Contra's keeps its own default.
       expect(
-        contraTaxonomy.resolve('courtesy_turn')!.params['direction']
+        contraTaxonomy
+            .resolve('courtesy_turn')!
+            .params['direction']
             ?.defaultValue,
         'counterclockwise',
       );
@@ -137,11 +139,9 @@ void main() {
           reason: contra,
         );
         // A namesake both ways: contra's stands for ECD's in a contra dance.
-        expect(
-          shippedCounterparts.counterpartsOf(ecd, DanceForm.contra),
-          {contra},
-          reason: ecd,
-        );
+        expect(shippedCounterparts.counterpartsOf(ecd, DanceForm.contra), {
+          contra,
+        }, reason: ecd);
         // So neither is a labelled borrowing in the other's dances.
         expect(
           shippedCounterparts.isLabelledBorrowing(contra, DanceForm.ecd),
@@ -201,7 +201,7 @@ void main() {
         'rotation in ECD', () {
       // Contra's editor seeds its defaults, counterclockwise and the
       // `unspecified` sentinels, which contra's display leaves unsaid.
-      final picked = Figure(
+      final picked = testFigure(
         move: 'courtesy_turn',
         params: contraTaxonomy.entryParams('courtesy_turn'),
       );
@@ -245,10 +245,7 @@ void main() {
 
     test("contra's dancer faced is ECD's facing a dancer", () {
       final twin = _upgraded(
-        _f('courtesy_turn', {
-          'who': 'partners',
-          'endFacing': 'nextNeighbors',
-        }),
+        _f('courtesy_turn', {'who': 'partners', 'endFacing': 'nextNeighbors'}),
       )!;
       expect(twin.params['endFacing'], ecdEndFacingDancer);
       expect(twin.params[ecdEndFacingWhomParam], 'nextNeighbors');
