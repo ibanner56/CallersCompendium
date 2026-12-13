@@ -1,0 +1,14 @@
+{
+  "id": "2995-ecd-article-and-dance",
+  "user_visible": true,
+  "app": {
+    "fixed": [
+      "In an English dance, a figure line the app shows now reads back as the figure when you type it again: \"a circular hey\", \"a slow circular hey\", \"ones dance a right and left through\", \"ones dance slow rights and lefts\". Before, these stayed as unrecognized text. \"A\" is also read before the other named figures, such as \"a mad robin\"."
+    ]
+  },
+  "core": {
+    "fixed": [
+      "The English line reader skips the article \"a\" before a named figure (the figures a modifier words \"with a\") and \"dance\" after a subject, at any step of a sequence."
+    ]
+  }
+}
