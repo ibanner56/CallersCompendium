@@ -12,11 +12,11 @@
   and so are four figures raised on 11 December 2026 (§9.8).
   Rulings made on 10 and 11 December 2026, after the taxonomy was checked
   against English dance sources, are recorded in §9.7 with the issues that
-  track them, beside one item tracked at the maintainer's request but not
-  yet ruled on. §12.2 S1 is revised for figures borrowed
+  track them, with the head couples, ruled on 13 December 2026. §12.2 S1 is revised for figures borrowed
   between contra and English dances by
   [ADR-010](010-figures-borrowed-across-dance-forms.md), accepted
-  11 December 2026, and not yet implemented.
+  11 December 2026, and implemented in steps (ADR-010 §9); its figure
+  picker landed 13 December 2026.
 - **Roadmap item**: "ECD and Squares support" (Later milestones in
   [ROADMAP.md](../ROADMAP.md))
 - **Deciders**: Maintainers, with community review
@@ -30,7 +30,6 @@ is not released until they have all merged. Before this ruling, sharing one
 bump was this ADR's call (§9.7). The changes still open are:
 
 - end facing ([#2861](https://github.com/ibanner56/CallersCompendium/issues/2861));
-- head couples, whose shape is still to be ruled on ([#2864](https://github.com/ibanner56/CallersCompendium/issues/2864));
 - mirror figures on ECD's moves ([#2829](https://github.com/ibanner56/CallersCompendium/issues/2829));
 - the hey for five ([#2873](https://github.com/ibanner56/CallersCompendium/issues/2873)).
 
@@ -77,6 +76,17 @@ readers outside this repository. In the template's terms: §1.1 and §2–§3
 are the *context* (§1.1 states the requirements), §5–§7 and §12 the
 *decision*, §3 and §5 the *rationale*, and §9–§10 the *consequences* and
 *revisit triggers*.
+
+### What changed when the head couples were added (13 December 2026)
+
+`headCouples` joined the selectors (§6.2), beside `sideCouples`, with the
+head and side dancers by role: `headRole1s`, `headRole2s`, `sideRole1s` and
+`sideRole2s`, the square taxonomy's own tokens. They join ECD taxonomy v2,
+which the spiral opened (below). The maintainer chose this shape on
+13 December 2026 ([#2864](https://github.com/ibanner56/CallersCompendium/issues/2864), §9.7). The line reader reads `heads`,
+`head couples`, and the head and side dancers in the role words
+it already reads, such as "head men" and "side larks" (it reads no
+"leads" or "follows" anywhere yet).
 
 ### What changed when the double Mad Robin was added (12 December 2026)
 
@@ -142,7 +152,7 @@ ruling with the issue that tracks it. They cover:
 - a standalone facing step;
 - a `double` Mad Robin;
 - `crosses` and `casts` in a double figure eight;
-- head couples (tracked at the maintainer's request, not yet ruled on);
+- head couples (ruled on 13 December 2026 and implemented in v2);
 - mirror figures;
 - a citation for Antony's Database;
 - set shapes as destinations (ruled on separately, above).
@@ -161,7 +171,8 @@ balance's shape
 double Mad Robin
 ([#2862](https://github.com/ibanner56/CallersCompendium/issues/2862)), the
 containers' destination
-([#2875](https://github.com/ibanner56/CallersCompendium/issues/2875)) and a
+([#2875](https://github.com/ibanner56/CallersCompendium/issues/2875)), the
+head couples ([#2864](https://github.com/ibanner56/CallersCompendium/issues/2864)) and a
 set to one side
 ([#2850](https://github.com/ibanner56/CallersCompendium/issues/2850)). The
 others are not implemented yet, and join v2 while it is unreleased
@@ -857,7 +868,8 @@ document write values as words, such as "second place", for readability.
 `prevPartners`, `nextPartners`, `thirdPartners`, `fourthPartners`,
 `fifthPartners`, `firstCorners`, `secondCorners`, `corners`, `longCorners`,
 `firstDiagonals`, `secondDiagonals`, `diagonal`, `actives`, `couples`,
-`sideCouples`, `centers`, `top`, `bottom`, `ends`, `middles`, `leftFile`,
+`headCouples`, `sideCouples`, `headRole1s`, `headRole2s`, `sideRole1s`,
+`sideRole2s`, `centers`, `top`, `bottom`, `ends`, `middles`, `leftFile`,
 `rightFile`, `unspecified`.
 
 `ends` and `middles` name positions in the set ("at the ends", "middles")
@@ -869,8 +881,13 @@ set as the caller sees it, facing down the hall (the maintainer's answer,
 
 `unspecified` is a valid value of both `who` and `whom` (§5.2).
 
-There is no selector for the head couples yet. One is tracked in [#2864](https://github.com/ibanner56/CallersCompendium/issues/2864)
-(§9.7).
+`headCouples` are the head couples of a square set or a four-couple
+English dance ("heads forward and back"), beside `sideCouples`.
+`headRole1s`, `headRole2s`, `sideRole1s` and `sideRole2s` are the head and
+side dancers by role ("head men cross"). They are the square taxonomy's own
+tokens (ADR-007 §6.2), and their words follow the reader's dialect ("head
+larks") as a square's do. All five were added in ECD taxonomy v2
+([#2864](https://github.com/ibanner56/CallersCompendium/issues/2864), §9.7).
 
 For a single named dancer: `onesRole1`, `onesRole2`, `twosRole1`,
 `twosRole2`, `threesRole1`, `threesRole2`, `foursRole1`, `foursRole2`. The
@@ -1773,7 +1790,8 @@ balance's shape
 double Mad Robin
 ([#2862](https://github.com/ibanner56/CallersCompendium/issues/2862)), the
 containers' destination
-([#2875](https://github.com/ibanner56/CallersCompendium/issues/2875)) and a
+([#2875](https://github.com/ibanner56/CallersCompendium/issues/2875)), the
+head couples ([#2864](https://github.com/ibanner56/CallersCompendium/issues/2864)) and a
 set to one side
 ([#2850](https://github.com/ibanner56/CallersCompendium/issues/2850)) have. The
 maintainer confirmed on 12 December that the assessment is done. The shapes in
@@ -1790,7 +1808,7 @@ proposals; the rulings here are not.
 | **End facing:** a structured list with a `custom` fallback, with values built from selectors ("facing first corner"). It is held on travelling movements, and also as a facing step of its own ("all face up") (§6.1). | The maintainer, 10 December. The list with a fallback is the maintainer's own; building it from selectors, and holding it on travelling movements and as a standalone step, approve the author's recommendations. | [#2861](https://github.com/ibanner56/CallersCompendium/issues/2861) |
 | **Mad Robin:** in ECD the standard figure has one couple moving while the other stands, so `mad_robin` needs a `double` flag like `figure_eight`'s (§7.2). **Implemented** in ECD taxonomy v2, with the issue's proposed shape, which the maintainer approved on 12 December (recorded in the description of the pull request that closes the issue). | The maintainer, 10 December | [#2862](https://github.com/ibanner56/CallersCompendium/issues/2862) |
 | **Double figure eight:** the couple that starts by crossing and the couple that starts by casting are named `crosses` and `casts` (§7.4). Turning `double` off sets them back to unstated; an unstated one is not stored; and the line keeps `who` as well as naming them. Implemented in ECD v2. | The maintainer, 10 December (the names; the author had proposed reusing `who` and `whom`) and 12 December (the rest). | [#2863](https://github.com/ibanner56/CallersCompendium/issues/2863) |
-| **Head couples** as a selector, beside `sideCouples` (§6.2). | The author's recommendation; the maintainer asked on 11 December for it to be tracked. Its shape is not yet ruled on. | [#2864](https://github.com/ibanner56/CallersCompendium/issues/2864) |
+| **Head couples** as a selector, beside `sideCouples`, and the head and side dancers by role (§6.2). `headCouples`, with the square's `headRole1s`, `headRole2s`, `sideRole1s` and `sideRole2s`. **Implemented** in ECD taxonomy v2. | The author's recommendation; the maintainer asked on 11 December for it to be tracked, and on 13 December chose the shape: `headCouples` and all four role tokens. Rejected: the square's `heads` and `sides`, because ECD already has `sideCouples` and would then mix two styles of name or need a migration; and `headCouples` alone, with the head dancers by role left to a later way of combining selectors, which would leave "head men cross" as text. | [#2864](https://github.com/ibanner56/CallersCompendium/issues/2864) |
 | **Mirror figures:** mirror directions in English dances are tracked with contra's. They include a mirror shoulder round, and turn single "away from" or "toward" partner, which is a mirror turn (§7.2). | The maintainer, 10 and 11 December | [#2829](https://github.com/ibanner56/CallersCompendium/issues/2829) |
 | **A destination on the containers:** a `sequence`, `meanwhile` or `modifier` says where the whole group ends, with a movement's destination params, shown after the group's line and in canonical text; a child keeps its own (§5.6, §6.4). Only an English dance offers it. The line reader gives a `meanwhile` or `sequence` the group-wide destination its last step ends with. Implemented in ECD v2. | The maintainer: asked for on 11 December on the decision sheet; the shape on 13 December, approving the author's recommendation, and the line reader's rule for both containers. The issue's display ", ending {destination}" was rejected (it would read "ending ending improper"); offering it in every form was rejected for want of contra evidence. | [#2875](https://github.com/ibanner56/CallersCompendium/issues/2875) |
 | **Spiral:** a movement with parameters for direction, travel, and in or out (§7.5). Implemented in ECD taxonomy v2. | The maintainer, 11 December, on the decision sheet for this assessment. On 12 December the maintainer asked for it to be implemented and approved the proposed names and values. | [#2874](https://github.com/ibanner56/CallersCompendium/issues/2874) |
@@ -1960,9 +1978,16 @@ an all-English evening.
   contra dialect has today (§9.1, point 1).
 
   *Revised by [ADR-010](010-figures-borrowed-across-dance-forms.md)
-  (accepted 11 December 2026, not yet implemented): contra and English
+  (accepted 11 December 2026): contra and English
   dances may borrow each other's figures where the dance's own form has
   nothing standing for them (ADR-010 §3).*
+
+  *Note (13 December 2026): "the figure editor offers only the figures of
+  the dance's own form" is superseded for contra and English dances by
+  [ADR-010 §4.3](010-figures-borrowed-across-dance-forms.md#43-the-figure-picker):
+  the picker also offers the other form's figures that the dance's own form
+  has nothing standing for, after its own and labelled with their form. A
+  square dance's picker still offers only square calls.*
 - **S2. A new dance's form** comes from a setting: "Make this a user
   setting with each dance form as an option along with "last used"". The
   recommendation was the last form used on the device, with no setting.

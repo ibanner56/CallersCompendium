@@ -415,7 +415,10 @@ the moves — inside your dances. It works by stacking up rows and groups:
    — but its line is still found by the search bar.
 2. Optionally **pin the move to a section** (for example B2), so it only counts
    when it appears there.
-3. Optionally set the move's **parameters** to be more specific.
+3. Optionally set the move's **parameters** to be more specific. Choices that
+   a figure's own name already says also find figures by that name: a balance
+   whose formation is a ring finds balance the ring, and a do si do by the
+   left shoulder finds see saws.
 4. Add a **Sequence (then)** to require one move right after another — "a chain
    *then* a swing." Only a move directly after the first counts, not one later
    in the dance. A dance is treated as a loop, so the first move counts as

@@ -14509,7 +14509,7 @@ abstract class AppLocalizations {
   /// **'The timed steps of the sequence in figure {position} take {actual} beats, leaving none of its {expected} for the rest.'**
   String validationSequenceSpanNoRoom(int position, int actual, int expected);
 
-  /// Editor warning when a dance holds figures of another dance type than its own, for example after its type was changed. {danceForm} and {figureForm} are dance type names such as 'Contra' or 'English (ECD)'. {pickerForm} is the type whose figures the picker offers: the dance's own, or Contra's for a type that has no figure list of its own.
+  /// Editor warning when a square dance holds figures of another dance type than its own, for example after its type was changed (contra and English dances have their own wordings). {danceForm} and {figureForm} are dance type names such as 'Contra' or 'English (ECD)'. {pickerForm} is the type whose figures the picker offers: the dance's own, or Contra's for a type that has no figure list of its own.
   ///
   /// In en, this message translates to:
   /// **'This dance is {danceForm}, but {count, plural, =1{1 figure is} other{{count} figures are}} from {figureForm}. They are kept as they are, but the figure picker offers only {pickerForm} figures.'**
@@ -14518,6 +14518,22 @@ abstract class AppLocalizations {
     String danceForm,
     String figureForm,
     String pickerForm,
+  );
+
+  /// Editor warning when a contra or English dance holds square calls, which are not taken into contra or English dances. {danceForm} is a dance type name such as 'Contra' or 'English (ECD)'.
+  ///
+  /// In en, this message translates to:
+  /// **'This dance is {danceForm}, but {count, plural, =1{1 figure is a square call} other{{count} figures are square calls}}. They are kept as they are.'**
+  String validationOtherFormFiguresSquareCalls(int count, String danceForm);
+
+  /// Editor warning when a contra or English dance holds figures of the other of those two dance types where the dance's own type has a figure of its own standing for them (one of the same name, or its equivalent). {danceForm} and {figureForm} are dance type names such as 'Contra' or 'English (ECD)'. Figures with no equivalent are not counted: the editor labels them instead.
+  ///
+  /// In en, this message translates to:
+  /// **'This dance is {danceForm}, but {count, plural, =1{1 figure is} other{{count} figures are}} from {figureForm}, and {danceForm} has a figure of its own for each. They are kept as they are.'**
+  String validationOtherFormFiguresShadowed(
+    int count,
+    String danceForm,
+    String figureForm,
   );
 
   /// Editor warning on a square dance for a figure whose beats run past the end of a phrase, so that phrase's calls do not fill it exactly (traditional squares are phrased call by call). {position} is the figure's number in the dance. {label} is the phrase's name from the dance's phrase structure, such as 'A1'.

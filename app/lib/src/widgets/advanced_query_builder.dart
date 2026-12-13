@@ -1530,9 +1530,10 @@ bool _paramSaidById(Taxonomy taxonomy, String moveId, String param) =>
 
 /// Whether a figure of [moveId] whose [param] is [value] is stored under an
 /// alias listed as a move ([MoveAlias.listedAsMove]) instead: a forward and
-/// back in long lines is stored as `long_lines` (taxonomy v39), so a leaf for
-/// `forward_and_back` in long lines, which compiles to the stored id, could
-/// never match. That value is searched by picking the alias.
+/// back in long lines is stored as `long_lines` (taxonomy v39), and the
+/// compiler does not carry a leaf for `forward_and_back` in long lines over
+/// to that single-pin listed alias (`aliasesNamedByParams`), so it would never
+/// match. That value is searched by picking the alias.
 bool _storedAsListedAlias(
   Taxonomy taxonomy,
   String moveId,

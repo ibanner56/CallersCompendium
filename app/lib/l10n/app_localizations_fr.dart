@@ -9961,6 +9961,32 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
+  String validationOtherFormFiguresSquareCalls(int count, String danceForm) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count figures sont des appels de square dance',
+      one: '$count figure est un appel de square dance',
+    );
+    return 'Cette danse est de type $danceForm, mais $_temp0. Elles restent telles quelles.';
+  }
+
+  @override
+  String validationOtherFormFiguresShadowed(
+    int count,
+    String danceForm,
+    String figureForm,
+  ) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count figures viennent',
+      one: '$count figure vient',
+    );
+    return 'Cette danse est de type $danceForm, mais $_temp0 de $figureForm, et le type $danceForm a sa propre figure pour chacune. Elles restent telles quelles.';
+  }
+
+  @override
   String validationFigureCrossesPhrase(int position, String label) {
     return 'La figure $position dépasse la fin de $label. Dans un square dance, les appels de chaque phrase doivent la remplir exactement.';
   }
