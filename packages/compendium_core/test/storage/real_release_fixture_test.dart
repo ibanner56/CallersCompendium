@@ -468,8 +468,8 @@ Future<void> _v41MigratesAndKeepsItsData(Directory dir, File source) async {
   // count, so its usual one bar in contra is 3 beats in this dance's bars of
   // three (its `4*8*3` phrases, with no meter stated; the maintainer's
   // decision of 13 December 2026), while the long lines' stated 8 is
-  // the dance's own beats already. The dance is stamped, since the upgrade
-  // is an edit that syncs.
+  // carried as it is (ADR-010 §9 step 5). The dance is stamped, since the
+  // upgrade is an edit that syncs.
   expect(ecd.formation.shape, FormationShape.dupleProper);
   expect(ecd.formation.improper, isFalse);
   expect(ecd.phraseStructure.raw, '4*8*3');

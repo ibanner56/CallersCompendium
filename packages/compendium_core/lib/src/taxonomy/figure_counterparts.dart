@@ -559,9 +559,13 @@ final class FigureCounterparts {
 /// meter of the dance in which they're used." A length that is no whole
 /// number of the dance's beats (an odd contra count in 3/4) cannot be
 /// stored, so the figure has no twin there and stays borrowed. A stated
-/// count is the dance's own beats already (the editor and the importers
-/// count it in the dance's bars) and is carried as it is. Where
-/// [beatsPerBar] is null the count is kept as it danced, as before.
+/// count is carried as it is: one typed in an English dance's editor is in
+/// its bars already, and a stored count cannot say whether it was typed or
+/// seeded. One stored while the dance was contra (the contra editor seeds
+/// every picked figure's usual count, and a change of Type keeps counts in
+/// beats) is carried in contra's beats too: ADR-010 §9 step 5 records this
+/// as open. Where [beatsPerBar] is null the count is kept as it danced, as
+/// before.
 Figure? twinOf(
   Figure figure,
   FigureTwinTable table, {

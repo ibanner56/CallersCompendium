@@ -776,10 +776,24 @@ one pull request per step, in this order. Each step updates this section.
    counted such a figure by the phrase it starts in, which the upgrade does
    not know without walking the dance's timing, and which would change if
    a figure before it changed length.
-   *Agent's call:* a stated count is not converted. The editor enters an
-   English dance's counts in its bars for every row, borrowed ones included,
-   and the CSV and Caller's Companion importers read a borrowed line's bars
-   by the dance's meter, so a stated count is already the dance's beats.
+   *Agent's call:* a stated count is not converted: a count typed in an
+   English dance's editor is entered in its bars and stored as the dance's
+   beats, and a stored count cannot say whether it was typed or seeded. The
+   editor never seeds a contra figure that has a twin in an English dance:
+   its picker offers only borrowed figures no English figure shadows
+   (`MoveAutocomplete`), and a typed or imported line is taken as borrowed
+   figures only when none is shadowed (`takesBorrowedReading`), so such a
+   figure has no twin to become. A contra figure with a twin reaches an
+   English dance with a stated count another way: chiefly a dance whose
+   Type is changed from contra to English, since every figure picked in a
+   contra dance stores its usual count, and a change of Type keeps counts in
+   beats (`DanceEditorController.setForm`). That count is carried as it is,
+   so a pass through picked while the dance was contra and saved after it
+   was made English in 3/4 becomes a 2-beat `ecd_pass_through`, not the 3
+   beats the meter rule gives one with no count. This is open, not decided:
+   reaching it needs either a change of Type that counts such figures in the
+   new bars, against `setForm`'s rule that it changes no count, or storage
+   that tells a seeded count from a typed one.
    *Agent's call:* a length that is no whole number of the dance's beats
    (an odd contra count in a bar of three) has no twin there and stays
    borrowed; no shipped twin's usual count is odd, so none does today. The
