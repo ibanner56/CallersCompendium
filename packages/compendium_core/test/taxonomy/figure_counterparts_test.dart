@@ -101,6 +101,12 @@ void main() {
         counterparts.isBorrowed(standStillMove, DanceForm.square),
         isFalse,
       );
+      // Every form's new dance starts with stand still rows.
+      expect(counterparts.isBorrowed(standStillMove, DanceForm.ecd), isFalse);
+      expect(
+        counterparts.isLabelledBorrowing(standStillMove, DanceForm.ecd),
+        isFalse,
+      );
     });
 
     test('a custom line, a container or an unknown ID is never borrowed', () {
@@ -236,6 +242,70 @@ void main() {
       expect(twin?.move, 'swing');
       expect(twin?.params['who'], 'partners');
       expect(withCopy.isShadowed('ecd_swing', DanceForm.contra), isTrue);
+    });
+  });
+
+  group('figureTaxonomy', () {
+    test(
+      'a contra dance\'s rows resolve English figures by their home form',
+      () {
+        final taxonomy = counterparts.figureTaxonomy(DanceForm.contra);
+        expect(taxonomy.form, DanceForm.contra);
+        expect(taxonomy.resolve('ecd_siding'), isNotNull);
+        expect(taxonomy.resolve('swing'), isNotNull);
+        // Its own figures come first: a lookup by name finds contra's circle.
+        expect(taxonomy.moves.keys.first, contraTaxonomy.moves.keys.first);
+      },
+    );
+
+    test('an English dance\'s taxonomy already resolves contra figures', () {
+      expect(
+        counterparts.figureTaxonomy(DanceForm.ecd),
+        same(shippedTaxonomies.forForm(DanceForm.ecd)),
+      );
+    });
+
+    test('square calls stay out of contra and English dances (§4.8)', () {
+      expect(
+        counterparts.figureTaxonomy(DanceForm.contra).resolve('sq_promenade'),
+        isNull,
+      );
+      expect(
+        counterparts.figureTaxonomy(DanceForm.square),
+        same(shippedTaxonomies.forForm(DanceForm.square)),
+      );
+    });
+  });
+
+  group('isLabelledBorrowing', () {
+    test('only a borrowed contra or English figure with no counterpart', () {
+      expect(
+        counterparts.isLabelledBorrowing('ecd_siding', DanceForm.contra),
+        isTrue,
+      );
+      // Shadowed by contra's namesake: it stands on its own.
+      expect(
+        counterparts.isLabelledBorrowing('ecd_circle', DanceForm.contra),
+        isFalse,
+      );
+      expect(
+        counterparts.isLabelledBorrowing('swing', DanceForm.contra),
+        isFalse,
+      );
+      expect(
+        counterparts.isLabelledBorrowing('sq_promenade', DanceForm.contra),
+        isFalse,
+      );
+      expect(
+        counterparts.isLabelledBorrowing('ecd_siding', DanceForm.square),
+        isFalse,
+      );
+      // Both ways: a contra figure English has nothing like, in an English
+      // dance, is labelled too.
+      expect(
+        counterparts.isLabelledBorrowing('give_and_take', DanceForm.ecd),
+        isTrue,
+      );
     });
   });
 }

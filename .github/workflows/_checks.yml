@@ -128,9 +128,9 @@ jobs:
       - name: Report comment weight (informational)
         run: python3 tools/ci/report_comment_weight.py --top 10
       # PR-only in ci.yml (the `advisories` job needs the base ref); only its own
-      # logic is exercised here. See tools/ci/report_missing_core_changelog.py.
-      - name: Test the core-changelog advisory report
-        run: python3 tools/ci/test_report_missing_core_changelog.py
+      # logic is exercised here. See tools/ci/report_missing_package_changelog.py.
+      - name: Test the package-changelog advisory report
+        run: python3 tools/ci/test_report_missing_package_changelog.py
       # PR-only in ci.yml as well, for the same reason. See tools/ci/report_figure_namesakes.py.
       - name: Test the figure-namesake advisory report
         run: python3 tools/ci/test_report_figure_namesakes.py

@@ -336,6 +336,12 @@ class DanceEditorController extends ChangeNotifier {
   /// form's (ADR-006 §12.1, F6). It follows a change of form at once.
   Taxonomy get taxonomy => shippedTaxonomies.forForm(_form);
 
+  /// The taxonomy this dance's figures are shown, edited and checked with,
+  /// one by one: [taxonomy] with the figures of the form it borrows from
+  /// laid under it, so a borrowed figure keeps its home form's parameters,
+  /// defaults and checks (ADR-010 §4.2). Text is read with [taxonomy].
+  Taxonomy get figureTaxonomy => shippedCounterparts.figureTaxonomy(_form);
+
   /// The shapes the formation field offers: the dance form's own
   /// ([offeredFormationShapes]), plus the dance's current shape when that is
   /// not one of them, such as an ECD dance imported with a contra shape, so
@@ -1369,8 +1375,10 @@ class DanceEditorController extends ChangeNotifier {
 
   /// A warning when the dance holds figures of another form than its own,
   /// such as English figures in a dance changed to contra: they are kept and
-  /// shown as they are, but this form's picker does not offer them, and the
-  /// other form's checks do not apply. Null when every figure is the form's
+  /// shown as they are, but this form's picker does not offer them. Between
+  /// contra and English they are edited and checked with their own form's
+  /// definition ([figureTaxonomy]); elsewhere the other form's checks do not
+  /// apply. Null when every figure is the form's
   /// own (a form with no figures of its own uses contra's), or a custom or
   /// structural one, which every form shares, or a stand still in a square
   /// dance.
@@ -2731,7 +2739,7 @@ class DanceEditorController extends ChangeNotifier {
     final found = <({FigureDraft draft, List<String> params})>[];
     void visit(Iterable<FigureDraft> drafts) {
       for (final draft in drafts) {
-        final missing = unstatedParamsBlockingSave(draft, taxonomy);
+        final missing = unstatedParamsBlockingSave(draft, figureTaxonomy);
         if (missing.isNotEmpty) found.add((draft: draft, params: missing));
         visit(draft.meanwhileSides ?? const []);
         visit(draft.modifierFigures ?? const []);

@@ -380,7 +380,6 @@ void main() {
         'Fall back; Star left 1',
         'Star left 1; face up; fall back',
         'Partner swing; bend the line', // 59
-        'Partner swing; form ring of four',
         'Partner swing; cross over',
       ]) {
         _staysWholeCustom(line);
@@ -843,7 +842,9 @@ void main() {
       // touches role terms, so a note that names none must never change.
       final renderer = FigureRenderer(contraTaxonomy);
       const lines = {
-        '(8) Partner swing; face up': 'face up',
+        // A swing's facing is its `endFacing` (2026-12-12), so a move with
+        // no such param carries the note here.
+        '(8) Ones cast off; face up': 'face up',
         '(8) Long lines forward and back; finish proper': 'finish proper',
         '(8) Ones go up outside; return to place': 'return to place',
       };

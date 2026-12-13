@@ -494,7 +494,30 @@ one pull request per step, in this order. Each step updates this section.
    the upgrade share one conversion instead of keeping a contra-to-ECD one
    apart. The rejected alternative kept that conversion in
    `ecd_migration.dart` and wrote a second one for later tables.
-2. **Showing and editing borrowed figures** (§4.2, §4.7): not started.
+2. **Showing and editing borrowed figures** (§4.2): landed.
+   `FigureCounterparts.figureTaxonomy` lays the other borrowing form's figures
+   under a dance's own taxonomy (`borrowingForms`: contra and English, §4.8),
+   so the dance editor's rows and its required-value check, and the
+   repertoire's figure names, resolve a borrowed figure through its home
+   form. Whatever enters or reads figures by name in the editor (the picker,
+   a typed or pasted line, the figure words a note marks) keeps the dance's
+   own taxonomy (`BorrowedFiguresScope.entryTaxonomy`) until steps 3 and 4.
+   Contra's stand still, the placeholder a new dance starts with in every
+   form, is never borrowed. A borrowed
+   figure the dance's own form has no counterpart for carries its form's
+   label on its row (`isLabelledBorrowing`). *The maintainer decided*
+   (12 December 2026) that only those rows are labelled: "once a figure makes
+   it into a dance form's own taxonomy, it should stand on its own". Rows the
+   warning counts because a counterpart shadows them, and square calls, are
+   not labelled. *Implementer's call:* a figure inside a container (a side of
+   a meanwhile, a step of a sequence) carries no label, since the container's
+   row reads as one sentence; the rejected alternative labelled each side's
+   own editor. *Implementer's call:* the wording of §4.7 (a borrowed
+   figure's name from its home form's dialect) is step 2b. With the shipped
+   dialects, which rename no figures, a borrowed figure already reads in its
+   home form's names and the dance's role terms. The rejected alternative
+   blended dialects in this step, which touches every screen that picks a
+   dance's dialect.
 3. **The picker and the editor's warning** (§4.3, §4.5): not started.
 4. **Reading text** (§4.4): not started.
 5. **The silent upgrade** (§4.6): not started. *The maintainer decided*

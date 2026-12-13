@@ -24,7 +24,9 @@ import '../taxonomy/user_figure_use.dart';
 /// it as untrusted even though it now lives locally.
 const int maxReparseTextLength = 2000;
 
-/// Re-runs the fan-out parser ([parseFigureLineFanOut]) over the stored text of
+/// Re-runs the fan-out parser ([parseFigureLineFanOut]), after the Caller's
+/// Box reading of a move with trailing facing or shape clauses
+/// ([lineWithTrailingFacings]), over the stored text of
 /// every [CustomOrigin.importGap] custom figure in [figures], upgrading in place
 /// any that now map to a structured taxonomy move.
 ///
@@ -328,6 +330,9 @@ Figure? _tryUpgrade(
   final starPromenade = mentionsStarPromenade(line.text);
   if (starPromenade && !_readsStarPromenadeSubject(source)) return null;
 
+  // Otherwise a move with trailing facing or shape clauses reads as the
+  // Caller's Box importer reads it ([lineWithTrailingFacings]): the
+  // single-line reader below never splits at `;`.
   final read = starPromenade && source == ProvenanceSource.contradb
       ? _contraDbStarPromenadeLine(
           line.text,
@@ -335,16 +340,33 @@ Figure? _tryUpgrade(
           progression: figure.progression,
           taxonomy: taxonomy,
         )
-      : parseFigureLineFanOut(
-          line.text,
-          beats: line.beats,
-          progression: figure.progression,
-          taxonomy: taxonomy,
-          // Same rule as free-text entry: a saved import-gap custom whose line
-          // only parses with a leftover move/`and back`/number note must stay
-          // custom, or this upgrade would undo the demotion that made it one.
-          demoteNoteTails: true,
-        );
+      : lineWithTrailingFacings(
+              line.text,
+              beats: line.beats,
+              progression: figure.progression,
+              taxonomy: taxonomy,
+              // The move itself must read as the reader below would read
+              // it, or this would undo the demotion described there.
+              firstClauseReads: (clause) {
+                final head = parseFigureLineFanOut(
+                  clause,
+                  taxonomy: taxonomy,
+                  demoteNoteTails: true,
+                );
+                return head != null && !head.isCustom;
+              },
+            ) ??
+            parseFigureLineFanOut(
+              line.text,
+              beats: line.beats,
+              progression: figure.progression,
+              taxonomy: taxonomy,
+              // Same rule as free-text entry: a saved import-gap custom
+              // whose line only parses with a leftover move/`and back`/number
+              // note must stay custom, or this upgrade would undo the
+              // demotion that made it one.
+              demoteNoteTails: true,
+            );
   // A side of a meanwhile, or a part of a modifier, reads a forward and back
   // as an import now reads that side ([forwardAndBackSide], #2808), so a
   // side stored before then as custom text is upgraded too.
