@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:compendium_core/compendium_core.dart';
 import 'package:compendium_core/src/imports/borrowed_figure_reading.dart';
 import 'package:test/test.dart';
@@ -268,6 +270,252 @@ void main() {
         'up_the_hall',
         'custom',
       ]);
+    });
+  });
+  // Real lines, from the frozen import corpus
+  // (`test/imports/fixtures/figure_text_corpus.txt`).
+  const crossLine = 'Robins cross Right shoulder';
+  const shadowedLine = 'Partner swing; fall back';
+
+  group("the Caller's Box import", () {
+    List<Figure> imported(List<String> lines) {
+      final draft = CallersBoxAdapter().parse(
+        RawRecord(
+          source: ProvenanceSource.callersbox,
+          externalId: '1',
+          payload: jsonEncode({
+            'ID': '1',
+            'Name': 'Probe',
+            'Permission': 'full',
+            'phrases': [
+              {'name': 'A1', 'figures': lines},
+            ],
+          }),
+          contentType: 'application/json',
+          permission: 'full',
+        ),
+      );
+      expect(draft.dance.form, DanceForm.contra);
+      return (draft.dance.figuresSource as DecodedFigures).figures;
+    }
+
+    List<Figure> tcbRead(String line) => parseFigureLines(
+      line,
+      beats: 4,
+      frontEnd: tcbFigureFrontEnd,
+      laterClausesShareLineCount: true,
+    );
+
+    test("reads a line its own reading leaves unrecognized as ECD's "
+        'figure', () {
+      // Control: the Caller's Box reading leaves it unread; ECD's reads it as
+      // a figure contra has none like.
+      expect(moves(tcbRead(crossLine)), ['custom']);
+      expect(moves(readEcdLineFigures(crossLine, beats: 4)), ['ecd_cross']);
+      expect(counterparts.isShadowed('ecd_cross', DanceForm.contra), isFalse);
+
+      final figures = imported(['(4) $crossLine', '(4) Neighbor balance']);
+      expect(moves(figures), ['ecd_cross', 'balance']);
+      expect(figures.first.params['who'], ['role2s']);
+      expect(figures.first.beats, 4);
+    });
+
+    test("reads a compound's unrecognized heading as ECD's figure, its "
+        'steps kept as the note', () {
+      // Control: a step the Caller's Box reading leaves unread keeps the
+      // block from reading as its steps.
+      expect(moves(tcbRead('Robins zork')), ['custom']);
+
+      final figures = imported([
+        '(4) $crossLine:',
+        '    (2) Robins zork',
+        '    (2) Neighbor balance',
+      ]);
+      expect(moves(figures), ['ecd_cross']);
+      expect(figures.single.beats, 4);
+      expect(figures.single.note, contains('(2) role2s zork'));
+    });
+
+    test('keeps a line whose ECD reading holds a shadowed figure', () {
+      // Control: ECD reads the whole line, its swing shadowed by contra's.
+      expect(moves(tcbRead(shadowedLine)), ['custom']);
+      expect(moves(readEcdLineFigures(shadowedLine, beats: 4)), [
+        'ecd_swing',
+        'ecd_fall_back',
+      ]);
+      expect(counterparts.isShadowed('ecd_swing', DanceForm.contra), isTrue);
+
+      expect(moves(imported(['(8) $shadowedLine'])), ['custom']);
+    });
+
+    test('never reads a square dance\'s line again', () {
+      // The Caller's Box import makes every dance a contra; its reading of a
+      // line takes the form it is given, and a square's is none.
+      expect(
+        moves(
+          readTcbBorrowedFigures(
+            crossLine,
+            beats: 4,
+            danceForm: DanceForm.contra,
+          )!,
+        ),
+        ['ecd_cross'],
+      );
+      expect(
+        readTcbBorrowedFigures(
+          crossLine,
+          beats: 4,
+          danceForm: DanceForm.square,
+        ),
+        isNull,
+      );
+      expect(
+        readTcbBorrowedFigures(crossLine, beats: 4, danceForm: null),
+        isNull,
+      );
+    });
+  });
+
+  group('the ContraDB import', () {
+    List<Figure> imported(List<(int, String)> rows) {
+      final trs = [
+        for (final (beats, text) in rows)
+          '<tr><td>A1</td><td class=dance-show-beats>$beats</td>'
+              '<td><div class="show-figure">$text</div></td></tr>',
+      ].join();
+      final draft = ContraDbHtmlAdapter().parse(
+        RawRecord(
+          source: ProvenanceSource.contradb,
+          externalId: '1',
+          payload:
+              '<!DOCTYPE html><html><head><title>x</title></head>'
+              '<body class="dances-show-body">'
+              '<h1 class="dance-show-title">Probe</h1>'
+              '<table class="contra-table-nonfluid">$trs</table>'
+              '</body></html>',
+          contentType: 'text/html',
+        ),
+      );
+      expect(draft.dance.form, DanceForm.contra);
+      return (draft.dance.figuresSource as DecodedFigures).figures;
+    }
+
+    List<Figure> contraDbRead(String line) => [
+      ?parseContraDbFigureLine(
+        scrubFigureText(line),
+        beats: 4,
+        fromContraDb: true,
+      ),
+    ];
+
+    test("reads a row its own reading leaves unrecognized as ECD's "
+        'figure', () {
+      expect(moves(contraDbRead(crossLine)), ['custom']);
+      expect(moves(readEcdLineFigures(crossLine, beats: 4)), ['ecd_cross']);
+      expect(counterparts.isShadowed('ecd_cross', DanceForm.contra), isFalse);
+
+      final figures = imported([(4, crossLine), (4, 'neighbors balance')]);
+      expect(moves(figures), ['ecd_cross', 'balance']);
+      expect(figures.first.beats, 4);
+    });
+
+    test('carries the row\'s progression mark onto the borrowed figure', () {
+      final figures = imported([(4, '$crossLine ⁋')]);
+      expect(moves(figures), ['ecd_cross']);
+      expect(figures.single.progression, isTrue);
+    });
+
+    test('keeps a row whose ECD reading holds a shadowed figure', () {
+      expect(moves(contraDbRead(shadowedLine)), ['custom']);
+      expect(moves(readEcdLineFigures(shadowedLine, beats: 8)), [
+        'ecd_swing',
+        'ecd_fall_back',
+      ]);
+      expect(counterparts.isShadowed('ecd_swing', DanceForm.contra), isTrue);
+
+      expect(moves(imported([(8, shadowedLine)])), ['custom']);
+    });
+
+    test('never reads a square dance\'s row again', () {
+      expect(
+        moves(
+          readContraDbBorrowedFigures(
+            crossLine,
+            beats: 4,
+            danceForm: DanceForm.contra,
+          )!,
+        ),
+        ['ecd_cross'],
+      );
+      expect(
+        readContraDbBorrowedFigures(
+          crossLine,
+          beats: 4,
+          danceForm: DanceForm.square,
+        ),
+        isNull,
+      );
+    });
+  });
+
+  group("the Caller's Companion import", () {
+    Dance imported(String type, List<String> lines) => mapCallersCompanionDance(
+      CcDanceRecord(
+        name: 'Probe',
+        type: type,
+        body: [CcBodySection(label: 'A1', lines: lines)],
+      ),
+    ).dance;
+    List<Figure> figures(Dance dance) =>
+        (dance.figuresSource as DecodedFigures).figures;
+
+    test("reads a contra dance's unrecognized line as ECD's figure", () {
+      // Control: Caller's Companion's contra reading leaves it unread.
+      expect(moves(parseFigureLinesFanOut(crossLine, beats: 4)), ['custom']);
+      expect(moves(readEcdLineFigures(crossLine, beats: 4)), ['ecd_cross']);
+      expect(counterparts.isShadowed('ecd_cross', DanceForm.contra), isFalse);
+
+      final dance = imported('Contra', [
+        '(4) $crossLine',
+        '(4) Neighbor swing',
+      ]);
+      expect(dance.form, DanceForm.contra);
+      expect(moves(figures(dance)), ['ecd_cross', 'swing']);
+    });
+
+    test("reads an English dance's unrecognized line as contra's "
+        'figure', () {
+      // Control: the ECD grammar leaves `Box circulate` unread; contra's
+      // reads it as a figure ECD has none like.
+      const line = 'Box circulate';
+      expect(moves(readEcdLineFigures(line, beats: 4)), ['custom']);
+      expect(moves(parseFigureLinesFanOut(line, beats: 4)), ['box_circulate']);
+      expect(counterparts.isShadowed('box_circulate', DanceForm.ecd), isFalse);
+
+      final dance = imported('English', ['(4) $line']);
+      expect(dance.form, DanceForm.ecd);
+      expect(moves(figures(dance)), ['box_circulate']);
+    });
+
+    test('keeps a line whose other reading holds a shadowed figure', () {
+      expect(moves(parseFigureLinesFanOut(shadowedLine, beats: 8)), ['custom']);
+      expect(moves(readEcdLineFigures(shadowedLine, beats: 8)), [
+        'ecd_swing',
+        'ecd_fall_back',
+      ]);
+      expect(counterparts.isShadowed('ecd_swing', DanceForm.contra), isTrue);
+
+      expect(moves(figures(imported('Contra', ['(8) $shadowedLine']))), [
+        'custom',
+      ]);
+    });
+
+    test("never reads a square dance's line again", () {
+      // Control: the same line borrows in a contra dance (above); a square
+      // reads lines with contra's grammar, which leaves it unread.
+      final dance = imported('Square', ['(4) $crossLine']);
+      expect(dance.form, DanceForm.square);
+      expect(moves(figures(dance)), ['custom']);
     });
   });
 }
