@@ -549,7 +549,8 @@ face in)` ×145.
 <role-code><OppositeHand>)` — `(NR,WL)`, `(PR,ML)`, `(N2R,WL)`, `(SR,WL)` — and
 of every pair that parsed, only **one** states the same hand twice. The role
 pair (`M`/`W`/`1`/`2`) is the **centre** of the wave and the relationship pair
-(`N`/`N0`–`N4`, `P`/`P1`, `S`/`S1`/`S2` — the same `tcbPassPeople` map the hey
+(`N`/`N0`–`N4`, `P`/`P1`, `S`/`S1`/`S2` as measured; `N5`, `O`/`ON` and `TB`
+too since taxonomy v41, #2907 — the same `tcbPassPeople` map the hey
 and grand-right-and-left decoders use) its **sides**, which is the same
 centre/sides model ContraDB's ocean wave already uses. Long waves use
 `(<relationship-code><Hand>, <role> face in)`: 858 `women face in`, 568 `men face
@@ -654,8 +655,9 @@ double-count both the figure and its beats. 7 lines say **"arky"** (roles
 reversed — unmodeled here, and ContraDB has no such concept either). 6 state a
 **rotation amount** the four-slot model has no param for. The rest name dancers
 the vocabulary deliberately does not map (`phantom partner`, `P1`/`P2`/`P4
-partner`, `next corner`, `opposite neighbor`, `bottom couple`, `fives`; the
-last two but one have tokens since taxonomy v41, #2907, not re-measured). A
+partner`, `next corner`, `opposite neighbor`, `bottom couple`, `fives`;
+`opposite neighbor` and `fives` have tokens since taxonomy v41, #2907, not
+re-measured). A
 further 19 lines contain the word "courtesy" but no courtesy turn at all — the
 `("courtesy fling")` variant of a right and left through.
 

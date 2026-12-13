@@ -712,8 +712,9 @@ declines the collapse.
   amount may open its note with the source spelling of a rounded fraction.
   Decimal and hyphenated amounts are read (`1.0`, `0.5`, `1-1/2` turns;
   `1.0`/`0.5` circles, and `5/4` = 5 places). A number right after a dancer
-  word is the dancer, never an amount: `Neighbor 0`–`Neighbor 4` read as the
-  `N0`–`N4` tags, and any other (`Partner 2`) leaves the line custom.
+  word is the dancer, never an amount: `Neighbor 0`–`Neighbor 5` read as the
+  `N0`–`N5` tags (`5` since taxonomy v41, #2907), and any other (`Partner 2`,
+  `Neighbor 6`) leaves the line custom.
   Sets → Programs; user fields → typed custom fields (below).
 - **Formation (#1972).** A `.USR` states the formation in separate `Dance`
   columns, and they are read together rather than taking the first non-empty
@@ -1231,8 +1232,8 @@ list, a second parenthetical, `Progressive weave the ring …`) stays custom.
 
 `Weave the line with neighbor N2 (L;R to S1; R;L to S2)` reads as `Weave the
 line with N2 neighbor` would: `zig_zag` with `who: nextNeighbors` (the
-maintainer's ruling, 2026-12-11, "weave the line is a zigzag"). `N0`–`N4` are
-read; a later neighbour stays custom. Since taxonomy v41 (#2705) a bracket that
+maintainer's ruling, 2026-12-11, "weave the line is a zigzag"). `N0`–`N5` are
+read (`N5` since taxonomy v41, #2907); a later neighbour stays custom. Since taxonomy v41 (#2705) a bracket that
 is only the weave's path fills `slide`, `places` and `destination` and is not
 kept as a note: this line is two places, `slide: left`, to `secondShadows`,
 with the midpoint `to S1` dropped. A bracket that is not only a path (`L;R to

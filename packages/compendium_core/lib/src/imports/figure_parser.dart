@@ -602,10 +602,11 @@ final RegExp _bareInteger = RegExp(r'^\d+$');
 /// never as an amount (#1971): `Neighbor 2 Do-si-do` is next neighbors, not a
 /// do-si-do twice, and `Neighbor 1 allemande Left 3/4` turns ¾, not 1¾.
 ///
-/// A neighbour word followed by `0`–`4` becomes the matching `n0`–`n4` tag, so
+/// A neighbour word followed by `0`–`5` becomes the matching `n0`–`n5` tag
+/// (`5` since taxonomy v41, #2907), so
 /// both spellings resolve through the same [dancerWords] entry. Any other
 /// `Corner 1`/`2`/`3` names a corner set (below). Any other number after a
-/// dancer word (`Neighbor 5`, `Partner 2`, `Shadow 3`) or a corner word
+/// dancer word (`Neighbor 6`, `Partner 2`, `Shadow 3`) or a corner word
 /// (`Corner 5`) is marked with a leading `#`, which no recognizer reads, so the
 /// line falls to custom (or into a prefix match's note) rather than lending
 /// its number to an amount. A number that starts a mixed number is left alone: it is the amount
@@ -619,7 +620,7 @@ void _foldDancerNumbers(List<String> w) {
     if (_startsMixedNumber(w, i + 2)) continue;
     if (_neighborWords.contains(w[i]) && number.length == 1) {
       final n = int.parse(number);
-      if (n <= 4) {
+      if (n <= 5) {
         w[i] = 'n$n';
         w.removeAt(i + 1);
         continue;
@@ -1071,10 +1072,10 @@ String? _takeStatedHand(List<String> w) {
   return null;
 }
 
-/// TCB N-prefix neighbor tags (`N0`..`N4`). Used to absorb a trailing numeric
+/// TCB N-prefix neighbor tags (`N0`..`N5`; `N5` since taxonomy v41, #2907). Used to absorb a trailing numeric
 /// neighbor qualifier ("with neighbor N2", "chain to neighbor N2") that would
 /// otherwise be left over and force the custom fallback.
-const Set<String> _neighborNumbers = {'n0', 'n1', 'n2', 'n3', 'n4'};
+const Set<String> _neighborNumbers = {'n0', 'n1', 'n2', 'n3', 'n4', 'n5'};
 
 /// TCB P-prefix partner tags that have taxonomy tokens (`P`/`P0`–`P5`; taxonomy
 /// v24, issue #732). Used to identify the subset of [dancerWords] keys whose

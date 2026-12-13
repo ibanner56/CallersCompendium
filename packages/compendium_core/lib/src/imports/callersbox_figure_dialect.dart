@@ -882,7 +882,7 @@ void _moveTurnAloneWithNotes(
 
 /// A note that is a single `with N…` clause, as a `[with N2]` or `[with N2,
 /// partner]` bracket leaves.
-final RegExp _withNoteRe = RegExp(r'^with\s+N[0-4]\b[^;]*$');
+final RegExp _withNoteRe = RegExp(r'^with\s+N[0-5]\b[^;]*$');
 
 /// A `;` clause that failed to structure: its index in the clause list, and the
 /// index in the parsed figures of the last figure emitted before it (its note's
@@ -5268,8 +5268,9 @@ bool _isDancerTagBody(String body) {
   return _dancerTagRe.hasMatch(tag) && tcbPassPerson(tag) != null;
 }
 
-// `O`/`ON`, the opposite neighbor, since taxonomy v41 (#2907).
-final RegExp _dancerTagRe = RegExp(r'^(?:[nps][0-9]?|on?)$');
+// `O`/`ON`, the opposite neighbor, and `TB`, the trail buddy where the
+// dance's formation names one, since taxonomy v41 (#2907).
+final RegExp _dancerTagRe = RegExp(r'^(?:[nps][0-9]?|on?|tb)$');
 
 /// True iff [body] contains at least one lowercase ASCII letter (`a`–`z`).
 /// Used as the shape-rule discriminant: prose has lowercase words; shorthand
@@ -5300,7 +5301,7 @@ bool _annotationBodyHasLowercase(String body) =>
 /// N3`), and a line that is not `zig_zag` after annotation stripping is not a
 /// weave.
 ///
-/// `with neighbor N2` (`N0`–`N4`) is read as `with N2 neighbor`, so the
+/// `with neighbor N2` (`N0`–`N5`) is read as `with N2 neighbor`, so the
 /// subject is the `who` (the maintainer's ruling, 2026-12-11: "weave the line
 /// is a zigzag", with `who` from the subject and the codes as the note, which
 /// since v41 holds only a bracket that is not a whole path).

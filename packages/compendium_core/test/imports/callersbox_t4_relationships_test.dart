@@ -1,9 +1,8 @@
 import 'dart:convert';
 
 import 'package:compendium_core/compendium_core.dart';
-import 'package:test/test.dart';
-
 import 'package:compendium_core/testing.dart';
+import 'package:test/test.dart';
 
 import '../figures_support.dart';
 
@@ -361,7 +360,7 @@ void main() {
     }
   });
 
-  group('the fresh-eyes review of #2907', () {
+  group('pasted codes, numbered role pairs and tags', () {
     test(
       'a pasted TB code reads by the dance, the words always as written',
       () {
@@ -405,6 +404,31 @@ void main() {
         expect(f.params['who'], 'partners', reason: tag);
         expect(f.note, tag, reason: tag);
       }
+    });
+
+    test('a TB tag is kept as the note where the formation names one', () {
+      expect(
+        _one('Partner swing (TB)', formation: FormationShape.fourFaceFour).note,
+        'TB',
+      );
+      expect(
+        _one(
+          'Partner swing (TB)',
+          formation: FormationShape.dupleImproper,
+        ).note,
+        'TB',
+      );
+    });
+
+    test('N5 reads wherever N4 does', () {
+      // `Neighbor 5`, a chain's `to neighbor N5`, and a `[with N5]` note on
+      // the clause before a `;`.
+      expect(_one('Neighbor 5 swing').params['who'], 'fifthNeighbors');
+      final chain = _one('Ladies chain to neighbor N5');
+      expect(chain.isCustom, isFalse);
+      expect(chain.note, 'to neighbor n5');
+      final star = _import('Star right 3/4; men turn around [with N5]');
+      expect(star.map((f) => f.note), ['with N5', null]);
     });
   });
 }

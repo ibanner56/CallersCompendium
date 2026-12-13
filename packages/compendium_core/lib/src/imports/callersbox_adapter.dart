@@ -2980,12 +2980,14 @@ class CallersBoxAdapter implements SourceAdapter {
   /// TCB people codes that name a ROLE/COUPLE pair — the dancers in the CENTRE
   /// of a short wave (`M`/`W` roles, `1`/`2` the ones/twos). Everything ELSE in
   /// [tcbPassPeople] names a pair RELATIONSHIP (the wave's sides): `N`,
-  /// `N0`–`N4`, `P`/`P1`, `P0`/`P2`–`P5`, `S`/`S1`/`S2`, and since taxonomy
-  /// v38 the square corners `C1`–`C3` (#1975). TCB uses one people-code
+  /// `N0`–`N5`, `P`/`P1`, `P0`/`P2`–`P5`, `S`/`S1`/`S2`, since taxonomy v38
+  /// the square corners `C1`–`C3` (#1975), and since v41 `O`/`ON` and `TB`
+  /// (#2907), the last by the dance's formation. TCB uses one people-code
   /// notation across heys, grand-right-and-lefts and wave annotations, so this
-  /// reuses that single map rather than duplicating it — and a code the map
-  /// omits (`C4`+, out-of-range partner/neighbor/shadow codes, phantoms, trail
-  /// buddies, …) keeps the line custom, exactly as it does everywhere else.
+  /// reuses that single lookup ([tcbPassPerson]) rather than duplicating it —
+  /// and a code it names no set for (`C4`+, out-of-range partner/neighbor/
+  /// shadow codes, phantoms, `TB` with no formation stated, …) keeps the line
+  /// custom, exactly as it does everywhere else.
   static const Map<String, String> _waveRoleCodes = {
     'm': 'role1s',
     'w': 'role2s',
