@@ -15,8 +15,8 @@
   glossary text, raised on 13 December 2026, is open too (§9.9).
   Rulings made on 10 and 11 December 2026, after the taxonomy was checked
   against English dance sources, are recorded in §9.7 with the issues that
-  track them. So are the head couples and the named figures, ruled on
-  13 December 2026. §12.2 S1 is revised for figures borrowed
+  track them. So are the head couples, the named figures, and the
+  patterns from the coverage recount, ruled on 13 December 2026. §12.2 S1 is revised for figures borrowed
   between contra and English dances by
   [ADR-010](010-figures-borrowed-across-dance-forms.md), accepted
   11 December 2026, and implemented in steps (ADR-010 §9); its figure
@@ -35,18 +35,20 @@ maintainer ruled on them the same day:
   "the second time") join part headings as an open question (§9.5). The
   Shetland reel, and the terms "Presence" and "Hullichan", join the
   questions for ECDDB's maintainers (§9.8, points 7 and 8).
-- **Most need no change**, and are recorded in §9.7: a canon is written
-  with `meanwhile`; miscellaneous details are notes; roles within a group
-  are added to the selectors case by case; an orbit round a group uses
-  `orbit`; sub-couples, phantom places and fancy allemandes are
-  transcription wording or notes; a couple-as-a-unit hey is likely a
-  dolphin hey; a crossover hey is a modifier on a mirror hey; weave,
-  basket and double star can be written with today's figures; grand
-  square is to be borrowed from the square taxonomy (ADR-010); commentary
-  and state lines are notes, destinations or end facings; and position
-  diagrams are notes or attachments.
+- **The rest are the maintainer's readings, most of them hedged**, and are
+  recorded with their hedges in §9.7: a canon is likely a `meanwhile`;
+  miscellaneous details can likely be notes; roles within a group may be
+  added to the selectors case by case; an orbit round a group is `orbit`
+  when `whom` can name the group; sub-couples and phantom places are
+  probably transcription wording, and fancy allemandes probably notes; a
+  couple-as-a-unit hey is likely a dolphin hey; a crossover hey is a
+  modifier on a mirror hey; weave, basket and double star are probably
+  expressible with today's figures; grand square is to be borrowed from
+  square dancing after ADR-010; commentary and state lines are likely
+  notes, destinations or end facings; and position diagrams are notes or
+  attachments.
 - **Dip and dive** is not decided (§9.7).
-- **One-off figures** stay custom (§10).
+- **One-off figures** can remain custom figures (§10).
 
 None of these changes the taxonomy, and none is implemented by this entry.
 
@@ -2158,8 +2160,9 @@ These need no change to the taxonomy:
   maintainer, 12 December).
 
 Ruled on 13 December, from the agent's recount of the patterns no ruling or
-issue covered. Each is the maintainer's reading; "likely" and "probably"
-are the maintainer's own hedges.
+issue covered. Each is the maintainer's reading, and "likely", "probably"
+and "may" are the maintainer's own hedges. Sentences marked as the agent's
+are not part of the ruling.
 
 - **A canon, or timing per dancer** ("one after another", "in turn") is
   likely written with `meanwhile`. Otherwise it would need a canon
@@ -2172,27 +2175,31 @@ are the maintainer's own hedges.
   is one the `whom` picker offers. `whom` takes one selector from the same
   list as `who` (the agent's reading of `ecd_taxonomy.dart`), so a group
   that needs several selectors, as `who` allows, would need `whom` to take
-  a list instead. Not decided; nothing is changed until a dance needs it.
+  a list instead: the maintainer, "we may need to update orbit's `whom` to
+  use the people selector instead".
 - **Sub-couples** ("1a", "1b") are probably transcription wording.
 - **A couple-as-a-unit hey** (a "poussette hey" or "promenade hey") is
   likely a dolphin hey (§7.4).
-- **A crossover hey** is a modifier on a mirror hey (§5.6).
+- **A crossover hey** is "a modifier on a mirror hey" (`mirror_hey`,
+  §7.4). Whether that is a `modifier` container (§5.6) or a parameter of
+  `mirror_hey` is not said.
 - **Weave, basket and double star** are probably expressible with today's
   figures, and are left as they are.
-- **Grand square** is to be borrowed from the square taxonomy once ADR-010
-  is implemented. It isn't in the square taxonomy today (the agent's
-  check); the maintainer will see to that.
+- **Grand square** "will be borrow-able from square dancing after ADR-10".
+  It isn't in the square taxonomy today (the agent's check); the
+  maintainer will see to that.
 - **Fancy allemandes** (an overhead allemande, a turn under) are probably
   notes on the figure.
 - **Phantom places** (a hey whose ends loop round empty places) are
   probably transcription wording, and need no cover.
-- **Commentary and state lines** ("1s now improper") are likely notes on
-  the figure, destinations (§6.4) or end facings (§6.1).
+- **Commentary and state lines**, such as a line saying where the dancers
+  now stand, are likely notes on the figure, destinations (§6.4) or end
+  facings (§6.1).
 - **Position diagrams** are notes or attachments. An importer may skip the
   graphics themselves.
 - **Dip and dive** is not decided. The maintainer thinks it is probably
-  related to contra's arch and dive (`arch_and_dive`, which ECD could
-  borrow under ADR-010) but isn't sure. Until decided, it stays source
+  related to contra's arch and dive (`arch_and_dive`) but isn't sure. The
+  agent's note: until it is decided, the line reader keeps it as source
   text.
 
 ### 9.8 Still open: seven named figures and two terms
@@ -2238,13 +2245,12 @@ it is designed (§11). The maintainer will decide when to ask.
 7. **Shetland reel.** The maintainer, 13 December 2026: "Add Shetland reel
    to the list of figures we need help defining in the taxonomy." Today
    "Shetland reel" is an alias of `tandem_reel` (§7.4), and finds it by
-   search. Is a Shetland reel the same as a tandem reel, in which a couple
-   dances a reel as one strand? If not, what is its path, and who starts
-   it?
+   search. Is a Shetland reel the same figure as a tandem reel? If not,
+   what is its path, and who starts it?
 8. **"Presence" and "Hullichan".** The maintainer asked for the terms
    whose meaning is unknown to be put as one question. What does
-   "Presence" mean in an English dance (this ADR's guess: an honour toward
-   the top of the hall)? What is a Hullichan hold, or a Hullichan turn?
+   "Presence" mean in an English dance? What is a Hullichan hold, or a
+   Hullichan turn?
    ("Long cast", once with them, is a note on a cast: §9.7.)
 
 Until they are answered, Pothooks stays a chevron, a Shetland reel stays a
@@ -2316,7 +2322,9 @@ definition in the Glossary.
 - **One-off named figures.** Tiroir, Yearn, Weathervane, Celtic knot,
   Lichfield hey, Four Winds, Serpentine (*Beach Spring*). These stay as
   source text, or as a titled container where their steps can be structured
-  (§5.6). They are not movements.
+  (§5.6). They are not movements. On 13 December 2026 the maintainer ruled
+  the same for the one-off figures the coverage recount found: they "can
+  remain customs" (§9.7).
 - **Heywood's "Back to back for four".** Its meaning is unknown (§9.1,
   point 9), so a line that uses it stays source text.
 - **Side step and serpentine change**, for now (§9.3, point 8). Some may
