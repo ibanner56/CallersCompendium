@@ -40,8 +40,33 @@ const Map<String, String> mirrorSideParams = {
   'pull_by': 'hand',
 };
 
+/// The ECD moves that take a mirror (ECD taxonomy v2, #2829; the maintainer,
+/// 12 December 2026), each with the param whose value may be [mirrorSide].
+/// Kept apart from [mirrorSideParams] because none has a
+/// [mirrorCenterParam]: English mirror figures rarely have one pair
+/// splitting the other, so every center rule ([isMirrored],
+/// [hidesMirrorCenter], [dropStrayMirrorCenter], the split words) leaves
+/// them alone.
+const Map<String, String> ecdMirrorSideParams = {
+  'ecd_shoulder_round': 'shoulder',
+};
+
+/// The param of [moveId] (resolved) whose value may be [mirrorSide], in
+/// either dance form, or null for a move that takes no mirror.
+String? mirrorSideParamOf(String moveId) =>
+    mirrorSideParams[moveId] ?? ecdMirrorSideParams[moveId];
+
+/// Whether a figure of [moveId] (resolved) with [params] reads as a mirror:
+/// "mirror" before its name, its side slot empty. Contra's mirror moves
+/// ([isMirrored]) and ECD's ([ecdMirrorSideParams]) alike.
+bool readsAsMirror(String moveId, Map<String, Object?> params) {
+  final side = mirrorSideParamOf(moveId);
+  return side != null && params[side] == mirrorSide;
+}
+
 /// Whether a figure of the move [moveId] (a move id, after alias
-/// resolution) with [params] is mirrored.
+/// resolution) with [params] is a contra mirror figure, the kind that may
+/// name a [mirrorCenterParam].
 bool isMirrored(String moveId, Map<String, Object?> params) {
   final side = mirrorSideParams[moveId];
   return side != null && params[side] == mirrorSide;

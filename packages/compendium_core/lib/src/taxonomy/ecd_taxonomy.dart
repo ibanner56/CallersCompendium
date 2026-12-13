@@ -1,4 +1,5 @@
 import '../model/enums.dart';
+import 'mirror_figures.dart';
 import 'move_def.dart';
 import 'param_types.dart';
 import 'taxonomy.dart';
@@ -11,7 +12,9 @@ import 'taxonomy.dart';
 /// `crosses` and `casts` (#2863), the destinations of #2860 (§6.4), a
 /// balance's formation (#2809), a Mad Robin's `double` (#2862), a container's
 /// destination (#2875), the head couples and the head and side dancers by
-/// role as selectors (#2864), and a set's [ecdSetBothSidesParam] (#2850).
+/// role as selectors (#2864), a set's [ecdSetBothSidesParam] (#2850), and
+/// mirror figures (#2829): a shoulder round's `mirror` shoulder and a turn
+/// single toward or away from the partner.
 const int ecdTaxonomyVersion = 2;
 
 /// `ecd_set.bothSides` (ECD taxonomy v2, #2850): whether a set goes to its
@@ -161,6 +164,27 @@ const _shoulder = ParamSpec(
   ParamKind.shoulder,
   defaultValue: _u,
   choices: ['right', 'left', _u],
+);
+
+/// A turn single's side relative to the partner (ECD taxonomy v2, #2829):
+/// each dancer turns toward their partner, or away from them, so partners
+/// turn opposite ways. A mirror turn, which names neither side. The
+/// maintainer's ruling of 12 December 2026 made these two values of the
+/// turn single's `shoulder`, beside `cloverleaf`, rather than a mirror flag
+/// with a stored side, since "away from partner" names no side.
+const String ecdTowardPartner = 'towardPartner';
+
+/// See [ecdTowardPartner].
+const String ecdAwayFromPartner = 'awayFromPartner';
+
+/// ECD `shoulder_round`'s shoulder (ECD taxonomy v2, #2829): a side, or
+/// [mirrorSide], the same token contra's shoulder round takes (the
+/// maintainer, 12 December 2026). ECD's mirror has no `center`: English
+/// mirror figures rarely have one pair splitting the other.
+const _shoulderOrMirror = ParamSpec(
+  ParamKind.shoulder,
+  defaultValue: _u,
+  choices: ['right', 'left', mirrorSide, _u],
 );
 const _spin = ParamSpec(
   ParamKind.spinDirection,
@@ -314,12 +338,20 @@ final Taxonomy ecdTaxonomy = Taxonomy(
         'who': _who,
         // The side turned to, or `cloverleaf`: each couple turns away
         // from the other, as the four leaves of a cloverleaf (the
-        // maintainer's answer, ADR-006 §9.3).
+        // maintainer's answer, ADR-006 §9.3). Or, since v2, toward or away
+        // from the partner ([ecdTowardPartner], #2829).
         'shoulder': const ParamSpec(
           ParamKind.shoulder,
           defaultValue: _u,
           entryDefault: 'right',
-          choices: ['right', 'left', 'cloverleaf', _u],
+          choices: [
+            'right',
+            'left',
+            'cloverleaf',
+            ecdTowardPartner,
+            ecdAwayFromPartner,
+            _u,
+          ],
         ),
         'destination': _destination,
         ecdDestinationOfParam: _destinationOf,
@@ -408,7 +440,7 @@ final Taxonomy ecdTaxonomy = Taxonomy(
       displayName: 'shoulder round',
       params: {
         'who': _who,
-        'shoulder': _shoulder,
+        'shoulder': _shoulderOrMirror,
         'travel': _travel,
         'destination': _destination,
         ecdDestinationOfParam: _destinationOf,

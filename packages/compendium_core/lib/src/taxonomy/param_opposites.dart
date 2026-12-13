@@ -34,8 +34,9 @@ abstract final class ParamOpposites {
   /// How far [kind] has opposites.
   ///
   /// A shoulder is total for the values contra stores; ECD's `cloverleaf`
-  /// turn single (ADR-006 §9.3) is a shoulder value with no opposite, so
-  /// [of] gives it none. Callers only ask whether a kind has any.
+  /// turn single (ADR-006 §9.3), and its turn toward or away from the
+  /// partner (ECD v2, #2829), are shoulder values with no opposite, so [of]
+  /// gives them none. Callers only ask whether a kind has any.
   static OppositeCoverage coverage(ParamKind kind) => switch (kind) {
     ParamKind.handedness ||
     ParamKind.shoulder ||
