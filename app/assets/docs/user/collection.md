@@ -600,12 +600,12 @@ the figures in order:
   where the progression says they should.
 - **A figure didn't fit** — a figure couldn't be danced from where the dancers
   were standing. Select the chip to see which.
+- **Can't check yet** — the check can't read something in this dance yet, such
+  as a figure written as free text. This says nothing about the dance.
 
 When the dance doesn't mark its progression, **Doesn't progress** and **A
 figure didn't fit** add **progression assumed** too, because the guess may be
 what went wrong rather than the dance.
-- **Can't check yet** — the check can't read something in this dance yet, such
-  as a figure written as free text. This says nothing about the dance.
 
 The check is still learning: what it reports is what it found, not a verdict,
 and a figure it doesn't yet read the usual way can make a dance that works
