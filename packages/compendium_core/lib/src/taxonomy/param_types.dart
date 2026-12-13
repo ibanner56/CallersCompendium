@@ -35,7 +35,8 @@ enum ParamKind {
   /// degrees), analogous to [rotation] being stored in turns. A spec that sets
   /// [ParamSpec.halfPlace] (`zig_zag.places`, #2919) also takes
   /// [halfPlaceValue], half a place, the only value of the kind that is not a
-  /// whole number.
+  /// whole number. A spec that sets [ParamSpec.zeroPlace] (`cast.places`, a
+  /// loop, v41) also takes 0.
   ///
   /// A spec may opt into [ParamVocab.unspecified] by listing it in
   /// [ParamSpec.choices], as `circle.places` and `star.places` do (v39).
