@@ -216,6 +216,49 @@ void main() {
       expect(contraTaxonomy.validateFigure(back), isEmpty);
     });
 
+    test('an ECD end facing and a face step read back (ECD v2)', () {
+      // #2861: values, params and a movement the frozen dictionary has never
+      // seen still read back exactly, and validate as the same figures.
+      final figures = [
+        testFigure(
+          move: 'ecd_cross',
+          params: const {
+            'who': ['partners'],
+            'endFacing': ecdEndFacingDancer,
+            ecdEndFacingWhomParam: 'firstCorners',
+            'beats': 4,
+          },
+        ),
+        testFigure(
+          move: 'ecd_lead',
+          params: const {
+            'who': ['ones'],
+            'endFacing': ecdEndFacingCustom,
+            ecdEndFacingTextParam: 'the music',
+            'beats': 4,
+          },
+        ),
+        testFigure(
+          move: 'ecd_face',
+          params: const {
+            'who': ['everyone'],
+            'endFacing': 'up',
+            'beats': 2,
+          },
+        ),
+      ];
+      final json = _bundle(figures: figures);
+      final read = decodeArchive(decodeDanceLink(encodeDanceLink(json)));
+      expect(read.errors, isEmpty);
+      final source = read.archive.dances.single.figuresSource;
+      final back = (source as DecodedFigures).figures;
+      expect(back, figures);
+      final ecd = shippedTaxonomies.forForm(DanceForm.ecd);
+      for (final figure in back) {
+        expect(ecd.validateFigure(figure), isEmpty, reason: figure.move);
+      }
+    });
+
     test('keeps characters outside Latin-1 byte for byte', () {
       final json = _bundle(title: 'Æblegrød 薔薇の舞 🌹 café');
       expect(json, contains('薔薇の舞'));

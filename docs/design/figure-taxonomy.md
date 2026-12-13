@@ -3469,8 +3469,8 @@ bumps](#dance-links-and-taxonomy-bumps)).
     - A line of four's facing is the movement's `endFacing` (`up` or `down`),
       shown in that param's own words: "two-hand turn and face up, into a line
       of four". So a dialect's wording keeps the facing whether or not it
-      shows the destination. Today seven movements take `endFacing`; #2861
-      gives it to the rest.
+      shows the destination. Every movement that takes a destination takes
+      `endFacing` (#2861, below).
     - Wording: "to first corners' place" (the selector in the dialect's terms,
       made possessive as they stand), "to {words}" for `custom`, "into a line of four",
       "into a square", "into a diamond", "into Becket formation". A `placeOf`
@@ -3519,6 +3519,64 @@ bumps](#dance-links-and-taxonomy-bumps)).
     older build rejects a stated `formation` as `unknown_param`. The
     maintainer chose to ship it now, with contra's change (2026-12-12), rather
     than hold it for the end of the gap assessment as #2809 first proposed.
+- v2, also: **end facing** (#2861, ADR-006 §6.1 and §9.7; the maintainer's
+    rulings of 13 December 2026).
+    - `endFacing` (`ecdEndFacings`) gains `facingDancer` and `custom`, after
+      `up`, `down`, `in` and `out`. Each movement that takes `endFacing`
+      gains two params, `endFacingWhom` (`ecdEndFacingWhomParam`, a
+      `ParamKind.dancerSet` over `ecdSelectors`), the dancers a
+      `facingDancer` faces, and `endFacingText` (`ecdEndFacingTextParam`,
+      `ParamKind.text`), the words of a `custom` one. They follow the
+      destination's pattern: stored only while their value reads them and
+      they state something (`keepsEcdEndFacingWhom`,
+      `keepsEcdEndFacingText`), removed by `dropUnstatedParams`, dropped by
+      `applyParamChange` (`applyEcdEndFacingChange`) when `endFacing` leaves
+      their value, and shown by the editor only beside it
+      (`hidesDependentParam`). The names were the maintainer's choice,
+      rather than a value `facing` with `endFacingOf`.
+    - `endFacing` moves onto every ECD movement that takes a destination, 42
+      of them, turn single included (the maintainer's ruling); seven had it
+      at v1 (`ecdEndFacingV1Moves`). The 35 that gain it show it in their
+      template as `[and face {endFacing}]`, before the destination
+      ("ones cast down to second place and face out") except where the
+      destination comes first in the template. Wording: "and face up", "and
+      face first corners" (the selector in the dialect's terms), "and face
+      {words}" for `custom`; a `facingDancer` or `custom` that states no
+      dancers or words reads as nothing.
+    - A standalone **face** step, `ecd_face` (`who`, `endFacing`,
+      `endFacingWhom`, `endFacingText`, `beats`), for "all face up" or "turn
+      to face partner". Its `endFacing` seeds `up` in the editor. It counts
+      2 beats by default: the maintainer's ruling, with a note that it may
+      change to 0 from user feedback.
+    - The line reader reads "and face {facing}", "end facing {facing}" and
+      "ending facing {facing}" after a movement that takes `endFacing`, where
+      a facing is `up`, `down`, `in`, `out` or a selector ("face partner",
+      "face first corners"). After a movement that does not take one, "and
+      face ..." is its own `face` step ("partners set and face partner"), as
+      are "face ...", "turn to face ..." and "turn and face ..." on their
+      own. Custom words are not read: "and face the music" stays unread.
+      "Turn single right face P" now reads as a turn single ending facing
+      partners rather than one with that note.
+    - **Keys.** `figureSnippetSignature` leaves out an unstated `endFacing`
+      on the 35 movements that gain it, and adds the two new params only
+      when their value reads them, so no figure stored at v1 changes its
+      snippet key; `figureCanonicalKey` drops the two params unless their
+      value reads them. Canonical and display text change only for figures
+      with a stated end facing on one of the 35, which no v1 build could
+      store.
+    - **Migration.** A turn single stored with a note part reading exactly
+      "end facing partners" or "end facing neighbors" (the v1 reader's
+      reading of `face P` and `face N`), and no end facing, gets
+      `endFacing: facingDancer` with that selector, and loses that note
+      part. It runs once per install on open
+      (`ecdTurnSingleFacingNoteMigrationDoneKey`, an install-state key kept
+      out of backups) and on every archive restore. Like the star promenade
+      repair, a note synced from an older peer after the sweep has run is
+      not migrated.
+    - **Older devices (ECD v1)** don't know the two values or the two params,
+      or `ecd_face`, and their `validateFigure` refuses a figure that holds
+      one; a v1 editor resets an out-of-domain `endFacing` to not stated, as
+      for the destinations.
 
 ### Square taxonomy versions
 

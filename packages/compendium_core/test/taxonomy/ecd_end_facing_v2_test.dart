@@ -450,6 +450,17 @@ void main() {
       expect(f.subFigures.last.params[ecdEndFacingWhomParam], 'partners');
     });
 
+    test('`ending facing`, `turn and face`, and custom words', () {
+      final ending = _one('Ones cast to second place, ending facing out');
+      expect(ending.move, 'ecd_cast');
+      expect(ending.params['endFacing'], 'out');
+      final turnAndFace = _one('All turn and face partner');
+      expect(turnAndFace.move, 'ecd_face');
+      expect(turnAndFace.params[ecdEndFacingWhomParam], 'partners');
+      // Custom facing words are not read: the line stays as typed.
+      expect(_one('Ones lead up and face the music').isCustom, isTrue);
+    });
+
     test('`face` that says no way is not read', () {
       expect(_one('Partners set and face').isCustom, isTrue);
     });
