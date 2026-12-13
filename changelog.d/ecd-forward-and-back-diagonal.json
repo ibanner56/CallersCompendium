@@ -1,0 +1,14 @@
+{
+  "id": "ecd-forward-and-back-diagonal",
+  "user_visible": true,
+  "app": {
+    "added": [
+      "In English country dances, a forward and back can be on the right or left diagonal: choose it in the figure editor, or type \"forward and back on the right diagonal\". \"Advance and retire\" now reads as a forward and back too. A diagonal that names no side (\"on the diagonal\") stays as the text you typed."
+    ]
+  },
+  "core": {
+    "added": [
+      "ECD taxonomy v2: `ecd_forward_and_back.where` takes `rightDiagonal` and `leftDiagonal`, worded \"forward on the right diagonal\" by `ecdTemplateFor` (the movement's template is unchanged). The ECD parser reads the sided phrasings and `advance and retire`; an unsided diagonal stays text."
+    ]
+  }
+}

@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../l10n/app_localizations.dart';
 import 'settings_keys.dart';
+import '../../data/dance_side_panel_scope.dart';
 import '../../data/app_theme_labels_l10n.dart';
 import '../../data/app_theme_scope.dart';
 import '../../data/colour_dance_theme_scope.dart';
@@ -66,6 +67,13 @@ class _AppearanceSectionState extends State<AppearanceSection> {
     await persistSetting(repos.settings, kHorizontalTopNavSizeKey, value.name);
   }
 
+  /// Persists "Dance details beside the figures" the same way.
+  Future<void> _onDanceSidePanelChanged(bool value) async {
+    DanceSidePanelScope.notifierOf(context).value = value;
+    final repos = RepositoriesScope.of(context);
+    await persistSetting(repos.settings, kDanceSidePanelKey, value);
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
@@ -83,6 +91,8 @@ class _AppearanceSectionState extends State<AppearanceSection> {
       onHorizontalTopNavChanged: _onHorizontalTopNavChanged,
       topNavSize: TopNavSizeScope.of(context),
       onTopNavSizeChanged: _onTopNavSizeChanged,
+      danceSidePanel: DanceSidePanelScope.of(context),
+      onDanceSidePanelChanged: _onDanceSidePanelChanged,
     );
   }
 }
@@ -107,6 +117,8 @@ class _AppearanceView extends StatelessWidget {
     required this.onHorizontalTopNavChanged,
     required this.topNavSize,
     required this.onTopNavSizeChanged,
+    required this.danceSidePanel,
+    required this.onDanceSidePanelChanged,
   });
 
   /// The name of the theme in use: a saved custom theme's, else the
@@ -120,6 +132,8 @@ class _AppearanceView extends StatelessWidget {
   final ValueChanged<bool> onHorizontalTopNavChanged;
   final TopNavSize topNavSize;
   final ValueChanged<TopNavSize> onTopNavSizeChanged;
+  final bool danceSidePanel;
+  final ValueChanged<bool> onDanceSidePanelChanged;
 
   @override
   Widget build(BuildContext context) {
@@ -185,6 +199,15 @@ class _AppearanceView extends StatelessWidget {
             ),
           ),
         ],
+        SectionHeader(title: l10n.settingsAppearanceDancePagesHeader),
+        SwitchListTile(
+          key: const ValueKey('appearance-dance-side-panel'),
+          value: danceSidePanel,
+          onChanged: onDanceSidePanelChanged,
+          title: Text(l10n.settingsAppearanceDanceSidePanelTitle),
+          subtitle: Text(l10n.settingsAppearanceDanceSidePanelSubtitle),
+          isThreeLine: true,
+        ),
         SectionHeader(title: l10n.settingsAppearanceEasterEggsHeader),
         SwitchListTile(
           key: const ValueKey('appearance-colour-dance-theme'),

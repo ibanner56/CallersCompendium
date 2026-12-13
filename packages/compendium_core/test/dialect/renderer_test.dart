@@ -21,6 +21,9 @@ void main() {
           'partners',
           'shadows',
           'first lark',
+          // ECD v2: the fifth couple's dancers.
+          'fifth lark',
+          'fifth robin',
         ]),
       );
       expect(terms, isNot(contains('role1s')));
@@ -1314,10 +1317,15 @@ void main() {
           FigureRenderer.displayToken('onesRole', dancerSpec, larks),
           'ones role',
         );
-        // v39 added the threes and fours, but there is no fifth couple.
+        // v39 added the threes and fours, and ECD v2 the fifth couple's
+        // dancers, but there is no sixth couple.
         expect(
           FigureRenderer.displayToken('fivesRole1', dancerSpec, larks),
-          'fives role1',
+          'fifth lark',
+        );
+        expect(
+          FigureRenderer.displayToken('sixesRole1', dancerSpec, larks),
+          'sixes role1',
         );
         // Case-sensitive: the canonical token is camelCase.
         expect(

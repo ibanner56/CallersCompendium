@@ -43,6 +43,15 @@ abstract final class AppBreakpoints {
   /// window-size-class boundary.
   static const double compact = 600;
 
+  /// Width of a dance's own **pane** (not the window) at or above which, with
+  /// Settings › Appearance › "Dance details beside the figures" on, its page
+  /// and its editor put the rest of the dance beside the figures (#2231).
+  /// Measured on the dance's own pane: the Collection's detail pane is the
+  /// window less the rail and the list (about 480 px), so a dance there splits
+  /// from a window about 1,480 px wide, and one opened full-window from
+  /// 1,000 px.
+  static const double sidePanel = 1000;
+
   /// Window *height* below which the window counts as short: a phone in
   /// landscape (about 390 to 430 px tall). There a screen's labelled
   /// floating button folds to its icon, so it does not cover the trailing
@@ -66,6 +75,13 @@ abstract final class AppBreakpoints {
   static bool showsSplit(BuildContext context, double ownWidth) =>
       (AppWindowWidth.maybeOf(context) ?? ownWidth) >= split;
 }
+
+/// The width of the pane beside a dance's figures when its page or editor
+/// splits ([AppBreakpoints.sidePanel]): two fifths of the dance's [paneWidth],
+/// between 320 and 560 px, so the figures keep the larger share and the notes
+/// stay a readable line length (#2231).
+double dancePageSidePanelWidth(double paneWidth) =>
+    (paneWidth * 0.4).clamp(320.0, 560.0);
 
 /// The window width, as the app shell measures it, for the destinations it
 /// hosts beside the navigation rail ([AppBreakpoints.showsSplit]).
