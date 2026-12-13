@@ -16,7 +16,7 @@ community usage (aligned with The Caller's Box, e.g. "shoulder round" not
 - [Move list v1 (~47)](#move-list-v1-47) — 38 lines
 - [Implementation status (v0.1 engine, roadmap 2.4)](#implementation-status-v01-engine-roadmap-24) — 683 lines
 - [Validation & rendering](#validation--rendering) — 88 lines
-- [Taxonomy version history](#taxonomy-version-history) — 2770 lines
+- [Taxonomy version history](#taxonomy-version-history) — 2772 lines
 - [Open questions (to resolve during implementation, with user input)](#open-questions-to-resolve-during-implementation-with-user-input) — 10 lines
 <!-- /section-index -->
 
@@ -3418,9 +3418,11 @@ If the amended change needs that pass to re-run, it needs a marker of its own.
     unreleased v41 rather than bumping again, CONTRIBUTING.md "Versioned
     formats"). The Caller's Box writes a line that turns to face someone at
     the end of a walk down or up the hall as a counted line of its own,
-    `(6) In a line of four, go up the hall` then `(2) Face neighbor`; 105 such
-    lines in 95 dances of the live catalogue (#2911's triage), which v40 kept
-    as custom figures.
+    `(6) In a line of four, go up the hall` then `(2) Face neighbor`, which v40
+    kept as custom figures: 106 lines in 96 dances by the issue's census of
+    the maintainer's mirror, and 105 in 95 re-measured on the live catalogue
+    in the triage comment
+    (https://github.com/ibanner56/CallersCompendium/issues/2911#issuecomment-7663222307).
     - **The maintainer's decisions (2026-12-13, recorded on the issue):** one
       `ender` value, **`face`**, on both `down_the_hall` and `up_the_hall`,
       plus a dancer param for whom the line faces. Rejected: a fixed set of
