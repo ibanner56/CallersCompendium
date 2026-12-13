@@ -3655,8 +3655,8 @@ bumps](#dance-links-and-taxonomy-bumps)).
     - A line of four's facing is the movement's `endFacing` (`up` or `down`),
       shown in that param's own words: "two-hand turn and face up, into a line
       of four". So a dialect's wording keeps the facing whether or not it
-      shows the destination. Today seven movements take `endFacing`; #2861
-      gives it to the rest.
+      shows the destination. Every movement that takes a destination takes
+      `endFacing` (#2861, below).
     - Wording: "to first corners' place" (the selector in the dialect's terms,
       made possessive as they stand), "to {words}" for `custom`, "into a line of four",
       "into a square", "into a diamond", "into Becket formation". A `placeOf`
@@ -3774,7 +3774,145 @@ bumps](#dance-links-and-taxonomy-bumps)).
     devices** keep a synced one in the container's params without showing or
     indexing it, as they keep a title; once updated, that dance's search text
     lacks it until something rebuilds the index, as for `ecd_spiral`.
+- v2, also: **end facing** (#2861, ADR-006 §6.1 and §9.7; the maintainer's
+    rulings of 13 December 2026).
+    - `endFacing` (`ecdEndFacings`) gains `facingDancer` and `custom`, after
+      `up`, `down`, `in` and `out`. Each movement that takes `endFacing`
+      gains two params, `endFacingWhom` (`ecdEndFacingWhomParam`, a
+      `ParamKind.dancerSet` over `ecdSelectors`), the dancers a
+      `facingDancer` faces, and `endFacingText` (`ecdEndFacingTextParam`,
+      `ParamKind.text`), the words of a `custom` one. They follow the
+      destination's pattern: stored only while their value reads them and
+      they state something (`keepsEcdEndFacingWhom`,
+      `keepsEcdEndFacingText`), removed by `dropUnstatedParams`, dropped by
+      `applyParamChange` (`applyEcdEndFacingChange`) when `endFacing` leaves
+      their value, and shown by the editor only beside it
+      (`hidesDependentParam`). The names were the maintainer's choice,
+      rather than a value `facing` with `endFacingOf`.
+    - `endFacing` moves onto every ECD movement that takes a destination, 42
+      of them, turn single included (the maintainer's ruling); seven had it
+      at v1 (`ecdEndFacingV1Moves`). The 35 that gain it show it in their
+      template as `[and face {endFacing}]`, before the destination
+      ("ones back-to-back and face up, into a line of four"), except on a cast and a turn
+      single, where it follows it ("ones cast down to second place and face
+      out", "partners turn single right back to place and face in").
+      An unstated `endFacing` on those 35 is never stored
+      (`Taxonomy.neverStoresParamValue`), so a figure that states no facing
+      holds no key an ECD v1 build would refuse; the seven keep storing it
+      as at v1. Wording: "and face up", "and
+      face first corners" (the selector in the dialect's terms), "and face
+      {words}" for `custom`; a `facingDancer` or `custom` that states no
+      dancers or words reads as nothing.
+    - A standalone **face** step, `ecd_face` (`who`, `endFacing`,
+      `endFacingWhom`, `endFacingText`, `beats`), for "all face up" or "turn
+      to face partner". Its `endFacing` seeds `up` in the editor. It counts
+      2 beats by default: the maintainer's ruling, with a note that it may
+      change to 0 from user feedback.
+    - The line reader reads "and face {facing}", "end facing {facing}" and
+      "ending facing {facing}" after a movement that takes `endFacing`, where
+      a facing is `up`, `down`, `in`, `out` or a selector ("face partner",
+      "face first corners"). After a movement that does not take one, "and
+      face ..." is its own `face` step ("partners set and face partner"), as
+      are "face ...", "turn to face ..." and "turn and face ..." on their
+      own. Custom words are not read: "and face the music" stays unread.
+      "Turn single right face P" now reads as a turn single ending facing
+      partners rather than one with that note.
+    - **Keys.** `figureSnippetSignature` leaves out an unstated `endFacing`
+      on the 35 movements that gain it, and adds the two new params only
+      when their value reads them, so no figure a v1 build stored changes
+      its snippet key unless the migration below rewrites it; `figureCanonicalKey` drops the two params unless their
+      value reads them. Canonical and display text change only for figures
+      with a stated end facing on one of the 35, which no v1 build could
+      store, and for the turn singles the migration below rewrites: their
+      snippet key now holds the facing, so a walkthrough snippet saved for
+      such a turn single no longer applies to it.
+    - **Migration.** A turn single stored with a note part reading exactly
+      "end facing partners" or "end facing neighbors" (the v1 reader's
+      reading of `face P` and `face N`), and no end facing, gets
+      `endFacing: facingDancer` with that selector, and loses that note
+      part. It runs once per install on open
+      (`ecdTurnSingleFacingNoteMigrationDoneKey`, an install-state key kept
+      out of backups) and on every archive restore. Like the star promenade
+      repair, a note synced from an older peer after the sweep has run is
+      not migrated.
+    - **Older devices (ECD v1)** don't know the two values or the two params,
+      or `ecd_face`, and their `validateFigure` refuses a figure that holds
+      one; a v1 editor resets an out-of-domain `endFacing` to not stated, as
+      for the destinations.
 
+- v2, also (`ecd_set.bothSides`, issue #2850, ADR-006 §7.1): whether a set
+    goes to its `direction` and back to the other side (`true`, the usual
+    set) or to that side only (`false`). Before it, "set left" and "set left
+    and right" were both stored as `direction: left`.
+    - **Who decided.** That a set to one side gets its own value: the
+      maintainer, 10 December 2026. Its shape, on 13 December 2026 in the
+      request for this change: a flag (like the issue's option B, but named
+      for the usual set, so it is true by default), held by its own
+      name in canonical text, labelled in the figure editor from the
+      direction ("and right" while the set goes left, "and left" while it
+      goes right), true by default, and a one-time migration that writes the
+      default into every stored set that has no value. The name `bothSides`,
+      the display words below, the figure editor's "both sides" label while
+      no side is chosen, the forced wording, leaving the flag out of a
+      user's copy, and the parser's readings are the implementer's calls.
+    - **Param.** `bothSides` (`ecdSetBothSidesParam`, `ParamKind.flag`,
+      default `true`). `entryParams` seeds it, as for any flag, so a set
+      entered in the figure editor states it. The line reader writes it only
+      when the line names a side (below), so a typed or imported "set" with
+      no side still stores none, and means both sides by the default.
+    - **Canonical text** holds the flag by its name when true: "partners set
+      left bothSides"; a set to one side is "partners set left". Every stored
+      set's canonical text therefore changes, which the migration's rebuild
+      covers.
+    - **Display.** "set left and right" for a set that starts left; "set"
+      for one that starts right, or names no side, as before; "set left" and
+      "set right" for a set to that side only; "set to one side" for a set
+      to one side that names none (`ecdSlotWords`). A dialect wording that
+      forces the flag (`{!bothSides}`) reads "and left" after a set to the
+      right, "and right" after one to the left, "to both sides" with no
+      side, "to one side" for a set to one side naming none, and nothing for
+      a set to a named side only (`ecdSetBothSidesForcedWords`).
+    - **Figure editor.** The switch is labelled "and right" while the
+      direction is left, "and left" while it is right, and "both sides"
+      otherwise (`figureParamKeyLabel` with the figure's params).
+    - **Line reader.** "set left and right" and "set L & R" are a set
+      starting left, to both sides; "set left", "set to the left" and "set
+      left only" are to the left only; "set to one side" is one side, not
+      named; "set" with no side keeps the default.
+      "set only", with no side, and "set right and left only" are not read.
+    - **Keys.** `figureSnippetSignature` keys the flag only when it is
+      false, so a set to both sides, as every set stored before v2 is, keeps
+      its key and the signature version stays 2. `figureCanonicalKey` reads
+      effective params, so it carries `bothSides=true` for a set that stores
+      no flag as for one that stores `true`. **Re-importing** a file read
+      before v2 is the one place the new reading shows: a stored "set left",
+      backfilled to both sides, and the same line now read as one side have
+      different keys, so the figure comparison (`diffFigures`,
+      `figuresCanonicallyIdentical`) reports that set as changed.
+    - **A user's copy** of the set (Glossary ▸ copy) leaves the flag out
+      (`userFigureSeedFromMove`): a figure of the user's cannot word a flag
+      from its direction, and a fixed label would misread one of the sides.
+      The copy reads "set" and "set left" as it did before v2.
+    - **Migration.** A one-time pass (`_backfillEcdSetBothSidesIfNeeded`,
+      marker `ecdSetBothSidesBackfillDoneKey`, in `oneTimeRepairMarkers`)
+      writes `bothSides: true` into every stored `ecd_set` that has no value,
+      inside containers too, and rebuilds the derived rows when it rewrote
+      any, so the stored bytes and each row's `params_json` state what the
+      set means. A set that states the flag is left alone. On an upgrade
+      from ECD v1 this is a second full rebuild after the ECD taxonomy's own;
+      canonical text is already right after the first, since it renders the
+      default. The pass runs once: a set stored without the flag later (a
+      typed or imported "set", a peer on v1) is not rewritten, and every
+      reader takes the missing flag as `true`. A restored backup is
+      converted as it is restored (`ArchiveRestorer`). Search already read a
+      missing flag as its default (`unsetFlagReading`).
+    - **Older devices (ECD v1)** do not declare the flag. Sync keeps it on a
+      set as it does any extra param, but where a v1 build validates (an
+      import, a shared dance, a figure of the user's own) `validateFigure`
+      rejects a set that holds it as `unknown_param`. That is every set the
+      migration rewrote or the figure editor saved, and every set the line
+      reader read with a side. No v1 build was run to see how each of those
+      paths shows the refusal.
 - v2, also (the head couples, #2864, ADR-006 §6.2, §9.7): `ecdSelectors`
     gains `headCouples`, beside `sideCouples`, and the head and side dancers
     by role, `headRole1s`, `headRole2s`, `sideRole1s` and `sideRole2s`. The

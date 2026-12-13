@@ -28,6 +28,7 @@ import '../../search/fts_query.dart';
 import '../../serialization/figure_codec.dart';
 import '../figure_reparse.dart';
 import '../../sync/sync_record_kind.dart';
+import '../../taxonomy/ecd_taxonomy.dart';
 import '../../taxonomy/sequence_span.dart';
 import '../../taxonomy/param_change_rules.dart';
 import '../../taxonomy/param_types.dart';
@@ -399,6 +400,58 @@ class DanceRepository {
     return backfilled != null ? dance.copyWith(figures: backfilled) : dance;
   }
 
+  /// Writes `bothSides: true` into every `ecd_set` of [dance] that does not
+  /// state it (ECD taxonomy v2, #2850), recursing into structural-container
+  /// sub-figures; see [ecdSetBothSidesBackfillDoneKey]. Returns [dance]
+  /// itself when nothing changes, and leaves unreadable stored figures as
+  /// they are.
+  Dance backfillEcdSetBothSidesPublic(Dance dance) {
+    final source = switch (dance.figuresSource) {
+      DecodedFigures(:final figures) => figures,
+      UnreadableFigures() => null,
+    };
+    if (source == null) return dance;
+    final backfilled = backfillEcdSetBothSidesFigures(source);
+    if (identical(backfilled, source)) return dance;
+    return dance.copyWith(figures: backfilled);
+  }
+
+  /// [backfillEcdSetBothSidesPublic] over a figure list: [figures] itself
+  /// when no figure changes.
+  List<Figure> backfillEcdSetBothSidesFigures(List<Figure> figures) {
+    List<Figure>? backfilled;
+    for (var i = 0; i < figures.length; i++) {
+      final figure = figures[i];
+      final result = _backfillEcdSetBothSides(figure);
+      if (!identical(result, figure) && backfilled == null) {
+        backfilled = figures.sublist(0, i);
+      }
+      backfilled?.add(result);
+    }
+    return backfilled ?? figures;
+  }
+
+  Figure _backfillEcdSetBothSides(Figure figure) {
+    if (figure.isContainer) {
+      final subFigures = figure.subFigures;
+      final backfilled = backfillEcdSetBothSidesFigures(subFigures);
+      if (identical(backfilled, subFigures)) return figure;
+      return figure.copyWith(
+        params: {
+          ...figure.params,
+          'figures': List<Figure>.unmodifiable(backfilled),
+        },
+      );
+    }
+    if (figure.move != 'ecd_set' ||
+        figure.params.containsKey(ecdSetBothSidesParam)) {
+      return figure;
+    }
+    return figure.copyWith(
+      params: {...figure.params, ecdSetBothSidesParam: true},
+    );
+  }
+
   /// Moves a star promenade's center from its note into the `center` and
   /// `centerHand` params (taxonomy v41, #2789), recursing into
   /// structural-container sub-figures; see
@@ -465,6 +518,85 @@ class DanceRepository {
       wordingOverride: figure.wordingOverride,
     );
   }
+
+  /// Moves an ECD turn single's end facing from its note into `endFacing`
+  /// and `endFacingWhom` (ECD taxonomy v2, #2861), recursing into
+  /// structural-container sub-figures; see
+  /// [ecdTurnSingleFacingNoteMigrationDoneKey]. Returns [dance] itself when
+  /// nothing changes, and leaves unreadable stored figures as they are.
+  Dance migrateEcdTurnSingleFacingNotesPublic(Dance dance) {
+    final source = switch (dance.figuresSource) {
+      DecodedFigures(:final figures) => figures,
+      UnreadableFigures() => null,
+    };
+    if (source == null) return dance;
+    final migrated = migrateEcdTurnSingleFacingNoteFigures(source);
+    if (identical(migrated, source)) return dance;
+    return dance.copyWith(figures: migrated);
+  }
+
+  /// [migrateEcdTurnSingleFacingNotesPublic] over a figure list: [figures]
+  /// itself when no figure changes.
+  List<Figure> migrateEcdTurnSingleFacingNoteFigures(List<Figure> figures) {
+    List<Figure>? migrated;
+    for (var i = 0; i < figures.length; i++) {
+      final figure = figures[i];
+      final result = _migrateEcdTurnSingleFacingNote(figure);
+      if (!identical(result, figure) && migrated == null) {
+        migrated = figures.sublist(0, i);
+      }
+      migrated?.add(result);
+    }
+    return migrated ?? figures;
+  }
+
+  Figure _migrateEcdTurnSingleFacingNote(Figure figure) {
+    if (figure.isContainer) {
+      final subFigures = figure.subFigures;
+      final migrated = migrateEcdTurnSingleFacingNoteFigures(subFigures);
+      if (identical(migrated, subFigures)) return figure;
+      return figure.copyWith(
+        params: {
+          ...figure.params,
+          'figures': List<Figure>.unmodifiable(migrated),
+        },
+      );
+    }
+    if (figure.move != 'ecd_turn_single') return figure;
+    final facing = figure.params['endFacing'];
+    if (facing != null && facing != ParamVocab.unspecified) return figure;
+    final parts = (figure.note ?? '').split('; ');
+    final matches = [
+      for (final (i, part) in parts.indexed)
+        if (_ecdTurnSingleFacingNoteRe.firstMatch(part) case final m?) (i, m),
+    ];
+    // One phrase only: two would be a note this pass did not write.
+    if (matches.length != 1) return figure;
+    final (index, match) = matches.single;
+    final rest = [...parts]..removeAt(index);
+    // Built whole, not with `copyWith`, which cannot clear the note.
+    return Figure(
+      schemaVersion: figure.schemaVersion,
+      move: figure.move,
+      params: {
+        ...figure.params,
+        'endFacing': ecdEndFacingDancer,
+        ecdEndFacingWhomParam: match.group(1)!,
+      },
+      note: rest.isEmpty ? null : rest.join('; '),
+      progression: figure.progression,
+      customOrigin: figure.customOrigin,
+      assumedSubject: figure.assumedSubject,
+      walkthroughOverride: figure.walkthroughOverride,
+      wordingOverride: figure.wordingOverride,
+    );
+  }
+
+  /// The note part the ECD line reader wrote for a turn single's facing
+  /// before ECD taxonomy v2 (`turn single right face P`).
+  static final RegExp _ecdTurnSingleFacingNoteRe = RegExp(
+    r'^end facing (partners|neighbors)$',
+  );
 
   /// The whole note the Caller's Box import wrote for a `(WR)`-style cell
   /// before taxonomy v41: a canonical dancer token, then the hand.

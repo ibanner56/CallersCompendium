@@ -384,6 +384,41 @@ const String callersBoxRollAwayRoleRepairDoneKey =
 const String starPromenadeCenterNoteMigrationDoneKey =
     '__star_promenade_center_note_migration_done__';
 
+/// Settings key for the one-time move of an ECD turn single's end facing from
+/// its note into `endFacing` and `endFacingWhom` (ECD taxonomy v2, #2861).
+///
+/// Until v2 a turn single held no end facing, so the ECD line reader wrote
+/// `turn single right face P` as the note `end facing partners` (or
+/// `neighbors`), joined by `; ` to any other note (the maintainer, 26
+/// November 2026). On 13 December 2026 the maintainer ruled that a turn
+/// single holds an end facing and that stored notes are migrated. The pass
+/// rewrites a stored `ecd_turn_single` only when one of its note's `; `-parts
+/// is exactly such a phrase and it states no end facing yet, and removes that
+/// part in the same write. Every other note is left alone. The marker is
+/// written after the source rewrite and the derived rebuild succeed, so an
+/// interrupted pass retries on the next open. A backup restored later is
+/// converted as it is restored (`ArchiveRestorer`).
+const String ecdTurnSingleFacingNoteMigrationDoneKey =
+    '__ecd_turn_single_facing_note_migration_done__';
+
+/// Settings key for the one-time backfill of `ecd_set.bothSides` (ECD
+/// taxonomy v2, #2850).
+///
+/// Before v2 a set had no way to say it went to one side only, so every
+/// stored set means the usual set to both sides. The pass writes the flag's
+/// default, `true`, into every stored `ecd_set` that does not state it
+/// (`DanceRepository.backfillEcdSetBothSidesFigures`), recursing into
+/// containers, so the stored bytes and the derived rows' params state what
+/// the set means (search already read a missing flag as its default, see
+/// `unsetFlagReading`). A set that already states the flag is left alone,
+/// and one stored without it later still means both sides. The row rewrites and the durable derived-rebuild
+/// marker are committed together, then the derived rows are rebuilt, then
+/// this marker is written, so an interrupted pass retries on the next open.
+/// A backup restored later is converted as it is restored
+/// (`ArchiveRestorer`).
+const String ecdSetBothSidesBackfillDoneKey =
+    '__ecd_set_both_sides_backfill_done__';
+
 /// Settings key for the one-time rewrite of `roll_away` figures stored before
 /// contra taxonomy v41 with `halfSashay: false` (#2736).
 ///

@@ -216,6 +216,49 @@ void main() {
       expect(contraTaxonomy.validateFigure(back), isEmpty);
     });
 
+    test('an ECD end facing and a face step read back (ECD v2)', () {
+      // #2861: values, params and a movement the frozen dictionary has never
+      // seen still read back exactly, and validate as the same figures.
+      final figures = [
+        testFigure(
+          move: 'ecd_cross',
+          params: const {
+            'who': ['partners'],
+            'endFacing': ecdEndFacingDancer,
+            ecdEndFacingWhomParam: 'firstCorners',
+            'beats': 4,
+          },
+        ),
+        testFigure(
+          move: 'ecd_lead',
+          params: const {
+            'who': ['ones'],
+            'endFacing': ecdEndFacingCustom,
+            ecdEndFacingTextParam: 'the music',
+            'beats': 4,
+          },
+        ),
+        testFigure(
+          move: 'ecd_face',
+          params: const {
+            'who': ['everyone'],
+            'endFacing': 'up',
+            'beats': 2,
+          },
+        ),
+      ];
+      final json = _bundle(figures: figures);
+      final read = decodeArchive(decodeDanceLink(encodeDanceLink(json)));
+      expect(read.errors, isEmpty);
+      final source = read.archive.dances.single.figuresSource;
+      final back = (source as DecodedFigures).figures;
+      expect(back, figures);
+      final ecd = shippedTaxonomies.forForm(DanceForm.ecd);
+      for (final figure in back) {
+        expect(ecd.validateFigure(figure), isEmpty, reason: figure.move);
+      }
+    });
+
     test("an English group's destination reads back (ECD taxonomy v2)", () {
       // #2875: a container's own destination, with a custom one's words, is
       // a key and values the frozen dictionary has never seen; it still
@@ -291,6 +334,30 @@ void main() {
       expect(back.move, 'sq_sweep_a_quarter');
       expect(back.params, figure.params);
       expect(squareTaxonomy.validateFigure(back), isEmpty);
+    });
+
+    test('a set to one side and a set to both read back (#2850)', () {
+      // ECD taxonomy v2: a param the frozen dictionary has never seen still
+      // reads back exactly, so the two sets stay apart through a link.
+      final figures = [
+        for (final bothSides in [false, true])
+          testFigure(
+            move: 'ecd_set',
+            params: {
+              'who': const ['partners'],
+              'direction': 'left',
+              ecdSetBothSidesParam: bothSides,
+              'beats': 4,
+            },
+          ),
+      ];
+      final json = _bundle(figures: figures);
+      final read = decodeArchive(decodeDanceLink(encodeDanceLink(json)));
+      expect(read.errors, isEmpty);
+      final back =
+          (read.archive.dances.single.figuresSource as DecodedFigures).figures;
+      expect(back, figures);
+      expect(back[0].params, isNot(back[1].params));
     });
 
     test('the ECD head couples and head dancers read back (ECD taxonomy '

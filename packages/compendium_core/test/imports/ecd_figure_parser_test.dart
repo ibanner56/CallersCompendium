@@ -1415,6 +1415,7 @@ void main() {
           'who': ['partners'],
           'direction': 'right',
           'where': 'forward',
+          'bothSides': true,
         },
         null,
       ),
@@ -1423,6 +1424,7 @@ void main() {
         {
           'who': ['firstCorners'],
           'direction': 'right',
+          'bothSides': true,
         },
         null,
       ),
@@ -1431,6 +1433,7 @@ void main() {
         {
           'who': ['secondCorners'],
           'direction': 'left',
+          'bothSides': true,
         },
         null,
       ),
@@ -1581,19 +1584,19 @@ void main() {
       expect(_one('Pass P by R').move, 'ecd_pass_through');
     });
 
-    test('`turn single … face P` ends facing them, as its note', () {
-      for (final (line, shoulder, note) in const [
-        ('Turn single right face P', 'right', 'end facing partners'),
-        ('Turn single left face N', 'left', 'end facing neighbors'),
-        (
-          'Turn single right forward face P',
-          'right',
-          'forward; end facing partners',
-        ),
+    // Until ECD v2 the dancers faced were the turn single's note; since
+    // #2861 (the maintainer, 13 December 2026) they are its end facing.
+    test('`turn single … face P` ends facing them, as its end facing', () {
+      for (final (line, shoulder, whom, note) in const [
+        ('Turn single right face P', 'right', 'partners', null),
+        ('Turn single left face N', 'left', 'neighbors', null),
+        ('Turn single right forward face P', 'right', 'partners', 'forward'),
       ]) {
         final f = _one(line);
         expect(f.move, 'ecd_turn_single', reason: line);
         expect(f.params['shoulder'], shoulder, reason: line);
+        expect(f.params['endFacing'], ecdEndFacingDancer, reason: line);
+        expect(f.params[ecdEndFacingWhomParam], whom, reason: line);
         expect(f.note, note, reason: line);
       }
       // A move with its own end facing still reads a direction.
@@ -2032,6 +2035,54 @@ void main() {
 
       test('#1L names a dancer by position, which no selector holds', () {
         staysCustom('#1L cast');
+      });
+    });
+
+    group('a set to one side or to both (#2850)', () {
+      test('one side named alone is that side only', () {
+        for (final line in [
+          'set left',
+          'set to the left',
+          'set left only',
+          'set to the left only',
+        ]) {
+          reads(line, 'ecd_set', {'direction': 'left', 'bothSides': false});
+        }
+        reads('set right', 'ecd_set', {
+          'direction': 'right',
+          'bothSides': false,
+        });
+      });
+
+      test('two sides named start on the first', () {
+        for (final line in ['set left and right', 'set L & R']) {
+          reads(line, 'ecd_set', {'direction': 'left', 'bothSides': true});
+        }
+        reads('set right and left', 'ecd_set', {
+          'direction': 'right',
+          'bothSides': true,
+        });
+      });
+
+      test('a set to one side that names none reads back', () {
+        reads('set to one side', 'ecd_set', {'bothSides': false});
+        staysCustom('set to one side and right');
+      });
+
+      test('a set that names no side keeps the default, both sides', () {
+        reads('set', 'ecd_set', {});
+      });
+
+      test('`only` with no side, or after both sides, is not read', () {
+        staysCustom('set only');
+        staysCustom('set right and left only');
+      });
+
+      test('one-sided and two-sided sets of a side read differently', () {
+        expect(
+          read('set left').params,
+          isNot(read('set left and right').params),
+        );
       });
     });
 

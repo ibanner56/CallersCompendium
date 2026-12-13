@@ -220,6 +220,8 @@ export 'src/storage/database.dart'
         ecdTaxonomyV2CanonicalRebuildDoneKey,
         callersBoxRollAwayRoleRepairDoneKey,
         starPromenadeCenterNoteMigrationDoneKey,
+        ecdTurnSingleFacingNoteMigrationDoneKey,
+        ecdSetBothSidesBackfillDoneKey,
         rollAwayPreV41HalfSashayRepairDoneKey,
         callersBoxRollAwayStayPutRepairDoneKey,
         shareableTextNormalisationScopeKey,

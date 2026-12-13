@@ -1,6 +1,7 @@
 import 'dart:math';
 
 import '../dialect/ecd_display.dart';
+import 'ecd_taxonomy.dart';
 import '../dialect/flag_words.dart';
 import '../dialect/renderer.dart';
 import '../validation/validation.dart';
@@ -136,14 +137,21 @@ UserFigureDefinition? userFigureSeedFromMove(
       renderer.moveWordingTemplate(listed ? moveId : def.id),
     def.renderTemplate,
   ].firstWhere(fits, orElse: () => '{$userFigureMoveSlot}')!;
+  // An English set words its both-sides flag from its direction ("and
+  // right" after a set to the left, #2850), which a figure of the user's
+  // cannot, so a copy leaves the flag out and reads "set left" as it did
+  // before the flag. The user can add a switch of their own.
+  final seededTemplate = def.id == 'ecd_set'
+      ? template.replaceFirst('[{$ecdSetBothSidesParam}] ', '')
+      : template;
 
   // A parameter the wording never uses would do nothing in the copy (the
   // move words some of its own in code, not in its template), and the editor
   // would ask about each one before saving: only those it uses are kept.
-  final used = userFigureTemplateSlots(template);
+  final used = userFigureTemplateSlots(seededTemplate);
   final seed = UserFigureDefinition(
     form: form,
-    template: template,
+    template: seededTemplate,
     defaultBeats: defaultBeats,
     params: [
       for (final p in kept)
