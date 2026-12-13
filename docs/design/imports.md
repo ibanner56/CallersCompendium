@@ -1746,9 +1746,11 @@ is (batch E's slice and give and take, below, is one figure).
 Rows of the T6 survey sheet the maintainer marked "Parser fix", and two of
 their answers to the questions on it (2026-12-12), read in
 `tcbFigureFrontEnd` and `parseFigureLines`
-(`imports/callersbox_figure_dialect.dart`). Each reader reads a line only
-when every other reader and the shared grammar leave it unread, except the
-slice and give and take, which is read as one line first.
+(`imports/callersbox_figure_dialect.dart`). The pull by, mad robin and
+slice readers read a line only when every other reader and the shared
+grammar leave it unread. The couple's hey for three is read in its place in
+the list, after the dolphin hey. The hole-in-the-wall trade and the slice
+and give and take are each read as one line first.
 
 - **Pull by turning (row 41).** `Partner pull by right, individually
   turning counterclockwise 1/2` is the pull by with the turn as its note:
