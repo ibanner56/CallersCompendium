@@ -475,6 +475,28 @@ void main() {
       expect(error.kind, ErrorKind.unsupportedParam);
     });
 
+    // Mutation caught: one message for every direction, which told an
+    // along-the-set wave it was built "on a diagonal" (#2916's review).
+    test('a refusal names the direction it was given, not a diagonal', () {
+      String refusal(Direction dir) =>
+          applyErr(FormShortWaves(dir: dir), start).message;
+
+      for (final dir in [Direction.rightDiagonal, Direction.leftDiagonal]) {
+        expect(refusal(dir), contains('on a diagonal'), reason: dir.key);
+      }
+      for (final dir in [
+        Direction.along,
+        Direction.towardSet,
+        Direction.awayFromSet,
+        Direction.up,
+        Direction.down,
+      ]) {
+        final message = refusal(dir);
+        expect(message, isNot(contains('diagonal')), reason: dir.key);
+        expect(message, contains('dir:${dir.key}'), reason: dir.key);
+      }
+    });
+
     test('the formation label does not gate the figure; the dancers do', () {
       // A Becket dance that has manoeuvred into an along-facing arrangement is
       // standing exactly as this figure expects, so it forms waves like any
