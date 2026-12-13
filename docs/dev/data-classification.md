@@ -618,7 +618,7 @@ Declared as a `const String …Key` in `app/lib` or a `packages/*/lib` library; 
 | `default_program_sort` | `dpv:NonPersonalData` | app user | shareable |  |
 | `default_program_sort_direction` | `dpv:NonPersonalData` | app user | shareable |  |
 | `default_starting_program` | `dpv:NonPersonalData` | app user | shareable | Legacy user-authored semantic slot template for manually created programs (the Starting program). No longer written: it is shown as the first program template and copied into one at the user's first change to their templates (#2337), and left in place so a device on an older build keeps it. It contains selected dance references and caller notes, so it travels with the user preference in local backups. |
-| `ecd_convert_prompt_dismissed` | `dpv:NonPersonalData` | — | **device-local** | Non-shareable installation state intentionally retained in a user-controlled local backup, but not sent to project infrastructure. |
+| `ecd_convert_prompt_dismissed` | `dpv:NonPersonalData` | — | **device-local** | No longer read or written by this version (the on-launch "convert ECD-tagged dances" prompt was retired). Kept classified, and in the backup settings schema, so older builds and backups that still carry it round-trip it unchanged; non-shareable installation state retained in a user-controlled local backup, but not sent to project infrastructure. |
 | `event_rule_order` | `dpv:NonPersonalData` | app user | shareable |  |
 | `event_rules_check_perform_swap` | `dpv:NonPersonalData` | app user | shareable |  |
 | `event_rules_enabled` | `dpv:NonPersonalData` | app user | shareable |  |
