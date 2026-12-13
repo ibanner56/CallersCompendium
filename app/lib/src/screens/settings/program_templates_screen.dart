@@ -117,12 +117,13 @@ class _ProgramTemplatesSettingsRowsState
           onTap: _openManager,
         ),
         SettingsDropdownRow(
-          title: Text(l10n.settingsProgramTemplateDefaultTitle),
+          title: l10n.settingsProgramTemplateDefaultTitle,
           subtitle: Text(l10n.settingsProgramTemplateDefaultSubtitle),
           isThreeLine: true,
-          dropdownBuilder: (expanded) => AppDropdownField<String?>(
+          dropdownBuilder: (expanded, label) => AppDropdownField<String?>(
             key: const ValueKey('defaults-program-template-default'),
             compact: true,
+            semanticLabel: label,
             // The list grows with the user's own templates.
             filterable: true,
             fillWidth: expanded,

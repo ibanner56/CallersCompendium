@@ -12678,6 +12678,10 @@
   "@settingsCallingCardsHeightLabel": {
     "x-sourceSha256": "bfe2eca401797325bc268f93c7397554551de4274d5d73ed421ee36fe9cd3ae0"
   },
+  "settingsCallingCardsUnitLabel": "単位",
+  "@settingsCallingCardsUnitLabel": {
+    "x-sourceSha256": "4e545960f1bffc134026127ef92963e136ec84b24bb2a6103c0731a64843a40b"
+  },
   "settingsCallingCardsUnitInches": "インチ",
   "@settingsCallingCardsUnitInches": {
     "x-sourceSha256": "9eb5a39899c34c456bf5a2c04d7cb6ee7ce72fa52a6ad94c5dafc86ac6074fd2"
