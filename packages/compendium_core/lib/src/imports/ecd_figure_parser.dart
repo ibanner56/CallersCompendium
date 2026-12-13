@@ -850,8 +850,10 @@ final RegExp _tcbCode = RegExp(r'^[nps]-?\d$');
 /// selector each names, read as the contra reader reads them: they are the
 /// keys of [dancerWords] itself, so the two readers cannot disagree about
 /// which codes name which dancers. A code whose selector is not one of ECD's
-/// is left out, so a line naming it stays custom: `N5` is `fifthNeighbors`,
-/// which ECD does not offer (the maintainer's ruling, 13 December 2026).
+/// is left out, so `N5` does not read as a dancer: it is `fifthNeighbors`,
+/// which ECD does not offer (the maintainer's ruling, 13 December 2026). As
+/// the owner of a place, `N5's place` is still the custom destination it
+/// read as before ([_Reader.takeCustomPlace]).
 ///
 /// The lexer reads a hyphen between word characters as a space
 /// ([_innerHyphen]), so `S-1` arrives as the two words `s 1`.
@@ -871,9 +873,16 @@ const Map<String, Set<String>> _codeNouns = {
   's': {'shadow', 'shadows'},
 };
 
-/// The codes that take the word [_codeNouns] gives: every numbered code, and
-/// the bare `p`, but not the bare `n`, as contra's reader does.
-final Set<String> _nounTakingCodes = {..._tcbCodePhrases.keys, 'p'};
+/// The codes that take the word [_codeNouns] gives: the numbered codes only.
+/// The bare `P` and `N` do not (`P partners swing` reads as before), a call
+/// of this reader's own: contra's reader lets the bare `P` take it, and it
+/// would change what already-read lines say.
+final Set<String> _nounTakingCodes = _tcbCodePhrases.keys.toSet();
+
+/// The first words of [_tcbCodePhrases]: `n2`, and `s` for `S-1`.
+final Set<String> _codeFirstWords = {
+  for (final phrase in _tcbCodePhrases.keys) phrase.split(' ').first,
+};
 
 /// One- and two-word dancer phrases, to the ECD selector each names
 /// (ADR-006 §6.2). Longer phrases are tried first. Couples by number and
@@ -3903,7 +3912,7 @@ class _Reader {
     } else {
       return false;
     }
-    final dancers = takeDancers();
+    final dancers = takeDancersNotPlace();
     if (dancers == null || !bag.put('whom', dancers)) return _undo(start);
     bag.put('whomVia', via);
     return true;
@@ -3914,17 +3923,39 @@ class _Reader {
     final start = pos;
     if (at(pos) != 'with') return false;
     pos++;
-    final dancers = takeDancers();
+    final dancers = takeDancersNotPlace();
     if (dancers == null || !bag.put('whom', dancers)) return _undo(start);
     bag.put('whomVia', 'with');
     if (at(pos) == ',') pos++;
     return true;
   }
 
+  /// [takeDancers], except that a numbered dancer's code that only owns a
+  /// place is not read as the dancers: `to N2 neighbor's place` is the place
+  /// of the second neighbors, not `N2` and some words left over, and `to N2
+  /// place` is a place [takeCustomPlace] keeps as words, as they read before
+  /// the codes were dancers (#2981). Anything else is [takeDancers].
+  List<String>? takeDancersNotPlace() {
+    final start = pos;
+    final dancers = takeDancers();
+    if (dancers == null) return null;
+    final named = tokens.sublist(start, pos);
+    if (!named.any(_codeFirstWords.contains)) return dancers;
+    final next = at(pos);
+    final ownsPlace =
+        _placeNouns.contains(next) ||
+        (next != null &&
+            (next.endsWith("'s") || next.endsWith("s'")) &&
+            _placeNouns.contains(at(pos + 1)));
+    if (!ownsPlace) return dancers;
+    pos = start;
+    return null;
+  }
+
   /// Dancers named after the movement with no preposition (`turn partner`).
   bool takeObject(_Bag bag) {
     final start = pos;
-    final dancers = takeDancers();
+    final dancers = takeDancersNotPlace();
     if (dancers == null || !bag.put('object', dancers)) return _undo(start);
     return true;
   }

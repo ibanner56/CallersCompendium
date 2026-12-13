@@ -4627,19 +4627,31 @@ ECD dance.
   reads wherever a dancer does: a subject, a `whom`, the dancer an end facing
   names (`partners courtesy turn, face N2`, the same figure as `face second
   neighbor`, which reads back in those words) and a place (`to N2's place`).
-  A code takes the word that repeats it, as contra's reader does: `N2
-  neighbor`, `P2 partner`, `S2 shadow`, and the bare `P partner` (not the bare
-  `N`). As the dancer faced only the neighbors' code does (`face N2
-  neighbor`); `face P2 partner` and `face S2 shadow` stay custom, since read
-  as `P2` alone the `partner` would be taken for the dancer turned. `S-1`'s
-  hyphen is a space by the time the line is read (`_innerHyphen`), so `S 1`
-  reads as it does, which contra's reader does not *(agent's call: the
+  A numbered code takes the word that repeats it, in any slot, as contra's
+  reader does: `N2 neighbor`, `P2 partner`, `S2 shadow`. The bare `P` and `N`
+  do not, so `P partners swing` reads as it did *(agent's call: contra's
+  reader lets the bare `P` take it, and mirroring that would change what
+  lines already read)*. As the dancer faced only the neighbors' code takes it
+  (`face N2 neighbor`); `face P2 partner` and `face S2 shadow` stay custom,
+  since read as `P2` alone the `partner` would be taken for the dancer
+  turned. A code that owns a place is its owner, not a `whom`: `to N2
+  neighbor's place` is the place of the second neighbors, as `to second
+  neighbor's place` is, and `to N2 place` stays the custom destination it was.
+  `S-1`'s hyphen is a space by the time the line is read (`_innerHyphen`), so
+  `S 1` reads as it does, which contra's reader does not *(agent's call: the
   alternative, keeping the hyphen through the lexer, changes every hyphenated
-  word)*. `N5` stays custom: `fifthNeighbors` is not an ECD selector (the
-  maintainer, 13 December 2026, rejecting a selector for it); `N6`+, `P6`+,
-  `S3`+ and the negative codes have no token in either reader. `M1`–`W4` and
-  `1M`–`4W` read as before, and so do the bare `N` and `P`. A test walks
-  `dancerWords`, so a key added there reads in ECD or is named as declined.
+  word)*. `N5` is not read as a dancer: `fifthNeighbors` is not an ECD
+  selector (the maintainer, 13 December 2026, rejecting a selector for it),
+  and `N5's place` stays the custom destination it was; `N6`+, `P6`+, `S3`+
+  and the other negative codes (`N-1`, `P-1`, `S-2`) have no token in either
+  reader. `M1`–`W4` and `1M`–`4W` read as before, and so do the bare `N` and
+  `P`. A test walks `dancerWords`, so a key added there reads in ECD or is
+  named as declined.
+  Borrowing (ADR-010) reaches contra dances too: where the contra reader
+  leaves a line, `ones set to N2` is now borrowed as an English `ecd_set`
+  (it was not read), and `ones cross to N2's place` is borrowed with the
+  `placeOf` destination it names, where it had the custom destination `n2's
+  place`.
 - **Rings.** A circle's or star's fraction ("half way") is a number of places
   from the size of the ring (§7.3): a size the line states (`circle six left
   half way`), the couples the subject names, or the dance's formation

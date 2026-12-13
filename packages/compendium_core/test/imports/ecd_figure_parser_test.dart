@@ -2609,9 +2609,10 @@ void main() {
 
     group('The Caller\'s Box\'s numbered dancers (#2981)', () {
       // The fourteen codes ECD did not read before, to the selector each
-      // names (a fifteenth, `n5`, is declined below). Written out here, not taken from `dancerWords`, so a change to
-      // the table's meaning shows as a failing line rather than moving the
-      // test with it. `s-1` arrives as the words `s 1` ([_innerHyphen]).
+      // names (a fifteenth, `n5`, is declined below). Written out here, not
+      // taken from `dancerWords`, so a change to the table's meaning shows as
+      // a failing line rather than moving the test with it. `s-1` arrives as
+      // the words `s 1` ([_innerHyphen]).
       const codes = <String, String>{
         'n0': 'prevNeighbors',
         'n1': 'neighbors',
@@ -2737,9 +2738,6 @@ void main() {
           ('S2 shadow courtesy turn', 'secondShadows'),
           ('S1 shadow courtesy turn', 'shadows'),
           ('S-1 shadow courtesy turn', 'shadows'),
-          // The bare `P` takes its noun too, as contra's does; the bare `N`
-          // does not.
-          ('P partner courtesy turn', 'partners'),
         ]) {
           reads(line, 'ecd_courtesy_turn', {
             'who': [selector],
@@ -2752,7 +2750,11 @@ void main() {
           'who': ['ones'],
           'whom': 'nextNeighbors',
         }, beats: 4);
+        // The bare `P` and `N` do not take it (the agent's call: contra's
+        // reader lets the bare `P` take it), so these read as they did.
         staysCustom('N neighbor courtesy turn');
+        staysCustom('P partner courtesy turn');
+        staysCustom('P partners swing');
       });
 
       test('as the dancer faced, only the neighbors\' code takes its noun', () {
@@ -2766,7 +2768,6 @@ void main() {
         // reader leaves this line as text too.
         staysCustom('partners courtesy turn, face P2 partner');
         staysCustom('partners courtesy turn, face S2 shadow');
-        staysCustom('partners courtesy turn, face P partner');
       });
 
       test('every movement that names dancers reads them', () {
@@ -2790,6 +2791,35 @@ void main() {
           'who': ['ones'],
           'destination': 'placeOf',
           'destinationOf': 'nextPartners',
+        }, beats: 8);
+      });
+
+      test('a code that owns a place is the place\'s owner, not `whom`', () {
+        // `to N2` would be the dancers turned or set to, leaving the rest of
+        // the words with no reading.
+        for (final (line, selector) in [
+          ('ones cross to N2 neighbor\'s place', 'nextNeighbors'),
+          ('ones cross to N2 neighbors\' place', 'nextNeighbors'),
+          ('ones cross to P2 partner\'s place', 'nextPartners'),
+          ('ones cross to N2\'s place', 'nextNeighbors'),
+        ]) {
+          reads(line, 'ecd_cross', {
+            'who': ['ones'],
+            'destination': 'placeOf',
+            'destinationOf': selector,
+          }, beats: 8);
+        }
+        // Words no selector owns stay the custom destination they were.
+        reads('ones cross to N2 place', 'ecd_cross', {
+          'who': ['ones'],
+          'destination': 'custom',
+          'destinationText': 'n2 place',
+        }, beats: 8);
+        // `N5` names no ECD selector, so it owns no place either.
+        reads('ones cross to N5\'s place', 'ecd_cross', {
+          'who': ['ones'],
+          'destination': 'custom',
+          'destinationText': 'n5\'s place',
         }, beats: 8);
       });
 
