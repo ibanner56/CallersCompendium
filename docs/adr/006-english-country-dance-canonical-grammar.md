@@ -126,7 +126,9 @@ same day that the assessment is done. Spiral opened ECD taxonomy v2 (above); `cr
 `casts` joined it
 ([#2863](https://github.com/ibanner56/CallersCompendium/issues/2863)), and so
 did the destinations
-([#2860](https://github.com/ibanner56/CallersCompendium/issues/2860)). The
+([#2860](https://github.com/ibanner56/CallersCompendium/issues/2860)) and a
+set to one side
+([#2850](https://github.com/ibanner56/CallersCompendium/issues/2850)). The
 others are not implemented yet, and join v2 while it is unreleased
 (CONTRIBUTING.md, "Versioned formats").
 
