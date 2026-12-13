@@ -75,9 +75,11 @@ explicitly mark N/A with a reason. "Gate" = must pass before tagging.
  notes and never substitutes for the app entry.
 - [ ] Pending `core`, `rubric` and `server` fragment entries have been read, and
  if `kCompendiumSchemaVersion` changed since the previous tag, a `server` entry
- records the schema range; if `generated_sync_allow_list.dart` changed, or a
- `settings_registry.dart` change altered which keys are shareable, since the
- previous tag, a `server` entry records what the server now admits.
+ records the schema range; if the wire paths or settings sets in
+ `generated_sync_allow_list.dart` changed since the previous tag (if the
+ previous tag's copy has no `generatedShareableSettingsKeys`, read the
+ `settings_registry.dart` diff instead; see `releasing.md` step 2), a `server`
+ entry records what the server now admits.
  **A package with no entries → its pubspec and CHANGELOG are untouched by this
  release** (mark its rows N/A with that reason). A package with entries → the
  rows below apply to it. Fragment content, not a diff of the package, is the
