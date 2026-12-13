@@ -10,8 +10,6 @@ import '../data/dance_side_panel_scope.dart';
 import '../data/active_dialect_scope.dart';
 import '../data/calling_card_settings_scope.dart';
 import '../data/canonical_discouraged_terms_scope.dart';
-import '../data/capitalize_figures_scope.dart';
-import '../data/figure_summary.dart';
 import '../data/check_choreography_scope.dart';
 import '../data/choreography_check.dart';
 import '../data/collection_filter_scope.dart';
@@ -1089,37 +1087,6 @@ class _DanceDetailScreenState extends State<DanceDetailScreen> {
     );
   }
 
-  /// Names top-level figure [index] of [dance] for the choreography check's
-  /// sheet in the words the figure table uses for it (the dialect, discouraged
-  /// terms, decimal turns and capitals settings), under its phrase part (A2),
-  /// or by its position in a free-form dance. Null when the dance has no such
-  /// figure.
-  String? _describeFigure(
-    BuildContext context,
-    Dance dance,
-    Dialect dialect,
-    int index,
-  ) {
-    final sections = dance.sectionedFigures;
-    final section = sections
-        .where((section) => section.index == index)
-        .firstOrNull;
-    if (section == null) return null;
-    final l10n = AppLocalizations.of(context);
-    final text = capitalizeFirstLetter(
-      renderFigureSummary(
-        context,
-        UserFiguresScope.rendererOf(context),
-        section.figure,
-        dialect,
-      ),
-      capitalize: CapitalizeFiguresScope.of(context),
-    );
-    return section.label.isEmpty
-        ? l10n.danceCheckFigureNumbered(index + 1, text)
-        : l10n.danceCheckFigureInPart(section.label, text);
-  }
-
   /// The explanation shown in place of content whose stored text could not be
   /// decoded (#1347).
   ///
@@ -1493,7 +1460,7 @@ class _DanceDetailScreenState extends State<DanceDetailScreen> {
                   dance: dance,
                   canEdit: !_isPreview && !_isReadOnly,
                   describeFigure: (index) =>
-                      _describeFigure(context, dance, dialect, index),
+                      describeCheckedFigure(context, dance, dialect, index),
                 ),
               ),
             ),

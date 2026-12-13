@@ -16441,7 +16441,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get danceCheckAssumedHint =>
-      'Si la danse progresse ailleurs, marquez cette figure comme progression dans l’éditeur.';
+      'Si la danse progresse ailleurs, marquez cette figure comme progression en modifiant la danse.';
 
   @override
   String get danceCheckDoesNotProgressBody =>
@@ -16502,7 +16502,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get settingsExperimentalCheckChoreographySubtitle =>
-      'Indique dans les détails d’une contredanse si ses figures peuvent être dansées dans l’ordre et font progresser la ligne. Ce que la vérification signale peut être une lacune de la vérification, non de la danse.';
+      'Indique dans les détails d’une contredanse et dans l’éditeur si ses figures peuvent être dansées dans l’ordre et font progresser la ligne. Ce que la vérification signale peut être une lacune de la vérification, non de la danse.';
 
   @override
   String get danceCheckDoesNotProgressIfProgressionAssumed =>

@@ -267,8 +267,8 @@ const String kSyncLastSuccessAtKey = 'sync_last_success_at';
 const String kShowRepertoireDashboardKey = 'show_repertoire_dashboard';
 
 /// Key used to persist the Experimental "Check choreography" switch (#1031,
-/// ADR-008 §5.6). Stored as a bool; absent/unset means off (`false`), so a
-/// contra dance's details show no choreography check.
+/// ADR-008 §5.6). Stored as a bool; absent/unset means off (`false`), so
+/// neither a contra dance's details nor the editor show a choreography check.
 const String kCheckChoreographyKey = 'check_choreography';
 
 /// Key used to persist the "Show pay" Programs setting (issue #2355). Stored as

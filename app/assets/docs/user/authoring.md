@@ -289,6 +289,20 @@ calls. Imports read a square dance's lines as contra figures, so a square
 imported that way shows this warning; a **stand still** row, such as those a
 new dance starts with, isn't counted.
 
+### Check the choreography as you go
+
+*Experimental.* With **Check choreography** on in
+[Settings](./settings.md#choreography-check), a contra dance shows the same
+chip under its figure list, below **Warnings**, as on its page: what the
+check found when it danced the figures in order, for the dance as Save would
+store it now. See [Check a dance's choreography](./collection.md#check-a-dances-choreography)
+for what each result means. It checks again when you change the figures
+(their notes included), the formation or the progression, not when you
+change the title or the calling notes, and it stores nothing. Select the
+chip to see which figure it found. Rows Save would leave out are not
+checked, and a title or phrase structure you haven't finished yet doesn't
+stop the check.
+
 ### Unrecognized figure
 
 An [unrecognized figure](./glossary.md#unrecognized-figure) is a line the app

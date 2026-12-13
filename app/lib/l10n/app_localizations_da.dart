@@ -16214,7 +16214,7 @@ class AppLocalizationsDa extends AppLocalizations {
 
   @override
   String get danceCheckAssumedHint =>
-      'Hvis dansen progresserer et andet sted, så markér den figur som progressionen i editoren.';
+      'Hvis dansen progresserer et andet sted, så markér den figur som progressionen, når du redigerer dansen.';
 
   @override
   String get danceCheckDoesNotProgressBody =>
@@ -16273,7 +16273,7 @@ class AppLocalizationsDa extends AppLocalizations {
 
   @override
   String get settingsExperimentalCheckChoreographySubtitle =>
-      'Viser i en contra-dans’ detaljer, om dens figurer kan danses i rækkefølge og får rækken til at progressere. Det, tjekket viser, kan være en mangel i tjekket, ikke i dansen.';
+      'Viser i en contra-dans’ detaljer og i editoren, om dens figurer kan danses i rækkefølge og får rækken til at progressere. Det, tjekket viser, kan være en mangel i tjekket, ikke i dansen.';
 
   @override
   String get danceCheckDoesNotProgressIfProgressionAssumed =>
