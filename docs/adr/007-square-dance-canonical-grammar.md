@@ -1492,7 +1492,8 @@ On 13 December 2026 the maintainer asked for `grand_square` to be registered
 too, and said it joins square taxonomy v2 without a further bump, since v2
 has not shipped. Its parameters are §7.2's: `fraction` (`half` or `full`) and
 `beats`, and from the same day a `reverse` flag the maintainer asked for (the
-last two bullets below). The rest are the implementing session's calls, not
+`reverse` bullet below, whose counts are the maintainer's and whose other
+words are the session's). The rest are the implementing session's calls, not
 the maintainer's:
 
 - No `who`. CALLERLAB's definition has every dancer dance the call, with the
@@ -1514,8 +1515,9 @@ the maintainer's:
   not ask, and the maintainer has not confirmed that reading. Whether 8 fits
   a half is open: CALLERLAB's reverse sits inside the 32 counts (the reverse
   at count 16, the retrace on 17 to 32), so an 8-beat reversed half holds
-  only if a half is 8 out and 8 back. It reads "grand square reverse" (the flag's own name, as a
-  chain's `four` does), and an unstated fraction reverses the full.
+  only if a half is 8 out and 8 back. It reads "grand square reverse" (the
+  flag's own name, as a chain's `four` does), and an unstated fraction
+  reverses the full; both are the session's calls.
 - Not modelled: a stated number of steps ("Grand Square, 6 Steps"). A source
   that says so keeps it in the line's note.
 - The fraction reads after the call, as every other square template's does:
