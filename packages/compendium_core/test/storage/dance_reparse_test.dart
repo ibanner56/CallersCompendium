@@ -312,4 +312,60 @@ void main() {
       );
     });
   });
+  // #2891 AC4: the preview and the apply read a star promenade line by the
+  // dance's provenance alike. Mutation caught: either path dropping the
+  // source, which leaves the line custom there while the other upgrades it.
+  group('a star promenade re-check by provenance', () {
+    Provenance from(ProvenanceSource source) =>
+        Provenance(source: source, importedAt: now);
+
+    Future<void> seed() async {
+      for (final (id, source) in [
+        ('contradb', ProvenanceSource.contradb),
+        ('callersbox', ProvenanceSource.callersbox),
+        ('manual', ProvenanceSource.manual),
+        ('none', null),
+      ]) {
+        await dances.create(
+          sampleDance(
+            id: id,
+            title: id,
+            provenance: source == null ? null : from(source),
+            figures: [importGap('ladles star promenade right ½', beats: 4)],
+          ),
+        );
+      }
+    }
+
+    test('the preview lists what the apply upgrades', () async {
+      await seed();
+      final previews = await dances.previewImportGapReparse(
+        reparse: reparseImportGapFigures,
+      );
+      expect(previews.map((p) => p.danceId), ['callersbox', 'contradb']);
+
+      final changed = await dances.reparseImportGapFiguresForMany(
+        ['contradb', 'callersbox', 'manual', 'none'],
+        reparse: reparseImportGapFigures,
+        now: now,
+      );
+      expect(changed, 2);
+
+      final contradb = figuresOf((await dances.getById('contradb'))!).single;
+      expect(contradb.move, 'star_promenade');
+      expect(contradb.params['who'], 'unspecified');
+      expect(contradb.params['center'], 'role2s');
+
+      final callersbox = figuresOf(
+        (await dances.getById('callersbox'))!,
+      ).single;
+      expect(callersbox.move, 'star_promenade');
+      expect(callersbox.params['who'], isNot('unspecified'));
+      expect(callersbox.params.containsKey('center'), isFalse);
+
+      for (final id in ['manual', 'none']) {
+        expect(figuresOf((await dances.getById(id))!).single.isCustom, isTrue);
+      }
+    });
+  });
 }

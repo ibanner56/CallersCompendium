@@ -409,17 +409,74 @@ void main() {
     });
   });
 
-  // Mutation caught: letting the re-check of import-gap customs read a stored
-  // ContraDB line through the fan-out, which puts its center in `who`.
-  test('a re-check leaves a custom star promenade custom', () {
-    final stored = testFigure(
+  // -------------------------------------------------------------------------
+  // The re-check of import-gap customs reads by source (#2891)
+  // -------------------------------------------------------------------------
+
+  group('the re-check by source (#2891)', () {
+    Figure importGapLine(String text) => testFigure(
       move: customMoveId,
-      params: {'text': 'role2s star promenade right ½', 'beats': 4},
+      params: {'text': text, 'beats': 4},
       customOrigin: CustomOrigin.importGap,
     );
-    final outcome = reparseImportGapFigures([stored], taxonomy: contraTaxonomy);
-    expect(outcome.upgradedCount, 0);
-    expect(outcome.figures.single, same(stored));
+
+    // Mutation caught: the #2789 blanket block, or reading a ContraDB line
+    // through the fan-out, which puts its center in `who` (#2891 AC1).
+    test('a ContraDB line reads its subject as the center', () {
+      final outcome = reparseImportGapFigures(
+        [importGapLine('ladles star promenade right ½')],
+        taxonomy: contraTaxonomy,
+        source: ProvenanceSource.contradb,
+      );
+      expect(outcome.upgradedCount, 1);
+      final f = outcome.figures.single;
+      expect(f.move, 'star_promenade');
+      expect(f.params['who'], 'unspecified');
+      expect(f.params['center'], 'role2s');
+      expect(f.params['centerHand'], 'right');
+      expect(f.params['travel'], 0.5);
+      expect(f.params['beats'], 4);
+    });
+
+    // Mutation caught: the #2789 blanket block, or routing a Caller's Box or
+    // Caller's Companion line through the ContraDB reading (#2891 AC2).
+    for (final source in [
+      ProvenanceSource.callersbox,
+      ProvenanceSource.callersCompanion,
+    ]) {
+      test('a ${source.name} line reads its subject as `who`', () {
+        final outcome = reparseImportGapFigures(
+          [importGapLine('Neighbor star promenade right ½')],
+          taxonomy: contraTaxonomy,
+          source: source,
+        );
+        expect(outcome.upgradedCount, 1);
+        final f = outcome.figures.single;
+        expect(f.move, 'star_promenade');
+        expect(f.params['who'], 'neighbors');
+        expect(f.params.containsKey('center'), isFalse);
+      });
+    }
+
+    // Mutation caught: reading a line whose source cannot say where its
+    // subject goes (#2891 AC3).
+    for (final source in [
+      null,
+      ProvenanceSource.manual,
+      ProvenanceSource.json,
+      ProvenanceSource.publishedCollection,
+    ]) {
+      test('a line from ${source?.name ?? 'no source'} stays custom', () {
+        final stored = importGapLine('Neighbor star promenade right ½');
+        final outcome = reparseImportGapFigures(
+          [stored],
+          taxonomy: contraTaxonomy,
+          source: source,
+        );
+        expect(outcome.upgradedCount, 0);
+        expect(outcome.figures.single, same(stored));
+      });
+    }
   });
 
   // -------------------------------------------------------------------------
