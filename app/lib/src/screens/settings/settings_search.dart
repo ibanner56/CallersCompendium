@@ -34,6 +34,8 @@ class SettingsSearchEntry {
     this.section,
     this.label, {
     this.keywords = const [],
+    this.groups = const [],
+    this.rowKey,
     this.visible,
   });
 
@@ -43,11 +45,26 @@ class SettingsSearchEntry {
   /// The section that shows this setting.
   final SettingsSection section;
 
-  /// The row's localized title.
+  /// The row's localized title, exactly as the pane shows it: choosing the
+  /// result finds the row on screen by this text, unless [rowKey] is set.
   final String Function(AppLocalizations l10n) label;
 
   /// Extra lowercase English search terms.
   final List<String> keywords;
+
+  /// The keys of the collapsible groups ([ExpansionTile]s) the row sits in,
+  /// outermost first, which choosing the result opens (`revealSettingsRow`).
+  /// A row that is itself a group's heading lists that group last, so the
+  /// result opens it too. Empty for a row on the pane itself.
+  final List<String> groups;
+
+  /// The key of the row's widget, for a row whose title is not the only text
+  /// in its pane that reads [label] (a share field named like a card field,
+  /// a switch under a heading of the same name). Choosing the result finds the
+  /// row by this key instead of by its title. `settings_screen_test.dart`
+  /// fails for an entry without one whose title is not unique in its pane,
+  /// for the rows its harness shows, in English, with every group open.
+  final String? rowKey;
 
   /// Whether the row is on screen in [BuildContext]'s app state, for a row the
   /// section shows conditionally. Null means always shown, as most rows are;
@@ -72,6 +89,11 @@ class SettingsSearchEntry {
 /// and every key indexed here must still appear in a pane. A row titled some
 /// other way (a heading `Text`, a field's `labelText`, a button's label) is
 /// held only by the second check, so adding one is still a manual obligation.
+/// `settings_screen_test.dart` also chooses every result offered and checks
+/// that its row comes to rest on screen, which holds each label (or
+/// [SettingsSearchEntry.rowKey]) to its row and each
+/// [SettingsSearchEntry.groups] key to a group around it; and, with every
+/// group open, that each label without a row key names one row in its pane.
 ///
 /// A row a section shows only in some states carries a visibility predicate
 /// ([SettingsSearchEntry.visible]), so the result opens a section that really
@@ -406,12 +428,14 @@ final List<SettingsSearchEntry> settingsSearchIndex = [
     'glossary.showCustomFigures',
     SettingsSection.glossary,
     (l) => l.settingsExperimentalShowCustomFiguresTitle,
+    rowKey: 'glossary-show-custom-figures',
     keywords: ['custom figures', 'own figures'],
   ),
   SettingsSearchEntry(
     'glossary.manageCustomFigures',
     SettingsSection.glossary,
     (l) => l.settingsExperimentalCustomFiguresManageTitle,
+    rowKey: 'glossary-custom-figures-open',
     keywords: ['edit figures', 'manage figures'],
   ),
 
@@ -420,6 +444,7 @@ final List<SettingsSearchEntry> settingsSearchIndex = [
     'appearance.theme',
     SettingsSection.appearance,
     (l) => l.settingsAppearanceThemeHeader,
+    rowKey: 'appearance-theme',
     keywords: [
       'theme',
       'colour',
@@ -466,6 +491,7 @@ final List<SettingsSearchEntry> settingsSearchIndex = [
     'appearance.tagColours',
     SettingsSection.appearance,
     (l) => l.settingsAppearanceTagColoursTitle,
+    rowKey: 'appearance-tag-colours',
     keywords: ['tag colours', 'labels'],
   ),
   SettingsSearchEntry(
@@ -587,43 +613,51 @@ final List<SettingsSearchEntry> settingsSearchIndex = [
     'defaults.cardAuthors',
     SettingsSection.defaults,
     (l) => l.settingsDefaultsCollectionCardAuthors,
+    rowKey: 'defaults-tile-field-authors',
   ),
   SettingsSearchEntry(
     'defaults.cardCalledCount',
     SettingsSection.defaults,
     (l) => l.settingsDefaultsCollectionCardCalledCount,
+    rowKey: 'defaults-tile-field-calledCount',
     keywords: ['times called', 'plays', 'popularity'],
   ),
   SettingsSearchEntry(
     'defaults.cardFormation',
     SettingsSection.defaults,
     (l) => l.settingsDefaultsCollectionCardFormation,
+    rowKey: 'defaults-tile-field-formation',
   ),
   SettingsSearchEntry(
     'defaults.cardStatus',
     SettingsSection.defaults,
     (l) => l.settingsDefaultsCollectionCardStatus,
+    rowKey: 'defaults-tile-field-status',
   ),
   SettingsSearchEntry(
     'defaults.cardLevel',
     SettingsSection.defaults,
     (l) => l.settingsDefaultsCollectionCardLevel,
+    rowKey: 'defaults-tile-field-level',
   ),
   SettingsSearchEntry(
     'defaults.cardRating',
     SettingsSection.defaults,
     (l) => l.settingsDefaultsCollectionCardRating,
+    rowKey: 'defaults-tile-field-rating',
     keywords: ['stars', 'rating'],
   ),
   SettingsSearchEntry(
     'defaults.cardTags',
     SettingsSection.defaults,
     (l) => l.settingsDefaultsCollectionCardTags,
+    rowKey: 'defaults-tile-field-tags',
   ),
   SettingsSearchEntry(
     'defaults.cardCustomFields',
     SettingsSection.defaults,
     (l) => l.settingsDefaultsCollectionCardCustomFields,
+    rowKey: 'defaults-tile-field-customFields',
     keywords: ['custom', 'extra fields', 'user fields'],
   ),
   SettingsSearchEntry(
@@ -636,67 +670,79 @@ final List<SettingsSearchEntry> settingsSearchIndex = [
     'defaults.shareAuthors',
     SettingsSection.defaults,
     (l) => l.settingsDefaultsShareFieldsAuthors,
+    rowKey: 'defaults-share-field-authors',
   ),
   SettingsSearchEntry(
     'defaults.shareFormation',
     SettingsSection.defaults,
     (l) => l.settingsDefaultsShareFieldsFormation,
+    rowKey: 'defaults-share-field-formation',
   ),
   SettingsSearchEntry(
     'defaults.shareLevel',
     SettingsSection.defaults,
     (l) => l.settingsDefaultsShareFieldsLevel,
+    rowKey: 'defaults-share-field-level',
   ),
   SettingsSearchEntry(
     'defaults.shareMixer',
     SettingsSection.defaults,
     (l) => l.settingsDefaultsShareFieldsMixer,
+    rowKey: 'defaults-share-field-mixer',
   ),
   SettingsSearchEntry(
     'defaults.shareStatus',
     SettingsSection.defaults,
     (l) => l.settingsDefaultsShareFieldsStatus,
+    rowKey: 'defaults-share-field-status',
   ),
   SettingsSearchEntry(
     'defaults.sharePhrase',
     SettingsSection.defaults,
     (l) => l.settingsDefaultsShareFieldsPhraseStructure,
+    rowKey: 'defaults-share-field-phraseStructure',
     keywords: ['phrase structure', 'phrasing'],
   ),
   SettingsSearchEntry(
     'defaults.shareCallingNotes',
     SettingsSection.defaults,
     (l) => l.settingsDefaultsShareFieldsCallingNotes,
+    rowKey: 'defaults-share-field-callingNotes',
     keywords: ['notes', 'calling'],
   ),
   SettingsSearchEntry(
     'defaults.shareWalkthrough',
     SettingsSection.defaults,
     (l) => l.settingsDefaultsShareFieldsWalkthrough,
+    rowKey: 'defaults-share-field-walkthrough',
     keywords: ['teach', 'walk-through'],
   ),
   SettingsSearchEntry(
     'defaults.shareTunes',
     SettingsSection.defaults,
     (l) => l.settingsDefaultsShareFieldsTunes,
+    rowKey: 'defaults-share-field-tunes',
     keywords: ['tune', 'music', 'recording'],
   ),
   SettingsSearchEntry(
     'defaults.shareHook',
     SettingsSection.defaults,
     (l) => l.settingsDefaultsShareFieldsHook,
+    rowKey: 'defaults-share-field-hook',
     keywords: ['tagline'],
   ),
   SettingsSearchEntry(
     'defaults.shareSources',
     SettingsSection.defaults,
     (l) => l.settingsDefaultsShareFieldsSources,
+    rowKey: 'defaults-share-field-sources',
     keywords: ['attribution', 'credit'],
   ),
   SettingsSearchEntry(
     'defaults.shareMusic',
     SettingsSection.defaults,
     (l) => l.settingsDefaultsShareFieldsMusic,
+    rowKey: 'defaults-share-field-music',
     keywords: ['meter', 'key', 'barnes', 'music'],
   ),
   SettingsSearchEntry(
@@ -715,104 +761,127 @@ final List<SettingsSearchEntry> settingsSearchIndex = [
     'defaults.caller',
     SettingsSection.defaults,
     (l) => l.settingsDefaultsCallerLabel,
+    groups: ['defaults-program-group'],
     keywords: ['caller', 'prefill'],
   ),
   SettingsSearchEntry(
     'defaults.band',
     SettingsSection.defaults,
     (l) => l.settingsDefaultsBandLabel,
+    groups: ['defaults-program-group'],
     keywords: ['band', 'prefill'],
   ),
   SettingsSearchEntry(
     'defaults.import',
     SettingsSection.defaults,
     (l) => l.settingsDefaultsImportHeader,
+    groups: ['defaults-import-group'],
     keywords: ['import tags', 'tags'],
   ),
   SettingsSearchEntry(
     'defaults.authoring',
     SettingsSection.defaults,
     (l) => l.settingsDefaultsAuthoringHeader,
+    groups: ['defaults-authoring-group'],
     keywords: ['authoring', 'editor defaults'],
   ),
   SettingsSearchEntry(
     'defaults.difficultyLevel',
     SettingsSection.defaults,
     (l) => l.danceEditorLevelLabel,
+    rowKey: 'defaults-difficulty-levels-section',
+    groups: ['defaults-authoring-group', 'defaults-difficulty-levels-section'],
     keywords: ['difficulty', 'skill', 'levels'],
   ),
   SettingsSearchEntry(
     'defaults.form',
     SettingsSection.defaults,
     (l) => l.settingsDefaultsFormTitle,
+    rowKey: 'defaults-dance-form',
+    groups: ['defaults-authoring-group'],
   ),
   SettingsSearchEntry(
     'defaults.formation',
     SettingsSection.defaults,
     (l) => l.settingsDefaultsFormationTitle,
+    rowKey: 'defaults-dance-formation',
+    groups: ['defaults-authoring-group'],
   ),
   SettingsSearchEntry(
     'defaults.progression',
     SettingsSection.defaults,
     (l) => l.settingsDefaultsProgressionTitle,
+    rowKey: 'defaults-dance-progression',
+    groups: ['defaults-authoring-group'],
   ),
   SettingsSearchEntry(
     'defaults.phrase',
     SettingsSection.defaults,
     (l) => l.settingsDefaultsPhraseLabel,
+    rowKey: 'defaults-dance-phrase-rows',
+    groups: ['defaults-authoring-group'],
     keywords: ['phrase structure', 'phrasing'],
   ),
   SettingsSearchEntry(
     'defaults.startingFigures',
     SettingsSection.defaults,
     (l) => l.settingsDefaultsStartingFiguresTitle,
+    groups: ['defaults-authoring-group'],
     keywords: ['template', 'first figures', 'new dance'],
   ),
   SettingsSearchEntry(
     'defaults.meanwhile',
     SettingsSection.defaults,
     (l) => l.settingsDefaultsMeanwhileTitle,
+    groups: ['defaults-authoring-group'],
     keywords: ['sides'],
   ),
   SettingsSearchEntry(
     'defaults.modifier',
     SettingsSection.defaults,
     (l) => l.settingsDefaultsModifierTitle,
+    groups: ['defaults-authoring-group'],
   ),
   SettingsSearchEntry(
     'defaults.moveDefaults',
     SettingsSection.defaults,
     (l) => l.settingsDefaultsMoveDefaultsTitle,
+    groups: ['defaults-authoring-group'],
     keywords: ['move', 'per-move', 'move parameters'],
   ),
   SettingsSearchEntry(
     'defaults.aggressiveBeats',
     SettingsSection.defaults,
     (l) => l.settingsDefaultsAggressiveBeatsUpdateTitle,
+    groups: ['defaults-authoring-group'],
     keywords: ['beats', 'recompute', 'aggressive'],
   ),
   SettingsSearchEntry(
     'defaults.programTemplates',
     SettingsSection.defaults,
     (l) => l.settingsProgramTemplatesTitle,
+    groups: ['defaults-program-group'],
     keywords: ['template', 'program template', 'starting program'],
   ),
   SettingsSearchEntry(
     'defaults.defaultProgramTemplate',
     SettingsSection.defaults,
     (l) => l.settingsProgramTemplateDefaultTitle,
+    groups: ['defaults-program-group'],
     keywords: ['template', 'new program'],
   ),
   SettingsSearchEntry(
     'defaults.addMove',
     SettingsSection.defaults,
     (l) => l.settingsDefaultsAddMoveButton,
+    groups: ['defaults-authoring-group'],
     keywords: ['new move', 'add move'],
   ),
   SettingsSearchEntry(
     'defaults.userFigures',
     SettingsSection.defaults,
     (l) => l.settingsDefaultsUserFiguresTitle,
+    groups: ['defaults-authoring-group'],
     keywords: ['custom figures', 'user figures'],
     // The rows link to the user's own figures, so Defaults shows them only
     // while Custom Figures is on and at least one of them decodes: a figure
@@ -913,24 +982,29 @@ final List<SettingsSearchEntry> settingsSearchIndex = [
     'experimental.repertoire',
     SettingsSection.experimental,
     (l) => l.settingsExperimentalShowRepertoireTitle,
+    rowKey: 'experimental-show-repertoire',
+    groups: ['repertoire-section'],
     keywords: ['repertoire', 'statistics', 'most called'],
   ),
   SettingsSearchEntry(
     'experimental.checkChoreography',
     SettingsSection.experimental,
     (l) => l.settingsExperimentalCheckChoreographyTitle,
+    groups: ['check-choreography-section'],
     keywords: ['choreography check', 'check', 'validate', 'flow', 'errors'],
   ),
   SettingsSearchEntry(
     'experimental.suggestions',
     SettingsSection.experimental,
     (l) => l.settingsSuggestionsEnabledTitle,
+    groups: ['suggestions-section'],
     keywords: ['suggestions', 'next dance', 'recommend'],
   ),
   SettingsSearchEntry(
     'experimental.suggestionsInPerformSwap',
     SettingsSection.experimental,
     (l) => l.settingsSuggestionsInPerformSwapTitle,
+    groups: ['suggestions-section'],
     keywords: ['suggestions', 'swap', 'perform'],
     visible: SuggestionsEnabledScope.of,
   ),
@@ -938,18 +1012,21 @@ final List<SettingsSearchEntry> settingsSearchIndex = [
     'experimental.suggestionWeights',
     SettingsSection.experimental,
     (l) => l.settingsSuggestionsEditorTitle,
+    groups: ['suggestions-section'],
     keywords: ['suggestions', 'weights', 'difficulty curve'],
   ),
   SettingsSearchEntry(
     'experimental.eventRules',
     SettingsSection.experimental,
     (l) => l.settingsExperimentalEventRulesTitle,
+    groups: ['event-rules-section'],
     keywords: ['event rules', 'rules', 'becket'],
   ),
   SettingsSearchEntry(
     'experimental.eventRulesPerformSwap',
     SettingsSection.experimental,
     (l) => l.settingsEventRulesCheckPerformSwapTitle,
+    groups: ['event-rules-section'],
     keywords: ['event rules', 'swap', 'perform'],
     visible: EventRulesEnabledScope.of,
   ),
@@ -957,6 +1034,7 @@ final List<SettingsSearchEntry> settingsSearchIndex = [
     'experimental.manageEventRules',
     SettingsSection.experimental,
     (l) => l.eventRulesManageTitle,
+    groups: ['event-rules-section'],
     keywords: ['event rules', 'rules'],
     visible: EventRulesEnabledScope.of,
   ),
@@ -964,6 +1042,7 @@ final List<SettingsSearchEntry> settingsSearchIndex = [
     'experimental.eventRuleOrder',
     SettingsSection.experimental,
     (l) => l.eventRulesOrderTitle,
+    groups: ['event-rules-section'],
     keywords: ['event rules', 'order', 'most used'],
     visible: EventRulesEnabledScope.of,
   ),
@@ -971,48 +1050,56 @@ final List<SettingsSearchEntry> settingsSearchIndex = [
     'experimental.series',
     SettingsSection.experimental,
     (l) => l.settingsExperimentalSeriesTitle,
+    groups: ['weekends-and-series-section'],
     keywords: ['weekend', 'series', 'several programs'],
   ),
   SettingsSearchEntry(
     'experimental.callingCards',
     SettingsSection.experimental,
     (l) => l.settingsCallingCardsEnableTitle,
+    groups: ['calling-card-section'],
     keywords: ['cards', 'print', 'export'],
   ),
   SettingsSearchEntry(
     'experimental.callingCardSize',
     SettingsSection.experimental,
     (l) => l.settingsCallingCardsSizeTitle,
+    groups: ['calling-card-section'],
     keywords: ['cards', 'size', 'dimensions', 'index card'],
   ),
   SettingsSearchEntry(
     'experimental.callingCardSheets',
     SettingsSection.experimental,
     (l) => l.settingsCallingCardsSheetsTitle,
+    groups: ['calling-card-section'],
     keywords: ['cards', 'paper', 'cut', 'print'],
   ),
   SettingsSearchEntry(
     'experimental.callingCardLandscape',
     SettingsSection.experimental,
     (l) => l.settingsCallingCardsLandscapeTitle,
+    groups: ['calling-card-section'],
     keywords: ['cards', 'orientation', 'wide'],
   ),
   SettingsSearchEntry(
     'experimental.callingCardLayout',
     SettingsSection.experimental,
     (l) => l.settingsCallingCardsLayoutTitle,
+    groups: ['calling-card-section'],
     keywords: ['cards', 'layout', 'what goes on a card'],
   ),
   SettingsSearchEntry(
     'experimental.deviceSync',
     SettingsSection.experimental,
     (l) => l.settingsSyncEnableTitle,
+    groups: ['sync-section'],
     keywords: ['sync', 'pair', 'devices', 'cloud'],
   ),
   SettingsSearchEntry(
     'experimental.deviceSyncWifiOnly',
     SettingsSection.experimental,
     (l) => l.settingsSyncWifiOnlyTitle,
+    groups: ['sync-section'],
     keywords: ['sync', 'wifi', 'mobile data'],
     visible: _syncEnabled,
   ),
@@ -1020,6 +1107,7 @@ final List<SettingsSearchEntry> settingsSearchIndex = [
     'experimental.deviceSyncExcludeImports',
     SettingsSection.experimental,
     (l) => l.settingsSyncExcludeImportsTitle,
+    groups: ['sync-section'],
     keywords: ['sync', 'imports', 'unused dances'],
     visible: _syncEnabled,
   ),
@@ -1027,6 +1115,7 @@ final List<SettingsSearchEntry> settingsSearchIndex = [
     'experimental.syncConnect',
     SettingsSection.experimental,
     (l) => l.settingsSyncConnectTitle,
+    groups: ['sync-section'],
     keywords: ['connect', 'pair', 'sync'],
     // The status row's button, while Device Sync is on and not yet connected.
     visible: (context) =>
@@ -1036,6 +1125,7 @@ final List<SettingsSearchEntry> settingsSearchIndex = [
     'experimental.syncId',
     SettingsSection.experimental,
     (l) => l.settingsSyncIdTitle,
+    groups: ['sync-section'],
     keywords: ['sync phrase', 'passphrase'],
     visible: _syncPaired,
   ),
@@ -1043,6 +1133,7 @@ final List<SettingsSearchEntry> settingsSearchIndex = [
     'experimental.syncNow',
     SettingsSection.experimental,
     (l) => l.settingsSyncNowTitle,
+    groups: ['sync-section'],
     keywords: ['sync now', 'sync'],
     visible: _syncPaired,
   ),
@@ -1050,6 +1141,7 @@ final List<SettingsSearchEntry> settingsSearchIndex = [
     'experimental.syncDecisions',
     SettingsSection.experimental,
     (l) => l.syncReviewSettingsTitle,
+    groups: ['sync-section'],
     keywords: ['sync decisions', 'sync'],
     visible: _syncPaired,
   ),
@@ -1057,6 +1149,7 @@ final List<SettingsSearchEntry> settingsSearchIndex = [
     'experimental.syncDisconnect',
     SettingsSection.experimental,
     (l) => l.settingsSyncDisconnectTitle,
+    groups: ['sync-section'],
     keywords: ['disconnect', 'unpair', 'sync'],
     visible: _syncPaired,
   ),
@@ -1064,6 +1157,7 @@ final List<SettingsSearchEntry> settingsSearchIndex = [
     'experimental.syncDevices',
     SettingsSection.experimental,
     (l) => l.settingsSyncDevicesTitle,
+    groups: ['sync-section'],
     keywords: ['other devices', 'sync'],
     visible: _syncPaired,
   ),
@@ -1071,6 +1165,7 @@ final List<SettingsSearchEntry> settingsSearchIndex = [
     'experimental.syncWipe',
     SettingsSection.experimental,
     (l) => l.settingsSyncWipeTitle,
+    groups: ['sync-section'],
     keywords: ['delete store', 'disconnect all', 'sync'],
     visible: _syncPaired,
   ),
@@ -1078,6 +1173,7 @@ final List<SettingsSearchEntry> settingsSearchIndex = [
     'experimental.developerResetDatabase',
     SettingsSection.experimental,
     (l) => l.settingsDeveloperResetTitle,
+    groups: ['developer-options-section'],
     keywords: ['reset', 'wipe', 'clean install'],
   ),
 

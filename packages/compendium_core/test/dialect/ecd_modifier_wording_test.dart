@@ -233,6 +233,82 @@ void main() {
             {'formation': 'linesOfThree', 'where': 'up', 'goBack': true},
             'lines of three going up a double and back',
           ),
+          // A slow run of changes that states no count (#2945 follow-up).
+          ('ecd_circular_hey', {'slow': true}, 'with a slow circular hey'),
+          (
+            'ecd_circular_hey',
+            {
+              'who': ['ones'],
+              'slow': true,
+            },
+            'ones with a slow circular hey',
+          ),
+          (
+            'ecd_rights_and_lefts',
+            {'slow': true},
+            'with slow rights and lefts',
+          ),
+          // A stated step names the circle (§7.3): its -ing form.
+          ('ecd_circle', {'step': 'slipping'}, 'slipping'),
+          (
+            'ecd_circle',
+            {'step': 'skipping', 'direction': 'left', 'places': 4},
+            'skipping left 4 places',
+          ),
+          (
+            'ecd_circle',
+            {
+              'who': ['twos'],
+              'step': 'slipping',
+              'singleFile': true,
+              'direction': 'clockwise',
+            },
+            'twos single file slipping clockwise',
+          ),
+          // A mirror figure reads as the movement does, not contra's "doing
+          // a" (the maintainer's ruling of 13 December 2026).
+          (
+            'ecd_shoulder_round',
+            {'shoulder': 'mirror'},
+            'turning mirror shoulder round',
+          ),
+          (
+            'ecd_back_to_back',
+            {'shoulder': 'mirror'},
+            'with a mirror back-to-back',
+          ),
+          ('ecd_hand_turn', {'hand': 'mirror'}, 'turning by mirror hands'),
+          (
+            'ecd_hand_turn',
+            {
+              'who': ['neighbors'],
+              'hand': 'mirror',
+              'travel': 1.5,
+            },
+            'neighbor turning by mirror hands 1½',
+          ),
+          ('ecd_arm_turn', {'hand': 'mirror'}, 'turning by mirror arms'),
+          ('ecd_siding', {'shoulder': 'mirror'}, 'siding by mirror shoulders'),
+          // A destination's own words are left alone.
+          (
+            'ecd_siding',
+            {
+              'shoulder': 'right',
+              'destination': 'custom',
+              'destinationText': 'mirror siding spot',
+            },
+            'right-shoulder siding, to mirror siding spot',
+          ),
+          (
+            'ecd_siding',
+            {
+              'who': ['partners'],
+              'shoulder': 'mirror',
+              'style': 'straight',
+              'where': 'across',
+            },
+            'partner straight siding by mirror shoulders across',
+          ),
         ]) {
       test('$move $params reads "$words"', () {
         expect(asChild(move, params), 'ones lead up, $words');
@@ -266,6 +342,25 @@ void main() {
   test('a figure that is not a modifier child reads as it did', () {
     final turn = testFigure(move: 'ecd_turn_single');
     expect(renderer.render(turn, Dialect.larksRobins), 'turn single');
+  });
+
+  test('a slow circular hey with no count says "a" first, in display and '
+      'canonical text', () {
+    for (final (params, words) in <(Map<String, Object?>, String)>[
+      ({'slow': true}, 'a slow circular hey'),
+      (
+        {
+          'who': ['ones'],
+          'slow': true,
+        },
+        'ones dance a slow circular hey',
+      ),
+      ({'slow': true, 'changes': 3}, '3 slow changes of a circular hey'),
+    ]) {
+      final figure = testFigure(move: 'ecd_circular_hey', params: params);
+      expect(renderer.render(figure, Dialect.larksRobins), words);
+      expect(renderer.renderCanonical(figure), words);
+    }
   });
 
   group('a shoulder round names its shoulder once (#2945)', () {

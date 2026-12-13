@@ -4,6 +4,7 @@ import 'package:unorm_dart/unorm_dart.dart';
 import '../model/dance.dart';
 import '../model/enums.dart';
 import '../serialization/archive_entity_codec.dart';
+import '../taxonomy/figure_as_stored.dart';
 import 'callers_companion_title_tail.dart';
 import 'title_article.dart';
 
@@ -39,17 +40,41 @@ const _choreographyFields = [
 /// other device-local metadata are deliberately excluded. The ordered list
 /// keeps the field contract in one place while callers choose the equality or
 /// hashing strategy appropriate to their boundary.
+///
+/// The figures are compared as a save stores them ([_figuresAsStored]): a
+/// legacy move ID counts as the ID it normalises to, and a borrowed figure a
+/// twin maps fully counts as that twin (ADR-010 §4.6), so an incoming body
+/// that still holds either, from a file or from an older build, matches the
+/// stored dance the save or the upgrade rewrote.
 List<Object?> choreographyFingerprint(Map<String, Object?> body) => [
   for (final field in _choreographyFields)
-    field == 'formation' ? _formationFingerprint(body[field]) : body[field],
+    switch (field) {
+      'formation' => _formationFingerprint(body[field]),
+      'figures' => _figuresAsStored(body[field], body['form']),
+      _ => body[field],
+    },
 ];
+
+/// [figures], an archive-shaped figure list of a dance of [form], as a save
+/// stores it ([danceFiguresJsonAsStored]): move IDs normalised, then each
+/// borrowed figure a twin maps fully rewritten as that twin.
+///
+/// This reads the figures with this build's taxonomies and twin tables, so
+/// two builds whose tables differ (not only a build before ADR-010 step 5
+/// and one after) can fingerprint the same body differently. At a fresh
+/// attach they can then disagree about which pairs are duplicates, and a
+/// pair one merges is left as two dances by the other; that ends once every
+/// device runs the same version (sync-spec §6.10). Accepted by the
+/// maintainer, 2026-12-13 ("Accept, document").
+Object? _figuresAsStored(Object? figures, Object? form) =>
+    danceFiguresJsonAsStored(figures, form);
 
 /// [formation] without `improper`.
 ///
-/// Fresh-attach dedupe (sync-spec §6.10) needs every build to compute the same
-/// fingerprint for the same record, and a build older than schema v42 never
-/// sees `formation.improper`: it keeps it aside for a newer version. So it is
-/// left out here, as `meter` and `musicalKey` are left out of
+/// Fresh-attach dedupe (sync-spec §6.10) wants every build to compute the
+/// same fingerprint for the same record, and a build older than schema v42
+/// never sees `formation.improper`: it keeps it aside for a newer version. So
+/// it is left out here, as `meter` and `musicalKey` are left out of
 /// [_choreographyFields], and a merge takes them from the latest copy that
 /// can speak for them (`sync_merge.dart`, sync-spec §6.7). Two copies that
 /// differ only in them are one dance.

@@ -1907,7 +1907,11 @@ class _ImportReviewScreenState extends State<ImportReviewScreen> {
       final candidate = verdict.candidates.firstWhere((c) => c.confident);
       final target = await _repos.dances.getById(candidate.danceId);
       if (target == null) continue;
-      final draftDance = batch.records[i].draft.dance;
+      // As the import would store it: a borrowed figure a twin maps fully is
+      // compared as that twin (ADR-010 §4.6), as the stored dance holds it.
+      final draftDance = upgradeBorrowedTwins(
+        batch.records[i].draft.dance,
+      ).dance;
       diffs[i] = diffFigures(
         // A preview diff only. An undecodable side has no figures to show, so
         // the diff renders as all-added; telling the user *why* is surfacing

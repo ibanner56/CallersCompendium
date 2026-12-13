@@ -74,7 +74,10 @@ void main() {
             at: _t0,
           );
         }
-        final dance = _interpreted();
+        // The dance as a save stores it: its contra figures upgraded to
+        // their English twins (ADR-010 §4.6). The fields under test are
+        // unaffected.
+        final dance = upgradeBorrowedTwins(_interpreted()).dance;
         await repos.dances.create(dance);
         expect(await repos.dances.getById(dance.id), dance);
         expect((await repos.dances.listAll()).single, dance);

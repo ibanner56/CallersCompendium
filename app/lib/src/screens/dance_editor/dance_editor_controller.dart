@@ -1404,15 +1404,18 @@ class DanceEditorController extends ChangeNotifier {
   /// elsewhere the other form's checks do not apply.
   ///
   /// In a contra or English dance it counts a square call (§4.5, case 1)
-  /// and a figure the dance's own form has a counterpart for
-  /// ([FigureCounterparts.isShadowed], cases 2 and 3), but not a borrowed
-  /// figure with no counterpart, whose row carries its form's label instead
+  /// and a figure the dance's own form has a counterpart for that no twin
+  /// maps fully ([FigureCounterparts.isShadowed], case 3), but not a figure a
+  /// twin maps fully ([FigureCounterparts.fullTwin], case 2), which saving
+  /// the dance upgrades to the twin (§4.6), nor a borrowed figure with no
+  /// counterpart, whose row carries its form's label instead
   /// ([FigureCounterparts.isLabelledBorrowing], case 4). In a square dance it
   /// counts every other form's figure, as before ADR-010 (§4.8).
   ///
   /// Null when every figure is the form's own (a form with no figures of its
   /// own uses contra's), or a custom or structural one, which every form
-  /// shares, or a stand still in a square dance, or a labelled borrowing.
+  /// shares, or a stand still in a square dance, or a labelled borrowing, or
+  /// one a twin maps fully.
   ValidationIssue? _otherFormFiguresWarning() {
     final counts = <DanceForm, int>{};
     void visit(Figure figure) {
@@ -1427,14 +1430,10 @@ class DanceEditorController extends ChangeNotifier {
       final move = figure.move;
       if (moveFitsForm(move, _form)) return;
       // Case 4: borrowed, with no counterpart here; its row says so.
-      //
-      // Implementer's call (ADR-010 §9, step 3), not the maintainer's: a
-      // figure a twin maps fully (case 2, [FigureCounterparts.fullTwin]) is
-      // still counted, since it is shadowed by its twin. §4.5 has it upgraded
-      // to the twin silently, and so never shown; until that upgrade (step 5)
-      // lands such figures stay in dances, and the warning keeps naming them
-      // rather than hiding them. Removable when step 5 lands.
       if (shippedCounterparts.isLabelledBorrowing(move, _form)) return;
+      // Case 2: a twin maps it fully, so saving the dance upgrades it to the
+      // twin (ADR-010 §4.6); it is not reported as kept.
+      if (shippedCounterparts.fullTwin(figure, _form) != null) return;
       final form = shippedTaxonomies.formOfMoveId(move);
       counts[form] = (counts[form] ?? 0) + 1;
     }

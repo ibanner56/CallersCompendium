@@ -257,7 +257,9 @@ void main() {
       final db = openTestDatabase();
       addTearDown(db.close);
       final dances = DanceRepository(db, contraTaxonomy);
-      final dance = _ecdDance();
+      // The dance as a save stores it: its contra figures upgraded to their
+      // English twins (ADR-010 §4.6). The fields under test are unaffected.
+      final dance = upgradeBorrowedTwins(_ecdDance()).dance;
       await dances.create(dance);
       expect(await dances.getById(dance.id), dance);
     });

@@ -734,8 +734,11 @@ class CallersCompanionUsrImporter {
               for (final link in entry.value) link.id,
             ];
           }
+          // This write keeps the dance's `updatedAt`, so it does not upgrade
+          // the dance's borrowed figures (ADR-010 §4.6).
           await _dances.update(
             dance.copyWith(links: [...dance.links, ...entry.value]),
+            upgradeBorrowedTwins: false,
           );
         }
       }
@@ -1311,6 +1314,8 @@ class CallersCompanionUsrImporter {
       if (dance == null) continue;
       final remove = entry.value.toSet();
       if (!dance.links.any((l) => remove.contains(l.id))) continue;
+      // Compensation that keeps the dance's stamp: no upgrade (ADR-010
+      // §4.6; sync-spec §6.5, I1).
       await _dances.update(
         dance.copyWith(
           links: [
@@ -1318,6 +1323,7 @@ class CallersCompanionUsrImporter {
               if (!remove.contains(l.id)) l,
           ],
         ),
+        upgradeBorrowedTwins: false,
       );
     }
   }

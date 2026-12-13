@@ -966,9 +966,13 @@ dance forms:
   a named figure ("with a mad robin", "with rights and lefts"), or a verb
   before the figure's own words ("turning right hands across", "going up a
   double and back"). A dialect's own wording for a movement is kept as it
-  is, and a mirror figure reads "doing a mirror shoulder round", as in
-  contra. The wording is display only; the line reader still reads back only
-  ", bending the line".
+  is. A mirror figure uses ECD's wording, not contra's "doing a" (the
+  maintainer's ruling, also 13 December: "turning mirror shoulder round").
+  The agent worded the others by the same reading, each by its movement's
+  rule: "with a mirror back-to-back", "turning by mirror hands", "turning by
+  mirror arms" and "siding by mirror shoulders". A circle with a stated step reads "slipping left". The wording
+  is display only; the line reader still reads back only ", bending the
+  line".
 - **`sequence`**: two to four steps danced in order and shown as one line,
   joined as an English list ("set and turn single"). Its uses are in §5.4,
   and its ECD timing in §5.5.

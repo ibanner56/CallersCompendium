@@ -115,6 +115,14 @@ void main() {
       renderer.moveWordingTemplate('ecd_box_the_gnat'),
       contains('[if balance then balance and]'),
     );
+    // A slow circular hey with no count says "a" first; one condition.
+    expect(
+      renderer.moveWordingTemplate('ecd_circular_hey'),
+      contains(
+        '[if changes then [if slow then slow] changes of a '
+        'else a [if slow then slow]] {move}',
+      ),
+    );
     expect(ecdTemplateAsWording('{who} {move}'), '{who} {move}');
     expect(
       ecdTemplateAsWording('{move} [{axis}] [{?balance}and balance]'),

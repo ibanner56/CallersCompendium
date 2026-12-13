@@ -10,6 +10,10 @@ import 'figures_support.dart';
 
 /// Settings → Convert English dances (ADR-006 §12.1 F5).
 
+/// An English dance holding a contra circle. The tests write it with
+/// `writeFromSync`, as sync writes it, so it keeps that circle: a save would
+/// upgrade it to its English twin (ADR-010 §4.6), leaving "Convert English
+/// dances" nothing to convert.
 Dance _dance(
   String id, {
   DanceForm form = DanceForm.ecd,
@@ -60,8 +64,8 @@ void main() {
 
   testWidgets('converts only the English dances left ticked', (tester) async {
     final repos = openTestRepositories();
-    await repos.dances.create(_dance('Alpha'));
-    await repos.dances.create(_dance('Bravo'));
+    await repos.dances.writeFromSync(_dance('Alpha'));
+    await repos.dances.writeFromSync(_dance('Bravo'));
     await repos.dances.create(_dance('Contra', form: DanceForm.contra));
     await _pump(tester, repos);
 
@@ -92,8 +96,8 @@ void main() {
 
   testWidgets('a dance unticked and ticked again is converted', (tester) async {
     final repos = openTestRepositories();
-    await repos.dances.create(_dance('Alpha'));
-    await repos.dances.create(_dance('Bravo'));
+    await repos.dances.writeFromSync(_dance('Alpha'));
+    await repos.dances.writeFromSync(_dance('Bravo'));
     await _pump(tester, repos);
 
     // Untick Bravo, then tick it again: both are converted.
@@ -115,7 +119,7 @@ void main() {
 
   testWidgets('nothing ticked: the convert button is off', (tester) async {
     final repos = openTestRepositories();
-    await repos.dances.create(_dance('Alpha'));
+    await repos.dances.writeFromSync(_dance('Alpha'));
     await _pump(tester, repos);
     await tester.tap(find.byKey(const ValueKey('ecd-migration-dance-Alpha')));
     await tester.pumpAndSettle();
@@ -127,7 +131,7 @@ void main() {
 
   testWidgets('cancelling the confirmation writes nothing', (tester) async {
     final repos = openTestRepositories();
-    await repos.dances.create(_dance('Alpha'));
+    await repos.dances.writeFromSync(_dance('Alpha'));
     await _pump(tester, repos);
     await tester.tap(find.byKey(const ValueKey('ecd-migration-apply')));
     await tester.pumpAndSettle();

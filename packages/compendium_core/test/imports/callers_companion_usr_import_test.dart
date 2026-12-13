@@ -2368,12 +2368,20 @@ class _FailingLinkWriteDanceRepository extends DanceRepository {
   String? failLinksOnOtherThan;
 
   @override
-  Future<void> update(Dance dance, {bool localUserEdit = false}) {
+  Future<void> update(
+    Dance dance, {
+    bool localUserEdit = false,
+    bool upgradeBorrowedTwins = true,
+  }) {
     final spare = failLinksOnOtherThan;
     if (spare != null && dance.id != spare && dance.links.isNotEmpty) {
       throw StateError('simulated related-link write failure');
     }
-    return super.update(dance, localUserEdit: localUserEdit);
+    return super.update(
+      dance,
+      localUserEdit: localUserEdit,
+      upgradeBorrowedTwins: upgradeBorrowedTwins,
+    );
   }
 }
 
@@ -2386,10 +2394,10 @@ class _FailingCreateDanceRepository extends DanceRepository {
   final String title;
 
   @override
-  Future<void> create(Dance dance) {
+  Future<void> create(Dance dance, {bool upgradeBorrowedTwins = true}) {
     if (dance.title == title) {
       throw StateError('simulated dance write failure');
     }
-    return super.create(dance);
+    return super.create(dance, upgradeBorrowedTwins: upgradeBorrowedTwins);
   }
 }

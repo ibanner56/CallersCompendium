@@ -3125,6 +3125,33 @@ republishes, which is an ordinary upload and needs no special path.
    exception is not part of that ruling: it was requested in
    [PR #1729](https://github.com/ibanner56/CallersCompendium/pull/1729)
    (2026-10-11), and is the owner's to keep or reverse there.
+   Dances are also compared **as this device would store them** before the
+   choice is put to the user: each tied copy's `figures` read as a save on
+   this build stores them (`danceFiguresJsonAsStored` in
+   `packages/compendium_core/lib/src/taxonomy/figure_as_stored.dart`: legacy
+   and inverse-pair move IDs normalised, then a borrowed figure that a twin
+   in the dance's own form maps fully rewritten as that twin, ADR-010 §4.6),
+   and nothing else changed. If every copy then has the same user-visible
+   body, the tie is settled without the user, as above: the copies differ
+   only in figures a save makes the same. Of the copies, the one kept is the
+   one with the lowest content hash among those already stored that way
+   (whose own user-visible body is that common one), or among all of them
+   when none is; a version this build keeps for a newer one still stands
+   aside as above (§6.7). Every device running the build makes the same
+   choice. A copy kept that still holds a borrowed figure a twin maps fully
+   is rewritten by the borrowed-figure upgrade after the pass (ADR-010 §9
+   step 5), one stored tick past its `updatedAt`, which every such device
+   does alike, so they agree again; one that differs from the common body
+   only in a legacy move ID is not rewritten until its next save, and is
+   the same kept copy on every such device meanwhile. An upgraded body is a fixed point of the upgrade, so the
+   rewrite does not repeat, and the settlement itself re-stamps nothing
+   (I2). The case this exists for: the upgrade stamps one tick past the body
+   it rewrote, so two devices whose builds have different twin tables, or a
+   build before step 5 saving in the same second, hold different bodies
+   under one stamp. A build whose own tables do not make the copies the same
+   (an older one among them) still asks, as it does for a same-second human
+   edit that differs in anything else. *Amended 2026-12-13, the maintainer's
+   decision ("One tick past + auto-resolve").*
    Where several versions are offered, one that looks the same as this
    device's or as another offered version is not shown. A version offered
    from a merged-away copy is written through the apply engine, which rewrites
@@ -4822,6 +4849,18 @@ Union matches on record id. Silent merge only where both hold an exact
 normalized-title match **and** the shared `choreographyFingerprint` contract
 from `packages/compendium_core/lib/src/imports/dedupe.dart`. Tombstones MUST
 NOT be dedupe candidates.
+
+That contract compares a dance's figures as a save stores them: a borrowed
+figure that a twin in the dance's own form maps fully counts as that twin
+(ADR-010 §4.6, step 5), and a legacy move ID as the ID a save normalises it
+to, so a copy that still holds either matches one the save or the upgrade
+rewrote. Each build compares with its own taxonomies and twin tables, so two
+builds whose tables differ — a build before step 5 and one after, or two
+after it with different twin entries — can disagree about which pairs are
+duplicates: at fresh attach one leaves as two dances a pair the other merges.
+That ends once every device runs the same version. *Amended 2026-12-13
+(ADR-010 step 5); the disagreement is accepted, the maintainer's decision of
+that day ("Accept, document").*
 
 **Normalized title** means the transformation implemented by `normalizeTitle`
 in `packages/compendium_core/lib/src/imports/dedupe.dart`, applied in this
