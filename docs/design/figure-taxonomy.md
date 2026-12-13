@@ -4277,18 +4277,17 @@ bumps](#dance-links-and-taxonomy-bumps)).
       in #2964). Their shapes are the implementer's calls. The maintainer
       ratified two of them on 13 December 2026 (recorded in
       [#2966](https://github.com/ibanner56/CallersCompendium/issues/2966#issuecomment-7677193555)):
-      - the courtesy turn's `direction` defaults to `unspecified` (R2)
-        rather than contra's `counterclockwise`, and a stored
+      - the courtesy turn's `direction` defaults to `unspecified` (R2,
+        ADR-006 §5.3) rather than contra's `counterclockwise`, and a stored
         counterclockwise is not carried to the twin (see Counterparts).
         Making it counterclockwise, as contra's is, was rejected: an English
         figure would then state a rotation its source never named;
       - the line reader keeps a courtesy turn after a chain or a right and
-        left through as text.
-
-      The rest are not yet ratified: each takes `who`, the end facing
-      params, the destination params and 4 beats; the California twirl has
-      no `hand`, as in contra; and the courtesy turn takes contra's `whom`
-      and `direction`.
+        left through as text;
+      - not yet ratified: each takes `who`, the end facing params, the
+        destination params and 4 beats; the California twirl has no
+        `hand`, as in contra; and the courtesy turn takes contra's `whom`
+        and `direction`.
     - **Display.** "partner turn as a couple", "partner California twirl",
       "partner courtesy turn clockwise", each with "and face …" and the
       destination when stated. No stored ECD figure holds these IDs, so no
