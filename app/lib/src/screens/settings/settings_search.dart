@@ -1090,14 +1090,14 @@ final List<SettingsSearchEntry> settingsSearchIndex = [
   ),
 ];
 
-/// Whether this copy checks for and installs its own updates
-/// (`UpdateController.offersUpdates`): true on a downloaded build, false on a
-/// store copy and where no [UpdateScope] is above the context.
 /// Whether the Appearance section offers its Navigation rows: on a desktop
 /// only, read from the ambient theme's platform as the section reads it.
 bool _desktopNav(BuildContext context) =>
     isDesktopNavPlatform(Theme.of(context).platform);
 
+/// Whether this copy checks for and installs its own updates
+/// (`UpdateController.offersUpdates`): true on a downloaded build, false on a
+/// store copy and where no [UpdateScope] is above the context.
 bool _offersUpdates(BuildContext context) =>
     UpdateScope.maybeOf(context)?.offersUpdates ?? false;
 
