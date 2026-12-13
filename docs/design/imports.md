@@ -40,7 +40,7 @@ fetch → RawRecord → parse → StructuredDraft → canonicalize → dedupe �
 |---|---|
 | **fetch** | Adapter obtains bytes (file pick, URL, snapshot archive). Never blocks on network for local work. |
 | **RawRecord** | Source-native payload preserved verbatim in memory + source id/version. The payload feeds `parse` and is **not persisted** — it was stored in `provenance.raw_payload` until schema v21 dropped that column (#781), because nothing read it back. Re-import dedupes on `(source, externalId)` and re-fetches from the source, so it needs no stored copy. |
-| **parse** | Adapter maps fields and parses figures into structured `Figure[]`. **Parsing never fails a dance**: any unparseable figure line becomes a `custom` figure carrying its beats and text. A dance can arrive 100% custom and still be searchable. |
+| **parse** | Adapter maps fields and parses figures into structured `Figure[]`. **Parsing never fails a dance**: any unparseable figure line becomes a `custom` figure carrying its beats and text. A dance can arrive 100% custom and still be searchable. A recognizer *bug* is not an unparseable line: an `Error` (`StateError`, `RangeError`, a failed cast) in a figure reader falls back to custom in a release build, but is rethrown while assertions are on (`dart test`, debug builds), so a test fails instead of every line it touches quietly going custom (#2998; `rethrowRecognizerError`). An `Exception` always falls back. Through an adapter, the pipeline's own per-record guard turns that rethrown `Error` into a parse error row for the record (a test sees the error row, not a thrown `Error`). |
 | **canonicalize** | Free text through the dialect `canonicalize()` chokepoint; terms/synonyms (incl. legacy "gypsy") mapped to canonical vocabulary; recognized formation strings map to the enum, with only source-specific detail retained separately. |
 | **dedupe** | Match by (source, externalId) first — re-import replaces only the matched dance's choreography (figures, formation, progression, with the form, meter, key and phrase structure they need) and updates its provenance; see *Re-import replaces only the choreography*. Otherwise fuzzy (NFC-composed, normalized title + author) → user chooses link/duplicate/skip. Each title is keyed as written and with any trailing article fronted (`dedupeTitleKeys`, #1976), and two titles match exactly when their keys overlap: a library dance stored as "Bastringue, La" matches an incoming "La Bastringue", while "Thanks, Les" still matches "Thanks Les". A title with a Caller's Companion date padded onto it (two or more spaces, then a year: `splitCcNameTail`) is keyed without the date too, fronted or not, so a dance imported as "Jack's Maggot   1702" before the importer took the date off matches the same dance pasted again as "Jack's Maggot" (implementer's call; the possible-match core keys drop the date the same way). In the fuzzy tier, only exactness uses the fronted and dateless keys: an exact entry scores as the same title, and every other entry is scored on the titles as written, so a near-miss is no closer for its article. `normalizeTitle` itself, the sync key, is unchanged. A title that normalizes to nothing (non-Latin or punctuation-only — `normalizeTitle` keeps `[a-z0-9]`) is never scored against another and never auto-linked: it carries no identity signal, and `'' == ''` once scored every such dance 1.0 against every other. The index is a pre-batch snapshot, so `plan` also tracks `(source, externalId)` within the batch: a repeat is dropped and the kept record carries a `duplicate_external_id_in_batch` warning, so one batch can never commit two dances under one provenance key. Free-text imports feed their raw author names (see *Author resolution*) into this signal. An exact-normalized-title match with an overlapping tokenized author set is always a **confident match** (`DedupeCandidate.confident` / `DedupeVerdict.hasConfidentMatch`, issue #685) — it is guaranteed to surface as `ambiguous` regardless of how the score threshold is tuned, so inconsistent author-string formatting across sources can never silently resolve to `isNew`. Non-interactive callers never silently duplicate a confident match whose figures are identical: the title-list program import skips it, and the ContraDB program import links its slot to the existing dance (INTAKE-3; see *Program-import path*). Below the fuzzy tier, `DedupeVerdict.possibleMatchIds` lists dances that are **possibly** the same under a differently written title (see *Possible matches under another title*); it never changes the verdict. |
 | **review** | Batch imports land in a review queue: per-dance parse quality score (% structured vs unrecognized figures), side-by-side raw vs parsed. Each row carries its own choice (new / re-import / link / duplicate / skip); a re-import match or possible match defaults to **skip** (#446), and bulk controls set every matched dance to Re-import or Skip and every possible match to Skip in one tap. A row whose only matches are *possible matches under another title* (#1907) is not a possible match in this sense: it keeps the **new** default and the bulk controls leave it alone. Two warnings count the existing dances a commit would change: one the dances links replace, one the dances re-imports update (only their choreography, and how many of them also take the title and credit). A target named by both counts as replaced. Nothing silently mutates existing user data. |
@@ -3646,7 +3646,8 @@ has to be judged in its own context.
   candidate is validated against the taxonomy — an error-severity issue also
   forces custom. A wrong structured match misrepresents choreography, so when
   in doubt it stays custom. **Parse-never-fails** is preserved (unrecognized →
-  `custom`, never throws, never drops text); source beats and the progression
+  `custom`, never throws, never drops text; a recognizer `Error` is rethrown
+  only while assertions are on, never in a release build, #2998); source beats and the progression
   flag are preserved exactly. Section labels (`A1`…) are **not** embedded in the
   figure text — they derive from cumulative beats via the domain model
   (`deriveSections`), and the beat count is already a structured field, so a
@@ -4425,6 +4426,31 @@ ECD dance.
   balance's own return, so `balance forward and back` is one balance with
   `where = forward` (the maintainer, same day); after a forward and back or a
   galop it is that movement's `goBack`.
+- **Words the display writes before a figure** (#2995). A step may open with
+  an article, `a circular hey`, `a slow circular hey`, `a mad robin`, or, after
+  its subject, with `dance`, then an optional article: `ones dance a circular
+  hey`, `ones dance slow rights and lefts`, `ones dance 3 changes of a
+  circular hey`. The article is read only before the figures a modifier words
+  "with a" (`ecdArticledFigures`, which the renderer's modifier wording also
+  reads, so one list serves both), by the verb's rule, so each alias reads
+  (`a square hey`). The maintainer ruled that this is the list to honour, in
+  the #2995 triage, 13 December 2026; the alternative, an article before any
+  verb, was rejected, since `a set` and `a cross` would read. `dance` is read
+  after a subject, before any movement (`ones dance circle left` reads as
+  `ones circle left`), though the display writes it only before a circular
+  hey, rights and lefts, grand chain and right and left through. Both are
+  read at any step of a sequence (`partner set and a circular hey`), not only
+  the line's first. `a set`, `a rights and lefts`, `ones a circular hey` and
+  `dance a circular hey` stay custom. A contra dance borrows these readings
+  as it does any other of this grammar (ADR-010 §4.4). A modifier child's
+  "with a mad robin" is not read back (ADR-006 §5.6).
+  - **Still text.** A circular hey that names whom (`ones dance a circular
+    hey, partner pass left shoulder`) stays custom: the tail would read as a
+    second step, a pass through. The tails the display writes for a right and
+    left through (`, with hands`, `, courtesy turning partners`), a grand
+    chain and rights and lefts (`, starting with partners`) are not read
+    either, nor is `ones role1` for a single dancer or an Oxford comma in a
+    subject. They were not read before.
 - **Not guessed.** A bare `hey` (no number of dancers), a turn with no hand,
   `up` or `down` without a distance (`robin up`), and a bare side after
   `cross` (hand or shoulder?) stay custom. So does a word the movement has no

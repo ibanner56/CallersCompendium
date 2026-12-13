@@ -16,6 +16,7 @@ import 'figure_parser.dart';
 import 'figure_text_scrub.dart';
 import '../taxonomy/roll_away_relationships.dart';
 import 'while_container.dart';
+import 'recognizer_guard.dart';
 
 /// The CallersBox / The Caller's Box (TCB) figure-text **front-end**: the
 /// source-specific grammar that lowers TCB's free-text dialect toward the
@@ -2357,9 +2358,11 @@ List<Figure>? _walkForwardIntoFormation(
     }
 
     return null;
-  } catch (_) {
+  } catch (e, st) {
+    rethrowRecognizerError(e, st);
     // Parse-never-fails: any unexpected shape leaves both clauses to the
-    // caller's ordinary per-clause reading.
+    // caller's ordinary per-clause reading. An Error is a bug, not a shape:
+    // it was rethrown above while assertions are on (#2998).
     return null;
   }
 }
@@ -9003,9 +9006,11 @@ List<Figure>? grandRightAndLeftFromPassList(
       figures.add(figure);
     }
     return figures;
-  } catch (_) {
+  } catch (e, st) {
+    rethrowRecognizerError(e, st);
     // Parse-never-fails: any unexpected shape leaves the line to the caller's
-    // whole-line/custom reading.
+    // whole-line/custom reading. An Error is a bug, not a shape: it was
+    // rethrown above while assertions are on (#2998).
     return null;
   }
 }
@@ -9061,7 +9066,8 @@ Figure? weaveTheRingFromPassList(
       progression: progression,
       taxonomy: taxonomy ?? contraTaxonomy,
     );
-  } catch (_) {
+  } catch (e, st) {
+    rethrowRecognizerError(e, st);
     return null;
   }
 }

@@ -1,0 +1,9 @@
+{
+  "id": "2998-recognizer-errors-rethrown",
+  "user_visible": false,
+  "core": {
+    "changed": [
+      "The figure readers (`parseFigureLine`, `parseEcdFigureLine`, the Caller's Box dialect, typed figure names) rethrow an `Error` from a recognizer, such as a `StateError` or `RangeError`, while assertions are on, so a crashing recognizer fails a test instead of quietly turning lines custom. A release build still falls back to a custom figure, and an `Exception` always does."
+    ]
+  }
+}

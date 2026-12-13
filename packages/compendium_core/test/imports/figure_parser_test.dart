@@ -1,4 +1,5 @@
 import 'package:compendium_core/compendium_core.dart';
+import 'package:compendium_core/src/imports/recognizer_guard.dart';
 import 'package:test/test.dart';
 
 /// This suite exercises the FULL CallersBox/TCB figure grammar — the canonical
@@ -70,10 +71,16 @@ void main() {
       // The scrub runs before recognition; parse-never-fails covers it too, so
       // a scrub that throws (e.g. a folding-sensitive glyph a substitution
       // table cannot look up) must yield an honest custom, not an exception.
-      final f = parseFigureLine(
-        'Neighbor swing',
-        beats: 8,
-        scrub: (_) => throw StateError('scrub failed'),
+      // A StateError is an Error, which a test run rethrows (#2998), so this
+      // runs as a release build does; `recognizer_guard_test.dart` pins the
+      // loud side.
+      final f = runWithRecognizerErrorsRethrown(
+        rethrowErrors: false,
+        () => parseFigureLine(
+          'Neighbor swing',
+          beats: 8,
+          scrub: (_) => throw StateError('scrub failed'),
+        ),
       );
       expect(f, isNotNull);
       expect(f!.isCustom, isTrue);

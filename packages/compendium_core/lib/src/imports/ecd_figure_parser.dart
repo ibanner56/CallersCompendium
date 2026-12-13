@@ -16,7 +16,9 @@
 /// ## Contract (as `parseFigureLine`'s)
 /// - **Parse never fails.** A line it cannot read in full becomes a custom
 ///   figure with [CustomOrigin.importGap] carrying the scrubbed text. It never
-///   throws.
+///   throws on a line it cannot read; an `Error` from a recognizer bug falls
+///   back the same way in a release build but is rethrown while assertions are
+///   on, as in `parseFigureLine` (#2998, [rethrowRecognizerError]).
 /// - **Store what the words say** (ADR-006 §5.3, R2). A value the line does not
 ///   state is not stored, so it reads as the taxonomy's `unspecified` (`who`
 ///   included, §5.2). The one exception is the ADR's own: a forward and back
@@ -42,7 +44,9 @@
 /// first comma. A `sequence` or `meanwhile` whose last step ends everyone
 /// improper or proper, or in a set shape, takes that destination for the
 /// whole group (#2875, [_withGroupDestination]). A step is an optional
-/// subject (`1s`, `1st corners`, `partners`, `1s and 2s`, a role), words that
+/// subject (`1s`, `1st corners`, `partners`, `1s and 2s`, a role), then, as
+/// the display writes it, `dance` after a subject and an `a` before a named
+/// figure ([ecdArticledFigures], #2995), words that
 /// come before the movement (`right hand`, `half`, `single file`), the
 /// movement, and words after it (`by the left`, `once and a half`, `back to
 /// place`, `with neighbor`). A subject stated on the first step and not on a
@@ -67,6 +71,7 @@
 /// role words read the same way.
 library;
 
+import '../dialect/ecd_display.dart' show ecdArticledFigures;
 import '../dialect/renderer.dart';
 import '../model/bar_timing.dart';
 import '../model/figure.dart';
@@ -84,6 +89,7 @@ import 'ecd_bars.dart';
 import 'figure_parser.dart' show combineFigureNotes;
 import 'figure_text_scrub.dart';
 import 'structured_draft.dart';
+import 'recognizer_guard.dart';
 
 /// How many dancers a ring holds in a dance of [shape], or null when the
 /// shape does not settle it. ADR-006 §7.3 derives a circle's or star's
@@ -184,7 +190,8 @@ Figure? parseEcdFigureLine(
   final String scrubbed;
   try {
     scrubbed = (scrub ?? scrubFigureText)(rawText);
-  } catch (_) {
+  } catch (e, st) {
+    rethrowRecognizerError(e, st);
     final raw = rawText.trim();
     return raw.isEmpty ? null : fallback(raw);
   }
@@ -208,7 +215,8 @@ Figure? parseEcdFigureLine(
         ? read
         : read.copyWith(params: {...read.params, 'beats': bars.beats});
     return progression ? counted.copyWith(progression: true) : counted;
-  } catch (_) {
+  } catch (e, st) {
+    rethrowRecognizerError(e, st);
     return fallback(scrubbed);
   }
 }
@@ -302,7 +310,9 @@ final RegExp _sideWord = RegExp(r'\b(?:left|right)\b', caseSensitive: false);
 
 /// The ECD figure [scrubbed] reads as in full, or null when it does not.
 /// [scrubbed] has been through [scrubFigureText] already. See
-/// [parseEcdFigureLine] for [beats] and [ringDancers]. Never throws.
+/// [parseEcdFigureLine] for [beats] and [ringDancers]. Never throws on a line
+/// it cannot read; an `Error` from a recognizer bug is rethrown while
+/// assertions are on ([rethrowRecognizerError], #2998).
 ///
 /// A line that ends the whole group (`1s cast down as 2s lead up, ending
 /// improper`) gives the group its destination ([_withGroupDestination]).
@@ -535,7 +545,10 @@ Figure? _recognizeEcdLine(
           ringDancers: ringDancers,
           asideSides: asideSides,
         );
-      } catch (_) {
+      } catch (e, st) {
+        // The containers' own refusal ([isContainerRefusal]) is a miss, not a
+        // recognizer bug, so it is not rethrown; any other Error is (#2998).
+        if (!isContainerRefusal(e)) rethrowRecognizerError(e, st);
         return null;
       }
     }
@@ -558,7 +571,8 @@ Figure? _recognizeEcdLine(
       note = combineFigureNotes(note, aside);
     }
     return read.figure.copyWith(note: note);
-  } catch (_) {
+  } catch (e, st) {
+    rethrowRecognizerError(e, st);
     return null;
   }
 }
@@ -3040,6 +3054,21 @@ class _Reader {
       // `Partner, 2 hand turn`: a comma may set the subject off.
       if (at(pos) == ',' && verbAt(pos + 1) != null) pos++;
     }
+    // `ones dance a circular hey`, `a mad robin`: the words the display writes
+    // before a named figure. `dance` follows a subject; the article may stand
+    // alone or follow `dance`, and only before a figure that takes one
+    // ([ecdArticledFigures]), so `a set` and `ones a circular hey` stay as
+    // they were. Either read nothing before, and the step's own words follow.
+    final danced = who != null && at(pos) == 'dance';
+    if (danced) pos++;
+    var articled = false;
+    if ((who == null || danced) &&
+        at(pos) == 'a' &&
+        _articledFigureAhead(pos + 1)) {
+      pos++;
+      articled = true;
+    }
+    final leadIn = danced || articled;
     // Words before the movement.
     _VerbPhrase? verb;
     var modified = false;
@@ -3098,6 +3127,15 @@ class _Reader {
     var bend = false;
     while (!atEnd) {
       final word = at(pos)!;
+      // A circular hey's `, partners pass left shoulder` is its `whom` and
+      // `shoulder`, which this reader does not read. After words that were
+      // read for the first time (#2995) it would be a second step, a pass
+      // through, in a sequence the line never stated, where it was kept as
+      // text; so the line stays text.
+      if (leadIn && verb.rule == 'circular_hey' && _passTailAt(pos)) {
+        pos = start;
+        return null;
+      }
       if (word == ',' || word == 'and') {
         // Some phrases after a movement begin with a comma or `and`.
         if (takeContinuation(bag, verb.rule)) continue;
@@ -3210,6 +3248,34 @@ class _Reader {
       note: note,
       statedWho: who != null,
     );
+  }
+
+  /// Whether `, <dancers> pass` starts at [i]: the words a circular hey's
+  /// `whom` is displayed with.
+  bool _passTailAt(int i) {
+    if (at(i) != ',') return false;
+    final whom = dancerAt(i + 1);
+    return whom != null && at(i + 1 + whom.$2) == 'pass';
+  }
+
+  /// Whether the movement that starts at or after [from], past the words
+  /// that may come before a movement (`a slow circular hey`, `a double mad
+  /// robin`), is a figure that takes an article ([ecdArticledFigures]). Reads
+  /// nothing: [pos] is as it was.
+  bool _articledFigureAhead(int from) {
+    final start = pos;
+    pos = from;
+    final scratch = _Bag();
+    _VerbPhrase? verb;
+    while (!atEnd) {
+      verb = verbAt(pos);
+      if (verb != null ||
+          !(takePassingShoulder(scratch) || takePreModifier(scratch))) {
+        break;
+      }
+    }
+    pos = start;
+    return verb != null && ecdArticledFigures.contains(verb.rule);
   }
 
   _VerbPhrase? verbAt(int i) {
