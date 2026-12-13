@@ -44,20 +44,22 @@ class DanceReimportJsonException implements Exception {
 
 /// What re-importing [incoming]'s choreography over [existing] changes that
 /// its preview, which shows [incoming], cannot show: the dance [form] it ends
-/// as, and whether the Barnes reference, the Starts improper mark and the
-/// tempo the English dance holds are dropped (only an English dance carries
-/// any of them). Null when the form stays.
+/// as, and whether the Barnes reference, the Starts improper mark, the tempo
+/// and the stated beats per bar the English dance holds are dropped (only an
+/// English dance carries any of them). Null when the form stays.
 ///
 /// Read off [withReimportedChoreography] itself, so it says exactly what the
 /// commit will do. A re-import from a contra-only source onto an English dance
 /// makes it contra (#2284); the maintainer chose to say so in the preview and
 /// drop the two fields, not keep them (pre-release audit finding GAPC-02).
-/// The tempo (#2969) is dropped and named the same way.
+/// The tempo (#2969) and the stated beats per bar (#2970) are dropped and
+/// named the same way.
 typedef ReimportFormChange = ({
   DanceForm form,
   bool dropsBarnesReference,
   bool dropsImproper,
   bool dropsTempo,
+  bool dropsBeatsPerBar,
 });
 
 ReimportFormChange? reimportFormChange(Dance existing, Dance incoming) {
@@ -73,6 +75,7 @@ ReimportFormChange? reimportFormChange(Dance existing, Dance incoming) {
         existing.barnesReference.isNotEmpty && after.barnesReference.isEmpty,
     dropsImproper: existing.formation.improper && !after.formation.improper,
     dropsTempo: existing.tempo != null && after.tempo == null,
+    dropsBeatsPerBar: existing.beatsPerBar != null && after.beatsPerBar == null,
   );
 }
 

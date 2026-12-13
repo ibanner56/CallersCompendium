@@ -4484,6 +4484,18 @@
   "@danceEditorTempoOutOfRange": {
     "x-sourceSha256": "6dc75380de9b39ab6a32424223667bb450c7106374326067928546b017205f5f"
   },
+  "danceEditorBeatsPerBarLabel": "Geteld in",
+  "@danceEditorBeatsPerBarLabel": {
+    "x-sourceSha256": "023a638b818a2a4613f1664825f9381559eed2dbf5bcb895f0d0b2f89a25ac22"
+  },
+  "danceEditorBeatsPerBarSuffix": "tellen per maat",
+  "@danceEditorBeatsPerBarSuffix": {
+    "x-sourceSha256": "30c01d52d62c0ba850f4264be7003aaf3ccfc57b598579d553f2fa845d0d3423"
+  },
+  "danceEditorBeatsPerBarOutOfRange": "Voer een aantal tellen in van {min} tot {max}, of laat het veld leeg om op de maatsoort te tellen",
+  "@danceEditorBeatsPerBarOutOfRange": {
+    "x-sourceSha256": "8690f6f6fc899b59d164da1c467eca9a2c5bcd2677dc348fa264de9b884dc2f7"
+  },
   "danceAlsoKnownAs": "Ook bekend als {titles}",
   "@danceAlsoKnownAs": {
     "x-sourceSha256": "27dba4b0559050be164ca848e7b23141326a01c6b65fdbc71b9baf35e2056a83"
@@ -4523,6 +4535,10 @@
   "danceTempoValue": "Tempo: {bpm} BPM",
   "@danceTempoValue": {
     "x-sourceSha256": "9305222a3584838c330a459f505867daf6e9449bc9dbca6af6cec039292770d5"
+  },
+  "danceCountedInValue": "Geteld in {beats}",
+  "@danceCountedInValue": {
+    "x-sourceSha256": "cd2a1257db273ca899dc99d16cddc2f173c5a6c0e92bba199b362ba30fdac9a7"
   },
   "danceMeterValue": "Maatsoort: {meter}",
   "@danceMeterValue": {
@@ -8838,9 +8854,9 @@
   "@importReviewReimportTitleWarning": {
     "x-sourceSha256": "f1695458fa6aac28fb41eb780c35447bbbab515fceffe9ce59dd8866c14c0e4f"
   },
-  "importReviewReimportRemovesWarning": "{count, plural, =1{1 daarvan krijgt een andere dansvorm en verliest de Barnes-verwijzing, de markering Begint improper of het tempo, zoals de rij aangeeft.} other{{count} daarvan krijgen een andere dansvorm en verliezen de Barnes-verwijzing, de markering Begint improper of het tempo, zoals de rijen aangeven.}}",
+  "importReviewReimportRemovesWarning": "{count, plural, =1{1 daarvan krijgt een andere dansvorm en verliest de Barnes-verwijzing, de markering Begint improper, het tempo of de tellen per maat, zoals de rij aangeeft.} other{{count} daarvan krijgen een andere dansvorm en verliezen de Barnes-verwijzing, de markering Begint improper, het tempo of de tellen per maat, zoals de rijen aangeven.}}",
   "@importReviewReimportRemovesWarning": {
-    "x-sourceSha256": "527296cabbb51f8be241eb1512fc89fe85f2d17ce7aafad435dec06745e613b4"
+    "x-sourceSha256": "c3cd18a8dcecfa0db7fbcf02f82e2a71576625d189c855e2485cacb776269944"
   },
   "importReviewWarningPrefix": "Waarschuwing: {message}",
   "@importReviewWarningPrefix": {
@@ -11822,6 +11838,10 @@
   "@danceReimportFormChangeTempoNotice": {
     "x-sourceSha256": "712e4d6c23f593c5fa6f5128b8f2f85f43a88f24403734aa9076c942280d27ad"
   },
+  "danceReimportFormChangeBeatsPerBarNotice": "De tellen per maat waarin hij geteld wordt, worden verwijderd.",
+  "@danceReimportFormChangeBeatsPerBarNotice": {
+    "x-sourceSha256": "fa9922a6909569f0ec34af1df2c15053a99bb13e6f0c5539e77e7e7e91958750"
+  },
   "publishedCollectionsTitle": "Gepubliceerde collecties",
   "@publishedCollectionsTitle": {
     "x-sourceSha256": "950ff774d5f3db217773cf01ce4ae60c38f9bfed26f61dd9fc93d95418ba25c0"
@@ -13857,6 +13877,10 @@
   "csvColumnTempo": "Tempo",
   "@csvColumnTempo": {
     "x-sourceSha256": "214b5b846cf3925f87ea67310e74493e27d226b85e43eaa96c0a75a7a57b9c63"
+  },
+  "csvColumnBeatsPerBar": "Tellen per maat",
+  "@csvColumnBeatsPerBar": {
+    "x-sourceSha256": "f9a399427d599a2a2fb742a9c24c04063e09494590e492f5e00fe36775770c5e"
   },
   "programsExportCsv": "Programma's exporteren als CSV",
   "@programsExportCsv": {

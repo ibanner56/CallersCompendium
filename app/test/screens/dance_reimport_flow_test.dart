@@ -251,6 +251,7 @@ void main() {
       String barnes = '',
       bool improper = false,
       int? tempo,
+      int? beatsPerBar,
     }) => Dance(
       id: 'd',
       title: 'T',
@@ -258,6 +259,7 @@ void main() {
       formation: Formation(FormationShape.dupleMinor, improper: improper),
       barnesReference: barnes,
       tempo: tempo,
+      beatsPerBar: beatsPerBar,
       figures: [
         testFigure(move: customMove, params: {'text': 'x'}),
       ],
@@ -279,24 +281,35 @@ void main() {
       dropsBarnesReference: true,
       dropsImproper: false,
       dropsTempo: false,
+      dropsBeatsPerBar: false,
     ));
     expect(reimportFormChange(dance(DanceForm.ecd, improper: true), contra), (
       form: DanceForm.contra,
       dropsBarnesReference: false,
       dropsImproper: true,
       dropsTempo: false,
+      dropsBeatsPerBar: false,
     ));
     expect(reimportFormChange(dance(DanceForm.ecd, tempo: 112), contra), (
       form: DanceForm.contra,
       dropsBarnesReference: false,
       dropsImproper: false,
       dropsTempo: true,
+      dropsBeatsPerBar: false,
+    ));
+    expect(reimportFormChange(dance(DanceForm.ecd, beatsPerBar: 2), contra), (
+      form: DanceForm.contra,
+      dropsBarnesReference: false,
+      dropsImproper: false,
+      dropsTempo: false,
+      dropsBeatsPerBar: true,
     ));
     expect(reimportFormChange(dance(DanceForm.ecd), contra), (
       form: DanceForm.contra,
       dropsBarnesReference: false,
       dropsImproper: false,
       dropsTempo: false,
+      dropsBeatsPerBar: false,
     ));
     // The same form, or incoming figures the re-import does not take (so the
     // form stays), is no change.
@@ -317,6 +330,7 @@ void main() {
         dropsBarnesReference: true,
         dropsImproper: false,
         dropsTempo: true,
+        dropsBeatsPerBar: false,
       )),
       '$base\n${_l10n.danceReimportFormChangeTempoNotice}',
     );
@@ -326,8 +340,26 @@ void main() {
         dropsBarnesReference: true,
         dropsImproper: false,
         dropsTempo: false,
+        dropsBeatsPerBar: false,
       )),
       base,
+    );
+  });
+
+  test('the notice names a dropped beats per bar in a sentence of its own '
+      '(#2970)', () {
+    final contra = _l10n.commonDanceFormContra;
+    final base = _l10n.danceReimportFormChangeNotice('none', contra);
+    expect(
+      danceReimportNotice(_l10n, (
+        form: DanceForm.contra,
+        dropsBarnesReference: false,
+        dropsImproper: false,
+        dropsTempo: true,
+        dropsBeatsPerBar: true,
+      )),
+      '$base\n${_l10n.danceReimportFormChangeTempoNotice}'
+      '\n${_l10n.danceReimportFormChangeBeatsPerBarNotice}',
     );
   });
 

@@ -421,4 +421,68 @@ void main() {
       );
     });
   });
+
+  group('Counted in, a stated beats per bar (#2970)', () {
+    final count = find.byKey(const ValueKey('beats-per-bar-field'));
+
+    Future<void> save(WidgetTester tester) async {
+      await tester.tap(find.byKey(const ValueKey('save-dance')));
+      await tester.pumpAndSettle();
+    }
+
+    testWidgets('takes digits only, re-counts the bars and saves', (
+      tester,
+    ) async {
+      final repos = await _ecdDance();
+      await _pump(tester, repos, danceId: 'd1');
+      await openDanceEditorSetup(tester);
+      expect(tester.widget<TextFormField>(count).controller?.text, '');
+      await tester.enterText(count, 'x2');
+      await tester.pumpAndSettle();
+      expect(tester.widget<TextFormField>(count).controller?.text, '2');
+      await save(tester);
+      expect((await repos.dances.getById('d1'))!.beatsPerBar, 2);
+    });
+
+    for (final (typed, accepted) in [
+      ('0', false),
+      ('1', true),
+      ('12', true),
+      ('13', false),
+    ]) {
+      testWidgets('$typed is ${accepted ? 'saved' : 'refused'}', (
+        tester,
+      ) async {
+        final repos = await _ecdDance();
+        await _pump(tester, repos, danceId: 'd1');
+        await openDanceEditorSetup(tester);
+        await tester.enterText(count, typed);
+        await tester.pumpAndSettle();
+        await save(tester);
+        if (!accepted) {
+          expect(tester.state<FormFieldState<String>>(count).hasError, isTrue);
+        }
+        expect(
+          (await repos.dances.getById('d1'))!.beatsPerBar,
+          accepted ? int.parse(typed) : isNull,
+        );
+      });
+    }
+
+    testWidgets('only an English dance has the field', (tester) async {
+      final repos = openTestRepositories();
+      await repos.dances.create(
+        Dance(id: 'd1', title: 'Contra', createdAt: _now, updatedAt: _now),
+      );
+      await _pump(tester, repos, danceId: 'd1');
+      final more = find.byKey(const ValueKey('more-details-tile'));
+      await tester.ensureVisible(more);
+      await tester.tap(more);
+      await tester.pumpAndSettle();
+      expect(
+        find.byKey(const ValueKey('beats-per-bar-field'), skipOffstage: false),
+        findsNothing,
+      );
+    });
+  });
 }

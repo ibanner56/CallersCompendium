@@ -4462,6 +4462,17 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
+  String get danceEditorBeatsPerBarLabel => 'Comptée en';
+
+  @override
+  String get danceEditorBeatsPerBarSuffix => 'temps par mesure';
+
+  @override
+  String danceEditorBeatsPerBarOutOfRange(int min, int max) {
+    return 'Saisissez un nombre de temps de $min à $max, ou laissez le champ vide pour compter selon la mesure';
+  }
+
+  @override
   String danceAlsoKnownAs(String titles) {
     return 'Aussi appelée $titles';
   }
@@ -4505,6 +4516,11 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String danceTempoValue(int bpm) {
     return 'Tempo : $bpm BPM';
+  }
+
+  @override
+  String danceCountedInValue(int beats) {
+    return 'Comptée en $beats';
   }
 
   @override
@@ -9175,11 +9191,11 @@ class AppLocalizationsFr extends AppLocalizations {
       count,
       locale: localeName,
       other:
-          '$count d’entre elles changent de forme de danse et perdent leur référence Barnes, leur marque « Commence improper » ou leur tempo, comme l’indiquent leurs lignes.',
+          '$count d’entre elles changent de forme de danse et perdent leur référence Barnes, leur marque « Commence improper », leur tempo ou leurs temps par mesure, comme l’indiquent leurs lignes.',
       one:
-          'L’une d’elles change de forme de danse et perd sa référence Barnes, sa marque « Commence improper » ou son tempo, comme l’indique sa ligne.',
+          'L’une d’elles change de forme de danse et perd sa référence Barnes, sa marque « Commence improper », son tempo ou ses temps par mesure, comme l’indique sa ligne.',
       zero:
-          '$count d’entre elles changent de forme de danse et perdent leur référence Barnes, leur marque « Commence improper » ou leur tempo, comme l’indiquent leurs lignes.',
+          '$count d’entre elles changent de forme de danse et perdent leur référence Barnes, leur marque « Commence improper », leur tempo ou leurs temps par mesure, comme l’indiquent leurs lignes.',
     );
     return '$_temp0';
   }
@@ -12505,6 +12521,10 @@ class AppLocalizationsFr extends AppLocalizations {
   String get danceReimportFormChangeTempoNotice => 'Son tempo sera supprimé.';
 
   @override
+  String get danceReimportFormChangeBeatsPerBarNotice =>
+      'Les temps par mesure dans lesquels elle est comptée seront supprimés.';
+
+  @override
   String get publishedCollectionsTitle => 'Collections publiées';
 
   @override
@@ -14627,6 +14647,9 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get csvColumnTempo => 'Tempo';
+
+  @override
+  String get csvColumnBeatsPerBar => 'Temps par mesure';
 
   @override
   String get programsExportCsv => 'Exporter les programmes en CSV';

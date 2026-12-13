@@ -535,7 +535,8 @@ class _DanceEditorScreenState extends State<DanceEditorScreen> {
     }
   }
 
-  /// Whether Title, the phrase structure or an English dance's tempo, the
+  /// Whether Title, the phrase structure or an English dance's tempo or
+  /// stated beats per bar, the
   /// fields of the list item that holds Title and the setup panel, would
   /// refuse the draft as it stands.
   bool _firstItemInvalid() {
@@ -546,6 +547,15 @@ class _DanceEditorScreenState extends State<DanceEditorScreen> {
         danceTempoFieldError(
               AppLocalizations.of(context),
               _controller.tempoController.text,
+            ) !=
+            null) {
+      return true;
+    }
+    // And its Counted in field (#2970), beside the Meter.
+    if (formHasBeatsPerBar(_controller.form) &&
+        danceBeatsPerBarFieldError(
+              AppLocalizations.of(context),
+              _controller.beatsPerBarController.text,
             ) !=
             null) {
       return true;

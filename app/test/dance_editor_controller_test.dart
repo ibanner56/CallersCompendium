@@ -163,8 +163,9 @@ void main() {
   });
 
   // Pre-release audit finding A2-01: a Meter typed on an English dance with
-  // unnamed phrases changed the beats in a bar (ADR-006: the Meter is the rule
-  // for bars) but left each phrase 16 beats long.
+  // unnamed phrases changed the beats in a bar (ADR-006 §5.5: with no stated
+  // beats per bar, the Meter counts the bars) but left each phrase 16 beats
+  // long.
   group('the Meter sets the beats to the bar of unnamed English phrases', () {
     Future<DanceEditorController> openEnglish(
       CompendiumRepositories repos, {
@@ -1433,6 +1434,174 @@ void main() {
       });
     }
   });
+
+  group(
+    'a stated beats per bar (#2970) counts the bars and sets the phrases',
+    () {
+      Future<DanceEditorController> openDance(
+        CompendiumRepositories repos, {
+        String meter = '4/4',
+        String phraseStructure = '4*8*4',
+        int? beatsPerBar,
+        int beats = 16,
+      }) async {
+        await repos.dances.create(
+          Dance(
+            id: 'd1',
+            title: 'Counted in Two',
+            form: DanceForm.ecd,
+            formation: const Formation(FormationShape.dupleMinor),
+            meter: meter,
+            phraseStructure: phraseStructure,
+            beatsPerBar: beatsPerBar,
+            // Eight figures of 4 bars of the dance as stored.
+            figures: [
+              for (var i = 0; i < 8; i++)
+                testFigure(move: 'ecd_set', params: {'beats': beats}),
+            ],
+            createdAt: now,
+            updatedAt: now,
+          ),
+        );
+        final controller = DanceEditorController(
+          repositories: repos,
+          danceId: 'd1',
+          dialects: DialectsByForm.all(Dialect.larksRobins),
+          debounce: testDebounce,
+        );
+        await controller.load(
+          dance: await repos.dances.getById('d1'),
+          fieldDefs: const [],
+        );
+        return controller;
+      }
+
+      List<int> counts(DanceEditorController controller) => [
+        for (final d in controller.figureDrafts) d.beats,
+      ];
+
+      void typeCount(DanceEditorController controller, String count) {
+        controller.beatsPerBarController.text = count;
+        controller.onBeatsPerBarChanged();
+      }
+
+      String? bars(DanceEditorController controller, int beats) => barTimingFor(
+        controller.form,
+        controller.phraseStructure,
+        meter: controller.meterController.text,
+        beatsPerBar: controller.beatsPerBar,
+      )?.barsTextAt(0, beats)?.text;
+
+      test(
+        'counting a 4/4 dance in 2 sets the phrases to 2 beats a bar and '
+        'keeps each figure 4 bars, in one undo step with the notice',
+        () async {
+          final repos = openTestRepositories();
+          final controller = await openDance(repos);
+          addTearDown(controller.dispose);
+          expect(bars(controller, 16), '4');
+
+          typeCount(controller, '2');
+          expect(controller.statedBeatsPerBar, 2);
+          expect(controller.phraseController.text, '');
+          expect(counts(controller), List.filled(8, 8));
+          expect(bars(controller, 8), '4');
+          expect(controller.warnings, isEmpty);
+          final change = controller.figureBarsChange!;
+          expect(change.outcome, FigureBarsRescale.rescaled);
+          expect(change.beatsPerBar, 2);
+
+          final dance = controller.buildDance();
+          expect(dance.beatsPerBar, 2);
+          expect(dance.meter, '4/4');
+          expect(barTimingForDance(dance), const BarTiming.fixed(2));
+
+          expect(controller.undoFigureBarsChange(change), isTrue);
+          expect(controller.beatsPerBarController.text, '');
+          expect(controller.phraseController.text, '4*8*4');
+          expect(counts(controller), List.filled(8, 16));
+        },
+      );
+
+      test('clearing the count gives the Meter back the bars', () async {
+        final repos = openTestRepositories();
+        final controller = await openDance(
+          repos,
+          phraseStructure: '',
+          beatsPerBar: 2,
+          beats: 8,
+        );
+        addTearDown(controller.dispose);
+        expect(controller.beatsPerBarController.text, '2');
+        expect(bars(controller, 8), '4');
+
+        typeCount(controller, '');
+        expect(controller.statedBeatsPerBar, 4);
+        expect(controller.phraseController.text, '4*8*4');
+        expect(counts(controller), List.filled(8, 16));
+        expect(controller.buildDance().beatsPerBar, isNull);
+      });
+
+      test(
+        'a Meter edit while a count is stated leaves the bars to the count',
+        () async {
+          final repos = openTestRepositories();
+          final controller = await openDance(
+            repos,
+            phraseStructure: '',
+            beatsPerBar: 2,
+            beats: 8,
+          );
+          addTearDown(controller.dispose);
+          controller.meterController.text = '3/2';
+          expect(controller.onMeterChanged(), isNull);
+          expect(controller.phraseController.text, '');
+          expect(counts(controller), List.filled(8, 8));
+        },
+      );
+
+      test(
+        'a count out of range counts nothing and is refused on save',
+        () async {
+          final repos = openTestRepositories();
+          final controller = await openDance(repos);
+          addTearDown(controller.dispose);
+          typeCount(controller, '13');
+          expect(controller.statedBeatsPerBar, 4);
+          expect(controller.phraseController.text, '4*8*4');
+          expect(counts(controller), List.filled(8, 16));
+        },
+      );
+
+      test(
+        'a dance with no count reads its bars by its Meter, as before',
+        () async {
+          final repos = openTestRepositories();
+          final controller = await openDance(repos);
+          addTearDown(controller.dispose);
+          expect(controller.beatsPerBar, isNull);
+          expect(controller.statedBeatsPerBar, 4);
+          expect(controller.buildDance().beatsPerBar, isNull);
+        },
+      );
+
+      test('the count survives a snapshot and a draft', () async {
+        final repos = openTestRepositories();
+        final controller = await openDance(repos);
+        addTearDown(controller.dispose);
+        typeCount(controller, '2');
+        final snapshot = controller.captureSnapshot();
+        expect(snapshot.beatsPerBar, '2');
+        final restored = decodeDraft(jsonDecode(encodeDraft(snapshot)));
+        expect(restored.beatsPerBar, '2');
+        final other = await openDance(openTestRepositories());
+        addTearDown(other.dispose);
+        other.applySnapshot(restored);
+        expect(other.beatsPerBar, 2);
+        expect(other.buildDance().beatsPerBar, 2);
+      });
+    },
+  );
 
   group('an undecodable transcription survives editing (#1347)', () {
     /// Loads a dance whose [column] holds text the decoder cannot read.

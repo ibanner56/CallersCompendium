@@ -917,6 +917,20 @@ void main() {
       );
     });
 
+    test('the stated beats per bar round-trips as typed, and is omitted '
+        'when empty (#2970)', () {
+      final encoded = encodeDraft(_minimalSnapshot());
+      expect(encoded, isNot(contains('"beatsPerBar"')));
+      expect(decodeDraft(encoded).beatsPerBar, '');
+
+      final json = jsonDecode(encoded) as Map;
+      json['beatsPerBar'] = '2';
+      expect(
+        jsonDecode(encodeDraft(decodeDraft(jsonEncode(json))))['beatsPerBar'],
+        '2',
+      );
+    });
+
     test('rating round-trips', () {
       final snapshot = EditorSnapshot(
         title: 'Test',

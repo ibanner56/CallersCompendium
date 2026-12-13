@@ -62,6 +62,7 @@ class DanceEditorController extends ChangeNotifier {
        alternateTitlesController = TextEditingController(),
        barnesReferenceController = TextEditingController(),
        tempoController = TextEditingController(),
+       beatsPerBarController = TextEditingController(),
        repeatOrderTextController = _lingo(dialects),
        newPartnerTextController = _lingo(dialects),
        tuneController = _lingo(dialects),
@@ -285,6 +286,16 @@ class DanceEditorController extends ChangeNotifier {
   /// other form, so the text the draft keeps returns if the form is switched
   /// back before saving.
   final TextEditingController tempoController;
+
+  /// Editor for the beats a bar an English dance is counted in, as its
+  /// source states it ([Dance.beatsPerBar], the Counted in field, #2970).
+  /// The field takes digits only and its validator asks for 1 to
+  /// [ecdMaxBeatsPerBar]; empty means the bars are counted by the Meter. Shown
+  /// for [DanceForm.ecd] only, as the tempo is. A value in range outranks the
+  /// Meter in counting the bars ([statedBeatsPerBar]), and an edit to it sets
+  /// the phrases' beats to the bar as a Meter edit does
+  /// ([onBeatsPerBarChanged]).
+  final TextEditingController beatsPerBarController;
 
   /// Editors for what `other` means for a square's repeat order and new
   /// partner ([Dance.repeatOrderText], [Dance.newPartnerText]). Kept as typed
@@ -952,6 +963,7 @@ class DanceEditorController extends ChangeNotifier {
       alternateTitlesController.text = dance.alternateTitles.join('\n');
       barnesReferenceController.text = dance.barnesReference;
       tempoController.text = dance.tempo?.toString() ?? '';
+      beatsPerBarController.text = dance.beatsPerBar?.toString() ?? '';
       repeatOrderTextController.text = dance.repeatOrderText;
       newPartnerTextController.text = dance.newPartnerText;
       _improper = dance.formation.improper;
@@ -1484,6 +1496,7 @@ class DanceEditorController extends ChangeNotifier {
     alternateTitles: alternateTitlesController.text,
     barnesReference: barnesReferenceController.text,
     tempo: tempoController.text,
+    beatsPerBar: beatsPerBarController.text,
     squareKind: _squareKind,
     repeatOrder: _repeatOrder,
     repeatOrderText: repeatOrderTextController.text,
@@ -1583,6 +1596,9 @@ class DanceEditorController extends ChangeNotifier {
       barnesReferenceController.text = s.barnesReference;
     }
     if (tempoController.text != s.tempo) tempoController.text = s.tempo;
+    if (beatsPerBarController.text != s.beatsPerBar) {
+      beatsPerBarController.text = s.beatsPerBar;
+    }
     if (repeatOrderTextController.text != s.repeatOrderText) {
       repeatOrderTextController.text = s.repeatOrderText;
     }
@@ -1940,6 +1956,8 @@ class DanceEditorController extends ChangeNotifier {
     // form refuses to save an out-of-range value, and [Dance] drops one for
     // a form without a tempo.
     final tempo = int.tryParse(tempoController.text.trim());
+    // Likewise for the stated beats per bar.
+    final beatsPerBar = _typedBeatsPerBar;
     final repeatOrderText = repeatOrderTextController.text.trim();
     final newPartnerText = newPartnerTextController.text.trim();
     final linkList = [for (final l in links) ?l.toLink()];
@@ -1959,6 +1977,8 @@ class DanceEditorController extends ChangeNotifier {
         barnesReference: barnesReference,
         tempo: tempo,
         clearTempo: tempo == null,
+        beatsPerBar: beatsPerBar,
+        clearBeatsPerBar: beatsPerBar == null,
         squareKind: _squareKind,
         repeatOrder: _repeatOrder,
         repeatOrderText: repeatOrderText,
@@ -2006,6 +2026,7 @@ class DanceEditorController extends ChangeNotifier {
       musicalKey: musicalKey,
       barnesReference: barnesReference,
       tempo: tempo,
+      beatsPerBar: beatsPerBar,
       squareKind: _squareKind,
       repeatOrder: _repeatOrder,
       repeatOrderText: repeatOrderText,
@@ -2049,8 +2070,8 @@ class DanceEditorController extends ChangeNotifier {
     _followForm();
     _fitSequenceTimingToForm(figureDrafts);
     _fitPhrasesToForm();
-    // A Meter given while the dance was another form becomes the rule for
-    // its bars now, as if typed now: when it states other beats than it did
+    // A Meter (or Counted in count) given while the dance was another form
+    // counts its bars now, as if typed now: when it states other beats than it did
     // when the dance was last English (or the dance never was), the phrases
     // take them in this undo step. Away from English and back with the same
     // Meter changes nothing (ADR-006 §9.2 point 8). Unlike a Meter typed in
@@ -3087,11 +3108,26 @@ class DanceEditorController extends ChangeNotifier {
     }
   }
 
-  /// The beats in a bar the Meter states, or null when it states none.
+  /// The beats in a bar the dance states, or null when it states none: the
+  /// Counted in field's ([beatsPerBarController], #2970) when it holds one in
+  /// range, which outranks the Meter; else the Meter's. An English dance's
+  /// bars are counted by it, and its phrases take it ([onMeterChanged]).
   int? get statedBeatsPerBar {
+    if (_typedBeatsPerBar case final count?) return count;
     final perBar = ecdBeatsPerBar(meterController.text);
     return perBar.stated ? perBar.beatsPerBar : null;
   }
+
+  /// The Counted in field's whole number from 1 to [ecdMaxBeatsPerBar], or
+  /// null when it is empty or holds anything the validator would refuse.
+  int? get _typedBeatsPerBar {
+    final count = int.tryParse(beatsPerBarController.text.trim());
+    return count != null && isDanceBeatsPerBarInRange(count) ? count : null;
+  }
+
+  /// The stated beats per bar the dance holds as edited ([Dance.beatsPerBar]),
+  /// for the bar timing ([barTimingFor]): the Counted in field's, or null.
+  int? get beatsPerBar => _typedBeatsPerBar;
 
   /// Sets the phrase structure text, as the named phrases (English dances) or
   /// the phrase rows (other forms) write it. A
@@ -3131,30 +3167,33 @@ class DanceEditorController extends ChangeNotifier {
   /// another kind.
   bool _figureBarsChangeOwnsPush = false;
 
-  /// The beats in a bar the Meter stated when it last counted the dance's bars
-  /// (loaded, restored or edited while the dance was English), so that
-  /// [onMeterChanged] and [setForm] can tell a Meter that now states other
-  /// beats from one that only has more words in it. Null while a dance of
-  /// another form has never been English here: its Meter has not counted its
-  /// bars, so making it English applies it.
+  /// The beats in a bar the dance stated ([statedBeatsPerBar]: its Counted in
+  /// field, else its Meter) when they last counted the dance's bars (loaded,
+  /// restored or edited while the dance was English), so that
+  /// [onMeterChanged] and [setForm] can tell a Meter or count that now states
+  /// other beats from one that only has more words in it. Null while a dance
+  /// of another form has never been English here: its Meter has not counted
+  /// its bars, so making it English applies it.
   int? _statedBeatsPerBarSeen;
 
   /// What [_statedBeatsPerBarSeen] starts as for the dance as loaded, or
   /// restored from a draft that does not record it
-  /// ([EditorSnapshot.meterBeatsApplied]): the Meter's beats for an English
-  /// dance, else none.
+  /// ([EditorSnapshot.meterBeatsApplied]): the beats an English dance states
+  /// ([statedBeatsPerBar]), else none.
   int? get _statedBeatsPerBarApplied =>
       offersNamedPhrases ? statedBeatsPerBar : null;
 
-  /// The Meter field changed. An English dance's phrases count their bars by
-  /// it (Hudson, 19 November 2026: "the meter is the rule"; ADR-006), so a
-  /// Meter that now states other beats in a bar than it did sets them in each
-  /// part of the phrase structure, keeping its phrases and bars
-  /// ([_structureForMeter]).
+  /// The Meter field changed, or the Counted in field ([onBeatsPerBarChanged]).
+  /// An English dance's phrases count their bars by the beats it states
+  /// ([statedBeatsPerBar]: a stated count outranks the Meter, #2970;
+  /// ADR-006 §5.5), so an edit after which it states other beats in a bar
+  /// than it did sets them in each part of the phrase structure, keeping its
+  /// phrases and bars ([_structureForMeter]).
   ///
   /// A Meter that states the same beats in a bar as before (a word added after
   /// "3/4"), or none or several meters ("3/4 and 6/8"), leaves the phrases as
-  /// they are. So does any Meter when the parts differ in beats to the bar
+  /// they are, as does any Meter edit while the Counted in field states a
+  /// count; clearing that field gives the Meter back the bars. So does any Meter when the parts differ in beats to the bar
   /// among themselves: a structure a caller set part by part (#2303) is never
   /// flattened, whatever the Meter says, and typing the Meter a character at
   /// a time cannot reach it.
@@ -3168,15 +3207,25 @@ class DanceEditorController extends ChangeNotifier {
   /// happened to the counts, for the editor's notice ([figureBarsChange]), or
   /// is null when the bars stayed as long as they were or no figure has a
   /// count to change.
-  FigureBarsChange? onMeterChanged() {
+  FigureBarsChange? onMeterChanged() => _onStatedBeatsPerBarChanged();
+
+  /// The Counted in field changed ([beatsPerBarController], #2970). Setting,
+  /// changing or clearing the count re-counts the dance's bars as a Meter
+  /// edit does ([onMeterChanged]): the phrases take the beats it now states,
+  /// the figures keep their length in bars ([rescaleFigureBars]; pre-release
+  /// audit finding A2-02), in the same undo step and with the same notice.
+  FigureBarsChange? onBeatsPerBarChanged() => _onStatedBeatsPerBarChanged();
+
+  /// What [onMeterChanged] and [onBeatsPerBarChanged] do.
+  FigureBarsChange? _onStatedBeatsPerBarChanged() {
     // Another form's Meter counts no bars; [setForm] applies it if the dance
     // is made English. Its figures are counted in beats, so none is changed.
     if (!offersNamedPhrases) {
       onTextEdited();
       return null;
     }
-    // How the figures were read before this edit: by the Meter as it last
-    // counted the bars, else by the phrases.
+    // How the figures were read before this edit: by the count or Meter as
+    // they last counted the bars, else by the phrases.
     final before = _timingFor(_phraseStructure, _statedBeatsPerBarSeen);
     final perBar = statedBeatsPerBar;
     final changed = perBar != _statedBeatsPerBarSeen;
@@ -3282,9 +3331,9 @@ class DanceEditorController extends ChangeNotifier {
   }
 
   /// How an English dance set to [structure] counts its figures in bars when
-  /// the Meter states [stated] beats to the bar (or none): the rule
-  /// [barTimingFor] reads from the Meter's text, by phrase where the phrases
-  /// differ in beats to the bar. The phrases' names are left out: they count
+  /// it states [stated] beats to the bar (or none; [statedBeatsPerBar]): the
+  /// rule [barTimingFor] reads from the Counted in field and the Meter, by
+  /// phrase where the phrases differ in beats to the bar. The phrases' names are left out: they count
   /// no bars, so renaming a phrase is not a change of timing.
   static BarTiming _timingFor(PhraseStructure structure, int? stated) {
     final perBar = danceBeatsPerBar(DanceForm.ecd, structure);
@@ -3391,9 +3440,10 @@ class DanceEditorController extends ChangeNotifier {
     return true;
   }
 
-  /// The phrase structure text an English dance takes from a Meter stating
-  /// [perBar] beats to the bar, or null when it keeps the one it has: the
-  /// dance is not English, the Meter states no one meter, the structure does
+  /// The phrase structure text an English dance takes from a Meter, or a
+  /// Counted in field, stating [perBar] beats to the bar ([statedBeatsPerBar]:
+  /// the count when there is one, #2970), or null when it keeps the one it
+  /// has: the dance is not English, neither states one meter, the structure does
   /// not parse, its parts differ in beats to the bar, or it already counts
   /// [perBar]. Named phrases keep their names; an unnamed structure becomes
   /// the one an import writes for that meter (the standard `4*8*2` is
@@ -3512,6 +3562,7 @@ class DanceEditorController extends ChangeNotifier {
     alternateTitlesController.dispose();
     barnesReferenceController.dispose();
     tempoController.dispose();
+    beatsPerBarController.dispose();
     repeatOrderTextController.dispose();
     newPartnerTextController.dispose();
     tuneController.dispose();
