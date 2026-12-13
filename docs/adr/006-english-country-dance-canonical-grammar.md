@@ -100,8 +100,29 @@ head and side dancers by role: `headRole1s`, `headRole2s`, `sideRole1s` and
 which the spiral opened (below). The maintainer chose this shape on
 13 December 2026 ([#2864](https://github.com/ibanner56/CallersCompendium/issues/2864), §9.7). The line reader reads `heads`,
 `head couples`, and the head and side dancers in the role words
-it already reads, such as "head men" and "side larks" (it reads no
-"leads" or "follows" anywhere yet).
+it already reads, such as "head men" and "side larks".
+
+The maintainer then asked, the same day, for "leads" and "follows" to be read
+as roles and for "head man" and "side lady" to be read too. The line reader
+reads the plural "leads" and "follows" wherever it reads a dancer ("Leads
+cross", "Set to the leads", "Head leads cross", "Side follows lead out"), in
+any dialect. The import scrub still leaves them as written, because they are
+as often the verbs ("First couple leads down the middle"), so they are read
+only where a dancer goes. A singular "lead" or "follow" there is read as the
+role only through the Leads/Follows role words, as before; otherwise it stays
+the verb ("Lead down the middle"). A singular head or side dancer ("Head man
+cross", "Side lady cross") names them all, as a bare "Man cross" already
+names every first-role dancer. A singular side dancer names the side
+dancers only when a movement follows it, after any dancers joined on with
+"and" ("Side man and head lady cross"); otherwise it is still siding ("Set
+and side lady", "Side man, turn single", "Side man and lady"), as it read
+before. Reading only where a dancer
+goes, the plural only, a singular naming them all and the siding exception
+are the implementer's calls: rewriting "leads" and "follows" in the scrub was
+rejected because it would rewrite the verbs, and leaving the singulars as
+text because "Man cross" already set the precedent. "Head man and lady set"
+reads as the head men and all the women, as "Head men and ladies" already
+did; `head` does not carry past the `and`.
 
 ### What changed when the double Mad Robin was added (12 December 2026)
 
@@ -904,7 +925,10 @@ English dance ("heads forward and back"), beside `sideCouples`.
 side dancers by role ("head men cross"). They are the square taxonomy's own
 tokens (ADR-007 §6.2), and their words follow the reader's dialect ("head
 larks") as a square's do. All five were added in ECD taxonomy v2
-([#2864](https://github.com/ibanner56/CallersCompendium/issues/2864), §9.7).
+([#2864](https://github.com/ibanner56/CallersCompendium/issues/2864), §9.7). The line reader also reads "head man" or
+"side lady" for all of them, and "leads" and "follows" as the roles wherever
+a dancer goes ("Head leads cross"; see "What changed when the head couples
+were added", above).
 
 For a single named dancer: `onesRole1`, `onesRole2`, `twosRole1`,
 `twosRole2`, `threesRole1`, `threesRole2`, `foursRole1`, `foursRole2`. The

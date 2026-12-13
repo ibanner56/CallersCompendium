@@ -883,6 +883,23 @@ final Map<String, String> _dancerPhrases = {
   'head role2s': 'headRole2s',
   'side role1s': 'sideRole1s',
   'side role2s': 'sideRole2s',
+  // `head man`, `side lady`: a singular names them all, as a bare `role1`
+  // does above.
+  'head role1': 'headRole1s',
+  'head role2': 'headRole2s',
+  'side role1': 'sideRole1s',
+  'side role2': 'sideRole2s',
+  // The role words "leads" and "follows". The scrub leaves them as written,
+  // because they are as often the verbs (`canonicalizeText` reads them as
+  // roles only for the Leads/Follows role words); they are read here only
+  // where a dancer is. Plural only: a singular `lead` or `follow` there is
+  // the verb (`Lead down the middle`).
+  'leads': 'role1s',
+  'follows': 'role2s',
+  'head leads': 'headRole1s',
+  'head follows': 'headRole2s',
+  'side leads': 'sideRole1s',
+  'side follows': 'sideRole2s',
   'left file': 'leftFile',
   'right file': 'rightFile',
   // `L-file`, `R-file`: the hyphen is a space by now ([_lex]).
@@ -2822,9 +2839,32 @@ class _Reader {
     if (couple != null) return couple;
     final phrase = phraseAt(i, _dancerPhrases);
     if (phrase == null) return null;
+    // A singular `side role1` names the side dancers only when a movement
+    // follows it, after any dancers joined to it (`Side lady cross`, `Side
+    // man and head lady cross`). Otherwise it is the siding verb and the role
+    // (`Set and side lady`, `Side man, turn single`, `Side man and turn
+    // single`, `Side man and lady`), as it read before.
+    if (phrase.$2 == 2 &&
+        word == 'side' &&
+        const {'role1', 'role2'}.contains(at(i + 1)) &&
+        !_movementFollows(i + 2)) {
+      return null;
+    }
     // `top`/`bottom` alone are places, not dancers, unless a movement follows
     // (`top couple` is read above).
     return phrase;
+  }
+
+  /// Whether a movement starts at [i], after any dancers joined on with
+  /// `and` or a comma.
+  bool _movementFollows(int i) {
+    var j = i;
+    while (at(j) == 'and' || at(j) == ',') {
+      final next = dancerAt(j + 1);
+      if (next == null) break;
+      j += 1 + next.$2;
+    }
+    return verbAt(j) != null;
   }
 
   (String, int)? _coupleAt(int i) {

@@ -320,8 +320,10 @@ void main() {
     test("a contra row's borrowed line in the caller's dialect reads back, "
         "as the app's own export writes it", () async {
       // Positive control: in Leads/Follows words, neither grammar reads the
-      // line as written; ECD's reads it in canonical words, unshadowed.
-      const line = 'follows cross right shoulder';
+      // line as written; ECD's reads it in canonical words, unshadowed. A
+      // single dancer (`first follow`): ECD's reader reads the plural
+      // `follows` as written, in any dialect (#2954).
+      const line = 'first follow cross right shoulder';
       final canonical = canonicalizeText(line, Dialect.leadsFollows);
       expect(moves(readEcdLineFigures(line, beats: 4)), ['custom']);
       expect(moves(readEcdLineFigures(canonical, beats: 4)), ['ecd_cross']);
