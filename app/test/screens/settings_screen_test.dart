@@ -10,6 +10,7 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart' show LogicalKeyboardKey, SystemChannels;
 import 'package:flutter_test/flutter_test.dart';
 
+import 'package:compendium_app/l10n/app_localizations.dart';
 import 'package:compendium_app/l10n/app_localizations_en.dart';
 import 'package:compendium_app/src/data/confirm_before_delete_scope.dart';
 import 'package:compendium_app/src/data/active_dialect_scope.dart';
@@ -42,6 +43,7 @@ import 'package:compendium_app/src/data/walkthrough_snippet_library_scope.dart';
 import 'package:compendium_app/src/diagnostics/crash_reporter.dart';
 import 'package:compendium_app/src/diagnostics/error_log.dart';
 import 'package:compendium_app/src/screens/glossary/custom_figures_screen.dart';
+import 'package:compendium_app/src/screens/settings/settings_search.dart';
 import 'package:compendium_app/src/screens/settings_screen.dart';
 import 'package:compendium_app/src/screens/settings/experimental_section.dart';
 import 'package:compendium_app/src/screens/settings/sync_notice_labels.dart'
@@ -7543,6 +7545,102 @@ void main() {
         ),
         findsNothing,
       );
+    });
+
+    testWidgets('every result opens its row on screen, opening the groups '
+        'around it', (tester) async {
+      // A short window, so most rows start below the fold or inside a group
+      // that starts closed (Defaults' Program and Authoring groups, and every
+      // Experimental group, whose features are off here).
+      await _pumpSettings(tester, surfaceSize: const Size(1000, 700));
+      final l10n = AppLocalizations.of(
+        tester.element(find.byType(SettingsScreen)),
+      );
+      final sidebarEdge = tester
+          .getTopRight(find.byKey(const ValueKey('settings-nav-general')))
+          .dx;
+      final missed = <String>[];
+      var opened = 0;
+      for (final entry in settingsSearchIndex) {
+        final label = entry.label(l10n);
+        await tester.enterText(find.byKey(searchField), label);
+        await tester.pumpAndSettle();
+        final result = find.byKey(
+          ValueKey('settings-search-result-${entry.id}'),
+        );
+        // Rows this harness's state does not show (a connected device, an
+        // update found) are not offered, which other tests pin.
+        if (!entry.isVisible(tester.element(find.byType(SettingsScreen)))) {
+          expect(result, findsNothing, reason: entry.id);
+          continue;
+        }
+        await tester.scrollUntilVisible(
+          result,
+          100,
+          scrollable: find
+              .ancestor(of: result, matching: find.byType(Scrollable))
+              .first,
+        );
+        await tester.tap(result);
+        opened++;
+        // Wait on the row itself, with a frame deadline: Diagnostics reads
+        // the real crash log, which never completes under fake async, so its
+        // spinner keeps the tree from settling. Until the results list is
+        // gone, its own row for this entry would match.
+        // A text field's title is its floating label, which a hit test at
+        // its centre reaches as the field: probe the field instead.
+        bool shownInPane(Element text) {
+          final self = find.byElementPredicate((e) => e == text);
+          final field = find.ancestor(
+            of: self,
+            matching: find.byType(TextField),
+          );
+          final probe = field.evaluate().isEmpty ? self : field.first;
+          return probe.hitTestable().evaluate().isNotEmpty &&
+              tester.getCenter(probe).dx > sidebarEdge;
+        }
+
+        Iterable<Element> inPane() =>
+            find.text(label).evaluate().where(shownInPane);
+        for (
+          var frame = 0;
+          frame < 300 && (result.evaluate().isNotEmpty || inPane().isEmpty);
+          frame++
+        ) {
+          await tester.pump(const Duration(milliseconds: 50));
+        }
+        // Let any expansion or scroll animation finish, then judge where the
+        // row came to rest.
+        for (var frame = 0; frame < 20; frame++) {
+          await tester.pump(const Duration(milliseconds: 50));
+        }
+        if (inPane().isEmpty) missed.add(entry.id);
+      }
+      expect(opened, greaterThan(100), reason: 'the loop chose few results');
+      expect(
+        missed,
+        isEmpty,
+        reason: 'choosing these results left their row off screen',
+      );
+    });
+
+    testWidgets('on the narrow layout a result opens its section page at the '
+        'row, inside its group', (tester) async {
+      await _pumpSettings(tester, surfaceSize: const Size(500, 800));
+
+      await tester.enterText(find.byKey(searchField), 'Reset database');
+      await tester.pumpAndSettle();
+      await tester.tap(
+        find.byKey(
+          const ValueKey(
+            'settings-search-result-experimental.developerResetDatabase',
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      // Developer options starts closed and sits at the end of Experimental.
+      expect(find.text('Reset database').hitTestable(), findsOneWidget);
     });
 
     testWidgets('a copy that updates itself lists the check and the beta '
