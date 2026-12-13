@@ -2780,6 +2780,17 @@ void main() {
           'who': ['ones'],
           'whom': 'nextNeighbors',
         }, beats: 8);
+        // The place a code's dancers were in (`placeOf`, ECD v2, #2860).
+        reads('ones cross to N2\'s place', 'ecd_cross', {
+          'who': ['ones'],
+          'destination': 'placeOf',
+          'destinationOf': 'nextNeighbors',
+        }, beats: 8);
+        reads('ones cross into P2\'s place', 'ecd_cross', {
+          'who': ['ones'],
+          'destination': 'placeOf',
+          'destinationOf': 'nextPartners',
+        }, beats: 8);
       });
 
       test(
