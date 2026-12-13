@@ -2175,6 +2175,47 @@ left custom.
   10,137). No beat totals change and no
   structured figure is lost.
 
+### Caller's Box loops (survey family T6, row 23)
+
+The Caller's Box writes a loop, a cast that turns out and comes back to the
+same place, as `Men loop right`, most often as one side of a `||` line
+(`Women allemande left 1 || Men loop right`, dance 2510). Since taxonomy v41
+`cast.places` takes 0 (`figure-taxonomy.md`), and the shared parser's `_loop`
+reads `<dancer> loop left|right` as that cast, so import, typed entry and
+Re-check unrecognized figures all read it.
+
+- **The maintainer's readings:** "`cast`, but updated to accept 0 places.
+  When places is zero, the text goes from "larks cast back left" to just a
+  plain "larks cast left". All loop lines with recognized named dancers
+  parse to this, but unrecognized groups remain custom" (2026-12-12). Loop
+  left and right are the cast's `direction`. `Men loop clockwise around
+  partner` stays custom ("Leave looping around someone custom"), and `Men
+  loop right to neighbor's place` (dance 130) is a loop with `to neighbor's
+  place` as its note (the agent's proposal, approved).
+- **A bare cast is a loop too** (the maintainer, 2026-12-13): `_cast` reads
+  a shoulder with no `back` and no count (`Men cast counterclockwise`,
+  dance 6153) as 0 places, so the app's own "role1s cast left" reads back
+  as itself. `cast back left` keeps places unstated, as before.
+- **The agent's calls:**
+  - A bare cast around someone (`Women cast clockwise around neighbor`,
+    dance 14650) or to a place keeps places unstated, as before. A loop
+    around someone is not a loop, by the maintainer's ruling above.
+  - So does one with The Caller's Box's `(past …)` run, `(cw)`/`(ccw)` or
+    `, inverting lines` (`_tcbCast`): each says the cast travels, so the run
+    still fills `places` (`Women cast clockwise (past N2)` is 1 place) and
+    the others leave it unstated.
+  - `loop` must be followed straight by its side. The only words it takes
+    after that are `to <dancer>'s place`; a numbered place or `to the top`
+    is a cast that travels, and stays custom.
+  - `First corner positions` and `Others` are not dancer sets the parser
+    knows, so those lines stay custom.
+- **Measured** on the full-permission corpus against `main` at ce44d036b:
+  39 dances change, and custom figures fall from 9,467 to 9,432. The 35
+  lines include one side of a `Modified figure eight 1/2` whose stated
+  sequence now reads whole. Ten casts that were already read, all bare
+  (`Men cast counterclockwise`, `Women cast clockwise || Men pass left`),
+  gain 0 places. No beat totals change and no structured figure is lost.
+
 ### A hall walk's closing facing (#2911)
 
 The Caller's Box writes a line that turns to face someone at the end of a
@@ -3924,7 +3965,10 @@ has to be judged in its own context.
   role1s left; `CallersBoxAdapter._assumeCastShoulders`, the maintainer's
   ruling). A re-check of stored lines, a Caller's Companion import and
   free-text entry leave it unstated, so on those lines a re-check of an older
-  import differs from a fresh one. A bare `Hand cast` is the `hand_cast` alias of `gate`. Over
+  import differs from a fresh one. *(Later, v41: a shoulder with no `back`,
+  no count, no `around` and no destination, `Men cast counterclockwise`, is
+  a cast of 0 places, a loop; `back` keeps places unstated. See "Caller's
+  Box loops" below.)* A bare `Hand cast` is the `hand_cast` alias of `gate`. Over
   the 1,563 public dances whose figures mention a cast, the `custom` cast
   lines fell from 2,060 to 443 (469 before the v40 `threes`/`fours` and
   role-number dancers). See the v40 entry in
