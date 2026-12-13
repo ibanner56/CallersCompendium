@@ -285,6 +285,17 @@ void main() {
         'Ones cast down; ${List.filled(200, 'others follow').join('; ')}',
       );
     });
+
+    test('a trailer over the length bound', () {
+      // Not corpus wording. About 286 characters: over the bound on the
+      // scrubbed line, under the raw line's, so this pins the scrubbed one.
+      // The raw bound only spares the scrub on a hostile line; no output
+      // depends on it.
+      final line =
+          'Ones cast down; ${List.filled(18, 'others follow').join('; ')}';
+      expect(line.length, inInclusiveRange(241, 480));
+      _expectCustom(line);
+    });
   });
 
   test('not with the batch D qualifier readings off', () {
