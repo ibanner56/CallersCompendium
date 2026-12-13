@@ -1,0 +1,206 @@
+import 'package:compendium_app/src/screens/settings/settings_reveal.dart';
+import 'package:flutter/gestures.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+
+/// A pane like a Settings section: a lazy list, long enough to scroll, with a
+/// group nested in a group, both closed, halfway down.
+class _Pane extends StatelessWidget {
+  const _Pane({required this.pane, required this.scroll, required this.shown});
+
+  final GlobalKey pane;
+  final ScrollController scroll;
+  final ValueNotifier<bool> shown;
+
+  @override
+  Widget build(BuildContext context) {
+    return MaterialApp(
+      home: Scaffold(
+        body: ValueListenableBuilder<bool>(
+          valueListenable: shown,
+          builder: (context, shown, _) => !shown
+              ? const SizedBox.shrink()
+              : KeyedSubtree(
+                  key: pane,
+                  child: ListView(
+                    controller: scroll,
+                    children: [
+                      for (var i = 0; i < 40; i++)
+                        ListTile(title: Text('Row $i')),
+                      ExpansionTile(
+                        key: const ValueKey('outer'),
+                        title: const Text('Outer'),
+                        children: [
+                          for (var i = 0; i < 10; i++)
+                            ListTile(title: Text('Outer $i')),
+                          const ExpansionTile(
+                            key: ValueKey('inner'),
+                            title: Text('Inner'),
+                            children: [
+                              ListTile(
+                                key: ValueKey('target'),
+                                title: Text('Row 3'),
+                              ),
+                            ],
+                          ),
+                        ],
+                      ),
+                      for (var i = 40; i < 80; i++)
+                        ListTile(title: Text('Row $i')),
+                    ],
+                  ),
+                ),
+        ),
+      ),
+    );
+  }
+}
+
+void main() {
+  late GlobalKey pane;
+  late ScrollController scroll;
+  late ValueNotifier<bool> shown;
+
+  Future<void> pumpPane(WidgetTester tester) async {
+    pane = GlobalKey();
+    scroll = ScrollController();
+    shown = ValueNotifier(true);
+    addTearDown(scroll.dispose);
+    addTearDown(shown.dispose);
+    await tester.pumpWidget(_Pane(pane: pane, scroll: scroll, shown: shown));
+  }
+
+  /// Pumps frames until [reveal] completes, up to a frame deadline; returns
+  /// its result and the frames it took, or null if it never completed.
+  Future<(bool, int)?> settle(
+    WidgetTester tester,
+    Future<bool> reveal, {
+    int deadline = 2000,
+  }) async {
+    bool? result;
+    reveal.then((value) => result = value);
+    for (var frame = 0; frame < deadline; frame++) {
+      if (result != null) return (result!, frame);
+      await tester.pump(const Duration(milliseconds: 16));
+    }
+    return null;
+  }
+
+  testWidgets('opens nested groups, then brings the keyed row on screen', (
+    tester,
+  ) async {
+    await pumpPane(tester);
+    final outcome = await settle(
+      tester,
+      revealSettingsRow(
+        pane,
+        label: 'Row 3',
+        rowKey: 'target',
+        groups: const ['outer', 'inner'],
+        stillWanted: () => true,
+      ),
+    );
+
+    expect(outcome?.$1, isTrue);
+    expect(find.byKey(const ValueKey('target')).hitTestable(), findsOneWidget);
+    // The title alone would have found the first "Row 3", at the top.
+    expect(find.text('Row 3').hitTestable(), findsOneWidget);
+  });
+
+  testWidgets('finds a row far down the lazy list by its title', (
+    tester,
+  ) async {
+    await pumpPane(tester);
+    expect(find.text('Row 75'), findsNothing);
+
+    final outcome = await settle(
+      tester,
+      revealSettingsRow(pane, label: 'Row 75', stillWanted: () => true),
+    );
+
+    expect(outcome?.$1, isTrue);
+    expect(find.text('Row 75').hitTestable(), findsOneWidget);
+  });
+
+  testWidgets('a wheel scroll of the pane stops it', (tester) async {
+    await pumpPane(tester);
+    final reveal = revealSettingsRow(
+      pane,
+      label: 'Row 75',
+      stillWanted: () => true,
+    );
+    await tester.pump(const Duration(milliseconds: 16));
+    await tester.pump(const Duration(milliseconds: 16));
+    expect(find.text('Row 75'), findsNothing, reason: 'stopped too late');
+    final before = scroll.position.pixels;
+    tester.binding.handlePointerEvent(
+      PointerScrollEvent(
+        position: tester.getCenter(find.byType(ListView)),
+        scrollDelta: const Offset(0, 40),
+      ),
+    );
+    final wheeled = scroll.position.pixels;
+    expect(wheeled, isNot(before), reason: 'the wheel did not scroll');
+
+    final outcome = await settle(tester, reveal);
+
+    expect(outcome?.$1, isFalse);
+    expect(scroll.position.pixels, wheeled, reason: 'the wheel was overruled');
+  });
+
+  testWidgets('stops once it is no longer wanted', (tester) async {
+    await pumpPane(tester);
+    var wanted = true;
+    final reveal = revealSettingsRow(
+      pane,
+      label: 'Row 75',
+      stillWanted: () => wanted,
+    );
+    await tester.pump(const Duration(milliseconds: 16));
+    wanted = false;
+
+    final outcome = await settle(tester, reveal);
+
+    expect(outcome?.$1, isFalse);
+    expect(outcome!.$2, lessThan(3));
+    expect(find.text('Row 75'), findsNothing);
+  });
+
+  testWidgets('gives up on a row it cannot find, scrolling back', (
+    tester,
+  ) async {
+    await pumpPane(tester);
+    scroll.jumpTo(300);
+    await tester.pump();
+
+    final outcome = await settle(
+      tester,
+      revealSettingsRow(
+        pane,
+        label: 'No such row',
+        stillWanted: () => true,
+        frameBudget: 60,
+      ),
+    );
+
+    expect(outcome?.$1, isFalse);
+    expect(scroll.position.pixels, 300);
+  });
+
+  testWidgets('stops when its pane goes away', (tester) async {
+    await pumpPane(tester);
+    final reveal = revealSettingsRow(
+      pane,
+      label: 'No such row',
+      stillWanted: () => true,
+      frameBudget: 1000,
+    );
+    await tester.pump(const Duration(milliseconds: 16));
+    shown.value = false;
+
+    final outcome = await settle(tester, reveal);
+
+    expect(outcome?.$1, isFalse);
+    expect(outcome!.$2, lessThan(5), reason: 'ran on without its pane');
+  });
+}

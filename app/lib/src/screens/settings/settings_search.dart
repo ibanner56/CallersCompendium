@@ -54,7 +54,8 @@ class SettingsSearchEntry {
 
   /// The keys of the collapsible groups ([ExpansionTile]s) the row sits in,
   /// outermost first, which choosing the result opens (`revealSettingsRow`).
-  /// Empty for a row on the pane itself.
+  /// A row that is itself a group's heading lists that group last, so the
+  /// result opens it too. Empty for a row on the pane itself.
   final List<String> groups;
 
   /// The key of the row's widget, for a row whose title is not the only text
@@ -782,7 +783,7 @@ final List<SettingsSearchEntry> settingsSearchIndex = [
     SettingsSection.defaults,
     (l) => l.danceEditorLevelLabel,
     rowKey: 'defaults-difficulty-levels-section',
-    groups: ['defaults-authoring-group'],
+    groups: ['defaults-authoring-group', 'defaults-difficulty-levels-section'],
     keywords: ['difficulty', 'skill', 'levels'],
   ),
   SettingsSearchEntry(

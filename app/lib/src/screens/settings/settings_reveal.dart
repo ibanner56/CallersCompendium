@@ -24,11 +24,12 @@ import 'package:material_ui/material_ui.dart';
 /// moving frame by frame wherever it was started from.
 ///
 /// Stops, completing with false, when [stillWanted] turns false (the user
-/// typed again, or chose another result), when the user scrolls the pane, or
-/// when the pane goes away (a section page popped). After [frameBudget] frames
-/// on one step without finding what it looks for, which also covers a section
-/// still loading, it gives up and puts the pane back where it was. It never
-/// throws.
+/// typed again, or chose another result), when anything else scrolls the pane
+/// (a drag, a wheel, a key), or when the pane goes away (a section page
+/// popped). After [frameBudget] frames on one step without finding what it
+/// looks for, which also covers a section still loading, it gives up and
+/// scrolls the pane back to where it started; a group it opened stays open.
+/// It never throws.
 Future<bool> revealSettingsRow(
   GlobalKey pane, {
   required String label,
@@ -47,20 +48,53 @@ Future<bool> revealSettingsRow(
   Element? row;
   Element? opening; // A group opened here, still growing.
   double? openingHeight;
+  var rowFound = false;
   (double, double)? lastRest;
+  ScrollPosition? watched;
+  var moving = false; // Inside one of our own scrolls.
+  var interrupted = false;
+
+  // Any scroll but ours stops the reveal. A layout's own offset correction
+  // does not notify, so only a real move counts.
+  void onScroll() {
+    if (!moving) interrupted = true;
+  }
+
+  void ours(void Function() scroll) {
+    moving = true;
+    try {
+      scroll();
+    } finally {
+      moving = false;
+    }
+  }
 
   bool isRow(Element element) => rowKey == null
       ? _isTitled(element, label)
       : element.widget.key == ValueKey(rowKey);
 
   void finish(bool revealed) {
+    watched?.removeListener(onScroll);
+    watched = null;
     if (!done.isCompleted) done.complete(revealed);
+  }
+
+  void giveUp(ScrollPosition? position) {
+    final start = startPixels;
+    if (position != null && start != null && position.hasContentDimensions) {
+      ours(
+        () => position.jumpTo(
+          start.clamp(position.minScrollExtent, position.maxScrollExtent),
+        ),
+      );
+    }
+    finish(false);
   }
 
   late void Function() next;
 
   void tick(Duration _) {
-    if (!stillWanted()) return finish(false);
+    if (!stillWanted() || interrupted) return finish(false);
     final root = pane.currentContext as Element?;
     if (root == null) {
       // Not built yet, or gone: a pushed section page that was popped.
@@ -69,21 +103,15 @@ Future<bool> revealSettingsRow(
     }
     paneSeen = true;
     final position = _paneScrollable(root)?.position;
+    if (position != watched) {
+      watched?.removeListener(onScroll);
+      watched = position?..addListener(onScroll);
+    }
     if (position != null && position.hasContentDimensions) {
       startPixels ??= position.pixels;
-      // A drag or fling of the user's own: theirs to finish, not ours.
-      if (position.isScrollingNotifier.value) return finish(false);
     }
     if (frames++ >= frameBudget) {
-      if (row == null && position != null && startPixels != null) {
-        position.jumpTo(
-          startPixels!.clamp(
-            position.minScrollExtent,
-            position.maxScrollExtent,
-          ),
-        );
-      }
-      return finish(row != null);
+      return row != null ? finish(true) : giveUp(position);
     }
 
     // Waiting for a group opened here to finish growing: until it has, its
@@ -103,15 +131,17 @@ Future<bool> revealSettingsRow(
 
     // Keeping the found row in view while the pane settles.
     if (row != null) {
-      final box = row!.mounted ? row!.renderObject : null;
-      if (box is! RenderBox || position == null) {
+      if (!row!.mounted) {
         // A group that has just started opening rebuilds its rows: look for
-        // the row again.
+        // the row again, on the same budget.
         row = null;
         lastRest = null;
         return next();
       }
-      Scrollable.ensureVisible(row!, alignment: 0.2);
+      final box = row!.renderObject;
+      if (box is! RenderBox || position == null) return finish(false);
+      final target = row!;
+      ours(() => Scrollable.ensureVisible(target, alignment: 0.2));
       final rest = (position.pixels, box.localToGlobal(Offset.zero).dy);
       if (rest == lastRest) return finish(true);
       lastRest = rest;
@@ -122,7 +152,7 @@ Future<bool> revealSettingsRow(
       final tile = _find(root, (e) => e.widget.key == ValueKey(groups[step]));
       if (tile != null) {
         final controller = _controllerOf(tile);
-        if (controller == null) return finish(false);
+        if (controller == null) return giveUp(position);
         if (!controller.isExpanded) {
           controller.expand();
           opening = tile;
@@ -136,7 +166,8 @@ Future<bool> revealSettingsRow(
       final found = _find(root, isRow);
       if (found != null) {
         row = found;
-        frames = 0;
+        if (!rowFound) frames = 0;
+        rowFound = true;
         return next();
       }
     }
@@ -145,15 +176,17 @@ Future<bool> revealSettingsRow(
     // since a section that is still loading grows under the search.
     if (position != null && position.hasContentDimensions) {
       if (!fromTop) {
-        position.jumpTo(position.minScrollExtent);
+        ours(() => position.jumpTo(position.minScrollExtent));
         fromTop = true;
       } else if (position.pixels >= position.maxScrollExtent) {
         fromTop = false;
       } else {
-        position.jumpTo(
-          math.min(
-            position.pixels + position.viewportDimension * 0.8,
-            position.maxScrollExtent,
+        ours(
+          () => position.jumpTo(
+            math.min(
+              position.pixels + position.viewportDimension * 0.8,
+              position.maxScrollExtent,
+            ),
           ),
         );
       }
