@@ -4298,17 +4298,18 @@ class DanceRepository {
               // missed.
               final result = upgradeBorrowedTwins(_normalisedMoveIds(dance));
               if (!result.changed) continue;
-              await _db.transaction(
-                () => _upsert(
-                  result.dance.copyWith(
-                    updatedAt: _upgradeStamp(dance.updatedAt),
-                  ),
-                  // Already normalised and upgraded above.
-                  normalizeTaxonomy: false,
-                  // Rebuilt for the whole chunk below.
-                  rebuildDerived: false,
-                  localUserEdit: false,
+              // [_upsert] runs in its own transaction, nested here as a
+              // savepoint, so a write that throws part-way is rolled back
+              // alone.
+              await _upsert(
+                result.dance.copyWith(
+                  updatedAt: _upgradeStamp(dance.updatedAt),
                 ),
+                // Already normalised and upgraded above.
+                normalizeTaxonomy: false,
+                // Rebuilt for the whole chunk below.
+                rebuildDerived: false,
+                localUserEdit: false,
               );
               written.add(dance.id);
             } on Object catch (error, stack) {
