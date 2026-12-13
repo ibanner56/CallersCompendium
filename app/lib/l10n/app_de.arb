@@ -3560,6 +3560,18 @@
   "@settingsProgramVenueCallCountOption": {
     "x-sourceSha256": "1c0cfc72e21f8c2822ac39f1e745a46fad5fe0ec3d19811be896910962f1925b"
   },
+  "settingsAppearanceDancePagesHeader": "Tanzseiten",
+  "@settingsAppearanceDancePagesHeader": {
+    "x-sourceSha256": "9fb594193d25f7d0da1d71c4c6ee45e7e9fa8d2d631c7c29b5968d6d4f4ff51d"
+  },
+  "settingsAppearanceDanceSidePanelTitle": "Tanzdetails neben den Figuren",
+  "@settingsAppearanceDanceSidePanelTitle": {
+    "x-sourceSha256": "7718a285dcc399cdadf4b373301d574659b1f8b6f640ee86b4f2107685dc9e0f"
+  },
+  "settingsAppearanceDanceSidePanelSubtitle": "In einem breiten Fenster zeigt die Seite eines Tanzes seine Figuren in einer Spalte und Notizen, Walkthrough, Melodien, Links und Verlauf daneben, und der Tanzeditor zeigt Titel und Figuren in einer Spalte und Urheber, Formation, Musik und Notizen daneben. Schmale Fenster und Telefone bleiben unverändert.",
+  "@settingsAppearanceDanceSidePanelSubtitle": {
+    "x-sourceSha256": "0e8d918e054ec01974cc59904591b93491455f6b2f6c28072b25ffacdd84b5e7"
+  },
   "settingsFigureCountFormatHeader": "Figurenlängen",
   "@settingsFigureCountFormatHeader": {
     "x-sourceSha256": "5a31ca02581e9b9204bfa31d9b216162b848a6fce1f7070e0646459a11747bcf"

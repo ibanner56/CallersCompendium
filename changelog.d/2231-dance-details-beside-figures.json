@@ -1,0 +1,9 @@
+{
+  "id": "2231-dance-details-beside-figures",
+  "user_visible": true,
+  "app": {
+    "added": [
+      "On a wide window, a dance's page can show its figures in one column and the rest of the dance beside them, and the dance editor its title and figures beside the credits, formation and music and the notes. Turn it on in Settings ▸ Appearance ▸ Dance details beside the figures; it is off unless you do."
+    ]
+  }
+}
