@@ -3388,6 +3388,16 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
+  String get settingsAppearanceDancePagesHeader => 'ダンスのページ';
+
+  @override
+  String get settingsAppearanceDanceSidePanelTitle => 'ダンスの詳細をフィギュアの横に表示';
+
+  @override
+  String get settingsAppearanceDanceSidePanelSubtitle =>
+      '幅の広いウィンドウでは、ダンスのページでフィギュアを1列に、メモ、ウォークスルー、曲、リンク、履歴をその横に表示し、ダンスエディターではタイトルとフィギュアを1列に、クレジット、フォーメーション、音楽、メモをその横に表示します。幅の狭いウィンドウやスマートフォンでは変わりません。';
+
+  @override
   String get settingsFigureCountFormatHeader => 'フィギュアの長さ';
 
   @override

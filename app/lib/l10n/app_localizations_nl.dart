@@ -3588,6 +3588,17 @@ class AppLocalizationsNl extends AppLocalizations {
   }
 
   @override
+  String get settingsAppearanceDancePagesHeader => 'Danspagina\'s';
+
+  @override
+  String get settingsAppearanceDanceSidePanelTitle =>
+      'Dansdetails naast de figuren';
+
+  @override
+  String get settingsAppearanceDanceSidePanelSubtitle =>
+      'In een breed venster toont de pagina van een dans de figuren in één kolom en de notities, walkthrough, melodieën, links en geschiedenis ernaast, en toont de danseditor de titel en figuren in één kolom en de makers, formatie, muziek en notities ernaast. Smalle vensters en telefoons blijven ongewijzigd.';
+
+  @override
   String get settingsFigureCountFormatHeader => 'Lengte van figuren';
 
   @override

@@ -4483,6 +4483,18 @@
       }
     }
   },
+  "settingsAppearanceDancePagesHeader": "Dance pages",
+  "@settingsAppearanceDancePagesHeader": {
+    "description": "Heading in Settings › Appearance over how a dance's page and its editor are laid out (#2231)."
+  },
+  "settingsAppearanceDanceSidePanelTitle": "Dance details beside the figures",
+  "@settingsAppearanceDanceSidePanelTitle": {
+    "description": "Title of the Settings › Appearance toggle that, on a wide window, puts the rest of a dance beside its figures (#2231). Also names the setting in a sync conflict."
+  },
+  "settingsAppearanceDanceSidePanelSubtitle": "On a wide window, a dance's page shows its figures in one column and its notes, walkthrough, tunes, links and history beside them, and the dance editor shows the title and figures in one column and the credits, formation, music and notes beside them. Narrow windows and phones are unchanged.",
+  "@settingsAppearanceDanceSidePanelSubtitle": {
+    "description": "Explanation under the Dance details beside the figures toggle in Settings › Appearance."
+  },
   "settingsFigureCountFormatHeader": "Figure counts",
   "@settingsFigureCountFormatHeader": {
     "description": "Heading in Settings › Collection over the choice of how a figure's count is written, one row per dance form (#2231). Also names the setting in a sync conflict, with the dance form."

@@ -150,6 +150,7 @@ final Map<String, DataClassification> settingsClassifications = {
         "reason: deviceScoped forbids even the user's own backup. The "
         "implementer's call, following horizontal_top_nav.",
   ),
+  'dance_details_side_panel': _preference,
 
   // -- Dialect and rendering ------------------------------------------------
   'active_dialect': _preference,

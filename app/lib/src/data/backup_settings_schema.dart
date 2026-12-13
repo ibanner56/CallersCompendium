@@ -104,6 +104,7 @@ import 'regional_formats.dart'
 import 'seed_service.dart' show kInitialSeedCompletedKey;
 import 'settings_keys.dart';
 import 'set_list_color_coding_scope.dart' show kSetListColorCodingKey;
+import 'dance_side_panel_scope.dart' show kDanceSidePanelKey;
 import 'show_performed_toggles_scope.dart' show kShowPerformedTogglesKey;
 import 'shorthand_mappings_controller.dart'
     show
@@ -178,6 +179,7 @@ final Map<String, bool Function(Object?)> _backupSettingValidators = {
     kConfirmBeforeDeleteKey,
     kSetListColorCodingKey,
     kHorizontalTopNavKey,
+    kDanceSidePanelKey,
     kShowPerformedTogglesKey,
     kShowProgramPayKey,
     kMarkAllSetsStatusKey,

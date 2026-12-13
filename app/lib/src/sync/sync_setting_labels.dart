@@ -56,6 +56,7 @@ String? syncSettingLabel(AppLocalizations l10n, String key) => switch (key) {
   'confirm_perform_exit' => l10n.settingsConfirmPerformExitTitle,
   'custom_dialects' => l10n.settingsDialectHeader,
   'custom_themes' => l10n.settingsAppearanceCustomThemesHeader,
+  'dance_details_side_panel' => l10n.settingsAppearanceDanceSidePanelTitle,
   'date_format' => l10n.settingsDateFormatTitle,
   'date_format_custom' => l10n.settingsDateFormatCustomPatternLabel,
   'decimal_turns' => l10n.settingsGeneralDecimalTurnsTitle,

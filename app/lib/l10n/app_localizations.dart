@@ -5455,6 +5455,24 @@ abstract class AppLocalizations {
   /// **'{count, plural, =0{Don\'t show} =1{1 venue} other{{count} venues}}'**
   String settingsProgramVenueCallCountOption(num count);
 
+  /// Heading in Settings › Appearance over how a dance's page and its editor are laid out (#2231).
+  ///
+  /// In en, this message translates to:
+  /// **'Dance pages'**
+  String get settingsAppearanceDancePagesHeader;
+
+  /// Title of the Settings › Appearance toggle that, on a wide window, puts the rest of a dance beside its figures (#2231). Also names the setting in a sync conflict.
+  ///
+  /// In en, this message translates to:
+  /// **'Dance details beside the figures'**
+  String get settingsAppearanceDanceSidePanelTitle;
+
+  /// Explanation under the Dance details beside the figures toggle in Settings › Appearance.
+  ///
+  /// In en, this message translates to:
+  /// **'On a wide window, a dance\'s page shows its figures in one column and its notes, walkthrough, tunes, links and history beside them, and the dance editor shows the title and figures in one column and the credits, formation, music and notes beside them. Narrow windows and phones are unchanged.'**
+  String get settingsAppearanceDanceSidePanelSubtitle;
+
   /// Heading in Settings › Collection over the choice of how a figure's count is written, one row per dance form (#2231). Also names the setting in a sync conflict, with the dance form.
   ///
   /// In en, this message translates to:

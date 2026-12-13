@@ -3562,6 +3562,17 @@ class AppLocalizationsDa extends AppLocalizations {
   }
 
   @override
+  String get settingsAppearanceDancePagesHeader => 'Dansesider';
+
+  @override
+  String get settingsAppearanceDanceSidePanelTitle =>
+      'Dansedetaljer ved siden af figurerne';
+
+  @override
+  String get settingsAppearanceDanceSidePanelSubtitle =>
+      'I et bredt vindue viser en dans\' side figurerne i én kolonne og noter, gennemgang, melodier, links og historik ved siden af, og danseeditoren viser titlen og figurerne i én kolonne og kreditering, formation, musik og noter ved siden af. Smalle vinduer og telefoner er uændrede.';
+
+  @override
   String get settingsFigureCountFormatHeader => 'Figurernes længde';
 
   @override

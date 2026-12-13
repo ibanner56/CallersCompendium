@@ -3534,6 +3534,17 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get settingsAppearanceDancePagesHeader => 'Dance pages';
+
+  @override
+  String get settingsAppearanceDanceSidePanelTitle =>
+      'Dance details beside the figures';
+
+  @override
+  String get settingsAppearanceDanceSidePanelSubtitle =>
+      'On a wide window, a dance\'s page shows its figures in one column and its notes, walkthrough, tunes, links and history beside them, and the dance editor shows the title and figures in one column and the credits, formation, music and notes beside them. Narrow windows and phones are unchanged.';
+
+  @override
   String get settingsFigureCountFormatHeader => 'Figure counts';
 
   @override

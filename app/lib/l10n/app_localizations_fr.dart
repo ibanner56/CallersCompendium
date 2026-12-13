@@ -3626,6 +3626,17 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
+  String get settingsAppearanceDancePagesHeader => 'Pages des danses';
+
+  @override
+  String get settingsAppearanceDanceSidePanelTitle =>
+      'Détails de la danse à côté des figures';
+
+  @override
+  String get settingsAppearanceDanceSidePanelSubtitle =>
+      'Dans une fenêtre large, la page d’une danse affiche ses figures dans une colonne et ses notes, son explication, ses airs, ses liens et son historique à côté, et l’éditeur de danse affiche le titre et les figures dans une colonne et les crédits, la formation, la musique et les notes à côté. Les fenêtres étroites et les téléphones restent inchangés.';
+
+  @override
   String get settingsFigureCountFormatHeader => 'Durée des figures';
 
   @override

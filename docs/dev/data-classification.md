@@ -535,7 +535,7 @@ fvm dart run packages/compendium_core/tool/generate_data_classification_doc.dart
 
 Declared as a `const String …Key` in `app/lib` or a `packages/*/lib` library; classified here so the catalogue has one source of truth. `settings.value_json` is `deviceLocal` at the column level so a blanket sync cannot happen by accident — these entries decide what actually travels.
 
-**157 settings keys**: 98 shareable, 17 device-local, 40 device-scoped, 1 protocol-identifier, 1 store-address. 5 personal data by category.
+**158 settings keys**: 99 shareable, 17 device-local, 40 device-scoped, 1 protocol-identifier, 1 store-address. 5 personal data by category.
 
 | Key | Category | Subject | Egress | Why |
 | --- | --- | --- | --- | --- |
@@ -600,6 +600,7 @@ Declared as a `const String …Key` in `app/lib` or a `packages/*/lib` library; 
 | `custom_dialects_square` | `dpv:NonPersonalData` | app user | shareable |  |
 | `custom_fields.sharing.disclosed` | `dpv:NonPersonalData` | — | **device-local** | Non-shareable installation state intentionally retained in a user-controlled local backup, but not sent to project infrastructure. |
 | `custom_themes` | `dpv:NonPersonalData` | app user | shareable |  |
+| `dance_details_side_panel` | `dpv:NonPersonalData` | app user | shareable |  |
 | `date_format` | `dpv:NonPersonalData` | app user | shareable |  |
 | `date_format_custom` | `dpv:NonPersonalData` | app user | shareable |  |
 | `decimal_turns` | `dpv:NonPersonalData` | app user | shareable |  |

@@ -36,6 +36,14 @@ The editor is a full screen with **Save** at the end of the top bar, after
 **Undo** and **Redo**; on a phone it shows as a check mark. The **Title** is the
 only required field; everything else can stay empty until you know it.
 
+On a wide window, with
+[Settings ▸ Appearance ▸ Dance details beside the figures](./settings.md#dance-pages)
+on, **Title** sits above the **Figures** in a column of their own, and
+**Details** (the credits, formation and music panel), **Notes** and **More
+details** sit beside them. **Title** still comes first, and **Next** on it
+still takes you to the first figure; **Tab** goes on through the figures
+before it reaches the other column.
+
 ## Enter the figures
 
 **Figures** is the heart of the editor. Each figure is one row, in the order the
