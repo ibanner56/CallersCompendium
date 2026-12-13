@@ -2531,8 +2531,10 @@ _Match? _chain(List<String> w) {
   // "to <dancer>" target as a Figure NOTE rather than folding it into `who`
   // (which would misrepresent the chaining set). Capture it FIRST so its
   // dancer isn't consumed as the chaining set by the _takeDancer calls below.
+  // A bare `to opposite(s)` / `to corner(s)` is kept the same way (#2997).
   //
-  final note = _takeToTarget(w, w.indexOf('to'));
+  final toIdx = w.indexOf('to');
+  final note = _takeToTarget(w, toIdx) ?? _takeBareToTarget(w, toIdx);
   final who = _takeDancer(w);
   // v28 (#976): "<actor> do a <side>-hand <ladies|gents> chain". The token
   // immediately before `chain` here — already normalized to `role1s`/`role2s`
@@ -2640,10 +2642,7 @@ _Match? _grandChain(List<String> w) {
     w.removeRange(0, 2);
   }
   var note = w.isNotEmpty && w[0] == 'to' ? _takeToTarget(w, 0) : null;
-  if (note == null &&
-      w.length >= 2 &&
-      w[0] == 'to' &&
-      _isGrandChainTarget(w[1])) {
+  if (note == null && w.length >= 2 && w[0] == 'to' && _isBareToTarget(w[1])) {
     final end = w.length > 2 && _neighborNumbers.contains(w[2]) ? 3 : 2;
     note = w.sublist(0, end).join(' ');
     w.removeRange(0, end);
@@ -2653,11 +2652,29 @@ _Match? _grandChain(List<String> w) {
   return _Match('grand_chain', {'who': ?who, 'places': ?places}, note);
 }
 
-/// Whether [word] is the square's bare `corner` or `opposite`, which a grand
-/// chain usually goes to and which [_takeToTarget] does not read (they are
-/// not [dancerWords] keys). Kept as the note, as written.
-bool _isGrandChainTarget(String word) =>
+/// Whether [word] is the square's bare `corner` or `opposite`, which a chain
+/// or a grand chain usually goes to and which [_takeToTarget] does not read
+/// (they are not [dancerWords] keys). Kept as the note, as written.
+bool _isBareToTarget(String word) =>
     _cornerWords.contains(word) || word == 'opposite' || word == 'opposites';
+
+/// Removes a bare `to opposite(s)` or `to corner(s)` at [toIdx] from [w] and
+/// returns its words, for [_chain] to keep as the note; null, removing
+/// nothing, when [toIdx] is not one (#2997). No neighbour number follows it
+/// here: `to opposite N2` is left over, so the shared grammar still declines
+/// that line. [_grandChain] reads its own bare target, which does take one.
+///
+/// [_takeToTarget] is tried first, so `to opposite neighbor` is still the
+/// two-word series name and never the bare `opposite` with `neighbor` left
+/// over.
+String? _takeBareToTarget(List<String> w, int toIdx) {
+  if (toIdx == -1 || toIdx + 1 >= w.length || !_isBareToTarget(w[toIdx + 1])) {
+    return null;
+  }
+  final note = w.sublist(toIdx, toIdx + 2).join(' ');
+  w.removeRange(toIdx, toIdx + 2);
+  return note;
+}
 
 // The Caller's Box's standalone courtesy turn (taxonomy v23). Grammar:
 //
