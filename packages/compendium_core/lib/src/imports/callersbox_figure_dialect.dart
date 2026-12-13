@@ -530,9 +530,9 @@ List<Figure> parseFigureLines(
 ///   since taxonomy v41 `O`, `ON` and `TB`, each as [tcbPassPerson] reads
 ///   it), at least two, alternating between a centre pair (`W`, `M`,
 ///   alternating) and a pair at the ends (also alternating, by the dancers
-///   each code names, so `O` then `ON` is one pair twice), with the shoulder alternating. `pass1`, `shoulder`, `pass2` and `where`
-///   (and a `with hands` note) are what the hey reader makes of the first
-///   two.
+///   each code names, so `O` then `ON` is one pair twice), with the
+///   shoulder alternating. `pass1`, `shoulder`, `pass2` and `where` (and a
+///   `with hands` note) are what the hey reader makes of the first two.
 /// * The turn comes where the next centre pass would, by that pair (its
 ///   `who` is the `meetTarget`), and must read as an allemande or a shoulder
 ///   round that states its hand or shoulder (its own, not the hey's) and
