@@ -54,9 +54,9 @@ void main() {
     });
 
     test(
-      'meetTarget draws from ContraDB chooser_pairz + the v24 mixer partner series + the v38 square corners + the v40 threes and fours + unspecified',
+      'meetTarget draws from ContraDB chooser_pairz + the v24 mixer partner series + the v38 square corners + the v40 threes and fours + the v41 four-face-four relationships, fifth neighbors and fives + unspecified',
       () {
-        // The 24 pair tokens our meetTarget allows, plus the unspecified sentinel
+        // The 28 pair tokens our meetTarget allows, plus the unspecified sentinel
         // default. Order is not asserted, only membership.
         expect(spec!.choices!.toSet(), {
           'role1s',
@@ -65,6 +65,7 @@ void main() {
           'twos',
           'threes',
           'fours',
+          'fives',
           'partners',
           'neighbors',
           'sameRoles',
@@ -78,6 +79,9 @@ void main() {
           'nextNeighbors',
           'thirdNeighbors',
           'fourthNeighbors',
+          'fifthNeighbors',
+          'oppositeNeighbors',
+          'trailBuddies',
           'prevPartners',
           'nextPartners',
           'thirdPartners',

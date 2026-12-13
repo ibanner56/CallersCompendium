@@ -6,6 +6,7 @@ import '../model/enums.dart';
 import '../model/figure.dart';
 import '../model/formation.dart';
 import '../taxonomy/contra_taxonomy.dart';
+import '../taxonomy/dance_formation_context.dart';
 import '../taxonomy/form_figures.dart';
 import '../taxonomy/param_types.dart';
 import '../taxonomy/taxonomy.dart';
@@ -410,6 +411,30 @@ Figure _withUnreadCount(Figure figure, String token) => figure.copyWith(
 /// remain eligible for the reparse-customs upgrade, except a line kept whole
 /// for a stray count, which [splitForReparse] keeps custom.
 List<Figure> parseFreeTextFigureEntry(
+  String input, {
+  Taxonomy? taxonomy,
+  ShorthandMappings? shorthands,
+  Dialect? dialect,
+  FormationShape? formationShape,
+  String? formationDetail,
+  String? meter,
+  BarTiming? timing,
+  int startBeat = 0,
+}) => withOwnWording(
+  () => _parseFreeTextFigureEntry(
+    input,
+    taxonomy: taxonomy,
+    shorthands: shorthands,
+    dialect: dialect,
+    formationShape: formationShape,
+    formationDetail: formationDetail,
+    meter: meter,
+    timing: timing,
+    startBeat: startBeat,
+  ),
+);
+
+List<Figure> _parseFreeTextFigureEntry(
   String input, {
   Taxonomy? taxonomy,
   ShorthandMappings? shorthands,

@@ -14,6 +14,7 @@ import 'callers_companion_mapping.dart' show callersBoxDanceUrl, ccLinkUrl;
 import 'callersbox_figure_dialect.dart';
 import 'dedupe.dart' show normalizeTitle;
 import 'figure_parser.dart';
+import '../taxonomy/dance_formation_context.dart';
 import 'figure_text_scrub.dart';
 import 'formation_set_names.dart';
 import 'import_error.dart';
@@ -255,11 +256,21 @@ class CallersBoxAdapter implements SourceAdapter {
     final permission = (_asString(dance['Permission'])?.trim() ?? '')
         .toLowerCase();
     final isFull = permission == 'full';
+    // Every line is read in the dance's formation, which decides what a
+    // trail buddy is (taxonomy v41, #2907; [trailBuddyDancerSet]). A dance
+    // whose source states none reads in none, not in the duple improper
+    // [_parseFormation] assumes for it.
+    final statesFormation = scrubFigureText(
+      _asString(dance['FormationBase']) ?? '',
+    ).isNotEmpty;
     final figures = isFull
-        ? _assumeCastShoulders(
-            _parseFigures(
-              dance['phrases'],
-              structure: PhraseStructure.parseOrStandard(phraseStructure),
+        ? withDanceFormation(
+            statesFormation ? formation.shape : null,
+            () => _assumeCastShoulders(
+              _parseFigures(
+                dance['phrases'],
+                structure: PhraseStructure.parseOrStandard(phraseStructure),
+              ),
             ),
           )
         : const <Figure>[];
@@ -1828,7 +1839,7 @@ class CallersBoxAdapter implements SourceAdapter {
   /// Dancer-set words that [scrubFigureText] produces for role/couple prefixes
   /// in TCB figure lines (`Men` → `role1s`, `Women` → `role2s`, `Ones` →
   /// `ones`, `Twos` → `twos`), and since taxonomy v40 the third and fourth
-  /// couples (`Threes`, `Fours`).
+  /// couples (`Threes`, `Fours`), and since v41 the fifth (`Fives`, #2907).
   static const _tcbDancerPrefixes = {
     'role1s',
     'role2s',
@@ -1836,6 +1847,7 @@ class CallersBoxAdapter implements SourceAdapter {
     'twos',
     'threes',
     'fours',
+    'fives',
   };
 
   /// A bend-the-line line: a custom figure whose scrubbed text is "bend the
@@ -2984,7 +2996,7 @@ class CallersBoxAdapter implements SourceAdapter {
   /// The pair RELATIONSHIP a TCB people code names, or `null` when the code is
   /// a role/couple pair ([_waveRoleCodes]) or is not modeled at all.
   static String? _wavePairFor(String code) =>
-      _waveRoleCodes.containsKey(code) ? null : tcbPassPeople[code];
+      _waveRoleCodes.containsKey(code) ? null : tcbPassPerson(code);
 
   /// The ROLE/COUPLE pair a TCB people code names, or `null`.
   static String? _waveRoleFor(String code) => _waveRoleCodes[code];

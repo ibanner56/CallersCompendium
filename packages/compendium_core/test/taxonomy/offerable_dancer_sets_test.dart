@@ -7,7 +7,13 @@ void main() {
 
   group('offerableDancerSets — mixer: true', () {
     test('returns full domain when mixer is true', () {
-      final result = offerableDancerSets(domain, mixer: true);
+      // In a four-face-four: elsewhere the opposite neighbors and trail
+      // buddies (v41, #2907) are held back as well.
+      final result = offerableDancerSets(
+        domain,
+        mixer: true,
+        formation: FormationShape.fourFaceFour,
+      );
       expect(result, domain);
     });
 

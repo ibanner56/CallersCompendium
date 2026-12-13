@@ -282,6 +282,7 @@ export 'src/taxonomy/gate_facing.dart';
 export 'src/taxonomy/mirror_figures.dart';
 export 'src/taxonomy/glossary_names.dart';
 export 'src/taxonomy/move_def.dart';
+export 'src/taxonomy/dance_formation_context.dart';
 export 'src/taxonomy/offerable_dancer_sets.dart';
 export 'src/taxonomy/param_change_rules.dart';
 export 'src/taxonomy/param_opposites.dart';

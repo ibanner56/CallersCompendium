@@ -3,6 +3,7 @@ import 'dart:async';
 import '../model/figure.dart';
 import '../taxonomy/contra_taxonomy.dart';
 import '../taxonomy/mirror_figures.dart';
+import '../taxonomy/dance_formation_context.dart';
 import '../taxonomy/dance_vocabulary.dart' show seriesDancerWords;
 import '../taxonomy/gate_facing.dart' show gateFacings;
 import '../taxonomy/move_def.dart';
@@ -1211,7 +1212,7 @@ Figure? tcbWithEndFacing(Figure host, String scrubbed) {
           ? 'in'
           : (gateFacings.contains(words) ? words : null);
     case 'courtesy_turn':
-      value = tcbPassPeople[words] ?? resolveDancerSetPhrase(words);
+      value = tcbPassPerson(words) ?? resolveDancerSetPhrase(words);
     default:
       value = null;
   }
@@ -3490,7 +3491,7 @@ FigureMatch? _passTheOceanToWave(String scrubbed) {
     final people = cell.substring(0, cell.length - 1);
     final isRole = _waveCentreCodes.containsKey(people);
     if (isRole != role) return null;
-    final who = role ? _waveCentreCodes[people] : tcbPassPeople[people];
+    final who = role ? _waveCentreCodes[people] : tcbPassPerson(people);
     return who == null ? null : (who: who, hand: hand);
   }
 
@@ -4294,7 +4295,7 @@ FigureMatch? _starPromenadeAnnotation(String scrubbed) {
       ? 'left'
       : null;
   if (hand == null) return null;
-  final center = tcbPassPeople[cell.substring(0, cell.length - 1)];
+  final center = tcbPassPerson(cell.substring(0, cell.length - 1));
   if (center == null) return null;
   return (center: center, hand: hand);
 }
@@ -4426,7 +4427,7 @@ Map<String, Object?>? tcbLongWaveHolds(
   if (m == null) return null;
   final code = m.group(1)!;
   if (_longWaveRoleCodes.contains(code)) return null;
-  final who = tcbPassPeople[code];
+  final who = tcbPassPerson(code);
   if (who == null) return null;
   return (who: who, hand: m.group(2) == 'r' ? 'right' : 'left');
 }
@@ -4881,12 +4882,17 @@ FigureMatch? _balancePairHandAnnotation(String scrubbed) {
     return null;
   }
 
-  final who1 = tcbPassPeople[ph1.substring(0, ph1.length - 1)];
-  final who2 = tcbPassPeople[ph2.substring(0, ph2.length - 1)];
+  final who1 = tcbPassPerson(ph1.substring(0, ph1.length - 1));
+  final who2 = tcbPassPerson(ph2.substring(0, ph2.length - 1));
   if (who1 == null || who2 == null) return null;
 
   final hand1 = handChar1 == 'r' ? 'right' : 'left';
   final hand2 = handChar2 == 'r' ? 'right' : 'left';
+  // A role token stays a token, for the reader's dialect to name; any other
+  // set is written as words, since the note is free text and a two-word
+  // token (`oppositeNeighbors`, v41) would otherwise show as it is stored.
+  String words(String token) =>
+      token.replaceAllMapped(RegExp('[A-Z]'), (m) => ' ${m[0]!.toLowerCase()}');
 
   // Strip the pair annotation and confirm the base resolves to `balance`.
   final stripped = scrubbed.replaceFirst(pairMatch.group(0)!, ' ').trim();
@@ -4896,7 +4902,10 @@ FigureMatch? _balancePairHandAnnotation(String scrubbed) {
   );
   if (match == null || match.moveId != 'balance') return null;
 
-  return _withAnnotationNote(match, '$who1 by the $hand1, $who2 by the $hand2');
+  return _withAnnotationNote(
+    match,
+    '${words(who1)} by the $hand1, ${words(who2)} by the $hand2',
+  );
 }
 
 /// Matches a two-cell comma-joined hand annotation: each cell is 2–3
@@ -5078,7 +5087,7 @@ _PerRoleClause? _parsePerRoleClause(String clause) {
   clause = clause.trim();
   final m = _perRoleClauseRe.firstMatch(clause);
   if (m == null) return null;
-  final who = tcbPassPeople[(m.group(1)! + (m.group(2) ?? '')).toLowerCase()];
+  final who = tcbPassPerson((m.group(1)! + (m.group(2) ?? '')).toLowerCase());
   if (who == null) return null;
 
   var rest = m.group(3)!.trim();
@@ -5253,7 +5262,7 @@ final RegExp _namedRoleClauseRe = RegExp(
 /// not, so no gendered shorthand is frozen into a note.
 bool _isDancerTagBody(String body) {
   final tag = body.trim().toLowerCase();
-  return _dancerTagRe.hasMatch(tag) && tcbPassPeople.containsKey(tag);
+  return _dancerTagRe.hasMatch(tag) && tcbPassPerson(tag) != null;
 }
 
 final RegExp _dancerTagRe = RegExp(r'^[nps][0-9]?$');
@@ -5405,7 +5414,7 @@ _WeavePath? _weavePath(String body) {
     if (sides.isNotEmpty && side == sides.last) return null;
     sides.add(side);
     if (code != null) {
-      destination = tcbPassPeople[code];
+      destination = tcbPassPerson(code);
       if (destination == null) return null;
       legEnded = true;
     }
@@ -5858,7 +5867,7 @@ FigureMatch? _decodeSideRunAnnotation(String scrubbed) {
         ? 'left'
         : null;
     if (side == null) return null;
-    final who = tcbPassPeople[cell.substring(0, cell.length - 1)];
+    final who = tcbPassPerson(cell.substring(0, cell.length - 1));
     if (who == null) return null;
 
     // Sides alternate by parity; derive the base (position-1) side and require
@@ -6175,7 +6184,7 @@ const Set<String> _filler = {'your', 'the', 'a', 'an'};
 ///   general [_decodeSideRunAnnotation] (#843). The line still structures through the
 ///   shared recognizer; it simply keeps the taxonomy's defaults instead of the
 ///   values the run states. `Square through 2 (C1R;C2L)` stays a
-///   `square_through`, and `Pass through along (OR)` stays a `pass_through`.
+///   `square_through`, and `Pass through along (PhR)` stays a `pass_through`.
 ///
 /// Either way no token is invented, which is the property that matters. The
 /// second bullet already applied to `square_through` before #843; that issue's
@@ -6195,30 +6204,30 @@ const Set<String> _filler = {'your', 'the', 'a', 'an'};
 ///   `P6`+ and every `P-n` are absent from this map; the decoder that reads
 ///   them declines the run (see the bucket list above for what declining costs
 ///   per decoder — custom for some, still-structures for others).
-/// - `N5`+, `N-1`, `N-2`, `S3`+, `S-n` — beyond the modelled neighbor/shadow
-///   depth. A line's SUBJECT reads `S-1 shadow` as the bare shadow, by
+/// - `N5` (taxonomy v41, #2907) maps to `fifthNeighbors`; `N6`+, `N-1`,
+///   `N-2`, `S3`+, `S-n` are beyond the modelled neighbor/shadow depth, by
+///   the maintainer's ruling on that issue. A line's SUBJECT reads `S-1 shadow` as the bare shadow, by
 ///   maintainer ruling (`dancerWords` in `taxonomy/dance_vocabulary.dart`).
 ///   This map was not extended to match: pass codes like `S-1R` (about ten
 ///   corpus dances) still decline the run, as they did before that ruling.
-/// - `Ph*` (phantoms), `TB*` (trail buddy), `SR*` (same-role), and bare `R`/`L`
+/// - `TB` (trail buddy) is not in this map: it names a set by the dance's
+///   formation (taxonomy v41, #2907), so every decoder reads codes through
+///   [tcbPassPerson], which asks [trailBuddyDancerSet]. With no formation it
+///   declines, as an absent code does.
+/// - `Ph*` (phantoms), `SR*` (same-role, `SRTB` included), and bare `R`/`L`
 ///   (states a hand but no dancer at all; [grandRightAndLeftFromPassList]
 ///   reads a whole list of them after `In columns across the hall,`, with no
 ///   `who`, by the maintainer's ruling of 2026-12-11). One exception sits outside this
 ///   map: the hey decoders alone ([_hey], and [_eighthHey] for its single
 ///   cell) read `SRN`/`SRN1` as `sameRoles` (see [_heyPassPeople]). Every
 ///   other `SR*` code, and every other decoder, still declines.
-/// - `O` — the glossary's *"opposite"* (`docs/research/callersbox.md`), the
-///   most common unmapped prefix in the corpus (72 cells, ahead of `Ph` 21 and
-///   `SRN` 17). It is listed here because its absence was previously
-///   undocumented, which read as an oversight rather than a decision: the code
-///   is real, and a reader checking the glossary against this map would find it
-///   missing with no reason given.
-///
-///   The 2026-08-11 ruling that there was no `opposites` token is superseded:
-///   taxonomy v38 adds one (#1975) and maps `C2` to it. `O` itself is still
-///   declined. In the corpus it sits in side runs such as `Neighbor swing
-///   (OR)`, where "opposite" does not read, so mapping it waits on what those
-///   runs mean.
+/// - `O` and `ON` — the glossary's *"opposite"* in a three- or
+///   four-face-four and *"opposite neighbor"* (`docs/research/callersbox.md`).
+///   `O` was the most common unmapped prefix in the corpus (72 cells, ahead of
+///   `Ph` 21 and `SRN` 17), declined until taxonomy v41, when the maintainer
+///   ruled on #2907 that both name `oppositeNeighbors`, the neighbor you
+///   begin facing, not the square's `opposites` `C2` names. The ruling covers
+///   the side runs such as `Neighbor do si do (OR)` that had kept it waiting.
 const Map<String, String> tcbPassPeople = {
   // Glossary (Corners (square)), mapped since taxonomy v38 (#1975).
   'c1': 'firstCorners',
@@ -6250,6 +6259,14 @@ const Map<String, String> tcbPassPeople = {
   'n2': 'nextNeighbors',
   'n3': 'thirdNeighbors',
   'n4': 'fourthNeighbors',
+  // v41 (#2907, the maintainer's ruling): `N5`. `N6`+ and every `N-n` are
+  // still absent.
+  'n5': 'fifthNeighbors',
+  // Glossary: "O Opposite in a 3-face-3/4-face-4", "ON Opposite neighbor",
+  // "the neighbor you're facing". v41 (#2907, the maintainer's ruling): both
+  // are the opposite neighbors, not the `opposites` `C2` names above.
+  'o': 'oppositeNeighbors',
+  'on': 'oppositeNeighbors',
   's': 'shadows',
   // Glossary (Shadows): "Shadow S1 is the first shadow you encounter one
   // hands-four away from your partner. S2 is one hands-four beyond that" — so
@@ -6259,6 +6276,14 @@ const Map<String, String> tcbPassPeople = {
   '1': 'ones',
   '2': 'twos',
 };
+
+/// The dancer set The Caller's Box's people code [code] (lower case, no hand)
+/// names: [tcbPassPeople], or `TB`, the trail buddy, which names a different
+/// dancer by the dance's formation ([trailBuddyDancerSet], v41, #2907), or
+/// `null`. Every decoder reads codes through this, so they cannot disagree
+/// about `TB`.
+String? tcbPassPerson(String code) =>
+    tcbPassPeople[code] ?? (code == 'tb' ? trailBuddyDancerSet() : null);
 
 /// A hey fraction token -> `length`. Absent => `full` (TCB's default for a
 /// full, 16-beat hey). The length is read from the FRACTION, not the pass count.
@@ -6786,7 +6811,7 @@ final RegExp _passCell = RegExp('^$_passCellShape\$');
         ? 'left'
         : null;
     if (hand == null) return null;
-    final person = tcbPassPeople[cell.substring(0, cell.length - 1)];
+    final person = tcbPassPerson(cell.substring(0, cell.length - 1));
     if (person == null) return null;
 
     // Hands alternate by parity; derive the base (position-1) hand and require
@@ -7273,12 +7298,13 @@ FigureMatch? _hey(String scrubbed) {
 const Set<String> _heyRicochetPairs = {'role1s', 'role2s', 'ones', 'twos'};
 
 /// The pairs the hey's display takes as the centre pair when one makes the
-/// first pass (`Renderer`'s pair tokens): [_heyRicochetPairs], the threes and
-/// fours, and the first and second corners.
+/// first pass (`Renderer`'s pair tokens): [_heyRicochetPairs], the threes,
+/// fours and fives, and the first and second corners.
 const Set<String> _heyDisplayCentrePairs = {
   ..._heyRicochetPairs,
   'threes',
   'fours',
+  'fives',
   'firstCorners',
   'secondCorners',
 };
@@ -7358,7 +7384,7 @@ final RegExp _heyTrailingBracketRe = RegExp(r'^(.*?)\s*\[([^\[\]]{1,120})\]$');
 /// left and wave decoders, and nobody has said what the code means there.
 /// *(Agent's call.)*
 String? _heyPassPeople(String code) =>
-    tcbPassPeople[code] ?? _heyOnlyPassPeople[code];
+    tcbPassPerson(code) ?? _heyOnlyPassPeople[code];
 
 const Map<String, String> _heyOnlyPassPeople = {
   'srn': 'sameRoles',
@@ -7852,7 +7878,7 @@ _Pass? _codedPass(String cell, {required Map<String, String> sides}) {
   if (cell.length < 2) return null;
   final side = sides[cell[cell.length - 1]];
   if (side == null) return null;
-  final who = tcbPassPeople[cell.substring(0, cell.length - 1)];
+  final who = tcbPassPerson(cell.substring(0, cell.length - 1));
   return who == null ? null : _Pass(who, side);
 }
 

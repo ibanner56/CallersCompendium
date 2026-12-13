@@ -1277,7 +1277,12 @@ all. `_weavePath` in `callersbox_figure_dialect.dart` has the grammar.
 - **Pass codes** are decoded with the SAME people-code map the hey pass-list
   decoder uses (one notation, one map). Glossary-backed:
   `N`/`N1`→`neighbors`, `N0`→`prevNeighbors`, `N2`→`nextNeighbors`,
-  `N3`→`thirdNeighbors`, `N4`→`fourthNeighbors`, `P`/`P1`→`partners`,
+  `N3`→`thirdNeighbors`, `N4`→`fourthNeighbors`, `N5`→`fifthNeighbors`
+  (v41), `O`/`ON`→`oppositeNeighbors` (v41: the glossary's opposite in a
+  three- or four-face-four, the neighbor you begin facing, not `C2`'s
+  `opposites`), `TB`→`trailBuddies` in a four- or three-face-four and
+  `shadows` in any other formation the dance states (v41; with none stated
+  it declines), `P`/`P1`→`partners`,
   `P0`→`prevPartners`, `P2`→`nextPartners`, `P3`→`thirdPartners`,
   `P4`→`fourthPartners`, `P5`→`fifthPartners`,
   `S`/`S1`→`shadows`, `S2`→`secondShadows`, `M`/`W`→`role1s`/`role2s`.
@@ -1296,11 +1301,10 @@ all. `_weavePath` in `callersbox_figure_dialect.dart` has the grammar.
   `square_through` since #799 and every side-slot move since #843): `C4`+
   (TCB's *"Corners (square)"* `C1`–`C3` map, since taxonomy v38, to
   `firstCorners`, `opposites` and `thirdCorners`: a square's corner is a contra
-  first corner, maintainer decisions on #1975); `O` (the glossary's opposite,
-  which in the corpus sits in side runs such as `(OR)` where "opposite" does not
-  read); `P6`+/`P-n` (mixer partners beyond the
-  modelled depth); `N5`+/`N-1`/`N-2`, `S3`+/`S-n`; `Ph*` (phantoms),
-  `TB*` (trail buddy), `SR*`; and a bare `R`/`L` cell, which states a hand but
+  first corner, maintainer decisions on #1975); `P6`+/`P-n` (mixer partners
+  beyond the modelled depth); `N6`+/`N-1`/`N-2`, `S3`+/`S-n` (the
+  maintainer's ruling on #2907); `Ph*` (phantoms), `SR*` (`SRTB` included);
+  `TB` in a dance that states no formation; and a bare `R`/`L` cell, which states a hand but
   no dancer. One exception: the hey decoders alone (`_hey`, and `_eighthHey`
   for its single cell) read `SRN`/`SRN1` as `sameRoles`, through their own
   `_heyPassPeople` lookup rather than this map.
@@ -3418,8 +3422,8 @@ has to be judged in its own context.
   dropping the word would lose real choreography); a **rotation amount**
   (`courtesy turn 3/4`, `… 2` — 6 lines; the move has no `turn` param);
   `without hands`; and every unmappable dancer (`phantom partner`,
-  `P1/P2/P4 partner`, `next corner`, `opposite neighbor`, `bottom couple`,
-  `fives`). A `;` compound's cardinal facing (`Ones courtesy turn; face
+  `P1/P2/P4 partner`, `next corner`, `bottom couple`; `opposite neighbor` and
+  `fives` map since taxonomy v41, #2907). A `;` compound's cardinal facing (`Ones courtesy turn; face
   down`) is the figure's note, and its facing toward a dancer (`Partner
   courtesy turn (in center); face N3`) the `endFacing` (see *Caller's Box
   facing and shape lines* below), so a **cardinal** ending facing stays out

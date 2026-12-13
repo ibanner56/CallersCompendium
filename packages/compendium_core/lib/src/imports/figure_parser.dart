@@ -1,6 +1,7 @@
 import '../model/figure.dart';
 import '../taxonomy/cast_vocabulary.dart';
 import '../taxonomy/contra_taxonomy.dart';
+import '../taxonomy/dance_formation_context.dart';
 import '../taxonomy/dance_vocabulary.dart';
 import '../taxonomy/mirror_figures.dart';
 import '../taxonomy/param_types.dart';
@@ -804,7 +805,9 @@ bool _isSameRolePair(List<String> w, int i) =>
 /// display never writes: the maintainer's ruling ([_singleDancers]). It
 /// reads The Caller's Box's `Center people` as `centers`, which the display
 /// never writes either: #2893's acceptance criterion, proposed by the
-/// implementing agent.
+/// implementing agent. Since v41 it reads The Caller's Box's `opposite
+/// neighbor` (through [seriesDancer], ahead of the bare `opposite`) and its
+/// `trail buddy` by the dance's formation (#2907, the maintainer's rulings).
 String? _takeNamedDancerAt(List<String> w, int i) {
   final word = w[i];
   final next = i + 1 < w.length ? w[i + 1] : null;
@@ -817,6 +820,23 @@ String? _takeNamedDancerAt(List<String> w, int i) {
   if (seriesDancer(word, next) case final series?) {
     w.removeRange(i, i + 2);
     return series;
+  }
+  // The Caller's Box's trail buddy (`Trail buddy`, `Trail-buddy`), which
+  // names a different dancer by the dance's formation (v41, #2907, the
+  // maintainer's ruling; [trailBuddyDancerSet]). With no formation to read it
+  // in, the words are left as they are and the line stays as written.
+  final trailWords = word == 'trail' && _trailBuddyNouns.contains(next)
+      ? 2
+      : word.startsWith('trail-') &&
+            _trailBuddyNouns.contains(word.substring('trail-'.length))
+      ? 1
+      : 0;
+  if (trailWords > 0) {
+    if (trailBuddyDancerSet() case final trail?) {
+      w.removeRange(i, i + trailWords);
+      return trail;
+    }
+    return null;
   }
   // The display's names for the same-role pairs, the centres and one dancer
   // (`same roles`, `centers`, `first lark`, which arrives as `first role1`),
@@ -859,6 +879,9 @@ String? _takeNamedDancerAt(List<String> w, int i) {
   }
   return null;
 }
+
+/// The nouns after `trail` that name The Caller's Box's trail buddy.
+const Set<String> _trailBuddyNouns = {'buddy', 'buddies'};
 
 /// The corner words, which are not [dancerWords] keys: [_takeNamedDancerAt]
 /// reads them. [_foldDancerNumbers] folds `Corner 1`/`2`/`3` into a
@@ -2233,15 +2256,25 @@ _Match? _chain(List<String> w) {
   // "to <dancer>" target as a Figure NOTE rather than folding it into `who`
   // (which would misrepresent the chaining set). Capture it FIRST so its
   // dancer isn't consumed as the chaining set by the _takeDancer calls below.
+  //
+  // The target is one dancer word, or since v41 (#2907) one of the display's
+  // two-word series names (`to opposite neighbor`, `to third partner`;
+  // [seriesDancer]), which the ContraDB reader already kept as the note, so
+  // the importer and Re-check agree on the line.
   String? note;
   final toIdx = w.indexOf('to');
-  if (toIdx != -1 &&
-      toIdx + 1 < w.length &&
-      dancerWords.containsKey(w[toIdx + 1])) {
+  final targetWords = toIdx == -1 || toIdx + 1 >= w.length
+      ? 0
+      : dancerWords.containsKey(w[toIdx + 1])
+      ? 1
+      : toIdx + 2 < w.length && seriesDancer(w[toIdx + 1], w[toIdx + 2]) != null
+      ? 2
+      : 0;
+  if (targetWords > 0) {
     // Absorb an optional trailing N-tag ("chain to neighbor N2") into the note
     // so the numeric qualifier does not survive as leftover → custom.
-    var end = toIdx + 2;
-    var noteText = 'to ${w[toIdx + 1]}';
+    var end = toIdx + 1 + targetWords;
+    var noteText = w.sublist(toIdx, end).join(' ');
     if (end < w.length && _neighborNumbers.contains(w[end])) {
       noteText = '$noteText ${w[end]}';
       end++;

@@ -95,6 +95,7 @@ class CompoundArgumentEditor extends StatelessWidget {
     required this.onChanged,
     required this.dialect,
     this.mixer = false,
+    this.formationShape,
     this.taxonomy,
   });
 
@@ -106,6 +107,11 @@ class CompoundArgumentEditor extends StatelessWidget {
   final ValueChanged<Object?> onChanged;
   final Dialect dialect;
   final bool mixer;
+
+  /// The dance's formation (#2907): the four-face-four relationships
+  /// ([ParamVocab.fourFaceFourRelationships]) are offered only in a
+  /// four-face-four or three-face-three, as [mixer] gates the partner series.
+  final FormationShape? formationShape;
 
   /// Defaults to the shipped taxonomy.
   final Taxonomy? taxonomy;
@@ -164,6 +170,7 @@ class CompoundArgumentEditor extends StatelessWidget {
       ),
       dialect: dialect,
       mixer: mixer,
+      formationShape: formationShape,
       value: value,
       // A value the compound no longer accepts stays as it is, not replaced
       // by opening the editor, so the caller keeps saying it can't be used
