@@ -32,6 +32,8 @@ final class FigureTwin {
     this.fill,
     this.declines = const {},
     this.keeps = const {},
+    this.facesDancer = const {},
+    this.seeded = const {},
   });
 
   /// The twin's move ID, in the table's target form.
@@ -58,6 +60,21 @@ final class FigureTwin {
   /// nothing ([FigureTwinTable.unstatedValues]): a contra balance in long
   /// lines, which ECD's balance cannot hold, so the figure keeps no twin.
   final Set<String> keeps;
+
+  /// Source params, among [carried], that hold the dancer the figure ends
+  /// facing, which the twin holds as an `endFacing` of [ecdEndFacingDancer]
+  /// with that dancer in [ecdEndFacingWhomParam]: a contra courtesy turn's
+  /// `endFacing` (`face N2`), which is a dancer where ECD's is a facing.
+  /// ECD's params, so only a table into ECD may use it ([FigureCounterparts]
+  /// checks).
+  final Set<String> facesDancer;
+
+  /// Values of carried params that the source form's figure editor stores
+  /// whether or not the user chose them (its defaults, which a new figure
+  /// is seeded with, and which its display leaves unsaid), so they state
+  /// nothing the twin must hold: a contra courtesy turn's
+  /// `counterclockwise`. The twin leaves them unstated (R2).
+  final Map<String, Object> seeded;
 }
 
 /// The twins of one form's figures (the sources, by move ID) in another
@@ -234,6 +251,21 @@ const FigureTwinTable contraToEcdTwins = FigureTwinTable(
     'pull_by': FigureTwin('ecd_pull_by', {..._who, 'hand', 'where', 'beats'}),
     'contra_corners': FigureTwin('ecd_contra_corners', {..._who, 'beats'}),
     'turn_alone': FigureTwin('ecd_turn_alone', {..._who, 'custom', 'beats'}),
+    // ECD taxonomy v2 (#2964, #2965, #2966).
+    'turn_as_couples': FigureTwin('ecd_turn_as_couples', {..._who, 'beats'}),
+    'california_twirl': FigureTwin('ecd_california_twirl', {..._who, 'beats'}),
+    // Contra's rotation defaults to counterclockwise, which contra's editor
+    // seeds a new figure with and its display leaves unsaid, so a stored
+    // counterclockwise states nothing: the twin's stays unspecified, as an
+    // English source that names none would (R2). So do the `unspecified`
+    // sentinels the editor seeds. Its `endFacing` is a dancer
+    // ([FigureTwin.facesDancer]).
+    'courtesy_turn': FigureTwin(
+      'ecd_courtesy_turn',
+      {..._who, 'whom', 'direction', 'endFacing', 'beats'},
+      facesDancer: {'endFacing'},
+      seeded: {'direction': 'counterclockwise', 'whom': ParamVocab.unspecified},
+    ),
   },
 );
 
@@ -407,9 +439,12 @@ final class FigureCounterparts {
   /// are values the source move's own name states ([FigureTwin.stated],
   /// [FigureTwin.fill]) and its count: a figure with no stored beats keeps
   /// the count it danced in its home form when the twin's usual count would
-  /// differ, so the dance keeps its length. A `who` the importer assumed
-  /// rather than read ([Figure.assumedSubject]) is not carried. Its note,
-  /// progression mark, walkthrough and wording overrides are kept.
+  /// differ, so the dance keeps its length. A value the source's figure
+  /// editor seeds ([FigureTwin.seeded]) is dropped even when the source
+  /// stated it, since a stored one cannot tell the two apart. A `who` the
+  /// importer assumed rather than read ([Figure.assumedSubject]) is not
+  /// carried. Its note, progression mark, walkthrough and wording overrides
+  /// are kept.
   Figure? fullTwin(Figure figure, DanceForm danceForm) {
     if (figure.isContainer || figure.isCustom) return null;
     if (!isBorrowed(figure.move, danceForm)) return null;
@@ -463,6 +498,11 @@ final class FigureCounterparts {
         );
       }
       for (final MapEntry(key: source, value: twin) in table.twins.entries) {
+        if (twin.facesDancer.isNotEmpty && table.to != DanceForm.ecd) {
+          throw ArgumentError(
+            'twin "${twin.id}" of "$source" maps a faced dancer outside ECD',
+          );
+        }
         if (!_defines(registry, table.from, source)) {
           throw ArgumentError(
             'twin source "$source" is no ${table.from.name} figure',
@@ -538,6 +578,13 @@ Figure? twinOf(
       return null;
     }
     if (unstated(key, value)) continue;
+    if (twin.seeded[key] == value) continue;
+    if (twin.facesDancer.contains(key)) {
+      if (value == ParamVocab.unspecified) continue;
+      params['endFacing'] = ecdEndFacingDancer;
+      params[ecdEndFacingWhomParam] = value;
+      continue;
+    }
     params[key] = key == 'who'
         ? _carriedWho(targetDef.params[key], value)
         : value;

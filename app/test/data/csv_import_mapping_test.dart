@@ -51,6 +51,20 @@ void main() {
     ], reason: '"Airs" is French; the UI here is German');
   });
 
+  test('a Tempo column maps to the tempo, in the UI language and in '
+      'English (#2969)', () {
+    expect(
+      autoMapCsvColumns([de.csvColumnTempo, 'Title'], 2, languages, const []),
+      [
+        const CsvColumnMapping(CsvColumnTarget.tempo),
+        const CsvColumnMapping(CsvColumnTarget.title),
+      ],
+    );
+    expect(autoMapCsvColumns(['Tempo'], 1, [en], const []), [
+      const CsvColumnMapping(CsvColumnTarget.tempo),
+    ]);
+  });
+
   test('a second column naming the same field starts as Ignore', () {
     expect(autoMapCsvColumns(['Title', 'Titel'], 2, languages, const []), [
       const CsvColumnMapping(CsvColumnTarget.title),

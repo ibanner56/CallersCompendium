@@ -1,6 +1,7 @@
 import '../dialect/dialect.dart';
 import '../model/figure.dart';
 import '../taxonomy/dance_vocabulary.dart' show seriesDancerPhrases;
+import '../taxonomy/dance_formation_context.dart';
 import '../taxonomy/taxonomy.dart';
 import '../validation/validation.dart';
 import 'contradb_dancer_vocab.dart';
@@ -175,6 +176,8 @@ final List<MapEntry<String, String>> _dancerPhrases = [
     // v40: the third and fourth couples, which ContraDB does not name.
     'threes': 'threes',
     'fours': 'fours',
+    // v41 (#2907): the fifth couple.
+    'fives': 'fives',
     'centers': 'centers',
     'opposites': 'opposites',
     'same roles': 'sameRoles',
@@ -273,9 +276,17 @@ Figure? _dancerFigure(
   Taxonomy taxonomy,
   Dialect? dialect,
 ) {
-  final dancer = _dancerPhrases
-      .where((e) => key.startsWith('${e.key} '))
-      .firstOrNull;
+  // A trail buddy (v41, #2907) names a set only where the line's formation,
+  // or the app's own wording, says which ([trailBuddyDancerSet]).
+  final trailBuddy = trailBuddyDancerSet();
+  final dancer =
+      _dancerPhrases.where((e) => key.startsWith('${e.key} ')).firstOrNull ??
+      (trailBuddy == null
+          ? null
+          : [
+              for (final phrase in trailBuddyPhrases)
+                MapEntry(phrase, trailBuddy),
+            ].where((e) => key.startsWith('${e.key} ')).firstOrNull);
   if (dancer == null) return null;
   final who = dancer.value;
   final named = _lookup(

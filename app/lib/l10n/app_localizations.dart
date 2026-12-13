@@ -3927,6 +3927,48 @@ abstract class AppLocalizations {
   /// **'Outline on surface'**
   String get themeEditorPairOutline;
 
+  /// Section header for navigation-layout options in Appearance settings.
+  ///
+  /// In en, this message translates to:
+  /// **'Navigation'**
+  String get settingsAppearanceNavigationHeader;
+
+  /// Toggle title: move the main navigation from the left rail to a bar across the top.
+  ///
+  /// In en, this message translates to:
+  /// **'Horizontal navigation bar'**
+  String get settingsAppearanceHorizontalNavTitle;
+
+  /// Explanation for the horizontal-navigation toggle, noting it applies to wide desktop windows only.
+  ///
+  /// In en, this message translates to:
+  /// **'Place the main sections in a bar across the top of the window instead of down the left. Only desktop windows wide enough for the side rail are affected.'**
+  String get settingsAppearanceHorizontalNavSubtitle;
+
+  /// Title of the setting that picks how large the horizontal navigation bar draws its tabs. Shown under the Horizontal navigation bar toggle, and disabled while that toggle is off.
+  ///
+  /// In en, this message translates to:
+  /// **'Navigation bar size'**
+  String get settingsAppearanceTopNavSizeTitle;
+
+  /// Navigation bar size option: small icons beside their labels, the densest bar. Keep short; it shares a row with two other options.
+  ///
+  /// In en, this message translates to:
+  /// **'Compact'**
+  String get settingsAppearanceTopNavSizeCompact;
+
+  /// Navigation bar size option: full-size icons beside their labels. Keep short; it shares a row with two other options.
+  ///
+  /// In en, this message translates to:
+  /// **'Medium'**
+  String get settingsAppearanceTopNavSizeMedium;
+
+  /// Navigation bar size option, the default: full-size icons with their labels underneath, the same scale as the side navigation rail. Keep short; it shares a row with two other options.
+  ///
+  /// In en, this message translates to:
+  /// **'Full size'**
+  String get settingsAppearanceTopNavSizeFull;
+
   /// Section header for playful optional visual features in Appearance settings.
   ///
   /// In en, this message translates to:
@@ -4305,10 +4347,10 @@ abstract class AppLocalizations {
   /// **'Sources'**
   String get settingsDefaultsShareFieldsSources;
 
-  /// Label for the share-field toggle that prints a dance's tune details: its meter and key (time signature and musical key of the tune) and its Barnes reference (where the tune is printed in the Barnes books of English dance tunes). On by default. 'Barnes' is a name and stays as is.
+  /// Label for the share-field toggle that prints a dance's tune details: its meter and key (time signature and musical key of the tune), an English dance's tempo (beats per minute) and its Barnes reference (where the tune is printed in the Barnes books of English dance tunes). On by default. 'Barnes' is a name and stays as is.
   ///
   /// In en, this message translates to:
-  /// **'Meter, key and Barnes'**
+  /// **'Meter, key, tempo and Barnes'**
   String get settingsDefaultsShareFieldsMusic;
 
   /// Section header for the preference that chooses which filters appear in the Collection page's Filters panel and the dance picker (#1419).
@@ -6781,6 +6823,24 @@ abstract class AppLocalizations {
   /// **'e.g. BIII p. 92, or NiB'**
   String get danceEditorBarnesReferenceHint;
 
+  /// Label of the dance editor field for an English country dance's tempo, as a whole number of beats per minute.
+  ///
+  /// In en, this message translates to:
+  /// **'Tempo'**
+  String get danceEditorTempoLabel;
+
+  /// Unit shown after the number in the dance editor's Tempo field: beats per minute, abbreviated. Use the abbreviation the metronome's readout uses.
+  ///
+  /// In en, this message translates to:
+  /// **'BPM'**
+  String get danceEditorTempoSuffix;
+
+  /// Error under the dance editor's Tempo field when the number typed is below {min} or above {max} beats per minute. An empty field is allowed and means the tempo is not stated.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a tempo from {min} to {max} beats per minute, or leave it empty'**
+  String danceEditorTempoOutOfRange(int min, int max);
+
   /// Line under a dance's title on the dance detail screen, listing the other names the dance is known by.
   ///
   /// In en, this message translates to:
@@ -6834,6 +6894,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Barnes: {reference}'**
   String danceBarnesValue(String reference);
+
+  /// On the dance detail screen, the Perform card and exported dance cards: an English country dance's tempo in beats per minute, labelled. Shown after the meter and key, separated by a middle dot. Use the abbreviation the metronome's readout uses for BPM.
+  ///
+  /// In en, this message translates to:
+  /// **'Tempo: {bpm} BPM'**
+  String danceTempoValue(int bpm);
 
   /// On the dance detail screen and the Perform card: the dance's written meter (time signature), labelled. {meter} is free text the caller typed, such as 3/2 or 6/8. Shown beside the key, separated by a middle dot.
   ///
@@ -7582,6 +7648,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Key'**
   String get collectionFacetMusicalKey;
+
+  /// Filter section heading for the tempo facet: an English country dance's tempo in beats per minute, filtered by a range (From and To).
+  ///
+  /// In en, this message translates to:
+  /// **'Tempo'**
+  String get collectionFacetTempo;
 
   /// Filter section heading for the cited-source facet.
   ///
@@ -13339,10 +13411,10 @@ abstract class AppLocalizations {
   /// **'{count, plural, =1{1 of them also takes the file\'s title and credit.} other{{count} of them also take the file\'s title and credit.}}'**
   String importReviewReimportTitleWarning(int count);
 
-  /// Last sentence of the re-import warning above Import: how many of the dances being re-imported are English dances that the incoming figures make another form (such as contra), which removes their Barnes reference (where the tune is printed in the Barnes books; 'Barnes' is a name and stays as is) or their Starts improper mark (danceEditorImproperLabel). Each such row names which of the two it loses (danceReimportFormChangeNotice).
+  /// Last sentence of the re-import warning above Import: how many of the dances being re-imported are English dances that the incoming figures make another form (such as contra), which removes their Barnes reference (where the tune is printed in the Barnes books; 'Barnes' is a name and stays as is) or their Starts improper mark (danceEditorImproperLabel), or their tempo (beats per minute), which only an English dance has. Each such row names which of them it loses (danceReimportFormChangeNotice, danceReimportFormChangeTempoNotice).
   ///
   /// In en, this message translates to:
-  /// **'{count, plural, =1{1 of them becomes another dance form and loses its Barnes reference or Starts improper mark, as its row says.} other{{count} of them become another dance form and lose their Barnes reference or Starts improper mark, as their rows say.}}'**
+  /// **'{count, plural, =1{1 of them becomes another dance form and loses its Barnes reference, Starts improper mark or tempo, as its row says.} other{{count} of them become another dance form and lose their Barnes reference, Starts improper mark or tempo, as their rows say.}}'**
   String importReviewReimportRemovesWarning(int count);
 
   /// Screen-reader label that prefixes the overwrite-warning message with 'Warning:'.
@@ -17850,6 +17922,12 @@ abstract class AppLocalizations {
   /// **'{dropped, select, both{Importing changes this dance\'s form to {form}, so its Barnes reference and its Starts improper mark will be removed.} barnes{Importing changes this dance\'s form to {form}, so its Barnes reference will be removed.} improper{Importing changes this dance\'s form to {form}, so its Starts improper mark will be removed.} other{Importing changes this dance\'s form to {form}.}}'**
   String danceReimportFormChangeNotice(String dropped, String form);
 
+  /// Sentence added after danceReimportFormChangeNotice when the re-import changes an English dance to another form and so removes its tempo (beats per minute), which only an English dance has. Shown on the line after that notice, as a sentence of its own.
+  ///
+  /// In en, this message translates to:
+  /// **'Its tempo will be removed.'**
+  String get danceReimportFormChangeTempoNotice;
+
   /// Title for the signed published-collection catalog.
   ///
   /// In en, this message translates to:
@@ -20938,6 +21016,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Barnes reference'**
   String get csvColumnBarnes;
+
+  /// Column heading in an exported dances CSV spreadsheet: an English country dance's tempo, as a whole number of beats per minute.
+  ///
+  /// In en, this message translates to:
+  /// **'Tempo'**
+  String get csvColumnTempo;
 
   /// Programs list overflow menu item that exports the programs in the current view as a CSV spreadsheet file.
   ///

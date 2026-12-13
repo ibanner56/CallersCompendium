@@ -3261,6 +3261,34 @@
   "@themeEditorPairOutline": {
     "description": "Label of the live WCAG contrast badge for the \"Outline on surface\" color pair in the custom-theme editor."
   },
+  "settingsAppearanceNavigationHeader": "Navigation",
+  "@settingsAppearanceNavigationHeader": {
+    "description": "Section header for navigation-layout options in Appearance settings."
+  },
+  "settingsAppearanceHorizontalNavTitle": "Horizontal navigation bar",
+  "@settingsAppearanceHorizontalNavTitle": {
+    "description": "Toggle title: move the main navigation from the left rail to a bar across the top."
+  },
+  "settingsAppearanceHorizontalNavSubtitle": "Place the main sections in a bar across the top of the window instead of down the left. Only desktop windows wide enough for the side rail are affected.",
+  "@settingsAppearanceHorizontalNavSubtitle": {
+    "description": "Explanation for the horizontal-navigation toggle, noting it applies to wide desktop windows only."
+  },
+  "settingsAppearanceTopNavSizeTitle": "Navigation bar size",
+  "@settingsAppearanceTopNavSizeTitle": {
+    "description": "Title of the setting that picks how large the horizontal navigation bar draws its tabs. Shown under the Horizontal navigation bar toggle, and disabled while that toggle is off."
+  },
+  "settingsAppearanceTopNavSizeCompact": "Compact",
+  "@settingsAppearanceTopNavSizeCompact": {
+    "description": "Navigation bar size option: small icons beside their labels, the densest bar. Keep short; it shares a row with two other options."
+  },
+  "settingsAppearanceTopNavSizeMedium": "Medium",
+  "@settingsAppearanceTopNavSizeMedium": {
+    "description": "Navigation bar size option: full-size icons beside their labels. Keep short; it shares a row with two other options."
+  },
+  "settingsAppearanceTopNavSizeFull": "Full size",
+  "@settingsAppearanceTopNavSizeFull": {
+    "description": "Navigation bar size option, the default: full-size icons with their labels underneath, the same scale as the side navigation rail. Keep short; it shares a row with two other options."
+  },
   "settingsAppearanceEasterEggsHeader": "Easter eggs",
   "@settingsAppearanceEasterEggsHeader": {
     "description": "Section header for playful optional visual features in Appearance settings."
@@ -3537,9 +3565,9 @@
   "@settingsDefaultsShareFieldsSources": {
     "description": "Label for the published-sources share-field toggle (OUT-6). Defaults off, like Tunes: no export carried source citations before this option existed."
   },
-  "settingsDefaultsShareFieldsMusic": "Meter, key and Barnes",
+  "settingsDefaultsShareFieldsMusic": "Meter, key, tempo and Barnes",
   "@settingsDefaultsShareFieldsMusic": {
-    "description": "Label for the share-field toggle that prints a dance's tune details: its meter and key (time signature and musical key of the tune) and its Barnes reference (where the tune is printed in the Barnes books of English dance tunes). On by default. 'Barnes' is a name and stays as is."
+    "description": "Label for the share-field toggle that prints a dance's tune details: its meter and key (time signature and musical key of the tune), an English dance's tempo (beats per minute) and its Barnes reference (where the tune is printed in the Barnes books of English dance tunes). On by default. 'Barnes' is a name and stays as is."
   },
   "settingsDefaultsCollectionFiltersHeader": "Collection filters",
   "@settingsDefaultsCollectionFiltersHeader": {
@@ -5504,6 +5532,28 @@
   "@danceEditorBarnesReferenceHint": {
     "description": "Hint in the dance editor's Barnes field: examples of a Barnes book reference. 'BIII p. 92' is book III, page 92; 'NiB' means Not in Barnes. Keep both examples untranslated."
   },
+  "danceEditorTempoLabel": "Tempo",
+  "@danceEditorTempoLabel": {
+    "description": "Label of the dance editor field for an English country dance's tempo, as a whole number of beats per minute."
+  },
+  "danceEditorTempoSuffix": "BPM",
+  "@danceEditorTempoSuffix": {
+    "description": "Unit shown after the number in the dance editor's Tempo field: beats per minute, abbreviated. Use the abbreviation the metronome's readout uses."
+  },
+  "danceEditorTempoOutOfRange": "Enter a tempo from {min} to {max} beats per minute, or leave it empty",
+  "@danceEditorTempoOutOfRange": {
+    "description": "Error under the dance editor's Tempo field when the number typed is below {min} or above {max} beats per minute. An empty field is allowed and means the tempo is not stated.",
+    "placeholders": {
+      "min": {
+        "type": "int",
+        "example": "30"
+      },
+      "max": {
+        "type": "int",
+        "example": "300"
+      }
+    }
+  },
   "danceAlsoKnownAs": "Also known as {titles}",
   "@danceAlsoKnownAs": {
     "description": "Line under a dance's title on the dance detail screen, listing the other names the dance is known by.",
@@ -5587,6 +5637,16 @@
       "reference": {
         "type": "String",
         "example": "BIII p. 92"
+      }
+    }
+  },
+  "danceTempoValue": "Tempo: {bpm} BPM",
+  "@danceTempoValue": {
+    "description": "On the dance detail screen, the Perform card and exported dance cards: an English country dance's tempo in beats per minute, labelled. Shown after the meter and key, separated by a middle dot. Use the abbreviation the metronome's readout uses for BPM.",
+    "placeholders": {
+      "bpm": {
+        "type": "int",
+        "example": "112"
       }
     }
   },
@@ -6345,6 +6405,10 @@
   "collectionFacetMusicalKey": "Key",
   "@collectionFacetMusicalKey": {
     "description": "Filter section heading for the musical key facet: the key a dance's tune is in, such as D minor."
+  },
+  "collectionFacetTempo": "Tempo",
+  "@collectionFacetTempo": {
+    "description": "Filter section heading for the tempo facet: an English country dance's tempo in beats per minute, filtered by a range (From and To)."
   },
   "collectionFacetSource": "Source",
   "@collectionFacetSource": {
@@ -11804,9 +11868,9 @@
       }
     }
   },
-  "importReviewReimportRemovesWarning": "{count, plural, =1{1 of them becomes another dance form and loses its Barnes reference or Starts improper mark, as its row says.} other{{count} of them become another dance form and lose their Barnes reference or Starts improper mark, as their rows say.}}",
+  "importReviewReimportRemovesWarning": "{count, plural, =1{1 of them becomes another dance form and loses its Barnes reference, Starts improper mark or tempo, as its row says.} other{{count} of them become another dance form and lose their Barnes reference, Starts improper mark or tempo, as their rows say.}}",
   "@importReviewReimportRemovesWarning": {
-    "description": "Last sentence of the re-import warning above Import: how many of the dances being re-imported are English dances that the incoming figures make another form (such as contra), which removes their Barnes reference (where the tune is printed in the Barnes books; 'Barnes' is a name and stays as is) or their Starts improper mark (danceEditorImproperLabel). Each such row names which of the two it loses (danceReimportFormChangeNotice).",
+    "description": "Last sentence of the re-import warning above Import: how many of the dances being re-imported are English dances that the incoming figures make another form (such as contra), which removes their Barnes reference (where the tune is printed in the Barnes books; 'Barnes' is a name and stays as is) or their Starts improper mark (danceEditorImproperLabel), or their tempo (beats per minute), which only an English dance has. Each such row names which of them it loses (danceReimportFormChangeNotice, danceReimportFormChangeTempoNotice).",
     "placeholders": {
       "count": {
         "type": "int"
@@ -16211,6 +16275,10 @@
       }
     }
   },
+  "danceReimportFormChangeTempoNotice": "Its tempo will be removed.",
+  "@danceReimportFormChangeTempoNotice": {
+    "description": "Sentence added after danceReimportFormChangeNotice when the re-import changes an English dance to another form and so removes its tempo (beats per minute), which only an English dance has. Shown on the line after that notice, as a sentence of its own."
+  },
   "publishedCollectionsTitle": "Published collections",
   "@publishedCollectionsTitle": {
     "description": "Title for the signed published-collection catalog."
@@ -19339,6 +19407,10 @@
   "csvColumnBarnes": "Barnes reference",
   "@csvColumnBarnes": {
     "description": "Column heading in an exported dances CSV spreadsheet: where an English country dance appears in the Barnes books."
+  },
+  "csvColumnTempo": "Tempo",
+  "@csvColumnTempo": {
+    "description": "Column heading in an exported dances CSV spreadsheet: an English country dance's tempo, as a whole number of beats per minute."
   },
   "programsExportCsv": "Export programs as CSV",
   "@programsExportCsv": {

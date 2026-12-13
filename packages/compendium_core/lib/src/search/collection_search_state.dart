@@ -222,6 +222,23 @@ class FacetSelections {
   /// [meters] are ([MusicalKeyFilter]).
   final Set<String> musicalKeys = {};
 
+  /// Tempo facet (#2969): the slowest and fastest tempo, in beats per minute,
+  /// both included; `null` leaves that end open. Either set emits one
+  /// [TempoFilter]; both `null` is unselected. Use [setTempo] to set both.
+  int? tempoMin;
+
+  /// See [tempoMin].
+  int? tempoMax;
+
+  /// Whether the tempo facet holds a bound, and so emits a [TempoFilter].
+  bool get hasTempo => tempoMin != null || tempoMax != null;
+
+  /// Sets both ends of the tempo facet; `null` leaves an end open.
+  void setTempo({int? min, int? max}) {
+    tempoMin = min;
+    tempoMax = max;
+  }
+
   /// Selected `choice` custom-field values, keyed by field id → chosen values
   /// (OR-within a field).
   final Map<String, Set<String>> choiceValues = {};
@@ -258,6 +275,7 @@ class FacetSelections {
       tunes.isEmpty &&
       meters.isEmpty &&
       musicalKeys.isEmpty &&
+      !hasTempo &&
       choiceValues.values.every((s) => s.isEmpty) &&
       booleanValues.isEmpty &&
       textValues.values.every((s) => !s.isEffective) &&
@@ -267,7 +285,7 @@ class FacetSelections {
   /// of the Collection screen and the dance picker.
   ///
   /// One per selected chip ([untagged] is a chip), one per single-valued facet
-  /// ([mixedLevel], [mixer], [minRating]) and one per *effective* custom-field
+  /// ([mixedLevel], [mixer], [minRating], the tempo range) and one per *effective* custom-field
   /// text/number filter — the same set [isEmpty] tests, so `activeCount == 0` exactly when
   /// [isEmpty]. [mixedLevel] and [mixer] count when non-null, not only when
   /// `true`, because [buildCollectionFilter] filters on `false` too.
@@ -294,6 +312,7 @@ class FacetSelections {
       tunes.length +
       meters.length +
       musicalKeys.length +
+      (hasTempo ? 1 : 0) +
       choiceValues.values.fold<int>(0, (a, s) => a + s.length) +
       booleanValues.length +
       textValues.values.where((s) => s.isEffective).length +
@@ -331,6 +350,7 @@ class FacetSelections {
     tunes.clear();
     meters.clear();
     musicalKeys.clear();
+    setTempo();
     choiceValues.clear();
     booleanValues.clear();
     textValues.clear();
@@ -373,6 +393,8 @@ class FacetSelections {
         return meters.isNotEmpty;
       case CollectionFacetIds.musicalKey:
         return musicalKeys.isNotEmpty;
+      case CollectionFacetIds.tempo:
+        return hasTempo;
       case CollectionFacetIds.tags:
         // Untagged is a chip of the Tags section.
         return tagIds.isNotEmpty || untagged;
@@ -424,6 +446,8 @@ class FacetSelections {
           meters.clear();
         case CollectionFacetIds.musicalKey:
           musicalKeys.clear();
+        case CollectionFacetIds.tempo:
+          setTempo();
         case CollectionFacetIds.tags:
           tagIds.clear();
           _keptTagIds.clear();
@@ -618,6 +642,9 @@ DanceFilter buildCollectionFilter({
   }
   addOr([for (final m in facets.meters) MeterFilter(m)]);
   addOr([for (final k in facets.musicalKeys) MusicalKeyFilter(k)]);
+  if (facets.hasTempo) {
+    branches.add(TempoFilter(min: facets.tempoMin, max: facets.tempoMax));
+  }
 
   final defsById = {for (final d in defs) d.id: d};
   facets.choiceValues.forEach((fieldId, values) {

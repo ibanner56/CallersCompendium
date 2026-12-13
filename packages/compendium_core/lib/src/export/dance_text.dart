@@ -81,7 +81,7 @@ import 'export_labels.dart';
 /// Mixer
 /// Status: <statusLabel>
 /// Phrase: <phrase structure, see phraseStructureText>
-/// Meter: <meter> · Key: <key>
+/// Meter: <meter> · Key: <key> · Tempo: <tempo> BPM
 /// Barnes: <Barnes reference>
 /// Hook: <hook>
 ///

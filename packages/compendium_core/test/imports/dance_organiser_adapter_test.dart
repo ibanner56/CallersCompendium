@@ -229,6 +229,22 @@ void main() {
       expect(local.dance.callingNotes, contains(r'C:\Notes\x.doc'));
     });
 
+    test('Instructions: a trail buddy reads by the Format (#2907)', () {
+      // Mutation caught: reading the file's lines as the app's own wording,
+      // where "trail buddy" is always the trail buddies, or in the duple
+      // improper assumed for an empty Format.
+      const rtf =
+          r'{\rtf1\ansi\deff0{\fonttbl{\f0\fnil\fcharset0 Arial;}}'
+          r'\pard\b A1\b0 :\tab Trail buddy swing.\par }';
+      Object? who(String? format) => _figures(
+        _map(_row(format: format, instructions: rtf)).dance,
+      ).single.params['who'];
+      expect(who('4 facing 4'), 'trailBuddies');
+      expect(who('3 facing 3'), 'trailBuddies');
+      expect(who('Longways duple'), 'shadows');
+      expect(who(''), isNull, reason: 'no Format: the line stays as written');
+    });
+
     test('Instructions: RTF to figures through the free-text parser', () {
       final m = _map(_row(instructions: _becketRtf, format: 'Becket'));
       final figures = _figures(m.dance);
@@ -297,8 +313,51 @@ void main() {
 
     test('Tempo and Timing: notes', () {
       final m = _map(_row(tempo: 120, timing: '12'));
+      expect(m.dance.tempo, isNull, reason: 'a contra dance has no tempo');
       expect(m.dance.callingNotes, contains('Tempo: 120'));
       expect(m.dance.callingNotes, contains('Timing: 12'));
+    });
+
+    group('Tempo on an English dance (#2969)', () {
+      for (final (raw, bpm) in <(Object, int)>[
+        (112, 112),
+        // A whole number in a floating-point column.
+        (112.0, 112),
+        (' 112 ', 112),
+        ('112', 112),
+        (30, 30),
+        (300, 300),
+      ]) {
+        test('${raw.runtimeType} $raw: the dance\'s tempo, and not also a '
+            'note', () {
+          final m = _map(_row(style: 'Playford', tempo: raw));
+          expect(m.dance.form, DanceForm.ecd);
+          expect(m.dance.tempo, bpm);
+          expect(m.dance.callingNotes, isNot(contains('Tempo')));
+        });
+      }
+
+      for (final (raw, note) in <(Object, String)>[
+        (29, 'Tempo: 29'),
+        (301, 'Tempo: 301'),
+        ('400', 'Tempo: 400'),
+        // Not digits only, but the number it states is kept as before.
+        ('+112', 'Tempo: 112'),
+      ]) {
+        test('$raw: kept in the notes as before, no tempo', () {
+          final m = _map(_row(style: 'Playford', tempo: raw));
+          expect(m.dance.tempo, isNull);
+          expect(m.dance.callingNotes, contains(note));
+        });
+      }
+
+      test('a value with no number in it stays where it went before (nowhere: '
+          'the mapper never kept one)', () {
+        final m = _map(_row(style: 'Playford', tempo: 'brisk'));
+        final before = _map(_row(style: 'Playford'));
+        expect(m.dance.tempo, isNull);
+        expect(m.dance.callingNotes, before.dance.callingNotes);
+      });
     });
 
     test(

@@ -179,7 +179,7 @@ backup is refused the same way, with its size and the limit.
 > The same goes for a backup that holds an English country dance or square
 > formation (such as duple minor or a square set), a dance marked improper, a dance's meter or key,
 > who interpreted a dance and when, a dance's other titles or Barnes
-> reference, a square's kind, repeat order, new partner, singing call or
+> reference, an English dance's tempo, a square's kind, repeat order, new partner, singing call or
 > free-form setting, a program with a start, end, beginner lesson or **Arrive
 > by** time, or a program with event rules applied to it:
 > versions without them refuse it as coming

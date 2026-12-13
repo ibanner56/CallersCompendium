@@ -154,9 +154,9 @@ List<String> danceCardCreditLines(
 }
 
 /// The tune-detail lines for the dance card, gated on
-/// [DanceShareField.music]: the meter and key on one line
-/// (`Meter: 6/8 · Key: G minor`, either part left out when blank), then the
-/// Barnes reference (`Barnes: BIII p. 92`). [render] is applied to the typed
+/// [DanceShareField.music]: the meter, key and tempo on one line
+/// (`Meter: 6/8 · Key: G minor · Tempo: 112 BPM`, each part left out when
+/// not given), then the Barnes reference (`Barnes: BIII p. 92`). [render] is applied to the typed
 /// meter and key, not to the labels, so the caller can pass the card's
 /// discouraged-term rendering. The Barnes reference is printed as typed, as
 /// the title is: it names a book and often a tune, whose name that rendering
@@ -171,9 +171,11 @@ List<String> danceCardMusicLines(
   final meter = dance.meter.trim();
   final key = dance.musicalKey.trim();
   final barnes = dance.barnesReference.trim();
+  final tempo = dance.tempo;
   final meterAndKey = [
     if (meter.isNotEmpty) labels.meter(render(meter)),
     if (key.isNotEmpty) labels.musicalKey(render(key)),
+    if (tempo != null) labels.tempo(tempo),
   ];
   return [
     if (meterAndKey.isNotEmpty) meterAndKey.join(' · '),

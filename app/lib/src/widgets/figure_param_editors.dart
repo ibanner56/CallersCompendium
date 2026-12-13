@@ -33,6 +33,7 @@ class FigureParamEditor extends StatelessWidget {
     required this.onChanged,
     required this.dialect,
     this.mixer = false,
+    this.formationShape,
     this.moveId,
     this.params,
     this.fractionAmountFollows = false,
@@ -61,6 +62,11 @@ class FigureParamEditor extends StatelessWidget {
   ///
   /// Non-dancer-set params ignore this field entirely.
   final bool mixer;
+
+  /// The dance's formation (#2907): the four-face-four relationships
+  /// ([ParamVocab.fourFaceFourRelationships]) are offered only in a
+  /// four-face-four or three-face-three, as [mixer] gates the partner series.
+  final FormationShape? formationShape;
 
   /// Move identity used only for display-specific parameter labels.
   final String? moveId;
@@ -119,7 +125,12 @@ class FigureParamEditor extends StatelessWidget {
         final rawDomain = spec.choices ?? ParamVocab.dancerSets;
         return _dropdown(
           context,
-          offerableDancerSets(rawDomain, mixer: mixer, currentValue: value),
+          offerableDancerSets(
+            rawDomain,
+            mixer: mixer,
+            formation: formationShape,
+            currentValue: value,
+          ),
         );
       case ParamKind.dancerList:
         return _DancerListDropdown(
@@ -130,17 +141,15 @@ class FigureParamEditor extends StatelessWidget {
             moveId: moveId,
             params: params,
           ),
-          domain: [
-            for (final token in figureParamSelectableChoices(
-              spec.choices ?? ParamVocab.dancerSets,
-            ))
-              // A mixer's partner series only in a mixer, or when the list
-              // already holds it.
-              if (mixer ||
-                  !ParamVocab.mixerPartnerSeries.contains(token) ||
-                  (value is List && (value! as List).contains(token)))
-                token,
-          ],
+          // A mixer's partner series only in a mixer, and the four-face-four
+          // relationships only in a four-face-four or three-face-three
+          // (#2907), or when the list already holds it.
+          domain: offerableDancerSets(
+            figureParamSelectableChoices(spec.choices ?? ParamVocab.dancerSets),
+            mixer: mixer,
+            formation: formationShape,
+            currentValue: value,
+          ),
           value: value,
           labelOf: (token) =>
               figureParamChoiceLabel(l10n, spec, dialect, token),

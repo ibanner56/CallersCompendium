@@ -13,6 +13,10 @@ import 'package:flutter/widgets.dart';
 /// An 11-inch iPad in portrait (820 pt) falls in the middle band: it gets the
 /// rail, and each destination shows one pane.
 ///
+/// From [rail], a desktop with the "Horizontal navigation bar" Appearance
+/// setting on shows a bar across the top in place of the rail; the bands are
+/// the same.
+///
 /// [compact] is a separate, smaller cut: below it an app bar folds its
 /// secondary actions into a "⋮" menu, and a few dense widgets (the program
 /// matrix, the slot list's row actions) switch to their phone form. Each of
@@ -24,8 +28,8 @@ import 'package:flutter/widgets.dart';
 /// `docs/design/ux.md` ("Responsive breakpoints") states the same bands; keep
 /// the two in step.
 abstract final class AppBreakpoints {
-  /// Window width at or above which the navigation rail replaces the bottom
-  /// navigation bar.
+  /// Window width at or above which the navigation rail (or, when a desktop
+  /// opts in, the horizontal top bar) replaces the bottom navigation bar.
   static const double rail = 720;
 
   /// Window width at or above which a destination shows its list beside its

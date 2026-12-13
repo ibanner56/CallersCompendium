@@ -473,6 +473,13 @@ another where there is not.
   it, such as *Ladies of London*, keeps its name. Like the title, it is a
   plain field: the editor does not strike discouraged words in it as you
   type.
+- **Tempo** — for an English dance only: how fast the tune is played, in
+  beats per minute, as a whole number from 30 to 300, such as `112`. The
+  field takes digits only, and leaving it empty means the tempo is not
+  stated. It sits beside **Meter** and **Key**. Changing a dance to another
+  type clears it when you save. The dance's detail view and its Perform card
+  show it after the meter and key, such as *Meter: 3/2 · Key: G minor ·
+  Tempo: 112 BPM*. It does not set the Perform metronome.
 
 ### Notes
 
@@ -520,7 +527,7 @@ updates the default used everywhere.
 | **Mixed level** | For dances that span the difficulty scale |
 | **Composed** / **Revised** | A year, optionally with a month and day; for an English dance, Composed is a year, up front beside the authors |
 | **Interpreted by** / **Interpreted in** | Who reconstructed the dance from its original, and when; for an English dance, up front, with Interpreted in as a year beside the names |
-| **Meter** / **Key** | The tune's written meter and key; up front for an English dance, with its **Barnes reference** |
+| **Meter** / **Key** | The tune's written meter and key; up front for an English dance, with its **Barnes reference** and **Tempo** |
 | **Kind of square** / **Repeat order** / **New partner** / **Singing call** | A square's own fields; up front for a square dance (**Free form** shows for a square only) |
 | **Tags** | Your own labels |
 | **Tunes** | Tunes you like with this dance |
@@ -800,7 +807,7 @@ full hey, `hey` gives a full hey and `half hey` still a half hey.
 In a contra or English dance, a line the dance's own type can't read is tried
 as the other type's figures: `siding` or `set and turn single` typed in a
 contra dance gives the English figures, and the row says so, as in "siding ·
-English (ECD)"; `California twirl` in an English dance gives the contra one.
+English (ECD)"; `star through` in an English dance gives the contra one.
 That happens only when the whole line reads as the other type's figures and
 the dance's own type has no figure like any of them. A line the dance's own
 type reads keeps that reading: `lead up` in a contra dance is contra's up the
@@ -1471,6 +1478,12 @@ upgrades only a line that is a star promenade and nothing else; a line with
 more in it, or a part of a "while" figure, stays as it is until you import the
 dance again. In a dance from any other source, or one you made in the app, a
 star promenade line stays as it is.
+
+A "trail buddy" line is upgraded only in a dance imported from The Caller's
+Box, by the dance's formation as it is now: in a four-facing-four or
+three-facing-three dance it becomes the trail buddies, and in any other
+formation the shadows. In a dance whose formation is "other", or from anywhere
+else, it stays as it is.
 
 A dance whose stored figures the app cannot read at all is left out of the scan
 rather than upgraded, and its stored text is not touched. The dance's own page

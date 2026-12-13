@@ -1,8 +1,10 @@
 import 'package:flutter/widgets.dart';
+import 'package:material_ui/material_ui.dart' show Theme;
 
 import '../../../l10n/app_localizations.dart';
 import '../../data/date_format_scope.dart';
 import '../../data/event_rules_scope.dart';
+import '../../data/horizontal_top_nav_scope.dart';
 import '../../data/regional_formats.dart';
 import '../../data/shorthand_mappings_scope.dart';
 import '../../data/suggestions_scope.dart';
@@ -426,6 +428,21 @@ final List<SettingsSearchEntry> settingsSearchIndex = [
       'custom theme',
       'new theme',
     ],
+  ),
+  // Offered only on a desktop, as the Appearance section shows them.
+  SettingsSearchEntry(
+    'appearance.horizontalTopNav',
+    SettingsSection.appearance,
+    (l) => l.settingsAppearanceHorizontalNavTitle,
+    keywords: ['top bar', 'navigation', 'tabs', 'rail', 'menu bar'],
+    visible: _desktopNav,
+  ),
+  SettingsSearchEntry(
+    'appearance.topNavSize',
+    SettingsSection.appearance,
+    (l) => l.settingsAppearanceTopNavSizeTitle,
+    keywords: ['compact', 'icon size', 'tab size', 'navigation size'],
+    visible: _desktopNav,
   ),
   SettingsSearchEntry(
     'appearance.colourDance',
@@ -1072,6 +1089,11 @@ final List<SettingsSearchEntry> settingsSearchIndex = [
     keywords: ['licenses', 'credits', 'acknowledgements'],
   ),
 ];
+
+/// Whether the Appearance section offers its Navigation rows: on a desktop
+/// only, read from the ambient theme's platform as the section reads it.
+bool _desktopNav(BuildContext context) =>
+    isDesktopNavPlatform(Theme.of(context).platform);
 
 /// Whether this copy checks for and installs its own updates
 /// (`UpdateController.offersUpdates`): true on a downloaded build, false on a

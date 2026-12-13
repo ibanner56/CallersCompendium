@@ -246,19 +246,24 @@ void main() {
 
   test('reimportFormChange names only what the dance holds', () {
     final stamp = DateTime.utc(2026);
-    Dance dance(DanceForm form, {String barnes = '', bool improper = false}) =>
-        Dance(
-          id: 'd',
-          title: 'T',
-          form: form,
-          formation: Formation(FormationShape.dupleMinor, improper: improper),
-          barnesReference: barnes,
-          figures: [
-            testFigure(move: customMove, params: {'text': 'x'}),
-          ],
-          createdAt: stamp,
-          updatedAt: stamp,
-        );
+    Dance dance(
+      DanceForm form, {
+      String barnes = '',
+      bool improper = false,
+      int? tempo,
+    }) => Dance(
+      id: 'd',
+      title: 'T',
+      form: form,
+      formation: Formation(FormationShape.dupleMinor, improper: improper),
+      barnesReference: barnes,
+      tempo: tempo,
+      figures: [
+        testFigure(move: customMove, params: {'text': 'x'}),
+      ],
+      createdAt: stamp,
+      updatedAt: stamp,
+    );
     final contra = Dance(
       id: 'c',
       title: 'T',
@@ -273,16 +278,25 @@ void main() {
       form: DanceForm.contra,
       dropsBarnesReference: true,
       dropsImproper: false,
+      dropsTempo: false,
     ));
     expect(reimportFormChange(dance(DanceForm.ecd, improper: true), contra), (
       form: DanceForm.contra,
       dropsBarnesReference: false,
       dropsImproper: true,
+      dropsTempo: false,
+    ));
+    expect(reimportFormChange(dance(DanceForm.ecd, tempo: 112), contra), (
+      form: DanceForm.contra,
+      dropsBarnesReference: false,
+      dropsImproper: false,
+      dropsTempo: true,
     ));
     expect(reimportFormChange(dance(DanceForm.ecd), contra), (
       form: DanceForm.contra,
       dropsBarnesReference: false,
       dropsImproper: false,
+      dropsTempo: false,
     ));
     // The same form, or incoming figures the re-import does not take (so the
     // form stays), is no change.
@@ -291,6 +305,29 @@ void main() {
     expect(
       reimportFormChange(dance(DanceForm.ecd, barnes: 'NiB'), figureless),
       isNull,
+    );
+  });
+
+  test('the notice names a dropped tempo in a sentence of its own (#2969)', () {
+    final contra = _l10n.commonDanceFormContra;
+    final base = _l10n.danceReimportFormChangeNotice('barnes', contra);
+    expect(
+      danceReimportNotice(_l10n, (
+        form: DanceForm.contra,
+        dropsBarnesReference: true,
+        dropsImproper: false,
+        dropsTempo: true,
+      )),
+      '$base\n${_l10n.danceReimportFormChangeTempoNotice}',
+    );
+    expect(
+      danceReimportNotice(_l10n, (
+        form: DanceForm.contra,
+        dropsBarnesReference: true,
+        dropsImproper: false,
+        dropsTempo: false,
+      )),
+      base,
     );
   });
 

@@ -2388,6 +2388,61 @@ void main() {
         ]);
       });
 
+      group('a Tempo column (#2969)', () {
+        const tempoCols = [
+          CsvColumnMapping(CsvColumnTarget.title),
+          CsvColumnMapping(CsvColumnTarget.form),
+          CsvColumnMapping(CsvColumnTarget.tempo),
+        ];
+
+        test('an English dance takes a whole number from 30 to 300', () async {
+          final batch = await plan(
+            'Title,Form,Tempo\r\nA,ecd,112\r\nB,ecd, 30 \r\nC,ecd,300\r\n',
+            m(tempoCols),
+          );
+          expect(
+            [for (final r in batch.records) r.draft.dance.tempo],
+            [112, 30, 300],
+          );
+          for (final r in batch.records) {
+            expect(r.draft.dance.callingNotes, isEmpty);
+          }
+        });
+
+        test('anything else, or another form\'s, is kept in the calling '
+            'notes', () async {
+          final batch = await plan(
+            'Title,Form,Tempo\r\n'
+            'Slow,ecd,29\r\n'
+            'Fast,ecd,301\r\n'
+            'Words,ecd,about 112\r\n'
+            'Decimal,ecd,112.5\r\n'
+            'Contra,contra,112\r\n',
+            m(tempoCols),
+          );
+          final cells = ['29', '301', 'about 112', '112.5', '112'];
+          for (final (i, cell) in cells.indexed) {
+            final r = batch.records[i];
+            expect(r.draft.dance.tempo, isNull, reason: cell);
+            expect(r.draft.dance.callingNotes, 'Tempo: $cell', reason: cell);
+          }
+        });
+
+        test('waits for a Type column after it', () async {
+          final batch = await plan(
+            'Title,Tempo,Form\r\nA,112,ecd\r\n',
+            m(const [
+              CsvColumnMapping(CsvColumnTarget.title),
+              CsvColumnMapping(CsvColumnTarget.tempo),
+              CsvColumnMapping(CsvColumnTarget.form),
+            ]),
+          );
+          final dance = batch.records.single.draft.dance;
+          expect(dance.tempo, 112);
+          expect(dance.callingNotes, isEmpty);
+        });
+      });
+
       test('a Barnes reference waits for a Type column after it', () async {
         final batch = await plan(
           'Title,Barnes reference,Form\r\nA,BIII p. 92,ecd\r\n',
