@@ -76,7 +76,18 @@ a contra dance, which has a circle of its own. Choosing one adds it with its
 own type's settings. Square calls are not offered in contra or English
 dances, and a square dance offers only square calls.
 
-A figure the dance already holds from another type stays as it is. Between
+A contra figure in an English dance that has an English twin meaning the
+same, such as a circle, a star, an allemande (a hand turn) or a do si do (a
+back to back), becomes that English figure on its own, keeping its beats and
+note: when you save the dance or import it, when Device Sync brings it from
+another device, and once over your collection when an update adds a twin. The
+change is an ordinary edit, so it syncs. Only what the figure already says is
+carried across, and a figure that says something its twin can't is left as
+it is. A dance's **Type** is never changed, so a contra dance keeps its contra
+figures.
+
+Any other figure the dance already holds from another type stays as it is.
+Between
 contra and English dances, you open and change it as you would in a dance of
 its own type, with that type's choices: an English siding in a contra dance
 has the siding's choices. When the dance's own type has no figure like it,
@@ -257,7 +268,8 @@ type that its own type has a figure of its own for (an English circle in a
 contra dance, or a contra mad robin in an English one), **Warnings** names
 the type most of them are from and says how many are of that type. They are kept and shown as
 they are. A figure of the other type that its own type has nothing like,
-whose row names its type, isn't counted.
+whose row names its type, isn't counted, nor a contra figure in an English
+dance that saving turns into its English twin.
 
 If a square dance holds figures of another type, for example contra figures in
 a dance you have just changed to a square, **Warnings** says how many. They

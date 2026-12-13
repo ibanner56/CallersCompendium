@@ -402,9 +402,11 @@ void main() {
     // column. Declared, like the key aliases, so an undeclared dependency
     // still fails; both sides are asserted to share a classification.
     // Likewise a square's repeat order and new partner keep their text only
-    // when they are `other`.
+    // when they are `other`. And a save stores a contra figure that an
+    // English twin maps fully as that twin in an English dance (ADR-010
+    // §4.6), so moving the form to ECD also moves the stored figures.
     const derivedColumns = <String, Set<String>>{
-      'dances.form': {'dances.barnes_reference'},
+      'dances.form': {'dances.barnes_reference', 'dances.figures_json'},
       'dances.repeat_order': {'dances.repeat_order_text'},
       'dances.new_partner': {'dances.new_partner_text'},
     };

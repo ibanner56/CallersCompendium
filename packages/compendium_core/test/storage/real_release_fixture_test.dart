@@ -462,16 +462,20 @@ Future<void> _v41MigratesAndKeepsItsData(Directory dir, File source) async {
   expect(ecd.title, 'Hole in the Wall');
   expect(ecd.form, DanceForm.ecd);
   // Head's ECD migration is opt-in: an English dance stored before it keeps
-  // its contra shape and moves, and reads as proper.
+  // its contra shape, and reads as proper. Its contra moves that an English
+  // twin maps fully are upgraded by the pass over the collection (ADR-010
+  // §4.6), each keeping the count it danced in contra, and the dance is
+  // stamped, since the upgrade is an edit that syncs.
   expect(ecd.formation.shape, FormationShape.dupleProper);
   expect(ecd.formation.improper, isFalse);
   expect(ecd.phraseStructure.raw, '4*8*3');
   expect(ecd.callingNotes, 'Waltz time, 3/4.');
   expect(ecd.composedOn, PartialDate(1695));
   expect(figuresOf(ecd).map(_moveAndParams), [
-    'pass_through {"where":"along"}',
-    'long_lines {"beats":8}',
+    'ecd_pass_through {"where":"along","beats":2}',
+    'ecd_forward_and_back {"beats":8,"goBack":true,"distance":"double"}',
   ]);
+  expect(ecd.updatedAt.isAfter(ecd.createdAt), isTrue);
   final square = (await repos.dances.getById('d-square'))!;
   expect(square.title, 'Grand Square Thing');
   expect(square.form, DanceForm.square);

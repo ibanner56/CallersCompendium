@@ -1044,7 +1044,11 @@ An English country dance can hold contra moves rather than English figures:
 for example, one whose **Type** you changed to English after its figures were
 written, or one saved by an older version of the app. Those still show
 correctly, but **Convert English dances** turns them into English figures, so
-they read in your English dialect and can be edited with English options. To
+they read in your English dialect and can be edited with English options. A
+contra move with an English twin that carries everything it says is turned
+into that twin by the app on its own (see
+[Type and press Enter](./authoring.md#type-and-press-enter)), so the screen
+lists the moves the app left. To
 start, open **Settings ▸ General** and, under **Import**, choose **Convert…**
 beside **Convert English dances**.
 

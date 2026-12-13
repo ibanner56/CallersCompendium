@@ -325,7 +325,8 @@ question 7), and that a figure a twin maps fully is upgraded to it silently
   maintainer confirmed that the upgrade covers them (§7, question 2).
 - **Sync.** Two devices may upgrade the same figure before they sync. Both
   write the same twin with the same values; how sync settles two such
-  edits is to be checked when this is implemented (§6).
+  edits is to be checked when this is implemented (§6). Step 5 checked it
+  against the specification (§9).
 - **Copying a figure into a taxonomy.** When contra gains a set modelled on
   `ecd_set`, the same version adds an `ecd_set` to contra `set` entry to an
   ECD-to-contra twin table. From that version on, `ecd_set` is shadowed in
@@ -550,16 +551,16 @@ one pull request per step, in this order. Each step updates this section.
    The warning (`other_form_figures`) counts, in contra and English
    dances, the figures of another form that are not labelled borrowings
    (`isLabelledBorrowing`): square calls, and shadowed figures, which
-   include those a twin maps fully. As before, it reports the form most
+   included those a twin maps fully until step 5. As before, it reports the
+   form most
    of them are from and how many are of that form. It names square calls
    as such, and
    otherwise says the dance's own form has a figure of its own for each;
    square dances keep the count and wording they had.
-   *Implementer's call:* a figure a twin maps fully (case 2 of §4.5) is
-   still counted. §4.5 has it upgraded silently, but until step 5 lands it
-   stays in the dance, and the warning names it rather than hiding it. This
-   is removable when step 5 lands; the rejected alternative left case 2
-   uncounted, so such figures would sit unmentioned and unlabelled.
+   *Implementer's call:* a figure a twin maps fully (case 2 of §4.5) was
+   still counted, since until the upgrade it stayed in the dance; the
+   rejected alternative left case 2 uncounted, so such figures would sit
+   unmentioned and unlabelled. Step 5 removed this once the upgrade landed.
 4. **Reading text** (§4.4): landed. `readBorrowedFigures`
    (`borrowed_figure_reading.dart`) holds the rule once. When the dance's own
    grammar leaves a line unrecognized (a custom line anywhere in its
@@ -627,11 +628,59 @@ one pull request per step, in this order. Each step updates this section.
    for all. *The maintainer decided* (13 December 2026) to add the square
    figure to the square taxonomy so it can be borrowed from there (#2950),
    and to defer this here for now.
-5. **The silent upgrade** (§4.6): not started. *The maintainer decided*
+5. **The silent upgrade** (§4.6): landed. `upgradeBorrowedTwins`
+   (`borrowed_twin_upgrade.dart`) rewrites each borrowed figure of a contra
+   or English dance that `FigureCounterparts.fullTwin` maps fully as the
+   twin, inside containers as at the top level, and leaves every other
+   figure, a square dance and the dance's form as they are; it re-reads no
+   words. It runs in three places. A save or an import upgrades as it
+   writes (`DanceRepository._upsert`, beside the taxonomy normalisation, so
+   every create and update, a restore included). A sync write keeps the
+   peer's bytes (`writeFromSync`), so after a pass that applied a dance the
+   app's sync runtime calls `DanceRepository.upgradeBorrowedTwinsInStore`,
+   which writes each dance it changes as an ordinary edit stamped with a new
+   `updatedAt`, like "Convert English dances", and writes none it does not
+   change (sync-spec §6.5, I2); the write schedules the pass that uploads
+   it. And `ensureMigrated` runs the same method over the collection when
+   the fingerprint of the shipped twin tables (`twinTablesFingerprint`, a
+   SHA-256 of a canonical rendering of every table's entries and mappings)
+   differs from the one stored at `__borrowed_twin_upgrade_fingerprint__`,
+   absent included, and stores it once the pass succeeds. The marker is
+   installation state (`deviceScoped`, left out of backups) and is listed
+   among the one-time repairs the migration preflight snapshots for. The
+   editor's warning no longer counts a figure a twin maps fully (case 2 of
+   §4.5), which step 3 counted until now. *The maintainer decided*
    (12 December 2026) that the pass over the collection is gated by a
    per-installation marker holding a fingerprint of the twin tables, and runs
    when the fingerprint changes. The rejected alternatives were a version
    number bumped by hand and a scan at every launch.
+   *Agent's call:* after a sync pass, the dances examined are those whose
+   derived `dance_figures` rows hold a move some twin table maps from into
+   the dance's own form, found by one indexed query; the same query chooses
+   the dances the pass over the collection decodes. The rejected
+   alternative carried the applied dances' ids across the sync worker's
+   isolate boundary, which reports only the kinds applied; it would widen
+   that message, and would miss a dance a failed pass applied before it
+   threw.
+   *Agent's call:* the pass over the collection runs last in
+   `ensureMigrated`, after the retained sync fields are promoted, since it
+   edits dances and a kept field must reach its record before any edit
+   does. The rejected alternative ran it beside the figure repairs.
+   *Agent's call:* the fingerprint covers the tables alone, with a version
+   of the upgrade itself to bump if its rule changes, not the taxonomies'
+   versions. A taxonomy change that lets a twin hold a value it refused
+   before upgrades the figure at its next save or sync rather than in a
+   pass. The rejected alternative fingerprinted the taxonomy versions too,
+   which would pass over the collection at every taxonomy release.
+   *Agent's call:* a figure the upgrade will change is not counted by the
+   editor's warning even before the dance is saved. The rejected
+   alternative counted it until saved, naming a figure that the save then
+   silently changes.
+   Two devices that upgrade one figure before they sync write the same
+   body with different stamps: under sync-spec §6.3 the higher `updatedAt`
+   wins a `changed`/`changed` pair, and an equal one is a tie only when the
+   bodies differ, so they converge (checked against the specification, not
+   by a two-device test).
 
 *The maintainer decided* (12 December 2026) to retire both conversions that
 predate English as a dance type, since an import can now say a collection is

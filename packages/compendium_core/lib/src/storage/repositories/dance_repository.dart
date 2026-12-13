@@ -902,7 +902,9 @@ class DanceRepository {
   ///
   /// Sync records already passed wire admission and must retain their exact
   /// serialized content; ordinary editor/import writes may normalize legacy
-  /// taxonomy IDs before persistence.
+  /// taxonomy IDs, and upgrade borrowed figures to their twins (ADR-010
+  /// §4.6), before persistence. A synced dance's borrowed figures are
+  /// upgraded afterwards, as a stamped edit ([upgradeBorrowedTwinsInStore]).
   Future<void> writeFromSync(
     Dance dance, {
     bool rebuildDerived = true,

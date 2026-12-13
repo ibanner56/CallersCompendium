@@ -40,7 +40,9 @@ void main() {
       final db = openTestDatabase();
       addTearDown(db.close);
       final repo = repoFor(db);
-      await repo.create(englishDance('b-english'));
+      // Written as sync writes it, keeping its contra circle: a save would
+      // upgrade the circle to its English twin (ADR-010 §4.6).
+      await repo.writeFromSync(englishDance('b-english'));
       await repo.create(englishDance('a-contra', form: DanceForm.contra));
       await repo.create(
         sampleDance(
