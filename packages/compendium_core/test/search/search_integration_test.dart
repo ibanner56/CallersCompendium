@@ -898,6 +898,217 @@ void main() {
       );
     });
 
+    group('a leaf naming an alias\'s pins reaches it (#2809)', () {
+      // A balance of everyone in a ring is indexed under the alias's id, as
+      // `stated` shows, so only the alias reaches it.
+      Future<void> seed() async {
+        await dances.create(
+          _dance(
+            id: 'ring',
+            title: 'Ring',
+            figures: [
+              Figure(move: 'balance_the_ring', params: const {'beats': 4}),
+            ],
+          ),
+        );
+        await dances.create(
+          _dance(
+            id: 'diamond',
+            title: 'Diamond',
+            figures: [
+              Figure(
+                move: 'balance',
+                params: const {
+                  'who': 'everyone',
+                  'formation': 'diamond',
+                  'beats': 4,
+                },
+              ),
+            ],
+          ),
+        );
+        await dances.create(
+          _dance(
+            id: 'stated',
+            title: 'Stated',
+            figures: [
+              Figure(
+                move: 'balance',
+                params: const {'who': 'everyone', 'formation': 'ring'},
+              ),
+            ],
+          ),
+        );
+      }
+
+      test('balance in a ring finds a stored balance the ring', () async {
+        await seed();
+        expect(
+          await dances.search(
+            FigureFilter.leaf('balance', params: const {'formation': 'ring'}),
+          ),
+          unorderedEquals(['ring', 'stated']),
+        );
+      });
+
+      test('with a pinned who the alias states', () async {
+        await seed();
+        expect(
+          await dances.search(
+            FigureFilter.leaf(
+              'balance',
+              params: const {'formation': 'ring', 'who': 'everyone'},
+            ),
+          ),
+          unorderedEquals(['ring', 'stated']),
+        );
+      });
+
+      test('not with a pin of another value', () async {
+        await seed();
+        expect(
+          await dances.search(
+            FigureFilter.leaf(
+              'balance',
+              params: const {'formation': 'ring', 'hand': 'right'},
+            ),
+          ),
+          isEmpty,
+        );
+        expect(
+          await dances.search(
+            FigureFilter.leaf(
+              'balance',
+              params: const {'formation': 'diamond'},
+            ),
+          ),
+          ['diamond'],
+        );
+      });
+
+      test('nor from a leaf naming none of its pins', () async {
+        await seed();
+        expect(await dances.search(FigureFilter.leaf('balance')), ['diamond']);
+        await dances.create(
+          _dance(
+            id: 'seesaw',
+            title: 'See saw',
+            figures: [
+              Figure(
+                move: 'do_si_do',
+                params: const {'who': 'partners', 'shoulder': 'left'},
+              ),
+            ],
+          ),
+        );
+        expect(
+          await dances.search(
+            FigureFilter.leaf('do_si_do', params: const {'who': 'partners'}),
+          ),
+          isEmpty,
+        );
+      });
+
+      test("nor an alias's row that states another value for a pin", () async {
+        await dances.create(
+          _dance(
+            id: 'melt',
+            title: 'Melt',
+            figures: [
+              Figure(move: 'meltdown_swing', params: const {'who': 'partners'}),
+            ],
+          ),
+        );
+        await dances.create(
+          _dance(
+            id: 'stated',
+            title: 'Stated',
+            figures: [
+              Figure(
+                move: 'meltdown_swing',
+                params: const {'who': 'partners', 'prefix': 'balance'},
+              ),
+            ],
+          ),
+        );
+        expect(
+          await dances.search(
+            FigureFilter.leaf('swing', params: const {'prefix': 'meltdown'}),
+          ),
+          ['melt'],
+        );
+      });
+
+      test('but not a single-pin listed alias, picked by its own id', () async {
+        await dances.create(_dance(id: 'b2', title: 'B2'));
+        expect(
+          await dances.search(
+            FigureFilter.leaf(
+              'forward_and_back',
+              params: const {'formation': 'longLines'},
+            ),
+          ),
+          isEmpty,
+        );
+      });
+
+      test('the same for see saw and swat the flea', () async {
+        await dances.create(
+          _dance(
+            id: 'seesaw',
+            title: 'See saw',
+            figures: [
+              Figure(
+                move: 'do_si_do',
+                params: const {'who': 'partners', 'shoulder': 'left'},
+              ),
+            ],
+          ),
+        );
+        await dances.create(
+          _dance(
+            id: 'flea',
+            title: 'Flea',
+            figures: [
+              Figure(
+                move: 'box_the_gnat',
+                params: const {'who': 'neighbors', 'hand': 'left'},
+              ),
+            ],
+          ),
+        );
+        expect(
+          await dances.search(
+            FigureFilter.leaf('do_si_do', params: const {'shoulder': 'left'}),
+          ),
+          ['seesaw'],
+        );
+        expect(
+          await dances.search(
+            FigureFilter.leaf(
+              'box_the_gnat',
+              params: const {'hand': 'left', 'who': 'neighbors'},
+            ),
+          ),
+          ['flea'],
+        );
+        expect(
+          await dances.search(
+            FigureFilter.leaf('box_the_gnat', params: const {'hand': 'right'}),
+          ),
+          isEmpty,
+        );
+      });
+
+      test('the alias by its own id is unchanged', () async {
+        await seed();
+        expect(
+          await dances.search(FigureFilter.leaf('balance_the_ring')),
+          unorderedEquals(['ring', 'stated']),
+        );
+      });
+    });
+
     test('FigureAnd constrains a single row', () async {
       await dances.create(_dance(id: 'a', title: 'A'));
       // swing is in A2, not B1: an AND on the same row must fail.
