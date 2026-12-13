@@ -5699,14 +5699,16 @@ void main() {
         );
         Future<DanceEditorController> open(
           String id,
-          List<Figure> figures,
-        ) async {
+          List<Figure> figures, {
+          String meter = '',
+        }) async {
           await repos.dances.create(
             Dance(
               id: id,
               title: 'English',
               form: DanceForm.ecd,
-              beatsPerBar: 12,
+              meter: meter,
+              beatsPerBar: meter.isEmpty ? 12 : null,
               figures: figures,
               createdAt: DateTime.utc(2026),
               updatedAt: DateTime.utc(2026),
@@ -5728,6 +5730,15 @@ void main() {
         }
 
         final kept = await open('kept', [hey]);
+        // The meter alone sets the bar too: 11/8 is counted in 11, and eight
+        // bars of it (88 beats) are more than a count holds.
+        final byMeter = await open('byMeter', [hey], meter: '11/8');
+        expect(
+          byMeter.warnings
+              .singleWhere((w) => w.code == 'other_form_figures')
+              .data,
+          containsPair('count', 1),
+        );
         expect(
           kept.warnings.singleWhere((w) => w.code == 'other_form_figures').data,
           containsPair('count', 1),

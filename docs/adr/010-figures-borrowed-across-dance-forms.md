@@ -313,7 +313,9 @@ question 7), and that a figure a twin maps fully is upgraded to it silently
   row, as "Convert English dances" does for one figure, though their rules
   for a figure that states no count now differ. In the upgrade such a
   figure keeps the length it danced: into an English dance, its home
-  move's usual count in bars, counted in the dance's meter, except a step
+  move's usual count in bars, counted in the dance's beats per bar
+  (`danceBeatsPerBar`: its Counted in, else its meter, else its phrases'),
+  except a step
   of an English sequence, which keeps stating none (see §9 step 5);
   "Convert English dances" keeps the count in beats. It runs when a dance
   is saved, imported or synced in, and once over the collection when a
