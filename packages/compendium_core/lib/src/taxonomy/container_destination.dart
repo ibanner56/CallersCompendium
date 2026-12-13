@@ -137,9 +137,12 @@ Map<String, Object?>? statedContainerDestination(Figure figure) {
 
 /// Moves the destination of a group being taken apart ([group], its params)
 /// onto the figure that takes its place ([target], its params), so ungrouping
-/// does not lose where the group ended (#2875 follow-up, the maintainer's
-/// ruling of 13 December 2026). Returns whether it moved; [group] is left as
-/// it is either way.
+/// does not lose where the group ended (#2875 follow-up). The maintainer
+/// agreed to the move on 13 December 2026, in answer to the pull request
+/// that added container destinations (#2933); the rule for which child takes
+/// it and when nothing moves is the implementer's call, rejected: dropping
+/// it with the group, as before, and moving it whatever the child states.
+/// Returns whether it moved; [group] is left as it is either way.
 ///
 /// The caller picks [target]: the last step of a `meanwhile` or `sequence`,
 /// the core (first child) of a `modifier`, as the ECD line reader puts it
@@ -161,6 +164,12 @@ bool moveContainerDestinationOnto({
   if (value is! String ||
       value == ParamVocab.unspecified ||
       !ecdDestinations.contains(value)) {
+    return false;
+  }
+  // A `placeOf` with no dancers or a `custom` with no words reads as no
+  // destination ([statedContainerDestination]), so there is nothing to move.
+  if ((value == 'placeOf' && !keepsEcdDestinationOf(group)) ||
+      (value == 'custom' && !keepsEcdDestinationText(group))) {
     return false;
   }
   final stated = target[containerDestinationParam];

@@ -404,6 +404,16 @@ void main() {
       });
     });
 
+    test("clears the target's leftover dancers and words", () {
+      final target = <String, Object?>{
+        'destination': ParamVocab.unspecified,
+        ecdDestinationOfParam: 'firstCorners',
+        ecdDestinationTextParam: 'left over',
+      };
+      expect(move({'destination': 'allImproper'}, target), isTrue);
+      expect(target, {'destination': 'allImproper'});
+    });
+
     test('onto a group that states none', () {
       final target = <String, Object?>{'beats': 8};
       expect(
@@ -433,7 +443,10 @@ void main() {
         isFalse,
       );
       expect(move({'destination': 'square'}, {}, targetMove: null), isFalse);
-      // No value, or one no build offers.
+      // A destination that reads as no words, no value, or one no build
+      // offers.
+      expect(move({'destination': 'custom'}, {}), isFalse);
+      expect(move({'destination': 'placeOf'}, {}), isFalse);
       expect(move({}, {}), isFalse);
       expect(move({'destination': 'nowhereYet'}, {}), isFalse);
     });

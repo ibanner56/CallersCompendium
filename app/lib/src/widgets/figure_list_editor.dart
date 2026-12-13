@@ -3881,6 +3881,9 @@ class _FigureDraftCardState extends State<_FigureDraftCard> {
         onCollapse(draft, remaining);
         return;
       }
+      // Where the group ended goes with the side left (#2875), before the
+      // group's params give way to the side's.
+      draft.moveDestinationOntoChild([remaining], widget.taxonomy);
       draft
         ..move = remaining.move
         ..note = remaining.note
