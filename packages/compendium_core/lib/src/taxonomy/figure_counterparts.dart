@@ -33,6 +33,7 @@ final class FigureTwin {
     this.declines = const {},
     this.keeps = const {},
     this.facesDancer = const {},
+    this.seeded = const {},
   });
 
   /// The twin's move ID, in the table's target form.
@@ -64,7 +65,16 @@ final class FigureTwin {
   /// facing, which the twin holds as an `endFacing` of [ecdEndFacingDancer]
   /// with that dancer in [ecdEndFacingWhomParam]: a contra courtesy turn's
   /// `endFacing` (`face N2`), which is a dancer where ECD's is a facing.
+  /// ECD's params, so only a table into ECD may use it ([FigureCounterparts]
+  /// checks).
   final Set<String> facesDancer;
+
+  /// Values of carried params that the source form's figure editor stores
+  /// whether or not the user chose them (its defaults, which a new figure
+  /// is seeded with, and which its display leaves unsaid), so they state
+  /// nothing the twin must hold: a contra courtesy turn's
+  /// `counterclockwise`. The twin leaves them unstated (R2).
+  final Map<String, Object> seeded;
 }
 
 /// The twins of one form's figures (the sources, by move ID) in another
@@ -247,14 +257,20 @@ const FigureTwinTable contraToEcdTwins = FigureTwinTable(
       ..._who,
       'beats',
     }),
-    // Contra's rotation defaults to counterclockwise; it is carried only
-    // when stored, so a contra courtesy turn that states none leaves the
-    // twin's unspecified, as an English source that names none would (R2).
-    // Its `endFacing` is a dancer ([FigureTwin.facesDancer]).
+    // Contra's rotation defaults to counterclockwise, which contra's editor
+    // seeds a new figure with and its display leaves unsaid, so a stored
+    // counterclockwise states nothing: the twin's stays unspecified, as an
+    // English source that names none would (R2). So do the `unspecified`
+    // sentinels the editor seeds. Its `endFacing` is a dancer
+    // ([FigureTwin.facesDancer]).
     'courtesy_turn': FigureTwin(
       'ecd_courtesy_turn',
       {..._who, 'whom', 'direction', 'endFacing', 'beats'},
       facesDancer: {'endFacing'},
+      seeded: {
+        'direction': 'counterclockwise',
+        'whom': ParamVocab.unspecified,
+      },
     ),
   },
 );
@@ -485,6 +501,11 @@ final class FigureCounterparts {
         );
       }
       for (final MapEntry(key: source, value: twin) in table.twins.entries) {
+        if (twin.facesDancer.isNotEmpty && table.to != DanceForm.ecd) {
+          throw ArgumentError(
+            'twin "${twin.id}" of "$source" maps a faced dancer outside ECD',
+          );
+        }
         if (!_defines(registry, table.from, source)) {
           throw ArgumentError(
             'twin source "$source" is no ${table.from.name} figure',
@@ -560,6 +581,7 @@ Figure? twinOf(
       return null;
     }
     if (unstated(key, value)) continue;
+    if (twin.seeded[key] == value) continue;
     if (twin.facesDancer.contains(key)) {
       if (value == ParamVocab.unspecified) continue;
       params['endFacing'] = ecdEndFacingDancer;

@@ -299,15 +299,15 @@ final RegExp _sideWord = RegExp(r'\b(?:left|right)\b', caseSensitive: false);
 ///
 /// A line that ends the whole group (`1s cast down as 2s lead up, ending
 /// improper`) gives the group its destination ([_withGroupDestination]).
-/// One whose courtesy turn ends a chain or a right and left through is not
-/// read ([_courtesyTurnEndsAnother]).
+/// One whose courtesy turn follows a chain or a right and left through is not
+/// read ([ecdCourtesyTurnRepeats]).
 Figure? recognizeEcdLine(String scrubbed, {int beats = 0, int? ringDancers}) {
   final read = _recognizeEcdLine(
     scrubbed,
     beats: beats,
     ringDancers: ringDancers,
   );
-  if (read == null || _courtesyTurnEndsAnother(read)) return null;
+  if (read == null || ecdCourtesyTurnRepeats([read])) return null;
   return _withGroupDestination(read);
 }
 
@@ -318,23 +318,44 @@ const Set<String> _endsInCourtesyTurn = {
   'ecd_right_left_through',
 };
 
-/// Whether [figure] holds a courtesy turn straight after a movement that
-/// ends in one ([_endsInCourtesyTurn]), at any depth: `right and left
-/// through, courtesy turn` names the through's own turn, not a second one,
-/// so read as two steps it would dance the turn twice (#2966). Such a line
-/// is kept as text, as contra's grammar keeps a chain that names its
-/// courtesy turn.
-bool _courtesyTurnEndsAnother(Figure figure) {
-  if (!figure.isContainer) return false;
-  final subs = figure.subFigures;
-  for (var i = 1; i < subs.length; i++) {
-    if (subs[i].move == 'ecd_courtesy_turn' &&
-        _endsInCourtesyTurn.contains(subs[i - 1].move)) {
+/// Whether [steps], figures danced one after another (a line's steps, or the
+/// rows typed entry makes of a line's `;` clauses), hold a courtesy turn
+/// straight after a movement that ends in one ([_endsInCourtesyTurn]), at
+/// any depth: `right and left through, courtesy turn` names the through's
+/// own turn, not a second one, so read as two steps it would dance the turn
+/// twice (#2966). Such a line is kept as text, as contra's grammar keeps a
+/// chain that names its courtesy turn.
+///
+/// Only steps danced in turn count: a step of a `sequence` and the next, the
+/// last step of a nested `sequence` and the step after it. The sides of a
+/// `meanwhile` are danced at once (`1s right and left through as 2s courtesy
+/// turn`), so each side is checked on its own and never against another.
+bool ecdCourtesyTurnRepeats(List<Figure> steps) {
+  for (var i = 1; i < steps.length; i++) {
+    if (_endsInCourtesyTurnStep(steps[i - 1]) &&
+        _startsWithCourtesyTurn(steps[i])) {
       return true;
     }
   }
-  return subs.any(_courtesyTurnEndsAnother);
+  for (final step in steps) {
+    if (step.move == sequenceMove) {
+      if (ecdCourtesyTurnRepeats(step.subFigures)) return true;
+    } else if (step.move == meanwhileMove) {
+      if (step.subFigures.any((side) => ecdCourtesyTurnRepeats([side]))) {
+        return true;
+      }
+    }
+  }
+  return false;
 }
+
+bool _endsInCourtesyTurnStep(Figure step) => step.move == sequenceMove
+    ? step.subFigures.isNotEmpty && _endsInCourtesyTurnStep(step.subFigures.last)
+    : _endsInCourtesyTurn.contains(step.move);
+
+bool _startsWithCourtesyTurn(Figure step) => step.move == sequenceMove
+    ? step.subFigures.isNotEmpty && _startsWithCourtesyTurn(step.subFigures.first)
+    : step.move == 'ecd_courtesy_turn';
 
 /// [read] with a group-wide destination ([groupWideDestinations]: everyone
 /// improper or proper, or a set shape) that its last step took moved onto
@@ -1272,20 +1293,24 @@ final List<_VerbPhrase> _verbPhrases = [
   _v('gyre', 'shoulder_round'),
   _v('swing', 'swing'),
   _v('box the gnat', 'box_the_gnat'),
-  // ECD v2 (#2964). `wheel around` alone waits on the maintainer (ADR-006
-  // §10): it may be this movement or a turn alone.
+  // ECD v2 (#2964). `wheel around` and `wheel round` are this movement
+  // too: the maintainer's ruling of 13 December 2026, recorded in #2964.
   _v('turn as a couple', 'turn_as_couples'),
   _v('turn as couples', 'turn_as_couples'),
   _v('wheel as a couple', 'turn_as_couples'),
   _v('wheel as couples', 'turn_as_couples'),
   _v('couples wheel', 'turn_as_couples'),
+  _v('wheel around', 'turn_as_couples'),
+  _v('wheel round', 'turn_as_couples'),
+  _v('couples wheel around', 'turn_as_couples'),
+  _v('couples wheel round', 'turn_as_couples'),
   // ECD v2 (#2965).
   _v('california twirl', 'california_twirl'),
   _v('cal twirl', 'california_twirl'),
   _v('california turn', 'california_twirl'),
   // ECD v2 (#2966). A courtesy turn that ends a right and left through or
   // a chain is that movement's, never a step of its own
-  // ([_courtesyTurnEndsAnother]).
+  // ([ecdCourtesyTurnRepeats]).
   _v('courtesy turn', 'courtesy_turn'),
   _v('swat the flea', 'swat_the_flea'),
   _v('gate', 'gate'),
@@ -1802,17 +1827,27 @@ final Map<String, _MoveRule> _rules = {
     'ecd_california_twirl',
     (b, c) => _params({'who': _whoOf(b), 'destination': _dest(b)}),
   ),
-  // `whom`, the dancer turned, is never read: no source names both a turner
-  // and a turnee (contra's `courtesy_turn`), so `1s courtesy turn 2s`, which
-  // names dancers on both sides, is not read.
-  'courtesy_turn': _MoveRule(
-    'ecd_courtesy_turn',
-    (b, c) => _params({
-      'who': _whoOf(b),
+  // Dancers named on both sides (`1s courtesy turn 2s`) are the pair and the
+  // dancer turned, `who` and `whom`, as the display words them; dancers on
+  // one side only are the pair (`partners courtesy turn`, `courtesy turn
+  // partner`).
+  'courtesy_turn': _MoveRule('ecd_courtesy_turn', (b, c) {
+    Object? who;
+    String? whom;
+    if (b.peek('who') != null && b.peek('object') != null) {
+      who = b.take<List<String>>('who');
+      whom = _single(b.take<List<String>>('object'));
+      if (whom == null) return null;
+    } else {
+      who = _whoOf(b);
+    }
+    return _params({
+      'who': who,
+      'whom': whom,
       'direction': b.take<String>('spin'),
       'destination': _dest(b),
-    }),
-  ),
+    });
+  }),
   'swat_the_flea': _MoveRule(
     'ecd_swat_the_flea',
     (b, c) => _params({

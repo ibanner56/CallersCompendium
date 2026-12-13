@@ -286,6 +286,10 @@ void main() {
         'wheel as a couple',
         'wheel as couples',
         'couples wheel',
+        // The maintainer, 13 December 2026 (#2964).
+        'wheel around',
+        'wheel round',
+        'couples wheel around',
       ]) {
         final f = _one(line);
         expect(f.move, 'ecd_turn_as_couples', reason: line);
@@ -314,10 +318,13 @@ void main() {
       ]);
     });
 
-    test('`wheel around` stays text until the maintainer rules on it', () {
-      // ADR-006 §10: whether it names a turn as a couple is open.
-      expect(_one('1s lead down, wheel around').isCustom, isTrue);
-      expect(_one('couples wheel around').isCustom, isTrue);
+    test('ADR-006 §8.1\'s `1s lead down, wheel around` reads', () {
+      final f = _one('1s lead down, wheel around');
+      expect(f.subFigures.map((s) => s.move), [
+        'ecd_lead',
+        'ecd_turn_as_couples',
+      ]);
+      expect(f.subFigures.last.params['who'], ['ones']);
     });
 
     test('California twirl reads under each of its names', () {
@@ -354,9 +361,13 @@ void main() {
       expect(facing.params[ecdEndFacingWhomParam], 'nextNeighbors');
     });
 
-    test('a courtesy turn naming dancers on both sides stays text', () {
-      // No source names a turner and a turnee (contra's `courtesy_turn`).
-      expect(_one('1s courtesy turn 2s').isCustom, isTrue);
+    test('dancers on both sides of a courtesy turn are who and whom', () {
+      final f = _one('1s courtesy turn 2s');
+      expect(f.move, 'ecd_courtesy_turn');
+      expect(f.params['who'], ['ones']);
+      expect(f.params['whom'], 'twos');
+      // `whom` is one selector.
+      expect(_one('1s courtesy turn 2s and 3s').isCustom, isTrue);
     });
 
     test('the courtesy turn that ends a chain or a right and left through is '
@@ -377,12 +388,31 @@ void main() {
         );
         expect(figures.single.isCustom, isTrue, reason: line);
       }
-      // Typed entry makes a row of each `;` clause, as contra's does; one
-      // imported row keeps the clauses together.
+      // Rows typed as `;` clauses are danced one after another too.
+      for (final line in [
+        'right and left through; courtesy turn',
+        'ladies chain; partners courtesy turn clockwise',
+      ]) {
+        expect(_typed(line).single.isCustom, isTrue, reason: line);
+        expect(parseEcdFigureLine(line)!.isCustom, isTrue, reason: line);
+      }
+      // A chain that ends a run of steps, then a courtesy turn.
       expect(
-        parseEcdFigureLine('right and left through; courtesy turn')!.isCustom,
+        parseEcdFigureLine('cross and ladies chain; courtesy turn')!.isCustom,
         isTrue,
       );
+      // The sides of a meanwhile are danced at once: nothing is danced twice.
+      final meanwhile = _one('1s right and left through as 2s courtesy turn');
+      expect(meanwhile.move, meanwhileMove);
+      expect(meanwhile.subFigures.map((s) => s.move), [
+        'ecd_right_left_through',
+        'ecd_courtesy_turn',
+      ]);
+      // A `;` row after a through that is not a courtesy turn is its own.
+      expect(_typed('right and left through; partners set').map((f) => f.move), [
+        'ecd_right_left_through',
+        'ecd_set',
+      ]);
       // A courtesy turn before a chain is a step of its own.
       final before = _one('partners courtesy turn, then ladies chain');
       expect(before.subFigures.map((s) => s.move), [

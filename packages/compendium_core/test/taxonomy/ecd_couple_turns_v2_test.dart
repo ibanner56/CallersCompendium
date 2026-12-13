@@ -110,6 +110,10 @@ void main() {
           'who': ['partners'],
           'direction': 'clockwise',
         }),
+        _f('ecd_courtesy_turn', {
+          'who': ['role1s'],
+          'whom': 'role2s',
+        }),
       ];
       for (final figure in figures) {
         final read = parseEcdFigureLine(_show(figure))!;
@@ -191,6 +195,52 @@ void main() {
       final twin = _upgraded(_f('courtesy_turn', {'who': 'partners'}))!;
       expect(twin.params.containsKey('direction'), isFalse);
       expect(_show(twin), 'partner courtesy turn');
+    });
+
+    test("a contra courtesy turn made in contra's figure editor states no "
+        'rotation in ECD', () {
+      // Contra's editor seeds its defaults, counterclockwise and the
+      // `unspecified` sentinels, which contra's display leaves unsaid.
+      final picked = Figure(
+        move: 'courtesy_turn',
+        params: contraTaxonomy.entryParams('courtesy_turn'),
+      );
+      expect(picked.params['direction'], 'counterclockwise');
+      final twin = _upgraded(picked)!;
+      expect(twin.params, {
+        'who': ['partners'],
+        'beats': 4,
+      });
+      expect(_show(twin), 'partner courtesy turn');
+      expect(ecdTwinOfContraMove(picked)?.params, twin.params);
+      // A clockwise one is the user's choice, and is carried.
+      expect(
+        _upgraded(
+          picked.copyWith(params: {...picked.params, 'direction': 'clockwise'}),
+        )!.params['direction'],
+        'clockwise',
+      );
+    });
+
+    test('only a table into ECD may map a faced dancer', () {
+      expect(
+        () => FigureCounterparts(
+          twinTables: const [
+            FigureTwinTable(
+              from: DanceForm.ecd,
+              to: DanceForm.contra,
+              twins: {
+                'ecd_courtesy_turn': FigureTwin(
+                  'courtesy_turn',
+                  {'endFacing'},
+                  facesDancer: {'endFacing'},
+                ),
+              },
+            ),
+          ],
+        ),
+        throwsArgumentError,
+      );
     });
 
     test("contra's dancer faced is ECD's facing a dancer", () {
