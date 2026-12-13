@@ -4755,21 +4755,34 @@ subject, so its display text reads back.
   ring with the size as a note, which would say a ring of the whole set.)*
   The balance's `who` stays
   `everyone`, as `[Groups of four] balance ring` reads as the whole set's
-  ring balance, though the bracketed group names a subset *(agent's call,
-  not yet put to the maintainer)*.
+  ring balance, though the bracketed group names a subset (the
+  maintainer's ruling, 2026-12-13); the group is its note.
 - `Balance the star` reads as `Balance star`, and `Balance the star while
   neighbors swing` is the `balance while` meanwhile, its balance `who:
   everyone` as on a line of its own (`Balance star while …` already read so).
   The other half must still read on its own, so `Balance the star while men
   cross` stays custom.
-- A bracketed group before a balance in a shape whose `(…)` codes are kept
-  as its note (`[Ones+W2] balance ring of three (PR)`, `[Groups of four]
-  balance wave of six (PR,NL)`) now joins that note ahead of the codes
-  (`Ones+W2; PR`; after the shape on a subset's balance), where the codes
-  had replaced it (`_balanceCustomShapeAnnotation`). Only a group before the
-  word `balance` is taken, and a role-set descriptor (`[Heads (ones+fours)]`)
-  is left out, as it is on every other move's line *(agent's call, not yet
-  put to the maintainer: ruling 2 asks for the group in a note)*.
+- A `[…]` group before a balance in a shape leads its note, in source
+  order, ahead of any `(…)` codes kept there (`[Ones+W2] balance ring of
+  three (PR)` is `Ones+W2; PR`), and after the shape on a subset's balance,
+  whose shape must head the note (`[Ones+W2] Partner balance diamond`
+  is `diamond; Ones+W2`). A role-set descriptor (`[Heads (ones+fours)]`) is
+  kept as the source writes it, though on every other move's line it is left
+  out (the maintainer's ruling, 2026-12-13). `_tcbBalanceShapeGroups` reads
+  the rest of the line without the groups, through every other TCB entry,
+  and claims the line only when that reading is a balance in a shape (a
+  `formation`, `balance_the_ring`, or a subset's shape note), so `[Ones+W2]
+  balance star (RH)`, which the hand reader used to claim without its group,
+  keeps it too, and `[Heads (ones+fours)] balance`, in no shape, reads as
+  before. Only a group before the word `balance` is taken. Three lines read
+  as before *(agent's call: no ruling covers them, and each would otherwise
+  lose a reading main gave)*: a group naming a dancer that fills a `who` the
+  rest of the line leaves open (`[Ones] balance ring`, `who: ones`); an
+  either-or line, whose first alternative must carry no note (`[Heads
+  (ones+fours)] balance ring // Balance star`); and a bare number (`[8]`),
+  dropped. A balance's note goes with it when a fold takes it in, as any
+  note does, so `[Heads (ones+fours)] balance ring` before a petronella
+  leaves the descriptor on the petronella.
 - A bracketed group before a ring balance (`[Groups of four] balance ring`)
   and `In long lines, balance` were already read (as `balance_the_ring` with
   the group as its note, and as a balance of everyone in long lines); the
