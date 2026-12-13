@@ -88,8 +88,10 @@ class SettingsSearchEntry {
 /// other way (a heading `Text`, a field's `labelText`, a button's label) is
 /// held only by the second check, so adding one is still a manual obligation.
 /// `settings_screen_test.dart` also chooses every result offered and checks
-/// that its row comes to rest on screen, which holds each label to its row's
-/// text and each [SettingsSearchEntry.groups] key to a group around it.
+/// that its row comes to rest on screen, which holds each label (or
+/// [SettingsSearchEntry.rowKey]) to its row and each
+/// [SettingsSearchEntry.groups] key to a group around it; and, with every
+/// group open, that each label without a row key names one row in its pane.
 ///
 /// A row a section shows only in some states carries a visibility predicate
 /// ([SettingsSearchEntry.visible]), so the result opens a section that really
