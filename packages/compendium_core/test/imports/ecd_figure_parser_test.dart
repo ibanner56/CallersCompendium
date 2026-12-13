@@ -2554,6 +2554,18 @@ void main() {
         reads('Ladies and head men set', 'ecd_set', {
           'who': ['role2s', 'headRole1s'],
         });
+        // A comma joins as `and` does.
+        reads('Head men, ladies cross', 'ecd_cross', {
+          'who': ['headRole1s', 'headRole2s'],
+        });
+        // A role already named is not named twice: the later one is all of
+        // them, as it read before the carry.
+        reads('Head men and men set', 'ecd_set', {
+          'who': ['headRole1s', 'role1s'],
+        });
+        reads('Head men and ladies and men set', 'ecd_set', {
+          'who': ['headRole1s', 'headRole2s', 'role1s'],
+        });
       });
 
       test('a singular `side` with nothing after it is still siding', () {

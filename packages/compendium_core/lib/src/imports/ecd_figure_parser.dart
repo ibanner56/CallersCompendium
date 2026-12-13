@@ -2971,16 +2971,19 @@ class _Reader {
       final next = dancerAt(pos + 1);
       if (next == null) break;
       // `partners and neighbors` is two sets; but `1s and turn` is a step.
-      out.add(_carriedHeadOrSide(out.last, next));
+      out.add(_carriedHeadOrSide(out, next));
       pos += 1 + next.$2;
     }
     return out;
   }
 
   /// [next] after `and` or a comma, with the head or side of the dancer
-  /// before it carried over when [next] is a bare role word: `head man and
-  /// lady` is the head men and the head ladies, not every lady.
-  static String _carriedHeadOrSide(String previous, (String, int) next) {
+  /// before it carried over when [next] is a bare role word of the other
+  /// role: `head man and lady` is the head men and the head ladies, not every
+  /// lady. A `the` before it stops the carry (`head man and the ladies`),
+  /// which is how the display writes a bare role there.
+  static String _carriedHeadOrSide(List<String> before, (String, int) next) {
+    final previous = before.last;
     if (next.$2 != 1) return next.$1;
     final role = switch (next.$1) {
       'role1s' => 'Role1s',
@@ -2989,6 +2992,9 @@ class _Reader {
     };
     if (role == null) return next.$1;
     for (final place in const ['head', 'side']) {
+      // `head men and men`, `head men and ladies and men`: a role already
+      // named is not named twice, so the later one is everyone's.
+      if (before.contains('$place$role')) return next.$1;
       if (previous == '${place}Role1s' || previous == '${place}Role2s') {
         return '$place$role';
       }
