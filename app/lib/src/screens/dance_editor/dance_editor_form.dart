@@ -1573,7 +1573,8 @@ class DanceEditorForm extends StatelessWidget {
     return ExpansionTile(
       key: const ValueKey('more-details-tile'),
       controller: moreDetailsController,
-      leading: Icon(Icons.tune, color: colorScheme.primary),
+      // Styled to match the setup panel ([_setupTile]): no leading icon and
+      // no filled background, just the outlined shape.
       title: Text(
         l10n.danceEditorMoreDetailsTitle,
         style: textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700),
@@ -1583,8 +1584,6 @@ class DanceEditorForm extends StatelessWidget {
           ? AnimationStyle.noAnimation
           : null,
       maintainState: true,
-      backgroundColor: colorScheme.surfaceContainerHighest,
-      collapsedBackgroundColor: colorScheme.surfaceContainerHighest,
       shape: sectionShape,
       collapsedShape: sectionShape,
       tilePadding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm),
