@@ -462,7 +462,13 @@ void main() {
         expect(wave.beats, 4);
         expect(figures[1].move, move);
         expect(figures[1].params['prefix'], isNull);
-        expect(figures[1].params.containsKey('balance'), isFalse);
+        // A petronella states it has no balance (contra v41: the flag
+        // defaults to true); the other moves leave it out.
+        if (move == 'petronella') {
+          expect(figures[1].params['balance'], isFalse);
+        } else {
+          expect(figures[1].params.containsKey('balance'), isFalse);
+        }
       });
     });
 

@@ -1428,7 +1428,16 @@ class FigureRenderer {
     );
     final isTakeOnly =
         def.id == 'give_and_take' && figure.params['give'] == false;
-    final sourceName = isTakeOnly ? 'take' : renderedName;
+    // A two-person petronella (contra v41) reads "ones doing a two-person
+    // petronella", so the word before the name goes with it.
+    final twoPerson =
+        def.id == 'petronella' &&
+        figure.params[petronellaTwoPersonParam] == true;
+    final sourceName = isTakeOnly
+        ? 'take'
+        : twoPerson
+        ? 'two-person $renderedName'
+        : renderedName;
     if (sourceName.isEmpty || !rendered.contains(sourceName)) {
       return _gerundiveRenderedFallback(figure.move, rendered);
     }
@@ -1439,6 +1448,8 @@ class FigureRenderer {
         sourceName,
         isTakeOnly
             ? 'taking'
+            : twoPerson
+            ? 'doing a $sourceName'
             // A mirror figure (taxonomy v41, #2829): the fixed gerunds below
             // replace the whole name and would drop the word "mirror", and a
             // dialect name's first word is now "mirror" itself.
@@ -4754,6 +4765,37 @@ class FigureRenderer {
         'turn': turn,
         'places': places,
       }, '{move} {turn} {places}');
+    },
+    // petronella (contra v41): each of the params it took from the ECD
+    // petronella shows only while it differs from its default, so a
+    // petronella stored before v41 reads "petronella" as it always has:
+    // "ones two-person petronella 2 places to the left". `everyone` is the
+    // whole ring, which the bare move already says. The balance stays the
+    // leading "balance &" ([_balancePlacement]).
+    'petronella': (r, def, params, dialect, verbose, decimals) {
+      final whoRaw = params['who'];
+      final who = whoRaw == 'everyone'
+          ? ''
+          : r._subjectToken(whoRaw, dialect, omitUnspecified: true);
+      final move = r._renderMoveName(def.id, def.displayName, params, dialect);
+      final placesRaw = params['places'];
+      final directionRaw = params['direction'];
+      return _displayTemplate({
+        'who': who,
+        'twoPerson': params[petronellaTwoPersonParam] == true
+            ? 'two-person'
+            : '',
+        'move': move,
+        'places': placesRaw is int && placesRaw > 1
+            ? _formatPlaces(placesRaw)
+            : '',
+        'direction':
+            directionRaw is String &&
+                directionRaw != 'right' &&
+                !_isUnspecified(directionRaw)
+            ? 'to the $directionRaw'
+            : '',
+      }, '{who} {twoPerson} {move} {places} {direction}');
     },
     // pass_through (ContraDB `passThroughWords`): renders the shoulder ONLY when
     // it is not the default 'right' (right shoulders are implicit), and silences
