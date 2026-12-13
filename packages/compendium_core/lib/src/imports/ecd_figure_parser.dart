@@ -3439,10 +3439,11 @@ class _Reader {
     return true;
   }
 
-  /// `, role1s by the right, role2s by the left` after a shoulder round:
-  /// each role by its own shoulder, the two opposite (ECD v2, #2829). A
-  /// mirror shoulder round whose roles' sides are its note, in the
-  /// `roleSides` slot, worded as the line words them. Each clause names one
+  /// `, role1s by the right, role2s by the left` after a shoulder move
+  /// ([_roleSidesRules]: shoulder round, siding, back to back): each role by
+  /// its own shoulder, the two opposite (ECD v2, #2829). A mirror of that
+  /// move whose roles' sides are its note, in the `roleSides` slot, worded
+  /// as the line words them. Each clause names one
   /// role (`role1s`, or one couple's, `M1`), and the two clauses the two
   /// roles; anything else (`partners by the right, neighbors by the left`,
   /// the same side twice) reads nothing.
