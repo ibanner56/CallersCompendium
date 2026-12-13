@@ -81,7 +81,23 @@ const _downTheHallEnders = [
   // v10: TCB writes the bend-the-line as a separate following line; the
   // CallersBox cross-line merge folds it into a preceding hall as this ender.
   'bendTheLine',
+  // v41 (#2911): the line turns to face someone (`hallFaceWhomParam` says
+  // whom). TCB writes it as a counted line of its own, `(2) Face neighbor`,
+  // which the CallersBox cross-line merge folds in as this ender. Like
+  // `bendTheLine`, ContraDB has no such ender.
+  hallEnderFace,
 ];
+
+// v41 (#2911): whom a hall walk's `face` ender turns to face. A dancer, as in
+// `courtesy_turn.endFacing`, so the full dancer domain plus the sentinel; the
+// importer only ever fills what a line states. Named `faceWhom` rather than
+// `endFacing` because `swing.endFacing` holds a cardinal, and the hall already
+// has a `facing` (the way the line faces while it walks).
+const _hallFaceWhom = ParamSpec(
+  ParamKind.dancerSet,
+  defaultValue: ParamVocab.unspecified,
+  choices: _dancerOrUnspecified,
+);
 
 // hey's second pass may be any pair OR left unspecified (ContraDB
 // chooser_pairz_or_unspecified). Built from the pair-level dancer sets so a
@@ -1461,6 +1477,7 @@ final Taxonomy contraTaxonomy = Taxonomy(
           defaultValue: 'turnCouple',
           choices: _downTheHallEnders,
         ),
+        hallFaceWhomParam: _hallFaceWhom,
         'facing': ParamSpec(
           ParamKind.choice,
           defaultValue: 'forward',
@@ -1487,6 +1504,7 @@ final Taxonomy contraTaxonomy = Taxonomy(
           defaultValue: 'circle',
           choices: _downTheHallEnders,
         ),
+        hallFaceWhomParam: _hallFaceWhom,
         'facing': ParamSpec(
           ParamKind.choice,
           defaultValue: 'forward',

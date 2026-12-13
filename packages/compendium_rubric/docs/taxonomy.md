@@ -753,7 +753,7 @@ To be defined later with worked examples.
 | Figure | Why held |
 |---|---|
 | `orbit` — couple `who` (**meanwhile**) | The move itself is **implemented** (see `orbit`); this row holds only the **couple-`who` (`ones`/`twos`) semantics**. A true 180° orbit carries a couple onto the *other* couple's cells, so it resolves only in combination with the centre figure — the **meanwhile** mechanism. *(Replaces the former `allemande_orbit` row: that fused move was **retired at Compendium v19** and its figures migrated to `meanwhile[allemande, orbit]`, so the name no longer exists in the taxonomy.)* The prior verifier also lists `^ones orbit` in its unsupported-patterns table. Revisit with the meanwhile conversation. (`meanwhile` itself is now built — see "Containers" above — but runs each part as it already runs, so this row still stands.) |
-| hall `ender` values — `cozy`, `cloverleaf`, `threadNeedle`, `rightHandHigh` | `down_the_hall` / `up_the_hall` are **implemented** (see their entries); this row holds only these four `ender` values, which raise `UnsupportedParam`. No verifier basis for any: there is **no handler at all** for `cozy`, `threadNeedle`, or `slidingDoors`; `TryCloverleaf` (FigureSimulator.cs:1224) is a **different, standalone** figure (an h4 ring rotation) and "cloverleaf turn single" sits in the unsupported-patterns list (:800); `TryRightHandHigh` (:4229) needs a named pivot dancer parsed from free text, and the structured ender carries no dancer param, so it is degenerate. Each needs a worked example. |
+| hall `ender` values — `cozy`, `cloverleaf`, `threadNeedle`, `rightHandHigh`, `face` | `down_the_hall` / `up_the_hall` are **implemented** (see their entries); this row holds only these five `ender` values, which raise `UnsupportedParam`. `face` (CallersCompendium taxonomy v41, #2911: the line turns to face someone, named by the figure's `faceWhom`, which this package does not read) is held because each dancer's turn depends on where the dancer they face stands, and an unstated `faceWhom` names no one *(agent's call)*. No verifier basis for any: there is **no handler at all** for `cozy`, `threadNeedle`, or `slidingDoors`; `TryCloverleaf` (FigureSimulator.cs:1224) is a **different, standalone** figure (an h4 ring rotation) and "cloverleaf turn single" sits in the unsupported-patterns list (:800); `TryRightHandHigh` (:4229) needs a named pivot dancer parsed from free text, and the structured ender carries no dancer param, so it is degenerate. Each needs a worked example. |
 | hall `moving` values — `center`, `outsides`, for the **whole hands four** | Held with the above. They move only part of the line, leaving a shape that is **not a line of four**, so §8.1 does not cover the result. Revisit with a worked example. A hall figure **led by part of the set** (`who: ones` and the like) takes these values and is built; see `down_the_hall`, "Led by part of the set". |
 
 ---
@@ -3189,8 +3189,8 @@ To be defined later with worked examples.
   - **`circle` ≡ `bendTheLine`.** As an *ender*, "circle" means only that the line closes into a
     ring; any actual circling is a separate `circle` figure line, which is why the ender carries
     no `places` or direction. **May be merged with `bendTheLine` in a later taxonomy version.**
-  - **deferred enders (4):** `cozy`, `cloverleaf`, `threadNeedle`, `rightHandHigh` →
-    `UnsupportedParam`. See the Held table.
+  - **deferred enders (5):** `cozy`, `cloverleaf`, `threadNeedle`, `rightHandHigh`, `face`
+    (CallersCompendium v41, #2911) → `UnsupportedParam`. See the Held table.
 - **`facing` — sets the ending facing:**
   | value | ending facing | note |
   |---|---|---|
@@ -3224,7 +3224,8 @@ To be defined later with worked examples.
 - **sources:** CallersCompendium taxonomy `down_the_hall` MoveDef (`who` everyone, `moving` all,
   `facing` forward, `ender` **turnCouple**, beats 8; `_downTheHallEnders` shared with
   `up_the_hall`, `bendTheLine` added at v10 when the CallersBox cross-line merge began folding a
-  following bend-the-line into the preceding hall). ContraDanceVerifier `TryLineOfFour`
+  following bend-the-line into the preceding hall, and `face` at v41 when it began folding a
+  following counted facing line, #2911). ContraDanceVerifier `TryLineOfFour`
   (FigureSimulator.cs:2939 — transient `("line", order, direction)` state),
   `TryBendTheLine` (:2995 — "going UP: ends above (row 0), inners below (row 1)"; our derivation
   matches independently), `TryTurnAsCouples` (:3030 — `[a,b,c,d]→[b,a,d,c]`),

@@ -47,6 +47,10 @@ void seedChainHand(String moveId, Map<String, Object?> params) {
 ///   `custom` formation states words: blanking it, or changing the formation
 ///   to a named one, removes the key ([forwardAndBackFormationTextParam]).
 ///   A balance's custom shape (#2809) uses the same keys and the same rule.
+/// - **a hall walk's `faceWhom`** (v41, #2911) is stored only while it names
+///   dancers and the `ender` is `face`: clearing it removes the key, setting
+///   it beside another ender stores nothing, and changing the ender to
+///   anything but `face` removes it ([hallFaceWhomParam]).
 /// - **a mirror figure's `center`** (v41, #2829) is stored only while it
 ///   names a pair and the figure is mirrored: clearing it removes the key,
 ///   setting it on a figure that is not mirrored stores nothing, and
@@ -166,6 +170,21 @@ String applyParamChange(
     // A figure that stops being mirrored has no pair splitting the other.
     if (key == mirrorSideParams[mirrorMove] && value != mirrorSide) {
       params.remove(mirrorCenterParam);
+    }
+  }
+  if (hallMoveIds.contains(mirrorMove ?? move)) {
+    if (key == hallFaceWhomParam &&
+        (value == null ||
+            value == ParamVocab.unspecified ||
+            params['ender'] != hallEnderFace)) {
+      // Stored only while it names dancers and the ender is `face` (see
+      // [hallFaceWhomParam]); no beats rule.
+      params.remove(key);
+      return move;
+    }
+    // A hall walk that stops ending with a facing faces no one.
+    if (key == 'ender' && value != hallEnderFace) {
+      params.remove(hallFaceWhomParam);
     }
   }
   final setByFractionRule = applyFractionAmountChange(

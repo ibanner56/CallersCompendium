@@ -289,8 +289,9 @@ class Taxonomy {
   /// destination states it, a forward and back's `formationText` (v41)
   /// unless a `custom` formation states words, a balance's unstated shape
   /// (v41, [_dropUnstatedBalanceParams]), a mirror figure's `center`
-  /// (v41, #2829) unless it names a pair and the figure is mirrored, and a
-  /// contra corners' `fraction` (v41) unless it is half. None is an entry
+  /// (v41, #2829) unless it names a pair and the figure is mirrored, a hall
+  /// walk's `faceWhom` (v41, #2911) unless it names dancers and the ender is
+  /// `face`, and a contra corners' `fraction` (v41) unless it is half. None is an entry
   /// default, so a figure that states none stores no such key, and a peer on
   /// an older taxonomy (whose `validateFigure` rejects a param it does not
   /// know) only ever meets one on a figure that states it. Every path that fills a figure's params from
@@ -329,6 +330,11 @@ class Taxonomy {
             !isMirrored(resolvedId, params))) {
       params.remove(mirrorCenterParam);
     }
+    // Whom a hall walk faces only while its ender is `face` (v41, #2911).
+    if (hallMoveIds.contains(resolvedId) &&
+        params['ender'] != hallEnderFace) {
+      params.remove(hallFaceWhomParam);
+    }
   }
 
   /// [dropUnstatedParams] for a balance (contra v41, ECD v2; #2809): its
@@ -360,8 +366,8 @@ class Taxonomy {
   /// Whether a figure of [moveId] never stores [param] as [value], whatever
   /// else it states: the rules of [dropUnstatedParams] that read only the
   /// param's own value. A figure 8's `double` is stored only while true, a
-  /// Rory O'More's `twoPlaces`, a star promenade's `center` and `centerHand`
-  /// and a roll away's `where` only while stated,
+  /// Rory O'More's `twoPlaces`, a star promenade's `center` and `centerHand`,
+  /// a roll away's `where` and a hall walk's `faceWhom` only while stated,
   /// and a contra corners' `fraction` (v41) only while half. Search judges a
   /// value by this (the Advanced panel offers none it is true of, and the
   /// saved-search resolver reports one), because a leaf for such a value
@@ -372,7 +378,8 @@ class Taxonomy {
   /// `destinationText` kept only beside a `placeOf` or `custom` destination,
   /// an ECD figure eight's `crosses` and `casts` kept only on a double one, a
   /// `formationText` kept only beside a `custom` formation, a balance's shape,
-  /// and a mirror figure's `center` kept only while it is mirrored. A value of
+  /// a mirror figure's `center` kept only while it is mirrored, and a hall
+  /// walk's `faceWhom` kept only beside a `face` ender (#2911). A value of
   /// one of those is stored on a figure that states its sibling, so judging
   /// it alone would hide a filter that matches.
   bool neverStoresParamValue(String moveId, String param, Object? value) =>
@@ -381,7 +388,9 @@ class Taxonomy {
         ('rory_o_more', roryTwoPlacesParam) ||
         ('roll_away', 'where') ||
         ('star_promenade', 'center') ||
-        ('star_promenade', 'centerHand') => value == ParamVocab.unspecified,
+        ('star_promenade', 'centerHand') ||
+        ('down_the_hall', hallFaceWhomParam) ||
+        ('up_the_hall', hallFaceWhomParam) => value == ParamVocab.unspecified,
         ('contra_corners', contraCornersFractionParam) => value != 'half',
         _ => false,
       };

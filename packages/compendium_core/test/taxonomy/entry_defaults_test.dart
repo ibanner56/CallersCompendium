@@ -61,6 +61,8 @@ void main() {
       // A mirror figure's center, stored only while stated (v41, #2829);
       // other moves' own `center` params are seeded as ever.
       if (mirrorSideParams.containsKey(id)) expected.remove(mirrorCenterParam);
+      // Whom a hall walk faces, stored only beside a `face` ender (v41, #2911).
+      if (hallMoveIds.contains(id)) expected.remove(hallFaceWhomParam);
       expect(
         entry,
         expected,
