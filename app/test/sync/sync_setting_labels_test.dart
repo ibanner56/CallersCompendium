@@ -196,8 +196,8 @@ void main() {
       expect(syncSettingValueText(l10n, 'mostUsed', key: 'theme'), 'mostUsed');
     });
 
-    test('names the navigation bar settings and its sizes as Settings '
-        'does, not the stored names', () {
+    test('names the navigation bar and dance page settings, and the bar\'s '
+        'sizes, as Settings does, not the stored names', () {
       expect(
         syncSettingLabel(l10n, 'horizontal_top_nav'),
         l10n.settingsAppearanceHorizontalNavTitle,
@@ -205,6 +205,10 @@ void main() {
       expect(
         syncSettingLabel(l10n, 'horizontal_top_nav_size'),
         l10n.settingsAppearanceTopNavSizeTitle,
+      );
+      expect(
+        syncSettingLabel(l10n, 'dance_details_side_panel'),
+        l10n.settingsAppearanceDanceSidePanelTitle,
       );
       for (final (stored, label) in [
         ('compact', l10n.settingsAppearanceTopNavSizeCompact),

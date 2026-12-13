@@ -133,6 +133,7 @@ String? syncSettingLabel(AppLocalizations l10n, String key) => switch (key) {
   'set_list_color_coding' => l10n.settingsAppearanceSetListColorTitle,
   'horizontal_top_nav' => l10n.settingsAppearanceHorizontalNavTitle,
   'horizontal_top_nav_size' => l10n.settingsAppearanceTopNavSizeTitle,
+  'dance_details_side_panel' => l10n.settingsAppearanceDanceSidePanelTitle,
   'shorthand_mappings' => l10n.settingsDefaultsFigureShorthandsTitle,
   'compound_shorthands' => l10n.shorthandsCompoundTitle,
   'user_figure_shorthands' => l10n.shorthandsUserFigureSyncLabel,

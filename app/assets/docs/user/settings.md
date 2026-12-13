@@ -496,8 +496,9 @@ navigation.
   list takes part of the window, that means a wider window than a dance opened
   on its own. Narrow windows and phones are unchanged.
 
-It is a choice about one screen, so it stays on this device and doesn't sync,
-but a backup keeps it.
+It syncs to your other devices with [Device Sync](./device-sync.md), so every
+device you use has the same choice; a window too narrow to split stays as it
+is.
 
 ### Easter eggs
 
