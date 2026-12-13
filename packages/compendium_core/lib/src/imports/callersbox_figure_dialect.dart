@@ -526,7 +526,8 @@ List<Figure> parseFigureLines(
 /// decides the who, the shoulder and the length case by case; the rules
 /// below for the other lines are the agent's calls:
 ///
-/// * The passes are plain codes (`(WL;N2R)`), at least two, alternating
+/// * The passes are plain codes (`(WL;N2R)`, any [tcbPassPerson] reads, so
+///   `O`, `ON` and `TB` too), at least two, alternating
 ///   between a centre pair (`W`, `M`, alternating) and a pair at the ends
 ///   (also alternating), with the shoulder alternating. `pass1`, `shoulder`, `pass2` and `where`
 ///   (and a `with hands` note) are what the hey reader makes of the first
@@ -570,7 +571,7 @@ List<Figure>? tcbBrokenHey(
   final passes = <(String, String)>[];
   for (final t in parts) {
     final pm = _brokenHeyPassRe.firstMatch(t);
-    if (pm == null || !tcbPassPeople.containsKey(pm[1]!.toLowerCase())) {
+    if (pm == null || tcbPassPerson(pm[1]!.toLowerCase()) == null) {
       return null;
     }
     passes.add((pm[1]!.toLowerCase(), pm[2]!.toLowerCase()));
@@ -629,7 +630,7 @@ List<Figure>? tcbBrokenHey(
   );
   if (turn == null ||
       !_brokenHeyTurns.contains(turn.move) ||
-      turn.params['who'] != tcbPassPeople[turner] ||
+      turn.params['who'] != tcbPassPerson(turner) ||
       !(turn.params.containsKey('hand') ||
           turn.params.containsKey('shoulder')) ||
       turn.note != null) {
@@ -640,7 +641,7 @@ List<Figure>? tcbBrokenHey(
       params: {
         ...hey.params,
         'length': length,
-        'meetTarget': tcbPassPeople[turner],
+        'meetTarget': tcbPassPerson(turner),
       },
     ),
     turn,
@@ -657,7 +658,7 @@ final RegExp _brokenHeyRe = RegExp(
 );
 
 final RegExp _brokenHeyPassRe = RegExp(
-  r'^([wmpns]\d?)([lr])$',
+  r'^(tb|on?|[wmpns]\d?)([lr])$',
   caseSensitive: false,
 );
 
@@ -7977,7 +7978,7 @@ Figure? tcbHoleInTheWall(
     who = subject;
   } else if (word != null) {
     if (code != null && code[0] != word[0]) return null;
-    who = code == null ? resolveDancerSetPhrase(word) : tcbPassPeople[code];
+    who = code == null ? resolveDancerSetPhrase(word) : tcbPassPerson(code);
   } else {
     who = null;
   }

@@ -2007,7 +2007,9 @@ left custom.
   left, travel: 1}` in 4. The maintainer said the pass list decides the
   who, the shoulder and the length case by case.
 - **The agent's calls:**
-  - The passes are plain codes alternating between the centre pair (`W`,
+  - The passes are plain codes (any code `tcbPassPerson` reads, so since
+    taxonomy v41 an `O`, `ON` or `TB` end pair too, #2907; a `TB` reads by
+    the dance's formation) alternating between the centre pair (`W`,
     `M`, alternating) and a pair at the ends (also alternating), with
     alternating shoulders, at least two of them. `pass1`, `shoulder`, `pass2`, `where` and a
     `with hands` note are what the hey reader makes of the first two.
@@ -2037,7 +2039,8 @@ left custom.
 Measured on the full-permission corpus against `main` at 8b8cf9e2c: 60
 dances change and 62 custom figures become a hey and a turn (custom figures
 fall from 10,373 to 10,311), with no beat total
-changed and no structured figure lost.
+changed and no structured figure lost. That measurement predates the `O`,
+`ON` and `TB` end pairs (#2907).
 
 ### 4. Generic JSON (6.6)
 - Our own canonical archive format (figures, programs, custom fields, provenance,

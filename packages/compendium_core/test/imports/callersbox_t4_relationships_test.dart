@@ -506,4 +506,43 @@ void main() {
       expect(star.map((f) => f.note), ['with N5', null]);
     });
   });
+
+  // The broken-hey reader (S10) came from `main` after this change was
+  // written; its end pairs read through `tcbPassPerson` like every other
+  // pass list. Not corpus wording: the survey quoted no broken hey with
+  // these ends.
+  group('a broken hey whose ends are these relationships', () {
+    for (final (code, ends) in const [
+      ('OR', 'oppositeNeighbors'),
+      ('ONR', 'oppositeNeighbors'),
+      ('N5R', 'fifthNeighbors'),
+    ]) {
+      test('$code ends', () {
+        final figures = _import(
+          'Broken hey 1/2 (WL;$code;men allemande left 1)',
+        );
+        expect(figures.map((f) => f.move), ['hey', 'allemande']);
+        expect(figures.first.params['pass2'], ends);
+        expect(figures.first.params['meetTarget'], 'role1s');
+        expect(figures.last.params['who'], 'role1s');
+      });
+    }
+
+    test('TB ends read by the dance\'s formation', () {
+      const line = 'Broken hey 1/2 (WL;TBR;men allemande left 1)';
+      for (final (shape, ends) in const [
+        (FormationShape.fourFaceFour, 'trailBuddies'),
+        (FormationShape.threeFaceThree, 'trailBuddies'),
+        (FormationShape.dupleImproper, 'shadows'),
+      ]) {
+        final figures = _import(line, formation: shape);
+        expect(figures.map((f) => f.move), [
+          'hey',
+          'allemande',
+        ], reason: '$shape');
+        expect(figures.first.params['pass2'], ends, reason: '$shape');
+      }
+      expect(_one(line).isCustom, isTrue, reason: 'no formation');
+    });
+  });
 }
