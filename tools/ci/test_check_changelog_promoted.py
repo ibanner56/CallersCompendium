@@ -346,6 +346,15 @@ def dance_link_end_to_end() -> None:
         check("another format's range ending at the same number does not count",
               other.returncode == 1, other.stderr)
 
+        notes("Links now open from version 2 to 3.")
+        bare = judge()
+        check("a range for bare 'links' does not count", bare.returncode == 1, bare.stderr)
+
+        notes("Related-dance links gain a marker; schema 2 → 3.")
+        hyphen = judge()
+        check("'dance links' inside a hyphenated word does not count",
+              hyphen.returncode == 1, hyphen.stderr)
+
         notes("Dance links move from version 2 to 3: older versions of the app can't open the new ones.")
         noted = judge()
         check("a dance link bump with its range passes", noted.returncode == 0, noted.stderr)

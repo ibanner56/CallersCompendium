@@ -294,11 +294,11 @@ and produces no Android artifact.
    - Do not add a build-number line: the tag deterministically supplies store
      build codes, and `app/pubspec.yaml` has no version suffix.
    - **Include a Data / Migrations section whenever `kCompendiumSchemaVersion`,
-     `contraTaxonomyVersion` or `danceLinkVersion` has moved, or a new one-time repair marker
-     (a `'__…_done__'` settings key in
+     `contraTaxonomyVersion` or `danceLinkVersion` has moved, or a new
+     one-time repair marker (a `'__…_done__'` settings key in
      `packages/compendium_core/lib/src/storage/database.dart`) has appeared,**
      since that section was last written.
-     Read both from source at tag time — they move while a release is being
+     Read all three from source at tag time — they move while a release is being
      prepared, so a value quoted from an earlier status report may already be
      stale. State old → new and what the migration does: these notes are where a
      user learns what is about to happen to their data.
@@ -311,12 +311,16 @@ and produces no Android artifact.
        | grep -o 'kCompendiumSchemaVersion = [0-9]*'
      git show <previous-tag>:packages/compendium_core/lib/src/taxonomy/contra_taxonomy.dart \
        | grep -o 'contraTaxonomyVersion = [0-9]*'
+     git show <previous-tag>:app/lib/src/export/dance_code.dart \
+       | grep -o 'danceLinkVersion = [0-9]*'
      ```
 
      A release that spans several bumps covers all of them in one range. The
-     gate checks both constants and requires a range for each that has moved,
-     so write `schema … 20 → 25` and `taxonomy … 23 → 27` as separate,
-     explicitly labelled ranges.
+     gate checks all three constants and requires a range for each that has
+     moved, so write `schema … 20 → 25`, `taxonomy … 23 → 27` and
+     `dance links … 2 → 3` as separate, explicitly labelled ranges. A dance
+     link range should also say that earlier versions of the app cannot open
+     the new links; the gate does not check that sentence.
 
      The taxonomy **constant** migrates nothing — nothing reads
      `contraTaxonomyVersion` at runtime — but the change it records usually

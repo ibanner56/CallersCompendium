@@ -36,9 +36,9 @@ step-by-step does not prevent on its own.
   `chore(release)` unless a maintainer explicitly overrides the convention,
   including when the preparation changes version literals, issue-template
   metadata, or generated changelogs.
-- **Re-derive the schema, taxonomy and dance link versions from source at tag time.** They
-  move while a release is being prepared, so a number quoted in a status report
-  an hour old may already be wrong. The Data/Migrations section is where users
+- **Re-derive the schema, taxonomy and dance link versions from source at tag
+  time.** They move while a release is being prepared, so a number quoted in a
+  status report an hour old may already be wrong. The Data/Migrations section is where users
   learn what is about to happen to their data; a stale range misinforms them.
 - **Derive the next tag from the existing tags.** Do not assume the increment.
 - **Issue forms cannot read a release tag dynamically.** Their build-version

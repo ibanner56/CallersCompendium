@@ -40,6 +40,9 @@ from compile_changelog_fragments import FragmentError, fragment_paths
 SCHEMA_CONSTANT = "kCompendiumSchemaVersion"
 TAXONOMY_CONSTANT = "contraTaxonomyVersion"
 DANCE_LINK_CONSTANT = "danceLinkVersion"
+# Not after a hyphen or a letter: ``\b`` alone would let "related-dance links
+# gain a marker; schema 2 -> 3" count as a dance link range.
+DANCE_LINK_KEYWORD = r"(?<![-\w])dance\s+links?"
 # A one-time repair's completion marker, by the naming convention every sweep
 # in `CompendiumRepositories.ensureMigrated` follows. A new one means the
 # release runs a pass over stored figures or text on upgrade, schema bump or
@@ -401,7 +404,9 @@ def _dance_link_errors(
         ]
     if previous == current:
         return []
-    if _migration_reaches(_section(changelog_text, core), current, r"dance\s+links?"):
+    if _migration_reaches(
+        _section(changelog_text, core), current, DANCE_LINK_KEYWORD
+    ):
         return []
     return [
         f"dance link version changed ({previous} -> {current}), but ## [{core}]'s "

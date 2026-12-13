@@ -48,11 +48,12 @@ explicitly mark N/A with a reason. "Gate" = must pass before tagging.
 - [ ] `kCompendiumSchemaVersion` matches the schema actually shipped; if it moved
  since the last tag, a migration + migration test exists for every step.
  (Never bump schema in a patch release; `check_changelog_promoted.py` refuses it.)
-- [ ] If `kCompendiumSchemaVersion` or `contraTaxonomyVersion` moved since the
- versioned CHANGELOG section was last compiled, that section has a **Data /
- Migrations** entry stating old → new and what the migration does. Each moved
- constant needs its own labelled range (`schema … 20 → 25`,
- `taxonomy … 23 → 27`); the gate checks them separately.
+- [ ] If `kCompendiumSchemaVersion`, `contraTaxonomyVersion` or
+ `danceLinkVersion` moved since the versioned CHANGELOG section was last
+ compiled, that section has a **Data / Migrations** entry stating old → new
+ and what the migration does. Each moved constant needs its own labelled range
+ (`schema … 20 → 25`, `taxonomy … 23 → 27`, `dance links … 2 → 3`); the gate
+ checks them separately.
 - [ ] Every pending `changelog.d/*.json` fragment validates, has the required
  app/core audience entries, and is included in the reviewed compiler diff.
 - [ ] The app notes describe the difference from the **last published tag**

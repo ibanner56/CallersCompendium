@@ -3626,8 +3626,8 @@ instead, which the gate cannot see, and `tools/ci/check_version_bump_policy.py`
 fails a second bump before a release (CONTRIBUTING.md, "Versioned formats").
 The release that ships a bump owes its notes a dance link range in Data /
 Migrations ("Dance links move from version 2 to 3: ..."), saying that earlier
-versions of the app cannot open the new links; `check_changelog_promoted.py`
-fails the release without it.
+versions of the app cannot open the new links. `check_changelog_promoted.py`
+fails the release without the range; it does not check the explanation.
 
 - v1 (#2378, first released in 0.11.0): `ccdance://1/`, then the share bundle
     compressed with raw DEFLATE and Base64url-encoded without padding. Still
