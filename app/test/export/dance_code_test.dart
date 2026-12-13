@@ -216,6 +216,23 @@ void main() {
       expect(contraTaxonomy.validateFigure(back), isEmpty);
     });
 
+    test('a square sweep a quarter reads back (square taxonomy v2)', () {
+      // A move the frozen dictionary has never seen costs its own bytes in
+      // the link and still reads back exactly.
+      final figure = Figure(
+        move: 'sq_sweep_a_quarter',
+        params: const {'who': 'heads', 'beats': 2},
+      );
+      final json = _bundle(figures: [figure]);
+      final read = decodeArchive(decodeDanceLink(encodeDanceLink(json)));
+      expect(read.errors, isEmpty);
+      final source = read.archive.dances.single.figuresSource;
+      final back = (source as DecodedFigures).figures.single;
+      expect(back.move, 'sq_sweep_a_quarter');
+      expect(back.params, figure.params);
+      expect(squareTaxonomy.validateFigure(back), isEmpty);
+    });
+
     test('keeps characters outside Latin-1 byte for byte', () {
       final json = _bundle(title: 'Æblegrød 薔薇の舞 🌹 café');
       expect(json, contains('薔薇の舞'));
