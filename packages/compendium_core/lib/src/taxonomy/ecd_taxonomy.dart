@@ -16,9 +16,10 @@ import 'taxonomy.dart';
 /// end facing built from selectors, with a `custom` fallback and a `face`
 /// step of its own (#2861), mirror figures (#2829): a `mirror` shoulder on
 /// shoulder round, siding and back to back, a `mirror` hand on hand and arm
-/// turns, and a turn single toward or away from the partner, and three
+/// turns, and a turn single toward or away from the partner, three
 /// movements contra already had, each twinned with contra's: turn as a
-/// couple (#2964), California twirl (#2965) and courtesy turn (#2966).
+/// couple (#2964), California twirl (#2965) and courtesy turn (#2966), and a
+/// shoulder round that names its shoulder once (#2945).
 const int ecdTaxonomyVersion = 2;
 
 /// `ecd_set.bothSides` (ECD taxonomy v2, #2850): whether a set goes to its
@@ -495,7 +496,7 @@ final Taxonomy ecdTaxonomy = Taxonomy(
         'beats': _beats(8),
       },
       renderTemplate:
-          '{who} [{shoulder} shoulder] {move} [{travel}] '
+          '{who} [{shoulder}] {move} [{travel}] '
           '[and face {endFacing}] [, {destination}]',
       // "gypsy" is a discouraged term (§7.2): recognised in typed and
       // imported text, flagged by the dialect's discouraged terms

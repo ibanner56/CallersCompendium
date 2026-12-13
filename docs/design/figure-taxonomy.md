@@ -4300,6 +4300,19 @@ bumps](#dance-links-and-taxonomy-bumps)).
     - **Older devices (ECD v1)** show a synced one as an unknown move, its
       bare ID, as for `ecd_spiral`; v2's one-time rebuild re-indexes it once
       the device updates.
+- v2, also (a shoulder round's shoulder, #2945): `ecd_shoulder_round`'s
+    template named the shoulder twice: "partners right shoulder shoulder
+    round" in canonical text, and the same doubled word in display ("partner
+    right shoulder shoulder round" with larks and robins). It now reads
+    `{who} [{shoulder}] {move}`, "partners right shoulder round". The maintainer
+    chose on 2026-12-13 to fix it with #2945's modifier wording.
+    - **Canonical text** changes for a shoulder round that states its
+      shoulder. ECD v2 has not shipped, so the v2 rebuild
+      (`ecdTaxonomyV2CanonicalRebuildDoneKey`) re-indexes it, and it needs no
+      marker of its own. The ECD line reader already read both wordings as
+      the same figure; a test now reads the new one back.
+    - **Older devices (ECD v1)** still show and index the doubled word. No
+      stored figure changes.
 
 ### Square taxonomy versions
 

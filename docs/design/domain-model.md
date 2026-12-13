@@ -144,7 +144,9 @@ decide what counts and override all four.
 - `modifier` container (#1198): `{move: "modifier", params: {beats: n,
   figures: [<core>, <modifier>, …]}}` — an ordered **composition** figure. The
   first child is the core action and each later child is a modifier rendered
-  gerundively; the container's shared `beats` is authoritative for section
+  gerundively (an English movement may instead read "with a mad robin" or
+  "turning right hands across", by its own wording: ADR-006 §5.6, #2945);
+  the container's shared `beats` is authoritative for section
   math. Its children use the same recursive codec and remain structurally
   distinct from the concurrent sides of `meanwhile`. The importers build one
   from an `A while B` line when `A` is a whole-set core (`long_lines`,
