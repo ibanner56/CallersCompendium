@@ -224,7 +224,9 @@ Queueing is the fallback, not the plan. Divide the work so it is not needed:
   `Figure` from a variable passed `--fast` and failed `fixtures` in CI (#1814).
 - The session that owns the change runs preflight once, on the final tree,
   after its subagents have finished. A subagent's pass on a subset is not
-  evidence for the merged result.
+  evidence for the merged result. A later sync with `main` that changes
+  nothing of yours is left to CI
+  ([merging.md](merging.md#sync-with-main-when-its-changes-touch-yours)).
 - Never run a whole-disk search (`find / …`) next to a gate run. One at 06:45 on
   2026-09-22 was reaped alongside two preflights.
 

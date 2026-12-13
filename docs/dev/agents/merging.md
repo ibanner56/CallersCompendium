@@ -148,12 +148,20 @@ still shows up next to your edit of its old path.
   generated file that describes what you changed. A shared file is easy to see
   in the two lists. A dependency has to be judged by reading `main`'s side.
 
-If anything touches: disable auto-merge if it is on, sync with `main`, run
-`python3 tools/preflight.py` on the synced tree, and clear the merge gates again
-on the new head (`check_pr_review_gates.py all`), including a Claude review of
-that head ([code-review.md](code-review.md#requesting-a-claude-review) says
-what to do when the push was not by a human). If nothing touches, merge without
-syncing.
+If anything touches: disable auto-merge if it is on, sync with `main`, and
+clear the merge gates again on the new head (`check_pr_review_gates.py all`),
+including a Claude review of that head
+([code-review.md](code-review.md#requesting-a-claude-review) says what to do
+when the push was not by a human). If nothing touches, merge without syncing.
+
+Do not run `python3 tools/preflight.py` again after a sync whose only change is
+the merge itself, provided the branch's own changes passed preflight before it.
+That includes resolving conflicts by keeping both sides and regenerating
+generated files. CI on the new head validates the merged tree (the maintainer's
+ruling of 2026-12-13, after one PR spent hours re-running preflight on syncs
+while `main` kept moving). A change of your own made while syncing is new work,
+and it gets preflight like any other: a rewritten conflict hunk, or a fix to
+something the merge made untrue.
 
 Either way, record what you checked in the PR (a comment, or the body when you
 write it last): the two lists, or a summary of them, and why nothing on
