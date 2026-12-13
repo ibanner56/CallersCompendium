@@ -40,6 +40,7 @@ void main() {
     String form = 'ecd',
     String title = 'Hey Day',
     String? peerId,
+    List<Object?>? rawFigures,
   }) => SyncMergeCandidate(
     blob: SyncRecordBlob(
       kind: SyncRecordKind.dance,
@@ -54,7 +55,7 @@ void main() {
         'formation': {'shape': 'duple_minor'},
         'progression': 'single',
         'phraseStructure': '',
-        'figures': [for (final f in figures) figureToJson(f)],
+        'figures': rawFigures ?? [for (final f in figures) figureToJson(f)],
         'hook': '',
         'callingNotes': '',
         'walkthrough': walkthrough,
@@ -175,5 +176,24 @@ void main() {
       decide(dance([circle], form: 'contra'), dance([twin(circle)])).action,
       SyncMergeAction.review,
     );
+  });
+
+  test('a figure list a save cannot read is compared as given, without '
+      'throwing', () {
+    // `{"move": ""}` fails in the Figure constructor (an ArgumentError, not
+    // a FormatException); a save treats such a list as unreadable and
+    // changes none of it, so neither copy is read as stored.
+    expect(() => figureFromJson(const {'move': ''}), throwsArgumentError);
+    final bad = <String, Object?>{'move': ''};
+    for (final (left, right) in [
+      (
+        dance(const [], rawFigures: [bad, figureToJson(circle)]),
+        dance(const [], rawFigures: [bad, figureToJson(twin(circle))]),
+      ),
+      (dance(const [], rawFigures: [bad]), dance([circle])),
+    ]) {
+      expect(decide(left, right).action, SyncMergeAction.review);
+      expect(decide(right, left).action, SyncMergeAction.review);
+    }
   });
 }

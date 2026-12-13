@@ -711,9 +711,10 @@ one pull request per step, in this order. Each step updates this section.
    (move IDs normalised, borrowed figures a twin maps fully upgraded), has
    every field the user is shown equal; it keeps a copy already stored
    that way, else the copy with the lowest content hash, which the upgrade
-   after the sync pass then rewrites one tick past its stamp, the same on
-   every device running that build (sync-spec §6.3, amended 13 December
-   2026). A build whose twin tables cannot see the two as one, an older
+   after the sync pass then rewrites one tick past its stamp where it still
+   holds a borrowed figure a twin maps fully (a copy differing only in a
+   legacy move ID waits for its next save), the same on every device
+   running that build (sync-spec §6.3, amended 13 December 2026). A build whose twin tables cannot see the two as one, an older
    build among them, still asks, as does a same-second human edit that
    differs in anything but such figures: it is an ordinary equal-stamp
    conflict.

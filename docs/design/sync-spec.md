@@ -3138,10 +3138,12 @@ republishes, which is an ordinary upload and needs no special path.
    (whose own user-visible body is that common one), or among all of them
    when none is; a version this build keeps for a newer one still stands
    aside as above (§6.7). Every device running the build makes the same
-   choice. A copy kept that is not yet stored that way is rewritten by the
-   borrowed-figure upgrade after the pass (ADR-010 §9 step 5), one stored
-   tick past its `updatedAt`, which every such device does alike, so they
-   agree again; an upgraded body is a fixed point of the upgrade, so the
+   choice. A copy kept that still holds a borrowed figure a twin maps fully
+   is rewritten by the borrowed-figure upgrade after the pass (ADR-010 §9
+   step 5), one stored tick past its `updatedAt`, which every such device
+   does alike, so they agree again; one that differs from the common body
+   only in a legacy move ID is not rewritten until its next save, and is
+   the same kept copy on every such device meanwhile. An upgraded body is a fixed point of the upgrade, so the
    rewrite does not repeat, and the settlement itself re-stamps nothing
    (I2). The case this exists for: the upgrade stamps one tick past the body
    it rewrote, so two devices whose builds have different twin tables, or a

@@ -978,9 +978,12 @@ class SyncMergeEngine {
     // A tie settled as one dance once stored ([asStoredVisible]) keeps, by
     // the same lowest-hash rule, a copy already stored that way when any is:
     // the upgraded body, which no upgrade rewrites again. When none is, the
-    // copy kept is not yet as stored, and the upgrade after the sync pass
-    // rewrites it one tick past its stamp — the same body and the same stamp
-    // on every device running this build, so they agree again.
+    // copy kept is not yet as stored: if it still holds a borrowed figure a
+    // twin maps fully, the upgrade after the sync pass rewrites it one tick
+    // past its stamp — the same body and the same stamp on every device
+    // running this build, so they agree again; if it differs only in a
+    // legacy move ID, it waits for its next save, the same kept copy on
+    // every such device meanwhile.
     final keptFrom = asStoredVisible == null
         ? hashes
         : {

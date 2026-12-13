@@ -107,9 +107,9 @@ Figure figureMoveIdsAsStored(Figure figure, Taxonomy taxonomy) =>
 /// ([figureMoveIdsAsStored]), then a borrowed figure a twin maps fully
 /// rewritten as that twin ([upgradeBorrowedTwinFigure]). An entry that
 /// changes is re-encoded ([figureToJson]); every other entry is returned
-/// exactly as given, as is an entry that does not decode as a figure (a save
-/// would not have read it either), and [figures] itself when nothing changes
-/// or it is not a list.
+/// exactly as given, and [figures] itself when nothing changes, when it is
+/// not a list, or when any entry does not decode as a figure: a save treats
+/// such a list as unreadable and changes none of it.
 ///
 /// [taxonomy] defaults to `shippedTaxonomies.anyForm`, the taxonomy the app
 /// gives `DanceRepository`; [counterparts] to the shipped twin tables. The
@@ -124,18 +124,27 @@ Object? danceFiguresJsonAsStored(
   if (figures is! List) return figures;
   final danceForm = form is String ? DanceForm.values.asNameMap()[form] : null;
   final moves = taxonomy ?? shippedTaxonomies.anyForm;
-  List<Object?>? next;
-  for (var i = 0; i < figures.length; i++) {
-    final raw = figures[i];
-    if (raw is! Map<String, Object?>) continue;
-    final Figure figure;
+  // A list a save cannot read whole is unreadable figures to it, and it
+  // changes none of them (`DanceRepository._figureSourceFor`, which catches
+  // the same two errors: a FormatException from the codec, an ArgumentError
+  // from the Figure constructor, e.g. an empty move). So such a list is
+  // compared exactly as given.
+  final decoded = <Figure>[];
+  for (final raw in figures) {
+    if (raw is! Map<String, Object?>) return figures;
     try {
-      figure = figureFromJson(raw);
+      decoded.add(figureFromJson(raw));
     } on FormatException {
-      // diagnostics: silent — compared as given; a save could not read it
-      // either.
-      continue;
+      // diagnostics: silent — compared as given; a save cannot read it either.
+      return figures;
+    } on ArgumentError {
+      // diagnostics: silent — compared as given; a save cannot read it either.
+      return figures;
     }
+  }
+  List<Object?>? next;
+  for (var i = 0; i < decoded.length; i++) {
+    final figure = decoded[i];
     final normalised = figureMoveIdsAsStored(figure, moves);
     final upgraded = danceForm == null
         ? null
