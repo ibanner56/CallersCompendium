@@ -4460,14 +4460,28 @@ ECD dance.
   A hand or a `where` (`up the set`) has no place to be held, so such a
   line stays custom.
 - **Mirror figures** (#2829, ECD taxonomy v2). `mirror` right before a
-  shoulder round (`mirror gypsy`, `partners mirror shoulder round`) is its
-  `shoulder: mirror`; no other movement reads the word, and a `mirror hey`
-  stays `ecd_mirror_hey`. A shoulder round followed by two clauses giving
-  the two roles opposite shoulders (`partners shoulder round, men by the
+  shoulder round (`mirror gypsy`, `partners mirror shoulder round`), a
+  siding or a back to back is its `shoulder: mirror`; before an arm turn
+  (`mirror arm`) or a hand turn (`mirror hand turn`, `mirror handy hand
+  turn`, or a bare `mirror turn`) it is its `hand: mirror`. A bare `turn`
+  with no hand and no mirror is still not read, and a `mirror two hand
+  turn` stays custom: two hands have no side to mirror. No other movement
+  reads the word (`mirror set` stays custom), and a `mirror hey` stays
+  `ecd_mirror_hey`. A mirror beside a stated side (`mirror arm right`)
+  stays custom. A shoulder round, siding or back to back followed by two
+  clauses giving the two roles opposite shoulders (`partners shoulder round, men by the
   right, women by the left`; `M1 by the right, W1 by the left`) is a mirror
   too, with the clauses' own words, after the scrub, as its note (`role1s by
   the right, role2s by the left`), so the import keeps which role took which
-  shoulder (the maintainer, 12 December 2026). A clause naming anything but
+  shoulder (the maintainer, 12 December 2026, for shoulder round; siding and
+  back to back follow it, the implementer's call). Not after a hand or arm
+  turn (`partners turn, men by the right, women by the left` stays custom):
+  their mirror is two pairs by opposite hands, which one pair's hands do
+  not say. A siding's style may stand between (`mirror swirly siding`), and
+  a turn's end facing after it (`neighbors mirror turn and face up`). A
+  lead-in after the movement
+  (`neighbors mirror turn, 1s in and down to begin`) keeps the line custom,
+  as it does without the mirror. A clause naming anything but
   one role (`partners by the right, neighbors by the left`), the same role
   twice, or the same shoulder twice is not read. A turn single `toward` or
   `towards` partner (`your` or `their` partner), or `away from` one, is its
