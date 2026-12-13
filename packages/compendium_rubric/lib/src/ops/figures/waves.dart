@@ -343,11 +343,23 @@ final class FormShortWaves extends Operation {
   @override
   OpError? checkPreconditions(Formation formation) {
     if (dir != Direction.across) {
+      final why = switch (dir) {
+        Direction.rightDiagonal || Direction.leftDiagonal =>
+          'builds the wave across hands-four boundaries, which has no worked '
+              'example on record',
+        Direction.along =>
+          'would be a wave along the set, which is a long wave '
+              '(form_long_waves), not a short one',
+        Direction.towardSet ||
+        Direction.awayFromSet ||
+        Direction.up ||
+        Direction.down => 'names a direction of travel, not an axis for a wave',
+        // Unreachable: across is the one direction this figure builds.
+        Direction.across => 'is supported',
+      };
       return OpError(
         ErrorKind.unsupportedParam,
-        'form_short_waves supports dir:across only; ${dir.key} builds the wave '
-        'on a diagonal, which reaches across hands four and has no worked '
-        'example on record',
+        'form_short_waves supports dir:across only; dir:${dir.key} $why',
       );
     }
     final bands = _corneredBands(formation);

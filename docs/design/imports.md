@@ -2099,6 +2099,43 @@ instead.
   as that figure's note. No beat totals change and no structured figure is
   lost.
 
+### Caller's Box two heys for three at once (survey family T6, row 8)
+
+The Caller's Box writes two heys for three danced at the same time, one
+by each dancer of a couple. `tcbTwoHeysForThree` reads such a line as a
+meanwhile of two `hey_for_three`s. It runs in `parseFigureLines` (import and
+typed entry) and in Re-check unrecognized figures, only on a line otherwise
+left custom.
+
+- **The maintainer's readings** (2026-12-12):
+  - `Hey for three across (ones pass NL to begin) [M1+threes, W1+twos]` is
+    "a hey for three with who=firstLark and whom=thirdRobin alongside a hey
+    for three with who=firstRobin and whom=secondLark". With `SRNL`/`SRNR`
+    the `whom` is the same role as the `who`.
+  - `Hey for three along (ones and twos pass right to begin)` is "[first
+    lark + second robin] and [first robin + second lark]".
+  - `L`/`R` is the shoulder of both heys, and each hey takes the line's
+    full count, which the meanwhile carries.
+  - `where` is the standard hey's (taxonomy v41, `figure-taxonomy.md`):
+    along or across, as the line says.
+- **The agent's calls:**
+  - The two couples of an along line must differ.
+  - `where` is stored only when it is along: `across` is its default, so a
+    bracket line's heys hold no param a v40 build does not know.
+  - A bracket names the passing couple's role1 and role2, in either order,
+    and pairs them with two other couples that differ from each other. The
+    bracket may come before the line or after it, but there must be only
+    one.
+  - `hey_for_three` has no length, so a fraction (`Hey for three 1/2 …`,
+    `1 & 1/6 … (finish 213)`) keeps the line custom. So does anything else
+    on the line, and an along line written with dancers rather than couples
+    (`(M1+W2, W1+M3 pass right to begin)`).
+- **Measured** on the full-permission corpus against `main` at e823e5d78
+  (which has the glossed-heading reading above): 29 dances change, and 31
+  custom figures become meanwhiles (custom figures fall from 10,168 to
+  10,137). No beat totals change and no
+  structured figure is lost.
+
 ### A hall walk's closing facing (#2911)
 
 The Caller's Box writes a line that turns to face someone at the end of a
@@ -4405,6 +4442,23 @@ ECD dance.
   and a spiral, danced by the set, never takes an earlier step's subject.
   A hand or a `where` (`up the set`) has no place to be held, so such a
   line stays custom.
+- **Mirror figures** (#2829, ECD taxonomy v2). `mirror` right before a
+  shoulder round (`mirror gypsy`, `partners mirror shoulder round`) is its
+  `shoulder: mirror`; no other movement reads the word, and a `mirror hey`
+  stays `ecd_mirror_hey`. A shoulder round followed by two clauses giving
+  the two roles opposite shoulders (`partners shoulder round, men by the
+  right, women by the left`; `M1 by the right, W1 by the left`) is a mirror
+  too, with the clauses' own words, after the scrub, as its note (`role1s by
+  the right, role2s by the left`), so the import keeps which role took which
+  shoulder (the maintainer, 12 December 2026). A clause naming anything but
+  one role (`partners by the right, neighbors by the left`), the same role
+  twice, or the same shoulder twice is not read. A turn single `toward` or
+  `towards` partner (`your` or `their` partner), or `away from` one, is its
+  `shoulder: towardPartner` or `awayFromPartner`; so is `toward` or `away
+  from` `each other` or `one another`, but only when the subject is partners,
+  one couple, or unstated (`neighbors turn single toward each other` stays
+  custom). With a side or `cloverleaf` as well, or toward anyone but a
+  partner, the line stays custom.
 - **Rings.** A circle's or star's fraction ("half way") is a number of places
   from the size of the ring (§7.3): a size the line states (`circle six left
   half way`), the couples the subject names, or the dance's formation
