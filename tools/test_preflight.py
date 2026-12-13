@@ -347,7 +347,7 @@ def test_every_test_run_names_its_failing_tests() -> None:
     `failing_tests.py`, by a path that reaches the script from where the step
     runs it: a wrong `../` fails the step, not the guard."""
     script = (ROOT / "tools" / "ci" / "failing_tests.py").resolve()
-    wrapped = 0
+    wrapped: set[str] = set()
     for step in preflight.STEPS:
         runs = [(step.cwd, command) for command in step.commands]
         if step.suite:
@@ -364,11 +364,13 @@ def test_every_test_run_names_its_failing_tests() -> None:
             assert reporter, f"{step.name}: a test run that does not name its failures: {words}"
             assert (Path(cwd) / reporter[0]).resolve() == script, (step.name, cwd, reporter)
             assert words[words.index(reporter[0]) + 1] == "--", words
-            wrapped += 1
+            wrapped.add(step.name)
     # core-tests and app-tests run the whole suite through their own wrappers
-    # (which name failures themselves), so these are the suites run in part and
-    # the steps that call the test runner directly.
-    assert wrapped >= 6, wrapped
+    # (which name failures themselves): they appear here for the part of the
+    # suite they run alone. Positive control: the steps that run tests at all.
+    assert wrapped == {
+        "licence-notices", "core-tests", "rubric-tests", "app-tests", "server-tests"
+    }, wrapped
 
 
 def test_default_test_jobs_are_one_per_cpu_capped_at_four() -> None:
@@ -4501,7 +4503,13 @@ def _fake_dart_setup(root: Path, script: list[dict]) -> tuple[Path, Path, Path, 
     dart.write_text(_FAKE_DART, encoding="utf-8")
     dart.chmod(0o755)
     state = root / "runs.json"
-    env = {"FAKE_DART_STATE": str(state), "FAKE_DART_SCRIPT": json.dumps(script)}
+    # Not on GitHub Actions, whose job summary and annotations a fake suite's
+    # failures must not reach when this runs there.
+    env = {
+        "FAKE_DART_STATE": str(state),
+        "FAKE_DART_SCRIPT": json.dumps(script),
+        "GITHUB_ACTIONS": "",
+    }
     return core, dart, state, env
 
 
@@ -4594,6 +4602,8 @@ def test_core_coverage_driver_fails_when_the_load_drops_in_every_run() -> None:
     assert code != 0
     assert len(runs) == driver.MAX_RUNS, runs
     assert f"dropped in all {driver.MAX_RUNS} runs" in out, out
+    # The last run decided the step, so it is the one named.
+    assert out.count("---- failing tests (") == 1, out
 
 
 def test_core_coverage_driver_reruns_until_a_run_has_no_drop() -> None:
@@ -4703,8 +4713,16 @@ def test_app_wrapper_names_the_tests_that_failed() -> None:
             return subprocess.CompletedProcess(command, returncode)
 
         out = io.StringIO()
-        with tempfile.TemporaryDirectory() as tmp, contextlib.redirect_stdout(out):
-            code = wrapper.run(Path(tmp), jobs=2, runner=runner)
+        saved = os.environ.get("GITHUB_ACTIONS")
+        os.environ["GITHUB_ACTIONS"] = ""  # a fake failure is not CI's to show
+        try:
+            with tempfile.TemporaryDirectory() as tmp, contextlib.redirect_stdout(out):
+                code = wrapper.run(Path(tmp), jobs=2, runner=runner)
+        finally:
+            if saved is None:
+                os.environ.pop("GITHUB_ACTIONS", None)
+            else:
+                os.environ["GITHUB_ACTIONS"] = saved
         return code, seen[0], out.getvalue()
 
     events = [

@@ -1449,7 +1449,7 @@ def _named_failures(lines: Sequence[str]) -> tuple[int, int] | None:
 # The lines that open and close the list of failed tests that
 # `tools/ci/failing_tests.py` prints. Restated rather than imported: an import
 # would make that module one of SCOPING_TOOLS, and an edit to a reporter would
-# then run every suite whole. tools/test_preflight.py holds them equal.
+# then run every step, not only the suites CI's table routes it to. tools/test_preflight.py holds them equal.
 FAILING_TESTS_START = "---- failing tests ("
 FAILING_TESTS_END = "---- end of failing tests ----"
 

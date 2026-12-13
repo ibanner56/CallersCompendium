@@ -296,7 +296,8 @@ jobs:
       # Every test step below runs `dart test` or `flutter test` through
       # tools/ci/failing_tests.py (or a coverage wrapper that uses it), so a
       # red run names its failing tests as an annotation and in the job
-      # summary instead of leaving them in the middle of the log.
+      # summary, as well as in the runner's own (unbounded) list. The
+      # workflow's test steps are held to this by test_failing_tests.py.
       - name: Test the failing-test reporter
         run: python3 tools/ci/test_failing_tests.py
       # The ios and macos build legs in ci.yml run the native Swift RunnerTests

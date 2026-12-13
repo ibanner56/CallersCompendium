@@ -4,10 +4,12 @@
 Usage:
     failing_tests.py [--] <dart|flutter> test [args...]
 
-A failed run's own output is the whole suite's log with the failures somewhere
-inside it; neither `dart test` nor `flutter test` lists them again at the end.
-A person or an agent reading a red run then reran test files to find which
-tests had failed. This wrapper asks the runner for its JSON report as well
+A failed run's own output is the whole suite's log. The runners do end it with
+a "Failing tests:" list, but an unbounded one, followed by their own hints, which
+nothing here can annotate, add to a job summary, or keep whole when
+`tools/preflight.py` cuts a long failed step down; a person or an agent reading
+a red run then reran test files to find which tests had failed. This wrapper
+asks the runner for its JSON report as well
 (``--file-reporter=json:FILE``, which leaves the console output as it was),
 and after the run prints the failing tests grouped by file, between
 ``SUMMARY_START`` and ``SUMMARY_END``:
@@ -32,7 +34,8 @@ crash, a runner that was killed) says so instead of printing an empty list, and
 names the tests that had started and not finished: a hung or killed run is
 usually in one of them.
 
-The runner's exit status is this script's. ``read_report`` and ``summarise``
+The runner's exit status is this script's (a signal's death, 128 plus its
+number, as a shell reports it). ``read_report`` and ``summarise``
 are also used by ``run_core_tests_with_coverage.py``, which reads its report
 itself. Tests: tools/ci/test_failing_tests.py.
 """
@@ -42,6 +45,7 @@ from __future__ import annotations
 import json
 import os
 import shutil
+import signal
 import subprocess
 import sys
 import tempfile
@@ -65,6 +69,8 @@ ERROR_CHARS = 200
 # GitHub shows an annotation's message in full on the run's summary page, but
 # the log line that carries it should stay bounded.
 ANNOTATION_TESTS = 20
+# How long a runner that was asked to stop gets before it is killed.
+STOP_SECONDS = 30
 
 
 @dataclass
@@ -158,6 +164,14 @@ def _error_line(failure: Failure, base: Path | None) -> str:
     return text
 
 
+def _unfinished(report: Report, base: Path | None) -> str:
+    names = [_shown(test.name, base) for test in report.unfinished]
+    return (
+        f"{len(names)} test(s) had started and not finished when the report "
+        "ended: " + "; ".join(names[:10]) + ("; ..." if len(names) > 10 else "")
+    )
+
+
 def summarise(
     report: Report, returncode: int, base: Path | None = None
 ) -> list[str]:
@@ -189,6 +203,8 @@ def summarise(
                 f"... and {len(report.failures) - shown} more failing test(s); "
                 "the run's own output above has all of them"
             )
+        if report.unfinished and not report.done:
+            lines.append(_unfinished(report, base))
         lines.append(SUMMARY_END)
         return lines
     # Failed with no failing test recorded: do not print an empty list.
@@ -198,11 +214,7 @@ def summarise(
         "or analyzer error outside a test file, a crash, or a killed run)."
     )
     if report.unfinished:
-        names = [_shown(test.name, base) for test in report.unfinished]
-        lines.append(
-            f"{len(names)} test(s) had started and not finished when the "
-            "report ended: " + "; ".join(names[:10]) + ("; ..." if len(names) > 10 else "")
-        )
+        lines.append(_unfinished(report, base))
     return lines
 
 
@@ -217,8 +229,15 @@ def emit(lines: Sequence[str], env: Mapping[str, str] | None = None) -> None:
     if not lines:
         return
     env = os.environ if env is None else env
+    # A test's name can hold any character, and a pipe on Windows is not UTF-8:
+    # a name the console cannot spell must not turn the list into a traceback.
+    reconfigure = getattr(sys.stdout, "reconfigure", None)
+    if reconfigure is not None:
+        reconfigure(errors="backslashreplace")
     print("\n".join(lines), flush=True)
-    if env.get("GITHUB_ACTIONS") != "true":
+    # Only a list of named tests is an annotation and a summary: the other
+    # message (a failed run that named none) is the step's own failure to read.
+    if env.get("GITHUB_ACTIONS") != "true" or lines[0][:len(SUMMARY_START_PREFIX)] != SUMMARY_START_PREFIX:
         return
     # The annotation carries the list itself, a bounded part of it.
     body = list(lines)
@@ -242,12 +261,26 @@ def run(command: Sequence[str], cwd: Path | None = None, env: Mapping[str, str] 
     resolved = [shutil.which(command[0]) or command[0], *command[1:]]
     with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as tmp:
         report = Path(tmp) / "report.json"
-        returncode = subprocess.run(
+        child = subprocess.Popen(
             [*resolved, f"--file-reporter=json:{report}"],
             cwd=cwd,
             env=None if env is None else {**os.environ, **env},
-            check=False,
-        ).returncode
+        )
+        try:
+            returncode = child.wait()
+        except BaseException:
+            # Ctrl-C, or SIGTERM turned into one by `main`: the runner is asked
+            # to stop, and given time to put its engines away, before it is killed.
+            child.terminate()
+            try:
+                child.wait(timeout=STOP_SECONDS)
+            except subprocess.TimeoutExpired:
+                child.kill()
+                child.wait()
+            raise
+        if returncode < 0:
+            # Died of a signal: as a shell reports it, so that "killed" stays 128 + n.
+            returncode = 128 - returncode
         emit(summarise(read_report(report), returncode, base))
     return returncode
 
@@ -260,7 +293,14 @@ def main(argv: Sequence[str] | None = None) -> int:
     if not args:
         print(f"usage: {Path(__file__).name} [--] <dart|flutter> test [args...]", file=sys.stderr)
         return 2
+    if hasattr(signal, "SIGTERM"):
+        # As Ctrl-C does, so that the runner is stopped on the way out.
+        signal.signal(signal.SIGTERM, _raise_interrupt)
     return run(args)
+
+
+def _raise_interrupt(signum, frame) -> None:
+    raise KeyboardInterrupt
 
 
 if __name__ == "__main__":

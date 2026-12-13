@@ -35,8 +35,8 @@ exits. On Linux the runner is also killed if the driver dies some other way
 runner's own process tree is ended, through ``taskkill``.
 
 The run that decides the step's result ends by naming its failing tests
-(``failing_tests.summarise``), which the runner's own output leaves in the middle
-of the log; a run retried for a drop is not summarised, as no test failed in it.
+(``failing_tests.summarise``), in a bounded block that is also an annotation
+on the run; a run retried for a drop is not summarised, as no test failed in it.
 
 CI wraps this script in ``retry_transient.sh``, which reruns all of it after a
 failed download; each of those attempts can run the suite up to ``MAX_RUNS``

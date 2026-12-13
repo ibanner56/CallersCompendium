@@ -15,9 +15,13 @@ import contextlib
 import io
 import json
 import os
+import re
+import signal
 import stat
+import subprocess
 import sys
 import tempfile
+import time
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -198,6 +202,23 @@ def test_a_failed_run_with_no_failing_test_does_not_print_an_empty_list(tmp: Pat
     ]
 
 
+def test_a_hung_runs_unfinished_test_is_named_beside_its_failures(tmp: Path) -> None:
+    events = [
+        _suite(0, "a_test.dart"),
+        _start(1, "fails", 0, [9]),
+        _error(1, "bad", failure=True),
+        _done(1, "failure"),
+        _start(2, "hangs", 0, [9]),
+    ]
+    lines = failing_tests.summarise(failing_tests.read_report(_write(tmp, events)), 1, Path(BASE))
+    assert lines[0] == "---- failing tests (1) ----" and lines[-1] == failing_tests.SUMMARY_END, lines
+    assert "had started and not finished" in lines[-2] and "hangs" in lines[-2], lines
+    # A run that finished has no such line, whatever it left unfinished.
+    done = [*events, _event(success=False, type="done")]
+    lines = failing_tests.summarise(failing_tests.read_report(_write(tmp, done)), 1, Path(BASE))
+    assert not any("not finished" in line for line in lines), lines
+
+
 def test_github_actions_gets_an_annotation_and_a_job_summary(tmp: Path) -> None:
     lines = ["---- failing tests (1) ----", "test/a_test.dart", "  100% broken", failing_tests.SUMMARY_END]
     summary = tmp / "step-summary.md"
@@ -214,6 +235,92 @@ def test_github_actions_gets_an_annotation_and_a_job_summary(tmp: Path) -> None:
         lines, {"GITHUB_ACTIONS": "true", "GITHUB_STEP_SUMMARY": str(tmp)}
     )
     assert _emitted([], {"GITHUB_ACTIONS": "true"}) == ""
+    # A failed run that named no test is the step's own failure to read: no
+    # annotation, and nothing added to the summary.
+    plain = ["The test command exited with status 7, but its report records no failing test"]
+    summary.write_text("", encoding="utf-8")
+    out = _emitted(plain, {"GITHUB_ACTIONS": "true", "GITHUB_STEP_SUMMARY": str(summary)})
+    assert out.strip() == plain[0] and summary.read_text(encoding="utf-8") == "", out
+
+
+def test_a_name_the_console_cannot_spell_does_not_hide_the_list() -> None:
+    """A pipe on Windows is cp1252, and a test's name can hold any character
+    (`group('Programs list ▸ Export')` is one here)."""
+    code = (
+        "import sys; sys.path.insert(0, sys.argv[1]); import failing_tests\n"
+        "failing_tests.emit(['---- failing tests (1) ----', 'a \\u25b8 b', "
+        "failing_tests.SUMMARY_END])\n"
+    )
+    result = subprocess.run(
+        [sys.executable, "-c", code, str(Path(__file__).resolve().parent)],
+        capture_output=True,
+        env={**os.environ, "PYTHONIOENCODING": "cp1252", "GITHUB_ACTIONS": ""},
+    )
+    assert result.returncode == 0, result.stderr.decode()
+    assert b"a \\u25b8 b" in result.stdout, result.stdout
+
+
+def test_a_signal_stops_the_runner_and_keeps_its_status(tmp: Path) -> None:
+    if os.name != "posix":
+        return
+    # A runner killed by a signal reads as a shell reports it.
+    code = failing_tests.run([sys.executable, "-c", "import os; os.kill(os.getpid(), 9)"], cwd=tmp)
+    assert code == 137, code
+    # SIGTERM to the wrapper stops the runner it started, instead of leaving it.
+    pidfile = tmp / "child.pid"
+    child = (
+        "import os, time; open(os.environ['PIDFILE'], 'w').write(str(os.getpid())); time.sleep(60)"
+    )
+    wrapper = subprocess.Popen(
+        [sys.executable, str(Path(__file__).resolve().parent / "failing_tests.py"),
+         "--", sys.executable, "-c", child],
+        env={**os.environ, "PIDFILE": str(pidfile)},
+        stderr=subprocess.DEVNULL,
+    )
+    try:
+        deadline = time.monotonic() + 30
+        while not pidfile.exists() or not pidfile.read_text():
+            assert time.monotonic() < deadline, "the runner never started"
+            time.sleep(0.05)
+        runner_pid = int(pidfile.read_text())
+        wrapper.send_signal(signal.SIGTERM)
+        wrapper.wait(timeout=60)
+        while True:
+            try:
+                os.kill(runner_pid, 0)
+            except ProcessLookupError:
+                break
+            assert time.monotonic() < deadline + 60, "the runner outlived the wrapper"
+            time.sleep(0.05)
+    finally:
+        wrapper.kill()
+        wrapper.wait()
+        if pidfile.exists() and pidfile.read_text():
+            try:
+                os.kill(int(pidfile.read_text()), 9)
+            except ProcessLookupError:
+                pass
+
+
+def test_every_test_step_in_the_workflow_runs_through_the_reporter() -> None:
+    """`_checks.yml` runs `dart test` and `flutter test` in five steps, each
+    through failing_tests.py (directly or by a coverage driver that uses it)."""
+    text = (Path(__file__).resolve().parents[2] / ".github" / "workflows" / "_checks.yml").read_text(
+        encoding="utf-8"
+    )
+    runs = [
+        line.strip()
+        for line in text.splitlines()
+        if line.strip().startswith("run:") and re.search(r"\b(?:dart|flutter) test\b", line)
+    ]
+    assert len(runs) == 3, runs  # the other two are the coverage drivers, below
+    for line in runs:
+        assert "tools/ci/failing_tests.py -- " in line, line
+    for driver in ("run_core_tests_with_coverage.py", "run_app_tests_with_coverage.py"):
+        assert f"python3 tools/ci/{driver}" in text, driver
+        assert "import failing_tests" in (
+            Path(__file__).resolve().parent / driver
+        ).read_text(encoding="utf-8"), driver
 
 
 _FAKE = r"""#!/usr/bin/env python3
