@@ -4249,6 +4249,19 @@ ECD dance.
   and a spiral, danced by the set, never takes an earlier step's subject.
   A hand or a `where` (`up the set`) has no place to be held, so such a
   line stays custom.
+- **Mirror figures** (#2829, ECD taxonomy v2). `mirror` right before a
+  shoulder round (`mirror gypsy`, `partners mirror shoulder round`) is its
+  `shoulder: mirror`; no other movement reads the word, and a `mirror hey`
+  stays `ecd_mirror_hey`. A shoulder round followed by two clauses giving
+  different dancers opposite shoulders (`partners shoulder round, men by the
+  right, women by the left`) is a mirror too, with those clauses as its note
+  (`role1s by the right, role2s by the left`), so the import keeps which role
+  took which shoulder (the maintainer, 12 December 2026). The same shoulder
+  twice, or the same dancers twice, is not read. A turn single `toward` or
+  `towards` (`your`) partner, or `away from` partner, `each other` or `one
+  another`, is its `shoulder: towardPartner` or `awayFromPartner`; with a
+  side or `cloverleaf` as well, or toward anyone but a partner, the line
+  stays custom.
 - **Rings.** A circle's or star's fraction ("half way") is a number of places
   from the size of the ring (§7.3): a size the line states (`circle six left
   half way`), the couples the subject names, or the dance's formation

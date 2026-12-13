@@ -893,6 +893,11 @@ reads callers' shorthand too:
 - `lead down the middle and back` is a lead down and a lead back, `ladies
   chain and back` a chain and a chain back to place, and `corners balance
   forward and back` one balance forward.
+- Mirror figures: `mirror gypsy` and `partners mirror shoulder round` are a
+  shoulder round by opposite shoulders. `partners shoulder round, men by the
+  right, women by the left` is one too, with "men by the right, women by the
+  left" kept as its note. `turn single away from partner` and `turn single
+  toward partner` turn relative to your partner.
 - Where a figure ends can follow it: `turn single, ending in original
   places`, `cross and end in progressed places`.
 

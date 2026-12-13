@@ -3882,6 +3882,48 @@ bumps](#dance-links-and-taxonomy-bumps)).
       need no re-index; its validation rejects the value as
       `invalid_param_value`, as for any value a build does not know. No
       stored figure changes.
+- v2, also (mirror figures, issue #2829, ADR-006 §7.2 and §9.7): a
+    shoulder round by opposite shoulders, and a turn single toward or away
+    from the partner.
+    - **Who decided.** That these two are tracked as mirror figures: the
+      maintainer, 10 and 11 December 2026. On 12 December 2026: the turn
+      single's two values beside `cloverleaf` (a mirror flag with a stored
+      side was rejected, since "away from partner" names no side); the same
+      `mirror` token in shoulder round's `shoulder` as contra's; and that a
+      line giving each role its shoulder keeps those words as the note
+      (storing the mirror alone, which loses which role took which shoulder,
+      and leaving the line `custom` were rejected). The display words, the
+      line reader's phrases, and keeping ECD's mirror out of contra's
+      `mirrorSideParams` are the implementer's calls.
+    - **Values.** `ecd_shoulder_round.shoulder` gains `mirror`
+      (`mirrorSide`). `ecd_turn_single.shoulder` gains `towardPartner` and
+      `awayFromPartner` (`ecdTowardPartner`, `ecdAwayFromPartner`). No kind
+      changes, and no other ECD move takes these values. ECD's mirror has no
+      `center`: it is listed in `ecdMirrorSideParams`, apart from contra's
+      `mirrorSideParams`, so none of the center rules (`isMirrored`,
+      `hidesMirrorCenter`, `dropStrayMirrorCenter`, the split words) applies
+      to it. `readsAsMirror` and `mirrorSideParamOf` cover both forms for the
+      renderer.
+    - **Display and canonical text.** "partners mirror shoulder round": the
+      word goes before the move name, a dialect's own name included, and the
+      side slot is empty, as for contra's mirror. "turn single away from
+      partner", "turn single toward partner", or "… each other" when partners
+      are the subject. A `%S` move name states no side for either. Every
+      figure stored before keeps its canonical text, since no stored figure
+      holds the new values; so does its snippet key.
+    - **Line reader.** See [imports.md](imports.md) ("Mirror figures" under
+      the ECD lines).
+    - **Opposites.** A mirror is its own opposite, as in contra;
+      `towardPartner` and `awayFromPartner` have none, as `cloverleaf` has
+      none.
+    - **Counterparts** (ADR-010). A contra mirror shoulder round with no
+      `center` now has an ECD twin; one with a `center` still has none,
+      since ECD cannot hold the split.
+    - **Migration.** None: no stored figure changes. A line stored as
+      `custom` before v2 is read again by Re-check unrecognized figures.
+    - **Older devices (ECD v1)** reject the new values as
+      `invalid_param_value` where they validate a figure, as for the other v2
+      values. No v1 build was run to see how each path shows the refusal.
 
 ### Square taxonomy versions
 
