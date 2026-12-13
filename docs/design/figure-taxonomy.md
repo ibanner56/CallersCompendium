@@ -2862,8 +2862,17 @@ If the amended change needs that pass to re-run, it needs a marker of its own.
       none keeps the line custom. The maintainer's ruling on #2891, which
       retires #2789's acceptance criterion 5 (a stored ContraDB custom
       structured only by a re-import) for the re-check. The source reaches the
-      re-check through `FigureReparser`'s `source`; the dry-run reads every
-      dance's provenance in one query, so it and the apply agree. A ContraDB
+      re-check through `FigureReparser`'s `source`; the dry-run and the apply
+      both pass it, so they agree (the dry-run reads every dance's provenance
+      in one query, to keep the scan cheap). A known limit: the source is the
+      dance's recorded provenance, which a re-import from the dance's page
+      does not change, so a dance first imported from The Caller's Box whose
+      figures were re-imported from ContraDB has its ContraDB customs read
+      as The Caller's Box's. When a line reads as a meanwhile or modifier,
+      its sides are read in the same run (`_tryUpgradeLeaf`), so a second
+      Re-check finds nothing more: a Caller's Box `… star promenade … while
+      …` line's star promenade side, which the fan-out's ContraDB front end
+      leaves custom, is otherwise upgraded only by a second run. A ContraDB
       line is upgraded only when it is not a side of a meanwhile or modifier
       and that reading is one `star_promenade` with no note
       (`_contraDbStarPromenadeLine`): a ContraDB dance's import-gap customs
