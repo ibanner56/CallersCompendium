@@ -453,6 +453,9 @@ class AppLocalizationsJa extends AppLocalizations {
   String get glossarySearchHint => 'フィギュアを検索';
 
   @override
+  String get glossaryFormEcdShort => 'ECD';
+
+  @override
   String glossaryNoMatches(String query) {
     return '「$query」に一致するフィギュアはありません。';
   }

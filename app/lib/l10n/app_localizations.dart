@@ -809,6 +809,12 @@ abstract class AppLocalizations {
   /// **'Search figures'**
   String get glossarySearchHint;
 
+  /// The English dance form's segment in the Glossary screen's dance form selector, as its abbreviation alone; the full name, English (ECD), is used everywhere else. Translate as the abbreviation the language uses for the form.
+  ///
+  /// In en, this message translates to:
+  /// **'ECD'**
+  String get glossaryFormEcdShort;
+
   /// Shown in the Glossary when no dance figure matches the search text.
   ///
   /// In en, this message translates to:

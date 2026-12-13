@@ -622,7 +622,14 @@ class _GlossaryList extends StatelessWidget {
                   ButtonSegment(
                     value: f,
                     label: Text(
-                      danceFormLabel(l10n, f),
+                      // The short name, ECD, only here; elsewhere the form is
+                      // still English (ECD) (`danceFormLabel`).
+                      f == DanceForm.ecd
+                          ? l10n.glossaryFormEcdShort
+                          : danceFormLabel(l10n, f),
+                      // Read aloud in full, so a screen reader says
+                      // "English (ECD)", not just "ECD".
+                      semanticsLabel: danceFormLabel(l10n, f),
                       key: ValueKey('glossary-form-${f.name}'),
                     ),
                   ),

@@ -468,6 +468,10 @@
   "@glossarySearchHint": {
     "x-sourceSha256": "0936aaf6b4dbbaac4665de2cf98f0163d536c42925b58aef8801814ab4cf9a60"
   },
+  "glossaryFormEcdShort": "ECD",
+  "@glossaryFormEcdShort": {
+    "x-sourceSha256": "0b917f17fdb45b2908a2c8e3a3b5f40f046a1f367de070d99942026001219a5d"
+  },
   "glossaryNoMatches": "Keine Figur passt zu „{query}“.",
   "@glossaryNoMatches": {
     "x-sourceSha256": "83cbd2889964eefec7eaf7732f3222fa2e14b4a209e2f862f87cb2c7aeef390e"
