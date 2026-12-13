@@ -3675,7 +3675,8 @@ If the amended change needs that pass to re-run, it needs a marker of its own.
     neighbor". A chain's `to <dancer>` note now also takes a two-word series
     name (`to opposite neighbor`, `to third partner`), which the ContraDB
     reader already kept, so the importer and Re-check agree on `role2s chain
-    to opposite neighbor`.
+    to opposite neighbor`. A grand chain (#2950) takes the same target
+    (`Robins grand chain to opposite neighbor`).
   - **Re-check:** reads `Opposite neighbor`, `N5` and `Fives` lines as the
     importer does. It reads a trail buddy (`Trail buddy`, `TB`) by the
     dance's formation in a Caller's Box dance alone (`FigureReparser` passes
