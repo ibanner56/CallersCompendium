@@ -88,7 +88,9 @@ A contra figure in an English dance that has an English twin meaning the
 same, such as a circle, a star, an allemande (a hand turn) or a do si do (a
 back to back), becomes that English figure on its own, keeping its beats and
 note. A contra figure with no count of its own keeps its usual length in bars
-in the dance's meter: a pass through, one bar, becomes 3 beats in 3/4. This
+in the dance's meter: a pass through, one bar, becomes 3 beats in 3/4. A step
+of a sequence with no count of its own still has none, as it shares the
+sequence's beats with the other steps. This
 happens when you save the dance, import it or restore it from a backup, when
 Device Sync brings it from another device, and once over your collection when
 an update adds a twin or changes how a figure becomes one. The

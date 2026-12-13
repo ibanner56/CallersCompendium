@@ -310,13 +310,16 @@ question 7), and that a figure a twin maps fully is upgraded to it silently
   extra pairs ADR-007 §5.1 asks for.
 - **The upgrade** rewrites a borrowed figure that a twin in the dance's own
   form maps fully as that twin, keeping its beats, note and the rest of the
-  row, as "Convert English dances" does for one figure. A figure that states
-  no count keeps the length it danced: into an English dance, its home
-  move's usual count in bars, counted in the dance's meter (see the meter
-  rule in §9 step 5). It runs when a dance
+  row, as "Convert English dances" does for one figure, though their rules
+  for a figure that states no count now differ. In the upgrade such a
+  figure keeps the length it danced: into an English dance, its home
+  move's usual count in bars, counted in the dance's meter, except a step
+  of an English sequence, which keeps stating none (see §9 step 5);
+  "Convert English dances" keeps the count in beats. It runs when a dance
   is saved, imported or synced in, and once over the collection when a
-  build first has a twin table entry it did not have before; each upgrade
-  is an ordinary edit that syncs. A figure the twin does not map fully
+  build first has a twin table entry it did not have before, or a new
+  version of the upgrade's own rule; each upgrade is an ordinary edit that
+  syncs. A figure the twin does not map fully
   stays as it is (case 3 of §4.5). The upgrade applies only to borrowed
   figures, a dance of one form holding figures of another. It never
   changes a figure in a dance of its own form, and never changes a dance's
@@ -800,6 +803,25 @@ one pull request per step, in this order. Each step updates this section.
    (an odd contra count in a bar of three) has no twin there and stays
    borrowed; no shipped twin's usual count is odd, so none does today. The
    rejected alternative rounded it, stating a count no source gave.
+   *Agent's call* (not the maintainer): a step of a `sequence` in a dance
+   whose form gives sequences a span of their own (`formHasSequenceSpan`:
+   English, and square, which does not borrow) that states no count stays
+   with no count when it becomes its twin, whatever the meter and whatever
+   the twin's usual count. Its time is a share of the sequence's span
+   (ADR-006 §5.5, `sequenceSpanIssue`), not its home move's usual count, so
+   a count given it would overstate the sequence: a 12-beat English
+   sequence in 3/4 of a bare contra circle and swing became a 12-beat
+   circle and a 12-beat swing, and the dance gained a
+   `sequence_span_mismatch` warning the user never caused. The same held
+   before the meter rule wherever the twin's usual count differs from the
+   home one (a contra pass through's 2 beats against ECD's 4). The
+   rejected alternative scaled the step's count anyway, which overstates
+   the sequence. Only a sequence's own steps share its span: a meanwhile's
+   sides and a modifier's figures carry counts that are never summed
+   against the container's (`Figure.meanwhile`, `Figure.modifier`), so
+   they keep the rule above, and a step that states a count carries it as
+   it is. "Convert English dances" still gives such a step its home count
+   where the twin's usual count differs, as before.
    *Agent's call:* the editor's warning asks `fullTwin` without a meter,
    so whether a twin exists does not depend on the meter; only the count
    does. The save path, the pass over the collection and the import
