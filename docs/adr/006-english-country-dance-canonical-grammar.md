@@ -43,9 +43,8 @@ it was checked against English sources (§9.7):
 - **"Wheel around"** is turn as a couple ([#2964](https://github.com/ibanner56/CallersCompendium/issues/2964)), so it no longer
   stays source text once that is implemented (§9.3 point 8, §10).
 - **Trio selectors** are not added: a group of three is chosen by picking
-  its dancers from the selector list (§6.2, §9.7), which is to gain single
-  dancers such as "first man", as contra's hey for three offers
-  ([#2973](https://github.com/ibanner56/CallersCompendium/issues/2973)).
+  its dancers from the selector list (§6.2, §9.7), which already offers
+  single dancers such as "first man", as contra's hey for three does.
 - **Pivot and the Morris hey** join the questions for ECDDB's maintainers
   (§9.8).
 - **How many changes a straight or mirror hey has** isn't tracked; the
@@ -1917,10 +1916,9 @@ These need no change to the taxonomy:
   two women") is chosen by picking those dancers from the selector list:
   `who` holds a list of selectors (§5.2, §6.2). The maintainer, 13 December: "someone could just select the
   dancers they need from the list and anything more than that is just lazy
-  data entry." So that single dancers can be picked, the maintainer ruled the
-  same day that the list gains them, "similar to the selection offered for a
-  hey for three in the contra dance taxonomy" ([#2973](https://github.com/ibanner56/CallersCompendium/issues/2973), after
-  [#2954](https://github.com/ibanner56/CallersCompendium/pull/2954); not implemented yet).
+  data entry." The list already offers single dancers (`onesRole1` to
+  `foursRole2`, §6.2), the same ones contra's hey for three offers, so "the
+  first man and the two women" is picked dancer by dancer.
 - **"Meet"** ("forward a double and meet") is not a figure. Going forward
   already brings the dancers together, so it is redundant wording (the
   maintainer, 12 December).
