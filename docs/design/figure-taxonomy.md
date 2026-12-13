@@ -4158,8 +4158,9 @@ bumps](#dance-links-and-taxonomy-bumps)).
       default rotation, which its figure editor seeds every new courtesy
       turn with and its display leaves unsaid, is not carried, nor are the
       `unspecified` sentinels it seeds (`FigureTwin.seeded`): a stored
-      `counterclockwise` cannot tell a choice from the seed. A clockwise one
-      is carried. "Convert English dances" converts
+      `counterclockwise` cannot tell a choice from the seed, so one a source
+      stated (`Neighbor courtesy turn counterclockwise`) is dropped too. A
+      clockwise one is carried. "Convert English dances" converts
       them; the silent upgrade waits on ADR-010's step 5 (#2903). In an
       English dance, contra's three are shadowed from v2 on, so the picker
       offers ECD's and a line is no longer borrowed from contra's grammar.

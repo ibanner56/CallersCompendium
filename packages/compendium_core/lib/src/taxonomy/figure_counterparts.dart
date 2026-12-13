@@ -437,7 +437,9 @@ final class FigureCounterparts {
   /// Only a value the source figure *stores* is carried, never one of its
   /// defaults, so the twin states nothing the figure did not; the exceptions
   /// are values the source move's own name states ([FigureTwin.stated],
-  /// [FigureTwin.fill]) and its count: a figure with no stored beats keeps
+  /// [FigureTwin.fill]) and its count; and a value the source's figure
+  /// editor seeds ([FigureTwin.seeded]) is dropped even when the source
+  /// stated it, since a stored one cannot tell the two apart: a figure with no stored beats keeps
   /// the count it danced in its home form when the twin's usual count would
   /// differ, so the dance keeps its length. A `who` the importer assumed
   /// rather than read ([Figure.assumedSubject]) is not carried. Its note,

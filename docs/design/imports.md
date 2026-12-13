@@ -4469,8 +4469,11 @@ ECD dance.
   is `ecd_courtesy_turn`, with its dancers before or after it (`partners
   courtesy turn`, `courtesy turn with partner`), a rotation (`clockwise`,
   `cw`), and an end facing (`, face next neighbors`). Dancers named on both
-  sides (`1s courtesy turn 2s`) are its `who` and `whom`, as the display
-  words them. A courtesy turn straight after a chain or a right and left
+  sides in one step (`1s courtesy turn 2s`) are its `who` and `whom`, as
+  the display words them; after a subject an earlier step names (`1s lead
+  down, courtesy turn 2s`), the dancers after it are the pair. A turn as a
+  couple takes no dancers after its name (`wheel around the 2s` stays
+  custom: the 2s are gone round, not turning). A courtesy turn straight after a chain or a right and left
   through (`right and left through, courtesy turn`, `ladies chain.
   Courtesy turn.`, or typed as `right and left through; courtesy turn`,
   whose `;` clauses would otherwise be two rows) stays custom: it is that

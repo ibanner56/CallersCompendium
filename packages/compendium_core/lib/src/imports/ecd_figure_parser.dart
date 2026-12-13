@@ -1818,18 +1818,24 @@ final Map<String, _MoveRule> _rules = {
       'destination': _dest(b),
     }),
   ),
+  // Dancers after the movement are not who turns: in `wheel around the 2s`
+  // the 1s go round the 2s, so such a line is not read.
   'turn_as_couples': _MoveRule(
     'ecd_turn_as_couples',
-    (b, c) => _params({'who': _whoOf(b), 'destination': _dest(b)}),
+    (b, c) => _params({
+      'who': _whoOf(b, objectIsWho: false),
+      'destination': _dest(b),
+    }),
   ),
   'california_twirl': _MoveRule(
     'ecd_california_twirl',
     (b, c) => _params({'who': _whoOf(b), 'destination': _dest(b)}),
   ),
-  // Dancers named on both sides (`1s courtesy turn 2s`) are the pair and the
-  // dancer turned, `who` and `whom`, as the display words them; dancers on
-  // one side only are the pair (`partners courtesy turn`, `courtesy turn
-  // partner`).
+  // Dancers named on both sides in one step (`1s courtesy turn 2s`) are the
+  // pair and the dancer turned, `who` and `whom`, as the display words them;
+  // dancers on one side only are the pair (`partners courtesy turn`,
+  // `courtesy turn partner`), even when an earlier step names a subject
+  // (`1s lead down, courtesy turn 2s`).
   'courtesy_turn': _MoveRule('ecd_courtesy_turn', (b, c) {
     Object? who;
     String? whom;

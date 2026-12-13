@@ -318,6 +318,27 @@ void main() {
       ]);
     });
 
+    test('dancers after it are not who turns, so the line stays text', () {
+      for (final line in [
+        '1s lead down, wheel around the 2s',
+        'wheel round partner',
+        'turn as a couple 2s',
+      ]) {
+        expect(
+          _leaves(_typed(line)).any((f) => f.move == 'ecd_turn_as_couples'),
+          isFalse,
+          reason: line,
+        );
+      }
+    });
+
+    test('a subject from an earlier step leaves the dancers after a courtesy '
+        'turn its pair', () {
+      final f = _one('1s lead down, courtesy turn 2s');
+      expect(f.subFigures.last.params['who'], ['twos']);
+      expect(f.subFigures.last.params.containsKey('whom'), isFalse);
+    });
+
     test('ADR-006 §8.1\'s `1s lead down, wheel around` reads', () {
       final f = _one('1s lead down, wheel around');
       expect(f.subFigures.map((s) => s.move), [
