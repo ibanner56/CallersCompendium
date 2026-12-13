@@ -311,7 +311,8 @@ mechanical; a diff that violates one is a hard fail, not an opinion:
   the in-app bundle.
 - **sync-invariants / join-columns** — soft-delete joins, sync writes and
   normalizers; repository joins onto `dances` carry their columns or a marker.
-- **core-flutter-free** — `compendium_core` must not pull in Flutter.
+- **core-flutter-free** — `compendium_core` and `compendium_rubric` must not
+  pull in Flutter.
 
 Run `python3 tools/preflight.py` locally to reproduce any of these rather than
 waiting for CI ([session-cost.md](../../../docs/dev/agents/session-cost.md)).

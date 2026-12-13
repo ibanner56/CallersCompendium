@@ -23,7 +23,7 @@ ordered; each phase gates the next. Status: `[ ]` todo · `[~]` in progress · `
 
 Non-goals for v1: user accounts, choreography validation (the Rubric
 compiler in `packages/compendium_rubric/`, [ADR-008](adr/008-rubric-choreography-assistance.md);
-in-app use planned for a later milestone), authoring/publishing back to online sources.
+in-app use began as the experimental **Check choreography** switch, #1031), authoring/publishing back to online sources.
 
 Cloud sync was a v1 non-goal and is now **designed and built** — see
 [ADR-004](adr/004-device-sync-and-athenaeum.md), which specifies **Device Sync** and the
@@ -244,3 +244,5 @@ Motivating plugins (concrete asks driving the design):
   of times, baked into the dance view as a warning alongside the beat counter.
   Direction, including showing the formation after each figure, repair
   suggestions and dance generation: [ADR-008](adr/008-rubric-choreography-assistance.md).
+  First step: the experimental **Check choreography** switch shows the check
+  on a contra dance's details (#1031).

@@ -28,6 +28,7 @@ import 'package:compendium_app/src/data/figure_count_format.dart';
 import 'package:compendium_app/src/data/calling_card_settings_scope.dart';
 import 'package:compendium_app/src/data/show_custom_figures_scope.dart';
 import 'package:compendium_app/src/data/show_repertoire_scope.dart';
+import 'package:compendium_app/src/data/check_choreography_scope.dart';
 import 'package:compendium_app/src/data/event_rules_scope.dart';
 import 'package:compendium_app/src/data/weekends_and_series_scope.dart';
 import 'package:compendium_app/src/data/suggestions_scope.dart';
@@ -105,6 +106,7 @@ const _expectedAppScopeTypes = <Type>[
   ShowGlossaryScope,
   ShowCustomFiguresScope,
   ShowRepertoireScope,
+  CheckChoreographyScope,
   SuggestionsEnabledScope,
   EventRulesEnabledScope,
   EventRulesCheckPerformSwapScope,

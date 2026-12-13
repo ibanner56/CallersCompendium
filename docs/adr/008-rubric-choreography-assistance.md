@@ -10,6 +10,14 @@
   [#1031](https://github.com/ibanner56/CallersCompendium/issues/1031), the
   dance verification status chip
 - **Deciders**: Maintainers
+- **Amended (2026-12-13)**: §6.2's compile-rate target. *The maintainer
+  decided* on 3 December 2026 that the switch's bar is every core-set dance
+  passing, apart from those he excludes, whatever the in-scope rate, and on
+  9 December that this record says so; both in his project discussion of
+  Rubric's integration, not on GitHub. §6.2 carries the new target; the
+  85%/70% wording stays beside it for the record. The switch §5.6 describes
+  is **Check choreography** in Settings ▸ Experimental, and §3.1 notes what
+  its first version shows.
 
 ## How to read this record
 
@@ -165,6 +173,12 @@ entry, Rubric reports one of these states:
 | **Doesn't progress** | Mismatch | Where the dancers end up and where they should have |
 | **A figure didn't fit** | A figure refused (`whoMismatch`, `notAdjacent`, `unresolvableDancerSet`, `unperformedProgression`) | The figure, who Rubric expected and who was there |
 | **Can't check yet** | A free-text figure, a deferred figure or parameter, a form Rubric does not model, or a collision (§5.3) | What Rubric does not understand yet |
+
+*Amended (2026-12-13).* The first version behind the switch (#1031) names
+the figure for **A figure didn't fit** and **Can't check yet**, and every
+figure assumed to progress, but not where the dancers end up, who Rubric
+expected or who was there: `verifyDance` does not return those yet. They
+remain the aim of this table; §3.2's formations are what would carry them.
 
 - *The maintainer decided* that a dance must be checkable for the product to
   be useful: every figure in the taxonomy should work for its standard usage.
@@ -535,6 +549,16 @@ maintainer's list of about 1,250 dances, each called at least once in the
 Seattle area in the past five years. If a dance in the core set keeps failing, it goes to
 the maintainer, who reviews it and may remove it from the set Rubric is
 required to support.
+
+*Amended (2026-12-13).* *The maintainer replaced that target* on
+3 December 2026: **every in-scope core-set entry compiles, apart from those
+the maintainer has excluded, whatever the in-scope rate.** It was met on
+9 December 2026 on `rubric` at `d6b0d1f1` (an ancestor of the
+`rubric-archive` tag; pull request #2801): all 656 unexcluded in-scope
+core-set dances compiled. That count is the corpus harness's, less the
+maintainer's exclusions, which the harness does not read, as the
+maintainer's failure report kept them. This amendment records criterion 4
+only: criteria 1 to 3 were not reassessed for it.
 
 *Author's call* on how the set is used:
 

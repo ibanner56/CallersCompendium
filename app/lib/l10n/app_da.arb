@@ -15341,5 +15341,125 @@
   "programsCombinedRepeatAlternateEverywhereChip": "Kun alternativ",
   "@programsCombinedRepeatAlternateEverywhereChip": {
     "x-sourceSha256": "8713ea0bc6805700f46835b47b4e5646d69bd4054f46d7bd11cab902d4d36782"
+  },
+  "danceCheckTooltip": "Koreografitjek (eksperimentelt)",
+  "@danceCheckTooltip": {
+    "x-sourceSha256": "3b6d3504d9be2e2dc3f3c1f1e246dfa3684f06a64b8f3aa5fc3d6ab340499204"
+  },
+  "danceCheckRunning": "Tjekker koreografien…",
+  "@danceCheckRunning": {
+    "x-sourceSha256": "2178acb6426a7860d54f78d21468e2c772113a4241bd9cdfffe927af786c14a8"
+  },
+  "danceCheckWorks": "Virker",
+  "@danceCheckWorks": {
+    "x-sourceSha256": "2b4c8c6d38db43a9b038d256f1b54d9685ecc1578603d82f3f49f2bda9922efe"
+  },
+  "danceCheckWorksIfProgressionAssumed": "Virker, progression antaget",
+  "@danceCheckWorksIfProgressionAssumed": {
+    "x-sourceSha256": "9d77b8fb75fd362766c68c790aeca1413b36afbbcc079c71bf2df3bed33fbb16"
+  },
+  "danceCheckDoesNotProgress": "Progresserer ikke",
+  "@danceCheckDoesNotProgress": {
+    "x-sourceSha256": "5cc309cde34da19cf37134fd4ced2a8298b363d7ab92c5b6b3cace428b153cda"
+  },
+  "danceCheckFigureDidNotFit": "En figur passede ikke",
+  "@danceCheckFigureDidNotFit": {
+    "x-sourceSha256": "0d1ce65351e2ec5077745194ec1ba345936122a9bc080c240bd639985585dc06"
+  },
+  "danceCheckCannotCheckYet": "Kan ikke tjekkes endnu",
+  "@danceCheckCannotCheckYet": {
+    "x-sourceSha256": "2b832690af5557274e7c7401d89f0186cc956a35be0f85580f5496c517fd1345"
+  },
+  "danceCheckWorksBody": "Hver figur kan danses derfra, hvor danserne står, og rækken progresserer, som dansen angiver.",
+  "@danceCheckWorksBody": {
+    "x-sourceSha256": "7f583a2b11a62ee7d849223f0b2164a80d16de10a775167d967a12a0682c4741"
+  },
+  "danceCheckWorksIfProgressionAssumedBody": "Hver figur kan danses, og rækken progresserer, hvis dansen progresserer dér, hvor tjekket antog.",
+  "@danceCheckWorksIfProgressionAssumedBody": {
+    "x-sourceSha256": "331e7f6c5b5729d34fcdfe89648a792144e43d2a0b3e2243374b808511904f8c"
+  },
+  "danceCheckAssumedNote": "Dansen angiver ikke, hvor den progresserer, så tjekket antog, at det sker her:",
+  "@danceCheckAssumedNote": {
+    "x-sourceSha256": "f446929b76b3be4b41a8881ecc70db76e4788fb658dee75c2464bbbcc9ce17cc"
+  },
+  "danceCheckAssumedHint": "Hvis dansen progresserer et andet sted, så markér den figur som progressionen i editoren.",
+  "@danceCheckAssumedHint": {
+    "x-sourceSha256": "42a1f0eb30e805505edf4d0a7d32d40a811fb2a7ed894e36d6d0c20d9fa649f2"
+  },
+  "danceCheckDoesNotProgressBody": "Hver figur kan danses, men danserne ender ikke dér, hvor dansens progression siger, de skal.",
+  "@danceCheckDoesNotProgressBody": {
+    "x-sourceSha256": "d6910417d0fe78afddb2aea4e834d2f77639d954a7c58b0c4cb961fa1c07f052"
+  },
+  "danceCheckFigureDidNotFitBody": "Denne figur kunne ikke danses derfra, hvor danserne stod:",
+  "@danceCheckFigureDidNotFitBody": {
+    "x-sourceSha256": "6348489062fb243e88b3ef01e3b6bc0c9913f064e46a8dc9beb8aa7236f35019"
+  },
+  "danceCheckNoFigurePerformsProgression": "Ingen figur udfører den progression, dansen beskriver.",
+  "@danceCheckNoFigurePerformsProgression": {
+    "x-sourceSha256": "f8319b3fee6f53384cd5d0658736ed405ebc4f46d89d1314705c968b114ee9e2"
+  },
+  "danceCheckFreeTextBody": "En figur er skrevet som fritekst, som tjekket ikke kan læse.",
+  "@danceCheckFreeTextBody": {
+    "x-sourceSha256": "293d1ab2a1946b15f60f4eaf5ca55b1502bf298aefc5eed42ab9af08438b945d"
+  },
+  "danceCheckNoFiguresBody": "Denne dans har ingen figurer at tjekke.",
+  "@danceCheckNoFiguresBody": {
+    "x-sourceSha256": "5405a001b629273e44465cf19eafa65ec51d361dfe215a463c14e367e3109ac0"
+  },
+  "danceCheckNotYetFigureBody": "Tjekket kan endnu ikke håndtere denne figur eller en af dens indstillinger:",
+  "@danceCheckNotYetFigureBody": {
+    "x-sourceSha256": "f30aa03c4b2f8af4391bb462c638d64f82c42b635aa6dc559b11240aa6ba81f8"
+  },
+  "danceCheckNotYetDanceBody": "Tjekket kan endnu ikke håndtere en af dansens figurer, dens formation eller dens progression.",
+  "@danceCheckNotYetDanceBody": {
+    "x-sourceSha256": "da8d9d7c89e63e57638fbf15024ffe20fd5a60432997aa15d76b0bb1c8a39ddd"
+  },
+  "danceCheckUnreadableBody": "Figurerne kunne ikke læses.",
+  "@danceCheckUnreadableBody": {
+    "x-sourceSha256": "424c3554a38145d632e09b7f22405be6cba0ed4d6e702b1ed2388fdd1a5f435b"
+  },
+  "danceCheckInternalErrorBody": "Tjekket stødte selv på et problem med denne dans.",
+  "@danceCheckInternalErrorBody": {
+    "x-sourceSha256": "b98425486a7a67ef0c6f5171f3626799e877b1eabdf209680e33d20a31a36af2"
+  },
+  "danceCheckExperimentalNote": "Dette tjek er eksperimentelt. Det danser figurerne i rækkefølge og fortæller, hvad det fandt, ikke en dom over dansen: det kender måske endnu ikke den sædvanlige tolkning af alle figurer.",
+  "@danceCheckExperimentalNote": {
+    "x-sourceSha256": "02932c6fcee51ad78981e63d770fe780c6b90de1669f6fc47a09f59c246b407b"
+  },
+  "danceCheckFigureInPart": "{part}: {figure}",
+  "@danceCheckFigureInPart": {
+    "x-sourceSha256": "269c73b5cabe9a0aeebaec15a397ad72e873c7a2e905cda351fb6edcc4d1b2be"
+  },
+  "danceCheckFigureNumbered": "Figur {number}: {figure}",
+  "@danceCheckFigureNumbered": {
+    "x-sourceSha256": "e10eef0ff049ffcc4ffd2068eaa31a19f9a9b49fbf9f4827fc8950725baadb57"
+  },
+  "settingsExperimentalCheckChoreographyHeader": "Koreografitjek",
+  "@settingsExperimentalCheckChoreographyHeader": {
+    "x-sourceSha256": "4374f997a5abcee60c42dcec21976b7b4d5c06472cc113ee0c0e4a28f20edbae"
+  },
+  "settingsExperimentalCheckChoreographyTitle": "Tjek koreografi",
+  "@settingsExperimentalCheckChoreographyTitle": {
+    "x-sourceSha256": "7d02f6bd189fc985cf6179e91691ce8e1492c2bea9e940bbc815f244fb879a3d"
+  },
+  "settingsExperimentalCheckChoreographySubtitle": "Viser i en contra-dans’ detaljer, om dens figurer kan danses i rækkefølge og får rækken til at progressere. Det, tjekket viser, kan være en mangel i tjekket, ikke i dansen.",
+  "@settingsExperimentalCheckChoreographySubtitle": {
+    "x-sourceSha256": "ec8c375d0515f1150e467eeeba1ff350ca917e23ae4c163fe4daf48e87f7519d"
+  },
+  "danceCheckDoesNotProgressIfProgressionAssumed": "Progresserer ikke, progression antaget",
+  "@danceCheckDoesNotProgressIfProgressionAssumed": {
+    "x-sourceSha256": "7cabe01af777f2e2ee49ac0555a9a6cc730ae49bf7fbdd10c775b57399d70308"
+  },
+  "danceCheckFigureDidNotFitIfProgressionAssumed": "En figur passede ikke, progression antaget",
+  "@danceCheckFigureDidNotFitIfProgressionAssumed": {
+    "x-sourceSha256": "75caa8e0df241038640aa02bd2472e0757afed41b48397c840791584d1d0d20e"
+  },
+  "danceCheckFigureDidNotFitUnnamedBody": "En figur kunne ikke danses derfra, hvor danserne stod.",
+  "@danceCheckFigureDidNotFitUnnamedBody": {
+    "x-sourceSha256": "24228925e8a33f0916e72549000adc79bb42a23a6ec19658775184ed892db869"
+  },
+  "danceCheckAssumedUnnamedNote": "Dansen angiver ikke, hvor den progresserer, så tjekket antog hvor.",
+  "@danceCheckAssumedUnnamedNote": {
+    "x-sourceSha256": "858f9f12eef283bc496c148b81ee8e0eb557fc6e7262f840ca37ae979f72c660"
   }
 }
