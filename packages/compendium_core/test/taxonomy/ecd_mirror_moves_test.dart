@@ -352,6 +352,14 @@ void main() {
           'neighbor turning mirror shoulder round',
         ),
         ('ecd_siding', 'shoulder', null, 'neighbor siding by mirror shoulders'),
+        // An arm turn's line names no move, under a wording too.
+        ('ecd_arm_turn', 'hand', null, 'neighbor turning by mirror arms'),
+        (
+          'ecd_arm_turn',
+          'hand',
+          '{who} {move}',
+          'neighbor turning by mirror arms',
+        ),
       ]) {
         final stored = checkWording(
           wording ?? _renderer.moveWordingTemplate(move)!,

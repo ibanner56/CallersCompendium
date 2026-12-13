@@ -1513,10 +1513,17 @@ class FigureRenderer {
     final twoPerson =
         def.id == 'petronella' &&
         figure.params[petronellaTwoPersonParam] == true;
+    final mirrored = readsAsMirror(def.id, taxonomy.effectiveParams(figure));
     final sourceName = isTakeOnly
         ? 'take'
         : twoPerson
         ? 'two-person $renderedName'
+        // A mirror arm turn's line names no move: `ecdTemplateFor` says
+        // "mirror arm" ("neighbor mirror arm"), under a dialect's wording too.
+        : mirrored &&
+              def.id == 'ecd_arm_turn' &&
+              !rendered.contains(renderedName)
+        ? '$mirrorSide arm'
         : renderedName;
     if (sourceName.isEmpty || !rendered.contains(sourceName)) {
       return _gerundiveRenderedFallback(figure.move, rendered);
@@ -1540,13 +1547,13 @@ class FigureRenderer {
             // wheel"). Never contra's "doing a" (the maintainer's ruling of
             // 13 December 2026); a siding, named as a gerund already, reads
             // as named ("ones lead, neighbor swirly mirror side").
-            : readsAsMirror(def.id, taxonomy.effectiveParams(figure))
+            : mirrored
             ? (isEcdMove(def.id)
-                  ? _ecdModifierWordings[def.id]?.call(renderedName) ??
+                  ? _ecdModifierWordings[def.id]?.call(sourceName) ??
                         (def.id == 'ecd_siding'
-                            ? renderedName
-                            : 'turning $renderedName')
-                  : 'doing a $renderedName')
+                            ? sourceName
+                            : 'turning $sourceName')
+                  : 'doing a $sourceName')
             : hasDialectMoveSubstitution
             ? _gerundiveDialectMoveName(renderedName)
             : _gerundiveMoveName(figure.move, def.id, renderedName),
@@ -1697,7 +1704,7 @@ class FigureRenderer {
 
   static final RegExp _stepAndHonor = RegExp(r'\bstep and honor\b');
   static final RegExp _armWord = RegExp(r'^arm\b');
-  static final RegExp _mirrorArm = RegExp(r'^mirror arm\b');
+  static final RegExp _mirrorArm = RegExp(r'^mirror arm(?: turn)?\b');
   static final RegExp _mirrorHandTurn = RegExp(r'^mirror hand turn\b');
   // A siding's style may come first ("straight mirror siding"); nothing
   // else, so a destination's own words are left alone.
