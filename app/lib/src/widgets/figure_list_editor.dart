@@ -3423,6 +3423,9 @@ class _FigureDraftCardState extends State<_FigureDraftCard> {
             value:
                 draft.params[key] ??
                 containerDestinationSpecs[key]!.defaultValue,
+            // A value no choice offers (from a newer build or a hand-edited
+            // file) shows as nothing chosen and is kept until changed.
+            correctsValue: false,
             onChanged: (v) {
               applyContainerDestinationChange(draft.params, key: key, value: v);
               widget.onChanged();
@@ -3562,7 +3565,15 @@ class _FigureDraftCardState extends State<_FigureDraftCard> {
                 // Where the whole group ends (ECD taxonomy v2, #2875): only
                 // in an English dance, the maintainer's ruling of 13
                 // December 2026. Offered at every level, as the title is.
-                if (widget.taxonomy.form == DanceForm.ecd) ...[
+                // A group that already stores one shows it in any dance, so
+                // a dance changed from English can still clear the
+                // destination its lines show (the implementer's call;
+                // clearing it on the change of form was rejected as a
+                // silent loss).
+                if (widget.taxonomy.form == DanceForm.ecd ||
+                    widget.draft.params.containsKey(
+                      containerDestinationParam,
+                    )) ...[
                   _buildContainerDestination(keyPrefix),
                   const SizedBox(height: 8),
                 ],

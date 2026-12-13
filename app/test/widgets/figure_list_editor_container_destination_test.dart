@@ -173,4 +173,33 @@ void main() {
     );
     expect(_field('destination'), findsNothing);
   });
+
+  testWidgets('a contra group that stores one shows it, so it can clear it', (
+    tester,
+  ) async {
+    final drafts = [
+      FigureDraft(
+          meanwhileSides: [
+            _step('allemande', {'who': 'role1s', 'hand': 'right'}),
+            _step('orbit', {'who': 'role2s'}),
+          ],
+        )
+        ..params['beats'] = 8
+        ..params['destination'] = 'allImproper',
+    ];
+    await _pumpOpen(tester, drafts, contraTaxonomy);
+    expect(_field('destination'), findsOneWidget);
+    await _set(tester, 'destination', ParamVocab.unspecified);
+    expect(drafts.single.params.containsKey('destination'), isFalse);
+    expect(_field('destination'), findsNothing);
+  });
+
+  testWidgets('a value no choice offers is kept when the group is opened', (
+    tester,
+  ) async {
+    final drafts = _ecdGroup()..single.params['destination'] = 'nowhereYet';
+    await _pumpOpen(tester, drafts, ecd);
+    expect(_field('destination'), findsOneWidget);
+    expect(drafts.single.params['destination'], 'nowhereYet');
+  });
 }
