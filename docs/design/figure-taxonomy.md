@@ -3713,7 +3713,9 @@ bumps](#dance-links-and-taxonomy-bumps)).
       makes of "men", "ladies", "larks" and "robins" ("head men cross").
       Plural only, as `side couples` is: "head man" stays text. A bare
       `sides` stays text, because in a longways set "the sides" may be the
-      side lines; a bare `heads` is read in any formation. "Leads" and "follows" are read nowhere in English yet.
+      side lines. A bare `heads` is read in any formation, longways
+      included; the maintainer kept that on 2026-12-13, rather than limit
+      it to square and four-couple sets. "Leads" and "follows" are read nowhere in English yet.
       A contra forward and back in `headCouples` formation now converts to
       English, as one in `sideCouples` did.
     - **Older devices.** A v1 build shows these figures in the same words
