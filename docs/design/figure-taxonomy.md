@@ -3547,11 +3547,12 @@ bumps](#dance-links-and-taxonomy-bumps)).
       the English pairs stay the four the maintainer chose. Rejected:
       pairing them, which would change what a custom figure's "other who"
       offers without a ruling.
-    - **Reading.** The ECD line reader reads `heads`, `head couples`,
-      `sides` (only `side couples` before), and `head`/`side` before
-      `role1s` or `role2s`, which is what the scrub makes of "men", "ladies",
-      "larks" and "robins" ("head men cross"). Plural only, as `side
-      couples` is. "Leads" and "follows" are read nowhere in English yet.
+    - **Reading.** The ECD line reader reads `heads`, `head couples`, and
+      `head`/`side` before `role1s` or `role2s`, which is what the scrub
+      makes of "men", "ladies", "larks" and "robins" ("head men cross").
+      Plural only, as `side couples` is: "head man" stays text. A bare
+      `sides` stays text, because in a longways set "the sides" may be the
+      side lines; a bare `heads` is read in any formation. "Leads" and "follows" are read nowhere in English yet.
       A contra forward and back in `headCouples` formation now converts to
       English, as one in `sideCouples` did.
     - **Older devices.** A v1 build shows these figures in the same words

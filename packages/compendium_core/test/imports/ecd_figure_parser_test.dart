@@ -2176,11 +2176,6 @@ void main() {
           'distance': 'double',
           'goBack': true,
         });
-        reads('Sides forward and back', 'ecd_forward_and_back', {
-          'who': ['sideCouples'],
-          'distance': 'double',
-          'goBack': true,
-        });
         readsSteps('Heads cross and go below', [
           (
             'ecd_change_places',
@@ -2231,9 +2226,12 @@ void main() {
         });
       });
 
-      test('`sides` is not read where it is not dancers', () {
-        staysCustom('Partners change sides');
-        staysCustom('Set to both sides');
+      test('a bare `sides` is not read as the side couples', () {
+        // In a longways set "the sides" may be the side lines. A bare
+        // `heads` is read wherever dancers go, in any formation.
+        staysCustom('Set to the sides');
+        staysCustom('Sides forward and back');
+        reads('Set to the heads', 'ecd_set', {'whom': 'headCouples'});
       });
     });
 

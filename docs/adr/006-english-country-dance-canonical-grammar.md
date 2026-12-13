@@ -12,8 +12,7 @@
   and so are four figures raised on 11 December 2026 (§9.8).
   Rulings made on 10 and 11 December 2026, after the taxonomy was checked
   against English dance sources, are recorded in §9.7 with the issues that
-  track them, beside one item tracked at the maintainer's request but not
-  yet ruled on. §12.2 S1 is revised for figures borrowed
+  track them, with the head couples, ruled on 13 December 2026. §12.2 S1 is revised for figures borrowed
   between contra and English dances by
   [ADR-010](010-figures-borrowed-across-dance-forms.md), accepted
   11 December 2026, and not yet implemented.
@@ -70,7 +69,7 @@ head and side dancers by role: `headRole1s`, `headRole2s`, `sideRole1s` and
 `sideRole2s`, the square taxonomy's own tokens. They join ECD taxonomy v2,
 which the spiral opened (below). The maintainer chose this shape on
 13 December 2026 ([#2864](https://github.com/ibanner56/CallersCompendium/issues/2864), §9.7). The line reader reads `heads`,
-`head couples`, `sides`, and the head and side dancers in the role words
+`head couples`, and the head and side dancers in the role words
 it already reads, such as "head men" and "side larks" (it reads no
 "leads" or "follows" anywhere yet).
 
@@ -1733,7 +1732,7 @@ together in v2, in the next release, and are being worked on now. Spiral
 ([#2874](https://github.com/ibanner56/CallersCompendium/issues/2874)) was
 implemented first, at the maintainer's request of 12 December 2026, and opened
 that bump (v2); the rest join v2 while it is unreleased, as `crosses` and
-`casts` ([#2863](https://github.com/ibanner56/CallersCompendium/issues/2863))
+`casts` ([#2863](https://github.com/ibanner56/CallersCompendium/issues/2863)),
 the destinations
 ([#2860](https://github.com/ibanner56/CallersCompendium/issues/2860)) and the
 head couples ([#2864](https://github.com/ibanner56/CallersCompendium/issues/2864)) have. The

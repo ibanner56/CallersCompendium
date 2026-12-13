@@ -235,8 +235,9 @@ void main() {
 
     test('the ECD head couples and head dancers read back (ECD taxonomy '
         'v2, #2864)', () {
-      // The dictionary is frozen: a word it does not hold as an ECD `who`
-      // list costs its own bytes and still reads back exactly.
+      // The dictionary is frozen. It holds these words as a square's `who`
+      // and a contra formation, not as an ECD `who` list; either way the
+      // figures read back exactly.
       final figures = [
         Figure(
           move: 'ecd_forward_and_back',
@@ -253,7 +254,7 @@ void main() {
           'sideRole1s',
           'sideRole2s',
         ])
-          Figure(
+          testFigure(
             move: 'ecd_cross',
             params: {
               'who': [who],

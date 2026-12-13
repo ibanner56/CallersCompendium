@@ -246,7 +246,7 @@ void main() {
   });
 
   group('the head and side couples (ECD taxonomy v2, #2864)', () {
-    Figure cross(String who) => Figure(
+    Figure cross(String who) => testFigure(
       move: 'ecd_cross',
       params: {
         'who': [who],
@@ -273,7 +273,10 @@ void main() {
       // The square's tokens, shown through the one map the renderer reads
       // for any form (`squareRoleSelectorWords`). Canonical text keeps the
       // role token, as it does for `role1s`.
-      expect(_renderer.renderCanonical(cross('headRole1s')), 'head role1s cross');
+      expect(
+        _renderer.renderCanonical(cross('headRole1s')),
+        'head role1s cross',
+      );
       expect(
         _renderer.render(cross('headRole1s'), Dialect.larksRobins),
         'head larks cross',

@@ -862,9 +862,8 @@ reads callers' shorthand too:
   and left-hand stars, `Rsh` and `Lsh` (or `R-sh`) the right and left shoulder,
   `ptr` and `nbr` partner and neighbor, and `R-file` and `L-file` the right and
   left file.
-- `Heads` and `Sides` are the head and side couples (`Heads forward and
-  back`), and `Head men` or `Side larks` the head or side dancers by role
-  (`Head men cross`).
+- `Heads` are the head couples (`Heads forward and back`), and `Head men` or
+  `Side larks` the head or side dancers by role (`Head men cross`).
 - `the` before dancers changes nothing: `3s gate the 2s`.
 - `Everyone siding with neighbor` is neighbors siding.
 - `circle 6-hands to the right once round` and `hands six halfway` say the
