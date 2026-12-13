@@ -479,8 +479,9 @@ On a computer (Linux, macOS or Windows) only:
   **Medium** puts the same icon beside its label; **Compact** uses a smaller
   icon and label, for the densest bar. You can choose it once the bar is on.
 
-Both are choices about one screen, so they stay on this device and don't sync,
-but a backup keeps them.
+Both sync to your other devices with [Device Sync](./device-sync.md), so every
+computer you use shows the same navigation. A phone or tablet keeps its own
+navigation.
 
 ### Easter eggs
 

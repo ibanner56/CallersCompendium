@@ -8,6 +8,8 @@ import 'package:compendium_core/compendium_core.dart'
 import '../../l10n/app_localizations.dart';
 import '../data/figure_count_format.dart';
 import '../data/figure_count_format_labels.dart';
+import '../data/horizontal_top_nav_scope.dart';
+import '../data/top_nav_size_labels.dart';
 
 /// The name a person knows a synced setting by, for surfaces that must say
 /// which setting they mean — the conflict choice above all, where "Setting"
@@ -129,6 +131,8 @@ String? syncSettingLabel(AppLocalizations l10n, String key) => switch (key) {
   'show_performed_toggles' => l10n.settingsGeneralShowPerformedTogglesTitle,
   'show_program_pay' => l10n.settingsProgramShowPayTitle,
   'set_list_color_coding' => l10n.settingsAppearanceSetListColorTitle,
+  'horizontal_top_nav' => l10n.settingsAppearanceHorizontalNavTitle,
+  'horizontal_top_nav_size' => l10n.settingsAppearanceTopNavSizeTitle,
   'shorthand_mappings' => l10n.settingsDefaultsFigureShorthandsTitle,
   'compound_shorthands' => l10n.shorthandsCompoundTitle,
   'user_figure_shorthands' => l10n.shorthandsUserFigureSyncLabel,
@@ -198,6 +202,13 @@ String syncSettingValueText(
     if (value == EventRuleOrder.manual.name) return l10n.eventRulesOrderManual;
     if (value == EventRuleOrder.mostUsed.name) {
       return l10n.eventRulesOrderMostUsed;
+    }
+  }
+  // The top navigation bar's size, as Settings names it. A value this build
+  // does not know falls through to its text.
+  if (key == kHorizontalTopNavSizeKey) {
+    for (final size in TopNavSize.values) {
+      if (value == size.name) return topNavSizeLabel(l10n, size);
     }
   }
   // A form's figure count format (#2231), as Settings names it. A token

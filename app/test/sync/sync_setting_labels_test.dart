@@ -196,6 +196,35 @@ void main() {
       expect(syncSettingValueText(l10n, 'mostUsed', key: 'theme'), 'mostUsed');
     });
 
+    test('names the navigation bar settings and its sizes as Settings '
+        'does, not the stored names', () {
+      expect(
+        syncSettingLabel(l10n, 'horizontal_top_nav'),
+        l10n.settingsAppearanceHorizontalNavTitle,
+      );
+      expect(
+        syncSettingLabel(l10n, 'horizontal_top_nav_size'),
+        l10n.settingsAppearanceTopNavSizeTitle,
+      );
+      for (final (stored, label) in [
+        ('compact', l10n.settingsAppearanceTopNavSizeCompact),
+        ('medium', l10n.settingsAppearanceTopNavSizeMedium),
+        ('full', l10n.settingsAppearanceTopNavSizeFull),
+      ]) {
+        expect(
+          syncSettingValueText(l10n, stored, key: 'horizontal_top_nav_size'),
+          label,
+        );
+      }
+      // A size this build does not know is shown as stored, and the same
+      // word under another key is not renamed.
+      expect(
+        syncSettingValueText(l10n, 'huge', key: 'horizontal_top_nav_size'),
+        'huge',
+      );
+      expect(syncSettingValueText(l10n, 'full', key: 'theme'), 'full');
+    });
+
     test('names each form\'s figure count format and its choices, not '
         'the stored tokens (#2231)', () {
       expect(
