@@ -6859,6 +6859,24 @@ abstract class AppLocalizations {
   /// **'Enter a tempo from {min} to {max} beats per minute, or leave it empty'**
   String danceEditorTempoOutOfRange(int min, int max);
 
+  /// Label of the dance editor field, beside Meter, for how many beats (steps) a bar of an English country dance is counted in, when its source says so: a dance written in 4/4 is often counted in 2. Empty means the bars are counted by the meter. Read with the unit after the number (danceEditorBeatsPerBarSuffix): 'Counted in 2 beats a bar'.
+  ///
+  /// In en, this message translates to:
+  /// **'Counted in'**
+  String get danceEditorBeatsPerBarLabel;
+
+  /// Unit shown after the number in the dance editor's Counted in field (danceEditorBeatsPerBarLabel): how many beats each bar of the dance is counted in.
+  ///
+  /// In en, this message translates to:
+  /// **'beats a bar'**
+  String get danceEditorBeatsPerBarSuffix;
+
+  /// Error under the dance editor's Counted in field (danceEditorBeatsPerBarLabel) when the number typed is below {min} or above {max} beats a bar. An empty field is allowed and means the bars are counted by the dance's meter.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a number of beats from {min} to {max}, or leave it empty to count by the meter'**
+  String danceEditorBeatsPerBarOutOfRange(int min, int max);
+
   /// Line under a dance's title on the dance detail screen, listing the other names the dance is known by.
   ///
   /// In en, this message translates to:
@@ -6918,6 +6936,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Tempo: {bpm} BPM'**
   String danceTempoValue(int bpm);
+
+  /// On the dance detail screen, the Perform card and exported dance cards: how many beats (steps) a bar of an English country dance is counted in, where its source states a number its meter does not, such as a dance in 4/4 counted in 2. Shown after the meter, separated by a middle dot: 'Meter: 4/4 · Counted in 2'.
+  ///
+  /// In en, this message translates to:
+  /// **'Counted in {beats}'**
+  String danceCountedInValue(int beats);
 
   /// On the dance detail screen and the Perform card: the dance's written meter (time signature), labelled. {meter} is free text the caller typed, such as 3/2 or 6/8. Shown beside the key, separated by a middle dot.
   ///
@@ -13429,10 +13453,10 @@ abstract class AppLocalizations {
   /// **'{count, plural, =1{1 of them also takes the file\'s title and credit.} other{{count} of them also take the file\'s title and credit.}}'**
   String importReviewReimportTitleWarning(int count);
 
-  /// Last sentence of the re-import warning above Import: how many of the dances being re-imported are English dances that the incoming figures make another form (such as contra), which removes their Barnes reference (where the tune is printed in the Barnes books; 'Barnes' is a name and stays as is) or their Starts improper mark (danceEditorImproperLabel), or their tempo (beats per minute), which only an English dance has. Each such row names which of them it loses (danceReimportFormChangeNotice, danceReimportFormChangeTempoNotice).
+  /// Last sentence of the re-import warning above Import: how many of the dances being re-imported are English dances that the incoming figures make another form (such as contra), which removes their Barnes reference (where the tune is printed in the Barnes books; 'Barnes' is a name and stays as is) or their Starts improper mark (danceEditorImproperLabel), or their tempo (beats per minute), or the beats a bar they are counted in (danceEditorBeatsPerBarLabel), which only an English dance has. Each such row names which of them it loses (danceReimportFormChangeNotice, danceReimportFormChangeTempoNotice, danceReimportFormChangeBeatsPerBarNotice).
   ///
   /// In en, this message translates to:
-  /// **'{count, plural, =1{1 of them becomes another dance form and loses its Barnes reference, Starts improper mark or tempo, as its row says.} other{{count} of them become another dance form and lose their Barnes reference, Starts improper mark or tempo, as their rows say.}}'**
+  /// **'{count, plural, =1{1 of them becomes another dance form and loses its Barnes reference, Starts improper mark, tempo or beats a bar, as its row says.} other{{count} of them become another dance form and lose their Barnes reference, Starts improper mark, tempo or beats a bar, as their rows say.}}'**
   String importReviewReimportRemovesWarning(int count);
 
   /// Screen-reader label that prefixes the overwrite-warning message with 'Warning:'.
@@ -17946,6 +17970,12 @@ abstract class AppLocalizations {
   /// **'Its tempo will be removed.'**
   String get danceReimportFormChangeTempoNotice;
 
+  /// Sentence added after danceReimportFormChangeNotice when the re-import changes an English dance to another form and so removes how many beats a bar the dance is counted in (danceEditorBeatsPerBarLabel), which only an English dance has. Shown on a line of its own after that notice.
+  ///
+  /// In en, this message translates to:
+  /// **'The beats a bar it is counted in will be removed.'**
+  String get danceReimportFormChangeBeatsPerBarNotice;
+
   /// Title for the signed published-collection catalog.
   ///
   /// In en, this message translates to:
@@ -21040,6 +21070,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Tempo'**
   String get csvColumnTempo;
+
+  /// Column heading in an exported dances CSV spreadsheet: how many beats a bar of an English country dance is counted in, where its source states one, as a whole number.
+  ///
+  /// In en, this message translates to:
+  /// **'Beats per bar'**
+  String get csvColumnBeatsPerBar;
 
   /// Programs list overflow menu item that exports the programs in the current view as a CSV spreadsheet file.
   ///

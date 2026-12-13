@@ -29,6 +29,7 @@ class UserFigureArgumentEditor extends StatelessWidget {
     this.allowNone = false,
     this.noneLabel,
     this.mixer = false,
+    this.formationShape,
   });
 
   /// Stem of the editor's key: it is `<keyPrefix>-<param key>`.
@@ -47,6 +48,11 @@ class UserFigureArgumentEditor extends StatelessWidget {
   final bool allowNone;
   final String? noneLabel;
   final bool mixer;
+
+  /// The dance's formation (#2907): the four-face-four relationships
+  /// ([ParamVocab.fourFaceFourRelationships]) are offered only in a
+  /// four-face-four or three-face-three, as [mixer] gates the partner series.
+  final FormationShape? formationShape;
 
   static final FigureRenderer _renderer = FigureRenderer(contraTaxonomy);
 
@@ -193,6 +199,7 @@ class UserFigureArgumentEditor extends StatelessWidget {
           onChanged: onChanged,
           dialect: dialect,
           mixer: mixer,
+          formationShape: formationShape,
           correctsValue: false,
         );
     }

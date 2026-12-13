@@ -269,6 +269,16 @@
             "dsl_features": []
           },
           {
+            "name": "beats_per_bar",
+            "getter_name": "beatsPerBar",
+            "moor_type": "int",
+            "nullable": true,
+            "customConstraints": "NULL",
+            "default_dart": null,
+            "default_client_dart": null,
+            "dsl_features": []
+          },
+          {
             "name": "square_kind",
             "getter_name": "squareKind",
             "moor_type": "string",

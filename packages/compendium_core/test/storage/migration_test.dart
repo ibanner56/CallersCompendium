@@ -2459,7 +2459,7 @@ void main() {
     });
   });
 
-  group('v42 -> v43 upgrade (dance tempo, #2969)', () {
+  group('v42 -> v43 upgrade (dance tempo #2969, beats per bar #2970)', () {
     Future<Set<String>> danceColumns(DatabaseConnectionUser db) async => {
       for (final row
           in await db
@@ -2498,13 +2498,14 @@ void main() {
       });
       await db.customSelect('SELECT 1').get();
 
-      expect(await danceColumns(db), contains('tempo'));
+      expect(await danceColumns(db), containsAll(['tempo', 'beats_per_bar']));
       final dance = await CompendiumRepositories(
         db,
         contraTaxonomy,
       ).dances.getById('d1');
       expect(dance, isNotNull);
       expect(dance!.tempo, isNull);
+      expect(dance.beatsPerBar, isNull);
       expect(dance.meter, '3/2');
       expect(dance.barnesReference, 'BI p. 60');
       expect(
@@ -2521,6 +2522,12 @@ void main() {
       final repos = CompendiumRepositories(db, contraTaxonomy);
       await repos.dances.update(dance.copyWith(tempo: 112));
       expect((await repos.dances.getById('d1'))!.tempo, 112);
+
+      // And a stated beats per bar once the dance states one (#2970).
+      await repos.dances.update(
+        (await repos.dances.getById('d1'))!.copyWith(beatsPerBar: 2),
+      );
+      expect((await repos.dances.getById('d1'))!.beatsPerBar, 2);
     });
 
     test('is idempotent over a column that already exists', () async {
@@ -2543,6 +2550,39 @@ void main() {
       await db.customSelect('SELECT 1').get();
 
       expect(await danceColumns(db), contains('tempo'));
+      final version = await db.customSelect('PRAGMA user_version').getSingle();
+      expect(version.read<int>('user_version'), 43);
+    });
+
+    test('adds beats_per_bar beside a tempo column that already exists, and '
+        'is idempotent over beats_per_bar too', () async {
+      final raw = sqlite3.sqlite3.openInMemory();
+      final historical = GeneratedHelper().databaseForVersion(
+        NativeDatabase.opened(raw, closeUnderlyingOnClose: false),
+        42,
+      );
+      await historical.customSelect('SELECT 1').get();
+      await historical.close();
+      raw.execute('ALTER TABLE dances ADD COLUMN tempo INTEGER NULL');
+
+      var db = CompendiumDatabase(
+        NativeDatabase.opened(raw, closeUnderlyingOnClose: false),
+      );
+      await db.customSelect('SELECT 1').get();
+      expect(await danceColumns(db), containsAll(['tempo', 'beats_per_bar']));
+      await db.close();
+
+      // Again from v42 with both columns there: no duplicate-column error.
+      raw.execute('PRAGMA user_version = 42');
+      db = CompendiumDatabase(
+        NativeDatabase.opened(raw, closeUnderlyingOnClose: false),
+      );
+      addTearDown(() async {
+        await db.close();
+        raw.close();
+      });
+      await db.customSelect('SELECT 1').get();
+      expect(await danceColumns(db), containsAll(['tempo', 'beats_per_bar']));
       final version = await db.customSelect('PRAGMA user_version').getSingle();
       expect(version.read<int>('user_version'), 43);
     });

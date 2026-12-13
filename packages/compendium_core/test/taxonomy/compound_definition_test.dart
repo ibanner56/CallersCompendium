@@ -454,6 +454,8 @@ void main() {
         'nextNeighbors',
         'thirdNeighbors',
         'fourthNeighbors',
+        'fifthNeighbors',
+        'oppositeNeighbors',
         u,
       });
       expect(

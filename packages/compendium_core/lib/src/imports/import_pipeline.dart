@@ -1578,8 +1578,11 @@ class ImportPipeline {
     callingNotes: src.callingNotes,
     walkthrough: src.walkthrough,
     // A meter or key too: most sources carry none (the native archive, the
-    // Caller's Companion mapping and a CSV with those columns do), and a
-    // linked-over English dance counts its typed bar ranges by its meter.
+    // Caller's Companion mapping and a CSV with those columns do), and an
+    // English dance that states no beats per bar counts its typed bar ranges
+    // by its meter. A meter kept this way stays though the linked-over
+    // dance's stated beats per bar does not (below), so where [src] states
+    // none, the kept meter counts the bars.
     meter: src.meter.isNotEmpty ? src.meter : keepFrom?.meter ?? '',
     musicalKey: src.musicalKey.isNotEmpty
         ? src.musicalKey
@@ -1590,6 +1593,10 @@ class ImportPipeline {
     // A tempo likewise: a source that states none keeps the linked-over
     // dance's (the constructor still clears it if [src] is not English).
     tempo: src.tempo ?? keepFrom?.tempo,
+    // A stated beats per bar is not kept that way (#2970): it decides how the
+    // phrase structure counts its bars, and the structure is always [src]'s,
+    // so a count kept from the linked-over dance could disagree with it.
+    beatsPerBar: src.beatsPerBar,
     // The square fields (ADR-007 §8.1) likewise: only the native archive and
     // a Caller's Companion square's repeat order carry any, so a source left
     // at the default keeps what the linked-over dance holds. The texts go

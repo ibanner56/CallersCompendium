@@ -606,11 +606,7 @@ class _CardBuilder {
     // if any count is no whole number of half bars, the whole card stays in
     // beats.
     final dance = entry.dance;
-    final barTiming = barTimingFor(
-      dance.form,
-      dance.phraseStructure,
-      meter: dance.meter,
-    );
+    final barTiming = barTimingForDance(dance);
     // Each count reads from where its figure starts, so where the phrases
     // differ in beats per bar it is in the bars of its own phrase.
     final timing =

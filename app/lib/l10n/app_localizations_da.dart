@@ -4405,6 +4405,17 @@ class AppLocalizationsDa extends AppLocalizations {
   }
 
   @override
+  String get danceEditorBeatsPerBarLabel => 'Talt i';
+
+  @override
+  String get danceEditorBeatsPerBarSuffix => 'slag pr. takt';
+
+  @override
+  String danceEditorBeatsPerBarOutOfRange(int min, int max) {
+    return 'Angiv et antal slag fra $min til $max, eller lad feltet stå tomt for at tælle efter taktarten';
+  }
+
+  @override
   String danceAlsoKnownAs(String titles) {
     return 'Også kendt som $titles';
   }
@@ -4448,6 +4459,11 @@ class AppLocalizationsDa extends AppLocalizations {
   @override
   String danceTempoValue(int bpm) {
     return 'Tempo: $bpm BPM';
+  }
+
+  @override
+  String danceCountedInValue(int beats) {
+    return 'Talt i $beats';
   }
 
   @override
@@ -9063,9 +9079,9 @@ class AppLocalizationsDa extends AppLocalizations {
       count,
       locale: localeName,
       other:
-          '$count af dem får en anden danseform og mister deres Barnes-henvisning, markering Starter improper eller deres tempo, som deres rækker viser.',
+          '$count af dem får en anden danseform og mister deres Barnes-henvisning, markering Starter improper, deres tempo eller deres slag pr. takt, som deres rækker viser.',
       one:
-          '1 af dem får en anden danseform og mister sin Barnes-henvisning, markering Starter improper eller sit tempo, som dens række viser.',
+          '1 af dem får en anden danseform og mister sin Barnes-henvisning, markering Starter improper, sit tempo eller sine slag pr. takt, som dens række viser.',
     );
     return '$_temp0';
   }
@@ -12347,6 +12363,10 @@ class AppLocalizationsDa extends AppLocalizations {
   String get danceReimportFormChangeTempoNotice => 'Dens tempo fjernes.';
 
   @override
+  String get danceReimportFormChangeBeatsPerBarNotice =>
+      'Antallet af slag pr. takt, den tælles i, fjernes.';
+
+  @override
   String get publishedCollectionsTitle => 'Udgivne samlinger';
 
   @override
@@ -14451,6 +14471,9 @@ class AppLocalizationsDa extends AppLocalizations {
 
   @override
   String get csvColumnTempo => 'Tempo';
+
+  @override
+  String get csvColumnBeatsPerBar => 'Slag pr. takt';
 
   @override
   String get programsExportCsv => 'Eksportér programmer som CSV';

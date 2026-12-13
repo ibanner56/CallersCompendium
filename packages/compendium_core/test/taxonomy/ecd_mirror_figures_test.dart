@@ -399,7 +399,9 @@ void main() {
     });
 
     test('a figure that is not mirrored keeps its canonical text', () {
-      // Unchanged from before v2's mirror: no figure stored earlier moves.
+      // Unchanged by v2's mirror: no figure stored earlier moves. (#2945
+      // dropped the shoulder round's doubled "shoulder", which the v2
+      // rebuild re-indexes.)
       expect(
         _renderer.renderCanonical(
           _f('ecd_shoulder_round', {
@@ -407,7 +409,7 @@ void main() {
             'shoulder': 'right',
           }),
         ),
-        'partners right shoulder shoulder round',
+        'partners right shoulder round',
       );
       expect(
         _renderer.renderCanonical(_f('ecd_turn_single', {'shoulder': 'left'})),

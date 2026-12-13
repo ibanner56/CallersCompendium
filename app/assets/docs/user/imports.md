@@ -541,7 +541,7 @@ column of figures, some notes — you can bring them in without retyping them.
    - **Title** (needed: **Continue** waits until one column is the title);
    - Authors, Composed, Interpreted by, Interpreted in, Type, Formation,
      Progression, Level, Mixed level, Status, Mixer, Rating, Tags, Tunes,
-     Meter, Key, Barnes reference, Tempo, Hook, Calling notes or
+     Meter, Key, Barnes reference, Tempo, Beats per bar, Hook, Calling notes or
      Walkthrough;
    - **Figures**, either one column with one figure per line (or several
      separated by `;`), or one column per phrase (**Figures, A1**, **Figures,
@@ -576,8 +576,9 @@ How the values come in:
   `(8) Partner swing; cast down`, gives that count to the pair, as a Caller's
   Box line does; give each figure its own count, `Partner swing (4 beats); cast
   down (4 beats)`, and each keeps it. An English dance's count in bars, such as
-  `(2 bars)`, is read as that many bars of the meter its row's Meter column
-  states, such as `3/4`; with no meter there, or one that names several, the
+  `(2 bars)`, is read as that many bars of the beats its row's Beats per bar
+  column states, else of the meter its Meter column states, such as `3/4`;
+  with neither, or a meter that names several, the
   count is left to the move's usual length, as the sheet does not say how the
   dance's phrases count their bars. A line that starts with a numbered dancer, such as `N2 swing`, keeps the dancer, unless
   it is written as a phrase label is, with two spaces after it, a `:` or a
@@ -625,6 +626,12 @@ How the values come in:
   one). That field's column in an export from an earlier version is read the
   same way: choose your custom field for the column before importing to keep
   its values there. The app now exports such a field as **Tempo (2)**.
+- **Beats per bar** is how many beats a bar of an English dance is counted
+  in, a whole number from 1 to 12, such as `2` for a 4/4 dance counted in 2
+  (the editor's **Counted in**). It is kept on an English dance, and its
+  phrases are counted in bars of that many beats too (`3` gives four 8-bar
+  phrases of 3 beats). Anything else, or a count on another type of dance,
+  goes into the calling notes.
 - **Tags** are separated by commas, matched to your tags by name, and added
   when new. Your **Import defaults** tags are added too. To keep a comma inside
   a tag, write `\,` (the app's own export does); a backslash is written `\\`,
@@ -1458,12 +1465,17 @@ has no meter or key yet, the incoming ones fill them, since English figures are
 counted in bars of the meter; a meter or key you already set stays. In the same
 way, a dance with the standard phrase structure takes the incoming one, so a
 dance in 3/2 counts its phrases in 3-beat bars (`4*8*3`) as a fresh import
-would; a phrase structure you already set stays.
+would; a phrase structure you already set stays. The beats a bar is
+**Counted in** travel with the phrase structure: the dance takes the incoming
+phrases and count together, only when it has the standard phrases and states
+no count of its own. A dance that states a count keeps its own phrases and
+count.
 
 Everything else on the dance is yours and stays as it is: its title, authors,
 calling notes, walkthrough, status, rating, tags, links, tunes, custom fields and
 source citations. One exception: only an English dance has a Barnes reference,
-a **Starts improper** mark and a tempo, so an English dance that the incoming
+a **Starts improper** mark, a tempo and a **Counted in** number of beats, so an
+English dance that the incoming
 figures make a contra dance loses them, and setting it back to English does
 not bring them back. Your own ratings, tags and notes are never overwritten by a
 re-import, whatever the source: a share file or other Caller's Compendium file,
@@ -1482,7 +1494,7 @@ never change.
 Before you commit, a note above the **Import** button says how many existing
 dances a re-import will update, how many of those will also take the file's
 title and credit, and how many will lose their Barnes reference, **Starts
-improper** mark or tempo because the incoming figures make an English dance another
+improper** mark, tempo or beats a bar because the incoming figures make an English dance another
 form. Each such row says which of them it loses.
 
 A shared file carries the tags, custom fields and published sources its dances
@@ -1562,14 +1574,14 @@ meter and key if the dance has none, and the phrase structure if it has the
 standard one. The Caller's Box and ContraDB hold contra
 dances, so refreshing an English dance from them makes it a contra dance. When
 the refresh changes the dance's form, a notice at the top of the preview says
-so, and names the Barnes reference, **Starts improper** mark and tempo it will
-remove, since only an English dance has them. Everything else is kept: your title,
+so, and names the Barnes reference, **Starts improper** mark, tempo and
+**Counted in** beats it will remove, since only an English dance has them. Everything else is kept: your title,
 notes, rating, tags, links, custom fields, authors, citations, and other saved
 metadata. The import review's **Re-import onto** replaces the same parts, and removes the same
 fields from an English dance it makes contra: a row set to **Re-import onto** says
 when the dance's form changes and names what that removes, and the note above
 **Import** counts the dances that lose their Barnes reference, **Starts
-improper** mark or tempo. Its **Same dance — replace** choices are different: they replace the dance's content (see
+improper** mark, tempo or beats a bar. Its **Same dance — replace** choices are different: they replace the dance's content (see
 [Avoiding duplicates](#avoiding-duplicates)).
 
 ## Importing whole programs

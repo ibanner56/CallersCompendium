@@ -5566,6 +5566,28 @@
       }
     }
   },
+  "danceEditorBeatsPerBarLabel": "Counted in",
+  "@danceEditorBeatsPerBarLabel": {
+    "description": "Label of the dance editor field, beside Meter, for how many beats (steps) a bar of an English country dance is counted in, when its source says so: a dance written in 4/4 is often counted in 2. Empty means the bars are counted by the meter. Read with the unit after the number (danceEditorBeatsPerBarSuffix): 'Counted in 2 beats a bar'."
+  },
+  "danceEditorBeatsPerBarSuffix": "beats a bar",
+  "@danceEditorBeatsPerBarSuffix": {
+    "description": "Unit shown after the number in the dance editor's Counted in field (danceEditorBeatsPerBarLabel): how many beats each bar of the dance is counted in."
+  },
+  "danceEditorBeatsPerBarOutOfRange": "Enter a number of beats from {min} to {max}, or leave it empty to count by the meter",
+  "@danceEditorBeatsPerBarOutOfRange": {
+    "description": "Error under the dance editor's Counted in field (danceEditorBeatsPerBarLabel) when the number typed is below {min} or above {max} beats a bar. An empty field is allowed and means the bars are counted by the dance's meter.",
+    "placeholders": {
+      "min": {
+        "type": "int",
+        "example": "1"
+      },
+      "max": {
+        "type": "int",
+        "example": "12"
+      }
+    }
+  },
   "danceAlsoKnownAs": "Also known as {titles}",
   "@danceAlsoKnownAs": {
     "description": "Line under a dance's title on the dance detail screen, listing the other names the dance is known by.",
@@ -5659,6 +5681,16 @@
       "bpm": {
         "type": "int",
         "example": "112"
+      }
+    }
+  },
+  "danceCountedInValue": "Counted in {beats}",
+  "@danceCountedInValue": {
+    "description": "On the dance detail screen, the Perform card and exported dance cards: how many beats (steps) a bar of an English country dance is counted in, where its source states a number its meter does not, such as a dance in 4/4 counted in 2. Shown after the meter, separated by a middle dot: 'Meter: 4/4 · Counted in 2'.",
+    "placeholders": {
+      "beats": {
+        "type": "int",
+        "example": "2"
       }
     }
   },
@@ -11880,9 +11912,9 @@
       }
     }
   },
-  "importReviewReimportRemovesWarning": "{count, plural, =1{1 of them becomes another dance form and loses its Barnes reference, Starts improper mark or tempo, as its row says.} other{{count} of them become another dance form and lose their Barnes reference, Starts improper mark or tempo, as their rows say.}}",
+  "importReviewReimportRemovesWarning": "{count, plural, =1{1 of them becomes another dance form and loses its Barnes reference, Starts improper mark, tempo or beats a bar, as its row says.} other{{count} of them become another dance form and lose their Barnes reference, Starts improper mark, tempo or beats a bar, as their rows say.}}",
   "@importReviewReimportRemovesWarning": {
-    "description": "Last sentence of the re-import warning above Import: how many of the dances being re-imported are English dances that the incoming figures make another form (such as contra), which removes their Barnes reference (where the tune is printed in the Barnes books; 'Barnes' is a name and stays as is) or their Starts improper mark (danceEditorImproperLabel), or their tempo (beats per minute), which only an English dance has. Each such row names which of them it loses (danceReimportFormChangeNotice, danceReimportFormChangeTempoNotice).",
+    "description": "Last sentence of the re-import warning above Import: how many of the dances being re-imported are English dances that the incoming figures make another form (such as contra), which removes their Barnes reference (where the tune is printed in the Barnes books; 'Barnes' is a name and stays as is) or their Starts improper mark (danceEditorImproperLabel), or their tempo (beats per minute), or the beats a bar they are counted in (danceEditorBeatsPerBarLabel), which only an English dance has. Each such row names which of them it loses (danceReimportFormChangeNotice, danceReimportFormChangeTempoNotice, danceReimportFormChangeBeatsPerBarNotice).",
     "placeholders": {
       "count": {
         "type": "int"
@@ -16291,6 +16323,10 @@
   "@danceReimportFormChangeTempoNotice": {
     "description": "Sentence added after danceReimportFormChangeNotice when the re-import changes an English dance to another form and so removes its tempo (beats per minute), which only an English dance has. Shown on the line after that notice, as a sentence of its own."
   },
+  "danceReimportFormChangeBeatsPerBarNotice": "The beats a bar it is counted in will be removed.",
+  "@danceReimportFormChangeBeatsPerBarNotice": {
+    "description": "Sentence added after danceReimportFormChangeNotice when the re-import changes an English dance to another form and so removes how many beats a bar the dance is counted in (danceEditorBeatsPerBarLabel), which only an English dance has. Shown on a line of its own after that notice."
+  },
   "publishedCollectionsTitle": "Published collections",
   "@publishedCollectionsTitle": {
     "description": "Title for the signed published-collection catalog."
@@ -19423,6 +19459,10 @@
   "csvColumnTempo": "Tempo",
   "@csvColumnTempo": {
     "description": "Column heading in an exported dances CSV spreadsheet: an English country dance's tempo, as a whole number of beats per minute."
+  },
+  "csvColumnBeatsPerBar": "Beats per bar",
+  "@csvColumnBeatsPerBar": {
+    "description": "Column heading in an exported dances CSV spreadsheet: how many beats a bar of an English country dance is counted in, where its source states one, as a whole number."
   },
   "programsExportCsv": "Export programs as CSV",
   "@programsExportCsv": {

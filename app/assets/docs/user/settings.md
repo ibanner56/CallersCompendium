@@ -640,8 +640,9 @@ picker: **Authors**, **Times called**, **Formation**, **Status**, **Level**,
 Which details appear when you share, copy or export a program or dance:
 **Authors**, **Formation**, **Level**, **Mixer**, **Status**, **Phrase**,
 **Calling notes**, **Walkthrough**, **Tunes**, **Hook**, **Sources** and
-**Meter, key, tempo and Barnes**. All are on except **Tunes**, **Hook** and
-**Sources**. See
+**Meter, key, tempo and Barnes**, which also gives the beats an English dance
+is **Counted in** where they differ from its meter. All are on except
+**Tunes**, **Hook** and **Sources**. See
 [Choose which dance fields appear](./sharing.md#choose-which-dance-fields-appear).
 
 ### Collection filters

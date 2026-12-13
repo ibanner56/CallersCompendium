@@ -45,7 +45,9 @@ typeface built to be read from a distance.
 Above the figures, the card shows the dance's title, its authors with the year
 it was composed, who interpreted it and when (if anyone did), its formation
 and level, the tune's meter and key, and an English dance's tempo (such as
-*Tempo: 112 BPM*), on one line when the dance has any of them,
+*Tempo: 112 BPM*), on one line when the dance has any of them, with the beats
+an English dance is counted in after the meter where the two differ (such as
+*Meter: 4/4 · Counted in 2*),
 and where the tune is in the Barnes books (such as *Barnes: BIII p. 92*) when
 you have filled that in; below them come the dance's calling notes. The figure
 where the progression happens is marked with an icon labeled *Progression*. Break and

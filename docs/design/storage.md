@@ -108,7 +108,8 @@ the FTS and index DDL is `database.dart`.
 dances(id PK, title, form, formation_shape, formation_detail,
        formation_improper, progression, phrase_structure, figures_json, hook,
        calling_notes, meter, musical_key, alternate_titles,
-       barnes_reference, tempo NULL, square_kind, repeat_order,
+       barnes_reference, tempo NULL, beats_per_bar NULL, square_kind,
+       repeat_order,
        repeat_order_text,
        new_partner, new_partner_text, singing, free_form NULL,
        interpreted_on NULL, status, level_id NULL,
@@ -1115,20 +1116,34 @@ file past v39 already ran that repair on the same open.)
   later, as it did for v39 until v39 was retired
   (`v42_partial_stamp_repair_test.dart`).
 
-- v43 (#2969): an English dance's tempo. Adds one nullable INTEGER column,
+- v43 (#2969, #2970): an English dance's tempo and its stated beats per
+  bar. Adds two nullable INTEGER columns. The first is
   `dances.tempo` (`Dance.tempo`): a whole number of beats per minute from 30
   to 300 (`kMinDanceTempo`, `kMaxDanceTempo`, the range the Perform
   metronome clamps to), NULL when not stated, which every existing dance is.
   Only an English dance keeps one (`formHasTempo`): the `Dance` constructor
   reads a tempo out of range, or on another form, as not stated, so a dance
   moved off ECD loses it when saved, as the Barnes reference is lost. Added by
-  `_ensureV43Schema` in the `from < 43` step, only if absent; v43 shipped
-  with nothing else, so there is no on-open repair. No data rewritten, no
-  derived index reads it: the Tempo filter compares the column itself
-  ([search.md](search.md), "Tempo"). An archive holding a dance with a tempo
-  is stamped core archive v9 (`archiveSchemaVersionDanceTempo`); Device Sync
-  carries it as the dance key `tempo` without a wire bump
+  `_ensureV43Schema` in the `from < 43` step, only if absent. No data
+  rewritten, no derived index reads it: the Tempo filter compares the column
+  itself ([search.md](search.md), "Tempo"). An archive holding a dance with a
+  tempo is stamped core archive v9 (`archiveSchemaVersionDanceTempo`); Device
+  Sync carries it as the dance key `tempo` without a wire bump
   ([sync-spec.md](sync-spec.md) §4.1 and §6.7).
+  The second, `dances.beats_per_bar` (`Dance.beatsPerBar`, #2970), joined
+  v43 while v43 was unreleased: how many beats (steps) a bar of the dance is
+  counted in, as its source states it, a whole number from 1 to 12
+  (`ecdMaxBeatsPerBar`), NULL when not stated, which every existing dance is.
+  It outranks the meter in counting the dance's bars (ADR-006 §5.5). English
+  dances only (`formHasBeatsPerBar`), read tolerantly as the tempo is. Added
+  by the same `_ensureV43Schema`, column by column, each only if absent; the
+  v43 drift dump and schema class were taken again for it. A database a
+  build from `main` stamped v43 before it joined has no `beats_per_bar`
+  column and is not repaired on open: recreate it (the default for an
+  unreleased version; Claude's call on #2970, rejecting a `beforeOpen`
+  repair like v42's because no such file was known to be in use). An archive holding a dance with a count is stamped v9
+  (`archiveSchemaVersionDanceBeatsPerBar`); Device Sync carries it as the
+  dance key `beatsPerBar` without a wire bump.
 
 ## The delete model
 

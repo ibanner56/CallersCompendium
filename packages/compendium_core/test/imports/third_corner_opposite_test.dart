@@ -8,7 +8,9 @@ import 'package:test/test.dart';
 void main() {
   test('the corners and opposites follow the neighbour series, in order', () {
     final sets = ParamVocab.pairDancerSets;
-    final after = sets.indexOf('fourthNeighbors') + 1;
+    // v41 (#2907) puts the fifth neighbors, opposite neighbors and trail
+    // buddies after the fourth neighbors, still ahead of the corners.
+    final after = sets.indexOf('trailBuddies') + 1;
     expect(sets.sublist(after, after + 4), [
       'firstCorners',
       'secondCorners',

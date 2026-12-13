@@ -24,6 +24,7 @@ import '../model/enums.dart';
 import '../model/figure.dart';
 import '../model/formation.dart';
 import '../model/source_citation.dart';
+import '../taxonomy/dance_formation_context.dart';
 import '../taxonomy/taxonomy_registry.dart' show shippedTaxonomies;
 import '../util/text_sanitizer.dart';
 import '../util/uuid.dart';
@@ -454,7 +455,12 @@ DanceOrganiserDanceMapping mapDanceOrganiserDance(
       ),
     );
   }
-  final read = _readInstructions(instructions.text, form, formation, meter);
+  // A trail buddy reads by the formation the file states, not the one
+  // assumed for a dance whose Format is empty (#2907).
+  final read = withDanceFormation(
+    format.trim().isEmpty ? null : formation.shape,
+    () => _readInstructions(instructions.text, form, formation, meter),
+  );
   if (read.preamble.isNotEmpty) notes.add(read.preamble.join('\n'));
 
   // Notes: URLs become links, the rest stays a note.

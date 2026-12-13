@@ -4496,6 +4496,18 @@
   "@danceEditorTempoOutOfRange": {
     "x-sourceSha256": "6dc75380de9b39ab6a32424223667bb450c7106374326067928546b017205f5f"
   },
+  "danceEditorBeatsPerBarLabel": "Talt i",
+  "@danceEditorBeatsPerBarLabel": {
+    "x-sourceSha256": "023a638b818a2a4613f1664825f9381559eed2dbf5bcb895f0d0b2f89a25ac22"
+  },
+  "danceEditorBeatsPerBarSuffix": "slag pr. takt",
+  "@danceEditorBeatsPerBarSuffix": {
+    "x-sourceSha256": "30c01d52d62c0ba850f4264be7003aaf3ccfc57b598579d553f2fa845d0d3423"
+  },
+  "danceEditorBeatsPerBarOutOfRange": "Angiv et antal slag fra {min} til {max}, eller lad feltet stå tomt for at tælle efter taktarten",
+  "@danceEditorBeatsPerBarOutOfRange": {
+    "x-sourceSha256": "8690f6f6fc899b59d164da1c467eca9a2c5bcd2677dc348fa264de9b884dc2f7"
+  },
   "danceAlsoKnownAs": "Også kendt som {titles}",
   "@danceAlsoKnownAs": {
     "x-sourceSha256": "27dba4b0559050be164ca848e7b23141326a01c6b65fdbc71b9baf35e2056a83"
@@ -4535,6 +4547,10 @@
   "danceTempoValue": "Tempo: {bpm} BPM",
   "@danceTempoValue": {
     "x-sourceSha256": "9305222a3584838c330a459f505867daf6e9449bc9dbca6af6cec039292770d5"
+  },
+  "danceCountedInValue": "Talt i {beats}",
+  "@danceCountedInValue": {
+    "x-sourceSha256": "cd2a1257db273ca899dc99d16cddc2f173c5a6c0e92bba199b362ba30fdac9a7"
   },
   "danceMeterValue": "Taktart: {meter}",
   "@danceMeterValue": {
@@ -8850,9 +8866,9 @@
   "@importReviewReimportTitleWarning": {
     "x-sourceSha256": "f1695458fa6aac28fb41eb780c35447bbbab515fceffe9ce59dd8866c14c0e4f"
   },
-  "importReviewReimportRemovesWarning": "{count, plural, =1{1 af dem får en anden danseform og mister sin Barnes-henvisning, markering Starter improper eller sit tempo, som dens række viser.} other{{count} af dem får en anden danseform og mister deres Barnes-henvisning, markering Starter improper eller deres tempo, som deres rækker viser.}}",
+  "importReviewReimportRemovesWarning": "{count, plural, =1{1 af dem får en anden danseform og mister sin Barnes-henvisning, markering Starter improper, sit tempo eller sine slag pr. takt, som dens række viser.} other{{count} af dem får en anden danseform og mister deres Barnes-henvisning, markering Starter improper, deres tempo eller deres slag pr. takt, som deres rækker viser.}}",
   "@importReviewReimportRemovesWarning": {
-    "x-sourceSha256": "527296cabbb51f8be241eb1512fc89fe85f2d17ce7aafad435dec06745e613b4"
+    "x-sourceSha256": "c3cd18a8dcecfa0db7fbcf02f82e2a71576625d189c855e2485cacb776269944"
   },
   "importReviewWarningPrefix": "Advarsel: {message}",
   "@importReviewWarningPrefix": {
@@ -11834,6 +11850,10 @@
   "@danceReimportFormChangeTempoNotice": {
     "x-sourceSha256": "712e4d6c23f593c5fa6f5128b8f2f85f43a88f24403734aa9076c942280d27ad"
   },
+  "danceReimportFormChangeBeatsPerBarNotice": "Antallet af slag pr. takt, den tælles i, fjernes.",
+  "@danceReimportFormChangeBeatsPerBarNotice": {
+    "x-sourceSha256": "fa9922a6909569f0ec34af1df2c15053a99bb13e6f0c5539e77e7e7e91958750"
+  },
   "publishedCollectionsTitle": "Udgivne samlinger",
   "@publishedCollectionsTitle": {
     "x-sourceSha256": "950ff774d5f3db217773cf01ce4ae60c38f9bfed26f61dd9fc93d95418ba25c0"
@@ -13869,6 +13889,10 @@
   "csvColumnTempo": "Tempo",
   "@csvColumnTempo": {
     "x-sourceSha256": "214b5b846cf3925f87ea67310e74493e27d226b85e43eaa96c0a75a7a57b9c63"
+  },
+  "csvColumnBeatsPerBar": "Slag pr. takt",
+  "@csvColumnBeatsPerBar": {
+    "x-sourceSha256": "f9a399427d599a2a2fb742a9c24c04063e09494590e492f5e00fe36775770c5e"
   },
   "programsExportCsv": "Eksportér programmer som CSV",
   "@programsExportCsv": {

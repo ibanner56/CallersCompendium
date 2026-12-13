@@ -183,7 +183,8 @@ there is one more: **Print calling cards**, one small card for each of the progr
 
 The set list — text and PDF alike — is titles, event details, and slot notes by
 default, with each dance's author shown next to its title if you have authors
-turned on, and its meter, key and tempo if you have meter, key, tempo and
+turned on, and its meter, key and tempo (with the beats an English dance is
+counted in, where they differ from its meter) if you have meter, key, tempo and
 Barnes turned on
 (see [Choose which dance fields appear](#choose-which-dance-fields-appear)
 below). When you choose **Share set
@@ -191,7 +192,8 @@ list (text)**, **Copy set list**, or **Export / print PDF**, the app asks
 **Include figures?** with two choices:
 
 - **Set list only** — titles, event details, slot notes, the author, and the
-  meter, key and tempo (the default). None of your other selected dance fields appear
+  meter, key and tempo, with the beats an English dance is counted in (the
+  default). None of your other selected dance fields appear
   here — formation, level, mixer, status, phrase, calling notes, walkthrough,
   tunes, hook, sources, the composed and interpreted years, the interpreters
   and the Barnes reference only ever show up on the richer per-dance card
@@ -254,7 +256,9 @@ without it.
 such as *Pat Shaw (1951)*, and who interpreted it and when on a line of its
 own, such as *Interpreted by Cecil Sharp (1916)*. **Meter, key, tempo and
 Barnes** prints the tune's meter and key, and an English dance's tempo, on one
-line, such as *Meter: 6/8 · Key: G minor · Tempo: 112 BPM*, and the Barnes
+line, such as *Meter: 6/8 · Key: G minor · Tempo: 112 BPM*, with the beats an
+English dance is **Counted in** after the meter where the two differ
+(*Meter: 4/4 · Counted in 2*), and the Barnes
 reference on the next, such as *Barnes: BIII p. 92*.
 It is on by default. If your checklist was saved by a version of the app that
 didn't offer it, it is off: tick it to print them.
@@ -400,8 +404,8 @@ through the system dialog, because there is no file share sheet to open.
 Each row holds the dance's title, authors and when it was composed, who
 interpreted it and when, type, formation, progression, level, whether it is a
 mixed-level dance and a mixer, status, your star **rating** (empty when
-unrated), tags, tunes, meter, key, its Barnes reference and tempo (English
-dances),
+unrated), tags, tunes, meter, key, its Barnes reference, tempo and beats per
+bar (English dances),
 a square's kind, repeat order, new partner and whether it is a singing call
 (empty for other types), published sources, hook, calling notes, walkthrough and figures, then one
 column for each custom field with **Include in sharing** on, headed by the
@@ -682,7 +686,8 @@ The blocks:
 - `authors` — with the year the dance was composed, and who interpreted it and
   when.
 - `meta` — formation, level, mixer, status and phrase on one line.
-- `music` — the meter, key and tempo, and the Barnes reference, on one line.
+- `music` — the meter (with the beats an English dance is counted in, where
+  they differ from it), key and tempo, and the Barnes reference, on one line.
 - `figures`, `notes` (calling notes), `walkthrough`, `hook`, `tunes` and
   `sources`.
 - `program` and `number` — the program's title, and the dance's number in its
