@@ -2,7 +2,11 @@ import '../model/figure.dart';
 import '../taxonomy/contra_taxonomy.dart';
 import '../taxonomy/taxonomy.dart';
 import 'callersbox_figure_dialect.dart'
-    show forwardAndBackSideFrontEnd, lineWithTrailingFacings, tcbFigureFrontEnd;
+    show
+        forwardAndBackSideFrontEnd,
+        lineWithTrailingFacings,
+        tcbFigureFrontEnd,
+        tcbNamedModifier;
 import 'figure_parser.dart';
 import 'figure_text_scrub.dart';
 import 'free_text_entry.dart' show displayedForwardAndBackSide;
@@ -88,6 +92,18 @@ Figure? parseMeanwhileSide(
   return forwardAndBackSide(side, taxonomy: taxonomy, scrub: scrub) ??
       (identical(frontEnd, tcbFigureFrontEnd)
           ? lineWithTrailingFacings(side, taxonomy: taxonomy, scrub: scrub)
+          : null) ??
+      // T6 batch E: a side `Slice left; men give-and-take neighbor N2` is the
+      // modifier a line of its own is, as Re-check reads a stored side
+      // (agent's call, from a review).
+      (identical(frontEnd, tcbFigureFrontEnd)
+          ? tcbNamedModifier(
+              side,
+              beats: 0,
+              progression: false,
+              taxonomy: taxonomy,
+              scrub: scrub,
+            )
           : null) ??
       read;
 }
