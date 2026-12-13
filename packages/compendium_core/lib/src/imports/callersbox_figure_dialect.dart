@@ -526,10 +526,11 @@ List<Figure> parseFigureLines(
 /// decides the who, the shoulder and the length case by case; the rules
 /// below for the other lines are the agent's calls:
 ///
-/// * The passes are plain codes (`(WL;N2R)`, any [tcbPassPerson] reads, so
-///   `O`, `ON` and `TB` too), at least two, alternating
-///   between a centre pair (`W`, `M`, alternating) and a pair at the ends
-///   (also alternating), with the shoulder alternating. `pass1`, `shoulder`, `pass2` and `where`
+/// * The passes are plain codes (`(WL;N2R)`: `W`, `M`, `P*`, `N*`, `S*`, and
+///   since taxonomy v41 `O`, `ON` and `TB`, each as [tcbPassPerson] reads
+///   it), at least two, alternating between a centre pair (`W`, `M`,
+///   alternating) and a pair at the ends (also alternating, by the dancers
+///   each code names, so `O` then `ON` is one pair twice), with the shoulder alternating. `pass1`, `shoulder`, `pass2` and `where`
 ///   (and a `with hands` note) are what the hey reader makes of the first
 ///   two.
 /// * The turn comes where the next centre pass would, by that pair (its
@@ -589,8 +590,12 @@ List<Figure>? tcbBrokenHey(
       if (who == lastCentre) return null;
       lastCentre = who;
     } else {
-      if (who == lastEnd) return null;
-      lastEnd = who;
+      // By the dancers the code names, not its spelling: `O` and `ON`, `N`
+      // and `N1`, or `TB` and `S` outside a four-face-four dance are the
+      // same pair, so they cannot alternate.
+      final ends = tcbPassPerson(who);
+      if (ends == lastEnd) return null;
+      lastEnd = ends;
     }
   }
   // The turn takes the next pass, which must be a centre pass.

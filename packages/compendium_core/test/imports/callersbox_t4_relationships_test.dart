@@ -515,6 +515,7 @@ void main() {
     for (final (code, ends) in const [
       ('OR', 'oppositeNeighbors'),
       ('ONR', 'oppositeNeighbors'),
+      // Coverage, not a guard: the broken-hey reader read `N5` before.
       ('N5R', 'fifthNeighbors'),
     ]) {
       test('$code ends', () {
@@ -543,6 +544,39 @@ void main() {
         expect(figures.first.params['pass2'], ends, reason: '$shape');
       }
       expect(_one(line).isCustom, isTrue, reason: 'no formation');
+    });
+
+    // The ends alternate by the dancers each code names, not its spelling.
+    test('two codes for one pair of ends do not alternate', () {
+      for (final (line, shape) in const [
+        ('Broken hey (WL;OR;ML;ONR;women allemande left 1)', null),
+        ('Broken hey 1/2 (OL;WR;ONL;men allemande left 1)', null),
+        ('Broken hey (WL;NR;ML;N1R;women allemande left 1)', null),
+        (
+          'Broken hey (WL;TBR;ML;SR;women allemande left 1)',
+          FormationShape.dupleImproper,
+        ),
+      ]) {
+        final figures = withDanceFormation(
+          shape,
+          () => parseFigureLines(line, beats: 12, frontEnd: tcbFigureFrontEnd),
+        );
+        expect(figures, hasLength(1), reason: '$line @ $shape');
+        expect(figures.single.isCustom, isTrue, reason: '$line @ $shape');
+      }
+    });
+
+    test('a trail buddy and a shadow alternate in a four-face-four dance', () {
+      final figures = withDanceFormation(
+        FormationShape.fourFaceFour,
+        () => parseFigureLines(
+          'Broken hey (WL;TBR;ML;SR;women allemande left 1)',
+          beats: 12,
+          frontEnd: tcbFigureFrontEnd,
+        ),
+      );
+      expect(figures.map((f) => f.move), ['hey', 'allemande']);
+      expect(figures.first.params['pass2'], 'trailBuddies');
     });
   });
 }

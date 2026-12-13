@@ -2007,10 +2007,12 @@ left custom.
   left, travel: 1}` in 4. The maintainer said the pass list decides the
   who, the shoulder and the length case by case.
 - **The agent's calls:**
-  - The passes are plain codes (any code `tcbPassPerson` reads, so since
-    taxonomy v41 an `O`, `ON` or `TB` end pair too, #2907; a `TB` reads by
-    the dance's formation) alternating between the centre pair (`W`,
-    `M`, alternating) and a pair at the ends (also alternating), with
+  - The passes are plain codes (`W`, `M`, `P*`, `N*`, `S*`, and since
+    taxonomy v41 `O`, `ON` and `TB`, #2907, each as `tcbPassPerson` reads
+    it, so a `TB` by the dance's formation) alternating between the centre
+    pair (`W`, `M`, alternating) and a pair at the ends (also alternating,
+    by the dancers each code names: `O` then `ON`, or `N` then `N1`, is one
+    pair twice and stays custom), with
     alternating shoulders, at least two of them. `pass1`, `shoulder`, `pass2`, `where` and a
     `with hands` note are what the hey reader makes of the first two.
   - The turn takes the next centre pass, by that pair (its `who` is the
