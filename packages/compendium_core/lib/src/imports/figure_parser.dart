@@ -548,8 +548,10 @@ final RegExp _rAndLThrough = RegExp(r'\br\s*&\s*l\b(?!\s*(?:through|thru)\b)');
 /// direction, hand or shoulder (maintainer decision, #1975): `Circle L`,
 /// `pull by R`, `pass L`, `pass by L` (#2591), `Slide L`, `Slice L`, `alle R`. The set of moves is
 /// the author's reading of the maintainer's list: the shared reader has no
-/// `loop`, `cross` or `step` move, and ContraDB's zig-zag reads its own
-/// sides (`_zigZagSide`), so those words are not listed. Anywhere else a lone
+/// `cross` or `step` move, `loop` (a cast of 0 places, v41) is read only
+/// with its side spelled out, as The Caller's Box always writes it outside a
+/// circulate (whose readers take `l`/`r` themselves), and ContraDB's zig-zag
+/// reads its own sides (`_zigZagSide`), so those words are not listed. Anywhere else a lone
 /// letter stays as written, so a position note such as `(Rob R, Lar L)` is not
 /// read as directions.
 void _spellBareSides(List<String> w) {
@@ -1450,6 +1452,7 @@ final List<_Recognizer> _recognizers = [
   // correctness-critical either.
   _handCast,
   _cast,
+  _loop,
   _contraCorners,
   _giveAndTake,
   _poussette,
@@ -2207,6 +2210,12 @@ _Match? _handCast(List<String> w) {
 // displayed cast types back in as itself. A bare "cast" and "cast back" both
 // leave `direction` unstated, which the display shows as "cast back".
 //
+// A shoulder with no "back" before it, no count, no `around` and no
+// destination is a cast of 0 places, a loop (taxonomy v41): "role1s cast right" is how the app
+// shows one (the maintainer, 2026-12-13: a bare cast left or right now reads
+// as 0 places, so the display reads back as itself; "cast back left" keeps
+// places unstated).
+//
 // "To <dancer>" (The Caller's Box's mixer "Women cast back to P2") has no slot:
 // the cast's `destination` is a place, not a person. It is kept as a note
 // rather than dropped.
@@ -2255,10 +2264,18 @@ _Match? _cast(List<String> w) {
       direction = _castShoulder(peek());
       if (direction != null) i++;
   }
+  final bareShoulder = direction == 'left' || direction == 'right'
+      ? rest.isNotEmpty && rest.first != 'back'
+      : false;
 
   int? places;
   final count = _castPlaceCount(peek());
-  if (count != null && (peek(1) == 'place' || peek(1) == 'places')) {
+  if (!castOff && peek() == '0' && peek(1) == 'places') {
+    // "0 places": how the app shows a cast of 0 places it cannot show as a
+    // loop ("ones cast up 0 places"), so that display reads back.
+    places = 0;
+    i += 2;
+  } else if (count != null && (peek(1) == 'place' || peek(1) == 'places')) {
     places = count;
     i += 2;
   } else if (castOff && count != null && int.tryParse(peek()!) != null) {
@@ -2290,6 +2307,17 @@ _Match? _cast(List<String> w) {
     i = rest.length;
   }
   if (i != rest.length) return null;
+  // A cast around someone keeps places unstated: a loop around someone is
+  // not a loop (the maintainer, 2026-12-12: "Leave looping around someone
+  // custom"), so the agent's call is that "cast right around neighbor" stays
+  // the cast it was read as before.
+  if (bareShoulder &&
+      places == null &&
+      whom == null &&
+      destination == null &&
+      note == null) {
+    places = 0;
+  }
 
   return _Match('cast', {
     'who': ?who,
@@ -2297,6 +2325,45 @@ _Match? _cast(List<String> w) {
     'places': ?places,
     'whom': ?whom,
     'destination': ?destination,
+  }, note);
+}
+
+/// A loop (survey batch F, T6 row 23): a cast of 0 places, turning out and
+/// coming back to the same place, read from The Caller's Box's
+/// `role1s loop right`. The maintainer's reading (2026-12-12): "`cast`, but
+/// updated to accept 0 places"; "All loop lines with recognized named dancers
+/// parse to this, but unrecognized groups remain custom". `loop` must be
+/// followed straight by its side; `to <dancer>'s place` (`role1s loop right
+/// to neighbor's place`) is kept as the note, as proposed and approved. A
+/// loop around someone (`role1s loop clockwise around partner`) and anything
+/// else on the line stay custom ("Leave looping around someone custom").
+_Match? _loop(List<String> w) {
+  final at = w.indexOf('loop');
+  if (at == -1 || at + 1 >= w.length) return null;
+  final subject = w.sublist(0, at);
+  String? who;
+  if (subject.isNotEmpty) {
+    who = _takeDancer(subject);
+    _dropFiller(subject);
+    if (who == null || subject.isNotEmpty) return null;
+  }
+  final direction = _castShoulder(w[at + 1]);
+  if (direction == null) return null;
+  final rest = w.sublist(at + 2);
+  String? note;
+  if (rest.isNotEmpty) {
+    if (rest.first != 'to') return null;
+    final place = castDestinationFromWords(rest.sublist(1));
+    // Only a dancer's place: a numbered place or "the top" is a cast that
+    // travels, not a loop.
+    final phrase = place == null ? '' : castDestinationPhrase(place);
+    if (!phrase.endsWith("'s place")) return null;
+    note = phrase;
+  }
+  return _Match('cast', {
+    'who': ?who,
+    'direction': direction,
+    'places': 0,
   }, note);
 }
 

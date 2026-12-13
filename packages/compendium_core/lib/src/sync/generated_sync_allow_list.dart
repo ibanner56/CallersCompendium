@@ -202,6 +202,7 @@ const Set<String> generatedShareableSettingsKeys = {
   'canonical_discouraged_terms',
   'canonical_figure_text',
   'capitalize_figures',
+  'check_choreography',
   'collection_hidden_facets',
   'collection_tile_visible_fields',
   'colour_dance_theme',

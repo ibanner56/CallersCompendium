@@ -139,6 +139,7 @@ String? syncSettingLabel(AppLocalizations l10n, String key) => switch (key) {
   'show_glossary' => l10n.settingsExperimentalShowGlossaryTitle,
   'show_custom_figures' => l10n.settingsExperimentalShowCustomFiguresTitle,
   'show_repertoire_dashboard' => l10n.settingsExperimentalShowRepertoireTitle,
+  'check_choreography' => l10n.settingsExperimentalCheckChoreographyTitle,
   'suggestions_enabled' => l10n.settingsSuggestionsEnabledTitle,
   'suggestion_settings' => l10n.settingsSuggestionsEditorTitle,
   'suggestions_in_perform_swap' => l10n.settingsSuggestionsInPerformSwapTitle,

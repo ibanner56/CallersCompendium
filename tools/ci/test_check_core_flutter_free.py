@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Offline tests for the compendium_core Flutter-free guard."""
+"""Offline tests for the Flutter-free guard on compendium_core and compendium_rubric."""
 
 from __future__ import annotations
 
@@ -11,6 +11,7 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 
 from check_core_flutter_free import (  # noqa: E402
+    GUARDED,
     comment_free,
     reachable_packages,
     source_failures,
@@ -26,6 +27,45 @@ def test_dependency_closure_reaches_transitive_flutter() -> None:
         ],
     }
     assert reachable_packages(graph) == {"middle", "flutter"}
+
+
+def test_closure_is_walked_from_each_guarded_package() -> None:
+    graph = {
+        "packages": [
+            {"name": "compendium_core", "dependencies": ["collection"]},
+            {"name": "compendium_rubric", "dependencies": ["compendium_core", "bad"]},
+            {"name": "collection", "dependencies": []},
+            {"name": "bad", "dependencies": ["flutter"]},
+            {"name": "flutter", "dependencies": []},
+        ],
+    }
+    assert reachable_packages(graph, "compendium_core") == {"collection"}
+    assert reachable_packages(graph, "compendium_rubric") == {
+        "compendium_core",
+        "collection",
+        "bad",
+        "flutter",
+    }
+
+
+def test_rubric_is_guarded_beside_core() -> None:
+    assert GUARDED == {
+        "compendium_core": Path("packages") / "compendium_core",
+        "compendium_rubric": Path("packages") / "compendium_rubric",
+    }
+
+
+def test_bin_and_tool_directives_are_scanned() -> None:
+    with tempfile.TemporaryDirectory() as temporary:
+        package = Path(temporary)
+        for name in ("bin", "tool"):
+            (package / name).mkdir()
+            (package / name / "main.dart").write_text(
+                "import 'package:flutter/foundation.dart';\n", encoding="utf-8"
+            )
+        failures, scanned = source_failures(package)
+    assert scanned == 2
+    assert len(failures) == 2
 
 
 def test_comments_do_not_become_directives() -> None:

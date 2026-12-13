@@ -23254,6 +23254,186 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Only an alternate'**
   String get programsCombinedRepeatAlternateEverywhereChip;
+
+  /// Tooltip and screen reader label of the chip on a contra dance's details that shows what the experimental choreography check found (#1031).
+  ///
+  /// In en, this message translates to:
+  /// **'Choreography check (experimental)'**
+  String get danceCheckTooltip;
+
+  /// Chip label on a contra dance's details while the experimental choreography check runs.
+  ///
+  /// In en, this message translates to:
+  /// **'Checking choreography…'**
+  String get danceCheckRunning;
+
+  /// Choreography check result: every figure could be danced and the set progresses as the dance marks it (ADR-008 §3.1 "Works").
+  ///
+  /// In en, this message translates to:
+  /// **'Works'**
+  String get danceCheckWorks;
+
+  /// Choreography check result: the figures work, but the dance does not mark which figure progresses, so the check assumed one. Must read as weaker than "Works".
+  ///
+  /// In en, this message translates to:
+  /// **'Works, progression assumed'**
+  String get danceCheckWorksIfProgressionAssumed;
+
+  /// Choreography check result: every figure could be danced, but the dancers do not end where the progression says. What the check found, not a verdict on the dance.
+  ///
+  /// In en, this message translates to:
+  /// **'Doesn\'t progress'**
+  String get danceCheckDoesNotProgress;
+
+  /// Choreography check result: a figure could not be danced from where the dancers stood. What the check found, not a verdict on the dance.
+  ///
+  /// In en, this message translates to:
+  /// **'A figure didn\'t fit'**
+  String get danceCheckFigureDidNotFit;
+
+  /// Choreography check result: the check cannot read this dance yet. Never a failure of the dance.
+  ///
+  /// In en, this message translates to:
+  /// **'Can\'t check yet'**
+  String get danceCheckCannotCheckYet;
+
+  /// Explanation sheet body for the "Works" result.
+  ///
+  /// In en, this message translates to:
+  /// **'Every figure can be danced from where the dancers stand, and the set progresses as the dance marks it.'**
+  String get danceCheckWorksBody;
+
+  /// Explanation sheet body for the "Works, progression assumed" result. Followed by where the check assumed the progression.
+  ///
+  /// In en, this message translates to:
+  /// **'Every figure can be danced, and the set progresses if the dance progresses where the check assumed.'**
+  String get danceCheckWorksIfProgressionAssumedBody;
+
+  /// Explanation sheet line before the list of figures where the choreography check assumed the progression.
+  ///
+  /// In en, this message translates to:
+  /// **'The dance doesn\'t mark where it progresses, so the check assumed it progresses here:'**
+  String get danceCheckAssumedNote;
+
+  /// Explanation sheet hint after the assumed-progression list.
+  ///
+  /// In en, this message translates to:
+  /// **'If the dance progresses somewhere else, mark that figure as the progression in the editor.'**
+  String get danceCheckAssumedHint;
+
+  /// Explanation sheet body for the "Doesn't progress" result.
+  ///
+  /// In en, this message translates to:
+  /// **'Every figure can be danced, but the dancers don\'t end up where the dance\'s progression says they should.'**
+  String get danceCheckDoesNotProgressBody;
+
+  /// Explanation sheet body for the "A figure didn't fit" result. Followed by the figure.
+  ///
+  /// In en, this message translates to:
+  /// **'This figure couldn\'t be danced from where the dancers were standing:'**
+  String get danceCheckFigureDidNotFitBody;
+
+  /// Explanation sheet body for the "A figure didn't fit" result when no single figure is to blame.
+  ///
+  /// In en, this message translates to:
+  /// **'No figure performs the progression the dance describes.'**
+  String get danceCheckNoFigurePerformsProgression;
+
+  /// Explanation sheet body for "Can't check yet": a figure is free text.
+  ///
+  /// In en, this message translates to:
+  /// **'A figure is written as free text, which the check can\'t read.'**
+  String get danceCheckFreeTextBody;
+
+  /// Explanation sheet body for "Can't check yet": the dance has no figures.
+  ///
+  /// In en, this message translates to:
+  /// **'This dance has no figures to check.'**
+  String get danceCheckNoFiguresBody;
+
+  /// Explanation sheet body for "Can't check yet" when the check names the figure it cannot handle. Followed by the figure.
+  ///
+  /// In en, this message translates to:
+  /// **'The check doesn\'t handle this figure, or one of its options, yet:'**
+  String get danceCheckNotYetFigureBody;
+
+  /// Explanation sheet body for "Can't check yet" when the check names no figure.
+  ///
+  /// In en, this message translates to:
+  /// **'The check doesn\'t handle one of this dance\'s figures, its formation or its progression yet.'**
+  String get danceCheckNotYetDanceBody;
+
+  /// Explanation sheet body for "Can't check yet": the stored figures could not be read.
+  ///
+  /// In en, this message translates to:
+  /// **'The figures couldn\'t be read.'**
+  String get danceCheckUnreadableBody;
+
+  /// Explanation sheet body for "Can't check yet": the check itself failed. Never the dance's fault.
+  ///
+  /// In en, this message translates to:
+  /// **'The check ran into a problem of its own with this dance.'**
+  String get danceCheckInternalErrorBody;
+
+  /// Last paragraph of every choreography check explanation sheet (ADR-008 §3.1: a finding, not a verdict).
+  ///
+  /// In en, this message translates to:
+  /// **'This check is experimental. It dances the figures in order and reports what it found, not a verdict on the dance: it may not yet know the usual reading of every figure.'**
+  String get danceCheckExperimentalNote;
+
+  /// A figure named in a choreography check explanation: its phrase part (such as A2) and its text.
+  ///
+  /// In en, this message translates to:
+  /// **'{part}: {figure}'**
+  String danceCheckFigureInPart(String part, String figure);
+
+  /// A figure named in a choreography check explanation when the dance has no phrase parts: its position, counted from 1, and its text.
+  ///
+  /// In en, this message translates to:
+  /// **'Figure {number}: {figure}'**
+  String danceCheckFigureNumbered(int number, String figure);
+
+  /// Header of the Experimental settings section for the choreography check (#1031).
+  ///
+  /// In en, this message translates to:
+  /// **'Choreography check'**
+  String get settingsExperimentalCheckChoreographyHeader;
+
+  /// Title of the switch that shows the choreography check on a contra dance's details. Also names the setting in Device Sync's list of synced settings.
+  ///
+  /// In en, this message translates to:
+  /// **'Check choreography'**
+  String get settingsExperimentalCheckChoreographyTitle;
+
+  /// Subtitle of the Check choreography switch.
+  ///
+  /// In en, this message translates to:
+  /// **'Shows on a contra dance\'s details whether its figures can be danced in order and progress the set. What it reports may be a gap in the check, not in the dance.'**
+  String get settingsExperimentalCheckChoreographySubtitle;
+
+  /// Choreography check result: "Doesn't progress", where the dance does not mark which figure progresses and the check assumed one, so the finding may be the guess's.
+  ///
+  /// In en, this message translates to:
+  /// **'Doesn\'t progress, progression assumed'**
+  String get danceCheckDoesNotProgressIfProgressionAssumed;
+
+  /// Choreography check result: "A figure didn't fit", where the dance does not mark which figure progresses and the check assumed one, so the finding may be the guess's.
+  ///
+  /// In en, this message translates to:
+  /// **'A figure didn\'t fit, progression assumed'**
+  String get danceCheckFigureDidNotFitIfProgressionAssumed;
+
+  /// Explanation sheet body for "A figure didn't fit" when the figure can no longer be named.
+  ///
+  /// In en, this message translates to:
+  /// **'A figure couldn\'t be danced from where the dancers were standing.'**
+  String get danceCheckFigureDidNotFitUnnamedBody;
+
+  /// Explanation sheet line when the choreography check assumed the progression but the figures it assumed can no longer be named.
+  ///
+  /// In en, this message translates to:
+  /// **'The dance doesn\'t mark where it progresses, so the check assumed where.'**
+  String get danceCheckAssumedUnnamedNote;
 }
 
 class _AppLocalizationsDelegate
