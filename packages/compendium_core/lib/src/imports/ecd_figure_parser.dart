@@ -1513,8 +1513,9 @@ Object? _shoulder(
 Object? _where(_Bag bag, List<String> allowed) => _oneOf(bag, 'where', allowed);
 
 /// The verb rules whose movement takes a mirror (ECD v2, #2829): a
-/// `mirror` before the verb, or each role's side named after it, reads as
-/// the [mirrorSide] in its side param ([_mirrorOr]).
+/// `mirror` before the verb reads as the [mirrorSide] in its side param
+/// ([_mirrorOr]); so, for some, does each role's side named after it
+/// ([_roleSidesRules]).
 const Set<String> _mirrorRules = {
   'shoulder_round',
   'siding',
@@ -1523,11 +1524,24 @@ const Set<String> _mirrorRules = {
   'turn',
 };
 
+/// The verb rules that read each role's side after the movement as a
+/// mirror ([_Reader.takeRoleSides]): the shoulder moves, as the maintainer
+/// ruled for shoulder round on 12 December 2026. Not a hand or arm turn:
+/// there a mirror is two pairs turning by opposite hands, which "men by the
+/// right, women by the left" in one pair does not say (the implementer's
+/// call).
+const Set<String> _roleSidesRules = {
+  'shoulder_round',
+  'siding',
+  'back_to_back',
+};
+
 /// A movement's side, or [mirrorSide] when the line says mirror (`mirror
 /// siding`), or names each role's side after it (`, role1s by the right,
-/// role2s by the left`), with those words as the note: the maintainer's
-/// ruling of 12 December 2026 for shoulder round (#2829), which keeps
-/// which role takes which side. A mirror beside a stated [side] is
+/// role2s by the left`, after a shoulder move only: [_roleSidesRules]),
+/// with those words as the note: the maintainer's ruling of 12 December
+/// 2026 for shoulder round (#2829), which keeps which role takes which
+/// side. A mirror beside a stated [side] is
 /// unreadable ([_fail]).
 (Object?, String?) _mirrorOr(_Bag bag, Object? side) {
   final mirror = bag.take<bool>('mirror') == true;
@@ -1536,6 +1550,17 @@ const Set<String> _mirrorRules = {
   if (side != null) return (_fail, null);
   return (mirrorSide, roleSides);
 }
+
+/// Whether [verb]'s movement takes a mirror before it ([_mirrorRules]).
+bool _takesMirror(_VerbPhrase? verb) =>
+    verb != null && (_mirrorRules.contains(verb.rule) || _isTurn(verb));
+
+/// Whether [verb] is a turn: `turn`, or `turn and face` / `turn to face`,
+/// which [_Reader.readStep] reads as a turn once a word came before it.
+bool _isTurn(_VerbPhrase? verb) =>
+    verb != null &&
+    (verb.rule == 'turn' ||
+        (verb.rule == 'face' && verb.words.first == 'turn'));
 
 /// [params] with [note] as the step's note, or null when [params] is.
 Map<String, Object?>? _withNote(Map<String, Object?>? params, String? note) =>
@@ -2991,7 +3016,7 @@ class _Reader {
       pos += 2;
       return bag.put('balance', true) || _undo(start);
     }
-    if (_mirrorRules.contains(rule) && takeRoleSides(bag)) return true;
+    if (_roleSidesRules.contains(rule) && takeRoleSides(bag)) return true;
     if (at(pos) == 'and' || at(pos) == ',') {
       pos++;
       // Only a movement that holds an end facing reads one after `and`; for
@@ -3629,14 +3654,19 @@ class _Reader {
     if (at(pos) == 'cloverleaf') return flag('cloverleaf', 1);
     // `mirror shoulder round`, `mirror siding`, `mirror turn` (ECD v2,
     // #2829). Only before a movement that takes a mirror ([_mirrorRules]):
-    // a mirror hey is a movement of its own. `mirror handy hand turn` says
-    // the mirror twice: each dancer gives the hand nearer the other.
+    // a mirror hey is a movement of its own. `mirror handy hand turn` is how
+    // sources word a mirror hand turn: each pair turns by its handy hand,
+    // so the two pairs turn by opposite hands. A siding's style may come
+    // between (`mirror swirly siding`), and so may `and face` or `to face`
+    // after a turn, which [readStep] reads back as the turn.
     if (at(pos) == 'mirror') {
-      if (_mirrorRules.contains(verbAt(pos + 1)?.rule)) {
-        return flag('mirror', 1);
-      }
-      if (at(pos + 1) == 'handy' && verbAt(pos + 2)?.rule == 'turn') {
+      if (_takesMirror(verbAt(pos + 1))) return flag('mirror', 1);
+      if (at(pos + 1) == 'handy' && _isTurn(verbAt(pos + 2))) {
         return flag('mirror', 2);
+      }
+      if (_styleWords.containsKey(at(pos + 1)) &&
+          verbAt(pos + 2)?.rule == 'siding') {
+        return flag('mirror', 1);
       }
     }
     if (wordsAt(pos, const ['balance', 'and']) &&

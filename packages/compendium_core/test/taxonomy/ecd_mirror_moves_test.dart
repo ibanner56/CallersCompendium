@@ -145,6 +145,36 @@ void main() {
         },
         null,
       ),
+      // A turn's end facing after it, even where `turn and face` would
+      // otherwise start a facing step.
+      'neighbors mirror turn and face up': (
+        'ecd_hand_turn',
+        {
+          'who': ['neighbors'],
+          'hand': mirrorSide,
+          'endFacing': 'up',
+        },
+        null,
+      ),
+      'neighbors mirror handy hand turn to face up': (
+        'ecd_hand_turn',
+        {
+          'who': ['neighbors'],
+          'hand': mirrorSide,
+          'endFacing': 'up',
+        },
+        null,
+      ),
+      // The style may come between the mirror and the siding.
+      'partners mirror swirly siding': (
+        'ecd_siding',
+        {
+          'who': ['partners'],
+          'shoulder': mirrorSide,
+          'style': 'swirly',
+        },
+        null,
+      ),
       'partners mirror arm turn and face up': (
         'ecd_arm_turn',
         {
@@ -154,8 +184,8 @@ void main() {
         },
         null,
       ),
-      // Each role's side named after the movement: a mirror whose note keeps
-      // which role takes which side, as for shoulder round.
+      // Each role's side named after a shoulder move: a mirror whose note
+      // keeps which role takes which side, as for shoulder round.
       'partners siding, men by the right, women by the left': (
         'ecd_siding',
         {
@@ -171,22 +201,6 @@ void main() {
           'shoulder': mirrorSide,
         },
         'role2s by the left, role1s by the right',
-      ),
-      'partners turn, men by the right, women by the left': (
-        'ecd_hand_turn',
-        {
-          'who': ['partners'],
-          'hand': mirrorSide,
-        },
-        'role1s by the right, role2s by the left',
-      ),
-      'partners arm, men by the left, women by the right': (
-        'ecd_arm_turn',
-        {
-          'who': ['partners'],
-          'hand': mirrorSide,
-        },
-        'role1s by the left, role2s by the right',
       ),
     };
     for (final MapEntry(key: line, value: (move, params, note))
@@ -204,6 +218,13 @@ void main() {
       'partners mirror arm right',
       'partners mirror siding by the right',
       'partners arm right, men by the right, women by the left',
+      // A hand or arm turn's mirror is two pairs by opposite hands, which
+      // each role's hand in one pair does not say.
+      'partners turn, men by the right, women by the left',
+      'partners arm, men by the left, women by the right',
+      // Not a turn: a mirror turn single or turn alone stays unread.
+      'mirror turn single',
+      'mirror turn alone',
       // Two hands have no side to mirror.
       'partners mirror two hand turn',
       // The same side for both roles is no mirror.
@@ -275,7 +296,9 @@ void main() {
 
     test('a "while" line keeps the mirror', () {
       for (final (move, side, words) in [
-        ('ecd_siding', 'shoulder', 'mirror siding'),
+        // A siding is named as a gerund already: "straight mirror siding",
+        // not "straight doing a mirror siding".
+        ('ecd_siding', 'shoulder', 'neighbor straight mirror siding'),
         ('ecd_hand_turn', 'hand', 'mirror hand turn'),
         ('ecd_arm_turn', 'hand', 'mirror arm'),
       ]) {
@@ -288,6 +311,7 @@ void main() {
               _f(move, {
                 'who': ['neighbors'],
                 side: mirrorSide,
+                if (move == 'ecd_siding') 'style': 'straight',
               }),
             ],
             beats: 8,

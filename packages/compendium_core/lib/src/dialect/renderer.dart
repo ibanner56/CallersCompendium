@@ -1516,9 +1516,11 @@ class FigureRenderer {
             ? 'doing a $sourceName'
             // A mirror figure (taxonomy v41, #2829): the fixed gerunds below
             // replace the whole name and would drop the word "mirror", and a
-            // dialect name's first word is now "mirror" itself.
+            // dialect name's first word is now "mirror" itself. A siding is
+            // named as a gerund already, so a mirror one reads as named
+            // ("ones lead, neighbor swirly mirror siding").
             : readsAsMirror(def.id, taxonomy.effectiveParams(figure))
-            ? 'doing a $renderedName'
+            ? (def.id == 'ecd_siding' ? renderedName : 'doing a $renderedName')
             : hasDialectMoveSubstitution
             ? _gerundiveDialectMoveName(renderedName)
             : _gerundiveMoveName(figure.move, def.id, renderedName),
