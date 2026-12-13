@@ -1664,7 +1664,7 @@ class FigureRenderer {
   static final RegExp _boxTheGnat = RegExp(r'^(balance and )?box the gnat\b');
   static final RegExp _swatTheFlea = RegExp(r'^(balance and )?swat the flea\b');
   static final RegExp _andBalance = RegExp(r'\band balance\b');
-  static final RegExp _changesOf = RegExp(r'^\S+ changes of ');
+  static final RegExp _changesOf = RegExp(r'^\S+ (?:slow )?changes of ');
   static final RegExp _vowelStart = RegExp(r'^[aeiou]');
 
   /// The English movement IDs that have a modifier wording of their own,
@@ -1693,7 +1693,8 @@ class FigureRenderer {
   }
 
   /// "with" before a named figure, and "a" too unless its words already open
-  /// with an article or a count of changes ("3 changes of a circular hey").
+  /// with an article or a count of changes ("3 changes of a circular hey", "3
+  /// slow changes of a circular hey").
   static String _withFigure(String words, {required bool article}) {
     if (!article ||
         words.startsWith('a ') ||

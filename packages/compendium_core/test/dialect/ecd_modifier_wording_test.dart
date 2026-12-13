@@ -203,6 +203,11 @@ void main() {
             },
             'ones with rights and lefts',
           ),
+          (
+            'ecd_circular_hey',
+            {'changes': 3, 'slow': true},
+            'with 3 slow changes of a circular hey',
+          ),
           // "of" in a destination is not a count of changes.
           (
             'ecd_mad_robin',
