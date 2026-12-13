@@ -43,9 +43,12 @@ alongside `compendium_core`.
 `verifyDance(dance)` (in `lib/src/io/verification.dart`) takes a
 `compendium_core` `Dance` and returns one of ADR-008 §3.1's five states:
 `Works`, `WorksIfProgressionAssumed`, `DoesNotProgress`, `FigureDidNotFit` or
-`CannotCheckYet`. Their figure indexes count the dance's top-level figures,
-and the three that can rest on an assumed progression list every figure
-Rubric assumed.
+`CannotCheckYet`. Their figure indexes count the dance's top-level figures.
+It never reports a result that rests on an assumed progression, except a
+dance that compiles with the progression on its very last figure
+(`WorksIfProgressionAssumed`); any other dance that does not mark its
+progression is `CannotCheckYet` with `CannotCheckReason.progressionNotMarked`
+*(user-ruled 2026-12-13)*.
 It runs the same readings as the Caller's Box harness, carries no text (the
 app words each state itself), and never throws. Rubric has its own `Dance`
 type, so import one of the two packages with a prefix.

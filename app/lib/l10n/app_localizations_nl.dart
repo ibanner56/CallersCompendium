@@ -16364,8 +16364,7 @@ class AppLocalizationsNl extends AppLocalizations {
   }
 
   @override
-  String get settingsExperimentalCheckChoreographyHeader =>
-      'Choreografiecontrole';
+  String get settingsExperimentalCheckChoreographyHeader => 'Dansvalidatie';
 
   @override
   String get settingsExperimentalCheckChoreographyTitle =>
@@ -16376,18 +16375,18 @@ class AppLocalizationsNl extends AppLocalizations {
       'Toont bij de details van een contra-dans en in de editor of de figuren op volgorde kunnen worden gedanst en de rij laten progresseren. Wat de controle meldt, kan een gat in de controle zijn, niet in de dans.';
 
   @override
-  String get danceCheckDoesNotProgressIfProgressionAssumed =>
-      'Progresseert niet, progressie aangenomen';
-
-  @override
-  String get danceCheckFigureDidNotFitIfProgressionAssumed =>
-      'Een figuur paste niet, progressie aangenomen';
-
-  @override
   String get danceCheckFigureDidNotFitUnnamedBody =>
       'Een figuur kon niet worden gedanst vanaf waar de dansers stonden.';
 
   @override
   String get danceCheckAssumedUnnamedNote =>
       'De dans geeft niet aan waar hij progresseert, dus de controle nam een plek aan.';
+
+  @override
+  String get danceCheckNoProgressionBody =>
+      'De dans geeft niet aan welke figuur de progressie is, dus de controle kan niet zien waar de set moet eindigen.';
+
+  @override
+  String get danceCheckNoProgressionHint =>
+      'Markeer de figuur waar de dans progresseert wanneer je de dans bewerkt, dan kan de controle draaien.';
 }

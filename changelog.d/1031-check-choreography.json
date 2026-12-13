@@ -3,12 +3,20 @@
   "user_visible": true,
   "app": {
     "added": [
-      "Experimental: Check choreography, turned on in Settings ▸ Experimental. A contra dance's details show whether its figures can be danced in order from where the dancers stand and whether the set progresses: Verified, Verified with the progression assumed when the dance doesn't mark it, Doesn't progress, A figure didn't fit, or Can't check yet. The chip is tinted to match: the theme's \"done\" color (usually green), its error color, or a neutral color. Select the result to see which figure it found and why. It stores nothing, and what it reports is what it found, not a verdict on the dance."
+      "Experimental: Check choreography, turned on in Settings ▸ Experimental ▸ Dance validation. A contra dance's details show whether its figures can be danced in order from where the dancers stand and whether the set progresses: Verified, Verified with the progression assumed when the dance doesn't mark it but works with it on the last figure, Doesn't progress, A figure didn't fit, or Can't check yet (including when the dance doesn't mark its progression, because the check won't guess one anywhere else). The chip is tinted to match: the theme's \"done\" color (usually green), its error color, or a neutral color. Select the result to see which figure it found and why. It stores nothing, and what it reports is what it found, not a verdict on the dance."
     ]
   },
   "core": {
     "added": [
       "The settings registry classifies `check_choreography`, the Experimental Check choreography switch, as a shareable preference."
+    ]
+  },
+  "rubric": {
+    "changed": [
+      "`verifyDance` no longer reports a result that rests on an assumed progression, except a dance that compiles with the progression on its very last figure (`WorksIfProgressionAssumed`, whose list is that figure). Any other dance that does not mark its progression, or that only works, mismatches or refuses on an assumption, reads `CannotCheckYet` with the new `CannotCheckReason.progressionNotMarked`."
+    ],
+    "removed": [
+      "`DoesNotProgress.assumed` and `FigureDidNotFit.assumed`: those results now rest only on a marked progression."
     ]
   }
 }

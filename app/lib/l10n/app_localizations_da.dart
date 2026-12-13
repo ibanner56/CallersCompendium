@@ -16266,7 +16266,7 @@ class AppLocalizationsDa extends AppLocalizations {
   }
 
   @override
-  String get settingsExperimentalCheckChoreographyHeader => 'Koreografitjek';
+  String get settingsExperimentalCheckChoreographyHeader => 'Dansvalidering';
 
   @override
   String get settingsExperimentalCheckChoreographyTitle => 'Tjek koreografi';
@@ -16276,18 +16276,18 @@ class AppLocalizationsDa extends AppLocalizations {
       'Viser i en contra-dans’ detaljer og i editoren, om dens figurer kan danses i rækkefølge og får rækken til at progressere. Det, tjekket viser, kan være en mangel i tjekket, ikke i dansen.';
 
   @override
-  String get danceCheckDoesNotProgressIfProgressionAssumed =>
-      'Progresserer ikke, progression antaget';
-
-  @override
-  String get danceCheckFigureDidNotFitIfProgressionAssumed =>
-      'En figur passede ikke, progression antaget';
-
-  @override
   String get danceCheckFigureDidNotFitUnnamedBody =>
       'En figur kunne ikke danses derfra, hvor danserne stod.';
 
   @override
   String get danceCheckAssumedUnnamedNote =>
       'Dansen angiver ikke, hvor den progresserer, så tjekket antog hvor.';
+
+  @override
+  String get danceCheckNoProgressionBody =>
+      'Dansen angiver ikke, hvilken figur der er dens progression, så tjekket kan ikke se, hvor sættet skal ende.';
+
+  @override
+  String get danceCheckNoProgressionHint =>
+      'Markér den figur, hvor dansen progresserer, når du redigerer dansen, så kan tjekket køre.';
 }

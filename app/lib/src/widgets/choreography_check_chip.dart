@@ -239,22 +239,18 @@ Color choreographyCheckColor(Verification result, ThemeData theme) {
 Iterable<int> figuresNamedBy(Verification result) => switch (result) {
   Works() => const [],
   WorksIfProgressionAssumed(:final assumed) => assumed,
-  DoesNotProgress(:final assumed) => assumed,
-  FigureDidNotFit(:final figure, :final assumed) => [?figure, ...assumed],
+  DoesNotProgress() => const [],
+  FigureDidNotFit(:final figure) => [?figure],
   CannotCheckYet(:final figure) => [?figure],
 };
 
-/// The chip's words for [result] (ADR-008 §3.1's five states). A finding
-/// that rests on an assumed progression says so on the chip itself.
+/// The chip's words for [result] (ADR-008 §3.1's five states). A pass that
+/// rests on an assumed progression says so on the chip itself.
 String choreographyCheckLabel(AppLocalizations l10n, Verification result) =>
     switch (result) {
       Works() => l10n.danceCheckWorks,
       WorksIfProgressionAssumed() => l10n.danceCheckWorksIfProgressionAssumed,
-      DoesNotProgress(:final assumed) when assumed.isNotEmpty =>
-        l10n.danceCheckDoesNotProgressIfProgressionAssumed,
       DoesNotProgress() => l10n.danceCheckDoesNotProgress,
-      FigureDidNotFit(:final assumed) when assumed.isNotEmpty =>
-        l10n.danceCheckFigureDidNotFitIfProgressionAssumed,
       FigureDidNotFit() => l10n.danceCheckFigureDidNotFit,
       CannotCheckYet() => l10n.danceCheckCannotCheckYet,
     };
@@ -323,10 +319,9 @@ class ChoreographyCheckSheet extends StatelessWidget {
       case WorksIfProgressionAssumed(assumed: final figures):
         say(l10n.danceCheckWorksIfProgressionAssumedBody);
         assumed(figures);
-      case DoesNotProgress(assumed: final figures):
+      case DoesNotProgress():
         say(l10n.danceCheckDoesNotProgressBody);
-        assumed(figures);
-      case FigureDidNotFit(figure: final index, assumed: final figures):
+      case FigureDidNotFit(figure: final index):
         final described = index == null ? null : describeFigure(index);
         if (index == null) {
           say(l10n.danceCheckNoFigurePerformsProgression);
@@ -336,9 +331,8 @@ class ChoreographyCheckSheet extends StatelessWidget {
           say(l10n.danceCheckFigureDidNotFitBody);
           figure(index);
         }
-        assumed(figures);
       case CannotCheckYet(reason: final reason, figure: final index):
-        _cannotCheck(l10n, reason, index, say, figure);
+        _cannotCheck(l10n, reason, index, say, figure, canEdit: canEdit);
     }
     say(l10n.danceCheckExperimentalNote);
 
@@ -374,9 +368,13 @@ class ChoreographyCheckSheet extends StatelessWidget {
     CannotCheckReason reason,
     int? index,
     void Function(String) say,
-    void Function(int?) figure,
-  ) {
+    void Function(int?) figure, {
+    required bool canEdit,
+  }) {
     switch (reason) {
+      case CannotCheckReason.progressionNotMarked:
+        say(l10n.danceCheckNoProgressionBody);
+        if (canEdit) say(l10n.danceCheckNoProgressionHint);
       case CannotCheckReason.freeText:
         say(l10n.danceCheckFreeTextBody);
       case CannotCheckReason.noFigures:

@@ -24,6 +24,13 @@ Future<core.Dance> _onceMoreWithFeeling() async {
 
 List<core.Figure> _figures(core.Dance dance) => [...decodedFigures(dance)!];
 
+/// [dance] with its own record marking figure [at] as the progression.
+core.Dance _marking(core.Dance dance, int at) {
+  final figures = _figures(dance);
+  figures[at] = figures[at].copyWith(progression: true);
+  return dance.copyWith(figures: figures);
+}
+
 DanceRun _run(
   DanceOutcome outcome, {
   int? stoppedAt,
@@ -68,7 +75,10 @@ void main() {
       // dances as written (as in failure_report_test.dart).
       final dance = await _onceMoreWithFeeling();
       final figures = _figures(dance);
-      final rotated = [figures.last, ...figures.take(figures.length - 1)];
+      final rotated = [
+        figures.last.copyWith(progression: true),
+        ...figures.take(figures.length - 1),
+      ];
 
       final run = runStoredDance(dance.copyWith(figures: rotated));
       expect(run.outcome, DanceOutcome.figureRefused);
@@ -93,25 +103,50 @@ void main() {
       );
     });
 
-    test('a Double on the import\'s assumption names both guesses', () async {
-      final dance = (await _onceMoreWithFeeling()).copyWith(
-        progression: core.Progression.double,
-      );
-      final run = runStoredDance(dance);
-      final verification = verifyDance(dance);
-      final assumed = [
-        for (final warning in run.warnings)
-          if (warning.kind == WarningKind.assumedProgression) warning.opIndex!,
-      ];
+    test(
+      'a Double on the import\'s assumption reads as the rule says',
+      () async {
+        final dance = (await _onceMoreWithFeeling()).copyWith(
+          progression: core.Progression.double,
+        );
+        final last = _figures(dance).length - 1;
+        final run = runStoredDance(dance);
+        final assumed = {
+          for (final warning in run.warnings)
+            if (warning.kind == WarningKind.assumedProgression)
+              topLevelFigureOf(dance, warning.opIndex!),
+        };
 
-      expect(run.assumedProgressionAt, isNotNull);
-      expect(assumed, isNotEmpty);
-      expect(switch (verification) {
-        WorksIfProgressionAssumed(:final assumed) => assumed,
-        DoesNotProgress(:final assumed) => assumed,
-        FigureDidNotFit(:final assumed) => assumed,
-        _ => null,
-      }, assumed);
+        expect(run.assumedProgressionAt, isNotNull);
+        expect(
+          verifyDance(dance),
+          run.outcome == DanceOutcome.compiled &&
+                  assumed.every((f) => f == last)
+              ? WorksIfProgressionAssumed([last])
+              : const CannotCheckYet(CannotCheckReason.progressionNotMarked),
+        );
+      },
+    );
+
+    group('that does not mark its progression', () {
+      test('is not checked on a guess at an earlier figure', () async {
+        // Rotated so the import's guess can no longer be the last figure.
+        final dance = await _onceMoreWithFeeling();
+        final figures = _figures(dance);
+        final rotated = [figures.last, ...figures.take(figures.length - 1)];
+
+        expect(
+          verifyDance(dance.copyWith(figures: rotated)),
+          const CannotCheckYet(CannotCheckReason.progressionNotMarked),
+        );
+      });
+
+      test('is checked once its record marks one', () async {
+        final dance = await _onceMoreWithFeeling();
+        final last = _figures(dance).length - 1;
+
+        expect(verifyDance(_marking(dance, last)), const Works());
+      });
     });
 
     test('a deferred move names its line', () async {
@@ -178,26 +213,31 @@ void main() {
 
   group('each outcome maps to its ADR-008 state', () {
     late core.Dance dance;
-    setUpAll(() async => dance = await _onceMoreWithFeeling());
+    late int last;
+    setUpAll(() async {
+      final unmarked = await _onceMoreWithFeeling();
+      last = _figures(unmarked).length - 1;
+      dance = _marking(unmarked, last);
+    });
 
     final cases = <String, (DanceRun, Verification)>{
       'compiled as recorded': (_run(DanceOutcome.compiled), const Works()),
-      'compiled on an assumption': (
+      'compiled on an assumption at an earlier figure': (
         _run(DanceOutcome.compiled, assumed: [3]),
-        const WorksIfProgressionAssumed([3]),
+        const CannotCheckYet(CannotCheckReason.progressionNotMarked),
       ),
       'compiled on two assumptions': (
         _run(DanceOutcome.compiled, assumed: [1, 3]),
-        const WorksIfProgressionAssumed([1, 3]),
+        const CannotCheckYet(CannotCheckReason.progressionNotMarked),
       ),
       'mismatch': (_run(DanceOutcome.mismatch), const DoesNotProgress()),
       'mismatch on an assumption': (
         _run(DanceOutcome.mismatch, assumed: [5]),
-        const DoesNotProgress(assumed: [5]),
+        const CannotCheckYet(CannotCheckReason.progressionNotMarked),
       ),
       'refused on an assumption': (
         _run(DanceOutcome.figureRefused, stoppedAt: 2, assumed: [5]),
-        const FigureDidNotFit(2, assumed: [5]),
+        const CannotCheckYet(CannotCheckReason.progressionNotMarked),
       ),
       'refused at a figure': (
         _run(DanceOutcome.figureRefused, stoppedAt: 4),
@@ -250,6 +290,62 @@ void main() {
     for (final MapEntry(key: name, value: (run, expected)) in cases.entries) {
       test(name, () => expect(verificationOf(run, dance), expected));
     }
+
+    group('an assumption at the very last figure is the accepted gap', () {
+      test('compiled', () async {
+        final unmarked = await _onceMoreWithFeeling();
+        for (final d in [unmarked, dance]) {
+          expect(
+            verificationOf(_run(DanceOutcome.compiled, assumed: [last]), d),
+            WorksIfProgressionAssumed([last]),
+          );
+          expect(
+            verificationOf(
+              _run(DanceOutcome.compiled, assumed: [last, last]),
+              d,
+            ),
+            WorksIfProgressionAssumed([last]),
+          );
+        }
+      });
+
+      test('but not a mismatch or a refusal', () {
+        for (final run in [
+          _run(DanceOutcome.mismatch, assumed: [last]),
+          _run(DanceOutcome.figureRefused, stoppedAt: 2, assumed: [last]),
+        ]) {
+          expect(
+            verificationOf(run, dance),
+            const CannotCheckYet(CannotCheckReason.progressionNotMarked),
+          );
+        }
+      });
+    });
+
+    test(
+      'an unmarked dance that runs without a guess is not checked',
+      () async {
+        final unmarked = await _onceMoreWithFeeling();
+        for (final run in [
+          _run(DanceOutcome.compiled),
+          _run(DanceOutcome.mismatch),
+          _run(DanceOutcome.figureRefused, stoppedAt: 2),
+        ]) {
+          expect(
+            verificationOf(run, unmarked),
+            const CannotCheckYet(CannotCheckReason.progressionNotMarked),
+          );
+        }
+        // A reason that is not the progression's still wins.
+        expect(
+          verificationOf(
+            _run(DanceOutcome.figureRefused, stoppedAt: 2, deferred: true),
+            unmarked,
+          ),
+          const CannotCheckYet(CannotCheckReason.deferred, figure: 2),
+        );
+      },
+    );
   });
 
   group('figure indexes are the lines the app lists', () {
@@ -265,7 +361,7 @@ void main() {
         ],
         beats: 16,
       );
-      final withSequence = dance.copyWith(figures: figures);
+      final withSequence = _marking(dance.copyWith(figures: figures), 0);
 
       // Danced positions 0, 1 | 2, 3, 4 (the sequence) | 5 ... count + 1.
       expect(topLevelFigureOf(withSequence, 1), 1);
@@ -284,10 +380,10 @@ void main() {
       );
       expect(
         verificationOf(
-          _run(DanceOutcome.compiled, assumed: [4, count + 1]),
+          _run(DanceOutcome.compiled, assumed: [count + 1]),
           withSequence,
         ),
-        WorksIfProgressionAssumed([2, count - 1]),
+        WorksIfProgressionAssumed([count - 1]),
       );
       expect(
         verificationOf(

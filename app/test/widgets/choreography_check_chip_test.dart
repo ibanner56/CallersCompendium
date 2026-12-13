@@ -132,27 +132,6 @@ void main() {
     ]);
   });
 
-  testWidgets('Doesn\'t progress on a guess says so on the chip and sheet', (
-    tester,
-  ) async {
-    answer(const DoesNotProgress(assumed: [0]));
-    await _pump(tester, _dance('d1'));
-    await tester.pump();
-    expect(
-      find.text(_l10n.danceCheckDoesNotProgressIfProgressionAssumed),
-      findsOneWidget,
-    );
-    expect(await _sheetText(tester), [
-      _l10n.danceCheckTooltip,
-      _l10n.danceCheckDoesNotProgressIfProgressionAssumed,
-      _l10n.danceCheckDoesNotProgressBody,
-      _l10n.danceCheckAssumedNote,
-      'figure 1 words',
-      _l10n.danceCheckAssumedHint,
-      _l10n.danceCheckExperimentalNote,
-    ]);
-  });
-
   testWidgets('Doesn\'t progress on a marked progression assumes nothing', (
     tester,
   ) async {
@@ -203,24 +182,14 @@ void main() {
     ]);
   });
 
-  testWidgets('a guess on a figure that did not fit is on the chip, and an '
-      'assumption it cannot name is still said', (tester) async {
-    answer(const FigureDidNotFit(0, assumed: [8]));
-    await _pump(tester, _dance('d1'));
+  testWidgets('an unmarked progression has no editor hint where the dance '
+      'cannot be edited', (tester) async {
+    answer(const CannotCheckYet(CannotCheckReason.progressionNotMarked));
+    await _pump(tester, _dance('d1'), canEdit: false);
     await tester.pump();
-    expect(
-      find.text(_l10n.danceCheckFigureDidNotFitIfProgressionAssumed),
-      findsOneWidget,
-    );
-    expect(await _sheetText(tester), [
-      _l10n.danceCheckTooltip,
-      _l10n.danceCheckFigureDidNotFitIfProgressionAssumed,
-      _l10n.danceCheckFigureDidNotFitBody,
-      'figure 1 words',
-      _l10n.danceCheckAssumedUnnamedNote,
-      _l10n.danceCheckAssumedHint,
-      _l10n.danceCheckExperimentalNote,
-    ]);
+    final text = await _sheetText(tester);
+    expect(text, contains(_l10n.danceCheckNoProgressionBody));
+    expect(text, isNot(contains(_l10n.danceCheckNoProgressionHint)));
   });
 
   testWidgets('where the dance cannot be edited, no editor hint', (
@@ -315,6 +284,10 @@ void main() {
       ],
       const CannotCheckYet(CannotCheckReason.deferred): [
         _l10n.danceCheckNotYetDanceBody,
+      ],
+      const CannotCheckYet(CannotCheckReason.progressionNotMarked): [
+        _l10n.danceCheckNoProgressionBody,
+        _l10n.danceCheckNoProgressionHint,
       ],
       const CannotCheckYet(CannotCheckReason.unsupported, figure: 9): [
         _l10n.danceCheckNotYetDanceBody,

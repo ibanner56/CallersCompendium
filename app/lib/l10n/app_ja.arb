@@ -15446,9 +15446,9 @@
   "@danceCheckFigureNumbered": {
     "x-sourceSha256": "e10eef0ff049ffcc4ffd2068eaa31a19f9a9b49fbf9f4827fc8950725baadb57"
   },
-  "settingsExperimentalCheckChoreographyHeader": "振り付けチェック",
+  "settingsExperimentalCheckChoreographyHeader": "ダンスの検証",
   "@settingsExperimentalCheckChoreographyHeader": {
-    "x-sourceSha256": "4374f997a5abcee60c42dcec21976b7b4d5c06472cc113ee0c0e4a28f20edbae"
+    "x-sourceSha256": "043ad439b2448c5546fc521847cfe12fa52b4dbbd918db6bba0851f0fe0cf4fb"
   },
   "settingsExperimentalCheckChoreographyTitle": "振り付けをチェック",
   "@settingsExperimentalCheckChoreographyTitle": {
@@ -15458,14 +15458,6 @@
   "@settingsExperimentalCheckChoreographySubtitle": {
     "x-sourceSha256": "442df77d9600f6c97cf021d69889bbc6661a337856b34276a122a32e62f50504"
   },
-  "danceCheckDoesNotProgressIfProgressionAssumed": "プログレッションしません（プログレッションは推定）",
-  "@danceCheckDoesNotProgressIfProgressionAssumed": {
-    "x-sourceSha256": "7cabe01af777f2e2ee49ac0555a9a6cc730ae49bf7fbdd10c775b57399d70308"
-  },
-  "danceCheckFigureDidNotFitIfProgressionAssumed": "合わなかったフィギュアがあります（プログレッションは推定）",
-  "@danceCheckFigureDidNotFitIfProgressionAssumed": {
-    "x-sourceSha256": "75caa8e0df241038640aa02bd2472e0757afed41b48397c840791584d1d0d20e"
-  },
   "danceCheckFigureDidNotFitUnnamedBody": "ダンサーの立ち位置から踊ることができなかったフィギュアがあります。",
   "@danceCheckFigureDidNotFitUnnamedBody": {
     "x-sourceSha256": "24228925e8a33f0916e72549000adc79bb42a23a6ec19658775184ed892db869"
@@ -15473,5 +15465,13 @@
   "danceCheckAssumedUnnamedNote": "ダンスにプログレッションの位置が示されていないため、チェックでは位置を推定しました。",
   "@danceCheckAssumedUnnamedNote": {
     "x-sourceSha256": "858f9f12eef283bc496c148b81ee8e0eb557fc6e7262f840ca37ae979f72c660"
+  },
+  "danceCheckNoProgressionBody": "ダンスにどのフィギュアがプログレッションかが示されていないため、セットがどこで終わるべきかをチェックで判断できません。",
+  "@danceCheckNoProgressionBody": {
+    "x-sourceSha256": "3b6f83a1e642f58f6095c3627573fad5e97f6729f9244f9caeb611c48d4a02f3"
+  },
+  "danceCheckNoProgressionHint": "ダンスを編集するときにプログレッションするフィギュアを指定すると、チェックを実行できます。",
+  "@danceCheckNoProgressionHint": {
+    "x-sourceSha256": "e39053633ad5d32225a2d60d8017c022db9b153085ad9d1a91afd627719cd45c"
   }
 }

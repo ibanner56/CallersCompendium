@@ -37,15 +37,17 @@ final class Works extends Verification {
   String toString() => 'Works()';
 }
 
-/// The dance compiled, but the record marks no progressing figure, so Rubric
-/// assumed [assumed] progress. Always shown as assumed (ADR-008 §3.1).
+/// The dance compiled, but the record does not mark its progression, and it
+/// compiled with the progression assumed on its very last figure: the one
+/// gap the app accepts *(user-ruled 2026-12-13)*. Always shown as assumed
+/// (ADR-008 §3.1). Any other assumption reads [CannotCheckYet] with
+/// [CannotCheckReason.progressionNotMarked].
 final class WorksIfProgressionAssumed extends Verification {
   const WorksIfProgressionAssumed(this.assumed);
 
-  /// The top-level figures Rubric assumed carry the progressions, in order.
-  /// Not one entry per progression: one figure can carry more than one (a
-  /// Double dance's one couples trade on the diagonal carries both), so the
-  /// list's length is not the dance's progression count.
+  /// The top-level figures Rubric assumed carry the progressions: always the
+  /// dance's last line, once. Kept a list so a reader names the figure the
+  /// same way whatever the rule becomes.
   final List<int> assumed;
 
   @override
@@ -62,53 +64,37 @@ final class WorksIfProgressionAssumed extends Verification {
 
 /// Every figure ran, but the set did not land where the dance's progression
 /// says it should.
-///
-/// When the record marks no progression, [assumed] names where Rubric put it,
-/// so the app can say the finding may be the guess's rather than the dance's
-/// (ADR-008 §3.1: what Rubric found, not a verdict). *(Agent's call, carried
-/// as data so the wording stays the app's.)*
 final class DoesNotProgress extends Verification {
-  const DoesNotProgress({this.assumed = const []});
-
-  /// The top-level figures Rubric assumed progress; empty when the record
-  /// marks them.
-  final List<int> assumed;
+  const DoesNotProgress();
 
   @override
-  bool operator ==(Object other) =>
-      other is DoesNotProgress && _sameList(other.assumed, assumed);
+  bool operator ==(Object other) => other is DoesNotProgress;
 
   @override
-  int get hashCode => Object.hash(DoesNotProgress, Object.hashAll(assumed));
+  int get hashCode => (DoesNotProgress).hashCode;
 
   @override
-  String toString() => 'DoesNotProgress(assumed: $assumed)';
+  String toString() => 'DoesNotProgress()';
 }
 
 /// A figure could not be danced from where the dancers stood: what Rubric
 /// found, not a verdict on the dance (ADR-008 §3.1).
 final class FigureDidNotFit extends Verification {
-  const FigureDidNotFit(this.figure, {this.assumed = const []});
+  const FigureDidNotFit(this.figure);
 
   /// The top-level figure that refused, or null when the refusal was about
   /// the dance as a whole (a progression no figure performs).
   final int? figure;
 
-  /// As [DoesNotProgress.assumed].
-  final List<int> assumed;
-
   @override
   bool operator ==(Object other) =>
-      other is FigureDidNotFit &&
-      other.figure == figure &&
-      _sameList(other.assumed, assumed);
+      other is FigureDidNotFit && other.figure == figure;
 
   @override
-  int get hashCode =>
-      Object.hash(FigureDidNotFit, figure, Object.hashAll(assumed));
+  int get hashCode => Object.hash(FigureDidNotFit, figure);
 
   @override
-  String toString() => 'FigureDidNotFit($figure, assumed: $assumed)';
+  String toString() => 'FigureDidNotFit($figure)';
 }
 
 bool _sameList(List<int> a, List<int> b) =>
@@ -157,6 +143,12 @@ enum CannotCheckReason {
   /// The figures could not be read at all.
   unreadable,
 
+  /// The dance does not mark which figure progresses, and it does not
+  /// compile with the progression on its very last figure. In the app Rubric
+  /// does not assume a progression anywhere else *(user-ruled 2026-12-13)*:
+  /// that is for testing the engine against the corpus.
+  progressionNotMarked,
+
   /// Rubric itself failed (a collision, or a defect). Reported, never
   /// thrown, so a bad dance cannot break the screen showing it.
   internalError,
@@ -195,18 +187,31 @@ Verification verificationOf(DanceRun run, core.Dance dance) {
             if (warning.kind == WarningKind.assumedProgression)
               ?line(warning.opIndex),
         ];
+  // Whether the dance's own record marks any progression. When it marks
+  // none, the app runs the dance on Rubric's assumption only to find the one
+  // accepted gap below; every other result would be the guess's, not the
+  // dance's.
+  final figures = decodedFigures(dance) ?? const <core.Figure>[];
+  final marked = figures.any(_marksProgression);
+  final last = figures.isEmpty ? null : figures.length - 1;
+  final guessed = run.assumedProgressionAt != null;
+  final atLastLine =
+      assumed.isNotEmpty && assumed.every((figure) => figure == last);
   return switch (run.outcome) {
-    DanceOutcome.compiled when assumed.isEmpty => const Works(),
-    DanceOutcome.compiled => WorksIfProgressionAssumed(assumed),
-    DanceOutcome.mismatch => DoesNotProgress(assumed: assumed),
     DanceOutcome.figureRefused when run.blockedByDeferral => CannotCheckYet(
       CannotCheckReason.deferred,
       figure: line(run.stoppedAt),
     ),
-    DanceOutcome.figureRefused => FigureDidNotFit(
-      line(run.stoppedAt),
-      assumed: assumed,
-    ),
+    // The one accepted gap: the dance compiles with the progression it does
+    // not mark on its very last figure *(user-ruled 2026-12-13)*.
+    DanceOutcome.compiled when guessed && atLastLine =>
+      WorksIfProgressionAssumed([last!]),
+    DanceOutcome.compiled || DanceOutcome.mismatch || DanceOutcome.figureRefused
+        when !marked || guessed =>
+      const CannotCheckYet(CannotCheckReason.progressionNotMarked),
+    DanceOutcome.compiled => const Works(),
+    DanceOutcome.mismatch => const DoesNotProgress(),
+    DanceOutcome.figureRefused => FigureDidNotFit(line(run.stoppedAt)),
     DanceOutcome.crashed => const CannotCheckYet(
       CannotCheckReason.internalError,
     ),
@@ -225,6 +230,9 @@ Verification verificationOf(DanceRun run, core.Dance dance) {
     ),
   };
 }
+
+bool _marksProgression(core.Figure figure) =>
+    figure.progression || figure.subFigures.any(_marksProgression);
 
 /// The top-level figure of [dance] that holds position [danced] in
 /// [dancedFigures]: a sequence's children all map to the sequence's line.
