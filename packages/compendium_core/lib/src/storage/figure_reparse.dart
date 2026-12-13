@@ -1,5 +1,6 @@
 import 'package:meta/meta.dart';
 
+import '../model/enums.dart';
 import '../model/figure.dart';
 import '../model/formation.dart';
 import '../model/phrase_structure.dart';
@@ -34,13 +35,15 @@ class FigureReparseOutcome {
 /// reparse methods (`reparseImportGapFigures` from the imports layer in the
 /// app). Injected so `storage/` does not import `imports/`. [meter] and
 /// [phraseStructure] are the dance's own, which an English line's bar range
-/// is counted by.
+/// is counted by. [source] is the dance's provenance, which says how a star
+/// promenade line's subject reads (#2891); null when the dance records none.
 typedef FigureReparser =
     FigureReparseOutcome Function(
       List<Figure> figures, {
       Taxonomy? taxonomy,
       String? meter,
       PhraseStructure? phraseStructure,
+      ProvenanceSource? source,
     });
 
 /// What one English Country Dance's opt-in ECD migration (ADR-006 §12.1 F5)

@@ -871,6 +871,18 @@ void main() {
         },
       );
 
+      // #2919: half a place, a veer, is one slide and no zag, which ZigZag
+      // does not perform either. Deferred, not rejected as malformed.
+      test('a zig_zag of half a place (a veer) is deferred', () {
+        final error = _parseErr(
+          _record('{"move": "zig_zag", "params": {"places": 0.5}}'),
+        );
+
+        expect(error.path, 'figures[0].params.places');
+        expect(error.deferred, isTrue);
+        expect(error.message, contains('veer'));
+      });
+
       test('a zig_zag of one place, with a destination, compiles', () {
         final dance = _parseOk(
           _record(

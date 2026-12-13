@@ -102,6 +102,10 @@ Future<Set<String>> collectSensitiveTerms(
     // A `custom` formation's words (a forward and back's, #2808, or a
     // balance's, #2809) are typed free text too, and may name dancers ("Jane and Bob").
     add(figure.params[forwardAndBackFormationTextParam]);
+    // A `custom` ECD destination's words, on a movement (#2860) or a group
+    // (#2875), are typed free text too and may name a person ("to Jane's
+    // place").
+    add(figure.params[ecdDestinationTextParam]);
     // A use of a figure of your own (#1023) carries its arguments, which the
     // stored line may not show (a parameter the wording leaves out).
     if (figure.params[userFigureArgsKey]

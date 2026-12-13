@@ -7,13 +7,16 @@ import 'package:flutter/widgets.dart';
 /// The list's rows are built with a taxonomy that resolves a borrowed
 /// figure through its home form ([FigureCounterparts.figureTaxonomy]). What
 /// enters figures by name still works with the dance's own figures
-/// ([entryTaxonomy]): the figure picker, a typed or pasted line, and the
-/// figure words a note or custom text marks. A borrowed figure the dance's
-/// own form has no counterpart for carries its form's label on its row
-/// ([FigureCounterparts.isLabelledBorrowing]).
+/// ([entryTaxonomy]): the figure picker's own options, a typed or pasted
+/// line, and the figure words a note or custom text marks. The picker also
+/// offers the other borrowing form's figures after the dance's own, given
+/// [danceForm] (`MoveAutocomplete.borrowingFor`, ADR-010 §4.3). A borrowed
+/// figure the dance's own form has no counterpart for carries its form's
+/// label on its row ([FigureCounterparts.isLabelledBorrowing]).
 ///
 /// With no scope above it, a figure list behaves as it always has: it enters
-/// and reads figures with its own taxonomy and labels no row.
+/// and reads figures with its own taxonomy, offers no other form's figures
+/// and labels no row.
 class BorrowedFiguresScope extends InheritedWidget {
   const BorrowedFiguresScope({
     super.key,

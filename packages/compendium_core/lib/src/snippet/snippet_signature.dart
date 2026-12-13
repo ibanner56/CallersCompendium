@@ -148,6 +148,20 @@ String? figureSnippetSignature(Figure figure, Taxonomy taxonomy) {
       ..add(fractionAmountParam)
       ..sort();
   }
+  // Half a place (`zig_zag.places`, #2919) is a veer, which the line shows
+  // as "veer left" in place of "zig left zag right": a different figure. It
+  // joins only when it is the half, so every key stored before is unchanged.
+  // A zig zag of 2 to 5 places still shares the one-place key, as it has
+  // since taxonomy v41 (#2705).
+  final placesSpec = def.params['places'];
+  if (placesSpec != null &&
+      placesSpec.halfPlace &&
+      effective['places'] == halfPlaceValue &&
+      !salient.contains('places')) {
+    salient
+      ..add('places')
+      ..sort();
+  }
   // A `custom` formation's words (#2808) are likewise what the line shows in
   // place of the formation: lines of eight and a ring of six are different
   // figures; so are a balance's custom shapes (#2809), under the same key.
@@ -341,6 +355,12 @@ Object? _coerceSignatureValue(ParamSpec spec, String token) {
     case ParamKind.rotation:
       return num.tryParse(token);
     case ParamKind.places:
+      // Half a place (`zig_zag.places`, #2919) signs as itself, never as one
+      // place or as the raw token.
+      if (spec.halfPlace && num.tryParse(token) == halfPlaceValue) {
+        return halfPlaceValue;
+      }
+      return int.tryParse(token);
     case ParamKind.number:
     case ParamKind.beats:
       return int.tryParse(token);
