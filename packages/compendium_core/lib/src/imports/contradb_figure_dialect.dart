@@ -65,9 +65,10 @@ const FigureFrontEnd contraDbHtmlFigureFrontEnd = FigureFrontEnd(
 /// promenade ½` is a center of role2s here and a `who` of role2s anywhere
 /// else), so only a line known to be ContraDB's is read the ContraDB way:
 /// `contradb_html_adapter.dart` passes `fromContraDb` to
-/// [parseContraDbFigureLine]. Every other caller keeps the veto, so text typed
-/// into the app, its own display read back, and a saved custom reparsed all
-/// read the subject as `who`, as before.
+/// [parseContraDbFigureLine]; so does the re-check of import-gap customs for a
+/// dance whose provenance is ContraDB (#2891). Every other caller keeps the
+/// veto, so text typed into the app, its own display read back, and any other
+/// dance's saved custom reparsed all read the subject as `who`, as before.
 ///
 /// No veto here: [_contraDbStarPromenade] runs first and either structures the
 /// line or sends it to custom itself, so the shared recognizer, which reads
@@ -115,9 +116,9 @@ bool _declineStarPromenade(String scrubbed) =>
 
 /// Whether [text] names a star promenade, by the words [_declineStarPromenade]
 /// vetoes. The re-check of import-gap customs (`reparse_custom_figures.dart`)
-/// keeps such a line custom: it cannot tell whose wording the line is, and a
-/// ContraDB line read as The Caller's Box's puts ContraDB's center in `who`
-/// (#2789; only a re-import structures a ContraDB custom).
+/// reads such a line by its dance's provenance (#2891): the text cannot tell
+/// whose wording it is, and a ContraDB line read as The Caller's Box's puts
+/// ContraDB's center in `who`.
 bool mentionsStarPromenade(String text) => _starPromenadeVeto.hasMatch(text);
 
 /// `caseSensitive: false` is LOAD-BEARING — see [_declineStarPromenade]. The
@@ -1882,15 +1883,66 @@ FigureMatch? _formLongWaves(String text) {
 
 /// petronellaWords: `[balance] petronella` (balance renders as a leading word).
 /// Ordered before [_balance] so `balance petronella` is not read as a balance.
+/// A travel the app's own line states after it (contra v41), `N places`
+/// (optionally `around the ring`) and then `to the left`, is read too, so
+/// Caller's Companion's `Balance, petronella to the left` is one petronella
+/// rather than one with "to the left" as its note. A contra.db figure whose
+/// note opens with such a travel (the HTML adapter appends the note straight
+/// after the figure) reads the same way.
 FigureMatch? _petronella(String text) {
   final s = _Scan(text);
   final balance = _eatBalanceAmp(s);
   if (!s.eat('petronella')) return null;
+  final places = _petronellaPlaces(s);
+  final direction = _petronellaDirection(s);
   return FigureMatch(
     'petronella',
-    params: {'balance': balance},
+    params: {
+      'balance': balance,
+      'places': ?places,
+      if (direction != null && direction != 'right') 'direction': direction,
+    },
     note: s.note(),
   );
+}
+
+/// `N places`, N from 2 to 10, and an optional `around (the) ring` after a
+/// petronella; [s] is left where it was when none follows.
+int? _petronellaPlaces(_Scan s) {
+  final save = s.pos;
+  final n = int.tryParse(s.peek() ?? '');
+  if (n != null && n >= 2 && n <= 10) {
+    s.take();
+    if (s.eat('places')) {
+      // `around the ring`, as The Caller's Box glosses it, says nothing more.
+      final around = s.pos;
+      var read = s.eat('around');
+      if (read) {
+        s.eat('the');
+        read = s.eat('ring');
+      }
+      if (!read) s.reset(around);
+      return n;
+    }
+  }
+  s.reset(save);
+  return null;
+}
+
+/// `to the left` / `to the right` (or without `the`) after a petronella; [s]
+/// is left where it was when none follows.
+String? _petronellaDirection(_Scan s) {
+  final save = s.pos;
+  if (s.eat('to')) {
+    s.eat('the');
+    final side = _leftRight(s.peek());
+    if (side != null) {
+      s.take();
+      return side;
+    }
+  }
+  s.reset(save);
+  return null;
 }
 
 /// rightLeftThroughWords: `[<dir>] right left through` (across renders empty).

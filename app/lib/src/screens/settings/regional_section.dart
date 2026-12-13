@@ -218,11 +218,12 @@ class _RegionalView extends StatelessWidget {
       children: [
         SectionHeader(title: l10n.settingsRegionalLanguageHeader),
         SettingsDropdownRow(
-          title: Text(l10n.settingsAppLanguageTitle),
+          title: l10n.settingsAppLanguageTitle,
           subtitle: Text(l10n.settingsAppLanguageSubtitle),
           isThreeLine: true,
-          dropdownBuilder: (expanded) => AppDropdownField<Locale?>(
+          dropdownBuilder: (expanded, label) => AppDropdownField<Locale?>(
             compact: true,
+            semanticLabel: label,
             fillWidth: expanded,
             key: const ValueKey('regional-language'),
             // Null is System default, an entry like any other.
@@ -239,23 +240,25 @@ class _RegionalView extends StatelessWidget {
         ),
         SectionHeader(title: l10n.settingsRegionalFormatsHeader),
         SettingsDropdownRow(
-          title: Text(l10n.settingsDateFormatTitle),
+          title: l10n.settingsDateFormatTitle,
           subtitle: Text(l10n.settingsDateFormatSubtitle(example)),
           isThreeLine: true,
-          dropdownBuilder: (expanded) => AppDropdownField<DateFormatPref>(
-            compact: true,
-            fillWidth: expanded,
-            key: const ValueKey('regional-date-format'),
-            value: dateFormat.pref,
-            onChanged: onDateFormatPrefChanged,
-            entries: [
-              for (final pref in DateFormatPref.values)
-                AppDropdownEntry(
-                  value: pref,
-                  label: _dateFormatLabel(l10n, pref),
-                ),
-            ],
-          ),
+          dropdownBuilder: (expanded, label) =>
+              AppDropdownField<DateFormatPref>(
+                compact: true,
+                semanticLabel: label,
+                fillWidth: expanded,
+                key: const ValueKey('regional-date-format'),
+                value: dateFormat.pref,
+                onChanged: onDateFormatPrefChanged,
+                entries: [
+                  for (final pref in DateFormatPref.values)
+                    AppDropdownEntry(
+                      value: pref,
+                      label: _dateFormatLabel(l10n, pref),
+                    ),
+                ],
+              ),
         ),
         // Custom pattern editor (issue #584): revealed only when Custom is the
         // selected date format. Always shows the token legend; surfaces an
@@ -303,23 +306,25 @@ class _RegionalView extends StatelessWidget {
         // to match the chosen first day of week.
         SettingsDropdownRow(
           tileKey: const ValueKey('regional-first-day-of-week'),
-          title: Text(l10n.settingsFirstDayOfWeekTitle),
+          title: l10n.settingsFirstDayOfWeekTitle,
           subtitle: Text(l10n.settingsFirstDayOfWeekSubtitle),
           isThreeLine: true,
-          dropdownBuilder: (expanded) => AppDropdownField<FirstDayOfWeekPref>(
-            compact: true,
-            fillWidth: expanded,
-            key: const ValueKey('regional-first-day-of-week-dropdown'),
-            value: firstDayOfWeek,
-            onChanged: onFirstDayOfWeekPrefChanged,
-            entries: [
-              for (final pref in FirstDayOfWeekPref.values)
-                AppDropdownEntry(
-                  value: pref,
-                  label: _firstDayOfWeekLabel(l10n, pref),
-                ),
-            ],
-          ),
+          dropdownBuilder: (expanded, label) =>
+              AppDropdownField<FirstDayOfWeekPref>(
+                compact: true,
+                semanticLabel: label,
+                fillWidth: expanded,
+                key: const ValueKey('regional-first-day-of-week-dropdown'),
+                value: firstDayOfWeek,
+                onChanged: onFirstDayOfWeekPrefChanged,
+                entries: [
+                  for (final pref in FirstDayOfWeekPref.values)
+                    AppDropdownEntry(
+                      value: pref,
+                      label: _firstDayOfWeekLabel(l10n, pref),
+                    ),
+                ],
+              ),
         ),
       ],
     );

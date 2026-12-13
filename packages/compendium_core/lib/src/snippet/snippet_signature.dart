@@ -88,9 +88,14 @@ String migrateFigureSnippetSignature(String signature) {
 /// Rule (deterministic, stable across dances):
 /// `signature = moveId '(' sorted "name=value" of DISPLAY-SALIENT params ')'`.
 ///
-/// - **Display-salient params** = exactly the params referenced by the move's
+/// - **Display-salient params** = the params referenced by the move's
 ///   [MoveDef.renderTemplate] placeholders (e.g. `{who} {move} {hand} {turn}`),
-///   MINUS the implicit `{move}` name and MINUS `beats` (duration, not reading).
+///   MINUS the implicit `{move}` name and MINUS `beats` (duration, not reading),
+///   with exceptions, each commented in the body, for params added to a
+///   template later: such a param joins the key only while it states
+///   something (some also join from outside the template, such as a stated
+///   `other` fraction's amount), so every key stored before it was added
+///   still holds.
 ///   This set is read from the taxonomy, so it is deterministic and versionable.
 /// - **Values** come from [Taxonomy.effectiveParams] (taxonomy defaults folded
 ///   in), so an explicit `hand: right` and a defaulted `hand` collapse to the
@@ -141,6 +146,20 @@ String? figureSnippetSignature(Figure figure, Taxonomy taxonomy) {
       statedFractionAmount(effective) != null) {
     salient
       ..add(fractionAmountParam)
+      ..sort();
+  }
+  // Half a place (`zig_zag.places`, #2919) is a veer, which the line shows
+  // as "veer left" in place of "zig left zag right": a different figure. It
+  // joins only when it is the half, so every key stored before is unchanged.
+  // A zig zag of 2 to 5 places still shares the one-place key, as it has
+  // since taxonomy v41 (#2705).
+  final placesSpec = def.params['places'];
+  if (placesSpec != null &&
+      placesSpec.halfPlace &&
+      effective['places'] == halfPlaceValue &&
+      !salient.contains('places')) {
+    salient
+      ..add('places')
       ..sort();
   }
   // A `custom` formation's words (#2808) are likewise what the line shows in
@@ -229,6 +248,15 @@ String? figureSnippetSignature(Figure figure, Taxonomy taxonomy) {
     if (def.id == 'contra_corners' &&
         name == contraCornersFractionParam &&
         value != 'half') {
+      continue;
+    }
+    // An ECD Mad Robin's `double` (ECD taxonomy v2, #2862) joins only while
+    // set, as an `other` fraction's amount does above: every Mad Robin that
+    // could be stored before it keeps its key, and no signature version bump
+    // is owed.
+    if (keyId == 'ecd_mad_robin' &&
+        name == ecdMadRobinDoubleParam &&
+        value != true) {
       continue;
     }
     parts.add('$name=${_normalizeValue(value)}');
@@ -327,6 +355,12 @@ Object? _coerceSignatureValue(ParamSpec spec, String token) {
     case ParamKind.rotation:
       return num.tryParse(token);
     case ParamKind.places:
+      // Half a place (`zig_zag.places`, #2919) signs as itself, never as one
+      // place or as the raw token.
+      if (spec.halfPlace && num.tryParse(token) == halfPlaceValue) {
+        return halfPlaceValue;
+      }
+      return int.tryParse(token);
     case ParamKind.number:
     case ParamKind.beats:
       return int.tryParse(token);

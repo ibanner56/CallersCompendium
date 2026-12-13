@@ -3407,6 +3407,46 @@ class _FigureDraftCardState extends State<_FigureDraftCard> {
 
   // --- Structural container editor (#590/#593/#1198) ------------------------
 
+  /// The group's own destination: where the whole group ends, apart from
+  /// where each child ends inside it (ECD taxonomy v2, #2875;
+  /// `container_destination.dart`). Its value, then the dancers of a
+  /// `placeOf` or the words of a `custom` one, as a movement's destination
+  /// offers them; [applyContainerDestinationChange] keeps those two only
+  /// beside the value that reads them, and stores no unstated destination.
+  Widget _buildContainerDestination(String keyPrefix) {
+    final draft = widget.draft;
+    final destination = draft.params[containerDestinationParam];
+    return Wrap(
+      spacing: 12,
+      runSpacing: 8,
+      crossAxisAlignment: WrapCrossAlignment.center,
+      children: [
+        for (final key in [
+          containerDestinationParam,
+          if (destination == 'placeOf') ecdDestinationOfParam,
+          if (destination == 'custom') ecdDestinationTextParam,
+        ])
+          FigureParamEditor(
+            keyPrefix: '$keyPrefix-container',
+            paramKey: key,
+            spec: containerDestinationSpecs[key]!,
+            dialect: widget.dialect,
+            mixer: widget.mixer,
+            value:
+                draft.params[key] ??
+                containerDestinationSpecs[key]!.defaultValue,
+            // A value no choice offers (from a newer build or a hand-edited
+            // file) shows as nothing chosen and is kept until changed.
+            correctsValue: false,
+            onChanged: (v) {
+              applyContainerDestinationChange(draft.params, key: key, value: v);
+              widget.onChanged();
+            },
+          ),
+      ],
+    );
+  }
+
   /// Expanded editor for a structural container draft. A meanwhile or
   /// modifier shows one shared Beats field (the container's single count —
   /// never per-child); a sequence instead shows its total, the sum of its
@@ -3534,6 +3574,21 @@ class _FigureDraftCardState extends State<_FigureDraftCard> {
                   },
                 ),
                 const SizedBox(height: 8),
+                // Where the whole group ends (ECD taxonomy v2, #2875): only
+                // in an English dance, the maintainer's ruling of 13
+                // December 2026. Offered at every level, as the title is.
+                // A group that already stores one shows it in any dance, so
+                // a dance changed from English can still clear the
+                // destination its lines show (the implementer's call;
+                // clearing it on the change of form was rejected as a
+                // silent loss).
+                if (widget.taxonomy.form == DanceForm.ecd ||
+                    widget.draft.params.containsKey(
+                      containerDestinationParam,
+                    )) ...[
+                  _buildContainerDestination(keyPrefix),
+                  const SizedBox(height: 8),
+                ],
                 if (isSequence && SequenceSpanScope.maybeOf(context) != null)
                   _buildSequenceSpan(context, keyPrefix, beatLimit)
                 else if (isSequence) ...[
@@ -4075,12 +4130,15 @@ class _FigureDraftCardState extends State<_FigureDraftCard> {
             .toList(growable: false);
       }
     }
-    // Progressive disclosure: >3 params → first 3 inline, rest behind a
+    // Progressive disclosure: >3 params → first 3 inline (2 for a
+    // petronella, below), rest behind a
     // collapsed "More options" disclosure. ≤3 params → all inline, no toggle.
     // A fraction's amount (#2120) stays in the same section as its fraction,
     // so picking "other amount…" from an inline fraction (a poussette's)
     // shows the stepper it reveals rather than hiding it behind the toggle.
-    var inlineCount = 3;
+    // A petronella (contra v41) shows its balance and beats inline, and keeps
+    // two-person, who, places and direction behind the disclosure.
+    var inlineCount = def.id == 'petronella' ? 2 : 3;
     final fractionAt = entries.indexWhere((e) => e.key == 'fraction');
     if (fractionAt >= 0 &&
         fractionAt < inlineCount &&

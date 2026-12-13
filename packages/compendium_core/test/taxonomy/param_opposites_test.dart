@@ -305,6 +305,8 @@ void main() {
         // v40: a shift's left/right and up/down in one slot, like cast's, so
         // it takes none either.
         'shift.direction',
+        // Contra v41: which way a petronella travels, as circle's direction.
+        'petronella.direction',
       });
       expect(ParamOpposites.coverage(ParamKind.choice), OppositeCoverage.none);
     },

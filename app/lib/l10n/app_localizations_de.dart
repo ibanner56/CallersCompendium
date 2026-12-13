@@ -11008,46 +11008,6 @@ class AppLocalizationsDe extends AppLocalizations {
       'Deine Daten haben die Sicherheitsprüfung nicht bestanden und sind möglicherweise beschädigt. Stelle am besten eine Sicherung wieder her.';
 
   @override
-  String get startupEcdConvertTitle => 'ECD-Tänze konvertieren?';
-
-  @override
-  String get startupEcdConvertMessage =>
-      'Möchtest du alle nicht-englischen Tänze in deiner Sammlung mit dem Tag „ECD“ in englische Tänze umwandeln?';
-
-  @override
-  String get startupEcdConvertDontShowAgain => 'Dies nicht mehr anzeigen';
-
-  @override
-  String get startupEcdConvertDecline => 'Nicht jetzt';
-
-  @override
-  String get startupEcdConvertConfirm => 'Konvertieren';
-
-  @override
-  String startupEcdConvertSnackbar(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count Tänze wurden in Englisch (ECD) umgewandelt.',
-      one: '1 Tanz wurde in Englisch (ECD) umgewandelt.',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String startupEcdConvertUndoneSnackbar(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count Tänze wurden zurückgesetzt.',
-      one: '1 Tanz wurde zurückgesetzt.',
-      zero:
-          'Kein Tanz wurde zurückgesetzt: Bei jedem wurden seitdem Typ oder Tags geändert.',
-    );
-    return '$_temp0';
-  }
-
-  @override
   String get appClosingMessage => 'Wird geschlossen…';
 
   @override
@@ -13412,6 +13372,9 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get settingsCallingCardsHeightLabel => 'Höhe';
+
+  @override
+  String get settingsCallingCardsUnitLabel => 'Einheit';
 
   @override
   String get settingsCallingCardsUnitInches => 'Zoll';

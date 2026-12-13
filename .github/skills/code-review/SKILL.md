@@ -200,14 +200,14 @@ Documentation drift is this repo's most persistent defect class.
     silently suppresses the bump as well as the note.
   - `rubric` — any behavioural change under `packages/compendium_rubric/lib/**`
     or `bin/**`, and `server` — any under `server/lib/**` or `server/bin/**`.
-    Each is that package's only fragment trigger, the same way. A schema bump,
-    a change to the generated sync allow-list, or a change to which settings
-    keys `settings_registry.dart` makes shareable also reaches the server,
-    whose admitted fields and keys are what core calls shareable; release
-    prep records those, so such a PR owes no `server` entry for them. A core
+    Each is that package's only fragment trigger, the same way. A schema bump
+    or a change to the generated sync allow-list (which records the shareable
+    settings keys as well as the wire fields) also reaches the server, whose
+    admitted fields and keys are what core calls shareable; release prep
+    records those, so such a PR owes no `server` entry for them. A core
     change to how the server decodes or validates (the manifest codec, the
-    body-validation walk in `wire_mapping.dart`) is not covered and owes a
-    `server` entry.
+    body-validation walk in `wire_mapping.dart`, settings-key resolution in
+    `classifySettingsKey`) is not covered and owes a `server` entry.
   - **A package entry does not substitute for an app entry.** If a core, rubric
     or server change has a user-visible outcome in the app, require an entry in
     both audience objects and `user_visible: true`: the package entry records
@@ -302,10 +302,10 @@ mechanical; a diff that violates one is a hard fail, not an opinion:
   embeds a URL can leak it into exported diagnostics.)
 - **schema-gate / version-history** — a schema or taxonomy bump must ship its
   required entries and never ride a PATCH release; the version ledger must gain
-  the matching entry (schema, contra, ECD and square taxonomy, and sync wire
-  version each have one). A released schema version's dump may change only to
-  semantically equal JSON, and its schema class not at all; it cannot see an
-  edit to a released `if (from < N)` step.
+  the matching entry (schema, contra, ECD and square taxonomy, sync wire and
+  dance link version each have one). A released schema version's dump may
+  change only to semantically equal JSON, and its schema class not at all; it
+  cannot see an edit to a released `if (from < N)` step.
 - **changelog-gate** — pending fragments must be compiled and consumed at release.
 - **l10n / user-docs** — ARB parity/coverage; `docs/user` is the single source of
   the in-app bundle.
@@ -478,7 +478,7 @@ Rules for the output:
 
 ### Verification the author still owes
 
-- [ ] `python3 tools/preflight.py` clean on the current head
+- [ ] `python3 tools/preflight.py` clean on the branch's last change of its own (a later sync whose only change is the merge is left to CI: docs/dev/agents/merging.md, "Sync with `main`")
 - [ ] <new guard test> proven red before green
 - [ ] docs updated in this PR for <the behaviour that changed>
 ```

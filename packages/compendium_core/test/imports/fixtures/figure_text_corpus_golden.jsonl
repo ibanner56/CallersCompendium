@@ -463,7 +463,7 @@
 {"in":"GENDER SWAPPED","fanOut":"[{\"schemaVersion\":1,\"move\":\"custom\",\"params\":{\"text\":\"GENDER SWAPPED\"},\"customOrigin\":\"importGap\"}]"}
 {"in":"falls back to the Dance-row A1..C2 body when no Phrase rows exist","fanOut":"[{\"schemaVersion\":1,\"move\":\"custom\",\"params\":{\"text\":\"falls back to the Dance-row A1..C2 body when no Phrase rows exist\"},\"customOrigin\":\"importGap\"}]"}
 {"in":"Fallback Dance","fanOut":"[{\"schemaVersion\":1,\"move\":\"custom\",\"params\":{\"text\":\"Fallback Dance\"},\"customOrigin\":\"importGap\"}]"}
-{"in":"(8) petronella","fanOut":"[{\"schemaVersion\":1,\"move\":\"petronella\"}]","freeText":"[{\"schemaVersion\":1,\"move\":\"petronella\",\"params\":{\"balance\":false,\"beats\":8}}]"}
+{"in":"(8) petronella","fanOut":"[{\"schemaVersion\":1,\"move\":\"petronella\",\"params\":{\"balance\":false}}]","freeText":"[{\"schemaVersion\":1,\"move\":\"petronella\",\"params\":{\"balance\":false,\"beats\":8}}]"}
 {"in":"missing Dance/Set tables degrade to warnings, never throw","fanOut":"[{\"schemaVersion\":1,\"move\":\"custom\",\"params\":{\"text\":\"missing Dance/Set tables degrade to warnings, never throw\"},\"customOrigin\":\"importGap\"}]"}
 {"in":"\"Dance\" table","fanOut":"[{\"schemaVersion\":1,\"move\":\"custom\",\"params\":{\"text\":\"\\\"Dance\\\" table\"},\"customOrigin\":\"importGap\"}]"}
 {"in":"\"Set\" table","fanOut":"[{\"schemaVersion\":1,\"move\":\"custom\",\"params\":{\"text\":\"\\\"Set\\\" table\"},\"customOrigin\":\"importGap\"}]"}
@@ -934,7 +934,7 @@
 {"in":"swing stay separate)","fanOut":"[{\"schemaVersion\":1,\"move\":\"custom\",\"params\":{\"text\":\"swing stay separate)\"},\"customOrigin\":\"importGap\"}]"}
 {"in":"balance → petronella sets balance true with summed beats","fanOut":"[{\"schemaVersion\":1,\"move\":\"balance\",\"params\":{\"who\":\"everyone\"},\"note\":\"→ petronella sets balance true with summed beats\"}]"}
 {"in":"(4) Balance","fanOut":"[{\"schemaVersion\":1,\"move\":\"balance\",\"params\":{\"who\":\"neighbors\"},\"assumedSubject\":true}]","freeText":"[{\"schemaVersion\":1,\"move\":\"balance\",\"params\":{\"who\":\"everyone\",\"beats\":4}}]"}
-{"in":"(4) Petronella","fanOut":"[{\"schemaVersion\":1,\"move\":\"petronella\"}]","freeText":"[{\"schemaVersion\":1,\"move\":\"petronella\",\"params\":{\"balance\":false,\"beats\":4}}]"}
+{"in":"(4) Petronella","fanOut":"[{\"schemaVersion\":1,\"move\":\"petronella\",\"params\":{\"balance\":false}}]","freeText":"[{\"schemaVersion\":1,\"move\":\"petronella\",\"params\":{\"balance\":false,\"beats\":4}}]"}
 {"in":"petronella","fanOut":"[{\"schemaVersion\":1,\"move\":\"petronella\",\"params\":{\"balance\":false}}]"}
 {"in":"balance → rory_o_more flips the neutral false to true","fanOut":"[{\"schemaVersion\":1,\"move\":\"balance\",\"params\":{\"who\":\"everyone\"},\"note\":\"→ rory_o_more flips the neutral false to true\"}]"}
 {"in":"rory_o_more","fanOut":"[{\"schemaVersion\":1,\"move\":\"custom\",\"params\":{\"text\":\"rory_o_more\"},\"customOrigin\":\"importGap\"}]"}
@@ -1097,7 +1097,7 @@
 {"in":"face up","fanOut":"[{\"schemaVersion\":1,\"move\":\"custom\",\"params\":{\"text\":\"face up\"},\"customOrigin\":\"importGap\"}]"}
 {"in":"Partner swing; face N2","fanOut":"[{\"schemaVersion\":1,\"move\":\"swing\",\"params\":{\"who\":\"partners\"},\"note\":\"face N2\"}]"}
 {"in":"face N2","fanOut":"[{\"schemaVersion\":1,\"move\":\"custom\",\"params\":{\"text\":\"face N2\"},\"customOrigin\":\"importGap\"}]"}
-{"in":"Petronella turn; face next","fanOut":"[{\"schemaVersion\":1,\"move\":\"petronella\",\"note\":\"face next\"}]"}
+{"in":"Petronella turn; face next","fanOut":"[{\"schemaVersion\":1,\"move\":\"petronella\",\"params\":{\"balance\":false},\"note\":\"face next\"}]"}
 {"in":"face next","fanOut":"[{\"schemaVersion\":1,\"move\":\"custom\",\"params\":{\"text\":\"face next\"},\"customOrigin\":\"importGap\"}]"}
 {"in":"Pass through; face down","fanOut":"[{\"schemaVersion\":1,\"move\":\"pass_through\",\"note\":\"face down\"}]"}
 {"in":"face down","fanOut":"[{\"schemaVersion\":1,\"move\":\"custom\",\"params\":{\"text\":\"face down\"},\"customOrigin\":\"importGap\"}]"}
@@ -1279,7 +1279,7 @@
 {"in":"(8) Partner swing; face up","fanOut":"[{\"schemaVersion\":1,\"move\":\"swing\",\"params\":{\"who\":\"partners\",\"endFacing\":\"up\"}}]","freeText":"[{\"schemaVersion\":1,\"move\":\"swing\",\"params\":{\"who\":\"partners\",\"beats\":8,\"endFacing\":\"up\"}}]"}
 {"in":"(8) Ones go up outside; return to place","fanOut":"[{\"schemaVersion\":1,\"move\":\"up_the_hall\",\"params\":{\"who\":\"ones\",\"moving\":\"outsides\",\"ender\":\"none\"},\"note\":\"return to place\"}]","freeText":"[{\"schemaVersion\":1,\"move\":\"up_the_hall\",\"params\":{\"who\":\"ones\",\"moving\":\"outsides\",\"ender\":\"none\",\"beats\":8},\"note\":\"return to place\"}]"}
 {"in":"a turn-around line keeps its source beats end to end","fanOut":"[{\"schemaVersion\":1,\"move\":\"custom\",\"params\":{\"text\":\"a turn-around line keeps its source beats end to end\"},\"customOrigin\":\"importGap\"}]"}
-{"in":"(4) Petronella turn; women turn around","scrub":"(4) Petronella turn; role2s turn around","fanOut":"[{\"schemaVersion\":1,\"move\":\"petronella\"},{\"schemaVersion\":1,\"move\":\"turn_alone\",\"params\":{\"who\":\"role2s\"}}]","freeText":"[{\"schemaVersion\":1,\"move\":\"petronella\",\"params\":{\"beats\":4}},{\"schemaVersion\":1,\"move\":\"turn_alone\",\"params\":{\"who\":\"role2s\"}}]"}
+{"in":"(4) Petronella turn; women turn around","scrub":"(4) Petronella turn; role2s turn around","fanOut":"[{\"schemaVersion\":1,\"move\":\"petronella\",\"params\":{\"balance\":false}},{\"schemaVersion\":1,\"move\":\"turn_alone\",\"params\":{\"who\":\"role2s\"}}]","freeText":"[{\"schemaVersion\":1,\"move\":\"petronella\",\"params\":{\"balance\":false,\"beats\":4}},{\"schemaVersion\":1,\"move\":\"turn_alone\",\"params\":{\"who\":\"role2s\"}}]"}
 {"in":"roll away","fanOut":"[{\"schemaVersion\":1,\"move\":\"roll_away\",\"assumedSubject\":true}]"}
 {"in":"TCB \"Neighbor roll away\" assigns role and relationship","fanOut":"[{\"schemaVersion\":1,\"move\":\"custom\",\"params\":{\"text\":\"TCB \\\"Neighbor roll away\\\" assigns role and relationship\"},\"customOrigin\":\"importGap\"}]"}
 {"in":"Neighbor roll away (W roll R, M side-step L)","fanOut":"[{\"schemaVersion\":1,\"move\":\"roll_away\",\"params\":{\"whom\":\"neighbors\",\"who\":\"role1s\"},\"note\":\"role2s roll right, role1s side-step left\"}]"}
@@ -3384,7 +3384,7 @@
 {"in":"(8) Circle left 3 places","fanOut":"[{\"schemaVersion\":1,\"move\":\"circle\",\"params\":{\"direction\":\"left\",\"places\":3}}]","freeText":"[{\"schemaVersion\":1,\"move\":\"circle\",\"params\":{\"direction\":\"left\",\"places\":3,\"beats\":8}}]"}
 {"in":"(8) Hey for four","fanOut":"[{\"schemaVersion\":1,\"move\":\"custom\",\"params\":{\"text\":\"(8) Hey for four\"},\"customOrigin\":\"importGap\"}]","freeText":"[{\"schemaVersion\":1,\"move\":\"hey\",\"params\":{\"length\":\"half\",\"beats\":8}}]"}
 {"in":"(8) Gents allemande left 1 1/2","scrub":"(8) role1s allemande left 1 1/2","fanOut":"[{\"schemaVersion\":1,\"move\":\"allemande\",\"params\":{\"who\":\"role1s\",\"hand\":\"left\",\"travel\":1.5}}]","freeText":"[{\"schemaVersion\":1,\"move\":\"allemande\",\"params\":{\"who\":\"role1s\",\"hand\":\"left\",\"travel\":1.5,\"beats\":8}}]"}
-{"in":"(8) Petronella spin","fanOut":"[{\"schemaVersion\":1,\"move\":\"petronella\"}]","freeText":"[{\"schemaVersion\":1,\"move\":\"petronella\",\"params\":{\"beats\":8}}]"}
+{"in":"(8) Petronella spin","fanOut":"[{\"schemaVersion\":1,\"move\":\"petronella\",\"params\":{\"balance\":false}}]","freeText":"[{\"schemaVersion\":1,\"move\":\"petronella\",\"params\":{\"balance\":false,\"beats\":8}}]"}
 {"in":"(8) Ladies allemande right 1 1/2 with neighbor","scrub":"(8) role2s allemande right 1 1/2 with neighbor","fanOut":"[{\"schemaVersion\":1,\"move\":\"custom\",\"params\":{\"text\":\"(8) role2s allemande right 1 1/2 with neighbor\"},\"customOrigin\":\"importGap\"}]","freeText":"[{\"schemaVersion\":1,\"move\":\"custom\",\"params\":{\"text\":\"(8) role2s allemande right 1 1/2 with neighbor\",\"beats\":8},\"customOrigin\":\"importGap\"}]"}
 {"in":"(8) Men do si do 1 1/2","scrub":"(8) role1s do si do 1 1/2","fanOut":"[{\"schemaVersion\":1,\"move\":\"do_si_do\",\"params\":{\"who\":\"role1s\",\"travel\":1.5}}]","freeText":"[{\"schemaVersion\":1,\"move\":\"do_si_do\",\"params\":{\"who\":\"role1s\",\"travel\":1.5,\"beats\":8}}]"}
 {"in":"(8) Gypsy partner 1 1/2, see-saw neighbor","scrub":"(8) shoulder round partner 1 1/2, see saw neighbor","fanOut":"[{\"schemaVersion\":1,\"move\":\"custom\",\"params\":{\"text\":\"(8) shoulder round partner 1 1/2, see saw neighbor\"},\"customOrigin\":\"importGap\"}]","freeText":"[{\"schemaVersion\":1,\"move\":\"custom\",\"params\":{\"text\":\"(8) shoulder round partner 1 1/2, see saw neighbor\",\"beats\":8},\"customOrigin\":\"importGap\"}]"}

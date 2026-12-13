@@ -162,6 +162,14 @@ final FigureFrontEnd tcbFigureFrontEnd = FigureFrontEnd(
     // `Dolphin hey (ones pass W2L to begin)` anchors on `dolphin hey`, which
     // [_hey] declines.
     _tcbDolphinHey,
+    // T6 batch E (the maintainer's rulings, 2026-12-12): a couple's hey for
+    // three is a dolphin hey; a pull by's closing turn, a mad robin's
+    // numbered or stationary dancer and a slice's qualifier are read through
+    // every other entry here, like the batch D readers.
+    _tcbCoupleHeyForThree,
+    _tcbPullByTurning,
+    _tcbMadRobinAround,
+    _tcbSliceQualifier,
     // `N2 Men allemande left 3/4` is `next role1s allemande left 3/4`;
     // `N2 Men roll away neighbor` is `role1s` rolling away `nextNeighbors`;
     // anything else is read as `Men … [with N2]`. It reads the rest of the
@@ -546,6 +554,19 @@ List<Figure> parseFigureLines(
       frontEnd: frontEnd,
     );
     return meanwhile == null ? wholeAsList() : [meanwhile];
+  }
+
+  // T6 batch E (the maintainer's rulings, 2026-12-12): a hole-in-the-wall
+  // trade, and a slice with its `; … give-and-take`, are each one modifier.
+  if (identical(frontEnd, tcbFigureFrontEnd)) {
+    final named = tcbNamedModifier(
+      rawText,
+      beats: beats,
+      progression: progression,
+      taxonomy: taxonomy,
+      scrub: scrub,
+    );
+    if (named != null) return [named];
   }
 
   final clauses = _splitTopLevel(rawText, ';');
@@ -1488,11 +1509,10 @@ Figure? meanwhileFromDoublePipe(
 /// proposed reading). The split is on the first top-level `while`
 /// ([splitTopLevelOnWord]); the first half must read as a `balance` and the
 /// second as any structured figure, or `null` is returned and the line reads
-/// as before (custom). The rest of the row (`Balance the star while …` and
-/// other shapes) stays custom: a balance's formation (taxonomy v41, #2809)
-/// reads `Balance star`, not `Balance the star`, and a balance in a shape is
-/// not read as half of a meanwhile here *(agent's call)*. The line's count
-/// rides on the container, as
+/// as before (custom). A balance in a shape is read too (`Balance the star
+/// while neighbors swing`: the maintainer's ruling on #2809's follow-ups,
+/// 2026-12-12, that this is the same meanwhile pattern), as `everyone`, as
+/// on a line of its own. The line's count rides on the container, as
 /// on a `||` line. Shared by [parseFigureLines] and the single-line fan-out
 /// (`parseFigureLineFanOut`), so typed entry, CSV import and Re-check read it
 /// as the importer does.
@@ -2664,8 +2684,10 @@ final RegExp _wordFollowsRe = RegExp(r'^\s+[A-Za-z]');
 /// shape with a group no param holds. A balance's `formation` (taxonomy v41,
 /// #2809) names the whole set's shape, which a group is not, so a prefixed
 /// balance stays custom on that test: its prefixes name lines and rings of a
-/// size, which no balance formation is, and reading the few that are (`In
-/// long lines, balance`) is not done here. A star's or circle's shape has no
+/// size, which no balance formation is. `In long lines, balance`, which is
+/// one, is not read here but by the shared grammar: its balance reader takes
+/// the word `balance` wherever it stands, which leaves the app's own phrase
+/// `in long lines`. A star's or circle's shape has no
 /// issue, since taxonomy v41 gave a `custom` formation only to forward and
 /// back (#2808) and a balance (#2809) *(agent's call: noting the shape there would settle what a
 /// taxonomy change is open to decide)*.
@@ -3644,12 +3666,18 @@ FigureMatch? _balanceHandAnnotation(String scrubbed) {
 final RegExp _balanceAnchor = RegExp(r'\bbalance\b', caseSensitive: false);
 
 /// A balance in a shape no `balance.formation` token names (taxonomy v41,
-/// #2809: `Balance wave of six (PR,NL)`), with every `(…)` annotation kept
-/// as its note, codes included. The codes say who holds which hand in that
-/// shape, and a custom shape is the only place they can still be read, so
+/// #2809: `Balance wave of six (PR,NL)`), or a subset's balance whose shape
+/// is its note (`Partner balance diamond (facing in)`, #2809's follow-ups),
+/// with every `(…)` annotation kept as its note, codes included. The codes
+/// say who holds which hand in that shape, and a custom shape is the only place they can still be read, so
 /// they are not dropped as shorthand on other structured figures is
-/// ([_proseAnnotation]) *(agent's call)*. Null unless the line reads as such
-/// a balance and carries an annotation.
+/// ([_proseAnnotation]) *(agent's call)*. A `[…]` group before the word
+/// `balance` (`[Ones+W2] balance ring of three (PR)`) joins the note ahead
+/// of the codes, as it is the note on a line with no codes (the maintainer's
+/// ruling on #2809's follow-ups, 2026-12-12: the group goes in a note); a
+/// role-set descriptor (`[Heads (ones+fours)]`) is left out, as
+/// [_bracketAnnotation] leaves it. Null unless the line reads as such a
+/// balance and carries an annotation.
 FigureMatch? _balanceCustomShapeAnnotation(String scrubbed) {
   if (!_balanceAnchor.hasMatch(scrubbed)) return null;
   final annotations = _parenAnnotations(scrubbed);
@@ -3660,10 +3688,22 @@ FigureMatch? _balanceCustomShapeAnnotation(String scrubbed) {
   );
   if (match == null ||
       match.moveId != 'balance' ||
-      match.params[balanceFormationParam] != balanceFormationCustom) {
+      (match.params[balanceFormationParam] != balanceFormationCustom &&
+          !isBalanceSubsetShapeNote(match.note))) {
     return null;
   }
-  return _withAnnotationNote(match, _joinAnnotations(annotations));
+  final anchor = _balanceAnchor.firstMatch(scrubbed)!.start;
+  final groups = [
+    for (final m in _squareBracketRe.allMatches(scrubbed).take(_maxAnnotations))
+      if (m.end <= anchor)
+        if (scrubbed.substring(m.start + 1, m.end - 1).trim() case final body
+            when body.isNotEmpty && !_isSquareRoleSetDescriptor(body))
+          _canonicalSquareBracketNote(body),
+  ];
+  return _withAnnotationNote(
+    match,
+    _joinAnnotations([...groups, ...annotations]),
+  );
 }
 
 /// Matches `(RH)` or `(LH)` — the TCB hand annotation on balance lines.
@@ -7498,6 +7538,358 @@ const Map<String, String> _dolphinSingleDancer = {
   'm4': 'foursRole1',
   'w4': 'foursRole2',
 };
+
+// --- T6 batch E: pull by turning, mad robin around, slice, couple hey ------
+
+/// The Caller's Box's `Partner pull by right, individually turning
+/// counterclockwise 1/2`: the turn that ends a pull by is its note (the
+/// maintainer, 2026-12-12 survey row 41: "turning kept as note on the pull
+/// by"). The words before the comma are read through every other entry here
+/// and the shared grammar; the line is read only when that is a pull by
+/// *(agent's call: the ruling names the pull by, and no other move in the
+/// corpus ends this way)*.
+FigureMatch? _tcbPullByTurning(String scrubbed) {
+  if (_qualifierNotesOff) return null;
+  final m = _pullByTurningRe.firstMatch(scrubbed.trim());
+  if (m == null) return null;
+  return _qualifierReading(scrubbed, _tcbPullByTurning, () {
+    final inner = _tcbReadWithout(m[1]!, _tcbPullByTurning);
+    if (inner == null || inner.forceCustom || inner.moveId != 'pull_by') {
+      return null;
+    }
+    return _withTrailingNote(inner, m[2]!.toLowerCase());
+  });
+}
+
+/// Group 1 the figure, group 2 its `[individually] turning [counter]clockwise
+/// [<amount>]` tail. Bounded, no nesting.
+final RegExp _pullByTurningRe = RegExp(
+  r'^(.{1,120}?),\s*((?:individually\s+)?turning\s+(?:counter)?clockwise'
+  r'(?:\s+(?:\d+\s*&\s*)?\d+(?:/\d+)?)?)$',
+  caseSensitive: false,
+);
+
+/// [match] with [note] placed after any note it already carries.
+FigureMatch _withTrailingNote(FigureMatch match, String note) => FigureMatch(
+  match.moveId,
+  params: match.params,
+  note: combineFigureNotes(match.note, note),
+  assumedSubject: match.assumedSubject,
+);
+
+/// The Caller's Box's mad robin around a numbered dancer, with a subject or a
+/// `stationary` (survey row 53: the maintainer, 2026-12-12, "mad robin `whom`
+/// can carry shadows, second shadows"):
+///
+/// - `around shadow S1` / `shadow S2` / `partner P1` / `neighbor N2` is
+///   read as the shared grammar reads `around S2 shadow`, which names the
+///   dancer by the code and refuses one of another kind (`around N2
+///   shadow`), so `around shadow N2` stays custom;
+/// - `Ones mad robin …` names who moves, which no param holds: `who` is the
+///   pair that steps in front first, which the direction already fixes and
+///   the parser leaves `unspecified` for The Caller's Box, so the subject is
+///   the note *(agent's call, from a review)*;
+/// - `around stationary neighbor` keeps `stationary` as the note *(agent's
+///   call: the word says the neighbors stand while the ones move, which no
+///   param holds)*.
+FigureMatch? _tcbMadRobinAround(String scrubbed) {
+  if (_qualifierNotesOff) return null;
+  final m = _madRobinAroundRe.firstMatch(scrubbed.trim());
+  if (m == null) return null;
+  final subject = m[1]?.toLowerCase();
+  final stationary = m[3] != null;
+  final word = m[4]!.toLowerCase();
+  final code = m[5]?.toLowerCase();
+  if (subject == null && !stationary && code == null) return null;
+  return _qualifierReading(scrubbed, _tcbMadRobinAround, () {
+    final target = code == null ? word : '$code $word';
+    final rest = '${m[2]!} around $target${m[6] ?? ''}';
+    final inner = _tcbReadWithout(rest, _tcbMadRobinAround);
+    if (inner == null || inner.forceCustom || inner.moveId != 'mad_robin') {
+      return null;
+    }
+    var read = inner;
+    if (stationary) read = _withLeadingNote(read, 'stationary');
+    if (subject != null) read = _withLeadingNote(read, subject);
+    return read;
+  });
+}
+
+/// Group 1 a subject, group 2 `mad robin <direction> [<amount>]`, group 3
+/// `stationary`, group 4 the dancer word, group 5 its code, group 6 the rest
+/// (a bracket). Bounded, no nesting.
+final RegExp _madRobinAroundRe = RegExp(
+  r'^(?:(ones|twos|role1s|role2s)\s+)?'
+  r'(mad\s+robin\s+(?:counter)?clockwise(?:\s+(?:\d+\s*&\s*)?\d+(?:/\d+)?)?)'
+  r'\s+around\s+(stationary\s+)?(partner|neighbor|shadow)(?:\s+([pns]\d))?'
+  r'(\s*\[[^\[\]]{1,80}\])?$',
+  caseSensitive: false,
+);
+
+/// The Caller's Box's slice with a qualifier: `Reverse-order slice left`,
+/// `Half slice left`, `Slice left with neighbor`. Each is the slice with the
+/// qualifier as its note (the maintainer, 2026-12-12 survey row 50: "the
+/// rest are just standard slices with notes"). `Double slice left` is not
+/// among them: as a compound's header it is a slice with a diagonal return
+/// only when its steps say so, and stays custom otherwise, so a line of its
+/// own stays custom too *(agent's call)*.
+FigureMatch? _tcbSliceQualifier(String scrubbed) {
+  if (_qualifierNotesOff) return null;
+  final m = _sliceQualifierRe.firstMatch(scrubbed.trim());
+  if (m == null || (m[1] == null && m[3] == null)) return null;
+  return _qualifierReading(scrubbed, _tcbSliceQualifier, () {
+    final inner = _tcbReadWithout(m[2]!, _tcbSliceQualifier);
+    if (inner == null || inner.forceCustom || inner.moveId != 'slice') {
+      return null;
+    }
+    var read = inner;
+    if (m[3] != null) read = _withLeadingNote(read, m[3]!.toLowerCase());
+    if (m[1] != null) read = _withLeadingNote(read, m[1]!.toLowerCase());
+    return read;
+  });
+}
+
+/// Group 1 the qualifier before, group 2 `slice left` or `slice right`, group 3 the `with
+/// …` after. Bounded, no nesting.
+final RegExp _sliceQualifierRe = RegExp(
+  r'^(?:(reverse-order|half)\s+)?(slice\s+(?:left|right))'
+  r'(?:\s+(with\s+(?:partner|neighbor|shadow)(?:\s+[pns]\d)?))?$',
+  caseSensitive: false,
+);
+
+/// The Caller's Box's `As a couple, ones hey for three with twos (ones pass
+/// M2R to begin)`: a couple weaving the hey together is a dolphin hey (the
+/// maintainer, 2026-12-12). It is read as [_tcbDolphinHey] reads `Dolphin hey
+/// (ones pass M2R to begin)`, with the couple named after `As a couple,` the
+/// one that passes, and `with <dancers>`, a fraction, an `(across)` and a
+/// closing parenthetical (`(ones in tandem, role1 one follow role2 one
+/// closely)`) kept as the note, since `dolphin_hey` has no place for them *(agent's call:
+/// the dancers woven through restate the code's, but are the caller's
+/// words)*. The couple must be the one in the pass code, and the dancers
+/// woven through must include the one passed first, so `As a couple, ones …
+/// (twos pass …)` and `… with threes (ones pass M2R …)` stay custom.
+FigureMatch? _tcbCoupleHeyForThree(String scrubbed) {
+  final m = _coupleHeyForThreeRe.firstMatch(scrubbed.trim());
+  if (m == null) return null;
+  final couple = m[1]!.toLowerCase();
+  // The dancers woven through must include the one passed first: `with
+  // twos` and `M2`, `with role1s` and `M3`.
+  final code = m[6]!.toLowerCase();
+  final heyedWith = m[3]!.toLowerCase();
+  final consistent = switch (heyedWith) {
+    'ones' => code[1] == '1',
+    'twos' => code[1] == '2',
+    'threes' => code[1] == '3',
+    'role1s' => code[0] == 'm',
+    _ => code[0] == 'w',
+  };
+  if (!consistent) return null;
+  final read = _tcbDolphinHey('Dolphin hey (${m[5]} pass ${m[6]} to begin)');
+  if (read == null || read.params['who'] != couple) return null;
+  final note = combineFigureNotes(
+    m[2]?.replaceAll(_wsRe, ' '),
+    combineFigureNotes(
+      'with ${m[3]!.toLowerCase()}',
+      combineFigureNotes(m[4] == null ? null : 'across', m[7]?.trim()),
+    ),
+  );
+  return FigureMatch(read.moveId, params: read.params, note: note);
+}
+
+/// Group 1 the couple, group 2 a fraction, group 3 the dancers heyed with,
+/// group 4 `(across)`, group 5 who passes first, group 6 the pass code,
+/// group 7 a closing parenthetical (`ones in tandem, …`).
+/// Bounded, no nesting.
+final RegExp _coupleHeyForThreeRe = RegExp(
+  r'^as\s+a\s+couple,\s*(ones|twos)\s+hey\s+for\s+three'
+  r'(?:\s+((?:\d{1,2}\s*&\s*)?\d{1,2}/\d{1,2}))?'
+  r'\s+with\s+(ones|twos|threes|role1s|role2s)'
+  r'(\s*\(\s*across\s*\))?'
+  r'\s*\(\s*(ones|twos)\s+pass\s+([mw][1-9][rl])\s+to\s+begin\s*\)'
+  r'(?:\s*\(([^()]{1,100})\))?$',
+  caseSensitive: false,
+);
+
+// --- T6 batch E: hole-in-the-wall, and a slice and its give and take -------
+
+/// The title of a hole-in-the-wall trade ([tcbHoleInTheWall]).
+const String _holeInTheWallTitle = 'Hole-in-the-wall trade';
+
+/// A Caller's Box hole-in-the-wall trade as the maintainer defines it
+/// (2026-12-12, survey row 33): a [Figure.modifier] titled "Hole-in-the-wall
+/// trade" of a pass through across by the pair named and a turn alone
+/// ("hole-in-the-wall - partner pass through across, turning alone"; "dancers
+/// pass their partner or neighbor by the right shoulder across, turning
+/// alone while doing so to face back into the set"). `null` for any other
+/// [rawText].
+///
+/// - The pair is `with partner`, `with neighbor N3`, or a subject (`Twos …
+///   with partner`, `Ones …`), who trade with each other. A subject together
+///   with `with neighbor`, or with a code (`Twos … with partner P2`), names
+///   two pairs, and a code that is not the word's (`with neighbor S2`) is a
+///   mistake; all stay custom *(agent's call)*.
+/// - `on right diagonal` is the pass through's `where`.
+/// - A leading `Modified` reads only when [steps] says how it was modified
+///   ([HoleInTheWallSteps.modifiedReads]): a heading whose steps end in a
+///   give and take (TCB 10007, 205, 221, 312, 9972) ends the neighbors side by side,
+///   which a pass through and a turn alone do not, so it is left to the
+///   reading it had (a sequence of its steps); one whose steps are the
+///   ruling's (16953) is the trade with the note `modified`. Typed entry and
+///   Re-check, which see no steps, leave a `Modified` line custom *(agent's
+///   call, pending the maintainer)*.
+/// - [steps], when the caller has the heading's own steps: a step round by
+///   the left makes the pass through's shoulder left, not the ruling's right
+///   *(agent's call)*.
+///
+/// The children carry no beats; the container carries [beats]. The Caller's
+/// Box writes this as a heading over its own steps (a go forward, a shoulder
+/// round 1/2 and a fall back); the adapter reads the heading here and keeps
+/// the steps as the note.
+Figure? tcbHoleInTheWall(
+  String rawText, {
+  required int beats,
+  bool progression = false,
+  Taxonomy? taxonomy,
+  String Function(String)? scrub,
+  HoleInTheWallSteps? steps,
+}) {
+  final text = (scrub ?? scrubFigureText)(rawText).trim();
+  if (text.length > kMaxClauseNote) return null;
+  final m = _holeInTheWallRe.firstMatch(text);
+  if (m == null) return null;
+  if (m[1] != null && !(steps?.modifiedReads ?? false)) return null;
+  final shoulder = (steps?.leftShoulder ?? false) ? 'left' : null;
+  final subject = m[2]?.toLowerCase();
+  final word = m[3]?.toLowerCase();
+  final code = m[4]?.toLowerCase();
+  final String? who;
+  if (subject != null) {
+    // `Twos … with partner`: the twos trade with each other. A code there
+    // (`with partner P2`, `with partner S2`) names another pair.
+    if (word != null && (word != 'partner' || code != null)) return null;
+    who = subject;
+  } else if (word != null) {
+    if (code != null && code[0] != word[0]) return null;
+    who = code == null ? resolveDancerSetPhrase(word) : tcbPassPeople[code];
+  } else {
+    who = null;
+  }
+  if (who == null) return null;
+  final side = m[5]?.toLowerCase();
+  final pass = Figure(
+    move: 'pass_through',
+    params: {
+      'who': who,
+      'where': side == null ? 'across' : '${side}Diagonal',
+      if (shoulder != null && shoulder != 'right') 'shoulder': shoulder,
+    },
+  );
+  final turn = Figure(move: 'turn_alone', params: const {});
+  final tx = taxonomy ?? contraTaxonomy;
+  if (_hasValidationError(tx, pass) || _hasValidationError(tx, turn)) {
+    return null;
+  }
+  try {
+    return Figure.modifier(
+      figures: [pass, turn],
+      beats: beats < 0 ? 0 : beats,
+      title: _holeInTheWallTitle,
+      note: m[1] == null ? null : 'modified',
+      progression: progression,
+    );
+  } on ArgumentError {
+    return null;
+  }
+}
+
+/// What a hole-in-the-wall heading's own steps say ([tcbHoleInTheWall]).
+class HoleInTheWallSteps {
+  /// Reads [stepTexts], the heading's indented step lines.
+  factory HoleInTheWallSteps.read(List<String> stepTexts) {
+    var left = false;
+    var giveAndTake = false;
+    for (final text in stepTexts) {
+      final step = parseFigureLine(text, frontEnd: tcbFigureFrontEnd);
+      if (step == null || step.isCustom) continue;
+      if (step.move == 'shoulder_round' && step.params['shoulder'] == 'left') {
+        left = true;
+      }
+      if (step.move == 'give_and_take') giveAndTake = true;
+    }
+    return HoleInTheWallSteps._(
+      leftShoulder: left,
+      modifiedReads: !giveAndTake,
+    );
+  }
+
+  const HoleInTheWallSteps._({
+    required this.leftShoulder,
+    required this.modifiedReads,
+  });
+
+  /// A step goes round by the left.
+  final bool leftShoulder;
+
+  /// No step is a give and take, so a `Modified` heading is the ruling's
+  /// trade.
+  final bool modifiedReads;
+}
+
+/// Group 1 `modified`, group 2 a subject, group 3 the dancer traded with,
+/// group 4 its code, group 5 a diagonal. Bounded, no nesting.
+final RegExp _holeInTheWallRe = RegExp(
+  r'^(modified\s+)?(?:(ones|twos|role1s|role2s)\s+)?'
+  r'hole-in-the-wall\s+trade'
+  r'(?:\s+with\s+(partner|neighbor|shadow)(?:\s+([pns]\d))?)?'
+  r'(?:\s+on\s+(left|right)\s+diagonal)?$',
+  caseSensitive: false,
+);
+
+/// A Caller's Box hole-in-the-wall trade ([tcbHoleInTheWall]), or a `Slice
+/// right; role2s give-and-take neighbor N2`: one [Figure.modifier] of the
+/// slice and the give and take (the maintainer,
+/// 2026-12-12 survey row 50: "This is a modifier, slice + take"), as `Slice
+/// left while … give and take` already is ([modifierFromWhile]). `null` for
+/// any other line. The children carry no beats; the container carries the
+/// line's ([whileModifierContainer]'s rule).
+Figure? tcbNamedModifier(
+  String rawText, {
+  required int beats,
+  required bool progression,
+  required Taxonomy? taxonomy,
+  required String Function(String)? scrub,
+}) {
+  final hole = tcbHoleInTheWall(
+    rawText,
+    beats: beats,
+    progression: progression,
+    taxonomy: taxonomy,
+    scrub: scrub,
+  );
+  if (hole != null) return hole;
+  final safeBeats = beats < 0 ? 0 : beats;
+  final clauses = _splitTopLevel(rawText, ';');
+  if (clauses.length != 2) return null;
+  final sides = <Figure>[];
+  for (final clause in clauses) {
+    final f = parseMeanwhileSide(
+      clause,
+      taxonomy: taxonomy,
+      scrub: scrub,
+      frontEnd: tcbFigureFrontEnd,
+    );
+    if (f == null) return null;
+    sides.add(f);
+  }
+  if (sides[0].move != 'slice' || sides[1].move != 'give_and_take') {
+    return null;
+  }
+  return whileModifierContainer(
+    sides,
+    beats: safeBeats,
+    progression: progression,
+  );
+}
 
 // --- Grand right and left (TCB pass-list) decomposition (#295) ---------------
 

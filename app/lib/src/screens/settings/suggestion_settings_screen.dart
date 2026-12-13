@@ -197,11 +197,12 @@ class SuggestionSettingsScreen extends StatelessWidget {
           ),
           weight(SuggestionFactor.difficultyCurve),
           SettingsDropdownRow(
-            title: Text(l10n.suggestionCurveShapeLabel),
-            dropdownBuilder: (expanded) =>
+            title: l10n.suggestionCurveShapeLabel,
+            dropdownBuilder: (expanded, label) =>
                 AppDropdownField<DifficultyCurveShape>(
                   key: const ValueKey('suggestion-curve-shape'),
                   compact: true,
+                  semanticLabel: label,
                   fillWidth: expanded,
                   value: settings.curveShape,
                   onChanged: editable
@@ -232,25 +233,30 @@ class SuggestionSettingsScreen extends StatelessWidget {
           ),
           weight(SuggestionFactor.venueRecency),
           SettingsDropdownRow(
-            title: Text(l10n.collectionFacetWithin),
-            dropdownBuilder: (expanded) => AppDropdownField<VenueRecencyWindow>(
-              key: const ValueKey('suggestion-venue-window'),
-              compact: true,
-              fillWidth: expanded,
-              value: settings.venueWindow,
-              onChanged: editable
-                  ? (window) {
-                      _save(context, settings.copyWith(venueWindow: window));
-                    }
-                  : null,
-              entries: [
-                for (final window in VenueRecencyWindow.values)
-                  AppDropdownEntry(
-                    value: window,
-                    label: l10n.collectionFacetWithinMonths(window.months),
-                  ),
-              ],
-            ),
+            title: l10n.collectionFacetWithin,
+            dropdownBuilder: (expanded, label) =>
+                AppDropdownField<VenueRecencyWindow>(
+                  key: const ValueKey('suggestion-venue-window'),
+                  compact: true,
+                  semanticLabel: label,
+                  fillWidth: expanded,
+                  value: settings.venueWindow,
+                  onChanged: editable
+                      ? (window) {
+                          _save(
+                            context,
+                            settings.copyWith(venueWindow: window),
+                          );
+                        }
+                      : null,
+                  entries: [
+                    for (final window in VenueRecencyWindow.values)
+                      AppDropdownEntry(
+                        value: window,
+                        label: l10n.collectionFacetWithinMonths(window.months),
+                      ),
+                  ],
+                ),
           ),
           const SizedBox(height: AppSpacing.lg),
           Padding(

@@ -830,6 +830,34 @@ void main() {
         expect(dance.figures.single.operation, const ContraCorners());
       });
 
+      // Contra v41: [Petronella] dances the whole ring one place right.
+      for (final (key, value) in [
+        ('twoPerson', 'true'),
+        ('who', '"ones"'),
+        ('places', '2'),
+        ('direction', '"left"'),
+      ]) {
+        test('a petronella with $key $value is deferred', () {
+          final error = _parseErr(
+            _record('{"move": "petronella", "params": {"$key": $value}}'),
+          );
+
+          expect(error.path, 'figures[0].params.$key');
+          expect(error.deferred, isTrue);
+        });
+      }
+
+      test('a plain petronella stated outright dances as before', () {
+        final dance = _parseOk(
+          _record(
+            '{"move": "petronella", "params": {"twoPerson": false, '
+            '"who": "everyone", "places": 1, "direction": "right"}}',
+          ),
+        );
+
+        expect(dance.figures.single.operation, isA<Petronella>());
+      });
+
       // Taxonomy v41 (#2705): ZigZag performs one place.
       test(
         'a zig_zag of more than one place is deferred, not danced as one',
@@ -842,6 +870,18 @@ void main() {
           expect(error.deferred, isTrue);
         },
       );
+
+      // #2919: half a place, a veer, is one slide and no zag, which ZigZag
+      // does not perform either. Deferred, not rejected as malformed.
+      test('a zig_zag of half a place (a veer) is deferred', () {
+        final error = _parseErr(
+          _record('{"move": "zig_zag", "params": {"places": 0.5}}'),
+        );
+
+        expect(error.path, 'figures[0].params.places');
+        expect(error.deferred, isTrue);
+        expect(error.message, contains('veer'));
+      });
 
       test('a zig_zag of one place, with a destination, compiles', () {
         final dance = _parseOk(

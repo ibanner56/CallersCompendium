@@ -26,6 +26,7 @@ import '../taxonomy/param_types.dart'
     show
         ParamVocab,
         balanceFormationParam,
+        petronellaTwoPersonParam,
         roryTwoPlacesParam,
         statedFormationText;
 
@@ -668,7 +669,8 @@ class CallersBoxAdapter implements SourceAdapter {
   }
 
   /// Attempts to read a TCB **compound figure** starting at [start]: a parent
-  /// line `(beats) Name:` (trailing colon) followed by one or more lines with
+  /// line `(beats) Name:` (trailing colon; a hole-in-the-wall heading may
+  /// leave it out, [_colonlessHoleInTheWall]) followed by one or more lines with
   /// strictly greater leading indentation whose `(beats)` values sum EXACTLY to
   /// the parent's. This is TCB's convention for expressing a named figure as its
   /// component sub-figures (e.g. `(6) Revolving door:` == `(4) Partner star
@@ -701,7 +703,9 @@ class CallersBoxAdapter implements SourceAdapter {
   /// no children, a colon with no indented followers, or children that do not
   /// sum to the parent all decline the collapse (safe fallback, never a throw).
   _Compound? _tryParseCompound(List<String> lines, int start) {
-    final parent = _compoundParent.firstMatch(lines[start]);
+    final parent =
+        _compoundParent.firstMatch(lines[start]) ??
+        _colonlessHoleInTheWall(lines[start]);
     if (parent == null) return null;
     final parentIndent = parent.group(1)!.length;
     final parentBeats = _spanBeats(parent.group(2)!, parent.group(3));
@@ -750,8 +754,20 @@ class CallersBoxAdapter implements SourceAdapter {
     // the raw text itself. Guard the extreme empty-after-scrub case so
     // `customFigure` is never handed empty text (parse-never-fails: decline).
     final Figure base;
+    final hole = doubleSlice == null
+        ? tcbHoleInTheWall(
+            parentText,
+            beats: parentBeats,
+            steps: HoleInTheWallSteps.read(childTexts),
+          )
+        : null;
     if (doubleSlice != null) {
       base = doubleSlice;
+    } else if (hole != null) {
+      // T6 batch E, row 33: the maintainer's own definition of the trade,
+      // whatever steps the heading writes under it, which ride along in the
+      // note as a known parent's do.
+      base = hole;
     } else {
       var parsed = parseFigureLine(
         parentText,
@@ -1467,7 +1483,8 @@ class CallersBoxAdapter implements SourceAdapter {
   ///    but only when the merged figure balances the same dancers in the same
   ///    formation the balance line did ([_balanceMatchesMove]): a stated
   ///    subject must equal the move's, a ring balance folds only into
-  ///    petronella, and a balance-WAVE line only into a wave move;
+  ///    petronella, and a balance-WAVE line only into a wave move; a balance
+  ///    in a shape folds into nothing ([balanceStatesShape]);
   ///  - a bend-the-line LINE immediately following a structured down/up the hall
   ///    folds in as `ender: 'bendTheLine'` (upgrading the neutral `'none'`).
   ///  - a `Form cozy line`, `Form cloverleaf`, or right-hand-high-and-turn-
@@ -1942,14 +1959,18 @@ class CallersBoxAdapter implements SourceAdapter {
   ///    `Neighbor balance (RH)`, `Ones balance`) folds only into a move whose
   ///    effective `who` (explicit, else the taxonomy default) is the SAME set.
   ///    `Neighbor balance` / `Partner swing` stay two figures, and so does
-  ///    `Partner balance` / `Petronella` — petronella has no subject; its
-  ///    balance is the whole ring's.
+  ///    `Partner balance` / `Petronella` — a petronella's `who` (contra v41)
+  ///    defaults to everyone, whose balance is the whole ring's. `Partner
+  ///    balance` / `Partner two-person petronella turn` folds: the pair that
+  ///    turns is the pair that balanced.
   ///  * A bare `Balance` (the recognizer ASSUMED its subject —
   ///    [Figure.assumedSubject]) folds only into a ring or wave move, whose
   ///    render names no balancing subject. Folded into a swing it would render
   ///    `partners balance & swing`: a partner balance the source never stated.
   ///  * `Balance ring` / `Balance the ring` folds only into petronella, whose
-  ///    balance IS the ring's. Folded into a swing it would turn the whole
+  ///    balance IS the ring's, and only one the whole ring dances: a bare
+  ///    `Balance` and a ring balance stay their own figures before `Partner
+  ///    two-person petronella turn` or `Ones petronella turn` (contra v41). Folded into a swing it would turn the whole
   ///    ring's balance into the swing pair's.
   ///  * A custom balance line naming a WAVE (`Balance wave of four (NR,WL)`,
   ///    `Balance long wave (NR, women face in)`) folds only into a wave move.
@@ -1965,9 +1986,10 @@ class CallersBoxAdapter implements SourceAdapter {
   ///    shape (`Balance diamond`, taxonomy v41).
   static bool _balanceMatchesMove(Figure balance, Figure move) {
     final target = move.move;
-    final ringOrWave =
-        _ringBalanceMoves.contains(target) ||
-        _waveBalanceMoves.contains(target);
+    // A petronella is a ring move only while the whole ring turns (contra
+    // v41): one by a pair, or by some of the dancers, names its subject.
+    final ring = _ringBalanceMoves.contains(target) && _isRingPetronella(move);
+    final ringOrWave = ring || _waveBalanceMoves.contains(target);
     if (balance.move == 'balance') {
       // A balance in a shape (taxonomy v41, #2809) names a formation no
       // merged figure keeps, so it never folds.
@@ -1977,9 +1999,7 @@ class CallersBoxAdapter implements SourceAdapter {
       final moveWho = _effectiveWho(move);
       return balanceWho != null && moveWho != null && balanceWho == moveWho;
     }
-    if (balance.move == 'balance_the_ring') {
-      return _ringBalanceMoves.contains(target);
-    }
+    if (balance.move == 'balance_the_ring') return ring;
     if (!balance.isCustom) return false;
     final words = _figureWords(balance).map(_stripEdgePunctuation).toSet();
     if (words.contains('wave') || words.contains('waves')) {
@@ -1987,9 +2007,15 @@ class CallersBoxAdapter implements SourceAdapter {
     }
     // Fold only a formation we positively identify; an unknown one
     // (`Balance diamond`) stays its own figure.
-    if (words.contains('ring')) return _ringBalanceMoves.contains(target);
+    if (words.contains('ring')) return ring;
     return false;
   }
+
+  /// Whether [move] is a petronella the whole ring dances: no `who` but
+  /// everyone, and not two-person (contra v41).
+  static bool _isRingPetronella(Figure move) =>
+      _effectiveWho(move) == 'everyone' &&
+      move.params[petronellaTwoPersonParam] != true;
 
   /// Returns [move] with the preceding [balance] folded in, or `null` when
   /// [move] is not a mergeable target (leaving both as separate figures) or
@@ -4244,6 +4270,25 @@ class CallersBoxAdapter implements SourceAdapter {
     r'^(\s*)\((\d+)(?:-(\d+))?\)\s*(\S.*?):\s*$',
   );
 
+  /// [_compoundParent]'s groups without the colon, for
+  /// [_colonlessHoleInTheWall].
+  static final RegExp _colonlessParent = RegExp(
+    r'^(\s*)\((\d+)(?:-(\d+))?\)\s*(\S.*?)\s*$',
+  );
+
+  /// A hole-in-the-wall heading written without its colon (TCB 975, 10153:
+  /// `(8) Hole-in-the-wall trade with neighbor` over its indented steps) is a
+  /// compound parent as one with the colon is, so its steps are the heading's
+  /// note and not figures of their own *(agent's call: only this heading, as
+  /// any other colonless line with indented lines under it reads as it
+  /// always has)*. The children must still sum to its beats.
+  static RegExpMatch? _colonlessHoleInTheWall(String line) {
+    if (!line.toLowerCase().contains('hole-in-the-wall')) return null;
+    final m = _colonlessParent.firstMatch(line);
+    if (m == null) return null;
+    return tcbHoleInTheWall(m.group(4)!, beats: 0) == null ? null : m;
+  }
+
   /// A `(beats) text` line with its leading indentation captured (group 1), used
   /// to detect a compound's indented CHILD lines. Group 2 is the beat count (or
   /// span START), group 3 the optional span END, group 4 the prose.
@@ -4332,9 +4377,12 @@ class _WaveLine {
 
 /// Whether [balance] is a `balance` that states the shape it is danced in
 /// (taxonomy v41, #2809): a balance in a diamond or a star is not the
-/// balance of whatever figure follows it, so no fold may claim it.
+/// balance of whatever figure follows it, so no fold may claim it. Nor may
+/// one whose subset's shape is its note (`Partner balance diamond`, #2809's
+/// follow-ups), which a fold would move onto another figure.
 bool balanceStatesShape(Figure balance) {
   if (balance.move != 'balance') return false;
   final formation = balance.params[balanceFormationParam];
-  return formation != null && formation != ParamVocab.unspecified;
+  return (formation != null && formation != ParamVocab.unspecified) ||
+      isSubsetShapeBalance(balance);
 }

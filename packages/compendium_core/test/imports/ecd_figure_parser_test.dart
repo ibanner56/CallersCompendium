@@ -1,4 +1,5 @@
 import 'package:compendium_core/compendium_core.dart';
+import 'package:compendium_core/testing.dart';
 import 'package:test/test.dart';
 
 import '../figures_support.dart';
@@ -605,6 +606,43 @@ void main() {
         'ecd_forward_and_back',
         'ecd_bend_line',
       ]);
+      // It reads as written, not "bending the lining", and back the same.
+      final line = FigureRenderer(
+        shippedTaxonomies.forForm(DanceForm.ecd),
+      ).render(f, Dialect.canonical);
+      expect(line, 'up a double and back, bending the line');
+      expect(parseEcdFigureLine(line), f);
+    });
+
+    test('a modifier child named as a gerund, or doubling its consonant, '
+        'reads right', () {
+      final renderer = FigureRenderer(shippedTaxonomies.forForm(DanceForm.ecd));
+      final lead = Figure(
+        move: 'ecd_lead',
+        params: const {
+          'who': ['ones'],
+          'where': 'up',
+        },
+      );
+      for (final (move, words) in [
+        ('ecd_bend_line', 'bending the line'),
+        ('ecd_siding', 'siding'),
+        ('ecd_set', 'setting'),
+        ('ecd_clap', 'clapping'),
+      ]) {
+        final modifier = Figure.modifier(
+          figures: [
+            lead,
+            testFigure(move: move),
+          ],
+          beats: 8,
+        );
+        expect(
+          renderer.render(modifier, Dialect.canonical),
+          'ones lead up, $words',
+          reason: move,
+        );
+      }
     });
 
     test('`balance and box the gnat` is the gnat\'s balance flag', () {
@@ -1157,6 +1195,26 @@ void main() {
         _one('1s cross, ending improper').params['destination'],
         'allImproper',
       );
+    });
+
+    test('a double mad robin is read only from the word "double" (#2862)', () {
+      final doubled = _one('1s double mad robin around 2s');
+      expect(doubled.move, 'ecd_mad_robin');
+      expect(doubled.params['double'], isTrue);
+      expect(doubled.params['who'], ['ones']);
+      expect(doubled.params['whom'], 'twos');
+      expect(_one('1s and 2s double mad robin').params['double'], isTrue);
+      // A plain Mad Robin is the ECD standard, one couple moving, even when
+      // the line names both couples: no `double` key is stored.
+      for (final line in ['1s mad robin around 2s', '1s and 2s mad robin']) {
+        final plain = _one(line);
+        expect(plain.move, 'ecd_mad_robin', reason: line);
+        expect(plain.params.containsKey('double'), isFalse, reason: line);
+      }
+      // "double" before another movement is not this flag.
+      final eight = _one('1s double figure eight');
+      expect(eight.move, 'ecd_figure_eight');
+      expect(eight.params['double'], isTrue);
     });
 
     test('gentleman and gentlemen are read as role words, never shown', () {

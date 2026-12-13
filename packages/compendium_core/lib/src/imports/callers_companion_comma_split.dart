@@ -1,6 +1,7 @@
 import '../model/figure.dart';
 import '../taxonomy/contra_taxonomy.dart';
 import '../taxonomy/gate_facing.dart';
+import '../taxonomy/param_types.dart' show petronellaTwoPersonParam;
 import 'callersbox_adapter.dart'
     show balanceFoldMoves, balanceHandNote, balanceStatesShape;
 import 'callersbox_figure_dialect.dart' show splitTopLevel;
@@ -50,10 +51,12 @@ import 'while_container.dart' show whileModifierMoves;
 ///   the balance and the move to name the same dancers: here the move takes
 ///   the pair the balance names when it names none itself, and a balance that
 ///   names no pair (a bare `Balance` reads as everyone) leaves the move's own.
-///   A move that names other dancers, or cannot hold the pair (a petronella
-///   has no `who`; a Rory O'More's takes no relationship), keeps the balance
-///   as its own figure. A ring balance folds into a petronella, as Fold 1
-///   does.
+///   A move that names other dancers, or cannot hold the pair (a Rory
+///   O'More's `who` takes no relationship), keeps the balance as its own
+///   figure. A petronella never takes the balance's pair: its balance is the
+///   ring's, so a pair's balance folds only into a petronella that already
+///   names that pair (`who`, contra v41), and a bare balance or a ring balance
+///   only into one the whole ring dances, as Fold 1 has it.
 /// * **A place to end** is a last piece opening with `face`, `facing`, `end`
 ///   or `to`, scrubbed like the rest of the line.
 /// * **Beats.** A figure's default is its taxonomy beats for the params it
@@ -217,8 +220,12 @@ List<_Unit> _foldBalances(List<_Unit> units) {
 /// than the balance does.
 Figure? _foldBalance(Figure balance, Figure move) {
   if (balance.move == 'balance_the_ring') {
-    // A ring balance folds into a petronella only, as Fold 1 does.
-    if (move.move != 'petronella' || move.params['balance'] == true) {
+    // A ring balance folds into a petronella only, as Fold 1 does, and only
+    // one the whole ring dances (contra v41).
+    if (move.move != 'petronella' ||
+        move.params['balance'] == true ||
+        (move.params['who'] ?? 'everyone') != 'everyone' ||
+        move.params[petronellaTwoPersonParam] == true) {
       return null;
     }
     return move.copyWith(
@@ -247,9 +254,20 @@ Figure? _foldBalance(Figure balance, Figure move) {
       ? null
       : balanceWho;
   var assumed = move.assumedSubject;
+  // A petronella's balance is the ring's (contra v41 gave it a `who`, but
+  // that names who turns, not who balances), so a pair's balance folds only
+  // into a petronella that already names the same pair.
+  // A bare balance is the ring's, so it folds only into a petronella the
+  // whole ring dances, as Fold 1 has it.
+  if (move.move == 'petronella' &&
+      (who != null
+          ? move.params['who'] != who
+          : (move.params['who'] ?? 'everyone') != 'everyone' ||
+                move.params[petronellaTwoPersonParam] == true)) {
+    return null;
+  }
   if (who != null) {
-    // A pair the move cannot hold keeps the balance its own figure: a
-    // petronella has no `who` (its balance is the whole ring's), and a Rory
+    // A pair the move cannot hold keeps the balance its own figure: a Rory
     // O'More's `who` takes no relationship.
     final whoSpec = def.params['who'];
     if (whoSpec == null) return null;

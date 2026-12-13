@@ -6,17 +6,18 @@ community usage (aligned with The Caller's Box, e.g. "shoulder round" not
 "gypsy"/"gyre"). Canonical IDs are permanent; display names go through dialect.*
 
 <!-- section-index -->
-> **Section index.** This document is ~191 KB — read the section you
+> **Section index.** This document is ~255 KB — read the section you
 > need rather than the whole file. Line counts indicate size, not position;
 > follow the anchor. Keep this index current when you add or retitle a
 > section.
 
-- [Structure](#structure) — 101 lines
+- [Structure](#structure) — 115 lines
 - [Parameter types](#parameter-types) — 28 lines
-- [Move list v1 (~47)](#move-list-v1-47) — 37 lines
-- [Implementation status (v0.1 engine, roadmap 2.4)](#implementation-status-v01-engine-roadmap-24) — 673 lines
+- [Move list v1 (~47)](#move-list-v1-47) — 38 lines
+- [Implementation status (v0.1 engine, roadmap 2.4)](#implementation-status-v01-engine-roadmap-24) — 683 lines
 - [Validation & rendering](#validation--rendering) — 88 lines
-- [Taxonomy version history](#taxonomy-version-history) — 1897 lines
+- [Taxonomy version history](#taxonomy-version-history) — 2626 lines
+- [Dance links and taxonomy bumps](#dance-links-and-taxonomy-bumps) — 69 lines
 - [Open questions (to resolve during implementation, with user input)](#open-questions-to-resolve-during-implementation-with-user-input) — 10 lines
 <!-- /section-index -->
 
@@ -144,7 +145,7 @@ copy as a twin of the original.
 | handedness / shoulder | right, left | a param's `choices` may add values, such as `unspecified`, `mirror` (v41: `allemande.hand`, `pull_by.hand`, and the `shoulder` of `do_si_do`, `pass_through` and `shoulder_round`) or `cloverleaf` (ECD `turn_single.shoulder`) |
 | spinDirection | clockwise, counterclockwise | a param's `choices` may add values, such as `unspecified`, or `mirror` (v41: `mad_robin.direction`) |
 | rotation | 0.25 … 2.5 in quarter steps | replaces ContraDB degrees (90–900) |
-| places | 1 … 10 int | ring/star travel; replaces ContraDB degrees; renders "N places". `circle.places` and `star.places` may also be `unspecified`, which renders nothing (v39). A spec may set a lower maximum (`ParamSpec.maxPlaces`): `zig_zag.places` is 1 … 5 and renders as extra zig and zag words, not "N places" (v41) |
+| places | 1 … 10 int | ring/star travel; replaces ContraDB degrees; renders "N places". `circle.places` and `star.places` may also be `unspecified`, which renders nothing (v39). A spec may set a lower maximum (`ParamSpec.maxPlaces`): `zig_zag.places` is 1 … 5 and renders as extra zig and zag words, not "N places" (v41). A spec may also take half a place (`ParamSpec.halfPlace`), the number 0.5: only `zig_zag.places`, a veer (v41, #2919) |
 | number | 0 … 99 int | a plain count; renders the digits alone, no unit word. Figures of your own, and `starburst.travel` (v39), the one built-in slot of this kind |
 | fraction | 1/4, 1/2, 3/4, full, other | figure 8, poussette; `other` states its amount in the move's `amount` param (v39) |
 | beats | 0–64 int | 0 allowed for formation labels |
@@ -2732,9 +2733,9 @@ If the amended change needs that pass to re-run, it needs a marker of its own.
       left-hand chain. That reaches imported dances too: a Caller's
       Box dance with an `N2 Men …` or `N0 Women …` line, imported on a v40
       device, can hold one.
-- v41 (`zig_zag.places` and `zig_zag.destination`, issue #2705; also
-  `star_promenade.center` and `centerHand`, #2789, mirror figures, issue
-  #2829, and `roll_away`, issue #2736, below): a weave
+- v41 (`zig_zag.places` and `zig_zag.destination`, issue #2705, and half a
+  place, #2919; also `star_promenade.center` and `centerHand`, #2789, mirror
+  figures, issue #2829, and `roll_away`, issue #2736, below): a weave
   that travels more than one place, and who the dancers end up facing. The
   maintainer's examples are two Caller's Box dances, Ahead of the Curve
   (#11624, `Weave the line with neighbor (L;R to S1; R;L to S2)`) and
@@ -2800,6 +2801,41 @@ If the amended change needs that pass to re-run, it needs a marker of its own.
     ("zig left zag right with partner into a ring" for a two-place weave to
     third neighbours), and `validateFigure` reports `unknown_param` for each.
     Whether its figure editor keeps the unknown params on save was not run.
+  - **Half a place: a veer** (#2919, the same v41). The Caller's Box writes
+    `Veer left with partner`, one slide of a zig zag and no zag; 36 figures
+    in 33 dances of the custom-figure survey's corpus imported as custom text
+    before. The maintainer's decisions (2026-12-12, recorded on the issue):
+    - **Storage:** `zig_zag.places` also takes the number `0.5`
+      (`halfPlaceValue`), set on the spec by `ParamSpec.halfPlace`; no other
+      places param takes it. Rejected: the string `"1/2"`, a second string in
+      a kind whose only string is the `unspecified` sentinel, and a param kind
+      of its own. `placesValues(spec)` lists a spec's counts, the half first.
+      No new taxonomy version: v41 was unreleased.
+    - **Beats:** a half defaults to 2 (33 of the 36 corpus veers are 2 beats),
+      through a `ParamBeatsRule` on `places` (a const map cannot key on a
+      double); every whole count keeps 6. `goodBeats` stays `[6]` (the
+      agent's call): a count the rule derives is never atypical, so a 2-beat
+      veer does not warn while a 2-beat whole zig zag still does. Picking ½ in the editor re-derives untouched beats, as any driver does.
+    - **Display:** "veer left with partner", then `to <destination>` and the
+      ender as on a whole zig zag; the gerund form is "veering left". A
+      dialect's zig zag wording does not apply to a veer, which shows the
+      default line: every zig zag wording says "zig … zag …" (the agent's
+      call, as for the roll away below; rejected: a wording branch of its
+      own, which every dialect would have to write first). Canonical text is
+      unchanged, so a veer is not found by typing "veer".
+    - **A half is its own value:** `validate`, the param opposites, and the
+      snippet signature, which adds `places=0.5` to a veer's key only (every
+      stored key is unchanged; a zig zag of 2 to 5 places still shares the
+      one-place key, as since #2705). The ContraDB Advanced translation names
+      it in `ignored`, as any count but 1. Advanced search offers no places
+      control, so there is nothing more to search by (decision 3).
+    - **Entry:** the figure editor shows `zig_zag.places` as a dropdown of ½
+      and 1 to 5 instead of a whole-number field. A compound's places argument
+      bound only to zig zag places offers the same dropdown
+      (`CompoundArgumentEditor` sets `halfPlace` when every bound slot takes
+      the half); one also bound to another places param stays whole counts.
+    - **Read-back and import:** `_veer` in `figure_parser.dart`, see
+      `imports.md`. The rubric defers a veer, as it defers a longer weave.
   - **`star_promenade.center` and `centerHand`** (#2789, the same v41):
     `star_promenade` gains `center` (dancerSet) and `centerHand`
     (handedness), both defaulting to `unspecified`, for who is in the center and
@@ -2855,15 +2891,40 @@ If the amended change needs that pass to re-run, it needs a marker of its own.
       note as that phrase.
     - **Free text**: a stated hand (`Neighbor star promenade right 1/2`) fills
       `centerHand`, where v26 to v40 read and discarded it.
-    - **Re-check of import-gap customs.** A stored custom that names a star
-      promenade is never upgraded (`mentionsStarPromenade`): its text does not
-      say whose wording it is, and the fan-out would read a ContraDB subject as
-      `who`, which it did from v26 to v40. The author's call, so that a stored
-      ContraDB custom is structured only by a re-import (acceptance criterion 5);
-      rejected for now: routing by the dance's provenance, which would thread
-      its source through the `FigureReparser` signature and both re-check
-      queries; filed as #2891. The cost is that a Caller's Box or typed star
-      promenade custom is not upgraded either.
+    - **Re-check of import-gap customs (#2891).** A stored custom that names a
+      star promenade (`mentionsStarPromenade`) is read by its dance's
+      provenance, since its text does not say whose wording it is. A ContraDB
+      dance's line is read as the ContraDB import reads it
+      (`parseContraDbFigureLine(…, fromContraDb: true)`: the subject is the
+      `center`, `who` is unspecified), and a Caller's Box or Caller's Companion
+      dance's line through the fan-out, which reads the subject as `who`. A
+      dance from any other source (CSV, JSON, a published collection) or with
+      none keeps the line custom. The maintainer's ruling on #2891, which
+      retires #2789's acceptance criterion 5 (a stored ContraDB custom
+      structured only by a re-import) for the re-check. The source reaches the
+      re-check through `FigureReparser`'s `source`; the dry-run and the apply
+      both pass it, so they agree (the dry-run reads every dance's provenance
+      in one query, to keep the scan cheap). A known limit: the source is the
+      dance's recorded provenance, which a re-import from the dance's page
+      does not change, so a dance first imported from The Caller's Box whose
+      figures were re-imported from ContraDB has its ContraDB customs read
+      as The Caller's Box's. When a line reads as a meanwhile or modifier,
+      its sides are read in the same run (`_tryUpgradeLeaf`), each only to a
+      figure, so a second Re-check finds nothing more for such a side: a Caller's Box `… star promenade … while
+      …` line's star promenade side, which the fan-out's ContraDB front end
+      leaves custom, is otherwise upgraded only by a second run. A ContraDB
+      line is upgraded only when it is not a side of a meanwhile or modifier
+      and that reading is one `star_promenade` with no note
+      (`_contraDbStarPromenadeLine`): a ContraDB dance's import-gap customs
+      also hold the JSON import's reconstructed text (`star promenade twos
+      right 0.5 8`, which the HTML grammar reads as a `role1s` center with the
+      real one in the note) and typed text, whose subject is `who`: whole
+      lines free-text entry kept custom for a tail or a `while`, and the star
+      promenade side of a typed `A while B`, which carries no tail and looks
+      like a ContraDB side. The agent's call; rejected: reading notes,
+      containers and sides as the HTML import does, which gave typed lines and
+      the JSON text a wrong center. The cost is that a real ContraDB `while`
+      line, side or line with a tail stays custom until a re-import.
     - **Stored only while stated.** `dropUnstatedParams` and `applyParamChange`
       keep an unstated `center`/`centerHand` out of stored params
       (`starPromenadeCenterParams`), as `roryTwoPlacesParam` does, so a figure
@@ -3134,7 +3195,9 @@ If the amended change needs that pass to re-run, it needs a marker of its own.
       the typed-line reading and the Caller's Box reading, and kept only if
       either reads it as a forward and back (`Ones forward and back while twos
       balance`; `Gentlespoons star promenade … while …` stays custom, as the
-      ContraDB front end leaves it). A forward and back core with a `roll
+      ContraDB front end leaves it; Re-check reads a stored star promenade
+      side only in a Caller's Box or Caller's Companion dance, through the
+      fan-out, #2891). A forward and back core with a `roll
       away` or `give and take` after `while` is a modifier, as before. A typed `ring of six` is the
       `custom` formation, while the Caller's Box's `In a ring of six` keeps
       `inARing` with its note: two forms of one shape, the agent's call (the
@@ -3211,8 +3274,10 @@ If the amended change needs that pass to re-run, it needs a marker of its own.
     (`_balanceCustomShapeAnnotation`). A balance in a shape never folds into
     the next figure (`balanceStatesShape`). `Balance ring` still reads as
     `balance_the_ring`, and ContraDB and Caller's Companion readings keep the
-    id. A subject with a bare shape (`Partner balance wave of two`) and a
-    prefixed group (`[Groups of four] balance ring`) are not read.
+    id. A subject with a bare shape (`Partner balance diamond`) reads as that
+    subject's balance with the shape as its note, and a prefixed group
+    (`[Groups of four] balance ring`) as the ring with the group as its note
+    (#2809's follow-ups, `imports.md`).
   - Migration: none, and no rebuild. **Older devices (v40)** know no
     `formation` on a balance: their `validateFigure` rejects one as
     `unknown_param`, as for every added param, so only a balance that states
@@ -3322,6 +3387,102 @@ If the amended change needs that pass to re-run, it needs a marker of its own.
       contra corners` (the v40 template has no `{fraction}` slot), read from
       the v40 code, not run on a v40 build. A full one carries no key and
       reads as before.
+  - **Also in v41: the petronella's shape** (amending this unreleased
+    version): `petronella` takes the ECD petronella's (`ecd_petronella`)
+    `who`, `places` and `direction`, in contra terms, and a `twoPerson` flag
+    (`petronellaTwoPersonParam`).
+    - **The maintainer's request** (2026-12-12): `who`, `places`,
+      `direction` and, on review, two-person under "More options",
+      defaulting to `everyone`, `1` and `right`; `who` is contra's dancer-set picker (`ParamKind.dancerSet`),
+      not ECD's dancer list; the display line is `{who} {two-person}
+      petronella {N places} {to the direction}`, each part shown only while
+      it is not the default; and The Caller's Box's reverse, two-person and
+      multi-place petronellas read as petronellas. On review the maintainer
+      also asked that Caller's Companion's `Balance, petronella to the left`
+      read as one petronella to the left, and that a petronella whose source
+      states no balance not show one.
+    - **The agent's calls:** two-person is a flag of its own (rejected:
+      reading it from `who`, since the corpus writes both `Women petronella
+      turn` and `Women two-person petronella turn`). Params are declared
+      `balance`, `beats`, `twoPerson`, `who`, `places`, `direction`, and the
+      figure editor shows only a petronella's first two inline (every other
+      move shows three), so all four sit behind "More options". `places` is a
+      whole number, 1 to 10, as `circle.places` (rejected: a fraction, for
+      the corpus's `1 & 1/2 places` and `1/2 places`, which stay custom).
+      The line reader writes a petronella's `balance` both ways, `false`
+      when the line states none (rejected: making `false` the flag's
+      default, as box the gnat's is, which would drop the balance from every
+      petronella already stored without the key, as the reader before this
+      change stored `balance and petronella`). So `(4) Petronella turn` reads
+      "petronella", not "balance & petronella", and so does an 8-beat line
+      that states no balance. A petronella imported before this change keeps
+      its absent key and its "balance &" until the dance is imported again.
+      `direction` is a `choice` of `right` or `left`, like `circle.direction`,
+      so it has no param opposite (`param_opposites_test.dart`). Canonical
+      text is unchanged: `renderTemplate` stays `{move}` (rejected: adding
+      the params to it, which would put words such as "two-person" into
+      search text, as zig zag's places were kept out above).
+    - **Stored only while stated:** each of the four is dropped at a plain
+      petronella's value (`Taxonomy.neverStoresParamValue`, so
+      `dropUnstatedParams` and, for this move, `applyParamChange`), and
+      `entryParams` seeds none, so a plain petronella stores no new key and
+      a v40 peer meets one only on a petronella that states it. Settings ▸
+      Defaults offers none of them (`statedByOmission`), as a plain line
+      states each by leaving it out. The Advanced panel offers only the
+      values that are stored (`advancedFigureParamChoices`): `left` for
+      direction, and every dancer set but `everyone` for who; two-person is
+      its yes/no flag, where a figure without the key reads as no. It offers
+      no control for `places`, as for every places param.
+    - **Display:** the renderer's `petronella` base line is `{who}
+      {twoPerson} {move} {places} {direction}`: "ones two-person petronella
+      2 places to the left". The balance stays the leading "balance &". A
+      dialect wording of `petronella` saved before v41 has none of the new
+      slots, so in that dialect the line shows the move alone until the
+      wording is edited.
+    - **Reading text:** the shared line grammar (`_petronella`,
+      `figure_parser.dart`) reads a leading dancer set, `two-person`,
+      `reverse` or `to the left`, a whole `N places` (with `around (the)
+      ring`), and The Caller's Box's gloss `move CW one place around ring
+      while spinning CCW` when it matches the line; `imports.md` lists what
+      stays custom. The ContraDB dialect's `_petronella`, which reads a line
+      opening `balance, petronella`, reads `N places` and `to the left` after
+      it too, so Caller's Companion's `Balance, petronella to the left` is one
+      balanced petronella to the left. Free-text entry reads the display
+      line back. Measured on
+      every cb-dances figure line naming a petronella (2,856 occurrences of
+      96 distinct lines, no survey exclusions, read with `parseFigureLines`
+      and The Caller's Box front end, line by line, not through the whole
+      importer): custom fell from 241 to 67, and the 174 newly read each
+      state a new param (51 reverse petronellas, 35 `Partner two-person
+      petronella turn`, 11 of 2 places, and the rest); no line that read
+      before stopped reading.
+    - **Balance folds:** a petronella's balance is the ring's, so The
+      Caller's Box's Fold 1 folds a ring balance or a bare `Balance` only
+      into a petronella the whole ring dances (`who` everyone, not
+      two-person), and a pair's balance (`Partner balance`) only into a
+      petronella whose `who` is that pair. Caller's Companion's comma split
+      follows the same rule and never gives a petronella the balance's pair.
+      Both kept `Partner balance` / `Petronella` apart before v41 and still
+      do. A line that states a plain petronella's value (`1 place`, `to the
+      right`) reads as the plain petronella and stores no key.
+    - **Elsewhere:** ContraDB's petronella has none of the four, so its
+      structured imports never set them. The ContraDB line dialect, shared by
+      Caller's Companion and the contra.db HTML import, reads `N places` and
+      `to the left` after the petronella, so a contra.db note that opens with
+      one sets `places` or `direction` (the author's call: the note says what
+      the param says; rejected: reading it for Caller's Companion only). The Advanced-search translation treats a
+      plain petronella's values as exact (`_everyContraDbFigureHolds`) and
+      names any other in `ignored`. ECD migration still never re-reads a
+      petronella. The rubric compiler defers any petronella but the plain
+      one (`compendium_rubric`, `_buildPetronella`).
+    - Privacy: figure params inside the already-classified dance figures
+      column, so no registry entry is added.
+    - Migration: none, and no rebuild. **Older devices (v40)** do not know
+      the params: as for the other v41 params above, `validateFigure`
+      reports `unknown_param` on a petronella that states one, and its line
+      reads "petronella" (the v40 display has no slot for them); not checked
+      against a v40 build for this move. A plain petronella carries no key
+      and reads as before.
 
 - v41, also (Caller's Box dancer relationships, issue #2907): four dancer-set
   tokens, `fives`, `fifthNeighbors`, `oppositeNeighbors` and `trailBuddies`,
@@ -3467,7 +3628,23 @@ bumps](#dance-links-and-taxonomy-bumps)).
     On 12 December 2026 the maintainer chose to handle this as contra does
     when it adds a figure, and contra adds moves without a rebuild (v36). ECD
     v1 and square v1 did add a one-time rebuild marker for this case, because
-    every move in those taxonomies was new at once.
+    every move in those taxonomies was new at once. Later the same day the
+    maintainer ruled that v2 rebuilds the index once for all its changes
+    (below), so a spiral a v1 build indexed is re-indexed when the device
+    updates.
+  - **A one-time rebuild for all of v2** (`ecdTaxonomyV2CanonicalRebuildDoneKey`,
+    listed in `oneTimeRepairMarkers`; added with #2862). A v1 build indexes
+    a v2 figure it receives (by sync, a backup or a share link) with v1's
+    wording: a spiral as its bare ID, a double Mad Robin as a plain one, a
+    double figure eight without its `crosses` and `casts`, a v2 destination
+    or a balance's `formation` without its words. Nothing re-indexes such a
+    figure after the device updates, so v2 runs one canonical/FTS rebuild of
+    the whole index, then writes the marker. No stored figure changes. The
+    maintainer ruled on 12 December 2026 that the rebuild covers every v2
+    change, not one in particular, as several contra bumps have had one
+    (v33, v34, v37, v38 and v39); the entries in v2 that say "no
+    rebuild" reason only about figures stored at v1, which keep their text.
+    A change added to v2 before it ships needs no marker of its own.
   - **Amended before release (2026-12-12): `figure_eight.crosses` and
     `figure_eight.casts`**
     ([#2863](https://github.com/ibanner56/CallersCompendium/issues/2863)):
@@ -3595,6 +3772,52 @@ bumps](#dance-links-and-taxonomy-bumps)).
       a build does not know. Sibling params (contra v39's choice for a
       fraction's amount) would avoid that, but the rulings make these values
       of `destination` itself.
+  - **Also in v2, before release: a double Mad Robin** (#2862). In ECD the standard Mad Robin has one
+    couple moving round while the other stands, which ECD `mad_robin`, "as
+    contra", could not say. It gains `double` (`ParamKind.flag`, default
+    false), as `ecd_figure_eight` has: set, both couples move; unset, `who`
+    moves round `whom`, who stand. The flag is the maintainer's ruling of
+    10 December 2026 (ADR-006 §9.7); its name, default, wording and reading
+    are the issue's proposal, which the maintainer approved on 12 December
+    2026 in the session that wrote this. Contra's `mad_robin` is unchanged.
+    - Wording: `{who} [{?double}double] {move} …`, so a double Mad Robin
+      reads "ones double mad robin around twos clockwise" in display and
+      canonical text alike, and a plain one reads as it did.
+    - Reading: the ECD line reader reads "double" right before "mad robin"
+      as the flag, as it does before "figure eight". A plain "mad robin"
+      stores no flag, even when the line names both couples ("1s and 2s mad
+      robin"). No contra importer is changed, and the ECD migration still
+      never turns a contra `mad_robin` figure into an ECD one. Its re-read of
+      an English dance's unrecognized lines goes through the ECD reader, so
+      such a line saying "double mad robin" now becomes a double Mad Robin.
+    - **Stored only while true** (`ecdMadRobinDoubleParam`), as contra's
+      `figure_8.double` is: `Taxonomy.dropUnstatedParams` drops it unless
+      true and `applyParamChange` removes it when turned off. The
+      walkthrough-snippet signature (`figureSnippetSignature`) writes it
+      only while true, so every Mad Robin that could be stored before keeps
+      its key and no signature version bump is owed. That is the author's
+      call: keying it like ECD's other `{?flag}`s would have added
+      `double=false` to every stored Mad Robin's key and orphaned its
+      snippets, or owed a signature migration. The re-import diff key
+      (`figureCanonicalKey`) keys every declared param, so every ECD Mad
+      Robin's gains `double=false`; it is computed on both sides of each
+      diff and never stored, so nothing is migrated.
+    - Migration: no stored figure changes. A Mad Robin stored before v2
+      holds no `double` and reads as not double, the ECD standard; its
+      canonical text and snippet key are unchanged. A double Mad Robin a v1
+      build indexed as a plain one is re-indexed by v2's one-time rebuild
+      (above), which this change added.
+    - **Older devices (ECD v1, v0.11.0-beta to v0.11.2-beta).** A build on
+      v1 keeps a `double` it receives, but its template does not show it, so
+      a double Mad Robin reads there as a plain one. Its `validateFigure`
+      rejects the unknown param, so a figure of the user's own whose template
+      holds a double Mad Robin, or offers `double` as an argument, is marked
+      "needs repair" there (`unknown_param`, or `compound_dangling_binding`
+      for the argument), as for v39's double figure 8. A dialect's own
+      wording for `ecd_mad_robin` written before v2 has no `double` slot, so
+      a double Mad Robin reads as a plain one under it until the wording is
+      edited. A Mad Robin that is not double stores no key and meets none of
+      this.
 
 - v2, also (`ecd_balance.formation`, with `ecd_balance_ring` as its alias, issue
     #2809, ADR-006 §9.7): as contra's v41. `formation` is `ring`,
@@ -3614,6 +3837,29 @@ bumps](#dance-links-and-taxonomy-bumps)).
     older build rejects a stated `formation` as `unknown_param`. The
     maintainer chose to ship it now, with contra's change (2026-12-12), rather
     than hold it for the end of the gap assessment as #2809 first proposed.
+- v2, also (a container's destination, issue #2875, ADR-006 §5.6, §6.4):
+    where a whole `sequence`, `meanwhile` or `modifier` ends, in its
+    `params`: `destination` with `destinationOf` and `destinationText`
+    (`ecdContainerDestinationParams`; `container_destination.dart`), ECD's
+    values without cast's `top` and `bottom`. Containers are in no taxonomy,
+    so no `MoveDef` changes and the version number stays 2. Display and
+    canonical text add ", " and the destination's words after the group's
+    whole line ("ones cast down while twos lead up, ending improper");
+    variation detection keys on it as on a movement's destination, and a
+    top-level sequence with one stands whole rather than as its steps,
+    except that a group-wide one is compared on the last step when that
+    step's move takes it, as 0.11.2's reader stored it. The ECD line reader gives a `meanwhile`
+    or `sequence` the group-wide destination (`allImproper`, `allProper`, a
+    set shape) its last step ends with. The maintainer's rulings
+    (2026-12-13): only an English dance offers it (option A), the three
+    params, the display, canonical text, a child keeping its own
+    destination, and the line reader's rule for both containers. Keying it in
+    variation detection, and showing a stored one in the editor of any
+    dance so it can be cleared, are the implementer's calls. **Migration:** none. No
+    container stored before has one, so no index row changes. **Older
+    devices** keep a synced one in the container's params without showing or
+    indexing it, as they keep a title; once updated, that dance's search text
+    lacks it until something rebuilds the index, as for `ecd_spiral`.
 
 ### Square taxonomy versions
 
@@ -3723,6 +3969,36 @@ are the proposing session's, not the maintainer's.
   ECD taxonomy changes open on 2026-12-12 (#2850, #2861, #2862, #2864, #2873,
   #2875) have landed. One idea for a v3 then, not measured: a dictionary per
   dance form, so that no form's vocabulary crowds out another's.
+
+### Dance link versions
+
+`danceLinkVersion`, declared in
+[`dance_code.dart`](../../app/lib/src/export/dance_code.dart), is the number
+after `ccdance://` in every dance link the app writes. Unlike the taxonomy
+versions, the app reads it: a build refuses a link whose version is later than
+its own and asks the user to update the app, and keeps reading every earlier
+version. A bump is therefore a new link format that no earlier build can read.
+
+**Every bump appends an entry here, in the same PR.**
+`tools/ci/check_version_history.py` fails a PR that moves the constant without
+a `- vN` entry under this heading; an entry in any other log does not count. A
+change to a version that has not shipped yet amends that version's entry
+instead, which the gate cannot see, and `tools/ci/check_version_bump_policy.py`
+fails a second bump before a release (CONTRIBUTING.md, "Versioned formats").
+The release that ships a bump owes its notes a dance link range in Data /
+Migrations ("Dance links move from version 2 to 3: ..."), saying that earlier
+versions of the app cannot open the new links. `check_changelog_promoted.py`
+fails the release without the range; it does not check the explanation.
+
+- v1 (#2378, first released in 0.11.0): `ccdance://1/`, then the share bundle
+    compressed with raw DEFLATE and Base64url-encoded without padding. Still
+    read, never written since v2.
+- v2 (#2781, first released in 0.11.2): `ccdance://2/`, then decimal digits:
+    the bundle compressed by zlib against the frozen preset dictionary
+    (`dance_link_dictionary.dart`, above), the stream's fixed six-byte header
+    left out and its Adler-32 checksum kept, each seven bytes written as
+    seventeen digits (a last group of 1 to 6 bytes as 3, 5, 8, 10, 13 or 15)
+    for the QR code's numeric mode.
 
 ## Open questions (to resolve during implementation, with user input)
 

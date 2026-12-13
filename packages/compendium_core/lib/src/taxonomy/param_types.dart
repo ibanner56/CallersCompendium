@@ -32,7 +32,10 @@ enum ParamKind {
   /// Distance travelled around a ring/star, 1–10 "places" (circle, star,
   /// facing star, square through), or fewer where a spec sets
   /// [ParamSpec.maxPlaces] (`zig_zag.places`, 1–5). Stored as places directly (not ContraDB's
-  /// degrees), analogous to [rotation] being stored in turns.
+  /// degrees), analogous to [rotation] being stored in turns. A spec that sets
+  /// [ParamSpec.halfPlace] (`zig_zag.places`, #2919) also takes
+  /// [halfPlaceValue], half a place, the only value of the kind that is not a
+  /// whole number.
   ///
   /// A spec may opt into [ParamVocab.unspecified] by listing it in
   /// [ParamSpec.choices], as `circle.places` and `star.places` do (v39).
@@ -329,12 +332,38 @@ String? chainHandForWho(String who) {
 /// amount, never as a guessed one.
 const String fractionAmountParam = 'amount';
 
+/// Half a place, the one value of a [ParamKind.places] param that is not a
+/// whole number, taken only where [ParamSpec.halfPlace] is set
+/// (`zig_zag.places`, taxonomy v41, #2919).
+const double halfPlaceValue = 0.5;
+
+/// Every count of places [spec] takes, in order: half a place where it
+/// takes one ([ParamSpec.halfPlace]), then 1 to [ParamSpec.placesMax]. Not
+/// the [ParamVocab.unspecified] sentinel, which a caller adds where it
+/// wants it.
+List<num> placesValues(ParamSpec spec) => [
+  if (spec.halfPlace) halfPlaceValue,
+  for (var i = 1; i <= spec.placesMax; i++) i,
+];
+
 /// The figure 8 param that makes it a double figure 8 (lead it, the other pair
 /// cast the mirror way). A flag stored only while true: [Taxonomy.entryParams]
 /// seeds none and `applyParamChange` removes it when turned off, so a figure 8
 /// that is not double carries no key a peer on taxonomy v38 (whose
 /// `validateFigure` rejects a param it does not know) would refuse.
 const String figure8DoubleParam = 'double';
+
+/// The ECD Mad Robin param that makes it a double Mad Robin, both couples
+/// moving (ECD taxonomy v2, ADR-006 §7.2, #2862). Unset, `who` moves round
+/// `whom`, who stand: the ECD standard. Stored only while true, as
+/// [figure8DoubleParam] is: [Taxonomy.entryParams] seeds none and
+/// `applyParamChange` removes it when turned off, so a Mad Robin that is not
+/// double carries no key a peer on ECD taxonomy v1 (whose `validateFigure`
+/// rejects a param it does not know) would refuse, and keeps the walkthrough
+/// snippet key it had before the flag existed (`figureSnippetSignature`).
+/// A figure of your own that offers the flag as an argument binds a slot v1
+/// does not know, so it needs repair there whatever the uses state.
+const String ecdMadRobinDoubleParam = 'double';
 
 /// The Rory O'More param naming who slides two places, across the set, while
 /// the others slide one (taxonomy v40). Stored only while it names dancers:
@@ -360,6 +389,14 @@ const List<String> starPromenadeCenterParams = ['center', 'centerHand'];
 /// v40 (whose `validateFigure` rejects a param it does not know) would refuse,
 /// and its canonical text is the one it always had.
 const String contraCornersFractionParam = 'fraction';
+
+/// A contra `petronella`'s flag for a pair turning about each other rather
+/// than a ring (taxonomy v41): The Caller's Box's `Partner two-person
+/// petronella turn`. Stored only while true ([Taxonomy.neverStoresParamValue]),
+/// as are the petronella's `who`, `places` and `direction` while they say
+/// what a plain petronella does (everyone, 1, right), so a plain petronella
+/// carries no key a peer on taxonomy v40 would refuse.
+const String petronellaTwoPersonParam = 'twoPerson';
 
 /// The `forward_and_back` formation that names its dancers in words (taxonomy
 /// v41, #2808), held in [forwardAndBackFormationTextParam]. One choice stands
@@ -492,15 +529,21 @@ bool offersFractionChoice(String choice, Object? current) =>
 /// the param takes no per-move default: Settings ▸ Defaults offers none, and
 /// one already saved is not applied ([skipsMoveDefault]). A plain figure 8 is
 /// a single one ([figure8DoubleParam]), a plain Rory O'More slides one place
-/// ([roryTwoPlacesParam]) and a plain contra corners is a full one
-/// ([contraCornersFractionParam], #2847). Each is stored only while it says
+/// ([roryTwoPlacesParam]), a plain contra corners is a full one
+/// ([contraCornersFractionParam], #2847), and a plain petronella is the whole
+/// ring's, one place to the right, not two-person (its `who`, `places`,
+/// `direction` and [petronellaTwoPersonParam], v41). Each is stored only while it says
 /// something else, so a default would be laid over every plain line typed,
 /// as if the line had not stated it (#2894, the maintainer's ruling: hide
 /// these defaults, and ignore saved ones when read rather than migrate them).
 bool statedByOmission(String moveId, String key) => switch ((moveId, key)) {
   ('figure_8', figure8DoubleParam) ||
   ('rory_o_more', roryTwoPlacesParam) ||
-  ('contra_corners', contraCornersFractionParam) => true,
+  ('contra_corners', contraCornersFractionParam) ||
+  ('petronella', petronellaTwoPersonParam) ||
+  ('petronella', 'who') ||
+  ('petronella', 'places') ||
+  ('petronella', 'direction') => true,
   _ => false,
 };
 
@@ -620,6 +663,7 @@ class ParamSpec {
     this.allowManualClear = true,
     this.requiredOnEntry = false,
     this.maxPlaces,
+    this.halfPlace = false,
   });
 
   final ParamKind kind;
@@ -686,6 +730,18 @@ class ParamSpec {
   /// the kind's 10.
   int get placesMax => maxPlaces ?? 10;
 
+  /// Whether this [ParamKind.places] spec also takes half a place,
+  /// [halfPlaceValue], below its whole places. `zig_zag.places` (taxonomy v41,
+  /// #2919) is the only one: a Caller's Box "veer", one slide of a zig zag and
+  /// no zag. The half is the number `0.5`, as a rotation stores its quarter
+  /// steps (maintainer, 2026-12-12; rejected: the string `"1/2"`, a second
+  /// string in a kind whose only string is the sentinel, and a param kind of
+  /// its own). [validate], [placesValues], the figure editor, the param
+  /// opposites and the snippet signature read it. A wording condition does
+  /// not: a dialect's zig zag wording never applies to a veer (the
+  /// renderer's `_resolvedMoveWording`), so its places stay whole.
+  final bool halfPlace;
+
   /// Whether [value] belongs to this parameter's domain.
   bool validate(Object? value) {
     switch (kind) {
@@ -731,6 +787,7 @@ class ParamSpec {
               value == ParamVocab.unspecified &&
               choices!.contains(value);
         }
+        if (halfPlace && value == halfPlaceValue) return true;
         return value is int && value >= 1 && value <= placesMax;
       case ParamKind.number:
         return value is int && value >= 0 && value <= 99;

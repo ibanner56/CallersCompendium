@@ -548,7 +548,8 @@ is.
 #### Compound figures (the `(beats) Name:` + indented-children convention)
 
 TCB sometimes expresses one named figure as its **decomposition**: a parent
-line `(beats) Name:` (trailing colon) followed by **indented** child lines
+line `(beats) Name:` (trailing colon, which only a hole-in-the-wall heading
+may leave out; see the T6 batch E section) followed by **indented** child lines
 `(beats) …` whose beats **sum to the parent's**. The children are the
 *definition* of the parent move, **not** additional choreography. For example
 *Right Where We Belong* (#19001) A1 is:
@@ -1148,7 +1149,9 @@ declines the collapse.
   `who` is written as `unspecified` (the maintainer's decision 2 on #2789).
   ContraDB's `who` never reaches ours. A centre, hand or amount the mapping
   cannot express still goes to custom text. Figures stored as custom by an
-  earlier import are not rewritten; a re-import structures them.
+  earlier import are not rewritten on upgrade; a re-import structures them, and
+  so does the re-check of import-gap customs for a whole line that reads as one
+  star promenade (#2891, below).
 
   **Only a line known to be ContraDB's is read this way.** The HTML import
   parses with `contraDbImportFigureFrontEnd` (`parseContraDbFigureLine(…,
@@ -1157,11 +1160,20 @@ declines the collapse.
   `star promenade` line it cannot read to custom, so the shared recognizer never
   sees it. `contraDbHtmlFigureFrontEnd`, first in the free-text fan-out, keeps
   its `declineToCustom` veto (`_declineStarPromenade`, added by #843): text typed
-  into the app, its own display and reparsed customs read the subject as `who`,
+  into the app, its own display and reparsed customs of any dance not from
+  ContraDB read the subject as `who`,
   through The Caller's Box front end, because the same words (`role2s star
   promenade ½`) mean a centre in ContraDB's wording and a `who` in the app's.
-  For the same reason the re-check of import-gap customs never upgrades a line
-  naming a star promenade: the stored text does not say which source wrote it.
+  For the same reason the re-check of import-gap customs reads a line naming a
+  star promenade by the dance's provenance, since the stored text does not say
+  which source wrote it (#2891): a ContraDB dance's through
+  `parseContraDbFigureLine(…, fromContraDb: true)`, upgraded only for a line
+  that is not a side and reads as one star promenade with no note, a Caller's
+  Box or Caller's Companion dance's through the fan-out, and any other dance's
+  not at all. That rule keeps custom the JSON import's reconstructed text (`star
+  promenade twos right 0.5 8`, whose center the HTML grammar cannot find and
+  would read as `role1s`) and text typed into the dance, whose subject is `who`:
+  a line free-text entry kept custom, and a typed `while` line's side.
 
   **Deleting a recognizer is not sufficient, and this is the general lesson.**
   The shared recognizers in `figure_parser.dart` are source-neutral: a grammar a
@@ -1241,6 +1253,19 @@ S1; R;L to partner`, `R;L to N2; L`) keeps the first pair's slide and the
 bracket as the note, as every weave did before v41, and one whose second leg
 does not start where the first ended (`L;R to N2; L;R to N3`) is not read at
 all. `_weavePath` in `callersbox_figure_dialect.dart` has the grammar.
+
+`Veer left with partner` (dance 1060) reads as `zig_zag` with half a place
+(`places: 0.5`, taxonomy v41, #2919; the maintainer's ruling, 2026-12-12, "this
+is just a half zigzag"), `slide: left` and `who: partners`, keeping the line's
+own beats (2 in 33 of the corpus's 36). `veer` must be followed straight by
+`left` or `right`; a dancer set may follow `with`, or lead when it is a pair
+(`Partner veer left`; a leading role or group such as `Ladies veer left` names
+who moves and stays custom: the agent's call), not both; the display line's `to <dancers>` and ender are
+read too, so the app's own "veer left with partner to third neighbors into a
+ring" reads back in free text. A trailing `; face N3` is kept as the note, as
+after any move. Anything else stays custom: `role2s veer left past P1 (role1s
+step right)` names two groups moving differently (the maintainer, in the
+issue). `_veer` in `figure_parser.dart` has the grammar.
 
 - **Where it runs.** `parseFigureLines`' no-top-level-separator fall-through,
   i.e. after the `||` (meanwhile) and `;` (clause-split) branches decline. A
@@ -1745,7 +1770,8 @@ the import does (`Ones swing // Neighbor swing (ones' choice)`). Re-check
 line and does not split it at a `;` itself, so it reads the either-or,
 `Modified`, prefix, `balance while` and grand right and left lines as typed
 entry does, and leaves a stored custom with any other `;` tail as it is,
-apart from the facing and shape tails below.
+apart from the facing and shape tails and batch E's slice and give and take
+(one figure), below.
 
 ### Caller's Box facing and shape lines (survey family T5)
 
@@ -1817,6 +1843,84 @@ structured figures in the dances that change fold into the move that now
 reads after them, as they already do when that move reads: a balance into
 a swing (`prefix: balance`) or a petronella (`balance: true`), a shoulder
 round into a meltdown swing.
+
+### Caller's Box T6 batch E: pull by turning, mad robin around, slices, hole-in-the-wall, couple heys
+
+Rows of the T6 survey sheet the maintainer marked "Parser fix", and two of
+their answers to the questions on it (2026-12-12), read in
+`tcbFigureFrontEnd` and `parseFigureLines`
+(`imports/callersbox_figure_dialect.dart`). The pull by, mad robin and
+slice readers read a line only when every other reader and the shared
+grammar leave it unread. The couple's hey for three is read in its place in
+the list, after the dolphin hey. The hole-in-the-wall trade and the slice
+and give and take are each read as one line first.
+
+- **Pull by turning (row 41).** `Partner pull by right, individually
+  turning counterclockwise 1/2` is the pull by with the turn as its note:
+  "turning kept as note on the pull by". Only a pull by takes it *(agent's
+  call)*.
+- **Mad robin around (row 53).** `around shadow S1`, `shadow S2` and
+  `partner P1` fill `whom` (`shadows`, `secondShadows`, `partners`): "mad
+  robin `whom` can carry shadows, second shadows". A subject before `mad
+  robin` (`Ones mad robin …`) is the note, since `who` is the pair that
+  steps in front, which the parser leaves unspecified for The Caller's Box,
+  and `around stationary neighbor` keeps `stationary` as the note *(agent's
+  calls)*.
+- **Slices (row 50).** `Reverse-order slice left`, `Slice left with
+  neighbor` and `Half slice left` (in the corpus with a `; form line of four
+  facing down the hall` tail, which the facing and shape reading above makes
+  the note too) are slices with the qualifier as the note: "the rest are
+  just standard slices with notes". `Double slice left` stays
+  custom: as a compound's header it is a slice with a diagonal return only
+  when its steps say so *(agent's call)*. `Slice right; role2s
+  give-and-take neighbor N2` is one `modifier` of the slice and the give and
+  take, where before it was two figures, the slice with the beats and a
+  0-beat give and take: "This is a modifier, slice + take". A meanwhile
+  side reads it too, on import and in Re-check *(agent's call)*.
+- **A couple's hey for three.** `As a couple, ones hey for three with twos
+  (ones pass M2R to begin)` is a dolphin hey, as the maintainer answered,
+  read as `Dolphin hey (ones pass M2R to begin)` is. `with twos`, a
+  fraction, `(across)` and a closing parenthetical (`(ones in tandem, …)`)
+  are the note, since `dolphin_hey` has no place
+  for them *(agent's call)*. A couple that is not the one in the pass code,
+  or a `with` group that does not hold the dancer passed first, stays
+  custom.
+
+In both modifiers the children carry no beats and the container
+carries the line's, as for a `while` modifier. Typed entry and CSV import
+read these as the import does (`parseFigureLines`), and Re-check
+(`_attemptLine`) reads both modifier lines too, with `tcbNamedModifier`.
+
+- **Hole-in-the-wall trade (row 33).** `Hole-in-the-wall trade with
+  partner` is "a modifier container with those two figures and the
+  hole-in-the-wall title": a pass through across by the pair named, then a
+  turn alone, titled "Hole-in-the-wall trade" (`tcbHoleInTheWall`). The
+  Caller's Box writes it as a heading over its own steps (a go forward, a
+  shoulder round 1/2 and a fall back); the maintainer ruled that "all of
+  these are describing the same thing", so the heading reads as their
+  figure and the steps are its note, as a known heading's always are. The
+  pair is `with partner`, `with neighbor N3`, or a subject (`Twos … with
+  partner`), and `on right diagonal` is the pass through's `where`. The
+  heading is trusted over its steps: TCB 16879's `Hole-in-the-wall trade
+  with neighbor` over a `Partner right shoulder round 1/2` is the
+  neighbors' trade, the steps in the note. *Agent's calls*: steps that go
+  round by the left make the pass through's shoulder left; a heading
+  written without its colon (TCB 975, 10153) is a heading too, where its
+  steps sum to its beats; a subject together with `with neighbor` or a code,
+  or a code of another kind than its word, stays custom. A `Modified` heading reads
+  as the trade, with the note `modified`, only when its steps are the
+  ruling's (TCB 16953). The five whose steps end in `Men give-and-take
+  neighbor` (10007, 205, 221, 312, 9972) end the neighbors side by side,
+  which the trade does not, so they keep their reading on `main`, a
+  sequence titled with the heading; a `Modified` line typed or Re-checked,
+  with no steps to see, stays custom. This is pending the maintainer.
+
+Measured on the full-permission corpus against `main` at 67b48fe00: 79
+dances change and custom figures fall from 10,775 to 10,715. Total beats
+change only in the two dances with a colonless hole-in-the-wall heading
+(975, 10153), which counted the heading and its steps both; their two
+shoulder rounds, now the heading's note, are the only structured figures
+lost.
 
 ### 4. Generic JSON (6.6)
 - Our own canonical archive format (figures, programs, custom fields, provenance,
@@ -3179,7 +3283,28 @@ has to be judged in its own context.
   come in that order and the spin must be to the right. The stated balance is
   kept even in a 4-beat line (only an unstated one is withheld, #1969). A note
   that only names the figure's own move (`(petronella)`) is not a leftover for
-  free-text entry's note-tail demotion. **Enriched for CallersBox
+  free-text entry's note-tail demotion. **Petronella, contra v41:** a
+  leading dancer set is its `who` (`Ones petronella turn`, `Women petronella
+  turn`), `two-person` its `twoPerson` (`Partner two-person petronella
+  turn`), `reverse` or `to the left` its `direction` (`Reverse petronella
+  turn`), and a whole `N places` (with an optional `around (the) ring`) its
+  `places`, so the app's own line (`ones two-person petronella 2 places to
+  the left`) reads back too. The balance is written both ways: `balance and
+  petronella` is `balance: true` and a line that states none `balance: false`,
+  as the flag's default is true and an import must not show a balance its
+  source did not give. `balance and` counts only opening the line: in
+  `Neighbor balance & petronella` the dancers are the balance's, and the line
+  stays text, as before v41. The ContraDB dialect reads `N places` (2 to 10, optionally
+  `around the ring`) and then `to the left` or `to the right` after its
+  `[balance] petronella`; a single place, `reverse` and the gloss are left to
+  the note. The Caller's Box's gloss after a colon, `move CW
+  one place around ring while spinning CCW`, is dropped when it says what the
+  line does (counterclockwise, spinning clockwise, for a petronella to the
+  right; the reverse for one to the left; its count matching `places`). A
+  gloss that disagrees, or names another shape (`around square`, `around
+  star`, `around partner`), a fractional count (`1 & 1/2 places`, `1/2
+  places`), `reverse` with `to the right`, and `around entire set` leave the
+  line custom, as before. **Enriched for CallersBox
   (#553):** roll away, cross trails, figure eight, form (a) long wave(s), trade
   (→ pass by), pass/cross-by left/right (→ pass by), `[who] pass by [[the] left/right
   [shoulders]] [direction]` (→ pass by, the direction as the display words it:
@@ -3664,9 +3789,12 @@ has to be judged in its own context.
     same dancers: here the move takes the pair the balance names when it names
     none itself, a balance that names no pair (a bare `Balance` reads as
     everyone) leaves the move's own, and a move that names other dancers, or
-    cannot hold the pair (a petronella has no `who`; a Rory O'More's takes no
-    relationship), keeps the balance as its own figure. A ring balance folds
-    into a petronella, as Fold 1 does. A hand the move has no slot for (a
+    cannot hold the pair (a Rory O'More's `who` takes no relationship), keeps
+    the balance as its own figure. A petronella never takes the balance's
+    pair, since its balance is the ring's: a pair's balance folds only into a
+    petronella that already names that pair (its `who`, contra v41), and a
+    bare balance or a ring balance only into one the whole ring dances (not
+    two-person, `who` everyone), as Fold 1 has it. A hand the move has no slot for (a
     swing) is dropped, as Fold 1 drops it.
   - A figure's default is its taxonomy beats for the params it has, so a
     balanced swing counts 16; a folded balance counts at least the balance's
@@ -3990,6 +4118,17 @@ ECD dance.
   other reading of the step: `cast to 2s` stays custom, `to change places`
   (a movement) and `to face partner's place` (a facing) leave the line
   unread, and `to the left three places` is still a side and a count.
+  Since #2875 (also ECD taxonomy v2), a whole line read as a `meanwhile` or
+  `sequence` whose last step ends everyone improper or proper, or in a set
+  shape (`1s cast down as 2s lead up, ending improper`), gives that
+  destination to the outermost group rather than the step
+  (`groupWideDestinations`); a place or a numbered place stays the step's,
+  and a `modifier` keeps it on its core. Only the line's very last step is
+  looked at, so a group inside a longer line keeps it on its step, and the
+  CSV import and the editor, which read clause by clause, give it to a
+  clause's own group. Comparing two dances moves it back onto the step
+  where that step's move takes it, so a line stored by an earlier build
+  matches the same line read now.
 - **Spiral** (#2874, ECD taxonomy v2). `spiral`, and `spiral`, `spiralling`
   or `spiraling` followed by `in` or `out`, is `ecd_spiral` with that
   `inOut`. A spin (`clockwise`, `ACW`) is its `direction`, an amount
@@ -4363,9 +4502,13 @@ role stepping in.
    out of a swing (it folds only into petronella), keeps a bare `Balance` —
    whose subject the recognizer assumed — out of every subject move, and folds
    a stated subject (`Partner balance`) only into a move with the SAME
-   effective `who`, and keeps a balance in a stated shape (`Balance diamond`,
+   effective `who` (a petronella's is `everyone` unless the line names its
+   dancers, contra v41, so `Partner balance` / `Partner two-person petronella
+   turn` folds and `Partner balance` / `Petronella turn` does not), and keeps a balance in a stated shape (`Balance diamond`,
    taxonomy v41, #2809) out of every move: no move it could fold into holds
-   that shape. The Caller's Companion comma split (`_foldBalance`) applies the
+   that shape, nor one whose subject's shape is its note (`Partner balance
+   diamond`); `Balance ring of three` is such a shape, so it no longer folds
+   into a petronella (#2809's follow-ups). The Caller's Companion comma split (`_foldBalance`) applies the
    same rule (`balanceStatesShape`). Measured over the 11,499 full-permission dances: of the
    3,773 balance-wave lines that reach the merge, Fold 1 claims **211** (all
    before a box circulate); it claimed 353 before this rule, the other 142
@@ -4460,17 +4603,65 @@ Roles reach the decoder already canonicalized ("women face in" is stored as
 
 **A balance in a shape no wave models** (taxonomy v41, #2809): `Balance wave
 of three/five/six/eight`, `Balance circular wave`, `Balance magic wave`,
-`Balance two-faced line`, `Balance line(s) of three/four` and `Balance alone`
+`Balance two-faced line`, `Balance line(s) of three/four`, `Balance ring of
+three` (#2809's follow-ups, below) and `Balance alone`
 read as a `balance` of everyone with `formation: custom` and the shape's words
 as `formationText`; a `(…)` annotation, whose pair codes the balance has no
 slot for, is kept whole as the note (`_balanceCustomShapeAnnotation`). The
 named shapes read as their tokens: `Balance ring` is still `balance_the_ring`,
 and `Balance star`, `facing star`, `diamond`, `cloverleaf` and `long lines` set
 `formation`, with a star's stated hand (`Balance star (RH)`) kept as `hand`.
-A subject with a bare shape word (`Partner balance diamond`) stays custom: a
-bare shape is the whole set's, and the taxonomy cannot say a subset's. The
-shared grammar reads the app's own wording (`in a diamond`) after any
+The shared grammar reads the app's own wording (`in a diamond`) after any
 subject, so its display text reads back.
+
+**Follow-ups to #2809 (the maintainer's rulings, 2026-12-12).**
+
+- A subject with a bare shape (`Partner balance diamond`, `Neighbor balance
+  star (RH)`) is the subject's balance with the shape as its note: a bare
+  shape is the whole set's and the taxonomy cannot say a subset's, so the
+  shape moves to the note when the line would read without it. A stated hand
+  is kept as `hand`, and other `(…)` words join the note (`diamond; facing
+  in`), but not beside a stated hand, where they are dropped as on a
+  whole-set balance. Such a balance never folds into the next figure, which
+  would carry its note onto another move (`balanceStatesShape` through
+  `isSubsetShapeBalance`). That test reads the figure, not the line, so it
+  also holds a stated subject's bracketed shape (`Partner balance (ring)`
+  before `Partner swing`, which folded before); a bare `Balance (ring)`,
+  whose subject is assumed, still folds as it did *(agent's call)*. Typed
+  entry and Re-check read it too, though `star` and `long lines` name moves:
+  a subset's shape is not a word left unread (`_withoutSubsetShape`). A
+  subject's `balance wave of two` is not this: it is left to what read it
+  before, the row 56 reader (`Men balance wave of two (L;R)`) or custom.
+- `Balance ring of three` (`[Ones+W2] balance ring of three`, 14 clauses in
+  5 dances by #2809's count) is a balance in the custom shape `ring of
+  three`, the bracketed group its note, and no longer folds into the
+  petronella after it: the maintainer asked for the balance, then the
+  petronella without one. A balance in a shape is held out of every fold
+  (`balanceStatesShape`), and the petronella keeps the balance its own line
+  states, as every Caller's Box petronella does since contra v41: a line that
+  states none is `balance: false`. *(Agent's call: a custom shape, not a
+  ring with the size as a note, which would say a ring of the whole set.)*
+  The balance's `who` stays
+  `everyone`, as `[Groups of four] balance ring` reads as the whole set's
+  ring balance, though the bracketed group names a subset *(agent's call,
+  not yet put to the maintainer)*.
+- `Balance the star` reads as `Balance star`, and `Balance the star while
+  neighbors swing` is the `balance while` meanwhile, its balance `who:
+  everyone` as on a line of its own (`Balance star while …` already read so).
+  The other half must still read on its own, so `Balance the star while men
+  cross` stays custom.
+- A bracketed group before a balance in a shape whose `(…)` codes are kept
+  as its note (`[Ones+W2] balance ring of three (PR)`, `[Groups of four]
+  balance wave of six (PR,NL)`) now joins that note ahead of the codes
+  (`Ones+W2; PR`; after the shape on a subset's balance), where the codes
+  had replaced it (`_balanceCustomShapeAnnotation`). Only a group before the
+  word `balance` is taken, and a role-set descriptor (`[Heads (ones+fours)]`)
+  is left out, as it is on every other move's line *(agent's call, not yet
+  put to the maintainer: ruling 2 asks for the group in a note)*.
+- A bracketed group before a ring balance (`[Groups of four] balance ring`)
+  and `In long lines, balance` were already read (as `balance_the_ring` with
+  the group as its note, and as a balance of everyone in long lines); the
+  balance tests now pin both.
 
 **Deliberately still custom** (prefer-custom — the whole line must be accounted
 for): wave sizes we do not model (`wave of two`, `wave of seven`;

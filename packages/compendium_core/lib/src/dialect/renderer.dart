@@ -2,6 +2,7 @@ import 'package:collection/collection.dart';
 
 import '../model/figure.dart';
 import '../taxonomy/cast_vocabulary.dart';
+import '../taxonomy/container_destination.dart';
 import 'flag_words.dart';
 import '../taxonomy/dance_vocabulary.dart'
     show displayDirectionPhrases, displayFacingPhrases;
@@ -294,6 +295,16 @@ class FigureRenderer {
       dialect,
       canonicalizeDiscouragedTerms: canonicalizeDiscouragedTerms,
     );
+    // So do they a container's destination (#2875), which a wording override
+    // replaces as it replaces the rest of the line.
+    String dest(String line) => _withContainerDestination(
+      line,
+      figure,
+      dialect,
+      verbose: verbose,
+      decimals: decimals,
+      forCanonical: false,
+    );
     if (override != null) return titled(override);
     if (figure.isMeanwhile) {
       final children = figure.subFigures;
@@ -314,26 +325,28 @@ class FigureRenderer {
             ),
           )
           .join(' while ');
-      return titled(sides);
+      return titled(dest(sides));
     }
     if (figure.isSequence) {
       final children = figure.subFigures;
       if (children.isEmpty) return titled(sequenceMove);
       return titled(
-        _sequenceLine(
-          children,
-          _withEcdStarReturn(children, [
-            for (final child in children)
-              _renderSummary(
-                child,
-                dialect,
-                verbose: verbose,
-                decimals: decimals,
-                canonicalizeDiscouragedTerms: canonicalizeDiscouragedTerms,
-              ),
-          ]),
-          dialect,
-          canonicalizeDiscouragedTerms: canonicalizeDiscouragedTerms,
+        dest(
+          _sequenceLine(
+            children,
+            _withEcdStarReturn(children, [
+              for (final child in children)
+                _renderSummary(
+                  child,
+                  dialect,
+                  verbose: verbose,
+                  decimals: decimals,
+                  canonicalizeDiscouragedTerms: canonicalizeDiscouragedTerms,
+                ),
+            ]),
+            dialect,
+            canonicalizeDiscouragedTerms: canonicalizeDiscouragedTerms,
+          ),
         ),
       );
     }
@@ -604,7 +617,14 @@ class FigureRenderer {
                 canonicalizeDiscouragedTerms: canonicalizeDiscouragedTerms,
               );
       });
-      return rendered.join(forCanonical ? ' $meanwhileMove ' : ' while ');
+      return _withContainerDestination(
+        rendered.join(forCanonical ? ' $meanwhileMove ' : ' while '),
+        figure,
+        dialect,
+        verbose: verbose,
+        decimals: decimals,
+        forCanonical: forCanonical,
+      );
     }
     if (!forCanonical) {
       final override = _renderWordingOverride(
@@ -632,14 +652,21 @@ class FigureRenderer {
             canonicalizeDiscouragedTerms: canonicalizeDiscouragedTerms,
           ),
       ];
-      return forCanonical
-          ? rendered.join(' $sequenceMove ')
-          : _sequenceLine(
-              children,
-              _withEcdStarReturn(children, rendered),
-              dialect,
-              canonicalizeDiscouragedTerms: canonicalizeDiscouragedTerms,
-            );
+      return _withContainerDestination(
+        forCanonical
+            ? rendered.join(' $sequenceMove ')
+            : _sequenceLine(
+                children,
+                _withEcdStarReturn(children, rendered),
+                dialect,
+                canonicalizeDiscouragedTerms: canonicalizeDiscouragedTerms,
+              ),
+        figure,
+        dialect,
+        verbose: verbose,
+        decimals: decimals,
+        forCanonical: forCanonical,
+      );
     }
     if (figure.isModifier) {
       final children = figure.subFigures;
@@ -682,12 +709,20 @@ class FigureRenderer {
                 canonicalizeDiscouragedTerms: canonicalizeDiscouragedTerms,
               );
       });
+      String dest(String line) => _withContainerDestination(
+        line,
+        figure,
+        dialect,
+        verbose: verbose,
+        decimals: decimals,
+        forCanonical: forCanonical,
+      );
       if (forCanonical) {
-        return [core, ...modifiers].join(' $modifierMove ');
+        return dest([core, ...modifiers].join(' $modifierMove '));
       }
       final renderedModifiers = modifiers.toList();
-      if (renderedModifiers.isEmpty) return core;
-      return '$core, ${_andList(renderedModifiers)}';
+      if (renderedModifiers.isEmpty) return dest(core);
+      return dest('$core, ${_andList(renderedModifiers)}');
     }
 
     final def = taxonomy.resolve(figure.move);
@@ -1275,12 +1310,20 @@ class FigureRenderer {
             canonicalizeDiscouragedTerms: canonicalizeDiscouragedTerms,
           );
     // As in [_renderSummary]: these branches skip [_render], so they add a
-    // container's title themselves.
+    // container's title and destination themselves.
     String titled(String line) => _withContainerTitle(
       line,
       figure,
       dialect,
       canonicalizeDiscouragedTerms: canonicalizeDiscouragedTerms,
+    );
+    String dest(String line) => _withContainerDestination(
+      line,
+      figure,
+      dialect,
+      verbose: verbose,
+      decimals: decimals,
+      forCanonical: false,
     );
     if (override != null) return titled(override);
     if (figure.isMeanwhile) {
@@ -1313,26 +1356,28 @@ class FigureRenderer {
             canonicalizeDiscouragedTerms: canonicalizeDiscouragedTerms,
           ),
       ];
-      return titled(rendered.join(' while '));
+      return titled(dest(rendered.join(' while ')));
     }
     if (figure.isSequence) {
       final children = figure.subFigures;
       if (children.isEmpty) return titled(sequenceMove);
       return titled(
-        _sequenceLine(
-          children,
-          [
-            for (final child in children)
-              _renderGerundive(
-                child,
-                dialect,
-                verbose: verbose,
-                decimals: decimals,
-                canonicalizeDiscouragedTerms: canonicalizeDiscouragedTerms,
-              ),
-          ],
-          dialect,
-          canonicalizeDiscouragedTerms: canonicalizeDiscouragedTerms,
+        dest(
+          _sequenceLine(
+            children,
+            [
+              for (final child in children)
+                _renderGerundive(
+                  child,
+                  dialect,
+                  verbose: verbose,
+                  decimals: decimals,
+                  canonicalizeDiscouragedTerms: canonicalizeDiscouragedTerms,
+                ),
+            ],
+            dialect,
+            canonicalizeDiscouragedTerms: canonicalizeDiscouragedTerms,
+          ),
         ),
       );
     }
@@ -1382,7 +1427,16 @@ class FigureRenderer {
     );
     final isTakeOnly =
         def.id == 'give_and_take' && figure.params['give'] == false;
-    final sourceName = isTakeOnly ? 'take' : renderedName;
+    // A two-person petronella (contra v41) reads "ones doing a two-person
+    // petronella", so the word before the name goes with it.
+    final twoPerson =
+        def.id == 'petronella' &&
+        figure.params[petronellaTwoPersonParam] == true;
+    final sourceName = isTakeOnly
+        ? 'take'
+        : twoPerson
+        ? 'two-person $renderedName'
+        : renderedName;
     if (sourceName.isEmpty || !rendered.contains(sourceName)) {
       return _gerundiveRenderedFallback(figure.move, rendered);
     }
@@ -1393,6 +1447,8 @@ class FigureRenderer {
         sourceName,
         isTakeOnly
             ? 'taking'
+            : twoPerson
+            ? 'doing a $sourceName'
             // A mirror figure (taxonomy v41, #2829): the fixed gerunds below
             // replace the whole name and would drop the word "mirror", and a
             // dialect name's first word is now "mirror" itself.
@@ -1503,6 +1559,15 @@ class FigureRenderer {
       'pull_by_direction': 'pulling by',
       'see_saw': 'seesawing',
       'swat_the_flea': 'swatting the flea',
+      // English movements (ADR-006). `bend_line` and `siding` are named as
+      // gerunds already, so they read as named ("up a double and back,
+      // bending the line", not "bending the lining"); `set` and `clap`
+      // double their last consonant. The rest of ECD's names still take the
+      // general rule below.
+      'ecd_bend_line': 'bending the line',
+      'ecd_siding': 'siding',
+      'ecd_set': 'setting',
+      'ecd_clap': 'clapping',
     };
     final explicit = explicitGerundives[moveId];
     if (explicit != null) return explicit;
@@ -1534,6 +1599,11 @@ class FigureRenderer {
       return rendered.replaceFirst(_forwardWord, 'going forward');
     }
     if (moveId != 'zig_zag') return rendered;
+    // A veer (half a place, #2919) has no zig or zag: "veering left with
+    // partner".
+    if (rendered.startsWith(_veerWord)) {
+      return rendered.replaceFirst(_veerWord, 'veering');
+    }
     // Every zig and zag takes the verb, the last after "and" and any before it
     // after a comma (v41, #2705): "zigging left, zagging right and zigging
     // left". Two words, every line before v41, read "zigging left and zagging
@@ -1551,6 +1621,9 @@ class FigureRenderer {
   /// A zig or zag word of the zig-zag's display line, with the space before
   /// it (group 1) and the word (group 2).
   static final RegExp _zigZagWord = RegExp(r'(\s*)\b(zig|zag)\b');
+
+  /// The verb that starts a veer's display line (#2919).
+  static final RegExp _veerWord = RegExp(r'^veer\b');
 
   Map<String, String> _renderTemplateSlots(
     Figure figure,
@@ -1809,6 +1882,14 @@ class FigureRenderer {
     if (moveId == 'roll_away' &&
         params['halfSashay'] == false &&
         !_wordingSlotNames(legacy).contains('stayPut')) {
+      return null;
+    }
+    // A veer, half a zig zag (#2919), is one slide and no zag, which no zig
+    // zag wording describes: every one says "zig … zag …". The default line,
+    // "veer left with partner", is shown instead (the agent's call, as for the
+    // roll away above; rejected: a wording branch of its own, which a dialect
+    // would have to write before a veer read right).
+    if (moveId == 'zig_zag' && params['places'] == halfPlaceValue) {
       return null;
     }
     return legacy;
@@ -2208,6 +2289,47 @@ class FigureRenderer {
         ? renderFreeTextWithCanonicalDiscouragedTerms(title, dialect)
         : renderFreeText(title, dialect);
     return '$shown - $line';
+  }
+
+  /// [line], a container's whole line, followed by where the group ends, its
+  /// stated destination (ECD taxonomy v2, #2875): ", ending improper",
+  /// ", into a line of four", ", to first corners' place". The words are a
+  /// movement's ([ecdDestinationPhrase], ADR-006 §6.4), and canonical text
+  /// keeps them too, so the group's end is found by typing it. A container
+  /// with no destination, as every one stored before v2, reads exactly as
+  /// before, so no index row changes.
+  ///
+  /// Read whatever [taxonomy] this renderer has: the repository and export
+  /// render with `shippedTaxonomies.anyForm`, whose form is contra's
+  /// (`container_destination.dart`).
+  String _withContainerDestination(
+    String line,
+    Figure figure,
+    Dialect dialect, {
+    required bool verbose,
+    required bool decimals,
+    required bool forCanonical,
+  }) {
+    final destination = containerDestinationOf(figure);
+    if (destination == null) return line;
+    final params = figure.params;
+    final placeOfWords = destination == 'placeOf'
+        ? _renderValue(
+            ecdDestinationOfParam,
+            params[ecdDestinationOfParam],
+            containerDestinationSpecs[ecdDestinationOfParam],
+            dialect,
+            verbose,
+            decimals,
+            forCanonical,
+          )
+        : '';
+    final words = ecdDestinationPhrase(
+      destination,
+      params: params,
+      placeOfWords: placeOfWords,
+    );
+    return words.isEmpty ? line : '$line, $words';
   }
 
   String? _renderWordingOverride(
@@ -2812,6 +2934,10 @@ class FigureRenderer {
     }
     if (spec?.kind == ParamKind.fraction && value is String && verbose) {
       return _formatFractionVerbose(value);
+    }
+    // Half a place (`zig_zag.places`, #2919).
+    if (spec?.kind == ParamKind.places && value == halfPlaceValue) {
+      return 'half a place';
     }
     if (spec?.kind == ParamKind.places && value is int) {
       // `circular_hey.changes` counts changes, not places around a ring.
@@ -3745,15 +3871,26 @@ class FigureRenderer {
       // empty — never emit a dangling "with".
       final suffix = swho.isEmpty ? '' : ' with $swho';
       final placesRaw = params['places'];
+      final destRaw = params['destination'];
+      final destination = destRaw == null || _isUnspecified(destRaw)
+          ? ''
+          : 'to ${destRaw is String ? r._displayGroup(destRaw, dialect) : _displayScalar(destRaw)}';
+      // Half a place (#2919) is a veer: one slide and no zag, "veer left
+      // with partner", the way The Caller's Box and callers say it.
+      if (placesRaw == halfPlaceValue) {
+        return _displayTemplate({
+          'turn': turn,
+          'zag': zag,
+          'more': '',
+          'with': suffix,
+          'destination': destination,
+        }, 'veer {turn}{with} {destination}');
+      }
       final places = placesRaw is int ? placesRaw : 1;
       final more = [
         // Word i (0 the zig, 1 the zag) slides `turn` when even, else `zag`.
         for (var i = 2; i <= places; i++) i.isEven ? 'zig $turn' : 'zag $zag',
       ].join(' ');
-      final destRaw = params['destination'];
-      final destination = destRaw == null || _isUnspecified(destRaw)
-          ? ''
-          : 'to ${destRaw is String ? r._displayGroup(destRaw, dialect) : _displayScalar(destRaw)}';
       return _displayTemplate({
         'turn': turn,
         'zag': zag,
@@ -4712,6 +4849,37 @@ class FigureRenderer {
         'turn': turn,
         'places': places,
       }, '{move} {turn} {places}');
+    },
+    // petronella (contra v41): each of the params it took from the ECD
+    // petronella shows only while it differs from its default, so a
+    // petronella stored before v41 reads "petronella" as it always has:
+    // "ones two-person petronella 2 places to the left". `everyone` is the
+    // whole ring, which the bare move already says. The balance stays the
+    // leading "balance &" ([_balancePlacement]).
+    'petronella': (r, def, params, dialect, verbose, decimals) {
+      final whoRaw = params['who'];
+      final who = whoRaw == 'everyone'
+          ? ''
+          : r._subjectToken(whoRaw, dialect, omitUnspecified: true);
+      final move = r._renderMoveName(def.id, def.displayName, params, dialect);
+      final placesRaw = params['places'];
+      final directionRaw = params['direction'];
+      return _displayTemplate({
+        'who': who,
+        'twoPerson': params[petronellaTwoPersonParam] == true
+            ? 'two-person'
+            : '',
+        'move': move,
+        'places': placesRaw is int && placesRaw > 1
+            ? _formatPlaces(placesRaw)
+            : '',
+        'direction':
+            directionRaw is String &&
+                directionRaw != 'right' &&
+                !_isUnspecified(directionRaw)
+            ? 'to the $directionRaw'
+            : '',
+      }, '{who} {twoPerson} {move} {places} {direction}');
     },
     // pass_through (ContraDB `passThroughWords`): renders the shoulder ONLY when
     // it is not the default 'right' (right shoulders are implicit), and silences

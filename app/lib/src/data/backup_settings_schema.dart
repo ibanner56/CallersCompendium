@@ -181,11 +181,14 @@ final Map<String, bool Function(Object?)> _backupSettingValidators = {
     kMatrixExactBeatCollisionKey,
     kCanonicalFigureTextKey,
     kCanonicalDiscouragedTermsKey,
-    // Three one-shot latches, written as `true` and read for presence. A
-    // non-bool would still latch, but a restore is a trust boundary and
-    // nothing legitimate ever writes anything else here.
+    // Three one-shot latches, written only as `true`. A non-bool would still
+    // latch, but a restore is a trust boundary and nothing legitimate ever
+    // writes anything else here.
     kInitialSeedCompletedKey,
     kCustomFieldSharingDisclosureKey,
+    // No longer read or written by this version (its on-launch prompt was
+    // retired); kept so older builds and backups that still carry it
+    // round-trip it.
     kEcdConvertPromptDismissedKey,
   ])
     key: _isBool,

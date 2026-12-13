@@ -1304,6 +1304,11 @@ To be defined later with worked examples.
   - `balance` — flag, default `true`. A balance lead-in; **no end-state effect** (like `swing`'s
     `prefix:balance`).
   - `beats` — int, default 8 (baseline: 8 when `balance`, else 4).
+  - `twoPerson`, `who`, `places`, `direction` (taxonomy v41) — a pair turning about each other,
+    who turns, how many places and which way; each stored only while it differs from a plain
+    petronella (`false`, `everyone`, `1`, `right`). Only the plain petronella compiles: any
+    other value is refused as **deferred** (`dance_json.dart`) rather than danced as one place
+    to the right.
 - **preconditions:** none.
 - **effect:** identical to `circle` with `turn:right, places:1` — over the corner ring
   `O = [ (topRow,c0), (topRow,c4), (botRow,c4), (botRow,c0) ]`, `new[O[k]] = old[O[(k+1) mod 4]]`
@@ -2410,8 +2415,9 @@ To be defined later with worked examples.
     Boys from Brooklyn; see `docs/fundamentals.md` §8.5.12). The Caller's Box bridge reads a note
     clause "form two-faced line" on the weave as `ender: allemande`.
   - `beats` — int, default 6 (baseline good=[6]).
-  - `places` (taxonomy v41, #2705) — int 1–5, default 1. Only `1` compiles: a longer weave
-    is refused as **deferred** (`dance_json.dart`) rather than compiled as one pass.
+  - `places` (taxonomy v41, #2705) — int 1–5, default 1, or half a place, `0.5` (#2919, a
+    "veer": one slide and no zag). Only `1` compiles: a longer weave or a veer is refused as
+    **deferred** (`dance_json.dart`) rather than compiled as one pass.
   - `destination` (taxonomy v41) — dancer set, default `unspecified`. Who the weave ends up
     facing. **No end-position effect** here; the Caller's Box bridge reads a one-place weave to
     `nextNeighbors` as the progression, as it reads a note clause "to N2"

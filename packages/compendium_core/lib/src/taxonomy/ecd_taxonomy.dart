@@ -8,8 +8,9 @@ import 'taxonomy.dart';
 /// runtime, logged under "ECD taxonomy versions" (inside "Taxonomy version
 /// history") in `docs/design/figure-taxonomy.md`. Version 1 is the registry ADR-006 §7
 /// accepted; version 2 adds `spiral` (#2874), a double figure eight's
-/// `crosses` and `casts` (#2863), the destinations of #2860 (§6.4), and a
-/// balance's formation (#2809).
+/// `crosses` and `casts` (#2863), the destinations of #2860 (§6.4), a
+/// balance's formation (#2809), a Mad Robin's `double` (#2862), and a
+/// container's destination (#2875).
 const int ecdTaxonomyVersion = 2;
 
 /// The prefix of every ECD move ID (ADR-006 §5.1). The IDs in ADR-006's
@@ -186,6 +187,16 @@ const _destinationOf = ParamSpec(
   choices: ecdSelectors,
 );
 const _destinationText = ParamSpec(ParamKind.text, defaultValue: '');
+
+/// The params of a structural container's destination in an ECD dance: where
+/// the whole group ends (ECD taxonomy v2, #2875). The values are an ECD
+/// movement's, without cast's `top` and `bottom`. Read through
+/// `container_destination.dart`.
+const Map<String, ParamSpec> ecdContainerDestinationParams = {
+  'destination': _destination,
+  ecdDestinationOfParam: _destinationOf,
+  ecdDestinationTextParam: _destinationText,
+};
 const _no = ParamSpec(ParamKind.flag, defaultValue: false);
 
 ParamSpec _where(List<String> values) =>
@@ -218,9 +229,12 @@ const _heyPaths = ['along', 'across', 'diagonally'];
 /// movement lists typical counts.
 ///
 /// Containers (`sequence`, `meanwhile`, `modifier`) and the free-text
-/// `custom` figure are shared by every form and stay unprefixed (§5.1); an
-/// ECD dance reaches them through contra's taxonomy underneath
-/// (`shippedTaxonomies.forForm`).
+/// `custom` figure are shared by every form and stay unprefixed (§5.1). An
+/// ECD dance reaches `custom` through contra's taxonomy underneath
+/// (`shippedTaxonomies.forForm`). The containers are in no taxonomy: they are
+/// structural IDs (`model/figure.dart`). An ECD container's own params, such
+/// as its destination ([ecdContainerDestinationParams], v2), live in its
+/// `params`, as its title does.
 final Taxonomy ecdTaxonomy = Taxonomy(
   version: ecdTaxonomyVersion,
   form: DanceForm.ecd,
@@ -457,13 +471,18 @@ final Taxonomy ecdTaxonomy = Taxonomy(
         'whom': _whom,
         'travel': _travel,
         'direction': _spin,
+        // Both couples move (§7.2, #2862); unset, `who` moves round `whom`,
+        // who stand, the ECD standard. Stored only while true
+        // ([ecdMadRobinDoubleParam]).
+        ecdMadRobinDoubleParam: _no,
         'destination': _destination,
         ecdDestinationOfParam: _destinationOf,
         ecdDestinationTextParam: _destinationText,
         'beats': _beats(8),
       },
       renderTemplate:
-          '{who} {move} [around {whom}] [{direction}] [{travel}] '
+          '{who} [{?double}double] {move} [around {whom}] [{direction}] '
+          '[{travel}] '
           '[, {destination}]',
     ),
     // §7.3 Rings, stars and balances.

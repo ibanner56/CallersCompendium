@@ -1702,7 +1702,7 @@ void main() {
           expect(figures[0].move, 'balance');
           expect(figures[0].params['formation'], 'diamond');
           expect(figures[1].move, 'petronella');
-          expect(figures[1].params['balance'], isNot(true));
+          expect(figures[1].params['balance'], isFalse);
         },
       );
 
@@ -1740,7 +1740,8 @@ void main() {
       test(
         'a stated balance subject does NOT fold into a petronella',
         () async {
-          // Petronella has no subject: its balance is the whole ring's.
+          // A plain petronella is the whole ring's (its `who` defaults to
+          // everyone, contra v41), so a pair's balance is not its balance.
           final figures = await figuresFor([
             '(4) Partner balance',
             '(4) Petronella',
@@ -1748,9 +1749,49 @@ void main() {
           expect(figures, hasLength(2));
           expect(figures[0].move, 'balance');
           expect(figures[1].move, 'petronella');
-          expect(figures[1].params.containsKey('balance'), isFalse);
+          expect(figures[1].params['balance'], isFalse);
         },
       );
+
+      test('a pair balance folds into that pair\'s two-person petronella '
+          '(contra v41)', () async {
+        final figures = await figuresFor([
+          '(4) Partner balance',
+          '(4) Partner two-person petronella turn',
+        ]);
+        expect(figures, hasLength(1));
+        expect(figures.single.move, 'petronella');
+        expect(figures.single.params['balance'], isTrue);
+        expect(figures.single.params['who'], 'partners');
+        expect(figures.single.params[petronellaTwoPersonParam], isTrue);
+      });
+
+      test('a bare balance or a ring balance does NOT fold into a petronella '
+          'only some dancers turn (contra v41)', () async {
+        for (final lines in [
+          ['(4) Balance', '(4) Partner two-person petronella turn'],
+          ['(4) Balance ring', '(4) Partner two-person petronella turn'],
+          ['(4) Balance', '(4) Ones petronella turn'],
+          ['(4) Balance the ring', '(4) Ones petronella turn'],
+        ]) {
+          final figures = await figuresFor(lines);
+          expect(figures, hasLength(2), reason: '$lines');
+          expect(figures[1].move, 'petronella', reason: '$lines');
+          expect(figures[1].params['balance'], isFalse, reason: '$lines');
+        }
+      });
+
+      test('a reverse petronella still takes a bare balance', () async {
+        final figures = await figuresFor([
+          '(4) Balance',
+          '(4) Reverse petronella turn: Move cw one place around ring while '
+              'spinning ccw',
+        ]);
+        expect(figures, hasLength(1));
+        expect(figures.single.move, 'petronella');
+        expect(figures.single.params['balance'], isTrue);
+        expect(figures.single.params['direction'], 'left');
+      });
 
       group('a hall ender written as its own line', () {
         test('a cozy line after a down the hall is its cozy ender', () async {

@@ -167,6 +167,12 @@ class CompoundArgumentEditor extends StatelessWidget {
                 (max, v) => max == null || v > max ? v : max,
               )
             : null,
+        // Half a place (#2919, a veer) where every slot takes it, so an
+        // argument seeded from a veer template shows ½ and can be picked
+        // again, not a whole-number field showing 1.
+        halfPlace:
+            param.kind == ParamKind.places &&
+            (allowed?.contains(halfPlaceValue) ?? false),
       ),
       dialect: dialect,
       mixer: mixer,

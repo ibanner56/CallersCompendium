@@ -217,6 +217,7 @@ export 'src/storage/database.dart'
         taxonomyV39CanonicalRebuildDoneKey,
         ecdTaxonomyCanonicalRebuildDoneKey,
         squareTaxonomyCanonicalRebuildDoneKey,
+        ecdTaxonomyV2CanonicalRebuildDoneKey,
         callersBoxRollAwayRoleRepairDoneKey,
         starPromenadeCenterNoteMigrationDoneKey,
         rollAwayPreV41HalfSashayRepairDoneKey,
@@ -271,6 +272,7 @@ export 'src/storage/repositories/tag_repository.dart';
 export 'src/storage/repositories/venue_repository.dart';
 export 'src/taxonomy/cast_vocabulary.dart';
 export 'src/taxonomy/compound_definition.dart';
+export 'src/taxonomy/container_destination.dart';
 export 'src/taxonomy/contra_taxonomy.dart';
 export 'src/taxonomy/figure_counterparts.dart';
 export 'src/taxonomy/form_figures.dart';

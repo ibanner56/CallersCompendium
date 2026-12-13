@@ -1504,6 +1504,9 @@ final List<_Recognizer> _recognizers = [
   // no other recognizer consumes.
   _archAndDive,
   _weaveTheLine,
+  // Anchors on `veer` followed straight by its side, which no other
+  // recognizer consumes.
+  _veer,
   _squareThrough,
   _pullBy,
   // Appended at the lowest precedence. End placement is safe because these
@@ -1545,15 +1548,128 @@ _Match? _petronella(List<String> w) {
   if (_isRingBalanceThenSpinRight(w)) {
     return const _Match('petronella', {'balance': true});
   }
-  // Optional leading "balance and" (petronella's balance flag defaults true).
-  _consumePhrase(w, ['balance', 'and']);
+  // Optional "balance and", opening the line. The flag is written both ways:
+  // a line that states no balance has none, though the flag's default is
+  // true, so an import never shows a balance its source did not give. A
+  // dancer before the balance (`Neighbor balance & petronella`) is the
+  // balance's, not the petronella's, so such a line is not read here.
+  final balance = _consumeLeading(w, ['balance', 'and']);
+  // Contra v41: The Caller's Box's `Partner two-person petronella turn`,
+  // `Ones reverse petronella turn` and `Petronella turn 2 places around
+  // ring`, and the app's own display line, `ones two-person petronella 2
+  // places to the left`.
+  final twoPerson =
+      _consumePhrase(w, ['two-person']) || _consumePhrase(w, ['two', 'person']);
+  final who = _takeLeadingDancer(w);
+  final reverse = _consumePhrase(w, ['reverse']);
   if (!_consumePhrase(w, ['petronella'])) return null;
   // Optional trailing descriptor.
   _consumePhrase(w, ['turn']);
   _consumePhrase(w, ['spin']);
   _consumePhrase(w, ['twirl']);
+  final places = _takePetronellaPlaces(w);
+  if (places == 0) return null;
+  var direction = reverse ? 'left' : null;
+  final stated = _takePetronellaDirection(w);
+  if (stated != null) {
+    if (direction != null && direction != stated) return null;
+    direction = stated;
+  }
+  // TCB glosses a petronella's travel after a colon: `Reverse petronella
+  // turn: move CW one place around ring while spinning CCW`. A gloss that
+  // says what the line already does is dropped; one that disagrees with it,
+  // or names another shape (a square, a star), leaves the line custom.
+  if (!_takePetronellaGloss(w, direction ?? 'right', places ?? 1)) {
+    return null;
+  }
   _dropFiller(w);
-  return w.isEmpty ? const _Match('petronella') : null;
+  if (w.isNotEmpty) return null;
+  // A plain petronella's values are not stored (contra v41), so a line that
+  // states one (`1 place`, `to the right`) reads as the plain petronella.
+  return _Match('petronella', {
+    'balance': balance,
+    if (twoPerson) petronellaTwoPersonParam: true,
+    if (who != null && who != 'everyone') 'who': who,
+    if (places != null && places != 1) 'places': places,
+    if (direction != null && direction != 'right') 'direction': direction,
+  });
+}
+
+/// A petronella's whole-number travel, `N places` or `N place` with an
+/// optional `around (the) ring`, from 1 to 10; null when the line states
+/// none, and 0 when it states one the petronella cannot hold (a fraction,
+/// `1 & 1/2 places`, or more than 10), so the line stays custom.
+int? _takePetronellaPlaces(List<String> w) {
+  for (var i = 0; i + 1 < w.length; i++) {
+    if (w[i + 1] != 'places' && w[i + 1] != 'place') continue;
+    // A spelled-out count is the gloss's (`move CW one place`), read there.
+    if (!w[i].contains(_digit)) continue;
+    final n = int.tryParse(w[i]);
+    if (n == null || n < 1 || n > 10) return 0;
+    if (i > 0 && w[i - 1] == 'and') return 0;
+    w.removeRange(i, i + 2);
+    // Only straight after the count: a later `around ring` is the gloss's.
+    for (final ring in const [
+      ['around', 'the', 'ring'],
+      ['around', 'ring'],
+    ]) {
+      if (i + ring.length <= w.length &&
+          [for (var j = 0; j < ring.length; j++) w[i + j]].join(' ') ==
+              ring.join(' ')) {
+        w.removeRange(i, i + ring.length);
+        break;
+      }
+    }
+    return n;
+  }
+  return null;
+}
+
+/// Any digit, for [_takePetronellaPlaces].
+final RegExp _digit = RegExp(r'\d');
+
+/// `to the left` / `to the right` (or without `the`) in a petronella line.
+String? _takePetronellaDirection(List<String> w) {
+  for (final side in ParamVocab.sides) {
+    if (_consumePhrase(w, ['to', 'the', side]) ||
+        _consumePhrase(w, ['to', side])) {
+      return side;
+    }
+  }
+  return null;
+}
+
+/// Consumes TCB's gloss of a petronella in a ring, `move CW one place around
+/// ring while spinning CCW`, and returns whether the line may still be a
+/// petronella: true when there is no gloss, or when it moves the way
+/// [direction] does (right is counterclockwise around the ring, spinning
+/// clockwise) by [places]; false when it says otherwise.
+bool _takePetronellaGloss(List<String> w, String direction, int places) {
+  final at = w.indexOf('move');
+  if (at < 0) return true;
+  final travel = direction == 'right' ? 'ccw' : 'cw';
+  final spin = direction == 'right' ? 'cw' : 'ccw';
+  final count = places == 1 ? const ['one', '1'] : ['$places'];
+  final noun = places == 1 ? 'place' : 'places';
+  for (final n in count) {
+    for (final ring in const [
+      ['around', 'ring'],
+      ['around', 'the', 'ring'],
+    ]) {
+      final gloss = [
+        'move',
+        travel,
+        n,
+        noun,
+        ...ring,
+        'while',
+        'spinning',
+        spin,
+      ];
+      if (_consumePhrase(w, gloss)) return true;
+    }
+  }
+  return false;
 }
 
 /// Whether [w] is exactly a ring balance and then a spin to the right, in
@@ -1611,8 +1727,18 @@ _Match? _balance(List<String> w) {
   // subject, and, with no subject or `everyone`, the bare shape the
   // Caller's Box writes (`Balance diamond`), which is the whole set's.
   final shape = _takeBalanceShape(w, whole: who2 == null || who2 == 'everyone');
+  // A subset's bare shape (`Partner balance diamond`) is no formation the
+  // taxonomy can hold, so it becomes the note, but only where the line
+  // would not read otherwise (the maintainer's ruling on #2809's
+  // follow-ups, 2026-12-12).
+  final subsetShape = shape == null && who2 != null && who2 != 'everyone'
+      ? _takeSubsetBalanceShape(w)
+      : null;
   _dropFiller(w);
   if (w.isNotEmpty) return null;
+  if (subsetShape != null) {
+    return _Match('balance', {'who': who2, 'hand': ?stated}, subsetShape);
+  }
   if (shape != null) {
     return _Match('balance', {
       'who': who2 ?? 'everyone',
@@ -1650,6 +1776,9 @@ _Match? _balance(List<String> w) {
     if (_consumeLeadingWords(w, phrase)) return (formation: token, text: null);
   }
   if (!whole) return null;
+  // `Balance the star` as well as `Balance star` (#2809's follow-ups).
+  final the = w.isNotEmpty && w.first == 'the';
+  if (the) w.removeAt(0);
   for (final MapEntry(key: phrase, value: token)
       in _balanceShapeWords.entries) {
     if (_consumeLeadingWords(w, phrase)) return (formation: token, text: null);
@@ -1659,7 +1788,52 @@ _Match? _balance(List<String> w) {
       return (formation: 'custom', text: phrase);
     }
   }
+  if (the) w.insert(0, 'the');
   return null;
+}
+
+/// A subset's bare shape at the head of [w], taken from it and returned in
+/// the line's words (`diamond`, `long lines`), or null with [w] untouched:
+/// a named shape's words, a ring, or a custom shape the corpus writes. Not
+/// a wave of two, which is left to what read it before: The Caller's Box's
+/// row 56 reader (`Men balance wave of two (L;R)`), or custom.
+String? _takeSubsetBalanceShape(List<String> w) {
+  for (final phrase in balanceSubsetShapes) {
+    if (_consumeLeadingWords(w, phrase)) return phrase;
+  }
+  return null;
+}
+
+/// The shapes a subset's balance may name (`Partner balance diamond`), kept
+/// as the figure's note: longest first, so `ring of three` is taken whole
+/// rather than as `ring`, which would leave `of three` and the line unread.
+final List<String> balanceSubsetShapes = List.unmodifiable(
+  <String>[
+    ..._balanceShapeWords.keys,
+    ..._balanceCustomShapes,
+    'big ring',
+    'ring',
+  ]..sort((a, b) => b.length.compareTo(a.length)),
+);
+
+/// Whether [note] starts with a shape a subset's balance named
+/// ([balanceSubsetShapes]), alone or before the `; `-joined annotations.
+bool isBalanceSubsetShapeNote(String? note) =>
+    note != null &&
+    balanceSubsetShapes.any((p) => note == p || note.startsWith('$p; '));
+
+/// Whether [figure] is a subset's balance whose shape is its note, as the
+/// grammar reads `Partner balance diamond`: a stated subject other than
+/// everyone, and a shape at the head of the note. A balance whose subject
+/// was assumed or is the whole set (`Balance (ring)`) is not one, so its
+/// bracketed note folds as it did before #2809's follow-ups *(agent's call:
+/// the note's text alone cannot tell a bracket from the shape)*.
+bool isSubsetShapeBalance(Figure figure) {
+  if (figure.move != 'balance' || figure.assumedSubject) return false;
+  final who = figure.params['who'];
+  return who is String &&
+      who != 'everyone' &&
+      isBalanceSubsetShapeNote(figure.note);
 }
 
 /// [phrase]'s words at the head of [w], consumed. False, [w] untouched,
@@ -1701,6 +1875,11 @@ const Map<String, String> _balanceShapeWords = {
 /// Not a wave of two: The Caller's Box's code on one names the pair that
 /// balances (`Balance wave of two (PR)`), not the whole set, so it stays as
 /// it was *(agent's call, from row 56's guard)*.
+///
+/// A ring of three (#2809's follow-ups) is one of them, so `Balance ring of
+/// three` is a balance in that shape and never folds into the petronella
+/// after it, which would lose the ring's size: the maintainer asked for the
+/// balance, then the petronella without one.
 const List<String> _balanceCustomShapes = [
   'wave of three',
   'wave of five',
@@ -1713,6 +1892,7 @@ const List<String> _balanceCustomShapes = [
   'line of four',
   'lines of three',
   'lines of four',
+  'ring of three',
   'alone',
 ];
 
@@ -3412,6 +3592,58 @@ _Match? _weaveTheLine(List<String> w) {
   if (w.isNotEmpty) return null;
   return _Match('zig_zag', {'who': ?who});
 }
+
+/// A veer (#2919): one slide of a zig zag and no zag, `zig_zag` with half a
+/// place ([halfPlaceValue]). The Caller's Box writes `Veer left with partner`
+/// (dance 1060) and `Veer right with neighbor`; the app's own display line
+/// adds a stated `to <dancers>` and an ender, as a whole zig zag's does, so
+/// it reads back too. `veer` must be followed straight by its side, and a
+/// dancer set may follow `with`, or lead when it is a pair (`Partner veer left`), not both. Any
+/// other word declines to custom: `role2s veer left past P1 (role1s step
+/// right)` names two groups moving differently and stays text (maintainer,
+/// in the issue).
+_Match? _veer(List<String> w) {
+  final lead = _takeLeadingDancer(w);
+  // A leading pair is who the veer is danced with (`Partner veer left`); a
+  // leading role or group (`Ladies veer left`) names who moves, which `who`
+  // does not say, so it stays custom (the agent's call).
+  if (lead != null && !_veerLeadPairs.contains(lead)) return null;
+  if (w.length < 2 || w[0] != 'veer') return null;
+  final slide = w[1];
+  if (slide != 'left' && slide != 'right') return null;
+  w.removeRange(0, 2);
+  var who = lead;
+  if (w.isNotEmpty && w[0] == 'with') {
+    if (lead != null) return null;
+    w.removeAt(0);
+    who = _takeLeadingDancer(w);
+    if (who == null) return null;
+  }
+  String? destination;
+  if (w.isNotEmpty && w[0] == 'to') {
+    w.removeAt(0);
+    destination = _takeLeadingDancer(w);
+    if (destination == null) return null;
+  }
+  String? ender;
+  if (_consumePhrase(w, ['into', 'a', 'ring'])) {
+    ender = 'ring';
+  } else if (_consumePhrase(w, ['trailing', 'two', 'catching', 'hands'])) {
+    ender = 'allemande';
+  }
+  _dropFiller(w);
+  if (w.isNotEmpty) return null;
+  return _Match('zig_zag', {
+    'who': ?who,
+    'slide': slide,
+    'places': halfPlaceValue,
+    'destination': ?destination,
+    'ender': ?ender,
+  });
+}
+
+/// The pairs a leading dancer set may name on a veer ([_veer]).
+const Set<String> _veerLeadPairs = {'partners', 'neighbors', 'shadows'};
 
 /// Tier A: TCB writes "Partner star promenade 1/2" (dance id 30 "Mad Gypsy").
 /// The optional dancer set maps to `who` — the dancer you PICK UP on the side

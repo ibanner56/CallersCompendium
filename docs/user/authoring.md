@@ -162,7 +162,8 @@ formation. Choose **custom** to write a shape of your own in **formation
 text**, as in `everyone balance wave of six`. A contra balance offers a shape
 only when everyone balances, and then offers no hand, except in a star:
 `everyone balance in a star` can say which hand. Choosing a subject clears the
-shape. A shape or hand the figure already states, from an import or an
+shape; typed with a subject and the shape's bare name, as in `partners
+balance diamond`, the shape becomes the figure's note. A shape or hand the figure already states, from an import or an
 earlier version of the app, is always shown, so you can change or clear it.
 The same applies to a balance's defaults in Settings, which don't offer
 "custom", as for a forward and back. A custom shape needs its words before the
@@ -1100,6 +1101,18 @@ found by search. Role words in it, such as larks or gents, follow each reader's
 dialect, as they do in a note. A group inside another group has a title field
 of its own. Leave the field empty for no name.
 
+In an English dance, a group can also say where the whole group ends, in
+**destination** under its title: everyone ending improper or proper, a line of
+four, a square, a diamond or Becket formation, a numbered place, the place of
+the dancers you name in **destination of**, or a place in your own words in
+**destination text**. It is shown after the group's whole line, as in
+`ones cast down while twos lead up, ending improper`, and is found by search. A
+figure inside the group keeps its own destination, which says where that
+figure ends. When the app reads an English line whose last figure ends with
+everyone improper or proper or in one of those shapes, such as "1s cast down as
+2s lead up, ending improper", the whole group takes it. Contra and square
+dances don't offer a group destination.
+
 ### Modifier figures
 
 Use **Group with next as modifier** when one figure describes the main action
@@ -1387,6 +1400,18 @@ lines to English figures, and a contra dance's to contra figures. The app
 doesn't read square calls from text, so a square dance's lines stay as they
 are rather than becoming contra figures. Re-check upgrades lines only to
 figures that come with the app, never to [your own figures](#your-own-figures).
+
+A star promenade line is upgraded only in a dance imported from ContraDB, The
+Caller's Box or a Caller's Companion file, because their words differ:
+ContraDB's "ladles star promenade right ½" names the dancers in the center,
+while The Caller's Box's "neighbor star promenade ½" names whom you pick up.
+Re-check reads each line the way the dance's source writes it. If you
+re-imported a dance's figures from a different site on its page, the app still
+goes by where the dance first came from. In a ContraDB dance it
+upgrades only a line that is a star promenade and nothing else; a line with
+more in it, or a part of a "while" figure, stays as it is until you import the
+dance again. In a dance from any other source, or one you made in the app, a
+star promenade line stays as it is.
 
 A dance whose stored figures the app cannot read at all is left out of the scan
 rather than upgraded, and its stored text is not touched. The dance's own page

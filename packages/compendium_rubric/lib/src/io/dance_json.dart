@@ -1,6 +1,7 @@
 import 'dart:convert';
 
-import 'package:compendium_core/compendium_core.dart' show contraTaxonomy;
+import 'package:compendium_core/compendium_core.dart'
+    show contraTaxonomy, halfPlaceValue;
 import 'package:meta/meta.dart';
 
 import '../domain/formation_type.dart';
@@ -351,8 +352,35 @@ Operation _buildStar(_Params p) => Star(
   },
 );
 
-Operation _buildPetronella(_Params p) =>
-    Petronella(balance: p.boolOr(['balance'], true));
+Operation _buildPetronella(_Params p) {
+  // Taxonomy v41 gave the petronella the ECD petronella's shape: who turns,
+  // as a pair (`twoPerson`) or the ring, how many places and which way. Each
+  // is stored only while it differs from a plain petronella. [Petronella]
+  // dances the plain one, the whole ring one place to the right, so any
+  // other is deferred rather than compared at the wrong landing.
+  if (p.boolOr(['twoPerson'], false)) {
+    p._fail('twoPerson', 'a two-person petronella is deferred', deferred: true);
+  }
+  if (p.optionalString(['who']) case final who? when who != 'everyone') {
+    p._fail('who', 'a petronella by $who is deferred', deferred: true);
+  }
+  if (p.intOr(['places'], 1) != 1) {
+    p._fail(
+      'places',
+      'a petronella of more than one place is deferred',
+      deferred: true,
+    );
+  }
+  if (p.optionalString(['direction']) case final direction?
+      when direction != 'right') {
+    p._fail(
+      'direction',
+      'a petronella to the $direction is deferred',
+      deferred: true,
+    );
+  }
+  return Petronella(balance: p.boolOr(['balance'], true));
+}
 
 Operation _buildSwing(_Params p) => Swing(
   who: p.enumOr(['who'], WhoSet.fromWhoKey, WhoSet.partners),
@@ -835,6 +863,17 @@ Operation _buildZigZag(_Params p) {
   // performs one, so a longer one is deferred rather than compiled as a
   // shorter weave. `destination` only names who the weave meets; it is read
   // as the progression by `callersbox_source.dart`, not here.
+  //
+  // Half a place (#2919), a veer, is one slide and no zag, which [ZigZag]
+  // does not perform either: deferred too (the agent's call), checked first
+  // because `intOr` would reject it as not a whole number.
+  if (p._first(['places']) == halfPlaceValue) {
+    p._fail(
+      'places',
+      'zig_zag of half a place (a veer) is deferred',
+      deferred: true,
+    );
+  }
   if (p.intOr(['places'], 1) != 1) {
     p._fail(
       'places',
