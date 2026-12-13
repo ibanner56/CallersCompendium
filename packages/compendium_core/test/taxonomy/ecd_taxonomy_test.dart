@@ -10,6 +10,8 @@ const _adrMovements = {
   // §7.2 (swat the flea is an alias of box the gnat)
   'turn_single', 'turn_alone', 'hand_turn', 'two_hand_turn', 'arm_turn',
   'shoulder_round', 'swing', 'box_the_gnat', 'gate', 'orbit', 'mad_robin',
+  // §7.2, added in taxonomy v2 (#2964, #2965, #2966)
+  'turn_as_couples', 'california_twirl', 'courtesy_turn',
   // §7.3 (balance the ring is an alias of balance, ECD taxonomy v2)
   'balance', 'circle', 'star', 'form_short_wave',
   'form_long_wave',
