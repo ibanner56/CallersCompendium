@@ -606,8 +606,8 @@ the figures in order:
   set progresses where the dance marks the progression.
 - **Works, progression assumed** — the same, but the dance doesn't mark which
   figure progresses, so the check assumed one. Select the chip to see which; if
-  the dance progresses somewhere else, mark that figure as the progression in
-  the editor.
+  the dance progresses somewhere else, mark that figure as the progression when
+  you edit the dance.
 - **Doesn't progress** — every figure can be danced, but the dancers don't end
   where the progression says they should.
 - **A figure didn't fit** — a figure couldn't be danced from where the dancers
@@ -618,6 +618,9 @@ the figures in order:
 When the dance doesn't mark its progression, **Doesn't progress** and **A
 figure didn't fit** add **progression assumed** too, because the guess may be
 what went wrong rather than the dance.
+
+The editor shows the same chip under the figure list, so you can see the
+result change as you edit: see [Check the choreography as you go](./authoring.md#check-the-choreography-as-you-go).
 
 The check is still learning: what it reports is what it found, not a verdict,
 and a figure it doesn't yet read the usual way can make a dance that works

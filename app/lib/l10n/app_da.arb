@@ -15382,9 +15382,9 @@
   "@danceCheckAssumedNote": {
     "x-sourceSha256": "f446929b76b3be4b41a8881ecc70db76e4788fb658dee75c2464bbbcc9ce17cc"
   },
-  "danceCheckAssumedHint": "Hvis dansen progresserer et andet sted, så markér den figur som progressionen i editoren.",
+  "danceCheckAssumedHint": "Hvis dansen progresserer et andet sted, så markér den figur som progressionen, når du redigerer dansen.",
   "@danceCheckAssumedHint": {
-    "x-sourceSha256": "42a1f0eb30e805505edf4d0a7d32d40a811fb2a7ed894e36d6d0c20d9fa649f2"
+    "x-sourceSha256": "aa89a9cbebd460ccbf54de2b0aa94cfc41486eb16b8e14e973e3a13b3eb39dce"
   },
   "danceCheckDoesNotProgressBody": "Hver figur kan danses, men danserne ender ikke dér, hvor dansens progression siger, de skal.",
   "@danceCheckDoesNotProgressBody": {
@@ -15442,9 +15442,9 @@
   "@settingsExperimentalCheckChoreographyTitle": {
     "x-sourceSha256": "7d02f6bd189fc985cf6179e91691ce8e1492c2bea9e940bbc815f244fb879a3d"
   },
-  "settingsExperimentalCheckChoreographySubtitle": "Viser i en contra-dans’ detaljer, om dens figurer kan danses i rækkefølge og får rækken til at progressere. Det, tjekket viser, kan være en mangel i tjekket, ikke i dansen.",
+  "settingsExperimentalCheckChoreographySubtitle": "Viser i en contra-dans’ detaljer og i editoren, om dens figurer kan danses i rækkefølge og får rækken til at progressere. Det, tjekket viser, kan være en mangel i tjekket, ikke i dansen.",
   "@settingsExperimentalCheckChoreographySubtitle": {
-    "x-sourceSha256": "ec8c375d0515f1150e467eeeba1ff350ca917e23ae4c163fe4daf48e87f7519d"
+    "x-sourceSha256": "442df77d9600f6c97cf021d69889bbc6661a337856b34276a122a32e62f50504"
   },
   "danceCheckDoesNotProgressIfProgressionAssumed": "Progresserer ikke, progression antaget",
   "@danceCheckDoesNotProgressIfProgressionAssumed": {

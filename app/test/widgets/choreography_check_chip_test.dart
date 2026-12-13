@@ -237,7 +237,7 @@ void main() {
     await tester.pump();
     final works = _iconOf(tester).icon;
     answer(const WorksIfProgressionAssumed([0]));
-    await _pump(tester, _dance('a'));
+    await _pump(tester, _dance('a').copyWith(progression: Progression.double));
     await tester.pumpAndSettle();
     expect(_iconOf(tester).icon, isNot(works));
   });
@@ -341,7 +341,11 @@ void main() {
       return (pending[dance.id] = Completer<Verification>()).future;
     };
     await _pump(tester, _dance('first'));
-    await _pump(tester, _dance('second'));
+    // Other choreography: a dance with only another id is the same check.
+    await _pump(
+      tester,
+      _dance('second').copyWith(progression: Progression.double),
+    );
     expect(asked, ['first', 'second']);
 
     pending['first']!.complete(const DoesNotProgress());
@@ -371,6 +375,74 @@ void main() {
     await tester.pump();
     expect(calls, 1);
     expect(find.text(_l10n.danceCheckWorks), findsOneWidget);
+  });
+
+  testWidgets('an edit to what Rubric does not read is not checked again', (
+    tester,
+  ) async {
+    var calls = 0;
+    choreographyCheckRunner = (_) async {
+      calls++;
+      return const Works();
+    };
+    await _pump(tester, _dance('d1'));
+    await tester.pump();
+    // As the editor hands over on every keystroke: a new draft, with a new
+    // id and timestamp, whose title and notes changed.
+    await _pump(
+      tester,
+      _dance('d2').copyWith(
+        title: 'Renamed',
+        callingNotes: 'Notes',
+        updatedAt: _now.add(const Duration(minutes: 1)),
+      ),
+    );
+    await tester.pump();
+    expect(calls, 1);
+    expect(find.text(_l10n.danceCheckWorks), findsOneWidget);
+  });
+
+  group('sameChoreography', () {
+    final base = _dance('base').copyWith(
+      figures: [Figure(move: 'swing')],
+      phraseStructure: '4*8*2',
+    );
+    test('ignores what Rubric does not read', () {
+      expect(
+        sameChoreography(
+          base,
+          base.copyWith(
+            title: 'Other',
+            callingNotes: 'Notes',
+            phraseStructure: '2*8*2',
+            updatedAt: _now.add(const Duration(days: 1)),
+          ),
+        ),
+        isTrue,
+      );
+    });
+    final changes = <String, Dance>{
+      'form': base.copyWith(form: DanceForm.square),
+      'formation': base.copyWith(
+        formation: const Formation(FormationShape.becketCw),
+      ),
+      'progression': base.copyWith(progression: Progression.double),
+      'figures': base.copyWith(figures: [Figure(move: 'circle')]),
+      'figure note': base.copyWith(
+        figures: [Figure(move: 'swing', note: 'long')],
+      ),
+      'provenance': base.copyWith(
+        provenance: Provenance(
+          source: ProvenanceSource.callersbox,
+          importedAt: _now,
+        ),
+      ),
+    };
+    for (final MapEntry(key: field, value: changed) in changes.entries) {
+      test('sees a change to the $field', () {
+        expect(sameChoreography(base, changed), isFalse);
+      });
+    }
   });
 
   test('the check applies to contra dances only', () {

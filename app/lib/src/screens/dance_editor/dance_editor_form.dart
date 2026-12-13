@@ -5,6 +5,7 @@ import 'package:flutter/services.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../widgets/exclude_focus_when_collapsed.dart';
 import '../../data/canonical_discouraged_terms_scope.dart';
+import '../../data/check_choreography_scope.dart';
 import '../../data/show_custom_figures_scope.dart';
 import '../../data/validation_issue_labels.dart';
 import '../../data/walkthrough_snippet_library_controller.dart';
@@ -20,6 +21,7 @@ import '../../widgets/bar_timing.dart';
 import '../../widgets/figure_count.dart';
 import '../../widgets/figure_list_editor.dart';
 import '../../widgets/borrowed_figures_scope.dart';
+import '../../widgets/choreography_check_chip.dart';
 import '../../widgets/figure_text_sheet.dart';
 import '../../widgets/section_header.dart';
 import '../../widgets/warnings_card.dart';
@@ -671,6 +673,13 @@ class DanceEditorForm extends StatelessWidget {
                     timing: _barTiming,
                   ),
                 ],
+                // The experimental choreography check (#1031, ADR-008
+                // §5.6), on the dance as Save would store it now: off by
+                // default, and only for contra dances, the one form Rubric
+                // models.
+                if (CheckChoreographyScope.of(context) &&
+                    controller.form == DanceForm.contra)
+                  _choreographyCheck(context),
               ],
             ),
           ),
@@ -856,6 +865,28 @@ class DanceEditorForm extends StatelessWidget {
   /// The narrowest a people picker is left beside a year box, at normal text
   /// size; below it the year goes under the names instead.
   static const double _creditNamesMinWidth = 200;
+
+  /// The choreography check's chip, under the figure list, for the dance as
+  /// Save would store it now ([DanceEditorController.danceToCheck]); none
+  /// while the draft cannot be built at all. The chip checks again only when
+  /// an edit changes what Rubric reads (`sameChoreography`), not on the title
+  /// or the calling notes.
+  Widget _choreographyCheck(BuildContext context) {
+    final dance = controller.danceToCheck();
+    if (dance == null) return const SizedBox.shrink();
+    return Padding(
+      padding: const EdgeInsets.only(top: AppSpacing.md),
+      child: Align(
+        alignment: AlignmentDirectional.centerStart,
+        child: ChoreographyCheckChip(
+          key: const ValueKey('editor-choreography-check'),
+          dance: dance,
+          describeFigure: (index) =>
+              describeCheckedFigure(context, dance, dialect, index),
+        ),
+      ),
+    );
+  }
 
   /// An English dance's credits, up front: Authors with the Composed year on
   /// one line, and Interpreted by with the Interpreted in year on another,

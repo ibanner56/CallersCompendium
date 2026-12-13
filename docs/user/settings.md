@@ -890,10 +890,11 @@ Anything here can change before it becomes a regular setting.
 
 ### Choreography check
 
-- **Check choreography** (off) — shows, on a contra dance's details, whether
-  its figures can be danced in order from where the dancers stand and whether
-  the set progresses. It stores nothing: the check runs each time you open the
-  dance. See [Check a dance's choreography](./collection.md#check-a-dances-choreography).
+- **Check choreography** (off) — shows, on a contra dance's details and in
+  the editor, whether its figures can be danced in order from where the
+  dancers stand and whether the set progresses. It stores nothing: the check
+  runs each time you open the dance, and in the editor again when you change
+  the choreography. See [Check a dance's choreography](./collection.md#check-a-dances-choreography).
 
 ### Suggestions
 

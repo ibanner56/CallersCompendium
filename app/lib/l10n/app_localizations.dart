@@ -23255,13 +23255,13 @@ abstract class AppLocalizations {
   /// **'Only an alternate'**
   String get programsCombinedRepeatAlternateEverywhereChip;
 
-  /// Tooltip and screen reader label of the chip on a contra dance's details that shows what the experimental choreography check found (#1031).
+  /// Tooltip and screen reader label of the chip on a contra dance's details and in the dance editor that shows what the experimental choreography check found (#1031).
   ///
   /// In en, this message translates to:
   /// **'Choreography check (experimental)'**
   String get danceCheckTooltip;
 
-  /// Chip label on a contra dance's details while the experimental choreography check runs.
+  /// Chip label on a contra dance's details and in the dance editor while the experimental choreography check runs.
   ///
   /// In en, this message translates to:
   /// **'Checking choreography…'**
@@ -23318,7 +23318,7 @@ abstract class AppLocalizations {
   /// Explanation sheet hint after the assumed-progression list.
   ///
   /// In en, this message translates to:
-  /// **'If the dance progresses somewhere else, mark that figure as the progression in the editor.'**
+  /// **'If the dance progresses somewhere else, mark that figure as the progression when you edit the dance.'**
   String get danceCheckAssumedHint;
 
   /// Explanation sheet body for the "Doesn't progress" result.
@@ -23399,7 +23399,7 @@ abstract class AppLocalizations {
   /// **'Choreography check'**
   String get settingsExperimentalCheckChoreographyHeader;
 
-  /// Title of the switch that shows the choreography check on a contra dance's details. Also names the setting in Device Sync's list of synced settings.
+  /// Title of the switch that shows the choreography check on a contra dance's details and in the dance editor. Also names the setting in Device Sync's list of synced settings.
   ///
   /// In en, this message translates to:
   /// **'Check choreography'**
@@ -23408,7 +23408,7 @@ abstract class AppLocalizations {
   /// Subtitle of the Check choreography switch.
   ///
   /// In en, this message translates to:
-  /// **'Shows on a contra dance\'s details whether its figures can be danced in order and progress the set. What it reports may be a gap in the check, not in the dance.'**
+  /// **'Shows on a contra dance\'s details and in the editor whether its figures can be danced in order and progress the set. What it reports may be a gap in the check, not in the dance.'**
   String get settingsExperimentalCheckChoreographySubtitle;
 
   /// Choreography check result: "Doesn't progress", where the dance does not mark which figure progresses and the check assumed one, so the finding may be the guess's.

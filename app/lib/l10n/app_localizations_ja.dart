@@ -15550,7 +15550,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get danceCheckAssumedHint =>
-      '別の位置でプログレッションする場合は、エディターでそのフィギュアをプログレッションとして指定してください。';
+      '別の位置でプログレッションする場合は、ダンスを編集するときにそのフィギュアをプログレッションとして指定してください。';
 
   @override
   String get danceCheckDoesNotProgressBody =>
@@ -15606,7 +15606,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get settingsExperimentalCheckChoreographySubtitle =>
-      'コントラのダンスの詳細に、フィギュアを順に踊れるか、セットがプログレッションするかを表示します。表示される結果は、ダンスではなくチェック側の不足による場合があります。';
+      'コントラのダンスの詳細とエディターに、フィギュアを順に踊れるか、セットがプログレッションするかを表示します。表示される結果は、ダンスではなくチェック側の不足による場合があります。';
 
   @override
   String get danceCheckDoesNotProgressIfProgressionAssumed =>

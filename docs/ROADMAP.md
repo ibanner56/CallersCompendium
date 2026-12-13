@@ -245,4 +245,4 @@ Motivating plugins (concrete asks driving the design):
   Direction, including showing the formation after each figure, repair
   suggestions and dance generation: [ADR-008](adr/008-rubric-choreography-assistance.md).
   First step: the experimental **Check choreography** switch shows the check
-  on a contra dance's details (#1031).
+  on a contra dance's details and in the editor (#1031).

@@ -21836,11 +21836,11 @@
   },
   "danceCheckTooltip": "Choreography check (experimental)",
   "@danceCheckTooltip": {
-    "description": "Tooltip and screen reader label of the chip on a contra dance's details that shows what the experimental choreography check found (#1031)."
+    "description": "Tooltip and screen reader label of the chip on a contra dance's details and in the dance editor that shows what the experimental choreography check found (#1031)."
   },
   "danceCheckRunning": "Checking choreography…",
   "@danceCheckRunning": {
-    "description": "Chip label on a contra dance's details while the experimental choreography check runs."
+    "description": "Chip label on a contra dance's details and in the dance editor while the experimental choreography check runs."
   },
   "danceCheckWorks": "Works",
   "@danceCheckWorks": {
@@ -21874,7 +21874,7 @@
   "@danceCheckAssumedNote": {
     "description": "Explanation sheet line before the list of figures where the choreography check assumed the progression."
   },
-  "danceCheckAssumedHint": "If the dance progresses somewhere else, mark that figure as the progression in the editor.",
+  "danceCheckAssumedHint": "If the dance progresses somewhere else, mark that figure as the progression when you edit the dance.",
   "@danceCheckAssumedHint": {
     "description": "Explanation sheet hint after the assumed-progression list."
   },
@@ -21952,9 +21952,9 @@
   },
   "settingsExperimentalCheckChoreographyTitle": "Check choreography",
   "@settingsExperimentalCheckChoreographyTitle": {
-    "description": "Title of the switch that shows the choreography check on a contra dance's details. Also names the setting in Device Sync's list of synced settings."
+    "description": "Title of the switch that shows the choreography check on a contra dance's details and in the dance editor. Also names the setting in Device Sync's list of synced settings."
   },
-  "settingsExperimentalCheckChoreographySubtitle": "Shows on a contra dance's details whether its figures can be danced in order and progress the set. What it reports may be a gap in the check, not in the dance.",
+  "settingsExperimentalCheckChoreographySubtitle": "Shows on a contra dance's details and in the editor whether its figures can be danced in order and progress the set. What it reports may be a gap in the check, not in the dance.",
   "@settingsExperimentalCheckChoreographySubtitle": {
     "description": "Subtitle of the Check choreography switch."
   },
