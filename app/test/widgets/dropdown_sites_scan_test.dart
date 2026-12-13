@@ -170,10 +170,10 @@ const _sites = <String, List<(String, String)>>{
 
 const _wrapper = 'lib/src/widgets/app_dropdown_field.dart';
 
-/// Dropdowns that announce only their value to a screen reader: nothing in
-/// their decoration names them (`labelText` or `label`) and they have no
-/// `semanticLabel`, by file, then the source text of the `key` argument, with
-/// why each is left so. A name beside a field is a node of its own, and a
+/// Dropdowns with no name of their own that holds whatever their value:
+/// nothing in their decoration names them (`labelText` or `label`) and they
+/// have no `semanticLabel`, by file, then the source text of the `key`
+/// argument, with why each is left so. A name beside a field is a node of its own, and a
 /// `Semantics(label:)` around it is too, so neither names the field (#2906).
 /// An entry that gains a name must leave the list.
 const _unnamedAllowlist = <String, Map<String, String>>{
@@ -184,14 +184,17 @@ const _unnamedAllowlist = <String, Map<String, String>>{
   },
   'lib/src/screens/dialect_editor_screen.dart': {
     "const ValueKey('dialect-add-move')":
-        'Named only by its hint, shown while it holds no value (it clears '
-        'after each pick); how a screen reader reads the hint is unchecked.',
+        'Named by its hint, which the decorator puts on the field\'s node '
+        'as its label; the hint always shows, as the field clears after '
+        'each pick.',
     "const ValueKey('dialect-add-move-wording')":
-        'Named only by its hint, shown while it holds no value (it clears '
-        'after each pick); how a screen reader reads the hint is unchecked.',
+        'Named by its hint, which the decorator puts on the field\'s node '
+        'as its label; the hint always shows, as the field clears after '
+        'each pick.',
     "const ValueKey('dialect-add-dancer')":
-        'Named only by its hint, shown while it holds no value (it clears '
-        'after each pick); how a screen reader reads the hint is unchecked.',
+        'Named by its hint, which the decorator puts on the field\'s node '
+        'as its label; the hint always shows, as the field clears after '
+        'each pick.',
   },
   'lib/src/screens/import_csv_mapping.dart': {
     r"ValueKey('csv-column-$index')":

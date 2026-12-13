@@ -181,10 +181,12 @@ user-adjustable size/weight/line-spacing).
   theme, and a list row's trailing control (Settings rows, the dialect
   editor's Add pickers, the advanced query's match and figure pickers) is its
   `compact` variant, the value and an arrow over a thin underline with no
-  filled box. A compact field has no label of its own on screen, so it
-  carries the name shown beside it (the row's title) as its `semanticLabel`,
-  and its semantics node carries the name with the value, not the value alone
-  (#2906); a source-scan test lists every dropdown that is still unnamed.
+  filled box. A compact field has no label of its own on screen. A Settings
+  row's or the advanced query's carries the name shown beside it as its
+  `semanticLabel`, so its semantics node holds the name with the value, not
+  the value alone (#2906); the dialect editor's Add pickers are named by their
+  hint instead. A source-scan test lists every dropdown with no name of its
+  own.
   No plain `DropdownButton` is left: Flutter paints its menu with
   a fixed decoration that no theme can outline, and a source-scan test keeps
   it out.

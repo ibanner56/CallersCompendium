@@ -109,9 +109,7 @@ void main() {
     expect(tester.widget<AppDropdownField<int>>(dropdown).fillWidth, isTrue);
     expect(
       tester.getTopLeft(dropdown).dy,
-      greaterThanOrEqualTo(
-        tester.getBottomLeft(find.text('Label')).dy,
-      ),
+      greaterThanOrEqualTo(tester.getBottomLeft(find.text('Label')).dy),
     );
     expect(find.text('Subtitle'), findsOneWidget);
     expect(tester.takeException(), isNull);

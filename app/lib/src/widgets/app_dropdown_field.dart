@@ -160,8 +160,12 @@ class AppDropdownField<T> extends FormField<T> {
   /// traversal parent, and a merged node passes on only its own). So the
   /// name rides in the decoration's counter slot, which the decorator reads
   /// into the field's node, as an empty box: nothing is drawn and the field
-  /// keeps its size. Not with a visible label, which already names it, nor
-  /// with a counter of the decoration's own.
+  /// keeps its size. Two costs follow from the slot. A hint shown while the
+  /// field is empty is read before the name ("Choose a tag, Tag"). And the
+  /// decorator keeps a gap for any counter, so helper or error text under
+  /// the field wraps 16 dp sooner; no named field has either today. Not with
+  /// a visible label, which already names it, nor with a counter of the
+  /// decoration's own.
   final String? semanticLabel;
 
   @override

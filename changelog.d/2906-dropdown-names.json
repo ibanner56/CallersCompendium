@@ -3,7 +3,7 @@
   "user_visible": true,
   "app": {
     "fixed": [
-      "With a screen reader, a drop-down in Settings, in the advanced search, under Import's Source, or beside a custom calling-card size now carries its own name (such as \"Undo prompt\") as well as its value, instead of only its value."
+      "With a screen reader, the drop-down in a Settings row, in the advanced search, under Import's Source, or beside a custom calling-card size now carries its own name (such as \"Undo prompt\") as well as its value, instead of only its value."
     ]
   }
 }
