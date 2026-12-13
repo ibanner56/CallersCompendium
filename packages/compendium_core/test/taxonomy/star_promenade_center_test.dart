@@ -409,17 +409,145 @@ void main() {
     });
   });
 
-  // Mutation caught: letting the re-check of import-gap customs read a stored
-  // ContraDB line through the fan-out, which puts its center in `who`.
-  test('a re-check leaves a custom star promenade custom', () {
-    final stored = testFigure(
+  // -------------------------------------------------------------------------
+  // The re-check of import-gap customs reads by source (#2891)
+  // -------------------------------------------------------------------------
+
+  group('the re-check by source (#2891)', () {
+    Figure importGapLine(String text) => testFigure(
       move: customMoveId,
-      params: {'text': 'role2s star promenade right ½', 'beats': 4},
+      params: {'text': text, 'beats': 4},
       customOrigin: CustomOrigin.importGap,
     );
-    final outcome = reparseImportGapFigures([stored], taxonomy: contraTaxonomy);
-    expect(outcome.upgradedCount, 0);
-    expect(outcome.figures.single, same(stored));
+
+    // Mutation caught: the #2789 blanket block, or reading a ContraDB line
+    // through the fan-out, which puts its center in `who` (#2891 AC1).
+    test('a ContraDB line reads its subject as the center', () {
+      final outcome = reparseImportGapFigures(
+        [importGapLine('ladles star promenade right ½')],
+        taxonomy: contraTaxonomy,
+        source: ProvenanceSource.contradb,
+      );
+      expect(outcome.upgradedCount, 1);
+      final f = outcome.figures.single;
+      expect(f.move, 'star_promenade');
+      expect(f.params['who'], 'unspecified');
+      expect(f.params['center'], 'role2s');
+      expect(f.params['centerHand'], 'right');
+      expect(f.params['travel'], 0.5);
+      expect(f.params['beats'], 4);
+    });
+
+    // Mutation caught: keeping a ContraDB reading's leftover tail as a note.
+    // The JSON import's reconstruction names the center after the move, which
+    // the HTML grammar would read as `role1s` with the center in the note; a
+    // line typed into the dance and kept custom for its tail is stored as an
+    // import-gap custom too (#2891 review).
+    for (final text in [
+      'star promenade twos right 0.5 8',
+      'star promenade partners right 0.5 8',
+      'ladles star promenade right ½ and back',
+      'ladles star promenade right ½; butterfly whirl',
+    ]) {
+      test(
+        'a ContraDB line whose reading leaves a note stays custom: $text',
+        () {
+          final stored = importGapLine(text);
+          final outcome = reparseImportGapFigures(
+            [stored],
+            taxonomy: contraTaxonomy,
+            source: ProvenanceSource.contradb,
+          );
+          expect(outcome.upgradedCount, 0);
+          expect(outcome.figures.single, same(stored));
+        },
+      );
+    }
+
+    // Mutation caught: reading a container or a side the ContraDB way. Typed
+    // text stored as an import-gap custom reads its subject as `who`, and a
+    // typed `while` line, or the star promenade side of one, does not say so
+    // (#2891 review).
+    for (final text in [
+      'robins star promenade right ½ while larks balance and back',
+      'larks swing while robins star promenade right ½',
+    ]) {
+      test('a typed ContraDB-dance line stays custom: $text', () {
+        final typed = parseFreeTextFigureEntry(text);
+        final outcome = reparseImportGapFigures(
+          typed,
+          taxonomy: contraTaxonomy,
+          source: ProvenanceSource.contradb,
+        );
+        expect(outcome.upgradedCount, 0);
+        expect(outcome.figures, same(typed));
+      });
+    }
+
+    // Mutation caught: the #2789 blanket block, or routing a Caller's Box or
+    // Caller's Companion line through the ContraDB reading (#2891 AC2).
+    for (final source in [
+      ProvenanceSource.callersbox,
+      ProvenanceSource.callersCompanion,
+    ]) {
+      test('a ${source.name} line reads its subject as `who`', () {
+        final outcome = reparseImportGapFigures(
+          [importGapLine('Neighbor star promenade right ½')],
+          taxonomy: contraTaxonomy,
+          source: source,
+        );
+        expect(outcome.upgradedCount, 1);
+        final f = outcome.figures.single;
+        expect(f.move, 'star_promenade');
+        expect(f.params['who'], 'neighbors');
+        expect(f.params.containsKey('center'), isFalse);
+      });
+    }
+
+    // Mutation caught: leaving a side the line's reading kept custom for the
+    // next run, so a second Re-check finds more to upgrade (#2891 review).
+    for (final text in [
+      'role1s star promenade right 1 while role2s swing',
+      'role1s swing while role2s star promenade right ½',
+    ]) {
+      test('a Caller\'s Box `while` line upgrades in one run: $text', () {
+        final first = reparseImportGapFigures(
+          [importGapLine(text)],
+          taxonomy: contraTaxonomy,
+          source: ProvenanceSource.callersbox,
+        );
+        expect(first.upgradedCount, 1);
+        final sides = first.figures.single.subFigures;
+        expect(sides.where((f) => f.move == 'star_promenade'), hasLength(1));
+        expect(sides.where((f) => f.isCustom), isEmpty);
+        final second = reparseImportGapFigures(
+          first.figures,
+          taxonomy: contraTaxonomy,
+          source: ProvenanceSource.callersbox,
+        );
+        expect(second.upgradedCount, 0);
+      });
+    }
+
+    // Mutation caught: reading a line whose source cannot say where its
+    // subject goes (#2891 AC3).
+    for (final source in [
+      null,
+      ProvenanceSource.manual,
+      ProvenanceSource.json,
+      ProvenanceSource.publishedCollection,
+    ]) {
+      test('a line from ${source?.name ?? 'no source'} stays custom', () {
+        final stored = importGapLine('Neighbor star promenade right ½');
+        final outcome = reparseImportGapFigures(
+          [stored],
+          taxonomy: contraTaxonomy,
+          source: source,
+        );
+        expect(outcome.upgradedCount, 0);
+        expect(outcome.figures.single, same(stored));
+      });
+    }
   });
 
   // -------------------------------------------------------------------------

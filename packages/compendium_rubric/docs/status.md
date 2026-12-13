@@ -1511,7 +1511,7 @@ the implementation may have a defect.
 | Status | Count | Figures |
 | --- | ---: | --- |
 | **Full parameter surface** | 23 | `arch_and_dive`, `balance_the_ring`, `box_circulate`, `box_the_gnat`, `butterfly_whirl`, `california_twirl`, `circle`, `courtesy_turn`, `dolphin_hey` (a no-op, user-ruled 2026-12-05), `facing_star`, `form_a_long_wave`, `form_long_waves`, `give_and_take`*, `pass_the_ocean`, `revolving_door`, `rory_o_more`, `slide_along_set`, `square_through`, `stand_still`, `star`, `star_through`, `turn_alone`, `turn_as_couples` |
-| **Implemented with explicit deferrals** | 31 | `allemande`, `balance` (a stated shape, taxonomy v41), `cast`, `chain`, `circular_hey`, `contra_corners` (a half one, taxonomy v41), `cross_trails`, `do_si_do`, `down_the_hall`, `figure_8`, `form_short_waves`, `gate`, `hey`, `long_lines`, `mad_robin`, `orbit`, `pass_through`, `petronella` (any but the plain ring one, taxonomy v41), `poussette`, `promenade`, `pull_by`, `right_left_through`, `roll_away` (a guiding dancer who stays put, taxonomy v41), `shift`, `shoulder_round`, `slice`, `star_promenade`, `swing`, `two_hand_turn`, `up_the_hall`, `zig_zag` (more than one place, taxonomy v41) |
+| **Implemented with explicit deferrals** | 31 | `allemande`, `balance` (a stated shape, taxonomy v41), `cast`, `chain`, `circular_hey`, `contra_corners` (a half one, taxonomy v41), `cross_trails`, `do_si_do`, `down_the_hall`, `figure_8`, `form_short_waves`, `gate`, `hey`, `long_lines`, `mad_robin`, `orbit`, `pass_through`, `petronella` (any but the plain ring one, taxonomy v41), `poussette`, `promenade`, `pull_by`, `right_left_through`, `roll_away` (a guiding dancer who stays put, taxonomy v41), `shift`, `shoulder_round`, `slice`, `star_promenade`, `swing`, `two_hand_turn`, `up_the_hall`, `zig_zag` (more than one place, or half of one, taxonomy v41) |
 | **Structural containers** | 3 | `meanwhile` (simultaneous figures by different dancers), `modifier` (a main figure changed by ordered modifier figures) and a nested `sequence`; none is an ordinary taxonomy move. Built 2026-11-23 |
 
 The external vocabulary (`supportedMoves`) reports 65 supported names: the 54
@@ -1692,7 +1692,7 @@ from this table because the compiler never ran against them. **Pass rate** is
   stays put (`halfSashay: false` with `guideStaysPut`, taxonomy v41) moves
   only the rolled dancer, which is deferred.
 - `zig_zag` is built for one place; more than one place (taxonomy v41) is
-  deferred.
+  deferred, and so is half a place, a veer (#2919).
 - `petronella` is built for the whole ring, one place to the right; a
   two-person petronella, one by fewer than everyone, of more than one place or
   to the left (`twoPerson`, `who`, `places`, `direction`, taxonomy v41) is

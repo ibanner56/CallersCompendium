@@ -1148,7 +1148,9 @@ declines the collapse.
   `who` is written as `unspecified` (the maintainer's decision 2 on #2789).
   ContraDB's `who` never reaches ours. A centre, hand or amount the mapping
   cannot express still goes to custom text. Figures stored as custom by an
-  earlier import are not rewritten; a re-import structures them.
+  earlier import are not rewritten on upgrade; a re-import structures them, and
+  so does the re-check of import-gap customs for a whole line that reads as one
+  star promenade (#2891, below).
 
   **Only a line known to be ContraDB's is read this way.** The HTML import
   parses with `contraDbImportFigureFrontEnd` (`parseContraDbFigureLine(…,
@@ -1157,11 +1159,20 @@ declines the collapse.
   `star promenade` line it cannot read to custom, so the shared recognizer never
   sees it. `contraDbHtmlFigureFrontEnd`, first in the free-text fan-out, keeps
   its `declineToCustom` veto (`_declineStarPromenade`, added by #843): text typed
-  into the app, its own display and reparsed customs read the subject as `who`,
+  into the app, its own display and reparsed customs of any dance not from
+  ContraDB read the subject as `who`,
   through The Caller's Box front end, because the same words (`role2s star
   promenade ½`) mean a centre in ContraDB's wording and a `who` in the app's.
-  For the same reason the re-check of import-gap customs never upgrades a line
-  naming a star promenade: the stored text does not say which source wrote it.
+  For the same reason the re-check of import-gap customs reads a line naming a
+  star promenade by the dance's provenance, since the stored text does not say
+  which source wrote it (#2891): a ContraDB dance's through
+  `parseContraDbFigureLine(…, fromContraDb: true)`, upgraded only for a line
+  that is not a side and reads as one star promenade with no note, a Caller's
+  Box or Caller's Companion dance's through the fan-out, and any other dance's
+  not at all. That rule keeps custom the JSON import's reconstructed text (`star
+  promenade twos right 0.5 8`, whose center the HTML grammar cannot find and
+  would read as `role1s`) and text typed into the dance, whose subject is `who`:
+  a line free-text entry kept custom, and a typed `while` line's side.
 
   **Deleting a recognizer is not sufficient, and this is the general lesson.**
   The shared recognizers in `figure_parser.dart` are source-neutral: a grammar a
@@ -1241,6 +1252,19 @@ S1; R;L to partner`, `R;L to N2; L`) keeps the first pair's slide and the
 bracket as the note, as every weave did before v41, and one whose second leg
 does not start where the first ended (`L;R to N2; L;R to N3`) is not read at
 all. `_weavePath` in `callersbox_figure_dialect.dart` has the grammar.
+
+`Veer left with partner` (dance 1060) reads as `zig_zag` with half a place
+(`places: 0.5`, taxonomy v41, #2919; the maintainer's ruling, 2026-12-12, "this
+is just a half zigzag"), `slide: left` and `who: partners`, keeping the line's
+own beats (2 in 33 of the corpus's 36). `veer` must be followed straight by
+`left` or `right`; a dancer set may follow `with`, or lead when it is a pair
+(`Partner veer left`; a leading role or group such as `Ladies veer left` names
+who moves and stays custom: the agent's call), not both; the display line's `to <dancers>` and ender are
+read too, so the app's own "veer left with partner to third neighbors into a
+ring" reads back in free text. A trailing `; face N3` is kept as the note, as
+after any move. Anything else stays custom: `role2s veer left past P1 (role1s
+step right)` names two groups moving differently (the maintainer, in the
+issue). `_veer` in `figure_parser.dart` has the grammar.
 
 - **Where it runs.** `parseFigureLines`' no-top-level-separator fall-through,
   i.e. after the `||` (meanwhile) and `;` (clause-split) branches decline. A
@@ -4142,6 +4166,17 @@ ECD dance.
   other reading of the step: `cast to 2s` stays custom, `to change places`
   (a movement) and `to face partner's place` (a facing) leave the line
   unread, and `to the left three places` is still a side and a count.
+  Since #2875 (also ECD taxonomy v2), a whole line read as a `meanwhile` or
+  `sequence` whose last step ends everyone improper or proper, or in a set
+  shape (`1s cast down as 2s lead up, ending improper`), gives that
+  destination to the outermost group rather than the step
+  (`groupWideDestinations`); a place or a numbered place stays the step's,
+  and a `modifier` keeps it on its core. Only the line's very last step is
+  looked at, so a group inside a longer line keeps it on its step, and the
+  CSV import and the editor, which read clause by clause, give it to a
+  clause's own group. Comparing two dances moves it back onto the step
+  where that step's move takes it, so a line stored by an earlier build
+  matches the same line read now.
 - **Spiral** (#2874, ECD taxonomy v2). `spiral`, and `spiral`, `spiralling`
   or `spiraling` followed by `in` or `out`, is `ecd_spiral` with that
   `inOut`. A spin (`clockwise`, `ACW`) is its `direction`, an amount
@@ -4649,21 +4684,12 @@ subject, so its display text reads back.
   5 dances by #2809's count) is a balance in the custom shape `ring of
   three`, the bracketed group its note, and no longer folds into the
   petronella after it: the maintainer asked for the balance, then the
-  petronella without one, so that petronella states `balance: false` (the
-  move's default is a balance), within the limits below. A petronella in a
-  `;` clause, or on a line of its own counted other than 4, keeps the
-  default. *(Agent's call: a custom shape, not a ring
-  with the size as a note, which would say a ring of the whole set.)* The
-  same goes for a petronella after any other balance by everyone in a
-  shape, but only a 4-beat one whose line never says `balance`, only within
-  a phrase, neither line an either-or line, and only one no fold or compound
-  took in: the rule runs after the cross-line merge, on the phrase's
-  top-level figures (`_unbalancePetronellasAfterShapes`) *(agent's call;
-  rejected: the ring of three alone)*. A petronella that took a `(0) Form
-  facing star` note is one a fold took in, so it keeps its default balance. A subset's balance (`Partner balance diamond`) is not the
-  ring's, so the petronella after it keeps its balance, as after a plain
-  `Partner balance`. Re-check, which reads one figure at a time, leaves
-  a petronella imported before this as it was. The balance's `who` stays
+  petronella without one. A balance in a shape is held out of every fold
+  (`balanceStatesShape`), and the petronella keeps the balance its own line
+  states, as every Caller's Box petronella does since contra v41: a line that
+  states none is `balance: false`. *(Agent's call: a custom shape, not a
+  ring with the size as a note, which would say a ring of the whole set.)*
+  The balance's `who` stays
   `everyone`, as `[Groups of four] balance ring` reads as the whole set's
   ring balance, though the bracketed group names a subset *(agent's call,
   not yet put to the maintainer)*.

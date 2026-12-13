@@ -90,6 +90,27 @@ void main() {
               'formationText': 'Jane and Bob',
             },
           ),
+          // A custom ECD destination's words, on a movement (#2860) and on
+          // a group (#2875).
+          testFigure(
+            move: 'ecd_lead',
+            params: const {
+              'who': ['ones'],
+              'destination': 'custom',
+              'destinationText': "Priya's corner",
+            },
+          ),
+          Figure.sequence(
+            figures: [
+              Figure(move: 'balance'),
+              Figure(move: 'swing'),
+            ],
+            beats: 8,
+            extraParams: const {
+              'destination': 'custom',
+              'destinationText': "Omar's end of the hall",
+            },
+          ),
         ],
         customFields: [
           CustomFieldValue(fieldId: 'cf1', value: 'commissioned for Sam'),
@@ -141,6 +162,8 @@ void main() {
       'Twin Rivers Shuffle', // nested container title
       'scoop them up gently', // figure note
       'Jane and Bob', // forward and back custom formation words (#2808)
+      "Priya's corner", // a movement's custom destination words (#2860)
+      "Omar's end of the hall", // a group's custom destination words (#2875)
       'commissioned for Sam', // custom-field value
       // Custom-field definitions.
       'Commission Notes',
