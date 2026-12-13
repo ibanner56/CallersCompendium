@@ -16,7 +16,7 @@ community usage (aligned with The Caller's Box, e.g. "shoulder round" not
 - [Move list v1 (~47)](#move-list-v1-47) — 38 lines
 - [Implementation status (v0.1 engine, roadmap 2.4)](#implementation-status-v01-engine-roadmap-24) — 683 lines
 - [Validation & rendering](#validation--rendering) — 88 lines
-- [Taxonomy version history](#taxonomy-version-history) — 2922 lines
+- [Taxonomy version history](#taxonomy-version-history) — 2957 lines
 - [Dance links and taxonomy bumps](#dance-links-and-taxonomy-bumps) — 69 lines
 - [Open questions (to resolve during implementation, with user input)](#open-questions-to-resolve-during-implementation-with-user-input) — 10 lines
 <!-- /section-index -->
@@ -3824,6 +3824,41 @@ bumps](#dance-links-and-taxonomy-bumps)).
     devices** keep a synced one in the container's params without showing or
     indexing it, as they keep a title; once updated, that dance's search text
     lacks it until something rebuilds the index, as for `ecd_spiral`.
+
+- v2, also (the head couples, #2864, ADR-006 §6.2, §9.7): `ecdSelectors`
+    gains `headCouples`, beside `sideCouples`, and the head and side dancers
+    by role, `headRole1s`, `headRole2s`, `sideRole1s` and `sideRole2s`. The
+    maintainer chose that shape on 2026-12-13, rejecting the square's
+    `heads`/`sides` (ECD already has `sideCouples`) and `headCouples` alone.
+    The rest is the author's call:
+    - **The square's tokens, not new ones.** The four role tokens are
+      `squareSelectors`' own, so their words come from
+      `squareRoleSelectorWords`, which the renderer reads for any form:
+      "head larks cross" with larks and robins, `head role1s cross` in
+      canonical text. No dialect code changes.
+    - **Picker order.** `headCouples` straight before `sideCouples`, the
+      four role tokens straight after it. Rejected: the end of the list,
+      which would part the heads from the sides.
+    - **No opposite.** `headCouples` and `sideCouples` are not a pair in
+      `ParamOpposites`, as the square's `heads` and `sides` are not, and
+      the English pairs stay the four the maintainer chose. Rejected:
+      pairing them, which would change what a custom figure's "other who"
+      offers without a ruling.
+    - **Reading.** The ECD line reader reads `heads`, `head couples`, and
+      `head`/`side` before `role1s` or `role2s`, which is what the scrub
+      makes of "men", "ladies", "larks" and "robins" ("head men cross").
+      Plural only, as `side couples` is: "head man" stays text. A bare
+      `sides` stays text, because in a longways set "the sides" may be the
+      side lines. A bare `heads` is read in any formation, longways
+      included; the maintainer kept that on 2026-12-13, rather than limit
+      it to square and four-couple sets. "Leads" and "follows" are read nowhere in English yet.
+      A contra forward and back in `headCouples` formation now converts to
+      English, as one in `sideCouples` did.
+    - **Older devices.** A v1 build shows these figures in the same words
+      and writes the same canonical text (checked on v0.11.2-beta), so they
+      need no re-index; its validation rejects the value as
+      `invalid_param_value`, as for any value a build does not know. No
+      stored figure changes.
 
 ### Square taxonomy versions
 

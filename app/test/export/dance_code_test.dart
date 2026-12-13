@@ -293,6 +293,46 @@ void main() {
       expect(squareTaxonomy.validateFigure(back), isEmpty);
     });
 
+    test('the ECD head couples and head dancers read back (ECD taxonomy '
+        'v2, #2864)', () {
+      // The dictionary is frozen. It holds these words as a square's `who`
+      // and a contra formation, not as an ECD `who` list; either way the
+      // figures read back exactly.
+      final figures = [
+        Figure(
+          move: 'ecd_forward_and_back',
+          params: const {
+            'who': ['headCouples'],
+            'distance': 'double',
+            'goBack': true,
+            'beats': 8,
+          },
+        ),
+        for (final who in const [
+          'headRole1s',
+          'headRole2s',
+          'sideRole1s',
+          'sideRole2s',
+        ])
+          testFigure(
+            move: 'ecd_cross',
+            params: {
+              'who': [who],
+              'beats': 4,
+            },
+          ),
+      ];
+      final json = _bundle(figures: figures);
+      final read = decodeArchive(decodeDanceLink(encodeDanceLink(json)));
+      expect(read.errors, isEmpty);
+      final source = read.archive.dances.single.figuresSource;
+      final back = (source as DecodedFigures).figures;
+      expect(back, figures);
+      for (final figure in back) {
+        expect(ecdTaxonomy.validateFigure(figure), isEmpty);
+      }
+    });
+
     test('keeps characters outside Latin-1 byte for byte', () {
       final json = _bundle(title: 'Æblegrød 薔薇の舞 🌹 café');
       expect(json, contains('薔薇の舞'));

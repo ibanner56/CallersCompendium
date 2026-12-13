@@ -202,4 +202,80 @@ void main() {
     expect(_field('destination'), findsOneWidget);
     expect(drafts.single.params['destination'], 'nowhereYet');
   });
+  group('taking a group apart keeps where it ended', () {
+    FigureDraft group() =>
+        FigureDraft(
+            meanwhileSides: [
+              _step('ecd_cast', {
+                'who': ['ones'],
+                'direction': 'down',
+              }),
+              _step('ecd_lead', {
+                'who': ['twos'],
+                'where': 'up',
+              }),
+            ],
+          )
+          ..params['beats'] = 4
+          ..params['destination'] = 'allImproper';
+
+    List<FigureDraft> nestedIn() => [
+      FigureDraft(
+        sequenceFigures: [
+          _step('ecd_set', {
+            'who': ['ones'],
+          }),
+          group(),
+        ],
+      ),
+    ];
+
+    FigureListEditor nestedEditor(WidgetTester tester) =>
+        tester.widget<FigureListEditor>(
+          find.byWidgetPredicate(
+            (w) => w is FigureListEditor && w.keyPrefix == 'figure-0-nested-1',
+          ),
+        );
+
+    testWidgets('a host with no collapse of its own: the side left takes it', (
+      tester,
+    ) async {
+      final drafts = [group()];
+      await _pumpOpen(tester, drafts, ecd);
+      await tester.tap(find.byKey(const ValueKey('figure-0-side-0-remove')));
+      await tester.pumpAndSettle();
+      final figure = drafts.single.toFigure()!;
+      expect(figure.move, 'ecd_lead');
+      expect(figure.params['destination'], 'allImproper');
+    });
+
+    testWidgets('ungrouping a nested group: its last step takes it', (
+      tester,
+    ) async {
+      final drafts = nestedIn();
+      await _pumpOpen(tester, drafts, ecd);
+      final nested = drafts.single.containerChildren![1];
+      nestedEditor(tester).onUngroupContainer!(nested);
+      await tester.pumpAndSettle();
+      final steps = drafts.single.toFigure()!.subFigures;
+      expect(steps.map((f) => f.move), ['ecd_set', 'ecd_cast', 'ecd_lead']);
+      expect(steps.last.params['destination'], 'allImproper');
+    });
+
+    testWidgets('collapsing a nested group: the side left takes it', (
+      tester,
+    ) async {
+      final drafts = nestedIn();
+      await _pumpOpen(tester, drafts, ecd);
+      final nested = drafts.single.containerChildren![1];
+      nestedEditor(tester).onCollapseMeanwhileGroup!(
+        nested,
+        nested.containerChildren!.first,
+      );
+      await tester.pumpAndSettle();
+      final steps = drafts.single.toFigure()!.subFigures;
+      expect(steps.map((f) => f.move), ['ecd_set', 'ecd_cast']);
+      expect(steps.last.params['destination'], 'allImproper');
+    });
+  });
 }

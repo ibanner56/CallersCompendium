@@ -370,4 +370,85 @@ void main() {
       },
     );
   });
+  group('moveContainerDestinationOnto', () {
+    final taxonomy = shippedTaxonomies.forForm(DanceForm.ecd);
+    bool move(
+      Map<String, Object?> group,
+      Map<String, Object?> target, {
+      String? targetMove = 'ecd_lead',
+      bool targetIsContainer = false,
+    }) => moveContainerDestinationOnto(
+      group: group,
+      target: target,
+      targetMove: targetMove,
+      targetIsContainer: targetIsContainer,
+      taxonomy: taxonomy,
+    );
+
+    test('moves the value and the param that reads it', () {
+      final target = <String, Object?>{
+        'who': ['ones'],
+      };
+      expect(
+        move({
+          'destination': 'placeOf',
+          ecdDestinationOfParam: 'firstCorners',
+          ecdDestinationTextParam: 'left over',
+        }, target),
+        isTrue,
+      );
+      expect(target, {
+        'who': ['ones'],
+        'destination': 'placeOf',
+        ecdDestinationOfParam: 'firstCorners',
+      });
+    });
+
+    test("clears the target's leftover dancers and words", () {
+      final target = <String, Object?>{
+        'destination': ParamVocab.unspecified,
+        ecdDestinationOfParam: 'firstCorners',
+        ecdDestinationTextParam: 'left over',
+      };
+      expect(move({'destination': 'allImproper'}, target), isTrue);
+      expect(target, {'destination': 'allImproper'});
+    });
+
+    test('onto a group that states none', () {
+      final target = <String, Object?>{'beats': 8};
+      expect(
+        move(
+          {'destination': 'square'},
+          target,
+          targetMove: sequenceMove,
+          targetIsContainer: true,
+        ),
+        isTrue,
+      );
+      expect(target['destination'], 'square');
+    });
+
+    test('not over a destination the target states, nor where it reads '
+        'differently', () {
+      final stated = <String, Object?>{'destination': 'place'};
+      expect(move({'destination': 'allImproper'}, stated), isFalse);
+      expect(stated, {'destination': 'place'});
+      // A move with no destination, or one that does not offer the value.
+      expect(
+        move({'destination': 'allImproper'}, {}, targetMove: 'ecd_set'),
+        isFalse,
+      );
+      expect(
+        move({'destination': 'lineOfFour'}, {}, targetMove: 'cast'),
+        isFalse,
+      );
+      expect(move({'destination': 'square'}, {}, targetMove: null), isFalse);
+      // A destination that reads as no words, no value, or one no build
+      // offers.
+      expect(move({'destination': 'custom'}, {}), isFalse);
+      expect(move({'destination': 'placeOf'}, {}), isFalse);
+      expect(move({}, {}), isFalse);
+      expect(move({'destination': 'nowhereYet'}, {}), isFalse);
+    });
+  });
 }

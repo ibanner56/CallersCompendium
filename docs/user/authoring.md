@@ -882,6 +882,8 @@ reads callers' shorthand too:
   and left-hand stars, `Rsh` and `Lsh` (or `R-sh`) the right and left shoulder,
   `ptr` and `nbr` partner and neighbor, and `R-file` and `L-file` the right and
   left file.
+- `Heads` are the head couples (`Heads forward and back`), and `Head men` or
+  `Side larks` the head or side dancers by role (`Head men cross`).
 - `the` before dancers changes nothing: `3s gate the 2s`.
 - `Everyone siding with neighbor` is neighbors siding.
 - `circle 6-hands to the right once round` and `hands six halfway` say the
@@ -1130,7 +1132,10 @@ figure inside the group keeps its own destination, which says where that
 figure ends. When the app reads an English line whose last figure ends with
 everyone improper or proper or in one of those shapes, such as "1s cast down as
 2s lead up, ending improper", the whole group takes it. Contra and square
-dances don't offer a group destination.
+dances don't offer a group destination. When you ungroup a group, or remove
+sides until one is left, its destination goes to the figure that ends it (a
+modifier's first figure), if that figure has none of its own and can say
+the same thing; otherwise it is dropped with the group.
 
 ### Modifier figures
 
