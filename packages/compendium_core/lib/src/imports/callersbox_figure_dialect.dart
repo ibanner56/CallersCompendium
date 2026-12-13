@@ -6,6 +6,7 @@ import '../taxonomy/mirror_figures.dart';
 import '../taxonomy/dance_vocabulary.dart' show seriesDancerWords;
 import '../taxonomy/gate_facing.dart' show gateFacings;
 import '../taxonomy/move_def.dart';
+import '../taxonomy/param_opposites.dart';
 import '../taxonomy/param_types.dart';
 import '../taxonomy/taxonomy.dart';
 import '../validation/validation.dart';
@@ -504,6 +505,21 @@ List<Figure> parseFigureLines(
     );
     if (broken != null) return broken;
   }
+  // S7 batch F: a heading the taxonomy knows, glossed after a colon
+  // ([tcbGlossedHeading]). Its `;` is the gloss's, which no reading splits
+  // into figures.
+  if (identical(frontEnd, tcbFigureFrontEnd) &&
+      lines.length == 1 &&
+      lines.single.isCustom) {
+    final glossed = tcbGlossedHeading(
+      rawText,
+      beats: beats,
+      progression: progression,
+      taxonomy: taxonomy,
+      scrub: scrub,
+    );
+    if (glossed != null) return [glossed];
+  }
   // S8 (the maintainer's request, 2026-12-12): a line that stays custom but
   // is one figure and a relational trailer is that figure, the trailer its
   // note ([tcbFigureWithTrailerNote]). Not with the batch D qualifier
@@ -656,6 +672,140 @@ List<Figure>? tcbBrokenHey(
 }
 
 const int _maxBrokenHeyLine = 200;
+
+/// The Caller's Box's heading glossed after a colon, where the heading is a
+/// figure the contra taxonomy has and the gloss only describes it (survey
+/// family S7; the maintainer approved both readings, 2026-12-12), or null:
+///
+/// * `Trade the wave: Trade places with partner in arc (PR); form new wave
+///   (NL,MR), all facing other direction` is `trade_the_wave`. The dancers
+///   who trade are the opposite of the new wave's `sides`, as the move's
+///   display has it, so the wave's codes give `sides`, `center` and
+///   `centerHand` and must agree with who trades. `without hands` becomes the
+///   note. *Agent's calls*: the arc's code must be the traders' by the right
+///   (the move has no left trade), so `Trade places with neighbor in arc
+///   (PR)` stays custom; the two hands of the new wave must differ; a gloss
+///   with no codes is read only when partners trade, giving `sides` neighbors
+///   and the move's default centre, role1s by the right, which is The
+///   Caller's Box glossary's sample for that trade (a neighbor trade with no
+///   codes stays custom: the one coded neighbor trade, 19277, has role2s by
+///   the left); a stated balance is not read (none of the glosses states
+///   one).
+/// * `Partner modified box the gnat: Trade places with joined right hands
+///   (…)` is the box the gnat its heading reads as, with `modified: ` and
+///   the gloss as its note. *Agent's calls*: the gloss must hold no `,` or
+///   `;` outside parentheses and no `//`, `||` or `while`, so no second
+///   figure or alternative hides in the note, and the heading's note must be
+///   `modified` alone, so no other note is lost.
+Figure? tcbGlossedHeading(
+  String rawText, {
+  required int beats,
+  bool progression = false,
+  Taxonomy? taxonomy,
+  String Function(String)? scrub,
+}) {
+  // Bounded before the scrub too, as [tcbFigureWithTrailerNote] is.
+  if (rawText.length > _maxGlossedHeadingLine * 2) return null;
+  final text = (scrub ?? scrubFigureText)(rawText).trim();
+  if (text.isEmpty || text.length > _maxGlossedHeadingLine) return null;
+  final tx = taxonomy ?? contraTaxonomy;
+  final trade = _tradeTheWaveGlossRe.firstMatch(text);
+  if (trade != null) {
+    final traders = trade[1]!.toLowerCase() == 'partner'
+        ? 'partners'
+        : 'neighbors';
+    if (trade[2]!.toLowerCase() != traders[0]) return null;
+    final String? sides;
+    String? center;
+    String? centerHand;
+    if (trade[4] != null) {
+      sides = tcbPassPeople[trade[4]!.toLowerCase()];
+      center = trade[6]!.toLowerCase() == 'm' ? 'role1s' : 'role2s';
+      centerHand = trade[7]!.toLowerCase() == 'r' ? 'right' : 'left';
+      final sideHand = trade[5]!.toLowerCase() == 'r' ? 'right' : 'left';
+      if (sideHand == centerHand) return null;
+      // A code with no token gives null, whose opposite is null.
+      if (ParamOpposites.of(ParamKind.dancerSet, sides) != traders) {
+        return null;
+      }
+    } else {
+      // With no codes, only partners trading (whose new wave is the
+      // glossary's sample, neighbors on the sides) is read.
+      if (traders != 'partners') return null;
+      sides = 'neighbors';
+    }
+    final figure = Figure(
+      move: 'trade_the_wave',
+      params: {
+        'sides': sides,
+        'center': ?center,
+        'centerHand': ?centerHand,
+        if (beats > 0) 'beats': beats,
+      },
+      note: trade[3] == null ? null : 'without hands',
+      progression: progression,
+    );
+    // A backstop: every value read here is in the move's domain today.
+    return _hasValidationError(tx, figure) ? null : figure;
+  }
+  final gnat = _modifiedBoxTheGnatGlossRe.firstMatch(text);
+  if (gnat != null) {
+    final gloss = gnat[2]!.trim();
+    if (_glossHoldsAnotherClause(gloss)) return null;
+    final head = parseFigureLine(
+      gnat[1]!,
+      beats: beats,
+      progression: progression,
+      taxonomy: taxonomy,
+      scrub: scrub,
+      frontEnd: tcbFigureFrontEnd,
+    );
+    // The heading is a box the gnat whenever it reads (the pattern ends it
+    // so), and a heading with another note too (`As couples, partner
+    // modified box the gnat`) declines, so the gloss replaces no note.
+    if (head == null || head.note != 'modified') return null;
+    return head.copyWith(note: 'modified: $gloss');
+  }
+  return null;
+}
+
+const int _maxGlossedHeadingLine = 200;
+
+/// Whether [gloss] could hold a second figure or an alternative: a `,` or
+/// `;` outside parentheses, or a `//`, `||` or `while` anywhere.
+bool _glossHoldsAnotherClause(String gloss) {
+  if (gloss.contains('//') ||
+      gloss.contains('||') ||
+      _whileWordRe.hasMatch(gloss)) {
+    return true;
+  }
+  var depth = 0;
+  for (final c in gloss.split('')) {
+    if (c == '(' || c == '[') depth++;
+    if ((c == ')' || c == ']') && depth > 0) depth--;
+    if (depth == 0 && (c == ',' || c == ';')) return true;
+  }
+  return false;
+}
+
+final RegExp _whileWordRe = RegExp(r'\bwhile\b', caseSensitive: false);
+
+/// Group 1 who trades, 2 the arc's code letter, 3 `without hands`, 4 and 5
+/// the new wave's sides code and hand, 6 and 7 its centre role and hand.
+final RegExp _tradeTheWaveGlossRe = RegExp(
+  r'^trade\s+the\s+wave:\s*trade\s+places\s+with\s+(partner|neighbor)\s+in\s+'
+  r'arc\s+\(([pn])r\);\s*form\s+new\s+wave(?:\s+of\s+four)?'
+  r'(\s+without\s+hands)?'
+  r'(?:\s+\(([a-z]\d?)([lr]),\s*([mw])([lr])\))?'
+  r',\s*all\s+facing\s+(?:the\s+)?other\s+direction$',
+  caseSensitive: false,
+);
+
+/// Group 1 the heading, through `modified box the gnat`; group 2 the gloss.
+final RegExp _modifiedBoxTheGnatGlossRe = RegExp(
+  r'^([^:]*\bmodified\s+box\s+the\s+gnat):\s*(\S.*)$',
+  caseSensitive: false,
+);
 
 final RegExp _brokenHeyRe = RegExp(
   r'^(?:(on\s+(?:the\s+)?(?:left|right)\s+diagonal),\s*)?'

@@ -2113,7 +2113,10 @@ If the amended change needs that pass to re-run, it needs a marker of its own.
       imports are unchanged: The Caller's Box writes a bare "Trade the wave",
       which names none of the wave it ends in, so it stays custom text, and
       ContraDB has no such figure, so its advanced filter refuses a
-      `trade_the_wave` leaf. The note-tail rule now sees `trade the wave` (and
+      `trade_the_wave` leaf. *(Later, with no taxonomy change: The Caller's Box
+      also writes the figure glossed, naming the wave it ends in, and the
+      importer reads that form since survey batch F; see imports.md, "Caller's
+      Box glossed headings". The bare name still stays custom text.)* The note-tail rule now sees `trade the wave` (and
       the search keyword `trade wave`) as a move's name, so a typed line whose
       note would start with it (`neighbors balance, trade the wave`) stays
       custom rather than a figure with that note.
