@@ -107,7 +107,8 @@ reasoning below when a gate fails, or when you are checking by hand.
 
 - **The PR closes only the issues you intend** (below).
 - **`main`'s changes since your base do not touch your change**, or you have
-  synced and re-verified (below). No script checks this one.
+  synced and cleared the gates again on the new head (below). No script checks
+  this one.
 - **State verified from the remote**, not from memory or a stale local checkout.
 
 ## Sync with `main` when its changes touch yours
@@ -155,13 +156,23 @@ including a Claude review of that head
 when the push was not by a human). If nothing touches, merge without syncing.
 
 Do not run `python3 tools/preflight.py` again after a sync whose only change is
-the merge itself, provided the branch's own changes passed preflight before it.
-That includes resolving conflicts by keeping both sides and regenerating
-generated files. CI on the new head validates the merged tree (the maintainer's
-ruling of 2026-12-13, after one PR spent hours re-running preflight on syncs
-while `main` kept moving). A change of your own made while syncing is new work,
-and it gets preflight like any other: a rewritten conflict hunk, or a fix to
-something the merge made untrue.
+the merge itself, provided the branch's own changes passed preflight before it:
+CI on the new head validates the merged tree. That is the maintainer's ruling of
+2026-12-13: "Stop rerunning preflight if all you've done is sync latest `main` -
+let CI do any remaining validation if your changes have already passed preflight
+prior to any merge." In the PR body, give the preflight result against the tree
+it ran on and say the merged head is left to CI.
+
+The ruling does not say where conflicts fall. Reading it as narrowly as it is
+worded (the authoring session's reading, not the maintainer's), a sync is only
+the merge when git completes it with no conflict and you edit nothing after.
+Resolving a conflict by hand, however you resolve it, regenerating a generated
+file, or fixing something the merge made untrue is a change of yours. Run
+`python3 tools/preflight.py --base <the head before the sync>` on it, which
+routes to what changed since that head. The rejected alternative was to count
+a conflict resolved by keeping both sides as only the merge: keeping both sides
+can itself produce a defect (two `### Fixed` categories, one hiding the other),
+and the ruling does not cover it.
 
 Either way, record what you checked in the PR (a comment, or the body when you
 write it last): the two lists, or a summary of them, and why nothing on
