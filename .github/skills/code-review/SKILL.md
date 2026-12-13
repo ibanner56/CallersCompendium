@@ -478,7 +478,7 @@ Rules for the output:
 
 ### Verification the author still owes
 
-- [ ] `python3 tools/preflight.py` clean on the current head
+- [ ] `python3 tools/preflight.py` clean on the branch's last change of its own (a later sync whose only change is the merge is left to CI: docs/dev/agents/merging.md, "Sync with `main`")
 - [ ] <new guard test> proven red before green
 - [ ] docs updated in this PR for <the behaviour that changed>
 ```

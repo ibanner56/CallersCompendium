@@ -228,15 +228,16 @@ class _EventRuleOrderTileState extends State<_EventRuleOrderTile> {
     final l10n = AppLocalizations.of(context);
     return SettingsDropdownRow(
       tileKey: const ValueKey('experimental-event-rule-order'),
-      title: Text(l10n.eventRulesOrderTitle),
+      title: l10n.eventRulesOrderTitle,
       subtitle: Text(switch (_order) {
         EventRuleOrder.manual => l10n.eventRulesOrderManualSubtitle,
         EventRuleOrder.mostUsed => l10n.eventRulesOrderMostUsedSubtitle,
       }),
       isThreeLine: true,
-      dropdownBuilder: (expanded) => AppDropdownField<EventRuleOrder>(
+      dropdownBuilder: (expanded, label) => AppDropdownField<EventRuleOrder>(
         key: const ValueKey('experimental-event-rule-order-field'),
         compact: true,
+        semanticLabel: label,
         fillWidth: expanded,
         value: _order,
         onChanged: (order) => unawaited(_set(order)),
