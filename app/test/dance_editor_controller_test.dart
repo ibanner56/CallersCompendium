@@ -2455,7 +2455,7 @@ void main() {
 
     final [sequence, meanwhile] = controller.figureDrafts;
     expect(sequence.containerTitle, 'Open robins chain to neighbor');
-    expect(meanwhile.meanwhileSides!.first.containerTitle, 'larks first');
+    expect(meanwhile.meanwhileSides!.first.containerTitle, 'larks lead');
 
     final [top, nested] = figuresOf(controller.buildDance());
     expect(top.containerTitle, 'Open role2s chain to neighbor');
