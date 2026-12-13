@@ -229,18 +229,22 @@ decide what counts and override all four.
   title: `destination`, with `destinationOf` beside `placeOf` and
   `destinationText` beside `custom` (`container_destination.dart`), ECD's
   destination values without cast's `top` and `bottom`. Read it through
-  `containerDestinationOf`, which reads a value outside that list as none
-  and keeps it. Every render, `renderCanonical` included, adds ", " and the
+  `containerDestinationOf`, which reads a value outside that list as none;
+  it is kept, and the editor shows it as nothing chosen. Every render, `renderCanonical` included, adds ", " and the
   destination's words after the group's whole line (a title still opens
   it), so it is found by typing; a wording override
   replaces it with the rest of the display line. A child keeps its own
   destination. It is additive like the title: no container stored before
   has one, so no index row changes, and an older build keeps one without
-  showing it. Unlike the title, it counts in `figureCanonicalKey`, and a
-  top-level sequence with one stands whole in `figuresCanonicallyIdentical`
-  rather than as its steps (the implementer's call). Only the editor of an
-  English dance offers it, and only the ECD line reader writes one (the
-  maintainer's rulings of 13 December 2026); every renderer reads a stored
+  showing it. Unlike the title, it counts in `figureCanonicalKey`, keyed as a
+  movement's destination is (`statedContainerDestination`), and a top-level
+  sequence with one stands whole in `figuresCanonicallyIdentical` rather
+  than as its steps; a group-wide one is first compared on the group's last
+  step where that step's move takes it, as 0.11.2's line reader stored it
+  (the implementer's calls). Only the editor of an English dance offers it,
+  and only the ECD line reader writes one (the maintainer's rulings of 13
+  December 2026); the editor of any dance shows a stored one, so it can be
+  cleared; every renderer reads a stored
   one, whatever taxonomy it has, because the repository renders with
   `shippedTaxonomies.anyForm`. Structured filters do not see it: they read
   one row per leaf figure.

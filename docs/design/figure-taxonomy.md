@@ -3535,14 +3535,17 @@ bumps](#dance-links-and-taxonomy-bumps)).
     so no `MoveDef` changes and the version number stays 2. Display and
     canonical text add ", " and the destination's words after the group's
     whole line ("ones cast down while twos lead up, ending improper");
-    variation detection keys on it, and a top-level sequence with one stands
-    whole rather than as its steps. The ECD line reader gives a `meanwhile`
+    variation detection keys on it as on a movement's destination, and a
+    top-level sequence with one stands whole rather than as its steps,
+    except that a group-wide one is compared on the last step when that
+    step's move takes it, as 0.11.2's reader stored it. The ECD line reader gives a `meanwhile`
     or `sequence` the group-wide destination (`allImproper`, `allProper`, a
     set shape) its last step ends with. The maintainer's rulings
     (2026-12-13): only an English dance offers it (option A), the three
     params, the display, canonical text, a child keeping its own
     destination, and the line reader's rule for both containers. Keying it in
-    variation detection is the implementer's call. **Migration:** none. No
+    variation detection, and showing a stored one in the editor of any
+    dance so it can be cleared, are the implementer's calls. **Migration:** none. No
     container stored before has one, so no index row changes. **Older
     devices** keep a synced one in the container's params without showing or
     indexing it, as they keep a title; once updated, that dance's search text

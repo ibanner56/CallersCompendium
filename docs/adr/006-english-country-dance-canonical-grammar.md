@@ -34,12 +34,12 @@ bump was this ADR's call (§9.7). The changes still open are:
 - a `double` Mad Robin ([#2862](https://github.com/ibanner56/CallersCompendium/issues/2862));
 - head couples, whose shape is still to be ruled on ([#2864](https://github.com/ibanner56/CallersCompendium/issues/2864));
 - mirror figures on ECD's moves ([#2829](https://github.com/ibanner56/CallersCompendium/issues/2829));
-- the hey for five ([#2873](https://github.com/ibanner56/CallersCompendium/issues/2873));
-- a destination on the containers ([#2875](https://github.com/ibanner56/CallersCompendium/issues/2875)),
-  since implemented (see below).
+- the hey for five ([#2873](https://github.com/ibanner56/CallersCompendium/issues/2873)).
 
-The last two were asked for on the maintainer's decision sheet for the
-assessment, on 11 December 2026, as their issues record. §9.7's table lists
+The hey for five and a destination on the containers
+([#2875](https://github.com/ibanner56/CallersCompendium/issues/2875), since
+implemented; see below) were asked for on the maintainer's decision sheet for
+the assessment, on 11 December 2026, as their issues record. §9.7's table lists
 the containers' destination since it was implemented; it does not list the
 hey for five yet.
 
@@ -1746,8 +1746,10 @@ together in v2, in the next release, and are being worked on now. Spiral
 implemented first, at the maintainer's request of 12 December 2026, and opened
 that bump (v2); the rest join v2 while it is unreleased, as `crosses` and
 `casts` ([#2863](https://github.com/ibanner56/CallersCompendium/issues/2863))
-and the destinations
-([#2860](https://github.com/ibanner56/CallersCompendium/issues/2860)) have. The
+the destinations
+([#2860](https://github.com/ibanner56/CallersCompendium/issues/2860)) and the
+containers' destination
+([#2875](https://github.com/ibanner56/CallersCompendium/issues/2875)) have. The
 maintainer confirmed on 12 December that the assessment is done. The shapes in
 each issue are
 proposals; the rulings here are not.

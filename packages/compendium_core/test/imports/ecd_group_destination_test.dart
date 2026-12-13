@@ -100,4 +100,11 @@ void main() {
     expect(figure.move, ecdFigureEightMoveId);
     expect(figure.params['destination'], 'allImproper');
   });
+
+  test("a modifier keeps its core's destination on the core", () {
+    final figure = read('1s cast down, ending improper, bending the line');
+    expect(figure.isModifier, isTrue);
+    expect(figure.params.containsKey('destination'), isFalse);
+    expect(figure.subFigures.first.params['destination'], 'allImproper');
+  });
 }

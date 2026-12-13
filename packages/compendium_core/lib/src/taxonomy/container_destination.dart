@@ -19,7 +19,7 @@ import 'param_types.dart';
 /// whose codec and Device Sync carry a container's params through untouched.
 ///
 /// Only the editor and the ECD line reader write one, and only for an ECD
-/// dance. Every renderer reads a stored one, whatever taxonomy it was built
+/// dance (the editor shows a stored one in any dance, so it can be cleared). Every renderer reads a stored one, whatever taxonomy it was built
 /// with, because the repository, sync and export render with
 /// `shippedTaxonomies.anyForm`, whose form is contra's; gating the renderer
 /// on its taxonomy's form would leave the destination out of the search
@@ -58,10 +58,9 @@ const Set<String> groupWideDestinations = {
 /// The stated destination of [figure], a container, or null when it is not a
 /// container or states none. A value that is not one of [ecdDestinations]
 /// (from a newer build or a hand-edited file) reads as none: every renderer
-/// leaves it out and comparison ignores it, and a build that does not edit
-/// the group carries it through. The editor's picker offers only
-/// [ecdDestinations], so opening such a group there clears the value, as it
-/// does a movement's.
+/// leaves it out and comparison ignores it, and it is kept: a build that
+/// does not edit the group carries it through, and the editor shows it as
+/// nothing chosen until it is changed.
 String? containerDestinationOf(Figure figure) {
   if (!figure.isContainer) return null;
   final value = figure.params[containerDestinationParam];
