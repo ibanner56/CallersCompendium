@@ -1935,8 +1935,44 @@ class DanceEditorController extends ChangeNotifier {
   /// Assembles the [Dance] to persist from the current draft. For an existing
   /// dance this is `original.copyWith(...)`; for a new dance a fresh [Dance]
   /// with a generated id. Caller decides update-vs-create via [isExistingDance].
-  Dance buildDance() {
+  Dance buildDance() => _buildDance(forCheck: false);
+
+  /// The dance the choreography check (#1031) reads: what [buildDance] would
+  /// save now, built even where Save would refuse. A title not typed yet
+  /// stands in as a placeholder, which Rubric reads only to label its
+  /// diagnostics, and a phrase structure that does not parse yet is replaced
+  /// by the last one that did, as the warnings are. Null only when the
+  /// draft cannot be built at all.
+  Dance? danceToCheck() {
+    try {
+      return _buildDance(forCheck: true);
+    } on ArgumentError {
+      // diagnostics: silent — a value the form's own validators flag (such
+      // as a rating out of range) and Save refuses; the editor then shows no
+      // check rather than a result for a dance that cannot be stored.
+      return null;
+    } on FormatException {
+      // diagnostics: silent — as above, for text that does not parse.
+      return null;
+    }
+  }
+
+  Dance _buildDance({required bool forCheck}) {
     final now = DateTime.now().toUtc();
+    final typedTitle = titleController.text.trim();
+    final title = forCheck && typedTitle.isEmpty
+        ? 'Untitled' // i18n-ignore: never shown, Rubric's diagnostic label
+        : typedTitle;
+    var phraseStructure = _savedPhraseText;
+    if (forCheck) {
+      try {
+        PhraseStructure.parse(phraseStructure);
+      } on FormatException {
+        // diagnostics: silent — the field's validator shows it; the check
+        // reads the last structure that parsed, as the warnings do.
+        phraseStructure = _phraseStructure.raw;
+      }
+    }
     final formationDetail = formationDetailController.text.trim();
     final formation = Formation(
       _formationShape,
@@ -1965,7 +2001,7 @@ class DanceEditorController extends ChangeNotifier {
 
     if (_original case final original?) {
       return original.copyWith(
-        title: titleController.text.trim(),
+        title: title,
         alternateTitles: alternateTitles,
         authorIds: List.of(authorIds),
         interpreterIds: List.of(interpreterIds),
@@ -1990,7 +2026,7 @@ class DanceEditorController extends ChangeNotifier {
         form: _form,
         formation: formation,
         progression: _progression,
-        phraseStructure: _savedPhraseText,
+        phraseStructure: phraseStructure,
         hook: hookController.text.trim(),
         callingNotes: notesController.text.trim(),
         walkthrough: walkthroughController.text.trim(),
@@ -2016,7 +2052,7 @@ class DanceEditorController extends ChangeNotifier {
     }
     return Dance(
       id: uuidV4(),
-      title: titleController.text.trim(),
+      title: title,
       alternateTitles: alternateTitles,
       authorIds: List.of(authorIds),
       interpreterIds: List.of(interpreterIds),
@@ -2036,7 +2072,7 @@ class DanceEditorController extends ChangeNotifier {
       form: _form,
       formation: formation,
       progression: _progression,
-      phraseStructure: _savedPhraseText,
+      phraseStructure: phraseStructure,
       hook: hookController.text.trim(),
       callingNotes: notesController.text.trim(),
       walkthrough: walkthroughController.text.trim(),

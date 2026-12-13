@@ -295,8 +295,8 @@ class _RepertoireSection extends StatelessWidget {
 }
 
 /// The Check choreography section (#1031, ADR-008 §5.6): one switch, off by
-/// default. While it is on, a contra dance's details show what Rubric finds
-/// when it dances the figures.
+/// default. While it is on, a contra dance's details and the dance editor
+/// show what Rubric finds when it dances the figures.
 class CheckChoreographySection extends StatelessWidget {
   const CheckChoreographySection({super.key});
 
