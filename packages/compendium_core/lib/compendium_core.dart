@@ -278,6 +278,7 @@ export 'src/taxonomy/compound_definition.dart';
 export 'src/taxonomy/container_destination.dart';
 export 'src/taxonomy/contra_taxonomy.dart';
 export 'src/taxonomy/borrowed_twin_upgrade.dart';
+export 'src/taxonomy/figure_as_stored.dart';
 export 'src/taxonomy/figure_counterparts.dart';
 export 'src/taxonomy/form_figures.dart';
 export 'src/taxonomy/sequence_span.dart';

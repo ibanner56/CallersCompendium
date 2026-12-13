@@ -167,25 +167,33 @@ void main() {
     expect(dance.updatedAt.isBefore(peerEdit), isTrue);
   });
 
-  test('two devices that upgrade the same body write the same body under the '
-      'same stamp', () async {
-    final stored = <List<Object?>>[];
+  test('two devices on one build that upgrade the same body publish the same '
+      'record', () async {
+    // The whole wire record each device would publish (body, stamps and
+    // all), not only the figures and the stamp: two devices with the same
+    // twin tables must hold one version, or Device Sync meets an
+    // equal-stamp tie between them.
+    final published = <SyncMergeCandidate>[];
+    const address = (kind: SyncRecordKind.dance, recordId: 'e');
     for (var device = 0; device < 2; device++) {
       final db = openTestDatabase();
       addTearDown(db.close);
       final repos = reposFor(db);
       await repos.dances.writeFromSync(english('e', [circle]));
+      final before = (await CompendiumSyncStorage(
+        repos,
+      ).currentCandidates({address}))[address]!;
       await repos.dances.upgradeBorrowedTwinsInStore();
-      final row = await db
-          .customSelect(
-            'SELECT figures_json, updated_at FROM dances WHERE id = ?',
-            variables: [Variable<String>('e')],
-          )
-          .getSingle();
-      stored.add([row.data['figures_json'], row.data['updated_at']]);
+      final after = (await CompendiumSyncStorage(
+        repos,
+      ).currentCandidates({address}))[address]!;
+      // Control: the upgrade did change what the device publishes.
+      expect(after.wireHash, isNot(before.wireHash));
+      expect(after.updatedAt, upgradeStamp);
+      published.add(after);
     }
-    expect(stored[0], stored[1]);
-    expect(stored[0][1], upgradeStamp.millisecondsSinceEpoch ~/ 1000);
+    expect(published[0].wireHash, published[1].wireHash);
+    expect(published[0].blob.body, published[1].blob.body);
   });
 
   test('a dance that cannot be written is rolled back alone and reported; '

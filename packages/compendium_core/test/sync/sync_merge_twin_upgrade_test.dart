@@ -1,0 +1,175 @@
+import 'package:compendium_core/compendium_core.dart';
+import 'package:test/test.dart';
+
+/// Sync-spec §6.3 (amended 2026-12-13): an equal-`updatedAt` tie between
+/// dances that are one dance once each is stored as a save on this build
+/// stores it — a borrowed figure on one side, the twin it was upgraded to on
+/// the other (ADR-010 §4.6) — is settled without the user, the same way on
+/// every device; any other difference still goes to the user.
+///
+/// Other sessions edit the taxonomies and the twin tables, so the first test
+/// checks the twin these rely on (the positive control).
+void main() {
+  const engine = SyncMergeEngine();
+  final stamp = DateTime.utc(2026, 7, 15, 12);
+
+  final circle = Figure(
+    move: 'circle',
+    params: const {'direction': 'left', 'places': 3, 'beats': 8},
+    note: 'gently',
+  );
+  final star = Figure(
+    move: 'star',
+    params: const {'hand': 'right', 'places': 4, 'beats': 8},
+  );
+
+  test('controls: the twins these tests rely on', () {
+    expect(
+      shippedCounterparts.fullTwin(circle, DanceForm.ecd)?.move,
+      'ecd_circle',
+    );
+    expect(shippedCounterparts.fullTwin(star, DanceForm.ecd), isNotNull);
+  });
+
+  Figure twin(Figure figure) =>
+      shippedCounterparts.fullTwin(figure, DanceForm.ecd)!;
+
+  SyncMergeCandidate dance(
+    List<Figure> figures, {
+    String walkthrough = '',
+    String form = 'ecd',
+    String? peerId,
+  }) => SyncMergeCandidate(
+    blob: SyncRecordBlob(
+      kind: SyncRecordKind.dance,
+      id: 'd1',
+      updatedAt: stamp,
+      deletedAt: null,
+      existenceAt: stamp,
+      body: {
+        'id': 'd1',
+        'title': 'Hey Day',
+        'form': form,
+        'formation': {'shape': 'duple_minor'},
+        'progression': 'single',
+        'phraseStructure': '',
+        'figures': [for (final f in figures) figureToJson(f)],
+        'hook': '',
+        'callingNotes': '',
+        'walkthrough': walkthrough,
+        'authorIds': const <String>[],
+        'tagIds': const <String>[],
+        'createdAt': stamp.toIso8601String(),
+      },
+    ),
+    peerId: peerId,
+  );
+
+  const address = (kind: SyncRecordKind.dance, recordId: 'd1');
+
+  SyncMergeDecision decide(SyncMergeCandidate mine, SyncMergeCandidate theirs) {
+    final plan = engine.plan(
+      local: {address: mine},
+      baseline: const {},
+      peers: [
+        {address: SyncMergeCandidate(blob: theirs.blob, peerId: 'p')},
+      ],
+    );
+    return plan.decisions.single;
+  }
+
+  /// The wire hash each side keeps, deciding from each side.
+  List<String?> keptFromBothSides(
+    SyncMergeCandidate left,
+    SyncMergeCandidate right,
+  ) => [
+    decide(left, right).winner?.wireHash,
+    decide(right, left).winner?.wireHash,
+  ];
+
+  test('a borrowed figure against the twin it upgrades to is settled without '
+      'asking, keeping the upgraded body on both devices', () {
+    final borrowed = dance([star, circle]);
+    final upgraded = dance([star, twin(circle)]);
+    // Also mixed: each side upgraded a different figure, the other still
+    // borrowed; and the fully upgraded copy against both.
+    final full = dance([twin(star), twin(circle)]);
+
+    for (final (left, right, keep) in [
+      (borrowed, full, full),
+      (upgraded, full, full),
+    ]) {
+      expect(decide(left, right).action, isNot(SyncMergeAction.review));
+      expect(decide(right, left).action, isNot(SyncMergeAction.review));
+      expect(keptFromBothSides(left, right), [keep.wireHash, keep.wireHash]);
+    }
+    // This device holds the upgraded body: it stands, and is published.
+    expect(decide(full, borrowed).action, SyncMergeAction.upload);
+    // This device holds the borrowed one: it takes the upgraded body.
+    expect(decide(borrowed, full).action, SyncMergeAction.download);
+  });
+
+  test('copies upgraded differently, neither yet stored as this build stores '
+      'it, settle on one of them, the same on both devices', () {
+    // Each upgraded one figure: both are one dance once stored, and neither
+    // is stored that way yet. The pick is by content hash, so the same on
+    // every device; the upgrade after the pass then rewrites it.
+    final left = dance([twin(star), circle]);
+    final right = dance([star, twin(circle)]);
+    expect(decide(left, right).action, isNot(SyncMergeAction.review));
+    final kept = keptFromBothSides(left, right);
+    expect(kept[0], isNotNull);
+    expect(kept[0], kept[1]);
+    expect([left.wireHash, right.wireHash], contains(kept[0]));
+  });
+
+  test('a legacy move ID against the ID a save stores is settled', () {
+    final legacy = Figure(
+      move: 'pull_by_dancers',
+      params: const {'hand': 'right', 'beats': 2},
+    );
+    final asStored = figureMoveIdsAsStored(legacy, shippedTaxonomies.anyForm);
+    // Control: a save does store it under another ID.
+    expect(asStored.move, isNot(legacy.move));
+    // In a contra dance, where the figure is the dance's own: in an English
+    // one the twin upgrade would rewrite both.
+    final old = dance([legacy], form: 'contra');
+    final saved = dance([asStored], form: 'contra');
+    expect(keptFromBothSides(old, saved), [saved.wireHash, saved.wireHash]);
+  });
+
+  test('an upgrade alongside a difference in another field still asks', () {
+    final borrowed = dance([circle], walkthrough: 'mine');
+    final upgraded = dance([twin(circle)], walkthrough: 'theirs');
+    expect(decide(borrowed, upgraded).action, SyncMergeAction.review);
+    expect(decide(upgraded, borrowed).action, SyncMergeAction.review);
+  });
+
+  test('two borrowed copies that differ in another field still ask', () {
+    final left = dance([circle], walkthrough: 'mine');
+    final right = dance([circle], walkthrough: 'theirs');
+    expect(decide(left, right).action, SyncMergeAction.review);
+  });
+
+  test('a figure difference that is not the upgrade still asks', () {
+    // The twin, but at other beats: no save makes the two the same.
+    final other = twin(circle);
+    final longer = other.copyWith(params: {...other.params, 'beats': 16});
+    expect(
+      decide(dance([circle]), dance([longer])).action,
+      SyncMergeAction.review,
+    );
+    expect(
+      decide(dance([longer]), dance([circle])).action,
+      SyncMergeAction.review,
+    );
+  });
+
+  test('a contra dance holding the circle is not an English one holding its '
+      'twin', () {
+    expect(
+      decide(dance([circle], form: 'contra'), dance([twin(circle)])).action,
+      SyncMergeAction.review,
+    );
+  });
+}

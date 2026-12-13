@@ -30,10 +30,10 @@ import '../figure_reparse.dart';
 import '../../sync/sync_record_kind.dart';
 import '../../taxonomy/borrowed_twin_upgrade.dart';
 import '../../taxonomy/ecd_taxonomy.dart';
+import '../../taxonomy/figure_as_stored.dart';
 import '../../taxonomy/figure_counterparts.dart';
 import '../../taxonomy/form_figures.dart';
 import '../../taxonomy/sequence_span.dart';
-import '../../taxonomy/param_change_rules.dart';
 import '../../taxonomy/param_types.dart';
 import '../../taxonomy/taxonomy.dart';
 import '../calling_history_scope.dart';
@@ -308,33 +308,8 @@ class DanceRepository {
         : dance.copyWith(figures: figures);
   }
 
-  Figure _normaliseTaxonomyV34Figure(Figure figure) {
-    if (figure.isContainer) {
-      List<Figure>? subs;
-      final origSubs = figure.subFigures;
-      for (var i = 0; i < origSubs.length; i++) {
-        final sub = origSubs[i];
-        final result = _normaliseTaxonomyV34Figure(sub);
-        if (!identical(result, sub) && subs == null) {
-          subs = origSubs.sublist(0, i);
-        }
-        subs?.add(result);
-      }
-      if (subs == null) return figure;
-      return figure.copyWith(
-        params: {...figure.params, 'figures': List<Figure>.unmodifiable(subs)},
-      );
-    }
-    if (figure.move != 'mad_robin' ||
-        !figure.assumedSubject ||
-        figure.params.containsKey('who')) {
-      return figure;
-    }
-    return figure.copyWith(
-      params: {...figure.params, 'who': ParamVocab.unspecified},
-      assumedSubject: false,
-    );
-  }
+  Figure _normaliseTaxonomyV34Figure(Figure figure) =>
+      normaliseFigureTaxonomyV34(figure);
 
   Figure _normaliseTaxonomyV33Figure(Figure figure) {
     if (figure.isContainer) {
@@ -863,45 +838,10 @@ class DanceRepository {
     return figure.copyWith(params: {...figure.params, 'hand': hand});
   }
 
-  /// sub-figures. Returns the original [figure] unchanged if no sub-figures
-  /// need re-routing (avoids an allocation when nothing moves).
-  Figure _normaliseFigure(Figure figure) {
-    if (figure.isContainer) {
-      List<Figure>? subs;
-      final origSubs = figure.subFigures;
-      for (var i = 0; i < origSubs.length; i++) {
-        final sub = origSubs[i];
-        final resolved = _normaliseFigure(sub);
-        if (!identical(resolved, sub) && subs == null) {
-          subs = origSubs.sublist(0, i);
-        }
-        subs?.add(resolved);
-      }
-      if (subs == null) return figure;
-      // Use copyWith so schemaVersion, customOrigin, assumedSubject, and
-      // walkthroughOverride / wordingOverride survive — a bare Figure(...)
-      // resets them to defaults, which silently loses metadata during the
-      // one-time migration.
-      return figure.copyWith(
-        params: {...figure.params, 'figures': List<Figure>.unmodifiable(subs)},
-      );
-    }
-    final resolvedId = _taxonomy.resolvedMoveId(figure);
-    // Routed to another id, it keeps what each param it leaves out meant
-    // under the id it came with (a pass through's unstated `who` stays
-    // unstated as a pass by, taxonomy v40).
-    var routed = figure.params;
-    if (resolvedId != figure.move) {
-      routed = Map<String, Object?>.of(figure.params);
-      keepOmittedMeaning(_taxonomy, figure.move, resolvedId, routed);
-    }
-    // Under the id it is routed to, without the value an alias listed as a
-    // move pins (a long lines stores no `formation`, taxonomy v39).
-    final params = _taxonomy.withoutListedAliasPins(resolvedId, routed);
-    return resolvedId != figure.move || !identical(params, figure.params)
-        ? figure.copyWith(move: resolvedId, params: params)
-        : figure;
-  }
+  /// [normaliseFigureMoveId] with this repository's taxonomy: [figure] itself
+  /// when nothing is re-routed (avoids an allocation when nothing moves).
+  Figure _normaliseFigure(Figure figure) =>
+      normaliseFigureMoveId(figure, _taxonomy);
 
   /// Writes a new dance, or overwrites one wholesale.
   ///

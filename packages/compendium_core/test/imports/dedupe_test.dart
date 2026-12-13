@@ -173,6 +173,25 @@ void main() {
       expect(plan.merges.single.winner.blob.id, 'a-stored');
     });
 
+    test('matches a legacy move ID against the ID a save stores', () {
+      final legacy = Figure(
+        move: 'pull_by_dancers',
+        params: const {'hand': 'right', 'beats': 2},
+      );
+      final saved = figureMoveIdsAsStored(legacy, shippedTaxonomies.anyForm);
+      // Control: a save stores it under another ID, and no twin upgrade is
+      // involved in a contra dance.
+      expect(saved.move, isNot(legacy.move));
+      expect(
+        choreographyFingerprintForDance(
+          dance('b', legacy, form: DanceForm.contra),
+        ),
+        choreographyFingerprintForDance(
+          dance('a', saved, form: DanceForm.contra),
+        ),
+      );
+    });
+
     test('is still told apart where the upgrade would not apply', () {
       // In a contra dance the circle is the dance's own figure, not borrowed.
       final twin = shippedCounterparts.fullTwin(circle, DanceForm.ecd)!;
