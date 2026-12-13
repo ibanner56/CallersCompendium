@@ -23,7 +23,7 @@ import 'support/l10n_harness.dart';
 import 'support/screen_size.dart';
 import 'support/text_scale.dart';
 
-/// The live notifiers the Language & region controls read and mutate, seeded
+/// The live notifiers the General section's Language and Formats controls read and mutate, seeded
 /// (with validation) from persisted settings — mirroring how `main.dart` wires
 /// them so the section behaves in tests exactly as it does in the running app.
 typedef _RegionalNotifiers = ({
@@ -32,9 +32,9 @@ typedef _RegionalNotifiers = ({
   ValueNotifier<FirstDayOfWeekPref> firstDayOfWeek,
 });
 
-/// Pumps the [SettingsScreen] with the Language & region scopes wired (each
+/// Pumps the [SettingsScreen] with the Language and Formats scopes wired (each
 /// seeded from its persisted key, validated), the l10n delegates installed, and
-/// opens the Language & region section. Returns the live notifiers so tests can
+/// opens the General section, where those controls live. Returns the live notifiers so tests can
 /// assert that a control change flows through to app-wide state.
 Future<_RegionalNotifiers> _pumpRegional(
   WidgetTester tester,
@@ -106,7 +106,7 @@ Future<_RegionalNotifiers> _pumpRegional(
   );
   await tester.pumpAndSettle();
 
-  await tester.tap(find.byKey(const ValueKey('settings-nav-regional')));
+  await tester.tap(find.byKey(const ValueKey('settings-nav-general')));
   await tester.pumpAndSettle();
 
   return (
@@ -139,7 +139,7 @@ void main() {
     expect(find.text('Coming soon'), findsNothing);
   });
 
-  testWidgets('Language & region renders without overflow at 360x640 and 1.3x '
+  testWidgets('The Language and Formats groups render without overflow at 360x640 and 1.3x '
       'text', (tester) async {
     final repos = openTestRepositories();
     await _pumpRegional(

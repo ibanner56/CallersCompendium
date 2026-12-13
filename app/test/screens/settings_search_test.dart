@@ -130,7 +130,7 @@ void main() {
 
     testWidgets('the custom date pattern is offered only while Date format is '
         'Custom', (tester) async {
-      // Language & region builds the pattern field only for Custom.
+      // General builds the pattern field only for Custom.
       expect(
         await visibleUnder(
           tester,
@@ -138,7 +138,7 @@ void main() {
             DateFormatPref.custom,
             customPattern: 'yyyy-MM-dd',
           ),
-          'regional.customDatePattern',
+          'general.customDatePattern',
         ),
         isTrue,
       );
@@ -146,7 +146,7 @@ void main() {
         await visibleUnder(
           tester,
           DateFormatSetting.system,
-          'regional.customDatePattern',
+          'general.customDatePattern',
         ),
         isFalse,
       );

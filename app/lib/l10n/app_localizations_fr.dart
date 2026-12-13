@@ -1,5 +1,6 @@
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
+
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -636,8 +637,7 @@ class AppLocalizationsFr extends AppLocalizations {
           '$count danses utilisent votre figure et utiliseront $name à la place. La vôtre est retirée de votre glossaire.',
       one:
           '1 danse utilise votre figure et utilisera $name à la place. La vôtre est retirée de votre glossaire.',
-      zero:
-          'Aucune danse de votre collection n’utilise votre figure. Elle est retirée de votre glossaire.',
+      zero: 'Aucune danse de votre collection n’utilise votre figure. Elle est retirée de votre glossaire.',
     );
     return '$_temp0';
   }
@@ -1055,8 +1055,7 @@ class AppLocalizationsFr extends AppLocalizations {
       'download':
           'Interrompu pendant le téléchargement depuis vos autres appareils.',
       'upload': 'Interrompu pendant l’envoi des modifications de cet appareil.',
-      'publish':
-          'Interrompu pendant la publication des modifications de cet appareil.',
+      'publish': 'Interrompu pendant la publication des modifications de cet appareil.',
       'createStore': 'Interrompu pendant la création de l’espace.',
       'other': 'Interrompu en cours de route.',
     });
@@ -1891,9 +1890,6 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get commonSystemDefault => 'Défaut du système';
-
-  @override
-  String get settingsLanguageRegionTitle => 'Langue et région';
 
   @override
   String get settingsRegionalFormatsHeader => 'Formats';
@@ -9177,8 +9173,7 @@ class AppLocalizationsFr extends AppLocalizations {
       locale: localeName,
       other:
           'La ré-importation remplace les figures, la formation et la progression de $count danses existantes, et peut changer leur forme de danse. Leurs notes, tags et remarques restent.',
-      one:
-          'La ré-importation remplace les figures, la formation et la progression d’une danse existante, et peut changer sa forme de danse. Sa note, ses tags et ses notes restent.',
+      one: 'La ré-importation remplace les figures, la formation et la progression d’une danse existante, et peut changer sa forme de danse. Sa note, ses tags et ses notes restent.',
       zero:
           'La ré-importation remplace les figures, la formation et la progression de $count danses existantes, et peut changer leur forme de danse. Leurs notes, tags et remarques restent.',
     );
@@ -9206,8 +9201,7 @@ class AppLocalizationsFr extends AppLocalizations {
       locale: localeName,
       other:
           '$count d’entre elles changent de forme de danse et perdent leur référence Barnes, leur marque « Commence improper », leur tempo ou leurs temps par mesure, comme l’indiquent leurs lignes.',
-      one:
-          'L’une d’elles change de forme de danse et perd sa référence Barnes, sa marque « Commence improper », son tempo ou ses temps par mesure, comme l’indique sa ligne.',
+      one: 'L’une d’elles change de forme de danse et perd sa référence Barnes, sa marque « Commence improper », son tempo ou ses temps par mesure, comme l’indique sa ligne.',
       zero:
           '$count d’entre elles changent de forme de danse et perdent leur référence Barnes, leur marque « Commence improper », leur tempo ou leurs temps par mesure, comme l’indiquent leurs lignes.',
     );
@@ -13191,8 +13185,7 @@ class AppLocalizationsFr extends AppLocalizations {
       locale: localeName,
       other:
           'Vos $count abréviations pour celle-ci sont conservées, et les saisir donnera des lignes ordinaires.',
-      one:
-          'Votre abréviation pour celle-ci est conservée, et la saisir donnera une ligne ordinaire.',
+      one: 'Votre abréviation pour celle-ci est conservée, et la saisir donnera une ligne ordinaire.',
       zero:
           'Vos $count abréviations pour celle-ci sont conservées, et les saisir donnera des lignes ordinaires.',
     );
@@ -13206,10 +13199,8 @@ class AppLocalizationsFr extends AppLocalizations {
       locale: localeName,
       other:
           '$count danses l’utilisent. Elle est retirée de votre glossaire, et ces danses conservent leur formulation actuelle en texte simple.',
-      one:
-          '1 danse l’utilise. Elle est retirée de votre glossaire, et cette danse conserve sa formulation actuelle en texte simple.',
-      zero:
-          'Aucune danse de votre collection ne l’utilise. Elle est retirée de votre glossaire.',
+      one: '1 danse l’utilise. Elle est retirée de votre glossaire, et cette danse conserve sa formulation actuelle en texte simple.',
+      zero: 'Aucune danse de votre collection ne l’utilise. Elle est retirée de votre glossaire.',
     );
     return '$_temp0';
   }

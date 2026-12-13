@@ -1,5 +1,6 @@
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
+
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -1767,9 +1768,6 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get commonSystemDefault => 'システムのデフォルト';
-
-  @override
-  String get settingsLanguageRegionTitle => '言語と地域';
 
   @override
   String get settingsRegionalFormatsHeader => 'フォーマット';
