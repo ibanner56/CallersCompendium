@@ -3,7 +3,7 @@
   "user_visible": true,
   "app": {
     "added": [
-      "Settings has a search bar that finds a setting by name anywhere in Settings, and opens the section that holds it.",
+      "Settings has a search bar that finds a setting by name anywhere in Settings and takes you to it: its section opens, so does any closed group it sits in, and the setting scrolls into view.",
       "Ctrl-F (Cmd-F on a Mac) now puts the cursor in the search box of the tab you are on: the Collection's dance search, the Glossary's move search, or Settings' search. Programs and the Guide still open Quick search."
     ]
   }

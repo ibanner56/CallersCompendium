@@ -981,7 +981,7 @@ final List<SettingsSearchEntry> settingsSearchIndex = [
     SettingsSection.experimental,
     (l) => l.settingsExperimentalCheckChoreographyTitle,
     groups: ['check-choreography-section'],
-    keywords: ['choreography', 'rubric', 'progression', 'validate'],
+    keywords: ['choreography', 'progression', 'validate'],
   ),
   SettingsSearchEntry(
     'experimental.suggestions',

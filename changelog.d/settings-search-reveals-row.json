@@ -1,9 +1,0 @@
-{
-  "id": "settings-search-reveals-row",
-  "user_visible": true,
-  "app": {
-    "changed": [
-      "Choosing a Settings search result now takes you to the setting itself: any closed group it sits in opens, and the setting scrolls into view."
-    ]
-  }
-}
