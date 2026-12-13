@@ -72,4 +72,57 @@ void main() {
       }
     });
   });
+
+  group('upgradeBorrowedTwinsAfterSyncApply (ADR-010 §4.6)', () {
+    final circle = Figure(
+      move: 'circle',
+      params: const {'direction': 'left', 'beats': 8},
+    );
+    final created = DateTime.utc(2026, 1, 1);
+    final now = DateTime.utc(2026, 6, 1);
+
+    Future<void> writePeerDance() => repos.dances.writeFromSync(
+      Dance(
+        id: 'e',
+        title: 'English',
+        form: DanceForm.ecd,
+        figures: [circle],
+        createdAt: created,
+        updatedAt: created,
+      ),
+    );
+
+    Future<Dance> stored() async => (await repos.dances.getById('e'))!;
+
+    String move(Dance dance) =>
+        (dance.figuresSource as DecodedFigures).figures.single.move;
+
+    test('upgrades a dance a pass applied, as a stamped edit', () async {
+      // Control: the contra circle has a full twin in English dances.
+      expect(
+        shippedCounterparts.fullTwin(circle, DanceForm.ecd)?.move,
+        'ecd_circle',
+      );
+      await writePeerDance();
+      expect(move(await stored()), 'circle');
+
+      final changed = await upgradeBorrowedTwinsAfterSyncApply(repos, {
+        SyncRecordKind.dance,
+      }, clock: () => now);
+      expect(changed, 1);
+      expect(move(await stored()), 'ecd_circle');
+      expect((await stored()).updatedAt, now);
+    });
+
+    test('does nothing after a pass that applied no dance', () async {
+      await writePeerDance();
+      final changed = await upgradeBorrowedTwinsAfterSyncApply(repos, {
+        SyncRecordKind.tag,
+        SyncRecordKind.setting,
+      }, clock: () => now);
+      expect(changed, 0);
+      expect(move(await stored()), 'circle');
+      expect((await stored()).updatedAt, created);
+    });
+  });
 }

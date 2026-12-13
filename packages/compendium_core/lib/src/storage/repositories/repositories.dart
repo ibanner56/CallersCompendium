@@ -12,6 +12,7 @@ import '../../privacy/settings_registry.dart';
 import '../../serialization/figure_codec.dart';
 import '../../sync/sync_record_kind.dart';
 import '../../sync/sync_storage.dart' show CompendiumSyncStorage;
+import '../../taxonomy/borrowed_twin_upgrade.dart';
 import '../../taxonomy/taxonomy.dart';
 import '../../taxonomy/user_figure_switch.dart';
 import '../database.dart';
@@ -980,6 +981,7 @@ class CompendiumRepositories {
     ecdTurnSingleFacingNoteMigrationDoneKey: null,
     ecdSetBothSidesBackfillDoneKey: null,
     shareableTextNormalisationScopeKey: _normalisationScope,
+    borrowedTwinUpgradeFingerprintKey: jsonEncode(shippedTwinTablesFingerprint),
     normalisationDerivedIndexRepairDoneKey: null,
     customFieldIndexRepairDoneKey: null,
     customNumberIndexRepairDoneKey: null,
@@ -1180,6 +1182,9 @@ class CompendiumRepositories {
       // such an upgrade, unless a soft-deleted record still has a kept part
       // (not promoted; spec §6.7), which costs a snapshot each time.
       await CompendiumSyncStorage(this).promoteRetainedSyncFields();
+      // After the promotion, which must reach a record before anyone edits
+      // it, since this pass edits dances.
+      await _upgradeBorrowedTwinsIfNeeded();
     } catch (_) {
       // Don't cache a failed migration: clear the memo so a subsequent call
       // retries. The durable marker is still set (only deleted after a
@@ -1187,6 +1192,36 @@ class CompendiumRepositories {
       _migration = null;
       rethrow;
     }
+  }
+
+  /// Runs the pass over the collection that upgrades borrowed figures to the
+  /// twins that map them fully (ADR-010 §4.6, §9 step 5), when the twin
+  /// tables' fingerprint stored at [borrowedTwinUpgradeFingerprintKey] is not
+  /// this build's ([shippedTwinTablesFingerprint]), absent included: the
+  /// first build with the shared tables, and every build that adds or changes
+  /// a twin entry, passes over the collection once.
+  ///
+  /// Unlike the sweeps above, the pass is not a silent repair of this
+  /// database's bytes but an ordinary edit
+  /// ([DanceRepository.upgradeBorrowedTwinsInStore]): each dance it changes
+  /// is stamped and syncs, and its derived rows are rebuilt as it is written.
+  /// The marker is written only after the pass returns, so a pass that throws
+  /// leaves it as it was and runs again on the next open; one that ran but
+  /// changed nothing writes it too.
+  Future<void> _upgradeBorrowedTwinsIfNeeded() async {
+    final fingerprint = jsonEncode(shippedTwinTablesFingerprint);
+    final marker = await db
+        .customSelect(
+          'SELECT value_json FROM settings WHERE key = ? AND deleted_at IS NULL',
+          variables: [Variable.withString(borrowedTwinUpgradeFingerprintKey)],
+        )
+        .get();
+    if (marker.isNotEmpty &&
+        marker.single.read<String>('value_json') == fingerprint) {
+      return;
+    }
+    await dances.upgradeBorrowedTwinsInStore(now: DateTime.now().toUtc());
+    await _writeSweepMarker(borrowedTwinUpgradeFingerprintKey, fingerprint);
   }
 
   /// The fingerprint of the whole in-scope set a completed scan covered.

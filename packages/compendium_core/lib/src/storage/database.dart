@@ -444,6 +444,21 @@ const String rollAwayPreV41HalfSashayRepairDoneKey =
 const String callersBoxRollAwayStayPutRepairDoneKey =
     '__callersbox_roll_away_stay_put_repair_done__';
 
+/// Settings marker holding the fingerprint of the twin tables
+/// (`shippedTwinTablesFingerprint`) whose pass over the collection has run on
+/// this database (ADR-010 §4.6, §9 step 5).
+///
+/// When the stored fingerprint differs from this build's, absent included,
+/// `CompendiumRepositories.ensureMigrated` upgrades every live contra or
+/// English dance's borrowed figures that a twin maps fully
+/// (`DanceRepository.upgradeBorrowedTwins`). Unlike the sweeps above, each
+/// upgrade is an ordinary edit stamped with a new `updatedAt`, so it syncs.
+/// The marker is written only after the pass succeeds, so a pass that throws
+/// runs again on the next open. Its value is the fingerprint as a JSON
+/// string.
+const String borrowedTwinUpgradeFingerprintKey =
+    '__borrowed_twin_upgrade_fingerprint__';
+
 /// Settings marker containing the shareable-text normalization algorithm and
 /// exact scope that has been backfilled successfully.
 const String shareableTextNormalisationScopeKey =

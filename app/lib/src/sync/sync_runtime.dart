@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 import 'dart:math';
 
@@ -7,6 +8,7 @@ import 'package:flutter/foundation.dart' show visibleForTesting;
 import '../data/app_database.dart' show resolveDatabaseFile;
 import '../data/settings_keys.dart'
     show kSyncDeviceIdKey, kSyncEnabledKey, kSyncEndpointKey, kSyncIdKey;
+import '../diagnostics/error_log.dart' show logCaughtError;
 import 'sync_coordinator.dart';
 import 'sync_http_client.dart';
 import 'sync_isolate.dart';
@@ -86,9 +88,55 @@ final class ConfiguredSyncCoordinatorFactory {
         onAppliedKinds: (kinds) {
           onBeforeAppliedInvalidation?.call();
           markSyncAppliedTablesUpdated(repositories.db, kinds);
+          unawaited(upgradeBorrowedTwinsAfterSyncApply(repositories, kinds));
         },
       ).call,
     );
+  }
+}
+
+/// Upgrades, as an ordinary stamped edit, the borrowed figures a sync pass
+/// may have brought in that a twin in their dance's own form maps fully
+/// (ADR-010 §4.6, [DanceRepository.upgradeBorrowedTwinsInStore]), when the
+/// pass applied any dance ([kinds] holds [SyncRecordKind.dance]). Returns how
+/// many dances changed.
+///
+/// A sync write keeps the peer's exact bytes (`writeFromSync`, sync-spec
+/// §6.5), so the upgrade cannot happen inside the apply; it runs here, on the
+/// main connection, once the pass has ended. Each dance it changes is stamped
+/// with a new `updatedAt`, and its write reaches `SyncController` as a local
+/// edit, which schedules a pass (or marks a running one dirty) to upload it.
+/// A dance with nothing to upgrade is not written (I2).
+///
+/// *Agent's call* (ADR-010 §9 step 5): the dances examined are those the
+/// derived `dance_figures` rows show holding a move some twin table maps
+/// from, not the ids the pass applied. Only the applied kinds cross the
+/// isolate boundary ([IsolatedSyncPassOperation.onAppliedKinds]); carrying
+/// the applied ids across it too was rejected as a wider change to the
+/// worker's result message for a scan that is one indexed query and that
+/// decodes only the dances it can change. It also catches a dance a failed
+/// pass applied before it threw, which no id list would name.
+///
+/// A failure is logged and dropped: the figures stay as the peer sent them,
+/// which the editor still shows and checks, and the next pass that applies a
+/// dance, or the next save of the dance, upgrades them.
+Future<int> upgradeBorrowedTwinsAfterSyncApply(
+  CompendiumRepositories repositories,
+  Set<SyncRecordKind> kinds, {
+  DateTime Function()? clock,
+}) async {
+  if (!kinds.contains(SyncRecordKind.dance)) return 0;
+  try {
+    return await repositories.dances.upgradeBorrowedTwinsInStore(
+      now: (clock ?? DateTime.now)().toUtc(),
+    );
+  } on Object catch (error, stack) {
+    logCaughtError(
+      error,
+      stack,
+      source: 'sync_runtime.upgradeBorrowedTwinsAfterSyncApply',
+    );
+    return 0;
   }
 }
 

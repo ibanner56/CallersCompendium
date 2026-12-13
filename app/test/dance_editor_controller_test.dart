@@ -5441,9 +5441,16 @@ void main() {
         });
 
         // Squares have calls of their own (ADR-007 §5.1), so a contra move
-        // in a square dance is another form's, as it is in an ECD dance.
+        // in a square dance is another form's, as it is in an ECD dance. The
+        // dance is first saved as English, so the contra move is one no twin
+        // maps fully, which the save would upgrade (ADR-010 §4.6).
+        final contraMove = Figure(
+          move: 'mad_robin',
+          params: const {'beats': 8},
+        );
+        expect(shippedCounterparts.fullTwin(contraMove, DanceForm.ecd), isNull);
         final square = await openEcd(openTestRepositories(), [
-          Figure(move: 'swing', params: const {'beats': 8}),
+          contraMove,
           Figure(move: 'sq_swing', params: const {'beats': 8}),
         ]);
         addTearDown(square.dispose);
@@ -5517,42 +5524,70 @@ void main() {
         expect(counted(controller), isNull);
       });
 
-      test(
-        'a shadowed figure no twin maps is counted (case 3), and so, '
-        'until the silent upgrade lands, is one a twin maps (case 2)',
-        () async {
-          final madRobin = Figure(
-            move: 'mad_robin',
-            params: const {'beats': 8},
-          );
-          final circle = Figure(
-            move: 'circle',
-            params: const {'direction': 'left', 'beats': 8},
-          );
-          // Positive controls: the mad robin is shadowed (ECD's own) with no
-          // twin; the circle has ECD's circle as a twin that maps it fully.
-          expect(
-            shippedCounterparts.isShadowed('mad_robin', DanceForm.ecd),
-            isTrue,
-          );
-          expect(shippedCounterparts.fullTwin(madRobin, DanceForm.ecd), isNull);
-          expect(
-            shippedCounterparts.fullTwin(circle, DanceForm.ecd)?.move,
-            'ecd_circle',
-          );
+      test('a shadowed figure no twin maps is counted (case 3), but not one a '
+          'twin maps fully, which saving upgrades (case 2)', () async {
+        final madRobin = Figure(move: 'mad_robin', params: const {'beats': 8});
+        final circle = Figure(
+          move: 'circle',
+          params: const {'direction': 'left', 'beats': 8},
+        );
+        // Positive controls: the mad robin is shadowed (ECD's own) with no
+        // twin; the circle has ECD's circle as a twin that maps it fully.
+        expect(
+          shippedCounterparts.isShadowed('mad_robin', DanceForm.ecd),
+          isTrue,
+        );
+        expect(shippedCounterparts.fullTwin(madRobin, DanceForm.ecd), isNull);
+        expect(
+          shippedCounterparts.fullTwin(circle, DanceForm.ecd)?.move,
+          'ecd_circle',
+        );
 
-          final controller = await openEcd(openTestRepositories(), [
-            madRobin,
-            Figure(move: 'give_and_take', params: const {'beats': 8}),
-          ]);
-          addTearDown(controller.dispose);
-          expect(counted(controller), 1);
+        final controller = await openEcd(openTestRepositories(), [
+          madRobin,
+          Figure(move: 'give_and_take', params: const {'beats': 8}),
+        ]);
+        addTearDown(controller.dispose);
+        expect(counted(controller), 1);
 
-          final withTwin = await openEcd(openTestRepositories(), [circle]);
-          addTearDown(withTwin.dispose);
-          expect(counted(withTwin), 1);
-        },
-      );
+        // A save would upgrade the circle (ADR-010 §4.6), so the dance is
+        // written as a peer's would be, keeping its bytes, and the editor
+        // is shown to hold the contra circle.
+        Future<DanceEditorController> openSynced(List<Figure> figures) async {
+          final repos = openTestRepositories();
+          await repos.dances.writeFromSync(
+            Dance(
+              id: 'd1',
+              title: 'English',
+              form: DanceForm.ecd,
+              figures: figures,
+              createdAt: DateTime.utc(2026),
+              updatedAt: DateTime.utc(2026),
+            ),
+          );
+          final controller = DanceEditorController(
+            repositories: repos,
+            danceId: 'd1',
+            dialects: DialectsByForm.all(Dialect.larksRobins),
+            debounce: testDebounce,
+          );
+          await controller.load(
+            dance: await repos.dances.getById('d1'),
+            fieldDefs: const [],
+          );
+          return controller;
+        }
+
+        final withTwin = await openSynced([circle]);
+        addTearDown(withTwin.dispose);
+        expect(withTwin.builtFigures.single.move, 'circle');
+        expect(counted(withTwin), isNull);
+        // Beside a case 3 figure, only that one is counted.
+        final both = await openSynced([circle, madRobin]);
+        addTearDown(both.dispose);
+        expect(both.builtFigures.map((f) => f.move), ['circle', 'mad_robin']);
+        expect(counted(both), 1);
+      });
 
       test('square calls are counted, and named when most frequent '
           '(case 1)', () async {
