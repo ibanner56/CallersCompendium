@@ -535,7 +535,7 @@ fvm dart run packages/compendium_core/tool/generate_data_classification_doc.dart
 
 Declared as a `const String …Key` in `app/lib` or a `packages/*/lib` library; classified here so the catalogue has one source of truth. `settings.value_json` is `deviceLocal` at the column level so a blanket sync cannot happen by accident — these entries decide what actually travels.
 
-**155 settings keys**: 98 shareable, 15 device-local, 40 device-scoped, 1 protocol-identifier, 1 store-address. 5 personal data by category.
+**157 settings keys**: 98 shareable, 17 device-local, 40 device-scoped, 1 protocol-identifier, 1 store-address. 5 personal data by category.
 
 | Key | Category | Subject | Egress | Why |
 | --- | --- | --- | --- | --- |
@@ -632,6 +632,8 @@ Declared as a `const String …Key` in `app/lib` or a `packages/*/lib` library; 
 | `free_text_entry` | `dpv:NonPersonalData` | app user | shareable |  |
 | `history_order_ignore_undated` | `dpv:NonPersonalData` | app user | shareable |  |
 | `history_order_ignore_unperformed` | `dpv:NonPersonalData` | app user | shareable |  |
+| `horizontal_top_nav` | `dpv:NonPersonalData` | app user | **device-local** | Screen-bound: whether the main sections sit across the top or down the left is a choice about one window, and a narrow window on another device has no rail to move. It is never synced. deviceLocal rather than deviceScoped only because deviceScoped forbids every route, the user's own backup included, and a restore should give it back. The implementer's call, following the settings-sync-scope precedent for other screen-bound preferences (app_locale, perform_text_scale). |
+| `horizontal_top_nav_size` | `dpv:NonPersonalData` | app user | **device-local** | Screen-bound, like horizontal_top_nav, which it sizes: how large the top bar draws its tabs is tuned to one window on one display. It is never synced. deviceLocal rather than deviceScoped for the same reason: deviceScoped forbids even the user's own backup. The implementer's call, following horizontal_top_nav. |
 | `last_backup_at` | `dpv:NonPersonalData` | — | device-scoped | Belongs to this installation, not the user. Applying it on another device would be wrong rather than merely useless. |
 | `last_used_collection_sort` | `dpv:NonPersonalData` | app user | shareable |  |
 | `last_used_collection_sort_direction` | `dpv:NonPersonalData` | app user | shareable |  |

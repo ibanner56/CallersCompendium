@@ -1111,6 +1111,10 @@ List<Figure> _parseEcdSplit(
       if (figure == null) return null;
       figures.add(figure);
     }
+    // `right and left through; courtesy turn`: the clauses are rows danced
+    // one after another, so the through's own courtesy turn is not a row of
+    // its own either (#2966).
+    if (ecdCourtesyTurnRepeats(figures)) return null;
     return figures;
   }
 

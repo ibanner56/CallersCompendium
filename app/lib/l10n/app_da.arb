@@ -2544,6 +2544,34 @@
   "@themeEditorPairOutline": {
     "x-sourceSha256": "99b7bdbf2e12071cf313ae0bc216ed066e8d70a77db51c118ba1d01e9ab99060"
   },
+  "settingsAppearanceNavigationHeader": "Navigation",
+  "@settingsAppearanceNavigationHeader": {
+    "x-sourceSha256": "3db65f8c2a7d1861b4bca37da3adec5aa7905931eb6faddbc595a35f75e6ca40"
+  },
+  "settingsAppearanceHorizontalNavTitle": "Vandret navigationslinje",
+  "@settingsAppearanceHorizontalNavTitle": {
+    "x-sourceSha256": "0152b6391169d1020a62ca1f0de7a5f0c6cd476aa7e5f25fc9d58c6d538ea182"
+  },
+  "settingsAppearanceHorizontalNavSubtitle": "Placer hovedafsnittene i en linje øverst i vinduet i stedet for ned ad venstre side. Kun skrivebordsvinduer, der er brede nok til sidebjælken, påvirkes.",
+  "@settingsAppearanceHorizontalNavSubtitle": {
+    "x-sourceSha256": "d6c20de2104e470c4a20ce4086696a3674111a76111d67a51636b8da9ddb1100"
+  },
+  "settingsAppearanceTopNavSizeTitle": "Størrelse på navigationslinjen",
+  "@settingsAppearanceTopNavSizeTitle": {
+    "x-sourceSha256": "c051f6b7f408ae2d57ffb967289bf971d28686db48a02dc4264030e749e51151"
+  },
+  "settingsAppearanceTopNavSizeCompact": "Kompakt",
+  "@settingsAppearanceTopNavSizeCompact": {
+    "x-sourceSha256": "99452646e34b69704c9134a093d5ce5af823cc6d4ed3566fe8ad3ba1555057ae"
+  },
+  "settingsAppearanceTopNavSizeMedium": "Mellem",
+  "@settingsAppearanceTopNavSizeMedium": {
+    "x-sourceSha256": "8e588cd187741f1cd76f5fab77b7208782a8c21d764ce7d7a4cf3ac4e0968873"
+  },
+  "settingsAppearanceTopNavSizeFull": "Fuld størrelse",
+  "@settingsAppearanceTopNavSizeFull": {
+    "x-sourceSha256": "19aa89534124dd47a659ce092f32174c1458a510a8d451c13195c73fdbd91fc2"
+  },
   "settingsAppearanceEasterEggsHeader": "Påskeæg",
   "@settingsAppearanceEasterEggsHeader": {
     "x-sourceSha256": "1a420070d362964df352f37d1b6c07e5c3ceeb52372cc9e6848f1dd0741f0a59"
