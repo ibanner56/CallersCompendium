@@ -307,6 +307,29 @@ void main() {
       );
     });
 
+    test('hashes the upgrade\'s algorithm version, which is past the first '
+        "release's, so the pass reruns even where no table changed", () {
+      // One fixed table, so a change to the shipped tables cannot make this
+      // pass: its fingerprint with the algorithm at version 1 (computed at
+      // 59cdb7dd9 with `_upgradeAlgorithmVersion` set back to 1).
+      const fixed = [
+        FigureTwinTable(
+          from: DanceForm.contra,
+          to: DanceForm.ecd,
+          twins: {
+            'circle': FigureTwin('ecd_circle', {'beats'}),
+          },
+        ),
+      ];
+      expect(borrowedTwinUpgradeAlgorithmVersion, greaterThanOrEqualTo(2));
+      expect(
+        twinTablesFingerprint(fixed),
+        isNot(
+          '26c77bcd84182c17a297ecd75e60dd46e589f624760717b1a76a0353d64f4b48',
+        ),
+      );
+    });
+
     test('changes when a twin entry is added, removed or changed', () {
       final base = contraToEcdTwins;
       expect(base.twins['circle']?.id, 'ecd_circle');

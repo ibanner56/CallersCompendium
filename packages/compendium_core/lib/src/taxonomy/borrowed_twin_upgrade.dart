@@ -184,6 +184,11 @@ int? danceBeatsPerBarForTwins(Dance dance) => danceBeatsPerBar(
 /// holds its own form's figures and is not changed again.
 const int _upgradeAlgorithmVersion = 2;
 
+/// [_upgradeAlgorithmVersion], for a test that it has not gone back to a
+/// version an earlier build stored ([twinTablesFingerprint] hashes it).
+@visibleForTesting
+const int borrowedTwinUpgradeAlgorithmVersion = _upgradeAlgorithmVersion;
+
 /// A fingerprint of [tables]: the lowercase hex SHA-256 of a canonical JSON
 /// rendering of every table's forms, its sources, each source's twin and
 /// mapping (carried, stated, filled, declined and kept values) and the
