@@ -456,10 +456,7 @@ class FigureDraft {
   /// modifier's core (its first child), else the last child
   /// ([moveContainerDestinationOnto], #2875). Nothing moves when that child
   /// could not show it the same way.
-  void moveDestinationOntoChild(
-    List<FigureDraft> children,
-    Taxonomy taxonomy,
-  ) {
+  void moveDestinationOntoChild(List<FigureDraft> children, Taxonomy taxonomy) {
     if (children.isEmpty) return;
     final target = isModifierGroup && children.length > 1
         ? children.first
