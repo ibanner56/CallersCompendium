@@ -13,6 +13,7 @@ import '../../data/horizontal_top_nav_scope.dart';
 import '../../data/persisted_preference.dart';
 import '../../data/repositories_scope.dart';
 import '../../data/set_list_color_coding_scope.dart';
+import '../../data/top_nav_size_labels.dart';
 import '../../theme/app_spacing.dart';
 import '../../widgets/section_header.dart';
 import '../formation_colors_screen.dart';
@@ -97,14 +98,6 @@ class _AppearanceSectionState extends State<AppearanceSection> {
   }
 }
 
-/// The localized name of a horizontal navigation bar [size].
-String _topNavSizeLabel(AppLocalizations l10n, TopNavSize size) =>
-    switch (size) {
-      TopNavSize.compact => l10n.settingsAppearanceTopNavSizeCompact,
-      TopNavSize.medium => l10n.settingsAppearanceTopNavSizeMedium,
-      TopNavSize.full => l10n.settingsAppearanceTopNavSizeFull,
-    };
-
 /// The Appearance section: a row into the Theme screen, then the toggles.
 class _AppearanceView extends StatelessWidget {
   const _AppearanceView({
@@ -185,7 +178,7 @@ class _AppearanceView extends StatelessWidget {
                       ButtonSegment(
                         value: size,
                         label: Text(
-                          _topNavSizeLabel(l10n, size),
+                          topNavSizeLabel(l10n, size),
                           key: ValueKey('appearance-top-nav-size-${size.name}'),
                         ),
                       ),

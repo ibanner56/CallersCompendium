@@ -3,12 +3,17 @@
   "user_visible": true,
   "app": {
     "added": [
-      "On a computer, you can move the main sections from the left rail to a bar across the top of the window with Horizontal navigation bar in Settings ▸ Appearance, and choose how large it draws them with Navigation bar size. The rail stays the default."
+      "On a computer, you can move the main sections from the left rail to a bar across the top of the window with Horizontal navigation bar in Settings ▸ Appearance, and choose how large it draws them with Navigation bar size. The rail stays the default. Both settings sync to your other devices with Device Sync, so every computer you use has the same choice; a phone or tablet keeps its own navigation."
     ]
   },
   "core": {
     "added": [
-      "Classify the horizontal_top_nav and horizontal_top_nav_size settings keys (non-personal, app user, device-local) in the settings privacy registry."
+      "Classify the horizontal_top_nav and horizontal_top_nav_size settings keys as shareable preferences (`_preference`: non-personal, app user, shareable) in the settings privacy registry, so Device Sync carries them."
+    ]
+  },
+  "server": {
+    "changed": [
+      "**Deploy this server before any client that syncs the navigation bar settings.** The settings privacy registry the server is built with now classifies `horizontal_top_nav` and `horizontal_top_nav_size` as shareable, so the server admits them (the generated sync allow-list records this). A server built before this refuses them as non-shareable, which stops that device sharing until the server is updated. No wire version change."
     ]
   }
 }
