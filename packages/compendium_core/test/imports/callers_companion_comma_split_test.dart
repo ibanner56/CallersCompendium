@@ -33,6 +33,14 @@ void main() {
       expect(figures.map((f) => f.params['beats']), [4, 4]);
     });
 
+    test('a ring of three stays a balance, and the petronella has none '
+        "(#2809's follow-ups)", () async {
+      final figures = await _ccFigures('(8) Balance ring of three, petronella');
+      expect(figures.map((f) => f.move), ['balance', 'petronella']);
+      expect(figures.first.params['formationText'], 'ring of three');
+      expect(figures.last.params['balance'], isFalse);
+    });
+
     test('a line with no beats leaves them unset', () async {
       final figures = await _ccFigures('Slide Left, Circle Left 3/4');
       expect(figures.map((f) => f.move), ['slide_along_set', 'circle']);

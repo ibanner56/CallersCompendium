@@ -278,9 +278,10 @@ class Taxonomy {
 
   /// Removes the params a figure keeps only while they are stated, from
   /// [params] in place: a fraction's `amount` (#2120) unless an `other`
-  /// fraction states it, a figure 8's `double` unless it is true, a Rory
-  /// O'More's `twoPlaces` (v40) unless it names dancers, a star promenade's
-  /// `center` and `centerHand` (v41) unless they are stated, a roll away's
+  /// fraction states it, a figure 8's or an ECD Mad Robin's `double` unless
+  /// it is true, a Rory O'More's `twoPlaces` (v40) unless it names dancers,
+  /// a star promenade's `center` and `centerHand` (v41) unless they are
+  /// stated, a roll away's
   /// `where` (v41) unless it is stated (the figure codec writes it back on a
   /// roll away whose guiding dancer stays put, #2736), an ECD figure
   /// eight's `crosses` and `casts` (ECD v2) unless they name dancers on a
@@ -367,15 +368,15 @@ class Taxonomy {
 
   /// Whether a figure of [moveId] never stores [param] as [value], whatever
   /// else it states: the rules of [dropUnstatedParams] that read only the
-  /// param's own value. A figure 8's `double` is stored only while true, a
-  /// Rory O'More's `twoPlaces`, a star promenade's `center` and `centerHand`
-  /// and a roll away's `where` only while stated, a contra corners'
-  /// `fraction` (v41) only while half, and a petronella's `twoPerson`, `who`,
-  /// `places` and `direction` (v41) only while they are not true, everyone,
-  /// 1 and right. Search judges a
-  /// value by this (the Advanced panel offers none it is true of, and the
-  /// saved-search resolver reports one), because a leaf for such a value
-  /// could match no stored figure.
+  /// param's own value. A figure 8's or an ECD Mad Robin's `double` is
+  /// stored only while true, a Rory O'More's `twoPlaces`, a star promenade's
+  /// `center` and `centerHand` and a roll away's `where` only while stated,
+  /// a contra corners' `fraction` (v41) only while half, and a petronella's
+  /// `twoPerson`, `who`, `places` and `direction` (v41) only while they are
+  /// not true, everyone, 1 and right. Search judges a value by this (the
+  /// Advanced panel offers none it is true of, and the saved-search
+  /// resolver reports one), because a leaf for such a value could match no
+  /// stored figure.
   ///
   /// The rules that read a sibling are left out on purpose: an amount kept
   /// only beside an `other` fraction, an ECD destination's `destinationOf` or
@@ -396,7 +397,8 @@ class Taxonomy {
       param == 'endFacing' && value == ParamVocab.unspecified
       ? _isEcdEndFacingV2Move(moveId)
       : switch ((moveId, param)) {
-          ('figure_8', figure8DoubleParam) => value != true,
+          ('figure_8', figure8DoubleParam) ||
+          ('ecd_mad_robin', ecdMadRobinDoubleParam) => value != true,
           ('rory_o_more', roryTwoPlacesParam) ||
           ('roll_away', 'where') ||
           ('star_promenade', 'center') ||

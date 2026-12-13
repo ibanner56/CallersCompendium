@@ -28,6 +28,12 @@ Future<Figure> _one(String line) async {
   return figures.single;
 }
 
+Future<Figure> _one2(List<String> lines) async {
+  final figures = await _figuresFor(lines);
+  expect(figures, hasLength(1), reason: lines.join(' / '));
+  return figures.single;
+}
+
 void main() {
   group('a named shape', () {
     for (final (line, formation) in const [
@@ -103,11 +109,6 @@ void main() {
       expect(f.isCustom, isTrue);
     });
 
-    test('a subject with a bare shape stays custom', () async {
-      final f = await _one('(4) Partner balance diamond');
-      expect(f.isCustom, isTrue);
-    });
-
     test('intersecting waves stay custom, by ruling', () async {
       final f = await _one('(4) Balance intersecting waves of four');
       expect(f.isCustom, isTrue);
@@ -145,6 +146,259 @@ void main() {
       expect(figures.first.move, 'balance');
       expect(figures.first.params['formation'], 'star');
       expect(figures, hasLength(2));
+      expect(figures.last.params['balance'], isFalse);
+    });
+  });
+  // The maintainer's rulings on #2809's follow-ups (2026-12-12). Wordings
+  // are not the corpus's unless said.
+  group('a subset in a shape keeps the shape as the note', () {
+    for (final (line, who, note) in const [
+      ('(4) Partner balance diamond', 'partners', 'diamond'),
+      ('(4) Partner balance ring', 'partners', 'ring'),
+      ('(4) Partner balance long lines', 'partners', 'long lines'),
+      (
+        '(4) Partner balance diamond (facing in)',
+        'partners',
+        'diamond; facing in',
+      ),
+    ]) {
+      test(line, () async {
+        final f = await _one(line);
+        expect(f.isCustom, isFalse);
+        expect(f.move, 'balance');
+        expect(f.params['who'], who);
+        expect(f.params.containsKey('formation'), isFalse);
+        expect(f.note, note);
+      });
+    }
+
+    test('with the hand a star states', () async {
+      final f = await _one('(4) Neighbor balance star (RH)');
+      expect(f.move, 'balance');
+      expect(f.params['who'], 'neighbors');
+      expect(f.params['hand'], 'right');
+      expect(f.note, 'star');
+    });
+
+    test('and never folds into the next figure', () async {
+      final figures = await _figuresFor([
+        '(4) Partner balance diamond',
+        '(12) Partner swing',
+      ]);
+      expect(figures.map((f) => f.move), ['balance', 'swing']);
+      expect(figures.first.note, 'diamond');
+    });
+  });
+
+  group('typed with a subject, a shape that names a move', () {
+    // `star` and `long lines` name moves, which typed entry and Re-check
+    // otherwise take as words left unread.
+    for (final (text, note) in const [
+      ('partners balance star', 'star'),
+      ('partners balance facing star', 'facing star'),
+      ('partners balance long lines', 'long lines'),
+    ]) {
+      test(text, () {
+        final f = parseFreeTextFigureEntry(text).single;
+        expect(f.move, 'balance');
+        expect(f.params['who'], 'partners');
+        expect(f.note, note);
+      });
+    }
+  });
+
+  group('a ring of three', () {
+    test('is a balance in that shape', () async {
+      final f = await _one('(4) Balance ring of three');
+      expect(f.move, 'balance');
+      expect(f.params['formation'], 'custom');
+      expect(f.params['formationText'], 'ring of three');
+    });
+
+    test('with its bracketed group as the note (corpus wording)', () async {
+      final f = await _one('(4) [Ones+W2] balance ring of three');
+      expect(f.move, 'balance');
+      expect(f.params['formationText'], 'ring of three');
+      expect(f.note, 'Ones+W2');
+    });
+
+    test('never folds into the petronella after it', () async {
+      final figures = await _figuresFor([
+        '(4) Balance ring of three',
+        '(4) Petronella turn',
+      ]);
+      expect(figures, hasLength(2));
+      expect(figures.first.params['formationText'], 'ring of three');
+      expect(figures.last.move, 'petronella');
+      expect(figures.last.params['balance'], isFalse);
+      expect(figures.last.beats, 4);
+    });
+  });
+
+  group('lines already read before the follow-ups', () {
+    // Pinned so a later change cannot lose them: items 2 and 3 of the
+    // follow-ups were found already read.
+    test('a bracketed group before a ring balance', () async {
+      final f = await _one('(4) [Groups of four] balance ring');
+      expect(f.move, 'balance_the_ring');
+      expect(f.note, 'Groups of four');
+    });
+
+    test('In long lines, balance', () async {
+      final f = await _one('(4) In long lines, balance');
+      expect(f.move, 'balance');
+      expect(f.params['who'], 'everyone');
+      expect(f.params['formation'], 'longLines');
+    });
+  });
+
+  group('Balance the star', () {
+    test('reads as Balance star', () async {
+      final f = await _one('(4) Balance the star');
+      expect(f.move, 'balance');
+      expect(f.params['formation'], 'star');
+    });
+
+    test('with its hand', () async {
+      final f = await _one('(4) Balance the star (RH)');
+      expect(f.params['formation'], 'star');
+      expect(f.params['hand'], 'right');
+    });
+  });
+
+  // Since #2924 (contra v41) the line grammar writes a petronella's
+  // `balance` both ways: `true` when its line states one, `false` when it
+  // states none, 8 beats included (the maintainer's request on #2924: a
+  // petronella whose source states no balance shows none).
+  group('a petronella after a balance in a shape', () {
+    test('keeps the balance its own line states', () async {
+      final figures = await _figuresFor([
+        '(4) Balance diamond',
+        '(4) Balance and petronella',
+      ]);
+      expect(figures, hasLength(2));
+      expect(figures.last.move, 'petronella');
+      expect(figures.last.params['balance'], isTrue);
+    });
+
+    test('keeps the balance its 8 beats imply', () async {
+      final figures = await _figuresFor([
+        '(4) Balance star (RH)',
+        '(8) Petronella turn',
+      ]);
+      expect(figures, hasLength(2));
+      expect(figures.last.params['balance'], isFalse);
+    });
+  });
+
+  group('a petronella the rule leaves alone', () {
+    test("after a subset's balance, which is not the ring's", () async {
+      final figures = await _figuresFor([
+        '(4) Partner balance diamond',
+        '(4) Petronella turn',
+      ]);
+      expect(figures, hasLength(2));
+      expect(figures.last.params['balance'], isFalse);
+    });
+
+    test('in a named compound, which stays whole', () async {
+      final figures = await _figuresFor([
+        '(8) Mix:',
+        '  (4) Balance star (RH)',
+        '  (4) Petronella turn',
+      ]);
+      expect(figures.single.move, 'sequence');
+      expect(figures.single.subFigures.last.params['balance'], isFalse);
+    });
+
+    test('that a later line folds into, which keeps that fold', () async {
+      final figures = await _figuresFor([
+        '(4) Balance star (RH)',
+        '(4) Petronella',
+        '(0) Form facing star',
+      ]);
+      expect(figures, hasLength(2));
+      expect(figures.last.note, 'form facing star');
+      // Taken in by that fold, it is no longer the line's own petronella, so
+      // the rule leaves its balance as it was (the agent's call).
+      expect(figures.last.params['balance'], isFalse);
+    });
+  });
+
+  group('a petronella the rule leaves alone, continued', () {
+    test("after a subset's balance in the app's own wording", () async {
+      final figures = await _figuresFor([
+        '(4) Partner balance in a diamond',
+        '(4) Petronella turn',
+      ]);
+      expect(figures.first.params['formation'], 'diamond');
+      expect(figures.last.params['balance'], isFalse);
+    });
+
+    test('on an either-or line', () async {
+      final figures = await _figuresFor([
+        '(4) Balance ring of three',
+        '(4) Petronella turn // swing',
+      ]);
+      expect(figures.last.move, 'petronella');
+      expect(figures.last.params['balance'], isFalse);
+    });
+
+    test('after an either-or line', () async {
+      final figures = await _figuresFor([
+        '(4) Balance star (RH) // balance diamond',
+        '(4) Petronella turn',
+      ]);
+      expect(figures.last.move, 'petronella');
+      expect(figures.last.params['balance'], isFalse);
+    });
+  });
+
+  group('a bracketed group beside codes', () {
+    test('leads the note', () async {
+      final f = await _one('(4) [Ones+W2] balance ring of three (PR)');
+      expect(f.params['formationText'], 'ring of three');
+      expect(f.note, 'Ones+W2; PR');
+    });
+
+    test('only a group before the balance', () async {
+      final f = await _one('(4) Balance wave of six (PR) [with N2]');
+      expect(f.note, 'PR');
+    });
+
+    test('but not a role-set descriptor, left out as on other moves', () async {
+      final f = await _one(
+        '(4) [Heads (ones+fours)] balance ring of three (PR)',
+      );
+      expect(f.params['formationText'], 'ring of three');
+      expect(f.note, 'PR');
+    });
+  });
+
+  group('a shape in brackets is no subset shape', () {
+    test('a bare balance still folds into the petronella', () async {
+      final f = await _one2(['(4) Balance (ring)', '(4) Petronella turn']);
+      expect(f.move, 'petronella');
+      expect(f.params['balance'], isTrue);
+    });
+
+    test('typed, it leaves the subject as it read', () {
+      final f = parseFreeTextFigureEntry('balance (star)').single;
+      expect(f.move, 'balance');
+      expect(f.params['who'], 'everyone');
+    });
+  });
+
+  group('a balance in a shape while another figure', () {
+    test('is a meanwhile', () async {
+      final f = await _one('(8) Balance the star while neighbors swing');
+      expect(f.move, 'meanwhile');
+      final balance = f.subFigures.first;
+      expect(balance.move, 'balance');
+      expect(balance.params['who'], 'everyone');
+      expect(balance.params['formation'], 'star');
+      expect(balance.assumedSubject, isFalse);
+      expect(f.subFigures.last.move, 'swing');
     });
   });
 }

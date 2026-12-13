@@ -62,13 +62,16 @@ class Constant:
 # extends the vNext policy, which is the maintainer's call, not a tooling one
 # (ecdTaxonomyVersion was added on the maintainer's go-ahead, #2254;
 # squareTaxonomyVersion on the maintainer's approval of pre-release audit
-# finding H-06). The same five are the ledgers check_version_history.py gates.
+# finding H-06; danceLinkVersion on the maintainer's go-ahead of 2026-12-12,
+# recorded in #2912). The same six are the ledgers
+# check_version_history.py gates.
 CONSTANTS = (
     Constant("kCompendiumSchemaVersion", f"{CORE_LIB}/storage/database.dart"),
     Constant("contraTaxonomyVersion", f"{CORE_LIB}/taxonomy/contra_taxonomy.dart"),
     Constant("syncWireVersion", f"{CORE_LIB}/sync/sync_codec.dart"),
     Constant("ecdTaxonomyVersion", f"{CORE_LIB}/taxonomy/ecd_taxonomy.dart"),
     Constant("squareTaxonomyVersion", f"{CORE_LIB}/taxonomy/square_taxonomy.dart"),
+    Constant("danceLinkVersion", "app/lib/src/export/dance_code.dart"),
 )
 
 OK, FAIL, UNANSWERABLE = 0, 1, 2

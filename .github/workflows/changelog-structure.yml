@@ -80,8 +80,9 @@ jobs:
         run: python3 tools/ci/check_changelog_structure.py
       # The tag-time notes gate, run before the tag. release.yml's meta job runs
       # check_changelog_promoted.py only once the tag exists, so a release whose
-      # notes lack a schema or taxonomy range, or a one-time repair's note,
-      # failed after the tag was pushed (pre-release audit finding H-01). With
+      # notes lack a schema, taxonomy or dance link range, or a one-time
+      # repair's note, failed after the tag was pushed (pre-release audit
+      # finding H-01). With
       # --release-prep it judges the tree when changelog.d holds no pending
       # fragment or app/pubspec.yaml's version differs from the newest merged v*
       # tag's (the states a release-preparation PR leaves, and in the second a
