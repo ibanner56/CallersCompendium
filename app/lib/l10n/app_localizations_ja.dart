@@ -3355,6 +3355,28 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
+  String get settingsFigureCountFormatHeader => 'フィギュアの長さ';
+
+  @override
+  String get settingsFigureCountFormatDescription =>
+      'ダンス表示、フィギュアエディター、Perform モードで、各フィギュアの前に長さをどう書くかを選びます。スクリーンリーダー、エクスポート、印刷では引き続き言葉で長さを伝えます。';
+
+  @override
+  String get settingsFigureCountFormatBeats => '拍：8拍';
+
+  @override
+  String get settingsFigureCountFormatNumber => '数字：8';
+
+  @override
+  String get settingsFigureCountFormatParenthesized => '括弧付き：(8)';
+
+  @override
+  String get settingsFigureCountFormatBars => '小節：4小節';
+
+  @override
+  String get settingsFigureCountFormatBarRange => '小節番号：5–8';
+
+  @override
   String get settingsGeneralCapitalizeFiguresTitle => 'フィギュアを大文字で始める';
 
   @override
@@ -5093,6 +5115,26 @@ class AppLocalizationsJa extends AppLocalizations {
       other: '$bars小節',
     );
     return '$_temp0';
+  }
+
+  @override
+  String danceFigureCountParenthesized(int beats) {
+    return '($beats)';
+  }
+
+  @override
+  String danceFigureBarRange(int first, int last) {
+    return '$first–$last';
+  }
+
+  @override
+  String danceFigureBarRangeSemantic(int first, int last) {
+    return '$first小節目から$last小節目';
+  }
+
+  @override
+  String danceFigureBarSemantic(int bar) {
+    return '$bar小節目';
   }
 
   @override

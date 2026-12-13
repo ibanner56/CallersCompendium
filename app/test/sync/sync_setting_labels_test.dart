@@ -196,6 +196,31 @@ void main() {
       expect(syncSettingValueText(l10n, 'mostUsed', key: 'theme'), 'mostUsed');
     });
 
+    test('names each form\'s figure count format and its choices, not '
+        'the stored tokens (#2231)', () {
+      expect(
+        syncSettingLabel(l10n, 'figure_count_format_square'),
+        contains(l10n.commonDanceFormSquare),
+      );
+      expect(
+        syncSettingValueText(
+          l10n,
+          'parenthesized',
+          key: 'figure_count_format_contra',
+        ),
+        l10n.settingsFigureCountFormatParenthesized,
+      );
+      expect(
+        syncSettingValueText(l10n, 'bar_range', key: 'figure_count_format_ecd'),
+        l10n.settingsFigureCountFormatBarRange,
+      );
+      // A token this build does not know is shown as it is.
+      expect(
+        syncSettingValueText(l10n, 'roman', key: 'figure_count_format_ecd'),
+        'roman',
+      );
+    });
+
     test('a saved search\'s setting is labelled as one', () {
       expect(
         syncSettingLabel(l10n, 'saved_search:abc'),

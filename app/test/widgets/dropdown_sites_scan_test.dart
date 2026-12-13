@@ -105,6 +105,10 @@ const _sites = <String, List<(String, String)>>{
     ("const ValueKey('calendar-settings-window-field')", 'false'),
     ("const ValueKey('calendar-settings-startup-mode-field')", 'false'),
   ],
+  'lib/src/screens/settings/collection_section.dart': [
+    // Three formats a form.
+    (r"ValueKey('$id-field')", 'false'),
+  ],
   'lib/src/screens/settings/experimental_section.dart': [
     ("const ValueKey('experimental-event-rule-order-field')", 'false'),
   ],

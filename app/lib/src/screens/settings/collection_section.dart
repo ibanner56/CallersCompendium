@@ -6,22 +6,29 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../l10n/app_localizations.dart';
 import '../../data/capitalize_figures_scope.dart';
+import '../../data/figure_count_format.dart';
+import '../../data/figure_count_format_labels.dart';
 import '../../data/persisted_preference.dart';
 import '../../data/repositories_scope.dart';
 import '../../data/sort_ignore_articles_scope.dart';
 import '../../diagnostics/error_log.dart';
+import '../../theme/app_spacing.dart';
 import '../../theme/keyboard_dismiss.dart';
+import '../../widgets/app_dropdown_field.dart';
 import '../../widgets/load_error_view.dart';
 import '../../widgets/saved_search_actions.dart';
 import '../../widgets/section_header.dart';
+import '../../widgets/settings_dropdown_row.dart';
 import '../reference_manager_screen.dart';
 import '../tag_manager_screen.dart';
 import 'settings_keys.dart';
 
 /// The Collection settings section: the **Dances** group (moved here from
 /// General: how titles sort, how figures are written, and the managers for
-/// tags, authors and sources), then the user's **Saved searches** (#2325),
-/// each of which can be renamed or deleted (with Undo) here.
+/// tags, authors and sources), then **Figure counts**, how each dance form
+/// writes a figure's count before it (#2231), then the user's **Saved
+/// searches** (#2325), each of which can be renamed or deleted (with Undo)
+/// here.
 ///
 /// A saved search is saved, loaded and updated from the Collection itself (its
 /// ⋮ menu and its search field); this list is where every one of them,
@@ -101,6 +108,48 @@ class _CollectionSectionState extends State<CollectionSection> {
     CapitalizeFiguresScope.notifierOf(context).value = value;
     final repos = RepositoriesScope.of(context);
     await persistSetting(repos.settings, kCapitalizeFiguresKey, value);
+  }
+
+  Future<void> _onFigureCountFormatChanged(
+    DanceForm form,
+    FigureCountFormat format,
+  ) async {
+    FigureCountFormatScope.notifierOf(context, form).value = format;
+    final repos = RepositoriesScope.of(context);
+    final figureCountKey = figureCountFormatKey(form);
+    await persistSetting(repos.settings, figureCountKey, format.wireName);
+  }
+
+  /// One form's figure count format: a dropdown of the formats the form
+  /// offers ([figureCountFormatsFor]), each named with an example.
+  Widget _figureCountRow(BuildContext context, DanceForm form) {
+    final l10n = AppLocalizations.of(context);
+    final id = 'collection-figure-count-${form.name}';
+    return SettingsDropdownRow(
+      tileKey: ValueKey(id),
+      title: switch (form) {
+        DanceForm.contra => l10n.commonDanceFormContra,
+        DanceForm.square => l10n.commonDanceFormSquare,
+        DanceForm.ecd => l10n.commonDanceFormEcd,
+      },
+      dropdownBuilder: (expanded, label) => AppDropdownField<FigureCountFormat>(
+        key: ValueKey('$id-field'),
+        compact: true,
+        semanticLabel: label,
+        fillWidth: expanded,
+        value: FigureCountFormatScope.of(context, form),
+        onChanged: (format) =>
+            unawaited(_onFigureCountFormatChanged(form, format)),
+        entries: [
+          for (final format in figureCountFormatsFor(form))
+            AppDropdownEntry(
+              value: format,
+              key: ValueKey('$id-${format.wireName}'),
+              label: figureCountFormatLabel(l10n, format),
+            ),
+        ],
+      ),
+    );
   }
 
   /// Rename and delete need no panel, clock or dialect: they never read or
@@ -195,6 +244,17 @@ class _CollectionSectionState extends State<CollectionSection> {
             ),
           ),
         ),
+        SectionHeader(title: l10n.settingsFigureCountFormatHeader),
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
+          child: Text(
+            l10n.settingsFigureCountFormatDescription,
+            style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+              color: Theme.of(context).colorScheme.onSurfaceVariant,
+            ),
+          ),
+        ),
+        for (final form in DanceForm.values) _figureCountRow(context, form),
         SectionHeader(title: l10n.settingsSavedSearchesHeader),
         if (_readFailed)
           LoadErrorView(

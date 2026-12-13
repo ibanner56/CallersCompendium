@@ -51,8 +51,10 @@ const String ecdTowardPartner = 'towardPartner';
 /// See [ecdTowardPartner].
 const String ecdAwayFromPartner = 'awayFromPartner';
 
-/// The ECD moves that take a mirror (ECD taxonomy v2, #2829; the maintainer,
-/// 12 December 2026), each with the param whose value may be [mirrorSide].
+/// The ECD moves that take a mirror (ECD taxonomy v2, #2829), each with the
+/// param whose value may be [mirrorSide]. The maintainer ruled shoulder
+/// round's shape on 12 December 2026, and on 13 December that siding, back
+/// to back, hand turns and arm turns carry one too (a set does not).
 /// Kept apart from [mirrorSideParams] because none has a
 /// [mirrorCenterParam]: English mirror figures rarely have one pair
 /// splitting the other, so every center rule ([isMirrored],
@@ -60,6 +62,10 @@ const String ecdAwayFromPartner = 'awayFromPartner';
 /// them alone.
 const Map<String, String> ecdMirrorSideParams = {
   'ecd_shoulder_round': 'shoulder',
+  'ecd_siding': 'shoulder',
+  'ecd_back_to_back': 'shoulder',
+  'ecd_hand_turn': 'hand',
+  'ecd_arm_turn': 'hand',
 };
 
 /// The param of [moveId] (resolved) whose value may be [mirrorSide], in

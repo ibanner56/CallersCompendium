@@ -2342,6 +2342,94 @@ void main() {
         staysCustom('Sides forward and back');
         reads('Set to the heads', 'ecd_set', {'whom': 'headCouples'});
       });
+
+      test('a singular head or side dancer names them all', () {
+        // As a bare `Man cross` names every role1 dancer.
+        reads('Head man cross', 'ecd_cross', {
+          'who': ['headRole1s'],
+        });
+        reads('Side lady cross', 'ecd_cross', {
+          'who': ['sideRole2s'],
+        });
+        reads('Head lady and side gent cross', 'ecd_cross', {
+          'who': ['headRole2s', 'sideRole1s'],
+        });
+      });
+
+      test('a singular `side` with nothing after it is still siding', () {
+        // `Side lady` is the role2s siding, as it was before the singular
+        // named the side dancers.
+        reads('Side lady', 'ecd_siding', {
+          'who': ['role2s'],
+        });
+        readsSteps('Side man, turn single', [
+          (
+            'ecd_siding',
+            {
+              'who': ['role1s'],
+            },
+          ),
+          ('ecd_turn_single', <String, Object?>{}),
+        ]);
+        readsSteps('Side man and turn single', [
+          (
+            'ecd_siding',
+            {
+              'who': ['role1s'],
+            },
+          ),
+          ('ecd_turn_single', <String, Object?>{}),
+        ]);
+        reads('Side man and lady', 'ecd_siding', {
+          'who': ['role1s', 'role2s'],
+        });
+        // A dancer joined on before the movement still names the side men.
+        reads('Side man and head lady cross', 'ecd_cross', {
+          'who': ['sideRole1s', 'headRole2s'],
+        });
+        readsSteps('Set and side lady', [
+          ('ecd_set', <String, Object?>{}),
+          (
+            'ecd_siding',
+            {
+              'who': ['role2s'],
+            },
+          ),
+        ]);
+      });
+    });
+
+    group('leads and follows, where a dancer is', () {
+      // The scrub leaves "leads" and "follows" as written, since they are
+      // also the verbs; the dancer table reads the plural role words.
+      test('the plural role words', () {
+        reads('Leads cross', 'ecd_cross', {
+          'who': ['role1s'],
+        });
+        reads('Follows lead out', 'ecd_lead', {
+          'who': ['role2s'],
+          'where': 'out',
+        });
+        reads('Leads and follows set', 'ecd_set', {
+          'who': ['role1s', 'role2s'],
+        });
+        reads('Set to the leads', 'ecd_set', {'whom': 'role1s'});
+      });
+
+      test('the head and side dancers by role', () {
+        reads('Head leads cross', 'ecd_cross', {
+          'who': ['headRole1s'],
+        });
+        reads('Side follows lead out', 'ecd_lead', {
+          'who': ['sideRole2s'],
+          'where': 'out',
+        });
+      });
+
+      test('a singular `lead` or `follow` is still the verb', () {
+        // Where a dancer could start the line, `lead` is the movement.
+        reads('Lead down the middle', 'ecd_lead', {'where': 'down'});
+      });
     });
 
     test('where a movement finishes, after a comma or `and`', () {

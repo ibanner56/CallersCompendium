@@ -903,8 +903,8 @@ class FigureRenderer {
                 evaluateWordingCondition(condition, subjects),
           ),
         );
-        // A mirror figure (v41, #2829; ECD shoulder round in ECD v2, which
-        // has no split) judged by what the wording rendered,
+        // A mirror figure (v41, #2829; ECD's mirror moves in ECD v2, which
+        // have no split) judged by what the wording rendered,
         // not by the slots it names, since a branch may not apply: a line
         // that did not place the split shows it after a comma, as the default
         // line does, and one that did not show the move name ("mirror
@@ -1532,9 +1532,11 @@ class FigureRenderer {
             ? 'doing a $sourceName'
             // A mirror figure (taxonomy v41, #2829): the fixed gerunds below
             // replace the whole name and would drop the word "mirror", and a
-            // dialect name's first word is now "mirror" itself.
+            // dialect name's first word is now "mirror" itself. A siding is
+            // named as a gerund already, so a mirror one reads as named
+            // ("ones lead, neighbor swirly mirror siding").
             : readsAsMirror(def.id, taxonomy.effectiveParams(figure))
-            ? 'doing a $renderedName'
+            ? (def.id == 'ecd_siding' ? renderedName : 'doing a $renderedName')
             : hasDialectMoveSubstitution
             ? _gerundiveDialectMoveName(renderedName)
             : _gerundiveMoveName(figure.move, def.id, renderedName),
@@ -2001,7 +2003,7 @@ class FigureRenderer {
         slots[name] = params[name] == 'half' ? 'halfway' : '';
         continue;
       }
-      // A mirror figure's side (v41, #2829; ECD shoulder round in ECD v2)
+      // A mirror figure's side (v41, #2829; ECD's mirror moves in ECD v2)
       // reads as "mirror" before the move name ([_renderMoveName]), on every
       // path, so its slot is empty.
       if (name == mirrorSideParamOf(def.id) && params[name] == mirrorSide) {
@@ -2736,10 +2738,11 @@ class FigureRenderer {
     // [figureMove] is the figure's own id. An alias with its own dialect name
     // ([MoveAlias.listedAsMove]) takes only that, never its target's.
     //
-    // A mirror figure (v41, #2829; ECD shoulder round in ECD v2) reads
+    // A mirror figure (v41, #2829; ECD's mirror moves in ECD v2) reads
     // "mirror" before the name on every path, canonical included, as a
     // mirror gate does ("mirror gate"); its side slot is left empty
-    // ([_renderTemplateSlots]).
+    // ([_renderTemplateSlots]). An ECD arm turn's line shows no name, so
+    // its template says the word instead (`ecdTemplateFor`).
     // The built-in `%S` names only exist to show the side, so a mirror skips
     // them ("mirror pass by", not "mirror pass by shoulders"); a dialect's own
     // name still applies.

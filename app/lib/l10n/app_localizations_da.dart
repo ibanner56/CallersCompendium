@@ -3528,6 +3528,28 @@ class AppLocalizationsDa extends AppLocalizations {
   }
 
   @override
+  String get settingsFigureCountFormatHeader => 'Figurernes længde';
+
+  @override
+  String get settingsFigureCountFormatDescription =>
+      'Hvordan hver figurs længde skrives foran den i dansevisningen, figureditoren og Perform-tilstand. Skærmlæsere, eksport og udskrifter angiver stadig længden i ord.';
+
+  @override
+  String get settingsFigureCountFormatBeats => 'Slag: 8 slag';
+
+  @override
+  String get settingsFigureCountFormatNumber => 'Tal: 8';
+
+  @override
+  String get settingsFigureCountFormatParenthesized => 'I parentes: (8)';
+
+  @override
+  String get settingsFigureCountFormatBars => 'Takter: 4 takter';
+
+  @override
+  String get settingsFigureCountFormatBarRange => 'Taktnumre: 5–8';
+
+  @override
   String get settingsGeneralCapitalizeFiguresTitle =>
       'Brug stort begyndelsesbogstav i figurer';
 
@@ -5344,6 +5366,26 @@ class AppLocalizationsDa extends AppLocalizations {
       one: '$bars takt',
     );
     return '$_temp0';
+  }
+
+  @override
+  String danceFigureCountParenthesized(int beats) {
+    return '($beats)';
+  }
+
+  @override
+  String danceFigureBarRange(int first, int last) {
+    return '$first–$last';
+  }
+
+  @override
+  String danceFigureBarRangeSemantic(int first, int last) {
+    return 'takt $first til $last';
+  }
+
+  @override
+  String danceFigureBarSemantic(int bar) {
+    return 'takt $bar';
   }
 
   @override
