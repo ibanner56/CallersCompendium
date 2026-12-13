@@ -7616,11 +7616,33 @@ void main() {
           await tester.pump(const Duration(milliseconds: 50));
         }
         // Let any expansion or scroll animation finish, then judge where the
-        // row came to rest.
+        // row came to rest: on screen, and still there a second later, so a
+        // reveal still sweeping the pane does not pass by chance.
+        Rect? rest() {
+          final rows = inPane().toList();
+          return rows.length == 1
+              ? tester.getRect(find.byElementPredicate((e) => e == rows.single))
+              : null;
+        }
+
         for (var frame = 0; frame < 20; frame++) {
           await tester.pump(const Duration(milliseconds: 50));
         }
-        if (inPane().isEmpty) missed.add(entry.id);
+        final settled = rest();
+        for (var frame = 0; frame < 20; frame++) {
+          await tester.pump(const Duration(milliseconds: 50));
+        }
+        if (settled == null || rest() != settled) missed.add(entry.id);
+        // Each group listed is one the row really sits in (or heads).
+        for (final group in entry.groups) {
+          final around = find.ancestor(
+            of: target,
+            matching: find.byKey(ValueKey(group)),
+            // A heading row lists its own group last.
+            matchRoot: true,
+          );
+          if (around.evaluate().isEmpty) missed.add('${entry.id} ($group)');
+        }
       }
       expect(opened, greaterThan(100), reason: 'the loop chose few results');
       expect(

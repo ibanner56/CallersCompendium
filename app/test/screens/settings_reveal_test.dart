@@ -4,7 +4,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// A pane like a Settings section: a lazy list, long enough to scroll, with a
-/// group nested in a group, both closed, halfway down.
+/// group nested in a group, both closed, halfway down, and a row titled like
+/// the inner group's a screenful above it.
 class _Pane extends StatelessWidget {
   const _Pane({required this.pane, required this.scroll, required this.shown});
 
@@ -31,7 +32,9 @@ class _Pane extends StatelessWidget {
                         key: const ValueKey('outer'),
                         title: const Text('Outer'),
                         children: [
-                          for (var i = 0; i < 10; i++)
+                          // A row titled like the target, built alongside it.
+                          const ListTile(title: Text('Target')),
+                          for (var i = 0; i < 20; i++)
                             ListTile(title: Text('Outer $i')),
                           const ExpansionTile(
                             key: ValueKey('inner'),
@@ -39,7 +42,7 @@ class _Pane extends StatelessWidget {
                             children: [
                               ListTile(
                                 key: ValueKey('target'),
-                                title: Text('Row 3'),
+                                title: Text('Target'),
                               ),
                             ],
                           ),
@@ -94,7 +97,7 @@ void main() {
       tester,
       revealSettingsRow(
         pane,
-        label: 'Row 3',
+        label: 'Target',
         rowKey: 'target',
         groups: const ['outer', 'inner'],
         stillWanted: () => true,
@@ -102,9 +105,8 @@ void main() {
     );
 
     expect(outcome?.$1, isTrue);
+    // By title alone it would have stopped at the first "Target".
     expect(find.byKey(const ValueKey('target')).hitTestable(), findsOneWidget);
-    // The title alone would have found the first "Row 3", at the top.
-    expect(find.text('Row 3').hitTestable(), findsOneWidget);
   });
 
   testWidgets('finds a row far down the lazy list by its title', (
