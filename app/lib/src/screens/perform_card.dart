@@ -12,6 +12,7 @@ import '../data/perform_text_scale.dart'
 import '../data/reduce_motion_scope.dart';
 import '../../l10n/app_localizations.dart';
 import '../widgets/bar_timing.dart';
+import '../widgets/figure_count.dart';
 import '../search/facet_labels.dart';
 import '../theme/app_shapes.dart';
 import '../theme/app_theme_extension.dart';
@@ -80,12 +81,12 @@ class _OsTextScale extends InheritedWidget {
 ///
 /// The fit's floor ([_autoScaleFloor]) is computed from the figure lines, the
 /// card's main text. Text drawn smaller than the figure lines (figure notes,
-/// the beats label, the status banner) would otherwise sit below the OS body
+/// the figure count, the status banner) would otherwise sit below the OS body
 /// size at that floor. Raising each of them to the OS body size on its own
 /// keeps the floor's promise for every line of the card without lowering the
 /// floor for the figures.
 ///
-/// [maxScaleFactor] keeps an existing cap (the beats label's); where the cap is
+/// [maxScaleFactor] keeps an existing cap (the figure count's); where the cap is
 /// below the floor, the cap wins. This changes nothing wherever the text's own
 /// composed scale already reaches the OS body size: always in manual mode
 /// (whose in-view scale is at least 1.0), and in auto-size once the in-view
@@ -1310,8 +1311,10 @@ class _Figures extends StatelessWidget {
 /// under the figure on narrow screens), at about 1.3×, keeping the beats column
 /// aligned. The cap applies to the card's composed scale (system text times the
 /// large-print A−/A+ size), which is the point: that composed scale is what
-/// narrows the figure column. Stacking the label instead would mean replacing
-/// it in [_FigureRow]'s `Row`, and this constant would go away with it.
+/// narrows the figure column. The column leads the figure since #2231, and is
+/// measured at the same capped scale ([FigureCountCell]). Stacking the label
+/// instead would mean replacing it in [_FigureRow]'s `Row`, and this constant
+/// would go away with it.
 const double kBeatsLabelMaxTextScale = 1.3;
 
 class _FigureRow extends StatelessWidget {
@@ -1357,8 +1360,9 @@ class _FigureRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final l10n = AppLocalizations.of(context);
-    // In bars for an English dance (ADR-006 §5.5).
-    final beatsLabel = timingLabel(context, beats);
+    // In the format chosen for the dance's form (#2231); in bars for an
+    // English dance by default (ADR-006 §5.5).
+    final countLabel = figureCountLabel(context, beats);
     // Emphasis is a purely visual cue: announce the underlying words with the
     // markup delimiters stripped so a screen reader never voices stray `*`/`_`.
     // For a custom line, use the already delimiter-stripped + dialect-
@@ -1379,8 +1383,9 @@ class _FigureRow extends StatelessWidget {
       isImportGap ? 'yes' : 'no',
       isImportGap ? l10n.importGapMessage : '',
       progression ? 'yes' : 'no',
-      // As shown: in bars for an English dance (pre-release audit A2-04).
-      beatsLabel,
+      // In the unit shown, in words: in bars for an English dance
+      // (pre-release audit A2-04), "8 beats" for "(8)" (#2231).
+      figureCountSemantics(context, beats),
       noteText.isNotEmpty ? 'yes' : 'no',
       noteText,
     );
@@ -1422,52 +1427,62 @@ class _FigureRow extends StatelessWidget {
                     )
                   : null,
             ),
+            // The count leads the words, on the baseline of their first line,
+            // so it stays beside them however wide the card is (#2231). Its
+            // column is the same on every row, so it costs the figure text the
+            // same width on every line: capped so the figure keeps its width at
+            // large print sizes (UX4-2), and floored at the OS body size under
+            // that cap when auto-size shrinks the card.
             Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.baseline,
+                textBaseline: TextBaseline.alphabetic,
                 children: [
-                  if (mainSpans != null)
-                    Text.rich(
-                      _emphasisSpan(_capitalizedLead(mainSpans!, capitalize)),
-                      style: textStyle,
-                    )
-                  else
-                    Text(
-                      capitalizeFirstLetter(text, capitalize: capitalize),
-                      style: textStyle,
+                  _atLeastOsBodySize(
+                    context,
+                    fontSize: beatsStyle?.fontSize,
+                    maxScaleFactor: kBeatsLabelMaxTextScale,
+                    child: FigureCountCell(
+                      label: countLabel,
+                      style: beatsStyle,
                     ),
-                  if (noteText.isNotEmpty)
-                    _atLeastOsBodySize(
-                      context,
-                      fontSize: noteStyle?.fontSize,
-                      child: Text.rich(
-                        _emphasisSpan(noteSpans!),
-                        style: noteStyle,
-                      ),
+                  ),
+                  const SizedBox(width: AppSpacing.md),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        if (mainSpans != null)
+                          Text.rich(
+                            _emphasisSpan(
+                              _capitalizedLead(mainSpans!, capitalize),
+                            ),
+                            style: textStyle,
+                          )
+                        else
+                          Text(
+                            capitalizeFirstLetter(text, capitalize: capitalize),
+                            style: textStyle,
+                          ),
+                        if (noteText.isNotEmpty)
+                          _atLeastOsBodySize(
+                            context,
+                            fontSize: noteStyle?.fontSize,
+                            child: Text.rich(
+                              _emphasisSpan(noteSpans!),
+                              style: noteStyle,
+                            ),
+                          ),
+                      ],
                     ),
+                  ),
                 ],
               ),
             ),
-            const SizedBox(width: AppSpacing.md),
             if (isImportGap) ...[
-              const ImportGapBadge(),
               const SizedBox(width: AppSpacing.md),
+              const ImportGapBadge(),
             ],
-            // The label sits in the right-hand column of every row, so its
-            // width is subtracted from the figure text on every line. Capped
-            // so the figure keeps its width at large print sizes (UX4-2), and
-            // floored at the OS body size under that cap when auto-size
-            // shrinks the card.
-            _atLeastOsBodySize(
-              context,
-              fontSize: beatsStyle?.fontSize,
-              maxScaleFactor: kBeatsLabelMaxTextScale,
-              child: Text(
-                beatsLabel,
-                textAlign: TextAlign.end,
-                style: beatsStyle,
-              ),
-            ),
           ],
         ),
       ),

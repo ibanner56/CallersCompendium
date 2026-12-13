@@ -3592,6 +3592,29 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
+  String get settingsFigureCountFormatHeader => 'Durée des figures';
+
+  @override
+  String get settingsFigureCountFormatDescription =>
+      'Comment la durée de chaque figure s’écrit devant elle, dans la vue de la danse, l’éditeur de figures et le mode Perform. Les lecteurs d’écran, les exports et les impressions donnent toujours la durée en toutes lettres.';
+
+  @override
+  String get settingsFigureCountFormatBeats => 'Temps : 8 temps';
+
+  @override
+  String get settingsFigureCountFormatNumber => 'Nombre : 8';
+
+  @override
+  String get settingsFigureCountFormatParenthesized =>
+      'Entre parenthèses : (8)';
+
+  @override
+  String get settingsFigureCountFormatBars => 'Mesures : 4 mesures';
+
+  @override
+  String get settingsFigureCountFormatBarRange => 'Numéros de mesure : 5–8';
+
+  @override
   String get settingsGeneralCapitalizeFiguresTitle =>
       'Mettre une majuscule aux figures';
 
@@ -5441,6 +5464,26 @@ class AppLocalizationsFr extends AppLocalizations {
       one: '$bars mesure',
     );
     return '$_temp1';
+  }
+
+  @override
+  String danceFigureCountParenthesized(int beats) {
+    return '($beats)';
+  }
+
+  @override
+  String danceFigureBarRange(int first, int last) {
+    return '$first–$last';
+  }
+
+  @override
+  String danceFigureBarRangeSemantic(int first, int last) {
+    return 'mesures $first à $last';
+  }
+
+  @override
+  String danceFigureBarSemantic(int bar) {
+    return 'mesure $bar';
   }
 
   @override

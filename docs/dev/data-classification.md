@@ -536,7 +536,7 @@ fvm dart run packages/compendium_core/tool/generate_data_classification_doc.dart
 
 Declared as a `const String …Key` in `app/lib` or a `packages/*/lib` library; classified here so the catalogue has one source of truth. `settings.value_json` is `deviceLocal` at the column level so a blanket sync cannot happen by accident — these entries decide what actually travels.
 
-**152 settings keys**: 95 shareable, 15 device-local, 40 device-scoped, 1 protocol-identifier, 1 store-address. 5 personal data by category.
+**155 settings keys**: 98 shareable, 15 device-local, 40 device-scoped, 1 protocol-identifier, 1 store-address. 5 personal data by category.
 
 | Key | Category | Subject | Egress | Why |
 | --- | --- | --- | --- | --- |
@@ -625,6 +625,9 @@ Declared as a `const String …Key` in `app/lib` or a `packages/*/lib` library; 
 | `event_rule_order` | `dpv:NonPersonalData` | app user | shareable |  |
 | `event_rules_check_perform_swap` | `dpv:NonPersonalData` | app user | shareable |  |
 | `event_rules_enabled` | `dpv:NonPersonalData` | app user | shareable |  |
+| `figure_count_format_contra` | `dpv:NonPersonalData` | app user | shareable |  |
+| `figure_count_format_ecd` | `dpv:NonPersonalData` | app user | shareable |  |
+| `figure_count_format_square` | `dpv:NonPersonalData` | app user | shareable |  |
 | `first_day_of_week` | `dpv:NonPersonalData` | app user | shareable |  |
 | `formation_color_overrides` | `dpv:NonPersonalData` | app user | shareable |  |
 | `free_text_entry` | `dpv:NonPersonalData` | app user | shareable |  |

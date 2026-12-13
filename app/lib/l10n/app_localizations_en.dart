@@ -3500,6 +3500,28 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get settingsFigureCountFormatHeader => 'Figure counts';
+
+  @override
+  String get settingsFigureCountFormatDescription =>
+      'How each figure\'s count is written before it in the dance view, the figure editor and Perform mode. Screen readers, exports and printouts still give the count in words.';
+
+  @override
+  String get settingsFigureCountFormatBeats => 'Beats: 8 beats';
+
+  @override
+  String get settingsFigureCountFormatNumber => 'Number: 8';
+
+  @override
+  String get settingsFigureCountFormatParenthesized => 'In brackets: (8)';
+
+  @override
+  String get settingsFigureCountFormatBars => 'Bars: 4 bars';
+
+  @override
+  String get settingsFigureCountFormatBarRange => 'Bar numbers: 5–8';
+
+  @override
   String get settingsGeneralCapitalizeFiguresTitle => 'Capitalize figures';
 
   @override
@@ -5323,6 +5345,26 @@ class AppLocalizationsEn extends AppLocalizations {
       one: '$bars bar',
     );
     return '$_temp0';
+  }
+
+  @override
+  String danceFigureCountParenthesized(int beats) {
+    return '($beats)';
+  }
+
+  @override
+  String danceFigureBarRange(int first, int last) {
+    return '$first–$last';
+  }
+
+  @override
+  String danceFigureBarRangeSemantic(int first, int last) {
+    return 'bars $first to $last';
+  }
+
+  @override
+  String danceFigureBarSemantic(int bar) {
+    return 'bar $bar';
   }
 
   @override

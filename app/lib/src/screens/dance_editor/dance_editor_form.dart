@@ -17,6 +17,7 @@ import '../../theme/app_spacing.dart';
 import '../../theme/destructive_button_style.dart';
 import '../../theme/keyboard_dismiss.dart';
 import '../../widgets/bar_timing.dart';
+import '../../widgets/figure_count.dart';
 import '../../widgets/figure_list_editor.dart';
 import '../../widgets/borrowed_figures_scope.dart';
 import '../../widgets/figure_text_sheet.dart';
@@ -790,14 +791,20 @@ class DanceEditorForm extends StatelessWidget {
   /// phrase's own where the phrases differ in beats per bar. Its sequences
   /// may state a span of their own where the form has spans
   /// ([SequenceSpanScope]): an English dance's in bars, a square's in beats.
+  /// Its rows write their counts in the format chosen for the form
+  /// ([FigureCountScope], #2231).
   Widget _withBarTiming(Widget child) {
     final timing = _barTiming;
     final timed = timing == null
         ? child
         : BarTimingScope(timing: timing, child: child);
-    return formHasSequenceSpan(controller.form)
-        ? SequenceSpanScope(child: timed)
-        : timed;
+    return FigureCountScope(
+      form: controller.form,
+      structure: controller.phraseStructure,
+      child: formHasSequenceSpan(controller.form)
+          ? SequenceSpanScope(child: timed)
+          : timed,
+    );
   }
 
   /// The Authors label and picker.
