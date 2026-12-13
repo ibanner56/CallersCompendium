@@ -2200,7 +2200,7 @@ void main() {
         ]);
       });
 
-      test('the head and side dancers by role, in any dialect', () {
+      test('the head and side dancers by role, in the role words it reads', () {
         // The scrub makes each role word `role1s` or `role2s` first.
         reads('Head men cross', 'ecd_cross', {
           'who': ['headRole1s'],
