@@ -607,12 +607,16 @@ void main() {
         expect(figures, hasLength(1), reason: base);
         expect(figures.single.params['faceWhom'], whom, reason: base);
       }
-      // No formation stated: TB names no one, so the ender keeps the line's
-      // words as its note, as for any facing that names no dancer (#2911).
-      final unstated = await hall(null, '(2) Face TB');
-      expect(unstated, hasLength(1));
-      expect(unstated.single.params.containsKey('faceWhom'), isFalse);
-      expect(unstated.single.note, isNotNull);
+      // No formation stated, or one that classifies as `other`: TB names no
+      // one, so the ender keeps the line's words as its note, as for any
+      // facing that names no dancer (#2911).
+      for (final base in const [null, 'Mystery shape']) {
+        final figures = await hall(base, '(2) Face TB');
+        expect(figures, hasLength(1), reason: '$base');
+        expect(figures.single.params['ender'], 'face', reason: '$base');
+        expect(figures.single.params.containsKey('faceWhom'), isFalse);
+        expect(figures.single.note, 'face TB', reason: '$base');
+      }
     });
   });
 }

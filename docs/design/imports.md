@@ -2059,7 +2059,8 @@ The maintainer's rulings (2026-12-13, on the issue):
   A code reads as everywhere else in the dialect (`tcbPassPerson`): `Face O`
   and `Face ON` → `oppositeNeighbors`, and `Face TB` by the dance's
   formation, `trailBuddies` in a four- or three-face-four dance and
-  `shadows` in any other stated one (#2907).
+  `shadows` in any other stated one but `other`; with no formation, or
+  `other`, its words stay the note (#2907).
 - **A facing that names no dancer folds too**, with `faceWhom` unstated and
   its words the note: `Face center of line of four`, `Face across`, `Face
   center`, `Individually, face across` (the last keeps its words as the
