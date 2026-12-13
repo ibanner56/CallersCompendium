@@ -337,6 +337,13 @@ const String hallFaceWhomParam = 'faceWhom';
 /// The two hall walks, whose `ender` can be [hallEnderFace].
 const Set<String> hallMoveIds = {'down_the_hall', 'up_the_hall'};
 
+/// Whether an editor leaves [key] out of a hall walk with [params]: its
+/// [hallFaceWhomParam] unless the ender is [hallEnderFace] (#2911). Neither
+/// hall's default ender is `face`, so an absent `ender` hides it too. Part of
+/// [hidesDependentParam]; public for an editor that lists its slots itself.
+bool hidesHallFaceWhom(String key, Map<String, Object?> params) =>
+    key == hallFaceWhomParam && params['ender'] != hallEnderFace;
+
 /// The star promenade params naming the dancers in the center and the hand
 /// they hold (taxonomy v41, #2789). Stored only while stated, like
 /// [roryTwoPlacesParam]: [Taxonomy.entryParams] seeds neither,
@@ -541,7 +548,7 @@ bool hidesFractionAmount(String key, Map<String, Object?> params) =>
 /// `ender` hides it too).
 bool hidesDependentParam(String key, Map<String, Object?> params) =>
     hidesFractionAmount(key, params) ||
-    (key == hallFaceWhomParam && params['ender'] != hallEnderFace) ||
+    hidesHallFaceWhom(key, params) ||
     (key == ecdDestinationOfParam && params['destination'] != 'placeOf') ||
     (key == ecdDestinationTextParam && params['destination'] != 'custom') ||
     (key == forwardAndBackFormationTextParam &&

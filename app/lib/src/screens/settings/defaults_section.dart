@@ -2607,7 +2607,9 @@ class _MoveDefaultsEditor extends StatelessWidget {
                     // pass type, taxonomy v40): a default `by` would turn every
                     // pass through picked into a pass by.
                     // A mirror figure's `center` (v41) is never a default:
-                    // a new figure stores none.
+                    // a new figure stores none. Nor is whom a hall walk faces
+                    // (v41, #2911), which is stored only beside a `face`
+                    // ender.
                     // A balance shows one of its shape and its hand, as the
                     // dance editor does (taxonomy v41, #2809).
                     //
@@ -2619,6 +2621,7 @@ class _MoveDefaultsEditor extends StatelessWidget {
                     if (entry.key != fractionAmountParam &&
                         entry.key != forwardAndBackFormationTextParam &&
                         !hidesMirrorCenter(def.id, entry.key, const {}) &&
+                        entry.key != hallFaceWhomParam &&
                         !contraTaxonomy.isParamNamedById(moveId, entry.key) &&
                         !statedByOmission(moveId, entry.key) &&
                         !hidesBalanceField(contraTaxonomy, moveId, entry.key, {
