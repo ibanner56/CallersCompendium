@@ -38,6 +38,7 @@ void main() {
     List<Figure> figures, {
     String walkthrough = '',
     String form = 'ecd',
+    String title = 'Hey Day',
     String? peerId,
   }) => SyncMergeCandidate(
     blob: SyncRecordBlob(
@@ -48,7 +49,7 @@ void main() {
       existenceAt: stamp,
       body: {
         'id': 'd1',
-        'title': 'Hey Day',
+        'title': title,
         'form': form,
         'formation': {'shape': 'duple_minor'},
         'progression': 'single',
@@ -89,20 +90,23 @@ void main() {
 
   test('a borrowed figure against the twin it upgrades to is settled without '
       'asking, keeping the upgraded body on both devices', () {
-    final borrowed = dance([star, circle]);
-    final upgraded = dance([star, twin(circle)]);
-    // Also mixed: each side upgraded a different figure, the other still
-    // borrowed; and the fully upgraded copy against both.
-    final full = dance([twin(star), twin(circle)]);
-
-    for (final (left, right, keep) in [
-      (borrowed, full, full),
-      (upgraded, full, full),
-    ]) {
-      expect(decide(left, right).action, isNot(SyncMergeAction.review));
-      expect(decide(right, left).action, isNot(SyncMergeAction.review));
-      expect(keptFromBothSides(left, right), [keep.wireHash, keep.wireHash]);
+    // Under several titles, so the upgraded body's content hash is not
+    // always the lower: the pick must prefer it, not happen to land on it.
+    for (final title in ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H']) {
+      final borrowed = dance([star, circle], title: title);
+      final partly = dance([star, twin(circle)], title: title);
+      final full = dance([twin(star), twin(circle)], title: title);
+      for (final (left, right) in [(borrowed, full), (partly, full)]) {
+        expect(decide(left, right).action, isNot(SyncMergeAction.review));
+        expect(decide(right, left).action, isNot(SyncMergeAction.review));
+        expect(keptFromBothSides(left, right), [
+          full.wireHash,
+          full.wireHash,
+        ], reason: title);
+      }
     }
+    final borrowed = dance([star, circle]);
+    final full = dance([twin(star), twin(circle)]);
     // This device holds the upgraded body: it stands, and is published.
     expect(decide(full, borrowed).action, SyncMergeAction.upload);
     // This device holds the borrowed one: it takes the upgraded body.
