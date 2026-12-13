@@ -2971,10 +2971,29 @@ class _Reader {
       final next = dancerAt(pos + 1);
       if (next == null) break;
       // `partners and neighbors` is two sets; but `1s and turn` is a step.
-      out.add(next.$1);
+      out.add(_carriedHeadOrSide(out.last, next));
       pos += 1 + next.$2;
     }
     return out;
+  }
+
+  /// [next] after `and` or a comma, with the head or side of the dancer
+  /// before it carried over when [next] is a bare role word: `head man and
+  /// lady` is the head men and the head ladies, not every lady.
+  static String _carriedHeadOrSide(String previous, (String, int) next) {
+    if (next.$2 != 1) return next.$1;
+    final role = switch (next.$1) {
+      'role1s' => 'Role1s',
+      'role2s' => 'Role2s',
+      _ => null,
+    };
+    if (role == null) return next.$1;
+    for (final place in const ['head', 'side']) {
+      if (previous == '${place}Role1s' || previous == '${place}Role2s') {
+        return '$place$role';
+      }
+    }
+    return next.$1;
   }
 
   /// The dancer phrase at [i]: its selector and length.
