@@ -496,6 +496,13 @@ void main() {
       isFalse,
     );
 
+    // Coloured like the dance editor's panels: no filled background.
+    final tile = tester.widget<ExpansionTile>(
+      find.byKey(const ValueKey('program-more-details-tile')),
+    );
+    expect(tile.backgroundColor, isNull);
+    expect(tile.collapsedBackgroundColor, isNull);
+
     await _expandMoreDetails(tester);
 
     expect(
