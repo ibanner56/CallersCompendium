@@ -4155,9 +4155,7 @@ ECD dance.
   read as `go below`, with the words after `go` kept verbatim as the note. A couple passing its own partner by a side (`Ones pass P by R`) is a
   change of places by that side (the maintainer, same day); with no couple,
   `pass P by R` is still a pass through. A detail the movement has no
-  parameter for is the figure's note: `forward` on a turn single, the
-  dancers a turn single ends facing (`face P`: "end facing partners", the
-  maintainer, same day; turn single has no end facing), and who follows a
+  parameter for is the figure's note: `forward` on a turn single and who follows a
   cast (`cast partner follow`, `followed by partner`). In rights and lefts
   and a circular hey, a note that is only a list of passes (`(PR, NL, PR,
   NL)`, partner right then neighbor left; commas or semicolons) sets `whom`
@@ -4241,6 +4239,21 @@ ECD dance.
   clause's own group. Comparing two dances moves it back onto the step
   where that step's move takes it, so a line stored by an earlier build
   matches the same line read now.
+- **End facing** (#2861, ECD taxonomy v2). After a movement that takes
+  `endFacing`, `and face {facing}`, `end facing {facing}` and `ending facing
+  {facing}` set it, where a facing is `up`, `down`, `in`, `out` or a selector
+  (`face P`, `face first corners`: `facingDancer` with those dancers as
+  `endFacingWhom`). Before v2, `turn single right face P` was a turn single
+  with the note "end facing partners" (the maintainer, 26 November 2026);
+  turn single now takes `endFacing` (the maintainer, 13 December 2026), so the
+  line reads it, and a one-time migration moves a stored note of exactly that
+  form into the param (figure-taxonomy.md, ECD v2). After a movement without
+  `endFacing`, `and face ...` is its own `ecd_face` step (`partners set and
+  face partner`), as are `face ...`, `turn to face ...` and `turn and face
+  ...` on their own; `face` with no facing after it is not a step. `custom`
+  words (`and face the music`) are not read, so such a line stays unread
+  (implementer's call: a free-text tail would swallow whatever follows the
+  facing).
 - **Spiral** (#2874, ECD taxonomy v2). `spiral`, and `spiral`, `spiralling`
   or `spiraling` followed by `in` or `out`, is `ecd_spiral` with that
   `inOut`. A spin (`clockwise`, `ACW`) is its `direction`, an amount

@@ -1363,7 +1363,17 @@ final List<_VerbPhrase> _verbPhrases = [
       _v('$verb $way', 'spiral', {'inOut': way}),
   _v('chevron', 'chevron'),
   _v('pothooks', 'chevron'),
+  // A facing step (ECD v2, #2861). `turn to face` is longer than `turn`, so
+  // it is matched first: a turn that says no hand is not read as a turn.
+  _v('face', 'face'),
+  _v('turn to face', 'face'),
+  _v('turn and face', 'face'),
 ]..sort((a, b) => b.words.length.compareTo(a.words.length));
+
+/// The one-word `turn`, which a `turn and face` after a hand falls back to.
+final _VerbPhrase _turnVerb = _verbPhrases.firstWhere(
+  (v) => v.words.length == 1 && v.words.single == 'turn',
+);
 
 /// The parameter `who` holds for a step, from its subject (or, for a movement
 /// with no `whom`, the dancers it names after the movement).
@@ -1562,6 +1572,28 @@ Map<String, Object?> _withDestinationWords(
     ecdDestinationTextParam: ?bag.take<String>(ecdDestinationTextParam),
 };
 
+/// [params], those of a step of [move], with the end facing in [bag] (ECD v2,
+/// #2861): every movement that takes `endFacing` holds one stated after it,
+/// so a movement's rule need not read it; and the dancer a `facingDancer`
+/// faces, read only when [params] took that facing. A movement without
+/// `endFacing` leaves the facing in [bag], so the step is not read.
+Map<String, Object?> _withEndFacing(
+  Map<String, Object?> params,
+  _Bag bag,
+  String move,
+) {
+  final takes =
+      ecdTaxonomy.resolve(move)?.params.containsKey('endFacing') ?? false;
+  if (!takes) return params;
+  final facing = params['endFacing'] ?? bag.take<String>('endFacing');
+  return {
+    ...params,
+    'endFacing': ?facing,
+    if (facing == ecdEndFacingDancer)
+      ecdEndFacingWhomParam: ?bag.take<String>(ecdEndFacingWhomParam),
+  };
+}
+
 /// `places` for a ring of [ring] dancers from a stated count of places or a
 /// fraction of the ring (ADR-006 §7.3), or the fraction's words as a note
 /// (the figure's note) when the ring is not known.
@@ -1638,10 +1670,10 @@ final Map<String, _MoveRule> _rules = {
     // `turn single right forward`: turning while moving forward. The movement
     // has no place for where it travels, so the word is its note.
     final where = _where(b, const ['forward']);
-    // `turn single right face P`: turn single holds no end facing, so the
-    // dancers faced at its end are its note (the maintainer, 26 November
-    // 2026).
-    final faced = b.take<String>('faceWhom');
+    // `turn single right face P`: the dancers faced at its end are its
+    // `endFacing` (ECD v2, #2861), which [_withEndFacing] reads. It was its
+    // note until the maintainer ruled on 13 December 2026 that a turn single
+    // holds an end facing; stored notes are migrated.
     final params = _params({
       'who': _whoOf(b, objectIsWho: false),
       'shoulder': cloverleaf ? 'cloverleaf' : shoulder,
@@ -1649,11 +1681,7 @@ final Map<String, _MoveRule> _rules = {
       'where': where,
     });
     if (params == null) return null;
-    final notes = [?where as String?, if (faced != null) 'end facing $faced'];
-    return {
-      ...params..remove('where'),
-      if (notes.isNotEmpty) _noteSlot: notes.join('; '),
-    };
+    return {...params..remove('where'), _noteSlot: ?where as String?};
   }),
   'turn_alone': _MoveRule(
     'ecd_turn_alone',
@@ -2221,6 +2249,13 @@ final Map<String, _MoveRule> _rules = {
       'destination': _dest(b),
     }),
   ),
+  // A facing with no movement before it (ECD v2, #2861): `all face up`,
+  // `turn to face partner`. Its way is read straight after the verb
+  // ([_Reader.readStep]) and held by [_withEndFacing].
+  'face': _MoveRule(
+    'ecd_face',
+    (b, c) => _params({'who': _whoOf(b, objectIsWho: false)}),
+  ),
 };
 
 /// A turn: by one hand ([ecd_hand_turn]) or two ([ecd_two_hand_turn]),
@@ -2541,19 +2576,36 @@ class _Reader {
     }
     // Words before the movement.
     _VerbPhrase? verb;
+    var modified = false;
     while (!atEnd) {
       // `balance and box the gnat` is the gnat's `balance` flag (§5.4), not
       // a balance step.
-      if (takeFixed(bag)) continue;
+      if (takeFixed(bag)) {
+        modified = true;
+        continue;
+      }
       // `pass right shoulder` before a movement is the shoulder it passes
       // by, not the movement `pass`.
-      if (takePassingShoulder(bag)) continue;
+      if (takePassingShoulder(bag)) {
+        modified = true;
+        continue;
+      }
       verb = verbAt(pos);
       if (verb != null) break;
       if (!takePreModifier(bag)) {
         pos = start;
         return null;
       }
+      modified = true;
+    }
+    // `turn and face` / `turn to face` is a face step only when nothing came
+    // before `turn`: after a hand (`right-hand turn and face up`) it is a
+    // turn whose end facing follows (#2861).
+    if (modified &&
+        verb != null &&
+        verb.rule == 'face' &&
+        verb.words.first == 'turn') {
+      verb = _turnVerb;
     }
     if (verb == null) {
       pos = start;
@@ -2565,6 +2617,11 @@ class _Reader {
         pos = start;
         return null;
       }
+    }
+    // A facing step says which way at once (`face up`, `face partner`).
+    if (verb.rule == 'face' && !takeFacingValue(bag)) {
+      pos = start;
+      return null;
     }
     // Words after it, up to the next connector.
     var bend = false;
@@ -2608,14 +2665,17 @@ class _Reader {
         : rule!.build(bag, context);
     // A `placeOf` or `custom` destination's own words travel beside it, read
     // only by a movement that took the destination (ECD v2, #2860).
-    final raw = built == null ? null : _withDestinationWords(built, bag);
+    final withWords = built == null ? null : _withDestinationWords(built, bag);
+    final moved = withWords?[_moveSlot];
+    if (moved is String) move = moved;
+    // An end facing stated after the movement, on any movement that takes
+    // one (ECD v2, #2861).
+    final raw = withWords == null ? null : _withEndFacing(withWords, bag, move);
     if (raw == null || !bag.allTaken) {
       pos = start;
       return null;
     }
     final note = raw[_noteSlot] as String?;
-    final moved = raw[_moveSlot];
-    if (moved is String) move = moved;
     final params = {...raw}
       ..remove(_noteSlot)
       ..remove(_moveSlot);
@@ -2867,7 +2927,9 @@ class _Reader {
     }
     if (at(pos) == 'and' || at(pos) == ',') {
       pos++;
-      if (takeFacing(bag)) return true;
+      // Only a movement that holds an end facing reads one after `and`; for
+      // any other, `and face up` is a facing step of its own (ECD v2, #2861).
+      if (_ruleTakesFacing(rule) && takeFacing(bag)) return true;
       // `, passing by the right shoulder`, `, by the right`: the side, as it
       // would read with no comma. `, finishing in same places`, and after
       // `and` a destination that says it ends the movement (`and finish in
@@ -2886,6 +2948,16 @@ class _Reader {
     }
     return false;
   }
+
+  /// Whether the movement [rule] reads holds an end facing (ECD v2, #2861).
+  /// A turn is a hand or a two-hand turn, which both do.
+  static bool _ruleTakesFacing(String rule) =>
+      rule == 'turn' ||
+      (ecdTaxonomy
+              .resolve(_rules[rule]?.id ?? '')
+              ?.params
+              .containsKey('endFacing') ??
+          false);
 
   /// The words a destination may open with that say a movement ends there.
   static const Set<String> _finishWords = {
@@ -3238,30 +3310,46 @@ class _Reader {
     return true;
   }
 
+  /// `face up`, `facing out`, `to face partner`, `end facing first corner`:
+  /// an end facing after a movement ([takeFacingValue]).
   bool takeFacing(_Bag bag) {
     final start = pos;
     if (at(pos) == 'face' || at(pos) == 'facing') {
       pos++;
     } else if (at(pos) == 'to' && at(pos + 1) == 'face') {
       pos += 2;
+    } else if ((at(pos) == 'end' || at(pos) == 'ending') &&
+        at(pos + 1) == 'facing') {
+      // `, end facing up`: the words the dolphin hey's display writes (ECD
+      // v2, #2861).
+      pos += 2;
     } else {
       return false;
     }
+    return takeFacingValue(bag) || _undo(start);
+  }
+
+  /// The way dancers face, after `face` or a facing step's verb: `up`,
+  /// `down`, `in` or `out`, or the dancers faced (`partner`, `your corner`,
+  /// `first corners`), which is `facingDancer` with the selector in
+  /// `endFacingWhom` (ECD v2, #2861).
+  bool takeFacingValue(_Bag bag) {
+    final start = pos;
     final facing = _facingWords[at(pos) ?? ''];
-    if (facing == null) {
-      // `face P`: the dancers faced, which only a turn single reads (as its
-      // note).
-      final dancer = dancerAt(pos);
-      if (dancer == null ||
-          (dancer.$1 != 'partners' && dancer.$1 != 'neighbors') ||
-          !bag.put('faceWhom', dancer.$1)) {
-        return _undo(start);
-      }
-      pos += dancer.$2;
+    if (facing != null) {
+      if (!bag.put('endFacing', facing)) return false;
+      pos++;
       return true;
     }
-    if (!bag.put('endFacing', facing)) return _undo(start);
-    pos++;
+    final dancer = dancerAt(pos);
+    if (dancer == null ||
+        dancer.$1 == ParamVocab.unspecified ||
+        !ecdSelectors.contains(dancer.$1) ||
+        !bag.put('endFacing', ecdEndFacingDancer) ||
+        !bag.put(ecdEndFacingWhomParam, dancer.$1)) {
+      return _undo(start);
+    }
+    pos += dancer.$2;
     return true;
   }
 

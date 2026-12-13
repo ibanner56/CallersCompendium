@@ -625,6 +625,10 @@ final Map<String, DataClassification> settingsClassifications = {
   // *this* database's rows, which a restore onto another install would make
   // false; its value is `"done"`.
   '__star_promenade_center_note_migration_done__': _installState,
+  // ECD taxonomy v2 (#2861): says the turn-single facing-note pass ran over
+  // *this* database's rows, which a restore onto another install would make
+  // false; its value is `"done"`.
+  '__ecd_turn_single_facing_note_migration_done__': _installState,
   // ECD taxonomy v2 (#2850): says the set `bothSides` backfill ran over
   // *this* database's rows, which a restore onto another install would make
   // false; its value is `"done"`.
