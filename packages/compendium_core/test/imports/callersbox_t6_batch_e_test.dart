@@ -385,6 +385,12 @@ void main() {
       // Not corpus wording.
       _expectCustom('Hole-in-the-wall trade with neighbor S2', 4);
     });
+
+    test('a subject with a coded pair stays custom', () {
+      // Not corpus wording.
+      _expectCustom('Twos hole-in-the-wall trade with partner S2', 4);
+      _expectCustom('Ones hole-in-the-wall trade with partner P2', 4);
+    });
   });
 
   group('a couple\'s hey for three is a dolphin hey', () {

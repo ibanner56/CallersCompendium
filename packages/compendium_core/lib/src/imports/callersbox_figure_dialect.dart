@@ -7674,8 +7674,9 @@ const String _holeInTheWallTitle = 'Hole-in-the-wall trade';
 ///
 /// - The pair is `with partner`, `with neighbor N3`, or a subject (`Twos …
 ///   with partner`, `Ones …`), who trade with each other. A subject together
-///   with `with neighbor` names two pairs, and a code that is not the word's
-///   (`with neighbor S2`) is a mistake; both stay custom *(agent's call)*.
+///   with `with neighbor`, or with a code (`Twos … with partner P2`), names
+///   two pairs, and a code that is not the word's (`with neighbor S2`) is a
+///   mistake; all stay custom *(agent's call)*.
 /// - `on right diagonal` is the pass through's `where`.
 /// - A leading `Modified` reads only when [steps] says how it was modified
 ///   ([HoleInTheWallSteps.modifiedReads]): a heading whose steps end in a
@@ -7712,8 +7713,9 @@ Figure? tcbHoleInTheWall(
   final code = m[4]?.toLowerCase();
   final String? who;
   if (subject != null) {
-    // `Twos … with partner`: the twos trade with each other.
-    if (word != null && word != 'partner') return null;
+    // `Twos … with partner`: the twos trade with each other. A code there
+    // (`with partner P2`, `with partner S2`) names another pair.
+    if (word != null && (word != 'partner' || code != null)) return null;
     who = subject;
   } else if (word != null) {
     if (code != null && code[0] != word[0]) return null;

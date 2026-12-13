@@ -1877,8 +1877,8 @@ read these as the import does (`parseFigureLines`), and Re-check
   neighbors' trade, the steps in the note. *Agent's calls*: steps that go
   round by the left make the pass through's shoulder left; a heading
   written without its colon (TCB 975, 10153) is a heading too, where its
-  steps sum to its beats; a subject together with `with neighbor`, or a code
-  of another kind than its word, stays custom. A `Modified` heading reads
+  steps sum to its beats; a subject together with `with neighbor` or a code,
+  or a code of another kind than its word, stays custom. A `Modified` heading reads
   as the trade, with the note `modified`, only when its steps are the
   ruling's (TCB 16953). The five whose steps end in `Men give-and-take
   neighbor` (10007, 205, 221, 312, 9972) end the neighbors side by side,
