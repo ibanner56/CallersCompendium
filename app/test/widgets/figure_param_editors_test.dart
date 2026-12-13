@@ -1110,6 +1110,82 @@ void main() {
     expect(find.text('Enter a whole number from 1 to 10'), findsOneWidget);
   });
 
+  // #2919: a zig zag's places also take half a place, a veer. A text field
+  // asks for a whole number, so the field is a dropdown of ½ and 1 to 5.
+  group('a zig zag\'s places, which take a half (#2919)', () {
+    final spec = contraTaxonomy.resolve('zig_zag')!.params['places']!;
+
+    testWidgets('offers ½ and 1 to 5, and picking ½ stores 0.5', (
+      tester,
+    ) async {
+      final read = await _pumpEditor(
+        tester,
+        paramKey: 'places',
+        spec: spec,
+        value: 1,
+      );
+      await tester.pumpAndSettle();
+      expect(find.byType(AppDropdownField<num?>), findsOneWidget);
+      await tester.tap(find.byKey(const ValueKey('p-places')));
+      await tester.pumpAndSettle();
+      for (final label in ['½', '1', '2', '3', '4', '5']) {
+        expect(find.text(label), findsWidgets, reason: label);
+      }
+      expect(find.text('6'), findsNothing);
+      await tester.tap(find.text('½').last);
+      await tester.pumpAndSettle();
+      expect(read(), halfPlaceValue);
+    });
+
+    testWidgets('shows a stored half as ½ and writes nothing back', (
+      tester,
+    ) async {
+      final read = await _pumpEditor(
+        tester,
+        paramKey: 'places',
+        spec: spec,
+        value: halfPlaceValue,
+      );
+      await tester.pumpAndSettle();
+      expect(
+        tester
+            .widget<AppDropdownField<num?>>(
+              find.byKey(const ValueKey('p-places')),
+            )
+            .initialValue,
+        halfPlaceValue,
+      );
+      expect(read(), isNull);
+    });
+
+    testWidgets('corrects a value outside the domain to one place', (
+      tester,
+    ) async {
+      final read = await _pumpEditor(
+        tester,
+        paramKey: 'places',
+        spec: spec,
+        value: 0.25,
+      );
+      await tester.pumpAndSettle();
+      expect(read(), 1);
+    });
+
+    testWidgets('every other places field is still a text field', (
+      tester,
+    ) async {
+      await _pumpEditor(
+        tester,
+        paramKey: 'places',
+        spec: contraTaxonomy.resolve('circle')!.params['places']!,
+        value: 3,
+      );
+      await tester.pumpAndSettle();
+      expect(find.byType(AppDropdownField<num?>), findsNothing);
+      expect(find.byType(TextField), findsOneWidget);
+    });
+  });
+
   group('a places field that admits "not stated" (v39: circle, star)', () {
     const error = 'Enter a whole number from 1 to 10';
 
