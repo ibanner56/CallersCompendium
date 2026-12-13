@@ -10485,43 +10485,6 @@ class AppLocalizationsJa extends AppLocalizations {
       'データが安全性チェックに失敗し、破損している可能性があります。バックアップからの復元をご検討ください。';
 
   @override
-  String get startupEcdConvertTitle => 'ECDダンスを変換しますか？';
-
-  @override
-  String get startupEcdConvertMessage =>
-      'コレクション内の「ECD」タグが付いた英語以外のダンスを、すべて英語のダンスに変換しますか？';
-
-  @override
-  String get startupEcdConvertDontShowAgain => '次回から表示しない';
-
-  @override
-  String get startupEcdConvertDecline => '今はしない';
-
-  @override
-  String get startupEcdConvertConfirm => '変換';
-
-  @override
-  String startupEcdConvertSnackbar(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count件のダンスを英語 (ECD) に変換しました。',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String startupEcdConvertUndoneSnackbar(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count件のダンスを元に戻しました。',
-      zero: '元に戻したダンスはありません。どのダンスもその後に種類またはタグが変更されています。',
-    );
-    return '$_temp0';
-  }
-
-  @override
   String get appClosingMessage => '終了しています…';
 
   @override

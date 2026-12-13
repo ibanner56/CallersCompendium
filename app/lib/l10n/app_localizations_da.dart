@@ -10918,46 +10918,6 @@ class AppLocalizationsDa extends AppLocalizations {
       'Dine data bestod ikke sikkerhedstjekket og kan være beskadiget. Overvej at gendanne fra en sikkerhedskopi.';
 
   @override
-  String get startupEcdConvertTitle => 'Konverter ECD-danse?';
-
-  @override
-  String get startupEcdConvertMessage =>
-      'Vil du konvertere alle ikke-engelske danse i din samling med tagget „ECD“ til engelske danse?';
-
-  @override
-  String get startupEcdConvertDontShowAgain => 'Vis ikke dette igen';
-
-  @override
-  String get startupEcdConvertDecline => 'Ikke nu';
-
-  @override
-  String get startupEcdConvertConfirm => 'Konverter';
-
-  @override
-  String startupEcdConvertSnackbar(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: 'Konverterede $count danse til engelsk (ECD).',
-      one: 'Konverterede 1 dans til engelsk (ECD).',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String startupEcdConvertUndoneSnackbar(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: 'Ændrede $count danse tilbage.',
-      one: 'Ændrede 1 dans tilbage.',
-      zero:
-          'Ingen danse blev ændret tilbage: hver af dem har fået ændret type eller tags siden.',
-    );
-    return '$_temp0';
-  }
-
-  @override
   String get appClosingMessage => 'Lukker…';
 
   @override

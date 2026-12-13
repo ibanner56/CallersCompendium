@@ -1,0 +1,9 @@
+{
+  "id": "2903-retire-ecd-tag-prompt",
+  "user_visible": true,
+  "app": {
+    "removed": [
+      "The app no longer asks, when it opens, whether to convert dances tagged \"ECD\" to English dances. When you import a Caller's Companion library you can say its dances are English, and you can change any dance's Type in the dance editor."
+    ]
+  }
+}

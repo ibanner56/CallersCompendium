@@ -15932,48 +15932,6 @@ abstract class AppLocalizations {
   /// **'Your data failed its safety check and may be damaged. Consider restoring from a backup.'**
   String get startupIntegrityCheckFailed;
 
-  /// Title of the on-launch dialog offering to convert non-English dances tagged "ECD" to the English Country Dance form. "ECD" is the same abbreviation used in commonDanceFormEcd and stays as-is.
-  ///
-  /// In en, this message translates to:
-  /// **'Convert ECD dances?'**
-  String get startupEcdConvertTitle;
-
-  /// Body of the on-launch ECD-convert dialog, asking to convert every dance tagged "ECD" (case-insensitive) that is not already the English Country Dance form. "ECD" stays as-is, matching the tag name the app looks for.
-  ///
-  /// In en, this message translates to:
-  /// **'Would you like to convert all non-English dances in your collection with the tag \"ECD\" to English dances?'**
-  String get startupEcdConvertMessage;
-
-  /// Checkbox on the on-launch ECD-convert dialog that opts out of seeing the prompt on future launches, regardless of whether Convert or Not now is chosen.
-  ///
-  /// In en, this message translates to:
-  /// **'Don\'t show this again'**
-  String get startupEcdConvertDontShowAgain;
-
-  /// Button on the on-launch ECD-convert dialog that declines the conversion for this launch.
-  ///
-  /// In en, this message translates to:
-  /// **'Not now'**
-  String get startupEcdConvertDecline;
-
-  /// Button on the on-launch ECD-convert dialog that confirms converting the matching dances to the English Country Dance form.
-  ///
-  /// In en, this message translates to:
-  /// **'Convert'**
-  String get startupEcdConvertConfirm;
-
-  /// Snackbar confirming how many dances the on-launch ECD-convert prompt converted.
-  ///
-  /// In en, this message translates to:
-  /// **'{count, plural, one{Converted 1 dance to English (ECD).} other{Converted {count} dances to English (ECD).}}'**
-  String startupEcdConvertSnackbar(int count);
-
-  /// Snackbar after Undo on the ECD-convert snackbar: how many converted dances got their form and "ECD" tag back. A dance whose type or tags changed since the conversion is left alone, so this can be fewer than were converted, or none.
-  ///
-  /// In en, this message translates to:
-  /// **'{count, plural, =0{No dances were changed back: each one\'s type or tags have changed since.} one{Changed 1 dance back.} other{Changed {count} dances back.}}'**
-  String startupEcdConvertUndoneSnackbar(int count);
-
   /// Shown over the app while it closes: open editors' drafts are being saved and a running sync is given a few seconds to finish.
   ///
   /// In en, this message translates to:
