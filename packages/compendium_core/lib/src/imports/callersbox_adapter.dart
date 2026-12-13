@@ -25,6 +25,8 @@ import '../taxonomy/param_types.dart'
     show
         ParamVocab,
         balanceFormationParam,
+        hallEnderFace,
+        hallFaceWhomParam,
         roryTwoPlacesParam,
         statedFormationText;
 
@@ -1405,8 +1407,9 @@ class CallersBoxAdapter implements SourceAdapter {
   /// `Face <x>` that [current]'s `endFacing` holds becomes that param
   /// ([tcbWithEndFacing]), anything else its note. Such a line must have no
   /// top-level `;`, `||` or `//` and no `while` *(agent's call, as for the
-  /// facing star)*. A counted facing line stays custom: the hall's facing
-  /// ender that would take one is #2911.
+  /// facing star)*. A counted facing line is not this fold's: after a hall
+  /// walk it becomes the walk's `face` ender ([_hallFacingLine], #2911), and
+  /// after any other figure it stays custom.
   static Figure? _foldFacingStarFormingIntoPrevious(
     Figure current,
     Figure next,
@@ -1620,6 +1623,36 @@ class CallersBoxAdapter implements SourceAdapter {
             final folded = _foldEnderIntoHall(current, next, ender.$1);
             merged.add(
               folded.copyWith(note: combineFigureNotes(folded.note, ender.$2)),
+            );
+            i += 2;
+            continue;
+          }
+        }
+        // TCB writes a hall's closing turn to face someone as a counted line
+        // of its own, `(2) Face neighbor` (taxonomy v41, #2911).
+        if (!nextHeld && _isHall(current)) {
+          final facing = _hallFacingLine(current, next);
+          if (facing != null) {
+            final folded = _foldEnderIntoHall(current, next, hallEnderFace);
+            merged.add(
+              folded.copyWith(
+                params: {
+                  ...folded.params,
+                  hallFaceWhomParam: ?facing.whom,
+                },
+                note: combineFigureNotes(folded.note, facing.note),
+              ),
+            );
+            i += 2;
+            continue;
+          }
+          // And a bend the line with a facing after it, `(2) Bend the line;
+          // face up`: the bend, with the facing as its note (#2911).
+          final bendNote = _bendLineFacingNote(next);
+          if (bendNote != null) {
+            final folded = _foldEnderIntoHall(current, next, 'bendTheLine');
+            merged.add(
+              folded.copyWith(note: combineFigureNotes(folded.note, bendNote)),
             );
             i += 2;
             continue;
@@ -1841,13 +1874,126 @@ class CallersBoxAdapter implements SourceAdapter {
   /// A bend-the-line line: a custom figure whose scrubbed text is "bend the
   /// line" (or the bare "bend" / "bend line" shorthands). Bend never recognises
   /// as a structured move, so it is always custom here.
-  static bool _isBendLine(Figure f) {
-    if (!f.isCustom) return false;
-    final words = _figureWords(f);
+  static bool _isBendLine(Figure f) => f.isCustom && _isBendWords(_figureWords(f));
+
+  /// `bend`, `bend line` or `bend the line`, exactly.
+  static bool _isBendWords(List<String> words) {
     if (words.isEmpty || words.first != 'bend') return false;
     return words.length == 1 ||
         (words.length == 2 && words[1] == 'line') ||
         (words.length == 3 && words[1] == 'the' && words[2] == 'line');
+  }
+
+  /// The note a `Bend the line; face <x>` line keeps when it folds into the
+  /// hall walk before it as `ender: bendTheLine` (#2911), or null. Every
+  /// clause after the bend must be a facing ([_wholeLineFacingRe] or a
+  /// `<dancers> face …` statement, [isTcbFacingOrFormingStatement] without a
+  /// shape): the maintainer (2026-12-13) ruled `Bend the line; face …` in.
+  /// Anything else after the bend (`Bend the line; pass through across (PR);
+  /// face up`), or a `||`, `//` or `while`, leaves the line its own figure.
+  static String? _bendLineFacingNote(Figure line) {
+    if (!line.isCustom) return null;
+    final text = (line.params['text'] as String? ?? '').trim();
+    if (text.isEmpty ||
+        text.length > kMaxClauseNote ||
+        !hasTopLevelSeparator(text, ';') ||
+        hasTopLevelSeparator(text, '||') ||
+        hasTopLevelSeparator(text, '//') ||
+        _whileWord.hasMatch(text)) {
+      return null;
+    }
+    final clauses = [for (final c in splitTopLevel(text, ';')) c.trim()];
+    final bend = clauses.first
+        .toLowerCase()
+        .split(RegExp(r'\s+'))
+        .where((w) => w.isNotEmpty)
+        .toList();
+    if (!_isBendWords(bend)) return null;
+    final rest = clauses.skip(1).toList();
+    if (rest.isEmpty ||
+        rest.any(
+          (c) =>
+              !isTcbFacingOrFormingStatement(c) ||
+              RegExp(r'^form\b', caseSensitive: false).hasMatch(c),
+        )) {
+      return null;
+    }
+    final note = rest.join('; ');
+    return '${note[0].toLowerCase()}${note.substring(1)}';
+  }
+
+  /// Whom a counted `Face <x>` line after a hall walk faces, and the note it
+  /// keeps, or null when [line] is not such a line (#2911). The maintainer
+  /// (2026-12-13): the line folds into [hall] as its `face` ender, whom it
+  /// faces is a dancer, and a line that names none folds too, its words the
+  /// note.
+  ///
+  /// * The whole line turns: `Face …`, `Individually, face …`, `All face …`
+  ///   ([_wholeLineFacingRe]). A line where part of it turns (`As couples,
+  ///   ones face out`, `ones face down, others face up`) stays its own
+  ///   figure, since the ender would say the whole line turned (the
+  ///   maintainer, 2026-12-13, of `As couples, ones face out`).
+  /// * It has a count. A 0-count facing is the 0-count fold's
+  ///   ([_foldFacingStarFormingIntoPrevious]), which runs first.
+  /// * [hall] states no ender of its own, only the neutral `none` its line
+  ///   reads as *(agent's call: a fold never overwrites a stated ender)*.
+  /// * No top-level `;`, `||` or `//`, no `while`, and no `and` (`face each
+  ///   other and fall back` is a move).
+  ///
+  /// Whom: a dancer the line names, read as a courtesy turn's `face N2` is
+  /// (`neighbor` → `neighbors`, `N2` → `nextNeighbors`, `woman two` →
+  /// `twosRole2`), and `neighbor N2` as `N2` *(agent's call)*. A line naming
+  /// no dancer (`Face center of line of four`, `Individually, face across`)
+  /// leaves whom unstated and keeps its words as the note, as does a line
+  /// that says more than whom (`Individually, …`).
+  static ({String? whom, String? note})? _hallFacingLine(
+    Figure hall,
+    Figure line,
+  ) {
+    if (!line.isCustom || line.beats <= 0) return null;
+    final ender = hall.params['ender'];
+    if (ender != null && ender != 'none') return null;
+    final text = (line.params['text'] as String? ?? '').trim();
+    if (text.isEmpty ||
+        text.length > kMaxClauseNote ||
+        hasTopLevelSeparator(text, ';') ||
+        hasTopLevelSeparator(text, '||') ||
+        hasTopLevelSeparator(text, '//') ||
+        _whileWord.hasMatch(text) ||
+        _andWordRe.hasMatch(text)) {
+      return null;
+    }
+    final m = _wholeLineFacingRe.firstMatch(text);
+    if (m == null) return null;
+    final note = '${text[0].toLowerCase()}${text.substring(1)}';
+    final whom = _hallFaceDancer(hall.move, m[2]!.trim().toLowerCase());
+    return (whom: whom, note: whom == null || m[1] != null ? note : null);
+  }
+
+  /// `Face <x>`, optionally led by `Individually,`, `All` or `Everyone`
+  /// (group 1); group 2 is `<x>`.
+  static final RegExp _wholeLineFacingRe = RegExp(
+    r'^(individually,?\s+|all\s+|everyone\s+)?face\s+(\S.{0,80})$',
+    caseSensitive: false,
+  );
+
+  static final RegExp _andWordRe = RegExp(r'\band\b', caseSensitive: false);
+
+  /// `neighbor N2`: the second neighbor, which TCB also writes as `N2`.
+  static final RegExp _neighborNumberRe = RegExp(r'^neighbou?r\s+(n\d)$');
+
+  /// The dancer [words] names, when it is a value [move]'s `faceWhom` holds.
+  static String? _hallFaceDancer(String? move, String words) {
+    final numbered = _neighborNumberRe.firstMatch(words)?[1] ?? words;
+    final value = tcbPassPeople[numbered] ?? resolveDancerSetPhrase(numbered);
+    if (value == null || value == ParamVocab.unspecified || move == null) {
+      return null;
+    }
+    final choices = contraTaxonomy
+        .resolve(move)
+        ?.params[hallFaceWhomParam]
+        ?.choices;
+    return choices != null && choices.contains(value) ? value : null;
   }
 
   /// A "turn as couples" line: a standalone figure whose scrubbed text ENDS with
