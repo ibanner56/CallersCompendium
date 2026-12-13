@@ -1522,15 +1522,22 @@ final Map<String, _MoveRule> _rules = {
     }
     return const {};
   }),
-  'set': _MoveRule(
-    'ecd_set',
-    (b, c) => _params({
+  'set': _MoveRule('ecd_set', (b, c) {
+    // `set left and right` names both sides; `set left`, `set to the left`
+    // and `set left only` name one (#2850). A set that names no side keeps
+    // the default, both sides, unless it says `only`, which needs a side.
+    final bothSides = b.take<bool>(ecdSetBothSidesParam);
+    final only = b.take<bool>('setOnly') == true;
+    final direction = _sideAs(b, 'direction');
+    if (only && (bothSides != null || direction is! String)) return null;
+    return _params({
       'who': _whoOf(b, objectIsWho: false),
       'whom': _whom(b, const {'to'}),
       'where': _where(b, const ['forward', 'along', 'across']),
-      'direction': _sideAs(b, 'direction'),
-    }),
-  ),
+      'direction': direction,
+      ecdSetBothSidesParam: bothSides ?? (direction is String ? false : null),
+    });
+  }),
   'honor': _MoveRule('ecd_honor', (b, c) {
     final subject = b.take<List<String>>('who');
     final object = b.take<List<String>>('object');
@@ -2491,6 +2498,11 @@ class _Reader {
       }
       // `set right and left`: the side set to first, then the other.
       if (verb.rule == 'set' && takeSetSides(bag)) continue;
+      // `set left only`: that side and not the other (#2850).
+      if (verb.rule == 'set' && word == 'only' && bag.put('setOnly', true)) {
+        pos++;
+        continue;
+      }
       if (_boundaryWords.contains(word)) break;
       if (!takePostModifier(bag)) {
         pos = start;
@@ -3019,13 +3031,15 @@ class _Reader {
     return ok && takeShoulder(bag);
   }
 
-  /// `right and left`, `L & R` after a set: the side set to first.
+  /// `right and left`, `L & R` after a set: the side set to first, and that
+  /// the set goes to both sides (#2850).
   bool takeSetSides(_Bag bag) {
     final first = _sideWords[at(pos) ?? ''];
     final second = _sideWords[at(pos + 2) ?? ''];
     if (first == null || at(pos + 1) != 'and' || second == null) return false;
     if (first == second) return false;
     if (!bag.put('side', first)) return false;
+    if (!bag.put(ecdSetBothSidesParam, true)) return false;
     pos += 3;
     return true;
   }

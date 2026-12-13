@@ -1357,6 +1357,7 @@ void main() {
           'who': ['partners'],
           'direction': 'right',
           'where': 'forward',
+          'bothSides': true,
         },
         null,
       ),
@@ -1365,6 +1366,7 @@ void main() {
         {
           'who': ['firstCorners'],
           'direction': 'right',
+          'bothSides': true,
         },
         null,
       ),
@@ -1373,6 +1375,7 @@ void main() {
         {
           'who': ['secondCorners'],
           'direction': 'left',
+          'bothSides': true,
         },
         null,
       ),
@@ -1974,6 +1977,49 @@ void main() {
 
       test('#1L names a dancer by position, which no selector holds', () {
         staysCustom('#1L cast');
+      });
+    });
+
+    group('a set to one side or to both (#2850)', () {
+      test('one side named alone is that side only', () {
+        for (final line in [
+          'set left',
+          'set to the left',
+          'set left only',
+          'set to the left only',
+        ]) {
+          reads(line, 'ecd_set', {'direction': 'left', 'bothSides': false});
+        }
+        reads('set right', 'ecd_set', {
+          'direction': 'right',
+          'bothSides': false,
+        });
+      });
+
+      test('two sides named start on the first', () {
+        for (final line in ['set left and right', 'set L & R']) {
+          reads(line, 'ecd_set', {'direction': 'left', 'bothSides': true});
+        }
+        reads('set right and left', 'ecd_set', {
+          'direction': 'right',
+          'bothSides': true,
+        });
+      });
+
+      test('a set that names no side keeps the default, both sides', () {
+        reads('set', 'ecd_set', {});
+      });
+
+      test('`only` with no side, or after both sides, is not read', () {
+        staysCustom('set only');
+        staysCustom('set right and left only');
+      });
+
+      test('one-sided and two-sided sets of a side read differently', () {
+        expect(
+          read('set left').params,
+          isNot(read('set left and right').params),
+        );
       });
     });
 

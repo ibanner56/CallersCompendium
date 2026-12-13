@@ -976,6 +976,7 @@ class CompendiumRepositories {
     rollAwayPreV41HalfSashayRepairDoneKey: null,
     callersBoxRollAwayStayPutRepairDoneKey: null,
     starPromenadeCenterNoteMigrationDoneKey: null,
+    ecdSetBothSidesBackfillDoneKey: null,
     shareableTextNormalisationScopeKey: _normalisationScope,
     normalisationDerivedIndexRepairDoneKey: null,
     customFieldIndexRepairDoneKey: null,
@@ -1131,6 +1132,10 @@ class CompendiumRepositories {
         onProgress: onDerivedRebuildProgress,
       );
       rebuiltThisCall = await _migrateStarPromenadeCenterNotesIfNeeded(
+        alreadyRebuilt: rebuiltThisCall,
+        onProgress: onDerivedRebuildProgress,
+      );
+      rebuiltThisCall = await _backfillEcdSetBothSidesIfNeeded(
         alreadyRebuilt: rebuiltThisCall,
         onProgress: onDerivedRebuildProgress,
       );
@@ -3142,6 +3147,79 @@ class CompendiumRepositories {
     }
 
     await _writeSweepMarker(starPromenadeCenterNoteMigrationDoneKey, '"done"');
+    return alreadyRebuilt || rewroteAny;
+  }
+
+  /// Writes `bothSides: true` into every stored `ecd_set` that does not
+  /// state it (ECD taxonomy v2, #2850): a set stored before v2 means the
+  /// usual set to both sides, the flag's default. A set that states the flag
+  /// is left alone, so a second run finds nothing to do
+  /// ([DanceRepository.backfillEcdSetBothSidesFigures]). See
+  /// [ecdSetBothSidesBackfillDoneKey].
+  ///
+  /// Row rewrites and the durable derived-rebuild marker are committed
+  /// together, then the derived rows are rebuilt (the flag is in each row's
+  /// stored params, which structured search reads, and in its canonical
+  /// text), then the marker is written. The rebuild is owed by the rewrite
+  /// alone: a dance with no set has no canonical text that changed, and an
+  /// earlier rebuild in the same call read the rows before this pass.
+  Future<bool> _backfillEcdSetBothSidesIfNeeded({
+    required bool alreadyRebuilt,
+    DerivedRebuildProgressCallback? onProgress,
+  }) async {
+    final done = await db
+        .customSelect(
+          'SELECT 1 FROM settings WHERE key = ? AND deleted_at IS NULL',
+          variables: [Variable.withString(ecdSetBothSidesBackfillDoneKey)],
+        )
+        .get();
+    if (done.isNotEmpty) return alreadyRebuilt;
+
+    final rows = await db
+        .customSelect(
+          'SELECT id, figures_json FROM dances',
+          readsFrom: {db.dances},
+        )
+        .get();
+    var rewroteAny = false;
+    await db.transaction(() async {
+      for (final row in rows) {
+        final figures = _decodeSweepFigures(row.read<String>('figures_json'));
+        // Skipped, not rewritten: the stored bytes stay exactly as they are.
+        if (figures == null) continue;
+        final backfilled = dances.backfillEcdSetBothSidesFigures(figures);
+        if (identical(backfilled, figures)) continue;
+        rewroteAny = true;
+        // normalization-structure-exempt: derived maintenance writes encoded
+        // figures already produced from the canonical dance model.
+        await db.customUpdate(
+          // sync-invariant-exclusion: maintenance-backfill is idempotent; not a sync record edit.
+          'UPDATE ${db.dances.actualTableName} SET figures_json = ? '
+          'WHERE id = ?',
+          variables: [
+            Variable<String>(encodeFigures(backfilled)),
+            Variable<String>(row.read<String>('id')),
+          ],
+          updates: {db.dances},
+          updateKind: UpdateKind.update,
+        );
+      }
+      if (rewroteAny) {
+        await _writeSweepMarker(derivedRebuildRequiredKey, 'true');
+      }
+    });
+
+    if (rewroteAny) {
+      await runDerivedRebuild(onProgress: onProgress);
+      await db.customUpdate(
+        'DELETE FROM ${db.settings.actualTableName} WHERE key = ?',
+        variables: [Variable<String>(derivedRebuildRequiredKey)],
+        updates: {db.settings},
+        updateKind: UpdateKind.delete,
+      );
+    }
+
+    await _writeSweepMarker(ecdSetBothSidesBackfillDoneKey, '"done"');
     return alreadyRebuilt || rewroteAny;
   }
 }

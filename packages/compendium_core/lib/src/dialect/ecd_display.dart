@@ -1,3 +1,4 @@
+import '../taxonomy/ecd_taxonomy.dart';
 import '../taxonomy/param_types.dart';
 
 /// How an English Country Dance movement's template becomes a line (ADR-006
@@ -169,9 +170,23 @@ String? ecdSlotWords(
         'up' || 'down' => '$value',
         _ => 'back',
       };
-    // A set's side is shown only when it is not right (§7.1).
+    // A set's side is shown only when it is not right (§7.1), unless the set
+    // goes to the right only (#2850): "set right" is then all that says so.
     case 'direction' when move == 'set' && !forCanonical:
-      return value == 'right' ? '' : null;
+      return value == 'right' && params[ecdSetBothSidesParam] != false
+          ? ''
+          : null;
+    // A set to both sides names the second side after the first ("set left
+    // and right"); a set to the right and back reads plain "set", as a set
+    // states its usual right-and-left by saying nothing (#2850). A set to
+    // one side that names no side says only that.
+    case ecdSetBothSidesParam when move == 'set' && !forCanonical:
+      return switch ((value, params['direction'])) {
+        (false, 'right' || 'left') => '',
+        (false, _) => 'to one side',
+        (_, 'left') => 'and right',
+        _ => '',
+      };
   }
   if (!forCanonical && value == 'counterclockwise') return 'counter-clockwise';
   return null;
