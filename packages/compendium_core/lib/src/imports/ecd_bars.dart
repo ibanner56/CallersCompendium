@@ -191,7 +191,10 @@ final RegExp _barRange = RegExp(
 /// bracketed (`(8)`, `[8]`, a compound `(4,4)` or `(4+4)`) or with `beats`
 /// (`8 beats`). The bars are the
 /// count, so such a line is kept whole as text, its words unchanged, with the
-/// bars' count: a bar range outranks the beats a line states beside it.
+/// bars' count: a bar range outranks the beats a line states beside it
+/// (Hudson, the maintainer, in the 19 November 2026 ruling "the meter is the
+/// rule"; #2970 changed only what a bar holds, putting a stated beats per
+/// bar ahead of the meter, and a line's bars still outrank its beats).
 bool ecdRestStatesBeats(String rest) => _statedBeats.hasMatch(rest);
 
 final RegExp _statedBeats = RegExp(

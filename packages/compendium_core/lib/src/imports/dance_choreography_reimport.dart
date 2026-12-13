@@ -36,24 +36,23 @@ import '../storage/repositories/repositories.dart';
 /// existing formation is kept as well, so a dance never pairs one form's
 /// shape with the other form's figures. (ADR-006 W6, part 3.)
 ///
-/// An English dance's figures are counted in bars of its meter, so when the
-/// incoming figures are taken and the existing dance has no meter (or no
-/// key), the incoming one fills it: a dance imported as contra keeps its
+/// An English dance's figures are counted in bars of its meter where it
+/// states no beats per bar, so when the incoming figures are taken and the
+/// existing dance has no meter (or no key), the incoming one fills it: a dance imported as contra keeps its
 /// Music only as a note, and re-imported as English it would otherwise count
 /// its bars at two beats where the source counted three. A meter or key the
 /// existing dance already has is the person's and stays.
 ///
 /// The phrases those figures are counted against travel with them the same
 /// way: when the incoming figures are taken and the existing dance has the
-/// standard phrase structure (stored as `''`), the incoming structure
-/// replaces it, so a dance in 3/2 counts its phrases in 3-beat bars (`4*8*3`)
-/// as a fresh import of it would. A structure the existing dance already has
-/// (one the person set, or an earlier import's) stays. A stated beats per bar
-/// (`Dance.beatsPerBar`, #2970), which sets that structure's beats per bar,
-/// comes with it: the incoming one is taken only where the incoming structure
-/// is and the existing dance states none, so the count and the structure come
-/// from one source. One the existing dance states stays; a form change away
-/// from English drops it, as the [Dance] constructor clears it.
+/// standard phrase structure (stored as `''`) and states no beats per bar
+/// (`Dance.beatsPerBar`, #2970), the incoming structure replaces it, with the
+/// incoming dance's count, so a dance in 3/2 counts its phrases in 3-beat bars
+/// (`4*8*3`) as a fresh import of it would. The structure and the count
+/// travel together, since the count sets the structure's beats per bar: a
+/// dance with a structure of its own (one the person set, or an earlier
+/// import's), or a count of its own, keeps both of its own. A form change
+/// away from English drops the count, as the [Dance] constructor clears it.
 Dance withReimportedChoreography(
   Dance existing,
   Dance incoming, {
@@ -66,6 +65,13 @@ Dance withReimportedChoreography(
     _ => null,
   };
   final keepsForm = incomingFigures == null && incoming.form != existing.form;
+  // The incoming phrase structure and stated beats per bar travel together
+  // (#2970): taken only onto the standard structure of a dance that states no
+  // count, so a count is never left over a structure it did not set.
+  final takesStructure =
+      incomingFigures != null &&
+      existing.phraseStructure.raw.isEmpty &&
+      existing.beatsPerBar == null;
   return existing.copyWith(
     // `null` keeps the existing value.
     title: alsoTitleAndCredit ? incoming.title : null,
@@ -81,16 +87,8 @@ Dance withReimportedChoreography(
     musicalKey: incomingFigures != null && existing.musicalKey.isEmpty
         ? incoming.musicalKey
         : null,
-    phraseStructure:
-        incomingFigures != null && existing.phraseStructure.raw.isEmpty
-        ? incoming.phraseStructure.raw
-        : null,
-    beatsPerBar:
-        incomingFigures != null &&
-            existing.phraseStructure.raw.isEmpty &&
-            existing.beatsPerBar == null
-        ? incoming.beatsPerBar
-        : null,
+    phraseStructure: takesStructure ? incoming.phraseStructure.raw : null,
+    beatsPerBar: takesStructure ? incoming.beatsPerBar : null,
     formation: keepsForm ? null : incoming.formation,
     progression: incoming.progression,
     provenance: provenance ?? existing.provenance,

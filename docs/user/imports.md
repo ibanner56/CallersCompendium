@@ -628,8 +628,10 @@ How the values come in:
   its values there. The app now exports such a field as **Tempo (2)**.
 - **Beats per bar** is how many beats a bar of an English dance is counted
   in, a whole number from 1 to 12, such as `2` for a 4/4 dance counted in 2
-  (the editor's **Counted in**). It is kept on an English dance; anything
-  else, or a count on another type of dance, goes into the calling notes.
+  (the editor's **Counted in**). It is kept on an English dance, and its
+  phrases are counted in bars of that many beats too (`3` gives four 8-bar
+  phrases of 3 beats). Anything else, or a count on another type of dance,
+  goes into the calling notes.
 - **Tags** are separated by commas, matched to your tags by name, and added
   when new. Your **Import defaults** tags are added too. To keep a comma inside
   a tag, write `\,` (the app's own export does); a backslash is written `\\`,
@@ -1464,8 +1466,10 @@ counted in bars of the meter; a meter or key you already set stays. In the same
 way, a dance with the standard phrase structure takes the incoming one, so a
 dance in 3/2 counts its phrases in 3-beat bars (`4*8*3`) as a fresh import
 would; a phrase structure you already set stays. The beats a bar is
-**Counted in** come with that phrase structure: the dance takes the incoming
-count only when it takes the incoming phrases and states no count of its own.
+**Counted in** travel with the phrase structure: the dance takes the incoming
+phrases and count together, only when it has the standard phrases and states
+no count of its own. A dance that states a count keeps its own phrases and
+count.
 
 Everything else on the dance is yours and stays as it is: its title, authors,
 calling notes, walkthrough, status, rating, tags, links, tunes, custom fields and

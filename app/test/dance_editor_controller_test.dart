@@ -1561,7 +1561,8 @@ void main() {
       );
 
       test(
-        'a count out of range counts nothing and is refused on save',
+        'a count out of range counts nothing: the Meter counts the bars, and '
+        'the built dance states no count (the field refuses it on save)',
         () async {
           final repos = openTestRepositories();
           final controller = await openDance(repos);
@@ -1570,6 +1571,7 @@ void main() {
           expect(controller.statedBeatsPerBar, 4);
           expect(controller.phraseController.text, '4*8*4');
           expect(counts(controller), List.filled(8, 16));
+          expect(controller.buildDance().beatsPerBar, isNull);
         },
       );
 

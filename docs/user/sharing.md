@@ -183,7 +183,8 @@ there is one more: **Print calling cards**, one small card for each of the progr
 
 The set list — text and PDF alike — is titles, event details, and slot notes by
 default, with each dance's author shown next to its title if you have authors
-turned on, and its meter, key and tempo if you have meter, key, tempo and
+turned on, and its meter, key and tempo (with the beats an English dance is
+counted in, where they differ from its meter) if you have meter, key, tempo and
 Barnes turned on
 (see [Choose which dance fields appear](#choose-which-dance-fields-appear)
 below). When you choose **Share set
@@ -191,7 +192,8 @@ list (text)**, **Copy set list**, or **Export / print PDF**, the app asks
 **Include figures?** with two choices:
 
 - **Set list only** — titles, event details, slot notes, the author, and the
-  meter, key and tempo (the default). None of your other selected dance fields appear
+  meter, key and tempo, with the beats an English dance is counted in (the
+  default). None of your other selected dance fields appear
   here — formation, level, mixer, status, phrase, calling notes, walkthrough,
   tunes, hook, sources, the composed and interpreted years, the interpreters
   and the Barnes reference only ever show up on the richer per-dance card

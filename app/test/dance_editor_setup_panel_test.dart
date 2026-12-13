@@ -479,6 +479,11 @@ void main() {
       await tester.ensureVisible(more);
       await tester.tap(more);
       await tester.pumpAndSettle();
+      // The Meter field is there, in More details, so the panel was read.
+      expect(
+        find.byKey(const ValueKey('meter-field'), skipOffstage: false),
+        findsOneWidget,
+      );
       expect(
         find.byKey(const ValueKey('beats-per-bar-field'), skipOffstage: false),
         findsNothing,

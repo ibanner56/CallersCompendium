@@ -325,10 +325,12 @@ never fills a Barnes reference: unlike the meter, no bar is counted by it
 (Claude's call while implementing #2969). A stated beats per bar (#2970) is
 dropped by a change of form too, and named in a sentence of its own. Within
 English, it travels with the phrase structure it sets: a re-import takes the
-incoming count only when it takes the incoming structure (the dance's is the
-standard one) and the dance states none; a count the dance states stays
-(the agent's call while implementing #2970: the alternative, filling it
-like the meter, could set a count its kept structure does not follow).
+incoming structure and the incoming count together, only onto a dance with
+the standard structure that states no count; a dance with a count or a
+structure of its own keeps both (the agent's call while implementing #2970:
+the alternatives, filling the count like the meter or taking the structure
+whatever the count, could each leave a count over a structure it did not
+set, such as a 4/4 dance counted in 2 on `4*8*4`).
 
 This applies to every source that reaches the pipeline: `.ccshare` and other
 Compendium archives, published collections, Caller's Companion `.USR`, ContraDB
@@ -2522,7 +2524,11 @@ form, is kept in the calling notes under its column's name, as any value
 that does not fit is), and the stated beats per bar
 (`CsvColumnTarget.beatsPerBar`, #2970: a whole number from 1 to 12, digits
 only, on an English row, kept in the notes otherwise in the same way; it also
-counts the row's bars ahead of its meter, as the export counted them), and the
+counts the row's bars ahead of its meter, as the export counted them, and sets
+the row's phrase structure as an import does for a stated meter,
+`ecdPhraseStructureFor`: `4*8*3`, or the standard structure at 2; a row that
+states only a meter keeps the standard structure, an older mismatch left as
+it is), and the
 columns with no field to go back into (a square's kind, repeat order, new
 partner and singing call, and the published sources; `csvNotesOnlyHeaders`)
 start on `CsvColumnMapping.labelledNotes`, kept in the calling notes as

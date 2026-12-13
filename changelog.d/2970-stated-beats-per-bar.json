@@ -3,11 +3,11 @@
   "user_visible": true,
   "app": {
     "added": [
-      "An English dance has a Counted in field beside its meter: how many beats a bar is counted in, from 1 to 12, for a dance whose source counts it other than its meter says, such as a 4/4 dance counted in 2. Its figures, phrases and bar ranges are then counted in bars of that many beats, and changing it rescales the figures and phrases as a Meter edit does, with the same Undo. The dance's details, its Perform card, printed and shared cards and the set list show it after the meter where the two differ, such as \"Meter: 4/4 · Counted in 2\".",
-      "The dances spreadsheet export has a Beats per bar column, and the spreadsheet import reads one back on an English dance, counting that row's bar counts by it. A value it cannot use is kept in the calling notes."
+      "An English dance has a Counted in field beside its meter: how many beats a bar is counted in, from 1 to 12, for a dance whose source counts it other than its meter says, such as a 4/4 dance counted in 2. Its figures, phrases and bar ranges are then counted in bars of that many beats (it has no effect where the phrases differ in beats per bar, which count phrase by phrase), and changing it rescales the figures and phrases as a Meter edit does, with the same Undo. The dance's details, its Perform card, printed and shared cards and the set list show it after the meter where the two differ, such as \"Meter: 4/4 · Counted in 2\".",
+      "The dances spreadsheet export has a Beats per bar column, and the spreadsheet import reads one back on an English dance, counting that row's bars and phrases by it. A value it cannot use is kept in the calling notes."
     ],
     "changed": [
-      "Re-importing an English dance from a source that makes it a contra dance now also removes the beats it is counted in, and the preview says so. A re-import takes the incoming count only with the incoming phrase structure, and only when the dance states none."
+      "Re-importing an English dance from a source that makes it a contra dance now also removes the beats it is counted in, and the preview says so. A re-import takes the incoming phrase structure and count together, and only onto a dance that has the standard phrase structure and states no count; a dance that states one keeps its own phrases and count."
     ],
     "data_migrations": [
       "The app adds an empty beats-per-bar count to your saved dances the first time it opens; nothing else changes. A backup or shared file that holds a dance with a count can't be restored by an older version of the app, and an older version imports such a shared file without the count, after a warning that the file is from a newer version."
@@ -16,7 +16,7 @@
   "core": {
     "added": [
       "`Dance.beatsPerBar` (`int?`, 1 to `ecdMaxBeatsPerBar` 12, ECD only via `formHasBeatsPerBar`; the constructor reads a value out of range or on another form as null), `isDanceBeatsPerBarInRange` and `danceBeatsPerBarFromImport`. `danceBeatsPerBar` and `barTimingFor` take it, and it outranks the meter, which outranks the phrase structure; phrases that differ in beats per bar still count phrase by phrase. `barTimingForDance` and `danceBeatsPerBarToShow` are new, and `ecdMeterForBars` names a stated count as a meter.",
-      "Schema v43: the nullable `dances.beats_per_bar` column (`_ensureV43Schema`, now also run on open for a database stamped v43 without it), classified `_choreography` in the privacy registry.",
+      "Schema v43: the nullable `dances.beats_per_bar` column (`_ensureV43Schema`), classified `_choreography` in the privacy registry.",
       "Archive v9 (`archiveSchemaVersionDanceBeatsPerBar`): a dance's `beatsPerBar`, written only when set; an archive is stamped v9 only when a dance has one (or a tempo).",
       "Device Sync carries the dance key `beatsPerBar`, omitted when null (`omittedDanceDefaults`), without a wire bump; a fresh-attach merge takes it from the most recent copy of the merged dance's form that holds one, as for `tempo`.",
       "`CsvColumnTarget.beatsPerBar`; `DanceExportLabels.countedIn` puts it on a card's music line. The `FigureReparser` and `EcdDanceMigrator` callbacks take the dance's `beatsPerBar`."

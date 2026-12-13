@@ -30,8 +30,8 @@ counted every figure at twice the bars its source meant
 ([#2970](https://github.com/ibanner56/CallersCompendium/issues/2970)).
 §5.5 records the new rule; §9.2 point 11 records the details.
 - **The maintainer (13 December 2026, in the triage session recorded on
-  #2970)** chose the storage, option (b) of the two the agent set out: a new nullable dance field,
-  `Dance.beatsPerBar` (`dances.beats_per_bar`, schema v43 and archive v9),
+  #2970)** chose the storage, option (b) of the two the agent set out: a new
+  nullable dance field, `Dance.beatsPerBar` (`dances.beats_per_bar`, schema v43 and archive v9),
   that outranks the meter and also sets the phrase structure's beats per bar.
 - **The agent proposed, in the issue**, the rule order (a stated count, then
   the meter, then the phrase structure; a tune whose phrases differ in beats
@@ -842,10 +842,10 @@ other points below are this ADR's proposal.
   such as 2 for a 4/4 dance counted in 2); with none stated, by its meter
   when the meter states one; and otherwise by its phrase structure
   (`danceBeatsPerBar` in `bar_count.dart`, and `ecdMeterForBars` in
-  `ecd_bars.dart` for a typed bar range). The stated count's storage is the
-  maintainer's choice of 13 December 2026, and the order the agent's proposal
-  adopted with it (#2970, "What changed when a stated beats per bar was
-  added" above). It replaces the maintainer's rule of 19 November 2026, under
+  `ecd_bars.dart` for a typed bar range). The maintainer ruled on the stated
+  count's storage only (option (b), 13 December 2026); the order is the
+  agent's proposal, which the maintainer has not ruled on (#2970, "What
+  changed when a stated beats per bar was added" above). It replaces the maintainer's rule of 19 November 2026, under
   which the meter decided. The editor sets the phrase structure's beats per
   bar to the stated count, or to the meter's with none, so the phrases and
   the figures agree. The phrase structure records
@@ -1741,25 +1741,30 @@ recommendation; the answer is quoted.
    in: `dances.beats_per_bar`, a whole number from 1 to 12
    (`ecdMaxBeatsPerBar`), `NULL` when not stated, joining schema v43 and
    archive v9 while both were unreleased. Who decided what is set out in
-   "What changed when a stated beats per bar was added" above: the storage
-   is the maintainer's choice; the order (count, meter, phrase structure),
-   the inputs and the display are the agent's proposal, adopted without
-   objection. Point 9's answer that a 4/4 bar counts four beats still holds
-   for a dance that states no count. The `Dance` constructor reads a count
-   out of range, or on another form, as not stated, as it clears the tempo
-   (point 10). The editor's **Counted in** field sits beside Meter; setting,
-   changing or clearing it sets the phrases' beats per bar and keeps each
-   figure's length in bars, as a Meter edit does (pre-release audit finding
-   A2-02), in one undo step with the same notice. Where the meter states
-   another count, or none, the dance's tune details read "Counted in 2"
-   after the meter. A CSV **Beats per bar** column fills it and counts the
-   row's bars by it. The agent's calls while implementing it, not the
-   maintainer's: a fresh-attach sync merge takes it as the tempo is taken
-   (sync-spec §6.7); an English re-import takes the incoming count only when
-   it also takes the incoming phrase structure and the dance states none; a
-   linked import takes the source's count and does not keep the linked-over
-   dance's, since it takes the source's phrase structure; no Dance Organiser
-   or Caller's Companion field fills it, as neither is known to state one.
+   "What changed when a stated beats per bar was added" above: the storage is
+   the maintainer's choice, option (b), and the only part ruled on; the order
+   (count, meter, phrase structure), the inputs and the display are the
+   agent's proposal, which the maintainer has not ruled on. Point 9's answer
+   that a 4/4 bar counts four beats still holds for a dance that states no
+   count. The `Dance` constructor reads a count out of range, or on another
+   form, as not stated, as it clears the tempo (point 10). Where the phrases
+   differ in beats per bar they count phrase by phrase, so a count has no
+   effect there and is not shown. The editor's **Counted in** field sits
+   beside Meter; setting, changing or clearing it sets the phrases' beats per
+   bar and keeps each figure's length in bars, as a Meter edit does
+   (pre-release audit finding A2-02), in one undo step with the same notice.
+   Where the meter states another count, or none, the dance's tune details
+   read "Counted in 2" after the meter. A CSV **Beats per bar** column fills
+   it, counts the row's bars by it and sets the row's phrase structure to it.
+   The agent's calls while implementing it, not the maintainer's: a
+   fresh-attach sync merge takes it as the tempo is taken (sync-spec §6.7);
+   an English re-import takes the incoming phrase structure and count
+   together, only onto a dance with the standard structure that states no
+   count, and otherwise keeps both of the dance's own; a linked import takes
+   the source's count and does not keep the linked-over dance's, since it
+   takes the source's phrase structure, though it keeps the linked-over meter
+   where the source states none; no Dance Organiser or Caller's Companion
+   field fills it, as neither is known to state one.
 
 ### 9.3 Figures from a caller's notes
 

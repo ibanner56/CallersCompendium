@@ -23,7 +23,8 @@ import '../taxonomy/param_types.dart' show ParamKind, ParamSpec;
 import 'author_tokenizer.dart';
 import 'borrowed_figure_reading.dart';
 import 'callersbox_figure_dialect.dart' show splitTopLevel;
-import 'ecd_bars.dart' show ecdBeatsPerBar, ecdMeterForBars;
+import 'ecd_bars.dart'
+    show ecdBeatsPerBar, ecdMeterForBars, ecdPhraseStructureFor;
 import 'ecd_figure_parser.dart' show ecdRingDancers, readEcdLineFigures;
 import 'ecd_formation.dart' show ecdFormationFromContra;
 import 'figure_front_end_fan_out.dart';
@@ -908,6 +909,18 @@ StructuredDraft csvRowToDraft(
     walkthrough: walkthrough,
     meter: meter,
     musicalKey: key,
+    // A stated beats per bar sets the phrases' too, as an import writes them
+    // for a stated meter ([ecdPhraseStructureFor]: `4*8*3`, or the standard
+    // structure at two), so the count and the phrases agree (#2970). The
+    // sheet holds no phrase structure of its own. A row stating only a meter
+    // keeps the standard structure, as it always has.
+    phraseStructure: statedBeatsPerBar == null
+        ? ''
+        : ecdPhraseStructureFor(
+            const [],
+            beatsPerBar: statedBeatsPerBar,
+            meterStated: true,
+          ),
     status: status ?? DanceStatus.active,
     difficultyLevelId: levelId,
     mixer: mixer ?? false,

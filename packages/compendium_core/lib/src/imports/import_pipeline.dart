@@ -1578,8 +1578,11 @@ class ImportPipeline {
     callingNotes: src.callingNotes,
     walkthrough: src.walkthrough,
     // A meter or key too: most sources carry none (the native archive, the
-    // Caller's Companion mapping and a CSV with those columns do), and a
-    // linked-over English dance counts its typed bar ranges by its meter.
+    // Caller's Companion mapping and a CSV with those columns do), and an
+    // English dance that states no beats per bar counts its typed bar ranges
+    // by its meter. A meter kept this way stays though the linked-over
+    // dance's stated beats per bar does not (below), so where [src] states
+    // none, the kept meter counts the bars.
     meter: src.meter.isNotEmpty ? src.meter : keepFrom?.meter ?? '',
     musicalKey: src.musicalKey.isNotEmpty
         ? src.musicalKey

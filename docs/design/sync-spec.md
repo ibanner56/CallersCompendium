@@ -4208,10 +4208,16 @@ have cleared it. The merged dance takes the count of the most recent copy of
 its form that holds one, or none; it is not part of the choreography
 fingerprint, and the same **limit** applies: a count cleared on the latest
 copy comes back from an older copy of the same form that holds one. The
-phrase structure is merged on its own, so a merged dance can hold a count
-from one copy and a structure from another; its figures are then counted by
-the count, whatever the structure's beats per bar. Decided by the agent while implementing #2970, following the
-tempo; the rejected alternative is the same as the tempo's.
+copies merged together share a phrase structure, since it is part of the
+choreography fingerprint (`_choreographyFields` in `dedupe.dart`) that groups
+them, so the count taken is one that was set beside that same structure.
+An older build keeps a count it was sent verbatim, as it keeps any unknown
+top-level key, but counts the dance's bars by its meter; a Meter edit on
+such a build rewrites the structure's beats per bar to the meter's and
+leaves the count as it was, so the count can then disagree with the
+structure until a build that reads it sets one or the other again. Decided
+by the agent while implementing #2970, following the tempo; the rejected
+alternative is the same as the tempo's.
 
 The square fields are taken from the latest copy too (but see *Which copy
 speaks for them* below), each one omitted when

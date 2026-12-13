@@ -70,10 +70,12 @@ BarTiming? barTimingForDance(Dance dance) => barTimingFor(
 /// The beats per bar [dance] states ([Dance.beatsPerBar]) when its tune
 /// details should say so beside its meter (#2970): when its meter states no
 /// beats per bar ([ecdBeatsPerBar]), or a different one, as a 4/4 dance
-/// counted in 2 does. Null when it states none, or its meter says the same.
+/// counted in 2 does. Null when it states none, or its meter says the same,
+/// or its phrases differ in beats per bar, where they are counted phrase by
+/// phrase and the count changes nothing ([barTimingFor]).
 int? danceBeatsPerBarToShow(Dance dance) {
   final stated = dance.beatsPerBar;
-  if (stated == null) return null;
+  if (stated == null || dance.phraseStructure.hasMixedMeter) return null;
   final meter = ecdBeatsPerBar(dance.meter);
   return meter.stated && meter.beatsPerBar == stated ? null : stated;
 }

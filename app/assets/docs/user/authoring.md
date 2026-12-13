@@ -486,7 +486,9 @@ another where there is not.
   two beats each. Leave it empty to count by the **Meter**. It sits beside
   **Meter** and works the same way: changing it sets the phrases and the
   figures' counts as a Meter edit does (see
-  [When you change the Meter](#when-you-change-the-meter)). Changing a dance to
+  [When you change the Meter](#when-you-change-the-meter)). Where the phrases
+  differ in beats to the bar (an A in 3/4 and a B in 6/8), each phrase counts
+  its own bars, so the count has no effect there and is not shown. Changing a dance to
   another type clears it when you save. The dance's detail view and its Perform
   card show it after the meter where the two differ, such as
   *Meter: 4/4 · Counted in 2*.

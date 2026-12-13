@@ -144,7 +144,8 @@ Visual design: Material 3 adaptive (Flutter), light/dark/high-contrast themes.*
   Cecil Sharp (1916)"; either line shows a year alone, labelled, when there
   are no names), formation, meter, key and an English dance's tempo (one
   labelled line, only when any is set; "Counted in 2" follows the meter
-  where the dance states a beats per bar the meter does not, #2970), hook, tags, status banner (deprecated/broken),
+  where the dance states a beats per bar the meter does not and its phrases
+  agree in beats per bar, #2970), hook, tags, status banner (deprecated/broken),
   provenance line ("via The Caller's Box · CC-BY-NC").
 - Figure table grouped by derived section (A1…), progression ¶ marker, then
   each figure's count in a column just before its words, at every width (#2231),
@@ -481,7 +482,8 @@ Visual design: Material 3 adaptive (Flutter), light/dark/high-contrast themes.*
   no upper bound), 7:1 contrast themes (dark-stage default), wake-lock on.
   The header adds the composed year to the authors line, the interpreters and
   interpreted year on their own line, the dance's meter (with "Counted in N"
-  where it states a beats per bar the meter does not), key and tempo on one
+  where it states a beats per bar the meter does not and its phrases agree
+  in beats per bar), key and tempo on one
   labelled row when any is set, and its Barnes reference on a labelled row
   of its own ("Barnes: BIII p. 92") when set. A `meanwhile` container
   (#590/#594) shows both concurrent sides on one card row joined by "while",

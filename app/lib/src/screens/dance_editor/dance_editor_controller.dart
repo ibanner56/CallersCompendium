@@ -2071,12 +2071,12 @@ class DanceEditorController extends ChangeNotifier {
     _fitSequenceTimingToForm(figureDrafts);
     _fitPhrasesToForm();
     // A Meter (or Counted in count) given while the dance was another form
-    // counts its bars now, as if typed now: when it states other beats than it did
-    // when the dance was last English (or the dance never was), the phrases
-    // take them in this undo step. Away from English and back with the same
-    // Meter changes nothing (ADR-006 §9.2 point 8). Unlike a Meter typed in
-    // an English dance ([onMeterChanged]), it changes no figure's count: the
-    // other form counted them in beats, not in bars to keep.
+    // counts its bars now, as if typed now: when it states other beats than
+    // it did when the dance was last English (or the dance never was), the
+    // phrases take them in this undo step. Away from English and back with
+    // the same Meter changes nothing (ADR-006 §9.2 point 8). Unlike a Meter
+    // typed in an English dance ([onMeterChanged]), it changes no figure's
+    // count: the other form counted them in beats, not in bars to keep.
     if (from != value) {
       _countsLeftInBars = null;
       _stepBars = null;
@@ -3193,10 +3193,11 @@ class DanceEditorController extends ChangeNotifier {
   /// A Meter that states the same beats in a bar as before (a word added after
   /// "3/4"), or none or several meters ("3/4 and 6/8"), leaves the phrases as
   /// they are, as does any Meter edit while the Counted in field states a
-  /// count; clearing that field gives the Meter back the bars. So does any Meter when the parts differ in beats to the bar
-  /// among themselves: a structure a caller set part by part (#2303) is never
-  /// flattened, whatever the Meter says, and typing the Meter a character at
-  /// a time cannot reach it.
+  /// count (clearing that field gives the Meter back the bars), and any edit
+  /// of either field when the parts differ in beats to the bar among
+  /// themselves: a structure a caller set part by part (#2303) is never
+  /// flattened, whatever the Meter or the count says, and typing the Meter a
+  /// character at a time cannot reach it.
   ///
   /// The figures keep their length in bars (pre-release audit finding A2-02;
   /// the maintainer's choice): a Meter edit that changes the beats in the bar
@@ -3443,9 +3444,9 @@ class DanceEditorController extends ChangeNotifier {
   /// The phrase structure text an English dance takes from a Meter, or a
   /// Counted in field, stating [perBar] beats to the bar ([statedBeatsPerBar]:
   /// the count when there is one, #2970), or null when it keeps the one it
-  /// has: the dance is not English, neither states one meter, the structure does
-  /// not parse, its parts differ in beats to the bar, or it already counts
-  /// [perBar]. Named phrases keep their names; an unnamed structure becomes
+  /// has: the dance is not English, neither states one count, the structure
+  /// does not parse, its parts differ in beats to the bar, or it already
+  /// counts [perBar]. Named phrases keep their names; an unnamed structure becomes
   /// the one an import writes for that meter (the standard `4*8*2` is
   /// `4*8*3` in 3/2, and the standard again in 2/2), so its phrases stay a
   /// whole number of bars. Named phrases followed the Meter first (ADR-006
