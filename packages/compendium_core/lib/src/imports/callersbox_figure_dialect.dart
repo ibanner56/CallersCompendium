@@ -3925,7 +3925,8 @@ FigureMatch? _balanceCustomShapeAnnotation(String scrubbed) {
 /// group's (the maintainer's ruling, 2026-12-13). Null on any other line, so
 /// a group before a balance in no shape (`[Heads (ones+fours)] balance`) is
 /// read as before, and so is a line whose group names a dancer that fills a
-/// `who` the rest leaves open (`[Ones] balance ring`, `who: ones`), as
+/// `who` the rest leaves open (a `Ones` group before `balance ring` is
+/// `who: ones`), as
 /// [_bracketAnnotation] reads it; a bare number is dropped, as there. An
 /// either-or line's first alternative is read without this entry
 /// ([_readEitherOr]), as before.
@@ -3949,7 +3950,8 @@ FigureMatch? _tcbBalanceShapeGroups(String scrubbed) {
     // A bare number is dropped, as [_bracketAnnotation] drops it.
     if (_numericOnly.hasMatch(body)) continue;
     // A dancer the group names fills a `who` the line leaves open
-    // (`[Ones] balance ring`), as [_bracketAnnotation] reads it: left to it.
+    // (a `Ones` group before `balance ring`), as [_bracketAnnotation] reads
+    // it: left to it.
     if (resolveDancerSetPhrase(body) != null) leadingDancer = true;
     notes.add(
       _isSquareRoleSetDescriptor(body)
