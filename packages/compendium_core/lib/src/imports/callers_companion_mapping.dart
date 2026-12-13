@@ -14,6 +14,7 @@ import '../util/text_sanitizer.dart';
 import '../util/uuid.dart';
 import 'author_tokenizer.dart';
 import 'beat_implied_balance.dart';
+import 'borrowed_figure_reading.dart';
 import 'callers_companion_comma_split.dart';
 import 'callers_companion_title_tail.dart';
 import 'callers_companion_user_fields.dart';
@@ -367,7 +368,9 @@ class CcFigureLineCache {
 /// unmapped level/formation, or an unparseable date all surface as
 /// [ImportIssue]s, and every body line becomes a structured or [customMove]
 /// figure via [parseFigureLinesFanOut], or [parseEcdFigureLine] for a dance
-/// whose Type is English (the parse-never-fails invariant). This
+/// whose Type is English (the parse-never-fails invariant), or, where that
+/// reading leaves a contra or English dance's line unrecognized, as figures
+/// borrowed from the other form ([readBorrowedFigures], ADR-010 §4.4). This
 /// is the single unit both the text adapter and the `.USR` reader call.
 ///
 /// The draft's identity is disposable: [newId] (default [uuidV4]) and
@@ -620,18 +623,81 @@ CcDanceMapping mapCallersCompanionDance(
   // Each section's label and the beats its figures count, from which an
   // English dance's named phrases are found ([ecdPhraseStructureFor]).
   final sectionBeats = <EcdSectionBeats>[];
+  // An English line is read by the ECD grammar, never as a contra move
+  // (ADR-006 §5.1), so its cache entry is kept apart from contra's. Each
+  // reading is the line's in a dance of that form, cached as such.
+  final ecd = form == DanceForm.ecd;
+  final ring = ecd
+      ? ecdRingDancers(formation.shape, detail: formation.detail)
+      : null;
+  final bar = ecd ? barBeats.beatsPerBar : null;
+  // [line] read as a line of an English dance in a ring of [ringDancers]
+  // dancers, with the meter's [beatsPerBar].
+  List<Figure> readEnglish(String line, {int? ringDancers, int? beatsPerBar}) {
+    final cached = lineCache?.lookup(
+      line,
+      ecd: true,
+      ringDancers: ringDancers,
+      beatsPerBar: beatsPerBar,
+    );
+    if (cached != null) return cached;
+    // `(4) First corners trade by right  (4) Second corners trade by
+    // right`: each count starts a figure of its own, and each piece is
+    // read as a line of its own.
+    final read = [
+      for (final piece in splitCcEcdCountedLine(
+        line,
+        beatsPerBar: barBeats.beatsPerBar,
+      ))
+        ..._ecdPieceFigures(piece, ringDancers: ringDancers, meter: meter),
+    ];
+    lineCache?.remember(
+      line,
+      read,
+      ecd: true,
+      ringDancers: ringDancers,
+      beatsPerBar: beatsPerBar,
+    );
+    return read;
+  }
+
+  // [line] read as a line of a contra or square dance.
+  List<Figure> readContra(String line) {
+    final cached = lineCache?.lookup(line);
+    if (cached != null) return cached;
+    final prefix = splitCcBeatPrefix(line);
+    final first = parseFigureLinesFanOut(
+      prefix.text,
+      beats: prefix.beats,
+      laterClausesShareLineCount: true,
+    );
+    final produced =
+        _retryHyphenatedHand(prefix.text, prefix.beats, first) ?? first;
+    // A line that names several figures separated by commas is split only
+    // when it did not read whole, or read with a note holding its last piece
+    // (#1975); the split shares out the beats itself.
+    final split =
+        produced.any((f) => f.isCustom) ||
+            noteSwallowsPieces(prefix.text, produced)
+        ? splitCallersCompanionCommaLine(
+            prefix.text,
+            beats: prefix.beats,
+            parts: prefix.parts,
+          )
+        : null;
+    final allocated = withBeatImpliedBalance(
+      prefix.text,
+      split ?? _allocateCompoundBeats(produced, prefix.parts),
+    );
+    lineCache?.remember(line, allocated);
+    return allocated;
+  }
+
   for (final section in record.body) {
     final firstFigure = figures.length;
     for (final rawLine in section.lines) {
       final line = rawLine.trim();
       if (line.isEmpty) continue;
-      // An English line is read by the ECD grammar, never as a contra move
-      // (ADR-006 §5.1), so its cache entry is kept apart from contra's.
-      final ecd = form == DanceForm.ecd;
-      final ring = ecd
-          ? ecdRingDancers(formation.shape, detail: formation.detail)
-          : null;
-      final bar = ecd ? barBeats.beatsPerBar : null;
       // The bars are counted after a `(8)` prefix, so look past it too, in
       // every piece the line is read as.
       if (ecd &&
@@ -641,63 +707,26 @@ CcDanceMapping mapCallersCompanionDance(
           )) {
         countedBarsUnstated = true;
       }
-      final cached = lineCache?.lookup(
-        line,
-        ecd: ecd,
-        ringDancers: ring,
-        beatsPerBar: bar,
+      final own = ecd
+          ? readEnglish(line, ringDancers: ring, beatsPerBar: bar)
+          : readContra(line);
+      // A line the dance's own reading leaves unrecognized is read as the
+      // other form's line, and kept as that form's figures when the whole
+      // line reads and none is shadowed in the dance (ADR-010 §4.4): a
+      // contra dance's `(8) Siding` is ECD's siding. A contra dance gives an
+      // English reading no ring of dancers to count a circle's places by.
+      // A square dance's line is never read again.
+      figures.addAll(
+        leavesLineUnread(own)
+            ? readBorrowedFigures(
+                    form,
+                    (lender) => lender.form == DanceForm.ecd
+                        ? readEnglish(line, beatsPerBar: barBeats.beatsPerBar)
+                        : readContra(line),
+                  ) ??
+                  own
+            : own,
       );
-      if (cached != null) {
-        figures.addAll(cached);
-        continue;
-      }
-      final prefix = splitCcBeatPrefix(line);
-      if (ecd) {
-        // `(4) First corners trade by right  (4) Second corners trade by
-        // right`: each count starts a figure of its own, and each piece is
-        // read as a line of its own.
-        final read = [
-          for (final piece in splitCcEcdCountedLine(
-            line,
-            beatsPerBar: barBeats.beatsPerBar,
-          ))
-            ..._ecdPieceFigures(piece, ringDancers: ring, meter: meter),
-        ];
-        lineCache?.remember(
-          line,
-          read,
-          ecd: true,
-          ringDancers: ring,
-          beatsPerBar: bar,
-        );
-        figures.addAll(read);
-        continue;
-      }
-      final first = parseFigureLinesFanOut(
-        prefix.text,
-        beats: prefix.beats,
-        laterClausesShareLineCount: true,
-      );
-      final produced =
-          _retryHyphenatedHand(prefix.text, prefix.beats, first) ?? first;
-      // A line that names several figures separated by commas is split only
-      // when it did not read whole, or read with a note holding its last piece
-      // (#1975); the split shares out the beats itself.
-      final split =
-          produced.any((f) => f.isCustom) ||
-              noteSwallowsPieces(prefix.text, produced)
-          ? splitCallersCompanionCommaLine(
-              prefix.text,
-              beats: prefix.beats,
-              parts: prefix.parts,
-            )
-          : null;
-      final allocated = withBeatImpliedBalance(
-        prefix.text,
-        split ?? _allocateCompoundBeats(produced, prefix.parts),
-      );
-      lineCache?.remember(line, allocated);
-      figures.addAll(allocated);
     }
     final beats = figures
         .skip(firstFigure)

@@ -1,0 +1,14 @@
+{
+  "id": "2829-ecd-mirror-figures",
+  "user_visible": true,
+  "app": {
+    "added": [
+      "English country dances can now hold mirror figures. \"Mirror gypsy\" and \"partners mirror shoulder round\" are a shoulder round by opposite shoulders, shown as \"mirror shoulder round\". \"Partners shoulder round, men by the right, women by the left\" is one too, with which role takes which shoulder kept as the figure's note. A turn single can turn toward or away from your partner (\"turn single away from partner\"), chosen in the figure editor beside right, left and cloverleaf. Typing or importing these lines reads them; lines imported before as custom figures are read by Re-check unrecognized figures."
+    ]
+  },
+  "core": {
+    "added": [
+      "ECD taxonomy v2: `ecd_shoulder_round.shoulder` takes `mirror` (`mirrorSide`) and `ecd_turn_single.shoulder` takes `towardPartner` and `awayFromPartner` (`ecdTowardPartner`, `ecdAwayFromPartner`). ECD's mirror has no `center`: it is listed in `ecdMirrorSideParams`, apart from contra's `mirrorSideParams`; `readsAsMirror` and `mirrorSideParamOf` cover both forms. The ECD parser reads `mirror` before a shoulder round, two clauses giving the two roles opposite shoulders after one (kept as its note, in the line's words), and a turn single toward or away from partner (or each other, for partners or one couple). Toward and away from the partner are each other's opposite (`ParamOpposites`)."
+    ]
+  }
+}

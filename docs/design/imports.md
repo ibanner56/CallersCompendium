@@ -466,6 +466,14 @@ is.
   matching against taxonomy `searchKeywords`, parameter extraction for the
   high-frequency moves (swing, balance, allemande, circle, star, chain,
   long lines, right left through, promenade, petronella, do si do, hey…).
+  A line the TCB reading leaves unrecognized is read with the ECD grammar,
+  as a figure borrowed into the dance (a TCB dance is a contra dance), and
+  kept only under ADR-010 §4.4's rule (`readTcbBorrowedFigures`). A line
+  that only says which way the dancers face or what shape they form is not
+  read again: this import's own facing rulings place it (a note, the figure
+  before it's `endFacing`, a hall walk's `face` ender, or custom text), ahead
+  of ECD's `face` step. A facing joined to a move (`Face neighbor and fall
+  back`) is not such a line, and may be borrowed.
   Long-tail/complex notation (per-pass hey lists) falls to unrecognized figures —
   refined iteratively; parser coverage is measured against the full corpus and
   reported (target: ≥80% of figure lines structured in first release,
@@ -715,6 +723,12 @@ declines the collapse.
   `1.0`/`0.5` circles, and `5/4` = 5 places). A number right after a dancer
   word is the dancer, never an amount: `Neighbor 0`–`Neighbor 4` read as the
   `N0`–`N4` tags, and any other (`Partner 2`) leaves the line custom.
+  **Borrowed figures (ADR-010 §4.4):** a line of a contra or English dance
+  that this reading (or, for an English dance, the ECD reading) leaves
+  unrecognized is read with the other one, the reading a dance of that form
+  would give it, and kept only when the whole line reads as that form's
+  figures and none is shadowed in the dance; a square dance's line never
+  is. The line cache keeps each form's reading, never the borrowed choice.
   Sets → Programs; user fields → typed custom fields (below).
 - **Formation (#1972).** A `.USR` states the formation in separate `Dance`
   columns, and they are read together rather than taking the first non-empty
@@ -1116,7 +1130,10 @@ declines the collapse.
   JSON** (`dances/N.json` → HTTP 406, no public API), so the rendered page is the
   only path a user can actually reach; they import a dance by pasting its URL.
   The adapter walks the dance table rows into `(section-label, beats, figure-text)`
-  and routes each figure line through the shared free-text parser.
+  and routes each figure line through the shared free-text parser. A row it
+  leaves unrecognized is read with the ECD grammar, as a figure borrowed into
+  the dance (a ContraDB dance is a contra dance), and kept only under ADR-010
+  §4.4's rule (`readContraDbBorrowedFigures`).
   Formation text is normalized before classification; recognized formation text
   is stored as shape only unless the page's optional
   `div.dance-show-preamble` supplies normalized `Formation.detail`, or the name
@@ -2081,6 +2098,43 @@ instead.
   is one 0-beat `Face center` line, which now folds into the trade before it
   as that figure's note. No beat totals change and no structured figure is
   lost.
+
+### Caller's Box two heys for three at once (survey family T6, row 8)
+
+The Caller's Box writes two heys for three danced at the same time, one
+by each dancer of a couple. `tcbTwoHeysForThree` reads such a line as a
+meanwhile of two `hey_for_three`s. It runs in `parseFigureLines` (import and
+typed entry) and in Re-check unrecognized figures, only on a line otherwise
+left custom.
+
+- **The maintainer's readings** (2026-12-12):
+  - `Hey for three across (ones pass NL to begin) [M1+threes, W1+twos]` is
+    "a hey for three with who=firstLark and whom=thirdRobin alongside a hey
+    for three with who=firstRobin and whom=secondLark". With `SRNL`/`SRNR`
+    the `whom` is the same role as the `who`.
+  - `Hey for three along (ones and twos pass right to begin)` is "[first
+    lark + second robin] and [first robin + second lark]".
+  - `L`/`R` is the shoulder of both heys, and each hey takes the line's
+    full count, which the meanwhile carries.
+  - `where` is the standard hey's (taxonomy v41, `figure-taxonomy.md`):
+    along or across, as the line says.
+- **The agent's calls:**
+  - The two couples of an along line must differ.
+  - `where` is stored only when it is along: `across` is its default, so a
+    bracket line's heys hold no param a v40 build does not know.
+  - A bracket names the passing couple's role1 and role2, in either order,
+    and pairs them with two other couples that differ from each other. The
+    bracket may come before the line or after it, but there must be only
+    one.
+  - `hey_for_three` has no length, so a fraction (`Hey for three 1/2 …`,
+    `1 & 1/6 … (finish 213)`) keeps the line custom. So does anything else
+    on the line, and an along line written with dancers rather than couples
+    (`(M1+W2, W1+M3 pass right to begin)`).
+- **Measured** on the full-permission corpus against `main` at e823e5d78
+  (which has the glossed-heading reading above): 29 dances change, and 31
+  custom figures become meanwhiles (custom figures fall from 10,168 to
+  10,137). No beat totals change and no
+  structured figure is lost.
 
 ### A hall walk's closing facing (#2911)
 
@@ -3450,7 +3504,22 @@ has to be judged in its own context.
   to match the selected dance type". Squares have no grammar yet (ADR-007
   phase 3), so a square's line that contra's grammar reads is kept whole as
   a custom line, never turned into contra calls. The importers still read a
-  square's lines with contra's grammar (ADR-007 §8.4).
+  square's lines with contra's grammar (ADR-007 §8.4). Between contra and
+  English dances the ruling was revised (ADR-010 §4.4): a line the dance's
+  own grammar leaves unread is read again with the other form's, and kept as
+  that form's figures only when the whole line reads and none of them is
+  shadowed in the dance (`readBorrowedFigures`,
+  `imports/borrowed_figure_reading.dart`). Free-text entry given the dance's
+  form, the re-read, the spreadsheet import (and the text or Markdown file
+  import, which reads through it), the Dance Organiser import, and the
+  Caller's Box, ContraDB and Caller's Companion importers do this. Each
+  importer reads again a line its own reading, after its source's scrubbing
+  and dialect, leaves unrecognized: the Caller's Box and ContraDB, whose
+  dances are all contra dances, with the ECD grammar as an import reads an
+  English line (`readEcdLineFigures`), and Caller's Companion with its own
+  English or contra reading of the line, whichever is not the dance's
+  (ADR-010 §9 step 4). "Convert English dances" re-reads with the ECD
+  grammar alone.
 - **Conservative, whole-line, single-move matching.** A line structures only
   when exactly one covered move plus its recognized modifiers (dancer set,
   direction, hand/shoulder, rotation/fraction, places) account for the *entire*
@@ -3963,6 +4032,8 @@ has to be judged in its own context.
   display direction that ends the line (`on left diagonal`) is read as `where`
   first; the trade by reader reads none, so `ladles trade by on left diagonal`
   stays text, as does `ladles trade by L`, a lone letter it does not read.
+  (A ContraDB import then reads `ladles trade by L` as ECD's change of places
+  by the left hand, a figure borrowed into its contra dance, ADR-010 §4.4.)
 
   **Caller's Companion comma lines (#1975):** a body line that names several
   figures separated by commas is split into them
@@ -4175,9 +4246,13 @@ has to be judged in its own context.
 #### English Country Dance lines (ADR-006 W6)
 
 A line of an ECD dance is read by its own grammar, `ecd_figure_parser.dart`
-(`parseEcdFigureLine`, `recognizeEcdLine`), never by the contra front-ends
-above: an unprefixed move in an ECD dance means one stored before the ECD
-taxonomy existed (ADR-006 §5.1), so new entry must not create one. It is used
+(`parseEcdFigureLine`, `recognizeEcdLine`), not by the contra front-ends
+above: read through them, an English line became a contra move with a value
+the line never stated. Only a line this grammar leaves unread is read again by
+the contra grammar, and kept as contra's figures when the whole line reads and
+none is shadowed in an English dance (ADR-010 §4.4, `readBorrowedFigures`);
+that is the one way new entry creates an unprefixed move in an
+ECD dance, a figure borrowed from contra. It is used
 by free-text entry when the dance's taxonomy is ECD's
 (`shippedTaxonomies.forForm(DanceForm.ecd)`), by a Caller's Companion dance
 whose Type is English (or every dance, squares included, of a `.USR` file the person
@@ -4185,8 +4260,10 @@ says holds English dances), and by **Re-check unrecognized figures** for an
 ECD dance.
 
 - **Same contract.** A line not read in full is a custom `importGap` figure
-  with its scrubbed text; nothing throws; every structured leaf is validated
-  against `ecdTaxonomy` alone, with no contra under it.
+  with its scrubbed text; nothing throws; every structured leaf this parser
+  produces is validated against `ecdTaxonomy` alone, with no contra under it
+  (a borrowed contra reading is the contra grammar's, taken whole or not at
+  all).
 - **Store what the words say** (ADR-006 §5.3). An unstated value is not
   stored, so it reads as `unspecified` (`who` included). The one exception is
   ADR-006's own: a forward and back with no distance is a double. A
@@ -4365,6 +4442,23 @@ ECD dance.
   and a spiral, danced by the set, never takes an earlier step's subject.
   A hand or a `where` (`up the set`) has no place to be held, so such a
   line stays custom.
+- **Mirror figures** (#2829, ECD taxonomy v2). `mirror` right before a
+  shoulder round (`mirror gypsy`, `partners mirror shoulder round`) is its
+  `shoulder: mirror`; no other movement reads the word, and a `mirror hey`
+  stays `ecd_mirror_hey`. A shoulder round followed by two clauses giving
+  the two roles opposite shoulders (`partners shoulder round, men by the
+  right, women by the left`; `M1 by the right, W1 by the left`) is a mirror
+  too, with the clauses' own words, after the scrub, as its note (`role1s by
+  the right, role2s by the left`), so the import keeps which role took which
+  shoulder (the maintainer, 12 December 2026). A clause naming anything but
+  one role (`partners by the right, neighbors by the left`), the same role
+  twice, or the same shoulder twice is not read. A turn single `toward` or
+  `towards` partner (`your` or `their` partner), or `away from` one, is its
+  `shoulder: towardPartner` or `awayFromPartner`; so is `toward` or `away
+  from` `each other` or `one another`, but only when the subject is partners,
+  one couple, or unstated (`neighbors turn single toward each other` stays
+  custom). With a side or `cloverleaf` as well, or toward anyone but a
+  partner, the line stays custom.
 - **Rings.** A circle's or star's fraction ("half way") is a number of places
   from the size of the ring (§7.3): a size the line states (`circle six left
   half way`), the couples the subject names, or the dance's formation
