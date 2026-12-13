@@ -62,7 +62,8 @@ class SettingsSearchEntry {
   /// in its pane that reads [label] (a share field named like a card field,
   /// a switch under a heading of the same name). Choosing the result finds the
   /// row by this key instead of by its title. `settings_screen_test.dart`
-  /// fails for an entry without one whose title is not unique in its pane.
+  /// fails for an entry without one whose title is not unique in its pane,
+  /// for the rows its harness shows, in English, with every group open.
   final String? rowKey;
 
   /// Whether the row is on screen in [BuildContext]'s app state, for a row the

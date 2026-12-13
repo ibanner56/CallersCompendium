@@ -52,7 +52,8 @@ including in a section you haven't opened. Type what the setting is called —
 it: its section opens, so does any closed group the setting sits in, and the
 setting scrolls into view. Only settings your copy shows at that moment are
 listed, so a row that appears in some states, such as **Download & install
-update** once an update is found, is offered while it is there. The search also matches a
+update** once an update is found, is offered while it is there. The search also
+matches a
 section's name, so **Diagnostics** lists that section's settings, and a few
 everyday words the app doesn't show, so **dark mode** finds the theme gallery.
 On a computer, **Ctrl-F** (**Cmd-F** on a Mac) puts the cursor in the search bar
