@@ -10482,34 +10482,6 @@
   "@startupIntegrityCheckFailed": {
     "x-sourceSha256": "cd54759134ccc4756ec50758494e3eb1f7fae37834df268000223ccacb2d2fd6"
   },
-  "startupEcdConvertTitle": "ECD-dansen converteren?",
-  "@startupEcdConvertTitle": {
-    "x-sourceSha256": "14c396e470af8b6a3ac8bd1169e886744a07c3143169bc8a454bce93ec390c43"
-  },
-  "startupEcdConvertMessage": "Wil je alle niet-Engelse dansen in je collectie met de tag “ECD” converteren naar Engelse dansen?",
-  "@startupEcdConvertMessage": {
-    "x-sourceSha256": "d3206bd75890125ecc2d3bc309b8a7d41fa9248e3bfa53cd9d6aaf0151bd2b6c"
-  },
-  "startupEcdConvertDontShowAgain": "Dit niet meer tonen",
-  "@startupEcdConvertDontShowAgain": {
-    "x-sourceSha256": "497a0f940e31f232122fb58b14fe0820f8fe60437f7da8bb3a728fa04c0edf86"
-  },
-  "startupEcdConvertDecline": "Niet nu",
-  "@startupEcdConvertDecline": {
-    "x-sourceSha256": "a0e63d7c7125d29af84d6919af5550529be77c327324940c98c4b2cb13a99c8c"
-  },
-  "startupEcdConvertConfirm": "Converteren",
-  "@startupEcdConvertConfirm": {
-    "x-sourceSha256": "5cd425f518c2e59a42b8b70008e62212d41060cc25916cfc47ad64383f9be745"
-  },
-  "startupEcdConvertSnackbar": "{count, plural, one{1 dans geconverteerd naar Engels (ECD).} other{{count} dansen geconverteerd naar Engels (ECD).}}",
-  "@startupEcdConvertSnackbar": {
-    "x-sourceSha256": "eeac5cbd9f6ed8ecf6dde0028562b4784e4bb60d89a2a74630e423c760473b31"
-  },
-  "startupEcdConvertUndoneSnackbar": "{count, plural, =0{Er zijn geen dansen teruggezet: van elke dans zijn sindsdien het type of de tags gewijzigd.} one{1 dans teruggezet.} other{{count} dansen teruggezet.}}",
-  "@startupEcdConvertUndoneSnackbar": {
-    "x-sourceSha256": "a9e605173e6dcecccc485febe0250d6f99b6d4253045b1dbed890c92f21cdc55"
-  },
   "appClosingMessage": "Bezig met sluiten…",
   "@appClosingMessage": {
     "x-sourceSha256": "abdb0cfdd8ace143929beef96d31ef863fc62904fc7e9bef546330b8594eedaa"

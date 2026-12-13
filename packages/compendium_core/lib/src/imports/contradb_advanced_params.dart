@@ -75,9 +75,16 @@ ContraDbParamTranslation? translateContraDbFigureParams(
 /// Values every ContraDB figure of a move holds, though ContraDB has no formal
 /// for them: a filter for one is exact without being sent, so it is not
 /// reported as left out. Every ContraDB zig zag travels one place (taxonomy
-/// v41, #2705).
+/// v41, #2705), and every ContraDB petronella is the whole ring's, one place
+/// to the right (contra v41).
 const Map<String, Map<String, Object?>> _everyContraDbFigureHolds = {
   'zig_zag': {'places': 1},
+  'petronella': {
+    'twoPerson': false,
+    'who': 'everyone',
+    'places': 1,
+    'direction': 'right',
+  },
 };
 
 /// Every ContraDB figure the table can send parameters to: the Collection move

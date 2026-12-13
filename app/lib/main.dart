@@ -43,7 +43,6 @@ import 'src/data/date_format_scope.dart';
 import 'src/data/desktop_open_path.dart';
 import 'src/data/dialect_library_controller.dart';
 import 'src/data/dialect_library_scope.dart';
-import 'src/data/ecd_conversion.dart';
 import 'src/data/editor_draft_shutdown_scope.dart';
 import 'src/data/file_dialog_labels.dart';
 import 'src/data/first_day_of_week_scope.dart';
@@ -121,7 +120,6 @@ import 'src/screens/settings_screen.dart'
         kColourDanceThemeKey,
         kCollectionHiddenFacetsKey,
         kCollectionTileVisibleFieldsKey,
-        kEcdConvertPromptDismissedKey,
         kMatrixExactBeatCollisionKey,
         kProgramDanceShareFieldsKey,
         kProgramMatrixColumnsKey,
@@ -151,13 +149,11 @@ import 'src/update/update_controller.dart';
 import 'src/update/update_scope.dart';
 import 'src/utils/app_scaffold_messenger.dart';
 import 'src/utils/perform_route_observer.dart';
-import 'src/utils/undo_snack_bar.dart';
 import 'src/widgets/app_bootstrap.dart';
 import 'src/widgets/app_closing_overlay.dart';
 import 'src/widgets/app_menu_bar.dart';
 import 'src/widgets/app_shortcuts.dart';
 import 'src/widgets/command_palette.dart';
-import 'src/widgets/ecd_convert_prompt_dialog.dart';
 import 'src/widgets/focus_ring_layer.dart';
 import 'src/widgets/online_import_dialogs.dart';
 import 'src/widgets/online_import_snack_bar.dart';
@@ -1129,11 +1125,6 @@ class _CompendiumAppState extends State<CompendiumApp>
   /// Guards the one-time cold-start file check so it runs only once, after the
   /// ready UI is first shown.
   bool _initialFileChecked = false;
-
-  /// Guards the one-time on-launch ECD-convert prompt so it is considered at
-  /// most once per launch — whether or not it ends up shown — after the
-  /// ready UI is first shown. See [_maybeShowEcdConvertPrompt].
-  bool _ecdConvertPromptChecked = false;
 
   @override
   void initState() {
@@ -3068,28 +3059,15 @@ class _CompendiumAppState extends State<CompendiumApp>
     // once now that the ready UI is shown, so the imported program opens over
     // the app shell (not the loading screen). No-op when intake isn't wired.
     //
-    // The ECD-convert prompt is chained strictly *after* this intake settles,
-    // in the same post-frame callback, rather than scheduled independently:
-    // both flows can push a modal route, and `_openIncomingDancePreview`'s
-    // loading spinner is dismissed with a bare `navigator.pop()` that targets
-    // whatever is on top of the stack. Racing them let the ECD dialog land on
-    // top of that spinner, so its own pop closed the wrong route and orphaned
-    // the spinner permanently.
+    // On the first build the backup reminder is chained after this intake
+    // settles, in the same post-frame callback. A rebuild while the intake is
+    // still running can raise it sooner, through the branch below; the
+    // once-per-launch latch keeps it from showing twice.
     final channel = widget.incomingFileChannel;
     if (channel != null && !_initialFileChecked) {
       _initialFileChecked = true;
-      _ecdConvertPromptChecked = true;
       WidgetsBinding.instance.addPostFrameCallback((_) async {
         await _runColdStartIntake(channel);
-        if (!context.mounted) return;
-        await _maybeShowEcdConvertPrompt(context);
-        if (!context.mounted) return;
-        await _maybeShowBackupReminder(context);
-      });
-    } else if (!_ecdConvertPromptChecked) {
-      _ecdConvertPromptChecked = true;
-      WidgetsBinding.instance.addPostFrameCallback((_) async {
-        await _maybeShowEcdConvertPrompt(context);
         if (!context.mounted) return;
         await _maybeShowBackupReminder(context);
       });
@@ -3102,8 +3080,9 @@ class _CompendiumAppState extends State<CompendiumApp>
   }
 
   /// Shows, once per launch, a [MaterialBanner] when the user's chosen backup
-  /// reminder cadence says a backup is overdue (DAT-05). Runs after the
-  /// cold-start intake and ECD prompt settle so it never races a modal route.
+  /// reminder cadence says a backup is overdue (DAT-05). [_buildReadyApp]
+  /// schedules it after the first ready frame, chained after the cold-start
+  /// intake when one runs (a rebuild during the intake can schedule it sooner).
   /// A settings read failure shows nothing. "Not now" hides it for this launch
   /// only; no snooze is persisted.
   Future<void> _maybeShowBackupReminder(BuildContext context) async {
@@ -3209,81 +3188,6 @@ class _CompendiumAppState extends State<CompendiumApp>
     // these does anything.
     final url = await channel.initialUrl();
     if (mounted && url != null) await _handleIncomingUrl(url);
-  }
-
-  /// Offers, once per launch, to convert every live non-[DanceForm.ecd] dance
-  /// tagged "ECD" (case-insensitive) to [DanceForm.ecd] and drop the tag.
-  /// Skipped when the user has previously opted out via the dialog's "don't
-  /// show this again" checkbox, or when nothing in the collection currently
-  /// matches. Errors are caught and logged rather than surfaced — this is an
-  /// advisory convenience prompt, not part of the startup gate.
-  Future<void> _maybeShowEcdConvertPrompt(BuildContext context) async {
-    try {
-      if (!context.mounted) return;
-      final repos = _appData.repositories;
-      final dismissed = await repos.settings.get(kEcdConvertPromptDismissedKey);
-      if (dismissed == true || !context.mounted) return;
-      // Only decides whether to ask: the actual conversion re-resolves both
-      // the tag and the candidate set fresh, immediately before writing (see
-      // `convertDancesToEcd`), so this snapshot going stale while the dialog
-      // is up cannot force a wrong write.
-      final hasCandidate = await findEcdConvertCandidates(
-        repos,
-        await ecdTagIds(repos),
-      ).then((candidates) => candidates.isNotEmpty);
-      if (!hasCandidate || !context.mounted) return;
-      final result = await showEcdConvertPromptDialog(context);
-      if (result == null || !context.mounted) return;
-      if (result.dontShowAgain) {
-        await repos.settings.set(kEcdConvertPromptDismissedKey, true);
-      }
-      if (!result.convert || !context.mounted) return;
-      final now = (widget.nowOverride ?? () => DateTime.now().toUtc())();
-      final conversion = await convertDancesToEcd(repos, at: now);
-      if (!context.mounted || conversion.count == 0) return;
-      final l10n = AppLocalizations.of(context);
-      final messenger = ScaffoldMessenger.of(context);
-      showUndoSnackBar(
-        messenger,
-        key: const ValueKey('ecd-convert-snackbar'),
-        actionKey: const ValueKey('ecd-convert-undo'),
-        message: l10n.startupEcdConvertSnackbar(conversion.count),
-        undoLabel: l10n.commonUndo,
-        undoFailedMessage: l10n.commonUndoFailed,
-        accessibleNavigation: MediaQuery.accessibleNavigationOf(context),
-        onUndo: () => _undoEcdConversion(repos, conversion, messenger, l10n),
-      );
-    } on Object catch (error, stackTrace) {
-      logCaughtError(error, stackTrace, source: 'main.ecd-convert-prompt');
-    }
-  }
-
-  /// Reverses the on-launch ECD conversion (INTAKE-15) and says how many
-  /// dances it put back, which is fewer than were converted when some were
-  /// edited in the meantime.
-  ///
-  /// Does not catch: a failure propagates to [showUndoSnackBar], which logs it
-  /// and shows the "Undo failed" snackbar (audit FAIL-6).
-  Future<void> _undoEcdConversion(
-    CompendiumRepositories repos,
-    EcdConversion conversion,
-    ScaffoldMessengerState messenger,
-    AppLocalizations l10n,
-  ) async {
-    final restored = await undoEcdConversion(
-      repos,
-      conversion,
-      at: (widget.nowOverride ?? () => DateTime.now().toUtc())(),
-    );
-    if (!mounted) return;
-    messenger
-      ..clearSnackBars()
-      ..showSnackBar(
-        SnackBar(
-          key: const ValueKey('ecd-convert-undone-snackbar'),
-          content: Text(l10n.startupEcdConvertUndoneSnackbar(restored)),
-        ),
-      );
   }
 
   /// The widget types of [_appScopeWrappers], outermost first, read from the
