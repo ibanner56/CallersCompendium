@@ -142,7 +142,7 @@ copy as a twin of the original.
 |---|---|---|
 | dancerSet | everyone, larks*, robins*, ones, twos, threes, fours, partners, neighbors, sameRoles, shadows, secondShadows, prevNeighbors, prevRole1s, prevRole2s, nextNeighbors, nextRole1s, nextRole2s, thirdNeighbors, fourthNeighbors, firstCorners, secondCorners, thirdCorners, opposites, prevPartners, nextPartners, … | *canonical role IDs are `role1`/`role2` — see below. Positional/relational tokens (all except `role1s`/`role2s`) are also **dialect-substitutable** via the dialect `dancers` map. The four `prevRole1s`/`prevRole2s`/`nextRole1s`/`nextRole2s` (v40) read in the dialect's role words ("next larks") unless it rewords them. The five mixer partner-series tokens (`prevPartners`/`nextPartners`/`thirdPartners`/`fourthPartners`/`fifthPartners`) are offered in the **figure editor dropdown only when the dance is marked a mixer** — unless the figure already stores one of them, in which case it remains visible and selectable on that figure (see `offerableDancerSets`). The tokens are unrestricted everywhere else (dialect editor, search, etc.). |
 | dancerPair | subset of dancerSet valid for the move | |
-| handedness / shoulder | right, left | a param's `choices` may add values, such as `unspecified`, `mirror` (v41: `allemande.hand`, `pull_by.hand`, and the `shoulder` of `do_si_do`, `pass_through` and `shoulder_round`) or `cloverleaf` (ECD `turn_single.shoulder`) |
+| handedness / shoulder | right, left | a param's `choices` may add values, such as `unspecified`, `mirror` (v41: `allemande.hand`, `pull_by.hand`, and the `shoulder` of `do_si_do`, `pass_through` and `shoulder_round`; ECD v2: `ecd_shoulder_round.shoulder`), `cloverleaf`, `towardPartner` or `awayFromPartner` (ECD `turn_single.shoulder`, the last two since ECD v2) |
 | spinDirection | clockwise, counterclockwise | a param's `choices` may add values, such as `unspecified`, or `mirror` (v41: `mad_robin.direction`) |
 | rotation | 0.25 … 2.5 in quarter steps | replaces ContraDB degrees (90–900) |
 | places | 1 … 10 int | ring/star travel; replaces ContraDB degrees; renders "N places". `circle.places` and `star.places` may also be `unspecified`, which renders nothing (v39). A spec may set a lower maximum (`ParamSpec.maxPlaces`): `zig_zag.places` is 1 … 5 and renders as extra zig and zag words, not "N places" (v41). A spec may also take half a place (`ParamSpec.halfPlace`), the number 0.5: only `zig_zag.places`, a veer (v41, #2919) |
@@ -3893,8 +3893,9 @@ bumps](#dance-links-and-taxonomy-bumps)).
       line giving each role its shoulder keeps those words as the note
       (storing the mirror alone, which loses which role took which shoulder,
       and leaving the line `custom` were rejected). The display words, the
-      line reader's phrases, and keeping ECD's mirror out of contra's
-      `mirrorSideParams` are the implementer's calls.
+      line reader's phrases, keeping ECD's mirror out of contra's
+      `mirrorSideParams`, and making toward and away from the partner each
+      other's opposite are the implementer's calls.
     - **Values.** `ecd_shoulder_round.shoulder` gains `mirror`
       (`mirrorSide`). `ecd_turn_single.shoulder` gains `towardPartner` and
       `awayFromPartner` (`ecdTowardPartner`, `ecdAwayFromPartner`). No kind
@@ -3904,18 +3905,23 @@ bumps](#dance-links-and-taxonomy-bumps)).
       `hidesMirrorCenter`, `dropStrayMirrorCenter`, the split words) applies
       to it. `readsAsMirror` and `mirrorSideParamOf` cover both forms for the
       renderer.
-    - **Display and canonical text.** "partners mirror shoulder round": the
+    - **Display and canonical text.** "partner mirror shoulder round" in
+      the display, "partners mirror shoulder round" in canonical text: the
       word goes before the move name, a dialect's own name included, and the
-      side slot is empty, as for contra's mirror. "turn single away from
-      partner", "turn single toward partner", or "… each other" when partners
-      are the subject. A `%S` move name states no side for either. Every
+      side slot is empty, as for contra's mirror. A dialect wording that does
+      not show the move name falls back to the default line, which keeps the
+      mirror, and a "while" line reads "doing a mirror shoulder round".
+      "turn single away from partner", "turn single toward partner", or
+      "… each other" when partners are the subject. A `%S` move name states
+      no side for either. Every
       figure stored before keeps its canonical text, since no stored figure
       holds the new values; so does its snippet key.
     - **Line reader.** See [imports.md](imports.md) ("Mirror figures" under
       the ECD lines).
-    - **Opposites.** A mirror is its own opposite, as in contra;
-      `towardPartner` and `awayFromPartner` have none, as `cloverleaf` has
-      none.
+    - **Opposites.** A mirror is its own opposite, as in contra.
+      `towardPartner` and `awayFromPartner` are each other's: each dancer
+      turning by the other side turns the other way relative to the partner.
+      `cloverleaf` still has none.
     - **Counterparts** (ADR-010). A contra mirror shoulder round with no
       `center` now has an ECD twin; one with a `center` still has none,
       since ECD cannot hold the split.
