@@ -44,8 +44,8 @@ enum HallFacing {
 
 /// The figure that reshapes or reorients the line at the end of its travel.
 ///
-/// Six of the ten are implemented; the rest are deferred (see the Held table in
-/// `docs/taxonomy.md`). [HallEnder.circle] is a **synonym** of
+/// Six of the eleven are implemented; the rest are deferred (see the Held table
+/// in `docs/taxonomy.md`). [HallEnder.circle] is a **synonym** of
 /// [HallEnder.bendTheLine]: as an ender, "circle" says only that the line
 /// closes into a ring, which is why it carries no `places` or direction.
 enum HallEnder {
@@ -58,7 +58,13 @@ enum HallEnder {
   cozy('cozy'),
   cloverleaf('cloverleaf'),
   threadNeedle('threadNeedle'),
-  rightHandHigh('rightHandHigh');
+  rightHandHigh('rightHandHigh'),
+
+  /// The line turns to face someone (CallersCompendium taxonomy v41, #2911);
+  /// whom is the figure's `faceWhom`, which this package does not read.
+  /// Held, like the shape enders: each dancer's turn depends on where the one
+  /// they face stands, and a `faceWhom` left unstated names no one.
+  face('face');
 
   const HallEnder(this.key);
 

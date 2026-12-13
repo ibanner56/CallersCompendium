@@ -241,12 +241,14 @@ void main() {
       expect(error.kind, ErrorKind.unsupportedParam);
     });
 
-    test('the four unimplemented enders are refused', () {
+    test('the unimplemented enders are refused', () {
       for (final ender in [
         HallEnder.cozy,
         HallEnder.cloverleaf,
         HallEnder.threadNeedle,
         HallEnder.rightHandHigh,
+        // CallersCompendium taxonomy v41 (#2911): turn to face someone.
+        HallEnder.face,
       ]) {
         final error = applyErr(DownTheHall(ender: ender), base());
         expect(error.kind, ErrorKind.unsupportedParam, reason: ender.key);

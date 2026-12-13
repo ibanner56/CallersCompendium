@@ -634,7 +634,9 @@ class _CompoundEditorScreenState extends State<CompoundEditorScreen> {
                 alias.pinnedParams.containsKey(slot.key)) &&
             // A mirror figure's center (taxonomy v41, #2829) is a slot only
             // while the figure is mirrored, as in the figure editor.
-            !hidesMirrorCenter(def.id, slot.key, draft.params))
+            !hidesMirrorCenter(def.id, slot.key, draft.params) &&
+            // Whom a hall walk faces (v41, #2911) only beside a face ender.
+            !hidesHallFaceWhom(slot.key, draft.params))
           slot,
     ];
   }

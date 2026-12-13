@@ -239,10 +239,13 @@ class FigureRenderer {
   /// unchanged. The appended wording is copied verbatim from ContraDB's
   /// `libfigure` (`param.js`/`figure.js`), except `bendTheLine` — a
   /// CallersBox-origin ender not present in ContraDB — which uses CallersBox's
-  /// own "bend the line" phrasing (see `docs/research/callersbox.md`), and a
+  /// own "bend the line" phrasing (see `docs/research/callersbox.md`), the
+  /// `face` ender (taxonomy v41, #2911), "and turn to face" plus whom in
+  /// [dialect]'s words, and a
   /// Rory O'More's `twoPlaces` (taxonomy v40), which ContraDB does not have.
   /// The modifier phrases are fixed structural vocabulary, so they are
-  /// dialect-independent, except `twoPlaces`, which names dancers in
+  /// dialect-independent, except `twoPlaces` and a `face` ender's dancer,
+  /// which name dancers in
   /// [dialect]'s words; the rest of the dialect-aware part is the [_render]
   /// base, which already maps roles and move names under [dialect].
   String renderSummary(
@@ -454,6 +457,16 @@ class FigureRenderer {
       case 'up_the_hall':
         // ContraDB `upOrDownTheHallWords`: `words(..., sfacing, "and", sender)`.
         final ender = params['ender'];
+        if (ender == hallEnderFace) {
+          // v41 (#2911): whom the line turns to face is a dancer, named in
+          // [dialect]'s words as a courtesy turn's `endFacing` is. Unstated,
+          // the clause ends at "face"; the importer keeps the source's own
+          // words ("face center of line of four") as the figure's note.
+          final whom = params[hallFaceWhomParam];
+          return (whom == null || _isUnspecified(whom))
+              ? ' and turn to face'
+              : ' and turn to face ${_displaySubject(whom, dialect)}';
+        }
         final label = ender is String ? _hallEnderLabels[ender] : null;
         return label == null ? '' : ' and $label';
       case 'zig_zag':
@@ -3312,7 +3325,9 @@ class FigureRenderer {
   /// (`param.js` `stringParamDownTheHallEnder`), keyed by our taxonomy token.
   /// `none` is intentionally absent (renders no clause). `bendTheLine` is a
   /// CallersBox-origin ender absent from ContraDB, so it uses CallersBox's
-  /// "bend the line" wording (`docs/research/callersbox.md`).
+  /// "bend the line" wording (`docs/research/callersbox.md`). `face` (v41,
+  /// #2911), also CallersBox-origin, is absent too: its clause names a dancer,
+  /// so [_summarySuffix] builds it.
   static const Map<String, String> _hallEnderLabels = {
     'turnCouple': 'turn as a couple',
     'turnAlone': 'turn alone',
