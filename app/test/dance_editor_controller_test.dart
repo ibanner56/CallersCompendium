@@ -6180,89 +6180,131 @@ void main() {
       ]);
     });
 
-    test('contra, English, contra and English again converts each count '
-        'once', () async {
-      for (final (meter, english) in [
-        (
-          '3/4',
-          [
-            3,
-            8,
-            15,
-            [3, 12],
-          ],
-        ),
-        (
-          '4/4',
-          [
-            4,
-            8,
-            20,
-            [4, 16],
-          ],
-        ),
-      ]) {
-        final repos = openTestRepositories();
-        final controller = await openContra(repos, meter: meter);
-        controller.setForm(DanceForm.ecd);
-        expect(counts(controller), english, reason: meter);
-        controller.setForm(DanceForm.contra);
-        expect(counts(controller), [
-          2,
-          8,
-          10,
-          [2, 8],
-        ], reason: meter);
-        controller.setForm(DanceForm.ecd);
-        expect(counts(controller), english, reason: meter);
-      }
-    });
-
-    test('a count changed while the dance is English is not given its '
-        'contra count back', () async {
+    test('the counts are converted once: back to contra they stay in '
+        'English bars, and English again converts none', () async {
       final repos = openTestRepositories();
       final controller = await openContra(repos, meter: '3/4');
-      controller.setForm(DanceForm.ecd);
-      controller.figureDrafts.first.params['beats'] = 6;
-      controller.pushUndoNow();
-      controller.setForm(DanceForm.contra);
-      expect(counts(controller), [
-        6,
-        8,
-        10,
-        [2, 8],
-      ]);
-    });
-
-    test('an Undo brings back the record that goes with the counts, so '
-        'English again after it converts nothing twice', () async {
-      final repos = openTestRepositories();
-      final controller = await openContra(repos, meter: '3/4');
-      controller.setForm(DanceForm.ecd);
-      controller.setForm(DanceForm.contra);
-      controller.undo();
-      expect(controller.form, DanceForm.ecd);
-      expect(counts(controller), [
+      final english = [
         3,
         8,
         15,
         [3, 12],
-      ]);
+      ];
+      controller.setForm(DanceForm.ecd);
+      expect(counts(controller), english);
       controller.setForm(DanceForm.contra);
-      expect(counts(controller), [
+      expect(counts(controller), english);
+      controller.setForm(DanceForm.ecd);
+      expect(counts(controller), english);
+    });
+
+    test('made English with no Meter, then given 3/4, a change of Type to '
+        'contra and back keeps the counts the Meter gave', () async {
+      final repos = openTestRepositories();
+      final controller = await openContra(
+        repos,
+        figures: [
+          Figure(move: 'circle', params: const {'beats': 8}),
+        ],
+      );
+      controller.setForm(DanceForm.ecd);
+      typeMeter(controller, '3/4');
+      expect(controller.figureDrafts.single.beats, 12);
+      controller.setForm(DanceForm.contra);
+      controller.setForm(DanceForm.ecd);
+      expect(controller.figureDrafts.single.beats, 12);
+    });
+
+    test('an Undo of the change of Type that converted arms the conversion '
+        'again, and a Redo disarms it', () async {
+      final repos = openTestRepositories();
+      final controller = await openContra(repos, meter: '3/4');
+      final english = [
+        3,
+        8,
+        15,
+        [3, 12],
+      ];
+      final contra = [
         2,
         8,
         10,
         [2, 8],
-      ]);
-      // Undo to the dance as opened, then Redo to the converted counts.
-      controller.undo();
+      ];
+      controller.setForm(DanceForm.ecd);
       controller.undo();
       expect(controller.form, DanceForm.contra);
+      expect(counts(controller), contra);
+      controller.setForm(DanceForm.ecd);
+      expect(counts(controller), english);
+
+      controller.undo();
       controller.redo();
       expect(controller.form, DanceForm.ecd);
       controller.setForm(DanceForm.contra);
-      expect(counts(controller).first, 2);
+      controller.setForm(DanceForm.ecd);
+      expect(counts(controller), english);
+    });
+
+    test('a dance opened English, made contra and English again, converts '
+        'nothing', () async {
+      final repos = openTestRepositories();
+      await repos.dances.create(
+        Dance(
+          id: 'e1',
+          title: 'Opened English',
+          form: DanceForm.ecd,
+          formation: const Formation(FormationShape.dupleMinor),
+          meter: '3/4',
+          figures: [
+            Figure(move: 'pass_through', params: const {'beats': 2}),
+          ],
+          createdAt: now,
+          updatedAt: now,
+        ),
+        upgradeBorrowedTwins: false,
+      );
+      final controller = DanceEditorController(
+        repositories: repos,
+        danceId: 'e1',
+        dialects: DialectsByForm.all(Dialect.larksRobins),
+        debounce: testDebounce,
+      );
+      await controller.load(
+        dance: await repos.dances.getById('e1'),
+        fieldDefs: const [],
+      );
+      addTearDown(controller.dispose);
+      controller.setForm(DanceForm.contra);
+      controller.setForm(DanceForm.ecd);
+      expect(controller.figureDrafts.single.beats, 2);
+    });
+
+    test('a merge of people keeps each undo step\'s state of the '
+        'conversion', () async {
+      final repos = openTestRepositories();
+      final controller = await openContra(repos, meter: '3/4');
+      final english = [
+        3,
+        8,
+        15,
+        [3, 12],
+      ];
+      controller.setForm(DanceForm.ecd);
+      // Contra again, with the counts in English bars already.
+      controller.setForm(DanceForm.contra);
+      final replacement = controller.replaceAuthors({'p-old'}, 'p-new');
+      controller.undo();
+      controller.redo();
+      expect(controller.form, DanceForm.contra);
+      controller.setForm(DanceForm.ecd);
+      expect(counts(controller), english);
+      // With the merge undone, the same step as it was.
+      controller.restoreAuthors(replacement);
+      controller.undo();
+      expect(controller.form, DanceForm.contra);
+      controller.setForm(DanceForm.ecd);
+      expect(counts(controller), english);
     });
 
     test('a later param edit keeps a converted count in the dance\'s bars '
@@ -6292,192 +6334,7 @@ void main() {
         aggressiveBeats: false,
       );
       expect(swing.params['beats'], 12);
-      // Back to contra, a swing with a balance is not given the 8 beats of
-      // the swing that was converted: it keeps its count, as the caller's.
-      controller.setForm(DanceForm.contra);
-      expect(swing.params['beats'], 12);
       expect(swing.beatsTouched, isTrue);
-    });
-
-    test('an unedited converted figure is given its contra count, and its '
-        'mark, back', () async {
-      final repos = openTestRepositories();
-      final controller = await openContra(
-        repos,
-        meter: '3/4',
-        figures: const [],
-      );
-      final swing = FigureDraft(move: 'swing', params: {'beats': 8});
-      controller.figureDrafts
-        ..clear()
-        ..add(swing);
-      controller.setForm(DanceForm.ecd);
-      expect(swing.beatsTouched, isTrue);
-      controller.setForm(DanceForm.contra);
-      expect(swing.params['beats'], 8);
-      expect(swing.beatsTouched, isFalse);
-    });
-
-    test('a row picked again while English is not given the contra count of '
-        'the figure it replaced', () async {
-      final repos = openTestRepositories();
-      final controller = await openContra(repos, meter: '3/4');
-      controller.setForm(DanceForm.ecd);
-      final row = controller.figureDrafts.first;
-      expect(row.params['beats'], 3);
-      // Picked again in the same row as the English pass through, with the
-      // same count.
-      row.move = 'ecd_pass_through';
-      row.params
-        ..clear()
-        ..['beats'] = 3;
-      controller.pushUndoNow();
-      controller.setForm(DanceForm.contra);
-      expect(row.params['beats'], 3);
-      // The other figures were not changed, and are given theirs back.
-      expect(counts(controller).skip(1), [
-        8,
-        10,
-        [2, 8],
-      ]);
-    });
-
-    test('a merge of people keeps each undo step\'s record of converted '
-        'counts', () async {
-      final repos = openTestRepositories();
-      final controller = await openContra(repos, meter: '3/4');
-      controller.setForm(DanceForm.ecd);
-      final replacement = controller.replaceAuthors({'p-old'}, 'p-new');
-      controller.setForm(DanceForm.contra);
-      controller.undo();
-      expect(controller.form, DanceForm.ecd);
-      controller.setForm(DanceForm.contra);
-      expect(counts(controller).first, 2);
-      // Redo onto the converted step, then the merge undone.
-      controller.undo();
-      controller.undo();
-      controller.redo();
-      expect(controller.form, DanceForm.ecd);
-      controller.restoreAuthors(replacement);
-      controller.undo();
-      controller.redo();
-      expect(controller.form, DanceForm.ecd);
-      controller.setForm(DanceForm.contra);
-      expect(counts(controller).first, 2);
-    });
-
-    test('a note in each form\'s own role words, or edited while English, '
-        'does not keep a count from its contra count', () async {
-      final repos = openTestRepositories();
-      final controller = await openContra(
-        repos,
-        meter: '4/4',
-        dialects: DialectsByForm.all(
-          Dialect.larksRobins,
-        ).withForm(DanceForm.ecd, Dialect.leadsFollows),
-        figures: [
-          Figure(
-            move: 'pass_through',
-            params: const {'beats': 2},
-            note: 'larks pass right',
-          ),
-          Figure.meanwhile(
-            figures: [
-              Figure(move: 'circle', params: const {'beats': 8}),
-              Figure(move: 'star', params: const {'beats': 8}),
-            ],
-            beats: 16,
-            title: 'larks first',
-          ),
-          // The formation's own words, which name a role too.
-          Figure(
-            move: 'balance',
-            params: const {
-              'who': 'everyone',
-              'formation': 'custom',
-              'formationText': 'larks in the middle',
-              'beats': 4,
-            },
-          ),
-        ],
-      );
-      List<Object?> all() => [
-        for (final d in controller.figureDrafts) ...[
-          d.beats,
-          for (final c in d.containerChildren ?? const <FigureDraft>[]) c.beats,
-        ],
-      ];
-      // A change of dialect replaces the rows' drafts, so each is read anew.
-      FigureDraft group() => controller.figureDrafts[1];
-      FigureDraft balance() => controller.figureDrafts[2];
-      controller.setForm(DanceForm.ecd);
-      expect(all(), [4, 32, 16, 16, 8]);
-      // The text is shown in English's role words.
-      expect(controller.figureDrafts.first.note, isNot('larks pass right'));
-      expect(group().containerTitle, isNot('larks first'));
-      expect(balance().params['formationText'], isNot('larks in the middle'));
-      group().containerChildren!.first.note = 'slowly';
-      controller.pushUndoNow();
-      controller.setForm(DanceForm.contra);
-      expect(controller.figureDrafts.first.note, 'larks pass right');
-      expect(group().containerTitle, 'larks first');
-      expect(balance().params['formationText'], 'larks in the middle');
-      expect(all(), [2, 16, 8, 8, 4]);
-      controller.setForm(DanceForm.ecd);
-      expect(all(), [4, 32, 16, 16, 8]);
-    });
-
-    test('a count a Meter or phrase edit moved to keep its bars is given its '
-        'contra count back, and one the caller changed is not', () async {
-      final figures = [
-        Figure(move: 'pass_through', params: const {'beats': 2}),
-        Figure(move: 'circle', params: const {'beats': 8}),
-      ];
-      List<int> beats(DanceEditorController c) => [
-        for (final d in c.figureDrafts) d.beats,
-      ];
-
-      // The Meter, while English.
-      var controller = await openContra(
-        openTestRepositories(),
-        meter: '3/4',
-        figures: figures,
-      );
-      controller.setForm(DanceForm.ecd);
-      expect(beats(controller), [3, 12]);
-      typeMeter(controller, '4/4');
-      expect(beats(controller), [4, 16]);
-      controller.setForm(DanceForm.contra);
-      expect(beats(controller), [2, 8]);
-      controller.setForm(DanceForm.ecd);
-      expect(beats(controller), [4, 16]);
-
-      // The phrases, while English, with no Meter.
-      controller = await openContra(
-        openTestRepositories(),
-        phraseStructure: '4*8*3',
-        figures: figures,
-      );
-      controller.setForm(DanceForm.ecd);
-      expect(beats(controller), [3, 12]);
-      controller.setPhraseStructureText('4*8*4', typed: false);
-      expect(beats(controller), [4, 16]);
-      controller.setForm(DanceForm.contra);
-      expect(beats(controller), [2, 8]);
-
-      // A count the caller changed, then moved by the Meter: theirs.
-      controller = await openContra(
-        openTestRepositories(),
-        meter: '3/4',
-        figures: figures,
-      );
-      controller.setForm(DanceForm.ecd);
-      controller.figureDrafts.first.params['beats'] = 6;
-      controller.pushUndoNow();
-      typeMeter(controller, '4/4');
-      expect(beats(controller), [8, 16]);
-      controller.setForm(DanceForm.contra);
-      expect(beats(controller), [8, 8]);
     });
 
     test('a count its conversion would take past a count\'s bound is left '
@@ -6574,8 +6431,6 @@ void main() {
         [24, 12, 6],
         [16, 8, 8],
       ]);
-      controller.setForm(DanceForm.contra);
-      expect(groups(), contra);
     });
 
     test('a contra figure a twin does not map fully keeps its count', () async {
