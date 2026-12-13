@@ -1653,6 +1653,9 @@ class FigureRenderer {
       'grand_chain',
       'right_left_through',
       'back_to_back',
+      // Not ruled on with the rest: the author's calls, as named figures.
+      'california_twirl',
+      'courtesy_turn',
     ])
       'ecd_$id': (w) => _withFigure(w, article: true),
     'ecd_rights_and_lefts': (w) => _withFigure(w, article: false),
@@ -1844,6 +1847,8 @@ class FigureRenderer {
     'ecd_galop': 'galoping',
     'ecd_spiral': 'spiraling',
     'ecd_face': 'facing',
+    // Not ruled on with the rest: the author's calls, on the same pattern.
+    'ecd_turn_as_couples': 'turning as a couple',
   };
 
   String _gerundiveMoveName(
@@ -3675,6 +3680,10 @@ class FigureRenderer {
     'nextNeighbors': 'second neighbor',
     'thirdNeighbors': 'third neighbor',
     'fourthNeighbors': 'fourth neighbor',
+    // v41 (#2907).
+    'fifthNeighbors': 'fifth neighbor',
+    'oppositeNeighbors': 'opposite neighbor',
+    'trailBuddies': 'trail buddy',
     'prevPartners': 'prev partner',
     'nextPartners': 'next partner',
     'thirdPartners': 'third partner',
@@ -5243,8 +5252,9 @@ class FigureRenderer {
   /// [_invertPair]'s invert domain. Used by the `hey` base line to decide which
   /// pass dances "in center" vs "on ends".
   ///
-  /// Plus `threes` and `fours` (taxonomy v40), which ContraDB does not have:
-  /// like the ones, the two dancers of a couple pass each other in the center.
+  /// Plus `threes` and `fours` (taxonomy v40) and `fives` (v41, #2907), which
+  /// ContraDB does not have: like the ones, the two dancers of a couple pass
+  /// each other in the center.
   static const Set<String> _pairTokens = {
     'role1s',
     'role2s',
@@ -5252,6 +5262,7 @@ class FigureRenderer {
     'twos',
     'threes',
     'fours',
+    'fives',
     'firstCorners',
     'secondCorners',
   };

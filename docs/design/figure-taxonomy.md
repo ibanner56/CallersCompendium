@@ -57,7 +57,7 @@ searchKeywords: [allemande, almond]
   Settings defaults surfaces, including decoding a stored compound's figures,
   still use contra's taxonomy directly, until they gain a form of their own.
 - **English Country Dance has its own taxonomy** (`ecdTaxonomy`,
-  `ecd_taxonomy.dart`): the 52 movements of ADR-006 §7, each stored under an
+  `ecd_taxonomy.dart`): the 56 movements of ADR-006 §7, each stored under an
   `ecd_` ID, and three aliases (`ecd_swat_the_flea`, and `ecd_balance_ring`
   and `ecd_hand_cast`, each listed as a move of its own). Its `who` is a
   [`dancerList`](#parameter-types), and every value a source can leave out
@@ -140,7 +140,7 @@ copy as a twin of the original.
 
 | Type | Values | Notes |
 |---|---|---|
-| dancerSet | everyone, larks*, robins*, ones, twos, threes, fours, partners, neighbors, sameRoles, shadows, secondShadows, prevNeighbors, prevRole1s, prevRole2s, nextNeighbors, nextRole1s, nextRole2s, thirdNeighbors, fourthNeighbors, firstCorners, secondCorners, thirdCorners, opposites, prevPartners, nextPartners, … | *canonical role IDs are `role1`/`role2` — see below. Positional/relational tokens (all except `role1s`/`role2s`) are also **dialect-substitutable** via the dialect `dancers` map. The four `prevRole1s`/`prevRole2s`/`nextRole1s`/`nextRole2s` (v40) read in the dialect's role words ("next larks") unless it rewords them. The five mixer partner-series tokens (`prevPartners`/`nextPartners`/`thirdPartners`/`fourthPartners`/`fifthPartners`) are offered in the **figure editor dropdown only when the dance is marked a mixer** — unless the figure already stores one of them, in which case it remains visible and selectable on that figure (see `offerableDancerSets`). The tokens are unrestricted everywhere else (dialect editor, search, etc.). |
+| dancerSet | everyone, larks*, robins*, ones, twos, threes, fours, fives, partners, neighbors, sameRoles, shadows, secondShadows, prevNeighbors, prevRole1s, prevRole2s, nextNeighbors, nextRole1s, nextRole2s, thirdNeighbors, fourthNeighbors, fifthNeighbors, oppositeNeighbors, trailBuddies, firstCorners, secondCorners, thirdCorners, opposites, prevPartners, nextPartners, … | *canonical role IDs are `role1`/`role2` — see below. Positional/relational tokens (all except `role1s`/`role2s`) are also **dialect-substitutable** via the dialect `dancers` map. The four `prevRole1s`/`prevRole2s`/`nextRole1s`/`nextRole2s` (v40) read in the dialect's role words ("next larks") unless it rewords them. The five mixer partner-series tokens (`prevPartners`/`nextPartners`/`thirdPartners`/`fourthPartners`/`fifthPartners`) are offered in the **figure editor dropdown only when the dance is marked a mixer** — unless the figure already stores one of them, in which case it remains visible and selectable on that figure (see `offerableDancerSets`). The two four-face-four relationships (`oppositeNeighbors`/`trailBuddies`, v41) are gated the same way by the dance's formation: offered only in a four-face-four or three-face-three dance (`fourFaceFourShapes`), or on a figure that already stores one. The figure editors that have no dance (collection defaults, shorthands, a figure of your own's figure rows, program-matrix columns) offer neither the partner series nor these two; a figure-of-your-own parameter's default picker offers every token. The tokens are unrestricted everywhere else (dialect editor, search, etc.). |
 | dancerPair | subset of dancerSet valid for the move | |
 | handedness / shoulder | right, left | a param's `choices` may add values, such as `unspecified`, `mirror` (v41: `allemande.hand`, `pull_by.hand`, and the `shoulder` of `do_si_do`, `pass_through` and `shoulder_round`; ECD v2: `ecd_shoulder_round.shoulder`), `cloverleaf`, `towardPartner` or `awayFromPartner` (ECD `turn_single.shoulder`, the last two since ECD v2) |
 | spinDirection | clockwise, counterclockwise | a param's `choices` may add values, such as `unspecified`, or `mirror` (v41: `mad_robin.direction`) |
@@ -325,10 +325,14 @@ choosers, defaults, `goodBeats`, aliases) is archived in the session files as
   ContraDB's deferred `dancer%%N` meeting *target* — WHICH pair you run a partial
   hey until you meet. The value domain is ContraDB `chooser_pairz`
   (extended at v24 with five mixer partner-series tokens, issue #732, and at
-  v38 with `thirdCorners` and `opposites`, #1975)
-  (`_heyMeetTargetChoices`: `role1s`/`role2s`/`ones`/`twos`/`partners`/
+  v38 with `thirdCorners` and `opposites`, #1975, at v40 with `threes` and
+  `fours`, and at v41 with `fives`, `fifthNeighbors`, `oppositeNeighbors` and
+  `trailBuddies`, #2907)
+  (`_heyMeetTargetChoices`: `role1s`/`role2s`/`ones`/`twos`/`threes`/`fours`/
+  `fives`/`partners`/
   `neighbors`/`sameRoles`/`shadows`/`secondShadows`/`prevNeighbors`/
-  `nextNeighbors`/`thirdNeighbors`/`fourthNeighbors`/`firstCorners`/
+  `nextNeighbors`/`thirdNeighbors`/`fourthNeighbors`/`fifthNeighbors`/
+  `oppositeNeighbors`/`trailBuddies`/`firstCorners`/
   `secondCorners`/`thirdCorners`/`opposites`/`prevPartners`/`nextPartners`/
   `thirdPartners`/`fourthPartners`/`fifthPartners` + `unspecified`) — **pairs only** (single
   dancers, `everyone`, and `centers` are excluded, as ContraDB does). Our
@@ -3614,6 +3618,98 @@ If the amended change needs that pass to re-run, it needs a marker of its own.
       chain" now meets the app's, and its page offers the rename or switch
       that any later-shipped name gets.
 
+- v41, also (Caller's Box dancer relationships, issue #2907): four dancer-set
+  tokens, `fives`, `fifthNeighbors`, `oppositeNeighbors` and `trailBuddies`,
+  for The Caller's Box's import-gap survey family T4. The maintainer's rulings
+  (2026-12-13, recorded on the issue):
+  - **`oppositeNeighbors`** is The Caller's Box's opposite neighbor: in its
+    glossary, "the neighbor you begin facing" in a four-face-four or
+    three-face-three, and `O`/`ON` in a pass list. It is **not** `opposites`
+    (v38), which is a square's `C2`; in a four-face-four `C2` is the diagonal
+    neighbor, so one token for both would name two dancers. `Opposite
+    neighbor` reads as it in every reader (through `seriesDancerWords`, ahead
+    of the bare `opposite`), and a test pins that the pair never reads as
+    `opposites`. Reading `O` was part of the ruling, against the earlier note
+    that in side runs such as `(OR)` "opposite" did not read.
+  - **`trailBuddies`** is The Caller's Box's trail buddy, "the opposite gender
+    role person in the couple traveling with you" in a four-face-four. The
+    glossary says the word means a shadow in other sources, so the maintainer
+    ruled that it reads by the dance's formation (`trailBuddyDancerSet`):
+    `trailBuddies` in a four-face-four or three-face-three
+    (`fourFaceFourShapes`; the three-face-three is the implementer's reading of
+    "similar formations"), `shadows` in any other stated formation, and as
+    written (custom) with no formation or `other` (the implementer's call;
+    rejected: `shadows`). The Caller's Box importer reads each dance's lines
+    inside `withDanceFormation`, passing no formation when the source states
+    none rather than the duple improper it assumes for the dance. Every pass
+    decoder reads `TB` through `tcbPassPerson`. The app's own wording (what
+    a person types into a figure, and the display read back) is read inside
+    `withOwnWording`, where the words "trail buddies" are always
+    `trailBuddies`, the token's own name *(the implementer's call; rejected:
+    reading typed words by the dance's formation, which would turn a stored
+    `trailBuddies`, displayed and typed back, into `shadows`)*. A pasted `TB`
+    code is The Caller's Box's notation, so it still reads by the dance's
+    formation there. An importer that reads its lines through free-text entry
+    sets its own formation first, which then stands: the Dance Organiser
+    importer passes the formation its file's Format states, or none for an
+    empty Format. A line read with neither set, as the Caller's Companion
+    importer still reads, leaves a trail buddy as written.
+  - **`fifthNeighbors`** is `N5`, and **`fives`** the fifth couple, the token
+    ECD's selectors already use, as v40 added `threes` and `fours`.
+  - **Ruled out**, so still read as written: `N6`+, `N-n`, `S3`+, `S-n`,
+    `P6`+, `P-n`; numbered compounds (`N2 same-role neighbor`, `N2 C1
+    corner`, `N2 opposite neighbor`, `Next opposite`, `SRTB`); and "new
+    partner", "original partner" and scatter wording.
+  - **Picker:** `oppositeNeighbors` and `trailBuddies`
+    (`ParamVocab.fourFaceFourRelationships`) are offered only in a
+    four-face-four or three-face-three dance, as the mixer partner series is
+    only in a mixer (`offerableDancerSets`); a figure that stores one keeps it.
+    `fives` and `fifthNeighbors` are offered everywhere. All four join
+    `hey.meetTarget`'s choices (the author's call, as at v24, v38 and v40),
+    `rollAwayRelationships` (not `fives`, a group), and, for the two
+    neighbors, the neighbor series a custom figure's "other who" opposes with
+    `partners`.
+  - **Display and read-back:** the canonical words are the humanized tokens
+    ("opposite neighbors", "trail buddies", "fifth neighbors", "fives"); the
+    display's singulars are "opposite neighbor", "trail buddy" and "fifth
+    neighbor". A chain's `to <dancer>` note now also takes a two-word series
+    name (`to opposite neighbor`, `to third partner`), which the ContraDB
+    reader already kept, so the importer and Re-check agree on `role2s chain
+    to opposite neighbor`. A grand chain (#2950) takes the same target
+    (`Robins grand chain to opposite neighbor`).
+  - **Re-check:** reads `Opposite neighbor`, `N5` and `Fives` lines as the
+    importer does. It reads a trail buddy (`Trail buddy`, `TB`) by the
+    dance's formation in a Caller's Box dance alone (`FigureReparser` passes
+    the formation beside #2891's source; `other` stays custom), and leaves
+    it custom in a dance from any other source. A Dance Organiser import
+    reads it by formation too, but records the `manual` source a dance made
+    in the app records, so Re-check cannot tell its lines from typed ones. The formation is the one the
+    dance records now, so a Caller's Box dance whose source stated none, which
+    import recorded as duple improper and read with none, reads its trail
+    buddy as the shadows on Re-check *(the implementer's call; rejected:
+    reading only a four- or three-face-four, which would leave every
+    pre-v41 duple import's trail buddy custom)*.
+  - A balance's pair of hand codes (`(ORH,WLH)`) writes a set of two words
+    as words in its note ("opposite neighbors by the right, role2s by the
+    left"), so the token is not shown as stored. The corpus golden's two `O`
+    lines change: `Neighbor do si do (OR)` gains its right shoulder, and
+    `Neighbor balance (ORH,WLH)` that note.
+  - At twice the text size on a 360 dp phone, the figure editor's closed
+    dancer dropdown clips "opposite neighbors" by about 26 dp. The maintainer
+    accepted this clip (2026-12-13, on #2907), as for "second neighbors",
+    rather than shorten the words the display and the dropdown share.
+  - Search: each token is a filterable `dancerSet` value at once, and its
+    words reach canonical text. The ContraDB search leaves all four out, as it
+    does every value ContraDB has none for. Privacy: figure params inside the
+    already-classified figures column, so no registry entry.
+  - Migration: none, and no rebuild; an import-gap custom upgrades on Re-check
+    or re-import. **Older devices (v40)**, read in the v0.11.2-beta code, not
+    run on a v40 build: they show the humanized token and keep it while the
+    figure is viewed or synced; opening the figure's editor there replaces it
+    with the param's default, which then syncs, the exposure every dancer
+    token added since v38 has, which the maintainer accepted for the beta
+    (2026-11-19).
+
 ### ECD taxonomy versions
 
 `ecdTaxonomyVersion` (`ecd_taxonomy.dart`) is the same kind of documentary
@@ -3922,14 +4018,15 @@ bumps](#dance-links-and-taxonomy-bumps)).
       their value, and shown by the editor only beside it
       (`hidesDependentParam`). The names were the maintainer's choice,
       rather than a value `facing` with `endFacingOf`.
-    - `endFacing` moves onto every ECD movement that takes a destination, 42
-      of them, turn single included (the maintainer's ruling); seven had it
-      at v1 (`ecdEndFacingV1Moves`). The 35 that gain it show it in their
+    - `endFacing` moves onto every ECD movement that takes a destination, 45
+      of them, turn single included (the maintainer's ruling), counting the
+      three couple turns that joined v2 later (#2964–#2966); seven had it
+      at v1 (`ecdEndFacingV1Moves`). The 38 that gain it show it in their
       template as `[and face {endFacing}]`, before the destination
       ("ones back-to-back and face up, into a line of four"), except on a cast and a turn
       single, where it follows it ("ones cast down to second place and face
       out", "partners turn single right back to place and face in").
-      An unstated `endFacing` on those 35 is never stored
+      An unstated `endFacing` on those 38 is never stored
       (`Taxonomy.neverStoresParamValue`), so a figure that states no facing
       holds no key an ECD v1 build would refuse; the seven keep storing it
       as at v1. Wording: "and face up", "and
@@ -3951,11 +4048,11 @@ bumps](#dance-links-and-taxonomy-bumps)).
       "Turn single right face P" now reads as a turn single ending facing
       partners rather than one with that note.
     - **Keys.** `figureSnippetSignature` leaves out an unstated `endFacing`
-      on the 35 movements that gain it, and adds the two new params only
+      on the 38 movements that gain it, and adds the two new params only
       when their value reads them, so no figure a v1 build stored changes
       its snippet key unless the migration below rewrites it; `figureCanonicalKey` drops the two params unless their
       value reads them. Canonical and display text change only for figures
-      with a stated end facing on one of the 35, which no v1 build could
+      with a stated end facing on one of the 38, which no v1 build could
       store, and for the turn singles the migration below rewrites: their
       snippet key now holds the facing, so a walkthrough snippet saved for
       such a turn single no longer applies to it.
@@ -4163,6 +4260,46 @@ bumps](#dance-links-and-taxonomy-bumps)).
     - **Older devices (ECD v1)** reject the new values as
       `invalid_param_value` where they validate a figure, as for the other v2
       values. No v1 build was run to see how each path shows the refusal.
+- v2, also (three couple turns, issues #2964, #2965 and #2966, ADR-006 §7.2
+    and §9.7): `ecd_turn_as_couples`, `ecd_california_twirl` and
+    `ecd_courtesy_turn`, movements contra already had.
+    - **Who decided.** The maintainer asked on 13 December 2026 for an issue
+      for each, from the assessment's list of named figures the taxonomy
+      lacked, and ruled that "wheel around" is a turn as a couple (recorded
+      in #2964). Their shapes are the implementer's calls, not yet ratified:
+      each takes `who`, the end facing params, the destination params and 4
+      beats; the California twirl has no `hand`, as in contra; the courtesy
+      turn takes contra's `whom` and `direction`, but `direction` defaults to
+      `unspecified` (R2) rather than contra's `counterclockwise`. Making it
+      counterclockwise, as contra's is, was rejected: an English figure
+      would then state a rotation its source never named, and the default
+      is the maintainer's exception to make (ADR-006 §5.3).
+    - **Display.** "partner turn as a couple", "partner California twirl",
+      "partner courtesy turn clockwise", each with "and face …" and the
+      destination when stated. No stored ECD figure holds these IDs, so no
+      figure's canonical text or snippet key changes.
+    - **Counterparts** (ADR-010 §4.6). Each is the twin of contra's figure
+      of the same name (`contraToEcdTwins`), carrying `who` and `beats`, and
+      for the courtesy turn `whom` and `direction`. A contra courtesy turn's
+      `endFacing` is a dancer, which the twin holds as `facingDancer` with
+      that dancer in `endFacingWhom` (`FigureTwin.facesDancer`); a dancer ECD
+      has no selector for (`opposites`) keeps the figure contra's. Contra's
+      default rotation, which its figure editor seeds every new courtesy
+      turn with and its display leaves unsaid, is not carried, nor are the
+      `unspecified` sentinels it seeds (`FigureTwin.seeded`): a stored
+      `counterclockwise` cannot tell a choice from the seed, so one a source
+      stated (`Neighbor courtesy turn counterclockwise`) is dropped too. A
+      clockwise one is carried. "Convert English dances" converts
+      them; the silent upgrade waits on ADR-010's step 5 (#2903). In an
+      English dance, contra's three are shadowed from v2 on, so the picker
+      offers ECD's and a line is no longer borrowed from contra's grammar.
+    - **Line reader.** See [imports.md](imports.md) ("Couple turns" under
+      the ECD lines).
+    - **Migration.** None: no stored figure changes. A line stored as
+      `custom` before v2 is read again by Re-check unrecognized figures.
+    - **Older devices (ECD v1)** show a synced one as an unknown move, its
+      bare ID, as for `ecd_spiral`; v2's one-time rebuild re-indexes it once
+      the device updates.
 - v2, also (a shoulder round's shoulder, #2945): `ecd_shoulder_round`'s
     template named the shoulder twice: "partners right shoulder shoulder
     round" in canonical text, and the same doubled word in display ("partner

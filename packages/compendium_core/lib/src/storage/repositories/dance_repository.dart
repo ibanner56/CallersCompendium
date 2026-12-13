@@ -1043,6 +1043,7 @@ class DanceRepository {
               barnesReference: Value(
                 normalizeShareableText(normalisedDance.barnesReference),
               ),
+              tempo: Value(normalisedDance.tempo),
               squareKind: Value(
                 normalizeShareableText(normalisedDance.squareKind.wireName),
               ),
@@ -3360,6 +3361,7 @@ class DanceRepository {
       row.musicalKey.isEmpty &&
       row.alternateTitles.isEmpty &&
       row.barnesReference.isEmpty &&
+      row.tempo == null &&
       row.squareKind == SquareKind.main.wireName &&
       row.repeatOrder == SquareRepeatOrder.unstated.wireName &&
       row.repeatOrderText.isEmpty &&
@@ -3459,6 +3461,7 @@ class DanceRepository {
         musicalKey: Value(normalizeShareableText('')),
         alternateTitles: Value(normalizeShareableText('')),
         barnesReference: Value(normalizeShareableText('')),
+        tempo: const Value(null),
         squareKind: Value(normalizeShareableText(SquareKind.main.wireName)),
         repeatOrder: Value(
           normalizeShareableText(SquareRepeatOrder.unstated.wireName),
@@ -3892,7 +3895,7 @@ class DanceRepository {
   /// an empty result means "nothing to do". Writes nothing.
   ///
   /// Reads only the dance columns the re-parse needs (`id`, `title`, `form`,
-  /// `meter`, `phrase_structure`, `figures_json`), plus every dance's
+  /// `meter`, `phrase_structure`, `formation_shape`, `figures_json`), plus every dance's
   /// provenance source in one more query (a star promenade line is read by its
   /// dance's source, #2891), and decodes the figures locally — deliberately
   /// avoiding [listAll]/[_toModel], whose six per-dance relationship queries
@@ -3924,6 +3927,7 @@ class DanceRepository {
                 _db.dances.form,
                 _db.dances.meter,
                 _db.dances.phraseStructure,
+                _db.dances.formationShape,
                 _db.dances.figuresJson,
               ])
               ..where(_db.dances.deletedAt.isNull()))
@@ -3967,6 +3971,8 @@ class DanceRepository {
           row.read(_db.dances.phraseStructure) ?? '',
         ),
         source: sources[id],
+        // What a Caller's Box trail buddy is (#2907).
+        formation: row.readWithConverter(_db.dances.formationShape),
       );
       if (outcome.upgradedCount > 0) {
         previews.add(
@@ -4024,6 +4030,7 @@ class DanceRepository {
           meter: dance.meter,
           phraseStructure: dance.phraseStructure,
           source: dance.provenance?.source,
+          formation: dance.formation.shape,
         );
         if (outcome.upgradedCount == 0) return null;
         return dance.copyWith(figures: outcome.figures, updatedAt: now);
@@ -4702,6 +4709,9 @@ class DanceRepository {
       meter: row.meter,
       musicalKey: row.musicalKey,
       barnesReference: row.barnesReference,
+      // Tolerant: the constructor reads a value outside 30..300, or one on a
+      // dance that is not English, as no tempo rather than failing the load.
+      tempo: row.tempo,
       // Tolerant, like the phrase structure: a value this build does not
       // know (a newer build's, or a hand-edited database) reads as the
       // default rather than blocking the load.

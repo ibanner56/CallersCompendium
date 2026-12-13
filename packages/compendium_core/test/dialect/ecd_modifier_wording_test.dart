@@ -87,6 +87,9 @@ void main() {
     'ecd_chevron': 'with a chevron',
     'ecd_face': 'facing',
     'ecd_bend_line': 'bending the line',
+    'ecd_turn_as_couples': 'turning as a couple',
+    'ecd_california_twirl': 'with a California twirl',
+    'ecd_courtesy_turn': 'with a courtesy turn',
   };
 
   final englishIds = {

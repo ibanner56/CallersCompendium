@@ -43,6 +43,7 @@ const List<CsvColumnTarget> _plainTargets = [
   CsvColumnTarget.meter,
   CsvColumnTarget.key,
   CsvColumnTarget.barnesReference,
+  CsvColumnTarget.tempo,
   CsvColumnTarget.hook,
   CsvColumnTarget.callingNotes,
   CsvColumnTarget.walkthrough,
@@ -82,6 +83,7 @@ Map<CsvColumnTarget, List<String>> csvTargetHeaderNames(
   CsvColumnTarget.meter: [l10n.csvColumnMeter, l10n.danceEditorMeterLabel],
   CsvColumnTarget.key: [l10n.csvColumnKey, l10n.danceEditorMusicalKeyLabel],
   CsvColumnTarget.barnesReference: [l10n.csvColumnBarnes],
+  CsvColumnTarget.tempo: [l10n.csvColumnTempo, l10n.danceEditorTempoLabel],
   CsvColumnTarget.hook: [l10n.csvColumnHook, l10n.danceEditorHookLabel],
   CsvColumnTarget.callingNotes: [
     l10n.csvColumnCallingNotes,

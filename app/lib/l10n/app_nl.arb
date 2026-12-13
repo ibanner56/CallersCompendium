@@ -448,6 +448,18 @@
   "@settingsExperimentalPlaceholder": {
     "x-sourceSha256": "a268657b05fd60bc06b7df9f6abc968d3f880d899c7599cf0c000ff6dce634f5"
   },
+  "settingsSearchLabel": "Instellingen zoeken",
+  "@settingsSearchLabel": {
+    "x-sourceSha256": "255b076dd82855431a4ce9a722d77d41f47755ab11be14fc686fd71415cdeef0"
+  },
+  "settingsSearchClear": "Zoekopdracht wissen",
+  "@settingsSearchClear": {
+    "x-sourceSha256": "3b7ea51793e9d906afa06afb86252abb48e1125cc96a7f5efabcfd8597ea183a"
+  },
+  "settingsSearchNoMatches": "Geen instellingen komen overeen met ‘{query}’.",
+  "@settingsSearchNoMatches": {
+    "x-sourceSha256": "8d6060f28408ab9488d8f92217b668d4c107009b90757be2ed3b6efd9827e6c5"
+  },
   "glossaryTitle": "Woordenlijst",
   "@glossaryTitle": {
     "x-sourceSha256": "4c4e436f9a453c776dbf011f98d932d615988bb08bddec6051625340e88d012f"
@@ -2532,6 +2544,34 @@
   "@themeEditorPairOutline": {
     "x-sourceSha256": "99b7bdbf2e12071cf313ae0bc216ed066e8d70a77db51c118ba1d01e9ab99060"
   },
+  "settingsAppearanceNavigationHeader": "Navigatie",
+  "@settingsAppearanceNavigationHeader": {
+    "x-sourceSha256": "3db65f8c2a7d1861b4bca37da3adec5aa7905931eb6faddbc595a35f75e6ca40"
+  },
+  "settingsAppearanceHorizontalNavTitle": "Horizontale navigatiebalk",
+  "@settingsAppearanceHorizontalNavTitle": {
+    "x-sourceSha256": "0152b6391169d1020a62ca1f0de7a5f0c6cd476aa7e5f25fc9d58c6d538ea182"
+  },
+  "settingsAppearanceHorizontalNavSubtitle": "Plaats de hoofdsecties in een balk bovenaan het venster in plaats van aan de linkerkant. Alleen bureaubladvensters die breed genoeg zijn voor de zijbalk worden beïnvloed.",
+  "@settingsAppearanceHorizontalNavSubtitle": {
+    "x-sourceSha256": "d6c20de2104e470c4a20ce4086696a3674111a76111d67a51636b8da9ddb1100"
+  },
+  "settingsAppearanceTopNavSizeTitle": "Grootte van de navigatiebalk",
+  "@settingsAppearanceTopNavSizeTitle": {
+    "x-sourceSha256": "c051f6b7f408ae2d57ffb967289bf971d28686db48a02dc4264030e749e51151"
+  },
+  "settingsAppearanceTopNavSizeCompact": "Compact",
+  "@settingsAppearanceTopNavSizeCompact": {
+    "x-sourceSha256": "99452646e34b69704c9134a093d5ce5af823cc6d4ed3566fe8ad3ba1555057ae"
+  },
+  "settingsAppearanceTopNavSizeMedium": "Middel",
+  "@settingsAppearanceTopNavSizeMedium": {
+    "x-sourceSha256": "8e588cd187741f1cd76f5fab77b7208782a8c21d764ce7d7a4cf3ac4e0968873"
+  },
+  "settingsAppearanceTopNavSizeFull": "Volledige grootte",
+  "@settingsAppearanceTopNavSizeFull": {
+    "x-sourceSha256": "19aa89534124dd47a659ce092f32174c1458a510a8d451c13195c73fdbd91fc2"
+  },
   "settingsAppearanceEasterEggsHeader": "Verrassingen",
   "@settingsAppearanceEasterEggsHeader": {
     "x-sourceSha256": "1a420070d362964df352f37d1b6c07e5c3ceeb52372cc9e6848f1dd0741f0a59"
@@ -2784,9 +2824,9 @@
   "@settingsDefaultsShareFieldsSources": {
     "x-sourceSha256": "caf85b0888d78f1f83771a07b25c3d30fa1210242f2fae6e5ae5d9a686602800"
   },
-  "settingsDefaultsShareFieldsMusic": "Maatsoort, toonsoort en Barnes",
+  "settingsDefaultsShareFieldsMusic": "Maatsoort, toonsoort, tempo en Barnes",
   "@settingsDefaultsShareFieldsMusic": {
-    "x-sourceSha256": "108a07a195ce0e89dc552794035bf799b093036e1ff08f16ee18d49cb56a7312"
+    "x-sourceSha256": "3b5fc5af1a6cf085f4558c709f27fe28b9d017898e31b1b115df1d7e2b54a9d6"
   },
   "settingsDefaultsCollectionFiltersHeader": "Collectiefilters",
   "@settingsDefaultsCollectionFiltersHeader": {
@@ -4432,6 +4472,18 @@
   "@danceEditorBarnesReferenceHint": {
     "x-sourceSha256": "83e5191f97ef94a027c93d3356c7bd2c7947b73178d462afa2f482cc4e1717f6"
   },
+  "danceEditorTempoLabel": "Tempo",
+  "@danceEditorTempoLabel": {
+    "x-sourceSha256": "214b5b846cf3925f87ea67310e74493e27d226b85e43eaa96c0a75a7a57b9c63"
+  },
+  "danceEditorTempoSuffix": "BPM",
+  "@danceEditorTempoSuffix": {
+    "x-sourceSha256": "33ea6fb83a9644a111b7028e5e76e30f8822b1ef715455ec822fe22d48907d37"
+  },
+  "danceEditorTempoOutOfRange": "Voer een tempo in van {min} tot {max} slagen per minuut, of laat het veld leeg",
+  "@danceEditorTempoOutOfRange": {
+    "x-sourceSha256": "6dc75380de9b39ab6a32424223667bb450c7106374326067928546b017205f5f"
+  },
   "danceAlsoKnownAs": "Ook bekend als {titles}",
   "@danceAlsoKnownAs": {
     "x-sourceSha256": "27dba4b0559050be164ca848e7b23141326a01c6b65fdbc71b9baf35e2056a83"
@@ -4467,6 +4519,10 @@
   "danceBarnesValue": "Barnes: {reference}",
   "@danceBarnesValue": {
     "x-sourceSha256": "f139413c071e9491584997ef77bde8672284354c6fbdef4630b534fb5a3a1997"
+  },
+  "danceTempoValue": "Tempo: {bpm} BPM",
+  "@danceTempoValue": {
+    "x-sourceSha256": "9305222a3584838c330a459f505867daf6e9449bc9dbca6af6cec039292770d5"
   },
   "danceMeterValue": "Maatsoort: {meter}",
   "@danceMeterValue": {
@@ -4963,6 +5019,10 @@
   "collectionFacetMusicalKey": "Toonsoort",
   "@collectionFacetMusicalKey": {
     "x-sourceSha256": "99a52df3ff3d499488e2fa28150c4106a2cb5e928891a830a9aa3922b2d32160"
+  },
+  "collectionFacetTempo": "Tempo",
+  "@collectionFacetTempo": {
+    "x-sourceSha256": "214b5b846cf3925f87ea67310e74493e27d226b85e43eaa96c0a75a7a57b9c63"
   },
   "collectionFacetSource": "Bron",
   "@collectionFacetSource": {
@@ -8778,9 +8838,9 @@
   "@importReviewReimportTitleWarning": {
     "x-sourceSha256": "f1695458fa6aac28fb41eb780c35447bbbab515fceffe9ce59dd8866c14c0e4f"
   },
-  "importReviewReimportRemovesWarning": "{count, plural, =1{1 daarvan krijgt een andere dansvorm en verliest de Barnes-verwijzing of de markering Begint improper, zoals de rij aangeeft.} other{{count} daarvan krijgen een andere dansvorm en verliezen de Barnes-verwijzing of de markering Begint improper, zoals de rijen aangeven.}}",
+  "importReviewReimportRemovesWarning": "{count, plural, =1{1 daarvan krijgt een andere dansvorm en verliest de Barnes-verwijzing, de markering Begint improper of het tempo, zoals de rij aangeeft.} other{{count} daarvan krijgen een andere dansvorm en verliezen de Barnes-verwijzing, de markering Begint improper of het tempo, zoals de rijen aangeven.}}",
   "@importReviewReimportRemovesWarning": {
-    "x-sourceSha256": "3bd6dcb210e55143abec4c67880a29c51fee28c9fdfc2439acb1240a90e0dcd8"
+    "x-sourceSha256": "527296cabbb51f8be241eb1512fc89fe85f2d17ce7aafad435dec06745e613b4"
   },
   "importReviewWarningPrefix": "Waarschuwing: {message}",
   "@importReviewWarningPrefix": {
@@ -11758,6 +11818,10 @@
   "@danceReimportFormChangeNotice": {
     "x-sourceSha256": "d425b2974ae4956d338dc9f6899e1d2c1234daeb4b70842515997292eb6d3e8b"
   },
+  "danceReimportFormChangeTempoNotice": "Het tempo wordt verwijderd.",
+  "@danceReimportFormChangeTempoNotice": {
+    "x-sourceSha256": "712e4d6c23f593c5fa6f5128b8f2f85f43a88f24403734aa9076c942280d27ad"
+  },
   "publishedCollectionsTitle": "Gepubliceerde collecties",
   "@publishedCollectionsTitle": {
     "x-sourceSha256": "950ff774d5f3db217773cf01ce4ae60c38f9bfed26f61dd9fc93d95418ba25c0"
@@ -13789,6 +13853,10 @@
   "csvColumnBarnes": "Barnes-verwijzing",
   "@csvColumnBarnes": {
     "x-sourceSha256": "a87089c5e6ee0a0b519cc8136c7dc9e8133ed36735490fdb09559feefdb097a5"
+  },
+  "csvColumnTempo": "Tempo",
+  "@csvColumnTempo": {
+    "x-sourceSha256": "214b5b846cf3925f87ea67310e74493e27d226b85e43eaa96c0a75a7a57b9c63"
   },
   "programsExportCsv": "Programma's exporteren als CSV",
   "@programsExportCsv": {

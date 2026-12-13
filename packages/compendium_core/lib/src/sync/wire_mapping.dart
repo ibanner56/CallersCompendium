@@ -37,6 +37,8 @@ const _danceFields = [
   // Only an ECD dance keeps one (`formHasBarnesReference`), so its form
   // decides whether the value is sent at all.
   SyncWireField('barnesReference', ['dances.barnes_reference', 'dances.form']),
+  // Likewise only an ECD dance keeps a tempo (`formHasTempo`).
+  SyncWireField('tempo', ['dances.tempo', 'dances.form']),
   SyncWireField('squareKind', ['dances.square_kind']),
   SyncWireField('repeatOrder', ['dances.repeat_order']),
   // Each text is kept only with `other`, so its value decides whether the

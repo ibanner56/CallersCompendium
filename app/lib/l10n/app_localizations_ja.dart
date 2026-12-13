@@ -436,6 +436,17 @@ class AppLocalizationsJa extends AppLocalizations {
   String get settingsExperimentalPlaceholder => '開発中の新機能がここに表示される場合があります。';
 
   @override
+  String get settingsSearchLabel => '設定を検索';
+
+  @override
+  String get settingsSearchClear => '検索をクリア';
+
+  @override
+  String settingsSearchNoMatches(String query) {
+    return '「$query」に一致する設定はありません。';
+  }
+
+  @override
   String get glossaryTitle => '用語集';
 
   @override
@@ -2472,6 +2483,28 @@ class AppLocalizationsJa extends AppLocalizations {
   String get themeEditorPairOutline => 'サーフェス上のアウトライン';
 
   @override
+  String get settingsAppearanceNavigationHeader => 'ナビゲーション';
+
+  @override
+  String get settingsAppearanceHorizontalNavTitle => '横方向のナビゲーションバー';
+
+  @override
+  String get settingsAppearanceHorizontalNavSubtitle =>
+      '主要なセクションを左側ではなくウィンドウ上部のバーに配置します。サイドバーを表示できる幅広のデスクトップウィンドウにのみ適用されます。';
+
+  @override
+  String get settingsAppearanceTopNavSizeTitle => 'ナビゲーションバーのサイズ';
+
+  @override
+  String get settingsAppearanceTopNavSizeCompact => 'コンパクト';
+
+  @override
+  String get settingsAppearanceTopNavSizeMedium => '中';
+
+  @override
+  String get settingsAppearanceTopNavSizeFull => 'フルサイズ';
+
+  @override
   String get settingsAppearanceEasterEggsHeader => 'イースターエッグ';
 
   @override
@@ -2685,7 +2718,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get settingsDefaultsShareFieldsSources => 'ソース';
 
   @override
-  String get settingsDefaultsShareFieldsMusic => '拍子・調・Barnes';
+  String get settingsDefaultsShareFieldsMusic => '拍子・調・テンポ・Barnes';
 
   @override
   String get settingsDefaultsCollectionFiltersHeader => 'コレクションのフィルター';
@@ -4142,6 +4175,17 @@ class AppLocalizationsJa extends AppLocalizations {
   String get danceEditorBarnesReferenceHint => '例: BIII p. 92、NiB';
 
   @override
+  String get danceEditorTempoLabel => 'テンポ';
+
+  @override
+  String get danceEditorTempoSuffix => 'BPM';
+
+  @override
+  String danceEditorTempoOutOfRange(int min, int max) {
+    return 'テンポは毎分$min〜$max拍で入力するか、空欄のままにしてください';
+  }
+
+  @override
   String danceAlsoKnownAs(String titles) {
     return '別名: $titles';
   }
@@ -4180,6 +4224,11 @@ class AppLocalizationsJa extends AppLocalizations {
   @override
   String danceBarnesValue(String reference) {
     return 'Barnes：$reference';
+  }
+
+  @override
+  String danceTempoValue(int bpm) {
+    return 'テンポ：$bpm BPM';
   }
 
   @override
@@ -4741,6 +4790,9 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get collectionFacetMusicalKey => '調';
+
+  @override
+  String get collectionFacetTempo => 'テンポ';
 
   @override
   String get collectionFacetSource => 'ソース';
@@ -8632,7 +8684,7 @@ class AppLocalizationsJa extends AppLocalizations {
       count,
       locale: localeName,
       other:
-          'そのうち$count件はダンスの形式が変わり、Barnes 掲載箇所または「インプロパーで始まる」の印が削除されます（各行に表示）。',
+          'そのうち$count件はダンスの形式が変わり、Barnes 掲載箇所、「インプロパーで始まる」の印、またはテンポが削除されます（各行に表示）。',
     );
     return '$_temp0';
   }
@@ -11788,6 +11840,9 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
+  String get danceReimportFormChangeTempoNotice => 'テンポは削除されます。';
+
+  @override
   String get publishedCollectionsTitle => '公開コレクション';
 
   @override
@@ -13801,6 +13856,9 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get csvColumnBarnes => 'Barnes 掲載箇所';
+
+  @override
+  String get csvColumnTempo => 'テンポ';
 
   @override
   String get programsExportCsv => 'プログラムをCSVでエクスポート';

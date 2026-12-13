@@ -1548,7 +1548,7 @@ class ImportPipeline {
   /// resolved ids, never [src]'s. [keepFrom] is the dance being linked over:
   /// its custom-field values for fields [src] does not carry survive, and so
   /// do its rating, interpreters, interpretation date, other titles, Barnes
-  /// reference, meter, key and square fields when [src] carries none.
+  /// reference, tempo, meter, key and square fields when [src] carries none.
   Dance _rebuildWithIdentity(
     Dance src, {
     required String id,
@@ -1587,6 +1587,9 @@ class ImportPipeline {
     barnesReference: src.barnesReference.isNotEmpty
         ? src.barnesReference
         : keepFrom?.barnesReference ?? '',
+    // A tempo likewise: a source that states none keeps the linked-over
+    // dance's (the constructor still clears it if [src] is not English).
+    tempo: src.tempo ?? keepFrom?.tempo,
     // The square fields (ADR-007 §8.1) likewise: only the native archive and
     // a Caller's Companion square's repeat order carry any, so a source left
     // at the default keeps what the linked-over dance holds. The texts go

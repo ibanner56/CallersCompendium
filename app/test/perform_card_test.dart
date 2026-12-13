@@ -827,6 +827,21 @@ void main() {
       expect(find.byKey(const ValueKey('perform-tune-details')), findsNothing);
     });
 
+    testWidgets('an English dance\'s tempo follows the meter and key, and '
+        'stands alone without them (#2969)', (tester) async {
+      final ecd = _dance().copyWith(form: DanceForm.ecd, tempo: 112);
+      await pumpCard(tester, ecd.copyWith(meter: '3/2', musicalKey: 'G'));
+      expect(find.text('Meter: 3/2 · Key: G · Tempo: 112 BPM'), findsOneWidget);
+      await pumpCard(tester, ecd);
+      expect(
+        find.descendant(
+          of: find.byKey(const ValueKey('perform-tune-details')),
+          matching: find.text('Tempo: 112 BPM'),
+        ),
+        findsOneWidget,
+      );
+    });
+
     testWidgets('renders a discouraged term in the typed value canonically', (
       tester,
     ) async {

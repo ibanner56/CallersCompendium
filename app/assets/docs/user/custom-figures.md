@@ -30,7 +30,8 @@ They are kept in your [backups](./backup-portability.md) either way.
 ## Look up a figure in the Glossary
 
 Open **Glossary** from the navigation. Search it by a figure's name, an older
-name for it, or a word from its definition. On a phone, select a figure to open
+name for it, or a word from its definition. On a computer, **Ctrl-F** (**Cmd-F**
+on a Mac) puts the cursor in the search box. On a phone, select a figure to open
 its page; on a wider screen, its page shows beside the list.
 
 Choose **Contra**, **English (ECD)** or **Square** at the top to see that type

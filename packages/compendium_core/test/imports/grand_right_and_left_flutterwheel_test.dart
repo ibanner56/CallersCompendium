@@ -255,7 +255,9 @@ void main() {
           'Grand right and left (N9R;N8L;N7R;N6L)',
       'negative-index neighbors': 'Grand right and left (N1R;N0L;N-1R)',
       'phantoms': 'Grand right and left (Ph1R;Ph2L)',
-      'trail buddy': 'Grand right and left (TBR;L;R;L)',
+      // Read with no formation, where `TB` names no set (v41, #2907).
+      'trail buddy with no formation stated':
+          'Grand right and left (TBR;L;R;L)',
       'a bare hand with no dancer': 'Grand right and left (R;L)',
       'progressive grand right and left is a different figure':
           'Progressive grand right and left (N1R;N2L)',

@@ -66,6 +66,10 @@ enum CsvColumnTarget {
 
   /// An English dance's Barnes reference (`formHasBarnesReference`).
   barnesReference,
+
+  /// An English dance's tempo (`formHasTempo`): a cell of digits only, from
+  /// 30 to 300 beats per minute (`danceTempoFromImport`).
+  tempo,
   hook,
   callingNotes,
   walkthrough,
@@ -459,6 +463,8 @@ StructuredDraft csvRowToDraft(
   // The Barnes reference and its column: a form without one keeps it in the
   // notes, and the form may come from a later column.
   (int, String)? barnes;
+  // The tempo likewise, with its column and the cell as written.
+  (int, String, int)? tempo;
   DanceForm? form;
   Formation? formation;
   Progression? progression;
@@ -540,6 +546,7 @@ StructuredDraft csvRowToDraft(
       CsvColumnTarget.mixedLevel ||
       CsvColumnTarget.rating ||
       CsvColumnTarget.barnesReference ||
+      CsvColumnTarget.tempo ||
       CsvColumnTarget.title => column.target,
       CsvColumnTarget.customField => column.customFieldId,
       // A new field is the one commit will give it: an existing field of that
@@ -604,6 +611,14 @@ StructuredDraft csvRowToDraft(
           keep(i, value);
         } else {
           barnes = (i, value);
+        }
+      case CsvColumnTarget.tempo:
+        // Anything but a whole number in range is kept in the notes.
+        final bpm = danceTempoFromImport(value);
+        if (bpm == null) {
+          keep(i, value);
+        } else {
+          tempo = (i, value, bpm);
         }
       case CsvColumnTarget.form:
         final f = csvFormOf(value, vocab);
@@ -750,6 +765,10 @@ StructuredDraft csvRowToDraft(
     keep(i, value);
     barnes = null;
   }
+  if (tempo case (final i, final value, _) when !formHasTempo(danceForm)) {
+    keep(i, value);
+    tempo = null;
+  }
 
   for (final phrase in phraseLines.keys.toList()..sort()) {
     figureLines.addAll(phraseLines[phrase]!);
@@ -856,6 +875,7 @@ StructuredDraft csvRowToDraft(
     composedOn: composedOn,
     interpretedOn: interpretedOn,
     barnesReference: barnes?.$2 ?? '',
+    tempo: tempo?.$3,
     tunes: tunes,
     tagIds: [
       for (final name in {...tagNames}) '$kCsvTagPlaceholderPrefix$name',

@@ -508,6 +508,34 @@ void main() {
       expect((f as RatingFilter).minimum, 4);
     });
 
+    test('a tempo range yields one TempoFilter, and counts as one '
+        'selection (#2969)', () {
+      final facets = FacetSelections();
+      expect(facets.hasTempo, isFalse);
+      facets.setTempo(min: 110, max: 120);
+      expect(facets.isEmpty, isFalse);
+      expect(facets.activeCount, 1);
+      expect(facets.hasSelectionFor(CollectionFacetIds.tempo), isTrue);
+      final f = buildCollectionFilter(ftsText: '', facets: facets, defs: defs);
+      expect(f, isA<TempoFilter>());
+      expect(((f as TempoFilter).min, f.max), (110, 120));
+
+      facets.setTempo(max: 120);
+      final open = buildCollectionFilter(
+        ftsText: '',
+        facets: facets,
+        defs: defs,
+      );
+      expect(((open as TempoFilter).min, open.max), (null, 120));
+
+      expect(facets.clearFacets({CollectionFacetIds.tempo}), isTrue);
+      expect(facets.hasTempo, isFalse);
+      facets.setTempo(min: 100);
+      facets.clear();
+      expect(facets.hasTempo, isFalse);
+      expect(facets.isEmpty, isTrue);
+    });
+
     test('advanced tree ANDs onto the facet leaves', () {
       final facets = FacetSelections()..forms.add(DanceForm.contra);
       final root = BuilderGroup(children: [BuilderFigure(move: 'swing')]);

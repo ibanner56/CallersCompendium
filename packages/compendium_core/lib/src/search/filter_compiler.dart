@@ -521,6 +521,24 @@ class FilterCompiler {
         return _musicValueMatch('meter', meter, binds);
       case MusicalKeyFilter(:final musicalKey):
         return _musicValueMatch('musical_key', musicalKey, binds);
+      case TempoFilter(:final min, :final max):
+        // Defensive, as for [RatingFilter]: the assert is stripped in release.
+        if (min == null && max == null) {
+          throw ArgumentError('TempoFilter needs a bound');
+        }
+        // A NULL tempo (not stated) satisfies neither comparison, so a dance
+        // without one never matches. Bounds the wrong way round match nothing
+        // rather than being swapped: the filter says what it was given.
+        final clauses = ['tempo IS NOT NULL'];
+        if (min != null) {
+          binds.add(min);
+          clauses.add('tempo >= ?');
+        }
+        if (max != null) {
+          binds.add(max);
+          clauses.add('tempo <= ?');
+        }
+        return clauses.join(' AND ');
       case TagFilter(:final tagId):
         // Joined to `tags` since schema v25 (#898). Tags have no referential
         // guard, so this is the one of these three where a tombstone with live

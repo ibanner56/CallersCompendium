@@ -45,7 +45,8 @@ void main() {
     return [for (final entry in field.entries) entry.value];
   }
 
-  const englishOnly = ['ends', 'top', 'corners', 'fives'];
+  // (`fives` was English's alone until contra v41 added it, #2907.)
+  const englishOnly = ['ends', 'top', 'corners'];
   const contraOnly = ['thirdCorners', 'opposites'];
 
   for (final asDefault in [true, false]) {

@@ -4597,7 +4597,9 @@ class _ImportReviewScreenState extends State<ImportReviewScreen> {
         reimportTargets.add(target);
         if (_choices[i].alsoTitleAndCredit) retitleTargets.add(target);
         if (_reimportFormChanges[i] case final change?
-            when change.dropsBarnesReference || change.dropsImproper) {
+            when change.dropsBarnesReference ||
+                change.dropsImproper ||
+                change.dropsTempo) {
           removingTargets.add(target);
         }
       }

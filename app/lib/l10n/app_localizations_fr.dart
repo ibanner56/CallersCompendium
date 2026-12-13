@@ -465,6 +465,17 @@ class AppLocalizationsFr extends AppLocalizations {
       'De nouvelles fonctionnalités peuvent apparaître ici pendant qu’elles sont encore en développement.';
 
   @override
+  String get settingsSearchLabel => 'Rechercher dans les paramètres';
+
+  @override
+  String get settingsSearchClear => 'Effacer la recherche';
+
+  @override
+  String settingsSearchNoMatches(String query) {
+    return 'Aucun paramètre ne correspond à « $query ».';
+  }
+
+  @override
   String get glossaryTitle => 'Glossaire';
 
   @override
@@ -2645,6 +2656,30 @@ class AppLocalizationsFr extends AppLocalizations {
   String get themeEditorPairOutline => 'Contour sur surface';
 
   @override
+  String get settingsAppearanceNavigationHeader => 'Navigation';
+
+  @override
+  String get settingsAppearanceHorizontalNavTitle =>
+      'Barre de navigation horizontale';
+
+  @override
+  String get settingsAppearanceHorizontalNavSubtitle =>
+      'Placez les sections principales dans une barre en haut de la fenêtre au lieu de la colonne de gauche. Seules les fenêtres de bureau assez larges pour la barre latérale sont concernées.';
+
+  @override
+  String get settingsAppearanceTopNavSizeTitle =>
+      'Taille de la barre de navigation';
+
+  @override
+  String get settingsAppearanceTopNavSizeCompact => 'Compacte';
+
+  @override
+  String get settingsAppearanceTopNavSizeMedium => 'Moyenne';
+
+  @override
+  String get settingsAppearanceTopNavSizeFull => 'Pleine taille';
+
+  @override
   String get settingsAppearanceEasterEggsHeader => 'Easter eggs';
 
   @override
@@ -2871,7 +2906,8 @@ class AppLocalizationsFr extends AppLocalizations {
   String get settingsDefaultsShareFieldsSources => 'Sources';
 
   @override
-  String get settingsDefaultsShareFieldsMusic => 'Mesure, tonalité et Barnes';
+  String get settingsDefaultsShareFieldsMusic =>
+      'Mesure, tonalité, tempo et Barnes';
 
   @override
   String get settingsDefaultsCollectionFiltersHeader =>
@@ -4415,6 +4451,17 @@ class AppLocalizationsFr extends AppLocalizations {
   String get danceEditorBarnesReferenceHint => 'ex. BIII p. 92, ou NiB';
 
   @override
+  String get danceEditorTempoLabel => 'Tempo';
+
+  @override
+  String get danceEditorTempoSuffix => 'BPM';
+
+  @override
+  String danceEditorTempoOutOfRange(int min, int max) {
+    return 'Saisissez un tempo de $min à $max battements par minute, ou laissez le champ vide';
+  }
+
+  @override
   String danceAlsoKnownAs(String titles) {
     return 'Aussi appelée $titles';
   }
@@ -4453,6 +4500,11 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String danceBarnesValue(String reference) {
     return 'Barnes : $reference';
+  }
+
+  @override
+  String danceTempoValue(int bpm) {
+    return 'Tempo : $bpm BPM';
   }
 
   @override
@@ -5048,6 +5100,9 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get collectionFacetMusicalKey => 'Tonalité';
+
+  @override
+  String get collectionFacetTempo => 'Tempo';
 
   @override
   String get collectionFacetSource => 'Source';
@@ -9120,11 +9175,11 @@ class AppLocalizationsFr extends AppLocalizations {
       count,
       locale: localeName,
       other:
-          '$count d’entre elles changent de forme de danse et perdent leur référence Barnes ou leur marque « Commence improper », comme l’indiquent leurs lignes.',
+          '$count d’entre elles changent de forme de danse et perdent leur référence Barnes, leur marque « Commence improper » ou leur tempo, comme l’indiquent leurs lignes.',
       one:
-          'L’une d’elles change de forme de danse et perd sa référence Barnes ou sa marque « Commence improper », comme l’indique sa ligne.',
+          'L’une d’elles change de forme de danse et perd sa référence Barnes, sa marque « Commence improper » ou son tempo, comme l’indique sa ligne.',
       zero:
-          '$count d’entre elles changent de forme de danse et perdent leur référence Barnes ou leur marque « Commence improper », comme l’indiquent leurs lignes.',
+          '$count d’entre elles changent de forme de danse et perdent leur référence Barnes, leur marque « Commence improper » ou leur tempo, comme l’indiquent leurs lignes.',
     );
     return '$_temp0';
   }
@@ -12447,6 +12502,9 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
+  String get danceReimportFormChangeTempoNotice => 'Son tempo sera supprimé.';
+
+  @override
   String get publishedCollectionsTitle => 'Collections publiées';
 
   @override
@@ -14566,6 +14624,9 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get csvColumnBarnes => 'Référence Barnes';
+
+  @override
+  String get csvColumnTempo => 'Tempo';
 
   @override
   String get programsExportCsv => 'Exporter les programmes en CSV';
