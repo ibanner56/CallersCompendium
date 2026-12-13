@@ -122,7 +122,7 @@ String figureCountSemantics(BuildContext context, int beats, {int? startBeat}) {
 double figureCountColumnWidth(BuildContext context, TextStyle? style) {
   final l10n = AppLocalizations.of(context);
   // A count in bars falls back to beats where it is no whole number of half
-  // bars, and a bar range to the count in bars where no range is exact, so
+  // bars, and a bar range to that count where no range is exact, so
   // the column is wide enough for the fallback too.
   final bars = l10n.danceFigureBars('88½', 177, 88);
   final beats = l10n.danceFigureBeats(88);

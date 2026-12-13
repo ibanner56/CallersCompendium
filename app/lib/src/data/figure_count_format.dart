@@ -36,8 +36,9 @@ enum FigureCountFormat {
   /// where the count is not a whole number of half bars.
   bars('bars'),
 
-  /// "5–8": the bars an English dance's figure spans within its phrase, or its
-  /// count in bars where that cannot be stated exactly.
+  /// "5–8": the bars an English dance's figure spans within its phrase, or,
+  /// where that cannot be stated exactly, its count as [bars] gives it (in
+  /// bars, else in beats).
   barRange('bar_range');
 
   const FigureCountFormat(this.wireName);

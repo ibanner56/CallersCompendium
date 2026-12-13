@@ -178,7 +178,8 @@ figure editor and [Perform mode](./perform.md), one choice for each dance form:
   **Bar numbers: 5–8**. Bar numbers count from 1 at the start of the phrase the
   figure starts in, and keep counting past its end: a 4-bar figure from bar 7
   of an 8-bar phrase reads **7–10**. A figure that doesn't start on a bar line
-  or isn't a whole number of bars shows its bars instead, such as **½ bar**.
+  or isn't a whole number of bars shows its count instead, in bars where it
+  can (**½ bar**) and otherwise in beats (**3 beats**).
 
 Screen readers still say the count in words ("8 beats", "bars 5 to 8"), and
 exports, printouts and the figure editor's messages are unchanged.
