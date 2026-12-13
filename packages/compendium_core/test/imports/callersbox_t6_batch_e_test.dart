@@ -313,7 +313,7 @@ void main() {
     });
 
     test('dance 10007: a Modified heading ending in a give and take keeps its '
-        'steps (pending the maintainer)', () async {
+        'steps (the maintainer, 2026-12-12)', () async {
       final figures = await _import({
         'A1': [
           '(8) Modified hole-in-the-wall trade with neighbor:',

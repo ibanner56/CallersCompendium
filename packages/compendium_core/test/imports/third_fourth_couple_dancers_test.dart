@@ -184,7 +184,10 @@ void main() {
     test("The Caller's Box's threes and fours read as those couples", () {
       expect(tcb('Threes cast up').params['who'], 'threes');
       expect(tcb('Fours swing').params['who'], 'fours');
-      expect(tcb('Twos cast down to bottom, following ones').isCustom, isTrue);
+      // S8: a relational trailer is the note.
+      final following = tcb('Threes cast down to bottom, following twos');
+      expect(following.params['who'], 'threes');
+      expect(following.note, 'following twos');
     });
 
     test('a role and a couple number name that couple\'s dancer', () {
