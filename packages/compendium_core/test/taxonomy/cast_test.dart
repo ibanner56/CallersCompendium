@@ -120,8 +120,8 @@ void main() {
       // movement gained, with their two params; contra's cast stays as it
       // was. Every contra value is still an ECD one, so the re-read is still
       // one to one, except contra's `places` of 0, a loop (v41), which ECD's
-      // does not take yet (the maintainer ruled it will, 2026-12-13, #2967):
-      // until then the ECD migration leaves a loop as it is
+      // does not take (an ECD loop is a turn single, the maintainer,
+      // 2026-12-13, #2967), so the ECD migration leaves a loop as it is
       // (`callersbox_t6_loop_test.dart`). ECD v2 (#2861) adds the end facing every ECD movement
       // with a destination gained, which contra's cast has no value for, so
       // a re-read cast states none.
