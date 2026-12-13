@@ -443,20 +443,34 @@ final class FigureCounterparts {
   /// differ, so the dance keeps its length. Into an English dance that length
   /// is the home move's usual count in bars, counted in [beatsPerBar], the
   /// beats in one bar of the dance ([twinOf]); with none given, as the
-  /// editor's warning asks, the count is kept as it is. A value the source's figure
+  /// editor's warning asks, the count is kept as it is. With
+  /// [keepUnstatedCount] (a step of a sequence that states one span for its
+  /// steps, `formHasSequenceSpan`) a figure with no stored beats stays with
+  /// none, as its time is the span's share. A value the source's figure
   /// editor seeds ([FigureTwin.seeded]) is dropped even when the source
   /// stated it, since a stored one cannot tell the two apart. A `who` the
   /// importer assumed rather than read ([Figure.assumedSubject]) is not
   /// carried. Its note, progression mark, walkthrough and wording overrides
   /// are kept.
-  Figure? fullTwin(Figure figure, DanceForm danceForm, {int? beatsPerBar}) {
+  Figure? fullTwin(
+    Figure figure,
+    DanceForm danceForm, {
+    int? beatsPerBar,
+    bool keepUnstatedCount = false,
+  }) {
     if (figure.isContainer || figure.isCustom) return null;
     if (!isBorrowed(figure.move, danceForm)) return null;
     final from = registry.formOfMoveId(figure.move);
     final to = ownFigureForm(danceForm, registry: registry);
     final table = _tables[(from, to)];
     if (table == null) return null;
-    return twinOf(figure, table, registry: registry, beatsPerBar: beatsPerBar);
+    return twinOf(
+      figure,
+      table,
+      registry: registry,
+      beatsPerBar: beatsPerBar,
+      keepUnstatedCount: keepUnstatedCount,
+    );
   }
 
   static Iterable<(String, String)> _figures(Taxonomy taxonomy) sync* {
@@ -564,13 +578,20 @@ final class FigureCounterparts {
 /// seeded. One stored while the dance was contra (the contra editor seeds
 /// every picked figure's usual count, and a change of Type keeps counts in
 /// beats) is carried in contra's beats too, until a change of Type converts
-/// it (decided, not yet built: ADR-010 §9 step 5). Where [beatsPerBar] is null the count is kept as it danced, as
-/// before.
+/// it (decided, not yet built: ADR-010 §9 step 5). Where [beatsPerBar] is
+/// null the count is kept as it danced, as before.
+///
+/// [keepUnstatedCount] is for a step of a sequence that states one span for
+/// its steps (an English sequence, `formHasSequenceSpan`): such a step with
+/// no stored count takes a share of the span (`sequenceSpanIssue`), not its
+/// home move's usual count, so the twin states no count either, whatever
+/// the meter.
 Figure? twinOf(
   Figure figure,
   FigureTwinTable table, {
   TaxonomyRegistry? registry,
   int? beatsPerBar,
+  bool keepUnstatedCount = false,
 }) {
   if (figure.isContainer || figure.isCustom) return null;
   final twin = table.twins[figure.move];
@@ -629,7 +650,7 @@ Figure? twinOf(
   // what it states (a forward and back that does not go back is 4 beats);
   // keep that length where the twin's usual count differs. Into an English
   // dance with one bar length, the length is kept in bars ([beatsPerBar]).
-  if (!params.containsKey('beats')) {
+  if (!keepUnstatedCount && !params.containsKey('beats')) {
     var danced = source.effectiveParams(figure)['beats'];
     if (danced is int &&
         beatsPerBar != null &&

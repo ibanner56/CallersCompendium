@@ -3,7 +3,8 @@
 /// dance's own form maps fully ([FigureCounterparts.fullTwin]), is rewritten
 /// as that twin, keeping its beats, note and the rest of the row. A figure
 /// with no stored count keeps its length, in an English dance in bars of the
-/// dance's meter ([twinOf]).
+/// dance's meter ([twinOf]), except a step of an English sequence, which
+/// takes a share of the sequence's span and so keeps stating none.
 ///
 /// This file holds the pure rewrite and the fingerprint of the twin tables
 /// that gates the one-time pass over a collection. Where it runs (a save or
@@ -20,6 +21,7 @@ import '../model/figure.dart';
 import '../model/figure_source.dart';
 import '../sync/canonical_json.dart';
 import 'figure_counterparts.dart';
+import 'sequence_span.dart';
 
 /// What [upgradeBorrowedTwins] did to one dance.
 @immutable
@@ -42,7 +44,9 @@ final class BorrowedTwinUpgrade {
 /// rewritten as that twin ([FigureCounterparts.fullTwin]), inside sequences,
 /// meanwhiles and modifiers as at the top level. Its bars are counted by
 /// [danceBeatsPerBarForTwins], so a contra figure that states no count keeps
-/// its length in bars in an English dance's meter.
+/// its length in bars in an English dance's meter; a step of an English
+/// sequence that states none keeps stating none, as its time is a share of
+/// the sequence's span ([sequenceSpanIssue]), not its own usual count.
 ///
 /// Only twins are applied: nothing is read again from its words, unlike
 /// "Convert English dances" (`migrateEcdDance`). A figure of the dance's own
@@ -145,9 +149,17 @@ int? danceBeatsPerBarForTwins(Dance dance) => danceBeatsPerBar(
   DanceForm form,
   FigureCounterparts counterparts, {
   required int? beatsPerBar,
+  bool keepUnstatedCount = false,
 }) {
   if (figure.isContainer) {
     final children = figure.subFigures;
+    // A step of a sequence that states one span for its steps
+    // ([formHasSequenceSpan]) and states no count of its own takes the span's
+    // share ([sequenceSpanIssue]), not its home move's usual count: it keeps
+    // stating none. Only the sequence's own steps share its span: a
+    // meanwhile's sides and a modifier's figures carry a count that is never
+    // counted, and a step that is itself a container states its own.
+    final sharesSpan = figure.isSequence && formHasSequenceSpan(form);
     List<Figure>? next;
     var count = 0;
     for (var i = 0; i < children.length; i++) {
@@ -156,6 +168,7 @@ int? danceBeatsPerBarForTwins(Dance dance) => danceBeatsPerBar(
         form,
         counterparts,
         beatsPerBar: beatsPerBar,
+        keepUnstatedCount: sharesSpan,
       );
       if (result == null) continue;
       next ??= List<Figure>.of(children);
@@ -170,7 +183,12 @@ int? danceBeatsPerBarForTwins(Dance dance) => danceBeatsPerBar(
       count: count,
     );
   }
-  final twin = counterparts.fullTwin(figure, form, beatsPerBar: beatsPerBar);
+  final twin = counterparts.fullTwin(
+    figure,
+    form,
+    beatsPerBar: beatsPerBar,
+    keepUnstatedCount: keepUnstatedCount,
+  );
   return twin == null ? null : (figure: twin, count: 1);
 }
 
@@ -179,7 +197,8 @@ int? danceBeatsPerBarForTwins(Dance dance) => danceBeatsPerBar(
 /// though its tables are unchanged.
 ///
 /// 2: a figure with no stored count keeps its length in bars of an English
-/// dance's meter (ADR-010 §4.6, 13 December 2026). The pass that reruns for
+/// dance's meter (ADR-010 §4.6, 13 December 2026), and a step of an English
+/// sequence with no stored count keeps none (ADR-010 §9 step 5). The pass that reruns for
 /// it upgrades figures still borrowed; a dance version 1 already upgraded
 /// holds its own form's figures and is not changed again.
 const int _upgradeAlgorithmVersion = 2;

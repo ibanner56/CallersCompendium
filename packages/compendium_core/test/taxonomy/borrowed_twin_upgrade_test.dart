@@ -256,13 +256,20 @@ void main() {
         expect(upgradedBeats(english([stated], meter: '3/4')), 2);
       });
 
-      test('inside a container too, and the one-figure rule agrees with the '
-          "dance's", () {
+      test("a meanwhile's side keeps its bars too, and the one-figure rule "
+          "agrees with the dance's", () {
         final d = english([
-          Figure.sequence(figures: [passThrough, bareCircle], beats: 15),
+          Figure.meanwhile(
+            figures: [
+              bareCircle,
+              Figure(move: 'ecd_set', params: const {'beats': 12}),
+            ],
+            beats: 12,
+          ),
         ], meter: '3/4');
-        final sequence = figuresOf(upgradeBorrowedTwins(d).dance).single;
-        expect(sequence.subFigures.map((f) => f.params['beats']), [3, 12]);
+        final meanwhile = figuresOf(upgradeBorrowedTwins(d).dance).single;
+        expect(meanwhile.subFigures.map((f) => f.params['beats']), [12, 12]);
+        expect(meanwhile.subFigures.first.move, 'ecd_circle');
         expect(danceBeatsPerBarForTwins(d), 3);
         expect(
           upgradeBorrowedTwinFigure(passThrough, DanceForm.ecd, beatsPerBar: 3),
@@ -270,6 +277,138 @@ void main() {
             upgradeBorrowedTwins(english([passThrough], meter: '3/4')).dance,
           ).single,
         );
+      });
+
+      // An English sequence states one span, and a step with no count of its
+      // own takes a share of it (ADR-006 §5.5): giving such a step its home
+      // usual count would overstate the sequence and raise a span warning the
+      // user never caused (ADR-010 §9 step 5).
+      group('a step of an English sequence that states no count', () {
+        final bareSwing = Figure(move: 'swing', params: const {});
+
+        test('controls: the swing these rely on', () {
+          expect(
+            shippedTaxonomies
+                .forForm(DanceForm.contra)
+                .effectiveParams(bareSwing)['beats'],
+            8,
+          );
+          expect(
+            counterparts.fullTwin(bareSwing, DanceForm.ecd)?.move,
+            'ecd_swing',
+          );
+        });
+
+        for (final meter in ['3/4', '']) {
+          test('keeps stating none, so its span holds (meter "$meter")', () {
+            final d = english([
+              Figure.sequence(figures: [bareCircle, bareSwing], beats: 12),
+            ], meter: meter);
+            final result = upgradeBorrowedTwins(d);
+            expect(result.upgraded, 2);
+            final sequence = figuresOf(result.dance).single;
+            expect(sequence.subFigures.map((f) => f.move), [
+              'ecd_circle',
+              'ecd_swing',
+            ]);
+            for (final step in sequence.subFigures) {
+              expect(
+                step.params.containsKey('beats'),
+                isFalse,
+                reason: step.move,
+              );
+            }
+            expect(sequence.params['beats'], 12);
+            expect(sequenceSpanIssue(sequence, DanceForm.ecd), isNull);
+          });
+        }
+
+        test("even where its twin's usual count differs from its own", () {
+          // A pass through's usual count is 2 beats, ECD's 4.
+          final d = english([
+            Figure.sequence(figures: [passThrough, bareCircle], beats: 12),
+          ], meter: '3/4');
+          final sequence = figuresOf(upgradeBorrowedTwins(d).dance).single;
+          expect(sequence.subFigures.map((f) => f.move), [
+            'ecd_pass_through',
+            'ecd_circle',
+          ]);
+          expect(
+            sequence.subFigures.map((f) => f.params.containsKey('beats')),
+            [false, false],
+          );
+          expect(sequenceSpanIssue(sequence, DanceForm.ecd), isNull);
+        });
+
+        test('a step that states a count carries it as it is', () {
+          final stated = Figure(
+            move: 'pass_through',
+            params: const {'beats': 2},
+          );
+          final d = english([
+            Figure.sequence(figures: [stated, bareCircle], beats: 12),
+          ], meter: '3/4');
+          final sequence = figuresOf(upgradeBorrowedTwins(d).dance).single;
+          expect(sequence.subFigures.map((f) => f.params['beats']), [2, null]);
+          expect(sequenceSpanIssue(sequence, DanceForm.ecd), isNull);
+        });
+
+        test('the one-figure rule, and so a stored body, agrees with the '
+            "dance's", () {
+          final sequence = Figure.sequence(
+            figures: [bareCircle, bareSwing],
+            beats: 12,
+          );
+          final d = english([sequence], meter: '3/4');
+          final upgraded = figuresOf(upgradeBorrowedTwins(d).dance).single;
+          expect(
+            upgradeBorrowedTwinFigure(
+              sequence,
+              DanceForm.ecd,
+              beatsPerBar: danceBeatsPerBarForTwins(d),
+            ),
+            upgraded,
+          );
+          final stored = danceFiguresJsonAsStored({
+            'form': 'ecd',
+            'meter': '3/4',
+            'figures': [figureToJson(sequence)],
+          });
+          expect(stored, [figureToJson(upgraded)]);
+        });
+
+        test('a contra sequence counts its steps: a step gets its count '
+            'there', () {
+          final ecdPass = Figure(move: 'ecd_pass_through', params: const {});
+          final d = Dance(
+            id: 'd1',
+            title: 'Test',
+            form: DanceForm.contra,
+            figures: [
+              Figure.sequence(figures: [ecdPass, bareSwing], beats: 12),
+            ],
+            createdAt: DateTime.utc(2026),
+            updatedAt: DateTime.utc(2026),
+          );
+          // The shipped tables map nothing into contra yet.
+          final intoContra = FigureCounterparts(
+            twinTables: const [
+              contraToEcdTwins,
+              FigureTwinTable(
+                from: DanceForm.ecd,
+                to: DanceForm.contra,
+                twins: {
+                  'ecd_pass_through': FigureTwin('pass_through', {'beats'}),
+                },
+              ),
+            ],
+          );
+          final sequence = figuresOf(
+            upgradeBorrowedTwins(d, counterparts: intoContra).dance,
+          ).single;
+          expect(sequence.subFigures.first.move, 'pass_through');
+          expect(sequence.subFigures.first.params['beats'], 4);
+        });
       });
 
       test('fullTwin given no bar keeps the count as it danced, so whether a '
@@ -294,7 +433,7 @@ void main() {
       expect(shippedTwinTablesFingerprint, matches(RegExp(r'^[0-9a-f]{64}$')));
     });
 
-    test('is not the fingerprint the first release of the upgrade stored, '
+    test('is not the fingerprint version 1 of the upgrade stored, '
         'so the pass over the collection runs again for the meter rule', () {
       // The shipped fingerprint at ffda2a86c (ADR-010 step 5, algorithm
       // version 1). A table changed since changes it too; what this guards
@@ -307,8 +446,8 @@ void main() {
       );
     });
 
-    test('hashes the upgrade\'s algorithm version, which is past the first '
-        "release's, so the pass reruns even where no table changed", () {
+    test("hashes the upgrade's algorithm version, which is past version 1 "
+        'of the upgrade, so the pass reruns even where no table changed', () {
       // One fixed table, so a change to the shipped tables cannot make this
       // pass: its fingerprint with the algorithm at version 1 (computed at
       // 59cdb7dd9 with `_upgradeAlgorithmVersion` set back to 1).
