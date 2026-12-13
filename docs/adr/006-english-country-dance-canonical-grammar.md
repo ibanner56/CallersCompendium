@@ -1076,8 +1076,15 @@ a dancer goes ("Head leads cross"; see "What changed when the head couples
 were added", above).
 
 For a single named dancer: `onesRole1`, `onesRole2`, `twosRole1`,
-`twosRole2`, `threesRole1`, `threesRole2`, `foursRole1`, `foursRole2`. The
-contra taxonomy added the third and fourth couples' dancers in v39.
+`twosRole2`, `threesRole1`, `threesRole2`, `foursRole1`, `foursRole2`,
+`fivesRole1`, `fivesRole2`. The contra taxonomy added the third and fourth
+couples' dancers in v39. The fifth couple's two were added in ECD taxonomy v2:
+the maintainer asked on 13 December 2026 for single dancers in the selector
+list, as contra's hey for three offers them, and then for the fifth couple's
+too. Keeping them ECD's alone, last among the single dancers, is this ADR's
+call: adding them to the list contra shares would change contra's taxonomy,
+which nobody has asked for. The line reader reads them as it reads the others
+("M5", "5W", "fifth role1", "role2 5").
 
 `firstCorners`/`secondCorners` are treated as **lasting relationships**
 established at the start of the dance. `firstDiagonals`/`secondDiagonals`
@@ -1090,7 +1097,8 @@ Phrases that depend on the previous figure stay as source text (Q14):
 couple" is the existing `top`.
 
 Single dancers are named in three-couple dances as well as duple ones
-("[Lark 1]", "[Robin 2]"). Tokens stop at the fourth couple for now (Q14).
+("[Lark 1]", "[Robin 2]"). Q14 stopped the tokens at the fourth couple; ECD
+taxonomy v2 adds the fifth couple's (see above).
 
 ### 6.3 Display notation
 
@@ -2096,7 +2104,9 @@ These need no change to the taxonomy:
   dancers they need from the list and anything more than that is just lazy
   data entry." The list already offers single dancers (`onesRole1` to
   `foursRole2`, §6.2), the same ones contra's hey for three offers, so "the
-  first man and the two women" is picked dancer by dancer.
+  first man and the two women" is picked dancer by dancer. The maintainer
+  then asked for the fifth couple's too, which ECD v2 adds (`fivesRole1`,
+  `fivesRole2`, §6.2).
 - **"Meet"** ("forward a double and meet") is not a figure. Going forward
   already brings the dancers together, so it is redundant wording (the
   maintainer, 12 December).
