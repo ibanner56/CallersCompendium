@@ -560,6 +560,8 @@ void main() {
         'who': ['partners'],
         'endFacing': 'up',
       });
+      // invalid-fixture: a dependent param its value doesn't read, as an
+      // older peer or a hand-edited file could hold, which no editor stores.
       final stale = Figure(
         move: 'ecd_cross',
         params: {...plain.params, ecdEndFacingWhomParam: 'partners'},
@@ -603,16 +605,14 @@ void main() {
 
     test('inside a container too', () {
       final out = migrate([
-        Figure(
-          move: sequenceMove,
-          params: {
-            'figures': [
-              _fig('ecd_set', {
-                'who': ['partners'],
-              }),
-              single('end facing partners'),
-            ],
-          },
+        Figure.sequence(
+          figures: [
+            _fig('ecd_set', {
+              'who': ['partners'],
+            }),
+            single('end facing partners'),
+          ],
+          beats: 8,
         ),
       ]);
       expect(
