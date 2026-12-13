@@ -233,8 +233,9 @@ String ecdSetBothSidesForcedWords(Map<String, Object?> params) =>
 
 /// [template], the template of ECD move [moveId], as [params] need it
 /// worded: a run of changes that states no count reads "a circular hey",
-/// "a slow circular hey", "rights and lefts", not "changes of", and a forward and back that states
-/// no direction names the movement rather than leaving a bare "a double",
+/// "a slow circular hey", "rights and lefts", not "changes of", and a
+/// forward and back that states no direction names the movement rather than
+/// leaving a bare "a double",
 /// a double figure eight that names only who crosses or who casts says that
 /// alone, and a hey that states whom its starters pass but not who they are reads
 /// "hey for four, pass neighbor".
@@ -325,9 +326,9 @@ String ecdTemplateAsWording(String template) => template
       (m) => '[if ${m[2]} then ${('${m[1]}${m[3]}').trim()}]',
     )
     // The wording form of [ecdTemplateFor]'s choices: a run of changes
-    // with no count (a slow circular hey's "slow" after the "a"), a hey with no `who`, a double figure eight that names
-    // only who crosses or who casts, and a forward and back with no
-    // direction.
+    // with no count (a slow circular hey's "slow" after the "a"), a hey
+    // with no `who`, a double figure eight that names only who crosses or
+    // who casts, and a forward and back with no direction.
     .replaceFirst(
       ' [if slow then slow] changes of a ',
       ' [if changes then [if slow then slow] changes of a '
