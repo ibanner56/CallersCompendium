@@ -1,0 +1,9 @@
+{
+  "id": "2916-short-waves-refusal-wording",
+  "user_visible": false,
+  "rubric": {
+    "fixed": [
+      "`form_short_waves` (and `pass_the_ocean`, which forms its wave) no longer says a wave along the set, or in another direction that is not across, is built on a diagonal: its refusal now gives the reason for the direction it was given."
+    ]
+  }
+}
