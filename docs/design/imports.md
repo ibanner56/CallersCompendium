@@ -466,6 +466,9 @@ is.
   matching against taxonomy `searchKeywords`, parameter extraction for the
   high-frequency moves (swing, balance, allemande, circle, star, chain,
   long lines, right left through, promenade, petronella, do si do, hey…).
+  A line the TCB reading leaves unrecognized is read with the ECD grammar,
+  as a figure borrowed into the dance (a TCB dance is a contra dance), and
+  kept only under ADR-010 §4.4's rule (`readTcbBorrowedFigures`).
   Long-tail/complex notation (per-pass hey lists) falls to unrecognized figures —
   refined iteratively; parser coverage is measured against the full corpus and
   reported (target: ≥80% of figure lines structured in first release,
@@ -715,6 +718,12 @@ declines the collapse.
   `1.0`/`0.5` circles, and `5/4` = 5 places). A number right after a dancer
   word is the dancer, never an amount: `Neighbor 0`–`Neighbor 4` read as the
   `N0`–`N4` tags, and any other (`Partner 2`) leaves the line custom.
+  **Borrowed figures (ADR-010 §4.4):** a line of a contra or English dance
+  that this reading (or, for an English dance, the ECD reading) leaves
+  unrecognized is read with the other one, the reading a dance of that form
+  would give it, and kept only when the whole line reads as that form's
+  figures and none is shadowed in the dance; a square dance's line never
+  is. The line cache keeps each form's reading, never the borrowed choice.
   Sets → Programs; user fields → typed custom fields (below).
 - **Formation (#1972).** A `.USR` states the formation in separate `Dance`
   columns, and they are read together rather than taking the first non-empty
@@ -1116,7 +1125,10 @@ declines the collapse.
   JSON** (`dances/N.json` → HTTP 406, no public API), so the rendered page is the
   only path a user can actually reach; they import a dance by pasting its URL.
   The adapter walks the dance table rows into `(section-label, beats, figure-text)`
-  and routes each figure line through the shared free-text parser.
+  and routes each figure line through the shared free-text parser. A row it
+  leaves unrecognized is read with the ECD grammar, as a figure borrowed into
+  the dance (a ContraDB dance is a contra dance), and kept only under ADR-010
+  §4.4's rule (`readContraDbBorrowedFigures`).
   Formation text is normalized before classification; recognized formation text
   is stored as shape only unless the page's optional
   `div.dance-show-preamble` supplies normalized `Formation.detail`, or the name
@@ -3216,9 +3228,15 @@ has to be judged in its own context.
   shadowed in the dance (`readBorrowedFigures`,
   `imports/borrowed_figure_reading.dart`). Free-text entry given the dance's
   form, the re-read, the spreadsheet import (and the text or Markdown file
-  import, which reads through it) and the Dance Organiser import do this; the Caller's Box, ContraDB and Caller's Companion importers do not
-  yet, so their lines reach it through the re-read. "Convert English dances"
-  re-reads with the ECD grammar alone.
+  import, which reads through it), the Dance Organiser import, and the
+  Caller's Box, ContraDB and Caller's Companion importers do this. Each
+  importer reads again a line its own reading, after its source's scrubbing
+  and dialect, leaves unrecognized: the Caller's Box and ContraDB, whose
+  dances are all contra dances, with the ECD grammar as an import reads an
+  English line (`readEcdLineFigures`), and Caller's Companion with its own
+  English or contra reading of the line, whichever is not the dance's
+  (ADR-010 §9 step 4). "Convert English dances" re-reads with the ECD
+  grammar alone.
 - **Conservative, whole-line, single-move matching.** A line structures only
   when exactly one covered move plus its recognized modifiers (dancer set,
   direction, hand/shoulder, rotation/fraction, places) account for the *entire*
@@ -3728,6 +3746,8 @@ has to be judged in its own context.
   display direction that ends the line (`on left diagonal`) is read as `where`
   first; the trade by reader reads none, so `ladles trade by on left diagonal`
   stays text, as does `ladles trade by L`, a lone letter it does not read.
+  (A ContraDB import then reads `ladles trade by L` as ECD's change of places
+  by the left hand, a figure borrowed into its contra dance, ADR-010 §4.4.)
 
   **Caller's Companion comma lines (#1975):** a body line that names several
   figures separated by commas is split into them
