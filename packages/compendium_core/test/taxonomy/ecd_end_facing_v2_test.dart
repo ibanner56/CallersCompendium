@@ -464,6 +464,37 @@ void main() {
       }
     });
 
+    // Mutation caught: `turn and face` read as a face step after a hand
+    // already read before `turn`, which leaves the line unread (PR review B1).
+    test('a one-hand turn keeps `and face …` as its end facing', () {
+      for (final (line, hand, facing, whom) in const [
+        ('Partners right-hand turn and face up', 'right', 'up', null),
+        ('Partners RH turn and face out', 'right', 'out', null),
+        (
+          'Partners left hand turn and face partner',
+          'left',
+          ecdEndFacingDancer,
+          'partners',
+        ),
+      ]) {
+        final f = _one(line);
+        expect(f.move, 'ecd_hand_turn', reason: line);
+        expect(f.params['hand'], hand, reason: line);
+        expect(f.params['endFacing'], facing, reason: line);
+        expect(f.params[ecdEndFacingWhomParam], whom, reason: line);
+      }
+      // And its own display reads back (a hand turn needs its hand to).
+      final turn = _fig('ecd_hand_turn', {
+        'who': ['ones'],
+        'hand': 'right',
+        'endFacing': ecdEndFacingDancer,
+        ecdEndFacingWhomParam: 'firstCorners',
+      });
+      final back = _one(_show(turn));
+      expect(back.move, 'ecd_hand_turn', reason: _show(turn));
+      expect(back.params[ecdEndFacingWhomParam], 'firstCorners');
+    });
+
     test('`end facing up` reads as a direction', () {
       final f = _one('Partners two-hand turn, end facing up');
       expect(f.move, 'ecd_two_hand_turn');

@@ -1288,6 +1288,11 @@ final List<_VerbPhrase> _verbPhrases = [
   _v('turn and face', 'face'),
 ]..sort((a, b) => b.words.length.compareTo(a.words.length));
 
+/// The one-word `turn`, which a `turn and face` after a hand falls back to.
+final _VerbPhrase _turnVerb = _verbPhrases.firstWhere(
+  (v) => v.words.length == 1 && v.words.single == 'turn',
+);
+
 /// The parameter `who` holds for a step, from its subject (or, for a movement
 /// with no `whom`, the dancers it names after the movement).
 ///
@@ -2481,19 +2486,36 @@ class _Reader {
     }
     // Words before the movement.
     _VerbPhrase? verb;
+    var modified = false;
     while (!atEnd) {
       // `balance and box the gnat` is the gnat's `balance` flag (§5.4), not
       // a balance step.
-      if (takeFixed(bag)) continue;
+      if (takeFixed(bag)) {
+        modified = true;
+        continue;
+      }
       // `pass right shoulder` before a movement is the shoulder it passes
       // by, not the movement `pass`.
-      if (takePassingShoulder(bag)) continue;
+      if (takePassingShoulder(bag)) {
+        modified = true;
+        continue;
+      }
       verb = verbAt(pos);
       if (verb != null) break;
       if (!takePreModifier(bag)) {
         pos = start;
         return null;
       }
+      modified = true;
+    }
+    // `turn and face` / `turn to face` is a face step only when nothing came
+    // before `turn`: after a hand (`right-hand turn and face up`) it is a
+    // turn whose end facing follows (#2861).
+    if (modified &&
+        verb != null &&
+        verb.rule == 'face' &&
+        verb.words.first == 'turn') {
+      verb = _turnVerb;
     }
     if (verb == null) {
       pos = start;
