@@ -116,6 +116,7 @@ FigureReparseOutcome reparseImportGapFigures(
     taxonomy: taxonomy,
     meter: meter,
     phraseStructure: phraseStructure,
+    borrowing: borrowing,
     source: source,
   );
   return source == ProvenanceSource.callersbox && formation != null
@@ -128,6 +129,7 @@ FigureReparseOutcome _reparseImportGapFigures(
   Taxonomy? taxonomy,
   String? meter,
   PhraseStructure? phraseStructure,
+  required bool borrowing,
   ProvenanceSource? source,
 }) {
   final borrowFor = borrowing ? taxonomy?.form : null;
