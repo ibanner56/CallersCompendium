@@ -2580,15 +2580,22 @@ void main() {
       expect(find.byKey(const ValueKey('mixed-level-field')), findsNothing);
       expect(find.text('More details'), findsOneWidget);
 
-      // It is styled like the "Credits, formation and music" panel: no
-      // leading icon, no filled background, the same outline and padding.
+      // It keeps its leading "additional details" icon, but is coloured like
+      // the "Credits, formation and music" panel: no filled background, the
+      // same outline and padding.
       final more = tester.widget<ExpansionTile>(
         find.byKey(const ValueKey('more-details-tile')),
       );
       final setup = tester.widget<ExpansionTile>(
         find.byKey(const ValueKey('setup-tile')),
       );
-      expect(more.leading, isNull);
+      expect(
+        find.descendant(
+          of: find.byKey(const ValueKey('more-details-tile')),
+          matching: find.byIcon(Icons.tune),
+        ),
+        findsOneWidget,
+      );
       expect(more.backgroundColor, setup.backgroundColor);
       expect(more.collapsedBackgroundColor, setup.collapsedBackgroundColor);
       expect(more.shape, setup.shape);

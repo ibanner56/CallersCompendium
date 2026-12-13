@@ -1573,8 +1573,9 @@ class DanceEditorForm extends StatelessWidget {
     return ExpansionTile(
       key: const ValueKey('more-details-tile'),
       controller: moreDetailsController,
-      // Styled to match the setup panel ([_setupTile]): no leading icon and
-      // no filled background, just the outlined shape.
+      leading: Icon(Icons.tune, color: colorScheme.primary),
+      // Coloured like the setup panel ([_setupTile]): no filled background, so
+      // the panel and the fields inside it sit on the page's own surface.
       title: Text(
         l10n.danceEditorMoreDetailsTitle,
         style: textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700),
