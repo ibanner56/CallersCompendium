@@ -15,7 +15,7 @@ import '../figures_support.dart';
 ///   `endFacing`, "fold the facing into those as a parameterized value, then
 ///   fold the rest into the figure note"; `form wave of four` "is an existing
 ///   figure, form short waves. The others can be notes"; a counted facing
-///   line after a hall is #2911, not this.
+///   line after a hall is #2911, tested in `callersbox_hall_facing_test.dart`.
 /// - The maintainer (2026-12-12): "face across is a swing with
 ///   endfacing=in".
 /// - The agent's calls, each named where it is tested: a side of a meanwhile reads a trailing facing
@@ -471,7 +471,7 @@ void main() {
     });
 
     test(
-      'dance 10090: a counted facing after a hall stays custom (#2911)',
+      'dance 10090: a counted facing after a hall is its face ender (#2911)',
       () async {
         final figures = await _import({
           'A2': [
@@ -479,7 +479,8 @@ void main() {
             '(2) Face neighbor',
           ],
         });
-        expect(figures.map((f) => f.move), ['up_the_hall', 'custom']);
+        expect(figures.map((f) => f.move), ['up_the_hall']);
+        expect(figures.single.params['ender'], hallEnderFace);
         expect(_total(figures), 8);
       },
     );

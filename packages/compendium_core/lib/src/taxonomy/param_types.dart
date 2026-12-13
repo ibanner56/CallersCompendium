@@ -347,6 +347,49 @@ const String ecdMadRobinDoubleParam = 'double';
 /// would refuse.
 const String roryTwoPlacesParam = 'twoPlaces';
 
+/// The down/up the hall `ender` (taxonomy v41, #2911) for a line that turns
+/// at the end of its walk to face someone: The Caller's Box's counted
+/// `(2) Face neighbor` after `(6) In a line of four, go up the hall`. Whom it
+/// faces is [hallFaceWhomParam].
+const String hallEnderFace = 'face';
+
+/// Whom a hall walk's [hallEnderFace] ender turns to face (taxonomy v41,
+/// #2911): a dancer, like a courtesy turn's `endFacing`, and never a
+/// direction. Stored only while it names dancers and the ender is
+/// [hallEnderFace]: [Taxonomy.entryParams] seeds none, and
+/// [Taxonomy.dropUnstatedParams] and `applyParamChange` remove it otherwise,
+/// so a hall walk that does not end facing someone carries no key a peer on
+/// taxonomy v40 (whose `validateFigure` rejects a param it does not know)
+/// would refuse.
+const String hallFaceWhomParam = 'faceWhom';
+
+/// Whether a facing's [words] (what follows `face`) point along the hall's
+/// own axis: `up`, `down the hall (in a line of four)`, `back up`,
+/// `upward`, `the music`, `toward the top`, `the other way`. Such a facing
+/// can mean the line turns around, which the `turnAlone` or `turnCouple`
+/// ender says, not that it turns to face someone, so no reader files it
+/// under [hallEnderFace] (agent's call on #2911; no ruling covers it). A
+/// prefix match: what follows the direction does not make it a dancer.
+bool isAlongHallFacing(String words) =>
+    _alongHallFacingRe.hasMatch(words.trim());
+
+final RegExp _alongHallFacingRe = RegExp(
+  r'^(?:back\s+)?(?:up|down|upward|downward|away|'
+  r'(?:toward|towards|away\s+from)?\s*the\s+(?:music|top|bottom|other\s+way)'
+  r')\b',
+  caseSensitive: false,
+);
+
+/// The two hall walks, whose `ender` can be [hallEnderFace].
+const Set<String> hallMoveIds = {'down_the_hall', 'up_the_hall'};
+
+/// Whether an editor leaves [key] out of a hall walk with [params]: its
+/// [hallFaceWhomParam] unless the ender is [hallEnderFace] (#2911). Neither
+/// hall's default ender is `face`, so an absent `ender` hides it too. Part of
+/// [hidesDependentParam]; public for an editor that lists its slots itself.
+bool hidesHallFaceWhom(String key, Map<String, Object?> params) =>
+    key == hallFaceWhomParam && params['ender'] != hallEnderFace;
+
 /// The star promenade params naming the dancers in the center and the hand
 /// they hold (taxonomy v41, #2789). Stored only while stated, like
 /// [roryTwoPlacesParam]: [Taxonomy.entryParams] seeds neither,
@@ -614,9 +657,12 @@ bool hidesFractionAmount(String key, Map<String, Object?> params) =>
 /// unless it is [ecdEndFacingDancer] and [ecdEndFacingTextParam] unless it is
 /// `custom` (ECD v2, #2861), and [forwardAndBackFormationTextParam] while
 /// the formation is not `custom` (a forward and back's, #2808, or a
-/// balance's, #2809).
+/// balance's, #2809), and a hall walk's [hallFaceWhomParam] unless its ender
+/// is [hallEnderFace] (#2911; neither hall's default ender is, so an absent
+/// `ender` hides it too).
 bool hidesDependentParam(String key, Map<String, Object?> params) =>
     hidesFractionAmount(key, params) ||
+    hidesHallFaceWhom(key, params) ||
     (key == ecdDestinationOfParam && params['destination'] != 'placeOf') ||
     (key == ecdDestinationTextParam && params['destination'] != 'custom') ||
     (key == ecdEndFacingWhomParam &&
