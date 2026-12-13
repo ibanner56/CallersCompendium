@@ -10,7 +10,8 @@
   8 December 2026, which also corrects this record's account of ECDDB
   (§2). Two questions raised on 10 December 2026 are open (§9.5, §9.6),
   and so are four figures raised on 11 December 2026 and two more raised on
-  13 December 2026 (§9.8).
+  13 December 2026 (§9.8), and a question about glossary text raised
+  the same day (§9.9).
   Rulings made on 10 and 11 December 2026, after the taxonomy was checked
   against English dance sources, are recorded in §9.7 with the issues that
   track them. So are the head couples and the named figures, ruled on
@@ -22,6 +23,12 @@
 - **Roadmap item**: "ECD and Squares support" (Later milestones in
   [ROADMAP.md](../ROADMAP.md))
 - **Deciders**: Maintainers, with community review
+
+### What changed when glossary text was opened as a question (13 December 2026)
+
+The maintainer added a question for ECDDB's maintainers: whether they would
+be willing to write glossary text for the three couple turns ECD taxonomy v2
+added (§9.9). No ECD figure has a Glossary definition yet. It is open.
 
 ### What changed when a stated beats per bar was added (13 December 2026)
 
@@ -495,7 +502,8 @@ The registry (§7) has **56 movements**, each with parameters and a draft
 display, and three aliases (`swat_the_flea`, and `balance_ring` and
 `hand_cast`, each listed as a movement of its own). The points left open on acceptance have been answered (§9.1).
 Two questions raised since are open (§9.5, §9.6), and so are six named
-figures (§9.8). Rulings made since, and
+figures (§9.8) and a question about glossary text (§9.9). Rulings made
+since, and
 the issues that track them, are in §9.7.
 Movements left out on purpose are listed in §10.
 
@@ -1439,7 +1447,7 @@ other than the recommendation, it says so. The maintainer's notes are quoted
 as written, except where a paraphrase is marked. Outside reviewers can still challenge any answer after testing
 the implementation (§11).
 
-§9.5, §9.6 and §9.8 are the exceptions: questions raised after acceptance
+§9.5, §9.6, §9.8 and §9.9 are the exceptions: questions raised after acceptance
 and not yet answered. §9.7 records rulings made after acceptance, each with the
 issue that tracks it.
 
@@ -2128,6 +2136,34 @@ is recorded here and in §7.4 or §7.5. The dance link dictionary itself does
 not change: it is frozen
 ([figure-taxonomy.md](../design/figure-taxonomy.md#dance-links-and-taxonomy-bumps)).
 
+### 9.9 Still open: glossary text for the couple turns
+
+**Status: open.** On 13 December 2026, after turn as a couple, the
+California twirl and the courtesy turn were added (§7.2,
+[#2964](https://github.com/ibanner56/CallersCompendium/issues/2964),
+[#2965](https://github.com/ibanner56/CallersCompendium/issues/2965),
+[#2966](https://github.com/ibanner56/CallersCompendium/issues/2966)), the
+maintainer added this question for ECDDB's maintainers. The maintainer will
+decide when to ask.
+
+**The question:** would ECDDB's maintainers be willing to write glossary
+text for these three figures?
+
+The Glossary lists each ECD figure by name, but shows no definition for any
+of them: so far only contra's figures have definitions
+(`shippedFigureGlossaryEntriesFor` in `app/lib/src/glossary/figure_titles.dart`).
+Contra's definitions of its three twins (ADR-010 §4.6), in
+`packages/compendium_core/lib/src/taxonomy/contra_figure_definitions.dart`,
+could be what ECDDB is asked to correct, rather than a blank page. That
+suggestion is the implementer's, not the maintainer's. Some of contra's text
+describes contra practice, though. Its courtesy turn "usually" turns
+counterclockwise, while the ECD courtesy turn states no rotation unless its
+source does. Its turn as a couple is "most often at the end of a walk down
+the hall".
+
+Until it is answered, these figures have a name in the Glossary but no
+definition.
+
 ## 10. Out of scope
 
 - **ECDDB import.** It stays the import target (R5), but is not part of the
@@ -2173,6 +2209,8 @@ Partial answers help:
   (§9.6).
 - Describe Pothooks, the Exwood hey, the Schiehallion reel, the
   cloverleaf hey, the pivot and the Morris hey (§9.8).
+- Offer glossary text for turn as a couple, the California twirl and the
+  courtesy turn (§9.9).
 - Where ECDDB's own model decides something differently, please say so.
   The aim is to align with it (§2).
 
