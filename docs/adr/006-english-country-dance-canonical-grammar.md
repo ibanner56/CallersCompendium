@@ -10,8 +10,8 @@
   8 December 2026, which also corrects this record's account of ECDDB
   (§2). Two questions raised on 10 December 2026 are open (§9.5, §9.6),
   and so are four figures raised on 11 December 2026 and two more raised on
-  13 December 2026 (§9.8), and a question about glossary text raised
-  the same day (§9.9).
+  13 December 2026 (§9.8). A question about glossary text, raised on
+  13 December 2026, is open too (§9.9).
   Rulings made on 10 and 11 December 2026, after the taxonomy was checked
   against English dance sources, are recorded in §9.7 with the issues that
   track them. So are the head couples and the named figures, ruled on
@@ -2143,8 +2143,8 @@ California twirl and the courtesy turn were added (§7.2,
 [#2964](https://github.com/ibanner56/CallersCompendium/issues/2964),
 [#2965](https://github.com/ibanner56/CallersCompendium/issues/2965),
 [#2966](https://github.com/ibanner56/CallersCompendium/issues/2966)), the
-maintainer added this question for ECDDB's maintainers. The maintainer will
-decide when to ask.
+maintainer added this question for ECDDB's maintainers. It is to be put to
+them (§11).
 
 **The question:** would ECDDB's maintainers be willing to write glossary
 text for these three figures?
@@ -2158,11 +2158,18 @@ could be what ECDDB is asked to correct, rather than a blank page. That
 suggestion is the implementer's, not the maintainer's. Some of contra's text
 describes contra practice, though. Its courtesy turn "usually" turns
 counterclockwise, while the ECD courtesy turn states no rotation unless its
-source does. Its turn as a couple is "most often at the end of a walk down
-the hall".
+source does. Its turn as a couple is the usual way for a line of four to
+change direction, "most often at the end of a walk down the hall". Down the
+hall is a contra movement that ECD's taxonomy does not have; an English line
+of four leads (§9.6).
 
-Until it is answered, these figures have a name in the Glossary but no
-definition.
+ECDDB's own schema has a figure glossary, but it is empty: a structured list
+of figures is on ECDDB's roadmap but not built
+([ADR-009 §1.1](009-ecd-formations-aligned-with-ecddb.md#11-ecddb)). Text
+written for the app might be of use to ECDDB too.
+
+Until text is written, these three, like every ECD figure, have no
+definition in the Glossary.
 
 ## 10. Out of scope
 
