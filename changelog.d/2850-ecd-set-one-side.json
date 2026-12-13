@@ -3,12 +3,12 @@
   "user_visible": true,
   "app": {
     "added": [
-      "An English country dance set can now go to one side only. \"Set left\" and \"set left and right\" are now different figures: the figure editor has a switch for it, labelled \"and right\" when the set goes left and \"and left\" when it goes right. Typing or importing \"set left\", \"set to the left\" or \"set left only\" reads as one side; \"set left and right\" or \"set L & R\" reads as both. Sets already in your library keep their meaning: they go to both sides."
+      "An English country dance set can now go to one side only. \"Set left\" and \"set left and right\" are now different figures: the figure editor has a switch for it, labelled \"and right\" when the set goes left and \"and left\" when it goes right. Typing or importing \"set left\", \"set to the left\" or \"set left only\" reads as one side; \"set left and right\" or \"set L & R\" reads as both. Sets already in your library keep their meaning: they go to both sides. So if you import again a file you imported before, a \"set left\" in it now reads as one side, and the import review shows that figure as changed from the dance you have."
     ]
   },
   "core": {
     "added": [
-      "ECD taxonomy v2: `ecd_set.bothSides` (`ecdSetBothSidesParam`, a flag, default true), held by its name in canonical text and keyed in a snippet signature only when false. A one-time pass guarded by `ecdSetBothSidesBackfillDoneKey` writes `bothSides: true` into every stored `ecd_set` that has no value and rebuilds the derived rows; `ArchiveRestorer` does the same to a restored backup. The ECD parser reads a set naming one side as that side only."
+      "ECD taxonomy v2: `ecd_set.bothSides` (`ecdSetBothSidesParam`, a flag, default true), held by its name in canonical text and keyed in a snippet signature only when false; a dialect wording that forces it (`{!bothSides}`) reads as words (`ecdSetBothSidesForcedWords`), and a user's copy of the set leaves it out. A one-time pass guarded by `ecdSetBothSidesBackfillDoneKey` writes `bothSides: true` into every stored `ecd_set` that has no value and rebuilds the derived rows; `ArchiveRestorer` does the same to a restored backup. The ECD parser reads a set naming one side as that side only."
     ]
   }
 }

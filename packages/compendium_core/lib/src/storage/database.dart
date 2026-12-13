@@ -381,9 +381,10 @@ const String starPromenadeCenterNoteMigrationDoneKey =
 /// stored set means the usual set to both sides. The pass writes the flag's
 /// default, `true`, into every stored `ecd_set` that does not state it
 /// (`DanceRepository.backfillEcdSetBothSidesFigures`), recursing into
-/// containers, so the stored bytes say what the set means and structured
-/// search, which reads stored params, finds them. A set that already states
-/// the flag is left alone. The row rewrites and the durable derived-rebuild
+/// containers, so the stored bytes and the derived rows' params state what
+/// the set means (search already read a missing flag as its default, see
+/// `unsetFlagReading`). A set that already states the flag is left alone,
+/// and one stored without it later still means both sides. The row rewrites and the durable derived-rebuild
 /// marker are committed together, then the derived rows are rebuilt, then
 /// this marker is written, so an interrupted pass retries on the next open.
 /// A backup restored later is converted as it is restored

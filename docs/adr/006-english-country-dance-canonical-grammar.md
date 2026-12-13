@@ -29,7 +29,6 @@ being worked on now, for the next release. It follows that ECD taxonomy v2
 is not released until they have all merged. Before this ruling, sharing one
 bump was this ADR's call (§9.7). The changes still open are:
 
-- a set to one side only ([#2850](https://github.com/ibanner56/CallersCompendium/issues/2850));
 - end facing ([#2861](https://github.com/ibanner56/CallersCompendium/issues/2861));
 - a `double` Mad Robin ([#2862](https://github.com/ibanner56/CallersCompendium/issues/2862));
 - head couples, whose shape is still to be ruled on ([#2864](https://github.com/ibanner56/CallersCompendium/issues/2864));
@@ -978,7 +977,7 @@ transcriptions (§3). Each count is of captions, not of performances.
 
 | Movement | Parameters | Draft display | Notes |
 | --- | --- | --- | --- |
-| `set` | `who`, `whom`, `where`, `direction`, `bothSides` | `{who} set [{direction}] [{bothSides}] [{where}] [to {whom}]` | `direction` is left/right, the side the set goes to first, rendered only when not right. `bothSides` (ECD v2, #2850) is true, the default, for the usual set to that side and back to the other ("set left and right"), and false for a set to that side only ("set left", "set right"); a set to the right and back still reads "set". Canonical text holds the flag by its name. `whom` is used when dancers set to someone other than each other ("set to partner"). `where` is the line the dancers face along, or `forward`. Evidence: 13 captions in 7 dances. Only *The Shrewsbury Lasses* states a direction ("set right and honor, set left and honor to [Robin 2]"), and it names a single dancer as `whom`. A set takes no `destination` (§6.4). Setting while falling back ("fall back setting") is a `modifier` whose core is the travelling figure (§5.6). "Set forward" is `where = forward`: in the maintainer's words, "kind of the opposite of "fall back setting", but forward instead of backward" (§9.1). Making it a value of `set` is this ADR's call, and departs from the analogy, which points to a `modifier` like "fall back setting" with a forward movement as its core. The reason: `fall_back` has values of its own to record (`whom`, `distance`), while the step forward in "set forward" has none, so a modifier would add a figure that states nothing. A set to one side only can't yet be told apart from a set that starts on that side (§9.7, [#2850](https://github.com/ibanner56/CallersCompendium/issues/2850)). |
+| `set` | `who`, `whom`, `where`, `direction`, `bothSides` | `{who} set [{direction}] [{bothSides}] [{where}] [to {whom}]` | `direction` is left/right, the side the set goes to first, rendered only when not right. `bothSides` (ECD v2, #2850) is true, the default, for the usual set to that side and back to the other ("set left and right"), and false for a set to that side only ("set left", "set right"); a set to the right and back still reads "set". Canonical text holds the flag by its name. `whom` is used when dancers set to someone other than each other ("set to partner"). `where` is the line the dancers face along, or `forward`. Evidence: 13 captions in 7 dances. Only *The Shrewsbury Lasses* states a direction ("set right and honor, set left and honor to [Robin 2]"), and it names a single dancer as `whom`. A set takes no `destination` (§6.4). Setting while falling back ("fall back setting") is a `modifier` whose core is the travelling figure (§5.6). "Set forward" is `where = forward`: in the maintainer's words, "kind of the opposite of "fall back setting", but forward instead of backward" (§9.1). Making it a value of `set` is this ADR's call, and departs from the analogy, which points to a `modifier` like "fall back setting" with a forward movement as its core. The reason: `fall_back` has values of its own to record (`whom`, `distance`), while the step forward in "set forward" has none, so a modifier would add a figure that states nothing. |
 | `honor` | `who`, `whom` | `{who} step and honor {whom}` | "Honour"/"Honor" is a display dialect, not two entries. |
 | `clap` | none | `clap` | |
 | `set_and_link` | none | `set and link` | One named movement, distinct from a bare `set` (§5.4). Everyone sets and everyone links: in the maintainer's words, "it's not a matter of who sets and who links though - everyone does both" (Q9), and "Everyone does it at once" (§9.1). So it takes no `who`, and no `tandem` flag either: in the maintainer's words, "You don't need an in-tandem flag, everyone does the thing all the time. If that changes, we'll make the update." Recording no facing is this ADR's proposal. |
@@ -1716,9 +1715,10 @@ together in v2, in the next release, and are being worked on now. Spiral
 ([#2874](https://github.com/ibanner56/CallersCompendium/issues/2874)) was
 implemented first, at the maintainer's request of 12 December 2026, and opened
 that bump (v2); the rest join v2 while it is unreleased, as `crosses` and
-`casts` ([#2863](https://github.com/ibanner56/CallersCompendium/issues/2863))
-and the destinations
-([#2860](https://github.com/ibanner56/CallersCompendium/issues/2860)) have. The
+`casts` ([#2863](https://github.com/ibanner56/CallersCompendium/issues/2863)),
+the destinations
+([#2860](https://github.com/ibanner56/CallersCompendium/issues/2860)) and a set to one side
+([#2850](https://github.com/ibanner56/CallersCompendium/issues/2850)) have. The
 maintainer confirmed on 12 December that the assessment is done. The shapes in
 each issue are
 proposals; the rulings here are not.
