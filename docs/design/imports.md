@@ -2060,11 +2060,13 @@ instead.
   - A gloss with no codes (`form new wave, all facing other direction`) is
     read only when partners trade. It gives `sides` neighbors, and the centre
     keeps the move's default, role1s by the right, which is The Caller's Box
-    glossary's sample for that trade. Rejected: keeping these lines custom,
+    glossary's sample for that trade, and the centre of every partner trade
+    that states its codes (6 lines). Rejected: keeping these lines custom,
     which would leave 16 of the 23 read. A neighbor trade with no codes
-    (18832, 20247) stays custom: the one neighbor trade that states its codes
-    (19277) has role2s by the left in the centre, so the default would be a
-    guess against the evidence.
+    (18832, 20247) stays custom: the three neighbor trades that state their
+    codes disagree on the centre (19277 has role2s by the left; 18443 and
+    18691, whose arc code is not the traders', have role1s by the right), so
+    the default would be a guess.
   - No balance is read, because none of the glosses states one. The line's
     count is kept.
 - **Modified box the gnat.** `Partner modified box the gnat: Trade places

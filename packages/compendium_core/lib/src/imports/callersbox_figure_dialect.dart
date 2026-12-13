@@ -688,9 +688,9 @@ const int _maxBrokenHeyLine = 200;
 ///   with no codes is read only when partners trade, giving `sides` neighbors
 ///   and the move's default centre, role1s by the right, which is The
 ///   Caller's Box glossary's sample for that trade (a neighbor trade with no
-///   codes stays custom: the one coded neighbor trade, 19277, has role2s by
-///   the left); a stated balance is not read (none of the glosses states
-///   one).
+///   codes stays custom: the coded neighbor trades disagree on the centre,
+///   19277 role2s by the left, 18443 and 18691 role1s by the right); a
+///   stated balance is not read (none of the glosses states one).
 /// * `Partner modified box the gnat: Trade places with joined right hands
 ///   (…)` is the box the gnat its heading reads as, with `modified: ` and
 ///   the gloss as its note. *Agent's calls*: the gloss must hold no `,` or
