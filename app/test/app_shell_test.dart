@@ -940,9 +940,24 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const ValueKey('settings-nav-collection')));
     await tester.pumpAndSettle();
-    await tester.tap(
-      find.byKey(ValueKey('settings-saved-search-rename-${pet.id}')),
+    // The section builds its rows lazily, and the saved searches sit below
+    // the figure-count rows, out of the first screenful: scroll the section's
+    // own list to them.
+    final rename = find.byKey(
+      ValueKey('settings-saved-search-rename-${pet.id}'),
     );
+    await tester.scrollUntilVisible(
+      rename,
+      240,
+      scrollable: find
+          .ancestor(
+            of: find.text('Saved searches'),
+            matching: find.byType(Scrollable),
+          )
+          .first,
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(rename);
     await tester.pumpAndSettle();
     await tester.enterText(
       find.byKey(const ValueKey('saved-search-name-field')),

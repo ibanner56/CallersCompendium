@@ -191,11 +191,10 @@ void main() {
       final toggle = find.byKey(
         const ValueKey('appearance-horizontal-top-nav'),
       );
-      await tester.scrollUntilVisible(
-        toggle,
-        240,
-        scrollable: find.byType(Scrollable).last,
-      );
+      // Scrolls the row's own list (not whichever Scrollable is last in
+      // the tree), so the row is fully on screen and hit-testable.
+      await tester.ensureVisible(toggle);
+      await tester.pumpAndSettle();
       expect(tester.widget<SwitchListTile>(toggle).value, isFalse);
 
       await tester.tap(toggle);
@@ -228,10 +227,12 @@ void main() {
       );
 
       final sizeTile = find.byKey(const ValueKey('appearance-top-nav-size'));
-      await tester.scrollUntilVisible(
-        sizeTile,
-        240,
-        scrollable: find.byType(Scrollable).last,
+      // Scrolls the row's own list (not whichever Scrollable is last in
+      // the tree), so the row is fully on screen and hit-testable.
+      await tester.ensureVisible(sizeTile);
+      await tester.pumpAndSettle();
+      final compact = find.byKey(
+        const ValueKey('appearance-top-nav-size-compact'),
       );
       final segments = find.descendant(
         of: sizeTile,
@@ -246,20 +247,23 @@ void main() {
         tester.widget<SegmentedButton<TopNavSize>>(segments).onSelectionChanged,
         isNull,
       );
-      await tester.tap(
-        find.byKey(const ValueKey('appearance-top-nav-size-compact')),
-      );
+      await tester.ensureVisible(compact);
+      await tester.pumpAndSettle();
+      await tester.tap(compact);
       await tester.pumpAndSettle();
       expect(topNavSize.value, TopNavSize.full);
       expect(await repos.settings.get(kHorizontalTopNavSizeKey), isNull);
 
-      await tester.tap(
-        find.byKey(const ValueKey('appearance-horizontal-top-nav')),
+      final toggle = find.byKey(
+        const ValueKey('appearance-horizontal-top-nav'),
       );
+      await tester.ensureVisible(toggle);
       await tester.pumpAndSettle();
-      await tester.tap(
-        find.byKey(const ValueKey('appearance-top-nav-size-compact')),
-      );
+      await tester.tap(toggle);
+      await tester.pumpAndSettle();
+      await tester.ensureVisible(compact);
+      await tester.pumpAndSettle();
+      await tester.tap(compact);
       await tester.pumpAndSettle();
 
       expect(topNavSize.value, TopNavSize.compact);
