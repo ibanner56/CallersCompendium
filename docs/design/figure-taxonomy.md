@@ -57,7 +57,7 @@ searchKeywords: [allemande, almond]
   Settings defaults surfaces, including decoding a stored compound's figures,
   still use contra's taxonomy directly, until they gain a form of their own.
 - **English Country Dance has its own taxonomy** (`ecdTaxonomy`,
-  `ecd_taxonomy.dart`): the 56 movements of ADR-006 §7, each stored under an
+  `ecd_taxonomy.dart`): the 57 movements of ADR-006 §7, each stored under an
   `ecd_` ID, and three aliases (`ecd_swat_the_flea`, and `ecd_balance_ring`
   and `ecd_hand_cast`, each listed as a move of its own). Its `who` is a
   [`dancerList`](#parameter-types), and every value a source can leave out
@@ -4080,15 +4080,16 @@ bumps](#dance-links-and-taxonomy-bumps)).
       their value, and shown by the editor only beside it
       (`hidesDependentParam`). The names were the maintainer's choice,
       rather than a value `facing` with `endFacingOf`.
-    - `endFacing` moves onto every ECD movement that takes a destination, 45
-      of them, turn single included (the maintainer's ruling), counting the
-      three couple turns that joined v2 later (#2964–#2966); seven had it
-      at v1 (`ecdEndFacingV1Moves`). The 38 that gain it show it in their
+    - `endFacing` moves onto every ECD movement that takes a destination, 46
+      of them, turn single and the hey for five (#2873) included (the
+      maintainer's ruling), counting the three couple turns that joined v2
+      later (#2964–#2966); seven had it at v1 (`ecdEndFacingV1Moves`). The
+      39 that gain it show it in their
       template as `[and face {endFacing}]`, before the destination
       ("ones back-to-back and face up, into a line of four"), except on a cast and a turn
       single, where it follows it ("ones cast down to second place and face
       out", "partners turn single right back to place and face in").
-      An unstated `endFacing` on those 38 is never stored
+      An unstated `endFacing` on those 39 is never stored
       (`Taxonomy.neverStoresParamValue`), so a figure that states no facing
       holds no key an ECD v1 build would refuse; the seven keep storing it
       as at v1. Wording: "and face up", "and
@@ -4110,11 +4111,11 @@ bumps](#dance-links-and-taxonomy-bumps)).
       "Turn single right face P" now reads as a turn single ending facing
       partners rather than one with that note.
     - **Keys.** `figureSnippetSignature` leaves out an unstated `endFacing`
-      on the 38 movements that gain it, and adds the two new params only
+      on the 39 movements that gain it, and adds the two new params only
       when their value reads them, so no figure a v1 build stored changes
       its snippet key unless the migration below rewrites it; `figureCanonicalKey` drops the two params unless their
       value reads them. Canonical and display text change only for figures
-      with a stated end facing on one of the 38, which no v1 build could
+      with a stated end facing on one of the 39, which no v1 build could
       store, and for the turn singles the migration below rewrites: their
       snippet key now holds the facing, so a walkthrough snippet saved for
       such a turn single no longer applies to it.
@@ -4446,6 +4447,37 @@ bumps](#dance-links-and-taxonomy-bumps)).
       and reads neither now (it reads `slow circular hey`); no stored figure
       changes.
     - **Older devices (ECD v1)** still show and index "slow a circular hey".
+
+- v2, also (`ecd_hey_for_five`, issue #2873, ADR-006 §7.4, §9.7): a hey for
+    five, five dancers weaving along a line. A movement of its own, a copy
+    of `ecd_hey_for_six`: `who`, `whom`, `shoulder`, `where`, `fraction`,
+    `endFacing` (with `endFacingWhom` and `endFacingText`, as #2861 gave
+    every movement that takes a destination), `destination` and `beats`
+    (16), with the same template, so it reads "half hey for five, ones pass
+    neighbor right shoulder to start". #2861 landed first, so this change
+    gave the hey for five its end facing, at the maintainer's direction of
+    13 December 2026. The
+    maintainer asked for it on 11 December 2026 and chose on 13 December
+    2026 a movement of its own over one hey with a count of dancers, which
+    would have merged four shipped movements, rewritten stored figures, and
+    gone back on ADR-006's Q4 ("Heys are separate movements by the number of
+    dancers"). The line reader reads `hey for`, `hey of`, `reel of` and
+    `reel for` with `five` or `5` (a hyphenated `reel-for-5` is `reel for
+    5`). It reads the same four names, as a word or a numeral, for the heys
+    for three, four and six, which had gaps among them (no hey read `reel
+    for`, three and four lacked `hey of` with a numeral, and six lacked
+    `hey of` and `reel of 6`); that widening is the implementer's call.
+    Search is not widened with it: a hey for five is found by its name,
+    "hey for 5" and "reel of five" (`searchKeywords`), as a hey for six is
+    by "hey for 6" and "reel of six". A line naming a reel of couples (`reel for three
+    couples`) still stays custom. Inside a modifier it reads "with a hey for five",
+    by #2945's ruling of "with a" before a named figure, as the other heys
+    do. Purely additive, as spiral is: no stored
+    figure changes, so no migration and no marker of its own (v2's one-time
+    rebuild covers it). A line stored as text before this reads as a hey for
+    five once the user re-checks their imported figures. **Older devices
+    (v1)** show a synced `ecd_hey_for_five` as an unknown move, its bare ID,
+    and keep it as it is (ADR-006 §5.1).
 
 ### Square taxonomy versions
 
