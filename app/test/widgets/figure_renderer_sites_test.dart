@@ -48,7 +48,10 @@ const Map<String, int> _allowed = {
   // previews of a built-in move or its wording; a row's summary is live.
   'lib/src/screens/dance_editor/dance_editor_controller.dart': 1,
   'lib/src/widgets/figure_list_editor.dart': 9,
-  'lib/src/widgets/move_autocomplete.dart': 1,
+  // Built-in moves' names in the picker: the dance's own form's, and those
+  // borrowed from another form (ADR-010 §4.3), which need that form's
+  // taxonomy to be named.
+  'lib/src/widgets/move_autocomplete.dart': 2,
   // A built-in move's name in the active dialect (the Advanced row's resting
   // text, a By phrase chip); never a dance's figures.
   'lib/src/widgets/advanced_query_builder.dart': 1,
