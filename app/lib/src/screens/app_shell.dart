@@ -221,6 +221,12 @@ class AppShellState extends State<AppShell> {
   /// Reaches the Collection's own commands (New dance, Import, search).
   final _collectionCommands = CollectionCommands();
 
+  /// Reaches the Glossary's own commands (search).
+  final _glossaryCommands = GlossaryCommands();
+
+  /// Reaches Settings' own commands (the settings search).
+  final _settingsCommands = SettingsCommands();
+
   /// Guards against a second palette while one is open (a held Ctrl-K repeats).
   bool _paletteOpen = false;
 
@@ -298,16 +304,36 @@ class AppShellState extends State<AppShell> {
   void showGuide() =>
       _returnToShellThen(() => setState(() => _current = _Destination.guide));
 
-  /// Runs Ctrl/Cmd-F: focuses the Collection's search box when the Collection
-  /// is showing with nothing over it, and opens global search (dances and
-  /// programs) everywhere else: the Programs list, Settings, a pushed page.
-  /// On the narrow Programs list that is wider than its app-bar search, which
-  /// lists programs only.
+  /// Runs Ctrl/Cmd-F: focuses the search box of the destination that is
+  /// showing, and opens global search everywhere else (the Programs list, the
+  /// Guide, a pushed page).
+  ///
+  /// Each destination owns its own search, and the same key means the same
+  /// thing on each tab: the Collection's dance search, the Glossary's move
+  /// search, and Settings' search over setting names. Programs deliberately
+  /// falls through to global search, whose palette finds programs; the Guide
+  /// has no search of its own. A Settings section opened as its own page (the
+  /// narrow layout) comes back to the tab's search rather than the palette; a
+  /// page a section pushed (Manage venues, a tag manager) gets the palette like
+  /// any other pushed page, since closing it could lose its own search.
   void focusSearch() {
     final onTop = ModalRoute.of(context)?.isCurrent ?? false;
-    if (onTop &&
-        _current == _Destination.collection &&
-        _collectionCommands.focusSearch()) {
+    if (onTop) {
+      final handled = switch (_current) {
+        _Destination.collection => _collectionCommands.focusSearch(),
+        _Destination.glossary => _glossaryCommands.focusSearch(),
+        _Destination.settings => _settingsCommands.focusSearch(),
+        _Destination.programs || _Destination.guide => false,
+      };
+      if (handled) return;
+    } else if (_current == _Destination.settings &&
+        _settingsCommands.sectionPageOnTop) {
+      // On the narrow layout a section opens as its own page. Settings search
+      // covers every section, so the key means the same thing there: step back
+      // to the Settings tab and focus its box. A page that section pushed in
+      // turn (Manage venues, a tag manager) is not this case: it may hold a
+      // search of its own, and leaving it would drop what was typed there.
+      _returnToShellThen(() => _settingsCommands.focusSearch());
       return;
     }
     openSearch();
@@ -394,11 +420,13 @@ class AppShellState extends State<AppShell> {
               ? GlossaryScreen(
                   key: _glossaryKey,
                   isActive: _current == _Destination.glossary,
+                  commands: _glossaryCommands,
                 )
               : const SizedBox.shrink(),
         _Destination.settings => SettingsScreen(
           onOpenGuide: _openGuide,
           isActive: _current == _Destination.settings,
+          commands: _settingsCommands,
         ),
         // Kept alive alongside the other destinations;
         // [UserGuideScreen.isActive] lets the offscreen guide avoid
