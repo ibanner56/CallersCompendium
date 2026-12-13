@@ -3425,14 +3425,15 @@ final RegExp _tcbCouplePassThroughRe = RegExp(
 
 /// The Caller's Box's `Role2s chain to shadow S2` and `role1s orbit … to
 /// corner C1`: a chain or an orbit whose target is a numbered shadow or a
-/// square's numbered corner. The shared grammar keeps a chain's `to neighbor
-/// N2` as its note, but not a shadow or corner number, and an orbit has no
-/// target at all, so these stayed custom.
+/// square's numbered corner, and its glossary's `Grand ladies chain to
+/// corner C2` (taxonomy v41, #2950). The shared grammar keeps a chain's `to
+/// neighbor N2` as its note, but not a shadow or corner number, and an orbit
+/// has no target at all, so these stayed custom.
 ///
 /// The trailer is taken out and the rest read through every other entry of
-/// [tcbFigureFrontEnd]; if that is a `chain` or an `orbit`, the trailer leads
-/// its note in the source's words (`to shadow S2; across the set`), as `to
-/// partner` does on a chain. No param holds a chain's or an orbit's target.
+/// [tcbFigureFrontEnd]; if that is a `chain`, a `grand_chain` or an `orbit`,
+/// the trailer leads its note in the source's words (`to shadow S2; across
+/// the set`), as `to partner` does on a chain. No param holds their target.
 /// Any other move stays as it read before: a promenade's `to …` is its
 /// destination, which has no numbered shadow.
 FigureMatch? _tcbToNumberedTarget(String scrubbed) {
@@ -3441,7 +3442,9 @@ FigureMatch? _tcbToNumberedTarget(String scrubbed) {
   final rest = '${m[1]!} ${m[3]!}'.replaceAll(_castWhitespaceRe, ' ').trim();
   final inner = _tcbReadWithout(rest, _tcbToNumberedTarget);
   if (inner == null || inner.forceCustom) return null;
-  if (inner.moveId != 'chain' && inner.moveId != 'orbit') return null;
+  if (!const {'chain', 'grand_chain', 'orbit'}.contains(inner.moveId)) {
+    return null;
+  }
   final target = m[2]!.replaceAll(_castWhitespaceRe, ' ');
   return FigureMatch(
     inner.moveId,

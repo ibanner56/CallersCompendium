@@ -143,6 +143,14 @@ const Map<String, FigureDefinition> contraFigureDefinitions = {
     description:
         'Most often the role2s chain: they pull by right hands, veer a little to the right, and each is received by the role1 on the far side with a courtesy turn so the couple faces back in. When the role1s chain, it is the mirror image, by the left hand. It usually takes 8 beats, across the set or on a named diagonal.',
   ),
+  // TCB glossary "Grand [role2s] chain"; CALLERLAB Mainstream 21.b, the
+  // same action named for four couples.
+  'grand_chain': FigureDefinition(
+    definition:
+        'A chain for more than two couples in a ring: one role stars in the middle, and each is courtesy turned by someone new.',
+    description:
+        'Most often four couples in a square, the role2s chaining two places, across to their opposite. The role2s star by the right hand; when the role1s chain, it is the mirror image, by the left hand, with the courtesy turn clockwise. It usually takes 8 beats, or 10 for three places.',
+  ),
   // TCB "Courtesy turn" and its role1s' chain entry. The usual rotation
   // is counterclockwise; clockwise is the mirrored turn, chiefly after a
   // role1s' chain (the maintainer's direction, recorded in #1765 and #1764;
