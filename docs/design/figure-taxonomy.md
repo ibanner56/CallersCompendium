@@ -3893,9 +3893,11 @@ bumps](#dance-links-and-taxonomy-bumps)).
       line giving each role its shoulder keeps those words as the note
       (storing the mirror alone, which loses which role took which shoulder,
       and leaving the line `custom` were rejected). The display words, the
-      line reader's phrases, keeping ECD's mirror out of contra's
-      `mirrorSideParams`, and making toward and away from the partner each
-      other's opposite are the implementer's calls.
+      line reader's phrases, and keeping ECD's mirror out of contra's
+      `mirrorSideParams` are the implementer's calls. Making toward and away
+      from the partner each other's opposite was the implementer's call too,
+      and the maintainer confirmed it on 12 December 2026 (leaving them
+      without an opposite, as `cloverleaf` is, was rejected).
     - **Values.** `ecd_shoulder_round.shoulder` gains `mirror`
       (`mirrorSide`). `ecd_turn_single.shoulder` gains `towardPartner` and
       `awayFromPartner` (`ecdTowardPartner`, `ecdAwayFromPartner`). No kind
