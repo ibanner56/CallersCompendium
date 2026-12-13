@@ -55,8 +55,9 @@ const int maxReparseTextLength = 2000;
 ///   its stored text does not say whether its subject is ContraDB's center or
 ///   the dancer picked up (`who`), but the dance's provenance does. A ContraDB
 ///   dance's line is read as a ContraDB import reads it
-///   ([parseContraDbFigureLine] with `fromContraDb`), and kept custom when
-///   that reading leaves a note ([_contraDbStarPromenadeLine]); a Caller's Box or
+///   ([parseContraDbFigureLine] with `fromContraDb`), and kept custom unless
+///   that reading is one star promenade with no note, from a line that is not
+///   a side ([_contraDbStarPromenadeLine]); a Caller's Box or
 ///   Caller's Companion dance's through the fan-out, which reads the subject
 ///   as `who`; any other source, or none, leaves it custom.
 /// - When nothing changes the input list is returned unchanged (identity
@@ -336,6 +337,7 @@ Figure? _tryUpgrade(
   final read = starPromenade && source == ProvenanceSource.contradb
       ? _contraDbStarPromenadeLine(
           line.text,
+          side: side,
           beats: line.beats,
           progression: figure.progression,
           taxonomy: taxonomy,
@@ -417,26 +419,37 @@ String? _mergeNotes(String? original, String? parsed) {
 }
 
 /// A ContraDB dance's star promenade line read as the ContraDB HTML import
-/// reads it, or null when that reading leaves anything in the note (#2891).
+/// reads it, or null unless that reading is one star promenade with nothing
+/// left in its note, from a line that is not a side of a meanwhile or a
+/// modifier (#2891).
 ///
-/// Only a line the reading takes whole is upgraded. A ContraDB dance's
-/// import-gap customs are not all ContraDB's HTML prose: the JSON import
-/// stores a move it cannot map as the move name followed by its values
-/// (`star promenade twos right 0.5 8`), whose center the HTML grammar cannot
-/// find (it reads the missing leading subject as libfigure's omitted
-/// gentlespoons, `role1s`, and leaves the rest as a note); and a line typed
-/// into the dance that free-text entry kept custom for a leftover tail
-/// (`and back`, a second figure) is also stored as an import-gap custom. Both
-/// leave a note, so both stay custom. The cost: a real ContraDB line with a
-/// note-worthy tail stays custom too, and a re-import structures it (the
-/// agent's call; rejected: keeping the tail as a note, as the import does,
-/// which upgraded the JSON text with the wrong center).
+/// A ContraDB dance's import-gap customs are not all ContraDB's HTML prose,
+/// and only a whole line of ContraDB's own shape is safe to read its way:
+/// - The JSON import stores a move it cannot map as the move name followed
+///   by its values (`star promenade twos right 0.5 8`). The HTML grammar
+///   cannot find that center: it reads the missing leading subject as
+///   libfigure's omitted gentlespoons (`role1s`) and leaves the rest as a
+///   note.
+/// - Free-text entry stores a typed line it keeps custom as an import-gap
+///   custom too: a whole line for a leftover tail (`and back`), which leaves
+///   a note, or one which reads as a meanwhile; and a typed `A while B`
+///   becomes a meanwhile whose star promenade side is stored as custom text
+///   with no tail at all (`role2s star promenade right ½`), indistinguishable
+///   from a ContraDB side. In the app's wording the subject is `who`.
+///
+/// So a side, a container (a `while` line), and a reading with a note all
+/// stay custom. The cost: a real ContraDB `while` line or line with a tail
+/// stays custom too, and a re-import structures it (the agent's call;
+/// rejected: keeping the tail as a note and reading containers and sides, as
+/// the import does, which gave typed lines and the JSON text a wrong center).
 Figure? _contraDbStarPromenadeLine(
   String text, {
+  required bool side,
   required int beats,
   required bool progression,
   required Taxonomy? taxonomy,
 }) {
+  if (side) return null;
   final read = parseContraDbFigureLine(
     text,
     beats: beats,
@@ -444,7 +457,11 @@ Figure? _contraDbStarPromenadeLine(
     taxonomy: taxonomy,
     fromContraDb: true,
   );
-  if (read == null || (read.note?.trim().isNotEmpty ?? false)) return null;
+  if (read == null ||
+      read.move != 'star_promenade' ||
+      (read.note?.trim().isNotEmpty ?? false)) {
+    return null;
+  }
   return read;
 }
 

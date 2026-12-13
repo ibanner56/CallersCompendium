@@ -464,6 +464,26 @@ void main() {
       );
     }
 
+    // Mutation caught: reading a container or a side the ContraDB way. Typed
+    // text stored as an import-gap custom reads its subject as `who`, and a
+    // typed `while` line, or the star promenade side of one, does not say so
+    // (#2891 review).
+    for (final text in [
+      'robins star promenade right ½ while larks balance and back',
+      'larks swing while robins star promenade right ½',
+    ]) {
+      test('a typed ContraDB-dance line stays custom: $text', () {
+        final typed = parseFreeTextFigureEntry(text);
+        final outcome = reparseImportGapFigures(
+          typed,
+          taxonomy: contraTaxonomy,
+          source: ProvenanceSource.contradb,
+        );
+        expect(outcome.upgradedCount, 0);
+        expect(outcome.figures, same(typed));
+      });
+    }
+
     // Mutation caught: the #2789 blanket block, or routing a Caller's Box or
     // Caller's Companion line through the ContraDB reading (#2891 AC2).
     for (final source in [
