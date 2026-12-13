@@ -1672,13 +1672,15 @@ from this table because the compiler never ran against them. **Pass rate** is
   read at all.
 - A role among the previous or next neighbours (`prevRole1s`, `nextRole2s`,
   ...) is read as the plain role in a figure's own `who` slot
-  (`WhoSet.fromWhoKey`), except `cast`'s `who`, which defers it. In any
+  (`WhoSet.fromWhoKey`), except `cast`'s and `form_long_waves`' `who`, which
+  defer it (the taxonomy does not admit it in `form_long_waves`' `who`). In any
   other dancer-set slot (`whom`, `who2`, `sides`, ...) it is deferred at
   parse time.
 - `shadows` is deferred at parse time in `hey`'s `pass2` (across the set
   only; a diagonal hey reads it) and `meetTarget`, `cast`'s `who` and
   `whom`, `circular_hey`'s `who2`, `courtesy_turn`'s `endFacing` and
-  `form_long_waves`' `whom` (`optionalWhoBesidesShadows`). Most of these
+  `form_long_waves`' `who` and `whom` (`optionalWhoBesidesShadows`; the
+  taxonomy admits `shadows` in `form_long_waves`' `whom` only). Most of these
   slots do not choose the band phase, so a shadow pairing there would be
   read in the wrong place.
 
