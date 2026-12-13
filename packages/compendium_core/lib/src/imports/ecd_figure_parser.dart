@@ -1404,6 +1404,26 @@ final List<_VerbPhrase> _verbPhrases = [
   _v('forward', 'forward_and_back', {'where': 'forward'}),
   _v('go forward and back', 'forward_and_back', {'goBack': true}),
   _v('go forward', 'forward_and_back', {'where': 'forward'}),
+  // `advance and retire` is a forward and back (#2968).
+  _v('advance and retire', 'forward_and_back', {'goBack': true}),
+  // On a right or left diagonal (#2968): the verbs carry the diagonal, so
+  // the `forward` the display words it with is not a second `where`. A
+  // diagonal that names no side (`on the diagonal`) is not read: it is
+  // `diagonally` in the `where` slot, which a forward and back refuses, so
+  // the line stays text rather than guessing a side.
+  for (final side in const ['right', 'left'])
+    for (final article in const ['the ', ''])
+      for (final (verb, preset) in const [
+        ('forward and back', {'goBack': true}),
+        ('go forward and back', {'goBack': true}),
+        ('advance and retire', {'goBack': true}),
+        ('forward', <String, Object>{}),
+        ('go forward', <String, Object>{}),
+      ])
+        _v('$verb on $article$side diagonal', 'forward_and_back', {
+          ...preset,
+          'where': '${side}Diagonal',
+        }),
   // `up` or `down` alone is a direction of travel (`robin up, lark down`),
   // so it names a forward and back only with its distance.
   for (final where in const ['up', 'down'])
@@ -2191,7 +2211,13 @@ final Map<String, _MoveRule> _rules = {
     'ecd_forward_and_back',
     (b, c) => _params({
       'who': _whoOf(b, objectIsWho: false),
-      'where': _where(b, const ['up', 'down', 'forward']),
+      'where': _where(b, const [
+        'up',
+        'down',
+        'forward',
+        'rightDiagonal',
+        'leftDiagonal',
+      ]),
       // A bare `lines` is the movement's own (§7.5): it states no formation.
       'formation': (b..drop('lines')).take<String>('formation'),
       // A double when the line gives no distance: the one exception to R2

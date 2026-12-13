@@ -260,6 +260,162 @@ void main() {
     });
   });
 
+  group('a forward and back on a diagonal (ECD taxonomy v2, #2968)', () {
+    final renderer = FigureRenderer(_ecd);
+
+    test('reads the sided phrasings, in every wording the verbs take', () {
+      for (final side in ['right', 'left']) {
+        for (final line in [
+          'forward and back on the $side diagonal',
+          'forward and back on $side diagonal',
+          'go forward and back on the $side diagonal',
+          'advance and retire on the $side diagonal',
+        ]) {
+          expect(_one(line).params, {
+            'where': '${side}Diagonal',
+            'distance': 'double',
+            'goBack': true,
+          }, reason: line);
+          expect(_one(line).move, 'ecd_forward_and_back', reason: line);
+        }
+      }
+    });
+
+    test('keeps who, a formation and a stated distance', () {
+      expect(_one('Partners forward and back on the right diagonal').params, {
+        'who': ['partners'],
+        'where': 'rightDiagonal',
+        'distance': 'double',
+        'goBack': true,
+      });
+      expect(
+        _one('Lines of three forward and back on the left diagonal').params,
+        {
+          'formation': 'linesOfThree',
+          'where': 'leftDiagonal',
+          'distance': 'double',
+          'goBack': true,
+        },
+      );
+      expect(_one('forward on the right diagonal a single').params, {
+        'where': 'rightDiagonal',
+        'distance': 'single',
+      });
+    });
+
+    test('a diagonal that names no side stays text: no side is guessed', () {
+      for (final line in [
+        'forward and back on the diagonal',
+        'forward and back diagonally',
+        'advance and retire on the diagonal',
+        'go forward and back diagonally',
+      ]) {
+        expect(_one(line).isCustom, isTrue, reason: line);
+      }
+    });
+
+    test('advance and retire is a forward and back in any phrasing', () {
+      expect(_one('advance and retire').move, 'ecd_forward_and_back');
+      expect(_one('advance and retire').params, {
+        'distance': 'double',
+        'goBack': true,
+      });
+    });
+
+    test('a movement that has no diagonal side leaves the line text', () {
+      expect(_one('Neighbors cross on the right diagonal').isCustom, isTrue);
+    });
+
+    test('the displayed line reads back as the same figure', () {
+      for (final side in ['rightDiagonal', 'leftDiagonal']) {
+        for (final goBack in [true, false]) {
+          final figure = Figure(
+            move: 'ecd_forward_and_back',
+            params: {
+              'who': const ['partners'],
+              'where': side,
+              'distance': 'double',
+              if (goBack) 'goBack': true,
+            },
+          );
+          expect(_ecd.validateFigure(figure), isEmpty);
+          final words = renderer.render(figure, Dialect.larksRobins);
+          expect(
+            words,
+            contains(
+              'forward on the ${side.replaceAll('Diagonal', '')} '
+              'diagonal a double${goBack ? ' and back' : ''}',
+            ),
+          );
+          expect(_one(words).params, figure.params, reason: words);
+        }
+      }
+    });
+
+    test('the sided diagonals are words of canonical text', () {
+      final figure = Figure(
+        move: 'ecd_forward_and_back',
+        params: const {
+          'who': ['partners'],
+          'where': 'rightDiagonal',
+          'distance': 'double',
+          'goBack': true,
+        },
+      );
+      expect(
+        renderer.renderCanonical(figure),
+        'partners forward on the right diagonal a double and back',
+      );
+    });
+
+    test('the wording of a forward and back that is not on a diagonal '
+        'is unchanged', () {
+      Figure fb(String where) => Figure(
+        move: 'ecd_forward_and_back',
+        params: {
+          'who': const ['partners'],
+          'where': where,
+          'distance': 'double',
+          'goBack': true,
+        },
+      );
+      expect(
+        renderer.renderCanonical(fb('forward')),
+        'partners forward a double and back',
+      );
+      expect(
+        renderer.renderCanonical(fb('up')),
+        'partners up a double and back',
+      );
+      expect(
+        renderer.renderCanonical(fb('unspecified')),
+        'partners forward and back, a double',
+      );
+    });
+
+    test('the where choices are the old three and the two diagonals', () {
+      final where = _ecd.moves['ecd_forward_and_back']!.params['where']!;
+      expect(where.choices, [
+        'up',
+        'down',
+        'forward',
+        'rightDiagonal',
+        'leftDiagonal',
+        'unspecified',
+      ]);
+      // `diagonally` is not a value: the unsided diagonal stays text.
+      expect(
+        _ecd.validateFigure(
+          Figure(
+            move: 'ecd_forward_and_back',
+            params: const {'where': 'diagonally'},
+          ),
+        ),
+        isNotEmpty,
+      );
+    });
+  });
+
   test('`up` alone is a direction of travel, not a forward and back', () {
     expect(_one('robin up').isCustom, isTrue);
     expect(_one('up a double').move, 'ecd_forward_and_back');

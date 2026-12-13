@@ -268,6 +268,16 @@ String ecdTemplateFor(
   if (move == 'arm_turn' && params['hand'] == mirrorSide) {
     template = template.replaceFirst('{who} arm ', '{who} $mirrorSide arm ');
   }
+  // A forward and back on a diagonal (#2968) names the diagonal after
+  // "forward": the template's own `{where} a {distance}` would read "right
+  // diagonal a double". The reader reads this wording back (the forward and
+  // back verbs in `ecd_figure_parser.dart`).
+  if (move == 'forward_and_back' &&
+      (params['where'] == 'rightDiagonal' ||
+          params['where'] == 'leftDiagonal')) {
+    return '{who} [{formation}] forward on the {where} a {distance} '
+        '[{?goBack}and back]';
+  }
   if (move == 'forward_and_back' && !_stated(params['where'])) {
     return '{who} [{formation}] forward and back, a {distance}';
   }
