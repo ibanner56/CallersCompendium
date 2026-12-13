@@ -8,7 +8,7 @@
   },
   "core": {
     "added": [
-      "ECD taxonomy v2 adds ecd_hey_for_five (who, whom, shoulder, where, fraction, destination), and parseEcdFigureLine reads \"hey for\", \"hey of\", \"reel of\" and \"reel for\" with each hey's number of dancers as a word or a numeral."
+      "ECD taxonomy v2 adds ecd_hey_for_five (who, whom, shoulder, where, fraction, endFacing, destination), and parseEcdFigureLine reads \"hey for\", \"hey of\", \"reel of\" and \"reel for\" with each hey's number of dancers as a word or a numeral."
     ]
   }
 }
