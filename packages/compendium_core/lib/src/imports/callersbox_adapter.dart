@@ -1637,10 +1637,7 @@ class CallersBoxAdapter implements SourceAdapter {
             final folded = _foldEnderIntoHall(current, next, hallEnderFace);
             merged.add(
               folded.copyWith(
-                params: {
-                  ...folded.params,
-                  hallFaceWhomParam: ?facing.whom,
-                },
+                params: {...folded.params, hallFaceWhomParam: ?facing.whom},
                 note: combineFigureNotes(folded.note, facing.note),
               ),
             );
@@ -1875,7 +1872,8 @@ class CallersBoxAdapter implements SourceAdapter {
   /// A bend-the-line line: a custom figure whose scrubbed text is "bend the
   /// line" (or the bare "bend" / "bend line" shorthands). Bend never recognises
   /// as a structured move, so it is always custom here.
-  static bool _isBendLine(Figure f) => f.isCustom && _isBendWords(_figureWords(f));
+  static bool _isBendLine(Figure f) =>
+      f.isCustom && _isBendWords(_figureWords(f));
 
   /// `bend`, `bend line` or `bend the line`, exactly.
   static bool _isBendWords(List<String> words) {

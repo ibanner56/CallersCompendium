@@ -331,8 +331,7 @@ class Taxonomy {
       params.remove(mirrorCenterParam);
     }
     // Whom a hall walk faces only while its ender is `face` (v41, #2911).
-    if (hallMoveIds.contains(resolvedId) &&
-        params['ender'] != hallEnderFace) {
+    if (hallMoveIds.contains(resolvedId) && params['ender'] != hallEnderFace) {
       params.remove(hallFaceWhomParam);
     }
   }

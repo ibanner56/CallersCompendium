@@ -147,7 +147,10 @@ void main() {
         hidesDependentParam(hallFaceWhomParam, {'ender': hallEnderFace}),
         isFalse,
       );
-      expect(hidesDependentParam(hallFaceWhomParam, {'ender': 'circle'}), isTrue);
+      expect(
+        hidesDependentParam(hallFaceWhomParam, {'ender': 'circle'}),
+        isTrue,
+      );
       expect(hidesDependentParam(hallFaceWhomParam, const {}), isTrue);
     });
   });
