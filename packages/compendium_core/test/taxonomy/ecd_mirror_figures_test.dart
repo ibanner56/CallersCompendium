@@ -289,6 +289,28 @@ void main() {
         'partner turn single away from each other',
         'partners turn single away from each other',
       ),
+      // With an end facing (#2861): the side and the facing each keep
+      // their place.
+      (
+        _f('ecd_turn_single', {
+          'who': ['partners'],
+          'shoulder': ecdAwayFromPartner,
+          'endFacing': ecdEndFacingDancer,
+          ecdEndFacingWhomParam: 'partners',
+        }),
+        'partner turn single away from each other and face partner',
+        'partners turn single away from each other and face partners',
+      ),
+      (
+        _f('ecd_shoulder_round', {
+          'who': ['partners'],
+          'shoulder': mirrorSide,
+          'endFacing': ecdEndFacingDancer,
+          ecdEndFacingWhomParam: 'partners',
+        }),
+        'partner mirror shoulder round and face partner',
+        'partners mirror shoulder round and face partners',
+      ),
     ];
     for (final (figure, shown, canonical) in cases) {
       test(shown, () {
@@ -298,6 +320,11 @@ void main() {
         final back = parseEcdFigureLine(shown);
         expect(back?.move, figure.move, reason: shown);
         expect(back?.params['shoulder'], figure.params['shoulder']);
+        expect(back?.params['endFacing'], figure.params['endFacing']);
+        expect(
+          back?.params[ecdEndFacingWhomParam],
+          figure.params[ecdEndFacingWhomParam],
+        );
       });
     }
 
