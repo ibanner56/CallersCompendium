@@ -268,7 +268,37 @@ void main() {
     expect(await settle(tester, reveal), isNotNull);
   });
 
-  testWidgets('a tap anywhere stops it', (tester) async {
+  testWidgets('a tap stops it, and it lets go of the input it watched', (
+    tester,
+  ) async {
+    await pumpPane(tester);
+    final routes = GestureBinding.instance.pointerRouter.debugGlobalRouteCount;
+    final reveal = revealSettingsRow(
+      pane,
+      label: 'No such row',
+      stillWanted: () => true,
+      frameBudget: 1000,
+    );
+    // Past a double-click's second press (the next test).
+    for (var frame = 0; frame < 25; frame++) {
+      await tester.pump(const Duration(milliseconds: 16));
+    }
+    await tester.tapAt(const Offset(5, 5));
+
+    final outcome = await settle(tester, reveal);
+
+    expect(outcome?.$1, isFalse);
+    expect(outcome!.$2, lessThan(5), reason: 'the tap did not stop it');
+    expect(
+      GestureBinding.instance.pointerRouter.debugGlobalRouteCount,
+      routes,
+      reason: 'its pointer route outlived it',
+    );
+  });
+
+  testWidgets('the second press of a double-click does not stop it', (
+    tester,
+  ) async {
     await pumpPane(tester);
     final reveal = revealSettingsRow(
       pane,
@@ -276,12 +306,12 @@ void main() {
       stillWanted: () => true,
     );
     await tester.pump(const Duration(milliseconds: 16));
-    await tester.tapAt(const Offset(5, 5));
+    await tester.tapAt(tester.getCenter(find.byType(ListView)));
 
     final outcome = await settle(tester, reveal);
 
-    expect(outcome?.$1, isFalse);
-    expect(find.text('Row 75'), findsNothing);
+    expect(outcome?.$1, isTrue);
+    expect(find.text('Row 75').hitTestable(), findsOneWidget);
   });
 
   testWidgets('a key press stops it', (tester) async {

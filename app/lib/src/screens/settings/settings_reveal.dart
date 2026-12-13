@@ -26,10 +26,12 @@ import 'package:material_ui/material_ui.dart';
 /// Stops, completing with false, when [stillWanted] turns false (the user
 /// typed again, or chose another result), at the user's next press, wheel or
 /// trackpad scroll, or key, or when the pane goes away (a section page
-/// popped). After [frameBudget] frames on one step without finding what it
-/// looks for, which also covers a section still loading, it gives up and
-/// scrolls the pane back to where it started; a group it opened stays open.
-/// It never throws.
+/// popped); a press within a double-click's time of the first step is taken
+/// as the second click on the result, not a new act. After [frameBudget]
+/// frames on one step without finding what it looks for, which also covers a
+/// section still loading, it gives up and scrolls the pane back to where it
+/// started; a group it opened stays open.
+/// It never throws: an error in a step is reported and ends the reveal.
 Future<bool> revealSettingsRow(
   GlobalKey pane, {
   required String label,
@@ -51,21 +53,30 @@ Future<bool> revealSettingsRow(
   var rowFound = false;
   (double, double)? lastRest;
   var interrupted = false;
+  Duration? firstFrame; // Frame time of the first step, and of the latest.
+  Duration? lastFrame;
 
   // Anything the user does next is theirs to finish: a press (a tap, a drag,
   // the scrollbar, Back), a wheel or trackpad scroll, a key. The pane's own
   // moves are not watched, since a list correcting its length or springing
   // back into range moves it with nobody's input.
   void onPointer(PointerEvent event) {
-    if (event is PointerDownEvent ||
-        event is PointerSignalEvent ||
+    if (event is PointerDownEvent) {
+      // The second press of a double-click on the result is not a new act.
+      final first = firstFrame, last = lastFrame;
+      if (first == null || last == null || last - first < kDoubleTapTimeout) {
+        return;
+      }
+      interrupted = true;
+    } else if (event is PointerSignalEvent ||
         event is PointerPanZoomStartEvent) {
       interrupted = true;
     }
   }
 
   bool onKey(KeyEvent event) {
-    if (event is KeyDownEvent) interrupted = true;
+    // A synthesized key-down only resyncs a held modifier: nobody pressed it.
+    if (event is KeyDownEvent && !event.synthesized) interrupted = true;
     return false;
   }
 
@@ -95,7 +106,7 @@ Future<bool> revealSettingsRow(
 
   late void Function() next;
 
-  void tick(Duration _) {
+  void advance() {
     if (!stillWanted() || interrupted) return finish(false);
     final root = pane.currentContext as Element?;
     if (root == null) {
@@ -188,6 +199,30 @@ Future<bool> revealSettingsRow(
       }
     }
     next();
+  }
+
+  void tick(Duration timeStamp) {
+    firstFrame ??= timeStamp;
+    lastFrame = timeStamp;
+    try {
+      advance();
+    } catch (error, stackTrace) {
+      // diagnostics: silent — nothing here should throw, so an error is a
+      // programming mistake: it goes to `FlutterError.reportError`, which the
+      // crash reporter's `FlutterError.onError` records, rather than to
+      // `logCaughtError`, which would record it twice. It is caught at all so
+      // the reveal still finishes and lets go of the pointer route and key
+      // handler it added.
+      FlutterError.reportError(
+        FlutterErrorDetails(
+          exception: error,
+          stack: stackTrace,
+          library: 'settings',
+          context: ErrorDescription('while revealing a Settings search result'),
+        ),
+      );
+      finish(false);
+    }
   }
 
   next = () {
