@@ -4207,8 +4207,9 @@ class DanceRepository {
 
   /// Upgrades the borrowed figures of the live contra and English dances in
   /// [danceIds] that a twin in the dance's own form maps fully to that twin
-  /// (ADR-010 §4.6, [upgradeBorrowedTwins]), keeping each figure's beats,
-  /// note and the rest of its row. With no [danceIds], the candidates are the
+  /// (ADR-010 §4.6, [upgradeBorrowedTwins]), keeping each figure's beats (a
+  /// count it leaves unstated in bars of an English dance's meter), note and
+  /// the rest of its row. With no [danceIds], the candidates are the
   /// dances whose derived `dance_figures` rows hold a move some twin table
   /// maps from into the dance's own form ([_borrowedTwinCandidateIds]), so
   /// a collection with none decodes no dance.

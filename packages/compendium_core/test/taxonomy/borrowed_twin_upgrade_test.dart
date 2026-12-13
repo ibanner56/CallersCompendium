@@ -294,6 +294,19 @@ void main() {
       expect(shippedTwinTablesFingerprint, matches(RegExp(r'^[0-9a-f]{64}$')));
     });
 
+    test('is not the fingerprint the first release of the upgrade stored, '
+        'so the pass over the collection runs again for the meter rule', () {
+      // The shipped fingerprint at ffda2a86c (ADR-010 step 5, algorithm
+      // version 1). A table changed since changes it too; what this guards
+      // is that this build's never equals it.
+      expect(
+        shippedTwinTablesFingerprint,
+        isNot(
+          'a9a97549906c7737ff2c46894799b43f691b7b139238bff351e4ca02704ac837',
+        ),
+      );
+    });
+
     test('changes when a twin entry is added, removed or changed', () {
       final base = contraToEcdTwins;
       expect(base.twins['circle']?.id, 'ecd_circle');
