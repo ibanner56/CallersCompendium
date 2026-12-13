@@ -180,6 +180,20 @@ String figureCanonicalKey(Figure figure, Taxonomy taxonomy) {
           ' ',
         );
   }
+  // An ECD end facing's dancer or words (ECD v2, #2861) likewise count only
+  // beside the value that reads them.
+  if (!keepsEcdEndFacingWhom(effective)) {
+    effective.remove(ecdEndFacingWhomParam);
+  }
+  if (!keepsEcdEndFacingText(effective)) {
+    effective.remove(ecdEndFacingTextParam);
+  } else {
+    effective[ecdEndFacingTextParam] =
+        (effective[ecdEndFacingTextParam]! as String).trim().replaceAll(
+          RegExp(r'\s+'),
+          ' ',
+        );
+  }
   final keys = effective.keys.toList()..sort();
   final parts = <String>[];
   for (final name in keys) {

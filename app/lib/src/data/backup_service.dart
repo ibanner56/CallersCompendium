@@ -138,7 +138,7 @@ const String kNormalisationDerivedIndexRepairDoneKey =
 ///   (#167) until the 2026 audit found it `shareable` in the registry and
 ///   "must not travel" here at once; the registry's reading was kept. Thirteen of
 ///   those are named through app-side `k…` duplicates declared above; the
-///   other twelve are the core constants exported by `compendium_core`
+///   other thirteen are the core constants exported by `compendium_core`
 ///   ([derivedRebuildRequiredKey], [purgeCorruptionRepairDoneKey],
 ///   [sectionRuleVersionKey], [inversePairNormalisationDoneKey],
 ///   [starPromenadeHandRemovalDoneKey],
@@ -146,9 +146,10 @@ const String kNormalisationDerivedIndexRepairDoneKey =
 ///   [promenadeTurnCircleWordingCanonicalRebuildDoneKey],
 ///   [compactDosidoSeesawCanonicalRebuildDoneKey],
 ///   [customFieldIndexRepairDoneKey], [customNumberIndexRepairDoneKey],
-///   [starPromenadeCenterNoteMigrationDoneKey]) named
+///   [starPromenadeCenterNoteMigrationDoneKey],
+///   [ecdTurnSingleFacingNoteMigrationDoneKey]) named
 ///   directly — the settings ratchet no longer needs a `k`-prefixed twin to
-///   see a key, so a new marker need not add one. All twenty-five are `_installState` in
+///   see a key, so a new marker need not add one. All twenty-six are `_installState` in
 ///   `settings_registry.dart`: a marker says a pass has run over *this*
 ///   database's rows, which is false on any other install.
 ///   [kUpdateRetirementNoticeKey] is installation state of the same kind: the
@@ -209,6 +210,7 @@ const Set<String> kBackupSettingsDenylist = {
   customFieldIndexRepairDoneKey,
   customNumberIndexRepairDoneKey,
   starPromenadeCenterNoteMigrationDoneKey,
+  ecdTurnSingleFacingNoteMigrationDoneKey,
   kSyncIdKey,
   kSyncDeviceIdKey,
   kSyncLastUsedFingerprintKey,

@@ -286,7 +286,9 @@ class Taxonomy {
   /// eight's `crosses` and `casts` (ECD v2) unless they name dancers on a
   /// double figure eight, an ECD destination's `destinationOf` or
   /// `destinationText` (ECD v2, #2860) unless its `placeOf` or `custom`
-  /// destination states it, a forward and back's `formationText` (v41)
+  /// destination states it, an ECD end facing's `endFacingWhom` or
+  /// `endFacingText` (ECD v2, #2861) unless its `facingDancer` or `custom`
+  /// facing states it, a forward and back's `formationText` (v41)
   /// unless a `custom` formation states words, a balance's unstated shape
   /// (v41, [_dropUnstatedBalanceParams]), a mirror figure's `center`
   /// (v41, #2829) unless it names a pair and the figure is mirrored, and a
@@ -319,6 +321,8 @@ class Taxonomy {
     if (!keepsEcdDestinationText(params)) {
       params.remove(ecdDestinationTextParam);
     }
+    if (!keepsEcdEndFacingWhom(params)) params.remove(ecdEndFacingWhomParam);
+    if (!keepsEcdEndFacingText(params)) params.remove(ecdEndFacingTextParam);
     final balance = resolve(moveId)?.id;
     if (balance == 'balance' || balance == 'ecd_balance') {
       _dropUnstatedBalanceParams(moveId, balance!, params);
@@ -370,6 +374,8 @@ class Taxonomy {
   /// The rules that read a sibling are left out on purpose: an amount kept
   /// only beside an `other` fraction, an ECD destination's `destinationOf` or
   /// `destinationText` kept only beside a `placeOf` or `custom` destination,
+  /// an ECD end facing's `endFacingWhom` or `endFacingText` kept only beside
+  /// a `facingDancer` or `custom` facing,
   /// an ECD figure eight's `crosses` and `casts` kept only on a double one, a
   /// `formationText` kept only beside a `custom` formation, a balance's shape,
   /// and a mirror figure's `center` kept only while it is mirrored. A value of
