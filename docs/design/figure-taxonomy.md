@@ -3949,8 +3949,8 @@ bumps](#dance-links-and-taxonomy-bumps)).
       a singular "lead" or "follow" there stays the verb ("Lead down the
       middle") outside the Leads/Follows role words. A singular head or
       side dancer ("Head man cross") names them all, as a bare "Man cross"
-      already does; a singular side dancer before a comma or the end of
-      the line is still siding ("Set and side lady"). Rejected: rewriting
+      already does; a singular side dancer with no movement after it is
+      still siding ("Set and side lady", "Side man and lady"). Rejected: rewriting
       them in the scrub, which would rewrite the verbs in every importer.
       A contra forward and back in `headCouples` formation now converts to
       English, as one in `sideCouples` did.

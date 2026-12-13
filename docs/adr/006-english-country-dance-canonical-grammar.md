@@ -113,9 +113,11 @@ only where a dancer goes. A singular "lead" or "follow" there is read as the
 role only through the Leads/Follows role words, as before; otherwise it stays
 the verb ("Lead down the middle"). A singular head or side dancer ("Head man
 cross", "Side lady cross") names them all, as a bare "Man cross" already
-names every first-role dancer. A singular side dancer with nothing after it
-but a comma or the end of the line is still siding ("Set and side lady",
-"Side man, turn single"), as it read before. Reading only where a dancer
+names every first-role dancer. A singular side dancer names the side
+dancers only when a movement follows it, after any dancers joined on with
+"and" ("Side man and head lady cross"); otherwise it is still siding ("Set
+and side lady", "Side man, turn single", "Side man and lady"), as it read
+before. Reading only where a dancer
 goes, the plural only, a singular naming them all and the siding exception
 are the implementer's calls: rewriting "leads" and "follows" in the scrub was
 rejected because it would rewrite the verbs, and leaving the singulars as
