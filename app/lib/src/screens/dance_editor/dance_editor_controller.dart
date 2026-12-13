@@ -1163,7 +1163,9 @@ class DanceEditorController extends ChangeNotifier {
       }
     }
 
-    // A dance opened English already counts its figures in its bars.
+    // A dance opened English already counts its figures in its bars, so a
+    // change to contra and back converts none (*agent's call*, ADR-010 §9
+    // step 5: a figure picked while it was contra keeps its contra count).
     _countsInEnglishBars = _form == DanceForm.ecd;
     // Seed the initial undo entry so the user can always undo back to the
     // loaded (or restored-draft) state.
@@ -2147,7 +2149,8 @@ class DanceEditorController extends ChangeNotifier {
     // the same Meter changes nothing (ADR-006 §9.2 point 8). Unlike a Meter
     // typed in an English dance ([onMeterChanged]), it does not rescale the
     // figures' counts as bars to keep: the other form counted them in beats.
-    // The first time this edit makes a contra dance English, the counts of
+    // The first time this edit makes a contra dance English (not one opened
+    // English, [_countsInEnglishBars]), the counts of
     // contra figures with an English twin are converted into its bars
     // instead ([_countTwinsInBars]); no later change of Type changes a count
     // ([_countsInEnglishBars]).
@@ -2177,7 +2180,8 @@ class DanceEditorController extends ChangeNotifier {
   }
 
   /// Whether the figures' counts are already in English bars: the dance was
-  /// opened English, or this edit has changed it from contra to English
+  /// opened English (an agent's call, not the maintainer's, ADR-010 §9 step
+  /// 5), or this edit has changed it from contra to English
   /// (whether or not any count needed converting). While it is, a change of
   /// Type from contra to English converts no count ([_countTwinsInBars]), so
   /// the counts are converted once. *The maintainer decided*

@@ -820,11 +820,19 @@ one pull request per step, in this order. Each step updates this section.
    redone change converted). No later change of Type in the
    same edit changes a count either way, so a dance changed back to contra
    keeps its English counts, and English again converts none
-   (`DanceEditorController._countsInEnglishBars`, true for a dance opened
-   English, and set by the first change from contra to English; kept with
-   each undo step, not persisted). The maintainer chose this over the
+   (`DanceEditorController._countsInEnglishBars`, set by the first change
+   from contra to English; kept with each undo step, not persisted). The
+   maintainer chose this over the
    agent's restore-on-change-back, which review kept finding holes in, and
    over remembering each figure's conversion.
+   *Agent's call:* a dance opened English starts with the mark set, so
+   changing it to contra and back converts none of its counts: a stated
+   count in an English dance is in its own bars already, and a borrowed
+   contra figure the upgrade would map is a twin by its last save. The cost:
+   a figure picked while such a dance was briefly contra keeps its contra
+   count (a pass through stays 2 beats in 3/4). The rejected alternative
+   started every opened dance unmarked, which would re-count, on a change to
+   contra and back, a stated count the dance already held in its bars.
    *Agent's call:* the mark is not persisted, so a dance opened again, or a
    restored autosave draft, takes it from its form: one left contra after
    its counts were converted (made English, then contra, then saved, or

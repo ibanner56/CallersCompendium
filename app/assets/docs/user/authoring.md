@@ -1366,7 +1366,8 @@ are converted only the first time you make the dance English while you edit
 it: changing it back to **Contra** leaves them in English bars, and making it
 English again converts none. **Undo** that first change and the next change to
 English converts them again. A dance that was already English when you opened
-it never converts its counts this way. The app remembers this only while you
+it converts none of its counts this way while you edit it, even a figure you
+pick while it is briefly Contra. The app remembers this only while you
 edit: if you leave a converted dance as **Contra** and open it again (or the
 app closes and you restore its draft), its next change to English converts the
 counts again, so a circle that became 12 beats in 3/4 becomes 18. Change it
