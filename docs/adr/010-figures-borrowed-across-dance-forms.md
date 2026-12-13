@@ -253,6 +253,10 @@ English dances. *Author's call* on how:
   them shadowed. Otherwise the line stays an unrecognized figure, as today.
   In free-text entry the user sees the result as they type, labelled with
   its form.
+- *Author's call* (#2967, 13 December 2026): a line that says `loop`
+  outside a bracketed aside is not read with the English grammar. English
+  reads a loop as a turn single, and contra reads one as a cast of 0 places
+  and keeps one it does not read as text.
 - *Author's call:* the importers reach this through the shared reading
   code. The maintainer's "work will follow to address changes to the
   import adapters" (§7, question 6) is separate work; reading a Caller's

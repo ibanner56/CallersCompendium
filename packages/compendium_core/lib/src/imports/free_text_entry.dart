@@ -452,6 +452,7 @@ List<Figure> parseFreeTextFigureEntry(
   // and no further fallback, since its [danceForm] is not passed.
   return readBorrowedFigures(
         danceForm,
+        line: input,
         (lender) => _parseOwnForm(
           input,
           taxonomy: lender,
@@ -1115,7 +1116,7 @@ List<Figure> _parseEcdSplit(
     // `right and left through; courtesy turn`: the clauses are rows danced
     // one after another, so the through's own courtesy turn is not a row of
     // its own either (#2966).
-    if (ecdCourtesyTurnRepeats(figures)) return null;
+    if (ecdStepsRepeat(figures)) return null;
     return figures;
   }
 
