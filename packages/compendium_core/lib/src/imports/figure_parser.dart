@@ -547,8 +547,10 @@ final RegExp _rAndLThrough = RegExp(r'\br\s*&\s*l\b(?!\s*(?:through|thru)\b)');
 /// direction, hand or shoulder (maintainer decision, #1975): `Circle L`,
 /// `pull by R`, `pass L`, `pass by L` (#2591), `Slide L`, `Slice L`, `alle R`. The set of moves is
 /// the author's reading of the maintainer's list: the shared reader has no
-/// `loop`, `cross` or `step` move, and ContraDB's zig-zag reads its own
-/// sides (`_zigZagSide`), so those words are not listed. Anywhere else a lone
+/// `cross` or `step` move, `loop` (a cast of 0 places, v41) is read only
+/// with its side spelled out, as The Caller's Box always writes it outside a
+/// circulate (whose readers take `l`/`r` themselves), and ContraDB's zig-zag
+/// reads its own sides (`_zigZagSide`), so those words are not listed. Anywhere else a lone
 /// letter stays as written, so a position note such as `(Rob R, Lar L)` is not
 /// read as directions.
 void _spellBareSides(List<String> w) {
