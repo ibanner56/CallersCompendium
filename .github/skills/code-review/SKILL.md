@@ -200,14 +200,14 @@ Documentation drift is this repo's most persistent defect class.
     silently suppresses the bump as well as the note.
   - `rubric` — any behavioural change under `packages/compendium_rubric/lib/**`
     or `bin/**`, and `server` — any under `server/lib/**` or `server/bin/**`.
-    Each is that package's only fragment trigger, the same way. A schema bump,
-    a change to the generated sync allow-list, or a change to which settings
-    keys `settings_registry.dart` makes shareable also reaches the server,
-    whose admitted fields and keys are what core calls shareable; release
-    prep records those, so such a PR owes no `server` entry for them. A core
+    Each is that package's only fragment trigger, the same way. A schema bump
+    or a change to the generated sync allow-list (which records the shareable
+    settings keys as well as the wire fields) also reaches the server, whose
+    admitted fields and keys are what core calls shareable; release prep
+    records those, so such a PR owes no `server` entry for them. A core
     change to how the server decodes or validates (the manifest codec, the
-    body-validation walk in `wire_mapping.dart`) is not covered and owes a
-    `server` entry.
+    body-validation walk in `wire_mapping.dart`, settings-key resolution in
+    `classifySettingsKey`) is not covered and owes a `server` entry.
   - **A package entry does not substitute for an app entry.** If a core, rubric
     or server change has a user-visible outcome in the app, require an entry in
     both audience objects and `user_visible: true`: the package entry records
@@ -217,10 +217,11 @@ Documentation drift is this repo's most persistent defect class.
   - None is owed by a pure refactor, a test-only change, or a docs-only
     change. Say which of those applies rather than staying silent, so the
     omission reads as considered rather than forgotten.
-  - The `Advisory reports` CI job prints a `Core changelog advisory` when
-    `packages/compendium_core/lib/**` changed and no fragment in the PR has a
-    `core` record (`tools/ci/report_missing_core_changelog.py`). It enforces
-    nothing and never fails; treat it as a prompt to check, not a verdict.
+  - The `Advisory reports` CI job prints a `Core`, `Rubric` or `Server
+    changelog advisory` when that package's source folders above changed and
+    no fragment in the PR has a record for it
+    (`tools/ci/report_missing_package_changelog.py`). It enforces nothing and
+    never fails; treat it as a prompt to check, not a verdict.
 - Within one `##` section, a category (`### Added`, `### Fixed`, …) must appear
   **once**. Appending a second `### Fixed` renders as two lists and hides the
   first. `tools/ci/check_changelog_structure.py` gates this and the ordering of

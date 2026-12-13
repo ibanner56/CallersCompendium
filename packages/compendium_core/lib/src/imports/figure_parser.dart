@@ -2050,8 +2050,10 @@ String? _takeGateDirection(List<String> w) {
 // Writing TCB's subject into `who` would reinterpret every imported TCB gate as
 // a claim about which side moves.
 //
-// The ending facing is NOT parsed and NOT derived: TCB never states one for a
-// gate, so `endFacing` stays `unspecified` for the user to fill in. (Before v22 it
+// The ending facing is NOT parsed here and NOT derived: no TCB gate line in the
+// corpus states a cardinal one, so `endFacing` stays `unspecified` for the user
+// to fill in. (A `; face up` clause after a gate would fill it:
+// `tcbWithEndFacing`.) (Before v22 it
 // was derived from a nominal `in` start orientation and was wrong after any
 // orientation-changing figure — see gate_facing.dart.)
 //

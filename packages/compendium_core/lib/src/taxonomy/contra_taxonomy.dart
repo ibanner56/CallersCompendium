@@ -785,14 +785,14 @@ final Taxonomy contraTaxonomy = Taxonomy(
         //
         // The corpus DOES also contain cardinal facings — `Ones courtesy turn;
         // face down`, `Partner courtesy turn (power turn); face out`, `Partner
-        // courtesy turn 2; face clockwise around the major set` — but every one
-        // of them uses a SEMICOLON, and `parseFigureLines`' all-or-nothing
-        // `;`-compound rule keeps such a line whole-`custom` (its `; face down`
-        // clause structures to nothing). They therefore never reach this slot.
-        // Stated explicitly because it is a live hazard: anyone who later
-        // loosens that `;` handling would start feeding `down`/`out` into a
-        // dancer domain. If a cardinal ending facing is ever genuinely needed
-        // here it needs its OWN param, not this one.
+        // courtesy turn 2; face clockwise around the major set` — every one of
+        // them after a SEMICOLON. The Caller's Box reads such a clause as the
+        // figure's note, and reads a `; face <dancer>` clause (`; face N3`)
+        // into this slot (`tcbWithEndFacing`, 2026-12-12), which takes only a
+        // dancer, so a cardinal never reaches it. Stated explicitly because it
+        // is a live hazard: a reader that put `down`/`out` here would feed a
+        // direction into a dancer domain. If a cardinal ending facing is ever
+        // genuinely needed here it needs its OWN param, not this one.
         //
         // Full dancer domain plus the sentinel (cf. `gate.who`/`gate.whom`):
         // the recognizer only ever fills what a line states, so widening the

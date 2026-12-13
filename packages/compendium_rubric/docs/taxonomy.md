@@ -2955,7 +2955,8 @@ To be defined later with worked examples.
     `swing.endFacing` or `gate.face` — the names match, the domains do not. It holds a dancer
     relationship (`nextNeighbors` / `thirdNeighbors` / `prevNeighbors`) answering *whom* you end up
     facing. Cardinal facings do appear in the corpus (`; face down`, `; face out`) but only on
-    semicolon-compound lines, which stay whole-`custom` and never reach this slot. **Advisory /
+    semicolon-compound lines, whose cardinal facing the importer keeps as a note and never puts in
+    this slot. **Advisory /
     descriptive for us** — we do not resolve it (it would need cross-h4 dancer resolution).
   - `beats` — int, default 4.
 - **preconditions:** each `who` couple must be **adjacent** (sharing a column or a row) so the

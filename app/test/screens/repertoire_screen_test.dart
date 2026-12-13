@@ -72,7 +72,11 @@ void main() {
       'Becket Reel',
       shape: FormationShape.becketCw,
       authors: ['dart'],
-      figures: [Figure(move: 'swing')],
+      // A figure borrowed from English (ADR-010): named, not shown by its ID.
+      figures: [
+        Figure(move: 'swing'),
+        Figure(move: 'ecd_siding'),
+      ],
     );
     await dance('never', 'Never Danced', figures: [Figure(move: 'swing')]);
     await dance(
@@ -279,6 +283,33 @@ void main() {
       expect(await drill(tester, 'repertoire-figure-contra-allemande'), {
         'Petronella',
       });
+    });
+
+    testWidgets('a figure borrowed from another type shows its name', (
+      tester,
+    ) async {
+      final repos = await seeded();
+      await pumpCollection(tester, repos);
+      await openRepertoire(tester);
+      final row = find.byKey(
+        const ValueKey('repertoire-figure-contra-ecd_siding'),
+      );
+      await tester.scrollUntilVisible(
+        row,
+        200,
+        scrollable: find.descendant(
+          of: find.byKey(const ValueKey('repertoire-list')),
+          matching: find.byType(Scrollable),
+        ),
+      );
+      expect(
+        find.descendant(of: row, matching: find.textContaining('siding')),
+        findsWidgets,
+      );
+      expect(
+        find.descendant(of: row, matching: find.textContaining('ecd_')),
+        findsNothing,
+      );
     });
 
     testWidgets('a figure of another type keeps that type', (tester) async {

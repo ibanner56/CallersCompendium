@@ -666,9 +666,6 @@ void main() {
           'to begin, persons two and three also act as a unit)',
       'Dolphin hey 1 & 1/3 (center two pass lone role1 R to begin) '
           '(across the set)',
-      // A second clause no reader takes keeps the whole line custom, as for
-      // any other move.
-      'Dolphin hey 1 & 3/12 (twos pass M1R to begin); form ring of four',
       // The twos passing one of themselves: which of them passes is not said.
       'Dolphin hey 1 & 1/6 (twos pass M2R to begin)',
       // Not corpus wording: a role passing one of its own role, as above.
