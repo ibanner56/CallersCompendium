@@ -14,6 +14,11 @@ import 'aggressive_beats_update_scope.dart' show kAggressiveBeatsUpdateKey;
 import 'backup_reminder.dart' show kBackupReminderCadenceKey;
 import 'confirm_before_delete_scope.dart' show kConfirmBeforeDeleteKey;
 import 'capitalize_figures_scope.dart' show kCapitalizeFiguresKey;
+import 'figure_count_format.dart'
+    show
+        kFigureCountFormatContraKey,
+        kFigureCountFormatEcdKey,
+        kFigureCountFormatSquareKey;
 import 'decimal_turns_scope.dart' show kDecimalTurnsKey;
 import 'show_custom_figures_scope.dart' show kShowCustomFiguresKey;
 import 'calendar_import_settings.dart'
@@ -233,6 +238,11 @@ final Map<String, bool Function(Object?)> _backupSettingValidators = {
     // as ordinary settings, so a backup needed no new section for them.
     kActiveDialectRefEcdKey,
     kActiveDialectRefSquareKey,
+    // How each form writes a figure's count (#2231);
+    // `figureCountFormatFromStored` rejects a token the form does not offer.
+    kFigureCountFormatContraKey,
+    kFigureCountFormatSquareKey,
+    kFigureCountFormatEcdKey,
   ])
     key: _isString,
 
