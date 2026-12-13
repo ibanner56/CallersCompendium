@@ -4,6 +4,7 @@ import '../model/figure.dart';
 import '../taxonomy/contra_taxonomy.dart';
 import '../taxonomy/mirror_figures.dart';
 import '../taxonomy/dance_vocabulary.dart' show seriesDancerWords;
+import '../taxonomy/gate_facing.dart' show gateFacings;
 import '../taxonomy/move_def.dart';
 import '../taxonomy/param_types.dart';
 import '../taxonomy/taxonomy.dart';
@@ -914,7 +915,10 @@ class _DeclinedClause {
 /// renderer and #717 re-expresses them in the reader's dialect) is combined
 /// onto the nearest preceding structured figure via [combineFigureNotes] — the
 /// figure's own recognizer note leads, so `Ladies chain to partner; face down`
-/// reads `to partner; face down` and neither half is lost.
+/// reads `to partner; face down` and neither half is lost. On the Caller's
+/// Box ([tcb]) a bare `face <x>` clause that the figure's `endFacing` holds
+/// is that param instead of a note ([tcbWithEndFacing]): `Ones swing; face
+/// up` is a swing with `endFacing: up`.
 List<Figure>? _withClauseNotes(
   List<String> clauses,
   List<Figure> parsed,
@@ -927,6 +931,7 @@ List<Figure>? _withClauseNotes(
   final scrubFn = scrub ?? scrubFigureText;
   // Notes to add, keyed by the index in `parsed` they belong to.
   final notes = <int, String>{};
+  final out = List<Figure>.of(parsed);
   for (final d in declined) {
     final text = scrubFn(clauses[d.clause]).trim();
     // The host is the last structured figure emitted BEFORE this clause. -1
@@ -934,6 +939,13 @@ List<Figure>? _withClauseNotes(
     // rule).
     final host = d.host;
     if (host < 0) return null;
+    // The Caller's Box: a bare facing the host has a param for is that
+    // param, not a note ([tcbWithEndFacing]).
+    final faced = tcb ? tcbWithEndFacing(out[host], text) : null;
+    if (faced != null) {
+      out[host] = faced;
+      continue;
+    }
     if (!_noteEligibleClause(text) &&
         !(tcb && _tcbHostTailNote(parsed[host], text))) {
       return null;
@@ -942,7 +954,6 @@ List<Figure>? _withClauseNotes(
     if (combined == null) return null; // Unreachable: `text` is non-empty.
     notes[host] = combined;
   }
-  final out = List<Figure>.of(parsed);
   for (final entry in notes.entries) {
     final figure = out[entry.key];
     out[entry.key] = figure.copyWith(
@@ -973,7 +984,9 @@ const int _maxNoteFallbackClauses = 8;
 ///   293, `face next` 229, `face down` 211, `face partner` 209, `face across`
 ///   96, …) and none names a move the taxonomy models, so no figure is being
 ///   passed over. The word boundary matters: it keeps `facing star …` — a real
-///   move with a real recognizer — out of this branch entirely.
+///   move with a real recognizer — out of this branch entirely. On the
+///   Caller's Box a swing's, gate's or courtesy turn's facing is its
+///   `endFacing` rather than a note ([tcbWithEndFacing], 2026-12-12).
 /// - **`finish proper` — 137**, and **`return to place` — 235.** Matched as
 ///   EXACT phrases, not prefixes. That is what keeps out the neighbouring
 ///   wordings the maintainer did NOT rule on (`finish improper`,
@@ -1024,6 +1037,11 @@ bool _noteEligibleClause(String scrubbed) {
 ///   is the Caller's Box importer's, and only with no count of its own: of a
 ///   counted one the maintainer said "Leave these custom".
 ///
+/// - after **any** figure, a statement of the shape the dancers form or the
+///   way they face ([isTcbFacingOrFormingStatement]): `form square`, `form
+///   diamond (role2s in center)`, `ones face down, others face up`
+///   (the maintainer, 2026-12-12: fold such a clause "into the figure note").
+///
 /// Length-bounded like [_noteEligibleClause]. Never throws.
 bool _tcbHostTailNote(Figure host, String scrubbed) {
   if (_qualifierNotesOff ||
@@ -1033,6 +1051,7 @@ bool _tcbHostTailNote(Figure host, String scrubbed) {
     return false;
   }
   if (_formFacingStarRe.hasMatch(scrubbed)) return true;
+  if (isTcbFacingOrFormingStatement(scrubbed)) return true;
   switch (host.move) {
     case 'contra_corners':
       return true;
@@ -1048,6 +1067,164 @@ bool _tcbHostTailNote(Figure host, String scrubbed) {
   }
   return false;
 }
+
+/// Whether [scrubbed] (a scrubbed clause or line) only says what shape the
+/// dancers form or which way they face, so that it is a note on the figure
+/// before it (the maintainer, 2026-12-12, of the survey's T5 lines: "fold the
+/// rest into the figure note"):
+///
+/// - `form <shape> …`: a square, diamond, ring, column, line or lines,
+///   two-faced line, or a wave of some number of dancers, with whatever
+///   follows (`form diamond with N2`, `form lines at sides (ones in center)`).
+///   A wave of four is not one: it is the figure form short waves (the
+///   maintainer, 2026-12-12), which `form wave of four` reads as on a clause
+///   of its own, so a wave-of-four clause that does not read stays text
+///   rather than becoming a note *(agent's call: the alternative, a note,
+///   would hide a figure the maintainer named)*;
+/// - `face …`, `all face …`, `individually, face …`;
+/// - one or more `<dancers> face …` separated by commas (`ones face down,
+///   others face up`, `role1s face down, role2s face up`). A clause with
+///   `and` in it is not one (`twos face each other and fall back` is a move).
+///
+/// Length-bounded like [_noteEligibleClause]. Never throws.
+bool isTcbFacingOrFormingStatement(String scrubbed) {
+  final text = scrubbed.trim();
+  if (text.isEmpty || text.length > kMaxClauseNote) return false;
+  if (_formShapeRe.hasMatch(text)) return !_formWaveOfFourRe.hasMatch(text);
+  if (_andWordRe.hasMatch(text)) return false;
+  return _facingStatementRe.hasMatch(text);
+}
+
+/// [text], a line or one side of a meanwhile or a part of a `while`
+/// modifier, read the way the Caller's Box importer reads a `;` line
+/// ([parseFigureLines]), when every clause after the first is a facing or a
+/// shape ([isTcbFacingOrFormingStatement]) or a clause that is a note after
+/// any figure ([_noteEligibleClause]: `finish proper`, `return to place`)
+/// *(agent's call: `Ones swing; finish proper; face partner` is one line)*,
+/// and that reading is ONE
+/// structured, ordinary figure: `Twos swing; face up` is the twos' swing
+/// with `endFacing: up`, and `Partner swing; form square` the swing with the
+/// clause as its note (the maintainer, 2026-12-12, of the survey's T5
+/// lines). Null for anything else: a line whose `;` the Caller's Box reads
+/// some other way (`role2s walk forward; form long wave in center`, a walk
+/// into a wave) is left to that reading, and one that reads as two figures
+/// to the reader that splits it.
+///
+/// - [parseMeanwhileSide] tries it on a side the Caller's Box front end left
+///   custom, so `Ones go up outside || Twos swing; face up` reads as a
+///   meanwhile of two figures. A side holds one figure, so a side that would
+///   read as two stays text *(agent's call: the alternative, splitting a
+///   side, is a shape the container cannot hold)*;
+/// - Re-check (`reparseImportGapFigures`) tries it first on every stored
+///   custom line and side, because its single-line reader never splits at
+///   `;`, so that a line stored before this reads as an import now reads it
+///   *(agent's call)*. Re-check passes [firstClauseReads], so the move must
+///   read on its own as typed entry reads it (`demoteNoteTails`): `Partner
+///   swing (and back); face up` stays custom there as it does when typed.
+Figure? lineWithTrailingFacings(
+  String text, {
+  int beats = 0,
+  bool progression = false,
+  required Taxonomy? taxonomy,
+  String Function(String)? scrub,
+  bool Function(String firstClause)? firstClauseReads,
+}) {
+  if (!hasTopLevelSeparator(text, ';')) return null;
+  final scrubFn = scrub ?? scrubFigureText;
+  final clauses = _splitTopLevel(text, ';');
+  if (clauses.length < 2 || clauses.length > _maxNoteFallbackClauses) {
+    return null;
+  }
+  if (firstClauseReads != null && !firstClauseReads(clauses.first)) {
+    return null;
+  }
+  for (final clause in clauses.skip(1)) {
+    final scrubbed = scrubFn(clause).trim();
+    if (!isTcbFacingOrFormingStatement(scrubbed) &&
+        !_noteEligibleClause(scrubbed)) {
+      return null;
+    }
+  }
+  final read = parseFigureLines(
+    text,
+    beats: beats,
+    progression: progression,
+    taxonomy: taxonomy,
+    scrub: scrub,
+    frontEnd: tcbFigureFrontEnd,
+  );
+  if (read.length != 1) return null;
+  final figure = read.single;
+  return figure.isCustom || figure.isContainer ? null : figure;
+}
+
+final RegExp _andWordRe = RegExp(r'\band\b', caseSensitive: false);
+
+final RegExp _formShapeRe = RegExp(
+  r'^form\s+(?:a\s+)?(?:square|diamond|ring|column|lines?\b|two-faced\s+lines?|waves?\s+of\s)',
+  caseSensitive: false,
+);
+
+/// `form wave of four`, not `form wave of four+` (a wave joined to others).
+final RegExp _formWaveOfFourRe = RegExp(
+  r'^form\s+(?:a\s+)?waves?\s+of\s+four(?![+\w])',
+  caseSensitive: false,
+);
+
+/// Who a facing names: a numbered role, a role, a couple, a relationship,
+/// `others`, or everyone.
+const String _facer =
+    r'(?:role[12]\s+(?:one|two|three|four)|role[12]s|ones|twos|threes|fours|partners?|neighbors?|others|all|everyone|individually,?)';
+
+final RegExp _facingStatementRe = RegExp(
+  '^(?:$_facer\\s+)?face\\s+[^,;]+(?:,\\s*$_facer\\s+face\\s+[^,;]+)*\$',
+  caseSensitive: false,
+);
+
+/// [host] with [scrubbed], a bare `face <x>` clause or line, as its
+/// `endFacing`, when [host]'s move has that param and `<x>` is a value it
+/// holds; otherwise `null`, and the words stay a note. The maintainer
+/// (2026-12-12): where the figure "already carr[ies] an endFacing … fold the
+/// facing into those as a parameterized value".
+///
+/// - a **swing** or a **gate**: `up`, `down`, `out`, `in` and `along`, and
+///   `across`, which is `in`: the maintainer (2026-12-12), "face across is a
+///   swing with endfacing=in". `face in` and a gate's `across` follow the
+///   same reading *(agent's call)*;
+/// - a **courtesy turn**: a dancer, its param's domain (`face N2` →
+///   `nextNeighbors`, `face partner` → `partners`). A cardinal facing stays a
+///   note there: that param is a dancer, never a direction.
+///
+/// A [host] that already states an `endFacing` keeps it, and the clause stays
+/// a note. Never throws.
+Figure? tcbWithEndFacing(Figure host, String scrubbed) {
+  if (host.isCustom || host.isContainer) return null;
+  final m = _bareFacingRe.firstMatch(scrubbed.trim());
+  if (m == null) return null;
+  final words = m[1]!.trim().toLowerCase();
+  final String? value;
+  switch (host.move) {
+    case 'swing':
+    case 'gate':
+      // The maintainer (2026-12-12): `face across` is `endFacing: in`.
+      value = words == 'across'
+          ? 'in'
+          : (gateFacings.contains(words) ? words : null);
+    case 'courtesy_turn':
+      value = tcbPassPeople[words] ?? resolveDancerSetPhrase(words);
+    default:
+      value = null;
+  }
+  if (value == null) return null;
+  final stated = host.params['endFacing'];
+  if (stated != null && stated != ParamVocab.unspecified) return null;
+  return host.copyWith(params: {...host.params, 'endFacing': value});
+}
+
+final RegExp _bareFacingRe = RegExp(
+  r'^face\s+([a-z0-9]+(?:\s+[a-z0-9]+)?)$',
+  caseSensitive: false,
+);
 
 final RegExp _finishBackToBackRe = RegExp(
   r'^finish\s+back-to-back\b',

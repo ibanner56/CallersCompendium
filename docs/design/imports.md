@@ -1406,8 +1406,9 @@ merge is lossless:
   would silently reinterpret every imported TCB gate. (Same class of bug as the
   `mad_robin` `who`/`whom` split.)
 - **Nobody guesses the ending facing.** ContraDB states it literally
-  (`figure.js:841` emits the words "to face"); TCB never states one for a gate,
-  so `face` stays `unspecified` for the user to fill in. It is no longer derived
+  (`figure.js:841` emits the words "to face"); no TCB gate in the corpus states
+  a cardinal one, so `face` stays `unspecified` for the user to fill in (a
+  `; face up` clause would fill it; see *Caller's Box facing and shape lines*). It is no longer derived
   from rotation geometry — that derivation assumed a nominal across-the-set
   start and was wrong after any orientation-changing figure (see
   `docs/design/figure-taxonomy.md`).
@@ -1736,9 +1737,81 @@ Circle right 3/4`) and `Right and left through in a triangle (pull right by
 current corner; courtesy turn next)` stay custom there; the other 27 read as
 the import does (`Ones swing // Neighbor swing (ones' choice)`). Re-check
 (`reparseImportGapFigures`, through `parseFigureLineFanOut`) reads one stored
-line and never splits it at a `;`, so it reads the either-or, `Modified`,
-prefix, `balance while` and grand right and left lines as typed entry does,
-and leaves a stored custom with any other `;` tail as it is.
+line and does not split it at a `;` itself, so it reads the either-or,
+`Modified`, prefix, `balance while` and grand right and left lines as typed
+entry does, and leaves a stored custom with any other `;` tail as it is,
+apart from the facing and shape tails below.
+
+### Caller's Box facing and shape lines (survey family T5)
+
+Family T5 of the Caller's Box custom-figure survey: a clause, or a 0-count
+line of its own, that only says which way dancers face or what shape they
+form, after a figure that reads (`C1 corner swing; form square`, `Partner
+swing; ones face down, others face up`, `(0) Face neighbor`). The
+maintainer's ruling (2026-12-12): where the figure "already carr[ies] an
+endFacing … fold the facing into those as a parameterized value, then fold
+the rest into the figure note"; `form wave of four` "is an existing figure,
+form short waves. The others can be notes".
+
+- **What counts** (`isTcbFacingOrFormingStatement` in
+  `callersbox_figure_dialect.dart`): `form` and a square, diamond, ring,
+  column, line or lines, two-faced line, or a wave of some number, with
+  whatever follows; `face …`, `all face …`, `individually, face …`; and one
+  or more `<dancers> face …` joined by commas. A `<dancers> face …` clause
+  with `and` in it is a move (`twos face each other and fall back`), and
+  keeps its line custom *(agent's call)*; a `form …` clause is a shape
+  whatever follows it (the corpus has four with `and`, all shapes), and a
+  bare `face …` clause was already a note after any figure. `Form wave of four` is not one: it already reads as
+  `form_short_waves` when it is a clause of its own, and a wave-of-four
+  clause that does not read (`… with couple from another square`, `…
+  without hands (NR,ML)`) keeps its line custom rather than hiding the
+  figure in a note *(agent's call)*.
+- **The param.** A bare `face <x>` after a swing or a gate is its
+  `endFacing` when `<x>` is `up`, `down`, `out`, `in` or `along`, or
+  `across`, which is `in` (the maintainer, 2026-12-12: "face across is a
+  swing with endfacing=in"; `face in` and a gate's `across` the same, the
+  agent's call). The display does not show a swing's `in`, its default.
+  After a
+  courtesy turn, a dancer (`face N3`) is its `endFacing`; a cardinal stays a
+  note, since that param is a dancer. A figure that already states its
+  facing keeps it, and the clause is a note (`tcbWithEndFacing`). This
+  applies to every Caller's Box `; face …` clause, not only the T5 lines,
+  so a swing that used to carry `face up` or the like as a note now carries
+  it as the param; Re-check reads only custom figures, so it leaves a swing
+  stored that way as it is.
+- **Everything else is a note** on the figure before it, after any move
+  (`_tcbHostTailNote`), as batch D's trailing clauses are, and held out of
+  any fold that would move it, as they are.
+- **A 0-count line of its own** becomes the note (or the param) of the
+  structured, non-container figure before it in its phrase, under the rules
+  for a 0-count `Form facing star` line above. A facing line with its own
+  count stays custom: after a hall walk it is #2911 (a facing ender, needs a
+  taxonomy MINOR).
+- **A side of a meanwhile** (`Ones go up outside || Twos swing; face up`)
+  reads the same way when every clause after the first is a facing, a shape
+  or a clause on the note allowlist (`finish proper`), and the side reads as
+  one figure (`lineWithTrailingFacings`); a side that would be two figures
+  (`Men orbit clockwise 1/4; form wave of four`) stays custom, since a side
+  holds one figure *(agent's calls)*.
+- **Parity.** Typed entry and CSV import read these lines through
+  `parseFigureLines`, as the import does. Re-check's single-line reader does
+  not split at `;`, so Re-check tries `lineWithTrailingFacings` first on
+  every stored custom line and side *(agent's call)*, requiring the move
+  before the clauses to read on its own as typed entry reads it: `Partner
+  swing (and back); face up` stays custom there, as it does when typed.
+- **Not built.** A 0-count facing after a figure made by a two-line fold (a
+  balance and the swing it folded into) stays custom, as for the facing
+  star (one corpus case, inside a meanwhile). `; face up; face down` keeps
+  the first as the param and the second as a note *(agent's calls)*.
+
+Measured on the full-permission corpus against `main` at 3d0bdf572: 729
+dances change, custom figures fall from 11,111 to 10,775, and no dance's
+total beats change. Of the 213 lines the survey found foldable, 204 read;
+the other nine are the wave-of-four lines above and the `and` line. 36
+structured figures in the dances that change fold into the move that now
+reads after them, as they already do when that move reads: a balance into
+a swing (`prefix: balance`) or a petronella (`balance: true`), a shoulder
+round into a meltdown swing.
 
 ### 4. Generic JSON (6.6)
 - Our own canonical archive format (figures, programs, custom fields, provenance,
@@ -3346,9 +3419,11 @@ has to be judged in its own context.
   (`courtesy turn 3/4`, `… 2` — 6 lines; the move has no `turn` param);
   `without hands`; and every unmappable dancer (`phantom partner`,
   `P1/P2/P4 partner`, `next corner`, `opposite neighbor`, `bottom couple`,
-  `fives`). A `;` compound (`Ones courtesy turn; face down`) stays whole-custom
-  under the existing all-or-nothing rule, which is also what keeps a **cardinal**
-  ending facing out of the dancer-valued `endFacing` slot.
+  `fives`). A `;` compound's cardinal facing (`Ones courtesy turn; face
+  down`) is the figure's note, and its facing toward a dancer (`Partner
+  courtesy turn (in center); face N3`) the `endFacing` (see *Caller's Box
+  facing and shape lines* below), so a **cardinal** ending facing stays out
+  of the dancer-valued slot.
   *Secondary effect:* 13 dances' **compound parents** (`Modified ladies chain
   to partner:`, `Wheel chain to neighbor:`) now decompose, because their
   all-or-nothing child list was previously blocked by the unstructurable

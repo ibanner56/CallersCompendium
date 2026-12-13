@@ -73,8 +73,8 @@ searchKeywords: [allemande, almond]
   `formHasSequenceSpan`). The containers and `custom`
   stay shared and unprefixed.
 - **Traditional squares have their own taxonomy** (`squareTaxonomy`,
-  `square_taxonomy.dart`): ADR-007 §7.1's traditional core, stored under
-  `sq_` IDs whose stems follow their contra namesakes. Its `who` is a single
+  `square_taxonomy.dart`): ADR-007 §7.1's traditional core, and from v2
+  §7.2's sweep a quarter, stored under `sq_` IDs whose stems follow their contra namesakes. Its `who` is a single
   `dancerSet` token from ADR-007 §6.2's selectors (`squareSelectors`), and
   every `who`, `whom`, hand and amount a source can leave out defaults to
   `unspecified`; the editor's starting values are `entryDefault`s (everyone,
@@ -665,13 +665,14 @@ choosers, defaults, `goodBeats`, aliases) is archived in the session files as
     is `, face N<n>`, which `tcbPassPeople` maps to
     `prevNeighbors`/`nextNeighbors`/`thirdNeighbors`.
     The corpus **does** also contain cardinal facings (`Ones courtesy turn; face
-    down`, `Partner courtesy turn (power turn); face out`), but every one of
-    them uses a **semicolon**, and the all-or-nothing `;`-compound rule keeps
-    such a line whole-`custom` because its `; face down` clause structures to
-    nothing. They therefore never reach the slot. This is worth stating
-    explicitly rather than leaving implicit: anyone who later loosens that `;`
-    handling would start feeding `down`/`out` into a dancer domain. A cardinal
-    ending facing, if ever needed here, needs its **own** param.
+    down`, `Partner courtesy turn (power turn); face out`), every one of them
+    after a **semicolon**. The Caller's Box reads such a clause as the
+    figure's note, and reads a `; face <dancer>` clause (`; face N3`) into
+    this slot (`tcbWithEndFacing`, 2026-12-12), which takes only a dancer, so
+    a cardinal never reaches it. This is worth stating explicitly rather than
+    leaving implicit: a reader that put `down`/`out` here would feed a
+    direction into a dancer domain. A cardinal ending facing, if ever needed
+    here, needs its **own** param.
   - **`direction` deliberately has NO `unspecified` sentinel** — but only because
     the move has no semantic need for one, *not* because a sentinel would be
     unsafe on a typed kind. It once was: `ParamKind.spinDirection` used to render
@@ -2053,8 +2054,10 @@ If the amended change needs that pass to re-run, it needs a marker of its own.
       back with the pin. The built-in long lines column follows forward and
       back's, where it stood as a move, and is labelled by a dialect's name for
       long lines, never for forward and back.
-    - Migration: none, and no rebuild: no stored figure's canonical text
-      changes, since nothing could store a `forward_and_back` before v39.
+    - Migration: none: no stored figure's canonical text changes. A v38
+      device could hold a `forward_and_back` only from a v39 peer or archive,
+      indexed as the raw id; the v39 canonical rebuild
+      (`taxonomyV39CanonicalRebuildDoneKey`) re-indexes it on update.
       **Older devices (v38).** A `forward_and_back` figure is an unknown move
       there and displays as its raw id, as every added move does. No long lines
       stores `formation`: `Taxonomy.withoutListedAliasPins` drops the alias's pin
@@ -2113,10 +2116,11 @@ If the amended change needs that pass to re-run, it needs a marker of its own.
       the search keyword `trade wave`) as a move's name, so a typed line whose
       note would start with it (`neighbors balance, trade the wave`) stays
       custom rather than a figure with that note.
-    - Migration: none, and no rebuild: nothing could store a `trade_the_wave`
-      before v39, and no stored figure is converted. Uses of a figure of your
-      own with this name become the move only through the existing switch
-      (#1023), which the user starts. **Older devices (v38).** A
+    - Migration: none, and no stored figure is converted. A v38 device could
+      hold a `trade_the_wave` only from a v39 peer or archive, indexed as the
+      raw id; the v39 canonical rebuild re-indexes it on update. Uses of a
+      figure of your own with this name become the move only through the
+      existing switch (#1023), which the user starts. **Older devices (v38).** A
       `trade_the_wave` figure is an unknown move there and displays as its raw
       id, as every added move does.
   - v39 also adds `starburst`: a zig zag's path danced without hands, the
@@ -2159,8 +2163,9 @@ If the amended change needs that pass to re-run, it needs a marker of its own.
       name.
     - ContraDB has no such figure, so its advanced filter refuses a
       `starburst` leaf.
-    - Migration: none, and no rebuild: no stored figure can reference a move
-      that did not exist. A v38 build displays a `starburst` by its raw id, as
+    - Migration: none. A v38 device could hold a `starburst` only from a v39
+      peer or archive; the v39 canonical rebuild re-indexes it on update. A
+      v38 build displays a `starburst` by its raw id, as
       it does every added move. A figure of your own named starburst now
       shares a shipped figure's name, which the app reports as it does any
       such collision (#1023). A switch must map every parameter, onto one of
@@ -2205,7 +2210,8 @@ If the amended change needs that pass to re-run, it needs a marker of its own.
       them reads as the figure when the user re-checks unrecognized figures.
       The per-role annotation synthesis is unchanged: `(M1 past M3, W1 past
       W2)` still declines.
-    - Migration: none, and no rebuild: nothing could store them before.
+    - Migration: none. A v38 device could hold one only from a newer peer or
+      archive; the v39 canonical rebuild re-indexes it on update.
       **Older devices (v38).** A v38 build displays one humanized (`threes
       role1`), and its figure editor replaces a value it does not know with
       the param's default when the figure is opened (for a param whose
@@ -2245,8 +2251,9 @@ If the amended change needs that pass to re-run, it needs a marker of its own.
       line for it, from a beta tester's Caller's Companion library (`Hey for
       3 along set (N1 pass R, N2 L-sh, …)`), which states a direction and a
       four-pass list the move has no slots for; it stays custom text.
-    - Migration: none, and no rebuild: no stored figure can reference a move
-      that did not exist. A v38 build displays a `hey_for_three` by its raw
+    - Migration: none. A v38 device could hold a `hey_for_three` only from a
+      v39 peer or archive; the v39 canonical rebuild re-indexes it on update.
+      A v38 build displays a `hey_for_three` by its raw
       id, as it does every added move. A figure of your own named hey for
       three now shares a shipped figure's name, which the app reports as it
       does any such collision (#1023), offering to switch its uses to the
@@ -2291,8 +2298,9 @@ If the amended change needs that pass to re-run, it needs a marker of its own.
       `circle left` or the display of an unstated circle, still reads as
       `places` omitted, so it comes back with the default. Free-text entry of
       an unstated circle's display line therefore gains a count.
-    - Migration: none, and no rebuild: no stored figure could hold the
-      sentinel before, and every canonical text is unchanged. **Older devices
+    - Migration: none, and every canonical text a v38 device wrote is
+      unchanged. A v38 device could hold the sentinel only from a v39 peer or
+      archive; the v39 canonical rebuild re-indexes it on update. **Older devices
       (v38).** A v38 build has no sentinel in these specs, so it renders such a
       figure as `circle left unspecified` (`star left unspecified`, `star left
       - wrist grip - unspecified`). Its places field shows the default without
@@ -3626,6 +3634,27 @@ bumps](#dance-links-and-taxonomy-bumps)).
     either, so the rebuild a release runs writes the amended text. **Older devices.** A build without
     this taxonomy shows an `sq_` figure as an unknown move and keeps it as it
     is (ADR-007 §5.1).
+- v2: `sq_sweep_a_quarter`, the first of ADR-007 §7.2's borrowed club calls,
+    added at the maintainer's request of 12 December 2026 ahead of the rest of
+    §7.2 (ADR-007 §12.5). Its params are §7.2's, `who` alone, and `beats`:
+    the dancers keep turning a quarter more the way the call before turned
+    them, so it takes no direction. CALLERLAB counts 2 beats for two couples
+    and 4 for four: `paramBeats` gives 2 for a `who` that names two couples
+    (`heads`, `sides`, `headPosition`, `sidePosition`, `centerFour`,
+    `outsideFour`), and any other `who`, or none, keeps the flat 4, the four
+    couples a new line's `everyone` names. `goodBeats` is `[2, 4]`. (The
+    authoring session's calls, after review: a count derived from every
+    `who` was rejected because a selector such as `facing` does not say how
+    many couples it names.) `squareCallPrograms` labels it Mainstream. It has
+    no search keywords: CALLERLAB's own spelling is the display name.
+    Migration: no stored figure is converted, and no rebuild runs. A v1
+    device can still hold one, synced from a v2 peer or read from an archive
+    or dance link, and it indexes that figure's canonical and search text as
+    the raw id; after the device updates, that dance keeps the stale text
+    until it is next saved, because nothing rebuilds from a taxonomy version
+    (see `squareTaxonomyCanonicalRebuildDoneKey`). This is a known gap, not
+    closed here. **Older devices (v1).** A `sq_sweep_a_quarter` figure is an
+    unknown move there and displays as its raw id, as every added move does.
 
 ## Dance links and taxonomy bumps
 

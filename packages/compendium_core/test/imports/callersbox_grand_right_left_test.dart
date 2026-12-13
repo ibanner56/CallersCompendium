@@ -385,6 +385,21 @@ void main() {
         },
         'L;R to P; R; form two-faced line',
       ),
+      // Custom until the maintainer's ruling on the survey's T5 lines
+      // (2026-12-12): a clause that only says what shape the dancers form is
+      // a note on the figure before it.
+      'dance 19327': (
+        'Weave the line with partner (L;R to N2; R); form two-faced line '
+            'with N2',
+        6,
+        {
+          'who': 'partners',
+          'slide': 'left',
+          'places': null,
+          'destination': null,
+        },
+        'L;R to N2; R; form two-faced line with N2',
+      ),
     };
     read.forEach((label, c) {
       test(label, () {
@@ -399,11 +414,6 @@ void main() {
     });
 
     final custom = <String, (String, int)>{
-      'dance 19327': (
-        'Weave the line with partner (L;R to N2; R); form two-faced line '
-            'with N2',
-        6,
-      ),
       'dance 13800': (
         'Weave the line with partner (R;L to N2); merge into wave of four '
             'positions (N2R,ML)',
