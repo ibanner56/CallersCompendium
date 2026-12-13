@@ -1703,8 +1703,18 @@ _Match? _balance(List<String> w) {
   // subject, and, with no subject or `everyone`, the bare shape the
   // Caller's Box writes (`Balance diamond`), which is the whole set's.
   final shape = _takeBalanceShape(w, whole: who2 == null || who2 == 'everyone');
+  // A subset's bare shape (`Partner balance diamond`) is no formation the
+  // taxonomy can hold, so it becomes the note, but only where the line
+  // would not read otherwise (the maintainer's ruling on #2809's
+  // follow-ups, 2026-12-12).
+  final subsetShape = shape == null && who2 != null && who2 != 'everyone'
+      ? _takeSubsetBalanceShape(w)
+      : null;
   _dropFiller(w);
   if (w.isNotEmpty) return null;
+  if (subsetShape != null) {
+    return _Match('balance', {'who': who2, 'hand': ?stated}, subsetShape);
+  }
   if (shape != null) {
     return _Match('balance', {
       'who': who2 ?? 'everyone',
@@ -1742,6 +1752,9 @@ _Match? _balance(List<String> w) {
     if (_consumeLeadingWords(w, phrase)) return (formation: token, text: null);
   }
   if (!whole) return null;
+  // `Balance the star` as well as `Balance star` (#2809's follow-ups).
+  final the = w.isNotEmpty && w.first == 'the';
+  if (the) w.removeAt(0);
   for (final MapEntry(key: phrase, value: token)
       in _balanceShapeWords.entries) {
     if (_consumeLeadingWords(w, phrase)) return (formation: token, text: null);
@@ -1751,7 +1764,52 @@ _Match? _balance(List<String> w) {
       return (formation: 'custom', text: phrase);
     }
   }
+  if (the) w.insert(0, 'the');
   return null;
+}
+
+/// A subset's bare shape at the head of [w], taken from it and returned in
+/// the line's words (`diamond`, `long lines`), or null with [w] untouched:
+/// a named shape's words, a ring, or a custom shape the corpus writes. Not
+/// a wave of two, which is left to what read it before: The Caller's Box's
+/// row 56 reader (`Men balance wave of two (L;R)`), or custom.
+String? _takeSubsetBalanceShape(List<String> w) {
+  for (final phrase in balanceSubsetShapes) {
+    if (_consumeLeadingWords(w, phrase)) return phrase;
+  }
+  return null;
+}
+
+/// The shapes a subset's balance may name (`Partner balance diamond`), kept
+/// as the figure's note: longest first, so `ring of three` is taken whole
+/// rather than as `ring`, which would leave `of three` and the line unread.
+final List<String> balanceSubsetShapes = List.unmodifiable(
+  <String>[
+    ..._balanceShapeWords.keys,
+    ..._balanceCustomShapes,
+    'big ring',
+    'ring',
+  ]..sort((a, b) => b.length.compareTo(a.length)),
+);
+
+/// Whether [note] starts with a shape a subset's balance named
+/// ([balanceSubsetShapes]), alone or before the `; `-joined annotations.
+bool isBalanceSubsetShapeNote(String? note) =>
+    note != null &&
+    balanceSubsetShapes.any((p) => note == p || note.startsWith('$p; '));
+
+/// Whether [figure] is a subset's balance whose shape is its note, as the
+/// grammar reads `Partner balance diamond`: a stated subject other than
+/// everyone, and a shape at the head of the note. A balance whose subject
+/// was assumed or is the whole set (`Balance (ring)`) is not one, so its
+/// bracketed note folds as it did before #2809's follow-ups *(agent's call:
+/// the note's text alone cannot tell a bracket from the shape)*.
+bool isSubsetShapeBalance(Figure figure) {
+  if (figure.move != 'balance' || figure.assumedSubject) return false;
+  final who = figure.params['who'];
+  return who is String &&
+      who != 'everyone' &&
+      isBalanceSubsetShapeNote(figure.note);
 }
 
 /// [phrase]'s words at the head of [w], consumed. False, [w] untouched,
@@ -1793,6 +1851,11 @@ const Map<String, String> _balanceShapeWords = {
 /// Not a wave of two: The Caller's Box's code on one names the pair that
 /// balances (`Balance wave of two (PR)`), not the whole set, so it stays as
 /// it was *(agent's call, from row 56's guard)*.
+///
+/// A ring of three (#2809's follow-ups) is one of them, so `Balance ring of
+/// three` is a balance in that shape and never folds into the petronella
+/// after it, which would lose the ring's size: the maintainer asked for the
+/// balance, then the petronella without one.
 const List<String> _balanceCustomShapes = [
   'wave of three',
   'wave of five',
@@ -1805,6 +1868,7 @@ const List<String> _balanceCustomShapes = [
   'line of four',
   'lines of three',
   'lines of four',
+  'ring of three',
   'alone',
 ];
 

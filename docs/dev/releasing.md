@@ -295,12 +295,12 @@ and produces no Android artifact.
      a bare beta tag like `v0.2.0-beta` reads `## [0.2.0]`.
    - Do not add a build-number line: the tag deterministically supplies store
      build codes, and `app/pubspec.yaml` has no version suffix.
-   - **Include a Data / Migrations section whenever `kCompendiumSchemaVersion`
-     or `contraTaxonomyVersion` has moved, or a new one-time repair marker
-     (a `'__…_done__'` settings key in
+   - **Include a Data / Migrations section whenever `kCompendiumSchemaVersion`,
+     `contraTaxonomyVersion` or `danceLinkVersion` has moved, or a new
+     one-time repair marker (a `'__…_done__'` settings key in
      `packages/compendium_core/lib/src/storage/database.dart`) has appeared,**
      since that section was last written.
-     Read both from source at tag time — they move while a release is being
+     Read all three from source at tag time — they move while a release is being
      prepared, so a value quoted from an earlier status report may already be
      stale. State old → new and what the migration does: these notes are where a
      user learns what is about to happen to their data.
@@ -313,12 +313,16 @@ and produces no Android artifact.
        | grep -o 'kCompendiumSchemaVersion = [0-9]*'
      git show <previous-tag>:packages/compendium_core/lib/src/taxonomy/contra_taxonomy.dart \
        | grep -o 'contraTaxonomyVersion = [0-9]*'
+     git show <previous-tag>:app/lib/src/export/dance_code.dart \
+       | grep -o 'danceLinkVersion = [0-9]*'
      ```
 
      A release that spans several bumps covers all of them in one range. The
-     gate checks both constants and requires a range for each that has moved,
-     so write `schema … 20 → 25` and `taxonomy … 23 → 27` as separate,
-     explicitly labelled ranges.
+     gate checks all three constants and requires a range for each that has
+     moved, so write `schema … 20 → 25`, `taxonomy … 23 → 27` and
+     `dance links … 2 → 3` as separate, explicitly labelled ranges. A dance
+     link range should also say that earlier versions of the app cannot open
+     the new links; the gate does not check that sentence.
 
      The taxonomy **constant** migrates nothing — nothing reads
      `contraTaxonomyVersion` at runtime — but the change it records usually
@@ -431,8 +435,9 @@ and produces no Android artifact.
    that value. Legacy tags before v0.4.0 without an annotation remain
    recoverable, with the tag as their title.
 5. Watch the run under **Actions → Release**. It resolves + validates metadata
-   (pending fragments or a direct compatibility-queue edit fail here, fast; schema changes also require a
-   current Data / Migrations range), gates on the reusable checks, then **waits
+   (pending fragments or a direct compatibility-queue edit fail here, fast; schema,
+   contra taxonomy and dance link version changes also require a current
+   Data / Migrations range), gates on the reusable checks, then **waits
    for the `release-signing` environment approval** (every `build` leg is in
    that environment, so nothing is built until a maintainer approves), builds +
    packages on all three OSes, creates the **draft** release (`publish_draft`), then
@@ -593,10 +598,11 @@ The draft release body is produced by `tools/release/gen_release_notes.py`
   The compiler establishes a beta's shared `## [X.Y.Z]` section from pending
   fragments; later pending fragments add beta-to-stable fixes to that section.
 - On every tag, no pending fragments may remain and `## [Unreleased]` must
-  remain an empty compatibility anchor. When
-  `kCompendiumSchemaVersion` changed since the previous release, the selected
-  versioned section must also have a **Data / Migrations** schema range ending
-  at the current version. These checks run before the build matrix.
+  remain an empty compatibility anchor. For each of `kCompendiumSchemaVersion`,
+  `contraTaxonomyVersion` and `danceLinkVersion` that changed since the
+  previous release, the selected versioned section must also have a
+  **Data / Migrations** range for it (schema, taxonomy, dance link) ending at
+  the current version. These checks run before the build matrix.
 
 The stable guard runs the tool in `--check` mode from the `meta` job; an
 ordinary build-only `workflow_dispatch` dry run is exempt (it never publishes).

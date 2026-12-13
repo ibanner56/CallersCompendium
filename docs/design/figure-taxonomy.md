@@ -6,17 +6,18 @@ community usage (aligned with The Caller's Box, e.g. "shoulder round" not
 "gypsy"/"gyre"). Canonical IDs are permanent; display names go through dialect.*
 
 <!-- section-index -->
-> **Section index.** This document is ~191 KB — read the section you
+> **Section index.** This document is ~255 KB — read the section you
 > need rather than the whole file. Line counts indicate size, not position;
 > follow the anchor. Keep this index current when you add or retitle a
 > section.
 
-- [Structure](#structure) — 101 lines
+- [Structure](#structure) — 115 lines
 - [Parameter types](#parameter-types) — 28 lines
-- [Move list v1 (~47)](#move-list-v1-47) — 37 lines
-- [Implementation status (v0.1 engine, roadmap 2.4)](#implementation-status-v01-engine-roadmap-24) — 673 lines
+- [Move list v1 (~47)](#move-list-v1-47) — 38 lines
+- [Implementation status (v0.1 engine, roadmap 2.4)](#implementation-status-v01-engine-roadmap-24) — 683 lines
 - [Validation & rendering](#validation--rendering) — 88 lines
-- [Taxonomy version history](#taxonomy-version-history) — 1897 lines
+- [Taxonomy version history](#taxonomy-version-history) — 2626 lines
+- [Dance links and taxonomy bumps](#dance-links-and-taxonomy-bumps) — 69 lines
 - [Open questions (to resolve during implementation, with user input)](#open-questions-to-resolve-during-implementation-with-user-input) — 10 lines
 <!-- /section-index -->
 
@@ -3242,8 +3243,10 @@ If the amended change needs that pass to re-run, it needs a marker of its own.
     (`_balanceCustomShapeAnnotation`). A balance in a shape never folds into
     the next figure (`balanceStatesShape`). `Balance ring` still reads as
     `balance_the_ring`, and ContraDB and Caller's Companion readings keep the
-    id. A subject with a bare shape (`Partner balance wave of two`) and a
-    prefixed group (`[Groups of four] balance ring`) are not read.
+    id. A subject with a bare shape (`Partner balance diamond`) reads as that
+    subject's balance with the shape as its note, and a prefixed group
+    (`[Groups of four] balance ring`) as the ring with the group as its note
+    (#2809's follow-ups, `imports.md`).
   - Migration: none, and no rebuild. **Older devices (v40)** know no
     `formation` on a balance: their `validateFigure` rejects one as
     `unknown_param`, as for every added param, so only a balance that states
@@ -3829,6 +3832,36 @@ are the proposing session's, not the maintainer's.
   ECD taxonomy changes open on 2026-12-12 (#2850, #2861, #2862, #2864, #2873,
   #2875) have landed. One idea for a v3 then, not measured: a dictionary per
   dance form, so that no form's vocabulary crowds out another's.
+
+### Dance link versions
+
+`danceLinkVersion`, declared in
+[`dance_code.dart`](../../app/lib/src/export/dance_code.dart), is the number
+after `ccdance://` in every dance link the app writes. Unlike the taxonomy
+versions, the app reads it: a build refuses a link whose version is later than
+its own and asks the user to update the app, and keeps reading every earlier
+version. A bump is therefore a new link format that no earlier build can read.
+
+**Every bump appends an entry here, in the same PR.**
+`tools/ci/check_version_history.py` fails a PR that moves the constant without
+a `- vN` entry under this heading; an entry in any other log does not count. A
+change to a version that has not shipped yet amends that version's entry
+instead, which the gate cannot see, and `tools/ci/check_version_bump_policy.py`
+fails a second bump before a release (CONTRIBUTING.md, "Versioned formats").
+The release that ships a bump owes its notes a dance link range in Data /
+Migrations ("Dance links move from version 2 to 3: ..."), saying that earlier
+versions of the app cannot open the new links. `check_changelog_promoted.py`
+fails the release without the range; it does not check the explanation.
+
+- v1 (#2378, first released in 0.11.0): `ccdance://1/`, then the share bundle
+    compressed with raw DEFLATE and Base64url-encoded without padding. Still
+    read, never written since v2.
+- v2 (#2781, first released in 0.11.2): `ccdance://2/`, then decimal digits:
+    the bundle compressed by zlib against the frozen preset dictionary
+    (`dance_link_dictionary.dart`, above), the stream's fixed six-byte header
+    left out and its Adler-32 checksum kept, each seven bytes written as
+    seventeen digits (a last group of 1 to 6 bytes as 3, 5, 8, 10, 13 or 15)
+    for the QR code's numeric mode.
 
 ## Open questions (to resolve during implementation, with user input)
 
