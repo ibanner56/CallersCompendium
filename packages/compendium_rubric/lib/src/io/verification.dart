@@ -160,8 +160,9 @@ enum CannotCheckReason {
 /// *(user-ruled 2026-12-13)*. A dance whose record marks no progression is
 /// run once with its very last figure marked, the one gap the app accepts:
 /// it reads [WorksIfProgressionAssumed] if that compiles and
-/// [CannotCheckYet] with [CannotCheckReason.progressionNotMarked] if the
-/// figures run but the progression does not fit there. The corpus's other
+/// [CannotCheckYet] with [CannotCheckReason.progressionNotMarked] if that
+/// run mismatches or a figure refuses; only a deferred, unsupported,
+/// free-text or similar reason still names itself. The corpus's other
 /// guesses (face next, the N2 readings, the positional rule) are never
 /// tried.
 Verification verifyDance(core.Dance dance) {

@@ -47,9 +47,9 @@ alongside `compendium_core`.
 It never reports a result that rests on a guessed progression *(user-ruled
 2026-12-13)*: a dance whose record marks none is run once with its last
 figure marked, and reads `WorksIfProgressionAssumed` if that compiles, or
-`CannotCheckYet` with `CannotCheckReason.progressionNotMarked` if its
-figures run but the progression does not fit there. Its other reasons (free
-text, deferred, and so on) still name themselves.
+`CannotCheckYet` with `CannotCheckReason.progressionNotMarked` if that run
+mismatches or a figure refuses. Only a deferred, unsupported, free-text or
+similar reason still names itself.
 It runs the same readings as the Caller's Box harness, carries no text (the
 app words each state itself), and never throws. Rubric has its own `Dance`
 type, so import one of the two packages with a prefix.
