@@ -480,6 +480,21 @@ List<Figure> parseFigureLines(
     frontEnd: frontEnd,
     laterClausesShareLineCount: laterClausesShareLineCount,
   );
+  // S10: a broken hey is a hey and a turn ([tcbBrokenHey]). Not gated on
+  // the batch D qualifier readings: its `;` are inside the pass list, which
+  // no reading splits.
+  if (identical(frontEnd, tcbFigureFrontEnd) &&
+      lines.length == 1 &&
+      lines.single.isCustom) {
+    final broken = tcbBrokenHey(
+      rawText,
+      beats: beats,
+      progression: progression,
+      taxonomy: taxonomy,
+      scrub: scrub,
+    );
+    if (broken != null) return broken;
+  }
   // S8 (the maintainer's request, 2026-12-12): a line that stays custom but
   // is one figure and a relational trailer is that figure, the trailer its
   // note ([tcbFigureWithTrailerNote]). Not with the batch D qualifier
@@ -499,6 +514,153 @@ List<Figure> parseFigureLines(
   }
   return lines;
 }
+
+/// The Caller's Box's broken hey (survey family S10): a hey whose pass list
+/// ends in a turn instead of a pass, `Broken hey 1/2 (WL;PR;men allemande
+/// left 1)`. It is two figures: the hey until the turning pair meet, and the
+/// turn (the maintainer's reading of TCB 17858, 2026-12-12: `hey {length:
+/// lessThanHalf, meetTarget: role1s, pass1: role2s, shoulder: left, pass2:
+/// partners}` in 4 beats, then `allemande {who: role1s, hand: left, travel:
+/// 1}` in 4). The maintainer gave that one example and said the pass list
+/// decides the who, the shoulder and the length case by case; the rules
+/// below for the other lines are the agent's calls:
+///
+/// * The passes are plain codes (`(WL;N2R)`), at least two, alternating
+///   between a centre pair (`W`, `M`, alternating) and a pair at the ends
+///   (also alternating), with the shoulder alternating. `pass1`, `shoulder`, `pass2` and `where`
+///   (and a `with hands` note) are what the hey reader makes of the first
+///   two.
+/// * The turn comes where the next centre pass would, by that pair (its
+///   `who` is the `meetTarget`), and must read as an allemande or a shoulder
+///   round that states its hand or shoulder (its own, not the hey's) and
+///   carries no note (so no `// swing` alternative).
+/// * The turn is the pair's first meeting in the centre (`lessThanHalf`,
+///   "until they meet") on a `1/2` or `1/4` line, their second
+///   (`betweenHalfAndFull`, "until they meet the second time") on a line
+///   with no fraction, `1` or `3/4` (TCB writes both `Broken hey (…)` and
+///   `Broken hey 3/4 (…)` for six passes and a turn). Any other pairing is
+///   left as it was (rejected: the length from the pass count alone,
+///   which would read a `1/2` line as a second meeting).
+/// * Each pass takes 2 beats; the turn takes the rest of the line's count,
+///   from 4 to 8 beats (rejected: any count, which gave `(9) Broken hey 1/2
+///   with hands (NR;WL;PR;men allemande left 1)` a 3-beat allemande once
+///   around, and a 32-beat line a 28-beat one). The corpus's turns take 4
+///   or 6.
+/// * A leading `Broken` is optional: `Hey 1/2 (ML;NR;women allemande left
+///   1/2)` is the same shape. A ricochet, a pull by, a trailing clause or
+///   `[with …]`, or anything else, is left as it was.
+///
+/// Returns null when the line is not that shape.
+List<Figure>? tcbBrokenHey(
+  String rawText, {
+  int beats = 0,
+  bool progression = false,
+  Taxonomy? taxonomy,
+  String Function(String)? scrub,
+}) {
+  if (rawText.length > _maxBrokenHeyLine) return null;
+  final m = _brokenHeyRe.firstMatch(rawText.trim());
+  if (m == null) return null;
+  final diagonal = m[1];
+  final fraction = m[2];
+  final withHands = m[3] != null;
+  final parts = m[4]!.split(';').map((t) => t.trim()).toList();
+  final turnText = parts.removeLast();
+  final passes = <(String, String)>[];
+  for (final t in parts) {
+    final pm = _brokenHeyPassRe.firstMatch(t);
+    if (pm == null || !tcbPassPeople.containsKey(pm[1]!.toLowerCase())) {
+      return null;
+    }
+    passes.add((pm[1]!.toLowerCase(), pm[2]!.toLowerCase()));
+  }
+  if (passes.length < 2) return null;
+  bool isCentre(String who) => who == 'w' || who == 'm';
+  final centreFirst = isCentre(passes.first.$1);
+  String? lastCentre;
+  String? lastEnd;
+  var meetings = 0;
+  for (final (i, (who, shoulder)) in passes.indexed) {
+    if (isCentre(who) != (centreFirst == i.isEven)) return null;
+    if (i > 0 && shoulder == passes[i - 1].$2) return null;
+    if (isCentre(who)) {
+      if (who == lastCentre) return null;
+      lastCentre = who;
+    } else {
+      if (who == lastEnd) return null;
+      lastEnd = who;
+    }
+  }
+  // The turn takes the next pass, which must be a centre pass.
+  if (centreFirst != passes.length.isEven) return null;
+  final turner = lastCentre == 'w' ? 'm' : 'w';
+  for (final (who, _) in passes) {
+    if (who == turner) meetings++;
+  }
+  final length = switch ((meetings + 1, fraction?.toLowerCase())) {
+    (1, '1/2' || '½' || '1/4' || '¼') => 'lessThanHalf',
+    (2, null || '1' || '3/4' || '¾') => 'betweenHalfAndFull',
+    _ => null,
+  };
+  if (length == null) return null;
+  final heyBeats = 2 * passes.length;
+  final turnBeats = beats - heyBeats;
+  if (turnBeats < 4 || turnBeats > 8) return null;
+  final first = passes[0], second = passes[1];
+  final hey = parseFigureLine(
+    '${diagonal == null ? '' : '$diagonal, '}hey 1/2'
+    '${withHands ? ' with hands' : ''} '
+    '(${first.$1}${first.$2};${second.$1}${second.$2})',
+    beats: heyBeats,
+    progression: progression,
+    taxonomy: taxonomy,
+    scrub: scrub,
+    frontEnd: tcbFigureFrontEnd,
+  );
+  // A backstop: every list that reaches here reads as a hey today.
+  if (hey == null || hey.move != 'hey') return null;
+  final turn = parseFigureLine(
+    turnText,
+    beats: turnBeats,
+    taxonomy: taxonomy,
+    scrub: scrub,
+    frontEnd: tcbFigureFrontEnd,
+  );
+  if (turn == null ||
+      !_brokenHeyTurns.contains(turn.move) ||
+      turn.params['who'] != tcbPassPeople[turner] ||
+      !(turn.params.containsKey('hand') ||
+          turn.params.containsKey('shoulder')) ||
+      turn.note != null) {
+    return null;
+  }
+  return [
+    hey.copyWith(
+      params: {
+        ...hey.params,
+        'length': length,
+        'meetTarget': tcbPassPeople[turner],
+      },
+    ),
+    turn,
+  ];
+}
+
+const int _maxBrokenHeyLine = 200;
+
+final RegExp _brokenHeyRe = RegExp(
+  r'^(?:(on\s+(?:the\s+)?(?:left|right)\s+diagonal),\s*)?'
+  r'(?:broken\s+)?hey(?:\s+(1/[24]|3/4|[½¼¾]|1))?(\s+with\s+hands)?\s*'
+  r'\(([^()\[\]]*;[^()\[\]]*)\)$',
+  caseSensitive: false,
+);
+
+final RegExp _brokenHeyPassRe = RegExp(
+  r'^([wmpns]\d?)([lr])$',
+  caseSensitive: false,
+);
+
+const Set<String> _brokenHeyTurns = {'allemande', 'shoulder_round'};
 
 /// [parseFigureLines] without the relational-trailer reading.
 List<Figure> _parseFigureLinesUntrailed(

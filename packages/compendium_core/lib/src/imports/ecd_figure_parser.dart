@@ -867,6 +867,18 @@ final Map<String, String> _dancerPhrases = {
   'active couple': 'actives',
   'couples': 'couples',
   'side couples': 'sideCouples',
+  // ECD taxonomy v2 (#2864). Plural only, as `side couples` is: each names
+  // two couples. A bare `sides` is not read: in a longways set "the sides"
+  // are as likely the side lines ("set to the sides"), and the issue asked
+  // only for the heads.
+  'heads': 'headCouples',
+  'head couples': 'headCouples',
+  // `head men`, `side ladies`: the scrub has made the role words `role1s`
+  // and `role2s` by now ([scrubFigureText]).
+  'head role1s': 'headRole1s',
+  'head role2s': 'headRole2s',
+  'side role1s': 'sideRole1s',
+  'side role2s': 'sideRole2s',
   'left file': 'leftFile',
   'right file': 'rightFile',
   // `L-file`, `R-file`: the hyphen is a space by now ([_lex]).

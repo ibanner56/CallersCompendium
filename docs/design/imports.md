@@ -1988,6 +1988,52 @@ total changed and no structured figure lost. Most are family S8's; the rest are 
 trailer, most of them single dancers (`role2 one go down outside. role1
 one follow`).
 
+### Caller's Box broken heys (survey family S10)
+
+The Caller's Box writes a hey that a turn interrupts as a pass list ending
+in the turn: `Broken hey 1/2 (WL;PR;men allemande left 1)`. `tcbBrokenHey`
+reads it as two figures, the hey until the turning pair meet and then the
+turn, in `parseFigureLines` (import and typed entry) on a line otherwise
+left custom.
+
+- **The maintainer's reading** (2026-12-12), from TCB 17858: that line is
+  `hey {length: lessThanHalf, meetTarget: role1s, pass1: role2s, shoulder:
+  left, pass2: partners}` in 4 beats, then `allemande {who: role1s, hand:
+  left, travel: 1}` in 4. The maintainer said the pass list decides the
+  who, the shoulder and the length case by case.
+- **The agent's calls:**
+  - The passes are plain codes alternating between the centre pair (`W`,
+    `M`, alternating) and a pair at the ends (also alternating), with
+    alternating shoulders, at least two of them. `pass1`, `shoulder`, `pass2`, `where` and a
+    `with hands` note are what the hey reader makes of the first two.
+  - The turn takes the next centre pass, by that pair (its `who` is the
+    `meetTarget`), and is an allemande or a shoulder round that states its
+    own hand or shoulder, with its own distance and no note (so no `//`
+    alternative).
+  - The length is the turning pair's meeting: their first is
+    `lessThanHalf` and must be on a `1/2` or `1/4` line; their second is
+    `betweenHalfAndFull` and must be on a line with no fraction, `1` or
+    `3/4` (TCB writes both `Broken hey (…)` and `Broken hey 3/4 (…)` for six
+    passes and a turn). Rejected: the length from the pass count alone,
+    which would read a `1/2` line as a second meeting.
+  - Each pass is 2 beats and the turn takes the rest, from 4 to 8 beats.
+    Rejected: any count, which gave `(9) Broken hey 1/2 with hands
+    (NR;WL;PR;men allemande left 1)` a 3-beat allemande once around. The
+    corpus's turns take 4 or 6.
+  - Typed entry reads a broken hey only with its count (`(8) Broken hey
+    …`): without one, the turn has no beats.
+  - A leading `Broken` is optional: `Hey 1/2 (ML;NR;women allemande left
+    1/2)` is the same shape.
+  - A ricochet, a pull by, a turn by a pair at the ends, a clause after
+    the turn and a `[with …]` stay custom.
+- Re-check unrecognized figures does not read a stored broken hey: it
+  upgrades one figure to one figure.
+
+Measured on the full-permission corpus against `main` at 8b8cf9e2c: 60
+dances change and 62 custom figures become a hey and a turn (custom figures
+fall from 10,373 to 10,311), with no beat total
+changed and no structured figure lost.
+
 ### 4. Generic JSON (6.6)
 - Our own canonical archive format (figures, programs, custom fields, provenance,
   dialect definitions). It serves both backup/restore and user-to-user sharing
