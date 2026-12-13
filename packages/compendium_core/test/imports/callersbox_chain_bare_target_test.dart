@@ -106,6 +106,39 @@ void main() {
     }
   });
 
+  group('where the target stands in the line', () {
+    // The bare target is read wherever it stands, as `to neighbor` is (my
+    // call on #2997, after the review: restricting it to the word after
+    // `chain` would make `across to opposite` custom while `across to
+    // neighbor` reads). Pinned so the choice is deliberate.
+    test('a direction before the target is the chain\'s `where`', () {
+      final f = _tcb('Robins chain across to opposite');
+      expect(f.move, 'chain');
+      expect(f.params['where'], 'across');
+      expect(f.note, 'to opposite');
+    });
+
+    test('a trailing annotation is joined to the target', () {
+      final f = _tcb('Robins chain to opposite (along the set)');
+      expect(f.move, 'chain');
+      expect(f.note, startsWith('to opposite'));
+      expect(f.note, contains('along the set'));
+    });
+
+    // Not read in the Caller's Box grammar (typed entry and Re-check read them
+    // through ContraDB's note-tail): a number or a word after the target is
+    // left over.
+    for (final line in const [
+      'Robins chain to opposite N2',
+      'Robins chain to corner N2',
+      'Robins chain to first corner',
+    ]) {
+      test('"$line" stays custom', () {
+        expect(_tcb(line).isCustom, isTrue, reason: line);
+      });
+    }
+  });
+
   group('the targets that already read keep reading', () {
     for (final (line, move, note) in const [
       ('Robins chain to neighbor', 'chain', 'to neighbor'),

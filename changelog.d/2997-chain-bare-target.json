@@ -3,7 +3,7 @@
   "user_visible": true,
   "app": {
     "fixed": [
-      "Dances you import from The Caller's Box now read \"Robins chain to opposite\" (and \"to opposites\", \"to corner\", \"to corners\") as a chain with the target kept as its note, as typing the line in and \"Re-check unrecognized figures\" already did, instead of leaving it as text. \"Re-check unrecognized figures\" upgrades such lines in dances you imported earlier."
+      "Dances you import from The Caller's Box now read \"Robins chain to opposite\" (and \"to opposites\", \"to corner\", \"to corners\") as a chain with the target kept as its note, as typing the line in and \"Re-check unrecognized figures\" already did, instead of leaving it as text, so a re-import matches them."
     ]
   },
   "core": {

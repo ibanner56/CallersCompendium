@@ -3387,10 +3387,7 @@ Which is which, derived from the code rather than from memory:
   from the 2026-12-09 re-survey: `_tcbToNumberedTarget` reads `role2s chain
   to shadow S2` and `role1s orbit … to corner C1` as the chain or orbit with
   the target as its note (no param holds it), and leaves any other move to
-  read as before; a chain's bare `to opposite(s)` or `to corner(s)` is kept
-  as its note by the shared grammar (as a grand chain's is), so the importer,
-  Re-check and typed entry read `Robins chain to opposite` alike (#2997);
-  `_tcbStandStill` reads `Do nothing` and a bare `Stand
+  read as before; `_tcbStandStill` reads `Do nothing` and a bare `Stand
   still` as `stand_still`; and a whole `Hey 1 (…)` is a full hey, its pass
   list decoded as for `Hey (…)` (so `(WR;N2L;MR;PL)` is `pass1: role2s`,
   `pass2: nextNeighbors`, as the maintainer read it), and a hey's trailing
@@ -3503,6 +3500,16 @@ Which is which, derived from the code rather than from memory:
   in any formation is also a core `whileModifierContainer` takes, so `In
   lines of four, go forward and back while partner roll away (…)` is a
   `modifier`, as the long-lines line always was.
+  A chain's bare `to opposite(s)` or `to corner(s)` is not a front-end entry:
+  the shared grammar keeps it as the chain's note, as it does a grand chain's
+  (#2997), so `Robins chain to opposite` reads alike on import, in Re-check
+  and in typed entry. It is read wherever it stands in the line, as `to
+  neighbor` is, so `Robins chain across to opposite` is a chain going
+  `across`, and a trailing `(…)` is joined to the note as it is after any
+  other chain target. A target followed by more words (`to opposite N2`, `to
+  first corner`, `to opposite role`) stays `custom` in the Caller's Box
+  reading; typed entry and Re-check read those through ContraDB's front end,
+  which keeps whatever follows `chain` as the note.
 - `contraDbHtmlFigureFrontEnd` registers its **entire grammar** as
   pre-recognizers, **and** supplies a veto. Both halves matter, and they pull in
   opposite directions, which is why this front end is the one most likely to be
