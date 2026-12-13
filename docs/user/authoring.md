@@ -885,9 +885,9 @@ reads callers' shorthand too:
 - `Heads` are the head couples (`Heads forward and back`), and `Head men`,
   `Head man` or `Side larks` the head or side dancers by role (`Head men
   cross`).
-- `Leads` and `follows` are the roles wherever dancers are named (`Leads
-  cross`, `Head leads cross`, `Set to the follows`), whatever role words you
-  use. A singular `lead` or `follow` there is the verb (`1s lead down`).
+- The plural `leads` and `follows` are the roles wherever dancers are named
+  (`Leads cross`, `Head leads cross`, `Set to the follows`), whatever role
+  words you use. `Side lady` on its own is still the ladies siding.
 - `the` before dancers changes nothing: `3s gate the 2s`.
 - `Everyone siding with neighbor` is neighbors siding.
 - `circle 6-hands to the right once round` and `hands six halfway` say the
