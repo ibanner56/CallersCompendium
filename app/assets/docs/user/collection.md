@@ -610,9 +610,9 @@ the figures in order:
 - **Verified** — every figure can be danced from where the dancers stand, and
   the set progresses where the dance marks the progression.
 - **Verified, progression assumed** — the same, but the dance doesn't mark which
-  figure progresses, and it works with the progression on its very last
-  figure, so the check assumed that one. If the dance progresses somewhere
-  else, mark that figure as the progression when you edit the dance.
+  figure progresses, so the check tried its very last figure, and it works.
+  If the dance progresses somewhere else, mark that figure as the progression
+  when you edit the dance.
 - **Doesn't progress** — every figure can be danced, but the dancers don't end
   where the progression says they should.
 - **A figure didn't fit** — a figure couldn't be danced from where the dancers
@@ -622,8 +622,9 @@ the figures in order:
   its progression. Select the chip to see why. This says nothing about the
   dance.
 
-The check doesn't guess where a dance progresses, apart from its very last
-figure: mark the progression when you edit the dance, and the check can run.
+The check doesn't guess where a dance progresses: when the dance doesn't
+mark it, the check tries only the very last figure. Mark the progression when
+you edit the dance, and the check can run.
 
 The chip is tinted to match: the theme's "done" color (usually green) for
 **Verified** and **Verified, progression assumed**, its error color for

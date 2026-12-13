@@ -13,7 +13,7 @@
   },
   "rubric": {
     "changed": [
-      "`verifyDance` no longer reports a result that rests on an assumed progression, except a dance that compiles with the progression on its very last figure (`WorksIfProgressionAssumed`, whose list is that figure). Any other dance that does not mark its progression, or that only works, mismatches or refuses on an assumption, reads `CannotCheckYet` with the new `CannotCheckReason.progressionNotMarked`."
+      "`verifyDance` no longer uses the harness's progression guesses. A dance whose record marks no progression is run once with its last figure marked: it reads `WorksIfProgressionAssumed` (that figure) if it compiles, and `CannotCheckYet` with the new `CannotCheckReason.progressionNotMarked` if it mismatches or a figure refuses. Other reasons, such as a free-text or deferred figure, are unchanged. `marksProgression` says whether a dance marks one where the harness reads it."
     ],
     "removed": [
       "`DoesNotProgress.assumed` and `FigureDidNotFit.assumed`: those results now rest only on a marked progression."

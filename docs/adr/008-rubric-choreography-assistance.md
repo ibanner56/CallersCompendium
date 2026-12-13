@@ -169,10 +169,10 @@ entry, Rubric reports one of these states:
 | State | When | What the caller sees |
 | --- | --- | --- |
 | **Works** | Compiled, with the progression taken from the record | The dance progresses as written |
-| **Works if the progression is where we assumed** | Compiled, but the record does not mark the progressing figure and Rubric assumed it on the very last figure (see the amendment below) | Says which figure was assumed |
-| **Doesn't progress** | Mismatch | Where the dancers end up and where they should have |
-| **A figure didn't fit** | A figure refused (`whoMismatch`, `notAdjacent`, `unresolvableDancerSet`, `unperformedProgression`) | The figure, who Rubric expected and who was there |
-| **Can't check yet** | A free-text figure, a deferred figure or parameter, a form Rubric does not model, or a collision (§5.3) | What Rubric does not understand yet |
+| **Works if the progression is where we assumed** | Compiled, but the record does not mark the progressing figure, so its very last figure was taken as the progression (see the amendment below) | Says which figure was assumed |
+| **Doesn't progress** | Mismatch, on a progression the record marks | Where the dancers end up and where they should have |
+| **A figure didn't fit** | A figure refused (`whoMismatch`, `notAdjacent`, `unresolvableDancerSet`, `unperformedProgression`), on a progression the record marks | The figure, who Rubric expected and who was there |
+| **Can't check yet** | A free-text figure, a deferred figure or parameter, a form Rubric does not model, a collision (§5.3), or a record that marks no progression and does not work with its last figure as one | What Rubric does not understand yet |
 
 *Amended (2026-12-13).* The first version behind the switch (#1031) names
 the figure for **A figure didn't fit** and **Can't check yet**, and every
@@ -191,23 +191,32 @@ colour. The state names above, and Rubric's `Works` types, are unchanged.
 *Author's calls*, open to change: both compiled results take the theme's
 "done" status colour, so the rule below that a result resting on a guess
 must not read like one resting on the record is met by the chip's words
-("progression assumed") and its own icon, not by its colour. **A figure
-didn't fit** keeps an icon that no dance status uses, so that with its words
-it reads as what Rubric found rather than as the dance's **Broken** status.
+("progression assumed") and its own icon, not by its colour (rejected: a
+colour of its own, which the maintainer's three colour roles do not have).
+**A figure didn't fit** keeps an icon that no dance status uses, so that
+with its words it reads as what Rubric found rather than as the dance's
+**Broken** status (rejected: the **Broken** status's own icon).
 
 *Amended (2026-12-13).* *The maintainer decided* that in the app Rubric does
 not assume a progression: assuming one is for testing the engine against the
 corpus. A dance whose record does not mark its progression reads **Can't
 check yet** and says why, with one exception, an accepted gap: a dance that
-compiles with the progression on its very last figure reads **Works if the
-progression is where we assumed**. A mismatch or a refusal reached on an
-assumed progression reads **Can't check yet** too, since it may be the
-guess's. *Author's calls*: a reason that is not the progression's (a
-free-text or deferred figure, say) still names itself first (rejected: the
-progression's reason first, which would hide a gap Rubric has), and a dance
-that marks some progressions but not all is held to the same rule as one
-that marks none (rejected: checking any dance that marks one, which would
-rest the rest on a guess).
+works with the progression on its very last figure reads **Works if the
+progression is where we assumed**. So the app runs such a dance once, with
+its last figure marked as the progression, and never tries the harness's
+other guesses (face next, the N2 readings, the positional rule). *Author's
+calls*: a mismatch or a refusal on that run reads **Can't check yet**, since
+it is about the place the app tried, not the dance (rejected: reporting it
+as the dance's error); a reason that is not the progression's (a free-text
+or deferred figure, say) still names itself (rejected: the progression's
+reason first, which would hide a gap Rubric has); a mark counts only where
+the harness reads one, on a figure it dances, so a mark inside a `meanwhile`
+or `modifier` does not; and a dance that marks any progression is checked on
+its marks as they stand, so a Double that marks one of its two reads
+**Doesn't progress** (rejected: treating it as unmarked, which would add a
+guess the maintainer ruled out). For a Double or Triple, "the last figure"
+is the one mark, so only a last figure that carries every progression passes
+unmarked.
 
 - *The maintainer decided* that a dance must be checkable for the product to
   be useful: every figure in the taxonomy should work for its standard usage.

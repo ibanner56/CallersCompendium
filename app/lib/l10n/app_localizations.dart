@@ -23291,7 +23291,7 @@ abstract class AppLocalizations {
   /// **'Verified'**
   String get danceCheckWorks;
 
-  /// Choreography check result: the figures work, but the dance does not mark which figure progresses, so the check assumed one. Must read as weaker than "Verified".
+  /// Choreography check result: the dance does not mark which figure progresses, so the check took its very last figure as the progression, and the figures work. Must read as weaker than "Verified".
   ///
   /// In en, this message translates to:
   /// **'Verified, progression assumed'**

@@ -10,8 +10,6 @@ library;
 import 'package:compendium_core/compendium_core.dart' as core;
 import 'package:meta/meta.dart';
 
-import '../ops/diagnostics.dart';
-
 import 'callersbox_source.dart';
 
 /// Rubric's verdict on one dance, as ADR-008 §3.1 names it.
@@ -37,17 +35,15 @@ final class Works extends Verification {
   String toString() => 'Works()';
 }
 
-/// The dance compiled, but the record does not mark its progression, and it
-/// compiled with the progression assumed on its very last figure: the one
-/// gap the app accepts *(user-ruled 2026-12-13)*. Always shown as assumed
-/// (ADR-008 §3.1). Any other assumption reads [CannotCheckYet] with
-/// [CannotCheckReason.progressionNotMarked].
+/// The record does not mark its progression, and the dance compiled with its
+/// very last figure taken as the progression: the one gap the app accepts
+/// *(user-ruled 2026-12-13)*. Always shown as assumed (ADR-008 §3.1).
 final class WorksIfProgressionAssumed extends Verification {
   const WorksIfProgressionAssumed(this.assumed);
 
-  /// The top-level figures Rubric assumed carry the progressions: always the
-  /// dance's last line, once. Kept a list so a reader names the figure the
-  /// same way whatever the rule becomes.
+  /// The top-level figures taken as the progression: the dance's last line.
+  /// Kept a list so a reader names the figures the same way whatever the
+  /// rule becomes.
   final List<int> assumed;
 
   @override
@@ -143,10 +139,11 @@ enum CannotCheckReason {
   /// The figures could not be read at all.
   unreadable,
 
-  /// The dance does not mark which figure progresses, and it does not
-  /// compile with the progression on its very last figure. In the app Rubric
-  /// does not assume a progression anywhere else *(user-ruled 2026-12-13)*:
-  /// that is for testing the engine against the corpus.
+  /// The dance does not mark which figure progresses, and its figures do not
+  /// work with the progression on its very last figure, the only place the
+  /// app tries. In the app Rubric does not guess a progression
+  /// *(user-ruled 2026-12-13)*: its guesses are for testing the engine
+  /// against the corpus.
   progressionNotMarked,
 
   /// Rubric itself failed (a collision, or a defect). Reported, never
@@ -159,55 +156,75 @@ enum CannotCheckReason {
 /// Synchronous and pure; it never throws. It runs the same readings as the
 /// corpus harness ([runStoredDance]), so a dance that compiles there
 /// compiles here, apart from the alternating reading a stored dance cannot
-/// offer.
+/// offer, and apart from progressions: in the app Rubric does not guess one
+/// *(user-ruled 2026-12-13)*. A dance whose record marks no progression is
+/// run once with its very last figure marked, the one gap the app accepts:
+/// it reads [WorksIfProgressionAssumed] if that compiles and
+/// [CannotCheckYet] with [CannotCheckReason.progressionNotMarked] if the
+/// figures run but the progression does not fit there. The corpus's other
+/// guesses (face next, the N2 readings, the positional rule) are never
+/// tried.
 Verification verifyDance(core.Dance dance) {
+  final marked = marksProgression(dance);
   final DanceRun run;
   try {
-    run = runStoredDance(dance);
+    run = runStoredDance(marked ? dance : _withLastMarked(dance));
   } catch (_) {
     // Deliberately unfiltered, as in the harness: what is caught is "Rubric
     // threw at all", which is always Rubric's defect, never the dance's.
     return const CannotCheckYet(CannotCheckReason.internalError);
   }
-  return verificationOf(run, dance);
+  return verificationOf(run, dance, lastAssumed: !marked);
 }
 
-/// The [Verification] a finished [run] of [dance] reports.
+/// Whether [dance]'s record marks a progression where Rubric reads one: on a
+/// figure it dances, a top-level `sequence`'s children included (a mark
+/// inside a `meanwhile` or `modifier` is not read, as in the harness).
 @visibleForTesting
-Verification verificationOf(DanceRun run, core.Dance dance) {
+bool marksProgression(core.Dance dance) =>
+    (dancedFigures(dance) ?? const <core.Figure>[]).any(
+      (figure) => figure.progression,
+    );
+
+/// [dance] with its last top-level figure marked as the progression. A
+/// marked `sequence` hands the mark to its last child ([dancedFigures]).
+core.Dance _withLastMarked(core.Dance dance) {
+  final figures = decodedFigures(dance);
+  if (figures == null || figures.isEmpty) return dance;
+  return dance.copyWith(
+    figures: [
+      ...figures.take(figures.length - 1),
+      figures.last.copyWith(progression: true),
+    ],
+  );
+}
+
+/// The [Verification] a finished [run] of [dance] reports. [lastAssumed]
+/// says the run is of [dance] with its last figure marked because its record
+/// marks none ([verifyDance]).
+@visibleForTesting
+Verification verificationOf(
+  DanceRun run,
+  core.Dance dance, {
+  bool lastAssumed = false,
+}) {
   int? line(int? danced) =>
       danced == null ? null : topLevelFigureOf(dance, danced);
-  // Every assumed progression, first and later, is an `assumedProgression`
-  // warning at its figure ([DanceRun.assumedProgressionAt] holds only the
-  // first).
-  final assumed = run.assumedProgressionAt == null
-      ? const <int>[]
-      : [
-          for (final warning in run.warnings)
-            if (warning.kind == WarningKind.assumedProgression)
-              ?line(warning.opIndex),
-        ];
-  // Whether the dance's own record marks any progression. When it marks
-  // none, the app runs the dance on Rubric's assumption only to find the one
-  // accepted gap below; every other result would be the guess's, not the
-  // dance's.
-  final figures = decodedFigures(dance) ?? const <core.Figure>[];
-  final marked = figures.any(_marksProgression);
-  final last = figures.isEmpty ? null : figures.length - 1;
+  final figureCount = decodedFigures(dance)?.length ?? 0;
+  // The harness guesses a progression only when no danced figure is marked,
+  // so a run of a marked dance never guesses; were it to, its result would
+  // be the guess's and is not reported as the dance's.
   final guessed = run.assumedProgressionAt != null;
-  final atLastLine =
-      assumed.isNotEmpty && assumed.every((figure) => figure == last);
   return switch (run.outcome) {
     DanceOutcome.figureRefused when run.blockedByDeferral => CannotCheckYet(
       CannotCheckReason.deferred,
       figure: line(run.stoppedAt),
     ),
-    // The one accepted gap: the dance compiles with the progression it does
-    // not mark on its very last figure *(user-ruled 2026-12-13)*.
-    DanceOutcome.compiled when guessed && atLastLine =>
-      WorksIfProgressionAssumed([last!]),
+    // The one accepted gap *(user-ruled 2026-12-13)*.
+    DanceOutcome.compiled when lastAssumed && !guessed && figureCount > 0 =>
+      WorksIfProgressionAssumed([figureCount - 1]),
     DanceOutcome.compiled || DanceOutcome.mismatch || DanceOutcome.figureRefused
-        when !marked || guessed =>
+        when lastAssumed || guessed =>
       const CannotCheckYet(CannotCheckReason.progressionNotMarked),
     DanceOutcome.compiled => const Works(),
     DanceOutcome.mismatch => const DoesNotProgress(),
@@ -230,9 +247,6 @@ Verification verificationOf(DanceRun run, core.Dance dance) {
     ),
   };
 }
-
-bool _marksProgression(core.Figure figure) =>
-    figure.progression || figure.subFigures.any(_marksProgression);
 
 /// The top-level figure of [dance] that holds position [danced] in
 /// [dancedFigures]: a sequence's children all map to the sequence's line.

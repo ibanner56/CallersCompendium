@@ -218,8 +218,9 @@ class _ChoreographyCheckChipState extends State<ChoreographyCheckChip> {
 /// - one the check found wrong, [DoesNotProgress] and [FigureDidNotFit],
 ///   takes `statusBroken`, the theme's error colour;
 /// - [CannotCheckYet], where the check declined the dance (a free-text or
-///   custom figure, one Rubric can't read yet), takes `statusDeprecated`, the
-///   neutral between the two.
+///   custom figure, one Rubric can't read yet, or a progression the dance
+///   doesn't mark), takes `statusDeprecated`, the neutral grey between the
+///   two.
 ///
 /// Colour never carries the meaning alone: each result has its own label and
 /// icon. Without the extension (a bare test theme) it falls back to the

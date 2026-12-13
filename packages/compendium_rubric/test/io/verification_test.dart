@@ -103,51 +103,74 @@ void main() {
       );
     });
 
-    test(
-      'a Double on the import\'s assumption reads as the rule says',
-      () async {
-        final dance = (await _onceMoreWithFeeling()).copyWith(
-          progression: core.Progression.double,
-        );
-        final last = _figures(dance).length - 1;
-        final run = runStoredDance(dance);
-        final assumed = {
-          for (final warning in run.warnings)
-            if (warning.kind == WarningKind.assumedProgression)
-              topLevelFigureOf(dance, warning.opIndex!),
-        };
-
-        expect(run.assumedProgressionAt, isNotNull);
-        expect(
-          verifyDance(dance),
-          run.outcome == DanceOutcome.compiled &&
-                  assumed.every((f) => f == last)
-              ? WorksIfProgressionAssumed([last])
-              : const CannotCheckYet(CannotCheckReason.progressionNotMarked),
-        );
-      },
-    );
-
     group('that does not mark its progression', () {
-      test('is not checked on a guess at an earlier figure', () async {
-        // Rotated so the import's guess can no longer be the last figure.
+      test('is tried only with its last figure as the progression', () async {
+        // "face next" moved to figure 5: the harness then guesses figure 5,
+        // and the app must not take that guess, only the last figure.
+        final dance = await _onceMoreWithFeeling();
+        final figures = _figures(dance);
+        final last = figures.length - 1;
+        figures[5] = figures[5].copyWith(note: 'face next');
+        figures[last] = figures[last].copyWith(note: '');
+        final moved = dance.copyWith(figures: figures);
+
+        expect(runStoredDance(moved).assumedProgressionAt, 5);
+        expect(verifyDance(moved), WorksIfProgressionAssumed([last]));
+      });
+
+      test('that cannot progress on its last figure is not checked', () async {
+        // Rotated to end on the second balance ring: the dance does not
+        // compile with that figure as its progression.
         final dance = await _onceMoreWithFeeling();
         final figures = _figures(dance);
         final rotated = [figures.last, ...figures.take(figures.length - 1)];
+        final run = runStoredDance(
+          _marking(dance.copyWith(figures: rotated), figures.length - 1),
+        );
 
+        expect(run.outcome, isNot(DanceOutcome.compiled));
         expect(
           verifyDance(dance.copyWith(figures: rotated)),
           const CannotCheckYet(CannotCheckReason.progressionNotMarked),
         );
       });
 
-      test('is checked once its record marks one', () async {
+      test('is checked as recorded once it marks one', () async {
         final dance = await _onceMoreWithFeeling();
         final last = _figures(dance).length - 1;
 
         expect(verifyDance(_marking(dance, last)), const Works());
       });
+
+      test('reads a mark only where the harness does', () async {
+        final dance = await _onceMoreWithFeeling();
+        expect(marksProgression(dance), isFalse);
+        expect(marksProgression(_marking(dance, 0)), isTrue);
+
+        final figures = _figures(dance);
+        figures[0] = core.Figure.meanwhile(
+          figures: [
+            core_test.testFigure(move: 'swing', progression: true),
+            core_test.testFigure(move: 'balance'),
+          ],
+          beats: 8,
+        );
+        expect(marksProgression(dance.copyWith(figures: figures)), isFalse);
+      });
     });
+
+    test(
+      'a Double that marks one progression is checked on that mark',
+      () async {
+        final single = await _onceMoreWithFeeling();
+        final dance = _marking(
+          single.copyWith(progression: core.Progression.double),
+          _figures(single).length - 1,
+        );
+
+        expect(verifyDance(dance), const DoesNotProgress());
+      },
+    );
 
     test('a deferred move names its line', () async {
       final dance = await _onceMoreWithFeeling();
@@ -222,20 +245,20 @@ void main() {
 
     final cases = <String, (DanceRun, Verification)>{
       'compiled as recorded': (_run(DanceOutcome.compiled), const Works()),
-      'compiled on an assumption at an earlier figure': (
+      'compiled on a guess (never for a marked dance)': (
         _run(DanceOutcome.compiled, assumed: [3]),
         const CannotCheckYet(CannotCheckReason.progressionNotMarked),
       ),
-      'compiled on two assumptions': (
+      'compiled on two guesses': (
         _run(DanceOutcome.compiled, assumed: [1, 3]),
         const CannotCheckYet(CannotCheckReason.progressionNotMarked),
       ),
       'mismatch': (_run(DanceOutcome.mismatch), const DoesNotProgress()),
-      'mismatch on an assumption': (
+      'mismatch on a guess': (
         _run(DanceOutcome.mismatch, assumed: [5]),
         const CannotCheckYet(CannotCheckReason.progressionNotMarked),
       ),
-      'refused on an assumption': (
+      'refused on a guess': (
         _run(DanceOutcome.figureRefused, stoppedAt: 2, assumed: [5]),
         const CannotCheckYet(CannotCheckReason.progressionNotMarked),
       ),
@@ -291,61 +314,46 @@ void main() {
       test(name, () => expect(verificationOf(run, dance), expected));
     }
 
-    group('an assumption at the very last figure is the accepted gap', () {
-      test('compiled', () async {
-        final unmarked = await _onceMoreWithFeeling();
-        for (final d in [unmarked, dance]) {
-          expect(
-            verificationOf(_run(DanceOutcome.compiled, assumed: [last]), d),
-            WorksIfProgressionAssumed([last]),
-          );
-          expect(
-            verificationOf(
-              _run(DanceOutcome.compiled, assumed: [last, last]),
-              d,
-            ),
-            WorksIfProgressionAssumed([last]),
-          );
-        }
+    group('with the last figure taken as the progression', () {
+      test('a compile is the accepted gap', () {
+        expect(
+          verificationOf(_run(DanceOutcome.compiled), dance, lastAssumed: true),
+          WorksIfProgressionAssumed([last]),
+        );
       });
 
-      test('but not a mismatch or a refusal', () {
+      test('a mismatch or a refusal says the progression is not marked', () {
         for (final run in [
-          _run(DanceOutcome.mismatch, assumed: [last]),
-          _run(DanceOutcome.figureRefused, stoppedAt: 2, assumed: [last]),
-        ]) {
-          expect(
-            verificationOf(run, dance),
-            const CannotCheckYet(CannotCheckReason.progressionNotMarked),
-          );
-        }
-      });
-    });
-
-    test(
-      'an unmarked dance that runs without a guess is not checked',
-      () async {
-        final unmarked = await _onceMoreWithFeeling();
-        for (final run in [
-          _run(DanceOutcome.compiled),
           _run(DanceOutcome.mismatch),
           _run(DanceOutcome.figureRefused, stoppedAt: 2),
+          _run(DanceOutcome.figureRefused),
         ]) {
           expect(
-            verificationOf(run, unmarked),
+            verificationOf(run, dance, lastAssumed: true),
             const CannotCheckYet(CannotCheckReason.progressionNotMarked),
           );
         }
-        // A reason that is not the progression's still wins.
+      });
+
+      test('a reason that is not the progression\'s still names itself', () {
         expect(
           verificationOf(
             _run(DanceOutcome.figureRefused, stoppedAt: 2, deferred: true),
-            unmarked,
+            dance,
+            lastAssumed: true,
           ),
           const CannotCheckYet(CannotCheckReason.deferred, figure: 2),
         );
-      },
-    );
+        expect(
+          verificationOf(
+            _run(DanceOutcome.unstructured),
+            dance,
+            lastAssumed: true,
+          ),
+          const CannotCheckYet(CannotCheckReason.freeText),
+        );
+      });
+    });
   });
 
   group('figure indexes are the lines the app lists', () {
@@ -380,8 +388,9 @@ void main() {
       );
       expect(
         verificationOf(
-          _run(DanceOutcome.compiled, assumed: [count + 1]),
+          _run(DanceOutcome.compiled),
           withSequence,
+          lastAssumed: true,
         ),
         WorksIfProgressionAssumed([count - 1]),
       );
