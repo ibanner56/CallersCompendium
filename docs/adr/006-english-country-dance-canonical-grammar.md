@@ -21,6 +21,22 @@
   [ROADMAP.md](../ROADMAP.md))
 - **Deciders**: Maintainers, with community review
 
+### What changed when end facing was implemented (13 December 2026)
+
+ECD taxonomy v2 implements the end facing ruling of §9.7
+([#2861](https://github.com/ibanner56/CallersCompendium/issues/2861)).
+`endFacing` takes `facingDancer`, with the dancers in `endFacingWhom`, and
+`custom`, with the words in `endFacingText` (§6.1). It is on every movement
+that takes a destination, turn single included, and a standalone `face`
+step holds "all face up" (§7.5). On 13 December 2026 the maintainer chose:
+- those names;
+- that every movement that takes a destination also takes an end facing;
+- that a turn single's stored "end facing partners" or "end facing
+  neighbors" note is migrated into the param;
+- that the `face` step counts 2 beats.
+
+The maintainer may later change that to 0 beats, in light of user feedback.
+
 ### What changed when the rest of v2 was scheduled (12 December 2026)
 
 The maintainer ruled on 12 December 2026 that every ECD taxonomy change from
@@ -29,7 +45,7 @@ being worked on now, for the next release. It follows that ECD taxonomy v2
 is not released until they have all merged. Before this ruling, sharing one
 bump was this ADR's call (§9.7). The changes still open are:
 
-- end facing ([#2861](https://github.com/ibanner56/CallersCompendium/issues/2861));
+- end facing ([#2861](https://github.com/ibanner56/CallersCompendium/issues/2861)), since implemented (13 December 2026);
 - mirror figures on ECD's moves ([#2829](https://github.com/ibanner56/CallersCompendium/issues/2829)).
 
 The hey for five
@@ -357,7 +373,7 @@ is stored as the movement `hand_turn` with `who = partners`, `hand = right`,
 `travel = 1`. It is not stored as a separate "right-hand turn partners"
 entry. Two-hand turns and arm turns are movements of their own (Q12).
 
-The registry (§7) has **53 movements**, each with parameters and a draft
+The registry (§7) has **54 movements**, each with parameters and a draft
 display, and three aliases (`swat_the_flea`, and `balance_ring` and
 `hand_cast`, each listed as a movement of its own). The points left open on acceptance have been answered (§9.1).
 Two questions raised since are open (§9.5, §9.6), and so are four named
@@ -847,7 +863,7 @@ movements*. They are not deleted from any source.
 | `fraction` | A fractional extent of a figure | `quarter`, `half`, `threeQuarter`, `full` |
 | `places` | Places moved around a ring or star, or up or down the set in a `cast` | a positive whole number, or `unspecified` |
 | `changes` | Changes in a hey, chain or rights-and-lefts | a positive whole number |
-| `endFacing` | Which way dancers face at the end | `up`, `down`, `in`, `out`; values built from selectors, a `custom` fallback and a standalone facing step are decided (§9.7, [#2861](https://github.com/ibanner56/CallersCompendium/issues/2861)) |
+| `endFacing` | Which way dancers face at the end | `up`, `down`, `in`, `out`; since v2, `facingDancer`, with the dancers faced in `endFacingWhom` (a selector, "and face first corners"), and `custom`, with the words in `endFacingText`. Each of those params is kept only beside its value. On every movement that takes a destination, and on the `face` step (§7.5, §9.7, [#2861](https://github.com/ibanner56/CallersCompendium/issues/2861)) |
 | `singleFile` | Single-file variant (yes/no) | |
 | `destination` | Where dancers end, when **stated** (§6.4) | The values in §6.4; a `custom` value, "place of" any selector and four set shapes are decided (§9.7, [#2860](https://github.com/ibanner56/CallersCompendium/issues/2860)) |
 | `goBack` | The movement returns the way it came ("and back") (yes/no) | |
@@ -1029,9 +1045,9 @@ already means the dancers end where the line began. It doesn't take
   place"), and the line reader reads it back; that wording is this ADR's.
 - **A line of four's facing is `endFacing`** (the maintainer, 12 December
   2026), shown in its own words: "two-hand turn and face up, into a line
-  of four". Today only the turns, swing, gate, dolphin hey and cross take
-  `endFacing`; the movements without it gain it with
-  [#2861](https://github.com/ibanner56/CallersCompendium/issues/2861).
+  of four". Since v2, every movement that takes a destination takes
+  `endFacing`
+  ([#2861](https://github.com/ibanner56/CallersCompendium/issues/2861)).
 - **The list may grow.** It ships as it is, and values are added as
   testers find gaps (Q3). Adding a value doesn't break stored dances.
 
@@ -1043,7 +1059,10 @@ when the points left open were answered (§9.1). Notes say which answer
 settled a point the draft had put to reviewers.
 Display wording can still change through the dialect system (R4) without a
 change to the stored form. Movements in which dancers travel also accept
-`destination` (§6.4).
+`destination` (§6.4), and since ECD taxonomy v2 `endFacing` (§6.1,
+[#2861](https://github.com/ibanner56/CallersCompendium/issues/2861)), shown
+as "and face {endFacing}". The tables list `endFacing` only where a
+movement had it before v2.
 
 "Evidence" figures in the notes count captions in the 15 complete
 transcriptions (§3). Each count is of captions, not of performances.
@@ -1126,6 +1145,7 @@ transcriptions (§3). Each count is of captions, not of performances.
 | `galop` | `who`, `where`, `goBack` | `{who} galop {where} [and back]` | A movement, not a travelling style (Q10b, the maintainer's answer). The parameters are this ADR's. |
 | `spiral` | `who`, `inOut`, `direction`, `travel` | `{who} spiral [{inOut}] [{direction}] [{travel}]` | The set travelling single file round a ring while winding in towards the centre (`inOut = in`) or out of it (`out`). `direction` is `clockwise` or `counterclockwise`, and `travel` is how far round, in turns. Each is `unspecified` when the source leaves it out, and is then not shown. The maintainer ruled on 11 December 2026 that it be added with those three (§9.7), and on 12 December approved the proposed names and values. The display follows the proposal in this ADR's notation, and the default of 8 beats, as for `orbit`, is the implementer's. A spiral is danced by the set, so like a circle it never takes an earlier step's subject in the line reader. A fall back after a spiral is a `fall_back` of its own, in order. Added in ECD taxonomy v2 ([#2874](https://github.com/ibanner56/CallersCompendium/issues/2874)). |
 | `chevron` | `who`, `shoulder`, `whom`, `castShoulder` | `chevron: {who} cross passing {shoulder} shoulder and back into {whom}'s places, as {whom} cast over the {castShoulder} shoulder into {who}'s places` | The maintainer's definition (Q10d), from FODA2 in the Compendium Analect archive: "One pair of dancers crosses passing by a specified shoulder, then backs up into the other pair's place while that pair casts over their left or right shoulder into the crossing pair's place." `who` is the crossing pair, `whom` the casting pair, and `castShoulder` the casting pair's shoulder. The parameter names are this ADR's. "Pothooks" is an alias. The draft wrote "Chevron/Pothooks", and the maintainer's answer was that it is "probably" another name for chevron (§9.1), so it can be split out if testers show otherwise. Whether it is a separate figure is now an open question (§9.8). |
+| `face` | `who`, `endFacing` | `{who} face {endFacing}` | A facing step of its own: "all face up", "turn to face partner" (§9.7). Its `endFacing` starts at `up` in the editor. It counts 2 beats by default: the maintainer's ruling of 13 December 2026, which may change to 0 beats in light of user feedback. Added in ECD taxonomy v2 ([#2861](https://github.com/ibanner56/CallersCompendium/issues/2861)). |
 | `bend_line` | `who` | `bending the line` | The modifier in a `modifier` container, as in "up a double and back, *bending the line*" (Q10c). It is not used as a line on its own. |
 
 ### 7.6 Movements that were open
@@ -1816,7 +1836,7 @@ proposals; the rulings here are not.
 | **Destinations built from selectors:** "to the place of" any selector, not a value per relationship (§6.4). The names are `placeOf` and `destinationOf`. The existing per-relationship values are kept, and `placeOf` with their selector is stored as them. | The maintainer, 10 December, approving the author's recommendation. A flat list was rejected because it needs a value for every relationship. The names and the older values: the maintainer, 12 December, approving the author's recommendation. Implemented in v2. | [#2860](https://github.com/ibanner56/CallersCompendium/issues/2860) |
 | **Set shapes as destinations:** only four shapes become destinations: a line of four, with an up or down facing; a square; a diamond; and a Becket arrangement (§6.4). A wavy line is `form_long_wave` or `form_short_wave` (§7.3). Every other shape, such as a triangle or a horseshoe, is a note on the figure or a custom figure, not a value. A line of four holds its facing in `endFacing`, rather than as two values. A square or Becket destination doesn't change the dance's starting formation (ADR-009). | The maintainer, 11 December. The author had proposed a wavy line as a value as well, and leaving square and Becket to formations; the maintainer chose otherwise. The facing and the formation: the maintainer, 12 December. Implemented in v2. | [#2860](https://github.com/ibanner56/CallersCompendium/issues/2860) |
 | **A balance's shape:** `balance` gains `formation`, with `custom` and free text, as contra's `balance` does (contra taxonomy v41). Its values are the set shapes ruled on for destinations (a line of four, a square, a diamond, a Becket formation) and a ring; any other shape is `custom`, and a wavy line stays a wave movement. `balance_ring` becomes an alias pinning the ring. Implemented in ECD taxonomy v2. | The maintainer: the widening to ECD on 11 December ("ECD likely needs the same change"); the token list and shipping it now, with contra's change, on 12 December. The author proposed the list. | [#2809](https://github.com/ibanner56/CallersCompendium/issues/2809) |
-| **End facing:** a structured list with a `custom` fallback, with values built from selectors ("facing first corner"). It is held on travelling movements, and also as a facing step of its own ("all face up") (§6.1). | The maintainer, 10 December. The list with a fallback is the maintainer's own; building it from selectors, and holding it on travelling movements and as a standalone step, approve the author's recommendations. | [#2861](https://github.com/ibanner56/CallersCompendium/issues/2861) |
+| **End facing:** a structured list with a `custom` fallback, with values built from selectors ("facing first corner"). It is held on travelling movements, and also as a facing step of its own ("all face up") (§6.1). | The maintainer, 10 December. The list with a fallback is the maintainer's own; building it from selectors, and holding it on travelling movements and as a standalone step, approve the author's recommendations. On 13 December the maintainer chose the names (`facingDancer` with `endFacingWhom`, `custom` with `endFacingText`) over a value `facing` with `endFacingOf` (by analogy with `destinationOf`), and every movement that takes a destination, turn single included, over leaving turn single out. The maintainer also chose to migrate turn single's stored "end facing partners/neighbors" notes, and 2 beats for the `face` step over 0, with a note that it may change to 0 from user feedback. Implemented in v2. | [#2861](https://github.com/ibanner56/CallersCompendium/issues/2861) |
 | **Mad Robin:** in ECD the standard figure has one couple moving while the other stands, so `mad_robin` needs a `double` flag like `figure_eight`'s (§7.2). **Implemented** in ECD taxonomy v2, with the issue's proposed shape, which the maintainer approved on 12 December (recorded in the description of the pull request that closes the issue). | The maintainer, 10 December | [#2862](https://github.com/ibanner56/CallersCompendium/issues/2862) |
 | **Double figure eight:** the couple that starts by crossing and the couple that starts by casting are named `crosses` and `casts` (§7.4). Turning `double` off sets them back to unstated; an unstated one is not stored; and the line keeps `who` as well as naming them. Implemented in ECD v2. | The maintainer, 10 December (the names; the author had proposed reusing `who` and `whom`) and 12 December (the rest). | [#2863](https://github.com/ibanner56/CallersCompendium/issues/2863) |
 | **Head couples** as a selector, beside `sideCouples`, and the head and side dancers by role (§6.2). `headCouples`, with the square's `headRole1s`, `headRole2s`, `sideRole1s` and `sideRole2s`. **Implemented** in ECD taxonomy v2. | The author's recommendation; the maintainer asked on 11 December for it to be tracked, and on 13 December chose the shape: `headCouples` and all four role tokens. Rejected: the square's `heads` and `sides`, because ECD already has `sideCouples` and would then mix two styles of name or need a migration; and `headCouples` alone, with the head dancers by role left to a later way of combining selectors, which would leave "head men cross" as text. | [#2864](https://github.com/ibanner56/CallersCompendium/issues/2864) |

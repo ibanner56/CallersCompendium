@@ -1584,19 +1584,19 @@ void main() {
       expect(_one('Pass P by R').move, 'ecd_pass_through');
     });
 
-    test('`turn single … face P` ends facing them, as its note', () {
-      for (final (line, shoulder, note) in const [
-        ('Turn single right face P', 'right', 'end facing partners'),
-        ('Turn single left face N', 'left', 'end facing neighbors'),
-        (
-          'Turn single right forward face P',
-          'right',
-          'forward; end facing partners',
-        ),
+    // Until ECD v2 the dancers faced were the turn single's note; since
+    // #2861 (the maintainer, 13 December 2026) they are its end facing.
+    test('`turn single … face P` ends facing them, as its end facing', () {
+      for (final (line, shoulder, whom, note) in const [
+        ('Turn single right face P', 'right', 'partners', null),
+        ('Turn single left face N', 'left', 'neighbors', null),
+        ('Turn single right forward face P', 'right', 'partners', 'forward'),
       ]) {
         final f = _one(line);
         expect(f.move, 'ecd_turn_single', reason: line);
         expect(f.params['shoulder'], shoulder, reason: line);
+        expect(f.params['endFacing'], ecdEndFacingDancer, reason: line);
+        expect(f.params[ecdEndFacingWhomParam], whom, reason: line);
         expect(f.note, note, reason: line);
       }
       // A move with its own end facing still reads a direction.
@@ -2262,6 +2262,14 @@ void main() {
             reads('$name $numeral', move, const {});
           }
         }
+      });
+
+      // #2861: every movement that takes a destination takes an end facing,
+      // the hey for five included.
+      test('an end facing, as the other heys take', () {
+        reads('hey for five and face up', 'ecd_hey_for_five', {
+          'endFacing': 'up',
+        });
       });
 
       // `reel for` is new: a line naming a reel of couples is still not a
