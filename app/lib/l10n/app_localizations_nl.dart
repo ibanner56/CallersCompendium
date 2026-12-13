@@ -16311,7 +16311,7 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get danceCheckAssumedHint =>
-      'Als de dans ergens anders progresseert, markeer die figuur dan in de editor als de progressie.';
+      'Als de dans ergens anders progresseert, markeer die figuur dan als de progressie wanneer je de dans bewerkt.';
 
   @override
   String get danceCheckDoesNotProgressBody =>
@@ -16373,7 +16373,7 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get settingsExperimentalCheckChoreographySubtitle =>
-      'Toont bij de details van een contra-dans of de figuren op volgorde kunnen worden gedanst en de rij laten progresseren. Wat de controle meldt, kan een gat in de controle zijn, niet in de dans.';
+      'Toont bij de details van een contra-dans en in de editor of de figuren op volgorde kunnen worden gedanst en de rij laten progresseren. Wat de controle meldt, kan een gat in de controle zijn, niet in de dans.';
 
   @override
   String get danceCheckDoesNotProgressIfProgressionAssumed =>

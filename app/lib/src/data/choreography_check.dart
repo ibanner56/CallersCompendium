@@ -48,3 +48,19 @@ Future<Verification> checkChoreographyInline(Dance dance) async =>
 /// contra dances only (ADR-008 §3.5), so for any other form every dance would
 /// read "Can't check yet", which says nothing about that dance.
 bool choreographyCheckApplies(Dance dance) => dance.form == DanceForm.contra;
+
+/// Whether [a] and [b] would get the same check, so a result for one stands
+/// for the other: they agree on every field Rubric reads (form, formation,
+/// progression, figures and provenance). The sheet's figure names need no
+/// comparison: the chip reads them when the sheet opens.
+///
+/// Not [Dance.==]: the details screen hands over a new, equal dance whenever
+/// anything it watches is written, and the editor builds a new draft, with a
+/// new timestamp, every time any field changes, title and notes included.
+/// Neither may start the check again.
+bool sameChoreography(Dance a, Dance b) =>
+    a.form == b.form &&
+    a.formation == b.formation &&
+    a.progression == b.progression &&
+    a.figuresSource == b.figuresSource &&
+    a.provenance == b.provenance;

@@ -3,6 +3,7 @@ import '../storage/repositories/sync_local_repository.dart';
 import '../imports/dedupe.dart';
 import '../model/dance.dart' show normalizeAlternateTitles;
 import '../model/stored_timestamp.dart';
+import '../taxonomy/figure_as_stored.dart';
 import 'canonical_json.dart';
 import 'sync_codec.dart';
 import 'sync_conflict_compare.dart';
@@ -874,6 +875,9 @@ class SyncMergeEngine {
           };
     final hashes = contentHashes.values.toSet();
     var invisibleTie = false;
+    // Set when the tied versions are one dance once each is stored as this
+    // build stores a dance (below): what every one of them reads as then.
+    String? asStoredVisible;
     if (hashes.length > 1) {
       // A live tie goes to the user (§6.3): there is no newer edit to prefer,
       // and any rule that picked one would discard the other without asking.
@@ -886,13 +890,34 @@ class SyncMergeEngine {
             .map((candidate) => _visibleHash(candidate, aliases))
             .toSet();
         if (visible.length > 1) {
-          return _Resolution.review(
-            _conflict(
-              local: local != null && !local.isDeleted ? local : null,
-              offered: updatedWinners,
-              aliases: aliases,
-            ),
-          );
+          // Dances that differ only in figures a save on this build would
+          // store differently — a borrowed figure one copy holds and the
+          // twin the other was upgraded to (ADR-010 §4.6), or a legacy move
+          // ID — are one dance: nothing the user could weigh differs once
+          // each is stored. Typically one device upgraded with twin tables
+          // the other's build lacks, both at the one-tick stamp
+          // (`DanceRepository.upgradeBorrowedTwinsInStore`). Settled below
+          // without asking, the same way on every device running this build
+          // (sync-spec §6.3, amended 2026-12-13; the maintainer's decision
+          // that day, "One tick past + auto-resolve"). A build whose twin
+          // tables cannot see the two as one still asks.
+          final asStored = address.kind == SyncRecordKind.dance
+              ? updatedWinners
+                    .map(
+                      (candidate) => _asStoredVisibleHash(candidate, aliases),
+                    )
+                    .toSet()
+              : const <String>{};
+          if (asStored.length != 1) {
+            return _Resolution.review(
+              _conflict(
+                local: local != null && !local.isDeleted ? local : null,
+                offered: updatedWinners,
+                aliases: aliases,
+              ),
+            );
+          }
+          asStoredVisible = asStored.single;
         }
         // The versions also differ in something this build keeps for a newer
         // version and cannot judge. It neither settles the tie — the pick
@@ -949,7 +974,26 @@ class SyncMergeEngine {
     // write) — so that every device settles on the surviving id even where
     // its own copy still names a merged-away one; then this device's; then
     // the lowest wire hash, so the pick never depends on peer order.
-    final keptBody = hashes.isEmpty ? null : (hashes.toList()..sort()).first;
+    //
+    // A tie settled as one dance once stored ([asStoredVisible]) keeps, by
+    // the same lowest-hash rule, a copy already stored that way when any is:
+    // the upgraded body, which no upgrade rewrites again. When none is, the
+    // copy kept is not yet as stored: if it still holds a borrowed figure a
+    // twin maps fully, the upgrade after the sync pass rewrites it one tick
+    // past its stamp — the same body and the same stamp on every device
+    // running this build, so they agree again; if it differs only in a
+    // legacy move ID, it waits for its next save, the same kept copy on
+    // every such device meanwhile.
+    final keptFrom = asStoredVisible == null
+        ? hashes
+        : {
+            for (final candidate in updatedWinners)
+              if (_visibleHash(candidate, aliases) == asStoredVisible)
+                contentHashes[candidate]!,
+          };
+    final keptBody = hashes.isEmpty
+        ? null
+        : ((keptFrom.isEmpty ? hashes : keptFrom).toList()..sort()).first;
     final keptBodies =
         updatedWinners
             .where(
@@ -1128,6 +1172,23 @@ class SyncMergeEngine {
     _knownBody(candidate),
     aliases: aliases,
   );
+
+  /// [_visibleHash] of [candidate], a dance, with its figures read as a save
+  /// on this build stores them ([danceFiguresJsonAsStored]: move IDs
+  /// normalised, borrowed figures a twin maps fully upgraded). Nothing else
+  /// in the body is changed, so two copies with equal hashes differ, in what
+  /// the user is shown, only in figures a save would make the same.
+  static String _asStoredVisibleHash(
+    SyncMergeCandidate candidate,
+    Map<SyncRecordKind, Map<String, String>> aliases,
+  ) {
+    final known = _knownBody(candidate);
+    return syncUserVisibleContentHash(candidate.blob.kind, {
+      ...known,
+      if (known.containsKey('figures'))
+        'figures': danceFiguresJsonAsStored(known['figures'], known['form']),
+    }, aliases: aliases);
+  }
 
   /// The parts of [candidate] this build keeps for a newer version and cannot
   /// show or judge (spec §6.7): its kept parts, or the whole body of a record

@@ -438,6 +438,25 @@ void main() {
       expect(moves(imported(['(8) $shadowedLine'])), ['custom']);
     });
 
+    test(
+      "reads a numbered dancer's code through English's grammar (#2981)",
+      () {
+        // Control: contra's reader leaves both lines, which name `N2`; English
+        // country dance reads the code, so the lines are borrowed whole.
+        Figure only(String line) => readTcbBorrowedFigures(
+          line,
+          beats: 8,
+          danceForm: DanceForm.contra,
+        )!.single;
+        final set = only('ones set to N2');
+        expect(set.move, 'ecd_set');
+        expect(set.params['whom'], 'nextNeighbors');
+        final cross = only("ones cross to N2's place");
+        expect(cross.params['destination'], 'placeOf');
+        expect(cross.params['destinationOf'], 'nextNeighbors');
+      },
+    );
+
     test('never reads a square dance\'s line again', () {
       // The Caller's Box import makes every dance a contra; its reading of a
       // line takes the form it is given, and a square's is none.

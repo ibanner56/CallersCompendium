@@ -110,6 +110,7 @@ void main() {
       starPromenadeCenterNoteMigrationDoneKey,
       ecdTurnSingleFacingNoteMigrationDoneKey,
       ecdSetBothSidesBackfillDoneKey,
+      borrowedTwinUpgradeFingerprintKey,
       rollAwayPreV41HalfSashayRepairDoneKey,
       callersBoxRollAwayStayPutRepairDoneKey,
       normalisationDerivedIndexRepairDoneKey,
@@ -186,6 +187,10 @@ void main() {
       isFalse,
     );
     expect(isBackupEligibleSettingKey(ecdSetBothSidesBackfillDoneKey), isFalse);
+    expect(
+      isBackupEligibleSettingKey(borrowedTwinUpgradeFingerprintKey),
+      isFalse,
+    );
 
     for (final key in backupLocalKeys) {
       expect(

@@ -67,6 +67,7 @@ import '../model/bar_timing.dart';
 import '../model/figure.dart';
 import '../model/formation.dart';
 import '../taxonomy/container_destination.dart';
+import '../taxonomy/dance_vocabulary.dart' show dancerWords;
 import '../taxonomy/ecd_taxonomy.dart';
 import '../taxonomy/mirror_figures.dart'
     show ecdAwayFromPartner, ecdTowardPartner, mirrorSide;
@@ -839,12 +840,58 @@ const Map<String, int> _counts = {
 
 const List<String> _coupleTokens = ['ones', 'twos', 'threes', 'fours', 'fives'];
 
+/// A Caller's Box numbered dancer's code in [dancerWords]: a series letter
+/// and a number (`n2`, `p3`, `s1`, `s-1`). The couple codes (`m1`, `w2`) are
+/// read by [_Reader.dancerAt], and the bare `n` and `p` are listed in
+/// [_dancerPhrases].
+final RegExp _tcbCode = RegExp(r'^[nps]-?\d$');
+
+/// The Caller's Box's numbered dancers (`N2`, `P2`, `S2`, #2981), to the
+/// selector each names, read as the contra reader reads them: they are the
+/// keys of [dancerWords] itself, so the two readers cannot disagree about
+/// which codes name which dancers. A code whose selector is not one of ECD's
+/// is left out, so `N5` does not read as a dancer: it is `fifthNeighbors`,
+/// which ECD does not offer (the maintainer's ruling, 13 December 2026). As
+/// the owner of a place, `N5's place` is still the custom destination it
+/// read as before ([_Reader.takeCustomPlace]).
+///
+/// The lexer reads a hyphen between word characters as a space
+/// ([_innerHyphen]), so `S-1` arrives as the two words `s 1`.
+final Map<String, String> _tcbCodePhrases = {
+  for (final MapEntry(key: code, value: selector) in dancerWords.entries)
+    if (_tcbCode.hasMatch(code) && ecdSelectors.contains(selector))
+      code.replaceAll('-', ' '): selector,
+};
+
+/// The words a numbered dancer's code may be followed by, which say what the
+/// code already does: `N2 neighbor`, `P2 partner`, `S2 shadow`, as The
+/// Caller's Box writes them. By the first letter of the code, as contra's
+/// reader takes them (`_takeDancer`).
+const Map<String, Set<String>> _codeNouns = {
+  'n': {'neighbor', 'neighbors'},
+  'p': {'partner', 'partners'},
+  's': {'shadow', 'shadows'},
+};
+
+/// The codes that take the word [_codeNouns] gives: the numbered codes only.
+/// The bare `P` and `N` do not (`P partners swing` stays custom). A call of
+/// this reader's own: contra's reader lets the bare `P` take it, but the
+/// maintainer's ruling named the numbered codes.
+final Set<String> _nounTakingCodes = _tcbCodePhrases.keys.toSet();
+
+/// The first words of [_tcbCodePhrases]: `n2`, and `s` for `S-1`.
+final Set<String> _codeFirstWords = {
+  for (final phrase in _tcbCodePhrases.keys) phrase.split(' ').first,
+};
+
 /// One- and two-word dancer phrases, to the ECD selector each names
 /// (ADR-006 §6.2). Longer phrases are tried first. Couples by number and
 /// singles (`1st role2`) are read by [_Reader.dancerAt] rather than listed;
 /// the neighbour series (`prev`, `next`, `second`, `third`, `fourth`
-/// neighbors) is listed here.
+/// neighbors) is listed here, and so are The Caller's Box's numbered dancers
+/// ([_tcbCodePhrases]).
 final Map<String, String> _dancerPhrases = {
+  ..._tcbCodePhrases,
   'all': 'everyone',
   'everyone': 'everyone',
   'everybody': 'everyone',
@@ -3033,12 +3080,18 @@ class _Reader {
   /// One `the` before one (`3s gate the 2s`, `the first corners`) adds
   /// nothing. (`to the top` after a movement is where it ends, which
   /// [_Reader.takeDestination] reads before any dancers.)
-  (String, int)? dancerAt(int i) {
+  ///
+  /// A numbered dancer's code takes the word that repeats what it names
+  /// (`N2 neighbor`, `P2 partner`, `S2 shadow`, [_codeNouns]). [asFaced] is
+  /// for the dancer an end facing names (`face N2 neighbor`), where only the
+  /// neighbors' code does, as in contra's reader (`_takeFacingDancer`);
+  /// `face P2 partner` is left as text.
+  (String, int)? dancerAt(int i, {bool asFaced = false}) {
     final word = at(i);
     if (word == null) return null;
     if (word == 'the') {
       if (at(i + 1) == 'the') return null;
-      final named = dancerAt(i + 1);
+      final named = dancerAt(i + 1, asFaced: asFaced);
       return named == null ? null : (named.$1, named.$2 + 1);
     }
     // `M1`, `W2`, `1M`: a couple's man or woman (`role1`, `role2`), as the
@@ -3077,6 +3130,15 @@ class _Reader {
         const {'role1', 'role2'}.contains(at(i + 1)) &&
         !_movementFollows(i + 2)) {
       return null;
+    }
+    final spelled = tokens.sublist(i, i + phrase.$2).join(' ');
+    if (_nounTakingCodes.contains(spelled) &&
+        _codeNouns[spelled[0]]!.contains(at(i + phrase.$2))) {
+      // A faced `P2 partner` is not read at all: read as `P2`, its noun would
+      // be left to be taken as the dancer of another slot (`courtesy turn`'s
+      // `whom`), a reading the line does not give.
+      if (asFaced && !spelled.startsWith('n')) return null;
+      return (phrase.$1, phrase.$2 + 1);
     }
     // `top`/`bottom` alone are places, not dancers, unless a movement follows
     // (`top couple` is read above).
@@ -3720,7 +3782,7 @@ class _Reader {
       pos++;
       return true;
     }
-    final dancer = dancerAt(pos);
+    final dancer = dancerAt(pos, asFaced: true);
     if (dancer == null ||
         dancer.$1 == ParamVocab.unspecified ||
         !ecdSelectors.contains(dancer.$1) ||
@@ -3902,7 +3964,7 @@ class _Reader {
     } else {
       return false;
     }
-    final dancers = takeDancers();
+    final dancers = takeDancersNotPlace();
     if (dancers == null || !bag.put('whom', dancers)) return _undo(start);
     bag.put('whomVia', via);
     return true;
@@ -3918,6 +3980,28 @@ class _Reader {
     bag.put('whomVia', 'with');
     if (at(pos) == ',') pos++;
     return true;
+  }
+
+  /// [takeDancers], except that a numbered dancer's code that only owns a
+  /// place is not read as the dancers: `to N2 neighbor's place` is the place
+  /// of the second neighbors, not `N2` and some words left over, and `to N2
+  /// place` is a place [takeCustomPlace] keeps as words, as they read before
+  /// the codes were dancers (#2981). Anything else is [takeDancers].
+  List<String>? takeDancersNotPlace() {
+    final start = pos;
+    final dancers = takeDancers();
+    if (dancers == null) return null;
+    final named = tokens.sublist(start, pos);
+    if (!named.any(_codeFirstWords.contains)) return dancers;
+    final next = at(pos);
+    final ownsPlace =
+        _placeNouns.contains(next) ||
+        (next != null &&
+            (next.endsWith("'s") || next.endsWith("s'")) &&
+            _placeNouns.contains(at(pos + 1)));
+    if (!ownsPlace) return dancers;
+    pos = start;
+    return null;
   }
 
   /// Dancers named after the movement with no preposition (`turn partner`).

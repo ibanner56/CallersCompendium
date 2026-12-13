@@ -404,6 +404,17 @@ void main() {
     // still fails; both sides are asserted to share a classification.
     // Likewise a square's repeat order and new partner keep their text only
     // when they are `other`.
+    //
+    // A dance's form also decides how a figure that a twin maps fully is
+    // stored (ADR-010 §4.6: a save upgrades a contra figure in an English
+    // dance to its English twin), but only for such a figure, so the fixture
+    // holds one no twin maps, and the pair's classifications are asserted
+    // here instead.
+    expect(
+      fieldClassifications['dances.figures_json']!.egress,
+      fieldClassifications['dances.form']!.egress,
+      reason: 'a dance form can decide how its figures are stored',
+    );
     const derivedColumns = <String, Set<String>>{
       'dances.form': {
         'dances.barnes_reference',
@@ -1180,10 +1191,12 @@ class _Fixture {
     // `testFigure` is required rather than `Figure` because a fixture built
     // from variables cannot be checked by reading the source — see the figure
     // fixture ratchet in `package:compendium_core/testing.dart`.
+    // A contra Mad Robin: no twin maps it into ECD, so the save stores it as
+    // it is in both of the fixture's forms (ADR-010 §4.6).
     figures: [
       testFigure(
-        move: 'swing',
-        params: const {'who': 'partners'},
+        move: 'mad_robin',
+        params: const {'beats': 8},
         note: _str('dances.figures_json'),
       ),
     ],

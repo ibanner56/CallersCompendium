@@ -1292,7 +1292,12 @@ class ImportPipeline {
     // below, respecting the repository's referenced-guard.
     await _dances.hardDelete(session.insertedDanceIds, gcOrphanedRefs: false);
     for (final prior in session.updatedDancePriorStates) {
-      await _dances.update(prior);
+      // Put back exactly as it was, bytes and stamp: the undo returns the
+      // dance to its earlier state, so its borrowed figures are not upgraded
+      // here (that would change the body under the old stamp, sync-spec §6.5,
+      // I1), nor afterwards; its next save, or the upgrade after the next
+      // sync pass that applies a dance, does (ADR-010 §4.6).
+      await _dances.update(prior, upgradeBorrowedTwins: false);
     }
     // Deleting inserted dances cascades away their dance_authors rows, and the
     // rolled-back updates drop any references they added, so a created

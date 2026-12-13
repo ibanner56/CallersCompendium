@@ -233,8 +233,9 @@ String ecdSetBothSidesForcedWords(Map<String, Object?> params) =>
 
 /// [template], the template of ECD move [moveId], as [params] need it
 /// worded: a run of changes that states no count reads "a circular hey",
-/// "rights and lefts", not "changes of", and a forward and back that states
-/// no direction names the movement rather than leaving a bare "a double",
+/// "a slow circular hey", "rights and lefts", not "changes of", and a
+/// forward and back that states no direction names the movement rather than
+/// leaving a bare "a double",
 /// a forward and back on a right or left diagonal says "forward on the
 /// right diagonal" (#2968),
 /// a double figure eight that names only who crosses or who casts says that
@@ -252,8 +253,11 @@ String ecdTemplateFor(
         'rights_and_lefts',
         'grand_chain',
       }.contains(move)) {
+    // A slow one with no count reads "a slow circular hey", not "slow a
+    // circular hey" (#2945 follow-up).
     return template
         .replaceFirst('[{changes}] ', '')
+        .replaceFirst(_slowChangesOfA, 'a [{?slow}slow] ')
         .replaceFirst('changes of ', '');
   }
   // A hey's passer and passed are each shown alone; with no `who`, the
@@ -300,6 +304,8 @@ String ecdTemplateFor(
   return template;
 }
 
+const String _slowChangesOfA = '[{?slow}slow] changes of a ';
+
 bool _stated(Object? value) => value != null && value != ParamVocab.unspecified;
 
 /// Whether [who] names partners and no one else.
@@ -332,10 +338,16 @@ String ecdTemplateAsWording(String template) => template
       (m) => '[if ${m[2]} then ${('${m[1]}${m[3]}').trim()}]',
     )
     // The wording form of [ecdTemplateFor]'s choices: a run of changes
-    // with no count, a hey with no `who`, a double figure eight that names
-    // only who crosses or who casts, and a forward and back with no
-    // direction or on a right or left diagonal.
+    // with no count (a slow circular hey's "slow" after the "a"), a hey
+    // with no `who`, a double figure eight that names only who crosses or
+    // who casts, and a forward and back with no direction or on a right or
+    // left diagonal.
     .replaceFirst(' changes of ', ' [if changes then changes of] ')
+    .replaceFirst(
+      ' [if slow then slow] [if changes then changes of] a ',
+      ' [if changes then [if slow then slow] changes of a '
+          'else a [if slow then slow]] ',
+    )
     .replaceFirstMapped(
       RegExp(r'\[([,:]) \{who\}\] \[pass \{whom\}\]'),
       (m) =>

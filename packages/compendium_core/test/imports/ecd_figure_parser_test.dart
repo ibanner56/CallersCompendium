@@ -1,4 +1,6 @@
 import 'package:compendium_core/compendium_core.dart';
+import 'package:compendium_core/src/taxonomy/dance_vocabulary.dart'
+    show dancerWords;
 import 'package:compendium_core/testing.dart';
 import 'package:test/test.dart';
 
@@ -2795,6 +2797,250 @@ void main() {
         // Where a dancer could start the line, `lead` is the movement.
         reads('Lead down the middle', 'ecd_lead', {'where': 'down'});
       });
+    });
+
+    group('The Caller\'s Box\'s numbered dancers (#2981)', () {
+      // The fourteen codes ECD did not read before, to the selector each
+      // names (a fifteenth, `n5`, is declined below). Written out here, not
+      // taken from `dancerWords`, so a change to the table's meaning shows as
+      // a failing line rather than moving the test with it. `s-1` arrives as
+      // the words `s 1` ([_innerHyphen]).
+      const codes = <String, String>{
+        'n0': 'prevNeighbors',
+        'n1': 'neighbors',
+        'n2': 'nextNeighbors',
+        'n3': 'thirdNeighbors',
+        'n4': 'fourthNeighbors',
+        'p0': 'prevPartners',
+        'p1': 'partners',
+        'p2': 'nextPartners',
+        'p3': 'thirdPartners',
+        'p4': 'fourthPartners',
+        'p5': 'fifthPartners',
+        's1': 'shadows',
+        's-1': 'shadows',
+        's2': 'secondShadows',
+      };
+
+      test('as who, as whom and as the dancer faced', () {
+        for (final MapEntry(key: code, value: selector) in codes.entries) {
+          final c = code.toUpperCase();
+          reads('$c courtesy turn', 'ecd_courtesy_turn', {
+            'who': [selector],
+          }, beats: 4);
+          reads('ones courtesy turn $c', 'ecd_courtesy_turn', {
+            'who': ['ones'],
+            'whom': selector,
+          }, beats: 4);
+          reads('partners courtesy turn, face $c', 'ecd_courtesy_turn', {
+            'who': ['partners'],
+            'endFacing': 'facingDancer',
+            'endFacingWhom': selector,
+          }, beats: 4);
+        }
+      });
+
+      test('the issue\'s line reads, and as an English dance\'s typed line', () {
+        final f = read('partners courtesy turn, face N2', beats: 4);
+        expect(f.move, 'ecd_courtesy_turn');
+        // Typed into an English dance, it is ECD's own reading rather than
+        // custom text, which is what shadowing contra's courtesy turn left it.
+        final typed = parseFreeTextFigureEntry(
+          'partners courtesy turn, face N2',
+          taxonomy: _ecd,
+          danceForm: DanceForm.ecd,
+          formationShape: FormationShape.dupleMinor,
+        );
+        expect(typed, hasLength(1));
+        expect(typed.single.move, 'ecd_courtesy_turn');
+        expect(typed.single.params['endFacingWhom'], 'nextNeighbors');
+      });
+
+      test('a code reads as the words for the same dancers do', () {
+        final byCode = read('partners courtesy turn, face N2', beats: 4);
+        final byWords = read(
+          'partners courtesy turn, face second neighbor',
+          beats: 4,
+        );
+        expect(byCode.params, byWords.params);
+        // It reads back in ECD's words, never as the code.
+        final shown = FigureRenderer(_ecd).render(byCode, Dialect.canonical);
+        expect(shown, contains('face second neighbor'));
+        expect(shown.toLowerCase(), isNot(contains('n2')));
+      });
+
+      test('every key of dancerWords reads, bar the ones ECD has no selector '
+          'for', () {
+        // The guard against the two readers drifting: contra and ECD read the
+        // same words. A key ECD does not read has to be named here, with its
+        // reason, so adding one to `dancerWords` is a decision.
+        const declined = {
+          // `fifthNeighbors` is not an ECD selector (the maintainer, 13
+          // December 2026: `N5` stays custom in an English dance).
+          'n5',
+        };
+        for (final MapEntry(key: word, value: selector)
+            in dancerWords.entries) {
+          final spelled = RegExp(r'\d|^[a-z]$').hasMatch(word)
+              ? word.toUpperCase()
+              : word;
+          final f = read('$spelled courtesy turn', beats: 4);
+          if (declined.contains(word)) {
+            expect(f.isCustom, isTrue, reason: word);
+          } else {
+            expect(f.isCustom, isFalse, reason: word);
+            expect(f.params['who'], [selector], reason: word);
+          }
+        }
+        expect(
+          dancerWords.keys.where(declined.contains).length,
+          declined.length,
+          reason: 'a declined key that is no longer a dancerWords key',
+        );
+      });
+
+      test('N5 and the codes with no token stay custom', () {
+        for (final code in ['N5', 'N6', 'P6', 'S3', 'P-1', 'N-1', 'S-2']) {
+          staysCustom('$code courtesy turn');
+          staysCustom('ones courtesy turn $code');
+          staysCustom('partners courtesy turn, face $code');
+        }
+      });
+
+      test('a code is one word', () {
+        // `N 2` and `P 2` are a neighbor or a partner and a stray number; the
+        // codes are read written together, as contra's reader reads them.
+        staysCustom('N 2 courtesy turn');
+        staysCustom('P 2 courtesy turn');
+        // The lexer makes `S-1`'s hyphen a space, so `S 1` reads too.
+        reads('S 1 courtesy turn', 'ecd_courtesy_turn', {
+          'who': ['shadows'],
+        }, beats: 4);
+      });
+
+      test('the word a code repeats: `N2 neighbor`, `P2 partner`, '
+          '`S2 shadow`', () {
+        // As a subject, as The Caller's Box writes them and contra's reader
+        // takes them (`_takeDancer`).
+        for (final (line, selector) in [
+          ('N2 neighbor courtesy turn', 'nextNeighbors'),
+          ('N2 neighbors courtesy turn', 'nextNeighbors'),
+          ('P2 partner courtesy turn', 'nextPartners'),
+          ('P2 partners courtesy turn', 'nextPartners'),
+          ('S2 shadow courtesy turn', 'secondShadows'),
+          ('S1 shadow courtesy turn', 'shadows'),
+          ('S-1 shadow courtesy turn', 'shadows'),
+        ]) {
+          reads(line, 'ecd_courtesy_turn', {
+            'who': [selector],
+          }, beats: 4);
+        }
+        reads('N2 neighbor California twirl', 'ecd_california_twirl', {
+          'who': ['nextNeighbors'],
+        }, beats: 4);
+        reads('ones courtesy turn N2 neighbor', 'ecd_courtesy_turn', {
+          'who': ['ones'],
+          'whom': 'nextNeighbors',
+        }, beats: 4);
+        // The bare `P` and `N` do not take it (the agent's call: contra's
+        // reader lets the bare `P` take it), so these read as they did.
+        staysCustom('N neighbor courtesy turn');
+        staysCustom('P partner courtesy turn');
+        staysCustom('P partners swing');
+        // A code's letter alone is no dancer: `S` has no reading of its own.
+        staysCustom('S courtesy turn');
+      });
+
+      test('as the dancer faced, only the neighbors\' code takes its noun', () {
+        reads('partners courtesy turn, face N2 neighbor', 'ecd_courtesy_turn', {
+          'who': ['partners'],
+          'endFacing': 'facingDancer',
+          'endFacingWhom': 'nextNeighbors',
+        }, beats: 4);
+        // Read as `P2` alone, the left-over `partner` would be taken as the
+        // dancer turned (`whom`): a reading the line does not give. Contra's
+        // reader leaves this line as text too.
+        staysCustom('partners courtesy turn, face P2 partner');
+        staysCustom('partners courtesy turn, face S2 shadow');
+      });
+
+      test('every movement that names dancers reads them', () {
+        reads('N2 turn as couples', 'ecd_turn_as_couples', {
+          'who': ['nextNeighbors'],
+        }, beats: 4);
+        reads('N2 California twirl', 'ecd_california_twirl', {
+          'who': ['nextNeighbors'],
+        }, beats: 4);
+        reads('ones set to N2', 'ecd_set', {
+          'who': ['ones'],
+          'whom': 'nextNeighbors',
+        }, beats: 8);
+        // The place a code's dancers were in (`placeOf`, ECD v2, #2860).
+        reads('ones cross to N2\'s place', 'ecd_cross', {
+          'who': ['ones'],
+          'destination': 'placeOf',
+          'destinationOf': 'nextNeighbors',
+        }, beats: 8);
+        reads('ones cross into P2\'s place', 'ecd_cross', {
+          'who': ['ones'],
+          'destination': 'placeOf',
+          'destinationOf': 'nextPartners',
+        }, beats: 8);
+      });
+
+      test('a code that owns a place is the place\'s owner, not `whom`', () {
+        // `to N2` would be the dancers turned or set to, leaving the rest of
+        // the words with no reading.
+        for (final (line, selector) in [
+          ('ones cross to N2 neighbor\'s place', 'nextNeighbors'),
+          ('ones cross to N2 neighbors\' place', 'nextNeighbors'),
+          ('ones cross to P2 partner\'s place', 'nextPartners'),
+          ('ones cross to N2\'s place', 'nextNeighbors'),
+        ]) {
+          reads(line, 'ecd_cross', {
+            'who': ['ones'],
+            'destination': 'placeOf',
+            'destinationOf': selector,
+          }, beats: 8);
+        }
+        // Words no selector owns stay the custom destination they were.
+        reads('ones cross to N2 place', 'ecd_cross', {
+          'who': ['ones'],
+          'destination': 'custom',
+          'destinationText': 'n2 place',
+        }, beats: 8);
+        // `N5` names no ECD selector, so it owns no place either.
+        reads('ones cross to N5\'s place', 'ecd_cross', {
+          'who': ['ones'],
+          'destination': 'custom',
+          'destinationText': 'n5\'s place',
+        }, beats: 8);
+      });
+
+      test(
+        'what read before still reads: `p`, `n` and the couples\' codes',
+        () {
+          reads('P courtesy turn', 'ecd_courtesy_turn', {
+            'who': ['partners'],
+          }, beats: 4);
+          reads('N courtesy turn', 'ecd_courtesy_turn', {
+            'who': ['neighbors'],
+          }, beats: 4);
+          reads('M1 courtesy turn', 'ecd_courtesy_turn', {
+            'who': ['onesRole1'],
+          }, beats: 4);
+          reads(
+            'partners courtesy turn, face second neighbor',
+            'ecd_courtesy_turn',
+            {
+              'who': ['partners'],
+              'endFacing': 'facingDancer',
+              'endFacingWhom': 'nextNeighbors',
+            },
+            beats: 4,
+          );
+        },
+      );
     });
 
     test('where a movement finishes, after a comma or `and`', () {
