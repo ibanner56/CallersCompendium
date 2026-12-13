@@ -3636,7 +3636,9 @@ has to be judged in its own context.
   English line (`readEcdLineFigures`), and Caller's Companion with its own
   English or contra reading of the line, whichever is not the dance's
   (ADR-010 §9 step 4). "Convert English dances" re-reads with the ECD
-  grammar alone.
+  grammar alone. A line that says `loop` outside a bracketed aside is never
+  read with the ECD grammar into a contra dance (#2967): contra's reading of
+  a loop stands.
 - **Conservative, whole-line, single-move matching.** A line structures only
   when exactly one covered move plus its recognized modifiers (dancer set,
   direction, hand/shoulder, rotation/fraction, places) account for the *entire*
@@ -4634,6 +4636,27 @@ ECD dance.
     (below, #2981). Typed with `;`, `ones courtesy
     turn; face down` is two rows, a courtesy turn and a `face` step, where
     contra's reading kept one courtesy turn.
+- **Loop, draw and hole-in-the-wall** (#2967) are read as movements the
+  taxonomy already has, on every path that uses the ECD grammar.
+  - `loop right`, `1s loop left` (also `clockwise`, `counterclockwise`) is a
+    turn single to that side; `to <dancer>'s place` is the note. Anything
+    else after the side, and a loop around someone, leaves the line custom.
+    ECD's cast is unchanged (the maintainer, 13 December 2026).
+  - `1s draw 2s`, `role2s draw partners halfway` is a poussette with
+    `style: draw`, the drawers as `who` and the drawn as `whom`. **This filing
+    is tentative and may change** (the maintainer, 13 December 2026). With no
+    one drawn the line stays custom; in one step with a poussette, `draw`
+    stays its style.
+  - `hole-in-the-wall` (also `trade`, `pass through` or `cross`) is a
+    `modifier` titled "Hole-in-the-wall trade": a pass through, or a cross
+    where the line says one, across by the right shoulder unless the line
+    says left, and a turn alone. `with partner` names who trade. A diagonal
+    stays custom.
+  - A line that names part of one again straight before or after it (a
+    cross, pass through or turn alone beside a hole-in-the-wall, a poussette
+    with no one drawn beside a draw), with no dancers or the same ones, stays
+    custom, across commas, sentences, `;` clauses and typed rows
+    (`ecdStepsRepeat`).
 - **The Caller's Box's numbered dancers** (#2981). `N0`–`N4`, `P0`–`P5`, `S1`,
   `S-1` and `S2` are dancers in the ECD reader as they are in contra's. The
   reader takes them from `dancerWords` (`taxonomy/dance_vocabulary.dart`),

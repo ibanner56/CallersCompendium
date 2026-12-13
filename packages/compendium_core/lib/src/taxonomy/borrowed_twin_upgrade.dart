@@ -1,7 +1,10 @@
 /// The silent upgrade of borrowed figures to their twins (ADR-010 §4.6): a
 /// figure of another form in a contra or English dance, which a twin in the
 /// dance's own form maps fully ([FigureCounterparts.fullTwin]), is rewritten
-/// as that twin, keeping its beats, note and the rest of the row.
+/// as that twin, keeping its beats, note and the rest of the row. A figure
+/// with no stored count keeps its length, in an English dance in bars of the
+/// dance's meter ([twinOf]), except a step of an English sequence, which
+/// takes a share of the sequence's span and so keeps stating none.
 ///
 /// This file holds the pure rewrite and the fingerprint of the twin tables
 /// that gates the one-time pass over a collection. Where it runs (a save or
@@ -11,12 +14,14 @@ library;
 
 import 'package:meta/meta.dart';
 
+import '../model/bar_count.dart';
 import '../model/dance.dart';
 import '../model/enums.dart';
 import '../model/figure.dart';
 import '../model/figure_source.dart';
 import '../sync/canonical_json.dart';
 import 'figure_counterparts.dart';
+import 'sequence_span.dart';
 
 /// What [upgradeBorrowedTwins] did to one dance.
 @immutable
@@ -37,7 +42,11 @@ final class BorrowedTwinUpgrade {
 
 /// [dance] with each borrowed figure that a twin in its own form maps fully
 /// rewritten as that twin ([FigureCounterparts.fullTwin]), inside sequences,
-/// meanwhiles and modifiers as at the top level.
+/// meanwhiles and modifiers as at the top level. Its bars are counted by
+/// [danceBeatsPerBarForTwins], so a contra figure that states no count keeps
+/// its length in bars in an English dance's meter; a step of an English
+/// sequence that states none keeps stating none, as its time is a share of
+/// the sequence's span ([sequenceSpanIssue]), not its own usual count.
 ///
 /// Only twins are applied: nothing is read again from its words, unlike
 /// "Convert English dances" (`migrateEcdDance`). A figure of the dance's own
@@ -82,8 +91,14 @@ BorrowedTwinUpgrade upgradeBorrowedTwins(
 }) {
   List<Figure>? next;
   var upgraded = 0;
+  final beatsPerBar = danceBeatsPerBarForTwins(dance);
   for (var i = 0; i < figures.length; i++) {
-    final result = _upgrade(figures[i], dance.form, counterparts);
+    final result = _upgrade(
+      figures[i],
+      dance.form,
+      counterparts,
+      beatsPerBar: beatsPerBar,
+    );
     if (result == null) continue;
     next ??= List<Figure>.of(figures);
     next[i] = result.figure;
@@ -92,34 +107,69 @@ BorrowedTwinUpgrade upgradeBorrowedTwins(
   return next == null ? null : (figures: next, upgraded: upgraded);
 }
 
-/// [figure] as a save would store it in a dance of [form]: rewritten as the
-/// twin that maps it fully, inside containers as at the top level, or null
-/// when nothing in it changes. The rule of [upgradeBorrowedTwins] for one
-/// figure, for a caller that holds a figure and a form but no [Dance], such
-/// as dedupe comparing an incoming body with a stored one
-/// (`choreographyFingerprint`).
+/// [figure] as a save would store it in a dance of [form] whose bars hold
+/// [beatsPerBar] beats ([danceBeatsPerBarForTwins] of the dance; null where
+/// it has no one bar length): rewritten as the twin that maps it fully,
+/// inside containers as at the top level, or null when nothing in it
+/// changes. The rule of [upgradeBorrowedTwins] for one figure, for a caller
+/// that holds a figure and a form but no [Dance], such as dedupe comparing
+/// an incoming body with a stored one (`choreographyFingerprint`).
 Figure? upgradeBorrowedTwinFigure(
   Figure figure,
   DanceForm form, {
+  required int? beatsPerBar,
   FigureCounterparts? counterparts,
 }) {
   if (!borrowingForms.contains(form)) return null;
-  return _upgrade(figure, form, counterparts ?? shippedCounterparts)?.figure;
+  return _upgrade(
+    figure,
+    form,
+    counterparts ?? shippedCounterparts,
+    beatsPerBar: beatsPerBar,
+  )?.figure;
 }
+
+/// The beats in one bar of [dance] that the upgrade counts a borrowed
+/// figure's length in ([twinOf]): the bar its editor, Perform and exports
+/// count by ([danceBeatsPerBar]: the stated count, else the meter, else the
+/// phrases' one beats per bar, so the standard structure's 2 where neither
+/// is stated), or null for a dance not English or whose phrases differ in
+/// beats per bar, where the count is kept as it is.
+int? danceBeatsPerBarForTwins(Dance dance) => danceBeatsPerBar(
+  dance.form,
+  dance.phraseStructure,
+  meter: dance.meter,
+  beatsPerBar: dance.beatsPerBar,
+);
 
 // The recursion of `_convert` in ecd_migration.dart, with only a twin applied
 // at a leaf: no re-reading of words, and so no reading that is a container.
 ({Figure figure, int count})? _upgrade(
   Figure figure,
   DanceForm form,
-  FigureCounterparts counterparts,
-) {
+  FigureCounterparts counterparts, {
+  required int? beatsPerBar,
+  bool keepUnstatedCount = false,
+}) {
   if (figure.isContainer) {
     final children = figure.subFigures;
+    // A step of a sequence that states one span for its steps
+    // ([formHasSequenceSpan]) and states no count of its own takes the span's
+    // share ([sequenceSpanIssue]), not its home move's usual count: it keeps
+    // stating none. Only the sequence's own steps share its span: a
+    // meanwhile's sides and a modifier's figures carry a count that is never
+    // counted, and a step that is itself a container states its own.
+    final sharesSpan = figure.isSequence && formHasSequenceSpan(form);
     List<Figure>? next;
     var count = 0;
     for (var i = 0; i < children.length; i++) {
-      final result = _upgrade(children[i], form, counterparts);
+      final result = _upgrade(
+        children[i],
+        form,
+        counterparts,
+        beatsPerBar: beatsPerBar,
+        keepUnstatedCount: sharesSpan,
+      );
       if (result == null) continue;
       next ??= List<Figure>.of(children);
       next[i] = result.figure;
@@ -133,14 +183,30 @@ Figure? upgradeBorrowedTwinFigure(
       count: count,
     );
   }
-  final twin = counterparts.fullTwin(figure, form);
+  final twin = counterparts.fullTwin(
+    figure,
+    form,
+    beatsPerBar: beatsPerBar,
+    keepUnstatedCount: keepUnstatedCount,
+  );
   return twin == null ? null : (figure: twin, count: 1);
 }
 
 /// Bumped when the upgrade itself changes what it does to a figure the same
 /// tables map, so a build with such a change passes over the collection again
 /// though its tables are unchanged.
-const int _upgradeAlgorithmVersion = 1;
+///
+/// 2: a figure with no stored count keeps its length in bars of an English
+/// dance's meter (ADR-010 §4.6, 13 December 2026), and a step of an English
+/// sequence with no stored count keeps none (ADR-010 §9 step 5). The pass that reruns for
+/// it upgrades figures still borrowed; a dance version 1 already upgraded
+/// holds its own form's figures and is not changed again.
+const int _upgradeAlgorithmVersion = 2;
+
+/// [_upgradeAlgorithmVersion], for a test that it has not gone back to a
+/// version an earlier build stored ([twinTablesFingerprint] hashes it).
+@visibleForTesting
+const int borrowedTwinUpgradeAlgorithmVersion = _upgradeAlgorithmVersion;
 
 /// A fingerprint of [tables]: the lowercase hex SHA-256 of a canonical JSON
 /// rendering of every table's forms, its sources, each source's twin and

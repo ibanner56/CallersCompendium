@@ -734,6 +734,7 @@ CcDanceMapping mapCallersCompanionDance(
         leavesLineUnread(own)
             ? readBorrowedFigures(
                     form,
+                    line: line,
                     (lender) => lender.form == DanceForm.ecd
                         ? readEnglish(line, beatsPerBar: barBeats.beatsPerBar)
                         : readContra(line),

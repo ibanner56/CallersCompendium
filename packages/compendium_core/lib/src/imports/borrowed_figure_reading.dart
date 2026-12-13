@@ -78,15 +78,26 @@ bool takesBorrowedReading(
 /// does; otherwise the caller keeps the line as it was, an unrecognized
 /// figure. A square dance, or a form that borrows from none, never calls
 /// [read].
+///
+/// [line] is the text being read. A line that says `loop` outside a bracketed
+/// aside is not read with the English grammar: contra reads a loop itself, as
+/// a cast of 0 places, and keeps one it does not read as text (the
+/// maintainer, 12 December 2026), where the English grammar would make it a
+/// turn single (#2967) *(agent's call)*.
 List<Figure>? readBorrowedFigures(
   DanceForm? danceForm,
   List<Figure>? Function(Taxonomy lenderTaxonomy) read, {
+  required String line,
   FigureCounterparts? counterparts,
 }) {
   if (danceForm == null) return null;
   final c = counterparts ?? shippedCounterparts;
   final lender = lendingFormOf(danceForm, counterparts: c);
   if (lender == null) return null;
+  if (lender == DanceForm.ecd &&
+      _loopWord.hasMatch(line.replaceAll(_aside, ' '))) {
+    return null;
+  }
   final figures = read(c.registry.forForm(lender));
   if (figures == null ||
       !takesBorrowedReading(figures, danceForm, lender, counterparts: c)) {
@@ -94,3 +105,7 @@ List<Figure>? readBorrowedFigures(
   }
   return figures;
 }
+
+/// A bracketed aside, and the word `loop` ([readBorrowedFigures]).
+final RegExp _aside = RegExp(r'\([^()]*\)|\[[^\[\]]*\]');
+final RegExp _loopWord = RegExp(r'\bloops?\b', caseSensitive: false);

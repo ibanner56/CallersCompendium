@@ -253,6 +253,10 @@ English dances. *Author's call* on how:
   them shadowed. Otherwise the line stays an unrecognized figure, as today.
   In free-text entry the user sees the result as they type, labelled with
   its form.
+- *Author's call* (#2967, 13 December 2026): a line that says `loop`
+  outside a bracketed aside is not read with the English grammar. English
+  reads a loop as a turn single, and contra reads one as a cast of 0 places
+  and keeps one it does not read as text.
 - *Author's call:* the importers reach this through the shared reading
   code. The maintainer's "work will follow to address changes to the
   import adapters" (§7, question 6) is separate work; reading a Caller's
@@ -310,10 +314,18 @@ question 7), and that a figure a twin maps fully is upgraded to it silently
   extra pairs ADR-007 §5.1 asks for.
 - **The upgrade** rewrites a borrowed figure that a twin in the dance's own
   form maps fully as that twin, keeping its beats, note and the rest of the
-  row, as "Convert English dances" does for one figure. It runs when a dance
+  row, as "Convert English dances" does for one figure, though their rules
+  for a figure that states no count now differ. In the upgrade such a
+  figure keeps the length it danced: into an English dance, its home
+  move's usual count in bars, counted in the dance's beats per bar
+  (`danceBeatsPerBar`: its Counted in, else its meter, else its phrases'),
+  except a step
+  of an English sequence, which keeps stating none (see §9 step 5);
+  "Convert English dances" keeps the count in beats. It runs when a dance
   is saved, imported or synced in, and once over the collection when a
-  build first has a twin table entry it did not have before; each upgrade
-  is an ordinary edit that syncs. A figure the twin does not map fully
+  build first has a twin table entry it did not have before, or a new
+  version of the upgrade's own rule; each upgrade is an ordinary edit that
+  syncs. A figure the twin does not map fully
   stays as it is (case 3 of §4.5). The upgrade applies only to borrowed
   figures, a dance of one form holding figures of another. It never
   changes a figure in a dance of its own form, and never changes a dance's
@@ -751,6 +763,105 @@ one pull request per step, in this order. Each step updates this section.
    editor's warning even before the dance is saved. The rejected
    alternative counted it until saved, naming a figure that the save then
    silently changes.
+   **The meter of the dance.** *The maintainer decided* (13 December 2026):
+   "Counterparts traveling into ECD should respect the meter of the dance
+   in which they're used." ([#2903](https://github.com/ibanner56/CallersCompendium/issues/2903#issuecomment-7679358463))
+   The first rule kept a figure's home count in
+   beats, so a contra pass through (usual 2 beats, one bar) in an English
+   dance in 3/4 became a 2-beat `ecd_pass_through`, two-thirds of a bar.
+   Since algorithm version 2 of the upgrade, a contra figure that states no
+   count becomes its ECD twin with its usual count read in contra's bars of
+   two beats (the standard `4*8*2`; `contraBeatsPerBar`) and counted in the
+   English dance's beats per bar: a pass through is 3 beats in 3/4 and 2 in
+   2/2 or 6/8, a circle 12 in 3/4. Where that is the twin's usual count, no
+   count is stored, as before. ECD's usual counts are fixed beats that do
+   not follow the meter (`ecd_taxonomy.dart`), so a twin in 3/4 usually
+   stores its count.
+   *Agent's call:* the dance's beats per bar is the bar its editor, Perform
+   and exports count by (`danceBeatsPerBar`): the stated beats per bar,
+   else the meter, else the phrases' one beats per bar, which is 2 in the
+   standard structure, so a dance stating neither keeps the contra count.
+   A dance whose phrases differ in beats per bar has no one bar length and
+   keeps the count as it danced, as before. The rejected alternative
+   counted such a figure by the phrase it starts in, which the upgrade does
+   not know without walking the dance's timing, and which would change if
+   a figure before it changed length.
+   *Agent's call:* a stated count is not converted: a count typed in an
+   English dance's editor is entered in its bars and stored as the dance's
+   beats, and a stored count cannot say whether it was typed or seeded. The
+   editor never seeds a contra figure that has a twin in an English dance:
+   its picker offers only borrowed figures no English figure shadows
+   (`MoveAutocomplete`), and a typed or imported line is taken as borrowed
+   figures only when none is shadowed (`takesBorrowedReading`), so such a
+   figure has no twin to become. A contra figure with a twin reaches an
+   English dance with a stated count another way: chiefly a dance whose
+   Type is changed from contra to English, since every figure picked in a
+   contra dance stores its usual count, and a change of Type keeps counts in
+   beats (`DanceEditorController.setForm`). That count is carried as it is,
+   so a pass through picked while the dance was contra and saved after it
+   was made English in 3/4 becomes a 2-beat `ecd_pass_through`, not the 3
+   beats the meter rule gives one with no count. *The maintainer decided*
+   (13 December 2026, [#2903](https://github.com/ibanner56/CallersCompendium/issues/2903#issuecomment-7679748359))
+   that a change of Type from contra to English converts the count of each
+   contra figure with an English twin into the new dance's bars, choosing
+   that from the options put to them over storing whether a count was
+   seeded or typed and over leaving such counts in contra beats, and that
+   it lands as its own change after this one; until then such a count is
+   carried as it is. A sequence built in a contra dance keeps its span the
+   same way: the span is a stated count, carried as it is, though the same
+   figures outside a sequence would be counted in the new bars.
+   *Agent's call:* a length that is no whole number of the dance's beats
+   (an odd contra count in a bar of three) has no twin there and stays
+   borrowed; no shipped contra source of a twin has an odd count (every
+   default and `paramBeats` value in `contra_taxonomy.dart` is even), so
+   none does today. The
+   rejected alternative rounded it, stating a count no source gave. A
+   length longer than a count can hold (64 beats, as a hey for three's
+   eight bars are in a bar of 9 or more) has no twin there either, and the
+   figure stays borrowed.
+   *Agent's call* (not the maintainer): a step of a `sequence` in a dance
+   whose form gives sequences a span of their own (`formHasSequenceSpan`:
+   English, and square, which does not borrow) that states no count stays
+   with no count when it becomes its twin, whatever the meter and whatever
+   the twin's usual count. Its time is a share of the sequence's span
+   (ADR-006 §5.5, `sequenceSpanIssue`), not its home move's usual count, so
+   a count given it would overstate the sequence: a 12-beat English
+   sequence in 3/4 of a bare contra circle and swing became a 12-beat
+   circle and a 12-beat swing, and the dance gained a
+   `sequence_span_mismatch` warning the user never caused. The same held
+   before the meter rule wherever the twin's usual count differs from the
+   home one (a contra pass through's 2 beats against ECD's 4). The
+   rejected alternative scaled the step's count anyway, which overstates
+   the sequence. Only a sequence's own steps share its span: a meanwhile's
+   sides and a modifier's figures carry counts that are never summed
+   against the container's (`Figure.meanwhile`, `Figure.modifier`), so
+   they keep the rule above, and a step that states a count carries it as
+   it is. "Convert English dances" still gives such a step its home count
+   where the twin's usual count differs, as before.
+   *Agent's call:* whether a twin exists can depend on the bar (a length
+   no count can hold), so the editor's warning asks `fullTwin` with the
+   bar the save counts by, and as a sequence's step for a step of an
+   English sequence: it names exactly the figures the save keeps
+   borrowed. The rejected alternative asked without a bar, which named a
+   figure as upgraded that the save then kept. The save path, the pass
+   over the collection and the import
+   review's draft read the bar length from the dance
+   (`danceBeatsPerBarForTwins`); sync merge's tie rule and dedupe read it
+   from the body's `form`, `phraseStructure`, `meter` and `beatsPerBar` as
+   the archive codec decodes them (`danceBodyBeatsPerBarForTwins`), so
+   every device on a build reads one body the same way. Dedupe still
+   leaves `meter` and `beatsPerBar` out of what it compares, but its
+   figures now depend on them: two copies of a dance that differ in meter
+   and still hold such a figure can fingerprint apart. "Convert English
+   dances" (`ecdTwinOfContraMove`) keeps the old count rule: its dances
+   were stored as contra, it is about to be retired, and threading the bar
+   through its conversion is more than a one-line change.
+   The upgrade's algorithm version is bumped, so the pass over the
+   collection runs again on an installation that ran version 1. A dance
+   version 1 already upgraded holds English figures, no longer borrowed,
+   and is not repaired by the rerun. No distributed build held version 1
+   (no release tag contains ffda2a86c, and releases are built only from
+   tags), so none needs a repair.
    Two devices on one build that upgrade one version of a dance before
    they sync publish the same record, body and stamps, so under sync-spec
    §6.3 the pair is not a tie and they converge (checked against the

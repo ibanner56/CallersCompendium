@@ -1186,7 +1186,7 @@ class SyncMergeEngine {
     return syncUserVisibleContentHash(candidate.blob.kind, {
       ...known,
       if (known.containsKey('figures'))
-        'figures': danceFiguresJsonAsStored(known['figures'], known['form']),
+        'figures': danceFiguresJsonAsStored(known),
     }, aliases: aliases);
   }
 

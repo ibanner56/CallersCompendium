@@ -435,6 +435,21 @@ void main() {
       expect(squareTaxonomy.validateFigure(back), isEmpty);
     });
 
+    test('a square grand square reads back (square taxonomy v2)', () {
+      final figure = Figure(
+        move: 'sq_grand_square',
+        params: const {'fraction': 'half', 'beats': 16},
+      );
+      final json = _bundle(figures: [figure]);
+      final read = decodeArchive(decodeDanceLink(encodeDanceLink(json)));
+      expect(read.errors, isEmpty);
+      final source = read.archive.dances.single.figuresSource;
+      final back = (source as DecodedFigures).figures.single;
+      expect(back.move, 'sq_grand_square');
+      expect(back.params, figure.params);
+      expect(squareTaxonomy.validateFigure(back), isEmpty);
+    });
+
     test('a set to one side and a set to both read back (#2850)', () {
       // ECD taxonomy v2: a param the frozen dictionary has never seen still
       // reads back exactly, so the two sets stay apart through a link.

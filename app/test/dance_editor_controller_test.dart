@@ -5679,6 +5679,86 @@ void main() {
                   ?.data['count']
               as int?;
 
+      test("the warning counts a figure's length in the dance's bars, as a "
+          'save does (ADR-010 §4.6)', () async {
+        final repos = openTestRepositories();
+        // A contra hey for three (16 beats, eight bars) is 96 beats in a bar
+        // of 12, more than a count can hold, so a save keeps it borrowed;
+        // a step of a sequence with no count of its own shares the span and
+        // becomes its twin whatever the bar.
+        final hey = Figure(move: 'hey_for_three', params: const {});
+        expect(
+          shippedCounterparts.fullTwin(hey, DanceForm.ecd),
+          isNotNull,
+          reason: 'control: in the bar of two a twin maps it',
+        );
+        expect(
+          shippedCounterparts.fullTwin(hey, DanceForm.ecd, beatsPerBar: 12),
+          isNull,
+          reason: 'control: in a bar of 12 none does',
+        );
+        Future<DanceEditorController> open(
+          String id,
+          List<Figure> figures, {
+          String meter = '',
+        }) async {
+          await repos.dances.create(
+            Dance(
+              id: id,
+              title: 'English',
+              form: DanceForm.ecd,
+              meter: meter,
+              beatsPerBar: meter.isEmpty ? 12 : null,
+              figures: figures,
+              createdAt: DateTime.utc(2026),
+              updatedAt: DateTime.utc(2026),
+            ),
+            upgradeBorrowedTwins: false,
+          );
+          final controller = DanceEditorController(
+            repositories: repos,
+            danceId: id,
+            dialects: DialectsByForm.all(Dialect.larksRobins),
+            debounce: testDebounce,
+          );
+          await controller.load(
+            dance: await repos.dances.getById(id),
+            fieldDefs: const [],
+          );
+          addTearDown(controller.dispose);
+          return controller;
+        }
+
+        final kept = await open('kept', [hey]);
+        // The meter alone sets the bar too: 11/8 is counted in 11, and eight
+        // bars of it (88 beats) are more than a count holds.
+        final byMeter = await open('byMeter', [hey], meter: '11/8');
+        expect(
+          byMeter.warnings
+              .singleWhere((w) => w.code == 'other_form_figures')
+              .data,
+          containsPair('count', 1),
+        );
+        expect(
+          kept.warnings.singleWhere((w) => w.code == 'other_form_figures').data,
+          containsPair('count', 1),
+        );
+
+        final stepped = await open('stepped', [
+          Figure.sequence(
+            figures: [
+              hey,
+              Figure(move: 'ecd_set', params: const {'beats': 12}),
+            ],
+            beats: 24,
+          ),
+        ]);
+        expect(
+          stepped.warnings.where((w) => w.code == 'other_form_figures'),
+          isEmpty,
+        );
+      });
+
       test('a borrowed figure English has no counterpart for is not '
           'counted (case 4)', () async {
         expect(

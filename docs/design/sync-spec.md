@@ -3130,8 +3130,10 @@ republishes, which is an ordinary upload and needs no special path.
    this build stores them (`danceFiguresJsonAsStored` in
    `packages/compendium_core/lib/src/taxonomy/figure_as_stored.dart`: legacy
    and inverse-pair move IDs normalised, then a borrowed figure that a twin
-   in the dance's own form maps fully rewritten as that twin, ADR-010 §4.6),
-   and nothing else changed. If every copy then has the same user-visible
+   in the dance's own form maps fully rewritten as that twin, ADR-010 §4.6,
+   a figure with no count counted in the bars the body's `phraseStructure`,
+   `meter` and `beatsPerBar` give, as a save of the decoded dance counts
+   them), and nothing else changed. If every copy then has the same user-visible
    body, the tie is settled without the user, as above: the copies differ
    only in figures a save makes the same. Of the copies, the one kept is the
    one with the lowest content hash among those already stored that way

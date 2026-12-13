@@ -57,6 +57,11 @@
 /// `ptr`, `R-file`, `the` before dancers, `with partner` after a pair movement,
 /// a side or an ending after a comma.
 ///
+/// Three named figures are read as movements the taxonomy already has (#2967):
+/// a hole-in-the-wall is a titled `modifier` of a pass through (or a cross)
+/// and a turn alone ([_holeInTheWall]), `loop right` is a turn single
+/// ([_Reader.readLoop]) and a draw is a draw poussette ([_rules]' `draw`).
+///
 /// Role words arrive canonical: [scrubFigureText] turns gendered terms into
 /// `role1`/`role2`, and free-text entry retries a line with the dialect's own
 /// role words read the same way.
@@ -66,6 +71,7 @@ import '../dialect/renderer.dart';
 import '../model/bar_timing.dart';
 import '../model/figure.dart';
 import '../model/formation.dart';
+import '../taxonomy/cast_vocabulary.dart';
 import '../taxonomy/container_destination.dart';
 import '../taxonomy/dance_vocabulary.dart' show dancerWords;
 import '../taxonomy/ecd_taxonomy.dart';
@@ -308,7 +314,7 @@ Figure? recognizeEcdLine(String scrubbed, {int beats = 0, int? ringDancers}) {
     beats: beats,
     ringDancers: ringDancers,
   );
-  if (read == null || ecdCourtesyTurnRepeats([read])) return null;
+  if (read == null || ecdStepsRepeat([read])) return null;
   return _withGroupDestination(read);
 }
 
@@ -345,6 +351,72 @@ bool ecdCourtesyTurnRepeats(List<Figure> steps) {
     }
   }
   return false;
+}
+
+/// Whether [steps], figures danced one after another as
+/// [ecdCourtesyTurnRepeats] takes them, name one figure twice, so that
+/// reading each would dance it twice: the line is kept as text instead.
+bool ecdStepsRepeat(List<Figure> steps) =>
+    ecdCourtesyTurnRepeats(steps) || _namedFigureRepeats(steps);
+
+/// Whether [steps] hold a hole-in-the-wall or a draw (#2967) beside a figure
+/// that only names part of it again, on either side of it.
+///
+/// - A hole-in-the-wall is a pass through or a cross, and a turn alone
+///   (`cross, hole in the wall`, `hole in the wall. Turn alone.`).
+/// - A draw is a poussette, so a poussette naming no one else is that one
+///   (`half poussette, 1s draw 2s`).
+///
+/// Only where the second figure names no dancers, or the same ones: `1s
+/// cross, 2s hole in the wall` is two figures.
+bool _namedFigureRepeats(List<Figure> steps) {
+  final flat = _inTurn(steps).toList();
+  for (var i = 1; i < flat.length; i++) {
+    if (_namesAgain(flat[i - 1], flat[i]) ||
+        _namesAgain(flat[i], flat[i - 1])) {
+      return true;
+    }
+  }
+  return flat.any(
+    (step) =>
+        step.move == meanwhileMove &&
+        step.subFigures.any((side) => _namedFigureRepeats([side])),
+  );
+}
+
+/// [steps] with every `sequence` opened.
+Iterable<Figure> _inTurn(List<Figure> steps) sync* {
+  for (final step in steps) {
+    if (step.move == sequenceMove) {
+      yield* _inTurn(step.subFigures);
+    } else {
+      yield step;
+    }
+  }
+}
+
+/// Whether [other] names again what [named], a hole-in-the-wall or a draw,
+/// already is ([_namedFigureRepeats]).
+bool _namesAgain(Figure named, Figure other) {
+  final Figure core;
+  if (named.move == modifierMove && named.containerTitle == _holeTitle) {
+    const parts = {'ecd_cross', 'ecd_pass_through', 'ecd_turn_alone'};
+    if (!parts.contains(other.move)) return false;
+    core = named.subFigures.first;
+  } else {
+    if (named.move != 'ecd_poussette' ||
+        named.params['style'] != 'draw' ||
+        named.params['whom'] == null ||
+        other.move != 'ecd_poussette' ||
+        other.params['whom'] != null ||
+        other.params['style'] == 'push') {
+      return false;
+    }
+    core = named;
+  }
+  final mine = core.params['who'];
+  final theirs = other.params['who'];
+  return mine == null || theirs == null || '$mine' == '$theirs';
 }
 
 bool _endsInCourtesyTurnStep(Figure step) => step.move == sequenceMove
@@ -1340,6 +1412,17 @@ final List<_VerbPhrase> _verbPhrases = [
   _v('bow', 'honor'),
   _v('clap', 'clap'),
   _v('turn single', 'turn_single'),
+  // A loop is a turn single ([_Reader.readLoop], #2967).
+  _v('loop', _loopVerb),
+  _v('loops', _loopVerb),
+  _v('hole in the wall', _holeRule),
+  _v('hole in the wall trade', _holeRule),
+  _v('hole in the wall pass through', _holeRule),
+  _v('pass through hole in the wall', _holeRule),
+  _v('hole in the wall cross', _holeCrossRule),
+  _v('cross hole in the wall', _holeCrossRule),
+  _v('draw', 'draw'),
+  _v('draws', 'draw'),
   _v('cloverleaf turn single', 'turn_single', {'cloverleaf': true}),
   _v('turn alone', 'turn_alone'),
   // User-ruled 2026-11-27: turn around is turn alone, in every grammar.
@@ -1863,7 +1946,79 @@ Map<String, Object?> _withEndFacing(
   return (ring: context.ringDancers, stated: false);
 }
 
+/// The verb rule of a loop, which [_Reader.readLoop] reads in place of
+/// [_rules].
+const String _loopVerb = 'loop';
+
+/// The verb rules of a hole-in-the-wall: with a pass through, and with the
+/// cross its line names.
+const String _holeRule = 'hole_in_the_wall';
+const String _holeCrossRule = 'hole_in_the_wall_cross';
+const Set<String> _holeRules = {_holeRule, _holeCrossRule};
+
+/// The title of a hole-in-the-wall's `modifier`, as contra's is
+/// (`tcbHoleInTheWall`).
+const String _holeTitle = 'Hole-in-the-wall trade';
+
+/// The pass through, or cross, of a hole-in-the-wall (#2967), which
+/// [_Reader.readStep] puts in a modifier with a turn alone. The maintainer
+/// defined the trade for contra (12 December 2026): the pair pass across by
+/// the right shoulder, each turning alone, so those are stored when the line
+/// does not say otherwise. A `with` names who trade, and one beside a subject
+/// may only be `partner`, as contra's reader has it: another dancer there
+/// names a second pair. A diagonal has no value in ECD's pass through, so
+/// such a line is not read.
+Map<String, Object?>? _holeInTheWall(_Bag b, _Context context) {
+  final viaBy = b.take<bool>('handBy') == true;
+  final hand = b.take<String>('hand');
+  if (hand != null && !viaBy) return null;
+  final shoulder = _shoulder(b, sideIsShoulder: false);
+  if (hand != null && shoulder != null && hand != shoulder) return null;
+  var who = b.take<List<String>>('who');
+  final traded = _whom(b, const {'with'});
+  if (traded == _fail) return null;
+  if (traded is String) {
+    if (who != null && traded != 'partners') return null;
+    who ??= [traded];
+  }
+  return _params({
+    'who': who,
+    'shoulder': shoulder ?? hand ?? 'right',
+    'where': _where(b, const ['across']) ?? 'across',
+    'destination': _dest(b),
+  });
+}
+
+/// A loop's side: `clockwise` is over the right shoulder, as for a cast.
+const Map<String, String> _loopSides = {
+  'right': 'right',
+  'clockwise': 'right',
+  'left': 'left',
+  'counterclockwise': 'left',
+};
+
 final Map<String, _MoveRule> _rules = {
+  _holeRule: _MoveRule('ecd_pass_through', _holeInTheWall),
+  _holeCrossRule: _MoveRule('ecd_cross', _holeInTheWall),
+  // A draw: one dancer walks backward, taking the other forward. Filed as a
+  // draw poussette, the drawers as `who` and the drawn as `whom` (#2967).
+  // TENTATIVE: the maintainer ruled on 13 December 2026 to route `draw` here
+  // for now; this filing may change in the future.
+  'draw': _MoveRule('ecd_poussette', (b, c) {
+    var who = b.take<List<String>>('who');
+    if (who != null && who.length == 1 && who.single == 'everyone') who = null;
+    // A draw draws someone: with no one drawn, the line is not read.
+    final whom = _objectOrWhom(b.take<List<String>>('object'), null);
+    if (whom == null) return null;
+    return _params({
+      'who': who,
+      'whom': whom,
+      'fraction': _fraction(b),
+      'direction': b.take<String>('spin'),
+      'style': 'draw',
+      'destination': _dest(b),
+    });
+  }),
   'set_and_link': _MoveRule('ecd_set_and_link', (b, c) {
     // Everyone sets and links (§7.1), so an "all" adds nothing to hold.
     final who = b.take<List<String>>('who');
@@ -2929,6 +3084,11 @@ class _Reader {
         return null;
       }
     }
+    if (verb.rule == _loopVerb) {
+      final loop = modified ? null : readLoop(who);
+      if (loop == null) pos = start;
+      return loop;
+    }
     // A facing step says which way at once (`face up`, `face partner`).
     if (verb.rule == 'face' && !takeFacingValue(bag)) {
       pos = start;
@@ -2983,8 +3143,15 @@ class _Reader {
     if (moved is String) move = moved;
     // An end facing stated after the movement, on any movement that takes
     // one (ECD v2, #2861).
-    final raw = withWords == null ? null : _withEndFacing(withWords, bag, move);
-    if (raw == null || !bag.allTaken) {
+    // A hole-in-the-wall holds no end facing: its turn alone faces the
+    // dancers back into the set.
+    final hole = _holeRules.contains(verb.rule);
+    final raw = withWords == null
+        ? null
+        : hole
+        ? withWords
+        : _withEndFacing(withWords, bag, move);
+    if (raw == null || !bag.allTaken || (hole && bend)) {
       pos = start;
       return null;
     }
@@ -2992,6 +3159,15 @@ class _Reader {
     final params = {...raw}
       ..remove(_noteSlot)
       ..remove(_moveSlot);
+    if (hole) {
+      return _Step(modifierMove, {
+        'title': _holeTitle,
+        'figures': [
+          _Step(move, params, statedWho: who != null),
+          _Step('ecd_turn_alone', const {}),
+        ],
+      }, statedWho: who != null);
+    }
     if (bend) {
       return _Step(modifierMove, {
         'figures': [
@@ -3003,11 +3179,57 @@ class _Reader {
     return _Step(move, params, note: note, statedWho: who != null);
   }
 
+  /// `loop right`, `role1s loop left to partner's place`, read after the word
+  /// `loop` (#2967): a turn single to the side named. The side follows `loop`
+  /// straight, a dancer's place after `to` is kept as the note, and anything
+  /// else (`loop around partner`) keeps the line custom, as contra's loop
+  /// reader does. Contra reads a loop as a cast of 0 places; for an English
+  /// dance the maintainer ruled it a turn single (13 December 2026), and
+  /// ECD's cast is unchanged.
+  _Step? readLoop(List<String>? who) {
+    final side = _loopSides[at(pos) ?? ''];
+    if (side == null) return null;
+    pos++;
+    String? note;
+    if (at(pos) == 'to') {
+      var end = pos + 1;
+      while (end < tokens.length && !_boundaryWords.contains(tokens[end])) {
+        end++;
+      }
+      final place = castDestinationFromWords(tokens.sublist(pos + 1, end));
+      final phrase = place == null ? '' : castDestinationPhrase(place);
+      // Only a dancer's place, as contra's: `to the top` travels.
+      if (!phrase.endsWith("'s place")) return null;
+      note = phrase;
+      pos = end;
+    }
+    if (!atEnd && !_boundaryWords.contains(at(pos))) return null;
+    return _Step(
+      'ecd_turn_single',
+      {'who': ?who, 'shoulder': side},
+      note: note,
+      statedWho: who != null,
+    );
+  }
+
   _VerbPhrase? verbAt(int i) {
     for (final verb in _verbPhrases) {
-      if (wordsAt(i, verb.words)) return verb;
+      if (!wordsAt(i, verb.words)) continue;
+      // Beside a poussette, `draw` is its style (`draw half poussette`,
+      // [takeStyle]), not a movement of its own.
+      if (verb.rule == 'draw' && _poussetteFollows(i)) continue;
+      return verb;
     }
     return null;
+  }
+
+  /// Whether the step holding the word at [i] names a poussette after it.
+  bool _poussetteFollows(int i) {
+    for (var k = i + 1; k < tokens.length; k++) {
+      if (_boundaryWords.contains(tokens[k])) return false;
+      if (tokens[k] == 'poussette') return true;
+    }
+    return false;
   }
 
   // ---- Dancers.
@@ -3314,7 +3536,7 @@ class _Reader {
       // original places`).
       final ends = at(start) == ','
           ? takeDestination(bag) ||
-                takeStyleWho(bag) ||
+                takeStyleWho(bag, last: true) ||
                 takeShoulder(bag) ||
                 (const {'by', 'giving'}.contains(at(pos)) && takeHand(bag))
           : _finishWords.contains(at(pos)) && takeDestination(bag);
@@ -3330,12 +3552,13 @@ class _Reader {
   /// Whether the movement [rule] reads holds an end facing (ECD v2, #2861).
   /// A turn is a hand or a two-hand turn, which both do.
   static bool _ruleTakesFacing(String rule) =>
-      rule == 'turn' ||
-      (ecdTaxonomy
-              .resolve(_rules[rule]?.id ?? '')
-              ?.params
-              .containsKey('endFacing') ??
-          false);
+      !_holeRules.contains(rule) &&
+      (rule == 'turn' ||
+          (ecdTaxonomy
+                  .resolve(_rules[rule]?.id ?? '')
+                  ?.params
+                  .containsKey('endFacing') ??
+              false));
 
   /// The words a destination may open with that say a movement ends there.
   static const Set<String> _finishWords = {
@@ -3836,13 +4059,19 @@ class _Reader {
     return true;
   }
 
-  /// `role2s push`, `1s draw`: who pushes or draws a poussette (§7.5).
-  bool takeStyleWho(_Bag bag) {
+  /// `role2s push`, `1s draw`: who pushes or draws a poussette (§7.5). With
+  /// [last], only where nothing follows in the step, so that a comma before a
+  /// step of its own (`, 2s draw 1s`) leaves [bag] as it was.
+  bool takeStyleWho(_Bag bag, {bool last = false}) {
     final start = pos;
     final dancers = takeDancers();
     if (dancers == null) return false;
     final style = _styleWords[at(pos) ?? ''];
     if (style == null || (style != 'push' && style != 'draw')) {
+      return _undo(start);
+    }
+    final next = at(pos + 1);
+    if (last && next != null && !_boundaryWords.contains(next)) {
       return _undo(start);
     }
     if (!bag.put('styleWho', dancers) || !bag.put('style', style)) {
@@ -4202,6 +4431,7 @@ _Step _withWho(_Step step, Object who) {
     final children = step.params['figures'] as List;
     final core = children.first as _Step;
     return _Step(modifierMove, {
+      ...step.params,
       'figures': [_withWho(core, who), ...children.skip(1)],
     });
   }
@@ -4248,6 +4478,7 @@ Figure? _figureOf(_Step step) {
     return Figure.modifier(
       figures: [for (final c in children) c!],
       beats: _beatsOf(core),
+      title: step.params['title'] as String?,
     );
   }
   final figure = Figure(move: step.move, params: step.params, note: step.note);
@@ -4323,6 +4554,8 @@ List<Figure> readEcdLineFigures(
           : figure,
     );
   }
+  // Each clause read on its own may name the figure before it again.
+  if (_namedFigureRepeats(figures)) return [whole];
   if (progression) {
     figures.last = figures.last.copyWith(progression: true);
   }

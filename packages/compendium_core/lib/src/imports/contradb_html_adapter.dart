@@ -585,6 +585,7 @@ List<Figure>? readContraDbBorrowedFigures(
   required DanceForm? danceForm,
 }) => readBorrowedFigures(
   danceForm,
+  line: scrubbed,
   (lender) => lender.form == DanceForm.ecd
       ? readEcdLineFigures(scrubbed, beats: beats, progression: progression)
       : [
