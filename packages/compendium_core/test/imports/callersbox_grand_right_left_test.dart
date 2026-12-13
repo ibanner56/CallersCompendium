@@ -419,8 +419,9 @@ void main() {
             'positions (N2R,ML)',
         4,
       ),
-      'Not corpus wording: a neighbor past N4': (
-        'Weave the line with neighbor N5 (L;R to S1)',
+      // `N5` reads since taxonomy v41 (#2907); `N6` is past the series.
+      'Not corpus wording: a neighbor past N5': (
+        'Weave the line with neighbor N6 (L;R to S1)',
         8,
       ),
     };

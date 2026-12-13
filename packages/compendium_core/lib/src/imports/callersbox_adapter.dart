@@ -16,6 +16,7 @@ import 'callersbox_figure_dialect.dart';
 import 'dedupe.dart' show normalizeTitle;
 import 'ecd_figure_parser.dart' show readEcdLineFigures;
 import 'figure_parser.dart';
+import '../taxonomy/dance_formation_context.dart';
 import 'figure_text_scrub.dart';
 import 'formation_set_names.dart';
 import 'import_error.dart';
@@ -270,11 +271,21 @@ class CallersBoxAdapter implements SourceAdapter {
     final permission = (_asString(dance['Permission'])?.trim() ?? '')
         .toLowerCase();
     final isFull = permission == 'full';
+    // Every line is read in the dance's formation, which decides what a
+    // trail buddy is (taxonomy v41, #2907; [trailBuddyDancerSet]). A dance
+    // whose source states none reads in none, not in the duple improper
+    // [_parseFormation] assumes for it.
+    final statesFormation = scrubFigureText(
+      _asString(dance['FormationBase']) ?? '',
+    ).isNotEmpty;
     final figures = isFull
-        ? _assumeCastShoulders(
-            _parseFigures(
-              dance['phrases'],
-              structure: PhraseStructure.parseOrStandard(phraseStructure),
+        ? withDanceFormation(
+            statesFormation ? formation.shape : null,
+            () => _assumeCastShoulders(
+              _parseFigures(
+                dance['phrases'],
+                structure: PhraseStructure.parseOrStandard(phraseStructure),
+              ),
             ),
           )
         : const <Figure>[];
@@ -1917,7 +1928,7 @@ class CallersBoxAdapter implements SourceAdapter {
   /// Dancer-set words that [scrubFigureText] produces for role/couple prefixes
   /// in TCB figure lines (`Men` → `role1s`, `Women` → `role2s`, `Ones` →
   /// `ones`, `Twos` → `twos`), and since taxonomy v40 the third and fourth
-  /// couples (`Threes`, `Fours`).
+  /// couples (`Threes`, `Fours`), and since v41 the fifth (`Fives`, #2907).
   static const _tcbDancerPrefixes = {
     'role1s',
     'role2s',
@@ -1925,6 +1936,7 @@ class CallersBoxAdapter implements SourceAdapter {
     'twos',
     'threes',
     'fours',
+    'fives',
   };
 
   /// A bend-the-line line: a custom figure whose scrubbed text is "bend the
@@ -2042,7 +2054,9 @@ class CallersBoxAdapter implements SourceAdapter {
   /// The dancer [words] names, when it is a value [move]'s `faceWhom` holds.
   static String? _hallFaceDancer(String? move, String words) {
     final numbered = _neighborNumberRe.firstMatch(words)?[1] ?? words;
-    final value = tcbPassPeople[numbered] ?? resolveDancerSetPhrase(numbered);
+    // Through [tcbPassPerson], so `TB` names whom the dance's formation says
+    // (#2907): this runs inside the formation zone [_parseFigures] sets.
+    final value = tcbPassPerson(numbered) ?? resolveDancerSetPhrase(numbered);
     if (value == null || value == ParamVocab.unspecified || move == null) {
       return null;
     }
@@ -3180,12 +3194,14 @@ class CallersBoxAdapter implements SourceAdapter {
   /// TCB people codes that name a ROLE/COUPLE pair — the dancers in the CENTRE
   /// of a short wave (`M`/`W` roles, `1`/`2` the ones/twos). Everything ELSE in
   /// [tcbPassPeople] names a pair RELATIONSHIP (the wave's sides): `N`,
-  /// `N0`–`N4`, `P`/`P1`, `P0`/`P2`–`P5`, `S`/`S1`/`S2`, and since taxonomy
-  /// v38 the square corners `C1`–`C3` (#1975). TCB uses one people-code
+  /// `N0`–`N5`, `P`/`P1`, `P0`/`P2`–`P5`, `S`/`S1`/`S2`, since taxonomy v38
+  /// the square corners `C1`–`C3` (#1975), and since v41 `O`/`ON` and `TB`
+  /// (#2907), the last by the dance's formation. TCB uses one people-code
   /// notation across heys, grand-right-and-lefts and wave annotations, so this
-  /// reuses that single map rather than duplicating it — and a code the map
-  /// omits (`C4`+, out-of-range partner/neighbor/shadow codes, phantoms, trail
-  /// buddies, …) keeps the line custom, exactly as it does everywhere else.
+  /// reuses that single lookup ([tcbPassPerson]) rather than duplicating it —
+  /// and a code it names no set for (`C4`+, out-of-range partner/neighbor/
+  /// shadow codes, phantoms, `TB` with no formation stated, …) keeps the line
+  /// custom, exactly as it does everywhere else.
   static const Map<String, String> _waveRoleCodes = {
     'm': 'role1s',
     'w': 'role2s',
@@ -3196,7 +3212,7 @@ class CallersBoxAdapter implements SourceAdapter {
   /// The pair RELATIONSHIP a TCB people code names, or `null` when the code is
   /// a role/couple pair ([_waveRoleCodes]) or is not modeled at all.
   static String? _wavePairFor(String code) =>
-      _waveRoleCodes.containsKey(code) ? null : tcbPassPeople[code];
+      _waveRoleCodes.containsKey(code) ? null : tcbPassPerson(code);
 
   /// The ROLE/COUPLE pair a TCB people code names, or `null`.
   static String? _waveRoleFor(String code) => _waveRoleCodes[code];

@@ -3461,6 +3461,10 @@ class FigureRenderer {
     'nextNeighbors': 'second neighbor',
     'thirdNeighbors': 'third neighbor',
     'fourthNeighbors': 'fourth neighbor',
+    // v41 (#2907).
+    'fifthNeighbors': 'fifth neighbor',
+    'oppositeNeighbors': 'opposite neighbor',
+    'trailBuddies': 'trail buddy',
     'prevPartners': 'prev partner',
     'nextPartners': 'next partner',
     'thirdPartners': 'third partner',
@@ -5029,8 +5033,9 @@ class FigureRenderer {
   /// [_invertPair]'s invert domain. Used by the `hey` base line to decide which
   /// pass dances "in center" vs "on ends".
   ///
-  /// Plus `threes` and `fours` (taxonomy v40), which ContraDB does not have:
-  /// like the ones, the two dancers of a couple pass each other in the center.
+  /// Plus `threes` and `fours` (taxonomy v40) and `fives` (v41, #2907), which
+  /// ContraDB does not have: like the ones, the two dancers of a couple pass
+  /// each other in the center.
   static const Set<String> _pairTokens = {
     'role1s',
     'role2s',
@@ -5038,6 +5043,7 @@ class FigureRenderer {
     'twos',
     'threes',
     'fours',
+    'fives',
     'firstCorners',
     'secondCorners',
   };

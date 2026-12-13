@@ -104,7 +104,8 @@ void main() {
     test('any other number after a dancer word leaves the line custom', () {
       // Without the marking, "2" would be read as "twice".
       expectCustom('Partner 2 allemande Left');
-      expectCustom('Neighbor 5 allemande Left');
+      // `Neighbor 5` is the fifth neighbors since taxonomy v41 (#2907).
+      expectCustom('Neighbor 6 allemande Left');
     });
   });
 
