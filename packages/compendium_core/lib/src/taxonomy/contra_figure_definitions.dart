@@ -281,12 +281,12 @@ const Map<String, FigureDefinition> contraFigureDefinitions = {
   // TCB "Cast", "Cast off" and "Cast down"; contra_taxonomy.dart `cast` (v40,
   // #770). "Cast off" as a cast down one place, the shoulder reading of
   // left/right and the "cast back" wording are the maintainer's rulings of
-  // 2026-11-19.
+  // 2026-11-19; a loop as a cast of 0 places is theirs of 2026-12-12 (v41).
   'cast': FigureDefinition(
     definition:
         'A dancer turns out, away from the middle of the set, and travels around the outside to a new place.',
     description:
-        'The figure can say which way the dancer goes: up or down the set, or back the way they came, turning over the left or right shoulder. It can also say how many places, whom the dancer goes around, and where they finish. A cast off is a cast down one place, the traditional ending of a trip down the middle and back; in some communities the couple being passed helps the casting dancers around, in others they cast alone. It usually takes 4 beats.',
+        'The figure can say which way the dancer goes: up or down the set, or back the way they came, turning over the left or right shoulder. It can also say how many places, whom the dancer goes around, and where they finish. A loop is a cast of no places: the dancer turns out and comes back to where they started. A cast off is a cast down one place, the traditional ending of a trip down the middle and back; in some communities the couple being passed helps the casting dancers around, in others they cast alone. It usually takes 4 beats.',
   ),
   // TCB "Give and take"; Jennings "GIVE-AND-TAKE" (default side);
   // contra_taxonomy.dart `give_and_take` (who = the role the pair ends beside,

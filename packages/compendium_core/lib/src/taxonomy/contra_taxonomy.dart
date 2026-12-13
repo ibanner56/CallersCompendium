@@ -1108,10 +1108,14 @@ final Taxonomy contraTaxonomy = Taxonomy(
           defaultValue: ParamVocab.unspecified,
           choices: [...castDirections, ParamVocab.unspecified],
         ),
+        // v41 (survey batch F): 0 is a loop, a cast that comes back to its
+        // own place ("role1s loop right"), shown as "cast right" with no
+        // "back" (the maintainer, 2026-12-12).
         'places': ParamSpec(
           ParamKind.places,
           defaultValue: ParamVocab.unspecified,
           choices: [ParamVocab.unspecified],
+          zeroPlace: true,
         ),
         // Who the cast goes around ("cast around neighbor").
         'whom': ParamSpec(
@@ -1130,6 +1134,10 @@ final Taxonomy contraTaxonomy = Taxonomy(
       // The display wording ("cast back", "cast back right", "around …",
       // "to …") is the renderer's.
       renderTemplate: '{who} {move} {direction} {places} {whom} {destination}',
+      // Not `loop` (a cast of 0 places, v41): a search keyword is rewritten
+      // to the move's name, so "loop" would find every cast, and a loop's
+      // canonical text has no word that sets it apart (the agent's call, as
+      // for give & take's `take`).
       searchKeywords: ['cast off', 'cast down', 'cast up', 'cast back'],
       // The beats of the 1,481 casts read from the 1,563 public Caller's Box
       // dances that mention one (2026-11-19): 4 on 1,018, 8 on 191, 2 on 128,
