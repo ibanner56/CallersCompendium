@@ -79,8 +79,9 @@ dances, and a square dance offers only square calls.
 A contra figure in an English dance that has an English twin meaning the
 same, such as a circle, a star, an allemande (a hand turn) or a do si do (a
 back to back), becomes that English figure on its own, keeping its beats and
-note: when you save the dance or import it, when Device Sync brings it from
-another device, and once over your collection when an update adds a twin. The
+note: when you save the dance, import it or restore it from a backup, when
+Device Sync brings it from another device, and once over your collection when
+an update adds a twin. The
 change is an ordinary edit, so it syncs. Only what the figure already says is
 carried across, and a figure that says something its twin can't is left as
 it is. A dance's **Type** is never changed, so a contra dance keeps its contra

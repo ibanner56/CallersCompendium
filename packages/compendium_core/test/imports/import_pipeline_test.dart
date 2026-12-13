@@ -1208,6 +1208,59 @@ void main() {
       final restoredTarget = (await dances.getById(existingId))!;
       expect(restoredTarget.links, isEmpty);
     });
+
+    test('undo puts the target back with its own bytes and stamp, leaving a '
+        'borrowed figure for a later upgrade (ADR-010 §4.6)', () async {
+      final existingId = await seedExisting();
+      // The target as a peer's English dance holding a contra circle, which
+      // a save would upgrade to its twin.
+      final circle = Figure(
+        move: 'circle',
+        params: const {'direction': 'left', 'beats': 8},
+      );
+      expect(
+        shippedCounterparts.fullTwin(circle, DanceForm.ecd)?.move,
+        'ecd_circle',
+      );
+      final priorStamp = DateTime.utc(2026, 3, 1);
+      final seeded = (await dances.getById(existingId))!;
+      await dances.writeFromSync(
+        seeded.copyWith(
+          form: DanceForm.ecd,
+          formation: const Formation(FormationShape.dupleMinor),
+          figures: [circle],
+          updatedAt: priorStamp,
+        ),
+      );
+      final prior = (await dances.getById(existingId))!;
+
+      final incoming = FakeSourceAdapter([
+        record('fake-2', 'Nice Combination'),
+      ]);
+      final batch = await pipeline.plan(incoming, const ImportRequest());
+      final session = await pipeline.commit(
+        batch,
+        now: now,
+        newId: nextId,
+        resolutions: {0: DedupeResolution.variation(existingId)},
+      );
+      // The link-back is an edit stamped now, so it upgrades as it writes.
+      final linked = (await dances.getById(existingId))!;
+      expect(linked.links, isNotEmpty);
+      expect(
+        (linked.figuresSource as DecodedFigures).figures.single.move,
+        'ecd_circle',
+      );
+
+      await pipeline.undo(session);
+      final undone = (await dances.getById(existingId))!;
+      expect(undone, prior);
+      expect(undone.updatedAt, priorStamp);
+      expect(
+        (undone.figuresSource as DecodedFigures).figures.single.move,
+        'circle',
+      );
+    });
   });
 
   group('partial-batch tolerance & structured errors', () {
@@ -2341,18 +2394,26 @@ class _FailingDanceRepository extends DanceRepository {
   final Set<String> failTitles = {};
 
   @override
-  Future<void> create(Dance dance) {
+  Future<void> create(Dance dance, {bool upgradeBorrowedTwins = true}) {
     if (failTitles.contains(dance.title)) {
       throw StateError('injected create failure');
     }
-    return super.create(dance);
+    return super.create(dance, upgradeBorrowedTwins: upgradeBorrowedTwins);
   }
 
   @override
-  Future<void> update(Dance dance, {bool localUserEdit = false}) {
+  Future<void> update(
+    Dance dance, {
+    bool localUserEdit = false,
+    bool upgradeBorrowedTwins = true,
+  }) {
     if (failTitles.contains(dance.title)) {
       throw StateError('injected update failure');
     }
-    return super.update(dance, localUserEdit: localUserEdit);
+    return super.update(
+      dance,
+      localUserEdit: localUserEdit,
+      upgradeBorrowedTwins: upgradeBorrowedTwins,
+    );
   }
 }

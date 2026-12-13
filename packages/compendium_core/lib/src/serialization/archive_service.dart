@@ -172,6 +172,8 @@ class ArchiveRestorer {
     // the database layer re-surfaces the thrown sentinel.
     var abortedForRollback = false;
     var committed = false;
+    // The dances written, for the borrowed-figure upgrade after the commit.
+    final restoredDanceIds = <String>{};
     try {
       await _repos.db.transaction(() async {
         // Dances can reference each other (relatedDance links), so intra-batch
@@ -197,6 +199,7 @@ class ArchiveRestorer {
             abortedForRollback = true;
             throw const _RestoreAborted();
           }
+          restoredDanceIds.addAll(_danceIdsOf(restoredRecords));
           // The parts kept for a peer's newer build are not cleared with the
           // library: a record restored here is stamped at the backup's
           // creation time, still newer than a peer's copy that has not changed since,
@@ -216,6 +219,7 @@ class ArchiveRestorer {
             causalAt: causalAt,
             onProgress: onProgress,
           );
+          restoredDanceIds.addAll(_danceIdsOf(restoredRecords));
           await _repos.syncLocal.clearForRestore(
             restoredRecords: restoredRecords,
             revalidatePending: false,
@@ -245,6 +249,21 @@ class ArchiveRestorer {
       }
     }
     if (committed) {
+      // The dances were written as the archive holds them, under their own
+      // `updatedAt` (`upgradeBorrowedTwins: false` in [_load]), so a borrowed
+      // figure a twin maps fully is upgraded now, as an edit that syncs
+      // (ADR-010 §4.6). Its stamp is the restore's [causalAt], or one tick
+      // past the dance's own when that is later, so the upgrade outranks the
+      // restored body without outranking what another device changed after
+      // the backup (SYNC-1). Before [ensureMigrated], whose own pass would
+      // otherwise stamp them now. A dance it cannot write keeps the archive's
+      // figures, upgraded at its next save, sync or pass.
+      if (restoredDanceIds.isNotEmpty) {
+        await _repos.dances.upgradeBorrowedTwinsInStore(
+          danceIds: restoredDanceIds,
+          now: causalAt,
+        );
+      }
       // The reset above deliberately invalidates the previous sweep marker.
       // Run the complete-library pass after the restore transaction commits so
       // direct ArchiveRestorer callers get the same NFC guarantee as backups.
@@ -456,7 +475,8 @@ class ArchiveRestorer {
         }
         Future<void> compensate() async {
           if (existing != null) {
-            await _repos.dances.create(existing);
+            // Put back as it was, under its own stamp: no upgrade.
+            await _repos.dances.create(existing, upgradeBorrowedTwins: false);
             if (wasTombstoned) {
               await _repos.dances.softDelete(d.id, at: causalAt);
             }
@@ -467,10 +487,14 @@ class ArchiveRestorer {
           final restoredDance = _repairRestoredLegacyFigures(
             _applyRemap(d, choreoRemap, tagRemap, fieldRemap),
           );
+          // As the archive holds it, under the archive's `updatedAt`: an
+          // upgrade here would change the body under that old stamp
+          // (sync-spec §6.5, I1). [restore] upgrades after the commit.
           await _repos.dances.create(
             wasLive
                 ? restoredDance.copyWith(clearDeletedAt: true)
                 : restoredDance,
+            upgradeBorrowedTwins: false,
           );
           if (wasLive) {
             await _repos.dances.softDelete(d.id, at: causalAt);
@@ -744,3 +768,8 @@ class ArchiveRestorer {
 class _RestoreAborted implements Exception {
   const _RestoreAborted();
 }
+
+Iterable<String> _danceIdsOf(Set<SyncRecordAddress> records) => [
+  for (final record in records)
+    if (record.kind == SyncRecordKind.dance) record.recordId,
+];

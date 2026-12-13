@@ -3,7 +3,7 @@
   "user_visible": true,
   "app": {
     "changed": [
-      "A contra figure in an English dance that has an English twin meaning the same, such as a circle, a star, an allemande or a do si do, now becomes that English figure on its own, keeping its beats and note: when you save or import the dance, and when Device Sync brings it from another device. A figure that says something its twin can't stays as it is, and a dance's Type is never changed. The editor's warning about figures of another type no longer counts such a figure."
+      "A contra figure in an English dance that has an English twin meaning the same, such as a circle, a star, an allemande or a do si do, now becomes that English figure on its own, keeping its beats and note: when you save, import or restore the dance from a backup, and when Device Sync brings it from another device. A figure that says something its twin can't stays as it is, and a dance's Type is never changed. The editor's warning about figures of another type no longer counts such a figure."
     ],
     "data_migrations": [
       "The first time the app opens after this update, it turns the contra figures in your English dances that have such a twin into English figures, once. Each changed dance is saved as an ordinary edit, so it syncs to your other devices. It happens again after a later update adds or changes a twin."

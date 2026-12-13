@@ -1,4 +1,3 @@
-import 'dart:async';
 import 'dart:convert';
 import 'dart:math';
 
@@ -85,15 +84,31 @@ final class ConfiguredSyncCoordinatorFactory {
         endpoint: endpoint,
         syncId: syncId,
         deviceId: deviceId,
-        onAppliedKinds: (kinds) {
-          onBeforeAppliedInvalidation?.call();
-          markSyncAppliedTablesUpdated(repositories.db, kinds);
-          unawaited(upgradeBorrowedTwinsAfterSyncApply(repositories, kinds));
-        },
+        onAppliedKinds: syncAppliedKindsHandler(
+          repositories,
+          beforeInvalidation: () => onBeforeAppliedInvalidation?.call(),
+        ),
       ).call,
     );
   }
 }
+
+/// What the production coordinator does when a sync pass reports the kinds
+/// it applied ([IsolatedSyncPassOperation.onAppliedKinds]): calls
+/// [beforeInvalidation], invalidates the main connection's live queries over
+/// those kinds' tables ([markSyncAppliedTablesUpdated]), both before it
+/// returns, then upgrades the borrowed figures the pass may have brought in
+/// ([upgradeBorrowedTwinsAfterSyncApply]). The isolate boundary ignores the
+/// returned future, which completes when the upgrade has; a test awaits it.
+Future<void> Function(Set<SyncRecordKind> kinds) syncAppliedKindsHandler(
+  CompendiumRepositories repositories, {
+  void Function()? beforeInvalidation,
+  DateTime Function()? clock,
+}) => (kinds) {
+  beforeInvalidation?.call();
+  markSyncAppliedTablesUpdated(repositories.db, kinds);
+  return upgradeBorrowedTwinsAfterSyncApply(repositories, kinds, clock: clock);
+};
 
 /// Upgrades, as an ordinary stamped edit, the borrowed figures a sync pass
 /// may have brought in that a twin in their dance's own form maps fully
@@ -117,25 +132,26 @@ final class ConfiguredSyncCoordinatorFactory {
 /// decodes only the dances it can change. It also catches a dance a failed
 /// pass applied before it threw, which no id list would name.
 ///
-/// A failure is logged and dropped: the figures stay as the peer sent them,
-/// which the editor still shows and checks, and the next pass that applies a
-/// dance, or the next save of the dance, upgrades them.
+/// A failure is logged and dropped, a dance at a time: the figures of a dance
+/// that could not be written stay as the peer sent them, which the editor
+/// still shows and checks, and the next pass that applies a dance, or the
+/// next save of the dance, upgrades them.
 Future<int> upgradeBorrowedTwinsAfterSyncApply(
   CompendiumRepositories repositories,
   Set<SyncRecordKind> kinds, {
   DateTime Function()? clock,
 }) async {
   if (!kinds.contains(SyncRecordKind.dance)) return 0;
+  const source = 'sync_runtime.upgradeBorrowedTwinsAfterSyncApply';
   try {
-    return await repositories.dances.upgradeBorrowedTwinsInStore(
+    final outcome = await repositories.dances.upgradeBorrowedTwinsInStore(
       now: (clock ?? DateTime.now)().toUtc(),
+      onDanceFailed: (_, error, stack) =>
+          logCaughtError(error, stack, source: source),
     );
+    return outcome.upgraded;
   } on Object catch (error, stack) {
-    logCaughtError(
-      error,
-      stack,
-      source: 'sync_runtime.upgradeBorrowedTwinsAfterSyncApply',
-    );
+    logCaughtError(error, stack, source: source);
     return 0;
   }
 }

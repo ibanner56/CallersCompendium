@@ -321,7 +321,7 @@ question 7), and that a figure a twin maps fully is upgraded to it silently
   figures until its form is changed. The first build with the shared
   tables counts today's `_twins` entries as new, so its pass over the
   collection upgrades the contra figures in English dances that those
-  entries map fully, which today wait for "Convert English dances". The
+  entries map fully, which until then waited for "Convert English dances". The
   maintainer confirmed that the upgrade covers them (§7, question 2).
 - **Sync.** Two devices may upgrade the same figure before they sync. Both
   write the same twin with the same values; how sync settles two such
@@ -433,7 +433,7 @@ follow-up the same day.
    "if it's a perfect mapping we should silently upgrade to the
    in-taxonomy figures on behalf of the user, rather than hand them a
    potentially-confusing popup". Asked whether that covers the contra twins
-   already in English dances, which today wait for "Convert English
+   already in English dances, which then waited for "Convert English
    dances": "silent upgrade should only apply to dances in one form with
    figures from another". The maintainer added that "Convert English
    dances" dates from before English was a dance type and "will likely be
@@ -633,19 +633,36 @@ one pull request per step, in this order. Each step updates this section.
    or English dance that `FigureCounterparts.fullTwin` maps fully as the
    twin, inside containers as at the top level, and leaves every other
    figure, a square dance and the dance's form as they are; it re-reads no
-   words. It runs in three places. A save or an import upgrades as it
-   writes (`DanceRepository._upsert`, beside the taxonomy normalisation, so
-   every create and update, a restore included). A sync write keeps the
+   words. It runs in four places. A save or an import upgrades as it
+   writes (`DanceRepository._upsert`, beside the taxonomy normalisation),
+   on every create and update whose caller stamps the write. A caller that
+   writes a record with a stamp it keeps passes `upgradeBorrowedTwins:
+   false`, since a changed body under a kept stamp would break sync-spec
+   §6.5's I1: an archive restore writes each dance as the backup holds it
+   and, once the restore commits, upgrades the restored dances as ordinary
+   edits stamped after the backup's creation time (sync-spec §6.11,
+   SYNC-1); an import's undo puts back the dance it replaced, bytes and
+   stamp, and upgrades nothing afterwards, since the next save or pass over
+   the collection does. Every other write that keeps a record's stamp —
+   the sync write, and a trash restore (*agent's call* below) — is
+   likewise not upgraded as it writes. A sync write keeps the
    peer's bytes (`writeFromSync`), so after a pass that applied a dance the
    app's sync runtime calls `DanceRepository.upgradeBorrowedTwinsInStore`,
-   which writes each dance it changes as an ordinary edit stamped with a new
-   `updatedAt`, like "Convert English dances", and writes none it does not
-   change (sync-spec §6.5, I2); the write schedules the pass that uploads
-   it. And `ensureMigrated` runs the same method over the collection when
-   the fingerprint of the shipped twin tables (`twinTablesFingerprint`, a
-   SHA-256 of a canonical rendering of every table's entries and mappings)
-   differs from the one stored at `__borrowed_twin_upgrade_fingerprint__`,
-   absent included, and stores it once the pass succeeds. The marker is
+   which writes each dance it changes as an ordinary edit stamped after
+   both the clock and the dance's own `updatedAt` (`_stampAfter`), like
+   "Convert English dances", and writes none it does not change (I2); the
+   write schedules the pass that uploads it. And `ensureMigrated` runs the
+   same method over the collection when the fingerprint of the shipped twin
+   tables (`twinTablesFingerprint`, a SHA-256 of a canonical rendering of
+   every table's entries and mappings) differs from the one stored at
+   `__borrowed_twin_upgrade_fingerprint__`, absent included, and stores it
+   once every candidate is upgraded. The method writes each dance in its
+   own nested transaction, so a dance whose write fails is logged and left
+   as it is while the rest are upgraded; the marker then stays unwritten so
+   the next launch tries again, and no failure, nor any error the pass
+   throws, stops `ensureMigrated` from completing. It rebuilds the derived
+   index for each chunk of written dances in one bulk pass, reporting
+   progress through `onDerivedRebuildProgress`. The marker is
    installation state (`deviceScoped`, left out of backups) and is listed
    among the one-time repairs the migration preflight snapshots for. The
    editor's warning no longer counts a figure a twin maps fully (case 2 of
@@ -672,6 +689,17 @@ one pull request per step, in this order. Each step updates this section.
    before upgrades the figure at its next save or sync rather than in a
    pass. The rejected alternative fingerprinted the taxonomy versions too,
    which would pass over the collection at every taxonomy release.
+   *Agent's call:* a trash restore (`DanceRepository.restore`) brings a
+   dance back with its own body and stamp and does not upgrade it, so that
+   undoing a delete revives the record rather than also editing it; the
+   dance is upgraded at its next save, or by the next pass over the
+   collection. The rejected alternative ran the stamped upgrade over the
+   restored ids, adding a content edit to every Undo.
+   *Agent's call:* an archive restore stamps its upgrade from the backup's
+   creation time, not the clock, so that a restored dance does not outrank
+   an edit a peer made after the backup (SYNC-1); `_stampAfter` still puts
+   the stamp after the dance's own. The rejected alternative stamped at the
+   clock.
    *Agent's call:* a figure the upgrade will change is not counted by the
    editor's warning even before the dance is saved. The rejected
    alternative counted it until saved, naming a figure that the save then

@@ -115,11 +115,15 @@ void main() {
     );
     expect(moves((await repos.dances.getById('upgradable'))!), ['circle']);
 
-    final changed = await repos.dances.upgradeBorrowedTwinsInStore(now: now);
-    expect(changed, 1);
+    final outcome = await repos.dances.upgradeBorrowedTwinsInStore(now: now);
+    expect(outcome.upgraded, 1);
+    expect(outcome.failed, 0);
     final upgraded = (await repos.dances.getById('upgradable'))!;
     expect(moves(upgraded), ['ecd_circle']);
     expect(upgraded.updatedAt, now);
+    // The derived rows follow the upgraded figures, one search row a dance.
+    expect(await indexedMoves(db, 'upgradable'), ['ecd_circle']);
+    expect(await ftsRows(db, 'upgradable'), 1);
     for (final id in ['kept', 'contra']) {
       final dance = (await repos.dances.getById(id))!;
       expect(dance.updatedAt, created, reason: id);
@@ -129,17 +133,67 @@ void main() {
 
     // Already upgraded: nothing is written, so nothing is stamped (I2).
     final later = DateTime.utc(2026, 7, 1);
-    expect(await repos.dances.upgradeBorrowedTwinsInStore(now: later), 0);
-    expect((await repos.dances.getById('upgradable'))!.updatedAt, now);
-    // Named ids too.
     expect(
-      await repos.dances.upgradeBorrowedTwinsInStore(
-        danceIds: ['upgradable', 'kept', 'contra', 'missing'],
-        now: later,
-      ),
+      (await repos.dances.upgradeBorrowedTwinsInStore(now: later)).upgraded,
       0,
     );
     expect((await repos.dances.getById('upgradable'))!.updatedAt, now);
+    // Named ids too.
+    expect(
+      (await repos.dances.upgradeBorrowedTwinsInStore(
+        danceIds: ['upgradable', 'kept', 'contra', 'missing'],
+        now: later,
+      )).upgraded,
+      0,
+    );
+    expect((await repos.dances.getById('upgradable'))!.updatedAt, now);
+  });
+
+  test('the stamp moves forward even when the stored one is later than '
+      'the clock', () async {
+    final db = openTestDatabase();
+    addTearDown(db.close);
+    final repos = reposFor(db);
+    final ahead = DateTime.utc(2027, 1, 1);
+    await repos.dances.writeFromSync(
+      english('e', [circle]).copyWith(updatedAt: ahead),
+    );
+    expect(now.isBefore(ahead), isTrue);
+    await repos.dances.upgradeBorrowedTwinsInStore(now: now);
+    final dance = (await repos.dances.getById('e'))!;
+    expect(moves(dance), ['ecd_circle']);
+    expect(dance.updatedAt.isAfter(ahead), isTrue);
+  });
+
+  test('a dance that cannot be written is rolled back alone and reported; '
+      'the rest are upgraded', () async {
+    final db = openTestDatabase();
+    addTearDown(db.close);
+    final repos = reposFor(db);
+    final level = await repos.difficultyLevels.createCustom(
+      label: 'Challenge',
+      position: 9,
+    );
+    await repos.dances.writeFromSync(
+      english('blocked', [circle]).copyWith(difficultyLevelId: level.id),
+    );
+    await repos.dances.writeFromSync(english('fine', [circle]));
+    // The level is tombstoned under the live dance, so writing it throws.
+    await tombstoneLevel(db, level.id);
+
+    final failures = <String>[];
+    final outcome = await repos.dances.upgradeBorrowedTwinsInStore(
+      now: now,
+      onDanceFailed: (id, _, _) => failures.add(id),
+    );
+    expect(outcome.upgraded, 1);
+    expect(outcome.failed, 1);
+    expect(failures, ['blocked']);
+    expect(moves((await repos.dances.getById('fine'))!), ['ecd_circle']);
+    final blocked = (await repos.dances.getById('blocked'))!;
+    expect(moves(blocked), ['circle']);
+    expect(blocked.updatedAt, created);
+    expect(await indexedMoves(db, 'blocked'), ['circle']);
   });
 
   group('the pass over the collection', () {
@@ -196,21 +250,133 @@ void main() {
       expect(dance.updatedAt, created);
     });
 
-    test('writes no marker when the pass throws, so it runs again', () async {
+    test('never stops startup: a dance it cannot write is reported, the '
+        'others are upgraded, and no marker is written until it can', () async {
+      final db = openTestDatabase();
+      addTearDown(db.close);
+      final setup = reposFor(db);
+      await setup.ensureMigrated();
+      final level = await setup.difficultyLevels.createCustom(
+        label: 'Challenge',
+        position: 9,
+      );
+      await setup.dances.writeFromSync(
+        english('blocked', [circle]).copyWith(difficultyLevelId: level.id),
+      );
+      await setup.dances.writeFromSync(english('fine', [circle]));
+      await tombstoneLevel(db, level.id);
+      await db.customUpdate(
+        'DELETE FROM settings WHERE key = ?',
+        variables: [Variable<String>(borrowedTwinUpgradeFingerprintKey)],
+      );
+
+      final errors = <Object>[];
+      await reposFor(
+        db,
+      ).ensureMigrated(onRecoverableError: (error, _) => errors.add(error));
+      expect(errors, hasLength(1));
+      expect(moves((await setup.dances.getById('fine'))!), ['ecd_circle']);
+      expect(moves((await setup.dances.getById('blocked'))!), ['circle']);
+      expect(await marker(db), isNull);
+
+      // The next open, with the fault gone, upgrades it and records the pass.
+      await db.customUpdate(
+        'UPDATE difficulty_levels SET deleted_at = NULL WHERE id = ?',
+        variables: [Variable<String>(level.id)],
+      );
+      await reposFor(db).ensureMigrated();
+      expect(moves((await setup.dances.getById('blocked'))!), ['ecd_circle']);
+      expect(await marker(db), jsonEncode(shippedTwinTablesFingerprint));
+    });
+
+    test('a pass that throws outright is reported, not rethrown, and writes '
+        'no marker', () async {
       final db = openTestDatabase();
       addTearDown(db.close);
       final failing = _FailingUpgradeDances(db);
-      final repos = reposFor(db, dances: failing);
-      await expectLater(repos.ensureMigrated(), throwsStateError);
+      final errors = <Object>[];
+      await reposFor(
+        db,
+        dances: failing,
+      ).ensureMigrated(onRecoverableError: (error, _) => errors.add(error));
       expect(failing.calls, 1);
+      expect(errors.single, isStateError);
       expect(await marker(db), isNull);
 
-      // The next open, whose pass succeeds, records it.
       await reposFor(db).ensureMigrated();
       expect(await marker(db), jsonEncode(shippedTwinTablesFingerprint));
     });
+
+    test('reports its progress through the migration\'s channel', () async {
+      final db = openTestDatabase();
+      addTearDown(db.close);
+      final setup = reposFor(db);
+      await setup.ensureMigrated();
+      for (final id in ['a', 'b', 'c']) {
+        await setup.dances.writeFromSync(english(id, [circle]));
+      }
+      await db.customUpdate(
+        'DELETE FROM settings WHERE key = ?',
+        variables: [Variable<String>(borrowedTwinUpgradeFingerprintKey)],
+      );
+      final seen = <DerivedRebuildProgress>[];
+      await reposFor(db).ensureMigrated(onDerivedRebuildProgress: seen.add);
+      expect(seen.first, const DerivedRebuildProgress(completed: 0, total: 3));
+      expect(seen.last, const DerivedRebuildProgress(completed: 3, total: 3));
+    });
+  });
+
+  group('an archive restore', () {
+    test('writes the archive\'s dance as it is, then upgrades it as an edit '
+        'stamped past the backup\'s', () async {
+      final db = openTestDatabase();
+      addTearDown(db.close);
+      final repos = reposFor(db);
+      await repos.ensureMigrated();
+      final backupMade = DateTime.utc(2026, 2, 1);
+      final archived = english('e', [circle]);
+      final result = await ArchiveRestorer(repos).restore(
+        CompendiumArchive(exportedAt: backupMade, dances: [archived]),
+        backupCreatedAt: backupMade,
+      );
+      expect(result.errors, isEmpty);
+      final dance = (await repos.dances.getById('e'))!;
+      expect(moves(dance), ['ecd_circle']);
+      expect(dance.updatedAt.isAfter(archived.updatedAt), isTrue);
+      // Stamped at the restore's causal time, not now (SYNC-1).
+      expect(dance.updatedAt, backupMade);
+    });
   });
 }
+
+Future<void> tombstoneLevel(CompendiumDatabase db, String id) =>
+    db.customUpdate(
+      'UPDATE difficulty_levels SET deleted_at = ? WHERE id = ?',
+      variables: [
+        Variable<int>(DateTime.utc(2026, 5).millisecondsSinceEpoch ~/ 1000),
+        Variable<String>(id),
+      ],
+    );
+
+Future<List<String>> indexedMoves(CompendiumDatabase db, String id) async => [
+  for (final row
+      in await db
+          .customSelect(
+            'SELECT move FROM dance_figures WHERE dance_id = ? ORDER BY idx',
+            variables: [Variable<String>(id)],
+          )
+          .get())
+    row.read<String>('move'),
+];
+
+Future<int> ftsRows(CompendiumDatabase db, String id) async =>
+    (await db
+            .customSelect(
+              'SELECT count(*) AS n FROM dance_fts WHERE dance_id = ?',
+              variables: [Variable<String>(id)],
+            )
+            .getSingle())
+        .read<int>('n');
 
 final class _FailingUpgradeDances extends DanceRepository {
   _FailingUpgradeDances(CompendiumDatabase db)
@@ -223,9 +389,12 @@ final class _FailingUpgradeDances extends DanceRepository {
   int calls = 0;
 
   @override
-  Future<int> upgradeBorrowedTwinsInStore({
+  Future<BorrowedTwinStoreUpgrade> upgradeBorrowedTwinsInStore({
     Iterable<String>? danceIds,
     required DateTime now,
+    void Function(String danceId, Object error, StackTrace stack)?
+    onDanceFailed,
+    DerivedRebuildProgressCallback? onProgress,
   }) async {
     calls++;
     throw StateError('upgrade failed');

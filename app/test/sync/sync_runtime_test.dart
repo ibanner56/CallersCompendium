@@ -1,7 +1,9 @@
 import 'package:compendium_app/src/screens/settings/settings_keys.dart';
 import 'package:compendium_app/src/sync/sync_runtime.dart';
 import 'package:compendium_core/compendium_core.dart';
-import 'package:drift/drift.dart' show driftRuntimeOptions;
+import 'package:compendium_app/src/diagnostics/crash_reporter.dart';
+import 'package:compendium_app/src/diagnostics/error_log.dart';
+import 'package:drift/drift.dart' show Variable, driftRuntimeOptions;
 import 'package:flutter_test/flutter_test.dart';
 
 import '../support/test_repositories.dart';
@@ -106,12 +108,54 @@ void main() {
       await writePeerDance();
       expect(move(await stored()), 'circle');
 
+      // Through the handler the production coordinator hands the sync
+      // worker, which also tells the controller and invalidates first.
+      var told = 0;
+      await syncAppliedKindsHandler(
+        repos,
+        beforeInvalidation: () => told++,
+        clock: () => now,
+      )({SyncRecordKind.dance});
+      expect(told, 1);
+      expect(move(await stored()), 'ecd_circle');
+      expect((await stored()).updatedAt, now);
+    });
+
+    test('logs a dance it cannot write, and still upgrades the rest', () async {
+      final sink = _RecordingSink();
+      installCaughtErrorLog(sink);
+      addTearDown(resetCaughtErrorLogForTesting);
+      final level = await repos.difficultyLevels.createCustom(
+        label: 'Challenge',
+        position: 9,
+      );
+      await repos.dances.writeFromSync(
+        Dance(
+          id: 'blocked',
+          title: 'Blocked',
+          form: DanceForm.ecd,
+          figures: [circle],
+          difficultyLevelId: level.id,
+          createdAt: created,
+          updatedAt: created,
+        ),
+      );
+      await writePeerDance();
+      // The level is tombstoned under the live dance, so writing it throws.
+      await repos.db.customUpdate(
+        'UPDATE difficulty_levels SET deleted_at = ? WHERE id = ?',
+        variables: [
+          Variable<int>(DateTime.utc(2026, 5).millisecondsSinceEpoch ~/ 1000),
+          Variable<String>(level.id),
+        ],
+      );
+
       final changed = await upgradeBorrowedTwinsAfterSyncApply(repos, {
         SyncRecordKind.dance,
       }, clock: () => now);
       expect(changed, 1);
       expect(move(await stored()), 'ecd_circle');
-      expect((await stored()).updatedAt, now);
+      expect(sink.sources, ['sync_runtime.upgradeBorrowedTwinsAfterSyncApply']);
     });
 
     test('does nothing after a pass that applied no dance', () async {
@@ -125,4 +169,12 @@ void main() {
       expect((await stored()).updatedAt, created);
     });
   });
+}
+
+class _RecordingSink implements CrashLogSink {
+  final List<String> sources = [];
+
+  @override
+  void record(Object error, StackTrace? stack, {required String source}) =>
+      sources.add(source);
 }

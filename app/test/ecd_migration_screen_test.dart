@@ -10,6 +10,10 @@ import 'figures_support.dart';
 
 /// Settings → Convert English dances (ADR-006 §12.1 F5).
 
+/// An English dance holding a contra circle. The tests write it with
+/// `writeFromSync`, as sync writes it, so it keeps that circle: a save would
+/// upgrade it to its English twin (ADR-010 §4.6), leaving "Convert English
+/// dances" nothing to convert.
 Dance _dance(
   String id, {
   DanceForm form = DanceForm.ecd,
@@ -31,10 +35,6 @@ Dance _dance(
     updatedAt: now,
   );
 }
-
-// The English dances are written as sync writes them, keeping their contra
-// circle: a save would upgrade it to its English twin (ADR-010 §4.6), leaving
-// "Convert English dances" nothing to convert.
 
 Future<void> _pump(WidgetTester tester, CompendiumRepositories repos) async {
   await tester.pumpWidget(

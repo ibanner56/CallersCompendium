@@ -903,10 +903,20 @@ class CompendiumRepositories {
   /// [onDerivedRebuildProgress], when supplied, is forwarded to
   /// [DanceRepository.rebuildAllDerived] so the caller (e.g. the app's startup
   /// screen) can show determinate progress for the post-migration derived-index
-  /// rebuild instead of an indeterminate spinner (#440).
+  /// rebuild instead of an indeterminate spinner (#440). The pass that
+  /// upgrades borrowed figures to their twins reports through it too, from
+  /// zero to its own total, after any rebuild has reported.
+  ///
+  /// [onRecoverableError] hears the failures of a pass that does not stop
+  /// startup: a dance the borrowed-figure upgrade could not write
+  /// ([_upgradeBorrowedTwinsIfNeeded]), which is retried at the next open.
   Future<void> ensureMigrated({
     DerivedRebuildProgressCallback? onDerivedRebuildProgress,
-  }) => _migration ??= _runMigration(onDerivedRebuildProgress);
+    void Function(Object error, StackTrace stack)? onRecoverableError,
+  }) => _migration ??= _runMigration(
+    onDerivedRebuildProgress,
+    onRecoverableError,
+  );
   Future<void>? _migration;
 
   /// The completion markers of every one-time repair [ensureMigrated] can
@@ -1019,6 +1029,7 @@ class CompendiumRepositories {
 
   Future<void> _runMigration(
     DerivedRebuildProgressCallback? onDerivedRebuildProgress,
+    void Function(Object error, StackTrace stack)? onRecoverableError,
   ) async {
     try {
       // Force the lazily-opened database to run its migration strategy now, so
@@ -1184,7 +1195,10 @@ class CompendiumRepositories {
       await CompendiumSyncStorage(this).promoteRetainedSyncFields();
       // After the promotion, which must reach a record before anyone edits
       // it, since this pass edits dances.
-      await _upgradeBorrowedTwinsIfNeeded();
+      await _upgradeBorrowedTwinsIfNeeded(
+        onProgress: onDerivedRebuildProgress,
+        onRecoverableError: onRecoverableError,
+      );
     } catch (_) {
       // Don't cache a failed migration: clear the memo so a subsequent call
       // retries. The durable marker is still set (only deleted after a
@@ -1204,24 +1218,42 @@ class CompendiumRepositories {
   /// Unlike the sweeps above, the pass is not a silent repair of this
   /// database's bytes but an ordinary edit
   /// ([DanceRepository.upgradeBorrowedTwinsInStore]): each dance it changes
-  /// is stamped and syncs, and its derived rows are rebuilt as it is written.
-  /// The marker is written only after the pass returns, so a pass that throws
-  /// leaves it as it was and runs again on the next open; one that ran but
-  /// changed nothing writes it too.
-  Future<void> _upgradeBorrowedTwinsIfNeeded() async {
-    final fingerprint = jsonEncode(shippedTwinTablesFingerprint);
-    final marker = await db
-        .customSelect(
-          'SELECT value_json FROM settings WHERE key = ? AND deleted_at IS NULL',
-          variables: [Variable.withString(borrowedTwinUpgradeFingerprintKey)],
-        )
-        .get();
-    if (marker.isNotEmpty &&
-        marker.single.read<String>('value_json') == fingerprint) {
-      return;
+  /// is stamped and syncs. Its progress goes to [onProgress].
+  ///
+  /// It never stops startup. A dance it cannot write is rolled back alone and
+  /// reported to [onRecoverableError], as is any other failure of the pass,
+  /// and the marker is then left as it was, so the next open retries; with
+  /// the others upgraded, the retry writes only what is still owed. The
+  /// marker is written only when every candidate was examined and every
+  /// change written; a pass that changed nothing writes it too.
+  Future<void> _upgradeBorrowedTwinsIfNeeded({
+    DerivedRebuildProgressCallback? onProgress,
+    void Function(Object error, StackTrace stack)? onRecoverableError,
+  }) async {
+    try {
+      final fingerprint = jsonEncode(shippedTwinTablesFingerprint);
+      final marker = await db
+          .customSelect(
+            'SELECT value_json FROM settings WHERE key = ? '
+            'AND deleted_at IS NULL',
+            variables: [Variable.withString(borrowedTwinUpgradeFingerprintKey)],
+          )
+          .get();
+      if (marker.isNotEmpty &&
+          marker.single.read<String>('value_json') == fingerprint) {
+        return;
+      }
+      final outcome = await dances.upgradeBorrowedTwinsInStore(
+        now: DateTime.now().toUtc(),
+        onDanceFailed: (_, error, stack) =>
+            onRecoverableError?.call(error, stack),
+        onProgress: onProgress,
+      );
+      if (outcome.failed > 0) return;
+      await _writeSweepMarker(borrowedTwinUpgradeFingerprintKey, fingerprint);
+    } on Object catch (error, stack) {
+      onRecoverableError?.call(error, stack);
     }
-    await dances.upgradeBorrowedTwinsInStore(now: DateTime.now().toUtc());
-    await _writeSweepMarker(borrowedTwinUpgradeFingerprintKey, fingerprint);
   }
 
   /// The fingerprint of the whole in-scope set a completed scan covered.

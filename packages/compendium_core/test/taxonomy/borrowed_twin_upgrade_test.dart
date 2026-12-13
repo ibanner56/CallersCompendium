@@ -205,5 +205,90 @@ void main() {
       final all = {shippedTwinTablesFingerprint, removed, changed, added};
       expect(all, hasLength(4));
     });
+
+    test('changes when any one field it hashes changes', () {
+      final base = contraToEcdTwins;
+      final circleTwin = base.twins['circle']!;
+      // Control: the circle's twin states, fills, declines and keeps nothing,
+      // so each variant below adds a value where there was none.
+      expect(circleTwin.stated, isEmpty);
+      expect(circleTwin.fill, isNull);
+      expect(circleTwin.declines, isEmpty);
+      expect(circleTwin.keeps, isEmpty);
+      String withCircle(FigureTwin twin) => twinTablesFingerprint([
+        FigureTwinTable(
+          from: base.from,
+          to: base.to,
+          twins: {...base.twins, 'circle': twin},
+          noOpValues: base.noOpValues,
+          unstatedValues: base.unstatedValues,
+        ),
+        ecdToContraTwins,
+      ]);
+      String withTable({
+        Map<String, Object>? noOpValues,
+        Map<String, Object>? unstatedValues,
+      }) => twinTablesFingerprint([
+        FigureTwinTable(
+          from: base.from,
+          to: base.to,
+          twins: base.twins,
+          noOpValues: noOpValues ?? base.noOpValues,
+          unstatedValues: unstatedValues ?? base.unstatedValues,
+        ),
+        ecdToContraTwins,
+      ]);
+      final variants = <String, String>{
+        'id': withCircle(FigureTwin('ecd_star', circleTwin.carried)),
+        'carried': withCircle(
+          FigureTwin(circleTwin.id, {...circleTwin.carried, 'hand'}),
+        ),
+        'stated': withCircle(
+          FigureTwin(
+            circleTwin.id,
+            circleTwin.carried,
+            stated: const {'direction': 'left'},
+          ),
+        ),
+        'fill': withCircle(
+          FigureTwin(
+            circleTwin.id,
+            circleTwin.carried,
+            fill: const {'direction': 'left'},
+          ),
+        ),
+        'declines': withCircle(
+          FigureTwin(
+            circleTwin.id,
+            circleTwin.carried,
+            declines: const {'singleFile': true},
+          ),
+        ),
+        'keeps': withCircle(
+          FigureTwin(circleTwin.id, circleTwin.carried, keeps: const {'beats'}),
+        ),
+        'noOpValues': withTable(
+          noOpValues: {...base.noOpValues, 'hand': 'none'},
+        ),
+        'unstatedValues': withTable(
+          unstatedValues: {...base.unstatedValues, 'hand': 'none'},
+        ),
+        // A table's forms: the same entries as an ECD-to-contra table.
+        'forms': twinTablesFingerprint([
+          FigureTwinTable(
+            from: base.to,
+            to: base.from,
+            twins: base.twins,
+            noOpValues: base.noOpValues,
+            unstatedValues: base.unstatedValues,
+          ),
+          ecdToContraTwins,
+        ]),
+      };
+      for (final MapEntry(key: field, value: fingerprint) in variants.entries) {
+        expect(fingerprint, isNot(shippedTwinTablesFingerprint), reason: field);
+      }
+      expect(variants.values.toSet(), hasLength(variants.length));
+    });
   });
 }

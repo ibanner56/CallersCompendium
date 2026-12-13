@@ -2030,6 +2030,10 @@ class _CompendiumAppState extends State<CompendiumApp>
     await _appData.repositories.ensureMigrated(
       onDerivedRebuildProgress: (progress) =>
           _derivedRebuildProgress.value = progress,
+      // A pass that does not stop startup (the borrowed-figure upgrade)
+      // reports what it could not do here, and retries at the next open.
+      onRecoverableError: (error, stack) =>
+          logCaughtError(error, stack, source: 'startup.ensure_migrated'),
     );
     try {
       await widget.releaseRepairSnapshotPin?.call();
