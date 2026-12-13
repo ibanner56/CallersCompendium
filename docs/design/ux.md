@@ -40,8 +40,8 @@ Visual design: Material 3 adaptive (Flutter), light/dark/high-contrast themes.*
   leading edge and Search at the far right; its "Navigation bar size" setting
   draws the tabs at the rail's scale (Full size, the default: icon pill, label
   underneath), or with the icon beside the label (Medium), or smaller
-  (Compact). Both sync, so every desktop shows the same navigation; a phone
-  or tablet ignores them. From
+  (Compact). Both sync, so every desktop has the same choice; a phone or
+  tablet ignores them. From
   900 px, list/detail split panes, where the row open in
   the detail pane carries a `primary` bar down its left edge (plus a `primary`
   title; `selectedRowShape`, issue #2156 — a bar and not a fill, because the

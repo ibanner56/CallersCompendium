@@ -480,7 +480,7 @@ On a computer (Linux, macOS or Windows) only:
   icon and label, for the densest bar. You can choose it once the bar is on.
 
 Both sync to your other devices with [Device Sync](./device-sync.md), so every
-computer you use shows the same navigation. A phone or tablet keeps its own
+computer you use has the same choice. A phone or tablet keeps its own
 navigation.
 
 ### Easter eggs
