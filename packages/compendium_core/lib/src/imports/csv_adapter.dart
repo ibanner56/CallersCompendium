@@ -869,6 +869,7 @@ StructuredDraft csvRowToDraft(
     if (!leavesLineUnread(figures)) return figures;
     return readBorrowedFigures(
           danceForm,
+          line: text,
           (lender) => readAs(
             text,
             lender.form == DanceForm.ecd

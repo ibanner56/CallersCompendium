@@ -2910,8 +2910,8 @@ If the amended change needs that pass to re-run, it needs a marker of its own.
       `ecd_cast` takes no 0, and the ECD migration leaves a loop as it is
       (its words read in ECD as a cast with no count, which would drop the
       0). That makes a loop the one contra cast value ECD's does not share
-      (ADR-006 §9.4). The maintainer ruled on 13 December 2026 that ECD's
-      cast takes 0 as well; that change is tracked on #2967.
+      (ADR-006 §9.4). An English line's loop reads as a turn single instead
+      (the maintainer, 13 December 2026, #2967; `imports.md`).
     - **Older devices (v40)** know `cast` but not a count of 0:
       `validateFigure` reports `invalid_param_value` for a loop, and v40 shows it
       as "cast back right 0 places". (Read from the current code's validator

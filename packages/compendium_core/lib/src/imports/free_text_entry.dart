@@ -452,6 +452,7 @@ List<Figure> parseFreeTextFigureEntry(
   // and no further fallback, since its [danceForm] is not passed.
   return readBorrowedFigures(
         danceForm,
+        line: input,
         (lender) => _parseOwnForm(
           input,
           taxonomy: lender,
