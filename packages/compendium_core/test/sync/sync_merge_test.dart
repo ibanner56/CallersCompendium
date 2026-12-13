@@ -1405,6 +1405,74 @@ void main() {
     });
   });
 
+  group('a tempo (#2969), which no build up to v0.11.2-beta writes', () {
+    const ecd = {'form': 'ecd'};
+
+    test('comes from the most recent copy of the merged form that holds one, '
+        'even when the newest copy holds the other newer fields', () {
+      // The newest copy holds a meter, so it speaks for the v0.11 fields, but
+      // a build that wrote a meter may know nothing of a tempo.
+      final body = mergeDanceCandidates([
+        _danceCandidate(
+          'a-survivor',
+          'Shared',
+          updatedSeconds: 1,
+          extra: const {...ecd, 'tempo': 112},
+        ),
+        _danceCandidate(
+          'b-middle',
+          'Shared',
+          updatedSeconds: 2,
+          extra: const {...ecd, 'tempo': 120},
+        ),
+        _danceCandidate(
+          'z-newest',
+          'Shared',
+          updatedSeconds: 3,
+          extra: const {...ecd, 'meter': '3/2'},
+        ),
+      ]).winner.blob.body;
+      expect(body['tempo'], 120);
+      expect(body['meter'], '3/2');
+    });
+
+    test('skips a copy of another form', () {
+      final body = mergeDanceCandidates([
+        _danceCandidate(
+          'a-survivor',
+          'Shared',
+          updatedSeconds: 1,
+          extra: const {...ecd, 'tempo': 112},
+        ),
+        _danceCandidate(
+          'z-contra',
+          'Shared',
+          updatedSeconds: 2,
+          extra: const {'tempo': 132},
+        ),
+      ]).winner.blob.body;
+      expect(body['tempo'], 112);
+    });
+
+    test('is left out when no copy of the merged form holds one', () {
+      final body = mergeDanceCandidates([
+        _danceCandidate('a-survivor', 'Shared', updatedSeconds: 1, extra: ecd),
+        _danceCandidate(
+          'm-contra',
+          'Shared',
+          updatedSeconds: 2,
+          extra: const {'tempo': 132},
+        ),
+      ]).winner.blob.body;
+      expect(body.keys, isNot(contains('tempo')));
+      final plain = mergeDanceCandidates([
+        _danceCandidate('a-survivor', 'Shared', updatedSeconds: 1, extra: ecd),
+        _danceCandidate('z-newest', 'Shared', updatedSeconds: 2, extra: ecd),
+      ]).winner.blob.body;
+      expect(plain.keys, isNot(contains('tempo')));
+    });
+  });
+
   test(
     'fresh attach excludes tombstones and preserves deterministic merge rules',
     () {

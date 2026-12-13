@@ -20,6 +20,7 @@ abstract final class CollectionFacetIds {
   static const String tunes = 'tunes';
   static const String meter = 'meter';
   static const String musicalKey = 'musical-key';
+  static const String tempo = 'tempo';
   static const String tags = 'tags';
   static const String source = 'source';
 
@@ -38,6 +39,7 @@ abstract final class CollectionFacetIds {
     tunes,
     meter,
     musicalKey,
+    tempo,
     tags,
     source,
   ];

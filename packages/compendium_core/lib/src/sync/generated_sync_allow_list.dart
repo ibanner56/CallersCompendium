@@ -62,6 +62,7 @@ const Map<SyncRecordKind, Set<String>> generatedShareableWirePaths = {
     'squareKind',
     'status',
     'tagIds',
+    'tempo',
     'title',
     'tunes',
     'updatedAt',

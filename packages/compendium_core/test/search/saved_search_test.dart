@@ -91,6 +91,7 @@ void main() {
       ..sourceIds.add('s1')
       ..meters.add('6/8')
       ..musicalKeys.add('D minor')
+      ..setTempo(min: 110, max: 120)
       ..choiceValues['diff'] = {'easy', 'hard'}
       ..booleanValues['teach'] = true
       ..textValues['note'] = const TextFacetState(
@@ -168,6 +169,7 @@ void main() {
       expect(back.facets.tunes, ['Dmaj', '6/8']);
       expect(back.facets.historyVenue, VenueKey.record('v1'));
       expect(back.facets.historyMonths, 12);
+      expect((back.facets.tempoMin, back.facets.tempoMax), (110, 120));
       expect(
         describeFilter(filterOf(back)),
         describeFilter(filterOf(original)),
@@ -472,6 +474,28 @@ void main() {
       'over 64 KiB': {
         'v': 1,
         'facets': {'tunes': List.filled(200, 'x' * 400)},
+      },
+      'a tempo range with no bound': {
+        'v': 1,
+        'facets': {'tempo': <String, Object?>{}},
+      },
+      'a tempo bound that is not a whole number': {
+        'v': 1,
+        'facets': {
+          'tempo': {'min': 110.5},
+        },
+      },
+      'a tempo bound past what the panel takes': {
+        'v': 1,
+        'facets': {
+          'tempo': {'max': 1000},
+        },
+      },
+      'an unknown tempo key': {
+        'v': 1,
+        'facets': {
+          'tempo': {'min': 110, 'step': 2},
+        },
       },
     };
     bad.forEach((name, value) {

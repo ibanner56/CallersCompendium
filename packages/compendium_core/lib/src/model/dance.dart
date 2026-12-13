@@ -68,6 +68,44 @@ const int kMaxSquareDetailLength = 200;
 /// clamped rather than rejected; the editor stops typing at it.
 const int kMaxBarnesReferenceLength = 100;
 
+/// Whether a dance of [form] carries a [Dance.tempo]: only an English
+/// country dance does (maintainer, 2026-12-13, #2969: "English dances
+/// only"). Elsewhere the [Dance] constructor clears it, as it clears the
+/// Barnes reference ([formHasBarnesReference]), and an importer keeps
+/// another form's stated tempo where it kept it before the field existed.
+bool formHasTempo(DanceForm form) => form == DanceForm.ecd;
+
+/// The slowest [Dance.tempo], in beats per minute. The same bounds as the
+/// Perform screen's tap-tempo metronome, which reads these constants.
+const int kMinDanceTempo = 30;
+
+/// The fastest [Dance.tempo], in beats per minute; see [kMinDanceTempo].
+const int kMaxDanceTempo = 300;
+
+/// Whether [bpm] is a tempo a dance can hold: [kMinDanceTempo] to
+/// [kMaxDanceTempo], both included.
+bool isDanceTempoInRange(int bpm) =>
+    bpm >= kMinDanceTempo && bpm <= kMaxDanceTempo;
+
+final RegExp _tempoDigits = RegExp(r'^[0-9]+$');
+
+/// [raw] as a [Dance.tempo] when it states one an import may take: an
+/// integer, or text that is digits only once trimmed, within
+/// [isDanceTempoInRange]; otherwise `null`. Anything else ("about 120",
+/// "120.5", "-1", "400") is `null`, so the importer keeps the value where it
+/// went before the field existed rather than dropping it (#2969).
+int? danceTempoFromImport(Object? raw) {
+  final int? value = switch (raw) {
+    final int i => i,
+    // tryParse, not parse: a run of digits too long for an int is null.
+    final String s when _tempoDigits.hasMatch(s.trim()) => int.tryParse(
+      s.trim(),
+    ),
+    _ => null,
+  };
+  return value != null && isDanceTempoInRange(value) ? value : null;
+}
+
 /// [titles] as [Dance.alternateTitles] holds them: each with its runs of
 /// whitespace (line breaks included) made one space, trimmed, and cut to
 /// [kMaxAlternateTitleLength]; then the empty ones and the repeats of an
@@ -128,6 +166,7 @@ class Dance {
     this.meter = '',
     this.musicalKey = '',
     String barnesReference = '',
+    int? tempo,
     this.squareKind = SquareKind.main,
     this.repeatOrder = SquareRepeatOrder.unstated,
     String repeatOrderText = '',
@@ -168,6 +207,13 @@ class Dance {
        barnesReference = formHasBarnesReference(form)
            ? truncateOnRuneBoundary(barnesReference, kMaxBarnesReferenceLength)
            : '',
+       // Likewise only an English dance has a tempo ([formHasTempo]), and
+       // only one in range: a file or sync body holding another value reads
+       // as no tempo, as an out-of-range Barnes reference is clamped rather
+       // than failing the dance. The editor and the importers never pass one.
+       tempo = tempo != null && formHasTempo(form) && isDanceTempoInRange(tempo)
+           ? tempo
+           : null,
        // The text says what `other` means, so it is kept only with `other`:
        // a value the dropdown has moved off leaves nothing behind to store,
        // send or show.
@@ -279,6 +325,15 @@ class Dance {
   /// ([formHasBarnesReference]). Never parsed: shown on the dance page, the
   /// dance card and shared text, and searched, as typed.
   final String barnesReference;
+
+  /// The speed the dance is danced at, as a metronome marking in whole beats
+  /// per minute, or `null` when not stated (ADR-006 R2: nothing is inferred).
+  /// Always `null` for a form other than ECD ([formHasTempo]), and otherwise
+  /// within [kMinDanceTempo]..[kMaxDanceTempo]: the constructor clears any
+  /// other value. Shown, edited, filtered by range and carried by every file
+  /// and by Device Sync, but not by a dance link; Perform's tap-tempo
+  /// metronome does not start from it.
+  final int? tempo;
 
   /// What a square dance record holds: its main part, a break, or patter
   /// (ADR-007 §8.1). Defaults to [SquareKind.main]. Like the other square
@@ -474,7 +529,7 @@ class Dance {
   /// `copyWith(difficultyLevelId: 'difficulty-advanced',
   /// clearDifficultyLevel: true)` clears it. The
   /// same holds for `clearComposedOn` / `clearInterpretedOn` /
-  /// `clearRevisedOn` / `clearRating` /
+  /// `clearRevisedOn` / `clearRating` / `clearTempo` /
   /// `clearProvenance`.
   Dance copyWith({
     String? title,
@@ -491,6 +546,8 @@ class Dance {
     String? meter,
     String? musicalKey,
     String? barnesReference,
+    int? tempo,
+    bool clearTempo = false,
     SquareKind? squareKind,
     SquareRepeatOrder? repeatOrder,
     String? repeatOrderText,
@@ -546,6 +603,7 @@ class Dance {
     meter: meter ?? this.meter,
     musicalKey: musicalKey ?? this.musicalKey,
     barnesReference: barnesReference ?? this.barnesReference,
+    tempo: clearTempo ? null : (tempo ?? this.tempo),
     squareKind: squareKind ?? this.squareKind,
     repeatOrder: repeatOrder ?? this.repeatOrder,
     repeatOrderText: repeatOrderText ?? this.repeatOrderText,
@@ -625,6 +683,7 @@ class Dance {
       meter: meter,
       musicalKey: musicalKey,
       barnesReference: barnesReference,
+      tempo: tempo,
       squareKind: squareKind,
       repeatOrder: repeatOrder,
       repeatOrderText: repeatOrderText,
@@ -680,6 +739,7 @@ class Dance {
       other.meter == meter &&
       other.musicalKey == musicalKey &&
       other.barnesReference == barnesReference &&
+      other.tempo == tempo &&
       other.squareKind == squareKind &&
       other.repeatOrder == repeatOrder &&
       other.repeatOrderText == repeatOrderText &&

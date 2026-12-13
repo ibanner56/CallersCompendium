@@ -397,14 +397,14 @@ void main() {
     }
 
     // A column whose stored value another column decides: a dance's form
-    // clears its Barnes reference unless the form is ECD
-    // (`formHasBarnesReference`), so moving the form off ECD also moves that
-    // column. Declared, like the key aliases, so an undeclared dependency
+    // clears its Barnes reference and its tempo unless the form is ECD
+    // (`formHasBarnesReference`, `formHasTempo`), so moving the form off ECD
+    // also moves those columns. Declared, like the key aliases, so an undeclared dependency
     // still fails; both sides are asserted to share a classification.
     // Likewise a square's repeat order and new partner keep their text only
     // when they are `other`.
     const derivedColumns = <String, Set<String>>{
-      'dances.form': {'dances.barnes_reference'},
+      'dances.form': {'dances.barnes_reference', 'dances.tempo'},
       'dances.repeat_order': {'dances.repeat_order_text'},
       'dances.new_partner': {'dances.new_partner_text'},
     };
@@ -942,6 +942,7 @@ const _valuePairs = <String, List<Object?>>{
   'dances.status': ['active', 'draft'],
   'dances.phrase_structure': ['6*8*2', '4*8*2'],
   'dances.rating': [3, 4],
+  'dances.tempo': [112, 120],
   'dances.mixed_level': [false, true],
   'dances.mixer': [false, true],
   // `other` first, so the texts that go with it are kept and seeded.
@@ -1187,6 +1188,7 @@ class _Fixture {
     musicalKey: _str('dances.musical_key'),
     alternateTitles: [_str('dances.alternate_titles')],
     barnesReference: _str('dances.barnes_reference'),
+    tempo: _int('dances.tempo'),
     squareKind: SquareKind.fromWireName(_str('dances.square_kind'))!,
     repeatOrder: SquareRepeatOrder.fromWireName(_str('dances.repeat_order'))!,
     repeatOrderText: _str('dances.repeat_order_text'),
