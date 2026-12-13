@@ -62,7 +62,11 @@ written when it and every step listed before it have finished. On failure the
 first and last few lines of that step's output are shown, so both the cause at
 the start and the error at the end are on screen. When there is more than that, the
 whole output (stderr merged in the order it was written) goes to a log file
-whose path is printed with them. Nothing is retried: a red step is reported as
+whose path is printed with them. A test step's output ends with the tests that
+failed, named by file (`tools/ci/failing_tests.py`, which every test run goes
+through, as CI's do), and that list is shown whole between the two excerpts
+however long it is, so a red suite does not have to be rerun in parts to find
+what failed. Nothing is retried: a red step is reported as
 it failed. The one exception is inside `core-tests`, whose driver runs the
 whole suite again, up to its `MAX_RUNS` runs in all, while a run's only
 failures are files whose VM connection dropped while they loaded (#2702).
