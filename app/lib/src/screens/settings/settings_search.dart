@@ -468,6 +468,12 @@ final List<SettingsSearchEntry> settingsSearchIndex = [
     (l) => l.settingsAppearanceTagColoursTitle,
     keywords: ['tag colours', 'labels'],
   ),
+  SettingsSearchEntry(
+    'appearance.danceSidePanel',
+    SettingsSection.appearance,
+    (l) => l.settingsAppearanceDanceSidePanelTitle,
+    keywords: ['two columns', 'side panel', 'wide window', 'split', 'layout'],
+  ),
 
   // Dialect
   SettingsSearchEntry(

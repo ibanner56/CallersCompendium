@@ -3597,6 +3597,17 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
+  String get settingsAppearanceDancePagesHeader => 'Tanzseiten';
+
+  @override
+  String get settingsAppearanceDanceSidePanelTitle =>
+      'Tanzdetails neben den Figuren';
+
+  @override
+  String get settingsAppearanceDanceSidePanelSubtitle =>
+      'In einem breiten Fenster zeigt die Seite eines Tanzes seine Figuren in einer Spalte und Notizen, Walkthrough, Melodien, Links und Verlauf daneben, und der Tanzeditor zeigt Titel und Figuren in einer Spalte und Urheber, Formation, Musik und Notizen daneben. Schmale Fenster und Telefone bleiben unverändert.';
+
+  @override
   String get settingsFigureCountFormatHeader => 'Figurenlängen';
 
   @override

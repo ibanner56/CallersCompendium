@@ -3560,6 +3560,18 @@
   "@settingsProgramVenueCallCountOption": {
     "x-sourceSha256": "1c0cfc72e21f8c2822ac39f1e745a46fad5fe0ec3d19811be896910962f1925b"
   },
+  "settingsAppearanceDancePagesHeader": "Pages des danses",
+  "@settingsAppearanceDancePagesHeader": {
+    "x-sourceSha256": "9fb594193d25f7d0da1d71c4c6ee45e7e9fa8d2d631c7c29b5968d6d4f4ff51d"
+  },
+  "settingsAppearanceDanceSidePanelTitle": "Détails de la danse à côté des figures",
+  "@settingsAppearanceDanceSidePanelTitle": {
+    "x-sourceSha256": "7718a285dcc399cdadf4b373301d574659b1f8b6f640ee86b4f2107685dc9e0f"
+  },
+  "settingsAppearanceDanceSidePanelSubtitle": "Dans une fenêtre large, la page d’une danse affiche ses figures dans une colonne et ses notes, son explication, ses airs, ses liens et son historique à côté, et l’éditeur de danse affiche le titre et les figures dans une colonne et les crédits, la formation, la musique et les notes à côté. Les fenêtres étroites et les téléphones restent inchangés.",
+  "@settingsAppearanceDanceSidePanelSubtitle": {
+    "x-sourceSha256": "0e8d918e054ec01974cc59904591b93491455f6b2f6c28072b25ffacdd84b5e7"
+  },
   "settingsFigureCountFormatHeader": "Durée des figures",
   "@settingsFigureCountFormatHeader": {
     "x-sourceSha256": "5a31ca02581e9b9204bfa31d9b216162b848a6fce1f7070e0646459a11747bcf"
