@@ -202,6 +202,9 @@ void main() {
         // the type, and neither has the other's `who` or `where`.
         'pass_by': ['center', 'passType', 'where'],
         'pass_through': ['center', 'passType', 'who'],
+        // ContraDB's petronella is always the whole ring's, one place to the
+        // right (contra v41).
+        'petronella': ['direction', 'places', 'twoPerson', 'who'],
         'poussette': ['amount'],
         'promenade': ['destination', 'singleFile'],
         'pull_by': ['center'],
@@ -350,6 +353,31 @@ void main() {
       expect(ignoredBy('zig_zag', {'destination': 'nextNeighbors'}), {
         'zig_zag.destination',
       });
+      // Contra v41: every ContraDB petronella is the ring's, one place to the
+      // right, so those filters are exact; anything else is left out.
+      expect(
+        ignoredBy('petronella', {
+          'twoPerson': false,
+          'who': 'everyone',
+          'places': 1,
+          'direction': 'right',
+        }),
+        isEmpty,
+      );
+      expect(
+        ignoredBy('petronella', {
+          'twoPerson': true,
+          'who': 'partners',
+          'places': 2,
+          'direction': 'left',
+        }),
+        {
+          'petronella.twoPerson',
+          'petronella.who',
+          'petronella.places',
+          'petronella.direction',
+        },
+      );
       expect(leaf('square_through', {'places': 3}), [
         'figure',
         'square through',

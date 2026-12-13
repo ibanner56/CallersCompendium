@@ -528,6 +528,29 @@ final Taxonomy contraTaxonomy = Taxonomy(
       params: {
         'balance': ParamSpec(ParamKind.flag, defaultValue: true),
         'beats': ParamSpec(ParamKind.beats, defaultValue: 8),
+        // v41: the shape of the ECD petronella (`ecd_petronella`), in contra
+        // terms. `twoPerson` is a pair turning about each other rather than
+        // a ring ("partner two-person petronella"); `who` is a contra dancer
+        // set, not ECD's dancer list; `places` is how far it travels and
+        // `direction` which way, a "reverse" petronella being `left`. Every
+        // default is concrete and is what a petronella stored before v41
+        // meant, so none of them changes. The editor shows a petronella's
+        // first two params inline (`figure_list_editor.dart`), so `beats`
+        // comes before these and all four sit behind "More options". None
+        // reaches canonical
+        // text: `renderTemplate` below is unchanged; the display line shows
+        // each only while it differs from its default.
+        petronellaTwoPersonParam: ParamSpec(
+          ParamKind.flag,
+          defaultValue: false,
+        ),
+        'who': ParamSpec(ParamKind.dancerSet, defaultValue: 'everyone'),
+        'places': ParamSpec(ParamKind.places, defaultValue: 1),
+        'direction': ParamSpec(
+          ParamKind.choice,
+          defaultValue: 'right',
+          choices: ['right', 'left'],
+        ),
       },
       renderTemplate: '{move}',
       goodBeats: [4, 8],

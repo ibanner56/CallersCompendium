@@ -51,6 +51,18 @@ void main() {
         ..removeWhere(
           (key, _) =>
               id == 'contra_corners' && key == contraCornersFractionParam,
+        )
+        // A petronella's shape, stored only while it is not a plain
+        // petronella's (contra v41).
+        ..removeWhere(
+          (key, _) =>
+              id == 'petronella' &&
+              const {
+                petronellaTwoPersonParam,
+                'who',
+                'places',
+                'direction',
+              }.contains(key),
         );
       if (id == 'balance') {
         // A balance's shape is stored only while stated (v41, #2809).

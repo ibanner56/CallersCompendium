@@ -291,7 +291,9 @@ class Taxonomy {
   /// (v41, [_dropUnstatedBalanceParams]), a mirror figure's `center`
   /// (v41, #2829) unless it names a pair and the figure is mirrored, a hall
   /// walk's `faceWhom` (v41, #2911) unless it names dancers and the ender is
-  /// `face`, and a contra corners' `fraction` (v41) unless it is half. None is an entry
+  /// `face`, a contra corners' `fraction` (v41) unless it is half, and a
+  /// petronella's `twoPerson`, `who`, `places` and `direction` (v41) at a
+  /// plain petronella's values. None is an entry
   /// default, so a figure that states none stores no such key, and a peer on
   /// an older taxonomy (whose `validateFigure` rejects a param it does not
   /// know) only ever meets one on a figure that states it. Every path that fills a figure's params from
@@ -366,8 +368,10 @@ class Taxonomy {
   /// else it states: the rules of [dropUnstatedParams] that read only the
   /// param's own value. A figure 8's `double` is stored only while true, a
   /// Rory O'More's `twoPlaces`, a star promenade's `center` and `centerHand`,
-  /// a roll away's `where` and a hall walk's `faceWhom` only while stated,
-  /// and a contra corners' `fraction` (v41) only while half. Search judges a
+  /// a roll away's `where` and a hall walk's `faceWhom` only while stated, a
+  /// contra corners' `fraction` (v41) only while half, and a petronella's
+  /// `twoPerson`, `who`, `places` and `direction` (v41) only while they are
+  /// not true, everyone, 1 and right. Search judges a
   /// value by this (the Advanced panel offers none it is true of, and the
   /// saved-search resolver reports one), because a leaf for such a value
   /// could match no stored figure.
@@ -391,6 +395,12 @@ class Taxonomy {
         ('down_the_hall', hallFaceWhomParam) ||
         ('up_the_hall', hallFaceWhomParam) => value == ParamVocab.unspecified,
         ('contra_corners', contraCornersFractionParam) => value != 'half',
+        // Contra v41: a petronella states each of these only while it is not
+        // what a plain petronella is.
+        ('petronella', petronellaTwoPersonParam) => value != true,
+        ('petronella', 'who') => value == 'everyone',
+        ('petronella', 'places') => value == 1,
+        ('petronella', 'direction') => value == 'right',
         _ => false,
       };
 

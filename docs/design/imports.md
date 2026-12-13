@@ -11,7 +11,7 @@
 
 - [Pipeline](#pipeline) — 21 lines
 - [Author resolution (resolve-or-create seam)](#author-resolution-resolve-or-create-seam) — 404 lines
-- [Sources](#sources) — 4321 lines
+- [Sources](#sources) — 4347 lines
   - [1. CallersBox — by link (primary)](#1-callersbox--by-link-primary) — 222 lines
   - [2. Caller's Companion migration (6.5)](#2-callers-companion-migration-65) — 433 lines
   - [3. ContraDB (6.4)](#3-contradb-64) — 61 lines
@@ -23,8 +23,8 @@
   - [7. A text or Markdown file (#2330)](#7-a-text-or-markdown-file-2330) — 85 lines
   - [8. A Dance Organiser database (#2806)](#8-a-dance-organiser-database-2806) — 304 lines
   - [Simultaneous-action fan-out (`meanwhile`) (#591/#572)](#simultaneous-action-fan-out-meanwhile-591572) — 63 lines
-  - [Shared free-text figure parser (cross-cutting)](#shared-free-text-figure-parser-cross-cutting) — 1562 lines
-  - [Balance-a-wave lines (CallersBox, #295 / taxonomy v21)](#balance-a-wave-lines-callersbox-295--taxonomy-v21) — 315 lines
+  - [Shared free-text figure parser (cross-cutting)](#shared-free-text-figure-parser-cross-cutting) — 1586 lines
+  - [Balance-a-wave lines (CallersBox, #295 / taxonomy v21)](#balance-a-wave-lines-callersbox-295--taxonomy-v21) — 317 lines
 - [Error handling & testing](#error-handling--testing) — 16 lines
 <!-- /section-index -->
 
@@ -3306,7 +3306,28 @@ has to be judged in its own context.
   come in that order and the spin must be to the right. The stated balance is
   kept even in a 4-beat line (only an unstated one is withheld, #1969). A note
   that only names the figure's own move (`(petronella)`) is not a leftover for
-  free-text entry's note-tail demotion. **Enriched for CallersBox
+  free-text entry's note-tail demotion. **Petronella, contra v41:** a
+  leading dancer set is its `who` (`Ones petronella turn`, `Women petronella
+  turn`), `two-person` its `twoPerson` (`Partner two-person petronella
+  turn`), `reverse` or `to the left` its `direction` (`Reverse petronella
+  turn`), and a whole `N places` (with an optional `around (the) ring`) its
+  `places`, so the app's own line (`ones two-person petronella 2 places to
+  the left`) reads back too. The balance is written both ways: `balance and
+  petronella` is `balance: true` and a line that states none `balance: false`,
+  as the flag's default is true and an import must not show a balance its
+  source did not give. `balance and` counts only opening the line: in
+  `Neighbor balance & petronella` the dancers are the balance's, and the line
+  stays text, as before v41. The ContraDB dialect reads `N places` (2 to 10, optionally
+  `around the ring`) and then `to the left` or `to the right` after its
+  `[balance] petronella`; a single place, `reverse` and the gloss are left to
+  the note. The Caller's Box's gloss after a colon, `move CW
+  one place around ring while spinning CCW`, is dropped when it says what the
+  line does (counterclockwise, spinning clockwise, for a petronella to the
+  right; the reverse for one to the left; its count matching `places`). A
+  gloss that disagrees, or names another shape (`around square`, `around
+  star`, `around partner`), a fractional count (`1 & 1/2 places`, `1/2
+  places`), `reverse` with `to the right`, and `around entire set` leave the
+  line custom, as before. **Enriched for CallersBox
   (#553):** roll away, cross trails, figure eight, form (a) long wave(s), trade
   (→ pass by), pass/cross-by left/right (→ pass by), `[who] pass by [[the] left/right
   [shoulders]] [direction]` (→ pass by, the direction as the display words it:
@@ -3792,9 +3813,12 @@ has to be judged in its own context.
     same dancers: here the move takes the pair the balance names when it names
     none itself, a balance that names no pair (a bare `Balance` reads as
     everyone) leaves the move's own, and a move that names other dancers, or
-    cannot hold the pair (a petronella has no `who`; a Rory O'More's takes no
-    relationship), keeps the balance as its own figure. A ring balance folds
-    into a petronella, as Fold 1 does. A hand the move has no slot for (a
+    cannot hold the pair (a Rory O'More's `who` takes no relationship), keeps
+    the balance as its own figure. A petronella never takes the balance's
+    pair, since its balance is the ring's: a pair's balance folds only into a
+    petronella that already names that pair (its `who`, contra v41), and a
+    bare balance or a ring balance only into one the whole ring dances (not
+    two-person, `who` everyone), as Fold 1 has it. A hand the move has no slot for (a
     swing) is dropped, as Fold 1 drops it.
   - A figure's default is its taxonomy beats for the params it has, so a
     balanced swing counts 16; a folded balance counts at least the balance's
@@ -4491,7 +4515,9 @@ role stepping in.
    out of a swing (it folds only into petronella), keeps a bare `Balance` —
    whose subject the recognizer assumed — out of every subject move, and folds
    a stated subject (`Partner balance`) only into a move with the SAME
-   effective `who`, and keeps a balance in a stated shape (`Balance diamond`,
+   effective `who` (a petronella's is `everyone` unless the line names its
+   dancers, contra v41, so `Partner balance` / `Partner two-person petronella
+   turn` folds and `Partner balance` / `Petronella turn` does not), and keeps a balance in a stated shape (`Balance diamond`,
    taxonomy v41, #2809) out of every move: no move it could fold into holds
    that shape. The Caller's Companion comma split (`_foldBalance`) applies the
    same rule (`balanceStatesShape`). Measured over the 11,499 full-permission dances: of the

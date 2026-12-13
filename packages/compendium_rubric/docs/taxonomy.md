@@ -1304,6 +1304,11 @@ To be defined later with worked examples.
   - `balance` — flag, default `true`. A balance lead-in; **no end-state effect** (like `swing`'s
     `prefix:balance`).
   - `beats` — int, default 8 (baseline: 8 when `balance`, else 4).
+  - `twoPerson`, `who`, `places`, `direction` (taxonomy v41) — a pair turning about each other,
+    who turns, how many places and which way; each stored only while it differs from a plain
+    petronella (`false`, `everyone`, `1`, `right`). Only the plain petronella compiles: any
+    other value is refused as **deferred** (`dance_json.dart`) rather than danced as one place
+    to the right.
 - **preconditions:** none.
 - **effect:** identical to `circle` with `turn:right, places:1` — over the corner ring
   `O = [ (topRow,c0), (topRow,c4), (botRow,c4), (botRow,c0) ]`, `new[O[k]] = old[O[(k+1) mod 4]]`
