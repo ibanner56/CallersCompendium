@@ -1712,7 +1712,7 @@ final Map<String, _MoveRule> _rules = {
     // after it (`, role1s by the right, role2s by the left`): the two turn
     // by opposite shoulders (ECD v2, #2829). Stored as the `mirror`
     // shoulder, as contra's is; the roles' sides are kept as the note, so
-    // the import loses which role takes which shoulder (the maintainer, 12
+    // the import keeps which role takes which shoulder (the maintainer, 12
     // December 2026).
     final mirror = b.take<bool>('mirror') == true;
     final roleSides = b.take<String>('roleSides');
