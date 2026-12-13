@@ -176,7 +176,7 @@ circular hey (alias: square hey; v36, not in ContraDB) · contra corners · cros
 dolphin hey · down the hall · up the hall · facing star · figure 8 ·
 form long wave / ocean wave / long waves · forward and back (alias: long
 lines; v39, formations beyond ContraDB) · gate (alias: hand cast, v40) ·
-give & take ·
+give & take · grand chain (v41, not in ContraDB) ·
 **shoulder round** (was gyre/gypsy; keyword-searchable under old names) ·
 hey · hey for three (v39, not in ContraDB) · mad robin · orbit · pass by · pass through · petronella ·
 poussette · promenade · pull by (dancers/direction) · revolving door ·
@@ -2251,7 +2251,9 @@ If the amended change needs that pass to re-run, it needs a marker of its own.
       numeral, `hey for 3`, alone (a typed phrasing, as `hey for 4` is the
       hey's) or opening the display line. No importer reads it, so imports
       are unchanged: ContraDB has no such figure, and its advanced filter
-      refuses a `hey_for_three` leaf. The figure-text corpus fixture has one
+      refuses a `hey_for_three` leaf. *(Later, v41: The Caller's Box's two
+      heys for three at once import as a meanwhile of two; see the v41
+      entry.)* The figure-text corpus fixture has one
       line for it, from a beta tester's Caller's Companion library (`Hey for
       3 along set (N1 pass R, N2 L-sh, …)`), which states a direction and a
       four-pass list the move has no slots for; it stays custom text.
@@ -2836,6 +2838,33 @@ If the amended change needs that pass to re-run, it needs a marker of its own.
       the half); one also bound to another places param stays whole counts.
     - **Read-back and import:** `_veer` in `figure_parser.dart`, see
       `imports.md`. The rubric defers a veer, as it defers a longer weave.
+  - **`hey_for_three.where`** (survey batch F, the same v41). The Caller's
+    Box writes two heys for three at once, `Hey for three along (ones and
+    twos pass right to begin)` and `Hey for three across (ones pass NL to
+    begin) [M1+threes, W1+twos]`; 31 such figures in 29 dances of the
+    custom-figure survey's corpus imported as custom text before.
+    - **The maintainer's decisions** (2026-12-12): `where` is the standard
+      hey's ("match the `where` used on the standard hey"):
+      `ParamKind.direction`, default `across`. No new taxonomy version: v41
+      was unreleased.
+    - **Display:** a `where` other than `across` follows the name, as the
+      hey's does: "hey for three along - start with first role1 passing
+      second role2 by right shoulders". `across` shows nothing, so a figure
+      stored before displays as it did. Canonical text is unchanged
+      (`where` is not in the template), and so is the snippet signature.
+    - **Read-back and import:** `readDisplayedHeyForThree` reads the
+      direction back. The Caller's Box lines are read by
+      `tcbTwoHeysForThree`; see `imports.md`.
+    - **ECD migration:** `where` carries to `ecd_hey_for_three`, whose hey
+      path takes along and across; a diagonal, which it does not name, fails
+      ECD's validation, so such a figure has no twin.
+    - **Older devices (v40)** do not know `where`: `validateFigure` reports
+      `unknown_param` for a figure that holds one, and v40 displays the hey
+      for three without the direction, as it always did. The Caller's Box
+      reader stores `where` only when it is not `across` (the agent's call),
+      so only along lines carry it. (Read from the current code's validator
+      and v40's renderer, whose hey for three line has no direction slot; not
+      run on a v40 build.)
   - **`star_promenade.center` and `centerHand`** (#2789, the same v41):
     `star_promenade` gains `center` (dancerSet) and `centerHand`
     (handedness), both defaulting to `unspecified`, for who is in the center and
@@ -3533,6 +3562,57 @@ If the amended change needs that pass to re-run, it needs a marker of its own.
       `invalid_param_value` for `ender: face` and `unknown_param` for
       `faceWhom`, read from the v40 code, not run on a v40 build. A hall walk
       with any other ender carries neither and reads as before.
+  - **Also in v41: `grand_chain`** (issue #2950, amending this unreleased
+    version): `who` (`role1s` or `role2s`, default `role2s`), `places` (1 to
+    3, default 2) and `beats` (8; good counts 8 and 10). It is The Caller's
+    Box's grand chain, which its glossary defines under "Grand [role2s]
+    chain", and CALLERLAB Mainstream's Four [role2s] Chain (21.b): more than
+    two couples facing into a ring, one role stars in the middle and is
+    courtesy turned by someone other than the dancer they left. The
+    role2s star by the right hand; the Caller's Box's "Grand [role1s] chain"
+    stars by the left and courtesy turns clockwise, the mirror image, as
+    `chain` is. No `hand` param holds either; the role implies it. The
+    Caller's Box's default is four couples and two places, to the diagonal
+    opposite.
+    - **The maintainer's decision** (2026-12-13, on #2950): add it to the
+      contra taxonomy as a move of its own. Rejected: a `four` flag on
+      `chain`, as the square taxonomy's `sq_chain` has (ADR-007 §7.4),
+      because `chain` has a direction across or along the set where this
+      has places round a ring, and it would render as "four role2s chain"
+      rather than the source's words. Also rejected: borrowing `sq_chain`
+      from squares under ADR-010, which squares are not yet in (§4.8), and
+      which §4.4 would refuse in any case, since contra's `chain` is a
+      namesake of `sq_chain`.
+    - **A namesake of ECD's `ecd_grand_chain`**, which is a different
+      movement counted in changes (ADR-006 Q5). Each shadows the other as a
+      borrowed figure (ADR-010 §2), so ADR-010's fallback will not read a
+      contra dance's "grand chain" line as ECD's. The namesake report pairs
+      the two; no twin maps one onto the other.
+    - **Reading.** The shared grammar (`_grandChain` in
+      `figure_parser.dart`) reads `<role> grand chain` and the glossary's
+      `grand <role> chain`, then an optional `<count> place(s)` and `to
+      <dancer>`, kept as the note. The Caller's Box's
+      `_tcbToNumberedTarget` keeps a `to corner C2` as the note, as it does
+      for `chain`, and its annotation strip keeps a prose `(…)` as the note.
+      Of the six corpus lines (`figure_text_corpus.txt:6559-6905`), four
+      read; `Robins grand chain, form ring of 8` and a line ending `, with
+      New Partner` stay custom, as their tails are not a target or an
+      annotation. *The implementer's call:* a comma tail is not read as a
+      note, because a comma joins a second figure elsewhere in the Caller's
+      Box's text, and a rule written for these two lines could take one.
+      Rejected: keeping any tail as the note, as the issue's first criteria
+      said.
+    - Privacy: figure params inside the already-classified dance figures
+      column, so no registry entry is added.
+    - Migration: none, and no rebuild. A new move changes no stored figure;
+      Re-check unrecognized figures reads lines already imported as
+      custom, as typed entry reads them, so a long `(…)` annotation (line
+      6879) stays custom there though an import reads it. **Older devices
+      (v40)** show a synced grand chain by its raw ID, as an unknown move
+      with its params kept (the #358 fallback), read from the code, not
+      checked against a v40 build. A user's own figure already named "grand
+      chain" now meets the app's, and its page offers the rename or switch
+      that any later-shipped name gets.
 
 ### ECD taxonomy versions
 

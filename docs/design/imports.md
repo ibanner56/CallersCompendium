@@ -2099,6 +2099,43 @@ instead.
   as that figure's note. No beat totals change and no structured figure is
   lost.
 
+### Caller's Box two heys for three at once (survey family T6, row 8)
+
+The Caller's Box writes two heys for three danced at the same time, one
+by each dancer of a couple. `tcbTwoHeysForThree` reads such a line as a
+meanwhile of two `hey_for_three`s. It runs in `parseFigureLines` (import and
+typed entry) and in Re-check unrecognized figures, only on a line otherwise
+left custom.
+
+- **The maintainer's readings** (2026-12-12):
+  - `Hey for three across (ones pass NL to begin) [M1+threes, W1+twos]` is
+    "a hey for three with who=firstLark and whom=thirdRobin alongside a hey
+    for three with who=firstRobin and whom=secondLark". With `SRNL`/`SRNR`
+    the `whom` is the same role as the `who`.
+  - `Hey for three along (ones and twos pass right to begin)` is "[first
+    lark + second robin] and [first robin + second lark]".
+  - `L`/`R` is the shoulder of both heys, and each hey takes the line's
+    full count, which the meanwhile carries.
+  - `where` is the standard hey's (taxonomy v41, `figure-taxonomy.md`):
+    along or across, as the line says.
+- **The agent's calls:**
+  - The two couples of an along line must differ.
+  - `where` is stored only when it is along: `across` is its default, so a
+    bracket line's heys hold no param a v40 build does not know.
+  - A bracket names the passing couple's role1 and role2, in either order,
+    and pairs them with two other couples that differ from each other. The
+    bracket may come before the line or after it, but there must be only
+    one.
+  - `hey_for_three` has no length, so a fraction (`Hey for three 1/2 …`,
+    `1 & 1/6 … (finish 213)`) keeps the line custom. So does anything else
+    on the line, and an along line written with dancers rather than couples
+    (`(M1+W2, W1+M3 pass right to begin)`).
+- **Measured** on the full-permission corpus against `main` at e823e5d78
+  (which has the glossed-heading reading above): 29 dances change, and 31
+  custom figures become meanwhiles (custom figures fall from 10,168 to
+  10,137). No beat totals change and no
+  structured figure is lost.
+
 ### A hall walk's closing facing (#2911)
 
 The Caller's Box writes a line that turns to face someone at the end of a
