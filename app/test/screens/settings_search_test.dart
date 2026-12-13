@@ -309,6 +309,7 @@ const _notIndexed = <String, String>{
   // Group headings: the rows under them are indexed, with the heading's
   // words among their keywords.
   'settingsExperimentalRepertoireHeader': 'collapsible group heading',
+  'settingsExperimentalCheckChoreographyHeader': 'collapsible group heading',
   'settingsSuggestionsHeader': 'collapsible group heading',
   'settingsExperimentalEventRulesHeader': 'collapsible group heading',
   'settingsExperimentalSeriesHeader': 'collapsible group heading',
