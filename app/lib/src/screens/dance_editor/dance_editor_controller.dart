@@ -2168,8 +2168,8 @@ class DanceEditorController extends ChangeNotifier {
         value == DanceForm.ecd &&
         !_countsInEnglishBars) {
       _countTwinsInBars();
+      _countsInEnglishBars = true;
     }
-    if (value == DanceForm.ecd) _countsInEnglishBars = true;
     recomputeWarnings();
     pushUndoNow();
     scheduleAutosave();
@@ -2177,18 +2177,25 @@ class DanceEditorController extends ChangeNotifier {
   }
 
   /// Whether the figures' counts are already in English bars: the dance was
-  /// opened English, or this edit has made it English. While it is, a change
-  /// of Type from contra to English converts no count ([_countTwinsInBars]),
-  /// so the counts are converted once. *The maintainer decided*
+  /// opened English, or this edit has changed it from contra to English
+  /// (whether or not any count needed converting). While it is, a change of
+  /// Type from contra to English converts no count ([_countTwinsInBars]), so
+  /// the counts are converted once. *The maintainer decided*
   /// (13 December 2026, #2903): "Convert once". Changing the dance back to
   /// contra leaves the counts as they are, and English again converts none.
+  /// A change to English from a square converts nothing and leaves this as
+  /// it is (*Agent's call*; the rejected alternative converted from a square
+  /// too, beyond the decision's "contra to English").
   ///
   /// Transient: never persisted, and not in a snapshot. Each undo step keeps
   /// the value it was pushed with ([_countsInEnglishBarsAt]; a merge of
-  /// people, [replaceAuthors] and [restoreAuthors], carries it to the step's
-  /// copy), so undoing the change of Type that converted the counts arms the
-  /// conversion again and a redo disarms it; a restored autosave draft takes
-  /// it from its form.
+  /// people, [replaceAuthors], carries it to the step's copy), so undoing the
+  /// change of Type that converted the counts arms the conversion again and a
+  /// redo disarms it. A restored autosave draft, and a dance opened again,
+  /// take it from their form: one left contra after its counts were
+  /// converted converts them again on its next change to English
+  /// (*Agent's call*; the rejected alternative kept the flag in the autosave
+  /// draft, a change to a persisted format).
   bool _countsInEnglishBars = false;
 
   /// The [_countsInEnglishBars] each pushed undo step was taken with.
@@ -2641,11 +2648,10 @@ class DanceEditorController extends ChangeNotifier {
   /// rewrote. An edit made since is newer, and stays.
   void restoreAuthors(AuthorReplacement replacement) {
     _undoStack.mapAll((snapshot) {
-      final original = replacement._history[snapshot];
-      if (original == null) return snapshot;
-      // The original carries its value still, unless it never had one.
-      _countsInEnglishBarsAt[original] ??= _countsInEnglishBarsAt[snapshot];
-      return original;
+      // The original is a step this stack held, so it still carries its
+      // [_countsInEnglishBarsAt] value: every step is pushed by
+      // [_snapshotForUndo].
+      return replacement._history[snapshot] ?? snapshot;
     });
     bool restore(List<String> draft, (List<String>, List<String>) change) {
       final (before, after) = change;

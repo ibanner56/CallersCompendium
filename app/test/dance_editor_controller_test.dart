@@ -6166,7 +6166,7 @@ void main() {
     });
 
     test('only a change from contra converts: by way of a square, '
-        'nothing is', () async {
+        'nothing is, and a later change from contra still converts', () async {
       final repos = openTestRepositories();
       final controller = await openContra(repos, meter: '3/4');
       controller.setForm(DanceForm.square);
@@ -6178,6 +6178,52 @@ void main() {
         10,
         [2, 8],
       ]);
+      controller.setForm(DanceForm.contra);
+      controller.setForm(DanceForm.ecd);
+      expect(counts(controller), [
+        3,
+        8,
+        15,
+        [3, 12],
+      ]);
+    });
+
+    test('a restored draft takes from its form whether its counts are in '
+        'English bars', () async {
+      final english = [
+        3,
+        8,
+        15,
+        [3, 12],
+      ];
+      // Made English, then the app closed: the draft is English.
+      final first = await openContra(openTestRepositories(), meter: '3/4');
+      first.setForm(DanceForm.ecd);
+      final englishDraft = first.captureSnapshot();
+      // A draft of the dance still contra.
+      final contraDraft = (await openContra(
+        openTestRepositories(),
+        meter: '3/4',
+      )).captureSnapshot();
+
+      final restoredEnglish = await openContra(
+        openTestRepositories(),
+        meter: '3/4',
+      );
+      restoredEnglish.applyRestoredDraft(englishDraft);
+      expect(counts(restoredEnglish), english);
+      restoredEnglish.setForm(DanceForm.contra);
+      restoredEnglish.setForm(DanceForm.ecd);
+      expect(counts(restoredEnglish), english);
+
+      final restoredContra = await openContra(
+        openTestRepositories(),
+        meter: '3/4',
+      );
+      restoredContra.applyRestoredDraft(contraDraft);
+      expect(restoredContra.form, DanceForm.contra);
+      restoredContra.setForm(DanceForm.ecd);
+      expect(counts(restoredContra), english);
     });
 
     test('the counts are converted once: back to contra they stay in '
