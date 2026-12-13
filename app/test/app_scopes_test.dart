@@ -24,6 +24,7 @@ import 'package:compendium_app/src/data/custom_themes_scope.dart';
 import 'package:compendium_app/src/data/dance_share_fields_scope.dart';
 import 'package:compendium_app/src/data/date_format_scope.dart';
 import 'package:compendium_app/src/data/capitalize_figures_scope.dart';
+import 'package:compendium_app/src/data/dance_side_panel_scope.dart';
 import 'package:compendium_app/src/data/figure_count_format.dart';
 import 'package:compendium_app/src/data/calling_card_settings_scope.dart';
 import 'package:compendium_app/src/data/show_custom_figures_scope.dart';
@@ -117,6 +118,7 @@ const _expectedAppScopeTypes = <Type>[
   AggressiveBeatsUpdateScope,
   ConfirmBeforeDeleteScope,
   ColourDanceThemeScope,
+  DanceSidePanelScope,
   SetListColorCodingScope,
   HorizontalTopNavScope,
   TopNavSizeScope,

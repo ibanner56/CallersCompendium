@@ -195,6 +195,35 @@ void main() {
       expect((source as DecodedFigures).figures, figures);
     });
 
+    test('an English forward and back on a diagonal reads back (ECD v2, '
+        '#2968)', () {
+      // The dictionary holds `"where":"rightDiagonal"` from contra; the link
+      // must still carry each side exactly and validate as the same figure.
+      final figures = [
+        for (final side in ['rightDiagonal', 'leftDiagonal'])
+          testFigure(
+            move: 'ecd_forward_and_back',
+            params: {
+              'who': const ['partners'],
+              'where': side,
+              'distance': 'double',
+              'goBack': true,
+              'beats': 8,
+            },
+          ),
+      ];
+      final json = _bundle(figures: figures);
+      final read = decodeArchive(decodeDanceLink(encodeDanceLink(json)));
+      expect(read.errors, isEmpty);
+      final back =
+          (read.archive.dances.single.figuresSource as DecodedFigures).figures;
+      expect(back, figures);
+      final ecd = shippedTaxonomies.forForm(DanceForm.ecd);
+      for (final figure in back) {
+        expect(ecd.validateFigure(figure), isEmpty);
+      }
+    });
+
     test('a custom forward and back formation reads back with its words', () {
       // #2808 (taxonomy v41): a value and a param the frozen dictionary has
       // never seen still read back exactly, and import as the same figure.

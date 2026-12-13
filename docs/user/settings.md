@@ -483,6 +483,22 @@ Both sync to your other devices with [Device Sync](./device-sync.md), so every
 computer you use has the same choice. A phone or tablet keeps its own
 navigation.
 
+### Dance pages
+
+- **Dance details beside the figures** (off) — on a wide window, a dance's
+  page shows its header, tags and figures in one column, and its calling
+  notes, walkthrough, tunes, Barnes books, links, sources, custom fields and
+  calling history in a column beside them, each scrolling on its own. The
+  dance editor does the same: **Title** and the **Figures** in one column, and
+  beside them **Details** (the credits, formation and music panel),
+  **Notes** and **More details**. The dance
+  needs about 1,000 pixels of its own to split, so in the Collection, where the
+  list takes part of the window, that means a wider window than a dance opened
+  on its own. Narrow windows and phones are unchanged.
+
+It is a choice about one screen, so it stays on this device and doesn't sync,
+but a backup keeps it.
+
 ### Easter eggs
 
 - **Color-named dances tint the theme** (off) — opening a dance whose title

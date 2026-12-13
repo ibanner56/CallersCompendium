@@ -87,7 +87,10 @@ Visual design: Material 3 adaptive (Flutter), light/dark/high-contrast themes.*
   at 280 px (very large text) Settings keeps its one-pane layout rather than
   break the word. A window under 480 px tall (a phone in landscape) is short:
   there each screen's labelled floating button ("New dance", "Edit") folds to
-  its icon, with the label as its tooltip.
+  its icon, with the label as its tooltip. With Settings ▸ Appearance ▸
+  "Dance details beside the figures" on (off by default), a dance's page and
+  its editor split once the dance's own pane, not the window, is 1,000 px
+  wide (#2231; `AppBreakpoints.sidePanel`).
 
 ## Screens
 

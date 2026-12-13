@@ -58,7 +58,8 @@ Three things are worth knowing before you start:
   blank, which is how they look on a device that didn't enter them. The venue's
   **Notes** field does sync, so anything you type there travels.
 - Settings that depend on the screen: **App language**, **Reduce motion**,
-  **Auto-size Perform cards**, and Perform's stage theme and text size.
+  **Auto-size Perform cards**, Perform's stage theme and text size, and **Dance
+  details beside the figures**.
 - Your [calendar address](./settings.md#calendar) and whether the calendar is
   read when the app starts.
 - Your update settings, such as **Check automatically** and **Beta channel**.
