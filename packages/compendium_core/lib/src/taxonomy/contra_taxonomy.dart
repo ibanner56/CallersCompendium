@@ -1570,8 +1570,10 @@ final Taxonomy contraTaxonomy = Taxonomy(
       renderTemplate: '{who} {move} {slide}',
       // A veer (half a place, #2919) is 2 beats: 33 of the Caller's Box's 36
       // are (maintainer, 2026-12-12; rejected: keeping 6, and 4). Every whole
-      // count of places keeps the flat 6.
-      goodBeats: [2, 6],
+      // count of places keeps the flat 6. `goodBeats` stays [6]: a count the
+      // rule below derives is never atypical (`Taxonomy.validateFigure`), so
+      // a 2-beat veer does not warn, and a 2-beat whole zig zag still does.
+      goodBeats: [6],
       // A rule, not `byValue`: a const map cannot key on a double.
       paramBeats: ParamBeats(
         param: 'places',

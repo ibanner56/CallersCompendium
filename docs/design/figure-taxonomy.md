@@ -2808,8 +2808,9 @@ If the amended change needs that pass to re-run, it needs a marker of its own.
       No new taxonomy version: v41 was unreleased.
     - **Beats:** a half defaults to 2 (33 of the 36 corpus veers are 2 beats),
       through a `ParamBeatsRule` on `places` (a const map cannot key on a
-      double); every whole count keeps 6, and `goodBeats` is `[2, 6]`.
-      Picking ½ in the editor re-derives untouched beats, as any driver does.
+      double); every whole count keeps 6. `goodBeats` stays `[6]` (the
+      agent's call): a count the rule derives is never atypical, so a 2-beat
+      veer does not warn while a 2-beat whole zig zag still does. Picking ½ in the editor re-derives untouched beats, as any driver does.
     - **Display:** "veer left with partner", then `to <destination>` and the
       ender as on a whole zig zag; the gerund form is "veering left". A
       dialect's zig zag wording does not apply to a veer, which shows the

@@ -85,6 +85,18 @@ void main() {
       },
     );
 
+    test('a leading role or group stays custom: it names who moves '
+        '(agent\'s call; Not corpus wording)', () {
+      for (final line in const [
+        'Ladies veer left',
+        'role2s veer left',
+        'Ones veer right',
+        'Everyone veer left',
+      ]) {
+        expect(_one(line).isCustom, isTrue, reason: line);
+      }
+    });
+
     test('two groups moving differently stay custom (maintainer) [10703]', () {
       for (final line in const [
         'role2s veer left past P1 (role1s step right)',
@@ -241,6 +253,15 @@ void main() {
       expect(beatsOf({}), 6);
       expect(beatsOf({'places': 1}), 6);
       expect(beatsOf({'places': 3}), 6);
+      // A 2-beat veer is typical; a 2-beat whole zig zag still is not.
+      List<String> warnings(Map<String, Object?> params) => [
+        for (final issue in contraTaxonomy.validateFigure(
+          testFigure(move: 'zig_zag', params: params),
+        ))
+          issue.code,
+      ];
+      expect(warnings({'places': halfPlaceValue, 'beats': 2}), isEmpty);
+      expect(warnings({'places': 1, 'beats': 2}), contains('atypical_beats'));
       expect(
         contraTaxonomy.validateFigure(
           testFigure(

@@ -3499,12 +3499,16 @@ _Match? _weaveTheLine(List<String> w) {
 /// (dance 1060) and `Veer right with neighbor`; the app's own display line
 /// adds a stated `to <dancers>` and an ender, as a whole zig zag's does, so
 /// it reads back too. `veer` must be followed straight by its side, and a
-/// dancer set may lead (`Partner veer left`) or follow `with`, not both. Any
+/// dancer set may follow `with`, or lead when it is a pair (`Partner veer left`), not both. Any
 /// other word declines to custom: `role2s veer left past P1 (role1s step
 /// right)` names two groups moving differently and stays text (maintainer,
 /// in the issue).
 _Match? _veer(List<String> w) {
   final lead = _takeLeadingDancer(w);
+  // A leading pair is who the veer is danced with (`Partner veer left`); a
+  // leading role or group (`Ladies veer left`) names who moves, which `who`
+  // does not say, so it stays custom (the agent's call).
+  if (lead != null && !_veerLeadPairs.contains(lead)) return null;
   if (w.length < 2 || w[0] != 'veer') return null;
   final slide = w[1];
   if (slide != 'left' && slide != 'right') return null;
@@ -3538,6 +3542,9 @@ _Match? _veer(List<String> w) {
     'ender': ?ender,
   });
 }
+
+/// The pairs a leading dancer set may name on a veer ([_veer]).
+const Set<String> _veerLeadPairs = {'partners', 'neighbors', 'shadows'};
 
 /// Tier A: TCB writes "Partner star promenade 1/2" (dance id 30 "Mad Gypsy").
 /// The optional dancer set maps to `who` — the dancer you PICK UP on the side
