@@ -576,10 +576,10 @@ final class FigureCounterparts {
 /// count is carried as it is: one typed in an English dance's editor is in
 /// its bars already, and a stored count cannot say whether it was typed or
 /// seeded. One stored while the dance was contra (the contra editor seeds
-/// every picked figure's usual count, and a change of Type keeps counts in
-/// beats) is carried in contra's beats too, until a change of Type converts
-/// it (decided, not yet built: ADR-010 §9 step 5). Where [beatsPerBar] is
-/// null the count is kept as it danced, as before.
+/// every picked figure's usual count) is converted into the English dance's
+/// bars by the editor when the dance's Type changes from contra to English,
+/// by the same rule ([contraCountInBars]; ADR-010 §9 step 5), not here.
+/// Where [beatsPerBar] is null the count is kept as it danced, as before.
 ///
 /// [keepUnstatedCount] is for a step of a sequence that states one span for
 /// its steps (an English sequence, `formHasSequenceSpan`): such a step with

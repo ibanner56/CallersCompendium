@@ -100,7 +100,9 @@ an update adds a twin or changes how a figure becomes one. The
 change is an ordinary edit, so it syncs. Only what the figure already says is
 carried across, and a figure that says something its twin can't is left as
 it is. A dance's **Type** is never changed, so a contra dance keeps its contra
-figures.
+figures. When you change a dance's Type from Contra to English yourself, the
+contra figures with a twin first take their counts in the dance's bars (see
+[When you change the Meter](#when-you-change-the-meter)).
 
 Any other figure the dance already holds from another type stays as it is.
 Between
@@ -1337,7 +1339,16 @@ A Meter given while the dance was another type is applied to the phrases the
 same way when you make it English, unless it states the same beats to the bar
 as it did when you changed the dance from English since opening it (an **Undo**
 or **Redo**, or a draft you restore, remembers that too); the figures keep their
-counts in beats, as that type counted them.
+counts in beats, as that type counted them, with one exception. Changing a
+dance from **Contra** to **English (ECD)** gives each contra figure that has an
+English twin its count in the new dance's bars, as if it had been picked
+there: a pass through picked while the dance was contra, 2 beats (one bar of
+two), becomes 3 beats in 3/4, and becomes an English pass through of 3 beats
+when you save. Sequences' steps change the same way, and so does the
+sequence's length. A count that would be no whole number of beats in the new
+bars, or more than the English figure can hold, stays as it was, as does
+every count when the new bars are two beats, and when the phrases differ in
+beats to the bar. One **Undo** takes back the Type and the counts together.
 
 #### When you change the phrases
 
