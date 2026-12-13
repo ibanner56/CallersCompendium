@@ -183,13 +183,20 @@ remain the aim of this table; §3.2's formations are what would carry them.
 *Amended (2026-12-13).* *The maintainer decided* that the app labels
 **Works** as **Verified** (and **Works if the progression is where we
 assumed** as **Verified, progression assumed**), and that the chip is tinted
-by result: the theme's "done" status colour for both, its error colour for
-**Doesn't progress** and **A figure didn't fit**, and a neutral for **Can't
-check yet**. The state names above, and Rubric's `Works` types, are
-unchanged. *Author's call*: both compiled results share the "done" colour,
-so the rule below that a result resting on a guess must not read like one
-resting on the record is met by the chip's words ("progression assumed")
-and its own icon, not by its colour.
+by result: a positive colour for a verified dance, an error colour for an
+error result, and an intermediate colour for a dance Rubric declines. The
+state names above, and Rubric's `Works` types, are unchanged. *Author's
+calls*, open to change: both compiled results take the theme's "done" status
+colour, so the rule below that a result resting on a guess must not read
+like one resting on the record is met by the chip's words ("progression
+assumed") and its own icon, not by its colour. **Doesn't progress** and **A
+figure didn't fit** take the theme's error colour. Since many refusals are
+Rubric's own gaps, **A figure didn't fit** keeps an icon that no dance
+status uses, so that with its words it reads as what Rubric found rather
+than as the dance's **Broken** status. The alternative was the intermediate
+colour. The intermediate colour for **Can't check yet** is the theme's
+neutral status colour, because the theme has no warning colour. The
+alternative, a new amber theme colour, waits on the maintainer.
 
 - *The maintainer decided* that a dance must be checkable for the product to
   be useful: every figure in the taxonomy should work for its standard usage.

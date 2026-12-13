@@ -198,12 +198,13 @@ class _ChoreographyCheckChipState extends State<ChoreographyCheckChip> {
   }
 
   // Each state its own icon, so a result that rests on a guess never looks
-  // like one that rests on the record (ADR-008 §3.1).
+  // like one that rests on the record (ADR-008 §3.1). A refusal never uses a
+  // dance status icon, so it does not read as the dance's Broken status.
   static IconData _icon(Verification result) => switch (result) {
     Works() => Icons.check_circle_outline,
     WorksIfProgressionAssumed() => Icons.help_outline,
     DoesNotProgress() => Icons.error_outline,
-    FigureDidNotFit() => Icons.report_problem_outlined,
+    FigureDidNotFit() => Icons.extension_off_outlined,
     CannotCheckYet() => Icons.hourglass_empty,
   };
 }

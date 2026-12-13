@@ -19,6 +19,7 @@ import 'package:compendium_app/src/data/choreography_check.dart';
 import 'package:compendium_app/src/theme/app_theme.dart';
 import 'package:compendium_app/src/theme/app_theme_extension.dart';
 import 'package:compendium_app/src/widgets/choreography_check_chip.dart';
+import 'package:compendium_app/src/widgets/program_status_chip.dart';
 
 import '../support/l10n_harness.dart';
 
@@ -529,6 +530,34 @@ void main() {
         icons.add(_iconOf(tester).icon);
       }
       expect(icons, hasLength(results.length));
+    });
+
+    testWidgets('a refusal does not wear the dance\'s Broken or Deprecated '
+        'icon', (tester) async {
+      final l10n = AppLocalizationsEn();
+      final statusIcons = {
+        for (final status in [DanceStatus.broken, DanceStatus.deprecated])
+          danceStatusPresentation(status, l10n).icon,
+      };
+      for (final (i, result) in [
+        const DoesNotProgress(),
+        const FigureDidNotFit(0),
+        const CannotCheckYet(CannotCheckReason.freeText),
+      ].indexed) {
+        answer(result);
+        await _pump(
+          tester,
+          _dance('d').copyWith(
+            progression: Progression.values[i % Progression.values.length],
+          ),
+        );
+        await tester.pumpAndSettle();
+        expect(
+          statusIcons,
+          isNot(contains(_iconOf(tester).icon)),
+          reason: '$result',
+        );
+      }
     });
   });
 
