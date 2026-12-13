@@ -1242,6 +1242,18 @@ bracket as the note, as every weave did before v41, and one whose second leg
 does not start where the first ended (`L;R to N2; L;R to N3`) is not read at
 all. `_weavePath` in `callersbox_figure_dialect.dart` has the grammar.
 
+`Veer left with partner` (dance 1060) reads as `zig_zag` with half a place
+(`places: 0.5`, taxonomy v41, #2919; the maintainer's ruling, 2026-12-12, "this
+is just a half zigzag"), `slide: left` and `who: partners`, keeping the line's
+own beats (2 in 33 of the corpus's 36). `veer` must be followed straight by
+`left` or `right`; a dancer set may follow `with` or lead (`Partner veer left`,
+the agent's call), not both; the display line's `to <dancers>` and ender are
+read too, so the app's own "veer left with partner to third neighbors into a
+ring" reads back in free text. A trailing `; face N3` is kept as the note, as
+after any move. Anything else stays custom: `role2s veer left past P1 (role1s
+step right)` names two groups moving differently (the maintainer, in the
+issue). `_veer` in `figure_parser.dart` has the grammar.
+
 - **Where it runs.** `parseFigureLines`' no-top-level-separator fall-through,
   i.e. after the `||` (meanwhile) and `;` (clause-split) branches decline. A
   `FigureMatch` pre-recognizer can only return ONE move, so this cannot live in

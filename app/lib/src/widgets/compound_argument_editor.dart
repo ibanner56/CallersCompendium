@@ -154,7 +154,9 @@ class CompoundArgumentEditor extends StatelessWidget {
         },
         // The field stops at the largest count every slot takes, so a slot
         // with a lower maximum (`zig_zag.places`, 1 to 5, taxonomy v41) is
-        // not offered counts it would refuse.
+        // not offered counts it would refuse. The spec built here never sets
+        // `halfPlace`, so a compound's argument is a whole count: the half a
+        // zig zag also takes (#2919) is not offered.
         maxPlaces: param.kind == ParamKind.places
             ? allowed?.whereType<int>().fold<int?>(
                 null,

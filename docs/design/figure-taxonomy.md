@@ -144,7 +144,7 @@ copy as a twin of the original.
 | handedness / shoulder | right, left | a param's `choices` may add values, such as `unspecified`, `mirror` (v41: `allemande.hand`, `pull_by.hand`, and the `shoulder` of `do_si_do`, `pass_through` and `shoulder_round`) or `cloverleaf` (ECD `turn_single.shoulder`) |
 | spinDirection | clockwise, counterclockwise | a param's `choices` may add values, such as `unspecified`, or `mirror` (v41: `mad_robin.direction`) |
 | rotation | 0.25 … 2.5 in quarter steps | replaces ContraDB degrees (90–900) |
-| places | 1 … 10 int | ring/star travel; replaces ContraDB degrees; renders "N places". `circle.places` and `star.places` may also be `unspecified`, which renders nothing (v39). A spec may set a lower maximum (`ParamSpec.maxPlaces`): `zig_zag.places` is 1 … 5 and renders as extra zig and zag words, not "N places" (v41) |
+| places | 1 … 10 int | ring/star travel; replaces ContraDB degrees; renders "N places". `circle.places` and `star.places` may also be `unspecified`, which renders nothing (v39). A spec may set a lower maximum (`ParamSpec.maxPlaces`): `zig_zag.places` is 1 … 5 and renders as extra zig and zag words, not "N places" (v41). A spec may also take half a place (`ParamSpec.halfPlace`), the number 0.5: only `zig_zag.places`, a veer (v41, #2919) |
 | number | 0 … 99 int | a plain count; renders the digits alone, no unit word. Figures of your own, and `starburst.travel` (v39), the one built-in slot of this kind |
 | fraction | 1/4, 1/2, 3/4, full, other | figure 8, poussette; `other` states its amount in the move's `amount` param (v39) |
 | beats | 0–64 int | 0 allowed for formation labels |
@@ -2728,9 +2728,9 @@ If the amended change needs that pass to re-run, it needs a marker of its own.
       left-hand chain. That reaches imported dances too: a Caller's
       Box dance with an `N2 Men …` or `N0 Women …` line, imported on a v40
       device, can hold one.
-- v41 (`zig_zag.places` and `zig_zag.destination`, issue #2705; also
-  `star_promenade.center` and `centerHand`, #2789, mirror figures, issue
-  #2829, and `roll_away`, issue #2736, below): a weave
+- v41 (`zig_zag.places` and `zig_zag.destination`, issue #2705, and half a
+  place, #2919; also `star_promenade.center` and `centerHand`, #2789, mirror
+  figures, issue #2829, and `roll_away`, issue #2736, below): a weave
   that travels more than one place, and who the dancers end up facing. The
   maintainer's examples are two Caller's Box dances, Ahead of the Curve
   (#11624, `Weave the line with neighbor (L;R to S1; R;L to S2)`) and
@@ -2796,6 +2796,38 @@ If the amended change needs that pass to re-run, it needs a marker of its own.
     ("zig left zag right with partner into a ring" for a two-place weave to
     third neighbours), and `validateFigure` reports `unknown_param` for each.
     Whether its figure editor keeps the unknown params on save was not run.
+  - **Half a place: a veer** (#2919, the same v41). The Caller's Box writes
+    `Veer left with partner`, one slide of a zig zag and no zag; 36 figures
+    in 33 dances of the custom-figure survey's corpus imported as custom text
+    before. The maintainer's decisions (2026-12-12, recorded on the issue):
+    - **Storage:** `zig_zag.places` also takes the number `0.5`
+      (`halfPlaceValue`), set on the spec by `ParamSpec.halfPlace`; no other
+      places param takes it. Rejected: the string `"1/2"`, a second string in
+      a kind whose only string is the `unspecified` sentinel, and a param kind
+      of its own. `placesValues(spec)` lists a spec's counts, the half first.
+      No new taxonomy version: v41 was unreleased.
+    - **Beats:** a half defaults to 2 (33 of the 36 corpus veers are 2 beats),
+      through a `ParamBeatsRule` on `places` (a const map cannot key on a
+      double); every whole count keeps 6, and `goodBeats` is `[2, 6]`.
+      Picking ½ in the editor re-derives untouched beats, as any driver does.
+    - **Display:** "veer left with partner", then `to <destination>` and the
+      ender as on a whole zig zag; the gerund form is "veering left". A
+      dialect's zig zag wording does not apply to a veer, which shows the
+      default line: every zig zag wording says "zig … zag …" (the agent's
+      call, as for the roll away below; rejected: a wording branch of its
+      own, which every dialect would have to write first). Canonical text is
+      unchanged, so a veer is not found by typing "veer".
+    - **A half is its own value:** `validate`, the param opposites, and the
+      snippet signature, which adds `places=0.5` to a veer's key only (every
+      stored key is unchanged; a zig zag of 2 to 5 places still shares the
+      one-place key, as since #2705). The ContraDB Advanced translation names
+      it in `ignored`, as any count but 1. Advanced search offers no places
+      control, so there is nothing more to search by (decision 3).
+    - **Entry:** the figure editor shows `zig_zag.places` as a dropdown of ½
+      and 1 to 5 instead of a whole-number field. A compound's places argument
+      bound to it still takes whole counts only.
+    - **Read-back and import:** `_veer` in `figure_parser.dart`, see
+      `imports.md`. The rubric defers a veer, as it defers a longer weave.
   - **`star_promenade.center` and `centerHand`** (#2789, the same v41):
     `star_promenade` gains `center` (dancerSet) and `centerHand`
     (handedness), both defaulting to `unspecified`, for who is in the center and
