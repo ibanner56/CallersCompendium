@@ -4552,11 +4552,17 @@ bumps](#dance-links-and-taxonomy-bumps)).
     The same version also holds `sq_grand_square`, the second §7.2 call
     registered ahead of the rest (ADR-007 §12.6), added to v2 before it
     shipped, so it moves no version. Its params are §7.2's, `fraction`
-    (`half`, `full`, or unstated) and `beats`; it takes no `who`, since the
+    (`half`, `full`, or unstated) and `beats`, and a `reverse` flag, off by
+    default (ADR-007 §12.6); it takes no `who`, since the
     dancers who start it facing their partners are named by the `face`
     figure before it, as CALLERLAB's "Sides Face, Grand Square" does.
     `paramBeats` gives 32 for `full` and an unstated fraction, and 16 for
-    `half`; `goodBeats` is `[16, 32]`. Its fraction reads after the call, as
+    `half`, or with `reverse` set, 16 for a full and 8 for a half (the
+    maintainer's counts; that the flag marks the retracing leg is the
+    authoring session's unconfirmed reading, ADR-007 §12.6); `goodBeats` is
+    `[8, 16, 32]`.
+    A reverse reads "grand square reverse", after any fraction. Its fraction
+    reads after the call, as
     the other square templates' do ("grand square half"; spoken, "grand
     square the whole way" for a stated `full`), and `squareCallPrograms`
     labels it Mainstream. Like sweep a quarter it has no

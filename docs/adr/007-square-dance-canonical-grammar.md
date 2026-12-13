@@ -777,7 +777,7 @@ glossary label (§5.2).
 | `first_couple_go` | `direction` | 6 | Mainstream | |
 | `flutterwheel` | `who`, `reverse` | 8; SS heads or sides 10, SS all 12 | Mainstream | |
 | `fold` | `who`, `variant` | fold 2, cross fold 4 | Mainstream | |
-| `grand_square` | `fraction` (`half`, `full`) | 32; half 16 | Mainstream | Common in the Page syllabi, often as a whole main part. |
+| `grand_square` | `fraction` (`half`, `full`), `reverse` | 32; half 16; reverse 16, half reverse 8 | Mainstream | Common in the Page syllabi, often as a whole main part. The `reverse` flag and its counts are §12.6's. |
 | `half_sashay` | `who`, `variant` (`halfSashay`, `rollaway`, `role2InRole1Sashay`) | 4 | Mainstream | Syllabi: "rollaway with a half sashay" in 8 (Cross the Way). |
 | `hinge` | `who`, `variant`, `hand` | single 2, couples 3 | Mainstream | |
 | `alamo_style` | none | 4 | Mainstream | |
@@ -1491,7 +1491,9 @@ quarter.
 On 13 December 2026 the maintainer asked for `grand_square` to be registered
 too, and said it joins square taxonomy v2 without a further bump, since v2
 has not shipped. Its parameters are §7.2's: `fraction` (`half` or `full`) and
-`beats`. The rest are the implementing session's calls, not the maintainer's:
+`beats`, and from the same day a `reverse` flag the maintainer asked for (the
+last two bullets below). The rest are the implementing session's calls, not
+the maintainer's:
 
 - No `who`. CALLERLAB's definition has every dancer dance the call, with the
   caller designating who first faces their partner: "Sides Face, Grand
@@ -1504,10 +1506,18 @@ has not shipped. Its parameters are §7.2's: `fraction` (`half` or `full`) and
 - `fraction` is `half`, `full` or unstated, with no quarter or three
   quarters, as §7.2 lists. An unstated fraction takes the full 32 beats, as
   an unstated `who` elsewhere takes the default; a half is 16.
-- Not modelled: the reverse at beat 16 ("Grand Square (16 beats later)
-  Reverse"), which CALLERLAB gives as a second call, and a stated number of
-  steps ("Grand Square, 6 Steps"). A source that says either keeps it in the
-  line's note.
+- `reverse`, a flag off by default, for CALLERLAB's "Grand Square (16 beats
+  later) Reverse", added on 13 December 2026 at the maintainer's request.
+  The maintainer's counts: a reverse takes half the beats of the call it
+  reverses, 16 for a full and 8 for a half. The authoring session read that
+  as the flag marking the retracing leg, not the whole reversed call; it did
+  not ask, and the maintainer has not confirmed that reading. Whether 8 fits
+  a half is open: CALLERLAB's reverse sits inside the 32 counts (the reverse
+  at count 16, the retrace on 17 to 32), so an 8-beat reversed half holds
+  only if a half is 8 out and 8 back. It reads "grand square reverse" (the flag's own name, as a
+  chain's `four` does), and an unstated fraction reverses the full.
+- Not modelled: a stated number of steps ("Grand Square, 6 Steps"). A source
+  that says so keeps it in the line's note.
 - The fraction reads after the call, as every other square template's does:
   "grand square half", and spoken, "grand square the whole way" for a stated
   `full`. Rejected: "half grand square", whose spoken `full` would read

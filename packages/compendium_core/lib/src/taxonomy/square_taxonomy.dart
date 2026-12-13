@@ -603,13 +603,25 @@ final Taxonomy squareTaxonomy = Taxonomy(
           defaultValue: _u,
           choices: ['half', 'full', _u],
         ),
+        // CALLERLAB's "Grand Square (16 beats later) Reverse": the dancers
+        // retrace their steps. It shows as "reverse" (the flag's own name).
+        // A reverse takes half the beats of the call it reverses: 16 for a
+        // full, 8 for a half (the maintainer's counts, 13 December 2026).
+        // That the flag marks the retracing leg is the authoring session's
+        // reading, not confirmed (ADR-007 §12.6).
+        'reverse': const ParamSpec(ParamKind.flag, defaultValue: false),
         'beats': _beats(32),
       },
-      renderTemplate: '{move} {fraction}',
-      goodBeats: const [16, 32],
+      renderTemplate: '{move} {fraction} {reverse}',
+      goodBeats: const [8, 16, 32],
       paramBeats: const ParamBeats(
         param: 'fraction',
         byValue: {'half': 16, 'full': 32},
+        // A reverse of an unstated fraction is a reverse of the full.
+        rules: [
+          ParamBeatsRule({'reverse': true, 'fraction': 'half'}, 8),
+          ParamBeatsRule({'reverse': true}, 16),
+        ],
       ),
     ),
   ],
