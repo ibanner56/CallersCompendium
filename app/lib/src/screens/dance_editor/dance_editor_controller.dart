@@ -1359,8 +1359,7 @@ class DanceEditorController extends ChangeNotifier {
           ValidationIssue(
             severity: ValidationSeverity.warning,
             code: incompleteFigureValidationCode,
-            message:
-                'figure ${index + 1} is incomplete and is not saved', // i18n-ignore: internal diagnostic, never shown
+            message: 'figure ${index + 1} is incomplete and is not saved', // i18n-ignore: internal diagnostic, never shown
             data: {'position': index + 1},
           ),
       ..._phraseWarnings,
@@ -2132,8 +2131,10 @@ class DanceEditorController extends ChangeNotifier {
     // it did when the dance was last English (or the dance never was), the
     // phrases take them in this undo step. Away from English and back with
     // the same Meter changes nothing (ADR-006 §9.2 point 8). Unlike a Meter
-    // typed in an English dance ([onMeterChanged]), it changes no figure's
-    // count: the other form counted them in beats, not in bars to keep.
+    // typed in an English dance ([onMeterChanged]), it does not rescale the
+    // figures' counts as bars to keep: the other form counted them in beats.
+    // From contra, the counts of contra figures with an English twin are
+    // converted into the new dance's bars instead ([_countTwinsInBars]).
     if (from != value) {
       _countsLeftInBars = null;
       _stepBars = null;
@@ -2147,10 +2148,90 @@ class DanceEditorController extends ChangeNotifier {
       }
       _statedBeatsPerBarSeen = perBar;
     }
+    if (from == DanceForm.contra && value == DanceForm.ecd) {
+      _countTwinsInBars();
+    }
     recomputeWarnings();
     pushUndoNow();
     scheduleAutosave();
     _notify();
+  }
+
+  /// Converts, on a change of Type from contra to English ([setForm]), the
+  /// stated count of each contra figure with an English twin into the new
+  /// dance's bars: its contra beats read in contra's bars of two
+  /// ([contraCountInBars], the rule the twin upgrade reads an unstated count
+  /// by), so a pass through picked while the dance was contra, 2 beats, is
+  /// 3 beats in 3/4. *The maintainer decided* (13 December 2026, #2903):
+  /// "a change of a dance's Type from contra to English converts the count
+  /// of each contra figure that has an English twin into the new dance's
+  /// bars". Part of the change of Type's own undo step.
+  ///
+  /// The bar is the one a save counts by ([danceBeatsPerBar], as
+  /// [_otherFormFiguresWarning] reads it), after the phrases took the
+  /// Meter. Nothing changes where it is 2 beats, the bar contra counts in,
+  /// or where the phrases differ in beats per bar and have no one bar.
+  ///
+  /// A figure is converted only when, with its new count, a twin maps it
+  /// fully ([FigureCounterparts.fullTwin]), so that saving makes it the twin
+  /// with that count. *Agent's call:* the rejected alternative converted
+  /// every figure the twin table lists, which would also re-count a figure
+  /// the save keeps borrowed (a roll away whose guiding dancer stays put, a
+  /// count no English figure can hold), leaving a contra figure stating a
+  /// count in English bars. A count that is no whole number of the new beats,
+  /// or that its twin cannot hold, is left as it is.
+  ///
+  /// A sequence's steps are converted like any figure: a contra dance's
+  /// sequence states no span of its own ([_fitSequenceTimingToForm]) and
+  /// counts its steps, so its length follows them. A meanwhile's sides and a
+  /// modifier's parts are converted too, and a group whose count follows
+  /// them ([FigureDraft.syncContainerBeats]) follows them again; a count
+  /// typed on the group is the group's, not a figure's, and is kept.
+  void _countTwinsInBars() {
+    final structure = typedPhraseStructure;
+    if (structure == null) return;
+    final perBar = danceBeatsPerBar(
+      _form,
+      structure,
+      meter: meterController.text.trim(),
+      beatsPerBar: beatsPerBar,
+    );
+    if (perBar == null || perBar == contraBeatsPerBar) return;
+    void visit(List<FigureDraft> drafts, {required bool sharesSpan}) {
+      for (final draft in drafts) {
+        final children = draft.containerChildren;
+        if (children != null) {
+          visit(
+            children,
+            sharesSpan: draft.isSequenceGroup && formHasSequenceSpan(_form),
+          );
+          draft.syncContainerBeats();
+          continue;
+        }
+        if (draft.compound != null) continue;
+        final move = draft.move;
+        final beats = draft.params['beats'];
+        if (move == null || beats is! int) continue;
+        if (shippedTaxonomies.formOfMoveId(move) != DanceForm.contra) continue;
+        final counted = contraCountInBars(beats, perBar);
+        if (counted == null || counted == beats) continue;
+        final figure = draft.toFigure();
+        if (figure == null) continue;
+        final converted = figure.copyWith(
+          params: {...figure.params, 'beats': counted},
+        );
+        final twin = shippedCounterparts.fullTwin(
+          converted,
+          _form,
+          beatsPerBar: perBar,
+          keepUnstatedCount: sharesSpan,
+        );
+        if (twin == null) continue;
+        draft.params['beats'] = counted;
+      }
+    }
+
+    visit(figureDrafts, sharesSpan: false);
   }
 
   /// Fits the formation to a change of form.

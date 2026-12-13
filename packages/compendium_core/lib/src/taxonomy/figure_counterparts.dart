@@ -656,9 +656,8 @@ Figure? twinOf(
         beatsPerBar != null &&
         table.from == DanceForm.contra &&
         table.to == DanceForm.ecd) {
-      final scaled = danced * beatsPerBar;
-      if (scaled % contraBeatsPerBar != 0) return null;
-      danced = scaled ~/ contraBeatsPerBar;
+      danced = contraCountInBars(danced, beatsPerBar);
+      if (danced == null) return null;
     }
     final usual = target.effectiveParams(candidate)['beats'];
     if (danced != null && danced != usual) {
@@ -678,6 +677,23 @@ Figure? twinOf(
 /// these bars when it goes into an English dance.
 final int contraBeatsPerBar =
     PhraseStructure.standard.components.single.beatsPerBar;
+
+/// [contraBeats], a count of contra's beats ([contraBeatsPerBar] to a bar),
+/// as the same number of bars of [beatsPerBar] beats each: a contra pass
+/// through's 2 beats, one bar, are 3 beats in 3/4 and 2 in 2/2. Null when
+/// that is no whole number of beats (an odd contra count in a bar of three),
+/// which cannot be stored.
+///
+/// The one rule for a contra figure's count going into an English dance:
+/// [twinOf] reads an unstated count's usual length by it, and the dance
+/// editor converts each stated count by it when a dance's Type changes from
+/// contra to English (ADR-010 §9 step 5). Neither checks the result against
+/// a figure's largest count; the twin's validation does.
+int? contraCountInBars(int contraBeats, int beatsPerBar) {
+  final scaled = contraBeats * beatsPerBar;
+  if (scaled % contraBeatsPerBar != 0) return null;
+  return scaled ~/ contraBeatsPerBar;
+}
 
 /// A `who` [value] as the twin's [spec] holds it: a one-dancer set as a
 /// one-dancer list (contra's `who` in ECD's dancer list), and a one-dancer
