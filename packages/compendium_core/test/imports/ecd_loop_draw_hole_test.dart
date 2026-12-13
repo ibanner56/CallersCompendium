@@ -122,11 +122,6 @@ void main() {
         'shoulder': 'right',
       });
     });
-
-    test('a gloss after a cross is not a second cross', () {
-      staysCustom('1st corners cross, hole-in-the-wall');
-      staysCustom('partners pass through and hole-in-the-wall');
-    });
   });
 
   group('loop', () {
@@ -189,6 +184,7 @@ void main() {
       staysCustom('1s loop right back to place');
     });
 
+    // invalid-fixture: a 0-place ECD cast must stay invalid, which this asserts
     test('cast is not changed', () {
       reads('1s cast left', 'ecd_cast', {
         'who': ['ones'],
@@ -243,6 +239,16 @@ void main() {
       staysCustom('1s draw poussette');
     });
 
+    test('a draw is a step after a comma too', () {
+      // The step before it must not take its dancers as who pushes or draws.
+      for (final line in [
+        '1s cast, 2s draw 1s',
+        '1s cross, 2s draw partners halfway',
+      ]) {
+        expect(read(line).subFigures.last.move, 'ecd_poussette', reason: line);
+      }
+    });
+
     test('what a poussette cannot hold keeps the line', () {
       staysCustom('1s draw');
       staysCustom('partners draw');
@@ -252,9 +258,57 @@ void main() {
       // Only a cast reads a bare `to the top` as where it ends.
       staysCustom('draw partner to the top');
     });
+  });
 
-    test('a draw after a poussette is not a second poussette', () {
-      staysCustom('poussette, 1s draw 2s');
+  group('a figure named again is not danced again', () {
+    /// [line] as the dance editor and a spreadsheet read it: one line of text.
+    void keptEverywhere(String line) {
+      staysCustom(line);
+      final typed = parseFreeTextFigureEntry(line, taxonomy: ecd);
+      expect(typed.map((f) => f.isCustom), [true], reason: 'typed $line');
+      final imported = readEcdLineFigures(line);
+      expect(imported.map((f) => f.isCustom), [true], reason: 'import $line');
+    }
+
+    test('a hole-in-the-wall beside its own movements', () {
+      for (final line in [
+        '1st corners cross, hole-in-the-wall',
+        'partners pass through and hole-in-the-wall',
+        '1s hole-in-the-wall and turn alone',
+        'hole-in-the-wall, cross',
+        'hole-in-the-wall and pass through',
+        'hole-in-the-wall, cross by right shoulder and turn alone',
+        'hole-in-the-wall. Turn alone.',
+        'hole-in-the-wall. Cross by the right and turn alone.',
+        '1s cross. Hole-in-the-wall.',
+        'pass through. Hole-in-the-wall.',
+        'pass through; hole-in-the-wall',
+        'hole-in-the-wall; turn alone',
+        '1s cross, 1s hole-in-the-wall',
+      ]) {
+        keptEverywhere(line);
+      }
+    });
+
+    test('a draw beside the poussette it is', () {
+      for (final line in [
+        'half poussette, 1s draw 2s',
+        'half poussette. draw 2s',
+        'half poussette; 1s draw 2s',
+        '1s draw 2s, half poussette',
+        '1s draw 2s and poussette',
+        '1s draw 2s. Poussette.',
+      ]) {
+        keptEverywhere(line);
+      }
+    });
+
+    test('other dancers, or another poussette, are a second figure', () {
+      expect(read('1s cross, 2s hole-in-the-wall').subFigures, hasLength(2));
+      expect(read('1s draw 2s, 2s draw 1s').subFigures, hasLength(2));
+      expect(read('1s draw 2s, push poussette').subFigures, hasLength(2));
+      // As before: two plain poussettes are two.
+      expect(read('poussette. Poussette.').subFigures, hasLength(2));
     });
   });
 

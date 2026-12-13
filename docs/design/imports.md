@@ -4629,14 +4629,18 @@ ECD dance.
   - `1s draw 2s`, `role2s draw partners halfway` is a poussette with
     `style: draw`, the drawers as `who` and the drawn as `whom`. **This filing
     is tentative and may change** (the maintainer, 13 December 2026). With no
-    one drawn the line stays custom; beside a poussette, `draw` stays its
-    style, and a draw straight after a poussette leaves the line custom.
+    one drawn the line stays custom; in one step with a poussette, `draw`
+    stays its style.
   - `hole-in-the-wall` (also `trade`, `pass through` or `cross`) is a
     `modifier` titled "Hole-in-the-wall trade": a pass through, or a cross
     where the line says one, across by the right shoulder unless the line
     says left, and a turn alone. `with partner` names who trade. A diagonal
-    stays custom. Straight after a cross or pass through, with no dancers of
-    its own, it would name that step again, so the line stays custom.
+    stays custom.
+  - A line that names part of one again straight before or after it (a
+    cross, pass through or turn alone beside a hole-in-the-wall, a poussette
+    with no one drawn beside a draw), with no dancers or the same ones, stays
+    custom, across commas, sentences, `;` clauses and typed rows
+    (`ecdStepsRepeat`).
 - **The Caller's Box's numbered dancers** (#2981). `N0`–`N4`, `P0`–`P5`, `S1`,
   `S-1` and `S2` are dancers in the ECD reader as they are in contra's. The
   reader takes them from `dancerWords` (`taxonomy/dance_vocabulary.dart`),

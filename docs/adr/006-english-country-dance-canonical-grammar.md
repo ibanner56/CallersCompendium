@@ -48,6 +48,9 @@ The details are the implementer's calls and are not ratified:
   someone included, leaves the line as source text.
 - A draw reads only when it says who is drawn: the drawers are `who`, the
   drawn `whom`.
+- A line that names part of a hole-in-the-wall or draw again beside it
+  (`cross, hole-in-the-wall`, `half poussette, 1s draw 2s`), with no dancers
+  or the same ones, stays source text rather than dancing it twice.
 - The pair in a hole-in-the-wall pass across by the right shoulder when the
   line does not say otherwise. ECD's pass through has no left or right
   diagonal, so such a line stays source text.
@@ -130,7 +133,7 @@ it was checked against English sources (§9.7):
   [#2965](https://github.com/ibanner56/CallersCompendium/issues/2965), [#2966](https://github.com/ibanner56/CallersCompendium/issues/2966). They were implemented in v2 the same
   day (see "What changed when three couple turns were added").
 - **Loop, draw and hole-in-the-wall** are to be read as figures ECD
-  already has, as contra reads them: [#2967](https://github.com/ibanner56/CallersCompendium/issues/2967). (Implemented the same day; see
+  already has (loop and draw not as contra reads them; see below): [#2967](https://github.com/ibanner56/CallersCompendium/issues/2967). (Implemented the same day; see
   "What changed when loop, draw and hole-in-the-wall were read".)
 - **Forward and back** gains the right and left diagonal: [#2968](https://github.com/ibanner56/CallersCompendium/issues/2968).
   Implemented in v2 (§7.5).

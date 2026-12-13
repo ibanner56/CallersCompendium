@@ -314,7 +314,7 @@ Figure? recognizeEcdLine(String scrubbed, {int beats = 0, int? ringDancers}) {
     beats: beats,
     ringDancers: ringDancers,
   );
-  if (read == null || ecdCourtesyTurnRepeats([read])) return null;
+  if (read == null || ecdStepsRepeat([read])) return null;
   return _withGroupDestination(read);
 }
 
@@ -351,6 +351,72 @@ bool ecdCourtesyTurnRepeats(List<Figure> steps) {
     }
   }
   return false;
+}
+
+/// Whether [steps], figures danced one after another as
+/// [ecdCourtesyTurnRepeats] takes them, name one figure twice, so that
+/// reading each would dance it twice: the line is kept as text instead.
+bool ecdStepsRepeat(List<Figure> steps) =>
+    ecdCourtesyTurnRepeats(steps) || _namedFigureRepeats(steps);
+
+/// Whether [steps] hold a hole-in-the-wall or a draw (#2967) beside a figure
+/// that only names part of it again, on either side of it.
+///
+/// - A hole-in-the-wall is a pass through or a cross, and a turn alone
+///   (`cross, hole in the wall`, `hole in the wall. Turn alone.`).
+/// - A draw is a poussette, so a poussette naming no one else is that one
+///   (`half poussette, 1s draw 2s`).
+///
+/// Only where the second figure names no dancers, or the same ones: `1s
+/// cross, 2s hole in the wall` is two figures.
+bool _namedFigureRepeats(List<Figure> steps) {
+  final flat = _inTurn(steps).toList();
+  for (var i = 1; i < flat.length; i++) {
+    if (_namesAgain(flat[i - 1], flat[i]) ||
+        _namesAgain(flat[i], flat[i - 1])) {
+      return true;
+    }
+  }
+  return flat.any(
+    (step) =>
+        step.move == meanwhileMove &&
+        step.subFigures.any((side) => _namedFigureRepeats([side])),
+  );
+}
+
+/// [steps] with every `sequence` opened.
+Iterable<Figure> _inTurn(List<Figure> steps) sync* {
+  for (final step in steps) {
+    if (step.move == sequenceMove) {
+      yield* _inTurn(step.subFigures);
+    } else {
+      yield step;
+    }
+  }
+}
+
+/// Whether [other] names again what [named], a hole-in-the-wall or a draw,
+/// already is ([_namedFigureRepeats]).
+bool _namesAgain(Figure named, Figure other) {
+  final Figure core;
+  if (named.move == modifierMove && named.containerTitle == _holeTitle) {
+    const parts = {'ecd_cross', 'ecd_pass_through', 'ecd_turn_alone'};
+    if (!parts.contains(other.move)) return false;
+    core = named.subFigures.first;
+  } else {
+    if (named.move != 'ecd_poussette' ||
+        named.params['style'] != 'draw' ||
+        named.params['whom'] == null ||
+        other.move != 'ecd_poussette' ||
+        other.params['whom'] != null ||
+        other.params['style'] == 'push') {
+      return false;
+    }
+    core = named;
+  }
+  final mine = core.params['who'];
+  final theirs = other.params['who'];
+  return mine == null || theirs == null || '$mine' == '$theirs';
 }
 
 bool _endsInCourtesyTurnStep(Figure step) => step.move == sequenceMove
@@ -2674,22 +2740,11 @@ const String _moveSlot = '\u0000move';
 // Reading.
 
 class _Step {
-  _Step(
-    this.move,
-    this.params, {
-    this.note,
-    this.statedWho = false,
-    this.restates = const {},
-  });
+  _Step(this.move, this.params, {this.note, this.statedWho = false});
   final String move;
   final Map<String, Object?> params;
   final String? note;
   final bool statedWho;
-
-  /// The movements this step, straight after one in the same side, would only
-  /// name again (`cross, hole in the wall`): read as two steps it would dance
-  /// the figure twice, so such a line is kept as text.
-  final Set<String> restates;
 }
 
 class _Reader {
@@ -2780,9 +2835,6 @@ class _Reader {
         final start = pos;
         final step = readStep();
         if (step == null) return null;
-        if (current.isNotEmpty && step.restates.contains(current.last.move)) {
-          return null;
-        }
         // `go below` is a cast down one place only after a cross (`cross and
         // go below`): after a lead down the middle, or a cast, it is not.
         if (_goesBelow(start, pos) &&
@@ -3085,20 +3137,13 @@ class _Reader {
       ..remove(_noteSlot)
       ..remove(_moveSlot);
     if (hole) {
-      return _Step(
-        modifierMove,
-        {
-          'title': _holeTitle,
-          'figures': [
-            _Step(move, params, statedWho: who != null),
-            _Step('ecd_turn_alone', const {}),
-          ],
-        },
-        statedWho: who != null,
-        restates: who == null
-            ? const {'ecd_cross', 'ecd_pass_through'}
-            : const {},
-      );
+      return _Step(modifierMove, {
+        'title': _holeTitle,
+        'figures': [
+          _Step(move, params, statedWho: who != null),
+          _Step('ecd_turn_alone', const {}),
+        ],
+      }, statedWho: who != null);
     }
     if (bend) {
       return _Step(modifierMove, {
@@ -3108,13 +3153,7 @@ class _Reader {
         ],
       }, statedWho: who != null);
     }
-    return _Step(
-      move,
-      params,
-      note: note,
-      statedWho: who != null,
-      restates: verb.rule == 'draw' ? const {'ecd_poussette'} : const {},
-    );
+    return _Step(move, params, note: note, statedWho: who != null);
   }
 
   /// `loop right`, `role1s loop left to partner's place`, read after the word
@@ -3449,7 +3488,7 @@ class _Reader {
       // original places`).
       final ends = at(start) == ','
           ? takeDestination(bag) ||
-                takeStyleWho(bag) ||
+                takeStyleWho(bag, last: true) ||
                 takeShoulder(bag) ||
                 (const {'by', 'giving'}.contains(at(pos)) && takeHand(bag))
           : _finishWords.contains(at(pos)) && takeDestination(bag);
@@ -3972,13 +4011,19 @@ class _Reader {
     return true;
   }
 
-  /// `role2s push`, `1s draw`: who pushes or draws a poussette (§7.5).
-  bool takeStyleWho(_Bag bag) {
+  /// `role2s push`, `1s draw`: who pushes or draws a poussette (§7.5). With
+  /// [last], only where nothing follows in the step, so that a comma before a
+  /// step of its own (`, 2s draw 1s`) leaves [bag] as it was.
+  bool takeStyleWho(_Bag bag, {bool last = false}) {
     final start = pos;
     final dancers = takeDancers();
     if (dancers == null) return false;
     final style = _styleWords[at(pos) ?? ''];
     if (style == null || (style != 'push' && style != 'draw')) {
+      return _undo(start);
+    }
+    final next = at(pos + 1);
+    if (last && next != null && !_boundaryWords.contains(next)) {
       return _undo(start);
     }
     if (!bag.put('styleWho', dancers) || !bag.put('style', style)) {
@@ -4460,6 +4505,8 @@ List<Figure> readEcdLineFigures(
           : figure,
     );
   }
+  // Each clause read on its own may name the figure before it again.
+  if (_namedFigureRepeats(figures)) return [whole];
   if (progression) {
     figures.last = figures.last.copyWith(progression: true);
   }
