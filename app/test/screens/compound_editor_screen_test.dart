@@ -5,6 +5,7 @@ import 'package:compendium_app/src/data/show_glossary_scope.dart';
 import 'package:compendium_app/src/screens/glossary/compound_editor_screen.dart';
 import 'package:compendium_app/src/widgets/figure_list_editor.dart';
 import 'package:compendium_core/compendium_core.dart';
+import 'package:compendium_core/testing.dart';
 import 'package:drift/drift.dart' show driftRuntimeOptions;
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/rendering.dart' show RenderParagraph;
@@ -1276,7 +1277,7 @@ void main() {
               CompoundParam(key: 'who', kind: ParamKind.dancerSet),
             ],
             figures: [
-              Figure(
+              testFigure(
                 move: 'up_the_hall',
                 params: {'who': 'everyone', 'ender': ender, 'beats': 8},
               ),

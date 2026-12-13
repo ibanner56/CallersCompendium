@@ -16,7 +16,7 @@ community usage (aligned with The Caller's Box, e.g. "shoulder round" not
 - [Move list v1 (~47)](#move-list-v1-47) — 38 lines
 - [Implementation status (v0.1 engine, roadmap 2.4)](#implementation-status-v01-engine-roadmap-24) — 683 lines
 - [Validation & rendering](#validation--rendering) — 88 lines
-- [Taxonomy version history](#taxonomy-version-history) — 2672 lines
+- [Taxonomy version history](#taxonomy-version-history) — 2674 lines
 - [Open questions (to resolve during implementation, with user input)](#open-questions-to-resolve-during-implementation-with-user-input) — 10 lines
 <!-- /section-index -->
 
@@ -3353,9 +3353,11 @@ If the amended change needs that pass to re-run, it needs a marker of its own.
       `bendTheLine` the wording is our own.
     - **Imports.** The Caller's Box cross-line merge folds a counted facing
       line straight after a hall walk in the same phrase into it, summing the
-      beats; see `docs/design/imports.md`. ContraDB's ender chooser has no
-      facing value, so its imports never set one, and the repository has no
-      ContraDB export.
+      beats; see `docs/design/imports.md`. The figure-text reader
+      (`contradb_figure_dialect.dart`) reads the display's `and turn to face
+      <dancer>` back as `face` and `faceWhom`, so a summary round-trips.
+      ContraDB's ender chooser has no facing value, so a ContraDB dance never
+      states one, and the repository has no ContraDB export.
     - **Elsewhere:** the rubric holds `face` (`compendium_rubric`
       `HallEnder.face`, `UnsupportedParam`, with the shape enders). Re-check
       does not fold across figures, so a dance imported before keeps its

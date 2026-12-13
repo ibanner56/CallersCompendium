@@ -9,7 +9,7 @@
   },
   "core": {
     "added": [
-      "Contra taxonomy v41: `down_the_hall` and `up_the_hall` gain the `face` ender and a `faceWhom` dancer param, stored only while it names a dancer beside the `face` ender. The Caller's Box importer folds a counted facing line, and a `Bend the line; face …` line, into the hall walk before it."
+      "Contra taxonomy v41: `down_the_hall` and `up_the_hall` gain the `face` ender and a `faceWhom` dancer param, stored only while it names a dancer beside the `face` ender. The Caller's Box importer folds a counted facing line, and a `Bend the line; face …` line, into the hall walk before it, and the figure-text reader reads the summary's `and turn to face <dancer>` back."
     ]
   },
   "rubric": {

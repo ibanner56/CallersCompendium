@@ -17,7 +17,8 @@ import '../figures_support.dart';
 ///   `Bend the line; face …` folds as `bendTheLine` with the facing as the
 ///   note.
 /// - The agent's calls, each named where it is tested: only a line where the
-///   whole line turns folds; `neighbor N2` reads as `N2`; a line naming no
+///   whole line turns folds; a facing along the hall (`Face up`) stays its
+///   own figure; `neighbor N2` reads as `N2`; a line naming no
 ///   dancer, or saying more than whom, keeps its words as the note; after a
 ///   bend, every clause must be a facing, not a shape.
 ///
@@ -170,6 +171,35 @@ void main() {
       expect(figures.first.params['ender'], isNot(hallEnderFace));
       expect(figures[1].isCustom, isTrue);
     });
+
+    // A facing along the hall's own axis can mean the dancers turn around,
+    // which `turnAlone` or `turnCouple` says, not that they turn to face
+    // someone (agent's call; no ruling covers it). Mutation caught: dropping
+    // the along-the-hall check, which files these under `face`.
+    for (final line in [
+      '(2) Face up',
+      '(2) Face down the hall',
+      '(2) Face the music',
+      '(2) Everyone face away from the music',
+      '(2) Face up (W2-M1-W1-M2)',
+      '(2) Face up the hall,',
+      '(2) Face back up',
+      '(2) Face upward',
+      '(2) Face toward the music',
+      '(2) Face the top',
+      '(2) Face down, toward partner',
+      '(2) Face the other way',
+    ]) {
+      test('a facing along the hall: $line (agent\'s call)', () async {
+        // Not corpus wording.
+        final figures = await _import({
+          'A1': [_down, line],
+        });
+        expect(figures.map((f) => f.move), ['down_the_hall', 'custom']);
+        expect(figures.first.params['ender'], isNot(hallEnderFace));
+        expect(_total(figures), 8);
+      });
+    }
 
     test('a facing after a figure other than a hall walk', () async {
       // Not corpus wording.

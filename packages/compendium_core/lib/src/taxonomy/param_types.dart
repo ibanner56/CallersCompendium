@@ -334,6 +334,23 @@ const String hallEnderFace = 'face';
 /// would refuse.
 const String hallFaceWhomParam = 'faceWhom';
 
+/// Whether a facing's [words] (what follows `face`) point along the hall's
+/// own axis: `up`, `down the hall (in a line of four)`, `back up`,
+/// `upward`, `the music`, `toward the top`, `the other way`. Such a facing
+/// can mean the line turns around, which the `turnAlone` or `turnCouple`
+/// ender says, not that it turns to face someone, so no reader files it
+/// under [hallEnderFace] (agent's call on #2911; no ruling covers it). A
+/// prefix match: what follows the direction does not make it a dancer.
+bool isAlongHallFacing(String words) =>
+    _alongHallFacingRe.hasMatch(words.trim());
+
+final RegExp _alongHallFacingRe = RegExp(
+  r'^(?:back\s+)?(?:up|down|upward|downward|away|'
+  r'(?:toward|towards|away\s+from)?\s*the\s+(?:music|top|bottom|other\s+way)'
+  r')\b',
+  caseSensitive: false,
+);
+
 /// The two hall walks, whose `ender` can be [hallEnderFace].
 const Set<String> hallMoveIds = {'down_the_hall', 'up_the_hall'};
 

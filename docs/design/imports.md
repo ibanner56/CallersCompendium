@@ -11,7 +11,7 @@
 
 - [Pipeline](#pipeline) — 21 lines
 - [Author resolution (resolve-or-create seam)](#author-resolution-resolve-or-create-seam) — 404 lines
-- [Sources](#sources) — 4232 lines
+- [Sources](#sources) — 4241 lines
   - [1. CallersBox — by link (primary)](#1-callersbox--by-link-primary) — 221 lines
   - [2. Caller's Companion migration (6.5)](#2-callers-companion-migration-65) — 433 lines
   - [3. ContraDB (6.4)](#3-contradb-64) — 61 lines
@@ -1839,6 +1839,15 @@ The maintainer's rulings (2026-12-13, on the issue):
   anything else after the bend (`Bend the line; pass through across (PR);
   face up`, dance 8239) or a shape (`; form ring`, *agent's call*) stays its
   own figure.
+- **A facing along the hall's own axis stays its own figure** *(agent's
+  call; no ruling covers it)*: `Face up`, `Face down the hall (in a line of
+  four)`, `Face back up`, `Face the music`, `Face the other way`
+  (`isAlongHallFacing`, a prefix match, so what follows the direction does
+  not rescue it). It can mean the line turns around, which `turnAlone` or
+  `turnCouple` says, not that it turns to face someone. The figure-text
+  reader makes the same call: typed `down the hall and turn to face up`
+  keeps `face up` in the note. No catalogue line takes this path: the
+  measurement below is byte-identical with and without the check.
 
 The facing line must be straight after the walk in the same phrase, have a
 count (a 0-count one is the 0-count fold's, above), and have no top-level
@@ -1850,7 +1859,7 @@ before keeps its two figures until it is imported again.
 
 Measured on the 382 dances of the live catalogue (database of 2026-06-25)
 that have a `hall` line followed by a `face` line, imported on `main` at
-7f249b235 and on this change: 105 dances change, custom figures fall from
+7f249b235 and on this change's final tree: 105 dances change, custom figures fall from
 589 to 472 (105 facing lines of the ten wordings above, 3 of `Face across`
 and `Face center`, and 9 `Bend the line; face …`), and no dance's total
 beats change. The issue's own census, from the maintainer's mirror, counts

@@ -1,4 +1,5 @@
 import 'package:compendium_core/compendium_core.dart';
+import 'package:compendium_core/testing.dart';
 import 'package:test/test.dart';
 
 /// A hall walk's `face` ender and whom it faces (contra taxonomy v41, #2911).
@@ -14,7 +15,7 @@ void main() {
   final renderer = FigureRenderer(tax);
 
   Figure hall(String move, Map<String, Object?> params) =>
-      Figure(move: move, params: {...params, 'beats': 8});
+      testFigure(move: move, params: {...params, 'beats': 8});
 
   group('the taxonomy', () {
     for (final move in hallMoveIds) {
@@ -188,6 +189,38 @@ void main() {
       );
     });
 
+    // Typed or pasted back, the display reads as the figure it shows (the
+    // round-trip sweep covers only an unstated `faceWhom`).
+    for (final dialect in [
+      Dialect.canonical,
+      Dialect.larksRobins,
+      Dialect.leadsFollows,
+    ]) {
+      for (final whom in [
+        null,
+        'neighbors',
+        'partners',
+        'nextNeighbors',
+        'sameRoles',
+        'onesRole1',
+        'twosRole2',
+      ]) {
+        test('reads back in ${dialect.name}: face ${whom ?? 'unstated'}', () {
+          final figure = hall('up_the_hall', {
+            'ender': hallEnderFace,
+            hallFaceWhomParam: ?whom,
+          });
+          final text = renderer.renderSummary(figure, dialect);
+          final read = parseFreeTextFigureEntry(text, dialect: dialect);
+          expect(read, hasLength(1), reason: text);
+          expect(read.single.move, 'up_the_hall', reason: text);
+          expect(read.single.params['ender'], hallEnderFace, reason: text);
+          expect(read.single.params[hallFaceWhomParam], whom, reason: text);
+          expect(read.single.note, isNull, reason: text);
+        });
+      }
+    }
+
     test('the canonical render does not change', () {
       // The ender is display-only, like every hall ender: no FTS or dedupe
       // change, so no derived rebuild.
@@ -200,6 +233,55 @@ void main() {
         ),
         renderer.renderCanonical(hall('up_the_hall', {'ender': 'none'})),
       );
+    });
+  });
+
+  // A facing along the hall's axis is not a dancer to face (agent's call,
+  // #2911), in both readers. Mutation caught: a helper that matches only the
+  // whole words (`Face up` but not `Face up (W2-M1-W1-M2)`), or one that
+  // swallows a dancer.
+  group('a facing along the hall', () {
+    test('names the hall\'s own axis, whatever follows it', () {
+      for (final words in [
+        'up',
+        'Down the hall (in a line of four)',
+        'back up',
+        'upward',
+        'towards the music',
+        'away from the music',
+        'the top',
+        'the other way',
+        'down, toward partner',
+      ]) {
+        expect(isAlongHallFacing(words), isTrue, reason: words);
+      }
+    });
+
+    test('is never a dancer or a cross-set facing', () {
+      for (final words in [
+        'neighbor',
+        'partner',
+        'across',
+        'center of line of four',
+        'out',
+        'in',
+        'N2',
+        'upstairs neighbor',
+        'downstream',
+      ]) {
+        expect(isAlongHallFacing(words), isFalse, reason: words);
+      }
+    });
+
+    test('typed after a hall walk, reads as no ender, its words kept', () {
+      final read = parseFreeTextFigureEntry(
+        'down the hall and turn to face up',
+        dialect: Dialect.canonical,
+      );
+      expect(read, hasLength(1));
+      expect(read.single.move, 'down_the_hall');
+      expect(read.single.params['ender'], isNot(hallEnderFace));
+      expect(read.single.note, contains('face up'));
     });
   });
 }

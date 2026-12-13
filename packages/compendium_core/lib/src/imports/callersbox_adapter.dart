@@ -27,6 +27,7 @@ import '../taxonomy/param_types.dart'
         balanceFormationParam,
         hallEnderFace,
         hallFaceWhomParam,
+        isAlongHallFacing,
         roryTwoPlacesParam,
         statedFormationText;
 
@@ -1964,7 +1965,7 @@ class CallersBoxAdapter implements SourceAdapter {
       return null;
     }
     final m = _wholeLineFacingRe.firstMatch(text);
-    if (m == null) return null;
+    if (m == null || isAlongHallFacing(m[2]!)) return null;
     final note = '${text[0].toLowerCase()}${text.substring(1)}';
     final whom = _hallFaceDancer(hall.move, m[2]!.trim().toLowerCase());
     return (whom: whom, note: whom == null || m[1] != null ? note : null);
