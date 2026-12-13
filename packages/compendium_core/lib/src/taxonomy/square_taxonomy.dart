@@ -7,7 +7,8 @@ import 'taxonomy.dart';
 /// [contraTaxonomyVersion] and [ecdTaxonomyVersion], a documentary marker that
 /// nothing reads at runtime, logged under "Square taxonomy versions" (inside
 /// "Taxonomy version history") in `docs/design/figure-taxonomy.md`. Version 1
-/// is ADR-007 §7.1's traditional core; version 2 adds §7.2's sweep a quarter.
+/// is ADR-007 §7.1's traditional core; version 2 adds §7.2's sweep a quarter
+/// and grand square.
 const int squareTaxonomyVersion = 2;
 
 /// The prefix of every square move ID (ADR-007 §5.1). The IDs in ADR-007's
@@ -133,6 +134,7 @@ const Map<String, CallerlabProgram> squareCallPrograms = {
   '${_p}u_turn_back': CallerlabProgram.mainstream,
   '${_p}backtrack': CallerlabProgram.mainstream,
   '${_p}sweep_a_quarter': CallerlabProgram.mainstream,
+  '${_p}grand_square': CallerlabProgram.mainstream,
 };
 
 // `who` and `whom`. An unstated one is `unspecified` (§5.7); the editor
@@ -194,7 +196,8 @@ const _leftRight = ParamSpec(
 ParamSpec _beats(int beats) => ParamSpec(ParamKind.beats, defaultValue: beats);
 
 /// The traditional square taxonomy (ADR-007): §7.1's traditional core, and
-/// from v2 the first of §7.2's borrowed club calls (sweep a quarter).
+/// from v2 two of §7.2's borrowed club calls (sweep a quarter and grand
+/// square).
 ///
 /// Its own definitions throughout, never contra's (§5.1), though parameter
 /// names and value tokens follow contra's where the concept is the same
@@ -584,6 +587,29 @@ final Taxonomy squareTaxonomy = Taxonomy(
           'centerFour': 2,
           'outsideFour': 2,
         },
+      ),
+    ),
+    // ADR-007 §7.2's grand square (taxonomy v2, with sweep a quarter): all
+    // four couples step out and back around the square, 32 beats; a half is
+    // 16. It takes no `who`: the dancers who start it facing their partners
+    // are named by the `face` figure before it ("sides face, grand square",
+    // CALLERLAB's own example). An unstated fraction is the full 32.
+    MoveDef(
+      id: '${_p}grand_square',
+      displayName: 'grand square',
+      params: {
+        'fraction': const ParamSpec(
+          ParamKind.fraction,
+          defaultValue: _u,
+          choices: ['half', 'full', _u],
+        ),
+        'beats': _beats(32),
+      },
+      renderTemplate: '{move} {fraction}',
+      goodBeats: const [16, 32],
+      paramBeats: const ParamBeats(
+        param: 'fraction',
+        byValue: {'half': 16, 'full': 32},
       ),
     ),
   ],

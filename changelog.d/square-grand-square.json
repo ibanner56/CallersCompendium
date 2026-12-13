@@ -1,0 +1,14 @@
+{
+  "id": "square-grand-square",
+  "user_visible": true,
+  "app": {
+    "added": [
+      "Square dances can use grand square, the CALLERLAB Mainstream call, whole (32 beats) or a half (16). An older version of the app shows a synced grand square as \"sq_grand_square\"."
+    ]
+  },
+  "core": {
+    "added": [
+      "Square taxonomy v2: `sq_grand_square` (`fraction` of `half`, `full` or unstated, `beats` 32, or 16 for a half; good beats 16 and 32), labelled Mainstream in `squareCallPrograms`."
+    ]
+  }
+}
