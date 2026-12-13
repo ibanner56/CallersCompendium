@@ -52,3 +52,31 @@ String? barsText(int beats, int beatsPerBar) {
   if (halfBars.isEven) return '$whole';
   return whole == 0 ? '½' : '$whole½';
 }
+
+/// The bars that a figure of [beats] starting at [startBeat] spans, as an
+/// English dance's notation numbers them: from 1 at the start of the phrase
+/// the figure starts in ([PhraseStructure.phraseStartAt]), and counted on
+/// past that phrase's end (#2231: a 4-bar figure from bar 7 of an 8-bar phrase
+/// is bars 7–10). [first] and [last] are the same for a one-bar figure.
+///
+/// Null where the range cannot be stated exactly: the figure starts off a bar
+/// line, or its count is not a whole number of bars of [timing] (a half bar, or
+/// a count with no bars), or it has no beats. Such a figure reads as a count.
+({int first, int last})? barRangeAt(
+  BarTiming timing,
+  PhraseStructure structure,
+  int startBeat,
+  int beats,
+) {
+  if (startBeat < 0) {
+    throw ArgumentError.value(startBeat, 'startBeat', 'must be >= 0');
+  }
+  if (beats <= 0) return null;
+  final phraseStart = structure.phraseStartAt(startBeat);
+  final before = timing.barsTextAt(phraseStart, startBeat - phraseStart);
+  if (before == null || before.halfBars.isOdd) return null;
+  final span = timing.barsTextAt(startBeat, beats);
+  if (span == null || span.halfBars.isOdd) return null;
+  final first = before.halfBars ~/ 2 + 1;
+  return (first: first, last: first + span.halfBars ~/ 2 - 1);
+}
