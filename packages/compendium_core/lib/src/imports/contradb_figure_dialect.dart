@@ -1882,15 +1882,66 @@ FigureMatch? _formLongWaves(String text) {
 
 /// petronellaWords: `[balance] petronella` (balance renders as a leading word).
 /// Ordered before [_balance] so `balance petronella` is not read as a balance.
+/// A travel the app's own line states after it (contra v41), `N places`
+/// (optionally `around the ring`) and then `to the left`, is read too, so
+/// Caller's Companion's `Balance, petronella to the left` is one petronella
+/// rather than one with "to the left" as its note. A contra.db figure whose
+/// note opens with such a travel (the HTML adapter appends the note straight
+/// after the figure) reads the same way.
 FigureMatch? _petronella(String text) {
   final s = _Scan(text);
   final balance = _eatBalanceAmp(s);
   if (!s.eat('petronella')) return null;
+  final places = _petronellaPlaces(s);
+  final direction = _petronellaDirection(s);
   return FigureMatch(
     'petronella',
-    params: {'balance': balance},
+    params: {
+      'balance': balance,
+      'places': ?places,
+      if (direction != null && direction != 'right') 'direction': direction,
+    },
     note: s.note(),
   );
+}
+
+/// `N places`, N from 2 to 10, and an optional `around (the) ring` after a
+/// petronella; [s] is left where it was when none follows.
+int? _petronellaPlaces(_Scan s) {
+  final save = s.pos;
+  final n = int.tryParse(s.peek() ?? '');
+  if (n != null && n >= 2 && n <= 10) {
+    s.take();
+    if (s.eat('places')) {
+      // `around the ring`, as The Caller's Box glosses it, says nothing more.
+      final around = s.pos;
+      var read = s.eat('around');
+      if (read) {
+        s.eat('the');
+        read = s.eat('ring');
+      }
+      if (!read) s.reset(around);
+      return n;
+    }
+  }
+  s.reset(save);
+  return null;
+}
+
+/// `to the left` / `to the right` (or without `the`) after a petronella; [s]
+/// is left where it was when none follows.
+String? _petronellaDirection(_Scan s) {
+  final save = s.pos;
+  if (s.eat('to')) {
+    s.eat('the');
+    final side = _leftRight(s.peek());
+    if (side != null) {
+      s.take();
+      return side;
+    }
+  }
+  s.reset(save);
+  return null;
 }
 
 /// rightLeftThroughWords: `[<dir>] right left through` (across renders empty).
