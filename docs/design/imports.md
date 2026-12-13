@@ -548,7 +548,8 @@ is.
 #### Compound figures (the `(beats) Name:` + indented-children convention)
 
 TCB sometimes expresses one named figure as its **decomposition**: a parent
-line `(beats) Name:` (trailing colon) followed by **indented** child lines
+line `(beats) Name:` (trailing colon, which only a hole-in-the-wall heading
+may leave out; see the T6 batch E section) followed by **indented** child lines
 `(beats) …` whose beats **sum to the parent's**. The children are the
 *definition* of the parent move, **not** additional choreography. For example
 *Right Where We Belong* (#19001) A1 is:
@@ -1751,7 +1752,8 @@ the import does (`Ones swing // Neighbor swing (ones' choice)`). Re-check
 line and does not split it at a `;` itself, so it reads the either-or,
 `Modified`, prefix, `balance while` and grand right and left lines as typed
 entry does, and leaves a stored custom with any other `;` tail as it is,
-apart from the facing and shape tails below.
+apart from the facing and shape tails and batch E's slice and give and take
+(one figure), below.
 
 ### Caller's Box facing and shape lines (survey family T5)
 
@@ -1823,6 +1825,84 @@ structured figures in the dances that change fold into the move that now
 reads after them, as they already do when that move reads: a balance into
 a swing (`prefix: balance`) or a petronella (`balance: true`), a shoulder
 round into a meltdown swing.
+
+### Caller's Box T6 batch E: pull by turning, mad robin around, slices, hole-in-the-wall, couple heys
+
+Rows of the T6 survey sheet the maintainer marked "Parser fix", and two of
+their answers to the questions on it (2026-12-12), read in
+`tcbFigureFrontEnd` and `parseFigureLines`
+(`imports/callersbox_figure_dialect.dart`). The pull by, mad robin and
+slice readers read a line only when every other reader and the shared
+grammar leave it unread. The couple's hey for three is read in its place in
+the list, after the dolphin hey. The hole-in-the-wall trade and the slice
+and give and take are each read as one line first.
+
+- **Pull by turning (row 41).** `Partner pull by right, individually
+  turning counterclockwise 1/2` is the pull by with the turn as its note:
+  "turning kept as note on the pull by". Only a pull by takes it *(agent's
+  call)*.
+- **Mad robin around (row 53).** `around shadow S1`, `shadow S2` and
+  `partner P1` fill `whom` (`shadows`, `secondShadows`, `partners`): "mad
+  robin `whom` can carry shadows, second shadows". A subject before `mad
+  robin` (`Ones mad robin …`) is the note, since `who` is the pair that
+  steps in front, which the parser leaves unspecified for The Caller's Box,
+  and `around stationary neighbor` keeps `stationary` as the note *(agent's
+  calls)*.
+- **Slices (row 50).** `Reverse-order slice left`, `Slice left with
+  neighbor` and `Half slice left` (in the corpus with a `; form line of four
+  facing down the hall` tail, which the facing and shape reading above makes
+  the note too) are slices with the qualifier as the note: "the rest are
+  just standard slices with notes". `Double slice left` stays
+  custom: as a compound's header it is a slice with a diagonal return only
+  when its steps say so *(agent's call)*. `Slice right; role2s
+  give-and-take neighbor N2` is one `modifier` of the slice and the give and
+  take, where before it was two figures, the slice with the beats and a
+  0-beat give and take: "This is a modifier, slice + take". A meanwhile
+  side reads it too, on import and in Re-check *(agent's call)*.
+- **A couple's hey for three.** `As a couple, ones hey for three with twos
+  (ones pass M2R to begin)` is a dolphin hey, as the maintainer answered,
+  read as `Dolphin hey (ones pass M2R to begin)` is. `with twos`, a
+  fraction, `(across)` and a closing parenthetical (`(ones in tandem, …)`)
+  are the note, since `dolphin_hey` has no place
+  for them *(agent's call)*. A couple that is not the one in the pass code,
+  or a `with` group that does not hold the dancer passed first, stays
+  custom.
+
+In both modifiers the children carry no beats and the container
+carries the line's, as for a `while` modifier. Typed entry and CSV import
+read these as the import does (`parseFigureLines`), and Re-check
+(`_attemptLine`) reads both modifier lines too, with `tcbNamedModifier`.
+
+- **Hole-in-the-wall trade (row 33).** `Hole-in-the-wall trade with
+  partner` is "a modifier container with those two figures and the
+  hole-in-the-wall title": a pass through across by the pair named, then a
+  turn alone, titled "Hole-in-the-wall trade" (`tcbHoleInTheWall`). The
+  Caller's Box writes it as a heading over its own steps (a go forward, a
+  shoulder round 1/2 and a fall back); the maintainer ruled that "all of
+  these are describing the same thing", so the heading reads as their
+  figure and the steps are its note, as a known heading's always are. The
+  pair is `with partner`, `with neighbor N3`, or a subject (`Twos … with
+  partner`), and `on right diagonal` is the pass through's `where`. The
+  heading is trusted over its steps: TCB 16879's `Hole-in-the-wall trade
+  with neighbor` over a `Partner right shoulder round 1/2` is the
+  neighbors' trade, the steps in the note. *Agent's calls*: steps that go
+  round by the left make the pass through's shoulder left; a heading
+  written without its colon (TCB 975, 10153) is a heading too, where its
+  steps sum to its beats; a subject together with `with neighbor` or a code,
+  or a code of another kind than its word, stays custom. A `Modified` heading reads
+  as the trade, with the note `modified`, only when its steps are the
+  ruling's (TCB 16953). The five whose steps end in `Men give-and-take
+  neighbor` (10007, 205, 221, 312, 9972) end the neighbors side by side,
+  which the trade does not, so they keep their reading on `main`, a
+  sequence titled with the heading; a `Modified` line typed or Re-checked,
+  with no steps to see, stays custom. This is pending the maintainer.
+
+Measured on the full-permission corpus against `main` at 67b48fe00: 79
+dances change and custom figures fall from 10,775 to 10,715. Total beats
+change only in the two dances with a colonless hole-in-the-wall heading
+(975, 10153), which counted the heading and its steps both; their two
+shoulder rounds, now the heading's note, are the only structured figures
+lost.
 
 ### 4. Generic JSON (6.6)
 - Our own canonical archive format (figures, programs, custom fields, provenance,
