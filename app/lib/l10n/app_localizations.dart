@@ -17922,7 +17922,7 @@ abstract class AppLocalizations {
   /// **'{dropped, select, both{Importing changes this dance\'s form to {form}, so its Barnes reference and its Starts improper mark will be removed.} barnes{Importing changes this dance\'s form to {form}, so its Barnes reference will be removed.} improper{Importing changes this dance\'s form to {form}, so its Starts improper mark will be removed.} other{Importing changes this dance\'s form to {form}.}}'**
   String danceReimportFormChangeNotice(String dropped, String form);
 
-  /// Sentence added after danceReimportFormChangeNotice when the re-import changes an English dance to another form and so removes its tempo (beats per minute), which only an English dance has. Shown right after that notice, separated by a space.
+  /// Sentence added after danceReimportFormChangeNotice when the re-import changes an English dance to another form and so removes its tempo (beats per minute), which only an English dance has. Shown on the line after that notice, as a sentence of its own.
   ///
   /// In en, this message translates to:
   /// **'Its tempo will be removed.'**

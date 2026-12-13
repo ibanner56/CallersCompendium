@@ -16277,7 +16277,7 @@
   },
   "danceReimportFormChangeTempoNotice": "Its tempo will be removed.",
   "@danceReimportFormChangeTempoNotice": {
-    "description": "Sentence added after danceReimportFormChangeNotice when the re-import changes an English dance to another form and so removes its tempo (beats per minute), which only an English dance has. Shown right after that notice, separated by a space."
+    "description": "Sentence added after danceReimportFormChangeNotice when the re-import changes an English dance to another form and so removes its tempo (beats per minute), which only an English dance has. Shown on the line after that notice, as a sentence of its own."
   },
   "publishedCollectionsTitle": "Published collections",
   "@publishedCollectionsTitle": {
