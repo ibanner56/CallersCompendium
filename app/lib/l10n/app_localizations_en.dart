@@ -2590,6 +2590,29 @@ class AppLocalizationsEn extends AppLocalizations {
   String get themeEditorPairOutline => 'Outline on surface';
 
   @override
+  String get settingsAppearanceNavigationHeader => 'Navigation';
+
+  @override
+  String get settingsAppearanceHorizontalNavTitle =>
+      'Horizontal navigation bar';
+
+  @override
+  String get settingsAppearanceHorizontalNavSubtitle =>
+      'Place the main sections in a bar across the top of the window instead of down the left. Only desktop windows wide enough for the side rail are affected.';
+
+  @override
+  String get settingsAppearanceTopNavSizeTitle => 'Navigation bar size';
+
+  @override
+  String get settingsAppearanceTopNavSizeCompact => 'Compact';
+
+  @override
+  String get settingsAppearanceTopNavSizeMedium => 'Medium';
+
+  @override
+  String get settingsAppearanceTopNavSizeFull => 'Full size';
+
+  @override
   String get settingsAppearanceEasterEggsHeader => 'Easter eggs';
 
   @override
@@ -2810,7 +2833,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settingsDefaultsShareFieldsSources => 'Sources';
 
   @override
-  String get settingsDefaultsShareFieldsMusic => 'Meter, key and Barnes';
+  String get settingsDefaultsShareFieldsMusic => 'Meter, key, tempo and Barnes';
 
   @override
   String get settingsDefaultsCollectionFiltersHeader => 'Collection filters';
@@ -4324,6 +4347,28 @@ class AppLocalizationsEn extends AppLocalizations {
   String get danceEditorBarnesReferenceHint => 'e.g. BIII p. 92, or NiB';
 
   @override
+  String get danceEditorTempoLabel => 'Tempo';
+
+  @override
+  String get danceEditorTempoSuffix => 'BPM';
+
+  @override
+  String danceEditorTempoOutOfRange(int min, int max) {
+    return 'Enter a tempo from $min to $max beats per minute, or leave it empty';
+  }
+
+  @override
+  String get danceEditorBeatsPerBarLabel => 'Counted in';
+
+  @override
+  String get danceEditorBeatsPerBarSuffix => 'beats a bar';
+
+  @override
+  String danceEditorBeatsPerBarOutOfRange(int min, int max) {
+    return 'Enter a number of beats from $min to $max, or leave it empty to count by the meter';
+  }
+
+  @override
   String danceAlsoKnownAs(String titles) {
     return 'Also known as $titles';
   }
@@ -4362,6 +4407,16 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String danceBarnesValue(String reference) {
     return 'Barnes: $reference';
+  }
+
+  @override
+  String danceTempoValue(int bpm) {
+    return 'Tempo: $bpm BPM';
+  }
+
+  @override
+  String danceCountedInValue(int beats) {
+    return 'Counted in $beats';
   }
 
   @override
@@ -4951,6 +5006,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get collectionFacetMusicalKey => 'Key';
+
+  @override
+  String get collectionFacetTempo => 'Tempo';
 
   @override
   String get collectionFacetSource => 'Source';
@@ -8968,9 +9026,9 @@ class AppLocalizationsEn extends AppLocalizations {
       count,
       locale: localeName,
       other:
-          '$count of them become another dance form and lose their Barnes reference or Starts improper mark, as their rows say.',
+          '$count of them become another dance form and lose their Barnes reference, Starts improper mark, tempo or beats a bar, as their rows say.',
       one:
-          '1 of them becomes another dance form and loses its Barnes reference or Starts improper mark, as its row says.',
+          '1 of them becomes another dance form and loses its Barnes reference, Starts improper mark, tempo or beats a bar, as its row says.',
     );
     return '$_temp0';
   }
@@ -12242,6 +12300,13 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get danceReimportFormChangeTempoNotice => 'Its tempo will be removed.';
+
+  @override
+  String get danceReimportFormChangeBeatsPerBarNotice =>
+      'The beats a bar it is counted in will be removed.';
+
+  @override
   String get publishedCollectionsTitle => 'Published collections';
 
   @override
@@ -14334,6 +14399,12 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get csvColumnBarnes => 'Barnes reference';
+
+  @override
+  String get csvColumnTempo => 'Tempo';
+
+  @override
+  String get csvColumnBeatsPerBar => 'Beats per bar';
 
   @override
   String get programsExportCsv => 'Export programs as CSV';

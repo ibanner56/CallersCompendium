@@ -2766,7 +2766,8 @@ class _DanceListScreenState extends State<DanceListScreen>
         // No global-search action here on any width: the Collection's own
         // search field is its search, and on a phone a second magnifying
         // glass that searched something else only confused the two. On wide
-        // layouts the rail's Search reaches dances and programs together.
+        // layouts the rail's (or top bar's) Search reaches dances and programs
+        // together.
         // Second entry to Settings ▸ Sync now; renders nothing unless Device
         // Sync is on and paired.
         const SyncNowAction(),
@@ -4043,6 +4044,7 @@ class _DanceListScreenState extends State<DanceListScreen>
       hasMixedLevel: data.hasMixedLevel,
       hasMixer: data.hasMixer,
       hasRating: data.hasRating,
+      hasTempo: data.hasTempo,
       venueChoices: VenueChoiceSource(
         repos: _repos,
         callerFilter: data.callerFilter,

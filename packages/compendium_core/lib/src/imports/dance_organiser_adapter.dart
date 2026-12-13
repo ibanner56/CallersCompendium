@@ -24,6 +24,7 @@ import '../model/enums.dart';
 import '../model/figure.dart';
 import '../model/formation.dart';
 import '../model/source_citation.dart';
+import '../taxonomy/dance_formation_context.dart';
 import '../taxonomy/taxonomy_registry.dart' show shippedTaxonomies;
 import '../util/text_sanitizer.dart';
 import '../util/uuid.dart';
@@ -394,8 +395,10 @@ class DanceOrganiserDanceMapping {
 ///   Organiser's heading of format and tunes, a set-up) go to the notes.
 /// - `Footer` → notes.
 /// - `Barnes` → an English dance's Barnes reference; another form's goes to
-///   the notes. `Tempo` (a metronome marking) and `Timing` (minutes the
-///   dance takes) go to the notes.
+///   the notes. `Tempo` (a metronome marking) → an English dance's tempo when
+///   it is a whole number from 30 to 300; any other value, or another form's,
+///   goes to the notes as "Tempo: N". `Timing` (minutes the dance takes) goes
+///   to the notes.
 /// - `Called` is not imported; the other flag columns are not read.
 ///
 /// [newId] mints link ids (tests pass a deterministic one).
@@ -452,7 +455,12 @@ DanceOrganiserDanceMapping mapDanceOrganiserDance(
       ),
     );
   }
-  final read = _readInstructions(instructions.text, form, formation, meter);
+  // A trail buddy reads by the formation the file states, not the one
+  // assumed for a dance whose Format is empty (#2907).
+  final read = withDanceFormation(
+    format.trim().isEmpty ? null : formation.shape,
+    () => _readInstructions(instructions.text, form, formation, meter),
+  );
   if (read.preamble.isNotEmpty) notes.add(read.preamble.join('\n'));
 
   // Notes: URLs become links, the rest stays a note.
@@ -481,8 +489,17 @@ DanceOrganiserDanceMapping mapDanceOrganiserDance(
   final barnes = _text(row['Barnes'], kDanceOrganiserMaxTextLength);
   final keepsBarnes = formHasBarnesReference(form);
   if (barnes.isNotEmpty && !keepsBarnes) notes.add('Barnes: $barnes');
-  final tempo = _int(row['Tempo']) ?? _intText(row['Tempo']);
-  if (tempo != null && tempo > 0) notes.add('Tempo: $tempo');
+  // An English dance's tempo, when the column holds a whole number in
+  // range (`danceTempoFromImport`); anything else goes to the notes as it
+  // did before the field existed (#2969), so nothing the file states is lost.
+  final rawTempo = row['Tempo'];
+  final tempo = formHasTempo(form)
+      ? danceTempoFromImport(_int(rawTempo) ?? rawTempo)
+      : null;
+  final notedTempo = _int(rawTempo) ?? _intText(rawTempo);
+  if (tempo == null && notedTempo != null && notedTempo > 0) {
+    notes.add('Tempo: $notedTempo');
+  }
   final timing = _text(row['Timing'], kDanceOrganiserMaxTextLength);
   if (timing.isNotEmpty && timing != '0') notes.add('Timing: $timing');
 
@@ -499,6 +516,7 @@ DanceOrganiserDanceMapping mapDanceOrganiserDance(
     meter: meter,
     musicalKey: key,
     barnesReference: keepsBarnes ? barnes : '',
+    tempo: tempo,
     tunes: tunes,
     links: links,
     sourceCitations: [

@@ -243,9 +243,12 @@ class ProgramExportMenu extends StatelessWidget {
             name,
       ];
 
-  /// Each slot's meter and key for the set list, such as
-  /// "Meter: 6/8 · Key: G minor", as the dance detail screen writes them, when
-  /// the Meter, key and Barnes share field is on; null, adding none, when it
+  /// Each slot's meter, key and tempo for the set list, such as
+  /// "Meter: 6/8 · Key: G minor · Tempo: 112 BPM" (with "Counted in 2" after
+  /// the meter where an English dance states other beats per bar, #2970), as
+  /// the dance detail screen
+  /// writes them ([tuneDetailsLabel]), when
+  /// the Meter, key, tempo and Barnes share field is on; null, adding none, when it
   /// is off or nothing resolves a dance. The values go through the
   /// discouraged-term rendering, in each dance's own dialect.
   String? Function(String danceId)? _tuneDetailsFor(BuildContext context) {
@@ -267,7 +270,7 @@ class ProgramExportMenu extends StatelessWidget {
         title: dance.title,
         authorNames: _authorNamesFor(danceId),
       );
-      return meterAndKeyLabel(
+      return tuneDetailsLabel(
         l10n,
         dance,
         render: (value) => canonical

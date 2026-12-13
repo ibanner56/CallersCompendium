@@ -31,11 +31,7 @@ List<pw.Widget> buildFigureWidgets(
     freeForm: dance.isFreeForm,
   );
   // An English dance is counted in bars, as on screen (ADR-006 §5.5).
-  final timing = barTimingFor(
-    dance.form,
-    dance.phraseStructure,
-    meter: dance.meter,
-  );
+  final timing = barTimingForDance(dance);
   String? lastLabel;
   for (final sf in sectioned) {
     // A free-form dance's figures have no label, so no heading.

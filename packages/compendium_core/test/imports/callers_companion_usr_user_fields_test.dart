@@ -180,6 +180,97 @@ void main() {
     );
   });
 
+  group('a field labelled "Tempo" (#2969)', () {
+    CcDanceMapping mapped(List<CcUserField> fields, {bool english = true}) =>
+        mapCallersCompanionDance(
+          CcDanceRecord(name: 'A', type: 'Contra', userFields: fields),
+          englishDances: english,
+        );
+
+    List<(String, Object)> customValues(Dance dance) => [
+      for (final v in dance.customFields)
+        (ccUserFieldOfPlaceholder(v.fieldId)!.label, v.value),
+    ];
+
+    for (final (label, value, bpm) in [
+      ('Tempo', '112', 112),
+      ('tempo', ' 120 ', 120),
+      ('TEMPO', '30', 30),
+      ('Tempo', '300', 300),
+    ]) {
+      test('"$label" = "$value" on an English dance is its tempo, and not '
+          'also a custom field', () {
+        final dance = mapped([
+          CcUserField(label: label, value: value),
+          const CcUserField(label: 'Card colour', value: 'blue'),
+        ]).dance;
+        expect(dance.form, DanceForm.ecd);
+        expect(dance.tempo, bpm);
+        expect(customValues(dance), [('Card colour', 'blue')]);
+      });
+    }
+
+    for (final value in ['29', '301', 'about 112', '112 bpm', '112.5', '-1']) {
+      test('"$value" stays a custom field, as before, and the dance has no '
+          'tempo', () {
+        final dance = mapped([CcUserField(label: 'Tempo', value: value)]).dance;
+        expect(dance.tempo, isNull);
+        expect(customValues(dance), [('Tempo', value)]);
+      });
+    }
+
+    test('on a dance that is not English it stays a custom field', () {
+      final dance = mapped(const [
+        CcUserField(label: 'Tempo', value: '112'),
+      ], english: false).dance;
+      expect(dance.form, DanceForm.contra);
+      expect(dance.tempo, isNull);
+      expect(customValues(dance), [('Tempo', '112')]);
+    });
+
+    test('a label that only contains the word stays a custom field', () {
+      final dance = mapped(const [
+        CcUserField(label: 'Tempo (bpm)', value: '112'),
+      ]).dance;
+      expect(dance.tempo, isNull);
+      expect(customValues(dance), [('Tempo (bpm)', '112')]);
+    });
+
+    test('of two such fields, the first that reads is the tempo and the '
+        'other stays a custom field', () {
+      final dance = mapped(const [
+        CcUserField(label: 'Tempo', value: 'brisk'),
+        CcUserField(label: 'tempo', value: '116'),
+        CcUserField(label: 'Tempo', value: '120'),
+      ]).dance;
+      expect(dance.tempo, 116);
+      expect(customValues(dance), [('Tempo', 'brisk'), ('Tempo', '120')]);
+    });
+
+    test('an import of a file whose English dance has one stores it and '
+        'creates no Tempo definition', () async {
+      final batch = await importer.plan(
+        _usrBytes([
+          row('4', 'Hole in the Wall', [
+            ('112', 'Tempo'),
+            ('blue', 'Card colour'),
+          ]),
+        ]),
+        englishDances: true,
+      );
+      final session = await importer.commitDances(
+        batch,
+        now: now,
+        newId: nextId,
+      );
+      expect(session.records.single.error, isNull);
+      final dance = await danceNamed('Hole in the Wall');
+      expect(dance.tempo, 112);
+      expect(await valuesByKey(dance), {'card_colour': 'blue'});
+      expect((await defs.listAll()).map((f) => f.key), ['card_colour']);
+    });
+  });
+
   group('import', () {
     test('lands as typed values, not calling-note lines', () async {
       final result = await run(

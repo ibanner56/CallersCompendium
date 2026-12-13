@@ -368,4 +368,42 @@ void main() {
       }
     });
   });
+  // #2907: the preview and the apply read a Caller's Box trail buddy by the
+  // dance's formation alike. Mutation caught: either path dropping the
+  // formation, which leaves the line custom there while the other upgrades it.
+  group('a trail buddy re-check by formation', () {
+    test('the preview lists what the apply upgrades', () async {
+      for (final (id, shape) in [
+        ('fourFaceFour', FormationShape.fourFaceFour),
+        ('dupleImproper', FormationShape.dupleImproper),
+      ]) {
+        await dances.create(
+          sampleDance(
+            id: id,
+            title: id,
+            provenance: Provenance(
+              source: ProvenanceSource.callersbox,
+              importedAt: now,
+            ),
+            figures: [importGap('Trail buddy swing', beats: 8)],
+          ).copyWith(formation: Formation(shape)),
+        );
+      }
+      final previews = await dances.previewImportGapReparse(
+        reparse: reparseImportGapFigures,
+      );
+      expect(previews.map((p) => p.danceId), ['dupleImproper', 'fourFaceFour']);
+
+      final changed = await dances.reparseImportGapFiguresForMany(
+        ['fourFaceFour', 'dupleImproper'],
+        reparse: reparseImportGapFigures,
+        now: now,
+      );
+      expect(changed, 2);
+      Future<Object?> who(String id) async =>
+          figuresOf((await dances.getById(id))!).single.params['who'];
+      expect(await who('fourFaceFour'), 'trailBuddies');
+      expect(await who('dupleImproper'), 'shadows');
+    });
+  });
 }

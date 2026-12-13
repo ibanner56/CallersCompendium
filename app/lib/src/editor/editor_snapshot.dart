@@ -191,6 +191,8 @@ class EditorSnapshot {
     this.musicalKey = '',
     this.alternateTitles = '',
     this.barnesReference = '',
+    this.tempo = '',
+    this.beatsPerBar = '',
     this.squareKind = SquareKind.main,
     this.repeatOrder = SquareRepeatOrder.unstated,
     this.repeatOrderText = '',
@@ -247,6 +249,8 @@ class EditorSnapshot {
     musicalKey: musicalKey,
     alternateTitles: alternateTitles,
     barnesReference: barnesReference,
+    tempo: tempo,
+    beatsPerBar: beatsPerBar,
     squareKind: squareKind,
     repeatOrder: repeatOrder,
     repeatOrderText: repeatOrderText,
@@ -307,6 +311,14 @@ class EditorSnapshot {
 
   /// The Barnes book reference as typed ([Dance.barnesReference]).
   final String barnesReference;
+
+  /// An English dance's tempo as typed ([Dance.tempo]): digits only, as the
+  /// field allows, or empty.
+  final String tempo;
+
+  /// An English dance's stated beats per bar as typed ([Dance.beatsPerBar],
+  /// the Counted in field): digits only, as the field allows, or empty.
+  final String beatsPerBar;
 
   /// The square fields (ADR-007 §8.1; [Dance.squareKind], [Dance.repeatOrder],
   /// [Dance.newPartner], [Dance.singing]). The texts are as typed, and kept

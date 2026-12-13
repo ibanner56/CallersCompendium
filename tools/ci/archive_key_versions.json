@@ -53,6 +53,8 @@
     "musicalKey": "archiveSchemaVersionEcdDanceFields",
     "alternateTitles": "archiveSchemaVersionEcdDanceFields",
     "barnesReference": "archiveSchemaVersionEcdDanceFields",
+    "tempo": "archiveSchemaVersionDanceTempo",
+    "beatsPerBar": "archiveSchemaVersionDanceBeatsPerBar",
     "squareKind": "archiveSchemaVersionEcdDanceFields",
     "repeatOrder": "archiveSchemaVersionEcdDanceFields",
     "repeatOrderText": "archiveSchemaVersionEcdDanceFields",

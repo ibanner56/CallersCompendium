@@ -63,6 +63,10 @@ final builtInFacetSelections =
         select: (f) => f.musicalKeys.add('D minor'),
         held: (f) => f.musicalKeys.isNotEmpty,
       ),
+      CollectionFacetIds.tempo: (
+        select: (f) => f.setTempo(min: 100),
+        held: (f) => f.hasTempo,
+      ),
       CollectionFacetIds.tags: (
         select: (f) => f.tagIds.add('t1'),
         held: (f) => f.tagIds.isNotEmpty,

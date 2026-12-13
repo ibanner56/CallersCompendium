@@ -67,7 +67,12 @@ const DeepCollectionEquality _deepEq = DeepCollectionEquality();
 ///   unversioned from #1804 and stamped from #1885, which joined v8 while it
 ///   was unreleased: the stamp waited until no supported build refused a
 ///   newer archive at the share sheet. See [archiveSchemaVersionUserFigures].
-const int archiveSchemaVersion = archiveSchemaVersionEcdDanceFields;
+/// * **v9** — adds a dance's `tempo` (#2969). Stamped only when a dance
+///   states one. See [archiveSchemaVersionDanceTempo].
+///   Also a dance's `beatsPerBar` (#2970), which joined v9 while it was
+///   unreleased. Stamped only when a dance states one. See
+///   [archiveSchemaVersionDanceBeatsPerBar].
+const int archiveSchemaVersion = archiveSchemaVersionDanceTempo;
 
 /// The original, pre-venue archive envelope version.
 const int archiveSchemaVersionBase = 1;
@@ -203,6 +208,27 @@ const int archiveSchemaVersionEventRules = 8;
 /// stamp differently, so a separate number would protect no extra build.
 const int archiveSchemaVersionUserFigures = 8;
 
+/// The envelope version a dance's `tempo` is stamped under (#2969, schema
+/// v43).
+///
+/// A new number rather than v8's: v8 shipped in 0.11.2-beta, whose reader
+/// skips the unknown key, so without the bump it would restore or import the
+/// dance without its tempo and report success. With it, that build warns on
+/// import and refuses a replace-restore instead. Stamped only when a dance
+/// states a tempo, so a library with none still writes its earlier version
+/// byte-identically.
+const int archiveSchemaVersionDanceTempo = 9;
+
+/// The envelope version a dance's `beatsPerBar` is stamped under (#2970,
+/// schema v43).
+///
+/// The same number as [archiveSchemaVersionDanceTempo] on purpose: v9 had not
+/// shipped when this joined it, so no released build reads it differently and
+/// a separate number would protect no extra build. Every released build (v8
+/// and earlier) skips the unknown key, so it is stamped, and only when a
+/// dance states a count, so that build warns rather than dropping it silently.
+const int archiveSchemaVersionDanceBeatsPerBar = 9;
+
 /// Whether [dance] carries anything only a v8 reader understands
 /// ([archiveSchemaVersionEcdDanceFields]).
 bool _hasEcdDanceFields(Dance dance) =>
@@ -253,12 +279,18 @@ int requiredSchemaVersion(
   final hasPurgeMarker = archive.programs.any(
     (p) => p.slots.any((s) => s.isPurgedDance != null),
   );
-  // Checked highest-version first, so the first match wins: an ECD dance field
-  // or a carried figure of the user's own requires v8, a tombstoned tag
+  // Checked highest-version first, so the first match wins: a dance's tempo
+  // or stated beats per bar requires v9, an ECD dance field or a carried figure of the user's own requires v8, a tombstoned tag
   // requires v7, an undecodable tune
   // list requires v6, and only if there is none does an undecodable
   // transcription pull the archive to v5. Keep new cases in descending version
   // order or a lower version will shadow a higher one.
+  if (archive.dances.any((d) => d.tempo != null)) {
+    return archiveSchemaVersionDanceTempo;
+  }
+  if (archive.dances.any((d) => d.beatsPerBar != null)) {
+    return archiveSchemaVersionDanceBeatsPerBar;
+  }
   if (archive.dances.any(_hasEcdDanceFields)) {
     return archiveSchemaVersionEcdDanceFields;
   }

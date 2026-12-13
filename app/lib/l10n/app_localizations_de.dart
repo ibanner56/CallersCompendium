@@ -2633,6 +2633,29 @@ class AppLocalizationsDe extends AppLocalizations {
   String get themeEditorPairOutline => 'Umriss auf Oberfläche';
 
   @override
+  String get settingsAppearanceNavigationHeader => 'Navigation';
+
+  @override
+  String get settingsAppearanceHorizontalNavTitle =>
+      'Horizontale Navigationsleiste';
+
+  @override
+  String get settingsAppearanceHorizontalNavSubtitle =>
+      'Ordne die Hauptbereiche in einer Leiste oben im Fenster statt links an. Nur Desktop-Fenster, die breit genug für die Seitenleiste sind, sind betroffen.';
+
+  @override
+  String get settingsAppearanceTopNavSizeTitle => 'Größe der Navigationsleiste';
+
+  @override
+  String get settingsAppearanceTopNavSizeCompact => 'Kompakt';
+
+  @override
+  String get settingsAppearanceTopNavSizeMedium => 'Mittel';
+
+  @override
+  String get settingsAppearanceTopNavSizeFull => 'Volle Größe';
+
+  @override
   String get settingsAppearanceEasterEggsHeader => 'Easter Eggs';
 
   @override
@@ -2857,7 +2880,8 @@ class AppLocalizationsDe extends AppLocalizations {
   String get settingsDefaultsShareFieldsSources => 'Quellen';
 
   @override
-  String get settingsDefaultsShareFieldsMusic => 'Taktart, Tonart und Barnes';
+  String get settingsDefaultsShareFieldsMusic =>
+      'Taktart, Tonart, Tempo und Barnes';
 
   @override
   String get settingsDefaultsCollectionFiltersHeader => 'Sammlungsfilter';
@@ -4398,6 +4422,28 @@ class AppLocalizationsDe extends AppLocalizations {
   String get danceEditorBarnesReferenceHint => 'z. B. BIII p. 92 oder NiB';
 
   @override
+  String get danceEditorTempoLabel => 'Tempo';
+
+  @override
+  String get danceEditorTempoSuffix => 'BPM';
+
+  @override
+  String danceEditorTempoOutOfRange(int min, int max) {
+    return 'Gib ein Tempo von $min bis $max Schlägen pro Minute ein oder lass das Feld leer';
+  }
+
+  @override
+  String get danceEditorBeatsPerBarLabel => 'Gezählt in';
+
+  @override
+  String get danceEditorBeatsPerBarSuffix => 'Schlägen pro Takt';
+
+  @override
+  String danceEditorBeatsPerBarOutOfRange(int min, int max) {
+    return 'Gib eine Zahl von $min bis $max Schlägen ein oder lass das Feld leer, um nach der Taktart zu zählen';
+  }
+
+  @override
   String danceAlsoKnownAs(String titles) {
     return 'Auch bekannt als $titles';
   }
@@ -4436,6 +4482,16 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String danceBarnesValue(String reference) {
     return 'Barnes: $reference';
+  }
+
+  @override
+  String danceTempoValue(int bpm) {
+    return 'Tempo: $bpm BPM';
+  }
+
+  @override
+  String danceCountedInValue(int beats) {
+    return 'Gezählt in $beats';
   }
 
   @override
@@ -5029,6 +5085,9 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get collectionFacetMusicalKey => 'Tonart';
+
+  @override
+  String get collectionFacetTempo => 'Tempo';
 
   @override
   String get collectionFacetSource => 'Quelle';
@@ -9089,9 +9148,9 @@ class AppLocalizationsDe extends AppLocalizations {
       count,
       locale: localeName,
       other:
-          '$count davon erhalten eine andere Tanzform und verlieren ihren Barnes-Verweis oder ihre Markierung „Beginnt improper“, wie ihre Zeilen angeben.',
+          '$count davon erhalten eine andere Tanzform und verlieren ihren Barnes-Verweis, ihre Markierung „Beginnt improper“, ihr Tempo oder ihre Schläge pro Takt, wie ihre Zeilen angeben.',
       one:
-          '1 davon erhält eine andere Tanzform und verliert seinen Barnes-Verweis oder seine Markierung „Beginnt improper“, wie seine Zeile angibt.',
+          '1 davon erhält eine andere Tanzform und verliert seinen Barnes-Verweis, seine Markierung „Beginnt improper“, sein Tempo oder seine Schläge pro Takt, wie seine Zeile angibt.',
     );
     return '$_temp0';
   }
@@ -12404,6 +12463,13 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
+  String get danceReimportFormChangeTempoNotice => 'Sein Tempo wird entfernt.';
+
+  @override
+  String get danceReimportFormChangeBeatsPerBarNotice =>
+      'Die Schläge pro Takt, in denen er gezählt wird, werden entfernt.';
+
+  @override
   String get publishedCollectionsTitle => 'Veröffentlichte Sammlungen';
 
   @override
@@ -14507,6 +14573,12 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get csvColumnBarnes => 'Barnes-Verweis';
+
+  @override
+  String get csvColumnTempo => 'Tempo';
+
+  @override
+  String get csvColumnBeatsPerBar => 'Schläge pro Takt';
 
   @override
   String get programsExportCsv => 'Programme als CSV exportieren';

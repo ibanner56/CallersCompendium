@@ -1,3 +1,4 @@
+import 'package:collection/collection.dart';
 import 'package:meta/meta.dart';
 
 import '../model/custom_field.dart';
@@ -534,6 +535,19 @@ CcDanceMapping mapCallersCompanionDance(
       ),
   ]);
   issues.addAll(userFieldPlan.issues);
+  // A user field labelled "Tempo" (in any case) on an English dance is its
+  // tempo when the value is a whole number from 30 to 300
+  // (`danceTempoFromImport`, #2969), and then is not kept as a custom field
+  // as well. Any other value, or another form's, stays a custom field, as
+  // before the field existed, so nothing the file states is lost. Only the
+  // first such field that reads is taken.
+  final tempoUserField = formHasTempo(form)
+      ? userFieldPlan.fields.firstWhereOrNull(
+          (field) =>
+              field.label.toLowerCase() == 'tempo' &&
+              danceTempoFromImport(field.value) != null,
+        )
+      : null;
 
   // Notes: the caller's own calling notes, Music, an unmapped-type note, any
   // extra source notes, the other notes, an "and others" credit (#1976), and
@@ -762,12 +776,16 @@ CcDanceMapping mapCallersCompanionDance(
     rating: rating,
     links: links,
     sourceCitations: citations,
+    tempo: tempoUserField == null
+        ? null
+        : danceTempoFromImport(tempoUserField.value),
     customFields: [
       for (final field in userFieldPlan.fields)
-        CustomFieldValue(
-          fieldId: ccUserFieldPlaceholderId(field.key, field.label),
-          value: field.value,
-        ),
+        if (!identical(field, tempoUserField))
+          CustomFieldValue(
+            fieldId: ccUserFieldPlaceholderId(field.key, field.label),
+            value: field.value,
+          ),
     ],
     composedOn: composedOn,
     revisedOn: revisedOn,

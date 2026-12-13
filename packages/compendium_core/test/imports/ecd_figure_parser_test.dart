@@ -278,6 +278,179 @@ void main() {
     });
   });
 
+  group('couple turns (ECD taxonomy v2, #2964, #2965, #2966)', () {
+    test('turn as a couple reads under each of its names', () {
+      for (final line in [
+        'turn as a couple',
+        'turn as couples',
+        'wheel as a couple',
+        'wheel as couples',
+        'couples wheel',
+        // The maintainer, 13 December 2026 (#2964).
+        'wheel around',
+        'wheel round',
+        'couples wheel around',
+      ]) {
+        final f = _one(line);
+        expect(f.move, 'ecd_turn_as_couples', reason: line);
+        // The words name no dancers: `couples` in `couples wheel` is the
+        // movement's name, not its subject.
+        expect(f.params.containsKey('who'), isFalse, reason: line);
+      }
+      final ones = _one('1s turn as a couple and face up');
+      expect(ones.move, 'ecd_turn_as_couples');
+      expect(ones.params['who'], ['ones']);
+      expect(ones.params['endFacing'], 'up');
+    });
+
+    test('`as` inside turn as a couple does not split the line', () {
+      final f = _one('1s lead down, turn as a couple');
+      expect(f.move, sequenceMove);
+      expect(f.subFigures.map((s) => s.move), [
+        'ecd_lead',
+        'ecd_turn_as_couples',
+      ]);
+      final both = _one('turn as a couple as 2s cast');
+      expect(both.move, meanwhileMove);
+      expect(both.subFigures.map((s) => s.move), [
+        'ecd_turn_as_couples',
+        'ecd_cast',
+      ]);
+    });
+
+    test('dancers after it are not who turns, so the line stays text', () {
+      for (final line in [
+        '1s lead down, wheel around the 2s',
+        'wheel round partner',
+        'turn as a couple 2s',
+      ]) {
+        expect(
+          _leaves(_typed(line)).any((f) => f.move == 'ecd_turn_as_couples'),
+          isFalse,
+          reason: line,
+        );
+      }
+    });
+
+    test('a subject from an earlier step leaves the dancers after a courtesy '
+        'turn its pair', () {
+      final f = _one('1s lead down, courtesy turn 2s');
+      expect(f.subFigures.last.params['who'], ['twos']);
+      expect(f.subFigures.last.params.containsKey('whom'), isFalse);
+    });
+
+    test('ADR-006 §8.1\'s `1s lead down, wheel around` reads', () {
+      final f = _one('1s lead down, wheel around');
+      expect(f.subFigures.map((s) => s.move), [
+        'ecd_lead',
+        'ecd_turn_as_couples',
+      ]);
+      expect(f.subFigures.last.params['who'], ['ones']);
+    });
+
+    test('California twirl reads under each of its names', () {
+      for (final line in ['California twirl', 'Cal twirl', 'California turn']) {
+        final f = _one('partners $line');
+        expect(f.move, 'ecd_california_twirl', reason: line);
+        expect(f.params['who'], ['partners'], reason: line);
+      }
+      final back = _one('neighbors California twirl, back to place');
+      expect(back.params['destination'], 'place');
+    });
+
+    test('a courtesy turn reads its pairing, rotation and end facing', () {
+      expect(_one('courtesy turn').move, 'ecd_courtesy_turn');
+      expect(_one('courtesy turn').params, isEmpty);
+      for (final line in [
+        'partners courtesy turn',
+        'courtesy turn partner',
+        'courtesy turn with partner',
+      ]) {
+        final f = _one(line);
+        expect(f.move, 'ecd_courtesy_turn', reason: line);
+        expect(f.params['who'], ['partners'], reason: line);
+        expect(f.params.containsKey('direction'), isFalse, reason: line);
+      }
+      final cw = _one('partners courtesy turn clockwise');
+      expect(cw.params['direction'], 'clockwise');
+      final facing = _one('partners courtesy turn, face next neighbors');
+      expect(facing.params['endFacing'], ecdEndFacingDancer);
+      expect(facing.params[ecdEndFacingWhomParam], 'nextNeighbors');
+    });
+
+    test('dancers on both sides of a courtesy turn are who and whom', () {
+      final f = _one('1s courtesy turn 2s');
+      expect(f.move, 'ecd_courtesy_turn');
+      expect(f.params['who'], ['ones']);
+      expect(f.params['whom'], 'twos');
+      // `whom` is one selector.
+      expect(_one('1s courtesy turn 2s and 3s').isCustom, isTrue);
+    });
+
+    test('the courtesy turn that ends a chain or a right and left through is '
+        'never a step of its own', () {
+      for (final line in [
+        'right and left through, courtesy turn',
+        'right and left through and courtesy turn',
+        'right and left through, then partners courtesy turn',
+        'right and left through, courtesy turning partner',
+        'ladies chain, courtesy turn',
+        'Ladies chain. Courtesy turn.',
+      ]) {
+        final figures = _typed(line);
+        expect(
+          _leaves(figures).any((f) => f.move.endsWith('courtesy_turn')),
+          isFalse,
+          reason: line,
+        );
+        expect(figures.single.isCustom, isTrue, reason: line);
+      }
+      // Rows typed as `;` clauses are danced one after another too.
+      for (final line in [
+        'right and left through; courtesy turn',
+        'ladies chain; partners courtesy turn clockwise',
+      ]) {
+        expect(_typed(line).single.isCustom, isTrue, reason: line);
+        expect(parseEcdFigureLine(line)!.isCustom, isTrue, reason: line);
+      }
+      // A chain that ends a run of steps, then a courtesy turn.
+      expect(
+        parseEcdFigureLine('cross and ladies chain; courtesy turn')!.isCustom,
+        isTrue,
+      );
+      // The sides of a meanwhile are danced at once: nothing is danced twice.
+      final meanwhile = _one('1s right and left through as 2s courtesy turn');
+      expect(meanwhile.move, meanwhileMove);
+      expect(meanwhile.subFigures.map((s) => s.move), [
+        'ecd_right_left_through',
+        'ecd_courtesy_turn',
+      ]);
+      // A `;` row after a through that is not a courtesy turn is its own.
+      expect(
+        _typed('right and left through; partners set').map((f) => f.move),
+        ['ecd_right_left_through', 'ecd_set'],
+      );
+      // A courtesy turn before a chain is a step of its own.
+      final before = _one('partners courtesy turn, then ladies chain');
+      expect(before.subFigures.map((s) => s.move), [
+        'ecd_courtesy_turn',
+        'ecd_chain',
+      ]);
+    });
+
+    test("contra's figures of these names are no longer borrowed", () {
+      // Each is shadowed by ECD's own now, so a line contra's grammar reads
+      // is ECD's figure, never contra's.
+      for (final line in [
+        'partners turn as couples',
+        'partners California twirl',
+        'partners courtesy turn',
+      ]) {
+        expect(_one(line).move, startsWith('ecd_'), reason: line);
+      }
+    });
+  });
+
   group('sequences (§5.4)', () {
     test('a subject is shared by the steps of its line (§8.1)', () {
       final f = _one('1st corners set forward and turn single back to place');
