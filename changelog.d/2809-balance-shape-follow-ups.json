@@ -8,13 +8,13 @@
       "A group in square brackets before a Caller's Box balance in an unusual shape, as in \"[Groups of four] balance wave of six (PR,NL)\", is now kept in the figure's note beside the hand codes."
     ],
     "fixed": [
-      "\"Balance ring of three\" no longer folds into the petronella after it, on its own line from The Caller's Box or in a Caller's Companion comma line: the balance keeps its ring of three, and the petronella follows without a balance. From The Caller's Box, a 4-beat petronella line straight after any other balance of everyone in a shape, such as \"Balance star (RH)\", no longer counts a second balance either."
+      "\"Balance ring of three\" no longer folds into the petronella after it, on its own line from The Caller's Box or in a Caller's Companion comma line: the balance keeps its ring of three, and the petronella has only the balance its own line states."
     ]
   },
   "core": {
     "changed": [
       "The shared figure grammar reads a stated subject's balance with a bare shape (`Partner balance diamond`) as that subject's balance with the shape as its note, `ring of three` as a custom balance shape, and `the` before a balance's shape; new public helpers `balanceSubsetShapes`, `isBalanceSubsetShapeNote` and `isSubsetShapeBalance`.",
-      "`balanceStatesShape` also holds a subset's shape balance out of every fold, and the Caller's Box adapter gives a plain 4-beat petronella line straight after a balance by everyone in a shape `balance: false`."
+      "`balanceStatesShape` also holds a subset's shape balance (`Partner balance diamond`) out of every fold."
     ]
   }
 }

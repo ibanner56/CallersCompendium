@@ -32,7 +32,10 @@ enum ParamKind {
   /// Distance travelled around a ring/star, 1–10 "places" (circle, star,
   /// facing star, square through), or fewer where a spec sets
   /// [ParamSpec.maxPlaces] (`zig_zag.places`, 1–5). Stored as places directly (not ContraDB's
-  /// degrees), analogous to [rotation] being stored in turns.
+  /// degrees), analogous to [rotation] being stored in turns. A spec that sets
+  /// [ParamSpec.halfPlace] (`zig_zag.places`, #2919) also takes
+  /// [halfPlaceValue], half a place, the only value of the kind that is not a
+  /// whole number.
   ///
   /// A spec may opt into [ParamVocab.unspecified] by listing it in
   /// [ParamSpec.choices], as `circle.places` and `star.places` do (v39).
@@ -302,6 +305,20 @@ String? chainHandForWho(String who) {
 /// a source that said "other" and nothing more): it reads as an unstated
 /// amount, never as a guessed one.
 const String fractionAmountParam = 'amount';
+
+/// Half a place, the one value of a [ParamKind.places] param that is not a
+/// whole number, taken only where [ParamSpec.halfPlace] is set
+/// (`zig_zag.places`, taxonomy v41, #2919).
+const double halfPlaceValue = 0.5;
+
+/// Every count of places [spec] takes, in order: half a place where it
+/// takes one ([ParamSpec.halfPlace]), then 1 to [ParamSpec.placesMax]. Not
+/// the [ParamVocab.unspecified] sentinel, which a caller adds where it
+/// wants it.
+List<num> placesValues(ParamSpec spec) => [
+  if (spec.halfPlace) halfPlaceValue,
+  for (var i = 1; i <= spec.placesMax; i++) i,
+];
 
 /// The figure 8 param that makes it a double figure 8 (lead it, the other pair
 /// cast the mirror way). A flag stored only while true: [Taxonomy.entryParams]
@@ -678,6 +695,7 @@ class ParamSpec {
     this.allowManualClear = true,
     this.requiredOnEntry = false,
     this.maxPlaces,
+    this.halfPlace = false,
   });
 
   final ParamKind kind;
@@ -744,6 +762,18 @@ class ParamSpec {
   /// the kind's 10.
   int get placesMax => maxPlaces ?? 10;
 
+  /// Whether this [ParamKind.places] spec also takes half a place,
+  /// [halfPlaceValue], below its whole places. `zig_zag.places` (taxonomy v41,
+  /// #2919) is the only one: a Caller's Box "veer", one slide of a zig zag and
+  /// no zag. The half is the number `0.5`, as a rotation stores its quarter
+  /// steps (maintainer, 2026-12-12; rejected: the string `"1/2"`, a second
+  /// string in a kind whose only string is the sentinel, and a param kind of
+  /// its own). [validate], [placesValues], the figure editor, the param
+  /// opposites and the snippet signature read it. A wording condition does
+  /// not: a dialect's zig zag wording never applies to a veer (the
+  /// renderer's `_resolvedMoveWording`), so its places stay whole.
+  final bool halfPlace;
+
   /// Whether [value] belongs to this parameter's domain.
   bool validate(Object? value) {
     switch (kind) {
@@ -789,6 +819,7 @@ class ParamSpec {
               value == ParamVocab.unspecified &&
               choices!.contains(value);
         }
+        if (halfPlace && value == halfPlaceValue) return true;
         return value is int && value >= 1 && value <= placesMax;
       case ParamKind.number:
         return value is int && value >= 0 && value <= 99;

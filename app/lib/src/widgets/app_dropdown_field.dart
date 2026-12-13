@@ -93,11 +93,21 @@ class AppDropdownField<T> extends FormField<T> {
     this.compact = false,
     this.clearsAfterPick = false,
     this.widthFits = const [],
+    this.semanticLabel,
     super.validator,
     super.onSaved,
     super.autovalidateMode,
     bool enabled = true,
-  }) : super(
+  }) : assert(
+         semanticLabel == null ||
+             (decoration.labelText == null &&
+                 decoration.label == null &&
+                 decoration.counter == null &&
+                 decoration.counterText == null),
+         'A field with a visible label is already named by it, and the name '
+         'takes the counter slot.',
+       ),
+       super(
          initialValue: value,
          enabled: enabled && onChanged != null,
          builder: (field) => (field as _AppDropdownFieldState<T>)._buildField(),
@@ -135,6 +145,28 @@ class AppDropdownField<T> extends FormField<T> {
   /// hint style: a hint shown only at times, so the field keeps one width
   /// whether it shows a value or the hint.
   final List<String> widthFits;
+
+  /// The field's name for assistive technology, where nothing in its
+  /// [decoration] names it: a [compact] field whose name is the text beside
+  /// or above it (a Settings row's title, an advanced-search row's label).
+  ///
+  /// Without it such a field announces only its value ("10 seconds,
+  /// button"), and its name is a separate stop before it (#2906). The name
+  /// has to be on the field's own semantics node, which [DropdownMenu]
+  /// builds and offers no hook for. Two ways that look right are wrong:
+  /// a `Semantics(label:)` around the field makes a node of its own, and
+  /// `MergeSemantics` around that names the field but drops the open menu's
+  /// entries from what a screen reader can reach (the field is the menu's
+  /// traversal parent, and a merged node passes on only its own). So the
+  /// name rides in the decoration's counter slot, which the decorator reads
+  /// into the field's node, as an empty box: nothing is drawn and the field
+  /// keeps its size. Two costs follow from the slot. A hint shown while the
+  /// field is empty is read before the name ("Choose a tag, Tag"). And the
+  /// decorator keeps a gap for any counter, so helper or error text under
+  /// the field wraps 16 dp sooner; no named field has either today. Not with
+  /// a visible label, which already names it, nor with a counter of the
+  /// decoration's own.
+  final String? semanticLabel;
 
   @override
   FormFieldState<T> createState() => _AppDropdownFieldState<T>();
@@ -487,6 +519,15 @@ class _AppDropdownFieldState<T> extends FormFieldState<T> {
     }
     if (errorText != null) {
       decoration = decoration.copyWith(errorText: errorText);
+    }
+    final semanticLabel = widget.semanticLabel;
+    if (semanticLabel != null) {
+      decoration = decoration.copyWith(
+        counter: Semantics(
+          label: semanticLabel,
+          child: const SizedBox.shrink(),
+        ),
+      );
     }
     return decoration;
   }

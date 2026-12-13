@@ -1,4 +1,5 @@
 import 'package:compendium_app/l10n/app_localizations.dart';
+import 'package:compendium_app/src/widgets/app_dropdown_field.dart';
 import 'package:compendium_app/src/widgets/compound_argument_editor.dart';
 import 'package:compendium_core/compendium_core.dart';
 import 'package:compendium_core/testing.dart';
@@ -92,13 +93,58 @@ void main() {
   testWidgets('bound to a zig zag: the field stops at its 5 places', (
     tester,
   ) async {
-    // Taxonomy v41 (#2705): `zig_zag.places` holds 1 to 5.
+    // Taxonomy v41 (#2705): `zig_zag.places` holds 1 to 5, and half a place
+    // (#2919), so the field is the dropdown of ½ and 1 to 5.
     final def = definition('zig_zag', places: 2);
-    final read = await pump(tester, def, 2);
-    await tester.enterText(find.byKey(const ValueKey('arg-n')), '7');
-    await tester.pump();
-    expect(read(), isNot(7));
-    expect(find.text('Enter a whole number from 1 to 5'), findsOneWidget);
+    await pump(tester, def, 2);
+    await tester.tap(find.byKey(const ValueKey('arg-n')));
+    await tester.pumpAndSettle();
+    expect(find.text('5'), findsWidgets);
+    expect(find.text('6'), findsNothing);
+    expect(find.text('7'), findsNothing);
+  });
+
+  testWidgets('bound to a veer: a half shows as ½ and can be picked (#2919)', (
+    tester,
+  ) async {
+    final def = definition('zig_zag', places: halfPlaceValue);
+    expect(allowedValues(def, 'n', contraTaxonomy), contains(halfPlaceValue));
+    final read = await pump(tester, def, halfPlaceValue);
+    final field = find.byKey(const ValueKey('arg-n'));
+    expect(
+      tester.widget<AppDropdownField<num?>>(field).initialValue,
+      halfPlaceValue,
+      reason: 'not a whole-number field showing 1',
+    );
+    expect(read(), isNull, reason: 'nothing written back on open');
+    await tester.tap(field);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('2').last);
+    await tester.pumpAndSettle();
+    expect(read(), 2);
+  });
+
+  testWidgets('bound to a circle too: the field stays whole counts', (
+    tester,
+  ) async {
+    final def = CompoundDefinition(
+      params: const [CompoundParam(key: 'n', kind: ParamKind.places)],
+      figures: [
+        testFigure(move: 'zig_zag', params: {'places': 2}),
+        testFigure(move: 'circle', params: {'places': 2}),
+      ],
+      bindings: const [
+        CompoundSlotBinding(figureIndex: 0, slotKey: 'places', paramKey: 'n'),
+        CompoundSlotBinding(figureIndex: 1, slotKey: 'places', paramKey: 'n'),
+      ],
+    );
+    expect(
+      allowedValues(def, 'n', contraTaxonomy),
+      isNot(contains(halfPlaceValue)),
+    );
+    await pump(tester, def, 2);
+    expect(find.byType(AppDropdownField<num?>), findsNothing);
+    expect(fieldText(tester), '2');
   });
 
   test('the summary reads "not stated", not the sentinel token', () {

@@ -19243,6 +19243,12 @@ abstract class AppLocalizations {
   /// **'Height'**
   String get settingsCallingCardsHeightLabel;
 
+  /// Screen reader name of the unit drop-down (inches or millimeters) beside a custom card's width and height.
+  ///
+  /// In en, this message translates to:
+  /// **'Unit'**
+  String get settingsCallingCardsUnitLabel;
+
   /// Unit choice for a custom card size.
   ///
   /// In en, this message translates to:

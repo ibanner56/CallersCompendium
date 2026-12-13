@@ -1546,7 +1546,15 @@ final Taxonomy contraTaxonomy = Taxonomy(
         // ("zig left zag right zig left"). A concrete `1`, not the sentinel,
         // so every figure stored before v41 reads as it did (maintainer
         // decision 1 on the issue); at most 5 (decision 5, tentative).
-        'places': ParamSpec(ParamKind.places, defaultValue: 1, maxPlaces: 5),
+        // Also half a place (#2919, the same v41): a Caller's Box "veer", one
+        // slide and no zag, stored as the number 0.5 ([halfPlaceValue]) and
+        // shown "veer left with partner". Canonical text is unchanged.
+        'places': ParamSpec(
+          ParamKind.places,
+          defaultValue: 1,
+          maxPlaces: 5,
+          halfPlace: true,
+        ),
         // v41 (#2705): who the dancers end up facing, "to third neighbors".
         // The full dancer-set domain with the sentinel default, as
         // `promenade.destination` (decision 2); dropped from the line while
@@ -1560,7 +1568,20 @@ final Taxonomy contraTaxonomy = Taxonomy(
         'beats': ParamSpec(ParamKind.beats, defaultValue: 6),
       },
       renderTemplate: '{who} {move} {slide}',
+      // A veer (half a place, #2919) is 2 beats: 33 of the Caller's Box's 36
+      // are (maintainer, 2026-12-12; rejected: keeping 6, and 4). Every whole
+      // count of places keeps the flat 6. `goodBeats` stays [6]: a count the
+      // rule below derives is never atypical (`Taxonomy.validateFigure`), so
+      // a 2-beat veer does not warn, and a 2-beat whole zig zag still does.
       goodBeats: [6],
+      // A rule, not `byValue`: a const map cannot key on a double.
+      paramBeats: ParamBeats(
+        param: 'places',
+        byValue: {},
+        rules: [
+          ParamBeatsRule({'places': halfPlaceValue}, 2),
+        ],
+      ),
     ),
     // v39: a zig zag's path without hands, the dancers arcing out of the set
     // past `travel` couples and back in on the side they started. Not in

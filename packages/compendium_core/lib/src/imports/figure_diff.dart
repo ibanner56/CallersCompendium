@@ -6,6 +6,7 @@ import '../dialect/dialect.dart';
 import '../dialect/renderer.dart';
 import '../model/figure.dart';
 import '../model/phrase_structure.dart';
+import '../taxonomy/container_destination.dart';
 import '../taxonomy/param_types.dart';
 import '../taxonomy/taxonomy.dart';
 import '../taxonomy/user_figure_use.dart';
@@ -87,7 +88,15 @@ const int kMaxFigureDiffLines = 200;
 /// because a title names a group as a note annotates a figure, and a renamed
 /// group is the same choreography. Keying on it was rejected because it
 /// would make a title-only edit read as a variation, the case #686 exists to
-/// avoid. A container keys on its kind and its children alone.
+/// avoid. A container keys on its kind and its children, and on its stated
+/// destination (ECD v2, #2875), which is choreography as a movement's is: a
+/// movement keys on every declared param. That the destination counts is the
+/// implementer's call on #2875; leaving it out, as the title is, was rejected
+/// because two dances whose groups end in different places differ. It is
+/// keyed as a movement's destination is ([statedContainerDestination]):
+/// selector and words count only beside the value that reads them, words
+/// that differ only in spacing match, and a destination that reads as no
+/// words keys as none.
 ///
 /// This is a **different, narrower-scoped-on-params-but-broader-on-set**
 /// key than `figureSnippetSignature` (#411's walkthrough-snippet-library key):
@@ -107,7 +116,12 @@ String figureCanonicalKey(Figure figure, Taxonomy taxonomy) {
     final childKeys = figure.subFigures.map(
       (child) => figureCanonicalKey(child, taxonomy),
     );
-    return '${figure.move}(${jsonEncode(childKeys.toList())})';
+    final key = '${figure.move}(${jsonEncode(childKeys.toList())})';
+    final destination = statedContainerDestination(figure);
+    if (destination == null) return key;
+    return '$key${jsonEncode([
+      for (final k in destination.keys.toList()..sort()) [k, destination[k]],
+    ])}';
   }
   if (figure.isCustom) {
     // A use of a figure of your own (#1023) is keyed by the figure and its
@@ -309,13 +323,80 @@ const ListEquality<String> _stringListEquality = ListEquality<String>();
 /// meanwhile or modifier is concurrent with the other side and keeps its
 /// composite key ([figureCanonicalKey]), as the search indexer keeps it in
 /// its parent's group.
-List<Figure> _comparableFigures(List<Figure> figures) => [
-  for (final figure in figures)
-    if (figure.isSequence && figure.subFigures.isNotEmpty)
+///
+/// A top-level `meanwhile` or `sequence` whose group-wide destination
+/// ([groupWideDestinations], ECD v2, #2875) its last step's move could take
+/// is first compared with that destination on the step
+/// ([_withDestinationOnLastStep]). Before v2 the ECD line reader left
+/// ", ending improper" on the last step (0.11.2 stored it there), and the
+/// reader now gives it to the group; both display the same line, so a dance
+/// stored by an older build keeps matching the same dance read now. Any
+/// other sequence with a stated destination stands whole, keyed with its
+/// destination: where the group ends belongs to no one step, so standing as
+/// its steps would drop it. Both are the implementer's calls on #2875;
+/// lifting a step's destination onto its group instead was rejected because
+/// a contra cast stores `allImproper` on the step too, and a contra dance
+/// whose steps were kept in separate rows would stop matching.
+List<Figure> _comparableFigures(List<Figure> figures, Taxonomy taxonomy) => [
+  for (final figure in [
+    for (final stored in figures) _withDestinationOnLastStep(stored, taxonomy),
+  ])
+    if (figure.isSequence &&
+        figure.subFigures.isNotEmpty &&
+        statedContainerDestination(figure) == null)
       ...figure.subFigures
     else
       figure,
 ];
+
+/// [figure] with its group-wide destination moved onto its last step, the
+/// reverse of the ECD line reader's move (`recognizeEcdLine`), or [figure]
+/// as it is when that cannot be done: it is not a `meanwhile` or `sequence`,
+/// its destination is not group-wide, the path to its last step passes a
+/// `modifier` or another group with a destination of its own, or the last
+/// step already states a destination or its move ([taxonomy]) does not take
+/// this one.
+Figure _withDestinationOnLastStep(Figure figure, Taxonomy taxonomy) {
+  if (!figure.isMeanwhile && !figure.isSequence) return figure;
+  final destination = containerDestinationOf(figure);
+  if (destination == null || !groupWideDestinations.contains(destination)) {
+    return figure;
+  }
+  final lowered = _putOnLastStep(figure, destination, taxonomy);
+  if (lowered == null) return figure;
+  return lowered.copyWith(
+    params: {...lowered.params}
+      ..removeWhere((key, _) => containerDestinationKeys.contains(key)),
+  );
+}
+
+Figure? _putOnLastStep(Figure figure, String destination, Taxonomy taxonomy) {
+  if (figure.isMeanwhile || figure.isSequence) {
+    final children = figure.subFigures;
+    if (children.isEmpty) return null;
+    final last = children.last;
+    if (last.isContainer && containerDestinationOf(last) != null) return null;
+    final lowered = _putOnLastStep(last, destination, taxonomy);
+    if (lowered == null) return null;
+    return figure.copyWith(
+      params: {
+        ...figure.params,
+        'figures': List<Figure>.unmodifiable([
+          ...children.take(children.length - 1),
+          lowered,
+        ]),
+      },
+    );
+  }
+  if (figure.isContainer) return null;
+  final stated = figure.params['destination'];
+  if (stated is String && stated != ParamVocab.unspecified) return null;
+  final choices = taxonomy.resolve(figure.move)?.params['destination']?.choices;
+  if (choices == null || !choices.contains(destination)) return null;
+  return figure.copyWith(
+    params: {...figure.params, 'destination': destination},
+  );
+}
 
 /// Cheap identical/differ check (issue #686): compares [oldFigures] and
 /// [newFigures] via [figureCanonicalKey] alone — an `O(n)` key computation
@@ -336,8 +417,8 @@ bool figuresCanonicallyIdentical({
   required List<Figure> newFigures,
   required Taxonomy taxonomy,
 }) {
-  oldFigures = _comparableFigures(oldFigures);
-  newFigures = _comparableFigures(newFigures);
+  oldFigures = _comparableFigures(oldFigures, taxonomy);
+  newFigures = _comparableFigures(newFigures, taxonomy);
   final oldKeys = [for (final f in oldFigures) figureCanonicalKey(f, taxonomy)];
   final newKeys = [for (final f in newFigures) figureCanonicalKey(f, taxonomy)];
   return _stringListEquality.equals(oldKeys, newKeys);
@@ -394,8 +475,8 @@ FigureDiffResult diffFigures({
         )
       : renderer.renderSummary(figure, dialect, decimals: decimals);
   // A top-level sequence is compared, and shown, as its steps.
-  oldFigures = _comparableFigures(oldFigures);
-  newFigures = _comparableFigures(newFigures);
+  oldFigures = _comparableFigures(oldFigures, taxonomy);
+  newFigures = _comparableFigures(newFigures, taxonomy);
   final oldKeys = [for (final f in oldFigures) figureCanonicalKey(f, taxonomy)];
   final newKeys = [for (final f in newFigures) figureCanonicalKey(f, taxonomy)];
 

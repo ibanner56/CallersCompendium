@@ -37,6 +37,7 @@ Future<void> _pump(
   List<AppDropdownEntry<String?>> entries = _entries,
   bool compact = false,
   bool clearsAfterPick = false,
+  String? semanticLabel,
 }) async {
   await tester.pumpWidget(
     MaterialApp(
@@ -62,6 +63,7 @@ Future<void> _pump(
                   compact: compact,
                   fillWidth: !compact,
                   clearsAfterPick: clearsAfterPick,
+                  semanticLabel: semanticLabel,
                   decoration: compact
                       ? const InputDecoration(hintText: 'Pick')
                       : const InputDecoration(labelText: 'Pick'),
@@ -275,10 +277,17 @@ void main() {
     handle.dispose();
   });
 
-  for (final filterable in [false, true]) {
+  for (final (filterable, named) in [
+    (false, false),
+    (true, false),
+    // A compact field named for assistive technology (#2906): its name must
+    // not cost the menu its scrolling.
+    (false, true),
+    (true, true),
+  ]) {
     testWidgets(
       'on touch, dragging the open menu scrolls it and leaves it '
-      'open (filterable: $filterable)',
+      'open (filterable: $filterable, named compact: $named)',
       (tester) async {
         // The app's scroll behavior: on a phone, a drag in a scroll view drops
         // the focus to put the keyboard away, and the page's list heard the
@@ -297,11 +306,15 @@ void main() {
                     key: _fieldKey,
                     value: 0,
                     filterable: filterable,
+                    compact: named,
+                    semanticLabel: named ? 'Pick' : null,
                     entries: [
                       for (var i = 0; i < 40; i++)
                         AppDropdownEntry<int>(value: i, label: 'Entry $i'),
                     ],
-                    decoration: const InputDecoration(labelText: 'Pick'),
+                    decoration: named
+                        ? const InputDecoration()
+                        : const InputDecoration(labelText: 'Pick'),
                     onChanged: (_) {},
                   ),
                   const SizedBox(height: 900),
@@ -382,14 +395,36 @@ void main() {
   });
 
   group('on touch, a select-only field', () {
-    testWidgets('opens on tap without raising the keyboard', (tester) async {
-      await _pump(tester, value: 'a', onChanged: (_) {});
-      await tester.tap(find.byKey(_fieldKey));
-      await tester.pumpAndSettle();
-      expect(find.text('Bravo'), findsOneWidget);
-      expect(tester.testTextInput.isVisible, isFalse);
-      expect(tester.testTextInput.hasAnyClients, isFalse);
-    });
+    for (final named in [false, true]) {
+      testWidgets('opens on tap without raising the keyboard '
+          '(named compact: $named)', (tester) async {
+        await _pump(
+          tester,
+          value: 'a',
+          onChanged: (_) {},
+          compact: named,
+          semanticLabel: named ? 'Name' : null,
+        );
+        await tester.tap(find.byKey(_fieldKey));
+        await tester.pumpAndSettle();
+        expect(find.text('Bravo'), findsOneWidget);
+        expect(tester.testTextInput.isVisible, isFalse);
+        expect(tester.testTextInput.hasAnyClients, isFalse);
+        expect(
+          tester
+              .widget<EditableText>(
+                find.descendant(
+                  of: find.byKey(_fieldKey),
+                  matching: find.byType(EditableText),
+                ),
+              )
+              .focusNode
+              .hasFocus,
+          isFalse,
+          reason: 'the field did not take the focus',
+        );
+      });
+    }
 
     testWidgets('a dense field is still at least 44 pt tall', (tester) async {
       await tester.pumpWidget(
@@ -1153,6 +1188,58 @@ void main() {
           ),
         );
         expect(tester.getSize(find.byKey(_fieldKey)).height, 48);
+      });
+    }
+
+    // A compact field's name is the text beside it, a node of its own; the
+    // field carries it too, so it is not announced as a bare value (#2906).
+    for (final filterable in [false, true]) {
+      testWidgets('with a semanticLabel, its own node carries the name and '
+          'the value (filterable: $filterable)', (tester) async {
+        final handle = tester.ensureSemantics();
+        await _pump(
+          tester,
+          value: 'b',
+          compact: true,
+          filterable: filterable,
+          semanticLabel: 'Name',
+          onChanged: (_) {},
+        );
+        expect(
+          tester.getSemantics(
+            find.descendant(
+              of: find.byKey(_fieldKey),
+              matching: find.byType(TextField),
+            ),
+          ),
+          isSemantics(label: 'Name', value: 'Bravo'),
+        );
+        handle.dispose();
+      }, variant: TargetPlatformVariant.all());
+    }
+
+    for (final textScale in [1.0, 1.5, 2.0, 3.0]) {
+      testWidgets('a semanticLabel draws nothing and keeps the field\'s size '
+          'at ${textScale}x text', (tester) async {
+        await _pump(
+          tester,
+          value: 'b',
+          compact: true,
+          textScale: textScale,
+          onChanged: (_) {},
+        );
+        final plain = tester.getSize(find.byKey(_fieldKey));
+        await _pump(
+          tester,
+          value: 'b',
+          compact: true,
+          textScale: textScale,
+          semanticLabel: 'Name',
+          onChanged: (_) {},
+        );
+        expect(tester.getSize(find.byKey(_fieldKey)), plain);
+        expect(find.text('Name'), findsNothing);
+        expect(tester.takeException(), isNull);
       });
     }
 

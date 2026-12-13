@@ -135,11 +135,12 @@ class _CallingCardSectionState extends State<CallingCardSection> {
             isThreeLine: true,
           ),
           SettingsDropdownRow(
-            title: Text(l10n.settingsCallingCardsSizeTitle),
+            title: l10n.settingsCallingCardsSizeTitle,
             subtitle: Text(callingCardSizeLabel(l10n, settings.size)),
-            dropdownBuilder: (expanded) => AppDropdownField<String?>(
+            dropdownBuilder: (expanded, label) => AppDropdownField<String?>(
               key: const ValueKey('calling-card-size'),
               compact: true,
+              semanticLabel: label,
               fillWidth: expanded,
               value: custom ? _customSizeId : preset,
               onChanged: (id) {
@@ -255,6 +256,7 @@ class _CallingCardSectionState extends State<CallingCardSection> {
               AppDropdownField<CallingCardUnit>(
                 key: const ValueKey('calling-card-unit'),
                 compact: true,
+                semanticLabel: l10n.settingsCallingCardsUnitLabel,
                 fillWidth: false,
                 value: settings.size.unit,
                 onChanged: (unit) {

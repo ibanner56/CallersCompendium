@@ -17847,6 +17847,10 @@
   "@settingsCallingCardsHeightLabel": {
     "description": "Text field label: custom card height."
   },
+  "settingsCallingCardsUnitLabel": "Unit",
+  "@settingsCallingCardsUnitLabel": {
+    "description": "Screen reader name of the unit drop-down (inches or millimeters) beside a custom card's width and height."
+  },
   "settingsCallingCardsUnitInches": "Inches",
   "@settingsCallingCardsUnitInches": {
     "description": "Unit choice for a custom card size."
