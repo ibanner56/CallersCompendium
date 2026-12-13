@@ -3243,6 +3243,34 @@
   "@themeEditorPairOutline": {
     "description": "Label of the live WCAG contrast badge for the \"Outline on surface\" color pair in the custom-theme editor."
   },
+  "settingsAppearanceNavigationHeader": "Navigation",
+  "@settingsAppearanceNavigationHeader": {
+    "description": "Section header for navigation-layout options in Appearance settings."
+  },
+  "settingsAppearanceHorizontalNavTitle": "Horizontal navigation bar",
+  "@settingsAppearanceHorizontalNavTitle": {
+    "description": "Toggle title: move the main navigation from the left rail to a bar across the top."
+  },
+  "settingsAppearanceHorizontalNavSubtitle": "Place the main sections in a bar across the top of the window instead of down the left. Only desktop windows wide enough for the side rail are affected.",
+  "@settingsAppearanceHorizontalNavSubtitle": {
+    "description": "Explanation for the horizontal-navigation toggle, noting it applies to wide desktop windows only."
+  },
+  "settingsAppearanceTopNavSizeTitle": "Navigation bar size",
+  "@settingsAppearanceTopNavSizeTitle": {
+    "description": "Title of the setting that picks how large the horizontal navigation bar draws its tabs. Shown under the Horizontal navigation bar toggle, and disabled while that toggle is off."
+  },
+  "settingsAppearanceTopNavSizeCompact": "Compact",
+  "@settingsAppearanceTopNavSizeCompact": {
+    "description": "Navigation bar size option: small icons beside their labels, the densest bar. Keep short; it shares a row with two other options."
+  },
+  "settingsAppearanceTopNavSizeMedium": "Medium",
+  "@settingsAppearanceTopNavSizeMedium": {
+    "description": "Navigation bar size option: full-size icons beside their labels. Keep short; it shares a row with two other options."
+  },
+  "settingsAppearanceTopNavSizeFull": "Full size",
+  "@settingsAppearanceTopNavSizeFull": {
+    "description": "Navigation bar size option, the default: full-size icons with their labels underneath, the same scale as the side navigation rail. Keep short; it shares a row with two other options."
+  },
   "settingsAppearanceEasterEggsHeader": "Easter eggs",
   "@settingsAppearanceEasterEggsHeader": {
     "description": "Section header for playful optional visual features in Appearance settings."

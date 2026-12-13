@@ -19,7 +19,8 @@ section.*
 
 **Settings** is one of the app's main destinations, marked with a gear icon and
 labeled **Settings**. On a phone held upright it is a tab in the bottom
-navigation; on a wider screen it is in the side navigation rail. With a
+navigation; on a wider screen it is in the side navigation rail, or a tab in
+the bar across the top if you turned **Horizontal navigation bar** on. With a
 keyboard you can also press **Ctrl-,** (**Cmd-,** on a Mac), or choose
 **Settings…** in the **Caller's Compendium** menu on a Mac (see
 [Using the keyboard](./accessibility.md#using-the-keyboard)).
@@ -434,6 +435,21 @@ is ready to type in when the screen opens.
   Deleting offers **Undo**, which also makes it your theme again if it was.
   Custom themes sync to your other devices, and
   deleting one deletes it there too.
+
+### Navigation
+
+On a computer (Linux, macOS or Windows) only:
+
+- **Horizontal navigation bar** (off) — put the main sections in a bar across
+  the top of the window instead of down the left. It applies to windows wide
+  enough for the side rail; a narrow window keeps its bottom bar.
+- **Navigation bar size** (**Full size**) — how large that bar draws its tabs:
+  **Full size** matches the side rail, with each icon above its label;
+  **Medium** puts the same icon beside its label; **Compact** uses a smaller
+  icon and label, for the densest bar. You can choose it once the bar is on.
+
+Both are choices about one screen, so they stay on this device and don't sync,
+but a backup keeps them.
 
 ### Easter eggs
 

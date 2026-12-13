@@ -7,6 +7,7 @@ import '../../l10n/app_localizations.dart';
 import '../data/callersbox_online.dart';
 import '../data/collection_filter_scope.dart';
 import '../data/contradb_online.dart';
+import '../data/horizontal_top_nav_scope.dart';
 import '../data/import_io.dart';
 import '../data/online_search.dart';
 import '../data/repositories_scope.dart';
@@ -37,14 +38,17 @@ import '../theme/app_breakpoints.dart';
 /// "Show glossary" setting is on ([ShowGlossaryScope]).
 ///
 /// - **Narrow (below [AppBreakpoints.rail], 720 px):** bottom [NavigationBar].
-/// - **Wide (from 720 px):** left [NavigationRail]. Each destination decides
-///   for itself, at [AppBreakpoints.split], whether to show one pane or two.
+/// - **Wide (from 720 px):** left [NavigationRail], or, on a desktop with the
+///   "Horizontal navigation bar" Appearance setting on
+///   ([HorizontalTopNavScope]), a bar across the top sized by
+///   [TopNavSizeScope]. Each destination decides for itself, at
+///   [AppBreakpoints.split], whether to show one pane or two.
 ///
 /// All destinations are kept alive in an [IndexedStack] so switching preserves
 /// each screen's state (selection, scroll, in-progress edits). Settings and the
 /// User Guide are first-class destinations alongside Collection and Programs
-/// rather than pushed routes, so the persistent shell chrome (rail search /
-/// bottom bar) stays visible while they're open.
+/// rather than pushed routes, so the persistent shell chrome (rail or top-bar
+/// search / bottom bar) stays visible while they're open.
 class AppShell extends StatefulWidget {
   const AppShell({
     super.key,
@@ -144,10 +148,10 @@ class AppShellState extends State<AppShell> {
     });
   }
 
-  /// The destinations the rail (wide) and the bottom bar (narrow) list, in
-  /// order. The User Guide is deliberately *not* here: it is the
-  /// bottom-of-rail Help affordance on wide layouts and a trailing bottom-bar
-  /// destination on narrow ones.
+  /// The destinations the rail or the top bar (wide) and the bottom bar
+  /// (narrow) list, in order. The User Guide is deliberately *not* here: it is
+  /// the bottom-of-rail Help affordance beside the rail, and a trailing tab on
+  /// the top bar and the bottom bar.
   List<_Destination> get _navDestinations => [
     _Destination.collection,
     _Destination.programs,
@@ -203,7 +207,8 @@ class AppShellState extends State<AppShell> {
   bool get _guideSelected => _current == _Destination.guide;
 
   /// Selects the destination at [index] in the visible list: [_navDestinations]
-  /// on the rail, and the same list followed by the Guide on the bottom bar.
+  /// on the rail, and the same list followed by the Guide on the top bar and
+  /// the bottom bar.
   void _onSelect(int index) {
     final visible = _navDestinations;
     setState(
@@ -223,7 +228,8 @@ class AppShellState extends State<AppShell> {
   /// to the matching section and opens that item's route. Called by the root
   /// `MaterialApp`'s Ctrl/Cmd-K action through the app's
   /// `GlobalKey<AppShellState>` (so it works from pushed routes too) and by the
-  /// persistent rail search affordance (`ux-modernization.md` §6).
+  /// persistent rail and top-bar search affordances (`ux-modernization.md`
+  /// §6).
   ///
   /// Both kinds land on a **read view** — [DanceDetailScreen] and
   /// [ProgramSummaryScreen] — rather than an editor. Search is a way to reach
@@ -345,8 +351,9 @@ class AppShellState extends State<AppShell> {
   }
 
   /// Selects the offline in-app User Guide destination. Wired to the
-  /// bottom-of-rail Help affordance on wide layouts, the last bottom-bar
-  /// destination on narrow layouts, and Settings ▸ About ▸ User guide.
+  /// bottom-of-rail Help affordance beside the rail, and to Settings ▸ About ▸
+  /// User guide. The top bar's and the bottom bar's Guide tabs select it
+  /// through [_onSelect].
   ///
   /// First pops back to the shell so the guide is revealed even when reached
   /// from a pushed route (e.g. the narrow Settings ▸ About detail page); a
@@ -356,17 +363,18 @@ class AppShellState extends State<AppShell> {
     setState(() => _current = _Destination.guide);
   }
 
-  /// Keeps every destination's State when this shell swaps the rail for the
-  /// bottom bar: the two layouts put the pages at different tree positions,
-  /// so without it a rotation across [AppBreakpoints.rail] (most phones turned
-  /// to landscape) rebuilds each page from scratch, losing the
+  /// Keeps every destination's State when this shell changes layout: the
+  /// rail, the top bar and the bottom bar put the pages at different tree
+  /// positions, so without it a rotation across [AppBreakpoints.rail] (most
+  /// phones turned to landscape), or turning the "Horizontal navigation bar"
+  /// setting on or off, rebuilds each page from scratch, losing the
   /// Collection's search, filters and scroll, the open Settings section, and
   /// the Perform place the Programs shell holds for each open program
   /// (GIG-14).
   final _bodyKey = GlobalKey();
 
   /// Keeps the Glossary's State, with the form the user picked there, across
-  /// the same swap.
+  /// the same swaps.
   final _glossaryKey = GlobalKey();
 
   /// One page per [_Destination], in enum order.
@@ -410,6 +418,15 @@ class AppShellState extends State<AppShell> {
       builder: (context, constraints) {
         // The shell fills the window, so its constraints are the window's.
         final wide = constraints.maxWidth >= AppBreakpoints.rail;
+        // The horizontal top bar is a desktop-window choice: a narrow layout
+        // already has its bar across the screen, and the setting is not
+        // offered on a phone or tablet, so one restored from a desktop's
+        // backup must not take effect there. Reading the scopes registers the
+        // rebuilds that turn the bar on and off, and resize it, live.
+        final topNav =
+            wide &&
+            isDesktopNavPlatform(Theme.of(context).platform) &&
+            HorizontalTopNavScope.of(context);
         // [AppWindowWidth] hands the destinations this width, the window's,
         // so they split at [AppBreakpoints.split] of window width whatever the
         // rail beside them takes.
@@ -439,6 +456,36 @@ class AppShellState extends State<AppShell> {
             ],
           ),
         );
+
+        if (topNav) {
+          return Scaffold(
+            body: Column(
+              children: [
+                _TopNavBar(
+                  size: TopNavSizeScope.of(context),
+                  // The top bar lists [_navDestinations] followed by the
+                  // Guide, so an index past the list selects the Guide.
+                  selectedIndex: _guideSelected
+                      ? nav.length
+                      : nav.indexOf(_current),
+                  onDestinationSelected: _onSelect,
+                  destinations: [
+                    for (final d in [...nav, _Destination.guide])
+                      (
+                        icon: _navIcon(d),
+                        selectedIcon: _navIcon(d, selected: true),
+                        label: _destinationLabel(l10n, d),
+                      ),
+                  ],
+                  onSearch: openSearch,
+                  brandLabel: l10n.appTitle,
+                ),
+                const Divider(height: 1, thickness: 1),
+                Expanded(child: body),
+              ],
+            ),
+          );
+        }
 
         if (wide) {
           return Scaffold(
@@ -569,10 +616,7 @@ class _RailSearchButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final platform = Theme.of(context).platform;
-    final isApple =
-        platform == TargetPlatform.macOS || platform == TargetPlatform.iOS;
-    final hint = isApple ? '⌘K' : 'Ctrl K';
+    final hint = _searchShortcutHint(Theme.of(context).platform);
     return HardwareKeyboardPresence.builder(
       builder: (context, keyboard) => _RailActionButton(
         key: const ValueKey('global-search-button'),
@@ -593,6 +637,13 @@ class _RailSearchButton extends StatelessWidget {
     );
   }
 }
+
+/// The platform's label for the global-search shortcut: the Command-K glyph on
+/// Apple platforms, `Ctrl K` elsewhere.
+String _searchShortcutHint(TargetPlatform platform) =>
+    platform == TargetPlatform.macOS || platform == TargetPlatform.iOS
+    ? '⌘K'
+    : 'Ctrl K';
 
 /// The nav-rail Help affordance: the bottom-of-rail "User guide" entry, which
 /// selects the offline in-app User Guide destination.
@@ -747,6 +798,246 @@ class _RailActionButton extends StatelessWidget {
                 ),
               ),
             ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// One destination on the [_TopNavBar]: its icons and its localized label.
+typedef _TopNavDestination = ({Widget icon, Widget selectedIcon, String label});
+
+/// The wide-layout alternative to the left [NavigationRail]: the same
+/// destinations, then the User Guide, in a bar across the top. Shown on a
+/// desktop when the "Horizontal navigation bar" Appearance setting is on
+/// ([HorizontalTopNavScope]).
+///
+/// This is a desktop toolbar, not the narrow layout's [NavigationBar]: the
+/// destinations are gathered on the left beside the brand, with search at the
+/// far right, rather than spread evenly across the window. [size]
+/// ([TopNavSizeScope]) picks how they are drawn: at [TopNavSize.full] each is
+/// drawn as the rail draws a destination, an icon pill with its label
+/// underneath; at [TopNavSize.medium] and [TopNavSize.compact] the icon sits
+/// beside its label, full-size or small. The tabs scroll sideways when large
+/// system text makes them wider than the window.
+class _TopNavBar extends StatelessWidget {
+  const _TopNavBar({
+    required this.size,
+    required this.selectedIndex,
+    required this.onDestinationSelected,
+    required this.destinations,
+    required this.onSearch,
+    required this.brandLabel,
+  });
+
+  final TopNavSize size;
+  final int selectedIndex;
+  final ValueChanged<int> onDestinationSelected;
+  final List<_TopNavDestination> destinations;
+  final VoidCallback onSearch;
+
+  /// Localized app title for the decorative brand tile's semantic label.
+  final String brandLabel;
+
+  /// The bar's least height at each [size]. A minimum, not a fixed height: at
+  /// large system text sizes the labels grow and the bar grows with them
+  /// instead of clipping the tabs.
+  static double _minHeight(TopNavSize size) => switch (size) {
+    TopNavSize.compact => 56,
+    TopNavSize.medium => 64,
+    TopNavSize.full => 72,
+  };
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Material(
+      key: const ValueKey('horizontal-top-nav'),
+      color: theme.colorScheme.surface,
+      child: SafeArea(
+        bottom: false,
+        child: ConstrainedBox(
+          constraints: BoxConstraints(minHeight: _minHeight(size)),
+          child: Row(
+            children: [
+              const SizedBox(width: AppSpacing.sm),
+              // Same full-color tile as the rail's header, so the mark stays
+              // legible on every theme surface including high-contrast ones.
+              BrandMark(size: 32, showTile: true, semanticLabel: brandLabel),
+              const SizedBox(width: AppSpacing.sm),
+              const SizedBox(
+                height: 32,
+                child: VerticalDivider(width: 1, thickness: 1),
+              ),
+              const SizedBox(width: AppSpacing.xs),
+              // The tabs take the room between the brand and search, and
+              // scroll sideways rather than overflow the bar when large
+              // system text makes them wider than the window.
+              Expanded(
+                child: SingleChildScrollView(
+                  scrollDirection: Axis.horizontal,
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    spacing: size == TopNavSize.full ? 0 : AppSpacing.xxxs,
+                    children: [
+                      for (final (i, d) in destinations.indexed)
+                        _tab(i, d, selected: i == selectedIndex),
+                    ],
+                  ),
+                ),
+              ),
+              _TopNavSearchButton(size: size, onPressed: onSearch),
+              const SizedBox(width: AppSpacing.sm),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _tab(int i, _TopNavDestination d, {required bool selected}) {
+    final key = ValueKey('top-nav-$i');
+    void onTap() => onDestinationSelected(i);
+    return switch (size) {
+      // The rail's own destination drawing, so the full-size bar matches the
+      // rail's scale exactly.
+      TopNavSize.full => _RailActionButton(
+        key: key,
+        onPressed: onTap,
+        icon: selected ? d.selectedIcon : d.icon,
+        label: d.label,
+        tooltip: d.label,
+        selected: selected,
+        selectable: true,
+      ),
+      TopNavSize.medium || TopNavSize.compact => _TopNavTab(
+        key: key,
+        compact: size == TopNavSize.compact,
+        icon: selected ? d.selectedIcon : d.icon,
+        label: d.label,
+        selected: selected,
+        onTap: onTap,
+      ),
+    };
+  }
+}
+
+/// One [_TopNavBar] destination at [TopNavSize.medium] or
+/// [TopNavSize.compact]: the icon beside its label in a rounded pill, filled
+/// while selected, when the filled icon and a heavier label also mark it, so
+/// selection is never shown by colour alone.
+class _TopNavTab extends StatelessWidget {
+  const _TopNavTab({
+    super.key,
+    required this.compact,
+    required this.icon,
+    required this.label,
+    required this.selected,
+    required this.onTap,
+  });
+
+  /// Whether to draw the small icon and label ([TopNavSize.compact]) rather
+  /// than the full-size icon ([TopNavSize.medium]).
+  final bool compact;
+  final Widget icon;
+  final String label;
+  final bool selected;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
+    final foreground = selected
+        ? scheme.onSecondaryContainer
+        : scheme.onSurfaceVariant;
+    final labelStyle = compact
+        ? theme.textTheme.labelMedium
+        : theme.textTheme.labelLarge;
+    // One merged node: the InkWell's tap and focus, the label, and this
+    // button role and selected state, so the node keyboard focus lands on is
+    // the one that announces the selection, and no tab is read twice.
+    return MergeSemantics(
+      child: Semantics(
+        button: true,
+        selected: selected,
+        child: Tooltip(
+          message: label,
+          // The tooltip only repeats the visible label.
+          excludeFromSemantics: true,
+          child: Material(
+            color: selected ? scheme.secondaryContainer : Colors.transparent,
+            borderRadius: AppShapes.borderRadiusLarge,
+            child: InkWell(
+              onTap: onTap,
+              borderRadius: AppShapes.borderRadiusLarge,
+              child: Padding(
+                padding: EdgeInsets.symmetric(
+                  horizontal: compact ? AppSpacing.xs : AppSpacing.sm,
+                  vertical: compact ? AppSpacing.sm : AppSpacing.xs,
+                ),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  spacing: compact ? AppSpacing.xxs : AppSpacing.xs,
+                  children: [
+                    IconTheme.merge(
+                      data: IconThemeData(
+                        color: foreground,
+                        size: compact ? 18 : 24,
+                      ),
+                      child: icon,
+                    ),
+                    Text(
+                      label,
+                      style: labelStyle?.copyWith(
+                        color: foreground,
+                        fontWeight: selected
+                            ? FontWeight.w600
+                            : FontWeight.w500,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// The top bar's global-search affordance. At [TopNavSize.full] it is the
+/// rail's own [_RailSearchButton]; smaller, an icon and a visible "Search"
+/// label in a line, followed, when a hardware keyboard is likely present
+/// ([HardwareKeyboardPresence]), by the platform's keyboard hint. Either way
+/// search stays discoverable wherever the destinations are.
+class _TopNavSearchButton extends StatelessWidget {
+  const _TopNavSearchButton({required this.size, required this.onPressed});
+
+  final TopNavSize size;
+  final VoidCallback onPressed;
+
+  @override
+  Widget build(BuildContext context) {
+    if (size == TopNavSize.full) return _RailSearchButton(onPressed: onPressed);
+    final l10n = AppLocalizations.of(context);
+    final hint = _searchShortcutHint(Theme.of(context).platform);
+    final compact = size == TopNavSize.compact;
+    return HardwareKeyboardPresence.builder(
+      builder: (context, keyboard) => Tooltip(
+        message: keyboard ? l10n.navSearchTooltip(hint) : l10n.navSearch,
+        excludeFromSemantics: !keyboard,
+        child: TextButton.icon(
+          key: const ValueKey('global-search-button'),
+          onPressed: onPressed,
+          style: TextButton.styleFrom(iconSize: compact ? 18 : 24),
+          icon: const Icon(Icons.search),
+          label: Row(
+            mainAxisSize: MainAxisSize.min,
+            spacing: AppSpacing.xs,
+            children: [Text(l10n.navSearch), if (keyboard) _ShortcutHint(hint)],
           ),
         ),
       ),

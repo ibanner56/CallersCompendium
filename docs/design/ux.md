@@ -34,7 +34,14 @@ Visual design: Material 3 adaptive (Flutter), light/dark/high-contrast themes.*
   from the first letter, Tab, Control, Command or Alt key until the app is
   next hidden (sent to the background or the screen locked), then again from
   the next such key (keys an on-screen keyboard or Android's volume and Back
-  buttons also send do not count). From 900 px, list/detail split panes, where the row open in
+  buttons also send do not count). On a desktop, the "Horizontal navigation
+  bar" setting in Settings ▸ Appearance (off by default) moves the
+  destinations, then Guide, into a bar across the top, with the brand at its
+  leading edge and Search at the far right; its "Navigation bar size" setting
+  draws the tabs at the rail's scale (Full size, the default: icon pill, label
+  underneath), or with the icon beside the label (Medium), or smaller
+  (Compact). Both are per-screen preferences, so they are not synced. From
+  900 px, list/detail split panes, where the row open in
   the detail pane carries a `primary` bar down its left edge (plus a `primary`
   title; `selectedRowShape`, issue #2156 — a bar and not a fill, because the
   gallery palettes leave text no contrast to spare for a fill under it). In

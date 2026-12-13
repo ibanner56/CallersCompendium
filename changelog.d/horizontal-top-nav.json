@@ -1,0 +1,9 @@
+{
+  "id": "horizontal-top-nav",
+  "user_visible": true,
+  "app": {
+    "added": [
+      "On a computer, you can move the main sections from the left rail to a bar across the top of the window with Horizontal navigation bar in Settings ▸ Appearance, and choose how large it draws them with Navigation bar size. The rail stays the default."
+    ]
+  }
+}

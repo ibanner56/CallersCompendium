@@ -75,6 +75,8 @@ import 'dialect_library_controller.dart'
         kCustomDialectsEcdKey,
         kCustomDialectsSquareKey;
 import 'formation_colors_controller.dart' show kFormationColorOverridesKey;
+import 'horizontal_top_nav_scope.dart'
+    show kHorizontalTopNavKey, kHorizontalTopNavSizeKey;
 import 'program_templates.dart'
     show
         kProgramTemplateDefaultKey,
@@ -170,6 +172,7 @@ final Map<String, bool Function(Object?)> _backupSettingValidators = {
     kWeekendsAndSeriesEnabledKey,
     kConfirmBeforeDeleteKey,
     kSetListColorCodingKey,
+    kHorizontalTopNavKey,
     kShowPerformedTogglesKey,
     kShowProgramPayKey,
     kMarkAllSetsStatusKey,
@@ -200,6 +203,7 @@ final Map<String, bool Function(Object?)> _backupSettingValidators = {
   // unknown tokens / malformed JSON and fall back to their own defaults.
   for (final key in const <String>[
     kAppThemeKey,
+    kHorizontalTopNavSizeKey,
     kDateFormatKey,
     kDateFormatCustomPatternKey,
     kFirstDayOfWeekKey,

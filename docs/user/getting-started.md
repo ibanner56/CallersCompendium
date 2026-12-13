@@ -37,8 +37,9 @@ The app is **local-first**. That idea shapes how it works:
 - **It runs where you call.** The same app runs on Linux, macOS, Windows,
   Android, and iOS/iPadOS, and adapts to the screen. On a phone held upright you
   get one column and a navigation bar along the bottom. On a wider screen you
-  get a navigation rail on the left and, when there is room, a list and its
-  details side by side.
+  get a navigation rail on the left (or, on a computer, a bar across the top if
+  you turn that on in [Settings › Appearance](./settings.md#navigation)) and,
+  when there is room, a list and its details side by side.
 
 Because your whole library lives on your device, you can move it to another
 device at any time with one backup file; see
@@ -84,7 +85,7 @@ Two things are useful to know on day one:
 ## Find your way around
 
 The app has four main destinations, always one step away in the navigation bar
-or rail:
+or rail (or, on a computer, the bar across the top, if you turn that on):
 
 | Destination | What you do there |
 |---|---|
@@ -97,8 +98,8 @@ A fifth destination, **Glossary**, appears between **Programs** and **Settings**
 if you turn it on; see [Glossary & Custom Figures](./custom-figures.md).
 
 To jump straight to a dance or program by name, choose **Search** in the
-navigation rail, or press **Ctrl-K** (**Cmd-K** on macOS). With the bottom
-navigation bar, use the search box at the top of **Collection** or **Programs**.
+navigation rail (or at the right end of the bar across the top), or press
+**Ctrl-K** (**Cmd-K** on macOS). With the bottom navigation bar, use the search box at the top of **Collection** or **Programs**.
 See
 [Jump straight to a dance or program](./collection.md#jump-straight-to-a-dance-or-program).
 On a computer you can also use keyboard shortcuts, your mouse's **Back** button
