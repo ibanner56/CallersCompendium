@@ -4059,6 +4059,7 @@ class _ImportReviewScreenState extends State<ImportReviewScreen> {
           AppDropdownField<ImportSource>(
             key: const ValueKey('import-source-select'),
             compact: true,
+            semanticLabel: l10n.importReviewSourceLabel,
             value: _showPublishedCatalog ? _publishedCatalogSource : _selected,
             onChanged: busy
                 ? null

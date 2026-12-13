@@ -132,25 +132,23 @@ class _GroupView extends StatelessWidget {
                     spacing: 8,
                     runSpacing: 4,
                     children: [
-                      Semantics(
-                        label: l10n.collectionQueryMatchLabel,
-                        child: AppDropdownField<GroupKind>(
-                          key: ValueKey('group-kind-${group.id}'),
-                          compact: true,
-                          fillWidth: false,
-                          value: group.kind,
-                          onChanged: (kind) {
-                            group.kind = kind;
-                            onChanged();
-                          },
-                          entries: [
-                            for (final kind in GroupKind.values)
-                              AppDropdownEntry(
-                                value: kind,
-                                label: groupKindLabel(l10n, kind),
-                              ),
-                          ],
-                        ),
+                      AppDropdownField<GroupKind>(
+                        key: ValueKey('group-kind-${group.id}'),
+                        compact: true,
+                        semanticLabel: l10n.collectionQueryMatchLabel,
+                        fillWidth: false,
+                        value: group.kind,
+                        onChanged: (kind) {
+                          group.kind = kind;
+                          onChanged();
+                        },
+                        entries: [
+                          for (final kind in GroupKind.values)
+                            AppDropdownEntry(
+                              value: kind,
+                              label: groupKindLabel(l10n, kind),
+                            ),
+                        ],
                       ),
                       Text(
                         l10n.collectionQueryTheseConditions,
@@ -464,34 +462,32 @@ class _TagRow extends StatelessWidget {
             child: Text(l10n.collectionQueryHasTag),
           ),
           Expanded(
-            child: Semantics(
-              label: l10n.collectionQueryTagLabel,
-              child: AppDropdownField<String?>(
-                key: ValueKey('tag-${node.id}'),
-                value: stored,
-                // The user's own tags: a list that grows.
-                filterable: true,
-                decoration: InputDecoration(
-                  hintText: l10n.collectionQueryTagHint,
-                ),
-                onChanged: (id) {
-                  if (id != null && id != node.tagId) {
-                    node.tagId = id;
-                    onChanged();
-                  }
-                },
-                entries: [
-                  for (final tag in tags)
-                    AppDropdownEntry<String?>(value: tag.id, label: tag.name),
-                  if (unoffered != null)
-                    AppDropdownEntry<String?>(
-                      value: unoffered,
-                      label:
-                          allTagNames[unoffered] ??
-                          l10n.collectionFacetMissingValue,
-                    ),
-                ],
+            child: AppDropdownField<String?>(
+              key: ValueKey('tag-${node.id}'),
+              semanticLabel: l10n.collectionQueryTagLabel,
+              value: stored,
+              // The user's own tags: a list that grows.
+              filterable: true,
+              decoration: InputDecoration(
+                hintText: l10n.collectionQueryTagHint,
               ),
+              onChanged: (id) {
+                if (id != null && id != node.tagId) {
+                  node.tagId = id;
+                  onChanged();
+                }
+              },
+              entries: [
+                for (final tag in tags)
+                  AppDropdownEntry<String?>(value: tag.id, label: tag.name),
+                if (unoffered != null)
+                  AppDropdownEntry<String?>(
+                    value: unoffered,
+                    label:
+                        allTagNames[unoffered] ??
+                        l10n.collectionFacetMissingValue,
+                  ),
+              ],
             ),
           ),
           IconButton(
@@ -721,25 +717,23 @@ class _FigureGroupEditor extends StatelessWidget {
           spacing: 8,
           runSpacing: 4,
           children: [
-            Semantics(
-              label: l10n.collectionQueryFigureGroupMatch,
-              child: AppDropdownField<GroupKind>(
-                key: ValueKey('fig-group-kind-${group.id}'),
-                compact: true,
-                fillWidth: false,
-                value: group.kind,
-                onChanged: (kind) {
-                  group.kind = kind;
-                  onChanged();
-                },
-                entries: [
-                  for (final kind in GroupKind.values)
-                    AppDropdownEntry(
-                      value: kind,
-                      label: groupKindLabel(l10n, kind),
-                    ),
-                ],
-              ),
+            AppDropdownField<GroupKind>(
+              key: ValueKey('fig-group-kind-${group.id}'),
+              compact: true,
+              semanticLabel: l10n.collectionQueryFigureGroupMatch,
+              fillWidth: false,
+              value: group.kind,
+              onChanged: (kind) {
+                group.kind = kind;
+                onChanged();
+              },
+              entries: [
+                for (final kind in GroupKind.values)
+                  AppDropdownEntry(
+                    value: kind,
+                    label: groupKindLabel(l10n, kind),
+                  ),
+              ],
             ),
             Text(
               l10n.collectionQueryOfTheseFigures,
@@ -1235,32 +1229,30 @@ class _SectionDropdown extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    return Semantics(
-      label: l10n.collectionQuerySectionLabel,
-      // As wide as its longest entry, so a value is shown whole (the closed
-      // field cannot ellipsize); the enclosing Wrap bounds it by the line, so
-      // on a narrow screen it takes the line instead of widening the row.
-      child: AppDropdownField<String?>(
-        key: ValueKey('section-${figure.id}'),
-        compact: true,
-        fillWidth: false,
-        value: figure.section,
-        onChanged: (value) {
-          figure.section = value;
-          onChanged();
-        },
-        entries: [
-          AppDropdownEntry(value: null, label: l10n.collectionQueryAnySection),
-          for (final label in sectionLabels)
-            AppDropdownEntry(value: label, label: label),
-          // A phrase no dance has any more, or one a saved search came in
-          // with, is still shown as the row's phrase rather than as a blank
-          // field while it narrows the search.
-          if (figure.section case final section?
-              when !sectionLabels.contains(section))
-            AppDropdownEntry(value: section, label: section),
-        ],
-      ),
+    // As wide as its longest entry, so a value is shown whole (the closed
+    // field cannot ellipsize); the enclosing Wrap bounds it by the line, so
+    // on a narrow screen it takes the line instead of widening the row.
+    return AppDropdownField<String?>(
+      key: ValueKey('section-${figure.id}'),
+      compact: true,
+      semanticLabel: l10n.collectionQuerySectionLabel,
+      fillWidth: false,
+      value: figure.section,
+      onChanged: (value) {
+        figure.section = value;
+        onChanged();
+      },
+      entries: [
+        AppDropdownEntry(value: null, label: l10n.collectionQueryAnySection),
+        for (final label in sectionLabels)
+          AppDropdownEntry(value: label, label: label),
+        // A phrase no dance has any more, or one a saved search came in
+        // with, is still shown as the row's phrase rather than as a blank
+        // field while it narrows the search.
+        if (figure.section case final section?
+            when !sectionLabels.contains(section))
+          AppDropdownEntry(value: section, label: section),
+      ],
     );
   }
 }
@@ -1337,32 +1329,30 @@ class _ParamDropdown extends StatelessWidget {
       moveId: figure.move,
       params: figure.params,
     );
-    return Semantics(
-      label: label,
-      // Sized like the section dropdown, and bounded by the line the same way.
-      child: AppDropdownField<String?>(
-        key: ValueKey('param-${figure.id}-$paramKey'),
-        compact: true,
-        fillWidth: false,
-        value: stored,
-        onChanged: (v) {
-          v == null
-              ? figure.params.remove(paramKey)
-              : figure.params[paramKey] = v;
-          onChanged();
-        },
-        entries: [
+    // Sized like the section dropdown, and bounded by the line the same way.
+    return AppDropdownField<String?>(
+      key: ValueKey('param-${figure.id}-$paramKey'),
+      compact: true,
+      semanticLabel: label,
+      fillWidth: false,
+      value: stored,
+      onChanged: (v) {
+        v == null
+            ? figure.params.remove(paramKey)
+            : figure.params[paramKey] = v;
+        onChanged();
+      },
+      entries: [
+        AppDropdownEntry(
+          value: null,
+          label: l10n.collectionQueryAnyParam(label),
+        ),
+        for (final choice in selectable)
           AppDropdownEntry(
-            value: null,
-            label: l10n.collectionQueryAnyParam(label),
+            value: choice,
+            label: figureParamChoiceLabel(l10n, spec, dialect, choice),
           ),
-          for (final choice in selectable)
-            AppDropdownEntry(
-              value: choice,
-              label: figureParamChoiceLabel(l10n, spec, dialect, choice),
-            ),
-        ],
-      ),
+      ],
     );
   }
 }
@@ -1410,28 +1400,26 @@ class _FlagParamDropdown extends StatelessWidget {
       moveId: figure.move,
       params: figure.params,
     );
-    return Semantics(
-      label: label,
-      child: AppDropdownField<bool?>(
-        key: ValueKey('param-${figure.id}-$paramKey'),
-        compact: true,
-        fillWidth: false,
-        value: raw as bool?,
-        onChanged: (v) {
-          v == null
-              ? figure.params.remove(paramKey)
-              : figure.params[paramKey] = v;
-          onChanged();
-        },
-        entries: [
-          AppDropdownEntry(
-            value: null,
-            label: l10n.collectionQueryAnyParam(label),
-          ),
-          AppDropdownEntry(value: true, label: l10n.commonYes),
-          AppDropdownEntry(value: false, label: l10n.commonNo),
-        ],
-      ),
+    return AppDropdownField<bool?>(
+      key: ValueKey('param-${figure.id}-$paramKey'),
+      compact: true,
+      semanticLabel: label,
+      fillWidth: false,
+      value: raw as bool?,
+      onChanged: (v) {
+        v == null
+            ? figure.params.remove(paramKey)
+            : figure.params[paramKey] = v;
+        onChanged();
+      },
+      entries: [
+        AppDropdownEntry(
+          value: null,
+          label: l10n.collectionQueryAnyParam(label),
+        ),
+        AppDropdownEntry(value: true, label: l10n.commonYes),
+        AppDropdownEntry(value: false, label: l10n.commonNo),
+      ],
     );
   }
 }
