@@ -803,8 +803,9 @@ dance forms:
   "-ing" on the verb ("turning single", "passing through"), "with a" before
   a named figure ("with a mad robin", "with rights and lefts"), or a verb
   before the figure's own words ("turning right hands across", "going up a
-  double and back"). The wording is display only; the line reader still
-  reads back only ", bending the line".
+  double and back"). A dialect's own wording for a movement is kept as it
+  is. The wording is display only; the line reader still reads back only
+  ", bending the line".
 - **`sequence`**: two to four steps danced in order and shown as one line,
   joined as an English list ("set and turn single"). Its uses are in §5.4,
   and its ECD timing in §5.5.

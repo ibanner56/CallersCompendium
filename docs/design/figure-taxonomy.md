@@ -3948,9 +3948,10 @@ bumps](#dance-links-and-taxonomy-bumps)).
       `invalid_param_value`, as for any value a build does not know. No
       stored figure changes.
 - v2, also (a shoulder round's shoulder, #2945): `ecd_shoulder_round`'s
-    template named the shoulder twice, "partners right shoulder shoulder
-    round" in display and canonical text alike. It now reads `{who}
-    [{shoulder}] {move}`, "partners right shoulder round". The maintainer
+    template named the shoulder twice: "partners right shoulder shoulder
+    round" in canonical text, and the same doubled word in display ("partner
+    right shoulder shoulder round" with larks and robins). It now reads
+    `{who} [{shoulder}] {move}`, "partners right shoulder round". The maintainer
     chose on 2026-12-13 to fix it with #2945's modifier wording.
     - **Canonical text** changes for a shoulder round that states its
       shoulder. ECD v2 has not shipped, so the v2 rebuild
