@@ -199,4 +199,20 @@ void main() {
       }
     });
   });
+
+  group('offerableDancerSets — a list param (#2907)', () {
+    // Mutation caught: retaining only a value equal to the whole list, which
+    // holds back each token a stored list already names.
+    test('keeps every token the list holds, offers no other', () {
+      final result = offerableDancerSets(
+        domain,
+        mixer: false,
+        formation: FormationShape.dupleImproper,
+        currentValue: const ['trailBuddies', 'nextPartners'],
+      );
+      expect(result, containsAll(['trailBuddies', 'nextPartners']));
+      expect(result, isNot(contains('oppositeNeighbors')));
+      expect(result, isNot(contains('thirdPartners')));
+    });
+  });
 }

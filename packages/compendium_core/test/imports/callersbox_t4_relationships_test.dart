@@ -3,6 +3,8 @@ import 'dart:convert';
 import 'package:compendium_core/compendium_core.dart';
 import 'package:test/test.dart';
 
+import 'package:compendium_core/testing.dart';
+
 import '../figures_support.dart';
 
 /// The Caller's Box relationships taxonomy v41 names (#2907, the maintainer's
@@ -348,11 +350,61 @@ void main() {
       ('fifthNeighbors', 'fifth neighbors'),
       ('fives', 'fives'),
     ]) {
-      final figure = Figure(move: 'swing', params: {'who': token, 'beats': 8});
+      final figure = testFigure(
+        move: 'swing',
+        params: {'who': token, 'beats': 8},
+      );
       final canonical = FigureRenderer(contraTaxonomy).renderCanonical(figure);
       expect(canonical, contains(words), reason: token);
       final read = parseFigureLine(canonical, beats: 8);
       expect(read?.params['who'], token, reason: canonical);
     }
+  });
+
+  group('the fresh-eyes review of #2907', () {
+    test(
+      'a pasted TB code reads by the dance, the words always as written',
+      () {
+        // Mutation caught: letting the app's own wording decide `TB`, which is
+        // The Caller's Box's notation, not the app's.
+        Object? pass2(FormationShape? shape) => parseFreeTextFigureEntry(
+          'Hey 1/2 (PR;TBL;SRNR;TBL)',
+          formationShape: shape,
+        ).single.params['pass2'];
+        expect(pass2(FormationShape.fourFaceFour), 'trailBuddies');
+        expect(pass2(FormationShape.dupleImproper), 'shadows');
+        expect(pass2(null), isNull);
+        for (final shape in [null, FormationShape.dupleImproper]) {
+          expect(
+            parseFreeTextFigureEntry(
+              'trail buddy swing',
+              formationShape: shape,
+            ).single.params['who'],
+            'trailBuddies',
+            reason: '$shape',
+          );
+        }
+      },
+    );
+
+    test('an N5 role pair keeps its number, as N4 does', () {
+      for (final line in [
+        'N5 Men allemande left 1',
+        'Men allemande left 1 [with N5]',
+      ]) {
+        final f = _one(line);
+        expect(f.isCustom, isFalse, reason: line);
+        expect(f.params['who'], 'role1s', reason: line);
+        expect(f.note, 'with N5', reason: line);
+      }
+    });
+
+    test('an O or ON tag is kept as the note, as N2 is', () {
+      for (final tag in ['O', 'ON']) {
+        final f = _one('Partner swing ($tag)');
+        expect(f.params['who'], 'partners', reason: tag);
+        expect(f.note, tag, reason: tag);
+      }
+    });
   });
 }

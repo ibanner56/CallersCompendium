@@ -66,9 +66,9 @@ import 'while_container.dart';
 /// correctness-critical. The exceptions are `_tcbNumberedRolePair`,
 /// `_tcbBracketedRolePair`, `_tcbDiagonalPrefix` and `_tcbNumberedCorner`,
 /// which return whatever their re-read of the rest of the line finds. The
-/// first claims only lines that open `N0`–`N4 role1s|role2s`, which no other
+/// first claims only lines that open `N0`–`N5 role1s|role2s`, which no other
 /// entry anchors on; the second only lines that open `role1s|role2s` and end in
-/// a lone `[with N0]`–`[with N4]`, which `_bracketAnnotation` would also claim,
+/// a lone `[with N0]`–`[with N5]`, which `_bracketAnnotation` would also claim,
 /// so it must stay before that one. The last two re-read their rewritten line
 /// through every other entry, so an entry that anchors on the same move still
 /// sees it, and `_tcbDiagonalPrefix` gives the lines the shared grammar
@@ -2046,7 +2046,7 @@ FigureMatch? _tcbCast(String scrubbed) {
 ///   neighbours, as written or by default (`N2 Men roll away neighbor`, a
 ///   bare `N2 Men cross trails`): the role stays `who` and that param
 ///   becomes the numbered neighbours (`whom: nextNeighbors`). Any number
-///   `N0`–`N4` reads this way.
+///   `N0`–`N5` reads this way (`N5` since taxonomy v41, #2907).
 /// * The counterpart **already names neighbours** — a numbered set (`N2 Men
 ///   roll away prev neighbor`) or the current ones by number (`… N1`, `… N`,
 ///   `… neighbor 1`): the same set as the number is read as written; another
@@ -2069,7 +2069,7 @@ FigureMatch? _tcbCast(String scrubbed) {
 ///   as the note in the source's words (`with N3`).
 ///
 /// Only a role pair (`role1s`, `role2s`) follows the number, and the number is
-/// one the notation resolves (`N0`–`N4`). `N2 same-role neighbor …` is not
+/// one the notation resolves (`N0`–`N5`; `N5` since taxonomy v41, #2907). `N2 same-role neighbor …` is not
 /// read here: it stays custom, as `callersbox_subject_vocabulary_test` already
 /// records (no ordinal same-role token). A line that already carries a square
 /// bracket is left alone, so two brackets never meet, and a remainder no entry
@@ -2101,7 +2101,7 @@ FigureMatch? _tcbNumberedRolePair(String scrubbed) {
 /// `N2 Men allemande left 3/4`, so it is read exactly as
 /// [_tcbNumberedRolePair] reads that one (`who: nextRole1s`) *(user-ruled
 /// 2026-11-27)*. Only a role pair opens the line and only a lone `[with
-/// N0]`–`[with N4]` closes it; a line with any other `[`, or a `(…)`, is
+/// N0]`–`[with N5]` closes it; a line with any other `[`, or a `(…)`, is
 /// left to the other entries, as is any other subject (`Star right 3/4
 /// [with N2]`).
 FigureMatch? _tcbBracketedRolePair(String scrubbed) {
@@ -2117,7 +2117,7 @@ FigureMatch? _tcbBracketedRolePair(String scrubbed) {
 /// `role1s … [with N2]`: the pair (group 1), the rest of the line (group 2)
 /// and the number (group 3).
 final RegExp _bracketedRolePairRe = RegExp(
-  r'^\s*(role1s|role2s)\s+(\S.{0,200}?)\s*\[\s*with\s+(n[0-4])\s*\]\s*$',
+  r'^\s*(role1s|role2s)\s+(\S.{0,200}?)\s*\[\s*with\s+(n[0-5])\s*\]\s*$',
   caseSensitive: false,
 );
 
@@ -2345,7 +2345,7 @@ final RegExp _explicitN1Re = RegExp(
 /// `N2 role1s …`: the number (group 1), the pair (group 2) and the rest of
 /// the line (group 3).
 final RegExp _numberedRolePairRe = RegExp(
-  r'^\s*(n[0-4])\s+(role1s|role2s)\s+(\S.{0,200})$',
+  r'^\s*(n[0-5])\s+(role1s|role2s)\s+(\S.{0,200})$',
   caseSensitive: false,
 );
 
@@ -4233,7 +4233,7 @@ final RegExp _rightLeftThroughAnchor = RegExp(
 /// line's own words state a different hand. A second mapped cell, or one
 /// whose hand the line contradicts, stays in the note as the pre-v41 phrase
 /// (`role1s by the left in the center`). Everything else — a multi-cell run,
-/// an unmapped people code (`O`, `Ph`, `SRN`, …), a missing or non-`R`/`L`
+/// an unmapped people code (`Ph`, `SRN`, …), a missing or non-`R`/`L`
 /// tail — is PRESERVED VERBATIM as the note rather than approximated onto a
 /// token that means something else.
 FigureMatch? _starPromenadeAnnotation(String scrubbed) {
@@ -4892,7 +4892,7 @@ FigureMatch? _balancePairHandAnnotation(String scrubbed) {
   // set is written as words, since the note is free text and a two-word
   // token (`oppositeNeighbors`, v41) would otherwise show as it is stored.
   String words(String token) =>
-      token.replaceAllMapped(RegExp('[A-Z]'), (m) => ' ${m[0]!.toLowerCase()}');
+      token.replaceAllMapped(_tokenWordStart, (m) => ' ${m[0]!.toLowerCase()}');
 
   // Strip the pair annotation and confirm the base resolves to `balance`.
   final stripped = scrubbed.replaceFirst(pairMatch.group(0)!, ' ').trim();
@@ -4907,6 +4907,9 @@ FigureMatch? _balancePairHandAnnotation(String scrubbed) {
     '${words(who1)} by the $hand1, ${words(who2)} by the $hand2',
   );
 }
+
+/// Where a dancer token's next word starts (`oppositeNeighbors`).
+final RegExp _tokenWordStart = RegExp('[A-Z]');
 
 /// Matches a two-cell comma-joined hand annotation: each cell is 2–3
 /// alphanumeric characters total, ending in `H` (`MRH`, `WLH`, `MLH`,
@@ -5265,7 +5268,8 @@ bool _isDancerTagBody(String body) {
   return _dancerTagRe.hasMatch(tag) && tcbPassPerson(tag) != null;
 }
 
-final RegExp _dancerTagRe = RegExp(r'^[nps][0-9]?$');
+// `O`/`ON`, the opposite neighbor, since taxonomy v41 (#2907).
+final RegExp _dancerTagRe = RegExp(r'^(?:[nps][0-9]?|on?)$');
 
 /// True iff [body] contains at least one lowercase ASCII letter (`a`–`z`).
 /// Used as the shape-rule discriminant: prose has lowercase words; shorthand
@@ -5462,10 +5466,10 @@ final int _zigZagMaxPlaces =
 final RegExp _weaveAnchor = RegExp(r'\bweave\b', caseSensitive: false);
 
 /// `with neighbor N2`: group 1 the word, group 2 the neighbor code. Only
-/// `N0`–`N4`, the codes the shared reader maps; `with neighbor N5` stays
-/// unread, and so custom.
+/// `N0`–`N5`, the codes the shared reader maps (`N5` since taxonomy v41,
+/// #2907); `with neighbor N6` stays unread, and so custom.
 final RegExp _weaveNeighborCodeRe = RegExp(
-  r'\bwith\s+(neighbors?)\s+(n[0-4])\b',
+  r'\bwith\s+(neighbors?)\s+(n[0-5])\b',
   caseSensitive: false,
 );
 
@@ -5718,8 +5722,8 @@ bool _isSquareRoleSetDescriptor(String body) =>
 ///     is a side run and the others are prose, which becomes the note
 ///     (`Pass through along (NR) (optional)`, #1971);
 ///   * the annotation is not entirely `<people-code><R|L>` cells, or any
-///     people code is absent from [tcbPassPeople] (`O`, `Ph`, `SRN`, `C4`+,
-///     out-of-range neighbors/shadows) — never approximated onto a token that
+///     people code names no set by [tcbPassPerson] (`Ph`, `SRN`, `C4`+,
+///     out-of-range neighbors/shadows, `TB` with no formation) — never approximated onto a token that
 ///     means something else. A dancer the slot it would fill does not accept
 ///     (`Form long waves (C2R)`: opposites are not an invertible pair) is not
 ///     written either; the side still reads and the run is kept as the note;
@@ -6283,7 +6287,8 @@ const Map<String, String> tcbPassPeople = {
 /// `null`. Every decoder reads codes through this, so they cannot disagree
 /// about `TB`.
 String? tcbPassPerson(String code) =>
-    tcbPassPeople[code] ?? (code == 'tb' ? trailBuddyDancerSet() : null);
+    tcbPassPeople[code] ??
+    (code == 'tb' ? trailBuddyDancerSet(code: true) : null);
 
 /// A hey fraction token -> `length`. Absent => `full` (TCB's default for a
 /// full, 16-beat hey). The length is read from the FRACTION, not the pass count.

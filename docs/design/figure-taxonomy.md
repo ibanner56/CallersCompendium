@@ -3347,7 +3347,13 @@ If the amended change needs that pass to re-run, it needs a marker of its own.
     rejected: `shadows`). The Caller's Box importer reads each dance's lines
     inside `withDanceFormation`, passing no formation when the source states
     none rather than the duple improper it assumes for the dance. Every pass
-    decoder reads `TB` through `tcbPassPerson`.
+    decoder reads `TB` through `tcbPassPerson`. The app's own wording (what
+    a person types into a figure, and the display read back) is read inside
+    `withOwnWording`, where "trail buddies" is always `trailBuddies`, the
+    token's own name *(the implementer's call; rejected: reading typed text by
+    the dance's formation, which would turn a stored `trailBuddies`, displayed
+    and typed back, into `shadows`)*. A line read with neither set, as
+    Re-check reads, leaves a trail buddy as written.
   - **`fifthNeighbors`** is `N5`, and **`fives`** the fifth couple, the token
     ECD's selectors already use, as v40 added `threes` and `fours`.
   - **Ruled out**, so still read as written: `N6`+, `N-n`, `S3`+, `S-n`,
@@ -3373,6 +3379,11 @@ If the amended change needs that pass to re-run, it needs a marker of its own.
   - **Re-check:** reads `Opposite neighbor`, `N5` and `Fives` lines as the
     importer does. A trail buddy stays custom on Re-check until it knows the
     dance's formation (#2907's second stage, on #2891's provenance plumbing).
+  - A balance's pair of hand codes (`(ORH,WLH)`) writes a set of two words
+    as words in its note ("opposite neighbors by the right, role2s by the
+    left"), so the token is not shown as stored. The corpus golden's two `O`
+    lines change: `Neighbor do si do (OR)` gains its right shoulder, and
+    `Neighbor balance (ORH,WLH)` that note.
   - Search: each token is a filterable `dancerSet` value at once, and its
     words reach canonical text. The ContraDB search leaves all four out, as it
     does every value ContraDB has none for. Privacy: figure params inside the

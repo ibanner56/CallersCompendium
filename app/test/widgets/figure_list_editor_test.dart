@@ -5717,11 +5717,9 @@ void main() {
         move: 'swing',
         params: {'who': 'trailBuddies', 'beats': 8},
       );
-      await _pump(
-        tester,
-        [draft],
-        formationShape: FormationShape.dupleImproper,
-      );
+      await _pump(tester, [
+        draft,
+      ], formationShape: FormationShape.dupleImproper);
       await _openFigure(tester, 0);
       await tester.pumpAndSettle();
       expect(draft.params['who'], 'trailBuddies');

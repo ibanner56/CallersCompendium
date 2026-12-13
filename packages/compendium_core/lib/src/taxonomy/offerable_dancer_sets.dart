@@ -34,6 +34,9 @@ import 'param_types.dart';
 /// when it is one of [fourFaceFourShapes], and otherwise kept only where
 /// [currentValue] already holds one. A dance that states no formation is not
 /// one of them.
+///
+/// A list param (`ParamKind.dancerList`) passes its list as [currentValue]:
+/// every token it holds is retained.
 List<String> offerableDancerSets(
   List<String> domain, {
   required bool mixer,
@@ -44,6 +47,7 @@ List<String> offerableDancerSets(
   return [
     for (final token in domain)
       if (token == currentValue ||
+          (currentValue is List && currentValue.contains(token)) ||
           ((mixer || !ParamVocab.mixerPartnerSeries.contains(token)) &&
               (fourFaceFour ||
                   !ParamVocab.fourFaceFourRelationships.contains(token))))

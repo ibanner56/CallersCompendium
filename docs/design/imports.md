@@ -3533,7 +3533,9 @@ has to be judged in its own context.
   variation, because the new import states a dancer the stored figure does
   not.
   *Declines (→ the ordinary annotation-stripped reading):* any unmapped people
-  code (`O`, `Ph`, `SRN`, `C4`+, out-of-range neighbours/shadows); a run
+  code (`Ph`, `SRN`, `C4`+, out-of-range neighbours/shadows, `TB` in a dance
+  that states no formation; `O` reads as the opposite neighbors since taxonomy
+  v41, #2907); a run
   whose sides do not alternate by position parity; a run stating more passes
   than the move models — a `square_through` cell count that disagrees with
   `places` (which is #799's ruling, and this decoder must not undo it by the
@@ -4477,8 +4479,9 @@ hold), exotic formations (`intersecting`), a diagonal wave of four
 that does not say which diagonal (`axis` has no value for it), two
 hand-holds by the same hand or with the same pair (`(N2R,N1R, women face in)`),
 people codes with no
-taxonomy slot (`C2`, `1CC`, `O`, `TB`, `SRN…`, `?` — the omissions documented
-on `tcbPassPeople`, whose single map this decoder reuses), `someone face
+taxonomy slot (`C2`, `1CC`, `TB` with no formation stated, `SRN…`, `?` — the
+omissions documented on `tcbPassPeople`, whose map this decoder reuses
+through `tcbPassPerson`; `O` maps since taxonomy v41, #2907), `someone face
 in`, and `Balance long wave for all in center`. After a bare `form long
 wave`, that `for all` balance keeps the wave's whole line as text too (dance
 1033, maintainer ruling 2026-11-23), as `…; form long wave for all in center`

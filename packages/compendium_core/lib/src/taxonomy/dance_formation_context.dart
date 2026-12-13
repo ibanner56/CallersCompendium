@@ -35,25 +35,29 @@ final class _DanceFormation {
 R withDanceFormation<R>(FormationShape? shape, R Function() body) =>
     runZoned(body, zoneValues: {_danceFormationKey: _DanceFormation(shape)});
 
-/// Runs [body] reading the app's own wording: what a person types into a
-/// figure, or the app's display of a figure read back (free-text entry). There
-/// "trail buddies" is the `trailBuddies` token's own name, so it reads as that
-/// token in any formation: the dance's formation decides which tokens the
-/// figure editor offers ([offerableDancerSets]), not what typed text means
-/// *(implementer's call; rejected: reading typed text by the dance's
-/// formation, which would turn a stored `trailBuddies`, displayed and typed
-/// back, into `shadows`)*.
-R withOwnWording<R>(R Function() body) => runZoned(
-  body,
-  zoneValues: {
-    _danceFormationKey: const _DanceFormation(null, ownWording: true),
-  },
-);
-
-/// The formation [withDanceFormation] set for the line being read, or null
-/// when none was set or the dance states none.
-FormationShape? get currentDanceFormation =>
-    (Zone.current[_danceFormationKey] as _DanceFormation?)?.shape;
+/// Runs [body] reading the app's own wording, in a dance of formation
+/// [shape]: what a person types into a figure, or the app's display of a
+/// figure read back (free-text entry). There the words "trail buddies" are
+/// the `trailBuddies` token's own name, so they read as that token in any
+/// formation: the dance's formation decides which tokens the figure editor
+/// offers ([offerableDancerSets]), not what typed words mean *(implementer's
+/// call; rejected: reading typed words by the dance's formation, which would
+/// turn a stored `trailBuddies`, displayed and typed back, into `shadows`)*.
+/// The Caller's Box code `TB` is that source's notation, not the app's
+/// wording, so a pasted code still reads by [shape].
+///
+/// Inside a source's own reading ([withDanceFormation], as an importer that
+/// reads its lines through free-text entry sets it) the source's formation
+/// rule stands, and this changes nothing.
+R withOwnWording<R>(FormationShape? shape, R Function() body) =>
+    Zone.current[_danceFormationKey] != null
+    ? body()
+    : runZoned(
+        body,
+        zoneValues: {
+          _danceFormationKey: _DanceFormation(shape, ownWording: true),
+        },
+      );
 
 /// The dancer set "trail buddy" names in the dance being read (taxonomy v41,
 /// #2907, the maintainer's ruling):
@@ -68,12 +72,12 @@ FormationShape? get currentDanceFormation =>
 ///   line stays as written rather than guessing *(implementer's call;
 ///   rejected: reading it as `shadows`)*.
 ///
-/// In the app's own wording ([withOwnWording]) it is always `trailBuddies`.
-/// With neither set, as on Re-check, which does not yet know the dance's
-/// formation, none.
-String? trailBuddyDancerSet() {
+/// In the app's own wording ([withOwnWording]) the words are always
+/// `trailBuddies`; a [code] (`TB`) still reads by the formation. With neither
+/// set, as on Re-check, which does not yet know the dance's formation, none.
+String? trailBuddyDancerSet({bool code = false}) {
   final context = Zone.current[_danceFormationKey] as _DanceFormation?;
-  if (context != null && context.ownWording) return 'trailBuddies';
+  if (context != null && context.ownWording && !code) return 'trailBuddies';
   final shape = context?.shape;
   if (shape == null || shape == FormationShape.other) return null;
   return fourFaceFourShapes.contains(shape) ? 'trailBuddies' : 'shadows';

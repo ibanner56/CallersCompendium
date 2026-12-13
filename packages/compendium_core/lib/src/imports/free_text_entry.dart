@@ -421,6 +421,7 @@ List<Figure> parseFreeTextFigureEntry(
   BarTiming? timing,
   int startBeat = 0,
 }) => withOwnWording(
+  formationShape,
   () => _parseFreeTextFigureEntry(
     input,
     taxonomy: taxonomy,

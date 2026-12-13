@@ -130,21 +130,15 @@ class FigureParamEditor extends StatelessWidget {
         return _DancerListDropdown(
           fieldKey: _key,
           label: figureParamKeyLabel(l10n, paramKey, moveId: moveId),
-          domain: [
-            for (final token in figureParamSelectableChoices(
-              spec.choices ?? ParamVocab.dancerSets,
-            ))
-              // A mixer's partner series only in a mixer, and the
-              // four-face-four relationships only in a four-face-four or
-              // three-face-three (#2907), or when the list already holds it.
-              if ((value is List && (value! as List).contains(token)) ||
-                  ((mixer || !ParamVocab.mixerPartnerSeries.contains(token)) &&
-                      (fourFaceFourShapes.contains(formationShape) ||
-                          !ParamVocab.fourFaceFourRelationships.contains(
-                            token,
-                          ))))
-                token,
-          ],
+          // A mixer's partner series only in a mixer, and the four-face-four
+          // relationships only in a four-face-four or three-face-three
+          // (#2907), or when the list already holds it.
+          domain: offerableDancerSets(
+            figureParamSelectableChoices(spec.choices ?? ParamVocab.dancerSets),
+            mixer: mixer,
+            formation: formationShape,
+            currentValue: value,
+          ),
           value: value,
           labelOf: (token) =>
               figureParamChoiceLabel(l10n, spec, dialect, token),

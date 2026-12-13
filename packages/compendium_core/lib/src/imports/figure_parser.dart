@@ -2392,9 +2392,10 @@ _Match? _chain(List<String> w) {
 //     rest would silently drop real choreography. The Caller's Box front end
 //     reads it before this grammar does (`_tcbArky`), keeping `arky` as the
 //     note the maintainer chose (2026-12-10).
-//   * `Phantom partner`, `P1/P2/P4 partner`, `Next corner`, `Opposite
-//     neighbor`, `Bottom couple`, `Fives`, `Left-end partner and right-end
-//     partner` all leave their unmappable qualifier over. Those dancers are
+//   * `Phantom partner`, `P1/P2/P4 partner`, `Next corner`, `Bottom couple`,
+//     `Left-end partner and right-end partner` all leave their unmappable
+//     qualifier over. (`Opposite neighbor` and `Fives` read since taxonomy
+//     v41, #2907.) Those dancers are
 //     deliberately unmapped (see docs/research/callersbox.md) and must decline,
 //     not be approximated onto a token that means someone else.
 //   * `Partner courtesy turn without hands`, `Partner courtesy turn 3/4`,
