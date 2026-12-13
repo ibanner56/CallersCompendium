@@ -4232,6 +4232,7 @@ class DanceRepository {
               innerJoin(
                 _db.dances,
                 _db.dances.id.equalsExp(_db.danceFigures.danceId),
+                useColumns: false,
               ),
             ])
             ..addColumns([_db.danceFigures.danceId])
