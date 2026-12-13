@@ -241,6 +241,14 @@ class Dances extends Table with TableInfo {
     requiredDuringInsert: false,
     $customConstraints: 'NULL',
   );
+  late final GeneratedColumn<int> beatsPerBar = GeneratedColumn<int>(
+    'beats_per_bar',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    $customConstraints: 'NULL',
+  );
   late final GeneratedColumn<String> squareKind = GeneratedColumn<String>(
     'square_kind',
     aliasedName,
@@ -429,6 +437,7 @@ class Dances extends Table with TableInfo {
     alternateTitles,
     barnesReference,
     tempo,
+    beatsPerBar,
     squareKind,
     repeatOrder,
     repeatOrderText,

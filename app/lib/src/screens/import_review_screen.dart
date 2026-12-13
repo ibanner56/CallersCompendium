@@ -4599,7 +4599,8 @@ class _ImportReviewScreenState extends State<ImportReviewScreen> {
         if (_reimportFormChanges[i] case final change?
             when change.dropsBarnesReference ||
                 change.dropsImproper ||
-                change.dropsTempo) {
+                change.dropsTempo ||
+                change.dropsBeatsPerBar) {
           removingTargets.add(target);
         }
       }

@@ -4186,6 +4186,17 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
+  String get danceEditorBeatsPerBarLabel => '数え方';
+
+  @override
+  String get danceEditorBeatsPerBarSuffix => '拍／小節';
+
+  @override
+  String danceEditorBeatsPerBarOutOfRange(int min, int max) {
+    return '拍数は$min〜$maxで入力するか、拍子で数える場合は空欄のままにしてください';
+  }
+
+  @override
   String danceAlsoKnownAs(String titles) {
     return '別名: $titles';
   }
@@ -4229,6 +4240,11 @@ class AppLocalizationsJa extends AppLocalizations {
   @override
   String danceTempoValue(int bpm) {
     return 'テンポ：$bpm BPM';
+  }
+
+  @override
+  String danceCountedInValue(int beats) {
+    return '1小節$beats拍で数える';
   }
 
   @override
@@ -8684,7 +8700,7 @@ class AppLocalizationsJa extends AppLocalizations {
       count,
       locale: localeName,
       other:
-          'そのうち$count件はダンスの形式が変わり、Barnes 掲載箇所、「インプロパーで始まる」の印、またはテンポが削除されます（各行に表示）。',
+          'そのうち$count件はダンスの形式が変わり、Barnes 掲載箇所、「インプロパーで始まる」の印、テンポ、または1小節の拍数が削除されます（各行に表示）。',
     );
     return '$_temp0';
   }
@@ -11843,6 +11859,9 @@ class AppLocalizationsJa extends AppLocalizations {
   String get danceReimportFormChangeTempoNotice => 'テンポは削除されます。';
 
   @override
+  String get danceReimportFormChangeBeatsPerBarNotice => '数え方（1小節の拍数）は削除されます。';
+
+  @override
   String get publishedCollectionsTitle => '公開コレクション';
 
   @override
@@ -13859,6 +13878,9 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get csvColumnTempo => 'テンポ';
+
+  @override
+  String get csvColumnBeatsPerBar => '1小節の拍数';
 
   @override
   String get programsExportCsv => 'プログラムをCSVでエクスポート';

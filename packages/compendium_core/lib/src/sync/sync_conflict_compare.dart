@@ -219,6 +219,7 @@ Set<String>? syncUserVisibleFields(SyncRecordKind kind) => switch (kind) {
     'alternateTitles',
     'barnesReference',
     'tempo',
+    'beatsPerBar',
     'squareKind',
     'repeatOrder',
     'repeatOrderText',

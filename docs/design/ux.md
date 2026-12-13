@@ -143,7 +143,9 @@ Visual design: Material 3 adaptive (Flutter), light/dark/high-contrast themes.*
   interpreters with the interpreted year on their own line ("Interpreted by
   Cecil Sharp (1916)"; either line shows a year alone, labelled, when there
   are no names), formation, meter, key and an English dance's tempo (one
-  labelled line, only when any is set), hook, tags, status banner (deprecated/broken),
+  labelled line, only when any is set; "Counted in 2" follows the meter
+  where the dance states a beats per bar the meter does not and its phrases
+  agree in beats per bar, #2970), hook, tags, status banner (deprecated/broken),
   provenance line ("via The Caller's Box · CC-BY-NC").
 - Figure table grouped by derived section (A1…), progression ¶ marker, then
   each figure's count in a column just before its words, at every width (#2231),
@@ -229,7 +231,8 @@ Visual design: Material 3 adaptive (Flutter), light/dark/high-contrast themes.*
 - **The setup panel** keeps the figures near the top of the page. Under the
   Title, the rest of Details (credits, Type, Formation and its detail,
   Progression, the improper and mixer flags, Rating, the phrase structure,
-  and an English dance's Meter, Key, Barnes reference and Tempo) is one panel,
+  and an English dance's Meter, Counted in, Key, Barnes reference and Tempo)
+  is one panel,
   *Credits, formation and music*, that folds to a summary of at most two
   lines: the authors, Type, Formation, the improper and mixer flags, the
   phrase structure as typed, and an English dance's Meter and Key. It starts folded on an existing dance, and on a new dance where the
@@ -241,7 +244,8 @@ Visual design: Material 3 adaptive (Flutter), light/dark/high-contrast themes.*
   The decision is made once per editor: built again after a lazy list let
   it go, the panel keeps the state the caller left it in. Inside, fields
   share rows where they fit (Type, Formation, Formation detail and
-  Progression at 200 px each, Meter, Key, Barnes reference and Tempo at 150 px,
+  Progression at 200 px each, Meter, Counted in, Key, Barnes reference and
+  Tempo at 150 px,
   scaled with the text), an English dance's two credit lines share one row, and the
   improper and mixer flags are filter chips with their explanations as
   tooltips, rather than two-line checkbox rows. Measured in a widget test of
@@ -477,7 +481,9 @@ Visual design: Material 3 adaptive (Flutter), light/dark/high-contrast themes.*
 - Full-screen card: current dance, huge type (user-set size/weight/spacing,
   no upper bound), 7:1 contrast themes (dark-stage default), wake-lock on.
   The header adds the composed year to the authors line, the interpreters and
-  interpreted year on their own line, the dance's meter, key and tempo on one
+  interpreted year on their own line, the dance's meter (with "Counted in N"
+  where it states a beats per bar the meter does not and its phrases agree
+  in beats per bar), key and tempo on one
   labelled row when any is set, and its Barnes reference on a labelled row
   of its own ("Barnes: BIII p. 92") when set. A `meanwhile` container
   (#590/#594) shows both concurrent sides on one card row joined by "while",

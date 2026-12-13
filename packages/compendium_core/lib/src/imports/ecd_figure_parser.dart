@@ -164,7 +164,7 @@ Figure? parseEcdFigureLine(
   if (bars != null) {
     // The bars are the count (Hudson: "take them and use them"), over a
     // count the line was given or a custom line kept, so a re-check counts
-    // again by the dance's meter.
+    // again as the dance counts its bars ([ecdMeterForBars]).
     safeBeats = bars.beats;
     lineText = bars.rest;
   }

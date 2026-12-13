@@ -27,8 +27,9 @@ class NamedPhrasesEditor extends StatefulWidget {
   /// holds one that does not parse.
   final PhraseStructure? structure;
 
-  /// The beats in a bar the dance's Meter states, or null when it states
-  /// none. A new phrase counts its bars by it.
+  /// The beats in a bar the dance states: its Counted in count, else its
+  /// Meter's (`statedBeatsPerBar`, #2970), or null when it states neither. A
+  /// new phrase counts its bars by it.
   final int? beatsPerBar;
 
   /// The new phrase structure text, when the rows make a valid one. [typed]
@@ -223,9 +224,10 @@ class _NamedPhrasesEditorState extends State<NamedPhrasesEditor> {
     widget.onChanged(raw, typed: typed);
   }
 
-  /// With every phrase removed: four 8-bar phrases in the meter's beats, as
-  /// an import gives an English dance, or the standard structure in 2/2 or
-  /// with no meter stated.
+  /// With every phrase removed: four 8-bar phrases in the beats the dance
+  /// states ([beatsPerBar]: its Counted in count, else its Meter's), as an
+  /// import gives an English dance, or the standard structure at two beats a
+  /// bar or with neither stated.
   String get _unnamedRaw {
     final perBar = widget.beatsPerBar;
     return perBar == null || perBar == 2 ? '' : '4*8*$perBar';

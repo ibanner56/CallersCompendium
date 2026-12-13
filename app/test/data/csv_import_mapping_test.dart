@@ -65,6 +65,25 @@ void main() {
     ]);
   });
 
+  test('a Beats per bar column maps to the stated beats per bar, in the UI '
+      'language and in English (#2970)', () {
+    expect(
+      autoMapCsvColumns(
+        [de.csvColumnBeatsPerBar, 'Title'],
+        2,
+        languages,
+        const [],
+      ),
+      [
+        const CsvColumnMapping(CsvColumnTarget.beatsPerBar),
+        const CsvColumnMapping(CsvColumnTarget.title),
+      ],
+    );
+    expect(autoMapCsvColumns(['Beats per bar'], 1, [en], const []), [
+      const CsvColumnMapping(CsvColumnTarget.beatsPerBar),
+    ]);
+  });
+
   test('a second column naming the same field starts as Ignore', () {
     expect(autoMapCsvColumns(['Title', 'Titel'], 2, languages, const []), [
       const CsvColumnMapping(CsvColumnTarget.title),

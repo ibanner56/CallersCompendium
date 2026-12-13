@@ -315,6 +315,7 @@ void main() {
         interpreterIds: [interpreter.id],
         barnesReference: 'BIII p. 92',
         tempo: 112,
+        beatsPerBar: 2,
         composedOn: PartialDate(1698),
         interpretedOn: PartialDate(1916, 3, 14),
         createdAt: now,
@@ -420,6 +421,7 @@ void main() {
               dance.interpretedOn,
               dance.barnesReference,
               dance.tempo,
+              dance.beatsPerBar,
             ),
             (
               original.mixedLevel,
@@ -428,6 +430,7 @@ void main() {
               original.interpretedOn,
               original.barnesReference,
               original.tempo,
+              original.beatsPerBar,
             ),
             reason: original.title,
           );
@@ -802,6 +805,26 @@ void main() {
     );
     expect(csvRecords(build([ecd])).single[en.csvColumnTempo], '112');
     expect(csvRecords(build([dance()])).single[en.csvColumnTempo], '');
+  });
+
+  test('an English dance\'s stated beats per bar has a column of its own, '
+      'blank when not stated, and counts its figures\' bars (#2970)', () {
+    final ecd = Dance(
+      id: 'e1',
+      title: 'Counted in Two',
+      form: DanceForm.ecd,
+      meter: '4/4',
+      beatsPerBar: 2,
+      figures: [
+        Figure(move: 'ecd_set', params: const {'beats': 8}),
+      ],
+      createdAt: now,
+      updatedAt: now,
+    );
+    final row = csvRecords(build([ecd])).single;
+    expect(row[en.csvColumnBeatsPerBar], '2');
+    expect(row[en.csvColumnFigures], contains('(4 bars)'));
+    expect(csvRecords(build([dance()])).single[en.csvColumnBeatsPerBar], '');
   });
 
   test("a square's own fields have columns, blank for another form "

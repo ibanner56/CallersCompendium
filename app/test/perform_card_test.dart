@@ -1045,4 +1045,49 @@ void main() {
     expect(find.bySemanticsLabel(RegExp(r'\bbeats?\b')), findsNothing);
     handle.dispose();
   });
+
+  // The guard of #2970: a 4/4 dance counted in 2 shows a figure of 8 beats as
+  // 4 bars, where its meter alone would make it 2.
+  testWidgets('an English dance counted in 2 shows its figures in bars of 2 '
+      'beats, and says so beside its meter (#2970)', (tester) async {
+    final c = await _controllerWith(null);
+    Future<void> pump(Dance dance) async {
+      await tester.pumpWidget(
+        MaterialApp(
+          localizationsDelegates: testLocalizationsDelegates,
+          supportedLocales: testSupportedLocales,
+          home: Scaffold(
+            body: FormationColorsScope(
+              controller: c,
+              child: PerformCard(
+                dance: dance,
+                renderer: _renderer,
+                dialect: Dialect.larksRobins,
+                textScale: 1.0,
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+    }
+
+    final dance = _dance().copyWith(
+      form: DanceForm.ecd,
+      formation: const Formation(FormationShape.dupleMinor),
+      meter: '4/4',
+      beatsPerBar: 2,
+      figures: [
+        Figure(move: 'ecd_set', params: const {'beats': 8}),
+      ],
+    );
+    await pump(dance);
+    expect(find.text('4 bars'), findsOneWidget);
+    expect(find.text('Meter: 4/4 · Counted in 2'), findsOneWidget);
+
+    // With no stated count the meter counts the bars, as before.
+    await pump(dance.copyWith(clearBeatsPerBar: true));
+    expect(find.text('2 bars'), findsOneWidget);
+    expect(find.text('Meter: 4/4'), findsOneWidget);
+  });
 }

@@ -102,7 +102,9 @@ const IconData tuneDetailsIcon = Icons.music_note_outlined;
 /// "Meter: 6/8 · Key: G minor · Tempo: 112 BPM", for the dance detail screen,
 /// the Perform card and a program's set list. Meter or key is left out when
 /// blank (after trimming), the tempo when not stated ([Dance.tempo], an
-/// English dance's only); null when all are. [render] is applied to each typed
+/// English dance's only); null when all are. After the meter, "Counted in 2"
+/// where the dance states a beats per bar its meter does not
+/// ([danceBeatsPerBarToShow], #2970), as a 4/4 dance counted in 2 does. [render] is applied to each typed
 /// value, not to the labels or the tempo, so a caller can pass the dance's
 /// discouraged-term rendering.
 String? tuneDetailsLabel(
@@ -113,9 +115,11 @@ String? tuneDetailsLabel(
   final meter = dance.meter.trim();
   final key = dance.musicalKey.trim();
   final tempo = dance.tempo;
+  final countedIn = danceBeatsPerBarToShow(dance);
   String shown(String value) => render == null ? value : render(value);
   final parts = [
     if (meter.isNotEmpty) l10n.danceMeterValue(shown(meter)),
+    if (countedIn != null) l10n.danceCountedInValue(countedIn),
     if (key.isNotEmpty) l10n.danceMusicalKeyValue(shown(key)),
     if (tempo != null) l10n.danceTempoValue(tempo),
   ];

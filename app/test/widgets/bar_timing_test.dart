@@ -45,7 +45,8 @@ void main() {
       );
     });
 
-    test('a stated meter is the rule; with none, the phrase structure', () {
+    test('with no stated beats per bar, a stated meter outranks the phrase '
+        'structure; with neither, the phrase structure', () {
       expect(
         barTimingFor(ecd, PhraseStructure.standard, meter: '3/2'),
         const BarTiming.fixed(3),
@@ -60,11 +61,32 @@ void main() {
       );
     });
 
+    test('a stated beats per bar outranks the meter and the phrase '
+        'structure (#2970)', () {
+      expect(
+        barTimingFor(
+          ecd,
+          PhraseStructure.standard,
+          meter: '4/4',
+          beatsPerBar: 2,
+        ),
+        const BarTiming.fixed(2),
+      );
+      expect(
+        barTimingFor(ecd, PhraseStructure.parse('4*8*3'), beatsPerBar: 6),
+        const BarTiming.fixed(6),
+      );
+    });
+
     test('a tune whose parts differ is timed by phrase, whatever the meter '
-        'states (#2303)', () {
+        'or a stated beats per bar says (#2303)', () {
       final mixed = PhraseStructure.parse('2*8*3+2*8*2');
       expect(barTimingFor(ecd, mixed, meter: '3/4'), BarTiming.byPhrase(mixed));
       expect(barTimingFor(ecd, mixed), BarTiming.byPhrase(mixed));
+      expect(
+        barTimingFor(ecd, mixed, meter: '4/4', beatsPerBar: 2),
+        BarTiming.byPhrase(mixed),
+      );
     });
 
     test('contra keeps beats, with phrases that differ or not', () {

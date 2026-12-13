@@ -67,7 +67,8 @@ class EcdMigration {
 ///   the reading would drop or change a value it stores;
 /// - an import-gap custom line is re-read by the ECD parser
 ///   ([reparseImportGapFigures] with ECD's taxonomy), a bar range counted by
-///   [meter], or [phraseStructure] when it states none, or, where
+///   the stated [beatsPerBar], else [meter], else [phraseStructure]
+///   ([ecdMeterForBars]), or, where
 ///   [phraseStructure]'s phrases differ in beats per bar, by the phrase each
 ///   bar falls in;
 /// - the shape becomes the ECD shape it names ([ecdFormationFromContra]).
@@ -84,6 +85,7 @@ EcdMigration migrateEcdDance({
   required Formation formation,
   String? meter,
   PhraseStructure? phraseStructure,
+  int? beatsPerBar,
 }) {
   var converted = 0;
   List<Figure>? rewritten;
@@ -96,7 +98,8 @@ EcdMigration migrateEcdDance({
     rewritten[i] = result.figure;
     converted += result.count;
   }
-  // A line's bar range counts by the dance's meter or phrases, as in Re-check.
+  // A line's bar range counts by the dance's stated beats per bar, meter or
+  // phrases, as in Re-check.
   // Only the ECD grammar re-reads a line here: this conversion turns contra
   // into English and is not a reader of borrowed figures (ADR-010 §4.4), so
   // a line it leaves custom is not read as contra figures.
@@ -105,6 +108,7 @@ EcdMigration migrateEcdDance({
     taxonomy: shippedTaxonomies.forForm(DanceForm.ecd),
     meter: meter,
     phraseStructure: phraseStructure,
+    beatsPerBar: beatsPerBar,
     borrowing: false,
   );
   return EcdMigration(
@@ -402,12 +406,14 @@ EcdDanceMigrationResult migrateEcdDanceForStorage(
   Formation formation, {
   String? meter,
   PhraseStructure? phraseStructure,
+  int? beatsPerBar,
 }) {
   final out = migrateEcdDance(
     figures: figures,
     formation: formation,
     meter: meter,
     phraseStructure: phraseStructure,
+    beatsPerBar: beatsPerBar,
   );
   return EcdDanceMigrationResult(
     figures: out.figures,

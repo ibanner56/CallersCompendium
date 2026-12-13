@@ -721,6 +721,9 @@ Dance _danceFromJson(Map<String, Object?> m) => Dance(
   // A whole number or nothing, like the rating; the [Dance] constructor reads
   // one outside 30..300, or on a dance that is not English, as no tempo.
   tempo: _intOrNull(m, 'tempo'),
+  // Likewise; the constructor reads one outside 1..12, or on a dance that is
+  // not English, as none (#2970).
+  beatsPerBar: _intOrNull(m, 'beatsPerBar'),
   // The square fields (ADR-007 §8.1). An unknown value (a newer build's)
   // reads as the default rather than failing the dance; the texts are
   // bounded by the [Dance] constructor.

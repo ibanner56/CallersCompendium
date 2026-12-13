@@ -21,11 +21,7 @@ class BarTimingScope extends InheritedWidget {
   /// is timed in beats ([barTimingFor]), and under the [FigureCountScope] that
   /// writes its figures' counts in the format chosen for its form (#2231).
   static Widget forDance(Dance dance, {required Widget child}) {
-    final timing = barTimingFor(
-      dance.form,
-      dance.phraseStructure,
-      meter: dance.meter,
-    );
+    final timing = barTimingForDance(dance);
     return FigureCountScope(
       form: dance.form,
       structure: dance.phraseStructure,

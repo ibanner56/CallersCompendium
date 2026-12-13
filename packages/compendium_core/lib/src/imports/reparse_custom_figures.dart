@@ -86,8 +86,9 @@ const int maxReparseTextLength = 2000;
 /// - When nothing changes the input list is returned unchanged (identity
 ///   preserved) so repository callers can cheaply skip the write.
 ///
-/// An English line's leading bar range counts by [meter], or, with no meter
-/// stated, by [phraseStructure]'s beats per bar ([ecdMeterForBars]). Where
+/// An English line's leading bar range counts by the dance's stated
+/// [beatsPerBar] (#2970), else by [meter], or, with neither stated, by
+/// [phraseStructure]'s beats per bar ([ecdMeterForBars]). Where
 /// [phraseStructure]'s phrases differ in beats per bar (#2303) the meter does
 /// not count it: each range is counted from where its figure starts, each bar
 /// as long as the phrase it falls in ([BarTiming.byPhrase]). A figure starts
@@ -107,6 +108,7 @@ FigureReparseOutcome reparseImportGapFigures(
   Taxonomy? taxonomy,
   String? meter,
   PhraseStructure? phraseStructure,
+  int? beatsPerBar,
   bool borrowing = true,
   ProvenanceSource? source,
   FormationShape? formation,
@@ -116,6 +118,7 @@ FigureReparseOutcome reparseImportGapFigures(
     taxonomy: taxonomy,
     meter: meter,
     phraseStructure: phraseStructure,
+    beatsPerBar: beatsPerBar,
     borrowing: borrowing,
     source: source,
   );
@@ -129,6 +132,7 @@ FigureReparseOutcome _reparseImportGapFigures(
   Taxonomy? taxonomy,
   String? meter,
   PhraseStructure? phraseStructure,
+  int? beatsPerBar,
   required bool borrowing,
   ProvenanceSource? source,
 }) {
@@ -138,7 +142,7 @@ FigureReparseOutcome _reparseImportGapFigures(
     if (phraseStructure.hasMixedMeter) {
       timing = BarTiming.byPhrase(phraseStructure);
     } else {
-      meter = ecdMeterForBars(meter, phraseStructure);
+      meter = ecdMeterForBars(meter, phraseStructure, beatsPerBar: beatsPerBar);
     }
   }
   List<Figure>? rewritten;

@@ -555,7 +555,9 @@ The detail view brings together:
   *Interpreted by Cecil Sharp (1916)*), formation and progression (and
   **Mixer**, if the dance is one), the tune's **Meter** and **Key**, and an
   English dance's **Tempo**, on one line when any is filled in (such as
-  *Meter: 6/8 · Key: G minor · Tempo: 112 BPM*), plus a status banner if the
+  *Meter: 6/8 · Key: G minor · Tempo: 112 BPM*), with the beats an English
+  dance is **Counted in** after the meter where the two differ (*Meter: 4/4 ·
+  Counted in 2*), plus a status banner if the
   dance is flagged (for example, deprecated or broken), a line saying where an imported dance came from, and
   its **Hook**, the one line on why you would call it.
 - **The figures**, laid out by section (A1, A2, B1, B2), each with its count

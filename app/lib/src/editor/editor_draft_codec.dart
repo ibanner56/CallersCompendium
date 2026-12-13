@@ -124,6 +124,9 @@ bool isNewDanceEditorDraftKey(String key) {
 ///   draft predates v43, so the dance can hold a tempo only if sync or an
 ///   import has brought one since, which the restore prompt reports as a
 ///   change to the dance (AUTH-10).
+/// - `beatsPerBar` (an English dance's Counted in field as typed, digits
+///   only), omitted when empty. It joined v43 while v43 was unreleased
+///   (#2970), so the same holds for it as for `tempo`.
 /// - The square fields (ADR-007 §8.1): `squareKind`, `repeatOrder` and
 ///   `newPartner` as their wire names, `repeatOrderText`, `newPartnerText`
 ///   and `singing`, each omitted at its default, and `freeForm`, omitted
@@ -171,7 +174,7 @@ const _kDraftVersionWithoutCompounds = 13;
 ///   "phrase": "...", "formationDetail": "...",
 ///   "meter": "3/2", "meterBeatsApplied": 3, "musicalKey": "G minor",
 ///   "alternateTitles": "Monymusk", "barnesReference": "BIII p. 92",
-///   "tempo": "112",
+///   "tempo": "112", "beatsPerBar": "2",
 ///   "squareKind": "break", "repeatOrder": "other",
 ///   "repeatOrderText": "Heads once", "newPartner": "corner",
 ///   "newPartnerText": "", "singing": true, "freeForm": false,
@@ -241,6 +244,7 @@ String encodeDraft(EditorSnapshot snapshot) {
     if (snapshot.barnesReference.isNotEmpty)
       'barnesReference': snapshot.barnesReference,
     if (snapshot.tempo.isNotEmpty) 'tempo': snapshot.tempo,
+    if (snapshot.beatsPerBar.isNotEmpty) 'beatsPerBar': snapshot.beatsPerBar,
     if (snapshot.squareKind != SquareKind.main)
       'squareKind': snapshot.squareKind.wireName,
     if (snapshot.repeatOrder != SquareRepeatOrder.unstated)
@@ -362,6 +366,7 @@ EditorSnapshot decodeDraft(Object? value, {Iterable<DifficultyLevel>? levels}) {
     alternateTitles: _str(json, 'alternateTitles'),
     barnesReference: _str(json, 'barnesReference'),
     tempo: _str(json, 'tempo'),
+    beatsPerBar: _str(json, 'beatsPerBar'),
     squareKind:
         SquareKind.fromWireName(_str(json, 'squareKind')) ?? SquareKind.main,
     repeatOrder:

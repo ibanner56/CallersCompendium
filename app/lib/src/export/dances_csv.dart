@@ -72,7 +72,8 @@ class DancesCsvLookups {
 /// Columns: title, authors, when composed, interpreters, when interpreted,
 /// form, formation, progression, level, mixed level, mixer, status, rating,
 /// tags, tunes, meter, key, Barnes reference, tempo (an English dance's
-/// whole beats per minute, blank for another form or when not stated), a
+/// whole beats per minute, blank for another form or when not stated), beats
+/// per bar (an English dance's stated count, #2970, likewise blank), a
 /// square's kind, repeat order,
 /// new partner and singing call (blank for another form), sources, hook,
 /// calling notes,
@@ -219,6 +220,7 @@ class _DancesCsvSheet {
       l10n.csvColumnKey,
       l10n.csvColumnBarnes,
       l10n.csvColumnTempo,
+      l10n.csvColumnBeatsPerBar,
       l10n.danceEditorSquareKindLabel,
       l10n.danceEditorRepeatOrderLabel,
       l10n.danceEditorNewPartnerLabel,
@@ -326,6 +328,9 @@ class _DancesCsvSheet {
       // Digits only, so a spreadsheet reads it as a number and the CSV
       // import reads it back.
       dance.tempo?.toString() ?? '',
+      // Likewise digits only; the import counts the row's bars by it, as
+      // the figures' bars below are counted.
+      dance.beatsPerBar?.toString() ?? '',
       // A square's own fields (ADR-007 §8.1): kept for every form, but they
       // mean something only for a square, so another form's cells are blank.
       ...(dance.form == DanceForm.square

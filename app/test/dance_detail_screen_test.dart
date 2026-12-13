@@ -614,6 +614,40 @@ void main() {
     );
   });
 
+  testWidgets('shows a stated beats per bar after a meter that says '
+      'otherwise, and not after one that says the same (#2970)', (
+    tester,
+  ) async {
+    final repos = openTestRepositories();
+    await repos.dances.create(
+      _dance(
+        id: 'counted',
+      ).copyWith(form: DanceForm.ecd, meter: '4/4', beatsPerBar: 2),
+    );
+    await repos.dances.create(
+      _dance(
+        id: 'same',
+      ).copyWith(form: DanceForm.ecd, meter: '2/2', beatsPerBar: 2),
+    );
+
+    await _pumpDetail(tester, repos, 'counted');
+    expect(
+      find.descendant(
+        of: find.byKey(const ValueKey('dance-detail-tune-details')),
+        matching: find.text('Meter: 4/4 · Counted in 2'),
+      ),
+      findsOneWidget,
+    );
+    await _pumpDetail(tester, repos, 'same');
+    expect(
+      find.descendant(
+        of: find.byKey(const ValueKey('dance-detail-tune-details')),
+        matching: find.text('Meter: 2/2'),
+      ),
+      findsOneWidget,
+    );
+  });
+
   testWidgets('shows only the key when no meter is set', (tester) async {
     final repos = openTestRepositories();
     await repos.dances.create(

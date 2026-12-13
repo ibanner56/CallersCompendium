@@ -33,9 +33,9 @@ class FigureReparseOutcome {
 
 /// A re-parse of a figure list, supplied by the caller of the repository's
 /// reparse methods (`reparseImportGapFigures` from the imports layer in the
-/// app). Injected so `storage/` does not import `imports/`. [meter] and
-/// [phraseStructure] are the dance's own, which an English line's bar range
-/// is counted by. [source] is the dance's provenance, which says how a star
+/// app). Injected so `storage/` does not import `imports/`. [meter],
+/// [phraseStructure] and [beatsPerBar] (its stated count, #2970) are the
+/// dance's own, which an English line's bar range is counted by. [source] is the dance's provenance, which says how a star
 /// promenade line's subject reads (#2891); null when the dance records none.
 /// [formation] is the dance's shape, which says what a trail buddy is in a
 /// Caller's Box dance (#2907).
@@ -45,6 +45,7 @@ typedef FigureReparser =
       Taxonomy? taxonomy,
       String? meter,
       PhraseStructure? phraseStructure,
+      int? beatsPerBar,
       ProvenanceSource? source,
       FormationShape? formation,
     });
@@ -74,12 +75,13 @@ class EcdDanceMigrationResult {
 /// The ECD migration of one dance's [figures] and [formation]
 /// (`migrateEcdDance` from the imports layer in the app). Injected, as
 /// [FigureReparser] is, so `storage/` does not import `imports/`. The
-/// dance's [meter] and [phraseStructure] count a re-read line's bar range, as
-/// for [FigureReparser].
+/// dance's [meter], [phraseStructure] and [beatsPerBar] count a re-read
+/// line's bar range, as for [FigureReparser].
 typedef EcdDanceMigrator =
     EcdDanceMigrationResult Function(
       List<Figure> figures,
       Formation formation, {
       String? meter,
       PhraseStructure? phraseStructure,
+      int? beatsPerBar,
     });

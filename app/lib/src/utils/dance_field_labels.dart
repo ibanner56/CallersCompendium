@@ -23,6 +23,7 @@ Map<String, String> danceFieldLabels(AppLocalizations l10n) => {
   'alternateTitles': l10n.danceEditorAlternateTitlesLabel,
   'barnesReference': l10n.danceEditorBarnesReferenceLabel,
   'tempo': l10n.danceEditorTempoLabel,
+  'beatsPerBar': l10n.danceEditorBeatsPerBarLabel,
   'squareKind': l10n.danceEditorSquareKindLabel,
   'repeatOrder': l10n.danceEditorRepeatOrderLabel,
   'repeatOrderText': l10n.danceEditorRepeatOrderOtherLabel,

@@ -1044,6 +1044,7 @@ class DanceRepository {
                 normalizeShareableText(normalisedDance.barnesReference),
               ),
               tempo: Value(normalisedDance.tempo),
+              beatsPerBar: Value(normalisedDance.beatsPerBar),
               squareKind: Value(
                 normalizeShareableText(normalisedDance.squareKind.wireName),
               ),
@@ -3362,6 +3363,7 @@ class DanceRepository {
       row.alternateTitles.isEmpty &&
       row.barnesReference.isEmpty &&
       row.tempo == null &&
+      row.beatsPerBar == null &&
       row.squareKind == SquareKind.main.wireName &&
       row.repeatOrder == SquareRepeatOrder.unstated.wireName &&
       row.repeatOrderText.isEmpty &&
@@ -3462,6 +3464,7 @@ class DanceRepository {
         alternateTitles: Value(normalizeShareableText('')),
         barnesReference: Value(normalizeShareableText('')),
         tempo: const Value(null),
+        beatsPerBar: const Value(null),
         squareKind: Value(normalizeShareableText(SquareKind.main.wireName)),
         repeatOrder: Value(
           normalizeShareableText(SquareRepeatOrder.unstated.wireName),
@@ -3888,6 +3891,19 @@ class DanceRepository {
     }, rebuildDerived: true);
   }
 
+  /// The stated beats per bar a dry run reads from [row], a raw `dances` row
+  /// of [form], as the row mapper's [Dance] would hold it: a value outside
+  /// 1..12, or on a dance that is not English, is none (#2970). So a preview
+  /// counts a bar range as the apply, which reads the [Dance], does.
+  int? _beatsPerBarOf(TypedResult row, DanceForm form) {
+    final value = row.read(_db.dances.beatsPerBar);
+    return value != null &&
+            formHasBeatsPerBar(form) &&
+            isDanceBeatsPerBarInRange(value)
+        ? value
+        : null;
+  }
+
   /// Read-only dry-run for the #417 "re-check custom figures" flow: scans every
   /// non-deleted dance and returns a [CustomReparsePreview] for each one that
   /// has at least one import-gap custom figure whose stored text now parses to
@@ -3926,6 +3942,7 @@ class DanceRepository {
                 _db.dances.title,
                 _db.dances.form,
                 _db.dances.meter,
+                _db.dances.beatsPerBar,
                 _db.dances.phraseStructure,
                 _db.dances.formationShape,
                 _db.dances.figuresJson,
@@ -3969,6 +3986,10 @@ class DanceRepository {
         // existed loads as standard, so the dry run matches the apply.
         phraseStructure: PhraseStructure.parseOrStandard(
           row.read(_db.dances.phraseStructure) ?? '',
+        ),
+        beatsPerBar: _beatsPerBarOf(
+          row,
+          row.readWithConverter(_db.dances.form)!,
         ),
         source: sources[id],
         // What a Caller's Box trail buddy is (#2907).
@@ -4029,6 +4050,7 @@ class DanceRepository {
           taxonomy: _parseTaxonomy(dance.form),
           meter: dance.meter,
           phraseStructure: dance.phraseStructure,
+          beatsPerBar: dance.beatsPerBar,
           source: dance.provenance?.source,
           formation: dance.formation.shape,
         );
@@ -4067,6 +4089,7 @@ class DanceRepository {
                 _db.dances.formationImproper,
                 _db.dances.figuresJson,
                 _db.dances.meter,
+                _db.dances.beatsPerBar,
                 _db.dances.phraseStructure,
               ])
               ..where(
@@ -4094,6 +4117,8 @@ class DanceRepository {
         phraseStructure: PhraseStructure.parseOrStandard(
           row.read(_db.dances.phraseStructure) ?? '',
         ),
+        // Every row here is English (the query's filter).
+        beatsPerBar: _beatsPerBarOf(row, DanceForm.ecd),
       );
       if (!result.changed) continue;
       previews.add(
@@ -4145,6 +4170,7 @@ class DanceRepository {
           dance.formation,
           meter: dance.meter,
           phraseStructure: dance.phraseStructure,
+          beatsPerBar: dance.beatsPerBar,
         );
         if (!result.changed) return null;
         return dance.copyWith(
@@ -4712,6 +4738,8 @@ class DanceRepository {
       // Tolerant: the constructor reads a value outside 30..300, or one on a
       // dance that is not English, as no tempo rather than failing the load.
       tempo: row.tempo,
+      // Tolerant likewise: outside 1..12, or not English, reads as none.
+      beatsPerBar: row.beatsPerBar,
       // Tolerant, like the phrase structure: a value this build does not
       // know (a newer build's, or a hand-edited database) reads as the
       // default rather than blocking the load.

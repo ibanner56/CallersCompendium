@@ -525,8 +525,9 @@ List<Figure> _parseFreeTextFigureEntry(
     if (withShorthands != null) return withShorthands;
   }
   // An English line that starts with a bar range (`1-4 partners set`) counts
-  // in bars of the dance's [meter] (ADR-006 W6; Hudson: "the meter is the
-  // rule"), or by [timing] from [startBeat] where the dance's phrases differ
+  // in bars of [meter] (ADR-006 W6), which the caller gives as the dance
+  // counts its bars ([ecdMeterForBars]: a stated beats per bar, else its
+  // meter, else its phrase structure), or by [timing] from [startBeat] where the dance's phrases differ
   // in beats per bar (#2303): the rest is read, and one figure read in full
   // takes the bars as its count. Anything else, a rest that also states a
   // count in beats (bracketed, with `beats`, or a bare number read as one) or

@@ -480,6 +480,18 @@ another where there is not.
   type clears it when you save. The dance's detail view and its Perform card
   show it after the meter and key, such as *Meter: 3/2 · Key: G minor ·
   Tempo: 112 BPM*. It does not set the Perform metronome.
+- **Counted in** — for an English dance only: how many beats a bar is counted
+  in, when that differs from what the meter says, as a whole number from 1 to
+  12. A dance written in 4/4 is often counted in 2: type `2`, and its bars hold
+  two beats each. Leave it empty to count by the **Meter**. It sits beside
+  **Meter** and works the same way: changing it sets the phrases and the
+  figures' counts as a Meter edit does (see
+  [When you change the Meter](#when-you-change-the-meter)). Where the phrases
+  differ in beats to the bar (an A in 3/4 and a B in 6/8), each phrase counts
+  its own bars, so the count has no effect there and is not shown. Changing a dance to
+  another type clears it when you save. The dance's detail view and its Perform
+  card show it after the meter where the two differ, such as
+  *Meter: 4/4 · Counted in 2*.
 
 ### Notes
 
@@ -977,8 +989,9 @@ unrecognized figure, as you typed it, count included.
 **Bar ranges in English dances.** A line that starts with a bar range (`1-4
 partners set and turn single`, `(5-8) circle left`, `A1 1-8 lead up`) counts
 those bars by the dance's **Meter**: `1-4` is 8 beats in 2/2 and 12 in 3/2 or
-3/4. With no meter, a bar counts the beats of the phrase structure, as the
-**Bars** field does.
+3/4. A dance **Counted in** a number of beats counts that many instead (`1-4`
+is 8 beats in a 4/4 dance counted in 2). With neither, a bar counts the beats
+of the phrase structure, as the **Bars** field does.
 
 - Where the phrase structure's phrases differ in beats per bar (`A:2*4*3 +
   B:1*8*2`, an A in 3/4 and a B in 6/8), the Meter doesn't decide it: each bar
@@ -1235,10 +1248,13 @@ bar and a half. Half a bar is taken only where it is a whole number of beats, so
 not in triple time: in a tune with three beats to the bar, the field asks for
 whole bars instead. The app works in beats underneath.
 
-**How long a bar is.** A bar holds the beats of the dance's **Meter**: 2/2, 2/4,
-6/8 and 6/4 have two; 3/2, 3/4, 9/8 and 9/4 three; 4/4, 12/8 and 12/4 four. So
-in 3/2 two bars are 6 beats. With no meter the phrase structure says, so
-`4*8*3` (four 8-bar phrases of three beats) makes 2 bars 6 beats too.
+**How long a bar is.** A bar holds the beats the dance is **Counted in**, when
+it says. Otherwise it holds the beats of the dance's **Meter**: 2/2, 2/4, 6/8
+and 6/4 have two; 3/2, 3/4, 9/8 and 9/4 three; 4/4, 12/8 and 12/4 four. So in
+3/2 two bars are 6 beats, and in a 4/4 dance counted in 2 they are 4. With
+neither the phrase structure says, so `4*8*3` (four 8-bar phrases of three
+beats) makes 2 bars 6 beats too. Where the phrases differ in beats to the bar,
+each bar counts its own phrase's.
 
 **Where bars show.** The dance's page and Perform show bars too, and so do the
 dance's warnings, the running **Total** under the figures (see
@@ -1254,7 +1270,8 @@ card stays in beats.
 
 #### When you change the Meter
 
-Typing a **Meter** that states other beats to the bar than before sets them in
+Typing a **Meter** that states other beats to the bar than before (or a
+**Counted in** number, which outranks the Meter) sets them in
 the phrase structure as well, keeping its phrases and their bars, so the
 phrases stay whole bars long: the standard four 8-bar phrases become `4*8*3` in
 3/2, as an import of the dance writes them, and the standard structure again in

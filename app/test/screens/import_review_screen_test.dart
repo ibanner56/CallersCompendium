@@ -771,7 +771,7 @@ void main() {
     );
     const removes =
         '1 of them becomes another dance form and loses its Barnes reference, '
-        'Starts improper mark or tempo, as its row says.';
+        'Starts improper mark, tempo or beats a bar, as its row says.';
     expect(find.textContaining(removes), findsOneWidget);
     // A name stored family name first keeps its comma, so the row's credit
     // sets the names apart with a semicolon.

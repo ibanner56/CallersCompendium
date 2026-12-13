@@ -4422,6 +4422,17 @@ class AppLocalizationsNl extends AppLocalizations {
   }
 
   @override
+  String get danceEditorBeatsPerBarLabel => 'Geteld in';
+
+  @override
+  String get danceEditorBeatsPerBarSuffix => 'tellen per maat';
+
+  @override
+  String danceEditorBeatsPerBarOutOfRange(int min, int max) {
+    return 'Voer een aantal tellen in van $min tot $max, of laat het veld leeg om op de maatsoort te tellen';
+  }
+
+  @override
   String danceAlsoKnownAs(String titles) {
     return 'Ook bekend als $titles';
   }
@@ -4465,6 +4476,11 @@ class AppLocalizationsNl extends AppLocalizations {
   @override
   String danceTempoValue(int bpm) {
     return 'Tempo: $bpm BPM';
+  }
+
+  @override
+  String danceCountedInValue(int beats) {
+    return 'Geteld in $beats';
   }
 
   @override
@@ -9102,9 +9118,9 @@ class AppLocalizationsNl extends AppLocalizations {
       count,
       locale: localeName,
       other:
-          '$count daarvan krijgen een andere dansvorm en verliezen de Barnes-verwijzing, de markering Begint improper of het tempo, zoals de rijen aangeven.',
+          '$count daarvan krijgen een andere dansvorm en verliezen de Barnes-verwijzing, de markering Begint improper, het tempo of de tellen per maat, zoals de rijen aangeven.',
       one:
-          '1 daarvan krijgt een andere dansvorm en verliest de Barnes-verwijzing, de markering Begint improper of het tempo, zoals de rij aangeeft.',
+          '1 daarvan krijgt een andere dansvorm en verliest de Barnes-verwijzing, de markering Begint improper, het tempo of de tellen per maat, zoals de rij aangeeft.',
     );
     return '$_temp0';
   }
@@ -12407,6 +12423,10 @@ class AppLocalizationsNl extends AppLocalizations {
       'Het tempo wordt verwijderd.';
 
   @override
+  String get danceReimportFormChangeBeatsPerBarNotice =>
+      'De tellen per maat waarin hij geteld wordt, worden verwijderd.';
+
+  @override
   String get publishedCollectionsTitle => 'Gepubliceerde collecties';
 
   @override
@@ -14519,6 +14539,9 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get csvColumnTempo => 'Tempo';
+
+  @override
+  String get csvColumnBeatsPerBar => 'Tellen per maat';
 
   @override
   String get programsExportCsv => 'Programma\'s exporteren als CSV';
