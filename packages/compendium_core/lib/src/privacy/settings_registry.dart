@@ -150,7 +150,19 @@ final Map<String, DataClassification> settingsClassifications = {
         "reason: deviceScoped forbids even the user's own backup. The "
         "implementer's call, following horizontal_top_nav.",
   ),
-  'dance_details_side_panel': _preference,
+  'dance_details_side_panel': const DataClassification(
+    term: DpvTerm.nonPersonal,
+    subject: DataSubject.appUser,
+    egress: EgressClass.deviceLocal,
+    note:
+        'Screen-bound, like horizontal_top_nav: whether a dance page splits '
+        'is a choice about one window, and a synced change would split the '
+        "editor on another device's full-width window that the user never "
+        'chose it for. It is never synced. deviceLocal rather than '
+        "deviceScoped because deviceScoped forbids even the user's own "
+        "backup. The implementer's call, following the settings-sync-scope "
+        'precedent (app_locale, perform_text_scale) and horizontal_top_nav.',
+  ),
 
   // -- Dialect and rendering ------------------------------------------------
   'active_dialect': _preference,

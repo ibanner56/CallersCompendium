@@ -210,7 +210,6 @@ const Set<String> generatedShareableSettingsKeys = {
   'custom_dialects_ecd',
   'custom_dialects_square',
   'custom_themes',
-  'dance_details_side_panel',
   'date_format',
   'date_format_custom',
   'decimal_turns',

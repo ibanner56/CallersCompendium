@@ -495,6 +495,9 @@ but a backup keeps them.
   list takes part of the window, that means a wider window than a dance opened
   on its own. Narrow windows and phones are unchanged.
 
+It is a choice about one screen, so it stays on this device and doesn't sync,
+but a backup keeps it.
+
 ### Easter eggs
 
 - **Color-named dances tint the theme** (off) — opening a dance whose title
