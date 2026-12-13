@@ -2377,8 +2377,9 @@ If the amended change needs that pass to re-run, it needs a marker of its own.
     clauses do not parse (207 lines, mostly `lead through …; separate; cast
     …`, which keeps the maintainer's "lead through; separate; cast back to
     place" group custom), "others follow"/"inverting lines" riders (95; a
-    cast whose only rider is a trailing `, inverting lines` now reads, with
-    the rider as its note, but `Others follow` still keeps a line custom),
+    cast whose only rider is a trailing `, inverting lines` reads, with the
+    rider as its note, and since S8 (2026-12-12) so does one followed by
+    `. Others follow`, the whole trailer its note),
     casts by dancers no move reads (`Ends`, `Inside ends`, two named
     dancers at once, which keeps "Ends cast back to P2" custom; 23), inside a
     double figure eight

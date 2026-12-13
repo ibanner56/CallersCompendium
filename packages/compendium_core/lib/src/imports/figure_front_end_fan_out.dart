@@ -697,13 +697,27 @@ Figure? _attemptLine(
       scrub: null,
     );
     if (weaveTheRing != null) return weaveTheRing;
-    return parseFigureLine(
+    final plain = parseFigureLine(
       rawText,
       beats: beats,
       progression: progression,
       taxonomy: taxonomy,
       frontEnd: frontEnd,
     );
+    // S8: a figure and a relational trailer, as `parseFigureLines` reads it.
+    // Every trailer clause must read as nothing ([tcbFigureWithTrailerNote]),
+    // so a `;` line `parseFigureLines` reads as two figures is not read here
+    // as one figure and a note.
+    if (plain != null && plain.isCustom) {
+      return tcbFigureWithTrailerNote(
+            rawText,
+            beats: beats,
+            progression: progression,
+            taxonomy: taxonomy,
+          ) ??
+          plain;
+    }
+    return plain;
   }
   if (identical(frontEnd, contraDbHtmlFigureFrontEnd)) {
     return parseContraDbFigureLine(
