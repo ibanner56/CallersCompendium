@@ -1,7 +1,9 @@
 import 'dart:async';
 import 'dart:math' as math;
 
+import 'package:flutter/gestures.dart';
 import 'package:flutter/scheduler.dart';
+import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Brings a Settings row into view for a search result: opens each collapsed
@@ -24,8 +26,8 @@ import 'package:material_ui/material_ui.dart';
 /// moving frame by frame wherever it was started from.
 ///
 /// Stops, completing with false, when [stillWanted] turns false (the user
-/// typed again, or chose another result), when anything else scrolls the pane
-/// (a drag, a wheel, a key), or when the pane goes away (a section page
+/// typed again, or chose another result), at the user's next press, wheel or
+/// trackpad scroll, or key, or when the pane goes away (a section page
 /// popped). After [frameBudget] frames on one step without finding what it
 /// looks for, which also covers a section still loading, it gives up and
 /// scrolls the pane back to where it started; a group it opened stays open.
@@ -50,42 +52,44 @@ Future<bool> revealSettingsRow(
   double? openingHeight;
   var rowFound = false;
   (double, double)? lastRest;
-  ScrollPosition? watched;
-  var moving = false; // Inside one of our own scrolls.
   var interrupted = false;
 
-  // Any scroll but ours stops the reveal. A layout's own offset correction
-  // does not notify, so only a real move counts.
-  void onScroll() {
-    if (!moving) interrupted = true;
-  }
-
-  void ours(void Function() scroll) {
-    moving = true;
-    try {
-      scroll();
-    } finally {
-      moving = false;
+  // Anything the user does next is theirs to finish: a press (a tap, a drag,
+  // the scrollbar, Back), a wheel or trackpad scroll, a key. The pane's own
+  // moves are not watched, since a list correcting its length or springing
+  // back into range moves it with nobody's input.
+  void onPointer(PointerEvent event) {
+    if (event is PointerDownEvent ||
+        event is PointerSignalEvent ||
+        event is PointerPanZoomStartEvent) {
+      interrupted = true;
     }
   }
+
+  bool onKey(KeyEvent event) {
+    if (event is KeyDownEvent) interrupted = true;
+    return false;
+  }
+
+  GestureBinding.instance.pointerRouter.addGlobalRoute(onPointer);
+  HardwareKeyboard.instance.addHandler(onKey);
 
   bool isRow(Element element) => rowKey == null
       ? _isTitled(element, label)
       : element.widget.key == ValueKey(rowKey);
 
   void finish(bool revealed) {
-    watched?.removeListener(onScroll);
-    watched = null;
-    if (!done.isCompleted) done.complete(revealed);
+    if (done.isCompleted) return;
+    GestureBinding.instance.pointerRouter.removeGlobalRoute(onPointer);
+    HardwareKeyboard.instance.removeHandler(onKey);
+    done.complete(revealed);
   }
 
   void giveUp(ScrollPosition? position) {
     final start = startPixels;
     if (position != null && start != null && position.hasContentDimensions) {
-      ours(
-        () => position.jumpTo(
-          start.clamp(position.minScrollExtent, position.maxScrollExtent),
-        ),
+      position.jumpTo(
+        start.clamp(position.minScrollExtent, position.maxScrollExtent),
       );
     }
     finish(false);
@@ -103,10 +107,6 @@ Future<bool> revealSettingsRow(
     }
     paneSeen = true;
     final position = _paneScrollable(root)?.position;
-    if (position != watched) {
-      watched?.removeListener(onScroll);
-      watched = position?..addListener(onScroll);
-    }
     if (position != null && position.hasContentDimensions) {
       startPixels ??= position.pixels;
     }
@@ -141,7 +141,7 @@ Future<bool> revealSettingsRow(
       final box = row!.renderObject;
       if (box is! RenderBox || position == null) return finish(false);
       final target = row!;
-      ours(() => Scrollable.ensureVisible(target, alignment: 0.2));
+      Scrollable.ensureVisible(target, alignment: 0.2);
       final rest = (position.pixels, box.localToGlobal(Offset.zero).dy);
       if (rest == lastRest) return finish(true);
       lastRest = rest;
@@ -176,17 +176,15 @@ Future<bool> revealSettingsRow(
     // since a section that is still loading grows under the search.
     if (position != null && position.hasContentDimensions) {
       if (!fromTop) {
-        ours(() => position.jumpTo(position.minScrollExtent));
+        position.jumpTo(position.minScrollExtent);
         fromTop = true;
       } else if (position.pixels >= position.maxScrollExtent) {
         fromTop = false;
       } else {
-        ours(
-          () => position.jumpTo(
-            math.min(
-              position.pixels + position.viewportDimension * 0.8,
-              position.maxScrollExtent,
-            ),
+        position.jumpTo(
+          math.min(
+            position.pixels + position.viewportDimension * 0.8,
+            position.maxScrollExtent,
           ),
         );
       }

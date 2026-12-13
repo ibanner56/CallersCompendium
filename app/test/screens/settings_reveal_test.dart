@@ -1,5 +1,6 @@
 import 'package:compendium_app/src/screens/settings/settings_reveal.dart';
 import 'package:flutter/gestures.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -204,5 +205,98 @@ void main() {
 
     expect(outcome?.$1, isFalse);
     expect(outcome!.$2, lessThan(5), reason: 'ran on without its pane');
+  });
+
+  testWidgets('a spring-back it did not start does not stop it', (
+    tester,
+  ) async {
+    // The pane grows while scrolled to its end (a keyboard closing), which
+    // leaves it past its new end and springs it back: a scroll, but nobody's.
+    final pane = GlobalKey();
+    final scroll = ScrollController();
+    final height = ValueNotifier<double>(400);
+    addTearDown(scroll.dispose);
+    addTearDown(height.dispose);
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: ValueListenableBuilder<double>(
+            valueListenable: height,
+            builder: (context, h, _) => Align(
+              alignment: Alignment.topCenter,
+              child: SizedBox(
+                height: h,
+                child: KeyedSubtree(
+                  key: pane,
+                  child: ListView(
+                    controller: scroll,
+                    children: [
+                      for (var i = 0; i < 30; i++)
+                        ListTile(title: Text('Row $i')),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+    final reveal = revealSettingsRow(
+      pane,
+      label: 'No such row',
+      stillWanted: () => true,
+      frameBudget: 60,
+    );
+    bool? result;
+    reveal.then((value) => result = value);
+    for (var frame = 0; frame < 30; frame++) {
+      await tester.pump(const Duration(milliseconds: 16));
+      if (scroll.position.pixels == scroll.position.maxScrollExtent) break;
+    }
+    expect(
+      scroll.position.pixels,
+      scroll.position.maxScrollExtent,
+      reason: 'the sweep never reached the end',
+    );
+    height.value = 560;
+    for (var frame = 0; frame < 10; frame++) {
+      await tester.pump(const Duration(milliseconds: 16));
+    }
+
+    expect(result, isNull, reason: 'stopped by a scroll it did not see begin');
+    expect(await settle(tester, reveal), isNotNull);
+  });
+
+  testWidgets('a tap anywhere stops it', (tester) async {
+    await pumpPane(tester);
+    final reveal = revealSettingsRow(
+      pane,
+      label: 'Row 75',
+      stillWanted: () => true,
+    );
+    await tester.pump(const Duration(milliseconds: 16));
+    await tester.tapAt(const Offset(5, 5));
+
+    final outcome = await settle(tester, reveal);
+
+    expect(outcome?.$1, isFalse);
+    expect(find.text('Row 75'), findsNothing);
+  });
+
+  testWidgets('a key press stops it', (tester) async {
+    await pumpPane(tester);
+    final reveal = revealSettingsRow(
+      pane,
+      label: 'Row 75',
+      stillWanted: () => true,
+    );
+    await tester.pump(const Duration(milliseconds: 16));
+    await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
+
+    final outcome = await settle(tester, reveal);
+
+    expect(outcome?.$1, isFalse);
+    expect(find.text('Row 75'), findsNothing);
   });
 }
