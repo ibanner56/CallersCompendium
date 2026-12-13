@@ -1418,9 +1418,23 @@ class DanceEditorController extends ChangeNotifier {
   /// one a twin maps fully.
   ValidationIssue? _otherFormFiguresWarning() {
     final counts = <DanceForm, int>{};
-    void visit(Figure figure) {
+    // The bar a save counts a borrowed figure's length in
+    // (`danceBeatsPerBarForTwins`), so a figure the save keeps borrowed (a
+    // length no twin can hold in this meter) is reported, as the save does.
+    final perBar = danceBeatsPerBar(
+      _form,
+      _phraseStructure,
+      meter: meterController.text.trim(),
+      beatsPerBar: beatsPerBar,
+    );
+    // [sharesSpan]: a step of a sequence that states one span for its steps,
+    // which a save leaves with no count when it states none.
+    void visit(Figure figure, {bool sharesSpan = false}) {
       if (figure.isContainer) {
-        figure.subFigures.forEach(visit);
+        final shares = figure.isSequence && formHasSequenceSpan(_form);
+        for (final child in figure.subFigures) {
+          visit(child, sharesSpan: shares);
+        }
         return;
       }
       // A new dance's template rows and a new meanwhile's sides are contra's
@@ -1433,7 +1447,15 @@ class DanceEditorController extends ChangeNotifier {
       if (shippedCounterparts.isLabelledBorrowing(move, _form)) return;
       // Case 2: a twin maps it fully, so saving the dance upgrades it to the
       // twin (ADR-010 §4.6); it is not reported as kept.
-      if (shippedCounterparts.fullTwin(figure, _form) != null) return;
+      if (shippedCounterparts.fullTwin(
+            figure,
+            _form,
+            beatsPerBar: perBar,
+            keepUnstatedCount: sharesSpan,
+          ) !=
+          null) {
+        return;
+      }
       final form = shippedTaxonomies.formOfMoveId(move);
       counts[form] = (counts[form] ?? 0) + 1;
     }
