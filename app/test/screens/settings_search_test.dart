@@ -40,8 +40,9 @@ void main() {
     test('covers every row title the Settings panes show', () {
       // The index is hand-maintained (see [settingsSearchIndex]), and it has
       // drifted each time a row was added or moved. This reads every pane's
-      // source and fails on a row title that is neither indexed nor named in
-      // [_notIndexed], so a new row is indexed or excused on purpose.
+      // source and fails on a `title:` row title that is neither indexed nor
+      // named in [_notIndexed], so a new row of that shape is indexed or
+      // excused on purpose, and on an indexed key no pane shows.
       final indexed = _indexedKeys();
       expect(
         indexed,
@@ -65,6 +66,21 @@ void main() {
             'These row titles appear in a Settings pane but not in '
             'settingsSearchIndex: index each one, or add it to _notIndexed '
             'with the reason it is not a setting a user would search for',
+      );
+      // The other direction: an entry whose row is gone, or whose title is
+      // not a `title:` (a heading, a field label, a button), still has to
+      // name a key some pane shows.
+      final paneText = [
+        for (final file in _paneSources()) file.readAsStringSync(),
+      ].join('\n');
+      final gone = [
+        for (final key in indexed)
+          if (!paneText.contains('l10n.$key')) key,
+      ]..sort();
+      expect(
+        gone,
+        isEmpty,
+        reason: 'settingsSearchIndex names keys no Settings pane shows',
       );
       final stale = [
         for (final key in _notIndexed.keys)
@@ -279,13 +295,13 @@ const _notIndexed = <String, String>{
   'syncConflictTitle': 'shown only while conflicts wait, a status row',
   'calendarStartupFailureNotice': 'warning after failed imports',
   'programTemplatesEmptyTitle': 'placeholder on the templates page',
-  // Rows that live only in state no scope exposes; found through the row
-  // that turns them on (its keywords carry their words).
+  // A row that lives only in state no scope exposes; found through the row
+  // that turns it on (its keywords carry its words).
   'calendarStartupModeTitle': 'under Import calendar when the app starts',
+  // Dialog titles and controls inside dialogs or pushed pages.
   'suggestionsNewerVersion': 'warning on the suggestions page',
   'suggestionCurveShapeLabel': 'a control on the suggestions page',
   'collectionFacetWithin': 'a control on the suggestions page',
-  // Dialog titles and controls inside dialogs or pushed pages.
   'settingsDialectRenameTitle': 'dialog title',
   'commonAdd': 'dialog title',
   'diagnosticsClearLogTitle': 'dialog title',

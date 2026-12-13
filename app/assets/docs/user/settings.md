@@ -54,7 +54,7 @@ update is found, is offered while it is there. The search also matches a
 section's name, so **Diagnostics** lists that section's settings, and a few
 everyday words the app doesn't show, so **dark mode** finds the theme gallery.
 On a computer, **Ctrl-F** (**Cmd-F** on a Mac) puts the cursor in the search bar
-from anywhere in Settings (see
+from Settings or from one of its sections (see
 [Using the keyboard](./accessibility.md#using-the-keyboard)).
 
 ## General

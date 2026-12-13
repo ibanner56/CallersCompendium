@@ -4,6 +4,7 @@
 import 'package:compendium_app/main.dart';
 import 'package:compendium_app/src/data/app_database.dart';
 import 'package:compendium_app/src/data/show_glossary_scope.dart';
+import 'package:compendium_app/src/screens/tag_manager_screen.dart';
 import 'package:compendium_app/src/screens/app_shell.dart';
 import 'package:compendium_app/src/screens/dance_detail_screen.dart';
 import 'package:compendium_app/src/screens/dance_editor_screen.dart';
@@ -786,9 +787,7 @@ void main() {
       expect(find.byKey(_palette), findsNothing);
     });
 
-    testWidgets('Ctrl-F opens global search away from the Collection', (
-      tester,
-    ) async {
+    testWidgets('Ctrl-F opens global search on Programs', (tester) async {
       await _pump(tester);
       await tester.tap(find.text('Programs'));
       await tester.pumpAndSettle();
@@ -870,6 +869,44 @@ void main() {
       final field = tester.widget<TextField>(find.byKey(_settingsSearch));
       expect(field.focusNode?.hasFocus, isTrue);
       expect(find.byKey(_palette), findsNothing);
+    });
+
+    testWidgets('Ctrl-F opens global search on the Guide', (tester) async {
+      await _pump(tester);
+      await tester.tap(find.text('Guide'));
+      await tester.pumpAndSettle();
+
+      await _press(
+        tester,
+        LogicalKeyboardKey.keyF,
+        modifier: LogicalKeyboardKey.controlLeft,
+      );
+
+      expect(find.byKey(_palette), findsOneWidget);
+    });
+
+    testWidgets('Ctrl-F over a page a Settings section pushed opens global '
+        'search and leaves the page open', (tester) async {
+      await _pump(tester);
+      await tester.tap(find.text('Settings'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const ValueKey('settings-nav-collection')));
+      await tester.pumpAndSettle();
+      // The tag manager has a search box of its own (once there are tags);
+      // leaving it for the Settings search would drop what was typed there.
+      await tester.tap(find.byKey(const ValueKey('collection-library-tags')));
+      await tester.pumpAndSettle();
+      final tags = find.byType(TagManagerScreen);
+      expect(tags, findsOneWidget);
+
+      await _press(
+        tester,
+        LogicalKeyboardKey.keyF,
+        modifier: LogicalKeyboardKey.controlLeft,
+      );
+
+      expect(find.byKey(_palette), findsOneWidget);
+      expect(tags, findsOneWidget);
     });
   });
 

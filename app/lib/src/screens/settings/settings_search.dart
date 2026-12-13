@@ -63,12 +63,13 @@ class SettingsSearchEntry {
 /// The index duplicates each row's title on purpose: the sections are
 /// independent widgets that build only when selected (and, on the narrow
 /// layout, not at all once a section page is pushed), so there is nothing
-/// mounted to scan. `settings_search_test.dart` keeps it exhaustive from the
-/// source instead: it fails when a pane's source gives a row a `title:` from
-/// the ARB that is neither indexed here nor named, with its reason, in that
-/// test's list of titles that are not settings (group headings, status rows,
-/// dialog titles). A title built from data, such as a saved search's name, is
-/// outside what it reads.
+/// mounted to scan. `settings_search_test.dart` checks it against the panes'
+/// source instead, in two directions: a row whose `title:` comes from the ARB
+/// must be indexed here or named, with its reason, in that test's list of
+/// titles that are not settings (group headings, status rows, dialog titles);
+/// and every key indexed here must still appear in a pane. A row titled some
+/// other way (a heading `Text`, a field's `labelText`, a button's label) is
+/// held only by the second check, so adding one is still a manual obligation.
 ///
 /// A row a section shows only in some states carries a visibility predicate
 /// ([SettingsSearchEntry.visible]), so the result opens a section that really
@@ -121,13 +122,7 @@ final List<SettingsSearchEntry> settingsSearchIndex = [
     'general.importDances',
     SettingsSection.general,
     (l) => l.importDances,
-    keywords: ['import', 'bring in', 'json'],
-  ),
-  SettingsSearchEntry(
-    'general.importEllipsis',
-    SettingsSection.general,
-    (l) => l.settingsGeneralImportEllipsisAction,
-    keywords: ['import', 'add dances'],
+    keywords: ['import', 'import…', 'bring in', 'json'],
   ),
   SettingsSearchEntry(
     'general.publishedCollections',
@@ -998,6 +993,15 @@ final List<SettingsSearchEntry> settingsSearchIndex = [
     (l) => l.settingsSyncExcludeImportsTitle,
     keywords: ['sync', 'imports', 'unused dances'],
     visible: _syncEnabled,
+  ),
+  SettingsSearchEntry(
+    'experimental.syncConnect',
+    SettingsSection.experimental,
+    (l) => l.settingsSyncConnectTitle,
+    keywords: ['connect', 'pair', 'sync'],
+    // The status row's button, while Device Sync is on and not yet connected.
+    visible: (context) =>
+        _syncEnabled(context) && !(SyncScope.maybeOf(context)?.paired ?? false),
   ),
   SettingsSearchEntry(
     'experimental.syncId',

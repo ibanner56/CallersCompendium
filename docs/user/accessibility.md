@@ -162,11 +162,11 @@ Mac, iPhone or iPad:
 - **Ctrl-F** (**Cmd-F**) puts the cursor in the search box of the tab you are
   on, and selects what's already there: the **Collection**'s dance search, the
   **Glossary**'s move search, or **Settings**' search over setting names. Over an
-  open page, such as a dance or a figure, it opens Quick search; on a page opened
-  from **Settings** (a section on a narrow screen, or a page such as **Manage
-  venues** or one of your figures) it goes back to the Settings search bar
-  instead. On **Programs** and the **Guide**, which have no search box of their
-  own, it opens Quick search.
+  open page, such as a dance, a figure or **Manage venues**, it opens Quick
+  search; on a narrow screen, where a **Settings** section opens as its own
+  page, it goes back from that section to the Settings search bar instead. On
+  **Programs** and the **Guide**, which have no search box of their own, it
+  opens Quick search.
 - **Ctrl-A** (**Cmd-A**) selects every dance in the **Collection**'s current
   results and starts selecting if you weren't. It works while the keyboard focus
   is in the list of dances; in the search box it selects the text, as usual.
@@ -187,7 +187,7 @@ Mac, iPhone or iPad:
   changes asks you first. A mouse's **Back** button does the same.
 
 Ctrl-N and Ctrl-, take you out of whatever page you're on, and so does Ctrl-F
-from a page opened from Settings, which goes back to the Settings search bar. If
+from a Settings section page, which goes back to the Settings search bar. If
 that page is an editor with unsaved changes, it asks about them first; answer,
 then press the keys again. They do nothing while a dialog is open. While
 performing, Ctrl-N, Ctrl-F and Ctrl-, do nothing, and Esc closes an open

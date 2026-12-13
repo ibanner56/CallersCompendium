@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:material_ui/material_ui.dart';
 
 import '../../l10n/app_localizations.dart';
@@ -130,6 +132,11 @@ class SettingsCommands {
 
   /// Moves the keyboard focus to the settings search box and selects its text.
   bool focusSearch() => _screen?._focusSearch() ?? false;
+
+  /// Whether the page on top is a section Settings opened as its own page (the
+  /// narrow layout), rather than a page a section pushed, such as Manage
+  /// venues, which may have a search box of its own.
+  bool get sectionPageOnTop => _screen?._sectionRoute?.isCurrent ?? false;
 }
 
 class _SettingsScreenState extends State<SettingsScreen> {
@@ -231,17 +238,21 @@ class _SettingsScreenState extends State<SettingsScreen> {
     }
   }
 
+  /// The section page [_openSection] pushed last, for
+  /// [SettingsCommands.sectionPageOnTop].
+  Route<void>? _sectionRoute;
+
   void _openSection(SettingsSection section) {
-    Navigator.of(context).push(
-      MaterialPageRoute<void>(
-        builder: (routeContext) => Scaffold(
-          appBar: AppBar(
-            title: Text(settingsSectionLabel(routeContext, section)),
-          ),
-          body: _content(routeContext, section),
+    final route = MaterialPageRoute<void>(
+      builder: (routeContext) => Scaffold(
+        appBar: AppBar(
+          title: Text(settingsSectionLabel(routeContext, section)),
         ),
+        body: _content(routeContext, section),
       ),
     );
+    _sectionRoute = route;
+    unawaited(Navigator.of(context).push(route));
   }
 
   static final _whitespace = RegExp(r'\s+');
