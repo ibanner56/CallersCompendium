@@ -80,8 +80,9 @@ void main() {
       // (#1935) adds lookup indexes on the dance join tables, likewise.
       // Schema 42 adds ECD's meter, key and proper/improper columns to
       // `dances` (ADR-006) and the nullable programs.archived_at, with no
-      // taxonomy change either.
-      expect(kCompendiumSchemaVersion, 42);
+      // taxonomy change either. Schema 43 (#2969) adds the nullable
+      // dances.tempo, taxonomy untouched.
+      expect(kCompendiumSchemaVersion, 43);
     });
 
     test('registers with the maintainer-ruled param set', () {
@@ -191,6 +192,10 @@ void main() {
         'N3 neighbor courtesy turn': 'thirdNeighbors',
         'Shadow courtesy turn': 'shadows',
         'Twos courtesy turn': 'twos',
+        // v41 (#2907): the four-face-four's opposite neighbor, as written in
+        // the corpus (`[Ends] Opposite neighbor courtesy turn`, which stayed
+        // custom until then).
+        'Opposite neighbor courtesy turn': 'oppositeNeighbors',
         // Mixer partner-series: spot-checks that courtesy_turn routes through
         // the same dancerWords map (taxonomy/dance_vocabulary.dart) as
         // swing/allemande/promenade. P0–P5 are
@@ -501,7 +506,6 @@ void main() {
         'P-1 partner courtesy turn',
         'Phantom partner courtesy turn',
         'Next corner courtesy turn',
-        '[Ends] Opposite neighbor courtesy turn',
         'Bottom couple courtesy turn',
         'Fives courtesy turn to face one of other two couples',
         'Left-end partner and right-end partner courtesy turn',

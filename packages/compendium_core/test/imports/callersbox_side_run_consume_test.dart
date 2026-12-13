@@ -227,10 +227,11 @@ void main() {
 
   group('declines', () {
     // Mutation caught: approximating an unmapped people code onto a nearby
-    // token. `o` (opposite), `ph` (phantom) and `srn` (same-role neighbor) are
-    // the three most common unmapped prefixes in the corpus.
+    // token. `ph` (phantom) and `srn` (same-role neighbor) are common unmapped
+    // prefixes in the corpus, and `n6` is past the neighbor series. (`o`,
+    // once the most common, names the opposite neighbor since v41, #2907.)
     test('an unmapped people code leaves the line at its default', () async {
-      for (final code in ['OR', 'PhL', 'SrnR']) {
+      for (final code in ['N6R', 'PhL', 'SrnR']) {
         final f = await _importTcbLine('(2) Pass through along ($code)');
         expect(
           f.params['shoulder'],

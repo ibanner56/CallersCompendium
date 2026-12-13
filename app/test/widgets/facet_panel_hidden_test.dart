@@ -71,6 +71,7 @@ Future<ValueNotifier<Set<String>>> _pump(
       hasMixedLevel: has,
       hasMixer: has,
       hasRating: has,
+      hasTempo: has,
       hasCallingHistory: has,
       authors: has ? [Choreographer(id: 'a1', name: 'Folk Process')] : const [],
       tunes: has ? const ['Dmaj'] : const [],

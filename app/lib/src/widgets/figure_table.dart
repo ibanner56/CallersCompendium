@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../l10n/app_localizations.dart';
 import 'bar_timing.dart';
+import 'figure_count.dart';
 import '../data/verbose_figure_rendering_scope.dart';
 import '../data/capitalize_figures_scope.dart';
 import '../data/decimal_turns_scope.dart';
@@ -211,13 +212,14 @@ class _FigureRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final l10n = AppLocalizations.of(context);
-    // In bars for an English dance (ADR-006 §5.5).
-    final beatsLabel = timingLabel(context, beats);
+    // In the format chosen for the dance's form (#2231); in bars for an
+    // English dance by default (ADR-006 §5.5).
+    final countLabel = figureCountLabel(context, beats);
     final semanticsLabel = [
       verboseText,
       if (isImportGap) l10n.importGapMessage,
       if (progression) l10n.danceFigureProgressionSemantic,
-      beatsLabel,
+      figureCountSemantics(context, beats),
       if (note != null && note!.trim().isNotEmpty)
         l10n.danceFigureNote(note!.trim()),
     ].join(', ');
@@ -247,50 +249,56 @@ class _FigureRow extends StatelessWidget {
                     )
                   : null,
             ),
+            // The count leads the words, so it stays beside them however wide
+            // the window is (#2231), on the baseline of their first line.
             Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.baseline,
+                textBaseline: TextBaseline.alphabetic,
                 children: [
-                  SelectableLine(
-                    child: Text(
-                      capitalizeFirstLetter(
-                        showVerbose ? verboseText : text,
-                        capitalize: CapitalizeFiguresScope.of(context),
-                      ),
-                      style: theme.textTheme.bodyLarge,
+                  FigureCountCell(
+                    label: countLabel,
+                    style: theme.textTheme.bodySmall?.copyWith(
+                      color: theme.colorScheme.onSurfaceVariant,
+                      fontFeatures: const [FontFeature.tabularFigures()],
                     ),
                   ),
-                  if (note != null && note!.trim().isNotEmpty)
-                    SelectableLine(
-                      child: Text(
-                        note!.trim(),
-                        style: theme.textTheme.bodySmall?.copyWith(
-                          fontStyle: FontStyle.italic,
-                          color: theme.colorScheme.onSurfaceVariant,
+                  const SizedBox(width: AppSpacing.sm),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        SelectableLine(
+                          child: Text(
+                            capitalizeFirstLetter(
+                              showVerbose ? verboseText : text,
+                              capitalize: CapitalizeFiguresScope.of(context),
+                            ),
+                            style: theme.textTheme.bodyLarge,
+                          ),
                         ),
-                      ),
+                        if (note != null && note!.trim().isNotEmpty)
+                          SelectableLine(
+                            child: Text(
+                              note!.trim(),
+                              style: theme.textTheme.bodySmall?.copyWith(
+                                fontStyle: FontStyle.italic,
+                                color: theme.colorScheme.onSurfaceVariant,
+                              ),
+                            ),
+                          ),
+                      ],
                     ),
+                  ),
                 ],
               ),
             ),
-            // The badge and the beats are chrome around the figure, not part of
-            // it: leaving them selectable would copy a label and stray digits
-            // between lines.
+            // The badge is chrome around the figure, not part of it: leaving
+            // it selectable would copy a label between lines.
             if (isImportGap) ...[
               const SizedBox(width: 8),
               const SelectionContainer.disabled(child: ImportGapBadge()),
             ],
-            const SizedBox(width: 8),
-            SelectionContainer.disabled(
-              child: Text(
-                beatsLabel,
-                textAlign: TextAlign.end,
-                style: theme.textTheme.bodySmall?.copyWith(
-                  color: theme.colorScheme.onSurfaceVariant,
-                  fontFeatures: const [FontFeature.tabularFigures()],
-                ),
-              ),
-            ),
           ],
         ),
       ),

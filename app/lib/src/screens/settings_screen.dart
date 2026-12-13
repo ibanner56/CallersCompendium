@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:material_ui/material_ui.dart';
 
 import '../../l10n/app_localizations.dart';
@@ -18,6 +20,8 @@ import 'settings/general_section.dart';
 import 'settings/glossary_section.dart';
 import 'settings/program_section.dart';
 import 'settings/regional_section.dart';
+import 'settings/settings_search.dart';
+import 'settings/settings_section.dart';
 import 'settings/updates_section.dart';
 import '../theme/app_breakpoints.dart';
 
@@ -29,7 +33,7 @@ export 'settings/settings_keys.dart';
 /// content pane. On wide viewports the sidebar and the selected section sit
 /// side by side; on narrow viewports the sidebar is a list whose rows push the
 /// section as its own page. Adding a settings page is just a new
-/// [_SettingsSection] value plus its content in [_SettingsScreenState._content].
+/// [SettingsSection] value plus its content in [_SettingsScreenState._content].
 ///
 /// Changes take effect immediately (live update via the relevant scope).
 class SettingsScreen extends StatefulWidget {
@@ -45,6 +49,7 @@ class SettingsScreen extends StatefulWidget {
     this.sensitiveTermsProvider,
     this.csvExportDelivery = const CsvExportDelivery(),
     this.isActive = true,
+    this.commands,
   });
 
   /// Whether Settings is the destination showing. The app shell keeps it
@@ -52,6 +57,10 @@ class SettingsScreen extends StatefulWidget {
   /// elsewhere (Collection's saved searches) reads it again when this turns
   /// true.
   final bool isActive;
+
+  /// The shell's handle on this screen's commands (the settings search, which
+  /// Ctrl/Cmd-F focuses), as `CollectionCommands` is for the Collection.
+  final SettingsCommands? commands;
 
   /// Delivers the dances CSV export from General ▸ Backup & restore (#2332);
   /// a test seam forwarded to [GeneralSection].
@@ -95,8 +104,9 @@ class SettingsScreen extends StatefulWidget {
 
   /// Narrowest the section sidebar gets in the side-by-side layout (logical
   /// px). Settings renders inside [AppShell], so the app's [NavigationRail]
-  /// sits to the left of the sidebar; this keeps the two together near the
-  /// old full-screen Settings footprint.
+  /// usually sits to the left of the sidebar (unless a desktop has the
+  /// horizontal top bar on); this keeps the two together near the old
+  /// full-screen Settings footprint.
   static const double _sidebarMinWidth = 180;
 
   /// Widest the section sidebar gets, so a long label (or very large text)
@@ -113,77 +123,92 @@ class SettingsScreen extends StatefulWidget {
   State<SettingsScreen> createState() => _SettingsScreenState();
 }
 
-/// The selectable sections in Settings. Declaration order is sidebar order; add
-/// a value (and its content in [_SettingsScreenState._content]) to add a page.
-enum _SettingsSection {
-  general(Icons.tune_outlined, Icons.tune),
-  collection(Icons.style_outlined, Icons.style),
-  program(Icons.event_note_outlined, Icons.event_note),
-  glossary(Icons.menu_book_outlined, Icons.menu_book),
-  appearance(Icons.palette_outlined, Icons.palette),
-  dialect(Icons.groups_outlined, Icons.groups),
-  regional(Icons.translate_outlined, Icons.translate),
-  defaults(Icons.settings_suggest_outlined, Icons.settings_suggest),
-  updates(Icons.update_outlined, Icons.update),
-  diagnostics(Icons.bug_report_outlined, Icons.bug_report),
-  experimental(Icons.psychology_outlined, Icons.psychology),
-  about(Icons.info_outline, Icons.info);
-
-  const _SettingsSection(this.icon, this.selectedIcon);
-
-  final IconData icon;
-  final IconData selectedIcon;
-
-  /// The sidebar/list icon. The icons match the app's navigation, including
-  /// Collection's card stack flipped vertically as `AppShell` draws it, so it
-  /// reads differently from the Glossary's book at a glance.
-  Widget iconWidget({bool selected = false}) {
-    final widget = Icon(selected ? selectedIcon : icon);
-    return this == collection
-        ? Transform.flip(flipY: true, child: widget)
-        : widget;
-  }
-}
-
-/// The localized sidebar/app-bar label for [section].
+/// The Settings screen's own commands, for callers above it: the app shell runs
+/// [focusSearch] for Ctrl/Cmd-F (PLAT-7).
 ///
-/// Every section title is sourced from the ARB (`AppLocalizations`) so the
-/// section navigation renders in the selected UI language.
-String _sectionLabel(BuildContext context, _SettingsSection section) {
-  final l10n = AppLocalizations.of(context);
-  return switch (section) {
-    _SettingsSection.general => l10n.settingsGeneralTitle,
-    _SettingsSection.collection => l10n.settingsCollectionTitle,
-    _SettingsSection.program => l10n.settingsProgramTitle,
-    _SettingsSection.glossary => l10n.settingsGlossaryTitle,
-    _SettingsSection.appearance => l10n.settingsAppearanceTitle,
-    _SettingsSection.dialect => l10n.settingsDialectTitle,
-    _SettingsSection.regional => l10n.settingsLanguageRegionTitle,
-    _SettingsSection.defaults => l10n.settingsDefaultsTitle,
-    _SettingsSection.updates => l10n.settingsUpdatesTitle,
-    _SettingsSection.diagnostics => l10n.settingsDiagnosticsTitle,
-    _SettingsSection.experimental => l10n.settingsExperimentalTitle,
-    _SettingsSection.about => l10n.settingsAboutTitle,
-  };
+/// Returns whether a mounted Settings screen took it, as [CollectionCommands]
+/// does.
+class SettingsCommands {
+  _SettingsScreenState? _screen;
+
+  /// Moves the keyboard focus to the settings search box and selects its text.
+  bool focusSearch() => _screen?._focusSearch() ?? false;
+
+  /// Whether the page on top is a section Settings opened as its own page (the
+  /// narrow layout), rather than a page a section pushed, such as Manage
+  /// venues, which may have a search box of its own.
+  bool get sectionPageOnTop => _screen?._sectionRoute?.isCurrent ?? false;
 }
 
 class _SettingsScreenState extends State<SettingsScreen> {
   /// The section the side-by-side layout shows: General, the first in the
   /// sidebar, until another is chosen.
-  _SettingsSection _section = _SettingsSection.general;
+  SettingsSection _section = SettingsSection.general;
+
+  /// The settings-search box's state. The field is always built (wide and
+  /// narrow layouts alike) so Ctrl/Cmd-F can focus it without opening anything.
+  final _search = TextEditingController();
+  final _searchFocus = FocusNode();
+
+  @override
+  void initState() {
+    super.initState();
+    widget.commands?._screen = this;
+  }
+
+  @override
+  void didUpdateWidget(SettingsScreen oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (!identical(oldWidget.commands, widget.commands)) {
+      if (oldWidget.commands?._screen == this) {
+        oldWidget.commands?._screen = null;
+      }
+      widget.commands?._screen = this;
+    }
+  }
+
+  @override
+  void dispose() {
+    if (widget.commands?._screen == this) widget.commands?._screen = null;
+    _searchFocus.dispose();
+    _search.dispose();
+    super.dispose();
+  }
+
+  /// Moves the keyboard focus to the settings search box and selects what is
+  /// already there, as the Collection's search does (Ctrl/Cmd-F).
+  bool _focusSearch() {
+    _searchFocus.requestFocus();
+    _search.selection = TextSelection(
+      baseOffset: 0,
+      extentOffset: _search.text.length,
+    );
+    return true;
+  }
+
+  /// Shows the section that holds a search result: in place on the wide
+  /// layout, as its own page on the narrow one, and clears the query so the
+  /// normal navigation comes back.
+  void _openResult(SettingsSearchEntry entry, {required bool sideBySide}) {
+    setState(() {
+      _search.clear();
+      _section = entry.section;
+    });
+    if (!sideBySide) _openSection(entry.section);
+  }
 
   /// Builds the content pane for [section]. Each section is its own widget that
   /// owns its async I/O and load-race guards; this shell only routes to them and
   /// threads the backup/import test seams into the General section.
-  Widget _content(BuildContext context, _SettingsSection section) {
+  Widget _content(BuildContext context, SettingsSection section) {
     switch (section) {
-      case _SettingsSection.appearance:
+      case SettingsSection.appearance:
         return const AppearanceSection();
-      case _SettingsSection.dialect:
+      case SettingsSection.dialect:
         return const DialectSection();
-      case _SettingsSection.regional:
+      case SettingsSection.regional:
         return const RegionalSection();
-      case _SettingsSection.general:
+      case SettingsSection.general:
         return GeneralSection(
           backupSaver: widget.backupSaver,
           backupPicker: widget.backupPicker,
@@ -191,38 +216,44 @@ class _SettingsScreenState extends State<SettingsScreen> {
           urlFetcher: widget.urlFetcher,
           csvExportDelivery: widget.csvExportDelivery,
         );
-      case _SettingsSection.collection:
+      case SettingsSection.collection:
         return CollectionSection(isActive: widget.isActive);
-      case _SettingsSection.defaults:
+      case SettingsSection.defaults:
         return const DefaultsSection();
-      case _SettingsSection.program:
+      case SettingsSection.program:
         return const ProgramSection();
-      case _SettingsSection.glossary:
+      case SettingsSection.glossary:
         return const GlossarySection();
-      case _SettingsSection.updates:
+      case SettingsSection.updates:
         return const UpdatesSection();
-      case _SettingsSection.diagnostics:
+      case SettingsSection.diagnostics:
         return DiagnosticsSection(
           store: widget.crashLogStore,
           logSaver: widget.diagnosticsLogSaver,
           sensitiveTermsProvider: widget.sensitiveTermsProvider,
         );
-      case _SettingsSection.experimental:
+      case SettingsSection.experimental:
         return ExperimentalSection(backupSaver: widget.backupSaver);
-      case _SettingsSection.about:
+      case SettingsSection.about:
         return AboutSection(onOpenGuide: widget.onOpenGuide);
     }
   }
 
-  void _openSection(_SettingsSection section) {
-    Navigator.of(context).push(
-      MaterialPageRoute<void>(
-        builder: (routeContext) => Scaffold(
-          appBar: AppBar(title: Text(_sectionLabel(routeContext, section))),
-          body: _content(routeContext, section),
+  /// The section page [_openSection] pushed last, for
+  /// [SettingsCommands.sectionPageOnTop].
+  Route<void>? _sectionRoute;
+
+  void _openSection(SettingsSection section) {
+    final route = MaterialPageRoute<void>(
+      builder: (routeContext) => Scaffold(
+        appBar: AppBar(
+          title: Text(settingsSectionLabel(routeContext, section)),
         ),
+        body: _content(routeContext, section),
       ),
     );
+    _sectionRoute = route;
+    unawaited(Navigator.of(context).push(route));
   }
 
   static final _whitespace = RegExp(r'\s+');
@@ -254,8 +285,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
 
     var widestLabel = 0.0;
     var widestWord = 0.0;
-    for (final s in _SettingsSection.values) {
-      final label = _sectionLabel(context, s);
+    for (final s in SettingsSection.values) {
+      final label = settingsSectionLabel(context, s);
       final labelWidth = measure(label);
       if (labelWidth > widestLabel) widestLabel = labelWidth;
       for (final word in label.split(_whitespace)) {
@@ -276,54 +307,183 @@ class _SettingsScreenState extends State<SettingsScreen> {
   Widget build(BuildContext context) {
     return LayoutBuilder(
       builder: (context, constraints) {
+        final l10n = AppLocalizations.of(context);
         // Side by side from the split width of the *window*, as Collection and
         // Programs: between the rail and split widths every destination,
-        // Settings included, shows one pane beside the rail.
+        // Settings included, shows one pane beside the rail (or under the
+        // horizontal top bar).
         final sidebarWidth =
             AppBreakpoints.showsSplit(context, constraints.maxWidth)
             ? _sidebarWidth(context)
             : null;
-
-        if (sidebarWidth != null) {
-          return Scaffold(
-            appBar: AppBar(
-              title: Text(AppLocalizations.of(context).settingsTitle),
-              automaticallyImplyLeading: false,
-            ),
-            body: Row(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                SizedBox(
-                  width: sidebarWidth,
-                  child: _SettingsSidebar(
-                    selected: _section,
-                    onSelect: (s) => setState(() => _section = s),
+        final sideBySide = sidebarWidth != null;
+        final query = _search.text.trim();
+        // A row a section shows only in some states (an update that was found,
+        // Custom Figures on) is not offered when it is not on screen: the
+        // result would open a section without it.
+        final results = query.isEmpty
+            ? const <SettingsSearchEntry>[]
+            : [
+                for (final entry in searchSettings(l10n, query: query))
+                  if (entry.isVisible(context)) entry,
+              ];
+        final searchBar = _SettingsSearchBar(
+          controller: _search,
+          focusNode: _searchFocus,
+          onChanged: (_) => setState(() {}),
+          onClear: () => setState(_search.clear),
+        );
+        // While a query is typed, the results replace the navigation — either
+        // pane on the wide layout, the section list on the narrow one — because
+        // a match can live in any section.
+        final Widget panes = query.isNotEmpty
+            ? _SettingsSearchResults(
+                entries: results,
+                query: query,
+                onOpen: (entry) => _openResult(entry, sideBySide: sideBySide),
+              )
+            : sideBySide
+            ? Row(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  SizedBox(
+                    width: sidebarWidth,
+                    child: _SettingsSidebar(
+                      selected: _section,
+                      onSelect: (s) => setState(() => _section = s),
+                    ),
                   ),
-                ),
-                const VerticalDivider(width: 1, thickness: 1),
-                Expanded(child: _content(context, _section)),
-              ],
-            ),
-          );
-        }
+                  const VerticalDivider(width: 1, thickness: 1),
+                  Expanded(child: _content(context, _section)),
+                ],
+              )
+            : ListView(
+                children: [
+                  for (final s in SettingsSection.values)
+                    ListTile(
+                      key: ValueKey('settings-nav-${s.name}'),
+                      leading: s.iconWidget(),
+                      title: Text(settingsSectionLabel(context, s)),
+                      trailing: const Icon(Icons.chevron_right),
+                      onTap: () => _openSection(s),
+                    ),
+                ],
+              );
 
         return Scaffold(
           appBar: AppBar(
-            title: Text(AppLocalizations.of(context).settingsTitle),
+            title: Text(l10n.settingsTitle),
             automaticallyImplyLeading: false,
           ),
-          body: ListView(
+          body: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              for (final s in _SettingsSection.values)
-                ListTile(
-                  key: ValueKey('settings-nav-${s.name}'),
-                  leading: s.iconWidget(),
-                  title: Text(_sectionLabel(context, s)),
-                  trailing: const Icon(Icons.chevron_right),
-                  onTap: () => _openSection(s),
-                ),
+              searchBar,
+              Expanded(child: panes),
             ],
           ),
+        );
+      },
+    );
+  }
+}
+
+/// The Settings search field, above the panes so it is present on both layouts
+/// and Ctrl/Cmd-F has something to focus on every visit.
+///
+/// It sits at the top of the body rather than in the app bar's `bottom`: a text
+/// field carries its own [Scrollable], and putting the field after the panes in
+/// tree order would make it the last one, which is where test helpers (and
+/// anything else scrolling "the content") look for the pane's list.
+class _SettingsSearchBar extends StatelessWidget {
+  const _SettingsSearchBar({
+    required this.controller,
+    required this.focusNode,
+    required this.onChanged,
+    required this.onClear,
+  });
+
+  final TextEditingController controller;
+  final FocusNode focusNode;
+  final ValueChanged<String> onChanged;
+  final VoidCallback onClear;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(
+        AppSpacing.md,
+        AppSpacing.sm,
+        AppSpacing.md,
+        AppSpacing.sm,
+      ),
+      child: TextField(
+        key: const ValueKey('settings-search'),
+        controller: controller,
+        focusNode: focusNode,
+        onChanged: onChanged,
+        textInputAction: TextInputAction.search,
+        decoration: InputDecoration(
+          prefixIcon: const Icon(Icons.search),
+          // A label, not a hint: the hint vanishes once the field has text,
+          // leaving the filled box with no on-screen name and screen readers
+          // nothing stable to announce (WCAG 3.3.2, 4.1.2).
+          labelText: l10n.settingsSearchLabel,
+          border: const OutlineInputBorder(),
+          isDense: true,
+          suffixIcon: controller.text.isEmpty
+              ? null
+              : IconButton(
+                  key: const ValueKey('settings-search-clear'),
+                  icon: const Icon(Icons.close),
+                  tooltip: l10n.settingsSearchClear,
+                  onPressed: onClear,
+                ),
+        ),
+      ),
+    );
+  }
+}
+
+/// The settings whose names match the typed query, each naming the section
+/// that holds it.
+class _SettingsSearchResults extends StatelessWidget {
+  const _SettingsSearchResults({
+    required this.entries,
+    required this.query,
+    required this.onOpen,
+  });
+
+  final List<SettingsSearchEntry> entries;
+  final String query;
+  final ValueChanged<SettingsSearchEntry> onOpen;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    if (entries.isEmpty) {
+      return Center(
+        child: Padding(
+          padding: const EdgeInsets.all(AppSpacing.lg),
+          child: Text(
+            l10n.settingsSearchNoMatches(query),
+            key: const ValueKey('settings-search-no-matches'),
+            textAlign: TextAlign.center,
+          ),
+        ),
+      );
+    }
+    return ListView.builder(
+      itemCount: entries.length,
+      itemBuilder: (context, i) {
+        final entry = entries[i];
+        return ListTile(
+          key: ValueKey('settings-search-result-${entry.id}'),
+          leading: entry.section.iconWidget(),
+          title: Text(entry.label(l10n)),
+          subtitle: Text(settingsSectionLabel(context, entry.section)),
+          onTap: () => onOpen(entry),
         );
       },
     );
@@ -335,19 +495,19 @@ class _SettingsScreenState extends State<SettingsScreen> {
 class _SettingsSidebar extends StatelessWidget {
   const _SettingsSidebar({required this.selected, required this.onSelect});
 
-  final _SettingsSection selected;
-  final ValueChanged<_SettingsSection> onSelect;
+  final SettingsSection selected;
+  final ValueChanged<SettingsSection> onSelect;
 
   @override
   Widget build(BuildContext context) {
     return ListView(
       padding: const EdgeInsets.symmetric(vertical: AppSpacing.xs),
       children: [
-        for (final s in _SettingsSection.values)
+        for (final s in SettingsSection.values)
           ListTile(
             key: ValueKey('settings-nav-${s.name}'),
             leading: s.iconWidget(selected: s == selected),
-            title: Text(_sectionLabel(context, s)),
+            title: Text(settingsSectionLabel(context, s)),
             selected: s == selected,
             onTap: () => onSelect(s),
           ),

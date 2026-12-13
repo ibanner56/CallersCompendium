@@ -1,6 +1,7 @@
 import '../model/figure.dart';
 import '../taxonomy/contra_taxonomy.dart';
 import '../taxonomy/mirror_figures.dart';
+import '../taxonomy/dance_formation_context.dart';
 import '../taxonomy/dance_vocabulary.dart'
     show displayDirectionPhrases, displayFacingPhrases, seriesDancerPhrases;
 import '../taxonomy/param_opposites.dart';
@@ -1170,11 +1171,14 @@ FigureMatch? readDisplayedStarburst(String text, {String name = 'starburst'}) {
 }
 
 /// A hey for three in the app's display wording (taxonomy v39), the dolphin
-/// hey's with a single dancer starting: "hey for three - start with WHO
-/// passing WHOM by SIDE shoulders", where WHO and WHOM are single dancers
-/// ("second role2", as [_singleDancer] reads one). No source's grammar reads
-/// this figure, so only free-text entry calls it (`parseFreeTextFigureEntry`),
-/// so a figure the app displays reads back, and no import's grammar changes.
+/// hey's with a single dancer starting: "hey for three[ WHERE] - start with
+/// WHO passing WHOM by SIDE shoulders", where WHO and WHOM are single dancers
+/// ("second role2", as [_singleDancer] reads one) and WHERE is a direction
+/// other than `across` (v41, [_displayDirectionPhrase]). No source writes this
+/// display wording, so only free-text entry calls it
+/// (`parseFreeTextFigureEntry`), so a figure the app displays reads back, and
+/// no import's grammar changes. (The Caller's Box's own hey for three
+/// wording is `tcbTwoHeysForThree`'s.)
 /// Every slot is required and only the whole line is read: a line that leaves
 /// one out is not this display, and stays as typed.
 ///
@@ -1186,6 +1190,7 @@ FigureMatch? readDisplayedHeyForThree(
 }) {
   final s = _Scan(text);
   if (name.isEmpty || !s.eatPhrase(name)) return null;
+  final where = _displayDirectionPhrase(s);
   if (!s.eat('-') || !s.eatPhrase('start with')) return null;
   final who = _singleDancer(s);
   if (who == null || !s.eat('passing')) return null;
@@ -1195,7 +1200,7 @@ FigureMatch? readDisplayedHeyForThree(
   if (shoulder == null || s.peek() != null) return null;
   return FigureMatch(
     'hey_for_three',
-    params: {'who': who, 'whom': whom, 'shoulder': shoulder},
+    params: {'who': who, 'whom': whom, 'shoulder': shoulder, 'where': ?where},
   );
 }
 
@@ -3417,6 +3422,8 @@ final List<MapEntry<String, String>> _subjectPhrases =
       // the app's own display, which free-text entry reads back here.
       MapEntry('threes', 'threes'),
       MapEntry('fours', 'fours'),
+      // v41 (#2907): the fifth couple.
+      MapEntry('fives', 'fives'),
       MapEntry('everyone', 'everyone'),
       MapEntry('1st shadows', 'shadows'),
       MapEntry('2nd shadows', 'secondShadows'),
@@ -3436,6 +3443,13 @@ Iterable<MapEntry<String, String>> _seriesSubjectEntries() =>
 String? _subject(_Scan s) {
   for (final entry in _subjectPhrases) {
     if (s.eatPhrase(entry.key)) return entry.value;
+  }
+  // A trail buddy (v41, #2907) names a set only where the line's formation,
+  // or the app's own wording, says which ([trailBuddyDancerSet]).
+  if (trailBuddyDancerSet() case final set?) {
+    for (final phrase in trailBuddyPhrases) {
+      if (s.eatPhrase(phrase)) return set;
+    }
   }
   return null;
 }

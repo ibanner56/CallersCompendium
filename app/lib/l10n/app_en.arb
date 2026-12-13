@@ -573,6 +573,24 @@
   "@settingsExperimentalPlaceholder": {
     "description": "Placeholder text explaining that the Experimental settings section will contain features still in development."
   },
+  "settingsSearchLabel": "Search settings",
+  "@settingsSearchLabel": {
+    "description": "Label of the Settings screen's search field, which finds a setting by name across every section. The label stays visible (and is the field's accessible name) after the user types."
+  },
+  "settingsSearchClear": "Clear search",
+  "@settingsSearchClear": {
+    "description": "Tooltip of the button that clears the Settings search field."
+  },
+  "settingsSearchNoMatches": "No settings match \"{query}\".",
+  "@settingsSearchNoMatches": {
+    "description": "Shown in Settings when no setting name matches the search text.",
+    "placeholders": {
+      "query": {
+        "type": "String",
+        "example": "motion"
+      }
+    }
+  },
   "glossaryTitle": "Glossary",
   "@glossaryTitle": {
     "description": "App bar title of the Glossary screen, a read-only reference of the app's built-in dance figures."
@@ -3243,6 +3261,34 @@
   "@themeEditorPairOutline": {
     "description": "Label of the live WCAG contrast badge for the \"Outline on surface\" color pair in the custom-theme editor."
   },
+  "settingsAppearanceNavigationHeader": "Navigation",
+  "@settingsAppearanceNavigationHeader": {
+    "description": "Section header for navigation-layout options in Appearance settings."
+  },
+  "settingsAppearanceHorizontalNavTitle": "Horizontal navigation bar",
+  "@settingsAppearanceHorizontalNavTitle": {
+    "description": "Toggle title: move the main navigation from the left rail to a bar across the top."
+  },
+  "settingsAppearanceHorizontalNavSubtitle": "Place the main sections in a bar across the top of the window instead of down the left. Only desktop windows wide enough for the side rail are affected.",
+  "@settingsAppearanceHorizontalNavSubtitle": {
+    "description": "Explanation for the horizontal-navigation toggle, noting it applies to wide desktop windows only."
+  },
+  "settingsAppearanceTopNavSizeTitle": "Navigation bar size",
+  "@settingsAppearanceTopNavSizeTitle": {
+    "description": "Title of the setting that picks how large the horizontal navigation bar draws its tabs. Shown under the Horizontal navigation bar toggle, and disabled while that toggle is off."
+  },
+  "settingsAppearanceTopNavSizeCompact": "Compact",
+  "@settingsAppearanceTopNavSizeCompact": {
+    "description": "Navigation bar size option: small icons beside their labels, the densest bar. Keep short; it shares a row with two other options."
+  },
+  "settingsAppearanceTopNavSizeMedium": "Medium",
+  "@settingsAppearanceTopNavSizeMedium": {
+    "description": "Navigation bar size option: full-size icons beside their labels. Keep short; it shares a row with two other options."
+  },
+  "settingsAppearanceTopNavSizeFull": "Full size",
+  "@settingsAppearanceTopNavSizeFull": {
+    "description": "Navigation bar size option, the default: full-size icons with their labels underneath, the same scale as the side navigation rail. Keep short; it shares a row with two other options."
+  },
   "settingsAppearanceEasterEggsHeader": "Easter eggs",
   "@settingsAppearanceEasterEggsHeader": {
     "description": "Section header for playful optional visual features in Appearance settings."
@@ -3519,9 +3565,9 @@
   "@settingsDefaultsShareFieldsSources": {
     "description": "Label for the published-sources share-field toggle (OUT-6). Defaults off, like Tunes: no export carried source citations before this option existed."
   },
-  "settingsDefaultsShareFieldsMusic": "Meter, key and Barnes",
+  "settingsDefaultsShareFieldsMusic": "Meter, key, tempo and Barnes",
   "@settingsDefaultsShareFieldsMusic": {
-    "description": "Label for the share-field toggle that prints a dance's tune details: its meter and key (time signature and musical key of the tune) and its Barnes reference (where the tune is printed in the Barnes books of English dance tunes). On by default. 'Barnes' is a name and stays as is."
+    "description": "Label for the share-field toggle that prints a dance's tune details: its meter and key (time signature and musical key of the tune), an English dance's tempo (beats per minute) and its Barnes reference (where the tune is printed in the Barnes books of English dance tunes). On by default. 'Barnes' is a name and stays as is."
   },
   "settingsDefaultsCollectionFiltersHeader": "Collection filters",
   "@settingsDefaultsCollectionFiltersHeader": {
@@ -4436,6 +4482,34 @@
         "type": "num"
       }
     }
+  },
+  "settingsFigureCountFormatHeader": "Figure counts",
+  "@settingsFigureCountFormatHeader": {
+    "description": "Heading in Settings › Collection over the choice of how a figure's count is written, one row per dance form (#2231). Also names the setting in a sync conflict, with the dance form."
+  },
+  "settingsFigureCountFormatDescription": "How each figure's count is written before it in the dance view, the figure editor and Perform mode. Screen readers, exports and printouts still give the count in words.",
+  "@settingsFigureCountFormatDescription": {
+    "description": "Explanation under the Figure counts heading in Settings › Collection."
+  },
+  "settingsFigureCountFormatBeats": "Beats: 8 beats",
+  "@settingsFigureCountFormatBeats": {
+    "description": "A Figure counts option: the count in beats, as in \"8 beats\". The example is literal; translate it as danceFigureBeats would show 8."
+  },
+  "settingsFigureCountFormatNumber": "Number: 8",
+  "@settingsFigureCountFormatNumber": {
+    "description": "A Figure counts option: the count in beats as a bare number, as in \"8\"."
+  },
+  "settingsFigureCountFormatParenthesized": "In brackets: (8)",
+  "@settingsFigureCountFormatParenthesized": {
+    "description": "A Figure counts option: the count in beats in brackets, as in \"(8)\". Use the brackets of danceFigureCountParenthesized."
+  },
+  "settingsFigureCountFormatBars": "Bars: 4 bars",
+  "@settingsFigureCountFormatBars": {
+    "description": "A Figure counts option for English (ECD) dances: the count in bars, as in \"4 bars\". The example is literal; translate it as danceFigureBars would show 4."
+  },
+  "settingsFigureCountFormatBarRange": "Bar numbers: 5–8",
+  "@settingsFigureCountFormatBarRange": {
+    "description": "A Figure counts option for English (ECD) dances: the bars a figure spans within its phrase, as in \"5–8\". Use the range of danceFigureBarRange."
   },
   "settingsGeneralCapitalizeFiguresTitle": "Capitalize figures",
   "@settingsGeneralCapitalizeFiguresTitle": {
@@ -5458,6 +5532,50 @@
   "@danceEditorBarnesReferenceHint": {
     "description": "Hint in the dance editor's Barnes field: examples of a Barnes book reference. 'BIII p. 92' is book III, page 92; 'NiB' means Not in Barnes. Keep both examples untranslated."
   },
+  "danceEditorTempoLabel": "Tempo",
+  "@danceEditorTempoLabel": {
+    "description": "Label of the dance editor field for an English country dance's tempo, as a whole number of beats per minute."
+  },
+  "danceEditorTempoSuffix": "BPM",
+  "@danceEditorTempoSuffix": {
+    "description": "Unit shown after the number in the dance editor's Tempo field: beats per minute, abbreviated. Use the abbreviation the metronome's readout uses."
+  },
+  "danceEditorTempoOutOfRange": "Enter a tempo from {min} to {max} beats per minute, or leave it empty",
+  "@danceEditorTempoOutOfRange": {
+    "description": "Error under the dance editor's Tempo field when the number typed is below {min} or above {max} beats per minute. An empty field is allowed and means the tempo is not stated.",
+    "placeholders": {
+      "min": {
+        "type": "int",
+        "example": "30"
+      },
+      "max": {
+        "type": "int",
+        "example": "300"
+      }
+    }
+  },
+  "danceEditorBeatsPerBarLabel": "Counted in",
+  "@danceEditorBeatsPerBarLabel": {
+    "description": "Label of the dance editor field, beside Meter, for how many beats (steps) a bar of an English country dance is counted in, when its source says so: a dance written in 4/4 is often counted in 2. Empty means the bars are counted by the meter. Read with the unit after the number (danceEditorBeatsPerBarSuffix): 'Counted in 2 beats a bar'."
+  },
+  "danceEditorBeatsPerBarSuffix": "beats a bar",
+  "@danceEditorBeatsPerBarSuffix": {
+    "description": "Unit shown after the number in the dance editor's Counted in field (danceEditorBeatsPerBarLabel): how many beats each bar of the dance is counted in."
+  },
+  "danceEditorBeatsPerBarOutOfRange": "Enter a number of beats from {min} to {max}, or leave it empty to count by the meter",
+  "@danceEditorBeatsPerBarOutOfRange": {
+    "description": "Error under the dance editor's Counted in field (danceEditorBeatsPerBarLabel) when the number typed is below {min} or above {max} beats a bar. An empty field is allowed and means the bars are counted by the dance's meter.",
+    "placeholders": {
+      "min": {
+        "type": "int",
+        "example": "1"
+      },
+      "max": {
+        "type": "int",
+        "example": "12"
+      }
+    }
+  },
   "danceAlsoKnownAs": "Also known as {titles}",
   "@danceAlsoKnownAs": {
     "description": "Line under a dance's title on the dance detail screen, listing the other names the dance is known by.",
@@ -5541,6 +5659,26 @@
       "reference": {
         "type": "String",
         "example": "BIII p. 92"
+      }
+    }
+  },
+  "danceTempoValue": "Tempo: {bpm} BPM",
+  "@danceTempoValue": {
+    "description": "On the dance detail screen, the Perform card and exported dance cards: an English country dance's tempo in beats per minute, labelled. Shown after the meter and key, separated by a middle dot. Use the abbreviation the metronome's readout uses for BPM.",
+    "placeholders": {
+      "bpm": {
+        "type": "int",
+        "example": "112"
+      }
+    }
+  },
+  "danceCountedInValue": "Counted in {beats}",
+  "@danceCountedInValue": {
+    "description": "On the dance detail screen, the Perform card and exported dance cards: how many beats (steps) a bar of an English country dance is counted in, where its source states a number its meter does not, such as a dance in 4/4 counted in 2. Shown after the meter, separated by a middle dot: 'Meter: 4/4 · Counted in 2'.",
+    "placeholders": {
+      "beats": {
+        "type": "int",
+        "example": "2"
       }
     }
   },
@@ -6300,6 +6438,10 @@
   "@collectionFacetMusicalKey": {
     "description": "Filter section heading for the musical key facet: the key a dance's tune is in, such as D minor."
   },
+  "collectionFacetTempo": "Tempo",
+  "@collectionFacetTempo": {
+    "description": "Filter section heading for the tempo facet: an English country dance's tempo in beats per minute, filtered by a range (From and To)."
+  },
   "collectionFacetSource": "Source",
   "@collectionFacetSource": {
     "description": "Filter section heading for the cited-source facet."
@@ -6791,7 +6933,7 @@
   },
   "danceFigureBeats": "{beats, plural, =1{1 beat} other{{beats} beats}}",
   "@danceFigureBeats": {
-    "description": "Beat count shown at the end of a figure row and in its accessible label.",
+    "description": "A figure's count in beats: shown before the figure's words where Settings › Collection › Figure counts says so, and in its accessible label, exports and messages.",
     "placeholders": {
       "beats": {
         "type": "int",
@@ -6861,6 +7003,54 @@
       },
       "wholeBars": {
         "type": "int"
+      }
+    }
+  },
+  "danceFigureCountParenthesized": "({beats})",
+  "@danceFigureCountParenthesized": {
+    "description": "A figure's count in beats written in brackets before the figure, such as \"(8)\" (Settings › Collection › Figure counts, #2231). Use the locale's brackets. Screen readers hear danceFigureBeats instead.",
+    "placeholders": {
+      "beats": {
+        "type": "int",
+        "example": "8"
+      }
+    }
+  },
+  "danceFigureBarRange": "{first}–{last}",
+  "@danceFigureBarRange": {
+    "description": "The bars an English country dance's figure spans, written before the figure, such as \"5–8\": numbered from 1 within the phrase the figure starts in (Settings › Collection › Figure counts, #2231). Use the locale's range dash.",
+    "placeholders": {
+      "first": {
+        "type": "int",
+        "example": "5"
+      },
+      "last": {
+        "type": "int",
+        "example": "8"
+      }
+    }
+  },
+  "danceFigureBarRangeSemantic": "bars {first} to {last}",
+  "@danceFigureBarRangeSemantic": {
+    "description": "What a screen reader hears for danceFigureBarRange: the bars a figure spans, such as \"bars 5 to 8\".",
+    "placeholders": {
+      "first": {
+        "type": "int",
+        "example": "5"
+      },
+      "last": {
+        "type": "int",
+        "example": "8"
+      }
+    }
+  },
+  "danceFigureBarSemantic": "bar {bar}",
+  "@danceFigureBarSemantic": {
+    "description": "What a screen reader hears for a figure that spans one bar when figures are shown by their bars (Settings › Collection › Figure counts), such as \"bar 3\". On screen it is the bar number alone.",
+    "placeholders": {
+      "bar": {
+        "type": "int",
+        "example": "3"
       }
     }
   },
@@ -11710,9 +11900,9 @@
       }
     }
   },
-  "importReviewReimportRemovesWarning": "{count, plural, =1{1 of them becomes another dance form and loses its Barnes reference or Starts improper mark, as its row says.} other{{count} of them become another dance form and lose their Barnes reference or Starts improper mark, as their rows say.}}",
+  "importReviewReimportRemovesWarning": "{count, plural, =1{1 of them becomes another dance form and loses its Barnes reference, Starts improper mark, tempo or beats a bar, as its row says.} other{{count} of them become another dance form and lose their Barnes reference, Starts improper mark, tempo or beats a bar, as their rows say.}}",
   "@importReviewReimportRemovesWarning": {
-    "description": "Last sentence of the re-import warning above Import: how many of the dances being re-imported are English dances that the incoming figures make another form (such as contra), which removes their Barnes reference (where the tune is printed in the Barnes books; 'Barnes' is a name and stays as is) or their Starts improper mark (danceEditorImproperLabel). Each such row names which of the two it loses (danceReimportFormChangeNotice).",
+    "description": "Last sentence of the re-import warning above Import: how many of the dances being re-imported are English dances that the incoming figures make another form (such as contra), which removes their Barnes reference (where the tune is printed in the Barnes books; 'Barnes' is a name and stays as is) or their Starts improper mark (danceEditorImproperLabel), or their tempo (beats per minute), or the beats a bar they are counted in (danceEditorBeatsPerBarLabel), which only an English dance has. Each such row names which of them it loses (danceReimportFormChangeNotice, danceReimportFormChangeTempoNotice, danceReimportFormChangeBeatsPerBarNotice).",
     "placeholders": {
       "count": {
         "type": "int"
@@ -16117,6 +16307,14 @@
       }
     }
   },
+  "danceReimportFormChangeTempoNotice": "Its tempo will be removed.",
+  "@danceReimportFormChangeTempoNotice": {
+    "description": "Sentence added after danceReimportFormChangeNotice when the re-import changes an English dance to another form and so removes its tempo (beats per minute), which only an English dance has. Shown on the line after that notice, as a sentence of its own."
+  },
+  "danceReimportFormChangeBeatsPerBarNotice": "The beats a bar it is counted in will be removed.",
+  "@danceReimportFormChangeBeatsPerBarNotice": {
+    "description": "Sentence added after danceReimportFormChangeNotice when the re-import changes an English dance to another form and so removes how many beats a bar the dance is counted in (danceEditorBeatsPerBarLabel), which only an English dance has. Shown on a line of its own after that notice."
+  },
   "publishedCollectionsTitle": "Published collections",
   "@publishedCollectionsTitle": {
     "description": "Title for the signed published-collection catalog."
@@ -19245,6 +19443,14 @@
   "csvColumnBarnes": "Barnes reference",
   "@csvColumnBarnes": {
     "description": "Column heading in an exported dances CSV spreadsheet: where an English country dance appears in the Barnes books."
+  },
+  "csvColumnTempo": "Tempo",
+  "@csvColumnTempo": {
+    "description": "Column heading in an exported dances CSV spreadsheet: an English country dance's tempo, as a whole number of beats per minute."
+  },
+  "csvColumnBeatsPerBar": "Beats per bar",
+  "@csvColumnBeatsPerBar": {
+    "description": "Column heading in an exported dances CSV spreadsheet: how many beats a bar of an English country dance is counted in, where its source states one, as a whole number."
   },
   "programsExportCsv": "Export programs as CSV",
   "@programsExportCsv": {

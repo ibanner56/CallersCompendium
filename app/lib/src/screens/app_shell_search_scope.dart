@@ -5,8 +5,9 @@ import 'package:material_ui/material_ui.dart';
 ///
 /// It is provided **only in the narrow (phone) layout**, below the width at
 /// which the navigation rail appears. In the wide layout search lives in the
-/// rail, so no scope is inserted and [of] returns `null`, and the Programs list
-/// omits its app-bar search rather than duplicate the rail's.
+/// rail, or in the horizontal top bar when a desktop has that on, so no scope
+/// is inserted and [of] returns `null`, and the Programs list omits its
+/// app-bar search rather than duplicate the shell's.
 ///
 /// The Collection takes nothing from this scope: its own search field is its
 /// search on every width.
@@ -25,7 +26,8 @@ class AppShellSearchScope extends InheritedWidget {
   final Future<void> Function() searchPrograms;
 
   /// Returns the nearest scope, or `null` when search is not surfaced in the
-  /// app bar (i.e. the wide layout, where the rail owns search).
+  /// app bar (i.e. the wide layout, where the rail or the top bar owns
+  /// search).
   static AppShellSearchScope? of(BuildContext context) =>
       context.dependOnInheritedWidgetOfExactType<AppShellSearchScope>();
 

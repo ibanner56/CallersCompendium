@@ -1,8 +1,9 @@
 /// Bar counts in English Country Dance lines (ADR-006 W6): ECD notation
 /// counts a figure in bars of the tune (`1-4 partners set and turn single`),
 /// not in beats. A leading bar range is the line's count, turned into beats by
-/// the dance's meter (Hudson, 19 November 2026: "the meter is the rule"), or,
-/// where its phrases differ in beats per bar, by the phrase each bar falls in.
+/// the beats per bar the dance states (`Dance.beatsPerBar`, #2970), else by its
+/// meter, else by its phrase structure ([ecdMeterForBars]), or, where its
+/// phrases differ in beats per bar, by the phrase each bar falls in.
 library;
 
 import 'package:meta/meta.dart';
@@ -44,18 +45,28 @@ int? _beatsPerBar(String topText, String bottomText) {
 /// beats a bar, so the editor offers no more (#2303).
 const int ecdMaxBeatsPerBar = 12;
 
-/// The meter an English dance's bars are counted by: [meter] when it states
-/// one ([ecdBeatsPerBar]), else the beats per bar of [structure] when its parts
+/// The meter an English dance's bars are counted by: one naming the
+/// [beatsPerBar] the dance states (`Dance.beatsPerBar`, #2970: a 4/4 dance
+/// counted in 2 is read as `2/4`), else [meter] when it states one
+/// ([ecdBeatsPerBar]), else the beats per bar of [structure] when its parts
 /// all agree (a `4*8*3` tune is read as `3/4`), else [meter] as it is.
 ///
-/// The meter is the rule (Hudson, 19 November 2026) for a structure whose
-/// parts agree; the phrase structure is the fallback, so the editor's bar
-/// timing and a typed or re-checked bar range count a bar the same way. A
-/// structure whose parts differ in beats per bar is counted by
-/// [BarTiming.byPhrase] (#2303) where a caller gives [ecdBarCount] that
+/// The same order as `danceBeatsPerBar` for a structure whose parts agree, so
+/// the editor's bar timing and a typed or re-checked bar range count a bar
+/// the same way. A structure whose parts differ in beats per bar is counted
+/// by [BarTiming.byPhrase] (#2303) where a caller gives [ecdBarCount] that
 /// `timing`; this function is then not asked, and still returns a stated
 /// meter for it.
-String ecdMeterForBars(String? meter, PhraseStructure structure) {
+String ecdMeterForBars(
+  String? meter,
+  PhraseStructure structure, {
+  int? beatsPerBar,
+}) {
+  if (beatsPerBar != null &&
+      beatsPerBar >= 1 &&
+      beatsPerBar <= ecdMaxBeatsPerBar) {
+    return _meterNaming(beatsPerBar);
+  }
   if (ecdBeatsPerBar(meter).stated) return meter!;
   final perBar = {for (final c in structure.components) c.beatsPerBar};
   // A bar of more than [ecdMaxBeatsPerBar] has no meter to name it; the
@@ -63,11 +74,14 @@ String ecdMeterForBars(String? meter, PhraseStructure structure) {
   if (perBar.length != 1 || perBar.single > ecdMaxBeatsPerBar) {
     return meter ?? '';
   }
-  final beats = perBar.single;
-  // Over a half note, 6, 9 and 12 stay simple: `6/4` would count 2 dotted
-  // beats, where the structure says 6.
-  return beats > 3 && beats % 3 == 0 ? '$beats/2' : '$beats/4';
+  return _meterNaming(perBar.single);
 }
+
+/// A meter whose bar [ecdBeatsPerBar] reads as [beats] beats.
+String _meterNaming(int beats) =>
+    // Over a half note, 6, 9 and 12 stay simple: `6/4` would count 2 dotted
+    // beats, where [beats] says 6.
+    beats > 3 && beats % 3 == 0 ? '$beats/2' : '$beats/4';
 
 /// The first `top/bottom` in a meter text (`3/2`, `Meter: 6/8`).
 final RegExp _meter = RegExp(r'(?<![\d/])(\d{1,2})\s*/\s*(\d{1,2})(?![\d/])');
@@ -177,7 +191,10 @@ final RegExp _barRange = RegExp(
 /// bracketed (`(8)`, `[8]`, a compound `(4,4)` or `(4+4)`) or with `beats`
 /// (`8 beats`). The bars are the
 /// count, so such a line is kept whole as text, its words unchanged, with the
-/// bars' count (Hudson: "the meter is the rule").
+/// bars' count: a bar range outranks the beats a line states beside it
+/// (Hudson, the maintainer, in the 19 November 2026 ruling "the meter is the
+/// rule"; #2970 changed only what a bar holds, putting a stated beats per
+/// bar ahead of the meter, and a line's bars still outrank its beats).
 bool ecdRestStatesBeats(String rest) => _statedBeats.hasMatch(rest);
 
 final RegExp _statedBeats = RegExp(

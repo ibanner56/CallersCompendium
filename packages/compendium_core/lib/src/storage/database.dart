@@ -685,7 +685,7 @@ Future<void> clearNormalisationSkipAt(
 /// schemaVersion] getter) so the app-layer migration preflight can compare a
 /// file's persisted `user_version` against the running schema *without* opening
 /// the database. Keep this and the migration `onUpgrade` steps in lockstep.
-const int kCompendiumSchemaVersion = 42;
+const int kCompendiumSchemaVersion = 43;
 
 /// The oldest on-disk schema version this build can still upgrade.
 ///
@@ -1000,6 +1000,29 @@ class CompendiumDatabase extends _$CompendiumDatabase {
     }
   }
 
+  /// The v43 additions: `dances.tempo` (#2969), a dance's tempo in beats per
+  /// minute, and `dances.beats_per_bar` (#2970, joined while v43 was
+  /// unreleased), the beats a bar is counted in as its source states it. Both
+  /// nullable, so every existing dance states none, which is what it held
+  /// before. No data is rewritten and no derived index reads them, so no
+  /// rebuild is needed. The live-schema check keeps each column's step
+  /// idempotent. A database a build from `main` took to v43 with only `tempo`
+  /// is not one this step meets (`from` is 43 there); as CONTRIBUTING.md's
+  /// "Adding to an unreleased version" sets as the default, such a file is
+  /// recreated rather than repaired on open.
+  Future<void> _ensureV43Schema(Migrator m) async {
+    final columns = await customSelect(
+      "SELECT name FROM pragma_table_info('${dances.actualTableName}')",
+    ).get();
+    final present = {for (final row in columns) row.read<String>('name')};
+    if (!present.contains(dances.tempo.name)) {
+      await m.addColumn(dances, dances.tempo);
+    }
+    if (!present.contains(dances.beatsPerBar.name)) {
+      await m.addColumn(dances, dances.beatsPerBar);
+    }
+  }
+
   @override
   int get schemaVersion => kCompendiumSchemaVersion;
 
@@ -1114,6 +1137,7 @@ class CompendiumDatabase extends _$CompendiumDatabase {
           await _ensureV42EventRules(m);
           await _ensureV42CalendarFeedDigest(m);
         }
+        if (from < 43) await _ensureV43Schema(m);
 
         // Last statement in the transaction: see the comment above its
         // opening for why this closes the remaining crash window. `to` is

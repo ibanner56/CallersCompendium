@@ -279,6 +279,10 @@ the **Filters** panel. It lets you narrow by:
   or *D minor*. A chip finds the dances whose whole meter or key is that
   value, ignoring capitals and accents, so *6/8* does not find *6/8 and 9/8*.
   Each appears once at least one dance has a meter or a key.
+- **Tempo** — English dances whose tempo is in a range of beats per minute:
+  type the slowest in **From** and the fastest in **To**, or only one of
+  them for "at least" or "at most". A dance with no tempo is not found. It
+  appears once at least one dance has a tempo.
 - **Tags** — including **Untagged**, for dances that have no tags yet
 - **Source** — the book or collection a dance was published in
 - your own [custom fields](./glossary.md#custom-field) — the choice, yes/no,
@@ -549,12 +553,17 @@ The detail view brings together:
 - **A header** — title, authors with the year the dance was composed (such as
   *Pat Shaw (1951)*), who interpreted it and when on a line of its own (such as
   *Interpreted by Cecil Sharp (1916)*), formation and progression (and
-  **Mixer**, if the dance is one), the tune's **Meter** and **Key** on one line when either is
-  filled in (such as *Meter: 6/8 · Key: G minor*), plus a status banner if the
+  **Mixer**, if the dance is one), the tune's **Meter** and **Key**, and an
+  English dance's **Tempo**, on one line when any is filled in (such as
+  *Meter: 6/8 · Key: G minor · Tempo: 112 BPM*), with the beats an English
+  dance is **Counted in** after the meter where the two differ (*Meter: 4/4 ·
+  Counted in 2*), plus a status banner if the
   dance is flagged (for example, deprecated or broken), a line saying where an imported dance came from, and
   its **Hook**, the one line on why you would call it.
-- **The figures**, laid out by section (A1, A2, B1, B2), each with a beats column
-  and a marker showing where the [progression](./glossary.md#progression) happens.
+- **The figures**, laid out by section (A1, A2, B1, B2), each with its count
+  just before its words and a marker showing where the
+  [progression](./glossary.md#progression) happens. You choose how the count is
+  written in [Settings ▸ Collection ▸ Figure counts](./settings.md#figure-counts).
 - **Tags** — select one to add it to the Collection's **Tags** filter; see
   [Filter by tags](#filter-by-tags).
 - **Barnes books** — for an English dance, where the tune is printed in the
@@ -885,7 +894,8 @@ this search over it.
 ## Jump straight to a dance or program
 
 Anywhere in the app except Perform mode, the **Search** button in the
-navigation rail, or the keyboard shortcut **Ctrl-K** (**Cmd-K** on macOS), opens
+navigation rail (or at the right end of the bar across the top, if you turned
+that on), or the keyboard shortcut **Ctrl-K** (**Cmd-K** on macOS), opens
 a single search box over whatever you are doing. Type, and matching **Dances**
 and **Programs** are listed in groups; choose one and you go straight there.
 

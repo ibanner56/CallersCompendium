@@ -124,11 +124,14 @@ void main() {
       expect(f.note, 'Jersey twirl; modified');
     });
 
-    test('a twirl with a bracketed group stays custom', () {
-      expect(
-        _parse('[Center four] Opposite neighbor Jersey twirl').isCustom,
-        isTrue,
-      );
+    test('a twirl with a bracketed group keeps the group as a note', () {
+      // Until v41 this line stayed custom, for its opposite neighbor (#2907);
+      // the bracketed group was never the reason, as `[Center four] Partner`
+      // shows.
+      final f = _parse('[Center four] Opposite neighbor Jersey twirl');
+      expect(f.move, 'california_twirl');
+      expect(f.params['who'], 'oppositeNeighbors');
+      expect(f.note, 'Jersey twirl; Center four');
     });
   });
 }

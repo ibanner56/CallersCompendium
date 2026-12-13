@@ -436,6 +436,17 @@ class AppLocalizationsJa extends AppLocalizations {
   String get settingsExperimentalPlaceholder => '開発中の新機能がここに表示される場合があります。';
 
   @override
+  String get settingsSearchLabel => '設定を検索';
+
+  @override
+  String get settingsSearchClear => '検索をクリア';
+
+  @override
+  String settingsSearchNoMatches(String query) {
+    return '「$query」に一致する設定はありません。';
+  }
+
+  @override
   String get glossaryTitle => '用語集';
 
   @override
@@ -2472,6 +2483,28 @@ class AppLocalizationsJa extends AppLocalizations {
   String get themeEditorPairOutline => 'サーフェス上のアウトライン';
 
   @override
+  String get settingsAppearanceNavigationHeader => 'ナビゲーション';
+
+  @override
+  String get settingsAppearanceHorizontalNavTitle => '横方向のナビゲーションバー';
+
+  @override
+  String get settingsAppearanceHorizontalNavSubtitle =>
+      '主要なセクションを左側ではなくウィンドウ上部のバーに配置します。サイドバーを表示できる幅広のデスクトップウィンドウにのみ適用されます。';
+
+  @override
+  String get settingsAppearanceTopNavSizeTitle => 'ナビゲーションバーのサイズ';
+
+  @override
+  String get settingsAppearanceTopNavSizeCompact => 'コンパクト';
+
+  @override
+  String get settingsAppearanceTopNavSizeMedium => '中';
+
+  @override
+  String get settingsAppearanceTopNavSizeFull => 'フルサイズ';
+
+  @override
   String get settingsAppearanceEasterEggsHeader => 'イースターエッグ';
 
   @override
@@ -2685,7 +2718,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get settingsDefaultsShareFieldsSources => 'ソース';
 
   @override
-  String get settingsDefaultsShareFieldsMusic => '拍子・調・Barnes';
+  String get settingsDefaultsShareFieldsMusic => '拍子・調・テンポ・Barnes';
 
   @override
   String get settingsDefaultsCollectionFiltersHeader => 'コレクションのフィルター';
@@ -3353,6 +3386,28 @@ class AppLocalizationsJa extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get settingsFigureCountFormatHeader => 'フィギュアの長さ';
+
+  @override
+  String get settingsFigureCountFormatDescription =>
+      'ダンス表示、フィギュアエディター、Perform モードで、各フィギュアの前に長さをどう書くかを選びます。スクリーンリーダー、エクスポート、印刷では引き続き言葉で長さを伝えます。';
+
+  @override
+  String get settingsFigureCountFormatBeats => '拍：8拍';
+
+  @override
+  String get settingsFigureCountFormatNumber => '数字：8';
+
+  @override
+  String get settingsFigureCountFormatParenthesized => '括弧付き：(8)';
+
+  @override
+  String get settingsFigureCountFormatBars => '小節：4小節';
+
+  @override
+  String get settingsFigureCountFormatBarRange => '小節番号：5–8';
 
   @override
   String get settingsGeneralCapitalizeFiguresTitle => 'フィギュアを大文字で始める';
@@ -4120,6 +4175,28 @@ class AppLocalizationsJa extends AppLocalizations {
   String get danceEditorBarnesReferenceHint => '例: BIII p. 92、NiB';
 
   @override
+  String get danceEditorTempoLabel => 'テンポ';
+
+  @override
+  String get danceEditorTempoSuffix => 'BPM';
+
+  @override
+  String danceEditorTempoOutOfRange(int min, int max) {
+    return 'テンポは毎分$min〜$max拍で入力するか、空欄のままにしてください';
+  }
+
+  @override
+  String get danceEditorBeatsPerBarLabel => '数え方';
+
+  @override
+  String get danceEditorBeatsPerBarSuffix => '拍／小節';
+
+  @override
+  String danceEditorBeatsPerBarOutOfRange(int min, int max) {
+    return '拍数は$min〜$maxで入力するか、拍子で数える場合は空欄のままにしてください';
+  }
+
+  @override
   String danceAlsoKnownAs(String titles) {
     return '別名: $titles';
   }
@@ -4158,6 +4235,16 @@ class AppLocalizationsJa extends AppLocalizations {
   @override
   String danceBarnesValue(String reference) {
     return 'Barnes：$reference';
+  }
+
+  @override
+  String danceTempoValue(int bpm) {
+    return 'テンポ：$bpm BPM';
+  }
+
+  @override
+  String danceCountedInValue(int beats) {
+    return '1小節$beats拍で数える';
   }
 
   @override
@@ -4721,6 +4808,9 @@ class AppLocalizationsJa extends AppLocalizations {
   String get collectionFacetMusicalKey => '調';
 
   @override
+  String get collectionFacetTempo => 'テンポ';
+
+  @override
   String get collectionFacetSource => 'ソース';
 
   @override
@@ -5093,6 +5183,26 @@ class AppLocalizationsJa extends AppLocalizations {
       other: '$bars小節',
     );
     return '$_temp0';
+  }
+
+  @override
+  String danceFigureCountParenthesized(int beats) {
+    return '($beats)';
+  }
+
+  @override
+  String danceFigureBarRange(int first, int last) {
+    return '$first–$last';
+  }
+
+  @override
+  String danceFigureBarRangeSemantic(int first, int last) {
+    return '$first小節目から$last小節目';
+  }
+
+  @override
+  String danceFigureBarSemantic(int bar) {
+    return '$bar小節目';
   }
 
   @override
@@ -8590,7 +8700,7 @@ class AppLocalizationsJa extends AppLocalizations {
       count,
       locale: localeName,
       other:
-          'そのうち$count件はダンスの形式が変わり、Barnes 掲載箇所または「インプロパーで始まる」の印が削除されます（各行に表示）。',
+          'そのうち$count件はダンスの形式が変わり、Barnes 掲載箇所、「インプロパーで始まる」の印、テンポ、または1小節の拍数が削除されます（各行に表示）。',
     );
     return '$_temp0';
   }
@@ -11746,6 +11856,12 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
+  String get danceReimportFormChangeTempoNotice => 'テンポは削除されます。';
+
+  @override
+  String get danceReimportFormChangeBeatsPerBarNotice => '数え方（1小節の拍数）は削除されます。';
+
+  @override
   String get publishedCollectionsTitle => '公開コレクション';
 
   @override
@@ -13759,6 +13875,12 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get csvColumnBarnes => 'Barnes 掲載箇所';
+
+  @override
+  String get csvColumnTempo => 'テンポ';
+
+  @override
+  String get csvColumnBeatsPerBar => '1小節の拍数';
 
   @override
   String get programsExportCsv => 'プログラムをCSVでエクスポート';

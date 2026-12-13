@@ -35,7 +35,10 @@ abstract final class ParamOpposites {
   ///
   /// A shoulder is total for the values contra stores; ECD's `cloverleaf`
   /// turn single (ADR-006 §9.3) is a shoulder value with no opposite, so
-  /// [of] gives it none. Callers only ask whether a kind has any.
+  /// [of] gives it none. Callers only ask whether a kind has any. A turn
+  /// single toward the partner is opposed by one away (ECD v2, #2829):
+  /// each dancer turning by the other side turns the other way relative to
+  /// the partner.
   static OppositeCoverage coverage(ParamKind kind) => switch (kind) {
     ParamKind.handedness ||
     ParamKind.shoulder ||
@@ -122,6 +125,10 @@ abstract final class ParamOpposites {
     'nextNeighbors',
     'thirdNeighbors',
     'fourthNeighbors',
+    // v41 (#2907): the fifth neighbors, and the opposite neighbors, who are
+    // the neighbors a four-face-four begins facing.
+    'fifthNeighbors',
+    'oppositeNeighbors',
   };
 
   // A mirror (v41, #2829) is its own opposite: swapping each pair's hand,
@@ -130,6 +137,8 @@ abstract final class ParamOpposites {
     'right': 'left',
     'left': 'right',
     mirrorSide: mirrorSide,
+    ecdTowardPartner: ecdAwayFromPartner,
+    ecdAwayFromPartner: ecdTowardPartner,
   };
 
   static const Map<String, String> _spins = {

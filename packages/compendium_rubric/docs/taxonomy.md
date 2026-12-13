@@ -3338,9 +3338,10 @@ To be defined later with worked examples.
 - **params** (meets CallersCompendium baseline `{axis, balance, center, centerHand, sides,
   beats}`):
   - `axis` — direction, default `across`. Legacy `dir` values are accepted during migration;
-    `rightDiagonal` / `leftDiagonal` raise
-    `unsupportedParam`: they build the wave across hands-four boundaries and have no worked
-    example on record.
+    every other value raises `unsupportedParam`. `rightDiagonal` / `leftDiagonal` build the
+    wave across hands-four boundaries and have no worked example on record; `along` would be
+    a long wave (`form_long_waves`), not a short one; `in`, `out`, `up` and `down` name a
+    direction of travel, not an axis.
   - `balance` — flag, default `false`. **No end-state effect** (styling), as `petronella`'s.
   - `center` — dancer set, default `role2s`. Who the source says ends in the two centre cells.
   - `centerHand` — handedness, default `left` (the CallersCompendium baseline's stated value).

@@ -1,4 +1,5 @@
 import '../model/enums.dart';
+import 'mirror_figures.dart';
 import 'move_def.dart';
 import 'param_types.dart';
 import 'taxonomy.dart';
@@ -11,9 +12,14 @@ import 'taxonomy.dart';
 /// `crosses` and `casts` (#2863), the destinations of #2860 (§6.4), a
 /// balance's formation (#2809), a Mad Robin's `double` (#2862), a container's
 /// destination (#2875), the head couples and the head and side dancers by
-/// role as selectors (#2864), a set's [ecdSetBothSidesParam] (#2850), and
+/// role as selectors (#2864), a set's [ecdSetBothSidesParam] (#2850),
 /// end facing built from selectors, with a `custom` fallback and a `face`
-/// step of its own (#2861).
+/// step of its own (#2861), mirror figures (#2829): a `mirror` shoulder on
+/// shoulder round, siding and back to back, a `mirror` hand on hand and arm
+/// turns, and a turn single toward or away from the partner, three
+/// movements contra already had, each twinned with contra's: turn as a
+/// couple (#2964), California twirl (#2965) and courtesy turn (#2966), and a
+/// shoulder round that names its shoulder once (#2945).
 const int ecdTaxonomyVersion = 2;
 
 /// `ecd_set.bothSides` (ECD taxonomy v2, #2850): whether a set goes to its
@@ -163,6 +169,28 @@ const _shoulder = ParamSpec(
   ParamKind.shoulder,
   defaultValue: _u,
   choices: ['right', 'left', _u],
+);
+
+/// The shoulder of ECD `shoulder_round`, `siding` and `back_to_back` (ECD
+/// taxonomy v2): a side, or [mirrorSide], the same token contra's shoulder
+/// round takes. The maintainer ruled the shoulder round's shape on 12
+/// December 2026 (#2829), and on 13 December that siding and back to back
+/// carry a mirror too. ECD's mirror has no `center`: English mirror figures
+/// rarely have one pair splitting the other.
+const _shoulderOrMirror = ParamSpec(
+  ParamKind.shoulder,
+  defaultValue: _u,
+  choices: ['right', 'left', mirrorSide, _u],
+);
+
+/// The hand of ECD `hand_turn` and `arm_turn` (ECD taxonomy v2, after
+/// #2829): a side, or [mirrorSide], as contra's allemande takes it. The
+/// maintainer ruled on 13 December 2026 that hand and arm turns carry a
+/// mirror. No `center`, as for [_shoulderOrMirror].
+const _handOrMirror = ParamSpec(
+  ParamKind.handedness,
+  defaultValue: _u,
+  choices: ['right', 'left', mirrorSide, _u],
 );
 const _spin = ParamSpec(
   ParamKind.spinDirection,
@@ -341,12 +369,20 @@ final Taxonomy ecdTaxonomy = Taxonomy(
         'who': _who,
         // The side turned to, or `cloverleaf`: each couple turns away
         // from the other, as the four leaves of a cloverleaf (the
-        // maintainer's answer, ADR-006 §9.3).
+        // maintainer's answer, ADR-006 §9.3). Or, since v2, toward or away
+        // from the partner ([ecdTowardPartner], #2829).
         'shoulder': const ParamSpec(
           ParamKind.shoulder,
           defaultValue: _u,
           entryDefault: 'right',
-          choices: ['right', 'left', 'cloverleaf', _u],
+          choices: [
+            'right',
+            'left',
+            'cloverleaf',
+            ecdTowardPartner,
+            ecdAwayFromPartner,
+            _u,
+          ],
         ),
         'endFacing': _endFacing,
         ecdEndFacingWhomParam: _endFacingWhom,
@@ -382,7 +418,7 @@ final Taxonomy ecdTaxonomy = Taxonomy(
       displayName: 'hand turn',
       params: {
         'who': _who,
-        'hand': _hand,
+        'hand': _handOrMirror,
         'travel': _travel,
         'endFacing': _endFacing,
         ecdEndFacingWhomParam: _endFacingWhom,
@@ -429,7 +465,7 @@ final Taxonomy ecdTaxonomy = Taxonomy(
       displayName: 'arm turn',
       params: {
         'who': _who,
-        'hand': _hand,
+        'hand': _handOrMirror,
         'travel': _travel,
         'endFacing': _endFacing,
         ecdEndFacingWhomParam: _endFacingWhom,
@@ -449,7 +485,7 @@ final Taxonomy ecdTaxonomy = Taxonomy(
       displayName: 'shoulder round',
       params: {
         'who': _who,
-        'shoulder': _shoulder,
+        'shoulder': _shoulderOrMirror,
         'travel': _travel,
         'endFacing': _endFacing,
         ecdEndFacingWhomParam: _endFacingWhom,
@@ -460,7 +496,7 @@ final Taxonomy ecdTaxonomy = Taxonomy(
         'beats': _beats(8),
       },
       renderTemplate:
-          '{who} [{shoulder} shoulder] {move} [{travel}] '
+          '{who} [{shoulder}] {move} [{travel}] '
           '[and face {endFacing}] [, {destination}]',
       // "gypsy" is a discouraged term (§7.2): recognised in typed and
       // imported text, flagged by the dialect's discouraged terms
@@ -506,6 +542,77 @@ final Taxonomy ecdTaxonomy = Taxonomy(
       renderTemplate:
           '{who} [{?balance}balance and] {move} '
           '[and face {endFacing}] [, {destination}]',
+    ),
+    // A couple side by side turning together to face the other way, one
+    // walking forward round the other, who backs up (ECD v2, #2964). Contra's
+    // `turn_as_couples` is its twin. "Wheel around" names it too (the
+    // maintainer, 13 December 2026, recorded in #2964).
+    MoveDef(
+      id: '${_p}turn_as_couples',
+      displayName: 'turn as a couple',
+      params: {
+        'who': _who,
+        'endFacing': _endFacing,
+        ecdEndFacingWhomParam: _endFacingWhom,
+        ecdEndFacingTextParam: _endFacingText,
+        'destination': _destination,
+        ecdDestinationOfParam: _destinationOf,
+        ecdDestinationTextParam: _destinationText,
+        'beats': _beats(4),
+      },
+      renderTemplate: '{who} {move} [and face {endFacing}] [, {destination}]',
+      searchKeywords: const [
+        'turn as couples',
+        'wheel as a couple',
+        'wheel as couples',
+        'couples wheel',
+      ],
+    ),
+    // Two side by side change places under their raised near hands (ECD v2,
+    // #2965). As in contra's `california_twirl`, its twin, the dancers' roles
+    // say who goes under, so it has no hand.
+    MoveDef(
+      id: '${_p}california_twirl',
+      displayName: 'California twirl',
+      params: {
+        'who': _who,
+        'endFacing': _endFacing,
+        ecdEndFacingWhomParam: _endFacingWhom,
+        ecdEndFacingTextParam: _endFacingText,
+        'destination': _destination,
+        ecdDestinationOfParam: _destinationOf,
+        ecdDestinationTextParam: _destinationText,
+        'beats': _beats(4),
+      },
+      renderTemplate: '{who} {move} [and face {endFacing}] [, {destination}]',
+      searchKeywords: const ['California turn', 'Cal twirl'],
+    ),
+    // A couple turning together to face back the way they came, one arm
+    // round the other's waist (ECD v2, #2966). Contra's `courtesy_turn` is
+    // its twin, with the same `whom` (the dancer turned, which no source has
+    // named) and `direction`. Unlike contra's, whose rotation defaults to
+    // counterclockwise, an ECD courtesy turn's is unspecified until a source
+    // states it (R2, §5.3): a default is the maintainer's exception to make.
+    // A right and left through's own courtesy turn is that movement's
+    // `whom`, never a step of this movement.
+    MoveDef(
+      id: '${_p}courtesy_turn',
+      displayName: 'courtesy turn',
+      params: {
+        'who': _who,
+        'whom': _whom,
+        'direction': _spin,
+        'endFacing': _endFacing,
+        ecdEndFacingWhomParam: _endFacingWhom,
+        ecdEndFacingTextParam: _endFacingText,
+        'destination': _destination,
+        ecdDestinationOfParam: _destinationOf,
+        ecdDestinationTextParam: _destinationText,
+        'beats': _beats(4),
+      },
+      renderTemplate:
+          '{who} {move} [{whom}] [{direction}] [and face {endFacing}] '
+          '[, {destination}]',
     ),
     MoveDef(
       id: '${_p}gate',
@@ -1065,7 +1172,7 @@ final Taxonomy ecdTaxonomy = Taxonomy(
       displayName: 'back-to-back',
       params: {
         'who': _who,
-        'shoulder': _shoulder,
+        'shoulder': _shoulderOrMirror,
         'travel': _travel,
         'where': _where(['across', 'along']),
         'endFacing': _endFacing,
@@ -1086,7 +1193,7 @@ final Taxonomy ecdTaxonomy = Taxonomy(
       displayName: 'siding',
       params: {
         'who': _who,
-        'shoulder': _shoulder,
+        'shoulder': _shoulderOrMirror,
         'where': _where(['across', 'along']),
         'style': const ParamSpec(
           ParamKind.choice,

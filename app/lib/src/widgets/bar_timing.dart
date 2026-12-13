@@ -2,6 +2,7 @@ import 'package:compendium_core/compendium_core.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../l10n/app_localizations.dart';
+import 'figure_count.dart';
 
 /// Timing in bars for the figures below it (ADR-006 §5.5): an English dance
 /// is timed in bars, so its editor shows and takes a figure's count in bars
@@ -17,16 +18,17 @@ class BarTimingScope extends InheritedWidget {
   final BarTiming timing;
 
   /// [child] under the bar timing of [dance], or as it is where the dance
-  /// is timed in beats ([barTimingFor]).
+  /// is timed in beats ([barTimingFor]), and under the [FigureCountScope] that
+  /// writes its figures' counts in the format chosen for its form (#2231).
   static Widget forDance(Dance dance, {required Widget child}) {
-    final timing = barTimingFor(
-      dance.form,
-      dance.phraseStructure,
-      meter: dance.meter,
+    final timing = barTimingForDance(dance);
+    return FigureCountScope(
+      form: dance.form,
+      structure: dance.phraseStructure,
+      child: timing == null
+          ? child
+          : BarTimingScope(timing: timing, child: child),
     );
-    return timing == null
-        ? child
-        : BarTimingScope(timing: timing, child: child);
   }
 
   static BarTimingScope? maybeOf(BuildContext context) =>

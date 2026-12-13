@@ -34,7 +34,14 @@ Visual design: Material 3 adaptive (Flutter), light/dark/high-contrast themes.*
   from the first letter, Tab, Control, Command or Alt key until the app is
   next hidden (sent to the background or the screen locked), then again from
   the next such key (keys an on-screen keyboard or Android's volume and Back
-  buttons also send do not count). From 900 px, list/detail split panes, where the row open in
+  buttons also send do not count). On a desktop, the "Horizontal navigation
+  bar" setting in Settings ▸ Appearance (off by default) moves the
+  destinations, then Guide, into a bar across the top, with the brand at its
+  leading edge and Search at the far right; its "Navigation bar size" setting
+  draws the tabs at the rail's scale (Full size, the default: icon pill, label
+  underneath), or with the icon beside the label (Medium), or smaller
+  (Compact). Both are per-screen preferences, so they are not synced. From
+  900 px, list/detail split panes, where the row open in
   the detail pane carries a `primary` bar down its left edge (plus a `primary`
   title; `selectedRowShape`, issue #2156 — a bar and not a fill, because the
   gallery palettes leave text no contrast to spare for a fill under it). In
@@ -44,8 +51,11 @@ Visual design: Material 3 adaptive (Flutter), light/dark/high-contrast themes.*
   (Ctrl/Cmd-K); and a desktop keyboard map (PLAT-7), bound to Control and
   Command alike (in a macOS text field Ctrl-F and Ctrl-N keep moving the
   cursor): Ctrl/Cmd-S saves the open dance or program editor,
-  Ctrl/Cmd-N opens a new dance, Ctrl/Cmd-F focuses the Collection's search box
-  (global search anywhere else), Ctrl/Cmd-A selects every dance in the
+  Ctrl/Cmd-N opens a new dance, Ctrl/Cmd-F focuses the current tab's search box
+  (the Collection, the Glossary or Settings; on a narrow-layout Settings
+  section page it goes back to the Settings search), and opens global search on
+  Programs, the Guide and over other pushed pages, Manage venues and the other
+  pages a Settings section opens included; Ctrl/Cmd-A selects every dance in the
   Collection's current results (only while focus is in the list, never in a
   text field, and it never deselects), Ctrl/Cmd-, opens Settings, and Esc or
   Ctrl/Cmd-W goes back. A mouse's Back button goes back too, and a right-click
@@ -66,7 +76,9 @@ Visual design: Material 3 adaptive (Flutter), light/dark/high-contrast themes.*
   720 px, bottom bar and one pane; 720–899 px, rail and one pane (an 11-inch
   iPad in portrait, at 820 pt, is here), Settings included; from 900 px, rail
   and list beside detail, Settings' section list beside the open section, and
-  the program builder's picker beside its slots. Same screens, adaptive
+  the program builder's picker beside its slots. From 720 px a desktop with
+  the horizontal navigation bar on shows that bar instead of the rail; the
+  bands are unchanged. Same screens, adaptive
   layout, no separate "mobile app". Below 600 px (Material 3's compact width)
   app bars fold secondary actions into "⋮" and dense widgets take their phone
   form. Settings opens on General; its section list is as wide as its
@@ -130,13 +142,20 @@ Visual design: Material 3 adaptive (Flutter), light/dark/high-contrast themes.*
 - Header: title, authors with the composed year ("Pat Shaw (1951)"),
   interpreters with the interpreted year on their own line ("Interpreted by
   Cecil Sharp (1916)"; either line shows a year alone, labelled, when there
-  are no names), formation, meter and key (one labelled line, only
-  when either is set), hook, tags, status banner (deprecated/broken),
+  are no names), formation, meter, key and an English dance's tempo (one
+  labelled line, only when any is set; "Counted in 2" follows the meter
+  where the dance states a beats per bar the meter does not and its phrases
+  agree in beats per bar, #2970), hook, tags, status banner (deprecated/broken),
   provenance line ("via The Caller's Box · CC-BY-NC").
-- Figure table grouped by derived section (A1…), beats column, progression ¶
-  marker; dialect applied. Toggle: canonical ⇄ dialect view. A `meanwhile`
-  container (#590/#594) renders its concurrent sides joined by "while" on one
-  row with a single shared beat count — never split, never double-counted.
+- Figure table grouped by derived section (A1…), progression ¶ marker, then
+  each figure's count in a column just before its words, at every width (#2231),
+  written as Settings ▸ Collection ▸ Figure counts says for the dance's form
+  ("8 beats", "8", "(8)"; an English dance "4 bars", "8 beats" or its bars
+  "5–8"); dialect applied. The editor's summary rows and Perform use the same
+  leading column, and a screen reader hears the count in words. Toggle:
+  canonical ⇄ dialect view. A `meanwhile` container (#590/#594) renders its
+  concurrent sides joined by "while" on one row with a single shared beat
+  count — never split, never double-counted.
 - Sections after the figures include tunes and, when set, the Barnes
   reference ("Barnes books").
 - Side panel/tabs: calling notes, links (source/video/related), calling
@@ -148,7 +167,7 @@ Visual design: Material 3 adaptive (Flutter), light/dark/high-contrast themes.*
 - Text selection (desktop only, N5-S1; `docs/design/selectable-text.md`): on
   Windows, macOS and Linux the body is one `SelectableContent` region, so a drag
   selects across the title, hook, figures, notes and links, and a secondary tap
-  shows Copy / Select all. Tag chips, the beats column and the import-gap badge
+  shows Copy / Select all. Tag chips, the figure counts and the import-gap badge
   are `SelectionContainer.disabled`; phones and Perform are unchanged.
 
 ### 3. Dance editor
@@ -212,7 +231,8 @@ Visual design: Material 3 adaptive (Flutter), light/dark/high-contrast themes.*
 - **The setup panel** keeps the figures near the top of the page. Under the
   Title, the rest of Details (credits, Type, Formation and its detail,
   Progression, the improper and mixer flags, Rating, the phrase structure,
-  and an English dance's Meter, Key and Barnes reference) is one panel,
+  and an English dance's Meter, Counted in, Key, Barnes reference and Tempo)
+  is one panel,
   *Credits, formation and music*, that folds to a summary of at most two
   lines: the authors, Type, Formation, the improper and mixer flags, the
   phrase structure as typed, and an English dance's Meter and Key. It starts folded on an existing dance, and on a new dance where the
@@ -224,7 +244,8 @@ Visual design: Material 3 adaptive (Flutter), light/dark/high-contrast themes.*
   The decision is made once per editor: built again after a lazy list let
   it go, the panel keeps the state the caller left it in. Inside, fields
   share rows where they fit (Type, Formation, Formation detail and
-  Progression at 200 px each, Meter, Key and Barnes reference at 150 px,
+  Progression at 200 px each, Meter, Counted in, Key, Barnes reference and
+  Tempo at 150 px,
   scaled with the text), an English dance's two credit lines share one row, and the
   improper and mixer flags are filter chips with their explanations as
   tooltips, rather than two-line checkbox rows. Measured in a widget test of
@@ -253,9 +274,9 @@ Visual design: Material 3 adaptive (Flutter), light/dark/high-contrast themes.*
   field, not a group.
 - **Width**: content is left-aligned and fills the window; it is not capped or
   centred. A 760 px centred column was tried in v0.9.0-beta and reverted
-  because it left too much of a wide window empty. Keeping a figure's beats
-  near its words on wide windows is tracked in
-  [#2231](https://github.com/ibanner56/CallersCompendium/issues/2231).
+  because it left too much of a wide window empty. A figure's count leads its
+  words instead, so it stays beside them however wide the window is
+  ([#2231](https://github.com/ibanner56/CallersCompendium/issues/2231)).
 - Autosave drafts; explicit save commits; undo history.
 
 ### 4. Programs list & builder
@@ -460,8 +481,10 @@ Visual design: Material 3 adaptive (Flutter), light/dark/high-contrast themes.*
 - Full-screen card: current dance, huge type (user-set size/weight/spacing,
   no upper bound), 7:1 contrast themes (dark-stage default), wake-lock on.
   The header adds the composed year to the authors line, the interpreters and
-  interpreted year on their own line, the dance's meter and key on one
-  labelled row when either is set, and its Barnes reference on a labelled row
+  interpreted year on their own line, the dance's meter (with "Counted in N"
+  where it states a beats per bar the meter does not and its phrases agree
+  in beats per bar), key and tempo on one
+  labelled row when any is set, and its Barnes reference on a labelled row
   of its own ("Barnes: BIII p. 92") when set. A `meanwhile` container
   (#590/#594) shows both concurrent sides on one card row joined by "while",
   on their single shared beat span; the screen-reader announcement reads the

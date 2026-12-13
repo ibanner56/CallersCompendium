@@ -1,4 +1,6 @@
 import '../taxonomy/ecd_taxonomy.dart';
+import '../taxonomy/mirror_figures.dart'
+    show ecdAwayFromPartner, ecdTowardPartner, mirrorSide;
 import '../taxonomy/param_types.dart';
 
 /// How an English Country Dance movement's template becomes a line (ADR-006
@@ -174,6 +176,15 @@ String? ecdSlotWords(
     case 'move'
         when move == 'turn_single' && params['shoulder'] == 'cloverleaf':
       return 'cloverleaf turn single';
+    // A turn single toward or away from the partner (ECD v2, #2829): a
+    // mirror turn, worded relative to the partner rather than by a side.
+    // Partners turning as the subject turn "away from each other", not
+    // "partner turn single away from partner".
+    case 'shoulder'
+        when move == 'turn_single' &&
+            (value == ecdTowardPartner || value == ecdAwayFromPartner):
+      final whom = _onlyPartners(params['who']) ? 'each other' : 'partner';
+      return value == ecdTowardPartner ? 'toward $whom' : 'away from $whom';
     // A cast is always worded by its direction (§7.5): "cast back" when the
     // figure states none, "cast back left" or "cast back right" for the
     // shoulder turned over, "cast up" or "cast down".
@@ -251,6 +262,12 @@ String ecdTemplateFor(
       (m) => '[${m[1]} pass {whom}]',
     );
   }
+  // A mirror arm turn (ECD v2, #2829): the template words the move as
+  // "arm", with no {move} for the renderer to put "mirror" before, so it
+  // says it here ("partners mirror arm"), and the hand slot stays empty.
+  if (move == 'arm_turn' && params['hand'] == mirrorSide) {
+    template = template.replaceFirst('{who} arm ', '{who} $mirrorSide arm ');
+  }
   if (move == 'forward_and_back' && !_stated(params['where'])) {
     return '{who} [{formation}] forward and back, a {distance}';
   }
@@ -272,6 +289,10 @@ String ecdTemplateFor(
 }
 
 bool _stated(Object? value) => value != null && value != ParamVocab.unspecified;
+
+/// Whether [who] names partners and no one else.
+bool _onlyPartners(Object? who) =>
+    who is List && who.length == 1 && who.single == 'partners';
 
 bool _statesWho(Object? who) =>
     who is List && who.any((t) => t != ParamVocab.unspecified);

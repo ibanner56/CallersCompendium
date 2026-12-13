@@ -122,6 +122,55 @@ void main() {
       );
     });
 
+    test('words a turn single\'s side relative to the partner (#2829)', () {
+      // ECD taxonomy v2: the figure editor offers these beside right, left
+      // and cloverleaf, from the spec's own choices.
+      final spec = shippedTaxonomies
+          .forForm(DanceForm.ecd)
+          .moves['ecd_turn_single']!
+          .params['shoulder']!;
+      expect(
+        figureParamSelectableChoices(spec.choices!),
+        containsAll([ecdTowardPartner, ecdAwayFromPartner]),
+      );
+      expect(
+        figureParamChoiceLabel(l10n, spec, larksRobins, ecdTowardPartner),
+        'toward partner',
+      );
+      expect(
+        figureParamChoiceLabel(l10n, spec, larksRobins, ecdAwayFromPartner),
+        'away from partner',
+      );
+    });
+
+    test('offers a mirror on ECD siding, back to back, hand and arm turns, '
+        'worded as contra\'s', () {
+      // ECD taxonomy v2 (after #2829): the figure editor offers the mirror
+      // from the spec's own choices, with the label contra's allemande and
+      // do-si-do give it.
+      final ecd = shippedTaxonomies.forForm(DanceForm.ecd);
+      final contra = shippedTaxonomies.forForm(DanceForm.contra);
+      for (final (move, side, twin) in [
+        ('ecd_siding', 'shoulder', 'do_si_do'),
+        ('ecd_back_to_back', 'shoulder', 'do_si_do'),
+        ('ecd_hand_turn', 'hand', 'allemande'),
+        ('ecd_arm_turn', 'hand', 'allemande'),
+      ]) {
+        final spec = ecd.moves[move]!.params[side]!;
+        expect(
+          figureParamSelectableChoices(spec.choices!),
+          contains(mirrorSide),
+          reason: move,
+        );
+        final contraSpec = contra.moves[twin]!.params[side]!;
+        expect(
+          figureParamChoiceLabel(l10n, spec, larksRobins, mirrorSide),
+          figureParamChoiceLabel(l10n, contraSpec, larksRobins, mirrorSide),
+          reason: move,
+        );
+      }
+    });
+
     test('names the next neighbors as the second neighbors', () {
       // The stored token stays `nextNeighbors`; the picker words it as the
       // display does, after `neighbors` and before the third and fourth.

@@ -239,7 +239,7 @@ fvm dart run packages/compendium_core/tool/generate_data_classification_doc.dart
 
 ### Database columns
 
-**287 columns**: 206 shareable (13 not in share files), 21 device-local, 33 device-scoped, 25 derived, 2 protocol-identifier. 32 personal data by category.
+**289 columns**: 208 shareable (13 not in share files), 21 device-local, 33 device-scoped, 25 derived, 2 protocol-identifier. 32 personal data by category.
 
 | Table | Column | Category | Path | Subject | Egress | Why |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -327,6 +327,7 @@ fvm dart run packages/compendium_core/tool/generate_data_classification_doc.dart
 | `dance_tags` | `tag_id` | `dpv:NonPersonalData` | NonPersonalData | — | shareable | Opaque identifier; meaningless alone, required for relational integrity across a transfer. |
 | `dances` | `alternate_titles` | `dpv:NonPersonalData` | NonPersonalData | — | shareable |  |
 | `dances` | `barnes_reference` | `dpv:NonPersonalData` | NonPersonalData | — | shareable |  |
+| `dances` | `beats_per_bar` | `dpv:NonPersonalData` | NonPersonalData | — | shareable |  |
 | `dances` | `calling_notes` | `dpv:NonPersonalData` | NonPersonalData | — | shareable |  |
 | `dances` | `composed_on` | `dpv:NonPersonalData` | NonPersonalData | — | shareable |  |
 | `dances` | `created_at` | `dpv:NonPersonalData` | NonPersonalData | — | shareable | Record stamp, not author-supplied. Required for ordering across devices. |
@@ -357,6 +358,7 @@ fvm dart run packages/compendium_core/tool/generate_data_classification_doc.dart
 | `dances` | `singing` | `dpv:NonPersonalData` | NonPersonalData | — | shareable |  |
 | `dances` | `square_kind` | `dpv:NonPersonalData` | NonPersonalData | — | shareable |  |
 | `dances` | `status` | `dpv:NonPersonalData` | NonPersonalData | — | shareable |  |
+| `dances` | `tempo` | `dpv:NonPersonalData` | NonPersonalData | — | shareable |  |
 | `dances` | `title` | `dpv:NonPersonalData` | NonPersonalData | — | shareable |  |
 | `dances` | `tunes_json` | `dpv:NonPersonalData` | NonPersonalData | — | shareable |  |
 | `dances` | `updated_at` | `dpv:NonPersonalData` | NonPersonalData | — | shareable | Record stamp, not author-supplied. Required for ordering across devices. |
@@ -535,7 +537,7 @@ fvm dart run packages/compendium_core/tool/generate_data_classification_doc.dart
 
 Declared as a `const String …Key` in `app/lib` or a `packages/*/lib` library; classified here so the catalogue has one source of truth. `settings.value_json` is `deviceLocal` at the column level so a blanket sync cannot happen by accident — these entries decide what actually travels.
 
-**153 settings keys**: 95 shareable, 15 device-local, 41 device-scoped, 1 protocol-identifier, 1 store-address. 5 personal data by category.
+**158 settings keys**: 98 shareable, 17 device-local, 41 device-scoped, 1 protocol-identifier, 1 store-address. 5 personal data by category.
 
 | Key | Category | Subject | Egress | Why |
 | --- | --- | --- | --- | --- |
@@ -625,11 +627,16 @@ Declared as a `const String …Key` in `app/lib` or a `packages/*/lib` library; 
 | `event_rule_order` | `dpv:NonPersonalData` | app user | shareable |  |
 | `event_rules_check_perform_swap` | `dpv:NonPersonalData` | app user | shareable |  |
 | `event_rules_enabled` | `dpv:NonPersonalData` | app user | shareable |  |
+| `figure_count_format_contra` | `dpv:NonPersonalData` | app user | shareable |  |
+| `figure_count_format_ecd` | `dpv:NonPersonalData` | app user | shareable |  |
+| `figure_count_format_square` | `dpv:NonPersonalData` | app user | shareable |  |
 | `first_day_of_week` | `dpv:NonPersonalData` | app user | shareable |  |
 | `formation_color_overrides` | `dpv:NonPersonalData` | app user | shareable |  |
 | `free_text_entry` | `dpv:NonPersonalData` | app user | shareable |  |
 | `history_order_ignore_undated` | `dpv:NonPersonalData` | app user | shareable |  |
 | `history_order_ignore_unperformed` | `dpv:NonPersonalData` | app user | shareable |  |
+| `horizontal_top_nav` | `dpv:NonPersonalData` | app user | **device-local** | Screen-bound: whether the main sections sit across the top or down the left is a choice about one window, and a narrow window on another device has no rail to move. It is never synced. deviceLocal rather than deviceScoped only because deviceScoped forbids every route, the user's own backup included, and a restore should give it back. The implementer's call, following the settings-sync-scope precedent for other screen-bound preferences (app_locale, perform_text_scale). |
+| `horizontal_top_nav_size` | `dpv:NonPersonalData` | app user | **device-local** | Screen-bound, like horizontal_top_nav, which it sizes: how large the top bar draws its tabs is tuned to one window on one display. It is never synced. deviceLocal rather than deviceScoped for the same reason: deviceScoped forbids even the user's own backup. The implementer's call, following horizontal_top_nav. |
 | `last_backup_at` | `dpv:NonPersonalData` | — | device-scoped | Belongs to this installation, not the user. Applying it on another device would be wrong rather than merely useless. |
 | `last_used_collection_sort` | `dpv:NonPersonalData` | app user | shareable |  |
 | `last_used_collection_sort_direction` | `dpv:NonPersonalData` | app user | shareable |  |

@@ -14,6 +14,11 @@ import 'aggressive_beats_update_scope.dart' show kAggressiveBeatsUpdateKey;
 import 'backup_reminder.dart' show kBackupReminderCadenceKey;
 import 'confirm_before_delete_scope.dart' show kConfirmBeforeDeleteKey;
 import 'capitalize_figures_scope.dart' show kCapitalizeFiguresKey;
+import 'figure_count_format.dart'
+    show
+        kFigureCountFormatContraKey,
+        kFigureCountFormatEcdKey,
+        kFigureCountFormatSquareKey;
 import 'decimal_turns_scope.dart' show kDecimalTurnsKey;
 import 'show_custom_figures_scope.dart' show kShowCustomFiguresKey;
 import 'calendar_import_settings.dart'
@@ -75,6 +80,8 @@ import 'dialect_library_controller.dart'
         kCustomDialectsEcdKey,
         kCustomDialectsSquareKey;
 import 'formation_colors_controller.dart' show kFormationColorOverridesKey;
+import 'horizontal_top_nav_scope.dart'
+    show kHorizontalTopNavKey, kHorizontalTopNavSizeKey;
 import 'program_templates.dart'
     show
         kProgramTemplateDefaultKey,
@@ -170,6 +177,7 @@ final Map<String, bool Function(Object?)> _backupSettingValidators = {
     kWeekendsAndSeriesEnabledKey,
     kConfirmBeforeDeleteKey,
     kSetListColorCodingKey,
+    kHorizontalTopNavKey,
     kShowPerformedTogglesKey,
     kShowProgramPayKey,
     kMarkAllSetsStatusKey,
@@ -200,6 +208,7 @@ final Map<String, bool Function(Object?)> _backupSettingValidators = {
   // unknown tokens / malformed JSON and fall back to their own defaults.
   for (final key in const <String>[
     kAppThemeKey,
+    kHorizontalTopNavSizeKey,
     kDateFormatKey,
     kDateFormatCustomPatternKey,
     kFirstDayOfWeekKey,
@@ -233,6 +242,11 @@ final Map<String, bool Function(Object?)> _backupSettingValidators = {
     // as ordinary settings, so a backup needed no new section for them.
     kActiveDialectRefEcdKey,
     kActiveDialectRefSquareKey,
+    // How each form writes a figure's count (#2231);
+    // `figureCountFormatFromStored` rejects a token the form does not offer.
+    kFigureCountFormatContraKey,
+    kFigureCountFormatSquareKey,
+    kFigureCountFormatEcdKey,
   ])
     key: _isString,
 

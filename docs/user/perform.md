@@ -44,7 +44,10 @@ typeface built to be read from a distance.
 
 Above the figures, the card shows the dance's title, its authors with the year
 it was composed, who interpreted it and when (if anyone did), its formation
-and level, the tune's meter and key on one line when the dance has either,
+and level, the tune's meter and key, and an English dance's tempo (such as
+*Tempo: 112 BPM*), on one line when the dance has any of them, with the beats
+an English dance is counted in after the meter where the two differ (such as
+*Meter: 4/4 · Counted in 2*),
 and where the tune is in the Barnes books (such as *Barnes: BIII p. 92*) when
 you have filled that in; below them come the dance's calling notes. The figure
 where the progression happens is marked with an icon labeled *Progression*. Break and
@@ -92,8 +95,10 @@ new dance or slot, rotate the device, or resize the window. So the text is as
 large as it can be while still fitting. It never shrinks the figure lines, their
 notes or the dance's status line below the size of ordinary text in the rest of
 the app, which follows your device's text-size setting: a dance too long to fit
-at that size scrolls instead of getting smaller. The beat count beside each
-figure has a fixed largest size, so it doesn't crowd the figure: at a large
+at that size scrolls instead of getting smaller. The count before each figure
+(written as you choose in
+[Settings ▸ Collection ▸ Figure counts](./settings.md#figure-counts)) has a
+fixed largest size, so it doesn't crowd the figure: at a large
 device text size it can be smaller than your usual text. It starts however you set **Auto-size Perform cards** in
 [Settings ▸ Program ▸ Perform mode](./settings.md#perform-mode), and the in-view
 toggle flips it until you leave Perform.

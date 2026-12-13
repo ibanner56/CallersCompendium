@@ -8,6 +8,7 @@
 /// Figures are handled separately (unaffected by this parameter).
 library;
 
+import '../model/bar_count.dart';
 import '../model/dance.dart';
 import '../model/enums.dart';
 import '../model/phrase_structure.dart';
@@ -154,9 +155,10 @@ List<String> danceCardCreditLines(
 }
 
 /// The tune-detail lines for the dance card, gated on
-/// [DanceShareField.music]: the meter and key on one line
-/// (`Meter: 6/8 · Key: G minor`, either part left out when blank), then the
-/// Barnes reference (`Barnes: BIII p. 92`). [render] is applied to the typed
+/// [DanceShareField.music]: the meter, key and tempo on one line
+/// (`Meter: 6/8 · Key: G minor · Tempo: 112 BPM`, each part left out when
+/// not given, and `Counted in 2` after the meter where the dance states a
+/// beats per bar its meter does not, `danceBeatsPerBarToShow`), then the Barnes reference (`Barnes: BIII p. 92`). [render] is applied to the typed
 /// meter and key, not to the labels, so the caller can pass the card's
 /// discouraged-term rendering. The Barnes reference is printed as typed, as
 /// the title is: it names a book and often a tune, whose name that rendering
@@ -171,9 +173,13 @@ List<String> danceCardMusicLines(
   final meter = dance.meter.trim();
   final key = dance.musicalKey.trim();
   final barnes = dance.barnesReference.trim();
+  final tempo = dance.tempo;
+  final countedIn = danceBeatsPerBarToShow(dance);
   final meterAndKey = [
     if (meter.isNotEmpty) labels.meter(render(meter)),
+    if (countedIn != null) labels.countedIn(countedIn),
     if (key.isNotEmpty) labels.musicalKey(render(key)),
+    if (tempo != null) labels.tempo(tempo),
   ];
   return [
     if (meterAndKey.isNotEmpty) meterAndKey.join(' · '),

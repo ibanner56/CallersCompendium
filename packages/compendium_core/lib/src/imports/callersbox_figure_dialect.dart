@@ -3,6 +3,7 @@ import 'dart:async';
 import '../model/figure.dart';
 import '../taxonomy/contra_taxonomy.dart';
 import '../taxonomy/mirror_figures.dart';
+import '../taxonomy/dance_formation_context.dart';
 import '../taxonomy/dance_vocabulary.dart' show seriesDancerWords;
 import '../taxonomy/gate_facing.dart' show gateFacings;
 import '../taxonomy/move_def.dart';
@@ -71,9 +72,9 @@ import 'while_container.dart';
 /// correctness-critical. The exceptions are `_tcbNumberedRolePair`,
 /// `_tcbBracketedRolePair`, `_tcbDiagonalPrefix` and `_tcbNumberedCorner`,
 /// which return whatever their re-read of the rest of the line finds. The
-/// first claims only lines that open `N0`–`N4 role1s|role2s`, which no other
+/// first claims only lines that open `N0`–`N5 role1s|role2s`, which no other
 /// entry anchors on; the second only lines that open `role1s|role2s` and end in
-/// a lone `[with N0]`–`[with N4]`, which `_bracketAnnotation` would also claim,
+/// a lone `[with N0]`–`[with N5]`, which `_bracketAnnotation` would also claim,
 /// so it must stay before that one. The last two re-read their rewritten line
 /// through every other entry, so an entry that anchors on the same move still
 /// sees it, and `_tcbDiagonalPrefix` gives the lines the shared grammar
@@ -149,6 +150,9 @@ final FigureFrontEnd tcbFigureFrontEnd = FigureFrontEnd(
     // it is listed before `_tcbNumberedCorner`, which would rewrite the
     // corner and then fail on the trailer.
     _tcbToNumberedTarget,
+    // `Robins grand chain, form ring of 8`: a grand chain's comma tail is its
+    // note (#2950 follow-up). Reads the rest through every entry but itself.
+    _tcbGrandChainTail,
     _tcbStandStill,
     _tcbNumberedCorner,
     _tcbGroupForwardAndBack,
@@ -519,6 +523,14 @@ List<Figure> parseFigureLines(
       scrub: scrub,
     );
     if (glossed != null) return [glossed];
+    final heys = tcbTwoHeysForThree(
+      rawText,
+      beats: beats,
+      progression: progression,
+      taxonomy: taxonomy,
+      scrub: scrub,
+    );
+    if (heys != null) return [heys];
   }
   // S8 (the maintainer's request, 2026-12-12): a line that stays custom but
   // is one figure and a relational trailer is that figure, the trailer its
@@ -550,11 +562,13 @@ List<Figure> parseFigureLines(
 /// decides the who, the shoulder and the length case by case; the rules
 /// below for the other lines are the agent's calls:
 ///
-/// * The passes are plain codes (`(WL;N2R)`), at least two, alternating
-///   between a centre pair (`W`, `M`, alternating) and a pair at the ends
-///   (also alternating), with the shoulder alternating. `pass1`, `shoulder`, `pass2` and `where`
-///   (and a `with hands` note) are what the hey reader makes of the first
-///   two.
+/// * The passes are plain codes (`(WL;N2R)`: `W`, `M`, `P*`, `N*`, `S*`, and
+///   since taxonomy v41 `O`, `ON` and `TB`, each as [tcbPassPerson] reads
+///   it), at least two, alternating between a centre pair (`W`, `M`,
+///   alternating) and a pair at the ends (also alternating, by the dancers
+///   each code names, so `O` then `ON` is one pair twice), with the
+///   shoulder alternating. `pass1`, `shoulder`, `pass2` and `where` (and a
+///   `with hands` note) are what the hey reader makes of the first two.
 /// * The turn comes where the next centre pass would, by that pair (its
 ///   `who` is the `meetTarget`), and must read as an allemande or a shoulder
 ///   round that states its hand or shoulder (its own, not the hey's) and
@@ -594,7 +608,7 @@ List<Figure>? tcbBrokenHey(
   final passes = <(String, String)>[];
   for (final t in parts) {
     final pm = _brokenHeyPassRe.firstMatch(t);
-    if (pm == null || !tcbPassPeople.containsKey(pm[1]!.toLowerCase())) {
+    if (pm == null || tcbPassPerson(pm[1]!.toLowerCase()) == null) {
       return null;
     }
     passes.add((pm[1]!.toLowerCase(), pm[2]!.toLowerCase()));
@@ -612,8 +626,12 @@ List<Figure>? tcbBrokenHey(
       if (who == lastCentre) return null;
       lastCentre = who;
     } else {
-      if (who == lastEnd) return null;
-      lastEnd = who;
+      // By the dancers the code names, not its spelling: `O` and `ON`, `N`
+      // and `N1`, or `TB` and `S` outside a four-face-four dance are the
+      // same pair, so they cannot alternate.
+      final ends = tcbPassPerson(who);
+      if (ends == lastEnd) return null;
+      lastEnd = ends;
     }
   }
   // The turn takes the next pass, which must be a centre pass.
@@ -653,7 +671,7 @@ List<Figure>? tcbBrokenHey(
   );
   if (turn == null ||
       !_brokenHeyTurns.contains(turn.move) ||
-      turn.params['who'] != tcbPassPeople[turner] ||
+      turn.params['who'] != tcbPassPerson(turner) ||
       !(turn.params.containsKey('hand') ||
           turn.params.containsKey('shoulder')) ||
       turn.note != null) {
@@ -664,7 +682,7 @@ List<Figure>? tcbBrokenHey(
       params: {
         ...hey.params,
         'length': length,
-        'meetTarget': tcbPassPeople[turner],
+        'meetTarget': tcbPassPerson(turner),
       },
     ),
     turn,
@@ -719,7 +737,7 @@ Figure? tcbGlossedHeading(
     String? center;
     String? centerHand;
     if (trade[4] != null) {
-      sides = tcbPassPeople[trade[4]!.toLowerCase()];
+      sides = tcbPassPerson(trade[4]!.toLowerCase());
       center = trade[6]!.toLowerCase() == 'm' ? 'role1s' : 'role2s';
       centerHand = trade[7]!.toLowerCase() == 'r' ? 'right' : 'left';
       final sideHand = trade[5]!.toLowerCase() == 'r' ? 'right' : 'left';
@@ -771,6 +789,130 @@ Figure? tcbGlossedHeading(
 
 const int _maxGlossedHeadingLine = 200;
 
+/// The Caller's Box's two heys for three danced at once, as a meanwhile of
+/// two `hey_for_three`s each taking the line's count (the maintainer,
+/// 2026-12-12 survey row 8), or null:
+///
+/// * `Hey for three along (ones and twos pass right to begin)`: "[first lark
+///   + second robin] and [first robin + second lark]", so the first couple's
+///   role1 starts by passing the second couple's role2, and its role2 the
+///   second couple's role1, `where` along.
+/// * `Hey for three across (ones pass NL to begin) [M1+threes, W1+twos]`
+///   (the bracket may come first): each bracketed dancer starts by passing
+///   the named couple's dancer of the other role, or of the same role for
+///   `SRNL`/`SRNR` ("match the role of the whom"), `where` across.
+///
+/// `L`/`R` is the shoulder of both heys ("NL means left shoulder for both").
+/// *Agent's calls*: the two couples must differ; in a bracket the two
+/// dancers are the passing couple's role1 and role2, heyed with two other
+/// couples, different from each other; a fraction (`Hey for three 1/2 …`),
+/// which `hey_for_three` has no place for, or anything else on the line,
+/// keeps it custom.
+Figure? tcbTwoHeysForThree(
+  String rawText, {
+  required int beats,
+  bool progression = false,
+  Taxonomy? taxonomy,
+  String Function(String)? scrub,
+}) {
+  // Bounded before the scrub, for cost only: the patterns below admit no
+  // free text but a bracket's 60 characters.
+  if (rawText.length > _maxGlossedHeadingLine * 2) return null;
+  final text = (scrub ?? scrubFigureText)(rawText).trim();
+  final List<Figure> heys;
+  final along = _heysForThreeAlongRe.firstMatch(text);
+  if (along != null) {
+    final first = along[1]!.toLowerCase();
+    final second = along[2]!.toLowerCase();
+    if (first == second) return null;
+    final shoulder = along[3]!.toLowerCase();
+    heys = [
+      _heyForThree('${first}Role1', '${second}Role2', shoulder, 'along'),
+      _heyForThree('${first}Role2', '${second}Role1', shoulder, 'along'),
+    ];
+  } else {
+    final m = _heysForThreeBracketRe.firstMatch(text);
+    if (m == null) return null;
+    // Exactly one bracket, before or after.
+    final bracket = m[1] ?? m[5];
+    if (bracket == null || (m[1] != null && m[5] != null)) return null;
+    final b = _heyForThreeBracketRe.firstMatch(bracket);
+    if (b == null) return null;
+    final couple = m[2]!.toLowerCase();
+    final sameRole = m[3] != null;
+    final shoulder = m[4]!.toLowerCase() == 'l' ? 'left' : 'right';
+    final number = _coupleNumbers[couple]!;
+    final starters = [
+      (b[1]!.toLowerCase(), b[2]!, b[3]!.toLowerCase()),
+      (b[4]!.toLowerCase(), b[5]!, b[6]!.toLowerCase()),
+    ];
+    if (starters[0].$1 == starters[1].$1) return null;
+    if (starters[0].$3 == starters[1].$3) return null;
+    heys = [];
+    for (final (role, n, other) in starters) {
+      if (n != number || other == couple) return null;
+      final whoRole = role == 'm' ? 'Role1' : 'Role2';
+      final whomRole = sameRole
+          ? whoRole
+          : (whoRole == 'Role1' ? 'Role2' : 'Role1');
+      heys.add(
+        _heyForThree('$couple$whoRole', '$other$whomRole', shoulder, 'across'),
+      );
+    }
+  }
+  final tx = taxonomy ?? contraTaxonomy;
+  // A backstop: every dancer named here is in the move's domain today.
+  if (heys.any((h) => _hasValidationError(tx, h))) return null;
+  return Figure.meanwhile(
+    figures: heys,
+    beats: beats < 0 ? 0 : beats,
+    progression: progression,
+  );
+}
+
+// `across` is `where`'s default and is stored by its absence (the agent's
+// call), so a bracket line's figure holds no param a v40 build lacks.
+Figure _heyForThree(String who, String whom, String shoulder, String where) =>
+    Figure(
+      move: 'hey_for_three',
+      params: {
+        'who': who,
+        'whom': whom,
+        'shoulder': shoulder,
+        if (where != 'across') 'where': where,
+      },
+    );
+
+const Map<String, String> _coupleNumbers = {
+  'ones': '1',
+  'twos': '2',
+  'threes': '3',
+};
+
+/// Group 1 and 2 the couples, group 3 the shoulder.
+final RegExp _heysForThreeAlongRe = RegExp(
+  r'^hey\s+for\s+three\s+along\s*\(\s*(ones|twos|threes)\s+and\s+'
+  r'(ones|twos|threes)\s+pass\s+(right|left)\s+to\s+begin\s*\)$',
+  caseSensitive: false,
+);
+
+/// Group 1 a bracket before, 2 the passing couple, 3 `SR`, 4 the shoulder,
+/// 5 a bracket after.
+final RegExp _heysForThreeBracketRe = RegExp(
+  r'^(?:\[([^\[\]]{1,60})\]\s*)?hey\s+for\s+three\s+across\s*'
+  r'\(\s*(ones|twos|threes)\s+pass\s+(sr)?n([lr])\s+to\s+begin\s*\)'
+  r'(?:\s*\[([^\[\]]{1,60})\])?$',
+  caseSensitive: false,
+);
+
+/// `M1+threes, W1+twos`: groups 1–3 and 4–6 each a role, a couple number
+/// and the couple heyed with.
+final RegExp _heyForThreeBracketRe = RegExp(
+  r'^\s*([mw])([123])\s*\+\s*(ones|twos|threes)\s*,\s*'
+  r'([mw])([123])\s*\+\s*(ones|twos|threes)\s*$',
+  caseSensitive: false,
+);
+
 /// Whether [gloss] could hold a second figure or an alternative: a `,` or
 /// `;` outside parentheses, or a `//`, `||` or `while` anywhere.
 bool _glossHoldsAnotherClause(String gloss) {
@@ -815,7 +957,7 @@ final RegExp _brokenHeyRe = RegExp(
 );
 
 final RegExp _brokenHeyPassRe = RegExp(
-  r'^([wmpns]\d?)([lr])$',
+  r'^(tb|on?|[wmpns]\d?)([lr])$',
   caseSensitive: false,
 );
 
@@ -1264,7 +1406,7 @@ void _moveTurnAloneWithNotes(
 
 /// A note that is a single `with N…` clause, as a `[with N2]` or `[with N2,
 /// partner]` bracket leaves.
-final RegExp _withNoteRe = RegExp(r'^with\s+N[0-4]\b[^;]*$');
+final RegExp _withNoteRe = RegExp(r'^with\s+N[0-5]\b[^;]*$');
 
 /// A `;` clause that failed to structure: its index in the clause list, and the
 /// index in the parsed figures of the last figure emitted before it (its note's
@@ -1597,7 +1739,7 @@ Figure? tcbWithEndFacing(Figure host, String scrubbed) {
           ? 'in'
           : (gateFacings.contains(words) ? words : null);
     case 'courtesy_turn':
-      value = tcbPassPeople[words] ?? resolveDancerSetPhrase(words);
+      value = tcbPassPerson(words) ?? resolveDancerSetPhrase(words);
     default:
       value = null;
   }
@@ -2430,7 +2572,7 @@ FigureMatch? _tcbCast(String scrubbed) {
 ///   neighbours, as written or by default (`N2 Men roll away neighbor`, a
 ///   bare `N2 Men cross trails`): the role stays `who` and that param
 ///   becomes the numbered neighbours (`whom: nextNeighbors`). Any number
-///   `N0`–`N4` reads this way.
+///   `N0`–`N5` reads this way (`N5` since taxonomy v41, #2907).
 /// * The counterpart **already names neighbours** — a numbered set (`N2 Men
 ///   roll away prev neighbor`) or the current ones by number (`… N1`, `… N`,
 ///   `… neighbor 1`): the same set as the number is read as written; another
@@ -2453,7 +2595,7 @@ FigureMatch? _tcbCast(String scrubbed) {
 ///   as the note in the source's words (`with N3`).
 ///
 /// Only a role pair (`role1s`, `role2s`) follows the number, and the number is
-/// one the notation resolves (`N0`–`N4`). `N2 same-role neighbor …` is not
+/// one the notation resolves (`N0`–`N5`; `N5` since taxonomy v41, #2907). `N2 same-role neighbor …` is not
 /// read here: it stays custom, as `callersbox_subject_vocabulary_test` already
 /// records (no ordinal same-role token). A line that already carries a square
 /// bracket is left alone, so two brackets never meet, and a remainder no entry
@@ -2485,7 +2627,7 @@ FigureMatch? _tcbNumberedRolePair(String scrubbed) {
 /// `N2 Men allemande left 3/4`, so it is read exactly as
 /// [_tcbNumberedRolePair] reads that one (`who: nextRole1s`) *(user-ruled
 /// 2026-11-27)*. Only a role pair opens the line and only a lone `[with
-/// N0]`–`[with N4]` closes it; a line with any other `[`, or a `(…)`, is
+/// N0]`–`[with N5]` closes it; a line with any other `[`, or a `(…)`, is
 /// left to the other entries, as is any other subject (`Star right 3/4
 /// [with N2]`).
 FigureMatch? _tcbBracketedRolePair(String scrubbed) {
@@ -2501,7 +2643,7 @@ FigureMatch? _tcbBracketedRolePair(String scrubbed) {
 /// `role1s … [with N2]`: the pair (group 1), the rest of the line (group 2)
 /// and the number (group 3).
 final RegExp _bracketedRolePairRe = RegExp(
-  r'^\s*(role1s|role2s)\s+(\S.{0,200}?)\s*\[\s*with\s+(n[0-4])\s*\]\s*$',
+  r'^\s*(role1s|role2s)\s+(\S.{0,200}?)\s*\[\s*with\s+(n[0-5])\s*\]\s*$',
   caseSensitive: false,
 );
 
@@ -2729,7 +2871,7 @@ final RegExp _explicitN1Re = RegExp(
 /// `N2 role1s …`: the number (group 1), the pair (group 2) and the rest of
 /// the line (group 3).
 final RegExp _numberedRolePairRe = RegExp(
-  r'^\s*(n[0-4])\s+(role1s|role2s)\s+(\S.{0,200})$',
+  r'^\s*(n[0-5])\s+(role1s|role2s)\s+(\S.{0,200})$',
   caseSensitive: false,
 );
 
@@ -3425,14 +3567,15 @@ final RegExp _tcbCouplePassThroughRe = RegExp(
 
 /// The Caller's Box's `Role2s chain to shadow S2` and `role1s orbit … to
 /// corner C1`: a chain or an orbit whose target is a numbered shadow or a
-/// square's numbered corner. The shared grammar keeps a chain's `to neighbor
-/// N2` as its note, but not a shadow or corner number, and an orbit has no
-/// target at all, so these stayed custom.
+/// square's numbered corner, and its glossary's `Grand ladies chain to
+/// corner C2` (taxonomy v41, #2950). The shared grammar keeps a chain's `to
+/// neighbor N2` as its note, but not a shadow or corner number, and an orbit
+/// has no target at all, so these stayed custom.
 ///
 /// The trailer is taken out and the rest read through every other entry of
-/// [tcbFigureFrontEnd]; if that is a `chain` or an `orbit`, the trailer leads
-/// its note in the source's words (`to shadow S2; across the set`), as `to
-/// partner` does on a chain. No param holds a chain's or an orbit's target.
+/// [tcbFigureFrontEnd]; if that is a `chain`, a `grand_chain` or an `orbit`,
+/// the trailer leads its note in the source's words (`to shadow S2; across
+/// the set`), as `to partner` does on a chain. No param holds their target.
 /// Any other move stays as it read before: a promenade's `to …` is its
 /// destination, which has no numbered shadow.
 FigureMatch? _tcbToNumberedTarget(String scrubbed) {
@@ -3441,7 +3584,9 @@ FigureMatch? _tcbToNumberedTarget(String scrubbed) {
   final rest = '${m[1]!} ${m[3]!}'.replaceAll(_castWhitespaceRe, ' ').trim();
   final inner = _tcbReadWithout(rest, _tcbToNumberedTarget);
   if (inner == null || inner.forceCustom) return null;
-  if (inner.moveId != 'chain' && inner.moveId != 'orbit') return null;
+  if (!const {'chain', 'grand_chain', 'orbit'}.contains(inner.moveId)) {
+    return null;
+  }
   final target = m[2]!.replaceAll(_castWhitespaceRe, ' ');
   return FigureMatch(
     inner.moveId,
@@ -3450,6 +3595,61 @@ FigureMatch? _tcbToNumberedTarget(String scrubbed) {
     assumedSubject: inner.assumedSubject,
   );
 }
+
+/// The Caller's Box's grand chain with a comma tail: `Robins grand chain,
+/// form ring of 8` and `Robins grand chain (leave current Lark, skip one Lark,
+/// courtesy turn next Lark), with New Partner`. The tail says how the ring
+/// forms or whom the chain leaves you with; no param holds it, so it is kept
+/// as the note in the source's words, less a closing full stop, after any
+/// note the rest carries (a target or bracketed annotations); a count of
+/// places before the comma is still read as `places`.
+///
+/// Only a tail of those two shapes is read ([_tcbGrandChainNoteTail]):
+/// `form (a) ring (of <n>)` and `with (new|next|original) <partner,
+/// neighbor, corner or opposite>`. Any other tail keeps the line custom,
+/// because a comma joins a second figure elsewhere in the Caller's Box's
+/// text (`, slide Right`, `, make wave of 4`, `, Larks alle L 1/2`) and no
+/// list of figure words is complete enough to tell one from a note. The
+/// text before the comma is read through every other entry of
+/// [tcbFigureFrontEnd], and only a `grand_chain` takes the tail.
+FigureMatch? _tcbGrandChainTail(String scrubbed) {
+  final m = _tcbGrandChainTailRe.firstMatch(scrubbed.trim());
+  if (m == null) return null;
+  final tail = m[2]!.trim().replaceFirst(_tcbTrailingStop, '');
+  if (!_tcbGrandChainNoteTail.hasMatch(tail)) return null;
+  final inner = _tcbReadWithout(m[1]!, _tcbGrandChainTail);
+  if (inner == null || inner.forceCustom || inner.moveId != 'grand_chain') {
+    return null;
+  }
+  return FigureMatch(
+    inner.moveId,
+    params: inner.params,
+    note: combineFigureNotes(inner.note, tail),
+    assumedSubject: inner.assumedSubject,
+  );
+}
+
+/// Group 1 a line naming `grand chain`, with up to four words (a target or
+/// a count of places) and any bracketed annotations after it; group 2 the
+/// tail after its comma, which has no comma or bracket.
+final RegExp _tcbGrandChainTailRe = RegExp(
+  r'^(.{0,40}\bgrand\s+\S{0,20}\s*chain\b(?:\s+[^\s,;()\[\]]{1,20}){0,4}'
+  r'(?:\s*(?:\([^()]{1,120}\)|\[[^\[\]]{1,120}\]))*)'
+  r'\s*,\s*([^,;()\[\]]{1,80})$',
+  caseSensitive: false,
+);
+
+/// A full stop closing a tail, which the note leaves out.
+final RegExp _tcbTrailingStop = RegExp(r'\.$');
+
+/// The comma tails a grand chain keeps as its note: how the ring forms, or
+/// whom it leaves you with. Nothing else.
+final RegExp _tcbGrandChainNoteTail = RegExp(
+  r'^(?:form\s+(?:a\s+)?ring(?:\s+of\s+\d{1,2})?'
+  r'|with\s+(?:(?:new|next|original)\s+)?'
+  r'(?:partner|neighbou?r|corner|opposite)s?)$',
+  caseSensitive: false,
+);
 
 /// Group 1 the line before `to`, group 2 the target (`shadow S2`, `shadow
 /// S-1`, `corner C1`), group 3 what follows it, which must be annotations only.
@@ -3883,7 +4083,7 @@ FigureMatch? _passTheOceanToWave(String scrubbed) {
     final people = cell.substring(0, cell.length - 1);
     final isRole = _waveCentreCodes.containsKey(people);
     if (isRole != role) return null;
-    final who = role ? _waveCentreCodes[people] : tcbPassPeople[people];
+    final who = role ? _waveCentreCodes[people] : tcbPassPerson(people);
     return who == null ? null : (who: who, hand: hand);
   }
 
@@ -4719,7 +4919,7 @@ final RegExp _rightLeftThroughAnchor = RegExp(
 /// line's own words state a different hand. A second mapped cell, or one
 /// whose hand the line contradicts, stays in the note as the pre-v41 phrase
 /// (`role1s by the left in the center`). Everything else — a multi-cell run,
-/// an unmapped people code (`O`, `Ph`, `SRN`, …), a missing or non-`R`/`L`
+/// an unmapped people code (`Ph`, `SRN`, …), a missing or non-`R`/`L`
 /// tail — is PRESERVED VERBATIM as the note rather than approximated onto a
 /// token that means something else.
 FigureMatch? _starPromenadeAnnotation(String scrubbed) {
@@ -4781,7 +4981,7 @@ FigureMatch? _starPromenadeAnnotation(String scrubbed) {
       ? 'left'
       : null;
   if (hand == null) return null;
-  final center = tcbPassPeople[cell.substring(0, cell.length - 1)];
+  final center = tcbPassPerson(cell.substring(0, cell.length - 1));
   if (center == null) return null;
   return (center: center, hand: hand);
 }
@@ -4913,7 +5113,7 @@ Map<String, Object?>? tcbLongWaveHolds(
   if (m == null) return null;
   final code = m.group(1)!;
   if (_longWaveRoleCodes.contains(code)) return null;
-  final who = tcbPassPeople[code];
+  final who = tcbPassPerson(code);
   if (who == null) return null;
   return (who: who, hand: m.group(2) == 'r' ? 'right' : 'left');
 }
@@ -5368,12 +5568,17 @@ FigureMatch? _balancePairHandAnnotation(String scrubbed) {
     return null;
   }
 
-  final who1 = tcbPassPeople[ph1.substring(0, ph1.length - 1)];
-  final who2 = tcbPassPeople[ph2.substring(0, ph2.length - 1)];
+  final who1 = tcbPassPerson(ph1.substring(0, ph1.length - 1));
+  final who2 = tcbPassPerson(ph2.substring(0, ph2.length - 1));
   if (who1 == null || who2 == null) return null;
 
   final hand1 = handChar1 == 'r' ? 'right' : 'left';
   final hand2 = handChar2 == 'r' ? 'right' : 'left';
+  // A role token stays a token, for the reader's dialect to name; any other
+  // set is written as words, since the note is free text and a two-word
+  // token (`oppositeNeighbors`, v41) would otherwise show as it is stored.
+  String words(String token) =>
+      token.replaceAllMapped(_tokenWordStart, (m) => ' ${m[0]!.toLowerCase()}');
 
   // Strip the pair annotation and confirm the base resolves to `balance`.
   final stripped = scrubbed.replaceFirst(pairMatch.group(0)!, ' ').trim();
@@ -5383,8 +5588,14 @@ FigureMatch? _balancePairHandAnnotation(String scrubbed) {
   );
   if (match == null || match.moveId != 'balance') return null;
 
-  return _withAnnotationNote(match, '$who1 by the $hand1, $who2 by the $hand2');
+  return _withAnnotationNote(
+    match,
+    '${words(who1)} by the $hand1, ${words(who2)} by the $hand2',
+  );
 }
+
+/// Where a dancer token's next word starts (`oppositeNeighbors`).
+final RegExp _tokenWordStart = RegExp('[A-Z]');
 
 /// Matches a two-cell comma-joined hand annotation: each cell is 2–3
 /// alphanumeric characters total, ending in `H` (`MRH`, `WLH`, `MLH`,
@@ -5565,7 +5776,7 @@ _PerRoleClause? _parsePerRoleClause(String clause) {
   clause = clause.trim();
   final m = _perRoleClauseRe.firstMatch(clause);
   if (m == null) return null;
-  final who = tcbPassPeople[(m.group(1)! + (m.group(2) ?? '')).toLowerCase()];
+  final who = tcbPassPerson((m.group(1)! + (m.group(2) ?? '')).toLowerCase());
   if (who == null) return null;
 
   var rest = m.group(3)!.trim();
@@ -5740,10 +5951,12 @@ final RegExp _namedRoleClauseRe = RegExp(
 /// not, so no gendered shorthand is frozen into a note.
 bool _isDancerTagBody(String body) {
   final tag = body.trim().toLowerCase();
-  return _dancerTagRe.hasMatch(tag) && tcbPassPeople.containsKey(tag);
+  return _dancerTagRe.hasMatch(tag) && tcbPassPerson(tag) != null;
 }
 
-final RegExp _dancerTagRe = RegExp(r'^[nps][0-9]?$');
+// `O`/`ON`, the opposite neighbor, and `TB`, the trail buddy where the
+// dance's formation names one, since taxonomy v41 (#2907).
+final RegExp _dancerTagRe = RegExp(r'^(?:[nps][0-9]?|on?|tb)$');
 
 /// True iff [body] contains at least one lowercase ASCII letter (`a`–`z`).
 /// Used as the shape-rule discriminant: prose has lowercase words; shorthand
@@ -5774,7 +5987,7 @@ bool _annotationBodyHasLowercase(String body) =>
 /// N3`), and a line that is not `zig_zag` after annotation stripping is not a
 /// weave.
 ///
-/// `with neighbor N2` (`N0`–`N4`) is read as `with N2 neighbor`, so the
+/// `with neighbor N2` (`N0`–`N5`) is read as `with N2 neighbor`, so the
 /// subject is the `who` (the maintainer's ruling, 2026-12-11: "weave the line
 /// is a zigzag", with `who` from the subject and the codes as the note, which
 /// since v41 holds only a bracket that is not a whole path).
@@ -5892,7 +6105,7 @@ _WeavePath? _weavePath(String body) {
     if (sides.isNotEmpty && side == sides.last) return null;
     sides.add(side);
     if (code != null) {
-      destination = tcbPassPeople[code];
+      destination = tcbPassPerson(code);
       if (destination == null) return null;
       legEnded = true;
     }
@@ -5940,10 +6153,10 @@ final int _zigZagMaxPlaces =
 final RegExp _weaveAnchor = RegExp(r'\bweave\b', caseSensitive: false);
 
 /// `with neighbor N2`: group 1 the word, group 2 the neighbor code. Only
-/// `N0`–`N4`, the codes the shared reader maps; `with neighbor N5` stays
-/// unread, and so custom.
+/// `N0`–`N5`, the codes the shared reader maps (`N5` since taxonomy v41,
+/// #2907); `with neighbor N6` stays unread, and so custom.
 final RegExp _weaveNeighborCodeRe = RegExp(
-  r'\bwith\s+(neighbors?)\s+(n[0-4])\b',
+  r'\bwith\s+(neighbors?)\s+(n[0-5])\b',
   caseSensitive: false,
 );
 
@@ -6197,8 +6410,8 @@ bool _isSquareRoleSetDescriptor(String body) =>
 ///     is a side run and the others are prose, which becomes the note
 ///     (`Pass through along (NR) (optional)`, #1971);
 ///   * the annotation is not entirely `<people-code><R|L>` cells, or any
-///     people code is absent from [tcbPassPeople] (`O`, `Ph`, `SRN`, `C4`+,
-///     out-of-range neighbors/shadows) — never approximated onto a token that
+///     people code names no set by [tcbPassPerson] (`Ph`, `SRN`, `C4`+,
+///     out-of-range neighbors/shadows, `TB` with no formation) — never approximated onto a token that
 ///     means something else. A dancer the slot it would fill does not accept
 ///     (`Form long waves (C2R)`: opposites are not an invertible pair) is not
 ///     written either; the side still reads and the run is kept as the note;
@@ -6346,7 +6559,7 @@ FigureMatch? _decodeSideRunAnnotation(String scrubbed) {
         ? 'left'
         : null;
     if (side == null) return null;
-    final who = tcbPassPeople[cell.substring(0, cell.length - 1)];
+    final who = tcbPassPerson(cell.substring(0, cell.length - 1));
     if (who == null) return null;
 
     // Sides alternate by parity; derive the base (position-1) side and require
@@ -6663,7 +6876,7 @@ const Set<String> _filler = {'your', 'the', 'a', 'an'};
 ///   general [_decodeSideRunAnnotation] (#843). The line still structures through the
 ///   shared recognizer; it simply keeps the taxonomy's defaults instead of the
 ///   values the run states. `Square through 2 (C1R;C2L)` stays a
-///   `square_through`, and `Pass through along (OR)` stays a `pass_through`.
+///   `square_through`, and `Pass through along (PhR)` stays a `pass_through`.
 ///
 /// Either way no token is invented, which is the property that matters. The
 /// second bullet already applied to `square_through` before #843; that issue's
@@ -6683,30 +6896,30 @@ const Set<String> _filler = {'your', 'the', 'a', 'an'};
 ///   `P6`+ and every `P-n` are absent from this map; the decoder that reads
 ///   them declines the run (see the bucket list above for what declining costs
 ///   per decoder — custom for some, still-structures for others).
-/// - `N5`+, `N-1`, `N-2`, `S3`+, `S-n` — beyond the modelled neighbor/shadow
-///   depth. A line's SUBJECT reads `S-1 shadow` as the bare shadow, by
+/// - `N5` (taxonomy v41, #2907) maps to `fifthNeighbors`; `N6`+, `N-1`,
+///   `N-2`, `S3`+, `S-n` are beyond the modelled neighbor/shadow depth, by
+///   the maintainer's ruling on that issue. A line's SUBJECT reads `S-1 shadow` as the bare shadow, by
 ///   maintainer ruling (`dancerWords` in `taxonomy/dance_vocabulary.dart`).
 ///   This map was not extended to match: pass codes like `S-1R` (about ten
 ///   corpus dances) still decline the run, as they did before that ruling.
-/// - `Ph*` (phantoms), `TB*` (trail buddy), `SR*` (same-role), and bare `R`/`L`
+/// - `TB` (trail buddy) is not in this map: it names a set by the dance's
+///   formation (taxonomy v41, #2907), so every decoder reads codes through
+///   [tcbPassPerson], which asks [trailBuddyDancerSet]. With no formation it
+///   declines, as an absent code does.
+/// - `Ph*` (phantoms), `SR*` (same-role, `SRTB` included), and bare `R`/`L`
 ///   (states a hand but no dancer at all; [grandRightAndLeftFromPassList]
 ///   reads a whole list of them after `In columns across the hall,`, with no
 ///   `who`, by the maintainer's ruling of 2026-12-11). One exception sits outside this
 ///   map: the hey decoders alone ([_hey], and [_eighthHey] for its single
 ///   cell) read `SRN`/`SRN1` as `sameRoles` (see [_heyPassPeople]). Every
 ///   other `SR*` code, and every other decoder, still declines.
-/// - `O` — the glossary's *"opposite"* (`docs/research/callersbox.md`), the
-///   most common unmapped prefix in the corpus (72 cells, ahead of `Ph` 21 and
-///   `SRN` 17). It is listed here because its absence was previously
-///   undocumented, which read as an oversight rather than a decision: the code
-///   is real, and a reader checking the glossary against this map would find it
-///   missing with no reason given.
-///
-///   The 2026-08-11 ruling that there was no `opposites` token is superseded:
-///   taxonomy v38 adds one (#1975) and maps `C2` to it. `O` itself is still
-///   declined. In the corpus it sits in side runs such as `Neighbor swing
-///   (OR)`, where "opposite" does not read, so mapping it waits on what those
-///   runs mean.
+/// - `O` and `ON` — the glossary's *"opposite"* in a three- or
+///   four-face-four and *"opposite neighbor"* (`docs/research/callersbox.md`).
+///   `O` was the most common unmapped prefix in the corpus (72 cells, ahead of
+///   `Ph` 21 and `SRN` 17), declined until taxonomy v41, when the maintainer
+///   ruled on #2907 that both name `oppositeNeighbors`, the neighbor you
+///   begin facing, not the square's `opposites` `C2` names. The ruling covers
+///   the side runs such as `Neighbor do si do (OR)` that had kept it waiting.
 const Map<String, String> tcbPassPeople = {
   // Glossary (Corners (square)), mapped since taxonomy v38 (#1975).
   'c1': 'firstCorners',
@@ -6738,6 +6951,14 @@ const Map<String, String> tcbPassPeople = {
   'n2': 'nextNeighbors',
   'n3': 'thirdNeighbors',
   'n4': 'fourthNeighbors',
+  // v41 (#2907, the maintainer's ruling): `N5`. `N6`+ and every `N-n` are
+  // still absent.
+  'n5': 'fifthNeighbors',
+  // Glossary: "O Opposite in a 3-face-3/4-face-4", "ON Opposite neighbor",
+  // "the neighbor you're facing". v41 (#2907, the maintainer's ruling): both
+  // are the opposite neighbors, not the `opposites` `C2` names above.
+  'o': 'oppositeNeighbors',
+  'on': 'oppositeNeighbors',
   's': 'shadows',
   // Glossary (Shadows): "Shadow S1 is the first shadow you encounter one
   // hands-four away from your partner. S2 is one hands-four beyond that" — so
@@ -6747,6 +6968,15 @@ const Map<String, String> tcbPassPeople = {
   '1': 'ones',
   '2': 'twos',
 };
+
+/// The dancer set The Caller's Box's people code [code] (lower case, no hand)
+/// names: [tcbPassPeople], or `TB`, the trail buddy, which names a different
+/// dancer by the dance's formation ([trailBuddyDancerSet], v41, #2907), or
+/// `null`. Every decoder reads codes through this, so they cannot disagree
+/// about `TB`.
+String? tcbPassPerson(String code) =>
+    tcbPassPeople[code] ??
+    (code == 'tb' ? trailBuddyDancerSet(code: true) : null);
 
 /// A hey fraction token -> `length`. Absent => `full` (TCB's default for a
 /// full, 16-beat hey). The length is read from the FRACTION, not the pass count.
@@ -7274,7 +7504,7 @@ final RegExp _passCell = RegExp('^$_passCellShape\$');
         ? 'left'
         : null;
     if (hand == null) return null;
-    final person = tcbPassPeople[cell.substring(0, cell.length - 1)];
+    final person = tcbPassPerson(cell.substring(0, cell.length - 1));
     if (person == null) return null;
 
     // Hands alternate by parity; derive the base (position-1) hand and require
@@ -7761,12 +7991,13 @@ FigureMatch? _hey(String scrubbed) {
 const Set<String> _heyRicochetPairs = {'role1s', 'role2s', 'ones', 'twos'};
 
 /// The pairs the hey's display takes as the centre pair when one makes the
-/// first pass (`Renderer`'s pair tokens): [_heyRicochetPairs], the threes and
-/// fours, and the first and second corners.
+/// first pass (`Renderer`'s pair tokens): [_heyRicochetPairs], the threes,
+/// fours and fives, and the first and second corners.
 const Set<String> _heyDisplayCentrePairs = {
   ..._heyRicochetPairs,
   'threes',
   'fours',
+  'fives',
   'firstCorners',
   'secondCorners',
 };
@@ -7846,7 +8077,7 @@ final RegExp _heyTrailingBracketRe = RegExp(r'^(.*?)\s*\[([^\[\]]{1,120})\]$');
 /// left and wave decoders, and nobody has said what the code means there.
 /// *(Agent's call.)*
 String? _heyPassPeople(String code) =>
-    tcbPassPeople[code] ?? _heyOnlyPassPeople[code];
+    tcbPassPerson(code) ?? _heyOnlyPassPeople[code];
 
 const Map<String, String> _heyOnlyPassPeople = {
   'srn': 'sameRoles',
@@ -8187,7 +8418,7 @@ Figure? tcbHoleInTheWall(
     who = subject;
   } else if (word != null) {
     if (code != null && code[0] != word[0]) return null;
-    who = code == null ? resolveDancerSetPhrase(word) : tcbPassPeople[code];
+    who = code == null ? resolveDancerSetPhrase(word) : tcbPassPerson(code);
   } else {
     who = null;
   }
@@ -8919,7 +9150,7 @@ _Pass? _codedPass(String cell, {required Map<String, String> sides}) {
   if (cell.length < 2) return null;
   final side = sides[cell[cell.length - 1]];
   if (side == null) return null;
-  final who = tcbPassPeople[cell.substring(0, cell.length - 1)];
+  final who = tcbPassPerson(cell.substring(0, cell.length - 1));
   return who == null ? null : _Pass(who, side);
 }
 

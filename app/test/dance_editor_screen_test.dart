@@ -2728,8 +2728,9 @@ void main() {
         ),
       );
       await _pumpEditor(tester, repos, danceId: 'd2');
-      // The meter is the rule: twelve beats in 3/2 are four bars, though the
-      // phrase structure is the standard one, two beats a bar.
+      // With no stated beats per bar, the meter outranks the phrase
+      // structure (ADR-006 §5.5): twelve beats in 3/2 are four bars, though
+      // the phrase structure is the standard one, two beats a bar.
       expect(find.text('4 bars'), findsOneWidget);
 
       // Corrected to 2/2, the figure keeps its 4 bars: its count is now 8
@@ -2767,6 +2768,52 @@ void main() {
       final saved = await _saveAndRead(tester, repos, 'd2');
       expect(saved.meter, '3/2');
       expect((saved.figuresSource as DecodedFigures).figures.single.beats, 12);
+    });
+
+    // The guard of #2970: a 4/4 dance counted in 2 times its figures in bars
+    // of 2 beats, not of the meter's 4.
+    testWidgets('a dance in 4/4 counted in 2 times its figures in bars of 2 '
+        'beats, and keeps their bars when the count is typed (#2970)', (
+      tester,
+    ) async {
+      final repos = openTestRepositories();
+      await repos.dances.create(
+        Dance(
+          id: 'd2',
+          title: 'Counted in Two',
+          form: DanceForm.ecd,
+          meter: '4/4',
+          beatsPerBar: 2,
+          formation: const Formation(FormationShape.dupleMinor),
+          figures: [
+            testFigure(move: 'ecd_circle', params: {'beats': 8}),
+          ],
+          createdAt: _now,
+          updatedAt: _now,
+        ),
+      );
+      await _pumpEditor(tester, repos, danceId: 'd2');
+      expect(find.text('4 bars'), findsOneWidget);
+
+      // Cleared, the meter counts the bars again: the figure keeps its 4
+      // bars, now 16 beats, and the notice says so.
+      await tester.enterText(
+        find.byKey(const ValueKey('beats-per-bar-field')),
+        '',
+      );
+      await tester.pump();
+      expect(find.text('4 bars'), findsOneWidget);
+      expect(
+        find.text(
+          'Figure counts changed so each figure keeps its bars, now with 4 '
+          'beats to the bar.',
+        ),
+        findsOneWidget,
+      );
+      await tester.pumpAndSettle();
+      final saved = await _saveAndRead(tester, repos, 'd2');
+      expect(saved.beatsPerBar, isNull);
+      expect((saved.figuresSource as DecodedFigures).figures.single.beats, 16);
     });
 
     testWidgets('a Meter that leaves a count no whole number of beats changes '

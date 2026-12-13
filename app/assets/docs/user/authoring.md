@@ -486,6 +486,25 @@ another where there is not.
   it, such as *Ladies of London*, keeps its name. Like the title, it is a
   plain field: the editor does not strike discouraged words in it as you
   type.
+- **Tempo** — for an English dance only: how fast the tune is played, in
+  beats per minute, as a whole number from 30 to 300, such as `112`. The
+  field takes digits only, and leaving it empty means the tempo is not
+  stated. It sits beside **Meter** and **Key**. Changing a dance to another
+  type clears it when you save. The dance's detail view and its Perform card
+  show it after the meter and key, such as *Meter: 3/2 · Key: G minor ·
+  Tempo: 112 BPM*. It does not set the Perform metronome.
+- **Counted in** — for an English dance only: how many beats a bar is counted
+  in, when that differs from what the meter says, as a whole number from 1 to
+  12. A dance written in 4/4 is often counted in 2: type `2`, and its bars hold
+  two beats each. Leave it empty to count by the **Meter**. It sits beside
+  **Meter** and works the same way: changing it sets the phrases and the
+  figures' counts as a Meter edit does (see
+  [When you change the Meter](#when-you-change-the-meter)). Where the phrases
+  differ in beats to the bar (an A in 3/4 and a B in 6/8), each phrase counts
+  its own bars, so the count has no effect there and is not shown. Changing a dance to
+  another type clears it when you save. The dance's detail view and its Perform
+  card show it after the meter where the two differ, such as
+  *Meter: 4/4 · Counted in 2*.
 
 ### Notes
 
@@ -533,7 +552,7 @@ updates the default used everywhere.
 | **Mixed level** | For dances that span the difficulty scale |
 | **Composed** / **Revised** | A year, optionally with a month and day; for an English dance, Composed is a year, up front beside the authors |
 | **Interpreted by** / **Interpreted in** | Who reconstructed the dance from its original, and when; for an English dance, up front, with Interpreted in as a year beside the names |
-| **Meter** / **Key** | The tune's written meter and key; up front for an English dance, with its **Barnes reference** |
+| **Meter** / **Key** | The tune's written meter and key; up front for an English dance, with its **Barnes reference** and **Tempo** |
 | **Kind of square** / **Repeat order** / **New partner** / **Singing call** | A square's own fields; up front for a square dance (**Free form** shows for a square only) |
 | **Tags** | Your own labels |
 | **Tunes** | Tunes you like with this dance |
@@ -813,7 +832,7 @@ full hey, `hey` gives a full hey and `half hey` still a half hey.
 In a contra or English dance, a line the dance's own type can't read is tried
 as the other type's figures: `siding` or `set and turn single` typed in a
 contra dance gives the English figures, and the row says so, as in "siding ·
-English (ECD)"; `California twirl` in an English dance gives the contra one.
+English (ECD)"; `star through` in an English dance gives the contra one.
 That happens only when the whole line reads as the other type's figures and
 the dance's own type has no figure like any of them. A line the dance's own
 type reads keeps that reading: `lead up` in a contra dance is contra's up the
@@ -904,8 +923,12 @@ reads callers' shorthand too:
   and left-hand stars, `Rsh` and `Lsh` (or `R-sh`) the right and left shoulder,
   `ptr` and `nbr` partner and neighbor, and `R-file` and `L-file` the right and
   left file.
-- `Heads` are the head couples (`Heads forward and back`), and `Head men` or
-  `Side larks` the head or side dancers by role (`Head men cross`).
+- `Heads` are the head couples (`Heads forward and back`), and `Head men`,
+  `Head man` or `Side larks` the head or side dancers by role (`Head men
+  cross`).
+- The plural `leads` and `follows` are the roles wherever dancers are named
+  (`Leads cross`, `Head leads cross`, `Set to the follows`), whatever role
+  words you use. `Side lady` on its own is still the ladies siding.
 - `the` before dancers changes nothing: `3s gate the 2s`.
 - `Everyone siding with neighbor` is neighbors siding.
 - `circle 6-hands to the right once round` and `hands six halfway` say the
@@ -915,6 +938,14 @@ reads callers' shorthand too:
 - `lead down the middle and back` is a lead down and a lead back, `ladies
   chain and back` a chain and a chain back to place, and `corners balance
   forward and back` one balance forward.
+- Mirror figures: `mirror gypsy` and `partners mirror shoulder round` are a
+  shoulder round by opposite shoulders, and `mirror siding`, `mirror back to
+  back`, `mirror arm` and `neighbors mirror turn` (a hand turn) work the same
+  way. `partners shoulder round, men by the right, women by the left` is one
+  too, as is the same for a siding or back to back, and which role takes
+  which shoulder is kept as its note, in your role words. `turn single away from partner`
+  and `turn single toward partner` turn relative to your partner, and so does
+  `partners turn single away from each other`.
 - Where a figure ends can follow it: `turn single, ending in original
   places`, `cross and end in progressed places`.
 
@@ -971,8 +1002,9 @@ unrecognized figure, as you typed it, count included.
 **Bar ranges in English dances.** A line that starts with a bar range (`1-4
 partners set and turn single`, `(5-8) circle left`, `A1 1-8 lead up`) counts
 those bars by the dance's **Meter**: `1-4` is 8 beats in 2/2 and 12 in 3/2 or
-3/4. With no meter, a bar counts the beats of the phrase structure, as the
-**Bars** field does.
+3/4. A dance **Counted in** a number of beats counts that many instead (`1-4`
+is 8 beats in a 4/4 dance counted in 2). With neither, a bar counts the beats
+of the phrase structure, as the **Bars** field does.
 
 - Where the phrase structure's phrases differ in beats per bar (`A:2*4*3 +
   B:1*8*2`, an A in 3/4 and a B in 6/8), the Meter doesn't decide it: each bar
@@ -1229,10 +1261,13 @@ bar and a half. Half a bar is taken only where it is a whole number of beats, so
 not in triple time: in a tune with three beats to the bar, the field asks for
 whole bars instead. The app works in beats underneath.
 
-**How long a bar is.** A bar holds the beats of the dance's **Meter**: 2/2, 2/4,
-6/8 and 6/4 have two; 3/2, 3/4, 9/8 and 9/4 three; 4/4, 12/8 and 12/4 four. So
-in 3/2 two bars are 6 beats. With no meter the phrase structure says, so
-`4*8*3` (four 8-bar phrases of three beats) makes 2 bars 6 beats too.
+**How long a bar is.** A bar holds the beats the dance is **Counted in**, when
+it says. Otherwise it holds the beats of the dance's **Meter**: 2/2, 2/4, 6/8
+and 6/4 have two; 3/2, 3/4, 9/8 and 9/4 three; 4/4, 12/8 and 12/4 four. So in
+3/2 two bars are 6 beats, and in a 4/4 dance counted in 2 they are 4. With
+neither the phrase structure says, so `4*8*3` (four 8-bar phrases of three
+beats) makes 2 bars 6 beats too. Where the phrases differ in beats to the bar,
+each bar counts its own phrase's.
 
 **Where bars show.** The dance's page and Perform show bars too, and so do the
 dance's warnings, the running **Total** under the figures (see
@@ -1248,7 +1283,8 @@ card stays in beats.
 
 #### When you change the Meter
 
-Typing a **Meter** that states other beats to the bar than before sets them in
+Typing a **Meter** that states other beats to the bar than before (or a
+**Counted in** number, which outranks the Meter) sets them in
 the phrase structure as well, keeping its phrases and their bars, so the
 phrases stay whole bars long: the standard four 8-bar phrases become `4*8*3` in
 3/2, as an import of the dance writes them, and the standard structure again in
@@ -1472,6 +1508,12 @@ upgrades only a line that is a star promenade and nothing else; a line with
 more in it, or a part of a "while" figure, stays as it is until you import the
 dance again. In a dance from any other source, or one you made in the app, a
 star promenade line stays as it is.
+
+A "trail buddy" line is upgraded only in a dance imported from The Caller's
+Box, by the dance's formation as it is now: in a four-facing-four or
+three-facing-three dance it becomes the trail buddies, and in any other
+formation the shadows. In a dance whose formation is "other", or from anywhere
+else, it stays as it is.
 
 A dance whose stored figures the app cannot read at all is left out of the scan
 rather than upgraded, and its stored text is not touched. The dance's own page

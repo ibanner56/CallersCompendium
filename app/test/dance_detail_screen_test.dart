@@ -595,6 +595,59 @@ void main() {
     );
   });
 
+  testWidgets('shows an English dance\'s tempo after the meter and key '
+      '(#2969)', (tester) async {
+    final repos = openTestRepositories();
+    await repos.dances.create(
+      _dance(
+        id: 'tempo',
+      ).copyWith(form: DanceForm.ecd, meter: '6/8', tempo: 112),
+    );
+
+    await _pumpDetail(tester, repos, 'tempo');
+    expect(
+      find.descendant(
+        of: find.byKey(const ValueKey('dance-detail-tune-details')),
+        matching: find.text('Meter: 6/8 · Tempo: 112 BPM'),
+      ),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets('shows a stated beats per bar after a meter that says '
+      'otherwise, and not after one that says the same (#2970)', (
+    tester,
+  ) async {
+    final repos = openTestRepositories();
+    await repos.dances.create(
+      _dance(
+        id: 'counted',
+      ).copyWith(form: DanceForm.ecd, meter: '4/4', beatsPerBar: 2),
+    );
+    await repos.dances.create(
+      _dance(
+        id: 'same',
+      ).copyWith(form: DanceForm.ecd, meter: '2/2', beatsPerBar: 2),
+    );
+
+    await _pumpDetail(tester, repos, 'counted');
+    expect(
+      find.descendant(
+        of: find.byKey(const ValueKey('dance-detail-tune-details')),
+        matching: find.text('Meter: 4/4 · Counted in 2'),
+      ),
+      findsOneWidget,
+    );
+    await _pumpDetail(tester, repos, 'same');
+    expect(
+      find.descendant(
+        of: find.byKey(const ValueKey('dance-detail-tune-details')),
+        matching: find.text('Meter: 2/2'),
+      ),
+      findsOneWidget,
+    );
+  });
+
   testWidgets('shows only the key when no meter is set', (tester) async {
     final repos = openTestRepositories();
     await repos.dances.create(
@@ -4159,7 +4212,9 @@ void main() {
       await _pumpDetail(tester, repos, 'free');
       expect(find.text('A1'), findsNothing);
       expect(find.text('A2'), findsNothing);
-      expect(find.textContaining('beats'), findsWidgets);
+      // The figures still show, each with its count: "(8)", a square's
+      // default figure count format (#2231).
+      expect(find.textContaining(RegExp(r'^\(\d+\)$')), findsWidgets);
       expect(find.byKey(const ValueKey('warnings-card')), findsNothing);
       expect(
         find.byKey(const ValueKey('dance-detail-free-form')),
