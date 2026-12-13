@@ -2075,8 +2075,8 @@ instead.
   holds no `,` or `;` outside parentheses and no `//`, `||` or `while`, so no
   second figure or alternative hides in the note, and the heading's only note
   is `modified`, so no other note is lost.
-- **Measured** on the full-permission corpus against `main` at 3cd296e6e: 19
-  dances change and custom figures fall from 10,311 to 10,283. That is 23 of
+- **Measured** on the full-permission corpus against `main` at 83370986e: 19
+  dances change and custom figures fall from 10,196 to 10,168. That is 23 of
   the 27 trade the wave lines and all 4 modified box the gnat lines. The 28th
   is one 0-beat `Face center` line, which now folds into the trade before it
   as that figure's note. No beat totals change and no structured figure is
