@@ -4321,6 +4321,33 @@ bumps](#dance-links-and-taxonomy-bumps)).
       the same figure; a test now reads the new one back.
     - **Older devices (ECD v1)** still show and index the doubled word. No
       stored figure changes.
+- v2, also (a forward and back on a diagonal, #2968, ADR-006 §7.5):
+    `ecd_forward_and_back.where` gains `rightDiagonal` and `leftDiagonal`
+    (the maintainer asked on 2026-12-13). The rest is the author's call unless
+    noted:
+    - **A `choice`, not a `direction`.** The values are the shared direction
+      vocabulary's strings, added to the existing `choice`. Rejected: making
+      `where` a `direction` kind, which words `up` as "facing up" and would
+      change the canonical text of every stored `up a double`. A `choice` has
+      no opposites (`ParamOpposites`), so nothing flips the two; the issue's
+      "mirrored" was dropped for that reason (no mirror operation reaches a
+      built-in ECD `where`).
+    - **Display and canonical text.** A diagonal reads "forward on the right
+      diagonal a double and back" (`ecdTemplateFor`, a special case on the two
+      values). The movement's `renderTemplate` is untouched, so no stored
+      figure's canonical text changes, and v2's one-time rebuild
+      (`ecdTaxonomyV2CanonicalRebuildDoneKey`) is all that re-indexes.
+    - **Reading.** The ECD line reader reads `forward and back`, `go forward
+      and back`, `advance and retire`, `forward` and `go forward` followed by
+      `on the right diagonal` or `on right diagonal` (and left), and reads
+      `advance and retire` alone as a forward and back. A diagonal with no side
+      (`on the diagonal`, `diagonally`) stays source text (the maintainer's
+      ruling, as The Caller's Box adapter keeps an unsided diagonal); the
+      displayed line reads back as the same figure.
+    - **Older devices (ECD v1)** reject the value in validation, as for any
+      value a build does not know; the v2 rebuild re-indexes it once the
+      device updates. No stored figure changes, and the dance-link dictionary
+      is untouched (it already holds both values).
 
 ### Square taxonomy versions
 
