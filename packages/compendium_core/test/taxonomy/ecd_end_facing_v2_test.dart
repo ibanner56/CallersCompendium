@@ -215,6 +215,21 @@ void main() {
         ),
         'ones back-to-back and face up, into a line of four',
       );
+      // A turn single's facing follows its destination, as a cast's does.
+      final single = _fig('ecd_turn_single', {
+        'who': ['partners'],
+        'shoulder': 'right',
+        'destination': 'place',
+        'endFacing': 'in',
+      });
+      expect(
+        _show(single),
+        'partner turn single right back to place and face in',
+      );
+      final back = _one(_show(single));
+      expect(back.move, 'ecd_turn_single');
+      expect(back.params['destination'], 'place');
+      expect(back.params['endFacing'], 'in');
     });
 
     test('a face step', () {
@@ -363,6 +378,25 @@ void main() {
         }),
         isFalse,
       );
+    });
+
+    // Mutation caught: storing an unstated `endFacing` on a movement that
+    // gained it in v2, which an ECD v1 build's `validateFigure` refuses as an
+    // unknown param on a figure that states nothing new.
+    test('an unstated facing is not stored where v1 had none', () {
+      for (final move in _ecd.moves.values) {
+        if (!move.params.containsKey(ecdEndFacingWhomParam)) continue;
+        final v1 = ecdEndFacingV1Moves.contains(move.id);
+        if (move.id == 'ecd_face') continue; // new in v2; seeds `up`
+        expect(
+          _ecd.entryParams(move.id).containsKey('endFacing'),
+          v1,
+          reason: move.id,
+        );
+        final params = <String, Object?>{'endFacing': ParamVocab.unspecified};
+        _ecd.dropUnstatedParams(move.id, params);
+        expect(params.containsKey('endFacing'), v1, reason: move.id);
+      }
     });
 
     test('a stale dancer or words are not stored', () {

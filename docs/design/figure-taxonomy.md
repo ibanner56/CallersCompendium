@@ -3546,8 +3546,13 @@ bumps](#dance-links-and-taxonomy-bumps)).
       of them, turn single included (the maintainer's ruling); seven had it
       at v1 (`ecdEndFacingV1Moves`). The 35 that gain it show it in their
       template as `[and face {endFacing}]`, before the destination
-      ("ones cast down to second place and face out") except where the
-      destination comes first in the template. Wording: "and face up", "and
+      ("ones back-to-back and face up, into a line of four"), except on a cast and a turn
+      single, where it follows it ("ones cast down to second place and face
+      out", "partners turn single right back to place and face in").
+      An unstated `endFacing` on those 35 is never stored
+      (`Taxonomy.neverStoresParamValue`), so a figure that states no facing
+      holds no key an ECD v1 build would refuse; the seven keep storing it
+      as at v1. Wording: "and face up", "and
       face first corners" (the selector in the dialect's terms), "and face
       {words}" for `custom`; a `facingDancer` or `custom` that states no
       dancers or words reads as nothing.
@@ -3567,11 +3572,13 @@ bumps](#dance-links-and-taxonomy-bumps)).
       partners rather than one with that note.
     - **Keys.** `figureSnippetSignature` leaves out an unstated `endFacing`
       on the 35 movements that gain it, and adds the two new params only
-      when their value reads them, so no figure stored at v1 changes its
-      snippet key; `figureCanonicalKey` drops the two params unless their
+      when their value reads them, so no figure a v1 build stored changes
+      its snippet key unless the migration below rewrites it; `figureCanonicalKey` drops the two params unless their
       value reads them. Canonical and display text change only for figures
       with a stated end facing on one of the 35, which no v1 build could
-      store.
+      store, and for the turn singles the migration below rewrites: their
+      snippet key now holds the facing, so a walkthrough snippet saved for
+      such a turn single no longer applies to it.
     - **Migration.** A turn single stored with a note part reading exactly
       "end facing partners" or "end facing neighbors" (the v1 reader's
       reading of `face P` and `face N`), and no end facing, gets

@@ -288,7 +288,9 @@ class Taxonomy {
   /// `destinationText` (ECD v2, #2860) unless its `placeOf` or `custom`
   /// destination states it, an ECD end facing's `endFacingWhom` or
   /// `endFacingText` (ECD v2, #2861) unless its `facingDancer` or `custom`
-  /// facing states it, a forward and back's `formationText` (v41)
+  /// facing states it, an unstated `endFacing` on an ECD movement that took
+  /// it only in v2 (#2861, [neverStoresParamValue]), a forward and back's
+  /// `formationText` (v41)
   /// unless a `custom` formation states words, a balance's unstated shape
   /// (v41, [_dropUnstatedBalanceParams]), a mirror figure's `center`
   /// (v41, #2829) unless it names a pair and the figure is mirrored, and a
@@ -381,16 +383,32 @@ class Taxonomy {
   /// and a mirror figure's `center` kept only while it is mirrored. A value of
   /// one of those is stored on a figure that states its sibling, so judging
   /// it alone would hide a filter that matches.
+  ///
+  /// An ECD movement that gained `endFacing` in v2 (#2861) never stores it
+  /// unstated, so a figure that states no facing holds no key an ECD v1
+  /// build would refuse; the seven that had it at v1
+  /// ([ecdEndFacingV1Moves]) store it as they did.
   bool neverStoresParamValue(String moveId, String param, Object? value) =>
-      switch ((moveId, param)) {
-        ('figure_8', figure8DoubleParam) => value != true,
-        ('rory_o_more', roryTwoPlacesParam) ||
-        ('roll_away', 'where') ||
-        ('star_promenade', 'center') ||
-        ('star_promenade', 'centerHand') => value == ParamVocab.unspecified,
-        ('contra_corners', contraCornersFractionParam) => value != 'half',
-        _ => false,
-      };
+      param == 'endFacing' && value == ParamVocab.unspecified
+      ? _isEcdEndFacingV2Move(moveId)
+      : switch ((moveId, param)) {
+          ('figure_8', figure8DoubleParam) => value != true,
+          ('rory_o_more', roryTwoPlacesParam) ||
+          ('roll_away', 'where') ||
+          ('star_promenade', 'center') ||
+          ('star_promenade', 'centerHand') => value == ParamVocab.unspecified,
+          ('contra_corners', contraCornersFractionParam) => value != 'half',
+          _ => false,
+        };
+
+  /// Whether [moveId] is an ECD movement that took `endFacing` only from
+  /// v2: one with the end-facing dependents, outside [ecdEndFacingV1Moves].
+  bool _isEcdEndFacingV2Move(String moveId) {
+    final def = resolve(moveId);
+    return def != null &&
+        def.params.containsKey(ecdEndFacingWhomParam) &&
+        !ecdEndFacingV1Moves.contains(def.id);
+  }
 
   /// [params] as a figure of [move] stores them: without a value an alias
   /// listed as a move ([MoveAlias.listedAsMove]) pins, which the alias

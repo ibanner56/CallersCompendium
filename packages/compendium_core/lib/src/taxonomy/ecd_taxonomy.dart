@@ -314,7 +314,7 @@ final Taxonomy ecdTaxonomy = Taxonomy(
         'beats': _beats(4),
       },
       renderTemplate:
-          '{who} {move} [{shoulder}] [and face {endFacing}] [{destination}]',
+          '{who} {move} [{shoulder}] [{destination}] [and face {endFacing}]',
       searchKeywords: const ['cloverleaf turn single'],
     ),
     MoveDef(
