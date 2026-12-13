@@ -699,12 +699,13 @@ class _ProgramView extends StatelessWidget {
         ),
         SettingsDropdownRow(
           tileKey: const ValueKey('general-venue-call-count'),
-          title: Text(l10n.settingsProgramVenueCallCountTitle),
+          title: l10n.settingsProgramVenueCallCountTitle,
           subtitle: Text(l10n.settingsProgramVenueCallCountSubtitle),
           isThreeLine: true,
-          dropdownBuilder: (expanded) => AppDropdownField<int>(
+          dropdownBuilder: (expanded, label) => AppDropdownField<int>(
             key: const ValueKey('program-venue-call-count'),
             compact: true,
+            semanticLabel: label,
             fillWidth: expanded,
             value: venueCallCount,
             onChanged: onVenueCallCountChanged,
