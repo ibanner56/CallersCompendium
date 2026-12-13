@@ -3756,10 +3756,11 @@ class DanceRepository {
   /// a structured taxonomy move. Dances with nothing to upgrade are omitted, so
   /// an empty result means "nothing to do". Writes nothing.
   ///
-  /// Reads only the three columns it needs (`id`, `title`, `figures_json`) and
-  /// decodes the figures locally — deliberately avoiding [listAll]/[_toModel],
-  /// whose six per-dance relationship queries (authors, tags, links, custom
-  /// values, sources, provenance) are irrelevant to a figure-only check and
+  /// Reads only the dance columns the re-parse needs (`id`, `title`, `form`,
+  /// `meter`, `phrase_structure`, `figures_json`), plus every dance's
+  /// provenance source in one more query (a star promenade line is read by its
+  /// dance's source, #2891), and decodes the figures locally — deliberately
+  /// avoiding [listAll]/[_toModel], whose six per-dance relationship queries
   /// would make this an O(1 + 6N)-query scan. Results are ordered
   /// by accent-folded title ([foldForTitleMatch]), the order the Collection's
   /// title sort uses.

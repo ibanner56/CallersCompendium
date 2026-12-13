@@ -2843,15 +2843,22 @@ If the amended change needs that pass to re-run, it needs a marker of its own.
       note as that phrase.
     - **Free text**: a stated hand (`Neighbor star promenade right 1/2`) fills
       `centerHand`, where v26 to v40 read and discarded it.
-    - **Re-check of import-gap customs.** A stored custom that names a star
-      promenade is never upgraded (`mentionsStarPromenade`): its text does not
-      say whose wording it is, and the fan-out would read a ContraDB subject as
-      `who`, which it did from v26 to v40. The author's call, so that a stored
-      ContraDB custom is structured only by a re-import (acceptance criterion 5);
-      rejected for now: routing by the dance's provenance, which would thread
-      its source through the `FigureReparser` signature and both re-check
-      queries; filed as #2891. The cost is that a Caller's Box or typed star
-      promenade custom is not upgraded either.
+    - **Re-check of import-gap customs (#2891).** A stored custom that names a
+      star promenade (`mentionsStarPromenade`) is read by its dance's
+      provenance, since its text does not say whose wording it is. A ContraDB
+      dance's line is read as the ContraDB import reads it
+      (`parseContraDbFigureLine(…, fromContraDb: true)`: the subject is the
+      `center`, `who` is unspecified), and a Caller's Box or Caller's Companion
+      dance's line through the fan-out, which reads the subject as `who`. A
+      dance from any other source (CSV, JSON, a published collection) or with
+      none keeps the line custom. The maintainer's ruling on #2891, which
+      retires #2789's acceptance criterion 5 (a stored ContraDB custom
+      structured only by a re-import) for the re-check. The source reaches the
+      re-check through `FigureReparser`'s `source`; the dry-run reads every
+      dance's provenance in one query, so it and the apply agree. The ContraDB
+      reading does not demote a leftover tail to custom as the fan-out does for
+      the re-check (`demoteNoteTails`): it keeps the tail as a note, as a
+      re-import would (the agent's call, for parity with the import).
     - **Stored only while stated.** `dropUnstatedParams` and `applyParamChange`
       keep an unstated `center`/`centerHand` out of stored params
       (`starPromenadeCenterParams`), as `roryTwoPlacesParam` does, so a figure

@@ -1159,8 +1159,11 @@ declines the collapse.
   into the app, its own display and reparsed customs read the subject as `who`,
   through The Caller's Box front end, because the same words (`role2s star
   promenade ½`) mean a centre in ContraDB's wording and a `who` in the app's.
-  For the same reason the re-check of import-gap customs never upgrades a line
-  naming a star promenade: the stored text does not say which source wrote it.
+  For the same reason the re-check of import-gap customs reads a line naming a
+  star promenade by the dance's provenance, since the stored text does not say
+  which source wrote it (#2891): a ContraDB dance's through
+  `parseContraDbFigureLine(…, fromContraDb: true)`, a Caller's Box or Caller's
+  Companion dance's through the fan-out, and any other dance's not at all.
 
   **Deleting a recognizer is not sufficient, and this is the general lesson.**
   The shared recognizers in `figure_parser.dart` are source-neutral: a grammar a
