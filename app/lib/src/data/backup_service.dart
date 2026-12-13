@@ -154,7 +154,7 @@ const String kNormalisationDerivedIndexRepairDoneKey =
 ///   [starPromenadeCenterNoteMigrationDoneKey],
 ///   [ecdSetBothSidesBackfillDoneKey]) named
 ///   directly — the settings ratchet no longer needs a `k`-prefixed twin to
-///   see a key, so a new marker need not add one. All twenty-six are `_installState` in
+///   see a key, so a new marker need not add one. All twenty-seven are `_installState` in
 ///   `settings_registry.dart`: a marker says a pass has run over *this*
 ///   database's rows, which is false on any other install.
 ///   [kUpdateRetirementNoticeKey] is installation state of the same kind: the
