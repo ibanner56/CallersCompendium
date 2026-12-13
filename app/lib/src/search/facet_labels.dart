@@ -303,11 +303,24 @@ const Set<String> _balanceMoves = {
 /// humanized by default, while context-specific localized overrides can be
 /// defined here when a UI label differs for a particular move. Keeping both
 /// paths centralized ensures the dance editor and search surfaces stay aligned.
+///
+/// [params] are the figure's, for a label that names a sibling's value: an
+/// English set's [ecdSetBothSidesParam] reads "and right" while the set goes
+/// to the left first, "and left" while it goes to the right, and "both sides"
+/// while no side is chosen or [params] are not given (#2850).
 String figureParamKeyLabel(
   AppLocalizations l10n,
   String paramKey, {
   String? moveId,
+  Map<String, Object?>? params,
 }) {
+  if (moveId == 'ecd_set' && paramKey == ecdSetBothSidesParam) {
+    return switch (params?['direction']) {
+      'left' => l10n.figureParamSetAndRight,
+      'right' => l10n.figureParamSetAndLeft,
+      _ => l10n.figureParamSetBothSides,
+    };
+  }
   if (moveId == 'facing_star' && paramKey == 'who') {
     return l10n.figureParamFacingStarBackingUp;
   }

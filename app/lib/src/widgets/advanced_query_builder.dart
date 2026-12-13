@@ -1323,7 +1323,12 @@ class _ParamDropdown extends StatelessWidget {
     // With nothing left to pick, "Any" alone is not a filter — offering a
     // one-item dropdown that cannot constrain anything is just noise.
     if (selectable.isEmpty) return const SizedBox.shrink();
-    final label = figureParamKeyLabel(l10n, paramKey, moveId: figure.move);
+    final label = figureParamKeyLabel(
+      l10n,
+      paramKey,
+      moveId: figure.move,
+      params: figure.params,
+    );
     // Sized like the section dropdown, and bounded by the line the same way.
     return AppDropdownField<String?>(
       key: ValueKey('param-${figure.id}-$paramKey'),
@@ -1389,7 +1394,12 @@ class _FlagParamDropdown extends StatelessWidget {
         onChanged: onChanged,
       );
     }
-    final label = figureParamKeyLabel(l10n, paramKey, moveId: figure.move);
+    final label = figureParamKeyLabel(
+      l10n,
+      paramKey,
+      moveId: figure.move,
+      params: figure.params,
+    );
     return AppDropdownField<bool?>(
       key: ValueKey('param-${figure.id}-$paramKey'),
       compact: true,
@@ -1439,7 +1449,12 @@ class _ParamNotice extends StatelessWidget {
     final stored = '${figure.params[paramKey]}';
     final spec = this.spec;
     final label = l10n.collectionQueryParamNotOffered(
-      figureParamKeyLabel(l10n, paramKey, moveId: figure.move),
+      figureParamKeyLabel(
+        l10n,
+        paramKey,
+        moveId: figure.move,
+        params: figure.params,
+      ),
       spec == null
           ? stored
           : figureParamChoiceLabel(l10n, spec, dialect, stored),

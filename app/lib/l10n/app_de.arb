@@ -10362,6 +10362,18 @@
   "@figureParamFacingStarBackingUp": {
     "x-sourceSha256": "49f28675862c00650eb5afa2fa95181cf4958c29f0200e5a5b64a047b19d460d"
   },
+  "figureParamSetAndRight": "und rechts",
+  "@figureParamSetAndRight": {
+    "x-sourceSha256": "2082600b5ca32d7705a1a9829d8843748bdd0137c7bc8ddf591c38d8ad7397c8"
+  },
+  "figureParamSetAndLeft": "und links",
+  "@figureParamSetAndLeft": {
+    "x-sourceSha256": "eba6f126f3570fd747d88a1747e2cca35d9304bdd7f7909439d28df33ea99033"
+  },
+  "figureParamSetBothSides": "beide Seiten",
+  "@figureParamSetBothSides": {
+    "x-sourceSha256": "12f3f98593098df1fa59da6471b1956ebac657d847a91f8253d1b3039bd8bdd3"
+  },
   "figureParamFormationText": "Formation oder Tanzende",
   "@figureParamFormationText": {
     "x-sourceSha256": "7fdcab4f964935138580e55e6d4f298ea9ba21ee7b04b27b3cd118be31bd13ea"

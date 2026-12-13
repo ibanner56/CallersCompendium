@@ -1,0 +1,14 @@
+{
+  "id": "2875-ungroup-keeps-destination",
+  "user_visible": true,
+  "app": {
+    "changed": [
+      "Ungrouping an English group, or removing its sides until one is left, now gives the group's destination to the figure that ends it, when that figure can say the same thing, instead of dropping it."
+    ]
+  },
+  "core": {
+    "added": [
+      "`moveContainerDestinationOnto`: moves a container's destination onto the child that takes its place when the container is taken apart (#2875)."
+    ]
+  }
+}

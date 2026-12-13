@@ -28,6 +28,7 @@ import '../../search/fts_query.dart';
 import '../../serialization/figure_codec.dart';
 import '../figure_reparse.dart';
 import '../../sync/sync_record_kind.dart';
+import '../../taxonomy/ecd_taxonomy.dart';
 import '../../taxonomy/sequence_span.dart';
 import '../../taxonomy/param_change_rules.dart';
 import '../../taxonomy/param_types.dart';
@@ -394,6 +395,58 @@ class DanceRepository {
       backfilled?.add(result);
     }
     return backfilled != null ? dance.copyWith(figures: backfilled) : dance;
+  }
+
+  /// Writes `bothSides: true` into every `ecd_set` of [dance] that does not
+  /// state it (ECD taxonomy v2, #2850), recursing into structural-container
+  /// sub-figures; see [ecdSetBothSidesBackfillDoneKey]. Returns [dance]
+  /// itself when nothing changes, and leaves unreadable stored figures as
+  /// they are.
+  Dance backfillEcdSetBothSidesPublic(Dance dance) {
+    final source = switch (dance.figuresSource) {
+      DecodedFigures(:final figures) => figures,
+      UnreadableFigures() => null,
+    };
+    if (source == null) return dance;
+    final backfilled = backfillEcdSetBothSidesFigures(source);
+    if (identical(backfilled, source)) return dance;
+    return dance.copyWith(figures: backfilled);
+  }
+
+  /// [backfillEcdSetBothSidesPublic] over a figure list: [figures] itself
+  /// when no figure changes.
+  List<Figure> backfillEcdSetBothSidesFigures(List<Figure> figures) {
+    List<Figure>? backfilled;
+    for (var i = 0; i < figures.length; i++) {
+      final figure = figures[i];
+      final result = _backfillEcdSetBothSides(figure);
+      if (!identical(result, figure) && backfilled == null) {
+        backfilled = figures.sublist(0, i);
+      }
+      backfilled?.add(result);
+    }
+    return backfilled ?? figures;
+  }
+
+  Figure _backfillEcdSetBothSides(Figure figure) {
+    if (figure.isContainer) {
+      final subFigures = figure.subFigures;
+      final backfilled = backfillEcdSetBothSidesFigures(subFigures);
+      if (identical(backfilled, subFigures)) return figure;
+      return figure.copyWith(
+        params: {
+          ...figure.params,
+          'figures': List<Figure>.unmodifiable(backfilled),
+        },
+      );
+    }
+    if (figure.move != 'ecd_set' ||
+        figure.params.containsKey(ecdSetBothSidesParam)) {
+      return figure;
+    }
+    return figure.copyWith(
+      params: {...figure.params, ecdSetBothSidesParam: true},
+    );
   }
 
   /// Moves a star promenade's center from its note into the `center` and

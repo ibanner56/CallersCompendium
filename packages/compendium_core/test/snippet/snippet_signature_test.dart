@@ -270,6 +270,33 @@ void _ecdSignatures() {
       );
     });
 
+    test('a set to one side keys apart; a set to both keeps its key '
+        '(#2850)', () {
+      Figure set([Map<String, Object?> extra = const {}]) => testFigure(
+        move: 'ecd_set',
+        params: {
+          'who': ['partners'],
+          'direction': 'left',
+          ...extra,
+        },
+      );
+      final before = figureSnippetSignature(set(), ecd)!;
+      // The key a set had before the flag existed.
+      expect(
+        before,
+        'ecd_set(direction=left,where=unspecified,'
+        'who=partners,whom=unspecified)',
+      );
+      expect(figureSnippetSignature(set({'bothSides': true}), ecd), before);
+      final oneSide = figureSnippetSignature(set({'bothSides': false}), ecd)!;
+      expect(oneSide, isNot(before));
+      expect(
+        describeFigureSignature(oneSide, ecd, renderer, Dialect.canonical),
+        renderer.render(set({'bothSides': false}), Dialect.canonical),
+      );
+      expect(migrateFigureSnippetSignature(oneSide), oneSide);
+    });
+
     test('a camelCase selector in a list reads back in its own spelling', () {
       final figure = testFigure(
         move: 'ecd_set',
