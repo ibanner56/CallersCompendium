@@ -173,11 +173,28 @@ String? _localizedValidation(
           pickerForm == null) {
         return null;
       }
-      return l10n.validationOtherFormFigures(
+      // A square dance keeps the wording from before ADR-010 (§4.8). In a
+      // contra or English dance the picker offers the other's figures, so
+      // the warning counts only square calls and figures the dance's own
+      // form has one of its own for (§4.5), and says which.
+      if (danceForm == DanceForm.square) {
+        return l10n.validationOtherFormFigures(
+          count,
+          danceFormLabel(l10n, danceForm),
+          danceFormLabel(l10n, figureForm),
+          danceFormLabel(l10n, pickerForm),
+        );
+      }
+      if (figureForm == DanceForm.square) {
+        return l10n.validationOtherFormFiguresSquareCalls(
+          count,
+          danceFormLabel(l10n, danceForm),
+        );
+      }
+      return l10n.validationOtherFormFiguresShadowed(
         count,
         danceFormLabel(l10n, danceForm),
         danceFormLabel(l10n, figureForm),
-        danceFormLabel(l10n, pickerForm),
       );
     case figureCrossesPhraseCode:
       final position = data['position'];
