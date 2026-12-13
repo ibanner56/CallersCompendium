@@ -2467,6 +2467,11 @@ final RegExp _promenadeMajorSetTail = RegExp(
 ///
 /// Returns null (the normal path) for a line with neither, and for one whose
 /// remainder is not a cast.
+final RegExp _castStatedZeroRe = RegExp(
+  r'\bloop\b|\b0\s+places\b',
+  caseSensitive: false,
+);
+
 FigureMatch? _tcbCast(String scrubbed) {
   if (!_castWordRe.hasMatch(scrubbed)) return null;
   final inverting = _castInvertingRe.firstMatch(scrubbed);
@@ -2500,6 +2505,14 @@ FigureMatch? _tcbCast(String scrubbed) {
   if (inner.moveId != 'cast') return null;
 
   final params = <String, Object?>{...inner.params};
+  // A bare shoulder reads as a loop, 0 places (taxonomy v41), only when the
+  // line says nothing more: a `(past …)` run, a `(cw)` or `, inverting
+  // lines` says the cast travels, so an inferred 0 is dropped here and the
+  // count stays the run's, or unstated (the agent's call). A stated loop
+  // (`loop`, `0 places`) keeps its 0, and a run then disagrees with it.
+  if (params['places'] == 0 && !_castStatedZeroRe.hasMatch(text)) {
+    params.remove('places');
+  }
   var note = inner.note;
   if (spins.isNotEmpty) {
     // `(cw)` is the right shoulder and `(ccw)` the left, as "cast clockwise"
