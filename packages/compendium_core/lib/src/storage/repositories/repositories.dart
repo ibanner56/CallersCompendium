@@ -904,8 +904,8 @@ class CompendiumRepositories {
   /// [DanceRepository.rebuildAllDerived] so the caller (e.g. the app's startup
   /// screen) can show determinate progress for the post-migration derived-index
   /// rebuild instead of an indeterminate spinner (#440). The pass that
-  /// upgrades borrowed figures to their twins reports through it too, from
-  /// zero to its own total, after any rebuild has reported.
+  /// upgrades borrowed figures to their twins does not report through it
+  /// ([_upgradeBorrowedTwinsIfNeeded]).
   ///
   /// [onRecoverableError] hears the failures of a pass that does not stop
   /// startup: a dance the borrowed-figure upgrade could not write
