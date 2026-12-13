@@ -577,7 +577,7 @@ picker: **Authors**, **Times called**, **Formation**, **Status**, **Level**,
 Which details appear when you share, copy or export a program or dance:
 **Authors**, **Formation**, **Level**, **Mixer**, **Status**, **Phrase**,
 **Calling notes**, **Walkthrough**, **Tunes**, **Hook**, **Sources** and
-**Meter, key and Barnes**. All are on except **Tunes**, **Hook** and
+**Meter, key, tempo and Barnes**. All are on except **Tunes**, **Hook** and
 **Sources**. See
 [Choose which dance fields appear](./sharing.md#choose-which-dance-fields-appear).
 

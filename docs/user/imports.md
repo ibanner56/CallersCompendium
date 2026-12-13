@@ -541,7 +541,8 @@ column of figures, some notes — you can bring them in without retyping them.
    - **Title** (needed: **Continue** waits until one column is the title);
    - Authors, Composed, Interpreted by, Interpreted in, Type, Formation,
      Progression, Level, Mixed level, Status, Mixer, Rating, Tags, Tunes,
-     Meter, Key, Barnes reference, Hook, Calling notes or Walkthrough;
+     Meter, Key, Barnes reference, Tempo, Hook, Calling notes or
+     Walkthrough;
    - **Figures**, either one column with one figure per line (or several
      separated by `;`), or one column per phrase (**Figures, A1**, **Figures,
      A2** and so on);
@@ -616,7 +617,10 @@ How the values come in:
   or year-month-day (`1951`, `1951-03` or `1951-03-14`), as the app's own
   export writes them. **Mixed level** is a yes or no, and **Rating** a whole
   number of stars from 1 to 5. A **Barnes reference** is kept on an English
-  dance; on another type of dance it goes into the calling notes.
+  dance; on another type of dance it goes into the calling notes. A **Tempo**
+  is a whole number of beats per minute from 30 to 300, kept on an English
+  dance; anything else, or a tempo on another type of dance, goes into the
+  calling notes.
 - **Tags** are separated by commas, matched to your tags by name, and added
   when new. Your **Import defaults** tags are added too. To keep a comma inside
   a tag, write `\,` (the app's own export does); a backslash is written `\\`,
@@ -1020,6 +1024,12 @@ arrives as a new field with `_2` on the end. A column with no name is called
 field, so if a column holds private notes, turn off **Include in sharing** for
 that field in the custom fields settings before you share.
 
+One column is read differently: on an English dance, a column named
+**Tempo** (in any mix of capitals) that holds a whole number from 30 to 300
+fills the dance's **Tempo**, and does not become a custom field as well. Any
+other value, or the same column on another type of dance, comes across as a
+custom field as above, so nothing in it is lost.
+
 Re-importing a dance takes only its figures, formation and progression from
 the file, with the dance form, meter, key and phrase structure they need (see
 [Re-import an archive dance to pick up a correction](#re-import-an-archive-dance-to-pick-up-a-correction)),
@@ -1211,7 +1221,8 @@ and the count beside the buttons says how many are selected.
 | Instructions | Figures (below). |
 | Footer | Calling notes. |
 | Barnes | An English dance's Barnes reference; on any other dance, a calling note. |
-| Tempo and Timing | Calling notes ("Tempo: 120", "Timing: 10"). |
+| Tempo | An English dance's tempo, when it is a whole number from 30 to 300. Otherwise, or on any other dance, a calling note ("Tempo: 120"). |
+| Timing | Calling notes ("Timing: 10"). |
 
 **Dance type.** A style of "American" is a contra (or a square dance, when its
 format is "Square"); "Playford" is an English country dance. Dance Organiser's
@@ -1385,8 +1396,8 @@ watches for matches:
   incoming file carries none, as share files and The Caller's Box never do; a
   rating the file does carry replaces yours. The same goes for who
   interpreted the dance and when, its other titles, its meter and key, its
-  Barnes reference (which stays only when the imported dance is an English
-  dance), and a square's kind, repeat order, new partner, singing call and
+  Barnes reference and tempo (which stay only when the imported dance is an
+  English dance), and a square's kind, repeat order, new partner, singing call and
   free-form setting. Before you commit, the review warns how many existing
   dances will be overwritten.
 - **Same dance, written another way.** Archives spell and annotate titles
@@ -1447,10 +1458,10 @@ would; a phrase structure you already set stays.
 
 Everything else on the dance is yours and stays as it is: its title, authors,
 calling notes, walkthrough, status, rating, tags, links, tunes, custom fields and
-source citations. One exception: only an English dance has a Barnes reference
-and a **Starts improper** mark, so an English dance that the incoming figures
-make a contra dance loses both, and setting it back to English does not bring
-them back. Your own ratings, tags and notes are never overwritten by a
+source citations. One exception: only an English dance has a Barnes reference,
+a **Starts improper** mark and a tempo, so an English dance that the incoming
+figures make a contra dance loses them, and setting it back to English does
+not bring them back. Your own ratings, tags and notes are never overwritten by a
 re-import, whatever the source: a share file or other Caller's Compendium file,
 a published collection, a Caller's Companion `.USR` file, ContraDB or The
 Caller's Box. Only the dance's record of where it came from is updated, to the
@@ -1466,8 +1477,8 @@ never change.
 
 Before you commit, a note above the **Import** button says how many existing
 dances a re-import will update, how many of those will also take the file's
-title and credit, and how many will lose their Barnes reference or **Starts
-improper** mark because the incoming figures make an English dance another
+title and credit, and how many will lose their Barnes reference, **Starts
+improper** mark or tempo because the incoming figures make an English dance another
 form. Each such row says which of them it loses.
 
 A shared file carries the tags, custom fields and published sources its dances
@@ -1547,14 +1558,14 @@ meter and key if the dance has none, and the phrase structure if it has the
 standard one. The Caller's Box and ContraDB hold contra
 dances, so refreshing an English dance from them makes it a contra dance. When
 the refresh changes the dance's form, a notice at the top of the preview says
-so, and names the Barnes reference and **Starts improper** mark it will remove,
-since only an English dance has them. Everything else is kept: your title,
+so, and names the Barnes reference, **Starts improper** mark and tempo it will
+remove, since only an English dance has them. Everything else is kept: your title,
 notes, rating, tags, links, custom fields, authors, citations, and other saved
-metadata. The import review's **Re-import onto** replaces the same parts, and removes the same two
-from an English dance it makes contra: a row set to **Re-import onto** says
+metadata. The import review's **Re-import onto** replaces the same parts, and removes the same
+fields from an English dance it makes contra: a row set to **Re-import onto** says
 when the dance's form changes and names what that removes, and the note above
-**Import** counts the dances that lose their Barnes reference or **Starts
-improper** mark. Its **Same dance — replace** choices are different: they replace the dance's content (see
+**Import** counts the dances that lose their Barnes reference, **Starts
+improper** mark or tempo. Its **Same dance — replace** choices are different: they replace the dance's content (see
 [Avoiding duplicates](#avoiding-duplicates)).
 
 ## Importing whole programs
