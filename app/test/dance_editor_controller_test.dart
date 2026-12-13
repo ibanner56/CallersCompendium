@@ -710,8 +710,8 @@ void main() {
       expect(counts(controller), List.filled(8, 12));
     });
 
-    test('a Meter the phrases do not follow still keeps the bars: the Meter '
-        'is the rule', () async {
+    test('a Meter the phrases do not follow still keeps the bars: with no '
+        'stated beats per bar, the Meter outranks the phrases', () async {
       final repos = openTestRepositories();
       // Timed in bars of 3 by the Meter, over the standard structure (two
       // beats a bar) a caller left as it was.
