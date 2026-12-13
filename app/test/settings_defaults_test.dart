@@ -2312,6 +2312,30 @@ void main() {
       );
     });
 
+    testWidgets('a hall walk offers no default for whom it faces (#2911)', (
+      tester,
+    ) async {
+      final repos = openTestRepositories();
+      await repos.settings.set(
+        kDefaultMoveParamOverridesKey,
+        encodeMoveParamOverrides({
+          'up_the_hall': {'ender': 'face'},
+        }),
+      );
+      await _pumpDefaults(tester, repos);
+      await tester.binding.setSurfaceSize(const Size(1200, 6400));
+      await tester.pumpAndSettle();
+
+      expect(
+        find.byKey(const ValueKey('move-default-up_the_hall-ender')),
+        findsWidgets,
+      );
+      expect(
+        find.byKey(const ValueKey('move-default-up_the_hall-faceWhom')),
+        findsNothing,
+      );
+    });
+
     testWidgets('a figure 8 default offers no amount and no other (#2120)', (
       tester,
     ) async {

@@ -182,6 +182,9 @@ void main() {
         // ContraDB's contra corners has no fraction (taxonomy v41, #2847).
         'contra_corners': ['custom', 'fraction'],
         'do_si_do': ['center'],
+        // ContraDB's hall ender has no `face`, so it names no one to face
+        // (taxonomy v41, #2911).
+        'down_the_hall': ['faceWhom'],
         // ContraDB's half_or_full stops at full, so an amount past it has
         // no ContraDB value (#2120); it has no double figure 8 either.
         'figure_8': ['amount', 'double', 'lead'],
@@ -219,6 +222,7 @@ void main() {
         'star_promenade': ['who'],
         'swing': ['endFacing'],
         'turn_alone': ['custom'],
+        'up_the_hall': ['faceWhom'],
         'zig_zag': ['destination', 'ender', 'places'],
       });
     });
