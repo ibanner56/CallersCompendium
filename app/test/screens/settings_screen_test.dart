@@ -44,6 +44,7 @@ import 'package:compendium_app/src/diagnostics/crash_reporter.dart';
 import 'package:compendium_app/src/diagnostics/error_log.dart';
 import 'package:compendium_app/src/screens/glossary/custom_figures_screen.dart';
 import 'package:compendium_app/src/screens/settings/settings_search.dart';
+import 'package:compendium_app/src/screens/settings/settings_section.dart';
 import 'package:compendium_app/src/screens/settings_screen.dart';
 import 'package:compendium_app/src/screens/settings/experimental_section.dart';
 import 'package:compendium_app/src/screens/settings/sync_notice_labels.dart'
@@ -7589,8 +7590,8 @@ void main() {
         // gone, its own row for this entry would match.
         // A text field's title is its floating label, which a hit test at
         // its centre reaches as the field: probe the field instead.
-        bool shownInPane(Element text) {
-          final self = find.byElementPredicate((e) => e == text);
+        bool shownInPane(Element row) {
+          final self = find.byElementPredicate((e) => e == row);
           final field = find.ancestor(
             of: self,
             matching: find.byType(TextField),
@@ -7600,8 +7601,13 @@ void main() {
               tester.getCenter(probe).dx > sidebarEdge;
         }
 
-        Iterable<Element> inPane() =>
-            find.text(label).evaluate().where(shownInPane);
+        // The row itself: by its key where its title is not unique in the
+        // pane (the next test holds every other title to one match).
+        final rowKey = entry.rowKey;
+        final target = rowKey == null
+            ? find.text(label)
+            : find.byKey(ValueKey(rowKey));
+        Iterable<Element> inPane() => target.evaluate().where(shownInPane);
         for (
           var frame = 0;
           frame < 300 && (result.evaluate().isNotEmpty || inPane().isEmpty);
@@ -7621,6 +7627,75 @@ void main() {
         missed,
         isEmpty,
         reason: 'choosing these results left their row off screen',
+      );
+    });
+
+    testWidgets('every result names one row in its pane, with every group '
+        'open', (tester) async {
+      // The reveal stops at the first row it finds by the result's title, so
+      // a title that a pane shows twice (a share field named like a card
+      // field, a switch under a heading of the same name) would land on the
+      // wrong row while the test above still saw the label on screen. A pane
+      // taller than any section builds all of its rows at once.
+      await _pumpSettings(tester, surfaceSize: const Size(1000, 40000));
+      final l10n = AppLocalizations.of(
+        tester.element(find.byType(SettingsScreen)),
+      );
+      final sidebarEdge = tester
+          .getTopRight(find.byKey(const ValueKey('settings-nav-general')))
+          .dx;
+      // Diagnostics' spinner never settles under fake async: pump frames.
+      Future<void> pumpFrames() async {
+        for (var frame = 0; frame < 10; frame++) {
+          await tester.pump(const Duration(milliseconds: 100));
+        }
+      }
+
+      final ambiguous = <String>[];
+      var checked = 0;
+      for (final section in SettingsSection.values) {
+        await tester.tap(find.byKey(ValueKey('settings-nav-${section.name}')));
+        await pumpFrames();
+        // Open every group, then the groups those reveal.
+        for (var pass = 0; pass < 5; pass++) {
+          var opened = false;
+          for (final group in find.byType(Expansible).evaluate().toList()) {
+            group.visitChildElements((child) {
+              final controller = ExpansibleController.maybeOf(child);
+              if (controller != null && !controller.isExpanded) {
+                controller.expand();
+                opened = true;
+              }
+            });
+          }
+          if (!opened) break;
+          await pumpFrames();
+        }
+        final screen = tester.element(find.byType(SettingsScreen));
+        for (final entry in settingsSearchIndex) {
+          if (entry.section != section || !entry.isVisible(screen)) continue;
+          final rowKey = entry.rowKey;
+          final matches = rowKey == null
+              ? find.text(entry.label(l10n))
+              : find.byKey(ValueKey(rowKey));
+          final inPane = matches.evaluate().where(
+            (row) =>
+                tester.getTopLeft(find.byElementPredicate((e) => e == row)).dx >
+                sidebarEdge,
+          );
+          checked++;
+          if (inPane.length != 1) {
+            ambiguous.add('${entry.id} (${inPane.length} matches)');
+          }
+        }
+      }
+      expect(checked, greaterThan(100), reason: 'the loop checked few rows');
+      expect(
+        ambiguous,
+        isEmpty,
+        reason:
+            'these results do not name exactly one row in their pane: give '
+            'each a rowKey',
       );
     });
 

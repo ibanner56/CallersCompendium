@@ -203,6 +203,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
       revealSettingsRow(
         pane,
         label: label,
+        rowKey: entry.rowKey,
         groups: entry.groups,
         stillWanted: () => mounted && generation == _revealGeneration,
       ),
