@@ -903,9 +903,11 @@ reads callers' shorthand too:
   chain and back` a chain and a chain back to place, and `corners balance
   forward and back` one balance forward.
 - Mirror figures: `mirror gypsy` and `partners mirror shoulder round` are a
-  shoulder round by opposite shoulders. `partners shoulder round, men by the
-  right, women by the left` is one too, and which role takes which shoulder
-  is kept as its note, in your role words. `turn single away from partner`
+  shoulder round by opposite shoulders, and `mirror siding`, `mirror back to
+  back`, `mirror arm` and `neighbors mirror turn` (a hand turn) work the same
+  way. `partners shoulder round, men by the right, women by the left` is one
+  too, as is the same for a siding, back to back, arm or hand turn, and
+  which role takes which side is kept as its note, in your role words. `turn single away from partner`
   and `turn single toward partner` turn relative to your partner, and so does
   `partners turn single away from each other`.
 - Where a figure ends can follow it: `turn single, ending in original

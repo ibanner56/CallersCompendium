@@ -205,7 +205,7 @@ void main() {
       // One side, of whatever kind, per turn single.
       'cloverleaf turn single away from partner',
       'turn single right away from partner',
-      // No other movement takes a mirror.
+      // A set takes no mirror.
       'mirror set',
       // Each clause names one role, and the two clauses the two roles.
       'partners shoulder round, men by the right, men by the left',

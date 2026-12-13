@@ -172,16 +172,16 @@ const _shoulder = ParamSpec(
 /// taxonomy v2): a side, or [mirrorSide], the same token contra's shoulder
 /// round takes. The maintainer ruled the shoulder round's shape on 12
 /// December 2026 (#2829), and on 13 December that siding and back to back
-/// carry a mirror too (the rest of #2829). ECD's mirror has no `center`: English mirror
-/// figures rarely have one pair splitting the other.
+/// carry a mirror too. ECD's mirror has no `center`: English mirror figures
+/// rarely have one pair splitting the other.
 const _shoulderOrMirror = ParamSpec(
   ParamKind.shoulder,
   defaultValue: _u,
   choices: ['right', 'left', mirrorSide, _u],
 );
 
-/// The hand of ECD `hand_turn` and `arm_turn` (ECD taxonomy v2, after #2829): a
-/// side, or [mirrorSide], as contra's allemande takes it. The maintainer
+/// The hand of ECD `hand_turn` and `arm_turn` (ECD taxonomy v2, after
+/// #2829): a side, or [mirrorSide], as contra's allemande takes it. The maintainer
 /// ruled on 13 December 2026 that hand and arm turns carry a mirror. No
 /// `center`, as for [_shoulderOrMirror].
 const _handOrMirror = ParamSpec(
