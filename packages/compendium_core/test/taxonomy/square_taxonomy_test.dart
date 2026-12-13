@@ -12,7 +12,7 @@ const _coreCalls = {
 
 /// ADR-007 §7.2's borrowed club calls registered so far (taxonomy v2 on),
 /// without the `sq_` prefix.
-const _borrowedCalls = {'sweep_a_quarter'};
+const _borrowedCalls = {'sweep_a_quarter', 'grand_square'};
 
 final _square = shippedTaxonomies.forForm(DanceForm.square);
 final _renderer = FigureRenderer(_square);
@@ -640,6 +640,76 @@ void main() {
           Figure(move: 'sq_sweep_a_quarter', params: {'who': 'sideRole2s'}),
         ),
         'side robins sweep a quarter',
+      );
+    });
+  });
+
+  group('grand square (ADR-007 §7.2, taxonomy v2)', () {
+    test('is a Mainstream call with only fraction and beats', () {
+      final def = squareTaxonomy.moves['sq_grand_square']!;
+      expect(def.displayName, 'grand square');
+      expect(def.params.keys.toSet(), {'fraction', 'beats'});
+      expect(
+        squareCallPrograms['sq_grand_square'],
+        CallerlabProgram.mainstream,
+      );
+    });
+
+    test('is 32 beats, or 16 for a half', () {
+      expect(_beats('sq_grand_square'), 32);
+      expect(_beats('sq_grand_square', {'fraction': 'full'}), 32);
+      expect(_beats('sq_grand_square', {'fraction': 'half'}), 16);
+      // A stated count always wins.
+      expect(_beats('sq_grand_square', {'fraction': 'half', 'beats': 32}), 32);
+    });
+
+    test('offers only a half or a full, and an unstated fraction', () {
+      final spec = squareTaxonomy.moves['sq_grand_square']!.params['fraction']!;
+      expect(spec.choices, ['half', 'full', ParamVocab.unspecified]);
+      expect(spec.defaultValue, ParamVocab.unspecified);
+    });
+
+    test('16 and 32 beats are not flagged', () {
+      for (final beats in [16, 32]) {
+        expect(
+          _square
+              .validateFigure(
+                testFigure(move: 'sq_grand_square', params: {'beats': beats}),
+              )
+              .map((i) => i.code),
+          isNot(contains('atypical_beats')),
+          reason: '$beats',
+        );
+      }
+      expect(
+        _square
+            .validateFigure(
+              testFigure(move: 'sq_grand_square', params: {'beats': 8}),
+            )
+            .map((i) => i.code),
+        contains('atypical_beats'),
+      );
+    });
+
+    test('reads its fraction after the call, as the other square calls do', () {
+      expect(_canonical(Figure(move: 'sq_grand_square')), 'grand square');
+      expect(
+        _canonical(
+          Figure(move: 'sq_grand_square', params: {'fraction': 'half'}),
+        ),
+        'grand square half',
+      );
+      expect(
+        _shown(Figure(move: 'sq_grand_square', params: {'fraction': 'full'})),
+        'grand square full',
+      );
+      // Spoken, a stated full is "the whole way", which reads after the call.
+      expect(
+        _renderer.renderVerbose(
+          Figure(move: 'sq_grand_square', params: {'fraction': 'full'}),
+          Dialect.larksRobins,
+        ),
+        'grand square the whole way',
       );
     });
   });

@@ -173,6 +173,36 @@ void main() {
       expect(plan.merges.single.winner.blob.id, 'a-stored');
     });
 
+    test("matches the stored twin of a 3/4 dance, counted in the meter's "
+        'bars', () {
+      final passThrough = Figure(move: 'pass_through', params: const {});
+      // At the top level: a step of an English sequence that states no count
+      // keeps none, as it shares the sequence's span (ADR-010 §9 step 5).
+      Dance inThreeFour(String id, Figure figure) =>
+          dance(id, figure).copyWith(meter: '3/4', figures: [figure]);
+      final stored = upgradeBorrowedTwins(
+        inThreeFour('a-stored', passThrough),
+      ).dance;
+      final storedTwin = switch (stored.figuresSource) {
+        DecodedFigures(:final figures) => figures.single,
+        UnreadableFigures() => fail('unreadable'),
+      };
+      // Control: the save counted it in the meter's bars.
+      expect(storedTwin.move, 'ecd_pass_through');
+      expect(storedTwin.params['beats'], 3);
+      final incoming = inThreeFour('b-incoming', passThrough);
+      expect(
+        choreographyFingerprintForDance(incoming),
+        choreographyFingerprintForDance(stored),
+      );
+      final plan = planFreshAttachDedupe([
+        candidate(incoming),
+        candidate(stored),
+      ]);
+      expect(plan.ambiguities, isEmpty);
+      expect(plan.merges.single.winner.blob.id, 'a-stored');
+    });
+
     test('matches a legacy move ID against the ID a save stores', () {
       final legacy = Figure(
         move: 'pull_by_dancers',

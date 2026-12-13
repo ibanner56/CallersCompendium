@@ -464,15 +464,19 @@ Future<void> _v41MigratesAndKeepsItsData(Directory dir, File source) async {
   // Head's ECD migration is opt-in: an English dance stored before it keeps
   // its contra shape, and reads as proper. Its contra moves that an English
   // twin maps fully are upgraded by the pass over the collection (ADR-010
-  // §4.6), each keeping the count it danced in contra, and the dance is
-  // stamped, since the upgrade is an edit that syncs.
+  // §4.6), each keeping its length in bars: the pass through states no
+  // count, so its usual one bar in contra is 3 beats in this dance's bars of
+  // three (its `4*8*3` phrases, with no meter stated; the maintainer's
+  // decision of 13 December 2026), while the long lines' stated 8 is
+  // carried as it is (ADR-010 §9 step 5). The dance is stamped, since the
+  // upgrade is an edit that syncs.
   expect(ecd.formation.shape, FormationShape.dupleProper);
   expect(ecd.formation.improper, isFalse);
   expect(ecd.phraseStructure.raw, '4*8*3');
   expect(ecd.callingNotes, 'Waltz time, 3/4.');
   expect(ecd.composedOn, PartialDate(1695));
   expect(figuresOf(ecd).map(_moveAndParams), [
-    'ecd_pass_through {"where":"along","beats":2}',
+    'ecd_pass_through {"where":"along","beats":3}',
     'ecd_forward_and_back {"beats":8,"goBack":true,"distance":"double"}',
   ]);
   expect(ecd.updatedAt.isAfter(ecd.createdAt), isTrue);
