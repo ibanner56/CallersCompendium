@@ -773,10 +773,10 @@ abstract class AppLocalizations {
   /// **'Couldn\'t reset the database. If this device was connected to a sync store, it has already left it.'**
   String get settingsDeveloperResetFailed;
 
-  /// Placeholder text explaining that the Experimental settings section will contain features still in development.
+  /// Subtitle at the top of the Experimental settings pane, explaining that it holds features still in development and that their results may be mixed.
   ///
   /// In en, this message translates to:
-  /// **'New features may appear here while they are still in development.'**
+  /// **'New features may appear here while they are still in development. These features are experimental and their results may be mixed.'**
   String get settingsExperimentalPlaceholder;
 
   /// Label of the Settings screen's search field, which finds a setting by name across every section. The label stays visible (and is the field's accessible name) after the user types.

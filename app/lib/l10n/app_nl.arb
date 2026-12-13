@@ -444,9 +444,9 @@
   "@settingsDeveloperResetFailed": {
     "x-sourceSha256": "f0602a7cdb8ca8396835cd8ff109e8eb51daa7153c763c8cc76a43bc9da06f89"
   },
-  "settingsExperimentalPlaceholder": "Nieuwe functies kunnen hier verschijnen terwijl ze nog in ontwikkeling zijn.",
+  "settingsExperimentalPlaceholder": "Hier kunnen nieuwe functies verschijnen terwijl ze nog in ontwikkeling zijn. Deze functies zijn experimenteel en de resultaten kunnen wisselend zijn.",
   "@settingsExperimentalPlaceholder": {
-    "x-sourceSha256": "a268657b05fd60bc06b7df9f6abc968d3f880d899c7599cf0c000ff6dce634f5"
+    "x-sourceSha256": "8b4f304e8c2d63c9c451a1f6bff0bc68f6bdc08fb0a20899e426c2a4bed9e893"
   },
   "settingsSearchLabel": "Instellingen zoeken",
   "@settingsSearchLabel": {

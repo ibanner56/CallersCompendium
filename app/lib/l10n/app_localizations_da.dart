@@ -452,7 +452,7 @@ class AppLocalizationsDa extends AppLocalizations {
 
   @override
   String get settingsExperimentalPlaceholder =>
-      'Nye funktioner vises muligvis her, mens de stadig er under udvikling.';
+      'Nye funktioner kan dukke op her, mens de stadig er under udvikling. Disse funktioner er eksperimentelle, og resultaterne kan være svingende.';
 
   @override
   String get settingsSearchLabel => 'Søg i indstillinger';

@@ -18,7 +18,6 @@ import '../../data/show_repertoire_scope.dart';
 import '../../data/weekends_and_series_scope.dart';
 import '../../theme/app_spacing.dart';
 import '../../widgets/collapsible_section.dart';
-import '../../widgets/section_header.dart';
 import 'calling_card_section.dart';
 import 'developer_options_section.dart';
 import 'device_sync_section.dart';
@@ -39,9 +38,16 @@ class ExperimentalSection extends StatelessWidget {
 
     return ListView(
       children: [
-        SectionHeader(title: l10n.settingsExperimentalTitle),
         Padding(
-          padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
+          // The insets the removed heading supplied (SectionHeader's padding):
+          // top and bottom, so the subtitle sits where the other panes' first
+          // heading does.
+          padding: const EdgeInsets.fromLTRB(
+            AppSpacing.md,
+            AppSpacing.md,
+            AppSpacing.md,
+            AppSpacing.xxs,
+          ),
           child: Text(l10n.settingsExperimentalPlaceholder),
         ),
         const _RepertoireSection(),
