@@ -77,14 +77,42 @@ void main() {
     });
 
     test('figures of another form name both forms (ADR-006 W5)', () {
+      // ADR-010 §4.5: in a contra or English dance the warning counts only
+      // figures the dance's own form has one of its own for, and no longer
+      // speaks of the picker, which offers the other form's figures.
       expect(
         validationIssueMessage(
           l10n,
           _validationIssue(otherFormFiguresValidationCode),
         ),
-        'This dance is Contra, but 2 figures are from English (ECD). They '
-        'are kept as they are, but the figure picker offers only Contra '
-        'figures.',
+        'This dance is Contra, but 2 figures are from English (ECD), and '
+        'Contra has a figure of its own for each. They are kept as they are.',
+      );
+    });
+
+    test('square calls in a contra or English dance are named as such '
+        '(ADR-010 §4.5, case 1)', () {
+      ValidationIssue squareCalls(String danceForm, int count) =>
+          ValidationIssue(
+            severity: ValidationSeverity.warning,
+            code: otherFormFiguresValidationCode,
+            message: 'x',
+            data: {
+              'count': count,
+              'figureForm': 'square',
+              'danceForm': danceForm,
+              'pickerForm': danceForm,
+            },
+          );
+      expect(
+        validationIssueMessage(l10n, squareCalls('ecd', 1)),
+        'This dance is English (ECD), but 1 figure is a square call. They '
+        'are kept as they are.',
+      );
+      expect(
+        validationIssueMessage(l10n, squareCalls('contra', 3)),
+        'This dance is Contra, but 3 figures are square calls. They are '
+        'kept as they are.',
       );
     });
 

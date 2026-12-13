@@ -2953,6 +2953,8 @@ class _FigureDraftCardState extends State<_FigureDraftCard> {
                   context,
                   widget.taxonomy,
                 ),
+                // Other forms' figures follow the dance's own (ADR-010 §4.3).
+                borrowingFor: BorrowedFiguresScope.maybeOf(context)?.danceForm,
                 dialect: widget.dialect,
                 initialText: moveText,
                 autofocus: move == null || move == _standStillMove,
@@ -3076,6 +3078,8 @@ class _FigureDraftCardState extends State<_FigureDraftCard> {
                   context,
                   widget.taxonomy,
                 ),
+                // Other forms' figures follow the dance's own (ADR-010 §4.3).
+                borrowingFor: BorrowedFiguresScope.maybeOf(context)?.danceForm,
                 dialect: widget.dialect,
                 initialText: name,
                 // A placeholder is never a container's child, so the
@@ -3191,6 +3195,8 @@ class _FigureDraftCardState extends State<_FigureDraftCard> {
                   context,
                   widget.taxonomy,
                 ),
+                // Other forms' figures follow the dance's own (ADR-010 §4.3).
+                borrowingFor: BorrowedFiguresScope.maybeOf(context)?.danceForm,
                 dialect: widget.dialect,
                 initialText: name,
                 includeModifier: widget.allowModifierSelection,
@@ -4793,6 +4799,8 @@ class _MeanwhileSideEditorState extends State<_MeanwhileSideEditor> {
                 context,
                 widget.taxonomy,
               ),
+              // As for a row: a side or step may borrow (ADR-010 §4.3).
+              borrowingFor: BorrowedFiguresScope.maybeOf(context)?.danceForm,
               dialect: widget.dialect,
               initialText: moveText,
               autofocus: false,

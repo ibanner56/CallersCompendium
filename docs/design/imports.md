@@ -11,11 +11,11 @@
 
 - [Pipeline](#pipeline) — 21 lines
 - [Author resolution (resolve-or-create seam)](#author-resolution-resolve-or-create-seam) — 404 lines
-- [Sources](#sources) — 4406 lines
+- [Sources](#sources) — 4503 lines
   - [1. CallersBox — by link (primary)](#1-callersbox--by-link-primary) — 222 lines
   - [2. Caller's Companion migration (6.5)](#2-callers-companion-migration-65) — 433 lines
-  - [3. ContraDB (6.4)](#3-contradb-64) — 61 lines
-  - [Pass-list shorthands: grand right and left, weave the ring and weave the line (#295)](#pass-list-shorthands-grand-right-and-left-weave-the-ring-and-weave-the-line-295) — 415 lines
+  - [3. ContraDB (6.4)](#3-contradb-64) — 72 lines
+  - [Pass-list shorthands: grand right and left, weave the ring and weave the line (#295)](#pass-list-shorthands-grand-right-and-left-weave-the-ring-and-weave-the-line-295) — 428 lines
   - [4. Generic JSON (6.6)](#4-generic-json-66) — 117 lines
   - [Signed published collections (#862)](#signed-published-collections-862) — 49 lines
   - [5. A list of titles (#823)](#5-a-list-of-titles-823) — 99 lines
@@ -23,8 +23,8 @@
   - [7. A text or Markdown file (#2330)](#7-a-text-or-markdown-file-2330) — 85 lines
   - [8. A Dance Organiser database (#2806)](#8-a-dance-organiser-database-2806) — 304 lines
   - [Simultaneous-action fan-out (`meanwhile`) (#591/#572)](#simultaneous-action-fan-out-meanwhile-591572) — 63 lines
-  - [Shared free-text figure parser (cross-cutting)](#shared-free-text-figure-parser-cross-cutting) — 1586 lines
-  - [Balance-a-wave lines (CallersBox, #295 / taxonomy v21)](#balance-a-wave-lines-callersbox-295--taxonomy-v21) — 376 lines
+  - [Shared free-text figure parser (cross-cutting)](#shared-free-text-figure-parser-cross-cutting) — 1597 lines
+  - [Balance-a-wave lines (CallersBox, #295 / taxonomy v21)](#balance-a-wave-lines-callersbox-295--taxonomy-v21) — 367 lines
 - [Error handling & testing](#error-handling--testing) — 16 lines
 <!-- /section-index -->
 
@@ -1650,8 +1650,9 @@ Who decided each reading:
 - **`Modified` (the maintainer's ruling 2).** "'Modified' on any move …
   becomes a note, as on contra corners": the word is removed, the rest read,
   and `modified` goes before the notes of that reading. A line with the word
-  twice, one where no word follows it, and one marked `(continued)` stay
-  custom (agent's calls).
+  twice and one where no word follows it stay custom (agent's calls), and
+  so does one marked `(continued)` (the maintainer, 2026-12-12: such a line
+  stays custom).
 - **A formation prefix (the maintainer's ruling 1).** On a move with no
   formation param (`In lines of three, neighbor do si do`, `As couples,
   partner seesaw`), the prefix, lower-cased, is a note on the move. The
@@ -1908,7 +1909,9 @@ read these as the import does (`parseFigureLines`), and Re-check
   neighbor` (10007, 205, 221, 312, 9972) end the neighbors side by side,
   which the trade does not, so they keep their reading on `main`, a
   sequence titled with the heading; a `Modified` line typed or Re-checked,
-  with no steps to see, stays custom. This is pending the maintainer.
+  with no steps to see, stays custom. The maintainer confirmed the five
+  headings' reading on 2026-12-12; the typed and Re-checked line is the
+  agent's call.
 
 Measured on the full-permission corpus against `main` at 67b48fe00: 79
 dances change and custom figures fall from 10,775 to 10,715. Total beats
@@ -1916,6 +1919,74 @@ change only in the two dances with a colonless hole-in-the-wall heading
 (975, 10153), which counted the heading and its steps both; their two
 shoulder rounds, now the heading's note, are the only structured figures
 lost.
+
+### Caller's Box relational trailers (survey family S8)
+
+A Caller's Box line that is one figure the importer reads and then a
+relational trailer that reads as nothing is that figure, the trailer its
+note: `Ones cast down to bottom, inverting lines. Others follow` is the
+ones' cast with the note `inverting lines; Others follow`, and `Partner
+swing (in center); twos separate` the swing with `in center; twos
+separate`. The maintainer asked for this on 2026-12-12 ("accept those lines
+with the declined trailer passed through to a note on the recognized
+figure"). It is read in `tcbFigureWithTrailerNote`
+(`imports/callersbox_figure_dialect.dart`), which `parseFigureLines` tries
+on a Caller's Box line it would otherwise leave custom; typed entry reads
+through `parseFigureLines`, and Re-check's single-line reading
+(`_attemptLine`) tries it on a line it leaves custom. They agree on every
+corpus line it reads except two, `Dolphin hey 1 (ones pass W2L to begin);
+return to starting place of A1` (TCB 18904, 18905) and `Dolphin hey 1
+(twos pass W1L to begin); return to starting place of 2A1 [with N2]` (TCB
+18905), where typed entry and Re-check already set the head's `1` aside as
+a leftover on `main`.
+
+The figure is the longest part before a top-level `; `, `. `, `, ` or ` (`
+that reads, and the trailer the rest (a trailer that is one `( … )` was
+already the figure's note before S8). The trailer is read clause by clause, split at its own
+top-level `; `, `. `, `, ` and ` (`. *Agent's calls*:
+
+- Every clause must be on an allowlist, so no figure and no dancer's trip
+  hides in a note, and any other trailing clause keeps its line as it was.
+  The trailer is either:
+  - one `return` to where the dancers began, with no dancers of its own
+    (`return to original places`, `return to starting place of A1`; not
+    to a progressed or next place, a trip), and nothing else,
+    after a star, a hey, a dolphin hey or a swing, which leave the dancers
+    in a known place. After a lead, a cast, a forward and back or a
+    promenade the return is the trip back, and a return with dancers of
+    its own, or after another clause naming dancers, is their trip; or
+  - clauses in which dancers `follow` (naming at most whom and the place
+    they end at: `Ones follow to second place`), only after a cast, a lead
+    up or down the hall or a figure eight, whose path they follow; in
+    which dancers `separate`, with no destination; or positions (`past
+    threes`, `in center`, `inverting lines`, `next empty position`, `polka
+    step`), with at least one follow or separate.
+
+  So `role1s go forward; turn alone; return`, `Ones lead down; return`,
+  `Ones lead up; return to place. role1 two follow`, `Partner swing; twos
+  separate; return to original place`, `Partner swing; twos follow to
+  second place`, `Partner swing; separate; bend the line`, `…; fall back to
+  place` and `…; finish improper` stay custom, and so do clauses that reach
+  a formation (`twos separate to ends of line of four`) and the others'
+  shift (`Ones sashay down (past twos; threes), others move up`). A clause
+  the reader takes as a figure declines the line however it is worded.
+- `Follows` is not the verb: it is the Leads/Follows dialect's role2
+  (`Partner swing. Follows`).
+- A line with `continued` stays custom: it marks the rest of a figure begun
+  in the phrase before (`Dip and dive (continued)`), and read as a figure
+  the dance would do it twice. The maintainer confirmed this on
+  2026-12-12.
+- It reads whole lines as `parseFigureLines` gets them: the steps under a
+  compound heading, and each side of a `fall back` meanwhile, but not the
+  sides of an ordinary `||` line, which keep their own readings. The
+  reading with batch D's qualifier notes off (how a `;` line read before
+  them) does not use it.
+
+Measured on the full-permission corpus against `main` at 7b23abad9: 91
+dances change and custom figures fall from 10,532 to 10,427, with no beat
+total changed and no structured figure lost. Most are family S8's; the rest are lines of other families with the same kind of
+trailer, most of them single dancers (`role2 one go down outside. role1
+one follow`).
 
 ### A hall walk's closing facing (#2911)
 

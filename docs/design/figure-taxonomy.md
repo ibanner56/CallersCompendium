@@ -16,7 +16,7 @@ community usage (aligned with The Caller's Box, e.g. "shoulder round" not
 - [Move list v1 (~47)](#move-list-v1-47) — 38 lines
 - [Implementation status (v0.1 engine, roadmap 2.4)](#implementation-status-v01-engine-roadmap-24) — 683 lines
 - [Validation & rendering](#validation--rendering) — 88 lines
-- [Taxonomy version history](#taxonomy-version-history) — 2836 lines
+- [Taxonomy version history](#taxonomy-version-history) — 2922 lines
 - [Dance links and taxonomy bumps](#dance-links-and-taxonomy-bumps) — 69 lines
 - [Open questions (to resolve during implementation, with user input)](#open-questions-to-resolve-during-implementation-with-user-input) — 10 lines
 <!-- /section-index -->
@@ -2377,8 +2377,9 @@ If the amended change needs that pass to re-run, it needs a marker of its own.
     clauses do not parse (207 lines, mostly `lead through …; separate; cast
     …`, which keeps the maintainer's "lead through; separate; cast back to
     place" group custom), "others follow"/"inverting lines" riders (95; a
-    cast whose only rider is a trailing `, inverting lines` now reads, with
-    the rider as its note, but `Others follow` still keeps a line custom),
+    cast whose only rider is a trailing `, inverting lines` reads, with the
+    rider as its note, and since S8 (2026-12-12) so does one followed by
+    `. Others follow`, the whole trailer its note),
     casts by dancers no move reads (`Ends`, `Inside ends`, two named
     dancers at once, which keeps "Ends cast back to P2" custom; 23), inside a
     double figure eight

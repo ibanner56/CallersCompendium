@@ -1,6 +1,8 @@
 import 'package:meta/meta.dart';
 
 import '../search/filter.dart';
+import '../taxonomy/alias_pins.dart';
+import '../taxonomy/contra_taxonomy.dart';
 import 'contradb_advanced_params.dart';
 
 /// Why an Advanced [DanceFilter] cannot be sent to ContraDB.
@@ -160,6 +162,21 @@ class _Walk {
     }
   }
 
+  /// [fragment], [move]'s ContraDB figure, with the [params] ContraDB has
+  /// translated in; the rest are left out and recorded in [ignored], never a
+  /// reason to refuse the figure.
+  List<Object?> _withParams(
+    String move,
+    List<Object?> fragment,
+    Map<String, Object?> params,
+  ) {
+    if (params.isEmpty) return fragment;
+    final withParams = translateContraDbFigureParams(move, params);
+    if (withParams == null) return fragment;
+    ignored.addAll(withParams.ignored);
+    return withParams.expression ?? fragment;
+  }
+
   /// [negated] is true under an odd number of figure-level `not`s, where a
   /// figure must match only if every row of the Collection's group does.
   /// That differs from the positive reading for one move: `allemande` asks
@@ -178,14 +195,24 @@ class _Walk {
         if (params.isEmpty) {
           return orbitless ? _withoutOrbit(fragment) : _copy(fragment);
         }
-        // Parameters are translated where ContraDB has them; the rest are
-        // left out, never a reason to refuse the figure.
-        final withParams = translateContraDbFigureParams(move, params);
-        if (withParams == null) {
-          return orbitless ? _withoutOrbit(fragment) : _copy(fragment);
-        }
-        ignored.addAll(withParams.ignored);
-        final expression = withParams.expression ?? fragment;
+        final base = _withParams(move, fragment, params);
+        // A leaf that names an alias's pins finds the figures stored under
+        // that alias in the Collection (`do_si_do` by the left shoulder finds
+        // a `see_saw`, #2809's follow-ups), so it asks ContraDB for the
+        // alias's figure too: otherwise the online result could miss every
+        // figure the local one finds, where an ignored param otherwise only
+        // makes it broader.
+        final aliases = [
+          for (final a in aliasesNamedByParams(contraTaxonomy, move, params))
+            if (_contraDbForCollectionMove[a.id] case final aliasFragment?)
+              _withParams(a.id, aliasFragment, {
+                for (final e in params.entries)
+                  if (!a.pinnedParams.containsKey(e.key)) e.key: e.value,
+              }),
+        ];
+        final expression = aliases.isEmpty
+            ? base
+            : <Object?>['or', base, ...aliases];
         return orbitless ? _withoutOrbit(expression) : _copy(expression);
       case FigureAnd(children: []):
         // [anyFigure]: ContraDB's wildcard, which matches every figure.
@@ -269,6 +296,9 @@ Object _combine<T>(
 ///   `swat_the_flea`) as moves of their own, apart from `do_si_do` (and
 ///   `box_the_gnat`). So `see_saw` is the alias filter, and `do_si_do` is the
 ///   target move *minus* the alias, expressed with the figurewise `&` / `not`.
+///   A leaf whose params name an alias's pins (`do_si_do` by the left
+///   shoulder, `balance` in a ring) adds the alias's figure with `or`, as the
+///   local search adds the alias's rows (#2809's follow-ups).
 ///
 /// Left out on purpose, and therefore refused:
 ///
