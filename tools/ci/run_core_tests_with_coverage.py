@@ -15,13 +15,14 @@ tests run, and the runner then never exits (#2702; dart-lang/native#3738). So
 the run is watched: once the runner reports it is done, it gets
 ``EXIT_GRACE_SECONDS`` to exit and is then stopped; it is stopped regardless
 after ``DEADLINE_SECONDS``. A run whose report is done and whose only failures
-are such drops is stopped at once, without the grace: it will be run again
-whatever it does next, and a hung runner may never have written its LCOV.
+are such drops is stopped at once, without the grace: its result is already
+decided (the suite runs again, or after ``MAX_RUNS`` runs the step fails), and a
+hung runner may never have written its LCOV.
 
 When the only failures are files that failed to load with a drop, the whole
 suite runs again, coverage included, up to ``MAX_RUNS`` runs in all, and the
-last run's result is the step's. Only the dropped files are not run again on
-their own: every drop seen on CI hung its runner, so that run's LCOV cannot be
+last run's result is the step's. The dropped files are not rerun by
+themselves: every drop seen on CI hung its runner, so that run's LCOV cannot be
 merged with theirs. A failed test (one that errors after passing included), any
 other load error, or a drop in every one of the ``MAX_RUNS`` runs fails the
 step.
@@ -233,7 +234,7 @@ def _watch(
                 if drops:
                     print(
                         "::warning::dart test reported a dropped VM service "
-                        "connection; stopping it now, as the suite runs again.",
+                        "connection; stopping it now, as its result is already decided.",
                         flush=True,
                     )
                     _stop(process)

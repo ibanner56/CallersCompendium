@@ -4359,6 +4359,7 @@ with open(report, "w") as f:
     f.write("".join(json.dumps(e) + "\n" for e in events))
 if step.get("hang"):
     time.sleep(120)  # long enough for any test; a broken driver still ends
+time.sleep(step.get("linger", 0))  # as the real runner writes its LCOV after "done"
 sys.exit(1 if step.get("fail") or step.get("late_error") else 0)
 """
 
@@ -4575,6 +4576,21 @@ def test_core_coverage_driver_stops_a_run_that_never_finishes() -> None:
         code, runs, out = _drive_core_coverage([step, {}], grace=1, deadline=15)
         assert code != 0, (step, out)
         assert len(runs) == 1, (step, runs)
+        # The grace, not the deadline, stops a run whose report is done.
+        reason = "did not exit" if "no_done" not in step else "was still running"
+        assert reason in out, (step, out)
+
+
+def test_core_coverage_driver_lets_a_clean_run_finish_after_done() -> None:
+    """Only a run whose failures are all drops is stopped once its report is
+    done; a clean run that takes a while to exit (writing its LCOV) is left
+    to finish within the grace."""
+    if os.name != "posix":
+        return
+    code, runs, out = _drive_core_coverage([{"linger": 4}], grace=60, deadline=120)
+    assert code == 0, out
+    assert len(runs) == 1, runs
+    assert "stopping it now" not in out, out
 
 
 def test_core_coverage_driver_stops_the_runner_when_interrupted() -> None:
