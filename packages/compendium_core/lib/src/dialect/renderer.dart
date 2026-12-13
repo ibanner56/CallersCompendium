@@ -1533,16 +1533,19 @@ class FigureRenderer {
             // A mirror figure (taxonomy v41, #2829): the fixed gerunds below
             // replace the whole name and would drop the word "mirror", and a
             // dialect name's first word is now "mirror" itself. An English
-            // one gets here only under a dialect's own name for its
-            // movement, which [_ecdModifierLine]'s rules do not know: it
-            // reads "turning", as the maintainer ruled for English mirrors
-            // (13 December 2026), and a siding, named as a gerund already,
-            // reads as named ("ones lead, neighbor swirly mirror siding").
+            // one gets here when [_ecdModifierLine] does not word it: under
+            // a dialect's wording for the movement (the name then takes the
+            // movement's rule, "turning by mirror hands"), or under a
+            // dialect's own name its rule does not know ("turning mirror
+            // wheel"). Never contra's "doing a" (the maintainer's ruling of
+            // 13 December 2026); a siding, named as a gerund already, reads
+            // as named ("ones lead, neighbor swirly mirror side").
             : readsAsMirror(def.id, taxonomy.effectiveParams(figure))
-            ? (def.id == 'ecd_siding'
-                  ? renderedName
-                  : isEcdMove(def.id)
-                  ? 'turning $renderedName'
+            ? (isEcdMove(def.id)
+                  ? _ecdModifierWordings[def.id]?.call(renderedName) ??
+                        (def.id == 'ecd_siding'
+                            ? renderedName
+                            : 'turning $renderedName')
                   : 'doing a $renderedName')
             : hasDialectMoveSubstitution
             ? _gerundiveDialectMoveName(renderedName)
@@ -1636,8 +1639,11 @@ class FigureRenderer {
     // A siding is named as a gerund already ([_explicitGerundives]); a
     // mirror one says its shoulders after it, as a mirror hand turn says its
     // hands: "straight siding by mirror shoulders".
-    'ecd_siding': (w) =>
-        _replaceWords(w, _mirrorSiding, (_) => 'siding by mirror shoulders'),
+    'ecd_siding': (w) => _replaceWords(
+      w,
+      _mirrorSiding,
+      (m) => m[0]!.replaceFirst('mirror siding', 'siding by mirror shoulders'),
+    ),
     // A stated step replaces "circle" in its line (§7.3): "slip left" reads
     // "slipping left". A circle with no step is in [_explicitGerundives].
     'ecd_circle': (w) =>
@@ -1693,7 +1699,9 @@ class FigureRenderer {
   static final RegExp _armWord = RegExp(r'^arm\b');
   static final RegExp _mirrorArm = RegExp(r'^mirror arm\b');
   static final RegExp _mirrorHandTurn = RegExp(r'^mirror hand turn\b');
-  static final RegExp _mirrorSiding = RegExp(r'\bmirror siding\b');
+  // A siding's style may come first ("straight mirror siding"); nothing
+  // else, so a destination's own words are left alone.
+  static final RegExp _mirrorSiding = RegExp(r'^(?:\S+ )?mirror siding\b');
   static final RegExp _circleStep = RegExp(r'^(single file )?(slip|skip)\b');
   static final RegExp _handTurn = RegExp(r'^(?:(\S+)-)?hand turn\b');
   static final RegExp _boxTheGnat = RegExp(r'^(balance and )?box the gnat\b');

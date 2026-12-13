@@ -326,6 +326,56 @@ void main() {
       }
     });
 
+    test('under a dialect\'s wording for the movement, a "while" line reads '
+        'as with none', () {
+      // The seed wording, unedited, and one that leaves the move name out
+      // (the default line reads instead): the name takes its movement's
+      // rule, never contra's "doing a".
+      for (final (move, side, wording, words) in [
+        ('ecd_hand_turn', 'hand', null, 'neighbor turning by mirror hands'),
+        (
+          'ecd_hand_turn',
+          'hand',
+          '{who} turn by the {hand}',
+          'neighbor turning by mirror hands',
+        ),
+        (
+          'ecd_back_to_back',
+          'shoulder',
+          null,
+          'neighbor with a mirror back-to-back',
+        ),
+        (
+          'ecd_shoulder_round',
+          'shoulder',
+          null,
+          'neighbor turning mirror shoulder round',
+        ),
+        ('ecd_siding', 'shoulder', null, 'neighbor siding by mirror shoulders'),
+      ]) {
+        final stored = checkWording(
+          wording ?? _renderer.moveWordingTemplate(move)!,
+          _renderer.moveWordingVocabulary(move, Dialect.canonical),
+        ).stored!;
+        final line = _renderer.render(
+          Figure.modifier(
+            figures: [
+              _f('ecd_lead', {
+                'who': ['ones'],
+              }),
+              _f(move, {
+                'who': ['neighbors'],
+                side: mirrorSide,
+              }),
+            ],
+            beats: 8,
+          ),
+          Dialect.canonical.copyWith(moveWordings: {move: stored}),
+        );
+        expect(line, 'ones lead, $words', reason: '$move $wording');
+      }
+    });
+
     test('under a dialect\'s own name, a "while" line reads "turning"', () {
       // The movement's rule does not know the dialect's name, so the general
       // one words it: "turning", never contra's "doing a"; a siding, a

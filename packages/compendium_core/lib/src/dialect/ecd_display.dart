@@ -329,12 +329,12 @@ String ecdTemplateAsWording(String template) => template
     // with no count (a slow circular hey's "slow" after the "a"), a hey
     // with no `who`, a double figure eight that names only who crosses or
     // who casts, and a forward and back with no direction.
+    .replaceFirst(' changes of ', ' [if changes then changes of] ')
     .replaceFirst(
-      ' [if slow then slow] changes of a ',
+      ' [if slow then slow] [if changes then changes of] a ',
       ' [if changes then [if slow then slow] changes of a '
           'else a [if slow then slow]] ',
     )
-    .replaceFirst(' changes of ', ' [if changes then changes of] ')
     .replaceFirstMapped(
       RegExp(r'\[([,:]) \{who\}\] \[pass \{whom\}\]'),
       (m) =>

@@ -288,6 +288,16 @@ void main() {
           ),
           ('ecd_arm_turn', {'hand': 'mirror'}, 'turning by mirror arms'),
           ('ecd_siding', {'shoulder': 'mirror'}, 'siding by mirror shoulders'),
+          // A destination's own words are left alone.
+          (
+            'ecd_siding',
+            {
+              'shoulder': 'right',
+              'destination': 'custom',
+              'destinationText': 'mirror siding spot',
+            },
+            'right-shoulder siding, to mirror siding spot',
+          ),
           (
             'ecd_siding',
             {
