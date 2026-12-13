@@ -646,8 +646,11 @@ shell** (`screens/settings_screen.dart`):
 - A search bar above the panes finds a setting by name across every section
   (`settings_search.dart`: a hand-maintained index, because the sections other
   than the open one are not mounted), and Ctrl/Cmd-F focuses it. Choosing a
-  result opens the section that holds it, and a row a section shows only in some
-  states is offered only while it is there.
+  result opens the section that holds it, opens any collapsed group the row sits
+  in and scrolls the row into view (`settings_reveal.dart`, which finds the row
+  by its title, or by its key where a pane repeats that title, and each group by
+  its key), and a row a section shows only in some states is offered only
+  while it is there.
 - **Wide (≥ 900 px of window width, the app-wide split width in
   `theme/app_breakpoints.dart`):** a left sidebar list + a content pane side by side
   (`_SettingsSidebar`), selection shown by the highlighted tile **and** a filled

@@ -20,6 +20,7 @@ import 'settings/general_section.dart';
 import 'settings/glossary_section.dart';
 import 'settings/program_section.dart';
 import 'settings/regional_section.dart';
+import 'settings/settings_reveal.dart';
 import 'settings/settings_search.dart';
 import 'settings/settings_section.dart';
 import 'settings/updates_section.dart';
@@ -188,14 +189,33 @@ class _SettingsScreenState extends State<SettingsScreen> {
 
   /// Shows the section that holds a search result: in place on the wide
   /// layout, as its own page on the narrow one, and clears the query so the
-  /// normal navigation comes back.
+  /// normal navigation comes back. Then [revealSettingsRow] opens the groups
+  /// around the row and scrolls it into view.
   void _openResult(SettingsSearchEntry entry, {required bool sideBySide}) {
+    final label = entry.label(AppLocalizations.of(context));
     setState(() {
       _search.clear();
       _section = entry.section;
     });
-    if (!sideBySide) _openSection(entry.section);
+    final pane = sideBySide ? _paneKey : _openSection(entry.section);
+    final generation = ++_revealGeneration;
+    unawaited(
+      revealSettingsRow(
+        pane,
+        label: label,
+        rowKey: entry.rowKey,
+        groups: entry.groups,
+        stillWanted: () => mounted && generation == _revealGeneration,
+      ),
+    );
   }
+
+  /// The side-by-side layout's content pane, which [revealSettingsRow] scrolls.
+  final _paneKey = GlobalKey(debugLabel: 'settings-pane');
+
+  /// Counts the results chosen, so a reveal still scrolling toward an earlier
+  /// one stops once the user moves on (another result, typing, the sidebar).
+  int _revealGeneration = 0;
 
   /// Builds the content pane for [section]. Each section is its own widget that
   /// owns its async I/O and load-race guards; this shell only routes to them and
@@ -243,17 +263,21 @@ class _SettingsScreenState extends State<SettingsScreen> {
   /// [SettingsCommands.sectionPageOnTop].
   Route<void>? _sectionRoute;
 
-  void _openSection(SettingsSection section) {
+  /// Pushes [section] as its own page (the narrow layout) and returns the key
+  /// of its content, for [revealSettingsRow].
+  GlobalKey _openSection(SettingsSection section) {
+    final pane = GlobalKey(debugLabel: 'settings-section-page');
     final route = MaterialPageRoute<void>(
       builder: (routeContext) => Scaffold(
         appBar: AppBar(
           title: Text(settingsSectionLabel(routeContext, section)),
         ),
-        body: _content(routeContext, section),
+        body: KeyedSubtree(key: pane, child: _content(routeContext, section)),
       ),
     );
     _sectionRoute = route;
     unawaited(Navigator.of(context).push(route));
+    return pane;
   }
 
   static final _whitespace = RegExp(r'\s+');
@@ -330,7 +354,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
         final searchBar = _SettingsSearchBar(
           controller: _search,
           focusNode: _searchFocus,
-          onChanged: (_) => setState(() {}),
+          onChanged: (_) => setState(() => _revealGeneration++),
           onClear: () => setState(_search.clear),
         );
         // While a query is typed, the results replace the navigation — either
@@ -350,11 +374,19 @@ class _SettingsScreenState extends State<SettingsScreen> {
                     width: sidebarWidth,
                     child: _SettingsSidebar(
                       selected: _section,
-                      onSelect: (s) => setState(() => _section = s),
+                      onSelect: (s) => setState(() {
+                        _revealGeneration++;
+                        _section = s;
+                      }),
                     ),
                   ),
                   const VerticalDivider(width: 1, thickness: 1),
-                  Expanded(child: _content(context, _section)),
+                  Expanded(
+                    child: KeyedSubtree(
+                      key: _paneKey,
+                      child: _content(context, _section),
+                    ),
+                  ),
                 ],
               )
             : ListView(
