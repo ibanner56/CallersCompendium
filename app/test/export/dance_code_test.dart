@@ -423,6 +423,38 @@ void main() {
       }
     });
 
+    test('an ECD mirror shoulder round and a turn single relative to the '
+        'partner read back (#2829)', () {
+      // ECD taxonomy v2: values the frozen dictionary has never seen travel
+      // as plain text and read back exactly.
+      final figures = [
+        testFigure(
+          move: 'ecd_shoulder_round',
+          params: {
+            'who': const ['partners'],
+            'shoulder': mirrorSide,
+            'beats': 8,
+          },
+          note: 'role1s by the right, role2s by the left',
+        ),
+        for (final side in [ecdTowardPartner, ecdAwayFromPartner])
+          testFigure(
+            move: 'ecd_turn_single',
+            params: {
+              'who': const ['partners'],
+              'shoulder': side,
+              'beats': 4,
+            },
+          ),
+      ];
+      final json = _bundle(figures: figures);
+      final read = decodeArchive(decodeDanceLink(encodeDanceLink(json)));
+      expect(read.errors, isEmpty);
+      final back =
+          (read.archive.dances.single.figuresSource as DecodedFigures).figures;
+      expect(back, figures);
+    });
+
     test('keeps characters outside Latin-1 byte for byte', () {
       final json = _bundle(title: 'Æblegrød 薔薇の舞 🌹 café');
       expect(json, contains('薔薇の舞'));

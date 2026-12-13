@@ -7,7 +7,9 @@ import '../model/figure.dart';
 import '../model/formation.dart';
 import '../util/text_sanitizer.dart';
 import 'author_tokenizer.dart';
+import 'borrowed_figure_reading.dart';
 import 'contradb_figure_dialect.dart';
+import 'ecd_figure_parser.dart' show readEcdLineFigures;
 import 'figure_parser.dart';
 import 'figure_text_scrub.dart';
 import 'formation_set_names.dart';
@@ -54,8 +56,9 @@ import 'structured_draft.dart';
 /// canonicalization chokepoint [canonicalizeText] with [Dialect.canonical]
 /// (gendered role terms → `role1`/`role2`), after a `gypsy` → `shoulder round`
 /// legacy-move safety net, then through the shared [parseFigureLine]: recognised
-/// moves import as structured [Figure]s, the rest fall back to [customFigure]
-/// (beats + scrubbed text). Section labels are NOT embedded in the figure text —
+/// moves import as structured [Figure]s, a row that reads as figures borrowed
+/// from English dances as those ([readContraDbBorrowedFigures], ADR-010
+/// §4.4), and the rest fall back to [customFigure] (beats + scrubbed text). Section labels are NOT embedded in the figure text —
 /// they derive from cumulative beats via the domain model.
 ///
 /// ## Metadata
@@ -89,6 +92,13 @@ class ContraDbHtmlAdapter implements SourceAdapter {
 
   @override
   ProvenanceSource get source => ProvenanceSource.contradb;
+
+  /// The form of every dance this adapter imports: ContraDB holds contra
+  /// dances, and its page names no form, so each is a contra dance (as
+  /// [Dance]'s default always made it). A row its reading leaves
+  /// unrecognized is read as this form's borrowed figures
+  /// ([readContraDbBorrowedFigures], ADR-010 §4.4).
+  static const DanceForm danceForm = DanceForm.contra;
 
   /// The HTML captured by the most recent [discover], so [fetch] can wrap it in
   /// a self-contained [RawRecord]. [parse] never consults this.
@@ -234,6 +244,7 @@ class ContraDbHtmlAdapter implements SourceAdapter {
       dance: Dance(
         id: 'contradb-html-import',
         title: effectiveTitle,
+        form: danceForm,
         formation: formation,
         figures: figures,
         callingNotes: _buildNotes(),
@@ -258,7 +269,9 @@ class ContraDbHtmlAdapter implements SourceAdapter {
   /// figure's progression flag. A row with no usable figure cell or only blank
   /// figure text is **skipped** (there is nothing to store); every remaining row
   /// is routed through the parser — recognised moves become structured figures,
-  /// the rest fall back to [customFigure] (the parse-never-fails invariant —
+  /// a row that reads as figures borrowed from English dances becomes those
+  /// ([readContraDbBorrowedFigures]), and the rest fall back to [customFigure]
+  /// (the parse-never-fails invariant —
   /// figure content never throws). Section labels are NOT stored in the figure
   /// text; they derive from cumulative beats via the domain model.
   List<Figure> _parseFigures(dom.Element? table, List<ImportIssue> issues) {
@@ -307,7 +320,20 @@ class ContraDbHtmlAdapter implements SourceAdapter {
       // Beats: the balance takes 4, the wave formation takes the remainder (0
       // for the typical 4-beat row — a formation, like form_long_waves).
       // Progression rides the trailing balance (end of the phrase).
-      if (figure.move == 'form_short_waves' &&
+      // A row ContraDB's reading leaves unrecognized is read as figures
+      // borrowed from English dances, kept only when the whole row reads and
+      // none of them is shadowed in a contra dance (ADR-010 §4.4).
+      final borrowed = leavesLineUnread([figure])
+          ? readContraDbBorrowedFigures(
+              scrubbed,
+              beats: beats,
+              progression: hasProgression,
+              danceForm: danceForm,
+            )
+          : null;
+      if (borrowed != null) {
+        figures.addAll(borrowed);
+      } else if (figure.move == 'form_short_waves' &&
           _oceanWaveBalance.hasMatch(scrubbed)) {
         const balanceBeats = 4;
         final waveBeats = beats > balanceBeats ? beats - balanceBeats : 0;
@@ -541,3 +567,33 @@ class ContraDbHtmlAdapter implements SourceAdapter {
     isUtc: true,
   );
 }
+
+/// The figures [scrubbed], the text of a ContraDB row of [beats] beats that
+/// the import's own reading left unrecognized, gives as figures borrowed from
+/// another form into a dance of [danceForm], or null when it gives none
+/// (ADR-010 §4.4, [readBorrowedFigures]). An English row is read as an import
+/// reads an English line ([readEcdLineFigures]: no ring of dancers and no
+/// meter, which a ContraDB page does not state), the row's progression mark
+/// on its last figure; a contra row by ContraDB's own reading. The reading is
+/// taken only when the whole row reads as the other form's figures and none
+/// of them is shadowed in the dance; a square dance's row, or one of a dance
+/// of no known form, is never read again.
+List<Figure>? readContraDbBorrowedFigures(
+  String scrubbed, {
+  required int beats,
+  bool progression = false,
+  required DanceForm? danceForm,
+}) => readBorrowedFigures(
+  danceForm,
+  (lender) => lender.form == DanceForm.ecd
+      ? readEcdLineFigures(scrubbed, beats: beats, progression: progression)
+      : [
+          ?parseContraDbFigureLine(
+            scrubbed,
+            beats: beats,
+            progression: progression,
+            scrub: (s) => s,
+            fromContraDb: true,
+          ),
+        ],
+);

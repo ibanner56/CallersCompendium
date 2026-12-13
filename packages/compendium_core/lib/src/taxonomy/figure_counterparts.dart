@@ -158,10 +158,14 @@ const FigureTwinTable contraToEcdTwins = FigureTwinTable(
       'shoulder',
       'beats',
     }),
+    // `where` since contra v41 (survey batch F): along and across carry;
+    // a diagonal, which ECD's hey path does not name, fails ECD's
+    // validation, and the figure has no twin.
     'hey_for_three': FigureTwin('ecd_hey_for_three', {
       ..._who,
       'whom',
       'shoulder',
+      'where',
       'beats',
     }),
     // A balance's shape (taxonomy v41, ECD v2, #2809) carries when ECD names

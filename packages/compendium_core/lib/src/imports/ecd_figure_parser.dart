@@ -6,10 +6,12 @@
 /// write calls, and its moves are contra's. Read through it, an English line
 /// in an ECD dance became a contra move (`star left` → contra `star`) or, worse,
 /// a contra move with a value the line never stated (`balance and swing` →
-/// contra `swing` with `who = partners`). An unprefixed move in an ECD dance
-/// is meant to be a contra move stored before the ECD taxonomy existed
-/// (ADR-006 §5.1), so new entry must not create one. This parser is the ECD
-/// counterpart: same contract, ECD vocabulary.
+/// contra `swing` with `who = partners`). This parser is the ECD counterpart:
+/// same contract, ECD vocabulary. A line it leaves unread may still be read by
+/// the contra grammar and kept as a figure borrowed from contra, but only
+/// whole and only where no ECD figure shadows it (ADR-010 §4.4,
+/// `borrowed_figure_reading.dart`); this parser itself never produces a contra
+/// move.
 ///
 /// ## Contract (as `parseFigureLine`'s)
 /// - **Parse never fails.** A line it cannot read in full becomes a custom
@@ -66,6 +68,8 @@ import '../model/figure.dart';
 import '../model/formation.dart';
 import '../taxonomy/container_destination.dart';
 import '../taxonomy/ecd_taxonomy.dart';
+import '../taxonomy/mirror_figures.dart'
+    show ecdAwayFromPartner, ecdTowardPartner, mirrorSide;
 import '../taxonomy/param_types.dart';
 import '../validation/validation.dart';
 import 'callersbox_figure_dialect.dart' show splitTopLevel;
@@ -1688,7 +1692,12 @@ final Map<String, _MoveRule> _rules = {
     final cloverleaf = b.take<bool>('cloverleaf') == true;
     // A turn single's side is the side turned to: `to the right` names it.
     final shoulder = _shoulder(b, toTheAllowed: true);
-    if (cloverleaf && shoulder != null) return null;
+    // `away from partner`, `toward partner` (ECD v2, #2829): a mirror turn,
+    // which names no side, so it stands in the shoulder's place.
+    final relative = b.take<String>('partnerSide');
+    if ([cloverleaf ? true : null, shoulder, relative].nonNulls.length > 1) {
+      return null;
+    }
     // `turn single right forward`: turning while moving forward. The movement
     // has no place for where it travels, so the word is its note.
     final where = _where(b, const ['forward']);
@@ -1698,7 +1707,7 @@ final Map<String, _MoveRule> _rules = {
     // holds an end facing; stored notes are migrated.
     final params = _params({
       'who': _whoOf(b, objectIsWho: false),
-      'shoulder': cloverleaf ? 'cloverleaf' : shoulder,
+      'shoulder': cloverleaf ? 'cloverleaf' : relative ?? shoulder,
       'destination': _dest(b),
       'where': where,
     });
@@ -1722,15 +1731,27 @@ final Map<String, _MoveRule> _rules = {
       'destination': _dest(b),
     }),
   ),
-  'shoulder_round': _MoveRule(
-    'ecd_shoulder_round',
-    (b, c) => _params({
+  'shoulder_round': _MoveRule('ecd_shoulder_round', (b, c) {
+    // `mirror shoulder round` (`mirror gypsy`), or each role's side named
+    // after it (`, role1s by the right, role2s by the left`): the two turn
+    // by opposite shoulders (ECD v2, #2829). Stored as the `mirror`
+    // shoulder, as contra's is; the roles' sides are kept as the note, so
+    // the import keeps which role takes which shoulder (the maintainer, 12
+    // December 2026).
+    final mirror = b.take<bool>('mirror') == true;
+    final roleSides = b.take<String>('roleSides');
+    final shoulder = _shoulder(b);
+    final mirrored = mirror || roleSides != null;
+    if (mirrored && shoulder != null) return null;
+    final params = _params({
       'who': _whoOf(b),
-      'shoulder': _shoulder(b),
+      'shoulder': mirrored ? mirrorSide : shoulder,
       'travel': _travel(b),
       'destination': _dest(b),
-    }),
-  ),
+    });
+    if (params == null) return null;
+    return {...params, _noteSlot: ?roleSides};
+  }),
   'swing': _MoveRule(
     'ecd_swing',
     (b, c) => _params({
@@ -2670,6 +2691,8 @@ class _Reader {
         pos += 3;
         continue;
       }
+      // `turn single away from partner` (ECD v2, #2829).
+      if (verb.rule == 'turn_single' && takePartnerSide(bag)) continue;
       // `set left only`: that side and not the other (#2850).
       if (verb.rule == 'set' && word == 'only' && bag.put('setOnly', true)) {
         pos++;
@@ -2948,6 +2971,7 @@ class _Reader {
       pos += 2;
       return bag.put('balance', true) || _undo(start);
     }
+    if (rule == 'shoulder_round' && takeRoleSides(bag)) return true;
     if (at(pos) == 'and' || at(pos) == ',') {
       pos++;
       // Only a movement that holds an end facing reads one after `and`; for
@@ -3333,6 +3357,91 @@ class _Reader {
     return true;
   }
 
+  /// `away from partner`, `toward partner`, `towards your partner`, `away
+  /// from each other`: a turn single's side relative to the partner (ECD v2,
+  /// #2829), into the `partnerSide` slot. `each other` or `one another` is
+  /// the partner only when the subject is partners, one couple, or unstated:
+  /// neighbors turning away from each other is not a turn from the partner.
+  bool takePartnerSide(_Bag bag) {
+    final start = pos;
+    final String side;
+    if (wordsAt(pos, const ['away', 'from'])) {
+      side = ecdAwayFromPartner;
+      pos += 2;
+    } else if (at(pos) == 'toward' || at(pos) == 'towards') {
+      side = ecdTowardPartner;
+      pos++;
+    } else {
+      return false;
+    }
+    if (wordsAt(pos, const ['each', 'other']) ||
+        wordsAt(pos, const ['one', 'another'])) {
+      final who = bag.peek('who');
+      final partnersOfEachOther =
+          who == null ||
+          (who is List &&
+              who.length == 1 &&
+              (who.single == 'partners' || _coupleTokens.contains(who.single)));
+      if (!partnersOfEachOther) return _undo(start);
+      pos += 2;
+    } else {
+      if (at(pos) == 'your' || at(pos) == 'their') pos++;
+      final dancer = dancerAt(pos);
+      if (dancer == null || dancer.$1 != 'partners') return _undo(start);
+      pos += dancer.$2;
+    }
+    if (!bag.put('partnerSide', side)) return _undo(start);
+    return true;
+  }
+
+  /// `, role1s by the right, role2s by the left` after a shoulder round:
+  /// each role by its own shoulder, the two opposite (ECD v2, #2829). A
+  /// mirror shoulder round whose roles' sides are its note, in the
+  /// `roleSides` slot, worded as the line words them. Each clause names one
+  /// role (`role1s`, or one couple's, `M1`), and the two clauses the two
+  /// roles; anything else (`partners by the right, neighbors by the left`,
+  /// the same side twice) reads nothing.
+  bool takeRoleSides(_Bag bag) {
+    final start = pos;
+    final clauses = <(int, String, String)>[];
+    while (clauses.length < 2 && at(pos) == ',') {
+      pos++;
+      final from = pos;
+      final dancers = takeDancers();
+      final role = dancers == null ? null : _roleOfDancers(dancers);
+      if (role == null || at(pos) != 'by') return _undo(start);
+      pos++;
+      if (at(pos) == 'the') pos++;
+      final side = _sideWords[at(pos) ?? ''];
+      if (side == null) return _undo(start);
+      pos++;
+      if (at(pos) == 'shoulder' || at(pos) == 'shoulders') pos++;
+      clauses.add((role, side, tokens.sublist(from, pos).join(' ')));
+    }
+    final next = at(pos);
+    if (clauses.length != 2 ||
+        clauses[0].$1 == clauses[1].$1 ||
+        clauses[0].$2 == clauses[1].$2 ||
+        (next != null && !_boundaryWords.contains(next))) {
+      return _undo(start);
+    }
+    final note = '${clauses[0].$3}, ${clauses[1].$3}';
+    if (!bag.put('roleSides', note)) return _undo(start);
+    return true;
+  }
+
+  /// 1 or 2 when every one of [dancers] is of that role (`role1s`, or a
+  /// couple's, `onesRole1`), else null.
+  static int? _roleOfDancers(List<String> dancers) {
+    int? roleOf(String token) => token == 'role1s' || token.endsWith('Role1')
+        ? 1
+        : token == 'role2s' || token.endsWith('Role2')
+        ? 2
+        : null;
+    final roles = dancers.map(roleOf).toSet();
+    return roles.length == 1 ? roles.single : null;
+  }
+
   /// `face up`, `facing out`, `to face partner`, `end facing first corner`:
   /// an end facing after a movement ([takeFacingValue]).
   bool takeFacing(_Bag bag) {
@@ -3498,6 +3607,12 @@ class _Reader {
     if (at(pos) == 'slow') return flag('slow', 1);
     if (at(pos) == 'open') return flag('open', 1);
     if (at(pos) == 'cloverleaf') return flag('cloverleaf', 1);
+    // `mirror shoulder round` (ECD v2, #2829). Only before a shoulder round:
+    // a mirror hey is a movement of its own, and no other movement takes a
+    // mirror.
+    if (at(pos) == 'mirror' && verbAt(pos + 1)?.rule == 'shoulder_round') {
+      return flag('mirror', 1);
+    }
     if (wordsAt(pos, const ['balance', 'and']) &&
         const {'box', 'swat'}.contains(at(pos + 2))) {
       return flag('balance', 2);

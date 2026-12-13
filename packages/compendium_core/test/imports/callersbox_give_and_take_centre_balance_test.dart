@@ -56,8 +56,14 @@ void main() {
       'different roles, or another second line, stay as they were',
       () async {
         // Unfolded, `… go forward` is that role's forward and back, going
-        // forward only (taxonomy v41, #2808); the second line stays custom.
-        void unfolded(List<Figure> figures, String role) {
+        // forward only (taxonomy v41, #2808); the second line stays custom,
+        // or reads as it does on its own line: `Men fall back` is ECD's fall
+        // back, a figure contra has none like (ADR-010 §4.4).
+        void unfolded(
+          List<Figure> figures,
+          String role, {
+          String second = 'custom',
+        }) {
           expect(figures, hasLength(2));
           expect(figures.first.move, 'forward_and_back');
           expect(figures.first.params, {
@@ -66,7 +72,7 @@ void main() {
             'goBack': false,
             'beats': 4,
           });
-          expect(figures.last.isCustom, isTrue);
+          expect(figures.last.move, second);
         }
 
         unfolded(
@@ -79,6 +85,7 @@ void main() {
         unfolded(
           await _figuresFor(['(4) Men go forward', '(4) Men fall back']),
           'role1s',
+          second: 'ecd_fall_back',
         );
 
         // A forward line with a note says more than the fold reads.
