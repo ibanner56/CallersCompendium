@@ -73,7 +73,8 @@ void main() {
           reason: def.id,
         );
       }
-      expect(seen, 42);
+      // 43 with the hey for five (#2873).
+      expect(seen, 43);
     });
 
     test('a new figure seeds neither param', () {
