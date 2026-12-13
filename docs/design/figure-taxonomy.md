@@ -2857,14 +2857,18 @@ If the amended change needs that pass to re-run, it needs a marker of its own.
       structured only by a re-import) for the re-check. The source reaches the
       re-check through `FigureReparser`'s `source`; the dry-run reads every
       dance's provenance in one query, so it and the apply agree. A ContraDB
-      line is upgraded only when that reading leaves no note: a ContraDB
-      dance's import-gap customs also hold the JSON import's reconstructed text
-      (`star promenade twos right 0.5 8`, which the HTML grammar reads as a
-      `role1s` center with the real one in the note) and lines typed into the
-      dance that free-text entry kept custom for a leftover tail. The agent's
-      call; rejected: keeping the tail as a note, as the HTML import does,
-      which upgraded both with the wrong reading. The cost is that a real
-      ContraDB line with a tail stays custom until a re-import.
+      line is upgraded only when it is not a side of a meanwhile or modifier
+      and that reading is one `star_promenade` with no note
+      (`_contraDbStarPromenadeLine`): a ContraDB dance's import-gap customs
+      also hold the JSON import's reconstructed text (`star promenade twos
+      right 0.5 8`, which the HTML grammar reads as a `role1s` center with the
+      real one in the note) and typed text, whose subject is `who`: whole
+      lines free-text entry kept custom for a tail or a `while`, and the star
+      promenade side of a typed `A while B`, which carries no tail and looks
+      like a ContraDB side. The agent's call; rejected: reading notes,
+      containers and sides as the HTML import does, which gave typed lines and
+      the JSON text a wrong center. The cost is that a real ContraDB `while`
+      line, side or line with a tail stays custom until a re-import.
     - **Stored only while stated.** `dropUnstatedParams` and `applyParamChange`
       keep an unstated `center`/`centerHand` out of stored params
       (`starPromenadeCenterParams`), as `roryTwoPlacesParam` does, so a figure
@@ -3135,7 +3139,9 @@ If the amended change needs that pass to re-run, it needs a marker of its own.
       the typed-line reading and the Caller's Box reading, and kept only if
       either reads it as a forward and back (`Ones forward and back while twos
       balance`; `Gentlespoons star promenade … while …` stays custom, as the
-      ContraDB front end leaves it). A forward and back core with a `roll
+      ContraDB front end leaves it; Re-check reads a stored star promenade
+      side only in a Caller's Box or Caller's Companion dance, through the
+      fan-out, #2891). A forward and back core with a `roll
       away` or `give and take` after `while` is a modifier, as before. A typed `ring of six` is the
       `custom` formation, while the Caller's Box's `In a ring of six` keeps
       `inARing` with its note: two forms of one shape, the agent's call (the
