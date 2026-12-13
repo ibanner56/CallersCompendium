@@ -166,6 +166,25 @@ Settings for your dances and your saved searches.
   authors can't recover the ones another device holds for the author you
   merged away.
 
+### Figure counts
+
+How each figure's count is written before its words in the dance view, the
+figure editor and [Perform mode](./perform.md), one choice for each dance form:
+
+- **Contra** — **Beats: 8 beats** (the default), **Number: 8** or **In
+  brackets: (8)**.
+- **Square** — **In brackets: (8)** (the default), **Beats: 8 beats** or
+  **Number: 8**.
+- **English (ECD)** — **Bars: 4 bars** (the default), **Beats: 8 beats** or
+  **Bar numbers: 5–8**. Bar numbers count from 1 at the start of the phrase the
+  figure starts in, and keep counting past its end: a 4-bar figure from bar 7
+  of an 8-bar phrase reads **7–10**. A figure that doesn't start on a bar line
+  or isn't a whole number of bars shows its count instead, in bars where it
+  can (**½ bar**) and otherwise in beats (**3 beats**).
+
+Screen readers still say the count in words ("8 beats", "bars 5 to 8"), and
+exports, printouts and the figure editor's messages are unchanged.
+
 ### Saved searches
 
 Every search you saved from the Collection is listed here by name. See

@@ -4465,6 +4465,34 @@
       }
     }
   },
+  "settingsFigureCountFormatHeader": "Figure counts",
+  "@settingsFigureCountFormatHeader": {
+    "description": "Heading in Settings › Collection over the choice of how a figure's count is written, one row per dance form (#2231). Also names the setting in a sync conflict, with the dance form."
+  },
+  "settingsFigureCountFormatDescription": "How each figure's count is written before it in the dance view, the figure editor and Perform mode. Screen readers, exports and printouts still give the count in words.",
+  "@settingsFigureCountFormatDescription": {
+    "description": "Explanation under the Figure counts heading in Settings › Collection."
+  },
+  "settingsFigureCountFormatBeats": "Beats: 8 beats",
+  "@settingsFigureCountFormatBeats": {
+    "description": "A Figure counts option: the count in beats, as in \"8 beats\". The example is literal; translate it as danceFigureBeats would show 8."
+  },
+  "settingsFigureCountFormatNumber": "Number: 8",
+  "@settingsFigureCountFormatNumber": {
+    "description": "A Figure counts option: the count in beats as a bare number, as in \"8\"."
+  },
+  "settingsFigureCountFormatParenthesized": "In brackets: (8)",
+  "@settingsFigureCountFormatParenthesized": {
+    "description": "A Figure counts option: the count in beats in brackets, as in \"(8)\". Use the brackets of danceFigureCountParenthesized."
+  },
+  "settingsFigureCountFormatBars": "Bars: 4 bars",
+  "@settingsFigureCountFormatBars": {
+    "description": "A Figure counts option for English (ECD) dances: the count in bars, as in \"4 bars\". The example is literal; translate it as danceFigureBars would show 4."
+  },
+  "settingsFigureCountFormatBarRange": "Bar numbers: 5–8",
+  "@settingsFigureCountFormatBarRange": {
+    "description": "A Figure counts option for English (ECD) dances: the bars a figure spans within its phrase, as in \"5–8\". Use the range of danceFigureBarRange."
+  },
   "settingsGeneralCapitalizeFiguresTitle": "Capitalize figures",
   "@settingsGeneralCapitalizeFiguresTitle": {
     "description": "Title of the Settings › Collection › Dances toggle that capitalizes the first letter of each figure shown on screen. (In Settings › Collection since #2325; the key keeps its General name.)"
@@ -6819,7 +6847,7 @@
   },
   "danceFigureBeats": "{beats, plural, =1{1 beat} other{{beats} beats}}",
   "@danceFigureBeats": {
-    "description": "Beat count shown at the end of a figure row and in its accessible label.",
+    "description": "A figure's count in beats: shown before the figure's words where Settings › Collection › Figure counts says so, and in its accessible label, exports and messages.",
     "placeholders": {
       "beats": {
         "type": "int",
@@ -6889,6 +6917,54 @@
       },
       "wholeBars": {
         "type": "int"
+      }
+    }
+  },
+  "danceFigureCountParenthesized": "({beats})",
+  "@danceFigureCountParenthesized": {
+    "description": "A figure's count in beats written in brackets before the figure, such as \"(8)\" (Settings › Collection › Figure counts, #2231). Use the locale's brackets. Screen readers hear danceFigureBeats instead.",
+    "placeholders": {
+      "beats": {
+        "type": "int",
+        "example": "8"
+      }
+    }
+  },
+  "danceFigureBarRange": "{first}–{last}",
+  "@danceFigureBarRange": {
+    "description": "The bars an English country dance's figure spans, written before the figure, such as \"5–8\": numbered from 1 within the phrase the figure starts in (Settings › Collection › Figure counts, #2231). Use the locale's range dash.",
+    "placeholders": {
+      "first": {
+        "type": "int",
+        "example": "5"
+      },
+      "last": {
+        "type": "int",
+        "example": "8"
+      }
+    }
+  },
+  "danceFigureBarRangeSemantic": "bars {first} to {last}",
+  "@danceFigureBarRangeSemantic": {
+    "description": "What a screen reader hears for danceFigureBarRange: the bars a figure spans, such as \"bars 5 to 8\".",
+    "placeholders": {
+      "first": {
+        "type": "int",
+        "example": "5"
+      },
+      "last": {
+        "type": "int",
+        "example": "8"
+      }
+    }
+  },
+  "danceFigureBarSemantic": "bar {bar}",
+  "@danceFigureBarSemantic": {
+    "description": "What a screen reader hears for a figure that spans one bar when figures are shown by their bars (Settings › Collection › Figure counts), such as \"bar 3\". On screen it is the bar number alone.",
+    "placeholders": {
+      "bar": {
+        "type": "int",
+        "example": "3"
       }
     }
   },

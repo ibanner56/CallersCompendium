@@ -3577,6 +3577,28 @@ class AppLocalizationsNl extends AppLocalizations {
   }
 
   @override
+  String get settingsFigureCountFormatHeader => 'Lengte van figuren';
+
+  @override
+  String get settingsFigureCountFormatDescription =>
+      'Hoe de lengte van elke figuur ervoor staat in de dansweergave, de figuureditor en de Perform-modus. Schermlezers, exports en afdrukken noemen de lengte nog steeds in woorden.';
+
+  @override
+  String get settingsFigureCountFormatBeats => 'Tellen: 8 tellen';
+
+  @override
+  String get settingsFigureCountFormatNumber => 'Getal: 8';
+
+  @override
+  String get settingsFigureCountFormatParenthesized => 'Tussen haakjes: (8)';
+
+  @override
+  String get settingsFigureCountFormatBars => 'Maten: 4 maten';
+
+  @override
+  String get settingsFigureCountFormatBarRange => 'Maatnummers: 5–8';
+
+  @override
   String get settingsGeneralCapitalizeFiguresTitle =>
       'Figuren met hoofdletter beginnen';
 
@@ -5394,6 +5416,26 @@ class AppLocalizationsNl extends AppLocalizations {
       one: '$bars maat',
     );
     return '$_temp0';
+  }
+
+  @override
+  String danceFigureCountParenthesized(int beats) {
+    return '($beats)';
+  }
+
+  @override
+  String danceFigureBarRange(int first, int last) {
+    return '$first–$last';
+  }
+
+  @override
+  String danceFigureBarRangeSemantic(int first, int last) {
+    return 'maat $first tot $last';
+  }
+
+  @override
+  String danceFigureBarSemantic(int bar) {
+    return 'maat $bar';
   }
 
   @override

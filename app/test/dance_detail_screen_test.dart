@@ -4159,7 +4159,9 @@ void main() {
       await _pumpDetail(tester, repos, 'free');
       expect(find.text('A1'), findsNothing);
       expect(find.text('A2'), findsNothing);
-      expect(find.textContaining('beats'), findsWidgets);
+      // The figures still show, each with its count: "(8)", a square's
+      // default figure count format (#2231).
+      expect(find.textContaining(RegExp(r'^\(\d+\)$')), findsWidgets);
       expect(find.byKey(const ValueKey('warnings-card')), findsNothing);
       expect(
         find.byKey(const ValueKey('dance-detail-free-form')),

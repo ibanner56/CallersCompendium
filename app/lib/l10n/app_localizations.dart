@@ -5437,6 +5437,48 @@ abstract class AppLocalizations {
   /// **'{count, plural, =0{Don\'t show} =1{1 venue} other{{count} venues}}'**
   String settingsProgramVenueCallCountOption(num count);
 
+  /// Heading in Settings › Collection over the choice of how a figure's count is written, one row per dance form (#2231). Also names the setting in a sync conflict, with the dance form.
+  ///
+  /// In en, this message translates to:
+  /// **'Figure counts'**
+  String get settingsFigureCountFormatHeader;
+
+  /// Explanation under the Figure counts heading in Settings › Collection.
+  ///
+  /// In en, this message translates to:
+  /// **'How each figure\'s count is written before it in the dance view, the figure editor and Perform mode. Screen readers, exports and printouts still give the count in words.'**
+  String get settingsFigureCountFormatDescription;
+
+  /// A Figure counts option: the count in beats, as in "8 beats". The example is literal; translate it as danceFigureBeats would show 8.
+  ///
+  /// In en, this message translates to:
+  /// **'Beats: 8 beats'**
+  String get settingsFigureCountFormatBeats;
+
+  /// A Figure counts option: the count in beats as a bare number, as in "8".
+  ///
+  /// In en, this message translates to:
+  /// **'Number: 8'**
+  String get settingsFigureCountFormatNumber;
+
+  /// A Figure counts option: the count in beats in brackets, as in "(8)". Use the brackets of danceFigureCountParenthesized.
+  ///
+  /// In en, this message translates to:
+  /// **'In brackets: (8)'**
+  String get settingsFigureCountFormatParenthesized;
+
+  /// A Figure counts option for English (ECD) dances: the count in bars, as in "4 bars". The example is literal; translate it as danceFigureBars would show 4.
+  ///
+  /// In en, this message translates to:
+  /// **'Bars: 4 bars'**
+  String get settingsFigureCountFormatBars;
+
+  /// A Figure counts option for English (ECD) dances: the bars a figure spans within its phrase, as in "5–8". Use the range of danceFigureBarRange.
+  ///
+  /// In en, this message translates to:
+  /// **'Bar numbers: 5–8'**
+  String get settingsFigureCountFormatBarRange;
+
   /// Title of the Settings › Collection › Dances toggle that capitalizes the first letter of each figure shown on screen. (In Settings › Collection since #2325; the key keeps its General name.)
   ///
   /// In en, this message translates to:
@@ -8141,7 +8183,7 @@ abstract class AppLocalizations {
   /// **'No figures yet.'**
   String get danceFiguresEmpty;
 
-  /// Beat count shown at the end of a figure row and in its accessible label.
+  /// A figure's count in beats: shown before the figure's words where Settings › Collection › Figure counts says so, and in its accessible label, exports and messages.
   ///
   /// In en, this message translates to:
   /// **'{beats, plural, =1{1 beat} other{{beats} beats}}'**
@@ -8182,6 +8224,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{halfBars, plural, =1{{bars} bar} =2{{bars} bar} other{{bars} bars}}'**
   String danceFigureBars(String bars, int halfBars, int wholeBars);
+
+  /// A figure's count in beats written in brackets before the figure, such as "(8)" (Settings › Collection › Figure counts, #2231). Use the locale's brackets. Screen readers hear danceFigureBeats instead.
+  ///
+  /// In en, this message translates to:
+  /// **'({beats})'**
+  String danceFigureCountParenthesized(int beats);
+
+  /// The bars an English country dance's figure spans, written before the figure, such as "5–8": numbered from 1 within the phrase the figure starts in (Settings › Collection › Figure counts, #2231). Use the locale's range dash.
+  ///
+  /// In en, this message translates to:
+  /// **'{first}–{last}'**
+  String danceFigureBarRange(int first, int last);
+
+  /// What a screen reader hears for danceFigureBarRange: the bars a figure spans, such as "bars 5 to 8".
+  ///
+  /// In en, this message translates to:
+  /// **'bars {first} to {last}'**
+  String danceFigureBarRangeSemantic(int first, int last);
+
+  /// What a screen reader hears for a figure that spans one bar when figures are shown by their bars (Settings › Collection › Figure counts), such as "bar 3". On screen it is the bar number alone.
+  ///
+  /// In en, this message translates to:
+  /// **'bar {bar}'**
+  String danceFigureBarSemantic(int bar);
 
   /// Label of a figure's length field in the dance editor for an English country dance, which is timed in bars rather than beats.
   ///
