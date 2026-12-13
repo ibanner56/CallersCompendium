@@ -1126,9 +1126,11 @@ final Taxonomy contraTaxonomy = Taxonomy(
       // The display wording ("cast back", "cast back right", "around …",
       // "to …") is the renderer's.
       renderTemplate: '{who} {move} {direction} {places} {whom} {destination}',
-      // `loop`: a cast of 0 places (v41) is a loop, the word The Caller's
-      // Box writes for one.
-      searchKeywords: ['cast off', 'cast down', 'cast up', 'cast back', 'loop'],
+      // Not `loop` (a cast of 0 places, v41): a search keyword is rewritten
+      // to the move's name, so "loop" would find every cast, and a loop's
+      // canonical text has no word that sets it apart (the agent's call, as
+      // for give & take's `take`).
+      searchKeywords: ['cast off', 'cast down', 'cast up', 'cast back'],
       // The beats of the 1,481 casts read from the 1,563 public Caller's Box
       // dances that mention one (2026-11-19): 4 on 1,018, 8 on 191, 2 on 128,
       // 3 on 75, 6 on 46, and no other count above 3.

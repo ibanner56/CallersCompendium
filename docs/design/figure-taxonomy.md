@@ -2895,7 +2895,9 @@ If the amended change needs that pass to re-run, it needs a marker of its own.
       0 places").
     - **Entry:** the figure editor's places field for a cast takes 0; so
       does a compound's places argument bound only to a cast's places.
-      Search finds a cast by "loop" (`searchKeywords`).
+      "Loop" is not a search keyword: a keyword is rewritten to the move's
+      name, so it would find every cast (the agent's call, as for give &
+      take's `take`).
     - **Snippet keys:** `places` is in a cast's signature, so a loop has a
       key of its own. A bare cast stored before this change (places
       unstated) keeps its key; the same line imported again now reads as a

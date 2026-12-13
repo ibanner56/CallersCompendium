@@ -2467,11 +2467,6 @@ final RegExp _promenadeMajorSetTail = RegExp(
 ///
 /// Returns null (the normal path) for a line with neither, and for one whose
 /// remainder is not a cast.
-final RegExp _castStatedZeroRe = RegExp(
-  r'\bloop\b|\b0\s+places\b',
-  caseSensitive: false,
-);
-
 FigureMatch? _tcbCast(String scrubbed) {
   if (!_castWordRe.hasMatch(scrubbed)) return null;
   final inverting = _castInvertingRe.firstMatch(scrubbed);
@@ -2559,6 +2554,12 @@ FigureMatch? _tcbCast(String scrubbed) {
     assumedSubject: inner.assumedSubject,
   );
 }
+
+/// A cast line that states its 0 places: `loop` or `0 places` ([_tcbCast]).
+final RegExp _castStatedZeroRe = RegExp(
+  r'\bloop\b|\b0\s+places\b',
+  caseSensitive: false,
+);
 
 // --- `N2 Men allemande …`: a neighbour number before a same-role pair -------
 
