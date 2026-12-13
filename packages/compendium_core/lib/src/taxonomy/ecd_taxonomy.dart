@@ -166,17 +166,6 @@ const _shoulder = ParamSpec(
   choices: ['right', 'left', _u],
 );
 
-/// A turn single's side relative to the partner (ECD taxonomy v2, #2829):
-/// each dancer turns toward their partner, or away from them, so partners
-/// turn opposite ways. A mirror turn, which names neither side. The
-/// maintainer's ruling of 12 December 2026 made these two values of the
-/// turn single's `shoulder`, beside `cloverleaf`, rather than a mirror flag
-/// with a stored side, since "away from partner" names no side.
-const String ecdTowardPartner = 'towardPartner';
-
-/// See [ecdTowardPartner].
-const String ecdAwayFromPartner = 'awayFromPartner';
-
 /// ECD `shoulder_round`'s shoulder (ECD taxonomy v2, #2829): a side, or
 /// [mirrorSide], the same token contra's shoulder round takes (the
 /// maintainer, 12 December 2026). ECD's mirror has no `center`: English

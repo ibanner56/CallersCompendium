@@ -66,7 +66,8 @@ import '../model/figure.dart';
 import '../model/formation.dart';
 import '../taxonomy/container_destination.dart';
 import '../taxonomy/ecd_taxonomy.dart';
-import '../taxonomy/mirror_figures.dart' show mirrorSide;
+import '../taxonomy/mirror_figures.dart'
+    show ecdAwayFromPartner, ecdTowardPartner, mirrorSide;
 import '../taxonomy/param_types.dart';
 import '../validation/validation.dart';
 import 'callersbox_figure_dialect.dart' show splitTopLevel;
@@ -3261,7 +3262,9 @@ class _Reader {
 
   /// `away from partner`, `toward partner`, `towards your partner`, `away
   /// from each other`: a turn single's side relative to the partner (ECD v2,
-  /// #2829), into the `partnerSide` slot.
+  /// #2829), into the `partnerSide` slot. `each other` or `one another` is
+  /// the partner only when the subject is partners, one couple, or unstated:
+  /// neighbors turning away from each other is not a turn from the partner.
   bool takePartnerSide(_Bag bag) {
     final start = pos;
     final String side;
@@ -3276,6 +3279,13 @@ class _Reader {
     }
     if (wordsAt(pos, const ['each', 'other']) ||
         wordsAt(pos, const ['one', 'another'])) {
+      final who = bag.peek('who');
+      final partnersOfEachOther =
+          who == null ||
+          (who is List &&
+              who.length == 1 &&
+              (who.single == 'partners' || _coupleTokens.contains(who.single)));
+      if (!partnersOfEachOther) return _undo(start);
       pos += 2;
     } else {
       if (at(pos) == 'your' || at(pos) == 'their') pos++;
@@ -3288,38 +3298,51 @@ class _Reader {
   }
 
   /// `, role1s by the right, role2s by the left` after a shoulder round:
-  /// two sets of dancers, each by its own shoulder, the two opposite (ECD
-  /// v2, #2829). A mirror shoulder round whose roles' sides are its note,
-  /// in the `roleSides` slot. Anything else, the same side twice included,
-  /// reads nothing.
+  /// each role by its own shoulder, the two opposite (ECD v2, #2829). A
+  /// mirror shoulder round whose roles' sides are its note, in the
+  /// `roleSides` slot, worded as the line words them. Each clause names one
+  /// role (`role1s`, or one couple's, `M1`), and the two clauses the two
+  /// roles; anything else (`partners by the right, neighbors by the left`,
+  /// the same side twice) reads nothing.
   bool takeRoleSides(_Bag bag) {
     final start = pos;
-    final clauses = <(List<String>, String)>[];
+    final clauses = <(int, String, String)>[];
     while (clauses.length < 2 && at(pos) == ',') {
       pos++;
+      final from = pos;
       final dancers = takeDancers();
-      if (dancers == null || at(pos) != 'by') return _undo(start);
+      final role = dancers == null ? null : _roleOfDancers(dancers);
+      if (role == null || at(pos) != 'by') return _undo(start);
       pos++;
       if (at(pos) == 'the') pos++;
       final side = _sideWords[at(pos) ?? ''];
       if (side == null) return _undo(start);
       pos++;
       if (at(pos) == 'shoulder' || at(pos) == 'shoulders') pos++;
-      clauses.add((dancers, side));
+      clauses.add((role, side, tokens.sublist(from, pos).join(' ')));
     }
     final next = at(pos);
     if (clauses.length != 2 ||
+        clauses[0].$1 == clauses[1].$1 ||
         clauses[0].$2 == clauses[1].$2 ||
-        clauses[0].$1.any(clauses[1].$1.contains) ||
         (next != null && !_boundaryWords.contains(next))) {
       return _undo(start);
     }
-    final note = [
-      for (final (dancers, side) in clauses)
-        '${dancers.join(' and ')} by the $side',
-    ].join(', ');
+    final note = '${clauses[0].$3}, ${clauses[1].$3}';
     if (!bag.put('roleSides', note)) return _undo(start);
     return true;
+  }
+
+  /// 1 or 2 when every one of [dancers] is of that role (`role1s`, or a
+  /// couple's, `onesRole1`), else null.
+  static int? _roleOfDancers(List<String> dancers) {
+    int? roleOf(String token) => token == 'role1s' || token.endsWith('Role1')
+        ? 1
+        : token == 'role2s' || token.endsWith('Role2')
+        ? 2
+        : null;
+    final roles = dancers.map(roleOf).toSet();
+    return roles.length == 1 ? roles.single : null;
   }
 
   bool takeFacing(_Bag bag) {

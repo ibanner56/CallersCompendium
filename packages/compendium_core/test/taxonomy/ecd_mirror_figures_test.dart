@@ -86,11 +86,20 @@ void main() {
       );
     });
 
-    test('a mirror is its own opposite; a side relative to the partner has '
-        'none', () {
+    test('a mirror is its own opposite; toward and away from the partner '
+        'oppose each other', () {
       expect(ParamOpposites.of(ParamKind.shoulder, mirrorSide), mirrorSide);
-      expect(ParamOpposites.of(ParamKind.shoulder, ecdTowardPartner), isNull);
-      expect(ParamOpposites.of(ParamKind.shoulder, ecdAwayFromPartner), isNull);
+      // Each dancer turning by the other side turns the other way relative
+      // to the partner.
+      expect(
+        ParamOpposites.of(ParamKind.shoulder, ecdTowardPartner),
+        ecdAwayFromPartner,
+      );
+      expect(
+        ParamOpposites.of(ParamKind.shoulder, ecdAwayFromPartner),
+        ecdTowardPartner,
+      );
+      expect(ParamOpposites.of(ParamKind.shoulder, 'cloverleaf'), isNull);
     });
 
     test('the ECD mirror is kept apart from the contra center rules', () {
@@ -145,7 +154,7 @@ void main() {
           'who': ['partners'],
           'shoulder': mirrorSide,
         },
-        'role2s by the left, role1s by the right',
+        'role2s by the left shoulder, role1s by the right shoulder',
       ),
       (
         'turn single away from partner',
@@ -198,13 +207,38 @@ void main() {
       'turn single right away from partner',
       // No other movement takes a mirror.
       'mirror set',
-      // Each clause needs its own dancers.
+      // Each clause names one role, and the two clauses the two roles.
       'partners shoulder round, men by the right, men by the left',
+      'gypsy, partners by the right, neighbors by the left',
+      'ones gypsy, twos by the right, threes by the left',
+      'partners gypsy, ones by the right, twos by the left',
+      // "Each other" is the partner only for partners or one couple.
+      'neighbors turn single toward each other',
+      'corners turn single away from each other',
+      'role1s turn single away from each other',
     ]) {
       test('not read: $line', () {
         expect(parseEcdFigureLine(line)?.move, 'custom');
       });
     }
+
+    test('a couple\'s roles keep the line\'s words in the note', () {
+      final f = parseEcdFigureLine(
+        'partners gypsy, M1 by the right, W1 by the left',
+      );
+      expect(f?.params['shoulder'], mirrorSide);
+      expect(f?.note, isNot(contains('Role')));
+      expect(f?.note, contains('by the right'));
+    });
+
+    test('one couple turning away from each other is the partner', () {
+      expect(
+        parseEcdFigureLine(
+          'ones turn single away from each other',
+        )?.params['shoulder'],
+        ecdAwayFromPartner,
+      );
+    });
 
     test('a mirror hey is still a mirror hey', () {
       expect(parseEcdFigureLine('mirror hey')?.move, 'ecd_mirror_hey');
@@ -290,6 +324,51 @@ void main() {
         ),
         'turn single away from partner',
       );
+    });
+
+    test(
+      'a dialect wording that leaves out the move name keeps the mirror',
+      () {
+        final figure = _f('ecd_shoulder_round', {
+          'who': ['neighbors'],
+          'shoulder': mirrorSide,
+        });
+        final check = checkWording(
+          '{who} gyre {shoulder}',
+          _renderer.moveWordingVocabulary(
+            'ecd_shoulder_round',
+            Dialect.canonical,
+          ),
+        );
+        expect(check.error, isNull);
+        final line = _renderer.render(
+          figure,
+          Dialect.canonical.copyWith(
+            moveWordings: {'ecd_shoulder_round': check.stored!},
+          ),
+        );
+        // The wording would read "neighbor gyre": the default line instead.
+        expect(line, contains('mirror shoulder round'));
+      },
+    );
+
+    test('a "while" line keeps the mirror', () {
+      final line = _renderer.render(
+        Figure.modifier(
+          figures: [
+            _f('ecd_lead', {
+              'who': ['ones'],
+            }),
+            _f('ecd_shoulder_round', {
+              'who': ['neighbors'],
+              'shoulder': mirrorSide,
+            }),
+          ],
+          beats: 8,
+        ),
+        Dialect.canonical,
+      );
+      expect(line, contains('doing a mirror shoulder round'), reason: line);
     });
 
     test('a figure that is not mirrored keeps its canonical text', () {

@@ -40,6 +40,17 @@ const Map<String, String> mirrorSideParams = {
   'pull_by': 'hand',
 };
 
+/// A turn single's side relative to the partner (ECD taxonomy v2, #2829):
+/// each dancer turns toward their partner, or away from them, so partners
+/// turn opposite ways. A mirror turn, which names neither side. The
+/// maintainer's ruling of 12 December 2026 made these two values of the
+/// ECD turn single's `shoulder`, beside `cloverleaf`, rather than a mirror
+/// flag with a stored side, since "away from partner" names no side.
+const String ecdTowardPartner = 'towardPartner';
+
+/// See [ecdTowardPartner].
+const String ecdAwayFromPartner = 'awayFromPartner';
+
 /// The ECD moves that take a mirror (ECD taxonomy v2, #2829; the maintainer,
 /// 12 December 2026), each with the param whose value may be [mirrorSide].
 /// Kept apart from [mirrorSideParams] because none has a

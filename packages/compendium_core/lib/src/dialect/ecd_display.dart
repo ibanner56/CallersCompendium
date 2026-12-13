@@ -1,4 +1,6 @@
 import '../taxonomy/ecd_taxonomy.dart';
+import '../taxonomy/mirror_figures.dart'
+    show ecdAwayFromPartner, ecdTowardPartner;
 import '../taxonomy/param_types.dart';
 
 /// How an English Country Dance movement's template becomes a line (ADR-006
