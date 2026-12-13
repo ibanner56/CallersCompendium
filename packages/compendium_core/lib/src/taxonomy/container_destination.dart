@@ -1,6 +1,7 @@
 import '../model/figure.dart';
 import 'ecd_taxonomy.dart';
 import 'param_types.dart';
+import 'taxonomy.dart';
 
 /// Where a whole English Country Dance group ends: a `destination` on a
 /// structural container (`sequence`, `meanwhile`, `modifier`), ECD taxonomy
@@ -132,6 +133,71 @@ Map<String, Object?>? statedContainerDestination(Figure figure) {
     };
   }
   return {containerDestinationParam: destination};
+}
+
+/// Moves the destination of a group being taken apart ([group], its params)
+/// onto the figure that takes its place ([target], its params), so ungrouping
+/// does not lose where the group ended (#2875 follow-up). The maintainer
+/// agreed to the move on 13 December 2026, in answer to the pull request
+/// that added container destinations (#2933); the rule for which child takes
+/// it and when nothing moves is the implementer's call, rejected: dropping
+/// it with the group, as before, and moving it whatever the child states.
+/// Returns whether it moved; [group] is left as it is either way.
+///
+/// The caller picks [target]: the last step of a `meanwhile` or `sequence`,
+/// the core (first child) of a `modifier`, as the ECD line reader puts it
+/// (`recognizeEcdLine`), or the one side left when a group collapses.
+///
+/// It moves only when it reads the same there: [target] states no
+/// destination of its own, and is a group ([targetIsContainer]) or a move of
+/// [taxonomy] whose `destination` offers the value (and, for `placeOf` and
+/// `custom`, the param that holds its dancers or words). Otherwise nothing
+/// moves and the destination goes with the group, as before.
+bool moveContainerDestinationOnto({
+  required Map<String, Object?> group,
+  required Map<String, Object?> target,
+  required String? targetMove,
+  required bool targetIsContainer,
+  required Taxonomy taxonomy,
+}) {
+  final value = group[containerDestinationParam];
+  if (value is! String ||
+      value == ParamVocab.unspecified ||
+      !ecdDestinations.contains(value)) {
+    return false;
+  }
+  // A `placeOf` with no dancers or a `custom` with no words reads as no
+  // destination ([statedContainerDestination]), so there is nothing to move.
+  if ((value == 'placeOf' && !keepsEcdDestinationOf(group)) ||
+      (value == 'custom' && !keepsEcdDestinationText(group))) {
+    return false;
+  }
+  final stated = target[containerDestinationParam];
+  if (stated is String && stated != ParamVocab.unspecified) return false;
+  final keys = [
+    containerDestinationParam,
+    if (keepsEcdDestinationOf(group)) ecdDestinationOfParam,
+    if (keepsEcdDestinationText(group)) ecdDestinationTextParam,
+  ];
+  if (!targetIsContainer) {
+    final params = targetMove == null
+        ? null
+        : taxonomy.resolve(targetMove)?.params;
+    final choices = params?[containerDestinationParam]?.choices;
+    if (params == null ||
+        choices == null ||
+        !choices.contains(value) ||
+        !keys.every(params.containsKey)) {
+      return false;
+    }
+  }
+  for (final key in containerDestinationKeys) {
+    target.remove(key);
+  }
+  for (final key in keys) {
+    target[key] = group[key];
+  }
+  return true;
 }
 
 final RegExp _spacing = RegExp(r'\s+');
