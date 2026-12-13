@@ -1919,7 +1919,13 @@ shape from the start, so that re-reading a contra-imported English dance
    merged. The acceptance is recorded in the pull request that added this
    sentence ([#2892](https://github.com/ibanner56/CallersCompendium/pull/2892)).
    The alternative, a cast without them, would leave "cast into a line of
-   four" unread.
+   four" unread. Since contra taxonomy v41 there is one exception to "every
+   contra value is an ECD one": contra's `places` also takes 0, a loop (the
+   maintainer, 12 December 2026), which ECD's `places` does not take yet.
+   Until then the ECD migration leaves a contra loop as it is. The
+   maintainer ruled on 13 December 2026 that ECD's cast takes 0 as well
+   ("Yes, take 0", amending the unreleased v2), and that change is
+   tracked on [#2967](https://github.com/ibanner56/CallersCompendium/issues/2967).
 5. **Hand cast** is a `gate`. The maintainer's reason: The Caller's Box
    glossary calls a hand cast "a cast off figure done with hands… very
    similar to a gate", and its Gate entry says the reverse. As in contra,
