@@ -5039,9 +5039,29 @@ void main() {
       );
       await tester.pump(const Duration(milliseconds: 600));
       await tester.pumpAndSettle();
+      // The banner is above the fields, which stay where they were; it may be
+      // scrolled out of view.
       expect(
-        find.byKey(const ValueKey('custom-field-validation-error')),
+        find.byKey(
+          const ValueKey('custom-field-validation-error'),
+          skipOffstage: false,
+        ),
         findsOneWidget,
+      );
+      // The banner arriving does not take the focus from the field being
+      // typed in (#2231: the form's sections are kept, not rebuilt, when
+      // the list's items shift).
+      expect(
+        tester
+            .widget<EditableText>(
+              find.descendant(
+                of: find.byKey(const ValueKey('custom-f-num')),
+                matching: find.byType(EditableText),
+              ),
+            )
+            .focusNode
+            .hasFocus,
+        isTrue,
       );
       expect(
         tester

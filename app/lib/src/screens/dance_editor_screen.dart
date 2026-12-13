@@ -74,6 +74,10 @@ class _DanceEditorScreenState extends State<DanceEditorScreen> {
   late DanceEditorController _controller;
   final _formKey = GlobalKey<FormState>();
   final _formScroll = ScrollController();
+
+  /// The figures pane's, where the form puts the details beside the figures
+  /// (#2231).
+  final _figuresScroll = ScrollController();
   final _setupController = SetupPanelController();
 
   /// True for the frame in which a failed save opens a folded panel to show
@@ -437,6 +441,7 @@ class _DanceEditorScreenState extends State<DanceEditorScreen> {
     // still there: not when the whole app is going.
     if (_figureBarsNotice != null) scheduleMicrotask(_closeFigureBarsNotice);
     _formScroll.dispose();
+    _figuresScroll.dispose();
     if (_dependenciesInitialized) {
       _unregisterShutdownFlush?.call();
       _controller.removeListener(_onControllerChanged);
@@ -536,9 +541,9 @@ class _DanceEditorScreenState extends State<DanceEditorScreen> {
   }
 
   /// Whether Title, the phrase structure or an English dance's tempo or
-  /// stated beats per bar, the
-  /// fields of the list item that holds Title and the setup panel, would
-  /// refuse the draft as it stands.
+  /// stated beats per bar, the fields of the list item (two with the details
+  /// beside the figures) that holds Title and the setup panel, would refuse
+  /// the draft as it stands.
   bool _firstItemInvalid() {
     if (_controller.titleController.text.trim().isEmpty) return true;
     // An English dance's music fields sit beside its phrase structure
@@ -578,16 +583,18 @@ class _DanceEditorScreenState extends State<DanceEditorScreen> {
     // so the dance saves with the figure the caller just typed. A line that
     // could not be added stays in the box and the save waits.
     if (!_controller.freeTextComposer.submitPendingLine()) return;
-    // Title and the setup panel share one item of the form's lazy list, near
-    // its top, which the list lets go of once scrolled far enough away; `validate()` then
-    // cannot ask their fields, and the save would fail with no message. So
-    // the draft is checked here, and on an error the form goes back to the
-    // top to build them and validates there (pre-release audit GAPF-01).
+    // Title and the setup panel are near the top of the form's lazy list (or,
+    // with the details beside the figures, of its two lists), which lets go
+    // of them once scrolled far enough away; `validate()` then cannot ask
+    // their fields, and the save would fail with no message. So the draft is
+    // checked here, and on an error the form goes back to the top to build
+    // them and validates there (pre-release audit GAPF-01).
     if (!backAtTop &&
-        !isBuiltUnder(_formKey, const ValueKey('title-field')) &&
+        (!isBuiltUnder(_formKey, const ValueKey('title-field')) ||
+            !isBuiltUnder(_formKey, const ValueKey('setup-tile'))) &&
         _firstItemInvalid()) {
-      if (_formScroll.hasClients) {
-        _formScroll.jumpTo(_formScroll.position.minScrollExtent);
+      for (final scroll in [_formScroll, _figuresScroll]) {
+        if (scroll.hasClients) scroll.jumpTo(scroll.position.minScrollExtent);
       }
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (mounted) unawaited(_save(backAtTop: true));
@@ -1326,6 +1333,7 @@ class _DanceEditorScreenState extends State<DanceEditorScreen> {
       controller: _controller,
       formKey: _formKey,
       scrollController: _formScroll,
+      figuresScrollController: _figuresScroll,
       setupController: _setupController,
       moreDetailsController: _moreDetailsController,
       openPanelsInstantly: _openPanelsInstantly,

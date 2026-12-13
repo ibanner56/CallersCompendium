@@ -1797,7 +1797,8 @@ class _MoveWordingsEditor extends StatelessWidget {
 
 /// Editable dancer-substitution list, parallel to [_MoveSubstitutionsEditor].
 /// Enumerates the whole dancer vocabulary — the positional/relational sets AND
-/// the single-dancer identities (`onesRole1` … `foursRole2`) — minus the
+/// the single-dancer identities (`onesRole1` … `foursRole2`, and ECD's
+/// [ecdFifthCoupleDancers]) — minus the
 /// role-driven `role1s`/`role2s`, which flow through role-term substitution
 /// instead, and lets the caller override each with preferred wording.
 ///
@@ -1832,6 +1833,8 @@ class _DancerSubstitutionsEditor extends StatelessWidget {
   static final List<String> _substitutableTokens = [
     for (final t in ParamVocab.dancerSets)
       if (t != 'role1s' && t != 'role2s') t,
+    // ECD's fifth couple's dancers (ECD v2), after the shared ones.
+    ...ecdFifthCoupleDancers,
   ];
 
   /// Human-readable label for a dancer token: the single-dancer identities read

@@ -72,6 +72,8 @@ import 'package:compendium_app/src/data/program_auto_commit_scope.dart';
 import 'package:compendium_app/src/data/reduce_motion_scope.dart';
 import 'package:compendium_app/src/data/horizontal_top_nav_scope.dart';
 import 'package:compendium_app/src/data/set_list_color_coding_scope.dart';
+import 'package:compendium_app/src/data/dance_side_panel_scope.dart';
+import 'package:compendium_app/src/data/figure_count_format.dart';
 import 'package:compendium_app/src/data/mark_all_sets_status_scope.dart';
 import 'package:compendium_app/src/data/show_performed_toggles_scope.dart';
 import 'package:compendium_app/src/data/show_program_pay_scope.dart';
@@ -2885,6 +2887,11 @@ void main() {
             defaultValue: false,
           ),
           (
+            key: kDanceSidePanelKey,
+            read: DanceSidePanelScope.of,
+            defaultValue: false,
+          ),
+          (
             key: kShowPerformedTogglesKey,
             read: ShowPerformedTogglesScope.of,
             defaultValue: true,
@@ -3011,6 +3018,30 @@ void main() {
             storedResult: 15,
             defaultValue: kUndoPromptDefaultSeconds,
           ),
+          for (final (key, form, stored) in [
+            (
+              kFigureCountFormatContraKey,
+              DanceForm.contra,
+              FigureCountFormat.parenthesized,
+            ),
+            (
+              kFigureCountFormatSquareKey,
+              DanceForm.square,
+              FigureCountFormat.beats,
+            ),
+            (
+              kFigureCountFormatEcdKey,
+              DanceForm.ecd,
+              FigureCountFormat.barRange,
+            ),
+          ])
+            (
+              key: key,
+              stored: stored.wireName,
+              read: (c) => FigureCountFormatScope.of(c, form),
+              storedResult: stored,
+              defaultValue: figureCountFormatDefault(form),
+            ),
           (
             key: kDateFormatKey,
             stored: DateFormatPref.ymd.token,
