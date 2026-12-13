@@ -680,7 +680,8 @@ one pull request per step, in this order. Each step updates this section.
    different twin entries) can disagree about which pairs are duplicates
    at fresh attach, and one leaves as two dances a pair the other merges,
    until every device runs the same version. *The maintainer decided*
-   (13 December 2026, "Accept, document") to accept and document this. The
+   (13 December 2026, "Accept, document"; recorded on
+   #2903) to accept and document this. The
    editor's warning no longer counts a figure a twin maps fully (case 2 of
    §4.5), which step 3 counted until now. *The maintainer decided*
    (12 December 2026) that the pass over the collection is gated by a
@@ -701,7 +702,7 @@ one pull request per step, in this order. Each step updates this section.
    same stamp. The rejected alternative stamped at the clock (or, for a
    restore, the backup's creation time), which can beat such an edit.
    *The maintainer decided* (13 December 2026, "One tick past +
-   auto-resolve") to keep the one-tick stamp and have sync merge settle
+   auto-resolve"; recorded on #2903) to keep the one-tick stamp and have sync merge settle
    the ties it makes routine: devices whose builds have different twin
    tables upgrade one version to different bodies under one stamp, and a
    build before step 5 can save the version it holds in the same second.
