@@ -4,6 +4,8 @@
 import 'dart:io';
 
 import 'package:compendium_app/l10n/app_localizations.dart';
+import 'package:compendium_app/src/data/date_format_scope.dart';
+import 'package:compendium_app/src/data/regional_formats.dart';
 import 'package:compendium_app/src/screens/settings/settings_search.dart';
 import 'package:compendium_app/src/screens/settings/settings_section.dart';
 import 'package:flutter/widgets.dart';
@@ -81,6 +83,57 @@ void main() {
       for (final entry in settingsSearchIndex) {
         expect(entry.label(l10n).trim(), isNotEmpty, reason: entry.id);
       }
+    });
+  });
+
+  group('visibility', () {
+    SettingsSearchEntry entry(String id) =>
+        settingsSearchIndex.singleWhere((e) => e.id == id);
+
+    Future<bool> visibleUnder(
+      WidgetTester tester,
+      DateFormatSetting setting,
+      String id,
+    ) async {
+      final notifier = ValueNotifier(setting);
+      addTearDown(notifier.dispose);
+      late bool visible;
+      await tester.pumpWidget(
+        DateFormatScope(
+          notifier: notifier,
+          child: Builder(
+            builder: (context) {
+              visible = entry(id).isVisible(context);
+              return const SizedBox.shrink();
+            },
+          ),
+        ),
+      );
+      return visible;
+    }
+
+    testWidgets('the custom date pattern is offered only while Date format is '
+        'Custom', (tester) async {
+      // Language & region builds the pattern field only for Custom.
+      expect(
+        await visibleUnder(
+          tester,
+          const DateFormatSetting(
+            DateFormatPref.custom,
+            customPattern: 'yyyy-MM-dd',
+          ),
+          'regional.customDatePattern',
+        ),
+        isTrue,
+      );
+      expect(
+        await visibleUnder(
+          tester,
+          DateFormatSetting.system,
+          'regional.customDatePattern',
+        ),
+        isFalse,
+      );
     });
   });
 

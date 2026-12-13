@@ -649,12 +649,15 @@ void main() {
       const ValueKey('settings-auto-commit-program-changes'),
     );
     final dropdown = find.byKey(const ValueKey('program-venue-call-count'));
+    // Read the toggle before scrolling down: the list builds lazily, and with
+    // the search bar above the panes the dropdown is far enough below it that
+    // the toggle leaves the built range on the way.
+    expect(tester.widget<SwitchListTile>(toggle).value, isFalse);
     await tester.scrollUntilVisible(
       dropdown,
       200,
       scrollable: verticalScrollable(),
     );
-    expect(tester.widget<SwitchListTile>(toggle).value, isFalse);
     expect(
       tester.widget<AppDropdownField<int>>(dropdown).initialValue,
       kVenueCallCountDefault,

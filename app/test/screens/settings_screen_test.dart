@@ -7499,6 +7499,52 @@ void main() {
       );
     });
 
+    testWidgets('Device Sync\'s store rows are offered only while this device '
+        'is connected', (tester) async {
+      final harness = await _pumpSettings(tester);
+      final controller = SyncScope.of(
+        tester.element(find.byType(SettingsScreen)),
+      );
+      const disconnect = ValueKey(
+        'settings-search-result-experimental.syncDisconnect',
+      );
+
+      await tester.enterText(find.byKey(searchField), 'disconnect');
+      await tester.pumpAndSettle();
+      // Not connected: Experimental has no such row, so it is not offered.
+      expect(find.byKey(disconnect), findsNothing);
+
+      await harness.repos.settings.set('sync_id', 'alpha-bravo-charlie-delta');
+      await harness.repos.settings.set(
+        'sync_endpoint',
+        'https://sync.example.test/',
+      );
+      await harness.repos.settings.set('sync_device_id', 'this_device');
+      await controller.setEnabled(true);
+      await controller.load();
+      await tester.pumpAndSettle();
+
+      // Connected: the results follow the state while the query stays typed.
+      expect(find.byKey(disconnect), findsOneWidget);
+    });
+
+    testWidgets('the custom date pattern is not offered while Date format is '
+        'not Custom', (tester) async {
+      // The harness has no DateFormatScope, so Date format reads as System,
+      // where Language & region does not show the pattern field.
+      await _pumpSettings(tester);
+
+      await tester.enterText(find.byKey(searchField), 'pattern');
+      await tester.pumpAndSettle();
+
+      expect(
+        find.byKey(
+          const ValueKey('settings-search-result-regional.customDatePattern'),
+        ),
+        findsNothing,
+      );
+    });
+
     testWidgets('a copy that updates itself lists the check and the beta '
         'channel, not the store note', (tester) async {
       await _pumpSettings(tester, installKind: InstallKind.standard);
