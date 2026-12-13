@@ -879,6 +879,23 @@ final Map<String, String> _dancerPhrases = {
   'head role2s': 'headRole2s',
   'side role1s': 'sideRole1s',
   'side role2s': 'sideRole2s',
+  // `head man`, `side lady`: a singular names them all, as a bare `role1`
+  // does above.
+  'head role1': 'headRole1s',
+  'head role2': 'headRole2s',
+  'side role1': 'sideRole1s',
+  'side role2': 'sideRole2s',
+  // The role words "leads" and "follows". The scrub leaves them as written,
+  // because outside a Leads/Follows dialect they are as often the verbs
+  // ([canonicalizeText]); they are read here only where a dancer is. Plural
+  // only: a singular `lead` or `follow` there is the verb (`1s lead down`,
+  // `partners follow`).
+  'leads': 'role1s',
+  'follows': 'role2s',
+  'head leads': 'headRole1s',
+  'head follows': 'headRole2s',
+  'side leads': 'sideRole1s',
+  'side follows': 'sideRole2s',
   'left file': 'leftFile',
   'right file': 'rightFile',
   // `L-file`, `R-file`: the hyphen is a space by now ([_lex]).
