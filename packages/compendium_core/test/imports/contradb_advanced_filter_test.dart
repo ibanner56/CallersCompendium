@@ -572,6 +572,7 @@ void main() {
         'custom',
         'form_short_waves',
         'forward_and_back',
+        'grand_chain',
         'hand_cast',
         'hey_for_three',
         'meltdown_swing',

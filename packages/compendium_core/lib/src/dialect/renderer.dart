@@ -1583,6 +1583,7 @@ class FigureRenderer {
       'form_long_waves': 'forming long waves',
       'form_short_waves': 'forming short waves',
       'give_and_take': 'giving and taking',
+      'grand_chain': 'doing a grand chain',
       'hey': 'doing a hey',
       'hey_for_three': 'doing a hey for three',
       'lead_up_the_center': 'leading up the center',

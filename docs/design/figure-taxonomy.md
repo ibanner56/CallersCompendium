@@ -176,7 +176,7 @@ circular hey (alias: square hey; v36, not in ContraDB) · contra corners · cros
 dolphin hey · down the hall · up the hall · facing star · figure 8 ·
 form long wave / ocean wave / long waves · forward and back (alias: long
 lines; v39, formations beyond ContraDB) · gate (alias: hand cast, v40) ·
-give & take ·
+give & take · grand chain (v41, not in ContraDB) ·
 **shoulder round** (was gyre/gypsy; keyword-searchable under old names) ·
 hey · hey for three (v39, not in ContraDB) · mad robin · orbit · pass by · pass through · petronella ·
 poussette · promenade · pull by (dancers/direction) · revolving door ·
@@ -3562,6 +3562,57 @@ If the amended change needs that pass to re-run, it needs a marker of its own.
       `invalid_param_value` for `ender: face` and `unknown_param` for
       `faceWhom`, read from the v40 code, not run on a v40 build. A hall walk
       with any other ender carries neither and reads as before.
+  - **Also in v41: `grand_chain`** (issue #2950, amending this unreleased
+    version): `who` (`role1s` or `role2s`, default `role2s`), `places` (1 to
+    3, default 2) and `beats` (8; good counts 8 and 10). It is The Caller's
+    Box's grand chain, which its glossary defines under "Grand [role2s]
+    chain", and CALLERLAB Mainstream's Four [role2s] Chain (21.b): more than
+    two couples facing into a ring, one role stars in the middle and is
+    courtesy turned by someone other than the dancer they left. The
+    role2s star by the right hand; the Caller's Box's "Grand [role1s] chain"
+    stars by the left and courtesy turns clockwise, the mirror image, as
+    `chain` is. No `hand` param holds either; the role implies it. The
+    Caller's Box's default is four couples and two places, to the diagonal
+    opposite.
+    - **The maintainer's decision** (2026-12-13, on #2950): add it to the
+      contra taxonomy as a move of its own. Rejected: a `four` flag on
+      `chain`, as the square taxonomy's `sq_chain` has (ADR-007 §7.4),
+      because `chain` has a direction across or along the set where this
+      has places round a ring, and it would render as "four role2s chain"
+      rather than the source's words. Also rejected: borrowing `sq_chain`
+      from squares under ADR-010, which squares are not yet in (§4.8), and
+      which §4.4 would refuse in any case, since contra's `chain` is a
+      namesake of `sq_chain`.
+    - **A namesake of ECD's `ecd_grand_chain`**, which is a different
+      movement counted in changes (ADR-006 Q5). Each shadows the other as a
+      borrowed figure (ADR-010 §2), so ADR-010's fallback will not read a
+      contra dance's "grand chain" line as ECD's. The namesake report pairs
+      the two; no twin maps one onto the other.
+    - **Reading.** The shared grammar (`_grandChain` in
+      `figure_parser.dart`) reads `<role> grand chain` and the glossary's
+      `grand <role> chain`, then an optional `<count> place(s)` and `to
+      <dancer>`, kept as the note. The Caller's Box's
+      `_tcbToNumberedTarget` keeps a `to corner C2` as the note, as it does
+      for `chain`, and its annotation strip keeps a prose `(…)` as the note.
+      Of the six corpus lines (`figure_text_corpus.txt:6559-6905`), four
+      read; `Robins grand chain, form ring of 8` and a line ending `, with
+      New Partner` stay custom, as their tails are not a target or an
+      annotation. *The implementer's call:* a comma tail is not read as a
+      note, because a comma joins a second figure elsewhere in the Caller's
+      Box's text, and a rule written for these two lines could take one.
+      Rejected: keeping any tail as the note, as the issue's first criteria
+      said.
+    - Privacy: figure params inside the already-classified dance figures
+      column, so no registry entry is added.
+    - Migration: none, and no rebuild. A new move changes no stored figure;
+      Re-check unrecognized figures reads lines already imported as
+      custom, as typed entry reads them, so a long `(…)` annotation (line
+      6879) stays custom there though an import reads it. **Older devices
+      (v40)** show a synced grand chain by its raw ID, as an unknown move
+      with its params kept (the #358 fallback), read from the code, not
+      checked against a v40 build. A user's own figure already named "grand
+      chain" now meets the app's, and its page offers the rename or switch
+      that any later-shipped name gets.
 
 ### ECD taxonomy versions
 
