@@ -411,6 +411,36 @@ void main() {
   });
 
   group('an archive restore', () {
+    test('reports a dance it cannot upgrade, and still succeeds', () async {
+      final db = openTestDatabase();
+      addTearDown(db.close);
+      final repos = reposFor(db);
+      await repos.ensureMigrated();
+      // The restore's own write stores the contra circle; only the upgrade
+      // after it writes the twin, and that write fails.
+      await db.customStatement(
+        'CREATE TRIGGER fail_upgrade BEFORE UPDATE ON dances '
+        "WHEN NEW.figures_json LIKE '%ecd_circle%' "
+        "BEGIN SELECT RAISE(ABORT, 'boom'); END",
+      );
+      final errors = <Object>[];
+      final result = await ArchiveRestorer(repos).restore(
+        CompendiumArchive(
+          exportedAt: DateTime.utc(2026, 2, 1),
+          dances: [
+            english('e', [circle]),
+          ],
+        ),
+        backupCreatedAt: DateTime.utc(2026, 2, 1),
+        onRecoverableError: (error, _) => errors.add(error),
+      );
+      expect(result.errors, isEmpty);
+      expect(errors, hasLength(1));
+      final dance = (await repos.dances.getById('e'))!;
+      expect(moves(dance), ['circle']);
+      expect(dance.updatedAt, created);
+    });
+
     test('writes the archive\'s dance as it is, then upgrades it as an edit '
         'stamped one tick past the archived body\'s', () async {
       final db = openTestDatabase();
