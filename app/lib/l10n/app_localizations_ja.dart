@@ -2718,7 +2718,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get settingsDefaultsShareFieldsSources => 'ソース';
 
   @override
-  String get settingsDefaultsShareFieldsMusic => '拍子・調・Barnes';
+  String get settingsDefaultsShareFieldsMusic => '拍子・調・テンポ・Barnes';
 
   @override
   String get settingsDefaultsCollectionFiltersHeader => 'コレクションのフィルター';
@@ -4175,6 +4175,17 @@ class AppLocalizationsJa extends AppLocalizations {
   String get danceEditorBarnesReferenceHint => '例: BIII p. 92、NiB';
 
   @override
+  String get danceEditorTempoLabel => 'テンポ';
+
+  @override
+  String get danceEditorTempoSuffix => 'BPM';
+
+  @override
+  String danceEditorTempoOutOfRange(int min, int max) {
+    return 'テンポは毎分$min〜$max拍で入力するか、空欄のままにしてください';
+  }
+
+  @override
   String danceAlsoKnownAs(String titles) {
     return '別名: $titles';
   }
@@ -4213,6 +4224,11 @@ class AppLocalizationsJa extends AppLocalizations {
   @override
   String danceBarnesValue(String reference) {
     return 'Barnes：$reference';
+  }
+
+  @override
+  String danceTempoValue(int bpm) {
+    return 'テンポ：$bpm BPM';
   }
 
   @override
@@ -4774,6 +4790,9 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get collectionFacetMusicalKey => '調';
+
+  @override
+  String get collectionFacetTempo => 'テンポ';
 
   @override
   String get collectionFacetSource => 'ソース';
@@ -8665,7 +8684,7 @@ class AppLocalizationsJa extends AppLocalizations {
       count,
       locale: localeName,
       other:
-          'そのうち$count件はダンスの形式が変わり、Barnes 掲載箇所または「インプロパーで始まる」の印が削除されます（各行に表示）。',
+          'そのうち$count件はダンスの形式が変わり、Barnes 掲載箇所、「インプロパーで始まる」の印、またはテンポが削除されます（各行に表示）。',
     );
     return '$_temp0';
   }
@@ -11821,6 +11840,9 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
+  String get danceReimportFormChangeTempoNotice => 'テンポは削除されます。';
+
+  @override
   String get publishedCollectionsTitle => '公開コレクション';
 
   @override
@@ -13834,6 +13856,9 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get csvColumnBarnes => 'Barnes 掲載箇所';
+
+  @override
+  String get csvColumnTempo => 'テンポ';
 
   @override
   String get programsExportCsv => 'プログラムをCSVでエクスポート';

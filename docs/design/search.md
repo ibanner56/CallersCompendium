@@ -292,6 +292,7 @@ sealed DanceFilter
                DateTime? since, String? currentProgramId})
                                                // → scoped calling-history EXISTS
   RatingFilter(int minimum)                  // minimum-star floor, 1..5
+  TempoFilter({int? min, int? max})          // an English dance's tempo in BPM, inclusive; either end may be open (#2969)
   TagFilter(String tagId)
   UntaggedFilter()                           // dances with no live tag (issue #1422)
   CustomFieldFilter(CustomFieldDef def, CustomFieldOp op, Object? value)
@@ -395,6 +396,7 @@ compiles to the literal `1` (TRUE); `OrFilter([])` to `0` (FALSE); the outer
 | `CalledFilter(true, scope)` | `EXISTS` over `program_slots` joined to non-deleted `programs`. An alternate slot matches only once it is marked performed (`callingHistoryAlternateClause`). An optional caller scope includes matching, NULL, and blank host callers; `performedOnly` adds `performed_at IS NOT NULL`, and `requireEventDate` adds `event_date IS NOT NULL`. The scopes narrow the same slots: `venue` adds `p.venue_id = ?` for a record key, or `p.venue_id IS NULL AND cc_venue_key(p.venue) = ?` for a typed one; `since` adds `<date> >= ?`, where `<date>` is `callingHistoryRecencyDateSql`: `COALESCE(p.event_date, ps.performed_at, p.updated_at)`, NULL (in no window) for a slot whose program has no event date while the tracking setting `recencyRequireEventDate` is on (the default), or that is not marked performed while `recencyRequirePerformed` is on. No end date; `currentProgramId` adds `p.id <> ?` |
 | `CalledFilter(false, scope)` | `NOT (EXISTS …)` with the same rules and scopes, so a scope reads "no counted slot at the venue, in the window", never "a slot elsewhere" |
 | `RatingFilter(n)` | `rating >= ?` (unrated dances excluded — NULL is not on the scale) |
+| `TempoFilter(min, max)` | `tempo IS NOT NULL AND tempo >= ? AND tempo <= ?` (unparenthesised; `AndFilter`, `OrFilter` and `NotFilter` wrap each child), each bound's clause only when that bound is given, so 0 to 2 binds; a dance with no tempo (every dance not ECD, and an English dance that states none) never matches. A min above the max matches nothing. A filter with neither bound cannot be built (the constructor asserts; the compiler throws) |
 
 A `VenueKey` is the repeated-venues summary's key: `id:<venueId>` for a program
 linked to a venue record, else `text:<folded typed venue>`, so a typed "Grange"
@@ -944,6 +946,7 @@ tree. This section specifies the mapping; the widget shipped as
 | One-tap facet: Mixed level | `MixedLevelFilter(true)` |
 | One-tap facet: Mixer | `MixerFilter(true)` — tri-state (null / show-mixers-only); shown only when the collection contains at least one mixer dance (issue #732) |
 | One-tap facet: Rating | `RatingFilter(minimum)` — minimum-star floor |
+| One-tap facet: Tempo | `TempoFilter(min: tempoMin, max: tempoMax)` — one range typed as **From** and **To**, digits only; an empty field leaves that end open, both empty clear the facet (`FacetSelections.setTempo`, #2969). Shown when a dance states a tempo or the facet holds a range. A whole-number range on the column itself, as a number custom field's "between" is, without that facet's operator chips: an open end already reads "at least" or "at most". Hidden under Settings ▸ Defaults as `tempo` |
 | One-tap facet: Custom field | `CustomFieldFilter(def, op, value)` — `def` is a `CustomFieldDef`; `op` is a `CustomFieldOp` |
 | **Multiple facets selected** | `AndFilter([...leaves])` — the common case |
 | Advanced ▸ boolean group | `AndFilter` / `OrFilter` / `NotFilter` group nodes |
@@ -1047,6 +1050,15 @@ loads one shows it as one more selected **Within** chip, "12 months, saved"
 A host reads both from a `SearchClock` and never calls `DateTime.now()` for it.
 Just after local midnight in a zone far ahead of UTC it is already tomorrow, and
 a window counted from the UTC day would start a day early.
+
+The Tempo facet is stored as `"tempo": {"min": 100, "max": 120}`, each end
+left out when open; an end is a whole number from 0 to 999, and an empty map
+is unreadable (#2969). It joined format `v: 1` without a version bump: a
+build that predates it reads a saved search that holds it as unreadable (an
+unknown key, below) and lists it as needing attention, rather than running it
+without the tempo; a saved search without it reads as before. *(Claude's call while implementing #2969; the
+rejected alternative, a `v: 2`, makes the same search unreadable on those
+builds and every other saved search no different.)*
 
 **Reading is strict and never throws.** `SavedSearchSpec.decode` returns the
 spec or why it is unreadable. An unknown version, key, type or enum name, a row

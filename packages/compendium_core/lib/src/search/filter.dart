@@ -152,6 +152,23 @@ class MusicalKeyFilter extends DanceFilter {
   final String musicalKey;
 }
 
+/// Dances whose tempo (`Dance.tempo`, beats per minute) is from [min] to
+/// [max], both included (#2969): `TempoFilter(min: 110, max: 120)`. Either
+/// bound may be left out, for "at least" or "at most", but not both. A dance
+/// that states no tempo never matches, as an unrated dance never matches a
+/// [RatingFilter]; only an English dance can state one.
+@immutable
+class TempoFilter extends DanceFilter {
+  const TempoFilter({this.min, this.max})
+    : assert(min != null || max != null, 'TempoFilter needs a bound');
+
+  /// The slowest tempo that matches, or `null` for no lower bound.
+  final int? min;
+
+  /// The fastest tempo that matches, or `null` for no upper bound.
+  final int? max;
+}
+
 /// Dances of a given [DanceForm] (roadmap "Type": contra / ecd / square).
 @immutable
 class FormFilter extends DanceFilter {

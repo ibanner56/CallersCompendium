@@ -473,6 +473,13 @@ another where there is not.
   it, such as *Ladies of London*, keeps its name. Like the title, it is a
   plain field: the editor does not strike discouraged words in it as you
   type.
+- **Tempo** — for an English dance only: how fast the tune is played, in
+  beats per minute, as a whole number from 30 to 300, such as `112`. The
+  field takes digits only, and leaving it empty means the tempo is not
+  stated. It sits beside **Meter** and **Key**. Changing a dance to another
+  type clears it when you save. The dance's detail view and its Perform card
+  show it after the meter and key, such as *Meter: 3/2 · Key: G minor ·
+  Tempo: 112 BPM*. It does not set the Perform metronome.
 
 ### Notes
 
@@ -520,7 +527,7 @@ updates the default used everywhere.
 | **Mixed level** | For dances that span the difficulty scale |
 | **Composed** / **Revised** | A year, optionally with a month and day; for an English dance, Composed is a year, up front beside the authors |
 | **Interpreted by** / **Interpreted in** | Who reconstructed the dance from its original, and when; for an English dance, up front, with Interpreted in as a year beside the names |
-| **Meter** / **Key** | The tune's written meter and key; up front for an English dance, with its **Barnes reference** |
+| **Meter** / **Key** | The tune's written meter and key; up front for an English dance, with its **Barnes reference** and **Tempo** |
 | **Kind of square** / **Repeat order** / **New partner** / **Singing call** | A square's own fields; up front for a square dance (**Free form** shows for a square only) |
 | **Tags** | Your own labels |
 | **Tunes** | Tunes you like with this dance |

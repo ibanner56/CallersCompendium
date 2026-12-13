@@ -314,6 +314,7 @@ void main() {
         ),
         interpreterIds: [interpreter.id],
         barnesReference: 'BIII p. 92',
+        tempo: 112,
         composedOn: PartialDate(1698),
         interpretedOn: PartialDate(1916, 3, 14),
         createdAt: now,
@@ -418,6 +419,7 @@ void main() {
               dance.composedOn,
               dance.interpretedOn,
               dance.barnesReference,
+              dance.tempo,
             ),
             (
               original.mixedLevel,
@@ -425,6 +427,7 @@ void main() {
               original.composedOn,
               original.interpretedOn,
               original.barnesReference,
+              original.tempo,
             ),
             reason: original.title,
           );
@@ -785,6 +788,20 @@ void main() {
     expect(contra[en.csvColumnBarnes], '');
     expect(contra[en.csvColumnComposed], '');
     expect(contra[en.csvColumnInterpreted], '');
+  });
+
+  test('an English dance\'s tempo has a column of its own, blank when not '
+      'stated (#2969)', () {
+    final ecd = Dance(
+      id: 'e1',
+      title: 'Hole in the Wall',
+      form: DanceForm.ecd,
+      tempo: 112,
+      createdAt: now,
+      updatedAt: now,
+    );
+    expect(csvRecords(build([ecd])).single[en.csvColumnTempo], '112');
+    expect(csvRecords(build([dance()])).single[en.csvColumnTempo], '');
   });
 
   test("a square's own fields have columns, blank for another form "

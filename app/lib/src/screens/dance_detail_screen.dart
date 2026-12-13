@@ -1334,7 +1334,7 @@ class _DanceDetailScreenState extends State<DanceDetailScreen> {
                       ],
                     ),
                   ],
-                if (meterAndKeyLabel(
+                if (tuneDetailsLabel(
                       l10n,
                       dance,
                       render: (value) => canonicalDiscouragedTerms

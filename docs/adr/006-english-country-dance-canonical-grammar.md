@@ -1689,6 +1689,24 @@ recommendation; the answer is quoted.
    Title search scope reads other titles and All fields reads both. Also
    answered: a 4/4 bar keeps counting four beats, and an
    import from that collection waits for the ECDDB import.
+10. **Tempo** (#2969, 13 December 2026). The maintainer decided that an
+   English dance, and only an English dance, has a tempo: `dances.tempo`, a
+   whole number of beats per minute from 30 to 300, `NULL` when not stated,
+   joining schema v43 and archive v9. The range is the Perform metronome's
+   (`kMinDanceTempo`, `kMaxDanceTempo`, pinned equal to
+   `TapTempoMetronome.minBpm` and `maxBpm`), and the metronome itself is left
+   alone: a dance's tempo does not start it. The `Dance` constructor reads a
+   value out of range, or on another form, as not stated, as it clears the
+   Barnes reference (point 9). Dance Organiser's `Tempo` column and a Caller's
+   Companion user field labelled "Tempo" fill it when they hold a whole
+   number in range; otherwise the value goes where it went before (Dance
+   Organiser's calling notes, a CC custom field), so no import loses it
+   ([imports.md](../design/imports.md)). Search has a Tempo range filter
+   ([search.md](../design/search.md), "One-tap facet: Tempo"). Claude's
+   calls while implementing it, not the maintainer's: a re-import does not
+   fill an empty tempo from the incoming dance, and a fresh-attach sync
+   merge takes the tempo of the most recent copy of the merged dance's form
+   that holds one (sync-spec §6.7).
 
 ### 9.3 Figures from a caller's notes
 

@@ -812,7 +812,8 @@ Canonical JSON means:
     whose defaults are `''`, `''`, `false`, `[]`, `null`, `[]` and `''`, and
     the square fields `squareKind` (`main`), `repeatOrder` and `newPartner`
     (`unstated`), `repeatOrderText` and `newPartnerText` (`''`), `singing`
-    (`false`) and `freeForm` (`null`, following the kind);
+    (`false`) and `freeForm` (`null`, following the kind), and an English
+    dance's `tempo` (schema v43, #2969; `null`, not stated);
   - a program's `dialectName`, `payMinorUnits` and `payCurrency` (omitted
     this way since before v0.10.0-beta), and `archivedAt`, `startMinute`,
     `endMinute`, `lessonMinute`, `arrivalMinute`, `calendarEventKey`,
@@ -4129,7 +4130,9 @@ The exception is the dance fields added after Device Sync shipped, listed in
 (ADR-006 §12, F2 and F3), `interpreterIds` and `interpretedOn` (ADR-006
 §9.2), `alternateTitles` and `barnesReference` (ADR-006 §9.2, point 9), and
 the square fields `squareKind`, `repeatOrder`, `repeatOrderText`,
-`newPartner`, `newPartnerText`, `singing` and `freeForm` (ADR-007 §8.1). The
+`newPartner`, `newPartnerText`, `singing` and `freeForm` (ADR-007 §8.1), and
+an English dance's `tempo` (#2969, schema v43; added without a wire bump, as
+the others were). The
 sender omits
 each when it holds its default, so a
 dance that never had one keeps the body, and the content hash, it had before
@@ -4183,6 +4186,19 @@ mark alone (amended 2026-11-27, the audit lead's call as an agent, not the
 maintainer's; until then a merge took it from the latest copy of any form).
 Neither `alternateTitles` nor `barnesReference` is part of the choreography
 fingerprint, which a build older than v42 computes without them.
+
+`tempo` (#2969) is taken only from a copy of the merged dance's form too,
+since only an ECD dance holds one (`formHasTempo`), but not by the rule
+below: a build up to v0.11.2-beta never sets one (it only keeps and puts back
+a tempo a newer build sent it, as for any unknown top-level key), and those
+builds do write the other fields, so a latest copy that holds them may not
+carry a tempo: a duplicate such a build created never had one. The merged dance takes the tempo of the most recent copy of its form
+that holds one (ties as below), or none. It is not part of the choreography
+fingerprint. **Limit:** a tempo cleared on the latest copy comes back from an
+older copy of the same form that still holds one; the person clears it again.
+Decided by Claude while implementing #2969; the rejected alternative, letting
+the latest copy speak for it as for the fields below, would drop a tempo
+whenever the latest copy came from a build that predates it.
 
 The square fields are taken from the latest copy too (but see *Which copy
 speaks for them* below), each one omitted when

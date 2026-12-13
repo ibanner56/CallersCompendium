@@ -2871,7 +2871,7 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get settingsDefaultsShareFieldsMusic =>
-      'Maatsoort, toonsoort en Barnes';
+      'Maatsoort, toonsoort, tempo en Barnes';
 
   @override
   String get settingsDefaultsCollectionFiltersHeader => 'Collectiefilters';
@@ -4411,6 +4411,17 @@ class AppLocalizationsNl extends AppLocalizations {
   String get danceEditorBarnesReferenceHint => 'bijv. BIII p. 92 of NiB';
 
   @override
+  String get danceEditorTempoLabel => 'Tempo';
+
+  @override
+  String get danceEditorTempoSuffix => 'BPM';
+
+  @override
+  String danceEditorTempoOutOfRange(int min, int max) {
+    return 'Voer een tempo in van $min tot $max slagen per minuut, of laat het veld leeg';
+  }
+
+  @override
   String danceAlsoKnownAs(String titles) {
     return 'Ook bekend als $titles';
   }
@@ -4449,6 +4460,11 @@ class AppLocalizationsNl extends AppLocalizations {
   @override
   String danceBarnesValue(String reference) {
     return 'Barnes: $reference';
+  }
+
+  @override
+  String danceTempoValue(int bpm) {
+    return 'Tempo: $bpm BPM';
   }
 
   @override
@@ -5038,6 +5054,9 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get collectionFacetMusicalKey => 'Toonsoort';
+
+  @override
+  String get collectionFacetTempo => 'Tempo';
 
   @override
   String get collectionFacetSource => 'Bron';
@@ -9083,9 +9102,9 @@ class AppLocalizationsNl extends AppLocalizations {
       count,
       locale: localeName,
       other:
-          '$count daarvan krijgen een andere dansvorm en verliezen de Barnes-verwijzing of de markering Begint improper, zoals de rijen aangeven.',
+          '$count daarvan krijgen een andere dansvorm en verliezen de Barnes-verwijzing, de markering Begint improper of het tempo, zoals de rijen aangeven.',
       one:
-          '1 daarvan krijgt een andere dansvorm en verliest de Barnes-verwijzing of de markering Begint improper, zoals de rij aangeeft.',
+          '1 daarvan krijgt een andere dansvorm en verliest de Barnes-verwijzing, de markering Begint improper of het tempo, zoals de rij aangeeft.',
     );
     return '$_temp0';
   }
@@ -12384,6 +12403,10 @@ class AppLocalizationsNl extends AppLocalizations {
   }
 
   @override
+  String get danceReimportFormChangeTempoNotice =>
+      'Het tempo wordt verwijderd.';
+
+  @override
   String get publishedCollectionsTitle => 'Gepubliceerde collecties';
 
   @override
@@ -14493,6 +14516,9 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get csvColumnBarnes => 'Barnes-verwijzing';
+
+  @override
+  String get csvColumnTempo => 'Tempo';
 
   @override
   String get programsExportCsv => 'Programma\'s exporteren als CSV';
