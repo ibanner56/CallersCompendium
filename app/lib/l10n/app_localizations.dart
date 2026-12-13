@@ -15722,6 +15722,24 @@ abstract class AppLocalizations {
   /// **'backing up'**
   String get figureParamFacingStarBackingUp;
 
+  /// Label for an English country dance set's both-sides switch in the figure editor, when the set goes to the left first: on, the set goes left and then right; off, to the left only.
+  ///
+  /// In en, this message translates to:
+  /// **'and right'**
+  String get figureParamSetAndRight;
+
+  /// Label for an English country dance set's both-sides switch in the figure editor, when the set goes to the right first: on, the set goes right and then left; off, to the right only.
+  ///
+  /// In en, this message translates to:
+  /// **'and left'**
+  String get figureParamSetAndLeft;
+
+  /// Label for an English country dance set's both-sides switch in the figure editor and search controls, when no side is chosen: on, the set goes to one side and then the other; off, to one side only.
+  ///
+  /// In en, this message translates to:
+  /// **'both sides'**
+  String get figureParamSetBothSides;
+
   /// Label of the text field a forward and back shows when its formation is 'custom' (taxonomy v41): the caller types the formation, or the dancers who go forward and back, in their own words ("lines of eight", "ones"). Lowercase, like the other figure-parameter labels.
   ///
   /// In en, this message translates to:

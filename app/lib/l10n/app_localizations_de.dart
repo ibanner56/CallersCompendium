@@ -10873,6 +10873,15 @@ class AppLocalizationsDe extends AppLocalizations {
   String get figureParamFacingStarBackingUp => 'rückwärts';
 
   @override
+  String get figureParamSetAndRight => 'und rechts';
+
+  @override
+  String get figureParamSetAndLeft => 'und links';
+
+  @override
+  String get figureParamSetBothSides => 'beide Seiten';
+
+  @override
   String get figureParamFormationText => 'Formation oder Tanzende';
 
   @override

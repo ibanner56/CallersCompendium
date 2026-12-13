@@ -233,6 +233,30 @@ void main() {
       expect(squareTaxonomy.validateFigure(back), isEmpty);
     });
 
+    test('a set to one side and a set to both read back (#2850)', () {
+      // ECD taxonomy v2: a param the frozen dictionary has never seen still
+      // reads back exactly, so the two sets stay apart through a link.
+      final figures = [
+        for (final bothSides in [false, true])
+          testFigure(
+            move: 'ecd_set',
+            params: {
+              'who': const ['partners'],
+              'direction': 'left',
+              ecdSetBothSidesParam: bothSides,
+              'beats': 4,
+            },
+          ),
+      ];
+      final json = _bundle(figures: figures);
+      final read = decodeArchive(decodeDanceLink(encodeDanceLink(json)));
+      expect(read.errors, isEmpty);
+      final back =
+          (read.archive.dances.single.figuresSource as DecodedFigures).figures;
+      expect(back, figures);
+      expect(back[0].params, isNot(back[1].params));
+    });
+
     test('keeps characters outside Latin-1 byte for byte', () {
       final json = _bundle(title: 'Æblegrød 薔薇の舞 🌹 café');
       expect(json, contains('薔薇の舞'));

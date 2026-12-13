@@ -10774,6 +10774,15 @@ class AppLocalizationsDa extends AppLocalizations {
   String get figureParamFacingStarBackingUp => 'bakker baglæns';
 
   @override
+  String get figureParamSetAndRight => 'og til højre';
+
+  @override
+  String get figureParamSetAndLeft => 'og til venstre';
+
+  @override
+  String get figureParamSetBothSides => 'begge sider';
+
+  @override
   String get figureParamFormationText => 'formation eller dansere';
 
   @override

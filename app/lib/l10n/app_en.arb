@@ -14259,6 +14259,18 @@
   "@figureParamFacingStarBackingUp": {
     "description": "Display-only label for the facing star move's `who` parameter in figure editors and search controls."
   },
+  "figureParamSetAndRight": "and right",
+  "@figureParamSetAndRight": {
+    "description": "Label for an English country dance set's both-sides switch in the figure editor, when the set goes to the left first: on, the set goes left and then right; off, to the left only."
+  },
+  "figureParamSetAndLeft": "and left",
+  "@figureParamSetAndLeft": {
+    "description": "Label for an English country dance set's both-sides switch in the figure editor, when the set goes to the right first: on, the set goes right and then left; off, to the right only."
+  },
+  "figureParamSetBothSides": "both sides",
+  "@figureParamSetBothSides": {
+    "description": "Label for an English country dance set's both-sides switch in the figure editor and search controls, when no side is chosen: on, the set goes to one side and then the other; off, to one side only."
+  },
   "figureParamFormationText": "formation or dancers",
   "@figureParamFormationText": {
     "description": "Label of the text field a forward and back shows when its formation is 'custom' (taxonomy v41): the caller types the formation, or the dancers who go forward and back, in their own words (\"lines of eight\", \"ones\"). Lowercase, like the other figure-parameter labels."
