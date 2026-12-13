@@ -2816,18 +2816,32 @@ class _Reader {
     if (couple != null) return couple;
     final phrase = phraseAt(i, _dancerPhrases);
     if (phrase == null) return null;
-    // `side role1` with nothing after it, or a comma, is the siding verb and
-    // the role (`Set and side lady`, `Side man, turn single`), as it read
-    // before the singular named the side dancers.
+    // A singular `side role1` names the side dancers only when a movement
+    // follows it, after any dancers joined to it (`Side lady cross`, `Side
+    // man and head lady cross`). Otherwise it is the siding verb and the role
+    // (`Set and side lady`, `Side man, turn single`, `Side man and turn
+    // single`, `Side man and lady`), as it read before.
     if (phrase.$2 == 2 &&
         word == 'side' &&
         const {'role1', 'role2'}.contains(at(i + 1)) &&
-        const {null, ',', ';', '.'}.contains(at(i + 2))) {
+        !_movementFollows(i + 2)) {
       return null;
     }
     // `top`/`bottom` alone are places, not dancers, unless a movement follows
     // (`top couple` is read above).
     return phrase;
+  }
+
+  /// Whether a movement starts at [i], after any dancers joined on with
+  /// `and` or a comma.
+  bool _movementFollows(int i) {
+    var j = i;
+    while (at(j) == 'and' || at(j) == ',') {
+      final next = dancerAt(j + 1);
+      if (next == null) break;
+      j += 1 + next.$2;
+    }
+    return verbAt(j) != null;
   }
 
   (String, int)? _coupleAt(int i) {

@@ -2371,6 +2371,22 @@ void main() {
           ),
           ('ecd_turn_single', <String, Object?>{}),
         ]);
+        readsSteps('Side man and turn single', [
+          (
+            'ecd_siding',
+            {
+              'who': ['role1s'],
+            },
+          ),
+          ('ecd_turn_single', <String, Object?>{}),
+        ]);
+        reads('Side man and lady', 'ecd_siding', {
+          'who': ['role1s', 'role2s'],
+        });
+        // A dancer joined on before the movement still names the side men.
+        reads('Side man and head lady cross', 'ecd_cross', {
+          'who': ['sideRole1s', 'headRole2s'],
+        });
         readsSteps('Set and side lady', [
           ('ecd_set', <String, Object?>{}),
           (
