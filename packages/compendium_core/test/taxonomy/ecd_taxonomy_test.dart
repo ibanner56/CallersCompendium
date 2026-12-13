@@ -249,6 +249,50 @@ void main() {
     });
   });
 
+  group('the head and side couples (ECD taxonomy v2, #2864)', () {
+    Figure cross(String who) => testFigure(
+      move: 'ecd_cross',
+      params: {
+        'who': [who],
+        'beats': 8,
+      },
+    );
+
+    test('the head couples and the head and side dancers by role are '
+        'selectors', () {
+      for (final who in const [
+        'headCouples',
+        'sideCouples',
+        'headRole1s',
+        'headRole2s',
+        'sideRole1s',
+        'sideRole2s',
+      ]) {
+        expect(ecdSelectors, contains(who), reason: who);
+        expect(ecdTaxonomy.validateFigure(cross(who)), isEmpty, reason: who);
+      }
+    });
+
+    test('the role words follow the dialect, as the square\'s do', () {
+      // The square's tokens, shown through the one map the renderer reads
+      // for any form (`squareRoleSelectorWords`). Canonical text keeps the
+      // role token, as it does for `role1s`.
+      expect(
+        _renderer.renderCanonical(cross('headRole1s')),
+        'head role1s cross',
+      );
+      expect(
+        _renderer.render(cross('headRole1s'), Dialect.larksRobins),
+        'head larks cross',
+      );
+      expect(
+        _renderer.render(cross('sideRole2s'), Dialect.leadsFollows),
+        'side follows cross',
+      );
+      expect(_show(cross('headCouples')), 'head couples cross');
+    });
+  });
+
   group('display (ADR-006 §8)', () {
     test('The Farmer\'s Joy, A1 and B2 (§8.1)', () {
       final a1 = Figure.sequence(

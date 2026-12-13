@@ -21,6 +21,40 @@ void main() {
   }
 
   group('supported', () {
+    group("a leaf naming an alias's pins asks for the alias too (#2809)", () {
+      test('balance in a ring', () {
+        expect(
+          expression(
+            FigureFilter.leaf('balance', params: const {'formation': 'ring'}),
+          ),
+          [
+            'or',
+            ['figure', 'balance'],
+            ['figure', 'balance the ring'],
+          ],
+        );
+      });
+
+      test('a do si do by the left shoulder', () {
+        final e = expression(
+          FigureFilter.leaf('do_si_do', params: const {'shoulder': 'left'}),
+        );
+        expect(e.first, 'or');
+        expect(e.last, ['figure', 'see saw']);
+      });
+
+      test('not a param that names no pin', () {
+        expect(
+          jsonEncode(
+            expression(
+              FigureFilter.leaf('do_si_do', params: const {'who': 'partners'}),
+            ),
+          ),
+          isNot(contains('"or"')),
+        );
+      });
+    });
+
     test('a single figure', () {
       expect(expression(FigureFilter.leaf('swing')), ['figure', 'swing']);
     });
