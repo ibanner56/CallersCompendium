@@ -1,4 +1,5 @@
 import 'package:compendium_core/compendium_core.dart';
+import 'package:compendium_core/testing.dart';
 import 'package:test/test.dart';
 
 import '../figures_support.dart';
@@ -632,7 +633,7 @@ void main() {
         final modifier = Figure.modifier(
           figures: [
             lead,
-            Figure(move: move, params: const {}),
+            testFigure(move: move),
           ],
           beats: 8,
         );
