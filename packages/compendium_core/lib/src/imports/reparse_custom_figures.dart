@@ -265,9 +265,10 @@ bool _isLegalContainerChild(Figure parent, Figure child) {
   // A line read as a meanwhile or modifier can leave a side custom that the
   // reading of a stored side upgrades (a Caller's Box `… star promenade …
   // while …` line, whose star promenade side the ContraDB front end in the
-  // fan-out leaves custom, #2891). Read its sides now, as the next run would,
-  // so one run finds everything and a second finds nothing. No deeper
-  // container is built: a side is upgraded only to a figure.
+  // fan-out leaves custom, #2891). Read its sides now, so one run finds what
+  // a second would. A side is upgraded only to a figure here, never to a
+  // container, so no deeper nesting is built; a side that would read only as
+  // a container (none is known) is left for a later run, as before.
   final sides = replacement.isContainer
       ? _tryUpgradeContainer(
           replacement,

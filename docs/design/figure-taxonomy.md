@@ -2869,8 +2869,8 @@ If the amended change needs that pass to re-run, it needs a marker of its own.
       does not change, so a dance first imported from The Caller's Box whose
       figures were re-imported from ContraDB has its ContraDB customs read
       as The Caller's Box's. When a line reads as a meanwhile or modifier,
-      its sides are read in the same run (`_tryUpgradeLeaf`), so a second
-      Re-check finds nothing more: a Caller's Box `… star promenade … while
+      its sides are read in the same run (`_tryUpgradeLeaf`), each only to a
+      figure, so a second Re-check finds nothing more for such a side: a Caller's Box `… star promenade … while
       …` line's star promenade side, which the fan-out's ContraDB front end
       leaves custom, is otherwise upgraded only by a second run. A ContraDB
       line is upgraded only when it is not a side of a meanwhile or modifier
