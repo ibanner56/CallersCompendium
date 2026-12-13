@@ -4787,13 +4787,13 @@ subject, so its display text reads back.
   `formation`, `balance_the_ring`, or a subset's shape note), so `[Ones+W2]
   balance star (RH)`, which the hand reader used to claim without its group,
   keeps it too, and `[Heads (ones+fours)] balance`, in no shape, reads as
-  before. Only a group before the word `balance` is taken. Three lines read
-  as before *(agent's call: no ruling covers them, and each would otherwise
-  lose a reading main gave)*: a group naming a dancer that fills a `who` the
-  rest of the line leaves open (`[Ones] balance ring`, `who: ones`); an
-  either-or line, whose first alternative must carry no note (`[Heads
-  (ones+fours)] balance ring // Balance star`); and a bare number (`[8]`),
-  dropped. A balance's note goes with it when a fold takes it in, as any
+  before. Only a group before the word `balance` is taken. Two lines read
+  as before, by the maintainer's ruling of 2026-12-13 ("keep them as on
+  main"): a group naming a dancer that fills a `who` the rest of the line
+  leaves open (`[Ones] balance ring`, `who: ones`), and an either-or line,
+  whose first alternative must carry no note (`[Heads (ones+fours)] balance
+  ring // Balance star`). A bare number (`[8]`) is dropped, as before
+  *(agent's call, as on every other move's line)*. A balance's note goes with it when a fold takes it in, as any
   note does, so `[Heads (ones+fours)] balance ring` before a petronella
   leaves the descriptor on the petronella.
 - A bracketed group before a ring balance (`[Groups of four] balance ring`)
