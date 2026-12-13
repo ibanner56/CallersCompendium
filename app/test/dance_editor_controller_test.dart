@@ -440,9 +440,9 @@ void main() {
         await settleDebounce();
         first.dispose();
         // The draft as a build before the key wrote it.
-        final json = jsonDecode(
-          await repos.settings.get('editor_draft:d1') as String,
-        ) as Map<String, Object?>;
+        final json =
+            jsonDecode(await repos.settings.get('editor_draft:d1') as String)
+                as Map<String, Object?>;
         json.remove('meterBeatsApplied');
         await repos.settings.set('editor_draft:d1', jsonEncode(json));
 
@@ -481,9 +481,9 @@ void main() {
         expect(await draftPersisted(repos, first.draftKey), isTrue);
         await settleDebounce();
         first.dispose();
-        final json = jsonDecode(
-          await repos.settings.get('editor_draft:d1') as String,
-        ) as Map<String, Object?>;
+        final json =
+            jsonDecode(await repos.settings.get('editor_draft:d1') as String)
+                as Map<String, Object?>;
         expect(json.remove('meterBeatsApplied'), 3);
         await repos.settings.set('editor_draft:d1', jsonEncode(json));
 
@@ -2908,9 +2908,9 @@ void main() {
             draft.params['text'] = 'Mad robin twice, then MAD ROBINS';
             controller.titleController.text = 'Some Dance';
             controller.onTextEdited();
-            final saved = figuresOf(controller.buildDance())
-                .last
-                .params['text'];
+            final saved = figuresOf(
+              controller.buildDance(),
+            ).last.params['text'];
             expect(saved, 'mad robin twice, then mad robins');
             // And it stays put on the next load and save.
             final again = DanceEditorController(
@@ -6159,21 +6159,20 @@ void main() {
       ]);
     });
 
-    test(
-      'away from English and back to contra, nothing is converted',
-      () async {
-        final repos = openTestRepositories();
-        final controller = await openContra(repos, meter: '3/4');
-        controller.setForm(DanceForm.square);
-        controller.setForm(DanceForm.contra);
-        expect(counts(controller), [
-          2,
-          8,
-          10,
-          [2, 8],
-        ]);
-      },
-    );
+    test('only a change from contra converts: by way of a square, '
+        'nothing is', () async {
+      final repos = openTestRepositories();
+      final controller = await openContra(repos, meter: '3/4');
+      controller.setForm(DanceForm.square);
+      controller.setForm(DanceForm.ecd);
+      expect(controller.phraseController.text, '4*8*3');
+      expect(counts(controller), [
+        2,
+        8,
+        10,
+        [2, 8],
+      ]);
+    });
 
     // The other path, which needed no change: a Meter typed once the dance
     // is English keeps every count's bars, borrowed contra figures' too
