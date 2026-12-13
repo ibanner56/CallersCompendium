@@ -162,6 +162,18 @@ void main() {
         danceBeatsPerBarToShow(_ecd().copyWith(meter: '6/8', beatsPerBar: 2)),
         isNull,
       );
+      // Phrases that differ in beats per bar count phrase by phrase, so a
+      // count changes nothing there and is not shown.
+      expect(
+        danceBeatsPerBarToShow(
+          _ecd().copyWith(
+            meter: '3/4 and 6/8',
+            phraseStructure: 'A:2*4*3 + B:1*8*2',
+            beatsPerBar: 2,
+          ),
+        ),
+        isNull,
+      );
     });
   });
 
@@ -340,6 +352,35 @@ void main() {
           updatedAt: DateTime.utc(2026, 4),
         ).beatsPerBar,
         isNull,
+      );
+    });
+
+    test('the incoming phrase structure comes only with the incoming count: '
+        'a dance that states a count keeps both its own', () {
+      // A 4/4 dance counted in 2 on the standard structure (two beats a
+      // bar), re-imported from a 4/4 source whose phrases are 4 beats a bar.
+      final stating = _ecd().copyWith(meter: '4/4', beatsPerBar: 2);
+      final incoming = _ecd().copyWith(
+        meter: '4/4',
+        phraseStructure: '4*8*4',
+        figures: [customFigure('Partners set', beats: 8)],
+      );
+      final after = withReimportedChoreography(
+        stating,
+        incoming,
+        updatedAt: DateTime.utc(2026, 4),
+      );
+      expect(after.beatsPerBar, 2);
+      expect(after.phraseStructure.raw, isEmpty);
+      // With no count stated, the standard structure still takes the
+      // incoming one, as before.
+      expect(
+        withReimportedChoreography(
+          _ecd().copyWith(meter: '4/4'),
+          incoming,
+          updatedAt: DateTime.utc(2026, 4),
+        ).phraseStructure.raw,
+        '4*8*4',
       );
     });
   });

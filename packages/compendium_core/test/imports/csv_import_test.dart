@@ -2452,34 +2452,50 @@ void main() {
           CsvColumnMapping(CsvColumnTarget.figures),
         ];
 
-        test('an English dance takes a whole number from 1 to 12, and its '
-            'bars are counted by it rather than by the meter', () async {
-          final batch = await plan(
-            'Title,Form,Meter,Beats per bar,Figures\r\n'
-            'A,ecd,4/4,2,Partners set and turn single (4 bars)\r\n'
-            'B,ecd,4/4,,Partners set and turn single (4 bars)\r\n'
-            'C,ecd,, 12 ,Partners set and turn single (1 bar)\r\n',
-            m(cols),
-          );
-          final dances = [for (final r in batch.records) r.draft.dance];
-          expect([for (final d in dances) d.beatsPerBar], [2, null, 12]);
-          // Counted in 2, four bars are 8 beats; by the 4/4 meter, 16.
-          expect(
-            (dances[0].figuresSource as DecodedFigures).figures.single.beats,
-            8,
-          );
-          expect(
-            (dances[1].figuresSource as DecodedFigures).figures.single.beats,
-            16,
-          );
-          expect(
-            (dances[2].figuresSource as DecodedFigures).figures.single.beats,
-            12,
-          );
-          for (final d in dances) {
-            expect(d.callingNotes, isEmpty);
-          }
-        });
+        test(
+          'an English dance takes a whole number from 1 to 12, and its '
+          'bars and phrases are counted by it rather than by the meter',
+          () async {
+            final batch = await plan(
+              'Title,Form,Meter,Beats per bar,Figures\r\n'
+              'A,ecd,4/4,2,Partners set and turn single (4 bars)\r\n'
+              'B,ecd,4/4,,Partners set and turn single (4 bars)\r\n'
+              'C,ecd,, 12 ,Partners set and turn single (1 bar)\r\n'
+              'D,ecd,,3,Partners set and turn single (4 bars)\r\n',
+              m(cols),
+            );
+            final dances = [for (final r in batch.records) r.draft.dance];
+            expect([for (final d in dances) d.beatsPerBar], [2, null, 12, 3]);
+            // The phrases are counted in the stated bars too, as an import
+            // writes them for a stated meter (`ecdPhraseStructureFor`): two
+            // beats a bar is the standard structure. Row B, with no count,
+            // keeps the standard structure, as a meter-only row always has.
+            expect(
+              [for (final d in dances) d.phraseStructure.raw],
+              ['', '', '4*8*12', '4*8*3'],
+            );
+            expect(
+              (dances[3].figuresSource as DecodedFigures).figures.single.beats,
+              12,
+            );
+            // Counted in 2, four bars are 8 beats; by the 4/4 meter, 16.
+            expect(
+              (dances[0].figuresSource as DecodedFigures).figures.single.beats,
+              8,
+            );
+            expect(
+              (dances[1].figuresSource as DecodedFigures).figures.single.beats,
+              16,
+            );
+            expect(
+              (dances[2].figuresSource as DecodedFigures).figures.single.beats,
+              12,
+            );
+            for (final d in dances) {
+              expect(d.callingNotes, isEmpty);
+            }
+          },
+        );
 
         test('a typed bar range is counted by it too', () async {
           final batch = await plan(
