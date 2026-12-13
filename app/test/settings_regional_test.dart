@@ -139,39 +139,42 @@ void main() {
     expect(find.text('Coming soon'), findsNothing);
   });
 
-  testWidgets('The Language and Formats groups render without overflow at 360x640 and 1.3x '
-      'text', (tester) async {
-    final repos = openTestRepositories();
-    await _pumpRegional(
-      tester,
-      repos,
-      surface: const Size(360, 640),
-      textScale: 1.3,
-    );
-
-    expect(tester.takeException(), isNull);
-    for (final key in const [
-      'regional-language',
-      'regional-date-format',
-      'regional-first-day-of-week-dropdown',
-    ]) {
-      await tester.ensureVisible(find.byKey(ValueKey(key)));
-      await tester.pumpAndSettle();
-      // A dropdown inside a ListTile's trailing slot cannot wrap.
-      expect(
-        find.descendant(
-          of: find.byType(ListTile),
-          matching: find.byKey(ValueKey(key)),
-        ),
-        findsNothing,
-        reason: key,
+  testWidgets(
+    'The Language and Formats groups render without overflow at 360x640 and 1.3x '
+    'text',
+    (tester) async {
+      final repos = openTestRepositories();
+      await _pumpRegional(
+        tester,
+        repos,
+        surface: const Size(360, 640),
+        textScale: 1.3,
       );
-      final box = tester.getRect(find.byKey(ValueKey(key)));
-      expect(box.left, greaterThanOrEqualTo(0), reason: key);
-      expect(box.right, lessThanOrEqualTo(360), reason: key);
-    }
-    expect(tester.takeException(), isNull);
-  });
+
+      expect(tester.takeException(), isNull);
+      for (final key in const [
+        'regional-language',
+        'regional-date-format',
+        'regional-first-day-of-week-dropdown',
+      ]) {
+        await tester.ensureVisible(find.byKey(ValueKey(key)));
+        await tester.pumpAndSettle();
+        // A dropdown inside a ListTile's trailing slot cannot wrap.
+        expect(
+          find.descendant(
+            of: find.byType(ListTile),
+            matching: find.byKey(ValueKey(key)),
+          ),
+          findsNothing,
+          reason: key,
+        );
+        final box = tester.getRect(find.byKey(ValueKey(key)));
+        expect(box.left, greaterThanOrEqualTo(0), reason: key);
+        expect(box.right, lessThanOrEqualTo(360), reason: key);
+      }
+      expect(tester.takeException(), isNull);
+    },
+  );
 
   testWidgets('the date-format dropdown shows the persisted value', (
     tester,
