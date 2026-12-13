@@ -519,6 +519,14 @@ List<Figure> parseFigureLines(
       scrub: scrub,
     );
     if (glossed != null) return [glossed];
+    final heys = tcbTwoHeysForThree(
+      rawText,
+      beats: beats,
+      progression: progression,
+      taxonomy: taxonomy,
+      scrub: scrub,
+    );
+    if (heys != null) return [heys];
   }
   // S8 (the maintainer's request, 2026-12-12): a line that stays custom but
   // is one figure and a relational trailer is that figure, the trailer its
@@ -770,6 +778,130 @@ Figure? tcbGlossedHeading(
 }
 
 const int _maxGlossedHeadingLine = 200;
+
+/// The Caller's Box's two heys for three danced at once, as a meanwhile of
+/// two `hey_for_three`s each taking the line's count (the maintainer,
+/// 2026-12-12 survey row 8), or null:
+///
+/// * `Hey for three along (ones and twos pass right to begin)`: "[first lark
+///   + second robin] and [first robin + second lark]", so the first couple's
+///   role1 starts by passing the second couple's role2, and its role2 the
+///   second couple's role1, `where` along.
+/// * `Hey for three across (ones pass NL to begin) [M1+threes, W1+twos]`
+///   (the bracket may come first): each bracketed dancer starts by passing
+///   the named couple's dancer of the other role, or of the same role for
+///   `SRNL`/`SRNR` ("match the role of the whom"), `where` across.
+///
+/// `L`/`R` is the shoulder of both heys ("NL means left shoulder for both").
+/// *Agent's calls*: the two couples must differ; in a bracket the two
+/// dancers are the passing couple's role1 and role2, heyed with two other
+/// couples, different from each other; a fraction (`Hey for three 1/2 …`),
+/// which `hey_for_three` has no place for, or anything else on the line,
+/// keeps it custom.
+Figure? tcbTwoHeysForThree(
+  String rawText, {
+  required int beats,
+  bool progression = false,
+  Taxonomy? taxonomy,
+  String Function(String)? scrub,
+}) {
+  // Bounded before the scrub, for cost only: the patterns below admit no
+  // free text but a bracket's 60 characters.
+  if (rawText.length > _maxGlossedHeadingLine * 2) return null;
+  final text = (scrub ?? scrubFigureText)(rawText).trim();
+  final List<Figure> heys;
+  final along = _heysForThreeAlongRe.firstMatch(text);
+  if (along != null) {
+    final first = along[1]!.toLowerCase();
+    final second = along[2]!.toLowerCase();
+    if (first == second) return null;
+    final shoulder = along[3]!.toLowerCase();
+    heys = [
+      _heyForThree('${first}Role1', '${second}Role2', shoulder, 'along'),
+      _heyForThree('${first}Role2', '${second}Role1', shoulder, 'along'),
+    ];
+  } else {
+    final m = _heysForThreeBracketRe.firstMatch(text);
+    if (m == null) return null;
+    // Exactly one bracket, before or after.
+    final bracket = m[1] ?? m[5];
+    if (bracket == null || (m[1] != null && m[5] != null)) return null;
+    final b = _heyForThreeBracketRe.firstMatch(bracket);
+    if (b == null) return null;
+    final couple = m[2]!.toLowerCase();
+    final sameRole = m[3] != null;
+    final shoulder = m[4]!.toLowerCase() == 'l' ? 'left' : 'right';
+    final number = _coupleNumbers[couple]!;
+    final starters = [
+      (b[1]!.toLowerCase(), b[2]!, b[3]!.toLowerCase()),
+      (b[4]!.toLowerCase(), b[5]!, b[6]!.toLowerCase()),
+    ];
+    if (starters[0].$1 == starters[1].$1) return null;
+    if (starters[0].$3 == starters[1].$3) return null;
+    heys = [];
+    for (final (role, n, other) in starters) {
+      if (n != number || other == couple) return null;
+      final whoRole = role == 'm' ? 'Role1' : 'Role2';
+      final whomRole = sameRole
+          ? whoRole
+          : (whoRole == 'Role1' ? 'Role2' : 'Role1');
+      heys.add(
+        _heyForThree('$couple$whoRole', '$other$whomRole', shoulder, 'across'),
+      );
+    }
+  }
+  final tx = taxonomy ?? contraTaxonomy;
+  // A backstop: every dancer named here is in the move's domain today.
+  if (heys.any((h) => _hasValidationError(tx, h))) return null;
+  return Figure.meanwhile(
+    figures: heys,
+    beats: beats < 0 ? 0 : beats,
+    progression: progression,
+  );
+}
+
+// `across` is `where`'s default and is stored by its absence (the agent's
+// call), so a bracket line's figure holds no param a v40 build lacks.
+Figure _heyForThree(String who, String whom, String shoulder, String where) =>
+    Figure(
+      move: 'hey_for_three',
+      params: {
+        'who': who,
+        'whom': whom,
+        'shoulder': shoulder,
+        if (where != 'across') 'where': where,
+      },
+    );
+
+const Map<String, String> _coupleNumbers = {
+  'ones': '1',
+  'twos': '2',
+  'threes': '3',
+};
+
+/// Group 1 and 2 the couples, group 3 the shoulder.
+final RegExp _heysForThreeAlongRe = RegExp(
+  r'^hey\s+for\s+three\s+along\s*\(\s*(ones|twos|threes)\s+and\s+'
+  r'(ones|twos|threes)\s+pass\s+(right|left)\s+to\s+begin\s*\)$',
+  caseSensitive: false,
+);
+
+/// Group 1 a bracket before, 2 the passing couple, 3 `SR`, 4 the shoulder,
+/// 5 a bracket after.
+final RegExp _heysForThreeBracketRe = RegExp(
+  r'^(?:\[([^\[\]]{1,60})\]\s*)?hey\s+for\s+three\s+across\s*'
+  r'\(\s*(ones|twos|threes)\s+pass\s+(sr)?n([lr])\s+to\s+begin\s*\)'
+  r'(?:\s*\[([^\[\]]{1,60})\])?$',
+  caseSensitive: false,
+);
+
+/// `M1+threes, W1+twos`: groups 1–3 and 4–6 each a role, a couple number
+/// and the couple heyed with.
+final RegExp _heyForThreeBracketRe = RegExp(
+  r'^\s*([mw])([123])\s*\+\s*(ones|twos|threes)\s*,\s*'
+  r'([mw])([123])\s*\+\s*(ones|twos|threes)\s*$',
+  caseSensitive: false,
+);
 
 /// Whether [gloss] could hold a second figure or an alternative: a `,` or
 /// `;` outside parentheses, or a `//`, `||` or `while` anywhere.

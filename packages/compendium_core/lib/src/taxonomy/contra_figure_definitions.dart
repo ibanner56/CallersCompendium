@@ -457,7 +457,7 @@ const Map<String, FigureDefinition> contraFigureDefinitions = {
     definition:
         'Three dancers weave past one another along a figure-eight path, alternating shoulders.',
     description:
-        'A call borrowed from English country dance: a hey for four with one fewer dancer and one fewer loop, each of the three weaving alone. The dancer who starts passes the named dancer by the named shoulder, then each dancer passes the next by the other shoulder, looping around the ends until all three are home. The figure names who starts it, whom they pass first, and by which shoulder. In some variants a couple weaves together as one of the three; the dolphin hey is one of these. A full hey for three usually takes 16 beats.',
+        'A call borrowed from English country dance: a hey for four with one fewer dancer and one fewer loop, each of the three weaving alone. The dancer who starts passes the named dancer by the named shoulder, then each dancer passes the next by the other shoulder, looping around the ends until all three are home. The figure names who starts it, whom they pass first, by which shoulder, and whether it runs along or across the set. In some variants a couple weaves together as one of the three; the dolphin hey is one of these. A full hey for three usually takes 16 beats.',
   ),
   // TCB "form long wave" (bare), "Balance long wave", "Balance wave" (#2331).
   'form_long_waves': FigureDefinition(

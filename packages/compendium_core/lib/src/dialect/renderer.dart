@@ -4463,12 +4463,19 @@ class FigureRenderer {
       final shoulder = sh == null
           ? ''
           : '${_humanize(sh.toString())} shoulders';
+      // v41: a `where` other than `across` follows the name, as the hey's
+      // does.
+      final dir = params['where'];
+      final sdir = (dir == 'across' || dir == null)
+          ? ''
+          : _displayDirection(dir);
       return _displayTemplate({
         'move': move,
+        'where': sdir,
         'who': swho,
         'whom': swhom,
         'shoulder': shoulder,
-      }, '{move} - start with {who} passing {whom} by {shoulder}');
+      }, '{move}[ {where}] - start with {who} passing {whom} by {shoulder}');
     },
     // ContraDB `formLongWavesWords`: words(smove, "-", ssubject, "face in,",
     // invertPair(subject), "face out"). v21 (#295) extends it with the pair and

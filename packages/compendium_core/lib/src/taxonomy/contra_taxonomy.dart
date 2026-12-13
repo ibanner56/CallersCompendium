@@ -2090,7 +2090,13 @@ final Taxonomy contraTaxonomy = Taxonomy(
     // where `dolphin_hey.who` takes any dancers. Its default is the author's:
     // `dolphin_hey`'s `ones` is not one dancer, so `who` takes `twosRole2`,
     // keeping `whom`'s default and so not starting the hey by passing
-    // themselves. Not in ContraDB or The Caller's Box's grammar.
+    // themselves. Not in ContraDB's grammar.
+    //
+    // v41 (survey batch F): `where`, the standard `hey`'s spec (the
+    // maintainer, 2026-12-12: "match the `where` used on the standard hey"),
+    // so The Caller's Box's `Hey for three along (…)` keeps its direction. Its
+    // default, `across`, is not displayed, as the hey's is not, so a figure
+    // stored before it displays as it did.
     const MoveDef(
       id: 'hey_for_three',
       displayName: 'hey for three',
@@ -2106,6 +2112,7 @@ final Taxonomy contraTaxonomy = Taxonomy(
           choices: _singleDancers,
         ),
         'shoulder': ParamSpec(ParamKind.shoulder, defaultValue: 'right'),
+        'where': ParamSpec(ParamKind.direction, defaultValue: 'across'),
         'beats': ParamSpec(ParamKind.beats, defaultValue: 16),
       },
       renderTemplate: '{who} {move} {shoulder}',

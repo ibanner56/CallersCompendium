@@ -2251,7 +2251,9 @@ If the amended change needs that pass to re-run, it needs a marker of its own.
       numeral, `hey for 3`, alone (a typed phrasing, as `hey for 4` is the
       hey's) or opening the display line. No importer reads it, so imports
       are unchanged: ContraDB has no such figure, and its advanced filter
-      refuses a `hey_for_three` leaf. The figure-text corpus fixture has one
+      refuses a `hey_for_three` leaf. *(Later, v41: The Caller's Box's two
+      heys for three at once import as a meanwhile of two; see the v41
+      entry.)* The figure-text corpus fixture has one
       line for it, from a beta tester's Caller's Companion library (`Hey for
       3 along set (N1 pass R, N2 L-sh, …)`), which states a direction and a
       four-pass list the move has no slots for; it stays custom text.
@@ -2836,6 +2838,33 @@ If the amended change needs that pass to re-run, it needs a marker of its own.
       the half); one also bound to another places param stays whole counts.
     - **Read-back and import:** `_veer` in `figure_parser.dart`, see
       `imports.md`. The rubric defers a veer, as it defers a longer weave.
+  - **`hey_for_three.where`** (survey batch F, the same v41). The Caller's
+    Box writes two heys for three at once, `Hey for three along (ones and
+    twos pass right to begin)` and `Hey for three across (ones pass NL to
+    begin) [M1+threes, W1+twos]`; 31 such figures in 29 dances of the
+    custom-figure survey's corpus imported as custom text before.
+    - **The maintainer's decisions** (2026-12-12): `where` is the standard
+      hey's ("match the `where` used on the standard hey"):
+      `ParamKind.direction`, default `across`. No new taxonomy version: v41
+      was unreleased.
+    - **Display:** a `where` other than `across` follows the name, as the
+      hey's does: "hey for three along - start with first role1 passing
+      second role2 by right shoulders". `across` shows nothing, so a figure
+      stored before displays as it did. Canonical text is unchanged
+      (`where` is not in the template), and so is the snippet signature.
+    - **Read-back and import:** `readDisplayedHeyForThree` reads the
+      direction back. The Caller's Box lines are read by
+      `tcbTwoHeysForThree`; see `imports.md`.
+    - **ECD migration:** `where` carries to `ecd_hey_for_three`, whose hey
+      path takes along and across; a diagonal, which it does not name, fails
+      ECD's validation, so such a figure has no twin.
+    - **Older devices (v40)** do not know `where`: `validateFigure` reports
+      `unknown_param` for a figure that holds one, and v40 displays the hey
+      for three without the direction, as it always did. The Caller's Box
+      reader stores `where` only when it is not `across` (the agent's call),
+      so only along lines carry it. (Read from the current code's validator
+      and v40's renderer, whose hey for three line has no direction slot; not
+      run on a v40 build.)
   - **`star_promenade.center` and `centerHand`** (#2789, the same v41):
     `star_promenade` gains `center` (dancerSet) and `centerHand`
     (handedness), both defaulting to `unspecified`, for who is in the center and
