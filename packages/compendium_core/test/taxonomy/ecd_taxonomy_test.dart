@@ -24,6 +24,8 @@ const _adrMovements = {
   'bend_line',
   // §7.5, added in taxonomy v2 (#2874)
   'spiral',
+  // §7.5, a facing step, added in taxonomy v2 (#2861)
+  'face',
   // §9.3, from the check against one caller's notes
   'pull_by', 'hey_for_six', 'petronella', 'contra_corners',
 };
@@ -42,6 +44,8 @@ const _noDestination = {
   'form_long_wave',
   'forward_and_back',
   'bend_line',
+  // A facing step turns in place (v2, #2861).
+  'face',
 };
 
 final _renderer = FigureRenderer(shippedTaxonomies.anyForm);
@@ -596,6 +600,10 @@ void main() {
         // ECD v2 (#2860): a `placeOf` or `custom` destination's own words.
         ecdDestinationOfParam,
         ecdDestinationTextParam,
+        // ECD v2 (#2861): an end facing, with its dancer or words.
+        'endFacing',
+        ecdEndFacingWhomParam,
+        ecdEndFacingTextParam,
         'beats',
       });
       expect(def.params['direction']!.kind, ParamKind.choice);

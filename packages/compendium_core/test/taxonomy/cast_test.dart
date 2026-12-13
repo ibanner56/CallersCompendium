@@ -118,13 +118,18 @@ void main() {
       // ECD v2 (#2860) adds to ECD's cast the destinations every ECD
       // movement gained, with their two params; contra's cast stays as it
       // was. Every contra value is still an ECD one, so the re-read is still
-      // one to one.
+      // one to one. ECD v2 (#2861) adds the end facing every ECD movement
+      // with a destination gained, which contra's cast has no value for, so
+      // a re-read cast states none.
       final ecd = contraOrEcd('ecd_cast')!;
       final contra = contraTaxonomy.resolve('cast')!;
       expect(ecd.params.keys.toSet(), {
         ...contra.params.keys,
         ecdDestinationOfParam,
         ecdDestinationTextParam,
+        'endFacing',
+        ecdEndFacingWhomParam,
+        ecdEndFacingTextParam,
       });
       expect(contra.params.keys.toSet(), {
         'who',
