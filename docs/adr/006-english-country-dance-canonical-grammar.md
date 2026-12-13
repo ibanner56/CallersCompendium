@@ -38,9 +38,12 @@ it was checked against English sources (§9.7):
 - None of these is implemented yet. Under the 12 December 2026 ruling that
   every ECD taxonomy change from the assessment ships in v2, the four that
   change the taxonomy ([#2964](https://github.com/ibanner56/CallersCompendium/issues/2964), [#2965](https://github.com/ibanner56/CallersCompendium/issues/2965), [#2966](https://github.com/ibanner56/CallersCompendium/issues/2966), [#2968](https://github.com/ibanner56/CallersCompendium/issues/2968)) join
-  v2; that is this ADR's reading of the ruling, which their issues repeat,
-  and the maintainer has not separately confirmed it. [#2967](https://github.com/ibanner56/CallersCompendium/issues/2967) expects no
+  v2, as the maintainer confirmed on 13 December 2026. [#2967](https://github.com/ibanner56/CallersCompendium/issues/2967) expects no
   taxonomy change.
+- **"Wheel around"** is turn as a couple ([#2964](https://github.com/ibanner56/CallersCompendium/issues/2964)), so it no longer
+  stays source text once that is implemented (§9.3 point 8, §10).
+- **Trio selectors** are not added: a group of three is chosen by picking
+  its dancers from the selector list (§6.2, §9.7).
 - **Pivot and the Morris hey** join the questions for ECDDB's maintainers
   (§9.8).
 - **How many changes a straight or mirror hey has** isn't tracked; the
@@ -86,8 +89,8 @@ The hey for five and a destination on the containers
 implemented; see below) were asked for on the maintainer's decision sheet for
 the assessment, on 11 December 2026, as their issues record. §9.7's table lists
 the containers' destination since it was implemented; it does not list the
-hey for five yet. *Added 13 December 2026:* by this ADR's reading of the
-ruling, the figures ruled on that day join v2 too ([#2964](https://github.com/ibanner56/CallersCompendium/issues/2964), [#2965](https://github.com/ibanner56/CallersCompendium/issues/2965),
+hey for five yet. *Added 13 December 2026:* the figures ruled on that day
+join v2 too, as the maintainer confirmed ([#2964](https://github.com/ibanner56/CallersCompendium/issues/2964), [#2965](https://github.com/ibanner56/CallersCompendium/issues/2965),
 [#2966](https://github.com/ibanner56/CallersCompendium/issues/2966), [#2968](https://github.com/ibanner56/CallersCompendium/issues/2968)); see "What changed when the named figures were ruled
 on".
 
@@ -275,8 +278,9 @@ were put to the maintainer, whose answers are in §9.3. The registry gained:
 - **Push or draw** on `poussette`, as its `style` (§7.5).
 - **"Chase"** as a name for a single-file `circle` (§7.3).
 - Wheel around, loop, side step, serpentine change, hole-in-the-wall cross
-  and "meet" stay source text for now (§10). (Since ruled: loop and
-  hole-in-the-wall on 13 December 2026, and "meet" is not a figure; §9.7.)
+  and "meet" stay source text for now (§10). (Since ruled: wheel around,
+  loop and hole-in-the-wall on 13 December 2026, and "meet" is not a
+  figure; §9.7.)
 
 ### What changed when the last open points were answered (19 November 2026)
 
@@ -1700,7 +1704,8 @@ maintainer's words where they say more than the option chosen:
    hole-in-the-wall are to be read as figures ECD already has ([#2967](https://github.com/ibanner56/CallersCompendium/issues/2967),
    not yet implemented; until then they stay source text), and
    "meet" is not a figure at all, only redundant wording (12 December 2026).
-   Wheel around, side step and serpentine change still stay source text.
+   Wheel around is turn as a couple ([#2964](https://github.com/ibanner56/CallersCompendium/issues/2964), not yet implemented). Side
+   step and serpentine change still stay source text.
 
 ### 9.4 Cast, aligned with contra's
 
@@ -1884,7 +1889,7 @@ proposals; the rulings here are not.
 | **Mirror figures:** mirror directions in English dances are tracked with contra's. They include a mirror shoulder round, and turn single "away from" or "toward" partner, which is a mirror turn (§7.2). **Implemented** in ECD taxonomy v2: shoulder round takes contra's `mirror` shoulder, with no `center`, and turn single's `shoulder` takes `towardPartner` and `awayFromPartner`. "Partners shoulder round, men by the right, women by the left" is a mirror shoulder round whose note keeps which role takes which shoulder. Other moves with mirror or relative wording (cast, siding, back to back, arm turn, set, stars and rings) are not yet ruled on. | The maintainer, 10 and 11 December. The shapes, 12 December: the turn single's two values (a mirror flag with a stored side was rejected); the `mirror` shoulder on shoulder round; and keeping each role's side as the note (storing the mirror alone, or leaving the line `custom`, were rejected). | [#2829](https://github.com/ibanner56/CallersCompendium/issues/2829) |
 | **A destination on the containers:** a `sequence`, `meanwhile` or `modifier` says where the whole group ends, with a movement's destination params, shown after the group's line and in canonical text; a child keeps its own (§5.6, §6.4). Only an English dance offers it. The line reader gives a `meanwhile` or `sequence` the group-wide destination its last step ends with. Implemented in ECD v2. | The maintainer: asked for on 11 December on the decision sheet; the shape on 13 December, approving the author's recommendation, and the line reader's rule for both containers. The issue's display ", ending {destination}" was rejected (it would read "ending ending improper"); offering it in every form was rejected for want of contra evidence. | [#2875](https://github.com/ibanner56/CallersCompendium/issues/2875) |
 | **Spiral:** a movement with parameters for direction, travel, and in or out (§7.5). Implemented in ECD taxonomy v2. | The maintainer, 11 December, on the decision sheet for this assessment. On 12 December the maintainer asked for it to be implemented and approved the proposed names and values. | [#2874](https://github.com/ibanner56/CallersCompendium/issues/2874) |
-| **Turn as a couple** ("wheel as a couple"): an ECD movement, twinned with contra's `turn_as_couples` so borrowed uses upgrade (ADR-010 §4.6). Not implemented yet. Whether "wheel around" (§9.3 point 8, §10) is the same figure is not ruled; §8.1's "lead down, wheel around" reads like it. | The maintainer, 13 December. Twinning, the params and the scope are proposed in the issue. | [#2964](https://github.com/ibanner56/CallersCompendium/issues/2964) |
+| **Turn as a couple** ("wheel as a couple"): an ECD movement, twinned with contra's `turn_as_couples` so borrowed uses upgrade (ADR-010 §4.6). Not implemented yet. "Wheel around" (§9.3 point 8, §8.1's "lead down, wheel around") is this figure. | The maintainer, 13 December, including that "wheel around" is the same figure. Twinning and the params are proposed in the issue. | [#2964](https://github.com/ibanner56/CallersCompendium/issues/2964) |
 | **California twirl:** an ECD movement. Not implemented yet. | The maintainer, 13 December. Twinning it with contra's `california_twirl` is proposed in the issue. | [#2965](https://github.com/ibanner56/CallersCompendium/issues/2965) |
 | **Courtesy turn:** an ECD movement. Not implemented yet. (Today's `right_left_through` names a courtesy turn with its own `whom`, unchanged.) | The maintainer, 13 December. Twinning it with contra's `courtesy_turn` is proposed in the issue. | [#2966](https://github.com/ibanner56/CallersCompendium/issues/2966) |
 | **Loop, draw and hole-in-the-wall** are to be read as figures ECD already has, as contra reads them. Not implemented yet; until then they stay source text. The issue proposes, for example, hole-in-the-wall as a titled modifier of a pass through and a turn alone, like contra's "Hole-in-the-wall trade". It expects no new movement and no version bump. | The maintainer, 13 December: "all of which can be expressed with figures in the ECD taxonomy in alignment with how the contra dance taxonomy handles them". The readings are the issue's proposals. | [#2967](https://github.com/ibanner56/CallersCompendium/issues/2967) |
@@ -1906,6 +1911,11 @@ These need no change to the taxonomy:
   13 December: "Tracking exact changes of a hey is silly and we can capture
   it with what we have today, probably, in the rough length descriptor").
   This ADR reads the rough length descriptor as a hey's `fraction`.
+- **No trio selectors.** A group of three dancers ("the first man and the
+  two women") is chosen by picking those dancers from the selector list:
+  `who` holds a list of selectors (§5.2, §6.2). The maintainer, 13 December: "someone could just select the
+  dancers they need from the list and anything more than that is just lazy
+  data entry."
 - **"Meet"** ("forward a double and meet") is not a figure. Going forward
   already brings the dancers together, so it is redundant wording (the
   maintainer, 12 December).
@@ -1914,8 +1924,9 @@ These need no change to the taxonomy:
 
 **Status: open.** On 11 December 2026 the maintainer asked for four named
 English figures to be added, and on 13 December 2026 added two more
-questions (points 5 and 6). The maintainer doesn't know them well enough to
-define their parameters, so each is to be put to ECDDB's maintainers before
+questions (points 5 and 6). The maintainer doesn't know the first four well
+enough to define their parameters, and asked for pivot and the Morris hey to
+be added to the questions. Each is to be put to ECDDB's maintainers before
 it is designed (§11). The maintainer will decide when to ask.
 
 1. **Pothooks.** The maintainer: "Dilip has mentioned that Pot Hooks is
@@ -1984,9 +1995,9 @@ not change: it is frozen
   (§5.6). They are not movements.
 - **Heywood's "Back to back for four".** Its meaning is unknown (§9.1,
   point 9), so a line that uses it stays source text.
-- **Wheel around, side step and serpentine change**, for now (§9.3,
-  point 8). Some may gain definitions later. Loop and hole-in-the-wall
-  stay source text only until [#2967](https://github.com/ibanner56/CallersCompendium/issues/2967) is implemented (ruled
+- **Side step and serpentine change**, for now (§9.3, point 8). Some may
+  gain definitions later. Wheel around, loop and hole-in-the-wall stay
+  source text only until [#2964](https://github.com/ibanner56/CallersCompendium/issues/2964) and [#2967](https://github.com/ibanner56/CallersCompendium/issues/2967) are implemented (ruled
   13 December 2026), and "meet" is not a figure (§9.7).
 - **Mapping to positional calling** (Q2). `leftFile` and `rightFile` are
   stored, but how role terms map to positions waits for community input.
