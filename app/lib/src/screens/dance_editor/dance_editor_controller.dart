@@ -2179,16 +2179,18 @@ class DanceEditorController extends ChangeNotifier {
 
   /// What the latest change of Type from contra to English did to each
   /// count it converted ([_countTwinsInBars]), by draft id: the contra count,
-  /// the count it was given and whether the count was the caller's own
-  /// ([FigureDraft.beatsTouched]) before. A change of Type back to contra
-  /// gives each draft that still holds the count it was given its contra
-  /// count again ([_restoreContraCounts]); any change of Type clears it.
+  /// whether the count was the caller's own ([FigureDraft.beatsTouched])
+  /// before, and the draft as the change left it. A change of Type straight
+  /// back to contra gives each draft still exactly as it was left its contra
+  /// count again ([_restoreContraCounts]); any change of Type clears it, so
+  /// after a detour through another Type nothing is given back.
   ///
   /// Transient: never persisted, and not in a snapshot. Each undo step keeps
-  /// the record it was pushed with ([_typeChangeCountsAt]), so an undo or a
-  /// redo brings back the record that goes with the counts it restores; a
-  /// restored autosave draft has none, and its counts stay as they are when
-  /// it is made contra.
+  /// the record it was pushed with ([_typeChangeCountsAt]; a merge of people,
+  /// [replaceAuthors] and [restoreAuthors], carries it to the step's copy),
+  /// so an undo or a redo brings back the record that goes with the counts
+  /// it restores; a restored autosave draft has none, and its counts stay as
+  /// they are when it is made contra.
   Map<String, _TypeChangeCount> _typeChangeCounts = const {};
 
   /// The [_typeChangeCounts] each pushed undo step was taken with.
@@ -2251,11 +2253,10 @@ class DanceEditorController extends ChangeNotifier {
       beatsPerBar: beatsPerBar,
     );
     if (perBar == null || perBar == contraBeatsPerBar) return;
-    final record = <String, _TypeChangeCount>{};
+    final before = <FigureDraft, ({int contra, bool beatsTouched})>{};
     void convert(FigureDraft draft, int counted) {
-      record[draft.id] = (
+      before[draft] = (
         contra: draft.params['beats']! as int,
-        given: counted,
         beatsTouched: draft.beatsTouched,
       );
       draft.params['beats'] = counted;
@@ -2278,13 +2279,15 @@ class DanceEditorController extends ChangeNotifier {
             draft.syncContainerBeats();
           } else if (draft.params['beats'] case final int beats) {
             if (contraCountInBars(beats, perBar) case final counted?
-                when counted != beats && counted <= 64) {
+                when counted != beats && _beatsSpec.validate(counted)) {
               convert(draft, counted);
             }
           }
           continue;
         }
-        if (draft.compound != null) continue;
+        // A use of one of the caller's compound figures has no move or
+        // count of its own (its count is its expansion's), so it is passed
+        // over here.
         final move = draft.move;
         final beats = draft.params['beats'];
         if (move == null || beats is! int) continue;
@@ -2310,27 +2313,59 @@ class DanceEditorController extends ChangeNotifier {
     }
 
     visit(figureDrafts, sharesSpan: false);
-    _typeChangeCounts = Map.unmodifiable(record);
+    // Each converted draft as the whole change left it, a group with its
+    // converted figures and count, which a change back must find unchanged.
+    _typeChangeCounts = Map.unmodifiable({
+      for (final MapEntry(key: draft, value: was) in before.entries)
+        if (draft.toFigure() case final figure?)
+          draft.id: (
+            contra: was.contra,
+            beatsTouched: was.beatsTouched,
+            converted: figure,
+          ),
+    });
   }
 
-  /// Gives each draft that still holds the count the latest change of Type
-  /// from contra to English gave it ([_typeChangeCounts], [converted]) its
-  /// contra count again, and whether it was the caller's own, on a change of
-  /// Type back to contra ([setForm]), so contra, English and contra again
-  /// does not convert a count twice (2, 3 and 4½ beats in 3/4). A count
-  /// changed since, by the caller or by a Meter edit that kept its bars, is
-  /// left as it is. A group whose count follows its sides follows them again.
+  /// The bound of every figure's and group's count ([ParamKind.beats]), which
+  /// a group's own count converted by [_countTwinsInBars] must stay within:
+  /// a figure's is checked by its twin's validation.
+  static const _beatsSpec = ParamSpec(ParamKind.beats, defaultValue: null);
+
+  /// Gives each draft the latest change of Type from contra to English
+  /// converted ([_typeChangeCounts], [converted]), and that is still exactly
+  /// as that change left it, its contra count again, and whether it was the
+  /// caller's own, on a change of Type straight back to contra ([setForm]),
+  /// so contra, English, contra and English again does not convert a count
+  /// twice (a pass through 2, 4 and 8 beats in 4/4). A draft changed since in
+  /// any way (its count, by the caller or a Meter edit that kept its bars; a
+  /// param, such as a swing given a balance; its move, picked again; a
+  /// group's figures) is left as it is, as the contra count may no longer be
+  /// its own. A group whose count follows its sides follows them again.
   /// *Agent's call* (the coordinating session's, on review): the rejected
   /// alternative only skipped drafts already converted on the next change to
   /// English, which leaves English counts in a contra dance.
   void _restoreContraCounts(Map<String, _TypeChangeCount> converted) {
     if (converted.isEmpty) return;
-    void visit(List<FigureDraft> drafts) {
+    // Which drafts are unchanged, read before any is restored, since a
+    // group's figure holds its figures' counts.
+    final unchanged = <FigureDraft, _TypeChangeCount>{};
+    void find(List<FigureDraft> drafts) {
+      for (final draft in drafts) {
+        find(draft.containerChildren ?? const []);
+        final record = converted[draft.id];
+        if (record != null &&
+            draft.beatsTouched &&
+            draft.toFigure() == record.converted) {
+          unchanged[draft] = record;
+        }
+      }
+    }
+
+    void restore(List<FigureDraft> drafts) {
       for (final draft in drafts) {
         final children = draft.containerChildren;
-        if (children != null) visit(children);
-        final record = converted[draft.id];
-        if (record != null && draft.params['beats'] == record.given) {
+        if (children != null) restore(children);
+        if (unchanged[draft] case final record?) {
           draft.params['beats'] = record.contra;
           draft.beatsTouched = record.beatsTouched;
         }
@@ -2340,7 +2375,8 @@ class DanceEditorController extends ChangeNotifier {
       }
     }
 
-    visit(figureDrafts);
+    find(figureDrafts);
+    restore(figureDrafts);
   }
 
   /// Fits the formation to a change of form.
@@ -2631,6 +2667,9 @@ class DanceEditorController extends ChangeNotifier {
         interpreterIds: replaced(snapshot.interpreterIds),
       );
       history[mapped] = snapshot;
+      // The copy is the same undo step: it keeps the step's record of counts
+      // a change of Type converted.
+      _typeChangeCountsAt[mapped] = _typeChangeCountsAt[snapshot];
       return mapped;
     });
     final replacement = AuthorReplacement._(
@@ -2661,7 +2700,13 @@ class DanceEditorController extends ChangeNotifier {
   /// the merge left them, and so does each undo step [replaceAuthors]
   /// rewrote. An edit made since is newer, and stays.
   void restoreAuthors(AuthorReplacement replacement) {
-    _undoStack.mapAll((snapshot) => replacement._history[snapshot] ?? snapshot);
+    _undoStack.mapAll((snapshot) {
+      final original = replacement._history[snapshot];
+      if (original == null) return snapshot;
+      // The original carries its record still, unless it never had one.
+      _typeChangeCountsAt[original] ??= _typeChangeCountsAt[snapshot];
+      return original;
+    });
     bool restore(List<String> draft, (List<String>, List<String>) change) {
       final (before, after) = change;
       if (!listEquals(draft, after) || listEquals(draft, before)) return false;
@@ -3914,6 +3959,7 @@ List<String> mergedReferenceOrder(
 }
 
 /// One count a change of Type from contra to English converted
-/// ([DanceEditorController._typeChangeCounts]): the contra count, the count
-/// it was given, and whether the count was the caller's own before.
-typedef _TypeChangeCount = ({int contra, int given, bool beatsTouched});
+/// ([DanceEditorController._typeChangeCounts]): the contra count, whether
+/// the count was the caller's own before, and the draft as the change left
+/// it ([FigureDraft.toFigure]).
+typedef _TypeChangeCount = ({int contra, bool beatsTouched, Figure converted});
