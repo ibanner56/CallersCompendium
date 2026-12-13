@@ -519,8 +519,47 @@ one pull request per step, in this order. Each step updates this section.
    dialects, which rename no figures, a borrowed figure already reads in its
    home form's names and the dance's role terms. The rejected alternative
    blended dialects in this step, which touches every screen that picks a
-   dance's dialect.
-3. **The picker and the editor's warning** (§4.3, §4.5): not started.
+   dance's dialect. *The maintainer decided* (13 December 2026), for step
+   2b, that the home form's *active* dialect names a borrowed figure even
+   where a program or a Perform session picks the dance's dialect by name,
+   and that 2b lands after steps 3 to 5.
+3. **The picker and the editor's warning** (§4.3, §4.5): landed.
+   `MoveAutocomplete.borrowingFor`, set by the dance editor's figure rows
+   (a row, a compound's or user figure's row, and a container's side or step)
+   from `BorrowedFiguresScope`, appends the other borrowing form's figures
+   after every option of the dance's own: moves and aliases listed as
+   moves, not shadowed, never contra's stand still or a square call, whose
+   name is exactly what is typed or, when no figure of the dance's own
+   (shipped or the user's own) matches, that match it as the dance's own
+   do. They are named with `figureTaxonomy` and always labelled with their
+   form (`moveLabelWithForm(..., always: true)`); search, the By phrase
+   panel, the perform swap sheet and the advanced query keep the default.
+   An exact match moves to the front of its own group only, so a borrowed
+   figure is first only when nothing of the dance's own is offered.
+   *Implementer's call:* leaving the box takes another form's figure only
+   when Enter would, that is when nothing of the dance's own is offered, so
+   typing "cross" in a contra dance and leaving puts the row's text back
+   rather than borrowing ECD's cross over contra's cross trails. The
+   rejected alternative took the figure the text names exactly (AUTH-1),
+   so Enter and leaving the box chose differently. Nor does another form's
+   figure named exactly keep a shorthand of the user's own from being sent,
+   on Enter or on leaving the box. *Implementer's call:*
+   a borrowed figure named exactly is kept within the list's cap of eight
+   by taking the last slot. The rejected alternative let eight of the
+   dance's own crowd it out.
+   The warning (`other_form_figures`) counts, in contra and English
+   dances, the figures of another form that are not labelled borrowings
+   (`isLabelledBorrowing`): square calls, and shadowed figures, which
+   include those a twin maps fully. As before, it reports the form most
+   of them are from and how many are of that form. It names square calls
+   as such, and
+   otherwise says the dance's own form has a figure of its own for each;
+   square dances keep the count and wording they had.
+   *Implementer's call:* a figure a twin maps fully (case 2 of §4.5) is
+   still counted. §4.5 has it upgraded silently, but until step 5 lands it
+   stays in the dance, and the warning names it rather than hiding it. This
+   is removable when step 5 lands; the rejected alternative left case 2
+   uncounted, so such figures would sit unmentioned and unlabelled.
 4. **Reading text** (§4.4): landed. `readBorrowedFigures`
    (`borrowed_figure_reading.dart`) holds the rule once. When the dance's own
    grammar leaves a line unrecognized (a custom line anywhere in its
@@ -582,6 +621,12 @@ one pull request per step, in this order. Each step updates this section.
    borrowed line as read, and names no figure, so it shows no label; the
    rows it inserts carry it. The rejected alternative added the label to the
    preview, which would need it to name each line's figures.
+   *Known misreading, deferred:* three Caller's Box lines in contra dances
+   that call a square-style grand chain for one role ("Robins grand chain,
+   form ring of 8") now read as ECD's grand chain, a grand right and left
+   for all. *The maintainer decided* (13 December 2026) to add the square
+   figure to the square taxonomy so it can be borrowed from there (#2950),
+   and to defer this here for now.
 5. **The silent upgrade** (§4.6): not started. *The maintainer decided*
    (12 December 2026) that the pass over the collection is gated by a
    per-installation marker holding a fingerprint of the twin tables, and runs

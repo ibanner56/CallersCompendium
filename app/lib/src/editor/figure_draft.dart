@@ -451,6 +451,25 @@ class FigureDraft {
   List<FigureDraft>? get containerChildren =>
       meanwhileSides ?? modifierFigures ?? sequenceFigures;
 
+  /// Before this group is taken apart into [children] (all of them, or the
+  /// one side left), moves its destination onto the child that takes it: a
+  /// modifier's core (its first child), else the last child
+  /// ([moveContainerDestinationOnto], #2875). Nothing moves when that child
+  /// could not show it the same way.
+  void moveDestinationOntoChild(List<FigureDraft> children, Taxonomy taxonomy) {
+    if (children.isEmpty) return;
+    final target = isModifierGroup && children.length > 1
+        ? children.first
+        : children.last;
+    moveContainerDestinationOnto(
+      group: params,
+      target: target.params,
+      targetMove: target.move,
+      targetIsContainer: target.isContainerDraft,
+      taxonomy: taxonomy,
+    );
+  }
+
   /// Makes this draft a container of [kind] holding [children], or an ordinary
   /// draft when [kind] is null, clearing the other kinds' lists.
   void setContainer(String? kind, List<FigureDraft>? children) {

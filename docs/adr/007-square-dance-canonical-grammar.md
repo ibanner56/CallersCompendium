@@ -238,6 +238,11 @@ not.
   ADR is accepted. Until then a square dance uses contra's taxonomy.
   The dance editor offers only the dance form's own figures, and warns when
   a dance holds another form's figures.
+  *Note (13 December 2026): superseded for contra and English dances by
+  [ADR-010 §4.3](010-figures-borrowed-across-dance-forms.md#43-the-figure-picker),
+  whose picker also offers the other's figures, and §4.5, whose warning
+  counts only square calls and figures the dance's own form has a
+  counterpart for. Square dances are unchanged.*
 - The second is the glossary's dance-form selector (#2278). It is a
   segmented control over every form that has a taxonomy of its own, shown
   when there is more than one, and it opens on the new-dance form (ADR-006
@@ -308,7 +313,9 @@ not.
   phrase of the dance until the maintainer changed it on 23 November 2026).
   That warning judges a sequence's length, not whether the calls fill each
   phrase: there is no per-phrase fill check, for ECD either. The editor adds `other_form_figures`
-  for a dance that holds another form's figures, and, for ECD only,
+  for a dance that holds another form's figures (in contra and English
+  dances, since ADR-010 §4.5, only square calls and figures the dance's own
+  form has a counterpart for), and, for ECD only,
   `sequence_span_mismatch`.
 
 ## 4. Evidence and sources
@@ -489,6 +496,13 @@ As for ECD, the figure picker offers only the form's own (`sq_`) calls, and
 the square parser (§8.4) reads only square calls, so contra's layer under
 the square taxonomy serves only to show legacy moves. Nothing else in
 resolution changes.
+
+*Note (13 December 2026): "as for ECD" no longer holds for the picker. An
+English dance's picker also offers contra's figures that English has nothing
+standing for, and a contra dance's English ones
+([ADR-010 §4.3](010-figures-borrowed-across-dance-forms.md#43-the-figure-picker)).
+A square dance's picker still offers only `sq_` calls, and no square call
+is offered in a contra or English dance (ADR-010 §4.8).*
 
 ### 5.2 Traditional squares first; club calls as borrowed vocabulary
 
@@ -1422,6 +1436,13 @@ reads this ruling as covering every form, and departs
 from it for contra and English dances: they may read each other's
 figures where the dance's own form has nothing standing for them
 (ADR-010 §3 and §4.4).*
+
+*Note (13 December 2026): the figure picker part of that departure has
+landed
+([ADR-010 §4.3](010-figures-borrowed-across-dance-forms.md#43-the-figure-picker),
+step 3 of its §9): a contra or English dance's picker offers the other's
+figures. Reading text (ADR-010 §4.4) has not, so this section still
+describes free-text entry and the re-read of unrecognized lines.*
 
 ### 12.4 Forward only and the promenade's direction
 

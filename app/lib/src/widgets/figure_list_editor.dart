@@ -2959,6 +2959,8 @@ class _FigureDraftCardState extends State<_FigureDraftCard> {
                   context,
                   widget.taxonomy,
                 ),
+                // Other forms' figures follow the dance's own (ADR-010 §4.3).
+                borrowingFor: BorrowedFiguresScope.maybeOf(context)?.danceForm,
                 dialect: widget.dialect,
                 initialText: moveText,
                 autofocus: move == null || move == _standStillMove,
@@ -3082,6 +3084,8 @@ class _FigureDraftCardState extends State<_FigureDraftCard> {
                   context,
                   widget.taxonomy,
                 ),
+                // Other forms' figures follow the dance's own (ADR-010 §4.3).
+                borrowingFor: BorrowedFiguresScope.maybeOf(context)?.danceForm,
                 dialect: widget.dialect,
                 initialText: name,
                 // A placeholder is never a container's child, so the
@@ -3197,6 +3201,8 @@ class _FigureDraftCardState extends State<_FigureDraftCard> {
                   context,
                   widget.taxonomy,
                 ),
+                // Other forms' figures follow the dance's own (ADR-010 §4.3).
+                borrowingFor: BorrowedFiguresScope.maybeOf(context)?.danceForm,
                 dialect: widget.dialect,
                 initialText: name,
                 includeModifier: widget.allowModifierSelection,
@@ -3401,6 +3407,46 @@ class _FigureDraftCardState extends State<_FigureDraftCard> {
 
   // --- Structural container editor (#590/#593/#1198) ------------------------
 
+  /// The group's own destination: where the whole group ends, apart from
+  /// where each child ends inside it (ECD taxonomy v2, #2875;
+  /// `container_destination.dart`). Its value, then the dancers of a
+  /// `placeOf` or the words of a `custom` one, as a movement's destination
+  /// offers them; [applyContainerDestinationChange] keeps those two only
+  /// beside the value that reads them, and stores no unstated destination.
+  Widget _buildContainerDestination(String keyPrefix) {
+    final draft = widget.draft;
+    final destination = draft.params[containerDestinationParam];
+    return Wrap(
+      spacing: 12,
+      runSpacing: 8,
+      crossAxisAlignment: WrapCrossAlignment.center,
+      children: [
+        for (final key in [
+          containerDestinationParam,
+          if (destination == 'placeOf') ecdDestinationOfParam,
+          if (destination == 'custom') ecdDestinationTextParam,
+        ])
+          FigureParamEditor(
+            keyPrefix: '$keyPrefix-container',
+            paramKey: key,
+            spec: containerDestinationSpecs[key]!,
+            dialect: widget.dialect,
+            mixer: widget.mixer,
+            value:
+                draft.params[key] ??
+                containerDestinationSpecs[key]!.defaultValue,
+            // A value no choice offers (from a newer build or a hand-edited
+            // file) shows as nothing chosen and is kept until changed.
+            correctsValue: false,
+            onChanged: (v) {
+              applyContainerDestinationChange(draft.params, key: key, value: v);
+              widget.onChanged();
+            },
+          ),
+      ],
+    );
+  }
+
   /// Expanded editor for a structural container draft. A meanwhile or
   /// modifier shows one shared Beats field (the container's single count —
   /// never per-child); a sequence instead shows its total, the sum of its
@@ -3528,6 +3574,21 @@ class _FigureDraftCardState extends State<_FigureDraftCard> {
                   },
                 ),
                 const SizedBox(height: 8),
+                // Where the whole group ends (ECD taxonomy v2, #2875): only
+                // in an English dance, the maintainer's ruling of 13
+                // December 2026. Offered at every level, as the title is.
+                // A group that already stores one shows it in any dance, so
+                // a dance changed from English can still clear the
+                // destination its lines show (the implementer's call;
+                // clearing it on the change of form was rejected as a
+                // silent loss).
+                if (widget.taxonomy.form == DanceForm.ecd ||
+                    widget.draft.params.containsKey(
+                      containerDestinationParam,
+                    )) ...[
+                  _buildContainerDestination(keyPrefix),
+                  const SizedBox(height: 8),
+                ],
                 if (isSequence && SequenceSpanScope.maybeOf(context) != null)
                   _buildSequenceSpan(context, keyPrefix, beatLimit)
                 else if (isSequence) ...[
@@ -3832,6 +3893,9 @@ class _FigureDraftCardState extends State<_FigureDraftCard> {
         onCollapse(draft, remaining);
         return;
       }
+      // Where the group ended goes with the side left (#2875), before the
+      // group's params give way to the side's.
+      draft.moveDestinationOntoChild([remaining], widget.taxonomy);
       draft
         ..move = remaining.move
         ..note = remaining.note
@@ -3897,6 +3961,8 @@ class _FigureDraftCardState extends State<_FigureDraftCard> {
       return;
     }
     final children = List<FigureDraft>.of(nested.containerChildren!);
+    // Where the group ended goes with the step that ends it (#2875).
+    nested.moveDestinationOntoChild(children, widget.taxonomy);
     sides
       ..removeAt(index)
       ..insertAll(index, children);
@@ -3917,6 +3983,8 @@ class _FigureDraftCardState extends State<_FigureDraftCard> {
     if (!remainingSide.canNestInContainer(widget.draft.containerKind!)) {
       return;
     }
+    // Where the group ended goes with the side left (#2875).
+    groupDraft.moveDestinationOntoChild([remainingSide], widget.taxonomy);
     sides[index] = remainingSide;
     _onSideChanged();
   }
@@ -4744,6 +4812,8 @@ class _MeanwhileSideEditorState extends State<_MeanwhileSideEditor> {
                 context,
                 widget.taxonomy,
               ),
+              // As for a row: a side or step may borrow (ADR-010 §4.3).
+              borrowingFor: BorrowedFiguresScope.maybeOf(context)?.danceForm,
               dialect: widget.dialect,
               initialText: moveText,
               autofocus: false,

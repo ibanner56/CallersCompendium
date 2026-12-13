@@ -18,8 +18,9 @@ import 'support/test_repositories.dart';
 
 /// ADR-010 §4.2 and §4.5: a figure borrowed from another form, in a contra
 /// dance, is shown and edited with its home form's definition, and the row of
-/// one contra has no counterpart for says its form. The picker still offers
-/// only contra's figures (offering English ones is a later step).
+/// one contra has no counterpart for says its form. The picker offers an
+/// English figure only when nothing of contra's matches, or by its exact name
+/// (ADR-010 §4.3).
 void main() {
   final created = DateTime.utc(2026, 12, 12, 9);
 
@@ -134,7 +135,8 @@ void main() {
     expect(find.byType(FigureParamEditor), findsWidgets);
   });
 
-  testWidgets('the picker still offers only the contra figures', (
+  testWidgets('the picker offers an English figure after contra\'s, only '
+      'when contra has nothing that matches or it is named exactly', (
     tester,
   ) async {
     await pump(tester);
@@ -144,19 +146,25 @@ void main() {
       of: find.byKey(const ValueKey('figure-2-move')),
       matching: find.byType(TextField),
     );
+    const prefix = 'figure-2-move-option-';
+    List<String> offered() => [
+      for (final tile in tester.widgetList<ListTile>(find.byType(ListTile)))
+        if (tile.key case ValueKey<String>(
+          :final value,
+        ) when value.startsWith(prefix))
+          value.substring(prefix.length),
+    ];
     await tester.enterText(field, 'sid');
     await tester.pumpAndSettle();
-    expect(
-      find.byKey(const ValueKey('figure-2-move-option-ecd_siding')),
-      findsNothing,
-    );
-    // A positive control: the same field offers a contra figure it matches.
-    await tester.enterText(field, 'swi');
+    // Control: contra has figures that "sid" matches, so English's siding,
+    // not named exactly, is held back. Should contra's taxonomy ever match
+    // nothing, this fails here rather than passing for the wrong reason.
+    expect(offered().where((id) => !id.startsWith('ecd_')), isNotEmpty);
+    expect(offered(), isNot(contains('ecd_siding')));
+
+    await tester.enterText(field, 'siding');
     await tester.pumpAndSettle();
-    expect(
-      find.byKey(const ValueKey('figure-2-move-option-swing')),
-      findsOneWidget,
-    );
+    expect(offered(), contains('ecd_siding'));
   });
 
   testWidgets('a line typed in a contra dance is read with contra figures', (

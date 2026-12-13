@@ -2415,8 +2415,9 @@ To be defined later with worked examples.
     Boys from Brooklyn; see `docs/fundamentals.md` §8.5.12). The Caller's Box bridge reads a note
     clause "form two-faced line" on the weave as `ender: allemande`.
   - `beats` — int, default 6 (baseline good=[6]).
-  - `places` (taxonomy v41, #2705) — int 1–5, default 1. Only `1` compiles: a longer weave
-    is refused as **deferred** (`dance_json.dart`) rather than compiled as one pass.
+  - `places` (taxonomy v41, #2705) — int 1–5, default 1, or half a place, `0.5` (#2919, a
+    "veer": one slide and no zag). Only `1` compiles: a longer weave or a veer is refused as
+    **deferred** (`dance_json.dart`) rather than compiled as one pass.
   - `destination` (taxonomy v41) — dancer set, default `unspecified`. Who the weave ends up
     facing. **No end-position effect** here; the Caller's Box bridge reads a one-place weave to
     `nextNeighbors` as the progression, as it reads a note clause "to N2"

@@ -5400,9 +5400,27 @@ void main() {
       'figures of another form are warned about after the form changes',
       () async {
         final repos = openTestRepositories();
+        // In a contra dance, English figures contra has a figure of its own
+        // for are counted (ADR-010 §4.5, case 3); one it has none for is a
+        // labelled borrowing, and is not (case 4).
+        for (final shadowed in ['ecd_circle', 'ecd_mad_robin']) {
+          expect(
+            shippedCounterparts.isShadowed(shadowed, DanceForm.contra),
+            isTrue,
+            reason: shadowed,
+          );
+        }
+        expect(
+          shippedCounterparts.isLabelledBorrowing(
+            'ecd_siding',
+            DanceForm.contra,
+          ),
+          isTrue,
+        );
         final controller = await openEcd(repos, [
-          Figure(move: 'ecd_honor', params: const {'beats': 4}),
-          Figure(move: 'ecd_lead', params: const {'beats': 4}),
+          Figure(move: 'ecd_circle', params: const {'beats': 8}),
+          Figure(move: 'ecd_mad_robin', params: const {'beats': 8}),
+          Figure(move: 'ecd_siding', params: const {'beats': 8}),
           Figure(move: 'custom', params: const {'text': 'x', 'beats': 4}),
         ]);
         addTearDown(controller.dispose);
@@ -5475,6 +5493,89 @@ void main() {
       },
     );
 
+    group('in an English dance (ADR-010 §4.5)', () {
+      int? counted(DanceEditorController controller) =>
+          controller.warnings
+                  .where((w) => w.code == 'other_form_figures')
+                  .singleOrNull
+                  ?.data['count']
+              as int?;
+
+      test('a borrowed figure English has no counterpart for is not '
+          'counted (case 4)', () async {
+        expect(
+          shippedCounterparts.isLabelledBorrowing(
+            'give_and_take',
+            DanceForm.ecd,
+          ),
+          isTrue,
+        );
+        final controller = await openEcd(openTestRepositories(), [
+          Figure(move: 'give_and_take', params: const {'beats': 8}),
+        ]);
+        addTearDown(controller.dispose);
+        expect(counted(controller), isNull);
+      });
+
+      test(
+        'a shadowed figure no twin maps is counted (case 3), and so, '
+        'until the silent upgrade lands, is one a twin maps (case 2)',
+        () async {
+          final madRobin = Figure(
+            move: 'mad_robin',
+            params: const {'beats': 8},
+          );
+          final circle = Figure(
+            move: 'circle',
+            params: const {'direction': 'left', 'beats': 8},
+          );
+          // Positive controls: the mad robin is shadowed (ECD's own) with no
+          // twin; the circle has ECD's circle as a twin that maps it fully.
+          expect(
+            shippedCounterparts.isShadowed('mad_robin', DanceForm.ecd),
+            isTrue,
+          );
+          expect(shippedCounterparts.fullTwin(madRobin, DanceForm.ecd), isNull);
+          expect(
+            shippedCounterparts.fullTwin(circle, DanceForm.ecd)?.move,
+            'ecd_circle',
+          );
+
+          final controller = await openEcd(openTestRepositories(), [
+            madRobin,
+            Figure(move: 'give_and_take', params: const {'beats': 8}),
+          ]);
+          addTearDown(controller.dispose);
+          expect(counted(controller), 1);
+
+          final withTwin = await openEcd(openTestRepositories(), [circle]);
+          addTearDown(withTwin.dispose);
+          expect(counted(withTwin), 1);
+        },
+      );
+
+      test('square calls are counted, and named when most frequent '
+          '(case 1)', () async {
+        final controller = await openEcd(openTestRepositories(), [
+          Figure(move: 'sq_swing', params: const {'beats': 8}),
+          Figure(move: 'sq_swing', params: const {'beats': 8}),
+          Figure(move: 'mad_robin', params: const {'beats': 8}),
+        ]);
+        addTearDown(controller.dispose);
+        expect(
+          controller.warnings
+              .singleWhere((w) => w.code == 'other_form_figures')
+              .data,
+          {
+            'count': 2,
+            'figureForm': 'square',
+            'danceForm': 'ecd',
+            'pickerForm': 'ecd',
+          },
+        );
+      });
+    });
+
     test(
       'a square dance warns of a figure across a phrase (ADR-007 §5.3)',
       () async {
@@ -5509,6 +5610,132 @@ void main() {
       expect(controller.figureDrafts, hasLength(2));
       expect(controller.figureDrafts[1].untimed, isFalse);
       expect(figuresOf(controller.buildDance())[1].beats, 4);
+    });
+    group("ungrouping keeps where an English group ended (#2875)", () {
+      final cast = Figure(
+        move: 'ecd_cast',
+        params: const {
+          'who': ['ones'],
+          'direction': 'down',
+          'beats': 4,
+        },
+      );
+      final lead = Figure(
+        move: 'ecd_lead',
+        params: const {
+          'who': ['twos'],
+          'where': 'up',
+          'beats': 4,
+        },
+      );
+      Figure meanwhile(List<Figure> sides, Map<String, Object?> extra) =>
+          Figure.meanwhile(figures: sides, beats: 4, extraParams: extra);
+
+      test('a meanwhile gives its destination to its last step', () async {
+        final controller = await openEcd(openTestRepositories(), [
+          meanwhile(
+            [cast, lead],
+            const {
+              'destination': 'custom',
+              ecdDestinationTextParam: 'the middle',
+            },
+          ),
+        ]);
+        addTearDown(controller.dispose);
+
+        controller.ungroupContainer(controller.figureDrafts.single);
+        final [first, last] = figuresOf(controller.buildDance());
+        expect(first.params.containsKey('destination'), isFalse);
+        expect(last.params['destination'], 'custom');
+        expect(last.params[ecdDestinationTextParam], 'the middle');
+
+        controller.undo();
+        final group = figuresOf(controller.buildDance()).single;
+        expect(containerDestinationOf(group), 'custom');
+        expect(
+          group.subFigures.last.params.containsKey('destination'),
+          isFalse,
+        );
+      });
+
+      test("a modifier gives it to its core", () async {
+        final controller = await openEcd(openTestRepositories(), [
+          Figure.modifier(
+            figures: [
+              cast,
+              Figure(move: 'ecd_bend_line', params: const {}),
+            ],
+            beats: 4,
+            extraParams: const {'destination': 'lineOfFour'},
+          ),
+        ]);
+        addTearDown(controller.dispose);
+
+        controller.ungroupContainer(controller.figureDrafts.single);
+        final [core, bend] = figuresOf(controller.buildDance());
+        expect(core.params['destination'], 'lineOfFour');
+        expect(bend.params.containsKey('destination'), isFalse);
+      });
+
+      test(
+        'a step with its own destination, or none to take, keeps its own',
+        () async {
+          final controller = await openEcd(openTestRepositories(), [
+            meanwhile(
+              [
+                cast,
+                Figure(
+                  move: 'ecd_lead',
+                  params: const {
+                    'who': ['twos'],
+                    'where': 'up',
+                    'destination': 'place',
+                    'beats': 4,
+                  },
+                ),
+              ],
+              const {'destination': 'allImproper'},
+            ),
+            meanwhile(
+              [
+                cast,
+                Figure(
+                  move: 'ecd_set',
+                  params: const {
+                    'who': ['twos'],
+                    'beats': 4,
+                  },
+                ),
+              ],
+              const {'destination': 'allImproper'},
+            ),
+          ]);
+          addTearDown(controller.dispose);
+
+          controller.ungroupContainer(controller.figureDrafts.last);
+          controller.ungroupContainer(controller.figureDrafts.first);
+          final figures = figuresOf(controller.buildDance());
+          expect(figures[1].params['destination'], 'place');
+          expect(figures[3].params.containsKey('destination'), isFalse);
+        },
+      );
+
+      test('a collapsed meanwhile gives it to the side left', () async {
+        final controller = await openEcd(openTestRepositories(), [
+          meanwhile([cast, lead], const {'destination': 'allImproper'}),
+        ]);
+        addTearDown(controller.dispose);
+
+        final group = controller.figureDrafts.single;
+        controller.collapseMeanwhileGroup(
+          group,
+          group.containerChildren!.first,
+        );
+        expect(
+          figuresOf(controller.buildDance()).single.params['destination'],
+          'allImproper',
+        );
+      });
     });
   });
 }

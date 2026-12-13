@@ -1,0 +1,14 @@
+{
+  "id": "2864-ecd-head-couples",
+  "user_visible": true,
+  "app": {
+    "added": [
+      "In an English dance, a figure can name the head couples, and the head or side dancers by role (\"head larks cross\", in your own role words). Typed and imported lines such as \"Heads forward and back\" and \"Head men cross\" are read as figures instead of kept as text, and moving a contra dance to English terms now keeps a forward and back by the head couples. An older version of the app shows these figures in the same words."
+    ]
+  },
+  "core": {
+    "added": [
+      "ECD taxonomy v2: `ecdSelectors` gains `headCouples`, `headRole1s`, `headRole2s`, `sideRole1s` and `sideRole2s`; the ECD line reader reads `heads`, `head couples`, and `head`/`side` before `role1s`/`role2s`."
+    ]
+  }
+}

@@ -314,6 +314,16 @@ void main() {
       )!;
       expect(read.move, 'ecd_forward_and_back');
       expect(read.params['who'], ['sideCouples']);
+      // The head couples too, since ECD taxonomy v2 (#2864) reads them.
+      final heads = ecdReadingOfContraWording(
+        _f('forward_and_back', {
+          'formation': 'headCouples',
+          'goBack': true,
+          'beats': 8,
+        }),
+      )!;
+      expect(heads.move, 'ecd_forward_and_back');
+      expect(heads.params['who'], ['headCouples']);
       // A figure 8's `where: none` states no direction, so there is nothing
       // to keep. One that also stores a `lead` (the contra editor seeds one)
       // stays contra: its words hide it, and a figure 8 has no twin to say
