@@ -2,6 +2,7 @@ import 'dart:io';
 
 import 'package:compendium_core/src/privacy/data_classification.dart';
 import 'package:compendium_core/src/privacy/field_registry.dart';
+import 'package:compendium_core/src/privacy/settings_registry.dart';
 import 'package:compendium_core/src/sync/sync_record_kind.dart';
 import 'package:compendium_core/src/sync/wire_mapping.dart';
 
@@ -80,7 +81,120 @@ String renderSyncAllowList() {
     }
   }
   buffer.writeln('};');
+  _writeSettingsAdmission(buffer);
   return buffer.toString();
+}
+
+/// Which settings keys the server admits a value for, from the given exact
+/// and prefix classifications (the real registries by default), so that a
+/// change to it shows in the generated file's diff.
+///
+/// Admission itself calls [classifySettingsKey]: exact key first, then the
+/// longest matching prefix, and only an [EgressClass.shareable] result admits
+/// a value. Four sets determine that answer for every key, given that
+/// resolution rule: the shareable exact keys, the shareable prefixes, and,
+/// kept apart because an exact key and a prefix of the same spelling mean
+/// different things, the non-shareable exact keys and the non-shareable
+/// prefixes that a shareable prefix matches, each of which narrows it. A
+/// non-shareable entry no shareable prefix matches changes nothing and is
+/// left out. A change to the resolution rule itself does not show here.
+({
+  List<String> keys,
+  List<String> prefixes,
+  List<String> narrowingKeys,
+  List<String> narrowingPrefixes,
+})
+settingsAdmission({
+  Map<String, DataClassification>? exact,
+  Map<String, DataClassification>? prefixes,
+}) {
+  exact ??= settingsClassifications;
+  prefixes ??= settingsPrefixClassifications;
+  bool shareable(DataClassification c) => c.egress == EgressClass.shareable;
+  final shareablePrefixes = [
+    for (final entry in prefixes.entries)
+      if (shareable(entry.value)) entry.key,
+  ]..sort();
+  // A non-shareable prefix can never equal a shareable one (they are keys of
+  // the same map), so startsWith alone finds the longer prefixes it narrows.
+  bool matched(String key) => shareablePrefixes.any(key.startsWith);
+  List<String> narrowing(Map<String, DataClassification> entries) => [
+    for (final entry in entries.entries)
+      if (!shareable(entry.value) && matched(entry.key)) entry.key,
+  ]..sort();
+  return (
+    keys: [
+      for (final entry in exact.entries)
+        if (shareable(entry.value)) entry.key,
+    ]..sort(),
+    prefixes: shareablePrefixes,
+    narrowingKeys: narrowing(exact),
+    narrowingPrefixes: narrowing(prefixes),
+  );
+}
+
+void _writeSettingsAdmission(StringBuffer buffer) {
+  final admission = settingsAdmission();
+  void writeSet(String doc, String name, List<String> values) {
+    buffer
+      ..writeln()
+      ..writeln(doc);
+    if (values.isEmpty) {
+      buffer.writeln('const Set<String> $name = {};');
+      return;
+    }
+    buffer
+      ..writeln('const Set<String> $name = {')
+      ..writeln(values.map((value) => '  ${_literal(value)},').join('\n'))
+      ..writeln('};');
+  }
+
+  buffer
+    ..writeln()
+    ..writeln(
+      '// The four sets below record which settings keys the server admits a',
+    )
+    ..writeln(
+      '// value for, so that release prep sees a change to it in this file\'s',
+    )
+    ..writeln('// diff. Nothing reads them at runtime: admission calls')
+    ..writeln(
+      '// classifySettingsKey in privacy/settings_registry.dart directly.',
+    );
+  writeSet(
+    '/// Exact settings keys classified shareable.',
+    'generatedShareableSettingsKeys',
+    admission.keys,
+  );
+  writeSet(
+    '/// Settings key prefixes classified shareable.',
+    'generatedShareableSettingsPrefixes',
+    admission.prefixes,
+  );
+  writeSet(
+    '/// Non-shareable exact keys that a shareable prefix matches.',
+    'generatedNarrowingSettingsKeys',
+    admission.narrowingKeys,
+  );
+  writeSet(
+    '/// Non-shareable prefixes that a shareable prefix matches.',
+    'generatedNarrowingSettingsPrefixes',
+    admission.narrowingPrefixes,
+  );
+}
+
+/// A single-quoted Dart literal for [value]. A settings key with a control
+/// character is refused rather than escaped: none exists, and one would
+/// more likely be a mistake.
+String _literal(String value) {
+  if (value.codeUnits.any((unit) => unit < 0x20 || unit == 0x7f)) {
+    throw StateError('Settings key has a control character: $value');
+  }
+  final escaped = value
+      .replaceAll(r'\', r'\\')
+      .replaceAll("'", r"\'")
+      .replaceAll(r'$', r'\$');
+  return "'$escaped'";
 }
 
 bool _isShareable(String source) {
