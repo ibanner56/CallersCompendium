@@ -4615,6 +4615,7 @@ List<Figure>? _readTcbBorrowedFigures(
   required DanceForm? danceForm,
 }) => readBorrowedFigures(
   danceForm,
+  line: text,
   (lender) => lender.form == DanceForm.ecd
       ? readEcdLineFigures(text, beats: beats)
       : withBeatImpliedBalance(

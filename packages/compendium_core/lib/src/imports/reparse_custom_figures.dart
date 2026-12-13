@@ -400,7 +400,7 @@ Figure? _tryUpgrade(
   );
   final own = readWith(taxonomy);
   if (own != null) return own;
-  return readBorrowedFigures(borrowFor, (lender) {
+  return readBorrowedFigures(borrowFor, line: line.text, (lender) {
     final read = readWith(lender);
     return read == null ? null : [read];
   })?.single;
