@@ -316,6 +316,54 @@ void main() {
       expect(moves(figures), ['box_circulate']);
       expect(figures.single.params['beats'], 12);
     });
+
+    test("a contra row's borrowed line in the caller's dialect reads back, "
+        "as the app's own export writes it", () async {
+      // Positive control: in Leads/Follows words, neither grammar reads the
+      // line as written; ECD's reads it in canonical words, unshadowed.
+      const line = 'follows cross right shoulder';
+      final canonical = canonicalizeText(line, Dialect.leadsFollows);
+      expect(moves(readEcdLineFigures(line, beats: 4)), ['custom']);
+      expect(moves(readEcdLineFigures(canonical, beats: 4)), ['ecd_cross']);
+      expect(moves(typed(canonical, contra)), ['custom']);
+      expect(counterparts.isShadowed('ecd_cross', DanceForm.contra), isFalse);
+
+      Future<List<String>> imported({required bool withDialect}) async {
+        final db = openTestDatabase();
+        addTearDown(db.close);
+        final pipeline = ImportPipeline(
+          DanceRepository(db, contraTaxonomy),
+          ChoreographerRepository(db),
+        );
+        final batch = await pipeline.plan(
+          CsvAdapter(),
+          ImportRequest(
+            payload: 'Title,Form,Figures\r\nA,contra,"A1  $line"\r\n',
+            options: {
+              CsvAdapter.mappingOption: CsvImportMapping(
+                separator: ',',
+                hasHeader: true,
+                columns: const [
+                  CsvColumnMapping(CsvColumnTarget.title),
+                  CsvColumnMapping(CsvColumnTarget.form),
+                  CsvColumnMapping(CsvColumnTarget.figures),
+                ],
+                vocabulary: withDialect
+                    ? CsvValueVocabulary(
+                        dialects: DialectsByForm.all(Dialect.leadsFollows),
+                      )
+                    : const CsvValueVocabulary(),
+              ),
+            },
+          ),
+        );
+        final dance = batch.records.single.draft.dance;
+        return moves((dance.figuresSource as DecodedFigures).figures);
+      }
+
+      expect(await imported(withDialect: false), ['custom']);
+      expect(await imported(withDialect: true), ['ecd_cross']);
+    });
   });
   // Real lines, from the frozen import corpus
   // (`test/imports/fixtures/figure_text_corpus.txt`).
