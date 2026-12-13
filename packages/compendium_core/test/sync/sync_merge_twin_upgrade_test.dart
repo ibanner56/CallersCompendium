@@ -41,6 +41,7 @@ void main() {
     String title = 'Hey Day',
     String? peerId,
     List<Object?>? rawFigures,
+    String? meter,
   }) => SyncMergeCandidate(
     blob: SyncRecordBlob(
       kind: SyncRecordKind.dance,
@@ -55,6 +56,7 @@ void main() {
         'formation': {'shape': 'duple_minor'},
         'progression': 'single',
         'phraseStructure': '',
+        'meter': ?meter,
         'figures': rawFigures ?? [for (final f in figures) figureToJson(f)],
         'hook': '',
         'callingNotes': '',
@@ -126,6 +128,44 @@ void main() {
     expect(kept[0], isNotNull);
     expect(kept[0], kept[1]);
     expect([left.wireHash, right.wireHash], contains(kept[0]));
+  });
+
+  // A pass through that states no count keeps its one bar in a 3/4 dance
+  // (the maintainer's decision, 13 December 2026): 3 beats.
+  test('in a 3/4 dance a borrowed figure against the twin a save upgrades '
+      'it to, its count in bars of the meter, is settled', () {
+    final passThrough = Figure(move: 'pass_through', params: const {});
+    final saved = upgradeBorrowedTwins(
+      Dance(
+        id: 'd1',
+        title: 'Hey Day',
+        form: DanceForm.ecd,
+        meter: '3/4',
+        figures: [passThrough],
+        createdAt: stamp,
+        updatedAt: stamp,
+      ),
+    ).dance;
+    final twinFigure = switch (saved.figuresSource) {
+      DecodedFigures(:final figures) => figures.single,
+      UnreadableFigures() => fail('unreadable'),
+    };
+    // Control: the save path counts it in the meter's bars.
+    expect(twinFigure.move, 'ecd_pass_through');
+    expect(twinFigure.params['beats'], 3);
+    final borrowed = dance([passThrough], meter: '3/4');
+    final upgraded = dance([twinFigure], meter: '3/4');
+    expect(keptFromBothSides(borrowed, upgraded), [
+      upgraded.wireHash,
+      upgraded.wireHash,
+    ]);
+    // The twin counted as contra counts it (2 beats, two-thirds of a bar) is
+    // not what a save of the borrowed copy stores: that still asks.
+    final contraCount = dance([
+      twinFigure.copyWith(params: {...twinFigure.params, 'beats': 2}),
+    ], meter: '3/4');
+    expect(decide(borrowed, contraCount).action, SyncMergeAction.review);
+    expect(decide(contraCount, borrowed).action, SyncMergeAction.review);
   });
 
   test('a legacy move ID against the ID a save stores is settled', () {

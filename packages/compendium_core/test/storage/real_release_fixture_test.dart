@@ -472,7 +472,7 @@ Future<void> _v41MigratesAndKeepsItsData(Directory dir, File source) async {
   expect(ecd.callingNotes, 'Waltz time, 3/4.');
   expect(ecd.composedOn, PartialDate(1695));
   expect(figuresOf(ecd).map(_moveAndParams), [
-    'ecd_pass_through {"where":"along","beats":2}',
+    'ecd_pass_through {"where":"along","beats":3}',
     'ecd_forward_and_back {"beats":8,"goBack":true,"distance":"double"}',
   ]);
   expect(ecd.updatedAt.isAfter(ecd.createdAt), isTrue);

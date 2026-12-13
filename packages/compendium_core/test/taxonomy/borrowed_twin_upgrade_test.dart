@@ -146,6 +146,142 @@ void main() {
     expect(identical(twice.dance, once.dance), isTrue);
   });
 
+  // The maintainer's decision, 13 December 2026: "Counterparts traveling into
+  // ECD should respect the meter of the dance in which they're used." A
+  // contra figure that states no count keeps its usual count's length in
+  // bars (two beats each), counted in the English dance's beats per bar.
+  group(
+    "a count left unstated keeps its bars in the English dance's meter",
+    () {
+      final passThrough = Figure(move: 'pass_through', params: const {});
+      final bareCircle = Figure(move: 'circle', params: const {'places': 4});
+
+      Dance english(
+        List<Figure> figures, {
+        String meter = '',
+        String phraseStructure = '',
+        int? beatsPerBar,
+      }) => Dance(
+        id: 'd1',
+        title: 'Test',
+        form: DanceForm.ecd,
+        meter: meter,
+        phraseStructure: phraseStructure,
+        beatsPerBar: beatsPerBar,
+        figures: figures,
+        createdAt: DateTime.utc(2026),
+        updatedAt: DateTime.utc(2026),
+      );
+
+      Object? upgradedBeats(Dance d, {int at = 0}) {
+        final figure = figuresOf(upgradeBorrowedTwins(d).dance)[at];
+        return figure.params.containsKey('beats')
+            ? figure.params['beats']
+            : 'unstated';
+      }
+
+      test('controls: the usual counts and twins these rely on', () {
+        final contra = shippedTaxonomies.forForm(DanceForm.contra);
+        final ecd = shippedTaxonomies.forForm(DanceForm.ecd);
+        expect(contra.effectiveParams(passThrough)['beats'], 2);
+        expect(contra.effectiveParams(bareCircle)['beats'], 8);
+        expect(
+          ecd.effectiveParams(Figure(move: 'ecd_pass_through'))['beats'],
+          4,
+        );
+        expect(ecd.effectiveParams(Figure(move: 'ecd_circle'))['beats'], 8);
+        expect(
+          counterparts.fullTwin(passThrough, DanceForm.ecd)?.move,
+          'ecd_pass_through',
+        );
+        expect(
+          counterparts.fullTwin(bareCircle, DanceForm.ecd)?.move,
+          'ecd_circle',
+        );
+        expect(contraBeatsPerBar, 2);
+      });
+
+      test('in 3/4 a pass through, one bar, is 3 beats; a circle, four bars, '
+          '12', () {
+        final d = english([passThrough, bareCircle], meter: '3/4');
+        expect(upgradedBeats(d), 3);
+        expect(upgradedBeats(d, at: 1), 12);
+        expect(
+          figuresOf(upgradeBorrowedTwins(d).dance)[0].move,
+          'ecd_pass_through',
+        );
+      });
+
+      test('in 2/2 or 6/8, two beats a bar, the counts are as in contra; one '
+          "the twin's usual count holds is not stored", () {
+        for (final meter in ['2/2', '6/8']) {
+          final d = english([passThrough, bareCircle], meter: meter);
+          expect(upgradedBeats(d), 2, reason: meter);
+          expect(upgradedBeats(d, at: 1), 'unstated', reason: meter);
+        }
+      });
+
+      test('a stated beats per bar outranks the meter, as the bars are '
+          'counted', () {
+        final d = english([passThrough], meter: '4/4', beatsPerBar: 3);
+        expect(upgradedBeats(d), 3);
+        expect(
+          upgradedBeats(english([passThrough], meter: '4/4')),
+          'unstated',
+          reason:
+              "in 4/4 the bar is 4 beats, the twin's usual count, so none is "
+              'stored',
+        );
+      });
+
+      test('with no meter stated, the bar is the phrases\' one beats per bar: '
+          '2 in the standard structure, 3 in 4*8*3', () {
+        expect(upgradedBeats(english([passThrough])), 2);
+        expect(
+          upgradedBeats(english([passThrough], phraseStructure: '4*8*3')),
+          3,
+        );
+      });
+
+      test('phrases that differ in beats per bar have no one bar: the count '
+          'is kept as it danced', () {
+        final d = english([passThrough], phraseStructure: '2*8*3 + 2*8*2');
+        expect(d.phraseStructure.hasMixedMeter, isTrue, reason: 'control');
+        expect(upgradedBeats(d), 2);
+      });
+
+      test("a stated count is the dance's own beats already, and is carried "
+          'as it is', () {
+        final stated = Figure(move: 'pass_through', params: const {'beats': 2});
+        expect(upgradedBeats(english([stated], meter: '3/4')), 2);
+      });
+
+      test('inside a container too, and the one-figure rule agrees with the '
+          "dance's", () {
+        final d = english([
+          Figure.sequence(figures: [passThrough, bareCircle], beats: 15),
+        ], meter: '3/4');
+        final sequence = figuresOf(upgradeBorrowedTwins(d).dance).single;
+        expect(sequence.subFigures.map((f) => f.params['beats']), [3, 12]);
+        expect(danceBeatsPerBarForTwins(d), 3);
+        expect(
+          upgradeBorrowedTwinFigure(passThrough, DanceForm.ecd, beatsPerBar: 3),
+          figuresOf(
+            upgradeBorrowedTwins(english([passThrough], meter: '3/4')).dance,
+          ).single,
+        );
+      });
+
+      test('fullTwin given no bar keeps the count as it danced, so whether a '
+          'twin exists does not depend on the meter', () {
+        expect(
+          counterparts.fullTwin(passThrough, DanceForm.ecd)?.params['beats'],
+          2,
+        );
+      });
+    },
+  );
+
   group('twinTablesFingerprint', () {
     test('the shipped fingerprint is the shipped tables\', stable and '
         'independent of table order', () {

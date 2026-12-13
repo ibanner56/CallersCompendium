@@ -50,14 +50,22 @@ List<Object?> choreographyFingerprint(Map<String, Object?> body) => [
   for (final field in _choreographyFields)
     switch (field) {
       'formation' => _formationFingerprint(body[field]),
-      'figures' => _figuresAsStored(body[field], body['form']),
+      'figures' => _figuresAsStored(body),
       _ => body[field],
     },
 ];
 
-/// [figures], an archive-shaped figure list of a dance of [form], as a save
-/// stores it ([danceFiguresJsonAsStored]): move IDs normalised, then each
-/// borrowed figure a twin maps fully rewritten as that twin.
+/// The figures of [body], an archive-shaped dance body, as a save stores
+/// them ([danceFiguresJsonAsStored]): move IDs normalised, then each borrowed
+/// figure a twin maps fully rewritten as that twin, its length counted in
+/// the bars of the body's meter.
+///
+/// So the figures read the body's `meter`, `beatsPerBar` and
+/// `phraseStructure`, though `meter` and `beatsPerBar` are not themselves
+/// compared: two copies that differ only in them can differ here, where one
+/// still holds a borrowed figure with no count that the upgrade would count
+/// in the other's bars. They are then two dances to dedupe, as two stored
+/// dances whose saves counted them differently are.
 ///
 /// This reads the figures with this build's taxonomies and twin tables, so
 /// two builds whose tables differ (not only a build before ADR-010 step 5
@@ -66,8 +74,8 @@ List<Object?> choreographyFingerprint(Map<String, Object?> body) => [
 /// pair one merges is left as two dances by the other; that ends once every
 /// device runs the same version (sync-spec §6.10). Accepted by the
 /// maintainer, 2026-12-13 ("Accept, document").
-Object? _figuresAsStored(Object? figures, Object? form) =>
-    danceFiguresJsonAsStored(figures, form);
+Object? _figuresAsStored(Map<String, Object?> body) =>
+    danceFiguresJsonAsStored(body);
 
 /// [formation] without `improper`.
 ///

@@ -13,6 +13,7 @@ import 'package:meta/meta.dart';
 
 import '../model/enums.dart';
 import '../model/figure.dart';
+import '../model/phrase_structure.dart';
 import '../validation/validation.dart';
 import 'form_figures.dart';
 import 'glossary_names.dart';
@@ -438,21 +439,24 @@ final class FigureCounterparts {
   /// defaults, so the twin states nothing the figure did not; the exceptions
   /// are values the source move's own name states ([FigureTwin.stated],
   /// [FigureTwin.fill]) and its count: a figure with no stored beats keeps
-  /// the count it danced in its home form when the twin's usual count would
-  /// differ, so the dance keeps its length. A value the source's figure
+  /// the length it danced in its home form when the twin's usual count would
+  /// differ, so the dance keeps its length. Into an English dance that length
+  /// is the home move's usual count in bars, counted in [beatsPerBar], the
+  /// beats in one bar of the dance ([twinOf]); with none given, as the
+  /// editor's warning asks, the count is kept as it is. A value the source's figure
   /// editor seeds ([FigureTwin.seeded]) is dropped even when the source
   /// stated it, since a stored one cannot tell the two apart. A `who` the
   /// importer assumed rather than read ([Figure.assumedSubject]) is not
   /// carried. Its note, progression mark, walkthrough and wording overrides
   /// are kept.
-  Figure? fullTwin(Figure figure, DanceForm danceForm) {
+  Figure? fullTwin(Figure figure, DanceForm danceForm, {int? beatsPerBar}) {
     if (figure.isContainer || figure.isCustom) return null;
     if (!isBorrowed(figure.move, danceForm)) return null;
     final from = registry.formOfMoveId(figure.move);
     final to = ownFigureForm(danceForm, registry: registry);
     final table = _tables[(from, to)];
     if (table == null) return null;
-    return twinOf(figure, table, registry: registry);
+    return twinOf(figure, table, registry: registry, beatsPerBar: beatsPerBar);
   }
 
   static Iterable<(String, String)> _figures(Taxonomy taxonomy) sync* {
@@ -543,10 +547,26 @@ final class FigureCounterparts {
 /// [figure], a figure of [table]'s source form, as its twin in [table], or
 /// null when it has none there or stores a value the twin cannot hold with
 /// the same meaning ([FigureCounterparts.fullTwin] says what carries).
+///
+/// [beatsPerBar] is the beats in one bar of the English dance the twin is
+/// for (`danceBeatsPerBar`), or null where it has no one bar length (its
+/// phrases differ in beats per bar) or none is given. A figure with no
+/// stored count that goes into an English dance with one keeps its length
+/// in bars: its home move's usual count, in contra's bars
+/// ([contraBeatsPerBar] beats each), counted in [beatsPerBar] (a contra pass
+/// through's 2 beats, one bar, is 3 beats in 3/4). The maintainer's decision,
+/// 13 December 2026: "Counterparts traveling into ECD should respect the
+/// meter of the dance in which they're used." A length that is no whole
+/// number of the dance's beats (an odd contra count in 3/4) cannot be
+/// stored, so the figure has no twin there and stays borrowed. A stated
+/// count is the dance's own beats already (the editor and the importers
+/// count it in the dance's bars) and is carried as it is. Where
+/// [beatsPerBar] is null the count is kept as it danced, as before.
 Figure? twinOf(
   Figure figure,
   FigureTwinTable table, {
   TaxonomyRegistry? registry,
+  int? beatsPerBar,
 }) {
   if (figure.isContainer || figure.isCustom) return null;
   final twin = table.twins[figure.move];
@@ -603,9 +623,18 @@ Figure? twinOf(
   );
   // A figure with no stored count danced its home move's usual count for
   // what it states (a forward and back that does not go back is 4 beats);
-  // keep that length where the twin's usual count differs.
+  // keep that length where the twin's usual count differs. Into an English
+  // dance with one bar length, the length is kept in bars ([beatsPerBar]).
   if (!params.containsKey('beats')) {
-    final danced = source.effectiveParams(figure)['beats'];
+    var danced = source.effectiveParams(figure)['beats'];
+    if (danced is int &&
+        beatsPerBar != null &&
+        table.from == DanceForm.contra &&
+        table.to == DanceForm.ecd) {
+      final scaled = danced * beatsPerBar;
+      if (scaled % contraBeatsPerBar != 0) return null;
+      danced = scaled ~/ contraBeatsPerBar;
+    }
     final usual = target.effectiveParams(candidate)['beats'];
     if (danced != null && danced != usual) {
       candidate = candidate.copyWith(params: {...params, 'beats': danced});
@@ -616,6 +645,14 @@ Figure? twinOf(
       .any((issue) => issue.severity == ValidationSeverity.error);
   return invalid ? null : candidate;
 }
+
+/// The beats in one bar of contra's usual count: contra figures are counted
+/// in beats of a tune in two (the standard `4*8*2`,
+/// [PhraseStructure.standard]), so a usual 2-beat pass through is one bar
+/// and an 8-beat circle four. [twinOf] reads a contra figure's usual count in
+/// these bars when it goes into an English dance.
+final int contraBeatsPerBar =
+    PhraseStructure.standard.components.single.beatsPerBar;
 
 /// A `who` [value] as the twin's [spec] holds it: a one-dancer set as a
 /// one-dancer list (contra's `who` in ECD's dancer list), and a one-dancer

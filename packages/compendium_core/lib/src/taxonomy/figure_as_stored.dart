@@ -9,9 +9,13 @@
 /// reads the figures exactly as a save would store them, without a database.
 library;
 
+import '../model/bar_count.dart';
+import '../model/dance.dart';
 import '../model/enums.dart';
 import '../model/figure.dart';
+import '../model/phrase_structure.dart';
 import '../serialization/figure_codec.dart';
+import '../util/text_sanitizer.dart';
 import 'borrowed_twin_upgrade.dart';
 import 'figure_counterparts.dart';
 import 'param_change_rules.dart';
@@ -102,27 +106,37 @@ Figure figureMoveIdsAsStored(Figure figure, Taxonomy taxonomy) =>
       taxonomy.normalizeFigureV35(normaliseFigureMoveId(figure, taxonomy)),
     );
 
-/// [figures], an archive-shaped figure list of a dance of [form] (its form's
-/// name), with each figure as a save stores it: move IDs normalised
-/// ([figureMoveIdsAsStored]), then a borrowed figure a twin maps fully
-/// rewritten as that twin ([upgradeBorrowedTwinFigure]). An entry that
+/// The `figures` of [body], an archive-shaped dance body (a sync body after
+/// its shareable projection included), with each figure as a save stores it:
+/// move IDs normalised ([figureMoveIdsAsStored]), then a borrowed figure a
+/// twin maps fully rewritten as that twin ([upgradeBorrowedTwinFigure]), in
+/// the dance of the body's `form` (its form's name) and counted in the bars
+/// the body's `phraseStructure`, `meter` and `beatsPerBar` give
+/// ([danceBodyBeatsPerBarForTwins]), as a save of the decoded dance counts
+/// them ([danceBeatsPerBarForTwins]). An entry that
 /// changes is re-encoded ([figureToJson]); every other entry is returned
-/// exactly as given, and [figures] itself when nothing changes, when it is
-/// not a list, or when any entry does not decode as a figure: a save treats
-/// such a list as unreadable and changes none of it.
+/// exactly as given, and the `figures` value itself when nothing changes,
+/// when it is not a list, or when any entry does not decode as a figure: a
+/// save treats such a list as unreadable and changes none of it.
 ///
 /// [taxonomy] defaults to `shippedTaxonomies.anyForm`, the taxonomy the app
 /// gives `DanceRepository`; [counterparts] to the shipped twin tables. The
 /// result therefore depends on this build's taxonomies and twin tables: two
-/// builds with different ones can read the same list differently.
+/// builds with different ones can read the same list differently. On one
+/// build it depends on the body alone, so every device reads the same body
+/// the same way (sync merge's equal-stamp tie rule relies on it).
 Object? danceFiguresJsonAsStored(
-  Object? figures,
-  Object? form, {
+  Map<String, Object?> body, {
   Taxonomy? taxonomy,
   FigureCounterparts? counterparts,
 }) {
+  final figures = body['figures'];
   if (figures is! List) return figures;
+  final form = body['form'];
   final danceForm = form is String ? DanceForm.values.asNameMap()[form] : null;
+  final beatsPerBar = danceForm == null
+      ? null
+      : danceBodyBeatsPerBarForTwins(body, danceForm);
   final moves = taxonomy ?? shippedTaxonomies.anyForm;
   // A list a save cannot read whole is unreadable figures to it, and it
   // changes none of them (`DanceRepository._figureSourceFor`, which catches
@@ -151,6 +165,7 @@ Object? danceFiguresJsonAsStored(
         : upgradeBorrowedTwinFigure(
             normalised,
             danceForm,
+            beatsPerBar: beatsPerBar,
             counterparts: counterparts,
           );
     final stored = upgraded ?? normalised;
@@ -158,4 +173,42 @@ Object? danceFiguresJsonAsStored(
     (next ??= List<Object?>.of(figures))[i] = figureToJson(stored);
   }
   return next ?? figures;
+}
+
+/// [danceBeatsPerBarForTwins] of the dance of [form] that [body], an
+/// archive-shaped dance body, decodes to: its `phraseStructure`, `meter` and
+/// `beatsPerBar` read as the archive codec and the [Dance] constructor read
+/// them (the texts sanitized, the meter cut to [kMaxMusicLabelLength], a
+/// count kept only in range for an English dance). Null where the body
+/// holds a value the codec would refuse, or a structure that does not
+/// parse: no dance decodes from it, and the count is kept as it is.
+int? danceBodyBeatsPerBarForTwins(Map<String, Object?> body, DanceForm form) {
+  final rawStructure = body['phraseStructure'] ?? '';
+  final rawMeter = body['meter'] ?? '';
+  final rawBeatsPerBar = body['beatsPerBar'];
+  if (rawStructure is! String || rawMeter is! String) return null;
+  if (rawBeatsPerBar != null && rawBeatsPerBar is! int) return null;
+  final PhraseStructure structure;
+  try {
+    structure = PhraseStructure.parse(sanitizeImportedText(rawStructure));
+  } on FormatException {
+    // diagnostics: silent — no dance decodes from such a body, and the count
+    // is kept as it is.
+    return null;
+  }
+  final meter = sanitizeImportedText(rawMeter);
+  final stated = rawBeatsPerBar as int?;
+  return danceBeatsPerBar(
+    form,
+    structure,
+    meter: meter.length <= kMaxMusicLabelLength
+        ? meter
+        : meter.substring(0, kMaxMusicLabelLength),
+    beatsPerBar:
+        stated != null &&
+            formHasBeatsPerBar(form) &&
+            isDanceBeatsPerBarInRange(stated)
+        ? stated
+        : null,
+  );
 }
