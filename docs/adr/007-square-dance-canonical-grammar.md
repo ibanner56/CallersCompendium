@@ -1482,8 +1482,37 @@ are the implementing session's calls, not the maintainer's:
 - No search keywords: CALLERLAB spells the call as the display name reads.
 - The CALLERLAB program label is Mainstream, as §7.2's table gives it.
 
-Nothing else in §7.2 or §7.4 is registered yet, and "sweep a half" is not a
-call of this registry: §7.2 lists only the quarter.
+Besides grand square (§12.6), nothing else in §7.2 or §7.4 is registered
+yet, and "sweep a half" is not a call of this registry: §7.2 lists only the
+quarter.
+
+### 12.6 Grand square ahead of phase 2
+
+On 13 December 2026 the maintainer asked for `grand_square` to be registered
+too, and said it joins square taxonomy v2 without a further bump, since v2
+has not shipped. Its parameters are §7.2's: `fraction` (`half` or `full`) and
+`beats`. The rest are the implementing session's calls, not the maintainer's:
+
+- No `who`. CALLERLAB's definition has every dancer dance the call, with the
+  caller designating who first faces their partner: "Sides Face, Grand
+  Square" is its example, and plain "Grand Square" from a static square is
+  improper. CALLERLAB counts that facing as part of the call, but the
+  registry stores it as the `face` figure before it, which takes no beats, so
+  the call stays 32. That figure's `direction` has no "partner" value, so it
+  is stored unstated. Rejected: a `who` that names the dancers who face,
+  which would duplicate that figure and let the two disagree.
+- `fraction` is `half`, `full` or unstated, with no quarter or three
+  quarters, as §7.2 lists. An unstated fraction takes the full 32 beats, as
+  an unstated `who` elsewhere takes the default; a half is 16.
+- Not modelled: the reverse at beat 16 ("Grand Square (16 beats later)
+  Reverse"), which CALLERLAB gives as a second call, and a stated number of
+  steps ("Grand Square, 6 Steps"). A source that says either keeps it in the
+  line's note.
+- The fraction reads after the call, as every other square template's does:
+  "grand square half", and spoken, "grand square the whole way" for a stated
+  `full`. Rejected: "half grand square", whose spoken `full` would read
+  "the whole way grand square". There are no search keywords.
+- The CALLERLAB program label is Mainstream, as §7.2's table gives it.
 
 ---
 

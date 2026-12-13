@@ -75,7 +75,7 @@ searchKeywords: [allemande, almond]
   stay shared and unprefixed.
 - **Traditional squares have their own taxonomy** (`squareTaxonomy`,
   `square_taxonomy.dart`): ADR-007 §7.1's traditional core, and from v2
-  §7.2's sweep a quarter, stored under `sq_` IDs whose stems follow their contra namesakes. Its `who` is a single
+  §7.2's sweep a quarter and grand square, stored under `sq_` IDs whose stems follow their contra namesakes. Its `who` is a single
   `dancerSet` token from ADR-007 §6.2's selectors (`squareSelectors`), and
   every `who`, `whom`, hand and amount a source can leave out defaults to
   `unspecified`; the editor's starting values are `entryDefault`s (everyone,
@@ -4548,6 +4548,21 @@ bumps](#dance-links-and-taxonomy-bumps)).
     (see `squareTaxonomyCanonicalRebuildDoneKey`). This is a known gap, not
     closed here. **Older devices (v1).** A `sq_sweep_a_quarter` figure is an
     unknown move there and displays as its raw id, as every added move does.
+
+    The same version also holds `sq_grand_square`, the second §7.2 call
+    registered ahead of the rest (ADR-007 §12.6), added to v2 before it
+    shipped, so it moves no version. Its params are §7.2's, `fraction`
+    (`half`, `full`, or unstated) and `beats`; it takes no `who`, since the
+    dancers who start it facing their partners are named by the `face`
+    figure before it, as CALLERLAB's "Sides Face, Grand Square" does.
+    `paramBeats` gives 32 for `full` and an unstated fraction, and 16 for
+    `half`; `goodBeats` is `[16, 32]`. Its fraction reads after the call, as
+    the other square templates' do ("grand square half"; spoken, "grand
+    square the whole way" for a stated `full`), and `squareCallPrograms`
+    labels it Mainstream. Like sweep a quarter it has no
+    search keywords. Migration and **older devices (v1)** are as for sweep a
+    quarter: no stored figure is converted, and a `sq_grand_square` figure
+    is an unknown move there.
 
 ## Dance links and taxonomy bumps
 
