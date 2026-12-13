@@ -299,13 +299,41 @@ final RegExp _sideWord = RegExp(r'\b(?:left|right)\b', caseSensitive: false);
 ///
 /// A line that ends the whole group (`1s cast down as 2s lead up, ending
 /// improper`) gives the group its destination ([_withGroupDestination]).
+/// One whose courtesy turn ends a chain or a right and left through is not
+/// read ([_courtesyTurnEndsAnother]).
 Figure? recognizeEcdLine(String scrubbed, {int beats = 0, int? ringDancers}) {
   final read = _recognizeEcdLine(
     scrubbed,
     beats: beats,
     ringDancers: ringDancers,
   );
-  return read == null ? null : _withGroupDestination(read);
+  if (read == null || _courtesyTurnEndsAnother(read)) return null;
+  return _withGroupDestination(read);
+}
+
+/// The movements whose own path ends in a courtesy turn: a chain, and a
+/// right and left through, whose `whom` is the dancer courtesy turned.
+const Set<String> _endsInCourtesyTurn = {
+  'ecd_chain',
+  'ecd_right_left_through',
+};
+
+/// Whether [figure] holds a courtesy turn straight after a movement that
+/// ends in one ([_endsInCourtesyTurn]), at any depth: `right and left
+/// through, courtesy turn` names the through's own turn, not a second one,
+/// so read as two steps it would dance the turn twice (#2966). Such a line
+/// is kept as text, as contra's grammar keeps a chain that names its
+/// courtesy turn.
+bool _courtesyTurnEndsAnother(Figure figure) {
+  if (!figure.isContainer) return false;
+  final subs = figure.subFigures;
+  for (var i = 1; i < subs.length; i++) {
+    if (subs[i].move == 'ecd_courtesy_turn' &&
+        _endsInCourtesyTurn.contains(subs[i - 1].move)) {
+      return true;
+    }
+  }
+  return subs.any(_courtesyTurnEndsAnother);
 }
 
 /// [read] with a group-wide destination ([groupWideDestinations]: everyone
@@ -1244,6 +1272,21 @@ final List<_VerbPhrase> _verbPhrases = [
   _v('gyre', 'shoulder_round'),
   _v('swing', 'swing'),
   _v('box the gnat', 'box_the_gnat'),
+  // ECD v2 (#2964). `wheel around` alone waits on the maintainer (ADR-006
+  // §10): it may be this movement or a turn alone.
+  _v('turn as a couple', 'turn_as_couples'),
+  _v('turn as couples', 'turn_as_couples'),
+  _v('wheel as a couple', 'turn_as_couples'),
+  _v('wheel as couples', 'turn_as_couples'),
+  _v('couples wheel', 'turn_as_couples'),
+  // ECD v2 (#2965).
+  _v('california twirl', 'california_twirl'),
+  _v('cal twirl', 'california_twirl'),
+  _v('california turn', 'california_twirl'),
+  // ECD v2 (#2966). A courtesy turn that ends a right and left through or
+  // a chain is that movement's, never a step of its own
+  // ([_courtesyTurnEndsAnother]).
+  _v('courtesy turn', 'courtesy_turn'),
   _v('swat the flea', 'swat_the_flea'),
   _v('gate', 'gate'),
   _v('hand cast', 'hand_cast'),
@@ -1373,6 +1416,11 @@ final List<_VerbPhrase> _verbPhrases = [
   _v('turn to face', 'face'),
   _v('turn and face', 'face'),
 ]..sort((a, b) => b.words.length.compareTo(a.words.length));
+
+/// Whether [verb] begins with words a step's subject could take: `couples
+/// wheel`, whose `couples` would otherwise be read as the dancers (#2964).
+bool _verbStartsWithSubject(_VerbPhrase? verb) =>
+    verb != null && verb.words.first == 'couples';
 
 /// The one-word `turn`, which a `turn and face` after a hand falls back to.
 final _VerbPhrase _turnVerb = _verbPhrases.firstWhere(
@@ -1743,6 +1791,25 @@ final Map<String, _MoveRule> _rules = {
     (b, c) => _params({
       'who': _whoOf(b),
       'balance': _flag(b, 'balance'),
+      'destination': _dest(b),
+    }),
+  ),
+  'turn_as_couples': _MoveRule(
+    'ecd_turn_as_couples',
+    (b, c) => _params({'who': _whoOf(b), 'destination': _dest(b)}),
+  ),
+  'california_twirl': _MoveRule(
+    'ecd_california_twirl',
+    (b, c) => _params({'who': _whoOf(b), 'destination': _dest(b)}),
+  ),
+  // `whom`, the dancer turned, is never read: no source names both a turner
+  // and a turnee (contra's `courtesy_turn`), so `1s courtesy turn 2s`, which
+  // names dancers on both sides, is not read.
+  'courtesy_turn': _MoveRule(
+    'ecd_courtesy_turn',
+    (b, c) => _params({
+      'who': _whoOf(b),
+      'direction': b.take<String>('spin'),
       'destination': _dest(b),
     }),
   ),
@@ -2589,7 +2656,9 @@ class _Reader {
   _Step? readStep() {
     final start = pos;
     final bag = _Bag();
-    final who = takeSubject();
+    // `couples wheel` names a turn as a couple, not the couples' wheel: a
+    // verb that starts at the step's first word is the step's movement.
+    final who = _verbStartsWithSubject(verbAt(pos)) ? null : takeSubject();
     if (who != null) {
       bag.put('who', who);
       // `Partner, 2 hand turn`: a comma may set the subject off.

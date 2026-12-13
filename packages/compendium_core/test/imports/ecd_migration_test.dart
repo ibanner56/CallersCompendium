@@ -122,7 +122,7 @@ void main() {
       expect(_twin('hey', {'pass1': 'role2s'}), isNull);
       expect(_twin('poussette'), isNull);
       expect(_twin('petronella'), isNull);
-      expect(_twin('california_twirl'), isNull);
+      expect(_twin('star_through'), isNull);
       // `who` names the pair in front, passing first or facing in, which is
       // not ECD's subject.
       expect(_twin('mad_robin', {'who': 'role2s'}), isNull);
@@ -225,7 +225,7 @@ void main() {
 
     test('not when its words do not read in full', () {
       expect(
-        ecdReadingOfContraWording(_f('california_twirl', {'who': 'partners'})),
+        ecdReadingOfContraWording(_f('star_through', {'who': 'partners'})),
         isNull,
       );
     });

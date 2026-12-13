@@ -32,6 +32,7 @@ final class FigureTwin {
     this.fill,
     this.declines = const {},
     this.keeps = const {},
+    this.facesDancer = const {},
   });
 
   /// The twin's move ID, in the table's target form.
@@ -58,6 +59,12 @@ final class FigureTwin {
   /// nothing ([FigureTwinTable.unstatedValues]): a contra balance in long
   /// lines, which ECD's balance cannot hold, so the figure keeps no twin.
   final Set<String> keeps;
+
+  /// Source params, among [carried], that hold the dancer the figure ends
+  /// facing, which the twin holds as an `endFacing` of [ecdEndFacingDancer]
+  /// with that dancer in [ecdEndFacingWhomParam]: a contra courtesy turn's
+  /// `endFacing` (`face N2`), which is a dancer where ECD's is a facing.
+  final Set<String> facesDancer;
 }
 
 /// The twins of one form's figures (the sources, by move ID) in another
@@ -234,6 +241,21 @@ const FigureTwinTable contraToEcdTwins = FigureTwinTable(
     'pull_by': FigureTwin('ecd_pull_by', {..._who, 'hand', 'where', 'beats'}),
     'contra_corners': FigureTwin('ecd_contra_corners', {..._who, 'beats'}),
     'turn_alone': FigureTwin('ecd_turn_alone', {..._who, 'custom', 'beats'}),
+    // ECD taxonomy v2 (#2964, #2965, #2966).
+    'turn_as_couples': FigureTwin('ecd_turn_as_couples', {..._who, 'beats'}),
+    'california_twirl': FigureTwin('ecd_california_twirl', {
+      ..._who,
+      'beats',
+    }),
+    // Contra's rotation defaults to counterclockwise; it is carried only
+    // when stored, so a contra courtesy turn that states none leaves the
+    // twin's unspecified, as an English source that names none would (R2).
+    // Its `endFacing` is a dancer ([FigureTwin.facesDancer]).
+    'courtesy_turn': FigureTwin(
+      'ecd_courtesy_turn',
+      {..._who, 'whom', 'direction', 'endFacing', 'beats'},
+      facesDancer: {'endFacing'},
+    ),
   },
 );
 
@@ -538,6 +560,12 @@ Figure? twinOf(
       return null;
     }
     if (unstated(key, value)) continue;
+    if (twin.facesDancer.contains(key)) {
+      if (value == ParamVocab.unspecified) continue;
+      params['endFacing'] = ecdEndFacingDancer;
+      params[ecdEndFacingWhomParam] = value;
+      continue;
+    }
     params[key] = key == 'who'
         ? _carriedWho(targetDef.params[key], value)
         : value;

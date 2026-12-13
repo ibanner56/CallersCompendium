@@ -107,15 +107,15 @@ void main() {
     });
 
     test("a contra-only line in an English dance is contra's figure", () {
-      expect(moves(typed('California twirl', ecd)), ['custom']);
-      expect(moves(typed('California twirl', contra)), ['california_twirl']);
+      expect(moves(typed('star through', ecd)), ['custom']);
+      expect(moves(typed('star through', contra)), ['star_through']);
       expect(
-        counterparts.isShadowed('california_twirl', DanceForm.ecd),
+        counterparts.isShadowed('star_through', DanceForm.ecd),
         isFalse,
       );
 
-      expect(moves(typed('California twirl', ecd, danceForm: DanceForm.ecd)), [
-        'california_twirl',
+      expect(moves(typed('star through', ecd, danceForm: DanceForm.ecd)), [
+        'star_through',
       ]);
     });
 
@@ -157,18 +157,18 @@ void main() {
         'dance', () {
       // A custom line's ID is contra's own, so only the custom check turns
       // it away when contra lends.
-      final twirl = parseFreeTextFigureEntry(
-        'California twirl',
+      final starThrough = parseFreeTextFigureEntry(
+        'star through',
         taxonomy: contra,
       ).single;
-      expect(twirl.move, 'california_twirl');
+      expect(starThrough.move, 'star_through');
       expect(
-        takesBorrowedReading([twirl], DanceForm.ecd, DanceForm.contra),
+        takesBorrowedReading([starThrough], DanceForm.ecd, DanceForm.contra),
         isTrue,
       );
       expect(
         takesBorrowedReading(
-          [twirl, customFigure('zork', origin: CustomOrigin.importGap)],
+          [starThrough, customFigure('zork', origin: CustomOrigin.importGap)],
           DanceForm.ecd,
           DanceForm.contra,
         ),
@@ -215,9 +215,9 @@ void main() {
     test("upgrades a contra-only line in an English dance to contra's "
         'figure', () {
       final out = reparseImportGapFigures([
-        gap('California twirl'),
+        gap('star through'),
       ], taxonomy: ecd);
-      expect(moves(out.figures), ['california_twirl']);
+      expect(moves(out.figures), ['star_through']);
     });
 
     test('never falls back in a square dance', () {
@@ -227,7 +227,7 @@ void main() {
 
     test('"Convert English dances" re-reads with the ECD grammar alone', () {
       final out = migrateEcdDance(
-        figures: [gap('California twirl')],
+        figures: [gap('star through')],
         formation: const Formation(FormationShape.dupleImproper),
       );
       expect(out.linesReread, 0);
