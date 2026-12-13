@@ -19,7 +19,8 @@ host with no time-zone database, silently means UTC;
 ``app/test/test_zone_test.dart`` fails then.
 
 Needs ``flutter`` on PATH (``fvm exec`` supplies the pinned one locally; the CI
-job's flutter-action supplies it there). Exits with ``flutter test``'s status.
+job's flutter-action supplies it there). Exits with ``flutter test``'s status,
+after naming the tests that failed (``failing_tests.py``).
 """
 
 from __future__ import annotations
@@ -29,7 +30,11 @@ import os
 import shutil
 import subprocess
 import sys
+import tempfile
 from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import failing_tests  # noqa: E402
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 APP_DIR = REPO_ROOT / "app"
@@ -44,9 +49,21 @@ def run(app_dir: Path = APP_DIR, jobs: int = DEFAULT_JOBS, runner=subprocess.run
         shutil.rmtree(coverage_dir)
     # which() applies PATHEXT, so Windows resolves the flutter.bat shim.
     flutter = shutil.which("flutter") or "flutter"
-    command = [flutter, "test", f"--concurrency={jobs}", "--coverage"]
     env = {**os.environ, "TZ": APP_TEST_TZ}
-    return runner(command, cwd=app_dir, check=False, env=env).returncode
+    with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as tmp:
+        report = Path(tmp) / "report.json"
+        command = [
+            flutter,
+            "test",
+            f"--concurrency={jobs}",
+            "--coverage",
+            f"--file-reporter=json:{report}",
+        ]
+        returncode = runner(command, cwd=app_dir, check=False, env=env).returncode
+        failing_tests.emit(
+            failing_tests.summarise(failing_tests.read_report(report), returncode, app_dir)
+        )
+    return returncode
 
 
 def main(argv: list[str] | None = None) -> int:

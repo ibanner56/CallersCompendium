@@ -61,6 +61,7 @@ void main() {
     'ecd_dolphin_hey': 'with a dolphin hey',
     'ecd_hey_for_three': 'with a hey for three',
     'ecd_hey_for_four': 'with a hey for four',
+    'ecd_hey_for_five': 'with a hey for five',
     'ecd_hey_for_six': 'with a hey for six',
     'ecd_tandem_reel': 'tandem reeling',
     'ecd_mirror_hey': 'with a mirror hey',

@@ -293,6 +293,13 @@ jobs:
       # fails if a command in those workflows is not wrapped.
       - name: Test the build-time fetch retry wrapper
         run: python3 tools/ci/test_retry_transient.py
+      # Every test step below runs `dart test` or `flutter test` through
+      # tools/ci/failing_tests.py (or a coverage wrapper that uses it), so a
+      # red run names its failing tests as an annotation and in the job
+      # summary, as well as in the runner's own (unbounded) list. The
+      # workflow's test steps are held to this by test_failing_tests.py.
+      - name: Test the failing-test reporter
+        run: python3 tools/ci/test_failing_tests.py
       # The ios and macos build legs in ci.yml run the native Swift RunnerTests
       # (xcodebuild test) when Apple native code changes (platform-7); without
       # it they could stop compiling unnoticed. The suite also checks ci.yml.
@@ -507,7 +514,7 @@ jobs:
       # minutes. It also runs in app-tests, with the rest of app/test.
       - name: Guard the third-party notices are carried in full
         working-directory: app
-        run: bash ../tools/ci/retry_transient.sh flutter test --concurrency=4 test/licenses_notice_test.dart
+        run: bash ../tools/ci/retry_transient.sh python3 ../tools/ci/failing_tests.py -- flutter test --concurrency=4 test/licenses_notice_test.dart
   core-tests:
     name: Test compendium_core
     if: inputs.run_core_tests
@@ -563,7 +570,7 @@ jobs:
         run: dart analyze
       - name: Test compendium_rubric
         working-directory: packages/compendium_rubric
-        run: bash ../../tools/ci/retry_transient.sh dart test -j 4
+        run: bash ../../tools/ci/retry_transient.sh python3 ../../tools/ci/failing_tests.py -- dart test -j 4
 
   app-tests:
     name: Test app
@@ -668,7 +675,7 @@ jobs:
         # equal to preflight's TEST_TZ.
         env:
           TZ: Pacific/Honolulu
-        run: bash ../tools/ci/retry_transient.sh dart test -j 4 test
+        run: bash ../tools/ci/retry_transient.sh python3 ../tools/ci/failing_tests.py -- dart test -j 4 test
         if: steps.server-package.outputs.present == 'true'
       # Save the prebuilt only on a miss, and only once the build hook has
       # actually produced the library. The guard matters: a fetch failure — the

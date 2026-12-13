@@ -73,7 +73,9 @@ void main() {
           reason: def.id,
         );
       }
-      expect(seen, 45);
+      // 46 with the hey for five (#2873) and the three couple turns
+      // (#2964–#2966).
+      expect(seen, 46);
     });
 
     test('a new figure seeds neither param', () {
