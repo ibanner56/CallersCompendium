@@ -2826,7 +2826,9 @@ If the amended change needs that pass to re-run, it needs a marker of its own.
       control, so there is nothing more to search by (decision 3).
     - **Entry:** the figure editor shows `zig_zag.places` as a dropdown of ½
       and 1 to 5 instead of a whole-number field. A compound's places argument
-      bound to it still takes whole counts only.
+      bound only to zig zag places offers the same dropdown
+      (`CompoundArgumentEditor` sets `halfPlace` when every bound slot takes
+      the half); one also bound to another places param stays whole counts.
     - **Read-back and import:** `_veer` in `figure_parser.dart`, see
       `imports.md`. The rubric defers a veer, as it defers a longer weave.
   - **`star_promenade.center` and `centerHand`** (#2789, the same v41):
