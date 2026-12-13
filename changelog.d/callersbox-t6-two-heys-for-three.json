@@ -1,0 +1,18 @@
+{
+  "id": "callersbox-t6-two-heys-for-three",
+  "user_visible": true,
+  "app": {
+    "added": [
+      "A hey for three can say whether it goes along or across the set, as a hey can. It shows only when it is not across: \"hey for three along - start with first role1 passing second role2 by right shoulders\"."
+    ],
+    "fixed": [
+      "Caller's Box lines with two heys for three at once, \"Hey for three along (ones and twos pass right to begin)\" and \"Hey for three across (ones pass NL to begin) [M1+threes, W1+twos]\", now import as the two heys danced together instead of plain text. Typing one, or re-checking unrecognized figures, reads it too."
+    ]
+  },
+  "core": {
+    "changed": [
+      "Contra taxonomy v41 (unreleased) gives `hey_for_three` the standard hey's `where` (direction, default `across`), as the maintainer asked (2026-12-12); the display and `readDisplayedHeyForThree` show and read a `where` other than `across`, and it carries to `ecd_hey_for_three` in the ECD migration.",
+      "`tcbTwoHeysForThree` reads a Caller's Box along or bracketed hey for three as a meanwhile of two `hey_for_three`s, by the maintainer's mapping (2026-12-12), in `parseFigureLines` and Re-check, on a line otherwise left custom."
+    ]
+  }
+}

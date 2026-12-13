@@ -122,6 +122,27 @@ void main() {
       );
     });
 
+    test('words a turn single\'s side relative to the partner (#2829)', () {
+      // ECD taxonomy v2: the figure editor offers these beside right, left
+      // and cloverleaf, from the spec's own choices.
+      final spec = shippedTaxonomies
+          .forForm(DanceForm.ecd)
+          .moves['ecd_turn_single']!
+          .params['shoulder']!;
+      expect(
+        figureParamSelectableChoices(spec.choices!),
+        containsAll([ecdTowardPartner, ecdAwayFromPartner]),
+      );
+      expect(
+        figureParamChoiceLabel(l10n, spec, larksRobins, ecdTowardPartner),
+        'toward partner',
+      );
+      expect(
+        figureParamChoiceLabel(l10n, spec, larksRobins, ecdAwayFromPartner),
+        'away from partner',
+      );
+    });
+
     test('names the next neighbors as the second neighbors', () {
       // The stored token stays `nextNeighbors`; the picker words it as the
       // display does, after `neighbors` and before the third and fourth.

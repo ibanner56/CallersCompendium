@@ -3,7 +3,8 @@ import 'package:compendium_core/testing.dart';
 import 'package:test/test.dart';
 
 /// `hey_for_three` (taxonomy v39): the dolphin hey's params, beats and
-/// wording, except that `who` is a single dancer, from the list `whom` takes.
+/// wording, except that `who` is a single dancer, from the list `whom` takes,
+/// and, since v41, the standard hey's `where`.
 void main() {
   final tax = contraTaxonomy;
   final renderer = FigureRenderer(tax);
@@ -16,11 +17,46 @@ void main() {
       testFigure(move: 'hey_for_three', params: params);
 
   group('the move', () {
+    test('v41: where is the standard hey\'s', () {
+      final mine = tax.moves['hey_for_three']!.params['where']!;
+      final hey = tax.moves['hey']!.params['where']!;
+      expect(
+        (mine.kind, mine.defaultValue, mine.choices),
+        (hey.kind, hey.defaultValue, hey.choices),
+      );
+    });
+
+    test('v41: a where other than across follows the name, and reads back', () {
+      final along = heyForThree({
+        'who': 'onesRole1',
+        'whom': 'twosRole2',
+        'shoulder': 'left',
+        'where': 'along',
+      });
+      final line = renderer.render(along, canonical);
+      expect(
+        line,
+        'hey for three along - start with first role1 passing second role2 '
+        'by left shoulders',
+      );
+      final back = parseFreeTextFigureEntry(line);
+      expect(back.single.move, 'hey_for_three');
+      expect(back.single.params['where'], 'along');
+      expect(
+        renderer.render(heyForThree({'where': 'across'}), canonical),
+        renderer.render(heyForThree(), canonical),
+      );
+    });
+
     test('carries the dolphin hey\'s params, who a single dancer', () {
       final def = tax.moves['hey_for_three']!;
       final dolphin = tax.moves['dolphin_hey']!;
       expect(def.displayName, 'hey for three');
-      expect(def.params.keys, dolphin.params.keys);
+      expect(def.params.keys, [
+        ...dolphin.params.keys.where((k) => k != 'beats'),
+        'where',
+        'beats',
+      ]);
       expect(def.renderTemplate, dolphin.renderTemplate);
       expect(def.goodBeats, dolphin.goodBeats);
       expect(def.searchKeywords, dolphin.searchKeywords);

@@ -904,6 +904,9 @@ class _FigureListEditorState extends State<FigureListEditor>
         context,
         widget.taxonomy,
       ),
+      // A line the dance's own figures leave unrecognized is read with the
+      // other borrowing form's grammar (ADR-010 §4.4).
+      danceForm: BorrowedFiguresScope.danceFormReadOf(context),
       shorthands: widget.shorthandMappings,
       dialect: _dialect,
       formationShape: widget.formationShape,
@@ -983,6 +986,9 @@ class _FigureListEditorState extends State<FigureListEditor>
         context,
         widget.taxonomy,
       ),
+      // A line the dance's own figures leave unrecognized is read with the
+      // other borrowing form's grammar (ADR-010 §4.4).
+      danceForm: BorrowedFiguresScope.danceFormReadOf(context),
       shorthands: widget.shorthandMappings,
       dialect: _dialect,
       formationShape: widget.formationShape,
@@ -5247,7 +5253,9 @@ class _LingoCustomTextFieldState extends State<_LingoCustomTextField> {
     }
     if (widget.taxonomy != old.taxonomy) {
       // The entry taxonomy, as in initState: words are read with the dance's
-      // own form, not the wider taxonomy rows are resolved with.
+      // own form, not the wider taxonomy rows are resolved with. Unlike a
+      // typed line, marked words read no other form's figures (ADR-010 §4.4
+      // covers lines of figures, not the words of a note).
       _controller.updateTaxonomy(
         BorrowedFiguresScope.entryTaxonomyReadOf(context, widget.taxonomy),
       );
@@ -5381,7 +5389,9 @@ class _NoteFieldState extends State<_NoteField> {
     }
     if (widget.taxonomy != old.taxonomy) {
       // The entry taxonomy, as in initState: words are read with the dance's
-      // own form, not the wider taxonomy rows are resolved with.
+      // own form, not the wider taxonomy rows are resolved with. Unlike a
+      // typed line, marked words read no other form's figures (ADR-010 §4.4
+      // covers lines of figures, not the words of a note).
       _controller.updateTaxonomy(
         BorrowedFiguresScope.entryTaxonomyReadOf(context, widget.taxonomy),
       );
@@ -5487,7 +5497,9 @@ class _SnippetFieldState extends State<_SnippetField> {
     }
     if (widget.taxonomy != old.taxonomy) {
       // The entry taxonomy, as in initState: words are read with the dance's
-      // own form, not the wider taxonomy rows are resolved with.
+      // own form, not the wider taxonomy rows are resolved with. Unlike a
+      // typed line, marked words read no other form's figures (ADR-010 §4.4
+      // covers lines of figures, not the words of a note).
       _controller.updateTaxonomy(
         BorrowedFiguresScope.entryTaxonomyReadOf(context, widget.taxonomy),
       );

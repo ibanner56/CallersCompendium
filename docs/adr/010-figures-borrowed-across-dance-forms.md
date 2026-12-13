@@ -501,7 +501,9 @@ one pull request per step, in this order. Each step updates this section.
    repertoire's figure names, resolve a borrowed figure through its home
    form. Whatever enters or reads figures by name in the editor (the picker,
    a typed or pasted line, the figure words a note marks) keeps the dance's
-   own taxonomy (`BorrowedFiguresScope.entryTaxonomy`) until steps 3 and 4.
+   own taxonomy (`BorrowedFiguresScope.entryTaxonomy`) until steps 3 and 4
+   (since step 4, a typed or pasted line it leaves unrecognized is read with
+   the other form's grammar too; see below).
    Contra's stand still, the placeholder a new dance starts with in every
    form, is never borrowed. A borrowed
    figure the dance's own form has no counterpart for carries its form's
@@ -558,7 +560,73 @@ one pull request per step, in this order. Each step updates this section.
    stays in the dance, and the warning names it rather than hiding it. This
    is removable when step 5 lands; the rejected alternative left case 2
    uncounted, so such figures would sit unmentioned and unlabelled.
-4. **Reading text** (§4.4): not started.
+4. **Reading text** (§4.4): landed. `readBorrowedFigures`
+   (`borrowed_figure_reading.dart`) holds the rule once. When the dance's own
+   grammar leaves a line unrecognized (a custom line anywhere in its
+   reading), the line is read with the other borrowing form's grammar
+   (`lendingFormOf`: English for a contra dance, contra for an English one,
+   none for a square). That reading is taken only when each figure in it,
+   each leaf of a container included, is a figure of that form's own
+   taxonomy that resolves and is not shadowed in the dance
+   (`takesBorrowedReading`); otherwise the line stays unrecognized. Its
+   callers are free-text entry (`parseFreeTextFigureEntry`'s new
+   `danceForm`, which the dance editor's free-text box, Move box and Add
+   figures from text sheet pass, as the Dance Organiser import does), the
+   re-read of unrecognized lines (`reparseImportGapFigures`, so Re-check),
+   the spreadsheet import, which the text and Markdown import reads
+   through, and the Caller's Box, ContraDB and Caller's Companion imports
+   (below). "Convert English dances" re-reads with the ECD grammar alone
+   (`borrowing: false`). A typed borrowed figure's row is built with
+   `figureTaxonomy`, so it takes its home form's values and carries its
+   form's label as step 2 shows it.
+   *Implementer's call:* one rule, with each caller reading the line with its
+   own reader given the lending form's taxonomy, so a line borrowed into a
+   dance reads as that path reads it in a dance of the lending form. The
+   rejected alternative read every borrowed line with one shared reader,
+   which would read a typed line in a contra dance otherwise than the same
+   line typed in an English dance.
+   *Implementer's call:* free-text entry borrows only when given the
+   dance's form, which the dance editor passes from
+   `BorrowedFiguresScope.danceForm`; a figure list with no scope (a
+   combination) and the check of a shorthand's token read as before. The
+   rejected alternative took the form from the taxonomy's, which would read
+   English figures into a contra combination that the combination editor
+   then refuses (§7, question 5).
+   The Caller's Box, ContraDB and Caller's Companion importers call it too,
+   at the point where a line their own reading leaves unrecognized would
+   become an unrecognized figure, after their source's scrubbing and
+   dialect: the Caller's Box on each `(beats)` line and on a compound's
+   heading that does not read as its steps (`readTcbBorrowedFigures`),
+   ContraDB on each row (`readContraDbBorrowedFigures`), and Caller's
+   Companion on each body line, with its contra reading or its English one
+   (`mapCallersCompanionDance`). The Caller's Box and ContraDB make every
+   dance a contra dance, so their lines borrow English figures, read as an
+   import reads an English line (`readEcdLineFigures`); a Caller's
+   Companion dance takes its form from its Type, or the "Are these English
+   country dances?" answer, and a square never borrows. *The maintainer
+   decided* (13 December 2026) that these importers are routed, rejecting
+   an earlier implementer's call that left them to reach the rule through
+   Re-check: "The whole point of ADR-10 is that lines which would be
+   declined to custom by one of those importers will instead be captured as
+   figures recognized from another form."
+   *Implementer's call:* a Caller's Box compound kept whole as custom
+   because its heading reads but holds a top-level `;` is not read again,
+   since contra's grammar read that heading; only a heading it leaves
+   unread is. The rejected alternative read the other form's grammar over
+   every custom block.
+   *Implementer's call:* the words a note or custom text marks keep the
+   dance's own taxonomy, since §4.4 covers lines of figures, not notes. The
+   rejected alternative underlined another form's figure names in notes too.
+   *Implementer's call:* the Add figures from text sheet's preview counts a
+   borrowed line as read, and names no figure, so it shows no label; the
+   rows it inserts carry it. The rejected alternative added the label to the
+   preview, which would need it to name each line's figures.
+   *Known misreading, deferred:* three Caller's Box lines in contra dances
+   that call a square-style grand chain for one role ("Robins grand chain,
+   form ring of 8") now read as ECD's grand chain, a grand right and left
+   for all. *The maintainer decided* (13 December 2026) to add the square
+   figure to the square taxonomy so it can be borrowed from there (#2950),
+   and to defer this here for now.
 5. **The silent upgrade** (§4.6): not started. *The maintainer decided*
    (12 December 2026) that the pass over the collection is gated by a
    per-installation marker holding a fingerprint of the twin tables, and runs
