@@ -1,0 +1,247 @@
+// The Settings search index and its matching (Ctrl/Cmd-F on the Settings tab).
+// The shell-level routing lives in `desktop_shortcuts_test.dart`; these tests
+// pin the index's coverage and the matching rules.
+import 'dart:io';
+
+import 'package:compendium_app/l10n/app_localizations.dart';
+import 'package:compendium_app/src/screens/settings/settings_search.dart';
+import 'package:compendium_app/src/screens/settings/settings_section.dart';
+import 'package:flutter/widgets.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+
+  late AppLocalizations l10n;
+  setUpAll(() async {
+    l10n = await AppLocalizations.delegate.load(const Locale('en'));
+  });
+
+  group('settingsSearchIndex', () {
+    test('has a unique id per entry', () {
+      final ids = settingsSearchIndex.map((e) => e.id).toList();
+      expect(ids.toSet(), hasLength(ids.length));
+    });
+
+    test('covers every Settings section', () {
+      for (final section in SettingsSection.values) {
+        expect(
+          settingsSearchIndex.where((entry) => entry.section == section),
+          isNotEmpty,
+          reason:
+              'SettingsSection.${section.name} has settings but no search '
+              'entry, so Ctrl/Cmd-F cannot find them',
+        );
+      }
+    });
+
+    test('covers every row title the Settings panes show', () {
+      // The index is hand-maintained (see [settingsSearchIndex]), and it has
+      // drifted each time a row was added or moved. This reads every pane's
+      // source and fails on a row title that is neither indexed nor named in
+      // [_notIndexed], so a new row is indexed or excused on purpose.
+      final indexed = _indexedKeys();
+      expect(
+        indexed,
+        hasLength(settingsSearchIndex.length),
+        reason: 'every entry should name one ARB key as `(l) => l.key`',
+      );
+      final keys = <String>{
+        for (final file in _paneSources())
+          for (final match in _rowTitle.allMatches(file.readAsStringSync()))
+            if (match.group(1) == null) match.group(2)!,
+      };
+      expect(keys, isNotEmpty, reason: 'the pane sources were not found');
+      final missing = [
+        for (final key in keys)
+          if (!indexed.contains(key) && !_notIndexed.containsKey(key)) key,
+      ]..sort();
+      expect(
+        missing,
+        isEmpty,
+        reason:
+            'These row titles appear in a Settings pane but not in '
+            'settingsSearchIndex: index each one, or add it to _notIndexed '
+            'with the reason it is not a setting a user would search for',
+      );
+      final stale = [
+        for (final key in _notIndexed.keys)
+          if (!keys.contains(key)) key,
+      ]..sort();
+      expect(
+        stale,
+        isEmpty,
+        reason:
+            'no pane shows these titles any more: drop them from '
+            '_notIndexed',
+      );
+    });
+
+    test('every entry resolves to a non-empty title', () {
+      for (final entry in settingsSearchIndex) {
+        expect(entry.label(l10n).trim(), isNotEmpty, reason: entry.id);
+      }
+    });
+  });
+
+  group('searchSettings', () {
+    List<String> idsFor(String query) => [
+      for (final entry in searchSettings(l10n, query: query)) entry.id,
+    ];
+
+    test('finds a setting by the name shown on its row', () {
+      expect(idsFor('Reduce motion'), contains('general.reduceMotion'));
+    });
+
+    test('finds a setting by a synonym it does not display', () {
+      expect(idsFor('dark mode'), contains('appearance.theme'));
+      expect(idsFor('autosave'), contains('program.autoCommit'));
+    });
+
+    test('finds settings by their section name', () {
+      final diagnostics = idsFor('Diagnostics');
+      expect(diagnostics, contains('diagnostics.clearLog'));
+      expect(diagnostics, contains('diagnostics.fullDetail'));
+    });
+
+    test('finds Experimental\'s Calling cards, Device Sync and Developer '
+        'options rows', () {
+      expect(idsFor('calling cards'), contains('experimental.callingCards'));
+      expect(idsFor('Card size'), contains('experimental.callingCardSize'));
+      expect(
+        idsFor('Several cards to a page'),
+        contains('experimental.callingCardSheets'),
+      );
+      expect(
+        idsFor('Landscape'),
+        contains('experimental.callingCardLandscape'),
+      );
+      expect(idsFor('Card layout'), contains('experimental.callingCardLayout'));
+      expect(idsFor('sync'), contains('experimental.deviceSync'));
+      expect(
+        idsFor('Reset database'),
+        contains('experimental.developerResetDatabase'),
+      );
+    });
+
+    test('finds the rows in the Collection and Glossary sections', () {
+      expect(idsFor('Tags'), contains('collection.tags'));
+      expect(idsFor('Saved searches'), contains('collection.savedSearches'));
+      expect(idsFor('Show glossary'), contains('glossary.showGlossary'));
+    });
+
+    test('finds Device Sync\'s rows for a connected device', () {
+      expect(idsFor('disconnect'), contains('experimental.syncDisconnect'));
+      expect(idsFor('Sync now'), contains('experimental.syncNow'));
+      expect(idsFor('Other devices'), contains('experimental.syncDevices'));
+    });
+
+    test('lists results in sidebar order', () {
+      // "share" matches Program, Defaults and Diagnostics, whose sidebar order
+      // is the opposite of the order the blocks used to sit in.
+      final sections = [
+        for (final entry in searchSettings(l10n, query: 'share'))
+          entry.section.index,
+      ];
+      expect(sections, isNotEmpty);
+      expect(
+        sections,
+        orderedEquals([...sections]..sort()),
+        reason: 'results must follow the sidebar, as the index says they do',
+      );
+    });
+
+    test('is case-insensitive and ignores surrounding spaces', () {
+      expect(idsFor('  reduce MOTION '), contains('general.reduceMotion'));
+    });
+
+    test('an empty query lists nothing (the normal navigation stays)', () {
+      expect(searchSettings(l10n, query: ''), isEmpty);
+      expect(searchSettings(l10n, query: '   '), isEmpty);
+    });
+
+    test('a query with no match returns nothing', () {
+      expect(searchSettings(l10n, query: 'zzzzz-not-a-setting'), isEmpty);
+    });
+  });
+}
+
+/// The ARB key of each index entry's label, read from the index's source: a
+/// label is a closure, so the key cannot be read back at runtime.
+List<String> _indexedKeys() => [
+  for (final match in RegExp(r'\(l\) => l\.(\w+)').allMatches(
+    File('lib/src/screens/settings/settings_search.dart').readAsStringSync(),
+  ))
+    match.group(1)!,
+];
+
+/// The source of every Settings pane: each `*_section.dart` under
+/// `screens/settings/` but the section enum, plus the row widgets a pane
+/// embeds from a file of another name.
+List<File> _paneSources() {
+  final dir = Directory('lib/src/screens/settings');
+  return [
+    for (final entity in dir.listSync())
+      if (entity is File &&
+          entity.path.endsWith('_section.dart') &&
+          !entity.path.endsWith('settings_section.dart'))
+        entity,
+    // Embedded in Program, Experimental and Defaults respectively.
+    File('${dir.path}/calendar_settings_tiles.dart'),
+    File('${dir.path}/suggestion_settings_screen.dart'),
+    File('${dir.path}/program_templates_screen.dart'),
+  ];
+}
+
+/// A row's `title:`, as a `Text(l10n.key)` or a bare `l10n.key`; group 1 is
+/// set when it is a [SectionHeader]'s, which heads a group rather than naming
+/// a setting.
+final _rowTitle = RegExp(
+  r'(SectionHeader\(\s*)?\btitle:\s*(?:Text\(\s*)?l10n\.(\w+)',
+);
+
+/// Row titles in the pane sources that are deliberately not indexed, and why.
+const _notIndexed = <String, String>{
+  // Group headings: the rows under them are indexed, with the heading's
+  // words among their keywords.
+  'settingsExperimentalRepertoireHeader': 'collapsible group heading',
+  'settingsSuggestionsHeader': 'collapsible group heading',
+  'settingsExperimentalEventRulesHeader': 'collapsible group heading',
+  'settingsExperimentalSeriesHeader': 'collapsible group heading',
+  'settingsCallingCardsHeader': 'collapsible group heading',
+  'settingsSyncHeader': 'collapsible group heading',
+  'settingsDeveloperOptionsHeader': 'collapsible group heading',
+  // Status rows and placeholders, not settings.
+  'settingsSavedSearchesEmpty': 'placeholder while no search is saved',
+  'savedSearchUnreadableItem': 'a damaged saved search, listed for repair',
+  'settingsUpdatesDownloadingTitle': 'progress of a download in flight',
+  'settingsUpdatesVerifyingTitle': 'progress of a download in flight',
+  'settingsUpdatesHandoffTitle': 'progress of a download in flight',
+  'settingsUpdatesMacosReadyTitle': 'state of a finished download',
+  'settingsUpdatesCompletedTitle': 'state of a finished download',
+  'diagnosticsReadFailedTitle': 'error state of the log list',
+  'diagnosticsEmptyTitle': 'placeholder while the log is empty',
+  'settingsSyncReplacementTitle': 'warning shown after a store vanished',
+  'settingsSyncEndpointStatus': 'status line naming the server',
+  'syncConflictTitle': 'shown only while conflicts wait, a status row',
+  'calendarStartupFailureNotice': 'warning after failed imports',
+  'programTemplatesEmptyTitle': 'placeholder on the templates page',
+  // Rows that live only in state no scope exposes; found through the row
+  // that turns them on (its keywords carry their words).
+  'calendarStartupModeTitle': 'under Import calendar when the app starts',
+  'suggestionsNewerVersion': 'warning on the suggestions page',
+  'suggestionCurveShapeLabel': 'a control on the suggestions page',
+  'collectionFacetWithin': 'a control on the suggestions page',
+  // Dialog titles and controls inside dialogs or pushed pages.
+  'settingsDialectRenameTitle': 'dialog title',
+  'commonAdd': 'dialog title',
+  'diagnosticsClearLogTitle': 'dialog title',
+  'settingsSyncDisconnectConfirmTitle': 'dialog title',
+  'settingsDeveloperResetConfirmTitle': 'dialog title',
+  'settingsDeveloperResetConfirmCheckbox': 'checkbox in a dialog',
+  'programTemplateNew': 'action on the templates page',
+  'programTemplateRenameTitle': 'dialog title',
+  'programTemplateRulesLabel': 'heading on the template editor',
+  'programTemplateEditorTitle': 'page title',
+  'programTemplateSlotRuleDialogTitle': 'dialog title',
+};
