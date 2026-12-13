@@ -4154,7 +4154,9 @@ ECD dance.
   turn`), adds no one (`everyone` is never stored beside another selector), and
   a couple's `partner` (`Ones Partner Set`) is the couple itself, so `who` is
   `["ones"]` (a couple naming `Neighbor` stays custom). `set right and left` /
-  `set L & R` is the side set to first. `go forward and back` is `forward and
+  `set L & R` is the side set to first, to both sides; `set left`, `set to the
+  left` and `set left only` are that side only (`bothSides: false`, ECD v2,
+  #2850). `go forward and back` is `forward and
   back`. `go below` after a cross is a cast down one place, and the cross
   before it is a change of places by the right, or by the side the cross
   states (`cross by left`): `1s cross and go below` is that trade, then that

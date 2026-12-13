@@ -35,6 +35,7 @@ class FigureParamEditor extends StatelessWidget {
     this.mixer = false,
     this.formationShape,
     this.moveId,
+    this.params,
     this.fractionAmountFollows = false,
     this.correctsValue = true,
   });
@@ -69,6 +70,11 @@ class FigureParamEditor extends StatelessWidget {
 
   /// Move identity used only for display-specific parameter labels.
   final String? moveId;
+
+  /// The figure's params, used only for a label that names a sibling's value
+  /// (an English set's both-sides switch reads "and right" after a set to the
+  /// left, #2850). Null where the editor has no figure around it.
+  final Map<String, Object?>? params;
 
   /// Whether picking a fraction of `other` here reveals an amount field (the
   /// dance editor's, #2120), so the choice reads "other amount…". Off
@@ -129,7 +135,12 @@ class FigureParamEditor extends StatelessWidget {
       case ParamKind.dancerList:
         return _DancerListDropdown(
           fieldKey: _key,
-          label: figureParamKeyLabel(l10n, paramKey, moveId: moveId),
+          label: figureParamKeyLabel(
+            l10n,
+            paramKey,
+            moveId: moveId,
+            params: params,
+          ),
           // A mixer's partner series only in a mixer, and the four-face-four
           // relationships only in a four-face-four or three-face-three
           // (#2907), or when the list already holds it.
@@ -166,7 +177,12 @@ class FigureParamEditor extends StatelessWidget {
         final amount = isFractionAmount(value) ? value! as num : null;
         return _RotationStepper(
           fieldKey: _key,
-          label: figureParamKeyLabel(l10n, paramKey, moveId: moveId),
+          label: figureParamKeyLabel(
+            l10n,
+            paramKey,
+            moveId: moveId,
+            params: params,
+          ),
           value: amount,
           min: _fractionAmountMin,
           firstStep: kFractionOtherSeedAmount.toDouble(),
@@ -192,7 +208,12 @@ class FigureParamEditor extends StatelessWidget {
         final needsChoice = !correctsValue && !spec.validate(value);
         return _RotationStepper(
           fieldKey: _key,
-          label: figureParamKeyLabel(l10n, paramKey, moveId: moveId),
+          label: figureParamKeyLabel(
+            l10n,
+            paramKey,
+            moveId: moveId,
+            params: params,
+          ),
           value: needsChoice
               ? null
               : (value is num ? value! as num : (allowsUnset ? null : 1.0)),
@@ -220,14 +241,24 @@ class FigureParamEditor extends StatelessWidget {
         if (allowsUntimed) {
           return BeatsField(
             fieldKey: _key,
-            label: figureParamKeyLabel(l10n, paramKey, moveId: moveId),
+            label: figureParamKeyLabel(
+              l10n,
+              paramKey,
+              moveId: moveId,
+              params: params,
+            ),
             beats: value is int ? value! as int : null,
             onChanged: onChanged,
           );
         }
         return _IntField(
           fieldKey: _key,
-          label: figureParamKeyLabel(l10n, paramKey, moveId: moveId),
+          label: figureParamKeyLabel(
+            l10n,
+            paramKey,
+            moveId: moveId,
+            params: params,
+          ),
           value: value is int ? value! as int : 0,
           min: 0,
           max: 64,
@@ -236,7 +267,12 @@ class FigureParamEditor extends StatelessWidget {
       case ParamKind.number:
         return _IntField(
           fieldKey: _key,
-          label: figureParamKeyLabel(l10n, paramKey, moveId: moveId),
+          label: figureParamKeyLabel(
+            l10n,
+            paramKey,
+            moveId: moveId,
+            params: params,
+          ),
           value: value is int
               ? value! as int
               : (spec.defaultValue is int ? spec.defaultValue! as int : 0),
@@ -256,7 +292,12 @@ class FigureParamEditor extends StatelessWidget {
             spec.choices?.contains(ParamVocab.unspecified) ?? false;
         return _IntField(
           fieldKey: _key,
-          label: figureParamKeyLabel(l10n, paramKey, moveId: moveId),
+          label: figureParamKeyLabel(
+            l10n,
+            paramKey,
+            moveId: moveId,
+            params: params,
+          ),
           value: value is int
               ? value! as int
               : (placesUnset && value == ParamVocab.unspecified)
@@ -270,14 +311,24 @@ class FigureParamEditor extends StatelessWidget {
       case ParamKind.text:
         return _TextParamField(
           fieldKey: _key,
-          label: figureParamKeyLabel(l10n, paramKey, moveId: moveId),
+          label: figureParamKeyLabel(
+            l10n,
+            paramKey,
+            moveId: moveId,
+            params: params,
+          ),
           value: value is String ? value! as String : '',
           onChanged: onChanged,
         );
       case ParamKind.flag:
         return _FlagSwitch(
           fieldKey: _key,
-          label: figureParamKeyLabel(l10n, paramKey, moveId: moveId),
+          label: figureParamKeyLabel(
+            l10n,
+            paramKey,
+            moveId: moveId,
+            params: params,
+          ),
           value: value is bool ? value! as bool : false,
           onChanged: onChanged,
         );
@@ -438,7 +489,12 @@ class FigureParamEditor extends StatelessWidget {
           !appDropdownOnTouch(context) &&
           selectable.length >= appDropdownFilterFrom,
       decoration: InputDecoration(
-        labelText: figureParamKeyLabel(l10n, paramKey, moveId: moveId),
+        labelText: figureParamKeyLabel(
+          l10n,
+          paramKey,
+          moveId: moveId,
+          params: params,
+        ),
         isDense: denseControls(context),
         // The label stays above the field so the hint is always on view, as
         // a value would be.

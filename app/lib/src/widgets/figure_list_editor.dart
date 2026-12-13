@@ -4180,6 +4180,7 @@ class _FigureDraftCardState extends State<_FigureDraftCard> {
             mixer: widget.mixer,
             formationShape: widget.formationShape,
             moveId: draft.move,
+            params: draft.params,
             fractionAmountFollows: true,
             // An omitted param shows what the figure's own id means by it: a
             // `pass_by`'s `who` is neighbors, its target's unstated (v40).
@@ -4990,6 +4991,7 @@ class _MeanwhileSideEditorState extends State<_MeanwhileSideEditor> {
             mixer: widget.mixer,
             formationShape: widget.formationShape,
             moveId: draft.move,
+            params: draft.params,
             fractionAmountFollows: true,
             value: isStep && entry.key == 'beats'
                 ? _shownStepBeats(context, entry.value)

@@ -79,10 +79,13 @@ void main() {
     test('a value a source can leave out defaults to unspecified (R2)', () {
       // The maintainer's exceptions: a double when no distance is stated
       // (§9.1 point 3), the hand that names box the gnat, and the flags,
-      // counts of beats and free text, which have no "not stated" value.
+      // counts of beats and free text, which have no "not stated" value. A
+      // set goes to both sides unless it says otherwise (the maintainer,
+      // #2850), so its flag is true when left out.
       const exceptions = {
         'ecd_forward_and_back.distance',
         'ecd_box_the_gnat.hand',
+        'ecd_set.bothSides',
       };
       for (final MapEntry(key: id, value: def) in ecdTaxonomy.moves.entries) {
         for (final MapEntry(key: name, value: spec) in def.params.entries) {
@@ -563,8 +566,72 @@ void main() {
         },
       );
       expect(_show(set('right')), 'partner set');
-      expect(_show(set('left')), 'partner set left');
-      expect(_renderer.renderCanonical(set('right')), 'partners set right');
+      expect(_show(set('left')), 'partner set left and right');
+      expect(
+        _renderer.renderCanonical(set('right')),
+        'partners set right bothSides',
+      );
+    });
+
+    group('a set to one side or to both (#2850)', () {
+      Figure set(String? direction, bool? bothSides) => testFigure(
+        move: 'ecd_set',
+        params: {
+          'who': ['partners'],
+          'direction': ?direction,
+          'bothSides': ?bothSides,
+        },
+      );
+
+      test('display names the second side only after a set to the left', () {
+        expect(_show(set('left', true)), 'partner set left and right');
+        expect(_show(set('right', true)), 'partner set');
+        expect(_show(set(null, true)), 'partner set');
+      });
+
+      test('display names the one side a one-sided set goes to', () {
+        expect(_show(set('left', false)), 'partner set left');
+        expect(_show(set('right', false)), 'partner set right');
+        expect(_show(set(null, false)), 'partner set to one side');
+      });
+
+      test('a set that leaves the flag out goes to both sides', () {
+        expect(_show(set('left', null)), _show(set('left', true)));
+        expect(
+          _renderer.renderCanonical(set('left', null)),
+          _renderer.renderCanonical(set('left', true)),
+        );
+      });
+
+      test('canonical text holds the flag by its own name', () {
+        expect(
+          _renderer.renderCanonical(set('left', true)),
+          'partners set left bothSides',
+        );
+        expect(
+          _renderer.renderCanonical(set('left', false)),
+          'partners set left',
+        );
+        expect(
+          _renderer.renderCanonical(set(null, true)),
+          'partners set bothSides',
+        );
+      });
+
+      test('the one-sided and two-sided sets of a side differ', () {
+        for (final side in ['left', 'right']) {
+          expect(
+            _show(set(side, false)),
+            isNot(_show(set(side, true))),
+            reason: side,
+          );
+          expect(
+            _renderer.renderCanonical(set(side, false)),
+            isNot(_renderer.renderCanonical(set(side, true))),
+            reason: side,
+          );
+        }
+      });
     });
 
     test('every movement renders at its suggested values', () {
