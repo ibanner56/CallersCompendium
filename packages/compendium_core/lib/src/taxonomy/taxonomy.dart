@@ -362,14 +362,14 @@ class Taxonomy {
 
   /// Whether a figure of [moveId] never stores [param] as [value], whatever
   /// else it states: the rules of [dropUnstatedParams] that read only the
-  /// param's own value. A figure 8's or an ECD Mad Robin's `double` is 
+  /// param's own value. A figure 8's or an ECD Mad Robin's `double` is
   /// stored only while true, a Rory O'More's `twoPlaces`, a star promenade's
-  /// `center` and `centerHand` and a roll away's `where` only while stated, 
-  /// a contra corners' `fraction` (v41) only while half, and a petronella's 
-  /// `twoPerson`, `who`, `places` and `direction` (v41) only while they are 
-  /// not true, everyone, 1 and right. Search judges a value by this (the 
-  /// Advanced panel offers none it is true of, and the saved-search 
-  /// resolver reports one), because a leaf for such a value could match no 
+  /// `center` and `centerHand` and a roll away's `where` only while stated,
+  /// a contra corners' `fraction` (v41) only while half, and a petronella's
+  /// `twoPerson`, `who`, `places` and `direction` (v41) only while they are
+  /// not true, everyone, 1 and right. Search judges a value by this (the
+  /// Advanced panel offers none it is true of, and the saved-search
+  /// resolver reports one), because a leaf for such a value could match no
   /// stored figure.
   ///
   /// The rules that read a sibling are left out on purpose: an amount kept
