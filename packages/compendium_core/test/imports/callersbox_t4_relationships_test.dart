@@ -363,6 +363,15 @@ void main() {
               isTrue,
               reason: 'no formation',
             );
+            expect(
+              _recheck(
+                line,
+                source: ProvenanceSource.callersbox,
+                formation: FormationShape.other,
+              ).isCustom,
+              isTrue,
+              reason: 'formation other',
+            );
           },
         );
       }

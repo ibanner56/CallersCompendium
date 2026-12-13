@@ -3545,8 +3545,10 @@ If the amended change needs that pass to re-run, it needs a marker of its own.
   - **Re-check:** reads `Opposite neighbor`, `N5` and `Fives` lines as the
     importer does. It reads a trail buddy (`Trail buddy`, `TB`) by the
     dance's formation in a Caller's Box dance alone (`FigureReparser` passes
-    the formation beside #2891's source), and leaves it custom in a dance
-    from any other source, as those imports do. The formation is the one the
+    the formation beside #2891's source; `other` stays custom), and leaves
+    it custom in a dance from any other source. A Dance Organiser import
+    reads it by formation too, but records the `manual` source a dance made
+    in the app records, so Re-check cannot tell its lines from typed ones. The formation is the one the
     dance records now, so a Caller's Box dance whose source stated none, which
     import recorded as duple improper and read with none, reads its trail
     buddy as the shadows on Re-check *(the implementer's call; rejected:

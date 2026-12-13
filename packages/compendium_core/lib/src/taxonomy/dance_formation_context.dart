@@ -74,7 +74,7 @@ R withOwnWording<R>(FormationShape? shape, R Function() body) =>
 ///
 /// In the app's own wording ([withOwnWording]) the words are always
 /// `trailBuddies`; a [code] (`TB`) still reads by the formation. With neither
-/// set, as on Re-check, which does not yet know the dance's formation, none.
+/// set, as on Re-check of a dance from any source but The Caller's Box, none.
 String? trailBuddyDancerSet({bool code = false}) {
   final context = Zone.current[_danceFormationKey] as _DanceFormation?;
   if (context != null && context.ownWording && !code) return 'trailBuddies';

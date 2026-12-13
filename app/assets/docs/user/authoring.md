@@ -1416,7 +1416,8 @@ star promenade line stays as it is.
 A "trail buddy" line is upgraded only in a dance imported from The Caller's
 Box, by the dance's formation as it is now: in a four-facing-four or
 three-facing-three dance it becomes the trail buddies, and in any other
-formation the shadows. In a dance from anywhere else it stays as it is.
+formation the shadows. In a dance whose formation is "other", or from anywhere
+else, it stays as it is.
 
 A dance whose stored figures the app cannot read at all is left out of the scan
 rather than upgraded, and its stored text is not touched. The dance's own page
