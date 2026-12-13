@@ -1,0 +1,14 @@
+{
+  "id": "2873-ecd-hey-for-five",
+  "user_visible": true,
+  "app": {
+    "added": [
+      "English Country Dance has a hey for five, beside the heys for three, four and six. A typed or imported line such as \"hey for five\", \"reel of 5\" or \"reel-for-5\" is read as one, and \"reel for\" now names the other heys too (\"reel for four\"). An older version of the app shows a synced hey for five as \"ecd_hey_for_five\" and keeps it unchanged."
+    ]
+  },
+  "core": {
+    "added": [
+      "ECD taxonomy v2 adds ecd_hey_for_five (who, whom, shoulder, where, fraction, destination), and parseEcdFigureLine reads \"hey for\", \"hey of\", \"reel of\" and \"reel for\" with each hey's number of dancers as a word or a numeral."
+    ]
+  }
+}

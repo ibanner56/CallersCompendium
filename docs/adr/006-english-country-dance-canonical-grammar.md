@@ -33,12 +33,21 @@ bump was this ADR's call (§9.7). The changes still open are:
 - end facing ([#2861](https://github.com/ibanner56/CallersCompendium/issues/2861));
 - head couples, whose shape is still to be ruled on ([#2864](https://github.com/ibanner56/CallersCompendium/issues/2864));
 - mirror figures on ECD's moves ([#2829](https://github.com/ibanner56/CallersCompendium/issues/2829));
-- the hey for five ([#2873](https://github.com/ibanner56/CallersCompendium/issues/2873));
 - a destination on the containers ([#2875](https://github.com/ibanner56/CallersCompendium/issues/2875)).
 
-The last two were asked for on the maintainer's decision sheet for the
-assessment, on 11 December 2026, as their issues record; §9.7's table does
-not list them yet.
+The last one was asked for on the maintainer's decision sheet for the
+assessment, on 11 December 2026, as its issue records; §9.7's table does
+not list it yet. The hey for five
+([#2873](https://github.com/ibanner56/CallersCompendium/issues/2873)) was
+asked for the same way and is now in v2 (below).
+
+### What changed when the hey for five was added (13 December 2026)
+
+`hey_for_five` is a new movement in §7.4, beside the heys for three, four
+and six, with `hey_for_six`'s parameters and display. The maintainer asked
+for it on 11 December 2026, on the decision sheet for the assessment, and
+on 13 December chose a movement of its own over one hey with a count of
+dancers (§9.7). It is in ECD taxonomy v2.
 
 ### What changed when the destinations were implemented (12 December 2026)
 
@@ -319,7 +328,7 @@ is stored as the movement `hand_turn` with `who = partners`, `hand = right`,
 `travel = 1`. It is not stored as a separate "right-hand turn partners"
 entry. Two-hand turns and arm turns are movements of their own (Q12).
 
-The registry (§7) has **52 movements**, each with parameters and a draft
+The registry (§7) has **53 movements**, each with parameters and a draft
 display, and three aliases (`swat_the_flea`, and `balance_ring` and
 `hand_cast`, each listed as a movement of its own). The points left open on acceptance have been answered (§9.1).
 Two questions raised since are open (§9.5, §9.6), and so are four named
@@ -1040,6 +1049,7 @@ transcriptions (§3). Each count is of captions, not of performances.
 | `dolphin_hey` | `who`, `whom`, `shoulder`, `where`, `fraction`, `endFacing` | `{fraction} dolphin hey {where}: {who} pass {whom} {shoulder} shoulder to start, end facing {endFacing}` | |
 | `hey_for_three` | `who`, `whom`, `shoulder`, `where`, `fraction` | `[{fraction}] hey for three [{where}], {who} pass {whom} {shoulder} shoulder to start` | Heys are separate movements by the number of dancers (Q4, the maintainer's answer). `who` starts the hey by passing `whom` first. `where` is the path (`along`, `across`, `diagonally`). Heys danced at the same time by different groups are a `meanwhile`, and parallel or end heys are stored that way, or as source text where that would lose a stated detail. Those storage rules are this ADR's. Contra's `hey_for_three` (v39) is a starting point, but the ECD movement is defined independently. Evidence: "1s left shoulder heys with end couples". |
 | `hey_for_four` | as `hey_for_three` | `[{fraction}] hey for four [{where}], {who} pass {whom} {shoulder} shoulder to start` | As `hey_for_three`, for four dancers (Q4). |
+| `hey_for_five` | as `hey_for_three` | `[{fraction}] hey for five [{where}], {who} pass {whom} {shoulder} shoulder to start` | As `hey_for_three`, for five dancers: the pattern of a hey for three or four, extended. Aliases: "reel of five", "reel for five". Added in ECD taxonomy v2 ([#2873](https://github.com/ibanner56/CallersCompendium/issues/2873)); its parameters are `hey_for_six`'s, the issue's proposal, which the maintainer chose on 13 December 2026. |
 | `hey_for_six` | as `hey_for_three` | `[{fraction}] hey for six [{where}], {who} pass {whom} {shoulder} shoulder to start` | As `hey_for_three`, for six dancers. Added from a caller's notes ("Hey for 6 halfway", §9.3). |
 | `tandem_reel` | `who`, `whom`, `shoulder`, `where` | `{who} [{where}] tandem reel` | Alias: "Shetland reel". A reel is its own movement (Q4). The name and parameters are this ADR's. Evidence: "a Shetland (tandem) reel for three couples". |
 | `mirror_hey` | `who`, `whom`, `fraction` | `[{fraction}] mirror hey, {who} splitting {whom} to start` | The maintainer's definition (Q10d): "Mirror heys have one couple splitting another to start, almost always along the set. We could probably go with always along the set for now and adjust later if we need to." So it has no `where`, and is always along the set. `who` is the couple that splits and `whom` the couple split. The parameters, and the alias "Grimstock hey", are this ADR's. |
@@ -1737,9 +1747,11 @@ that bump (v2); the rest join v2 while it is unreleased, as `crosses` and
 the destinations
 ([#2860](https://github.com/ibanner56/CallersCompendium/issues/2860)), a
 balance's shape
-([#2809](https://github.com/ibanner56/CallersCompendium/issues/2809)) and the
+([#2809](https://github.com/ibanner56/CallersCompendium/issues/2809)), the
 double Mad Robin
-([#2862](https://github.com/ibanner56/CallersCompendium/issues/2862)) have. The
+([#2862](https://github.com/ibanner56/CallersCompendium/issues/2862)) and the
+hey for five
+([#2873](https://github.com/ibanner56/CallersCompendium/issues/2873)) have. The
 maintainer confirmed on 12 December that the assessment is done. The shapes in
 each issue are
 proposals; the rulings here are not.
@@ -1756,6 +1768,7 @@ proposals; the rulings here are not.
 | **Double figure eight:** the couple that starts by crossing and the couple that starts by casting are named `crosses` and `casts` (§7.4). Turning `double` off sets them back to unstated; an unstated one is not stored; and the line keeps `who` as well as naming them. Implemented in ECD v2. | The maintainer, 10 December (the names; the author had proposed reusing `who` and `whom`) and 12 December (the rest). | [#2863](https://github.com/ibanner56/CallersCompendium/issues/2863) |
 | **Head couples** as a selector, beside `sideCouples` (§6.2). | The author's recommendation; the maintainer asked on 11 December for it to be tracked. Its shape is not yet ruled on. | [#2864](https://github.com/ibanner56/CallersCompendium/issues/2864) |
 | **Mirror figures:** mirror directions in English dances are tracked with contra's. They include a mirror shoulder round, and turn single "away from" or "toward" partner, which is a mirror turn (§7.2). | The maintainer, 10 and 11 December | [#2829](https://github.com/ibanner56/CallersCompendium/issues/2829) |
+| **Hey for five:** a movement of its own, `hey_for_five`, beside the heys for three, four and six, with `hey_for_six`'s parameters (§7.4). Implemented in ECD taxonomy v2. | The maintainer: asked for on 11 December, on the decision sheet for this assessment; on 13 December chose a movement of its own over one hey with a count of dancers, which would have merged four shipped movements and rewritten stored figures, against Q4. | [#2873](https://github.com/ibanner56/CallersCompendium/issues/2873) |
 | **Spiral:** a movement with parameters for direction, travel, and in or out (§7.5). Implemented in ECD taxonomy v2. | The maintainer, 11 December, on the decision sheet for this assessment. On 12 December the maintainer asked for it to be implemented and approved the proposed names and values. | [#2874](https://github.com/ibanner56/CallersCompendium/issues/2874) |
 | **Antony's Database** (Antony Heywood's catalogue, §3): a dance's ID there is recorded as a source citation, not as the import provenance. How the ID is held in the citation is proposed in the issue. | The maintainer, 10 December, approving the author's recommendation. The author rejected `Provenance.externalId`, because a dance has one provenance, which records where it was imported from. | [#2865](https://github.com/ibanner56/CallersCompendium/issues/2865) |
 

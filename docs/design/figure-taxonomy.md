@@ -3689,6 +3689,28 @@ bumps](#dance-links-and-taxonomy-bumps)).
     maintainer chose to ship it now, with contra's change (2026-12-12), rather
     than hold it for the end of the gap assessment as #2809 first proposed.
 
+- v2, also (`ecd_hey_for_five`, issue #2873, ADR-006 §7.4, §9.7): a hey for
+    five, five dancers weaving along a line. A movement of its own, a copy
+    of `ecd_hey_for_six`: `who`, `whom`, `shoulder`, `where`, `fraction`,
+    `destination` and `beats` (16), with the same template, so it reads
+    "half hey for five, ones pass neighbor right shoulder to start". The
+    maintainer asked for it on 11 December 2026 and chose on 13 December
+    2026 a movement of its own over one hey with a count of dancers, which
+    would have merged four shipped movements, rewritten stored figures, and
+    gone back on ADR-006's Q4 ("Heys are separate movements by the number of
+    dancers"). The line reader reads `hey for`, `hey of`, `reel of` and
+    `reel for` with `five` or `5` (a hyphenated `reel-for-5` is `reel for
+    5`). It reads the same four names, as a word or a numeral, for the heys
+    for three, four and six, which had gaps among them (no hey read `reel
+    for`, and six lacked `hey of` and `reel of 6`); that widening is the
+    implementer's call. A line naming a reel of couples (`reel for three
+    couples`) still stays custom. Purely additive, as spiral is: no stored
+    figure changes, so no migration and no marker of its own (v2's one-time
+    rebuild covers it). A line stored as text before this reads as a hey for
+    five once the user re-checks their imported figures. **Older devices
+    (v1)** show a synced `ecd_hey_for_five` as an unknown move, its bare ID,
+    and keep it as it is (ADR-006 §5.1).
+
 ### Square taxonomy versions
 
 `squareTaxonomyVersion` (`square_taxonomy.dart`) is the same kind of

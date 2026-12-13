@@ -9,7 +9,8 @@ import 'taxonomy.dart';
 /// history") in `docs/design/figure-taxonomy.md`. Version 1 is the registry ADR-006 §7
 /// accepted; version 2 adds `spiral` (#2874), a double figure eight's
 /// `crosses` and `casts` (#2863), the destinations of #2860 (§6.4), a
-/// balance's formation (#2809), and a Mad Robin's `double` (#2862).
+/// balance's formation (#2809), a Mad Robin's `double` (#2862), and
+/// `hey_for_five` (#2873).
 const int ecdTaxonomyVersion = 2;
 
 /// The prefix of every ECD move ID (ADR-006 §5.1). The IDs in ADR-006's
@@ -729,6 +730,28 @@ final Taxonomy ecdTaxonomy = Taxonomy(
           '[{fraction}] {move} [{where}] [, {who}] [pass {whom}] '
           '[{shoulder} shoulder to start] [, {destination}]',
       searchKeywords: const ['reel of four', 'straight hey'],
+    ),
+    // v2 (#2873): a hey for five, five dancers weaving along a line. A
+    // movement of its own, shaped as `hey_for_six` is, by the maintainer's
+    // choice of 13 December 2026 (ADR-006 §7.4, Q4).
+    MoveDef(
+      id: '${_p}hey_for_five',
+      displayName: 'hey for five',
+      params: {
+        'who': _who,
+        'whom': _whom,
+        'shoulder': _shoulder,
+        'where': _where(_heyPaths),
+        'fraction': _fraction,
+        'destination': _destination,
+        ecdDestinationOfParam: _destinationOf,
+        ecdDestinationTextParam: _destinationText,
+        'beats': _beats(16),
+      },
+      renderTemplate:
+          '[{fraction}] {move} [{where}] [, {who}] [pass {whom}] '
+          '[{shoulder} shoulder to start] [, {destination}]',
+      searchKeywords: const ['hey for 5', 'reel of five'],
     ),
     MoveDef(
       id: '${_p}hey_for_six',

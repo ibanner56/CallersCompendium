@@ -240,6 +240,29 @@ void main() {
       expect(ecdTaxonomy.validateFigure(back), isEmpty);
     });
 
+    test('a hey for five reads back (ECD taxonomy v2, #2873)', () {
+      // The frozen dictionary has never seen this move: its id costs its own
+      // bytes in the link and still reads back exactly.
+      final figure = testFigure(
+        move: 'ecd_hey_for_five',
+        params: const {
+          'who': ['ones'],
+          'whom': 'neighbors',
+          'shoulder': 'right',
+          'fraction': 'half',
+          'beats': 8,
+        },
+      );
+      final json = _bundle(figures: [figure]);
+      final read = decodeArchive(decodeDanceLink(encodeDanceLink(json)));
+      expect(read.errors, isEmpty);
+      final source = read.archive.dances.single.figuresSource;
+      final back = (source as DecodedFigures).figures.single;
+      expect(back.move, 'ecd_hey_for_five');
+      expect(back.params, figure.params);
+      expect(ecdTaxonomy.validateFigure(back), isEmpty);
+    });
+
     test('a square sweep a quarter reads back (square taxonomy v2)', () {
       // A move the frozen dictionary has never seen costs its own bytes in
       // the link and still reads back exactly.

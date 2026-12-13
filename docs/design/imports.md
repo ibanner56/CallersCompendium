@@ -4087,6 +4087,12 @@ ECD dance.
   other reading of the step: `cast to 2s` stays custom, `to change places`
   (a movement) and `to face partner's place` (a facing) leave the line
   unread, and `to the left three places` is still a side and a count.
+- **Heys by their number of dancers** (#2873, ECD taxonomy v2). `hey for`,
+  `hey of`, `reel of` or `reel for`, followed by `three`, `four`, `five` or
+  `six` or the numeral, is that hey (`straight hey` is a hey for four too).
+  A hyphenated `reel-for-5` reads as `reel for 5`. A reel of couples
+  (`reel for three couples`) stays custom: `couples` has no place to be
+  held.
 - **Spiral** (#2874, ECD taxonomy v2). `spiral`, and `spiral`, `spiralling`
   or `spiraling` followed by `in` or `out`, is `ecd_spiral` with that
   `inOut`. A spin (`clockwise`, `ACW`) is its `direction`, an amount

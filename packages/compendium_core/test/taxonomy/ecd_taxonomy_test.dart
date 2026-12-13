@@ -24,6 +24,8 @@ const _adrMovements = {
   'bend_line',
   // §7.5, added in taxonomy v2 (#2874)
   'spiral',
+  // §7.4, added in taxonomy v2 (#2873)
+  'hey_for_five',
   // §9.3, from the check against one caller's notes
   'pull_by', 'hey_for_six', 'petronella', 'contra_corners',
 };
@@ -1013,6 +1015,17 @@ void _heyStartersEachShown() {
         }),
       ),
       'hey for six, ones pass neighbor',
+    );
+    expect(
+      _show(
+        hey('ecd_hey_for_five', {
+          'who': ['ones'],
+          'whom': 'neighbors',
+          'shoulder': 'right',
+          'fraction': 'half',
+        }),
+      ),
+      'half hey for five, ones pass neighbor right shoulder to start',
     );
     expect(
       _show(hey('ecd_dolphin_hey', {'whom': 'neighbors'})),
