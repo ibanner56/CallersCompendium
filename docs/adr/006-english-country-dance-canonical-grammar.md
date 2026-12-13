@@ -797,7 +797,14 @@ dance forms:
   time**, e.g. "1s cast down **as** 2s lead up". Displayed joined by
   "while".
 - **`modifier`**: one core action plus modifiers that describe it, rendered
-  as "*X*, *Y*-ing", e.g. "up a double and back, *bending the line*".
+  as "*X*, *Y*-ing", e.g. "up a double and back, *bending the line*". Each
+  movement has its own modifier wording, ruled by the maintainer on 13
+  December 2026 ([#2945](https://github.com/ibanner56/CallersCompendium/issues/2945)):
+  "-ing" on the verb ("turning single", "passing through"), "with a" before
+  a named figure ("with a mad robin", "with rights and lefts"), or a verb
+  before the figure's own words ("turning right hands across", "going up a
+  double and back"). The wording is display only; the line reader still
+  reads back only ", bending the line".
 - **`sequence`**: two to four steps danced in order and shown as one line,
   joined as an English list ("set and turn single"). Its uses are in §5.4,
   and its ECD timing in §5.5.

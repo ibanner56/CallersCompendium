@@ -3947,6 +3947,18 @@ bumps](#dance-links-and-taxonomy-bumps)).
       need no re-index; its validation rejects the value as
       `invalid_param_value`, as for any value a build does not know. No
       stored figure changes.
+- v2, also (a shoulder round's shoulder, #2945): `ecd_shoulder_round`'s
+    template named the shoulder twice, "partners right shoulder shoulder
+    round" in display and canonical text alike. It now reads `{who}
+    [{shoulder}] {move}`, "partners right shoulder round". The maintainer
+    chose on 2026-12-13 to fix it with #2945's modifier wording.
+    - **Canonical text** changes for a shoulder round that states its
+      shoulder. ECD v2 has not shipped, so the v2 rebuild
+      (`ecdTaxonomyV2CanonicalRebuildDoneKey`) re-indexes it, and it needs no
+      marker of its own. The ECD line reader already read both wordings as
+      the same figure; a test now reads the new one back.
+    - **Older devices (ECD v1)** still show and index the doubled word. No
+      stored figure changes.
 
 ### Square taxonomy versions
 

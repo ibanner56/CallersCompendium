@@ -13,7 +13,8 @@ import 'taxonomy.dart';
 /// destination (#2875), the head couples and the head and side dancers by
 /// role as selectors (#2864), a set's [ecdSetBothSidesParam] (#2850), and
 /// end facing built from selectors, with a `custom` fallback and a `face`
-/// step of its own (#2861).
+/// step of its own (#2861), and a shoulder round that names its shoulder once
+/// (#2945).
 const int ecdTaxonomyVersion = 2;
 
 /// `ecd_set.bothSides` (ECD taxonomy v2, #2850): whether a set goes to its
