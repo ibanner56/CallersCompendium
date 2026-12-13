@@ -607,9 +607,9 @@ and everything after the figures moves into a column of its own beside them.
 chip under the **Figures** heading saying what the check found when it danced
 the figures in order:
 
-- **Works** — every figure can be danced from where the dancers stand, and the
-  set progresses where the dance marks the progression.
-- **Works, progression assumed** — the same, but the dance doesn't mark which
+- **Verified** — every figure can be danced from where the dancers stand, and
+  the set progresses where the dance marks the progression.
+- **Verified, progression assumed** — the same, but the dance doesn't mark which
   figure progresses, so the check assumed one. Select the chip to see which; if
   the dance progresses somewhere else, mark that figure as the progression when
   you edit the dance.
@@ -623,6 +623,12 @@ the figures in order:
 When the dance doesn't mark its progression, **Doesn't progress** and **A
 figure didn't fit** add **progression assumed** too, because the guess may be
 what went wrong rather than the dance.
+
+The chip is tinted to match: the theme's "done" color (usually green) for
+**Verified** and **Verified, progression assumed**, its error color for
+**Doesn't progress** and **A figure didn't fit**, and a neutral color for
+**Can't check yet**. Each result also has its own icon and words, so the color
+is never the only sign.
 
 The editor shows the same chip under the figure list, so you can see the
 result change as you edit: see [Check the choreography as you go](./authoring.md#check-the-choreography-as-you-go).

@@ -17,7 +17,7 @@
   Rubric's integration, not on GitHub. §6.2 carries the new target; the
   85%/70% wording stays beside it for the record. The switch §5.6 describes
   is **Check choreography** in Settings ▸ Experimental, and §3.1 notes what
-  its first version shows.
+  its first version shows and how the app labels and colours its states.
 
 ## How to read this record
 
@@ -179,6 +179,17 @@ the figure for **A figure didn't fit** and **Can't check yet**, and every
 figure assumed to progress, but not where the dancers end up, who Rubric
 expected or who was there: `verifyDance` does not return those yet. They
 remain the aim of this table; §3.2's formations are what would carry them.
+
+*Amended (2026-12-13).* *The maintainer decided* that the app labels
+**Works** as **Verified** (and **Works if the progression is where we
+assumed** as **Verified, progression assumed**), and that the chip is tinted
+by result: the theme's "done" status colour for both, its error colour for
+**Doesn't progress** and **A figure didn't fit**, and a neutral for **Can't
+check yet**. The state names above, and Rubric's `Works` types, are
+unchanged. *Author's call*: both compiled results share the "done" colour,
+so the rule below that a result resting on a guess must not read like one
+resting on the record is met by the chip's words ("progression assumed")
+and its own icon, not by its colour.
 
 - *The maintainer decided* that a dance must be checkable for the product to
   be useful: every figure in the taxonomy should work for its standard usage.

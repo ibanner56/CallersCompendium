@@ -16282,11 +16282,11 @@ class AppLocalizationsNl extends AppLocalizations {
   String get danceCheckRunning => 'Choreografie wordt gecontroleerd…';
 
   @override
-  String get danceCheckWorks => 'Werkt';
+  String get danceCheckWorks => 'Geverifieerd';
 
   @override
   String get danceCheckWorksIfProgressionAssumed =>
-      'Werkt, progressie aangenomen';
+      'Geverifieerd, progressie aangenomen';
 
   @override
   String get danceCheckDoesNotProgress => 'Progresseert niet';

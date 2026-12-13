@@ -21854,13 +21854,13 @@
   "@danceCheckRunning": {
     "description": "Chip label on a contra dance's details and in the dance editor while the experimental choreography check runs."
   },
-  "danceCheckWorks": "Works",
+  "danceCheckWorks": "Verified",
   "@danceCheckWorks": {
-    "description": "Choreography check result: every figure could be danced and the set progresses as the dance marks it (ADR-008 §3.1 \"Works\")."
+    "description": "Choreography check result: every figure could be danced and the set progresses as the dance marks it (ADR-008 §3.1 \"Works\", which the app labels \"Verified\")."
   },
-  "danceCheckWorksIfProgressionAssumed": "Works, progression assumed",
+  "danceCheckWorksIfProgressionAssumed": "Verified, progression assumed",
   "@danceCheckWorksIfProgressionAssumed": {
-    "description": "Choreography check result: the figures work, but the dance does not mark which figure progresses, so the check assumed one. Must read as weaker than \"Works\"."
+    "description": "Choreography check result: the figures work, but the dance does not mark which figure progresses, so the check assumed one. Must read as weaker than \"Verified\"."
   },
   "danceCheckDoesNotProgress": "Doesn't progress",
   "@danceCheckDoesNotProgress": {
@@ -21876,11 +21876,11 @@
   },
   "danceCheckWorksBody": "Every figure can be danced from where the dancers stand, and the set progresses as the dance marks it.",
   "@danceCheckWorksBody": {
-    "description": "Explanation sheet body for the \"Works\" result."
+    "description": "Explanation sheet body for the \"Verified\" result."
   },
   "danceCheckWorksIfProgressionAssumedBody": "Every figure can be danced, and the set progresses if the dance progresses where the check assumed.",
   "@danceCheckWorksIfProgressionAssumedBody": {
-    "description": "Explanation sheet body for the \"Works, progression assumed\" result. Followed by where the check assumed the progression."
+    "description": "Explanation sheet body for the \"Verified, progression assumed\" result. Followed by where the check assumed the progression."
   },
   "danceCheckAssumedNote": "The dance doesn't mark where it progresses, so the check assumed it progresses here:",
   "@danceCheckAssumedNote": {

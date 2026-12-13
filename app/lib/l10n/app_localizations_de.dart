@@ -16321,11 +16321,11 @@ class AppLocalizationsDe extends AppLocalizations {
   String get danceCheckRunning => 'Choreografie wird geprüft…';
 
   @override
-  String get danceCheckWorks => 'Funktioniert';
+  String get danceCheckWorks => 'Verifiziert';
 
   @override
   String get danceCheckWorksIfProgressionAssumed =>
-      'Funktioniert, Progression angenommen';
+      'Verifiziert, Progression angenommen';
 
   @override
   String get danceCheckDoesNotProgress => 'Progressiert nicht';

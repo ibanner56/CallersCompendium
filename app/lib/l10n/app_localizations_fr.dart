@@ -16412,11 +16412,11 @@ class AppLocalizationsFr extends AppLocalizations {
   String get danceCheckRunning => 'Vérification de la chorégraphie…';
 
   @override
-  String get danceCheckWorks => 'Fonctionne';
+  String get danceCheckWorks => 'Vérifiée';
 
   @override
   String get danceCheckWorksIfProgressionAssumed =>
-      'Fonctionne, progression supposée';
+      'Vérifiée, progression supposée';
 
   @override
   String get danceCheckDoesNotProgress => 'Ne progresse pas';

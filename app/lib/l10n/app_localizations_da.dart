@@ -16185,11 +16185,11 @@ class AppLocalizationsDa extends AppLocalizations {
   String get danceCheckRunning => 'Tjekker koreografien…';
 
   @override
-  String get danceCheckWorks => 'Virker';
+  String get danceCheckWorks => 'Verificeret';
 
   @override
   String get danceCheckWorksIfProgressionAssumed =>
-      'Virker, progression antaget';
+      'Verificeret, progression antaget';
 
   @override
   String get danceCheckDoesNotProgress => 'Progresserer ikke';

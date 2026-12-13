@@ -16,6 +16,8 @@ import 'package:material_ui/material_ui.dart';
 
 import 'package:compendium_app/l10n/app_localizations_en.dart';
 import 'package:compendium_app/src/data/choreography_check.dart';
+import 'package:compendium_app/src/theme/app_theme.dart';
+import 'package:compendium_app/src/theme/app_theme_extension.dart';
 import 'package:compendium_app/src/widgets/choreography_check_chip.dart';
 
 import '../support/l10n_harness.dart';
@@ -34,8 +36,10 @@ Future<void> _pump(
   Dance dance, {
   FigureDescriber describe = _describe,
   bool canEdit = true,
+  ThemeData? theme,
 }) => tester.pumpWidget(
   MaterialApp(
+    theme: theme,
     localizationsDelegates: testLocalizationsDelegates,
     supportedLocales: testSupportedLocales,
     home: Scaffold(
@@ -443,6 +447,89 @@ void main() {
         expect(sameChoreography(base, changed), isFalse);
       });
     }
+  });
+
+  group('the chip is tinted by result', () {
+    final results = <String, (Verification, Color Function(AppThemeExtension))>{
+      'Verified': (const Works(), (e) => e.statusFinalized),
+      'Verified, progression assumed': (
+        const WorksIfProgressionAssumed([0]),
+        (e) => e.statusFinalized,
+      ),
+      "Doesn't progress": (const DoesNotProgress(), (e) => e.statusBroken),
+      "A figure didn't fit": (const FigureDidNotFit(0), (e) => e.statusBroken),
+      "Can't check yet": (
+        const CannotCheckYet(CannotCheckReason.freeText),
+        (e) => e.statusDeprecated,
+      ),
+    };
+    for (final themeEntry in {
+      'light': AppTheme.light,
+      'dark': AppTheme.dark,
+      'high contrast': AppTheme.highContrast,
+    }.entries) {
+      for (final MapEntry(key: name, value: (result, token))
+          in results.entries) {
+        testWidgets('$name, ${themeEntry.key}', (tester) async {
+          answer(result);
+          final theme = themeEntry.value;
+          await _pump(tester, _dance('d'), theme: theme);
+          await tester.pump();
+          final ext = theme.extension<AppThemeExtension>()!;
+          final color = token(ext);
+          final button = tester.widget<ButtonStyleButton>(
+            find.byKey(const ValueKey('choreography-check-chip')),
+          );
+          final style = button.style!;
+          expect(
+            style.backgroundColor!.resolve({}),
+            color.withValues(alpha: AppThemeExtension.statusTintAlpha),
+          );
+          expect(style.side!.resolve({})!.color, color);
+          expect(
+            style.foregroundColor!.resolve({}),
+            theme.colorScheme.onSurface,
+          );
+          // Hover and press lighten toward the surface, the overlay
+          // palette_contrast_test.dart holds to AA.
+          for (final state in [WidgetState.hovered, WidgetState.pressed]) {
+            expect(
+              style.overlayColor!.resolve({state})!.withValues(alpha: 1),
+              theme.colorScheme.surface.withValues(alpha: 1),
+            );
+          }
+          expect(
+            _iconOf(tester).color,
+            AppThemeExtension.statusIconColor(color, theme.colorScheme),
+          );
+        });
+      }
+    }
+
+    testWidgets('the check while it runs is not tinted', (tester) async {
+      choreographyCheckRunner = (_) => Completer<Verification>().future;
+      await _pump(tester, _dance('d'), theme: AppTheme.light);
+      final button = tester.widget<ButtonStyleButton>(
+        find.byKey(const ValueKey('choreography-check-running')),
+      );
+      expect(button.style, isNull);
+    });
+
+    testWidgets('each kind of result has its own icon', (tester) async {
+      final icons = <IconData?>{};
+      for (final (i, result) in results.values.map((r) => r.$1).indexed) {
+        answer(result);
+        await _pump(
+          tester,
+          _dance('d').copyWith(
+            progression: Progression.values[i % Progression.values.length],
+          ),
+        );
+        await tester.pumpAndSettle();
+        icons.add(_iconOf(tester).icon);
+      }
+      expect(icons, hasLength(results.length));
+    });
   });
 
   test('the check applies to contra dances only', () {

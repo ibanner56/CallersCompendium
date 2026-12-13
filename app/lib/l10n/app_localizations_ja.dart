@@ -15532,10 +15532,10 @@ class AppLocalizationsJa extends AppLocalizations {
   String get danceCheckRunning => '振り付けをチェック中…';
 
   @override
-  String get danceCheckWorks => '踊れます';
+  String get danceCheckWorks => '検証済み';
 
   @override
-  String get danceCheckWorksIfProgressionAssumed => '踊れます（プログレッションは推定）';
+  String get danceCheckWorksIfProgressionAssumed => '検証済み（プログレッションは推定）';
 
   @override
   String get danceCheckDoesNotProgress => 'プログレッションしません';

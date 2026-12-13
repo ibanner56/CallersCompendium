@@ -23285,16 +23285,16 @@ abstract class AppLocalizations {
   /// **'Checking choreography…'**
   String get danceCheckRunning;
 
-  /// Choreography check result: every figure could be danced and the set progresses as the dance marks it (ADR-008 §3.1 "Works").
+  /// Choreography check result: every figure could be danced and the set progresses as the dance marks it (ADR-008 §3.1 "Works", which the app labels "Verified").
   ///
   /// In en, this message translates to:
-  /// **'Works'**
+  /// **'Verified'**
   String get danceCheckWorks;
 
-  /// Choreography check result: the figures work, but the dance does not mark which figure progresses, so the check assumed one. Must read as weaker than "Works".
+  /// Choreography check result: the figures work, but the dance does not mark which figure progresses, so the check assumed one. Must read as weaker than "Verified".
   ///
   /// In en, this message translates to:
-  /// **'Works, progression assumed'**
+  /// **'Verified, progression assumed'**
   String get danceCheckWorksIfProgressionAssumed;
 
   /// Choreography check result: every figure could be danced, but the dancers do not end where the progression says. What the check found, not a verdict on the dance.
@@ -23315,13 +23315,13 @@ abstract class AppLocalizations {
   /// **'Can\'t check yet'**
   String get danceCheckCannotCheckYet;
 
-  /// Explanation sheet body for the "Works" result.
+  /// Explanation sheet body for the "Verified" result.
   ///
   /// In en, this message translates to:
   /// **'Every figure can be danced from where the dancers stand, and the set progresses as the dance marks it.'**
   String get danceCheckWorksBody;
 
-  /// Explanation sheet body for the "Works, progression assumed" result. Followed by where the check assumed the progression.
+  /// Explanation sheet body for the "Verified, progression assumed" result. Followed by where the check assumed the progression.
   ///
   /// In en, this message translates to:
   /// **'Every figure can be danced, and the set progresses if the dance progresses where the check assumed.'**

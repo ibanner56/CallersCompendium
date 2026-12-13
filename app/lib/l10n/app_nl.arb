@@ -15362,13 +15362,13 @@
   "@danceCheckRunning": {
     "x-sourceSha256": "2178acb6426a7860d54f78d21468e2c772113a4241bd9cdfffe927af786c14a8"
   },
-  "danceCheckWorks": "Werkt",
+  "danceCheckWorks": "Geverifieerd",
   "@danceCheckWorks": {
-    "x-sourceSha256": "2b4c8c6d38db43a9b038d256f1b54d9685ecc1578603d82f3f49f2bda9922efe"
+    "x-sourceSha256": "4f7838402f37674e8ebedb6cf048c0aea66bacdb25607aa3eee4b53093d83f5c"
   },
-  "danceCheckWorksIfProgressionAssumed": "Werkt, progressie aangenomen",
+  "danceCheckWorksIfProgressionAssumed": "Geverifieerd, progressie aangenomen",
   "@danceCheckWorksIfProgressionAssumed": {
-    "x-sourceSha256": "9d77b8fb75fd362766c68c790aeca1413b36afbbcc079c71bf2df3bed33fbb16"
+    "x-sourceSha256": "8c2cf2dc848c9476e1844b05d56df8fd572668f57f8ea199474f9141448eb8a0"
   },
   "danceCheckDoesNotProgress": "Progresseert niet",
   "@danceCheckDoesNotProgress": {
