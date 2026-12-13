@@ -14,8 +14,9 @@ import 'taxonomy.dart';
 /// destination (#2875), the head couples and the head and side dancers by
 /// role as selectors (#2864), a set's [ecdSetBothSidesParam] (#2850),
 /// end facing built from selectors, with a `custom` fallback and a `face`
-/// step of its own (#2861), and mirror figures (#2829): a shoulder round's
-/// `mirror` shoulder and a turn single toward or away from the partner.
+/// step of its own (#2861), and mirror figures (#2829): a `mirror` shoulder
+/// on shoulder round, siding and back to back, a `mirror` hand on hand and
+/// arm turns, and a turn single toward or away from the partner.
 const int ecdTaxonomyVersion = 2;
 
 /// `ecd_set.bothSides` (ECD taxonomy v2, #2850): whether a set goes to its
@@ -167,12 +168,24 @@ const _shoulder = ParamSpec(
   choices: ['right', 'left', _u],
 );
 
-/// ECD `shoulder_round`'s shoulder (ECD taxonomy v2, #2829): a side, or
-/// [mirrorSide], the same token contra's shoulder round takes (the
-/// maintainer, 12 December 2026). ECD's mirror has no `center`: English
-/// mirror figures rarely have one pair splitting the other.
+/// The shoulder of ECD `shoulder_round`, `siding` and `back_to_back` (ECD
+/// taxonomy v2): a side, or [mirrorSide], the same token contra's shoulder
+/// round takes. The maintainer ruled the shoulder round's shape on 12
+/// December 2026 (#2829), and on 13 December that siding and back to back
+/// carry a mirror too (the rest of #2829). ECD's mirror has no `center`: English mirror
+/// figures rarely have one pair splitting the other.
 const _shoulderOrMirror = ParamSpec(
   ParamKind.shoulder,
+  defaultValue: _u,
+  choices: ['right', 'left', mirrorSide, _u],
+);
+
+/// The hand of ECD `hand_turn` and `arm_turn` (ECD taxonomy v2, after #2829): a
+/// side, or [mirrorSide], as contra's allemande takes it. The maintainer
+/// ruled on 13 December 2026 that hand and arm turns carry a mirror. No
+/// `center`, as for [_shoulderOrMirror].
+const _handOrMirror = ParamSpec(
+  ParamKind.handedness,
   defaultValue: _u,
   choices: ['right', 'left', mirrorSide, _u],
 );
@@ -402,7 +415,7 @@ final Taxonomy ecdTaxonomy = Taxonomy(
       displayName: 'hand turn',
       params: {
         'who': _who,
-        'hand': _hand,
+        'hand': _handOrMirror,
         'travel': _travel,
         'endFacing': _endFacing,
         ecdEndFacingWhomParam: _endFacingWhom,
@@ -449,7 +462,7 @@ final Taxonomy ecdTaxonomy = Taxonomy(
       displayName: 'arm turn',
       params: {
         'who': _who,
-        'hand': _hand,
+        'hand': _handOrMirror,
         'travel': _travel,
         'endFacing': _endFacing,
         ecdEndFacingWhomParam: _endFacingWhom,
@@ -1085,7 +1098,7 @@ final Taxonomy ecdTaxonomy = Taxonomy(
       displayName: 'back-to-back',
       params: {
         'who': _who,
-        'shoulder': _shoulder,
+        'shoulder': _shoulderOrMirror,
         'travel': _travel,
         'where': _where(['across', 'along']),
         'endFacing': _endFacing,
@@ -1106,7 +1119,7 @@ final Taxonomy ecdTaxonomy = Taxonomy(
       displayName: 'siding',
       params: {
         'who': _who,
-        'shoulder': _shoulder,
+        'shoulder': _shoulderOrMirror,
         'where': _where(['across', 'along']),
         'style': const ParamSpec(
           ParamKind.choice,

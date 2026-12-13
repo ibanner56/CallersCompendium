@@ -1512,6 +1512,35 @@ Object? _shoulder(
 
 Object? _where(_Bag bag, List<String> allowed) => _oneOf(bag, 'where', allowed);
 
+/// The verb rules whose movement takes a mirror (ECD v2, #2829): a
+/// `mirror` before the verb, or each role's side named after it, reads as
+/// the [mirrorSide] in its side param ([_mirrorOr]).
+const Set<String> _mirrorRules = {
+  'shoulder_round',
+  'siding',
+  'back_to_back',
+  'arm_turn',
+  'turn',
+};
+
+/// A movement's side, or [mirrorSide] when the line says mirror (`mirror
+/// siding`), or names each role's side after it (`, role1s by the right,
+/// role2s by the left`), with those words as the note: the maintainer's
+/// ruling of 12 December 2026 for shoulder round (#2829), which keeps
+/// which role takes which side. A mirror beside a stated [side] is
+/// unreadable ([_fail]).
+(Object?, String?) _mirrorOr(_Bag bag, Object? side) {
+  final mirror = bag.take<bool>('mirror') == true;
+  final roleSides = bag.take<String>('roleSides');
+  if (!mirror && roleSides == null) return (side, null);
+  if (side != null) return (_fail, null);
+  return (mirrorSide, roleSides);
+}
+
+/// [params] with [note] as the step's note, or null when [params] is.
+Map<String, Object?>? _withNote(Map<String, Object?>? params, String? note) =>
+    params == null ? null : {...params, _noteSlot: ?note};
+
 /// A gate's params, for `gate` and its other name, `hand cast`. Dancers named
 /// straight after the movement: no preposition reads as its `whom`.
 Map<String, Object?>? _gateParams(_Bag b, _Context c) {
@@ -1699,16 +1728,19 @@ final Map<String, _MoveRule> _rules = {
       'destination': _dest(b),
     }),
   ),
-  'arm_turn': _MoveRule(
-    'ecd_arm_turn',
-    (b, c) => _params({
-      'who': _whoOf(b),
-      'hand': _hand(b),
-      'travel': _travel(b),
-      'endFacing': b.take<String>('endFacing'),
-      'destination': _dest(b),
-    }),
-  ),
+  'arm_turn': _MoveRule('ecd_arm_turn', (b, c) {
+    final (hand, note) = _mirrorOr(b, _hand(b));
+    return _withNote(
+      _params({
+        'who': _whoOf(b),
+        'hand': hand,
+        'travel': _travel(b),
+        'endFacing': b.take<String>('endFacing'),
+        'destination': _dest(b),
+      }),
+      note,
+    );
+  }),
   'shoulder_round': _MoveRule('ecd_shoulder_round', (b, c) {
     // `mirror shoulder round` (`mirror gypsy`), or each role's side named
     // after it (`, role1s by the right, role2s by the left`): the two turn
@@ -1716,19 +1748,16 @@ final Map<String, _MoveRule> _rules = {
     // shoulder, as contra's is; the roles' sides are kept as the note, so
     // the import keeps which role takes which shoulder (the maintainer, 12
     // December 2026).
-    final mirror = b.take<bool>('mirror') == true;
-    final roleSides = b.take<String>('roleSides');
-    final shoulder = _shoulder(b);
-    final mirrored = mirror || roleSides != null;
-    if (mirrored && shoulder != null) return null;
-    final params = _params({
-      'who': _whoOf(b),
-      'shoulder': mirrored ? mirrorSide : shoulder,
-      'travel': _travel(b),
-      'destination': _dest(b),
-    });
-    if (params == null) return null;
-    return {...params, _noteSlot: ?roleSides};
+    final (shoulder, note) = _mirrorOr(b, _shoulder(b));
+    return _withNote(
+      _params({
+        'who': _whoOf(b),
+        'shoulder': shoulder,
+        'travel': _travel(b),
+        'destination': _dest(b),
+      }),
+      note,
+    );
   }),
   'swing': _MoveRule(
     'ecd_swing',
@@ -2022,26 +2051,33 @@ final Map<String, _MoveRule> _rules = {
       'goBack': _flag(b, 'goBack'),
     }),
   ),
-  'back_to_back': _MoveRule(
-    'ecd_back_to_back',
-    (b, c) => _params({
-      'who': _whoOf(b),
-      'shoulder': _shoulder(b),
-      'travel': _travel(b),
-      'where': _where(b, const ['across', 'along']),
-      'destination': _dest(b),
-    }),
-  ),
-  'siding': _MoveRule(
-    'ecd_siding',
-    (b, c) => _params({
-      'who': _whoOf(b),
-      'shoulder': _shoulder(b),
-      'where': _where(b, const ['across', 'along']),
-      'style': _oneOf(b, 'style', const ['straight', 'swirly']),
-      'destination': _dest(b),
-    }),
-  ),
+  // A mirror back to back or siding (ECD v2, #2829): [_mirrorOr].
+  'back_to_back': _MoveRule('ecd_back_to_back', (b, c) {
+    final (shoulder, note) = _mirrorOr(b, _shoulder(b));
+    return _withNote(
+      _params({
+        'who': _whoOf(b),
+        'shoulder': shoulder,
+        'travel': _travel(b),
+        'where': _where(b, const ['across', 'along']),
+        'destination': _dest(b),
+      }),
+      note,
+    );
+  }),
+  'siding': _MoveRule('ecd_siding', (b, c) {
+    final (shoulder, note) = _mirrorOr(b, _shoulder(b));
+    return _withNote(
+      _params({
+        'who': _whoOf(b),
+        'shoulder': shoulder,
+        'where': _where(b, const ['across', 'along']),
+        'style': _oneOf(b, 'style', const ['straight', 'swirly']),
+        'destination': _dest(b),
+      }),
+      note,
+    );
+  }),
   'pass_through': _MoveRule(
     'ecd_pass_through',
     (b, c) => _params({
@@ -2281,13 +2317,17 @@ final Map<String, _MoveRule> _rules = {
 
 /// A turn: by one hand ([ecd_hand_turn]) or two ([ecd_two_hand_turn]),
 /// chosen by the hand the line states. A turn that states neither is not read:
-/// which turn it is would be a guess.
+/// which turn it is would be a guess. A mirror turn (`neighbors mirror
+/// turn`, ECD v2, #2829) is by one hand each, the [mirrorSide] hand
+/// ([_mirrorOr]); a two-hand turn has no side to mirror.
 Map<String, Object?>? _turnParams(
   _Bag bag,
   _Context context,
   void Function(String) setMove,
 ) {
-  final hand = _sideAs(bag, 'hand', toTheAllowed: false);
+  final side = _sideAs(bag, 'hand', toTheAllowed: false);
+  final (hand, note) = _mirrorOr(bag, side);
+  if (hand == _fail) return null;
   if (hand == 'two') {
     setMove('ecd_two_hand_turn');
     return _params({
@@ -2298,15 +2338,18 @@ Map<String, Object?>? _turnParams(
       'destination': _dest(bag),
     });
   }
-  if (hand != 'right' && hand != 'left') return null;
+  if (hand != 'right' && hand != 'left' && hand != mirrorSide) return null;
   setMove('ecd_hand_turn');
-  return _params({
-    'who': _whoOf(bag),
-    'hand': hand,
-    'travel': _travel(bag),
-    'endFacing': bag.take<String>('endFacing'),
-    'destination': _dest(bag),
-  });
+  return _withNote(
+    _params({
+      'who': _whoOf(bag),
+      'hand': hand,
+      'travel': _travel(bag),
+      'endFacing': bag.take<String>('endFacing'),
+      'destination': _dest(bag),
+    }),
+    note,
+  );
 }
 
 /// The key a builder uses to hand a note back with its params.
@@ -2948,7 +2991,7 @@ class _Reader {
       pos += 2;
       return bag.put('balance', true) || _undo(start);
     }
-    if (rule == 'shoulder_round' && takeRoleSides(bag)) return true;
+    if (_mirrorRules.contains(rule) && takeRoleSides(bag)) return true;
     if (at(pos) == 'and' || at(pos) == ',') {
       pos++;
       // Only a movement that holds an end facing reads one after `and`; for
@@ -3584,11 +3627,17 @@ class _Reader {
     if (at(pos) == 'slow') return flag('slow', 1);
     if (at(pos) == 'open') return flag('open', 1);
     if (at(pos) == 'cloverleaf') return flag('cloverleaf', 1);
-    // `mirror shoulder round` (ECD v2, #2829). Only before a shoulder round:
-    // a mirror hey is a movement of its own, and no other movement takes a
-    // mirror.
-    if (at(pos) == 'mirror' && verbAt(pos + 1)?.rule == 'shoulder_round') {
-      return flag('mirror', 1);
+    // `mirror shoulder round`, `mirror siding`, `mirror turn` (ECD v2,
+    // #2829). Only before a movement that takes a mirror ([_mirrorRules]):
+    // a mirror hey is a movement of its own. `mirror handy hand turn` says
+    // the mirror twice: each dancer gives the hand nearer the other.
+    if (at(pos) == 'mirror') {
+      if (_mirrorRules.contains(verbAt(pos + 1)?.rule)) {
+        return flag('mirror', 1);
+      }
+      if (at(pos + 1) == 'handy' && verbAt(pos + 2)?.rule == 'turn') {
+        return flag('mirror', 2);
+      }
     }
     if (wordsAt(pos, const ['balance', 'and']) &&
         const {'box', 'swat'}.contains(at(pos + 2))) {
