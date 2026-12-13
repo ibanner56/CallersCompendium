@@ -37,6 +37,7 @@ void main() {
           form: form,
           meter: form == DanceForm.ecd ? '3/4' : '',
           phraseStructure: form == DanceForm.ecd ? '4*8*3' : '',
+          beatsPerBar: form == DanceForm.ecd ? 3 : null,
         );
     await repo.create(gapDance('contra-dance', DanceForm.contra));
     await repo.create(gapDance('ecd-dance', DanceForm.ecd));
@@ -44,16 +45,19 @@ void main() {
     final seen = <Taxonomy>[];
     final meters = <String?>[];
     final phrases = <String?>[];
+    final counts = <int?>[];
     FigureReparseOutcome reparse(
       List<Figure> figures, {
       Taxonomy? taxonomy,
       String? meter,
       PhraseStructure? phraseStructure,
+      int? beatsPerBar,
       ProvenanceSource? source,
     }) {
       seen.add(taxonomy!);
       meters.add(meter);
       phrases.add(phraseStructure?.raw);
+      counts.add(beatsPerBar);
       return FigureReparseOutcome(figures: figures, upgradedCount: 0);
     }
 
@@ -66,8 +70,11 @@ void main() {
     expect(meters, unorderedEquals(['', '3/4']));
     // And its phrase structure, the bars' fallback when it states no meter.
     expect(phrases, unorderedEquals(['', '4*8*3']));
+    // And its stated beats per bar, which outranks the meter (#2970).
+    expect(counts, unorderedEquals([null, 3]));
     meters.clear();
     phrases.clear();
+    counts.clear();
 
     seen.clear();
     await repo.reparseImportGapFiguresForMany(
@@ -81,6 +88,7 @@ void main() {
     );
     expect(meters, unorderedEquals(['', '3/4']));
     expect(phrases, unorderedEquals(['', '4*8*3']));
+    expect(counts, unorderedEquals([null, 3]));
   });
 
   test('a phrase structure stored out of bounds reads as the apply reads it, '
@@ -106,6 +114,7 @@ void main() {
       Taxonomy? taxonomy,
       String? meter,
       PhraseStructure? phraseStructure,
+      int? beatsPerBar,
       ProvenanceSource? source,
     }) {
       phrases.add(phraseStructure?.raw);
@@ -136,10 +145,11 @@ void main() {
     );
     final seen = <Taxonomy?>[];
     await repo.previewImportGapReparse(
-      reparse: (figures, {taxonomy, meter, phraseStructure, source}) {
-        seen.add(taxonomy);
-        return FigureReparseOutcome(figures: figures, upgradedCount: 0);
-      },
+      reparse:
+          (figures, {taxonomy, meter, phraseStructure, beatsPerBar, source}) {
+            seen.add(taxonomy);
+            return FigureReparseOutcome(figures: figures, upgradedCount: 0);
+          },
     );
     expect(seen, [same(contraTaxonomy)]);
   });

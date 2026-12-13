@@ -133,6 +133,8 @@ Map<String, Object?> archiveDanceToJson(
   // by [archiveSchemaVersionDanceTempo] rather than the v8 constant, since
   // v8 has shipped without it (#2969).
   if (d.tempo != null) 'tempo': d.tempo,
+  // Likewise, stamped by [archiveSchemaVersionDanceBeatsPerBar] (#2970).
+  if (d.beatsPerBar != null) 'beatsPerBar': d.beatsPerBar,
   // The square fields (ADR-007 §8.1), written only when not the default for
   // the same reason as the keys above.
   if (d.squareKind != SquareKind.main) 'squareKind': d.squareKind.wireName,
@@ -200,7 +202,7 @@ Map<String, Object?> archiveDanceToJson(
 /// The dance body keys [archiveDanceToJson] leaves out when they hold their
 /// default, with that default. Each was added after Device Sync shipped
 /// (ADR-006 §12, F2 and F3, and §9.2's interpreter credits; `tempo`,
-/// #2969); omitting a
+/// #2969; `beatsPerBar`, #2970); omitting a
 /// default keeps every other dance's body, and so its content hash, as it was.
 const Map<String, Object?> omittedDanceDefaults = {
   'meter': '',
@@ -208,6 +210,7 @@ const Map<String, Object?> omittedDanceDefaults = {
   'alternateTitles': <String>[],
   'barnesReference': '',
   'tempo': null,
+  'beatsPerBar': null,
   'squareKind': 'main',
   'repeatOrder': 'unstated',
   'repeatOrderText': '',

@@ -2443,6 +2443,80 @@ void main() {
         });
       });
 
+      group('a Beats per bar column (#2970)', () {
+        const cols = [
+          CsvColumnMapping(CsvColumnTarget.title),
+          CsvColumnMapping(CsvColumnTarget.form),
+          CsvColumnMapping(CsvColumnTarget.meter),
+          CsvColumnMapping(CsvColumnTarget.beatsPerBar),
+          CsvColumnMapping(CsvColumnTarget.figures),
+        ];
+
+        test('an English dance takes a whole number from 1 to 12, and its '
+            'bars are counted by it rather than by the meter', () async {
+          final batch = await plan(
+            'Title,Form,Meter,Beats per bar,Figures\r\n'
+            'A,ecd,4/4,2,Partners set and turn single (4 bars)\r\n'
+            'B,ecd,4/4,,Partners set and turn single (4 bars)\r\n'
+            'C,ecd,, 12 ,Partners set and turn single (1 bar)\r\n',
+            m(cols),
+          );
+          final dances = [for (final r in batch.records) r.draft.dance];
+          expect([for (final d in dances) d.beatsPerBar], [2, null, 12]);
+          // Counted in 2, four bars are 8 beats; by the 4/4 meter, 16.
+          expect(
+            (dances[0].figuresSource as DecodedFigures).figures.single.beats,
+            8,
+          );
+          expect(
+            (dances[1].figuresSource as DecodedFigures).figures.single.beats,
+            16,
+          );
+          expect(
+            (dances[2].figuresSource as DecodedFigures).figures.single.beats,
+            12,
+          );
+          for (final d in dances) {
+            expect(d.callingNotes, isEmpty);
+          }
+        });
+
+        test('a typed bar range is counted by it too', () async {
+          final batch = await plan(
+            'Title,Form,Meter,Beats per bar,Figures\r\n'
+            'A,ecd,4/4,2,1-4 partners set and turn single\r\n',
+            m(cols),
+          );
+          final dance = batch.records.single.draft.dance;
+          expect(
+            (dance.figuresSource as DecodedFigures).figures.first.beats,
+            8,
+          );
+        });
+
+        test('anything else, or another form\'s, is kept in the calling '
+            'notes', () async {
+          final batch = await plan(
+            'Title,Form,Meter,Beats per bar,Figures\r\n'
+            'Zero,ecd,,0,\r\n'
+            'Big,ecd,,13,\r\n'
+            'Words,ecd,,in 2,\r\n'
+            'Contra,contra,,2,\r\n',
+            m(cols),
+          );
+          final cells = ['0', '13', 'in 2', '2'];
+          for (final (i, cell) in cells.indexed) {
+            final r = batch.records[i];
+            expect(r.draft.dance.beatsPerBar, isNull, reason: cell);
+            expect(
+              r.draft.dance.callingNotes,
+              'Beats per bar: $cell',
+              reason: cell,
+            );
+          }
+        });
+      });
+
       test('a Barnes reference waits for a Type column after it', () async {
         final batch = await plan(
           'Title,Barnes reference,Form\r\nA,BIII p. 92,ecd\r\n',

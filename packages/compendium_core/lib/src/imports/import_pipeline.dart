@@ -1590,6 +1590,10 @@ class ImportPipeline {
     // A tempo likewise: a source that states none keeps the linked-over
     // dance's (the constructor still clears it if [src] is not English).
     tempo: src.tempo ?? keepFrom?.tempo,
+    // A stated beats per bar is not kept that way (#2970): it decides how the
+    // phrase structure counts its bars, and the structure is always [src]'s,
+    // so a count kept from the linked-over dance could disagree with it.
+    beatsPerBar: src.beatsPerBar,
     // The square fields (ADR-007 §8.1) likewise: only the native archive and
     // a Caller's Companion square's repeat order carry any, so a source left
     // at the default keeps what the linked-over dance holds. The texts go

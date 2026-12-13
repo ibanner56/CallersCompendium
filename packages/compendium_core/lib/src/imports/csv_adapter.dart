@@ -15,6 +15,7 @@ import '../model/enums.dart';
 import '../model/figure.dart';
 import '../model/formation.dart';
 import '../model/partial_date.dart';
+import '../model/phrase_structure.dart' show PhraseStructure;
 import '../model/bar_timing.dart' show BarTiming;
 import '../taxonomy/dance_vocabulary.dart' show dancerWords;
 import '../storage/shareable_text.dart' show normalizeShareableText;
@@ -22,7 +23,7 @@ import '../taxonomy/param_types.dart' show ParamKind, ParamSpec;
 import 'author_tokenizer.dart';
 import 'borrowed_figure_reading.dart';
 import 'callersbox_figure_dialect.dart' show splitTopLevel;
-import 'ecd_bars.dart' show ecdBeatsPerBar;
+import 'ecd_bars.dart' show ecdBeatsPerBar, ecdMeterForBars;
 import 'ecd_figure_parser.dart' show ecdRingDancers, readEcdLineFigures;
 import 'ecd_formation.dart' show ecdFormationFromContra;
 import 'figure_front_end_fan_out.dart';
@@ -70,6 +71,10 @@ enum CsvColumnTarget {
   /// An English dance's tempo (`formHasTempo`): a cell of digits only, from
   /// 30 to 300 beats per minute (`danceTempoFromImport`).
   tempo,
+
+  /// An English dance's stated beats per bar (`formHasBeatsPerBar`, #2970):
+  /// a cell of digits only, from 1 to 12 (`danceBeatsPerBarFromImport`).
+  beatsPerBar,
   hook,
   callingNotes,
   walkthrough,
@@ -213,8 +218,9 @@ class CsvValueVocabulary {
 
   /// The words the same count uses for bars (an English dance's export),
   /// folded. A count in bars is read off the line and set in beats by the
-  /// single meter the row's Meter cell states (English rows only); otherwise
-  /// it is left to the figure's default.
+  /// beats per bar the row's Beats per bar cell states, else the single meter
+  /// its Meter cell states (English rows only); otherwise it is left to the
+  /// figure's default.
   final Set<String> barWords;
 
   /// The caller's configured difficulty levels, by folded name (their own
@@ -465,6 +471,8 @@ StructuredDraft csvRowToDraft(
   (int, String)? barnes;
   // The tempo likewise, with its column and the cell as written.
   (int, String, int)? tempo;
+  // And the stated beats per bar.
+  (int, String, int)? beatsPerBar;
   DanceForm? form;
   Formation? formation;
   Progression? progression;
@@ -547,6 +555,7 @@ StructuredDraft csvRowToDraft(
       CsvColumnTarget.rating ||
       CsvColumnTarget.barnesReference ||
       CsvColumnTarget.tempo ||
+      CsvColumnTarget.beatsPerBar ||
       CsvColumnTarget.title => column.target,
       CsvColumnTarget.customField => column.customFieldId,
       // A new field is the one commit will give it: an existing field of that
@@ -619,6 +628,14 @@ StructuredDraft csvRowToDraft(
           keep(i, value);
         } else {
           tempo = (i, value, bpm);
+        }
+      case CsvColumnTarget.beatsPerBar:
+        // Likewise: anything but a whole number from 1 to 12 is kept.
+        final beats = danceBeatsPerBarFromImport(value);
+        if (beats == null) {
+          keep(i, value);
+        } else {
+          beatsPerBar = (i, value, beats);
         }
       case CsvColumnTarget.form:
         final f = csvFormOf(value, vocab);
@@ -769,19 +786,43 @@ StructuredDraft csvRowToDraft(
     keep(i, value);
     tempo = null;
   }
+  if (beatsPerBar case (
+    final i,
+    final value,
+    _,
+  ) when !formHasBeatsPerBar(danceForm)) {
+    keep(i, value);
+    beatsPerBar = null;
+  }
+  final statedBeatsPerBar = beatsPerBar?.$3;
 
   for (final phrase in phraseLines.keys.toList()..sort()) {
     figureLines.addAll(phraseLines[phrase]!);
   }
-  // A count in bars is read in beats only by a meter the row states, one
-  // bar length throughout (an English dance's `3/4`, `6/8`). The sheet holds
-  // no phrase structure, which the export counted the bars by where there is
-  // no meter, or where its phrases differ in meter, so without one stated
-  // here the count is left to the figure's default rather than guessed.
+  // A count in bars is read in beats only by a beats per bar the row states
+  // (#2970), or else a meter it states, one bar length throughout (an
+  // English dance's `3/4`, `6/8`), as the export counted them. The sheet
+  // holds no phrase structure, which the export counted the bars by where
+  // there is neither, or where its phrases differ in meter, so without one
+  // stated here the count is left to the figure's default rather than
+  // guessed.
   final stated = ecdBeatsPerBar(meter);
-  final timing = danceForm == DanceForm.ecd && stated.stated
+  final timing = danceForm != DanceForm.ecd
+      ? null
+      : statedBeatsPerBar != null
+      ? BarTiming.fixed(statedBeatsPerBar)
+      : stated.stated
       ? BarTiming.fixed(stated.beatsPerBar)
       : null;
+  // The meter a line's bar range is read by: one naming the stated beats
+  // per bar where the row gives one ([ecdMeterForBars]), else the row's.
+  final barsMeter = statedBeatsPerBar == null
+      ? meter
+      : ecdMeterForBars(
+          meter,
+          PhraseStructure.standard,
+          beatsPerBar: statedBeatsPerBar,
+        );
   // An English row's lines are read by the ECD grammar, as an English dance
   // reads a typed line, so `partners set` is a set, not a contra custom.
   final english = danceForm == DanceForm.ecd
@@ -790,7 +831,7 @@ StructuredDraft csvRowToDraft(
             formation?.shape ?? offeredFormationShapes(danceForm).first,
             detail: formation?.detail,
           ),
-          meter: meter,
+          meter: barsMeter,
         )
       : null;
   final dialect = vocab.dialects?.forForm(danceForm);
@@ -830,7 +871,7 @@ StructuredDraft csvRowToDraft(
           (lender) => readAs(
             text,
             lender.form == DanceForm.ecd
-                ? (ringDancers: null, meter: meter)
+                ? (ringDancers: null, meter: barsMeter)
                 : null,
           ),
         ) ??
@@ -876,6 +917,7 @@ StructuredDraft csvRowToDraft(
     interpretedOn: interpretedOn,
     barnesReference: barnes?.$2 ?? '',
     tempo: tempo?.$3,
+    beatsPerBar: statedBeatsPerBar,
     tunes: tunes,
     tagIds: [
       for (final name in {...tagNames}) '$kCsvTagPlaceholderPrefix$name',
@@ -1129,7 +1171,8 @@ List<Figure> _figuresOf(
   // Only a count in beats or bars (this app's own export) is read off; any
   // other trailing bracket, `(3 places)`, is part of the figure.
   if (trail != null && (isBeats || isBars)) {
-    // A count in bars is read in beats by the row's stated meter; one it
+    // A count in bars is read in beats by the row's stated beats per bar or
+    // meter ([timing]); one it
     // cannot be read by is left to the line's leading count, or the figure's
     // default.
     if (isBeats) {

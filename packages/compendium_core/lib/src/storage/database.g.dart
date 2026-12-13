@@ -610,6 +610,17 @@ class $DancesTable extends Dances with TableInfo<$DancesTable, DanceRow> {
     type: DriftSqlType.int,
     requiredDuringInsert: false,
   );
+  static const VerificationMeta _beatsPerBarMeta = const VerificationMeta(
+    'beatsPerBar',
+  );
+  @override
+  late final GeneratedColumn<int> beatsPerBar = GeneratedColumn<int>(
+    'beats_per_bar',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
   static const VerificationMeta _squareKindMeta = const VerificationMeta(
     'squareKind',
   );
@@ -867,6 +878,7 @@ class $DancesTable extends Dances with TableInfo<$DancesTable, DanceRow> {
     alternateTitles,
     barnesReference,
     tempo,
+    beatsPerBar,
     squareKind,
     repeatOrder,
     repeatOrderText,
@@ -1007,6 +1019,15 @@ class $DancesTable extends Dances with TableInfo<$DancesTable, DanceRow> {
       context.handle(
         _tempoMeta,
         tempo.isAcceptableOrUnknown(data['tempo']!, _tempoMeta),
+      );
+    }
+    if (data.containsKey('beats_per_bar')) {
+      context.handle(
+        _beatsPerBarMeta,
+        beatsPerBar.isAcceptableOrUnknown(
+          data['beats_per_bar']!,
+          _beatsPerBarMeta,
+        ),
       );
     }
     if (data.containsKey('square_kind')) {
@@ -1225,6 +1246,10 @@ class $DancesTable extends Dances with TableInfo<$DancesTable, DanceRow> {
         DriftSqlType.int,
         data['${effectivePrefix}tempo'],
       ),
+      beatsPerBar: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}beats_per_bar'],
+      ),
       squareKind: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
         data['${effectivePrefix}square_kind'],
@@ -1378,6 +1403,12 @@ class DanceRow extends DataClass implements Insertable<DanceRow> {
   /// (#2969).
   final int? tempo;
 
+  /// The beats (steps) a bar of the dance is counted in as its source states
+  /// it, `Dance.beatsPerBar`; NULL when not stated, and always NULL for a
+  /// form other than ECD. The 1..12 range is held at the `Dance` boundary, as
+  /// [tempo]'s is. Added in schema v43 while v43 was unreleased (#2970).
+  final int? beatsPerBar;
+
   /// What a square dance record holds, `Dance.squareKind`, as its wire name
   /// (`main`, `break`, `patter`); `main` by default. Kept for every form
   /// (ADR-007 §8.1). Plain text rather than an enum converter, so a value
@@ -1475,6 +1506,7 @@ class DanceRow extends DataClass implements Insertable<DanceRow> {
     required this.alternateTitles,
     required this.barnesReference,
     this.tempo,
+    this.beatsPerBar,
     required this.squareKind,
     required this.repeatOrder,
     required this.repeatOrderText,
@@ -1529,6 +1561,9 @@ class DanceRow extends DataClass implements Insertable<DanceRow> {
     map['barnes_reference'] = Variable<String>(barnesReference);
     if (!nullToAbsent || tempo != null) {
       map['tempo'] = Variable<int>(tempo);
+    }
+    if (!nullToAbsent || beatsPerBar != null) {
+      map['beats_per_bar'] = Variable<int>(beatsPerBar);
     }
     map['square_kind'] = Variable<String>(squareKind);
     map['repeat_order'] = Variable<String>(repeatOrder);
@@ -1596,6 +1631,9 @@ class DanceRow extends DataClass implements Insertable<DanceRow> {
       tempo: tempo == null && nullToAbsent
           ? const Value.absent()
           : Value(tempo),
+      beatsPerBar: beatsPerBar == null && nullToAbsent
+          ? const Value.absent()
+          : Value(beatsPerBar),
       squareKind: Value(squareKind),
       repeatOrder: Value(repeatOrder),
       repeatOrderText: Value(repeatOrderText),
@@ -1664,6 +1702,7 @@ class DanceRow extends DataClass implements Insertable<DanceRow> {
       alternateTitles: serializer.fromJson<String>(json['alternateTitles']),
       barnesReference: serializer.fromJson<String>(json['barnesReference']),
       tempo: serializer.fromJson<int?>(json['tempo']),
+      beatsPerBar: serializer.fromJson<int?>(json['beatsPerBar']),
       squareKind: serializer.fromJson<String>(json['squareKind']),
       repeatOrder: serializer.fromJson<String>(json['repeatOrder']),
       repeatOrderText: serializer.fromJson<String>(json['repeatOrderText']),
@@ -1715,6 +1754,7 @@ class DanceRow extends DataClass implements Insertable<DanceRow> {
       'alternateTitles': serializer.toJson<String>(alternateTitles),
       'barnesReference': serializer.toJson<String>(barnesReference),
       'tempo': serializer.toJson<int?>(tempo),
+      'beatsPerBar': serializer.toJson<int?>(beatsPerBar),
       'squareKind': serializer.toJson<String>(squareKind),
       'repeatOrder': serializer.toJson<String>(repeatOrder),
       'repeatOrderText': serializer.toJson<String>(repeatOrderText),
@@ -1758,6 +1798,7 @@ class DanceRow extends DataClass implements Insertable<DanceRow> {
     String? alternateTitles,
     String? barnesReference,
     Value<int?> tempo = const Value.absent(),
+    Value<int?> beatsPerBar = const Value.absent(),
     String? squareKind,
     String? repeatOrder,
     String? repeatOrderText,
@@ -1798,6 +1839,7 @@ class DanceRow extends DataClass implements Insertable<DanceRow> {
     alternateTitles: alternateTitles ?? this.alternateTitles,
     barnesReference: barnesReference ?? this.barnesReference,
     tempo: tempo.present ? tempo.value : this.tempo,
+    beatsPerBar: beatsPerBar.present ? beatsPerBar.value : this.beatsPerBar,
     squareKind: squareKind ?? this.squareKind,
     repeatOrder: repeatOrder ?? this.repeatOrder,
     repeatOrderText: repeatOrderText ?? this.repeatOrderText,
@@ -1862,6 +1904,9 @@ class DanceRow extends DataClass implements Insertable<DanceRow> {
           ? data.barnesReference.value
           : this.barnesReference,
       tempo: data.tempo.present ? data.tempo.value : this.tempo,
+      beatsPerBar: data.beatsPerBar.present
+          ? data.beatsPerBar.value
+          : this.beatsPerBar,
       squareKind: data.squareKind.present
           ? data.squareKind.value
           : this.squareKind,
@@ -1923,6 +1968,7 @@ class DanceRow extends DataClass implements Insertable<DanceRow> {
           ..write('alternateTitles: $alternateTitles, ')
           ..write('barnesReference: $barnesReference, ')
           ..write('tempo: $tempo, ')
+          ..write('beatsPerBar: $beatsPerBar, ')
           ..write('squareKind: $squareKind, ')
           ..write('repeatOrder: $repeatOrder, ')
           ..write('repeatOrderText: $repeatOrderText, ')
@@ -1966,6 +2012,7 @@ class DanceRow extends DataClass implements Insertable<DanceRow> {
     alternateTitles,
     barnesReference,
     tempo,
+    beatsPerBar,
     squareKind,
     repeatOrder,
     repeatOrderText,
@@ -2008,6 +2055,7 @@ class DanceRow extends DataClass implements Insertable<DanceRow> {
           other.alternateTitles == this.alternateTitles &&
           other.barnesReference == this.barnesReference &&
           other.tempo == this.tempo &&
+          other.beatsPerBar == this.beatsPerBar &&
           other.squareKind == this.squareKind &&
           other.repeatOrder == this.repeatOrder &&
           other.repeatOrderText == this.repeatOrderText &&
@@ -2048,6 +2096,7 @@ class DancesCompanion extends UpdateCompanion<DanceRow> {
   final Value<String> alternateTitles;
   final Value<String> barnesReference;
   final Value<int?> tempo;
+  final Value<int?> beatsPerBar;
   final Value<String> squareKind;
   final Value<String> repeatOrder;
   final Value<String> repeatOrderText;
@@ -2087,6 +2136,7 @@ class DancesCompanion extends UpdateCompanion<DanceRow> {
     this.alternateTitles = const Value.absent(),
     this.barnesReference = const Value.absent(),
     this.tempo = const Value.absent(),
+    this.beatsPerBar = const Value.absent(),
     this.squareKind = const Value.absent(),
     this.repeatOrder = const Value.absent(),
     this.repeatOrderText = const Value.absent(),
@@ -2127,6 +2177,7 @@ class DancesCompanion extends UpdateCompanion<DanceRow> {
     this.alternateTitles = const Value.absent(),
     this.barnesReference = const Value.absent(),
     this.tempo = const Value.absent(),
+    this.beatsPerBar = const Value.absent(),
     this.squareKind = const Value.absent(),
     this.repeatOrder = const Value.absent(),
     this.repeatOrderText = const Value.absent(),
@@ -2174,6 +2225,7 @@ class DancesCompanion extends UpdateCompanion<DanceRow> {
     Expression<String>? alternateTitles,
     Expression<String>? barnesReference,
     Expression<int>? tempo,
+    Expression<int>? beatsPerBar,
     Expression<String>? squareKind,
     Expression<String>? repeatOrder,
     Expression<String>? repeatOrderText,
@@ -2214,6 +2266,7 @@ class DancesCompanion extends UpdateCompanion<DanceRow> {
       if (alternateTitles != null) 'alternate_titles': alternateTitles,
       if (barnesReference != null) 'barnes_reference': barnesReference,
       if (tempo != null) 'tempo': tempo,
+      if (beatsPerBar != null) 'beats_per_bar': beatsPerBar,
       if (squareKind != null) 'square_kind': squareKind,
       if (repeatOrder != null) 'repeat_order': repeatOrder,
       if (repeatOrderText != null) 'repeat_order_text': repeatOrderText,
@@ -2256,6 +2309,7 @@ class DancesCompanion extends UpdateCompanion<DanceRow> {
     Value<String>? alternateTitles,
     Value<String>? barnesReference,
     Value<int?>? tempo,
+    Value<int?>? beatsPerBar,
     Value<String>? squareKind,
     Value<String>? repeatOrder,
     Value<String>? repeatOrderText,
@@ -2296,6 +2350,7 @@ class DancesCompanion extends UpdateCompanion<DanceRow> {
       alternateTitles: alternateTitles ?? this.alternateTitles,
       barnesReference: barnesReference ?? this.barnesReference,
       tempo: tempo ?? this.tempo,
+      beatsPerBar: beatsPerBar ?? this.beatsPerBar,
       squareKind: squareKind ?? this.squareKind,
       repeatOrder: repeatOrder ?? this.repeatOrder,
       repeatOrderText: repeatOrderText ?? this.repeatOrderText,
@@ -2379,6 +2434,9 @@ class DancesCompanion extends UpdateCompanion<DanceRow> {
     }
     if (tempo.present) {
       map['tempo'] = Variable<int>(tempo.value);
+    }
+    if (beatsPerBar.present) {
+      map['beats_per_bar'] = Variable<int>(beatsPerBar.value);
     }
     if (squareKind.present) {
       map['square_kind'] = Variable<String>(squareKind.value);
@@ -2468,6 +2526,7 @@ class DancesCompanion extends UpdateCompanion<DanceRow> {
           ..write('alternateTitles: $alternateTitles, ')
           ..write('barnesReference: $barnesReference, ')
           ..write('tempo: $tempo, ')
+          ..write('beatsPerBar: $beatsPerBar, ')
           ..write('squareKind: $squareKind, ')
           ..write('repeatOrder: $repeatOrder, ')
           ..write('repeatOrderText: $repeatOrderText, ')
@@ -18798,6 +18857,7 @@ typedef $$DancesTableCreateCompanionBuilder =
       Value<String> alternateTitles,
       Value<String> barnesReference,
       Value<int?> tempo,
+      Value<int?> beatsPerBar,
       Value<String> squareKind,
       Value<String> repeatOrder,
       Value<String> repeatOrderText,
@@ -18839,6 +18899,7 @@ typedef $$DancesTableUpdateCompanionBuilder =
       Value<String> alternateTitles,
       Value<String> barnesReference,
       Value<int?> tempo,
+      Value<int?> beatsPerBar,
       Value<String> squareKind,
       Value<String> repeatOrder,
       Value<String> repeatOrderText,
@@ -19172,6 +19233,11 @@ class $$DancesTableFilterComposer
 
   ColumnFilters<int> get tempo => $composableBuilder(
     column: $table.tempo,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get beatsPerBar => $composableBuilder(
+    column: $table.beatsPerBar,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -19639,6 +19705,11 @@ class $$DancesTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<int> get beatsPerBar => $composableBuilder(
+    column: $table.beatsPerBar,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<String> get squareKind => $composableBuilder(
     column: $table.squareKind,
     builder: (column) => ColumnOrderings(column),
@@ -19841,6 +19912,11 @@ class $$DancesTableAnnotationComposer
 
   GeneratedColumn<int> get tempo =>
       $composableBuilder(column: $table.tempo, builder: (column) => column);
+
+  GeneratedColumn<int> get beatsPerBar => $composableBuilder(
+    column: $table.beatsPerBar,
+    builder: (column) => column,
+  );
 
   GeneratedColumn<String> get squareKind => $composableBuilder(
     column: $table.squareKind,
@@ -20250,6 +20326,7 @@ class $$DancesTableTableManager
                 Value<String> alternateTitles = const Value.absent(),
                 Value<String> barnesReference = const Value.absent(),
                 Value<int?> tempo = const Value.absent(),
+                Value<int?> beatsPerBar = const Value.absent(),
                 Value<String> squareKind = const Value.absent(),
                 Value<String> repeatOrder = const Value.absent(),
                 Value<String> repeatOrderText = const Value.absent(),
@@ -20289,6 +20366,7 @@ class $$DancesTableTableManager
                 alternateTitles: alternateTitles,
                 barnesReference: barnesReference,
                 tempo: tempo,
+                beatsPerBar: beatsPerBar,
                 squareKind: squareKind,
                 repeatOrder: repeatOrder,
                 repeatOrderText: repeatOrderText,
@@ -20330,6 +20408,7 @@ class $$DancesTableTableManager
                 Value<String> alternateTitles = const Value.absent(),
                 Value<String> barnesReference = const Value.absent(),
                 Value<int?> tempo = const Value.absent(),
+                Value<int?> beatsPerBar = const Value.absent(),
                 Value<String> squareKind = const Value.absent(),
                 Value<String> repeatOrder = const Value.absent(),
                 Value<String> repeatOrderText = const Value.absent(),
@@ -20369,6 +20448,7 @@ class $$DancesTableTableManager
                 alternateTitles: alternateTitles,
                 barnesReference: barnesReference,
                 tempo: tempo,
+                beatsPerBar: beatsPerBar,
                 squareKind: squareKind,
                 repeatOrder: repeatOrder,
                 repeatOrderText: repeatOrderText,

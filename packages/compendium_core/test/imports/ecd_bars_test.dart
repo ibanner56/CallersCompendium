@@ -4,8 +4,9 @@ import 'package:compendium_core/compendium_core.dart';
 import 'package:test/test.dart';
 
 /// ADR-006 W6, part 3: an English line's leading bar range is its count, in
-/// bars of the dance's meter (Hudson, 19 November 2026: "the meter is the
-/// rule"), and a Caller's Companion file can be read as English dances.
+/// bars of the beats per bar the dance states (#2970), else of its meter, else
+/// of its phrase structure, and a Caller's Companion file can be read as
+/// English dances.
 void main() {
   group('ecdBeatsPerBar', () {
     test('a simple meter counts its top number', () {
@@ -61,8 +62,20 @@ void main() {
   });
 
   group('ecdMeterForBars', () {
-    test('a stated meter is the rule', () {
+    test('a stated meter outranks the phrase structure', () {
       expect(ecdMeterForBars('3/2', PhraseStructure.parse('4*8*2')), '3/2');
+    });
+
+    test('a stated beats per bar outranks the meter and the phrase structure '
+        '(#2970)', () {
+      final structure = PhraseStructure.parse('4*8*4');
+      for (final (meter, beats) in [('4/4', 2), ('', 3), ('2/4', 6)]) {
+        final read = ecdMeterForBars(meter, structure, beatsPerBar: beats);
+        expect(ecdBeatsPerBar(read), (
+          beatsPerBar: beats,
+          stated: true,
+        ), reason: '$meter counted in $beats: $read');
+      }
     });
 
     test('with none, the phrase structure\'s beats per bar count', () {

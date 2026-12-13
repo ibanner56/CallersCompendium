@@ -9,6 +9,7 @@ const Map<SyncRecordKind, Set<String>> generatedShareableWirePaths = {
     'alternateTitles',
     'authorIds',
     'barnesReference',
+    'beatsPerBar',
     'callingNotes',
     'composedOn',
     'createdAt',

@@ -48,7 +48,12 @@ import '../storage/repositories/repositories.dart';
 /// standard phrase structure (stored as `''`), the incoming structure
 /// replaces it, so a dance in 3/2 counts its phrases in 3-beat bars (`4*8*3`)
 /// as a fresh import of it would. A structure the existing dance already has
-/// (one the person set, or an earlier import's) stays.
+/// (one the person set, or an earlier import's) stays. A stated beats per bar
+/// (`Dance.beatsPerBar`, #2970), which sets that structure's beats per bar,
+/// comes with it: the incoming one is taken only where the incoming structure
+/// is and the existing dance states none, so the count and the structure come
+/// from one source. One the existing dance states stays; a form change away
+/// from English drops it, as the [Dance] constructor clears it.
 Dance withReimportedChoreography(
   Dance existing,
   Dance incoming, {
@@ -79,6 +84,12 @@ Dance withReimportedChoreography(
     phraseStructure:
         incomingFigures != null && existing.phraseStructure.raw.isEmpty
         ? incoming.phraseStructure.raw
+        : null,
+    beatsPerBar:
+        incomingFigures != null &&
+            existing.phraseStructure.raw.isEmpty &&
+            existing.beatsPerBar == null
+        ? incoming.beatsPerBar
         : null,
     formation: keepsForm ? null : incoming.formation,
     progression: incoming.progression,

@@ -1473,6 +1473,66 @@ void main() {
     });
   });
 
+  group('a stated beats per bar (#2970), which no build up to v0.11.2-beta '
+      'sets', () {
+    const ecd = {'form': 'ecd'};
+
+    test('comes from the most recent copy of the merged form that holds one, '
+        'even when the newest copy holds the other newer fields', () {
+      final body = mergeDanceCandidates([
+        _danceCandidate(
+          'a-survivor',
+          'Shared',
+          updatedSeconds: 1,
+          extra: const {...ecd, 'beatsPerBar': 3},
+        ),
+        _danceCandidate(
+          'b-middle',
+          'Shared',
+          updatedSeconds: 2,
+          extra: const {...ecd, 'beatsPerBar': 2},
+        ),
+        _danceCandidate(
+          'z-newest',
+          'Shared',
+          updatedSeconds: 3,
+          extra: const {...ecd, 'meter': '4/4'},
+        ),
+      ]).winner.blob.body;
+      expect(body['beatsPerBar'], 2);
+      expect(body['meter'], '4/4');
+    });
+
+    test('skips a copy of another form, and is left out when no copy of '
+        'the merged form holds one', () {
+      final body = mergeDanceCandidates([
+        _danceCandidate(
+          'a-survivor',
+          'Shared',
+          updatedSeconds: 1,
+          extra: const {...ecd, 'beatsPerBar': 2},
+        ),
+        _danceCandidate(
+          'z-contra',
+          'Shared',
+          updatedSeconds: 2,
+          extra: const {'beatsPerBar': 3},
+        ),
+      ]).winner.blob.body;
+      expect(body['beatsPerBar'], 2);
+      final none = mergeDanceCandidates([
+        _danceCandidate('a-survivor', 'Shared', updatedSeconds: 1, extra: ecd),
+        _danceCandidate(
+          'm-contra',
+          'Shared',
+          updatedSeconds: 2,
+          extra: const {'beatsPerBar': 3},
+        ),
+      ]).winner.blob.body;
+      expect(none.keys, isNot(contains('beatsPerBar')));
+    });
+  });
+
   test(
     'fresh attach excludes tombstones and preserves deterministic merge rules',
     () {

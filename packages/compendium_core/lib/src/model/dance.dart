@@ -1,6 +1,7 @@
 import 'package:collection/collection.dart';
 import 'package:meta/meta.dart';
 
+import '../imports/ecd_bars.dart' show ecdMaxBeatsPerBar;
 import '../imports/figure_parser.dart' show truncateOnRuneBoundary;
 import '../validation/validation.dart';
 import 'custom_field.dart';
@@ -107,6 +108,33 @@ int? danceTempoFromImport(Object? raw) {
   return value != null && isDanceTempoInRange(value) ? value : null;
 }
 
+/// Whether a dance of [form] carries a [Dance.beatsPerBar]: only an English
+/// country dance does, as only an English dance counts its figures in bars
+/// (#2970). Elsewhere the [Dance] constructor clears it, as it clears
+/// [Dance.tempo] ([formHasTempo]).
+bool formHasBeatsPerBar(DanceForm form) => form == DanceForm.ecd;
+
+/// Whether [beats] is a [Dance.beatsPerBar] a dance can hold: 1 to
+/// [ecdMaxBeatsPerBar], both included, the bars the editor's phrase structure
+/// offers.
+bool isDanceBeatsPerBarInRange(int beats) =>
+    beats >= 1 && beats <= ecdMaxBeatsPerBar;
+
+/// [raw] as a [Dance.beatsPerBar] when it states one an import may take: an
+/// integer, or text that is digits only once trimmed, within
+/// [isDanceBeatsPerBarInRange]; otherwise `null`, so the importer keeps the
+/// value where it would otherwise go (#2970), as [danceTempoFromImport] does.
+int? danceBeatsPerBarFromImport(Object? raw) {
+  final int? value = switch (raw) {
+    final int i => i,
+    final String s when _tempoDigits.hasMatch(s.trim()) => int.tryParse(
+      s.trim(),
+    ),
+    _ => null,
+  };
+  return value != null && isDanceBeatsPerBarInRange(value) ? value : null;
+}
+
 /// [titles] as [Dance.alternateTitles] holds them: each with its runs of
 /// whitespace (line breaks included) made one space, trimmed, and cut to
 /// [kMaxAlternateTitleLength]; then the empty ones and the repeats of an
@@ -168,6 +196,7 @@ class Dance {
     this.musicalKey = '',
     String barnesReference = '',
     int? tempo,
+    int? beatsPerBar,
     this.squareKind = SquareKind.main,
     this.repeatOrder = SquareRepeatOrder.unstated,
     String repeatOrderText = '',
@@ -214,6 +243,14 @@ class Dance {
        // than failing the dance. The editor and the importers never pass one.
        tempo = tempo != null && formHasTempo(form) && isDanceTempoInRange(tempo)
            ? tempo
+           : null,
+       // And a stated count of beats in a bar ([formHasBeatsPerBar]), in
+       // range, read tolerantly as the tempo is.
+       beatsPerBar =
+           beatsPerBar != null &&
+               formHasBeatsPerBar(form) &&
+               isDanceBeatsPerBarInRange(beatsPerBar)
+           ? beatsPerBar
            : null,
        // The text says what `other` means, so it is kept only with `other`:
        // a value the dropdown has moved off leaves nothing behind to store,
@@ -310,10 +347,11 @@ class Dance {
   final String walkthrough;
 
   /// The tune's written meter, as free text ("3/2", "6/8"), or `''` when not
-  /// given (ADR-006 §12, F3). Shown and searched. Where it states one meter,
-  /// an English dance whose phrases agree in beats per bar counts its bars by
-  /// it (`danceBeatsPerBar` in bar_count.dart); otherwise the beats per bar
-  /// that timing uses live in [phraseStructure].
+  /// given (ADR-006 §12, F3). Shown and searched. Where it states one meter
+  /// and no [beatsPerBar] is stated, an English dance whose phrases agree in
+  /// beats per bar counts its bars by it (`danceBeatsPerBar` in
+  /// bar_count.dart); otherwise the beats per bar that timing uses live in
+  /// [beatsPerBar] or [phraseStructure].
   final String meter;
 
   /// The tune's key, as free text ("G minor", "D"), or `''` when not given
@@ -335,6 +373,16 @@ class Dance {
   /// and by Device Sync, but not by a dance link; Perform's tap-tempo
   /// metronome does not start from it.
   final int? tempo;
+
+  /// How many beats (steps) a bar of the dance is counted in, as its source
+  /// states it, or `null` when not stated: a 4/4 dance counted in 2 holds 2
+  /// (#2970). Where stated it outranks [meter] in counting an English dance's
+  /// bars (`danceBeatsPerBar` in bar_count.dart), and the editor sets
+  /// [phraseStructure]'s beats per bar to it. Always `null` for a form other
+  /// than ECD ([formHasBeatsPerBar]), and otherwise within 1 to
+  /// `ecdMaxBeatsPerBar`: the constructor clears any other value. Carried by
+  /// every file and by Device Sync, but not by a dance link.
+  final int? beatsPerBar;
 
   /// What a square dance record holds: its main part, a break, or patter
   /// (ADR-007 §8.1). Defaults to [SquareKind.main]. Like the other square
@@ -530,7 +578,7 @@ class Dance {
   /// `copyWith(difficultyLevelId: 'difficulty-advanced',
   /// clearDifficultyLevel: true)` clears it. The
   /// same holds for `clearComposedOn` / `clearInterpretedOn` /
-  /// `clearRevisedOn` / `clearRating` / `clearTempo` /
+  /// `clearRevisedOn` / `clearRating` / `clearTempo` / `clearBeatsPerBar` /
   /// `clearProvenance`.
   Dance copyWith({
     String? title,
@@ -549,6 +597,8 @@ class Dance {
     String? barnesReference,
     int? tempo,
     bool clearTempo = false,
+    int? beatsPerBar,
+    bool clearBeatsPerBar = false,
     SquareKind? squareKind,
     SquareRepeatOrder? repeatOrder,
     String? repeatOrderText,
@@ -605,6 +655,7 @@ class Dance {
     musicalKey: musicalKey ?? this.musicalKey,
     barnesReference: barnesReference ?? this.barnesReference,
     tempo: clearTempo ? null : (tempo ?? this.tempo),
+    beatsPerBar: clearBeatsPerBar ? null : (beatsPerBar ?? this.beatsPerBar),
     squareKind: squareKind ?? this.squareKind,
     repeatOrder: repeatOrder ?? this.repeatOrder,
     repeatOrderText: repeatOrderText ?? this.repeatOrderText,
@@ -685,6 +736,7 @@ class Dance {
       musicalKey: musicalKey,
       barnesReference: barnesReference,
       tempo: tempo,
+      beatsPerBar: beatsPerBar,
       squareKind: squareKind,
       repeatOrder: repeatOrder,
       repeatOrderText: repeatOrderText,
@@ -741,6 +793,7 @@ class Dance {
       other.musicalKey == musicalKey &&
       other.barnesReference == barnesReference &&
       other.tempo == tempo &&
+      other.beatsPerBar == beatsPerBar &&
       other.squareKind == squareKind &&
       other.repeatOrder == repeatOrder &&
       other.repeatOrderText == repeatOrderText &&

@@ -411,6 +411,21 @@ Map<String, Object?> _mergeDanceBodies(
   } else {
     body['tempo'] = tempo;
   }
+  // A stated beats per bar (#2970) by the tempo's rule, for the same reason:
+  // no build up to v0.11.2-beta sets one, so a latest copy without the key
+  // may be one such a build created rather than one that cleared it.
+  final beatsPerBar = _mostRecentDanceCandidate(
+    candidates,
+    survivorId,
+    where: (candidate) =>
+        candidate.blob.body['form'] == body['form'] &&
+        candidate.blob.body.containsKey('beatsPerBar'),
+  )?.blob.body['beatsPerBar'];
+  if (beatsPerBar == null) {
+    body.remove('beatsPerBar');
+  } else {
+    body['beatsPerBar'] = beatsPerBar;
+  }
   // The improper mark likewise: only an ECD dance holds one
   // (`formHasImproperFlag`), so only a copy of the merged dance's form speaks
   // for it.
