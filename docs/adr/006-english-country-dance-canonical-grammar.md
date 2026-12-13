@@ -37,9 +37,8 @@ counted every figure at twice the bars its source meant
   the meter, then the phrase structure; a tune whose phrases differ in beats
   per bar still counts phrase by phrase), the inputs (the editor and a CSV
   column) and the display ("Counted in 2" beside the meter). The
-  maintainer's recorded decision covers the storage only; these were adopted
-  without objection, and they are the agent's proposal, not a ruling of the
-  maintainer's.
+  maintainer's recorded decision covers the storage only; these are the
+  agent's proposal, which the maintainer has not ruled on.
 
 This replaces the rule of 19 November 2026 that the meter decides how a bar
 is counted. With no stated count, a dance counts as before.

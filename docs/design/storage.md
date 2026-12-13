@@ -1137,11 +1137,11 @@ file past v39 already ran that repair on the same open.)
   It outranks the meter in counting the dance's bars (ADR-006 §5.5). English
   dances only (`formHasBeatsPerBar`), read tolerantly as the tempo is. Added
   by the same `_ensureV43Schema`, column by column, each only if absent; the
-  v43 drift dump and schema class were taken again for it. A test build
-  stamped v43 before it joined has no `beats_per_bar` column, and no
-  `onUpgrade` step runs for a file already at 43, so `beforeOpen` also runs
-  `_ensureV43Schema` on every open of a file at v43 or later, as it does
-  v42's pieces (`v43_partial_stamp_repair_test.dart`). An archive holding a dance with a count is stamped v9
+  v43 drift dump and schema class were taken again for it. A database a
+  build from `main` stamped v43 before it joined has no `beats_per_bar`
+  column and is not repaired on open: recreate it (the default for an
+  unreleased version; Claude's call on #2970, rejecting a `beforeOpen`
+  repair like v42's because no such file was known to be in use). An archive holding a dance with a count is stamped v9
   (`archiveSchemaVersionDanceBeatsPerBar`); Device Sync carries it as the
   dance key `beatsPerBar` without a wire bump.
 

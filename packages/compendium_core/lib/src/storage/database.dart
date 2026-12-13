@@ -989,9 +989,10 @@ class CompendiumDatabase extends _$CompendiumDatabase {
   /// nullable, so every existing dance states none, which is what it held
   /// before. No data is rewritten and no derived index reads them, so no
   /// rebuild is needed. The live-schema check keeps each column's step
-  /// idempotent. A file a test build stamped v43 with only `tempo` meets no
-  /// `onUpgrade` step (`from` is 43 there), so `beforeOpen` also runs this on
-  /// every open of a file at v43 or later, as it does v42's pieces.
+  /// idempotent. A database a build from `main` took to v43 with only `tempo`
+  /// is not one this step meets (`from` is 43 there); as CONTRIBUTING.md's
+  /// "Adding to an unreleased version" sets as the default, such a file is
+  /// recreated rather than repaired on open.
   Future<void> _ensureV43Schema(Migrator m) async {
     final columns = await customSelect(
       "SELECT name FROM pragma_table_info('${dances.actualTableName}')",
@@ -1141,11 +1142,6 @@ class CompendiumDatabase extends _$CompendiumDatabase {
         await _ensureV42Schema(migrator);
         await _ensureV42EventRules(migrator);
         await _ensureV42CalendarFeedDigest(migrator);
-      }
-      // v43 likewise: a test build stamped it with `dances.tempo` (#2969)
-      // before `dances.beats_per_bar` (#2970) joined it.
-      if (details.versionNow >= 43) {
-        await _ensureV43Schema(createMigrator());
       }
       // Defensive: guards a hand-rolled DB (e.g. restored from an external
       // backup) that lacks either raw FTS5 table. Creating a missing index
