@@ -1,4 +1,5 @@
 import 'package:collection/collection.dart';
+import 'package:meta/meta.dart';
 
 import '../model/figure.dart';
 import '../taxonomy/ecd_taxonomy.dart';
@@ -902,8 +903,8 @@ class FigureRenderer {
                 evaluateWordingCondition(condition, subjects),
           ),
         );
-        // A mirror figure (v41, #2829; ECD shoulder round in ECD v2, which
-        // has no split) judged by what the wording rendered,
+        // A mirror figure (v41, #2829; ECD's mirror moves in ECD v2, which
+        // have no split) judged by what the wording rendered,
         // not by the slots it names, since a branch may not apply: a line
         // that did not place the split shows it after a comma, as the default
         // line does, and one that did not show the move name ("mirror
@@ -1212,8 +1213,8 @@ class FigureRenderer {
     final last = children.last;
     final before = children[children.length - 2];
     final places = last.params['places'];
-    if (last.move != '${ecdMovePrefix}star' ||
-        before.move != '${ecdMovePrefix}star' ||
+    if (last.move != 'ecd_star' ||
+        before.move != 'ecd_star' ||
         last.wordingOverride != null ||
         last.params['destination'] != 'place' ||
         (places != null && places != ParamVocab.unspecified) ||
@@ -1472,6 +1473,21 @@ class FigureRenderer {
     if (figure.isCustom || figure.isContainer) return rendered;
     final def = taxonomy.resolve(figure.move);
     if (def == null) return rendered;
+    final ecdLine = _ecdModifierLine(
+      figure,
+      dialect,
+      rendered,
+      (keys) => _renderSummary(
+        figure.copyWith(
+          params: {...figure.params}..removeWhere((k, _) => keys.contains(k)),
+        ),
+        dialect,
+        verbose: verbose,
+        decimals: decimals,
+        canonicalizeDiscouragedTerms: canonicalizeDiscouragedTerms,
+      ),
+    );
+    if (ecdLine != null) return ecdLine;
     final displayName =
         taxonomy.aliases[figure.move]?.displayName ?? def.displayName;
     // The needle must be built from the same params the summary line was
@@ -1516,14 +1532,187 @@ class FigureRenderer {
             ? 'doing a $sourceName'
             // A mirror figure (taxonomy v41, #2829): the fixed gerunds below
             // replace the whole name and would drop the word "mirror", and a
-            // dialect name's first word is now "mirror" itself.
+            // dialect name's first word is now "mirror" itself. A siding is
+            // named as a gerund already, so a mirror one reads as named
+            // ("ones lead, neighbor swirly mirror siding").
             : readsAsMirror(def.id, taxonomy.effectiveParams(figure))
-            ? 'doing a $renderedName'
+            ? (def.id == 'ecd_siding' ? renderedName : 'doing a $renderedName')
             : hasDialectMoveSubstitution
             ? _gerundiveDialectMoveName(renderedName)
             : _gerundiveMoveName(figure.move, def.id, renderedName),
       ),
     );
+  }
+
+  /// How an English movement whose name is not a verb reads as a
+  /// modifier's child (#2945, the maintainer's rulings of 13 December 2026):
+  /// "ones lead up, turning single", not "turn singling". Returns null for a
+  /// movement [_ecdModifierWordings] does not list, for a figure the dialect
+  /// words itself (a wording of the dialect's for the move, or the figure's
+  /// own override), for a mirror figure, and for one whose line is not as
+  /// its rule expects: those take the general rule, as before.
+  ///
+  /// [without] renders the figure with the named params unstated. The rule
+  /// works on the movement's own words, the line without its dancers (and a
+  /// forward and back's formation), and keeps those before them: "twos
+  /// turning right hands across", "lines of three going up a double and
+  /// back".
+  String? _ecdModifierLine(
+    Figure figure,
+    Dialect dialect,
+    String rendered,
+    String Function(Set<String> keys) without,
+  ) {
+    final rule = _ecdModifierWordings[figure.move];
+    if (rule == null) return null;
+    final moveId = taxonomy.resolve(figure.move)?.id ?? figure.move;
+    if (figure.wordingOverride != null ||
+        _resolvedMoveWording(figure, dialect) != null ||
+        // A mirror reads "doing a mirror shoulder round", as in contra
+        // (#2829).
+        readsAsMirror(moveId, taxonomy.effectiveParams(figure))) {
+      return null;
+    }
+    final keys = _ecdModifierLeadParams[figure.move] ?? const {'who'};
+    var prefix = '';
+    var words = rendered;
+    if (keys.any(figure.params.containsKey)) {
+      final bare = without(keys);
+      if (bare.isNotEmpty && bare != rendered && rendered.endsWith(' $bare')) {
+        prefix = rendered
+            .substring(0, rendered.length - bare.length)
+            // A star's dancers end with a comma ("twos, left hands across"),
+            // and a hey's or a right and left through's with their own verb
+            // ("ones dance a right and left through"). The modifier's words
+            // bring their own: "ones with a right and left through".
+            .replaceFirst(_ecdLeadTail, ' ');
+        words = bare;
+      }
+    }
+    final worded = rule(words);
+    return worded == null ? null : '$prefix$worded';
+  }
+
+  /// What closes the dancers' words before a movement's own, when the
+  /// modifier wording replaces it ([_ecdModifierLine]).
+  static final RegExp _ecdLeadTail = RegExp(r'(?:,| dance(?: a)?) $');
+
+  /// The params [_ecdModifierLine] keeps before a movement's modifier
+  /// wording, where not only `who`.
+  static const Map<String, Set<String>> _ecdModifierLeadParams = {
+    'ecd_forward_and_back': {'who', 'formation'},
+  };
+
+  /// The English movements [_ecdModifierLine] words, by move ID. Each takes
+  /// the movement's own words (its display line without the dancers) and
+  /// gives them as a modifier's child reads, or null when they are not as the
+  /// rule expects. The movements whose name only changes to its -ing form
+  /// are in [_explicitGerundives] instead; a test checks that every English
+  /// movement is in one table or the other.
+  static final Map<String, String? Function(String)> _ecdModifierWordings = {
+    // -ing on each verb of the name.
+    'ecd_honor': (w) =>
+        _replaceWords(w, _stepAndHonor, (_) => 'stepping and honoring'),
+    // Its line names no turn: "arm right" reads "arming right".
+    'ecd_arm_turn': (w) => _replaceWords(w, _armWord, (_) => 'arming'),
+    // "turning by the right hand".
+    'ecd_hand_turn': (w) => _replaceWords(
+      w,
+      _handTurn,
+      (m) => 'turning by the ${m[1] == null ? '' : '${m[1]} '}hand',
+    ),
+    // A balance before it, or after it, takes the -ing too.
+    'ecd_box_the_gnat': (w) => _replaceWords(
+      w,
+      _boxTheGnat,
+      (m) => '${m[1] == null ? '' : 'balancing and '}boxing the gnat',
+    ),
+    'ecd_swat_the_flea': (w) => _replaceWords(
+      w,
+      _swatTheFlea,
+      (m) => '${m[1] == null ? '' : 'balancing and '}swatting the flea',
+    ),
+    'ecd_form_short_wave': (w) => _formingWaves(w, 'short'),
+    'ecd_form_long_wave': (w) => _formingWaves(w, 'long'),
+    // A verb before the movement's own words.
+    'ecd_shoulder_round': (w) => 'turning $w',
+    'ecd_star': (w) => 'turning $w',
+    'ecd_contra_corners': (w) => 'turning $w',
+    'ecd_forward_and_back': (w) => 'going $w',
+    // "with a" before a named figure.
+    for (final id in const [
+      'mad_robin',
+      'petronella',
+      'circular_hey',
+      'figure_eight',
+      'dolphin_hey',
+      'hey_for_three',
+      'hey_for_four',
+      'hey_for_six',
+      'mirror_hey',
+      'grand_chain',
+      'right_left_through',
+      'back_to_back',
+      // Not ruled on with the rest: the author's calls, as named figures.
+      'california_twirl',
+      'courtesy_turn',
+    ])
+      'ecd_$id': (w) => _withFigure(w, article: true),
+    'ecd_rights_and_lefts': (w) => _withFigure(w, article: false),
+    // The ruling is "with a chevron": the explanation after the colon, which
+    // the movement's own line gives, is left out.
+    'ecd_chevron': (w) {
+      final colon = w.indexOf(':');
+      if (colon <= 0) return null;
+      return 'with a ${w.substring(0, colon)}';
+    },
+  };
+
+  static final RegExp _stepAndHonor = RegExp(r'\bstep and honor\b');
+  static final RegExp _armWord = RegExp(r'^arm\b');
+  static final RegExp _handTurn = RegExp(r'^(?:(\S+)-)?hand turn\b');
+  static final RegExp _boxTheGnat = RegExp(r'^(balance and )?box the gnat\b');
+  static final RegExp _swatTheFlea = RegExp(r'^(balance and )?swat the flea\b');
+  static final RegExp _andBalance = RegExp(r'\band balance\b');
+  static final RegExp _changesOf = RegExp(r'^\S+ (?:slow )?changes of ');
+  static final RegExp _vowelStart = RegExp(r'^[aeiou]');
+
+  /// The English movement IDs that have a modifier wording of their own,
+  /// in either table. A test checks that it holds every English movement.
+  @visibleForTesting
+  static Set<String> get ecdModifierWordingIds => {
+    ..._explicitGerundives.keys.where((id) => id.startsWith('ecd_')),
+    ..._ecdModifierWordings.keys,
+  };
+
+  static String? _replaceWords(
+    String words,
+    RegExp pattern,
+    String Function(Match) replace,
+  ) => pattern.hasMatch(words)
+      ? words.replaceFirstMapped(pattern, replace)
+      : null;
+
+  /// "forming short waves", with a balance after it "and balancing".
+  static String? _formingWaves(String words, String kind) {
+    final name = 'form $kind waves';
+    if (!words.contains(name)) return null;
+    return words
+        .replaceFirst(name, 'forming $kind waves')
+        .replaceFirst(_andBalance, 'and balancing');
+  }
+
+  /// "with" before a named figure, and "a" too unless its words already open
+  /// with an article or a count of changes ("3 changes of a circular hey", "3
+  /// slow changes of a circular hey").
+  static String _withFigure(String words, {required bool article}) {
+    if (!article ||
+        words.startsWith('a ') ||
+        words.startsWith('an ') ||
+        _changesOf.hasMatch(words)) {
+      return 'with $words';
+    }
+    return 'with ${_vowelStart.hasMatch(words) ? 'an' : 'a'} $words';
   }
 
   /// A roll away without a half sashay ends its display line with the
@@ -1555,91 +1744,123 @@ class FigureRenderer {
     return words.join(' ');
   }
 
+  // Display names are not necessarily verb phrases: several taxonomy moves
+  // are named after a figure, formation, or destination. Keep those forms
+  // explicit instead of attaching `-ing` to an arbitrary final token.
+  static const Map<String, String> _explicitGerundives = {
+    'arch_and_dive': 'arching and diving',
+    'balance_the_ring': 'balancing the ring',
+    'box_the_gnat': 'boxing the gnat',
+    'box_circulate': 'circulating the box',
+    'butterfly_whirl': 'doing a butterfly whirl',
+    'california_twirl': 'doing a California twirl',
+    'circular_hey': 'doing a circular hey',
+    'contra_corners': 'doing contra corners',
+    'cross_trails': 'crossing trails',
+    'dolphin_hey': 'doing a dolphin hey',
+    'down_the_hall': 'going down the hall',
+    'do_si_do': 'doing-si-do',
+    'fall_back': 'falling back',
+    'facing_star': 'doing a facing star',
+    'figure_8': 'doing a figure 8',
+    'form_a_long_wave': 'forming a long wave',
+    'form_long_waves': 'forming long waves',
+    'form_short_waves': 'forming short waves',
+    'give_and_take': 'giving and taking',
+    'hey': 'doing a hey',
+    'hey_for_three': 'doing a hey for three',
+    'lead_up_the_center': 'leading up the center',
+    'long_lines': 'forming long lines',
+    'grand_chain': 'doing a grand chain',
+    'forward_and_back': 'going forward and back',
+    'sq_forward_and_back': 'going forward and back',
+    'mad_robin': 'doing a mad robin',
+    'pass_through': 'passing through',
+    'pass_the_ocean': 'passing the ocean',
+    'pass_by': 'passing by',
+    'petronella': 'doing a petronella',
+    'poussette': 'doing a poussette',
+    'revolving_door': 'doing a revolving door',
+    'roll_away': 'rolling away',
+    'right_left_through': 'passing right left through',
+    'rory_o_more': "doing a Rory O'More",
+    'set': 'setting',
+    'slide': 'sliding',
+    // Reached only when a custom wording puts `{move}` whole in the line;
+    // the default line is handled by [_gerundiveRenderedFallback].
+    'slide_along_set': 'sliding along the set',
+    'slice': 'taking',
+    'square_through': 'squaring through',
+    'star_promenade': 'doing a star promenade',
+    'star_through': 'starring through',
+    'stand_still': 'standing still',
+    'star': 'starring',
+    'starburst': 'doing a starburst',
+    'turn_single': 'turning single',
+    'turn_alone': 'turning alone',
+    'trade_the_wave': 'trading the wave',
+    'turn_as_couples': 'turning as couples',
+    'up_the_hall': 'going up the hall',
+    'pull_by': 'pulling by',
+    // Aliases must retain their authored wording rather than inheriting the
+    // resolved target's gerund (for example, see_saw -> do_si_do).
+    'meltdown_swing': 'doing a meltdown swing',
+    'pull_by_dancers': 'pulling by',
+    'pull_by_direction': 'pulling by',
+    'see_saw': 'seesawing',
+    'swat_the_flea': 'swatting the flea',
+    // English movements (ADR-006). `bend_line` and `siding` are named as
+    // gerunds already, so they read as named ("up a double and back,
+    // bending the line", not "bending the lining"); `set` and `clap`
+    // double their last consonant.
+    'ecd_bend_line': 'bending the line',
+    'ecd_siding': 'siding',
+    'ecd_set': 'setting',
+    'ecd_clap': 'clapping',
+    // The rest of English (#2945, the maintainer's rulings of 13 December
+    // 2026). Movements worded otherwise are in [_ecdModifierWordings], and
+    // a test checks that no English movement is left to the general rule.
+    'ecd_set_and_link': 'setting and linking',
+    'ecd_turn_single': 'turning single',
+    'ecd_turn_alone': 'turning alone',
+    'ecd_two_hand_turn': 'two-hand turning',
+    'ecd_swing': 'swinging',
+    'ecd_gate': 'gating',
+    'ecd_hand_cast': 'hand casting',
+    'ecd_orbit': 'orbiting',
+    'ecd_balance': 'balancing',
+    'ecd_balance_ring': 'balancing the ring',
+    'ecd_circle': 'circling',
+    'ecd_chain': 'chaining',
+    'ecd_tandem_reel': 'tandem reeling',
+    'ecd_cross': 'crossing',
+    'ecd_fall_back': 'falling back',
+    'ecd_pass_through': 'passing through',
+    'ecd_promenade': 'promenading',
+    'ecd_poussette': 'poussetting',
+    'ecd_arch': 'arching',
+    'ecd_rollaway': 'rolling away',
+    'ecd_change_places': 'changing places',
+    'ecd_pull_by': 'pulling by',
+    'ecd_lead': 'leading',
+    'ecd_cast': 'casting',
+    'ecd_galop': 'galoping',
+    'ecd_spiral': 'spiraling',
+    'ecd_face': 'facing',
+    // Not ruled on with the rest: the author's calls, on the same pattern.
+    'ecd_turn_as_couples': 'turning as a couple',
+  };
+
   String _gerundiveMoveName(
     String moveId,
     String resolvedMoveId,
     String displayName,
   ) {
-    // Display names are not necessarily verb phrases: several taxonomy moves
-    // are named after a figure, formation, or destination. Keep those forms
-    // explicit instead of attaching `-ing` to an arbitrary final token.
-    const explicitGerundives = <String, String>{
-      'arch_and_dive': 'arching and diving',
-      'balance_the_ring': 'balancing the ring',
-      'box_the_gnat': 'boxing the gnat',
-      'box_circulate': 'circulating the box',
-      'butterfly_whirl': 'doing a butterfly whirl',
-      'california_twirl': 'doing a California twirl',
-      'circular_hey': 'doing a circular hey',
-      'contra_corners': 'doing contra corners',
-      'cross_trails': 'crossing trails',
-      'dolphin_hey': 'doing a dolphin hey',
-      'down_the_hall': 'going down the hall',
-      'do_si_do': 'doing-si-do',
-      'fall_back': 'falling back',
-      'facing_star': 'doing a facing star',
-      'figure_8': 'doing a figure 8',
-      'form_a_long_wave': 'forming a long wave',
-      'form_long_waves': 'forming long waves',
-      'form_short_waves': 'forming short waves',
-      'give_and_take': 'giving and taking',
-      'grand_chain': 'doing a grand chain',
-      'hey': 'doing a hey',
-      'hey_for_three': 'doing a hey for three',
-      'lead_up_the_center': 'leading up the center',
-      'long_lines': 'forming long lines',
-      'forward_and_back': 'going forward and back',
-      'sq_forward_and_back': 'going forward and back',
-      'mad_robin': 'doing a mad robin',
-      'pass_through': 'passing through',
-      'pass_the_ocean': 'passing the ocean',
-      'pass_by': 'passing by',
-      'petronella': 'doing a petronella',
-      'poussette': 'doing a poussette',
-      'revolving_door': 'doing a revolving door',
-      'roll_away': 'rolling away',
-      'right_left_through': 'passing right left through',
-      'rory_o_more': "doing a Rory O'More",
-      'set': 'setting',
-      'slide': 'sliding',
-      // Reached only when a custom wording puts `{move}` whole in the line;
-      // the default line is handled by [_gerundiveRenderedFallback].
-      'slide_along_set': 'sliding along the set',
-      'slice': 'taking',
-      'square_through': 'squaring through',
-      'star_promenade': 'doing a star promenade',
-      'star_through': 'starring through',
-      'stand_still': 'standing still',
-      'star': 'starring',
-      'starburst': 'doing a starburst',
-      'turn_single': 'turning single',
-      'turn_alone': 'turning alone',
-      'trade_the_wave': 'trading the wave',
-      'turn_as_couples': 'turning as couples',
-      'up_the_hall': 'going up the hall',
-      'pull_by': 'pulling by',
-      // Aliases must retain their authored wording rather than inheriting the
-      // resolved target's gerund (for example, see_saw -> do_si_do).
-      'meltdown_swing': 'doing a meltdown swing',
-      'pull_by_dancers': 'pulling by',
-      'pull_by_direction': 'pulling by',
-      'see_saw': 'seesawing',
-      'swat_the_flea': 'swatting the flea',
-      // English movements (ADR-006). `bend_line` and `siding` are named as
-      // gerunds already, so they read as named ("up a double and back,
-      // bending the line", not "bending the lining"); `set` and `clap`
-      // double their last consonant. The rest of ECD's names still take the
-      // general rule below.
-      'ecd_bend_line': 'bending the line',
-      'ecd_siding': 'siding',
-      'ecd_set': 'setting',
-      'ecd_clap': 'clapping',
-    };
-    final explicit = explicitGerundives[moveId];
+    final explicit = _explicitGerundives[moveId];
     if (explicit != null) return explicit;
     // Keep the resolved id in the signature so callers cannot accidentally
     // discard alias identity when selecting a future target-specific mapping.
-    final resolvedExplicit = explicitGerundives[resolvedMoveId];
+    final resolvedExplicit = _explicitGerundives[resolvedMoveId];
     if (resolvedExplicit != null) return resolvedExplicit;
     final words = displayName.split(' ');
     if (words.isEmpty) return displayName;
@@ -1787,7 +2008,7 @@ class FigureRenderer {
         slots[name] = params[name] == 'half' ? 'halfway' : '';
         continue;
       }
-      // A mirror figure's side (v41, #2829; ECD shoulder round in ECD v2)
+      // A mirror figure's side (v41, #2829; ECD's mirror moves in ECD v2)
       // reads as "mirror" before the move name ([_renderMoveName]), on every
       // path, so its slot is empty.
       if (name == mirrorSideParamOf(def.id) && params[name] == mirrorSide) {
@@ -2522,10 +2743,11 @@ class FigureRenderer {
     // [figureMove] is the figure's own id. An alias with its own dialect name
     // ([MoveAlias.listedAsMove]) takes only that, never its target's.
     //
-    // A mirror figure (v41, #2829; ECD shoulder round in ECD v2) reads
+    // A mirror figure (v41, #2829; ECD's mirror moves in ECD v2) reads
     // "mirror" before the name on every path, canonical included, as a
     // mirror gate does ("mirror gate"); its side slot is left empty
-    // ([_renderTemplateSlots]).
+    // ([_renderTemplateSlots]). An ECD arm turn's line shows no name, so
+    // its template says the word instead (`ecdTemplateFor`).
     // The built-in `%S` names only exist to show the side, so a mirror skips
     // them ("mirror pass by", not "mirror pass by shoulders"); a dialect's own
     // name still applies.
@@ -3458,6 +3680,10 @@ class FigureRenderer {
     'nextNeighbors': 'second neighbor',
     'thirdNeighbors': 'third neighbor',
     'fourthNeighbors': 'fourth neighbor',
+    // v41 (#2907).
+    'fifthNeighbors': 'fifth neighbor',
+    'oppositeNeighbors': 'opposite neighbor',
+    'trailBuddies': 'trail buddy',
     'prevPartners': 'prev partner',
     'nextPartners': 'next partner',
     'thirdPartners': 'third partner',
@@ -5026,8 +5252,9 @@ class FigureRenderer {
   /// [_invertPair]'s invert domain. Used by the `hey` base line to decide which
   /// pass dances "in center" vs "on ends".
   ///
-  /// Plus `threes` and `fours` (taxonomy v40), which ContraDB does not have:
-  /// like the ones, the two dancers of a couple pass each other in the center.
+  /// Plus `threes` and `fours` (taxonomy v40) and `fives` (v41, #2907), which
+  /// ContraDB does not have: like the ones, the two dancers of a couple pass
+  /// each other in the center.
   static const Set<String> _pairTokens = {
     'role1s',
     'role2s',
@@ -5035,6 +5262,7 @@ class FigureRenderer {
     'twos',
     'threes',
     'fours',
+    'fives',
     'firstCorners',
     'secondCorners',
   };

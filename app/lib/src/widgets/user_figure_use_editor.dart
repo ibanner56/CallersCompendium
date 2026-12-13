@@ -24,6 +24,7 @@ class UserFigureUseEditor extends StatelessWidget {
     required this.dialect,
     this.showBeats = true,
     this.mixer = false,
+    this.formationShape,
   });
 
   /// Stem of each editor's key: `<keyPrefix>-<parameter key>`, and
@@ -34,6 +35,11 @@ class UserFigureUseEditor extends StatelessWidget {
   final Dialect dialect;
   final bool showBeats;
   final bool mixer;
+
+  /// The dance's formation (#2907): the four-face-four relationships
+  /// ([ParamVocab.fourFaceFourRelationships]) are offered only in a
+  /// four-face-four or three-face-three, as [mixer] gates the partner series.
+  final FormationShape? formationShape;
 
   @override
   Widget build(BuildContext context) {
@@ -75,6 +81,7 @@ class UserFigureUseEditor extends StatelessWidget {
                   : param.defaultValue,
               dialect: dialect,
               mixer: mixer,
+              formationShape: formationShape,
               // A choice with no default can be left unchosen, as it starts:
               // its wording leaves it out (#1023).
               allowNone:

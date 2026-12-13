@@ -96,14 +96,28 @@ void main() {
     test(
       'unmapped people code → falls to normal path (annotation dropped by _stripAnnotations)',
       () {
-        // `O` (opposite) is not in tcbPassPeople; the pair recognizer returns null.
-        // The line takes the annotation-stripped path and structures normally.
-        final f = _single('Neighbor balance (ORH,WLH)', beats: 4);
+        // `X` is no people code; the pair recognizer returns null. (`O`,
+        // which this test used until v41, now names the opposite neighbor,
+        // #2907.) The line takes the annotation-stripped path and structures
+        // normally.
+        final f = _single('Neighbor balance (XRH,WLH)', beats: 4);
         expect(f.move, 'balance');
         // No synthesised note — unmapped code declines.
         expect(f.note, isNull);
       },
     );
+
+    test('a code naming a set of two words writes them as words (#2907)', () {
+      // Mutation caught: writing the token itself into the note, which
+      // renderFreeText leaves as it stands ("oppositeNeighbors by the right").
+      final f = _single('Neighbor balance (ORH,WLH)', beats: 4);
+      expect(f.move, 'balance');
+      expect(f.note, 'opposite neighbors by the right, role2s by the left');
+      expect(
+        _renderer.renderFreeText(f.note!, Dialect.larksRobins),
+        'opposite neighbors by the right, robins by the left',
+      );
+    });
   });
 
   // ---------------------------------------------------------------------------

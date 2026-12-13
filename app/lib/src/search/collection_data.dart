@@ -49,6 +49,7 @@ class CollectionData {
     required this.hasMixedLevel,
     required this.hasMixer,
     required this.hasRating,
+    required this.hasTempo,
     required this.taxonomy,
     required this.sectionLabels,
   });
@@ -101,6 +102,7 @@ class CollectionData {
         hasMixedLevel: hasMixedLevel,
         hasMixer: hasMixer,
         hasRating: hasRating,
+        hasTempo: hasTempo,
         taxonomy: taxonomy,
         sectionLabels: sectionLabels,
       );
@@ -213,6 +215,10 @@ class CollectionData {
   /// an all-unrated collection hides it unless a rating is selected, matching
   /// the present-value pattern).
   final bool hasRating;
+
+  /// Whether any dance states a tempo (drives the Tempo facet, #2969; only an
+  /// English dance can), which is hidden otherwise unless it holds a range.
+  final bool hasTempo;
 
   final Taxonomy taxonomy;
   final List<String> sectionLabels;
@@ -483,6 +489,7 @@ class CollectionData {
     final hasMixedLevel = dances.any((d) => d.mixedLevel);
     final hasMixer = dances.any((d) => d.mixer);
     final hasRating = dances.any((d) => d.rating != null);
+    final hasTempo = dances.any((d) => d.tempo != null);
 
     final usedAuthorIds = {for (final d in dances) ...d.authorIds};
     final authors =
@@ -570,6 +577,7 @@ class CollectionData {
       hasMixedLevel: hasMixedLevel,
       hasMixer: hasMixer,
       hasRating: hasRating,
+      hasTempo: hasTempo,
       taxonomy: shippedTaxonomies.anyForm,
       sectionLabels: sectionLabelsFor(dances),
     );

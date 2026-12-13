@@ -1029,8 +1029,9 @@ menu:
   [Print calling cards](./sharing.md#print-calling-cards).
 
 A set list holds titles, event details and slot notes, with each dance's author
-if you have authors turned on, and its meter and key if you have **Meter, key
-and Barnes** turned on. When the program mixes types, each line names the
+if you have authors turned on, and its meter, key and tempo (with the beats an
+English dance is counted in, where they differ from its meter) if you have
+**Meter, key, tempo and Barnes** turned on. When the program mixes types, each line names the
 dance's type first in the brackets at its end: "3. Hole in the Wall (English
 (ECD); 5 min)".
 

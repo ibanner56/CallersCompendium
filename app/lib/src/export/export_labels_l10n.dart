@@ -46,6 +46,8 @@ DanceExportLabels danceExportLabels(AppLocalizations l10n) => DanceExportLabels(
   meter: l10n.danceMeterValue,
   musicalKey: l10n.danceMusicalKeyValue,
   barnes: l10n.danceBarnesValue,
+  tempo: l10n.danceTempoValue,
+  countedIn: l10n.danceCountedInValue,
 );
 
 ProgramExportLabels programExportLabels(AppLocalizations l10n) =>

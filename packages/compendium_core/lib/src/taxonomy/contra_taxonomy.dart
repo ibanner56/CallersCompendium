@@ -134,6 +134,10 @@ const _circularHeyWho2Choices = [
 // either: a hey in a three- or four-couple set can run until the threes meet,
 // as it can until the ones meet. The tokens are the maintainer's; offering
 // them here is the author's call, as v24's and v38's were.
+//
+// Extended at v41 (#2907) with `fives`, `fifthNeighbors`, `oppositeNeighbors`
+// and `trailBuddies`, which ContraDB does not have either. The tokens are the
+// maintainer's; offering them here is the author's call, as before.
 const _heyMeetTargetChoices = [
   'role1s',
   'role2s',
@@ -141,6 +145,7 @@ const _heyMeetTargetChoices = [
   'twos',
   'threes',
   'fours',
+  'fives',
   'partners',
   'neighbors',
   'sameRoles',
@@ -150,6 +155,9 @@ const _heyMeetTargetChoices = [
   'nextNeighbors',
   'thirdNeighbors',
   'fourthNeighbors',
+  'fifthNeighbors',
+  'oppositeNeighbors',
+  'trailBuddies',
   'firstCorners',
   'secondCorners',
   'thirdCorners',

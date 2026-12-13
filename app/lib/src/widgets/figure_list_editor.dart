@@ -125,7 +125,9 @@ class FigureListEditor extends StatefulWidget {
 
   /// The dance's formation shape, which free-text entry reads a ring's size
   /// from (an English "circle half way" is two places in a duple minor,
-  /// three in a triple minor; ADR-006 §7.3). Null where there is no dance.
+  /// three in a triple minor; ADR-006 §7.3), and which decides whether the
+  /// figure editor offers the four-face-four relationships (#2907; see
+  /// [offerableDancerSets]). Null where there is no dance.
   final FormationShape? formationShape;
 
   /// The dance's formation detail as it stands now, which tells free-text
@@ -1231,6 +1233,7 @@ class _FigureListEditorState extends State<FigureListEditor>
         dialect: dialect,
         canonicalizeDiscouragedTerms: widget.canonicalizeDiscouragedTerms,
         mixer: widget.mixer,
+        formationShape: widget.formationShape,
         moveParamDefaults: widget.moveParamDefaults,
         isCut: isCutCard,
         draggable: draggable,
@@ -1670,6 +1673,7 @@ class _FigureDraftCard extends StatefulWidget {
     required this.taxonomy,
     required this.dialect,
     this.mixer = false,
+    this.formationShape,
     this.moveParamDefaults,
     required this.isCut,
     required this.draggable,
@@ -1730,6 +1734,11 @@ class _FigureDraftCard extends StatefulWidget {
 
   /// See [FigureListEditor.mixer].
   final bool mixer;
+
+  /// The dance's formation (#2907): the four-face-four relationships
+  /// ([ParamVocab.fourFaceFourRelationships]) are offered only in a
+  /// four-face-four or three-face-three, as [mixer] gates the partner series.
+  final FormationShape? formationShape;
   final bool canonicalizeDiscouragedTerms;
 
   /// Per-move insert-time param overrides (ROADMAP DD.3); see
@@ -3032,6 +3041,7 @@ class _FigureDraftCardState extends State<_FigureDraftCard> {
                       spec: beatsSpec,
                       dialect: widget.dialect,
                       mixer: widget.mixer,
+                      formationShape: widget.formationShape,
                       value: draft.params['beats'] ?? beatsSpec.defaultValue,
                       onChanged: (v) {
                         draft.params['beats'] = v;
@@ -3167,6 +3177,7 @@ class _FigureDraftCardState extends State<_FigureDraftCard> {
       value: compound.args[param.key],
       dialect: widget.dialect,
       mixer: widget.mixer,
+      formationShape: widget.formationShape,
       taxonomy: widget.taxonomy,
       onChanged: (value) {
         compound.args[param.key] = value;
@@ -3244,6 +3255,7 @@ class _FigureDraftCardState extends State<_FigureDraftCard> {
                 params: draft.params,
                 dialect: widget.dialect,
                 mixer: widget.mixer,
+                formationShape: widget.formationShape,
                 onChanged: (next) {
                   if (next['beats'] != draft.params['beats']) {
                     draft.beatsTouched = true;
@@ -3641,6 +3653,7 @@ class _FigureDraftCardState extends State<_FigureDraftCard> {
                     spec: const ParamSpec(ParamKind.beats, defaultValue: 0),
                     dialect: widget.dialect,
                     mixer: widget.mixer,
+                    formationShape: widget.formationShape,
                     value: draft.beats,
                     onChanged: (v) {
                       draft.params['beats'] = v;
@@ -3727,6 +3740,7 @@ class _FigureDraftCardState extends State<_FigureDraftCard> {
                                       phraseStructure: widget.phraseStructure,
                                       dialect: widget.dialect,
                                       mixer: widget.mixer,
+                                      formationShape: widget.formationShape,
                                       moveParamDefaults:
                                           widget.moveParamDefaults,
                                       showWordingOverride:
@@ -3784,6 +3798,7 @@ class _FigureDraftCardState extends State<_FigureDraftCard> {
                                 taxonomy: widget.taxonomy,
                                 dialect: widget.dialect,
                                 mixer: widget.mixer,
+                                formationShape: widget.formationShape,
                                 moveParamDefaults: widget.moveParamDefaults,
                                 showWordingOverride: widget.showWordingOverride,
                                 requireStatedParams: widget.requireStatedParams,
@@ -4186,6 +4201,7 @@ class _FigureDraftCardState extends State<_FigureDraftCard> {
             spec: entry.value,
             dialect: widget.dialect,
             mixer: widget.mixer,
+            formationShape: widget.formationShape,
             moveId: draft.move,
             params: draft.params,
             fractionAmountFollows: true,
@@ -4538,6 +4554,7 @@ class _MeanwhileSideEditor extends StatefulWidget {
     required this.taxonomy,
     required this.dialect,
     this.mixer = false,
+    this.formationShape,
     this.moveParamDefaults,
     this.showWordingOverride = false,
     this.requireStatedParams = false,
@@ -4563,6 +4580,11 @@ class _MeanwhileSideEditor extends StatefulWidget {
 
   /// See [FigureListEditor.mixer].
   final bool mixer;
+
+  /// The dance's formation (#2907): the four-face-four relationships
+  /// ([ParamVocab.fourFaceFourRelationships]) are offered only in a
+  /// four-face-four or three-face-three, as [mixer] gates the partner series.
+  final FormationShape? formationShape;
 
   final Map<String, Map<String, Object?>>? moveParamDefaults;
   final bool showWordingOverride;
@@ -4865,6 +4887,7 @@ class _MeanwhileSideEditorState extends State<_MeanwhileSideEditor> {
                   params: draft.params,
                   dialect: widget.dialect,
                   mixer: widget.mixer,
+                  formationShape: widget.formationShape,
                   showBeats: widget.role == _ChildRole.step,
                   onChanged: (next) {
                     draft.params
@@ -4904,6 +4927,7 @@ class _MeanwhileSideEditorState extends State<_MeanwhileSideEditor> {
                     spec: beatsSpec,
                     dialect: widget.dialect,
                     mixer: widget.mixer,
+                    formationShape: widget.formationShape,
                     value: _shownStepBeats(context, beatsSpec),
                     onChanged: (v) {
                       _setStepBeats(v);
@@ -4989,6 +5013,7 @@ class _MeanwhileSideEditorState extends State<_MeanwhileSideEditor> {
             spec: entry.value,
             dialect: widget.dialect,
             mixer: widget.mixer,
+            formationShape: widget.formationShape,
             moveId: draft.move,
             params: draft.params,
             fractionAmountFollows: true,

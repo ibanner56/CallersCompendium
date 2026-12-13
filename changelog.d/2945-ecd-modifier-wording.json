@@ -1,0 +1,15 @@
+{
+  "id": "2945-ecd-modifier-wording",
+  "user_visible": true,
+  "app": {
+    "fixed": [
+      "In an English dance, a figure that describes how another is danced now reads as a caller would say it: \"ones lead up, turning single\", \"with a mad robin\" and \"turning right hands across\", not \"turn singling\", \"mad robining\" and \"hands across\".",
+      "An English shoulder round that names its shoulder reads \"right shoulder round\", not \"right shoulder shoulder round\"."
+    ]
+  },
+  "core": {
+    "fixed": [
+      "`FigureRenderer` gives every ECD movement and alias its own modifier-child wording (#2945), checked by a test that enumerates them; `ecd_shoulder_round`'s template names its shoulder once (ECD taxonomy v2, canonical text included)."
+    ]
+  }
+}

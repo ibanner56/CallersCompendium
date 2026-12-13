@@ -827,6 +827,21 @@ void main() {
       expect(find.byKey(const ValueKey('perform-tune-details')), findsNothing);
     });
 
+    testWidgets('an English dance\'s tempo follows the meter and key, and '
+        'stands alone without them (#2969)', (tester) async {
+      final ecd = _dance().copyWith(form: DanceForm.ecd, tempo: 112);
+      await pumpCard(tester, ecd.copyWith(meter: '3/2', musicalKey: 'G'));
+      expect(find.text('Meter: 3/2 · Key: G · Tempo: 112 BPM'), findsOneWidget);
+      await pumpCard(tester, ecd);
+      expect(
+        find.descendant(
+          of: find.byKey(const ValueKey('perform-tune-details')),
+          matching: find.text('Tempo: 112 BPM'),
+        ),
+        findsOneWidget,
+      );
+    });
+
     testWidgets('renders a discouraged term in the typed value canonically', (
       tester,
     ) async {
@@ -1029,5 +1044,50 @@ void main() {
     expect(find.bySemanticsLabel(RegExp(r'\b4 bars\b')), findsOneWidget);
     expect(find.bySemanticsLabel(RegExp(r'\bbeats?\b')), findsNothing);
     handle.dispose();
+  });
+
+  // The guard of #2970: a 4/4 dance counted in 2 shows a figure of 8 beats as
+  // 4 bars, where its meter alone would make it 2.
+  testWidgets('an English dance counted in 2 shows its figures in bars of 2 '
+      'beats, and says so beside its meter (#2970)', (tester) async {
+    final c = await _controllerWith(null);
+    Future<void> pump(Dance dance) async {
+      await tester.pumpWidget(
+        MaterialApp(
+          localizationsDelegates: testLocalizationsDelegates,
+          supportedLocales: testSupportedLocales,
+          home: Scaffold(
+            body: FormationColorsScope(
+              controller: c,
+              child: PerformCard(
+                dance: dance,
+                renderer: _renderer,
+                dialect: Dialect.larksRobins,
+                textScale: 1.0,
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+    }
+
+    final dance = _dance().copyWith(
+      form: DanceForm.ecd,
+      formation: const Formation(FormationShape.dupleMinor),
+      meter: '4/4',
+      beatsPerBar: 2,
+      figures: [
+        Figure(move: 'ecd_set', params: const {'beats': 8}),
+      ],
+    );
+    await pump(dance);
+    expect(find.text('4 bars'), findsOneWidget);
+    expect(find.text('Meter: 4/4 · Counted in 2'), findsOneWidget);
+
+    // With no stated count the meter counts the bars, as before.
+    await pump(dance.copyWith(clearBeatsPerBar: true));
+    expect(find.text('2 bars'), findsOneWidget);
+    expect(find.text('Meter: 4/4'), findsOneWidget);
   });
 }

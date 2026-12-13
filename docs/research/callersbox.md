@@ -98,7 +98,10 @@ B2: (8) Ladies chain to neighbor / (8) Star left 1
 - Every figure line: `(beats) text`. `(0)` = formation label, no beats.
 - People: `N` neighbor (`N2`/`N3` future, `N0`/`N-1` past), `P` partner, `M`/`W`
   role, `S` shadow, `C1..C3` corners, `O` opposite, `TB` trail buddy, `1`/`2`
-  ones/twos, `1CC/2CC` contra corners, `SRN` same-role neighbor.
+  ones/twos, `1CC/2CC` contra corners, `SRN` same-role neighbor. Since
+  taxonomy v41 (#2907) `O`/`ON` read as `oppositeNeighbors`, `N5` as
+  `fifthNeighbors`, and `TB` as `trailBuddies` in a four- or three-face-four
+  and `shadows` in any other stated formation.
 - Operators: `;` then · `,`/`||` while (a literal `while` also appears in
   prose, e.g. `long lines … while N2 neighbor roll away (…)`; the importer reads
   the core+modifier pairings, #1415, and `<role> balance while <move>` as a
@@ -195,9 +198,10 @@ and added `opposites` and `thirdCorners`, so C1, C2 and C3 are `firstCorners`,
 `opposites` and `thirdCorners`. `C4`+ is still declined.
 `P0`, `P2`–`P5` have vocabulary tokens (taxonomy v24, issue #732) and the
 importer now maps them (issue #732, PR E). `P6`+, every `P-n`,
-`N5`+/`N-1`/`S3`+ have no token, and `Ph*` (phantoms) / `TB*`
-(trail buddy) / bare `R`/`L` name no representable dancer — every
-one of those declines the whole line to `custom`. (Since the maintainer's
+`N6`+/`N-1`/`S3`+ have no token, and `Ph*` (phantoms) / bare `R`/`L` name no
+representable dancer — every one of those declines the whole line to
+`custom`. (`N5` and `TB` map since taxonomy v41, #2907, `TB` only in a dance
+that states its formation.) (Since the maintainer's
 rulings of 2026-12-11, a list of bare `R`/`L` after `In columns across the
 hall,` reads as pull-bys that name no dancer, a grand right and left is a
 sequence titled "Grand right and left", and a 10-count one of four passes
@@ -221,7 +225,7 @@ their pass count. The 196 declines break down as:
 
 | reason | lines | detail |
 |---|---|---|
-| unmappable pass code | 115 | square corners `C1`–`C7` 55 (`C1`–`C3` map since taxonomy v38, #1975; not re-measured) · mixer partner series `P6`+/`P-n` 18 · out-of-range neighbors `N5`+/`N-n` 25 · bare `R`/`L` with no dancer 11 · out-of-range shadows `S3`+/`S-n` 5 · trail buddy `TB` 1 |
+| unmappable pass code | 115 | square corners `C1`–`C7` 55 (`C1`–`C3` map since taxonomy v38, #1975; not re-measured) · mixer partner series `P6`+/`P-n` 18 · out-of-range neighbors `N5`+/`N-n` 25 (`N5` maps since taxonomy v41, #2907; not re-measured) · bare `R`/`L` with no dancer 11 · out-of-range shadows `S3`+/`S-n` 5 · trail buddy `TB` 1 (maps since v41 where the dance states its formation) |
 | leftover prose outside the pass list | 56 | a second parenthetical 17 · a `[…]` qualifier 16 · other prose/`;`-tail 9 · `Progressive grand right and left` 8 · `Same-role grand right and left` 6 |
 | no pass list at all | 3 | |
 | degenerate list (`(N1R)`, `(N1R;;N2L)`) | 2 | |
@@ -545,7 +549,8 @@ face in)` ×145.
 <role-code><OppositeHand>)` — `(NR,WL)`, `(PR,ML)`, `(N2R,WL)`, `(SR,WL)` — and
 of every pair that parsed, only **one** states the same hand twice. The role
 pair (`M`/`W`/`1`/`2`) is the **centre** of the wave and the relationship pair
-(`N`/`N0`–`N4`, `P`/`P1`, `S`/`S1`/`S2` — the same `tcbPassPeople` map the hey
+(`N`/`N0`–`N4`, `P`/`P1`, `S`/`S1`/`S2` as measured; `N5`, `O`/`ON` and `TB`
+too since taxonomy v41, #2907 — the same `tcbPassPeople` map the hey
 and grand-right-and-left decoders use) its **sides**, which is the same
 centre/sides model ContraDB's ocean wave already uses. Long waves use
 `(<relationship-code><Hand>, <role> face in)`: 858 `women face in`, 568 `men face
@@ -650,7 +655,9 @@ double-count both the figure and its beats. 7 lines say **"arky"** (roles
 reversed — unmodeled here, and ContraDB has no such concept either). 6 state a
 **rotation amount** the four-slot model has no param for. The rest name dancers
 the vocabulary deliberately does not map (`phantom partner`, `P1`/`P2`/`P4
-partner`, `next corner`, `opposite neighbor`, `bottom couple`, `fives`). A
+partner`, `next corner`, `opposite neighbor`, `bottom couple`, `fives`;
+`opposite neighbor` and `fives` have tokens since taxonomy v41, #2907, not
+re-measured). A
 further 19 lines contain the word "courtesy" but no courtesy turn at all — the
 `("courtesy fling")` variant of a right and left through.
 

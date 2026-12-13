@@ -255,6 +255,33 @@ void main() {
       expect(rect.top, greaterThanOrEqualTo(0));
       expect(rect.bottom, lessThanOrEqualTo(size.height));
     });
+    testWidgets('an English dance\'s tempo out of range shows its own '
+        'message, not a failed save (#2969)', (tester) async {
+      final repos = await _ecdDance();
+      const size = Size(1200, 400);
+      await _pump(tester, repos, danceId: 'd1', size: size);
+      await openDanceEditorSetup(tester);
+      final tempo = find.byKey(const ValueKey('tempo-field'));
+      await tester.ensureVisible(tempo);
+      await tester.enterText(tempo, '20');
+      await tester.pumpAndSettle();
+      await scrollToEnd(tester);
+
+      await tester.tap(find.byKey(const ValueKey('save-dance')));
+      await tester.pumpAndSettle();
+
+      expect(find.textContaining("Couldn't save the dance"), findsNothing);
+      expect(find.byType(DanceEditorScreen), findsOneWidget);
+      expect(
+        tester.state<FormFieldState<String>>(tempo).hasError,
+        isTrue,
+        reason: 'the form went back to the top and validated there',
+      );
+      expect(
+        (await tester.runAsync(() => repos.dances.getById('d1')))!.tempo,
+        isNull,
+      );
+    });
   });
 
   testWidgets('a panel folded on a new dance stays folded after the list lets '
@@ -301,5 +328,166 @@ void main() {
     await tester.pumpAndSettle();
     expect(tester.getTopLeft(detail).dy, isNot(wideTop));
     expect(focused(), isTrue);
+  });
+
+  group('Tempo (#2969)', () {
+    final tempo = find.byKey(const ValueKey('tempo-field'));
+
+    Future<CompendiumRepositories> withTempo(int? bpm) async {
+      final repos = await _ecdDance();
+      final dance = (await repos.dances.getById('d1'))!;
+      await repos.dances.update(
+        dance.copyWith(tempo: bpm, clearTempo: bpm == null),
+      );
+      return repos;
+    }
+
+    Future<void> save(WidgetTester tester) async {
+      await tester.tap(find.byKey(const ValueKey('save-dance')));
+      await tester.pumpAndSettle();
+    }
+
+    testWidgets('loads, takes digits only, and saves a whole number', (
+      tester,
+    ) async {
+      final repos = await withTempo(112);
+      await _pump(tester, repos, danceId: 'd1');
+      await openDanceEditorSetup(tester);
+      expect(tester.widget<TextFormField>(tempo).controller?.text, '112');
+
+      await tester.enterText(tempo, '1a2.0x');
+      await tester.pumpAndSettle();
+      expect(tester.widget<TextFormField>(tempo).controller?.text, '120');
+      await save(tester);
+      expect((await repos.dances.getById('d1'))!.tempo, 120);
+    });
+
+    testWidgets('an empty field clears the stored tempo', (tester) async {
+      final repos = await withTempo(112);
+      await _pump(tester, repos, danceId: 'd1');
+      await openDanceEditorSetup(tester);
+      await tester.enterText(tempo, '');
+      await tester.pumpAndSettle();
+      await save(tester);
+      expect((await repos.dances.getById('d1'))!.tempo, isNull);
+    });
+
+    for (final (typed, accepted) in [
+      ('29', false),
+      ('30', true),
+      ('300', true),
+      ('301', false),
+      ('0', false),
+    ]) {
+      testWidgets('$typed is ${accepted ? 'saved' : 'refused'}', (
+        tester,
+      ) async {
+        final repos = await withTempo(null);
+        await _pump(tester, repos, danceId: 'd1');
+        await openDanceEditorSetup(tester);
+        await tester.enterText(tempo, typed);
+        await tester.pumpAndSettle();
+        await save(tester);
+        // A saved dance closes the editor; a refused one keeps it, with the
+        // message on the field.
+        if (!accepted) {
+          expect(tester.state<FormFieldState<String>>(tempo).hasError, isTrue);
+        }
+        expect(
+          (await repos.dances.getById('d1'))!.tempo,
+          accepted ? int.parse(typed) : isNull,
+        );
+      });
+    }
+
+    testWidgets('only an English dance has the field', (tester) async {
+      final repos = openTestRepositories();
+      await repos.dances.create(
+        Dance(id: 'd1', title: 'Contra', createdAt: _now, updatedAt: _now),
+      );
+      await _pump(tester, repos, danceId: 'd1');
+      // Another form keeps its meter and key in More details.
+      final more = find.byKey(const ValueKey('more-details-tile'));
+      await tester.ensureVisible(more);
+      await tester.tap(more);
+      await tester.pumpAndSettle();
+      expect(
+        find.byKey(const ValueKey('meter-field'), skipOffstage: false),
+        findsOneWidget,
+      );
+      expect(
+        find.byKey(const ValueKey('tempo-field'), skipOffstage: false),
+        findsNothing,
+      );
+    });
+  });
+
+  group('Counted in, a stated beats per bar (#2970)', () {
+    final count = find.byKey(const ValueKey('beats-per-bar-field'));
+
+    Future<void> save(WidgetTester tester) async {
+      await tester.tap(find.byKey(const ValueKey('save-dance')));
+      await tester.pumpAndSettle();
+    }
+
+    testWidgets('takes digits only, re-counts the bars and saves', (
+      tester,
+    ) async {
+      final repos = await _ecdDance();
+      await _pump(tester, repos, danceId: 'd1');
+      await openDanceEditorSetup(tester);
+      expect(tester.widget<TextFormField>(count).controller?.text, '');
+      await tester.enterText(count, 'x2');
+      await tester.pumpAndSettle();
+      expect(tester.widget<TextFormField>(count).controller?.text, '2');
+      await save(tester);
+      expect((await repos.dances.getById('d1'))!.beatsPerBar, 2);
+    });
+
+    for (final (typed, accepted) in [
+      ('0', false),
+      ('1', true),
+      ('12', true),
+      ('13', false),
+    ]) {
+      testWidgets('$typed is ${accepted ? 'saved' : 'refused'}', (
+        tester,
+      ) async {
+        final repos = await _ecdDance();
+        await _pump(tester, repos, danceId: 'd1');
+        await openDanceEditorSetup(tester);
+        await tester.enterText(count, typed);
+        await tester.pumpAndSettle();
+        await save(tester);
+        if (!accepted) {
+          expect(tester.state<FormFieldState<String>>(count).hasError, isTrue);
+        }
+        expect(
+          (await repos.dances.getById('d1'))!.beatsPerBar,
+          accepted ? int.parse(typed) : isNull,
+        );
+      });
+    }
+
+    testWidgets('only an English dance has the field', (tester) async {
+      final repos = openTestRepositories();
+      await repos.dances.create(
+        Dance(id: 'd1', title: 'Contra', createdAt: _now, updatedAt: _now),
+      );
+      await _pump(tester, repos, danceId: 'd1');
+      final more = find.byKey(const ValueKey('more-details-tile'));
+      await tester.ensureVisible(more);
+      await tester.tap(more);
+      await tester.pumpAndSettle();
+      // The Meter field is there, in More details, so the panel was read.
+      expect(
+        find.byKey(const ValueKey('meter-field'), skipOffstage: false),
+        findsOneWidget,
+      );
+      expect(
+        find.byKey(const ValueKey('beats-per-bar-field'), skipOffstage: false),
+        findsNothing,
+      );
+    });
   });
 }

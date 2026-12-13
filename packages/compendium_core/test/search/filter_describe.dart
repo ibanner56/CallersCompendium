@@ -13,6 +13,7 @@ String describeFilter(DanceFilter f) => switch (f) {
   TunesFilter() => 'tunes(${f.query})',
   MeterFilter() => 'meter(${f.meter})',
   MusicalKeyFilter() => 'key(${f.musicalKey})',
+  TempoFilter() => 'tempo(${f.min}|${f.max})',
   FormFilter() => 'form(${f.form.name})',
   FormationFilter() => 'formation(${f.shape.name})',
   ProgressionFilter() => 'progression(${f.progression.name})',
