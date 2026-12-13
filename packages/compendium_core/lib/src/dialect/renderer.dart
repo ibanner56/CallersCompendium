@@ -1684,6 +1684,7 @@ class FigureRenderer {
       'dolphin_hey',
       'hey_for_three',
       'hey_for_four',
+      'hey_for_five',
       'hey_for_six',
       'mirror_hey',
       'grand_chain',

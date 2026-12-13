@@ -11,8 +11,8 @@ import 'taxonomy.dart';
 /// accepted; version 2 adds `spiral` (#2874), a double figure eight's
 /// `crosses` and `casts` (#2863), the destinations of #2860 (§6.4), a
 /// balance's formation (#2809), a Mad Robin's `double` (#2862), a container's
-/// destination (#2875), the head couples and the head and side dancers by
-/// role as selectors (#2864), a set's [ecdSetBothSidesParam] (#2850),
+/// destination (#2875), a hey for five (#2873), the head couples and the
+/// head and side dancers by role as selectors (#2864), a set's [ecdSetBothSidesParam] (#2850),
 /// end facing built from selectors, with a `custom` fallback and a `face`
 /// step of its own (#2861), mirror figures (#2829): a `mirror` shoulder on
 /// shoulder round, siding and back to back, a `mirror` hand on hand and arm
@@ -982,6 +982,32 @@ final Taxonomy ecdTaxonomy = Taxonomy(
           '[{shoulder} shoulder to start] '
           '[and face {endFacing}] [, {destination}]',
       searchKeywords: const ['reel of four', 'straight hey'],
+    ),
+    // v2 (#2873): a hey for five, five dancers weaving along a line. A
+    // movement of its own, shaped as `hey_for_six` is, by the maintainer's
+    // choice of 13 December 2026 (ADR-006 §7.4, Q4).
+    MoveDef(
+      id: '${_p}hey_for_five',
+      displayName: 'hey for five',
+      params: {
+        'who': _who,
+        'whom': _whom,
+        'shoulder': _shoulder,
+        'where': _where(_heyPaths),
+        'fraction': _fraction,
+        'endFacing': _endFacing,
+        ecdEndFacingWhomParam: _endFacingWhom,
+        ecdEndFacingTextParam: _endFacingText,
+        'destination': _destination,
+        ecdDestinationOfParam: _destinationOf,
+        ecdDestinationTextParam: _destinationText,
+        'beats': _beats(16),
+      },
+      renderTemplate:
+          '[{fraction}] {move} [{where}] [, {who}] [pass {whom}] '
+          '[{shoulder} shoulder to start] '
+          '[and face {endFacing}] [, {destination}]',
+      searchKeywords: const ['hey for 5', 'reel of five'],
     ),
     MoveDef(
       id: '${_p}hey_for_six',

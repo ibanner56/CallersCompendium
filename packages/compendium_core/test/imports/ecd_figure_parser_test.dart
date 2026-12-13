@@ -2545,6 +2545,82 @@ void main() {
       });
     });
 
+    // #2873: a hey for five, a movement of its own (the maintainer's choice
+    // of 13 December 2026), and every hey under each of its names.
+    group('hey for five', () {
+      test('each spelling #2873 names, and `hey of five`', () {
+        for (final line in const [
+          'hey for five',
+          'hey for 5',
+          'reel of five',
+          'reel of 5',
+          // Hyphens read as spaces, so this is `reel for 5`.
+          'reel-for-5',
+          'reel for five',
+          'hey of five',
+        ]) {
+          reads(line, 'ecd_hey_for_five', const {});
+        }
+      });
+
+      test('a fraction and a path, as the other heys take', () {
+        reads('half hey for five along', 'ecd_hey_for_five', {
+          'where': 'along',
+          'fraction': 'half',
+        });
+        reads('hey for 5 halfway', 'ecd_hey_for_five', {'fraction': 'half'});
+      });
+
+      test('every hey reads under `hey of`, `reel of` and `reel for`', () {
+        const heys = {
+          'three': ('3', 'ecd_hey_for_three'),
+          'four': ('4', 'ecd_hey_for_four'),
+          'five': ('5', 'ecd_hey_for_five'),
+          'six': ('6', 'ecd_hey_for_six'),
+        };
+        for (final MapEntry(key: word, value: (numeral, move))
+            in heys.entries) {
+          for (final name in const [
+            'hey for',
+            'hey of',
+            'reel of',
+            'reel for',
+          ]) {
+            reads('$name $word', move, const {});
+            reads('$name $numeral', move, const {});
+          }
+        }
+      });
+
+      // #2861: every movement that takes a destination takes an end facing,
+      // the hey for five included.
+      test('an end facing, as the other heys take', () {
+        reads('hey for five and face up', 'ecd_hey_for_five', {
+          'endFacing': 'up',
+        });
+      });
+
+      // `reel for` is new: a line naming a reel of couples is still not a
+      // hey for that many dancers.
+      test('a reel for three couples is not a hey for three', () {
+        staysCustom('reel for three couples');
+        staysCustom('tandem reel for three couples');
+      });
+
+      // Danced by the set, as the other heys are (R2).
+      test('it never takes an earlier step\'s subject', () {
+        readsSteps('1s set and hey for five', [
+          (
+            'ecd_set',
+            {
+              'who': ['ones'],
+            },
+          ),
+          ('ecd_hey_for_five', const {}),
+        ]);
+      });
+    });
+
     // #2874: the set winding in towards the centre of a ring, or out of it.
     group('spiral', () {
       test('in or out, a direction and how far round', () {

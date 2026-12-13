@@ -66,8 +66,9 @@ void main() {
   group('the registry', () {
     test('every movement that takes a destination takes an end facing', () {
       final travelling = _travelling.toList();
-      // 45 movements in v2: the 7 that held endFacing in v1 and 38 more.
-      expect(travelling, hasLength(45));
+      // 46 movements in v2: the 7 that held endFacing in v1 and 39 more,
+      // the hey for five (#2873) among them.
+      expect(travelling, hasLength(46));
       for (final def in travelling) {
         for (final key in [
           'endFacing',
