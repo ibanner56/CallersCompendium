@@ -442,8 +442,8 @@ final class FigureCounterparts {
   /// the length it danced in its home form when the twin's usual count would
   /// differ, so the dance keeps its length. Into an English dance that length
   /// is the home move's usual count in bars, counted in [beatsPerBar], the
-  /// beats in one bar of the dance ([twinOf]); with none given, as the
-  /// editor's warning asks, the count is kept as it is. With
+  /// beats in one bar of the dance ([twinOf]); with none given, the count
+  /// is kept as it is. With
   /// [keepUnstatedCount] (a step of a sequence that states one span for its
   /// steps, `formHasSequenceSpan`) a figure with no stored beats stays with
   /// none, as its time is the span's share. A value the source's figure

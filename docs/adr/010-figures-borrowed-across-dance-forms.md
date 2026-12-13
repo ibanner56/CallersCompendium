@@ -809,7 +809,10 @@ one pull request per step, in this order. Each step updates this section.
    borrowed; no shipped contra source of a twin has an odd count (every
    default and `paramBeats` value in `contra_taxonomy.dart` is even), so
    none does today. The
-   rejected alternative rounded it, stating a count no source gave.
+   rejected alternative rounded it, stating a count no source gave. A
+   length longer than a count can hold (64 beats, as a hey for three's
+   eight bars are in a bar of 9 or more) has no twin there either, and the
+   figure stays borrowed.
    *Agent's call* (not the maintainer): a step of a `sequence` in a dance
    whose form gives sequences a span of their own (`formHasSequenceSpan`:
    English, and square, which does not borrow) that states no count stays
@@ -829,10 +832,13 @@ one pull request per step, in this order. Each step updates this section.
    they keep the rule above, and a step that states a count carries it as
    it is. "Convert English dances" still gives such a step its home count
    where the twin's usual count differs, as before.
-   *Agent's call:* the editor's warning asks `fullTwin` without a meter,
-   so with the shipped tables whether a twin exists does not depend on the
-   meter; only the count does. (An odd contra count would have no twin in
-   3/4, and the warning would then name a figure the save keeps borrowed.) The save path, the pass over the collection and the import
+   *Agent's call:* whether a twin exists can depend on the bar (a length
+   no count can hold), so the editor's warning asks `fullTwin` with the
+   bar the save counts by, and as a sequence's step for a step of an
+   English sequence: it names exactly the figures the save keeps
+   borrowed. The rejected alternative asked without a bar, which named a
+   figure as upgraded that the save then kept. The save path, the pass
+   over the collection and the import
    review's draft read the bar length from the dance
    (`danceBeatsPerBarForTwins`); sync merge's tie rule and dedupe read it
    from the body's `form`, `phraseStructure`, `meter` and `beatsPerBar` as
