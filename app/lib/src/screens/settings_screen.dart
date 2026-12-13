@@ -95,8 +95,9 @@ class SettingsScreen extends StatefulWidget {
 
   /// Narrowest the section sidebar gets in the side-by-side layout (logical
   /// px). Settings renders inside [AppShell], so the app's [NavigationRail]
-  /// sits to the left of the sidebar; this keeps the two together near the
-  /// old full-screen Settings footprint.
+  /// usually sits to the left of the sidebar (unless a desktop has the
+  /// horizontal top bar on); this keeps the two together near the old
+  /// full-screen Settings footprint.
   static const double _sidebarMinWidth = 180;
 
   /// Widest the section sidebar gets, so a long label (or very large text)
@@ -278,7 +279,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
       builder: (context, constraints) {
         // Side by side from the split width of the *window*, as Collection and
         // Programs: between the rail and split widths every destination,
-        // Settings included, shows one pane beside the rail.
+        // Settings included, shows one pane beside the rail (or under the
+        // horizontal top bar).
         final sidebarWidth =
             AppBreakpoints.showsSplit(context, constraints.maxWidth)
             ? _sidebarWidth(context)

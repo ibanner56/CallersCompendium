@@ -598,7 +598,8 @@ class AppShellState extends State<AppShell> {
   }
 }
 
-/// The nav-rail global-search affordance. Unlike a bare icon button it carries
+/// The nav-rail global-search affordance, also the full-size top bar's
+/// ([_TopNavSearchButton]). Unlike a bare icon button it carries
 /// a visible "Search" label and, when a hardware keyboard is likely present
 /// ([HardwareKeyboardPresence]), the platform's keyboard hint (⌘K on Apple
 /// platforms, Ctrl K elsewhere), so the feature and its Ctrl/Cmd-K shortcut
@@ -682,8 +683,9 @@ class _RailHelpButton extends StatelessWidget {
   );
 }
 
-/// A nav-rail button outside the rail's destination list (Search, Guide),
-/// drawn as a destination is: the icon in a [NavigationRail] indicator pill
+/// A nav-rail button outside the rail's destination list (Search, Guide), and
+/// every tab of the full-size top bar ([_TopNavBar]), drawn as a rail
+/// destination is: the icon in a [NavigationRail] indicator pill
 /// (the rail theme's shape and colour) with the label under it. The pill is
 /// filled only while [selected], and hover, focus and press tint the pill, not
 /// the whole tile. Icon and label colours follow Material 3's rail: the
@@ -711,8 +713,8 @@ class _RailActionButton extends StatelessWidget {
   final String tooltip;
   final bool selected;
 
-  /// Whether the button is a place that can be selected (Guide), so screen
-  /// readers announce its selected state. Search is an action and has none.
+  /// Whether the button is a place that can be selected (Guide, or a top-bar
+  /// destination), so screen readers announce its selected state. Search is an action and has none.
   final bool selectable;
 
   /// Shown under the label (the search shortcut hint), if any.

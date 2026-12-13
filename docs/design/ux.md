@@ -73,7 +73,9 @@ Visual design: Material 3 adaptive (Flutter), light/dark/high-contrast themes.*
   720 px, bottom bar and one pane; 720–899 px, rail and one pane (an 11-inch
   iPad in portrait, at 820 pt, is here), Settings included; from 900 px, rail
   and list beside detail, Settings' section list beside the open section, and
-  the program builder's picker beside its slots. Same screens, adaptive
+  the program builder's picker beside its slots. From 720 px a desktop with
+  the horizontal navigation bar on shows that bar instead of the rail; the
+  bands are unchanged. Same screens, adaptive
   layout, no separate "mobile app". Below 600 px (Material 3's compact width)
   app bars fold secondary actions into "⋮" and dense widgets take their phone
   form. Settings opens on General; its section list is as wide as its
