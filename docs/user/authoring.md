@@ -800,7 +800,7 @@ full hey, `hey` gives a full hey and `half hey` still a half hey.
 In a contra or English dance, a line the dance's own type can't read is tried
 as the other type's figures: `siding` or `set and turn single` typed in a
 contra dance gives the English figures, and the row says so, as in "siding ·
-English (ECD)"; `California twirl` in an English dance gives the contra one.
+English (ECD)"; `star through` in an English dance gives the contra one.
 That happens only when the whole line reads as the other type's figures and
 the dance's own type has no figure like any of them. A line the dance's own
 type reads keeps that reading: `lead up` in a contra dance is contra's up the

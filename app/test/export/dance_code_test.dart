@@ -319,6 +319,49 @@ void main() {
       expect(ecdTaxonomy.validateFigure(back), isEmpty);
     });
 
+    test('the couple turns read back (ECD taxonomy v2, #2964, #2965, '
+        '#2966)', () {
+      // Three movements the frozen dictionary has never seen still read
+      // back exactly, and validate as the same figures.
+      final figures = [
+        testFigure(
+          move: 'ecd_turn_as_couples',
+          params: const {
+            'who': ['ones'],
+            'endFacing': 'up',
+            'beats': 4,
+          },
+        ),
+        testFigure(
+          move: 'ecd_california_twirl',
+          params: const {
+            'who': ['partners'],
+            'destination': 'place',
+            'beats': 4,
+          },
+        ),
+        testFigure(
+          move: 'ecd_courtesy_turn',
+          params: const {
+            'who': ['partners'],
+            'direction': 'clockwise',
+            'endFacing': ecdEndFacingDancer,
+            ecdEndFacingWhomParam: 'nextNeighbors',
+            'beats': 4,
+          },
+        ),
+      ];
+      final json = _bundle(figures: figures);
+      final read = decodeArchive(decodeDanceLink(encodeDanceLink(json)));
+      expect(read.errors, isEmpty);
+      final source = read.archive.dances.single.figuresSource;
+      final back = (source as DecodedFigures).figures;
+      expect(back, figures);
+      for (final figure in back) {
+        expect(ecdTaxonomy.validateFigure(figure), isEmpty, reason: figure.move);
+      }
+    });
+
     test('a square sweep a quarter reads back (square taxonomy v2)', () {
       // A move the frozen dictionary has never seen costs its own bytes in
       // the link and still reads back exactly.
