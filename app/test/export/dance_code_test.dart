@@ -216,6 +216,42 @@ void main() {
       expect(contraTaxonomy.validateFigure(back), isEmpty);
     });
 
+    test("an English group's destination reads back (ECD taxonomy v2)", () {
+      // #2875: a container's own destination, with a custom one's words, is
+      // a key and values the frozen dictionary has never seen; it still
+      // reads back exactly, and the archive sanitizer keeps it.
+      final figure = Figure.meanwhile(
+        figures: [
+          Figure(
+            move: 'ecd_cast',
+            params: const {
+              'who': ['ones'],
+              'direction': 'down',
+            },
+          ),
+          Figure(
+            move: 'ecd_lead',
+            params: const {
+              'who': ['twos'],
+              'where': 'up',
+            },
+          ),
+        ],
+        beats: 8,
+        extraParams: const {
+          'destination': 'custom',
+          ecdDestinationTextParam: 'the middle of the set',
+        },
+      );
+      final json = _bundle(figures: [figure]);
+      final read = decodeArchive(decodeDanceLink(encodeDanceLink(json)));
+      expect(read.errors, isEmpty);
+      final source = read.archive.dances.single.figuresSource;
+      final back = (source as DecodedFigures).figures.single;
+      expect(back, figure);
+      expect(containerDestinationOf(back), 'custom');
+    });
+
     test('a square sweep a quarter reads back (square taxonomy v2)', () {
       // A move the frozen dictionary has never seen costs its own bytes in
       // the link and still reads back exactly.
