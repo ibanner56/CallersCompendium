@@ -178,7 +178,7 @@ void main() {
       final f = Figure.modifier(
         figures: [
           Figure(move: 'swing'),
-          Figure(move: 'zig_zag', params: {'places': halfPlaceValue}),
+          testFigure(move: 'zig_zag', params: {'places': halfPlaceValue}),
         ],
         beats: 8,
       );
@@ -246,7 +246,7 @@ void main() {
     test('a veer defaults to 2 beats; a whole zig zag keeps 6', () {
       int beatsOf(Map<String, Object?> params) =>
           contraTaxonomy.effectiveParams(
-                Figure(move: 'zig_zag', params: params),
+                testFigure(move: 'zig_zag', params: params),
               )['beats']!
               as int;
       expect(beatsOf({'places': halfPlaceValue}), 2);
