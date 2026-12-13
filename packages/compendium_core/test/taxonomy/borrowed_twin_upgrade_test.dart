@@ -106,6 +106,31 @@ void main() {
     final result = upgradeBorrowedTwins(input);
     expect(result.changed, isFalse);
     expect(identical(result.dance, input), isTrue);
+    // Not even with a table mapping contra's swing onto a square call, which
+    // the shipped tables do not have: squares do not borrow yet.
+    final swing = Figure(move: 'swing', params: const {'beats': 8});
+    final withSquareTable = FigureCounterparts(
+      twinTables: const [
+        contraToEcdTwins,
+        ecdToContraTwins,
+        FigureTwinTable(
+          from: DanceForm.contra,
+          to: DanceForm.square,
+          twins: {
+            'swing': FigureTwin('sq_swing', {'beats'}),
+          },
+        ),
+      ],
+    );
+    // Control: the table maps it fully.
+    expect(withSquareTable.fullTwin(swing, DanceForm.square)?.move, 'sq_swing');
+    expect(
+      upgradeBorrowedTwins(
+        dance(DanceForm.square, [swing]),
+        counterparts: withSquareTable,
+      ).changed,
+      isFalse,
+    );
   });
 
   test('the upgrade is idempotent', () {
