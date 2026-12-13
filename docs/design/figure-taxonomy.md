@@ -3591,23 +3591,31 @@ If the amended change needs that pass to re-run, it needs a marker of its own.
     - **Reading.** The shared grammar (`_grandChain` in
       `figure_parser.dart`) reads `<role> grand chain` and the glossary's
       `grand <role> chain`, then an optional `<count> place(s)` and `to
-      <dancer>`, kept as the note. The Caller's Box's
-      `_tcbToNumberedTarget` keeps a `to corner C2` as the note, as it does
-      for `chain`, and its annotation strip keeps a prose `(…)` as the note.
-      Of the six corpus lines (`figure_text_corpus.txt:6559-6905`), four
-      read; `Robins grand chain, form ring of 8` and a line ending `, with
-      New Partner` stay custom, as their tails are not a target or an
-      annotation. *The implementer's call:* a comma tail is not read as a
-      note, because a comma joins a second figure elsewhere in the Caller's
-      Box's text, and a rule written for these two lines could take one.
-      Rejected: keeping any tail as the note, as the issue's first criteria
-      said.
+      <dancer>`, `to corner` or `to opposite`, kept as the note. The Caller's
+      Box's `_tcbToNumberedTarget` keeps a `to corner C2` as the note, as it
+      does for `chain`, and its annotation strip keeps a prose `(…)` as the
+      note. Its `_tcbGrandChainTail` keeps a comma tail as the note, after
+      any note the rest carries (`form ring of 8`; `to partner; form ring of
+      8`), as `_tcbChainShifting` does a chain's shift, but only a tail that
+      says how the ring forms (`form (a) ring (of <n>)`) or whom the chain
+      leaves you with (`with (new) partner`, or a neighbor, corner or
+      opposite); any other tail keeps the line custom. All six corpus lines
+      (`figure_text_corpus.txt:6559-6905`) read. The maintainer asked for
+      the comma tails to read (13 December 2026, after #2961 left them
+      custom; recorded on #2950); reading only those two shapes is *the implementer's
+      call*, because a comma joins a second figure elsewhere in the Caller's
+      Box's text (`, slide Right`, `, make wave of 4`, `, Larks alle L 1/2`
+      are all in the corpus). Rejected: declining a tail that parses as a
+      figure, or that names a move, either of which let figures and amounts
+      into the note (`, and swing`, `, pass thru`, `, twice`), since no list
+      of figure words is complete.
     - Privacy: figure params inside the already-classified dance figures
       column, so no registry entry is added.
     - Migration: none, and no rebuild. A new move changes no stored figure;
       Re-check unrecognized figures reads lines already imported as
-      custom, as typed entry reads them, so a long `(…)` annotation (line
-      6879) stays custom there though an import reads it. **Older devices
+      custom, as typed entry reads them, comma tails included; a long `(…)`
+      annotation (lines 6879 and 6880) stays custom there, though an import
+      reads it. **Older devices
       (v40)** show a synced grand chain by its raw ID, as an unknown move
       with its params kept (the #358 fallback), read from the code, not
       checked against a v40 build. A user's own figure already named "grand
