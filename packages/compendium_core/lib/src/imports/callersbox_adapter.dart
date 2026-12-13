@@ -657,7 +657,8 @@ class CallersBoxAdapter implements SourceAdapter {
   }
 
   /// Attempts to read a TCB **compound figure** starting at [start]: a parent
-  /// line `(beats) Name:` (trailing colon) followed by one or more lines with
+  /// line `(beats) Name:` (trailing colon; a hole-in-the-wall heading may
+  /// leave it out, [_colonlessHoleInTheWall]) followed by one or more lines with
   /// strictly greater leading indentation whose `(beats)` values sum EXACTLY to
   /// the parent's. This is TCB's convention for expressing a named figure as its
   /// component sub-figures (e.g. `(6) Revolving door:` == `(4) Partner star
@@ -745,7 +746,7 @@ class CallersBoxAdapter implements SourceAdapter {
         ? tcbHoleInTheWall(
             parentText,
             beats: parentBeats,
-            shoulder: _leftShoulderRoundIn(childTexts) ? 'left' : null,
+            steps: HoleInTheWallSteps.read(childTexts),
           )
         : null;
     if (doubleSlice != null) {
@@ -834,21 +835,6 @@ class CallersBoxAdapter implements SourceAdapter {
     ].join(' — ');
 
     return _Compound([base.copyWith(note: note)], i);
-  }
-
-  /// Whether a hole-in-the-wall heading's own steps go round by the left
-  /// (`N2 neighbor left shoulder round 1/2`), so its pass through is by the
-  /// left shoulder, not the ruling's right *(agent's call)*.
-  static bool _leftShoulderRoundIn(List<String> childTexts) {
-    for (final text in childTexts) {
-      final child = parseFigureLine(text, frontEnd: tcbFigureFrontEnd);
-      if (child != null &&
-          child.move == 'shoulder_round' &&
-          child.params['shoulder'] == 'left') {
-        return true;
-      }
-    }
-    return false;
   }
 
   /// A `Revolving door:` parent read from the decomposition TCB writes under

@@ -7499,11 +7499,18 @@ const String _holeInTheWallTitle = 'Hole-in-the-wall trade';
 ///   with partner`, `Ones …`), who trade with each other. A subject together
 ///   with `with neighbor` names two pairs, and a code that is not the word's
 ///   (`with neighbor S2`) is a mistake; both stay custom *(agent's call)*.
-/// - `on right diagonal` is the pass through's `where`, and a leading
-///   `Modified` is the note.
-/// - [shoulder] is the pass through's shoulder when the caller knows one
-///   other than the ruling's right: a heading whose own steps go round by the
-///   left ([CallersBoxAdapter] reads them) *(agent's call)*.
+/// - `on right diagonal` is the pass through's `where`.
+/// - A leading `Modified` reads only when [steps] says how it was modified
+///   ([HoleInTheWallSteps.modifiedReads]): a heading whose steps end in a
+///   give and take (TCB 10007, 205, 221, 312, 9972) ends the neighbors side by side,
+///   which a pass through and a turn alone do not, so it is left to the
+///   reading it had (a sequence of its steps); one whose steps are the
+///   ruling's (16953) is the trade with the note `modified`. Typed entry and
+///   Re-check, which see no steps, leave a `Modified` line custom *(agent's
+///   call, pending the maintainer)*.
+/// - [steps], when the caller has the heading's own steps: a step round by
+///   the left makes the pass through's shoulder left, not the ruling's right
+///   *(agent's call)*.
 ///
 /// The children carry no beats; the container carries [beats]. The Caller's
 /// Box writes this as a heading over its own steps (a go forward, a shoulder
@@ -7515,12 +7522,14 @@ Figure? tcbHoleInTheWall(
   bool progression = false,
   Taxonomy? taxonomy,
   String Function(String)? scrub,
-  String? shoulder,
+  HoleInTheWallSteps? steps,
 }) {
   final text = (scrub ?? scrubFigureText)(rawText).trim();
   if (text.length > kMaxClauseNote) return null;
   final m = _holeInTheWallRe.firstMatch(text);
   if (m == null) return null;
+  if (m[1] != null && !(steps?.modifiedReads ?? false)) return null;
+  final shoulder = (steps?.leftShoulder ?? false) ? 'left' : null;
   final subject = m[2]?.toLowerCase();
   final word = m[3]?.toLowerCase();
   final code = m[4]?.toLowerCase();
@@ -7561,6 +7570,39 @@ Figure? tcbHoleInTheWall(
   } on ArgumentError {
     return null;
   }
+}
+
+/// What a hole-in-the-wall heading's own steps say ([tcbHoleInTheWall]).
+class HoleInTheWallSteps {
+  /// Reads [stepTexts], the heading's indented step lines.
+  factory HoleInTheWallSteps.read(List<String> stepTexts) {
+    var left = false;
+    var giveAndTake = false;
+    for (final text in stepTexts) {
+      final step = parseFigureLine(text, frontEnd: tcbFigureFrontEnd);
+      if (step == null || step.isCustom) continue;
+      if (step.move == 'shoulder_round' && step.params['shoulder'] == 'left') {
+        left = true;
+      }
+      if (step.move == 'give_and_take') giveAndTake = true;
+    }
+    return HoleInTheWallSteps._(
+      leftShoulder: left,
+      modifiedReads: !giveAndTake,
+    );
+  }
+
+  const HoleInTheWallSteps._({
+    required this.leftShoulder,
+    required this.modifiedReads,
+  });
+
+  /// A step goes round by the left.
+  final bool leftShoulder;
+
+  /// No step is a give and take, so a `Modified` heading is the ruling's
+  /// trade.
+  final bool modifiedReads;
 }
 
 /// Group 1 `modified`, group 2 a subject, group 3 the dancer traded with,

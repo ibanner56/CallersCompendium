@@ -548,7 +548,8 @@ is.
 #### Compound figures (the `(beats) Name:` + indented-children convention)
 
 TCB sometimes expresses one named figure as its **decomposition**: a parent
-line `(beats) Name:` (trailing colon) followed by **indented** child lines
+line `(beats) Name:` (trailing colon, which only a hole-in-the-wall heading
+may leave out; see the T6 batch E section) followed by **indented** child lines
 `(beats) …` whose beats **sum to the parent's**. The children are the
 *definition* of the parent move, **not** additional choreography. For example
 *Right Where We Belong* (#19001) A1 is:
@@ -1792,25 +1793,31 @@ read these as the import does (`parseFigureLines`), and Re-check
   hole-in-the-wall title": a pass through across by the pair named, then a
   turn alone, titled "Hole-in-the-wall trade" (`tcbHoleInTheWall`). The
   Caller's Box writes it as a heading over its own steps (a go forward, a
-  shoulder round 1/2 and a fall back, or a give and take when `Modified`);
-  the maintainer ruled that "all of these are describing the same thing", so
-  the heading reads as their figure and the steps are its note, as a known
-  heading's always are, even where every step reads (on `main` five
-  `Modified` headings were titled sequences of their steps). The pair is
-  `with partner`, `with neighbor N3`, or a subject (`Twos … with partner`);
-  `on right diagonal` is the pass through's `where`, and `Modified` the
-  note. *Agent's calls*: steps that go round by the left make the pass
-  through's shoulder left; a heading written without its colon (TCB 975,
-  10153) is a heading too, where its steps sum to its beats; a subject
-  together with `with neighbor`, or a code of another kind than its word,
-  stays custom.
+  shoulder round 1/2 and a fall back); the maintainer ruled that "all of
+  these are describing the same thing", so the heading reads as their
+  figure and the steps are its note, as a known heading's always are. The
+  pair is `with partner`, `with neighbor N3`, or a subject (`Twos … with
+  partner`), and `on right diagonal` is the pass through's `where`. The
+  heading is trusted over its steps: TCB 16879's `Hole-in-the-wall trade
+  with neighbor` over a `Partner right shoulder round 1/2` is the
+  neighbors' trade, the steps in the note. *Agent's calls*: steps that go
+  round by the left make the pass through's shoulder left; a heading
+  written without its colon (TCB 975, 10153) is a heading too, where its
+  steps sum to its beats; a subject together with `with neighbor`, or a code
+  of another kind than its word, stays custom. A `Modified` heading reads
+  as the trade, with the note `modified`, only when its steps are the
+  ruling's (TCB 16953). The five whose steps end in `Men give-and-take
+  neighbor` (10007, 205, 221, 312, 9972) end the neighbors side by side,
+  which the trade does not, so they keep their reading on `main`, a
+  sequence titled with the heading; a `Modified` line typed or Re-checked,
+  with no steps to see, stays custom. This is pending the maintainer.
 
-Measured on the full-permission corpus against `main` at 3d0bdf572: 79
+Measured on the full-permission corpus against `main` at 3d0bdf572: 78
 dances change and custom figures fall from 11,111 to 11,052. Total beats
 change only in the two dances with a colonless hole-in-the-wall heading
-(975, 10153), which counted the heading and its steps both. The only
-structured figures lost are hole-in-the-wall headings' steps, now the
-heading's note: the five `Modified` headings' and those two.
+(975, 10153), which counted the heading and its steps both; their two
+shoulder rounds, now the heading's note, are the only structured figures
+lost.
 
 ### 4. Generic JSON (6.6)
 - Our own canonical archive format (figures, programs, custom fields, provenance,

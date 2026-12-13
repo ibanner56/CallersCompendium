@@ -254,13 +254,6 @@ void main() {
         'rightDiagonal',
         null,
       ),
-      (
-        '16953',
-        'Modified hole-in-the-wall trade with partner',
-        'partners',
-        'across',
-        'modified',
-      ),
     ]) {
       test('dance $id: "$line"', () {
         final f = _one(line, 4);
@@ -299,26 +292,43 @@ void main() {
       );
     });
 
-    test(
-      'dance 10007: steps that all read do not make it a sequence',
-      () async {
-        final figures = await _import({
-          'A1': [
-            '(8) Modified hole-in-the-wall trade with neighbor:',
-            '     (2) In long lines, go forward',
-            '     (4) Neighbor right shoulder round 1/2',
-            '     (2) Men give-and-take neighbor',
-          ],
-        });
-        final hole = figures.single;
-        expect(hole.move, modifierMove);
-        expect(hole.containerTitle, 'Hole-in-the-wall trade');
-        expect(
-          hole.note,
-          startsWith('modified — (2) In long lines, go forward'),
-        );
-      },
-    );
+    test('dance 16953: a Modified heading over the ruling\'s steps', () async {
+      final figures = await _import({
+        'A1': [
+          '(8) Modified hole-in-the-wall trade with partner:',
+          '     (3) Individually, go forward',
+          '     (2) Partner right shoulder round 1/2',
+          '     (3) In long lines, fall back',
+        ],
+      });
+      final hole = figures.single;
+      expect(hole.move, modifierMove);
+      expect(hole.containerTitle, 'Hole-in-the-wall trade');
+      expect(hole.note, startsWith('modified — (3) Individually, go forward'));
+    });
+
+    test('dance 10007: a Modified heading ending in a give and take keeps its '
+        'steps (pending the maintainer)', () async {
+      final figures = await _import({
+        'A1': [
+          '(8) Modified hole-in-the-wall trade with neighbor:',
+          '     (2) In long lines, go forward',
+          '     (4) Neighbor right shoulder round 1/2',
+          '     (2) Men give-and-take neighbor',
+        ],
+      });
+      final block = figures.single;
+      expect(block.move, sequenceMove);
+      expect(
+        block.containerTitle,
+        'Modified hole-in-the-wall trade with neighbor',
+      );
+      expect(block.subFigures.last.move, 'give_and_take');
+    });
+
+    test('a Modified line with no steps to see stays custom', () {
+      _expectCustom('Modified hole-in-the-wall trade with partner', 4);
+    });
 
     test(
       'dance 10153: a heading without its colon is still a heading',
@@ -491,6 +501,7 @@ void main() {
       for (final line in const [
         'Slice left; role1s give-and-take neighbor N2',
         'mad robin clockwise 1/2 around shadow S2',
+        'Hole-in-the-wall trade with partner',
       ]) {
         final stored = customFigure(
           line,
