@@ -81,7 +81,7 @@ import 'export_labels.dart';
 /// Mixer
 /// Status: <statusLabel>
 /// Phrase: <phrase structure, see phraseStructureText>
-/// Meter: <meter> · Key: <key>
+/// Meter: <meter> · Counted in <beats> · Key: <key> · Tempo: <tempo> BPM
 /// Barnes: <Barnes reference>
 /// Hook: <hook>
 ///
@@ -303,7 +303,7 @@ List<String> danceCardFigureLines(
   );
   final timing = mixedMeterInBeats && dance.phraseStructure.hasMixedMeter
       ? null
-      : barTimingFor(dance.form, dance.phraseStructure, meter: dance.meter);
+      : barTimingForDance(dance);
   String render(Figure figure) => canonicalizeDiscouragedTerms
       ? renderer.renderSummaryWithCanonicalDiscouragedTerms(figure, cardDialect)
       : renderer.renderSummary(figure, cardDialect);

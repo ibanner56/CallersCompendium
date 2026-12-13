@@ -7,7 +7,13 @@ void main() {
 
   group('offerableDancerSets — mixer: true', () {
     test('returns full domain when mixer is true', () {
-      final result = offerableDancerSets(domain, mixer: true);
+      // In a four-face-four: elsewhere the opposite neighbors and trail
+      // buddies (v41, #2907) are held back as well.
+      final result = offerableDancerSets(
+        domain,
+        mixer: true,
+        formation: FormationShape.fourFaceFour,
+      );
       expect(result, domain);
     });
 
@@ -191,6 +197,22 @@ void main() {
           reason: '$token should be in pairDancerSets',
         );
       }
+    });
+  });
+
+  group('offerableDancerSets — a list param (#2907)', () {
+    // Mutation caught: retaining only a value equal to the whole list, which
+    // holds back each token a stored list already names.
+    test('keeps every token the list holds, offers no other', () {
+      final result = offerableDancerSets(
+        domain,
+        mixer: false,
+        formation: FormationShape.dupleImproper,
+        currentValue: const ['trailBuddies', 'nextPartners'],
+      );
+      expect(result, containsAll(['trailBuddies', 'nextPartners']));
+      expect(result, isNot(contains('oppositeNeighbors')));
+      expect(result, isNot(contains('thirdPartners')));
     });
   });
 }

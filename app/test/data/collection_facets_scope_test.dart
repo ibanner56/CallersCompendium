@@ -25,6 +25,7 @@ void main() {
           'tunes',
           'meter',
           'musical-key',
+          'tempo',
           'tags',
           'source',
         ]);

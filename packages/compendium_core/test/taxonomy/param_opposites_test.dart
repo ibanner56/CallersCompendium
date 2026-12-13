@@ -50,6 +50,8 @@ void main() {
           // v40: the third and fourth couples have no "other pair".
           'threes': null,
           'fours': null,
+          // v41 (#2907): nor has the fifth.
+          'fives': null,
           'firstCorners': 'secondCorners',
           'secondCorners': 'firstCorners',
           'partners': 'neighbors',
@@ -67,6 +69,12 @@ void main() {
           'nextRole2s': null,
           'thirdNeighbors': 'partners',
           'fourthNeighbors': 'partners',
+          // v41 (#2907): the fifth and opposite neighbors are neighbors; a
+          // trail buddy, a neighbor in one formation and a shadow in others,
+          // names no other pair.
+          'fifthNeighbors': 'partners',
+          'oppositeNeighbors': 'partners',
+          'trailBuddies': null,
           // v38 (#1975): no nameable inverse, like the other non-pairs.
           'thirdCorners': null,
           'opposites': null,
@@ -219,6 +227,8 @@ void main() {
       'nextNeighbors',
       'thirdNeighbors',
       'fourthNeighbors',
+      'fifthNeighbors',
+      'oppositeNeighbors',
     };
     for (final entry in expected.entries) {
       for (final value in entry.value.$2.keys) {
@@ -237,6 +247,8 @@ void main() {
         'nextNeighbors',
         'thirdNeighbors',
         'fourthNeighbors',
+        'fifthNeighbors',
+        'oppositeNeighbors',
       ]) {
         expect(ParamOpposites.of(kind, who), 'partners', reason: who);
       }

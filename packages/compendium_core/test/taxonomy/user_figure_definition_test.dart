@@ -533,7 +533,8 @@ void main() {
 
     // Groups only English has, and groups only contra has: the two sides of
     // the domain a form changes.
-    const englishOnly = ['ends', 'top', 'corners', 'fives'];
+    // (`fives` was English's alone until contra v41 added it, #2907.)
+    const englishOnly = ['ends', 'top', 'corners'];
     const contraOnly = ['thirdCorners', 'opposites'];
 
     test('an English figure takes English\'s groups', () {

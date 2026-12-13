@@ -125,6 +125,10 @@ abstract final class ParamOpposites {
     'nextNeighbors',
     'thirdNeighbors',
     'fourthNeighbors',
+    // v41 (#2907): the fifth neighbors, and the opposite neighbors, who are
+    // the neighbors a four-face-four begins facing.
+    'fifthNeighbors',
+    'oppositeNeighbors',
   };
 
   // A mirror (v41, #2829) is its own opposite: swapping each pair's hand,

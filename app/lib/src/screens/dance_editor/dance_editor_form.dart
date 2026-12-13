@@ -765,12 +765,14 @@ class DanceEditorForm extends StatelessWidget {
     );
   }
 
-  /// The meter a typed bar range counts by: the Meter field's, or with none
-  /// the phrase structure's beats per bar, as the bar timing does. Not read
-  /// where the phrases differ in beats per bar: [_barTimingForBars] counts it.
+  /// The meter a typed bar range counts by: one naming the Counted in
+  /// field's count, else the Meter field's, or with neither the phrase
+  /// structure's beats per bar, as the bar timing does. Not read where the
+  /// phrases differ in beats per bar: [_barTimingForBars] counts it.
   String get _meterForBars => ecdMeterForBars(
     controller.meterController.text,
     controller.phraseStructure,
+    beatsPerBar: controller.beatsPerBar,
   );
 
   /// How a typed bar range is counted where the tune's phrases differ in
@@ -784,6 +786,7 @@ class DanceEditorForm extends StatelessWidget {
     controller.form,
     controller.phraseStructure,
     meter: controller.meterController.text,
+    beatsPerBar: controller.beatsPerBar,
   );
 
   /// [child] timed in bars where the dance is ([barTimingFor]): an English
@@ -973,8 +976,9 @@ class DanceEditorForm extends StatelessWidget {
     ];
   }
 
-  /// The tune's written meter and key, and where the tune is printed in the
-  /// Barnes books, side by side where they fit ([FieldGrid]).
+  /// The tune's written meter and key, and for an English dance the beats a
+  /// bar it is counted in, where the tune is printed in the Barnes books and
+  /// its tempo, side by side where they fit ([FieldGrid]).
   Widget _musicFields(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     Widget field({
@@ -984,6 +988,9 @@ class DanceEditorForm extends StatelessWidget {
       required String hint,
       int? maxLength = kMaxMusicLabelLength,
       List<TextInputFormatter>? inputFormatters,
+      TextInputType? keyboardType,
+      String? suffixText,
+      FormFieldValidator<String>? validator,
     }) => Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -992,18 +999,26 @@ class DanceEditorForm extends StatelessWidget {
           controller: textController,
           maxLength: maxLength,
           inputFormatters: inputFormatters,
+          keyboardType: keyboardType,
+          validator: validator,
           decoration: InputDecoration(
             labelText: label,
             hintText: hint,
+            suffixText: suffixText,
+            // A field's error can be long; let it wrap in a narrow cell.
+            errorMaxLines: 3,
             // The cap is generous for a short label, so the counter would
             // only be noise.
             counterText: '',
           ),
-          onChanged: (_) => key == 'meter'
-              ? controller.onMeterChanged()
-              : controller.onTextEdited(),
+          onChanged: (_) => switch (key) {
+            'meter' => controller.onMeterChanged(),
+            'beats-per-bar' => controller.onBeatsPerBarChanged(),
+            _ => controller.onTextEdited(),
+          },
         ),
-        // The Barnes reference is a plain field, with no terminology hint.
+        // The Barnes reference and the tempo are plain fields, with no
+        // terminology hint.
         if (textController is LingoTextEditingController)
           LingoDiscouragedHint(
             controller: textController,
@@ -1012,8 +1027,8 @@ class DanceEditorForm extends StatelessWidget {
           ),
       ],
     );
-    // Side by side where they fit: all three on a wide form, meter and key
-    // on a phone with the Barnes reference under them.
+    // Side by side where they fit: all of them on a wide form, two to a row
+    // on a phone.
     return FieldGrid(
       minChildWidth: 150,
       children: [
@@ -1023,6 +1038,21 @@ class DanceEditorForm extends StatelessWidget {
           label: l10n.danceEditorMeterLabel,
           hint: l10n.danceEditorMeterHint,
         ),
+        // Beside the Meter it outranks: only an English dance counts its
+        // figures in bars, so only it keeps a stated count (#2970).
+        if (formHasBeatsPerBar(controller.form))
+          field(
+            key: 'beats-per-bar',
+            textController: controller.beatsPerBarController,
+            label: l10n.danceEditorBeatsPerBarLabel,
+            hint: '1–$ecdMaxBeatsPerBar',
+            // Two digits reach every count the range allows.
+            maxLength: 2,
+            inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+            keyboardType: TextInputType.number,
+            suffixText: l10n.danceEditorBeatsPerBarSuffix,
+            validator: (value) => danceBeatsPerBarFieldError(l10n, value ?? ''),
+          ),
         field(
           key: 'musical-key',
           textController: controller.musicalKeyController,
@@ -1043,6 +1073,21 @@ class DanceEditorForm extends StatelessWidget {
             inputFormatters: const [
               CodeUnitLimitInputFormatter(kMaxBarnesReferenceLength),
             ],
+          ),
+        // Only an English dance keeps one; any other form clears it on save,
+        // as the Barnes reference is cleared.
+        if (formHasTempo(controller.form))
+          field(
+            key: 'tempo',
+            textController: controller.tempoController,
+            label: l10n.danceEditorTempoLabel,
+            hint: '$kMinDanceTempo–$kMaxDanceTempo',
+            // Three digits reach every tempo the range allows.
+            maxLength: 3,
+            inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+            keyboardType: TextInputType.number,
+            suffixText: l10n.danceEditorTempoSuffix,
+            validator: (value) => danceTempoFieldError(l10n, value ?? ''),
           ),
       ],
     );
@@ -1926,6 +1971,31 @@ class CodeUnitLimitInputFormatter extends TextInputFormatter {
       ),
     );
   }
+}
+
+/// Why the Tempo field's [text] cannot be saved, or null when it can: empty
+/// (not stated), or a whole number from [kMinDanceTempo] to
+/// [kMaxDanceTempo]. The field's own validator, which Save also asks of the
+/// draft when the list has let go of the field (DanceEditorScreen).
+String? danceTempoFieldError(AppLocalizations l10n, String text) {
+  final trimmed = text.trim();
+  if (trimmed.isEmpty) return null;
+  final bpm = int.tryParse(trimmed);
+  if (bpm != null && isDanceTempoInRange(bpm)) return null;
+  return l10n.danceEditorTempoOutOfRange(kMinDanceTempo, kMaxDanceTempo);
+}
+
+/// Why the Counted in field's [text] cannot be saved, or null when it can:
+/// empty (counted by the meter), or a whole number from 1 to
+/// [ecdMaxBeatsPerBar] (#2970). The field's own validator, which Save also
+/// asks of the draft when the list has let go of the field
+/// (DanceEditorScreen).
+String? danceBeatsPerBarFieldError(AppLocalizations l10n, String text) {
+  final trimmed = text.trim();
+  if (trimmed.isEmpty) return null;
+  final beats = int.tryParse(trimmed);
+  if (beats != null && isDanceBeatsPerBarInRange(beats)) return null;
+  return l10n.danceEditorBeatsPerBarOutOfRange(1, ecdMaxBeatsPerBar);
 }
 
 /// Why the phrase-structure field's [text] cannot be saved, or null when it

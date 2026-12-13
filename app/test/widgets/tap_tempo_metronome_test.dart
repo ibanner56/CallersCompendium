@@ -1,4 +1,6 @@
 import 'package:compendium_app/src/data/reduce_motion_scope.dart';
+import 'package:compendium_core/compendium_core.dart'
+    show kMaxDanceTempo, kMinDanceTempo;
 import 'package:compendium_app/src/widgets/tap_tempo_metronome.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -49,6 +51,16 @@ Finder get _reset => find.byKey(const ValueKey('tap-tempo-reset'));
 String _readoutText(WidgetTester tester) => tester.widget<Text>(_readout).data!;
 
 void main() {
+  // A dance's tempo (#2969) takes the range the metronome clamps to, so a
+  // tempo the metronome can show is one a dance can store and the other way
+  // round. The metronome keeps its own constants (the maintainer ruled that
+  // it is not seeded from a dance's tempo, and this change leaves the widget
+  // untouched), so this pins the two ranges equal.
+  test('clamps to the range a dance tempo takes', () {
+    expect(TapTempoMetronome.minBpm, kMinDanceTempo);
+    expect(TapTempoMetronome.maxBpm, kMaxDanceTempo);
+  });
+
   group('TapTempoMetronome', () {
     testWidgets('shows a prompt and no BPM before any taps', (tester) async {
       await _pumpMetronome(tester, now: DateTime.now);

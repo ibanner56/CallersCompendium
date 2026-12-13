@@ -28,8 +28,9 @@ class ImportDancesIntent extends Intent {
   const ImportDancesIntent();
 }
 
-/// Focuses the Collection's search box when the Collection is showing, and
-/// opens global search everywhere else.
+/// Focuses the search box of the tab that is showing (Collection, Glossary or
+/// Settings), and opens global search everywhere else; the routing is
+/// `AppShellState.focusSearch`.
 class FocusSearchIntent extends Intent {
   const FocusSearchIntent();
 }

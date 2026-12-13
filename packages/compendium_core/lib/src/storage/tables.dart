@@ -109,6 +109,18 @@ class Dances extends Table {
   /// v42 while v42 was unreleased.
   TextColumn get barnesReference => text().withDefault(const Constant(''))();
 
+  /// The dance's tempo, `Dance.tempo`, in whole beats per minute; NULL when
+  /// not stated, and always NULL for a form other than ECD. The 30..300 range
+  /// is held at the `Dance` boundary, as [rating]'s is. Added in schema v43
+  /// (#2969).
+  IntColumn get tempo => integer().nullable()();
+
+  /// The beats (steps) a bar of the dance is counted in as its source states
+  /// it, `Dance.beatsPerBar`; NULL when not stated, and always NULL for a
+  /// form other than ECD. The 1..12 range is held at the `Dance` boundary, as
+  /// [tempo]'s is. Added in schema v43 while v43 was unreleased (#2970).
+  IntColumn get beatsPerBar => integer().nullable()();
+
   /// What a square dance record holds, `Dance.squareKind`, as its wire name
   /// (`main`, `break`, `patter`); `main` by default. Kept for every form
   /// (ADR-007 §8.1). Plain text rather than an enum converter, so a value

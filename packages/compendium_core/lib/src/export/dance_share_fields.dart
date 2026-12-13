@@ -57,8 +57,9 @@ enum DanceShareField {
   /// citation to a display line; this core only gates and lays them out.
   sources,
 
-  /// The dance's tune details: its meter and key on one line, and its Barnes
-  /// reference (where the tune is printed in the Barnes books) on another.
+  /// The dance's tune details: its meter, key and tempo on one line, and its
+  /// Barnes reference (where the tune is printed in the Barnes books) on
+  /// another.
   /// On by default, unlike [tunes]: Hudson chose this when the field was
   /// added. Only a fresh or untouched setting picks it up, since a saved
   /// selection that predates it does not list it.
@@ -120,7 +121,7 @@ enum DanceShareField {
 /// appear** selection, which shapes cards, set lists and PDFs. The export takes
 /// the dialect-rendered text (hook, calling notes, walkthrough) and the tunes
 /// from that content; structured values the card combines into lines (meter,
-/// key, Barnes reference, the composed and interpreted dates) get columns of
+/// key, tempo, Barnes reference, the composed and interpreted dates) get columns of
 /// their own, read from the dance. Kept here, beside the other field sets, so
 /// the app's export code chooses no fields of its own.
 const Set<DanceShareField> spreadsheetDanceFields = DanceShareField.all;

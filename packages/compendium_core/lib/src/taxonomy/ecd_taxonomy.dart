@@ -14,9 +14,12 @@ import 'taxonomy.dart';
 /// destination (#2875), the head couples and the head and side dancers by
 /// role as selectors (#2864), a set's [ecdSetBothSidesParam] (#2850),
 /// end facing built from selectors, with a `custom` fallback and a `face`
-/// step of its own (#2861), and mirror figures (#2829): a `mirror` shoulder
-/// on shoulder round, siding and back to back, a `mirror` hand on hand and
-/// arm turns, and a turn single toward or away from the partner.
+/// step of its own (#2861), mirror figures (#2829): a `mirror` shoulder on
+/// shoulder round, siding and back to back, a `mirror` hand on hand and arm
+/// turns, and a turn single toward or away from the partner, three
+/// movements contra already had, each twinned with contra's: turn as a
+/// couple (#2964), California twirl (#2965) and courtesy turn (#2966), and a
+/// shoulder round that names its shoulder once (#2945).
 const int ecdTaxonomyVersion = 2;
 
 /// `ecd_set.bothSides` (ECD taxonomy v2, #2850): whether a set goes to its
@@ -493,7 +496,7 @@ final Taxonomy ecdTaxonomy = Taxonomy(
         'beats': _beats(8),
       },
       renderTemplate:
-          '{who} [{shoulder} shoulder] {move} [{travel}] '
+          '{who} [{shoulder}] {move} [{travel}] '
           '[and face {endFacing}] [, {destination}]',
       // "gypsy" is a discouraged term (§7.2): recognised in typed and
       // imported text, flagged by the dialect's discouraged terms
@@ -539,6 +542,77 @@ final Taxonomy ecdTaxonomy = Taxonomy(
       renderTemplate:
           '{who} [{?balance}balance and] {move} '
           '[and face {endFacing}] [, {destination}]',
+    ),
+    // A couple side by side turning together to face the other way, one
+    // walking forward round the other, who backs up (ECD v2, #2964). Contra's
+    // `turn_as_couples` is its twin. "Wheel around" names it too (the
+    // maintainer, 13 December 2026, recorded in #2964).
+    MoveDef(
+      id: '${_p}turn_as_couples',
+      displayName: 'turn as a couple',
+      params: {
+        'who': _who,
+        'endFacing': _endFacing,
+        ecdEndFacingWhomParam: _endFacingWhom,
+        ecdEndFacingTextParam: _endFacingText,
+        'destination': _destination,
+        ecdDestinationOfParam: _destinationOf,
+        ecdDestinationTextParam: _destinationText,
+        'beats': _beats(4),
+      },
+      renderTemplate: '{who} {move} [and face {endFacing}] [, {destination}]',
+      searchKeywords: const [
+        'turn as couples',
+        'wheel as a couple',
+        'wheel as couples',
+        'couples wheel',
+      ],
+    ),
+    // Two side by side change places under their raised near hands (ECD v2,
+    // #2965). As in contra's `california_twirl`, its twin, the dancers' roles
+    // say who goes under, so it has no hand.
+    MoveDef(
+      id: '${_p}california_twirl',
+      displayName: 'California twirl',
+      params: {
+        'who': _who,
+        'endFacing': _endFacing,
+        ecdEndFacingWhomParam: _endFacingWhom,
+        ecdEndFacingTextParam: _endFacingText,
+        'destination': _destination,
+        ecdDestinationOfParam: _destinationOf,
+        ecdDestinationTextParam: _destinationText,
+        'beats': _beats(4),
+      },
+      renderTemplate: '{who} {move} [and face {endFacing}] [, {destination}]',
+      searchKeywords: const ['California turn', 'Cal twirl'],
+    ),
+    // A couple turning together to face back the way they came, one arm
+    // round the other's waist (ECD v2, #2966). Contra's `courtesy_turn` is
+    // its twin, with the same `whom` (the dancer turned, which no source has
+    // named) and `direction`. Unlike contra's, whose rotation defaults to
+    // counterclockwise, an ECD courtesy turn's is unspecified until a source
+    // states it (R2, §5.3): a default is the maintainer's exception to make.
+    // A right and left through's own courtesy turn is that movement's
+    // `whom`, never a step of this movement.
+    MoveDef(
+      id: '${_p}courtesy_turn',
+      displayName: 'courtesy turn',
+      params: {
+        'who': _who,
+        'whom': _whom,
+        'direction': _spin,
+        'endFacing': _endFacing,
+        ecdEndFacingWhomParam: _endFacingWhom,
+        ecdEndFacingTextParam: _endFacingText,
+        'destination': _destination,
+        ecdDestinationOfParam: _destinationOf,
+        ecdDestinationTextParam: _destinationText,
+        'beats': _beats(4),
+      },
+      renderTemplate:
+          '{who} {move} [{whom}] [{direction}] [and face {endFacing}] '
+          '[, {destination}]',
     ),
     MoveDef(
       id: '${_p}gate',

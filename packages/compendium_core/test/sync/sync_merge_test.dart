@@ -1405,6 +1405,156 @@ void main() {
     });
   });
 
+  group('a tempo (#2969), which no build up to v0.11.2-beta sets', () {
+    const ecd = {'form': 'ecd'};
+
+    test('comes from the most recent copy of the merged form that holds one, '
+        'even when the newest copy holds the other newer fields', () {
+      // The newest copy holds a meter, so it speaks for the v0.11 fields, but
+      // a build that wrote a meter may know nothing of a tempo.
+      final body = mergeDanceCandidates([
+        _danceCandidate(
+          'a-survivor',
+          'Shared',
+          updatedSeconds: 1,
+          extra: const {...ecd, 'tempo': 112},
+        ),
+        _danceCandidate(
+          'b-middle',
+          'Shared',
+          updatedSeconds: 2,
+          extra: const {...ecd, 'tempo': 120},
+        ),
+        _danceCandidate(
+          'z-newest',
+          'Shared',
+          updatedSeconds: 3,
+          extra: const {...ecd, 'meter': '3/2'},
+        ),
+      ]).winner.blob.body;
+      expect(body['tempo'], 120);
+      expect(body['meter'], '3/2');
+    });
+
+    test('skips a copy of another form', () {
+      final body = mergeDanceCandidates([
+        _danceCandidate(
+          'a-survivor',
+          'Shared',
+          updatedSeconds: 1,
+          extra: const {...ecd, 'tempo': 112},
+        ),
+        _danceCandidate(
+          'z-contra',
+          'Shared',
+          updatedSeconds: 2,
+          extra: const {'tempo': 132},
+        ),
+      ]).winner.blob.body;
+      expect(body['tempo'], 112);
+    });
+
+    test('is left out when no copy of the merged form holds one', () {
+      final body = mergeDanceCandidates([
+        _danceCandidate('a-survivor', 'Shared', updatedSeconds: 1, extra: ecd),
+        _danceCandidate(
+          'm-contra',
+          'Shared',
+          updatedSeconds: 2,
+          extra: const {'tempo': 132},
+        ),
+      ]).winner.blob.body;
+      expect(body.keys, isNot(contains('tempo')));
+      final plain = mergeDanceCandidates([
+        _danceCandidate('a-survivor', 'Shared', updatedSeconds: 1, extra: ecd),
+        _danceCandidate('z-newest', 'Shared', updatedSeconds: 2, extra: ecd),
+      ]).winner.blob.body;
+      expect(plain.keys, isNot(contains('tempo')));
+    });
+  });
+
+  group('a stated beats per bar (#2970), which no build up to v0.11.2-beta '
+      'sets', () {
+    const ecd = {'form': 'ecd'};
+
+    test('comes from the most recent copy of the merged form that holds one, '
+        'even when the newest copy holds the other newer fields', () {
+      final body = mergeDanceCandidates([
+        _danceCandidate(
+          'a-survivor',
+          'Shared',
+          updatedSeconds: 1,
+          extra: const {...ecd, 'beatsPerBar': 3},
+        ),
+        _danceCandidate(
+          'b-middle',
+          'Shared',
+          updatedSeconds: 2,
+          extra: const {...ecd, 'beatsPerBar': 2},
+        ),
+        _danceCandidate(
+          'z-newest',
+          'Shared',
+          updatedSeconds: 3,
+          extra: const {...ecd, 'meter': '4/4'},
+        ),
+      ]).winner.blob.body;
+      expect(body['beatsPerBar'], 2);
+      expect(body['meter'], '4/4');
+    });
+
+    test('skips a copy of another form, and is left out when no copy of '
+        'the merged form holds one', () {
+      final body = mergeDanceCandidates([
+        _danceCandidate(
+          'a-survivor',
+          'Shared',
+          updatedSeconds: 1,
+          extra: const {...ecd, 'beatsPerBar': 2},
+        ),
+        _danceCandidate(
+          'z-contra',
+          'Shared',
+          updatedSeconds: 2,
+          extra: const {'beatsPerBar': 3},
+        ),
+      ]).winner.blob.body;
+      expect(body['beatsPerBar'], 2);
+      final none = mergeDanceCandidates([
+        _danceCandidate('a-survivor', 'Shared', updatedSeconds: 1, extra: ecd),
+        _danceCandidate(
+          'm-contra',
+          'Shared',
+          updatedSeconds: 2,
+          extra: const {'beatsPerBar': 3},
+        ),
+      ]).winner.blob.body;
+      expect(none.keys, isNot(contains('beatsPerBar')));
+    });
+
+    test('comes only from a copy with the merged phrase structure, so a '
+        'review Merge of copies whose structures differ keeps them paired', () {
+      // The review queue's Merge groups copies whose choreography differs,
+      // so their structures can differ; the merged body keeps the survivor's.
+      final body = mergeDanceCandidates([
+        _danceCandidate(
+          'a-survivor',
+          'Shared',
+          updatedSeconds: 1,
+          extra: const {...ecd, 'meter': '4/4', 'phraseStructure': '4*8*4'},
+        ),
+        _danceCandidate(
+          'z-newer',
+          'Shared',
+          updatedSeconds: 2,
+          extra: const {...ecd, 'meter': '4/4', 'beatsPerBar': 2},
+        ),
+      ]).winner.blob.body;
+      expect(body['phraseStructure'], '4*8*4');
+      expect(body.keys, isNot(contains('beatsPerBar')));
+    });
+  });
+
   test(
     'fresh attach excludes tombstones and preserves deterministic merge rules',
     () {

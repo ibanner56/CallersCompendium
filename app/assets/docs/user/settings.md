@@ -19,7 +19,8 @@ section.*
 
 **Settings** is one of the app's main destinations, marked with a gear icon and
 labeled **Settings**. On a phone held upright it is a tab in the bottom
-navigation; on a wider screen it is in the side navigation rail. With a
+navigation; on a wider screen it is in the side navigation rail, or a tab in
+the bar across the top if you turned **Horizontal navigation bar** on. With a
 keyboard you can also press **Ctrl-,** (**Cmd-,** on a Mac), or choose
 **Settings…** in the **Caller's Compendium** menu on a Mac (see
 [Using the keyboard](./accessibility.md#using-the-keyboard)).
@@ -44,6 +45,18 @@ choose another. The sections are always in this order:
 
 With [Device Sync](./device-sync.md) on, most settings travel to your other
 devices. An entry below says when a setting belongs to this device only.
+
+The search bar above the sections finds a setting by name wherever it lives,
+including in a section you haven't opened. Type what the setting is called —
+**Reduce motion**, **Backup reminder** — and choose a result to open the section
+that holds it. Only settings your copy shows at that moment are listed, so a row
+that appears in some states, such as **Download & install update** once an
+update is found, is offered while it is there. The search also matches a
+section's name, so **Diagnostics** lists that section's settings, and a few
+everyday words the app doesn't show, so **dark mode** finds the theme gallery.
+On a computer, **Ctrl-F** (**Cmd-F** on a Mac) puts the cursor in the search bar
+from Settings or from one of its sections (see
+[Using the keyboard](./accessibility.md#using-the-keyboard)).
 
 ## General
 
@@ -454,6 +467,21 @@ is ready to type in when the screen opens.
   Custom themes sync to your other devices, and
   deleting one deletes it there too.
 
+### Navigation
+
+On a computer (Linux, macOS or Windows) only:
+
+- **Horizontal navigation bar** (off) — put the main sections in a bar across
+  the top of the window instead of down the left. It applies to windows wide
+  enough for the side rail; a narrow window keeps its bottom bar.
+- **Navigation bar size** (**Full size**) — how large that bar draws its tabs:
+  **Full size** matches the side rail, with each icon above its label;
+  **Medium** puts the same icon beside its label; **Compact** uses a smaller
+  icon and label, for the densest bar. You can choose it once the bar is on.
+
+Both are choices about one screen, so they stay on this device and don't sync,
+but a backup keeps them.
+
 ### Easter eggs
 
 - **Color-named dances tint the theme** (off) — opening a dance whose title
@@ -596,8 +624,9 @@ picker: **Authors**, **Times called**, **Formation**, **Status**, **Level**,
 Which details appear when you share, copy or export a program or dance:
 **Authors**, **Formation**, **Level**, **Mixer**, **Status**, **Phrase**,
 **Calling notes**, **Walkthrough**, **Tunes**, **Hook**, **Sources** and
-**Meter, key and Barnes**. All are on except **Tunes**, **Hook** and
-**Sources**. See
+**Meter, key, tempo and Barnes**, which also gives the beats an English dance
+is **Counted in** where they differ from its meter. All are on except
+**Tunes**, **Hook** and **Sources**. See
 [Choose which dance fields appear](./sharing.md#choose-which-dance-fields-appear).
 
 ### Collection filters

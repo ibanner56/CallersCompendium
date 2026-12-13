@@ -94,26 +94,34 @@ String? interpretersWithYearLabel(
 /// Barnes books). Always paired with the labelled reference text.
 const IconData barnesReferenceIcon = Icons.menu_book_outlined;
 
-/// The glyph for a dance's tune details (meter and key). Always paired with
-/// the labelled [meterAndKeyLabel] text, never shown alone.
+/// The glyph for a dance's tune details (meter, key and tempo). Always
+/// paired with the labelled [tuneDetailsLabel] text, never shown alone.
 const IconData tuneDetailsIcon = Icons.music_note_outlined;
 
-/// A dance's meter and key as one labelled line, such as
-/// "Meter: 6/8 · Key: G minor", for the dance detail screen and the Perform
-/// card. Either part is left out when blank (after trimming); null when both
-/// are. [render] is applied to each typed value, not to the labels, so a
-/// caller can pass the dance's discouraged-term rendering.
-String? meterAndKeyLabel(
+/// A dance's meter, key and tempo as one labelled line, such as
+/// "Meter: 6/8 · Key: G minor · Tempo: 112 BPM", for the dance detail screen,
+/// the Perform card and a program's set list. Meter or key is left out when
+/// blank (after trimming), the tempo when not stated ([Dance.tempo], an
+/// English dance's only); null when all are. After the meter, "Counted in 2"
+/// where the dance states a beats per bar its meter does not
+/// ([danceBeatsPerBarToShow], #2970), as a 4/4 dance counted in 2 does. [render] is applied to each typed
+/// value, not to the labels or the tempo, so a caller can pass the dance's
+/// discouraged-term rendering.
+String? tuneDetailsLabel(
   AppLocalizations l10n,
   Dance dance, {
   String Function(String value)? render,
 }) {
   final meter = dance.meter.trim();
   final key = dance.musicalKey.trim();
+  final tempo = dance.tempo;
+  final countedIn = danceBeatsPerBarToShow(dance);
   String shown(String value) => render == null ? value : render(value);
   final parts = [
     if (meter.isNotEmpty) l10n.danceMeterValue(shown(meter)),
+    if (countedIn != null) l10n.danceCountedInValue(countedIn),
     if (key.isNotEmpty) l10n.danceMusicalKeyValue(shown(key)),
+    if (tempo != null) l10n.danceTempoValue(tempo),
   ];
   return parts.isEmpty ? null : parts.join(' · ');
 }

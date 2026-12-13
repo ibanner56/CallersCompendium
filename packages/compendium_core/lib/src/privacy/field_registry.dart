@@ -381,6 +381,8 @@ final Map<String, DataClassification> fieldClassifications = {
   'dances.musical_key': _choreography,
   'dances.alternate_titles': _choreography,
   'dances.barnes_reference': _choreography,
+  'dances.tempo': _choreography,
+  'dances.beats_per_bar': _choreography,
   'dances.square_kind': _choreography,
   'dances.repeat_order': _choreography,
   'dances.repeat_order_text': _choreography,

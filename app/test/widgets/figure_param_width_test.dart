@@ -72,6 +72,12 @@ const _field = ValueKey('f-p');
 /// (measured: 3.9 dp), the single clipping the maintainer accepted for now.
 const double _secondNeighborsClip = 4;
 
+/// The most "opposite neighbors" (taxonomy v41, #2907) may overrun its closed
+/// field at 2x on a phone (measured: 26.2 dp). The maintainer accepted this
+/// clip on 2026-12-13, on #2907, as for "second neighbors", rather than
+/// shorten the words the display and the dropdown share.
+const double _oppositeNeighborsClip = 27;
+
 /// Every fixed vocabulary the dropdown offers, with "not stated" admitted so
 /// the hint and the clear button are measured too.
 final _specs = <String, ParamSpec>{
@@ -156,11 +162,16 @@ void main() {
         // The maintainer accepted that "second neighbors" (the display's
         // word for `nextNeighbors`) is clipped by under 4 dp on a 360 dp phone
         // at twice the text size, rather than narrow the field's padding for
-        // it. Every other choice, and every width at 1x, still fits in full.
+        // it, and the same for "opposite neighbors" (#2907). Every other
+        // choice, and every width at 1x, still fits in full.
         expectClosedValueFits(
           tester,
           field,
-          tolerance: choice == 'nextNeighbors' ? _secondNeighborsClip : 0,
+          tolerance: switch (choice) {
+            'nextNeighbors' => _secondNeighborsClip,
+            'oppositeNeighbors' => _oppositeNeighborsClip,
+            _ => 0,
+          },
         );
       }
     });

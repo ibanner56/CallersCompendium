@@ -59,8 +59,10 @@ erDiagram
 | callingNotes | text | teaching/history notes, dialect-aware free text |
 | status | enum | `active` / `deprecated` / `broken` / `draft` / `variation`. The first three mirror TCB; `draft` and `variation` are app-local additions (#1121) |
 | difficultyLevelId | UUID-like stable ref → DifficultyLevel, nullable | `null` = unspecified; separate from `mixedLevel` |
-| meter, musicalKey | string, default `""` | the tune's written meter ("3/2") and key ("G minor"), as typed (ADR-006 §12, F3). Where the meter states one meter, an English dance whose phrases agree counts its bars by it (`danceBeatsPerBar`) |
+| meter, musicalKey | string, default `""` | the tune's written meter ("3/2") and key ("G minor"), as typed (ADR-006 §12, F3). Where the meter states one meter and the dance states no `beatsPerBar`, an English dance whose phrases agree counts its bars by it (`danceBeatsPerBar`) |
 | barnesReference | string, default `""` | where the tune is printed in the Barnes books ("BIII p. 92", or "NiB"); English dances only (`formHasBarnesReference`), never parsed |
+| beatsPerBar | `int?` | how many beats (steps) a bar of an English dance is counted in, as its source states it, from 1 to 12 (`ecdMaxBeatsPerBar`); `null` = not stated. Outranks the meter in counting the dance's bars (`danceBeatsPerBar`, ADR-006 §5.5), and the editor sets the phrase structure's beats per bar to it. English dances only (`formHasBeatsPerBar`): the constructor reads a value out of range, or on another form, as `null` (#2970) |
+| tempo | `int?` | an English dance's tempo, a whole number of beats per minute from 30 to 300 (`kMinDanceTempo`..`kMaxDanceTempo`); `null` = not stated. English dances only (`formHasTempo`): the constructor reads a value out of range, or on another form, as `null` (#2969) |
 | interpreterIds, interpretedOn | ordered refs → Choreographer; `PartialDate?` | who reconstructed the dance from its original publication, and when, as ECD dances often are; stored for every form |
 | squareKind, repeatOrder, repeatOrderText, newPartner, newPartnerText, singing, freeForm | enums, strings, `bool`, `bool?` | a square's record: main part, break or patter; how the main part repeats; who the new partner is; whether it is a singing call; whether it is free-form patter (`null` follows the kind). Kept for every form, so changing the form and back loses nothing; they mean something only for a square (ADR-007 §8.1) |
 | tunes | string[], derived from `tunesSource` | suggested music. `tunesSource` is a sealed `TunesSource` on the same pattern as `figuresSource`: `DecodedTunes` holds the list, `UnreadableTunes` holds the stored text verbatim when it cannot be decoded (#1347, landed in #1391). The `Dance` constructor still takes `tunes: string[]` |
@@ -143,7 +145,9 @@ decide what counts and override all four.
 - `modifier` container (#1198): `{move: "modifier", params: {beats: n,
   figures: [<core>, <modifier>, …]}}` — an ordered **composition** figure. The
   first child is the core action and each later child is a modifier rendered
-  gerundively; the container's shared `beats` is authoritative for section
+  gerundively (an English movement may instead read "with a mad robin" or
+  "turning right hands across", by its own wording: ADR-006 §5.6, #2945);
+  the container's shared `beats` is authoritative for section
   math. Its children use the same recursive codec and remain structurally
   distinct from the concurrent sides of `meanwhile`. The importers build one
   from an `A while B` line when `A` is a whole-set core (`long_lines`,

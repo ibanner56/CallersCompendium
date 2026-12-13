@@ -28,6 +28,8 @@ const Map<String, String> dancerWords = {
   // v40: the third and fourth couples ("Threes cast up").
   'threes': 'threes',
   'fours': 'fours',
+  // v41 (#2907): the fifth couple, as ECD reads it.
+  'fives': 'fives',
   // Tier B: TCB writes "Shadow allemande"; taxonomy supports `shadows`.
   'shadow': 'shadows',
   'shadows': 'shadows',
@@ -38,6 +40,9 @@ const Map<String, String> dancerWords = {
   'n2': 'nextNeighbors',
   'n3': 'thirdNeighbors',
   'n4': 'fourthNeighbors',
+  // v41 (#2907, the maintainer's ruling): `N5`. `N6`+ and every `N-n` still
+  // have no token and are absent, so a line naming one stays custom.
+  'n5': 'fifthNeighbors',
   // Tier B: TCB P-prefix partner-series shorthand ("P1 partner", "P2 partner",
   // …). P/P1 = current partner; P0 = previous; P2–P5 = successive next
   // partners (taxonomy v24, issue #732). P6+ and P-n have no taxonomy token
@@ -78,7 +83,9 @@ const Map<String, String> dancerWords = {
 
 /// The neighbour, partner and shadow series as the figure display names them
 /// (#2121): an ordinal, then the relationship (`prev neighbor`, `third
-/// partner`, `second shadow`), and since v40 a role (`next role1s`). Keyed by
+/// partner`, `second shadow`), and since v40 a role (`next role1s`). Since
+/// v41 one key is a qualifier rather than an ordinal: `opposite neighbor`
+/// (#2907). Keyed by
 /// the relationship's singular, then by the ordinal; a role is keyed by its
 /// plural (`role1s`), which is the only form that names a set. Read with
 /// [seriesDancer], which also takes the plural of the others and the British
@@ -100,6 +107,12 @@ const Map<String, Map<String, String>> seriesDancerWords = {
     'second': 'nextNeighbors',
     'third': 'thirdNeighbors',
     'fourth': 'fourthNeighbors',
+    // v41 (#2907): the fifth neighbors, and the opposite neighbors (The
+    // Caller's Box's `Opposite neighbor`, a four-face-four's facing
+    // neighbor). Read here, ahead of the bare `opposite`, so the pair never
+    // reads as the `opposites` (a square's `C2`) with a word left over.
+    'fifth': 'fifthNeighbors',
+    'opposite': 'oppositeNeighbors',
   },
   'partner': {
     'prev': 'prevPartners',

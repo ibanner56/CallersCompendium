@@ -21,6 +21,61 @@
   [ROADMAP.md](../ROADMAP.md))
 - **Deciders**: Maintainers, with community review
 
+### What changed when a stated beats per bar was added (13 December 2026)
+
+A source can state how many beats (steps) a bar of an English dance is
+counted in, and it can differ from what the meter suggests: a dance written
+in 4/4 is often counted in 2. Until now the meter decided, so such a dance
+counted every figure at twice the bars its source meant
+([#2970](https://github.com/ibanner56/CallersCompendium/issues/2970)).
+§5.5 records the new rule; §9.2 point 11 records the details.
+- **The maintainer (13 December 2026, in the triage session recorded on
+  #2970)** chose the storage, option (b) of the two the agent set out: a new
+  nullable dance field, `Dance.beatsPerBar` (`dances.beats_per_bar`, schema v43 and archive v9),
+  that outranks the meter and also sets the phrase structure's beats per bar.
+- **The agent proposed, in the issue**, the rule order (a stated count, then
+  the meter, then the phrase structure; a tune whose phrases differ in beats
+  per bar still counts phrase by phrase), the inputs (the editor and a CSV
+  column) and the display ("Counted in 2" beside the meter). The
+  maintainer's recorded decision covers the storage only; these are the
+  agent's proposal, which the maintainer has not ruled on.
+
+This replaces the rule of 19 November 2026 that the meter decides how a bar
+is counted. With no stated count, a dance counts as before.
+
+### What changed when three couple turns were added (13 December 2026)
+
+ECD taxonomy v2 adds turn as a couple (`turn_as_couples`,
+[#2964](https://github.com/ibanner56/CallersCompendium/issues/2964)), the
+California twirl (`california_twirl`,
+[#2965](https://github.com/ibanner56/CallersCompendium/issues/2965)) and the
+courtesy turn (`courtesy_turn`,
+[#2966](https://github.com/ibanner56/CallersCompendium/issues/2966)) as
+movements of their own (§7.2). Contra already had all three, and each ECD
+movement is the twin of contra's (ADR-010 §4.6). On 13 December 2026 the
+maintainer asked for one issue for each, from the assessment's list of
+named figures the taxonomy lacked. Their shapes are the implementer's
+calls, not yet ratified:
+- each takes `who`, an end facing and a destination, and 4 beats;
+- a California twirl has no `hand`, because the roles say who goes under,
+  as in contra;
+- a courtesy turn takes contra's `whom` and `direction`, but its rotation
+  is `unspecified` until a source states it (R2, §5.3), rather than contra's
+  counterclockwise default, which would make an English figure claim a
+  rotation its source never named. Contra's dancer faced (`face N2`)
+  becomes ECD's `facingDancer` when the twin carries it;
+- the line reader keeps a courtesy turn after a chain or a right and left
+  through as text, because that movement already includes the turn, and
+  reads dancers on both sides of a courtesy turn in one step ("1s courtesy
+  turn 2s") as `who` and `whom`, as the display words them;
+- a turn as a couple takes no dancers after its name: in "wheel around the
+  2s" the 2s are who is gone round, so the line stays text.
+
+"Wheel around" and "wheel round" are a turn as a couple: the maintainer's
+ruling of 13 December 2026, recorded in [#2964](https://github.com/ibanner56/CallersCompendium/issues/2964). So "wheel around"
+leaves §10's list of figures that stay source text, and §8.1's "1s lead
+down, wheel around" reads as a lead and a turn as a couple.
+
 ### What changed when end facing was implemented (13 December 2026)
 
 ECD taxonomy v2 implements the end facing ruling of §9.7
@@ -46,7 +101,12 @@ is not released until they have all merged. Before this ruling, sharing one
 bump was this ADR's call (§9.7). The changes still open are:
 
 - end facing ([#2861](https://github.com/ibanner56/CallersCompendium/issues/2861)), since implemented (13 December 2026);
-- the hey for five ([#2873](https://github.com/ibanner56/CallersCompendium/issues/2873)).
+- the hey for five ([#2873](https://github.com/ibanner56/CallersCompendium/issues/2873));
+- turn as a couple, the California twirl and the courtesy turn
+  ([#2964](https://github.com/ibanner56/CallersCompendium/issues/2964),
+  [#2965](https://github.com/ibanner56/CallersCompendium/issues/2965),
+  [#2966](https://github.com/ibanner56/CallersCompendium/issues/2966)),
+  opened on 13 December 2026 and since implemented.
 
 The hey for five and a destination on the containers
 ([#2875](https://github.com/ibanner56/CallersCompendium/issues/2875), since
@@ -387,7 +447,7 @@ is stored as the movement `hand_turn` with `who = partners`, `hand = right`,
 `travel = 1`. It is not stored as a separate "right-hand turn partners"
 entry. Two-hand turns and arm turns are movements of their own (Q12).
 
-The registry (§7) has **52 movements**, each with parameters and a draft
+The registry (§7) has **56 movements**, each with parameters and a draft
 display, and three aliases (`swat_the_flea`, and `balance_ring` and
 `hand_cast`, each listed as a movement of its own). The points left open on acceptance have been answered (§9.1).
 Two questions raised since are open (§9.5, §9.6), and so are four named
@@ -411,7 +471,7 @@ ADR's.
 | **R4. Render as calling language, in any dialect.** | Every stored line reads back as a line a caller could say aloud, keeping its stated meaning ("Right hands across and back by the left"). The app's full [dialect system](../design/dialect.md) applies, as it does for contra: spelling, role and dancer terms, and per-movement display formulas, including the conditional `[if … then … else …]` groups. |
 | **R5. Import without inventing, aimed at ECDDB.** | The main import target is ECDDB. It holds each dance's instructions as text, phrase by phrase with bars, rather than as structured figures, so its import reads every line with the ECD parser (*corrected 8 December 2026*, ADR-009 §1.1). Aligning on a shared taxonomy should keep the adapter small. Heywood's catalogue and the UpaDouble videos inform the vocabulary (§3), but are not import sources (§2). A line an importer can't resolve keeps its source text. |
 | **R6. Minimal and canonical.** | One movement per pattern of travel (§4). Hand, hold, extent, direction, who dances and where they end are parameters. Familiar names are aliases that can be entered, searched and displayed, while the stored form stays compact. The `sequence` container (§5.6) groups runs without adding combined movements. |
-| **R7. Timing in bars.** | Users enter timing in bars, imports bring bars where the source gives them, and the app shows bars. The app stores beats, converted by the dance's meter or, failing that, its phrase structure (§5.5). In ECD, a sequence can give one span of bars for several actions without timing each step. |
+| **R7. Timing in bars.** | Users enter timing in bars, imports bring bars where the source gives them, and the app shows bars. The app stores beats, converted by the beats per bar the dance states, else its meter, else its phrase structure (§5.5). In ECD, a sequence can give one span of bars for several actions without timing each step. |
 | **R8. Independent of contra.** | ECD owns its movements. Stored IDs carry an `ecd_` prefix. Parameter names are shared with contra where the concept is the same, but definitions are not (§5.1). |
 | **R9. No tracking of dancer positions.** | The app does not work out where dancers are or check that a dance works. A `destination` is stored because the source, or the person entering the dance, states it. It is never computed. |
 
@@ -777,11 +837,18 @@ other points below are this ADR's proposal.
   the source gives them, and the app shows bars.
 - **Beats underneath.** The app stores beats, as it does for contra, so its
   existing timing and section arithmetic applies to lines as it does today.
-  It converts between bars and beats by the dance's meter when the meter
-  states one and every part of the tune agrees in beats per bar (the
-  maintainer, 19 November 2026: "the meter is the rule"; recorded here from
-  `danceBeatsPerBar` in `bar_count.dart` and `ecd_bars.dart`, which cite it).
-  Otherwise it uses the dance's phrase structure, which records
+  Where every part of the tune agrees in beats per bar, it converts between
+  bars and beats by the beats per bar the dance states (`Dance.beatsPerBar`,
+  such as 2 for a 4/4 dance counted in 2); with none stated, by its meter
+  when the meter states one; and otherwise by its phrase structure
+  (`danceBeatsPerBar` in `bar_count.dart`, and `ecdMeterForBars` in
+  `ecd_bars.dart` for a typed bar range). The maintainer ruled on the stated
+  count's storage only (option (b), 13 December 2026); the order is the
+  agent's proposal, which the maintainer has not ruled on (#2970, "What
+  changed when a stated beats per bar was added" above). It replaces the maintainer's rule of 19 November 2026, under
+  which the meter decided. The editor sets the phrase structure's beats per
+  bar to the stated count, or to the meter's with none, so the phrases and
+  the figures agree. The phrase structure records
   the number of phrases, bars per phrase and beats per bar for each part of
   the tune: for example `4*8*3` for four 8-bar phrases in triple time. A
   tune whose meter changes is several components joined with `+`, and so
@@ -819,7 +886,16 @@ dance forms:
   time**, e.g. "1s cast down **as** 2s lead up". Displayed joined by
   "while".
 - **`modifier`**: one core action plus modifiers that describe it, rendered
-  as "*X*, *Y*-ing", e.g. "up a double and back, *bending the line*".
+  as "*X*, *Y*-ing", e.g. "up a double and back, *bending the line*". Each
+  movement has its own modifier wording, ruled by the maintainer on 13
+  December 2026 ([#2945](https://github.com/ibanner56/CallersCompendium/issues/2945)):
+  "-ing" on the verb ("turning single", "passing through"), "with a" before
+  a named figure ("with a mad robin", "with rights and lefts"), or a verb
+  before the figure's own words ("turning right hands across", "going up a
+  double and back"). A dialect's own wording for a movement is kept as it
+  is, and a mirror figure reads "doing a mirror shoulder round", as in
+  contra. The wording is display only; the line reader still reads back only
+  ", bending the line".
 - **`sequence`**: two to four steps danced in order and shown as one line,
   joined as an English list ("set and turn single"). Its uses are in §5.4,
   and its ECD timing in §5.5.
@@ -1105,6 +1181,9 @@ transcriptions (§3). Each count is of captions, not of performances.
 | `shoulder_round` | `who`, `shoulder`, `travel` | *as contra* | Not a turn (§4). Alias: "gyre". "Gypsy" is **not** an alias. It is a discouraged term: the app recognizes it in imported or typed text, stores it as shoulder round, and flags it in the editor, but never offers it. Siding is a separate movement (§7.5). A mirror shoulder round ("mirror gypsy") stores `shoulder = mirror`, the token contra's shoulder round takes, and reads "mirror shoulder round" (ECD taxonomy v2, [#2829](https://github.com/ibanner56/CallersCompendium/issues/2829), §9.7). Unlike contra's, it has no `center`. |
 | `swing` | `who`, `endFacing` | *as contra* | Rare in ECD, included for coverage. Unlike contra's `swing`, it has no `prefix`: "balance and swing" is a sequence or two lines (§5.4). |
 | `box_the_gnat` | `who`, `hand`, `balance` | *as contra*: `{who} box the gnat` | Identical to contra `box_the_gnat`, including its `balance` flag (§5.4), apart from the optional `destination` (§6.4). Occurs as a figure in its own right (*Honeysuckle Cottage*). |
+| `turn_as_couples` | `who` | `{who} turn as a couple` | ECD taxonomy v2 ([#2964](https://github.com/ibanner56/CallersCompendium/issues/2964)). Two dancers side by side turn together to face the other way: one walks forward round the outside while the other backs up. Also read as "turn as couples", "wheel as a couple", "couples wheel", and "wheel around" or "wheel round" (the maintainer, 13 December 2026, recorded in [#2964](https://github.com/ibanner56/CallersCompendium/issues/2964)). The twin of contra's `turn_as_couples` (ADR-010 §4.6). |
+| `california_twirl` | `who` | *as contra*: `{who} California twirl` | ECD taxonomy v2 ([#2965](https://github.com/ibanner56/CallersCompendium/issues/2965)). Two side by side change places under their raised near hands. No `hand`: as in contra, the roles say who goes under. Also read as "Cal twirl" and "California turn". The twin of contra's `california_twirl`. |
+| `courtesy_turn` | `who`, `whom`, `direction` | `{who} courtesy turn [{whom}] [{direction}]` | ECD taxonomy v2 ([#2966](https://github.com/ibanner56/CallersCompendium/issues/2966)). A couple side by side turns together to face back the way they came. `whom` is the dancer turned, which no source has yet named; the line reader takes it from dancers named after the movement when the same step names dancers before it too ("1s courtesy turn 2s"); "1s lead down, courtesy turn 2s" makes the 2s the pair. `direction` is the rotation, `unspecified` until stated (R2), where contra's defaults to counterclockwise. The twin of contra's `courtesy_turn`. A right and left through's own courtesy turn is that movement's `whom` (§7.5), so the line reader never makes a step of a courtesy turn that follows a chain or a right and left through. |
 | `swat_the_flea` | as `box_the_gnat`, with `hand` fixed to `left` | *as contra*: `{who} swat the flea` | Identical to contra apart from the optional `destination`. A separately named entry stored as `box_the_gnat` with the hand fixed, so the two names never merge. |
 | `gate` | `who`, `whom`, `pair`, `direction`, `travel`, `endFacing` | *as contra* | Not a turn: one dancer pivots while the other travels around (§4). A "hand cast" is a gate: `hand_cast` is an alias of `gate` that pins nothing, listed as a movement of its own so search can name it and a dialect's name for gate never renames it (the maintainer's decision, §9.4). |
 | `orbit` | `who`, `whom`, `direction`, `travel` | `{who} orbit {direction} {travel} [around {whom}]` | Evidence: 3 captions in *The Shrewsbury Lasses* ("orbit outside, same direction, ending improper"). "Ending improper" is `destination = allImproper` (§6.4). |
@@ -1237,7 +1316,8 @@ Points to notice:
   `["unspecified"]`, and the display shows no subject (§5.2).
 - **Set forward** is a `set` with `where = forward` (§7.1).
 - **Lead and cast.** B1 of this dance ("1s lead down, wheel around, cross up
-  and cast down, **as** 2s lead up") uses `lead` and `cast` (§7.5).
+  and cast down, **as** 2s lead up") uses `lead` and `cast` (§7.5), and,
+  since ECD taxonomy v2, `turn_as_couples` for its "wheel around" (§7.2).
   Its "as" makes it a `meanwhile`. One side is a run of four actions, so it
   would be a `sequence` inside the `meanwhile`.
 
@@ -1647,6 +1727,53 @@ recommendation; the answer is quoted.
    Title search scope reads other titles and All fields reads both. Also
    answered: a 4/4 bar keeps counting four beats, and an
    import from that collection waits for the ECDDB import.
+10. **Tempo** (#2969, 13 December 2026). The maintainer decided that an
+   English dance, and only an English dance, has a tempo: `dances.tempo`, a
+   whole number of beats per minute from 30 to 300, `NULL` when not stated,
+   joining schema v43 and archive v9. The range is the Perform metronome's
+   (`kMinDanceTempo`, `kMaxDanceTempo`, pinned equal to
+   `TapTempoMetronome.minBpm` and `maxBpm`), and the metronome itself is left
+   alone: a dance's tempo does not start it. The `Dance` constructor reads a
+   value out of range, or on another form, as not stated, as it clears the
+   Barnes reference (point 9). Dance Organiser's `Tempo` column and a Caller's
+   Companion user field labelled "Tempo" fill it when they hold a whole
+   number in range; otherwise the value goes where it went before (Dance
+   Organiser's calling notes, a CC custom field), so no import loses it
+   ([imports.md](../design/imports.md)). Search has a Tempo range filter
+   ([search.md](../design/search.md), "One-tap facet: Tempo"). Claude's
+   calls while implementing it, not the maintainer's: a re-import does not
+   fill an empty tempo from the incoming dance, and a fresh-attach sync
+   merge takes the tempo of the most recent copy of the merged dance's form
+   that holds one (sync-spec §6.7).
+11. **A stated beats per bar** (#2970, 13 December 2026). An English dance,
+   and only an English dance, can state how many beats a bar it is counted
+   in: `dances.beats_per_bar`, a whole number from 1 to 12
+   (`ecdMaxBeatsPerBar`), `NULL` when not stated, joining schema v43 and
+   archive v9 while both were unreleased. Who decided what is set out in
+   "What changed when a stated beats per bar was added" above: the storage is
+   the maintainer's choice, option (b), and the only part ruled on; the order
+   (count, meter, phrase structure), the inputs and the display are the
+   agent's proposal, which the maintainer has not ruled on. Point 9's answer
+   that a 4/4 bar counts four beats still holds for a dance that states no
+   count. The `Dance` constructor reads a count out of range, or on another
+   form, as not stated, as it clears the tempo (point 10). Where the phrases
+   differ in beats per bar they count phrase by phrase, so a count has no
+   effect there and is not shown. The editor's **Counted in** field sits
+   beside Meter; setting, changing or clearing it sets the phrases' beats per
+   bar and keeps each figure's length in bars, as a Meter edit does
+   (pre-release audit finding A2-02), in one undo step with the same notice.
+   Where the meter states another count, or none, the dance's tune details
+   read "Counted in 2" after the meter. A CSV **Beats per bar** column fills
+   it, counts the row's bars by it and sets the row's phrase structure to it.
+   The agent's calls while implementing it, not the maintainer's: a
+   fresh-attach sync merge takes it as the tempo is taken (sync-spec §6.7);
+   an English re-import takes the incoming phrase structure and count
+   together, only onto a dance with the standard structure that states no
+   count, and otherwise keeps both of the dance's own; a linked import takes
+   the source's count and does not keep the linked-over dance's, since it
+   takes the source's phrase structure, though it keeps the linked-over meter
+   where the source states none; no Dance Organiser or Caller's Companion
+   field fills it, as neither is known to state one.
 
 ### 9.3 Figures from a caller's notes
 
@@ -1676,7 +1803,10 @@ maintainer's words where they say more than the option chosen:
    found by the name "chase" (§7.3).
 8. **Rarer figures**: wheel around, loop, side step, serpentine change,
    hole-in-the-wall cross and "meet". "a for now, but some may gain
-   definitions in time": they stay source text (§10).
+   definitions in time": they stay source text (§10). Wheel around has
+   since been ruled a turn as a couple (§7.2; the maintainer, 13 December
+   2026, recorded in
+   [#2964](https://github.com/ibanner56/CallersCompendium/issues/2964)).
 
 ### 9.4 Cast, aligned with contra's
 
@@ -1865,6 +1995,7 @@ proposals; the rulings here are not.
 | **Mirror figures:** mirror directions in English dances are tracked with contra's. They include a mirror shoulder round, and turn single "away from" or "toward" partner, which is a mirror turn (§7.2). **Implemented** in ECD taxonomy v2: shoulder round takes contra's `mirror` shoulder, with no `center`, and turn single's `shoulder` takes `towardPartner` and `awayFromPartner`. "Partners shoulder round, men by the right, women by the left" is a mirror shoulder round whose note keeps which role takes which shoulder. Siding and back to back take the same `mirror` shoulder, and hand and arm turns a `mirror` hand, each with no `center`. A line naming each role's side after a siding or back to back is read as for shoulder round; after a hand or arm turn it is not, since there a mirror is two pairs by opposite hands, which one pair's hands do not say. A set takes no mirror, nor does a cast ("cast up", "cast down" already say it). Stars and rings turning opposite ways are not yet ruled on. | The maintainer, 10 and 11 December. The shapes, 12 December: the turn single's two values (a mirror flag with a stored side was rejected); the `mirror` shoulder on shoulder round; and keeping each role's side as the note (storing the mirror alone, or leaving the line `custom`, were rejected). On 13 December: siding, arming, hand turns and back to back carry a mirror; cast is skipped, since up and down cover it; and a mirror set is dropped, since no candidate turned up in the dances reviewed (ECDDB's dance tables have none). Giving the four the shoulder round's shape (the same token, no `center`, and for siding and back to back the per-role note) is the implementer's call. | [#2829](https://github.com/ibanner56/CallersCompendium/issues/2829) |
 | **A destination on the containers:** a `sequence`, `meanwhile` or `modifier` says where the whole group ends, with a movement's destination params, shown after the group's line and in canonical text; a child keeps its own (§5.6, §6.4). Only an English dance offers it. The line reader gives a `meanwhile` or `sequence` the group-wide destination its last step ends with. Implemented in ECD v2. | The maintainer: asked for on 11 December on the decision sheet; the shape on 13 December, approving the author's recommendation, and the line reader's rule for both containers. The issue's display ", ending {destination}" was rejected (it would read "ending ending improper"); offering it in every form was rejected for want of contra evidence. | [#2875](https://github.com/ibanner56/CallersCompendium/issues/2875) |
 | **Spiral:** a movement with parameters for direction, travel, and in or out (§7.5). Implemented in ECD taxonomy v2. | The maintainer, 11 December, on the decision sheet for this assessment. On 12 December the maintainer asked for it to be implemented and approved the proposed names and values. | [#2874](https://github.com/ibanner56/CallersCompendium/issues/2874) |
+| **Turn as a couple, the California twirl and the courtesy turn:** each a movement of its own, twinned with contra's (§7.2, ADR-010 §4.6). "Wheel around" is a turn as a couple. Implemented in ECD taxonomy v2. | The maintainer, 13 December, asking for an issue for each, and ruling that "wheel around" is a turn as a couple (recorded in #2964). The shapes are the implementer's (see "What changed when three couple turns were added"). | [#2964](https://github.com/ibanner56/CallersCompendium/issues/2964), [#2965](https://github.com/ibanner56/CallersCompendium/issues/2965), [#2966](https://github.com/ibanner56/CallersCompendium/issues/2966) |
 | **Antony's Database** (Antony Heywood's catalogue, §3): a dance's ID there is recorded as a source citation, not as the import provenance. How the ID is held in the citation is proposed in the issue. | The maintainer, 10 December, approving the author's recommendation. The author rejected `Provenance.externalId`, because a dance has one provenance, which records where it was imported from. | [#2865](https://github.com/ibanner56/CallersCompendium/issues/2865) |
 
 These need no change to the taxonomy:
@@ -1941,9 +2072,10 @@ not change: it is frozen
   (§5.6). They are not movements.
 - **Heywood's "Back to back for four".** Its meaning is unknown (§9.1,
   point 9), so a line that uses it stays source text.
-- **Wheel around, loop, side step, serpentine change, hole-in-the-wall
-  cross and "meet"**, for now (§9.3, point 8). Some may gain definitions
-  later.
+- **Loop, side step, serpentine change, hole-in-the-wall cross and
+  "meet"**, for now (§9.3, point 8). Some may gain definitions later. Wheel
+  around, once on this list, is turn as a couple since ECD taxonomy v2
+  (§7.2).
 - **Mapping to positional calling** (Q2). `leftFile` and `rightFile` are
   stored, but how role terms map to positions waits for community input.
 
