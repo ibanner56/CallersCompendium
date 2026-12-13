@@ -3209,7 +3209,16 @@ has to be judged in its own context.
   to match the selected dance type". Squares have no grammar yet (ADR-007
   phase 3), so a square's line that contra's grammar reads is kept whole as
   a custom line, never turned into contra calls. The importers still read a
-  square's lines with contra's grammar (ADR-007 §8.4).
+  square's lines with contra's grammar (ADR-007 §8.4). Between contra and
+  English dances the ruling was revised (ADR-010 §4.4): a line the dance's
+  own grammar leaves unread is read again with the other form's, and kept as
+  that form's figures only when the whole line reads and none of them is
+  shadowed in the dance (`readBorrowedFigures`,
+  `imports/borrowed_figure_reading.dart`). Free-text entry given the dance's
+  form, the re-read, the spreadsheet import (and the text or Markdown file
+  import, which reads through it) and the Dance Organiser import do this; the Caller's Box, ContraDB and Caller's Companion importers do not
+  yet, so their lines reach it through the re-read. "Convert English dances"
+  re-reads with the ECD grammar alone.
 - **Conservative, whole-line, single-move matching.** A line structures only
   when exactly one covered move plus its recognized modifiers (dancer set,
   direction, hand/shoulder, rotation/fraction, places) account for the *entire*

@@ -501,7 +501,9 @@ one pull request per step, in this order. Each step updates this section.
    repertoire's figure names, resolve a borrowed figure through its home
    form. Whatever enters or reads figures by name in the editor (the picker,
    a typed or pasted line, the figure words a note marks) keeps the dance's
-   own taxonomy (`BorrowedFiguresScope.entryTaxonomy`) until steps 3 and 4.
+   own taxonomy (`BorrowedFiguresScope.entryTaxonomy`) until steps 3 and 4
+   (since step 4, a typed or pasted line it leaves unrecognized is read with
+   the other form's grammar too; see below).
    Contra's stand still, the placeholder a new dance starts with in every
    form, is never borrowed. A borrowed
    figure the dance's own form has no counterpart for carries its form's
@@ -519,7 +521,49 @@ one pull request per step, in this order. Each step updates this section.
    blended dialects in this step, which touches every screen that picks a
    dance's dialect.
 3. **The picker and the editor's warning** (§4.3, §4.5): not started.
-4. **Reading text** (§4.4): not started.
+4. **Reading text** (§4.4): landed. `readBorrowedFigures`
+   (`borrowed_figure_reading.dart`) holds the rule once. When the dance's own
+   grammar leaves a line unrecognized (a custom line anywhere in its
+   reading), the line is read with the other borrowing form's grammar
+   (`lendingFormOf`: English for a contra dance, contra for an English one,
+   none for a square). That reading is taken only when each figure in it,
+   each leaf of a container included, is a figure of that form's own
+   taxonomy that resolves and is not shadowed in the dance
+   (`takesBorrowedReading`); otherwise the line stays unrecognized. Its
+   callers are free-text entry (`parseFreeTextFigureEntry`'s new
+   `danceForm`, which the dance editor's free-text box, Move box and Add
+   figures from text sheet pass, as the Dance Organiser import does), the
+   re-read of unrecognized lines (`reparseImportGapFigures`, so Re-check),
+   and the spreadsheet import, which the text and Markdown import reads
+   through. "Convert English dances" re-reads with the ECD grammar alone
+   (`borrowing: false`). A typed borrowed figure's row is built with
+   `figureTaxonomy`, so it takes its home form's values and carries its
+   form's label as step 2 shows it.
+   *Implementer's call:* one rule, with each caller reading the line with its
+   own reader given the lending form's taxonomy, so a line borrowed into a
+   dance reads as that path reads it in a dance of the lending form. The
+   rejected alternative read every borrowed line with one shared reader,
+   which would read a typed line in a contra dance otherwise than the same
+   line typed in an English dance.
+   *Implementer's call:* free-text entry borrows only when given the
+   dance's form, which the dance editor passes from
+   `BorrowedFiguresScope.danceForm`; a figure list with no scope (a
+   combination) and the check of a shorthand's token read as before. The
+   rejected alternative took the form from the taxonomy's, which would read
+   English figures into a contra combination that the combination editor
+   then refuses (§7, question 5).
+   *Implementer's call:* the Caller's Box, ContraDB and Caller's Companion
+   importers do not call it at import yet. Each wraps its line reader in
+   readings of its own source, and their corpus tests would need reviewing
+   line by line; their lines reach it through Re-check. The rejected
+   alternative routed each importer now.
+   *Implementer's call:* the words a note or custom text marks keep the
+   dance's own taxonomy, since §4.4 covers lines of figures, not notes. The
+   rejected alternative underlined another form's figure names in notes too.
+   *Implementer's call:* the Add figures from text sheet's preview counts a
+   borrowed line as read, and names no figure, so it shows no label; the
+   rows it inserts carry it. The rejected alternative added the label to the
+   preview, which would need it to name each line's figures.
 5. **The silent upgrade** (§4.6): not started. *The maintainer decided*
    (12 December 2026) that the pass over the collection is gated by a
    per-installation marker holding a fingerprint of the twin tables, and runs

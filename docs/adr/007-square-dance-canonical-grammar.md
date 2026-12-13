@@ -1417,7 +1417,8 @@ placeholder. The importers' reading of squares is left to the square
 parser.
 
 *[ADR-010](010-figures-borrowed-across-dance-forms.md) (accepted
-11 December 2026, not yet implemented) reads this ruling as covering every form, and departs
+11 December 2026; its reading of text is implemented, ADR-010 §9 step 4)
+reads this ruling as covering every form, and departs
 from it for contra and English dances: they may read each other's
 figures where the dance's own form has nothing standing for them
 (ADR-010 §3 and §4.4).*

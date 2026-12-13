@@ -576,7 +576,10 @@ How the values come in:
   `.`. A named phrase's label on its own, such as `B` followed by two spaces
   as the app's export writes it, is left out too. An English dance's figures
   are read as English figures (`partners set`, `turn single`), as the dance
-  editor reads them. Figures in your active [dialect](./dialects.md), as the
+  editor reads them. In a contra or English dance, a line its own type can't
+  read is tried as the other type's figures, as a typed line is (see
+  [Free-text entry](./authoring.md#free-text-entry)): `siding` in a contra
+  dance is the English siding. Figures in your active [dialect](./dialects.md), as the
   app's own export writes them (such as `follows chain` in Leads/Follows), are
   read with that dialect's role words.
 - **Type** is read as the app names it (**Contra**, **English (ECD)**,
@@ -1051,7 +1054,8 @@ in it:
 - **unrecognized figures now read**: lines the app kept as text because it
   could not read them, which the English reading understands, as
   [Re-check unrecognized figures](./authoring.md#fix-figures-an-import-could-not-read)
-  does. An unrecognized figure you chose to write as text is not changed.
+  does. Unlike Re-check, it doesn't read a line as contra figures. An
+  unrecognized figure you chose to write as text is not changed.
 - **English formation**: a duple proper or improper dance becomes a duple
   minor, proper or improper, a triplet or quadruplet becomes a three- or
   four-couple longways set, and a Becket becomes a longways set described as
