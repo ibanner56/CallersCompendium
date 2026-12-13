@@ -180,13 +180,22 @@ before. Reading only where a dancer
 goes, the plural only, a singular naming them all and the siding exception
 are the implementer's calls: rewriting "leads" and "follows" in the scrub was
 rejected because it would rewrite the verbs, and leaving the singulars as
-text because "Man cross" already set the precedent. "Head man and lady set"
-is the head man and the head lady: a head or side carries over "and" to a
-bare role word ("Head men and ladies", "Side lady and man", "Head leads and
-follows"). The maintainer ruled on 13 December 2026 that this names "a
-specific pair of two dancers". Anything else after the "and" is its own
-group: "Head man and partner", and "Head man and the ladies", where "the"
-starts a new group (the implementer's call).
+text because "Man cross" already set the precedent.
+
+The maintainer asked on 13 December 2026 for "Head man and lady set" to be
+read as the head man and the head lady, not the head men and every lady. It
+is stored as `headRole1s` and `headRole2s`, which, like a singular "head
+man" above, name every head dancer of each role. How it is read is the
+implementer's call: a head or side carries over "and" or a comma to a bare
+role word of the other role ("Head men and ladies", "Side lady and man",
+"Head leads and follows", "Head men, ladies"). It does not carry to anything
+else ("Head man and partner"), after "the" ("Head man and the ladies"), or
+to a role already named ("Head men and men", "Head men and ladies and men"),
+which reads as everyone in that role, as before. So that a figure reads
+back as itself, the display writes "the" before a bare role that follows a
+head or side dancer: `[headRole1s, role2s]` shows as "head larks and the
+robins", also the implementer's call. The rejected alternative was leaving
+"Head man and lady" as the head men and every lady.
 
 ### What changed when the double Mad Robin was added (12 December 2026)
 
