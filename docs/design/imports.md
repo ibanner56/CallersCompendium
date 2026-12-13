@@ -2034,6 +2034,54 @@ dances change and 62 custom figures become a hey and a turn (custom figures
 fall from 10,373 to 10,311), with no beat total
 changed and no structured figure lost.
 
+### Caller's Box glossed headings (survey family S7, batch F)
+
+The Caller's Box sometimes writes a figure's name, then a colon, then a gloss
+saying what the figure does. Where the name is a figure the contra taxonomy has
+and the gloss only describes it, `tcbGlossedHeading` reads the line as that
+figure. It does so in `parseFigureLines` (import and typed entry) and in Re-check
+unrecognized figures, on a line otherwise left custom. The petronella's gloss
+(`Reverse petronella turn: move CW one place …`) is read by the shared parser
+instead.
+
+- **The maintainer approved both readings** (2026-12-12): the trade the wave
+  gloss read into `trade_the_wave`, and the modified box the gnat gloss kept
+  as a note.
+- **Trade the wave.** `Trade the wave: Trade places with partner in arc (PR);
+  form new wave (NL,MR), all facing other direction` is `trade_the_wave
+  {sides: neighbors, center: role1s, centerHand: right}`. The new wave's codes
+  give `sides`, `center` and `centerHand`. The dancers who trade are `sides`'
+  opposite, as the move's display has it. `without hands` becomes the note.
+  The agent's calls:
+  - The traders must be `sides`' opposite. The arc's code must be the
+    traders' by the right, because the move has no left trade. The wave's two
+    hands must differ. So `Trade places with neighbor in arc (PR) … (PL,MR)`
+    (18443, 18691) stays custom.
+  - A gloss with no codes (`form new wave, all facing other direction`) is
+    read only when partners trade. It gives `sides` neighbors, and the centre
+    keeps the move's default, role1s by the right, which is The Caller's Box
+    glossary's sample for that trade, and the centre of every partner trade
+    that states its codes (6 lines). Rejected: keeping these lines custom,
+    which would leave 16 of the 23 read. A neighbor trade with no codes
+    (18832, 20247) stays custom: the three neighbor trades that state their
+    codes disagree on the centre (19277 has role2s by the left; 18443 and
+    18691, whose arc code is not the traders', have role1s by the right), so
+    the default would be a guess.
+  - No balance is read, because none of the glosses states one. The line's
+    count is kept.
+- **Modified box the gnat.** `Partner modified box the gnat: Trade places
+  with joined right hands (…)` is the box the gnat its heading reads as. Its
+  note is `modified: ` followed by the gloss. The agent's calls: the gloss
+  holds no `,` or `;` outside parentheses and no `//`, `||` or `while`, so no
+  second figure or alternative hides in the note, and the heading's only note
+  is `modified`, so no other note is lost.
+- **Measured** on the full-permission corpus against `main` at 83370986e: 19
+  dances change and custom figures fall from 10,196 to 10,168. That is 23 of
+  the 27 trade the wave lines and all 4 modified box the gnat lines. The 28th
+  is one 0-beat `Face center` line, which now folds into the trade before it
+  as that figure's note. No beat totals change and no structured figure is
+  lost.
+
 ### A hall walk's closing facing (#2911)
 
 The Caller's Box writes a line that turns to face someone at the end of a
