@@ -2012,6 +2012,94 @@ void main() {
     });
   });
 
+  group('an ECD set\'s both-sides switch (#2850)', () {
+    /// Opens figure [index]'s further fields when they are folded away.
+    Future<void> showAll(WidgetTester tester, String prefix) async {
+      final more = find.byKey(ValueKey('$prefix-more-options'));
+      if (more.evaluate().isNotEmpty) {
+        await tester.tap(more);
+        await tester.pumpAndSettle();
+      }
+    }
+
+    /// The label shown beside the switch whose key is [key].
+    String labelOf(WidgetTester tester, String key) {
+      final row = find.ancestor(
+        of: find.byKey(ValueKey(key)),
+        matching: find.byType(Row),
+      );
+      return tester
+          .widgetList<Text>(
+            find.descendant(of: row.first, matching: find.byType(Text)),
+          )
+          .map((t) => t.data)
+          .join();
+    }
+
+    testWidgets('names the side after the one the set starts on, and follows '
+        'a change of side', (tester) async {
+      final drafts = <FigureDraft>[
+        FigureDraft.fromFigure(
+          Figure(
+            move: 'ecd_set',
+            params: const {
+              'who': ['partners'],
+              'direction': 'left',
+              'beats': 4,
+            },
+          ),
+        ),
+      ];
+      await _pump(
+        tester,
+        drafts,
+        taxonomy: shippedTaxonomies.forForm(DanceForm.ecd),
+      );
+      await _openFigure(tester, 0);
+      await showAll(tester, 'figure-0');
+      expect(labelOf(tester, 'figure-0-bothSides'), 'and right');
+
+      await _selectDropdownOption(tester, 'figure-0-direction', 'right');
+      expect(drafts.single.params['direction'], 'right');
+      expect(labelOf(tester, 'figure-0-bothSides'), 'and left');
+    });
+
+    testWidgets('a sequence step names it too', (tester) async {
+      final drafts = <FigureDraft>[
+        FigureDraft.fromFigure(
+          Figure.sequence(
+            figures: [
+              Figure(
+                move: 'ecd_set',
+                params: const {
+                  'who': ['partners'],
+                  'direction': 'right',
+                  'beats': 4,
+                },
+              ),
+              Figure(move: 'ecd_turn_single', params: const {'beats': 4}),
+            ],
+            beats: 8,
+          ),
+        ),
+      ];
+      await _pump(
+        tester,
+        drafts,
+        taxonomy: shippedTaxonomies.forForm(DanceForm.ecd),
+      );
+      await _openFigure(tester, 0);
+      final key = find.byWidgetPredicate(
+        (w) =>
+            w.key is ValueKey<String> &&
+            (w.key! as ValueKey<String>).value.endsWith('-bothSides'),
+      );
+      expect(key, findsOneWidget);
+      final id = (tester.widget(key).key! as ValueKey<String>).value;
+      expect(labelOf(tester, id), 'and left');
+    });
+  });
+
   group('per-move insert defaults (DD.3)', () {
     testWidgets('overlay overrides the taxonomy default on select', (
       tester,

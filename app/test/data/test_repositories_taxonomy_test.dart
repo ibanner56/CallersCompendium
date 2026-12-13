@@ -30,7 +30,9 @@ void main() {
           "SELECT canonical_text FROM dance_figures WHERE dance_id = 'english'",
         )
         .getSingle();
-    // The English taxonomy names the move; an unknown move keeps its id.
-    expect(row.read<String>('canonical_text'), 'set');
+    // The English taxonomy names the move; an unknown move keeps its id. A
+    // set goes to both sides unless it says otherwise, and canonical text
+    // holds that flag by its name (ECD v2, #2850).
+    expect(row.read<String>('canonical_text'), 'set bothSides');
   });
 }

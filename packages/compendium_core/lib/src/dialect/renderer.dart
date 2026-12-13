@@ -1,6 +1,7 @@
 import 'package:collection/collection.dart';
 
 import '../model/figure.dart';
+import '../taxonomy/ecd_taxonomy.dart';
 import '../taxonomy/cast_vocabulary.dart';
 import '../taxonomy/container_destination.dart';
 import 'flag_words.dart';
@@ -837,6 +838,10 @@ class FigureRenderer {
                 ),
               );
               if (words != null && words.isNotEmpty) value = words;
+              // A set's both-sides flag forced (#2850) is never its name.
+              if (def.id == 'ecd_set' && name == ecdSetBothSidesParam) {
+                value = ecdSetBothSidesForcedWords(params);
+              }
             }
             if (value != null) wordingSlots['!$name'] = value;
           }
