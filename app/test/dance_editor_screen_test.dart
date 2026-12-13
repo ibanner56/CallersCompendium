@@ -6250,13 +6250,13 @@ class _FailingDanceCreateRepository extends DanceRepository {
   bool fired = false;
 
   @override
-  Future<void> create(Dance dance) {
+  Future<void> create(Dance dance, {bool upgradeBorrowedTwins = true}) {
     if (failNextCreate) {
       failNextCreate = false;
       fired = true;
       return Future.error(StateError('injected dance create failure'));
     }
-    return super.create(dance);
+    return super.create(dance, upgradeBorrowedTwins: upgradeBorrowedTwins);
   }
 }
 

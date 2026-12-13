@@ -7,6 +7,7 @@ import 'package:flutter/foundation.dart' show visibleForTesting;
 import '../data/app_database.dart' show resolveDatabaseFile;
 import '../data/settings_keys.dart'
     show kSyncDeviceIdKey, kSyncEnabledKey, kSyncEndpointKey, kSyncIdKey;
+import '../diagnostics/error_log.dart' show logCaughtError;
 import 'sync_coordinator.dart';
 import 'sync_http_client.dart';
 import 'sync_isolate.dart';
@@ -83,12 +84,78 @@ final class ConfiguredSyncCoordinatorFactory {
         endpoint: endpoint,
         syncId: syncId,
         deviceId: deviceId,
-        onAppliedKinds: (kinds) {
-          onBeforeAppliedInvalidation?.call();
-          markSyncAppliedTablesUpdated(repositories.db, kinds);
-        },
+        onAppliedKinds: syncAppliedKindsHandler(
+          repositories,
+          beforeInvalidation: () => onBeforeAppliedInvalidation?.call(),
+        ),
       ).call,
     );
+  }
+}
+
+/// What the production coordinator does when a sync pass reports the kinds
+/// it applied ([IsolatedSyncPassOperation.onAppliedKinds]): calls
+/// [beforeInvalidation], invalidates the main connection's live queries over
+/// those kinds' tables ([markSyncAppliedTablesUpdated]), both before it
+/// returns, then upgrades the borrowed figures the pass may have brought in
+/// ([upgradeBorrowedTwinsAfterSyncApply]). The isolate boundary ignores the
+/// returned future, which completes when the upgrade has; a test awaits it.
+Future<void> Function(Set<SyncRecordKind> kinds) syncAppliedKindsHandler(
+  CompendiumRepositories repositories, {
+  void Function()? beforeInvalidation,
+}) => (kinds) {
+  beforeInvalidation?.call();
+  markSyncAppliedTablesUpdated(repositories.db, kinds);
+  return upgradeBorrowedTwinsAfterSyncApply(repositories, kinds);
+};
+
+/// Upgrades, as an ordinary stamped edit, the borrowed figures a sync pass
+/// may have brought in that a twin in their dance's own form maps fully
+/// (ADR-010 §4.6, [DanceRepository.upgradeBorrowedTwinsInStore]), when the
+/// pass applied any dance ([kinds] holds [SyncRecordKind.dance]). Returns how
+/// many dances changed.
+///
+/// A sync write keeps the peer's exact bytes (`writeFromSync`, sync-spec
+/// §6.5), so the upgrade cannot happen inside the apply; it runs here, on the
+/// main connection, once the pass has ended. Each dance it changes is stamped
+/// one tick past the `updatedAt` of the body it rewrote, not at the clock, so
+/// a human edit on any device stamped in a later second still wins (one in
+/// the same second ties with it: sync merge settles the tie only if the two
+/// are the same dance once upgraded, sync-spec §6.3); its write reaches
+/// `SyncController` as a local edit, which schedules a pass (or marks a
+/// running one dirty) to upload it.
+/// A dance with nothing to upgrade is not written (I2).
+///
+/// *Agent's call* (ADR-010 §9 step 5): the dances examined are those the
+/// derived `dance_figures` rows show holding a move some twin table maps
+/// from, not the ids the pass applied. Only the applied kinds cross the
+/// isolate boundary ([IsolatedSyncPassOperation.onAppliedKinds]); carrying
+/// the applied ids across it too was rejected as a wider change to the
+/// worker's result message for a scan that is one indexed query per
+/// borrowing form and that decodes only the dances holding a move a twin
+/// table maps from, though not every such figure maps fully. It also catches
+/// a dance a failed pass applied before it threw, which no id list would
+/// name.
+///
+/// A failure is logged and dropped, a dance at a time: the figures of a dance
+/// that could not be written stay as the peer sent them, which the editor
+/// still shows and checks, and the next pass that applies a dance, or the
+/// next save of the dance, upgrades them.
+Future<int> upgradeBorrowedTwinsAfterSyncApply(
+  CompendiumRepositories repositories,
+  Set<SyncRecordKind> kinds,
+) async {
+  if (!kinds.contains(SyncRecordKind.dance)) return 0;
+  const source = 'sync_runtime.upgradeBorrowedTwinsAfterSyncApply';
+  try {
+    final outcome = await repositories.dances.upgradeBorrowedTwinsInStore(
+      onDanceFailed: (_, error, stack) =>
+          logCaughtError(error, stack, source: source),
+    );
+    return outcome.upgraded;
+  } on Object catch (error, stack) {
+    logCaughtError(error, stack, source: source);
+    return 0;
   }
 }
 

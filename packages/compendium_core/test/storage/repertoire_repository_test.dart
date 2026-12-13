@@ -34,8 +34,11 @@ void main() {
     FormationShape shape = FormationShape.dupleImproper,
     List<String> authors = const [],
     List<Figure> figures = const [],
-  }) => dances.create(
-    Dance(
+    // A save upgrades a contra figure in an English dance to its English
+    // twin (ADR-010 §4.6); one that arrived by sync keeps its bytes.
+    bool synced = false,
+  }) {
+    final record = Dance(
       id: id,
       title: id,
       form: form,
@@ -44,8 +47,9 @@ void main() {
       figures: figures,
       createdAt: now,
       updatedAt: now,
-    ),
-  );
+    );
+    return synced ? dances.writeFromSync(record) : dances.create(record);
+  }
 
   var slotSeq = 0;
   ProgramSlot slot(
@@ -335,6 +339,7 @@ void main() {
           Figure(move: 'swing'),
           Figure(move: 'swing'),
         ],
+        synced: true,
       );
       await program(
         'p',

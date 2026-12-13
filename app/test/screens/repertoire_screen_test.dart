@@ -45,8 +45,11 @@ void main() {
       FormationShape shape = FormationShape.dupleImproper,
       List<String> authors = const [],
       List<Figure> figures = const [],
-    }) => repos.dances.create(
-      Dance(
+      // A save upgrades a contra figure in an English dance to its English
+      // twin (ADR-010 §4.6); one that arrived by sync keeps its bytes.
+      bool synced = false,
+    }) {
+      final record = Dance(
         id: id,
         title: title,
         form: form,
@@ -55,8 +58,12 @@ void main() {
         figures: figures,
         createdAt: at,
         updatedAt: at,
-      ),
-    );
+      );
+      return synced
+          ? repos.dances.writeFromSync(record)
+          : repos.dances.create(record);
+    }
+
     await dance(
       'petronella',
       'Petronella',
@@ -85,6 +92,7 @@ void main() {
       form: DanceForm.ecd,
       shape: FormationShape.longways,
       figures: [Figure(move: 'swing')],
+      synced: true,
     );
     var seq = 0;
     Future<void> program(

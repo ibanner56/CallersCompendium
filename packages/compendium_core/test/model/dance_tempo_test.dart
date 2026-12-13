@@ -14,7 +14,12 @@ import '../storage/test_database.dart';
 
 /// A sample dance in the one form that keeps a tempo.
 Dance _ecd({String id = 'dance-1', String title = 'Chase the Squirrel'}) =>
-    sampleDance(id: id, title: title).copyWith(form: DanceForm.ecd);
+    // As a save stores it: the sample's contra figures that have an English
+    // twin are that twin in an English dance (ADR-010 §4.6), so a stored
+    // dance reads back equal.
+    upgradeBorrowedTwins(
+      sampleDance(id: id, title: title).copyWith(form: DanceForm.ecd),
+    ).dance;
 
 Map<String, Object?> _danceJson(Dance dance) =>
     archiveDanceToJson(dance, const {}, includeOptionalFields: true);

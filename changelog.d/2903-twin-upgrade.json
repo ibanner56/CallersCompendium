@@ -1,0 +1,27 @@
+{
+  "id": "2903-twin-upgrade",
+  "user_visible": true,
+  "app": {
+    "changed": [
+      "A contra figure in an English dance that has an English twin meaning the same, such as a circle, a star, an allemande or a do si do, now becomes that English figure on its own, keeping its beats and note: when you save, import or restore the dance from a backup, and when Device Sync brings it from another device. A figure that says something its twin can't stays as it is, and a dance's Type is never changed. The editor's warning about figures of another type no longer counts such a figure. A dance shared with you that still holds such a contra figure is matched to the English dance you already have, and the import review no longer lists that figure as a difference.",
+      "Device Sync no longer asks you to choose between two copies of a dance saved at the same moment when the only difference is a contra figure on one and the English twin it became on the other: it keeps the English one on its own. Another device still on an older version of the app may still ask."
+    ],
+    "data_migrations": [
+      "The first time the app opens after this update, it turns the contra figures in your English dances that have such a twin into English figures, once. Each changed dance is saved as an ordinary edit, so it syncs to your other devices. It happens again after a later update adds or changes a twin."
+    ]
+  },
+  "core": {
+    "added": [
+      "`borrowed_twin_upgrade.dart`: `upgradeBorrowedTwins` rewrites a contra or English dance's borrowed figures that `FigureCounterparts.fullTwin` maps fully as their twins, recursing into containers (ADR-010 §4.6); `twinTablesFingerprint` and `shippedTwinTablesFingerprint` fingerprint the twin tables.",
+      "`DanceRepository.upgradeBorrowedTwinsInStore` applies the upgrade as an edit stamped one tick past the dance's own `updatedAt`, to the dances that need it, writing none that do not change; a dance it cannot write is reported and skipped. `upgradeBorrowedTwinFigure` upgrades one figure for a given form.",
+      "Add borrowedTwinUpgradeFingerprintKey, an install-state marker listed in oneTimeRepairMarkers: `ensureMigrated` passes over the collection whenever the stored fingerprint is not this build's.",
+      "`figure_as_stored.dart`: `danceFiguresJsonAsStored` reads an archive-shaped figure list as a save stores it (move IDs normalised with `figureMoveIdsAsStored`, then borrowed figures upgraded to their twins); `normaliseFigureMoveId` and `normaliseFigureTaxonomyV34` are the per-figure normalisations `DanceRepository` applies."
+    ],
+    "changed": [
+      "`DanceRepository.create` and `update` (every write that normalises taxonomy) upgrade borrowed figures to their full twins before persisting; `writeFromSync` still keeps the peer's bytes.",
+      "`DanceRepository.create` and `update` take `upgradeBorrowedTwins` (default true); a write that keeps a record's stamp (archive restore, import undo) passes false. `ArchiveRestorer.restore` takes `onRecoverableError` and `ensureMigrated` takes `onRecoverableError`.",
+      "`choreographyFingerprint` compares a dance's figures as a save stores them, borrowed figures a twin maps fully counted as that twin, so import dedupe and fresh-attach dedupe match a body that still holds them.",
+      "`SyncMergeEngine` settles an equal-`updatedAt` tie between dances without a review when their figures, read as a save stores them, make every user-visible field equal, keeping a copy already stored that way (sync-spec §6.3, amended 2026-12-13). `choreographyFingerprint` also normalises legacy move IDs before comparing figures."
+    ]
+  }
+}

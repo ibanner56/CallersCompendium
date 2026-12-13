@@ -7,6 +7,7 @@ import 'package:flutter/foundation.dart' show debugPrint, kDebugMode;
 import '../editor/editor_draft_codec.dart' show kDanceEditorDraftKeyPrefix;
 import '../editor/program_editor_draft_codec.dart'
     show kProgramEditorDraftKeyPrefix;
+import '../diagnostics/error_log.dart' show logCaughtError;
 import 'backup_document.dart';
 import 'backup_io.dart'
     show BackupExportTooLargeException, BackupSaver, kMaxBackupFileBytes;
@@ -143,7 +144,7 @@ const String kNormalisationDerivedIndexRepairDoneKey =
 ///   (#167) until the 2026 audit found it `shareable` in the registry and
 ///   "must not travel" here at once; the registry's reading was kept. Fourteen of
 ///   those are named through app-side `k…` duplicates declared above; the
-///   other fourteen are the core constants exported by `compendium_core`
+///   other fifteen are the core constants exported by `compendium_core`
 ///   ([derivedRebuildRequiredKey], [purgeCorruptionRepairDoneKey],
 ///   [sectionRuleVersionKey], [inversePairNormalisationDoneKey],
 ///   [starPromenadeHandRemovalDoneKey],
@@ -153,9 +154,10 @@ const String kNormalisationDerivedIndexRepairDoneKey =
 ///   [customFieldIndexRepairDoneKey], [customNumberIndexRepairDoneKey],
 ///   [starPromenadeCenterNoteMigrationDoneKey],
 ///   [ecdTurnSingleFacingNoteMigrationDoneKey],
-///   [ecdSetBothSidesBackfillDoneKey]) named
-///   directly — the settings ratchet no longer needs a `k`-prefixed twin to
-///   see a key, so a new marker need not add one. All twenty-eight are `_installState` in
+///   [ecdSetBothSidesBackfillDoneKey], [borrowedTwinUpgradeFingerprintKey])
+///   named directly — the settings ratchet no longer needs a `k`-prefixed
+///   twin to see a key, so a new marker need not add one. All twenty-nine
+///   are `_installState` in
 ///   `settings_registry.dart`: a marker says a pass has run over *this*
 ///   database's rows, which is false on any other install.
 ///   [kUpdateRetirementNoticeKey] is installation state of the same kind: the
@@ -219,6 +221,7 @@ const Set<String> kBackupSettingsDenylist = {
   starPromenadeCenterNoteMigrationDoneKey,
   ecdTurnSingleFacingNoteMigrationDoneKey,
   ecdSetBothSidesBackfillDoneKey,
+  borrowedTwinUpgradeFingerprintKey,
   kSyncIdKey,
   kSyncDeviceIdKey,
   kSyncLastUsedFingerprintKey,
@@ -592,6 +595,10 @@ class BackupService {
       mode: mode,
       backupCreatedAt: backupCreatedAt(doc),
       onProgress: onProgress,
+      // A restored dance whose borrowed figures could not be upgraded, say:
+      // the restore stands, so it is logged rather than reported as failed.
+      onRecoverableError: (error, stack) =>
+          logCaughtError(error, stack, source: 'backup_service.restore'),
     );
     errors.addAll(restoreResult.errors);
     warnings.addAll(restoreResult.warnings);
