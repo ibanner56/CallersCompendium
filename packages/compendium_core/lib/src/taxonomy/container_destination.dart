@@ -57,7 +57,11 @@ const Set<String> groupWideDestinations = {
 
 /// The stated destination of [figure], a container, or null when it is not a
 /// container or states none. A value that is not one of [ecdDestinations]
-/// (from a newer build or a hand-edited file) reads as none, and is kept.
+/// (from a newer build or a hand-edited file) reads as none: every renderer
+/// leaves it out and comparison ignores it, and a build that does not edit
+/// the group carries it through. The editor's picker offers only
+/// [ecdDestinations], so opening such a group there clears the value, as it
+/// does a movement's.
 String? containerDestinationOf(Figure figure) {
   if (!figure.isContainer) return null;
   final value = figure.params[containerDestinationParam];
@@ -100,3 +104,35 @@ bool applyContainerDestinationChange(
   }
   return true;
 }
+
+/// The destination params of [figure], a container, as figures are compared
+/// (`figureCanonicalKey`), or null when its destination reads as no words.
+///
+/// It follows an ECD movement's key: `destinationOf` counts only beside
+/// `placeOf`, and `destinationText` only beside `custom`, with its spacing
+/// collapsed, as words that differ only in spacing name one place. A
+/// `placeOf` with no dancers or a `custom` with no words reads as nothing,
+/// so it compares as no destination, which is how it displays.
+Map<String, Object?>? statedContainerDestination(Figure figure) {
+  final destination = containerDestinationOf(figure);
+  if (destination == null) return null;
+  final params = figure.params;
+  if (destination == 'placeOf') {
+    if (!keepsEcdDestinationOf(params)) return null;
+    return {
+      containerDestinationParam: destination,
+      ecdDestinationOfParam: params[ecdDestinationOfParam],
+    };
+  }
+  if (destination == 'custom') {
+    if (!keepsEcdDestinationText(params)) return null;
+    final text = (params[ecdDestinationTextParam]! as String).trim();
+    return {
+      containerDestinationParam: destination,
+      ecdDestinationTextParam: text.replaceAll(_spacing, ' '),
+    };
+  }
+  return {containerDestinationParam: destination};
+}
+
+final RegExp _spacing = RegExp(r'\s+');

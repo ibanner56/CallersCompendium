@@ -207,5 +207,167 @@ void main() {
         isTrue,
       );
     });
+    group('a group-wide destination stored on the last step', () {
+      // Before ECD v2 the line reader left ", ending improper" on the last
+      // step; 0.11.2 stored it there. The reader now gives it to the group.
+      Figure leadTo(String destination) =>
+          lead.copyWith(params: {...lead.params, 'destination': destination});
+
+      bool identical(List<Figure> old, List<Figure> incoming) =>
+          figuresCanonicallyIdentical(
+            oldFigures: old,
+            newFigures: incoming,
+            taxonomy: taxonomy,
+          );
+
+      test('matches the same group with it on the group', () {
+        final meanwhile = Figure.meanwhile(
+          figures: [cast, lead],
+          beats: 8,
+          extraParams: const {'destination': 'allImproper'},
+        );
+        final stored = Figure.meanwhile(
+          figures: [cast, leadTo('allImproper')],
+          beats: 8,
+        );
+        expect(identical([stored], [meanwhile]), isTrue);
+        expect(
+          identical(
+            [
+              Figure.sequence(figures: [cast, leadTo('allImproper')], beats: 8),
+            ],
+            [
+              sequence({'destination': 'allImproper'}),
+            ],
+          ),
+          isTrue,
+        );
+        // A sequence's steps still match the same figures in separate rows.
+        expect(
+          identical(
+            [cast, leadTo('allImproper')],
+            [
+              sequence({'destination': 'allImproper'}),
+            ],
+          ),
+          isTrue,
+        );
+        expect(
+          diffFigures(
+            oldFigures: [stored],
+            oldStructure: PhraseStructure.standard,
+            newFigures: [meanwhile],
+            newStructure: PhraseStructure.standard,
+            taxonomy: taxonomy,
+            renderer: FigureRenderer(taxonomy),
+            dialect: Dialect.larksRobins,
+          ).identical,
+          isTrue,
+        );
+      });
+
+      test('still differs from the group ending elsewhere', () {
+        expect(
+          identical(
+            [
+              Figure.sequence(figures: [cast, leadTo('allProper')], beats: 8),
+            ],
+            [
+              sequence({'destination': 'allImproper'}),
+            ],
+          ),
+          isFalse,
+        );
+      });
+
+      test('is not assumed where the reader would not have moved it', () {
+        // The last step states its own destination.
+        expect(
+          identical(
+            [
+              Figure.sequence(figures: [cast, leadTo('place')], beats: 8),
+            ],
+            [
+              Figure.sequence(
+                figures: [cast, leadTo('place')],
+                beats: 8,
+                extraParams: const {'destination': 'allImproper'},
+              ),
+            ],
+          ),
+          isFalse,
+        );
+        // The last step's move takes no destination.
+        final set = Figure(
+          move: 'ecd_set',
+          params: const {
+            'who': ['ones'],
+          },
+        );
+        expect(
+          identical(
+            [cast, set],
+            [
+              Figure.sequence(
+                figures: [cast, set],
+                beats: 8,
+                extraParams: const {'destination': 'allImproper'},
+              ),
+            ],
+          ),
+          isFalse,
+        );
+        // The destination is one step's path, not the group's.
+        expect(
+          identical(
+            [cast, leadTo('secondPlace')],
+            [
+              sequence({'destination': 'secondPlace'}),
+            ],
+          ),
+          isFalse,
+        );
+      });
+    });
+
+    test('keys a destination as a movement\'s: what reads it, spacing', () {
+      String key(Map<String, Object?> extra) =>
+          figureCanonicalKey(sequence(extra), taxonomy);
+      expect(
+        key({'destination': 'custom', ecdDestinationTextParam: 'the  middle '}),
+        key({'destination': 'custom', ecdDestinationTextParam: 'the middle'}),
+      );
+      expect(
+        key({'destination': 'square', ecdDestinationTextParam: 'the middle'}),
+        key({'destination': 'square'}),
+      );
+      expect(
+        key({'destination': 'square', ecdDestinationOfParam: 'firstCorners'}),
+        key({'destination': 'square'}),
+      );
+      // A destination that reads as no words keys as none.
+      expect(key({'destination': 'custom'}), key({}));
+      expect(key({'destination': 'placeOf'}), key({}));
+      expect(
+        key({'destination': 'custom', ecdDestinationTextParam: 'the middle'}),
+        isNot(key({'destination': 'custom', ecdDestinationTextParam: 'top'})),
+      );
+    });
+
+    test(
+      'a sequence whose destination reads as no words stands as its steps',
+      () {
+        expect(
+          figuresCanonicallyIdentical(
+            oldFigures: [
+              sequence({'destination': 'custom'}),
+            ],
+            newFigures: [cast, lead],
+            taxonomy: taxonomy,
+          ),
+          isTrue,
+        );
+      },
+    );
   });
 }
