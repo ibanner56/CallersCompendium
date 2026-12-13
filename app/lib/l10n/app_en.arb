@@ -12902,7 +12902,7 @@
   },
   "validationOtherFormFigures": "This dance is {danceForm}, but {count, plural, =1{1 figure is} other{{count} figures are}} from {figureForm}. They are kept as they are, but the figure picker offers only {pickerForm} figures.",
   "@validationOtherFormFigures": {
-    "description": "Editor warning when a dance holds figures of another dance type than its own, for example after its type was changed. {danceForm} and {figureForm} are dance type names such as 'Contra' or 'English (ECD)'. {pickerForm} is the type whose figures the picker offers: the dance's own, or Contra's for a type that has no figure list of its own.",
+    "description": "Editor warning when a square dance holds figures of another dance type than its own, for example after its type was changed (contra and English dances have their own wordings). {danceForm} and {figureForm} are dance type names such as 'Contra' or 'English (ECD)'. {pickerForm} is the type whose figures the picker offers: the dance's own, or Contra's for a type that has no figure list of its own.",
     "placeholders": {
       "count": {
         "type": "int"
@@ -12914,6 +12914,33 @@
         "type": "String"
       },
       "pickerForm": {
+        "type": "String"
+      }
+    }
+  },
+  "validationOtherFormFiguresSquareCalls": "This dance is {danceForm}, but {count, plural, =1{1 figure is a square call} other{{count} figures are square calls}}. They are kept as they are.",
+  "@validationOtherFormFiguresSquareCalls": {
+    "description": "Editor warning when a contra or English dance holds square calls, which are not taken into contra or English dances. {danceForm} is a dance type name such as 'Contra' or 'English (ECD)'.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "danceForm": {
+        "type": "String"
+      }
+    }
+  },
+  "validationOtherFormFiguresShadowed": "This dance is {danceForm}, but {count, plural, =1{1 figure is} other{{count} figures are}} from {figureForm}, and {danceForm} has a figure of its own for each. They are kept as they are.",
+  "@validationOtherFormFiguresShadowed": {
+    "description": "Editor warning when a contra or English dance holds figures of the other of those two dance types where the dance's own type has a figure of its own standing for them (one of the same name, or its equivalent). {danceForm} and {figureForm} are dance type names such as 'Contra' or 'English (ECD)'. Figures with no equivalent are not counted: the editor labels them instead.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "danceForm": {
+        "type": "String"
+      },
+      "figureForm": {
         "type": "String"
       }
     }
@@ -14258,6 +14285,18 @@
   "figureParamFacingStarBackingUp": "backing up",
   "@figureParamFacingStarBackingUp": {
     "description": "Display-only label for the facing star move's `who` parameter in figure editors and search controls."
+  },
+  "figureParamSetAndRight": "and right",
+  "@figureParamSetAndRight": {
+    "description": "Label for an English country dance set's both-sides switch in the figure editor, when the set goes to the left first: on, the set goes left and then right; off, to the left only."
+  },
+  "figureParamSetAndLeft": "and left",
+  "@figureParamSetAndLeft": {
+    "description": "Label for an English country dance set's both-sides switch in the figure editor, when the set goes to the right first: on, the set goes right and then left; off, to the right only."
+  },
+  "figureParamSetBothSides": "both sides",
+  "@figureParamSetBothSides": {
+    "description": "Label for an English country dance set's both-sides switch in the figure editor and search controls, when no side is chosen: on, the set goes to one side and then the other; off, to one side only."
   },
   "figureParamFormationText": "formation or dancers",
   "@figureParamFormationText": {

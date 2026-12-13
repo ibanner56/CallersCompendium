@@ -1415,6 +1415,7 @@ void main() {
           'who': ['partners'],
           'direction': 'right',
           'where': 'forward',
+          'bothSides': true,
         },
         null,
       ),
@@ -1423,6 +1424,7 @@ void main() {
         {
           'who': ['firstCorners'],
           'direction': 'right',
+          'bothSides': true,
         },
         null,
       ),
@@ -1431,6 +1433,7 @@ void main() {
         {
           'who': ['secondCorners'],
           'direction': 'left',
+          'bothSides': true,
         },
         null,
       ),
@@ -2035,6 +2038,54 @@ void main() {
       });
     });
 
+    group('a set to one side or to both (#2850)', () {
+      test('one side named alone is that side only', () {
+        for (final line in [
+          'set left',
+          'set to the left',
+          'set left only',
+          'set to the left only',
+        ]) {
+          reads(line, 'ecd_set', {'direction': 'left', 'bothSides': false});
+        }
+        reads('set right', 'ecd_set', {
+          'direction': 'right',
+          'bothSides': false,
+        });
+      });
+
+      test('two sides named start on the first', () {
+        for (final line in ['set left and right', 'set L & R']) {
+          reads(line, 'ecd_set', {'direction': 'left', 'bothSides': true});
+        }
+        reads('set right and left', 'ecd_set', {
+          'direction': 'right',
+          'bothSides': true,
+        });
+      });
+
+      test('a set to one side that names none reads back', () {
+        reads('set to one side', 'ecd_set', {'bothSides': false});
+        staysCustom('set to one side and right');
+      });
+
+      test('a set that names no side keeps the default, both sides', () {
+        reads('set', 'ecd_set', {});
+      });
+
+      test('`only` with no side, or after both sides, is not read', () {
+        staysCustom('set only');
+        staysCustom('set right and left only');
+      });
+
+      test('one-sided and two-sided sets of a side read differently', () {
+        expect(
+          read('set left').params,
+          isNot(read('set left and right').params),
+        );
+      });
+    });
+
     group('`and back`', () {
       test('a lead down the middle and back is two leads', () {
         readsSteps('1s lead down the middle and back', [
@@ -2219,6 +2270,77 @@ void main() {
           ('ecd_spiral', {'inOut': 'in'}),
           ('ecd_fall_back', const {}),
         ]);
+      });
+    });
+
+    group('the head and side couples (ECD taxonomy v2, #2864)', () {
+      test('heads and sides, as couples', () {
+        reads('Heads forward and back', 'ecd_forward_and_back', {
+          'who': ['headCouples'],
+          'distance': 'double',
+          'goBack': true,
+        });
+        reads('Head couples forward and back', 'ecd_forward_and_back', {
+          'who': ['headCouples'],
+          'distance': 'double',
+          'goBack': true,
+        });
+        readsSteps('Heads cross and go below', [
+          (
+            'ecd_change_places',
+            {
+              'who': ['headCouples'],
+              'hand': 'right',
+            },
+          ),
+          (
+            'ecd_cast',
+            {
+              'who': ['headCouples'],
+              'direction': 'down',
+              'places': 1,
+            },
+          ),
+        ]);
+      });
+
+      test('the head and side dancers by role, in the role words it reads', () {
+        // The scrub makes each role word `role1s` or `role2s` first.
+        reads('Head men cross', 'ecd_cross', {
+          'who': ['headRole1s'],
+        });
+        reads('Head ladies cross', 'ecd_cross', {
+          'who': ['headRole2s'],
+        });
+        reads('Head larks cast down', 'ecd_cast', {
+          'who': ['headRole1s'],
+          'direction': 'down',
+        });
+        reads('Side gents cross', 'ecd_cross', {
+          'who': ['sideRole1s'],
+        });
+        reads('Side women lead out', 'ecd_lead', {
+          'who': ['sideRole2s'],
+          'where': 'out',
+        });
+      });
+
+      test('the display reads back', () {
+        // Canonical text keeps the role token (`head role1s cross`).
+        reads('head role1s cross', 'ecd_cross', {
+          'who': ['headRole1s'],
+        });
+        reads('head couples cross', 'ecd_cross', {
+          'who': ['headCouples'],
+        });
+      });
+
+      test('a bare `sides` is not read as the side couples', () {
+        // In a longways set "the sides" may be the side lines. A bare
+        // `heads` is read wherever dancers go, in any formation.
+        staysCustom('Set to the sides');
+        staysCustom('Sides forward and back');
+        reads('Set to the heads', 'ecd_set', {'whom': 'headCouples'});
       });
     });
 

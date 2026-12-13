@@ -60,6 +60,38 @@ void main() {
     });
   });
 
+  group('an English set\'s both-sides switch (#2850)', () {
+    String label(Map<String, Object?>? params) => figureParamKeyLabel(
+      l10n,
+      ecdSetBothSidesParam,
+      moveId: 'ecd_set',
+      params: params,
+    );
+
+    test('names the side after the one the set starts on', () {
+      expect(label({'direction': 'left'}), 'and right');
+      expect(label({'direction': 'right'}), 'and left');
+    });
+
+    test('says both sides with no side chosen, or no figure given', () {
+      expect(label({'direction': ParamVocab.unspecified}), 'both sides');
+      expect(label({}), 'both sides');
+      expect(label(null), 'both sides');
+    });
+
+    test('is only the set\'s', () {
+      expect(
+        figureParamKeyLabel(
+          l10n,
+          ecdSetBothSidesParam,
+          moveId: 'ecd_turn_single',
+          params: const {'direction': 'left'},
+        ),
+        'both sides',
+      );
+    });
+  });
+
   group('figureParamChoiceLabel', () {
     test('renders role tokens in the active dialect', () {
       expect(

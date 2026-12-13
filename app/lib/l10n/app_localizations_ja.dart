@@ -9426,6 +9426,30 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
+  String validationOtherFormFiguresSquareCalls(int count, String danceForm) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count個のフィギュア',
+    );
+    return 'これは$danceFormのダンスですが、$_temp0がスクエアダンスのコールです。そのまま残ります。';
+  }
+
+  @override
+  String validationOtherFormFiguresShadowed(
+    int count,
+    String danceForm,
+    String figureForm,
+  ) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count個のフィギュア',
+    );
+    return 'これは$danceFormのダンスですが、$_temp0が$figureFormのもので、$danceFormにはそれぞれに当たる独自のフィギュアがあります。そのまま残ります。';
+  }
+
+  @override
   String validationFigureCrossesPhrase(int position, String label) {
     return 'フィギュア$positionが$labelの終わりを越えています。スクエアダンスでは、各フレーズのコールがそのフレーズをちょうど埋めるようにします。';
   }
@@ -10342,6 +10366,15 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get figureParamFacingStarBackingUp => '後退する人';
+
+  @override
+  String get figureParamSetAndRight => '続けて右';
+
+  @override
+  String get figureParamSetAndLeft => '続けて左';
+
+  @override
+  String get figureParamSetBothSides => '両側';
 
   @override
   String get figureParamFormationText => 'フォーメーションまたはダンサー';

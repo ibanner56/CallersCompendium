@@ -1483,10 +1483,11 @@
 > balance straight after a `form_a_long_wave`, even across a phrase boundary,
 > stays custom.
 
-The compiler implements 54 canonical figures. Twenty-eight have no
-deliberately deferred parameter values, 26 have an implemented core with
-explicit deferrals, and none of the figures this table has tracked since
-September remains entirely deferred (`dolphin_hey`, the last, was built as a
+The compiler implements 54 canonical figures. Seventeen have no
+figure-specific deferred parameter value, 37 have an implemented core with
+explicit deferrals (see
+[Implementation summary](#implementation-summary)), and none of the figures
+this table has tracked since September remains entirely deferred (`dolphin_hey`, the last, was built as a
 no-op 2026-12-05; taxonomy v36 to v40 added five more, of which
 `circular_hey` and `cast` are now built, and v40 also added `shift`, built
 2026-11-25; see `implementation.md` §15). The
@@ -1503,15 +1504,33 @@ parameter value.
 
 ## Implementation summary
 
-"Full parameter surface" means the accepted parameter surface contains no
-deliberate `unsupportedParam` branch. It does not mean every dance containing
-the figure compiles: another figure may fail, the final state may mismatch, or
-the implementation may have a defect.
+"Full parameter surface" means that no value the taxonomy allows for one of
+the figure's own parameters is deliberately deferred, either at parse time
+(`dance_json.dart` failing with `deferred: true`) or at run time (an
+`ErrorKind.unsupportedParam` refusal). A parse-time deferral counts even when
+no importer writes the value today, as with the `unspecified` sentinel for a
+`circle` or `star` count: what an importer writes can change, and the figure
+still refuses the value. Three kinds of refusal are not held against one
+figure, because they apply to every figure alike: a dancer-set value the
+compiler does not model at all and a role among the neighbours
+(`nextRole1s`, ...) outside `who` (both under [Dancer sets](#dancer-sets)),
+and a refusal of the set's shape rather than of a parameter (dancing from,
+progressing into or ending in the long line down the centre or a Celtic knot
+line, or re-grouping while a two-faced line stands). *(Agent's calls on
+#2916. Counting only reachable deferrals was rejected because it would make
+the row depend on importer behaviour outside this package; holding the
+cross-cutting refusals against each figure was rejected because nearly every
+figure has a dancer-set slot, so the row would say nothing about the figures
+themselves.)*
+
+"Full parameter surface" does not mean every dance containing the figure
+compiles: another figure may fail, the final state may mismatch, or the
+implementation may have a defect.
 
 | Status | Count | Figures |
 | --- | ---: | --- |
-| **Full parameter surface** | 23 | `arch_and_dive`, `balance_the_ring`, `box_circulate`, `box_the_gnat`, `butterfly_whirl`, `california_twirl`, `circle`, `courtesy_turn`, `dolphin_hey` (a no-op, user-ruled 2026-12-05), `facing_star`, `form_a_long_wave`, `form_long_waves`, `give_and_take`*, `pass_the_ocean`, `revolving_door`, `rory_o_more`, `slide_along_set`, `square_through`, `stand_still`, `star`, `star_through`, `turn_alone`, `turn_as_couples` |
-| **Implemented with explicit deferrals** | 31 | `allemande`, `balance` (a stated shape, taxonomy v41), `cast`, `chain`, `circular_hey`, `contra_corners` (a half one, taxonomy v41), `cross_trails`, `do_si_do`, `down_the_hall`, `figure_8`, `form_short_waves`, `gate`, `hey`, `long_lines`, `mad_robin`, `orbit`, `pass_through`, `petronella` (any but the plain ring one, taxonomy v41), `poussette`, `promenade`, `pull_by`, `right_left_through`, `roll_away` (a guiding dancer who stays put, taxonomy v41), `shift`, `shoulder_round`, `slice`, `star_promenade`, `swing`, `two_hand_turn`, `up_the_hall`, `zig_zag` (more than one place, taxonomy v41) |
+| **Full parameter surface** | 17 | `arch_and_dive`, `balance_the_ring`, `box_circulate`, `box_the_gnat`, `butterfly_whirl`, `california_twirl`, `dolphin_hey` (a no-op, user-ruled 2026-12-05), `facing_star`, `form_a_long_wave`, `give_and_take`*, `revolving_door`, `slide_along_set`, `square_through`, `stand_still`, `star_through`, `turn_alone`, `turn_as_couples` |
+| **Implemented with explicit deferrals** | 37 | `allemande`, `balance` (a stated shape, taxonomy v41), `cast`, `chain`, `circle` (an `unspecified` count), `circular_hey`, `contra_corners` (a half one, taxonomy v41), `courtesy_turn` (`endFacing: shadows`), `cross_trails`, `do_si_do`, `down_the_hall`, `figure_8`, `form_long_waves` (`whom: shadows`), `form_short_waves`, `gate`, `hey`, `long_lines`, `mad_robin`, `orbit`, `pass_the_ocean` (any `where` but across), `pass_through`, `petronella` (any but the plain ring one, taxonomy v41), `poussette`, `promenade`, `pull_by`, `right_left_through`, `roll_away` (a guiding dancer who stays put, taxonomy v41), `rory_o_more` (`twoPlaces: ends`), `shift`, `shoulder_round`, `slice`, `star` (an `unspecified` count), `star_promenade`, `swing`, `two_hand_turn`, `up_the_hall`, `zig_zag` (more than one place, or half of one, taxonomy v41) |
 | **Structural containers** | 3 | `meanwhile` (simultaneous figures by different dancers), `modifier` (a main figure changed by ordered modifier figures) and a nested `sequence`; none is an ordinary taxonomy move. Built 2026-11-23 |
 
 The external vocabulary (`supportedMoves`) reports 65 supported names: the 54
@@ -1553,15 +1572,15 @@ from this table because the compiler never ran against them. **Pass rate** is
 | `box_the_gnat` | Full | 165 | 18 | 71 | 0 | 15 | 65.0% |
 | `california_twirl` | Full | 255 | 12 | 72 | 0 | 0 | 75.2% |
 | `chain` | Partial | 995 | 85 | 504 | 2 | 0 | 62.7% |
-| `circle` | Full | 1,376 | 142 | 846 | 1 | 0 | 58.2% |
-| `courtesy_turn` | Full | 6 | 4 | 19 | 0 | 1 | 20.7% |
+| `circle` | Partial | 1,376 | 142 | 846 | 1 | 0 | 58.2% |
+| `courtesy_turn` | Partial | 6 | 4 | 19 | 0 | 1 | 20.7% |
 | `cross_trails` | Partial | 28 | 2 | 14 | 0 | 0 | 63.6% |
 | `do_si_do` | Partial | 629 | 56 | 415 | 0 | 53 | 57.2% |
 | `down_the_hall` | Partial | 146 | 23 | 147 | 0 | 14 | 46.2% |
 | `facing_star` | Full | 25 | 3 | 4 | 0 | 0 | 78.1% |
 | `figure_8` | Partial | 7 | 6 | 39 | 0 | 1 | 13.5% |
 | `form_a_long_wave` | Full | 51 | 10 | 76 | 1 | 1 | 37.0% |
-| `form_long_waves` | Full | 88 | 15 | 86 | 0 | 0 | 46.6% |
+| `form_long_waves` | Partial | 88 | 15 | 86 | 0 | 0 | 46.6% |
 | `form_short_waves` | Partial | 151 | 16 | 210 | 1 | 62 | 39.9% |
 | `gate` | Partial | 14 | 1 | 15 | 0 | 8 | 46.7% |
 | `give_and_take` | Full* | 118 | 13 | 51 | 2 | 0 | 64.1% |
@@ -1570,19 +1589,19 @@ from this table because the compiler never ran against them. **Pass rate** is
 | `mad_robin` | Partial | 128 | 11 | 54 | 0 | 11 | 66.3% |
 | `orbit` | Partial | 0 | 0 | 0 | 0 | 0 | - |
 | `pass_by` | Partial | 137 | 20 | 77 | 0 | 0 | 58.5% |
-| `pass_the_ocean` | Full | 44 | 8 | 46 | 0 | 11 | 44.9% |
+| `pass_the_ocean` | Partial | 44 | 8 | 46 | 0 | 11 | 44.9% |
 | `pass_through` | Partial | 468 | 52 | 297 | 1 | 0 | 57.2% |
 | `petronella` | Partial | 281 | 36 | 113 | 0 | 0 | 65.3% |
 | `poussette` | Partial | 34 | 5 | 15 | 0 | 0 | 63.0% |
 | `pull_by` | Partial | 112 | 20 | 96 | 1 | 7 | 48.9% |
 | `right_left_through` | Partial | 384 | 47 | 252 | 0 | 76 | 56.2% |
 | `roll_away` | Partial | 201 | 19 | 87 | 0 | 10 | 65.5% |
-| `rory_o_more` | Full | 4 | 0 | 70 | 0 | 55 | 5.4% |
+| `rory_o_more` | Partial | 4 | 0 | 70 | 0 | 55 | 5.4% |
 | `shoulder_round` | Partial | 154 | 37 | 121 | 0 | 29 | 49.4% |
 | `slide_along_set` | Full | 163 | 45 | 154 | 1 | 2 | 44.9% |
 | `square_through` | Full | 114 | 16 | 53 | 1 | 6 | 62.0% |
 | `stand_still` | Full | 0 | 0 | 0 | 0 | 0 | - |
-| `star` | Full | 721 | 83 | 354 | 0 | 0 | 62.3% |
+| `star` | Partial | 721 | 83 | 354 | 0 | 0 | 62.3% |
 | `star_promenade` | Partial | 17 | 2 | 12 | 0 | 1 | 54.8% |
 | `star_through` | Full | 60 | 2 | 17 | 0 | 1 | 75.9% |
 | `swing` | Partial | 2,004 | 229 | 1,239 | 3 | **584** | 57.7% |
@@ -1642,8 +1661,28 @@ from this table because the compiler never ran against them. **Pass rate** is
 
 ### Dancer sets
 
-- `shadows` is modelled (`taxonomy.md`, "Shadows"). `secondShadows` and the
-  corner sets are still refused at parse time as unmodelled vocabulary values.
+- `shadows` is modelled (`taxonomy.md`, "Shadows"). `secondShadows`, the
+  corner sets and the other dancer sets the compiler does not model (among
+  them `threes`, `fours`, `sameRoles`, `opposites`, `centers`, the numbered
+  partners and a numbered couple's role, such as `onesRole1`) are still
+  deferred at parse time as unmodelled vocabulary values, in every slot the
+  parser reads as a dancer set. A slot it does not read is not checked:
+  `star_promenade`'s core `center` is read only when it names `role1s` or
+  `role2s` and is otherwise ignored, and `form_long_waves`' `whom2` is not
+  read at all.
+- A role among the previous or next neighbours (`prevRole1s`, `nextRole2s`,
+  ...) is read as the plain role in a figure's own `who` slot
+  (`WhoSet.fromWhoKey`), except `cast`'s and `form_long_waves`' `who`, which
+  defer it (the taxonomy does not admit it in `form_long_waves`' `who`). In any
+  other dancer-set slot (`whom`, `who2`, `sides`, ...) it is deferred at
+  parse time.
+- `shadows` is deferred at parse time in `hey`'s `pass2` (across the set
+  only; a diagonal hey reads it) and `meetTarget`, `cast`'s `who` and
+  `whom`, `circular_hey`'s `who2`, `courtesy_turn`'s `endFacing` and
+  `form_long_waves`' `who` and `whom` (`optionalWhoBesidesShadows`; the
+  taxonomy admits `shadows` in `form_long_waves`' `whom` only). Most of these
+  slots do not choose the band phase, so a shadow pairing there would be
+  read in the wrong place.
 
 ### Amounts and fractions
 
@@ -1679,6 +1718,16 @@ from this table because the compiler never ran against them. **Pass rate** is
   refused except for a bare hand cast closing a line of four, which lands as
   `bendTheLine` does. `face:along` is refused.
 - `long_lines` requires `goBack:true`.
+- `circle` and `star` defer a count (`places`) stated as the `unspecified`
+  sentinel (taxonomy v39) rather than guessing the default; no importer
+  writes the sentinel today.
+- `pass_the_ocean` passes across the set only: any other stated `where`
+  (along, a diagonal, in, out, up or down) reaches `form_short_waves`'
+  across-only wave and is refused.
+- `courtesy_turn` defers `endFacing: shadows`, and `form_long_waves` defers
+  `whom: shadows` (see [Dancer sets](#dancer-sets)).
+- `rory_o_more` takes `twoPlaces` as one role only (`role1s` or `role2s`);
+  `ends`, which names no role, is deferred.
 - `swing` supports side-column landings but not `where:center`; a `role1s` or
   `role2s` swing is danced in the centre from where the pair stand
   (`fundamentals.md` §8.5.9).
@@ -1692,7 +1741,7 @@ from this table because the compiler never ran against them. **Pass rate** is
   stays put (`halfSashay: false` with `guideStaysPut`, taxonomy v41) moves
   only the rolled dancer, which is deferred.
 - `zig_zag` is built for one place; more than one place (taxonomy v41) is
-  deferred.
+  deferred, and so is half a place, a veer (#2919).
 - `petronella` is built for the whole ring, one place to the right; a
   two-person petronella, one by fewer than everyone, of more than one place or
   to the left (`twoPerson`, `who`, `places`, `direction`, taxonomy v41) is

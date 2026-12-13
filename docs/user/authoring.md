@@ -64,14 +64,26 @@ The moves offered are those of the dance's **Type**:
 - a square dance offers square calls, such as promenade, allemande left, circle,
   chain and separate
 
-A figure the dance already holds from another type stays as it is; it just
-isn't offered for a new row. Between contra and English dances, you open and
-change it as you would in a dance of its own type, with that type's choices:
-an English siding in a contra dance has the siding's choices. When the dance's
-own type has no figure like it, its row names its type, as in "siding ·
-English (ECD)" in a contra dance or "give and take · Contra" in an English
-one. A square call in a contra or English dance, or an English figure in a
-square dance, still shows as it was saved and can't be changed.
+Contra and English dances borrow each other's figures. After the dance's own
+figures, the box also offers a figure of the other type when the dance's own
+type has no figure like it, and either you have typed its name exactly or
+nothing of the dance's own type matches what you typed, your own figures
+included. Each is named with its type: typing "siding" in a contra dance
+offers "siding · English (ECD)", and typing "give and take" in an English
+dance offers "give & take · Contra". Typing "turn" in a contra dance offers
+contra's turns and no English ones, and an English circle is never offered in
+a contra dance, which has a circle of its own. Choosing one adds it with its
+own type's settings. Square calls are not offered in contra or English
+dances, and a square dance offers only square calls.
+
+A figure the dance already holds from another type stays as it is. Between
+contra and English dances, you open and change it as you would in a dance of
+its own type, with that type's choices: an English siding in a contra dance
+has the siding's choices. When the dance's own type has no figure like it,
+its row names its type, as in "siding · English (ECD)" in a contra dance or
+"give & take · Contra" in an English one. A square call in a contra or
+English dance, or an English figure in a square dance, still shows as it was
+saved and can't be changed.
 
 *The dance editor while entering figures, with recognized rows and the running
 beat total visible below the list.*
@@ -240,12 +252,19 @@ something other than a note, such as a walkthrough step. Fill it in, or remove i
 warning goes. A blank row, with nothing chosen or typed, is not listed: there is
 nothing in it to lose.
 
-If a dance holds figures of another type than its own, for example English
-figures in a dance you have just changed to contra, **Warnings** says how
-many. They are kept and shown as they are, but the figure picker offers only
-the dance's own type's figures. Imports read a square dance's lines as
-contra figures, so a square imported that way shows this warning; a **stand
-still** row, such as those a new dance starts with, isn't counted.
+If a contra or English dance holds square calls, or figures of the other
+type that its own type has a figure of its own for (an English circle in a
+contra dance, or a contra mad robin in an English one), **Warnings** names
+the type most of them are from and says how many are of that type. They are kept and shown as
+they are. A figure of the other type that its own type has nothing like,
+whose row names its type, isn't counted.
+
+If a square dance holds figures of another type, for example contra figures in
+a dance you have just changed to a square, **Warnings** says how many. They
+are kept and shown as they are, but the figure picker offers only square
+calls. Imports read a square dance's lines as contra figures, so a square
+imported that way shows this warning; a **stand still** row, such as those a
+new dance starts with, isn't counted.
 
 ### Unrecognized figure
 
@@ -863,6 +882,8 @@ reads callers' shorthand too:
   and left-hand stars, `Rsh` and `Lsh` (or `R-sh`) the right and left shoulder,
   `ptr` and `nbr` partner and neighbor, and `R-file` and `L-file` the right and
   left file.
+- `Heads` are the head couples (`Heads forward and back`), and `Head men` or
+  `Side larks` the head or side dancers by role (`Head men cross`).
 - `the` before dancers changes nothing: `3s gate the 2s`.
 - `Everyone siding with neighbor` is neighbors siding.
 - `circle 6-hands to the right once round` and `hands six halfway` say the
@@ -1111,7 +1132,10 @@ figure inside the group keeps its own destination, which says where that
 figure ends. When the app reads an English line whose last figure ends with
 everyone improper or proper or in one of those shapes, such as "1s cast down as
 2s lead up, ending improper", the whole group takes it. Contra and square
-dances don't offer a group destination.
+dances don't offer a group destination. When you ungroup a group, or remove
+sides until one is left, its destination goes to the figure that ends it (a
+modifier's first figure), if that figure has none of its own and can say
+the same thing; otherwise it is dropped with the group.
 
 ### Modifier figures
 

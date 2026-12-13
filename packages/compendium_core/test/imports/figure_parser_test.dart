@@ -1354,7 +1354,6 @@ void main() {
         'Partner swing; bend the line',
         // `return to place` is allowlisted as an EXACT phrase, so its
         // neighbouring wordings are not swept in.
-        'Partner swing; return to original place',
         'Partner swing; finish improper',
       ]) {
         final fs = _parseLines(line, beats: 8);

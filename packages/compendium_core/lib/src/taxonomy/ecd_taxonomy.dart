@@ -9,9 +9,17 @@ import 'taxonomy.dart';
 /// history") in `docs/design/figure-taxonomy.md`. Version 1 is the registry ADR-006 §7
 /// accepted; version 2 adds `spiral` (#2874), a double figure eight's
 /// `crosses` and `casts` (#2863), the destinations of #2860 (§6.4), a
-/// balance's formation (#2809), a Mad Robin's `double` (#2862), and a
-/// container's destination (#2875).
+/// balance's formation (#2809), a Mad Robin's `double` (#2862), a container's
+/// destination (#2875), the head couples and the head and side dancers by
+/// role as selectors (#2864), and a set's [ecdSetBothSidesParam] (#2850).
 const int ecdTaxonomyVersion = 2;
+
+/// `ecd_set.bothSides` (ECD taxonomy v2, #2850): whether a set goes to its
+/// `direction` and back to the other side (true, the default) or to that one
+/// side only (false). Canonical text holds the flag by this name; the display
+/// and the figure editor word it from the direction ("and right" after a set
+/// to the left, "and left" after one to the right).
+const String ecdSetBothSidesParam = 'bothSides';
 
 /// The prefix of every ECD move ID (ADR-006 §5.1). The IDs in ADR-006's
 /// tables are written without it.
@@ -55,7 +63,16 @@ const List<String> ecdSelectors = [
   'diagonal',
   'actives',
   'couples',
+  // ECD taxonomy v2 (#2864): the head couples beside the side couples, and
+  // the head and side dancers by role, which are the square's tokens
+  // (`squareSelectors`). Their words follow the dialect, as the square's do
+  // (`squareRoleSelectorWords`: "head larks").
+  'headCouples',
   'sideCouples',
+  'headRole1s',
+  'headRole2s',
+  'sideRole1s',
+  'sideRole2s',
   'centers',
   'top',
   'bottom',
@@ -253,9 +270,20 @@ final Taxonomy ecdTaxonomy = Taxonomy(
           entryDefault: 'right',
           choices: ['right', 'left', _u],
         ),
+        // Whether the set goes to both sides (ECD v2, #2850): true is the
+        // usual set, to `direction` and then back to the other side ("set
+        // left and right"); false is a set to `direction` only ("set left").
+        // A set stored before v2 has no value and means both sides, which
+        // the one-time `ecdSetBothSidesBackfillDoneKey` sweep writes out.
+        ecdSetBothSidesParam: const ParamSpec(
+          ParamKind.flag,
+          defaultValue: true,
+        ),
         'beats': _beats(4),
       },
-      renderTemplate: '{who} {move} [{direction}] [{where}] [to {whom}]',
+      renderTemplate:
+          '{who} {move} [{direction}] [{$ecdSetBothSidesParam}] [{where}] '
+          '[to {whom}]',
       searchKeywords: const ['set forward', 'setting'],
     ),
     MoveDef(

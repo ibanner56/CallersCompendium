@@ -9784,6 +9784,32 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String validationOtherFormFiguresSquareCalls(int count, String danceForm) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count figures are square calls',
+      one: '1 figure is a square call',
+    );
+    return 'This dance is $danceForm, but $_temp0. They are kept as they are.';
+  }
+
+  @override
+  String validationOtherFormFiguresShadowed(
+    int count,
+    String danceForm,
+    String figureForm,
+  ) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count figures are',
+      one: '1 figure is',
+    );
+    return 'This dance is $danceForm, but $_temp0 from $figureForm, and $danceForm has a figure of its own for each. They are kept as they are.';
+  }
+
+  @override
   String validationFigureCrossesPhrase(int position, String label) {
     return 'Figure $position runs past the end of $label. In a square dance, the calls of each phrase should fill it exactly.';
   }
@@ -10729,6 +10755,15 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get figureParamFacingStarBackingUp => 'backing up';
+
+  @override
+  String get figureParamSetAndRight => 'and right';
+
+  @override
+  String get figureParamSetAndLeft => 'and left';
+
+  @override
+  String get figureParamSetBothSides => 'both sides';
 
   @override
   String get figureParamFormationText => 'formation or dancers';

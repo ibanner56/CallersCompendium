@@ -1253,6 +1253,19 @@ bracket as the note, as every weave did before v41, and one whose second leg
 does not start where the first ended (`L;R to N2; L;R to N3`) is not read at
 all. `_weavePath` in `callersbox_figure_dialect.dart` has the grammar.
 
+`Veer left with partner` (dance 1060) reads as `zig_zag` with half a place
+(`places: 0.5`, taxonomy v41, #2919; the maintainer's ruling, 2026-12-12, "this
+is just a half zigzag"), `slide: left` and `who: partners`, keeping the line's
+own beats (2 in 33 of the corpus's 36). `veer` must be followed straight by
+`left` or `right`; a dancer set may follow `with`, or lead when it is a pair
+(`Partner veer left`; a leading role or group such as `Ladies veer left` names
+who moves and stays custom: the agent's call), not both; the display line's `to <dancers>` and ender are
+read too, so the app's own "veer left with partner to third neighbors into a
+ring" reads back in free text. A trailing `; face N3` is kept as the note, as
+after any move. Anything else stays custom: `role2s veer left past P1 (role1s
+step right)` names two groups moving differently (the maintainer, in the
+issue). `_veer` in `figure_parser.dart` has the grammar.
+
 - **Where it runs.** `parseFigureLines`' no-top-level-separator fall-through,
   i.e. after the `||` (meanwhile) and `;` (clause-split) branches decline. A
   `FigureMatch` pre-recognizer can only return ONE move, so this cannot live in
@@ -1637,8 +1650,9 @@ Who decided each reading:
 - **`Modified` (the maintainer's ruling 2).** "'Modified' on any move …
   becomes a note, as on contra corners": the word is removed, the rest read,
   and `modified` goes before the notes of that reading. A line with the word
-  twice, one where no word follows it, and one marked `(continued)` stay
-  custom (agent's calls).
+  twice and one where no word follows it stay custom (agent's calls), and
+  so does one marked `(continued)` (the maintainer, 2026-12-12: such a line
+  stays custom).
 - **A formation prefix (the maintainer's ruling 1).** On a move with no
   formation param (`In lines of three, neighbor do si do`, `As couples,
   partner seesaw`), the prefix, lower-cased, is a note on the move. The
@@ -1895,7 +1909,9 @@ read these as the import does (`parseFigureLines`), and Re-check
   neighbor` (10007, 205, 221, 312, 9972) end the neighbors side by side,
   which the trade does not, so they keep their reading on `main`, a
   sequence titled with the heading; a `Modified` line typed or Re-checked,
-  with no steps to see, stays custom. This is pending the maintainer.
+  with no steps to see, stays custom. The maintainer confirmed the five
+  headings' reading on 2026-12-12; the typed and Re-checked line is the
+  agent's call.
 
 Measured on the full-permission corpus against `main` at 67b48fe00: 79
 dances change and custom figures fall from 10,775 to 10,715. Total beats
@@ -1903,6 +1919,120 @@ change only in the two dances with a colonless hole-in-the-wall heading
 (975, 10153), which counted the heading and its steps both; their two
 shoulder rounds, now the heading's note, are the only structured figures
 lost.
+
+### Caller's Box relational trailers (survey family S8)
+
+A Caller's Box line that is one figure the importer reads and then a
+relational trailer that reads as nothing is that figure, the trailer its
+note: `Ones cast down to bottom, inverting lines. Others follow` is the
+ones' cast with the note `inverting lines; Others follow`, and `Partner
+swing (in center); twos separate` the swing with `in center; twos
+separate`. The maintainer asked for this on 2026-12-12 ("accept those lines
+with the declined trailer passed through to a note on the recognized
+figure"). It is read in `tcbFigureWithTrailerNote`
+(`imports/callersbox_figure_dialect.dart`), which `parseFigureLines` tries
+on a Caller's Box line it would otherwise leave custom; typed entry reads
+through `parseFigureLines`, and Re-check's single-line reading
+(`_attemptLine`) tries it on a line it leaves custom. They agree on every
+corpus line it reads except two, `Dolphin hey 1 (ones pass W2L to begin);
+return to starting place of A1` (TCB 18904, 18905) and `Dolphin hey 1
+(twos pass W1L to begin); return to starting place of 2A1 [with N2]` (TCB
+18905), where typed entry and Re-check already set the head's `1` aside as
+a leftover on `main`.
+
+The figure is the longest part before a top-level `; `, `. `, `, ` or ` (`
+that reads, and the trailer the rest (a trailer that is one `( … )` was
+already the figure's note before S8). The trailer is read clause by clause, split at its own
+top-level `; `, `. `, `, ` and ` (`. *Agent's calls*:
+
+- Every clause must be on an allowlist, so no figure and no dancer's trip
+  hides in a note, and any other trailing clause keeps its line as it was.
+  The trailer is either:
+  - one `return` to where the dancers began, with no dancers of its own
+    (`return to original places`, `return to starting place of A1`; not
+    to a progressed or next place, a trip), and nothing else,
+    after a star, a hey, a dolphin hey or a swing, which leave the dancers
+    in a known place. After a lead, a cast, a forward and back or a
+    promenade the return is the trip back, and a return with dancers of
+    its own, or after another clause naming dancers, is their trip; or
+  - clauses in which dancers `follow` (naming at most whom and the place
+    they end at: `Ones follow to second place`), only after a cast, a lead
+    up or down the hall or a figure eight, whose path they follow; in
+    which dancers `separate`, with no destination; or positions (`past
+    threes`, `in center`, `inverting lines`, `next empty position`, `polka
+    step`), with at least one follow or separate.
+
+  So `role1s go forward; turn alone; return`, `Ones lead down; return`,
+  `Ones lead up; return to place. role1 two follow`, `Partner swing; twos
+  separate; return to original place`, `Partner swing; twos follow to
+  second place`, `Partner swing; separate; bend the line`, `…; fall back to
+  place` and `…; finish improper` stay custom, and so do clauses that reach
+  a formation (`twos separate to ends of line of four`) and the others'
+  shift (`Ones sashay down (past twos; threes), others move up`). A clause
+  the reader takes as a figure declines the line however it is worded.
+- `Follows` is not the verb: it is the Leads/Follows dialect's role2
+  (`Partner swing. Follows`).
+- A line with `continued` stays custom: it marks the rest of a figure begun
+  in the phrase before (`Dip and dive (continued)`), and read as a figure
+  the dance would do it twice. The maintainer confirmed this on
+  2026-12-12.
+- It reads whole lines as `parseFigureLines` gets them: the steps under a
+  compound heading, and each side of a `fall back` meanwhile, but not the
+  sides of an ordinary `||` line, which keep their own readings. The
+  reading with batch D's qualifier notes off (how a `;` line read before
+  them) does not use it.
+
+Measured on the full-permission corpus against `main` at 7b23abad9: 91
+dances change and custom figures fall from 10,532 to 10,427, with no beat
+total changed and no structured figure lost. Most are family S8's; the rest are lines of other families with the same kind of
+trailer, most of them single dancers (`role2 one go down outside. role1
+one follow`).
+
+### Caller's Box broken heys (survey family S10)
+
+The Caller's Box writes a hey that a turn interrupts as a pass list ending
+in the turn: `Broken hey 1/2 (WL;PR;men allemande left 1)`. `tcbBrokenHey`
+reads it as two figures, the hey until the turning pair meet and then the
+turn, in `parseFigureLines` (import and typed entry) on a line otherwise
+left custom.
+
+- **The maintainer's reading** (2026-12-12), from TCB 17858: that line is
+  `hey {length: lessThanHalf, meetTarget: role1s, pass1: role2s, shoulder:
+  left, pass2: partners}` in 4 beats, then `allemande {who: role1s, hand:
+  left, travel: 1}` in 4. The maintainer said the pass list decides the
+  who, the shoulder and the length case by case.
+- **The agent's calls:**
+  - The passes are plain codes alternating between the centre pair (`W`,
+    `M`, alternating) and a pair at the ends (also alternating), with
+    alternating shoulders, at least two of them. `pass1`, `shoulder`, `pass2`, `where` and a
+    `with hands` note are what the hey reader makes of the first two.
+  - The turn takes the next centre pass, by that pair (its `who` is the
+    `meetTarget`), and is an allemande or a shoulder round that states its
+    own hand or shoulder, with its own distance and no note (so no `//`
+    alternative).
+  - The length is the turning pair's meeting: their first is
+    `lessThanHalf` and must be on a `1/2` or `1/4` line; their second is
+    `betweenHalfAndFull` and must be on a line with no fraction, `1` or
+    `3/4` (TCB writes both `Broken hey (…)` and `Broken hey 3/4 (…)` for six
+    passes and a turn). Rejected: the length from the pass count alone,
+    which would read a `1/2` line as a second meeting.
+  - Each pass is 2 beats and the turn takes the rest, from 4 to 8 beats.
+    Rejected: any count, which gave `(9) Broken hey 1/2 with hands
+    (NR;WL;PR;men allemande left 1)` a 3-beat allemande once around. The
+    corpus's turns take 4 or 6.
+  - Typed entry reads a broken hey only with its count (`(8) Broken hey
+    …`): without one, the turn has no beats.
+  - A leading `Broken` is optional: `Hey 1/2 (ML;NR;women allemande left
+    1/2)` is the same shape.
+  - A ricochet, a pull by, a turn by a pair at the ends, a clause after
+    the turn and a `[with …]` stay custom.
+- Re-check unrecognized figures does not read a stored broken hey: it
+  upgrades one figure to one figure.
+
+Measured on the full-permission corpus against `main` at 8b8cf9e2c: 60
+dances change and 62 custom figures become a hey and a turn (custom figures
+fall from 10,373 to 10,311), with no beat total
+changed and no structured figure lost.
 
 ### 4. Generic JSON (6.6)
 - Our own canonical archive format (figures, programs, custom fields, provenance,
@@ -4012,7 +4142,9 @@ ECD dance.
   turn`), adds no one (`everyone` is never stored beside another selector), and
   a couple's `partner` (`Ones Partner Set`) is the couple itself, so `who` is
   `["ones"]` (a couple naming `Neighbor` stays custom). `set right and left` /
-  `set L & R` is the side set to first. `go forward and back` is `forward and
+  `set L & R` is the side set to first, to both sides; `set left`, `set to the
+  left` and `set left only` are that side only (`bothSides: false`, ECD v2,
+  #2850). `go forward and back` is `forward and
   back`. `go below` after a cross is a cast down one place, and the cross
   before it is a change of places by the right, or by the side the cross
   states (`cross by left`): `1s cross and go below` is that trade, then that
@@ -4623,21 +4755,34 @@ subject, so its display text reads back.
   ring with the size as a note, which would say a ring of the whole set.)*
   The balance's `who` stays
   `everyone`, as `[Groups of four] balance ring` reads as the whole set's
-  ring balance, though the bracketed group names a subset *(agent's call,
-  not yet put to the maintainer)*.
+  ring balance, though the bracketed group names a subset (the
+  maintainer's ruling, 2026-12-13); the group is its note.
 - `Balance the star` reads as `Balance star`, and `Balance the star while
   neighbors swing` is the `balance while` meanwhile, its balance `who:
   everyone` as on a line of its own (`Balance star while …` already read so).
   The other half must still read on its own, so `Balance the star while men
   cross` stays custom.
-- A bracketed group before a balance in a shape whose `(…)` codes are kept
-  as its note (`[Ones+W2] balance ring of three (PR)`, `[Groups of four]
-  balance wave of six (PR,NL)`) now joins that note ahead of the codes
-  (`Ones+W2; PR`; after the shape on a subset's balance), where the codes
-  had replaced it (`_balanceCustomShapeAnnotation`). Only a group before the
-  word `balance` is taken, and a role-set descriptor (`[Heads (ones+fours)]`)
-  is left out, as it is on every other move's line *(agent's call, not yet
-  put to the maintainer: ruling 2 asks for the group in a note)*.
+- A `[…]` group before a balance in a shape leads its note, in source
+  order, ahead of any `(…)` codes kept there (`[Ones+W2] balance ring of
+  three (PR)` is `Ones+W2; PR`), and after the shape on a subset's balance,
+  whose shape must head the note (`[Ones+W2] Partner balance diamond`
+  is `diamond; Ones+W2`). A role-set descriptor (`[Heads (ones+fours)]`) is
+  kept as the source writes it, though on every other move's line it is left
+  out (the maintainer's ruling, 2026-12-13). `_tcbBalanceShapeGroups` reads
+  the rest of the line without the groups, through every other TCB entry,
+  and claims the line only when that reading is a balance in a shape (a
+  `formation`, `balance_the_ring`, or a subset's shape note), so `[Ones+W2]
+  balance star (RH)`, which the hand reader used to claim without its group,
+  keeps it too, and `[Heads (ones+fours)] balance`, in no shape, reads as
+  before. Only a group before the word `balance` is taken. Three lines read
+  as before *(agent's call: no ruling covers them, and each would otherwise
+  lose a reading main gave)*: a group naming a dancer that fills a `who` the
+  rest of the line leaves open (`[Ones] balance ring`, `who: ones`); an
+  either-or line, whose first alternative must carry no note (`[Heads
+  (ones+fours)] balance ring // Balance star`); and a bare number (`[8]`),
+  dropped. A balance's note goes with it when a fold takes it in, as any
+  note does, so `[Heads (ones+fours)] balance ring` before a petronella
+  leaves the descriptor on the petronella.
 - A bracketed group before a ring balance (`[Groups of four] balance ring`)
   and `In long lines, balance` were already read (as `balance_the_ring` with
   the group as its note, and as a balance of everyone in long lines); the

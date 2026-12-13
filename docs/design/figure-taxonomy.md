@@ -145,7 +145,7 @@ copy as a twin of the original.
 | handedness / shoulder | right, left | a param's `choices` may add values, such as `unspecified`, `mirror` (v41: `allemande.hand`, `pull_by.hand`, and the `shoulder` of `do_si_do`, `pass_through` and `shoulder_round`) or `cloverleaf` (ECD `turn_single.shoulder`) |
 | spinDirection | clockwise, counterclockwise | a param's `choices` may add values, such as `unspecified`, or `mirror` (v41: `mad_robin.direction`) |
 | rotation | 0.25 … 2.5 in quarter steps | replaces ContraDB degrees (90–900) |
-| places | 1 … 10 int | ring/star travel; replaces ContraDB degrees; renders "N places". `circle.places` and `star.places` may also be `unspecified`, which renders nothing (v39). A spec may set a lower maximum (`ParamSpec.maxPlaces`): `zig_zag.places` is 1 … 5 and renders as extra zig and zag words, not "N places" (v41) |
+| places | 1 … 10 int | ring/star travel; replaces ContraDB degrees; renders "N places". `circle.places` and `star.places` may also be `unspecified`, which renders nothing (v39). A spec may set a lower maximum (`ParamSpec.maxPlaces`): `zig_zag.places` is 1 … 5 and renders as extra zig and zag words, not "N places" (v41). A spec may also take half a place (`ParamSpec.halfPlace`), the number 0.5: only `zig_zag.places`, a veer (v41, #2919) |
 | number | 0 … 99 int | a plain count; renders the digits alone, no unit word. Figures of your own, and `starburst.travel` (v39), the one built-in slot of this kind |
 | fraction | 1/4, 1/2, 3/4, full, other | figure 8, poussette; `other` states its amount in the move's `amount` param (v39) |
 | beats | 0–64 int | 0 allowed for formation labels |
@@ -2377,8 +2377,9 @@ If the amended change needs that pass to re-run, it needs a marker of its own.
     clauses do not parse (207 lines, mostly `lead through …; separate; cast
     …`, which keeps the maintainer's "lead through; separate; cast back to
     place" group custom), "others follow"/"inverting lines" riders (95; a
-    cast whose only rider is a trailing `, inverting lines` now reads, with
-    the rider as its note, but `Others follow` still keeps a line custom),
+    cast whose only rider is a trailing `, inverting lines` reads, with the
+    rider as its note, and since S8 (2026-12-12) so does one followed by
+    `. Others follow`, the whole trailer its note),
     casts by dancers no move reads (`Ends`, `Inside ends`, two named
     dancers at once, which keeps "Ends cast back to P2" custom; 23), inside a
     double figure eight
@@ -2729,9 +2730,9 @@ If the amended change needs that pass to re-run, it needs a marker of its own.
       left-hand chain. That reaches imported dances too: a Caller's
       Box dance with an `N2 Men …` or `N0 Women …` line, imported on a v40
       device, can hold one.
-- v41 (`zig_zag.places` and `zig_zag.destination`, issue #2705; also
-  `star_promenade.center` and `centerHand`, #2789, mirror figures, issue
-  #2829, and `roll_away`, issue #2736, below): a weave
+- v41 (`zig_zag.places` and `zig_zag.destination`, issue #2705, and half a
+  place, #2919; also `star_promenade.center` and `centerHand`, #2789, mirror
+  figures, issue #2829, and `roll_away`, issue #2736, below): a weave
   that travels more than one place, and who the dancers end up facing. The
   maintainer's examples are two Caller's Box dances, Ahead of the Curve
   (#11624, `Weave the line with neighbor (L;R to S1; R;L to S2)`) and
@@ -2797,6 +2798,41 @@ If the amended change needs that pass to re-run, it needs a marker of its own.
     ("zig left zag right with partner into a ring" for a two-place weave to
     third neighbours), and `validateFigure` reports `unknown_param` for each.
     Whether its figure editor keeps the unknown params on save was not run.
+  - **Half a place: a veer** (#2919, the same v41). The Caller's Box writes
+    `Veer left with partner`, one slide of a zig zag and no zag; 36 figures
+    in 33 dances of the custom-figure survey's corpus imported as custom text
+    before. The maintainer's decisions (2026-12-12, recorded on the issue):
+    - **Storage:** `zig_zag.places` also takes the number `0.5`
+      (`halfPlaceValue`), set on the spec by `ParamSpec.halfPlace`; no other
+      places param takes it. Rejected: the string `"1/2"`, a second string in
+      a kind whose only string is the `unspecified` sentinel, and a param kind
+      of its own. `placesValues(spec)` lists a spec's counts, the half first.
+      No new taxonomy version: v41 was unreleased.
+    - **Beats:** a half defaults to 2 (33 of the 36 corpus veers are 2 beats),
+      through a `ParamBeatsRule` on `places` (a const map cannot key on a
+      double); every whole count keeps 6. `goodBeats` stays `[6]` (the
+      agent's call): a count the rule derives is never atypical, so a 2-beat
+      veer does not warn while a 2-beat whole zig zag still does. Picking ½ in the editor re-derives untouched beats, as any driver does.
+    - **Display:** "veer left with partner", then `to <destination>` and the
+      ender as on a whole zig zag; the gerund form is "veering left". A
+      dialect's zig zag wording does not apply to a veer, which shows the
+      default line: every zig zag wording says "zig … zag …" (the agent's
+      call, as for the roll away below; rejected: a wording branch of its
+      own, which every dialect would have to write first). Canonical text is
+      unchanged, so a veer is not found by typing "veer".
+    - **A half is its own value:** `validate`, the param opposites, and the
+      snippet signature, which adds `places=0.5` to a veer's key only (every
+      stored key is unchanged; a zig zag of 2 to 5 places still shares the
+      one-place key, as since #2705). The ContraDB Advanced translation names
+      it in `ignored`, as any count but 1. Advanced search offers no places
+      control, so there is nothing more to search by (decision 3).
+    - **Entry:** the figure editor shows `zig_zag.places` as a dropdown of ½
+      and 1 to 5 instead of a whole-number field. A compound's places argument
+      bound only to zig zag places offers the same dropdown
+      (`CompoundArgumentEditor` sets `halfPlace` when every bound slot takes
+      the half); one also bound to another places param stays whole counts.
+    - **Read-back and import:** `_veer` in `figure_parser.dart`, see
+      `imports.md`. The rubric defers a veer, as it defers a longer weave.
   - **`star_promenade.center` and `centerHand`** (#2789, the same v41):
     `star_promenade` gains `center` (dancerSet) and `centerHand`
     (handedness), both defaulting to `unspecified`, for who is in the center and
@@ -3738,6 +3774,114 @@ bumps](#dance-links-and-taxonomy-bumps)).
     devices** keep a synced one in the container's params without showing or
     indexing it, as they keep a title; once updated, that dance's search text
     lacks it until something rebuilds the index, as for `ecd_spiral`.
+
+- v2, also (`ecd_set.bothSides`, issue #2850, ADR-006 §7.1): whether a set
+    goes to its `direction` and back to the other side (`true`, the usual
+    set) or to that side only (`false`). Before it, "set left" and "set left
+    and right" were both stored as `direction: left`.
+    - **Who decided.** That a set to one side gets its own value: the
+      maintainer, 10 December 2026. Its shape, on 13 December 2026 in the
+      request for this change: a flag (like the issue's option B, but named
+      for the usual set, so it is true by default), held by its own
+      name in canonical text, labelled in the figure editor from the
+      direction ("and right" while the set goes left, "and left" while it
+      goes right), true by default, and a one-time migration that writes the
+      default into every stored set that has no value. The name `bothSides`,
+      the display words below, the figure editor's "both sides" label while
+      no side is chosen, the forced wording, leaving the flag out of a
+      user's copy, and the parser's readings are the implementer's calls.
+    - **Param.** `bothSides` (`ecdSetBothSidesParam`, `ParamKind.flag`,
+      default `true`). `entryParams` seeds it, as for any flag, so a set
+      entered in the figure editor states it. The line reader writes it only
+      when the line names a side (below), so a typed or imported "set" with
+      no side still stores none, and means both sides by the default.
+    - **Canonical text** holds the flag by its name when true: "partners set
+      left bothSides"; a set to one side is "partners set left". Every stored
+      set's canonical text therefore changes, which the migration's rebuild
+      covers.
+    - **Display.** "set left and right" for a set that starts left; "set"
+      for one that starts right, or names no side, as before; "set left" and
+      "set right" for a set to that side only; "set to one side" for a set
+      to one side that names none (`ecdSlotWords`). A dialect wording that
+      forces the flag (`{!bothSides}`) reads "and left" after a set to the
+      right, "and right" after one to the left, "to both sides" with no
+      side, "to one side" for a set to one side naming none, and nothing for
+      a set to a named side only (`ecdSetBothSidesForcedWords`).
+    - **Figure editor.** The switch is labelled "and right" while the
+      direction is left, "and left" while it is right, and "both sides"
+      otherwise (`figureParamKeyLabel` with the figure's params).
+    - **Line reader.** "set left and right" and "set L & R" are a set
+      starting left, to both sides; "set left", "set to the left" and "set
+      left only" are to the left only; "set to one side" is one side, not
+      named; "set" with no side keeps the default.
+      "set only", with no side, and "set right and left only" are not read.
+    - **Keys.** `figureSnippetSignature` keys the flag only when it is
+      false, so a set to both sides, as every set stored before v2 is, keeps
+      its key and the signature version stays 2. `figureCanonicalKey` reads
+      effective params, so it carries `bothSides=true` for a set that stores
+      no flag as for one that stores `true`. **Re-importing** a file read
+      before v2 is the one place the new reading shows: a stored "set left",
+      backfilled to both sides, and the same line now read as one side have
+      different keys, so the figure comparison (`diffFigures`,
+      `figuresCanonicallyIdentical`) reports that set as changed.
+    - **A user's copy** of the set (Glossary ▸ copy) leaves the flag out
+      (`userFigureSeedFromMove`): a figure of the user's cannot word a flag
+      from its direction, and a fixed label would misread one of the sides.
+      The copy reads "set" and "set left" as it did before v2.
+    - **Migration.** A one-time pass (`_backfillEcdSetBothSidesIfNeeded`,
+      marker `ecdSetBothSidesBackfillDoneKey`, in `oneTimeRepairMarkers`)
+      writes `bothSides: true` into every stored `ecd_set` that has no value,
+      inside containers too, and rebuilds the derived rows when it rewrote
+      any, so the stored bytes and each row's `params_json` state what the
+      set means. A set that states the flag is left alone. On an upgrade
+      from ECD v1 this is a second full rebuild after the ECD taxonomy's own;
+      canonical text is already right after the first, since it renders the
+      default. The pass runs once: a set stored without the flag later (a
+      typed or imported "set", a peer on v1) is not rewritten, and every
+      reader takes the missing flag as `true`. A restored backup is
+      converted as it is restored (`ArchiveRestorer`). Search already read a
+      missing flag as its default (`unsetFlagReading`).
+    - **Older devices (ECD v1)** do not declare the flag. Sync keeps it on a
+      set as it does any extra param, but where a v1 build validates (an
+      import, a shared dance, a figure of the user's own) `validateFigure`
+      rejects a set that holds it as `unknown_param`. That is every set the
+      migration rewrote or the figure editor saved, and every set the line
+      reader read with a side. No v1 build was run to see how each of those
+      paths shows the refusal.
+- v2, also (the head couples, #2864, ADR-006 §6.2, §9.7): `ecdSelectors`
+    gains `headCouples`, beside `sideCouples`, and the head and side dancers
+    by role, `headRole1s`, `headRole2s`, `sideRole1s` and `sideRole2s`. The
+    maintainer chose that shape on 2026-12-13, rejecting the square's
+    `heads`/`sides` (ECD already has `sideCouples`) and `headCouples` alone.
+    The rest is the author's call:
+    - **The square's tokens, not new ones.** The four role tokens are
+      `squareSelectors`' own, so their words come from
+      `squareRoleSelectorWords`, which the renderer reads for any form:
+      "head larks cross" with larks and robins, `head role1s cross` in
+      canonical text. No dialect code changes.
+    - **Picker order.** `headCouples` straight before `sideCouples`, the
+      four role tokens straight after it. Rejected: the end of the list,
+      which would part the heads from the sides.
+    - **No opposite.** `headCouples` and `sideCouples` are not a pair in
+      `ParamOpposites`, as the square's `heads` and `sides` are not, and
+      the English pairs stay the four the maintainer chose. Rejected:
+      pairing them, which would change what a custom figure's "other who"
+      offers without a ruling.
+    - **Reading.** The ECD line reader reads `heads`, `head couples`, and
+      `head`/`side` before `role1s` or `role2s`, which is what the scrub
+      makes of "men", "ladies", "larks" and "robins" ("head men cross").
+      Plural only, as `side couples` is: "head man" stays text. A bare
+      `sides` stays text, because in a longways set "the sides" may be the
+      side lines. A bare `heads` is read in any formation, longways
+      included; the maintainer kept that on 2026-12-13, rather than limit
+      it to square and four-couple sets. "Leads" and "follows" are read nowhere in English yet.
+      A contra forward and back in `headCouples` formation now converts to
+      English, as one in `sideCouples` did.
+    - **Older devices.** A v1 build shows these figures in the same words
+      and writes the same canonical text (checked on v0.11.2-beta), so they
+      need no re-index; its validation rejects the value as
+      `invalid_param_value`, as for any value a build does not know. No
+      stored figure changes.
 
 ### Square taxonomy versions
 

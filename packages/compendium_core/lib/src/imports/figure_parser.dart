@@ -1480,6 +1480,9 @@ final List<_Recognizer> _recognizers = [
   // no other recognizer consumes.
   _archAndDive,
   _weaveTheLine,
+  // Anchors on `veer` followed straight by its side, which no other
+  // recognizer consumes.
+  _veer,
   _squareThrough,
   _pullBy,
   // Appended at the lowest precedence. End placement is safe because these
@@ -3554,6 +3557,58 @@ _Match? _weaveTheLine(List<String> w) {
   if (w.isNotEmpty) return null;
   return _Match('zig_zag', {'who': ?who});
 }
+
+/// A veer (#2919): one slide of a zig zag and no zag, `zig_zag` with half a
+/// place ([halfPlaceValue]). The Caller's Box writes `Veer left with partner`
+/// (dance 1060) and `Veer right with neighbor`; the app's own display line
+/// adds a stated `to <dancers>` and an ender, as a whole zig zag's does, so
+/// it reads back too. `veer` must be followed straight by its side, and a
+/// dancer set may follow `with`, or lead when it is a pair (`Partner veer left`), not both. Any
+/// other word declines to custom: `role2s veer left past P1 (role1s step
+/// right)` names two groups moving differently and stays text (maintainer,
+/// in the issue).
+_Match? _veer(List<String> w) {
+  final lead = _takeLeadingDancer(w);
+  // A leading pair is who the veer is danced with (`Partner veer left`); a
+  // leading role or group (`Ladies veer left`) names who moves, which `who`
+  // does not say, so it stays custom (the agent's call).
+  if (lead != null && !_veerLeadPairs.contains(lead)) return null;
+  if (w.length < 2 || w[0] != 'veer') return null;
+  final slide = w[1];
+  if (slide != 'left' && slide != 'right') return null;
+  w.removeRange(0, 2);
+  var who = lead;
+  if (w.isNotEmpty && w[0] == 'with') {
+    if (lead != null) return null;
+    w.removeAt(0);
+    who = _takeLeadingDancer(w);
+    if (who == null) return null;
+  }
+  String? destination;
+  if (w.isNotEmpty && w[0] == 'to') {
+    w.removeAt(0);
+    destination = _takeLeadingDancer(w);
+    if (destination == null) return null;
+  }
+  String? ender;
+  if (_consumePhrase(w, ['into', 'a', 'ring'])) {
+    ender = 'ring';
+  } else if (_consumePhrase(w, ['trailing', 'two', 'catching', 'hands'])) {
+    ender = 'allemande';
+  }
+  _dropFiller(w);
+  if (w.isNotEmpty) return null;
+  return _Match('zig_zag', {
+    'who': ?who,
+    'slide': slide,
+    'places': halfPlaceValue,
+    'destination': ?destination,
+    'ender': ?ender,
+  });
+}
+
+/// The pairs a leading dancer set may name on a veer ([_veer]).
+const Set<String> _veerLeadPairs = {'partners', 'neighbors', 'shadows'};
 
 /// Tier A: TCB writes "Partner star promenade 1/2" (dance id 30 "Mad Gypsy").
 /// The optional dancer set maps to `who` — the dancer you PICK UP on the side

@@ -628,6 +628,10 @@ final Map<String, DataClassification> settingsClassifications = {
   // *this* database's rows, which a restore onto another install would make
   // false; its value is `"done"`.
   '__star_promenade_center_note_migration_done__': _installState,
+  // ECD taxonomy v2 (#2850): says the set `bothSides` backfill ran over
+  // *this* database's rows, which a restore onto another install would make
+  // false; its value is `"done"`.
+  '__ecd_set_both_sides_backfill_done__': _installState,
   '__roll_away_pre_v41_half_sashay_repair_done__': _installState,
   '__callersbox_roll_away_stay_put_repair_done__': _installState,
   '__normalisation_derived_index_repair_done__': _installState,

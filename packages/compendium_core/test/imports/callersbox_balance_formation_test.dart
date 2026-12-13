@@ -320,12 +320,89 @@ void main() {
       expect(f.note, 'PR');
     });
 
-    test('but not a role-set descriptor, left out as on other moves', () async {
+    test('and a role-set descriptor, as the source writes it', () async {
       final f = await _one(
         '(4) [Heads (ones+fours)] balance ring of three (PR)',
       );
       expect(f.params['formationText'], 'ring of three');
-      expect(f.note, 'PR');
+      expect(f.note, 'Heads (ones+fours); PR');
+    });
+  });
+
+  // The maintainer's rulings, 2026-12-13: a role-set descriptor before a
+  // balance in a shape goes in its note, and the balance keeps the `who` the
+  // rest of the line gives it.
+  group('a bracketed group before a balance in a shape', () {
+    for (final (line, move, note) in const [
+      (
+        '(4) [Heads (ones+fours)] balance ring of three',
+        'balance',
+        'Heads (ones+fours)',
+      ),
+      (
+        '(4) [Heads (ones+fours)] balance ring',
+        'balance_the_ring',
+        'Heads (ones+fours)',
+      ),
+      (
+        '(4) [Heads (ones+fours)] balance diamond',
+        'balance',
+        'Heads (ones+fours)',
+      ),
+      ('(4) [Ones+W2] balance star (RH)', 'balance', 'Ones+W2'),
+      (
+        '(4) [Heads (ones+fours)] [Ones+W2] balance ring of three',
+        'balance',
+        'Heads (ones+fours); Ones+W2',
+      ),
+      (
+        '(4) [Heads (ones+fours)] balance diamond (facing in)',
+        'balance',
+        'Heads (ones+fours); facing in',
+      ),
+    ]) {
+      test(line, () async {
+        final f = await _one(line);
+        expect(f.move, move);
+        expect(f.note, note);
+        if (move == 'balance') expect(f.params['who'], 'everyone');
+      });
+    }
+
+    test("comes after a subset's shape, which stays out of folds", () async {
+      final figures = await _figuresFor([
+        '(4) [Heads (ones+fours)] Partner balance diamond',
+        '(12) Partner swing',
+      ]);
+      expect(figures.map((f) => f.move), ['balance', 'swing']);
+      expect(figures.first.note, 'diamond; Heads (ones+fours)');
+    });
+
+    test('but not on an either-or line, read as before', () async {
+      final f = await _one(
+        '(4) [Heads (ones+fours)] balance ring // Balance star',
+      );
+      expect(f.move, 'balance_the_ring');
+      expect(f.note, 'or Balance star');
+    });
+
+    test('but not a dancer that fills the who the line leaves open', () async {
+      final f = await _one('(4) [Ones] balance ring');
+      expect(f.move, 'balance_the_ring');
+      expect(f.params['who'], 'ones');
+    });
+
+    test('but not a bare number, dropped as before', () async {
+      final f = await _one('(4) [8] balance ring');
+      expect(f.move, 'balance_the_ring');
+      expect(f.note, isNull);
+    });
+
+    test('but not before a balance in no shape, read as before', () async {
+      final f = await _one('(4) [Heads (ones+fours)] balance');
+      expect(f.move, 'balance');
+      expect(f.params['who'], 'neighbors');
+      expect(f.note, isNull);
     });
   });
 
