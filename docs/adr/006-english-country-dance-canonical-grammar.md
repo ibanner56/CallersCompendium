@@ -122,7 +122,9 @@ bump was this ADR's call (§9.7). The changes still open are:
   ([#2964](https://github.com/ibanner56/CallersCompendium/issues/2964),
   [#2965](https://github.com/ibanner56/CallersCompendium/issues/2965),
   [#2966](https://github.com/ibanner56/CallersCompendium/issues/2966)),
-  opened on 13 December 2026 and since implemented.
+  opened on 13 December 2026 and since implemented;
+- forward and back on a right or left diagonal
+  ([#2968](https://github.com/ibanner56/CallersCompendium/issues/2968)), opened on 13 December 2026.
 
 The hey for five and a destination on the containers
 ([#2875](https://github.com/ibanner56/CallersCompendium/issues/2875), since
@@ -130,9 +132,8 @@ implemented; see below) were asked for on the maintainer's decision sheet for
 the assessment, on 11 December 2026, as their issues record. §9.7's table lists
 the containers' destination since it was implemented; it does not list the
 hey for five yet. *Added 13 December 2026:* the figures ruled on that day
-join v2 too, as the maintainer confirmed ([#2964](https://github.com/ibanner56/CallersCompendium/issues/2964), [#2965](https://github.com/ibanner56/CallersCompendium/issues/2965),
-[#2966](https://github.com/ibanner56/CallersCompendium/issues/2966), [#2968](https://github.com/ibanner56/CallersCompendium/issues/2968)); see "What changed when the named figures were ruled
-on".
+join v2 too, as the maintainer confirmed; see "What changed when the named
+figures were ruled on".
 
 ### What changed when the containers took a destination (13 December 2026)
 
