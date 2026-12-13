@@ -579,4 +579,40 @@ void main() {
       expect(figures.first.params['pass2'], 'trailBuddies');
     });
   });
+
+  // The hall walk's facing line (#2911) came from `main` after this change
+  // was written; its code reads through `tcbPassPerson` like every other.
+  // Not corpus wording.
+  group('a hall walk faces these relationships', () {
+    const up = '(6) In a line of four, go up the hall (W2-M1-W1-M2)';
+    Future<List<Figure>> hall(String? base, String facing) async => figuresOf(
+      await _importDance(formationBase: base, figures: [up, facing]),
+    );
+
+    test('O and ON fold as the face ender', () async {
+      for (final line in ['(2) Face O', '(2) Face ON']) {
+        final figures = await hall('Four facing four', line);
+        expect(figures, hasLength(1), reason: line);
+        expect(figures.single.params['faceWhom'], 'oppositeNeighbors');
+      }
+    });
+
+    test('TB folds by the dance\'s formation', () async {
+      for (final (base, whom) in const [
+        ('Four facing four', 'trailBuddies'),
+        ('Three facing three', 'trailBuddies'),
+        ('Duple Minor - Improper', 'shadows'),
+      ]) {
+        final figures = await hall(base, '(2) Face TB');
+        expect(figures, hasLength(1), reason: base);
+        expect(figures.single.params['faceWhom'], whom, reason: base);
+      }
+      // No formation stated: TB names no one, so the ender keeps the line's
+      // words as its note, as for any facing that names no dancer (#2911).
+      final unstated = await hall(null, '(2) Face TB');
+      expect(unstated, hasLength(1));
+      expect(unstated.single.params.containsKey('faceWhom'), isFalse);
+      expect(unstated.single.note, isNotNull);
+    });
+  });
 }

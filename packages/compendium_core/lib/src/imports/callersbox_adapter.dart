@@ -2013,7 +2013,9 @@ class CallersBoxAdapter implements SourceAdapter {
   /// The dancer [words] names, when it is a value [move]'s `faceWhom` holds.
   static String? _hallFaceDancer(String? move, String words) {
     final numbered = _neighborNumberRe.firstMatch(words)?[1] ?? words;
-    final value = tcbPassPeople[numbered] ?? resolveDancerSetPhrase(numbered);
+    // Through [tcbPassPerson], so `TB` names whom the dance's formation says
+    // (#2907): this runs inside the formation zone [_parseFigures] sets.
+    final value = tcbPassPerson(numbered) ?? resolveDancerSetPhrase(numbered);
     if (value == null || value == ParamVocab.unspecified || move == null) {
       return null;
     }

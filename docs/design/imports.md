@@ -2056,6 +2056,10 @@ The maintainer's rulings (2026-12-13, on the issue):
   `Face neighbor` → `neighbors`, `Face partner` → `partners`, `Face woman
   two` → `twosRole2`, `Face same-role neighbor` → `sameRoles`, and `Face
   neighbor N2` → `nextNeighbors`, read as `Face N2` is *(agent's call)*.
+  A code reads as everywhere else in the dialect (`tcbPassPerson`): `Face O`
+  and `Face ON` → `oppositeNeighbors`, and `Face TB` by the dance's
+  formation, `trailBuddies` in a four- or three-face-four dance and
+  `shadows` in any other stated one (#2907).
 - **A facing that names no dancer folds too**, with `faceWhom` unstated and
   its words the note: `Face center of line of four`, `Face across`, `Face
   center`, `Individually, face across` (the last keeps its words as the
