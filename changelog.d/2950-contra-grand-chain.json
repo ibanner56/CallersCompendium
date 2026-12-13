@@ -1,0 +1,14 @@
+{
+  "id": "2950-contra-grand-chain",
+  "user_visible": true,
+  "app": {
+    "added": [
+      "Contra dances have a grand chain figure: more than two couples in a ring, where one role stars in the middle and is courtesy turned by someone new, two places round by default. Dances you import from The Caller's Box now read lines such as \"Robins grand chain to Partner\" as this figure instead of leaving them as text, and \"Re-check unrecognized figures\" recognizes the shorter ones, such as that one, in dances you imported earlier. A line that goes on with other words, such as \"Robins grand chain, form ring of 8\", is still kept as text. If you made a figure of your own called \"grand chain\", its page now offers to rename it or to switch your dances to the app's figure."
+    ]
+  },
+  "core": {
+    "added": [
+      "Taxonomy v41: the contra `grand_chain` move (`who` role1s or role2s, `places` 1–3, default 2), read from `<role> grand chain` and `grand <role> chain` lines. It is a namesake of ECD's `ecd_grand_chain`, so each shadows the other as a borrowed figure."
+    ]
+  }
+}

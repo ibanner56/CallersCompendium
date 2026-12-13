@@ -6,6 +6,7 @@ import '../taxonomy/mirror_figures.dart';
 import '../taxonomy/dance_vocabulary.dart' show seriesDancerWords;
 import '../taxonomy/gate_facing.dart' show gateFacings;
 import '../taxonomy/move_def.dart';
+import '../taxonomy/param_opposites.dart';
 import '../taxonomy/param_types.dart';
 import '../taxonomy/taxonomy.dart';
 import '../validation/validation.dart';
@@ -504,6 +505,29 @@ List<Figure> parseFigureLines(
     );
     if (broken != null) return broken;
   }
+  // S7 batch F: a heading the taxonomy knows, glossed after a colon
+  // ([tcbGlossedHeading]). Its `;` is the gloss's, which no reading splits
+  // into figures.
+  if (identical(frontEnd, tcbFigureFrontEnd) &&
+      lines.length == 1 &&
+      lines.single.isCustom) {
+    final glossed = tcbGlossedHeading(
+      rawText,
+      beats: beats,
+      progression: progression,
+      taxonomy: taxonomy,
+      scrub: scrub,
+    );
+    if (glossed != null) return [glossed];
+    final heys = tcbTwoHeysForThree(
+      rawText,
+      beats: beats,
+      progression: progression,
+      taxonomy: taxonomy,
+      scrub: scrub,
+    );
+    if (heys != null) return [heys];
+  }
   // S8 (the maintainer's request, 2026-12-12): a line that stays custom but
   // is one figure and a relational trailer is that figure, the trailer its
   // note ([tcbFigureWithTrailerNote]). Not with the batch D qualifier
@@ -656,6 +680,264 @@ List<Figure>? tcbBrokenHey(
 }
 
 const int _maxBrokenHeyLine = 200;
+
+/// The Caller's Box's heading glossed after a colon, where the heading is a
+/// figure the contra taxonomy has and the gloss only describes it (survey
+/// family S7; the maintainer approved both readings, 2026-12-12), or null:
+///
+/// * `Trade the wave: Trade places with partner in arc (PR); form new wave
+///   (NL,MR), all facing other direction` is `trade_the_wave`. The dancers
+///   who trade are the opposite of the new wave's `sides`, as the move's
+///   display has it, so the wave's codes give `sides`, `center` and
+///   `centerHand` and must agree with who trades. `without hands` becomes the
+///   note. *Agent's calls*: the arc's code must be the traders' by the right
+///   (the move has no left trade), so `Trade places with neighbor in arc
+///   (PR)` stays custom; the two hands of the new wave must differ; a gloss
+///   with no codes is read only when partners trade, giving `sides` neighbors
+///   and the move's default centre, role1s by the right, which is The
+///   Caller's Box glossary's sample for that trade (a neighbor trade with no
+///   codes stays custom: the coded neighbor trades disagree on the centre,
+///   19277 role2s by the left, 18443 and 18691 role1s by the right); a
+///   stated balance is not read (none of the glosses states one).
+/// * `Partner modified box the gnat: Trade places with joined right hands
+///   (…)` is the box the gnat its heading reads as, with `modified: ` and
+///   the gloss as its note. *Agent's calls*: the gloss must hold no `,` or
+///   `;` outside parentheses and no `//`, `||` or `while`, so no second
+///   figure or alternative hides in the note, and the heading's note must be
+///   `modified` alone, so no other note is lost.
+Figure? tcbGlossedHeading(
+  String rawText, {
+  required int beats,
+  bool progression = false,
+  Taxonomy? taxonomy,
+  String Function(String)? scrub,
+}) {
+  // Bounded before the scrub too, as [tcbFigureWithTrailerNote] is.
+  if (rawText.length > _maxGlossedHeadingLine * 2) return null;
+  final text = (scrub ?? scrubFigureText)(rawText).trim();
+  if (text.isEmpty || text.length > _maxGlossedHeadingLine) return null;
+  final tx = taxonomy ?? contraTaxonomy;
+  final trade = _tradeTheWaveGlossRe.firstMatch(text);
+  if (trade != null) {
+    final traders = trade[1]!.toLowerCase() == 'partner'
+        ? 'partners'
+        : 'neighbors';
+    if (trade[2]!.toLowerCase() != traders[0]) return null;
+    final String? sides;
+    String? center;
+    String? centerHand;
+    if (trade[4] != null) {
+      sides = tcbPassPeople[trade[4]!.toLowerCase()];
+      center = trade[6]!.toLowerCase() == 'm' ? 'role1s' : 'role2s';
+      centerHand = trade[7]!.toLowerCase() == 'r' ? 'right' : 'left';
+      final sideHand = trade[5]!.toLowerCase() == 'r' ? 'right' : 'left';
+      if (sideHand == centerHand) return null;
+      // A code with no token gives null, whose opposite is null.
+      if (ParamOpposites.of(ParamKind.dancerSet, sides) != traders) {
+        return null;
+      }
+    } else {
+      // With no codes, only partners trading (whose new wave is the
+      // glossary's sample, neighbors on the sides) is read.
+      if (traders != 'partners') return null;
+      sides = 'neighbors';
+    }
+    final figure = Figure(
+      move: 'trade_the_wave',
+      params: {
+        'sides': sides,
+        'center': ?center,
+        'centerHand': ?centerHand,
+        if (beats > 0) 'beats': beats,
+      },
+      note: trade[3] == null ? null : 'without hands',
+      progression: progression,
+    );
+    // A backstop: every value read here is in the move's domain today.
+    return _hasValidationError(tx, figure) ? null : figure;
+  }
+  final gnat = _modifiedBoxTheGnatGlossRe.firstMatch(text);
+  if (gnat != null) {
+    final gloss = gnat[2]!.trim();
+    if (_glossHoldsAnotherClause(gloss)) return null;
+    final head = parseFigureLine(
+      gnat[1]!,
+      beats: beats,
+      progression: progression,
+      taxonomy: taxonomy,
+      scrub: scrub,
+      frontEnd: tcbFigureFrontEnd,
+    );
+    // The heading is a box the gnat whenever it reads (the pattern ends it
+    // so), and a heading with another note too (`As couples, partner
+    // modified box the gnat`) declines, so the gloss replaces no note.
+    if (head == null || head.note != 'modified') return null;
+    return head.copyWith(note: 'modified: $gloss');
+  }
+  return null;
+}
+
+const int _maxGlossedHeadingLine = 200;
+
+/// The Caller's Box's two heys for three danced at once, as a meanwhile of
+/// two `hey_for_three`s each taking the line's count (the maintainer,
+/// 2026-12-12 survey row 8), or null:
+///
+/// * `Hey for three along (ones and twos pass right to begin)`: "[first lark
+///   + second robin] and [first robin + second lark]", so the first couple's
+///   role1 starts by passing the second couple's role2, and its role2 the
+///   second couple's role1, `where` along.
+/// * `Hey for three across (ones pass NL to begin) [M1+threes, W1+twos]`
+///   (the bracket may come first): each bracketed dancer starts by passing
+///   the named couple's dancer of the other role, or of the same role for
+///   `SRNL`/`SRNR` ("match the role of the whom"), `where` across.
+///
+/// `L`/`R` is the shoulder of both heys ("NL means left shoulder for both").
+/// *Agent's calls*: the two couples must differ; in a bracket the two
+/// dancers are the passing couple's role1 and role2, heyed with two other
+/// couples, different from each other; a fraction (`Hey for three 1/2 …`),
+/// which `hey_for_three` has no place for, or anything else on the line,
+/// keeps it custom.
+Figure? tcbTwoHeysForThree(
+  String rawText, {
+  required int beats,
+  bool progression = false,
+  Taxonomy? taxonomy,
+  String Function(String)? scrub,
+}) {
+  // Bounded before the scrub, for cost only: the patterns below admit no
+  // free text but a bracket's 60 characters.
+  if (rawText.length > _maxGlossedHeadingLine * 2) return null;
+  final text = (scrub ?? scrubFigureText)(rawText).trim();
+  final List<Figure> heys;
+  final along = _heysForThreeAlongRe.firstMatch(text);
+  if (along != null) {
+    final first = along[1]!.toLowerCase();
+    final second = along[2]!.toLowerCase();
+    if (first == second) return null;
+    final shoulder = along[3]!.toLowerCase();
+    heys = [
+      _heyForThree('${first}Role1', '${second}Role2', shoulder, 'along'),
+      _heyForThree('${first}Role2', '${second}Role1', shoulder, 'along'),
+    ];
+  } else {
+    final m = _heysForThreeBracketRe.firstMatch(text);
+    if (m == null) return null;
+    // Exactly one bracket, before or after.
+    final bracket = m[1] ?? m[5];
+    if (bracket == null || (m[1] != null && m[5] != null)) return null;
+    final b = _heyForThreeBracketRe.firstMatch(bracket);
+    if (b == null) return null;
+    final couple = m[2]!.toLowerCase();
+    final sameRole = m[3] != null;
+    final shoulder = m[4]!.toLowerCase() == 'l' ? 'left' : 'right';
+    final number = _coupleNumbers[couple]!;
+    final starters = [
+      (b[1]!.toLowerCase(), b[2]!, b[3]!.toLowerCase()),
+      (b[4]!.toLowerCase(), b[5]!, b[6]!.toLowerCase()),
+    ];
+    if (starters[0].$1 == starters[1].$1) return null;
+    if (starters[0].$3 == starters[1].$3) return null;
+    heys = [];
+    for (final (role, n, other) in starters) {
+      if (n != number || other == couple) return null;
+      final whoRole = role == 'm' ? 'Role1' : 'Role2';
+      final whomRole = sameRole
+          ? whoRole
+          : (whoRole == 'Role1' ? 'Role2' : 'Role1');
+      heys.add(
+        _heyForThree('$couple$whoRole', '$other$whomRole', shoulder, 'across'),
+      );
+    }
+  }
+  final tx = taxonomy ?? contraTaxonomy;
+  // A backstop: every dancer named here is in the move's domain today.
+  if (heys.any((h) => _hasValidationError(tx, h))) return null;
+  return Figure.meanwhile(
+    figures: heys,
+    beats: beats < 0 ? 0 : beats,
+    progression: progression,
+  );
+}
+
+// `across` is `where`'s default and is stored by its absence (the agent's
+// call), so a bracket line's figure holds no param a v40 build lacks.
+Figure _heyForThree(String who, String whom, String shoulder, String where) =>
+    Figure(
+      move: 'hey_for_three',
+      params: {
+        'who': who,
+        'whom': whom,
+        'shoulder': shoulder,
+        if (where != 'across') 'where': where,
+      },
+    );
+
+const Map<String, String> _coupleNumbers = {
+  'ones': '1',
+  'twos': '2',
+  'threes': '3',
+};
+
+/// Group 1 and 2 the couples, group 3 the shoulder.
+final RegExp _heysForThreeAlongRe = RegExp(
+  r'^hey\s+for\s+three\s+along\s*\(\s*(ones|twos|threes)\s+and\s+'
+  r'(ones|twos|threes)\s+pass\s+(right|left)\s+to\s+begin\s*\)$',
+  caseSensitive: false,
+);
+
+/// Group 1 a bracket before, 2 the passing couple, 3 `SR`, 4 the shoulder,
+/// 5 a bracket after.
+final RegExp _heysForThreeBracketRe = RegExp(
+  r'^(?:\[([^\[\]]{1,60})\]\s*)?hey\s+for\s+three\s+across\s*'
+  r'\(\s*(ones|twos|threes)\s+pass\s+(sr)?n([lr])\s+to\s+begin\s*\)'
+  r'(?:\s*\[([^\[\]]{1,60})\])?$',
+  caseSensitive: false,
+);
+
+/// `M1+threes, W1+twos`: groups 1–3 and 4–6 each a role, a couple number
+/// and the couple heyed with.
+final RegExp _heyForThreeBracketRe = RegExp(
+  r'^\s*([mw])([123])\s*\+\s*(ones|twos|threes)\s*,\s*'
+  r'([mw])([123])\s*\+\s*(ones|twos|threes)\s*$',
+  caseSensitive: false,
+);
+
+/// Whether [gloss] could hold a second figure or an alternative: a `,` or
+/// `;` outside parentheses, or a `//`, `||` or `while` anywhere.
+bool _glossHoldsAnotherClause(String gloss) {
+  if (gloss.contains('//') ||
+      gloss.contains('||') ||
+      _whileWordRe.hasMatch(gloss)) {
+    return true;
+  }
+  var depth = 0;
+  for (final c in gloss.split('')) {
+    if (c == '(' || c == '[') depth++;
+    if ((c == ')' || c == ']') && depth > 0) depth--;
+    if (depth == 0 && (c == ',' || c == ';')) return true;
+  }
+  return false;
+}
+
+final RegExp _whileWordRe = RegExp(r'\bwhile\b', caseSensitive: false);
+
+/// Group 1 who trades, 2 the arc's code letter, 3 `without hands`, 4 and 5
+/// the new wave's sides code and hand, 6 and 7 its centre role and hand.
+final RegExp _tradeTheWaveGlossRe = RegExp(
+  r'^trade\s+the\s+wave:\s*trade\s+places\s+with\s+(partner|neighbor)\s+in\s+'
+  r'arc\s+\(([pn])r\);\s*form\s+new\s+wave(?:\s+of\s+four)?'
+  r'(\s+without\s+hands)?'
+  r'(?:\s+\(([a-z]\d?)([lr]),\s*([mw])([lr])\))?'
+  r',\s*all\s+facing\s+(?:the\s+)?other\s+direction$',
+  caseSensitive: false,
+);
+
+/// Group 1 the heading, through `modified box the gnat`; group 2 the gloss.
+final RegExp _modifiedBoxTheGnatGlossRe = RegExp(
+  r'^([^:]*\bmodified\s+box\s+the\s+gnat):\s*(\S.*)$',
+  caseSensitive: false,
+);
 
 final RegExp _brokenHeyRe = RegExp(
   r'^(?:(on\s+(?:the\s+)?(?:left|right)\s+diagonal),\s*)?'
@@ -3275,14 +3557,15 @@ final RegExp _tcbCouplePassThroughRe = RegExp(
 
 /// The Caller's Box's `Role2s chain to shadow S2` and `role1s orbit … to
 /// corner C1`: a chain or an orbit whose target is a numbered shadow or a
-/// square's numbered corner. The shared grammar keeps a chain's `to neighbor
-/// N2` as its note, but not a shadow or corner number, and an orbit has no
-/// target at all, so these stayed custom.
+/// square's numbered corner, and its glossary's `Grand ladies chain to
+/// corner C2` (taxonomy v41, #2950). The shared grammar keeps a chain's `to
+/// neighbor N2` as its note, but not a shadow or corner number, and an orbit
+/// has no target at all, so these stayed custom.
 ///
 /// The trailer is taken out and the rest read through every other entry of
-/// [tcbFigureFrontEnd]; if that is a `chain` or an `orbit`, the trailer leads
-/// its note in the source's words (`to shadow S2; across the set`), as `to
-/// partner` does on a chain. No param holds a chain's or an orbit's target.
+/// [tcbFigureFrontEnd]; if that is a `chain`, a `grand_chain` or an `orbit`,
+/// the trailer leads its note in the source's words (`to shadow S2; across
+/// the set`), as `to partner` does on a chain. No param holds their target.
 /// Any other move stays as it read before: a promenade's `to …` is its
 /// destination, which has no numbered shadow.
 FigureMatch? _tcbToNumberedTarget(String scrubbed) {
@@ -3291,7 +3574,9 @@ FigureMatch? _tcbToNumberedTarget(String scrubbed) {
   final rest = '${m[1]!} ${m[3]!}'.replaceAll(_castWhitespaceRe, ' ').trim();
   final inner = _tcbReadWithout(rest, _tcbToNumberedTarget);
   if (inner == null || inner.forceCustom) return null;
-  if (inner.moveId != 'chain' && inner.moveId != 'orbit') return null;
+  if (!const {'chain', 'grand_chain', 'orbit'}.contains(inner.moveId)) {
+    return null;
+  }
   final target = m[2]!.replaceAll(_castWhitespaceRe, ' ');
   return FigureMatch(
     inner.moveId,

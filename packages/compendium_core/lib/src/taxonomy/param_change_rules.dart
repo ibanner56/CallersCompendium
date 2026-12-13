@@ -49,6 +49,10 @@ void seedChainHand(String moveId, Map<String, Object?> params) {
 ///   `custom` formation states words: blanking it, or changing the formation
 ///   to a named one, removes the key ([forwardAndBackFormationTextParam]).
 ///   A balance's custom shape (#2809) uses the same keys and the same rule.
+/// - **a hall walk's `faceWhom`** (v41, #2911) is stored only while it names
+///   dancers and the `ender` is `face`: clearing it removes the key, setting
+///   it beside another ender stores nothing, and changing the ender to
+///   anything but `face` removes it ([hallFaceWhomParam]).
 /// - **a mirror figure's `center`** (v41, #2829) is stored only while it
 ///   names a pair and the figure is mirrored: clearing it removes the key,
 ///   setting it on a figure that is not mirrored stores nothing, and
@@ -63,6 +67,11 @@ void seedChainHand(String moveId, Map<String, Object?> params) {
 ///   only those values read; a `placeOf` whose selector already has a value
 ///   of its own ([ecdPlaceOfShorthand]) is stored as that value; and an
 ///   emptied `destinationOf` or `destinationText` is removed, not stored.
+/// - **an ECD end facing** (v2, #2861): leaving `facingDancer` drops
+///   `endFacingWhom`, leaving `custom` drops `endFacingText`, an emptied
+///   one is removed, not stored, and so is `endFacing` set back to not
+///   stated on a movement that took it only in v2
+///   ([applyEcdEndFacingChange], [Taxonomy.neverStoresParamValue]).
 /// - **a balance's shape** (contra v41, ECD v2; #2809): a contra balance
 ///   shows `formation` only while `who` is `everyone`, and `hand` otherwise
 ///   or in a star ([hidesBalanceField]), so the change that hides one clears
@@ -162,6 +171,15 @@ String applyParamChange(
   )) {
     return move;
   }
+  if (applyEcdEndFacingChange(
+    taxonomy,
+    move: move,
+    params: params,
+    key: key,
+    value: value,
+  )) {
+    return move;
+  }
   final mirrorMove = taxonomy.resolve(move)?.id;
   if (mirrorSideParams.containsKey(mirrorMove)) {
     if (key == mirrorCenterParam &&
@@ -177,6 +195,21 @@ String applyParamChange(
     // A figure that stops being mirrored has no pair splitting the other.
     if (key == mirrorSideParams[mirrorMove] && value != mirrorSide) {
       params.remove(mirrorCenterParam);
+    }
+  }
+  if (hallMoveIds.contains(mirrorMove ?? move)) {
+    if (key == hallFaceWhomParam &&
+        (value == null ||
+            value == ParamVocab.unspecified ||
+            params['ender'] != hallEnderFace)) {
+      // Stored only while it names dancers and the ender is `face` (see
+      // [hallFaceWhomParam]); no beats rule.
+      params.remove(key);
+      return move;
+    }
+    // A hall walk that stops ending with a facing faces no one.
+    if (key == 'ender' && value != hallEnderFace) {
+      params.remove(hallFaceWhomParam);
     }
   }
   final setByFractionRule = applyFractionAmountChange(
@@ -521,5 +554,43 @@ bool applyEcdDestinationChange(
   if (!keepsEcdDestinationText(params)) {
     params.remove(ecdDestinationTextParam);
   }
+  return true;
+}
+
+/// Applies the ECD end-facing rule (v2, #2861) for a change of [key] to
+/// [value] on a figure of [move] whose params are [params], and returns
+/// whether it handled the change (so the caller sets nothing more). Only a
+/// change of `endFacing`, [ecdEndFacingWhomParam] or [ecdEndFacingTextParam]
+/// is handled, on a move that has them (an ECD movement; contra's
+/// `endFacing` is left to the ordinary path). The dancer faced is kept only
+/// while the facing is [ecdEndFacingDancer], and the words only while it is
+/// `custom`. None of the three moves beats.
+///
+/// Public for an editor that does not reconcile beats (a meanwhile side or a
+/// modifier child), as [applyEcdDestinationChange] is.
+bool applyEcdEndFacingChange(
+  Taxonomy taxonomy, {
+  required String move,
+  required Map<String, Object?> params,
+  required String key,
+  required Object? value,
+}) {
+  if (key != 'endFacing' &&
+      key != ecdEndFacingWhomParam &&
+      key != ecdEndFacingTextParam) {
+    return false;
+  }
+  final def = taxonomy.resolve(move);
+  if (def == null || !def.params.containsKey(ecdEndFacingWhomParam)) {
+    return false;
+  }
+  params[key] = value;
+  // A facing set back to not stated, on a movement that took `endFacing`
+  // only in v2, is not stored: an ECD v1 build refuses the key.
+  if (taxonomy.neverStoresParamValue(move, 'endFacing', params['endFacing'])) {
+    params.remove('endFacing');
+  }
+  if (!keepsEcdEndFacingWhom(params)) params.remove(ecdEndFacingWhomParam);
+  if (!keepsEcdEndFacingText(params)) params.remove(ecdEndFacingTextParam);
   return true;
 }

@@ -1,4 +1,6 @@
 import '../taxonomy/ecd_taxonomy.dart';
+import '../taxonomy/mirror_figures.dart'
+    show ecdAwayFromPartner, ecdTowardPartner;
 import '../taxonomy/param_types.dart';
 
 /// How an English Country Dance movement's template becomes a line (ADR-006
@@ -102,12 +104,15 @@ String _possessive(String words) =>
 ///
 /// [placeOfWords] are the words of a `placeOf` destination's selector, which
 /// the caller names through the dialect ([ecdDestinationPhrase]).
+/// [endFacingWords] are, likewise, the words of the selector a
+/// [ecdEndFacingDancer] facing faces ("first corners"), ECD v2, #2861.
 String? ecdSlotWords(
   String moveId,
   String name,
   Map<String, Object?> params, {
   required bool forCanonical,
   String placeOfWords = '',
+  String endFacingWords = '',
 }) {
   final value = params[name];
   final move = moveId.substring(ecdMovePrefix.length);
@@ -122,6 +127,16 @@ String? ecdSlotWords(
         params: params,
         placeOfWords: placeOfWords,
       );
+    // A dancer faced reads as the dialect names them ("and face first
+    // corners"), and a `custom` facing as its own words; either reads as
+    // nothing until it says whom or what (ECD v2, #2861).
+    case 'endFacing' when value == ecdEndFacingDancer:
+      return endFacingWords;
+    case 'endFacing' when value == ecdEndFacingCustom:
+      return switch (params[ecdEndFacingTextParam]) {
+        final String text when text.trim().isNotEmpty => text.trim(),
+        _ => '',
+      };
     case 'withHands':
       return switch (value) {
         'yes' => 'with hands',
@@ -161,6 +176,15 @@ String? ecdSlotWords(
     case 'move'
         when move == 'turn_single' && params['shoulder'] == 'cloverleaf':
       return 'cloverleaf turn single';
+    // A turn single toward or away from the partner (ECD v2, #2829): a
+    // mirror turn, worded relative to the partner rather than by a side.
+    // Partners turning as the subject turn "away from each other", not
+    // "partner turn single away from partner".
+    case 'shoulder'
+        when move == 'turn_single' &&
+            (value == ecdTowardPartner || value == ecdAwayFromPartner):
+      final whom = _onlyPartners(params['who']) ? 'each other' : 'partner';
+      return value == ecdTowardPartner ? 'toward $whom' : 'away from $whom';
     // A cast is always worded by its direction (§7.5): "cast back" when the
     // figure states none, "cast back left" or "cast back right" for the
     // shoulder turned over, "cast up" or "cast down".
@@ -259,6 +283,10 @@ String ecdTemplateFor(
 }
 
 bool _stated(Object? value) => value != null && value != ParamVocab.unspecified;
+
+/// Whether [who] names partners and no one else.
+bool _onlyPartners(Object? who) =>
+    who is List && who.length == 1 && who.single == 'partners';
 
 bool _statesWho(Object? who) =>
     who is List && who.any((t) => t != ParamVocab.unspecified);

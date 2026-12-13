@@ -287,13 +287,18 @@ class Taxonomy {
   /// eight's `crosses` and `casts` (ECD v2) unless they name dancers on a
   /// double figure eight, an ECD destination's `destinationOf` or
   /// `destinationText` (ECD v2, #2860) unless its `placeOf` or `custom`
-  /// destination states it, a forward and back's `formationText` (v41)
+  /// destination states it, an ECD end facing's `endFacingWhom` or
+  /// `endFacingText` (ECD v2, #2861) unless its `facingDancer` or `custom`
+  /// facing states it, an unstated `endFacing` on an ECD movement that took
+  /// it only in v2 (#2861, [neverStoresParamValue]), a forward and back's
+  /// `formationText` (v41)
   /// unless a `custom` formation states words, a balance's unstated shape
   /// (v41, [_dropUnstatedBalanceParams]), a mirror figure's `center`
-  /// (v41, #2829) unless it names a pair and the figure is mirrored, a
-  /// contra corners' `fraction` (v41) unless it is half, and a petronella's
-  /// `twoPerson`, `who`, `places` and `direction` (v41) at a plain
-  /// petronella's values. None is an entry
+  /// (v41, #2829) unless it names a pair and the figure is mirrored, a hall
+  /// walk's `faceWhom` (v41, #2911) unless it names dancers and the ender is
+  /// `face`, a contra corners' `fraction` (v41) unless it is half, and a
+  /// petronella's `twoPerson`, `who`, `places` and `direction` (v41) at a
+  /// plain petronella's values. None is an entry
   /// default, so a figure that states none stores no such key, and a peer on
   /// an older taxonomy (whose `validateFigure` rejects a param it does not
   /// know) only ever meets one on a figure that states it. Every path that fills a figure's params from
@@ -322,6 +327,8 @@ class Taxonomy {
     if (!keepsEcdDestinationText(params)) {
       params.remove(ecdDestinationTextParam);
     }
+    if (!keepsEcdEndFacingWhom(params)) params.remove(ecdEndFacingWhomParam);
+    if (!keepsEcdEndFacingText(params)) params.remove(ecdEndFacingTextParam);
     final balance = resolve(moveId)?.id;
     if (balance == 'balance' || balance == 'ecd_balance') {
       _dropUnstatedBalanceParams(moveId, balance!, params);
@@ -331,6 +338,10 @@ class Taxonomy {
         (params[mirrorCenterParam] == ParamVocab.unspecified ||
             !isMirrored(resolvedId, params))) {
       params.remove(mirrorCenterParam);
+    }
+    // Whom a hall walk faces only while its ender is `face` (v41, #2911).
+    if (hallMoveIds.contains(resolvedId) && params['ender'] != hallEnderFace) {
+      params.remove(hallFaceWhomParam);
     }
   }
 
@@ -364,39 +375,60 @@ class Taxonomy {
   /// else it states: the rules of [dropUnstatedParams] that read only the
   /// param's own value. A figure 8's or an ECD Mad Robin's `double` is
   /// stored only while true, a Rory O'More's `twoPlaces`, a star promenade's
-  /// `center` and `centerHand` and a roll away's `where` only while stated,
-  /// a contra corners' `fraction` (v41) only while half, and a petronella's
-  /// `twoPerson`, `who`, `places` and `direction` (v41) only while they are
-  /// not true, everyone, 1 and right. Search judges a value by this (the
-  /// Advanced panel offers none it is true of, and the saved-search
-  /// resolver reports one), because a leaf for such a value could match no
-  /// stored figure.
+  /// `center` and `centerHand`, a roll away's `where` and a hall walk's
+  /// `faceWhom` only while stated, a contra corners' `fraction` (v41) only
+  /// while half, and a petronella's `twoPerson`, `who`, `places` and
+  /// `direction` (v41) only while they are not true, everyone, 1 and right.
+  /// Search judges a value by this (the Advanced panel offers none it is true
+  /// of, and the saved-search resolver reports one), because a leaf for such
+  /// a value could match no stored figure.
   ///
   /// The rules that read a sibling are left out on purpose: an amount kept
   /// only beside an `other` fraction, an ECD destination's `destinationOf` or
   /// `destinationText` kept only beside a `placeOf` or `custom` destination,
+  /// an ECD end facing's `endFacingWhom` or `endFacingText` kept only beside
+  /// a `facingDancer` or `custom` facing,
   /// an ECD figure eight's `crosses` and `casts` kept only on a double one, a
   /// `formationText` kept only beside a `custom` formation, a balance's shape,
-  /// and a mirror figure's `center` kept only while it is mirrored. A value of
+  /// a mirror figure's `center` kept only while it is mirrored, and a hall
+  /// walk's `faceWhom` kept only beside a `face` ender (#2911). A value of
   /// one of those is stored on a figure that states its sibling, so judging
   /// it alone would hide a filter that matches.
+  ///
+  /// An ECD movement that gained `endFacing` in v2 (#2861) never stores it
+  /// unstated, so a figure that states no facing holds no key an ECD v1
+  /// build would refuse; the seven that had it at v1
+  /// ([ecdEndFacingV1Moves]) store it as they did.
   bool neverStoresParamValue(String moveId, String param, Object? value) =>
-      switch ((moveId, param)) {
-        ('figure_8', figure8DoubleParam) ||
-        ('ecd_mad_robin', ecdMadRobinDoubleParam) => value != true,
-        ('rory_o_more', roryTwoPlacesParam) ||
-        ('roll_away', 'where') ||
-        ('star_promenade', 'center') ||
-        ('star_promenade', 'centerHand') => value == ParamVocab.unspecified,
-        ('contra_corners', contraCornersFractionParam) => value != 'half',
-        // Contra v41: a petronella states each of these only while it is not
-        // what a plain petronella is.
-        ('petronella', petronellaTwoPersonParam) => value != true,
-        ('petronella', 'who') => value == 'everyone',
-        ('petronella', 'places') => value == 1,
-        ('petronella', 'direction') => value == 'right',
-        _ => false,
-      };
+      param == 'endFacing' && value == ParamVocab.unspecified
+      ? _isEcdEndFacingV2Move(moveId)
+      : switch ((moveId, param)) {
+          ('figure_8', figure8DoubleParam) ||
+          ('ecd_mad_robin', ecdMadRobinDoubleParam) => value != true,
+          ('rory_o_more', roryTwoPlacesParam) ||
+          ('roll_away', 'where') ||
+          ('star_promenade', 'center') ||
+          ('star_promenade', 'centerHand') ||
+          ('down_the_hall', hallFaceWhomParam) ||
+          ('up_the_hall', hallFaceWhomParam) => value == ParamVocab.unspecified,
+          ('contra_corners', contraCornersFractionParam) => value != 'half',
+          // Contra v41: a petronella states each of these only while it is not
+          // what a plain petronella is.
+          ('petronella', petronellaTwoPersonParam) => value != true,
+          ('petronella', 'who') => value == 'everyone',
+          ('petronella', 'places') => value == 1,
+          ('petronella', 'direction') => value == 'right',
+          _ => false,
+        };
+
+  /// Whether [moveId] is an ECD movement that took `endFacing` only from
+  /// v2: one with the end-facing dependents, outside [ecdEndFacingV1Moves].
+  bool _isEcdEndFacingV2Move(String moveId) {
+    final def = resolve(moveId);
+    return def != null &&
+        def.params.containsKey(ecdEndFacingWhomParam) &&
+        !ecdEndFacingV1Moves.contains(def.id);
+  }
 
   /// [params] as a figure of [move] stores them: without a value an alias
   /// listed as a move ([MoveAlias.listedAsMove]) pins, which the alias

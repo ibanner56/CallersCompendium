@@ -239,10 +239,13 @@ class FigureRenderer {
   /// unchanged. The appended wording is copied verbatim from ContraDB's
   /// `libfigure` (`param.js`/`figure.js`), except `bendTheLine` — a
   /// CallersBox-origin ender not present in ContraDB — which uses CallersBox's
-  /// own "bend the line" phrasing (see `docs/research/callersbox.md`), and a
+  /// own "bend the line" phrasing (see `docs/research/callersbox.md`), the
+  /// `face` ender (taxonomy v41, #2911), "and turn to face" plus whom in
+  /// [dialect]'s words, and a
   /// Rory O'More's `twoPlaces` (taxonomy v40), which ContraDB does not have.
   /// The modifier phrases are fixed structural vocabulary, so they are
-  /// dialect-independent, except `twoPlaces`, which names dancers in
+  /// dialect-independent, except `twoPlaces` and a `face` ender's dancer,
+  /// which name dancers in
   /// [dialect]'s words; the rest of the dialect-aware part is the [_render]
   /// base, which already maps roles and move names under [dialect].
   String renderSummary(
@@ -454,6 +457,16 @@ class FigureRenderer {
       case 'up_the_hall':
         // ContraDB `upOrDownTheHallWords`: `words(..., sfacing, "and", sender)`.
         final ender = params['ender'];
+        if (ender == hallEnderFace) {
+          // v41 (#2911): whom the line turns to face is a dancer, named in
+          // [dialect]'s words as a courtesy turn's `endFacing` is. Unstated,
+          // the clause ends at "face"; the importer keeps the source's own
+          // words ("face center of line of four") as the figure's note.
+          final whom = params[hallFaceWhomParam];
+          return (whom == null || _isUnspecified(whom))
+              ? ' and turn to face'
+              : ' and turn to face ${_displaySubject(whom, dialect)}';
+        }
         final label = ender is String ? _hallEnderLabels[ender] : null;
         return label == null ? '' : ' and $label';
       case 'zig_zag':
@@ -780,6 +793,14 @@ class FigureRenderer {
                 decimals,
                 forCanonical: false,
               ),
+              endFacingWords: _ecdEndFacingWords(
+                def,
+                params,
+                dialect,
+                verbose,
+                decimals,
+                forCanonical: false,
+              ),
             );
             if (words != null) wordingSlots[name] = words;
           }
@@ -816,6 +837,14 @@ class FigureRenderer {
                 params,
                 forCanonical: false,
                 placeOfWords: _ecdPlaceOfWords(
+                  def,
+                  params,
+                  dialect,
+                  verbose,
+                  decimals,
+                  forCanonical: false,
+                ),
+                endFacingWords: _ecdEndFacingWords(
                   def,
                   params,
                   dialect,
@@ -873,7 +902,8 @@ class FigureRenderer {
                 evaluateWordingCondition(condition, subjects),
           ),
         );
-        // A mirror figure (v41, #2829) judged by what the wording rendered,
+        // A mirror figure (v41, #2829; ECD shoulder round in ECD v2, which
+        // has no split) judged by what the wording rendered,
         // not by the slots it names, since a branch may not apply: a line
         // that did not place the split shows it after a comma, as the default
         // line does, and one that did not show the move name ("mirror
@@ -885,7 +915,7 @@ class FigureRenderer {
         // name with stray double spaces still counts as shown.
         final moveWords = _collapseSpaces(displayTemplate.slots['move'] ?? '');
         final keepsMirror =
-            !isMirrored(def.id, params) ||
+            !readsAsMirror(def.id, params) ||
             (moveWords.isNotEmpty && unmarked.contains(moveWords));
         if (keepsMirror) {
           final line = placedSplit
@@ -1090,6 +1120,14 @@ class FigureRenderer {
             decimals,
             forCanonical: forCanonical,
           ),
+          endFacingWords: _ecdEndFacingWords(
+            def,
+            params,
+            dialect,
+            verbose,
+            decimals,
+            forCanonical: forCanonical,
+          ),
         );
         if (words != null) slots[name] = words;
       }
@@ -1132,6 +1170,28 @@ class FigureRenderer {
           ecdDestinationOfParam,
           params[ecdDestinationOfParam],
           def.params[ecdDestinationOfParam],
+          dialect,
+          verbose,
+          decimals,
+          forCanonical,
+        )
+      : '';
+
+  /// The words of the selector a [ecdEndFacingDancer] facing faces ("first
+  /// corners"), in [dialect]'s terms, for [ecdSlotWords]; empty for any
+  /// other facing (ECD v2, #2861).
+  String _ecdEndFacingWords(
+    MoveDef def,
+    Map<String, Object?> params,
+    Dialect dialect,
+    bool verbose,
+    bool decimals, {
+    required bool forCanonical,
+  }) => params['endFacing'] == ecdEndFacingDancer
+      ? _renderValue(
+          ecdEndFacingWhomParam,
+          params[ecdEndFacingWhomParam],
+          def.params[ecdEndFacingWhomParam],
           dialect,
           verbose,
           decimals,
@@ -1457,7 +1517,7 @@ class FigureRenderer {
             // A mirror figure (taxonomy v41, #2829): the fixed gerunds below
             // replace the whole name and would drop the word "mirror", and a
             // dialect name's first word is now "mirror" itself.
-            : isMirrored(def.id, taxonomy.effectiveParams(figure))
+            : readsAsMirror(def.id, taxonomy.effectiveParams(figure))
             ? 'doing a $renderedName'
             : hasDialectMoveSubstitution
             ? _gerundiveDialectMoveName(renderedName)
@@ -1523,6 +1583,7 @@ class FigureRenderer {
       'form_long_waves': 'forming long waves',
       'form_short_waves': 'forming short waves',
       'give_and_take': 'giving and taking',
+      'grand_chain': 'doing a grand chain',
       'hey': 'doing a hey',
       'hey_for_three': 'doing a hey for three',
       'lead_up_the_center': 'leading up the center',
@@ -1726,9 +1787,10 @@ class FigureRenderer {
         slots[name] = params[name] == 'half' ? 'halfway' : '';
         continue;
       }
-      // A mirror figure's side (v41, #2829) reads as "mirror" before the
-      // move name ([_renderMoveName]), on every path, so its slot is empty.
-      if (name == mirrorSideParams[def.id] && params[name] == mirrorSide) {
+      // A mirror figure's side (v41, #2829; ECD shoulder round in ECD v2)
+      // reads as "mirror" before the move name ([_renderMoveName]), on every
+      // path, so its slot is empty.
+      if (name == mirrorSideParamOf(def.id) && params[name] == mirrorSide) {
         slots[name] = '';
         continue;
       }
@@ -2460,13 +2522,14 @@ class FigureRenderer {
     // [figureMove] is the figure's own id. An alias with its own dialect name
     // ([MoveAlias.listedAsMove]) takes only that, never its target's.
     //
-    // A mirror figure (v41, #2829) reads "mirror" before the name on every
-    // path, canonical included, as a mirror gate does ("mirror gate"); its
-    // side slot is left empty ([_renderTemplateSlots]).
+    // A mirror figure (v41, #2829; ECD shoulder round in ECD v2) reads
+    // "mirror" before the name on every path, canonical included, as a
+    // mirror gate does ("mirror gate"); its side slot is left empty
+    // ([_renderTemplateSlots]).
     // The built-in `%S` names only exist to show the side, so a mirror skips
     // them ("mirror pass by", not "mirror pass by shoulders"); a dialect's own
     // name still applies.
-    final mirrored = isMirrored(moveId, params);
+    final mirrored = readsAsMirror(moveId, params);
     final mirror = mirrored ? '$mirrorSide ' : '';
     final builtIn = forCanonical || mirrored
         ? const <String, String>{}
@@ -2771,11 +2834,10 @@ class FigureRenderer {
     // (`unspecified`) injects nothing, never the word.
     final side = params['shoulder'] ?? params['hand'];
     // A mirror (v41) is no one side: the name reads "mirror" before it
-    // instead ([_renderMoveName]).
-    if (side is String &&
-        side != ParamVocab.unspecified &&
-        side != mirrorSide) {
-      return substitution.replaceAll('%S', side);
+    // instead ([_renderMoveName]). Nor is a turn single toward or away from
+    // the partner (ECD v2, #2829), whose own slot words it.
+    if (_namesOneSide(side)) {
+      return substitution.replaceAll('%S', side as String);
     }
     // No side: drop `%S` with the joiner written against it, so "%S-hand
     // balance" reads "hand balance", not "-hand balance".
@@ -2812,13 +2874,18 @@ class FigureRenderer {
     // "arm {hand}") would lose the side altogether.
     if (!def.renderTemplate.contains('{move}')) return null;
     final name = params['shoulder'] != null ? 'shoulder' : 'hand';
-    final side = params[name];
-    return side is String &&
-            side != ParamVocab.unspecified &&
-            side != mirrorSide
-        ? name
-        : null;
+    return _namesOneSide(params[name]) ? name : null;
   }
+
+  /// Whether [side], a `shoulder` or `hand` value, is one a `%S` move name
+  /// can state: not unstated, not a mirror (v41), and not a turn single
+  /// toward or away from the partner (ECD v2, #2829), which name no side.
+  static bool _namesOneSide(Object? side) =>
+      side is String &&
+      side != ParamVocab.unspecified &&
+      side != mirrorSide &&
+      side != ecdTowardPartner &&
+      side != ecdAwayFromPartner;
 
   /// The [_displayBaseRenderers] whose `hand`/`shoulder` slot is the bare
   /// side on the main line, which a `%S` move name can take over
@@ -3266,7 +3333,9 @@ class FigureRenderer {
   /// (`param.js` `stringParamDownTheHallEnder`), keyed by our taxonomy token.
   /// `none` is intentionally absent (renders no clause). `bendTheLine` is a
   /// CallersBox-origin ender absent from ContraDB, so it uses CallersBox's
-  /// "bend the line" wording (`docs/research/callersbox.md`).
+  /// "bend the line" wording (`docs/research/callersbox.md`). `face` (v41,
+  /// #2911), also CallersBox-origin, is absent too: its clause names a dancer,
+  /// so [_summarySuffix] builds it.
   static const Map<String, String> _hallEnderLabels = {
     'turnCouple': 'turn as a couple',
     'turnAlone': 'turn alone',
@@ -4402,12 +4471,19 @@ class FigureRenderer {
       final shoulder = sh == null
           ? ''
           : '${_humanize(sh.toString())} shoulders';
+      // v41: a `where` other than `across` follows the name, as the hey's
+      // does.
+      final dir = params['where'];
+      final sdir = (dir == 'across' || dir == null)
+          ? ''
+          : _displayDirection(dir);
       return _displayTemplate({
         'move': move,
+        'where': sdir,
         'who': swho,
         'whom': swhom,
         'shoulder': shoulder,
-      }, '{move} - start with {who} passing {whom} by {shoulder}');
+      }, '{move}[ {where}] - start with {who} passing {whom} by {shoulder}');
     },
     // ContraDB `formLongWavesWords`: words(smove, "-", ssubject, "face in,",
     // invertPair(subject), "face out"). v21 (#295) extends it with the pair and

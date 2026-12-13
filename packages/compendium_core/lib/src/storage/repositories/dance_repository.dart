@@ -134,9 +134,12 @@ class DanceRepository {
   /// reads move names with, across dances of every form.
   ///
   /// [taxonomyForForm] gives the vocabulary a dance's own text is re-parsed
-  /// with (#417), so an import-gap line in a contra dance never becomes
-  /// another form's move; the app passes `shippedTaxonomies.forForm`. Without
-  /// it, every form re-parses with [_taxonomy].
+  /// with (#417), whose form is the dance's; the app passes
+  /// `shippedTaxonomies.forForm`. An import-gap line in a contra dance is
+  /// read as another form's figures only as the re-parse reads borrowed
+  /// figures (ADR-010 §4.4: English ones, none shadowed), and with it a
+  /// square's never is. Without it, every form re-parses with [_taxonomy],
+  /// and borrows as [_taxonomy]'s form does.
   DanceRepository(this._db, this._taxonomy, {this._taxonomyForForm});
 
   final CompendiumDatabase _db;
@@ -515,6 +518,85 @@ class DanceRepository {
       wordingOverride: figure.wordingOverride,
     );
   }
+
+  /// Moves an ECD turn single's end facing from its note into `endFacing`
+  /// and `endFacingWhom` (ECD taxonomy v2, #2861), recursing into
+  /// structural-container sub-figures; see
+  /// [ecdTurnSingleFacingNoteMigrationDoneKey]. Returns [dance] itself when
+  /// nothing changes, and leaves unreadable stored figures as they are.
+  Dance migrateEcdTurnSingleFacingNotesPublic(Dance dance) {
+    final source = switch (dance.figuresSource) {
+      DecodedFigures(:final figures) => figures,
+      UnreadableFigures() => null,
+    };
+    if (source == null) return dance;
+    final migrated = migrateEcdTurnSingleFacingNoteFigures(source);
+    if (identical(migrated, source)) return dance;
+    return dance.copyWith(figures: migrated);
+  }
+
+  /// [migrateEcdTurnSingleFacingNotesPublic] over a figure list: [figures]
+  /// itself when no figure changes.
+  List<Figure> migrateEcdTurnSingleFacingNoteFigures(List<Figure> figures) {
+    List<Figure>? migrated;
+    for (var i = 0; i < figures.length; i++) {
+      final figure = figures[i];
+      final result = _migrateEcdTurnSingleFacingNote(figure);
+      if (!identical(result, figure) && migrated == null) {
+        migrated = figures.sublist(0, i);
+      }
+      migrated?.add(result);
+    }
+    return migrated ?? figures;
+  }
+
+  Figure _migrateEcdTurnSingleFacingNote(Figure figure) {
+    if (figure.isContainer) {
+      final subFigures = figure.subFigures;
+      final migrated = migrateEcdTurnSingleFacingNoteFigures(subFigures);
+      if (identical(migrated, subFigures)) return figure;
+      return figure.copyWith(
+        params: {
+          ...figure.params,
+          'figures': List<Figure>.unmodifiable(migrated),
+        },
+      );
+    }
+    if (figure.move != 'ecd_turn_single') return figure;
+    final facing = figure.params['endFacing'];
+    if (facing != null && facing != ParamVocab.unspecified) return figure;
+    final parts = (figure.note ?? '').split('; ');
+    final matches = [
+      for (final (i, part) in parts.indexed)
+        if (_ecdTurnSingleFacingNoteRe.firstMatch(part) case final m?) (i, m),
+    ];
+    // One phrase only: two would be a note this pass did not write.
+    if (matches.length != 1) return figure;
+    final (index, match) = matches.single;
+    final rest = [...parts]..removeAt(index);
+    // Built whole, not with `copyWith`, which cannot clear the note.
+    return Figure(
+      schemaVersion: figure.schemaVersion,
+      move: figure.move,
+      params: {
+        ...figure.params,
+        'endFacing': ecdEndFacingDancer,
+        ecdEndFacingWhomParam: match.group(1)!,
+      },
+      note: rest.isEmpty ? null : rest.join('; '),
+      progression: figure.progression,
+      customOrigin: figure.customOrigin,
+      assumedSubject: figure.assumedSubject,
+      walkthroughOverride: figure.walkthroughOverride,
+      wordingOverride: figure.wordingOverride,
+    );
+  }
+
+  /// The note part the ECD line reader wrote for a turn single's facing
+  /// before ECD taxonomy v2 (`turn single right face P`).
+  static final RegExp _ecdTurnSingleFacingNoteRe = RegExp(
+    r'^end facing (partners|neighbors)$',
+  );
 
   /// The whole note the Caller's Box import wrote for a `(WR)`-style cell
   /// before taxonomy v41: a canonical dancer token, then the hand.

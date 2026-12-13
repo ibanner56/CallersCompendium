@@ -827,9 +827,9 @@ FigureMatch? _formShortWavesDisplay(String text) {
 ///
 /// Only free-text entry calls it (`parseFreeTextFigureEntry`), so a figure the
 /// app displays reads back; it is not one of this reader's recognizers, so no
-/// import reads it, as for [readDisplayedCourtesyTurnWithWhom]. A source that
-/// writes trade the wave writes it bare (The Caller's Box), and the move is
-/// added with no census of how sources state its wave.
+/// import reads it, as for [readDisplayedCourtesyTurnWithWhom]. The Caller's
+/// Box writes trade the wave in its own gloss, which its own front end reads
+/// (`tcbGlossedHeading`), not in this display wording.
 FigureMatch? readDisplayedTradeTheWave(String text) {
   final s = _Scan(text);
   if (!s.eatPhrase('trade the wave - all step forward and face')) return null;
@@ -1170,11 +1170,14 @@ FigureMatch? readDisplayedStarburst(String text, {String name = 'starburst'}) {
 }
 
 /// A hey for three in the app's display wording (taxonomy v39), the dolphin
-/// hey's with a single dancer starting: "hey for three - start with WHO
-/// passing WHOM by SIDE shoulders", where WHO and WHOM are single dancers
-/// ("second role2", as [_singleDancer] reads one). No source's grammar reads
-/// this figure, so only free-text entry calls it (`parseFreeTextFigureEntry`),
-/// so a figure the app displays reads back, and no import's grammar changes.
+/// hey's with a single dancer starting: "hey for three[ WHERE] - start with
+/// WHO passing WHOM by SIDE shoulders", where WHO and WHOM are single dancers
+/// ("second role2", as [_singleDancer] reads one) and WHERE is a direction
+/// other than `across` (v41, [_displayDirectionPhrase]). No source writes this
+/// display wording, so only free-text entry calls it
+/// (`parseFreeTextFigureEntry`), so a figure the app displays reads back, and
+/// no import's grammar changes. (The Caller's Box's own hey for three
+/// wording is `tcbTwoHeysForThree`'s.)
 /// Every slot is required and only the whole line is read: a line that leaves
 /// one out is not this display, and stays as typed.
 ///
@@ -1186,6 +1189,7 @@ FigureMatch? readDisplayedHeyForThree(
 }) {
   final s = _Scan(text);
   if (name.isEmpty || !s.eatPhrase(name)) return null;
+  final where = _displayDirectionPhrase(s);
   if (!s.eat('-') || !s.eatPhrase('start with')) return null;
   final who = _singleDancer(s);
   if (who == null || !s.eat('passing')) return null;
@@ -1195,7 +1199,7 @@ FigureMatch? readDisplayedHeyForThree(
   if (shoulder == null || s.peek() != null) return null;
   return FigureMatch(
     'hey_for_three',
-    params: {'who': who, 'whom': whom, 'shoulder': shoulder},
+    params: {'who': who, 'whom': whom, 'shoulder': shoulder, 'where': ?where},
   );
 }
 
@@ -3028,8 +3032,32 @@ FigureMatch? _hall(String text, String dir, String moveId) {
   if (who != null) params['who'] = who;
   final facing = _hallFacing(s);
   if (facing != null) params['facing'] = facing;
-  params['ender'] = _hallEnder(s) ?? 'none';
+  if (_hallEnder(s) case final ender?) {
+    params['ender'] = ender;
+  } else if (_hallFaceEnder(s) case (whom: final whom)?) {
+    // The app's own display of the `face` ender (contra v41, #2911), which
+    // ContraDB does not have: "and turn to face [<dancer>]".
+    params['ender'] = hallEnderFace;
+    if (whom != null) params[hallFaceWhomParam] = whom;
+  } else {
+    params['ender'] = 'none';
+  }
   return FigureMatch(moveId, params: params, note: s.note());
+}
+
+/// The app's display of a hall walk's `face` ender (contra v41, #2911),
+/// "and turn to face", with whom when a dancer follows as the display writes
+/// one ([_displaySubject]), or null with nothing consumed. A word after
+/// "face" that is not a dancer stays for the note.
+({String? whom})? _hallFaceEnder(_Scan s) {
+  final save = s.pos;
+  if (!s.eat('and') ||
+      !s.eatPhrase('turn to face') ||
+      isAlongHallFacing(s.rest)) {
+    s.reset(save);
+    return null;
+  }
+  return (whom: _displaySubject(s));
 }
 
 /// figure8Words. Renders as: "WHO [half|full] figure 8 [DIR] [, LEAD leading]".
@@ -3294,6 +3322,9 @@ class _Scan {
   int? _noteStartOverride;
 
   int get pos => _i;
+
+  /// The source text from the current token on, or empty at the end.
+  String get rest => _i < _starts.length ? text.substring(_starts[_i]) : '';
   void reset(int p) => _i = p;
 
   /// The next token, normalized for matching, or null at end.

@@ -81,7 +81,23 @@ const _downTheHallEnders = [
   // v10: TCB writes the bend-the-line as a separate following line; the
   // CallersBox cross-line merge folds it into a preceding hall as this ender.
   'bendTheLine',
+  // v41 (#2911): the line turns to face someone (`hallFaceWhomParam` says
+  // whom). TCB writes it as a counted line of its own, `(2) Face neighbor`,
+  // which the CallersBox cross-line merge folds in as this ender. Like
+  // `bendTheLine`, ContraDB has no such ender.
+  hallEnderFace,
 ];
+
+// v41 (#2911): whom a hall walk's `face` ender turns to face. A dancer, as in
+// `courtesy_turn.endFacing`, so the full dancer domain plus the sentinel; the
+// importer only ever fills what a line states. Named `faceWhom` rather than
+// `endFacing` because `swing.endFacing` holds a cardinal, and the hall already
+// has a `facing` (the way the line faces while it walks).
+const _hallFaceWhom = ParamSpec(
+  ParamKind.dancerSet,
+  defaultValue: ParamVocab.unspecified,
+  choices: _dancerOrUnspecified,
+);
 
 // hey's second pass may be any pair OR left unspecified (ContraDB
 // chooser_pairz_or_unspecified). Built from the pair-level dancer sets so a
@@ -687,6 +703,34 @@ final Taxonomy contraTaxonomy = Taxonomy(
       // reword all displayed diagonal chains for an unrelated reason.
       renderTemplate: '{who} {hand} {move} {where}',
       goodBeats: [8],
+    ),
+    // v41 (#2950): The Caller's Box's grand chain ("Grand [role2s] chain" in
+    // its glossary), CALLERLAB Mainstream 21.b. More than two couples face
+    // into a ring; one role stars in the middle (the role2s by the right
+    // hand, the role1s by the left) and each is courtesy turned by a dancer
+    // other than the one they left. A move of its own, not a flag on `chain`: its
+    // amount is places round the ring, where `chain` has a direction across
+    // or along the set (the maintainer's choice). It shares its name with
+    // ECD's `ecd_grand_chain`, a different movement counted in changes, so
+    // each shadows the other as a borrowed figure (ADR-010 §2).
+    const MoveDef(
+      id: 'grand_chain',
+      displayName: 'grand chain',
+      params: {
+        'who': ParamSpec(
+          ParamKind.dancerSet,
+          defaultValue: 'role2s',
+          choices: ['role1s', 'role2s'],
+        ),
+        // The Caller's Box's default is two places, to the diagonal opposite
+        // in a square of four couples. A ring of four couples has three
+        // places to go.
+        'places': ParamSpec(ParamKind.places, defaultValue: 2, maxPlaces: 3),
+        'beats': ParamSpec(ParamKind.beats, defaultValue: 8),
+      },
+      renderTemplate: '{who} {move} {places}',
+      // CALLERLAB: 8, or 10 for three quarters (three places).
+      goodBeats: [8, 10],
     ),
     // v23: The Caller's Box's standalone courtesy turn. ContraDB models this
     // figure NOWHERE (0 hits repo-wide for "courtesy" at contradb/contra @
@@ -1484,6 +1528,7 @@ final Taxonomy contraTaxonomy = Taxonomy(
           defaultValue: 'turnCouple',
           choices: _downTheHallEnders,
         ),
+        hallFaceWhomParam: _hallFaceWhom,
         'facing': ParamSpec(
           ParamKind.choice,
           defaultValue: 'forward',
@@ -1510,6 +1555,7 @@ final Taxonomy contraTaxonomy = Taxonomy(
           defaultValue: 'circle',
           choices: _downTheHallEnders,
         ),
+        hallFaceWhomParam: _hallFaceWhom,
         'facing': ParamSpec(
           ParamKind.choice,
           defaultValue: 'forward',
@@ -2072,7 +2118,13 @@ final Taxonomy contraTaxonomy = Taxonomy(
     // where `dolphin_hey.who` takes any dancers. Its default is the author's:
     // `dolphin_hey`'s `ones` is not one dancer, so `who` takes `twosRole2`,
     // keeping `whom`'s default and so not starting the hey by passing
-    // themselves. Not in ContraDB or The Caller's Box's grammar.
+    // themselves. Not in ContraDB's grammar.
+    //
+    // v41 (survey batch F): `where`, the standard `hey`'s spec (the
+    // maintainer, 2026-12-12: "match the `where` used on the standard hey"),
+    // so The Caller's Box's `Hey for three along (…)` keeps its direction. Its
+    // default, `across`, is not displayed, as the hey's is not, so a figure
+    // stored before it displays as it did.
     const MoveDef(
       id: 'hey_for_three',
       displayName: 'hey for three',
@@ -2088,6 +2140,7 @@ final Taxonomy contraTaxonomy = Taxonomy(
           choices: _singleDancers,
         ),
         'shoulder': ParamSpec(ParamKind.shoulder, defaultValue: 'right'),
+        'where': ParamSpec(ParamKind.direction, defaultValue: 'across'),
         'beats': ParamSpec(ParamKind.beats, defaultValue: 16),
       },
       renderTemplate: '{who} {move} {shoulder}',

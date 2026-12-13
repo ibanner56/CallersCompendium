@@ -5,6 +5,7 @@ import 'package:compendium_app/src/data/show_glossary_scope.dart';
 import 'package:compendium_app/src/screens/glossary/compound_editor_screen.dart';
 import 'package:compendium_app/src/widgets/figure_list_editor.dart';
 import 'package:compendium_core/compendium_core.dart';
+import 'package:compendium_core/testing.dart';
 import 'package:drift/drift.dart' show driftRuntimeOptions;
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/rendering.dart' show RenderParagraph;
@@ -1259,6 +1260,49 @@ void main() {
       findsOneWidget,
     );
   });
+
+  for (final (ender, shown) in const [('face', true), ('circle', false)]) {
+    testWidgets('a hall walk ending $ender offers whom it faces: $shown '
+        '(#2911)', (tester) async {
+      await pump(
+        tester,
+        initial: UserGlossaryEntry(
+          id: 'hall-$ender',
+          kindName: UserGlossaryEntryKind.compound.name,
+          name: 'up and $ender',
+          definition: 'A walk up the hall.',
+          description: 'A walk up the hall.',
+          payload: CompoundDefinition(
+            params: const [
+              CompoundParam(key: 'who', kind: ParamKind.dancerSet),
+            ],
+            figures: [
+              testFigure(
+                move: 'up_the_hall',
+                params: {'who': 'everyone', 'ender': ender, 'beats': 8},
+              ),
+            ],
+            bindings: const [
+              CompoundSlotBinding(
+                figureIndex: 0,
+                slotKey: 'who',
+                paramKey: 'who',
+              ),
+            ],
+          ).toJson(),
+          createdAt: created,
+        ),
+      );
+      expect(
+        find.byKey(const ValueKey('compound-binding-0-ender')),
+        findsOneWidget,
+      );
+      expect(
+        find.byKey(const ValueKey('compound-binding-0-faceWhom')),
+        shown ? findsOneWidget : findsNothing,
+      );
+    });
+  }
 
   testWidgets('a parameter of another kind is shown, disabled, with the '
       'reason', (tester) async {

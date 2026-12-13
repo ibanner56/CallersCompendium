@@ -216,6 +216,49 @@ void main() {
       expect(contraTaxonomy.validateFigure(back), isEmpty);
     });
 
+    test('an ECD end facing and a face step read back (ECD v2)', () {
+      // #2861: values, params and a movement the frozen dictionary has never
+      // seen still read back exactly, and validate as the same figures.
+      final figures = [
+        testFigure(
+          move: 'ecd_cross',
+          params: const {
+            'who': ['partners'],
+            'endFacing': ecdEndFacingDancer,
+            ecdEndFacingWhomParam: 'firstCorners',
+            'beats': 4,
+          },
+        ),
+        testFigure(
+          move: 'ecd_lead',
+          params: const {
+            'who': ['ones'],
+            'endFacing': ecdEndFacingCustom,
+            ecdEndFacingTextParam: 'the music',
+            'beats': 4,
+          },
+        ),
+        testFigure(
+          move: 'ecd_face',
+          params: const {
+            'who': ['everyone'],
+            'endFacing': 'up',
+            'beats': 2,
+          },
+        ),
+      ];
+      final json = _bundle(figures: figures);
+      final read = decodeArchive(decodeDanceLink(encodeDanceLink(json)));
+      expect(read.errors, isEmpty);
+      final source = read.archive.dances.single.figuresSource;
+      final back = (source as DecodedFigures).figures;
+      expect(back, figures);
+      final ecd = shippedTaxonomies.forForm(DanceForm.ecd);
+      for (final figure in back) {
+        expect(ecd.validateFigure(figure), isEmpty, reason: figure.move);
+      }
+    });
+
     test("an English group's destination reads back (ECD taxonomy v2)", () {
       // #2875: a container's own destination, with a custom one's words, is
       // a key and values the frozen dictionary has never seen; it still
@@ -355,6 +398,38 @@ void main() {
       for (final figure in back) {
         expect(ecdTaxonomy.validateFigure(figure), isEmpty);
       }
+    });
+
+    test('an ECD mirror shoulder round and a turn single relative to the '
+        'partner read back (#2829)', () {
+      // ECD taxonomy v2: values the frozen dictionary has never seen travel
+      // as plain text and read back exactly.
+      final figures = [
+        testFigure(
+          move: 'ecd_shoulder_round',
+          params: {
+            'who': const ['partners'],
+            'shoulder': mirrorSide,
+            'beats': 8,
+          },
+          note: 'role1s by the right, role2s by the left',
+        ),
+        for (final side in [ecdTowardPartner, ecdAwayFromPartner])
+          testFigure(
+            move: 'ecd_turn_single',
+            params: {
+              'who': const ['partners'],
+              'shoulder': side,
+              'beats': 4,
+            },
+          ),
+      ];
+      final json = _bundle(figures: figures);
+      final read = decodeArchive(decodeDanceLink(encodeDanceLink(json)));
+      expect(read.errors, isEmpty);
+      final back =
+          (read.archive.dances.single.figuresSource as DecodedFigures).figures;
+      expect(back, figures);
     });
 
     test('keeps characters outside Latin-1 byte for byte', () {

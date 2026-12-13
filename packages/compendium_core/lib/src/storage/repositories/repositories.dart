@@ -977,6 +977,7 @@ class CompendiumRepositories {
     rollAwayPreV41HalfSashayRepairDoneKey: null,
     callersBoxRollAwayStayPutRepairDoneKey: null,
     starPromenadeCenterNoteMigrationDoneKey: null,
+    ecdTurnSingleFacingNoteMigrationDoneKey: null,
     ecdSetBothSidesBackfillDoneKey: null,
     shareableTextNormalisationScopeKey: _normalisationScope,
     normalisationDerivedIndexRepairDoneKey: null,
@@ -1137,6 +1138,10 @@ class CompendiumRepositories {
         onProgress: onDerivedRebuildProgress,
       );
       rebuiltThisCall = await _migrateStarPromenadeCenterNotesIfNeeded(
+        alreadyRebuilt: rebuiltThisCall,
+        onProgress: onDerivedRebuildProgress,
+      );
+      rebuiltThisCall = await _migrateEcdTurnSingleFacingNotesIfNeeded(
         alreadyRebuilt: rebuiltThisCall,
         onProgress: onDerivedRebuildProgress,
       );
@@ -3252,6 +3257,82 @@ class CompendiumRepositories {
     }
 
     await _writeSweepMarker(ecdSetBothSidesBackfillDoneKey, '"done"');
+    return alreadyRebuilt || rewroteAny;
+  }
+
+  /// Moves an ECD turn single's end facing from the note the ECD line reader
+  /// wrote before ECD taxonomy v2 into `endFacing` and `endFacingWhom`
+  /// (#2861, the maintainer's ruling of 13 December 2026): only a figure with
+  /// exactly one `end facing partners` or `end facing neighbors` part in its
+  /// note and no end facing stated yet, and that part is removed in the same
+  /// write ([DanceRepository.migrateEcdTurnSingleFacingNoteFigures]). Every
+  /// other note is left alone, so a second run finds nothing to do.
+  ///
+  /// Not scoped to a source, as [_migrateStarPromenadeCenterNotesIfNeeded]
+  /// is not: the phrase means the same whoever stored it.
+  ///
+  /// Row rewrites and the durable derived-rebuild marker are committed
+  /// together, then the derived rows are rebuilt (the moved facing is in each
+  /// row's stored params and canonical text), then the marker is written.
+  Future<bool> _migrateEcdTurnSingleFacingNotesIfNeeded({
+    required bool alreadyRebuilt,
+    DerivedRebuildProgressCallback? onProgress,
+  }) async {
+    final done = await db
+        .customSelect(
+          'SELECT 1 FROM settings WHERE key = ? AND deleted_at IS NULL',
+          variables: [
+            Variable.withString(ecdTurnSingleFacingNoteMigrationDoneKey),
+          ],
+        )
+        .get();
+    if (done.isNotEmpty) return alreadyRebuilt;
+
+    final rows = await db
+        .customSelect(
+          'SELECT id, figures_json FROM dances',
+          readsFrom: {db.dances},
+        )
+        .get();
+    var rewroteAny = false;
+    await db.transaction(() async {
+      for (final row in rows) {
+        final figures = _decodeSweepFigures(row.read<String>('figures_json'));
+        // Skipped, not rewritten: the stored bytes stay exactly as they are.
+        if (figures == null) continue;
+        final migrated = dances.migrateEcdTurnSingleFacingNoteFigures(figures);
+        if (identical(migrated, figures)) continue;
+        rewroteAny = true;
+        // normalization-structure-exempt: derived maintenance writes encoded
+        // figures already produced from the canonical dance model.
+        await db.customUpdate(
+          // sync-invariant-exclusion: maintenance-backfill is idempotent; not a sync record edit.
+          'UPDATE ${db.dances.actualTableName} SET figures_json = ? '
+          'WHERE id = ?',
+          variables: [
+            Variable<String>(encodeFigures(migrated)),
+            Variable<String>(row.read<String>('id')),
+          ],
+          updates: {db.dances},
+          updateKind: UpdateKind.update,
+        );
+      }
+      if (rewroteAny) {
+        await _writeSweepMarker(derivedRebuildRequiredKey, 'true');
+      }
+    });
+
+    if (rewroteAny) {
+      await runDerivedRebuild(onProgress: onProgress);
+      await db.customUpdate(
+        'DELETE FROM ${db.settings.actualTableName} WHERE key = ?',
+        variables: [Variable<String>(derivedRebuildRequiredKey)],
+        updates: {db.settings},
+        updateKind: UpdateKind.delete,
+      );
+    }
+
+    await _writeSweepMarker(ecdTurnSingleFacingNoteMigrationDoneKey, '"done"');
     return alreadyRebuilt || rewroteAny;
   }
 }

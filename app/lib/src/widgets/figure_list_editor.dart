@@ -903,6 +903,9 @@ class _FigureListEditorState extends State<FigureListEditor>
         context,
         widget.taxonomy,
       ),
+      // A line the dance's own figures leave unrecognized is read with the
+      // other borrowing form's grammar (ADR-010 §4.4).
+      danceForm: BorrowedFiguresScope.danceFormReadOf(context),
       shorthands: widget.shorthandMappings,
       dialect: _dialect,
       formationShape: widget.formationShape,
@@ -982,6 +985,9 @@ class _FigureListEditorState extends State<FigureListEditor>
         context,
         widget.taxonomy,
       ),
+      // A line the dance's own figures leave unrecognized is read with the
+      // other borrowing form's grammar (ADR-010 §4.4).
+      danceForm: BorrowedFiguresScope.danceFormReadOf(context),
       shorthands: widget.shorthandMappings,
       dialect: _dialect,
       formationShape: widget.formationShape,
@@ -4062,8 +4068,9 @@ class _FigureDraftCardState extends State<_FigureDraftCard> {
     // `other`, so it is offered only then; core's `applyParamChange` seeds it
     // when `other` is picked and drops it when a named fraction is. An ECD
     // destination's selector and words (v2, #2860) follow the same pattern,
-    // shown only for `placeOf` and `custom`, as do a forward and back's words
-    // (#2808), only while its formation is `custom`.
+    // shown only for `placeOf` and `custom`, as do an ECD end facing's dancer
+    // and words (v2, #2861), only for `facingDancer` and `custom`, and a
+    // forward and back's words (#2808), only while its formation is `custom`.
     // A mirror figure's `center` (v41, #2829) only while it is mirrored.
     // A balance (contra v41, ECD v2; #2809) shows `formation` only for
     // everyone and `hand` otherwise, or in a star, and the formation's own
@@ -4937,6 +4944,7 @@ class _MeanwhileSideEditorState extends State<_MeanwhileSideEditor> {
         // As for a top-level figure: the amount only while `other`, and the
         // fraction rule below keeps `other` with one (#2120); an ECD
         // destination's selector or words only while their value is chosen,
+        // an ECD end facing's dancer or words likewise (#2861),
         // and a forward and back's words only while its formation is `custom`
         // (#2808).
         .where((e) => !hidesDependentParam(e.key, draft.params))
@@ -5038,6 +5046,15 @@ class _MeanwhileSideEditorState extends State<_MeanwhileSideEditor> {
                     value: v,
                   ) &&
                   !applyEcdDestinationChange(
+                    widget.taxonomy,
+                    move: draft.move!,
+                    params: draft.params,
+                    key: entry.key,
+                    value: v,
+                  ) &&
+                  // An ECD end facing's dancer or words likewise follow the
+                  // value that reads them (ECD v2, #2861).
+                  !applyEcdEndFacingChange(
                     widget.taxonomy,
                     move: draft.move!,
                     params: draft.params,
@@ -5220,7 +5237,9 @@ class _LingoCustomTextFieldState extends State<_LingoCustomTextField> {
     }
     if (widget.taxonomy != old.taxonomy) {
       // The entry taxonomy, as in initState: words are read with the dance's
-      // own form, not the wider taxonomy rows are resolved with.
+      // own form, not the wider taxonomy rows are resolved with. Unlike a
+      // typed line, marked words read no other form's figures (ADR-010 §4.4
+      // covers lines of figures, not the words of a note).
       _controller.updateTaxonomy(
         BorrowedFiguresScope.entryTaxonomyReadOf(context, widget.taxonomy),
       );
@@ -5354,7 +5373,9 @@ class _NoteFieldState extends State<_NoteField> {
     }
     if (widget.taxonomy != old.taxonomy) {
       // The entry taxonomy, as in initState: words are read with the dance's
-      // own form, not the wider taxonomy rows are resolved with.
+      // own form, not the wider taxonomy rows are resolved with. Unlike a
+      // typed line, marked words read no other form's figures (ADR-010 §4.4
+      // covers lines of figures, not the words of a note).
       _controller.updateTaxonomy(
         BorrowedFiguresScope.entryTaxonomyReadOf(context, widget.taxonomy),
       );
@@ -5460,7 +5481,9 @@ class _SnippetFieldState extends State<_SnippetField> {
     }
     if (widget.taxonomy != old.taxonomy) {
       // The entry taxonomy, as in initState: words are read with the dance's
-      // own form, not the wider taxonomy rows are resolved with.
+      // own form, not the wider taxonomy rows are resolved with. Unlike a
+      // typed line, marked words read no other form's figures (ADR-010 §4.4
+      // covers lines of figures, not the words of a note).
       _controller.updateTaxonomy(
         BorrowedFiguresScope.entryTaxonomyReadOf(context, widget.taxonomy),
       );

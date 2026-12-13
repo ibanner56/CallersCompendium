@@ -57,6 +57,18 @@ void main() {
               'where': 'across',
             },
           ),
+          // `where` carries since contra v41 (survey batch F).
+          (
+            'hey_for_three',
+            {'who': 'onesRole1', 'whom': 'twosRole2', 'where': 'along'},
+          ): (
+            'ecd_hey_for_three',
+            {
+              'who': ['onesRole1'],
+              'whom': 'twosRole2',
+              'where': 'along',
+            },
+          ),
           ('long_lines', {'beats': 8}): (
             'ecd_forward_and_back',
             {'beats': 8, 'goBack': true, 'distance': 'double'},
@@ -122,6 +134,8 @@ void main() {
       expect(_twin('star', {'hand': 'right', 'grip': 'wristGrip'}), isNull);
       // A balance-and-swing: the ECD swing has no balance before it.
       expect(_twin('swing', {'prefix': 'balance'}), isNull);
+      // A hey for three on a diagonal: ECD's hey path names none (v41).
+      expect(_twin('hey_for_three', {'where': 'leftDiagonal'}), isNull);
       // A swing ending facing along: not an ECD ending.
       expect(_twin('swing', {'endFacing': 'along'}), isNull);
       // Forward and back in squares: not an ECD formation.

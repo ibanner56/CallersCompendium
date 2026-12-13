@@ -16,7 +16,7 @@ community usage (aligned with The Caller's Box, e.g. "shoulder round" not
 - [Move list v1 (~47)](#move-list-v1-47) — 38 lines
 - [Implementation status (v0.1 engine, roadmap 2.4)](#implementation-status-v01-engine-roadmap-24) — 683 lines
 - [Validation & rendering](#validation--rendering) — 88 lines
-- [Taxonomy version history](#taxonomy-version-history) — 2626 lines
+- [Taxonomy version history](#taxonomy-version-history) — 3095 lines
 - [Dance links and taxonomy bumps](#dance-links-and-taxonomy-bumps) — 69 lines
 - [Open questions (to resolve during implementation, with user input)](#open-questions-to-resolve-during-implementation-with-user-input) — 10 lines
 <!-- /section-index -->
@@ -142,7 +142,7 @@ copy as a twin of the original.
 |---|---|---|
 | dancerSet | everyone, larks*, robins*, ones, twos, threes, fours, partners, neighbors, sameRoles, shadows, secondShadows, prevNeighbors, prevRole1s, prevRole2s, nextNeighbors, nextRole1s, nextRole2s, thirdNeighbors, fourthNeighbors, firstCorners, secondCorners, thirdCorners, opposites, prevPartners, nextPartners, … | *canonical role IDs are `role1`/`role2` — see below. Positional/relational tokens (all except `role1s`/`role2s`) are also **dialect-substitutable** via the dialect `dancers` map. The four `prevRole1s`/`prevRole2s`/`nextRole1s`/`nextRole2s` (v40) read in the dialect's role words ("next larks") unless it rewords them. The five mixer partner-series tokens (`prevPartners`/`nextPartners`/`thirdPartners`/`fourthPartners`/`fifthPartners`) are offered in the **figure editor dropdown only when the dance is marked a mixer** — unless the figure already stores one of them, in which case it remains visible and selectable on that figure (see `offerableDancerSets`). The tokens are unrestricted everywhere else (dialect editor, search, etc.). |
 | dancerPair | subset of dancerSet valid for the move | |
-| handedness / shoulder | right, left | a param's `choices` may add values, such as `unspecified`, `mirror` (v41: `allemande.hand`, `pull_by.hand`, and the `shoulder` of `do_si_do`, `pass_through` and `shoulder_round`) or `cloverleaf` (ECD `turn_single.shoulder`) |
+| handedness / shoulder | right, left | a param's `choices` may add values, such as `unspecified`, `mirror` (v41: `allemande.hand`, `pull_by.hand`, and the `shoulder` of `do_si_do`, `pass_through` and `shoulder_round`; ECD v2: `ecd_shoulder_round.shoulder`), `cloverleaf`, `towardPartner` or `awayFromPartner` (ECD `turn_single.shoulder`, the last two since ECD v2) |
 | spinDirection | clockwise, counterclockwise | a param's `choices` may add values, such as `unspecified`, or `mirror` (v41: `mad_robin.direction`) |
 | rotation | 0.25 … 2.5 in quarter steps | replaces ContraDB degrees (90–900) |
 | places | 1 … 10 int | ring/star travel; replaces ContraDB degrees; renders "N places". `circle.places` and `star.places` may also be `unspecified`, which renders nothing (v39). A spec may set a lower maximum (`ParamSpec.maxPlaces`): `zig_zag.places` is 1 … 5 and renders as extra zig and zag words, not "N places" (v41). A spec may also take half a place (`ParamSpec.halfPlace`), the number 0.5: only `zig_zag.places`, a veer (v41, #2919) |
@@ -176,7 +176,7 @@ circular hey (alias: square hey; v36, not in ContraDB) · contra corners · cros
 dolphin hey · down the hall · up the hall · facing star · figure 8 ·
 form long wave / ocean wave / long waves · forward and back (alias: long
 lines; v39, formations beyond ContraDB) · gate (alias: hand cast, v40) ·
-give & take ·
+give & take · grand chain (v41, not in ContraDB) ·
 **shoulder round** (was gyre/gypsy; keyword-searchable under old names) ·
 hey · hey for three (v39, not in ContraDB) · mad robin · orbit · pass by · pass through · petronella ·
 poussette · promenade · pull by (dancers/direction) · revolving door ·
@@ -2113,7 +2113,10 @@ If the amended change needs that pass to re-run, it needs a marker of its own.
       imports are unchanged: The Caller's Box writes a bare "Trade the wave",
       which names none of the wave it ends in, so it stays custom text, and
       ContraDB has no such figure, so its advanced filter refuses a
-      `trade_the_wave` leaf. The note-tail rule now sees `trade the wave` (and
+      `trade_the_wave` leaf. *(Later, with no taxonomy change: The Caller's Box
+      also writes the figure glossed, naming the wave it ends in, and the
+      importer reads that form since survey batch F; see imports.md, "Caller's
+      Box glossed headings". The bare name still stays custom text.)* The note-tail rule now sees `trade the wave` (and
       the search keyword `trade wave`) as a move's name, so a typed line whose
       note would start with it (`neighbors balance, trade the wave`) stays
       custom rather than a figure with that note.
@@ -2248,7 +2251,9 @@ If the amended change needs that pass to re-run, it needs a marker of its own.
       numeral, `hey for 3`, alone (a typed phrasing, as `hey for 4` is the
       hey's) or opening the display line. No importer reads it, so imports
       are unchanged: ContraDB has no such figure, and its advanced filter
-      refuses a `hey_for_three` leaf. The figure-text corpus fixture has one
+      refuses a `hey_for_three` leaf. *(Later, v41: The Caller's Box's two
+      heys for three at once import as a meanwhile of two; see the v41
+      entry.)* The figure-text corpus fixture has one
       line for it, from a beta tester's Caller's Companion library (`Hey for
       3 along set (N1 pass R, N2 L-sh, …)`), which states a direction and a
       four-pass list the move has no slots for; it stays custom text.
@@ -2833,6 +2838,33 @@ If the amended change needs that pass to re-run, it needs a marker of its own.
       the half); one also bound to another places param stays whole counts.
     - **Read-back and import:** `_veer` in `figure_parser.dart`, see
       `imports.md`. The rubric defers a veer, as it defers a longer weave.
+  - **`hey_for_three.where`** (survey batch F, the same v41). The Caller's
+    Box writes two heys for three at once, `Hey for three along (ones and
+    twos pass right to begin)` and `Hey for three across (ones pass NL to
+    begin) [M1+threes, W1+twos]`; 31 such figures in 29 dances of the
+    custom-figure survey's corpus imported as custom text before.
+    - **The maintainer's decisions** (2026-12-12): `where` is the standard
+      hey's ("match the `where` used on the standard hey"):
+      `ParamKind.direction`, default `across`. No new taxonomy version: v41
+      was unreleased.
+    - **Display:** a `where` other than `across` follows the name, as the
+      hey's does: "hey for three along - start with first role1 passing
+      second role2 by right shoulders". `across` shows nothing, so a figure
+      stored before displays as it did. Canonical text is unchanged
+      (`where` is not in the template), and so is the snippet signature.
+    - **Read-back and import:** `readDisplayedHeyForThree` reads the
+      direction back. The Caller's Box lines are read by
+      `tcbTwoHeysForThree`; see `imports.md`.
+    - **ECD migration:** `where` carries to `ecd_hey_for_three`, whose hey
+      path takes along and across; a diagonal, which it does not name, fails
+      ECD's validation, so such a figure has no twin.
+    - **Older devices (v40)** do not know `where`: `validateFigure` reports
+      `unknown_param` for a figure that holds one, and v40 displays the hey
+      for three without the direction, as it always did. The Caller's Box
+      reader stores `where` only when it is not `across` (the agent's call),
+      so only along lines carry it. (Read from the current code's validator
+      and v40's renderer, whose hey for three line has no direction slot; not
+      run on a v40 build.)
   - **`star_promenade.center` and `centerHand`** (#2789, the same v41):
     `star_promenade` gains `center` (dancerSet) and `centerHand`
     (handedness), both defaulting to `unspecified`, for who is in the center and
@@ -3480,6 +3512,107 @@ If the amended change needs that pass to re-run, it needs a marker of its own.
       reads "petronella" (the v40 display has no slot for them); not checked
       against a v40 build for this move. A plain petronella carries no key
       and reads as before.
+  - **Also in v41: a hall walk's `face` ender** (issue #2911; it joined the
+    unreleased v41 rather than bumping again, CONTRIBUTING.md "Versioned
+    formats"). The Caller's Box writes a line that turns to face someone at
+    the end of a walk down or up the hall as a counted line of its own,
+    `(6) In a line of four, go up the hall` then `(2) Face neighbor`, which v40
+    kept as custom figures: 106 lines in 96 dances by the issue's census of
+    the maintainer's mirror, and 105 in 95 re-measured on the live catalogue
+    in the triage comment
+    (https://github.com/ibanner56/CallersCompendium/issues/2911#issuecomment-7663222307).
+    - **The maintainer's decisions (2026-12-13, recorded on the issue):** one
+      `ender` value, **`face`**, on both `down_the_hall` and `up_the_hall`,
+      plus a dancer param for whom the line faces. Rejected: a fixed set of
+      enders (`faceNeighbor`, `facePartner`, …), which grows with every
+      wording and names the dancer in the ender; and a bare `face` with every
+      word in the note, which leaves whom unfilterable. A facing of one dancer
+      (`Face woman two`) folds too.
+    - **`faceWhom`** (`dancerSet`, default `unspecified`, the full dancer
+      domain plus the sentinel) is that dancer, as a courtesy turn's
+      `endFacing` is. Named `faceWhom` rather than `endFacing` because a
+      swing's `endFacing` holds a direction, and the hall already has a
+      `facing`, the way the line faces while it walks *(agent's call)*.
+    - **Stored only beside `face`.** `Taxonomy.dropUnstatedParams` drops an
+      unstated `faceWhom`, and any `faceWhom` while the ender is not `face`;
+      `applyParamChange` removes it when cleared, when set beside another
+      ender, and when the ender leaves `face`; the editor shows it only
+      beside `face` (`hidesDependentParam`). So no hall walk that does not end
+      facing someone stores a new key. Neither hall's default ender is `face`.
+    - **Canonical text is unchanged**: like every hall ender, `face` and
+      `faceWhom` are not in the `{who} {move} {facing}` template, so no
+      stored figure's FTS or dedupe text moves and no derived rebuild runs.
+      The display summary adds ` and turn to face <dancer>` in the dialect's
+      words (`up the hall and turn to face neighbor`), or ` and turn to face`
+      when no dancer is stated, where the importer keeps the source's words as
+      the note *(agent's call)*. ContraDB has no such ender, so like
+      `bendTheLine` the wording is our own.
+    - **Imports.** The Caller's Box cross-line merge folds a counted facing
+      line straight after a hall walk in the same phrase into it, summing the
+      beats; see `docs/design/imports.md`. The figure-text reader
+      (`contradb_figure_dialect.dart`) reads the display's `and turn to face
+      <dancer>` back as `face` and `faceWhom`, so a summary round-trips.
+      ContraDB's ender chooser has no facing value, so a ContraDB dance never
+      states one, and the repository has no ContraDB export.
+    - **Elsewhere:** the rubric holds `face` (`compendium_rubric`
+      `HallEnder.face`, `UnsupportedParam`, with the shape enders). Re-check
+      does not fold across figures, so a dance imported before keeps its
+      two figures until it is imported again.
+    - **Older devices (v40)** do not know either: `validateFigure` reports
+      `invalid_param_value` for `ender: face` and `unknown_param` for
+      `faceWhom`, read from the v40 code, not run on a v40 build. A hall walk
+      with any other ender carries neither and reads as before.
+  - **Also in v41: `grand_chain`** (issue #2950, amending this unreleased
+    version): `who` (`role1s` or `role2s`, default `role2s`), `places` (1 to
+    3, default 2) and `beats` (8; good counts 8 and 10). It is The Caller's
+    Box's grand chain, which its glossary defines under "Grand [role2s]
+    chain", and CALLERLAB Mainstream's Four [role2s] Chain (21.b): more than
+    two couples facing into a ring, one role stars in the middle and is
+    courtesy turned by someone other than the dancer they left. The
+    role2s star by the right hand; the Caller's Box's "Grand [role1s] chain"
+    stars by the left and courtesy turns clockwise, the mirror image, as
+    `chain` is. No `hand` param holds either; the role implies it. The
+    Caller's Box's default is four couples and two places, to the diagonal
+    opposite.
+    - **The maintainer's decision** (2026-12-13, on #2950): add it to the
+      contra taxonomy as a move of its own. Rejected: a `four` flag on
+      `chain`, as the square taxonomy's `sq_chain` has (ADR-007 §7.4),
+      because `chain` has a direction across or along the set where this
+      has places round a ring, and it would render as "four role2s chain"
+      rather than the source's words. Also rejected: borrowing `sq_chain`
+      from squares under ADR-010, which squares are not yet in (§4.8), and
+      which §4.4 would refuse in any case, since contra's `chain` is a
+      namesake of `sq_chain`.
+    - **A namesake of ECD's `ecd_grand_chain`**, which is a different
+      movement counted in changes (ADR-006 Q5). Each shadows the other as a
+      borrowed figure (ADR-010 §2), so ADR-010's fallback will not read a
+      contra dance's "grand chain" line as ECD's. The namesake report pairs
+      the two; no twin maps one onto the other.
+    - **Reading.** The shared grammar (`_grandChain` in
+      `figure_parser.dart`) reads `<role> grand chain` and the glossary's
+      `grand <role> chain`, then an optional `<count> place(s)` and `to
+      <dancer>`, kept as the note. The Caller's Box's
+      `_tcbToNumberedTarget` keeps a `to corner C2` as the note, as it does
+      for `chain`, and its annotation strip keeps a prose `(…)` as the note.
+      Of the six corpus lines (`figure_text_corpus.txt:6559-6905`), four
+      read; `Robins grand chain, form ring of 8` and a line ending `, with
+      New Partner` stay custom, as their tails are not a target or an
+      annotation. *The implementer's call:* a comma tail is not read as a
+      note, because a comma joins a second figure elsewhere in the Caller's
+      Box's text, and a rule written for these two lines could take one.
+      Rejected: keeping any tail as the note, as the issue's first criteria
+      said.
+    - Privacy: figure params inside the already-classified dance figures
+      column, so no registry entry is added.
+    - Migration: none, and no rebuild. A new move changes no stored figure;
+      Re-check unrecognized figures reads lines already imported as
+      custom, as typed entry reads them, so a long `(…)` annotation (line
+      6879) stays custom there though an import reads it. **Older devices
+      (v40)** show a synced grand chain by its raw ID, as an unknown move
+      with its params kept (the #358 fallback), read from the code, not
+      checked against a v40 build. A user's own figure already named "grand
+      chain" now meets the app's, and its page offers the rename or switch
+      that any later-shipped name gets.
 
 ### ECD taxonomy versions
 
@@ -3655,8 +3788,8 @@ bumps](#dance-links-and-taxonomy-bumps)).
     - A line of four's facing is the movement's `endFacing` (`up` or `down`),
       shown in that param's own words: "two-hand turn and face up, into a line
       of four". So a dialect's wording keeps the facing whether or not it
-      shows the destination. Today seven movements take `endFacing`; #2861
-      gives it to the rest.
+      shows the destination. Every movement that takes a destination takes
+      `endFacing` (#2861, below).
     - Wording: "to first corners' place" (the selector in the dialect's terms,
       made possessive as they stand), "to {words}" for `custom`, "into a line of four",
       "into a square", "into a diamond", "into Becket formation". A `placeOf`
@@ -3774,6 +3907,71 @@ bumps](#dance-links-and-taxonomy-bumps)).
     devices** keep a synced one in the container's params without showing or
     indexing it, as they keep a title; once updated, that dance's search text
     lacks it until something rebuilds the index, as for `ecd_spiral`.
+- v2, also: **end facing** (#2861, ADR-006 §6.1 and §9.7; the maintainer's
+    rulings of 13 December 2026).
+    - `endFacing` (`ecdEndFacings`) gains `facingDancer` and `custom`, after
+      `up`, `down`, `in` and `out`. Each movement that takes `endFacing`
+      gains two params, `endFacingWhom` (`ecdEndFacingWhomParam`, a
+      `ParamKind.dancerSet` over `ecdSelectors`), the dancers a
+      `facingDancer` faces, and `endFacingText` (`ecdEndFacingTextParam`,
+      `ParamKind.text`), the words of a `custom` one. They follow the
+      destination's pattern: stored only while their value reads them and
+      they state something (`keepsEcdEndFacingWhom`,
+      `keepsEcdEndFacingText`), removed by `dropUnstatedParams`, dropped by
+      `applyParamChange` (`applyEcdEndFacingChange`) when `endFacing` leaves
+      their value, and shown by the editor only beside it
+      (`hidesDependentParam`). The names were the maintainer's choice,
+      rather than a value `facing` with `endFacingOf`.
+    - `endFacing` moves onto every ECD movement that takes a destination, 42
+      of them, turn single included (the maintainer's ruling); seven had it
+      at v1 (`ecdEndFacingV1Moves`). The 35 that gain it show it in their
+      template as `[and face {endFacing}]`, before the destination
+      ("ones back-to-back and face up, into a line of four"), except on a cast and a turn
+      single, where it follows it ("ones cast down to second place and face
+      out", "partners turn single right back to place and face in").
+      An unstated `endFacing` on those 35 is never stored
+      (`Taxonomy.neverStoresParamValue`), so a figure that states no facing
+      holds no key an ECD v1 build would refuse; the seven keep storing it
+      as at v1. Wording: "and face up", "and
+      face first corners" (the selector in the dialect's terms), "and face
+      {words}" for `custom`; a `facingDancer` or `custom` that states no
+      dancers or words reads as nothing.
+    - A standalone **face** step, `ecd_face` (`who`, `endFacing`,
+      `endFacingWhom`, `endFacingText`, `beats`), for "all face up" or "turn
+      to face partner". Its `endFacing` seeds `up` in the editor. It counts
+      2 beats by default: the maintainer's ruling, with a note that it may
+      change to 0 from user feedback.
+    - The line reader reads "and face {facing}", "end facing {facing}" and
+      "ending facing {facing}" after a movement that takes `endFacing`, where
+      a facing is `up`, `down`, `in`, `out` or a selector ("face partner",
+      "face first corners"). After a movement that does not take one, "and
+      face ..." is its own `face` step ("partners set and face partner"), as
+      are "face ...", "turn to face ..." and "turn and face ..." on their
+      own. Custom words are not read: "and face the music" stays unread.
+      "Turn single right face P" now reads as a turn single ending facing
+      partners rather than one with that note.
+    - **Keys.** `figureSnippetSignature` leaves out an unstated `endFacing`
+      on the 35 movements that gain it, and adds the two new params only
+      when their value reads them, so no figure a v1 build stored changes
+      its snippet key unless the migration below rewrites it; `figureCanonicalKey` drops the two params unless their
+      value reads them. Canonical and display text change only for figures
+      with a stated end facing on one of the 35, which no v1 build could
+      store, and for the turn singles the migration below rewrites: their
+      snippet key now holds the facing, so a walkthrough snippet saved for
+      such a turn single no longer applies to it.
+    - **Migration.** A turn single stored with a note part reading exactly
+      "end facing partners" or "end facing neighbors" (the v1 reader's
+      reading of `face P` and `face N`), and no end facing, gets
+      `endFacing: facingDancer` with that selector, and loses that note
+      part. It runs once per install on open
+      (`ecdTurnSingleFacingNoteMigrationDoneKey`, an install-state key kept
+      out of backups) and on every archive restore. Like the star promenade
+      repair, a note synced from an older peer after the sweep has run is
+      not migrated.
+    - **Older devices (ECD v1)** don't know the two values or the two params,
+      or `ecd_face`, and their `validateFigure` refuses a figure that holds
+      one; a v1 editor resets an out-of-domain `endFacing` to not stated, as
+      for the destinations.
 
 - v2, also (`ecd_set.bothSides`, issue #2850, ADR-006 §7.1): whether a set
     goes to its `direction` and back to the other side (`true`, the usual
@@ -3882,6 +4080,56 @@ bumps](#dance-links-and-taxonomy-bumps)).
       need no re-index; its validation rejects the value as
       `invalid_param_value`, as for any value a build does not know. No
       stored figure changes.
+- v2, also (mirror figures, issue #2829, ADR-006 §7.2 and §9.7): a
+    shoulder round by opposite shoulders, and a turn single toward or away
+    from the partner.
+    - **Who decided.** That these two are tracked as mirror figures: the
+      maintainer, 10 and 11 December 2026. On 12 December 2026: the turn
+      single's two values beside `cloverleaf` (a mirror flag with a stored
+      side was rejected, since "away from partner" names no side); the same
+      `mirror` token in shoulder round's `shoulder` as contra's; and that a
+      line giving each role its shoulder keeps those words as the note
+      (storing the mirror alone, which loses which role took which shoulder,
+      and leaving the line `custom` were rejected). The display words, the
+      line reader's phrases, and keeping ECD's mirror out of contra's
+      `mirrorSideParams` are the implementer's calls. Making toward and away
+      from the partner each other's opposite was the implementer's call too,
+      and the maintainer confirmed it on 12 December 2026 (leaving them
+      without an opposite, as `cloverleaf` is, was rejected).
+    - **Values.** `ecd_shoulder_round.shoulder` gains `mirror`
+      (`mirrorSide`). `ecd_turn_single.shoulder` gains `towardPartner` and
+      `awayFromPartner` (`ecdTowardPartner`, `ecdAwayFromPartner`). No kind
+      changes, and no other ECD move takes these values. ECD's mirror has no
+      `center`: it is listed in `ecdMirrorSideParams`, apart from contra's
+      `mirrorSideParams`, so none of the center rules (`isMirrored`,
+      `hidesMirrorCenter`, `dropStrayMirrorCenter`, the split words) applies
+      to it. `readsAsMirror` and `mirrorSideParamOf` cover both forms for the
+      renderer.
+    - **Display and canonical text.** "partner mirror shoulder round" in
+      the display, "partners mirror shoulder round" in canonical text: the
+      word goes before the move name, a dialect's own name included, and the
+      side slot is empty, as for contra's mirror. A dialect wording that does
+      not show the move name falls back to the default line, which keeps the
+      mirror, and a "while" line reads "doing a mirror shoulder round".
+      "turn single away from partner", "turn single toward partner", or
+      "… each other" when partners are the subject. A `%S` move name states
+      no side for either. Every
+      figure stored before keeps its canonical text, since no stored figure
+      holds the new values; so does its snippet key.
+    - **Line reader.** See [imports.md](imports.md) ("Mirror figures" under
+      the ECD lines).
+    - **Opposites.** A mirror is its own opposite, as in contra.
+      `towardPartner` and `awayFromPartner` are each other's: each dancer
+      turning by the other side turns the other way relative to the partner.
+      `cloverleaf` still has none.
+    - **Counterparts** (ADR-010). A contra mirror shoulder round with no
+      `center` now has an ECD twin; one with a `center` still has none,
+      since ECD cannot hold the split.
+    - **Migration.** None: no stored figure changes. A line stored as
+      `custom` before v2 is read again by Re-check unrecognized figures.
+    - **Older devices (ECD v1)** reject the new values as
+      `invalid_param_value` where they validate a figure, as for the other v2
+      values. No v1 build was run to see how each path shows the refusal.
 
 ### Square taxonomy versions
 

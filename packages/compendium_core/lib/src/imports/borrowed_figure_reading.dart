@@ -1,0 +1,96 @@
+/// Reading a line of text as figures borrowed from another dance form
+/// (ADR-010 §4.4): the one rule free-text entry, Re-check unrecognized
+/// figures and the importers that route through it share.
+library;
+
+import '../model/enums.dart';
+import '../model/figure.dart';
+import '../taxonomy/figure_counterparts.dart';
+import '../taxonomy/form_figures.dart';
+import '../taxonomy/taxonomy.dart';
+
+/// The form whose grammar reads a line, in a dance of [danceForm], that the
+/// dance's own form's grammar did not (ADR-010 §4.4): the other of
+/// [borrowingForms] (contra for an English dance, English for a contra
+/// dance). Null for a form that borrows from none, a square dance (ADR-010
+/// §4.8), so a square's line never falls back, and nothing falls back to
+/// the square grammar.
+DanceForm? lendingFormOf(
+  DanceForm danceForm, {
+  FigureCounterparts? counterparts,
+}) {
+  final c = counterparts ?? shippedCounterparts;
+  if (!borrowingForms.contains(danceForm)) return null;
+  final own = ownFigureForm(danceForm, registry: c.registry);
+  final others = [
+    for (final form in borrowingForms)
+      if (form != own && c.registry.ownTaxonomy(form) != null) form,
+  ];
+  return others.length == 1 ? others.single : null;
+}
+
+/// Whether [figures] holds a line its reader did not read: a custom line
+/// the reader made of it ([CustomOrigin.importGap]), at any depth. A custom
+/// the user entered as such, or one a shorthand expands to, is a reading.
+bool leavesLineUnread(Iterable<Figure> figures) => figures.any(
+  (f) => f.isContainer
+      ? leavesLineUnread(f.subFigures)
+      : f.isCustom && f.customOrigin == CustomOrigin.importGap,
+);
+
+/// Whether a dance of [danceForm] takes [figures], a line's reading with
+/// [lender]'s grammar, as borrowed figures (ADR-010 §4.4): the whole line
+/// reads, every figure (each leaf of a container) is a figure of [lender]'s
+/// own taxonomy that resolves there, and none of them is shadowed in the
+/// dance ([FigureCounterparts.isShadowed]). An empty reading, a custom line
+/// anywhere in it, or a figure of a third form is not taken.
+bool takesBorrowedReading(
+  List<Figure> figures,
+  DanceForm danceForm,
+  DanceForm lender, {
+  FigureCounterparts? counterparts,
+}) {
+  final c = counterparts ?? shippedCounterparts;
+  final lenderTaxonomy = c.registry.ownTaxonomy(lender);
+  if (lenderTaxonomy == null || figures.isEmpty) return false;
+  bool takes(Figure f) {
+    if (f.isContainer) {
+      return f.subFigures.isNotEmpty && f.subFigures.every(takes);
+    }
+    return !f.isCustom &&
+        c.registry.formOfMoveId(f.move) == lender &&
+        lenderTaxonomy.resolve(f.move) != null &&
+        !c.isShadowed(f.move, danceForm);
+  }
+
+  return figures.every(takes);
+}
+
+/// The figures a line gives as borrowed figures in a dance of [danceForm],
+/// or null when it gives none (ADR-010 §4.4). Call it only when the dance's
+/// own form's grammar did not read the line: the dance's own reading always
+/// wins.
+///
+/// [read] reads the line as the caller reads one of a dance whose form's
+/// taxonomy is the one it is given (`TaxonomyRegistry.forForm` of the
+/// lending form, [lendingFormOf]), and returns null or an empty list when it
+/// reads nothing. Its reading is taken only when [takesBorrowedReading]
+/// does; otherwise the caller keeps the line as it was, an unrecognized
+/// figure. A square dance, or a form that borrows from none, never calls
+/// [read].
+List<Figure>? readBorrowedFigures(
+  DanceForm? danceForm,
+  List<Figure>? Function(Taxonomy lenderTaxonomy) read, {
+  FigureCounterparts? counterparts,
+}) {
+  if (danceForm == null) return null;
+  final c = counterparts ?? shippedCounterparts;
+  final lender = lendingFormOf(danceForm, counterparts: c);
+  if (lender == null) return null;
+  final figures = read(c.registry.forForm(lender));
+  if (figures == null ||
+      !takesBorrowedReading(figures, danceForm, lender, counterparts: c)) {
+    return null;
+  }
+  return figures;
+}

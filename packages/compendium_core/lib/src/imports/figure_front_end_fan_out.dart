@@ -709,7 +709,22 @@ Figure? _attemptLine(
     // so a `;` line `parseFigureLines` reads as two figures is not read here
     // as one figure and a note.
     if (plain != null && plain.isCustom) {
-      return tcbFigureWithTrailerNote(
+      // Batch F: a heading glossed after a colon ([tcbGlossedHeading]) and
+      // two heys for three at once ([tcbTwoHeysForThree]), tried first as
+      // `parseFigureLines` does.
+      return tcbGlossedHeading(
+            rawText,
+            beats: beats,
+            progression: progression,
+            taxonomy: taxonomy,
+          ) ??
+          tcbTwoHeysForThree(
+            rawText,
+            beats: beats,
+            progression: progression,
+            taxonomy: taxonomy,
+          ) ??
+          tcbFigureWithTrailerNote(
             rawText,
             beats: beats,
             progression: progression,
