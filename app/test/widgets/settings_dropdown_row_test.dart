@@ -14,11 +14,12 @@ Future<void> _pump(WidgetTester tester, double width) async {
     MaterialApp(
       home: Scaffold(
         body: SettingsDropdownRow(
-          title: const Text('Label', key: ValueKey('row-title')),
+          title: 'Label',
           subtitle: const Text('Subtitle'),
-          dropdownBuilder: (expanded) => AppDropdownField<int>(
+          dropdownBuilder: (expanded, label) => AppDropdownField<int>(
             key: const ValueKey('row-dropdown'),
             compact: true,
+            semanticLabel: label,
             fillWidth: expanded,
             value: 1,
             onChanged: (_) {},
@@ -35,6 +36,32 @@ Future<void> _pump(WidgetTester tester, double width) async {
 }
 
 void main() {
+  // The title is a node of its own, so a dropdown that is not given it
+  // announces only its value, "One, button" (#2906).
+  for (final width in [800.0, 320.0]) {
+    testWidgets('the dropdown is named by the row title at $width dp', (
+      tester,
+    ) async {
+      final handle = tester.ensureSemantics();
+      await _pump(tester, width);
+      expect(
+        tester.widget<ListTile>(find.byType(ListTile)).trailing,
+        width == 800 ? isNotNull : isNull,
+        reason: 'inline at 800 dp, on its own line at 320 dp',
+      );
+      expect(
+        tester.getSemantics(
+          find.descendant(
+            of: find.byKey(const ValueKey('row-dropdown')),
+            matching: find.byType(TextField),
+          ),
+        ),
+        isSemantics(label: 'Label', value: 'One', isButton: true),
+      );
+      handle.dispose();
+    }, variant: TargetPlatformVariant.all());
+  }
+
   testWidgets('with room, the dropdown is the ListTile trailing', (
     tester,
   ) async {
@@ -83,7 +110,7 @@ void main() {
     expect(
       tester.getTopLeft(dropdown).dy,
       greaterThanOrEqualTo(
-        tester.getBottomLeft(find.byKey(const ValueKey('row-title'))).dy,
+        tester.getBottomLeft(find.text('Label')).dy,
       ),
     );
     expect(find.text('Subtitle'), findsOneWidget);
@@ -104,10 +131,11 @@ void main() {
         ),
         home: Scaffold(
           body: SettingsDropdownRow(
-            title: const Text('Label'),
-            dropdownBuilder: (expanded) => AppDropdownField<int>(
+            title: 'Label',
+            dropdownBuilder: (expanded, label) => AppDropdownField<int>(
               key: const ValueKey('row-dropdown'),
               compact: true,
+              semanticLabel: label,
               fillWidth: expanded,
               value: 1,
               onChanged: (_) {},
@@ -146,10 +174,11 @@ void main() {
           ),
           home: Scaffold(
             body: SettingsDropdownRow(
-              title: const Text('Label'),
-              dropdownBuilder: (expanded) => AppDropdownField<int>(
+              title: 'Label',
+              dropdownBuilder: (expanded, label) => AppDropdownField<int>(
                 key: const ValueKey('row-dropdown'),
                 compact: true,
+                semanticLabel: label,
                 fillWidth: expanded,
                 value: 1,
                 onChanged: (_) {},
@@ -199,10 +228,11 @@ void main() {
           ),
           home: Scaffold(
             body: SettingsDropdownRow(
-              title: const Text('Label'),
-              dropdownBuilder: (expanded) => AppDropdownField<int>(
+              title: 'Label',
+              dropdownBuilder: (expanded, label) => AppDropdownField<int>(
                 key: const ValueKey('row-dropdown'),
                 compact: true,
+                semanticLabel: label,
                 fillWidth: expanded,
                 value: 1,
                 onChanged: (_) {},
@@ -249,10 +279,11 @@ void main() {
         ),
         home: Scaffold(
           body: SettingsDropdownRow(
-            title: const Text('Label'),
-            dropdownBuilder: (expanded) => AppDropdownField<int>(
+            title: 'Label',
+            dropdownBuilder: (expanded, label) => AppDropdownField<int>(
               key: const ValueKey('row-dropdown'),
               compact: true,
+              semanticLabel: label,
               fillWidth: expanded,
               value: 1,
               onChanged: (_) {},

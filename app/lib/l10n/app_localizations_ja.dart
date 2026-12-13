@@ -12773,6 +12773,9 @@ class AppLocalizationsJa extends AppLocalizations {
   String get settingsCallingCardsHeightLabel => '高さ';
 
   @override
+  String get settingsCallingCardsUnitLabel => '単位';
+
+  @override
   String get settingsCallingCardsUnitInches => 'インチ';
 
   @override

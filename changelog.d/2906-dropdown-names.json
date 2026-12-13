@@ -1,0 +1,9 @@
+{
+  "id": "2906-dropdown-names",
+  "user_visible": true,
+  "app": {
+    "fixed": [
+      "With a screen reader, a drop-down in Settings, in the advanced search, under Import's Source, or beside a custom calling-card size now says what it sets (\"Undo prompt, 10 seconds\") instead of only its value. Voice control can find these drop-downs by that name too."
+    ]
+  }
+}

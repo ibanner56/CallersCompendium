@@ -13302,6 +13302,9 @@ class AppLocalizationsDa extends AppLocalizations {
   String get settingsCallingCardsHeightLabel => 'Højde';
 
   @override
+  String get settingsCallingCardsUnitLabel => 'Enhed';
+
+  @override
   String get settingsCallingCardsUnitInches => 'Tommer';
 
   @override
