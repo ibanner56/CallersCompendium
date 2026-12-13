@@ -141,6 +141,9 @@ void main() {
     '_draftKey': 'programEditorDraftKey: kProgramEditorDraftKeyPrefix + id',
     '_customKey': 'customDialectsKeyFor(form) (DialectLibraryController)',
     '_activeKey': 'activeDialectRefKeyFor(form) (DialectLibraryController)',
+    'figureCountKey':
+        'figureCountFormatKey(form): kFigureCountFormat{Contra,Square,Ecd}Key '
+        '(CollectionSection)',
     'frameKey': 'kWindowFrameKey, injectable for tests (WindowService)',
     'search.settingsKey': 'savedSearchKeyPrefix + id (SavedSearch)',
     'programTemplateKey': 'kProgramTemplateKeyPrefix + id',
