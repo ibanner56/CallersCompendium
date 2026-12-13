@@ -16,7 +16,7 @@ community usage (aligned with The Caller's Box, e.g. "shoulder round" not
 - [Move list v1 (~47)](#move-list-v1-47) — 38 lines
 - [Implementation status (v0.1 engine, roadmap 2.4)](#implementation-status-v01-engine-roadmap-24) — 683 lines
 - [Validation & rendering](#validation--rendering) — 88 lines
-- [Taxonomy version history](#taxonomy-version-history) — 2626 lines
+- [Taxonomy version history](#taxonomy-version-history) — 3095 lines
 - [Dance links and taxonomy bumps](#dance-links-and-taxonomy-bumps) — 69 lines
 - [Open questions (to resolve during implementation, with user input)](#open-questions-to-resolve-during-implementation-with-user-input) — 10 lines
 <!-- /section-index -->
@@ -3480,6 +3480,56 @@ If the amended change needs that pass to re-run, it needs a marker of its own.
       reads "petronella" (the v40 display has no slot for them); not checked
       against a v40 build for this move. A plain petronella carries no key
       and reads as before.
+  - **Also in v41: a hall walk's `face` ender** (issue #2911; it joined the
+    unreleased v41 rather than bumping again, CONTRIBUTING.md "Versioned
+    formats"). The Caller's Box writes a line that turns to face someone at
+    the end of a walk down or up the hall as a counted line of its own,
+    `(6) In a line of four, go up the hall` then `(2) Face neighbor`, which v40
+    kept as custom figures: 106 lines in 96 dances by the issue's census of
+    the maintainer's mirror, and 105 in 95 re-measured on the live catalogue
+    in the triage comment
+    (https://github.com/ibanner56/CallersCompendium/issues/2911#issuecomment-7663222307).
+    - **The maintainer's decisions (2026-12-13, recorded on the issue):** one
+      `ender` value, **`face`**, on both `down_the_hall` and `up_the_hall`,
+      plus a dancer param for whom the line faces. Rejected: a fixed set of
+      enders (`faceNeighbor`, `facePartner`, …), which grows with every
+      wording and names the dancer in the ender; and a bare `face` with every
+      word in the note, which leaves whom unfilterable. A facing of one dancer
+      (`Face woman two`) folds too.
+    - **`faceWhom`** (`dancerSet`, default `unspecified`, the full dancer
+      domain plus the sentinel) is that dancer, as a courtesy turn's
+      `endFacing` is. Named `faceWhom` rather than `endFacing` because a
+      swing's `endFacing` holds a direction, and the hall already has a
+      `facing`, the way the line faces while it walks *(agent's call)*.
+    - **Stored only beside `face`.** `Taxonomy.dropUnstatedParams` drops an
+      unstated `faceWhom`, and any `faceWhom` while the ender is not `face`;
+      `applyParamChange` removes it when cleared, when set beside another
+      ender, and when the ender leaves `face`; the editor shows it only
+      beside `face` (`hidesDependentParam`). So no hall walk that does not end
+      facing someone stores a new key. Neither hall's default ender is `face`.
+    - **Canonical text is unchanged**: like every hall ender, `face` and
+      `faceWhom` are not in the `{who} {move} {facing}` template, so no
+      stored figure's FTS or dedupe text moves and no derived rebuild runs.
+      The display summary adds ` and turn to face <dancer>` in the dialect's
+      words (`up the hall and turn to face neighbor`), or ` and turn to face`
+      when no dancer is stated, where the importer keeps the source's words as
+      the note *(agent's call)*. ContraDB has no such ender, so like
+      `bendTheLine` the wording is our own.
+    - **Imports.** The Caller's Box cross-line merge folds a counted facing
+      line straight after a hall walk in the same phrase into it, summing the
+      beats; see `docs/design/imports.md`. The figure-text reader
+      (`contradb_figure_dialect.dart`) reads the display's `and turn to face
+      <dancer>` back as `face` and `faceWhom`, so a summary round-trips.
+      ContraDB's ender chooser has no facing value, so a ContraDB dance never
+      states one, and the repository has no ContraDB export.
+    - **Elsewhere:** the rubric holds `face` (`compendium_rubric`
+      `HallEnder.face`, `UnsupportedParam`, with the shape enders). Re-check
+      does not fold across figures, so a dance imported before keeps its
+      two figures until it is imported again.
+    - **Older devices (v40)** do not know either: `validateFigure` reports
+      `invalid_param_value` for `ender: face` and `unknown_param` for
+      `faceWhom`, read from the v40 code, not run on a v40 build. A hall walk
+      with any other ender carries neither and reads as before.
 
 ### ECD taxonomy versions
 
@@ -3655,8 +3705,8 @@ bumps](#dance-links-and-taxonomy-bumps)).
     - A line of four's facing is the movement's `endFacing` (`up` or `down`),
       shown in that param's own words: "two-hand turn and face up, into a line
       of four". So a dialect's wording keeps the facing whether or not it
-      shows the destination. Today seven movements take `endFacing`; #2861
-      gives it to the rest.
+      shows the destination. Every movement that takes a destination takes
+      `endFacing` (#2861, below).
     - Wording: "to first corners' place" (the selector in the dialect's terms,
       made possessive as they stand), "to {words}" for `custom`, "into a line of four",
       "into a square", "into a diamond", "into Becket formation". A `placeOf`
@@ -3774,6 +3824,71 @@ bumps](#dance-links-and-taxonomy-bumps)).
     devices** keep a synced one in the container's params without showing or
     indexing it, as they keep a title; once updated, that dance's search text
     lacks it until something rebuilds the index, as for `ecd_spiral`.
+- v2, also: **end facing** (#2861, ADR-006 §6.1 and §9.7; the maintainer's
+    rulings of 13 December 2026).
+    - `endFacing` (`ecdEndFacings`) gains `facingDancer` and `custom`, after
+      `up`, `down`, `in` and `out`. Each movement that takes `endFacing`
+      gains two params, `endFacingWhom` (`ecdEndFacingWhomParam`, a
+      `ParamKind.dancerSet` over `ecdSelectors`), the dancers a
+      `facingDancer` faces, and `endFacingText` (`ecdEndFacingTextParam`,
+      `ParamKind.text`), the words of a `custom` one. They follow the
+      destination's pattern: stored only while their value reads them and
+      they state something (`keepsEcdEndFacingWhom`,
+      `keepsEcdEndFacingText`), removed by `dropUnstatedParams`, dropped by
+      `applyParamChange` (`applyEcdEndFacingChange`) when `endFacing` leaves
+      their value, and shown by the editor only beside it
+      (`hidesDependentParam`). The names were the maintainer's choice,
+      rather than a value `facing` with `endFacingOf`.
+    - `endFacing` moves onto every ECD movement that takes a destination, 42
+      of them, turn single included (the maintainer's ruling); seven had it
+      at v1 (`ecdEndFacingV1Moves`). The 35 that gain it show it in their
+      template as `[and face {endFacing}]`, before the destination
+      ("ones back-to-back and face up, into a line of four"), except on a cast and a turn
+      single, where it follows it ("ones cast down to second place and face
+      out", "partners turn single right back to place and face in").
+      An unstated `endFacing` on those 35 is never stored
+      (`Taxonomy.neverStoresParamValue`), so a figure that states no facing
+      holds no key an ECD v1 build would refuse; the seven keep storing it
+      as at v1. Wording: "and face up", "and
+      face first corners" (the selector in the dialect's terms), "and face
+      {words}" for `custom`; a `facingDancer` or `custom` that states no
+      dancers or words reads as nothing.
+    - A standalone **face** step, `ecd_face` (`who`, `endFacing`,
+      `endFacingWhom`, `endFacingText`, `beats`), for "all face up" or "turn
+      to face partner". Its `endFacing` seeds `up` in the editor. It counts
+      2 beats by default: the maintainer's ruling, with a note that it may
+      change to 0 from user feedback.
+    - The line reader reads "and face {facing}", "end facing {facing}" and
+      "ending facing {facing}" after a movement that takes `endFacing`, where
+      a facing is `up`, `down`, `in`, `out` or a selector ("face partner",
+      "face first corners"). After a movement that does not take one, "and
+      face ..." is its own `face` step ("partners set and face partner"), as
+      are "face ...", "turn to face ..." and "turn and face ..." on their
+      own. Custom words are not read: "and face the music" stays unread.
+      "Turn single right face P" now reads as a turn single ending facing
+      partners rather than one with that note.
+    - **Keys.** `figureSnippetSignature` leaves out an unstated `endFacing`
+      on the 35 movements that gain it, and adds the two new params only
+      when their value reads them, so no figure a v1 build stored changes
+      its snippet key unless the migration below rewrites it; `figureCanonicalKey` drops the two params unless their
+      value reads them. Canonical and display text change only for figures
+      with a stated end facing on one of the 35, which no v1 build could
+      store, and for the turn singles the migration below rewrites: their
+      snippet key now holds the facing, so a walkthrough snippet saved for
+      such a turn single no longer applies to it.
+    - **Migration.** A turn single stored with a note part reading exactly
+      "end facing partners" or "end facing neighbors" (the v1 reader's
+      reading of `face P` and `face N`), and no end facing, gets
+      `endFacing: facingDancer` with that selector, and loses that note
+      part. It runs once per install on open
+      (`ecdTurnSingleFacingNoteMigrationDoneKey`, an install-state key kept
+      out of backups) and on every archive restore. Like the star promenade
+      repair, a note synced from an older peer after the sweep has run is
+      not migrated.
+    - **Older devices (ECD v1)** don't know the two values or the two params,
+      or `ecd_face`, and their `validateFigure` refuses a figure that holds
+      one; a v1 editor resets an out-of-domain `endFacing` to not stated, as
+      for the destinations.
 
 - v2, also (`ecd_set.bothSides`, issue #2850, ADR-006 §7.1): whether a set
     goes to its `direction` and back to the other side (`true`, the usual

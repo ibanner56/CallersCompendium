@@ -104,12 +104,15 @@ String _possessive(String words) =>
 ///
 /// [placeOfWords] are the words of a `placeOf` destination's selector, which
 /// the caller names through the dialect ([ecdDestinationPhrase]).
+/// [endFacingWords] are, likewise, the words of the selector a
+/// [ecdEndFacingDancer] facing faces ("first corners"), ECD v2, #2861.
 String? ecdSlotWords(
   String moveId,
   String name,
   Map<String, Object?> params, {
   required bool forCanonical,
   String placeOfWords = '',
+  String endFacingWords = '',
 }) {
   final value = params[name];
   final move = moveId.substring(ecdMovePrefix.length);
@@ -124,6 +127,16 @@ String? ecdSlotWords(
         params: params,
         placeOfWords: placeOfWords,
       );
+    // A dancer faced reads as the dialect names them ("and face first
+    // corners"), and a `custom` facing as its own words; either reads as
+    // nothing until it says whom or what (ECD v2, #2861).
+    case 'endFacing' when value == ecdEndFacingDancer:
+      return endFacingWords;
+    case 'endFacing' when value == ecdEndFacingCustom:
+      return switch (params[ecdEndFacingTextParam]) {
+        final String text when text.trim().isNotEmpty => text.trim(),
+        _ => '',
+      };
     case 'withHands':
       return switch (value) {
         'yes' => 'with hands',

@@ -12,9 +12,10 @@ import 'taxonomy.dart';
 /// `crosses` and `casts` (#2863), the destinations of #2860 (§6.4), a
 /// balance's formation (#2809), a Mad Robin's `double` (#2862), a container's
 /// destination (#2875), the head couples and the head and side dancers by
-/// role as selectors (#2864), a set's [ecdSetBothSidesParam] (#2850), and
-/// mirror figures (#2829): a shoulder round's `mirror` shoulder and a turn
-/// single toward or away from the partner.
+/// role as selectors (#2864), a set's [ecdSetBothSidesParam] (#2850),
+/// end facing built from selectors, with a `custom` fallback and a `face`
+/// step of its own (#2861), and mirror figures (#2829): a shoulder round's
+/// `mirror` shoulder and a turn single toward or away from the partner.
 const int ecdTaxonomyVersion = 2;
 
 /// `ecd_set.bothSides` (ECD taxonomy v2, #2850): whether a set goes to its
@@ -193,11 +194,36 @@ const _fraction = ParamSpec(
   defaultValue: _u,
   choices: ['quarter', 'half', 'threeQuarter', 'full', _u],
 );
+
+/// The values an ECD `endFacing` can hold (ADR-006 §6.1), then
+/// [ParamVocab.unspecified]: the four directions, a dancer faced
+/// ([ecdEndFacingDancer], who in [ecdEndFacingWhomParam]), and `custom`
+/// with its own words in [ecdEndFacingTextParam] (v2, #2861; the
+/// maintainer, 10 and 13 December 2026).
+const List<String> ecdEndFacings = [
+  'up',
+  'down',
+  'in',
+  'out',
+  ecdEndFacingDancer,
+  ecdEndFacingCustom,
+  ParamVocab.unspecified,
+];
+
+// Every movement that takes a `destination` takes `endFacing` too (v2,
+// #2861; the maintainer, 13 December 2026), so a line of four's facing and
+// "end facing first corner" can be stated wherever the dancers travel.
 const _endFacing = ParamSpec(
   ParamKind.choice,
   defaultValue: _u,
-  choices: ['up', 'down', 'in', 'out', _u],
+  choices: ecdEndFacings,
 );
+const _endFacingWhom = ParamSpec(
+  ParamKind.dancerSet,
+  defaultValue: _u,
+  choices: ecdSelectors,
+);
+const _endFacingText = ParamSpec(ParamKind.text, defaultValue: '');
 const _destination = ParamSpec(
   ParamKind.choice,
   defaultValue: _u,
@@ -342,12 +368,16 @@ final Taxonomy ecdTaxonomy = Taxonomy(
             _u,
           ],
         ),
+        'endFacing': _endFacing,
+        ecdEndFacingWhomParam: _endFacingWhom,
+        ecdEndFacingTextParam: _endFacingText,
         'destination': _destination,
         ecdDestinationOfParam: _destinationOf,
         ecdDestinationTextParam: _destinationText,
         'beats': _beats(4),
       },
-      renderTemplate: '{who} {move} [{shoulder}] [{destination}]',
+      renderTemplate:
+          '{who} {move} [{shoulder}] [{destination}] [and face {endFacing}]',
       searchKeywords: const ['cloverleaf turn single'],
     ),
     MoveDef(
@@ -356,12 +386,16 @@ final Taxonomy ecdTaxonomy = Taxonomy(
       params: {
         'who': _who,
         'custom': const ParamSpec(ParamKind.text, defaultValue: ''),
+        'endFacing': _endFacing,
+        ecdEndFacingWhomParam: _endFacingWhom,
+        ecdEndFacingTextParam: _endFacingText,
         'destination': _destination,
         ecdDestinationOfParam: _destinationOf,
         ecdDestinationTextParam: _destinationText,
         'beats': _beats(4),
       },
-      renderTemplate: '{who} {move} [{custom}] [, {destination}]',
+      renderTemplate:
+          '{who} {move} [{custom}] [and face {endFacing}] [, {destination}]',
     ),
     MoveDef(
       id: '${_p}hand_turn',
@@ -371,6 +405,8 @@ final Taxonomy ecdTaxonomy = Taxonomy(
         'hand': _hand,
         'travel': _travel,
         'endFacing': _endFacing,
+        ecdEndFacingWhomParam: _endFacingWhom,
+        ecdEndFacingTextParam: _endFacingText,
         'destination': _destination,
         ecdDestinationOfParam: _destinationOf,
         ecdDestinationTextParam: _destinationText,
@@ -396,6 +432,8 @@ final Taxonomy ecdTaxonomy = Taxonomy(
         'travel': _travel,
         'direction': _spin,
         'endFacing': _endFacing,
+        ecdEndFacingWhomParam: _endFacingWhom,
+        ecdEndFacingTextParam: _endFacingText,
         'destination': _destination,
         ecdDestinationOfParam: _destinationOf,
         ecdDestinationTextParam: _destinationText,
@@ -414,6 +452,8 @@ final Taxonomy ecdTaxonomy = Taxonomy(
         'hand': _hand,
         'travel': _travel,
         'endFacing': _endFacing,
+        ecdEndFacingWhomParam: _endFacingWhom,
+        ecdEndFacingTextParam: _endFacingText,
         'destination': _destination,
         ecdDestinationOfParam: _destinationOf,
         ecdDestinationTextParam: _destinationText,
@@ -431,13 +471,17 @@ final Taxonomy ecdTaxonomy = Taxonomy(
         'who': _who,
         'shoulder': _shoulderOrMirror,
         'travel': _travel,
+        'endFacing': _endFacing,
+        ecdEndFacingWhomParam: _endFacingWhom,
+        ecdEndFacingTextParam: _endFacingText,
         'destination': _destination,
         ecdDestinationOfParam: _destinationOf,
         ecdDestinationTextParam: _destinationText,
         'beats': _beats(8),
       },
       renderTemplate:
-          '{who} [{shoulder} shoulder] {move} [{travel}] [, {destination}]',
+          '{who} [{shoulder} shoulder] {move} [{travel}] '
+          '[and face {endFacing}] [, {destination}]',
       // "gypsy" is a discouraged term (§7.2): recognised in typed and
       // imported text, flagged by the dialect's discouraged terms
       // (`defaultDiscouragedTerms`), and never offered as a name.
@@ -449,6 +493,8 @@ final Taxonomy ecdTaxonomy = Taxonomy(
       params: {
         'who': _who,
         'endFacing': _endFacing,
+        ecdEndFacingWhomParam: _endFacingWhom,
+        ecdEndFacingTextParam: _endFacingText,
         'destination': _destination,
         ecdDestinationOfParam: _destinationOf,
         ecdDestinationTextParam: _destinationText,
@@ -469,12 +515,17 @@ final Taxonomy ecdTaxonomy = Taxonomy(
           choices: ['right', 'left'],
         ),
         'balance': _no,
+        'endFacing': _endFacing,
+        ecdEndFacingWhomParam: _endFacingWhom,
+        ecdEndFacingTextParam: _endFacingText,
         'destination': _destination,
         ecdDestinationOfParam: _destinationOf,
         ecdDestinationTextParam: _destinationText,
         'beats': _beats(4),
       },
-      renderTemplate: '{who} [{?balance}balance and] {move} [, {destination}]',
+      renderTemplate:
+          '{who} [{?balance}balance and] {move} '
+          '[and face {endFacing}] [, {destination}]',
     ),
     MoveDef(
       id: '${_p}gate',
@@ -486,6 +537,8 @@ final Taxonomy ecdTaxonomy = Taxonomy(
         'direction': _spin,
         'travel': _travel,
         'endFacing': _endFacing,
+        ecdEndFacingWhomParam: _endFacingWhom,
+        ecdEndFacingTextParam: _endFacingText,
         'destination': _destination,
         ecdDestinationOfParam: _destinationOf,
         ecdDestinationTextParam: _destinationText,
@@ -503,6 +556,9 @@ final Taxonomy ecdTaxonomy = Taxonomy(
         'whom': _whom,
         'direction': _spin,
         'travel': _travel,
+        'endFacing': _endFacing,
+        ecdEndFacingWhomParam: _endFacingWhom,
+        ecdEndFacingTextParam: _endFacingText,
         'destination': _destination,
         ecdDestinationOfParam: _destinationOf,
         ecdDestinationTextParam: _destinationText,
@@ -510,7 +566,7 @@ final Taxonomy ecdTaxonomy = Taxonomy(
       },
       renderTemplate:
           '{who} {move} [{direction}] [{travel}] [around {whom}] '
-          '[, {destination}]',
+          '[and face {endFacing}] [, {destination}]',
     ),
     MoveDef(
       id: '${_p}mad_robin',
@@ -524,6 +580,9 @@ final Taxonomy ecdTaxonomy = Taxonomy(
         // who stand, the ECD standard. Stored only while true
         // ([ecdMadRobinDoubleParam]).
         ecdMadRobinDoubleParam: _no,
+        'endFacing': _endFacing,
+        ecdEndFacingWhomParam: _endFacingWhom,
+        ecdEndFacingTextParam: _endFacingText,
         'destination': _destination,
         ecdDestinationOfParam: _destinationOf,
         ecdDestinationTextParam: _destinationText,
@@ -531,8 +590,7 @@ final Taxonomy ecdTaxonomy = Taxonomy(
       },
       renderTemplate:
           '{who} [{?double}double] {move} [around {whom}] [{direction}] '
-          '[{travel}] '
-          '[, {destination}]',
+          '[{travel}] [and face {endFacing}] [, {destination}]',
     ),
     // §7.3 Rings, stars and balances.
     MoveDef(
@@ -567,13 +625,17 @@ final Taxonomy ecdTaxonomy = Taxonomy(
         'who': _who,
         'places': _places,
         'direction': _side,
+        'endFacing': _endFacing,
+        ecdEndFacingWhomParam: _endFacingWhom,
+        ecdEndFacingTextParam: _endFacingText,
         'destination': _destination,
         ecdDestinationOfParam: _destinationOf,
         ecdDestinationTextParam: _destinationText,
         'beats': _beats(4),
       },
       renderTemplate:
-          '{who} {move} [{places}] [to the {direction}] [, {destination}]',
+          '{who} {move} [{places}] [to the {direction}] '
+          '[and face {endFacing}] [, {destination}]',
       searchKeywords: const ['petronella turn'],
     ),
     MoveDef(
@@ -595,6 +657,9 @@ final Taxonomy ecdTaxonomy = Taxonomy(
           defaultValue: _u,
           choices: ['slipping', 'skipping', _u],
         ),
+        'endFacing': _endFacing,
+        ecdEndFacingWhomParam: _endFacingWhom,
+        ecdEndFacingTextParam: _endFacingText,
         'destination': _destination,
         ecdDestinationOfParam: _destinationOf,
         ecdDestinationTextParam: _destinationText,
@@ -602,7 +667,7 @@ final Taxonomy ecdTaxonomy = Taxonomy(
       },
       renderTemplate:
           '[{who},] [{?singleFile}single file] {move} [{direction}] '
-          '[{places}] [, {destination}]',
+          '[{places}] [and face {endFacing}] [, {destination}]',
       // "Chase" is a single-file circle (ADR-006 §9.3).
       searchKeywords: const ['ring', 'slip', 'circle half', 'chase'],
     ),
@@ -613,13 +678,17 @@ final Taxonomy ecdTaxonomy = Taxonomy(
         'who': _who,
         'hand': _hand,
         'places': _places,
+        'endFacing': _endFacing,
+        ecdEndFacingWhomParam: _endFacingWhom,
+        ecdEndFacingTextParam: _endFacingText,
         'destination': _destination,
         ecdDestinationOfParam: _destinationOf,
         ecdDestinationTextParam: _destinationText,
         'beats': _beats(8),
       },
       renderTemplate:
-          '[{who},] [{hand}] hands across [{places}] [, {destination}]',
+          '[{who},] [{hand}] hands across [{places}] '
+          '[and face {endFacing}] [, {destination}]',
       searchKeywords: const ['hands across', 'right hands across'],
     ),
     MoveDef(
@@ -662,6 +731,9 @@ final Taxonomy ecdTaxonomy = Taxonomy(
         'changes': _changes,
         'where': _where(['along', 'across', 'diagonally']),
         'shoulder': _shoulder,
+        'endFacing': _endFacing,
+        ecdEndFacingWhomParam: _endFacingWhom,
+        ecdEndFacingTextParam: _endFacingText,
         'destination': _destination,
         ecdDestinationOfParam: _destinationOf,
         ecdDestinationTextParam: _destinationText,
@@ -669,7 +741,8 @@ final Taxonomy ecdTaxonomy = Taxonomy(
       },
       renderTemplate:
           '[{who} dance] [{changes}] [{?slow}slow] changes of a {move} '
-          '[, {whom} pass] [{shoulder} shoulder] [{where}] [, {destination}]',
+          '[, {whom} pass] [{shoulder} shoulder] [{where}] '
+          '[and face {endFacing}] [, {destination}]',
       searchKeywords: const ['square hey'],
     ),
     MoveDef(
@@ -682,6 +755,9 @@ final Taxonomy ecdTaxonomy = Taxonomy(
         'changes': _changes,
         'where': _where(['along', 'across', 'diagonally']),
         'hand': _hand,
+        'endFacing': _endFacing,
+        ecdEndFacingWhomParam: _endFacingWhom,
+        ecdEndFacingTextParam: _endFacingText,
         'destination': _destination,
         ecdDestinationOfParam: _destinationOf,
         ecdDestinationTextParam: _destinationText,
@@ -690,7 +766,7 @@ final Taxonomy ecdTaxonomy = Taxonomy(
       renderTemplate:
           '[{who} dance] [{changes}] [{?slow}slow] changes of {move} '
           '[, starting with {whom}] [by the {hand}] [{where}] '
-          '[, {destination}]',
+          '[and face {endFacing}] [, {destination}]',
     ),
     MoveDef(
       id: '${_p}chain',
@@ -700,6 +776,9 @@ final Taxonomy ecdTaxonomy = Taxonomy(
         'hand': _hand,
         'where': _where(['along', 'across', 'diagonally']),
         'open': _no,
+        'endFacing': _endFacing,
+        ecdEndFacingWhomParam: _endFacingWhom,
+        ecdEndFacingTextParam: _endFacingText,
         'destination': _destination,
         ecdDestinationOfParam: _destinationOf,
         ecdDestinationTextParam: _destinationText,
@@ -707,7 +786,7 @@ final Taxonomy ecdTaxonomy = Taxonomy(
       },
       renderTemplate:
           '{who} [{hand}-hand] [{?open}open] {move} [{where}] '
-          '[, {destination}]',
+          '[and face {endFacing}] [, {destination}]',
     ),
     MoveDef(
       id: '${_p}figure_eight',
@@ -724,6 +803,9 @@ final Taxonomy ecdTaxonomy = Taxonomy(
         // they name dancers ([ecdFigureEightStartParams]).
         ecdFigureEightCrossesParam: _whom,
         ecdFigureEightCastsParam: _whom,
+        'endFacing': _endFacing,
+        ecdEndFacingWhomParam: _endFacingWhom,
+        ecdEndFacingTextParam: _endFacingText,
         'destination': _destination,
         ecdDestinationOfParam: _destinationOf,
         ecdDestinationTextParam: _destinationText,
@@ -732,7 +814,7 @@ final Taxonomy ecdTaxonomy = Taxonomy(
       renderTemplate:
           '{who} [{fraction}] [{?double}double] {move} [{where}] '
           '[through {whom}] [{lead} leading] '
-          '$ecdFigureEightStartGroup [, {destination}]',
+          '$ecdFigureEightStartGroup [and face {endFacing}] [, {destination}]',
       searchKeywords: const ['figure 8', 'half figure 8', 'double figure 8'],
     ),
     MoveDef(
@@ -745,6 +827,8 @@ final Taxonomy ecdTaxonomy = Taxonomy(
         'where': _where(_heyPaths),
         'fraction': _fraction,
         'endFacing': _endFacing,
+        ecdEndFacingWhomParam: _endFacingWhom,
+        ecdEndFacingTextParam: _endFacingText,
         'destination': _destination,
         ecdDestinationOfParam: _destinationOf,
         ecdDestinationTextParam: _destinationText,
@@ -764,6 +848,9 @@ final Taxonomy ecdTaxonomy = Taxonomy(
         'shoulder': _shoulder,
         'where': _where(_heyPaths),
         'fraction': _fraction,
+        'endFacing': _endFacing,
+        ecdEndFacingWhomParam: _endFacingWhom,
+        ecdEndFacingTextParam: _endFacingText,
         'destination': _destination,
         ecdDestinationOfParam: _destinationOf,
         ecdDestinationTextParam: _destinationText,
@@ -771,7 +858,8 @@ final Taxonomy ecdTaxonomy = Taxonomy(
       },
       renderTemplate:
           '[{fraction}] {move} [{where}] [, {who}] [pass {whom}] '
-          '[{shoulder} shoulder to start] [, {destination}]',
+          '[{shoulder} shoulder to start] '
+          '[and face {endFacing}] [, {destination}]',
       searchKeywords: const ['reel of three'],
     ),
     MoveDef(
@@ -783,6 +871,9 @@ final Taxonomy ecdTaxonomy = Taxonomy(
         'shoulder': _shoulder,
         'where': _where(_heyPaths),
         'fraction': _fraction,
+        'endFacing': _endFacing,
+        ecdEndFacingWhomParam: _endFacingWhom,
+        ecdEndFacingTextParam: _endFacingText,
         'destination': _destination,
         ecdDestinationOfParam: _destinationOf,
         ecdDestinationTextParam: _destinationText,
@@ -790,7 +881,8 @@ final Taxonomy ecdTaxonomy = Taxonomy(
       },
       renderTemplate:
           '[{fraction}] {move} [{where}] [, {who}] [pass {whom}] '
-          '[{shoulder} shoulder to start] [, {destination}]',
+          '[{shoulder} shoulder to start] '
+          '[and face {endFacing}] [, {destination}]',
       searchKeywords: const ['reel of four', 'straight hey'],
     ),
     MoveDef(
@@ -802,6 +894,9 @@ final Taxonomy ecdTaxonomy = Taxonomy(
         'shoulder': _shoulder,
         'where': _where(_heyPaths),
         'fraction': _fraction,
+        'endFacing': _endFacing,
+        ecdEndFacingWhomParam: _endFacingWhom,
+        ecdEndFacingTextParam: _endFacingText,
         'destination': _destination,
         ecdDestinationOfParam: _destinationOf,
         ecdDestinationTextParam: _destinationText,
@@ -809,7 +904,8 @@ final Taxonomy ecdTaxonomy = Taxonomy(
       },
       renderTemplate:
           '[{fraction}] {move} [{where}] [, {who}] [pass {whom}] '
-          '[{shoulder} shoulder to start] [, {destination}]',
+          '[{shoulder} shoulder to start] '
+          '[and face {endFacing}] [, {destination}]',
       searchKeywords: const ['hey for 6', 'reel of six'],
     ),
     MoveDef(
@@ -820,6 +916,9 @@ final Taxonomy ecdTaxonomy = Taxonomy(
         'whom': _whom,
         'shoulder': _shoulder,
         'where': _where(_heyPaths),
+        'endFacing': _endFacing,
+        ecdEndFacingWhomParam: _endFacingWhom,
+        ecdEndFacingTextParam: _endFacingText,
         'destination': _destination,
         ecdDestinationOfParam: _destinationOf,
         ecdDestinationTextParam: _destinationText,
@@ -827,7 +926,7 @@ final Taxonomy ecdTaxonomy = Taxonomy(
       },
       renderTemplate:
           '{who} [{where}] {move} [with {whom}] [{shoulder} shoulder to start] '
-          '[, {destination}]',
+          '[and face {endFacing}] [, {destination}]',
       searchKeywords: const ['Shetland reel'],
     ),
     MoveDef(
@@ -837,6 +936,9 @@ final Taxonomy ecdTaxonomy = Taxonomy(
         'who': _who,
         'whom': _whom,
         'fraction': _fraction,
+        'endFacing': _endFacing,
+        ecdEndFacingWhomParam: _endFacingWhom,
+        ecdEndFacingTextParam: _endFacingText,
         'destination': _destination,
         ecdDestinationOfParam: _destinationOf,
         ecdDestinationTextParam: _destinationText,
@@ -844,7 +946,7 @@ final Taxonomy ecdTaxonomy = Taxonomy(
       },
       renderTemplate:
           '[{fraction}] {move} [, {who} splitting] [{whom} to start] '
-          '[, {destination}]',
+          '[and face {endFacing}] [, {destination}]',
       searchKeywords: const ['Grimstock hey', 'mirror heys'],
     ),
     MoveDef(
@@ -855,6 +957,9 @@ final Taxonomy ecdTaxonomy = Taxonomy(
         'whom': _whom,
         'changes': _changes,
         'hand': _hand,
+        'endFacing': _endFacing,
+        ecdEndFacingWhomParam: _endFacingWhom,
+        ecdEndFacingTextParam: _endFacingText,
         'destination': _destination,
         ecdDestinationOfParam: _destinationOf,
         ecdDestinationTextParam: _destinationText,
@@ -862,7 +967,8 @@ final Taxonomy ecdTaxonomy = Taxonomy(
       },
       renderTemplate:
           '[{who} dance] [{changes}] changes of a {move} '
-          '[, starting with {whom}] [by the {hand}] [, {destination}]',
+          '[, starting with {whom}] [by the {hand}] '
+          '[and face {endFacing}] [, {destination}]',
     ),
     // §7.5 Crossing, passing and travelling.
     MoveDef(
@@ -873,6 +979,8 @@ final Taxonomy ecdTaxonomy = Taxonomy(
         'shoulder': _shoulder,
         'where': _where(['diagonally', 'along', 'across', 'up', 'down']),
         'endFacing': _endFacing,
+        ecdEndFacingWhomParam: _endFacingWhom,
+        ecdEndFacingTextParam: _endFacingText,
         'destination': _destination,
         ecdDestinationOfParam: _destinationOf,
         ecdDestinationTextParam: _destinationText,
@@ -896,6 +1004,9 @@ final Taxonomy ecdTaxonomy = Taxonomy(
           defaultValue: _u,
           choices: ['yes', 'no', _u],
         ),
+        'endFacing': _endFacing,
+        ecdEndFacingWhomParam: _endFacingWhom,
+        ecdEndFacingTextParam: _endFacingText,
         'destination': _destination,
         ecdDestinationOfParam: _destinationOf,
         ecdDestinationTextParam: _destinationText,
@@ -903,7 +1014,8 @@ final Taxonomy ecdTaxonomy = Taxonomy(
       },
       renderTemplate:
           '[{who} dance a] {move} [{where}] [, {withHands}] '
-          '[, courtesy turning {whom}] [, {destination}]',
+          '[, courtesy turning {whom}] '
+          '[and face {endFacing}] [, {destination}]',
     ),
     MoveDef(
       id: '${_p}fall_back',
@@ -918,6 +1030,9 @@ final Taxonomy ecdTaxonomy = Taxonomy(
           defaultValue: _u,
           choices: ['double', 'single', _u],
         ),
+        'endFacing': _endFacing,
+        ecdEndFacingWhomParam: _endFacingWhom,
+        ecdEndFacingTextParam: _endFacingText,
         'destination': _destination,
         ecdDestinationOfParam: _destinationOf,
         ecdDestinationTextParam: _destinationText,
@@ -925,7 +1040,7 @@ final Taxonomy ecdTaxonomy = Taxonomy(
       },
       renderTemplate:
           '{who} {move} [with {whom}] [{where}] [a {distance}] '
-          '[, {destination}]',
+          '[and face {endFacing}] [, {destination}]',
     ),
     MoveDef(
       id: '${_p}forward_and_back',
@@ -973,6 +1088,9 @@ final Taxonomy ecdTaxonomy = Taxonomy(
         'shoulder': _shoulder,
         'travel': _travel,
         'where': _where(['across', 'along']),
+        'endFacing': _endFacing,
+        ecdEndFacingWhomParam: _endFacingWhom,
+        ecdEndFacingTextParam: _endFacingText,
         'destination': _destination,
         ecdDestinationOfParam: _destinationOf,
         ecdDestinationTextParam: _destinationText,
@@ -980,7 +1098,7 @@ final Taxonomy ecdTaxonomy = Taxonomy(
       },
       renderTemplate:
           '{who} [{shoulder}-shoulder] {move} [{where}] [{travel}] '
-          '[, {destination}]',
+          '[and face {endFacing}] [, {destination}]',
       searchKeywords: const ['back to back'],
     ),
     MoveDef(
@@ -995,6 +1113,9 @@ final Taxonomy ecdTaxonomy = Taxonomy(
           defaultValue: _u,
           choices: ['straight', 'swirly', _u],
         ),
+        'endFacing': _endFacing,
+        ecdEndFacingWhomParam: _endFacingWhom,
+        ecdEndFacingTextParam: _endFacingText,
         'destination': _destination,
         ecdDestinationOfParam: _destinationOf,
         ecdDestinationTextParam: _destinationText,
@@ -1002,7 +1123,7 @@ final Taxonomy ecdTaxonomy = Taxonomy(
       },
       renderTemplate:
           '{who} [{shoulder}-shoulder] [{style}] {move} [{where}] '
-          '[, {destination}]',
+          '[and face {endFacing}] [, {destination}]',
       searchKeywords: const ['side', 'sharp siding', 'Playford siding'],
     ),
     MoveDef(
@@ -1012,13 +1133,17 @@ final Taxonomy ecdTaxonomy = Taxonomy(
         'who': _who,
         'where': _where(['along', 'across', 'diagonally', 'up', 'down']),
         'shoulder': _shoulder,
+        'endFacing': _endFacing,
+        ecdEndFacingWhomParam: _endFacingWhom,
+        ecdEndFacingTextParam: _endFacingText,
         'destination': _destination,
         ecdDestinationOfParam: _destinationOf,
         ecdDestinationTextParam: _destinationText,
         'beats': _beats(4),
       },
       renderTemplate:
-          '{who} {move} [{shoulder} shoulders] [{where}] [, {destination}]',
+          '{who} {move} [{shoulder} shoulders] [{where}] '
+          '[and face {endFacing}] [, {destination}]',
     ),
     MoveDef(
       id: '${_p}promenade',
@@ -1030,6 +1155,9 @@ final Taxonomy ecdTaxonomy = Taxonomy(
         'fraction': _fraction,
         'places': _places,
         'singleFile': _no,
+        'endFacing': _endFacing,
+        ecdEndFacingWhomParam: _endFacingWhom,
+        ecdEndFacingTextParam: _endFacingText,
         'destination': _destination,
         ecdDestinationOfParam: _destinationOf,
         ecdDestinationTextParam: _destinationText,
@@ -1037,7 +1165,7 @@ final Taxonomy ecdTaxonomy = Taxonomy(
       },
       renderTemplate:
           '{who} [{?singleFile}single file] {move} [{fraction}] [{places}] '
-          '[{direction}] [{where}] [, {destination}]',
+          '[{direction}] [{where}] [and face {endFacing}] [, {destination}]',
     ),
     MoveDef(
       id: '${_p}poussette',
@@ -1056,6 +1184,9 @@ final Taxonomy ecdTaxonomy = Taxonomy(
           choices: ['push', 'draw', _u],
         ),
         'switchPush': _no,
+        'endFacing': _endFacing,
+        ecdEndFacingWhomParam: _endFacingWhom,
+        ecdEndFacingTextParam: _endFacingText,
         'destination': _destination,
         ecdDestinationOfParam: _destinationOf,
         ecdDestinationTextParam: _destinationText,
@@ -1063,7 +1194,8 @@ final Taxonomy ecdTaxonomy = Taxonomy(
       },
       renderTemplate:
           '[with {whom},] [{fraction}] {move} [{direction}] [, {who}] '
-          '[{style}] [{?switchPush}first] [, {destination}]',
+          '[{style}] [{?switchPush}first] '
+          '[and face {endFacing}] [, {destination}]',
       searchKeywords: const ['draw poussette'],
     ),
     MoveDef(
@@ -1080,6 +1212,9 @@ final Taxonomy ecdTaxonomy = Taxonomy(
         'whom': _whom,
         'where': _where(['along', 'across', 'up', 'down']),
         'halfSashay': _no,
+        'endFacing': _endFacing,
+        ecdEndFacingWhomParam: _endFacingWhom,
+        ecdEndFacingTextParam: _endFacingText,
         'destination': _destination,
         ecdDestinationOfParam: _destinationOf,
         ecdDestinationTextParam: _destinationText,
@@ -1087,7 +1222,7 @@ final Taxonomy ecdTaxonomy = Taxonomy(
       },
       renderTemplate:
           '{who} {move} [{whom}] [{where}] [{?halfSashay}with a half sashay] '
-          '[, {destination}]',
+          '[and face {endFacing}] [, {destination}]',
       searchKeywords: const ['rollaway'],
     ),
     MoveDef(
@@ -1103,13 +1238,17 @@ final Taxonomy ecdTaxonomy = Taxonomy(
           choices: ['right', 'left', 'none', _u],
         ),
         'where': _where(['along', 'across', 'diagonally', 'up', 'down']),
+        'endFacing': _endFacing,
+        ecdEndFacingWhomParam: _endFacingWhom,
+        ecdEndFacingTextParam: _endFacingText,
         'destination': _destination,
         ecdDestinationOfParam: _destinationOf,
         ecdDestinationTextParam: _destinationText,
         'beats': _beats(4),
       },
       renderTemplate:
-          '{who} {move} [with {whom}] [{hand}] [{where}] [, {destination}]',
+          '{who} {move} [with {whom}] [{hand}] [{where}] '
+          '[and face {endFacing}] [, {destination}]',
       searchKeywords: const ['change', 'trade places'],
     ),
     MoveDef(
@@ -1120,13 +1259,17 @@ final Taxonomy ecdTaxonomy = Taxonomy(
         'whom': _whom,
         'hand': _hand,
         'where': _where(['along', 'across', 'diagonally']),
+        'endFacing': _endFacing,
+        ecdEndFacingWhomParam: _endFacingWhom,
+        ecdEndFacingTextParam: _endFacingText,
         'destination': _destination,
         ecdDestinationOfParam: _destinationOf,
         ecdDestinationTextParam: _destinationText,
         'beats': _beats(2),
       },
       renderTemplate:
-          '{who} [{hand} hand] {move} [{whom}] [{where}] [, {destination}]',
+          '{who} [{hand} hand] {move} [{whom}] [{where}] '
+          '[and face {endFacing}] [, {destination}]',
     ),
     MoveDef(
       id: '${_p}contra_corners',
@@ -1134,12 +1277,15 @@ final Taxonomy ecdTaxonomy = Taxonomy(
       params: {
         // The dancers who turn their corners, usually the 1s.
         'who': _who,
+        'endFacing': _endFacing,
+        ecdEndFacingWhomParam: _endFacingWhom,
+        ecdEndFacingTextParam: _endFacingText,
         'destination': _destination,
         ecdDestinationOfParam: _destinationOf,
         ecdDestinationTextParam: _destinationText,
         'beats': _beats(16),
       },
-      renderTemplate: '{who} {move} [, {destination}]',
+      renderTemplate: '{who} {move} [and face {endFacing}] [, {destination}]',
     ),
     MoveDef(
       id: '${_p}lead',
@@ -1148,13 +1294,17 @@ final Taxonomy ecdTaxonomy = Taxonomy(
         'who': _who,
         'where': _where(['up', 'down', 'out', 'toTheMiddle', 'back']),
         'whom': _whom,
+        'endFacing': _endFacing,
+        ecdEndFacingWhomParam: _endFacingWhom,
+        ecdEndFacingTextParam: _endFacingText,
         'destination': _destination,
         ecdDestinationOfParam: _destinationOf,
         ecdDestinationTextParam: _destinationText,
         'beats': _beats(4),
       },
       renderTemplate:
-          '{who} {move} [{where}] [through {whom}] [, {destination}]',
+          '{who} {move} [{where}] [through {whom}] '
+          '[and face {endFacing}] [, {destination}]',
     ),
     MoveDef(
       id: '${_p}cast',
@@ -1170,6 +1320,9 @@ final Taxonomy ecdTaxonomy = Taxonomy(
         // "Cast off" is `down`, one place, unless a number is stated.
         'places': _places,
         'whom': _whom,
+        'endFacing': _endFacing,
+        ecdEndFacingWhomParam: _endFacingWhom,
+        ecdEndFacingTextParam: _endFacingText,
         'destination': _castDestination,
         ecdDestinationOfParam: _destinationOf,
         ecdDestinationTextParam: _destinationText,
@@ -1179,7 +1332,7 @@ final Taxonomy ecdTaxonomy = Taxonomy(
       // "back right", "up" or "down" (`ecdSlotWords`).
       renderTemplate:
           '{who} {move} {direction} [{places}] [around {whom}] '
-          '[{destination}]',
+          '[{destination}] [and face {endFacing}]',
       searchKeywords: const ['cast off', 'cast up', 'cast down'],
     ),
     MoveDef(
@@ -1189,13 +1342,17 @@ final Taxonomy ecdTaxonomy = Taxonomy(
         'who': _who,
         'where': _where(['up', 'down', 'along', 'across']),
         'goBack': _no,
+        'endFacing': _endFacing,
+        ecdEndFacingWhomParam: _endFacingWhom,
+        ecdEndFacingTextParam: _endFacingText,
         'destination': _destination,
         ecdDestinationOfParam: _destinationOf,
         ecdDestinationTextParam: _destinationText,
         'beats': _beats(8),
       },
       renderTemplate:
-          '{who} {move} [{where}] [{?goBack}and back] [, {destination}]',
+          '{who} {move} [{where}] [{?goBack}and back] '
+          '[and face {endFacing}] [, {destination}]',
       searchKeywords: const ['gallop'],
     ),
     // The set travelling single file round a ring while winding in towards
@@ -1209,13 +1366,17 @@ final Taxonomy ecdTaxonomy = Taxonomy(
         'inOut': _where(['in', 'out']),
         'direction': _spin,
         'travel': _travel,
+        'endFacing': _endFacing,
+        ecdEndFacingWhomParam: _endFacingWhom,
+        ecdEndFacingTextParam: _endFacingText,
         'destination': _destination,
         ecdDestinationOfParam: _destinationOf,
         ecdDestinationTextParam: _destinationText,
         'beats': _beats(8),
       },
       renderTemplate:
-          '{who} {move} [{inOut}] [{direction}] [{travel}] [, {destination}]',
+          '{who} {move} [{inOut}] [{direction}] [{travel}] '
+          '[and face {endFacing}] [, {destination}]',
     ),
     MoveDef(
       id: '${_p}chevron',
@@ -1226,6 +1387,9 @@ final Taxonomy ecdTaxonomy = Taxonomy(
         'shoulder': _shoulder,
         'whom': _whom,
         'castShoulder': _shoulder,
+        'endFacing': _endFacing,
+        ecdEndFacingWhomParam: _endFacingWhom,
+        ecdEndFacingTextParam: _endFacingText,
         'destination': _destination,
         ecdDestinationOfParam: _destinationOf,
         ecdDestinationTextParam: _destinationText,
@@ -1234,10 +1398,34 @@ final Taxonomy ecdTaxonomy = Taxonomy(
       renderTemplate:
           '{move}: {who} cross [passing {shoulder} shoulder] and back into '
           'the other pair\'s places [, as {whom} cast] '
-          '[over the {castShoulder} shoulder] [, {destination}]',
+          '[over the {castShoulder} shoulder] '
+          '[and face {endFacing}] [, {destination}]',
       // "Pothooks" is read as chevron for now (§9.1 point 8); whether it is
       // a separate figure is open (ADR-006 §9.8).
       searchKeywords: const ['pothooks'],
+    ),
+    // A facing with no movement before it: "all face up", "turn to face
+    // partner" (v2, #2861; ADR-006 §7.5, §9.7). Two beats by default and
+    // none in a sequence when the user says so: the maintainer, 13 December
+    // 2026, who may make the default none after user feedback. The editor
+    // seeds `up`, the commonest facing, so a step entered new says one.
+    MoveDef(
+      id: '${_p}face',
+      displayName: 'face',
+      params: {
+        'who': _who,
+        'endFacing': const ParamSpec(
+          ParamKind.choice,
+          defaultValue: _u,
+          entryDefault: 'up',
+          choices: ecdEndFacings,
+        ),
+        ecdEndFacingWhomParam: _endFacingWhom,
+        ecdEndFacingTextParam: _endFacingText,
+        'beats': _beats(2),
+      },
+      renderTemplate: '{who} {move} [{endFacing}]',
+      searchKeywords: const ['turn to face', 'all face up', 'face partner'],
     ),
     MoveDef(
       id: '${_p}bend_line',

@@ -11,20 +11,20 @@
 
 - [Pipeline](#pipeline) — 21 lines
 - [Author resolution (resolve-or-create seam)](#author-resolution-resolve-or-create-seam) — 404 lines
-- [Sources](#sources) — 3785 lines
-  - [1. CallersBox — by link (primary)](#1-callersbox--by-link-primary) — 211 lines
+- [Sources](#sources) — 4577 lines
+  - [1. CallersBox — by link (primary)](#1-callersbox--by-link-primary) — 222 lines
   - [2. Caller's Companion migration (6.5)](#2-callers-companion-migration-65) — 433 lines
-  - [3. ContraDB (6.4)](#3-contradb-64) — 47 lines
-  - [Pass-list shorthands: grand right and left, weave the ring and weave the line (#295)](#pass-list-shorthands-grand-right-and-left-weave-the-ring-and-weave-the-line-295) — 368 lines
+  - [3. ContraDB (6.4)](#3-contradb-64) — 72 lines
+  - [Pass-list shorthands: grand right and left, weave the ring and weave the line (#295)](#pass-list-shorthands-grand-right-and-left-weave-the-ring-and-weave-the-line-295) — 428 lines
   - [4. Generic JSON (6.6)](#4-generic-json-66) — 117 lines
   - [Signed published collections (#862)](#signed-published-collections-862) — 49 lines
   - [5. A list of titles (#823)](#5-a-list-of-titles-823) — 99 lines
   - [6. A spreadsheet (CSV) (#2329)](#6-a-spreadsheet-csv-2329) — 235 lines
   - [7. A text or Markdown file (#2330)](#7-a-text-or-markdown-file-2330) — 85 lines
   - [8. A Dance Organiser database (#2806)](#8-a-dance-organiser-database-2806) — 304 lines
-  - [Simultaneous-action fan-out (`meanwhile`) (#591/#572)](#simultaneous-action-fan-out-meanwhile-591572) — 61 lines
-  - [Shared free-text figure parser (cross-cutting)](#shared-free-text-figure-parser-cross-cutting) — 1475 lines
-  - [Balance-a-wave lines (CallersBox, #295 / taxonomy v21)](#balance-a-wave-lines-callersbox-295--taxonomy-v21) — 297 lines
+  - [Simultaneous-action fan-out (`meanwhile`) (#591/#572)](#simultaneous-action-fan-out-meanwhile-591572) — 63 lines
+  - [Shared free-text figure parser (cross-cutting)](#shared-free-text-figure-parser-cross-cutting) — 1612 lines
+  - [Balance-a-wave lines (CallersBox, #295 / taxonomy v21)](#balance-a-wave-lines-callersbox-295--taxonomy-v21) — 380 lines
 - [Error handling & testing](#error-handling--testing) — 16 lines
 <!-- /section-index -->
 
@@ -1812,8 +1812,8 @@ form short waves. The others can be notes".
 - **A 0-count line of its own** becomes the note (or the param) of the
   structured, non-container figure before it in its phrase, under the rules
   for a 0-count `Form facing star` line above. A facing line with its own
-  count stays custom: after a hall walk it is #2911 (a facing ender, needs a
-  taxonomy MINOR).
+  count stays custom after any figure but a hall walk; after a hall walk it
+  is the walk's `face` ender (below, #2911).
 - **A side of a meanwhile** (`Ones go up outside || Twos swing; face up`)
   reads the same way when every clause after the first is a facing, a shape
   or a clause on the note allowlist (`finish proper`), and the side reads as
@@ -2033,6 +2033,58 @@ Measured on the full-permission corpus against `main` at 8b8cf9e2c: 60
 dances change and 62 custom figures become a hey and a turn (custom figures
 fall from 10,373 to 10,311), with no beat total
 changed and no structured figure lost.
+
+### A hall walk's closing facing (#2911)
+
+The Caller's Box writes a line that turns to face someone at the end of a
+walk down or up the hall as a counted line of its own: `(6) In a line of
+four, go up the hall (W2-M1-W1-M2)` then `(2) Face neighbor` (dance 10090).
+The maintainer's rulings (2026-12-13, on the issue):
+
+- **It folds into the walk as its `face` ender** (contra taxonomy v41), with
+  whom the line faces as `faceWhom`, a dancer, and the beats summed:
+  `Face neighbor` → `neighbors`, `Face partner` → `partners`, `Face woman
+  two` → `twosRole2`, `Face same-role neighbor` → `sameRoles`, and `Face
+  neighbor N2` → `nextNeighbors`, read as `Face N2` is *(agent's call)*.
+- **A facing that names no dancer folds too**, with `faceWhom` unstated and
+  its words the note: `Face center of line of four`, `Face across`, `Face
+  center`, `Individually, face across` (the last keeps its words as the
+  note however it reads, since `individually` says more than whom).
+- **Only a line where the whole line turns folds**: `Face …`,
+  `Individually, face …`, `All face …`. `As couples, ones face out` stays
+  its own figure (the maintainer), since the ender would say the whole line
+  turned, and so does any `<dancers> face …` line *(agent's call, the same
+  reasoning)*.
+- **`Bend the line; face …`** folds as `ender: bendTheLine`, the facing the
+  note (`face up`), when every clause after the bend is a facing; one with
+  anything else after the bend (`Bend the line; pass through across (PR);
+  face up`, dance 8239) or a shape (`; form ring`, *agent's call*) stays its
+  own figure.
+- **A facing along the hall's own axis stays its own figure** *(agent's
+  call; no ruling covers it)*: `Face up`, `Face down the hall (in a line of
+  four)`, `Face back up`, `Face the music`, `Face the other way`
+  (`isAlongHallFacing`, a prefix match, so what follows the direction does
+  not rescue it). It can mean the line turns around, which `turnAlone` or
+  `turnCouple` says, not that it turns to face someone. The figure-text
+  reader makes the same call: typed `down the hall and turn to face up`
+  keeps `face up` in the note. No catalogue line takes this path: the
+  measurement below is byte-identical with and without the check.
+
+The facing line must be straight after the walk in the same phrase, have a
+count (a 0-count one is the 0-count fold's, above), and have no top-level
+`;`, `||` or `//`, no `while` and no `and`. The fold replaces only the
+neutral `none` ender a hall line reads as, never one it states *(agent's
+call; no Caller's Box hall line states one, so this is not reachable from
+import today)*. Re-check does not fold across figures, so a dance imported
+before keeps its two figures until it is imported again.
+
+Measured on the 382 dances of the live catalogue (database of 2026-06-25)
+that have a `hall` line followed by a `face` line, imported on `main` at
+b373af748 and on this change merged with it: 105 dances change, custom figures fall from
+581 to 464 (105 facing lines of the ten wordings above, 3 of `Face across`
+and `Face center`, and 9 `Bend the line; face …`), and no dance's total
+beats change. The issue's own census, from the maintainer's mirror, counts
+106 lines in 96 dances for the ten wordings.
 
 ### 4. Generic JSON (6.6)
 - Our own canonical archive format (figures, programs, custom fields, provenance,
@@ -3432,7 +3484,10 @@ has to be judged in its own context.
   `cloverleaf`, the words after the colon kept as the note), hall +
   `<dancer> right hand high and left hand low || <dancer> turn alone`
   (→ `ender: rightHandHigh`, the hand-high clause kept as the note; a left
-  hand high stays its own figure), shoulder round + swing
+  hand high stays its own figure), hall + a counted facing line
+  (→ `ender: face`, taxonomy v41, #2911; see "A hall walk's closing
+  facing" below), hall + `Bend the line; face …` (→ `ender: bendTheLine`,
+  the facing kept as the note, #2911), shoulder round + swing
   (→ meltdown swing with adjacent source beats), balance wave + slide
   (→ balanced Rory O'More; a slide whose role or ends `slide two places`,
   TCB #1797's `Slide left, women slide two places (…)`, fills `twoPlaces`
@@ -4155,9 +4210,7 @@ ECD dance.
   read as `go below`, with the words after `go` kept verbatim as the note. A couple passing its own partner by a side (`Ones pass P by R`) is a
   change of places by that side (the maintainer, same day); with no couple,
   `pass P by R` is still a pass through. A detail the movement has no
-  parameter for is the figure's note: `forward` on a turn single, the
-  dancers a turn single ends facing (`face P`: "end facing partners", the
-  maintainer, same day; turn single has no end facing), and who follows a
+  parameter for is the figure's note: `forward` on a turn single and who follows a
   cast (`cast partner follow`, `followed by partner`). In rights and lefts
   and a circular hey, a note that is only a list of passes (`(PR, NL, PR,
   NL)`, partner right then neighbor left; commas or semicolons) sets `whom`
@@ -4241,6 +4294,21 @@ ECD dance.
   clause's own group. Comparing two dances moves it back onto the step
   where that step's move takes it, so a line stored by an earlier build
   matches the same line read now.
+- **End facing** (#2861, ECD taxonomy v2). After a movement that takes
+  `endFacing`, `and face {facing}`, `end facing {facing}` and `ending facing
+  {facing}` set it, where a facing is `up`, `down`, `in`, `out` or a selector
+  (`face P`, `face first corners`: `facingDancer` with those dancers as
+  `endFacingWhom`). Before v2, `turn single right face P` was a turn single
+  with the note "end facing partners" (the maintainer, 26 November 2026);
+  turn single now takes `endFacing` (the maintainer, 13 December 2026), so the
+  line reads it, and a one-time migration moves a stored note of exactly that
+  form into the param (figure-taxonomy.md, ECD v2). After a movement without
+  `endFacing`, `and face ...` is its own `ecd_face` step (`partners set and
+  face partner`), as are `face ...`, `turn to face ...` and `turn and face
+  ...` on their own; `face` with no facing after it is not a step. `custom`
+  words (`and face the music`) are not read, so such a line stays unread
+  (implementer's call: a free-text tail would swallow whatever follows the
+  facing).
 - **Spiral** (#2874, ECD taxonomy v2). `spiral`, and `spiral`, `spiralling`
   or `spiraling` followed by `in` or `out`, is `ecd_spiral` with that
   `inOut`. A spin (`clockwise`, `ACW`) is its `direction`, an amount
@@ -4772,21 +4840,34 @@ subject, so its display text reads back.
   ring with the size as a note, which would say a ring of the whole set.)*
   The balance's `who` stays
   `everyone`, as `[Groups of four] balance ring` reads as the whole set's
-  ring balance, though the bracketed group names a subset *(agent's call,
-  not yet put to the maintainer)*.
+  ring balance, though the bracketed group names a subset (the
+  maintainer's ruling, 2026-12-13); the group is its note.
 - `Balance the star` reads as `Balance star`, and `Balance the star while
   neighbors swing` is the `balance while` meanwhile, its balance `who:
   everyone` as on a line of its own (`Balance star while …` already read so).
   The other half must still read on its own, so `Balance the star while men
   cross` stays custom.
-- A bracketed group before a balance in a shape whose `(…)` codes are kept
-  as its note (`[Ones+W2] balance ring of three (PR)`, `[Groups of four]
-  balance wave of six (PR,NL)`) now joins that note ahead of the codes
-  (`Ones+W2; PR`; after the shape on a subset's balance), where the codes
-  had replaced it (`_balanceCustomShapeAnnotation`). Only a group before the
-  word `balance` is taken, and a role-set descriptor (`[Heads (ones+fours)]`)
-  is left out, as it is on every other move's line *(agent's call, not yet
-  put to the maintainer: ruling 2 asks for the group in a note)*.
+- A `[…]` group before a balance in a shape leads its note, in source
+  order, ahead of any `(…)` codes kept there (`[Ones+W2] balance ring of
+  three (PR)` is `Ones+W2; PR`), and after the shape on a subset's balance,
+  whose shape must head the note (`[Ones+W2] Partner balance diamond`
+  is `diamond; Ones+W2`). A role-set descriptor (`[Heads (ones+fours)]`) is
+  kept as the source writes it, though on every other move's line it is left
+  out (the maintainer's ruling, 2026-12-13). `_tcbBalanceShapeGroups` reads
+  the rest of the line without the groups, through every other TCB entry,
+  and claims the line only when that reading is a balance in a shape (a
+  `formation`, `balance_the_ring`, or a subset's shape note), so `[Ones+W2]
+  balance star (RH)`, which the hand reader used to claim without its group,
+  keeps it too, and `[Heads (ones+fours)] balance`, in no shape, reads as
+  before. Only a group before the word `balance` is taken. Two lines read
+  as before, by the maintainer's ruling of 2026-12-13 ("keep them as on
+  main"): a group naming a dancer that fills a `who` the rest of the line
+  leaves open (`[Ones] balance ring`, `who: ones`), and an either-or line,
+  whose first alternative must carry no note (`[Heads (ones+fours)] balance
+  ring // Balance star`). A bare number (`[8]`) is dropped, as before
+  *(agent's call, as on every other move's line)*. A balance's note goes with it when a fold takes it in, as any
+  note does, so `[Heads (ones+fours)] balance ring` before a petronella
+  leaves the descriptor on the petronella.
 - A bracketed group before a ring balance (`[Groups of four] balance ring`)
   and `In long lines, balance` were already read (as `balance_the_ring` with
   the group as its note, and as a balance of everyone in long lines); the
