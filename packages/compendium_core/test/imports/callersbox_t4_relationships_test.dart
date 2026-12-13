@@ -33,9 +33,16 @@ Figure _one(String line, {FormationShape? formation}) {
 }
 
 /// Re-check of the same line stored as an import-gap custom.
-Figure _recheck(String line) => reparseImportGapFigures([
-  customFigure(line, beats: 8, origin: CustomOrigin.importGap),
-], taxonomy: contraTaxonomy).figures.single;
+Figure _recheck(
+  String line, {
+  ProvenanceSource? source,
+  FormationShape? formation,
+}) => reparseImportGapFigures(
+  [customFigure(line, beats: 8, origin: CustomOrigin.importGap)],
+  taxonomy: contraTaxonomy,
+  source: source,
+  formation: formation,
+).figures.single;
 
 Future<Dance> _importDance({
   required String? formationBase,
@@ -281,8 +288,7 @@ void main() {
   });
 
   group('Re-check reads these lines as the importer does', () {
-    // Re-check reads stored text with no formation until it knows the
-    // dance's (#2907 stage 2), so the trail buddies are not here.
+    // A trail buddy reads by the formation; see the group below.
     for (final line in const [
       'Opposite neighbor swing',
       'Opposite neighbor balance (RH)',
@@ -302,6 +308,66 @@ void main() {
       });
     }
   });
+
+  group(
+    'Re-check reads a trail buddy by a Caller\'s Box dance\'s formation',
+    () {
+      // Mutation caught: Re-check reading with no formation (the line stays
+      // custom where the importer structures it), or reading one for a dance
+      // from another source, whose importer leaves it custom.
+      const lines = [
+        'Trail buddy swing',
+        'Trail buddy balance',
+        'Hey 1/2 (PR;TBL;SRNR;TBL)',
+      ];
+      for (final line in lines) {
+        for (final formation in const [
+          FormationShape.fourFaceFour,
+          FormationShape.threeFaceThree,
+          FormationShape.dupleImproper,
+          FormationShape.becketCw,
+        ]) {
+          test('"$line" in a ${formation.name}', () {
+            final imported = _one(line, formation: formation);
+            final rechecked = _recheck(
+              line,
+              source: ProvenanceSource.callersbox,
+              formation: formation,
+            );
+            expect(imported.isCustom, isFalse);
+            expect(rechecked.move, imported.move);
+            expect(rechecked.params, imported.params);
+          });
+        }
+        test(
+          '"$line" stays custom in another source\'s dance, or with none',
+          () {
+            for (final source in [
+              ProvenanceSource.contradb,
+              ProvenanceSource.callersCompanion,
+              ProvenanceSource.manual,
+              null,
+            ]) {
+              expect(
+                _recheck(
+                  line,
+                  source: source,
+                  formation: FormationShape.fourFaceFour,
+                ).isCustom,
+                isTrue,
+                reason: '$source',
+              );
+            }
+            expect(
+              _recheck(line, source: ProvenanceSource.callersbox).isCustom,
+              isTrue,
+              reason: 'no formation',
+            );
+          },
+        );
+      }
+    },
+  );
 
   group('the figure editor offers the four-face-four relationships', () {
     const domain = ParamVocab.dancerSets;

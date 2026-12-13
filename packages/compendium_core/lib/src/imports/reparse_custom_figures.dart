@@ -1,8 +1,10 @@
 import '../model/bar_timing.dart';
 import '../model/enums.dart';
 import '../model/figure.dart';
+import '../model/formation.dart';
 import '../model/phrase_structure.dart';
 import '../storage/figure_reparse.dart';
+import '../taxonomy/dance_formation_context.dart';
 import '../taxonomy/form_figures.dart';
 import '../taxonomy/taxonomy.dart';
 import 'beat_implied_balance.dart';
@@ -60,6 +62,16 @@ const int maxReparseTextLength = 2000;
 ///   a side ([_contraDbStarPromenadeLine]); a Caller's Box or
 ///   Caller's Companion dance's through the fan-out, which reads the subject
 ///   as `who`; any other source, or none, leaves it custom.
+/// - A trail buddy is read by the dance's [formation] (taxonomy v41, #2907;
+///   [trailBuddyDancerSet]) in a Caller's Box dance alone, the one source
+///   whose import reads it so: `trailBuddies` in a four- or three-face-four,
+///   `shadows` in any other formation. In any other dance, or with no
+///   [formation], it stays custom, as those imports leave it. The formation is
+///   the one the dance records now *(implementer's call; rejected: reading
+///   only a four- or three-face-four, which would leave every pre-v41 duple
+///   import's trail buddy custom to spare the rare dance whose source stated
+///   no formation, which import records as duple improper and reads as
+///   none)*.
 /// - When nothing changes the input list is returned unchanged (identity
 ///   preserved) so repository callers can cheaply skip the write.
 ///
@@ -76,6 +88,26 @@ const int maxReparseTextLength = 2000;
 /// [phraseStructure]'s phrase at the beat it starts; with no
 /// [phraseStructure] it stays custom.
 FigureReparseOutcome reparseImportGapFigures(
+  List<Figure> figures, {
+  Taxonomy? taxonomy,
+  String? meter,
+  PhraseStructure? phraseStructure,
+  ProvenanceSource? source,
+  FormationShape? formation,
+}) {
+  FigureReparseOutcome reparse() => _reparseImportGapFigures(
+    figures,
+    taxonomy: taxonomy,
+    meter: meter,
+    phraseStructure: phraseStructure,
+    source: source,
+  );
+  return source == ProvenanceSource.callersbox && formation != null
+      ? withDanceFormation(formation, reparse)
+      : reparse();
+}
+
+FigureReparseOutcome _reparseImportGapFigures(
   List<Figure> figures, {
   Taxonomy? taxonomy,
   String? meter,
