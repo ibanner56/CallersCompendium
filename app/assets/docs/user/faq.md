@@ -124,6 +124,8 @@ Under **Settings ▸ Experimental**. Each one is off until you turn it on there:
 
 - **Repertoire**: see
   [See your repertoire at a glance](./collection.md#see-your-repertoire-at-a-glance).
+- **Choreography check**: see
+  [Check a dance's choreography](./collection.md#check-a-dances-choreography).
 - **Suggestions**: see
   [Let the app suggest the next dance](./programs.md#let-the-app-suggest-the-next-dance).
 - **Event rules**: see

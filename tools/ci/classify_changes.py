@@ -61,6 +61,21 @@ CORE_TEST_DRIVER_PATHS = {
     b"tools/ci/check_core_flutter_free.py",
 }
 
+# The Flutter-free guard covers compendium_rubric too (ADR-008 §1.5), and the
+# rubric job runs it, so an edit to it has to reach that job as well as core's.
+RUBRIC_TEST_DRIVER_PATHS = {
+    b"tools/ci/check_core_flutter_free.py",
+}
+
+# What the app is built from in compendium_rubric: its library and its
+# dependencies. The app depends on the package (ADR-008 §5.6), so a change here
+# can change what the app does or whether it builds. The package's tests, bin/,
+# tool/ and docs reach only its own suite: Rubric's compiler work changes those
+# far more often than the app's view of it, and the app suite takes about 30
+# minutes plus five platform builds.
+RUBRIC_APP_SOURCE_PREFIXES = (b"packages/compendium_rubric/lib/",)
+RUBRIC_APP_SOURCE_PATHS = {b"packages/compendium_rubric/pubspec.yaml"}
+
 # The app suite's own coverage drivers: a broken wrapper or floor script fails the
 # `Test app` job, which only runs when the app suite does, so editing them has to run
 # it. They reach the suite, not the platform builds.
@@ -197,6 +212,7 @@ def classify(paths):
         path.startswith(b"packages/compendium_rubric/")
         or path.startswith(b"packages/compendium_core/")
         or path in SHARED_RUNTIME_PATHS
+        or path in RUBRIC_TEST_DRIVER_PATHS
         for path in paths
     )
     # The app's source closure: what the app suite and the platform builds
@@ -205,6 +221,8 @@ def classify(paths):
     app_source_changed = validation_changed and any(
         path.startswith(b"app/")
         or path.startswith(b"packages/compendium_core/")
+        or path.startswith(RUBRIC_APP_SOURCE_PREFIXES)
+        or path in RUBRIC_APP_SOURCE_PATHS
         or path in SHARED_RUNTIME_PATHS
         for path in paths
     )

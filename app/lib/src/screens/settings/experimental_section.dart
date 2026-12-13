@@ -13,6 +13,7 @@ import '../../data/backup_io.dart';
 import '../../data/event_rules_scope.dart';
 import '../../data/persisted_preference.dart';
 import '../../data/repositories_scope.dart';
+import '../../data/check_choreography_scope.dart';
 import '../../data/show_repertoire_scope.dart';
 import '../../data/weekends_and_series_scope.dart';
 import '../../theme/app_spacing.dart';
@@ -44,6 +45,7 @@ class ExperimentalSection extends StatelessWidget {
           child: Text(l10n.settingsExperimentalPlaceholder),
         ),
         const _RepertoireSection(),
+        const CheckChoreographySection(),
         const SuggestionsSection(),
         const EventRulesSection(),
         const WeekendsAndSeriesSection(),
@@ -286,6 +288,41 @@ class _RepertoireSection extends StatelessWidget {
         onChanged: (value) => _onChanged(context, value),
         title: Text(l10n.settingsExperimentalShowRepertoireTitle),
         subtitle: Text(l10n.settingsExperimentalShowRepertoireSubtitle),
+        isThreeLine: true,
+      ),
+    );
+  }
+}
+
+/// The Check choreography section (#1031, ADR-008 §5.6): one switch, off by
+/// default. While it is on, a contra dance's details show what Rubric finds
+/// when it dances the figures.
+class CheckChoreographySection extends StatelessWidget {
+  const CheckChoreographySection({super.key});
+
+  Future<void> _onChanged(BuildContext context, bool value) async {
+    // Flip the live notifier first so an open dance updates at once, then
+    // persist.
+    CheckChoreographyScope.notifierOf(context).value = value;
+    final repos = RepositoriesScope.of(context);
+    await persistSetting(repos.settings, kCheckChoreographyKey, value);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final enabled = CheckChoreographyScope.of(context);
+    return CollapsibleSection(
+      sectionKey: const ValueKey('check-choreography-section'),
+      title: l10n.settingsExperimentalCheckChoreographyHeader,
+      expanded: enabled,
+      child: SwitchListTile(
+        key: const ValueKey('experimental-check-choreography'),
+        secondary: const Icon(Icons.fact_check_outlined),
+        value: enabled,
+        onChanged: (value) => _onChanged(context, value),
+        title: Text(l10n.settingsExperimentalCheckChoreographyTitle),
+        subtitle: Text(l10n.settingsExperimentalCheckChoreographySubtitle),
         isThreeLine: true,
       ),
     );

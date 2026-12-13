@@ -595,6 +595,34 @@ The detail view brings together:
 When a dance's notes mention another dance by name, that title
 becomes a link you can select to jump straight to it.
 
+### Check a dance's choreography
+
+*Experimental.* With **Check choreography** on in
+[Settings](./settings.md#choreography-check), a contra dance's details show a
+chip under the **Figures** heading saying what the check found when it danced
+the figures in order:
+
+- **Works** — every figure can be danced from where the dancers stand, and the
+  set progresses where the dance marks the progression.
+- **Works, progression assumed** — the same, but the dance doesn't mark which
+  figure progresses, so the check assumed one. Select the chip to see which; if
+  the dance progresses somewhere else, mark that figure as the progression in
+  the editor.
+- **Doesn't progress** — every figure can be danced, but the dancers don't end
+  where the progression says they should.
+- **A figure didn't fit** — a figure couldn't be danced from where the dancers
+  were standing. Select the chip to see which.
+- **Can't check yet** — the check can't read something in this dance yet, such
+  as a figure written as free text. This says nothing about the dance.
+
+When the dance doesn't mark its progression, **Doesn't progress** and **A
+figure didn't fit** add **progression assumed** too, because the guess may be
+what went wrong rather than the dance.
+
+The check is still learning: what it reports is what it found, not a verdict,
+and a figure it doesn't yet read the usual way can make a dance that works
+look as if it doesn't. It runs only for contra dances.
+
 ### What you can do with a dance
 
 From the detail view you can:

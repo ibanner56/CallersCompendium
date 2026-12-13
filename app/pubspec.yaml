@@ -22,6 +22,10 @@ dependencies:
   intl: any
   compendium_core:
     path: ../packages/compendium_core
+  # Rubric, the choreography checker behind Settings ▸ Experimental ▸ Check
+  # choreography (ADR-008 §5.6, #1031). Pure Dart, like compendium_core.
+  compendium_rubric:
+    path: ../packages/compendium_rubric
   cupertino_icons: ^2.0.0
   # Material and Cupertino widgets (#2702). Flutter 3.50 deprecates the SDK's
   # package:flutter/material.dart and cupertino.dart in favour of these
