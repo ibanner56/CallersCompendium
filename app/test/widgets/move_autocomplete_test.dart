@@ -346,6 +346,47 @@ void main() {
     });
   });
 
+  testWidgets('leaving the box on a borrowed figure\'s exact name, '
+      'when the dance\'s own figures are offered too, borrows nothing', (
+    tester,
+  ) async {
+    final picked = <MoveOption>[];
+    await tester.pumpWidget(
+      MaterialApp(
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: Scaffold(
+          body: Column(
+            children: [
+              MoveAutocomplete(
+                taxonomy: shippedTaxonomies.forForm(DanceForm.contra),
+                borrowingFor: DanceForm.contra,
+                initialText: '',
+                fieldKey: 'move',
+                commitOnBlur: true,
+                onSelected: picked.add,
+              ),
+              const TextField(key: ValueKey('elsewhere')),
+            ],
+          ),
+        ),
+      ),
+    );
+    final box = find.byKey(const ValueKey('move-input'));
+    await tester.enterText(box, 'cross');
+    await tester.pumpAndSettle();
+    // Positive control: English's cross is offered, after contra's own.
+    expect(find.byKey(const ValueKey('move-option-ecd_cross')), findsOneWidget);
+    expect(
+      find.byKey(const ValueKey('move-option-cross_trails')),
+      findsOneWidget,
+    );
+    await tester.tap(find.byKey(const ValueKey('elsewhere')));
+    await tester.pumpAndSettle();
+    // As Enter would not take it, leaving the box does not either.
+    expect([for (final o in picked) o.id], isNot(contains('ecd_cross')));
+  });
+
   testWidgets('matches and displays a dialect move substitution', (
     tester,
   ) async {

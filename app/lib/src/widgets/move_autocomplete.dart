@@ -289,9 +289,17 @@ class _MoveAutocompleteState extends State<MoveAutocomplete> {
   /// ([MoveAutocomplete.submitsAsText]), [text] itself, for
   /// [MoveAutocomplete.onCustomSubmitted]. Unlike Enter it never takes a
   /// suggestion by part of a name, or makes a custom figure.
+  ///
+  /// Another form's figure ([MoveOption.borrowed]) is taken only when
+  /// nothing of the dance's own is offered, as Enter would take it then:
+  /// leaving "cross" in a contra dance, which offers contra's cross trails,
+  /// puts the row's text back rather than borrowing English's cross.
   Object? _blurAction(String text) {
     final q = _labelKey(text);
-    for (final option in _matchingOptions(q)) {
+    final options = _matchingOptions(q);
+    final ownOffered = options.any((o) => !o.borrowed);
+    for (final option in options) {
+      if (option.borrowed && ownOffered) continue;
       if (_namesExactly(option, q)) return option;
     }
     if (widget.onCustomSubmitted != null &&
