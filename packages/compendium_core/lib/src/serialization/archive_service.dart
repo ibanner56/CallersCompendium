@@ -589,12 +589,16 @@ class ArchiveRestorer {
   /// guarded by `starPromenadeCenterNoteMigrationDoneKey` does, since that
   /// pass is not scoped to a source either, and an ECD turn single's end
   /// facing moved from its note likewise (ECD v2, #2861,
-  /// `ecdTurnSingleFacingNoteMigrationDoneKey`). A CallersBox dance also has its
-  /// roll away repaired: the roller assignment (#1192) and the stay put read
-  /// since taxonomy v41 (#2736).
+  /// `ecdTurnSingleFacingNoteMigrationDoneKey`). Every `ecd_set` that does not
+  /// state `bothSides` has it written as true (ECD taxonomy v2, #2850), as
+  /// the pass guarded by `ecdSetBothSidesBackfillDoneKey` does. A CallersBox
+  /// dance also has its roll away repaired: the roller assignment (#1192) and
+  /// the stay put read since taxonomy v41 (#2736).
   Dance _repairRestoredLegacyFigures(Dance dance) {
-    final migrated = _repos.dances.migrateEcdTurnSingleFacingNotesPublic(
-      _repos.dances.migrateStarPromenadeCenterNotesPublic(dance),
+    final migrated = _repos.dances.backfillEcdSetBothSidesPublic(
+      _repos.dances.migrateEcdTurnSingleFacingNotesPublic(
+        _repos.dances.migrateStarPromenadeCenterNotesPublic(dance),
+      ),
     );
     if (migrated.provenance?.source != ProvenanceSource.callersbox) {
       return migrated;

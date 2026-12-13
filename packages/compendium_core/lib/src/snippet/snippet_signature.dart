@@ -1,6 +1,7 @@
 import '../dialect/dialect.dart';
 import '../dialect/renderer.dart';
 import '../model/figure.dart';
+import '../taxonomy/ecd_taxonomy.dart';
 import '../taxonomy/mirror_figures.dart';
 import '../taxonomy/param_types.dart';
 import '../taxonomy/taxonomy.dart';
@@ -241,6 +242,12 @@ String? figureSnippetSignature(Figure figure, Taxonomy taxonomy) {
     if (def.id == ecdFigureEightMoveId &&
         ecdFigureEightStartParams.contains(name) &&
         (value == ParamVocab.unspecified || effective['double'] != true)) {
+      continue;
+    }
+    // An ECD set's `bothSides` (ECD v2, #2850) joins the key only when the
+    // set goes to one side, so every set stored before v2, which goes to
+    // both, keeps its key and no signature version bump is owed.
+    if (def.id == 'ecd_set' && name == ecdSetBothSidesParam && value != false) {
       continue;
     }
     // Taxonomy v40 merged pass by and pass through: each gained the other's

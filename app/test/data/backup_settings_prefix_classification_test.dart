@@ -109,6 +109,7 @@ void main() {
       callersBoxRollAwayRoleRepairDoneKey,
       starPromenadeCenterNoteMigrationDoneKey,
       ecdTurnSingleFacingNoteMigrationDoneKey,
+      ecdSetBothSidesBackfillDoneKey,
       rollAwayPreV41HalfSashayRepairDoneKey,
       callersBoxRollAwayStayPutRepairDoneKey,
       normalisationDerivedIndexRepairDoneKey,
@@ -184,6 +185,7 @@ void main() {
       isBackupEligibleSettingKey(ecdTurnSingleFacingNoteMigrationDoneKey),
       isFalse,
     );
+    expect(isBackupEligibleSettingKey(ecdSetBothSidesBackfillDoneKey), isFalse);
 
     for (final key in backupLocalKeys) {
       expect(

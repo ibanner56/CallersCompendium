@@ -401,6 +401,24 @@ const String starPromenadeCenterNoteMigrationDoneKey =
 const String ecdTurnSingleFacingNoteMigrationDoneKey =
     '__ecd_turn_single_facing_note_migration_done__';
 
+/// Settings key for the one-time backfill of `ecd_set.bothSides` (ECD
+/// taxonomy v2, #2850).
+///
+/// Before v2 a set had no way to say it went to one side only, so every
+/// stored set means the usual set to both sides. The pass writes the flag's
+/// default, `true`, into every stored `ecd_set` that does not state it
+/// (`DanceRepository.backfillEcdSetBothSidesFigures`), recursing into
+/// containers, so the stored bytes and the derived rows' params state what
+/// the set means (search already read a missing flag as its default, see
+/// `unsetFlagReading`). A set that already states the flag is left alone,
+/// and one stored without it later still means both sides. The row rewrites and the durable derived-rebuild
+/// marker are committed together, then the derived rows are rebuilt, then
+/// this marker is written, so an interrupted pass retries on the next open.
+/// A backup restored later is converted as it is restored
+/// (`ArchiveRestorer`).
+const String ecdSetBothSidesBackfillDoneKey =
+    '__ecd_set_both_sides_backfill_done__';
+
 /// Settings key for the one-time rewrite of `roll_away` figures stored before
 /// contra taxonomy v41 with `halfSashay: false` (#2736).
 ///

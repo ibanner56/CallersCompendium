@@ -221,6 +221,7 @@ export 'src/storage/database.dart'
         callersBoxRollAwayRoleRepairDoneKey,
         starPromenadeCenterNoteMigrationDoneKey,
         ecdTurnSingleFacingNoteMigrationDoneKey,
+        ecdSetBothSidesBackfillDoneKey,
         rollAwayPreV41HalfSashayRepairDoneKey,
         callersBoxRollAwayStayPutRepairDoneKey,
         shareableTextNormalisationScopeKey,
