@@ -266,6 +266,10 @@ void main() {
     });
   });
 
+  // Since #2924 (contra v41) the line grammar writes a petronella's
+  // `balance` both ways: `true` when its line states one, `false` when it
+  // states none, 8 beats included (the maintainer's request on #2924: a
+  // petronella whose source states no balance shows none).
   group('a petronella after a balance in a shape', () {
     test('keeps the balance its own line states', () async {
       final figures = await _figuresFor([
@@ -274,7 +278,7 @@ void main() {
       ]);
       expect(figures, hasLength(2));
       expect(figures.last.move, 'petronella');
-      expect(figures.last.params.containsKey('balance'), isFalse);
+      expect(figures.last.params['balance'], isTrue);
     });
 
     test('keeps the balance its 8 beats imply', () async {
@@ -283,7 +287,7 @@ void main() {
         '(8) Petronella turn',
       ]);
       expect(figures, hasLength(2));
-      expect(figures.last.params.containsKey('balance'), isFalse);
+      expect(figures.last.params['balance'], isFalse);
     });
   });
 
@@ -294,7 +298,7 @@ void main() {
         '(4) Petronella turn',
       ]);
       expect(figures, hasLength(2));
-      expect(figures.last.params.containsKey('balance'), isFalse);
+      expect(figures.last.params['balance'], isFalse);
     });
 
     test('in a named compound, which stays whole', () async {
@@ -304,10 +308,7 @@ void main() {
         '  (4) Petronella turn',
       ]);
       expect(figures.single.move, 'sequence');
-      expect(
-        figures.single.subFigures.last.params.containsKey('balance'),
-        isFalse,
-      );
+      expect(figures.single.subFigures.last.params['balance'], isFalse);
     });
 
     test('that a later line folds into, which keeps that fold', () async {
@@ -320,7 +321,7 @@ void main() {
       expect(figures.last.note, 'form facing star');
       // Taken in by that fold, it is no longer the line's own petronella, so
       // the rule leaves its balance as it was (the agent's call).
-      expect(figures.last.params.containsKey('balance'), isFalse);
+      expect(figures.last.params['balance'], isFalse);
     });
   });
 
@@ -331,7 +332,7 @@ void main() {
         '(4) Petronella turn',
       ]);
       expect(figures.first.params['formation'], 'diamond');
-      expect(figures.last.params.containsKey('balance'), isFalse);
+      expect(figures.last.params['balance'], isFalse);
     });
 
     test('on an either-or line', () async {
@@ -340,7 +341,7 @@ void main() {
         '(4) Petronella turn // swing',
       ]);
       expect(figures.last.move, 'petronella');
-      expect(figures.last.params.containsKey('balance'), isFalse);
+      expect(figures.last.params['balance'], isFalse);
     });
 
     test('after an either-or line', () async {
@@ -349,7 +350,7 @@ void main() {
         '(4) Petronella turn',
       ]);
       expect(figures.last.move, 'petronella');
-      expect(figures.last.params.containsKey('balance'), isFalse);
+      expect(figures.last.params['balance'], isFalse);
     });
   });
 
