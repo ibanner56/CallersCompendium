@@ -4051,20 +4051,24 @@ bumps](#dance-links-and-taxonomy-bumps)).
       since up and down cover it; and that a set does not, since no
       candidate turned up in the dances reviewed (ADR-006's transcriptions
       and ECDDB's dance tables have none). Giving them shoulder round's
-      shape (the same `mirror` token, no `center`, each role's side kept as
-      the note) is the implementer's call; the alternative, a shape of their
+      shape (the same `mirror` token, no `center`, and for siding and back
+      to back each role's side kept as the note) is the implementer's call; the alternative, a shape of their
       own, would split one idea across two stored forms. A two-hand turn has
-      no side to mirror, so it takes none.
+      no side to mirror, so it takes none. A hand or arm turn's mirror is
+      contra's: two pairs turning by opposite hands ("mirror handy hand
+      turn" words it from each pair's side), so a line giving each role a
+      hand in one pair is not read as one (the implementer's call; reading
+      it as a mirror was rejected as a guess).
     - **Values.** `ecd_shoulder_round.shoulder` gains `mirror`
       (`mirrorSide`). `ecd_turn_single.shoulder` gains `towardPartner` and
       `awayFromPartner` (`ecdTowardPartner`, `ecdAwayFromPartner`).
       `ecd_siding.shoulder` and `ecd_back_to_back.shoulder` gain `mirror`
       too, and `ecd_hand_turn.hand` and `ecd_arm_turn.hand` gain it as a
       hand. No kind changes, and no other ECD move takes these values. ECD's mirror has no
-      `center`: it is listed in `ecdMirrorSideParams`, apart from contra's
-      `mirrorSideParams` (all five moves), so none of the center rules (`isMirrored`,
-      `hidesMirrorCenter`, `dropStrayMirrorCenter`, the split words) applies
-      to it. `readsAsMirror` and `mirrorSideParamOf` cover both forms for the
+      `center`: all five moves are listed in `ecdMirrorSideParams`, apart from
+      contra's `mirrorSideParams`, so none of the center rules (`isMirrored`,
+      `hidesMirrorCenter`, `dropStrayMirrorCenter`, the split words) apply
+      to them. `readsAsMirror` and `mirrorSideParamOf` cover both forms for the
       renderer.
     - **Display and canonical text.** "partner mirror shoulder round" in
       the display, "partners mirror shoulder round" in canonical text: the

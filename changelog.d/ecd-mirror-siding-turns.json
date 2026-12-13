@@ -3,12 +3,12 @@
   "user_visible": true,
   "app": {
     "added": [
-      "In English country dances, siding, back to back, hand turns and arm turns can now be mirrored too: \"mirror siding\", \"mirror back to back\", \"neighbors mirror turn\" (a hand turn) and \"mirror arm\". Choose mirror in the figure editor beside right and left. A line naming each role's side after one (\"partners siding, men by the right, women by the left\") is a mirror, with which role takes which side kept as the figure's note."
+      "In English country dances, siding, back to back, hand turns and arm turns can now be mirrored too: \"mirror siding\", \"mirror back to back\", \"neighbors mirror turn\" (a hand turn) and \"mirror arm\". Choose mirror in the figure editor beside right and left. A line naming each role's shoulder after a siding or back to back (\"partners siding, men by the right, women by the left\") is a mirror, with which role takes which shoulder kept as the figure's note."
     ]
   },
   "core": {
     "added": [
-      "ECD taxonomy v2: `ecd_siding.shoulder` and `ecd_back_to_back.shoulder` take `mirror`, and `ecd_hand_turn.hand` and `ecd_arm_turn.hand` take it as a hand, each listed in `ecdMirrorSideParams` with no `center`. The ECD parser reads `mirror` before these moves (a bare `mirror turn` is a hand turn) and the per-role clauses after them, as for shoulder round. A contra mirror allemande or do-si-do with no `center` now has an ECD twin."
+      "ECD taxonomy v2: `ecd_siding.shoulder` and `ecd_back_to_back.shoulder` take `mirror`, and `ecd_hand_turn.hand` and `ecd_arm_turn.hand` take it as a hand, each listed in `ecdMirrorSideParams` with no `center`. The ECD parser reads `mirror` before these moves (a bare `mirror turn` is a hand turn), and the per-role clauses after a siding or back to back, as for shoulder round. A contra mirror allemande or do-si-do with no `center` now has an ECD twin."
     ]
   }
 }
