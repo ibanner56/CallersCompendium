@@ -4367,6 +4367,12 @@ _DROP = (
     'Failed to load "test/b_test.dart": Connection closed before full header '
     "was received, uri = http://127.0.0.1:1/x=/ws",
 )
+# The other way a drop reads on CI (job 150937364206).
+_RESET = (
+    "loading test/g_test.dart",
+    'Failed to load "test/g_test.dart": Connection reset by peer, '
+    "uri = http://127.0.0.1:1/x=/ws",
+)
 
 
 def _alive(pid: int) -> bool:
@@ -4441,19 +4447,22 @@ def test_core_coverage_driver_forwards_jobs_to_dart_test() -> None:
     assert seen == [3, driver.DEFAULT_JOBS]
 
 
-def test_core_coverage_driver_reruns_once_after_a_dropped_load_that_hangs() -> None:
+def test_core_coverage_driver_reruns_after_a_dropped_load_that_hangs() -> None:
     """The failure #2702 met on CI: a file fails to load because the VM
     service connection dropped, and the runner never exits. The driver stops
-    it, and everything it started, and runs the suite once more; that run
-    decides the result."""
+    it, and everything it started, as soon as its report is done rather than
+    after the grace, and runs the suite again; that run decides the result."""
     if os.name != "posix":
         return
+    started = time.monotonic()
     code, runs, out = _drive_core_coverage(
-        [{"fail": [_DROP], "hang": True, "child": True}, {}], grace=3, deadline=60
+        [{"fail": [_DROP], "hang": True, "child": True}, {}], grace=60, deadline=120
     )
     assert code == 0, out
     assert len(runs) == 2, runs
-    assert "did not exit" in out, out
+    assert "did not exit" not in out, out
+    assert "stopping it now" in out, out
+    assert time.monotonic() - started < 50, "it did not wait out the grace"
     assert "test/b_test.dart" in out, out
     assert not _alive(runs[0]["pid"]), "the hung runner is stopped"
     assert not _alive(runs[0]["child"]), "and so is what it started"
@@ -4473,13 +4482,51 @@ def test_core_coverage_driver_leaves_nothing_running_after_a_clean_run() -> None
     assert not _alive(runs[0]["child"]), "the runner's leftover process is ended"
 
 
-def test_core_coverage_driver_fails_when_the_load_drops_twice() -> None:
+def test_core_coverage_driver_fails_when_the_load_drops_in_every_run() -> None:
     if os.name != "posix":
         return
+    driver = _core_coverage_driver()
     code, runs, out = _drive_core_coverage([{"fail": [_DROP]}], grace=3, deadline=60)
     assert code != 0
+    assert len(runs) == driver.MAX_RUNS, runs
+    assert f"dropped in all {driver.MAX_RUNS} runs" in out, out
+
+
+def test_core_coverage_driver_reruns_until_a_run_has_no_drop() -> None:
+    """On CI a rerun dropped a file of its own about as often as a first run
+    did (#2702), so one rerun is not enough: the driver keeps going, within
+    MAX_RUNS, while each run's only failures are drops."""
+    if os.name != "posix":
+        return
+    driver = _core_coverage_driver()
+    assert driver.MAX_RUNS >= 3, driver.MAX_RUNS
+    code, runs, out = _drive_core_coverage(
+        [{"fail": [_DROP]}, {"fail": [_DROP, _RESET]}, {}], grace=3, deadline=60
+    )
+    assert code == 0, out
+    assert len(runs) == 3, runs
+
+
+def test_core_coverage_driver_reruns_after_a_connection_reset() -> None:
+    """A dropped connection can also read "Connection reset by peer"."""
+    if os.name != "posix":
+        return
+    code, runs, out = _drive_core_coverage([{"fail": [_RESET]}, {}], grace=3, deadline=60)
+    assert code == 0, out
     assert len(runs) == 2, runs
-    assert "dropped again" in out, out
+    assert "test/g_test.dart" in out, out
+
+
+def test_core_coverage_driver_stops_rerunning_at_a_real_failure() -> None:
+    """A rerun that fails for any other reason decides the step at once."""
+    if os.name != "posix":
+        return
+    failing = ("test/c_test.dart: adds", "Expected: 2 Actual: 3")
+    code, runs, out = _drive_core_coverage(
+        [{"fail": [_DROP]}, {"fail": [failing]}, {}], grace=3, deadline=60
+    )
+    assert code != 0, out
+    assert len(runs) == 2, runs
 
 
 def test_core_coverage_driver_never_reruns_a_real_failure() -> None:

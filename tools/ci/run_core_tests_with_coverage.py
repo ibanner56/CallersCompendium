@@ -10,14 +10,21 @@ take effect.
 
 With coverage on, ``dart test`` connects to each test file's VM service, and
 from Flutter 3.50 (``test`` 1.32) that connection sometimes drops while a file
-loads: the file fails with ``LOAD_DROP_MESSAGE`` before any of its tests run,
-and the runner then never exits (#2702; dart-lang/native#3738). So the run is
-watched: once the runner reports it is done, it gets ``EXIT_GRACE_SECONDS`` to
-exit and is then stopped; it is stopped regardless after ``DEADLINE_SECONDS``.
-When the only failures are files that failed to load with that message, the
-whole suite runs once more, coverage included, and that run's result is the
-step's. A failed test (one that errors after passing included), any other load
-error, or a second drop in any file fails the step as before.
+loads: the file fails with one of ``LOAD_DROP_MESSAGES`` before any of its
+tests run, and the runner then never exits (#2702; dart-lang/native#3738). So
+the run is watched: once the runner reports it is done, it gets
+``EXIT_GRACE_SECONDS`` to exit and is then stopped; it is stopped regardless
+after ``DEADLINE_SECONDS``. A run whose report is done and whose only failures
+are such drops is stopped at once, without the grace: it will be run again
+whatever it does next, and a hung runner may never have written its LCOV.
+
+When the only failures are files that failed to load with a drop, the whole
+suite runs again, coverage included, up to ``MAX_RUNS`` runs in all, and the
+last run's result is the step's. Only the dropped files are not run again on
+their own: every drop seen on CI hung its runner, so that run's LCOV cannot be
+merged with theirs. A failed test (one that errors after passing included), any
+other load error, or a drop in every one of the ``MAX_RUNS`` runs fails the
+step.
 
 The runner has a process group of its own, so that stopping it reaches every
 process it started; a signal sent to the driver's group therefore no longer
@@ -27,7 +34,8 @@ exits. On Linux the runner is also killed if the driver dies some other way
 runner's own process tree is ended, through ``taskkill``.
 
 CI wraps this script in ``retry_transient.sh``, which reruns all of it after a
-failed download; each of those attempts can rerun the suite once more here.
+failed download; each of those attempts can run the suite up to ``MAX_RUNS``
+times here.
 """
 
 from __future__ import annotations
@@ -49,7 +57,14 @@ CORE_DIR = REPO_ROOT / "packages" / "compendium_core"
 DEFAULT_JOBS = 4
 CORE_TEST_TZ = "Pacific/Honolulu"
 
-LOAD_DROP_MESSAGE = "Connection closed before full header was received"
+# How a file's load fails when its VM service connection drops: both seen on
+# CI with the runner's own uri, ".../ws", after them.
+LOAD_DROP_MESSAGES = (
+    "Connection closed before full header was received",
+    "Connection reset by peer",
+)
+# A drop hit about half the runs sampled on CI on 2026-12-13, retries included.
+MAX_RUNS = 4
 # A clean run takes about 7 minutes on a CI runner.
 DEADLINE_SECONDS = 30 * 60
 # Writing the LCOV after the last test takes seconds; the hang never ends.
@@ -79,7 +94,8 @@ class Outcome:
             if not is_load or not name.startswith("loading ") or not errors:
                 return []
             if not all(
-                error.startswith('Failed to load "') and LOAD_DROP_MESSAGE in error
+                error.startswith('Failed to load "')
+                and any(message in error for message in LOAD_DROP_MESSAGES)
                 for error in errors
             ):
                 return []
@@ -204,12 +220,24 @@ def _watch(
     deadline: float,
     grace: float,
 ) -> bool:
-    """Waits for the runner to exit; stops it and returns True at a limit."""
+    """Waits for the runner to exit; stops it and returns True at a limit,
+    or as soon as its report is done with nothing but dropped loads."""
     done_at: float | None = None
     while process.poll() is None:
         now = time.monotonic()
-        if done_at is None and read_report(report)[0]:
-            done_at = now
+        if done_at is None:
+            done, failures = read_report(report)
+            if done:
+                done_at = now
+                drops = Outcome(0, done=True, failures=failures).load_drops()
+                if drops:
+                    print(
+                        "::warning::dart test reported a dropped VM service "
+                        "connection; stopping it now, as the suite runs again.",
+                        flush=True,
+                    )
+                    _stop(process)
+                    return True
         if done_at is not None and now - done_at > grace:
             reason = f"did not exit {grace:.0f}s after reporting it was done"
         elif now - started > deadline:
@@ -244,26 +272,29 @@ def run(
     # A stopped runner on Windows can still hold the report open briefly.
     with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as tmp:
         report = Path(tmp) / "report.json"
-        outcome = run_once(command, core_dir, env, report, deadline=deadline, grace=grace)
-        drops = outcome.load_drops()
-        if not drops:
-            return outcome.returncode
-        print(
-            "::warning::These test files failed to load because the test VM's "
-            f"service connection dropped ({LOAD_DROP_MESSAGE!r}), before any of "
-            "their tests ran: "
-            + ", ".join(drops)
-            + ". No test failed. Running the whole suite once more (#2702).",
-            flush=True,
-        )
-        retry = run_once(command, core_dir, env, report, deadline=deadline, grace=grace)
-        if retry.load_drops():
+        for attempt in range(1, MAX_RUNS + 1):
+            outcome = run_once(
+                command, core_dir, env, report, deadline=deadline, grace=grace
+            )
+            drops = outcome.load_drops()
+            if not drops:
+                return outcome.returncode
+            if attempt == MAX_RUNS:
+                break
             print(
-                "::error::The test VM's service connection dropped again on the "
-                "second run, so the step fails: " + ", ".join(retry.load_drops()),
+                "::warning::These test files failed to load because the test "
+                "VM's service connection dropped, before any of their tests ran: "
+                + ", ".join(drops)
+                + f". No test failed. Running the whole suite again (run "
+                f"{attempt + 1} of at most {MAX_RUNS}; #2702).",
                 flush=True,
             )
-        return retry.returncode
+        print(
+            f"::error::The test VM's service connection dropped in all {MAX_RUNS} "
+            "runs, so the step fails. Last run's drops: " + ", ".join(drops),
+            flush=True,
+        )
+        return outcome.returncode or 1
 
 
 def main(argv: list[str] | None = None) -> int:
