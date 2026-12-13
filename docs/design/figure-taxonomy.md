@@ -4363,6 +4363,24 @@ bumps](#dance-links-and-taxonomy-bumps)).
     - **Older devices (ECD v1)** show a synced one as an unknown move, its
       bare ID, as for `ecd_spiral`; v2's one-time rebuild re-indexes it once
       the device updates.
+- v2, also (the fifth couple's dancers, ADR-006 §6.2): `ecdSelectors`
+    gains `fivesRole1` and `fivesRole2` (`ecdFifthCoupleDancers`). The
+    maintainer asked for them on 2026-12-13. The rest is the author's call:
+    - **ECD's alone.** They follow the shared `ParamVocab.singleDancers`,
+      which still stop at the fourth couple. Rejected: adding them to that
+      list, which would change contra's choices (its hey for three, figure
+      eight lead and dolphin hey) without a ruling or a contra version.
+    - **Picker order.** Straight after `foursRole2`, before `unspecified`.
+    - **Display.** "fifth" and the role's singular term ("fifth lark"),
+      through the renderer's single-dancer shape; a dialect's `dancers`
+      map can reword them, and the dialect editor lists them.
+    - **Reading.** The ECD line reader reads `M5`/`W5`, `5M`/`5W`,
+      `fifth`/`5th` before a role and a role before `5`, as it reads the
+      first four couples'. A sixth couple stays text.
+    - **Older devices (ECD v1)** show a synced one as "fives role1" and
+      reject the value in validation, as for any value a build does not
+      know; v2's one-time rebuild (`ecdTaxonomyV2CanonicalRebuildDoneKey`)
+      re-indexes it once the device updates. No stored figure changes.
 - v2, also (a shoulder round's shoulder, #2945): `ecd_shoulder_round`'s
     template named the shoulder twice: "partners right shoulder shoulder
     round" in canonical text, and the same doubled word in display ("partner

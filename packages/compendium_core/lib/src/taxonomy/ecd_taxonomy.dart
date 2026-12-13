@@ -34,8 +34,8 @@ const String ecdSetBothSidesParam = 'bothSides';
 const String _p = 'ecd_';
 
 /// The selectors an ECD `who` or `whom` may name (ADR-006 §6.2), in that
-/// list's order, then the single-dancer tokens, then
-/// [ParamVocab.unspecified].
+/// list's order, then the single-dancer tokens, the fifth couple's
+/// ([ecdFifthCoupleDancers]) last among them, then [ParamVocab.unspecified].
 ///
 /// Gendered role terms are never a selector: storage is role-neutral
 /// (`role1s`/`role2s`), and the dialect names the roles (§4, §9.1 point 7).
@@ -89,8 +89,17 @@ const List<String> ecdSelectors = [
   'leftFile',
   'rightFile',
   ...ParamVocab.singleDancers,
+  ...ecdFifthCoupleDancers,
   ParamVocab.unspecified,
 ];
+
+/// The fifth couple's two dancers (ECD taxonomy v2, at the maintainer's
+/// request): an English set can run to five couples (`fives`), and a figure
+/// can name any one of its dancers (ADR-006 §6.2). Keeping them ECD's alone is
+/// the author's call: contra's [ParamVocab.singleDancers] still stop at the
+/// fourth couple, since nobody has asked for a fifth there, and adding them
+/// would change contra's taxonomy too.
+const List<String> ecdFifthCoupleDancers = ['fivesRole1', 'fivesRole2'];
 
 /// `ecd_balance.formation` (ECD taxonomy v2, #2809): the shape the dancers
 /// balance in. The set shapes the maintainer ruled on for ECD destinations
