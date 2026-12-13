@@ -1690,26 +1690,10 @@ class FigureRenderer {
     'ecd_star': (w) => 'turning $w',
     'ecd_contra_corners': (w) => 'turning $w',
     'ecd_forward_and_back': (w) => 'going $w',
-    // "with a" before a named figure.
-    for (final id in const [
-      'mad_robin',
-      'petronella',
-      'circular_hey',
-      'figure_eight',
-      'dolphin_hey',
-      'hey_for_three',
-      'hey_for_four',
-      'hey_for_five',
-      'hey_for_six',
-      'mirror_hey',
-      'grand_chain',
-      'right_left_through',
-      'back_to_back',
-      // Ruled on 13 December 2026, after the rest.
-      'california_twirl',
-      'courtesy_turn',
-    ])
-      'ecd_$id': (w) => _withFigure(w, article: true),
+    // "with a" before a named figure ([ecdArticledFigures], which the line
+    // reader skips an article before). The chevron has its own wording below.
+    for (final id in ecdArticledFigures)
+      if (id != 'chevron') 'ecd_$id': (w) => _withFigure(w, article: true),
     'ecd_rights_and_lefts': (w) => _withFigure(w, article: false),
     // The ruling is "with a chevron": the explanation after the colon, which
     // the movement's own line gives, is left out.

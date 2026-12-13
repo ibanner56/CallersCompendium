@@ -6,13 +6,16 @@ import '../taxonomy/taxonomy.dart';
 import '../validation/validation.dart';
 import 'contradb_dancer_vocab.dart';
 import 'figure_text_scrub.dart';
+import 'recognizer_guard.dart';
 
 /// The "typed by a caller" grammar of free-text entry (#1826): what a caller
 /// types that the import grammar, which follows how source sites write calls,
 /// does not read. Free-text entry only; imports and the "Re-parse custom
 /// figures" upgrade never consult it.
 ///
-/// Two parts, both bounded by the free-text line cap and never throwing:
+/// Two parts, both bounded by the free-text line cap and never throwing on a
+/// line they cannot read (an `Error` from a bug is rethrown while assertions
+/// are on, [rethrowRecognizerError], #2998):
 /// - [rewriteTypedSpellings], spoken turn amounts rewritten to the numerals the
 ///   grammar reads, tried before the line is parsed;
 /// - [figureFromTypedName], a lookup of a move's name, alone or after a
@@ -223,7 +226,8 @@ final List<MapEntry<String, String>> _dancerPhrases = [
 /// caller did not state one otherwise.
 ///
 /// A candidate the taxonomy rejects is a miss, as in `parseFigureLine`; any
-/// error is a miss, never a throw.
+/// `Exception` is a miss, never a throw; an `Error` (a bug) is rethrown while
+/// assertions are on ([rethrowRecognizerError], #2998).
 Figure? figureFromTypedName(
   String text, {
   int beats = 0,
@@ -242,7 +246,8 @@ Figure? figureFromTypedName(
       );
     }
     return _dancerFigure(key, beats, taxonomy, dialect);
-  } catch (_) {
+  } catch (e, st) {
+    rethrowRecognizerError(e, st);
     return null;
   }
 }
@@ -261,7 +266,8 @@ Figure? figureFromTypedDancerName(
   try {
     final key = _typedKey(text);
     return key.isEmpty ? null : _dancerFigure(key, beats, taxonomy, dialect);
-  } catch (_) {
+  } catch (e, st) {
+    rethrowRecognizerError(e, st);
     return null;
   }
 }

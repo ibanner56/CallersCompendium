@@ -4457,8 +4457,10 @@ bumps](#dance-links-and-taxonomy-bumps)).
     - **Canonical text** changes for a slow circular hey with no count. ECD
       v2 has not shipped, so the v2 rebuild re-indexes it, as for the
       shoulder round above. The ECD line reader read neither wording before
-      and reads neither now (it reads `slow circular hey`); no stored figure
-      changes.
+      and, until #2995, read neither (it read `slow circular hey`); the line
+      reader now skips the article and "dance" the display writes before a
+      named figure, so `a slow circular hey` and `ones dance a slow circular
+      hey` read as the figure. No stored figure changes.
     - **Older devices (ECD v1)** still show and index "slow a circular hey".
 
 - v2, also (`ecd_hey_for_five`, issue #2873, ADR-006 §7.4, §9.7): a hey for
