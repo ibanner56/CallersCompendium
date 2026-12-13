@@ -105,6 +105,7 @@ const _customBalanceShapes = [
   'magic wave',
   'two-faced line',
   'line of three',
+  'ring of three',
   'line of four',
   'lines of three',
   'lines of four',

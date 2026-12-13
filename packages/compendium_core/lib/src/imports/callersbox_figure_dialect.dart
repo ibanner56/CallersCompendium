@@ -1487,11 +1487,10 @@ Figure? meanwhileFromDoublePipe(
 /// proposed reading). The split is on the first top-level `while`
 /// ([splitTopLevelOnWord]); the first half must read as a `balance` and the
 /// second as any structured figure, or `null` is returned and the line reads
-/// as before (custom). The rest of the row (`Balance the star while …` and
-/// other shapes) stays custom: a balance's formation (taxonomy v41, #2809)
-/// reads `Balance star`, not `Balance the star`, and a balance in a shape is
-/// not read as half of a meanwhile here *(agent's call)*. The line's count
-/// rides on the container, as
+/// as before (custom). A balance in a shape is read too (`Balance the star
+/// while neighbors swing`: the maintainer's ruling on #2809's follow-ups,
+/// 2026-12-12, that this is the same meanwhile pattern), as `everyone`, as
+/// on a line of its own. The line's count rides on the container, as
 /// on a `||` line. Shared by [parseFigureLines] and the single-line fan-out
 /// (`parseFigureLineFanOut`), so typed entry, CSV import and Re-check read it
 /// as the importer does.
@@ -2663,8 +2662,10 @@ final RegExp _wordFollowsRe = RegExp(r'^\s+[A-Za-z]');
 /// shape with a group no param holds. A balance's `formation` (taxonomy v41,
 /// #2809) names the whole set's shape, which a group is not, so a prefixed
 /// balance stays custom on that test: its prefixes name lines and rings of a
-/// size, which no balance formation is, and reading the few that are (`In
-/// long lines, balance`) is not done here. A star's or circle's shape has no
+/// size, which no balance formation is. `In long lines, balance`, which is
+/// one, is not read here but by the shared grammar: its balance reader takes
+/// the word `balance` wherever it stands, which leaves the app's own phrase
+/// `in long lines`. A star's or circle's shape has no
 /// issue, since taxonomy v41 gave a `custom` formation only to forward and
 /// back (#2808) and a balance (#2809) *(agent's call: noting the shape there would settle what a
 /// taxonomy change is open to decide)*.
@@ -3643,12 +3644,18 @@ FigureMatch? _balanceHandAnnotation(String scrubbed) {
 final RegExp _balanceAnchor = RegExp(r'\bbalance\b', caseSensitive: false);
 
 /// A balance in a shape no `balance.formation` token names (taxonomy v41,
-/// #2809: `Balance wave of six (PR,NL)`), with every `(…)` annotation kept
-/// as its note, codes included. The codes say who holds which hand in that
-/// shape, and a custom shape is the only place they can still be read, so
+/// #2809: `Balance wave of six (PR,NL)`), or a subset's balance whose shape
+/// is its note (`Partner balance diamond (facing in)`, #2809's follow-ups),
+/// with every `(…)` annotation kept as its note, codes included. The codes
+/// say who holds which hand in that shape, and a custom shape is the only place they can still be read, so
 /// they are not dropped as shorthand on other structured figures is
-/// ([_proseAnnotation]) *(agent's call)*. Null unless the line reads as such
-/// a balance and carries an annotation.
+/// ([_proseAnnotation]) *(agent's call)*. A `[…]` group before the word
+/// `balance` (`[Ones+W2] balance ring of three (PR)`) joins the note ahead
+/// of the codes, as it is the note on a line with no codes (the maintainer's
+/// ruling on #2809's follow-ups, 2026-12-12: the group goes in a note); a
+/// role-set descriptor (`[Heads (ones+fours)]`) is left out, as
+/// [_bracketAnnotation] leaves it. Null unless the line reads as such a
+/// balance and carries an annotation.
 FigureMatch? _balanceCustomShapeAnnotation(String scrubbed) {
   if (!_balanceAnchor.hasMatch(scrubbed)) return null;
   final annotations = _parenAnnotations(scrubbed);
@@ -3659,10 +3666,22 @@ FigureMatch? _balanceCustomShapeAnnotation(String scrubbed) {
   );
   if (match == null ||
       match.moveId != 'balance' ||
-      match.params[balanceFormationParam] != balanceFormationCustom) {
+      (match.params[balanceFormationParam] != balanceFormationCustom &&
+          !isBalanceSubsetShapeNote(match.note))) {
     return null;
   }
-  return _withAnnotationNote(match, _joinAnnotations(annotations));
+  final anchor = _balanceAnchor.firstMatch(scrubbed)!.start;
+  final groups = [
+    for (final m in _squareBracketRe.allMatches(scrubbed).take(_maxAnnotations))
+      if (m.end <= anchor)
+        if (scrubbed.substring(m.start + 1, m.end - 1).trim() case final body
+            when body.isNotEmpty && !_isSquareRoleSetDescriptor(body))
+          _canonicalSquareBracketNote(body),
+  ];
+  return _withAnnotationNote(
+    match,
+    _joinAnnotations([...groups, ...annotations]),
+  );
 }
 
 /// Matches `(RH)` or `(LH)` — the TCB hand annotation on balance lines.

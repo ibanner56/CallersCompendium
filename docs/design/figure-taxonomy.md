@@ -3207,8 +3207,10 @@ If the amended change needs that pass to re-run, it needs a marker of its own.
     (`_balanceCustomShapeAnnotation`). A balance in a shape never folds into
     the next figure (`balanceStatesShape`). `Balance ring` still reads as
     `balance_the_ring`, and ContraDB and Caller's Companion readings keep the
-    id. A subject with a bare shape (`Partner balance wave of two`) and a
-    prefixed group (`[Groups of four] balance ring`) are not read.
+    id. A subject with a bare shape (`Partner balance diamond`) reads as that
+    subject's balance with the shape as its note, and a prefixed group
+    (`[Groups of four] balance ring`) as the ring with the group as its note
+    (#2809's follow-ups, `imports.md`).
   - Migration: none, and no rebuild. **Older devices (v40)** know no
     `formation` on a balance: their `validateFigure` rejects one as
     `unknown_param`, as for every added param, so only a balance that states
