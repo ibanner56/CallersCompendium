@@ -11,7 +11,7 @@
 
 - [Pipeline](#pipeline) — 21 lines
 - [Author resolution (resolve-or-create seam)](#author-resolution-resolve-or-create-seam) — 404 lines
-- [Sources](#sources) — 4549 lines
+- [Sources](#sources) — 4577 lines
   - [1. CallersBox — by link (primary)](#1-callersbox--by-link-primary) — 222 lines
   - [2. Caller's Companion migration (6.5)](#2-callers-companion-migration-65) — 433 lines
   - [3. ContraDB (6.4)](#3-contradb-64) — 72 lines
@@ -23,8 +23,8 @@
   - [7. A text or Markdown file (#2330)](#7-a-text-or-markdown-file-2330) — 85 lines
   - [8. A Dance Organiser database (#2806)](#8-a-dance-organiser-database-2806) — 304 lines
   - [Simultaneous-action fan-out (`meanwhile`) (#591/#572)](#simultaneous-action-fan-out-meanwhile-591572) — 63 lines
-  - [Shared free-text figure parser (cross-cutting)](#shared-free-text-figure-parser-cross-cutting) — 1597 lines
-  - [Balance-a-wave lines (CallersBox, #295 / taxonomy v21)](#balance-a-wave-lines-callersbox-295--taxonomy-v21) — 367 lines
+  - [Shared free-text figure parser (cross-cutting)](#shared-free-text-figure-parser-cross-cutting) — 1612 lines
+  - [Balance-a-wave lines (CallersBox, #295 / taxonomy v21)](#balance-a-wave-lines-callersbox-295--taxonomy-v21) — 380 lines
 - [Error handling & testing](#error-handling--testing) — 16 lines
 <!-- /section-index -->
 
@@ -2080,7 +2080,7 @@ before keeps its two figures until it is imported again.
 
 Measured on the 382 dances of the live catalogue (database of 2026-06-25)
 that have a `hall` line followed by a `face` line, imported on `main` at
-e6f76e955 and on this change merged with it: 105 dances change, custom figures fall from
+b373af748 and on this change merged with it: 105 dances change, custom figures fall from
 581 to 464 (105 facing lines of the ten wordings above, 3 of `Face across`
 and `Face center`, and 9 `Bend the line; face …`), and no dance's total
 beats change. The issue's own census, from the maintainer's mirror, counts
