@@ -3390,6 +3390,10 @@ If the amended change needs that pass to re-run, it needs a marker of its own.
     left"), so the token is not shown as stored. The corpus golden's two `O`
     lines change: `Neighbor do si do (OR)` gains its right shoulder, and
     `Neighbor balance (ORH,WLH)` that note.
+  - At twice the text size on a 360 dp phone, the figure editor's closed
+    dancer dropdown clips "opposite neighbors" by about 26 dp. The maintainer
+    accepted this clip (2026-12-13, on #2907), as for "second neighbors",
+    rather than shorten the words the display and the dropdown share.
   - Search: each token is a filterable `dancerSet` value at once, and its
     words reach canonical text. The ContraDB search leaves all four out, as it
     does every value ContraDB has none for. Privacy: figure params inside the
