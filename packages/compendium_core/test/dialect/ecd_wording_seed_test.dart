@@ -93,6 +93,21 @@ void main() {
       line('ecd_set', '{who} {move} {!direction}', {'direction': 'right'}),
       'set right',
     );
+    // A set's both-sides flag forced (#2850) reads as words, never as its
+    // name, on whichever side the set starts.
+    for (final (params, words) in [
+      ({'direction': 'right'}, 'set right and left'),
+      ({'direction': 'left'}, 'set left and right'),
+      (<String, Object?>{}, 'set to both sides'),
+      ({'direction': 'left', 'bothSides': false}, 'set left'),
+      ({'bothSides': false}, 'set to one side'),
+    ]) {
+      expect(
+        line('ecd_set', '{who} {move} {!direction} {!bothSides}', params),
+        words,
+        reason: '$params',
+      );
+    }
   });
 
   test('a switch group becomes a condition', () {

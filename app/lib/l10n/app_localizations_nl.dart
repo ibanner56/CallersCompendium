@@ -10864,6 +10864,15 @@ class AppLocalizationsNl extends AppLocalizations {
   String get figureParamFacingStarBackingUp => 'achteruit';
 
   @override
+  String get figureParamSetAndRight => 'en rechts';
+
+  @override
+  String get figureParamSetAndLeft => 'en links';
+
+  @override
+  String get figureParamSetBothSides => 'beide kanten';
+
+  @override
   String get figureParamFormationText => 'formatie of dansers';
 
   @override

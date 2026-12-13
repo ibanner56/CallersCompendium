@@ -10955,6 +10955,15 @@ class AppLocalizationsFr extends AppLocalizations {
   String get figureParamFacingStarBackingUp => 'à reculons';
 
   @override
+  String get figureParamSetAndRight => 'et à droite';
+
+  @override
+  String get figureParamSetAndLeft => 'et à gauche';
+
+  @override
+  String get figureParamSetBothSides => 'des deux côtés';
+
+  @override
   String get figureParamFormationText => 'formation ou danseurs';
 
   @override
