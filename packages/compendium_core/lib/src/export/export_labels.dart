@@ -51,6 +51,8 @@ String _englishMusicalKey(String key) => 'Key: $key';
 
 String _englishBarnes(String reference) => 'Barnes: $reference';
 
+String _englishTempo(int bpm) => 'Tempo: $bpm BPM';
+
 String _englishPageOf(int page, int pages) => 'Page $page of $pages';
 
 String _englishTimeRange(String start, String end) => '$start–$end';
@@ -110,6 +112,7 @@ class DanceExportLabels {
     this.meter = _englishMeter,
     this.musicalKey = _englishMusicalKey,
     this.barnes = _englishBarnes,
+    this.tempo = _englishTempo,
   });
 
   /// Label for the text card's line naming the dance's form (`Type:
@@ -221,6 +224,10 @@ class DanceExportLabels {
 
   /// The Barnes reference with its label, such as `"Barnes: BIII p. 92"`.
   final String Function(String reference) barnes;
+
+  /// The dance's tempo with its label and unit, such as
+  /// `"Tempo: 112 BPM"`.
+  final String Function(int bpm) tempo;
 }
 
 /// Field-name labels for the set-list export ([programToPlainText] and the

@@ -148,6 +148,7 @@ class _Walk {
           TunesFilter() ||
           MeterFilter() ||
           MusicalKeyFilter() ||
+          TempoFilter() ||
           FormFilter() ||
           FormationFilter() ||
           ProgressionFilter() ||

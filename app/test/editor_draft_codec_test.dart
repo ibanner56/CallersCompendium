@@ -903,6 +903,20 @@ void main() {
       expect(decoded.barnesReference, 'BIII p. 92');
     });
 
+    test('the tempo round-trips as typed, and is omitted when empty '
+        '(#2969)', () {
+      final encoded = encodeDraft(_minimalSnapshot());
+      expect(encoded, isNot(contains('"tempo"')));
+      expect(decodeDraft(encoded).tempo, '');
+
+      final json = jsonDecode(encoded) as Map;
+      json['tempo'] = '112';
+      expect(
+        jsonDecode(encodeDraft(decodeDraft(jsonEncode(json))))['tempo'],
+        '112',
+      );
+    });
+
     test('rating round-trips', () {
       final snapshot = EditorSnapshot(
         title: 'Test',

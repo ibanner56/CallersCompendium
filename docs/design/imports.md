@@ -313,12 +313,16 @@ in the pre-release audit, finding C-01; the alternative, leaving the structure
 for the person to set on each dance, kept the broken labels).
 A re-import from a contra-only source (The Caller's Box, ContraDB) onto an
 English dance makes it contra by the same rule, which drops its Barnes
-reference and Starts-improper mark (only an English dance holds either). The
+reference, Starts-improper mark and tempo (only an English dance holds any
+of them). The
 dance page's re-import preview says so when the form will change, naming
-those two fields when the dance has them (`reimportFormChange` in the app's
+those fields when the dance has them (`reimportFormChange` in the app's
 `dance_reimport.dart`, read off `withReimportedChoreography`); the maintainer
 chose the notice over keeping the reference (pre-release audit, finding
-GAPC-02).
+GAPC-02), and the tempo (#2969) is named the same way, in a sentence of its
+own. A re-import never fills an empty tempo from the incoming dance, as it
+never fills a Barnes reference: unlike the meter, no bar is counted by it
+(Claude's call while implementing #2969).
 
 This applies to every source that reaches the pipeline: `.ccshare` and other
 Compendium archives, published collections, Caller's Companion `.USR`, ContraDB
@@ -342,15 +346,16 @@ exceptions: it keeps the dance's **rating** whenever the incoming record
 carries none (*B19 follow-up*, maintainer decision of 2026-10-30, "Keep my
 rating"), and likewise its interpreters, interpretation date, other titles and
 Barnes reference (implementer's call, extending the rating rule to fields many
-sources never carry; the maintainer kept it on 23 November 2026), and its meter
+sources never carry; the maintainer kept it on 23 November 2026), and its tempo
+(#2969, the same call by Claude for the field added since), and its meter
 and key (an agent's call in the pre-release audit, finding A1-04, like the
 re-import, which keeps them too, though a re-import keeps a value the dance has
 even when the record carries one, and a link takes the record's). Its square
 fields (ADR-007 §8.1) are kept the same way, each while the record leaves it
 at its default (this implementer's call, extending the same rule). A value the
 record does carry replaces the existing one. The record's form still applies,
-so a link to a record of a form other than ECD clears the Barnes reference,
-which only an ECD dance holds. The rule lives in
+so a link to a record of a form other than ECD clears the Barnes reference
+and the tempo, which only an ECD dance holds. The rule lives in
 `_rebuildWithIdentity`'s `keepFrom`, beside the custom-field merge, so it holds
 for every source that links: share files, archives, Caller's Box and `.USR`.
 Otherwise a link is out of scope of the re-import decision. Provenance is refreshed on a re-import, unlike the detail-screen
@@ -801,6 +806,18 @@ declines the collapse.
   not written and gets no `Dance_Related` link, since undo has no prior state
   for it. An id deleted since planning is dropped, keeping the note. The share
   importer (`CompendiumArchiveImporter.commit`) takes the same map.
+- **A user field labelled "Tempo" → an English dance's tempo (#2969).** On an
+  English dance, the first non-empty `UserDefined_N` whose `_Name`, trimmed
+  and lower-cased, is `tempo` and whose value is a whole number from 30 to
+  300 (digits only after trimming; `danceTempoFromImport`) fills
+  `Dance.tempo` and does not also become a custom field. Any other value, or
+  the same field on a dance of another form, becomes a custom field as
+  below, as it did before, so nothing the file holds is lost. The maintainer
+  decided that both imports fill the field (13 December 2026); reading "a
+  whole number" as digits only, and leaving anything else where it went
+  before, is the coordinator's reading of that decision, not the
+  maintainer's. A `.ccshare` file carries the tempo as its own `tempo` key,
+  so a custom field named Tempo in one is left a custom field.
 - **`UserDefined_1..3` → text custom fields (#1890).** Each non-empty column
   becomes a `CustomFieldValue` on the dance; the column's `_Name` label (or
   `User field N` when blank) becomes `CustomFieldDef.label`. The mapper is pure
@@ -2206,6 +2223,11 @@ beats change. The issue's own census, from the maintainer's mirror, counts
   parsed to decide. A `.csv`, `.txt` or
   `.md` file is sniffed the same way at any size (see the spreadsheet's
   *Bounding untrusted input*).
+- **A dance's tempo (core archive v9, #2969).** A dance with a tempo carries
+  it as `tempo`, written only when set; an archive holding one is stamped v9
+  (`archiveSchemaVersionDanceTempo`), so a build that knows only v8 warns that
+  the file is from a newer version, and reads it without the tempo. An
+  archive without one keeps the version it had.
 - Deleted tags (schema v7). Tags are soft-deleted and their `dance_tags` rows are
   kept, so restoring a tag brings its dances back; a dance's `tagIds` never lists a
   tombstoned tag. A **backup-mode** archive therefore carries a `deletedTags` array,
@@ -2480,7 +2502,11 @@ label in either language, a phrase label (`A1`), or a custom field's label.
 A built-in name takes the column before a custom field's label does. Every
 column the dances export writes is read back: composed, interpreters,
 interpreted, mixed level, rating and Barnes reference have targets of their own
-(added with the maintainer's approval, pre-release audit E1-04), and the
+(added with the maintainer's approval, pre-release audit E1-04), as does the
+tempo (`CsvColumnTarget.tempo`, #2969: a whole number from 30 to 300, digits
+only, on an English row; a value that is not, or a tempo on a row of another
+form, is kept in the calling notes under its column's name, as any value
+that does not fit is), and the
 columns with no field to go back into (a square's kind, repeat order, new
 partner and singing call, and the published sources; `csvNotesOnlyHeaders`)
 start on `CsvColumnMapping.labelledNotes`, kept in the calling notes as
@@ -2828,7 +2854,8 @@ The column meanings were checked against Dance Organiser's help file
 | `Instructions` | figures (below) |
 | `Footer` | calling notes |
 | `Barnes` | an English dance's `barnesReference`; another form's goes to the calling notes |
-| `Tempo` (a metronome marking), `Timing` (minutes the dance takes) | calling notes |
+| `Tempo` (a metronome marking) | an English dance's `tempo` when it is a whole number from 30 to 300 (an integer cell, or text of digits only after trimming; `danceTempoFromImport`, #2969). Otherwise, or for another form, a whole number above 0 goes to the calling notes as `Tempo: N`, as every tempo did before; anything else is not imported, as before |
+| `Timing` (minutes the dance takes) | calling notes |
 
 Not imported: `Called` (a bare count, and Hume's own in a fresh install), and
 the columns the help file leaves to the user (`Popular`, `Energy`, the swing

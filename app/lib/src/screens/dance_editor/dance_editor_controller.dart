@@ -61,6 +61,7 @@ class DanceEditorController extends ChangeNotifier {
        musicalKeyController = _lingo(dialects),
        alternateTitlesController = TextEditingController(),
        barnesReferenceController = TextEditingController(),
+       tempoController = TextEditingController(),
        repeatOrderTextController = _lingo(dialects),
        newPartnerTextController = _lingo(dialects),
        tuneController = _lingo(dialects),
@@ -276,6 +277,14 @@ class DanceEditorController extends ChangeNotifier {
   /// dialect discourages in it ("Gypsy", "Ladies") is part of a name, not
   /// the user's own wording (the maintainer's ruling, 2026-11-28).
   final TextEditingController barnesReferenceController;
+
+  /// Editor for an English dance's tempo in beats per minute
+  /// ([Dance.tempo]). The field takes digits only and its validator asks
+  /// for [kMinDanceTempo] to [kMaxDanceTempo]; empty means not stated. It is
+  /// shown for [DanceForm.ecd] only, and [Dance] drops the value for any
+  /// other form, so the text the draft keeps returns if the form is switched
+  /// back before saving.
+  final TextEditingController tempoController;
 
   /// Editors for what `other` means for a square's repeat order and new
   /// partner ([Dance.repeatOrderText], [Dance.newPartnerText]). Kept as typed
@@ -942,6 +951,7 @@ class DanceEditorController extends ChangeNotifier {
       musicalKeyController.text = dance.musicalKey;
       alternateTitlesController.text = dance.alternateTitles.join('\n');
       barnesReferenceController.text = dance.barnesReference;
+      tempoController.text = dance.tempo?.toString() ?? '';
       repeatOrderTextController.text = dance.repeatOrderText;
       newPartnerTextController.text = dance.newPartnerText;
       _improper = dance.formation.improper;
@@ -1473,6 +1483,7 @@ class DanceEditorController extends ChangeNotifier {
     musicalKey: musicalKeyController.text,
     alternateTitles: alternateTitlesController.text,
     barnesReference: barnesReferenceController.text,
+    tempo: tempoController.text,
     squareKind: _squareKind,
     repeatOrder: _repeatOrder,
     repeatOrderText: repeatOrderTextController.text,
@@ -1571,6 +1582,7 @@ class DanceEditorController extends ChangeNotifier {
     if (barnesReferenceController.text != s.barnesReference) {
       barnesReferenceController.text = s.barnesReference;
     }
+    if (tempoController.text != s.tempo) tempoController.text = s.tempo;
     if (repeatOrderTextController.text != s.repeatOrderText) {
       repeatOrderTextController.text = s.repeatOrderText;
     }
@@ -1924,6 +1936,10 @@ class DanceEditorController extends ChangeNotifier {
       alternateTitlesController.text.split('\n'),
     );
     final barnesReference = barnesReferenceController.text.trim();
+    // Empty, or anything the validator would refuse, is "not stated": the
+    // form refuses to save an out-of-range value, and [Dance] drops one for
+    // a form without a tempo.
+    final tempo = int.tryParse(tempoController.text.trim());
     final repeatOrderText = repeatOrderTextController.text.trim();
     final newPartnerText = newPartnerTextController.text.trim();
     final linkList = [for (final l in links) ?l.toLink()];
@@ -1941,6 +1957,8 @@ class DanceEditorController extends ChangeNotifier {
         meter: meter,
         musicalKey: musicalKey,
         barnesReference: barnesReference,
+        tempo: tempo,
+        clearTempo: tempo == null,
         squareKind: _squareKind,
         repeatOrder: _repeatOrder,
         repeatOrderText: repeatOrderText,
@@ -1987,6 +2005,7 @@ class DanceEditorController extends ChangeNotifier {
       meter: meter,
       musicalKey: musicalKey,
       barnesReference: barnesReference,
+      tempo: tempo,
       squareKind: _squareKind,
       repeatOrder: _repeatOrder,
       repeatOrderText: repeatOrderText,
@@ -3492,6 +3511,7 @@ class DanceEditorController extends ChangeNotifier {
     musicalKeyController.dispose();
     alternateTitlesController.dispose();
     barnesReferenceController.dispose();
+    tempoController.dispose();
     repeatOrderTextController.dispose();
     newPartnerTextController.dispose();
     tuneController.dispose();

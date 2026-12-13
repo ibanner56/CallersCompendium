@@ -386,6 +386,28 @@ void main() {
       expect(compiler.compile(const RatingFilter(5)).binds, [5]);
     });
 
+    test('TempoFilter compiles a range, either end open, and never matches '
+        'a NULL tempo (#2969)', () {
+      expect(
+        pred(const TempoFilter(min: 110, max: 120)),
+        'tempo IS NOT NULL AND tempo >= ? AND tempo <= ?',
+      );
+      expect(compiler.compile(const TempoFilter(min: 110, max: 120)).binds, [
+        110,
+        120,
+      ]);
+      expect(
+        pred(const TempoFilter(min: 110)),
+        'tempo IS NOT NULL AND tempo >= ?',
+      );
+      expect(compiler.compile(const TempoFilter(min: 110)).binds, [110]);
+      expect(
+        pred(const TempoFilter(max: 120)),
+        'tempo IS NOT NULL AND tempo <= ?',
+      );
+      expect(compiler.compile(const TempoFilter(max: 120)).binds, [120]);
+    });
+
     test('level leaves compose under And/Or with pre-order binds', () {
       final c = compiler.compile(
         const AndFilter([

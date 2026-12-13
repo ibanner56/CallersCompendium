@@ -392,6 +392,25 @@ Map<String, Object?> _mergeDanceBodies(
       body.remove('barnesReference');
     }
   }
+  // The tempo (#2969) from a copy of the merged dance's own form too, as the
+  // Barnes reference, but with its own test of which copy speaks for it: a
+  // build up to v0.11.2-beta never sets one (it only keeps and puts back a
+  // tempo a newer build sent it), and those builds do write the keys above,
+  // so a latest copy that holds them may not carry a tempo: a duplicate such
+  // a build created never had one. A copy that holds no tempo cannot say it cleared one, so the most
+  // recent copy of the same form that holds one supplies it.
+  final tempo = _mostRecentDanceCandidate(
+    candidates,
+    survivorId,
+    where: (candidate) =>
+        candidate.blob.body['form'] == body['form'] &&
+        candidate.blob.body.containsKey('tempo'),
+  )?.blob.body['tempo'];
+  if (tempo == null) {
+    body.remove('tempo');
+  } else {
+    body['tempo'] = tempo;
+  }
   // The improper mark likewise: only an ECD dance holds one
   // (`formHasImproperFlag`), so only a copy of the merged dance's form speaks
   // for it.

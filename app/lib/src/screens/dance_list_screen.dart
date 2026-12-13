@@ -4044,6 +4044,7 @@ class _DanceListScreenState extends State<DanceListScreen>
       hasMixedLevel: data.hasMixedLevel,
       hasMixer: data.hasMixer,
       hasRating: data.hasRating,
+      hasTempo: data.hasTempo,
       venueChoices: VenueChoiceSource(
         repos: _repos,
         callerFilter: data.callerFilter,

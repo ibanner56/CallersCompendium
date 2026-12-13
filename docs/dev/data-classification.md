@@ -239,7 +239,7 @@ fvm dart run packages/compendium_core/tool/generate_data_classification_doc.dart
 
 ### Database columns
 
-**287 columns**: 206 shareable (13 not in share files), 21 device-local, 33 device-scoped, 25 derived, 2 protocol-identifier. 32 personal data by category.
+**288 columns**: 207 shareable (13 not in share files), 21 device-local, 33 device-scoped, 25 derived, 2 protocol-identifier. 32 personal data by category.
 
 | Table | Column | Category | Path | Subject | Egress | Why |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -357,6 +357,7 @@ fvm dart run packages/compendium_core/tool/generate_data_classification_doc.dart
 | `dances` | `singing` | `dpv:NonPersonalData` | NonPersonalData | — | shareable |  |
 | `dances` | `square_kind` | `dpv:NonPersonalData` | NonPersonalData | — | shareable |  |
 | `dances` | `status` | `dpv:NonPersonalData` | NonPersonalData | — | shareable |  |
+| `dances` | `tempo` | `dpv:NonPersonalData` | NonPersonalData | — | shareable |  |
 | `dances` | `title` | `dpv:NonPersonalData` | NonPersonalData | — | shareable |  |
 | `dances` | `tunes_json` | `dpv:NonPersonalData` | NonPersonalData | — | shareable |  |
 | `dances` | `updated_at` | `dpv:NonPersonalData` | NonPersonalData | — | shareable | Record stamp, not author-supplied. Required for ordering across devices. |

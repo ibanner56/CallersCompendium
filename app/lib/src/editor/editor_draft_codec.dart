@@ -116,6 +116,14 @@ bool isNewDanceEditorDraftKey(String key) {
 /// - `alternateTitles` (the other titles as typed, one per line) and
 ///   `barnesReference`, each omitted when empty. They joined v42 while it was
 ///   unreleased, so the same holds for them.
+/// - `tempo` (an English dance's tempo as typed, digits only), omitted when
+///   empty. A build that ignores it predates the database version that
+///   stores it (v43), and cannot open a database of that version, so no
+///   older build restores a draft that holds it. A draft written before it
+///   decodes it as empty, and Save writes that over the stored dance; such a
+///   draft predates v43, so the dance can hold a tempo only if sync or an
+///   import has brought one since, which the restore prompt reports as a
+///   change to the dance (AUTH-10).
 /// - The square fields (ADR-007 §8.1): `squareKind`, `repeatOrder` and
 ///   `newPartner` as their wire names, `repeatOrderText`, `newPartnerText`
 ///   and `singing`, each omitted at its default, and `freeForm`, omitted
@@ -163,6 +171,7 @@ const _kDraftVersionWithoutCompounds = 13;
 ///   "phrase": "...", "formationDetail": "...",
 ///   "meter": "3/2", "meterBeatsApplied": 3, "musicalKey": "G minor",
 ///   "alternateTitles": "Monymusk", "barnesReference": "BIII p. 92",
+///   "tempo": "112",
 ///   "squareKind": "break", "repeatOrder": "other",
 ///   "repeatOrderText": "Heads once", "newPartner": "corner",
 ///   "newPartnerText": "", "singing": true, "freeForm": false,
@@ -231,6 +240,7 @@ String encodeDraft(EditorSnapshot snapshot) {
       'alternateTitles': snapshot.alternateTitles,
     if (snapshot.barnesReference.isNotEmpty)
       'barnesReference': snapshot.barnesReference,
+    if (snapshot.tempo.isNotEmpty) 'tempo': snapshot.tempo,
     if (snapshot.squareKind != SquareKind.main)
       'squareKind': snapshot.squareKind.wireName,
     if (snapshot.repeatOrder != SquareRepeatOrder.unstated)
@@ -351,6 +361,7 @@ EditorSnapshot decodeDraft(Object? value, {Iterable<DifficultyLevel>? levels}) {
     musicalKey: _str(json, 'musicalKey'),
     alternateTitles: _str(json, 'alternateTitles'),
     barnesReference: _str(json, 'barnesReference'),
+    tempo: _str(json, 'tempo'),
     squareKind:
         SquareKind.fromWireName(_str(json, 'squareKind')) ?? SquareKind.main,
     repeatOrder:

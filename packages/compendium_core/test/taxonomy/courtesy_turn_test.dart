@@ -80,8 +80,9 @@ void main() {
       // (#1935) adds lookup indexes on the dance join tables, likewise.
       // Schema 42 adds ECD's meter, key and proper/improper columns to
       // `dances` (ADR-006) and the nullable programs.archived_at, with no
-      // taxonomy change either.
-      expect(kCompendiumSchemaVersion, 42);
+      // taxonomy change either. Schema 43 (#2969) adds the nullable
+      // dances.tempo, taxonomy untouched.
+      expect(kCompendiumSchemaVersion, 43);
     });
 
     test('registers with the maintainer-ruled param set', () {

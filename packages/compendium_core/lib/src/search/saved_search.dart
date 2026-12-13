@@ -469,6 +469,7 @@ const _facetKeys = {
   'tunes',
   'meters',
   'musicalKeys',
+  'tempo',
   'choiceValues',
   'booleanValues',
   'textValues',
@@ -541,6 +542,19 @@ void _readFacets(Object? v, FacetSelections f, SavedSearchIdMapper map) {
   each('tunes', (x, at) => f.addTune(_str(x, at)));
   each('meters', (x, at) => f.meters.add(_str(x, at)));
   each('musicalKeys', (x, at) => f.musicalKeys.add(_str(x, at)));
+  if (m.containsKey('tempo')) {
+    // Bounds the panel can hold: its fields take three digits.
+    final tempo = _obj(m['tempo'], 'facets.tempo', const {'min', 'max'});
+    if (tempo.isEmpty) _bad('facets.tempo', 'no bound');
+    f.setTempo(
+      min: tempo.containsKey('min')
+          ? _int(tempo['min'], 'facets.tempo.min', min: 0, max: 999)
+          : null,
+      max: tempo.containsKey('max')
+          ? _int(tempo['max'], 'facets.tempo.max', min: 0, max: 999)
+          : null,
+    );
+  }
 
   Map<String, Object?> fields(String key) {
     final obj = m[key];
@@ -797,6 +811,7 @@ Map<String, Object?> _encodeFacets(FacetSelections f, DateTime today) {
     if (f.tunes.isNotEmpty) 'tunes': List<String>.of(f.tunes),
     if (f.meters.isNotEmpty) 'meters': ids(f.meters),
     if (f.musicalKeys.isNotEmpty) 'musicalKeys': ids(f.musicalKeys),
+    if (f.hasTempo) 'tempo': {'min': ?f.tempoMin, 'max': ?f.tempoMax},
     if (f.choiceValues.values.any((v) => v.isNotEmpty))
       'choiceValues': {
         for (final k in _sortedKeys(f.choiceValues))
