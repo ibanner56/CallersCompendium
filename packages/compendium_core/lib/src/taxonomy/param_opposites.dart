@@ -170,7 +170,7 @@ Set<Object>? paramDomain(ParamSpec spec) {
         ParamVocab.unspecified,
     },
     ParamKind.places => {
-      for (var i = 1; i <= spec.placesMax; i++) i,
+      ...placesValues(spec),
       if (choices?.contains(ParamVocab.unspecified) ?? false)
         ParamVocab.unspecified,
     },

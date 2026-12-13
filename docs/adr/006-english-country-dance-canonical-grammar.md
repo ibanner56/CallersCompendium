@@ -16,7 +16,8 @@
   yet ruled on. §12.2 S1 is revised for figures borrowed
   between contra and English dances by
   [ADR-010](010-figures-borrowed-across-dance-forms.md), accepted
-  11 December 2026, and not yet implemented.
+  11 December 2026, and implemented in steps (ADR-010 §9); its figure
+  picker landed 13 December 2026.
 - **Roadmap item**: "ECD and Squares support" (Later milestones in
   [ROADMAP.md](../ROADMAP.md))
 - **Deciders**: Maintainers, with community review
@@ -32,14 +33,29 @@ bump was this ADR's call (§9.7). The changes still open are:
 - a set to one side only ([#2850](https://github.com/ibanner56/CallersCompendium/issues/2850));
 - end facing ([#2861](https://github.com/ibanner56/CallersCompendium/issues/2861));
 - head couples, whose shape is still to be ruled on ([#2864](https://github.com/ibanner56/CallersCompendium/issues/2864));
-- mirror figures on ECD's moves ([#2829](https://github.com/ibanner56/CallersCompendium/issues/2829));
-- a destination on the containers ([#2875](https://github.com/ibanner56/CallersCompendium/issues/2875)).
+- mirror figures on ECD's moves ([#2829](https://github.com/ibanner56/CallersCompendium/issues/2829)).
 
-The last one was asked for on the maintainer's decision sheet for the
-assessment, on 11 December 2026, as its issue records; §9.7's table does
-not list it yet. The hey for five
-([#2873](https://github.com/ibanner56/CallersCompendium/issues/2873)) was
-asked for the same way and is now in v2 (below).
+The hey for five
+([#2873](https://github.com/ibanner56/CallersCompendium/issues/2873)) and a
+destination on the containers
+([#2875](https://github.com/ibanner56/CallersCompendium/issues/2875)) were
+asked for on the maintainer's decision sheet for the assessment, on
+11 December 2026, as their issues record. Both have since been implemented
+(below), and §9.7's table lists both.
+
+### What changed when the containers took a destination (13 December 2026)
+
+A `sequence`, `meanwhile` or `modifier` in an English dance can say where the
+whole group ends (§5.6, §6.4,
+[#2875](https://github.com/ibanner56/CallersCompendium/issues/2875)). The
+maintainer ruled on 13 December 2026: only an English dance offers it; it
+takes a movement's `destination`, `destinationOf` and `destinationText`; it
+reads ", " and the destination's words after the group's whole line, and is
+in canonical text; a child keeps its own; and the line reader gives a
+`meanwhile` or `sequence` the group-wide destination its last step ends
+with. The issue's proposed display, ", ending {destination}", was rejected
+because the destination's words already say "ending", "into", "to" or "back
+to".
 
 ### What changed when the hey for five was added (13 December 2026)
 
@@ -771,7 +787,9 @@ container may
 nest one level inside a container of another kind, such as a `sequence` as
 one side of a `meanwhile`. Ordinary sequence is still the order of lines in
 the dance. Any container may carry a **title**, a searchable name for the
-group shown before its line. Named one-off figures (§10) can therefore be
+group shown before its line. In an English dance a container may also carry
+a **destination**: where the whole group ends, shown after its line (§6.4).
+Named one-off figures (§10) can therefore be
 stored as a titled container with structured steps where that is possible,
 rather than as plain text. The container contracts are specified in
 [domain-model.md](../design/domain-model.md).
@@ -909,6 +927,17 @@ the set is a modifier on the travelling figure (§5.6), and that figure
 carries the destination. `set` and `turn_alone` are the maintainer's
 calls; the rest of the list is this ADR's reading, and reviewers may
 disagree with individual entries.
+
+A container (§5.6) also takes a destination, with the same values except
+`top` and `bottom`: where the **whole group** ends, such as two couples
+ending improper together. A child keeps its own destination, which is where
+that child ends inside the group. It is shown after the group's whole line,
+", " and its words: "1s cast down while 2s lead up, ending improper". The
+line reader gives a `meanwhile` or `sequence` a group-wide destination (`all
+improper`, `all proper`, or a set shape) that its last step ends with; any
+other destination stays on its step, where `place` keeps meaning where the
+line began. The maintainer's rulings of 13 December 2026
+([#2875](https://github.com/ibanner56/CallersCompendium/issues/2875)).
 
 When no destination is stated, none is stored, and that means the same as
 `unspecified`.
@@ -1749,7 +1778,9 @@ the destinations
 balance's shape
 ([#2809](https://github.com/ibanner56/CallersCompendium/issues/2809)), the
 double Mad Robin
-([#2862](https://github.com/ibanner56/CallersCompendium/issues/2862)) and the
+([#2862](https://github.com/ibanner56/CallersCompendium/issues/2862)), the
+containers' destination
+([#2875](https://github.com/ibanner56/CallersCompendium/issues/2875)) and the
 hey for five
 ([#2873](https://github.com/ibanner56/CallersCompendium/issues/2873)) have. The
 maintainer confirmed on 12 December that the assessment is done. The shapes in
@@ -1768,6 +1799,7 @@ proposals; the rulings here are not.
 | **Double figure eight:** the couple that starts by crossing and the couple that starts by casting are named `crosses` and `casts` (§7.4). Turning `double` off sets them back to unstated; an unstated one is not stored; and the line keeps `who` as well as naming them. Implemented in ECD v2. | The maintainer, 10 December (the names; the author had proposed reusing `who` and `whom`) and 12 December (the rest). | [#2863](https://github.com/ibanner56/CallersCompendium/issues/2863) |
 | **Head couples** as a selector, beside `sideCouples` (§6.2). | The author's recommendation; the maintainer asked on 11 December for it to be tracked. Its shape is not yet ruled on. | [#2864](https://github.com/ibanner56/CallersCompendium/issues/2864) |
 | **Mirror figures:** mirror directions in English dances are tracked with contra's. They include a mirror shoulder round, and turn single "away from" or "toward" partner, which is a mirror turn (§7.2). | The maintainer, 10 and 11 December | [#2829](https://github.com/ibanner56/CallersCompendium/issues/2829) |
+| **A destination on the containers:** a `sequence`, `meanwhile` or `modifier` says where the whole group ends, with a movement's destination params, shown after the group's line and in canonical text; a child keeps its own (§5.6, §6.4). Only an English dance offers it. The line reader gives a `meanwhile` or `sequence` the group-wide destination its last step ends with. Implemented in ECD v2. | The maintainer: asked for on 11 December on the decision sheet; the shape on 13 December, approving the author's recommendation, and the line reader's rule for both containers. The issue's display ", ending {destination}" was rejected (it would read "ending ending improper"); offering it in every form was rejected for want of contra evidence. | [#2875](https://github.com/ibanner56/CallersCompendium/issues/2875) |
 | **Hey for five:** a movement of its own, `hey_for_five`, beside the heys for three, four and six, with `hey_for_six`'s parameters (§7.4). Implemented in ECD taxonomy v2. | The maintainer: asked for on 11 December, on the decision sheet for this assessment; on 13 December chose a movement of its own over one hey with a count of dancers, which would have merged four shipped movements and rewritten stored figures, against Q4. | [#2873](https://github.com/ibanner56/CallersCompendium/issues/2873) |
 | **Spiral:** a movement with parameters for direction, travel, and in or out (§7.5). Implemented in ECD taxonomy v2. | The maintainer, 11 December, on the decision sheet for this assessment. On 12 December the maintainer asked for it to be implemented and approved the proposed names and values. | [#2874](https://github.com/ibanner56/CallersCompendium/issues/2874) |
 | **Antony's Database** (Antony Heywood's catalogue, §3): a dance's ID there is recorded as a source citation, not as the import provenance. How the ID is held in the citation is proposed in the issue. | The maintainer, 10 December, approving the author's recommendation. The author rejected `Provenance.externalId`, because a dance has one provenance, which records where it was imported from. | [#2865](https://github.com/ibanner56/CallersCompendium/issues/2865) |
@@ -1936,9 +1968,16 @@ an all-English evening.
   contra dialect has today (§9.1, point 1).
 
   *Revised by [ADR-010](010-figures-borrowed-across-dance-forms.md)
-  (accepted 11 December 2026, not yet implemented): contra and English
+  (accepted 11 December 2026): contra and English
   dances may borrow each other's figures where the dance's own form has
   nothing standing for them (ADR-010 §3).*
+
+  *Note (13 December 2026): "the figure editor offers only the figures of
+  the dance's own form" is superseded for contra and English dances by
+  [ADR-010 §4.3](010-figures-borrowed-across-dance-forms.md#43-the-figure-picker):
+  the picker also offers the other form's figures that the dance's own form
+  has nothing standing for, after its own and labelled with their form. A
+  square dance's picker still offers only square calls.*
 - **S2. A new dance's form** comes from a setting: "Make this a user
   setting with each dance form as an option along with "last used"". The
   recommendation was the last form used on the device, with no setting.
