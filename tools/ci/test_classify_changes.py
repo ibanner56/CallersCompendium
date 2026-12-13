@@ -194,10 +194,39 @@ def test_non_markdown_paths_route_to_their_suites() -> None:
         server_tests_changed=True,
         builds_changed=True,
     )
+    # The app depends on compendium_rubric (ADR-008 §5.6), so what the app is
+    # built from there -- its library and its pubspec -- reaches the app suite
+    # and the builds as well as the rubric suite.
+    for path in (
+        b"packages/compendium_rubric/lib/src/engine/compiler.dart",
+        b"packages/compendium_rubric/lib/compendium_rubric.dart",
+    ):
+        expect(
+            f"rubric library {path.decode()} reaches the rubric and app suites and the builds",
+            (path,),
+            validation_changed=True,
+            rubric_tests_changed=True,
+            app_tests_changed=True,
+            builds_changed=True,
+        )
+    # The rest of the package is not compiled into the app.
+    for path in (
+        b"packages/compendium_rubric/test/io/verification_test.dart",
+        b"packages/compendium_rubric/bin/callersbox_harness.dart",
+        b"packages/compendium_rubric/tool/probe.dart",
+        b"packages/compendium_rubric/analysis_options.yaml",
+    ):
+        expect(
+            f"rubric non-library {path.decode()} reaches only the rubric suite",
+            (path,),
+            validation_changed=True,
+            rubric_tests_changed=True,
+        )
     expect(
-        "packages/compendium_rubric/ path reaches only the rubric suite",
-        (b"packages/compendium_rubric/lib/src/engine/compiler.dart",),
+        "the Flutter-free guard reaches the core and rubric jobs that run it",
+        (b"tools/ci/check_core_flutter_free.py",),
         validation_changed=True,
+        core_tests_changed=True,
         rubric_tests_changed=True,
     )
     expect(
@@ -551,6 +580,9 @@ def test_docs_bundle_and_changelog_gates_run_on_markdown_only_diffs() -> None:
         (b"packages/compendium_rubric/pubspec.yaml",),
         validation_changed=True,
         rubric_tests_changed=True,
+        # The app is built from the package, so its dependencies are the app's.
+        app_tests_changed=True,
+        builds_changed=True,
         changelog_changed=True,
     )
     expect(

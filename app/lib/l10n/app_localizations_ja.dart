@@ -15524,4 +15524,113 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get programsCombinedRepeatAlternateEverywhereChip => '代替のみ';
+
+  @override
+  String get danceCheckTooltip => '振り付けチェック（試験的）';
+
+  @override
+  String get danceCheckRunning => '振り付けをチェック中…';
+
+  @override
+  String get danceCheckWorks => '踊れます';
+
+  @override
+  String get danceCheckWorksIfProgressionAssumed => '踊れます（プログレッションは推定）';
+
+  @override
+  String get danceCheckDoesNotProgress => 'プログレッションしません';
+
+  @override
+  String get danceCheckFigureDidNotFit => '合わなかったフィギュアがあります';
+
+  @override
+  String get danceCheckCannotCheckYet => 'まだチェックできません';
+
+  @override
+  String get danceCheckWorksBody =>
+      'どのフィギュアもダンサーの立ち位置から踊ることができ、ダンスの指定どおりにセットがプログレッションします。';
+
+  @override
+  String get danceCheckWorksIfProgressionAssumedBody =>
+      'どのフィギュアも踊ることができ、チェックが推定した位置でプログレッションするならセットはプログレッションします。';
+
+  @override
+  String get danceCheckAssumedNote =>
+      'ダンスにプログレッションの位置が示されていないため、チェックでは次の位置と推定しました：';
+
+  @override
+  String get danceCheckAssumedHint =>
+      '別の位置でプログレッションする場合は、エディターでそのフィギュアをプログレッションとして指定してください。';
+
+  @override
+  String get danceCheckDoesNotProgressBody =>
+      'どのフィギュアも踊ることができますが、ダンサーはダンスのプログレッションが示す位置に到達しません。';
+
+  @override
+  String get danceCheckFigureDidNotFitBody =>
+      '次のフィギュアは、ダンサーの立ち位置から踊ることができませんでした：';
+
+  @override
+  String get danceCheckNoFigurePerformsProgression =>
+      'ダンスが示すプログレッションを行うフィギュアがありません。';
+
+  @override
+  String get danceCheckFreeTextBody => '自由記述のフィギュアがあり、チェックでは読み取れません。';
+
+  @override
+  String get danceCheckNoFiguresBody => 'このダンスにはチェックするフィギュアがありません。';
+
+  @override
+  String get danceCheckNotYetFigureBody =>
+      'このフィギュア、またはそのオプションの一部には、チェックがまだ対応していません：';
+
+  @override
+  String get danceCheckNotYetDanceBody =>
+      'このダンスのフィギュアの一部、フォーメーション、またはプログレッションには、チェックがまだ対応していません。';
+
+  @override
+  String get danceCheckUnreadableBody => 'フィギュアを読み取れませんでした。';
+
+  @override
+  String get danceCheckInternalErrorBody => 'このダンスのチェック中に、チェック自体の問題が発生しました。';
+
+  @override
+  String get danceCheckExperimentalNote =>
+      'このチェックは試験的なものです。フィギュアを順に踊って見つかったことを示すもので、ダンスの良し悪しを判定するものではありません。すべてのフィギュアの一般的な解釈にまだ対応していない可能性があります。';
+
+  @override
+  String danceCheckFigureInPart(String part, String figure) {
+    return '$part：$figure';
+  }
+
+  @override
+  String danceCheckFigureNumbered(int number, String figure) {
+    return 'フィギュア$number：$figure';
+  }
+
+  @override
+  String get settingsExperimentalCheckChoreographyHeader => '振り付けチェック';
+
+  @override
+  String get settingsExperimentalCheckChoreographyTitle => '振り付けをチェック';
+
+  @override
+  String get settingsExperimentalCheckChoreographySubtitle =>
+      'コントラのダンスの詳細に、フィギュアを順に踊れるか、セットがプログレッションするかを表示します。表示される結果は、ダンスではなくチェック側の不足による場合があります。';
+
+  @override
+  String get danceCheckDoesNotProgressIfProgressionAssumed =>
+      'プログレッションしません（プログレッションは推定）';
+
+  @override
+  String get danceCheckFigureDidNotFitIfProgressionAssumed =>
+      '合わなかったフィギュアがあります（プログレッションは推定）';
+
+  @override
+  String get danceCheckFigureDidNotFitUnnamedBody =>
+      'ダンサーの立ち位置から踊ることができなかったフィギュアがあります。';
+
+  @override
+  String get danceCheckAssumedUnnamedNote =>
+      'ダンスにプログレッションの位置が示されていないため、チェックでは位置を推定しました。';
 }

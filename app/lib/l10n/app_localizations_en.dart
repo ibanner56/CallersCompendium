@@ -16120,4 +16120,117 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get programsCombinedRepeatAlternateEverywhereChip =>
       'Only an alternate';
+
+  @override
+  String get danceCheckTooltip => 'Choreography check (experimental)';
+
+  @override
+  String get danceCheckRunning => 'Checking choreography…';
+
+  @override
+  String get danceCheckWorks => 'Works';
+
+  @override
+  String get danceCheckWorksIfProgressionAssumed =>
+      'Works, progression assumed';
+
+  @override
+  String get danceCheckDoesNotProgress => 'Doesn\'t progress';
+
+  @override
+  String get danceCheckFigureDidNotFit => 'A figure didn\'t fit';
+
+  @override
+  String get danceCheckCannotCheckYet => 'Can\'t check yet';
+
+  @override
+  String get danceCheckWorksBody =>
+      'Every figure can be danced from where the dancers stand, and the set progresses as the dance marks it.';
+
+  @override
+  String get danceCheckWorksIfProgressionAssumedBody =>
+      'Every figure can be danced, and the set progresses if the dance progresses where the check assumed.';
+
+  @override
+  String get danceCheckAssumedNote =>
+      'The dance doesn\'t mark where it progresses, so the check assumed it progresses here:';
+
+  @override
+  String get danceCheckAssumedHint =>
+      'If the dance progresses somewhere else, mark that figure as the progression in the editor.';
+
+  @override
+  String get danceCheckDoesNotProgressBody =>
+      'Every figure can be danced, but the dancers don\'t end up where the dance\'s progression says they should.';
+
+  @override
+  String get danceCheckFigureDidNotFitBody =>
+      'This figure couldn\'t be danced from where the dancers were standing:';
+
+  @override
+  String get danceCheckNoFigurePerformsProgression =>
+      'No figure performs the progression the dance describes.';
+
+  @override
+  String get danceCheckFreeTextBody =>
+      'A figure is written as free text, which the check can\'t read.';
+
+  @override
+  String get danceCheckNoFiguresBody => 'This dance has no figures to check.';
+
+  @override
+  String get danceCheckNotYetFigureBody =>
+      'The check doesn\'t handle this figure, or one of its options, yet:';
+
+  @override
+  String get danceCheckNotYetDanceBody =>
+      'The check doesn\'t handle one of this dance\'s figures, its formation or its progression yet.';
+
+  @override
+  String get danceCheckUnreadableBody => 'The figures couldn\'t be read.';
+
+  @override
+  String get danceCheckInternalErrorBody =>
+      'The check ran into a problem of its own with this dance.';
+
+  @override
+  String get danceCheckExperimentalNote =>
+      'This check is experimental. It dances the figures in order and reports what it found, not a verdict on the dance: it may not yet know the usual reading of every figure.';
+
+  @override
+  String danceCheckFigureInPart(String part, String figure) {
+    return '$part: $figure';
+  }
+
+  @override
+  String danceCheckFigureNumbered(int number, String figure) {
+    return 'Figure $number: $figure';
+  }
+
+  @override
+  String get settingsExperimentalCheckChoreographyHeader =>
+      'Choreography check';
+
+  @override
+  String get settingsExperimentalCheckChoreographyTitle => 'Check choreography';
+
+  @override
+  String get settingsExperimentalCheckChoreographySubtitle =>
+      'Shows on a contra dance\'s details whether its figures can be danced in order and progress the set. What it reports may be a gap in the check, not in the dance.';
+
+  @override
+  String get danceCheckDoesNotProgressIfProgressionAssumed =>
+      'Doesn\'t progress, progression assumed';
+
+  @override
+  String get danceCheckFigureDidNotFitIfProgressionAssumed =>
+      'A figure didn\'t fit, progression assumed';
+
+  @override
+  String get danceCheckFigureDidNotFitUnnamedBody =>
+      'A figure couldn\'t be danced from where the dancers were standing.';
+
+  @override
+  String get danceCheckAssumedUnnamedNote =>
+      'The dance doesn\'t mark where it progresses, so the check assumed where.';
 }

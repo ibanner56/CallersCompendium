@@ -178,6 +178,9 @@ final Map<String, DataClassification> settingsClassifications = {
   'show_glossary': _preference,
   'show_custom_figures': _preference,
   'show_repertoire_dashboard': _preference,
+  // Experimental Check choreography (#1031, ADR-008 §5.6): the toggle. The
+  // check itself is computed when shown and stores nothing (ADR-008 §3.1).
+  'check_choreography': _preference,
   // Experimental Suggestions (#2343): the toggle, and what the builder's
   // Suggested sort looks for; and whether Perform's swap sheet orders by it
   // (#2348).

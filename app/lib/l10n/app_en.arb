@@ -21845,5 +21845,145 @@
   "programsCombinedRepeatAlternateEverywhereChip": "Only an alternate",
   "@programsCombinedRepeatAlternateEverywhereChip": {
     "description": "Chip on a repeated dance that is an alternate in every selected program it is in, planned in none (#2349)."
+  },
+  "danceCheckTooltip": "Choreography check (experimental)",
+  "@danceCheckTooltip": {
+    "description": "Tooltip and screen reader label of the chip on a contra dance's details that shows what the experimental choreography check found (#1031)."
+  },
+  "danceCheckRunning": "Checking choreography…",
+  "@danceCheckRunning": {
+    "description": "Chip label on a contra dance's details while the experimental choreography check runs."
+  },
+  "danceCheckWorks": "Works",
+  "@danceCheckWorks": {
+    "description": "Choreography check result: every figure could be danced and the set progresses as the dance marks it (ADR-008 §3.1 \"Works\")."
+  },
+  "danceCheckWorksIfProgressionAssumed": "Works, progression assumed",
+  "@danceCheckWorksIfProgressionAssumed": {
+    "description": "Choreography check result: the figures work, but the dance does not mark which figure progresses, so the check assumed one. Must read as weaker than \"Works\"."
+  },
+  "danceCheckDoesNotProgress": "Doesn't progress",
+  "@danceCheckDoesNotProgress": {
+    "description": "Choreography check result: every figure could be danced, but the dancers do not end where the progression says. What the check found, not a verdict on the dance."
+  },
+  "danceCheckFigureDidNotFit": "A figure didn't fit",
+  "@danceCheckFigureDidNotFit": {
+    "description": "Choreography check result: a figure could not be danced from where the dancers stood. What the check found, not a verdict on the dance."
+  },
+  "danceCheckCannotCheckYet": "Can't check yet",
+  "@danceCheckCannotCheckYet": {
+    "description": "Choreography check result: the check cannot read this dance yet. Never a failure of the dance."
+  },
+  "danceCheckWorksBody": "Every figure can be danced from where the dancers stand, and the set progresses as the dance marks it.",
+  "@danceCheckWorksBody": {
+    "description": "Explanation sheet body for the \"Works\" result."
+  },
+  "danceCheckWorksIfProgressionAssumedBody": "Every figure can be danced, and the set progresses if the dance progresses where the check assumed.",
+  "@danceCheckWorksIfProgressionAssumedBody": {
+    "description": "Explanation sheet body for the \"Works, progression assumed\" result. Followed by where the check assumed the progression."
+  },
+  "danceCheckAssumedNote": "The dance doesn't mark where it progresses, so the check assumed it progresses here:",
+  "@danceCheckAssumedNote": {
+    "description": "Explanation sheet line before the list of figures where the choreography check assumed the progression."
+  },
+  "danceCheckAssumedHint": "If the dance progresses somewhere else, mark that figure as the progression in the editor.",
+  "@danceCheckAssumedHint": {
+    "description": "Explanation sheet hint after the assumed-progression list."
+  },
+  "danceCheckDoesNotProgressBody": "Every figure can be danced, but the dancers don't end up where the dance's progression says they should.",
+  "@danceCheckDoesNotProgressBody": {
+    "description": "Explanation sheet body for the \"Doesn't progress\" result."
+  },
+  "danceCheckFigureDidNotFitBody": "This figure couldn't be danced from where the dancers were standing:",
+  "@danceCheckFigureDidNotFitBody": {
+    "description": "Explanation sheet body for the \"A figure didn't fit\" result. Followed by the figure."
+  },
+  "danceCheckNoFigurePerformsProgression": "No figure performs the progression the dance describes.",
+  "@danceCheckNoFigurePerformsProgression": {
+    "description": "Explanation sheet body for the \"A figure didn't fit\" result when no single figure is to blame."
+  },
+  "danceCheckFreeTextBody": "A figure is written as free text, which the check can't read.",
+  "@danceCheckFreeTextBody": {
+    "description": "Explanation sheet body for \"Can't check yet\": a figure is free text."
+  },
+  "danceCheckNoFiguresBody": "This dance has no figures to check.",
+  "@danceCheckNoFiguresBody": {
+    "description": "Explanation sheet body for \"Can't check yet\": the dance has no figures."
+  },
+  "danceCheckNotYetFigureBody": "The check doesn't handle this figure, or one of its options, yet:",
+  "@danceCheckNotYetFigureBody": {
+    "description": "Explanation sheet body for \"Can't check yet\" when the check names the figure it cannot handle. Followed by the figure."
+  },
+  "danceCheckNotYetDanceBody": "The check doesn't handle one of this dance's figures, its formation or its progression yet.",
+  "@danceCheckNotYetDanceBody": {
+    "description": "Explanation sheet body for \"Can't check yet\" when the check names no figure."
+  },
+  "danceCheckUnreadableBody": "The figures couldn't be read.",
+  "@danceCheckUnreadableBody": {
+    "description": "Explanation sheet body for \"Can't check yet\": the stored figures could not be read."
+  },
+  "danceCheckInternalErrorBody": "The check ran into a problem of its own with this dance.",
+  "@danceCheckInternalErrorBody": {
+    "description": "Explanation sheet body for \"Can't check yet\": the check itself failed. Never the dance's fault."
+  },
+  "danceCheckExperimentalNote": "This check is experimental. It dances the figures in order and reports what it found, not a verdict on the dance: it may not yet know the usual reading of every figure.",
+  "@danceCheckExperimentalNote": {
+    "description": "Last paragraph of every choreography check explanation sheet (ADR-008 §3.1: a finding, not a verdict)."
+  },
+  "danceCheckFigureInPart": "{part}: {figure}",
+  "@danceCheckFigureInPart": {
+    "description": "A figure named in a choreography check explanation: its phrase part (such as A2) and its text.",
+    "placeholders": {
+      "part": {
+        "type": "String",
+        "example": "A2"
+      },
+      "figure": {
+        "type": "String",
+        "example": "neighbors balance and swing"
+      }
+    }
+  },
+  "danceCheckFigureNumbered": "Figure {number}: {figure}",
+  "@danceCheckFigureNumbered": {
+    "description": "A figure named in a choreography check explanation when the dance has no phrase parts: its position, counted from 1, and its text.",
+    "placeholders": {
+      "number": {
+        "type": "int",
+        "example": "3"
+      },
+      "figure": {
+        "type": "String",
+        "example": "neighbors balance and swing"
+      }
+    }
+  },
+  "settingsExperimentalCheckChoreographyHeader": "Choreography check",
+  "@settingsExperimentalCheckChoreographyHeader": {
+    "description": "Header of the Experimental settings section for the choreography check (#1031)."
+  },
+  "settingsExperimentalCheckChoreographyTitle": "Check choreography",
+  "@settingsExperimentalCheckChoreographyTitle": {
+    "description": "Title of the switch that shows the choreography check on a contra dance's details. Also names the setting in Device Sync's list of synced settings."
+  },
+  "settingsExperimentalCheckChoreographySubtitle": "Shows on a contra dance's details whether its figures can be danced in order and progress the set. What it reports may be a gap in the check, not in the dance.",
+  "@settingsExperimentalCheckChoreographySubtitle": {
+    "description": "Subtitle of the Check choreography switch."
+  },
+  "danceCheckDoesNotProgressIfProgressionAssumed": "Doesn't progress, progression assumed",
+  "@danceCheckDoesNotProgressIfProgressionAssumed": {
+    "description": "Choreography check result: \"Doesn't progress\", where the dance does not mark which figure progresses and the check assumed one, so the finding may be the guess's."
+  },
+  "danceCheckFigureDidNotFitIfProgressionAssumed": "A figure didn't fit, progression assumed",
+  "@danceCheckFigureDidNotFitIfProgressionAssumed": {
+    "description": "Choreography check result: \"A figure didn't fit\", where the dance does not mark which figure progresses and the check assumed one, so the finding may be the guess's."
+  },
+  "danceCheckFigureDidNotFitUnnamedBody": "A figure couldn't be danced from where the dancers were standing.",
+  "@danceCheckFigureDidNotFitUnnamedBody": {
+    "description": "Explanation sheet body for \"A figure didn't fit\" when the figure can no longer be named."
+  },
+  "danceCheckAssumedUnnamedNote": "The dance doesn't mark where it progresses, so the check assumed where.",
+  "@danceCheckAssumedUnnamedNote": {
+    "description": "Explanation sheet line when the choreography check assumed the progression but the figures it assumed can no longer be named."
   }
 }

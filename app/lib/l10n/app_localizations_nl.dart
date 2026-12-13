@@ -16274,4 +16274,120 @@ class AppLocalizationsNl extends AppLocalizations {
   @override
   String get programsCombinedRepeatAlternateEverywhereChip =>
       'Alleen alternatief';
+
+  @override
+  String get danceCheckTooltip => 'Choreografiecontrole (experimenteel)';
+
+  @override
+  String get danceCheckRunning => 'Choreografie wordt gecontroleerd…';
+
+  @override
+  String get danceCheckWorks => 'Werkt';
+
+  @override
+  String get danceCheckWorksIfProgressionAssumed =>
+      'Werkt, progressie aangenomen';
+
+  @override
+  String get danceCheckDoesNotProgress => 'Progresseert niet';
+
+  @override
+  String get danceCheckFigureDidNotFit => 'Een figuur paste niet';
+
+  @override
+  String get danceCheckCannotCheckYet => 'Nog niet te controleren';
+
+  @override
+  String get danceCheckWorksBody =>
+      'Elke figuur kan worden gedanst vanaf waar de dansers staan, en de rij progresseert zoals de dans aangeeft.';
+
+  @override
+  String get danceCheckWorksIfProgressionAssumedBody =>
+      'Elke figuur kan worden gedanst, en de rij progresseert als de dans progresseert waar de controle aannam.';
+
+  @override
+  String get danceCheckAssumedNote =>
+      'De dans geeft niet aan waar hij progresseert, dus de controle nam aan dat het hier gebeurt:';
+
+  @override
+  String get danceCheckAssumedHint =>
+      'Als de dans ergens anders progresseert, markeer die figuur dan in de editor als de progressie.';
+
+  @override
+  String get danceCheckDoesNotProgressBody =>
+      'Elke figuur kan worden gedanst, maar de dansers eindigen niet waar de progressie van de dans zegt dat ze moeten eindigen.';
+
+  @override
+  String get danceCheckFigureDidNotFitBody =>
+      'Deze figuur kon niet worden gedanst vanaf waar de dansers stonden:';
+
+  @override
+  String get danceCheckNoFigurePerformsProgression =>
+      'Geen enkele figuur voert de progressie uit die de dans beschrijft.';
+
+  @override
+  String get danceCheckFreeTextBody =>
+      'Een figuur is als vrije tekst geschreven, die de controle niet kan lezen.';
+
+  @override
+  String get danceCheckNoFiguresBody =>
+      'Deze dans heeft geen figuren om te controleren.';
+
+  @override
+  String get danceCheckNotYetFigureBody =>
+      'De controle kan deze figuur, of een van de opties ervan, nog niet verwerken:';
+
+  @override
+  String get danceCheckNotYetDanceBody =>
+      'De controle kan een van de figuren van deze dans, de formatie of de progressie nog niet verwerken.';
+
+  @override
+  String get danceCheckUnreadableBody =>
+      'De figuren konden niet worden gelezen.';
+
+  @override
+  String get danceCheckInternalErrorBody =>
+      'De controle liep bij deze dans tegen een eigen probleem aan.';
+
+  @override
+  String get danceCheckExperimentalNote =>
+      'Deze controle is experimenteel. Ze danst de figuren op volgorde en meldt wat ze vond, geen oordeel over de dans: ze kent misschien nog niet de gebruikelijke lezing van elke figuur.';
+
+  @override
+  String danceCheckFigureInPart(String part, String figure) {
+    return '$part: $figure';
+  }
+
+  @override
+  String danceCheckFigureNumbered(int number, String figure) {
+    return 'Figuur $number: $figure';
+  }
+
+  @override
+  String get settingsExperimentalCheckChoreographyHeader =>
+      'Choreografiecontrole';
+
+  @override
+  String get settingsExperimentalCheckChoreographyTitle =>
+      'Choreografie controleren';
+
+  @override
+  String get settingsExperimentalCheckChoreographySubtitle =>
+      'Toont bij de details van een contra-dans of de figuren op volgorde kunnen worden gedanst en de rij laten progresseren. Wat de controle meldt, kan een gat in de controle zijn, niet in de dans.';
+
+  @override
+  String get danceCheckDoesNotProgressIfProgressionAssumed =>
+      'Progresseert niet, progressie aangenomen';
+
+  @override
+  String get danceCheckFigureDidNotFitIfProgressionAssumed =>
+      'Een figuur paste niet, progressie aangenomen';
+
+  @override
+  String get danceCheckFigureDidNotFitUnnamedBody =>
+      'Een figuur kon niet worden gedanst vanaf waar de dansers stonden.';
+
+  @override
+  String get danceCheckAssumedUnnamedNote =>
+      'De dans geeft niet aan waar hij progresseert, dus de controle nam een plek aan.';
 }
