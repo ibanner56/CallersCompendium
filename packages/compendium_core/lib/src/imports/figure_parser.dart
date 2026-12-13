@@ -1,6 +1,7 @@
 import '../model/figure.dart';
 import '../taxonomy/cast_vocabulary.dart';
 import '../taxonomy/contra_taxonomy.dart';
+import '../taxonomy/dance_formation_context.dart';
 import '../taxonomy/dance_vocabulary.dart';
 import '../taxonomy/mirror_figures.dart';
 import '../taxonomy/param_types.dart';
@@ -601,10 +602,11 @@ final RegExp _bareInteger = RegExp(r'^\d+$');
 /// never as an amount (#1971): `Neighbor 2 Do-si-do` is next neighbors, not a
 /// do-si-do twice, and `Neighbor 1 allemande Left 3/4` turns ¾, not 1¾.
 ///
-/// A neighbour word followed by `0`–`4` becomes the matching `n0`–`n4` tag, so
+/// A neighbour word followed by `0`–`5` becomes the matching `n0`–`n5` tag
+/// (`5` since taxonomy v41, #2907), so
 /// both spellings resolve through the same [dancerWords] entry. Any other
 /// `Corner 1`/`2`/`3` names a corner set (below). Any other number after a
-/// dancer word (`Neighbor 5`, `Partner 2`, `Shadow 3`) or a corner word
+/// dancer word (`Neighbor 6`, `Partner 2`, `Shadow 3`) or a corner word
 /// (`Corner 5`) is marked with a leading `#`, which no recognizer reads, so the
 /// line falls to custom (or into a prefix match's note) rather than lending
 /// its number to an amount. A number that starts a mixed number is left alone: it is the amount
@@ -618,7 +620,7 @@ void _foldDancerNumbers(List<String> w) {
     if (_startsMixedNumber(w, i + 2)) continue;
     if (_neighborWords.contains(w[i]) && number.length == 1) {
       final n = int.parse(number);
-      if (n <= 4) {
+      if (n <= 5) {
         w[i] = 'n$n';
         w.removeAt(i + 1);
         continue;
@@ -804,7 +806,9 @@ bool _isSameRolePair(List<String> w, int i) =>
 /// display never writes: the maintainer's ruling ([_singleDancers]). It
 /// reads The Caller's Box's `Center people` as `centers`, which the display
 /// never writes either: #2893's acceptance criterion, proposed by the
-/// implementing agent.
+/// implementing agent. Since v41 it reads The Caller's Box's `opposite
+/// neighbor` (through [seriesDancer], ahead of the bare `opposite`) and its
+/// `trail buddy` by the dance's formation (#2907, the maintainer's rulings).
 String? _takeNamedDancerAt(List<String> w, int i) {
   final word = w[i];
   final next = i + 1 < w.length ? w[i + 1] : null;
@@ -817,6 +821,23 @@ String? _takeNamedDancerAt(List<String> w, int i) {
   if (seriesDancer(word, next) case final series?) {
     w.removeRange(i, i + 2);
     return series;
+  }
+  // The Caller's Box's trail buddy (`Trail buddy`, `Trail-buddy`), which
+  // names a different dancer by the dance's formation (v41, #2907, the
+  // maintainer's ruling; [trailBuddyDancerSet]). With no formation to read it
+  // in, the words are left as they are and the line stays as written.
+  final trailWords = word == 'trail' && _trailBuddyNouns.contains(next)
+      ? 2
+      : word.startsWith('trail-') &&
+            _trailBuddyNouns.contains(word.substring('trail-'.length))
+      ? 1
+      : 0;
+  if (trailWords > 0) {
+    if (trailBuddyDancerSet() case final trail?) {
+      w.removeRange(i, i + trailWords);
+      return trail;
+    }
+    return null;
   }
   // The display's names for the same-role pairs, the centres and one dancer
   // (`same roles`, `centers`, `first lark`, which arrives as `first role1`),
@@ -859,6 +880,9 @@ String? _takeNamedDancerAt(List<String> w, int i) {
   }
   return null;
 }
+
+/// The nouns after `trail` that name The Caller's Box's trail buddy.
+const Set<String> _trailBuddyNouns = {'buddy', 'buddies'};
 
 /// The corner words, which are not [dancerWords] keys: [_takeNamedDancerAt]
 /// reads them. [_foldDancerNumbers] folds `Corner 1`/`2`/`3` into a
@@ -1048,10 +1072,10 @@ String? _takeStatedHand(List<String> w) {
   return null;
 }
 
-/// TCB N-prefix neighbor tags (`N0`..`N4`). Used to absorb a trailing numeric
+/// TCB N-prefix neighbor tags (`N0`..`N5`; `N5` since taxonomy v41, #2907). Used to absorb a trailing numeric
 /// neighbor qualifier ("with neighbor N2", "chain to neighbor N2") that would
 /// otherwise be left over and force the custom fallback.
-const Set<String> _neighborNumbers = {'n0', 'n1', 'n2', 'n3', 'n4'};
+const Set<String> _neighborNumbers = {'n0', 'n1', 'n2', 'n3', 'n4', 'n5'};
 
 /// TCB P-prefix partner tags that have taxonomy tokens (`P`/`P0`–`P5`; taxonomy
 /// v24, issue #732). Used to identify the subset of [dancerWords] keys whose
@@ -2410,6 +2434,29 @@ _Match? _star(List<String> w) {
   return _Match('star', {'hand': ?hand, 'places': ?places, 'grip': ?grip});
 }
 
+/// Removes a `to <dancer>` target at [toIdx] from [w] and returns its words,
+/// for [_chain] and [_grandChain] to keep as the note; null, removing
+/// nothing, when [toIdx] is not such a target. The target is one dancer word,
+/// or since v41 (#2907) one of the display's two-word series names (`to
+/// opposite neighbor`, `to third partner`; [seriesDancer]), which the
+/// ContraDB reader already kept as the note, so the importer and Re-check
+/// agree on the line. An optional trailing neighbour number (`to neighbor
+/// n2`) is part of the target, so it does not survive as leftover.
+String? _takeToTarget(List<String> w, int toIdx) {
+  if (toIdx == -1 || toIdx + 1 >= w.length) return null;
+  final words = dancerWords.containsKey(w[toIdx + 1])
+      ? 1
+      : toIdx + 2 < w.length && seriesDancer(w[toIdx + 1], w[toIdx + 2]) != null
+      ? 2
+      : 0;
+  if (words == 0) return null;
+  var end = toIdx + 1 + words;
+  if (end < w.length && _neighborNumbers.contains(w[end])) end++;
+  final note = w.sublist(toIdx, end).join(' ');
+  w.removeRange(toIdx, end);
+  return note;
+}
+
 _Match? _chain(List<String> w) {
   // Optional leading "on left/right diagonal" → the diagonal `where`.
   final diag = _takeDiagonal(w);
@@ -2417,22 +2464,8 @@ _Match? _chain(List<String> w) {
   // "to <dancer>" target as a Figure NOTE rather than folding it into `who`
   // (which would misrepresent the chaining set). Capture it FIRST so its
   // dancer isn't consumed as the chaining set by the _takeDancer calls below.
-  String? note;
-  final toIdx = w.indexOf('to');
-  if (toIdx != -1 &&
-      toIdx + 1 < w.length &&
-      dancerWords.containsKey(w[toIdx + 1])) {
-    // Absorb an optional trailing N-tag ("chain to neighbor N2") into the note
-    // so the numeric qualifier does not survive as leftover → custom.
-    var end = toIdx + 2;
-    var noteText = 'to ${w[toIdx + 1]}';
-    if (end < w.length && _neighborNumbers.contains(w[end])) {
-      noteText = '$noteText ${w[end]}';
-      end++;
-    }
-    note = noteText;
-    w.removeRange(toIdx, end);
-  }
+  //
+  final note = _takeToTarget(w, w.indexOf('to'));
   final who = _takeDancer(w);
   // v28 (#976): "<actor> do a <side>-hand <ladies|gents> chain". The token
   // immediately before `chain` here — already normalized to `role1s`/`role2s`
@@ -2510,10 +2543,11 @@ _Match? _chain(List<String> w) {
 /// glossary between the words (`Grand ladies chain one place`); a line names
 /// at most one. No role leaves `who` unset for the taxonomy default, as
 /// [_chain] does. Only a role is a grand chain's `who`: any other dancer
-/// set declines the line. A `to <dancer>` target, with a neighbour number
-/// after it (`to neighbor n2`), is kept as the note in the line's words, as
-/// [_chain] keeps its own; anything else left over declines the line to
-/// custom. The Caller's Box's `to corner C2` is its front end's
+/// set declines the line. A `to <dancer>` target ([_takeToTarget]: one
+/// dancer word or, since v41, a two-word series name such as `to opposite
+/// neighbor`, with a neighbour number after it), is kept as the note in the
+/// line's words, as [_chain] keeps its own; anything else left over declines
+/// the line to custom. The Caller's Box's `to corner C2` is its front end's
 /// (`_tcbToNumberedTarget`).
 _Match? _grandChain(List<String> w) {
   final grand = w.indexOf('grand');
@@ -2538,12 +2572,7 @@ _Match? _grandChain(List<String> w) {
     places = count;
     w.removeRange(0, 2);
   }
-  String? note;
-  if (w.length >= 2 && w[0] == 'to' && dancerWords.containsKey(w[1])) {
-    final end = w.length > 2 && _neighborNumbers.contains(w[2]) ? 3 : 2;
-    note = w.sublist(0, end).join(' ');
-    w.removeRange(0, end);
-  }
+  final note = w.isNotEmpty && w[0] == 'to' ? _takeToTarget(w, 0) : null;
   _dropFiller(w);
   if (w.isNotEmpty) return null;
   return _Match('grand_chain', {'who': ?who, 'places': ?places}, note);
@@ -2593,9 +2622,10 @@ _Match? _grandChain(List<String> w) {
 //     rest would silently drop real choreography. The Caller's Box front end
 //     reads it before this grammar does (`_tcbArky`), keeping `arky` as the
 //     note the maintainer chose (2026-12-10).
-//   * `Phantom partner`, `P1/P2/P4 partner`, `Next corner`, `Opposite
-//     neighbor`, `Bottom couple`, `Fives`, `Left-end partner and right-end
-//     partner` all leave their unmappable qualifier over. Those dancers are
+//   * `Phantom partner`, `P1/P2/P4 partner`, `Next corner`, `Bottom couple`,
+//     `Left-end partner and right-end partner` all leave their unmappable
+//     qualifier over. (`Opposite neighbor` and `Fives` read since taxonomy
+//     v41, #2907.) Those dancers are
 //     deliberately unmapped (see docs/research/callersbox.md) and must decline,
 //     not be approximated onto a token that means someone else.
 //   * `Partner courtesy turn without hands`, `Partner courtesy turn 3/4`,

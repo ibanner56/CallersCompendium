@@ -55,6 +55,7 @@ class _Host extends StatefulWidget {
     this.wireReorder = true,
     this.moveParamDefaults,
     this.mixer = false,
+    this.formationShape,
     this.freeTextEntry = false,
     this.wireMeanwhile = true,
     this.wireAddMeanwhile = false,
@@ -80,6 +81,7 @@ class _Host extends StatefulWidget {
   final bool wireReorder;
   final Map<String, Map<String, Object?>>? moveParamDefaults;
   final bool mixer;
+  final FormationShape? formationShape;
   final bool freeTextEntry;
   final bool wireMeanwhile;
   final bool wireAddMeanwhile;
@@ -142,6 +144,7 @@ class _HostState extends State<_Host> {
               phraseStructure: widget.phrase,
               moveParamDefaults: widget.moveParamDefaults,
               mixer: widget.mixer,
+              formationShape: widget.formationShape,
               freeTextEntry: widget.freeTextEntry,
               dialect: widget.dialect,
               showWordingOverride: widget.showWordingOverride,
@@ -267,6 +270,7 @@ Future<void> _pump(
   bool wireReorder = true,
   Map<String, Map<String, Object?>>? moveParamDefaults,
   bool mixer = false,
+  FormationShape? formationShape,
   bool freeTextEntry = false,
   bool wireMeanwhile = true,
   bool wireAddMeanwhile = false,
@@ -301,6 +305,7 @@ Future<void> _pump(
       wireReorder: wireReorder,
       moveParamDefaults: moveParamDefaults,
       mixer: mixer,
+      formationShape: formationShape,
       freeTextEntry: freeTextEntry,
       wireMeanwhile: wireMeanwhile,
       wireAddMeanwhile: wireAddMeanwhile,
@@ -5812,6 +5817,66 @@ void main() {
       await tester.tap(find.byKey(const ValueKey('figure-0-who')));
       await tester.pumpAndSettle();
       expect(find.text('partners'), findsWidgets);
+    });
+  });
+
+  group('four-face-four relationships (#2907)', () {
+    // Mutation caught: dropping `formationShape: widget.formationShape` from
+    // the figure card's params (the threading), and the retention of a stored
+    // value (the write-back guard), as for the mixer partner series above.
+    Future<void> openWho(
+      WidgetTester tester,
+      FigureDraft draft,
+      FormationShape? shape,
+    ) async {
+      await _pump(tester, [draft], formationShape: shape);
+      await _openFigure(tester, 0);
+      await tester.tap(find.byKey(const ValueKey('figure-0-who')));
+      await tester.pumpAndSettle();
+    }
+
+    for (final shape in [
+      FormationShape.fourFaceFour,
+      FormationShape.threeFaceThree,
+    ]) {
+      testWidgets('offered in a ${shape.name}', (tester) async {
+        await openWho(
+          tester,
+          FigureDraft(move: 'swing', params: {'who': 'partners'}),
+          shape,
+        );
+        expect(find.text('opposite neighbors'), findsOneWidget);
+        expect(find.text('trail buddies'), findsOneWidget);
+      });
+    }
+
+    for (final shape in [FormationShape.dupleImproper, null]) {
+      testWidgets('not offered in ${shape?.name ?? 'no formation'}', (
+        tester,
+      ) async {
+        await openWho(
+          tester,
+          FigureDraft(move: 'swing', params: {'who': 'partners'}),
+          shape,
+        );
+        expect(find.text('opposite neighbors'), findsNothing);
+        expect(find.text('trail buddies'), findsNothing);
+        // The v41 tokens that are not tied to a formation are offered.
+        expect(find.text('fifth neighbors'), findsOneWidget);
+      });
+    }
+
+    testWidgets('a stored one is kept in a duple improper', (tester) async {
+      final draft = FigureDraft(
+        move: 'swing',
+        params: {'who': 'trailBuddies', 'beats': 8},
+      );
+      await _pump(tester, [
+        draft,
+      ], formationShape: FormationShape.dupleImproper);
+      await _openFigure(tester, 0);
+      await tester.pumpAndSettle();
+      expect(draft.params['who'], 'trailBuddies');
     });
   });
 

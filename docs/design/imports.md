@@ -738,8 +738,9 @@ declines the collapse.
   amount may open its note with the source spelling of a rounded fraction.
   Decimal and hyphenated amounts are read (`1.0`, `0.5`, `1-1/2` turns;
   `1.0`/`0.5` circles, and `5/4` = 5 places). A number right after a dancer
-  word is the dancer, never an amount: `Neighbor 0`–`Neighbor 4` read as the
-  `N0`–`N4` tags, and any other (`Partner 2`) leaves the line custom.
+  word is the dancer, never an amount: `Neighbor 0`–`Neighbor 5` read as the
+  `N0`–`N5` tags (`5` since taxonomy v41, #2907), and any other (`Partner 2`,
+  `Neighbor 6`) leaves the line custom.
   **Borrowed figures (ADR-010 §4.4):** a line of a contra or English dance
   that this reading (or, for an English dance, the ECD reading) leaves
   unrecognized is read with the other one, the reading a dance of that form
@@ -1289,8 +1290,8 @@ list, a second parenthetical, `Progressive weave the ring …`) stays custom.
 
 `Weave the line with neighbor N2 (L;R to S1; R;L to S2)` reads as `Weave the
 line with N2 neighbor` would: `zig_zag` with `who: nextNeighbors` (the
-maintainer's ruling, 2026-12-11, "weave the line is a zigzag"). `N0`–`N4` are
-read; a later neighbour stays custom. Since taxonomy v41 (#2705) a bracket that
+maintainer's ruling, 2026-12-11, "weave the line is a zigzag"). `N0`–`N5` are
+read (`N5` since taxonomy v41, #2907); a later neighbour stays custom. Since taxonomy v41 (#2705) a bracket that
 is only the weave's path fills `slide`, `places` and `destination` and is not
 kept as a note: this line is two places, `slide: left`, to `secondShadows`,
 with the midpoint `to S1` dropped. A bracket that is not only a path (`L;R to
@@ -1348,7 +1349,12 @@ issue). `_veer` in `figure_parser.dart` has the grammar.
 - **Pass codes** are decoded with the SAME people-code map the hey pass-list
   decoder uses (one notation, one map). Glossary-backed:
   `N`/`N1`→`neighbors`, `N0`→`prevNeighbors`, `N2`→`nextNeighbors`,
-  `N3`→`thirdNeighbors`, `N4`→`fourthNeighbors`, `P`/`P1`→`partners`,
+  `N3`→`thirdNeighbors`, `N4`→`fourthNeighbors`, `N5`→`fifthNeighbors`
+  (v41), `O`/`ON`→`oppositeNeighbors` (v41: the glossary's opposite in a
+  three- or four-face-four, the neighbor you begin facing, not `C2`'s
+  `opposites`), `TB`→`trailBuddies` in a four- or three-face-four and
+  `shadows` in any other formation the dance states (v41; with none stated
+  it declines), `P`/`P1`→`partners`,
   `P0`→`prevPartners`, `P2`→`nextPartners`, `P3`→`thirdPartners`,
   `P4`→`fourthPartners`, `P5`→`fifthPartners`,
   `S`/`S1`→`shadows`, `S2`→`secondShadows`, `M`/`W`→`role1s`/`role2s`.
@@ -1367,11 +1373,10 @@ issue). `_veer` in `figure_parser.dart` has the grammar.
   `square_through` since #799 and every side-slot move since #843): `C4`+
   (TCB's *"Corners (square)"* `C1`–`C3` map, since taxonomy v38, to
   `firstCorners`, `opposites` and `thirdCorners`: a square's corner is a contra
-  first corner, maintainer decisions on #1975); `O` (the glossary's opposite,
-  which in the corpus sits in side runs such as `(OR)` where "opposite" does not
-  read); `P6`+/`P-n` (mixer partners beyond the
-  modelled depth); `N5`+/`N-1`/`N-2`, `S3`+/`S-n`; `Ph*` (phantoms),
-  `TB*` (trail buddy), `SR*`; and a bare `R`/`L` cell, which states a hand but
+  first corner, maintainer decisions on #1975); `P6`+/`P-n` (mixer partners
+  beyond the modelled depth); `N6`+/`N-1`/`N-2`, `S3`+/`S-n` (the
+  maintainer's ruling on #2907); `Ph*` (phantoms), `SR*` (`SRTB` included);
+  `TB` in a dance that states no formation; and a bare `R`/`L` cell, which states a hand but
   no dancer. One exception: the hey decoders alone (`_hey`, and `_eighthHey`
   for its single cell) read `SRN`/`SRN1` as `sameRoles`, through their own
   `_heyPassPeople` lookup rather than this map.
@@ -2048,8 +2053,12 @@ left custom.
   left, travel: 1}` in 4. The maintainer said the pass list decides the
   who, the shoulder and the length case by case.
 - **The agent's calls:**
-  - The passes are plain codes alternating between the centre pair (`W`,
-    `M`, alternating) and a pair at the ends (also alternating), with
+  - The passes are plain codes (`W`, `M`, `P*`, `N*`, `S*`, and since
+    taxonomy v41 `O`, `ON` and `TB`, #2907, each as `tcbPassPerson` reads
+    it, so a `TB` by the dance's formation) alternating between the centre
+    pair (`W`, `M`, alternating) and a pair at the ends (also alternating,
+    by the dancers each code names: `O` then `ON`, or `N` then `N1`, is one
+    pair twice and stays custom), with
     alternating shoulders, at least two of them. `pass1`, `shoulder`, `pass2`, `where` and a
     `with hands` note are what the hey reader makes of the first two.
   - The turn takes the next centre pass, by that pair (its `who` is the
@@ -2078,7 +2087,8 @@ left custom.
 Measured on the full-permission corpus against `main` at 8b8cf9e2c: 60
 dances change and 62 custom figures become a hey and a turn (custom figures
 fall from 10,373 to 10,311), with no beat total
-changed and no structured figure lost.
+changed and no structured figure lost. That measurement predates the `O`,
+`ON` and `TB` end pairs (#2907).
 
 ### Caller's Box glossed headings (survey family S7, batch F)
 
@@ -2177,6 +2187,11 @@ The maintainer's rulings (2026-12-13, on the issue):
   `Face neighbor` → `neighbors`, `Face partner` → `partners`, `Face woman
   two` → `twosRole2`, `Face same-role neighbor` → `sameRoles`, and `Face
   neighbor N2` → `nextNeighbors`, read as `Face N2` is *(agent's call)*.
+  A code reads as everywhere else in the dialect (`tcbPassPerson`): `Face O`
+  and `Face ON` → `oppositeNeighbors`, and `Face TB` by the dance's
+  formation, `trailBuddies` in a four- or three-face-four dance and
+  `shadows` in any other stated one but `other`; with no formation, or
+  `other`, its words stay the note (#2907).
 - **A facing that names no dancer folds too**, with `faceWhom` unstated and
   its words the note: `Face center of line of four`, `Face across`, `Face
   center`, `Individually, face across` (the last keeps its words as the
@@ -3883,8 +3898,8 @@ has to be judged in its own context.
   dropping the word would lose real choreography); a **rotation amount**
   (`courtesy turn 3/4`, `… 2` — 6 lines; the move has no `turn` param);
   `without hands`; and every unmappable dancer (`phantom partner`,
-  `P1/P2/P4 partner`, `next corner`, `opposite neighbor`, `bottom couple`,
-  `fives`). A `;` compound's cardinal facing (`Ones courtesy turn; face
+  `P1/P2/P4 partner`, `next corner`, `bottom couple`; `opposite neighbor` and
+  `fives` map since taxonomy v41, #2907). A `;` compound's cardinal facing (`Ones courtesy turn; face
   down`) is the figure's note, and its facing toward a dancer (`Partner
   courtesy turn (in center); face N3`) the `endFacing` (see *Caller's Box
   facing and shape lines* below), so a **cardinal** ending facing stays out
@@ -3994,7 +4009,9 @@ has to be judged in its own context.
   variation, because the new import states a dancer the stored figure does
   not.
   *Declines (→ the ordinary annotation-stripped reading):* any unmapped people
-  code (`O`, `Ph`, `SRN`, `C4`+, out-of-range neighbours/shadows); a run
+  code (`Ph`, `SRN`, `C4`+, out-of-range neighbours/shadows, `TB` in a dance
+  that states no formation; `O` reads as the opposite neighbors since taxonomy
+  v41, #2907); a run
   whose sides do not alternate by position parity; a run stating more passes
   than the move models — a `square_through` cell count that disagrees with
   `places` (which is #799's ruling, and this decoder must not undo it by the
@@ -5106,8 +5123,9 @@ hold), exotic formations (`intersecting`), a diagonal wave of four
 that does not say which diagonal (`axis` has no value for it), two
 hand-holds by the same hand or with the same pair (`(N2R,N1R, women face in)`),
 people codes with no
-taxonomy slot (`C2`, `1CC`, `O`, `TB`, `SRN…`, `?` — the omissions documented
-on `tcbPassPeople`, whose single map this decoder reuses), `someone face
+taxonomy slot (`C2`, `1CC`, `TB` with no formation stated, `SRN…`, `?` — the
+omissions documented on `tcbPassPeople`, whose map this decoder reuses
+through `tcbPassPerson`; `O` maps since taxonomy v41, #2907), `someone face
 in`, and `Balance long wave for all in center`. After a bare `form long
 wave`, that `for all` balance keeps the wave's whole line as text too (dance
 1033, maintainer ruling 2026-11-23), as `…; form long wave for all in center`

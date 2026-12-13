@@ -91,6 +91,9 @@ abstract final class ParamVocab {
     // single dancers (`threesRole1` …) already are.
     'threes',
     'fours',
+    // v41 (#2907, the maintainer's ruling): the fifth couple as a group, the
+    // token ECD's selectors already use, as `threes` and `fours` were at v40.
+    'fives',
     'partners',
     'neighbors',
     'sameRoles',
@@ -108,6 +111,18 @@ abstract final class ParamVocab {
     'nextRole2s',
     'thirdNeighbors',
     'fourthNeighbors',
+    // v41 (#2907, the maintainer's rulings): the fifth neighbors (The Caller's
+    // Box's `N5`), and two four-face-four relationships from The Caller's
+    // Box's glossary. The opposite neighbors are "the neighbor you begin
+    // facing" in a four-face-four or three-face-three, not the [opposites]
+    // below (a square's `C2`, which in a four-face-four is the diagonal). The
+    // trail buddies are "the opposite gender role person in the couple
+    // traveling with you" in a four-face-four, The Caller's Box's own sense:
+    // elsewhere the word means a shadow. Both are offered only in those
+    // formations ([fourFaceFourRelationships]).
+    'fifthNeighbors',
+    'oppositeNeighbors',
+    'trailBuddies',
     // v38 (#1975, maintainer decisions): the corners and opposites sit below
     // the neighbour series in the picker. A square's corner is a contra first
     // corner, and The Caller's Box's square corners C1, C2 and C3 are the
@@ -175,6 +190,17 @@ abstract final class ParamVocab {
     'thirdPartners',
     'fourthPartners',
     'fifthPartners',
+  ];
+
+  /// The relationships that exist only in a four-face-four or a
+  /// three-face-three (taxonomy v41, #2907): the opposite neighbors and the
+  /// trail buddies. The figure editor offers them only in a dance of one of
+  /// `fourFaceFourShapes` (`offerableDancerSets`), as it offers
+  /// [mixerPartnerSeries] only in a mixer. An explicit list for the reasons
+  /// that one gives.
+  static const List<String> fourFaceFourRelationships = [
+    'oppositeNeighbors',
+    'trailBuddies',
   ];
 
   /// The tokens a [ParamKind.dancerList] holds only on its own: `everyone`

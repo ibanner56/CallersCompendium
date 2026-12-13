@@ -229,6 +229,22 @@ void main() {
       expect(local.dance.callingNotes, contains(r'C:\Notes\x.doc'));
     });
 
+    test('Instructions: a trail buddy reads by the Format (#2907)', () {
+      // Mutation caught: reading the file's lines as the app's own wording,
+      // where "trail buddy" is always the trail buddies, or in the duple
+      // improper assumed for an empty Format.
+      const rtf =
+          r'{\rtf1\ansi\deff0{\fonttbl{\f0\fnil\fcharset0 Arial;}}'
+          r'\pard\b A1\b0 :\tab Trail buddy swing.\par }';
+      Object? who(String? format) => _figures(
+        _map(_row(format: format, instructions: rtf)).dance,
+      ).single.params['who'];
+      expect(who('4 facing 4'), 'trailBuddies');
+      expect(who('3 facing 3'), 'trailBuddies');
+      expect(who('Longways duple'), 'shadows');
+      expect(who(''), isNull, reason: 'no Format: the line stays as written');
+    });
+
     test('Instructions: RTF to figures through the free-text parser', () {
       final m = _map(_row(instructions: _becketRtf, format: 'Becket'));
       final figures = _figures(m.dance);

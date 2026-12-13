@@ -1,3 +1,5 @@
+import '../model/formation.dart';
+import 'dance_formation_context.dart';
 import 'param_types.dart';
 
 /// The dancer-set tokens offerable for a figure param, given whether the
@@ -26,16 +28,29 @@ import 'param_types.dart';
 ///
 /// The token is still shown and selectable on the figure that already holds it;
 /// it simply is not offered on other figures in the same non-mixer dance.
+///
+/// The four-face-four relationships ([ParamVocab.fourFaceFourRelationships],
+/// taxonomy v41, #2907) are gated the same way by [formation]: offered only
+/// when it is one of [fourFaceFourShapes], and otherwise kept only where
+/// [currentValue] already holds one. A dance that states no formation is not
+/// one of them.
+///
+/// A list param (`ParamKind.dancerList`) passes its list as [currentValue]:
+/// every token it holds is retained.
 List<String> offerableDancerSets(
   List<String> domain, {
   required bool mixer,
+  FormationShape? formation,
   Object? currentValue,
 }) {
-  if (mixer) return domain;
+  final fourFaceFour = fourFaceFourShapes.contains(formation);
   return [
     for (final token in domain)
-      if (!ParamVocab.mixerPartnerSeries.contains(token) ||
-          token == currentValue)
+      if (token == currentValue ||
+          (currentValue is List && currentValue.contains(token)) ||
+          ((mixer || !ParamVocab.mixerPartnerSeries.contains(token)) &&
+              (fourFaceFour ||
+                  !ParamVocab.fourFaceFourRelationships.contains(token))))
         token,
   ];
 }

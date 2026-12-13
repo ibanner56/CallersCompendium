@@ -14,6 +14,10 @@ const Set<String> rollAwayRelationships = {
   'nextNeighbors',
   'thirdNeighbors',
   'fourthNeighbors',
+  // v41 (#2907).
+  'fifthNeighbors',
+  'oppositeNeighbors',
+  'trailBuddies',
   'prevPartners',
   'nextPartners',
   'thirdPartners',

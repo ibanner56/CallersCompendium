@@ -53,6 +53,7 @@ void main() {
       PhraseStructure? phraseStructure,
       int? beatsPerBar,
       ProvenanceSource? source,
+      FormationShape? formation,
     }) {
       seen.add(taxonomy!);
       meters.add(meter);
@@ -116,6 +117,7 @@ void main() {
       PhraseStructure? phraseStructure,
       int? beatsPerBar,
       ProvenanceSource? source,
+      FormationShape? formation,
     }) {
       phrases.add(phraseStructure?.raw);
       return FigureReparseOutcome(figures: figures, upgradedCount: 0);
@@ -146,7 +148,15 @@ void main() {
     final seen = <Taxonomy?>[];
     await repo.previewImportGapReparse(
       reparse:
-          (figures, {taxonomy, meter, phraseStructure, beatsPerBar, source}) {
+          (
+            figures, {
+            taxonomy,
+            meter,
+            phraseStructure,
+            beatsPerBar,
+            source,
+            formation,
+          }) {
             seen.add(taxonomy);
             return FigureReparseOutcome(figures: figures, upgradedCount: 0);
           },

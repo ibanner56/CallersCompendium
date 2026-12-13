@@ -37,6 +37,8 @@ class FigureReparseOutcome {
 /// [phraseStructure] and [beatsPerBar] (its stated count, #2970) are the
 /// dance's own, which an English line's bar range is counted by. [source] is the dance's provenance, which says how a star
 /// promenade line's subject reads (#2891); null when the dance records none.
+/// [formation] is the dance's shape, which says what a trail buddy is in a
+/// Caller's Box dance (#2907).
 typedef FigureReparser =
     FigureReparseOutcome Function(
       List<Figure> figures, {
@@ -45,6 +47,7 @@ typedef FigureReparser =
       PhraseStructure? phraseStructure,
       int? beatsPerBar,
       ProvenanceSource? source,
+      FormationShape? formation,
     });
 
 /// What one English Country Dance's opt-in ECD migration (ADR-006 §12.1 F5)
