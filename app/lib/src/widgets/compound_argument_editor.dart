@@ -173,6 +173,10 @@ class CompoundArgumentEditor extends StatelessWidget {
         halfPlace:
             param.kind == ParamKind.places &&
             (allowed?.contains(halfPlaceValue) ?? false),
+        // No places (a loop, v41) where every slot takes it, so an argument
+        // bound only to a cast's places can be set to 0.
+        zeroPlace:
+            param.kind == ParamKind.places && (allowed?.contains(0) ?? false),
       ),
       dialect: dialect,
       mixer: mixer,

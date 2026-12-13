@@ -1110,6 +1110,36 @@ void main() {
     expect(find.text('Enter a whole number from 1 to 10'), findsOneWidget);
   });
 
+  // Taxonomy v41 (survey batch F): a cast of 0 places is a loop, so a cast's
+  // places field takes 0 and every other places field still starts at 1.
+  group('a cast\'s places, which take 0 (a loop)', () {
+    testWidgets('cast: 0 is stored, with no error', (tester) async {
+      final read = await _pumpEditor(
+        tester,
+        paramKey: 'places',
+        spec: contraTaxonomy.resolve('cast')!.params['places']!,
+        value: 1,
+      );
+      await tester.enterText(find.byKey(const ValueKey('p-places')), '0');
+      await tester.pumpAndSettle();
+      expect(read(), 0);
+      expect(find.text('Enter a whole number from 0 to 10'), findsNothing);
+    });
+
+    testWidgets('circle: 0 is still out of range', (tester) async {
+      final read = await _pumpEditor(
+        tester,
+        paramKey: 'places',
+        spec: contraTaxonomy.resolve('circle')!.params['places']!,
+        value: 3,
+      );
+      await tester.enterText(find.byKey(const ValueKey('p-places')), '0');
+      await tester.pumpAndSettle();
+      expect(read(), isNot(0));
+      expect(find.text('Enter a whole number from 1 to 10'), findsOneWidget);
+    });
+  });
+
   // #2919: a zig zag's places also take half a place, a veer. A text field
   // asks for a whole number, so the field is a dropdown of ½ and 1 to 5.
   group('a zig zag\'s places, which take a half (#2919)', () {
