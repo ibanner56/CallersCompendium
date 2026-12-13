@@ -2755,6 +2755,8 @@ void main() {
         staysCustom('N neighbor courtesy turn');
         staysCustom('P partner courtesy turn');
         staysCustom('P partners swing');
+        // A code's letter alone is no dancer: `S` has no reading of its own.
+        staysCustom('S courtesy turn');
       });
 
       test('as the dancer faced, only the neighbors\' code takes its noun', () {

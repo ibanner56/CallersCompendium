@@ -874,9 +874,9 @@ const Map<String, Set<String>> _codeNouns = {
 };
 
 /// The codes that take the word [_codeNouns] gives: the numbered codes only.
-/// The bare `P` and `N` do not (`P partners swing` reads as before), a call
-/// of this reader's own: contra's reader lets the bare `P` take it, and it
-/// would change what already-read lines say.
+/// The bare `P` and `N` do not (`P partners swing` stays custom). A call of
+/// this reader's own: contra's reader lets the bare `P` take it, but the
+/// maintainer's ruling named the numbered codes.
 final Set<String> _nounTakingCodes = _tcbCodePhrases.keys.toSet();
 
 /// The first words of [_tcbCodePhrases]: `n2`, and `s` for `S-1`.
@@ -3923,7 +3923,7 @@ class _Reader {
     final start = pos;
     if (at(pos) != 'with') return false;
     pos++;
-    final dancers = takeDancersNotPlace();
+    final dancers = takeDancers();
     if (dancers == null || !bag.put('whom', dancers)) return _undo(start);
     bag.put('whomVia', 'with');
     if (at(pos) == ',') pos++;
@@ -3955,7 +3955,7 @@ class _Reader {
   /// Dancers named after the movement with no preposition (`turn partner`).
   bool takeObject(_Bag bag) {
     final start = pos;
-    final dancers = takeDancersNotPlace();
+    final dancers = takeDancers();
     if (dancers == null || !bag.put('object', dancers)) return _undo(start);
     return true;
   }

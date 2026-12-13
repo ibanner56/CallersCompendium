@@ -4629,9 +4629,10 @@ ECD dance.
   neighbor`, which reads back in those words) and a place (`to N2's place`).
   A numbered code takes the word that repeats it, in any slot, as contra's
   reader does: `N2 neighbor`, `P2 partner`, `S2 shadow`. The bare `P` and `N`
-  do not, so `P partners swing` reads as it did *(agent's call: contra's
-  reader lets the bare `P` take it, and mirroring that would change what
-  lines already read)*. As the dancer faced only the neighbors' code takes it
+  do not, so `P partners swing` stays custom *(agent's call, not a ruling:
+  contra's reader lets the bare `P` take it, and mirroring that would read
+  about two dozen more lines and turn the one misreading `partners courtesy
+  turn, face P partner` into custom; the ruling named the numbered codes)*. As the dancer faced only the neighbors' code takes it
   (`face N2 neighbor`); `face P2 partner` and `face S2 shadow` stay custom,
   since read as `P2` alone the `partner` would be taken for the dancer
   turned. A code that owns a place is its owner, not a `whom`: `to N2

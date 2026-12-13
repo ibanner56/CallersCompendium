@@ -3,7 +3,7 @@
   "user_visible": true,
   "app": {
     "added": [
-      "In an English dance, typing or importing The Caller's Box's numbered dancers reads them: N0 to N4, P0 to P5, S1, S-1 and S2, such as \"partners courtesy turn, face N2\", \"N2 neighbor California twirl\" or \"P2 partner courtesy turn\". Each code names the dancers it names in a contra dance (N2 the second neighbors, S2 the second shadows) and reads back in English words (\"face second neighbor\"). N5 and the codes beyond the ones above stay as you wrote them. In a contra dance, a line such as \"ones set to N2\" that the contra reader does not read is now taken from English country dance. Lines imported before as custom figures are read by Re-check unrecognized figures."
+      "In an English dance, typing or importing The Caller's Box's numbered dancers reads them: N0 to N4, P0 to P5, S1, S-1 and S2, such as \"partners courtesy turn, face N2\", \"N2 neighbor California twirl\" or \"P2 partner courtesy turn\". Each code names the dancers it names in a contra dance (N2 the second neighbors, S2 the second shadows) and, where it names dancers, reads back in English words (\"face second neighbor\"). N5 and the codes beyond the ones above stay as you wrote them. In a contra dance, a line such as \"ones set to N2\" that the contra reader does not read is now taken from English country dance, and \"ones cross to N2's place\" now names the second neighbors' place instead of the words \"n2's place\". Lines imported before as custom figures are read by Re-check unrecognized figures."
     ]
   },
   "core": {
