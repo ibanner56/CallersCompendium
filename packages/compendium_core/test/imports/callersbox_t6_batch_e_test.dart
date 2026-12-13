@@ -7,7 +7,7 @@ import '../figures_support.dart';
 
 /// T6 batch E of the Caller's Box custom-figure survey: the Decisions rows
 /// the maintainer marked "Parser fix" on 2026-12-12, and the couple's hey
-/// for three from their answers to the questions on row 8.
+/// for three from their answers to the questions on rows 8 and 33.
 ///
 /// Who decided each reading:
 /// - The maintainer (2026-12-12): row 41, "turning kept as note on the pull
@@ -16,9 +16,10 @@ import '../figures_support.dart';
 ///   role2s give-and-take neighbor N2" is "a modifier, slice + take"; and
 ///   "As a couple, ones hey for three with twos (ones pass M2R to begin)" is
 ///   "a dolphin hey".
-/// - Row 33 (hole-in-the-wall trade) is not here: every corpus line is a
-///   compound whose own steps differ from the ruling's, which is back with
-///   the maintainer.
+/// - Row 33: a hole-in-the-wall trade is "a modifier container with those
+///   two figures and the hole-in-the-wall title", whatever steps The Caller's
+///   Box writes under the heading ("all of these are describing the same
+///   thing").
 /// - The agent's calls, each named where it is tested.
 ///
 /// Each wording is quoted from the corpus with a dance id that writes it,
@@ -212,6 +213,162 @@ void main() {
       );
       final rechecked = reparseImportGapFigures([stored]).figures.single;
       expect(rechecked.subFigures.first.move, modifierMove);
+    });
+  });
+
+  group('row 33: a hole-in-the-wall trade is a titled modifier', () {
+    for (final (id, line, who, where, note) in const [
+      (
+        '10007',
+        'Hole-in-the-wall trade with neighbor',
+        'neighbors',
+        'across',
+        null,
+      ),
+      (
+        '132',
+        'Hole-in-the-wall trade with partner',
+        'partners',
+        'across',
+        null,
+      ),
+      (
+        '14431',
+        'Twos hole-in-the-wall trade with partner',
+        'twos',
+        'across',
+        null,
+      ),
+      ('12609', 'Ones hole-in-the-wall trade', 'ones', 'across', null),
+      (
+        '987',
+        'Hole-in-the-wall trade with neighbor N3',
+        'thirdNeighbors',
+        'across',
+        null,
+      ),
+      (
+        '975',
+        'Hole-in-the-wall trade with neighbor N2 on right diagonal',
+        'nextNeighbors',
+        'rightDiagonal',
+        null,
+      ),
+      (
+        '16953',
+        'Modified hole-in-the-wall trade with partner',
+        'partners',
+        'across',
+        'modified',
+      ),
+    ]) {
+      test('dance $id: "$line"', () {
+        final f = _one(line, 4);
+        expect(f.move, modifierMove);
+        expect(f.containerTitle, 'Hole-in-the-wall trade');
+        expect(f.beats, 4);
+        expect(f.note, note);
+        final [pass, turn] = f.subFigures;
+        expect(pass.move, 'pass_through');
+        expect(pass.params['who'], who);
+        expect(pass.params['where'], where);
+        expect(turn.move, 'turn_alone');
+      });
+    }
+
+    test('dance 132: the heading reads, its steps are the note', () async {
+      final figures = await _import({
+        'A1': [
+          '(8) In long lines, go forward and back',
+          '(8) Hole-in-the-wall trade with partner:',
+          '     (3) Go forward',
+          '     (2) Partner right shoulder round 1/2',
+          '     (3) Fall back from partner',
+        ],
+      });
+      expect(figures.map((f) => f.move), ['long_lines', modifierMove]);
+      final hole = figures[1];
+      expect(hole.containerTitle, 'Hole-in-the-wall trade');
+      expect(hole.beats, 8);
+      expect(hole.subFigures.first.params['who'], 'partners');
+      expect(hole.subFigures.first.params.containsKey('shoulder'), isFalse);
+      expect(
+        hole.note,
+        '(3) Go forward; (2) Partner right shoulder round 1/2; '
+        '(3) Fall back from partner',
+      );
+    });
+
+    test(
+      'dance 10007: steps that all read do not make it a sequence',
+      () async {
+        final figures = await _import({
+          'A1': [
+            '(8) Modified hole-in-the-wall trade with neighbor:',
+            '     (2) In long lines, go forward',
+            '     (4) Neighbor right shoulder round 1/2',
+            '     (2) Men give-and-take neighbor',
+          ],
+        });
+        final hole = figures.single;
+        expect(hole.move, modifierMove);
+        expect(hole.containerTitle, 'Hole-in-the-wall trade');
+        expect(
+          hole.note,
+          startsWith('modified — (2) In long lines, go forward'),
+        );
+      },
+    );
+
+    test(
+      'dance 10153: a heading without its colon is still a heading',
+      () async {
+        final figures = await _import({
+          'A1': [
+            '(8) Hole-in-the-wall trade with neighbor',
+            '     (3) Walk forward to center',
+            '     (2) Neighbor left shoulder round 1/2',
+            '     (3) Fall back from neighbor',
+            '(8) Star left 3/4',
+          ],
+        });
+        expect(figures.map((f) => f.move), [modifierMove, 'star']);
+        expect(figures.first.subFigures.first.params['shoulder'], 'left');
+        expect(figures.first.note, startsWith('(3) Walk forward to center'));
+      },
+    );
+
+    test(
+      'a heading whose steps go round by the left passes by the left',
+      () async {
+        final figures = await _import({
+          'A1': [
+            '(8) Hole-in-the-wall trade with neighbor:',
+            '     (3) Go forward',
+            '     (2) Neighbor left shoulder round 1/2',
+            '     (3) Fall back from neighbor',
+          ],
+        });
+        expect(figures.single.subFigures.first.params['shoulder'], 'left');
+      },
+    );
+
+    test('it shows with its title', () {
+      final f = _one('Hole-in-the-wall trade with partner', 4);
+      expect(
+        FigureRenderer(contraTaxonomy).render(f, Dialect.canonical),
+        startsWith('Hole-in-the-wall trade - '),
+      );
+    });
+
+    test('a subject with another pair stays custom (agent\'s call)', () {
+      // Not corpus wording.
+      _expectCustom('Twos hole-in-the-wall trade with neighbor', 4);
+    });
+
+    test('a code of another kind than its word stays custom', () {
+      // Not corpus wording.
+      _expectCustom('Hole-in-the-wall trade with neighbor S2', 4);
     });
   });
 

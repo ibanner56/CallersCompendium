@@ -1741,7 +1741,7 @@ either-or, `Modified`, prefix, `balance while` and grand right and left lines
 as typed entry does, and leaves a stored custom with any other `;` tail as it
 is (batch E's slice and give and take, below, is one figure).
 
-### Caller's Box T6 batch E: pull by turning, mad robin around, slices, couple heys
+### Caller's Box T6 batch E: pull by turning, mad robin around, slices, hole-in-the-wall, couple heys
 
 Rows of the T6 survey sheet the maintainer marked "Parser fix", and two of
 their answers to the questions on it (2026-12-12), read in
@@ -1780,20 +1780,35 @@ slice and give and take, which is read as one line first.
   or a `with` group that does not hold the dancer passed first, stays
   custom.
 
-In the slice's modifier the children carry no beats and the container
+In both modifiers the children carry no beats and the container
 carries the line's, as for a `while` modifier. Typed entry and CSV import
 read these as the import does (`parseFigureLines`), and Re-check
-(`_attemptLine`) reads the slice and give and take too, with
-`tcbNamedModifier`.
+(`_attemptLine`) reads both modifier lines too, with `tcbNamedModifier`.
 
-Row 33, the hole-in-the-wall trade, is not built: the ruling reads it as a
-pass through across and a turn alone, but every corpus line is a compound
-whose own steps are a go forward, a right shoulder round 1/2 and a fall
-back, so it is back with the maintainer.
+- **Hole-in-the-wall trade (row 33).** `Hole-in-the-wall trade with
+  partner` is "a modifier container with those two figures and the
+  hole-in-the-wall title": a pass through across by the pair named, then a
+  turn alone, titled "Hole-in-the-wall trade" (`tcbHoleInTheWall`). The
+  Caller's Box writes it as a heading over its own steps (a go forward, a
+  shoulder round 1/2 and a fall back, or a give and take when `Modified`);
+  the maintainer ruled that "all of these are describing the same thing", so
+  the heading reads as their figure and the steps are its note, as a known
+  heading's always are, even where every step reads (on `main` five
+  `Modified` headings were titled sequences of their steps). The pair is
+  `with partner`, `with neighbor N3`, or a subject (`Twos … with partner`);
+  `on right diagonal` is the pass through's `where`, and `Modified` the
+  note. *Agent's calls*: steps that go round by the left make the pass
+  through's shoulder left; a heading written without its colon (TCB 975,
+  10153) is a heading too, where its steps sum to its beats; a subject
+  together with `with neighbor`, or a code of another kind than its word,
+  stays custom.
 
-Measured on the full-permission corpus against `main` at 3d0bdf572: 56
-dances change, custom figures fall from 11,111 to 11,080, no dance's total
-beats change, and no structured figure is lost.
+Measured on the full-permission corpus against `main` at 3d0bdf572: 79
+dances change and custom figures fall from 11,111 to 11,052. Total beats
+change only in the two dances with a colonless hole-in-the-wall heading
+(975, 10153), which counted the heading and its steps both. The only
+structured figures lost are hole-in-the-wall headings' steps, now the
+heading's note: the five `Modified` headings' and those two.
 
 ### 4. Generic JSON (6.6)
 - Our own canonical archive format (figures, programs, custom fields, provenance,

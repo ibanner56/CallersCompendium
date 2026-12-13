@@ -149,8 +149,9 @@ decide what counts and override all four.
   from an `A while B` line when `A` is a whole-set core (`long_lines`,
   `forward_and_back`, `slice`) and `B` a `roll_away` or `give_and_take`
   (#1415, `whileModifierContainer`), and from a Caller's Box `Slice …; …
-  give-and-take …` line (`tcbNamedModifier`, the maintainer's ruling on the
-  T6 survey, 2026-12-12).
+  give-and-take …` line or hole-in-the-wall trade (`tcbNamedModifier`,
+  `tcbHoleInTheWall`, the maintainer's rulings on the T6 survey,
+  2026-12-12).
   The `while` reading applies only when no whole-line recognizer already resolves the line
   and the split is well formed (two non-empty sides). Otherwise the existing
   reading stands: a ContraDB `while` line splits into a `meanwhile`, a

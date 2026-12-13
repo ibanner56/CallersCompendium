@@ -632,8 +632,8 @@ Figure? _attemptLine(
       frontEnd: frontEnd,
     );
     if (whileModifier != null) return whileModifier;
-    // T6 batch E: a slice with its `; … give-and-take` is one modifier, as
-    // `parseFigureLines` reads it.
+    // T6 batch E: a hole-in-the-wall trade and a slice with its `; …
+    // give-and-take` are each one modifier, as `parseFigureLines` reads them.
     final named = tcbNamedModifier(
       rawText,
       beats: beats,

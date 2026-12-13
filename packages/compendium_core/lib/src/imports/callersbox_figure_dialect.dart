@@ -554,8 +554,8 @@ List<Figure> parseFigureLines(
     return meanwhile == null ? wholeAsList() : [meanwhile];
   }
 
-  // T6 batch E (the maintainer's ruling, 2026-12-12): a slice with its `; …
-  // give-and-take` is one modifier.
+  // T6 batch E (the maintainer's rulings, 2026-12-12): a hole-in-the-wall
+  // trade, and a slice with its `; … give-and-take`, are each one modifier.
   if (identical(frontEnd, tcbFigureFrontEnd)) {
     final named = tcbNamedModifier(
       rawText,
@@ -7482,10 +7482,100 @@ final RegExp _coupleHeyForThreeRe = RegExp(
   caseSensitive: false,
 );
 
-// --- T6 batch E: a slice and its give and take ----------------------------
+// --- T6 batch E: hole-in-the-wall, and a slice and its give and take -------
 
-/// A Caller's Box `Slice right; role2s give-and-take neighbor N2`: one
-/// [Figure.modifier] of the slice and the give and take (the maintainer,
+/// The title of a hole-in-the-wall trade ([tcbHoleInTheWall]).
+const String _holeInTheWallTitle = 'Hole-in-the-wall trade';
+
+/// A Caller's Box hole-in-the-wall trade as the maintainer defines it
+/// (2026-12-12, survey row 33): a [Figure.modifier] titled "Hole-in-the-wall
+/// trade" of a pass through across by the pair named and a turn alone
+/// ("hole-in-the-wall - partner pass through across, turning alone"; "dancers
+/// pass their partner or neighbor by the right shoulder across, turning
+/// alone while doing so to face back into the set"). `null` for any other
+/// [rawText].
+///
+/// - The pair is `with partner`, `with neighbor N3`, or a subject (`Twos …
+///   with partner`, `Ones …`), who trade with each other. A subject together
+///   with `with neighbor` names two pairs, and a code that is not the word's
+///   (`with neighbor S2`) is a mistake; both stay custom *(agent's call)*.
+/// - `on right diagonal` is the pass through's `where`, and a leading
+///   `Modified` is the note.
+/// - [shoulder] is the pass through's shoulder when the caller knows one
+///   other than the ruling's right: a heading whose own steps go round by the
+///   left ([CallersBoxAdapter] reads them) *(agent's call)*.
+///
+/// The children carry no beats; the container carries [beats]. The Caller's
+/// Box writes this as a heading over its own steps (a go forward, a shoulder
+/// round 1/2 and a fall back); the adapter reads the heading here and keeps
+/// the steps as the note.
+Figure? tcbHoleInTheWall(
+  String rawText, {
+  required int beats,
+  bool progression = false,
+  Taxonomy? taxonomy,
+  String Function(String)? scrub,
+  String? shoulder,
+}) {
+  final text = (scrub ?? scrubFigureText)(rawText).trim();
+  if (text.length > kMaxClauseNote) return null;
+  final m = _holeInTheWallRe.firstMatch(text);
+  if (m == null) return null;
+  final subject = m[2]?.toLowerCase();
+  final word = m[3]?.toLowerCase();
+  final code = m[4]?.toLowerCase();
+  final String? who;
+  if (subject != null) {
+    // `Twos … with partner`: the twos trade with each other.
+    if (word != null && word != 'partner') return null;
+    who = subject;
+  } else if (word != null) {
+    if (code != null && code[0] != word[0]) return null;
+    who = code == null ? resolveDancerSetPhrase(word) : tcbPassPeople[code];
+  } else {
+    who = null;
+  }
+  if (who == null) return null;
+  final side = m[5]?.toLowerCase();
+  final pass = Figure(
+    move: 'pass_through',
+    params: {
+      'who': who,
+      'where': side == null ? 'across' : '${side}Diagonal',
+      if (shoulder != null && shoulder != 'right') 'shoulder': shoulder,
+    },
+  );
+  final turn = Figure(move: 'turn_alone', params: const {});
+  final tx = taxonomy ?? contraTaxonomy;
+  if (_hasValidationError(tx, pass) || _hasValidationError(tx, turn)) {
+    return null;
+  }
+  try {
+    return Figure.modifier(
+      figures: [pass, turn],
+      beats: beats < 0 ? 0 : beats,
+      title: _holeInTheWallTitle,
+      note: m[1] == null ? null : 'modified',
+      progression: progression,
+    );
+  } on ArgumentError {
+    return null;
+  }
+}
+
+/// Group 1 `modified`, group 2 a subject, group 3 the dancer traded with,
+/// group 4 its code, group 5 a diagonal. Bounded, no nesting.
+final RegExp _holeInTheWallRe = RegExp(
+  r'^(modified\s+)?(?:(ones|twos|role1s|role2s)\s+)?'
+  r'hole-in-the-wall\s+trade'
+  r'(?:\s+with\s+(partner|neighbor|shadow)(?:\s+([pns]\d))?)?'
+  r'(?:\s+on\s+(left|right)\s+diagonal)?$',
+  caseSensitive: false,
+);
+
+/// A Caller's Box hole-in-the-wall trade ([tcbHoleInTheWall]), or a `Slice
+/// right; role2s give-and-take neighbor N2`: one [Figure.modifier] of the
+/// slice and the give and take (the maintainer,
 /// 2026-12-12 survey row 50: "This is a modifier, slice + take"), as `Slice
 /// left while … give and take` already is ([modifierFromWhile]). `null` for
 /// any other line. The children carry no beats; the container carries the
@@ -7497,6 +7587,14 @@ Figure? tcbNamedModifier(
   required Taxonomy? taxonomy,
   required String Function(String)? scrub,
 }) {
+  final hole = tcbHoleInTheWall(
+    rawText,
+    beats: beats,
+    progression: progression,
+    taxonomy: taxonomy,
+    scrub: scrub,
+  );
+  if (hole != null) return hole;
   final safeBeats = beats < 0 ? 0 : beats;
   final clauses = _splitTopLevel(rawText, ';');
   if (clauses.length != 2) return null;

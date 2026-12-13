@@ -3,12 +3,12 @@
   "user_visible": true,
   "app": {
     "fixed": [
-      "More Caller's Box figures now import as figures instead of plain text: a pull by that ends with a turn (\"Partner pull by right, individually turning counterclockwise 1/2\") keeps the turn as its note; a mad robin around a numbered shadow or partner (\"mad robin clockwise 1/2 around shadow S2\") or around a stationary neighbor reads; slices such as \"Reverse-order slice left\" and \"Slice left with neighbor\" keep the extra words as a note; and \"As a couple, ones hey for three with twos (ones pass M2R to begin)\" is a dolphin hey. A slice with its give and take (\"Slice left; men give-and-take neighbor N2\"), which imported as two figures, is now one. Typing these figures and Re-check unrecognized figures read them the same way."
+      "More Caller's Box figures now import as figures instead of plain text: a hole-in-the-wall trade (\"Hole-in-the-wall trade with partner:\" over its steps) is a pass through across and a turn alone under that name, with its steps as the note; a pull by that ends with a turn (\"Partner pull by right, individually turning counterclockwise 1/2\") keeps the turn as its note; a mad robin around a numbered shadow or partner (\"mad robin clockwise 1/2 around shadow S2\") or around a stationary neighbor reads; slices such as \"Reverse-order slice left\" and \"Slice left with neighbor\" keep the extra words as a note; and \"As a couple, ones hey for three with twos (ones pass M2R to begin)\" is a dolphin hey. A slice with its give and take (\"Slice left; men give-and-take neighbor N2\"), which imported as two figures, is now one. Typing these figures and Re-check unrecognized figures read them the same way."
     ]
   },
   "core": {
     "changed": [
-      "`tcbFigureFrontEnd` reads a pull by's trailing turn, a mad robin's numbered or stationary dancer (a subject before it as the note), a qualified slice, and a couple's hey for three as a dolphin hey; `tcbNamedModifier` reads `Slice …; … give-and-take …` as a `modifier` of the slice and the give and take, in `parseFigureLines` and the single-line fan-out (the maintainer's rulings on the T6 survey, 2026-12-12; the agent's calls are named in docs/design/imports.md)."
+      "`tcbFigureFrontEnd` reads a pull by's trailing turn, a mad robin's numbered or stationary dancer (a subject before it as the note), a qualified slice, and a couple's hey for three as a dolphin hey; `tcbHoleInTheWall` reads a hole-in-the-wall trade as a `modifier` titled \"Hole-in-the-wall trade\" of `pass_through` and `turn_alone`, which `CallersBoxAdapter` takes for a heading (with or without its colon) over its steps; `tcbNamedModifier` reads it and `Slice …; … give-and-take …` as a `modifier` of the slice and the give and take, in `parseFigureLines` and the single-line fan-out (the maintainer's rulings on the T6 survey, 2026-12-12; the agent's calls are named in docs/design/imports.md)."
     ]
   }
 }

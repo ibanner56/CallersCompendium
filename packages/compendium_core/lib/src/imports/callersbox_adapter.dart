@@ -690,7 +690,9 @@ class CallersBoxAdapter implements SourceAdapter {
   /// no children, a colon with no indented followers, or children that do not
   /// sum to the parent all decline the collapse (safe fallback, never a throw).
   _Compound? _tryParseCompound(List<String> lines, int start) {
-    final parent = _compoundParent.firstMatch(lines[start]);
+    final parent =
+        _compoundParent.firstMatch(lines[start]) ??
+        _colonlessHoleInTheWall(lines[start]);
     if (parent == null) return null;
     final parentIndent = parent.group(1)!.length;
     final parentBeats = _spanBeats(parent.group(2)!, parent.group(3));
@@ -739,8 +741,20 @@ class CallersBoxAdapter implements SourceAdapter {
     // the raw text itself. Guard the extreme empty-after-scrub case so
     // `customFigure` is never handed empty text (parse-never-fails: decline).
     final Figure base;
+    final hole = doubleSlice == null
+        ? tcbHoleInTheWall(
+            parentText,
+            beats: parentBeats,
+            shoulder: _leftShoulderRoundIn(childTexts) ? 'left' : null,
+          )
+        : null;
     if (doubleSlice != null) {
       base = doubleSlice;
+    } else if (hole != null) {
+      // T6 batch E, row 33: the maintainer's own definition of the trade,
+      // whatever steps the heading writes under it, which ride along in the
+      // note as a known parent's do.
+      base = hole;
     } else {
       var parsed = parseFigureLine(
         parentText,
@@ -820,6 +834,21 @@ class CallersBoxAdapter implements SourceAdapter {
     ].join(' — ');
 
     return _Compound([base.copyWith(note: note)], i);
+  }
+
+  /// Whether a hole-in-the-wall heading's own steps go round by the left
+  /// (`N2 neighbor left shoulder round 1/2`), so its pass through is by the
+  /// left shoulder, not the ruling's right *(agent's call)*.
+  static bool _leftShoulderRoundIn(List<String> childTexts) {
+    for (final text in childTexts) {
+      final child = parseFigureLine(text, frontEnd: tcbFigureFrontEnd);
+      if (child != null &&
+          child.move == 'shoulder_round' &&
+          child.params['shoulder'] == 'left') {
+        return true;
+      }
+    }
+    return false;
   }
 
   /// A `Revolving door:` parent read from the decomposition TCB writes under
@@ -4208,6 +4237,25 @@ class CallersBoxAdapter implements SourceAdapter {
   static final RegExp _compoundParent = RegExp(
     r'^(\s*)\((\d+)(?:-(\d+))?\)\s*(\S.*?):\s*$',
   );
+
+  /// [_compoundParent]'s groups without the colon, for
+  /// [_colonlessHoleInTheWall].
+  static final RegExp _colonlessParent = RegExp(
+    r'^(\s*)\((\d+)(?:-(\d+))?\)\s*(\S.*?)\s*$',
+  );
+
+  /// A hole-in-the-wall heading written without its colon (TCB 975, 10153:
+  /// `(8) Hole-in-the-wall trade with neighbor` over its indented steps) is a
+  /// compound parent as one with the colon is, so its steps are the heading's
+  /// note and not figures of their own *(agent's call: only this heading, as
+  /// any other colonless line with indented lines under it reads as it
+  /// always has)*. The children must still sum to its beats.
+  static RegExpMatch? _colonlessHoleInTheWall(String line) {
+    if (!line.toLowerCase().contains('hole-in-the-wall')) return null;
+    final m = _colonlessParent.firstMatch(line);
+    if (m == null) return null;
+    return tcbHoleInTheWall(m.group(4)!, beats: 0) == null ? null : m;
+  }
 
   /// A `(beats) text` line with its leading indentation captured (group 1), used
   /// to detect a compound's indented CHILD lines. Group 2 is the beat count (or
