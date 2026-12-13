@@ -124,6 +124,17 @@ void main() {
     expect(read(), 2);
   });
 
+  testWidgets('bound to a cast: 0, a loop, can be entered (v41)', (
+    tester,
+  ) async {
+    final def = definition('cast', places: 0);
+    expect(allowedValues(def, 'n', contraTaxonomy), contains(0));
+    final read = await pump(tester, def, 2);
+    await tester.enterText(find.byKey(const ValueKey('arg-n')), '0');
+    await tester.pumpAndSettle();
+    expect(read(), 0);
+  });
+
   testWidgets('bound to a circle too: the field stays whole counts', (
     tester,
   ) async {

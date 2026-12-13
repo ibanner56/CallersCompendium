@@ -303,7 +303,8 @@ class FigureParamEditor extends StatelessWidget {
               : (placesUnset && value == ParamVocab.unspecified)
               ? null
               : (spec.defaultValue is int ? spec.defaultValue! as int : 1),
-          min: 1,
+          // A cast of 0 places is a loop (taxonomy v41, `zeroPlace`).
+          min: spec.zeroPlace ? 0 : 1,
           max: spec.placesMax,
           allowsUnset: placesUnset,
           onChanged: onChanged,
