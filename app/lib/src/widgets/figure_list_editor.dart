@@ -3902,6 +3902,9 @@ class _FigureDraftCardState extends State<_FigureDraftCard> {
         onCollapse(draft, remaining);
         return;
       }
+      // Where the group ended goes with the side left (#2875), before the
+      // group's params give way to the side's.
+      draft.moveDestinationOntoChild([remaining], widget.taxonomy);
       draft
         ..move = remaining.move
         ..note = remaining.note
@@ -3967,6 +3970,8 @@ class _FigureDraftCardState extends State<_FigureDraftCard> {
       return;
     }
     final children = List<FigureDraft>.of(nested.containerChildren!);
+    // Where the group ended goes with the step that ends it (#2875).
+    nested.moveDestinationOntoChild(children, widget.taxonomy);
     sides
       ..removeAt(index)
       ..insertAll(index, children);
@@ -3987,6 +3992,8 @@ class _FigureDraftCardState extends State<_FigureDraftCard> {
     if (!remainingSide.canNestInContainer(widget.draft.containerKind!)) {
       return;
     }
+    // Where the group ended goes with the side left (#2875).
+    groupDraft.moveDestinationOntoChild([remainingSide], widget.taxonomy);
     sides[index] = remainingSide;
     _onSideChanged();
   }
