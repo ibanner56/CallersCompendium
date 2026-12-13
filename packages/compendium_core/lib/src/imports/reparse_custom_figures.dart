@@ -262,7 +262,25 @@ bool _isLegalContainerChild(Figure parent, Figure child) {
       (!allowContainerReplacement && replacement.isContainer)) {
     return null;
   }
-  return (figure: replacement, count: 1);
+  // A line read as a meanwhile or modifier can leave a side custom that the
+  // reading of a stored side upgrades (a Caller's Box `… star promenade …
+  // while …` line, whose star promenade side the ContraDB front end in the
+  // fan-out leaves custom, #2891). Read its sides now, as the next run would,
+  // so one run finds everything and a second finds nothing. No deeper
+  // container is built: a side is upgraded only to a figure.
+  final sides = replacement.isContainer
+      ? _tryUpgradeContainer(
+          replacement,
+          taxonomy,
+          containerDepth: kMaxContainerDepth,
+          meter: meter,
+          timing: timing,
+          phraseStructure: phraseStructure,
+          source: source,
+          startBeat: startBeat,
+        )
+      : null;
+  return (figure: sides?.figure ?? replacement, count: 1);
 }
 
 /// Returns a structured replacement for [figure] if it is an import-gap custom

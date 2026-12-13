@@ -504,6 +504,31 @@ void main() {
       });
     }
 
+    // Mutation caught: leaving a side the line's reading kept custom for the
+    // next run, so a second Re-check finds more to upgrade (#2891 review).
+    for (final text in [
+      'role1s star promenade right 1 while role2s swing',
+      'role1s swing while role2s star promenade right ½',
+    ]) {
+      test('a Caller\'s Box `while` line upgrades in one run: $text', () {
+        final first = reparseImportGapFigures(
+          [importGapLine(text)],
+          taxonomy: contraTaxonomy,
+          source: ProvenanceSource.callersbox,
+        );
+        expect(first.upgradedCount, 1);
+        final sides = first.figures.single.subFigures;
+        expect(sides.where((f) => f.move == 'star_promenade'), hasLength(1));
+        expect(sides.where((f) => f.isCustom), isEmpty);
+        final second = reparseImportGapFigures(
+          first.figures,
+          taxonomy: contraTaxonomy,
+          source: ProvenanceSource.callersbox,
+        );
+        expect(second.upgradedCount, 0);
+      });
+    }
+
     // Mutation caught: reading a line whose source cannot say where its
     // subject goes (#2891 AC3).
     for (final source in [
