@@ -4188,7 +4188,11 @@ bumps](#dance-links-and-taxonomy-bumps)).
       middle") outside the Leads/Follows role words. A singular head or
       side dancer ("Head man cross") names them all, as a bare "Man cross"
       already does; a singular side dancer with no movement after it is
-      still siding ("Set and side lady", "Side man and lady"). Rejected: rewriting
+      still siding ("Set and side lady", "Side man and lady"). A head or
+      side carries over "and" to a bare role word: "Head man and lady
+      set" is the head man and the head lady (the maintainer, 2026-12-13);
+      after "the" it does not ("Head man and the ladies"), the
+      implementer's call. Rejected: rewriting
       them in the scrub, which would rewrite the verbs in every importer.
       A contra forward and back in `headCouples` formation now converts to
       English, as one in `sideCouples` did.

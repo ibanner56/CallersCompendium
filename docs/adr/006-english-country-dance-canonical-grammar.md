@@ -181,8 +181,12 @@ goes, the plural only, a singular naming them all and the siding exception
 are the implementer's calls: rewriting "leads" and "follows" in the scrub was
 rejected because it would rewrite the verbs, and leaving the singulars as
 text because "Man cross" already set the precedent. "Head man and lady set"
-reads as the head men and all the women, as "Head men and ladies" already
-did; `head` does not carry past the `and`.
+is the head man and the head lady: a head or side carries over "and" to a
+bare role word ("Head men and ladies", "Side lady and man", "Head leads and
+follows"). The maintainer ruled on 13 December 2026 that this names "a
+specific pair of two dancers". Anything else after the "and" is its own
+group: "Head man and partner", and "Head man and the ladies", where "the"
+starts a new group (the implementer's call).
 
 ### What changed when the double Mad Robin was added (12 December 2026)
 

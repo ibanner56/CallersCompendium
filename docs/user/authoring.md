@@ -912,7 +912,7 @@ reads callers' shorthand too:
   left file.
 - `Heads` are the head couples (`Heads forward and back`), and `Head men`,
   `Head man` or `Side larks` the head or side dancers by role (`Head men
-  cross`).
+  cross`). `Head man and lady` is the head man and the head lady.
 - The plural `leads` and `follows` are the roles wherever dancers are named
   (`Leads cross`, `Head leads cross`, `Set to the follows`), whatever role
   words you use. `Side lady` on its own is still the ladies siding.
