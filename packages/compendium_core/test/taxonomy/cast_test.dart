@@ -11,7 +11,8 @@ import 'package:test/test.dart';
 /// - `direction` is `left`/`right` (the shoulder), `up`/`down`, or unstated;
 ///   "clockwise" is the right shoulder and "counterclockwise" the left.
 /// - an unstated direction shows as "cast back", a shoulder as "cast back
-///   left/right", up/down bare;
+///   left/right", up/down bare (since v41 a cast of 0 places, a loop, shows
+///   its shoulder bare: `callersbox_t6_loop_test.dart`);
 /// - "cast off" is `down` with `places` 1 unless the line states a number;
 /// - The Caller's Box import assumes women cast back over the right shoulder
 ///   and men over the left when no shoulder is stated; nothing else assumes
@@ -118,7 +119,10 @@ void main() {
       // ECD v2 (#2860) adds to ECD's cast the destinations every ECD
       // movement gained, with their two params; contra's cast stays as it
       // was. Every contra value is still an ECD one, so the re-read is still
-      // one to one. ECD v2 (#2861) adds the end facing every ECD movement
+      // one to one, except contra's `places` of 0, a loop (v41), which ECD's
+      // does not take yet (the maintainer ruled it will, 2026-12-13, #2967):
+      // until then the ECD migration leaves a loop as it is
+      // (`callersbox_t6_loop_test.dart`). ECD v2 (#2861) adds the end facing every ECD movement
       // with a destination gained, which contra's cast has no value for, so
       // a re-read cast states none.
       final ecd = contraOrEcd('ecd_cast')!;

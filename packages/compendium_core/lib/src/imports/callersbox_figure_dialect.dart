@@ -2510,6 +2510,14 @@ FigureMatch? _tcbCast(String scrubbed) {
   if (inner.moveId != 'cast') return null;
 
   final params = <String, Object?>{...inner.params};
+  // A bare shoulder reads as a loop, 0 places (taxonomy v41), only when the
+  // line says nothing more: a `(past …)` run, a `(cw)` or `, inverting
+  // lines` says the cast travels, so an inferred 0 is dropped here and the
+  // count stays the run's, or unstated (the agent's call). A stated loop
+  // (`loop`, `0 places`) keeps its 0, and a run then disagrees with it.
+  if (params['places'] == 0 && !_castStatedZeroRe.hasMatch(text)) {
+    params.remove('places');
+  }
   var note = inner.note;
   if (spins.isNotEmpty) {
     // `(cw)` is the right shoulder and `(ccw)` the left, as "cast clockwise"
@@ -2556,6 +2564,12 @@ FigureMatch? _tcbCast(String scrubbed) {
     assumedSubject: inner.assumedSubject,
   );
 }
+
+/// A cast line that states its 0 places: `loop` or `0 places` ([_tcbCast]).
+final RegExp _castStatedZeroRe = RegExp(
+  r'\bloop\b|\b0\s+places\b',
+  caseSensitive: false,
+);
 
 // --- `N2 Men allemande …`: a neighbour number before a same-role pair -------
 
