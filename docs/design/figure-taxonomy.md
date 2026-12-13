@@ -4323,14 +4323,20 @@ bumps](#dance-links-and-taxonomy-bumps)).
     - **Who decided.** The maintainer asked on 13 December 2026 for an issue
       for each, from the assessment's list of named figures the taxonomy
       lacked, and ruled that "wheel around" is a turn as a couple (recorded
-      in #2964). Their shapes are the implementer's calls, not yet ratified:
-      each takes `who`, the end facing params, the destination params and 4
-      beats; the California twirl has no `hand`, as in contra; the courtesy
-      turn takes contra's `whom` and `direction`, but `direction` defaults to
-      `unspecified` (R2) rather than contra's `counterclockwise`. Making it
-      counterclockwise, as contra's is, was rejected: an English figure
-      would then state a rotation its source never named, and the default
-      is the maintainer's exception to make (ADR-006 §5.3).
+      in #2964). Their shapes are the implementer's calls. The maintainer
+      ratified two of them on 13 December 2026 (recorded in
+      [#2966](https://github.com/ibanner56/CallersCompendium/issues/2966#issuecomment-7677193555)):
+      - the courtesy turn's `direction` defaults to `unspecified` (R2,
+        ADR-006 §5.3) rather than contra's `counterclockwise`, and a stored
+        counterclockwise is not carried to the twin (see Counterparts).
+        Making it counterclockwise, as contra's is, was rejected: an English
+        figure would then state a rotation its source never named;
+      - the line reader keeps a courtesy turn after a chain or a right and
+        left through as text;
+      - not yet ratified: each takes `who`, the end facing params, the
+        destination params and 4 beats; the California twirl has no
+        `hand`, as in contra; and the courtesy turn takes contra's `whom`
+        and `direction`.
     - **Display.** "partner turn as a couple", "partner California twirl",
       "partner courtesy turn clockwise", each with "and face …" and the
       destination when stated. No stored ECD figure holds these IDs, so no
