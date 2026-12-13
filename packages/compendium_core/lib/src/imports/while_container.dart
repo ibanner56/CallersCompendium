@@ -1,7 +1,8 @@
 import '../model/figure.dart';
 import '../taxonomy/contra_taxonomy.dart';
 import '../taxonomy/taxonomy.dart';
-import 'callersbox_figure_dialect.dart' show forwardAndBackSideFrontEnd;
+import 'callersbox_figure_dialect.dart'
+    show forwardAndBackSideFrontEnd, tcbFigureFrontEnd, tcbNamedModifier;
 import 'figure_parser.dart';
 import 'figure_text_scrub.dart';
 import 'free_text_entry.dart' show displayedForwardAndBackSide;
@@ -84,7 +85,20 @@ Figure? parseMeanwhileSide(
     frontEnd: frontEnd,
   );
   if (read == null || !read.isCustom) return read;
-  return forwardAndBackSide(side, taxonomy: taxonomy, scrub: scrub) ?? read;
+  return forwardAndBackSide(side, taxonomy: taxonomy, scrub: scrub) ??
+      // T6 batch E: a side `Slice left; men give-and-take neighbor N2` is the
+      // modifier a line of its own is, as Re-check reads a stored side
+      // (agent's call, from a review).
+      (identical(frontEnd, tcbFigureFrontEnd)
+          ? tcbNamedModifier(
+              side,
+              beats: 0,
+              progression: false,
+              taxonomy: taxonomy,
+              scrub: scrub,
+            )
+          : null) ??
+      read;
 }
 
 /// [side], one side of a meanwhile or a part of a `while` modifier, as a

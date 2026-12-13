@@ -1736,9 +1736,64 @@ Circle right 3/4`) and `Right and left through in a triangle (pull right by
 current corner; courtesy turn next)` stay custom there; the other 27 read as
 the import does (`Ones swing // Neighbor swing (ones' choice)`). Re-check
 (`reparseImportGapFigures`, through `parseFigureLineFanOut`) reads one stored
-line and never splits it at a `;`, so it reads the either-or, `Modified`,
-prefix, `balance while` and grand right and left lines as typed entry does,
-and leaves a stored custom with any other `;` tail as it is.
+line and never splits it at a `;` into several figures, so it reads the
+either-or, `Modified`, prefix, `balance while` and grand right and left lines
+as typed entry does, and leaves a stored custom with any other `;` tail as it
+is (batch E's slice and give and take, below, is one figure).
+
+### Caller's Box T6 batch E: pull by turning, mad robin around, slices, couple heys
+
+Rows of the T6 survey sheet the maintainer marked "Parser fix", and two of
+their answers to the questions on it (2026-12-12), read in
+`tcbFigureFrontEnd` and `parseFigureLines`
+(`imports/callersbox_figure_dialect.dart`). Each reader reads a line only
+when every other reader and the shared grammar leave it unread, except the
+slice and give and take, which is read as one line first.
+
+- **Pull by turning (row 41).** `Partner pull by right, individually
+  turning counterclockwise 1/2` is the pull by with the turn as its note:
+  "turning kept as note on the pull by". Only a pull by takes it *(agent's
+  call)*.
+- **Mad robin around (row 53).** `around shadow S1`, `shadow S2` and
+  `partner P1` fill `whom` (`shadows`, `secondShadows`, `partners`): "mad
+  robin `whom` can carry shadows, second shadows". A subject before `mad
+  robin` (`Ones mad robin …`) is the note, since `who` is the pair that
+  steps in front, which the parser leaves unspecified for The Caller's Box,
+  and `around stationary neighbor` keeps `stationary` as the note *(agent's
+  calls)*.
+- **Slices (row 50).** `Reverse-order slice left` and `Slice left with
+  neighbor` (and `Half slice left`, not corpus wording: the corpus's one
+  half slice has a `; form line of four …` tail and stays custom) are slices with the qualifier as the note: "the
+  rest are just standard slices with notes". `Double slice left` stays
+  custom: as a compound's header it is a slice with a diagonal return only
+  when its steps say so *(agent's call)*. `Slice right; role2s
+  give-and-take neighbor N2` is one `modifier` of the slice and the give and
+  take, where before it was two figures, the slice with the beats and a
+  0-beat give and take: "This is a modifier, slice + take". A meanwhile
+  side reads it too, on import and in Re-check *(agent's call)*.
+- **A couple's hey for three.** `As a couple, ones hey for three with twos
+  (ones pass M2R to begin)` is a dolphin hey, as the maintainer answered,
+  read as `Dolphin hey (ones pass M2R to begin)` is. `with twos`, a
+  fraction, `(across)` and a closing parenthetical (`(ones in tandem, …)`)
+  are the note, since `dolphin_hey` has no place
+  for them *(agent's call)*. A couple that is not the one in the pass code,
+  or a `with` group that does not hold the dancer passed first, stays
+  custom.
+
+In the slice's modifier the children carry no beats and the container
+carries the line's, as for a `while` modifier. Typed entry and CSV import
+read these as the import does (`parseFigureLines`), and Re-check
+(`_attemptLine`) reads the slice and give and take too, with
+`tcbNamedModifier`.
+
+Row 33, the hole-in-the-wall trade, is not built: the ruling reads it as a
+pass through across and a turn alone, but every corpus line is a compound
+whose own steps are a go forward, a right shoulder round 1/2 and a fall
+back, so it is back with the maintainer.
+
+Measured on the full-permission corpus against `main` at 3d0bdf572: 56
+dances change, custom figures fall from 11,111 to 11,080, no dance's total
+beats change, and no structured figure is lost.
 
 ### 4. Generic JSON (6.6)
 - Our own canonical archive format (figures, programs, custom fields, provenance,
