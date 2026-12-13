@@ -163,6 +163,7 @@ final Map<String, bool Function(Object?)> _backupSettingValidators = {
     kShowGlossaryKey,
     kShowCustomFiguresKey,
     kShowRepertoireDashboardKey,
+    kCheckChoreographyKey,
     kSuggestionsEnabledKey,
     kSuggestionsInPerformSwapKey,
     kEventRulesEnabledKey,

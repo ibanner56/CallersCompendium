@@ -16006,4 +16006,117 @@ class AppLocalizationsDa extends AppLocalizations {
 
   @override
   String get programsCombinedRepeatAlternateEverywhereChip => 'Kun alternativ';
+
+  @override
+  String get danceCheckTooltip => 'Koreografitjek (eksperimentelt)';
+
+  @override
+  String get danceCheckRunning => 'Tjekker koreografien…';
+
+  @override
+  String get danceCheckWorks => 'Virker';
+
+  @override
+  String get danceCheckWorksIfProgressionAssumed =>
+      'Virker, progression antaget';
+
+  @override
+  String get danceCheckDoesNotProgress => 'Progresserer ikke';
+
+  @override
+  String get danceCheckFigureDidNotFit => 'En figur passede ikke';
+
+  @override
+  String get danceCheckCannotCheckYet => 'Kan ikke tjekkes endnu';
+
+  @override
+  String get danceCheckWorksBody =>
+      'Hver figur kan danses derfra, hvor danserne står, og rækken progresserer, som dansen angiver.';
+
+  @override
+  String get danceCheckWorksIfProgressionAssumedBody =>
+      'Hver figur kan danses, og rækken progresserer, hvis dansen progresserer dér, hvor tjekket antog.';
+
+  @override
+  String get danceCheckAssumedNote =>
+      'Dansen angiver ikke, hvor den progresserer, så tjekket antog, at det sker her:';
+
+  @override
+  String get danceCheckAssumedHint =>
+      'Hvis dansen progresserer et andet sted, så markér den figur som progressionen i editoren.';
+
+  @override
+  String get danceCheckDoesNotProgressBody =>
+      'Hver figur kan danses, men danserne ender ikke dér, hvor dansens progression siger, de skal.';
+
+  @override
+  String get danceCheckFigureDidNotFitBody =>
+      'Denne figur kunne ikke danses derfra, hvor danserne stod:';
+
+  @override
+  String get danceCheckNoFigurePerformsProgression =>
+      'Ingen figur udfører den progression, dansen beskriver.';
+
+  @override
+  String get danceCheckFreeTextBody =>
+      'En figur er skrevet som fritekst, som tjekket ikke kan læse.';
+
+  @override
+  String get danceCheckNoFiguresBody =>
+      'Denne dans har ingen figurer at tjekke.';
+
+  @override
+  String get danceCheckNotYetFigureBody =>
+      'Tjekket kan endnu ikke håndtere denne figur eller en af dens indstillinger:';
+
+  @override
+  String get danceCheckNotYetDanceBody =>
+      'Tjekket kan endnu ikke håndtere en af dansens figurer, dens formation eller dens progression.';
+
+  @override
+  String get danceCheckUnreadableBody => 'Figurerne kunne ikke læses.';
+
+  @override
+  String get danceCheckInternalErrorBody =>
+      'Tjekket stødte selv på et problem med denne dans.';
+
+  @override
+  String get danceCheckExperimentalNote =>
+      'Dette tjek er eksperimentelt. Det danser figurerne i rækkefølge og fortæller, hvad det fandt, ikke en dom over dansen: det kender måske endnu ikke den sædvanlige tolkning af alle figurer.';
+
+  @override
+  String danceCheckFigureInPart(String part, String figure) {
+    return '$part: $figure';
+  }
+
+  @override
+  String danceCheckFigureNumbered(int number, String figure) {
+    return 'Figur $number: $figure';
+  }
+
+  @override
+  String get settingsExperimentalCheckChoreographyHeader => 'Koreografitjek';
+
+  @override
+  String get settingsExperimentalCheckChoreographyTitle => 'Tjek koreografi';
+
+  @override
+  String get settingsExperimentalCheckChoreographySubtitle =>
+      'Viser i en contra-dans’ detaljer, om dens figurer kan danses i rækkefølge og får rækken til at progressere. Det, tjekket viser, kan være en mangel i tjekket, ikke i dansen.';
+
+  @override
+  String get danceCheckDoesNotProgressIfProgressionAssumed =>
+      'Progresserer ikke, progression antaget';
+
+  @override
+  String get danceCheckFigureDidNotFitIfProgressionAssumed =>
+      'En figur passede ikke, progression antaget';
+
+  @override
+  String get danceCheckFigureDidNotFitUnnamedBody =>
+      'En figur kunne ikke danses derfra, hvor danserne stod.';
+
+  @override
+  String get danceCheckAssumedUnnamedNote =>
+      'Dansen angiver ikke, hvor den progresserer, så tjekket antog hvor.';
 }

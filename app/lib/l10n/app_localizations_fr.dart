@@ -16230,4 +16230,120 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get programsCombinedRepeatAlternateEverywhereChip =>
       'Seulement alternative';
+
+  @override
+  String get danceCheckTooltip =>
+      'Vérification de la chorégraphie (expérimental)';
+
+  @override
+  String get danceCheckRunning => 'Vérification de la chorégraphie…';
+
+  @override
+  String get danceCheckWorks => 'Fonctionne';
+
+  @override
+  String get danceCheckWorksIfProgressionAssumed =>
+      'Fonctionne, progression supposée';
+
+  @override
+  String get danceCheckDoesNotProgress => 'Ne progresse pas';
+
+  @override
+  String get danceCheckFigureDidNotFit => 'Une figure ne convenait pas';
+
+  @override
+  String get danceCheckCannotCheckYet => 'Pas encore vérifiable';
+
+  @override
+  String get danceCheckWorksBody =>
+      'Chaque figure peut être dansée depuis la place des danseurs, et la ligne progresse comme la danse l’indique.';
+
+  @override
+  String get danceCheckWorksIfProgressionAssumedBody =>
+      'Chaque figure peut être dansée, et la ligne progresse si la danse progresse là où la vérification l’a supposé.';
+
+  @override
+  String get danceCheckAssumedNote =>
+      'La danse n’indique pas où elle progresse, donc la vérification a supposé que c’est ici :';
+
+  @override
+  String get danceCheckAssumedHint =>
+      'Si la danse progresse ailleurs, marquez cette figure comme progression dans l’éditeur.';
+
+  @override
+  String get danceCheckDoesNotProgressBody =>
+      'Chaque figure peut être dansée, mais les danseurs ne finissent pas là où la progression de la danse l’indique.';
+
+  @override
+  String get danceCheckFigureDidNotFitBody =>
+      'Cette figure n’a pas pu être dansée depuis la place des danseurs :';
+
+  @override
+  String get danceCheckNoFigurePerformsProgression =>
+      'Aucune figure n’effectue la progression décrite par la danse.';
+
+  @override
+  String get danceCheckFreeTextBody =>
+      'Une figure est écrite en texte libre, que la vérification ne sait pas lire.';
+
+  @override
+  String get danceCheckNoFiguresBody =>
+      'Cette danse n’a aucune figure à vérifier.';
+
+  @override
+  String get danceCheckNotYetFigureBody =>
+      'La vérification ne gère pas encore cette figure, ou l’une de ses options :';
+
+  @override
+  String get danceCheckNotYetDanceBody =>
+      'La vérification ne gère pas encore l’une des figures de cette danse, sa formation ou sa progression.';
+
+  @override
+  String get danceCheckUnreadableBody => 'Les figures n’ont pas pu être lues.';
+
+  @override
+  String get danceCheckInternalErrorBody =>
+      'La vérification a rencontré un problème qui lui est propre avec cette danse.';
+
+  @override
+  String get danceCheckExperimentalNote =>
+      'Cette vérification est expérimentale. Elle danse les figures dans l’ordre et rapporte ce qu’elle a trouvé, sans juger la danse : elle ne connaît peut-être pas encore la lecture habituelle de chaque figure.';
+
+  @override
+  String danceCheckFigureInPart(String part, String figure) {
+    return '$part : $figure';
+  }
+
+  @override
+  String danceCheckFigureNumbered(int number, String figure) {
+    return 'Figure $number : $figure';
+  }
+
+  @override
+  String get settingsExperimentalCheckChoreographyHeader =>
+      'Vérification de la chorégraphie';
+
+  @override
+  String get settingsExperimentalCheckChoreographyTitle =>
+      'Vérifier la chorégraphie';
+
+  @override
+  String get settingsExperimentalCheckChoreographySubtitle =>
+      'Indique dans les détails d’une contredanse si ses figures peuvent être dansées dans l’ordre et font progresser la ligne. Ce que la vérification signale peut être une lacune de la vérification, non de la danse.';
+
+  @override
+  String get danceCheckDoesNotProgressIfProgressionAssumed =>
+      'Ne progresse pas, progression supposée';
+
+  @override
+  String get danceCheckFigureDidNotFitIfProgressionAssumed =>
+      'Une figure ne convenait pas, progression supposée';
+
+  @override
+  String get danceCheckFigureDidNotFitUnnamedBody =>
+      'Une figure n’a pas pu être dansée depuis la place des danseurs.';
+
+  @override
+  String get danceCheckAssumedUnnamedNote =>
+      'La danse n’indique pas où elle progresse, donc la vérification a supposé un endroit.';
 }

@@ -16,6 +16,10 @@ import 'package:compendium_app/l10n/app_localizations.dart';
 import 'package:compendium_app/l10n/app_localizations_en.dart';
 import 'package:compendium_app/src/data/user_figures_scope.dart';
 import 'package:compendium_app/src/data/active_dialect_scope.dart';
+import 'package:compendium_app/src/data/capitalize_figures_scope.dart';
+import 'package:compendium_app/src/data/check_choreography_scope.dart';
+import 'package:compendium_app/src/data/choreography_check.dart';
+import 'package:compendium_rubric/compendium_rubric.dart' show FigureDidNotFit;
 import 'package:compendium_app/src/data/dance_reimport.dart';
 import 'package:compendium_app/src/data/dance_share_fields_scope.dart';
 import 'package:compendium_app/src/diagnostics/crash_reporter.dart';
@@ -97,6 +101,8 @@ Future<ValueNotifier<bool>> _pumpDetail(
   Set<DanceShareField>? shareFields,
   UserFiguresController? userFigures,
   bool pushed = false,
+  bool? checkChoreography,
+  bool? capitalizeFigures,
 }) async {
   if (canonicalFigureText != null) {
     await repos.settings.set(kCanonicalFigureTextKey, canonicalFigureText);
@@ -128,20 +134,40 @@ Future<ValueNotifier<bool>> _pumpDetail(
           notifier: ValueNotifier(shareFields),
           child: child,
         );
+  final checkChoreographyNotifier = ValueNotifier<bool>(
+    checkChoreography ?? false,
+  );
+  addTearDown(checkChoreographyNotifier.dispose);
+  final capitalizeNotifier = ValueNotifier<bool>(capitalizeFigures ?? false);
+  addTearDown(capitalizeNotifier.dispose);
+  Widget withCheckChoreography(Widget child) {
+    final checked = checkChoreography == null
+        ? child
+        : CheckChoreographyScope(
+            notifier: checkChoreographyNotifier,
+            child: child,
+          );
+    return capitalizeFigures == null
+        ? checked
+        : CapitalizeFiguresScope(notifier: capitalizeNotifier, child: checked);
+  }
+
   await tester.pumpWidget(
     MaterialApp(
       localizationsDelegates: testLocalizationsDelegates,
       supportedLocales: testSupportedLocales,
       builder: (context, child) => RepositoriesScope(
         repositories: repos,
-        child: withUserFigures(
-          withLibrary(
-            withShareFields(
-              ActiveDialectScope(
-                notifier: notifier,
-                child: RequirePerformedForHistoryScope(
-                  notifier: requirePerformedNotifier,
-                  child: child!,
+        child: withCheckChoreography(
+          withUserFigures(
+            withLibrary(
+              withShareFields(
+                ActiveDialectScope(
+                  notifier: notifier,
+                  child: RequirePerformedForHistoryScope(
+                    notifier: requirePerformedNotifier,
+                    child: child!,
+                  ),
                 ),
               ),
             ),
@@ -185,6 +211,135 @@ String _systemDate(DateTime d) =>
     DateFormat.yMd(PlatformDispatcher.instance.locale.toString()).format(d);
 
 void main() {
+  group('the experimental choreography check (#1031)', () {
+    late ChoreographyCheckRunner realRunner;
+    final checked = <String>[];
+    setUp(() {
+      realRunner = choreographyCheckRunner;
+      checked.clear();
+      // Inline, under fake time; recording which dances were checked.
+      choreographyCheckRunner = (dance) {
+        checked.add(dance.id);
+        return checkChoreographyInline(dance);
+      };
+    });
+    tearDown(() => choreographyCheckRunner = realRunner);
+
+    final l10n = AppLocalizationsEn();
+    final chip = find.byKey(const ValueKey('choreography-check-chip'));
+
+    Dance contra({DanceForm form = DanceForm.contra}) =>
+        _dance(id: 'd1', title: 'Chain Reel').copyWith(
+          form: form,
+          figures: [
+            Figure(move: 'chain', params: const {'who': 'role2s', 'beats': 16}),
+            Figure(
+              move: 'swing',
+              params: const {'who': 'partners', 'beats': 16},
+            ),
+          ],
+        );
+
+    testWidgets('is absent while the switch is off, and checks nothing', (
+      tester,
+    ) async {
+      final repos = openTestRepositories();
+      await repos.dances.create(contra());
+      await _pumpDetail(tester, repos, 'd1', checkChoreography: false);
+      expect(chip, findsNothing);
+      expect(find.text(l10n.danceCheckRunning), findsNothing);
+      expect(checked, isEmpty);
+    });
+
+    testWidgets('is absent with no scope above it (the default)', (
+      tester,
+    ) async {
+      final repos = openTestRepositories();
+      await repos.dances.create(contra());
+      await _pumpDetail(tester, repos, 'd1');
+      expect(chip, findsNothing);
+      expect(checked, isEmpty);
+    });
+
+    testWidgets('checks a contra dance and names its figures by part', (
+      tester,
+    ) async {
+      final repos = openTestRepositories();
+      await repos.dances.create(contra());
+      await _pumpDetail(tester, repos, 'd1', checkChoreography: true);
+      expect(checked, ['d1']);
+      expect(chip, findsOneWidget);
+
+      await tester.tap(chip);
+      await tester.pumpAndSettle();
+      final sheet = find.byKey(const ValueKey('choreography-check-sheet'));
+      expect(sheet, findsOneWidget);
+      expect(
+        find.descendant(
+          of: sheet,
+          matching: find.text(l10n.danceCheckExperimentalNote),
+        ),
+        findsOneWidget,
+      );
+      // The real check's own answer, whatever it is, is shown.
+    });
+
+    for (final capitalize in [false, true]) {
+      testWidgets('names the figure the check points to by its part, as the '
+          'table words it (capitals ${capitalize ? 'on' : 'off'})', (
+        tester,
+      ) async {
+        choreographyCheckRunner = (dance) async {
+          checked.add(dance.id);
+          return const FigureDidNotFit(1);
+        };
+        final repos = openTestRepositories();
+        await repos.dances.create(contra());
+        await _pumpDetail(
+          tester,
+          repos,
+          'd1',
+          checkChoreography: true,
+          capitalizeFigures: capitalize,
+        );
+        await tester.tap(chip);
+        await tester.pumpAndSettle();
+        final sheet = find.byKey(const ValueKey('choreography-check-sheet'));
+        final named = tester
+            .widgetList<Text>(
+              find.descendant(of: sheet, matching: find.byType(Text)),
+            )
+            .map((text) => text.data!)
+            .where((text) => text.startsWith('A2: '))
+            .toList();
+        expect(named, hasLength(1));
+        expect(named.single.toLowerCase(), contains('swing'));
+        expect(
+          named.single.substring(4).startsWith(RegExp('[A-Z]')),
+          capitalize,
+        );
+        // As the figure table words it.
+        expect(
+          find.descendant(
+            of: find.byType(FigureTable),
+            matching: find.text(named.single.substring(4)),
+          ),
+          findsOneWidget,
+        );
+      });
+    }
+
+    for (final form in [DanceForm.ecd, DanceForm.square]) {
+      testWidgets('is absent on a ${form.name} dance', (tester) async {
+        final repos = openTestRepositories();
+        await repos.dances.create(contra(form: form));
+        await _pumpDetail(tester, repos, 'd1', checkChoreography: true);
+        expect(chip, findsNothing);
+        expect(checked, isEmpty);
+      });
+    }
+  });
+
   // Pin the platform seam so these tests do not depend on the host OS.
   final realBundleShareUnsupported = isBundleShareUnsupported;
   setUp(() => isBundleShareUnsupported = () => false);

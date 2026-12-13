@@ -320,7 +320,7 @@ jobs:
         run: python3 tools/ci/test_check_android_unit_tests.py
       - name: Test the Android release versionCode encoder
         run: python3 tools/release/test_android_version_code.py
-      - name: Test the Flutter-free core guard
+      - name: Test the Flutter-free core and rubric guard
         run: python3 tools/ci/test_check_core_flutter_free.py
       - name: Test the core coverage-floor guard
         run: python3 tools/ci/test_check_core_coverage.py

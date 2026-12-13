@@ -840,6 +840,13 @@ Anything here can change before it becomes a regular setting.
   under your [Calling history](#calling-history) settings. See
   [See your repertoire at a glance](./collection.md#see-your-repertoire-at-a-glance).
 
+### Choreography check
+
+- **Check choreography** (off) — shows, on a contra dance's details, whether
+  its figures can be danced in order from where the dancers stand and whether
+  the set progresses. It stores nothing: the check runs each time you open the
+  dance. See [Check a dance's choreography](./collection.md#check-a-dances-choreography).
+
 ### Suggestions
 
 - **Suggest the next dance** (off) — adds **Suggested** to the **Sort** menu of
