@@ -2979,6 +2979,8 @@ class DanceEditorController extends ChangeNotifier {
       draft.containerChildren ?? const <FigureDraft>[],
     );
     if (children.length < 2) return;
+    // Where the group ended goes with the step that ends it (#2875).
+    draft.moveDestinationOntoChild(children, figureTaxonomy);
     // A step that leaves a span takes its default count (ADR-006 §5.5).
     draft.timeUntimedSteps();
     figureDrafts
@@ -3002,6 +3004,8 @@ class DanceEditorController extends ChangeNotifier {
   ) {
     final index = figureDrafts.indexOf(groupDraft);
     if (index == -1) return;
+    // Where the group ended goes with the side left (#2875).
+    groupDraft.moveDestinationOntoChild([remainingSide], figureTaxonomy);
     // A step that leaves a span takes its default count (ADR-006 §5.5).
     remainingSide.timeIfUntimed();
     figureDrafts[index] = remainingSide;

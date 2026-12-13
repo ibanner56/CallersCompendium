@@ -5510,5 +5510,131 @@ void main() {
       expect(controller.figureDrafts[1].untimed, isFalse);
       expect(figuresOf(controller.buildDance())[1].beats, 4);
     });
+    group("ungrouping keeps where an English group ended (#2875)", () {
+      final cast = Figure(
+        move: 'ecd_cast',
+        params: const {
+          'who': ['ones'],
+          'direction': 'down',
+          'beats': 4,
+        },
+      );
+      final lead = Figure(
+        move: 'ecd_lead',
+        params: const {
+          'who': ['twos'],
+          'where': 'up',
+          'beats': 4,
+        },
+      );
+      Figure meanwhile(List<Figure> sides, Map<String, Object?> extra) =>
+          Figure.meanwhile(figures: sides, beats: 4, extraParams: extra);
+
+      test('a meanwhile gives its destination to its last step', () async {
+        final controller = await openEcd(openTestRepositories(), [
+          meanwhile(
+            [cast, lead],
+            const {
+              'destination': 'custom',
+              ecdDestinationTextParam: 'the middle',
+            },
+          ),
+        ]);
+        addTearDown(controller.dispose);
+
+        controller.ungroupContainer(controller.figureDrafts.single);
+        final [first, last] = figuresOf(controller.buildDance());
+        expect(first.params.containsKey('destination'), isFalse);
+        expect(last.params['destination'], 'custom');
+        expect(last.params[ecdDestinationTextParam], 'the middle');
+
+        controller.undo();
+        final group = figuresOf(controller.buildDance()).single;
+        expect(containerDestinationOf(group), 'custom');
+        expect(
+          group.subFigures.last.params.containsKey('destination'),
+          isFalse,
+        );
+      });
+
+      test("a modifier gives it to its core", () async {
+        final controller = await openEcd(openTestRepositories(), [
+          Figure.modifier(
+            figures: [
+              cast,
+              Figure(move: 'ecd_bend_line', params: const {}),
+            ],
+            beats: 4,
+            extraParams: const {'destination': 'lineOfFour'},
+          ),
+        ]);
+        addTearDown(controller.dispose);
+
+        controller.ungroupContainer(controller.figureDrafts.single);
+        final [core, bend] = figuresOf(controller.buildDance());
+        expect(core.params['destination'], 'lineOfFour');
+        expect(bend.params.containsKey('destination'), isFalse);
+      });
+
+      test(
+        'a step with its own destination, or none to take, keeps its own',
+        () async {
+          final controller = await openEcd(openTestRepositories(), [
+            meanwhile(
+              [
+                cast,
+                Figure(
+                  move: 'ecd_lead',
+                  params: const {
+                    'who': ['twos'],
+                    'where': 'up',
+                    'destination': 'place',
+                    'beats': 4,
+                  },
+                ),
+              ],
+              const {'destination': 'allImproper'},
+            ),
+            meanwhile(
+              [
+                cast,
+                Figure(
+                  move: 'ecd_set',
+                  params: const {
+                    'who': ['twos'],
+                    'beats': 4,
+                  },
+                ),
+              ],
+              const {'destination': 'allImproper'},
+            ),
+          ]);
+          addTearDown(controller.dispose);
+
+          controller.ungroupContainer(controller.figureDrafts.last);
+          controller.ungroupContainer(controller.figureDrafts.first);
+          final figures = figuresOf(controller.buildDance());
+          expect(figures[1].params['destination'], 'place');
+          expect(figures[3].params.containsKey('destination'), isFalse);
+        },
+      );
+
+      test('a collapsed meanwhile gives it to the side left', () async {
+        final controller = await openEcd(openTestRepositories(), [
+          meanwhile([cast, lead], const {'destination': 'allImproper'}),
+        ]);
+        addTearDown(controller.dispose);
+
+        final group = controller.figureDrafts.single;
+        controller.collapseMeanwhileGroup(
+          group,
+          group.containerChildren!.first,
+        );
+        expect(
+          figuresOf(controller.buildDance()).single.params['destination'],
+          'allImproper',
+        );
+      });
+    });
   });
 }
