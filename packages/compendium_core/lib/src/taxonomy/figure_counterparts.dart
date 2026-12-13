@@ -563,8 +563,8 @@ final class FigureCounterparts {
 /// its bars already, and a stored count cannot say whether it was typed or
 /// seeded. One stored while the dance was contra (the contra editor seeds
 /// every picked figure's usual count, and a change of Type keeps counts in
-/// beats) is carried in contra's beats too: ADR-010 §9 step 5 records this
-/// as open. Where [beatsPerBar] is null the count is kept as it danced, as
+/// beats) is carried in contra's beats too, until a change of Type converts
+/// it (decided, not yet built: ADR-010 §9 step 5). Where [beatsPerBar] is null the count is kept as it danced, as
 /// before.
 Figure? twinOf(
   Figure figure,
