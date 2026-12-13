@@ -92,8 +92,10 @@ new dance or slot, rotate the device, or resize the window. So the text is as
 large as it can be while still fitting. It never shrinks the figure lines, their
 notes or the dance's status line below the size of ordinary text in the rest of
 the app, which follows your device's text-size setting: a dance too long to fit
-at that size scrolls instead of getting smaller. The beat count beside each
-figure has a fixed largest size, so it doesn't crowd the figure: at a large
+at that size scrolls instead of getting smaller. The count before each figure
+(written as you choose in
+[Settings ▸ Collection ▸ Figure counts](./settings.md#figure-counts)) has a
+fixed largest size, so it doesn't crowd the figure: at a large
 device text size it can be smaller than your usual text. It starts however you set **Auto-size Perform cards** in
 [Settings ▸ Program ▸ Perform mode](./settings.md#perform-mode), and the in-view
 toggle flips it until you leave Perform.

@@ -83,6 +83,7 @@ import 'src/data/soft_delete_retention.dart';
 import 'src/data/sort_ignore_articles_scope.dart';
 import 'src/data/verbose_figure_rendering_scope.dart';
 import 'src/data/capitalize_figures_scope.dart';
+import 'src/data/figure_count_format.dart';
 import 'src/data/show_custom_figures_scope.dart';
 import 'src/data/calling_card_settings_scope.dart';
 import 'src/data/show_glossary_scope.dart';
@@ -716,6 +717,15 @@ class _CompendiumAppState extends State<CompendiumApp>
     defaultValue: false,
     decode: (Object? v) => v is bool ? v : false,
     encode: (v) => v,
+  );
+  final _figureCountFormatContraNotifier = figureCountFormatNotifier(
+    DanceForm.contra,
+  );
+  final _figureCountFormatSquareNotifier = figureCountFormatNotifier(
+    DanceForm.square,
+  );
+  final _figureCountFormatEcdNotifier = figureCountFormatNotifier(
+    DanceForm.ecd,
   );
   final _showGlossaryNotifier = PreferenceNotifier<bool>(
     key: kShowGlossaryKey,
@@ -1462,6 +1472,9 @@ class _CompendiumAppState extends State<CompendiumApp>
     _canonicalDiscouragedTermsNotifier,
     _decimalTurnsNotifier,
     _capitalizeFiguresNotifier,
+    _figureCountFormatContraNotifier,
+    _figureCountFormatSquareNotifier,
+    _figureCountFormatEcdNotifier,
     _showGlossaryNotifier,
     _showCustomFiguresNotifier,
     _showRepertoireNotifier,
@@ -2584,6 +2597,9 @@ class _CompendiumAppState extends State<CompendiumApp>
     _canonicalDiscouragedTermsNotifier.dispose();
     _decimalTurnsNotifier.dispose();
     _capitalizeFiguresNotifier.dispose();
+    _figureCountFormatContraNotifier.dispose();
+    _figureCountFormatSquareNotifier.dispose();
+    _figureCountFormatEcdNotifier.dispose();
     _showGlossaryNotifier.dispose();
     _showCustomFiguresNotifier.dispose();
     _showRepertoireNotifier.dispose();
@@ -3288,6 +3304,12 @@ class _CompendiumAppState extends State<CompendiumApp>
     (child) => DecimalTurnsScope(notifier: _decimalTurnsNotifier, child: child),
     (child) => CapitalizeFiguresScope(
       notifier: _capitalizeFiguresNotifier,
+      child: child,
+    ),
+    (child) => FigureCountFormatScope(
+      contra: _figureCountFormatContraNotifier,
+      square: _figureCountFormatSquareNotifier,
+      ecd: _figureCountFormatEcdNotifier,
       child: child,
     ),
     (child) => ShowGlossaryScope(notifier: _showGlossaryNotifier, child: child),

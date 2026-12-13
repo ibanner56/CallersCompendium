@@ -553,8 +553,10 @@ The detail view brings together:
   filled in (such as *Meter: 6/8 · Key: G minor*), plus a status banner if the
   dance is flagged (for example, deprecated or broken), a line saying where an imported dance came from, and
   its **Hook**, the one line on why you would call it.
-- **The figures**, laid out by section (A1, A2, B1, B2), each with a beats column
-  and a marker showing where the [progression](./glossary.md#progression) happens.
+- **The figures**, laid out by section (A1, A2, B1, B2), each with its count
+  just before its words and a marker showing where the
+  [progression](./glossary.md#progression) happens. You choose how the count is
+  written in [Settings ▸ Collection ▸ Figure counts](./settings.md#figure-counts).
 - **Tags** — select one to add it to the Collection's **Tags** filter; see
   [Filter by tags](#filter-by-tags).
 - **Barnes books** — for an English dance, where the tune is printed in the
