@@ -793,6 +793,14 @@ class FigureRenderer {
                 decimals,
                 forCanonical: false,
               ),
+              endFacingWords: _ecdEndFacingWords(
+                def,
+                params,
+                dialect,
+                verbose,
+                decimals,
+                forCanonical: false,
+              ),
             );
             if (words != null) wordingSlots[name] = words;
           }
@@ -829,6 +837,14 @@ class FigureRenderer {
                 params,
                 forCanonical: false,
                 placeOfWords: _ecdPlaceOfWords(
+                  def,
+                  params,
+                  dialect,
+                  verbose,
+                  decimals,
+                  forCanonical: false,
+                ),
+                endFacingWords: _ecdEndFacingWords(
                   def,
                   params,
                   dialect,
@@ -1103,6 +1119,14 @@ class FigureRenderer {
             decimals,
             forCanonical: forCanonical,
           ),
+          endFacingWords: _ecdEndFacingWords(
+            def,
+            params,
+            dialect,
+            verbose,
+            decimals,
+            forCanonical: forCanonical,
+          ),
         );
         if (words != null) slots[name] = words;
       }
@@ -1145,6 +1169,28 @@ class FigureRenderer {
           ecdDestinationOfParam,
           params[ecdDestinationOfParam],
           def.params[ecdDestinationOfParam],
+          dialect,
+          verbose,
+          decimals,
+          forCanonical,
+        )
+      : '';
+
+  /// The words of the selector a [ecdEndFacingDancer] facing faces ("first
+  /// corners"), in [dialect]'s terms, for [ecdSlotWords]; empty for any
+  /// other facing (ECD v2, #2861).
+  String _ecdEndFacingWords(
+    MoveDef def,
+    Map<String, Object?> params,
+    Dialect dialect,
+    bool verbose,
+    bool decimals, {
+    required bool forCanonical,
+  }) => params['endFacing'] == ecdEndFacingDancer
+      ? _renderValue(
+          ecdEndFacingWhomParam,
+          params[ecdEndFacingWhomParam],
+          def.params[ecdEndFacingWhomParam],
           dialect,
           verbose,
           decimals,
