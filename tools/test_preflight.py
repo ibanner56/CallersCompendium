@@ -153,7 +153,7 @@ def test_rubric_tests_are_wired_end_to_end() -> None:
     assert rubric.commands == (
         preflight.fvm_py("../../tools/ci/check_core_flutter_free.py"),
         preflight.fvm("dart", "analyze"),
-        preflight.fvm("dart", "test", "-j", str(preflight.TEST_JOBS)),
+        preflight.naming_failures("../../", "dart", "test", "-j", str(preflight.TEST_JOBS)),
     )
 
     classifier = _classify_changes()
@@ -186,7 +186,10 @@ def test_rubric_tests_are_wired_end_to_end() -> None:
     assert "if: inputs.run_rubric_tests" in rubric_job
     assert "working-directory: packages/compendium_rubric" in rubric_job
     assert "run: dart analyze" in rubric_job
-    assert re.search(r"run: bash \.\./\.\./tools/ci/retry_transient\.sh dart test -j \d+", rubric_job)
+    assert re.search(
+        r"run: bash \.\./\.\./tools/ci/retry_transient\.sh python3 \.\./\.\./tools/ci/failing_tests\.py -- dart test -j \d+",
+        rubric_job,
+    )
 
 
 def _classify_changes():
@@ -288,6 +291,84 @@ def test_an_unwritable_log_does_not_hide_the_failure() -> None:
     assert status == "FAIL", status
     assert "line 0" in detail and "line 99" in detail, detail
     assert "could not be written" in detail, detail
+
+
+def test_a_failed_test_steps_list_of_failing_tests_is_kept_whole() -> None:
+    """The list `failing_tests.py` ends a failed test run with is what a
+    reader wants from it, and 40 names do not fit in the last 12 lines: the
+    excerpt keeps the whole list, cuts what precedes it to the head, and
+    still says where the full log is."""
+    import failing_tests
+
+    # Restated in preflight, which cannot import the module (SCOPING_TOOLS).
+    assert preflight.FAILING_TESTS_START == failing_tests.SUMMARY_START_PREFIX
+    assert preflight.FAILING_TESTS_END == failing_tests.SUMMARY_END
+
+    names = [f"case {i}" for i in range(40)]
+    block = [
+        failing_tests.SUMMARY_START.format(count=len(names)),
+        "test/many_test.dart",
+        *(f"  {name}" for name in names),
+        failing_tests.SUMMARY_END,
+    ]
+    output = "\n".join(
+        ["ROOT CAUSE first", *(f"noise {i}" for i in range(200)), *block, "closing line"]
+    )
+    step = preflight.Step("tests", "fails with a list", ())
+    shown = preflight._failure_excerpt(step, output)
+    log = Path(re.search(r"full output: (.+)$", shown, re.MULTILINE).group(1))
+    try:
+        assert all(f"  {name}" in shown for name in names), shown
+        assert "ROOT CAUSE first" in shown and "closing line" in shown, shown
+        assert "noise 100" not in shown and "noise 199" not in shown, shown
+        assert shown.index("full output:") < shown.index(block[0]), shown
+        assert "noise 100" in log.read_text(encoding="utf-8")
+    finally:
+        log.unlink(missing_ok=True)
+
+    # Control: the same output without a list is the head and the tail, so the
+    # list is what kept the names.
+    plain = preflight._failure_excerpt(step, "\n".join(output.splitlines()[:-43]))
+    log = Path(re.search(r"full output: (.+)$", plain, re.MULTILINE).group(1))
+    log.unlink(missing_ok=True)
+    assert "noise 199" in plain and "case 5" not in plain, plain
+
+    # A list near the start leaves no gap before it: nothing is dropped twice.
+    short = "\n".join(["first", *block, *(f"after {i}" for i in range(30))])
+    shown = preflight._failure_excerpt(step, short)
+    log = Path(re.search(r"full output: (.+)$", shown, re.MULTILINE).group(1))
+    log.unlink(missing_ok=True)
+    assert shown.splitlines()[0] == "first" and "  case 39" in shown, shown
+    assert "after 29" in shown and "after 0" not in shown, shown
+
+
+def test_every_test_run_names_its_failing_tests() -> None:
+    """Each step that runs `dart test` or `flutter test` runs it through
+    `failing_tests.py`, by a path that reaches the script from where the step
+    runs it: a wrong `../` fails the step, not the guard."""
+    script = (ROOT / "tools" / "ci" / "failing_tests.py").resolve()
+    wrapped = 0
+    for step in preflight.STEPS:
+        runs = [(step.cwd, command) for command in step.commands]
+        if step.suite:
+            runs.append((ROOT / step.suite.run_from, step.suite.runner))
+        for cwd, command in runs:
+            words = list(command)
+            runs_tests = any(
+                words[i : i + 2] in (["dart", "test"], ["flutter", "test"])
+                for i in range(len(words) - 1)
+            )
+            if not runs_tests:
+                continue
+            reporter = [w for w in words if PurePath(w).name == "failing_tests.py"]
+            assert reporter, f"{step.name}: a test run that does not name its failures: {words}"
+            assert (Path(cwd) / reporter[0]).resolve() == script, (step.name, cwd, reporter)
+            assert words[words.index(reporter[0]) + 1] == "--", words
+            wrapped += 1
+    # core-tests and app-tests run the whole suite through their own wrappers
+    # (which name failures themselves), so these are the suites run in part and
+    # the steps that call the test runner directly.
+    assert wrapped >= 6, wrapped
 
 
 def test_default_test_jobs_are_one_per_cpu_capped_at_four() -> None:
@@ -4116,6 +4197,10 @@ def ci_probes(step) -> set[str]:
     for command in step.commands:
         # py() writes the script path with the host's separator.
         words = [PurePath(word).as_posix() for word in command]
+        # A test command run through failing_tests.py is placed by the command
+        # it wraps, as it was before the wrapper: the wrapper is in every job.
+        if "--" in words and words[words.index("--") - 1].endswith("failing_tests.py"):
+            words = words[words.index("--") + 1 :]
         scripts = [word for word in words if word.endswith((".py", ".dart"))]
         if scripts:
             probes.add(scripts[0])
@@ -4582,6 +4667,58 @@ def test_core_coverage_driver_never_reruns_a_real_failure() -> None:
         code, runs, out = _drive_core_coverage([step, {}], grace=3, deadline=60)
         assert code != 0, step
         assert len(runs) == 1, (step, runs)
+
+
+def test_core_coverage_driver_names_the_tests_that_decided_it() -> None:
+    """A failed core run ends with the list of its failing tests, and a run
+    retried for a dropped connection does not: no test failed in it."""
+    if os.name != "posix":
+        return
+    failing = ("test/c_test.dart: adds", "Expected: 2 Actual: 3")
+    code, _runs, out = _drive_core_coverage([{"fail": [failing]}, {}], grace=3, deadline=60)
+    assert code != 0, out
+    assert "---- failing tests (1) ----" in out and "test/c_test.dart: adds" in out, out
+    assert out.rstrip().endswith("---- end of failing tests ----"), out
+
+    code, runs, out = _drive_core_coverage([{"fail": [_DROP]}, {}], grace=3, deadline=60)
+    assert code == 0 and len(runs) == 2, (code, runs, out)
+    assert "---- failing tests" not in out, out
+
+
+def test_app_wrapper_names_the_tests_that_failed() -> None:
+    """`flutter test` is asked for a JSON report, and a failed run ends with
+    its failing tests named; a passing one prints nothing more."""
+    sys.path.insert(0, str(ROOT / "tools" / "ci"))
+    import run_app_tests_with_coverage as wrapper
+
+    def run_with(events: list[dict], returncode: int) -> tuple[int, list[str], str]:
+        seen: list[list[str]] = []
+
+        def runner(command, **_kwargs):
+            seen.append(command)
+            report = next(a for a in command if a.startswith("--file-reporter=json:"))
+            Path(report.split(":", 1)[1]).write_text(
+                "\n".join(json.dumps(e) for e in events), encoding="utf-8"
+            )
+            return subprocess.CompletedProcess(command, returncode)
+
+        out = io.StringIO()
+        with tempfile.TemporaryDirectory() as tmp, contextlib.redirect_stdout(out):
+            code = wrapper.run(Path(tmp), jobs=2, runner=runner)
+        return code, seen[0], out.getvalue()
+
+    events = [
+        {"type": "suite", "suite": {"id": 0, "path": "/x/test/a_test.dart"}},
+        {"type": "testStart", "test": {"id": 1, "name": "g fails", "suiteID": 0, "groupIDs": [9]}},
+        {"type": "error", "testID": 1, "error": "Expected: <3>\n  Actual: <2>"},
+        {"type": "testDone", "testID": 1, "result": "failure"},
+        {"type": "done", "success": False},
+    ]
+    code, command, out = run_with(events, 1)
+    assert code == 1 and "--coverage" in command and "--concurrency=2" in command, command
+    assert "---- failing tests (1) ----" in out and "g fails" in out, out
+    code, _command, out = run_with([{"type": "done", "success": True}], 0)
+    assert code == 0 and out == "", (code, out)
 
 
 def test_core_coverage_driver_stops_a_run_that_never_finishes() -> None:

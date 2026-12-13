@@ -53,9 +53,16 @@ BUILD_TOOL_PATHS = {
     b"tools/ci/unzip_via_7z.sh",
 }
 
+# The reporter every test step runs its `dart test` or `flutter test` through
+# (it names the tests that failed). A broken copy fails every suite, so an edit
+# to it reaches each of them, through the sets below, but not the platform
+# builds, which do not run it.
+TEST_REPORTER_PATH = b"tools/ci/failing_tests.py"
+
 # The core suite's own coverage/guard drivers: a change here can break core
 # validation without touching anything under packages/compendium_core/.
 CORE_TEST_DRIVER_PATHS = {
+    TEST_REPORTER_PATH,
     b"tools/ci/run_core_tests_with_coverage.py",
     b"tools/ci/check_core_coverage.py",
     b"tools/ci/check_core_flutter_free.py",
@@ -64,7 +71,13 @@ CORE_TEST_DRIVER_PATHS = {
 # The Flutter-free guard covers compendium_rubric too (ADR-008 §1.5), and the
 # rubric job runs it, so an edit to it has to reach that job as well as core's.
 RUBRIC_TEST_DRIVER_PATHS = {
+    TEST_REPORTER_PATH,
     b"tools/ci/check_core_flutter_free.py",
+}
+
+# The server suite has no driver script of its own: only the reporter.
+SERVER_TEST_DRIVER_PATHS = {
+    TEST_REPORTER_PATH,
 }
 
 # What the app is built from in compendium_rubric: its library and its
@@ -80,6 +93,7 @@ RUBRIC_APP_SOURCE_PATHS = {b"packages/compendium_rubric/pubspec.yaml"}
 # `Test app` job, which only runs when the app suite does, so editing them has to run
 # it. They reach the suite, not the platform builds.
 APP_TEST_DRIVER_PATHS = {
+    TEST_REPORTER_PATH,
     b"tools/ci/run_app_tests_with_coverage.py",
     b"tools/ci/check_app_coverage.py",
 }
@@ -242,6 +256,7 @@ def classify(paths):
         # recent main commits touched core without server/ or a shared path.
         or path.startswith(b"packages/compendium_core/")
         or path in SHARED_RUNTIME_PATHS
+        or path in SERVER_TEST_DRIVER_PATHS
         for path in paths
     )
     # builds_changed used to be a bare alias for app_tests_changed, so a diff

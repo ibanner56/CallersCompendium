@@ -243,6 +243,15 @@ def test_non_markdown_paths_route_to_their_suites() -> None:
             app_tests_changed=True,
         )
     expect(
+        "the failing-test reporter reaches every suite that runs it, not the builds",
+        (b"tools/ci/failing_tests.py",),
+        validation_changed=True,
+        core_tests_changed=True,
+        rubric_tests_changed=True,
+        app_tests_changed=True,
+        server_tests_changed=True,
+    )
+    expect(
         "unrelated non-markdown path (e.g. a tool script) still runs validation only",
         (b"tools/brand/generate_icons.py",),
         validation_changed=True,
@@ -370,10 +379,11 @@ def _steps(block: str) -> list[dict[str, str]]:
 
 def _runs_unconditionally(block: str, reader: str) -> bool:
     """Whether some step of `block` runs `flutter test ... <reader>` in app/
-    (optionally through retry_transient.sh), with no `if:` and no
-    `continue-on-error:` anywhere on that step."""
+    (optionally through retry_transient.sh and failing_tests.py), with no
+    `if:` and no `continue-on-error:` anywhere on that step."""
     run = re.compile(
         r"^(?:bash\s+\S*tools/ci/retry_transient\.sh\s+)?"
+        r"(?:python3\s+\S*tools/ci/failing_tests\.py\s+(?:--\s+)?)?"
         r"flutter test(?:\s+-\S+)*\s+" + re.escape(reader) + r"$"
     )
     return any(
@@ -394,7 +404,8 @@ def test_the_step_guard_reads_the_whole_step() -> None:
         "      - run: flutter pub get\n"
         "      - name: Guard\n"
         "        working-directory: app\n"
-        "        run: bash ../tools/ci/retry_transient.sh flutter test"
+        "        run: bash ../tools/ci/retry_transient.sh python3"
+        " ../tools/ci/failing_tests.py -- flutter test"
         " --concurrency=4 test/licenses_notice_test.dart\n"
     )
     after = "      - run: echo next\n"

@@ -458,6 +458,14 @@ def fvm_py(*args: str) -> tuple[str, ...]:
     return fvm("exec", *py(*args))
 
 
+def naming_failures(up: str, *test_command: str) -> tuple[str, ...]:
+    """`test_command` (a `dart test` or `flutter test`) run so that a failed run
+    ends by naming the tests that failed, as CI's test steps do
+    (tools/ci/failing_tests.py). `up` is the way from the directory it runs in
+    to the repository root: "" for the root itself."""
+    return fvm_py(f"{up}tools/ci/failing_tests.py", "--", *test_command)
+
+
 STEPS: tuple[Step, ...] = (
     Step(
         "preflight",
@@ -553,6 +561,11 @@ STEPS: tuple[Step, ...] = (
         "build-fetch-retry",
         "CI re-runs a Dart or Flutter command on a known fetch failure only, never on a real one, and every such command goes through the wrapper",
         (py("tools/ci/test_retry_transient.py"),),
+    ),
+    Step(
+        "failing-tests",
+        "a failed test run ends by naming the tests that failed, in CI's job summary and in preflight's excerpt",
+        (py("tools/ci/test_failing_tests.py"),),
     ),
     Step(
         "apple-native-tests",
@@ -912,7 +925,11 @@ STEPS: tuple[Step, ...] = (
     Step(
         "licence-notices",
         "THIRD_PARTY_NOTICES.md carries every notice in full, as CI's validate job checks",
-        (fvm("flutter", "test", f"--concurrency={TEST_JOBS}", "test/licenses_notice_test.dart"),),
+        (
+            naming_failures(
+                "../", "flutter", "test", f"--concurrency={TEST_JOBS}", "test/licenses_notice_test.dart"
+            ),
+        ),
         cwd=ROOT / "app",
         fast=False,
         scope=VALIDATE,
@@ -929,7 +946,7 @@ STEPS: tuple[Step, ...] = (
         env=(("TZ", TEST_TZ),),
         suite=Suite(
             "packages/compendium_core",
-            fvm("dart", "test", "-j", str(TEST_JOBS)),
+            naming_failures("../../", "dart", "test", "-j", str(TEST_JOBS)),
             run_from="packages/compendium_core",
         ),
     ),
@@ -951,7 +968,7 @@ STEPS: tuple[Step, ...] = (
             # the same directory.
             fvm_py("../../tools/ci/check_core_flutter_free.py"),
             fvm("dart", "analyze"),
-            fvm("dart", "test", "-j", str(TEST_JOBS)),
+            naming_failures("../../", "dart", "test", "-j", str(TEST_JOBS)),
         ),
         cwd=ROOT / "packages" / "compendium_rubric",
         fast=False,
@@ -979,7 +996,7 @@ STEPS: tuple[Step, ...] = (
         env=(("TZ", TEST_TZ),),
         suite=Suite(
             "app",
-            fvm("flutter", "test", f"--concurrency={TEST_JOBS}"),
+            naming_failures("../", "flutter", "test", f"--concurrency={TEST_JOBS}"),
             run_from="app",
         ),
     ),
@@ -997,7 +1014,7 @@ STEPS: tuple[Step, ...] = (
         "Athenaeum server analyzer and endpoint suite",
         (
             fvm("dart", "analyze", "."),
-            fvm("dart", "test", "test"),
+            naming_failures("../", "dart", "test", "test"),
         ),
         # From the package, as `_checks.yml`'s server job runs it. From the
         # repository root, `dart test server/test` hands the test VM no native
@@ -1013,7 +1030,7 @@ STEPS: tuple[Step, ...] = (
         env=(("TZ", TEST_TZ),),
         suite=Suite(
             "server",
-            fvm("dart", "test"),
+            naming_failures("../", "dart", "test"),
             run_from="server",
             first=(fvm("dart", "analyze", "."),),
         ),
@@ -1368,11 +1385,27 @@ def _failure_excerpt(step: Step, output: str) -> str:
     in the system temp directory), and a marker line between the two excerpts
     gives its path. If the log cannot be written, the marker says so and the
     excerpts are still returned: the step's own failure must not be lost.
+
+    A test step ends by naming the tests that failed (`failing_tests.py`). That
+    list is what a reader wants from the output, and a long one does not fit in
+    the last lines, so it is kept whole, in place of the tail: the lines
+    before it are cut to the head, and what follows it (the step's own closing
+    lines) to the tail.
     """
     lines = [line for line in output.splitlines() if line.strip()]
     if len(lines) <= FAIL_HEAD_LINES + FAIL_TAIL_LINES:
         return "\n".join(lines)
-    omitted = len(lines) - FAIL_HEAD_LINES - FAIL_TAIL_LINES
+    named = _named_failures(lines)
+    if named:
+        first, last = named
+        head = lines[: min(FAIL_HEAD_LINES, first)]
+        kept = lines[first:last]
+        tail = lines[last:][-FAIL_TAIL_LINES:]
+    else:
+        head, kept, tail = lines[:FAIL_HEAD_LINES], [], lines[-FAIL_TAIL_LINES:]
+    omitted = len(lines) - len(head) - len(kept) - len(tail)
+    if not omitted:
+        return "\n".join(lines)
     try:
         fd, path = tempfile.mkstemp(prefix=f"preflight-{step.name}-", suffix=".log")
         try:
@@ -1386,12 +1419,35 @@ def _failure_excerpt(step: Step, output: str) -> str:
         where = f"full output could not be written: {error}"
     return "\n".join(
         [
-            *lines[:FAIL_HEAD_LINES],
+            *head,
             f"... {omitted} line(s) omitted; {where}",
-            *lines[-FAIL_TAIL_LINES:],
+            *kept,
+            *tail,
         ]
     )
 
+
+def _named_failures(lines: Sequence[str]) -> tuple[int, int] | None:
+    """Where `failing_tests.py`'s list of failed tests is in `lines`: the index
+    of its first line, and of the first one after its last. None when the
+    output has no such list. The last list is the one meant: a step that ran
+    more than once ends with the run that decided it."""
+    for end in range(len(lines) - 1, -1, -1):
+        if lines[end] != FAILING_TESTS_END:
+            continue
+        for first in range(end - 1, -1, -1):
+            if lines[first].startswith(FAILING_TESTS_START):
+                return first, end + 1
+        return None
+    return None
+
+
+# The lines that open and close the list of failed tests that
+# `tools/ci/failing_tests.py` prints. Restated rather than imported: an import
+# would make that module one of SCOPING_TOOLS, and an edit to a reporter would
+# then run every suite whole. tools/test_preflight.py holds them equal.
+FAILING_TESTS_START = "---- failing tests ("
+FAILING_TESTS_END = "---- end of failing tests ----"
 
 COMMAND_SHOWN = 240
 
