@@ -62,8 +62,10 @@ void seedChainHand(String moveId, Map<String, Object?> params) {
 ///   of its own ([ecdPlaceOfShorthand]) is stored as that value; and an
 ///   emptied `destinationOf` or `destinationText` is removed, not stored.
 /// - **an ECD end facing** (v2, #2861): leaving `facingDancer` drops
-///   `endFacingWhom`, leaving `custom` drops `endFacingText`, and an emptied
-///   one is removed, not stored ([applyEcdEndFacingChange]).
+///   `endFacingWhom`, leaving `custom` drops `endFacingText`, an emptied
+///   one is removed, not stored, and so is `endFacing` set back to not
+///   stated on a movement that took it only in v2
+///   ([applyEcdEndFacingChange], [Taxonomy.neverStoresParamValue]).
 /// - **a balance's shape** (contra v41, ECD v2; #2809): a contra balance
 ///   shows `formation` only while `who` is `everyone`, and `hand` otherwise
 ///   or in a star ([hidesBalanceField]), so the change that hides one clears
@@ -552,6 +554,11 @@ bool applyEcdEndFacingChange(
     return false;
   }
   params[key] = value;
+  // A facing set back to not stated, on a movement that took `endFacing`
+  // only in v2, is not stored: an ECD v1 build refuses the key.
+  if (taxonomy.neverStoresParamValue(move, 'endFacing', params['endFacing'])) {
+    params.remove('endFacing');
+  }
   if (!keepsEcdEndFacingWhom(params)) params.remove(ecdEndFacingWhomParam);
   if (!keepsEcdEndFacingText(params)) params.remove(ecdEndFacingTextParam);
   return true;

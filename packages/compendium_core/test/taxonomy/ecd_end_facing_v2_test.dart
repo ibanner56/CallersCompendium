@@ -399,6 +399,31 @@ void main() {
       }
     });
 
+    // Mutation caught: the editor's change path keeping a facing set back
+    // to not stated, which no save path strips.
+    test('a facing cleared in the editor is not stored where v1 had none', () {
+      final cast = _change(
+        'ecd_cast',
+        {
+          'who': ['ones'],
+          'endFacing': 'up',
+        },
+        'endFacing',
+        ParamVocab.unspecified,
+      );
+      expect(cast.containsKey('endFacing'), isFalse);
+      final cross = _change(
+        'ecd_cross',
+        {
+          'who': ['partners'],
+          'endFacing': 'up',
+        },
+        'endFacing',
+        ParamVocab.unspecified,
+      );
+      expect(cross['endFacing'], ParamVocab.unspecified);
+    });
+
     test('a stale dancer or words are not stored', () {
       final params = <String, Object?>{
         'endFacing': 'up',
