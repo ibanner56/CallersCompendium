@@ -518,9 +518,9 @@ STEPS: tuple[Step, ...] = (
         (py("tools/ci/test_report_comment_weight.py"),),
     ),
     Step(
-        "core-changelog-advisory",
-        "the core-changelog advisory's own logic (the report itself is PR-only)",
-        (py("tools/ci/test_report_missing_core_changelog.py"),),
+        "package-changelog-advisory",
+        "the package-changelog advisory's own logic (the report itself is PR-only)",
+        (py("tools/ci/test_report_missing_package_changelog.py"),),
     ),
     Step(
         "figure-namesakes-advisory",
