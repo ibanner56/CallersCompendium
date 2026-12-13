@@ -497,8 +497,7 @@ navigation.
   on its own. Narrow windows and phones are unchanged.
 
 It syncs to your other devices with [Device Sync](./device-sync.md), so every
-device you use has the same choice; a window too narrow to split stays as it
-is.
+device you use has the same choice.
 
 ### Easter eggs
 

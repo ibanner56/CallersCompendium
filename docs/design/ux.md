@@ -90,7 +90,8 @@ Visual design: Material 3 adaptive (Flutter), light/dark/high-contrast themes.*
   its icon, with the label as its tooltip. With Settings ▸ Appearance ▸
   "Dance details beside the figures" on (off by default), a dance's page and
   its editor split once the dance's own pane, not the window, is 1,000 px
-  wide (#2231; `AppBreakpoints.sidePanel`).
+  wide (#2231; `AppBreakpoints.sidePanel`). It syncs, so every device has
+  the same choice; a pane under 1,000 px stays one column.
 
 ## Screens
 
