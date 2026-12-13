@@ -10,6 +10,7 @@ import '../validation/validation.dart';
 import 'figure_text_scrub.dart';
 import '../taxonomy/roll_away_relationships.dart';
 import 'structured_draft.dart';
+import 'recognizer_guard.dart';
 
 /// Upper bound on a COMBINED [Figure.note] built by [combineFigureNotes].
 ///
@@ -209,8 +210,13 @@ const FigureFrontEnd canonicalFigureFrontEnd = FigureFrontEnd();
 ///
 /// ## Contract
 /// - **Parse-never-fails.** Unrecognised text ALWAYS becomes a custom figure;
-///   the parser never throws and never drops text (`docs/design/imports.md`).
-///   Any unexpected error while recognising falls back to custom.
+///   the parser never throws on a line it cannot read and never drops text
+///   (`docs/design/imports.md`). Any unexpected `Exception` while scrubbing or
+///   recognising falls back to custom. So does an `Error` (a recognizer bug:
+///   a `StateError`, a `RangeError`, a failed cast, a stack overflow) in a
+///   release build, but while assertions are on (`dart test`, debug builds) it
+///   is rethrown, so a crashing recognizer fails a test instead of quietly
+///   turning every line it touches custom (#2998, [rethrowRecognizerError]).
 /// - **Conservative matching.** A line is only structured when it maps cleanly
 ///   onto exactly one taxonomy move AND the whole line is accounted for — any
 ///   leftover, unexplained prose forces the custom fallback. A wrong structured
@@ -270,7 +276,8 @@ Figure? parseFigureLine(
   final String scrubbed;
   try {
     scrubbed = scrubFn(rawText);
-  } catch (_) {
+  } catch (e, st) {
+    rethrowRecognizerError(e, st);
     final raw = rawText.trim();
     return raw.isEmpty ? null : fallback(raw);
   }
@@ -302,7 +309,8 @@ Figure? parseFigureLine(
         .validateFigure(candidate)
         .any((i) => i.severity == ValidationSeverity.error);
     return hasError ? fallback(scrubbed) : candidate;
-  } catch (_) {
+  } catch (e, st) {
+    rethrowRecognizerError(e, st);
     return fallback(scrubbed);
   }
 }

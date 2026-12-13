@@ -272,7 +272,7 @@ class ContraDbHtmlAdapter implements SourceAdapter {
   /// a row that reads as figures borrowed from English dances becomes those
   /// ([readContraDbBorrowedFigures]), and the rest fall back to [customFigure]
   /// (the parse-never-fails invariant —
-  /// figure content never throws). Section labels are NOT stored in the figure
+  /// figure content never throws; a recognizer bug aside, #2998). Section labels are NOT stored in the figure
   /// text; they derive from cumulative beats via the domain model.
   List<Figure> _parseFigures(dom.Element? table, List<ImportIssue> issues) {
     if (table == null) return const [];

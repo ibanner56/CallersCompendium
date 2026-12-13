@@ -16,7 +16,9 @@
 /// ## Contract (as `parseFigureLine`'s)
 /// - **Parse never fails.** A line it cannot read in full becomes a custom
 ///   figure with [CustomOrigin.importGap] carrying the scrubbed text. It never
-///   throws.
+///   throws on a line it cannot read; an `Error` from a recognizer bug falls
+///   back the same way in a release build but is rethrown while assertions are
+///   on, as in `parseFigureLine` (#2998, [rethrowRecognizerError]).
 /// - **Store what the words say** (ADR-006 §5.3, R2). A value the line does not
 ///   state is not stored, so it reads as the taxonomy's `unspecified` (`who`
 ///   included, §5.2). The one exception is the ADR's own: a forward and back
@@ -78,6 +80,7 @@ import 'ecd_bars.dart';
 import 'figure_parser.dart' show combineFigureNotes;
 import 'figure_text_scrub.dart';
 import 'structured_draft.dart';
+import 'recognizer_guard.dart';
 
 /// How many dancers a ring holds in a dance of [shape], or null when the
 /// shape does not settle it. ADR-006 §7.3 derives a circle's or star's
@@ -178,7 +181,8 @@ Figure? parseEcdFigureLine(
   final String scrubbed;
   try {
     scrubbed = (scrub ?? scrubFigureText)(rawText);
-  } catch (_) {
+  } catch (e, st) {
+    rethrowRecognizerError(e, st);
     final raw = rawText.trim();
     return raw.isEmpty ? null : fallback(raw);
   }
@@ -202,7 +206,8 @@ Figure? parseEcdFigureLine(
         ? read
         : read.copyWith(params: {...read.params, 'beats': bars.beats});
     return progression ? counted.copyWith(progression: true) : counted;
-  } catch (_) {
+  } catch (e, st) {
+    rethrowRecognizerError(e, st);
     return fallback(scrubbed);
   }
 }
@@ -296,7 +301,9 @@ final RegExp _sideWord = RegExp(r'\b(?:left|right)\b', caseSensitive: false);
 
 /// The ECD figure [scrubbed] reads as in full, or null when it does not.
 /// [scrubbed] has been through [scrubFigureText] already. See
-/// [parseEcdFigureLine] for [beats] and [ringDancers]. Never throws.
+/// [parseEcdFigureLine] for [beats] and [ringDancers]. Never throws on a line
+/// it cannot read; an `Error` from a recognizer bug is rethrown while
+/// assertions are on ([rethrowRecognizerError], #2998).
 ///
 /// A line that ends the whole group (`1s cast down as 2s lead up, ending
 /// improper`) gives the group its destination ([_withGroupDestination]).
@@ -463,7 +470,10 @@ Figure? _recognizeEcdLine(
           ringDancers: ringDancers,
           asideSides: asideSides,
         );
-      } catch (_) {
+      } catch (e, st) {
+        // The containers' own refusal ([isContainerRefusal]) is a miss, not a
+        // recognizer bug, so it is not rethrown; any other Error is (#2998).
+        if (!isContainerRefusal(e)) rethrowRecognizerError(e, st);
         return null;
       }
     }
@@ -486,7 +496,8 @@ Figure? _recognizeEcdLine(
       note = combineFigureNotes(note, aside);
     }
     return read.figure.copyWith(note: note);
-  } catch (_) {
+  } catch (e, st) {
+    rethrowRecognizerError(e, st);
     return null;
   }
 }

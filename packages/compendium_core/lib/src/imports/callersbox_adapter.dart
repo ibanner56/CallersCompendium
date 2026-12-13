@@ -51,7 +51,8 @@ import '../taxonomy/param_types.dart'
 /// `(4) Neighbor balance`). Every line runs through [parseFigureLines]
 /// (`figure_parser.dart`): recognised moves become structured taxonomy
 /// figures and anything else degrades to a [customFigure] carrying its beats
-/// and **canonicalized** text, so `parse` never fails on figure content,
+/// and **canonicalized** text, so `parse` never fails on figure content
+/// (a recognizer bug aside, #2998),
 /// unless it reads as figures borrowed from English dances
 /// ([readTcbBorrowedFigures], ADR-010 §4.4).
 /// Compound TCB blocks — a `(beats) text:` parent line followed by indented

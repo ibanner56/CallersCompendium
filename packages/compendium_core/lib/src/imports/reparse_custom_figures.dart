@@ -58,8 +58,10 @@ const int maxReparseTextLength = 2000;
 ///   second run finds nothing further to upgrade.
 /// - Untrusted stored text is guarded before parsing (must be a non-empty
 ///   String no longer than [maxReparseTextLength]; beats coerced to a safe
-///   non-negative int). [parseFigureLineFanOut] itself never throws (parse-
-///   never-fails), so a malformed line degrades to custom rather than crashing.
+///   non-negative int). [parseFigureLineFanOut] itself never throws on a line
+///   it cannot read (parse-never-fails), so a malformed line degrades to custom
+///   rather than crashing; an `Error` from a recognizer bug is rethrown while
+///   assertions are on, which is a test run, not a release (#2998).
 /// - A line naming a star promenade is read by the dance's [source] (#2891):
 ///   its stored text does not say whether its subject is ContraDB's center or
 ///   the dancer picked up (`who`), but the dance's provenance does. A ContraDB
