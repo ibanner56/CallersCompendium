@@ -518,9 +518,10 @@ final Taxonomy contraTaxonomy = Taxonomy(
         // set, not ECD's dancer list; `places` is how far it travels and
         // `direction` which way, a "reverse" petronella being `left`. Every
         // default is concrete and is what a petronella stored before v41
-        // meant, so none of them changes. The editor shows the first three
-        // params inline, so `beats` comes before these and `who`, `places`
-        // and `direction` sit behind "More options". None reaches canonical
+        // meant, so none of them changes. The editor shows a petronella's
+        // first two params inline (`figure_list_editor.dart`), so `beats`
+        // comes before these and all four sit behind "More options". None
+        // reaches canonical
         // text: `renderTemplate` below is unchanged; the display line shows
         // each only while it differs from its default.
         petronellaTwoPersonParam: ParamSpec(

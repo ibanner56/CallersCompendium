@@ -1702,7 +1702,7 @@ void main() {
           expect(figures[0].move, 'balance');
           expect(figures[0].params['formation'], 'diamond');
           expect(figures[1].move, 'petronella');
-          expect(figures[1].params['balance'], isNot(true));
+          expect(figures[1].params['balance'], isFalse);
         },
       );
 
@@ -1749,7 +1749,7 @@ void main() {
           expect(figures, hasLength(2));
           expect(figures[0].move, 'balance');
           expect(figures[1].move, 'petronella');
-          expect(figures[1].params.containsKey('balance'), isFalse);
+          expect(figures[1].params['balance'], isFalse);
         },
       );
 
@@ -1777,11 +1777,7 @@ void main() {
           final figures = await figuresFor(lines);
           expect(figures, hasLength(2), reason: '$lines');
           expect(figures[1].move, 'petronella', reason: '$lines');
-          expect(
-            figures[1].params.containsKey('balance'),
-            isFalse,
-            reason: '$lines',
-          );
+          expect(figures[1].params['balance'], isFalse, reason: '$lines');
         }
       });
 

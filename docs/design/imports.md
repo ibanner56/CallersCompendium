@@ -3107,7 +3107,15 @@ has to be judged in its own context.
   turn`), `reverse` or `to the left` its `direction` (`Reverse petronella
   turn`), and a whole `N places` (with an optional `around (the) ring`) its
   `places`, so the app's own line (`ones two-person petronella 2 places to
-  the left`) reads back too. The Caller's Box's gloss after a colon, `move CW
+  the left`) reads back too. The balance is written both ways: `balance and
+  petronella` is `balance: true` and a line that states none `balance: false`,
+  as the flag's default is true and an import must not show a balance its
+  source did not give. `balance and` counts only opening the line: in
+  `Neighbor balance & petronella` the dancers are the balance's, and the line
+  stays text, as before v41. The ContraDB dialect reads `N places` (2 to 10, optionally
+  `around the ring`) and then `to the left` or `to the right` after its
+  `[balance] petronella`; a single place, `reverse` and the gloss are left to
+  the note. The Caller's Box's gloss after a colon, `move CW
   one place around ring while spinning CCW`, is dropped when it says what the
   line does (counterclockwise, spinning clockwise, for a petronella to the
   right; the reverse for one to the left; its count matching `places`). A

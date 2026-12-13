@@ -4025,12 +4025,15 @@ class _FigureDraftCardState extends State<_FigureDraftCard> {
             .toList(growable: false);
       }
     }
-    // Progressive disclosure: >3 params → first 3 inline, rest behind a
+    // Progressive disclosure: >3 params → first 3 inline (2 for a
+    // petronella, below), rest behind a
     // collapsed "More options" disclosure. ≤3 params → all inline, no toggle.
     // A fraction's amount (#2120) stays in the same section as its fraction,
     // so picking "other amount…" from an inline fraction (a poussette's)
     // shows the stepper it reveals rather than hiding it behind the toggle.
-    var inlineCount = 3;
+    // A petronella (contra v41) shows its balance and beats inline, and keeps
+    // two-person, who, places and direction behind the disclosure.
+    var inlineCount = def.id == 'petronella' ? 2 : 3;
     final fractionAt = entries.indexWhere((e) => e.key == 'fraction');
     if (fractionAt >= 0 &&
         fractionAt < inlineCount &&

@@ -24,10 +24,16 @@ void main() {
       expect(def.params['direction']!.defaultValue, 'right');
     });
 
-    test('who, places and direction come after the first three, so the '
-        'editor shows them behind "More options"', () {
+    test('the new params come after the balance and beats, which are all '
+        'the editor shows of a petronella before "More options"', () {
       final keys = def.params.keys.toList();
-      expect(keys.sublist(3), ['who', 'places', 'direction']);
+      expect(keys.sublist(0, 2), ['balance', 'beats']);
+      expect(keys.sublist(2), [
+        petronellaTwoPersonParam,
+        'who',
+        'places',
+        'direction',
+      ]);
     });
 
     test('a new petronella seeds none of them', () {
@@ -258,6 +264,24 @@ void main() {
       expect(shape(f), {'places': 2});
     });
 
+    test('a line states its balance, or that it has none', () {
+      // The flag defaults to true, so a line with no balance says false:
+      // an import never shows a balance its source did not give.
+      final plain = read('Petronella turn');
+      expect(plain.params['balance'], isFalse);
+      expect(renderer.renderSummary(plain, d), 'petronella');
+      final balanced = read('Balance and petronella turn');
+      expect(balanced.params['balance'], isTrue);
+      expect(renderer.renderSummary(balanced, d), 'balance & petronella');
+      final meanwhile = parseFigureLines(
+        'Men petronella turn || Women turn single right',
+        beats: 4,
+        frontEnd: tcbFigureFrontEnd,
+      );
+      final line = renderer.renderSummary(meanwhile.single, d);
+      expect(line, isNot(contains('balance')), reason: line);
+    });
+
     test('a bracket after a two-person petronella is its note', () {
       final f = read('Neighbor two-person Petronella turn (on side)');
       expect(shape(f), {petronellaTwoPersonParam: true, 'who': 'neighbors'});
@@ -277,6 +301,9 @@ void main() {
       'Petronella turn: Move cw one place around ring while spinning ccw',
       'Reverse petronella turn to the right',
       'Petronella turn around entire set',
+      // A dancer before the balance is the balance's, not the petronella's.
+      'Neighbor balance & petronella',
+      'Partner balance and petronella turn',
     ]) {
       test('stays custom: $line', () {
         expect(read(line).isCustom, isTrue);

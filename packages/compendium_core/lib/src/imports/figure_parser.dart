@@ -1521,8 +1521,12 @@ _Match? _petronella(List<String> w) {
   if (_isRingBalanceThenSpinRight(w)) {
     return const _Match('petronella', {'balance': true});
   }
-  // Optional leading "balance and" (petronella's balance flag defaults true).
-  _consumePhrase(w, ['balance', 'and']);
+  // Optional "balance and", opening the line. The flag is written both ways:
+  // a line that states no balance has none, though the flag's default is
+  // true, so an import never shows a balance its source did not give. A
+  // dancer before the balance (`Neighbor balance & petronella`) is the
+  // balance's, not the petronella's, so such a line is not read here.
+  final balance = _consumeLeading(w, ['balance', 'and']);
   // Contra v41: The Caller's Box's `Partner two-person petronella turn`,
   // `Ones reverse petronella turn` and `Petronella turn 2 places around
   // ring`, and the app's own display line, `ones two-person petronella 2
@@ -1556,6 +1560,7 @@ _Match? _petronella(List<String> w) {
   // A plain petronella's values are not stored (contra v41), so a line that
   // states one (`1 place`, `to the right`) reads as the plain petronella.
   return _Match('petronella', {
+    'balance': balance,
     if (twoPerson) petronellaTwoPersonParam: true,
     if (who != null && who != 'everyone') 'who': who,
     if (places != null && places != 1) 'places': places,

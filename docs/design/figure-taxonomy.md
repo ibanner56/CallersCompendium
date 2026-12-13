@@ -3314,23 +3314,32 @@ If the amended change needs that pass to re-run, it needs a marker of its own.
     version): `petronella` takes the ECD petronella's (`ecd_petronella`)
     `who`, `places` and `direction`, in contra terms, and a `twoPerson` flag
     (`petronellaTwoPersonParam`).
-    - **The maintainer's request** (2026-12-12): `who`, `places` and
-      `direction` under "More options", defaulting to `everyone`, `1` and
-      `right`; `who` is contra's dancer-set picker (`ParamKind.dancerSet`),
+    - **The maintainer's request** (2026-12-12): `who`, `places`,
+      `direction` and, on review, two-person under "More options",
+      defaulting to `everyone`, `1` and `right`; `who` is contra's dancer-set picker (`ParamKind.dancerSet`),
       not ECD's dancer list; the display line is `{who} {two-person}
       petronella {N places} {to the direction}`, each part shown only while
       it is not the default; and The Caller's Box's reverse, two-person and
-      multi-place petronellas read as petronellas.
+      multi-place petronellas read as petronellas. On review the maintainer
+      also asked that Caller's Companion's `Balance, petronella to the left`
+      read as one petronella to the left, and that a petronella whose source
+      states no balance not show one.
     - **The agent's calls:** two-person is a flag of its own (rejected:
       reading it from `who`, since the corpus writes both `Women petronella
       turn` and `Women two-person petronella turn`). Params are declared
-      `balance`, `beats`, `twoPerson`, `who`, `places`, `direction`, so the
-      editor's first three inline fields are the balance, the beats and
-      two-person, and the three the maintainer named sit behind "More
-      options" (rejected: `twoPerson` behind the disclosure as well, which
-      leaves `who` inline, since the first three always show). `places` is a
+      `balance`, `beats`, `twoPerson`, `who`, `places`, `direction`, and the
+      figure editor shows only a petronella's first two inline (every other
+      move shows three), so all four sit behind "More options". `places` is a
       whole number, 1 to 10, as `circle.places` (rejected: a fraction, for
       the corpus's `1 & 1/2 places` and `1/2 places`, which stay custom).
+      The line reader writes a petronella's `balance` both ways, `false`
+      when the line states none (rejected: making `false` the flag's
+      default, as box the gnat's is, which would drop the balance from every
+      petronella already stored without the key, as the reader before this
+      change stored `balance and petronella`). So `(4) Petronella turn` reads
+      "petronella", not "balance & petronella", and so does an 8-beat line
+      that states no balance. A petronella imported before this change keeps
+      its absent key and its "balance &" until the dance is imported again.
       `direction` is a `choice` of `right` or `left`, like `circle.direction`,
       so it has no param opposite (`param_opposites_test.dart`). Canonical
       text is unchanged: `renderTemplate` stays `{move}` (rejected: adding
@@ -3358,7 +3367,11 @@ If the amended change needs that pass to re-run, it needs a marker of its own.
       `reverse` or `to the left`, a whole `N places` (with `around (the)
       ring`), and The Caller's Box's gloss `move CW one place around ring
       while spinning CCW` when it matches the line; `imports.md` lists what
-      stays custom. Free-text entry reads the display line back. Measured on
+      stays custom. The ContraDB dialect's `_petronella`, which reads a line
+      opening `balance, petronella`, reads `N places` and `to the left` after
+      it too, so Caller's Companion's `Balance, petronella to the left` is one
+      balanced petronella to the left. Free-text entry reads the display
+      line back. Measured on
       every cb-dances figure line naming a petronella (2,856 occurrences of
       96 distinct lines, no survey exclusions, read with `parseFigureLines`
       and The Caller's Box front end, line by line, not through the whole
@@ -3376,7 +3389,11 @@ If the amended change needs that pass to re-run, it needs a marker of its own.
       do. A line that states a plain petronella's value (`1 place`, `to the
       right`) reads as the plain petronella and stores no key.
     - **Elsewhere:** ContraDB's petronella has none of the four, so its
-      imports never set them, and the Advanced-search translation treats a
+      structured imports never set them. The ContraDB line dialect, shared by
+      Caller's Companion and the contra.db HTML import, reads `N places` and
+      `to the left` after the petronella, so a contra.db note that opens with
+      one sets `places` or `direction` (the author's call: the note says what
+      the param says; rejected: reading it for Caller's Companion only). The Advanced-search translation treats a
       plain petronella's values as exact (`_everyContraDbFigureHolds`) and
       names any other in `ignored`. ECD migration still never re-reads a
       petronella. The rubric compiler defers any petronella but the plain

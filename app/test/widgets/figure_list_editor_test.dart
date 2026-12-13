@@ -4225,8 +4225,10 @@ void main() {
     expect(find.byKey(const ValueKey('figure-0-beats')), findsOneWidget);
   });
 
-  testWidgets('a petronella\'s who, places and direction sit behind "More '
-      'options" and are stored only while stated (contra v41)', (tester) async {
+  testWidgets('a petronella\'s two-person, who, places and direction sit '
+      'behind "More options" and are stored only while stated (contra v41)', (
+    tester,
+  ) async {
     final drafts = <FigureDraft>[FigureDraft()];
     await _pump(tester, drafts);
     await _selectMove(tester, 0, 'petronella', 'petronella');
@@ -4236,11 +4238,15 @@ void main() {
     for (final key in ['twoPerson', 'who', 'places', 'direction']) {
       expect(drafts.single.params.containsKey(key), isFalse, reason: key);
     }
-    expect(find.byKey(const ValueKey('figure-0-who')), findsNothing);
-    expect(find.byKey(const ValueKey('figure-0-direction')), findsNothing);
+    for (final key in ['twoPerson', 'who', 'places', 'direction']) {
+      expect(find.byKey(ValueKey('figure-0-$key')), findsNothing, reason: key);
+    }
+    expect(find.byKey(const ValueKey('figure-0-beats')), findsOneWidget);
 
     await tester.tap(find.byKey(const ValueKey('figure-0-more-options')));
     await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('figure-0-twoPerson')), findsOneWidget);
+    expect(find.byKey(const ValueKey('figure-0-places')), findsOneWidget);
     expect(find.byKey(const ValueKey('figure-0-who')), findsOneWidget);
     expect(find.byKey(const ValueKey('figure-0-direction')), findsOneWidget);
 

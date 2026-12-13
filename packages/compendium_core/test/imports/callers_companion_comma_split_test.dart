@@ -247,7 +247,20 @@ void main() {
         '(8) Ring balance, partner two-person petronella',
       );
       expect(pair.map((f) => f.move), ['balance_the_ring', 'petronella']);
-      expect(pair.last.params.containsKey('balance'), isFalse);
+      expect(pair.last.params['balance'], isFalse);
+      // A petronella's travel after the comma stays with it.
+      final left = await _ccFigures('(8) Balance, petronella to the left');
+      expect(left, hasLength(1));
+      expect(left.single.move, 'petronella');
+      expect(left.single.params['balance'], isTrue);
+      expect(left.single.params['direction'], 'left');
+      expect(left.single.note, isNull);
+      final far = await _ccFigures(
+        '(8) Balance, petronella 2 places around the ring to the left',
+      );
+      expect(far.single.params['places'], 2);
+      expect(far.single.params['direction'], 'left');
+      expect(far.single.note, isNull);
       // Nor does a bare balance, which is the ring's too.
       for (final line in [
         '(8) Balance, partner two-person petronella',
@@ -258,11 +271,7 @@ void main() {
           'balance',
           'petronella',
         ], reason: line);
-        expect(
-          figures.last.params.containsKey('balance'),
-          isFalse,
-          reason: line,
-        );
+        expect(figures.last.params['balance'], isFalse, reason: line);
       }
 
       final pullBy = await _ccFigures('(8) Partner R-hand balance, pull by');
