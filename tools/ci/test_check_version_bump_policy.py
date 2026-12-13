@@ -35,6 +35,7 @@ SCHEMA, TAXONOMY, WIRE, ECD = gate.CONSTANTS[:4]
 # Spelled out rather than unpacked, so that dropping it from CONSTANTS turns the
 # square scenarios red instead of crashing the import.
 SQUARE = gate.Constant("squareTaxonomyVersion", f"{gate.CORE_LIB}/taxonomy/square_taxonomy.dart")
+DANCE_LINK = gate.Constant("danceLinkVersion", "app/lib/src/export/dance_code.dart")
 
 
 def check(name: str, condition: bool, detail: str = "") -> None:
@@ -70,10 +71,18 @@ class Repo:
         )
 
     def set_versions(
-        self, schema: int, taxonomy: int, wire: int, ecd: int | None = 1, square: int | None = 1
+        self,
+        schema: int,
+        taxonomy: int,
+        wire: int,
+        ecd: int | None = 1,
+        square: int | None = 1,
+        link: int | None = 2,
     ) -> None:
-        """``ecd=None`` or ``square=None`` leaves that constant undeclared, as at a release that predates it."""
+        """``ecd=None``, ``square=None`` or ``link=None`` leaves that constant undeclared, as at a release that predates it."""
         pairs = [(SCHEMA, schema), (TAXONOMY, taxonomy), (WIRE, wire)]
+        if link is not None:
+            pairs.append((DANCE_LINK, link))
         if ecd is not None:
             pairs.append((ECD, ecd))
         if square is not None:
@@ -226,6 +235,26 @@ def main() -> int:
     check("unchanged passes, not exit 2", res.returncode == 0, f"exit={res.returncode} {res.stdout}")
     res = square_scenario(1, 2)
     check("a bump over the banked v1 fails", res.returncode == 1 and "squareTaxonomyVersion 1 -> 2" in res.stdout, f"exit={res.returncode} {res.stdout}")
+
+    # danceLinkVersion is declared in the app, not compendium_core.
+    def link_scenario(tag_link: int, base_link: int, head_link: int):
+        with tempfile.TemporaryDirectory() as tmp:
+            repo = Repo(Path(tmp))
+            repo.set_versions(5, 39, 1, link=tag_link)
+            repo.commit("release")
+            repo.tag("v1.0.0")
+            repo.set_versions(5, 39, 1, link=base_link)
+            repo.commit("base")
+            repo.set_versions(5, 39, 1, link=head_link)
+            repo.commit("head")
+            return repo.run("HEAD~1", "HEAD")
+
+    print("danceLinkVersion:")
+    check("the gate watches danceLinkVersion", DANCE_LINK in gate.CONSTANTS, repr(gate.CONSTANTS))
+    res = link_scenario(2, 2, 3)
+    check("the first bump after a release passes", res.returncode == 0, f"exit={res.returncode} {res.stdout}")
+    res = link_scenario(2, 3, 4)
+    check("a bump over the banked v3 fails", res.returncode == 1 and "danceLinkVersion 3 -> 4" in res.stdout, f"exit={res.returncode} {res.stdout}")
 
     # A constant absent at the tag AND unreadable at head: the message must name head.
     with tempfile.TemporaryDirectory() as tmp:
