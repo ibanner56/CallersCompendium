@@ -3,7 +3,10 @@ import 'package:unorm_dart/unorm_dart.dart';
 
 import '../model/dance.dart';
 import '../model/enums.dart';
+import '../model/figure.dart';
 import '../serialization/archive_entity_codec.dart';
+import '../serialization/figure_codec.dart';
+import '../taxonomy/borrowed_twin_upgrade.dart';
 import 'callers_companion_title_tail.dart';
 import 'title_article.dart';
 
@@ -39,10 +42,45 @@ const _choreographyFields = [
 /// other device-local metadata are deliberately excluded. The ordered list
 /// keeps the field contract in one place while callers choose the equality or
 /// hashing strategy appropriate to their boundary.
+///
+/// The figures are compared as a save stores them ([_figuresAsStored]): a
+/// borrowed figure a twin maps fully counts as that twin (ADR-010 §4.6), so
+/// an incoming body that still holds it, from a file or from a build before
+/// the upgrade, matches the stored dance the upgrade rewrote.
 List<Object?> choreographyFingerprint(Map<String, Object?> body) => [
   for (final field in _choreographyFields)
-    field == 'formation' ? _formationFingerprint(body[field]) : body[field],
+    switch (field) {
+      'formation' => _formationFingerprint(body[field]),
+      'figures' => _figuresAsStored(body[field], body['form']),
+      _ => body[field],
+    },
 ];
+
+/// [figures], an archive-shaped figure list of a dance of [form], with each
+/// figure the borrowed-twin upgrade would rewrite rewritten
+/// ([upgradeBorrowedTwinFigure]), and every other entry exactly as given. An
+/// entry that does not decode as a figure is left as it is, as a save would
+/// not have read it either.
+Object? _figuresAsStored(Object? figures, Object? form) {
+  final danceForm = form is String ? DanceForm.values.asNameMap()[form] : null;
+  if (danceForm == null || figures is! List) return figures;
+  List<Object?>? next;
+  for (var i = 0; i < figures.length; i++) {
+    final raw = figures[i];
+    if (raw is! Map<String, Object?>) continue;
+    final Figure figure;
+    try {
+      figure = figureFromJson(raw);
+    } on FormatException {
+      // diagnostics: silent — compared as given; dedupe cannot read it either.
+      continue;
+    }
+    final upgraded = upgradeBorrowedTwinFigure(figure, danceForm);
+    if (upgraded == null) continue;
+    (next ??= List<Object?>.of(figures))[i] = figureToJson(upgraded);
+  }
+  return next ?? figures;
+}
 
 /// [formation] without `improper`.
 ///

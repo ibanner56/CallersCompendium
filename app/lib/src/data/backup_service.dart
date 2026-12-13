@@ -7,6 +7,7 @@ import 'package:flutter/foundation.dart' show debugPrint, kDebugMode;
 import '../editor/editor_draft_codec.dart' show kDanceEditorDraftKeyPrefix;
 import '../editor/program_editor_draft_codec.dart'
     show kProgramEditorDraftKeyPrefix;
+import '../diagnostics/error_log.dart' show logCaughtError;
 import 'backup_document.dart';
 import 'backup_io.dart'
     show BackupExportTooLargeException, BackupSaver, kMaxBackupFileBytes;
@@ -594,6 +595,10 @@ class BackupService {
       mode: mode,
       backupCreatedAt: backupCreatedAt(doc),
       onProgress: onProgress,
+      // A restored dance whose borrowed figures could not be upgraded, say:
+      // the restore stands, so it is logged rather than reported as failed.
+      onRecoverableError: (error, stack) =>
+          logCaughtError(error, stack, source: 'backup_service.restore'),
     );
     errors.addAll(restoreResult.errors);
     warnings.addAll(restoreResult.warnings);

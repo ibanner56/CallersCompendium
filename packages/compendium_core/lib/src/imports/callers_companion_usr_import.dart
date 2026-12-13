@@ -734,8 +734,8 @@ class CallersCompanionUsrImporter {
               for (final link in entry.value) link.id,
             ];
           }
-          // Keeps the dance's stamp, so it must not also upgrade its
-          // borrowed figures (ADR-010 §4.6; sync-spec §6.5, I1).
+          // This write keeps the dance's `updatedAt`, so it does not upgrade
+          // the dance's borrowed figures (ADR-010 §4.6).
           await _dances.update(
             dance.copyWith(links: [...dance.links, ...entry.value]),
             upgradeBorrowedTwins: false,

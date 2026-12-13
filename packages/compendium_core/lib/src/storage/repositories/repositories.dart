@@ -1196,7 +1196,6 @@ class CompendiumRepositories {
       // After the promotion, which must reach a record before anyone edits
       // it, since this pass edits dances.
       await _upgradeBorrowedTwinsIfNeeded(
-        onProgress: onDerivedRebuildProgress,
         onRecoverableError: onRecoverableError,
       );
     } catch (_) {
@@ -1218,16 +1217,25 @@ class CompendiumRepositories {
   /// Unlike the sweeps above, the pass is not a silent repair of this
   /// database's bytes but an ordinary edit
   /// ([DanceRepository.upgradeBorrowedTwinsInStore]): each dance it changes
-  /// is stamped and syncs. Its progress goes to [onProgress].
+  /// is stamped and syncs.
+  ///
+  /// Its progress is not reported: the only channel, the derived rebuild's,
+  /// is shown at startup as the search index being rebuilt, and a pass after
+  /// a rebuild would send that bar from full back to empty. The startup
+  /// screen stays indeterminate while it runs.
   ///
   /// It never stops startup. A dance it cannot write is rolled back alone and
-  /// reported to [onRecoverableError], as is any other failure of the pass,
-  /// and the marker is then left as it was, so the next open retries; with
-  /// the others upgraded, the retry writes only what is still owed. The
-  /// marker is written only when every candidate was examined and every
-  /// change written; a pass that changed nothing writes it too.
+  /// reported to [onRecoverableError], and the pass goes on; once it has
+  /// examined every candidate the marker is written, failures or not, and
+  /// a dance that failed is upgraded at its next save, or after the next sync
+  /// pass that applies a dance. *Reviewer's call* (the agent session that
+  /// reviewed this change, not the maintainer): the marker is written once
+  /// the pass completes; the
+  /// rejected alternative withheld it after any failure, rerunning the whole
+  /// pass at every launch with no cap while one dance stayed unwritable. A
+  /// failure of the pass itself (its candidate query, say) is reported the
+  /// same way and writes no marker, so the next open runs it again.
   Future<void> _upgradeBorrowedTwinsIfNeeded({
-    DerivedRebuildProgressCallback? onProgress,
     void Function(Object error, StackTrace stack)? onRecoverableError,
   }) async {
     try {
@@ -1243,13 +1251,10 @@ class CompendiumRepositories {
           marker.single.read<String>('value_json') == fingerprint) {
         return;
       }
-      final outcome = await dances.upgradeBorrowedTwinsInStore(
-        now: DateTime.now().toUtc(),
+      await dances.upgradeBorrowedTwinsInStore(
         onDanceFailed: (_, error, stack) =>
             onRecoverableError?.call(error, stack),
-        onProgress: onProgress,
       );
-      if (outcome.failed > 0) return;
       await _writeSweepMarker(borrowedTwinUpgradeFingerprintKey, fingerprint);
     } on Object catch (error, stack) {
       onRecoverableError?.call(error, stack);

@@ -103,11 +103,10 @@ final class ConfiguredSyncCoordinatorFactory {
 Future<void> Function(Set<SyncRecordKind> kinds) syncAppliedKindsHandler(
   CompendiumRepositories repositories, {
   void Function()? beforeInvalidation,
-  DateTime Function()? clock,
 }) => (kinds) {
   beforeInvalidation?.call();
   markSyncAppliedTablesUpdated(repositories.db, kinds);
-  return upgradeBorrowedTwinsAfterSyncApply(repositories, kinds, clock: clock);
+  return upgradeBorrowedTwinsAfterSyncApply(repositories, kinds);
 };
 
 /// Upgrades, as an ordinary stamped edit, the borrowed figures a sync pass
@@ -119,8 +118,10 @@ Future<void> Function(Set<SyncRecordKind> kinds) syncAppliedKindsHandler(
 /// A sync write keeps the peer's exact bytes (`writeFromSync`, sync-spec
 /// §6.5), so the upgrade cannot happen inside the apply; it runs here, on the
 /// main connection, once the pass has ended. Each dance it changes is stamped
-/// with a new `updatedAt`, and its write reaches `SyncController` as a local
-/// edit, which schedules a pass (or marks a running one dirty) to upload it.
+/// one tick past the `updatedAt` of the body it rewrote, not at the clock, so
+/// a later human edit on any device still wins; its write reaches
+/// `SyncController` as a local edit, which schedules a pass (or marks a
+/// running one dirty) to upload it.
 /// A dance with nothing to upgrade is not written (I2).
 ///
 /// *Agent's call* (ADR-010 §9 step 5): the dances examined are those the
@@ -128,9 +129,11 @@ Future<void> Function(Set<SyncRecordKind> kinds) syncAppliedKindsHandler(
 /// from, not the ids the pass applied. Only the applied kinds cross the
 /// isolate boundary ([IsolatedSyncPassOperation.onAppliedKinds]); carrying
 /// the applied ids across it too was rejected as a wider change to the
-/// worker's result message for a scan that is one indexed query and that
-/// decodes only the dances it can change. It also catches a dance a failed
-/// pass applied before it threw, which no id list would name.
+/// worker's result message for a scan that is one indexed query per
+/// borrowing form and that decodes only the dances holding a move a twin
+/// table maps from, though not every such figure maps fully. It also catches
+/// a dance a failed pass applied before it threw, which no id list would
+/// name.
 ///
 /// A failure is logged and dropped, a dance at a time: the figures of a dance
 /// that could not be written stay as the peer sent them, which the editor
@@ -138,14 +141,12 @@ Future<void> Function(Set<SyncRecordKind> kinds) syncAppliedKindsHandler(
 /// next save of the dance, upgrades them.
 Future<int> upgradeBorrowedTwinsAfterSyncApply(
   CompendiumRepositories repositories,
-  Set<SyncRecordKind> kinds, {
-  DateTime Function()? clock,
-}) async {
+  Set<SyncRecordKind> kinds,
+) async {
   if (!kinds.contains(SyncRecordKind.dance)) return 0;
   const source = 'sync_runtime.upgradeBorrowedTwinsAfterSyncApply';
   try {
     final outcome = await repositories.dances.upgradeBorrowedTwinsInStore(
-      now: (clock ?? DateTime.now)().toUtc(),
       onDanceFailed: (_, error, stack) =>
           logCaughtError(error, stack, source: source),
     );

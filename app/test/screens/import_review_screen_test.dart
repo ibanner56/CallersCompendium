@@ -1749,6 +1749,54 @@ void main() {
     );
 
     testWidgets(
+      'a contra figure the save would upgrade is not a difference from the '
+      'stored twin (ADR-010 §4.6)',
+      (tester) async {
+        final repos = openTestRepositories();
+        // ignore: unused_result
+        await repos.choreographers.upsert(
+          Choreographer(id: 'local-author', name: 'Bob Smith'),
+        );
+        final circle = Figure(
+          move: 'circle',
+          params: const {'direction': 'left', 'beats': 8},
+        );
+        Dance english(String id, DateTime at) => Dance(
+          id: id,
+          title: 'Money Musk',
+          form: DanceForm.ecd,
+          authorIds: [id == 'local-1' ? 'local-author' : 'archive-author'],
+          figures: [circle],
+          createdAt: at,
+          updatedAt: at,
+        );
+        // Saved, so stored as its English twin.
+        await repos.dances.create(english('local-1', DateTime.utc(2026, 1, 1)));
+        final stored = await repos.dances.getById('local-1');
+        expect(
+          (stored!.figuresSource as DecodedFigures).figures.single.move,
+          'ecd_circle',
+        );
+
+        await _pumpForEdit(
+          tester,
+          repos,
+          payload: archivePayload(
+            english('incoming-1', DateTime.utc(2026, 6, 1)),
+            'Bob Smith',
+          ),
+        );
+        await _toReview(tester);
+
+        expect(
+          find.byKey(const ValueKey('import-row-0-variation')),
+          findsNothing,
+        );
+        expect(find.byType(FigureDiffView), findsNothing);
+      },
+    );
+
+    testWidgets(
       'choosing "Import as a variation" imports a new dance and links back',
       (tester) async {
         final repos = openTestRepositories();

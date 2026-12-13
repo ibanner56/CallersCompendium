@@ -159,11 +159,18 @@ class ArchiveRestorer {
   /// from a fast clock or a hand-edited file cannot outrank this device's
   /// next edit. Omit it to stamp now, as a write that is not a restore of
   /// earlier state (a sample-library seed) should.
+  ///
+  /// [onRecoverableError] is told of a failure after the restore has
+  /// committed that does not undo it: a restored dance whose borrowed figures
+  /// could not be upgraded (ADR-010 §4.6), or a failure of the startup
+  /// migration run afterwards that it reports rather than throws. Neither is
+  /// an [ArchiveError], since the restore itself succeeded.
   Future<ArchiveRestoreResult> restore(
     CompendiumArchive archive, {
     RestoreMode mode = RestoreMode.replace,
     DateTime? backupCreatedAt,
     void Function(int done, int total)? onProgress,
+    void Function(Object error, StackTrace stack)? onRecoverableError,
   }) async {
     final errors = <ArchiveError>[];
     final causalAt = restoreStampFor(backupCreatedAt);
@@ -252,22 +259,24 @@ class ArchiveRestorer {
       // The dances were written as the archive holds them, under their own
       // `updatedAt` (`upgradeBorrowedTwins: false` in [_load]), so a borrowed
       // figure a twin maps fully is upgraded now, as an edit that syncs
-      // (ADR-010 §4.6). Its stamp is the restore's [causalAt], or one tick
-      // past the dance's own when that is later, so the upgrade outranks the
-      // restored body without outranking what another device changed after
-      // the backup (SYNC-1). Before [ensureMigrated], whose own pass would
-      // otherwise stamp them now. A dance it cannot write keeps the archive's
-      // figures, upgraded at its next save, sync or pass.
+      // (ADR-010 §4.6). Its stamp is one tick past the dance's own, as every
+      // automatic upgrade's is, so it outranks only the archived body it
+      // rewrote: anything another device changed in that dance after it was
+      // stamped, before the backup or after, still wins. A dance it cannot
+      // write keeps the archive's figures, reported to [onRecoverableError],
+      // and is upgraded at its next save or after the next sync pass that
+      // applies a dance.
       if (restoredDanceIds.isNotEmpty) {
         await _repos.dances.upgradeBorrowedTwinsInStore(
           danceIds: restoredDanceIds,
-          now: causalAt,
+          onDanceFailed: (_, error, stack) =>
+              onRecoverableError?.call(error, stack),
         );
       }
       // The reset above deliberately invalidates the previous sweep marker.
       // Run the complete-library pass after the restore transaction commits so
       // direct ArchiveRestorer callers get the same NFC guarantee as backups.
-      await _repos.ensureMigrated();
+      await _repos.ensureMigrated(onRecoverableError: onRecoverableError);
     }
     return ArchiveRestoreResult(errors: errors);
   }

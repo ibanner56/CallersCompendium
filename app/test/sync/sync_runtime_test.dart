@@ -81,7 +81,6 @@ void main() {
       params: const {'direction': 'left', 'beats': 8},
     );
     final created = DateTime.utc(2026, 1, 1);
-    final now = DateTime.utc(2026, 6, 1);
 
     Future<void> writePeerDance() => repos.dances.writeFromSync(
       Dance(
@@ -111,14 +110,13 @@ void main() {
       // Through the handler the production coordinator hands the sync
       // worker, which also tells the controller and invalidates first.
       var told = 0;
-      await syncAppliedKindsHandler(
-        repos,
-        beforeInvalidation: () => told++,
-        clock: () => now,
-      )({SyncRecordKind.dance});
+      await syncAppliedKindsHandler(repos, beforeInvalidation: () => told++)({
+        SyncRecordKind.dance,
+      });
       expect(told, 1);
       expect(move(await stored()), 'ecd_circle');
-      expect((await stored()).updatedAt, now);
+      // One tick past the body it rewrote, so a later human edit still wins.
+      expect((await stored()).updatedAt, created.add(storedTimestampTick));
     });
 
     test('logs a dance it cannot write, and still upgrades the rest', () async {
@@ -152,7 +150,7 @@ void main() {
 
       final changed = await upgradeBorrowedTwinsAfterSyncApply(repos, {
         SyncRecordKind.dance,
-      }, clock: () => now);
+      });
       expect(changed, 1);
       expect(move(await stored()), 'ecd_circle');
       expect(sink.sources, ['sync_runtime.upgradeBorrowedTwinsAfterSyncApply']);
@@ -163,7 +161,7 @@ void main() {
       final changed = await upgradeBorrowedTwinsAfterSyncApply(repos, {
         SyncRecordKind.tag,
         SyncRecordKind.setting,
-      }, clock: () => now);
+      });
       expect(changed, 0);
       expect(move(await stored()), 'circle');
       expect((await stored()).updatedAt, created);

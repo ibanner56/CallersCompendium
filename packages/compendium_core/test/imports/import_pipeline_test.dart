@@ -1113,6 +1113,61 @@ void main() {
     }
   });
 
+  test(
+    'autoResolveAmbiguous links an English dance whose contra figure the '
+    'save upgraded to the same dance arriving again (ADR-010 §4.6)',
+    () async {
+      final english = record(
+        'fake-1',
+        'Upgraded',
+        form: 'ecd',
+        figures: [
+          {'beats': 8, 'text': 'circle left', 'move': 'circle'},
+        ],
+      );
+      final seeded = await pipeline.commit(
+        await pipeline.plan(
+          FakeSourceAdapter([english]),
+          const ImportRequest(),
+        ),
+        now: now,
+        newId: nextId,
+      );
+      final existingId = seeded.insertedDanceIds.single;
+      // Control: the save stored the twin, so the bodies now differ.
+      final stored = (await dances.getById(existingId))!;
+      expect(
+        (stored.figuresSource as DecodedFigures).figures.single.move,
+        'ecd_circle',
+      );
+
+      final adapter = FakeSourceAdapter([
+        {...english, 'id': 'fake-2'},
+      ]);
+      final discovered = await adapter.discover(const ImportRequest());
+      final draft = adapter.parse(await adapter.fetch(discovered.single));
+      expect(
+        (draft.dance.figuresSource as DecodedFigures).figures.single.move,
+        'circle',
+      );
+      final resolutions = await pipeline.autoResolveAmbiguous(
+        ImportBatchResult(
+          records: [
+            ImportRecordPlan(
+              draft: draft,
+              verdict: DedupeVerdict.ambiguous([
+                DedupeCandidate(danceId: existingId, score: 1.0),
+              ]),
+            ),
+          ],
+        ),
+        authorNamesOf: (_) => const [],
+      );
+      expect(resolutions[0]?.kind, DedupeResolutionKind.link);
+      expect(resolutions[0]?.targetDanceId, existingId);
+    },
+  );
+
   group('variation resolution (issue #686)', () {
     // #686: a confident title+author match whose figures DIFFER resolves to
     // `.variation` — a distinct new dance, optionally linked back to the

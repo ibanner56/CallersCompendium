@@ -4784,6 +4784,13 @@ normalized-title match **and** the shared `choreographyFingerprint` contract
 from `packages/compendium_core/lib/src/imports/dedupe.dart`. Tombstones MUST
 NOT be dedupe candidates.
 
+That contract compares a dance's figures as a save stores them: a borrowed
+figure that a twin in the dance's own form maps fully counts as that twin
+(ADR-010 §4.6, step 5), so a copy that still holds the borrowed figure matches
+one the upgrade rewrote. A build before step 5 compares them as sent, so at
+fresh attach it leaves as two dances a pair that a later build merges.
+*Amended 2026-12-13 (ADR-010 step 5).*
+
 **Normalized title** means the transformation implemented by `normalizeTitle`
 in `packages/compendium_core/lib/src/imports/dedupe.dart`, applied in this
 order: lowercase using the Unicode default, locale-independent mapping; fold

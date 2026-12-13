@@ -2515,9 +2515,8 @@ class DanceRepository {
   /// references must not come back with it.
   ///
   /// The dance comes back with the figures it had: a borrowed figure a twin
-  /// maps fully (ADR-010 §4.6) is upgraded at the dance's next save, the next
-  /// sync pass that applies a dance, or the next pass over the collection,
-  /// not here. *Agent's call:* a restore from Recently deleted is an Undo,
+  /// maps fully (ADR-010 §4.6) is upgraded at the dance's next save, or after
+  /// the next sync pass that applies a dance, not here. *Agent's call:* a restore from Recently deleted is an Undo,
   /// and upgrading in it would add a content edit with a stamp of its own to
   /// a revival; the rejected alternative ran
   /// [upgradeBorrowedTwinsInStore] over the restored ids.
@@ -3306,6 +3305,12 @@ class DanceRepository {
       return removed;
     });
   }
+
+  /// The stamp of an automatic upgrade of a body stamped [current]: one
+  /// stored tick past it, whatever the clock says
+  /// ([upgradeBorrowedTwinsInStore]).
+  static DateTime _upgradeStamp(DateTime current) =>
+      _stampAfter(current, current);
 
   /// A content stamp strictly after [current]: [now], or one stored tick past
   /// [current] when the clock is behind it. A blank body that did not outrank
@@ -4232,9 +4237,13 @@ class DanceRepository {
   /// maps from into the dance's own form ([_borrowedTwinCandidateIds]), so
   /// a collection with none decodes no dance.
   ///
-  /// Each upgrade is an ordinary edit that syncs, stamped strictly after the
-  /// dance's stored `updatedAt` ([_stampAfter]: [now], or one tick past the
-  /// stored stamp when the clock is behind it). A dance with nothing to
+  /// Each upgrade is an ordinary edit that syncs, stamped one stored tick
+  /// past the dance's own `updatedAt` ([_upgradeStamp]), not at the clock.
+  /// The upgrade is an automatic rewrite of one body, so it outranks that
+  /// body alone: a human edit made anywhere after it, at a later stamp, still
+  /// wins last-writer-wins (sync-spec §6.3) rather than losing to a rewrite
+  /// of the version it replaced, and two devices that upgrade the same
+  /// version write the same body under the same stamp. A dance with nothing to
   /// upgrade is not written, so it keeps its `updatedAt` (sync-spec §6.5,
   /// I2), and running this twice changes nothing more. Like
   /// [migrateEcdDances] it re-expresses content already stored, each figure
@@ -4246,13 +4255,13 @@ class DanceRepository {
   /// whose write throws (a difficulty level tombstoned under it, say) is
   /// rolled back alone, reported to [onDanceFailed] and counted in
   /// [BorrowedTwinStoreUpgrade.failed], and the rest go on. A chunk that
-  /// fails as a whole (its read, or its index rebuild) is rolled back and
-  /// reported the same way, under each of its ids. The derived rows of a
+  /// fails as a whole (its read, or its index rebuild) is rolled back, and
+  /// each of its ids not already reported is reported and counted then, once:
+  /// which of them needed an upgrade is not known once its read has failed,
+  /// so the count can include a dance that had none. The derived rows of a
   /// chunk's changed dances are rebuilt together at the end of the chunk
   /// ([_reindexDerived]), deleting their FTS rows by one `IN` rather than one
-  /// scan per dance. [onProgress] is told how many of the candidates have
-  /// been examined, from zero (when there is any) to all of them, after each
-  /// chunk.
+  /// scan per dance.
   ///
   /// It runs after a sync pass has applied dances (the app's sync runtime),
   /// since a sync write keeps the peer's bytes ([writeFromSync]); after an
@@ -4262,12 +4271,9 @@ class DanceRepository {
   /// [update] upgrade as they write.
   Future<BorrowedTwinStoreUpgrade> upgradeBorrowedTwinsInStore({
     Iterable<String>? danceIds,
-    required DateTime now,
     void Function(String danceId, Object error, StackTrace stack)?
     onDanceFailed,
-    DerivedRebuildProgressCallback? onProgress,
   }) async {
-    assertUtc(now, 'now');
     final ids = (danceIds ?? await _borrowedTwinCandidateIds())
         .toSet()
         .toList();
@@ -4276,9 +4282,8 @@ class DanceRepository {
     }
     var upgraded = 0;
     var failed = 0;
-    var examined = 0;
-    onProgress?.call(DerivedRebuildProgress(completed: 0, total: ids.length));
     for (final chunk in _chunkIds(ids)) {
+      final reported = <String>{};
       try {
         upgraded += await _db.transaction(() async {
           final rows = await (_db.select(
@@ -4296,7 +4301,7 @@ class DanceRepository {
               await _db.transaction(
                 () => _upsert(
                   result.dance.copyWith(
-                    updatedAt: _stampAfter(dance.updatedAt, now),
+                    updatedAt: _upgradeStamp(dance.updatedAt),
                   ),
                   // Already normalised and upgraded above.
                   normalizeTaxonomy: false,
@@ -4307,7 +4312,7 @@ class DanceRepository {
               );
               written.add(dance.id);
             } on Object catch (error, stack) {
-              failed++;
+              reported.add(dance.id);
               onDanceFailed?.call(dance.id, error, stack);
             }
           }
@@ -4315,15 +4320,11 @@ class DanceRepository {
           return written.length;
         });
       } on Object catch (error, stack) {
-        failed += chunk.length;
         for (final id in chunk) {
-          onDanceFailed?.call(id, error, stack);
+          if (reported.add(id)) onDanceFailed?.call(id, error, stack);
         }
       }
-      examined += chunk.length;
-      onProgress?.call(
-        DerivedRebuildProgress(completed: examined, total: ids.length),
-      );
+      failed += reported.length;
     }
     return BorrowedTwinStoreUpgrade(upgraded: upgraded, failed: failed);
   }

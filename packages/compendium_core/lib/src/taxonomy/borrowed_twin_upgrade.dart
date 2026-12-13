@@ -12,6 +12,7 @@ library;
 import 'package:meta/meta.dart';
 
 import '../model/dance.dart';
+import '../model/enums.dart';
 import '../model/figure.dart';
 import '../model/figure_source.dart';
 import '../sync/canonical_json.dart';
@@ -82,7 +83,7 @@ BorrowedTwinUpgrade upgradeBorrowedTwins(
   List<Figure>? next;
   var upgraded = 0;
   for (var i = 0; i < figures.length; i++) {
-    final result = _upgrade(figures[i], dance, counterparts);
+    final result = _upgrade(figures[i], dance.form, counterparts);
     if (result == null) continue;
     next ??= List<Figure>.of(figures);
     next[i] = result.figure;
@@ -91,11 +92,26 @@ BorrowedTwinUpgrade upgradeBorrowedTwins(
   return next == null ? null : (figures: next, upgraded: upgraded);
 }
 
+/// [figure] as a save would store it in a dance of [form]: rewritten as the
+/// twin that maps it fully, inside containers as at the top level, or null
+/// when nothing in it changes. The rule of [upgradeBorrowedTwins] for one
+/// figure, for a caller that holds a figure and a form but no [Dance], such
+/// as dedupe comparing an incoming body with a stored one
+/// (`choreographyFingerprint`).
+Figure? upgradeBorrowedTwinFigure(
+  Figure figure,
+  DanceForm form, {
+  FigureCounterparts? counterparts,
+}) {
+  if (!borrowingForms.contains(form)) return null;
+  return _upgrade(figure, form, counterparts ?? shippedCounterparts)?.figure;
+}
+
 // The recursion of `_convert` in ecd_migration.dart, with only a twin applied
 // at a leaf: no re-reading of words, and so no reading that is a container.
 ({Figure figure, int count})? _upgrade(
   Figure figure,
-  Dance dance,
+  DanceForm form,
   FigureCounterparts counterparts,
 ) {
   if (figure.isContainer) {
@@ -103,7 +119,7 @@ BorrowedTwinUpgrade upgradeBorrowedTwins(
     List<Figure>? next;
     var count = 0;
     for (var i = 0; i < children.length; i++) {
-      final result = _upgrade(children[i], dance, counterparts);
+      final result = _upgrade(children[i], form, counterparts);
       if (result == null) continue;
       next ??= List<Figure>.of(children);
       next[i] = result.figure;
@@ -117,7 +133,7 @@ BorrowedTwinUpgrade upgradeBorrowedTwins(
       count: count,
     );
   }
-  final twin = counterparts.fullTwin(figure, dance.form);
+  final twin = counterparts.fullTwin(figure, form);
   return twin == null ? null : (figure: twin, count: 1);
 }
 

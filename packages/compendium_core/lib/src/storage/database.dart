@@ -451,11 +451,13 @@ const String callersBoxRollAwayStayPutRepairDoneKey =
 /// When the stored fingerprint differs from this build's, absent included,
 /// `CompendiumRepositories.ensureMigrated` upgrades every live contra or
 /// English dance's borrowed figures that a twin maps fully
-/// (`DanceRepository.upgradeBorrowedTwins`). Unlike the sweeps above, each
-/// upgrade is an ordinary edit stamped with a new `updatedAt`, so it syncs.
-/// The marker is written only after the pass succeeds, so a pass that throws
-/// runs again on the next open. Its value is the fingerprint as a JSON
-/// string.
+/// (`DanceRepository.upgradeBorrowedTwinsInStore`). Unlike the sweeps above,
+/// each upgrade is an ordinary edit stamped one tick past the dance's own
+/// `updatedAt`, so it syncs. The marker is written once the pass has examined
+/// every candidate, even if a dance among them could not be written (that
+/// dance is reported, and upgraded at its next save or after a sync pass);
+/// a pass that throws writes none and runs again on the next open. Its value
+/// is the fingerprint as a JSON string.
 const String borrowedTwinUpgradeFingerprintKey =
     '__borrowed_twin_upgrade_fingerprint__';
 
