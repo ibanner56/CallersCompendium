@@ -12,6 +12,7 @@ import '../taxonomy/param_types.dart';
 import '../taxonomy/taxonomy.dart';
 import '../validation/validation.dart';
 import 'beat_implied_balance.dart';
+import 'borrowed_figure_reading.dart';
 import 'callersbox_figure_dialect.dart' show hasTopLevelSeparator;
 import 'ecd_bars.dart';
 import 'ecd_figure_parser.dart';
@@ -396,8 +397,10 @@ Figure _withUnreadCount(Figure figure, String token) => figure.copyWith(
 /// When [taxonomy] is an English Country Dance's
 /// (`shippedTaxonomies.forForm(DanceForm.ecd)`), the line is read by the ECD
 /// grammar ([recognizeEcdLine], ADR-006 W6) in place of the contra
-/// front-ends, the typed-name lookup and the beat-implied balances, so it never
-/// becomes a contra move; shorthands, counts and `;` clauses work as above.
+/// front-ends, the typed-name lookup and the beat-implied balances, so it does
+/// not become a contra move, except as a figure borrowed from contra when
+/// [danceForm] is given (below); shorthands, counts and `;` clauses work as
+/// above.
 /// [formationShape] is the dance's shape, from which a circle's or star's
 /// fraction is read as a number of places ([ecdRingDancers]). A leading bar
 /// range counts by [meter], or with [timing] (phrases that differ in beats per
@@ -410,7 +413,61 @@ Figure _withUnreadCount(Figure figure, String token) => figure.copyWith(
 /// [CustomOrigin.importGap] so they surface the #398 parser-gap marker. They
 /// remain eligible for the reparse-customs upgrade, except a line kept whole
 /// for a stray count, which [splitForReparse] keeps custom.
+///
+/// [danceForm] is the form of the dance the line goes into, whose taxonomy
+/// [taxonomy] is; null where the line goes into no dance (a combination, a
+/// check of a shorthand's token). For a contra or English dance, a line the
+/// dance's own grammar leaves unrecognized is read again with the other
+/// form's grammar, and taken as that form's figures when the whole line
+/// reads and none of them is shadowed in the dance (ADR-010 §4.4,
+/// [readBorrowedFigures]): `siding` in a contra dance is ECD's siding. A
+/// line the dance's own grammar reads is never read again, and a square
+/// dance's line never is.
 List<Figure> parseFreeTextFigureEntry(
+  String input, {
+  Taxonomy? taxonomy,
+  DanceForm? danceForm,
+  ShorthandMappings? shorthands,
+  Dialect? dialect,
+  FormationShape? formationShape,
+  String? formationDetail,
+  String? meter,
+  BarTiming? timing,
+  int startBeat = 0,
+}) {
+  final own = _parseOwnForm(
+    input,
+    taxonomy: taxonomy,
+    shorthands: shorthands,
+    dialect: dialect,
+    formationShape: formationShape,
+    formationDetail: formationDetail,
+    meter: meter,
+    timing: timing,
+    startBeat: startBeat,
+  );
+  if (danceForm == null || !leavesLineUnread(own)) return own;
+  // The other form's grammar reads the line as typed, as a dance of that form
+  // would: no shorthands, which were matched above and are the user's own,
+  // and no further fallback, since its [danceForm] is not passed.
+  return readBorrowedFigures(
+        danceForm,
+        (lender) => _parseOwnForm(
+          input,
+          taxonomy: lender,
+          dialect: dialect,
+          formationShape: formationShape,
+          formationDetail: formationDetail,
+          meter: meter,
+          timing: timing,
+          startBeat: startBeat,
+        ),
+      ) ??
+      own;
+}
+
+/// [parseFreeTextFigureEntry] with the grammar of [taxonomy]'s form alone.
+List<Figure> _parseOwnForm(
   String input, {
   Taxonomy? taxonomy,
   ShorthandMappings? shorthands,
@@ -512,7 +569,9 @@ List<Figure> _parseFreeTextFigureEntry(
 /// typed, with its count. Contra's grammar reads a square's line into
 /// contra's calls, and a dance's text is parsed only into its own form's
 /// (Hudson, 24 November 2026), so until squares have a grammar of their own
-/// such a line stays custom.
+/// such a line stays custom. Figures borrowed from another form, between
+/// contra and English dances only (ADR-010 §4.4), are read after this, by
+/// [parseFreeTextFigureEntry] with a `danceForm`.
 List<Figure> _ownFormOnly(
   String trimmed,
   Taxonomy? taxonomy,
@@ -1016,9 +1075,11 @@ List<Figure> _parseSplit(
 bool _isEcd(Taxonomy? taxonomy) => taxonomy?.form == DanceForm.ecd;
 
 /// A line of an English Country Dance, read by the ECD grammar
-/// ([recognizeEcdLine], ADR-006 W6) instead of the contra front-ends, so it
-/// never becomes a contra move: an unprefixed move in an ECD dance means one
-/// stored before the ECD taxonomy existed (ADR-006 §5.1).
+/// ([recognizeEcdLine], ADR-006 W6) instead of the contra front-ends, so this
+/// reading never gives a contra move. A contra figure in an English dance is
+/// one stored before the ECD taxonomy existed (ADR-006 §5.1), or one borrowed
+/// from contra, which [parseFreeTextFigureEntry] reads only after this
+/// reading leaves the line unrecognized (ADR-010 §4.4).
 ///
 /// The same order as a contra line: the line as typed, then with the
 /// [dialect]'s role words read, then with the built-in discouraged role terms

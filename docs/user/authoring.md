@@ -797,11 +797,20 @@ follow the figure if you change its options. Your
 pick the move, but only to what the line leaves out: with a Move default of a
 full hey, `hey` gives a full hey and `half hey` still a half hey.
 
+In a contra or English dance, a line the dance's own type can't read is tried
+as the other type's figures: `siding` or `set and turn single` typed in a
+contra dance gives the English figures, and the row says so, as in "siding ·
+English (ECD)"; `California twirl` in an English dance gives the contra one.
+That happens only when the whole line reads as the other type's figures and
+the dance's own type has no figure like any of them. A line the dance's own
+type reads keeps that reading: `lead up` in a contra dance is contra's up the
+hall, not the English lead.
+
 Anything the app can't read is kept as an
 [unrecognized figure](#unrecognized-figure) rather than dropped. A line typed in
 a square dance is always kept that way, as you typed it: the app doesn't read
-square calls from typed text, and never turns a square's line into a contra
-figure.
+square calls from typed text, never turns a square's line into a contra
+figure, and doesn't try it as contra or English figures either.
 
 #### What a line can say
 
@@ -893,6 +902,12 @@ reads callers' shorthand too:
 - `lead down the middle and back` is a lead down and a lead back, `ladies
   chain and back` a chain and a chain back to place, and `corners balance
   forward and back` one balance forward.
+- Mirror figures: `mirror gypsy` and `partners mirror shoulder round` are a
+  shoulder round by opposite shoulders. `partners shoulder round, men by the
+  right, women by the left` is one too, and which role takes which shoulder
+  is kept as its note, in your role words. `turn single away from partner`
+  and `turn single toward partner` turn relative to your partner, and so does
+  `partners turn single away from each other`.
 - Where a figure ends can follow it: `turn single, ending in original
   places`, `cross and end in progressed places`.
 
@@ -1430,10 +1445,13 @@ Your tags, ratings, notes, and everything else on each dance are kept exactly as
 they are — only figures that now recognize a known move are replaced. If there is
 nothing to upgrade, the app tells you that and leaves your collection alone.
 
-A figure is upgraded only to one of its own dance's type: an English dance's
-lines to English figures, and a contra dance's to contra figures. The app
-doesn't read square calls from text, so a square dance's lines stay as they
-are rather than becoming contra figures. Re-check upgrades lines only to
+A figure is upgraded to one of its own dance's type: an English dance's lines
+to English figures, and a contra dance's to contra figures. A line its own
+type can't read is tried as the other type's figures, as a typed line is (see
+[Free-text entry](#free-text-entry)): a contra dance imported from The Caller's
+Box with an English `siding` in it gets the English siding. The app doesn't
+read square calls from text, so a square dance's lines stay as they are rather
+than becoming contra or English figures. Re-check upgrades lines only to
 figures that come with the app, never to [your own figures](#your-own-figures).
 
 A star promenade line is upgraded only in a dance imported from ContraDB, The

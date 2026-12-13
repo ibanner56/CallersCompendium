@@ -828,9 +828,9 @@ FigureMatch? _formShortWavesDisplay(String text) {
 ///
 /// Only free-text entry calls it (`parseFreeTextFigureEntry`), so a figure the
 /// app displays reads back; it is not one of this reader's recognizers, so no
-/// import reads it, as for [readDisplayedCourtesyTurnWithWhom]. A source that
-/// writes trade the wave writes it bare (The Caller's Box), and the move is
-/// added with no census of how sources state its wave.
+/// import reads it, as for [readDisplayedCourtesyTurnWithWhom]. The Caller's
+/// Box writes trade the wave in its own gloss, which its own front end reads
+/// (`tcbGlossedHeading`), not in this display wording.
 FigureMatch? readDisplayedTradeTheWave(String text) {
   final s = _Scan(text);
   if (!s.eatPhrase('trade the wave - all step forward and face')) return null;

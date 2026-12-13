@@ -4039,9 +4039,10 @@ _Match? _formLongWave(List<String> w) {
 /// excluded: corpus evidence supports them as distinct whole-wave/line
 /// constructions rather than a two-dancer pass-by. Trade the wave is the
 /// `trade_the_wave` move since taxonomy v39, but no recognizer here reads it:
-/// a source's bare "Trade the wave" names none of the wave it ends in, so an
-/// import keeps it as text. Free-text entry reads the move's bare name, as it
-/// does every move's, and its whole display line
+/// a bare "Trade the wave" names none of the wave it ends in, so an import
+/// keeps it as text. The Caller's Box's glossed one, which names the wave,
+/// is read by its own front end (`tcbGlossedHeading`). Free-text entry reads
+/// the move's bare name, as it does every move's, and its whole display line
 /// (`readDisplayedTradeTheWave`, which no import calls).
 _Match? _tradePassBy(List<String> w) {
   if (_hasPhrase(w, ['trade', 'the', 'wave']) ||
