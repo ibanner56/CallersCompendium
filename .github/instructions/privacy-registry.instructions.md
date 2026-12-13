@@ -26,6 +26,10 @@ Code that decides whether a field may leave the device reads `EgressClass` from
 the registry rather than carrying its own allow-list, so there is exactly one
 place to change and no second list to drift.
 
+The generated sync allow-list records (for release prep; nothing reads it at
+runtime) which settings keys are shareable. After changing that, rerun
+`tool/generate_sync_allow_list.dart`, or `wire_mapping_test.dart` fails.
+
 ## What must be classified, and when
 
 Any new database column, settings key, or data-entry surface must be classified

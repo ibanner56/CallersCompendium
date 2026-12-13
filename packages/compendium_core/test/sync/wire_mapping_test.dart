@@ -3,6 +3,7 @@ import 'dart:io';
 
 import 'package:compendium_core/compendium_core.dart';
 import 'package:compendium_core/src/serialization/archive_entity_codec.dart';
+import 'package:compendium_core/src/sync/generated_sync_allow_list.dart';
 import 'package:compendium_core/src/sync/sync_event_rule_body.dart';
 import 'package:compendium_core/src/sync/sync_glossary_body.dart';
 import 'package:compendium_core/testing.dart';
@@ -55,6 +56,81 @@ void main() {
       ).readAsStringSync().replaceAll('\r\n', '\n'),
       generator.renderSyncAllowList(),
     );
+  });
+
+  group('settings admission record', () {
+    DataClassification classified(EgressClass egress) => DataClassification(
+      term: DpvTerm.nonPersonal,
+      subject: DataSubject.appUser,
+      egress: egress,
+    );
+
+    test('records narrowing entries and leaves out the ones that change '
+        'nothing', () {
+      final shareable = classified(EgressClass.shareable);
+      final local = classified(EgressClass.deviceLocal);
+      final scoped = classified(EgressClass.deviceScoped);
+      final admission = generator.settingsAdmission(
+        exact: {
+          'a': shareable,
+          'p:local': local, // under a shareable prefix: narrows it
+          'p:': local, // spelled like the prefix: the exact key still wins
+          'q:x': local, // under no shareable prefix
+        },
+        prefixes: {
+          'p:': shareable,
+          'p:own:': scoped, // a longer prefix under it: narrows it
+          'z:': scoped, // under no shareable prefix
+        },
+      );
+      expect(admission.keys, ['a']);
+      expect(admission.prefixes, ['p:']);
+      expect(admission.narrowingKeys, ['p:', 'p:local']);
+      expect(admission.narrowingPrefixes, ['p:own:']);
+    });
+
+    test('an exact key and a prefix of the same spelling record apart', () {
+      // `p:xy` is admitted in the first registry and refused in the second,
+      // so the two must not render identically.
+      final shareable = classified(EgressClass.shareable);
+      final local = classified(EgressClass.deviceLocal);
+      final asKey = generator.settingsAdmission(
+        exact: {'p:x': local},
+        prefixes: {'p:': shareable},
+      );
+      final asPrefix = generator.settingsAdmission(
+        exact: {},
+        prefixes: {'p:': shareable, 'p:x': local},
+      );
+      expect(asKey.narrowingKeys, ['p:x']);
+      expect(asKey.narrowingPrefixes, isEmpty);
+      expect(asPrefix.narrowingKeys, isEmpty);
+      expect(asPrefix.narrowingPrefixes, ['p:x']);
+    });
+
+    test('every recorded key and prefix classifies as the record says', () {
+      expect(generatedShareableSettingsKeys, isNotEmpty);
+      expect(generatedShareableSettingsPrefixes, isNotEmpty);
+      for (final key in generatedShareableSettingsKeys) {
+        expect(
+          classifySettingsKey(key)?.egress,
+          EgressClass.shareable,
+          reason: key,
+        );
+      }
+      for (final prefix in generatedShareableSettingsPrefixes) {
+        expect(
+          settingsPrefixClassifications[prefix]?.egress,
+          EgressClass.shareable,
+          reason: prefix,
+        );
+      }
+      // Empty while test/privacy/settings_registry_test.dart forbids a key or
+      // prefix under another registered prefix. If that rule is relaxed, this
+      // fails: check the narrowing sets record what the server now refuses.
+      expect(generatedNarrowingSettingsKeys, isEmpty);
+      expect(generatedNarrowingSettingsPrefixes, isEmpty);
+    });
   });
 
   test('maps every real archive wire path to a classified source field', () {
