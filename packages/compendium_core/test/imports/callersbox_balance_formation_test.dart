@@ -282,9 +282,11 @@ void main() {
     });
 
     test("after a subset's balance, which stays its own figure", () async {
+      // A partner two-person petronella is one a plain `Partner balance`
+      // folds into, so only the shape holds this balance back.
       final figures = await _figuresFor([
         '(4) Partner balance diamond',
-        '(4) Petronella turn',
+        '(4) Partner two-person petronella turn',
       ]);
       expect(figures, hasLength(2));
       expect(figures.first.move, 'balance');

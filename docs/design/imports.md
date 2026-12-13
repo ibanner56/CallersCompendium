@@ -4596,7 +4596,7 @@ subject, so its display text reads back.
   petronella after it: the maintainer asked for the balance, then the
   petronella without one. A balance in a shape is held out of every fold
   (`balanceStatesShape`), and the petronella keeps the balance its own line
-  states, as every imported petronella does since contra v41: a line that
+  states, as every Caller's Box petronella does since contra v41: a line that
   states none is `balance: false`. *(Agent's call: a custom shape, not a
   ring with the size as a note, which would say a ring of the whole set.)*
   The balance's `who` stays
