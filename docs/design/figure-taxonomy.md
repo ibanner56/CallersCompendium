@@ -3518,9 +3518,8 @@ If the amended change needs that pass to re-run, it needs a marker of its own.
     formation there. An importer that reads its lines through free-text entry
     sets its own formation first, which then stands: the Dance Organiser
     importer passes the formation its file's Format states, or none for an
-    empty Format. A line read with neither set, as Re-check reads, and as the
-    Caller's Companion importer still reads, leaves a trail buddy as
-    written.
+    empty Format. A line read with neither set, as the Caller's Companion
+    importer still reads, leaves a trail buddy as written.
   - **`fifthNeighbors`** is `N5`, and **`fives`** the fifth couple, the token
     ECD's selectors already use, as v40 added `threes` and `fours`.
   - **Ruled out**, so still read as written: `N6`+, `N-n`, `S3`+, `S-n`,
@@ -3544,8 +3543,15 @@ If the amended change needs that pass to re-run, it needs a marker of its own.
     reader already kept, so the importer and Re-check agree on `role2s chain
     to opposite neighbor`.
   - **Re-check:** reads `Opposite neighbor`, `N5` and `Fives` lines as the
-    importer does. A trail buddy stays custom on Re-check until it knows the
-    dance's formation (#2907's second stage, on #2891's provenance plumbing).
+    importer does. It reads a trail buddy (`Trail buddy`, `TB`) by the
+    dance's formation in a Caller's Box dance alone (`FigureReparser` passes
+    the formation beside #2891's source), and leaves it custom in a dance
+    from any other source, as those imports do. The formation is the one the
+    dance records now, so a Caller's Box dance whose source stated none, which
+    import recorded as duple improper and read with none, reads its trail
+    buddy as the shadows on Re-check *(the implementer's call; rejected:
+    reading only a four- or three-face-four, which would leave every
+    pre-v41 duple import's trail buddy custom)*.
   - A balance's pair of hand codes (`(ORH,WLH)`) writes a set of two words
     as words in its note ("opposite neighbors by the right, role2s by the
     left"), so the token is not shown as stored. The corpus golden's two `O`

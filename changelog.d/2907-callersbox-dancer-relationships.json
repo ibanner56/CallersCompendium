@@ -3,12 +3,12 @@
   "user_visible": true,
   "app": {
     "added": [
-      "Four more dancer groups: opposite neighbors and trail buddies, for four-facing-four and three-facing-three dances, plus fifth neighbors and fives. Imports from The Caller's Box now read \"opposite neighbor\" (O, ON), N5 and fives instead of keeping the line as written. A Caller's Box or Dance Organiser \"trail buddy\" (TB) is the trail buddy in a four-facing-four or three-facing-three dance and the shadow in any other formation the dance states; with no formation stated the line is kept as written. Typing \"trail buddy\" into a figure always means the trail buddy. The figure editor offers opposite neighbors and trail buddies only in a four-facing-four or three-facing-three dance, or when the figure already uses one."
+      "Four more dancer groups: opposite neighbors and trail buddies, for four-facing-four and three-facing-three dances, plus fifth neighbors and fives. Imports from The Caller's Box now read \"opposite neighbor\" (O, ON), N5 and fives instead of keeping the line as written. A Caller's Box or Dance Organiser \"trail buddy\" (TB) is the trail buddy in a four-facing-four or three-facing-three dance and the shadow in any other formation the dance states; with no formation stated the line is kept as written. Typing \"trail buddy\" into a figure always means the trail buddy. The figure editor offers opposite neighbors and trail buddies only in a four-facing-four or three-facing-three dance, or when the figure already uses one. Re-check upgrades a Caller's Box dance's trail buddy lines the same way, by the dance's formation."
     ]
   },
   "core": {
     "added": [
-      "Taxonomy v41: dancer sets `fives`, `fifthNeighbors`, `oppositeNeighbors` and `trailBuddies` (also `hey.meetTarget` choices). `withDanceFormation`/`withOwnWording` (`taxonomy/dance_formation_context.dart`) set the formation a trail buddy reads in; `tcbPassPerson` decodes a Caller's Box people code, `TB` included. `offerableDancerSets` takes a `formation`, holds back `ParamVocab.fourFaceFourRelationships` outside `fourFaceFourShapes`, and retains every token of a list `currentValue`."
+      "Taxonomy v41: dancer sets `fives`, `fifthNeighbors`, `oppositeNeighbors` and `trailBuddies` (also `hey.meetTarget` choices). `withDanceFormation`/`withOwnWording` (`taxonomy/dance_formation_context.dart`) set the formation a trail buddy reads in; `tcbPassPerson` decodes a Caller's Box people code, `TB` included. `offerableDancerSets` takes a `formation`, holds back `ParamVocab.fourFaceFourRelationships` outside `fourFaceFourShapes`, and retains every token of a list `currentValue`. `FigureReparser` and `reparseImportGapFigures` take the dance's `formation`, which reads a trail buddy in a Caller's Box dance."
     ]
   }
 }
