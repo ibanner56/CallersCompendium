@@ -7,7 +7,8 @@ import '../taxonomy/form_figures.dart';
 import '../taxonomy/taxonomy.dart';
 import 'beat_implied_balance.dart';
 import 'callersbox_figure_dialect.dart';
-import 'contradb_figure_dialect.dart' show mentionsStarPromenade;
+import 'contradb_figure_dialect.dart'
+    show mentionsStarPromenade, parseContraDbFigureLine;
 import 'ecd_bars.dart';
 import 'while_container.dart' show forwardAndBackSide;
 import 'ecd_figure_parser.dart';
@@ -48,9 +49,13 @@ const int maxReparseTextLength = 2000;
 ///   String no longer than [maxReparseTextLength]; beats coerced to a safe
 ///   non-negative int). [parseFigureLineFanOut] itself never throws (parse-
 ///   never-fails), so a malformed line degrades to custom rather than crashing.
-/// - A line naming a star promenade is never upgraded (#2789): its stored text
-///   does not say whether its subject is ContraDB's center or The Caller's
-///   Box's `who`, so only a re-import structures it.
+/// - A line naming a star promenade is read by the dance's [source] (#2891):
+///   its stored text does not say whether its subject is ContraDB's center or
+///   the dancer picked up (`who`), but the dance's provenance does. A ContraDB
+///   dance's line is read as a ContraDB import reads it
+///   ([parseContraDbFigureLine] with `fromContraDb`); a Caller's Box or
+///   Caller's Companion dance's through the fan-out, which reads the subject
+///   as `who`; any other source, or none, leaves it custom.
 /// - When nothing changes the input list is returned unchanged (identity
 ///   preserved) so repository callers can cheaply skip the write.
 ///
@@ -71,6 +76,7 @@ FigureReparseOutcome reparseImportGapFigures(
   Taxonomy? taxonomy,
   String? meter,
   PhraseStructure? phraseStructure,
+  ProvenanceSource? source,
 }) {
   BarTiming? timing;
   if (phraseStructure != null) {
@@ -95,6 +101,7 @@ FigureReparseOutcome reparseImportGapFigures(
             meter: meter,
             timing: timing,
             phraseStructure: phraseStructure,
+            source: source,
             startBeat: startBeat,
           )
         : _tryUpgradeLeaf(
@@ -103,6 +110,7 @@ FigureReparseOutcome reparseImportGapFigures(
             meter: meter,
             timing: timing,
             phraseStructure: phraseStructure,
+            source: source,
             startBeat: startBeat,
           );
     final replacement = result?.figure;
@@ -141,6 +149,7 @@ FigureReparseOutcome reparseImportGapFigures(
   String? meter,
   BarTiming? timing,
   PhraseStructure? phraseStructure,
+  ProvenanceSource? source,
   int startBeat = 0,
 }) {
   if (!figure.isContainer) return null;
@@ -160,6 +169,7 @@ FigureReparseOutcome reparseImportGapFigures(
             meter: meter,
             timing: timing,
             phraseStructure: phraseStructure,
+            source: source,
             startBeat: childStart,
           )
         : _tryUpgradeLeaf(
@@ -175,6 +185,7 @@ FigureReparseOutcome reparseImportGapFigures(
             meter: meter,
             timing: timing,
             phraseStructure: phraseStructure,
+            source: source,
             startBeat: childStart,
           );
     final replacement = result?.figure;
@@ -230,6 +241,7 @@ bool _isLegalContainerChild(Figure parent, Figure child) {
   String? meter,
   BarTiming? timing,
   PhraseStructure? phraseStructure,
+  ProvenanceSource? source,
   int startBeat = 0,
 }) {
   final replacement = _tryUpgrade(
@@ -239,6 +251,7 @@ bool _isLegalContainerChild(Figure parent, Figure child) {
     meter: meter,
     timing: timing,
     phraseStructure: phraseStructure,
+    source: source,
     startBeat: startBeat,
   );
   if (replacement == null ||
@@ -257,6 +270,7 @@ Figure? _tryUpgrade(
   String? meter,
   BarTiming? timing,
   PhraseStructure? phraseStructure,
+  ProvenanceSource? source,
   int startBeat = 0,
 }) {
   if (!figure.isCustom || figure.customOrigin != CustomOrigin.importGap) {
@@ -300,26 +314,37 @@ Figure? _tryUpgrade(
       walkthroughOverride: figure.walkthroughOverride,
     );
   }
-  // A star promenade stays custom (#2789): the stored text does not say whose
-  // wording it is, and the two sources read its subject differently. ContraDB's
-  // names the dancers in the center, The Caller's Box's the dancer picked up
-  // (`who`), and the fan-out reads it the second way. A ContraDB custom is
-  // structured only by a re-import, which knows its source *(agent's call,
-  // 2026-12-12; rejected: reading it as The Caller's Box's, which put
-  // ContraDB's center in `who` from v26 on; routing by the dance's source is
-  // #2891)*.
-  if (mentionsStarPromenade(line.text)) return null;
+  // A star promenade's subject is read by the dance's source (#2891): the
+  // stored text does not say whose wording it is, and ContraDB's subject names
+  // the dancers in the center where The Caller's Box's and Caller's
+  // Companion's name the dancer picked up (`who`), as the fan-out reads it.
+  // A ContraDB line is read as its import reads it (the maintainer's ruling
+  // on #2891, 2026-12-13, which retires #2789's acceptance criterion 5 for
+  // the re-check). Any other source, or none, keeps the line custom (the
+  // same ruling): CSV, JSON and published-collection text may be worded
+  // either way, and from v26 to v40 the fan-out put ContraDB's center in
+  // `who`.
+  final starPromenade = mentionsStarPromenade(line.text);
+  if (starPromenade && !_readsStarPromenadeSubject(source)) return null;
 
-  final read = parseFigureLineFanOut(
-    line.text,
-    beats: line.beats,
-    progression: figure.progression,
-    taxonomy: taxonomy,
-    // Same rule as free-text entry: a saved import-gap custom whose line only
-    // parses with a leftover move/`and back`/number note must stay custom, or
-    // this upgrade would undo the demotion that made it one.
-    demoteNoteTails: true,
-  );
+  final read = starPromenade && source == ProvenanceSource.contradb
+      ? parseContraDbFigureLine(
+          line.text,
+          beats: line.beats,
+          progression: figure.progression,
+          taxonomy: taxonomy,
+          fromContraDb: true,
+        )
+      : parseFigureLineFanOut(
+          line.text,
+          beats: line.beats,
+          progression: figure.progression,
+          taxonomy: taxonomy,
+          // Same rule as free-text entry: a saved import-gap custom whose line
+          // only parses with a leftover move/`and back`/number note must stay
+          // custom, or this upgrade would undo the demotion that made it one.
+          demoteNoteTails: true,
+        );
   // A side of a meanwhile, or a part of a modifier, reads a forward and back
   // as an import now reads that side ([forwardAndBackSide], #2808), so a
   // side stored before then as custom text is upgraded too.
@@ -368,3 +393,16 @@ String? _mergeNotes(String? original, String? parsed) {
   if (parsed == null) return original;
   return '$original; $parsed';
 }
+
+/// Whether the re-check reads a star promenade line of a dance from [source]
+/// (#2891): ContraDB's by its own reading, and The Caller's Box's and Caller's
+/// Companion's by the fan-out, whose grammar puts the dancer picked up first.
+bool _readsStarPromenadeSubject(ProvenanceSource? source) => switch (source) {
+  ProvenanceSource.contradb ||
+  ProvenanceSource.callersbox ||
+  ProvenanceSource.callersCompanion => true,
+  ProvenanceSource.manual ||
+  ProvenanceSource.json ||
+  ProvenanceSource.publishedCollection ||
+  null => false,
+};

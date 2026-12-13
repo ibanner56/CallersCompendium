@@ -3792,6 +3792,18 @@ class DanceRepository {
               ])
               ..where(_db.dances.deletedAt.isNull()))
             .get();
+    // Each dance's provenance, which says how a star promenade line reads
+    // (#2891), in one query rather than one per dance. Read as text, so a
+    // source this build does not know leaves the line custom rather than
+    // aborting the scan.
+    final sourceByName = ProvenanceSource.values.asNameMap();
+    final sources = <String, ProvenanceSource>{
+      for (final r in await (_db.selectOnly(
+        _db.provenance,
+      )..addColumns([_db.provenance.danceId, _db.provenance.source])).get())
+        r.read(_db.provenance.danceId)!:
+            ?sourceByName[r.read(_db.provenance.source)],
+    };
 
     final previews = <CustomReparsePreview>[];
     for (final row in rows) {
@@ -3808,6 +3820,7 @@ class DanceRepository {
         UnreadableFigures() => null,
       };
       if (figures == null) continue;
+      final id = row.read(_db.dances.id)!;
       final outcome = reparse(
         figures,
         taxonomy: _parseTaxonomy(row.readWithConverter(_db.dances.form)!),
@@ -3817,11 +3830,12 @@ class DanceRepository {
         phraseStructure: PhraseStructure.parseOrStandard(
           row.read(_db.dances.phraseStructure) ?? '',
         ),
+        source: sources[id],
       );
       if (outcome.upgradedCount > 0) {
         previews.add(
           CustomReparsePreview(
-            danceId: row.read(_db.dances.id)!,
+            danceId: id,
             title: row.read(_db.dances.title)!,
             upgradeCount: outcome.upgradedCount,
           ),
@@ -3873,6 +3887,7 @@ class DanceRepository {
           taxonomy: _parseTaxonomy(dance.form),
           meter: dance.meter,
           phraseStructure: dance.phraseStructure,
+          source: dance.provenance?.source,
         );
         if (outcome.upgradedCount == 0) return null;
         return dance.copyWith(figures: outcome.figures, updatedAt: now);
