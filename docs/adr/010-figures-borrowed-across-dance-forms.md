@@ -621,12 +621,14 @@ one pull request per step, in this order. Each step updates this section.
    borrowed line as read, and names no figure, so it shows no label; the
    rows it inserts carry it. The rejected alternative added the label to the
    preview, which would need it to name each line's figures.
-   *Known misreading, deferred:* three Caller's Box lines in contra dances
-   that call a square-style grand chain for one role ("Robins grand chain,
-   form ring of 8") now read as ECD's grand chain, a grand right and left
-   for all. *The maintainer decided* (13 December 2026) to add the square
-   figure to the square taxonomy so it can be borrowed from there (#2950),
-   and to defer this here for now.
+   *Known misreading, since fixed:* three Caller's Box lines in contra
+   dances that call a square-style grand chain for one role ("Robins grand
+   chain (with Opposite)") read as ECD's grand chain, a grand right and left
+   for all. *The maintainer decided* (13 December 2026) first to borrow the
+   square figure, then, as contra's `chain` shadows the square one, to add
+   a contra `grand_chain` of its own (both recorded on #2950). It shares
+   ECD's name, so it shadows ECD's as a borrowed figure, and those lines
+   read as contra's.
 5. **The silent upgrade** (§4.6): not started. *The maintainer decided*
    (12 December 2026) that the pass over the collection is gated by a
    per-installation marker holding a fingerprint of the twin tables, and runs

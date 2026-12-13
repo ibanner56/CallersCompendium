@@ -2536,7 +2536,7 @@ _Match? _chain(List<String> w) {
 ///
 /// ```text
 /// <role>? "grand" <role>? "chain" (<count> "place"|"places")?
-///                                  ("to" <dancer> <neighbour number>?)?
+///      ("to" (<dancer> | "corner(s)" | "opposite(s)") <neighbour number>?)?
 /// ```
 ///
 /// The Caller's Box writes the role first (`Robins grand chain`), its
@@ -2545,10 +2545,10 @@ _Match? _chain(List<String> w) {
 /// [_chain] does. Only a role is a grand chain's `who`: any other dancer
 /// set declines the line. A `to <dancer>` target ([_takeToTarget]: one
 /// dancer word or, since v41, a two-word series name such as `to opposite
-/// neighbor`, with a neighbour number after it), is kept as the note in the
-/// line's words, as [_chain] keeps its own; anything else left over declines
-/// the line to custom. The Caller's Box's `to corner C2` is its front end's
-/// (`_tcbToNumberedTarget`).
+/// neighbor`, with a neighbour number after it), or a bare `to opposite(s)`
+/// or `to corner(s)`, is kept as the note in the line's words, as [_chain]
+/// keeps its own; anything else left over declines the line to custom. The
+/// Caller's Box's `to corner C2` is its front end's (`_tcbToNumberedTarget`).
 _Match? _grandChain(List<String> w) {
   final grand = w.indexOf('grand');
   if (grand == -1 || grand > 1) return null;
@@ -2572,11 +2572,25 @@ _Match? _grandChain(List<String> w) {
     places = count;
     w.removeRange(0, 2);
   }
-  final note = w.isNotEmpty && w[0] == 'to' ? _takeToTarget(w, 0) : null;
+  var note = w.isNotEmpty && w[0] == 'to' ? _takeToTarget(w, 0) : null;
+  if (note == null &&
+      w.length >= 2 &&
+      w[0] == 'to' &&
+      _isGrandChainTarget(w[1])) {
+    final end = w.length > 2 && _neighborNumbers.contains(w[2]) ? 3 : 2;
+    note = w.sublist(0, end).join(' ');
+    w.removeRange(0, end);
+  }
   _dropFiller(w);
   if (w.isNotEmpty) return null;
   return _Match('grand_chain', {'who': ?who, 'places': ?places}, note);
 }
+
+/// Whether [word] is the square's bare `corner` or `opposite`, which a grand
+/// chain usually goes to and which [_takeToTarget] does not read (they are
+/// not [dancerWords] keys). Kept as the note, as written.
+bool _isGrandChainTarget(String word) =>
+    _cornerWords.contains(word) || word == 'opposite' || word == 'opposites';
 
 // The Caller's Box's standalone courtesy turn (taxonomy v23). Grammar:
 //
