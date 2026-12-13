@@ -4324,8 +4324,9 @@ bumps](#dance-links-and-taxonomy-bumps)).
 - v2, also (a forward and back on a diagonal, #2968, ADR-006 §7.5):
     `ecd_forward_and_back.where` gains `rightDiagonal` and `leftDiagonal`
     (the maintainer asked on 2026-12-13). The rest is the author's call unless
-    noted:
-    - **A `choice`, not a `direction`.** The values are the shared direction
+    noted (the maintainer also ruled that an unsided diagonal stays text):
+    - **A `choice`, not a `direction`** (the maintainer's ruling of
+      2026-12-13, taking the author's recommendation). The values are the shared direction
       vocabulary's strings, added to the existing `choice`. Rejected: making
       `where` a `direction` kind, which words `up` as "facing up" and would
       change the canonical text of every stored `up a double`. A `choice` has

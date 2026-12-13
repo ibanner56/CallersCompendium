@@ -201,7 +201,7 @@ void main() {
       // must still carry each side exactly and validate as the same figure.
       final figures = [
         for (final side in ['rightDiagonal', 'leftDiagonal'])
-          Figure(
+          testFigure(
             move: 'ecd_forward_and_back',
             params: {
               'who': const ['partners'],

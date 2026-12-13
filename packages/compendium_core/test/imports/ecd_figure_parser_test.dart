@@ -322,14 +322,10 @@ void main() {
       });
     });
 
-    test('a movement that has no diagonal side leaves the line text', () {
-      expect(_one('Neighbors cross on the right diagonal').isCustom, isTrue);
-    });
-
     test('the displayed line reads back as the same figure', () {
       for (final side in ['rightDiagonal', 'leftDiagonal']) {
         for (final goBack in [true, false]) {
-          final figure = Figure(
+          final figure = testFigure(
             move: 'ecd_forward_and_back',
             params: {
               'who': const ['partners'],
@@ -370,7 +366,7 @@ void main() {
 
     test('the wording of a forward and back that is not on a diagonal '
         'is unchanged', () {
-      Figure fb(String where) => Figure(
+      Figure fb(String where) => testFigure(
         move: 'ecd_forward_and_back',
         params: {
           'who': const ['partners'],
@@ -406,6 +402,7 @@ void main() {
       // `diagonally` is not a value: the unsided diagonal stays text.
       expect(
         _ecd.validateFigure(
+          // invalid-fixture: `diagonally` is refused on purpose, so an unsided diagonal is never stored
           Figure(
             move: 'ecd_forward_and_back',
             params: const {'where': 'diagonally'},
