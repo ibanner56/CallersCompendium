@@ -52,6 +52,7 @@ String _show(Figure figure) => _renderer.render(figure, Dialect.canonical);
 
 void main() {
   _heyStartersEachShown();
+  _heyForFiveShown();
   _ecdKeywordsNameOneMove();
   group('the registry', () {
     test('holds exactly ADR-006 §7\'s movements, each prefixed', () {
@@ -991,6 +992,26 @@ void _ecdKeywordsNameOneMove() {
   });
 }
 
+void _heyForFiveShown() {
+  // #2873: hey_for_six's template, with a fraction and a shoulder.
+  test('a hey for five shows its fraction and shoulder', () {
+    expect(
+      _show(
+        testFigure(
+          move: 'ecd_hey_for_five',
+          params: const {
+            'who': ['ones'],
+            'whom': 'neighbors',
+            'shoulder': 'right',
+            'fraction': 'half',
+          },
+        ),
+      ),
+      'half hey for five, ones pass neighbor right shoulder to start',
+    );
+  });
+}
+
 void _heyStartersEachShown() {
   test('a hey shows a stated who or whom on its own', () {
     Figure hey(String move, Map<String, Object?> params) =>
@@ -1021,11 +1042,9 @@ void _heyStartersEachShown() {
         hey('ecd_hey_for_five', {
           'who': ['ones'],
           'whom': 'neighbors',
-          'shoulder': 'right',
-          'fraction': 'half',
         }),
       ),
-      'half hey for five, ones pass neighbor right shoulder to start',
+      'hey for five, ones pass neighbor',
     );
     expect(
       _show(hey('ecd_dolphin_hey', {'whom': 'neighbors'})),

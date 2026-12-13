@@ -2128,11 +2128,10 @@ void main() {
       });
     });
 
-    // #2874: the set winding in towards the centre of a ring, or out of it.
     // #2873: a hey for five, a movement of its own (the maintainer's choice
     // of 13 December 2026), and every hey under each of its names.
     group('hey for five', () {
-      test('each spelling the ECDDB assessment found', () {
+      test('each spelling #2873 names, and `hey of five`', () {
         for (final line in const [
           'hey for five',
           'hey for 5',
@@ -2197,6 +2196,7 @@ void main() {
       });
     });
 
+    // #2874: the set winding in towards the centre of a ring, or out of it.
     group('spiral', () {
       test('in or out, a direction and how far round', () {
         reads('1s spiral in clockwise once and a half', 'ecd_spiral', {
