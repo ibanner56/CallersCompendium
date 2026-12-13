@@ -995,8 +995,8 @@ class _TopNavTab extends StatelessWidget {
                       style: labelStyle?.copyWith(
                         color: foreground,
                         fontWeight: selected
-                            ? FontWeight.w600
-                            : FontWeight.w500,
+                            ? FontWeight.w700
+                            : FontWeight.w400,
                       ),
                     ),
                   ],
