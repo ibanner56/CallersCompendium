@@ -44,7 +44,8 @@ class SettingsSearchEntry {
   /// The section that shows this setting.
   final SettingsSection section;
 
-  /// The row's localized title.
+  /// The row's localized title, exactly as the pane shows it: choosing the
+  /// result finds the row on screen by this text.
   final String Function(AppLocalizations l10n) label;
 
   /// Extra lowercase English search terms.
@@ -78,6 +79,9 @@ class SettingsSearchEntry {
 /// and every key indexed here must still appear in a pane. A row titled some
 /// other way (a heading `Text`, a field's `labelText`, a button's label) is
 /// held only by the second check, so adding one is still a manual obligation.
+/// `settings_screen_test.dart` also chooses every result offered and checks
+/// that its row comes to rest on screen, which holds each label to its row's
+/// text and each [SettingsSearchEntry.groups] key to a group around it.
 ///
 /// A row a section shows only in some states carries a visibility predicate
 /// ([SettingsSearchEntry.visible]), so the result opens a section that really

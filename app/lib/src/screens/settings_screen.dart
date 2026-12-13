@@ -189,7 +189,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
 
   /// Shows the section that holds a search result: in place on the wide
   /// layout, as its own page on the narrow one, and clears the query so the
-  /// normal navigation comes back.
+  /// normal navigation comes back. Then [revealSettingsRow] opens the groups
+  /// around the row and scrolls it into view.
   void _openResult(SettingsSearchEntry entry, {required bool sideBySide}) {
     final label = entry.label(AppLocalizations.of(context));
     setState(() {
