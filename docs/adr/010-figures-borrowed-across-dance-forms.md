@@ -821,11 +821,22 @@ one pull request per step, in this order. Each step updates this section.
    same edit changes a count either way, so a dance changed back to contra
    keeps its English counts, and English again converts none
    (`DanceEditorController._countsInEnglishBars`, true for a dance opened
-   English; kept with each undo step, not persisted; a restored autosave
-   draft takes it from its form). This was chosen over giving the counts
-   back on a change back to contra, which was built and reviewed first and
-   still converted twice in some sequences of edits, and over remembering
-   each figure's conversion.
+   English, and set by the first change from contra to English; kept with
+   each undo step, not persisted). The maintainer chose this over the
+   agent's restore-on-change-back, which review kept finding holes in, and
+   over remembering each figure's conversion.
+   *Agent's call:* the mark is not persisted, so a dance opened again, or a
+   restored autosave draft, takes it from its form: one left contra after
+   its counts were converted (made English, then contra, then saved, or
+   the app closed before saving) converts them again on its next change to
+   English, a pass through picked in contra going 2, 3 and then 4½ (left
+   at 3, as no whole count) and a circle 8, 12 and 18 in 3/4. The rejected
+   alternative kept the mark in the autosave draft, a change to a
+   persisted format, and would still lose it for a dance saved contra.
+   *Agent's call:* a change to English from a square converts nothing and
+   leaves the mark as it is, so a later change from contra still converts.
+   The rejected alternative converted from a square too, beyond the
+   decision's "contra to English".
    A change of Type from any other form, or from English to contra, changes
    no count; a stated
    count the upgrade meets anywhere else (an import, a sync, the pass over
