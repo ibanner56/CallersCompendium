@@ -680,8 +680,8 @@ one pull request per step, in this order. Each step updates this section.
    per-installation marker holding a fingerprint of the twin tables, and runs
    when the fingerprint changes. The rejected alternatives were a version
    number bumped by hand and a scan at every launch.
-   *Reviewer's call* (the agent session that reviewed step 5, not the
-   maintainer): every automatic upgrade — after a sync pass, after an
+   *Agent's call* (the implementing session, after its review of step 5;
+   not the maintainer): every automatic upgrade — after a sync pass, after an
    archive restore and in the pass over the collection — is stamped one
    stored tick past the `updatedAt` of the body it rewrote, not at the
    clock or the backup's creation time. It then outranks only that body: a
@@ -691,7 +691,7 @@ one pull request per step, in this order. Each step updates this section.
    devices that upgrade the same version write the same body under the
    same stamp. The rejected alternative stamped at the clock (or, for a
    restore, the backup's creation time), which can beat such an edit.
-   *Reviewer's call* (likewise): the marker is written once the pass has
+   *Agent's call* (likewise): the marker is written once the pass has
    examined every candidate, even if some dance failed. The rejected
    alternative withheld it after any failure, rerunning the whole pass at
    every launch, with no cap, while one dance stayed unwritable.

@@ -1228,8 +1228,8 @@ class CompendiumRepositories {
   /// reported to [onRecoverableError], and the pass goes on; once it has
   /// examined every candidate the marker is written, failures or not, and
   /// a dance that failed is upgraded at its next save, or after the next sync
-  /// pass that applies a dance. *Reviewer's call* (the agent session that
-  /// reviewed this change, not the maintainer): the marker is written once
+  /// pass that applies a dance. *Agent's call* (the implementing
+  /// session, not the maintainer): the marker is written once
   /// the pass completes; the
   /// rejected alternative withheld it after any failure, rerunning the whole
   /// pass at every launch with no cap while one dance stayed unwritable. A
