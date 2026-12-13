@@ -3387,7 +3387,10 @@ Which is which, derived from the code rather than from memory:
   from the 2026-12-09 re-survey: `_tcbToNumberedTarget` reads `role2s chain
   to shadow S2` and `role1s orbit … to corner C1` as the chain or orbit with
   the target as its note (no param holds it), and leaves any other move to
-  read as before; `_tcbStandStill` reads `Do nothing` and a bare `Stand
+  read as before; a chain's bare `to opposite(s)` or `to corner(s)` is kept
+  as its note by the shared grammar (as a grand chain's is), so the importer,
+  Re-check and typed entry read `Robins chain to opposite` alike (#2997);
+  `_tcbStandStill` reads `Do nothing` and a bare `Stand
   still` as `stand_still`; and a whole `Hey 1 (…)` is a full hey, its pass
   list decoded as for `Hey (…)` (so `(WR;N2L;MR;PL)` is `pass1: role2s`,
   `pass2: nextNeighbors`, as the maintainer read it), and a hey's trailing
