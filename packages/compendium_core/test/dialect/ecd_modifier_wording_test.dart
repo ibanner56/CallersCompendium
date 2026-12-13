@@ -1,4 +1,6 @@
 import 'package:compendium_core/compendium_core.dart';
+import 'package:compendium_core/src/dialect/ecd_display.dart'
+    show ecdArticledFigures;
 import 'package:compendium_core/testing.dart';
 import 'package:test/test.dart';
 
@@ -101,6 +103,18 @@ void main() {
   test('every English movement and alias has a wording here', () {
     expect(expected.keys.toSet(), englishIds);
   });
+
+  // The line reader skips an article before exactly the figures a modifier
+  // words "with a" (#2995), and both read one list.
+  test(
+    '"with a" is the wording of exactly the figures that take an article',
+    () {
+      expect({
+        for (final MapEntry(key: move, value: words) in expected.entries)
+          if (words.startsWith('with a ')) move.substring('ecd_'.length),
+      }, ecdArticledFigures);
+    },
+  );
 
   test('every English movement and alias has a wording of its own, so none '
       'is left to "-ing" on its last word', () {

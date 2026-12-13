@@ -4425,6 +4425,31 @@ ECD dance.
   balance's own return, so `balance forward and back` is one balance with
   `where = forward` (the maintainer, same day); after a forward and back or a
   galop it is that movement's `goBack`.
+- **Words the display writes before a figure** (#2995). A step may open with
+  an article, `a circular hey`, `a slow circular hey`, `a mad robin`, or, after
+  its subject, with `dance`, then an optional article: `ones dance a circular
+  hey`, `ones dance slow rights and lefts`, `ones dance 3 changes of a
+  circular hey`. The article is read only before the figures a modifier words
+  "with a" (`ecdArticledFigures`, which the renderer's modifier wording also
+  reads, so one list serves both), by the verb's rule, so each alias reads
+  (`a square hey`). The maintainer ruled that this is the list to honour, in
+  the #2995 triage, 13 December 2026; the alternative, an article before any
+  verb, was rejected, since `a set` and `a cross` would read. `dance` is read
+  after a subject, before any movement (`ones dance circle left` reads as
+  `ones circle left`), though the display writes it only before a circular
+  hey, rights and lefts, grand chain and right and left through. Both are
+  read at any step of a sequence (`partner set and a circular hey`), not only
+  the line's first. `a set`, `a rights and lefts`, `ones a circular hey` and
+  `dance a circular hey` stay custom. A contra dance borrows these readings
+  as it does any other of this grammar (ADR-010 §4.4). A modifier child's
+  "with a mad robin" is not read back (ADR-006 §5.6).
+  - **Still text.** A circular hey that names whom (`ones dance a circular
+    hey, partner pass left shoulder`) stays custom: the tail would read as a
+    second step, a pass through. The tails the display writes for a right and
+    left through (`, with hands`, `, courtesy turning partners`), a grand
+    chain and rights and lefts (`, starting with partners`) are not read
+    either, nor is `ones role1` for a single dancer or an Oxford comma in a
+    subject. They were not read before.
 - **Not guessed.** A bare `hey` (no number of dancers), a turn with no hand,
   `up` or `down` without a distance (`robin up`), and a bare side after
   `cross` (hand or shoulder?) stay custom. So does a word the movement has no

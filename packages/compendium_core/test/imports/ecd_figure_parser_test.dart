@@ -1,4 +1,6 @@
 import 'package:compendium_core/compendium_core.dart';
+import 'package:compendium_core/src/dialect/ecd_display.dart'
+    show ecdArticledFigures;
 import 'package:compendium_core/src/taxonomy/dance_vocabulary.dart'
     show dancerWords;
 import 'package:compendium_core/testing.dart';
@@ -3132,6 +3134,301 @@ void main() {
         expect(f.subFigures.map((c) => c.move), ['ecd_cast', 'ecd_lead']);
         staysCustom('As 1s cast down');
       });
+    });
+  });
+
+  group('the article and "dance" the display writes (#2995)', () {
+    final renderer = FigureRenderer(_ecd);
+
+    /// How [line] reads, whatever the entry: the import's line reader and the
+    /// editor's free-text entry must agree.
+    Figure read(String line) {
+      final whole = parseEcdFigureLine(line)!;
+      final typed = _typed(line);
+      expect(typed, hasLength(1), reason: line);
+      expect(typed.single.move, whole.move, reason: line);
+      expect(typed.single.params, whole.params, reason: line);
+      return whole;
+    }
+
+    void reads(String line, String move, Map<String, Object?> params) {
+      final f = read(line);
+      expect(f.move, move, reason: line);
+      expect(f.params, params, reason: line);
+    }
+
+    void staysCustom(String line) {
+      expect(read(line).move, 'custom', reason: line);
+    }
+
+    test('the issue\'s lines, each as the figure it was rendered from', () {
+      reads('a circular hey', 'ecd_circular_hey', {});
+      reads('a slow circular hey', 'ecd_circular_hey', {'slow': true});
+      reads('ones dance a circular hey', 'ecd_circular_hey', {
+        'who': ['ones'],
+      });
+      reads('ones dance a slow circular hey', 'ecd_circular_hey', {
+        'who': ['ones'],
+        'slow': true,
+      });
+      reads('ones dance a right and left through', 'ecd_right_left_through', {
+        'who': ['ones'],
+      });
+      reads('ones dance slow rights and lefts', 'ecd_rights_and_lefts', {
+        'who': ['ones'],
+        'slow': true,
+      });
+      // Typed, not written by the app: the display says `mad robin`.
+      reads('a mad robin', 'ecd_mad_robin', {});
+      reads('a double mad robin', 'ecd_mad_robin', {'double': true});
+      // What read before still does.
+      reads('circular hey', 'ecd_circular_hey', {});
+      reads('slow circular hey', 'ecd_circular_hey', {'slow': true});
+    });
+
+    test('every line the display and canonical text write with an article or '
+        '"dance" reads back as the figure it was rendered from', () {
+      // From the taxonomy, not a list: a move added later with such a
+      // template, or with an "a" before its name, is covered.
+      final danced = {
+        for (final move in _ecd.moves.values)
+          if (move.id.startsWith('ecd_') &&
+              move.renderTemplate.startsWith('[{who} dance'))
+            move.id,
+      };
+      final covered = <String>{};
+      final articled = RegExp(r'^an? ');
+      for (final move in _ecd.moves.values) {
+        if (!move.id.startsWith('ecd_')) continue;
+        for (final extra in <Map<String, Object?>>[
+          {},
+          {'slow': true},
+          {'changes': 3},
+          {'changes': 3, 'slow': true},
+        ]) {
+          for (final who in [
+            null,
+            ['ones'],
+          ]) {
+            final params = <String, Object?>{
+              if (move.params.containsKey('who')) 'who': ?who,
+              for (final MapEntry(:key, :value) in extra.entries)
+                if (move.params.containsKey(key)) key: value,
+            };
+            // Only parameters the move has, so the figure is valid.
+            final figure = testFigure(move: move.id, params: params);
+            for (final line in {
+              renderer.render(figure, Dialect.canonical),
+              renderer.renderCanonical(figure),
+            }) {
+              if (!articled.hasMatch(line) && !line.contains(' dance ')) {
+                continue;
+              }
+              covered.add(move.id);
+              final back = read(line);
+              expect(
+                [back.move, back.params],
+                [move.id, params],
+                reason: '$line (${move.id} $params)',
+              );
+            }
+          }
+        }
+      }
+      // Not vacuous: every move whose template opens `[{who} dance` was
+      // rendered with that wording, and the ones the issue names are there.
+      expect(covered, containsAll(danced));
+      expect(
+        covered,
+        containsAll([
+          'ecd_circular_hey',
+          'ecd_rights_and_lefts',
+          'ecd_grand_chain',
+          'ecd_right_left_through',
+        ]),
+      );
+    });
+
+    // Mutation caught: dropping the pass-tail guard in `readStep`, which reads
+    // the display's `, partner pass left shoulder` as a second step, a pass
+    // through, in a sequence the line never stated (beats 12 for the hey's 8).
+    test('a circular hey that names whom stays text rather than becoming a '
+        'sequence with a pass through', () {
+      for (final line in [
+        'ones dance a circular hey, partner pass left shoulder',
+        'a circular hey, partners pass',
+        'a slow circular hey, neighbors pass across',
+        'ones dance 3 changes of a circular hey, partners pass left shoulder',
+      ]) {
+        staysCustom(line);
+      }
+    });
+
+    test('no line the display writes with an article or "dance" reads as a '
+        'different figure, or as a sequence the figure is not', () {
+      final renderer = FigureRenderer(_ecd);
+      // Parameters the display writes. A stored value it leaves out (a
+      // facing's dancers, a destination's) cannot be read back, so it is
+      // not varied.
+      const unwritten = {
+        'beats',
+        'endFacing',
+        'destination',
+        ecdEndFacingWhomParam,
+        ecdEndFacingTextParam,
+        ecdDestinationOfParam,
+        ecdDestinationTextParam,
+      };
+      var lines = 0;
+      var withWhom = 0;
+      for (final move in _ecd.moves.values) {
+        if (!move.id.startsWith('ecd_')) continue;
+        final singles = <Map<String, Object?>>[
+          {},
+          for (final MapEntry(:key, :value) in move.params.entries)
+            if (!unwritten.contains(key) && key != 'who')
+              if (key == 'changes')
+                {key: 3}
+              else if (key == 'whom')
+                for (final whom in ['partners', 'neighbors']) {key: whom}
+              else if (value.kind == ParamKind.flag)
+                {key: true}
+              else
+                for (final choice in value.choices ?? const <String>[])
+                  if (choice != ParamVocab.unspecified) {key: choice},
+        ];
+        for (final single in singles) {
+          for (final who in [
+            null,
+            ['ones'],
+          ]) {
+            final params = <String, Object?>{
+              if (who != null && move.params.containsKey('who')) 'who': who,
+              ...single,
+            };
+            final Figure figure;
+            try {
+              figure = testFigure(move: move.id, params: params);
+            } on StateError {
+              continue; // a value the move does not take with another.
+            }
+            for (final line in {
+              renderer.render(figure, Dialect.canonical),
+              renderer.renderCanonical(figure),
+            }) {
+              if (!RegExp(r'^an? ').hasMatch(line) &&
+                  !line.contains(' dance ')) {
+                continue;
+              }
+              lines++;
+              if (line.contains(', ') && line.contains(' pass')) withWhom++;
+              final back = parseEcdFigureLine(line, beats: 8)!;
+              expect(
+                back.isCustom || (back.move == move.id && !back.isContainer),
+                isTrue,
+                reason: '$line (${move.id} $params) read as $back',
+              );
+            }
+          }
+        }
+      }
+      // Not vacuous: the lines that once read as a pass through are among
+      // them.
+      expect(lines, greaterThan(40));
+      expect(withWhom, greaterThan(0));
+    });
+
+    test('an article before every figure that takes one, whatever its alias '
+        'and whoever dances it', () {
+      for (final id in ecdArticledFigures) {
+        final bare = testFigure(move: 'ecd_$id');
+        // The chevron's own line carries an explanation after a colon, and
+        // a circular hey's, with no one named, opens with its article.
+        final name = renderer
+            .render(bare, Dialect.canonical)
+            .split(':')
+            .first
+            .toLowerCase()
+            .replaceFirst(RegExp(r'^an? '), '');
+        expect(read(name).move, 'ecd_$id', reason: name);
+        for (final line in ['a $name', 'ones dance a $name']) {
+          final f = read(line);
+          expect(f.move, 'ecd_$id', reason: line);
+          expect(f.params, <String, Object?>{
+            if (line.startsWith('ones')) 'who': ['ones'],
+          }, reason: line);
+        }
+      }
+      reads('a square hey', 'ecd_circular_hey', {});
+      reads('a reel of three', 'ecd_hey_for_three', {});
+      reads('a straight hey', 'ecd_hey_for_four', {});
+    });
+
+    test('"dance" after a subject reads with or without an article', () {
+      reads('ones dance circular hey', 'ecd_circular_hey', {
+        'who': ['ones'],
+      });
+      reads('ones dance rights and lefts', 'ecd_rights_and_lefts', {
+        'who': ['ones'],
+      });
+      reads('ones dance 3 slow changes of a circular hey', 'ecd_circular_hey', {
+        'who': ['ones'],
+        'slow': true,
+        'changes': 3,
+      });
+    });
+
+    test('the article and "dance" start any step of a sequence', () {
+      final set = testFigure(
+        move: 'ecd_set',
+        params: const {
+          'who': ['partners'],
+        },
+      );
+      for (final hey in [
+        testFigure(move: 'ecd_circular_hey'),
+        testFigure(
+          move: 'ecd_circular_hey',
+          params: const {
+            'who': ['ones'],
+          },
+        ),
+      ]) {
+        for (final steps in [
+          [set, hey],
+          [hey, set],
+        ]) {
+          final sequence = Figure.sequence(figures: steps, beats: 8);
+          final line = renderer.render(sequence, Dialect.canonical);
+          expect(parseEcdFigureLine(line, beats: 8), sequence, reason: line);
+        }
+      }
+    });
+
+    // Mutation caught: skipping an article before any verb, or `dance`
+    // with no subject, reads lines the grammar leaves to the person.
+    test('the figures that take no article, and a subject without "dance", '
+        'stay as they were', () {
+      for (final line in [
+        'a set',
+        'a cross',
+        'a circle',
+        'a star',
+        'a rights and lefts',
+        'a forward and back',
+        'an orbit',
+        'ones a circular hey',
+        'ones dance a set',
+        'ones dance a rights and lefts',
+        'dance a circular hey',
+        'dance circular hey',
+        'ones dance',
+        'ones dance a',
+        'a',
+        'a slow',
+      ]) {
+        staysCustom(line);
+      }
     });
   });
 }
