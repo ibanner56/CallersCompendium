@@ -76,12 +76,14 @@ import 'structured_draft.dart';
 /// Missing/malformed elements become non-fatal [ImportIssue]s; a page with no
 /// figures table still imports as a metadata stub with a warning. [parse] throws
 /// only when the payload is not a ContraDB dance page at all.
-/// The ContraDB-HTML figure-text front-end lives in `contradb_figure_dialect.dart`
-/// ([contraDbHtmlFigureFrontEnd]): dedicated reverse-parsers that map ContraDB's
-/// rendered figure prose back to structured taxonomy figures and split off any
-/// verbatim note tail. Exposed as its own named, independently-callable
-/// [FigureFrontEnd] so a free-text fan-out can select it without touching the
-/// adapter.
+/// The figure-text front-ends live in `contradb_figure_dialect.dart`: dedicated
+/// reverse-parsers that map ContraDB's rendered figure prose back to structured
+/// taxonomy figures and split off any verbatim note tail. This adapter reads
+/// with [contraDbImportFigureFrontEnd] (`fromContraDb: true`), which adds
+/// ContraDB's own star promenade reading, its subject as the `center`, and has
+/// no veto (taxonomy v41, #2789). [contraDbHtmlFigureFrontEnd] is the one the
+/// free-text fan-out selects, for text not known to be ContraDB's; its veto
+/// sends a star promenade to custom there.
 class ContraDbHtmlAdapter implements SourceAdapter {
   ContraDbHtmlAdapter();
 
@@ -289,6 +291,9 @@ class ContraDbHtmlAdapter implements SourceAdapter {
         beats: beats,
         progression: hasProgression,
         scrub: (s) => s,
+        // ContraDB's own rendering: a star promenade's subject is its center
+        // (taxonomy v41, #2789).
+        fromContraDb: true,
       )!;
 
       // Ocean-wave balance split: ContraDB renders "form an ocean wave &

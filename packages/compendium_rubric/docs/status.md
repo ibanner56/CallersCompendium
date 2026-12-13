@@ -1613,7 +1613,8 @@ from this table because the compiler never ran against them. **Pass rate** is
   Flexible.
 - `two_hand_turn` and `orbit` defer quarter and three-quarter amounts
   entirely, apart from an orbit ¼ in a Celtic knot quarter (§8.5.18), `star_promenade` does unless the record states its centre pair
-  (§8.5.16), and `mad_robin` does unless its direction
+  (§8.5.16) and does not state its pick-up as `unspecified` (taxonomy v41,
+  #2789), and `mad_robin` does unless its direction
   is stated and every hands four stands as column-mates on the side lines
   (§8.5.6). A mixed pair's `two_hand_turn`, `allemande` or `shoulder_round`
   quarter that refuses straight after one role's turn may still compile, as
