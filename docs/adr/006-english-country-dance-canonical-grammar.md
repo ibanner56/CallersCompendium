@@ -21,6 +21,28 @@
   [ROADMAP.md](../ROADMAP.md))
 - **Deciders**: Maintainers, with community review
 
+### What changed when a stated beats per bar was added (13 December 2026)
+
+A source can state how many beats (steps) a bar of an English dance is
+counted in, and it can differ from what the meter suggests: a dance written
+in 4/4 is often counted in 2. Until now the meter decided, so such a dance
+counted every figure at twice the bars its source meant
+([#2970](https://github.com/ibanner56/CallersCompendium/issues/2970)).
+§5.5 records the new rule; §9.2 point 11 records the details.
+- **The maintainer (13 December 2026, on #2970)** chose the storage, option
+  (b) of the two the agent set out: a new nullable dance field,
+  `Dance.beatsPerBar` (`dances.beats_per_bar`, schema v43 and archive v9),
+  that outranks the meter and also sets the phrase structure's beats per bar.
+- **The agent proposed, in the issue**, the rule order (a stated count, then
+  the meter, then the phrase structure; a tune whose phrases differ in beats
+  per bar still counts phrase by phrase), the inputs (the editor and a CSV
+  column) and the display ("Counted in 2" beside the meter). The maintainer
+  chose (b) in reply and raised no objection to these; they are the agent's
+  proposal, not a ruling of the maintainer's.
+
+This replaces the rule of 19 November 2026 that the meter decides how a bar
+is counted. With no stated count, a dance counts as before.
+
 ### What changed when three couple turns were added (13 December 2026)
 
 ECD taxonomy v2 adds turn as a couple (`turn_as_couples`,
@@ -449,7 +471,7 @@ ADR's.
 | **R4. Render as calling language, in any dialect.** | Every stored line reads back as a line a caller could say aloud, keeping its stated meaning ("Right hands across and back by the left"). The app's full [dialect system](../design/dialect.md) applies, as it does for contra: spelling, role and dancer terms, and per-movement display formulas, including the conditional `[if … then … else …]` groups. |
 | **R5. Import without inventing, aimed at ECDDB.** | The main import target is ECDDB. It holds each dance's instructions as text, phrase by phrase with bars, rather than as structured figures, so its import reads every line with the ECD parser (*corrected 8 December 2026*, ADR-009 §1.1). Aligning on a shared taxonomy should keep the adapter small. Heywood's catalogue and the UpaDouble videos inform the vocabulary (§3), but are not import sources (§2). A line an importer can't resolve keeps its source text. |
 | **R6. Minimal and canonical.** | One movement per pattern of travel (§4). Hand, hold, extent, direction, who dances and where they end are parameters. Familiar names are aliases that can be entered, searched and displayed, while the stored form stays compact. The `sequence` container (§5.6) groups runs without adding combined movements. |
-| **R7. Timing in bars.** | Users enter timing in bars, imports bring bars where the source gives them, and the app shows bars. The app stores beats, converted by the dance's meter or, failing that, its phrase structure (§5.5). In ECD, a sequence can give one span of bars for several actions without timing each step. |
+| **R7. Timing in bars.** | Users enter timing in bars, imports bring bars where the source gives them, and the app shows bars. The app stores beats, converted by the beats per bar the dance states, else its meter, else its phrase structure (§5.5). In ECD, a sequence can give one span of bars for several actions without timing each step. |
 | **R8. Independent of contra.** | ECD owns its movements. Stored IDs carry an `ecd_` prefix. Parameter names are shared with contra where the concept is the same, but definitions are not (§5.1). |
 | **R9. No tracking of dancer positions.** | The app does not work out where dancers are or check that a dance works. A `destination` is stored because the source, or the person entering the dance, states it. It is never computed. |
 
@@ -815,11 +837,18 @@ other points below are this ADR's proposal.
   the source gives them, and the app shows bars.
 - **Beats underneath.** The app stores beats, as it does for contra, so its
   existing timing and section arithmetic applies to lines as it does today.
-  It converts between bars and beats by the dance's meter when the meter
-  states one and every part of the tune agrees in beats per bar (the
-  maintainer, 19 November 2026: "the meter is the rule"; recorded here from
-  `danceBeatsPerBar` in `bar_count.dart` and `ecd_bars.dart`, which cite it).
-  Otherwise it uses the dance's phrase structure, which records
+  Where every part of the tune agrees in beats per bar, it converts between
+  bars and beats by the beats per bar the dance states (`Dance.beatsPerBar`,
+  such as 2 for a 4/4 dance counted in 2); with none stated, by its meter
+  when the meter states one; and otherwise by its phrase structure
+  (`danceBeatsPerBar` in `bar_count.dart`, and `ecdMeterForBars` in
+  `ecd_bars.dart` for a typed bar range). The stated count's storage is the
+  maintainer's choice of 13 December 2026, and the order the agent's proposal
+  adopted with it (#2970, "What changed when a stated beats per bar was
+  added" above). It replaces the maintainer's rule of 19 November 2026, under
+  which the meter decided. The editor sets the phrase structure's beats per
+  bar to the stated count, or to the meter's with none, so the phrases and
+  the figures agree. The phrase structure records
   the number of phrases, bars per phrase and beats per bar for each part of
   the tune: for example `4*8*3` for four 8-bar phrases in triple time. A
   tune whose meter changes is several components joined with `+`, and so
@@ -1707,6 +1736,30 @@ recommendation; the answer is quoted.
    fill an empty tempo from the incoming dance, and a fresh-attach sync
    merge takes the tempo of the most recent copy of the merged dance's form
    that holds one (sync-spec §6.7).
+11. **A stated beats per bar** (#2970, 13 December 2026). An English dance,
+   and only an English dance, can state how many beats a bar it is counted
+   in: `dances.beats_per_bar`, a whole number from 1 to 12
+   (`ecdMaxBeatsPerBar`), `NULL` when not stated, joining schema v43 and
+   archive v9 while both were unreleased. Who decided what is set out in
+   "What changed when a stated beats per bar was added" above: the storage
+   is the maintainer's choice; the order (count, meter, phrase structure),
+   the inputs and the display are the agent's proposal, adopted without
+   objection. Point 9's answer that a 4/4 bar counts four beats still holds
+   for a dance that states no count. The `Dance` constructor reads a count
+   out of range, or on another form, as not stated, as it clears the tempo
+   (point 10). The editor's **Counted in** field sits beside Meter; setting,
+   changing or clearing it sets the phrases' beats per bar and keeps each
+   figure's length in bars, as a Meter edit does (pre-release audit finding
+   A2-02), in one undo step with the same notice. Where the meter states
+   another count, or none, the dance's tune details read "Counted in 2"
+   after the meter. A CSV **Beats per bar** column fills it and counts the
+   row's bars by it. The agent's calls while implementing it, not the
+   maintainer's: a fresh-attach sync merge takes it as the tempo is taken
+   (sync-spec §6.7); an English re-import takes the incoming count only when
+   it also takes the incoming phrase structure and the dance states none; a
+   linked import takes the source's count and does not keep the linked-over
+   dance's, since it takes the source's phrase structure; no Dance Organiser
+   or Caller's Companion field fills it, as neither is known to state one.
 
 ### 9.3 Figures from a caller's notes
 

@@ -322,7 +322,13 @@ chose the notice over keeping the reference (pre-release audit, finding
 GAPC-02), and the tempo (#2969) is named the same way, in a sentence of its
 own. A re-import never fills an empty tempo from the incoming dance, as it
 never fills a Barnes reference: unlike the meter, no bar is counted by it
-(Claude's call while implementing #2969).
+(Claude's call while implementing #2969). A stated beats per bar (#2970) is
+dropped by a change of form too, and named in a sentence of its own. Within
+English, it travels with the phrase structure it sets: a re-import takes the
+incoming count only when it takes the incoming structure (the dance's is the
+standard one) and the dance states none; a count the dance states stays
+(the agent's call while implementing #2970: the alternative, filling it
+like the meter, could set a count its kept structure does not follow).
 
 This applies to every source that reaches the pipeline: `.ccshare` and other
 Compendium archives, published collections, Caller's Companion `.USR`, ContraDB
@@ -355,7 +361,11 @@ fields (ADR-007 §8.1) are kept the same way, each while the record leaves it
 at its default (this implementer's call, extending the same rule). A value the
 record does carry replaces the existing one. The record's form still applies,
 so a link to a record of a form other than ECD clears the Barnes reference
-and the tempo, which only an ECD dance holds. The rule lives in
+and the tempo, which only an ECD dance holds. A stated beats per bar
+(#2970) is not kept this way: a link takes the record's phrase structure,
+which the count sets, so it takes the record's count, or none (the agent's
+call; keeping the linked-over dance's could leave it disagreeing with the
+record's structure). The rule lives in
 `_rebuildWithIdentity`'s `keepFrom`, beside the custom-field merge, so it holds
 for every source that links: share files, archives, Caller's Box and `.USR`.
 Otherwise a link is out of scope of the re-import decision. Provenance is refreshed on a re-import, unlike the detail-screen
@@ -2227,7 +2237,10 @@ beats change. The issue's own census, from the maintainer's mirror, counts
   it as `tempo`, written only when set; an archive holding one is stamped v9
   (`archiveSchemaVersionDanceTempo`), so a build that knows only v8 warns that
   the file is from a newer version, and reads it without the tempo. An
-  archive without one keeps the version it had.
+  archive without one keeps the version it had. A dance's stated beats per
+  bar (#2970) joined v9 while it was unreleased: `beatsPerBar`, written only
+  when set and stamped v9 (`archiveSchemaVersionDanceBeatsPerBar`) the same
+  way.
 - Deleted tags (schema v7). Tags are soft-deleted and their `dance_tags` rows are
   kept, so restoring a tag brings its dances back; a dance's `tagIds` never lists a
   tombstoned tag. A **backup-mode** archive therefore carries a `deletedTags` array,
@@ -2506,7 +2519,10 @@ interpreted, mixed level, rating and Barnes reference have targets of their own
 tempo (`CsvColumnTarget.tempo`, #2969: a whole number from 30 to 300, digits
 only, on an English row; a value that is not, or a tempo on a row of another
 form, is kept in the calling notes under its column's name, as any value
-that does not fit is), and the
+that does not fit is), and the stated beats per bar
+(`CsvColumnTarget.beatsPerBar`, #2970: a whole number from 1 to 12, digits
+only, on an English row, kept in the notes otherwise in the same way; it also
+counts the row's bars ahead of its meter, as the export counted them), and the
 columns with no field to go back into (a square's kind, repeat order, new
 partner and singing call, and the published sources; `csvNotesOnlyHeaders`)
 start on `CsvColumnMapping.labelledNotes`, kept in the calling notes as
@@ -2609,9 +2625,11 @@ phrase label (a numbered dancer, `N2 swing`, is not one unless written with a
 `(16 beats) ¶` or `(1½ bars) ¶` are read off first. A trailing bracket is read
 off only when its unit is a beat or bar word (`CsvValueVocabulary.beatWords`
 and `barWords`, in the export's languages and English), so `(3 places)` stays
-in the figure. An English row's count in bars is read in beats by the meter its
-Meter cell states (`ecdBeatsPerBar(meter).stated`, one bar length
-throughout). No meter, or one that names several, leaves it unread: the sheet
+in the figure. An English row's count in bars is read in beats by the beats
+per bar its Beats per bar cell states (#2970), else by the meter its Meter
+cell states (`ecdBeatsPerBar(meter).stated`, one bar length throughout), as
+the export counted them. Neither, or a meter that names several, leaves it
+unread: the sheet
 holds no phrase structure, by which the export counted bars where the dance
 states no meter or its phrases differ in meter, so a default would be a guess
 (an English dance in `4*8*3` with no meter exports 12 beats as `(4 bars)`); the
@@ -4550,18 +4568,20 @@ ECD dance.
   `8 ladies chain` and `8 corners cross` keep their beats): such a line stays
   custom with no count (pre-release audit finding C-04, an agent's call over reading it
   without a count).
-- **Bars** (`ecd_bars.dart`, Hudson, 19 November 2026: "the meter is the
-  rule"). ECD notation counts in bars of the tune, so a leading bar range
-  (`1-4`, `(5-8)`, `9 – 12`, after a section label as in `A1 1-8` or
-  `A1&2 1-4`, which is dropped) is the line's count: its bars times the beats
-  in a bar of the dance's meter (`ecdBeatsPerBar`). A simple meter counts its
+- **Bars** (`ecd_bars.dart`; the rule is ADR-006 §5.5's, #2970). ECD
+  notation counts in bars of the tune, so a leading bar range (`1-4`,
+  `(5-8)`, `9 – 12`, after a section label as in `A1 1-8` or `A1&2 1-4`,
+  which is dropped) is the line's count: its bars times the beats in a bar.
+  A bar holds the beats per bar the dance states (`Dance.beatsPerBar`: a 4/4
+  dance counted in 2 holds 2; `ecdMeterForBars` names it as a meter, `2/4`),
+  else the beats of the dance's meter (`ecdBeatsPerBar`). A simple meter counts its
   top number (`3/2` is 3), a compound one its dotted beats (`6/8` and `6/4`
   are 2, `9/8` and `9/4` are 3); no meter, one it cannot read (`3/12`,
   a date), or meters of different bars in one text (`2/4 and 3/4`) count 2
   and say it was not stated. Where the dance's phrase structure gives one beats per bar, that is
   the fallback for an unstated meter (`ecdMeterForBars`: `4*8*3` reads as
   `3/4`, a `4*8*6` one as `6/2`), as for the editor's bar timing (`barTimingFor`,
-  which takes the meter first too). Where the phrases of a structure differ in
+  which takes the stated count first, then the meter, too). Where the phrases of a structure differ in
   beats per bar (`A:2*4*3 + B:1*8*2`, #2303) the meter text does not count it:
   `BarTiming.byPhrase` counts each bar as long as the phrase it starts in, from
   where the line starts, so the range's numbers give a number of bars and not a

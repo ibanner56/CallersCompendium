@@ -813,7 +813,8 @@ Canonical JSON means:
     the square fields `squareKind` (`main`), `repeatOrder` and `newPartner`
     (`unstated`), `repeatOrderText` and `newPartnerText` (`''`), `singing`
     (`false`) and `freeForm` (`null`, following the kind), and an English
-    dance's `tempo` (schema v43, #2969; `null`, not stated);
+    dance's `tempo` (schema v43, #2969; `null`, not stated) and
+    `beatsPerBar` (schema v43, #2970; `null`, not stated);
   - a program's `dialectName`, `payMinorUnits` and `payCurrency` (omitted
     this way since before v0.10.0-beta), and `archivedAt`, `startMinute`,
     `endMinute`, `lessonMinute`, `arrivalMinute`, `calendarEventKey`,
@@ -4132,7 +4133,7 @@ The exception is the dance fields added after Device Sync shipped, listed in
 the square fields `squareKind`, `repeatOrder`, `repeatOrderText`,
 `newPartner`, `newPartnerText`, `singing` and `freeForm` (ADR-007 §8.1), and
 an English dance's `tempo` (#2969, schema v43; added without a wire bump, as
-the others were). The
+the others were) and `beatsPerBar` (#2970, schema v43, likewise). The
 sender omits
 each when it holds its default, so a
 dance that never had one keeps the body, and the content hash, it had before
@@ -4199,6 +4200,18 @@ older copy of the same form that still holds one; the person clears it again.
 Decided by Claude while implementing #2969; the rejected alternative, letting
 the latest copy speak for it as for the fields below, would drop a tempo
 whenever the latest copy came from a build that predates it.
+
+`beatsPerBar` (#2970), an English dance's stated beats per bar, is merged by
+the tempo's rule for the same reason: no build up to v0.11.2-beta sets one,
+so a latest copy without the key may come from such a build rather than
+have cleared it. The merged dance takes the count of the most recent copy of
+its form that holds one, or none; it is not part of the choreography
+fingerprint, and the same **limit** applies: a count cleared on the latest
+copy comes back from an older copy of the same form that holds one. The
+phrase structure is merged on its own, so a merged dance can hold a count
+from one copy and a structure from another; its figures are then counted by
+the count, whatever the structure's beats per bar. Decided by the agent while implementing #2970, following the
+tempo; the rejected alternative is the same as the tempo's.
 
 The square fields are taken from the latest copy too (but see *Which copy
 speaks for them* below), each one omitted when
