@@ -293,6 +293,7 @@ class DanceEditorForm extends StatelessWidget {
       final figures = parseFreeTextFigureEntry(
         clause,
         taxonomy: taxonomy,
+        danceForm: controller.form,
         shorthands: shorthandMappings,
         dialect: dialect,
         formationShape: controller.formationShape,
@@ -378,6 +379,7 @@ class DanceEditorForm extends StatelessWidget {
       (text) => parseFreeTextFigureEntry(
         text,
         taxonomy: taxonomy,
+        danceForm: controller.form,
         shorthands: shorthandMappings,
         dialect: dialect,
         formationShape: controller.formationShape,
@@ -558,7 +560,8 @@ class DanceEditorForm extends StatelessWidget {
                 _withBarTiming(
                   // Rows resolve a borrowed figure through its home form; figures
                   // are entered and read by name with this dance's own
-                  // (ADR-010 §4.2).
+                  // (ADR-010 §4.2), and a typed line they leave unrecognized
+                  // with the other borrowing form's (§4.4).
                   BorrowedFiguresScope(
                     danceForm: controller.form,
                     entryTaxonomy: taxonomy,

@@ -97,11 +97,15 @@ EcdMigration migrateEcdDance({
     converted += result.count;
   }
   // A line's bar range counts by the dance's meter or phrases, as in Re-check.
+  // Only the ECD grammar re-reads a line here: this conversion turns contra
+  // into English and is not a reader of borrowed figures (ADR-010 §4.4), so
+  // a line it leaves custom is not read as contra figures.
   final reread = reparseImportGapFigures(
     rewritten ?? figures,
     taxonomy: shippedTaxonomies.forForm(DanceForm.ecd),
     meter: meter,
     phraseStructure: phraseStructure,
+    borrowing: false,
   );
   return EcdMigration(
     figures: reread.figures,
