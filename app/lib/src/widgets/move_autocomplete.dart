@@ -293,18 +293,21 @@ class _MoveAutocompleteState extends State<MoveAutocomplete> {
   /// Another form's figure ([MoveOption.borrowed]) is taken only when
   /// nothing of the dance's own is offered, as Enter would take it then:
   /// leaving "cross" in a contra dance, which offers contra's cross trails,
-  /// puts the row's text back rather than borrowing English's cross.
+  /// puts the row's text back rather than borrowing English's cross. Nor
+  /// does it beat a shorthand of the user's own.
   Object? _blurAction(String text) {
     final q = _labelKey(text);
     final options = _matchingOptions(q);
-    final ownOffered = options.any((o) => !o.borrowed);
     for (final option in options) {
-      if (option.borrowed && ownOffered) continue;
-      if (_namesExactly(option, q)) return option;
+      if (!option.borrowed && _namesExactly(option, q)) return option;
     }
     if (widget.onCustomSubmitted != null &&
         (widget.submitsAsText?.call(q) ?? false)) {
       return text.trim();
+    }
+    if (options.any((o) => !o.borrowed)) return null;
+    for (final option in options) {
+      if (_namesExactly(option, q)) return option;
     }
     return null;
   }
@@ -339,18 +342,24 @@ class _MoveAutocompleteState extends State<MoveAutocomplete> {
   /// Another form's figure ([MoveOption.borrowed]) never moves ahead of the
   /// dance's own, even named exactly (ADR-010 §4.3): it moves to the front
   /// of the borrowed ones, and so is first only when nothing of the dance's
-  /// own is offered. One named exactly is kept within the cap.
+  /// own is offered. One named exactly is kept within the cap, and does not
+  /// keep a shorthand from going to [MoveAutocomplete.onCustomSubmitted].
   List<MoveOption> _optionsFor(String query) {
     final q = _labelKey(query);
     final options = _matchingOptions(q);
     var firstBorrowed = options.indexWhere((o) => o.borrowed);
     if (firstBorrowed == -1) firstBorrowed = options.length;
     final exact = options.indexWhere((o) => _namesExactly(o, q));
+    // Only the dance's own option named exactly beats a shorthand: another
+    // form's figure would be listed after the dance's own, so Enter would
+    // take neither it nor the shorthand.
+    if ((exact == -1 || options[exact].borrowed) &&
+        (widget.submitsAsText?.call(q) ?? false)) {
+      return const [];
+    }
     if (exact > 0) {
       final front = exact < firstBorrowed ? 0 : firstBorrowed;
       options.insert(front, options.removeAt(exact));
-    } else if (exact == -1 && (widget.submitsAsText?.call(q) ?? false)) {
-      return const [];
     }
     if (exact >= firstBorrowed && firstBorrowed >= _maxOptions) {
       return [...options.take(_maxOptions - 1), options[firstBorrowed]];
