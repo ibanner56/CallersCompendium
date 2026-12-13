@@ -11064,46 +11064,6 @@ class AppLocalizationsFr extends AppLocalizations {
       'Vos données ont échoué à leur contrôle de sécurité et sont peut-être endommagées. Pensez à restaurer une sauvegarde.';
 
   @override
-  String get startupEcdConvertTitle => 'Convertir les danses ECD ?';
-
-  @override
-  String get startupEcdConvertMessage =>
-      'Souhaitez-vous convertir toutes les danses non anglaises de votre collection portant le tag « ECD » en danses anglaises ?';
-
-  @override
-  String get startupEcdConvertDontShowAgain => 'Ne plus afficher ce message';
-
-  @override
-  String get startupEcdConvertDecline => 'Pas maintenant';
-
-  @override
-  String get startupEcdConvertConfirm => 'Convertir';
-
-  @override
-  String startupEcdConvertSnackbar(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count danses converties en Anglaise (ECD).',
-      one: '$count danse convertie en Anglaise (ECD).',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String startupEcdConvertUndoneSnackbar(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count danses rétablies.',
-      one: '1 danse rétablie.',
-      zero:
-          'Aucune danse n’a été rétablie : le type ou les tags de chacune ont changé depuis.',
-    );
-    return '$_temp0';
-  }
-
-  @override
   String get appClosingMessage => 'Fermeture…';
 
   @override
