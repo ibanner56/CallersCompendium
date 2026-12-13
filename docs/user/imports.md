@@ -163,6 +163,13 @@ still comes in with whatever the app could read (its title, formation and
 notes). That is how you can bring in a Caller's Box dance whose figures the Box
 won't share, even though online search leaves those out.
 
+Dances from The Caller's Box and ContraDB come in as contra dances. A figure
+line contra's figures can't read is tried as English figures, as a line you
+type is (see [Free-text entry](./authoring.md#free-text-entry)): `Robins cross
+right shoulder` becomes the English cross. It is taken only when the whole
+line reads as English figures and contra has no figure like any of them;
+otherwise the line is kept as text, as before.
+
 To have every dance you import tagged automatically, with a "no card" tag for
 example, choose the tags under **Settings ▸ Defaults ▸ Import defaults**. See
 [Settings](./settings.md#import-defaults).
@@ -576,7 +583,10 @@ How the values come in:
   `.`. A named phrase's label on its own, such as `B` followed by two spaces
   as the app's export writes it, is left out too. An English dance's figures
   are read as English figures (`partners set`, `turn single`), as the dance
-  editor reads them. Figures in your active [dialect](./dialects.md), as the
+  editor reads them. In a contra or English dance, a line its own type can't
+  read is tried as the other type's figures, as a typed line is (see
+  [Free-text entry](./authoring.md#free-text-entry)): `siding` in a contra
+  dance is the English siding. Figures in your active [dialect](./dialects.md), as the
   app's own export writes them (such as `follows chain` in Leads/Follows), are
   read with that dialect's role words.
 - **Type** is read as the app names it (**Contra**, **English (ECD)**,
@@ -828,7 +838,12 @@ Your **figures come across too**. The app reads the choreography Caller's
 Companion keeps beside each dance, so a migrated dance arrives with real
 A1/A2/B1/B2 figures you can search and edit. A line that names several figures
 separated by commas, such as "Slide Left, Circle Left 3/4", comes across as
-those figures, sharing the line's beats. Anything the app cannot represent
+those figures, sharing the line's beats. In a contra or English dance, a line
+its own type can't read is tried as the other type's figures, as a typed line
+is (see [Free-text entry](./authoring.md#free-text-entry)): "Robins cross
+Right shoulder" in a contra dance is the English cross, and "Box circulate" in
+an English dance is the contra box circulate. A square dance's lines are never
+read that way. Anything the app cannot represent
 faithfully is kept word for word as text rather than guessed at.
 
 The app also reads Caller's Companion's abbreviations and wording. "Circle L",
@@ -1051,7 +1066,8 @@ in it:
 - **unrecognized figures now read**: lines the app kept as text because it
   could not read them, which the English reading understands, as
   [Re-check unrecognized figures](./authoring.md#fix-figures-an-import-could-not-read)
-  does. An unrecognized figure you chose to write as text is not changed.
+  does. Unlike Re-check, it doesn't read a line as contra figures. An
+  unrecognized figure you chose to write as text is not changed.
 - **English formation**: a duple proper or improper dance becomes a duple
   minor, proper or improper, a triplet or quadruplet becomes a three- or
   four-couple longways set, and a Becket becomes a longways set described as

@@ -339,7 +339,9 @@ class DanceEditorController extends ChangeNotifier {
   /// The taxonomy this dance's figures are shown, edited and checked with,
   /// one by one: [taxonomy] with the figures of the form it borrows from
   /// laid under it, so a borrowed figure keeps its home form's parameters,
-  /// defaults and checks (ADR-010 §4.2). Text is read with [taxonomy].
+  /// defaults and checks (ADR-010 §4.2). Text is read with [taxonomy]
+  /// first, then a line it leaves unrecognized with the form it borrows
+  /// from (§4.4); the rows a typed line gives are built with this one.
   Taxonomy get figureTaxonomy => shippedCounterparts.figureTaxonomy(_form);
 
   /// The shapes the formation field offers: the dance form's own
@@ -2629,16 +2631,17 @@ class DanceEditorController extends ChangeNotifier {
   /// is seeded into an editable [FigureDraft] via
   /// [FigureDraft.fromFreeTextFigure], which preserves its custom origin so
   /// parser-gap customs keep the #398 marker and stay reparse-eligible, and
-  /// fills in the derived default beats (#1820). A single line may yield more
-  /// than one figure (a `;`-compound). Rows are left collapsed. No-op on an
-  /// empty list.
+  /// fills in the derived default beats (#1820), by the figure's home form's
+  /// definition ([figureTaxonomy]) for a figure borrowed from another form
+  /// (ADR-010 §4.4). A single line may yield more than one figure (a
+  /// `;`-compound). Rows are left collapsed. No-op on an empty list.
   int insertFreeTextFigures(List<Figure> figures) {
     if (figures.isEmpty) return 0;
     final inserted = [
       for (final figure in figures)
         FigureDraft.fromFreeTextFigure(
           figure,
-          taxonomy,
+          figureTaxonomy,
           moveParamDefaults: moveParamDefaults,
           requireStatedParams: true,
         ),
@@ -2667,7 +2670,7 @@ class DanceEditorController extends ChangeNotifier {
       for (final figure in figures)
         FigureDraft.fromFreeTextFigure(
           figure,
-          taxonomy,
+          figureTaxonomy,
           moveParamDefaults: moveParamDefaults,
           requireStatedParams: true,
         ),
@@ -2722,7 +2725,7 @@ class DanceEditorController extends ChangeNotifier {
       for (final figure in figures)
         FigureDraft.fromFreeTextFigure(
           figure,
-          taxonomy,
+          figureTaxonomy,
           moveParamDefaults: moveParamDefaults,
           requireStatedParams: true,
         ),

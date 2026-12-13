@@ -150,7 +150,15 @@ void main() {
       final figures = await _import({
         'A1': [_up, '(2) Face neighbor and fall back'],
       });
-      expect(figures.map((f) => f.move), ['up_the_hall', 'custom']);
+      // Not folded into the walk. Nor is it left as text: the whole line
+      // reads as English dances' face then fall back, neither shadowed in a
+      // contra dance, so it is borrowed from them (ADR-010 §4.4).
+      expect(figures.map((f) => f.move), ['up_the_hall', 'sequence']);
+      expect(figures.first.params['ender'], isNot(hallEnderFace));
+      expect(figures.last.subFigures.map((f) => f.move), [
+        'ecd_face',
+        'ecd_fall_back',
+      ]);
     });
 
     test('a facing with a second clause', () async {

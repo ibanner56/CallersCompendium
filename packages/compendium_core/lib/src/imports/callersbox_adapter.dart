@@ -10,9 +10,11 @@ import '../taxonomy/cast_vocabulary.dart';
 import '../util/text_sanitizer.dart';
 import 'author_tokenizer.dart';
 import 'beat_implied_balance.dart';
+import 'borrowed_figure_reading.dart';
 import 'callers_companion_mapping.dart' show callersBoxDanceUrl, ccLinkUrl;
 import 'callersbox_figure_dialect.dart';
 import 'dedupe.dart' show normalizeTitle;
+import 'ecd_figure_parser.dart' show readEcdLineFigures;
 import 'figure_parser.dart';
 import 'figure_text_scrub.dart';
 import 'formation_set_names.dart';
@@ -48,7 +50,9 @@ import '../taxonomy/param_types.dart'
 /// `(4) Neighbor balance`). Every line runs through [parseFigureLines]
 /// (`figure_parser.dart`): recognised moves become structured taxonomy
 /// figures and anything else degrades to a [customFigure] carrying its beats
-/// and **canonicalized** text, so `parse` never fails on figure content.
+/// and **canonicalized** text, so `parse` never fails on figure content,
+/// unless it reads as figures borrowed from English dances
+/// ([readTcbBorrowedFigures], ADR-010 §4.4).
 /// Compound TCB blocks — a `(beats) text:` parent line followed by indented
 /// `(beats)` children summing exactly to the parent's — are read by
 /// [_tryParseCompound] before the per-line parse. It collapses the block to
@@ -58,7 +62,8 @@ import '../taxonomy/param_types.dart'
 /// beats, grouped as one sequence titled with the parent's name where the
 /// merge left them whole ([CallersBoxAdapter._groupNamedCompounds]); anything
 /// else falls back to one [customFigure] with the parent text and the
-/// children in its note. See `docs/design/imports.md` §1 and
+/// children in its note, unless the parent reads as figures borrowed from
+/// English dances. See `docs/design/imports.md` §1 and
 /// §"Shared free-text figure parser".
 ///
 /// ## Dialect scrubbing (the headline ask)
@@ -120,6 +125,12 @@ class CallersBoxAdapter implements SourceAdapter {
 
   @override
   ProvenanceSource get source => ProvenanceSource.callersbox;
+
+  /// The form of every dance this adapter imports: The Caller's Box export
+  /// names none, so each is a contra dance (as [Dance]'s default always made
+  /// it). A line its reading leaves unrecognized is read as this form's
+  /// borrowed figures ([readTcbBorrowedFigures], ADR-010 §4.4).
+  static const DanceForm danceForm = DanceForm.contra;
 
   /// Raw dance elements from the most recent [discover], in order, so [fetch]
   /// can re-serialize a single dance by index. [parse] never consults this.
@@ -287,6 +298,7 @@ class CallersBoxAdapter implements SourceAdapter {
       dance: Dance(
         id: 'callersbox-import',
         title: effectiveTitle,
+        form: danceForm,
         formation: formation,
         mixer: mixer,
         progression: progression,
@@ -688,7 +700,10 @@ class CallersBoxAdapter implements SourceAdapter {
   ///   titled with that name instead.
   /// - **Anything else** — one [customFigure] with the parent text and the
   ///   parent's beats, children in the note. This is the fallback whenever ANY
-  ///   child fails to structure, so a block is never half-structured.
+  ///   child fails to structure, so a block is never half-structured. A
+  ///   parent that reads as figures borrowed from English dances
+  ///   ([readTcbBorrowedFigures], ADR-010 §4.4) is those figures instead, the
+  ///   children in the first one's note, as for a known parent.
   ///
   /// Returns `null` when [start] is not a compound parent, so the caller parses
   /// the line normally. Tolerant of untrusted input: a missing/non-numeric beat,
@@ -810,6 +825,20 @@ class CallersBoxAdapter implements SourceAdapter {
                   ),
           );
         }
+        // A parent the Caller's Box reading leaves unrecognized may read as
+        // figures borrowed from English dances (ADR-010 §4.4), which carry
+        // the decomposition as the known parent's figure does.
+        final borrowed = readTcbBorrowedFigures(
+          parentText,
+          beats: parentBeats,
+          danceForm: danceForm,
+        );
+        if (borrowed != null) {
+          return _Compound([
+            _withDecompositionNote(borrowed.first, childTexts),
+            ...borrowed.skip(1),
+          ], i);
+        }
         base = parsed; // unknown parent → already-scrubbed custom fallback
       } else {
         // A structured parent carrying a top-level `;` (would fan into clauses):
@@ -828,8 +857,13 @@ class CallersBoxAdapter implements SourceAdapter {
       }
     }
 
-    // Preserve the source decomposition (scrubbed) so the definition is not
-    // lost, appending to any note the recognizer already attached.
+    return _Compound([_withDecompositionNote(base, childTexts)], i);
+  }
+
+  /// [base] with a compound's source decomposition, its [childTexts]
+  /// (scrubbed), as its note, so the definition is not lost, appended to any
+  /// note the recognizer already attached.
+  static Figure _withDecompositionNote(Figure base, List<String> childTexts) {
     final decomposition = childTexts
         .map((c) => _scrubCompoundChild(c))
         .join('; ');
@@ -837,8 +871,7 @@ class CallersBoxAdapter implements SourceAdapter {
       if (base.note != null && base.note!.trim().isNotEmpty) base.note!.trim(),
       decomposition,
     ].join(' — ');
-
-    return _Compound([base.copyWith(note: note)], i);
+    return base.copyWith(note: note);
   }
 
   /// A `Revolving door:` parent read from the decomposition TCB writes under
@@ -1152,6 +1185,10 @@ class CallersBoxAdapter implements SourceAdapter {
   /// [grandRightAndLeftFromPassList], [weaveTheRingFromPassList]) is recorded
   /// in [passListLines] with the custom figure the line was before, for
   /// [_fitPassListSequences].
+  ///
+  /// A line this reading leaves unrecognized (a custom anywhere in it) is read
+  /// again as figures borrowed from English dances ([readTcbBorrowedFigures],
+  /// ADR-010 §4.4), and the folds after this see that reading in its place.
   List<Figure> _parseFigureLine(
     String line,
     Map<Figure, String> standaloneSquareThroughs, [
@@ -1204,7 +1241,11 @@ class CallersBoxAdapter implements SourceAdapter {
         origin: CustomOrigin.importGap,
       );
     }
-    final out = withBeatImpliedBalance(text, figures);
+    final own = withBeatImpliedBalance(text, figures);
+    final out = leavesLineUnread(own)
+        ? readTcbBorrowedFigures(text, beats: beats, danceForm: danceForm) ??
+              own
+        : own;
     if (eitherOrFigures != null && hasTopLevelSeparator(text, '//')) {
       eitherOrFigures.addAll(out);
     }
@@ -4517,3 +4558,56 @@ bool balanceStatesShape(Figure balance) {
   return (formation != null && formation != ParamVocab.unspecified) ||
       isSubsetShapeBalance(balance);
 }
+
+/// The figures [text], a Caller's Box line of [beats] beats (its `(beats)`
+/// prefix taken off) that the import's own reading left unrecognized, gives as
+/// figures borrowed from another form into a dance of [danceForm], or null
+/// when it gives none (ADR-010 §4.4, [readBorrowedFigures]): `(8) Siding`
+/// in a contra dance is ECD's siding. An English line is read as an import
+/// reads one ([readEcdLineFigures]: no ring of dancers, no meter, since a
+/// Caller's Box dance states neither for the English grammar to count by); a
+/// contra line by the Caller's Box reading itself. The reading is taken only
+/// when the whole line reads as the other form's figures and none of them is
+/// shadowed in the dance; a square dance's line, or one of a dance of no
+/// known form, is never read again.
+///
+/// Nor is a line that only says which way the dancers face or what shape
+/// they form ([isTcbFacingOrFormingStatement], `Form facing star …`): the
+/// Caller's Box import's own rulings place it: as the figure before it's
+/// note or `endFacing`, a hall walk's `face` ender (#2911), or custom text
+/// (the maintainer, 2026-12-11 and 2026-12-12). ECD's
+/// standalone `face` step would otherwise read `(0) Face neighbor` ahead of
+/// them *(agent's call, 2026-12-13: those rulings were made for this
+/// import's facing lines and are kept; rejected: borrowing ECD's face here,
+/// which would undo them)*.
+List<Figure>? readTcbBorrowedFigures(
+  String text, {
+  required int beats,
+  required DanceForm? danceForm,
+}) {
+  final scrubbed = scrubFigureText(text);
+  if (isTcbFacingOrFormingStatement(scrubbed) ||
+      CallersBoxAdapter._formFacingStarLine.hasMatch(scrubbed)) {
+    return null;
+  }
+  return _readTcbBorrowedFigures(text, beats: beats, danceForm: danceForm);
+}
+
+List<Figure>? _readTcbBorrowedFigures(
+  String text, {
+  required int beats,
+  required DanceForm? danceForm,
+}) => readBorrowedFigures(
+  danceForm,
+  (lender) => lender.form == DanceForm.ecd
+      ? readEcdLineFigures(text, beats: beats)
+      : withBeatImpliedBalance(
+          text,
+          parseFigureLines(
+            text,
+            beats: beats,
+            frontEnd: tcbFigureFrontEnd,
+            laterClausesShareLineCount: true,
+          ),
+        ),
+);

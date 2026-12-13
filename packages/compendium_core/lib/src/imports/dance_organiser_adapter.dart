@@ -745,9 +745,12 @@ final RegExp _sentenceEnd = RegExp(r'(?<=\.)\s+(?=\S)');
     for (final sentence in body.split(_sentenceEnd)) {
       final clause = sentence.trim();
       if (clause.isEmpty) continue;
+      // As typed entry reads a line of a dance of [form], another form's
+      // figures included (ADR-010 §4.4).
       final parsed = parseFreeTextFigureEntry(
         _withoutFinalStop(clause),
         taxonomy: taxonomy,
+        danceForm: form,
         formationShape: formation.shape,
         formationDetail: formation.detail,
         meter: ecdMeter,
