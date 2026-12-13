@@ -3395,6 +3395,43 @@ class _FigureDraftCardState extends State<_FigureDraftCard> {
 
   // --- Structural container editor (#590/#593/#1198) ------------------------
 
+  /// The group's own destination: where the whole group ends, apart from
+  /// where each child ends inside it (ECD taxonomy v2, #2875;
+  /// `container_destination.dart`). Its value, then the dancers of a
+  /// `placeOf` or the words of a `custom` one, as a movement's destination
+  /// offers them; [applyContainerDestinationChange] keeps those two only
+  /// beside the value that reads them, and stores no unstated destination.
+  Widget _buildContainerDestination(String keyPrefix) {
+    final draft = widget.draft;
+    final destination = draft.params[containerDestinationParam];
+    return Wrap(
+      spacing: 12,
+      runSpacing: 8,
+      crossAxisAlignment: WrapCrossAlignment.center,
+      children: [
+        for (final key in [
+          containerDestinationParam,
+          if (destination == 'placeOf') ecdDestinationOfParam,
+          if (destination == 'custom') ecdDestinationTextParam,
+        ])
+          FigureParamEditor(
+            keyPrefix: '$keyPrefix-container',
+            paramKey: key,
+            spec: containerDestinationSpecs[key]!,
+            dialect: widget.dialect,
+            mixer: widget.mixer,
+            value:
+                draft.params[key] ??
+                containerDestinationSpecs[key]!.defaultValue,
+            onChanged: (v) {
+              applyContainerDestinationChange(draft.params, key: key, value: v);
+              widget.onChanged();
+            },
+          ),
+      ],
+    );
+  }
+
   /// Expanded editor for a structural container draft. A meanwhile or
   /// modifier shows one shared Beats field (the container's single count —
   /// never per-child); a sequence instead shows its total, the sum of its
@@ -3522,6 +3559,13 @@ class _FigureDraftCardState extends State<_FigureDraftCard> {
                   },
                 ),
                 const SizedBox(height: 8),
+                // Where the whole group ends (ECD taxonomy v2, #2875): only
+                // in an English dance, the maintainer's ruling of 13
+                // December 2026. Offered at every level, as the title is.
+                if (widget.taxonomy.form == DanceForm.ecd) ...[
+                  _buildContainerDestination(keyPrefix),
+                  const SizedBox(height: 8),
+                ],
                 if (isSequence && SequenceSpanScope.maybeOf(context) != null)
                   _buildSequenceSpan(context, keyPrefix, beatLimit)
                 else if (isSequence) ...[
