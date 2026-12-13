@@ -17,7 +17,7 @@ community usage (aligned with The Caller's Box, e.g. "shoulder round" not
 - [Implementation status (v0.1 engine, roadmap 2.4)](#implementation-status-v01-engine-roadmap-24) — 682 lines
 - [Validation & rendering](#validation--rendering) — 88 lines
 - [Taxonomy version history](#taxonomy-version-history) — 2598 lines
-- [Dance links and taxonomy bumps](#dance-links-and-taxonomy-bumps) — 65 lines
+- [Dance links and taxonomy bumps](#dance-links-and-taxonomy-bumps) — 69 lines
 - [Open questions (to resolve during implementation, with user input)](#open-questions-to-resolve-during-implementation-with-user-input) — 10 lines
 <!-- /section-index -->
 
@@ -3624,6 +3624,10 @@ a `- vN` entry under this heading; an entry in any other log does not count. A
 change to a version that has not shipped yet amends that version's entry
 instead, which the gate cannot see, and `tools/ci/check_version_bump_policy.py`
 fails a second bump before a release (CONTRIBUTING.md, "Versioned formats").
+The release that ships a bump owes its notes a dance link range in Data /
+Migrations ("Dance links move from version 2 to 3: ..."), saying that earlier
+versions of the app cannot open the new links; `check_changelog_promoted.py`
+fails the release without it.
 
 - v1 (#2378, first released in 0.11.0): `ccdance://1/`, then the share bundle
     compressed with raw DEFLATE and Base64url-encoded without padding. Still

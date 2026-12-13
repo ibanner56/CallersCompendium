@@ -13,6 +13,7 @@ HERE = Path(__file__).resolve().parent
 SCRIPT = HERE / "check_changelog_promoted.py"
 DATABASE = Path("packages/compendium_core/lib/src/storage/database.dart")
 TAXONOMY = Path("packages/compendium_core/lib/src/taxonomy/contra_taxonomy.dart")
+DANCE_LINK = Path("app/lib/src/export/dance_code.dart")
 
 
 def run(*args: str, cwd: Path) -> subprocess.CompletedProcess[str]:
@@ -37,6 +38,10 @@ def database(version: int) -> str:
 
 def taxonomy(version: int) -> str:
     return f"const int contraTaxonomyVersion = {version};\n"
+
+
+def dance_link(version: int) -> str:
+    return f"const int danceLinkVersion = {version};\n"
 
 
 def changelog(*, unreleased: str, released: str, core: str = "0.1.0") -> str:
@@ -292,6 +297,7 @@ def main() -> int:
 
     patch_release_end_to_end()
     release_prep_end_to_end()
+    dance_link_end_to_end()
 
     if FAILURES:
         for failure in FAILURES:
@@ -300,6 +306,58 @@ def main() -> int:
         return 1
     print("OK: all CHANGELOG promotion gate tests passed")
     return 0
+
+
+def dance_link_end_to_end() -> None:
+    """A dance link version bump owes Data / Migrations a dance link range."""
+    print("dance link range, end to end:")
+    with tempfile.TemporaryDirectory() as temp:
+        repo = Path(temp)
+        git = lambda *args: subprocess.run(["git", *args], cwd=repo, check=True)  # noqa: E731
+        git("init", "-q", "-b", "main")
+        git("config", "user.email", "test@example.invalid")
+        git("config", "user.name", "Test")
+        (repo / "changelog.d").mkdir()
+        write(repo, DATABASE, database(20))
+        write(repo, DANCE_LINK, dance_link(2))
+        write(repo, Path("app/CHANGELOG.md"), changelog(
+            unreleased="", released="### Added\n\n- Previous release.\n"))
+        git("add", ".")
+        git("commit", "-qm", "release")
+        git("tag", "v0.3.0-beta")
+
+        def notes(line: str) -> None:
+            write(repo, Path("app/CHANGELOG.md"), changelog(
+                unreleased="", core="0.4.0",
+                released=f"### Data / Migrations\n\n- {line}\n"))
+
+        def judge() -> subprocess.CompletedProcess[str]:
+            return run("--version", "0.4.0-beta", "--previous-ref", "v0.3.0-beta", cwd=repo)
+
+        write(repo, DANCE_LINK, dance_link(3))
+        notes("Schema unchanged.")
+        missing = judge()
+        check("a dance link bump without a note is rejected", missing.returncode == 1, missing.stderr)
+        check("the error names the dance link range",
+              "dance link version changed (2 -> 3)" in missing.stderr, missing.stderr)
+
+        notes("Taxonomy advances from version 2 to 3.")
+        other = judge()
+        check("another format's range ending at the same number does not count",
+              other.returncode == 1, other.stderr)
+
+        notes("Dance links move from version 2 to 3: older versions of the app can't open the new ones.")
+        noted = judge()
+        check("a dance link bump with its range passes", noted.returncode == 0, noted.stderr)
+
+        notes("Dance link version 2 → 3.")
+        arrow = judge()
+        check("the singular, arrow form also counts", arrow.returncode == 0, arrow.stderr)
+
+        write(repo, DANCE_LINK, dance_link(2))
+        notes("Schema unchanged.")
+        unchanged = judge()
+        check("an unchanged dance link version owes no line", unchanged.returncode == 0, unchanged.stderr)
 
 
 def patch_release_end_to_end() -> None:

@@ -293,8 +293,8 @@ and produces no Android artifact.
      a bare beta tag like `v0.2.0-beta` reads `## [0.2.0]`.
    - Do not add a build-number line: the tag deterministically supplies store
      build codes, and `app/pubspec.yaml` has no version suffix.
-   - **Include a Data / Migrations section whenever `kCompendiumSchemaVersion`
-     or `contraTaxonomyVersion` has moved, or a new one-time repair marker
+   - **Include a Data / Migrations section whenever `kCompendiumSchemaVersion`,
+     `contraTaxonomyVersion` or `danceLinkVersion` has moved, or a new one-time repair marker
      (a `'__…_done__'` settings key in
      `packages/compendium_core/lib/src/storage/database.dart`) has appeared,**
      since that section was last written.
@@ -429,8 +429,9 @@ and produces no Android artifact.
    that value. Legacy tags before v0.4.0 without an annotation remain
    recoverable, with the tag as their title.
 5. Watch the run under **Actions → Release**. It resolves + validates metadata
-   (pending fragments or a direct compatibility-queue edit fail here, fast; schema changes also require a
-   current Data / Migrations range), gates on the reusable checks, then **waits
+   (pending fragments or a direct compatibility-queue edit fail here, fast; schema,
+   contra taxonomy and dance link version changes also require a current
+   Data / Migrations range), gates on the reusable checks, then **waits
    for the `release-signing` environment approval** (every `build` leg is in
    that environment, so nothing is built until a maintainer approves), builds +
    packages on all three OSes, creates the **draft** release (`publish_draft`), then
@@ -591,10 +592,11 @@ The draft release body is produced by `tools/release/gen_release_notes.py`
   The compiler establishes a beta's shared `## [X.Y.Z]` section from pending
   fragments; later pending fragments add beta-to-stable fixes to that section.
 - On every tag, no pending fragments may remain and `## [Unreleased]` must
-  remain an empty compatibility anchor. When
-  `kCompendiumSchemaVersion` changed since the previous release, the selected
-  versioned section must also have a **Data / Migrations** schema range ending
-  at the current version. These checks run before the build matrix.
+  remain an empty compatibility anchor. For each of `kCompendiumSchemaVersion`,
+  `contraTaxonomyVersion` and `danceLinkVersion` that changed since the
+  previous release, the selected versioned section must also have a
+  **Data / Migrations** range for it (schema, taxonomy, dance link) ending at
+  the current version. These checks run before the build matrix.
 
 The stable guard runs the tool in `--check` mode from the `meta` job; an
 ordinary build-only `workflow_dispatch` dry run is exempt (it never publishes).

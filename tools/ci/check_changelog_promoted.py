@@ -4,10 +4,11 @@
 It also holds a release to the schema rule in ``CONTRIBUTING.md`` ("Never bump
 ``schemaVersion`` in a PATCH release"): see :func:`_schema_step_errors`.
 
-Of the versioned constants, only two owe the release notes a range: the schema
-(``kCompendiumSchemaVersion``) and the contra taxonomy
-(``contraTaxonomyVersion``), each in the release's Data / Migrations section.
-The sync wire, ECD taxonomy, square taxonomy and dance link versions are gated
+Of the versioned constants, three owe the release notes a range in the
+release's Data / Migrations section: the schema (``kCompendiumSchemaVersion``),
+the contra taxonomy (``contraTaxonomyVersion``) and the dance link format
+(``danceLinkVersion``), whose bump leaves earlier builds unable to open the new
+links. The sync wire, ECD taxonomy and square taxonomy versions are gated
 elsewhere (``check_version_history.py``, ``check_version_bump_policy.py``) but
 owe no line here.
 
@@ -38,6 +39,7 @@ from compile_changelog_fragments import FragmentError, fragment_paths
 
 SCHEMA_CONSTANT = "kCompendiumSchemaVersion"
 TAXONOMY_CONSTANT = "contraTaxonomyVersion"
+DANCE_LINK_CONSTANT = "danceLinkVersion"
 # A one-time repair's completion marker, by the naming convention every sweep
 # in `CompendiumRepositories.ensureMigrated` follows. A new one means the
 # release runs a pass over stored figures or text on upgrade, schema bump or
@@ -163,7 +165,7 @@ def _migration_reaches(
 
 def validate(
     *, version: str, changelog_text: str, schema_source: str, previous_ref: str | None,
-    database: Path, taxonomy: Path | None = None,
+    database: Path, taxonomy: Path | None = None, dance_link: Path | None = None,
 ) -> list[str]:
     """Return all compilation/freshness failures for a tagged release."""
     errors: list[str] = []
@@ -225,6 +227,14 @@ def validate(
             changelog_text=changelog_text,
             core=core,
             taxonomy=taxonomy,
+            previous_ref=previous_ref,
+        )
+    )
+    errors.extend(
+        _dance_link_errors(
+            changelog_text=changelog_text,
+            core=core,
+            dance_link=dance_link,
             previous_ref=previous_ref,
         )
     )
@@ -363,6 +373,43 @@ def _taxonomy_errors(
     ]
 
 
+def _dance_link_errors(
+    *, changelog_text: str, core: str, dance_link: Path | None,
+    previous_ref: str,
+) -> list[str]:
+    """A dance link format bump changes which builds can open the release's links.
+
+    A build refuses a link of a later ``danceLinkVersion`` and asks its user to
+    update, so a release that writes a new version must say so: the notes'
+    Data / Migrations section carries a dance link range ending at the new
+    version ("Dance links move from version 2 to 3: ..."). The range must name
+    dance links, so a schema or taxonomy range ending at the same number does
+    not count.
+    """
+    if dance_link is None or not dance_link.exists():
+        return []
+    current = _constant_version(
+        dance_link.read_text(encoding="utf-8"), DANCE_LINK_CONSTANT
+    )
+    if current is None:
+        return [f"could not read {DANCE_LINK_CONSTANT} from {dance_link}."]
+    previous = _previous_constant_version(previous_ref, dance_link, DANCE_LINK_CONSTANT)
+    if previous is None:
+        return [
+            f"could not read {DANCE_LINK_CONSTANT} from {dance_link} "
+            f"at {previous_ref!r}."
+        ]
+    if previous == current:
+        return []
+    if _migration_reaches(_section(changelog_text, core), current, r"dance\s+links?"):
+        return []
+    return [
+        f"dance link version changed ({previous} -> {current}), but ## [{core}]'s "
+        f"Data / Migrations section does not contain a dance link range ending "
+        f"at {current}."
+    ]
+
+
 PUBSPEC = Path("app/pubspec.yaml")
 _PUBSPEC_VERSION = re.compile(r"^version:[ \t]*([^\s#+]+)", flags=re.MULTILINE)
 
@@ -438,6 +485,11 @@ def main(argv: list[str] | None = None) -> int:
         ),
     )
     parser.add_argument(
+        "--dance-link",
+        type=Path,
+        default=Path("app/lib/src/export/dance_code.dart"),
+    )
+    parser.add_argument(
         "--previous-ref",
         help="previous release tag/ref; omit for the first release",
     )
@@ -484,6 +536,7 @@ def main(argv: list[str] | None = None) -> int:
             previous_ref=args.previous_ref,
             database=args.database,
             taxonomy=args.taxonomy,
+            dance_link=args.dance_link,
         )
         errors.extend(_pending_fragments(args.fragments))
     except (OSError, ValueError, FragmentError) as error:
@@ -505,8 +558,8 @@ def main(argv: list[str] | None = None) -> int:
             )
         return 1
     print(
-        "OK: CHANGELOG compilation, heading count, and schema/taxonomy/repair "
-        "notes are current."
+        "OK: CHANGELOG compilation, heading count, and schema/taxonomy/dance "
+        "link/repair notes are current."
     )
     return 0
 
