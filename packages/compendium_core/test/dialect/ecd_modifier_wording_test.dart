@@ -179,11 +179,79 @@ void main() {
             },
             'twos turning single right',
           ),
+          // Dancers whose words bring their own verb ("everyone dance a
+          // right and left through") keep only the dancers.
+          (
+            'ecd_right_left_through',
+            {
+              'who': ['everyone'],
+            },
+            'everyone with a right and left through',
+          ),
+          (
+            'ecd_circular_hey',
+            {
+              'who': ['ones'],
+              'changes': 3,
+            },
+            'ones with 3 changes of a circular hey',
+          ),
+          (
+            'ecd_rights_and_lefts',
+            {
+              'who': ['ones'],
+            },
+            'ones with rights and lefts',
+          ),
+          // "of" in a destination is not a count of changes.
+          (
+            'ecd_mad_robin',
+            {'destination': 'lineOfFour'},
+            'with a mad robin, into a line of four',
+          ),
+          (
+            'ecd_box_the_gnat',
+            {'balance': true},
+            'balancing and boxing the gnat',
+          ),
+          (
+            'ecd_form_short_wave',
+            {'balance': true},
+            'forming short waves and balancing',
+          ),
+          (
+            'ecd_forward_and_back',
+            {'formation': 'linesOfThree', 'where': 'up', 'goBack': true},
+            'lines of three going up a double and back',
+          ),
         ]) {
       test('$move $params reads "$words"', () {
         expect(asChild(move, params), 'ones lead up, $words');
       });
     }
+  });
+
+  test("a dialect's own wording for the move is left to the general rule", () {
+    final dialect = Dialect.larksRobins.copyWith(
+      moveWordings: {'ecd_mad_robin': '{who} dance a mad robin'},
+    );
+    final line = renderer.render(
+      Figure.modifier(
+        figures: [
+          lead,
+          testFigure(
+            move: 'ecd_mad_robin',
+            params: {
+              'who': ['twos'],
+            },
+          ),
+        ],
+        beats: 8,
+      ),
+      dialect,
+    );
+    expect(line, startsWith('ones lead up, twos dance a mad robin'));
+    expect(line, isNot(contains('with a')));
   });
 
   test('a figure that is not a modifier child reads as it did', () {

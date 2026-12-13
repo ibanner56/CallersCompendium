@@ -1461,10 +1461,12 @@ class FigureRenderer {
     if (def == null) return rendered;
     final ecdLine = _ecdModifierLine(
       figure,
-      def,
+      dialect,
       rendered,
-      () => _renderSummary(
-        figure.copyWith(params: {...figure.params}..remove('who')),
+      (keys) => _renderSummary(
+        figure.copyWith(
+          params: {...figure.params}..removeWhere((k, _) => keys.contains(k)),
+        ),
         dialect,
         verbose: verbose,
         decimals: decimals,
@@ -1529,39 +1531,57 @@ class FigureRenderer {
   /// How an English movement whose name is not a verb reads as a
   /// modifier's child (#2945, the maintainer's rulings of 13 December 2026):
   /// "ones lead up, turning single", not "turn singling". Returns null for a
-  /// movement [_ecdModifierWordings] does not list, or whose line does not
-  /// read as its rule expects (a wording override, or a dialect's words for
-  /// it): those take the general rule, as before.
+  /// movement [_ecdModifierWordings] does not list, for a figure the dialect
+  /// words itself (a wording of the dialect's for the move, or the figure's
+  /// own override), and for one whose line is not as its rule expects: those
+  /// take the general rule, as before.
   ///
-  /// [withoutWho] renders the figure with its `who` unstated, so the rule
-  /// works on the movement's own words and leaves the dancers before them
-  /// ("twos turning right hands across").
+  /// [without] renders the figure with the named params unstated. The rule
+  /// works on the movement's own words, the line without its dancers (and a
+  /// forward and back's formation), and keeps those before them: "twos
+  /// turning right hands across", "lines of three going up a double and
+  /// back".
   String? _ecdModifierLine(
     Figure figure,
-    MoveDef def,
+    Dialect dialect,
     String rendered,
-    String Function() withoutWho,
+    String Function(Set<String> keys) without,
   ) {
-    if (figure.wordingOverride != null) return null;
     final rule = _ecdModifierWordings[figure.move];
     if (rule == null) return null;
+    if (figure.wordingOverride != null ||
+        _resolvedMoveWording(figure, dialect) != null) {
+      return null;
+    }
+    final keys = _ecdModifierLeadParams[figure.move] ?? const {'who'};
     var prefix = '';
     var words = rendered;
-    if (figure.params.containsKey('who')) {
-      final bare = withoutWho();
+    if (keys.any(figure.params.containsKey)) {
+      final bare = without(keys);
       if (bare.isNotEmpty && bare != rendered && rendered.endsWith(' $bare')) {
-        prefix = rendered.substring(0, rendered.length - bare.length);
-        // A star's dancers end with a comma ("twos, left hands across"),
-        // which "twos turning left hands across" does without.
-        if (prefix.endsWith(', ')) {
-          prefix = '${prefix.substring(0, prefix.length - 2)} ';
-        }
+        prefix = rendered
+            .substring(0, rendered.length - bare.length)
+            // A star's dancers end with a comma ("twos, left hands across"),
+            // and a hey's or a right and left through's with their own verb
+            // ("ones dance a right and left through"). The modifier's words
+            // bring their own: "ones with a right and left through".
+            .replaceFirst(_ecdLeadTail, ' ');
         words = bare;
       }
     }
     final worded = rule(words);
     return worded == null ? null : '$prefix$worded';
   }
+
+  /// What closes the dancers' words before a movement's own, when the
+  /// modifier wording replaces it ([_ecdModifierLine]).
+  static final RegExp _ecdLeadTail = RegExp(r'(?:,| dance(?: a)?) $');
+
+  /// The params [_ecdModifierLine] keeps before a movement's modifier
+  /// wording, where not only `who`.
+  static const Map<String, Set<String>> _ecdModifierLeadParams = {
+    'ecd_forward_and_back': {'who', 'formation'},
+  };
 
   /// The English movements [_ecdModifierLine] words, by move ID. Each takes
   /// the movement's own words (its display line without the dancers) and
@@ -1571,19 +1591,29 @@ class FigureRenderer {
   /// movement is in one table or the other.
   static final Map<String, String? Function(String)> _ecdModifierWordings = {
     // -ing on each verb of the name.
-    'ecd_honor': (w) => _replaceWords(
-      w,
-      RegExp(r'\bstep and honor\b'),
-      (_) => 'stepping and honoring',
-    ),
+    'ecd_honor': (w) =>
+        _replaceWords(w, _stepAndHonor, (_) => 'stepping and honoring'),
     // Its line names no turn: "arm right" reads "arming right".
-    'ecd_arm_turn': (w) => _replaceWords(w, RegExp(r'^arm\b'), (_) => 'arming'),
+    'ecd_arm_turn': (w) => _replaceWords(w, _armWord, (_) => 'arming'),
     // "turning by the right hand".
     'ecd_hand_turn': (w) => _replaceWords(
       w,
-      RegExp(r'^(?:(\S+)-)?hand turn\b'),
+      _handTurn,
       (m) => 'turning by the ${m[1] == null ? '' : '${m[1]} '}hand',
     ),
+    // A balance before it, or after it, takes the -ing too.
+    'ecd_box_the_gnat': (w) => _replaceWords(
+      w,
+      _boxTheGnat,
+      (m) => '${m[1] == null ? '' : 'balancing and '}boxing the gnat',
+    ),
+    'ecd_swat_the_flea': (w) => _replaceWords(
+      w,
+      _swatTheFlea,
+      (m) => '${m[1] == null ? '' : 'balancing and '}swatting the flea',
+    ),
+    'ecd_form_short_wave': (w) => _formingWaves(w, 'short'),
+    'ecd_form_long_wave': (w) => _formingWaves(w, 'long'),
     // A verb before the movement's own words.
     'ecd_shoulder_round': (w) => 'turning $w',
     'ecd_star': (w) => 'turning $w',
@@ -1615,6 +1645,15 @@ class FigureRenderer {
     },
   };
 
+  static final RegExp _stepAndHonor = RegExp(r'\bstep and honor\b');
+  static final RegExp _armWord = RegExp(r'^arm\b');
+  static final RegExp _handTurn = RegExp(r'^(?:(\S+)-)?hand turn\b');
+  static final RegExp _boxTheGnat = RegExp(r'^(balance and )?box the gnat\b');
+  static final RegExp _swatTheFlea = RegExp(r'^(balance and )?swat the flea\b');
+  static final RegExp _andBalance = RegExp(r'\band balance\b');
+  static final RegExp _changesOf = RegExp(r'^\S+ changes of ');
+  static final RegExp _vowelStart = RegExp(r'^[aeiou]');
+
   /// The English movement IDs that have a modifier wording of their own,
   /// in either table. A test checks that it holds every English movement.
   @visibleForTesting
@@ -1631,17 +1670,25 @@ class FigureRenderer {
       ? words.replaceFirstMapped(pattern, replace)
       : null;
 
+  /// "forming short waves", with a balance after it "and balancing".
+  static String? _formingWaves(String words, String kind) {
+    final name = 'form $kind waves';
+    if (!words.contains(name)) return null;
+    return words
+        .replaceFirst(name, 'forming $kind waves')
+        .replaceFirst(_andBalance, 'and balancing');
+  }
+
   /// "with" before a named figure, and "a" too unless its words already open
   /// with an article or a count of changes ("3 changes of a circular hey").
   static String _withFigure(String words, {required bool article}) {
     if (!article ||
         words.startsWith('a ') ||
         words.startsWith('an ') ||
-        words.contains(' of ')) {
+        _changesOf.hasMatch(words)) {
       return 'with $words';
     }
-    final an = RegExp(r'^[aeiou]').hasMatch(words);
-    return 'with ${an ? 'an' : 'a'} $words';
+    return 'with ${_vowelStart.hasMatch(words) ? 'an' : 'a'} $words';
   }
 
   /// A roll away without a half sashay ends its display line with the
@@ -1753,16 +1800,12 @@ class FigureRenderer {
     'ecd_turn_alone': 'turning alone',
     'ecd_two_hand_turn': 'two-hand turning',
     'ecd_swing': 'swinging',
-    'ecd_box_the_gnat': 'boxing the gnat',
-    'ecd_swat_the_flea': 'swatting the flea',
     'ecd_gate': 'gating',
     'ecd_hand_cast': 'hand casting',
     'ecd_orbit': 'orbiting',
     'ecd_balance': 'balancing',
     'ecd_balance_ring': 'balancing the ring',
     'ecd_circle': 'circling',
-    'ecd_form_short_wave': 'forming short waves',
-    'ecd_form_long_wave': 'forming long waves',
     'ecd_chain': 'chaining',
     'ecd_tandem_reel': 'tandem reeling',
     'ecd_cross': 'crossing',
