@@ -4425,7 +4425,30 @@ bool balanceStatesShape(Figure balance) {
 /// when the whole line reads as the other form's figures and none of them is
 /// shadowed in the dance; a square dance's line, or one of a dance of no
 /// known form, is never read again.
+///
+/// Nor is a line that only says which way the dancers face or what shape
+/// they form ([isTcbFacingOrFormingStatement], `Form facing star …`): the
+/// Caller's Box import's own rulings place it, as the figure before it's
+/// note or `endFacing`, or as custom text where it is counted or opens a
+/// phrase (the maintainer, 2026-12-11 and 2026-12-12; #2911). ECD's
+/// standalone `face` step would otherwise read `(0) Face neighbor` ahead of
+/// them *(agent's call, 2026-12-13: those rulings were made for this
+/// import's facing lines and are kept; rejected: borrowing ECD's face here,
+/// which would undo them)*.
 List<Figure>? readTcbBorrowedFigures(
+  String text, {
+  required int beats,
+  required DanceForm? danceForm,
+}) {
+  final scrubbed = scrubFigureText(text);
+  if (isTcbFacingOrFormingStatement(scrubbed) ||
+      CallersBoxAdapter._formFacingStarLine.hasMatch(scrubbed)) {
+    return null;
+  }
+  return _readTcbBorrowedFigures(text, beats: beats, danceForm: danceForm);
+}
+
+List<Figure>? _readTcbBorrowedFigures(
   String text, {
   required int beats,
   required DanceForm? danceForm,
