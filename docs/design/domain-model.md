@@ -250,7 +250,12 @@ decide what counts and override all four.
   cleared; every renderer reads a stored
   one, whatever taxonomy it has, because the repository renders with
   `shippedTaxonomies.anyForm`. Structured filters do not see it: they read
-  one row per leaf figure.
+  one row per leaf figure. Ungrouping a group, or collapsing it to one side,
+  moves its destination onto its last child (a modifier's core, where the
+  line reader puts it) when that child states none and, for a movement,
+  its `destination` offers the value (`moveContainerDestinationOnto`; the
+  maintainer agreed on 13 December 2026); otherwise it goes with the group,
+  as a title does.
 - **Display convention** (#594): every human-facing render
   (`FigureRenderer.render`/`renderVerbose`/`renderSummary` — the dance detail
   table, Perform, plain-text export, and PDF export all use these) joins a
