@@ -284,14 +284,15 @@ def test_a_signal_stops_the_runner_and_keeps_its_status(tmp: Path) -> None:
             time.sleep(0.05)
         runner_pid = int(pidfile.read_text())
         wrapper.send_signal(signal.SIGTERM)
-        wrapper.wait(timeout=60)
-        while True:
-            try:
-                os.kill(runner_pid, 0)
-            except ProcessLookupError:
-                break
-            assert time.monotonic() < deadline + 60, "the runner outlived the wrapper"
-            time.sleep(0.05)
+        # Well inside STOP_SECONDS: the runner was asked to stop, not waited out
+        # until it was killed.
+        wrapper.wait(timeout=failing_tests.STOP_SECONDS / 2)
+        try:
+            os.kill(runner_pid, 0)
+        except ProcessLookupError:
+            pass
+        else:
+            raise AssertionError("the runner outlived the wrapper")
     finally:
         wrapper.kill()
         wrapper.wait()
