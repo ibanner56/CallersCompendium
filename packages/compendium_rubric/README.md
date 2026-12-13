@@ -54,4 +54,6 @@ One call is pure and synchronous. Timed once over the Caller's Box mirror on
 2026-12-09 (20,516 dances that import, one JIT run, not a benchmark): the
 median call took microseconds, because most of those dances stop before
 compiling (a free-text figure), and the 99th percentile took about 31 ms. A
-screen should run it off the UI thread.
+screen should run it off the UI thread. The app's dance details do, on a
+worker isolate (`app/lib/src/data/choreography_check.dart`), behind the
+experimental Check choreography switch (#1031).

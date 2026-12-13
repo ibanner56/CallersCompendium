@@ -1,0 +1,386 @@
+import 'dart:async';
+
+import 'package:compendium_core/compendium_core.dart';
+import 'package:compendium_rubric/compendium_rubric.dart'
+    show
+        CannotCheckReason,
+        CannotCheckYet,
+        DoesNotProgress,
+        FigureDidNotFit,
+        Verification,
+        Works,
+        WorksIfProgressionAssumed;
+import 'package:flutter_test/flutter_test.dart';
+import 'package:flutter/rendering.dart' show RenderParagraph;
+import 'package:material_ui/material_ui.dart';
+
+import 'package:compendium_app/l10n/app_localizations_en.dart';
+import 'package:compendium_app/src/data/choreography_check.dart';
+import 'package:compendium_app/src/widgets/choreography_check_chip.dart';
+
+import '../support/l10n_harness.dart';
+
+final _l10n = AppLocalizationsEn();
+
+final _now = DateTime.utc(2026, 1, 1);
+
+Dance _dance(String id) =>
+    Dance(id: id, title: id, createdAt: _now, updatedAt: _now);
+
+String? _describe(int index) => index < 3 ? 'figure ${index + 1} words' : null;
+
+Future<void> _pump(
+  WidgetTester tester,
+  Dance dance, {
+  FigureDescriber describe = _describe,
+  bool canEdit = true,
+}) => tester.pumpWidget(
+  MaterialApp(
+    localizationsDelegates: testLocalizationsDelegates,
+    supportedLocales: testSupportedLocales,
+    home: Scaffold(
+      body: ChoreographyCheckChip(
+        dance: dance,
+        describeFigure: describe,
+        canEdit: canEdit,
+      ),
+    ),
+  ),
+);
+
+Icon _iconOf(WidgetTester tester) => tester.widget<Icon>(
+  find.descendant(
+    of: find.byKey(const ValueKey('choreography-check-chip')),
+    matching: find.byType(Icon),
+  ),
+);
+
+/// Opens the sheet and returns its paragraphs' text, in order.
+Future<List<String>> _sheetText(WidgetTester tester) async {
+  await tester.tap(find.byKey(const ValueKey('choreography-check-chip')));
+  await tester.pumpAndSettle();
+  final sheet = find.byKey(const ValueKey('choreography-check-sheet'));
+  expect(sheet, findsOneWidget);
+  return [
+    for (final text in tester.widgetList<Text>(
+      find.descendant(of: sheet, matching: find.byType(Text)),
+    ))
+      text.data!,
+  ];
+}
+
+void main() {
+  late ChoreographyCheckRunner realRunner;
+  setUp(() => realRunner = choreographyCheckRunner);
+  tearDown(() => choreographyCheckRunner = realRunner);
+
+  void answer(Verification result) =>
+      choreographyCheckRunner = (_) async => result;
+
+  testWidgets('says it is checking until the answer arrives', (tester) async {
+    final pending = Completer<Verification>();
+    choreographyCheckRunner = (_) => pending.future;
+    await _pump(tester, _dance('d1'));
+    expect(find.text(_l10n.danceCheckRunning), findsOneWidget);
+    expect(find.byKey(const ValueKey('choreography-check-chip')), findsNothing);
+
+    pending.complete(const Works());
+    await tester.pump();
+    expect(find.text(_l10n.danceCheckRunning), findsNothing);
+    expect(find.text(_l10n.danceCheckWorks), findsOneWidget);
+  });
+
+  testWidgets('Works explains itself and says it is experimental', (
+    tester,
+  ) async {
+    answer(const Works());
+    await _pump(tester, _dance('d1'));
+    await tester.pump();
+    expect(find.byTooltip(_l10n.danceCheckTooltip), findsOneWidget);
+    expect(await _sheetText(tester), [
+      _l10n.danceCheckTooltip,
+      _l10n.danceCheckWorks,
+      _l10n.danceCheckWorksBody,
+      _l10n.danceCheckExperimentalNote,
+    ]);
+  });
+
+  testWidgets('an assumed progression names each figure it assumed', (
+    tester,
+  ) async {
+    answer(const WorksIfProgressionAssumed([1, 2]));
+    await _pump(tester, _dance('d1'));
+    await tester.pump();
+    expect(
+      find.text(_l10n.danceCheckWorksIfProgressionAssumed),
+      findsOneWidget,
+    );
+    expect(await _sheetText(tester), [
+      _l10n.danceCheckTooltip,
+      _l10n.danceCheckWorksIfProgressionAssumed,
+      _l10n.danceCheckWorksIfProgressionAssumedBody,
+      _l10n.danceCheckAssumedNote,
+      'figure 2 words',
+      'figure 3 words',
+      _l10n.danceCheckAssumedHint,
+      _l10n.danceCheckExperimentalNote,
+    ]);
+  });
+
+  testWidgets('Doesn\'t progress on a guess says so on the chip and sheet', (
+    tester,
+  ) async {
+    answer(const DoesNotProgress(assumed: [0]));
+    await _pump(tester, _dance('d1'));
+    await tester.pump();
+    expect(
+      find.text(_l10n.danceCheckDoesNotProgressIfProgressionAssumed),
+      findsOneWidget,
+    );
+    expect(await _sheetText(tester), [
+      _l10n.danceCheckTooltip,
+      _l10n.danceCheckDoesNotProgressIfProgressionAssumed,
+      _l10n.danceCheckDoesNotProgressBody,
+      _l10n.danceCheckAssumedNote,
+      'figure 1 words',
+      _l10n.danceCheckAssumedHint,
+      _l10n.danceCheckExperimentalNote,
+    ]);
+  });
+
+  testWidgets('Doesn\'t progress on a marked progression assumes nothing', (
+    tester,
+  ) async {
+    answer(const DoesNotProgress());
+    await _pump(tester, _dance('d1'));
+    await tester.pump();
+    expect(find.text(_l10n.danceCheckDoesNotProgress), findsOneWidget);
+    final text = await _sheetText(tester);
+    expect(text, contains(_l10n.danceCheckDoesNotProgressBody));
+    expect(text, isNot(contains(_l10n.danceCheckAssumedNote)));
+  });
+
+  testWidgets('A figure didn\'t fit names the figure', (tester) async {
+    answer(const FigureDidNotFit(2));
+    await _pump(tester, _dance('d1'));
+    await tester.pump();
+    expect(await _sheetText(tester), [
+      _l10n.danceCheckTooltip,
+      _l10n.danceCheckFigureDidNotFit,
+      _l10n.danceCheckFigureDidNotFitBody,
+      'figure 3 words',
+      _l10n.danceCheckExperimentalNote,
+    ]);
+  });
+
+  testWidgets('A figure didn\'t fit with no figure blames the progression', (
+    tester,
+  ) async {
+    answer(const FigureDidNotFit(null));
+    await _pump(tester, _dance('d1'));
+    await tester.pump();
+    final text = await _sheetText(tester);
+    expect(text, contains(_l10n.danceCheckNoFigurePerformsProgression));
+    expect(text, isNot(contains(_l10n.danceCheckFigureDidNotFitBody)));
+  });
+
+  testWidgets('a figure the dance no longer has is not named, not invented', (
+    tester,
+  ) async {
+    answer(const FigureDidNotFit(7));
+    await _pump(tester, _dance('d1'));
+    await tester.pump();
+    expect(await _sheetText(tester), [
+      _l10n.danceCheckTooltip,
+      _l10n.danceCheckFigureDidNotFit,
+      _l10n.danceCheckFigureDidNotFitUnnamedBody,
+      _l10n.danceCheckExperimentalNote,
+    ]);
+  });
+
+  testWidgets('a guess on a figure that did not fit is on the chip, and an '
+      'assumption it cannot name is still said', (tester) async {
+    answer(const FigureDidNotFit(0, assumed: [8]));
+    await _pump(tester, _dance('d1'));
+    await tester.pump();
+    expect(
+      find.text(_l10n.danceCheckFigureDidNotFitIfProgressionAssumed),
+      findsOneWidget,
+    );
+    expect(await _sheetText(tester), [
+      _l10n.danceCheckTooltip,
+      _l10n.danceCheckFigureDidNotFitIfProgressionAssumed,
+      _l10n.danceCheckFigureDidNotFitBody,
+      'figure 1 words',
+      _l10n.danceCheckAssumedUnnamedNote,
+      _l10n.danceCheckAssumedHint,
+      _l10n.danceCheckExperimentalNote,
+    ]);
+  });
+
+  testWidgets('where the dance cannot be edited, no editor hint', (
+    tester,
+  ) async {
+    answer(const WorksIfProgressionAssumed([0]));
+    await _pump(tester, _dance('d1'), canEdit: false);
+    await tester.pump();
+    final text = await _sheetText(tester);
+    expect(text, contains(_l10n.danceCheckAssumedNote));
+    expect(text, isNot(contains(_l10n.danceCheckAssumedHint)));
+  });
+
+  testWidgets('an assumed progression never shares Works\'s icon', (
+    tester,
+  ) async {
+    answer(const Works());
+    await _pump(tester, _dance('w'));
+    await tester.pump();
+    final works = _iconOf(tester).icon;
+    answer(const WorksIfProgressionAssumed([0]));
+    await _pump(tester, _dance('a'));
+    await tester.pumpAndSettle();
+    expect(_iconOf(tester).icon, isNot(works));
+  });
+
+  testWidgets('the label wraps at large text rather than cutting off', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(360, 800);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    tester.platformDispatcher.textScaleFactorTestValue = 2;
+    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+    answer(const WorksIfProgressionAssumed([0]));
+    await _pump(tester, _dance('d1'));
+    await tester.pump();
+    final label = find.text(_l10n.danceCheckWorksIfProgressionAssumed);
+    expect(label, findsOneWidget);
+    expect(tester.takeException(), isNull);
+    // Two lines or more: the whole label is laid out, none faded away.
+    final paragraph = tester.renderObject<RenderParagraph>(label);
+    expect(paragraph.didExceedMaxLines, isFalse);
+    expect(tester.getSize(label).height, greaterThan(40));
+  });
+
+  testWidgets('the sheet names figures as they were when it opened', (
+    tester,
+  ) async {
+    answer(const FigureDidNotFit(0));
+    var calls = 0;
+    await _pump(
+      tester,
+      _dance('d1'),
+      describe: (index) {
+        calls++;
+        return 'figure ${index + 1} words';
+      },
+    );
+    await tester.pump();
+    await _sheetText(tester);
+    final opened = calls;
+    expect(opened, greaterThan(0));
+    // A rebuild of the open sheet does not ask the details screen again.
+    tester.view.physicalSize = const Size(900, 700);
+    addTearDown(tester.view.reset);
+    await tester.pumpAndSettle();
+    expect(calls, opened);
+  });
+
+  group('Can\'t check yet says why', () {
+    final cases = <CannotCheckYet, List<String>>{
+      const CannotCheckYet(CannotCheckReason.freeText): [
+        _l10n.danceCheckFreeTextBody,
+      ],
+      const CannotCheckYet(CannotCheckReason.noFigures): [
+        _l10n.danceCheckNoFiguresBody,
+      ],
+      const CannotCheckYet(CannotCheckReason.unreadable): [
+        _l10n.danceCheckUnreadableBody,
+      ],
+      const CannotCheckYet(CannotCheckReason.internalError): [
+        _l10n.danceCheckInternalErrorBody,
+      ],
+      const CannotCheckYet(CannotCheckReason.deferred, figure: 1): [
+        _l10n.danceCheckNotYetFigureBody,
+        'figure 2 words',
+      ],
+      const CannotCheckYet(CannotCheckReason.unsupported, figure: 0): [
+        _l10n.danceCheckNotYetFigureBody,
+        'figure 1 words',
+      ],
+      const CannotCheckYet(CannotCheckReason.deferred): [
+        _l10n.danceCheckNotYetDanceBody,
+      ],
+      const CannotCheckYet(CannotCheckReason.unsupported, figure: 9): [
+        _l10n.danceCheckNotYetDanceBody,
+      ],
+    };
+    for (final MapEntry(key: result, value: body) in cases.entries) {
+      testWidgets('$result', (tester) async {
+        answer(result);
+        await _pump(tester, _dance('d1'));
+        await tester.pump();
+        expect(find.text(_l10n.danceCheckCannotCheckYet), findsOneWidget);
+        expect(await _sheetText(tester), [
+          _l10n.danceCheckTooltip,
+          _l10n.danceCheckCannotCheckYet,
+          ...body,
+          _l10n.danceCheckExperimentalNote,
+        ]);
+      });
+    }
+  });
+
+  testWidgets('a new dance is checked again, and a stale answer is dropped', (
+    tester,
+  ) async {
+    final asked = <String>[];
+    final pending = <String, Completer<Verification>>{};
+    choreographyCheckRunner = (dance) {
+      asked.add(dance.id);
+      return (pending[dance.id] = Completer<Verification>()).future;
+    };
+    await _pump(tester, _dance('first'));
+    await _pump(tester, _dance('second'));
+    expect(asked, ['first', 'second']);
+
+    pending['first']!.complete(const DoesNotProgress());
+    await tester.pumpAndSettle();
+    expect(find.text(_l10n.danceCheckRunning), findsOneWidget);
+    expect(find.text(_l10n.danceCheckDoesNotProgress), findsNothing);
+
+    pending['second']!.complete(const Works());
+    await tester.pumpAndSettle();
+    expect(asked, ['first', 'second']);
+    expect(find.text(_l10n.danceCheckWorks), findsOneWidget);
+  });
+
+  testWidgets('an equal dance handed over again is not checked again', (
+    tester,
+  ) async {
+    var calls = 0;
+    choreographyCheckRunner = (_) async {
+      calls++;
+      return const Works();
+    };
+    await _pump(tester, _dance('d1'));
+    await tester.pump();
+    // A new object with the same contents, as the details screen gets on
+    // every write it watches.
+    await _pump(tester, _dance('d1'), describe: (_) => null);
+    await tester.pump();
+    expect(calls, 1);
+    expect(find.text(_l10n.danceCheckWorks), findsOneWidget);
+  });
+
+  test('the check applies to contra dances only', () {
+    expect(choreographyCheckApplies(_dance('c')), isTrue);
+    for (final form in DanceForm.values.where((f) => f != DanceForm.contra)) {
+      expect(
+        choreographyCheckApplies(_dance('x').copyWith(form: form)),
+        isFalse,
+        reason: '$form',
+      );
+    }
+  });
+}
