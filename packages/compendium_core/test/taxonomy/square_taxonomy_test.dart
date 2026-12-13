@@ -655,15 +655,15 @@ void main() {
       );
     });
 
-    test('is 32 beats, or 16 for a half', () {
-      expect(_beats('sq_grand_square'), 32);
-      expect(_beats('sq_grand_square', {'fraction': 'full'}), 32);
-      expect(_beats('sq_grand_square', {'fraction': 'half'}), 16);
+    test('is 16 beats, or 8 for a half: one leg of CALLERLAB\'s 32', () {
+      expect(_beats('sq_grand_square'), 16);
+      expect(_beats('sq_grand_square', {'fraction': 'full'}), 16);
+      expect(_beats('sq_grand_square', {'fraction': 'half'}), 8);
       // A stated count always wins.
       expect(_beats('sq_grand_square', {'fraction': 'half', 'beats': 32}), 32);
     });
 
-    test('a reverse takes half the beats: 16 for a full, 8 for a half', () {
+    test('a reverse takes the same counts as the leg it retraces', () {
       expect(_beats('sq_grand_square', {'reverse': true}), 16);
       expect(
         _beats('sq_grand_square', {'fraction': 'full', 'reverse': true}),
@@ -673,14 +673,15 @@ void main() {
         _beats('sq_grand_square', {'fraction': 'half', 'reverse': true}),
         8,
       );
-      // Off is the plain call.
-      expect(_beats('sq_grand_square', {'reverse': false}), 32);
-      expect(
-        _beats('sq_grand_square', {'fraction': 'half', 'reverse': false}),
-        16,
-      );
+      expect(_beats('sq_grand_square', {'reverse': false}), 16);
       // A stated count always wins.
       expect(_beats('sq_grand_square', {'reverse': true, 'beats': 32}), 32);
+    });
+
+    test('a grand square and its reverse are CALLERLAB\'s 32 counts', () {
+      final forward = _beats('sq_grand_square')!;
+      final back = _beats('sq_grand_square', {'reverse': true})!;
+      expect(forward + back, 32);
     });
 
     test('offers only a half or a full, and an unstated fraction', () {
