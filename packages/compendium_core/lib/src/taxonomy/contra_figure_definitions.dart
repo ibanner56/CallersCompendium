@@ -98,12 +98,13 @@ const Map<String, FigureDefinition> contraFigureDefinitions = {
     description:
         'Think of it as a hands-free allemande. A right shoulder round turns clockwise and a left shoulder round turns counterclockwise. The figure names the shoulder and how far to go; once around usually takes 8 beats, and when a swing comes next the distance is often left open. In a mirror shoulder round two pairs turn by opposite shoulders, and the figure can name the pair that splits the other.',
   ),
-  // TCB "Petronella turn".
+  // TCB "Petronella turn"; contra_taxonomy.dart `petronella` (balance
+  // default true, and since v41 twoPerson, who, places and direction).
   'petronella': FigureDefinition(
     definition:
         'From a ring of four, everyone lets go and moves one place to the right, spinning clockwise as they go.',
     description:
-        'Each dancer travels one position counterclockwise around the ring while turning clockwise, ending facing the center. Many communities add a clap at the end. It takes 4 beats on its own or 8 with the balance in the ring that usually comes first, and it is often repeated.',
+        'Each dancer travels one position counterclockwise around the ring while turning clockwise, ending facing the center. Many communities add a clap at the end. It takes 4 beats on its own or 8 with the balance in the ring that usually comes first, and it is often repeated. A reverse petronella goes to the left, spinning counterclockwise; a petronella can also travel more than one place, be danced by only some of the dancers, or by a pair turning about each other (a two-person petronella).',
   ),
   // TCB "Forward and back"; contra_taxonomy.dart `forward_and_back`
   // (formation default long lines, goBack flag, 8 or 4 beats). Long lines is

@@ -71,7 +71,9 @@ void seedChainHand(String moveId, Map<String, Object?> params) {
 /// - **a contra corners' `fraction`** (v41) is stored only while half:
 ///   setting it back to full removes the key ([contraCornersFractionParam]).
 ///   Unlike those above it carries beats (half 8, full 16), so the beats
-///   rule below still runs.
+///   rule below still runs. A petronella's `twoPerson`, `who`, `places` and
+///   `direction` (v41) are removed the same way when set back to a plain
+///   petronella's value ([Taxonomy.neverStoresParamValue]).
 /// - **a `balance` flag** shifts `beats` by +4 (on) or -4 (off) from the
 ///   current count, clamped to 0..64, including a manual override, and returns
 ///   before the rules below.
@@ -192,11 +194,12 @@ String applyParamChange(
     return move;
   }
   if (!setByFractionRule) params[key] = value;
-  if (move == 'contra_corners' &&
-      key == contraCornersFractionParam &&
-      value != 'half') {
-    // Stored only while half (see [contraCornersFractionParam]); the beats
-    // reconcile below from the default it falls back to.
+  if ((move == 'contra_corners' || move == 'petronella') &&
+      taxonomy.neverStoresParamValue(move, key, value)) {
+    // A contra corners' fraction is stored only while half (see
+    // [contraCornersFractionParam]); the beats reconcile below from the
+    // default it falls back to. A petronella's new params (v41) only while
+    // they are not a plain petronella's ([petronellaTwoPersonParam]).
     params.remove(key);
   }
   if (move == 'chain' && key == 'who') seedChainHand('chain', params);

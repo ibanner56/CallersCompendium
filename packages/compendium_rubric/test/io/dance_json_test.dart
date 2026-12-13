@@ -830,6 +830,34 @@ void main() {
         expect(dance.figures.single.operation, const ContraCorners());
       });
 
+      // Contra v41: [Petronella] dances the whole ring one place right.
+      for (final (key, value) in [
+        ('twoPerson', 'true'),
+        ('who', '"ones"'),
+        ('places', '2'),
+        ('direction', '"left"'),
+      ]) {
+        test('a petronella with $key $value is deferred', () {
+          final error = _parseErr(
+            _record('{"move": "petronella", "params": {"$key": $value}}'),
+          );
+
+          expect(error.path, 'figures[0].params.$key');
+          expect(error.deferred, isTrue);
+        });
+      }
+
+      test('a plain petronella stated outright dances as before', () {
+        final dance = _parseOk(
+          _record(
+            '{"move": "petronella", "params": {"twoPerson": false, '
+            '"who": "everyone", "places": 1, "direction": "right"}}',
+          ),
+        );
+
+        expect(dance.figures.single.operation, isA<Petronella>());
+      });
+
       // Taxonomy v41 (#2705): ZigZag performs one place.
       test(
         'a zig_zag of more than one place is deferred, not danced as one',
