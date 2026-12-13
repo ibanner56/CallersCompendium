@@ -254,8 +254,8 @@ nothing in it to lose.
 
 If a contra or English dance holds square calls, or figures of the other
 type that its own type has a figure of its own for (an English circle in a
-contra dance, or a contra mad robin in an English one), **Warnings** says how
-many, and names the type most of them are from. They are kept and shown as
+contra dance, or a contra mad robin in an English one), **Warnings** names
+the type most of them are from and says how many are of that type. They are kept and shown as
 they are. A figure of the other type that its own type has nothing like,
 whose row names its type, isn't counted.
 

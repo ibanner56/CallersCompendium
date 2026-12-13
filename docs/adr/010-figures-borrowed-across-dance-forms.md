@@ -546,9 +546,11 @@ one pull request per step, in this order. Each step updates this section.
    by taking the last slot. The rejected alternative let eight of the
    dance's own crowd it out.
    The warning (`other_form_figures`) counts, in contra and English
-   dances, every figure of another form that is not a labelled borrowing
+   dances, the figures of another form that are not labelled borrowings
    (`isLabelledBorrowing`): square calls, and shadowed figures, which
-   include those a twin maps fully. It names square calls as such, and
+   include those a twin maps fully. As before, it reports the form most
+   of them are from and how many are of that form. It names square calls
+   as such, and
    otherwise says the dance's own form has a figure of its own for each;
    square dances keep the count and wording they had.
    *Implementer's call:* a figure a twin maps fully (case 2 of §4.5) is
