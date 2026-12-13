@@ -3000,14 +3000,14 @@ class _Reader {
     }
     // Single dancers: `1st role2`, `role2 1`, `first role1`.
     final ordinal = _ordinals[word];
-    if (ordinal != null && ordinal <= 4) {
+    if (ordinal != null) {
       final role = _roleOf(at(i + 1));
       if (role != null) return ('${_coupleTokens[ordinal - 1]}$role', 2);
     }
     final role = _roleOf(word);
     if (role != null) {
       final n = int.tryParse(at(i + 1) ?? '');
-      if (n != null && n >= 1 && n <= 4) {
+      if (n != null && n >= 1 && n <= 5) {
         return ('${_coupleTokens[n - 1]}$role', 2);
       }
     }
@@ -3087,8 +3087,9 @@ class _Reader {
     return null;
   }
 
-  /// `m1`, `w2`, `1m`, `2w`: couple 1 to 4.
-  static final RegExp _roleCode = RegExp(r'^(?:([mw])([1-4])|([1-4])([mw]))$');
+  /// `m1`, `w2`, `1m`, `2w`: couple 1 to 5 (the fifth couple's dancers are
+  /// [ecdFifthCoupleDancers]).
+  static final RegExp _roleCode = RegExp(r'^(?:([mw])([1-5])|([1-5])([mw]))$');
 
   static String? _roleOf(String? word) => switch (word) {
     'role1' || 'role1s' => 'Role1',

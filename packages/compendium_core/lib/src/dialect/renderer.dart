@@ -55,13 +55,14 @@ final RegExp _camelBoundary = RegExp(
   r'(?<=[a-z])(?=[A-Z])|(?<=[A-Z])(?=[A-Z][a-z])',
 );
 
-/// Shape of the single-dancer identity tokens ([ParamVocab.singleDancers]) —
-/// one couple (`ones`/`twos`/`threes`/`fours`) × one role. Unlike
+/// Shape of the single-dancer identity tokens ([ParamVocab.singleDancers],
+/// and ECD's [ecdFifthCoupleDancers]) — one couple (`ones` … `fives`) × one
+/// role. Unlike
 /// [roleTokens] these are COMPOUND, so a whole-token membership test never
 /// matches them and the embedded role would never be substituted (issue
 /// #832).
 final RegExp _singleDancerShape = RegExp(
-  r'^(ones|twos|threes|fours)(Role[12])$',
+  r'^(ones|twos|threes|fours|fives)(Role[12])$',
 );
 
 /// The ordinal each [_singleDancerShape] couple reads as.
@@ -70,6 +71,7 @@ const Map<String, String> _singleDancerOrdinals = {
   'twos': 'second',
   'threes': 'third',
   'fours': 'fourth',
+  'fives': 'fifth',
 };
 
 /// A display template's computed slots and literal sentence structure.
@@ -2934,8 +2936,9 @@ class FigureRenderer {
   /// `null` for every other token, so callers can chain it ahead of their own
   /// fallback. Mirrors ContraDB's `chooser_dancer` "first/second
   /// gentlespoon/ladle" naming (`app/javascript/libfigure/chooser.js`
-  /// @13f38a5), extended to the third and fourth couples (v39). The ordinal
-  /// (ones→first, twos→second, threes→third, fours→fourth) is fixed
+  /// @13f38a5), extended to the third and fourth couples (v39) and, for ECD,
+  /// the fifth ([ecdFifthCoupleDancers], ECD v2). The ordinal (ones→first,
+  /// twos→second, threes→third, fours→fourth, fives→fifth) is fixed
   /// structural vocabulary; the role word is the active dialect's role term.
   ///
   /// DELIBERATELY IGNORES [Dialect.dancers]: this is the wording a token reads
@@ -2967,7 +2970,7 @@ class FigureRenderer {
 
   /// DISPLAY-ONLY: label for a single-dancer identity [value], via
   /// [_singleDancerTerm]. A value that does not match the
-  /// `(ones|twos|threes|fours)(Role1|Role2)` shape falls back to [_displayDancer] so unknown
+  /// `(ones|twos|threes|fours|fives)(Role1|Role2)` shape falls back to [_displayDancer] so unknown
   /// values are still surfaced, not blanked.
   String _singleDancerLabel(Object? value, Dialect dialect) {
     if (value is! String) return _displaySubject(value, dialect);
@@ -3011,7 +3014,11 @@ class FigureRenderer {
   /// that sets dancers apart in a rendered line (calling cards), never for
   /// parsing.
   Set<String> dancerTerms(Dialect dialect) => {
-    for (final token in [...roleTokens, ...ParamVocab.dancerSets])
+    for (final token in [
+      ...roleTokens,
+      ...ParamVocab.dancerSets,
+      ...ecdFifthCoupleDancers,
+    ])
       for (final term in [
         _displayDancer(token, dialect),
         _displayGroup(token, dialect),
