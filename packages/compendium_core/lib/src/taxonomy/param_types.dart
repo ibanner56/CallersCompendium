@@ -35,7 +35,8 @@ enum ParamKind {
   /// degrees), analogous to [rotation] being stored in turns. A spec that sets
   /// [ParamSpec.halfPlace] (`zig_zag.places`, #2919) also takes
   /// [halfPlaceValue], half a place, the only value of the kind that is not a
-  /// whole number.
+  /// whole number. A spec that sets [ParamSpec.zeroPlace] (`cast.places`, a
+  /// loop, v41) also takes 0.
   ///
   /// A spec may opt into [ParamVocab.unspecified] by listing it in
   /// [ParamSpec.choices], as `circle.places` and `star.places` do (v39).
@@ -337,11 +338,12 @@ const String fractionAmountParam = 'amount';
 /// (`zig_zag.places`, taxonomy v41, #2919).
 const double halfPlaceValue = 0.5;
 
-/// Every count of places [spec] takes, in order: half a place where it
-/// takes one ([ParamSpec.halfPlace]), then 1 to [ParamSpec.placesMax]. Not
-/// the [ParamVocab.unspecified] sentinel, which a caller adds where it
-/// wants it.
+/// Every count of places [spec] takes, in order: none where it takes that
+/// ([ParamSpec.zeroPlace]), half a place where it takes one
+/// ([ParamSpec.halfPlace]), then 1 to [ParamSpec.placesMax]. Not the
+/// [ParamVocab.unspecified] sentinel, which a caller adds where it wants it.
 List<num> placesValues(ParamSpec spec) => [
+  if (spec.zeroPlace) 0,
   if (spec.halfPlace) halfPlaceValue,
   for (var i = 1; i <= spec.placesMax; i++) i,
 ];
@@ -768,6 +770,7 @@ class ParamSpec {
     this.requiredOnEntry = false,
     this.maxPlaces,
     this.halfPlace = false,
+    this.zeroPlace = false,
   });
 
   final ParamKind kind;
@@ -846,6 +849,14 @@ class ParamSpec {
   /// renderer's `_resolvedMoveWording`), so its places stay whole.
   final bool halfPlace;
 
+  /// Whether this [ParamKind.places] spec also takes 0, no places at all.
+  /// `cast.places` (taxonomy v41, survey batch F) is the only one: a loop,
+  /// which turns out as a cast does and comes back to the same place (the
+  /// maintainer, 2026-12-12: "`cast`, but updated to accept 0 places").
+  /// [validate], [placesValues], the figure editor and the param opposites
+  /// read it. A wording condition's range stays 1 and up.
+  final bool zeroPlace;
+
   /// Whether [value] belongs to this parameter's domain.
   bool validate(Object? value) {
     switch (kind) {
@@ -892,6 +903,7 @@ class ParamSpec {
               choices!.contains(value);
         }
         if (halfPlace && value == halfPlaceValue) return true;
+        if (zeroPlace && value == 0) return true;
         return value is int && value >= 1 && value <= placesMax;
       case ParamKind.number:
         return value is int && value >= 0 && value <= 99;
