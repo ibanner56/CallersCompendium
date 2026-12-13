@@ -64,9 +64,10 @@ const FigureFrontEnd contraDbHtmlFigureFrontEnd = FigureFrontEnd(
 /// promenade ½` is a center of role2s here and a `who` of role2s anywhere
 /// else), so only a line known to be ContraDB's is read the ContraDB way:
 /// `contradb_html_adapter.dart` passes `fromContraDb` to
-/// [parseContraDbFigureLine]. Every other caller keeps the veto, so text typed
-/// into the app, its own display read back, and a saved custom reparsed all
-/// read the subject as `who`, as before.
+/// [parseContraDbFigureLine]; so does the re-check of import-gap customs for a
+/// dance whose provenance is ContraDB (#2891). Every other caller keeps the
+/// veto, so text typed into the app, its own display read back, and any other
+/// dance's saved custom reparsed all read the subject as `who`, as before.
 ///
 /// No veto here: [_contraDbStarPromenade] runs first and either structures the
 /// line or sends it to custom itself, so the shared recognizer, which reads
@@ -114,9 +115,9 @@ bool _declineStarPromenade(String scrubbed) =>
 
 /// Whether [text] names a star promenade, by the words [_declineStarPromenade]
 /// vetoes. The re-check of import-gap customs (`reparse_custom_figures.dart`)
-/// keeps such a line custom: it cannot tell whose wording the line is, and a
-/// ContraDB line read as The Caller's Box's puts ContraDB's center in `who`
-/// (#2789; only a re-import structures a ContraDB custom).
+/// reads such a line by its dance's provenance (#2891): the text cannot tell
+/// whose wording it is, and a ContraDB line read as The Caller's Box's puts
+/// ContraDB's center in `who`.
 bool mentionsStarPromenade(String text) => _starPromenadeVeto.hasMatch(text);
 
 /// `caseSensitive: false` is LOAD-BEARING — see [_declineStarPromenade]. The

@@ -1386,8 +1386,9 @@ A star promenade line is upgraded only in a dance imported from ContraDB, The
 Caller's Box or a Caller's Companion file, because their words differ:
 ContraDB's "ladles star promenade right ½" names the dancers in the center,
 while The Caller's Box's "neighbor star promenade ½" names whom you pick up.
-Re-check reads each line the way its source wrote it. In a dance from any
-other source, or one you typed, a star promenade line stays as it is.
+Re-check reads each line the way its source writes it, and leaves a line as
+it is when it can't read the whole line that way. In a dance from any other
+source, or one you made in the app, a star promenade line stays as it is.
 
 A dance whose stored figures the app cannot read at all is left out of the scan
 rather than upgraded, and its stored text is not touched. The dance's own page

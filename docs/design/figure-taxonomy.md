@@ -2855,10 +2855,15 @@ If the amended change needs that pass to re-run, it needs a marker of its own.
       retires #2789's acceptance criterion 5 (a stored ContraDB custom
       structured only by a re-import) for the re-check. The source reaches the
       re-check through `FigureReparser`'s `source`; the dry-run reads every
-      dance's provenance in one query, so it and the apply agree. The ContraDB
-      reading does not demote a leftover tail to custom as the fan-out does for
-      the re-check (`demoteNoteTails`): it keeps the tail as a note, as a
-      re-import would (the agent's call, for parity with the import).
+      dance's provenance in one query, so it and the apply agree. A ContraDB
+      line is upgraded only when that reading leaves no note: a ContraDB
+      dance's import-gap customs also hold the JSON import's reconstructed text
+      (`star promenade twos right 0.5 8`, which the HTML grammar reads as a
+      `role1s` center with the real one in the note) and lines typed into the
+      dance that free-text entry kept custom for a leftover tail. The agent's
+      call; rejected: keeping the tail as a note, as the HTML import does,
+      which upgraded both with the wrong reading. The cost is that a real
+      ContraDB line with a tail stays custom until a re-import.
     - **Stored only while stated.** `dropUnstatedParams` and `applyParamChange`
       keep an unstated `center`/`centerHand` out of stored params
       (`starPromenadeCenterParams`), as `roryTwoPlacesParam` does, so a figure

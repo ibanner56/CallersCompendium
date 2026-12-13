@@ -1147,7 +1147,9 @@ declines the collapse.
   `who` is written as `unspecified` (the maintainer's decision 2 on #2789).
   ContraDB's `who` never reaches ours. A centre, hand or amount the mapping
   cannot express still goes to custom text. Figures stored as custom by an
-  earlier import are not rewritten; a re-import structures them.
+  earlier import are not rewritten on upgrade; a re-import structures them, and
+  so does the re-check of import-gap customs when the import's reading takes
+  the whole line (#2891, below).
 
   **Only a line known to be ContraDB's is read this way.** The HTML import
   parses with `contraDbImportFigureFrontEnd` (`parseContraDbFigureLine(…,
@@ -1156,14 +1158,19 @@ declines the collapse.
   `star promenade` line it cannot read to custom, so the shared recognizer never
   sees it. `contraDbHtmlFigureFrontEnd`, first in the free-text fan-out, keeps
   its `declineToCustom` veto (`_declineStarPromenade`, added by #843): text typed
-  into the app, its own display and reparsed customs read the subject as `who`,
+  into the app, its own display and reparsed customs of any dance not from
+  ContraDB read the subject as `who`,
   through The Caller's Box front end, because the same words (`role2s star
   promenade ½`) mean a centre in ContraDB's wording and a `who` in the app's.
   For the same reason the re-check of import-gap customs reads a line naming a
   star promenade by the dance's provenance, since the stored text does not say
   which source wrote it (#2891): a ContraDB dance's through
-  `parseContraDbFigureLine(…, fromContraDb: true)`, a Caller's Box or Caller's
-  Companion dance's through the fan-out, and any other dance's not at all.
+  `parseContraDbFigureLine(…, fromContraDb: true)`, upgraded only when that
+  reading leaves no note, a Caller's Box or Caller's Companion dance's through
+  the fan-out, and any other dance's not at all. The no-note rule keeps custom
+  the JSON import's reconstructed text (`star promenade twos right 0.5 8`, whose
+  center the HTML grammar cannot find and would read as `role1s`) and a line
+  typed into the dance that free-text entry kept custom for a leftover tail.
 
   **Deleting a recognizer is not sufficient, and this is the general lesson.**
   The shared recognizers in `figure_parser.dart` are source-neutral: a grammar a

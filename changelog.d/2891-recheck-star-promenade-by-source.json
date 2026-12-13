@@ -3,12 +3,12 @@
   "user_visible": true,
   "app": {
     "changed": [
-      "Re-check unrecognized figures now upgrades star promenades kept as text in dances imported from ContraDB, The Caller's Box or a Caller's Companion file, reading each the way its source wrote it: ContraDB's dancers go in the center, the others' are the dancers you pick up. Star promenades from other sources stay as text."
+      "Re-check unrecognized figures now upgrades star promenades kept as text in dances imported from ContraDB, The Caller's Box or a Caller's Companion file, reading each the way its source writes it: ContraDB's dancers go in the center, the others' are the dancers you pick up. A line it can't read whole that way, and star promenades from other sources, stay as text."
     ]
   },
   "core": {
     "changed": [
-      "`reparseImportGapFigures` and `FigureReparser` take the dance's `ProvenanceSource`; a star promenade line is read by the ContraDB import front end for a ContraDB dance, by the fan-out for a Caller's Box or Caller's Companion dance, and left custom otherwise. `previewImportGapReparse` and `reparseImportGapFiguresForMany` pass it."
+      "`reparseImportGapFigures` and `FigureReparser` take the dance's `ProvenanceSource`; a star promenade line is read by the ContraDB import front end for a ContraDB dance (only when that reading leaves no note), by the fan-out for a Caller's Box or Caller's Companion dance, and left custom otherwise. `previewImportGapReparse` and `reparseImportGapFiguresForMany` pass it."
     ]
   }
 }

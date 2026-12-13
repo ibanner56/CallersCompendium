@@ -53,7 +53,8 @@ const int maxReparseTextLength = 2000;
 ///   its stored text does not say whether its subject is ContraDB's center or
 ///   the dancer picked up (`who`), but the dance's provenance does. A ContraDB
 ///   dance's line is read as a ContraDB import reads it
-///   ([parseContraDbFigureLine] with `fromContraDb`); a Caller's Box or
+///   ([parseContraDbFigureLine] with `fromContraDb`), and kept custom when
+///   that reading leaves a note ([_contraDbStarPromenadeLine]); a Caller's Box or
 ///   Caller's Companion dance's through the fan-out, which reads the subject
 ///   as `who`; any other source, or none, leaves it custom.
 /// - When nothing changes the input list is returned unchanged (identity
