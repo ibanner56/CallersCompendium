@@ -307,7 +307,7 @@ Figure _withUnreadCount(Figure figure, String token) => figure.copyWith(
 /// the normal #419 parser path below.
 ///
 /// This is the local-typed counterpart to the import adapters: it reuses the
-/// SAME hardened, bounded, never-throw core parser (fanning out across the
+/// SAME hardened, bounded core parser (never throws on a line it cannot read) (fanning out across the
 /// source front-ends via [parseFigureLinesFanOut]) rather than any
 /// "trusted-local" fast-path, so a typed line behaves identically to the same
 /// line arriving from an import — `;`-compounds split all-or-nothing (in the

@@ -69,7 +69,9 @@ class DiscoveredRecord {
 ///   because a figure line is unparseable** — such lines become [customFigure]s
 ///   (the parse-never-fails invariant). Throwing is reserved for a payload that
 ///   is not a valid record of this source at all (surfaced as a parse
-///   [ImportError] by the pipeline).
+///   [ImportError] by the pipeline). A bug in a figure recognizer is not an
+///   unparseable line: its `Error` is swallowed only in a release build and is
+///   rethrown while assertions are on (#2998).
 abstract interface class SourceAdapter {
   /// The source this adapter imports from.
   ProvenanceSource get source;
@@ -81,7 +83,8 @@ abstract interface class SourceAdapter {
   Future<RawRecord> fetch(DiscoveredRecord record);
 
   /// Parses one [raw] record into a draft. Never fails a dance on figure
-  /// content; unparseable figures fall back to custom.
+  /// content; unparseable figures fall back to custom. (A bug in a recognizer
+  /// is not content: its `Error` is rethrown while assertions are on, #2998.)
   StructuredDraft parse(RawRecord raw);
 }
 
