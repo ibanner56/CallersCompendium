@@ -1023,40 +1023,15 @@ offered as updates rather than duplicated. The same warning area also tells
 you when figures, programs, glossary terms or related-dance links in
 the file could not be read.
 
-### Dances tagged "ECD"
-
-Some libraries mark English country dances with a tag called **ECD** rather
-than with the dance's **Type** (see [Write & edit dances](./authoring.md#details)),
-and a Caller's Companion library is often one of them. When the app opens and
-finds a dance tagged **ECD** (in any capitalization) whose type is not already
-**English (ECD)**, it asks once per launch:
-
-> **Convert ECD dances?** — Would you like to convert all non-English dances in
-> your collection with the tag "ECD" to English dances?
-
-**Convert** sets each of those dances' type to **English (ECD)** and takes the
-**ECD** tag off it; other tags stay. **Not now** changes nothing, and the
-question comes back the next time you open the app. Check **Don't show this
-again** before either answer to stop it asking.
-
-After a conversion the app says how many dances it converted and offers
-**Undo** for a few seconds. **Undo** gives each dance back its old type and its
-**ECD** tag. A dance whose type or tags you have changed since the conversion
-is left as it is, so that change is never overwritten, and an **ECD** tag you
-have deleted in the meantime is not put back.
-
-The question appears when the app opens, not straight after an import: a
-dance you import tagged **ECD** is offered for conversion the next time you
-open the app.
-
 ### Convert English dances to English figures
 
 An English country dance can hold contra moves rather than English figures:
-for example, one converted from the **ECD** tag above, or one saved by an
-older version of the app. Those still show correctly, but **Convert English
-dances** turns them into English figures, so they read in your English dialect
-and can be edited with English options. To start, open **Settings ▸ General**
-and, under **Import**, choose **Convert…** beside **Convert English dances**.
+for example, one whose **Type** you changed to English after its figures were
+written, or one saved by an older version of the app. Those still show
+correctly, but **Convert English dances** turns them into English figures, so
+they read in your English dialect and can be edited with English options. To
+start, open **Settings ▸ General** and, under **Import**, choose **Convert…**
+beside **Convert English dances**.
 
 The screen lists each English dance that would change and what would change
 in it:
