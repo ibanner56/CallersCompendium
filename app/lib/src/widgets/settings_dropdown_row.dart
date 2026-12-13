@@ -13,7 +13,10 @@ import 'app_dropdown_field.dart';
 /// its own line below the label.
 ///
 /// [dropdownBuilder] receives `expanded`, which the caller must forward to
-/// [AppDropdownField.fillWidth] (with [AppDropdownField.compact] set); every
+/// [AppDropdownField.fillWidth] (with [AppDropdownField.compact] set), and the
+/// row's [title], which the caller must forward to
+/// [AppDropdownField.semanticLabel]: the title is a node of its own, so
+/// without it the dropdown would announce only its value (#2906). Every
 /// other property of the dropdown (key, value, entries, onChanged) stays with
 /// the caller.
 class SettingsDropdownRow extends StatelessWidget {
@@ -40,7 +43,9 @@ class SettingsDropdownRow extends StatelessWidget {
   /// 48 dp at twice the default size, so it outgrows the slot beyond that.
   static const double maxInlineTextScale = 2;
 
-  final Widget title;
+  /// The setting's name: the row's title, and the dropdown's name for
+  /// assistive technology.
+  final String title;
   final Widget? subtitle;
 
   /// Reserve three lines for the title and subtitle in the inline layout. The
@@ -50,11 +55,12 @@ class SettingsDropdownRow extends StatelessWidget {
   /// Key for the underlying [ListTile], for tests that inspect it.
   final Key? tileKey;
 
-  final Widget Function(bool expanded) dropdownBuilder;
+  final Widget Function(bool expanded, String semanticLabel) dropdownBuilder;
 
   @override
   Widget build(BuildContext context) {
     final scale = MediaQuery.textScalerOf(context).scale(1);
+    final titleText = Text(title);
     return LayoutBuilder(
       builder: (context, constraints) {
         final inline =
@@ -64,17 +70,17 @@ class SettingsDropdownRow extends StatelessWidget {
         if (inline) {
           return ListTile(
             key: tileKey,
-            title: title,
+            title: titleText,
             subtitle: subtitle,
             isThreeLine: isThreeLine,
-            trailing: dropdownBuilder(false),
+            trailing: dropdownBuilder(false, title),
           );
         }
         return Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            ListTile(key: tileKey, title: title, subtitle: subtitle),
+            ListTile(key: tileKey, title: titleText, subtitle: subtitle),
             Padding(
               padding: const EdgeInsets.fromLTRB(
                 AppSpacing.md,
@@ -82,7 +88,7 @@ class SettingsDropdownRow extends StatelessWidget {
                 AppSpacing.md,
                 AppSpacing.xs,
               ),
-              child: dropdownBuilder(true),
+              child: dropdownBuilder(true, title),
             ),
           ],
         );

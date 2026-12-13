@@ -1701,15 +1701,16 @@ class _DefaultsView extends StatelessWidget {
       children: [
         SectionHeader(title: l10n.settingsDefaultsDisplayHeader),
         SettingsDropdownRow(
-          title: Text(l10n.settingsDefaultsSortTitle),
+          title: l10n.settingsDefaultsSortTitle,
           subtitle: Text(
             defaultCollectionSort.isLastUsed
                 ? l10n.settingsDefaultsSortLastUsedSubtitle
                 : l10n.settingsDefaultsSortSubtitle,
           ),
-          dropdownBuilder: (expanded) =>
+          dropdownBuilder: (expanded, label) =>
               AppDropdownField<SortDefaultSetting<CollectionSort>>(
                 compact: true,
+                semanticLabel: label,
                 fillWidth: expanded,
                 key: const ValueKey('defaults-collection-sort'),
                 value: defaultCollectionSort,
@@ -1736,15 +1737,16 @@ class _DefaultsView extends StatelessWidget {
             onChanged: onDefaultCollectionSortDirectionChanged,
           ),
         SettingsDropdownRow(
-          title: Text(l10n.settingsDefaultsProgramSortTitle),
+          title: l10n.settingsDefaultsProgramSortTitle,
           subtitle: Text(
             defaultProgramSort.isLastUsed
                 ? l10n.settingsDefaultsSortLastUsedSubtitle
                 : l10n.settingsDefaultsProgramSortSubtitle,
           ),
-          dropdownBuilder: (expanded) =>
+          dropdownBuilder: (expanded, label) =>
               AppDropdownField<SortDefaultSetting<ProgramSort>>(
                 compact: true,
+                semanticLabel: label,
                 fillWidth: expanded,
                 key: const ValueKey('defaults-program-sort'),
                 value: defaultProgramSort,
@@ -2151,10 +2153,11 @@ class _DefaultsView extends StatelessWidget {
               children: const [DifficultyLevelsEditor()],
             ),
             SettingsDropdownRow(
-              title: Text(l10n.settingsDefaultsFormTitle),
+              title: l10n.settingsDefaultsFormTitle,
               subtitle: Text(l10n.settingsDefaultsFormSubtitle),
-              dropdownBuilder: (expanded) => AppDropdownField<String>(
+              dropdownBuilder: (expanded, label) => AppDropdownField<String>(
                 compact: true,
+                semanticLabel: label,
                 fillWidth: expanded,
                 key: const ValueKey('defaults-dance-form'),
                 value: defaultDanceForm,
@@ -2174,52 +2177,56 @@ class _DefaultsView extends StatelessWidget {
               ),
             ),
             SettingsDropdownRow(
-              title: Text(l10n.settingsDefaultsFormationTitle),
+              title: l10n.settingsDefaultsFormationTitle,
               subtitle: Text(l10n.settingsDefaultsFormationSubtitle),
-              dropdownBuilder: (expanded) => AppDropdownField<FormationShape>(
-                compact: true,
-                fillWidth: expanded,
-                key: const ValueKey('defaults-dance-formation'),
-                value: defaultDanceFormationShape,
-                onChanged: onDefaultDanceFormationShapeChanged,
-                // Contra's shapes, as before ECD's were added. Defaults for
-                // each dance form come with the new-dance form setting
-                // (ADR-006 §12, S2).
-                entries: [
-                  for (final shape in [
-                    // A stored default outside the list (from a newer
-                    // version, say) is still shown, so the field has its
-                    // value among its items.
-                    if (!contraFormationShapes.contains(
-                      defaultDanceFormationShape,
-                    ))
-                      defaultDanceFormationShape,
-                    ...contraFormationShapes,
-                  ])
-                    AppDropdownEntry(
-                      value: shape,
-                      label: formationShapeLabel(l10n, shape),
-                    ),
-                ],
-              ),
+              dropdownBuilder: (expanded, label) =>
+                  AppDropdownField<FormationShape>(
+                    compact: true,
+                    semanticLabel: label,
+                    fillWidth: expanded,
+                    key: const ValueKey('defaults-dance-formation'),
+                    value: defaultDanceFormationShape,
+                    onChanged: onDefaultDanceFormationShapeChanged,
+                    // Contra's shapes, as before ECD's were added. Defaults for
+                    // each dance form come with the new-dance form setting
+                    // (ADR-006 §12, S2).
+                    entries: [
+                      for (final shape in [
+                        // A stored default outside the list (from a newer
+                        // version, say) is still shown, so the field has its
+                        // value among its items.
+                        if (!contraFormationShapes.contains(
+                          defaultDanceFormationShape,
+                        ))
+                          defaultDanceFormationShape,
+                        ...contraFormationShapes,
+                      ])
+                        AppDropdownEntry(
+                          value: shape,
+                          label: formationShapeLabel(l10n, shape),
+                        ),
+                    ],
+                  ),
             ),
             SettingsDropdownRow(
-              title: Text(l10n.settingsDefaultsProgressionTitle),
+              title: l10n.settingsDefaultsProgressionTitle,
               subtitle: Text(l10n.settingsDefaultsProgressionSubtitle),
-              dropdownBuilder: (expanded) => AppDropdownField<Progression>(
-                compact: true,
-                fillWidth: expanded,
-                key: const ValueKey('defaults-dance-progression'),
-                value: defaultDanceProgression,
-                onChanged: onDefaultDanceProgressionChanged,
-                entries: [
-                  for (final progression in Progression.values)
-                    AppDropdownEntry(
-                      value: progression,
-                      label: progressionLabel(l10n, progression),
-                    ),
-                ],
-              ),
+              dropdownBuilder: (expanded, label) =>
+                  AppDropdownField<Progression>(
+                    compact: true,
+                    semanticLabel: label,
+                    fillWidth: expanded,
+                    key: const ValueKey('defaults-dance-progression'),
+                    value: defaultDanceProgression,
+                    onChanged: onDefaultDanceProgressionChanged,
+                    entries: [
+                      for (final progression in Progression.values)
+                        AppDropdownEntry(
+                          value: progression,
+                          label: progressionLabel(l10n, progression),
+                        ),
+                    ],
+                  ),
             ),
             // The default as rows (#2304), over the same text as the field
             // below. A default with phrase names (an English dance's) or one

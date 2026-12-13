@@ -816,12 +816,13 @@ class _GeneralView extends StatelessWidget {
           isThreeLine: true,
         ),
         SettingsDropdownRow(
-          title: Text(l10n.settingsGeneralUndoPromptTitle),
+          title: l10n.settingsGeneralUndoPromptTitle,
           subtitle: Text(l10n.settingsGeneralUndoPromptSubtitle),
           isThreeLine: true,
-          dropdownBuilder: (expanded) => AppDropdownField<int>(
+          dropdownBuilder: (expanded, label) => AppDropdownField<int>(
             key: const ValueKey('general-undo-prompt-seconds'),
             compact: true,
+            semanticLabel: label,
             fillWidth: expanded,
             value: undoPromptSeconds,
             onChanged: onUndoPromptSecondsChanged,
@@ -840,12 +841,13 @@ class _GeneralView extends StatelessWidget {
         ),
         SectionHeader(title: l10n.settingsGeneralDeletedItemsHeader),
         SettingsDropdownRow(
-          title: Text(l10n.settingsGeneralSoftDeleteRetentionTitle),
+          title: l10n.settingsGeneralSoftDeleteRetentionTitle,
           subtitle: Text(l10n.settingsGeneralSoftDeleteRetentionSubtitle),
           isThreeLine: true,
-          dropdownBuilder: (expanded) => AppDropdownField<int>(
+          dropdownBuilder: (expanded, label) => AppDropdownField<int>(
             key: const ValueKey('general-soft-delete-retention'),
             compact: true,
+            semanticLabel: label,
             fillWidth: expanded,
             value: softDeleteRetentionDays,
             onChanged: onSoftDeleteRetentionChanged,
@@ -948,29 +950,31 @@ class _GeneralView extends StatelessWidget {
         ),
       ),
       SettingsDropdownRow(
-        title: Text(l10n.backupReminderTitle),
+        title: l10n.backupReminderTitle,
         subtitle: Text(lastBackupLabel),
-        dropdownBuilder: (expanded) => AppDropdownField<BackupReminderCadence>(
-          compact: true,
-          fillWidth: expanded,
-          key: const ValueKey('backup-reminder-cadence'),
-          value: backupCadence,
-          onChanged: onBackupCadenceChanged,
-          entries: [
-            AppDropdownEntry(
-              value: BackupReminderCadence.off,
-              label: l10n.backupReminderOff,
+        dropdownBuilder: (expanded, label) =>
+            AppDropdownField<BackupReminderCadence>(
+              compact: true,
+              semanticLabel: label,
+              fillWidth: expanded,
+              key: const ValueKey('backup-reminder-cadence'),
+              value: backupCadence,
+              onChanged: onBackupCadenceChanged,
+              entries: [
+                AppDropdownEntry(
+                  value: BackupReminderCadence.off,
+                  label: l10n.backupReminderOff,
+                ),
+                AppDropdownEntry(
+                  value: BackupReminderCadence.weekly,
+                  label: l10n.backupReminderWeekly,
+                ),
+                AppDropdownEntry(
+                  value: BackupReminderCadence.monthly,
+                  label: l10n.backupReminderMonthly,
+                ),
+              ],
             ),
-            AppDropdownEntry(
-              value: BackupReminderCadence.weekly,
-              label: l10n.backupReminderWeekly,
-            ),
-            AppDropdownEntry(
-              value: BackupReminderCadence.monthly,
-              label: l10n.backupReminderMonthly,
-            ),
-          ],
-        ),
       ),
       if (overdue)
         Padding(
