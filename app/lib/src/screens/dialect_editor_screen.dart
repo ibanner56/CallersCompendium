@@ -1832,6 +1832,8 @@ class _DancerSubstitutionsEditor extends StatelessWidget {
   static final List<String> _substitutableTokens = [
     for (final t in ParamVocab.dancerSets)
       if (t != 'role1s' && t != 'role2s') t,
+    // ECD's fifth couple's dancers (ECD v2), after the shared ones.
+    ...ecdFifthCoupleDancers,
   ];
 
   /// Human-readable label for a dancer token: the single-dancer identities read

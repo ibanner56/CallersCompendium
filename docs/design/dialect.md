@@ -63,7 +63,8 @@ built figure.
   the positional/relational sets (`neighbors`, `ones`, `partners`,
   `nextNeighbors`, `centers`) **and** the single-dancer identities
   (`onesRole1`/`onesRole2`/`twosRole1`/`twosRole2`, and from taxonomy v39
-  `threesRole1`/`threesRole2`/`foursRole1`/`foursRole2`). The role-driven
+  `threesRole1`/`threesRole2`/`foursRole1`/`foursRole2`, and in an English
+  dance from ECD taxonomy v2 `fivesRole1`/`fivesRole2`). The role-driven
   tokens `role1s`/`role2s` are **excluded**: they flow through role-term substitution
   (`roles`) instead, so they are never listed here. Like `moves`, presets ship
   an **empty** `dancers` map — no gendered or house-specific dancer terms are
