@@ -62,6 +62,7 @@ import '../dialect/renderer.dart';
 import '../model/bar_timing.dart';
 import '../model/figure.dart';
 import '../model/formation.dart';
+import '../taxonomy/container_destination.dart';
 import '../taxonomy/ecd_taxonomy.dart';
 import '../taxonomy/param_types.dart';
 import '../validation/validation.dart';
@@ -289,8 +290,75 @@ final RegExp _sideWord = RegExp(r'\b(?:left|right)\b', caseSensitive: false);
 /// The ECD figure [scrubbed] reads as in full, or null when it does not.
 /// [scrubbed] has been through [scrubFigureText] already. See
 /// [parseEcdFigureLine] for [beats] and [ringDancers]. Never throws.
-Figure? recognizeEcdLine(String scrubbed, {int beats = 0, int? ringDancers}) =>
-    _recognizeEcdLine(scrubbed, beats: beats, ringDancers: ringDancers);
+///
+/// A line that ends the whole group (`1s cast down as 2s lead up, ending
+/// improper`) gives the group its destination ([_withGroupDestination]).
+Figure? recognizeEcdLine(String scrubbed, {int beats = 0, int? ringDancers}) {
+  final read = _recognizeEcdLine(
+    scrubbed,
+    beats: beats,
+    ringDancers: ringDancers,
+  );
+  return read == null ? null : _withGroupDestination(read);
+}
+
+/// [read] with a group-wide destination ([groupWideDestinations]: everyone
+/// improper or proper, or a set shape) that its last step took moved onto
+/// the `meanwhile` or `sequence` it ends, where it belongs to the whole
+/// group (ECD taxonomy v2, #2875). The maintainer ruled on 13 December 2026
+/// that both containers take it. A last step inside a nested `meanwhile` or
+/// `sequence` gives it to the outermost one. A `modifier` is left as it is:
+/// its core carries the destination (ADR-006 §6.4), and its last child is a
+/// modifier of that core. Any other destination stays on its step: `place`
+/// and the numbered places are that step's own path (§5.4).
+///
+/// Run after the whole line is read, so a double figure eight's closing
+/// ending (`…to start, ending improper`) has already gone to the figure
+/// eight.
+Figure _withGroupDestination(Figure read) {
+  if (!read.isMeanwhile && !read.isSequence) return read;
+  if (read.params.containsKey(containerDestinationParam)) return read;
+  final lifted = _liftLastDestination(read);
+  if (lifted == null) return read;
+  return lifted.figure.copyWith(
+    params: {
+      ...lifted.figure.params,
+      containerDestinationParam: lifted.destination,
+    },
+  );
+}
+
+/// [figure] with the group-wide destination of its last step removed, and
+/// that destination; null when its last step has none.
+({Figure figure, String destination})? _liftLastDestination(Figure figure) {
+  if (figure.isMeanwhile || figure.isSequence) {
+    final children = figure.subFigures;
+    if (children.isEmpty) return null;
+    final last = _liftLastDestination(children.last);
+    if (last == null) return null;
+    return (
+      figure: figure.copyWith(
+        params: {
+          ...figure.params,
+          'figures': List<Figure>.unmodifiable([
+            ...children.take(children.length - 1),
+            last.figure,
+          ]),
+        },
+      ),
+      destination: last.destination,
+    );
+  }
+  if (figure.isContainer) return null;
+  final destination = figure.params['destination'];
+  if (destination is! String || !groupWideDestinations.contains(destination)) {
+    return null;
+  }
+  return (
+    figure: figure.copyWith(params: {...figure.params}..remove('destination')),
+    destination: destination,
+  );
+}
 
 /// [recognizeEcdLine], reading a double figure eight's closing `to start`
 /// only while [foldStart]: the line without it is read once, with
