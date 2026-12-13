@@ -48,12 +48,14 @@ devices. An entry below says when a setting belongs to this device only.
 
 The search bar above the sections finds a setting by name wherever it lives,
 including in a section you haven't opened. Type what the setting is called —
-**Reduce motion**, **Backup reminder** — and choose a result to open the section
-that holds it. Only settings your copy shows at that moment are listed, so a row
-that appears in some states, such as **Download & install update** once an
-update is found, is offered while it is there. The search also matches a
-section's name, so **Diagnostics** lists that section's settings, and a few
-everyday words the app doesn't show, so **dark mode** finds the theme gallery.
+**Reduce motion**, **Backup reminder** — and choose a result to go straight to
+it: its section opens, so does any closed group the setting sits in, and the
+setting scrolls into view. Only settings your copy shows at that moment are
+listed, so a row that appears in some states, such as **Download & install
+update** once an update is found, is offered while it is there. The search also
+matches a section's name, so **Diagnostics** lists that section's settings, and
+a few everyday words the app doesn't show, so **dark mode** finds the theme
+gallery.
 On a computer, **Ctrl-F** (**Cmd-F** on a Mac) puts the cursor in the search bar
 from Settings or from one of its sections (see
 [Using the keyboard](./accessibility.md#using-the-keyboard)).
@@ -907,10 +909,11 @@ Anything here can change before it becomes a regular setting.
 
 ### Choreography check
 
-- **Check choreography** (off) — shows, on a contra dance's details, whether
-  its figures can be danced in order from where the dancers stand and whether
-  the set progresses. It stores nothing: the check runs each time you open the
-  dance. See [Check a dance's choreography](./collection.md#check-a-dances-choreography).
+- **Check choreography** (off) — shows, on a contra dance's details and in
+  the editor, whether its figures can be danced in order from where the
+  dancers stand and whether the set progresses. It stores nothing: the check
+  runs each time you open the dance, and in the editor again when you change
+  the choreography. See [Check a dance's choreography](./collection.md#check-a-dances-choreography).
 
 ### Suggestions
 

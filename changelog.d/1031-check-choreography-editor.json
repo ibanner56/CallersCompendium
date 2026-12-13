@@ -1,0 +1,9 @@
+{
+  "id": "1031-check-choreography-editor",
+  "user_visible": true,
+  "app": {
+    "added": [
+      "Experimental: with Check choreography on, the dance editor shows the same choreography check under a contra dance's figure list, for the dance as it would be saved, and checks again when you change the figures, formation or progression."
+    ]
+  }
+}

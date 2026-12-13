@@ -18,9 +18,10 @@ import 'taxonomy.dart';
 /// shoulder round, siding and back to back, a `mirror` hand on hand and arm
 /// turns, and a turn single toward or away from the partner, three
 /// movements contra already had, each twinned with contra's: turn as a
-/// couple (#2964), California twirl (#2965) and courtesy turn (#2966), and a
-/// shoulder round that names its shoulder once (#2945), and a forward and
-/// back on the right or left diagonal (#2968).
+/// couple (#2964), California twirl (#2965) and courtesy turn (#2966), a
+/// shoulder round that names its shoulder once (#2945), a forward and back
+/// on the right or left diagonal (#2968), and a slow circular hey with no
+/// count that reads "a slow circular hey".
 const int ecdTaxonomyVersion = 2;
 
 /// `ecd_set.bothSides` (ECD taxonomy v2, #2850): whether a set goes to its

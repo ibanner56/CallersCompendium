@@ -28,9 +28,12 @@ import '../../search/fts_query.dart';
 import '../../serialization/figure_codec.dart';
 import '../figure_reparse.dart';
 import '../../sync/sync_record_kind.dart';
+import '../../taxonomy/borrowed_twin_upgrade.dart';
 import '../../taxonomy/ecd_taxonomy.dart';
+import '../../taxonomy/figure_as_stored.dart';
+import '../../taxonomy/figure_counterparts.dart';
+import '../../taxonomy/form_figures.dart';
 import '../../taxonomy/sequence_span.dart';
-import '../../taxonomy/param_change_rules.dart';
 import '../../taxonomy/param_types.dart';
 import '../../taxonomy/taxonomy.dart';
 import '../calling_history_scope.dart';
@@ -86,6 +89,26 @@ class DerivedRebuildProgress {
 /// while [DanceRepository.rebuildAllDerived] runs.
 typedef DerivedRebuildProgressCallback =
     void Function(DerivedRebuildProgress progress);
+
+/// What [DanceRepository.upgradeBorrowedTwinsInStore] did.
+class BorrowedTwinStoreUpgrade {
+  const BorrowedTwinStoreUpgrade({
+    required this.upgraded,
+    required this.failed,
+  });
+
+  /// Dances written with their borrowed figures upgraded.
+  final int upgraded;
+
+  /// Dances that needed examining or writing and could not be: their write,
+  /// or their chunk's, threw and was rolled back. Zero when every candidate
+  /// was examined, and written where it changed.
+  final int failed;
+
+  @override
+  String toString() =>
+      'BorrowedTwinStoreUpgrade(upgraded: $upgraded, failed: $failed)';
+}
 
 const Set<String> _legacyCallersBoxRollAwayRelationships = {
   'neighbors',
@@ -285,33 +308,8 @@ class DanceRepository {
         : dance.copyWith(figures: figures);
   }
 
-  Figure _normaliseTaxonomyV34Figure(Figure figure) {
-    if (figure.isContainer) {
-      List<Figure>? subs;
-      final origSubs = figure.subFigures;
-      for (var i = 0; i < origSubs.length; i++) {
-        final sub = origSubs[i];
-        final result = _normaliseTaxonomyV34Figure(sub);
-        if (!identical(result, sub) && subs == null) {
-          subs = origSubs.sublist(0, i);
-        }
-        subs?.add(result);
-      }
-      if (subs == null) return figure;
-      return figure.copyWith(
-        params: {...figure.params, 'figures': List<Figure>.unmodifiable(subs)},
-      );
-    }
-    if (figure.move != 'mad_robin' ||
-        !figure.assumedSubject ||
-        figure.params.containsKey('who')) {
-      return figure;
-    }
-    return figure.copyWith(
-      params: {...figure.params, 'who': ParamVocab.unspecified},
-      assumedSubject: false,
-    );
-  }
+  Figure _normaliseTaxonomyV34Figure(Figure figure) =>
+      normaliseFigureTaxonomyV34(figure);
 
   Figure _normaliseTaxonomyV33Figure(Figure figure) {
     if (figure.isContainer) {
@@ -840,47 +838,24 @@ class DanceRepository {
     return figure.copyWith(params: {...figure.params, 'hand': hand});
   }
 
-  /// sub-figures. Returns the original [figure] unchanged if no sub-figures
-  /// need re-routing (avoids an allocation when nothing moves).
-  Figure _normaliseFigure(Figure figure) {
-    if (figure.isContainer) {
-      List<Figure>? subs;
-      final origSubs = figure.subFigures;
-      for (var i = 0; i < origSubs.length; i++) {
-        final sub = origSubs[i];
-        final resolved = _normaliseFigure(sub);
-        if (!identical(resolved, sub) && subs == null) {
-          subs = origSubs.sublist(0, i);
-        }
-        subs?.add(resolved);
-      }
-      if (subs == null) return figure;
-      // Use copyWith so schemaVersion, customOrigin, assumedSubject, and
-      // walkthroughOverride / wordingOverride survive — a bare Figure(...)
-      // resets them to defaults, which silently loses metadata during the
-      // one-time migration.
-      return figure.copyWith(
-        params: {...figure.params, 'figures': List<Figure>.unmodifiable(subs)},
-      );
-    }
-    final resolvedId = _taxonomy.resolvedMoveId(figure);
-    // Routed to another id, it keeps what each param it leaves out meant
-    // under the id it came with (a pass through's unstated `who` stays
-    // unstated as a pass by, taxonomy v40).
-    var routed = figure.params;
-    if (resolvedId != figure.move) {
-      routed = Map<String, Object?>.of(figure.params);
-      keepOmittedMeaning(_taxonomy, figure.move, resolvedId, routed);
-    }
-    // Under the id it is routed to, without the value an alias listed as a
-    // move pins (a long lines stores no `formation`, taxonomy v39).
-    final params = _taxonomy.withoutListedAliasPins(resolvedId, routed);
-    return resolvedId != figure.move || !identical(params, figure.params)
-        ? figure.copyWith(move: resolvedId, params: params)
-        : figure;
-  }
+  /// [normaliseFigureMoveId] with this repository's taxonomy: [figure] itself
+  /// when nothing is re-routed (avoids an allocation when nothing moves).
+  Figure _normaliseFigure(Figure figure) =>
+      normaliseFigureMoveId(figure, _taxonomy);
 
-  Future<void> create(Dance dance) => _upsert(dance);
+  /// Writes a new dance, or overwrites one wholesale.
+  ///
+  /// [upgradeBorrowedTwins] (default true) upgrades the dance's borrowed
+  /// figures that a twin maps fully as it writes (ADR-010 §4.6,
+  /// [_normalisedForWrite]). A caller that writes a dance with the
+  /// `updatedAt` it already had, restoring an earlier state rather than
+  /// editing it, passes false: an upgrade there would change the body under
+  /// an old stamp (sync-spec §6.5, I1), and a peer holding that dance at that
+  /// stamp would meet an equal-stamp conflict. Such a caller upgrades
+  /// afterwards with [upgradeBorrowedTwinsInStore], which stamps, or leaves
+  /// it to the next save, sync or pass.
+  Future<void> create(Dance dance, {bool upgradeBorrowedTwins = true}) =>
+      _upsert(dance, upgradeTwins: upgradeBorrowedTwins);
 
   /// Writes an existing dance.
   ///
@@ -892,14 +867,26 @@ class DanceRepository {
   ///
   /// [create] takes no such flag on purpose: a dance being created carries an
   /// id no peer has tombstoned, so there is never a hold for it to cancel.
-  Future<void> update(Dance dance, {bool localUserEdit = false}) =>
-      _upsert(dance, localUserEdit: localUserEdit);
+  ///
+  /// [upgradeBorrowedTwins] is [create]'s: false for a write that keeps the
+  /// dance's earlier `updatedAt`.
+  Future<void> update(
+    Dance dance, {
+    bool localUserEdit = false,
+    bool upgradeBorrowedTwins = true,
+  }) => _upsert(
+    dance,
+    localUserEdit: localUserEdit,
+    upgradeTwins: upgradeBorrowedTwins,
+  );
 
   /// Persists a validated peer body without taxonomy migration side effects.
   ///
   /// Sync records already passed wire admission and must retain their exact
   /// serialized content; ordinary editor/import writes may normalize legacy
-  /// taxonomy IDs before persistence.
+  /// taxonomy IDs, and upgrade borrowed figures to their twins (ADR-010
+  /// §4.6), before persistence. A synced dance's borrowed figures are
+  /// upgraded afterwards, as a stamped edit ([upgradeBorrowedTwinsInStore]).
   Future<void> writeFromSync(
     Dance dance, {
     bool rebuildDerived = true,
@@ -929,6 +916,23 @@ class DanceRepository {
     rebuildDerived: false,
   );
 
+  /// [dance] as a write that normalises taxonomy stores it: legacy and
+  /// inverse-pair move IDs normalised (v25, v34, v35), then its borrowed
+  /// figures that a twin maps fully upgraded to the twin (ADR-010 §4.6,
+  /// [upgradeBorrowedTwins]). Sync-written records skip this: they keep a
+  /// peer's exact bytes, and are upgraded afterwards as a stamped edit
+  /// ([upgradeBorrowedTwinsInStore]).
+  Dance _normalisedForWrite(Dance dance, {required bool upgradeTwins}) {
+    final normalised = _normalisedMoveIds(dance);
+    return upgradeTwins ? upgradeBorrowedTwins(normalised).dance : normalised;
+  }
+
+  /// [dance] with legacy and inverse-pair move IDs normalised (v25, v34,
+  /// v35), and nothing else changed.
+  Dance _normalisedMoveIds(Dance dance) => normaliseTaxonomyV34Public(
+    _normaliseTaxonomyV35Dance(_normaliseMoveIds(dance)),
+  );
+
   Future<void> _upsert(
     Dance dance, {
     bool normalizeTaxonomy = true,
@@ -938,6 +942,7 @@ class DanceRepository {
     bool writeRelations = true,
     bool rebuildDerived = true,
     bool localUserEdit = false,
+    bool upgradeTwins = true,
   }) => _db.transaction(() async {
     assertUtc(dance.createdAt, 'dance.createdAt');
     assertUtc(dance.updatedAt, 'dance.updatedAt');
@@ -950,10 +955,10 @@ class DanceRepository {
     // persisting. This is the single convergence point for all figure writers.
     // v34-v35: normalize legacy figures here as well as in one-time sweeps, so
     // restores and later imports cannot reintroduce old taxonomy keys.
+    // ADR-010 §4.6: a borrowed figure a twin maps fully becomes that twin, so
+    // a save or an import stores it upgraded ([_normalisedForWrite]).
     final normalisedDance = normalizeTaxonomy
-        ? normaliseTaxonomyV34Public(
-            _normaliseTaxonomyV35Dance(_normaliseMoveIds(dance)),
-          )
+        ? _normalisedForWrite(dance, upgradeTwins: upgradeTwins)
         : dance;
     final difficultyLevelId = normalisedDance.difficultyLevelId;
     if (difficultyLevelId != null) {
@@ -2450,6 +2455,13 @@ class DanceRepository {
   /// Pass `reviveReferences: false` only from a caller that overwrites the
   /// dance straight after reviving it (the archive merge), so its stale
   /// references must not come back with it.
+  ///
+  /// The dance comes back with the figures it had: a borrowed figure a twin
+  /// maps fully (ADR-010 §4.6) is upgraded at the dance's next save, or after
+  /// the next sync pass that applies a dance, not here. *Agent's call:* a restore from Recently deleted is an Undo,
+  /// and upgrading in it would add a content edit with a stamp of its own to
+  /// a revival; the rejected alternative ran
+  /// [upgradeBorrowedTwinsInStore] over the restored ids.
   Future<void> restore(
     String id, {
     required DateTime at,
@@ -3235,6 +3247,15 @@ class DanceRepository {
       return removed;
     });
   }
+
+  /// The stamp of an automatic upgrade of a body stamped [current]: one
+  /// stored tick past it, whatever the clock says
+  /// ([upgradeBorrowedTwinsInStore]). Deterministic, so every device that
+  /// upgrades one version stamps it alike; the bodies agree too only where
+  /// the devices' twin tables do, and a tie between bodies that differ only
+  /// by the upgrade is settled by sync merge (sync-spec §6.3).
+  static DateTime _upgradeStamp(DateTime current) =>
+      _stampAfter(current, current);
 
   /// A content stamp strictly after [current]: [now], or one stored tick past
   /// [current] when the clock is behind it. A blank body that did not outrank
@@ -4182,6 +4203,149 @@ class DanceRepository {
       rebuildDerived: true,
       localUserEdit: false,
     );
+  }
+
+  /// Upgrades the borrowed figures of the live contra and English dances in
+  /// [danceIds] that a twin in the dance's own form maps fully to that twin
+  /// (ADR-010 §4.6, [upgradeBorrowedTwins]), keeping each figure's beats,
+  /// note and the rest of its row. With no [danceIds], the candidates are the
+  /// dances whose derived `dance_figures` rows hold a move some twin table
+  /// maps from into the dance's own form ([_borrowedTwinCandidateIds]), so
+  /// a collection with none decodes no dance.
+  ///
+  /// Each upgrade is an ordinary edit that syncs, stamped one stored tick
+  /// past the dance's own `updatedAt` ([_upgradeStamp]), not at the clock.
+  /// The upgrade is an automatic rewrite of one body, so it outranks that
+  /// body alone: a human edit made anywhere after it, at a later stamp, still
+  /// wins last-writer-wins (sync-spec §6.3) rather than losing to a rewrite
+  /// of the version it replaced. Stamps are whole seconds, so a human edit
+  /// stamped in the same second as the upgrade ties with it instead; sync
+  /// merge settles that tie without asking only if the two are the same
+  /// dance once each is stored as a save stores it (`SyncMergeEngine`), and
+  /// otherwise it is an ordinary equal-stamp conflict. Two devices with the
+  /// same twin tables that upgrade the same version write the same body under
+  /// the same stamp; devices whose builds' tables differ can write different
+  /// bodies under it, a tie the same merge rule settles on a build that maps
+  /// both to one body (an older build still asks). A dance with nothing to
+  /// upgrade is not written, so it keeps its `updatedAt` (sync-spec §6.5,
+  /// I2), and running this twice changes nothing more. Like
+  /// [migrateEcdDances] it re-expresses content already stored, each figure
+  /// keeping its meaning, so it is not a local user edit and never cancels a
+  /// peer's pending tombstone (sync-spec §6.8).
+  ///
+  /// The dances are read and written [_chunkIds] at a time, one transaction
+  /// per chunk, each dance's write in its own nested transaction: a dance
+  /// whose write throws (a difficulty level tombstoned under it, say) is
+  /// rolled back alone, reported to [onDanceFailed] and counted in
+  /// [BorrowedTwinStoreUpgrade.failed], and the rest go on. A chunk that
+  /// fails as a whole (its read, or its index rebuild) is rolled back, and
+  /// each of its ids not already reported is reported and counted then, once:
+  /// which of them needed an upgrade is not known once its read has failed,
+  /// so the count can include a dance that had none. The derived rows of a
+  /// chunk's changed dances are rebuilt together at the end of the chunk
+  /// ([_reindexDerived]), deleting their FTS rows by one `IN` rather than one
+  /// scan per dance.
+  ///
+  /// It runs after a sync pass has applied dances (the app's sync runtime),
+  /// since a sync write keeps the peer's bytes ([writeFromSync]); after an
+  /// archive restore, which writes the archive's dances as they were; and
+  /// from `CompendiumRepositories.ensureMigrated` once per change of the
+  /// shipped twin tables. A save or an import needs no call: [create] and
+  /// [update] upgrade as they write.
+  Future<BorrowedTwinStoreUpgrade> upgradeBorrowedTwinsInStore({
+    Iterable<String>? danceIds,
+    void Function(String danceId, Object error, StackTrace stack)?
+    onDanceFailed,
+  }) async {
+    final ids = (danceIds ?? await _borrowedTwinCandidateIds())
+        .toSet()
+        .toList();
+    if (ids.isEmpty) {
+      return const BorrowedTwinStoreUpgrade(upgraded: 0, failed: 0);
+    }
+    var upgraded = 0;
+    var failed = 0;
+    for (final chunk in _chunkIds(ids)) {
+      final reported = <String>{};
+      try {
+        upgraded += await _db.transaction(() async {
+          final rows = await (_db.select(
+            _db.dances,
+          )..where((t) => t.id.isIn(chunk) & t.deletedAt.isNull())).get();
+          final written = <String>[];
+          for (final dance in await _hydrateRows(rows)) {
+            try {
+              // Judged on the dance as a write would store it, so a figure
+              // only the ID normalisation would change is not mistaken for an
+              // upgrade, and one the normalisation makes upgradable is not
+              // missed.
+              final result = upgradeBorrowedTwins(_normalisedMoveIds(dance));
+              if (!result.changed) continue;
+              // [_upsert] runs in its own transaction, nested here as a
+              // savepoint, so a write that throws part-way is rolled back
+              // alone.
+              await _upsert(
+                result.dance.copyWith(
+                  updatedAt: _upgradeStamp(dance.updatedAt),
+                ),
+                // Already normalised and upgraded above.
+                normalizeTaxonomy: false,
+                // Rebuilt for the whole chunk below.
+                rebuildDerived: false,
+                localUserEdit: false,
+              );
+              written.add(dance.id);
+            } on Object catch (error, stack) {
+              reported.add(dance.id);
+              onDanceFailed?.call(dance.id, error, stack);
+            }
+          }
+          if (written.isNotEmpty) await _reindexDerived(written);
+          return written.length;
+        });
+      } on Object catch (error, stack) {
+        for (final id in chunk) {
+          if (reported.add(id)) onDanceFailed?.call(id, error, stack);
+        }
+      }
+      failed += reported.length;
+    }
+    return BorrowedTwinStoreUpgrade(upgraded: upgraded, failed: failed);
+  }
+
+  /// The live contra and English dances whose derived `dance_figures` rows
+  /// (leaves inside containers included) hold a move that a shipped twin
+  /// table maps from into the dance's own form: the only dances
+  /// [upgradeBorrowedTwins] can change. A dance whose figures could not be
+  /// read has no such rows, and nothing to upgrade.
+  Future<List<String>> _borrowedTwinCandidateIds() async {
+    final ids = <String>{};
+    for (final form in borrowingForms) {
+      final own = ownFigureForm(form);
+      final sources = {
+        for (final table in shippedCounterparts.twinTables)
+          if (table.to == own && table.from != own) ...table.twins.keys,
+      };
+      if (sources.isEmpty) continue;
+      final query =
+          _db.selectOnly(_db.danceFigures, distinct: true).join([
+              innerJoin(
+                _db.dances,
+                _db.dances.id.equalsExp(_db.danceFigures.danceId),
+                useColumns: false,
+              ),
+            ])
+            ..addColumns([_db.danceFigures.danceId])
+            ..where(
+              _db.dances.deletedAt.isNull() &
+                  _db.dances.form.equalsValue(form) &
+                  _db.danceFigures.move.isIn(sources),
+            );
+      for (final row in await query.get()) {
+        ids.add(row.read(_db.danceFigures.danceId)!);
+      }
+    }
+    return ids.toList()..sort();
   }
 
   /// [Dance.duplicate] (fresh identity, no provenance) and persists it in one

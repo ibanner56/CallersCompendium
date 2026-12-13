@@ -346,8 +346,11 @@ and produces no Android artifact.
      without a new `_done__` key: a change to the shareable-text normalisation
      scope (a newly `shareable` column or settings key in the privacy
      registry, or a new normalisation algorithm version) re-runs the full
-     normalisation of stored text, and a `kSectionRuleVersion` bump re-runs
-     the section rebuild. The complete list of passes is
+     normalisation of stored text, a `kSectionRuleVersion` bump re-runs
+     the section rebuild, and a change to the twin tables
+     (`figure_counterparts.dart`, ADR-010 §4.6) re-runs the upgrade of
+     borrowed figures to their twins, which edits dances the user sees and
+     syncs them. The complete list of passes is
      `CompendiumRepositories.oneTimeRepairMarkers`; check it against the
      previous tag.
 

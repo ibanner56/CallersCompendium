@@ -10,6 +10,7 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart' show LogicalKeyboardKey, SystemChannels;
 import 'package:flutter_test/flutter_test.dart';
 
+import 'package:compendium_app/l10n/app_localizations.dart';
 import 'package:compendium_app/l10n/app_localizations_en.dart';
 import 'package:compendium_app/src/data/confirm_before_delete_scope.dart';
 import 'package:compendium_app/src/data/active_dialect_scope.dart';
@@ -42,6 +43,8 @@ import 'package:compendium_app/src/data/walkthrough_snippet_library_scope.dart';
 import 'package:compendium_app/src/diagnostics/crash_reporter.dart';
 import 'package:compendium_app/src/diagnostics/error_log.dart';
 import 'package:compendium_app/src/screens/glossary/custom_figures_screen.dart';
+import 'package:compendium_app/src/screens/settings/settings_search.dart';
+import 'package:compendium_app/src/screens/settings/settings_section.dart';
 import 'package:compendium_app/src/screens/settings_screen.dart';
 import 'package:compendium_app/src/screens/settings/experimental_section.dart';
 import 'package:compendium_app/src/screens/settings/sync_notice_labels.dart'
@@ -7543,6 +7546,198 @@ void main() {
         ),
         findsNothing,
       );
+    });
+
+    testWidgets('every result opens its row on screen, opening the groups '
+        'around it', (tester) async {
+      // A short window, so most rows start below the fold or inside a group
+      // that starts closed (Defaults' Program and Authoring groups, and every
+      // Experimental group, whose features are off here).
+      await _pumpSettings(tester, surfaceSize: const Size(1000, 700));
+      final l10n = AppLocalizations.of(
+        tester.element(find.byType(SettingsScreen)),
+      );
+      final sidebarEdge = tester
+          .getTopRight(find.byKey(const ValueKey('settings-nav-general')))
+          .dx;
+      final missed = <String>[];
+      var opened = 0;
+      for (final entry in settingsSearchIndex) {
+        final label = entry.label(l10n);
+        await tester.enterText(find.byKey(searchField), label);
+        await tester.pumpAndSettle();
+        final result = find.byKey(
+          ValueKey('settings-search-result-${entry.id}'),
+        );
+        // Rows this harness's state does not show (a connected device, an
+        // update found) are not offered, which other tests pin.
+        if (!entry.isVisible(tester.element(find.byType(SettingsScreen)))) {
+          expect(result, findsNothing, reason: entry.id);
+          continue;
+        }
+        await tester.scrollUntilVisible(
+          result,
+          100,
+          scrollable: find
+              .ancestor(of: result, matching: find.byType(Scrollable))
+              .first,
+        );
+        await tester.tap(result);
+        opened++;
+        // Wait on the row itself, with a frame deadline: Diagnostics reads
+        // the real crash log, which never completes under fake async, so its
+        // spinner keeps the tree from settling. Until the results list is
+        // gone, its own row for this entry would match.
+        // A text field's title is its floating label, which a hit test at
+        // its centre reaches as the field: probe the field instead.
+        bool shownInPane(Element row) {
+          final self = find.byElementPredicate((e) => e == row);
+          final field = find.ancestor(
+            of: self,
+            matching: find.byType(TextField),
+          );
+          final probe = field.evaluate().isEmpty ? self : field.first;
+          return probe.hitTestable().evaluate().isNotEmpty &&
+              tester.getCenter(probe).dx > sidebarEdge;
+        }
+
+        // The row itself: by its key where its title is not unique in the
+        // pane (the next test holds every other title to one match).
+        final rowKey = entry.rowKey;
+        final target = rowKey == null
+            ? find.text(label)
+            : find.byKey(ValueKey(rowKey));
+        Iterable<Element> inPane() => target.evaluate().where(shownInPane);
+        for (
+          var frame = 0;
+          frame < 300 && (result.evaluate().isNotEmpty || inPane().isEmpty);
+          frame++
+        ) {
+          await tester.pump(const Duration(milliseconds: 50));
+        }
+        // Let any expansion or scroll animation finish, then judge where the
+        // row came to rest: on screen, and still there a second later, so a
+        // reveal still sweeping the pane does not pass by chance.
+        Rect? rest() {
+          final rows = inPane().toList();
+          return rows.length == 1
+              ? tester.getRect(find.byElementPredicate((e) => e == rows.single))
+              : null;
+        }
+
+        for (var frame = 0; frame < 20; frame++) {
+          await tester.pump(const Duration(milliseconds: 50));
+        }
+        final settled = rest();
+        for (var frame = 0; frame < 20; frame++) {
+          await tester.pump(const Duration(milliseconds: 50));
+        }
+        if (settled == null || rest() != settled) missed.add(entry.id);
+        // Each group listed is one the row really sits in (or heads).
+        for (final group in entry.groups) {
+          final around = find.ancestor(
+            of: target,
+            matching: find.byKey(ValueKey(group)),
+            // A heading row lists its own group last.
+            matchRoot: true,
+          );
+          if (around.evaluate().isEmpty) missed.add('${entry.id} ($group)');
+        }
+      }
+      expect(opened, greaterThan(100), reason: 'the loop chose few results');
+      expect(
+        missed,
+        isEmpty,
+        reason: 'choosing these results left their row off screen',
+      );
+    });
+
+    testWidgets('every result names one row in its pane, with every group '
+        'open', (tester) async {
+      // The reveal stops at the first row it finds by the result's title, so
+      // a title that a pane shows twice (a share field named like a card
+      // field, a switch under a heading of the same name) would land on the
+      // wrong row while the test above still saw the label on screen. A pane
+      // taller than any section builds all of its rows at once.
+      await _pumpSettings(tester, surfaceSize: const Size(1000, 40000));
+      final l10n = AppLocalizations.of(
+        tester.element(find.byType(SettingsScreen)),
+      );
+      final sidebarEdge = tester
+          .getTopRight(find.byKey(const ValueKey('settings-nav-general')))
+          .dx;
+      // Diagnostics' spinner never settles under fake async: pump frames.
+      Future<void> pumpFrames() async {
+        for (var frame = 0; frame < 10; frame++) {
+          await tester.pump(const Duration(milliseconds: 100));
+        }
+      }
+
+      final ambiguous = <String>[];
+      var checked = 0;
+      for (final section in SettingsSection.values) {
+        await tester.tap(find.byKey(ValueKey('settings-nav-${section.name}')));
+        await pumpFrames();
+        // Open every group, then the groups those reveal.
+        for (var pass = 0; pass < 5; pass++) {
+          var opened = false;
+          for (final group in find.byType(Expansible).evaluate().toList()) {
+            group.visitChildElements((child) {
+              final controller = ExpansibleController.maybeOf(child);
+              if (controller != null && !controller.isExpanded) {
+                controller.expand();
+                opened = true;
+              }
+            });
+          }
+          if (!opened) break;
+          await pumpFrames();
+        }
+        final screen = tester.element(find.byType(SettingsScreen));
+        for (final entry in settingsSearchIndex) {
+          if (entry.section != section || !entry.isVisible(screen)) continue;
+          final rowKey = entry.rowKey;
+          final matches = rowKey == null
+              ? find.text(entry.label(l10n))
+              : find.byKey(ValueKey(rowKey));
+          final inPane = matches.evaluate().where(
+            (row) =>
+                tester.getTopLeft(find.byElementPredicate((e) => e == row)).dx >
+                sidebarEdge,
+          );
+          checked++;
+          if (inPane.length != 1) {
+            ambiguous.add('${entry.id} (${inPane.length} matches)');
+          }
+        }
+      }
+      expect(checked, greaterThan(100), reason: 'the loop checked few rows');
+      expect(
+        ambiguous,
+        isEmpty,
+        reason:
+            'these results do not name exactly one row in their pane: give '
+            'each a rowKey',
+      );
+    });
+
+    testWidgets('on the narrow layout a result opens its section page at the '
+        'row, inside its group', (tester) async {
+      await _pumpSettings(tester, surfaceSize: const Size(500, 800));
+
+      await tester.enterText(find.byKey(searchField), 'Reset database');
+      await tester.pumpAndSettle();
+      await tester.tap(
+        find.byKey(
+          const ValueKey(
+            'settings-search-result-experimental.developerResetDatabase',
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      // Developer options starts closed and sits at the end of Experimental.
+      expect(find.text('Reset database').hitTestable(), findsOneWidget);
     });
 
     testWidgets('a copy that updates itself lists the check and the beta '

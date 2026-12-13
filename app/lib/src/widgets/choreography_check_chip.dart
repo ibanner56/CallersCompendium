@@ -1,6 +1,6 @@
 import 'dart:async';
 
-import 'package:compendium_core/compendium_core.dart' show Dance;
+import 'package:compendium_core/compendium_core.dart' show Dance, Dialect;
 import 'package:compendium_rubric/compendium_rubric.dart'
     show
         CannotCheckReason,
@@ -13,7 +13,10 @@ import 'package:compendium_rubric/compendium_rubric.dart'
 import 'package:material_ui/material_ui.dart';
 
 import '../../l10n/app_localizations.dart';
+import '../data/capitalize_figures_scope.dart';
 import '../data/choreography_check.dart';
+import '../data/figure_summary.dart';
+import '../data/user_figures_scope.dart';
 import '../theme/app_motion.dart';
 import '../theme/app_spacing.dart';
 
@@ -21,12 +24,43 @@ import '../theme/app_spacing.dart';
 /// explanation sheet, or null when there is no such figure.
 typedef FigureDescriber = String? Function(int figure);
 
-/// The experimental choreography check on a dance's details (#1031,
-/// ADR-008 §3.1): a chip naming what Rubric found when it danced [dance]'s
-/// figures, which opens a sheet that explains it.
+/// Names top-level figure [index] (counted from 0) of [dance] for the
+/// check's sheet, in the words the figure table uses for it (the dialect,
+/// discouraged terms, decimal turns and capitals settings), under its phrase
+/// part (A2), or by its number when the dance has no parts. Null when
+/// [dance] has no such figure.
+String? describeCheckedFigure(
+  BuildContext context,
+  Dance dance,
+  Dialect dialect,
+  int index,
+) {
+  final section = dance.sectionedFigures
+      .where((section) => section.index == index)
+      .firstOrNull;
+  if (section == null) return null;
+  final l10n = AppLocalizations.of(context);
+  final text = capitalizeFirstLetter(
+    renderFigureSummary(
+      context,
+      UserFiguresScope.rendererOf(context),
+      section.figure,
+      dialect,
+    ),
+    capitalize: CapitalizeFiguresScope.of(context),
+  );
+  return section.label.isEmpty
+      ? l10n.danceCheckFigureNumbered(index + 1, text)
+      : l10n.danceCheckFigureInPart(section.label, text);
+}
+
+/// The experimental choreography check (#1031, ADR-008 §3.1), on a dance's
+/// details and in the editor: a chip naming what Rubric found when it danced
+/// [dance]'s figures, which opens a sheet that explains it.
 ///
 /// The check runs on [choreographyCheckRunner] when the chip is shown and
-/// again when [dance] is replaced; nothing is stored (ADR-008 §3.1). While
+/// again when [dance] is replaced by one with other choreography
+/// ([sameChoreography]); nothing is stored (ADR-008 §3.1). While
 /// it runs the chip says so. The wording is a finding, never a verdict:
 /// "Can't check yet" is never shown as a failure, and an assumed
 /// progression is always named as assumed.
@@ -68,10 +102,8 @@ class _ChoreographyCheckChipState extends State<ChoreographyCheckChip> {
   @override
   void didUpdateWidget(ChoreographyCheckChip oldWidget) {
     super.didUpdateWidget(oldWidget);
-    // By value: the details screen hands over a new, equal Dance whenever
-    // anything it watches is written, another dance included, and that must
-    // not start the check again.
-    if (oldWidget.dance != widget.dance) {
+    // Only when what Rubric reads changed: see [sameChoreography].
+    if (!sameChoreography(oldWidget.dance, widget.dance)) {
       _result = null;
       _check();
     }
@@ -118,8 +150,8 @@ class _ChoreographyCheckChipState extends State<ChoreographyCheckChip> {
 
   void _open(BuildContext context, Verification result) {
     // Named now, against the dance this result is for: the sheet keeps these
-    // and never calls back into the details screen, which may have moved on
-    // to another dance, or gone, while the sheet is open.
+    // and never calls back into the screen that shows the chip, which may
+    // have moved on to another dance, or gone, while the sheet is open.
     final names = <int, String?>{
       for (final index in figuresNamedBy(result))
         index: widget.describeFigure(index),

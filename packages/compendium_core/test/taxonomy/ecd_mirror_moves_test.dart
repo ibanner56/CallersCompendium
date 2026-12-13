@@ -296,11 +296,15 @@ void main() {
 
     test('a "while" line keeps the mirror', () {
       for (final (move, side, words) in [
-        // A siding is named as a gerund already: "straight mirror siding",
-        // not "straight doing a mirror siding".
-        ('ecd_siding', 'shoulder', 'neighbor straight mirror siding'),
-        ('ecd_hand_turn', 'hand', 'mirror hand turn'),
-        ('ecd_arm_turn', 'hand', 'mirror arm'),
+        // Each says its mirror after the movement's own verb, not contra's
+        // "doing a" (the maintainer's ruling of 13 December 2026).
+        (
+          'ecd_siding',
+          'shoulder',
+          'neighbor straight siding by mirror shoulders',
+        ),
+        ('ecd_hand_turn', 'hand', 'neighbor turning by mirror hands'),
+        ('ecd_arm_turn', 'hand', 'neighbor turning by mirror arms'),
       ]) {
         final line = _renderer.render(
           Figure.modifier(
@@ -318,7 +322,93 @@ void main() {
           ),
           Dialect.canonical,
         );
-        expect(line, contains(words), reason: line);
+        expect(line, 'ones lead, $words', reason: line);
+      }
+    });
+
+    test('under a dialect\'s wording for the movement, a "while" line reads '
+        'as with none', () {
+      // The seed wording, unedited, and one that leaves the move name out
+      // (the default line reads instead): the name takes its movement's
+      // rule, never contra's "doing a".
+      for (final (move, side, wording, words) in [
+        ('ecd_hand_turn', 'hand', null, 'neighbor turning by mirror hands'),
+        (
+          'ecd_hand_turn',
+          'hand',
+          '{who} turn by the {hand}',
+          'neighbor turning by mirror hands',
+        ),
+        (
+          'ecd_back_to_back',
+          'shoulder',
+          null,
+          'neighbor with a mirror back-to-back',
+        ),
+        (
+          'ecd_shoulder_round',
+          'shoulder',
+          null,
+          'neighbor turning mirror shoulder round',
+        ),
+        ('ecd_siding', 'shoulder', null, 'neighbor siding by mirror shoulders'),
+        // An arm turn's line names no move, under a wording too.
+        ('ecd_arm_turn', 'hand', null, 'neighbor turning by mirror arms'),
+        (
+          'ecd_arm_turn',
+          'hand',
+          '{who} {move}',
+          'neighbor turning by mirror arms',
+        ),
+      ]) {
+        final stored = checkWording(
+          wording ?? _renderer.moveWordingTemplate(move)!,
+          _renderer.moveWordingVocabulary(move, Dialect.canonical),
+        ).stored!;
+        final line = _renderer.render(
+          Figure.modifier(
+            figures: [
+              _f('ecd_lead', {
+                'who': ['ones'],
+              }),
+              _f(move, {
+                'who': ['neighbors'],
+                side: mirrorSide,
+              }),
+            ],
+            beats: 8,
+          ),
+          Dialect.canonical.copyWith(moveWordings: {move: stored}),
+        );
+        expect(line, 'ones lead, $words', reason: '$move $wording');
+      }
+    });
+
+    test('under a dialect\'s own name, a "while" line reads "turning"', () {
+      // The movement's rule does not know the dialect's name, so the general
+      // one words it: "turning", never contra's "doing a"; a siding, a
+      // gerund already, as named. (An arm turn's line shows no name for
+      // the move, a dialect's or its own.)
+      for (final (move, side, name, words) in [
+        ('ecd_hand_turn', 'hand', 'wheel', 'neighbor turning mirror wheel'),
+        ('ecd_siding', 'shoulder', 'side', 'neighbor mirror side'),
+      ]) {
+        final line = _renderer.render(
+          Figure.modifier(
+            figures: [
+              _f('ecd_lead', {
+                'who': ['ones'],
+              }),
+              _f(move, {
+                'who': ['neighbors'],
+                side: mirrorSide,
+              }),
+            ],
+            beats: 8,
+          ),
+          Dialect.canonical.copyWith(moves: {move: name}),
+        );
+        expect(line, 'ones lead, $words', reason: line);
       }
     });
 

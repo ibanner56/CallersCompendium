@@ -82,10 +82,20 @@ Program _program(List<ProgramSlot> slots, {String title = 'Spring Dance'}) =>
 
 /// Loads a [CollectionData] backed by the given dances so slots resolve to
 /// real [Dance]s the way the program editor does.
-Future<CollectionData> _dataWith(List<Dance> dances) async {
+/// [synced] names dances written as sync writes them, keeping their bytes: a
+/// save upgrades a contra figure in an English dance to its English twin
+/// (ADR-010 §4.6).
+Future<CollectionData> _dataWith(
+  List<Dance> dances, {
+  Set<String> synced = const {},
+}) async {
   final repos = openTestRepositories();
   for (final d in dances) {
-    await repos.dances.create(d);
+    if (synced.contains(d.id)) {
+      await repos.dances.writeFromSync(d);
+    } else {
+      await repos.dances.create(d);
+    }
   }
   return CollectionData.load(repos);
 }
@@ -3266,10 +3276,16 @@ void main() {
       await controller.upsert(
         Dialect(name: 'Contra words', roles: const {'role2': RoleTerm('wren')}),
       );
-      final data = await _dataWith([
-        _dance(id: 'd1', title: 'First Dance'),
-        _dance(id: 'd2', title: 'English Dance').copyWith(form: DanceForm.ecd),
-      ]);
+      final data = await _dataWith(
+        [
+          _dance(id: 'd1', title: 'First Dance'),
+          _dance(
+            id: 'd2',
+            title: 'English Dance',
+          ).copyWith(form: DanceForm.ecd),
+        ],
+        synced: {'d2'},
+      );
       await _pumpProgram(
         tester,
         data: data,

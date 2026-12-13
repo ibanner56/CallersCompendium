@@ -12,6 +12,7 @@ import '../../privacy/settings_registry.dart';
 import '../../serialization/figure_codec.dart';
 import '../../sync/sync_record_kind.dart';
 import '../../sync/sync_storage.dart' show CompendiumSyncStorage;
+import '../../taxonomy/borrowed_twin_upgrade.dart';
 import '../../taxonomy/taxonomy.dart';
 import '../../taxonomy/user_figure_switch.dart';
 import '../database.dart';
@@ -902,10 +903,23 @@ class CompendiumRepositories {
   /// [onDerivedRebuildProgress], when supplied, is forwarded to
   /// [DanceRepository.rebuildAllDerived] so the caller (e.g. the app's startup
   /// screen) can show determinate progress for the post-migration derived-index
-  /// rebuild instead of an indeterminate spinner (#440).
+  /// rebuild instead of an indeterminate spinner (#440). The pass that
+  /// upgrades borrowed figures to their twins does not report through it
+  /// ([_upgradeBorrowedTwinsIfNeeded]).
+  ///
+  /// [onRecoverableError] hears the failures of a pass that does not stop
+  /// startup: a dance the borrowed-figure upgrade could not write
+  /// ([_upgradeBorrowedTwinsIfNeeded]), which waits for its next save or the
+  /// next sync pass that applies a dance (the pass's marker is written all
+  /// the same), and a failure of that pass as a whole, which writes no marker
+  /// and so runs again at the next open.
   Future<void> ensureMigrated({
     DerivedRebuildProgressCallback? onDerivedRebuildProgress,
-  }) => _migration ??= _runMigration(onDerivedRebuildProgress);
+    void Function(Object error, StackTrace stack)? onRecoverableError,
+  }) => _migration ??= _runMigration(
+    onDerivedRebuildProgress,
+    onRecoverableError,
+  );
   Future<void>? _migration;
 
   /// The completion markers of every one-time repair [ensureMigrated] can
@@ -980,6 +994,7 @@ class CompendiumRepositories {
     ecdTurnSingleFacingNoteMigrationDoneKey: null,
     ecdSetBothSidesBackfillDoneKey: null,
     shareableTextNormalisationScopeKey: _normalisationScope,
+    borrowedTwinUpgradeFingerprintKey: jsonEncode(shippedTwinTablesFingerprint),
     normalisationDerivedIndexRepairDoneKey: null,
     customFieldIndexRepairDoneKey: null,
     customNumberIndexRepairDoneKey: null,
@@ -1017,6 +1032,7 @@ class CompendiumRepositories {
 
   Future<void> _runMigration(
     DerivedRebuildProgressCallback? onDerivedRebuildProgress,
+    void Function(Object error, StackTrace stack)? onRecoverableError,
   ) async {
     try {
       // Force the lazily-opened database to run its migration strategy now, so
@@ -1180,12 +1196,71 @@ class CompendiumRepositories {
       // such an upgrade, unless a soft-deleted record still has a kept part
       // (not promoted; spec §6.7), which costs a snapshot each time.
       await CompendiumSyncStorage(this).promoteRetainedSyncFields();
+      // After the promotion, which must reach a record before anyone edits
+      // it, since this pass edits dances.
+      await _upgradeBorrowedTwinsIfNeeded(
+        onRecoverableError: onRecoverableError,
+      );
     } catch (_) {
       // Don't cache a failed migration: clear the memo so a subsequent call
       // retries. The durable marker is still set (only deleted after a
       // successful rebuild), so the retry re-does the back-fill.
       _migration = null;
       rethrow;
+    }
+  }
+
+  /// Runs the pass over the collection that upgrades borrowed figures to the
+  /// twins that map them fully (ADR-010 §4.6, §9 step 5), when the twin
+  /// tables' fingerprint stored at [borrowedTwinUpgradeFingerprintKey] is not
+  /// this build's ([shippedTwinTablesFingerprint]), absent included: the
+  /// first build with the shared tables, and every build that adds or changes
+  /// a twin entry, passes over the collection once.
+  ///
+  /// Unlike the sweeps above, the pass is not a silent repair of this
+  /// database's bytes but an ordinary edit
+  /// ([DanceRepository.upgradeBorrowedTwinsInStore]): each dance it changes
+  /// is stamped and syncs.
+  ///
+  /// Its progress is not reported: the only channel, the derived rebuild's,
+  /// is shown at startup as the search index being rebuilt, and a pass after
+  /// a rebuild would send that bar from full back to empty. The startup
+  /// screen stays indeterminate while it runs.
+  ///
+  /// It never stops startup. A dance it cannot write is rolled back alone and
+  /// reported to [onRecoverableError], and the pass goes on; once it has
+  /// examined every candidate the marker is written, failures or not, and
+  /// a dance that failed is upgraded at its next save, or after the next sync
+  /// pass that applies a dance. *Agent's call* (the implementing
+  /// session, not the maintainer): the marker is written once
+  /// the pass completes; the
+  /// rejected alternative withheld it after any failure, rerunning the whole
+  /// pass at every launch with no cap while one dance stayed unwritable. A
+  /// failure of the pass itself (its candidate query, say) is reported the
+  /// same way and writes no marker, so the next open runs it again.
+  Future<void> _upgradeBorrowedTwinsIfNeeded({
+    void Function(Object error, StackTrace stack)? onRecoverableError,
+  }) async {
+    try {
+      final fingerprint = jsonEncode(shippedTwinTablesFingerprint);
+      final marker = await db
+          .customSelect(
+            'SELECT value_json FROM settings WHERE key = ? '
+            'AND deleted_at IS NULL',
+            variables: [Variable.withString(borrowedTwinUpgradeFingerprintKey)],
+          )
+          .get();
+      if (marker.isNotEmpty &&
+          marker.single.read<String>('value_json') == fingerprint) {
+        return;
+      }
+      await dances.upgradeBorrowedTwinsInStore(
+        onDanceFailed: (_, error, stack) =>
+            onRecoverableError?.call(error, stack),
+      );
+      await _writeSweepMarker(borrowedTwinUpgradeFingerprintKey, fingerprint);
+    } on Object catch (error, stack) {
+      onRecoverableError?.call(error, stack);
     }
   }
 

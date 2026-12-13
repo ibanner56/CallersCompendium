@@ -4290,13 +4290,19 @@ bumps](#dance-links-and-taxonomy-bumps)).
     - **Display and canonical text.** "partner mirror shoulder round" in
       the display, "partners mirror shoulder round" in canonical text: the
       word goes before the move name, a dialect's own name included, and the
-      side slot is empty, as for contra's mirror. A dialect wording that does
-      not show the move name falls back to the default line, which keeps the
-      mirror, and a "while" line reads "doing a mirror shoulder round".
-      "neighbor mirror siding", "partner mirror back-to-back", "neighbor
-      mirror hand turn" likewise. An arm turn's line has no move name
-      ("partners arm right"), so the ECD template says "partners mirror
-      arm" itself (`ecdTemplateFor`).
+      side slot is empty, as for contra's mirror. "neighbor mirror siding",
+      "partner mirror back-to-back", "neighbor mirror hand turn" likewise.
+      An arm turn's line has no move name ("partners arm right"), so the ECD
+      template says "partners mirror arm" itself (`ecdTemplateFor`). A
+      dialect wording that does not show the move name falls back to the
+      default line, which keeps the mirror.
+    - **As a modifier's child** ("ones lead, …"), each reads by its
+      movement's rule (ADR-006 §5.6), with or without a dialect wording:
+      "turning mirror shoulder round" (the maintainer's ruling of
+      2026-12-13), and, as the agent worded the rest, "with a mirror
+      back-to-back", "turning by mirror hands", "turning by mirror arms" and
+      "siding by mirror shoulders". Before, "doing a mirror shoulder round",
+      as in contra.
       "turn single away from partner", "turn single toward partner", or
       "… each other" when partners are the subject. A `%S` move name states
       no side for either. Every
@@ -4422,6 +4428,19 @@ bumps](#dance-links-and-taxonomy-bumps)).
       value a build does not know; the v2 rebuild re-indexes it once the
       device updates. No stored figure changes, and the dance-link dictionary
       is untouched (it already holds both values).
+- v2, also (a slow circular hey, #2945 follow-up): a slow circular hey that
+    states no count read "slow a circular hey", in display and canonical
+    text, as `ecdTemplateFor` dropped "changes of" from after "slow". It now
+    reads "a slow circular hey" (`ones dance a slow circular hey`), and its
+    seed wording says the same. A slow one with a count is unchanged ("3 slow
+    changes of a circular hey"), as are rights and lefts ("slow rights and
+    lefts"). The maintainer directed the fix on 2026-12-13.
+    - **Canonical text** changes for a slow circular hey with no count. ECD
+      v2 has not shipped, so the v2 rebuild re-indexes it, as for the
+      shoulder round above. The ECD line reader read neither wording before
+      and reads neither now (it reads `slow circular hey`); no stored figure
+      changes.
+    - **Older devices (ECD v1)** still show and index "slow a circular hey".
 
 ### Square taxonomy versions
 

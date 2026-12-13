@@ -1404,15 +1404,18 @@ class DanceEditorController extends ChangeNotifier {
   /// elsewhere the other form's checks do not apply.
   ///
   /// In a contra or English dance it counts a square call (§4.5, case 1)
-  /// and a figure the dance's own form has a counterpart for
-  /// ([FigureCounterparts.isShadowed], cases 2 and 3), but not a borrowed
-  /// figure with no counterpart, whose row carries its form's label instead
+  /// and a figure the dance's own form has a counterpart for that no twin
+  /// maps fully ([FigureCounterparts.isShadowed], case 3), but not a figure a
+  /// twin maps fully ([FigureCounterparts.fullTwin], case 2), which saving
+  /// the dance upgrades to the twin (§4.6), nor a borrowed figure with no
+  /// counterpart, whose row carries its form's label instead
   /// ([FigureCounterparts.isLabelledBorrowing], case 4). In a square dance it
   /// counts every other form's figure, as before ADR-010 (§4.8).
   ///
   /// Null when every figure is the form's own (a form with no figures of its
   /// own uses contra's), or a custom or structural one, which every form
-  /// shares, or a stand still in a square dance, or a labelled borrowing.
+  /// shares, or a stand still in a square dance, or a labelled borrowing, or
+  /// one a twin maps fully.
   ValidationIssue? _otherFormFiguresWarning() {
     final counts = <DanceForm, int>{};
     void visit(Figure figure) {
@@ -1427,14 +1430,10 @@ class DanceEditorController extends ChangeNotifier {
       final move = figure.move;
       if (moveFitsForm(move, _form)) return;
       // Case 4: borrowed, with no counterpart here; its row says so.
-      //
-      // Implementer's call (ADR-010 §9, step 3), not the maintainer's: a
-      // figure a twin maps fully (case 2, [FigureCounterparts.fullTwin]) is
-      // still counted, since it is shadowed by its twin. §4.5 has it upgraded
-      // to the twin silently, and so never shown; until that upgrade (step 5)
-      // lands such figures stay in dances, and the warning keeps naming them
-      // rather than hiding them. Removable when step 5 lands.
       if (shippedCounterparts.isLabelledBorrowing(move, _form)) return;
+      // Case 2: a twin maps it fully, so saving the dance upgrades it to the
+      // twin (ADR-010 §4.6); it is not reported as kept.
+      if (shippedCounterparts.fullTwin(figure, _form) != null) return;
       final form = shippedTaxonomies.formOfMoveId(move);
       counts[form] = (counts[form] ?? 0) + 1;
     }
@@ -1936,8 +1935,44 @@ class DanceEditorController extends ChangeNotifier {
   /// Assembles the [Dance] to persist from the current draft. For an existing
   /// dance this is `original.copyWith(...)`; for a new dance a fresh [Dance]
   /// with a generated id. Caller decides update-vs-create via [isExistingDance].
-  Dance buildDance() {
+  Dance buildDance() => _buildDance(forCheck: false);
+
+  /// The dance the choreography check (#1031) reads: what [buildDance] would
+  /// save now, built even where Save would refuse. A title not typed yet
+  /// stands in as a placeholder, which Rubric reads only to label its
+  /// diagnostics, and a phrase structure that does not parse yet is replaced
+  /// by the last one that did, as the warnings are. Null only when the
+  /// draft cannot be built at all.
+  Dance? danceToCheck() {
+    try {
+      return _buildDance(forCheck: true);
+    } on ArgumentError {
+      // diagnostics: silent — a value the form's own validators flag (such
+      // as a rating out of range) and Save refuses; the editor then shows no
+      // check rather than a result for a dance that cannot be stored.
+      return null;
+    } on FormatException {
+      // diagnostics: silent — as above, for text that does not parse.
+      return null;
+    }
+  }
+
+  Dance _buildDance({required bool forCheck}) {
     final now = DateTime.now().toUtc();
+    final typedTitle = titleController.text.trim();
+    final title = forCheck && typedTitle.isEmpty
+        ? 'Untitled' // i18n-ignore: never shown, Rubric's diagnostic label
+        : typedTitle;
+    var phraseStructure = _savedPhraseText;
+    if (forCheck) {
+      try {
+        PhraseStructure.parse(phraseStructure);
+      } on FormatException {
+        // diagnostics: silent — the field's validator shows it; the check
+        // reads the last structure that parsed, as the warnings do.
+        phraseStructure = _phraseStructure.raw;
+      }
+    }
     final formationDetail = formationDetailController.text.trim();
     final formation = Formation(
       _formationShape,
@@ -1966,7 +2001,7 @@ class DanceEditorController extends ChangeNotifier {
 
     if (_original case final original?) {
       return original.copyWith(
-        title: titleController.text.trim(),
+        title: title,
         alternateTitles: alternateTitles,
         authorIds: List.of(authorIds),
         interpreterIds: List.of(interpreterIds),
@@ -1991,7 +2026,7 @@ class DanceEditorController extends ChangeNotifier {
         form: _form,
         formation: formation,
         progression: _progression,
-        phraseStructure: _savedPhraseText,
+        phraseStructure: phraseStructure,
         hook: hookController.text.trim(),
         callingNotes: notesController.text.trim(),
         walkthrough: walkthroughController.text.trim(),
@@ -2017,7 +2052,7 @@ class DanceEditorController extends ChangeNotifier {
     }
     return Dance(
       id: uuidV4(),
-      title: titleController.text.trim(),
+      title: title,
       alternateTitles: alternateTitles,
       authorIds: List.of(authorIds),
       interpreterIds: List.of(interpreterIds),
@@ -2037,7 +2072,7 @@ class DanceEditorController extends ChangeNotifier {
       form: _form,
       formation: formation,
       progression: _progression,
-      phraseStructure: _savedPhraseText,
+      phraseStructure: phraseStructure,
       hook: hookController.text.trim(),
       callingNotes: notesController.text.trim(),
       walkthrough: walkthroughController.text.trim(),

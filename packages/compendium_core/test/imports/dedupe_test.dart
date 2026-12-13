@@ -118,6 +118,96 @@ void main() {
     });
   }
 
+  group('a borrowed figure a twin maps fully (ADR-010 §4.6)', () {
+    final stamp = DateTime.utc(2026, 7, 15, 12);
+    final circle = Figure(
+      move: 'circle',
+      params: const {'direction': 'left', 'beats': 8},
+      note: 'keep me',
+    );
+    Dance dance(String id, Figure figure, {DanceForm form = DanceForm.ecd}) =>
+        Dance(
+          id: id,
+          title: 'Shared dance',
+          form: form,
+          figures: [
+            // Inside a container, with a figure no twin maps beside it.
+            Figure.sequence(
+              figures: [
+                figure,
+                Figure(move: 'mad_robin', params: const {'beats': 8}),
+              ],
+              beats: 16,
+            ),
+          ],
+          createdAt: stamp,
+          updatedAt: stamp,
+        );
+    SyncMergeCandidate candidate(Dance dance) => SyncMergeCandidate.fromBlob(
+      SyncRecordBlob(
+        kind: SyncRecordKind.dance,
+        id: dance.id,
+        updatedAt: stamp,
+        deletedAt: null,
+        existenceAt: stamp,
+        body: syncBodyForEntity(SyncRecordKind.dance, dance),
+      ),
+    );
+
+    test('matches the stored twin, by import and by sync', () {
+      final twin = shippedCounterparts.fullTwin(circle, DanceForm.ecd);
+      expect(twin?.move, 'ecd_circle', reason: 'control');
+      // As a file or a build before the upgrade sends it, and as a save
+      // stores it.
+      final incoming = dance('b-incoming', circle);
+      final stored = dance('a-stored', twin!);
+      expect(
+        choreographyFingerprintForDance(incoming),
+        choreographyFingerprintForDance(stored),
+      );
+      final plan = planFreshAttachDedupe([
+        candidate(incoming),
+        candidate(stored),
+      ]);
+      expect(plan.ambiguities, isEmpty);
+      expect(plan.merges.single.winner.blob.id, 'a-stored');
+    });
+
+    test('matches a legacy move ID against the ID a save stores', () {
+      final legacy = Figure(
+        move: 'pull_by_dancers',
+        params: const {'hand': 'right', 'beats': 2},
+      );
+      final saved = figureMoveIdsAsStored(legacy, shippedTaxonomies.anyForm);
+      // Control: a save stores it under another ID, and no twin upgrade is
+      // involved in a contra dance.
+      expect(saved.move, isNot(legacy.move));
+      expect(
+        choreographyFingerprintForDance(
+          dance('b', legacy, form: DanceForm.contra),
+        ),
+        choreographyFingerprintForDance(
+          dance('a', saved, form: DanceForm.contra),
+        ),
+      );
+    });
+
+    test('is still told apart where the upgrade would not apply', () {
+      // In a contra dance the circle is the dance's own figure, not borrowed.
+      final twin = shippedCounterparts.fullTwin(circle, DanceForm.ecd)!;
+      expect(
+        choreographyFingerprintForDance(
+          dance('b', circle, form: DanceForm.contra),
+        ),
+        isNot(
+          choreographyFingerprintForDance(
+            dance('a', twin, form: DanceForm.contra),
+          ),
+        ),
+      );
+    });
+  });
+
   group('normalization', () {
     test('title folds case, punctuation, diacritics, articles', () {
       expect(normalizeTitle('The Nice Combination!'), 'nice combination');
