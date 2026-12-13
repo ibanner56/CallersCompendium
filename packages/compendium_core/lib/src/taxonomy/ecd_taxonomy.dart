@@ -8,8 +8,9 @@ import 'taxonomy.dart';
 /// runtime, logged under "ECD taxonomy versions" (inside "Taxonomy version
 /// history") in `docs/design/figure-taxonomy.md`. Version 1 is the registry ADR-006 §7
 /// accepted; version 2 adds `spiral` (#2874), a double figure eight's
-/// `crosses` and `casts` (#2863), the destinations of #2860 (§6.4), and a
-/// balance's formation (#2809).
+/// `crosses` and `casts` (#2863), the destinations of #2860 (§6.4), a
+/// balance's formation (#2809), and the head couples and the head and side
+/// dancers by role as selectors (#2864).
 const int ecdTaxonomyVersion = 2;
 
 /// The prefix of every ECD move ID (ADR-006 §5.1). The IDs in ADR-006's
@@ -54,7 +55,16 @@ const List<String> ecdSelectors = [
   'diagonal',
   'actives',
   'couples',
+  // ECD taxonomy v2 (#2864): the head couples beside the side couples, and
+  // the head and side dancers by role, which are the square's tokens
+  // (`squareSelectors`). Their words follow the dialect, as the square's do
+  // (`squareRoleSelectorWords`: "head larks").
+  'headCouples',
   'sideCouples',
+  'headRole1s',
+  'headRole2s',
+  'sideRole1s',
+  'sideRole2s',
   'centers',
   'top',
   'bottom',

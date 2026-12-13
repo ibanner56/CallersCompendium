@@ -2164,6 +2164,79 @@ void main() {
       });
     });
 
+    group('the head and side couples (ECD taxonomy v2, #2864)', () {
+      test('heads and sides, as couples', () {
+        reads('Heads forward and back', 'ecd_forward_and_back', {
+          'who': ['headCouples'],
+          'distance': 'double',
+          'goBack': true,
+        });
+        reads('Head couples forward and back', 'ecd_forward_and_back', {
+          'who': ['headCouples'],
+          'distance': 'double',
+          'goBack': true,
+        });
+        reads('Sides forward and back', 'ecd_forward_and_back', {
+          'who': ['sideCouples'],
+          'distance': 'double',
+          'goBack': true,
+        });
+        readsSteps('Heads cross and go below', [
+          (
+            'ecd_change_places',
+            {
+              'who': ['headCouples'],
+              'hand': 'right',
+            },
+          ),
+          (
+            'ecd_cast',
+            {
+              'who': ['headCouples'],
+              'direction': 'down',
+              'places': 1,
+            },
+          ),
+        ]);
+      });
+
+      test('the head and side dancers by role, in any dialect', () {
+        // The scrub makes each role word `role1s` or `role2s` first.
+        reads('Head men cross', 'ecd_cross', {
+          'who': ['headRole1s'],
+        });
+        reads('Head ladies cross', 'ecd_cross', {
+          'who': ['headRole2s'],
+        });
+        reads('Head larks cast down', 'ecd_cast', {
+          'who': ['headRole1s'],
+          'direction': 'down',
+        });
+        reads('Side gents cross', 'ecd_cross', {
+          'who': ['sideRole1s'],
+        });
+        reads('Side women lead out', 'ecd_lead', {
+          'who': ['sideRole2s'],
+          'where': 'out',
+        });
+      });
+
+      test('the display reads back', () {
+        // Canonical text keeps the role token (`head role1s cross`).
+        reads('head role1s cross', 'ecd_cross', {
+          'who': ['headRole1s'],
+        });
+        reads('head couples cross', 'ecd_cross', {
+          'who': ['headCouples'],
+        });
+      });
+
+      test('`sides` is not read where it is not dancers', () {
+        staysCustom('Partners change sides');
+        staysCustom('Set to both sides');
+      });
+    });
+
     test('where a movement finishes, after a comma or `and`', () {
       reads('2s turn by the left, ending in own places', 'ecd_hand_turn', {
         'who': ['twos'],
