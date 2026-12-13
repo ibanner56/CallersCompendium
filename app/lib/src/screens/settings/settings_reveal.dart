@@ -16,10 +16,8 @@ import 'package:material_ui/material_ui.dart';
 /// (`SettingsSearchEntry.groups`). The panes build their rows lazily, so a row
 /// far down the pane is not in the tree to be found: the pane is scrolled from
 /// its top, most of a screenful a frame, until it is. A group it opens is
-/// left to finish growing before anything inside it is looked for. Once
-/// found, the row is
-/// kept in view until neither it nor the pane has moved for a frame, since a
-/// group that was just opened is still growing.
+/// left to finish growing before anything inside it is looked for. Once found,
+/// the row is kept in view until neither it nor the pane has moved for a frame.
 ///
 /// Each step runs in a post-frame callback and asks for the next frame itself,
 /// rather than awaiting [SchedulerBinding.endOfFrame]: that keeps the search
