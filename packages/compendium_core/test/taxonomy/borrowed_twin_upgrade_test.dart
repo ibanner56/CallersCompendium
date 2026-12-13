@@ -321,6 +321,7 @@ void main() {
             'odd_step': FigureTwin('ecd_odd_step', {'beats'}),
           },
         );
+        // invalid-fixture: a stand-in move of the stand-in taxonomies above
         final odd = Figure(move: 'odd_step', params: const {});
         expect(
           twinOf(
