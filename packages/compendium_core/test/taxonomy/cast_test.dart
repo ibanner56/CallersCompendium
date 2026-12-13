@@ -448,7 +448,6 @@ void main() {
         'Men cast clockwise behind partner',
         'Women cast counterclockwise around the major set',
         'Twos cast up to ends of line of four',
-        'Ones cast down to bottom, inverting lines. Others follow',
         // Two directions.
         'Ones cast down and to the left',
         'Ones cast up down',

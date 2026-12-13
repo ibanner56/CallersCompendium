@@ -271,6 +271,8 @@ class FigureParamEditor extends StatelessWidget {
           max: 99,
           onChanged: onChanged,
         );
+      case ParamKind.places when spec.halfPlace:
+        return _halfPlacesDropdown(context);
       case ParamKind.places:
         // A places spec may opt into the `unspecified` sentinel by listing it
         // in `choices` (taxonomy v39: `circle.places`, `star.places`). For
@@ -322,6 +324,49 @@ class FigureParamEditor extends StatelessWidget {
           onChanged: onChanged,
         );
     }
+  }
+
+  /// A count of places that also takes half a place (`zig_zag.places`,
+  /// #2919, a veer): a dropdown of ½ and the whole counts, since a text field
+  /// asks for a whole number. Its labels are numbers, so no word needs
+  /// translating. A value outside the domain is corrected to the spec's
+  /// default, as [_dropdown] corrects one, unless [correctsValue] is off,
+  /// when it shows as asking for a choice and is left as it is.
+  Widget _halfPlacesDropdown(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final values = placesValues(spec);
+    final valid = value is num && spec.validate(value);
+    final specDefault = spec.defaultValue is num
+        ? spec.defaultValue! as num
+        : values.first;
+    final num? current = valid
+        ? value! as num
+        : (correctsValue ? specDefault : null);
+    if (correctsValue && !valid) {
+      WidgetsBinding.instance.addPostFrameCallback((_) => onChanged(current));
+    }
+    return AppDropdownField<num?>(
+      key: ValueKey(_key),
+      fillWidth: false,
+      widthFits: [if (current == null) l10n.danceEditorParamChooseValue],
+      value: current,
+      decoration: InputDecoration(
+        labelText: figureParamKeyLabel(l10n, paramKey, moveId: moveId),
+        isDense: denseControls(context),
+        hintText: current == null ? l10n.danceEditorParamChooseValue : null,
+        floatingLabelBehavior: FloatingLabelBehavior.always,
+      ),
+      entries: [
+        for (final n in values)
+          AppDropdownEntry<num?>(
+            value: n,
+            label: n == halfPlaceValue ? '½' : '$n',
+          ),
+      ],
+      onChanged: (v) {
+        if (v != null) onChanged(v);
+      },
+    );
   }
 
   Widget _dropdown(BuildContext context, List<String> domain) {
