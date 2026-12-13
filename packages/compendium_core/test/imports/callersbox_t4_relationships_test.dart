@@ -619,4 +619,32 @@ void main() {
       }
     });
   });
+
+  // The grand chain (#2950) came from `main` after this change was written;
+  // its `to <dancer>` target takes the same two-word series names as
+  // chain's. Not corpus wording.
+  group('a grand chain to these relationships', () {
+    for (final (line, note) in const [
+      ('Robins grand chain to opposite neighbor', 'to opposite neighbor'),
+      ('Grand ladies chain to opposite neighbor', 'to opposite neighbor'),
+      ('Robins grand chain to next neighbor', 'to next neighbor'),
+      ('Robins grand chain to partner', 'to partner'),
+    ]) {
+      test(line, () {
+        final f = _one(line);
+        expect(f.move, 'grand_chain', reason: line);
+        expect(f.note, note, reason: line);
+      });
+    }
+
+    test('the target matches chain\'s', () {
+      for (final target in ['opposite neighbor', 'next neighbor']) {
+        expect(
+          _one('Robins grand chain to $target').note,
+          _one('Ladies chain to $target').note,
+          reason: target,
+        );
+      }
+    });
+  });
 }

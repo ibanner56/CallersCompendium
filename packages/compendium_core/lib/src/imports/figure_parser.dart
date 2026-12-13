@@ -2434,6 +2434,29 @@ _Match? _star(List<String> w) {
   return _Match('star', {'hand': ?hand, 'places': ?places, 'grip': ?grip});
 }
 
+/// Removes a `to <dancer>` target at [toIdx] from [w] and returns its words,
+/// for [_chain] and [_grandChain] to keep as the note; null, removing
+/// nothing, when [toIdx] is not such a target. The target is one dancer word,
+/// or since v41 (#2907) one of the display's two-word series names (`to
+/// opposite neighbor`, `to third partner`; [seriesDancer]), which the
+/// ContraDB reader already kept as the note, so the importer and Re-check
+/// agree on the line. An optional trailing neighbour number (`to neighbor
+/// n2`) is part of the target, so it does not survive as leftover.
+String? _takeToTarget(List<String> w, int toIdx) {
+  if (toIdx == -1 || toIdx + 1 >= w.length) return null;
+  final words = dancerWords.containsKey(w[toIdx + 1])
+      ? 1
+      : toIdx + 2 < w.length && seriesDancer(w[toIdx + 1], w[toIdx + 2]) != null
+      ? 2
+      : 0;
+  if (words == 0) return null;
+  var end = toIdx + 1 + words;
+  if (end < w.length && _neighborNumbers.contains(w[end])) end++;
+  final note = w.sublist(toIdx, end).join(' ');
+  w.removeRange(toIdx, end);
+  return note;
+}
+
 _Match? _chain(List<String> w) {
   // Optional leading "on left/right diagonal" → the diagonal `where`.
   final diag = _takeDiagonal(w);
@@ -2442,31 +2465,7 @@ _Match? _chain(List<String> w) {
   // (which would misrepresent the chaining set). Capture it FIRST so its
   // dancer isn't consumed as the chaining set by the _takeDancer calls below.
   //
-  // The target is one dancer word, or since v41 (#2907) one of the display's
-  // two-word series names (`to opposite neighbor`, `to third partner`;
-  // [seriesDancer]), which the ContraDB reader already kept as the note, so
-  // the importer and Re-check agree on the line.
-  String? note;
-  final toIdx = w.indexOf('to');
-  final targetWords = toIdx == -1 || toIdx + 1 >= w.length
-      ? 0
-      : dancerWords.containsKey(w[toIdx + 1])
-      ? 1
-      : toIdx + 2 < w.length && seriesDancer(w[toIdx + 1], w[toIdx + 2]) != null
-      ? 2
-      : 0;
-  if (targetWords > 0) {
-    // Absorb an optional trailing N-tag ("chain to neighbor N2") into the note
-    // so the numeric qualifier does not survive as leftover → custom.
-    var end = toIdx + 1 + targetWords;
-    var noteText = w.sublist(toIdx, end).join(' ');
-    if (end < w.length && _neighborNumbers.contains(w[end])) {
-      noteText = '$noteText ${w[end]}';
-      end++;
-    }
-    note = noteText;
-    w.removeRange(toIdx, end);
-  }
+  final note = _takeToTarget(w, w.indexOf('to'));
   final who = _takeDancer(w);
   // v28 (#976): "<actor> do a <side>-hand <ladies|gents> chain". The token
   // immediately before `chain` here — already normalized to `role1s`/`role2s`
@@ -2544,10 +2543,11 @@ _Match? _chain(List<String> w) {
 /// glossary between the words (`Grand ladies chain one place`); a line names
 /// at most one. No role leaves `who` unset for the taxonomy default, as
 /// [_chain] does. Only a role is a grand chain's `who`: any other dancer
-/// set declines the line. A `to <dancer>` target, with a neighbour number
-/// after it (`to neighbor n2`), is kept as the note in the line's words, as
-/// [_chain] keeps its own; anything else left over declines the line to
-/// custom. The Caller's Box's `to corner C2` is its front end's
+/// set declines the line. A `to <dancer>` target ([_takeToTarget]: one
+/// dancer word or, since v41, a two-word series name such as `to opposite
+/// neighbor`, with a neighbour number after it), is kept as the note in the
+/// line's words, as [_chain] keeps its own; anything else left over declines
+/// the line to custom. The Caller's Box's `to corner C2` is its front end's
 /// (`_tcbToNumberedTarget`).
 _Match? _grandChain(List<String> w) {
   final grand = w.indexOf('grand');
@@ -2572,12 +2572,7 @@ _Match? _grandChain(List<String> w) {
     places = count;
     w.removeRange(0, 2);
   }
-  String? note;
-  if (w.length >= 2 && w[0] == 'to' && dancerWords.containsKey(w[1])) {
-    final end = w.length > 2 && _neighborNumbers.contains(w[2]) ? 3 : 2;
-    note = w.sublist(0, end).join(' ');
-    w.removeRange(0, end);
-  }
+  final note = w.isNotEmpty && w[0] == 'to' ? _takeToTarget(w, 0) : null;
   _dropFiller(w);
   if (w.isNotEmpty) return null;
   return _Match('grand_chain', {'who': ?who, 'places': ?places}, note);
