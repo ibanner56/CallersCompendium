@@ -3028,8 +3028,32 @@ FigureMatch? _hall(String text, String dir, String moveId) {
   if (who != null) params['who'] = who;
   final facing = _hallFacing(s);
   if (facing != null) params['facing'] = facing;
-  params['ender'] = _hallEnder(s) ?? 'none';
+  if (_hallEnder(s) case final ender?) {
+    params['ender'] = ender;
+  } else if (_hallFaceEnder(s) case (whom: final whom)?) {
+    // The app's own display of the `face` ender (contra v41, #2911), which
+    // ContraDB does not have: "and turn to face [<dancer>]".
+    params['ender'] = hallEnderFace;
+    if (whom != null) params[hallFaceWhomParam] = whom;
+  } else {
+    params['ender'] = 'none';
+  }
   return FigureMatch(moveId, params: params, note: s.note());
+}
+
+/// The app's display of a hall walk's `face` ender (contra v41, #2911),
+/// "and turn to face", with whom when a dancer follows as the display writes
+/// one ([_displaySubject]), or null with nothing consumed. A word after
+/// "face" that is not a dancer stays for the note.
+({String? whom})? _hallFaceEnder(_Scan s) {
+  final save = s.pos;
+  if (!s.eat('and') ||
+      !s.eatPhrase('turn to face') ||
+      isAlongHallFacing(s.rest)) {
+    s.reset(save);
+    return null;
+  }
+  return (whom: _displaySubject(s));
 }
 
 /// figure8Words. Renders as: "WHO [half|full] figure 8 [DIR] [, LEAD leading]".
@@ -3294,6 +3318,9 @@ class _Scan {
   int? _noteStartOverride;
 
   int get pos => _i;
+
+  /// The source text from the current token on, or empty at the end.
+  String get rest => _i < _starts.length ? text.substring(_starts[_i]) : '';
   void reset(int p) => _i = p;
 
   /// The next token, normalized for matching, or null at end.

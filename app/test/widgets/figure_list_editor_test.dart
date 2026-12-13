@@ -1365,6 +1365,41 @@ void main() {
     });
   });
 
+  group('a hall walk ending face (#2911, taxonomy v41)', () {
+    testWidgets('whom it faces shows only beside face, and goes with it', (
+      tester,
+    ) async {
+      final drafts = <FigureDraft>[
+        FigureDraft.fromFigure(
+          Figure(
+            move: 'up_the_hall',
+            params: const {'who': 'everyone', 'ender': 'none', 'beats': 8},
+          ),
+        ),
+      ];
+      await _pump(tester, drafts);
+      await _openFigure(tester, 0);
+      await tester.tap(find.byKey(const ValueKey('figure-0-more-options')));
+      await tester.pumpAndSettle();
+
+      expect(find.byKey(const ValueKey('figure-0-faceWhom')), findsNothing);
+
+      await _selectDropdownOption(tester, 'figure-0-ender', 'face');
+      expect(drafts.single.params['ender'], 'face');
+      expect(find.byKey(const ValueKey('figure-0-faceWhom')), findsOneWidget);
+      // Nothing is seeded: a line may face someone it does not name.
+      expect(drafts.single.params.containsKey('faceWhom'), isFalse);
+
+      await _selectDropdownOption(tester, 'figure-0-faceWhom', 'neighbors');
+      expect(drafts.single.params['faceWhom'], 'neighbors');
+
+      // Another ender hides the field and drops whom.
+      await _selectDropdownOption(tester, 'figure-0-ender', 'circle');
+      expect(find.byKey(const ValueKey('figure-0-faceWhom')), findsNothing);
+      expect(drafts.single.params.containsKey('faceWhom'), isFalse);
+    });
+  });
+
   group('mirror figures (#2829, taxonomy v41)', () {
     testWidgets('the center shows only on a mirror, and goes with it', (
       tester,
