@@ -101,7 +101,8 @@ change is an ordinary edit, so it syncs. Only what the figure already says is
 carried across, and a figure that says something its twin can't is left as
 it is. A dance's **Type** is never changed, so a contra dance keeps its contra
 figures. When you change a dance's Type from Contra to English yourself, the
-contra figures with a twin first take their counts in the dance's bars (see
+contra figures with a twin first take their counts in the dance's bars, the
+first time only (see
 [When you change the Meter](#when-you-change-the-meter)).
 
 Any other figure the dance already holds from another type stays as it is.
@@ -1360,12 +1361,12 @@ that would be no whole number of beats in the new bars, or more than the
 English figure can hold, and every count when the new bars are two beats, or
 when the phrases differ in beats to the bar. A converted count stays as it is
 when you later change one of the figure's settings, as a count you typed
-does. One **Undo** takes back the Type and the counts together. Changing the
-dance straight back to **Contra** gives each converted figure whose count,
-settings and figure in its row you haven't changed since its contra count
-again, so changing back and forth doesn't convert it twice. Editing its note
-doesn't count as a change, nor does a Meter or phrase change that kept its
-bars. Going back by way of another Type gives no count back.
+does. One **Undo** takes back the Type and the counts together. The counts
+are converted only the first time you make the dance English while you edit
+it: changing it back to **Contra** leaves them in English bars, and making it
+English again converts none. **Undo** that first change and the next change to
+English converts them again. A dance that was already English when you opened
+it never converts its counts this way.
 
 #### When you change the phrases
 
