@@ -8,9 +8,11 @@ import '../../data/app_theme_scope.dart';
 import '../../data/colour_dance_theme_scope.dart';
 import '../../data/custom_themes_scope.dart';
 import '../../data/formation_colors_scope.dart';
+import '../../data/horizontal_top_nav_scope.dart';
 import '../../data/persisted_preference.dart';
 import '../../data/repositories_scope.dart';
 import '../../data/set_list_color_coding_scope.dart';
+import '../../theme/app_spacing.dart';
 import '../../widgets/section_header.dart';
 import '../formation_colors_screen.dart';
 import '../tag_manager_screen.dart';
@@ -47,6 +49,23 @@ class _AppearanceSectionState extends State<AppearanceSection> {
     await persistSetting(repos.settings, kSetListColorCodingKey, value);
   }
 
+  /// Persists the desktop-only "Horizontal navigation bar" toggle: flip the
+  /// live scope notifier immediately, then write through in the background, the
+  /// same optimistic pattern as the other Appearance switches.
+  Future<void> _onHorizontalTopNavChanged(bool value) async {
+    HorizontalTopNavScope.notifierOf(context).value = value;
+    final repos = RepositoriesScope.of(context);
+    await persistSetting(repos.settings, kHorizontalTopNavKey, value);
+  }
+
+  /// Persists the "Navigation bar size" choice the same way: the live scope
+  /// first, so the bar resizes at once, then the stored [TopNavSize.name].
+  Future<void> _onTopNavSizeChanged(TopNavSize value) async {
+    TopNavSizeScope.notifierOf(context).value = value;
+    final repos = RepositoriesScope.of(context);
+    await persistSetting(repos.settings, kHorizontalTopNavSizeKey, value.name);
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
@@ -60,9 +79,21 @@ class _AppearanceSectionState extends State<AppearanceSection> {
       onColourDanceThemeChanged: _onColourDanceThemeChanged,
       setListColorCoding: SetListColorCodingScope.of(context),
       onSetListColorCodingChanged: _onSetListColorCodingChanged,
+      horizontalTopNav: HorizontalTopNavScope.of(context),
+      onHorizontalTopNavChanged: _onHorizontalTopNavChanged,
+      topNavSize: TopNavSizeScope.of(context),
+      onTopNavSizeChanged: _onTopNavSizeChanged,
     );
   }
 }
+
+/// The localized name of a horizontal navigation bar [size].
+String _topNavSizeLabel(AppLocalizations l10n, TopNavSize size) =>
+    switch (size) {
+      TopNavSize.compact => l10n.settingsAppearanceTopNavSizeCompact,
+      TopNavSize.medium => l10n.settingsAppearanceTopNavSizeMedium,
+      TopNavSize.full => l10n.settingsAppearanceTopNavSizeFull,
+    };
 
 /// The Appearance section: a row into the Theme screen, then the toggles.
 class _AppearanceView extends StatelessWidget {
@@ -72,6 +103,10 @@ class _AppearanceView extends StatelessWidget {
     required this.onColourDanceThemeChanged,
     required this.setListColorCoding,
     required this.onSetListColorCodingChanged,
+    required this.horizontalTopNav,
+    required this.onHorizontalTopNavChanged,
+    required this.topNavSize,
+    required this.onTopNavSizeChanged,
   });
 
   /// The name of the theme in use: a saved custom theme's, else the
@@ -81,10 +116,17 @@ class _AppearanceView extends StatelessWidget {
   final ValueChanged<bool> onColourDanceThemeChanged;
   final bool setListColorCoding;
   final ValueChanged<bool> onSetListColorCodingChanged;
+  final bool horizontalTopNav;
+  final ValueChanged<bool> onHorizontalTopNavChanged;
+  final TopNavSize topNavSize;
+  final ValueChanged<TopNavSize> onTopNavSizeChanged;
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
+    // The horizontal bar is a desktop-window choice, and the shell honours it
+    // only on a desktop, so the Navigation settings are offered only there.
+    final desktop = isDesktopNavPlatform(Theme.of(context).platform);
     return ListView(
       children: [
         SectionHeader(title: l10n.settingsAppearanceThemeHeader),
@@ -102,6 +144,47 @@ class _AppearanceView extends StatelessWidget {
             context,
           ).push(MaterialPageRoute<void>(builder: (_) => const ThemeScreen())),
         ),
+        if (desktop) ...[
+          SectionHeader(title: l10n.settingsAppearanceNavigationHeader),
+          SwitchListTile(
+            key: const ValueKey('appearance-horizontal-top-nav'),
+            value: horizontalTopNav,
+            onChanged: onHorizontalTopNavChanged,
+            title: Text(l10n.settingsAppearanceHorizontalNavTitle),
+            subtitle: Text(l10n.settingsAppearanceHorizontalNavSubtitle),
+            isThreeLine: true,
+          ),
+          // Sizes the bar above. Shown while the bar is off too, so the choice
+          // can be found, but disabled: it changes nothing until the bar is on.
+          ListTile(
+            key: const ValueKey('appearance-top-nav-size'),
+            enabled: horizontalTopNav,
+            title: Text(l10n.settingsAppearanceTopNavSizeTitle),
+            subtitle: Padding(
+              padding: const EdgeInsets.only(top: AppSpacing.xs),
+              child: Align(
+                alignment: AlignmentDirectional.centerStart,
+                child: SegmentedButton<TopNavSize>(
+                  showSelectedIcon: false,
+                  segments: [
+                    for (final size in TopNavSize.values)
+                      ButtonSegment(
+                        value: size,
+                        label: Text(
+                          _topNavSizeLabel(l10n, size),
+                          key: ValueKey('appearance-top-nav-size-${size.name}'),
+                        ),
+                      ),
+                  ],
+                  selected: {topNavSize},
+                  onSelectionChanged: horizontalTopNav
+                      ? (selected) => onTopNavSizeChanged(selected.single)
+                      : null,
+                ),
+              ),
+            ),
+          ),
+        ],
         SectionHeader(title: l10n.settingsAppearanceEasterEggsHeader),
         SwitchListTile(
           key: const ValueKey('appearance-colour-dance-theme'),
