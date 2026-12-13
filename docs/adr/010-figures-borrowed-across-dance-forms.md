@@ -534,10 +534,12 @@ one pull request per step, in this order. Each step updates this section.
    panel, the perform swap sheet and the advanced query keep the default.
    An exact match moves to the front of its own group only, so a borrowed
    figure is first only when nothing of the dance's own is offered.
-   *Implementer's call:* Enter takes the first option, so typing "cross" in
-   a contra dance takes contra's cross trails, while leaving the box takes
-   ECD's cross, which the text names exactly (AUTH-1); the rejected
-   alternative let leaving the box put the text back. *Implementer's call:*
+   *Implementer's call:* leaving the box takes another form's figure only
+   when Enter would, that is when nothing of the dance's own is offered, so
+   typing "cross" in a contra dance and leaving puts the row's text back
+   rather than borrowing ECD's cross over contra's cross trails. The
+   rejected alternative took the figure the text names exactly (AUTH-1),
+   so Enter and leaving the box chose differently. *Implementer's call:*
    a borrowed figure named exactly is kept within the list's cap of eight
    by taking the last slot. The rejected alternative let eight of the
    dance's own crowd it out.
