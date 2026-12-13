@@ -3870,11 +3870,21 @@ bumps](#dance-links-and-taxonomy-bumps)).
     - **Reading.** The ECD line reader reads `heads`, `head couples`, and
       `head`/`side` before `role1s` or `role2s`, which is what the scrub
       makes of "men", "ladies", "larks" and "robins" ("head men cross").
-      Plural only, as `side couples` is: "head man" stays text. A bare
-      `sides` stays text, because in a longways set "the sides" may be the
-      side lines. A bare `heads` is read in any formation, longways
+      A bare `sides` stays text, because in a longways set "the sides" may
+      be the side lines. A bare `heads` is read in any formation, longways
       included; the maintainer kept that on 2026-12-13, rather than limit
-      it to square and four-couple sets. "Leads" and "follows" are read nowhere in English yet.
+      it to square and four-couple sets.
+    - **Leads, follows and the singulars.** The maintainer asked on
+      2026-12-13 for "leads" and "follows" to be read as roles and for
+      "head man" and "side lady" to be read. How is the author's call. The
+      dancer table reads the plural "leads" and "follows", alone or after
+      `head` or `side`, wherever a dancer goes ("Leads cross", "Head leads
+      cross"), in any dialect. The scrub still leaves them as written, as
+      they are also the verbs ("First couple leads down the middle"), and
+      a singular "lead" or "follow" there stays the verb ("1s lead down").
+      A singular head or side dancer ("Head man cross") names them all, as
+      a bare "Man cross" already does. Rejected: rewriting them in the
+      scrub, which would rewrite the verbs, and in every form.
       A contra forward and back in `headCouples` formation now converts to
       English, as one in `sideCouples` did.
     - **Older devices.** A v1 build shows these figures in the same words
