@@ -1361,10 +1361,11 @@ English figure can hold, and every count when the new bars are two beats, or
 when the phrases differ in beats to the bar. A converted count stays as it is
 when you later change one of the figure's settings, as a count you typed
 does. One **Undo** takes back the Type and the counts together. Changing the
-dance straight back to **Contra** gives each converted figure you haven't
-changed since (its count, its settings, or the figure picked in its row) its
-contra count again, so changing back and forth doesn't convert it twice.
-Going back by way of another Type gives no count back.
+dance straight back to **Contra** gives each converted figure whose count,
+settings and figure in its row you haven't changed since its contra count
+again, so changing back and forth doesn't convert it twice; editing its note
+doesn't count as a change. Going back by way of another Type gives no count
+back.
 
 #### When you change the phrases
 

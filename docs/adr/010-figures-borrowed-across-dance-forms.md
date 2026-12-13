@@ -854,22 +854,30 @@ one pull request per step, in this order. Each step updates this section.
    before this change.
    *Agent's call* (the coordinating session's, on review): a change of
    Type straight back from English to contra gives each figure or group
-   the change to English converted, while it is still exactly as that
-   change left it (its move, params and count, a group's figures with
-   them), its contra count again (and its mark), so contra, English, contra
-   and English again does not convert a count twice (a pass through 2, 4
-   and 8 beats in 4/4). One changed since in any way is left as it is: a
-   count the caller or a Meter edit changed, a swing given a balance, a row
-   picked again as another move. The record is transient: never persisted
+   the change to English converted, while it is still as that change left
+   it in what governs its count (its move, its params and count, a group's
+   figures likewise), its contra count again (and its mark), so contra,
+   English, contra and English again does not convert a count twice (a
+   pass through 2, 4 and 8 beats in 4/4). One whose count, settings or
+   move has changed since is left as it is: a count the caller or a Meter
+   edit changed, a swing given a balance, a row picked again as another
+   move. Its note, and the text a change of dialect writes again (a custom
+   figure's text, a forward and back's formation words, a group's title),
+   do not count: a change of Type shows them in the new form's dialect, and
+   a note edit leaves the count the contra count's as much as before. The record is transient: never persisted
    nor in a snapshot, but kept with each undo step it was pushed with (a
    merge of people, which rewrites the steps, carries it across), so an
    undo or redo restores the record that goes with its counts; any change
    of Type replaces or clears it, so after a detour through another Type
    nothing is given back, and a restored autosave draft has none. The
    rejected alternatives only skipped drafts already converted, which
-   leaves English counts in a contra dance, and matched the count alone,
-   which gave a balance swing kept at its converted 12 beats the 8 of the
-   plain swing converted.
+   leaves English counts in a contra dance; matched the count alone, which
+   restored a count to a figure whose settings had changed (a balance swing
+   kept at its converted 12 beats given the 8 of the plain swing
+   converted); and matched exactly, text included, which a dialect
+   re-render or a note edit breaks (a note "larks pass right" in a dance
+   whose English dialect says leads never matched, and its pass through
+   went 2, 4 and 8 beats in 4/4).
    *Agent's call:* a length that is no whole number of the dance's beats
    (an odd contra count in a bar of three) has no twin there and stays
    borrowed; no shipped contra source of a twin has an odd count (every
