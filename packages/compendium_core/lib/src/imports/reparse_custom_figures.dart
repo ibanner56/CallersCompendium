@@ -328,12 +328,11 @@ Figure? _tryUpgrade(
   if (starPromenade && !_readsStarPromenadeSubject(source)) return null;
 
   final read = starPromenade && source == ProvenanceSource.contradb
-      ? parseContraDbFigureLine(
+      ? _contraDbStarPromenadeLine(
           line.text,
           beats: line.beats,
           progression: figure.progression,
           taxonomy: taxonomy,
-          fromContraDb: true,
         )
       : parseFigureLineFanOut(
           line.text,
@@ -392,6 +391,38 @@ String? _mergeNotes(String? original, String? parsed) {
   if (original == null || original == parsed) return parsed;
   if (parsed == null) return original;
   return '$original; $parsed';
+}
+
+/// A ContraDB dance's star promenade line read as the ContraDB HTML import
+/// reads it, or null when that reading leaves anything in the note (#2891).
+///
+/// Only a line the reading takes whole is upgraded. A ContraDB dance's
+/// import-gap customs are not all ContraDB's HTML prose: the JSON import
+/// stores a move it cannot map as the move name followed by its values
+/// (`star promenade twos right 0.5 8`), whose center the HTML grammar cannot
+/// find (it reads the missing leading subject as libfigure's omitted
+/// gentlespoons, `role1s`, and leaves the rest as a note); and a line typed
+/// into the dance that free-text entry kept custom for a leftover tail
+/// (`and back`, a second figure) is also stored as an import-gap custom. Both
+/// leave a note, so both stay custom. The cost: a real ContraDB line with a
+/// note-worthy tail stays custom too, and a re-import structures it (the
+/// agent's call; rejected: keeping the tail as a note, as the import does,
+/// which upgraded the JSON text with the wrong center).
+Figure? _contraDbStarPromenadeLine(
+  String text, {
+  required int beats,
+  required bool progression,
+  required Taxonomy? taxonomy,
+}) {
+  final read = parseContraDbFigureLine(
+    text,
+    beats: beats,
+    progression: progression,
+    taxonomy: taxonomy,
+    fromContraDb: true,
+  );
+  if (read == null || (read.note?.trim().isNotEmpty ?? false)) return null;
+  return read;
 }
 
 /// Whether the re-check reads a star promenade line of a dance from [source]

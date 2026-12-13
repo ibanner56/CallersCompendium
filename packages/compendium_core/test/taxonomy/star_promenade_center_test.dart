@@ -438,6 +438,32 @@ void main() {
       expect(f.params['beats'], 4);
     });
 
+    // Mutation caught: keeping a ContraDB reading's leftover tail as a note.
+    // The JSON import's reconstruction names the center after the move, which
+    // the HTML grammar would read as `role1s` with the center in the note; a
+    // line typed into the dance and kept custom for its tail is stored as an
+    // import-gap custom too (#2891 review).
+    for (final text in [
+      'star promenade twos right 0.5 8',
+      'star promenade partners right 0.5 8',
+      'ladles star promenade right ½ and back',
+      'ladles star promenade right ½; butterfly whirl',
+    ]) {
+      test(
+        'a ContraDB line whose reading leaves a note stays custom: $text',
+        () {
+          final stored = importGapLine(text);
+          final outcome = reparseImportGapFigures(
+            [stored],
+            taxonomy: contraTaxonomy,
+            source: ProvenanceSource.contradb,
+          );
+          expect(outcome.upgradedCount, 0);
+          expect(outcome.figures.single, same(stored));
+        },
+      );
+    }
+
     // Mutation caught: the #2789 blanket block, or routing a Caller's Box or
     // Caller's Companion line through the ContraDB reading (#2891 AC2).
     for (final source in [

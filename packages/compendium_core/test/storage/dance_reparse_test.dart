@@ -360,7 +360,7 @@ void main() {
         (await dances.getById('callersbox'))!,
       ).single;
       expect(callersbox.move, 'star_promenade');
-      expect(callersbox.params['who'], isNot('unspecified'));
+      expect(callersbox.params['who'], 'role2s');
       expect(callersbox.params.containsKey('center'), isFalse);
 
       for (final id in ['manual', 'none']) {
