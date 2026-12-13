@@ -150,6 +150,8 @@ const _sites = <String, List<(String, String)>>{
   ],
   'lib/src/widgets/collection_search_controls.dart': [('fieldKey', 'false')],
   'lib/src/widgets/figure_param_editors.dart': [
+    // A zig zag's places, ½ and 1 to 5 (#2919): six fixed values, picked.
+    ('ValueKey(_key)', 'false'),
     // A figure's parameters and a figure of your own's arguments are picked,
     // never typed, on a phone or tablet, however long the list.
     (
