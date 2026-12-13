@@ -2058,6 +2058,7 @@ class _DefaultsView extends StatelessWidget {
               (CollectionFacetIds.tunes, l10n.collectionFacetTunes),
               (CollectionFacetIds.meter, l10n.collectionFacetMeter),
               (CollectionFacetIds.musicalKey, l10n.collectionFacetMusicalKey),
+              (CollectionFacetIds.tempo, l10n.collectionFacetTempo),
               (CollectionFacetIds.tags, l10n.collectionFacetTags),
               (CollectionFacetIds.source, l10n.collectionFacetSource),
             ];

@@ -1023,7 +1023,7 @@ class _Header extends StatelessWidget {
             text: danceLevelLabel(l10n, level),
           ),
         ],
-        if (meterAndKeyLabel(
+        if (tuneDetailsLabel(
               l10n,
               dance,
               render: (value) => canonicalizeDiscouragedTerms

@@ -595,6 +595,25 @@ void main() {
     );
   });
 
+  testWidgets('shows an English dance\'s tempo after the meter and key '
+      '(#2969)', (tester) async {
+    final repos = openTestRepositories();
+    await repos.dances.create(
+      _dance(
+        id: 'tempo',
+      ).copyWith(form: DanceForm.ecd, meter: '6/8', tempo: 112),
+    );
+
+    await _pumpDetail(tester, repos, 'tempo');
+    expect(
+      find.descendant(
+        of: find.byKey(const ValueKey('dance-detail-tune-details')),
+        matching: find.text('Meter: 6/8 · Tempo: 112 BPM'),
+      ),
+      findsOneWidget,
+    );
+  });
+
   testWidgets('shows only the key when no meter is set', (tester) async {
     final repos = openTestRepositories();
     await repos.dances.create(

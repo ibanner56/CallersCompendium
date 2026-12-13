@@ -2823,7 +2823,8 @@ class AppLocalizationsDa extends AppLocalizations {
   String get settingsDefaultsShareFieldsSources => 'Kilder';
 
   @override
-  String get settingsDefaultsShareFieldsMusic => 'Taktart, toneart og Barnes';
+  String get settingsDefaultsShareFieldsMusic =>
+      'Taktart, toneart, tempo og Barnes';
 
   @override
   String get settingsDefaultsCollectionFiltersHeader => 'Samlingsfiltre';
@@ -4326,6 +4327,17 @@ class AppLocalizationsDa extends AppLocalizations {
   String get danceEditorBarnesReferenceHint => 'f.eks. BIII p. 92 eller NiB';
 
   @override
+  String get danceEditorTempoLabel => 'Tempo';
+
+  @override
+  String get danceEditorTempoSuffix => 'BPM';
+
+  @override
+  String danceEditorTempoOutOfRange(int min, int max) {
+    return 'Angiv et tempo fra $min til $max slag pr. minut, eller lad feltet stå tomt';
+  }
+
+  @override
   String danceAlsoKnownAs(String titles) {
     return 'Også kendt som $titles';
   }
@@ -4364,6 +4376,11 @@ class AppLocalizationsDa extends AppLocalizations {
   @override
   String danceBarnesValue(String reference) {
     return 'Barnes: $reference';
+  }
+
+  @override
+  String danceTempoValue(int bpm) {
+    return 'Tempo: $bpm BPM';
   }
 
   @override
@@ -4954,6 +4971,9 @@ class AppLocalizationsDa extends AppLocalizations {
 
   @override
   String get collectionFacetMusicalKey => 'Toneart';
+
+  @override
+  String get collectionFacetTempo => 'Tempo';
 
   @override
   String get collectionFacetSource => 'Kilde';
@@ -8956,9 +8976,9 @@ class AppLocalizationsDa extends AppLocalizations {
       count,
       locale: localeName,
       other:
-          '$count af dem får en anden danseform og mister deres Barnes-henvisning eller markering Starter improper, som deres rækker viser.',
+          '$count af dem får en anden danseform og mister deres Barnes-henvisning, markering Starter improper eller deres tempo, som deres rækker viser.',
       one:
-          '1 af dem får en anden danseform og mister sin Barnes-henvisning eller markering Starter improper, som dens række viser.',
+          '1 af dem får en anden danseform og mister sin Barnes-henvisning, markering Starter improper eller sit tempo, som dens række viser.',
     );
     return '$_temp0';
   }
@@ -12237,6 +12257,9 @@ class AppLocalizationsDa extends AppLocalizations {
   }
 
   @override
+  String get danceReimportFormChangeTempoNotice => 'Dens tempo fjernes.';
+
+  @override
   String get publishedCollectionsTitle => 'Udgivne samlinger';
 
   @override
@@ -14338,6 +14361,9 @@ class AppLocalizationsDa extends AppLocalizations {
 
   @override
   String get csvColumnBarnes => 'Barnes-henvisning';
+
+  @override
+  String get csvColumnTempo => 'Tempo';
 
   @override
   String get programsExportCsv => 'Eksportér programmer som CSV';

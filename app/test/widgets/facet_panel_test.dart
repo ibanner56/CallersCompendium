@@ -27,6 +27,7 @@ Future<void> _pump(
   bool hasMixedLevel = false,
   bool hasMixer = false,
   bool hasRating = false,
+  bool hasTempo = false,
   bool hasCallingHistory = false,
   VenueChoiceSource? venueChoices,
   // Only set when a test needs to exercise ResponsiveAutocomplete's narrow
@@ -57,6 +58,7 @@ Future<void> _pump(
               hasMixedLevel: hasMixedLevel,
               hasMixer: hasMixer,
               hasRating: hasRating,
+              hasTempo: hasTempo,
               hasCallingHistory: hasCallingHistory,
               venueChoices: venueChoices,
               authors: authors,
@@ -480,6 +482,69 @@ void main() {
     await _pump(tester, FacetSelections(), onChanged: () {});
     expect(find.text('Calling history'), findsNothing);
     expect(find.byKey(const ValueKey('call-status-called')), findsNothing);
+  });
+
+  group('Tempo (#2969)', () {
+    final min = find.byKey(const ValueKey('tempo-min'));
+    final max = find.byKey(const ValueKey('tempo-max'));
+
+    testWidgets('From and To set a range, either end open, and compile to a '
+        'TempoFilter', (tester) async {
+      final facets = FacetSelections();
+      var changes = 0;
+      await _pump(tester, facets, hasTempo: true, onChanged: () => changes++);
+      expect(find.text('Tempo'), findsOneWidget);
+
+      await tester.enterText(min, '1x00');
+      await tester.pump();
+      expect((facets.tempoMin, facets.tempoMax), (100, null));
+      expect(
+        tester.widget<TextField>(min).controller!.text,
+        '100',
+        reason: 'digits only',
+      );
+      await tester.enterText(max, '120');
+      await tester.pump();
+      expect((facets.tempoMin, facets.tempoMax), (100, 120));
+      expect(changes, 2);
+      expect(
+        buildCollectionFilter(ftsText: '', facets: facets, defs: const []),
+        isA<TempoFilter>()
+            .having((f) => f.min, 'min', 100)
+            .having((f) => f.max, 'max', 120),
+      );
+
+      await tester.enterText(min, '');
+      await tester.pump();
+      expect((facets.tempoMin, facets.tempoMax), (null, 120));
+      await tester.enterText(max, '');
+      await tester.pump();
+      expect(facets.hasTempo, isFalse);
+    });
+
+    testWidgets('is hidden when no dance states a tempo, unless it holds a '
+        'range, which it shows', (tester) async {
+      await _pump(tester, FacetSelections(), onChanged: () {});
+      expect(min, findsNothing);
+
+      final facets = FacetSelections()..setTempo(min: 90, max: 110);
+      await _pump(tester, facets, onChanged: () {});
+      expect(tester.widget<TextField>(min).controller!.text, '90');
+      expect(tester.widget<TextField>(max).controller!.text, '110');
+    });
+
+    testWidgets('a range set by the parent replaces what the fields show', (
+      tester,
+    ) async {
+      final facets = FacetSelections();
+      await _pump(tester, facets, hasTempo: true, onChanged: () {});
+      await tester.enterText(min, '100');
+      await tester.pump();
+
+      facets.clear();
+      await _pump(tester, facets, hasTempo: true, onChanged: () {});
+      expect(tester.widget<TextField>(min).controller!.text, '');
+    });
   });
 
   testWidgets('minimum-rating chip sets and clears the floor', (tester) async {

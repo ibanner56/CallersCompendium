@@ -2846,7 +2846,8 @@ class AppLocalizationsDe extends AppLocalizations {
   String get settingsDefaultsShareFieldsSources => 'Quellen';
 
   @override
-  String get settingsDefaultsShareFieldsMusic => 'Taktart, Tonart und Barnes';
+  String get settingsDefaultsShareFieldsMusic =>
+      'Taktart, Tonart, Tempo und Barnes';
 
   @override
   String get settingsDefaultsCollectionFiltersHeader => 'Sammlungsfilter';
@@ -4365,6 +4366,17 @@ class AppLocalizationsDe extends AppLocalizations {
   String get danceEditorBarnesReferenceHint => 'z. B. BIII p. 92 oder NiB';
 
   @override
+  String get danceEditorTempoLabel => 'Tempo';
+
+  @override
+  String get danceEditorTempoSuffix => 'BPM';
+
+  @override
+  String danceEditorTempoOutOfRange(int min, int max) {
+    return 'Geben Sie ein Tempo von $min bis $max Schlägen pro Minute ein, oder lassen Sie das Feld leer';
+  }
+
+  @override
   String danceAlsoKnownAs(String titles) {
     return 'Auch bekannt als $titles';
   }
@@ -4403,6 +4415,11 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String danceBarnesValue(String reference) {
     return 'Barnes: $reference';
+  }
+
+  @override
+  String danceTempoValue(int bpm) {
+    return 'Tempo: $bpm BPM';
   }
 
   @override
@@ -4996,6 +5013,9 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get collectionFacetMusicalKey => 'Tonart';
+
+  @override
+  String get collectionFacetTempo => 'Tempo';
 
   @override
   String get collectionFacetSource => 'Quelle';
@@ -9036,9 +9056,9 @@ class AppLocalizationsDe extends AppLocalizations {
       count,
       locale: localeName,
       other:
-          '$count davon erhalten eine andere Tanzform und verlieren ihren Barnes-Verweis oder ihre Markierung „Beginnt improper“, wie ihre Zeilen angeben.',
+          '$count davon erhalten eine andere Tanzform und verlieren ihren Barnes-Verweis, ihre Markierung „Beginnt improper“ oder ihr Tempo, wie ihre Zeilen angeben.',
       one:
-          '1 davon erhält eine andere Tanzform und verliert seinen Barnes-Verweis oder seine Markierung „Beginnt improper“, wie seine Zeile angibt.',
+          '1 davon erhält eine andere Tanzform und verliert seinen Barnes-Verweis, seine Markierung „Beginnt improper“ oder sein Tempo, wie seine Zeile angibt.',
     );
     return '$_temp0';
   }
@@ -12351,6 +12371,9 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
+  String get danceReimportFormChangeTempoNotice => 'Sein Tempo wird entfernt.';
+
+  @override
   String get publishedCollectionsTitle => 'Veröffentlichte Sammlungen';
 
   @override
@@ -14454,6 +14477,9 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get csvColumnBarnes => 'Barnes-Verweis';
+
+  @override
+  String get csvColumnTempo => 'Tempo';
 
   @override
   String get programsExportCsv => 'Programme als CSV exportieren';

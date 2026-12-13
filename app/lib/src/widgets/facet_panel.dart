@@ -1,4 +1,5 @@
 import 'package:compendium_core/compendium_core.dart';
+import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../l10n/app_localizations.dart';
@@ -41,6 +42,7 @@ class FacetPanel extends StatelessWidget {
     required this.hasMixedLevel,
     required this.hasMixer,
     required this.hasRating,
+    this.hasTempo = false,
     this.hasCallingHistory = false,
     this.venueChoices,
     required this.authors,
@@ -78,6 +80,10 @@ class FacetPanel extends StatelessWidget {
   /// Whether any dance carries a star rating; hides the minimum-rating section
   /// for an all-unrated collection, unless it holds a selection.
   final bool hasRating;
+
+  /// Whether any dance states a tempo (#2969); hides the Tempo section when
+  /// none does, unless it holds a range.
+  final bool hasTempo;
 
   /// Whether any dance has a positive call count in the active history scope;
   /// without one the Calling history section is hidden, unless it holds a
@@ -538,6 +544,16 @@ class FacetPanel extends StatelessWidget {
       picked: facets.musicalKeys,
       icon: Icons.music_note_outlined,
     );
+
+    if ((hasTempo || facets.hasTempo) && shown(CollectionFacetIds.tempo)) {
+      sections.add(
+        _TempoFacet(
+          key: const ValueKey('facet-row-tempo'),
+          facets: facets,
+          onChanged: onChanged,
+        ),
+      );
+    }
 
     final offeredTagIds = {for (final t in tags) t.id};
     final unofferedTagIds = [
@@ -1522,6 +1538,117 @@ class _TextFieldFacetState extends State<_TextFieldFacet> {
 }
 
 /// Number custom-field facet: operator chips (=, <, >, between) + input(s).
+/// The Tempo facet (#2969): a range of beats per minute, either end of which
+/// may be left open ([TempoFilter]). Two digits-only fields, From and To, as
+/// a number custom field's "between" is entered, without its operator
+/// chips: a range with an open end already says "at least" or "at most".
+/// Each keystroke writes the range; an empty field leaves its end open, and
+/// both empty clear the facet.
+class _TempoFacet extends StatefulWidget {
+  const _TempoFacet({super.key, required this.facets, required this.onChanged});
+
+  final FacetSelections facets;
+  final VoidCallback onChanged;
+
+  @override
+  State<_TempoFacet> createState() => _TempoFacetState();
+}
+
+class _TempoFacetState extends State<_TempoFacet> {
+  late final TextEditingController _min;
+  late final TextEditingController _max;
+
+  /// The range the fields last showed or wrote, to tell a value the parent
+  /// set (Clear all, a saved search put in place) from the fields' own.
+  (int?, int?) _shown = (null, null);
+
+  /// See [_TextFieldFacetState._clears].
+  int _clears = 0;
+
+  @override
+  void initState() {
+    super.initState();
+    _shown = (widget.facets.tempoMin, widget.facets.tempoMax);
+    _clears = widget.facets.clearCount;
+    _min = TextEditingController(text: widget.facets.tempoMin?.toString());
+    _max = TextEditingController(text: widget.facets.tempoMax?.toString());
+  }
+
+  @override
+  void didUpdateWidget(_TempoFacet oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    // As for the number facet: a range the parent set is shown, whatever it
+    // is; the fields' own writes are not re-shown.
+    final reset =
+        !identical(widget.facets, oldWidget.facets) ||
+        widget.facets.clearCount != _clears;
+    _clears = widget.facets.clearCount;
+    final current = (widget.facets.tempoMin, widget.facets.tempoMax);
+    if (!reset && current == _shown) return;
+    _shown = current;
+    final min = current.$1?.toString() ?? '';
+    final max = current.$2?.toString() ?? '';
+    if (_min.text != min) _min.text = min;
+    if (_max.text != max) _max.text = max;
+  }
+
+  @override
+  void dispose() {
+    _min.dispose();
+    _max.dispose();
+    super.dispose();
+  }
+
+  void _commit() {
+    widget.facets.setTempo(
+      min: int.tryParse(_min.text.trim()),
+      max: int.tryParse(_max.text.trim()),
+    );
+    _shown = (widget.facets.tempoMin, widget.facets.tempoMax);
+    widget.onChanged();
+    setState(() {});
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    Widget bound(String key, TextEditingController controller, String hint) =>
+        Expanded(
+          child: TextField(
+            key: ValueKey('tempo-$key'),
+            controller: controller,
+            keyboardType: TextInputType.number,
+            inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+            // Three digits reach every tempo a dance can state.
+            maxLength: 3,
+            decoration: InputDecoration(
+              hintText: hint,
+              suffixText: l10n.danceEditorTempoSuffix,
+              counterText: '',
+              isDense: true,
+              border: const OutlineInputBorder(),
+            ),
+            onChanged: (_) => _commit(),
+          ),
+        );
+    return _FacetExpansion(
+      label: l10n.collectionFacetTempo,
+      sectionId: CollectionFacetIds.tempo,
+      activeCount: widget.facets.hasTempo ? 1 : 0,
+      child: Row(
+        children: [
+          bound('min', _min, l10n.collectionFacetNumFrom),
+          const Padding(
+            padding: EdgeInsets.symmetric(horizontal: AppSpacing.xs),
+            child: Text('–'),
+          ),
+          bound('max', _max, l10n.collectionFacetNumTo),
+        ],
+      ),
+    );
+  }
+}
+
 class _NumberFieldFacet extends StatefulWidget {
   const _NumberFieldFacet({
     super.key,
