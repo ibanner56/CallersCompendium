@@ -2612,6 +2612,29 @@ class AppLocalizationsDa extends AppLocalizations {
   String get themeEditorPairOutline => 'Kontur på overflade';
 
   @override
+  String get settingsAppearanceNavigationHeader => 'Navigation';
+
+  @override
+  String get settingsAppearanceHorizontalNavTitle => 'Vandret navigationslinje';
+
+  @override
+  String get settingsAppearanceHorizontalNavSubtitle =>
+      'Placer hovedafsnittene i en linje øverst i vinduet i stedet for ned ad venstre side. Kun skrivebordsvinduer, der er brede nok til sidebjælken, påvirkes.';
+
+  @override
+  String get settingsAppearanceTopNavSizeTitle =>
+      'Størrelse på navigationslinjen';
+
+  @override
+  String get settingsAppearanceTopNavSizeCompact => 'Kompakt';
+
+  @override
+  String get settingsAppearanceTopNavSizeMedium => 'Mellem';
+
+  @override
+  String get settingsAppearanceTopNavSizeFull => 'Fuld størrelse';
+
+  @override
   String get settingsAppearanceEasterEggsHeader => 'Påskeæg';
 
   @override

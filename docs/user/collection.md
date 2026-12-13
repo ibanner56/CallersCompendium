@@ -887,7 +887,8 @@ this search over it.
 ## Jump straight to a dance or program
 
 Anywhere in the app except Perform mode, the **Search** button in the
-navigation rail, or the keyboard shortcut **Ctrl-K** (**Cmd-K** on macOS), opens
+navigation rail (or at the right end of the bar across the top, if you turned
+that on), or the keyboard shortcut **Ctrl-K** (**Cmd-K** on macOS), opens
 a single search box over whatever you are doing. Type, and matching **Dances**
 and **Programs** are listed in groups; choose one and you go straight there.
 

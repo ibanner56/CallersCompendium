@@ -8,7 +8,7 @@ import 'package:compendium_app/src/data/date_format_scope.dart';
 import 'package:compendium_app/src/data/regional_formats.dart';
 import 'package:compendium_app/src/screens/settings/settings_search.dart';
 import 'package:compendium_app/src/screens/settings/settings_section.dart';
-import 'package:flutter/widgets.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
@@ -150,6 +150,41 @@ void main() {
         ),
         isFalse,
       );
+    });
+
+    testWidgets('the navigation rows are offered only on a desktop', (
+      tester,
+    ) async {
+      // Appearance builds its Navigation rows only on a desktop platform.
+      Future<bool> visibleOn(TargetPlatform platform, String id) async {
+        late bool visible;
+        await tester.pumpWidget(
+          Theme(
+            data: ThemeData(platform: platform),
+            child: Builder(
+              builder: (context) {
+                visible = entry(id).isVisible(context);
+                return const SizedBox.shrink();
+              },
+            ),
+          ),
+        );
+        return visible;
+      }
+
+      for (final id in [
+        'appearance.horizontalTopNav',
+        'appearance.topNavSize',
+      ]) {
+        for (final platform in TargetPlatform.values) {
+          expect(await visibleOn(platform, id), switch (platform) {
+            TargetPlatform.windows ||
+            TargetPlatform.macOS ||
+            TargetPlatform.linux => isTrue,
+            _ => isFalse,
+          }, reason: '$id on ${platform.name}');
+        }
+      }
     });
   });
 

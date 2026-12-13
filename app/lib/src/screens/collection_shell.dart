@@ -37,7 +37,8 @@ import '../utils/app_scaffold_messenger.dart';
 /// for every destination, so the rail beside this shell does not move it.
 /// - **Narrow (below 900 px):** renders [DanceListScreen] directly, with
 ///   push-navigation to [DanceDetailScreen]. From [AppBreakpoints.rail]
-///   (720 px) the app shell's rail sits beside it.
+///   (720 px) the app shell's rail sits beside it, or its horizontal bar
+///   above it when a desktop has that on.
 /// - **Wide (from 900 px):** renders a master-detail [Row]:
 ///   - *List pane* (fixed 400 px): [DanceListScreen] with [onSelectDance] wired
 ///     to update the detail pane, and the currently selected row highlighted.
