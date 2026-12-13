@@ -10,6 +10,7 @@ import 'callersbox_figure_dialect.dart'
 import 'figure_parser.dart';
 import 'figure_text_scrub.dart';
 import 'free_text_entry.dart' show displayedForwardAndBackSide;
+import 'recognizer_guard.dart';
 
 /// Moves that can be the CORE of a `while` modifier: whole-set moves whose
 /// dancing another group can change without becoming a separate group. A
@@ -134,9 +135,11 @@ Figure? forwardAndBackSide(
   final String scrubbed;
   try {
     scrubbed = (scrub ?? scrubFigureText)(side);
-  } catch (_) {
+  } catch (e, st) {
+    rethrowRecognizerError(e, st);
     // The scrub's failure is [parseFigureLine]'s to report: it already read
-    // the side as custom text.
+    // the side as custom text (or, for an Error while assertions are on, threw
+    // it, #2998).
     return null;
   }
   final typed = displayedForwardAndBackSide(

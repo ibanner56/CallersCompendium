@@ -90,7 +90,7 @@ import 'callers_companion_title_tail.dart';
 /// - [parse] maps one block to a [StructuredDraft] via
 ///   [mapCallersCompanionDance]. It throws a parse [ImportError] only when the
 ///   block is not a recognizable CC dance at all (empty, or no title *and* no
-///   body lines); it never throws on figure/body content.
+///   body lines); it never throws on figure/body content (a recognizer bug aside, #2998).
 class CallersCompanionTextAdapter implements SourceAdapter {
   CallersCompanionTextAdapter();
 
