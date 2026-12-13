@@ -455,6 +455,17 @@ class AppLocalizationsDa extends AppLocalizations {
       'Nye funktioner vises muligvis her, mens de stadig er under udvikling.';
 
   @override
+  String get settingsSearchLabel => 'Søg i indstillinger';
+
+  @override
+  String get settingsSearchClear => 'Ryd søgning';
+
+  @override
+  String settingsSearchNoMatches(String query) {
+    return 'Ingen indstillinger matcher “$query”.';
+  }
+
+  @override
   String get glossaryTitle => 'Ordliste';
 
   @override
@@ -2599,6 +2610,29 @@ class AppLocalizationsDa extends AppLocalizations {
 
   @override
   String get themeEditorPairOutline => 'Kontur på overflade';
+
+  @override
+  String get settingsAppearanceNavigationHeader => 'Navigation';
+
+  @override
+  String get settingsAppearanceHorizontalNavTitle => 'Vandret navigationslinje';
+
+  @override
+  String get settingsAppearanceHorizontalNavSubtitle =>
+      'Placer hovedafsnittene i en linje øverst i vinduet i stedet for ned ad venstre side. Kun skrivebordsvinduer, der er brede nok til sidebjælken, påvirkes.';
+
+  @override
+  String get settingsAppearanceTopNavSizeTitle =>
+      'Størrelse på navigationslinjen';
+
+  @override
+  String get settingsAppearanceTopNavSizeCompact => 'Kompakt';
+
+  @override
+  String get settingsAppearanceTopNavSizeMedium => 'Mellem';
+
+  @override
+  String get settingsAppearanceTopNavSizeFull => 'Fuld størrelse';
 
   @override
   String get settingsAppearanceEasterEggsHeader => 'Påskeæg';

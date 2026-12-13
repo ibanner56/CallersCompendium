@@ -800,7 +800,7 @@ full hey, `hey` gives a full hey and `half hey` still a half hey.
 In a contra or English dance, a line the dance's own type can't read is tried
 as the other type's figures: `siding` or `set and turn single` typed in a
 contra dance gives the English figures, and the row says so, as in "siding ·
-English (ECD)"; `California twirl` in an English dance gives the contra one.
+English (ECD)"; `star through` in an English dance gives the contra one.
 That happens only when the whole line reads as the other type's figures and
 the dance's own type has no figure like any of them. A line the dance's own
 type reads keeps that reading: `lead up` in a contra dance is contra's up the
@@ -891,8 +891,12 @@ reads callers' shorthand too:
   and left-hand stars, `Rsh` and `Lsh` (or `R-sh`) the right and left shoulder,
   `ptr` and `nbr` partner and neighbor, and `R-file` and `L-file` the right and
   left file.
-- `Heads` are the head couples (`Heads forward and back`), and `Head men` or
-  `Side larks` the head or side dancers by role (`Head men cross`).
+- `Heads` are the head couples (`Heads forward and back`), and `Head men`,
+  `Head man` or `Side larks` the head or side dancers by role (`Head men
+  cross`).
+- The plural `leads` and `follows` are the roles wherever dancers are named
+  (`Leads cross`, `Head leads cross`, `Set to the follows`), whatever role
+  words you use. `Side lady` on its own is still the ladies siding.
 - `the` before dancers changes nothing: `3s gate the 2s`.
 - `Everyone siding with neighbor` is neighbors siding.
 - `circle 6-hands to the right once round` and `hands six halfway` say the
@@ -903,9 +907,11 @@ reads callers' shorthand too:
   chain and back` a chain and a chain back to place, and `corners balance
   forward and back` one balance forward.
 - Mirror figures: `mirror gypsy` and `partners mirror shoulder round` are a
-  shoulder round by opposite shoulders. `partners shoulder round, men by the
-  right, women by the left` is one too, and which role takes which shoulder
-  is kept as its note, in your role words. `turn single away from partner`
+  shoulder round by opposite shoulders, and `mirror siding`, `mirror back to
+  back`, `mirror arm` and `neighbors mirror turn` (a hand turn) work the same
+  way. `partners shoulder round, men by the right, women by the left` is one
+  too, as is the same for a siding or back to back, and which role takes
+  which shoulder is kept as its note, in your role words. `turn single away from partner`
   and `turn single toward partner` turn relative to your partner, and so does
   `partners turn single away from each other`.
 - Where a figure ends can follow it: `turn single, ending in original

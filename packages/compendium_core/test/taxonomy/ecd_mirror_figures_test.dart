@@ -40,9 +40,9 @@ void main() {
         _ecd.validateFigure(_f('ecd_shoulder_round', {'shoulder': mirrorSide})),
         isEmpty,
       );
-      // ECD's other shoulder moves keep their sides only: the maintainer
-      // ruled on shoulder round and turn single, no others.
-      for (final move in ['ecd_back_to_back', 'ecd_hey_for_three']) {
+      // A hey keeps its sides only: the moves that take a mirror are the
+      // ones the maintainer ruled on (see ecd_mirror_moves_test.dart).
+      for (final move in ['ecd_hey_for_three']) {
         expect(
           _ecd.validateFigure(_bad(move, {'shoulder': mirrorSide})),
           isNotEmpty,
@@ -205,7 +205,7 @@ void main() {
       // One side, of whatever kind, per turn single.
       'cloverleaf turn single away from partner',
       'turn single right away from partner',
-      // No other movement takes a mirror.
+      // A set takes no mirror.
       'mirror set',
       // Each clause names one role, and the two clauses the two roles.
       'partners shoulder round, men by the right, men by the left',

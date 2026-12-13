@@ -358,9 +358,22 @@ Future<List<String>> _scrollThrough(
 }
 
 Future<void> _tapKey(WidgetTester tester, String key) async {
-  // Settings' twelve rows run past a phone's screen, so scroll the row in
-  // first.
-  await tester.ensureVisible(find.byKey(ValueKey(key)));
+  // Settings' twelve rows run past a phone's screen, below the search bar, and
+  // the list builds lazily, so scroll its list until the row is built.
+  final row = find.byKey(ValueKey(key));
+  if (row.evaluate().isEmpty) {
+    await tester.scrollUntilVisible(
+      row,
+      100,
+      scrollable: find
+          .ancestor(
+            of: find.byKey(const ValueKey('settings-nav-general')),
+            matching: find.byType(Scrollable),
+          )
+          .first,
+    );
+  }
+  await tester.ensureVisible(row);
   await tester.pumpAndSettle();
   await tester.tap(find.byKey(ValueKey(key)));
   await tester.pumpAndSettle();

@@ -436,6 +436,17 @@ class AppLocalizationsJa extends AppLocalizations {
   String get settingsExperimentalPlaceholder => '開発中の新機能がここに表示される場合があります。';
 
   @override
+  String get settingsSearchLabel => '設定を検索';
+
+  @override
+  String get settingsSearchClear => '検索をクリア';
+
+  @override
+  String settingsSearchNoMatches(String query) {
+    return '「$query」に一致する設定はありません。';
+  }
+
+  @override
   String get glossaryTitle => '用語集';
 
   @override
@@ -2470,6 +2481,28 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get themeEditorPairOutline => 'サーフェス上のアウトライン';
+
+  @override
+  String get settingsAppearanceNavigationHeader => 'ナビゲーション';
+
+  @override
+  String get settingsAppearanceHorizontalNavTitle => '横方向のナビゲーションバー';
+
+  @override
+  String get settingsAppearanceHorizontalNavSubtitle =>
+      '主要なセクションを左側ではなくウィンドウ上部のバーに配置します。サイドバーを表示できる幅広のデスクトップウィンドウにのみ適用されます。';
+
+  @override
+  String get settingsAppearanceTopNavSizeTitle => 'ナビゲーションバーのサイズ';
+
+  @override
+  String get settingsAppearanceTopNavSizeCompact => 'コンパクト';
+
+  @override
+  String get settingsAppearanceTopNavSizeMedium => '中';
+
+  @override
+  String get settingsAppearanceTopNavSizeFull => 'フルサイズ';
 
   @override
   String get settingsAppearanceEasterEggsHeader => 'イースターエッグ';

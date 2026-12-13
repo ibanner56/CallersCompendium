@@ -465,6 +465,17 @@ class AppLocalizationsFr extends AppLocalizations {
       'De nouvelles fonctionnalités peuvent apparaître ici pendant qu’elles sont encore en développement.';
 
   @override
+  String get settingsSearchLabel => 'Rechercher dans les paramètres';
+
+  @override
+  String get settingsSearchClear => 'Effacer la recherche';
+
+  @override
+  String settingsSearchNoMatches(String query) {
+    return 'Aucun paramètre ne correspond à « $query ».';
+  }
+
+  @override
   String get glossaryTitle => 'Glossaire';
 
   @override
@@ -2643,6 +2654,30 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get themeEditorPairOutline => 'Contour sur surface';
+
+  @override
+  String get settingsAppearanceNavigationHeader => 'Navigation';
+
+  @override
+  String get settingsAppearanceHorizontalNavTitle =>
+      'Barre de navigation horizontale';
+
+  @override
+  String get settingsAppearanceHorizontalNavSubtitle =>
+      'Placez les sections principales dans une barre en haut de la fenêtre au lieu de la colonne de gauche. Seules les fenêtres de bureau assez larges pour la barre latérale sont concernées.';
+
+  @override
+  String get settingsAppearanceTopNavSizeTitle =>
+      'Taille de la barre de navigation';
+
+  @override
+  String get settingsAppearanceTopNavSizeCompact => 'Compacte';
+
+  @override
+  String get settingsAppearanceTopNavSizeMedium => 'Moyenne';
+
+  @override
+  String get settingsAppearanceTopNavSizeFull => 'Pleine taille';
 
   @override
   String get settingsAppearanceEasterEggsHeader => 'Easter eggs';

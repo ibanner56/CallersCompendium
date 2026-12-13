@@ -23,25 +23,59 @@
   [ROADMAP.md](../ROADMAP.md))
 - **Deciders**: Maintainers, with community review
 
+### What changed when three couple turns were added (13 December 2026)
+
+ECD taxonomy v2 adds turn as a couple (`turn_as_couples`,
+[#2964](https://github.com/ibanner56/CallersCompendium/issues/2964)), the
+California twirl (`california_twirl`,
+[#2965](https://github.com/ibanner56/CallersCompendium/issues/2965)) and the
+courtesy turn (`courtesy_turn`,
+[#2966](https://github.com/ibanner56/CallersCompendium/issues/2966)) as
+movements of their own (§7.2). Contra already had all three, and each ECD
+movement is the twin of contra's (ADR-010 §4.6). On 13 December 2026 the
+maintainer asked for one issue for each, from the assessment's list of
+named figures the taxonomy lacked. Their shapes are the implementer's
+calls, not yet ratified:
+- each takes `who`, an end facing and a destination, and 4 beats;
+- a California twirl has no `hand`, because the roles say who goes under,
+  as in contra;
+- a courtesy turn takes contra's `whom` and `direction`, but its rotation
+  is `unspecified` until a source states it (R2, §5.3), rather than contra's
+  counterclockwise default, which would make an English figure claim a
+  rotation its source never named. Contra's dancer faced (`face N2`)
+  becomes ECD's `facingDancer` when the twin carries it;
+- the line reader keeps a courtesy turn after a chain or a right and left
+  through as text, because that movement already includes the turn, and
+  reads dancers on both sides of a courtesy turn in one step ("1s courtesy
+  turn 2s") as `who` and `whom`, as the display words them;
+- a turn as a couple takes no dancers after its name: in "wheel around the
+  2s" the 2s are who is gone round, so the line stays text.
+
+"Wheel around" and "wheel round" are a turn as a couple: the maintainer's
+ruling of 13 December 2026, recorded in [#2964](https://github.com/ibanner56/CallersCompendium/issues/2964). So "wheel around"
+leaves §10's list of figures that stay source text, and §8.1's "1s lead
+down, wheel around" reads as a lead and a turn as a couple.
+
 ### What changed when the named figures were ruled on (13 December 2026)
 
 The maintainer ruled on the named figures the taxonomy lacks, as found when
 it was checked against English sources (§9.7):
 
-- **Turn as a couple, the California twirl and the courtesy turn** are to
-  become ECD movements, each twinned with contra's (ADR-010 §4.6): [#2964](https://github.com/ibanner56/CallersCompendium/issues/2964),
-  [#2965](https://github.com/ibanner56/CallersCompendium/issues/2965), [#2966](https://github.com/ibanner56/CallersCompendium/issues/2966).
+- **Turn as a couple, the California twirl and the courtesy turn** are
+  ECD movements, each twinned with contra's (ADR-010 §4.6): [#2964](https://github.com/ibanner56/CallersCompendium/issues/2964),
+  [#2965](https://github.com/ibanner56/CallersCompendium/issues/2965), [#2966](https://github.com/ibanner56/CallersCompendium/issues/2966). They were implemented in v2 the same
+  day (see "What changed when three couple turns were added").
 - **Loop, draw and hole-in-the-wall** are to be read as figures ECD
   already has, as contra reads them: [#2967](https://github.com/ibanner56/CallersCompendium/issues/2967). Until that is implemented
   they stay source text (§9.3 point 8, §10).
 - **Forward and back** is to gain the right and left diagonal: [#2968](https://github.com/ibanner56/CallersCompendium/issues/2968).
-- None of these is implemented yet. Under the 12 December 2026 ruling that
-  every ECD taxonomy change from the assessment ships in v2, the four that
-  change the taxonomy ([#2964](https://github.com/ibanner56/CallersCompendium/issues/2964), [#2965](https://github.com/ibanner56/CallersCompendium/issues/2965), [#2966](https://github.com/ibanner56/CallersCompendium/issues/2966), [#2968](https://github.com/ibanner56/CallersCompendium/issues/2968)) join
+- Loop, draw, hole-in-the-wall and the diagonal are not implemented yet.
+  Under the 12 December 2026 ruling that every ECD taxonomy change from the
+  assessment ships in v2, the four that change the taxonomy ([#2964](https://github.com/ibanner56/CallersCompendium/issues/2964), [#2965](https://github.com/ibanner56/CallersCompendium/issues/2965), [#2966](https://github.com/ibanner56/CallersCompendium/issues/2966), [#2968](https://github.com/ibanner56/CallersCompendium/issues/2968)) join
   v2, as the maintainer confirmed on 13 December 2026. [#2967](https://github.com/ibanner56/CallersCompendium/issues/2967) expects no
   taxonomy change.
 - **"Wheel around"** is turn as a couple ([#2964](https://github.com/ibanner56/CallersCompendium/issues/2964)), so it no longer
-  stays source text once that is implemented (§9.3 point 8, §10).
+  stays source text (§9.3 point 8, §10).
 - **Trio selectors** are not added: a group of three is chosen by picking
   its dancers from the selector list (§6.2, §9.7), which already offers
   single dancers such as "first man", as contra's hey for three does.
@@ -83,7 +117,12 @@ is not released until they have all merged. Before this ruling, sharing one
 bump was this ADR's call (§9.7). The changes still open are:
 
 - end facing ([#2861](https://github.com/ibanner56/CallersCompendium/issues/2861)), since implemented (13 December 2026);
-- the hey for five ([#2873](https://github.com/ibanner56/CallersCompendium/issues/2873)).
+- the hey for five ([#2873](https://github.com/ibanner56/CallersCompendium/issues/2873));
+- turn as a couple, the California twirl and the courtesy turn
+  ([#2964](https://github.com/ibanner56/CallersCompendium/issues/2964),
+  [#2965](https://github.com/ibanner56/CallersCompendium/issues/2965),
+  [#2966](https://github.com/ibanner56/CallersCompendium/issues/2966)),
+  opened on 13 December 2026 and since implemented.
 
 The hey for five and a destination on the containers
 ([#2875](https://github.com/ibanner56/CallersCompendium/issues/2875), since
@@ -140,8 +179,29 @@ head and side dancers by role: `headRole1s`, `headRole2s`, `sideRole1s` and
 which the spiral opened (below). The maintainer chose this shape on
 13 December 2026 ([#2864](https://github.com/ibanner56/CallersCompendium/issues/2864), §9.7). The line reader reads `heads`,
 `head couples`, and the head and side dancers in the role words
-it already reads, such as "head men" and "side larks" (it reads no
-"leads" or "follows" anywhere yet).
+it already reads, such as "head men" and "side larks".
+
+The maintainer then asked, the same day, for "leads" and "follows" to be read
+as roles and for "head man" and "side lady" to be read too. The line reader
+reads the plural "leads" and "follows" wherever it reads a dancer ("Leads
+cross", "Set to the leads", "Head leads cross", "Side follows lead out"), in
+any dialect. The import scrub still leaves them as written, because they are
+as often the verbs ("First couple leads down the middle"), so they are read
+only where a dancer goes. A singular "lead" or "follow" there is read as the
+role only through the Leads/Follows role words, as before; otherwise it stays
+the verb ("Lead down the middle"). A singular head or side dancer ("Head man
+cross", "Side lady cross") names them all, as a bare "Man cross" already
+names every first-role dancer. A singular side dancer names the side
+dancers only when a movement follows it, after any dancers joined on with
+"and" ("Side man and head lady cross"); otherwise it is still siding ("Set
+and side lady", "Side man, turn single", "Side man and lady"), as it read
+before. Reading only where a dancer
+goes, the plural only, a singular naming them all and the siding exception
+are the implementer's calls: rewriting "leads" and "follows" in the scrub was
+rejected because it would rewrite the verbs, and leaving the singulars as
+text because "Man cross" already set the precedent. "Head man and lady set"
+reads as the head men and all the women, as "Head men and ladies" already
+did; `head` does not carry past the `and`.
 
 ### What changed when the double Mad Robin was added (12 December 2026)
 
@@ -408,7 +468,7 @@ is stored as the movement `hand_turn` with `who = partners`, `hand = right`,
 `travel = 1`. It is not stored as a separate "right-hand turn partners"
 entry. Two-hand turns and arm turns are movements of their own (Q12).
 
-The registry (§7) has **52 movements**, each with parameters and a draft
+The registry (§7) has **56 movements**, each with parameters and a draft
 display, and three aliases (`swat_the_flea`, and `balance_ring` and
 `hand_cast`, each listed as a movement of its own). The points left open on acceptance have been answered (§9.1).
 Two questions raised since are open (§9.5, §9.6), and so are six named
@@ -950,7 +1010,10 @@ English dance ("heads forward and back"), beside `sideCouples`.
 side dancers by role ("head men cross"). They are the square taxonomy's own
 tokens (ADR-007 §6.2), and their words follow the reader's dialect ("head
 larks") as a square's do. All five were added in ECD taxonomy v2
-([#2864](https://github.com/ibanner56/CallersCompendium/issues/2864), §9.7).
+([#2864](https://github.com/ibanner56/CallersCompendium/issues/2864), §9.7). The line reader also reads "head man" or
+"side lady" for all of them, and "leads" and "follows" as the roles wherever
+a dancer goes ("Head leads cross"; see "What changed when the head couples
+were added", above).
 
 For a single named dancer: `onesRole1`, `onesRole2`, `twosRole1`,
 `twosRole2`, `threesRole1`, `threesRole2`, `foursRole1`, `foursRole2`. The
@@ -1121,12 +1184,15 @@ transcriptions (§3). Each count is of captions, not of performances.
 | --- | --- | --- | --- |
 | `turn_single` | `who`, `shoulder`, `destination` | `{who} turn single [{shoulder}] [{to \| back to} {destination}]`; "cloverleaf turn single" when `shoulder = cloverleaf` | Renders "back to" when `destination = place`, otherwise "to". Evidence: 13 captions in 7 dances. 5 state a side, always as "turn single left/right", never as a shoulder. 2 state a destination. The side stays a `shoulder` parameter (Q13c, the maintainer's answer), so "turn single left" is stored as `shoulder = left`. Its values are `right`, `left`, `cloverleaf`, `towardPartner`, `awayFromPartner` and `unspecified`: the maintainer added cloverleaf to that list rather than as a yes/no flag (§9.3). A side relative to the partner ("turn single away from partner") is a mirror turn (§9.7, [#2829](https://github.com/ibanner56/CallersCompendium/issues/2829)): ECD taxonomy v2 holds it as `towardPartner` or `awayFromPartner`, by the maintainer's ruling of 12 December 2026, rather than as a mirror flag beside a stored side, since "away from partner" names neither side. It reads "turn single away from partner", or "away from each other" when partners are the subject. |
 | `turn_alone` | `who`, `custom` | *as contra*: `{who} turn alone` | Identical to contra `turn_alone` apart from the optional `destination` ("turn alone back to place", §6.4). A separate movement from `turn_single`, not an alias of it. `custom` is contra's free-text note. |
-| `hand_turn` | `who`, `hand`, `travel`, `endFacing` | `{who} {hand}-hand turn {travel}` | A turn of two dancers joined by one hand. `hand` is `right`, `left` or `unspecified`. Aliases, which can all be entered and searched: "right-hand turn", "turn by the right", "RH turn" (`hand=right`), and the same for the left. They fix the same values, so which of them a line shows is a dialect choice (§4). Two-hand and arm turns are separate movements (Q12). The parameters are modelled on contra `allemande`, but "allemande" is **not** an ECD alias. `endFacing` was added on acceptance (Q13d). Evidence: 6 captions in 3 dances, 2 with an extent ("right turn half"). |
+| `hand_turn` | `who`, `hand`, `travel`, `endFacing` | `{who} {hand}-hand turn {travel}` | A turn of two dancers joined by one hand. `hand` is `right`, `left` or `unspecified`. Aliases, which can all be entered and searched: "right-hand turn", "turn by the right", "RH turn" (`hand=right`), and the same for the left. They fix the same values, so which of them a line shows is a dialect choice (§4). Two-hand and arm turns are separate movements (Q12). The parameters are modelled on contra `allemande`, but "allemande" is **not** an ECD alias. `endFacing` was added on acceptance (Q13d). Evidence: 6 captions in 3 dances, 2 with an extent ("right turn half"). `hand` may also be `mirror` (ECD taxonomy v2, §9.7): two pairs turn by opposite hands, as contra's mirror allemande does ("neighbors mirror turn"; "mirror handy hand turn", where each pair takes its handy hand), shown "mirror hand turn". A bare "turn" with no hand is still not read, unless the line says mirror: a two-hand turn has no side to mirror. |
 | `two_hand_turn` | `who`, `travel`, `direction`, `endFacing` | `{who} two-hand turn [{direction}] {travel}` | Split from `hand_turn` on acceptance (Q12). `direction` is the rotation, worded clockwise or counter-clockwise; "anticlockwise" is a spelling the dialect can choose (Q13f). It is for sources such as Heywood's "two-hand turn anticlockwise". `endFacing` was added on acceptance (Q13d). Contra's `two_hand_turn` is a model, but the ECD movement is defined independently (§5.1). Evidence: 21 captions in 12 dances. 12 state an extent (9 half, 3 once and a half), 2 an ending facing ("and face down", "open to face new neighbors"), and none a rotation. |
-| `arm_turn` | `who`, `hand`, `travel`, `endFacing` | `{who} arm {hand} [{travel}]` | Split from `hand_turn` on acceptance (Q12). `hand` is `right`, `left` or `unspecified`. Aliases: "arm right", "arm left". Q13d added `endFacing` to `hand_turn` while it still covered arm turns, so this ADR gives it to all three turns. Evidence: no arm-turn caption states an extent other than once around. |
+| `arm_turn` | `who`, `hand`, `travel`, `endFacing` | `{who} arm {hand} [{travel}]` | Split from `hand_turn` on acceptance (Q12). `hand` is `right`, `left` or `unspecified`. Aliases: "arm right", "arm left". Q13d added `endFacing` to `hand_turn` while it still covered arm turns, so this ADR gives it to all three turns. Evidence: no arm-turn caption states an extent other than once around. `hand` may also be `mirror` (ECD taxonomy v2, §9.7), shown "mirror arm": the line has no move name for the word to go before, so the ECD template says it. |
 | `shoulder_round` | `who`, `shoulder`, `travel` | *as contra* | Not a turn (§4). Alias: "gyre". "Gypsy" is **not** an alias. It is a discouraged term: the app recognizes it in imported or typed text, stores it as shoulder round, and flags it in the editor, but never offers it. Siding is a separate movement (§7.5). A mirror shoulder round ("mirror gypsy") stores `shoulder = mirror`, the token contra's shoulder round takes, and reads "mirror shoulder round" (ECD taxonomy v2, [#2829](https://github.com/ibanner56/CallersCompendium/issues/2829), §9.7). Unlike contra's, it has no `center`. |
 | `swing` | `who`, `endFacing` | *as contra* | Rare in ECD, included for coverage. Unlike contra's `swing`, it has no `prefix`: "balance and swing" is a sequence or two lines (§5.4). |
 | `box_the_gnat` | `who`, `hand`, `balance` | *as contra*: `{who} box the gnat` | Identical to contra `box_the_gnat`, including its `balance` flag (§5.4), apart from the optional `destination` (§6.4). Occurs as a figure in its own right (*Honeysuckle Cottage*). |
+| `turn_as_couples` | `who` | `{who} turn as a couple` | ECD taxonomy v2 ([#2964](https://github.com/ibanner56/CallersCompendium/issues/2964)). Two dancers side by side turn together to face the other way: one walks forward round the outside while the other backs up. Also read as "turn as couples", "wheel as a couple", "couples wheel", and "wheel around" or "wheel round" (the maintainer, 13 December 2026, recorded in [#2964](https://github.com/ibanner56/CallersCompendium/issues/2964)). The twin of contra's `turn_as_couples` (ADR-010 §4.6). |
+| `california_twirl` | `who` | *as contra*: `{who} California twirl` | ECD taxonomy v2 ([#2965](https://github.com/ibanner56/CallersCompendium/issues/2965)). Two side by side change places under their raised near hands. No `hand`: as in contra, the roles say who goes under. Also read as "Cal twirl" and "California turn". The twin of contra's `california_twirl`. |
+| `courtesy_turn` | `who`, `whom`, `direction` | `{who} courtesy turn [{whom}] [{direction}]` | ECD taxonomy v2 ([#2966](https://github.com/ibanner56/CallersCompendium/issues/2966)). A couple side by side turns together to face back the way they came. `whom` is the dancer turned, which no source has yet named; the line reader takes it from dancers named after the movement when the same step names dancers before it too ("1s courtesy turn 2s"); "1s lead down, courtesy turn 2s" makes the 2s the pair. `direction` is the rotation, `unspecified` until stated (R2), where contra's defaults to counterclockwise. The twin of contra's `courtesy_turn`. A right and left through's own courtesy turn is that movement's `whom` (§7.5), so the line reader never makes a step of a courtesy turn that follows a chain or a right and left through. |
 | `swat_the_flea` | as `box_the_gnat`, with `hand` fixed to `left` | *as contra*: `{who} swat the flea` | Identical to contra apart from the optional `destination`. A separately named entry stored as `box_the_gnat` with the hand fixed, so the two names never merge. |
 | `gate` | `who`, `whom`, `pair`, `direction`, `travel`, `endFacing` | *as contra* | Not a turn: one dancer pivots while the other travels around (§4). A "hand cast" is a gate: `hand_cast` is an alias of `gate` that pins nothing, listed as a movement of its own so search can name it and a dialect's name for gate never renames it (the maintainer's decision, §9.4). |
 | `orbit` | `who`, `whom`, `direction`, `travel` | `{who} orbit {direction} {travel} [around {whom}]` | Evidence: 3 captions in *The Shrewsbury Lasses* ("orbit outside, same direction, ending improper"). "Ending improper" is `destination = allImproper` (§6.4). |
@@ -1168,8 +1234,8 @@ transcriptions (§3). Each count is of captions, not of performances.
 | `right_left_through` | `who`, `whom`, `where`, `withHands` | `[{who} dance a] right and left through [{where}], {with \| without} hands, {others} courtesy turning {whom}` | In a three-couple set, the choreography says which four dancers take part, usually as two couples, and `who` names them, such as `["ones","twos"]` (the maintainer's answer, §9.1). That `{others}` and `{whom}` come from those four dancers, never from the third couple, is this ADR's reading. |
 | `fall_back` | `who`, `whom`, `where`, `distance` | `[{who}] fall back [with {whom}] [{where}] [a {distance}]` | An unstated `where` is `unspecified`, and is read as across, which is not shown. That wording is this ADR's: it keeps the reading of across from storing a value the source didn't state (§5.3). An unstated `who` is `unspecified` (§5.2). `whom` and `distance` were added on acceptance (Q13d). Evidence: 4 captions in 4 dances, all "fall back with neighbor", one "a double". "Fall back setting" is a `modifier`: `fall_back` as the core, `set` as the modifier (§6.4). |
 | `forward_and_back` | `who`, `where`, `formation`, `distance`, `goBack` | `[{who}] [{formation}] {where} [a {distance}] [and back]` | Aliases: "up a double", "down a double" (`distance = double`), "forward and back", "lines forward and back". `where` is `up`, `down` or `forward`. `distance` is `double` or `single` (Q10a). When the source gives no distance, `double` is stored, and the editor suggests it when someone enters the line by hand. That is the maintainer's decision (§9.1), and the one exception to R2, so `distance` never stores `unspecified`. The stored distance is always shown, so "Lines of three forward and back" reads "Lines of three forward a double and back". That display rule is this ADR's. `goBack` records "and back": the return is the same movement reversed, with nothing of its own to state, so it is a flag rather than a second step (§5.4), and it replaces `destination = place` (§6.4). A bare "Forward" is `goBack = no`. `formation` names the grouping ("lines of three"). "Line" is not a movement: it is this `formation` (Q10c). A bend of the line is a `modifier` with `bend_line` (§7.5). Contra's nearest move, also `forward_and_back` since contra taxonomy v39, has `formation` and `goBack` (Appendix A). Evidence: 6 captions in 4 dances ("Up a double, and back", "Down a double, and back", "All up a double, and back", "Lines of three forward and back", "Line of four up a double and back, bending the line", "Forward"). |
-| `back_to_back` | `who`, `shoulder`, `travel`, `where` | `{who} {shoulder}-shoulder back-to-back [{where}] {travel}` | Like contra dosido, but always named by shoulder, plus `where` (across/along). Evidence: 3 captions, none stating a shoulder. |
-| `siding` | `who`, `shoulder`, `where`, `style` | `{who} {shoulder}-shoulder [{style}] siding [{where}]` | The parameters of `back_to_back` except `travel`, plus `style` (`straight` or `swirly`, Q13a). "Sharp siding" is an alias for `style = straight` and "Playford siding" for `style = swirly` (Q13a). That pairing was this ADR's understanding when it was put to the maintainer. An unstated style is `unspecified`. Captioned "Left Siding" (*Alexander's Birth Day*), and "Right/Left shoulder siding" in later passes of the *Double Jubilee* video. |
+| `back_to_back` | `who`, `shoulder`, `travel`, `where` | `{who} {shoulder}-shoulder back-to-back [{where}] {travel}` | Like contra dosido, but always named by shoulder, plus `where` (across/along). Evidence: 3 captions, none stating a shoulder. `shoulder` may also be `mirror` (ECD taxonomy v2, §9.7), shown "mirror back-to-back", as contra's do-si-do takes it. |
+| `siding` | `who`, `shoulder`, `where`, `style` | `{who} {shoulder}-shoulder [{style}] siding [{where}]` | The parameters of `back_to_back` except `travel`, plus `style` (`straight` or `swirly`, Q13a). "Sharp siding" is an alias for `style = straight` and "Playford siding" for `style = swirly` (Q13a). That pairing was this ADR's understanding when it was put to the maintainer. An unstated style is `unspecified`. Captioned "Left Siding" (*Alexander's Birth Day*), and "Right/Left shoulder siding" in later passes of the *Double Jubilee* video. `shoulder` may also be `mirror` (ECD taxonomy v2, §9.7), shown "mirror siding". |
 | `pass_through` | `who`, `where`, `shoulder` | `[{who}] pass through {shoulder} shoulders {where}` | |
 | `promenade` | `who`, `where`, `direction`, `fraction`, `places`, `singleFile` | `{who} [single file] promenade {fraction \| N places} {direction} {where}` | `fraction` when in couples, `places` when single file. Evidence: "promenade half round the minor set", "promenade across the set back to original places". The second is `destination = originalPlaces` (§6.4). |
 | `poussette` | `who`, `whom`, `fraction`, `direction`, `style`, `switchPush` | *as contra*, adding "first" after the pushers when `switchPush` is set | An unstated extent or rotation stays `unspecified`. Contra's half, clockwise is not assumed (§5.3, Q8). `who` names the dancers who push, or push first. `switchPush` is a yes/no flag: the pushers change partway through, as in a source's "... push first" (Q8). The flag's name is this ADR's. Storage is role-neutral, and gendered role terms are never offered (§4, §9.1). Evidence: 3 captions in 2 dances, all half, all naming who pushes, none stating a rotation. Heywood's *The Parson's Cap* is the one source we know that states both extent and rotation (half, counter-clockwise). `style` is `push` or `draw` ("[robins] draw partners halfway"), added from a caller's notes (§9.3). `who` names the dancers who push or draw, and an unstated style reads as push, which is what Q8 has `who` name. |
@@ -1259,7 +1325,8 @@ Points to notice:
   `["unspecified"]`, and the display shows no subject (§5.2).
 - **Set forward** is a `set` with `where = forward` (§7.1).
 - **Lead and cast.** B1 of this dance ("1s lead down, wheel around, cross up
-  and cast down, **as** 2s lead up") uses `lead` and `cast` (§7.5).
+  and cast down, **as** 2s lead up") uses `lead` and `cast` (§7.5), and,
+  since ECD taxonomy v2, `turn_as_couples` for its "wheel around" (§7.2).
   Its "as" makes it a `meanwhile`. One side is a run of four actions, so it
   would be a `sequence` inside the `meanwhile`.
 
@@ -1705,7 +1772,7 @@ maintainer's words where they say more than the option chosen:
    hole-in-the-wall are to be read as figures ECD already has ([#2967](https://github.com/ibanner56/CallersCompendium/issues/2967),
    not yet implemented; until then they stay source text), and
    "meet" is not a figure at all, only redundant wording (12 December 2026).
-   Wheel around is turn as a couple ([#2964](https://github.com/ibanner56/CallersCompendium/issues/2964), not yet implemented). Side
+   Wheel around is turn as a couple (§7.2, [#2964](https://github.com/ibanner56/CallersCompendium/issues/2964), implemented in v2). Side
    step and serpentine change still stay source text.
 
 ### 9.4 Cast, aligned with contra's
@@ -1887,12 +1954,10 @@ proposals; the rulings here are not.
 | **Mad Robin:** in ECD the standard figure has one couple moving while the other stands, so `mad_robin` needs a `double` flag like `figure_eight`'s (§7.2). **Implemented** in ECD taxonomy v2, with the issue's proposed shape, which the maintainer approved on 12 December (recorded in the description of the pull request that closes the issue). | The maintainer, 10 December | [#2862](https://github.com/ibanner56/CallersCompendium/issues/2862) |
 | **Double figure eight:** the couple that starts by crossing and the couple that starts by casting are named `crosses` and `casts` (§7.4). Turning `double` off sets them back to unstated; an unstated one is not stored; and the line keeps `who` as well as naming them. Implemented in ECD v2. | The maintainer, 10 December (the names; the author had proposed reusing `who` and `whom`) and 12 December (the rest). | [#2863](https://github.com/ibanner56/CallersCompendium/issues/2863) |
 | **Head couples** as a selector, beside `sideCouples`, and the head and side dancers by role (§6.2). `headCouples`, with the square's `headRole1s`, `headRole2s`, `sideRole1s` and `sideRole2s`. **Implemented** in ECD taxonomy v2. | The author's recommendation; the maintainer asked on 11 December for it to be tracked, and on 13 December chose the shape: `headCouples` and all four role tokens. Rejected: the square's `heads` and `sides`, because ECD already has `sideCouples` and would then mix two styles of name or need a migration; and `headCouples` alone, with the head dancers by role left to a later way of combining selectors, which would leave "head men cross" as text. | [#2864](https://github.com/ibanner56/CallersCompendium/issues/2864) |
-| **Mirror figures:** mirror directions in English dances are tracked with contra's. They include a mirror shoulder round, and turn single "away from" or "toward" partner, which is a mirror turn (§7.2). **Implemented** in ECD taxonomy v2: shoulder round takes contra's `mirror` shoulder, with no `center`, and turn single's `shoulder` takes `towardPartner` and `awayFromPartner`. "Partners shoulder round, men by the right, women by the left" is a mirror shoulder round whose note keeps which role takes which shoulder. Other moves with mirror or relative wording (cast, siding, back to back, arm turn, set, stars and rings) are not yet ruled on. | The maintainer, 10 and 11 December. The shapes, 12 December: the turn single's two values (a mirror flag with a stored side was rejected); the `mirror` shoulder on shoulder round; and keeping each role's side as the note (storing the mirror alone, or leaving the line `custom`, were rejected). | [#2829](https://github.com/ibanner56/CallersCompendium/issues/2829) |
+| **Mirror figures:** mirror directions in English dances are tracked with contra's. They include a mirror shoulder round, and turn single "away from" or "toward" partner, which is a mirror turn (§7.2). **Implemented** in ECD taxonomy v2: shoulder round takes contra's `mirror` shoulder, with no `center`, and turn single's `shoulder` takes `towardPartner` and `awayFromPartner`. "Partners shoulder round, men by the right, women by the left" is a mirror shoulder round whose note keeps which role takes which shoulder. Siding and back to back take the same `mirror` shoulder, and hand and arm turns a `mirror` hand, each with no `center`. A line naming each role's side after a siding or back to back is read as for shoulder round; after a hand or arm turn it is not, since there a mirror is two pairs by opposite hands, which one pair's hands do not say. A set takes no mirror, nor does a cast ("cast up", "cast down" already say it). Stars and rings turning opposite ways are not yet ruled on. | The maintainer, 10 and 11 December. The shapes, 12 December: the turn single's two values (a mirror flag with a stored side was rejected); the `mirror` shoulder on shoulder round; and keeping each role's side as the note (storing the mirror alone, or leaving the line `custom`, were rejected). On 13 December: siding, arming, hand turns and back to back carry a mirror; cast is skipped, since up and down cover it; and a mirror set is dropped, since no candidate turned up in the dances reviewed (ECDDB's dance tables have none). Giving the four the shoulder round's shape (the same token, no `center`, and for siding and back to back the per-role note) is the implementer's call. | [#2829](https://github.com/ibanner56/CallersCompendium/issues/2829) |
 | **A destination on the containers:** a `sequence`, `meanwhile` or `modifier` says where the whole group ends, with a movement's destination params, shown after the group's line and in canonical text; a child keeps its own (§5.6, §6.4). Only an English dance offers it. The line reader gives a `meanwhile` or `sequence` the group-wide destination its last step ends with. Implemented in ECD v2. | The maintainer: asked for on 11 December on the decision sheet; the shape on 13 December, approving the author's recommendation, and the line reader's rule for both containers. The issue's display ", ending {destination}" was rejected (it would read "ending ending improper"); offering it in every form was rejected for want of contra evidence. | [#2875](https://github.com/ibanner56/CallersCompendium/issues/2875) |
 | **Spiral:** a movement with parameters for direction, travel, and in or out (§7.5). Implemented in ECD taxonomy v2. | The maintainer, 11 December, on the decision sheet for this assessment. On 12 December the maintainer asked for it to be implemented and approved the proposed names and values. | [#2874](https://github.com/ibanner56/CallersCompendium/issues/2874) |
-| **Turn as a couple** ("wheel as a couple"): an ECD movement, twinned with contra's `turn_as_couples` so borrowed uses upgrade (ADR-010 §4.6). Not implemented yet. "Wheel around" (§9.3 point 8, §8.1's "lead down, wheel around") is this figure. | The maintainer, 13 December, including that "wheel around" is the same figure. Twinning and the params are proposed in the issue. | [#2964](https://github.com/ibanner56/CallersCompendium/issues/2964) |
-| **California twirl:** an ECD movement. Not implemented yet. | The maintainer, 13 December. Twinning it with contra's `california_twirl` is proposed in the issue. | [#2965](https://github.com/ibanner56/CallersCompendium/issues/2965) |
-| **Courtesy turn:** an ECD movement. Not implemented yet. (Today's `right_left_through` names a courtesy turn with its own `whom`, unchanged.) | The maintainer, 13 December. Twinning it with contra's `courtesy_turn` is proposed in the issue. | [#2966](https://github.com/ibanner56/CallersCompendium/issues/2966) |
+| **Turn as a couple, the California twirl and the courtesy turn:** each a movement of its own, twinned with contra's (§7.2, ADR-010 §4.6). "Wheel around" is a turn as a couple. Implemented in ECD taxonomy v2. | The maintainer, 13 December, asking for an issue for each, and ruling that "wheel around" is a turn as a couple (recorded in #2964). The shapes are the implementer's (see "What changed when three couple turns were added"). | [#2964](https://github.com/ibanner56/CallersCompendium/issues/2964), [#2965](https://github.com/ibanner56/CallersCompendium/issues/2965), [#2966](https://github.com/ibanner56/CallersCompendium/issues/2966) |
 | **Loop, draw and hole-in-the-wall** are to be read as figures ECD already has, as contra reads them. Not implemented yet; until then they stay source text. The issue proposes, for example, hole-in-the-wall as a titled modifier of a pass through and a turn alone, like contra's "Hole-in-the-wall trade". It expects no new movement and no version bump. | The maintainer, 13 December: "all of which can be expressed with figures in the ECD taxonomy in alignment with how the contra dance taxonomy handles them". The readings are the issue's proposals. | [#2967](https://github.com/ibanner56/CallersCompendium/issues/2967) |
 | **Forward and back on a diagonal:** `forward_and_back`'s `where` gains a right and a left diagonal (§7.5). Not implemented yet. | The maintainer, 13 December. Using the shared vocabulary's `rightDiagonal` and `leftDiagonal` (`dance_vocabulary.dart`; to be added to §6.1's `where` row) is proposed in the issue. | [#2968](https://github.com/ibanner56/CallersCompendium/issues/2968) |
 | **Antony's Database** (Antony Heywood's catalogue, §3): a dance's ID there is recorded as a source citation, not as the import provenance. How the ID is held in the citation is proposed in the issue. | The maintainer, 10 December, approving the author's recommendation. The author rejected `Provenance.externalId`, because a dance has one provenance, which records where it was imported from. | [#2865](https://github.com/ibanner56/CallersCompendium/issues/2865) |
@@ -1999,9 +2064,10 @@ not change: it is frozen
 - **Heywood's "Back to back for four".** Its meaning is unknown (§9.1,
   point 9), so a line that uses it stays source text.
 - **Side step and serpentine change**, for now (§9.3, point 8). Some may
-  gain definitions later. Wheel around, loop and hole-in-the-wall stay
-  source text only until [#2964](https://github.com/ibanner56/CallersCompendium/issues/2964) and [#2967](https://github.com/ibanner56/CallersCompendium/issues/2967) are implemented (ruled
-  13 December 2026), and "meet" is not a figure (§9.7).
+  gain definitions later. Loop and hole-in-the-wall stay source text only
+  until [#2967](https://github.com/ibanner56/CallersCompendium/issues/2967) is implemented (ruled 13 December 2026). Wheel
+  around, once on this list, is turn as a couple since ECD taxonomy v2
+  (§7.2), and "meet" is not a figure (§9.7).
 - **Mapping to positional calling** (Q2). `leftFile` and `rightFile` are
   stored, but how role terms map to positions waits for community input.
 

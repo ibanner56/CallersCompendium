@@ -455,6 +455,17 @@ class AppLocalizationsNl extends AppLocalizations {
       'Nieuwe functies kunnen hier verschijnen terwijl ze nog in ontwikkeling zijn.';
 
   @override
+  String get settingsSearchLabel => 'Instellingen zoeken';
+
+  @override
+  String get settingsSearchClear => 'Zoekopdracht wissen';
+
+  @override
+  String settingsSearchNoMatches(String query) {
+    return 'Geen instellingen komen overeen met ‘$query’.';
+  }
+
+  @override
   String get glossaryTitle => 'Woordenlijst';
 
   @override
@@ -2611,6 +2622,30 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get themeEditorPairOutline => 'Omlijning op oppervlak';
+
+  @override
+  String get settingsAppearanceNavigationHeader => 'Navigatie';
+
+  @override
+  String get settingsAppearanceHorizontalNavTitle =>
+      'Horizontale navigatiebalk';
+
+  @override
+  String get settingsAppearanceHorizontalNavSubtitle =>
+      'Plaats de hoofdsecties in een balk bovenaan het venster in plaats van aan de linkerkant. Alleen bureaubladvensters die breed genoeg zijn voor de zijbalk worden beïnvloed.';
+
+  @override
+  String get settingsAppearanceTopNavSizeTitle =>
+      'Grootte van de navigatiebalk';
+
+  @override
+  String get settingsAppearanceTopNavSizeCompact => 'Compact';
+
+  @override
+  String get settingsAppearanceTopNavSizeMedium => 'Middel';
+
+  @override
+  String get settingsAppearanceTopNavSizeFull => 'Volledige grootte';
 
   @override
   String get settingsAppearanceEasterEggsHeader => 'Verrassingen';

@@ -4443,14 +4443,28 @@ ECD dance.
   A hand or a `where` (`up the set`) has no place to be held, so such a
   line stays custom.
 - **Mirror figures** (#2829, ECD taxonomy v2). `mirror` right before a
-  shoulder round (`mirror gypsy`, `partners mirror shoulder round`) is its
-  `shoulder: mirror`; no other movement reads the word, and a `mirror hey`
-  stays `ecd_mirror_hey`. A shoulder round followed by two clauses giving
-  the two roles opposite shoulders (`partners shoulder round, men by the
+  shoulder round (`mirror gypsy`, `partners mirror shoulder round`), a
+  siding or a back to back is its `shoulder: mirror`; before an arm turn
+  (`mirror arm`) or a hand turn (`mirror hand turn`, `mirror handy hand
+  turn`, or a bare `mirror turn`) it is its `hand: mirror`. A bare `turn`
+  with no hand and no mirror is still not read, and a `mirror two hand
+  turn` stays custom: two hands have no side to mirror. No other movement
+  reads the word (`mirror set` stays custom), and a `mirror hey` stays
+  `ecd_mirror_hey`. A mirror beside a stated side (`mirror arm right`)
+  stays custom. A shoulder round, siding or back to back followed by two
+  clauses giving the two roles opposite shoulders (`partners shoulder round, men by the
   right, women by the left`; `M1 by the right, W1 by the left`) is a mirror
   too, with the clauses' own words, after the scrub, as its note (`role1s by
   the right, role2s by the left`), so the import keeps which role took which
-  shoulder (the maintainer, 12 December 2026). A clause naming anything but
+  shoulder (the maintainer, 12 December 2026, for shoulder round; siding and
+  back to back follow it, the implementer's call). Not after a hand or arm
+  turn (`partners turn, men by the right, women by the left` stays custom):
+  their mirror is two pairs by opposite hands, which one pair's hands do
+  not say. A siding's style may stand between (`mirror swirly siding`), and
+  a turn's end facing after it (`neighbors mirror turn and face up`). A
+  lead-in after the movement
+  (`neighbors mirror turn, 1s in and down to begin`) keeps the line custom,
+  as it does without the mirror. A clause naming anything but
   one role (`partners by the right, neighbors by the left`), the same role
   twice, or the same shoulder twice is not read. A turn single `toward` or
   `towards` partner (`your` or `their` partner), or `away from` one, is its
@@ -4459,6 +4473,39 @@ ECD dance.
   one couple, or unstated (`neighbors turn single toward each other` stays
   custom). With a side or `cloverleaf` as well, or toward anyone but a
   partner, the line stays custom.
+- **Couple turns** (#2964, #2965, #2966, ECD taxonomy v2). `turn as a
+  couple`, `turn as couples`, `wheel as a couple`, `wheel as couples`,
+  `couples wheel`, and `wheel around` or `wheel round` (the maintainer, 13
+  December 2026, recorded in #2964) are `ecd_turn_as_couples`; in `couples wheel`, `couples` is
+  the movement's name, not its subject, and the `as` inside these names
+  never starts the other side of a `meanwhile`. `California twirl`, `Cal
+  twirl` and `California turn` are `ecd_california_twirl`. `courtesy turn`
+  is `ecd_courtesy_turn`, with its dancers before or after it (`partners
+  courtesy turn`, `courtesy turn with partner`), a rotation (`clockwise`,
+  `cw`), and an end facing (`, face next neighbors`). Dancers named on both
+  sides in one step (`1s courtesy turn 2s`) are its `who` and `whom`, as
+  the display words them; after a subject an earlier step names (`1s lead
+  down, courtesy turn 2s`), the dancers after it are the pair. A turn as a
+  couple takes no dancers after its name (`wheel around the 2s` stays
+  custom: the 2s are gone round, not turning). A courtesy turn straight after a chain or a right and left
+  through (`right and left through, courtesy turn`, `ladies chain.
+  Courtesy turn.`, or typed as `right and left through; courtesy turn`,
+  whose `;` clauses would otherwise be two rows) stays custom: it is that
+  movement's own turn, and two steps would dance it twice. The sides of a
+  `meanwhile` are danced at once, so `1s right and left through as 2s
+  courtesy turn` reads.
+  - **Lines no longer borrowed (implementer's note).** In an English dance,
+    contra's three figures are shadowed from v2 on (ADR-010 §4.4), so a line
+    the ECD grammar does not read in full is no longer taken from contra's
+    grammar and stays custom. Lines that read through contra's grammar
+    before and are custom now include The Caller's Box's numbered dancers
+    (`N2 neighbor courtesy turn`, `P2 partner courtesy turn`, `partners
+    courtesy turn, face N2`, `N2 neighbor California twirl`), which are not
+    ECD selectors after any ECD movement; `arky` (`Partner arky courtesy
+    turn`); and a `;` clause contra's reader keeps as a note (`Partner
+    courtesy turn (in center); form ring`). Typed with `;`, `ones courtesy
+    turn; face down` is two rows, a courtesy turn and a `face` step, where
+    contra's reading kept one courtesy turn.
 - **Rings.** A circle's or star's fraction ("half way") is a number of places
   from the size of the ring (§7.3): a size the line states (`circle six left
   half way`), the couples the subject names, or the dance's formation

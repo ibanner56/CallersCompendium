@@ -450,6 +450,17 @@ class AppLocalizationsEn extends AppLocalizations {
       'New features may appear here while they are still in development.';
 
   @override
+  String get settingsSearchLabel => 'Search settings';
+
+  @override
+  String get settingsSearchClear => 'Clear search';
+
+  @override
+  String settingsSearchNoMatches(String query) {
+    return 'No settings match \"$query\".';
+  }
+
+  @override
   String get glossaryTitle => 'Glossary';
 
   @override
@@ -2577,6 +2588,29 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get themeEditorPairOutline => 'Outline on surface';
+
+  @override
+  String get settingsAppearanceNavigationHeader => 'Navigation';
+
+  @override
+  String get settingsAppearanceHorizontalNavTitle =>
+      'Horizontal navigation bar';
+
+  @override
+  String get settingsAppearanceHorizontalNavSubtitle =>
+      'Place the main sections in a bar across the top of the window instead of down the left. Only desktop windows wide enough for the side rail are affected.';
+
+  @override
+  String get settingsAppearanceTopNavSizeTitle => 'Navigation bar size';
+
+  @override
+  String get settingsAppearanceTopNavSizeCompact => 'Compact';
+
+  @override
+  String get settingsAppearanceTopNavSizeMedium => 'Medium';
+
+  @override
+  String get settingsAppearanceTopNavSizeFull => 'Full size';
 
   @override
   String get settingsAppearanceEasterEggsHeader => 'Easter eggs';
