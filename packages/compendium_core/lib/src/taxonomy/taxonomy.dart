@@ -278,9 +278,10 @@ class Taxonomy {
 
   /// Removes the params a figure keeps only while they are stated, from
   /// [params] in place: a fraction's `amount` (#2120) unless an `other`
-  /// fraction states it, a figure 8's `double` unless it is true, a Rory
-  /// O'More's `twoPlaces` (v40) unless it names dancers, a star promenade's
-  /// `center` and `centerHand` (v41) unless they are stated, a roll away's
+  /// fraction states it, a figure 8's or an ECD Mad Robin's `double` unless
+  /// it is true, a Rory O'More's `twoPlaces` (v40) unless it names dancers,
+  /// a star promenade's `center` and `centerHand` (v41) unless they are
+  /// stated, a roll away's
   /// `where` (v41) unless it is stated (the figure codec writes it back on a
   /// roll away whose guiding dancer stays put, #2736), an ECD figure
   /// eight's `crosses` and `casts` (ECD v2) unless they name dancers on a
@@ -289,8 +290,10 @@ class Taxonomy {
   /// destination states it, a forward and back's `formationText` (v41)
   /// unless a `custom` formation states words, a balance's unstated shape
   /// (v41, [_dropUnstatedBalanceParams]), a mirror figure's `center`
-  /// (v41, #2829) unless it names a pair and the figure is mirrored, and a
-  /// contra corners' `fraction` (v41) unless it is half. None is an entry
+  /// (v41, #2829) unless it names a pair and the figure is mirrored, a
+  /// contra corners' `fraction` (v41) unless it is half, and a petronella's
+  /// `twoPerson`, `who`, `places` and `direction` (v41) at a plain
+  /// petronella's values. None is an entry
   /// default, so a figure that states none stores no such key, and a peer on
   /// an older taxonomy (whose `validateFigure` rejects a param it does not
   /// know) only ever meets one on a figure that states it. Every path that fills a figure's params from
@@ -359,13 +362,15 @@ class Taxonomy {
 
   /// Whether a figure of [moveId] never stores [param] as [value], whatever
   /// else it states: the rules of [dropUnstatedParams] that read only the
-  /// param's own value. A figure 8's `double` is stored only while true, a
-  /// Rory O'More's `twoPlaces`, a star promenade's `center` and `centerHand`
-  /// and a roll away's `where` only while stated,
-  /// and a contra corners' `fraction` (v41) only while half. Search judges a
-  /// value by this (the Advanced panel offers none it is true of, and the
-  /// saved-search resolver reports one), because a leaf for such a value
-  /// could match no stored figure.
+  /// param's own value. A figure 8's or an ECD Mad Robin's `double` is 
+  /// stored only while true, a Rory O'More's `twoPlaces`, a star promenade's
+  /// `center` and `centerHand` and a roll away's `where` only while stated, 
+  /// a contra corners' `fraction` (v41) only while half, and a petronella's 
+  /// `twoPerson`, `who`, `places` and `direction` (v41) only while they are 
+  /// not true, everyone, 1 and right. Search judges a value by this (the 
+  /// Advanced panel offers none it is true of, and the saved-search 
+  /// resolver reports one), because a leaf for such a value could match no 
+  /// stored figure.
   ///
   /// The rules that read a sibling are left out on purpose: an amount kept
   /// only beside an `other` fraction, an ECD destination's `destinationOf` or
@@ -377,12 +382,19 @@ class Taxonomy {
   /// it alone would hide a filter that matches.
   bool neverStoresParamValue(String moveId, String param, Object? value) =>
       switch ((moveId, param)) {
-        ('figure_8', figure8DoubleParam) => value != true,
+        ('figure_8', figure8DoubleParam) ||
+        ('ecd_mad_robin', ecdMadRobinDoubleParam) => value != true,
         ('rory_o_more', roryTwoPlacesParam) ||
         ('roll_away', 'where') ||
         ('star_promenade', 'center') ||
         ('star_promenade', 'centerHand') => value == ParamVocab.unspecified,
         ('contra_corners', contraCornersFractionParam) => value != 'half',
+        // Contra v41: a petronella states each of these only while it is not
+        // what a plain petronella is.
+        ('petronella', petronellaTwoPersonParam) => value != true,
+        ('petronella', 'who') => value == 'everyone',
+        ('petronella', 'places') => value == 1,
+        ('petronella', 'direction') => value == 'right',
         _ => false,
       };
 

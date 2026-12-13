@@ -581,6 +581,102 @@ void main() {
     });
   });
 
+  group('mad robin\'s double (§7.2, #2862)', () {
+    final ecd = shippedTaxonomies.forForm(DanceForm.ecd);
+    final canonical = FigureRenderer(ecd);
+    Figure madRobin({bool? doubled}) => testFigure(
+      move: 'ecd_mad_robin',
+      params: {
+        'who': ['ones'],
+        'whom': 'twos',
+        'direction': 'clockwise',
+        'double': ?doubled,
+      },
+    );
+
+    test('is a flag whose default, one couple moving, is the standard', () {
+      final spec = ecdTaxonomy.resolve('ecd_mad_robin')!.params['double'];
+      expect(spec?.kind, ParamKind.flag);
+      expect(spec?.defaultValue, isFalse);
+      // A Mad Robin stored before the flag existed reads as not double.
+      expect(ecd.effectiveParams(madRobin())['double'], isFalse);
+    });
+
+    test('shows and indexes "double mad robin" only when set', () {
+      expect(
+        _show(madRobin(doubled: true)),
+        'ones double mad robin around twos '
+        'clockwise',
+      );
+      expect(
+        canonical.renderCanonical(madRobin(doubled: true)),
+        'ones double mad robin around twos clockwise',
+      );
+      // Canonical text is the search index and dedupe key: a figure that
+      // states no double keeps the text it had before the flag existed.
+      for (final f in [madRobin(), madRobin(doubled: false)]) {
+        expect(_show(f), 'ones mad robin around twos clockwise');
+        expect(
+          canonical.renderCanonical(f),
+          'ones mad robin around twos clockwise',
+        );
+      }
+    });
+
+    test('is stored only while true', () {
+      expect(ecd.entryParams('ecd_mad_robin').containsKey('double'), isFalse);
+      final params = ecd.entryParams('ecd_mad_robin');
+      applyParamChange(
+        ecd,
+        move: 'ecd_mad_robin',
+        params: params,
+        key: 'double',
+        value: true,
+        beatsTouched: false,
+        aggressiveBeats: false,
+      );
+      expect(params['double'], isTrue);
+      applyParamChange(
+        ecd,
+        move: 'ecd_mad_robin',
+        params: params,
+        key: 'double',
+        value: false,
+        beatsTouched: false,
+        aggressiveBeats: false,
+      );
+      expect(params.containsKey('double'), isFalse);
+    });
+
+    test('keys a walkthrough snippet apart only when set', () {
+      // The keys a Mad Robin had before the flag existed, so every snippet
+      // stored against one still applies and no signature migration is owed.
+      const before =
+          'ecd_mad_robin(destination=unspecified,direction=clockwise,'
+          'travel=unspecified,who=ones,whom=twos)';
+      expect(figureSnippetSignature(madRobin(), ecd), before);
+      expect(figureSnippetSignature(madRobin(doubled: false), ecd), before);
+      expect(
+        figureSnippetSignature(testFigure(move: 'ecd_mad_robin'), ecd),
+        'ecd_mad_robin(destination=unspecified,direction=unspecified,'
+        'travel=unspecified,who=unspecified,whom=unspecified)',
+      );
+      final doubled = figureSnippetSignature(madRobin(doubled: true), ecd)!;
+      expect(doubled, isNot(before));
+      expect(
+        describeFigureSignature(doubled, ecd, canonical, Dialect.canonical),
+        'ones double mad robin around twos clockwise',
+      );
+    });
+
+    test('contra\'s mad robin is unchanged', () {
+      expect(
+        contraTaxonomy.resolve('mad_robin')!.params,
+        isNot(contains('double')),
+      );
+    });
+  });
+
   group('cast (§7.5, §9.4)', () {
     String cast(Map<String, Object?> params) =>
         _show(testFigure(move: 'ecd_cast', params: params));

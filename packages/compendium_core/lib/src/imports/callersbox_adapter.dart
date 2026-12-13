@@ -25,6 +25,7 @@ import '../taxonomy/param_types.dart'
     show
         ParamVocab,
         balanceFormationParam,
+        petronellaTwoPersonParam,
         roryTwoPlacesParam,
         statedFormationText;
 
@@ -378,40 +379,46 @@ class CallersBoxAdapter implements SourceAdapter {
       final roryBalances = Map<Figure, Figure>.identity();
       final passListLines = Map<Figure, Figure>.identity();
       final qualifiedFigures = Set<Figure>.identity();
+      final plainPetronellas = Set<Figure>.identity();
       // Where this phrase's figures start: the beats of every figure before
       // them, as `deriveSections` will count the dance.
       final phraseStart = figures.fold(0, (sum, f) => sum + f.beats);
-      final merged = _fitPassListSequences(
-        _groupNamedCompounds(
-          _mergeCrossLineFigures(
-            _parsePhraseFigures(
-              rawLines,
-              standaloneSquareThroughs,
-              namedCompounds,
-              waveLines,
-              passListLines,
-              batchDCentreWaveLines,
-              eitherOrFigures,
-              qualifiedFigures,
+      final merged = _unbalancePetronellasAfterShapes(
+        _fitPassListSequences(
+          _groupNamedCompounds(
+            _mergeCrossLineFigures(
+              _parsePhraseFigures(
+                rawLines,
+                standaloneSquareThroughs,
+                namedCompounds,
+                waveLines,
+                passListLines,
+                batchDCentreWaveLines,
+                eitherOrFigures,
+                qualifiedFigures,
+                plainPetronellas,
+              ),
+              promotedFrom: promotedFrom,
+              waveLines: waveLines,
+              roryBalances: roryBalances,
+              eitherOrFigures: eitherOrFigures,
+              qualifiedFigures: qualifiedFigures,
+              tracked: (f) =>
+                  waveLines.containsKey(f) ||
+                  passListLines.containsKey(f) ||
+                  standaloneSquareThroughs.containsKey(f) ||
+                  batchDCentreWaveLines.containsKey(f),
             ),
-            promotedFrom: promotedFrom,
-            waveLines: waveLines,
-            roryBalances: roryBalances,
-            eitherOrFigures: eitherOrFigures,
-            qualifiedFigures: qualifiedFigures,
-            tracked: (f) =>
-                waveLines.containsKey(f) ||
-                passListLines.containsKey(f) ||
-                standaloneSquareThroughs.containsKey(f) ||
-                batchDCentreWaveLines.containsKey(f),
+            namedCompounds,
+            structure: structure,
+            startBeat: phraseStart,
           ),
-          namedCompounds,
+          passListLines,
           structure: structure,
           startBeat: phraseStart,
         ),
-        passListLines,
-        structure: structure,
-        startBeat: phraseStart,
+        plainPetronellas,
+        eitherOrFigures,
       );
       final phraseFigures = [
         for (final f in merged)
@@ -629,6 +636,7 @@ class CallersBoxAdapter implements SourceAdapter {
     Map<Figure, _WaveLine> batchDCentreWaveLines,
     Set<Figure> eitherOrFigures,
     Set<Figure> qualifiedFigures,
+    Set<Figure> plainPetronellas,
   ) {
     final out = <Figure>[];
     var i = 0;
@@ -649,6 +657,7 @@ class CallersBoxAdapter implements SourceAdapter {
           batchDCentreWaveLines,
           eitherOrFigures,
           qualifiedFigures,
+          plainPetronellas,
         ),
       );
       i += 1;
@@ -1156,6 +1165,7 @@ class CallersBoxAdapter implements SourceAdapter {
     Map<Figure, _WaveLine>? batchDCentreWaveLines,
     Set<Figure>? eitherOrFigures,
     Set<Figure>? qualifiedFigures,
+    Set<Figure>? plainPetronellas,
   ]) {
     final match = _beatsPrefix.firstMatch(line);
     int beats = 0;
@@ -1201,6 +1211,17 @@ class CallersBoxAdapter implements SourceAdapter {
       );
     }
     final out = withBeatImpliedBalance(text, figures);
+    // A 4-beat petronella line that never says `balance`, for
+    // [_unbalancePetronellasAfterShapes]. One that does (`Balance and
+    // petronella`, `Petronella (no balance)`) is left as the grammar read it.
+    if (plainPetronellas != null &&
+        out.length == 1 &&
+        out.single.move == 'petronella' &&
+        out.single.beats == 4 &&
+        !out.single.params.containsKey('balance') &&
+        !_balanceWord.hasMatch(text)) {
+      plainPetronellas.add(out.single);
+    }
     if (eitherOrFigures != null && hasTopLevelSeparator(text, '//')) {
       eitherOrFigures.addAll(out);
     }
@@ -1462,6 +1483,46 @@ class CallersBoxAdapter implements SourceAdapter {
 
   static bool _untracked(Figure _) => false;
 
+  /// [figures] with each petronella in [plainPetronellas] that comes straight
+  /// after a whole-set balance in a shape given `balance: false`: that
+  /// balance is the petronella's, written on its own line, so the
+  /// petronella's MoveDef default would give it a second. The maintainer
+  /// ruled so for `Balance ring of three` (#2809's follow-ups, 2026-12-12);
+  /// every other whole-set shape is the agent's call (rejected: the ring of
+  /// three alone). A subset's balance (`Partner balance diamond`) is not the
+  /// whole ring's, so it leaves the petronella's balance alone, as a plain
+  /// `Partner balance` does. Run after every fold and grouping, on the
+  /// phrase's top-level figures only, and only on a petronella that is still
+  /// the figure its line was read as (the set is by identity): one a fold or
+  /// a compound took in is left as it was. Neither line may be an either-or
+  /// line ([eitherOrFigures]), which no fold joins either.
+  static List<Figure> _unbalancePetronellasAfterShapes(
+    List<Figure> figures,
+    Set<Figure> plainPetronellas,
+    Set<Figure> eitherOrFigures,
+  ) {
+    if (plainPetronellas.isEmpty) return figures;
+    return [
+      for (final (i, f) in figures.indexed)
+        if (i > 0 &&
+            plainPetronellas.contains(f) &&
+            !eitherOrFigures.contains(f) &&
+            !eitherOrFigures.contains(figures[i - 1]) &&
+            _wholeSetShape(figures[i - 1]))
+          f.copyWith(params: {...f.params, 'balance': false})
+        else
+          f,
+    ];
+  }
+
+  /// Whether [f] is a balance by everyone whose `formation` names their
+  /// shape.
+  static bool _wholeSetShape(Figure f) {
+    if (f.move != 'balance' || f.params['who'] != 'everyone') return false;
+    final formation = f.params[balanceFormationParam];
+    return formation != null && formation != ParamVocab.unspecified;
+  }
+
   /// Folds figures that The Caller's Box writes as separate lines into a single
   /// structured move, flipping PR3a's neutral cross-line values to real ones:
   ///  - a balance LINE immediately preceding a swing / petronella /
@@ -1471,7 +1532,9 @@ class CallersBoxAdapter implements SourceAdapter {
   ///    but only when the merged figure balances the same dancers in the same
   ///    formation the balance line did ([_balanceMatchesMove]): a stated
   ///    subject must equal the move's, a ring balance folds only into
-  ///    petronella, and a balance-WAVE line only into a wave move;
+  ///    petronella, and a balance-WAVE line only into a wave move; a balance
+  ///    in a shape folds into nothing ([_unbalancePetronellasAfterShapes]
+  ///    runs after this merge);
   ///  - a bend-the-line LINE immediately following a structured down/up the hall
   ///    folds in as `ender: 'bendTheLine'` (upgrading the neutral `'none'`).
   ///  - a `Form cozy line`, `Form cloverleaf`, or right-hand-high-and-turn-
@@ -1945,14 +2008,18 @@ class CallersBoxAdapter implements SourceAdapter {
   ///    `Neighbor balance (RH)`, `Ones balance`) folds only into a move whose
   ///    effective `who` (explicit, else the taxonomy default) is the SAME set.
   ///    `Neighbor balance` / `Partner swing` stay two figures, and so does
-  ///    `Partner balance` / `Petronella` — petronella has no subject; its
-  ///    balance is the whole ring's.
+  ///    `Partner balance` / `Petronella` — a petronella's `who` (contra v41)
+  ///    defaults to everyone, whose balance is the whole ring's. `Partner
+  ///    balance` / `Partner two-person petronella turn` folds: the pair that
+  ///    turns is the pair that balanced.
   ///  * A bare `Balance` (the recognizer ASSUMED its subject —
   ///    [Figure.assumedSubject]) folds only into a ring or wave move, whose
   ///    render names no balancing subject. Folded into a swing it would render
   ///    `partners balance & swing`: a partner balance the source never stated.
   ///  * `Balance ring` / `Balance the ring` folds only into petronella, whose
-  ///    balance IS the ring's. Folded into a swing it would turn the whole
+  ///    balance IS the ring's, and only one the whole ring dances: a bare
+  ///    `Balance` and a ring balance stay their own figures before `Partner
+  ///    two-person petronella turn` or `Ones petronella turn` (contra v41). Folded into a swing it would turn the whole
   ///    ring's balance into the swing pair's.
   ///  * A custom balance line naming a WAVE (`Balance wave of four (NR,WL)`,
   ///    `Balance long wave (NR, women face in)`) folds only into a wave move.
@@ -1968,9 +2035,10 @@ class CallersBoxAdapter implements SourceAdapter {
   ///    shape (`Balance diamond`, taxonomy v41).
   static bool _balanceMatchesMove(Figure balance, Figure move) {
     final target = move.move;
-    final ringOrWave =
-        _ringBalanceMoves.contains(target) ||
-        _waveBalanceMoves.contains(target);
+    // A petronella is a ring move only while the whole ring turns (contra
+    // v41): one by a pair, or by some of the dancers, names its subject.
+    final ring = _ringBalanceMoves.contains(target) && _isRingPetronella(move);
+    final ringOrWave = ring || _waveBalanceMoves.contains(target);
     if (balance.move == 'balance') {
       // A balance in a shape (taxonomy v41, #2809) names a formation no
       // merged figure keeps, so it never folds.
@@ -1980,9 +2048,7 @@ class CallersBoxAdapter implements SourceAdapter {
       final moveWho = _effectiveWho(move);
       return balanceWho != null && moveWho != null && balanceWho == moveWho;
     }
-    if (balance.move == 'balance_the_ring') {
-      return _ringBalanceMoves.contains(target);
-    }
+    if (balance.move == 'balance_the_ring') return ring;
     if (!balance.isCustom) return false;
     final words = _figureWords(balance).map(_stripEdgePunctuation).toSet();
     if (words.contains('wave') || words.contains('waves')) {
@@ -1990,9 +2056,15 @@ class CallersBoxAdapter implements SourceAdapter {
     }
     // Fold only a formation we positively identify; an unknown one
     // (`Balance diamond`) stays its own figure.
-    if (words.contains('ring')) return _ringBalanceMoves.contains(target);
+    if (words.contains('ring')) return ring;
     return false;
   }
+
+  /// Whether [move] is a petronella the whole ring dances: no `who` but
+  /// everyone, and not two-person (contra v41).
+  static bool _isRingPetronella(Figure move) =>
+      _effectiveWho(move) == 'everyone' &&
+      move.params[petronellaTwoPersonParam] != true;
 
   /// Returns [move] with the preceding [balance] folded in, or `null` when
   /// [move] is not a mergeable target (leaving both as separate figures) or
@@ -4350,11 +4422,17 @@ class _WaveLine {
   final Figure asText;
 }
 
+/// The word `balance` on a line.
+final RegExp _balanceWord = RegExp(r'\bbalance\b', caseSensitive: false);
+
 /// Whether [balance] is a `balance` that states the shape it is danced in
 /// (taxonomy v41, #2809): a balance in a diamond or a star is not the
-/// balance of whatever figure follows it, so no fold may claim it.
+/// balance of whatever figure follows it, so no fold may claim it. Nor may
+/// one whose subset's shape is its note (`Partner balance diamond`, #2809's
+/// follow-ups), which a fold would move onto another figure.
 bool balanceStatesShape(Figure balance) {
   if (balance.move != 'balance') return false;
   final formation = balance.params[balanceFormationParam];
-  return formation != null && formation != ParamVocab.unspecified;
+  return (formation != null && formation != ParamVocab.unspecified) ||
+      isSubsetShapeBalance(balance);
 }

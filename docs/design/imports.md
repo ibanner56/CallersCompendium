@@ -3254,7 +3254,28 @@ has to be judged in its own context.
   come in that order and the spin must be to the right. The stated balance is
   kept even in a 4-beat line (only an unstated one is withheld, #1969). A note
   that only names the figure's own move (`(petronella)`) is not a leftover for
-  free-text entry's note-tail demotion. **Enriched for CallersBox
+  free-text entry's note-tail demotion. **Petronella, contra v41:** a
+  leading dancer set is its `who` (`Ones petronella turn`, `Women petronella
+  turn`), `two-person` its `twoPerson` (`Partner two-person petronella
+  turn`), `reverse` or `to the left` its `direction` (`Reverse petronella
+  turn`), and a whole `N places` (with an optional `around (the) ring`) its
+  `places`, so the app's own line (`ones two-person petronella 2 places to
+  the left`) reads back too. The balance is written both ways: `balance and
+  petronella` is `balance: true` and a line that states none `balance: false`,
+  as the flag's default is true and an import must not show a balance its
+  source did not give. `balance and` counts only opening the line: in
+  `Neighbor balance & petronella` the dancers are the balance's, and the line
+  stays text, as before v41. The ContraDB dialect reads `N places` (2 to 10, optionally
+  `around the ring`) and then `to the left` or `to the right` after its
+  `[balance] petronella`; a single place, `reverse` and the gloss are left to
+  the note. The Caller's Box's gloss after a colon, `move CW
+  one place around ring while spinning CCW`, is dropped when it says what the
+  line does (counterclockwise, spinning clockwise, for a petronella to the
+  right; the reverse for one to the left; its count matching `places`). A
+  gloss that disagrees, or names another shape (`around square`, `around
+  star`, `around partner`), a fractional count (`1 & 1/2 places`, `1/2
+  places`), `reverse` with `to the right`, and `around entire set` leave the
+  line custom, as before. **Enriched for CallersBox
   (#553):** roll away, cross trails, figure eight, form (a) long wave(s), trade
   (→ pass by), pass/cross-by left/right (→ pass by), `[who] pass by [[the] left/right
   [shoulders]] [direction]` (→ pass by, the direction as the display words it:
@@ -3737,9 +3758,12 @@ has to be judged in its own context.
     same dancers: here the move takes the pair the balance names when it names
     none itself, a balance that names no pair (a bare `Balance` reads as
     everyone) leaves the move's own, and a move that names other dancers, or
-    cannot hold the pair (a petronella has no `who`; a Rory O'More's takes no
-    relationship), keeps the balance as its own figure. A ring balance folds
-    into a petronella, as Fold 1 does. A hand the move has no slot for (a
+    cannot hold the pair (a Rory O'More's `who` takes no relationship), keeps
+    the balance as its own figure. A petronella never takes the balance's
+    pair, since its balance is the ring's: a pair's balance folds only into a
+    petronella that already names that pair (its `who`, contra v41), and a
+    bare balance or a ring balance only into one the whole ring dances (not
+    two-person, `who` everyone), as Fold 1 has it. A hand the move has no slot for (a
     swing) is dropped, as Fold 1 drops it.
   - A figure's default is its taxonomy beats for the params it has, so a
     balanced swing counts 16; a folded balance counts at least the balance's
@@ -4436,9 +4460,13 @@ role stepping in.
    out of a swing (it folds only into petronella), keeps a bare `Balance` —
    whose subject the recognizer assumed — out of every subject move, and folds
    a stated subject (`Partner balance`) only into a move with the SAME
-   effective `who`, and keeps a balance in a stated shape (`Balance diamond`,
+   effective `who` (a petronella's is `everyone` unless the line names its
+   dancers, contra v41, so `Partner balance` / `Partner two-person petronella
+   turn` folds and `Partner balance` / `Petronella turn` does not), and keeps a balance in a stated shape (`Balance diamond`,
    taxonomy v41, #2809) out of every move: no move it could fold into holds
-   that shape. The Caller's Companion comma split (`_foldBalance`) applies the
+   that shape, nor one whose subject's shape is its note (`Partner balance
+   diamond`); `Balance ring of three` is such a shape, so it no longer folds
+   into a petronella (#2809's follow-ups). The Caller's Companion comma split (`_foldBalance`) applies the
    same rule (`balanceStatesShape`). Measured over the 11,499 full-permission dances: of the
    3,773 balance-wave lines that reach the merge, Fold 1 claims **211** (all
    before a box circulate); it claimed 353 before this rule, the other 142
@@ -4533,17 +4561,74 @@ Roles reach the decoder already canonicalized ("women face in" is stored as
 
 **A balance in a shape no wave models** (taxonomy v41, #2809): `Balance wave
 of three/five/six/eight`, `Balance circular wave`, `Balance magic wave`,
-`Balance two-faced line`, `Balance line(s) of three/four` and `Balance alone`
+`Balance two-faced line`, `Balance line(s) of three/four`, `Balance ring of
+three` (#2809's follow-ups, below) and `Balance alone`
 read as a `balance` of everyone with `formation: custom` and the shape's words
 as `formationText`; a `(…)` annotation, whose pair codes the balance has no
 slot for, is kept whole as the note (`_balanceCustomShapeAnnotation`). The
 named shapes read as their tokens: `Balance ring` is still `balance_the_ring`,
 and `Balance star`, `facing star`, `diamond`, `cloverleaf` and `long lines` set
 `formation`, with a star's stated hand (`Balance star (RH)`) kept as `hand`.
-A subject with a bare shape word (`Partner balance diamond`) stays custom: a
-bare shape is the whole set's, and the taxonomy cannot say a subset's. The
-shared grammar reads the app's own wording (`in a diamond`) after any
+The shared grammar reads the app's own wording (`in a diamond`) after any
 subject, so its display text reads back.
+
+**Follow-ups to #2809 (the maintainer's rulings, 2026-12-12).**
+
+- A subject with a bare shape (`Partner balance diamond`, `Neighbor balance
+  star (RH)`) is the subject's balance with the shape as its note: a bare
+  shape is the whole set's and the taxonomy cannot say a subset's, so the
+  shape moves to the note when the line would read without it. A stated hand
+  is kept as `hand`, and other `(…)` words join the note (`diamond; facing
+  in`), but not beside a stated hand, where they are dropped as on a
+  whole-set balance. Such a balance never folds into the next figure, which
+  would carry its note onto another move (`balanceStatesShape` through
+  `isSubsetShapeBalance`). That test reads the figure, not the line, so it
+  also holds a stated subject's bracketed shape (`Partner balance (ring)`
+  before `Partner swing`, which folded before); a bare `Balance (ring)`,
+  whose subject is assumed, still folds as it did *(agent's call)*. Typed
+  entry and Re-check read it too, though `star` and `long lines` name moves:
+  a subset's shape is not a word left unread (`_withoutSubsetShape`). A
+  subject's `balance wave of two` is not this: it is left to what read it
+  before, the row 56 reader (`Men balance wave of two (L;R)`) or custom.
+- `Balance ring of three` (`[Ones+W2] balance ring of three`, 14 clauses in
+  5 dances by #2809's count) is a balance in the custom shape `ring of
+  three`, the bracketed group its note, and no longer folds into the
+  petronella after it: the maintainer asked for the balance, then the
+  petronella without one, so that petronella states `balance: false` (the
+  move's default is a balance), within the limits below. A petronella in a
+  `;` clause, or on a line of its own counted other than 4, keeps the
+  default. *(Agent's call: a custom shape, not a ring
+  with the size as a note, which would say a ring of the whole set.)* The
+  same goes for a petronella after any other balance by everyone in a
+  shape, but only a 4-beat one whose line never says `balance`, only within
+  a phrase, neither line an either-or line, and only one no fold or compound
+  took in: the rule runs after the cross-line merge, on the phrase's
+  top-level figures (`_unbalancePetronellasAfterShapes`) *(agent's call;
+  rejected: the ring of three alone)*. A petronella that took a `(0) Form
+  facing star` note is one a fold took in, so it keeps its default balance. A subset's balance (`Partner balance diamond`) is not the
+  ring's, so the petronella after it keeps its balance, as after a plain
+  `Partner balance`. Re-check, which reads one figure at a time, leaves
+  a petronella imported before this as it was. The balance's `who` stays
+  `everyone`, as `[Groups of four] balance ring` reads as the whole set's
+  ring balance, though the bracketed group names a subset *(agent's call,
+  not yet put to the maintainer)*.
+- `Balance the star` reads as `Balance star`, and `Balance the star while
+  neighbors swing` is the `balance while` meanwhile, its balance `who:
+  everyone` as on a line of its own (`Balance star while …` already read so).
+  The other half must still read on its own, so `Balance the star while men
+  cross` stays custom.
+- A bracketed group before a balance in a shape whose `(…)` codes are kept
+  as its note (`[Ones+W2] balance ring of three (PR)`, `[Groups of four]
+  balance wave of six (PR,NL)`) now joins that note ahead of the codes
+  (`Ones+W2; PR`; after the shape on a subset's balance), where the codes
+  had replaced it (`_balanceCustomShapeAnnotation`). Only a group before the
+  word `balance` is taken, and a role-set descriptor (`[Heads (ones+fours)]`)
+  is left out, as it is on every other move's line *(agent's call, not yet
+  put to the maintainer: ruling 2 asks for the group in a note)*.
+- A bracketed group before a ring balance (`[Groups of four] balance ring`)
+  and `In long lines, balance` were already read (as `balance_the_ring` with
+  the group as its note, and as a balance of everyone in long lines); the
+  balance tests now pin both.
 
 **Deliberately still custom** (prefer-custom — the whole line must be accounted
 for): wave sizes we do not model (`wave of two`, `wave of seven`;

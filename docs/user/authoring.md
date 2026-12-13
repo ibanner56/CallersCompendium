@@ -174,7 +174,8 @@ formation. Choose **custom** to write a shape of your own in **formation
 text**, as in `everyone balance wave of six`. A contra balance offers a shape
 only when everyone balances, and then offers no hand, except in a star:
 `everyone balance in a star` can say which hand. Choosing a subject clears the
-shape. A shape or hand the figure already states, from an import or an
+shape; typed with a subject and the shape's bare name, as in `partners
+balance diamond`, the shape becomes the figure's note. A shape or hand the figure already states, from an import or an
 earlier version of the app, is always shown, so you can change or clear it.
 The same applies to a balance's defaults in Settings, which don't offer
 "custom", as for a forward and back. A custom shape needs its words before the

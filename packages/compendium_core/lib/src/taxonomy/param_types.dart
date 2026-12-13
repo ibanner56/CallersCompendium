@@ -310,6 +310,18 @@ const String fractionAmountParam = 'amount';
 /// `validateFigure` rejects a param it does not know) would refuse.
 const String figure8DoubleParam = 'double';
 
+/// The ECD Mad Robin param that makes it a double Mad Robin, both couples
+/// moving (ECD taxonomy v2, ADR-006 §7.2, #2862). Unset, `who` moves round
+/// `whom`, who stand: the ECD standard. Stored only while true, as
+/// [figure8DoubleParam] is: [Taxonomy.entryParams] seeds none and
+/// `applyParamChange` removes it when turned off, so a Mad Robin that is not
+/// double carries no key a peer on ECD taxonomy v1 (whose `validateFigure`
+/// rejects a param it does not know) would refuse, and keeps the walkthrough
+/// snippet key it had before the flag existed (`figureSnippetSignature`).
+/// A figure of your own that offers the flag as an argument binds a slot v1
+/// does not know, so it needs repair there whatever the uses state.
+const String ecdMadRobinDoubleParam = 'double';
+
 /// The Rory O'More param naming who slides two places, across the set, while
 /// the others slide one (taxonomy v40). Stored only while it names dancers:
 /// [Taxonomy.entryParams] seeds none and `applyParamChange` removes it when
@@ -334,6 +346,14 @@ const List<String> starPromenadeCenterParams = ['center', 'centerHand'];
 /// v40 (whose `validateFigure` rejects a param it does not know) would refuse,
 /// and its canonical text is the one it always had.
 const String contraCornersFractionParam = 'fraction';
+
+/// A contra `petronella`'s flag for a pair turning about each other rather
+/// than a ring (taxonomy v41): The Caller's Box's `Partner two-person
+/// petronella turn`. Stored only while true ([Taxonomy.neverStoresParamValue]),
+/// as are the petronella's `who`, `places` and `direction` while they say
+/// what a plain petronella does (everyone, 1, right), so a plain petronella
+/// carries no key a peer on taxonomy v40 would refuse.
+const String petronellaTwoPersonParam = 'twoPerson';
 
 /// The `forward_and_back` formation that names its dancers in words (taxonomy
 /// v41, #2808), held in [forwardAndBackFormationTextParam]. One choice stands
@@ -466,15 +486,21 @@ bool offersFractionChoice(String choice, Object? current) =>
 /// the param takes no per-move default: Settings ▸ Defaults offers none, and
 /// one already saved is not applied ([skipsMoveDefault]). A plain figure 8 is
 /// a single one ([figure8DoubleParam]), a plain Rory O'More slides one place
-/// ([roryTwoPlacesParam]) and a plain contra corners is a full one
-/// ([contraCornersFractionParam], #2847). Each is stored only while it says
+/// ([roryTwoPlacesParam]), a plain contra corners is a full one
+/// ([contraCornersFractionParam], #2847), and a plain petronella is the whole
+/// ring's, one place to the right, not two-person (its `who`, `places`,
+/// `direction` and [petronellaTwoPersonParam], v41). Each is stored only while it says
 /// something else, so a default would be laid over every plain line typed,
 /// as if the line had not stated it (#2894, the maintainer's ruling: hide
 /// these defaults, and ignore saved ones when read rather than migrate them).
 bool statedByOmission(String moveId, String key) => switch ((moveId, key)) {
   ('figure_8', figure8DoubleParam) ||
   ('rory_o_more', roryTwoPlacesParam) ||
-  ('contra_corners', contraCornersFractionParam) => true,
+  ('contra_corners', contraCornersFractionParam) ||
+  ('petronella', petronellaTwoPersonParam) ||
+  ('petronella', 'who') ||
+  ('petronella', 'places') ||
+  ('petronella', 'direction') => true,
   _ => false,
 };
 
