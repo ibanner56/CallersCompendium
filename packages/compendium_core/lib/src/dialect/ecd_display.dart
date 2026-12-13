@@ -235,6 +235,8 @@ String ecdSetBothSidesForcedWords(Map<String, Object?> params) =>
 /// worded: a run of changes that states no count reads "a circular hey",
 /// "rights and lefts", not "changes of", and a forward and back that states
 /// no direction names the movement rather than leaving a bare "a double",
+/// a forward and back on a right or left diagonal says "forward on the
+/// right diagonal" (#2968),
 /// a double figure eight that names only who crosses or who casts says that
 /// alone, and a hey that states whom its starters pass but not who they are reads
 /// "hey for four, pass neighbor".
@@ -267,6 +269,16 @@ String ecdTemplateFor(
   // says it here ("partners mirror arm"), and the hand slot stays empty.
   if (move == 'arm_turn' && params['hand'] == mirrorSide) {
     template = template.replaceFirst('{who} arm ', '{who} $mirrorSide arm ');
+  }
+  // A forward and back on a diagonal (#2968) names the diagonal after
+  // "forward": the template's own `{where} a {distance}` would read "right
+  // diagonal a double". The reader reads this wording back (the forward and
+  // back verbs in `ecd_figure_parser.dart`).
+  if (move == 'forward_and_back' &&
+      (params['where'] == 'rightDiagonal' ||
+          params['where'] == 'leftDiagonal')) {
+    return '{who} [{formation}] forward on the {where} a {distance} '
+        '[{?goBack}and back]';
   }
   if (move == 'forward_and_back' && !_stated(params['where'])) {
     return '{who} [{formation}] forward and back, a {distance}';
@@ -322,7 +334,7 @@ String ecdTemplateAsWording(String template) => template
     // The wording form of [ecdTemplateFor]'s choices: a run of changes
     // with no count, a hey with no `who`, a double figure eight that names
     // only who crosses or who casts, and a forward and back with no
-    // direction.
+    // direction or on a right or left diagonal.
     .replaceFirst(' changes of ', ' [if changes then changes of] ')
     .replaceFirstMapped(
       RegExp(r'\[([,:]) \{who\}\] \[pass \{whom\}\]'),
@@ -338,8 +350,9 @@ String ecdTemplateAsWording(String template) => template
     )
     .replaceFirst(
       '{where} a {distance} [if goBack then and back]',
-      '[if where then {where} else forward and back,] a {distance} '
-          '[if where and goBack then and back]',
+      '[if where is in (right diagonal, left diagonal) then forward on the '
+          '{where} else [if where then {where} else forward and back,]] '
+          'a {distance} [if where and goBack then and back]',
     );
 
 /// [line], an ECD movement's line read through a dialect's wording, with no

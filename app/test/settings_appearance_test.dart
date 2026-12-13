@@ -9,6 +9,7 @@ import 'package:compendium_app/src/data/app_theme_scope.dart';
 import 'package:compendium_app/src/data/custom_themes_controller.dart';
 import 'package:compendium_app/src/data/custom_themes_scope.dart';
 import 'package:compendium_app/src/data/horizontal_top_nav_scope.dart';
+import 'package:compendium_app/src/data/dance_side_panel_scope.dart';
 import 'package:compendium_app/src/data/repositories_scope.dart';
 import 'package:compendium_app/src/data/set_list_color_coding_scope.dart';
 import 'package:compendium_app/src/screens/settings_screen.dart';
@@ -29,6 +30,7 @@ Future<ValueNotifier<bool>> _pumpAppearance(
   Locale? locale,
   ValueNotifier<bool>? horizontalTopNav,
   ValueNotifier<TopNavSize>? topNavSize,
+  ValueNotifier<bool>? sidePanel,
 }) async {
   await tester.binding.setSurfaceSize(const Size(1200, 900));
   addTearDown(() => tester.binding.setSurfaceSize(null));
@@ -69,7 +71,12 @@ Future<ValueNotifier<bool>> _pumpAppearance(
                   notifier: navSize,
                   child: SetListColorCodingScope(
                     notifier: colorCoding,
-                    child: child!,
+                    child: sidePanel == null
+                        ? child!
+                        : DanceSidePanelScope(
+                            notifier: sidePanel,
+                            child: child!,
+                          ),
                   ),
                 ),
               ),
@@ -92,6 +99,16 @@ Future<ValueNotifier<bool>> _pumpAppearance(
   );
   await tester.pumpAndSettle();
   return colorCoding;
+}
+
+/// Scrolls the list that holds the row keyed [key] (not whichever Scrollable
+/// is last in the tree) until the row is fully on screen and hit-testable.
+/// The harness leaves the list scrolled down to Set lists, so a row above
+/// that may be off the top; the row is built either way, in the list's cache.
+Future<void> _scrollBackTo(WidgetTester tester, Key key) async {
+  final row = find.byKey(key, skipOffstage: false);
+  await tester.ensureVisible(row);
+  await tester.pumpAndSettle();
 }
 
 void main() {
@@ -191,9 +208,10 @@ void main() {
       final toggle = find.byKey(
         const ValueKey('appearance-horizontal-top-nav'),
       );
-      // Scrolls the row's own list (not whichever Scrollable is last in
-      // the tree), so the row is fully on screen and hit-testable.
-      await tester.ensureVisible(toggle);
+      await _scrollBackTo(
+        tester,
+        const ValueKey('appearance-horizontal-top-nav'),
+      );
       await tester.pumpAndSettle();
       expect(tester.widget<SwitchListTile>(toggle).value, isFalse);
 
@@ -227,9 +245,7 @@ void main() {
       );
 
       final sizeTile = find.byKey(const ValueKey('appearance-top-nav-size'));
-      // Scrolls the row's own list (not whichever Scrollable is last in
-      // the tree), so the row is fully on screen and hit-testable.
-      await tester.ensureVisible(sizeTile);
+      await _scrollBackTo(tester, const ValueKey('appearance-top-nav-size'));
       await tester.pumpAndSettle();
       final compact = find.byKey(
         const ValueKey('appearance-top-nav-size-compact'),
@@ -257,8 +273,10 @@ void main() {
       final toggle = find.byKey(
         const ValueKey('appearance-horizontal-top-nav'),
       );
-      await tester.ensureVisible(toggle);
-      await tester.pumpAndSettle();
+      await _scrollBackTo(
+        tester,
+        const ValueKey('appearance-horizontal-top-nav'),
+      );
       await tester.tap(toggle);
       await tester.pumpAndSettle();
       await tester.ensureVisible(compact);
@@ -277,6 +295,30 @@ void main() {
     } finally {
       debugDefaultTargetPlatformOverride = null;
     }
+  });
+
+  testWidgets('Dance details beside the figures defaults off, and turning it '
+      'on persists and flips the scope (#2231)', (tester) async {
+    final repos = openTestRepositories();
+    final sidePanel = ValueNotifier(false);
+    addTearDown(sidePanel.dispose);
+    await _pumpAppearance(tester, repos, sidePanel: sidePanel);
+    final toggle = find.byKey(const ValueKey('appearance-dance-side-panel'));
+    await tester.scrollUntilVisible(
+      toggle,
+      240,
+      scrollable: find.byType(Scrollable).last,
+    );
+    await tester.pumpAndSettle();
+    expect(tester.widget<SwitchListTile>(toggle).value, isFalse);
+    expect(await repos.settings.get(kDanceSidePanelKey), isNull);
+
+    await tester.tap(toggle);
+    await tester.pumpAndSettle();
+
+    expect(tester.widget<SwitchListTile>(toggle).value, isTrue);
+    expect(sidePanel.value, isTrue);
+    expect(await repos.settings.get(kDanceSidePanelKey), isTrue);
   });
 
   group('theme gallery labels are localized (CS-47)', () {
