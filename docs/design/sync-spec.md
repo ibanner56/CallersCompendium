@@ -4207,10 +4207,14 @@ so a latest copy without the key may come from such a build rather than
 have cleared it. The merged dance takes the count of the most recent copy of
 its form that holds one, or none; it is not part of the choreography
 fingerprint, and the same **limit** applies: a count cleared on the latest
-copy comes back from an older copy of the same form that holds one. The
-copies merged together share a phrase structure, since it is part of the
+copy comes back from an older copy of the same form that holds one. Only a
+copy with the merged dance's phrase structure (the survivor's) speaks for
+it, so the count taken is always one set beside that same structure. A
+fresh-attach group shares a structure anyway, since it is part of the
 choreography fingerprint (`_choreographyFields` in `dedupe.dart`) that groups
-them, so the count taken is one that was set beside that same structure.
+it; the review queue's **Merge** does not, since it joins title matches
+whose choreography differs, and there a newer copy's count over another
+structure is not taken.
 An older build keeps a count it was sent verbatim, as it keeps any unknown
 top-level key, but counts the dance's bars by its meter; a Meter edit on
 such a build rewrites the structure's beats per bar to the meter's and

@@ -1531,6 +1531,28 @@ void main() {
       ]).winner.blob.body;
       expect(none.keys, isNot(contains('beatsPerBar')));
     });
+
+    test('comes only from a copy with the merged phrase structure, so a '
+        'review Merge of copies whose structures differ keeps them paired', () {
+      // The review queue's Merge groups copies whose choreography differs,
+      // so their structures can differ; the merged body keeps the survivor's.
+      final body = mergeDanceCandidates([
+        _danceCandidate(
+          'a-survivor',
+          'Shared',
+          updatedSeconds: 1,
+          extra: const {...ecd, 'meter': '4/4', 'phraseStructure': '4*8*4'},
+        ),
+        _danceCandidate(
+          'z-newer',
+          'Shared',
+          updatedSeconds: 2,
+          extra: const {...ecd, 'meter': '4/4', 'beatsPerBar': 2},
+        ),
+      ]).winner.blob.body;
+      expect(body['phraseStructure'], '4*8*4');
+      expect(body.keys, isNot(contains('beatsPerBar')));
+    });
   });
 
   test(

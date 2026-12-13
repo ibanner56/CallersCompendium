@@ -18,7 +18,7 @@
       "`Dance.beatsPerBar` (`int?`, 1 to `ecdMaxBeatsPerBar` 12, ECD only via `formHasBeatsPerBar`; the constructor reads a value out of range or on another form as null), `isDanceBeatsPerBarInRange` and `danceBeatsPerBarFromImport`. `danceBeatsPerBar` and `barTimingFor` take it, and it outranks the meter, which outranks the phrase structure; phrases that differ in beats per bar still count phrase by phrase. `barTimingForDance` and `danceBeatsPerBarToShow` are new, and `ecdMeterForBars` names a stated count as a meter.",
       "Schema v43: the nullable `dances.beats_per_bar` column (`_ensureV43Schema`), classified `_choreography` in the privacy registry.",
       "Archive v9 (`archiveSchemaVersionDanceBeatsPerBar`): a dance's `beatsPerBar`, written only when set; an archive is stamped v9 only when a dance has one (or a tempo).",
-      "Device Sync carries the dance key `beatsPerBar`, omitted when null (`omittedDanceDefaults`), without a wire bump; a fresh-attach merge takes it from the most recent copy of the merged dance's form that holds one, as for `tempo`.",
+      "Device Sync carries the dance key `beatsPerBar`, omitted when null (`omittedDanceDefaults`), without a wire bump; a merge takes it from the most recent copy of the merged dance's form that holds one and has the merged phrase structure, so a count is never paired with a structure it was not set beside.",
       "`CsvColumnTarget.beatsPerBar`; `DanceExportLabels.countedIn` puts it on a card's music line. The `FigureReparser` and `EcdDanceMigrator` callbacks take the dance's `beatsPerBar`."
     ]
   },

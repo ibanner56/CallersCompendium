@@ -413,12 +413,17 @@ Map<String, Object?> _mergeDanceBodies(
   }
   // A stated beats per bar (#2970) by the tempo's rule, for the same reason:
   // no build up to v0.11.2-beta sets one, so a latest copy without the key
-  // may be one such a build created rather than one that cleared it.
+  // may be one such a build created rather than one that cleared it. Only a
+  // copy with the merged (survivor's) phrase structure speaks for it: the
+  // review queue's Merge joins copies whose choreography, and so structure,
+  // can differ, and a count set beside another structure would miscount the
+  // survivor's figures.
   final beatsPerBar = _mostRecentDanceCandidate(
     candidates,
     survivorId,
     where: (candidate) =>
         candidate.blob.body['form'] == body['form'] &&
+        candidate.blob.body['phraseStructure'] == body['phraseStructure'] &&
         candidate.blob.body.containsKey('beatsPerBar'),
   )?.blob.body['beatsPerBar'];
   if (beatsPerBar == null) {
