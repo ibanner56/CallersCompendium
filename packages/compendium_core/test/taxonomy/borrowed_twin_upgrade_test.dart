@@ -279,6 +279,95 @@ void main() {
         );
       });
 
+      test('a length that is no whole number of the bar stays borrowed, '
+          'not rounded', () {
+        // No shipped contra source of a twin has an odd count, so stand-in
+        // taxonomies give one: 3 beats, a bar and a half of contra, is 4.5
+        // beats in 3/4.
+        final registry = TaxonomyRegistry(
+          base: Taxonomy(
+            version: 1,
+            form: DanceForm.contra,
+            moves: const [
+              MoveDef(
+                id: 'odd_step',
+                displayName: 'odd step',
+                renderTemplate: '{move}',
+                params: {'beats': ParamSpec(ParamKind.beats, defaultValue: 3)},
+              ),
+            ],
+          ),
+          forms: [
+            Taxonomy(
+              version: 1,
+              form: DanceForm.ecd,
+              moves: const [
+                MoveDef(
+                  id: 'ecd_odd_step',
+                  displayName: 'odd step',
+                  renderTemplate: '{move}',
+                  params: {
+                    'beats': ParamSpec(ParamKind.beats, defaultValue: 4),
+                  },
+                ),
+              ],
+            ),
+          ],
+        );
+        const table = FigureTwinTable(
+          from: DanceForm.contra,
+          to: DanceForm.ecd,
+          twins: {
+            'odd_step': FigureTwin('ecd_odd_step', {'beats'}),
+          },
+        );
+        final odd = Figure(move: 'odd_step', params: const {});
+        expect(
+          twinOf(
+            odd,
+            table,
+            registry: registry,
+            beatsPerBar: 2,
+          )?.params['beats'],
+          3,
+          reason: 'control: in a bar of two the twin exists',
+        );
+        expect(
+          twinOf(
+            odd,
+            table,
+            registry: registry,
+            beatsPerBar: 4,
+          )?.params['beats'],
+          6,
+          reason: 'control: 3 * 4 / 2',
+        );
+        expect(twinOf(odd, table, registry: registry, beatsPerBar: 3), isNull);
+      });
+
+      test("a meanwhile inside an English sequence: the sequence's own step "
+          'shares the span, but the side keeps its bars', () {
+        final d = english([
+          Figure.sequence(
+            figures: [
+              Figure.meanwhile(
+                figures: [
+                  bareCircle,
+                  Figure(move: 'ecd_set', params: const {'beats': 12}),
+                ],
+                beats: 12,
+              ),
+              Figure(move: 'ecd_set', params: const {'beats': 12}),
+            ],
+            beats: 24,
+          ),
+        ], meter: '3/4');
+        final sequence = figuresOf(upgradeBorrowedTwins(d).dance).single;
+        final meanwhile = sequence.subFigures.first;
+        expect(meanwhile.subFigures.first.move, 'ecd_circle');
+        expect(meanwhile.subFigures.first.params['beats'], 12);
+      });
+
       // An English sequence states one span, and a step with no count of its
       // own takes a share of it (ADR-006 §5.5): giving such a step its home
       // usual count would overstate the sequence and raise a span warning the
@@ -411,8 +500,7 @@ void main() {
         });
       });
 
-      test('fullTwin given no bar keeps the count as it danced, so whether a '
-          'twin exists does not depend on the meter', () {
+      test('fullTwin given no bar keeps the count as it danced', () {
         expect(
           counterparts.fullTwin(passThrough, DanceForm.ecd)?.params['beats'],
           2,

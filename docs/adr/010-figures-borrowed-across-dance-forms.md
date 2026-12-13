@@ -759,7 +759,8 @@ one pull request per step, in this order. Each step updates this section.
    silently changes.
    **The meter of the dance.** *The maintainer decided* (13 December 2026):
    "Counterparts traveling into ECD should respect the meter of the dance
-   in which they're used." The first rule kept a figure's home count in
+   in which they're used." ([#2903](https://github.com/ibanner56/CallersCompendium/issues/2903#issuecomment-7679358463))
+   The first rule kept a figure's home count in
    beats, so a contra pass through (usual 2 beats, one bar) in an English
    dance in 3/4 became a 2-beat `ecd_pass_through`, two-thirds of a bar.
    Since algorithm version 2 of the upgrade, a contra figure that states no
@@ -793,15 +794,21 @@ one pull request per step, in this order. Each step updates this section.
    beats (`DanceEditorController.setForm`). That count is carried as it is,
    so a pass through picked while the dance was contra and saved after it
    was made English in 3/4 becomes a 2-beat `ecd_pass_through`, not the 3
-   beats the meter rule gives one with no count. The maintainer decided,
-   13 December 2026, that a change of Type from contra to English converts
-   the count of each contra figure with an English twin into the new
-   dance's bars (chosen over storing whether a count was seeded or typed,
-   and over leaving such counts in contra beats), and that it lands as its
-   own change after this one; until then such a count is carried as it is.
+   beats the meter rule gives one with no count. *The maintainer decided*
+   (13 December 2026, [#2903](https://github.com/ibanner56/CallersCompendium/issues/2903#issuecomment-7679748359))
+   that a change of Type from contra to English converts the count of each
+   contra figure with an English twin into the new dance's bars, choosing
+   that from the options put to them over storing whether a count was
+   seeded or typed and over leaving such counts in contra beats, and that
+   it lands as its own change after this one; until then such a count is
+   carried as it is. A sequence built in a contra dance keeps its span the
+   same way: the span is a stated count, carried as it is, though the same
+   figures outside a sequence would be counted in the new bars.
    *Agent's call:* a length that is no whole number of the dance's beats
    (an odd contra count in a bar of three) has no twin there and stays
-   borrowed; no shipped twin's usual count is odd, so none does today. The
+   borrowed; no shipped contra source of a twin has an odd count (every
+   default and `paramBeats` value in `contra_taxonomy.dart` is even), so
+   none does today. The
    rejected alternative rounded it, stating a count no source gave.
    *Agent's call* (not the maintainer): a step of a `sequence` in a dance
    whose form gives sequences a span of their own (`formHasSequenceSpan`:
@@ -823,8 +830,9 @@ one pull request per step, in this order. Each step updates this section.
    it is. "Convert English dances" still gives such a step its home count
    where the twin's usual count differs, as before.
    *Agent's call:* the editor's warning asks `fullTwin` without a meter,
-   so whether a twin exists does not depend on the meter; only the count
-   does. The save path, the pass over the collection and the import
+   so with the shipped tables whether a twin exists does not depend on the
+   meter; only the count does. (An odd contra count would have no twin in
+   3/4, and the warning would then name a figure the save keeps borrowed.) The save path, the pass over the collection and the import
    review's draft read the bar length from the dance
    (`danceBeatsPerBarForTwins`); sync merge's tie rule and dedupe read it
    from the body's `form`, `phraseStructure`, `meter` and `beatsPerBar` as
