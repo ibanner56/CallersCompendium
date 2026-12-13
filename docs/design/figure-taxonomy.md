@@ -57,7 +57,7 @@ searchKeywords: [allemande, almond]
   Settings defaults surfaces, including decoding a stored compound's figures,
   still use contra's taxonomy directly, until they gain a form of their own.
 - **English Country Dance has its own taxonomy** (`ecdTaxonomy`,
-  `ecd_taxonomy.dart`): the 52 movements of ADR-006 §7, each stored under an
+  `ecd_taxonomy.dart`): the 56 movements of ADR-006 §7, each stored under an
   `ecd_` ID, and three aliases (`ecd_swat_the_flea`, and `ecd_balance_ring`
   and `ecd_hand_cast`, each listed as a move of its own). Its `who` is a
   [`dancerList`](#parameter-types), and every value a source can leave out
@@ -3922,14 +3922,15 @@ bumps](#dance-links-and-taxonomy-bumps)).
       their value, and shown by the editor only beside it
       (`hidesDependentParam`). The names were the maintainer's choice,
       rather than a value `facing` with `endFacingOf`.
-    - `endFacing` moves onto every ECD movement that takes a destination, 42
-      of them, turn single included (the maintainer's ruling); seven had it
-      at v1 (`ecdEndFacingV1Moves`). The 35 that gain it show it in their
+    - `endFacing` moves onto every ECD movement that takes a destination, 45
+      of them, turn single included (the maintainer's ruling), counting the
+      three couple turns that joined v2 later (#2964–#2966); seven had it
+      at v1 (`ecdEndFacingV1Moves`). The 38 that gain it show it in their
       template as `[and face {endFacing}]`, before the destination
       ("ones back-to-back and face up, into a line of four"), except on a cast and a turn
       single, where it follows it ("ones cast down to second place and face
       out", "partners turn single right back to place and face in").
-      An unstated `endFacing` on those 35 is never stored
+      An unstated `endFacing` on those 38 is never stored
       (`Taxonomy.neverStoresParamValue`), so a figure that states no facing
       holds no key an ECD v1 build would refuse; the seven keep storing it
       as at v1. Wording: "and face up", "and
@@ -3951,11 +3952,11 @@ bumps](#dance-links-and-taxonomy-bumps)).
       "Turn single right face P" now reads as a turn single ending facing
       partners rather than one with that note.
     - **Keys.** `figureSnippetSignature` leaves out an unstated `endFacing`
-      on the 35 movements that gain it, and adds the two new params only
+      on the 38 movements that gain it, and adds the two new params only
       when their value reads them, so no figure a v1 build stored changes
       its snippet key unless the migration below rewrites it; `figureCanonicalKey` drops the two params unless their
       value reads them. Canonical and display text change only for figures
-      with a stated end facing on one of the 35, which no v1 build could
+      with a stated end facing on one of the 38, which no v1 build could
       store, and for the turn singles the migration below rewrites: their
       snippet key now holds the facing, so a walkthrough snippet saved for
       such a turn single no longer applies to it.
@@ -4163,6 +4164,46 @@ bumps](#dance-links-and-taxonomy-bumps)).
     - **Older devices (ECD v1)** reject the new values as
       `invalid_param_value` where they validate a figure, as for the other v2
       values. No v1 build was run to see how each path shows the refusal.
+- v2, also (three couple turns, issues #2964, #2965 and #2966, ADR-006 §7.2
+    and §9.7): `ecd_turn_as_couples`, `ecd_california_twirl` and
+    `ecd_courtesy_turn`, movements contra already had.
+    - **Who decided.** The maintainer asked on 13 December 2026 for an issue
+      for each, from the assessment's list of named figures the taxonomy
+      lacked, and ruled that "wheel around" is a turn as a couple (recorded
+      in #2964). Their shapes are the implementer's calls, not yet ratified:
+      each takes `who`, the end facing params, the destination params and 4
+      beats; the California twirl has no `hand`, as in contra; the courtesy
+      turn takes contra's `whom` and `direction`, but `direction` defaults to
+      `unspecified` (R2) rather than contra's `counterclockwise`. Making it
+      counterclockwise, as contra's is, was rejected: an English figure
+      would then state a rotation its source never named, and the default
+      is the maintainer's exception to make (ADR-006 §5.3).
+    - **Display.** "partner turn as a couple", "partner California twirl",
+      "partner courtesy turn clockwise", each with "and face …" and the
+      destination when stated. No stored ECD figure holds these IDs, so no
+      figure's canonical text or snippet key changes.
+    - **Counterparts** (ADR-010 §4.6). Each is the twin of contra's figure
+      of the same name (`contraToEcdTwins`), carrying `who` and `beats`, and
+      for the courtesy turn `whom` and `direction`. A contra courtesy turn's
+      `endFacing` is a dancer, which the twin holds as `facingDancer` with
+      that dancer in `endFacingWhom` (`FigureTwin.facesDancer`); a dancer ECD
+      has no selector for (`opposites`) keeps the figure contra's. Contra's
+      default rotation, which its figure editor seeds every new courtesy
+      turn with and its display leaves unsaid, is not carried, nor are the
+      `unspecified` sentinels it seeds (`FigureTwin.seeded`): a stored
+      `counterclockwise` cannot tell a choice from the seed, so one a source
+      stated (`Neighbor courtesy turn counterclockwise`) is dropped too. A
+      clockwise one is carried. "Convert English dances" converts
+      them; the silent upgrade waits on ADR-010's step 5 (#2903). In an
+      English dance, contra's three are shadowed from v2 on, so the picker
+      offers ECD's and a line is no longer borrowed from contra's grammar.
+    - **Line reader.** See [imports.md](imports.md) ("Couple turns" under
+      the ECD lines).
+    - **Migration.** None: no stored figure changes. A line stored as
+      `custom` before v2 is read again by Re-check unrecognized figures.
+    - **Older devices (ECD v1)** show a synced one as an unknown move, its
+      bare ID, as for `ecd_spiral`; v2's one-time rebuild re-indexes it once
+      the device updates.
 
 ### Square taxonomy versions
 
