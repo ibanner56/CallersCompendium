@@ -307,7 +307,7 @@ Iterable<String> _allNotes(
   Taxonomy? exceptOwnName,
 }) sync* {
   for (final f in figures) {
-    final note = f.note;
+    final note = isSubsetShapeBalance(f) ? _withoutSubsetShape(f.note) : f.note;
     if (note != null &&
         !(exceptOwnName != null && _namesOwnMove(note, f, exceptOwnName))) {
       yield note;
@@ -316,6 +316,19 @@ Iterable<String> _allNotes(
       yield* _allNotes(f.subFigures, exceptOwnName: exceptOwnName);
     }
   }
+}
+
+/// A balance's [note] without the subset's shape that opens it (`star` in
+/// `Partner balance star`, #2809's follow-ups): the shape is a word of the
+/// line the grammar read, not one it left, though it can name a move (`star`,
+/// `long lines`). Null when the shape is the whole note.
+String? _withoutSubsetShape(String? note) {
+  if (note == null) return null;
+  for (final shape in balanceSubsetShapes) {
+    if (note == shape) return null;
+    if (note.startsWith('$shape; ')) return note.substring(shape.length + 2);
+  }
+  return note;
 }
 
 /// Whether [note] is nothing but [figure]'s own move name.

@@ -6,17 +6,18 @@ community usage (aligned with The Caller's Box, e.g. "shoulder round" not
 "gypsy"/"gyre"). Canonical IDs are permanent; display names go through dialect.*
 
 <!-- section-index -->
-> **Section index.** This document is ~191 KB — read the section you
+> **Section index.** This document is ~255 KB — read the section you
 > need rather than the whole file. Line counts indicate size, not position;
 > follow the anchor. Keep this index current when you add or retitle a
 > section.
 
-- [Structure](#structure) — 101 lines
+- [Structure](#structure) — 115 lines
 - [Parameter types](#parameter-types) — 28 lines
-- [Move list v1 (~47)](#move-list-v1-47) — 37 lines
-- [Implementation status (v0.1 engine, roadmap 2.4)](#implementation-status-v01-engine-roadmap-24) — 673 lines
+- [Move list v1 (~47)](#move-list-v1-47) — 38 lines
+- [Implementation status (v0.1 engine, roadmap 2.4)](#implementation-status-v01-engine-roadmap-24) — 683 lines
 - [Validation & rendering](#validation--rendering) — 88 lines
-- [Taxonomy version history](#taxonomy-version-history) — 1897 lines
+- [Taxonomy version history](#taxonomy-version-history) — 2626 lines
+- [Dance links and taxonomy bumps](#dance-links-and-taxonomy-bumps) — 69 lines
 - [Open questions (to resolve during implementation, with user input)](#open-questions-to-resolve-during-implementation-with-user-input) — 10 lines
 <!-- /section-index -->
 
@@ -3207,8 +3208,10 @@ If the amended change needs that pass to re-run, it needs a marker of its own.
     (`_balanceCustomShapeAnnotation`). A balance in a shape never folds into
     the next figure (`balanceStatesShape`). `Balance ring` still reads as
     `balance_the_ring`, and ContraDB and Caller's Companion readings keep the
-    id. A subject with a bare shape (`Partner balance wave of two`) and a
-    prefixed group (`[Groups of four] balance ring`) are not read.
+    id. A subject with a bare shape (`Partner balance diamond`) reads as that
+    subject's balance with the shape as its note, and a prefixed group
+    (`[Groups of four] balance ring`) as the ring with the group as its note
+    (#2809's follow-ups, `imports.md`).
   - Migration: none, and no rebuild. **Older devices (v40)** know no
     `formation` on a balance: their `validateFigure` rejects one as
     `unknown_param`, as for every added param, so only a balance that states
@@ -3476,7 +3479,23 @@ bumps](#dance-links-and-taxonomy-bumps)).
     On 12 December 2026 the maintainer chose to handle this as contra does
     when it adds a figure, and contra adds moves without a rebuild (v36). ECD
     v1 and square v1 did add a one-time rebuild marker for this case, because
-    every move in those taxonomies was new at once.
+    every move in those taxonomies was new at once. Later the same day the
+    maintainer ruled that v2 rebuilds the index once for all its changes
+    (below), so a spiral a v1 build indexed is re-indexed when the device
+    updates.
+  - **A one-time rebuild for all of v2** (`ecdTaxonomyV2CanonicalRebuildDoneKey`,
+    listed in `oneTimeRepairMarkers`; added with #2862). A v1 build indexes
+    a v2 figure it receives (by sync, a backup or a share link) with v1's
+    wording: a spiral as its bare ID, a double Mad Robin as a plain one, a
+    double figure eight without its `crosses` and `casts`, a v2 destination
+    or a balance's `formation` without its words. Nothing re-indexes such a
+    figure after the device updates, so v2 runs one canonical/FTS rebuild of
+    the whole index, then writes the marker. No stored figure changes. The
+    maintainer ruled on 12 December 2026 that the rebuild covers every v2
+    change, not one in particular, as several contra bumps have had one
+    (v33, v34, v37, v38 and v39); the entries in v2 that say "no
+    rebuild" reason only about figures stored at v1, which keep their text.
+    A change added to v2 before it ships needs no marker of its own.
   - **Amended before release (2026-12-12): `figure_eight.crosses` and
     `figure_eight.casts`**
     ([#2863](https://github.com/ibanner56/CallersCompendium/issues/2863)):
@@ -3604,6 +3623,52 @@ bumps](#dance-links-and-taxonomy-bumps)).
       a build does not know. Sibling params (contra v39's choice for a
       fraction's amount) would avoid that, but the rulings make these values
       of `destination` itself.
+  - **Also in v2, before release: a double Mad Robin** (#2862). In ECD the standard Mad Robin has one
+    couple moving round while the other stands, which ECD `mad_robin`, "as
+    contra", could not say. It gains `double` (`ParamKind.flag`, default
+    false), as `ecd_figure_eight` has: set, both couples move; unset, `who`
+    moves round `whom`, who stand. The flag is the maintainer's ruling of
+    10 December 2026 (ADR-006 §9.7); its name, default, wording and reading
+    are the issue's proposal, which the maintainer approved on 12 December
+    2026 in the session that wrote this. Contra's `mad_robin` is unchanged.
+    - Wording: `{who} [{?double}double] {move} …`, so a double Mad Robin
+      reads "ones double mad robin around twos clockwise" in display and
+      canonical text alike, and a plain one reads as it did.
+    - Reading: the ECD line reader reads "double" right before "mad robin"
+      as the flag, as it does before "figure eight". A plain "mad robin"
+      stores no flag, even when the line names both couples ("1s and 2s mad
+      robin"). No contra importer is changed, and the ECD migration still
+      never turns a contra `mad_robin` figure into an ECD one. Its re-read of
+      an English dance's unrecognized lines goes through the ECD reader, so
+      such a line saying "double mad robin" now becomes a double Mad Robin.
+    - **Stored only while true** (`ecdMadRobinDoubleParam`), as contra's
+      `figure_8.double` is: `Taxonomy.dropUnstatedParams` drops it unless
+      true and `applyParamChange` removes it when turned off. The
+      walkthrough-snippet signature (`figureSnippetSignature`) writes it
+      only while true, so every Mad Robin that could be stored before keeps
+      its key and no signature version bump is owed. That is the author's
+      call: keying it like ECD's other `{?flag}`s would have added
+      `double=false` to every stored Mad Robin's key and orphaned its
+      snippets, or owed a signature migration. The re-import diff key
+      (`figureCanonicalKey`) keys every declared param, so every ECD Mad
+      Robin's gains `double=false`; it is computed on both sides of each
+      diff and never stored, so nothing is migrated.
+    - Migration: no stored figure changes. A Mad Robin stored before v2
+      holds no `double` and reads as not double, the ECD standard; its
+      canonical text and snippet key are unchanged. A double Mad Robin a v1
+      build indexed as a plain one is re-indexed by v2's one-time rebuild
+      (above), which this change added.
+    - **Older devices (ECD v1, v0.11.0-beta to v0.11.2-beta).** A build on
+      v1 keeps a `double` it receives, but its template does not show it, so
+      a double Mad Robin reads there as a plain one. Its `validateFigure`
+      rejects the unknown param, so a figure of the user's own whose template
+      holds a double Mad Robin, or offers `double` as an argument, is marked
+      "needs repair" there (`unknown_param`, or `compound_dangling_binding`
+      for the argument), as for v39's double figure 8. A dialect's own
+      wording for `ecd_mad_robin` written before v2 has no `double` slot, so
+      a double Mad Robin reads as a plain one under it until the wording is
+      edited. A Mad Robin that is not double stores no key and meets none of
+      this.
 
 - v2, also (`ecd_balance.formation`, with `ecd_balance_ring` as its alias, issue
     #2809, ADR-006 §9.7): as contra's v41. `formation` is `ring`,
@@ -3806,6 +3871,36 @@ are the proposing session's, not the maintainer's.
   ECD taxonomy changes open on 2026-12-12 (#2850, #2861, #2862, #2864, #2873,
   #2875) have landed. One idea for a v3 then, not measured: a dictionary per
   dance form, so that no form's vocabulary crowds out another's.
+
+### Dance link versions
+
+`danceLinkVersion`, declared in
+[`dance_code.dart`](../../app/lib/src/export/dance_code.dart), is the number
+after `ccdance://` in every dance link the app writes. Unlike the taxonomy
+versions, the app reads it: a build refuses a link whose version is later than
+its own and asks the user to update the app, and keeps reading every earlier
+version. A bump is therefore a new link format that no earlier build can read.
+
+**Every bump appends an entry here, in the same PR.**
+`tools/ci/check_version_history.py` fails a PR that moves the constant without
+a `- vN` entry under this heading; an entry in any other log does not count. A
+change to a version that has not shipped yet amends that version's entry
+instead, which the gate cannot see, and `tools/ci/check_version_bump_policy.py`
+fails a second bump before a release (CONTRIBUTING.md, "Versioned formats").
+The release that ships a bump owes its notes a dance link range in Data /
+Migrations ("Dance links move from version 2 to 3: ..."), saying that earlier
+versions of the app cannot open the new links. `check_changelog_promoted.py`
+fails the release without the range; it does not check the explanation.
+
+- v1 (#2378, first released in 0.11.0): `ccdance://1/`, then the share bundle
+    compressed with raw DEFLATE and Base64url-encoded without padding. Still
+    read, never written since v2.
+- v2 (#2781, first released in 0.11.2): `ccdance://2/`, then decimal digits:
+    the bundle compressed by zlib against the frozen preset dictionary
+    (`dance_link_dictionary.dart`, above), the stream's fixed six-byte header
+    left out and its Adler-32 checksum kept, each seven bytes written as
+    seventeen digits (a last group of 1 to 6 bytes as 3, 5, 8, 10, 13 or 15)
+    for the QR code's numeric mode.
 
 ## Open questions (to resolve during implementation, with user input)
 

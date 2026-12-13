@@ -83,6 +83,11 @@ const String kEcdTaxonomyCanonicalRebuildDoneKey =
 const String kSquareTaxonomyCanonicalRebuildDoneKey =
     '__square_taxonomy_canonical_rebuild_done__';
 
+/// App-side name for the one-shot ECD taxonomy v2 canonical/FTS rebuild
+/// marker's denylist entry, as [kEcdTaxonomyCanonicalRebuildDoneKey] is v1's.
+const String kEcdTaxonomyV2CanonicalRebuildDoneKey =
+    '__ecd_taxonomy_v2_canonical_rebuild_done__';
+
 /// App-side name for the storage-owned one-shot repair marker's denylist
 /// entry; the core constant remains the migration source of truth. See the
 /// note above [kTaxonomyV33CanonicalRebuildDoneKey] for why this duplicate
@@ -136,7 +141,7 @@ const String kNormalisationDerivedIndexRepairDoneKey =
 ///   (off / weekly / monthly) and the reminder fires from [kLastBackupAtKey],
 ///   which is the value that must stay local. It was denylisted from G.5
 ///   (#167) until the 2026 audit found it `shareable` in the registry and
-///   "must not travel" here at once; the registry's reading was kept. Thirteen of
+///   "must not travel" here at once; the registry's reading was kept. Fourteen of
 ///   those are named through app-side `k…` duplicates declared above; the
 ///   other thirteen are the core constants exported by `compendium_core`
 ///   ([derivedRebuildRequiredKey], [purgeCorruptionRepairDoneKey],
@@ -194,6 +199,7 @@ const Set<String> kBackupSettingsDenylist = {
   kTaxonomyV39CanonicalRebuildDoneKey,
   kEcdTaxonomyCanonicalRebuildDoneKey,
   kSquareTaxonomyCanonicalRebuildDoneKey,
+  kEcdTaxonomyV2CanonicalRebuildDoneKey,
   kCallersBoxRollAwayRoleRepairDoneKey,
   kRollAwayPreV41HalfSashayRepairDoneKey,
   kCallersBoxRollAwayStayPutRepairDoneKey,
