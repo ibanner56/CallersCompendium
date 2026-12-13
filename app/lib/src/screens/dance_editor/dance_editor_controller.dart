@@ -2133,6 +2133,9 @@ class DanceEditorController extends ChangeNotifier {
 
   void setForm(DanceForm value) {
     final from = _form;
+    // The bar an English dance's counts are in as it is left, which a
+    // change back to contra reads its converted counts in.
+    final leftBar = from == DanceForm.ecd ? _englishBar() : null;
     _fitFormationToForm(from: from, to: value);
     _form = value;
     _followForm();
@@ -2168,7 +2171,7 @@ class DanceEditorController extends ChangeNotifier {
       if (from == DanceForm.contra && value == DanceForm.ecd) {
         _countTwinsInBars();
       } else if (from == DanceForm.ecd && value == DanceForm.contra) {
-        _restoreContraCounts(converted);
+        _restoreContraCounts(converted, englishBar: leftBar);
       }
     }
     recomputeWarnings();
@@ -2180,10 +2183,12 @@ class DanceEditorController extends ChangeNotifier {
   /// What the latest change of Type from contra to English did to each
   /// count it converted ([_countTwinsInBars]), by draft id: the contra count,
   /// whether the count was the caller's own ([FigureDraft.beatsTouched])
-  /// before, and the draft as the change left it. A change of Type straight
-  /// back to contra gives each draft still exactly as it was left its contra
-  /// count again ([_restoreContraCounts]); any change of Type clears it, so
-  /// after a detour through another Type nothing is given back.
+  /// before, and the draft as the change left it in what governs its usual
+  /// count ([_countingShape]). A change of Type straight back to contra
+  /// gives each draft unchanged since in that, and still holding its contra
+  /// count in the dance's bars, its contra count again
+  /// ([_restoreContraCounts]); any change of Type clears it, so after a
+  /// detour through another Type nothing is given back.
   ///
   /// Transient: never persisted, and not in a snapshot. Each undo step keeps
   /// the record it was pushed with ([_typeChangeCountsAt]; a merge of people,
@@ -2244,14 +2249,7 @@ class DanceEditorController extends ChangeNotifier {
   /// rejected alternative also converted a group count whose figures none
   /// was, which would leave the group disagreeing with them instead.
   void _countTwinsInBars() {
-    final structure = typedPhraseStructure;
-    if (structure == null) return;
-    final perBar = danceBeatsPerBar(
-      _form,
-      structure,
-      meter: meterController.text.trim(),
-      beatsPerBar: beatsPerBar,
-    );
+    final perBar = _englishBar();
     if (perBar == null || perBar == contraBeatsPerBar) return;
     final before = <FigureDraft, ({int contra, bool beatsTouched})>{};
     void convert(FigureDraft draft, int counted) {
@@ -2313,9 +2311,9 @@ class DanceEditorController extends ChangeNotifier {
     }
 
     visit(figureDrafts, sharesSpan: false);
-    // Each converted draft as the whole change left it, a group with its
-    // converted figures and count, which a change back must find unchanged
-    // in what governs its count ([_countingShape]).
+    // Each converted draft as the change left it in what governs its usual
+    // count ([_countingShape]), a group with its figures, which a change
+    // back must find unchanged.
     _typeChangeCounts = Map.unmodifiable({
       for (final MapEntry(key: draft, value: was) in before.entries)
         if (draft.toFigure() case final figure?)
@@ -2325,6 +2323,21 @@ class DanceEditorController extends ChangeNotifier {
             converted: _countingShape(figure),
           ),
     });
+  }
+
+  /// The beats in a bar an English dance's figures are counted in, as a save
+  /// counts them ([danceBeatsPerBar], as [_otherFormFiguresWarning] reads
+  /// it), from its phrases, Meter and Counted in count as they now stand;
+  /// null where the phrases differ in beats per bar or do not parse.
+  int? _englishBar() {
+    final structure = typedPhraseStructure;
+    if (structure == null) return null;
+    return danceBeatsPerBar(
+      DanceForm.ecd,
+      structure,
+      meter: meterController.text.trim(),
+      beatsPerBar: beatsPerBar,
+    );
   }
 
   /// The params a change of the editor's dialect writes again
@@ -2337,19 +2350,20 @@ class DanceEditorController extends ChangeNotifier {
     containerTitleKey,
   };
 
-  /// [figure] as far as its count goes, for [_restoreContraCounts]: its move
-  /// and its params, with its figures (a group's) likewise, and without its
-  /// note, the params a dialect change writes again ([_dialectTextParams]),
-  /// its walkthrough and wording, and its progression mark. A change of Type
-  /// shows the figures' text in the new form's dialect ([_followForm]), so a
-  /// note naming a role reads differently in contra and English; and a note
-  /// edited while English leaves the count as much the contra count's as
-  /// before.
+  /// [figure] as far as its usual count goes, for [_restoreContraCounts]:
+  /// its move and its params, with its figures (a group's) likewise, and
+  /// without its counts, its note, the params a dialect change writes again
+  /// ([_dialectTextParams]), its walkthrough and wording, and its progression
+  /// mark. A change of Type shows the figures' text in the new form's dialect
+  /// ([_followForm]), so a note naming a role reads differently in contra
+  /// and English; a note edited while English leaves the count as much the
+  /// contra count's as before; and the counts are checked on their own, in
+  /// the bars the dance is left in.
   static Figure _countingShape(Figure figure) => Figure(
     move: figure.move,
     params: {
       for (final MapEntry(:key, :value) in figure.params.entries)
-        if (!_dialectTextParams.contains(key))
+        if (key != 'beats' && !_dialectTextParams.contains(key))
           key: key == 'figures' && figure.isContainer
               ? [for (final child in figure.subFigures) _countingShape(child)]
               : value,
@@ -2362,27 +2376,37 @@ class DanceEditorController extends ChangeNotifier {
   static const _beatsSpec = ParamSpec(ParamKind.beats, defaultValue: null);
 
   /// Gives each draft the latest change of Type from contra to English
-  /// converted ([_typeChangeCounts], [converted]), and that is still as that
-  /// change left it in what governs its count ([_countingShape]), its contra
-  /// count again, and whether it was the caller's own, on a change of Type
-  /// straight back to contra ([setForm]), so contra, English, contra and
-  /// English again does not convert a count twice (a pass through 2, 4 and 8
-  /// beats in 4/4). A draft whose count, settings or move has changed since
-  /// (a count the caller or a Meter edit that kept its bars changed; a swing
-  /// given a balance; a row picked again; a group's figures so changed) is
-  /// left as it is, as the contra count may no longer be its own; its note,
-  /// and text the dialect writes again, do not count. A group whose count
-  /// follows its sides follows them again.
+  /// converted ([_typeChangeCounts], [converted]) its contra count again,
+  /// and whether it was the caller's own, on a change of Type straight back
+  /// to contra ([setForm]), so contra, English, contra and English again
+  /// does not convert a count twice (a pass through 2, 4 and 8 beats in
+  /// 4/4). It must still be as that change left it in what governs its
+  /// usual count ([_countingShape]: its move and settings, a group's figures
+  /// likewise), and its count must still be its contra count in the bars
+  /// the dance is left in ([englishBar], [contraCountInBars]; with no one
+  /// bar, or a bar of two, the contra count itself). So a count a Meter or
+  /// phrase edit moved to keep its bars is given back, while one the caller
+  /// changed to a length of their own, a swing given a balance, or a row
+  /// picked again as another move, is left as it is: what it now holds is
+  /// the caller's, not the contra count converted. Its note, and text the
+  /// dialect writes again, do not count. A group whose count follows its
+  /// sides follows them again.
   /// *Agent's call* (the coordinating session's, on review): the rejected
   /// alternatives only skipped drafts already converted on the next change
   /// to English, which leaves English counts in a contra dance; matched the
   /// count alone, which restored a count to a figure whose settings had
-  /// changed; and matched exactly, text included, which a dialect re-render
-  /// or a note edit breaks.
-  void _restoreContraCounts(Map<String, _TypeChangeCount> converted) {
+  /// changed; matched exactly, text included, which a dialect re-render or
+  /// a note edit breaks; and matched the recorded count, which a Meter edit
+  /// that keeps the bars breaks.
+  void _restoreContraCounts(
+    Map<String, _TypeChangeCount> converted, {
+    required int? englishBar,
+  }) {
     if (converted.isEmpty) return;
-    // Which drafts are unchanged, read before any is restored, since a
-    // group's figure holds its figures' counts.
+    int expected(int contra) => englishBar == null
+        ? contra
+        : contraCountInBars(contra, englishBar) ?? contra;
+    // Which drafts are unchanged, read before any is restored.
     final unchanged = <FigureDraft, _TypeChangeCount>{};
     void find(List<FigureDraft> drafts) {
       for (final draft in drafts) {
@@ -2390,6 +2414,7 @@ class DanceEditorController extends ChangeNotifier {
         final record = converted[draft.id];
         if (record != null &&
             draft.beatsTouched &&
+            draft.params['beats'] == expected(record.contra) &&
             switch (draft.toFigure()) {
               final figure? => _countingShape(figure) == record.converted,
               null => false,

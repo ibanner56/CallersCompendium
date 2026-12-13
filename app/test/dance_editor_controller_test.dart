@@ -2455,7 +2455,7 @@ void main() {
 
     final [sequence, meanwhile] = controller.figureDrafts;
     expect(sequence.containerTitle, 'Open robins chain to neighbor');
-    expect(meanwhile.meanwhileSides!.first.containerTitle, 'larks lead');
+    expect(meanwhile.meanwhileSides!.first.containerTitle, 'larks first');
 
     final [top, nested] = figuresOf(controller.buildDance());
     expect(top.containerTitle, 'Open role2s chain to neighbor');
@@ -6035,6 +6035,7 @@ void main() {
       String meter = '',
       List<Figure>? figures,
       DialectsByForm? dialects,
+      String phraseStructure = '',
     }) async {
       await repos.dances.create(
         Dance(
@@ -6043,6 +6044,7 @@ void main() {
           form: DanceForm.contra,
           formation: const Formation(FormationShape.dupleImproper),
           meter: meter,
+          phraseStructure: phraseStructure,
           figures:
               figures ??
               [
@@ -6385,6 +6387,17 @@ void main() {
               Figure(move: 'star', params: const {'beats': 8}),
             ],
             beats: 16,
+            title: 'larks first',
+          ),
+          // The formation's own words, which name a role too.
+          Figure(
+            move: 'balance',
+            params: const {
+              'who': 'everyone',
+              'formation': 'custom',
+              'formationText': 'larks in the middle',
+              'beats': 4,
+            },
           ),
         ],
       );
@@ -6394,17 +6407,77 @@ void main() {
           for (final c in d.containerChildren ?? const <FigureDraft>[]) c.beats,
         ],
       ];
+      // A change of dialect replaces the rows' drafts, so each is read anew.
+      FigureDraft group() => controller.figureDrafts[1];
+      FigureDraft balance() => controller.figureDrafts[2];
       controller.setForm(DanceForm.ecd);
-      expect(all(), [4, 32, 16, 16]);
-      // The note is shown in English's role words.
+      expect(all(), [4, 32, 16, 16, 8]);
+      // The text is shown in English's role words.
       expect(controller.figureDrafts.first.note, isNot('larks pass right'));
-      controller.figureDrafts.last.containerChildren!.first.note = 'slowly';
+      expect(group().containerTitle, isNot('larks first'));
+      expect(balance().params['formationText'], isNot('larks in the middle'));
+      group().containerChildren!.first.note = 'slowly';
       controller.pushUndoNow();
       controller.setForm(DanceForm.contra);
       expect(controller.figureDrafts.first.note, 'larks pass right');
-      expect(all(), [2, 16, 8, 8]);
+      expect(group().containerTitle, 'larks first');
+      expect(balance().params['formationText'], 'larks in the middle');
+      expect(all(), [2, 16, 8, 8, 4]);
       controller.setForm(DanceForm.ecd);
-      expect(all(), [4, 32, 16, 16]);
+      expect(all(), [4, 32, 16, 16, 8]);
+    });
+
+    test('a count a Meter or phrase edit moved to keep its bars is given its '
+        'contra count back, and one the caller changed is not', () async {
+      final figures = [
+        Figure(move: 'pass_through', params: const {'beats': 2}),
+        Figure(move: 'circle', params: const {'beats': 8}),
+      ];
+      List<int> beats(DanceEditorController c) => [
+        for (final d in c.figureDrafts) d.beats,
+      ];
+
+      // The Meter, while English.
+      var controller = await openContra(
+        openTestRepositories(),
+        meter: '3/4',
+        figures: figures,
+      );
+      controller.setForm(DanceForm.ecd);
+      expect(beats(controller), [3, 12]);
+      typeMeter(controller, '4/4');
+      expect(beats(controller), [4, 16]);
+      controller.setForm(DanceForm.contra);
+      expect(beats(controller), [2, 8]);
+      controller.setForm(DanceForm.ecd);
+      expect(beats(controller), [4, 16]);
+
+      // The phrases, while English, with no Meter.
+      controller = await openContra(
+        openTestRepositories(),
+        phraseStructure: '4*8*3',
+        figures: figures,
+      );
+      controller.setForm(DanceForm.ecd);
+      expect(beats(controller), [3, 12]);
+      controller.setPhraseStructureText('4*8*4', typed: false);
+      expect(beats(controller), [4, 16]);
+      controller.setForm(DanceForm.contra);
+      expect(beats(controller), [2, 8]);
+
+      // A count the caller changed, then moved by the Meter: theirs.
+      controller = await openContra(
+        openTestRepositories(),
+        meter: '3/4',
+        figures: figures,
+      );
+      controller.setForm(DanceForm.ecd);
+      controller.figureDrafts.first.params['beats'] = 6;
+      controller.pushUndoNow();
+      typeMeter(controller, '4/4');
+      expect(beats(controller), [8, 16]);
+      controller.setForm(DanceForm.contra);
+      expect(beats(controller), [8, 8]);
     });
 
     test('a count its conversion would take past a count\'s bound is left '
