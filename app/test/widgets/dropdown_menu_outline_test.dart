@@ -25,10 +25,11 @@ Widget _formField() => EnumDropdown<_Pick>(
 /// A Settings row's trailing control, as every Settings dropdown row builds
 /// it.
 Widget _rowControl() => SettingsDropdownRow(
-  title: const Text('Row'),
-  dropdownBuilder: (expanded) => AppDropdownField<_Pick>(
+  title: 'Row',
+  dropdownBuilder: (expanded, label) => AppDropdownField<_Pick>(
     key: const ValueKey('pick-field'),
     compact: true,
+    semanticLabel: label,
     fillWidth: expanded,
     value: _Pick.first,
     entries: [

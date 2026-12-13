@@ -267,34 +267,31 @@ void main() {
   });
 
   group('a petronella after a balance in a shape', () {
+    // The balance in a shape stays its own figure (no fold claims it), and
+    // the petronella's balance is what its own line says (contra v41: a line
+    // that states none is `balance: false`).
     test('keeps the balance its own line states', () async {
       final figures = await _figuresFor([
         '(4) Balance diamond',
         '(4) Balance and petronella',
       ]);
       expect(figures, hasLength(2));
+      expect(figures.first.params['formation'], 'diamond');
       expect(figures.last.move, 'petronella');
-      expect(figures.last.params.containsKey('balance'), isFalse);
+      expect(figures.last.params['balance'], isTrue);
     });
 
-    test('keeps the balance its 8 beats imply', () async {
-      final figures = await _figuresFor([
-        '(4) Balance star (RH)',
-        '(8) Petronella turn',
-      ]);
-      expect(figures, hasLength(2));
-      expect(figures.last.params.containsKey('balance'), isFalse);
-    });
-  });
-
-  group('a petronella the rule leaves alone', () {
-    test("after a subset's balance, which is not the ring's", () async {
+    test("after a subset's balance, which stays its own figure", () async {
+      // A partner two-person petronella is one a plain `Partner balance`
+      // folds into, so only the shape holds this balance back.
       final figures = await _figuresFor([
         '(4) Partner balance diamond',
-        '(4) Petronella turn',
+        '(4) Partner two-person petronella turn',
       ]);
       expect(figures, hasLength(2));
-      expect(figures.last.params.containsKey('balance'), isFalse);
+      expect(figures.first.move, 'balance');
+      expect(figures.first.note, 'diamond');
+      expect(figures.last.params['balance'], isFalse);
     });
 
     test('in a named compound, which stays whole', () async {
@@ -304,52 +301,10 @@ void main() {
         '  (4) Petronella turn',
       ]);
       expect(figures.single.move, 'sequence');
-      expect(
-        figures.single.subFigures.last.params.containsKey('balance'),
-        isFalse,
-      );
-    });
-
-    test('that a later line folds into, which keeps that fold', () async {
-      final figures = await _figuresFor([
-        '(4) Balance star (RH)',
-        '(4) Petronella',
-        '(0) Form facing star',
+      expect(figures.single.subFigures.map((f) => f.move), [
+        'balance',
+        'petronella',
       ]);
-      expect(figures, hasLength(2));
-      expect(figures.last.note, 'form facing star');
-      // Taken in by that fold, it is no longer the line's own petronella, so
-      // the rule leaves its balance as it was (the agent's call).
-      expect(figures.last.params.containsKey('balance'), isFalse);
-    });
-  });
-
-  group('a petronella the rule leaves alone, continued', () {
-    test("after a subset's balance in the app's own wording", () async {
-      final figures = await _figuresFor([
-        '(4) Partner balance in a diamond',
-        '(4) Petronella turn',
-      ]);
-      expect(figures.first.params['formation'], 'diamond');
-      expect(figures.last.params.containsKey('balance'), isFalse);
-    });
-
-    test('on an either-or line', () async {
-      final figures = await _figuresFor([
-        '(4) Balance ring of three',
-        '(4) Petronella turn // swing',
-      ]);
-      expect(figures.last.move, 'petronella');
-      expect(figures.last.params.containsKey('balance'), isFalse);
-    });
-
-    test('after an either-or line', () async {
-      final figures = await _figuresFor([
-        '(4) Balance star (RH) // balance diamond',
-        '(4) Petronella turn',
-      ]);
-      expect(figures.last.move, 'petronella');
-      expect(figures.last.params.containsKey('balance'), isFalse);
     });
   });
 

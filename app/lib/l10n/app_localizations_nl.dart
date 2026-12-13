@@ -13362,6 +13362,9 @@ class AppLocalizationsNl extends AppLocalizations {
   String get settingsCallingCardsHeightLabel => 'Hoogte';
 
   @override
+  String get settingsCallingCardsUnitLabel => 'Eenheid';
+
+  @override
   String get settingsCallingCardsUnitInches => 'Inch';
 
   @override

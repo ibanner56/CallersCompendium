@@ -215,12 +215,13 @@ class _CalendarSettingsTilesState extends State<CalendarSettingsTiles> {
         ),
         SettingsDropdownRow(
           tileKey: const ValueKey('calendar-settings-window'),
-          title: Text(l10n.calendarWindowTitle),
+          title: l10n.calendarWindowTitle,
           subtitle: Text(l10n.calendarWindowSubtitle),
           isThreeLine: true,
-          dropdownBuilder: (expanded) => AppDropdownField<int>(
+          dropdownBuilder: (expanded, label) => AppDropdownField<int>(
             key: const ValueKey('calendar-settings-window-field'),
             compact: true,
+            semanticLabel: label,
             fillWidth: expanded,
             value: settings?.windowMonths ?? kCalendarImportDefaultWindowMonths,
             onChanged: (v) {
@@ -262,17 +263,18 @@ class _CalendarSettingsTilesState extends State<CalendarSettingsTiles> {
         if (_onStartup)
           SettingsDropdownRow(
             tileKey: const ValueKey('calendar-settings-startup-mode'),
-            title: Text(l10n.calendarStartupModeTitle),
+            title: l10n.calendarStartupModeTitle,
             subtitle: Text(
               _startupMode == CalendarStartupMode.report
                   ? l10n.calendarStartupModeReportSubtitle
                   : l10n.calendarStartupModeAddSubtitle,
             ),
             isThreeLine: true,
-            dropdownBuilder: (expanded) =>
+            dropdownBuilder: (expanded, label) =>
                 AppDropdownField<CalendarStartupMode>(
                   key: const ValueKey('calendar-settings-startup-mode-field'),
                   compact: true,
+                  semanticLabel: label,
                   fillWidth: expanded,
                   value: _startupMode,
                   onChanged: (v) {

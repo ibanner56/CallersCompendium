@@ -4594,21 +4594,12 @@ subject, so its display text reads back.
   5 dances by #2809's count) is a balance in the custom shape `ring of
   three`, the bracketed group its note, and no longer folds into the
   petronella after it: the maintainer asked for the balance, then the
-  petronella without one, so that petronella states `balance: false` (the
-  move's default is a balance), within the limits below. A petronella in a
-  `;` clause, or on a line of its own counted other than 4, keeps the
-  default. *(Agent's call: a custom shape, not a ring
-  with the size as a note, which would say a ring of the whole set.)* The
-  same goes for a petronella after any other balance by everyone in a
-  shape, but only a 4-beat one whose line never says `balance`, only within
-  a phrase, neither line an either-or line, and only one no fold or compound
-  took in: the rule runs after the cross-line merge, on the phrase's
-  top-level figures (`_unbalancePetronellasAfterShapes`) *(agent's call;
-  rejected: the ring of three alone)*. A petronella that took a `(0) Form
-  facing star` note is one a fold took in, so it keeps its default balance. A subset's balance (`Partner balance diamond`) is not the
-  ring's, so the petronella after it keeps its balance, as after a plain
-  `Partner balance`. Re-check, which reads one figure at a time, leaves
-  a petronella imported before this as it was. The balance's `who` stays
+  petronella without one. A balance in a shape is held out of every fold
+  (`balanceStatesShape`), and the petronella keeps the balance its own line
+  states, as every Caller's Box petronella does since contra v41: a line that
+  states none is `balance: false`. *(Agent's call: a custom shape, not a
+  ring with the size as a note, which would say a ring of the whole set.)*
+  The balance's `who` stays
   `everyone`, as `[Groups of four] balance ring` reads as the whole set's
   ring balance, though the bracketed group names a subset *(agent's call,
   not yet put to the maintainer)*.

@@ -170,6 +170,45 @@ const _sites = <String, List<(String, String)>>{
 
 const _wrapper = 'lib/src/widgets/app_dropdown_field.dart';
 
+/// Dropdowns with no name of their own that holds whatever their value:
+/// nothing in their decoration names them (`labelText` or `label`) and they
+/// have no `semanticLabel`, by file, then the source text of the `key`
+/// argument, with why each is left so. A name beside a field is a node of its own, and a
+/// `Semantics(label:)` around it is too, so neither names the field (#2906).
+/// An entry that gains a name must leave the list.
+const _unnamedAllowlist = <String, Map<String, String>>{
+  'lib/src/screens/dance_editor/links_editor.dart': {
+    r"ValueKey('link-kind-${draft.id}')":
+        'A link row\'s kind; found unnamed while fixing #2906, which did not '
+        'cover the dance editor, and left for a change of its own.',
+  },
+  'lib/src/screens/dialect_editor_screen.dart': {
+    "const ValueKey('dialect-add-move')":
+        'Named by its hint, which the decorator puts on the field\'s node '
+        'as its label; the hint always shows, as the field clears after '
+        'each pick.',
+    "const ValueKey('dialect-add-move-wording')":
+        'Named by its hint, which the decorator puts on the field\'s node '
+        'as its label; the hint always shows, as the field clears after '
+        'each pick.',
+    "const ValueKey('dialect-add-dancer')":
+        'Named by its hint, which the decorator puts on the field\'s node '
+        'as its label; the hint always shows, as the field clears after '
+        'each pick.',
+  },
+  'lib/src/screens/import_csv_mapping.dart': {
+    r"ValueKey('csv-column-$index')":
+        'Named by the column heading above it, a node of its own; found while '
+        'fixing #2906, which did not cover CSV import, and left for a change '
+        'of its own.',
+  },
+};
+
+/// Whether a dropdown's arguments name it for assistive technology.
+bool _namesItself(Map<String, String> args) =>
+    args.containsKey('semanticLabel') ||
+    RegExp(r'\b(labelText|label)\s*:').hasMatch(args['decoration'] ?? '');
+
 /// Files that may still build a plain `DropdownButton`, each with the reason
 /// its menu can go without the High contrast outline. A plain
 /// `DropdownButton` paints its menu with a fixed decoration that no theme can
@@ -278,6 +317,60 @@ final AppDropdownField<int> f = g;
     expect(src, contains('DropdownButtonFormField'));
     expect(_code(src), isNot(contains('DropdownButtonFormField')));
     expect(_code('a; // x\nb'), 'a; \nb');
+  });
+
+  test('every dropdown is named for assistive technology, or listed with '
+      'why not', () {
+    final unnamed = <String, Set<String>>{};
+    for (final file in _dartSources()) {
+      final path = file.path.replaceAll(r'\', '/');
+      if (path == _wrapper) continue;
+      final src = file.readAsStringSync();
+      for (final open in appDropdownCalls(src)) {
+        final args = _topLevelArgs(src, open);
+        if (!_namesItself(args)) {
+          (unnamed[path] ??= {}).add(args['key'] ?? '');
+        }
+      }
+    }
+    expect(unnamed, {
+      for (final MapEntry(:key, :value) in _unnamedAllowlist.entries)
+        key: value.keys.toSet(),
+    });
+    for (final reasons in _unnamedAllowlist.values) {
+      for (final reason in reasons.values) {
+        expect(reason.length, greaterThan(40), reason: 'a reason, not a tag');
+      }
+    }
+  });
+
+  test('the naming scan tells a named dropdown from an unnamed one', () {
+    // Positive and negative controls, through the same argument parser.
+    bool named(String src) =>
+        _namesItself(_topLevelArgs(src, appDropdownCalls(src).single));
+    expect(named('AppDropdownField<int>(key: a, semanticLabel: n)'), isTrue);
+    expect(
+      named('AppDropdownField(decoration: InputDecoration(labelText: t))'),
+      isTrue,
+    );
+    expect(
+      named('AppDropdownField(decoration: InputDecoration(label: Text(t)))'),
+      isTrue,
+    );
+    expect(named('AppDropdownField<int>(key: a, compact: true)'), isFalse);
+    expect(
+      named('AppDropdownField(decoration: InputDecoration(hintText: h))'),
+      isFalse,
+    );
+    expect(
+      named('AppDropdownField(\n  // labelText: t\n  key: a,\n)'),
+      isFalse,
+    );
+    // An entry's label is the entry's, not the field's.
+    expect(
+      named('AppDropdownField(entries: [AppDropdownEntry(label: x)])'),
+      isFalse,
+    );
   });
 
   test('every form dropdown has a recorded typing choice', () {
