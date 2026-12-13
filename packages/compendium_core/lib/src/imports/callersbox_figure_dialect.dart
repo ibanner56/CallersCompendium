@@ -387,8 +387,10 @@ final RegExp _tcbCommaShiftRe = RegExp(
 ///   `Circle left 3/4; face up` yields `circle` plus the note `face up` instead
 ///   of one custom figure. Nothing is lost and no move is fabricated — the same
 ///   trade #729 made for annotations. Every clause outside the allowlist still
-///   collapses the whole line (`…; bend the line`, `…; separate`, and
-///   every unapproved `form <formation>` label). Exact approved formation labels
+///   collapses the whole line (`…; bend the line`, and every unapproved
+///   `form <formation>` label) here; a relational trailer (`…; separate`,
+///   `. Others follow`) on a line left custom is then the figure's note
+///   ([tcbFigureWithTrailerNote], S8). Exact approved formation labels
 ///   use the note fallback, and `fall back` is consumed only after an approved
 ///   parent move. The note is the
 ///   SCRUBBED clause, so it is canonical (`; face women` is stored as
@@ -470,12 +472,51 @@ List<Figure> parseFigureLines(
   FigureFrontEnd frontEnd = canonicalFigureFrontEnd,
   bool laterClausesShareLineCount = false,
 }) {
+  final lines = _parseFigureLinesUntrailed(
+    rawText,
+    beats: beats,
+    progression: progression,
+    taxonomy: taxonomy,
+    scrub: scrub,
+    frontEnd: frontEnd,
+    laterClausesShareLineCount: laterClausesShareLineCount,
+  );
+  // S8 (the maintainer's request, 2026-12-12): a line that stays custom but
+  // is one figure and a relational trailer is that figure, the trailer its
+  // note ([tcbFigureWithTrailerNote]). Not with the batch D qualifier
+  // readings off: that reading promises how a `;` line read before them.
+  if (identical(frontEnd, tcbFigureFrontEnd) &&
+      !_qualifierNotesOff &&
+      lines.length == 1 &&
+      lines.single.isCustom) {
+    final trailed = tcbFigureWithTrailerNote(
+      rawText,
+      beats: beats,
+      progression: progression,
+      taxonomy: taxonomy,
+      scrub: scrub,
+    );
+    if (trailed != null) return [trailed];
+  }
+  return lines;
+}
+
+/// [parseFigureLines] without the relational-trailer reading.
+List<Figure> _parseFigureLinesUntrailed(
+  String rawText, {
+  int beats = 0,
+  bool progression = false,
+  Taxonomy? taxonomy,
+  String Function(String)? scrub,
+  FigureFrontEnd frontEnd = canonicalFigureFrontEnd,
+  bool laterClausesShareLineCount = false,
+}) {
   if (_eitherOrSpansClauses(rawText, frontEnd) &&
       (hasTopLevelSeparator(rawText, ';') ||
           hasTopLevelSeparator(rawText, '||') ||
           splitTopLevelOnWord(rawText, whileConnective) != null)) {
     return runZoned(
-      () => parseFigureLines(
+      () => _parseFigureLinesUntrailed(
         rawText,
         beats: beats,
         progression: progression,
@@ -1011,10 +1052,13 @@ const int _maxNoteFallbackClauses = 8;
 ///   `endFacing` rather than a note ([tcbWithEndFacing], 2026-12-12).
 /// - **`finish proper` — 137**, and **`return to place` — 235.** Matched as
 ///   EXACT phrases, not prefixes. That is what keeps out the neighbouring
-///   wordings the maintainer did NOT rule on (`finish improper`,
-///   `finish progressed`, `finish next to partner`, `finish with …`,
-///   `return to original place`, `return to place. role2 one follow`) and,
-///   deliberately, the whole `cast up/down/back to place` family. A cast is a
+///   wordings the maintainer did NOT rule on here (`finish improper`,
+///   `finish progressed`, `finish next to partner`, `finish with …`) and,
+///   deliberately, the whole `cast up/down/back to place` family. `return
+///   to original place` is not a clause note here; after a star, hey,
+///   dolphin hey or swing it is the figure's note through
+///   [tcbFigureWithTrailerNote] (S8, 2026-12-12), on a line this leaves
+///   custom. A cast is a
 ///   move, never commentary: since taxonomy v40 (#770) such a clause reads as
 ///   a `cast` figure of its own, so it must not be swept into a note.
 /// - **`role2s turn around` (132) and `role1s turn around` (96) are NOT
@@ -2640,7 +2684,7 @@ const int _maxEitherOrAlternatives = 4;
 /// when another reader claims the line). A line with the word twice, or one marked `(continued)` (the second
 /// half of a modified contra corners split across phrases, which as a figure
 /// of its own would state a second contra corners), stays as it read before
-/// *(the `(continued)` exclusion: agent's call)*. So does a line whose
+/// (the `(continued)` exclusion: the maintainer, 2026-12-12). So does a line whose
 /// `modified` is not followed by a word (`Hey modified (WR;PL;MR;NL)`, not
 /// corpus wording), where the word qualifies nothing the line goes on to name
 /// *(agent's call; the rejected alternative read it as a note wherever it
@@ -7735,8 +7779,9 @@ const String _holeInTheWallTitle = 'Hole-in-the-wall trade';
 ///   which a pass through and a turn alone do not, so it is left to the
 ///   reading it had (a sequence of its steps); one whose steps are the
 ///   ruling's (16953) is the trade with the note `modified`. Typed entry and
-///   Re-check, which see no steps, leave a `Modified` line custom *(agent's
-///   call, pending the maintainer)*.
+///   Re-check, which see no steps, leave a `Modified` line custom. The
+///   maintainer confirmed the five headings' reading on 2026-12-12; the
+///   typed and Re-checked line is the agent's call.
 /// - [steps], when the caller has the heading's own steps: a step round by
 ///   the left makes the pass through's shoulder left, not the ruling's right
 ///   *(agent's call)*.
@@ -7889,6 +7934,232 @@ Figure? tcbNamedModifier(
     beats: safeBeats,
     progression: progression,
   );
+}
+
+// --- S8: a figure with a relational trailer --------------------------------
+
+/// The longest Caller's Box line [tcbFigureWithTrailerNote] reads. Twice a
+/// clause note's cap: a figure and its trailer.
+const int _maxTrailerLine = kMaxClauseNote * 2;
+
+/// A dancer or group a trailer clause names: `others`, `twos`, `role1 one`,
+/// `W2+M3`. Bounded, no nesting.
+const String _trailerDancer =
+    r'(?:the\s+)?(?:others|everyone|ones|twos|threes|fours|fives|sixes|'
+    r'role[12]s?(?:\s+(?:one|two|three|four))?|partners?|neighbors?|'
+    r'centers|ends|heads|sides|[MWN][1-4](?:\+[MW][1-4])?)';
+
+/// Dancers named together: `Threes and fours`, `Threes through sixes`.
+const String _trailerDancers =
+    '$_trailerDancer(?:\\s+(?:and|through)\\s+$_trailerDancer)?';
+
+/// A place a relational clause ends at: `to place`, `to original places`,
+/// `to starting place of 2A1`, `to middle`, `to second place`.
+const String _trailerPlace =
+    r'to\s+(?:(?:original|starting|progressed|home|second|first|next)\s+)?'
+    r'(?:place|places|middle|position)(?:\s+of\s+\w+)?';
+
+/// A trailer clause in which dancers follow (`Others follow`, `following
+/// twos`, `role2s follow partner`, `Ones follow to second place`): read only
+/// after a figure in [_followHeads], whose path they follow. Not `follows`:
+/// The Caller's Box writes the verb `follow` or `following`, and `Follows` is
+/// the Leads/Follows dialect's role2 (`Follows chain`), a figure's subject.
+final RegExp _followClauseRe = RegExp(
+  '^(?:$_trailerDancers\\s+)?(?:follow|following)'
+  '(?:\\s+$_trailerDancers)?(?:\\s+$_trailerPlace)?\$',
+  caseSensitive: false,
+);
+
+/// A trailer clause in which dancers separate, with no destination: `twos
+/// separate`, `separate`.
+final RegExp _separateClauseRe = RegExp(
+  '^(?:$_trailerDancers\\s+)?separate\$',
+  caseSensitive: false,
+);
+
+/// A trailer clause that returns to where the dancers began, with no
+/// dancers of its own: `return to original places`, `return to starting
+/// place of A1 [with N2]`. Not to a progressed, next or other place: that
+/// is a trip.
+/// Read only as the whole trailer, after a figure in [_returnHeads].
+final RegExp _returnClauseRe = RegExp(
+  r'^return\s+to\s+(?:(?:original|starting|home)\s+)?places?'
+  r'(?:\s+of\s+\w+)?'
+  '(?:\\s*\\[with\\s+(?:$_trailerDancers|square\\s+#\\d)\\])?\$',
+  caseSensitive: false,
+);
+
+/// A trailer clause that only says whom a dancer passes or what the lines
+/// do: `past threes`, `in center`, `inverting lines`, `next empty
+/// position`, `polka step`.
+final RegExp _positionClauseRe = RegExp(
+  '^(?:past\\s+$_trailerDancers|in\\s+(?:the\\s+)?center|'
+  r'inverting\s+lines|next\s+empty\s+position|polka\s+step)$',
+  caseSensitive: false,
+);
+
+/// The clauses of a trailer: split at its top-level `; `, `. `, `, ` and
+/// ` (`, each without wrapping parentheses.
+List<String> _trailerClauses(String trailer) {
+  final out = <String>[];
+  var start = 0;
+  void add(String part) {
+    var p = part.trim();
+    if (p.startsWith('(') && p.endsWith(')')) {
+      p = p.substring(1, p.length - 1).trim();
+    }
+    if (p.isEmpty) return;
+    final inner = _topLevelTrailerCuts(p);
+    if (inner.isNotEmpty && p != part.trim()) {
+      out.addAll(_trailerClauses(p));
+      return;
+    }
+    out.add(p);
+  }
+
+  for (final (s, e) in _topLevelTrailerCuts(trailer)) {
+    // `, (` is two cuts that overlap: the second starts inside the first.
+    if (s < start) continue;
+    add(trailer.substring(start, s));
+    start = e;
+  }
+  add(trailer.substring(start));
+  return out;
+}
+
+/// A Caller's Box line that reads as one figure and then a relational
+/// trailer that reads as nothing: `Ones cast down to bottom, inverting
+/// lines. Others follow`, `Twos lead up. Ones follow`, `Partner swing (in
+/// center); twos separate`. The figure with the trailer as its note (the maintainer's
+/// request, 2026-12-12: "accept those lines with the declined trailer passed
+/// through to a note on the recognized figure"), or `null`.
+///
+/// The figure is the longest part before a top-level `; `, `. `, `, ` or
+/// ` (` that [parseFigureLine] reads, and the trailer everything after it
+/// (a trailer that is one `( … )` is already a note before this reader:
+/// `Partner swing (twos separate)`). *Agent's calls*:
+/// - every clause of the trailer must be one of a few relational or
+///   position shapes ([_trailerIsRelational]), an allowlist, so any other
+///   trailing clause keeps its line as it was and no figure is buried in a
+///   note (`role1s go forward; turn alone; return` declines);
+/// - a line with `continued` declines: it marks the rest of a figure begun
+///   in the phrase before (the maintainer confirmed, 2026-12-12).
+///
+/// [parseFigureLines] and Re-check (`_attemptLine`) try it only on a line
+/// that otherwise stays custom.
+Figure? tcbFigureWithTrailerNote(
+  String rawText, {
+  required int beats,
+  bool progression = false,
+  Taxonomy? taxonomy,
+  String Function(String)? scrub,
+}) {
+  // Bounded before the scrub too, so a hostile line costs nothing here
+  // (scrubbing only ever shortens a line by its markup).
+  if (rawText.length > _maxTrailerLine * 2) return null;
+  final text = (scrub ?? scrubFigureText)(rawText).trim();
+  if (text.isEmpty || text.length > _maxTrailerLine) return null;
+  if (_continuedRe.hasMatch(text)) return null;
+  final cuts = _topLevelTrailerCuts(text);
+  for (final (start, end) in cuts.reversed) {
+    final head = text.substring(0, start).trim();
+    if (head.isEmpty) continue;
+    final read = parseFigureLine(
+      head,
+      beats: beats,
+      progression: progression,
+      taxonomy: taxonomy,
+      scrub: scrub,
+      frontEnd: tcbFigureFrontEnd,
+    );
+    if (read == null || read.isCustom) continue;
+    final trailer = text.substring(end).trim();
+    if (!_trailerIsRelational(trailer, head: read, taxonomy: taxonomy)) {
+      return null;
+    }
+    return read.copyWith(note: combineFigureNotes(read.note, trailer));
+  }
+  return null;
+}
+
+/// The figures dancers can follow, along their path: a cast, a lead up or
+/// down the hall, a figure eight *(agent's call)*.
+const Set<String> _followHeads = {
+  'cast',
+  'up_the_hall',
+  'down_the_hall',
+  'figure_8',
+};
+
+/// The figures after which `return to <place>` says where they leave the
+/// dancers, not a trip of its own: each ends where it began or in a known
+/// place (a star, a hey, a dolphin hey, a swing). After any other figure (a
+/// lead, a cast, a forward and back, a promenade) the return is the trip
+/// back, so the line declines *(agent's call)*.
+const Set<String> _returnHeads = {'star', 'hey', 'dolphin_hey', 'swing'};
+
+/// Whether [trailer] is relational and holds no figure or trip: either the
+/// whole trailer is one return to a place after a figure in [_returnHeads]
+/// ([_returnClauseRe]), or every clause is a follow after a figure in
+/// [_followHeads] ([_followClauseRe]), a separate ([_separateClauseRe]) or a
+/// position ([_positionClauseRe]), with at least one follow or separate. A
+/// clause the reader takes as a figure declines however it is worded: a
+/// backstop, as no clause on the allowlist reads as one today.
+bool _trailerIsRelational(
+  String trailer, {
+  required Figure head,
+  Taxonomy? taxonomy,
+}) {
+  final clauses = _trailerClauses(trailer);
+  if (clauses.isEmpty) return false;
+  for (final c in clauses) {
+    final f = parseFigureLine(
+      c,
+      taxonomy: taxonomy,
+      frontEnd: tcbFigureFrontEnd,
+    );
+    if (f != null && !f.isCustom) return false;
+  }
+  if (clauses.length == 1 && _returnClauseRe.hasMatch(clauses.single)) {
+    return _returnHeads.contains(head.move);
+  }
+  var relational = false;
+  for (final c in clauses) {
+    if (_followClauseRe.hasMatch(c)) {
+      if (!_followHeads.contains(head.move)) return false;
+      relational = true;
+    } else if (_separateClauseRe.hasMatch(c)) {
+      relational = true;
+    } else if (!_positionClauseRe.hasMatch(c)) {
+      return false;
+    }
+  }
+  return relational;
+}
+
+/// The top-level `; `, `. `, `, ` and ` (` in [text], as (start, end) of
+/// the separator, outside any `( … )` or `[ … ]`. A ` (` keeps its
+/// parenthesis in what follows it.
+List<(int, int)> _topLevelTrailerCuts(String text) {
+  final cuts = <(int, int)>[];
+  var depth = 0;
+  for (var i = 0; i < text.length; i++) {
+    final c = text[i];
+    if (c == '(' || c == '[') {
+      if (depth == 0 && i > 0 && text[i - 1] == ' ' && c == '(') {
+        cuts.add((i - 1, i));
+      }
+      depth++;
+    } else if (c == ')' || c == ']') {
+      if (depth > 0) depth--;
+    } else if (depth == 0 &&
+        (c == ';' || c == '.' || c == ',') &&
+        i + 1 < text.length &&
+        text[i + 1] == ' ') {
+      cuts.add((i, i + 2));
+    }
+  }
+  return cuts;
 }
 
 // --- Grand right and left (TCB pass-list) decomposition (#295) ---------------

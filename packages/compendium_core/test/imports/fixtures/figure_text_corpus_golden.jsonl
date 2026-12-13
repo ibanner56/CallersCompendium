@@ -1198,8 +1198,8 @@
 {"in":"Partner swing; finish progressed","fanOut":"[{\"schemaVersion\":1,\"move\":\"custom\",\"params\":{\"text\":\"Partner swing; finish progressed\"},\"customOrigin\":\"importGap\"}]"}
 {"in":"Partner swing; finish next to partner","fanOut":"[{\"schemaVersion\":1,\"move\":\"custom\",\"params\":{\"text\":\"Partner swing; finish next to partner\"},\"customOrigin\":\"importGap\"}]"}
 {"in":"Partner swing; finish with ones on left","fanOut":"[{\"schemaVersion\":1,\"move\":\"custom\",\"params\":{\"text\":\"Partner swing; finish with ones on left\"},\"customOrigin\":\"importGap\"}]"}
-{"in":"Partner swing; return to original place","fanOut":"[{\"schemaVersion\":1,\"move\":\"custom\",\"params\":{\"text\":\"Partner swing; return to original place\"},\"customOrigin\":\"importGap\"}]"}
-{"in":"Partner swing; return to starting place of a1","fanOut":"[{\"schemaVersion\":1,\"move\":\"custom\",\"params\":{\"text\":\"Partner swing; return to starting place of a1\"},\"customOrigin\":\"importGap\"}]"}
+{"in":"Partner swing; return to original place","fanOut":"[{\"schemaVersion\":1,\"move\":\"swing\",\"params\":{\"who\":\"partners\"},\"note\":\"return to original place\"}]"}
+{"in":"Partner swing; return to starting place of a1","fanOut":"[{\"schemaVersion\":1,\"move\":\"swing\",\"params\":{\"who\":\"partners\"},\"note\":\"return to starting place of a1\"}]"}
 {"in":"`face` is matched on a WORD BOUNDARY, so `facing star` is safe","fanOut":"[{\"schemaVersion\":1,\"move\":\"custom\",\"params\":{\"text\":\"`face` is matched on a WORD BOUNDARY, so `facing star` is safe\"},\"customOrigin\":\"importGap\"}]"}
 {"in":"Facing star clockwise 1/2","fanOut":"[{\"schemaVersion\":1,\"move\":\"facing_star\",\"params\":{\"who\":\"everyone\",\"direction\":\"clockwise\",\"places\":2}}]"}
 {"in":"facing_star","fanOut":"[{\"schemaVersion\":1,\"move\":\"custom\",\"params\":{\"text\":\"facing_star\"},\"customOrigin\":\"importGap\"}]"}

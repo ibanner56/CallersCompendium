@@ -2381,8 +2381,9 @@ If the amended change needs that pass to re-run, it needs a marker of its own.
     clauses do not parse (207 lines, mostly `lead through …; separate; cast
     …`, which keeps the maintainer's "lead through; separate; cast back to
     place" group custom), "others follow"/"inverting lines" riders (95; a
-    cast whose only rider is a trailing `, inverting lines` now reads, with
-    the rider as its note, but `Others follow` still keeps a line custom),
+    cast whose only rider is a trailing `, inverting lines` reads, with the
+    rider as its note, and since S8 (2026-12-12) so does one followed by
+    `. Others follow`, the whole trailer its note),
     casts by dancers no move reads (`Ends`, `Inside ends`, two named
     dancers at once, which keeps "Ends cast back to P2" custom; 23), inside a
     double figure eight
@@ -3868,6 +3869,41 @@ bumps](#dance-links-and-taxonomy-bumps)).
     devices** keep a synced one in the container's params without showing or
     indexing it, as they keep a title; once updated, that dance's search text
     lacks it until something rebuilds the index, as for `ecd_spiral`.
+
+- v2, also (the head couples, #2864, ADR-006 §6.2, §9.7): `ecdSelectors`
+    gains `headCouples`, beside `sideCouples`, and the head and side dancers
+    by role, `headRole1s`, `headRole2s`, `sideRole1s` and `sideRole2s`. The
+    maintainer chose that shape on 2026-12-13, rejecting the square's
+    `heads`/`sides` (ECD already has `sideCouples`) and `headCouples` alone.
+    The rest is the author's call:
+    - **The square's tokens, not new ones.** The four role tokens are
+      `squareSelectors`' own, so their words come from
+      `squareRoleSelectorWords`, which the renderer reads for any form:
+      "head larks cross" with larks and robins, `head role1s cross` in
+      canonical text. No dialect code changes.
+    - **Picker order.** `headCouples` straight before `sideCouples`, the
+      four role tokens straight after it. Rejected: the end of the list,
+      which would part the heads from the sides.
+    - **No opposite.** `headCouples` and `sideCouples` are not a pair in
+      `ParamOpposites`, as the square's `heads` and `sides` are not, and
+      the English pairs stay the four the maintainer chose. Rejected:
+      pairing them, which would change what a custom figure's "other who"
+      offers without a ruling.
+    - **Reading.** The ECD line reader reads `heads`, `head couples`, and
+      `head`/`side` before `role1s` or `role2s`, which is what the scrub
+      makes of "men", "ladies", "larks" and "robins" ("head men cross").
+      Plural only, as `side couples` is: "head man" stays text. A bare
+      `sides` stays text, because in a longways set "the sides" may be the
+      side lines. A bare `heads` is read in any formation, longways
+      included; the maintainer kept that on 2026-12-13, rather than limit
+      it to square and four-couple sets. "Leads" and "follows" are read nowhere in English yet.
+      A contra forward and back in `headCouples` formation now converts to
+      English, as one in `sideCouples` did.
+    - **Older devices.** A v1 build shows these figures in the same words
+      and writes the same canonical text (checked on v0.11.2-beta), so they
+      need no re-index; its validation rejects the value as
+      `invalid_param_value`, as for any value a build does not know. No
+      stored figure changes.
 
 ### Square taxonomy versions
 

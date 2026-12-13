@@ -1121,8 +1121,9 @@ What stays `custom` (443), by shape:
 These counts are as measured at v40. Since #2828, `and` separates `(past …)`
 items and a number of couples counts as that many places, so `Twos cast up
 (past ones and threes)` and `(past top couple)` now read; a trailing
-`, inverting lines` is a cast's note, though an `Others follow` rider still
-keeps the line custom.
+`, inverting lines` is a cast's note, and since S8 (2026-12-12) so is a
+trailing `. Others follow` (docs/design/imports.md, "Caller's Box relational
+trailers").
 
 The "dancers no move reads" rows are not a cast gap: they name ends, a pair of
 named dancers, or a dancer and a second action, which no move reads either.

@@ -966,10 +966,25 @@ tree. This section specifies the mapping; the widget shipped as
   offers both moves, as the editor does, and each searches its own move: the
   compiler never maps a built-in move id through the dialect's names
   (`FilterCompiler._canonicalizeMove`). Aliases are not offered (a figure leaf
-  matches the stored id; the search bar reads an alias's name as text), except
+  matches the stored id, and the aliases its params name below; the search
+  bar reads an alias's name as text), except
   one listed as a move (`MoveAlias.listedAsMove`: `long_lines`, a move until
   taxonomy v39), whose figures are stored under its own id; its pinned
-  `formation` is not offered as a param. The
+  `formation` is not offered as a param. A leaf that names at least one
+  of an alias's pinned params, and gives every pin it names the pinned value,
+  also matches the figures stored under that alias (`aliasesNamedByParams`, #2809's follow-ups): `balance`
+  with `formation: ring` finds a `balance_the_ring`, `do_si_do` with the left
+  shoulder a `see_saw`, `box_the_gnat` with the left hand a `swat_the_flea`.
+  On the alias's row a pinned key the leaf names reads as the pin when the
+  row leaves it out (a listed alias's row stores none of its pins) and must
+  agree when the row states it. A leaf naming none of the pins does not
+  reach the alias, and nor does a single-pin listed alias's value
+  (`forward_and_back` in long lines), which is searched by picking the alias
+  and which the saved-search resolver reports *(agent's call: keeps that
+  contract)*. Aliases a save rewrites to their target (`pull_by_dancers`,
+  `pull_by_direction`) are reached too, but no stored row holds their id.
+  The ContraDB translation asks for the alias's figure as well (`or`), so
+  its result stays at least as broad as the local one. The
   By phrase chips read in the active dialect. `params` = named-param pickers
   from the move's schema (a yes/no flag, such as a roll away's half sashay,
   gets "Any …", "Yes" or "No", stored as a bool); `section` = dropdown of the dance form's phrase labels (`A1 A2 B1 B2 …`).

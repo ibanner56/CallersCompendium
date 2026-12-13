@@ -408,14 +408,15 @@ void main() {
       }
     });
 
+    // A relational trailer (`; return to original place`) is the figure's
+    // note since S8 (tcbFigureWithTrailerNote,
+    // callersbox_s8_trailer_test.dart), not through this allowlist.
     test('neighbouring `finish`/`return` wordings are excluded', () {
       for (final line in [
         'Partner swing; finish improper',
         'Partner swing; finish progressed',
         'Partner swing; finish next to partner',
         'Partner swing; finish with ones on left',
-        'Partner swing; return to original place',
-        'Partner swing; return to starting place of a1',
       ]) {
         _staysWholeCustom(line);
       }

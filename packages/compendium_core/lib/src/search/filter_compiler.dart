@@ -4,6 +4,7 @@ import '../dialect/role_canonicalizer.dart';
 import '../dialect/substitution.dart';
 import '../model/enums.dart';
 import '../model/figure.dart' show customMoveId;
+import '../taxonomy/alias_pins.dart';
 import '../taxonomy/param_types.dart' show ParamKind;
 import '../taxonomy/unset_flag.dart';
 import '../taxonomy/taxonomy.dart';
@@ -1248,11 +1249,42 @@ class FilterCompiler {
 
   static final RegExp _paramKeyPattern = RegExp(r'^[A-Za-z_][A-Za-z0-9_]*$');
 
+  /// A leaf for a move matches the rows stored under it, and also those
+  /// stored under each alias of it its params name ([aliasesNamedByParams]):
+  /// `balance` in a ring matches a stored `balance_the_ring` (taxonomy v41,
+  /// #2809's follow-ups). On an alias's row a pinned key the leaf names reads
+  /// as the pin when the row leaves it out, as a listed alias's row does.
   String _figureLeaf(FigureLeaf leaf, String alias, List<Object?> binds) {
+    final move = _canonicalizeMove(leaf.move);
+    final t = taxonomy;
+    final clauses = [
+      _figureLeafFor(move, leaf.params, leaf, alias, binds),
+      if (t != null)
+        for (final a in aliasesNamedByParams(t, move, leaf.params))
+          _figureLeafFor(
+            a.id,
+            leaf.params,
+            leaf,
+            alias,
+            binds,
+            pinned: a.pinnedParams,
+          ),
+    ];
+    return clauses.length == 1 ? clauses.single : '(${clauses.join(' OR ')})';
+  }
+
+  String _figureLeafFor(
+    String move,
+    Map<String, Object?> params,
+    FigureLeaf leaf,
+    String alias,
+    List<Object?> binds, {
+    Map<String, Object?> pinned = const {},
+  }) {
     final parts = <String>['$alias.move = ?'];
-    binds.add(_canonicalizeMove(leaf.move));
+    binds.add(move);
     // Deterministic param order so emitted SQL and binds are stable.
-    final keys = leaf.params.keys.toList()..sort();
+    final keys = params.keys.toList()..sort();
     for (final key in keys) {
       // Defensive: keys are validated at [FigureLeaf] construction, but never
       // trust the tree — only well-formed identifiers may be interpolated.
@@ -1260,7 +1292,12 @@ class FilterCompiler {
         throw ArgumentError.value(key, 'params key', 'illegal JSON path key');
       }
       final extract = "json_extract($alias.params_json, '\$.$key')";
-      final absent = _flagDefault(leaf.move, key);
+      // On an alias's row a pinned key is usually left out, meaning the pin
+      // (`balance_the_ring` stores none of its three); one the row states
+      // must still agree with the leaf.
+      final absent = pinned.containsKey(key)
+          ? _paramBind(key, pinned[key])
+          : _flagDefault(move, key);
       if (absent == null) {
         parts.add('$extract = ?');
       } else {
@@ -1270,7 +1307,7 @@ class FilterCompiler {
         parts.add('COALESCE($extract, ?) = ?');
         binds.add(absent);
       }
-      binds.add(_paramBind(key, leaf.params[key]));
+      binds.add(_paramBind(key, params[key]));
     }
     if (leaf.section != null) {
       parts.add('$alias.section = ?');
