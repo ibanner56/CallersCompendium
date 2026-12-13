@@ -1,0 +1,14 @@
+{
+  "id": "1031-check-choreography",
+  "user_visible": true,
+  "app": {
+    "added": [
+      "Experimental: Check choreography, turned on in Settings ▸ Experimental. A contra dance's details show whether its figures can be danced in order from where the dancers stand and whether the set progresses: Works, Works with the progression assumed when the dance doesn't mark it, Doesn't progress, A figure didn't fit, or Can't check yet. Select the result to see which figure it found and why. It stores nothing, and what it reports is what it found, not a verdict on the dance."
+    ]
+  },
+  "core": {
+    "added": [
+      "The settings registry classifies `check_choreography`, the Experimental Check choreography switch, as a shareable preference."
+    ]
+  }
+}

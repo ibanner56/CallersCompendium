@@ -150,6 +150,9 @@ final FigureFrontEnd tcbFigureFrontEnd = FigureFrontEnd(
     // it is listed before `_tcbNumberedCorner`, which would rewrite the
     // corner and then fail on the trailer.
     _tcbToNumberedTarget,
+    // `Robins grand chain, form ring of 8`: a grand chain's comma tail is its
+    // note (#2950 follow-up). Reads the rest through every entry but itself.
+    _tcbGrandChainTail,
     _tcbStandStill,
     _tcbNumberedCorner,
     _tcbGroupForwardAndBack,
@@ -3592,6 +3595,61 @@ FigureMatch? _tcbToNumberedTarget(String scrubbed) {
     assumedSubject: inner.assumedSubject,
   );
 }
+
+/// The Caller's Box's grand chain with a comma tail: `Robins grand chain,
+/// form ring of 8` and `Robins grand chain (leave current Lark, skip one Lark,
+/// courtesy turn next Lark), with New Partner`. The tail says how the ring
+/// forms or whom the chain leaves you with; no param holds it, so it is kept
+/// as the note in the source's words, less a closing full stop, after any
+/// note the rest carries (a target or bracketed annotations); a count of
+/// places before the comma is still read as `places`.
+///
+/// Only a tail of those two shapes is read ([_tcbGrandChainNoteTail]):
+/// `form (a) ring (of <n>)` and `with (new|next|original) <partner,
+/// neighbor, corner or opposite>`. Any other tail keeps the line custom,
+/// because a comma joins a second figure elsewhere in the Caller's Box's
+/// text (`, slide Right`, `, make wave of 4`, `, Larks alle L 1/2`) and no
+/// list of figure words is complete enough to tell one from a note. The
+/// text before the comma is read through every other entry of
+/// [tcbFigureFrontEnd], and only a `grand_chain` takes the tail.
+FigureMatch? _tcbGrandChainTail(String scrubbed) {
+  final m = _tcbGrandChainTailRe.firstMatch(scrubbed.trim());
+  if (m == null) return null;
+  final tail = m[2]!.trim().replaceFirst(_tcbTrailingStop, '');
+  if (!_tcbGrandChainNoteTail.hasMatch(tail)) return null;
+  final inner = _tcbReadWithout(m[1]!, _tcbGrandChainTail);
+  if (inner == null || inner.forceCustom || inner.moveId != 'grand_chain') {
+    return null;
+  }
+  return FigureMatch(
+    inner.moveId,
+    params: inner.params,
+    note: combineFigureNotes(inner.note, tail),
+    assumedSubject: inner.assumedSubject,
+  );
+}
+
+/// Group 1 a line naming `grand chain`, with up to four words (a target or
+/// a count of places) and any bracketed annotations after it; group 2 the
+/// tail after its comma, which has no comma or bracket.
+final RegExp _tcbGrandChainTailRe = RegExp(
+  r'^(.{0,40}\bgrand\s+\S{0,20}\s*chain\b(?:\s+[^\s,;()\[\]]{1,20}){0,4}'
+  r'(?:\s*(?:\([^()]{1,120}\)|\[[^\[\]]{1,120}\]))*)'
+  r'\s*,\s*([^,;()\[\]]{1,80})$',
+  caseSensitive: false,
+);
+
+/// A full stop closing a tail, which the note leaves out.
+final RegExp _tcbTrailingStop = RegExp(r'\.$');
+
+/// The comma tails a grand chain keeps as its note: how the ring forms, or
+/// whom it leaves you with. Nothing else.
+final RegExp _tcbGrandChainNoteTail = RegExp(
+  r'^(?:form\s+(?:a\s+)?ring(?:\s+of\s+\d{1,2})?'
+  r'|with\s+(?:(?:new|next|original)\s+)?'
+  r'(?:partner|neighbou?r|corner|opposite)s?)$',
+  caseSensitive: false,
+);
 
 /// Group 1 the line before `to`, group 2 the target (`shadow S2`, `shadow
 /// S-1`, `corner C1`), group 3 what follows it, which must be annotations only.

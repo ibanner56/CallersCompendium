@@ -156,13 +156,13 @@ suite step runs.
   request's CI checks them.
 - **Which suites run is narrower than CI in one way.** The app, the server and
   `compendium_rubric` depend on `compendium_core`, so CI runs their suites for
-  a core change. A
-  default run
-  follows a core change into core's own suite only; the workspace-wide
-  `analyze` still fails a core change that no longer compiles against any of
-  them. A core change that breaks one of them only in behaviour therefore
-  fails on the pull request, not here. When a change touches both, the app's
-  and the server's test files are chosen by their own packages' changes, and
+  a core change, and the app depends on `compendium_rubric`, so CI runs the
+  app suite for a change to its library or pubspec. A default run
+  follows a change to either package into that package's own suite only; the
+  workspace-wide `analyze` still fails one that no longer compiles against
+  what depends on it. A change that breaks a dependent only in behaviour
+  therefore fails on the pull request, not here. When a change touches both,
+  the dependents' test files are chosen by their own packages' changes, and
   the step's line says so.
 - **A step left out prints `omit` and the reason**, and counts as neither
   passed nor skipped. A suite run in part prints a `note` line first, such as
