@@ -10891,46 +10891,6 @@ class AppLocalizationsEn extends AppLocalizations {
       'Your data failed its safety check and may be damaged. Consider restoring from a backup.';
 
   @override
-  String get startupEcdConvertTitle => 'Convert ECD dances?';
-
-  @override
-  String get startupEcdConvertMessage =>
-      'Would you like to convert all non-English dances in your collection with the tag \"ECD\" to English dances?';
-
-  @override
-  String get startupEcdConvertDontShowAgain => 'Don\'t show this again';
-
-  @override
-  String get startupEcdConvertDecline => 'Not now';
-
-  @override
-  String get startupEcdConvertConfirm => 'Convert';
-
-  @override
-  String startupEcdConvertSnackbar(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: 'Converted $count dances to English (ECD).',
-      one: 'Converted 1 dance to English (ECD).',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String startupEcdConvertUndoneSnackbar(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: 'Changed $count dances back.',
-      one: 'Changed 1 dance back.',
-      zero:
-          'No dances were changed back: each one\'s type or tags have changed since.',
-    );
-    return '$_temp0';
-  }
-
-  @override
   String get appClosingMessage => 'Closing…';
 
   @override

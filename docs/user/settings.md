@@ -109,9 +109,6 @@ Backup & restore.
   country dances that still use contra moves into English figures. You pick the dances and confirm first. See
   [Convert English dances to English figures](./imports.md#convert-english-dances-to-english-figures).
 
-The **Convert ECD dances?** question the app may ask when it opens is not a
-setting here; see [Dances tagged ECD](./imports.md#dances-tagged-ecd).
-
 ### Backup & restore
 
 - **Export a backup** — **Export** saves your whole library to one file.

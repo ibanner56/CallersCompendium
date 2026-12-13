@@ -89,9 +89,11 @@ void main() {
   });
 
   test('couples it sends out stay out at the next change-over', () async {
-    // Sleepy Sam folded through its weave (op 7), with the poussette after
-    // it (op 8) flagged: B and G, sent out by the weave mid-round, are
-    // re-marked where they stand (§10.3.2), as a slide's would be.
+    // Sleepy Sam folded through its weave, with the poussette after it
+    // flagged: B and G, sent out by the weave mid-round, are re-marked where
+    // they stand (§10.3.2), as a slide's would be. The weave is found by its
+    // kind, not its index, which moves when an import reads an earlier line
+    // as fewer figures (its slice and give and take became one modifier).
     final payload = jsonEncode(_sleepySam);
     final adapter = core.CallersBoxAdapter();
     final records = await adapter.discover(
@@ -102,14 +104,16 @@ void main() {
         (parseDance(bridgeCoreDance(danceAsDanced(draft)).record)
                 as Ok<Dance, DanceParseError>)
             .value;
+    final weave = dance.figures.indexWhere((f) => f.operation is ZigZag);
+    expect(weave, greaterThan(0));
+    expect(dance.figures[weave + 1].operation, isA<Poussette>());
     withWeavesSendingOut(() {
       final fold = FigureFold();
       var state = dance.instantiate();
-      for (var i = 0; i <= 8; i++) {
-        final figure = i == 8
+      for (var i = 0; i <= weave + 1; i++) {
+        final figure = i == weave + 1
             ? OperationInvocation(dance.figures[i].operation, progression: true)
             : OperationInvocation(dance.figures[i].operation);
-        if (i == 7) expect(figure.operation, isA<ZigZag>());
         state = (fold.step(figure, state, index: i) as Ok<Formation, OpError>)
             .value;
       }
