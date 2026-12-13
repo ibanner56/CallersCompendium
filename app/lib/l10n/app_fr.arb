@@ -448,6 +448,18 @@
   "@settingsExperimentalPlaceholder": {
     "x-sourceSha256": "a268657b05fd60bc06b7df9f6abc968d3f880d899c7599cf0c000ff6dce634f5"
   },
+  "settingsSearchLabel": "Rechercher dans les paramètres",
+  "@settingsSearchLabel": {
+    "x-sourceSha256": "255b076dd82855431a4ce9a722d77d41f47755ab11be14fc686fd71415cdeef0"
+  },
+  "settingsSearchClear": "Effacer la recherche",
+  "@settingsSearchClear": {
+    "x-sourceSha256": "3b7ea51793e9d906afa06afb86252abb48e1125cc96a7f5efabcfd8597ea183a"
+  },
+  "settingsSearchNoMatches": "Aucun paramètre ne correspond à « {query} ».",
+  "@settingsSearchNoMatches": {
+    "x-sourceSha256": "8d6060f28408ab9488d8f92217b668d4c107009b90757be2ed3b6efd9827e6c5"
+  },
   "glossaryTitle": "Glossaire",
   "@glossaryTitle": {
     "x-sourceSha256": "4c4e436f9a453c776dbf011f98d932d615988bb08bddec6051625340e88d012f"
@@ -2531,6 +2543,34 @@
   "themeEditorPairOutline": "Contour sur surface",
   "@themeEditorPairOutline": {
     "x-sourceSha256": "99b7bdbf2e12071cf313ae0bc216ed066e8d70a77db51c118ba1d01e9ab99060"
+  },
+  "settingsAppearanceNavigationHeader": "Navigation",
+  "@settingsAppearanceNavigationHeader": {
+    "x-sourceSha256": "3db65f8c2a7d1861b4bca37da3adec5aa7905931eb6faddbc595a35f75e6ca40"
+  },
+  "settingsAppearanceHorizontalNavTitle": "Barre de navigation horizontale",
+  "@settingsAppearanceHorizontalNavTitle": {
+    "x-sourceSha256": "0152b6391169d1020a62ca1f0de7a5f0c6cd476aa7e5f25fc9d58c6d538ea182"
+  },
+  "settingsAppearanceHorizontalNavSubtitle": "Placez les sections principales dans une barre en haut de la fenêtre au lieu de la colonne de gauche. Seules les fenêtres de bureau assez larges pour la barre latérale sont concernées.",
+  "@settingsAppearanceHorizontalNavSubtitle": {
+    "x-sourceSha256": "d6c20de2104e470c4a20ce4086696a3674111a76111d67a51636b8da9ddb1100"
+  },
+  "settingsAppearanceTopNavSizeTitle": "Taille de la barre de navigation",
+  "@settingsAppearanceTopNavSizeTitle": {
+    "x-sourceSha256": "c051f6b7f408ae2d57ffb967289bf971d28686db48a02dc4264030e749e51151"
+  },
+  "settingsAppearanceTopNavSizeCompact": "Compacte",
+  "@settingsAppearanceTopNavSizeCompact": {
+    "x-sourceSha256": "99452646e34b69704c9134a093d5ce5af823cc6d4ed3566fe8ad3ba1555057ae"
+  },
+  "settingsAppearanceTopNavSizeMedium": "Moyenne",
+  "@settingsAppearanceTopNavSizeMedium": {
+    "x-sourceSha256": "8e588cd187741f1cd76f5fab77b7208782a8c21d764ce7d7a4cf3ac4e0968873"
+  },
+  "settingsAppearanceTopNavSizeFull": "Pleine taille",
+  "@settingsAppearanceTopNavSizeFull": {
+    "x-sourceSha256": "19aa89534124dd47a659ce092f32174c1458a510a8d451c13195c73fdbd91fc2"
   },
   "settingsAppearanceEasterEggsHeader": "Easter eggs",
   "@settingsAppearanceEasterEggsHeader": {

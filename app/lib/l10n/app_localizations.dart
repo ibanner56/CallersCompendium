@@ -779,6 +779,24 @@ abstract class AppLocalizations {
   /// **'New features may appear here while they are still in development.'**
   String get settingsExperimentalPlaceholder;
 
+  /// Label of the Settings screen's search field, which finds a setting by name across every section. The label stays visible (and is the field's accessible name) after the user types.
+  ///
+  /// In en, this message translates to:
+  /// **'Search settings'**
+  String get settingsSearchLabel;
+
+  /// Tooltip of the button that clears the Settings search field.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear search'**
+  String get settingsSearchClear;
+
+  /// Shown in Settings when no setting name matches the search text.
+  ///
+  /// In en, this message translates to:
+  /// **'No settings match \"{query}\".'**
+  String settingsSearchNoMatches(String query);
+
   /// App bar title of the Glossary screen, a read-only reference of the app's built-in dance figures.
   ///
   /// In en, this message translates to:
@@ -3908,6 +3926,48 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Outline on surface'**
   String get themeEditorPairOutline;
+
+  /// Section header for navigation-layout options in Appearance settings.
+  ///
+  /// In en, this message translates to:
+  /// **'Navigation'**
+  String get settingsAppearanceNavigationHeader;
+
+  /// Toggle title: move the main navigation from the left rail to a bar across the top.
+  ///
+  /// In en, this message translates to:
+  /// **'Horizontal navigation bar'**
+  String get settingsAppearanceHorizontalNavTitle;
+
+  /// Explanation for the horizontal-navigation toggle, noting it applies to wide desktop windows only.
+  ///
+  /// In en, this message translates to:
+  /// **'Place the main sections in a bar across the top of the window instead of down the left. Only desktop windows wide enough for the side rail are affected.'**
+  String get settingsAppearanceHorizontalNavSubtitle;
+
+  /// Title of the setting that picks how large the horizontal navigation bar draws its tabs. Shown under the Horizontal navigation bar toggle, and disabled while that toggle is off.
+  ///
+  /// In en, this message translates to:
+  /// **'Navigation bar size'**
+  String get settingsAppearanceTopNavSizeTitle;
+
+  /// Navigation bar size option: small icons beside their labels, the densest bar. Keep short; it shares a row with two other options.
+  ///
+  /// In en, this message translates to:
+  /// **'Compact'**
+  String get settingsAppearanceTopNavSizeCompact;
+
+  /// Navigation bar size option: full-size icons beside their labels. Keep short; it shares a row with two other options.
+  ///
+  /// In en, this message translates to:
+  /// **'Medium'**
+  String get settingsAppearanceTopNavSizeMedium;
+
+  /// Navigation bar size option, the default: full-size icons with their labels underneath, the same scale as the side navigation rail. Keep short; it shares a row with two other options.
+  ///
+  /// In en, this message translates to:
+  /// **'Full size'**
+  String get settingsAppearanceTopNavSizeFull;
 
   /// Section header for playful optional visual features in Appearance settings.
   ///

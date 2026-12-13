@@ -4068,11 +4068,23 @@ bumps](#dance-links-and-taxonomy-bumps)).
     - **Reading.** The ECD line reader reads `heads`, `head couples`, and
       `head`/`side` before `role1s` or `role2s`, which is what the scrub
       makes of "men", "ladies", "larks" and "robins" ("head men cross").
-      Plural only, as `side couples` is: "head man" stays text. A bare
-      `sides` stays text, because in a longways set "the sides" may be the
-      side lines. A bare `heads` is read in any formation, longways
+      A bare `sides` stays text, because in a longways set "the sides" may
+      be the side lines. A bare `heads` is read in any formation, longways
       included; the maintainer kept that on 2026-12-13, rather than limit
-      it to square and four-couple sets. "Leads" and "follows" are read nowhere in English yet.
+      it to square and four-couple sets.
+    - **Leads, follows and the singulars.** The maintainer asked on
+      2026-12-13 for "leads" and "follows" to be read as roles and for
+      "head man" and "side lady" to be read. How is the implementer's call. The
+      dancer table reads the plural "leads" and "follows", alone or after
+      `head` or `side`, wherever a dancer goes ("Leads cross", "Head leads
+      cross"), in any dialect. The scrub still leaves them as written, as
+      they are also the verbs ("First couple leads down the middle"), and
+      a singular "lead" or "follow" there stays the verb ("Lead down the
+      middle") outside the Leads/Follows role words. A singular head or
+      side dancer ("Head man cross") names them all, as a bare "Man cross"
+      already does; a singular side dancer with no movement after it is
+      still siding ("Set and side lady", "Side man and lady"). Rejected: rewriting
+      them in the scrub, which would rewrite the verbs in every importer.
       A contra forward and back in `headCouples` formation now converts to
       English, as one in `sideCouples` did.
     - **Older devices.** A v1 build shows these figures in the same words
@@ -4081,8 +4093,9 @@ bumps](#dance-links-and-taxonomy-bumps)).
       `invalid_param_value`, as for any value a build does not know. No
       stored figure changes.
 - v2, also (mirror figures, issue #2829, ADR-006 §7.2 and §9.7): a
-    shoulder round by opposite shoulders, and a turn single toward or away
-    from the partner.
+    shoulder round, siding and back to back by opposite shoulders, a hand
+    or arm turn by opposite hands, and a turn single toward or away from the
+    partner.
     - **Who decided.** That these two are tracked as mirror figures: the
       maintainer, 10 and 11 December 2026. On 12 December 2026: the turn
       single's two values beside `cloverleaf` (a mirror flag with a stored
@@ -4096,14 +4109,29 @@ bumps](#dance-links-and-taxonomy-bumps)).
       from the partner each other's opposite was the implementer's call too,
       and the maintainer confirmed it on 12 December 2026 (leaving them
       without an opposite, as `cloverleaf` is, was rejected).
+    - **Siding, back to back, hand and arm turns.** The maintainer ruled on
+      13 December 2026 that these four carry a mirror; that a cast does not,
+      since up and down cover it; and that a set does not, since no
+      candidate turned up in the dances reviewed (ADR-006's transcriptions
+      and ECDDB's dance tables have none). Giving them shoulder round's
+      shape (the same `mirror` token, no `center`, and for siding and back
+      to back each role's side kept as the note) is the implementer's call; the alternative, a shape of their
+      own, would split one idea across two stored forms. A two-hand turn has
+      no side to mirror, so it takes none. A hand or arm turn's mirror is
+      contra's: two pairs turning by opposite hands ("mirror handy hand
+      turn" words it from each pair's side), so a line giving each role a
+      hand in one pair is not read as one (the implementer's call; reading
+      it as a mirror was rejected as a guess).
     - **Values.** `ecd_shoulder_round.shoulder` gains `mirror`
       (`mirrorSide`). `ecd_turn_single.shoulder` gains `towardPartner` and
-      `awayFromPartner` (`ecdTowardPartner`, `ecdAwayFromPartner`). No kind
-      changes, and no other ECD move takes these values. ECD's mirror has no
-      `center`: it is listed in `ecdMirrorSideParams`, apart from contra's
-      `mirrorSideParams`, so none of the center rules (`isMirrored`,
-      `hidesMirrorCenter`, `dropStrayMirrorCenter`, the split words) applies
-      to it. `readsAsMirror` and `mirrorSideParamOf` cover both forms for the
+      `awayFromPartner` (`ecdTowardPartner`, `ecdAwayFromPartner`).
+      `ecd_siding.shoulder` and `ecd_back_to_back.shoulder` gain `mirror`
+      too, and `ecd_hand_turn.hand` and `ecd_arm_turn.hand` gain it as a
+      hand. No kind changes, and no other ECD move takes these values. ECD's mirror has no
+      `center`: all five moves are listed in `ecdMirrorSideParams`, apart from
+      contra's `mirrorSideParams`, so none of the center rules (`isMirrored`,
+      `hidesMirrorCenter`, `dropStrayMirrorCenter`, the split words) apply
+      to them. `readsAsMirror` and `mirrorSideParamOf` cover both forms for the
       renderer.
     - **Display and canonical text.** "partner mirror shoulder round" in
       the display, "partners mirror shoulder round" in canonical text: the
@@ -4111,6 +4139,10 @@ bumps](#dance-links-and-taxonomy-bumps)).
       side slot is empty, as for contra's mirror. A dialect wording that does
       not show the move name falls back to the default line, which keeps the
       mirror, and a "while" line reads "doing a mirror shoulder round".
+      "neighbor mirror siding", "partner mirror back-to-back", "neighbor
+      mirror hand turn" likewise. An arm turn's line has no move name
+      ("partners arm right"), so the ECD template says "partners mirror
+      arm" itself (`ecdTemplateFor`).
       "turn single away from partner", "turn single toward partner", or
       "… each other" when partners are the subject. A `%S` move name states
       no side for either. Every
@@ -4122,9 +4154,10 @@ bumps](#dance-links-and-taxonomy-bumps)).
       `towardPartner` and `awayFromPartner` are each other's: each dancer
       turning by the other side turns the other way relative to the partner.
       `cloverleaf` still has none.
-    - **Counterparts** (ADR-010). A contra mirror shoulder round with no
-      `center` now has an ECD twin; one with a `center` still has none,
-      since ECD cannot hold the split.
+    - **Counterparts** (ADR-010). A contra mirror shoulder round, allemande
+      or do-si-do with no `center` now has an ECD twin (shoulder round, hand
+      turn, back to back); one with a `center` still has none, since ECD
+      cannot hold the split.
     - **Migration.** None: no stored figure changes. A line stored as
       `custom` before v2 is read again by Re-check unrecognized figures.
     - **Older devices (ECD v1)** reject the new values as
