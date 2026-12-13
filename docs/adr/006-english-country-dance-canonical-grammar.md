@@ -2085,7 +2085,9 @@ These need no change to the taxonomy:
   dancers they need from the list and anything more than that is just lazy
   data entry." The list already offers single dancers (`onesRole1` to
   `foursRole2`, §6.2), the same ones contra's hey for three offers, so "the
-  first man and the two women" is picked dancer by dancer.
+  first man and the two women" is picked dancer by dancer. The maintainer
+  then asked for the fifth couple's too, which ECD v2 adds (`fivesRole1`,
+  `fivesRole2`, §6.2).
 - **"Meet"** ("forward a double and meet") is not a figure. Going forward
   already brings the dancers together, so it is redundant wording (the
   maintainer, 12 December).
