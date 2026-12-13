@@ -460,7 +460,7 @@ final Taxonomy ecdTaxonomy = Taxonomy(
         'beats': _beats(8),
       },
       renderTemplate:
-          '{who} [{shoulder} shoulder] {move} [{travel}] '
+          '{who} [{shoulder}] {move} [{travel}] '
           '[and face {endFacing}] [, {destination}]',
       // "gypsy" is a discouraged term (§7.2): recognised in typed and
       // imported text, flagged by the dialect's discouraged terms
