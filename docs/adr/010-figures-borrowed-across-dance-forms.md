@@ -816,7 +816,8 @@ one pull request per step, in this order. Each step updates this section.
    *The maintainer decided* (13 December 2026, [#2903](https://github.com/ibanner56/CallersCompendium/issues/2903#issuecomment-7682737117)):
    "Convert once". The counts are converted only the first time an edit
    makes a contra dance English; an Undo of that change arms the
-   conversion again, and a Redo disarms it. No later change of Type in the
+   conversion again (*agent's call:* a Redo of it disarms it again, as the
+   redone change converted). No later change of Type in the
    same edit changes a count either way, so a dance changed back to contra
    keeps its English counts, and English again converts none
    (`DanceEditorController._countsInEnglishBars`, true for a dance opened
