@@ -448,6 +448,18 @@
   "@settingsExperimentalPlaceholder": {
     "x-sourceSha256": "a268657b05fd60bc06b7df9f6abc968d3f880d899c7599cf0c000ff6dce634f5"
   },
+  "settingsSearchLabel": "Rechercher dans les paramètres",
+  "@settingsSearchLabel": {
+    "x-sourceSha256": "255b076dd82855431a4ce9a722d77d41f47755ab11be14fc686fd71415cdeef0"
+  },
+  "settingsSearchClear": "Effacer la recherche",
+  "@settingsSearchClear": {
+    "x-sourceSha256": "3b7ea51793e9d906afa06afb86252abb48e1125cc96a7f5efabcfd8597ea183a"
+  },
+  "settingsSearchNoMatches": "Aucun paramètre ne correspond à « {query} ».",
+  "@settingsSearchNoMatches": {
+    "x-sourceSha256": "8d6060f28408ab9488d8f92217b668d4c107009b90757be2ed3b6efd9827e6c5"
+  },
   "glossaryTitle": "Glossaire",
   "@glossaryTitle": {
     "x-sourceSha256": "4c4e436f9a453c776dbf011f98d932d615988bb08bddec6051625340e88d012f"
@@ -3520,6 +3532,34 @@
   "@settingsProgramVenueCallCountOption": {
     "x-sourceSha256": "1c0cfc72e21f8c2822ac39f1e745a46fad5fe0ec3d19811be896910962f1925b"
   },
+  "settingsFigureCountFormatHeader": "Durée des figures",
+  "@settingsFigureCountFormatHeader": {
+    "x-sourceSha256": "5a31ca02581e9b9204bfa31d9b216162b848a6fce1f7070e0646459a11747bcf"
+  },
+  "settingsFigureCountFormatDescription": "Comment la durée de chaque figure s’écrit devant elle, dans la vue de la danse, l’éditeur de figures et le mode Perform. Les lecteurs d’écran, les exports et les impressions donnent toujours la durée en toutes lettres.",
+  "@settingsFigureCountFormatDescription": {
+    "x-sourceSha256": "fe39ea4edc981755bc18e558a13cfe88380e3778a053b7d9f7c47ea7fe1ee8a2"
+  },
+  "settingsFigureCountFormatBeats": "Temps : 8 temps",
+  "@settingsFigureCountFormatBeats": {
+    "x-sourceSha256": "412380ce604c768b4d1695e08f3883c977a8a0180cb1cd63a42837442060cc91"
+  },
+  "settingsFigureCountFormatNumber": "Nombre : 8",
+  "@settingsFigureCountFormatNumber": {
+    "x-sourceSha256": "0d7cbe97b7c9f98d64fd257e5481a312bdfef208ede2bf5497f26fa18e39f52e"
+  },
+  "settingsFigureCountFormatParenthesized": "Entre parenthèses : (8)",
+  "@settingsFigureCountFormatParenthesized": {
+    "x-sourceSha256": "af2269d922cc9452cc5db5ac5be9bba54af7bd08b388a4af2fb7d111116f09c1"
+  },
+  "settingsFigureCountFormatBars": "Mesures : 4 mesures",
+  "@settingsFigureCountFormatBars": {
+    "x-sourceSha256": "e5febd7d047124a48b18e336ee3bb7915cde40200323360e03829fa3e6dcf81e"
+  },
+  "settingsFigureCountFormatBarRange": "Numéros de mesure : 5–8",
+  "@settingsFigureCountFormatBarRange": {
+    "x-sourceSha256": "702748c5c6661b623873cb4f0c6c6008366f58bfe73562942b7402f7fef10c97"
+  },
   "settingsGeneralCapitalizeFiguresTitle": "Mettre une majuscule aux figures",
   "@settingsGeneralCapitalizeFiguresTitle": {
     "x-sourceSha256": "c841b9d27fa36cfe2705a7247038669178a9773692bbb78c7886cfcdeff5d6d0"
@@ -5347,6 +5387,22 @@
   "danceFigureBars": "{halfBars, plural, =1{{bars} mesure} other{{wholeBars, plural, one{{bars} mesure} other{{bars} mesures}}}}",
   "@danceFigureBars": {
     "x-sourceSha256": "032e08ee5ee7e58a2100ce26ef840a137682a824c2dcbe8f36fefbae76971c86"
+  },
+  "danceFigureCountParenthesized": "({beats})",
+  "@danceFigureCountParenthesized": {
+    "x-sourceSha256": "da3c56f6a0f68dc5d7af4c03bc69dc18d69902bd32066b306c9b78a3ac459bdf"
+  },
+  "danceFigureBarRange": "{first}–{last}",
+  "@danceFigureBarRange": {
+    "x-sourceSha256": "e149e6d9f895fa589263dd9dd92cc1116a426141c3b52bce30630eaa10056e2b"
+  },
+  "danceFigureBarRangeSemantic": "mesures {first} à {last}",
+  "@danceFigureBarRangeSemantic": {
+    "x-sourceSha256": "617ff05643a394a23a1d3e1e0d1013c1b53360caa6ec92855914bebe59312061"
+  },
+  "danceFigureBarSemantic": "mesure {bar}",
+  "@danceFigureBarSemantic": {
+    "x-sourceSha256": "4f02b8d615d5f7ee08b4f75fe02fc93763a4d82c36579a120013ddca9c94cc65"
   },
   "danceEditorBarsLabel": "Mesures",
   "@danceEditorBarsLabel": {

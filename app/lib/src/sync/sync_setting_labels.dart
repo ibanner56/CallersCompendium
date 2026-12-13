@@ -1,7 +1,13 @@
 import 'package:compendium_core/compendium_core.dart'
-    show EventRuleOrder, savedSearchKeyPrefix, syncCapabilityKeyPrefix;
+    show
+        DanceForm,
+        EventRuleOrder,
+        savedSearchKeyPrefix,
+        syncCapabilityKeyPrefix;
 
 import '../../l10n/app_localizations.dart';
+import '../data/figure_count_format.dart';
+import '../data/figure_count_format_labels.dart';
 
 /// The name a person knows a synced setting by, for surfaces that must say
 /// which setting they mean — the conflict choice above all, where "Setting"
@@ -76,6 +82,19 @@ String? syncSettingLabel(AppLocalizations l10n, String key) => switch (key) {
   'default_program_sort_direction' =>
     l10n.syncSettingDefaultProgramSortDirection,
   'default_starting_program' => l10n.settingsDefaultsStartingProgramTitle,
+  // Each form's own figure count format (#2231), named with the form.
+  'figure_count_format_contra' => l10n.syncConflictFieldValue(
+    l10n.settingsFigureCountFormatHeader,
+    l10n.commonDanceFormContra,
+  ),
+  'figure_count_format_ecd' => l10n.syncConflictFieldValue(
+    l10n.settingsFigureCountFormatHeader,
+    l10n.commonDanceFormEcd,
+  ),
+  'figure_count_format_square' => l10n.syncConflictFieldValue(
+    l10n.settingsFigureCountFormatHeader,
+    l10n.commonDanceFormSquare,
+  ),
   'first_day_of_week' => l10n.settingsFirstDayOfWeekTitle,
   'formation_color_overrides' => l10n.settingsAppearanceFormationColoursTitle,
   'free_text_entry' => l10n.settingsDefaultsFreeTextEntryTitle,
@@ -179,6 +198,18 @@ String syncSettingValueText(
     if (value == EventRuleOrder.manual.name) return l10n.eventRulesOrderManual;
     if (value == EventRuleOrder.mostUsed.name) {
       return l10n.eventRulesOrderMostUsed;
+    }
+  }
+  // A form's figure count format (#2231), as Settings names it. A token
+  // this build does not know falls through to its text.
+  if (key != null) {
+    for (final form in DanceForm.values) {
+      if (key != figureCountFormatKey(form)) continue;
+      for (final format in FigureCountFormat.values) {
+        if (value == format.wireName) {
+          return figureCountFormatLabel(l10n, format);
+        }
+      }
     }
   }
   switch (value) {

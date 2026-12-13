@@ -883,6 +883,23 @@ final Map<String, String> _dancerPhrases = {
   'head role2s': 'headRole2s',
   'side role1s': 'sideRole1s',
   'side role2s': 'sideRole2s',
+  // `head man`, `side lady`: a singular names them all, as a bare `role1`
+  // does above.
+  'head role1': 'headRole1s',
+  'head role2': 'headRole2s',
+  'side role1': 'sideRole1s',
+  'side role2': 'sideRole2s',
+  // The role words "leads" and "follows". The scrub leaves them as written,
+  // because they are as often the verbs (`canonicalizeText` reads them as
+  // roles only for the Leads/Follows role words); they are read here only
+  // where a dancer is. Plural only: a singular `lead` or `follow` there is
+  // the verb (`Lead down the middle`).
+  'leads': 'role1s',
+  'follows': 'role2s',
+  'head leads': 'headRole1s',
+  'head follows': 'headRole2s',
+  'side leads': 'sideRole1s',
+  'side follows': 'sideRole2s',
   'left file': 'leftFile',
   'right file': 'rightFile',
   // `L-file`, `R-file`: the hyphen is a space by now ([_lex]).
@@ -1534,6 +1551,60 @@ Object? _shoulder(
 
 Object? _where(_Bag bag, List<String> allowed) => _oneOf(bag, 'where', allowed);
 
+/// The verb rules whose movement takes a mirror (ECD v2, #2829): a
+/// `mirror` before the verb reads as the [mirrorSide] in its side param
+/// ([_mirrorOr]); so, for some, does each role's side named after it
+/// ([_roleSidesRules]).
+const Set<String> _mirrorRules = {
+  'shoulder_round',
+  'siding',
+  'back_to_back',
+  'arm_turn',
+  'turn',
+};
+
+/// The verb rules that read each role's side after the movement as a
+/// mirror ([_Reader.takeRoleSides]): the shoulder moves, as the maintainer
+/// ruled for shoulder round on 12 December 2026. Not a hand or arm turn:
+/// there a mirror is two pairs turning by opposite hands, which "men by the
+/// right, women by the left" in one pair does not say (the implementer's
+/// call).
+const Set<String> _roleSidesRules = {
+  'shoulder_round',
+  'siding',
+  'back_to_back',
+};
+
+/// A movement's side, or [mirrorSide] when the line says mirror (`mirror
+/// siding`), or names each role's side after it (`, role1s by the right,
+/// role2s by the left`, after a shoulder move only: [_roleSidesRules]),
+/// with those words as the note: the maintainer's ruling of 12 December
+/// 2026 for shoulder round (#2829), which keeps which role takes which
+/// side. A mirror beside a stated [side] is
+/// unreadable ([_fail]).
+(Object?, String?) _mirrorOr(_Bag bag, Object? side) {
+  final mirror = bag.take<bool>('mirror') == true;
+  final roleSides = bag.take<String>('roleSides');
+  if (!mirror && roleSides == null) return (side, null);
+  if (side != null) return (_fail, null);
+  return (mirrorSide, roleSides);
+}
+
+/// Whether [verb]'s movement takes a mirror before it ([_mirrorRules]).
+bool _takesMirror(_VerbPhrase? verb) =>
+    verb != null && (_mirrorRules.contains(verb.rule) || _isTurn(verb));
+
+/// Whether [verb] is a turn: `turn`, or `turn and face` / `turn to face`,
+/// which [_Reader.readStep] reads as a turn once a word came before it.
+bool _isTurn(_VerbPhrase? verb) =>
+    verb != null &&
+    (verb.rule == 'turn' ||
+        (verb.rule == 'face' && verb.words.first == 'turn'));
+
+/// [params] with [note] as the step's note, or null when [params] is.
+Map<String, Object?>? _withNote(Map<String, Object?>? params, String? note) =>
+    params == null ? null : {...params, _noteSlot: ?note};
+
 /// A gate's params, for `gate` and its other name, `hand cast`. Dancers named
 /// straight after the movement: no preposition reads as its `whom`.
 Map<String, Object?>? _gateParams(_Bag b, _Context c) {
@@ -1721,16 +1792,19 @@ final Map<String, _MoveRule> _rules = {
       'destination': _dest(b),
     }),
   ),
-  'arm_turn': _MoveRule(
-    'ecd_arm_turn',
-    (b, c) => _params({
-      'who': _whoOf(b),
-      'hand': _hand(b),
-      'travel': _travel(b),
-      'endFacing': b.take<String>('endFacing'),
-      'destination': _dest(b),
-    }),
-  ),
+  'arm_turn': _MoveRule('ecd_arm_turn', (b, c) {
+    final (hand, note) = _mirrorOr(b, _hand(b));
+    return _withNote(
+      _params({
+        'who': _whoOf(b),
+        'hand': hand,
+        'travel': _travel(b),
+        'endFacing': b.take<String>('endFacing'),
+        'destination': _dest(b),
+      }),
+      note,
+    );
+  }),
   'shoulder_round': _MoveRule('ecd_shoulder_round', (b, c) {
     // `mirror shoulder round` (`mirror gypsy`), or each role's side named
     // after it (`, role1s by the right, role2s by the left`): the two turn
@@ -1738,19 +1812,16 @@ final Map<String, _MoveRule> _rules = {
     // shoulder, as contra's is; the roles' sides are kept as the note, so
     // the import keeps which role takes which shoulder (the maintainer, 12
     // December 2026).
-    final mirror = b.take<bool>('mirror') == true;
-    final roleSides = b.take<String>('roleSides');
-    final shoulder = _shoulder(b);
-    final mirrored = mirror || roleSides != null;
-    if (mirrored && shoulder != null) return null;
-    final params = _params({
-      'who': _whoOf(b),
-      'shoulder': mirrored ? mirrorSide : shoulder,
-      'travel': _travel(b),
-      'destination': _dest(b),
-    });
-    if (params == null) return null;
-    return {...params, _noteSlot: ?roleSides};
+    final (shoulder, note) = _mirrorOr(b, _shoulder(b));
+    return _withNote(
+      _params({
+        'who': _whoOf(b),
+        'shoulder': shoulder,
+        'travel': _travel(b),
+        'destination': _dest(b),
+      }),
+      note,
+    );
   }),
   'swing': _MoveRule(
     'ecd_swing',
@@ -2045,26 +2116,33 @@ final Map<String, _MoveRule> _rules = {
       'goBack': _flag(b, 'goBack'),
     }),
   ),
-  'back_to_back': _MoveRule(
-    'ecd_back_to_back',
-    (b, c) => _params({
-      'who': _whoOf(b),
-      'shoulder': _shoulder(b),
-      'travel': _travel(b),
-      'where': _where(b, const ['across', 'along']),
-      'destination': _dest(b),
-    }),
-  ),
-  'siding': _MoveRule(
-    'ecd_siding',
-    (b, c) => _params({
-      'who': _whoOf(b),
-      'shoulder': _shoulder(b),
-      'where': _where(b, const ['across', 'along']),
-      'style': _oneOf(b, 'style', const ['straight', 'swirly']),
-      'destination': _dest(b),
-    }),
-  ),
+  // A mirror back to back or siding (ECD v2, #2829): [_mirrorOr].
+  'back_to_back': _MoveRule('ecd_back_to_back', (b, c) {
+    final (shoulder, note) = _mirrorOr(b, _shoulder(b));
+    return _withNote(
+      _params({
+        'who': _whoOf(b),
+        'shoulder': shoulder,
+        'travel': _travel(b),
+        'where': _where(b, const ['across', 'along']),
+        'destination': _dest(b),
+      }),
+      note,
+    );
+  }),
+  'siding': _MoveRule('ecd_siding', (b, c) {
+    final (shoulder, note) = _mirrorOr(b, _shoulder(b));
+    return _withNote(
+      _params({
+        'who': _whoOf(b),
+        'shoulder': shoulder,
+        'where': _where(b, const ['across', 'along']),
+        'style': _oneOf(b, 'style', const ['straight', 'swirly']),
+        'destination': _dest(b),
+      }),
+      note,
+    );
+  }),
   'pass_through': _MoveRule(
     'ecd_pass_through',
     (b, c) => _params({
@@ -2304,13 +2382,17 @@ final Map<String, _MoveRule> _rules = {
 
 /// A turn: by one hand ([ecd_hand_turn]) or two ([ecd_two_hand_turn]),
 /// chosen by the hand the line states. A turn that states neither is not read:
-/// which turn it is would be a guess.
+/// which turn it is would be a guess. A mirror turn (`neighbors mirror
+/// turn`, ECD v2, #2829) is by one hand each, the [mirrorSide] hand
+/// ([_mirrorOr]); a two-hand turn has no side to mirror.
 Map<String, Object?>? _turnParams(
   _Bag bag,
   _Context context,
   void Function(String) setMove,
 ) {
-  final hand = _sideAs(bag, 'hand', toTheAllowed: false);
+  final side = _sideAs(bag, 'hand', toTheAllowed: false);
+  final (hand, note) = _mirrorOr(bag, side);
+  if (hand == _fail) return null;
   if (hand == 'two') {
     setMove('ecd_two_hand_turn');
     return _params({
@@ -2321,15 +2403,18 @@ Map<String, Object?>? _turnParams(
       'destination': _dest(bag),
     });
   }
-  if (hand != 'right' && hand != 'left') return null;
+  if (hand != 'right' && hand != 'left' && hand != mirrorSide) return null;
   setMove('ecd_hand_turn');
-  return _params({
-    'who': _whoOf(bag),
-    'hand': hand,
-    'travel': _travel(bag),
-    'endFacing': bag.take<String>('endFacing'),
-    'destination': _dest(bag),
-  });
+  return _withNote(
+    _params({
+      'who': _whoOf(bag),
+      'hand': hand,
+      'travel': _travel(bag),
+      'endFacing': bag.take<String>('endFacing'),
+      'destination': _dest(bag),
+    }),
+    note,
+  );
 }
 
 /// The key a builder uses to hand a note back with its params.
@@ -2845,9 +2930,32 @@ class _Reader {
     if (couple != null) return couple;
     final phrase = phraseAt(i, _dancerPhrases);
     if (phrase == null) return null;
+    // A singular `side role1` names the side dancers only when a movement
+    // follows it, after any dancers joined to it (`Side lady cross`, `Side
+    // man and head lady cross`). Otherwise it is the siding verb and the role
+    // (`Set and side lady`, `Side man, turn single`, `Side man and turn
+    // single`, `Side man and lady`), as it read before.
+    if (phrase.$2 == 2 &&
+        word == 'side' &&
+        const {'role1', 'role2'}.contains(at(i + 1)) &&
+        !_movementFollows(i + 2)) {
+      return null;
+    }
     // `top`/`bottom` alone are places, not dancers, unless a movement follows
     // (`top couple` is read above).
     return phrase;
+  }
+
+  /// Whether a movement starts at [i], after any dancers joined on with
+  /// `and` or a comma.
+  bool _movementFollows(int i) {
+    var j = i;
+    while (at(j) == 'and' || at(j) == ',') {
+      final next = dancerAt(j + 1);
+      if (next == null) break;
+      j += 1 + next.$2;
+    }
+    return verbAt(j) != null;
   }
 
   (String, int)? _coupleAt(int i) {
@@ -2971,7 +3079,7 @@ class _Reader {
       pos += 2;
       return bag.put('balance', true) || _undo(start);
     }
-    if (rule == 'shoulder_round' && takeRoleSides(bag)) return true;
+    if (_roleSidesRules.contains(rule) && takeRoleSides(bag)) return true;
     if (at(pos) == 'and' || at(pos) == ',') {
       pos++;
       // Only a movement that holds an end facing reads one after `and`; for
@@ -3394,10 +3502,11 @@ class _Reader {
     return true;
   }
 
-  /// `, role1s by the right, role2s by the left` after a shoulder round:
-  /// each role by its own shoulder, the two opposite (ECD v2, #2829). A
-  /// mirror shoulder round whose roles' sides are its note, in the
-  /// `roleSides` slot, worded as the line words them. Each clause names one
+  /// `, role1s by the right, role2s by the left` after a shoulder move
+  /// ([_roleSidesRules]: shoulder round, siding, back to back): each role by
+  /// its own shoulder, the two opposite (ECD v2, #2829). A mirror of that
+  /// move whose roles' sides are its note, in the `roleSides` slot, worded
+  /// as the line words them. Each clause names one
   /// role (`role1s`, or one couple's, `M1`), and the two clauses the two
   /// roles; anything else (`partners by the right, neighbors by the left`,
   /// the same side twice) reads nothing.
@@ -3607,11 +3716,22 @@ class _Reader {
     if (at(pos) == 'slow') return flag('slow', 1);
     if (at(pos) == 'open') return flag('open', 1);
     if (at(pos) == 'cloverleaf') return flag('cloverleaf', 1);
-    // `mirror shoulder round` (ECD v2, #2829). Only before a shoulder round:
-    // a mirror hey is a movement of its own, and no other movement takes a
-    // mirror.
-    if (at(pos) == 'mirror' && verbAt(pos + 1)?.rule == 'shoulder_round') {
-      return flag('mirror', 1);
+    // `mirror shoulder round`, `mirror siding`, `mirror turn` (ECD v2,
+    // #2829). Only before a movement that takes a mirror ([_mirrorRules]):
+    // a mirror hey is a movement of its own. `mirror handy hand turn` is how
+    // sources word a mirror hand turn: each pair turns by its handy hand,
+    // so the two pairs turn by opposite hands. A siding's style may come
+    // between (`mirror swirly siding`), and so may `and face` or `to face`
+    // after a turn, which [readStep] reads back as the turn.
+    if (at(pos) == 'mirror') {
+      if (_takesMirror(verbAt(pos + 1))) return flag('mirror', 1);
+      if (at(pos + 1) == 'handy' && _isTurn(verbAt(pos + 2))) {
+        return flag('mirror', 2);
+      }
+      if (_styleWords.containsKey(at(pos + 1)) &&
+          verbAt(pos + 2)?.rule == 'siding') {
+        return flag('mirror', 1);
+      }
     }
     if (wordsAt(pos, const ['balance', 'and']) &&
         const {'box', 'swat'}.contains(at(pos + 2))) {

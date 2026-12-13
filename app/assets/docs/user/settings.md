@@ -45,6 +45,18 @@ choose another. The sections are always in this order:
 With [Device Sync](./device-sync.md) on, most settings travel to your other
 devices. An entry below says when a setting belongs to this device only.
 
+The search bar above the sections finds a setting by name wherever it lives,
+including in a section you haven't opened. Type what the setting is called —
+**Reduce motion**, **Backup reminder** — and choose a result to open the section
+that holds it. Only settings your copy shows at that moment are listed, so a row
+that appears in some states, such as **Download & install update** once an
+update is found, is offered while it is there. The search also matches a
+section's name, so **Diagnostics** lists that section's settings, and a few
+everyday words the app doesn't show, so **dark mode** finds the theme gallery.
+On a computer, **Ctrl-F** (**Cmd-F** on a Mac) puts the cursor in the search bar
+from Settings or from one of its sections (see
+[Using the keyboard](./accessibility.md#using-the-keyboard)).
+
 ## General
 
 Everyday behavior, in four groups: Accessibility, Recently deleted, Import, and
@@ -164,6 +176,25 @@ Settings for your dances and your saved searches.
   stay on the device you typed them on and are never synced, so merging two
   authors can't recover the ones another device holds for the author you
   merged away.
+
+### Figure counts
+
+How each figure's count is written before its words in the dance view, the
+figure editor and [Perform mode](./perform.md), one choice for each dance form:
+
+- **Contra** — **Beats: 8 beats** (the default), **Number: 8** or **In
+  brackets: (8)**.
+- **Square** — **In brackets: (8)** (the default), **Beats: 8 beats** or
+  **Number: 8**.
+- **English (ECD)** — **Bars: 4 bars** (the default), **Beats: 8 beats** or
+  **Bar numbers: 5–8**. Bar numbers count from 1 at the start of the phrase the
+  figure starts in, and keep counting past its end: a 4-bar figure from bar 7
+  of an 8-bar phrase reads **7–10**. A figure that doesn't start on a bar line
+  or isn't a whole number of bars shows its count instead, in bars where it
+  can (**½ bar**) and otherwise in beats (**3 beats**).
+
+Screen readers still say the count in words ("8 beats", "bars 5 to 8"), and
+exports, printouts and the figure editor's messages are unchanged.
 
 ### Saved searches
 

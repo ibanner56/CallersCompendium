@@ -53,12 +53,19 @@ void main() {
     bool customFigures = true,
     List<Figure>? startingFigures,
     DanceForm? form,
+    List<UserGlossaryEntry>? figures,
   }) async {
     await setScreenSize(tester, const Size(1200, 6000));
     final repos = openTestRepositories();
     await tester.runAsync(() async {
-      await repos.userGlossary.upsert(figure('zoom-id', 'zoom'));
-      await repos.userGlossary.upsert(figure('jig-id', 'jiggle', form: 'ecd'));
+      for (final entry
+          in figures ??
+              [
+                figure('zoom-id', 'zoom'),
+                figure('jig-id', 'jiggle', form: 'ecd'),
+              ]) {
+        await repos.userGlossary.upsert(entry);
+      }
       if (form != null) {
         await repos.settings.set(kDefaultDanceFormKey, form.name);
       }
@@ -280,5 +287,76 @@ void main() {
     await tester.pumpAndSettle();
     expect(userFigureUseOf(first())?.attached ?? false, isFalse);
     expect(first().params['text'], 'role2s zoom');
+  });
+
+  testWidgets('the search offers the user-figure defaults row only while '
+      'Custom Figures shows it', (tester) async {
+    await pump(tester);
+    await tester.enterText(
+      find.byKey(const ValueKey('settings-search')),
+      'user figures',
+    );
+    await tester.pumpAndSettle();
+
+    expect(
+      find.byKey(const ValueKey('settings-search-result-defaults.userFigures')),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets('the search does not offer the user-figure defaults row while '
+      'Custom Figures is off', (tester) async {
+    await pump(tester, customFigures: false);
+    await tester.enterText(
+      find.byKey(const ValueKey('settings-search')),
+      'user figures',
+    );
+    await tester.pumpAndSettle();
+
+    // Defaults has no such row with Custom Figures off, so offering the
+    // result would open a section that cannot show it.
+    expect(
+      find.byKey(const ValueKey('settings-search-result-defaults.userFigures')),
+      findsNothing,
+    );
+    expect(
+      find.byKey(const ValueKey('settings-search-no-matches')),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets('the search does not offer the user-figure defaults row when '
+      'none of your figures decodes', (tester) async {
+    // A figure whose definition does not decode (a payload of the wrong
+    // shape, say from a build that validates differently) is in the catalog
+    // but has no defaults, so Defaults lists no link for it.
+    await pump(
+      tester,
+      figures: [
+        UserGlossaryEntry(
+          id: 'broken-id',
+          kindName: UserGlossaryEntryKind.customFigure.name,
+          name: 'broken',
+          definition: 'A figure.',
+          description: 'Of your own.',
+          payload: const {'form': 'contra'},
+          createdAt: DateTime.utc(2026, 10, 16),
+        ),
+      ],
+    );
+    expect(
+      find.byKey(const ValueKey('defaults-user-figure-broken-id')),
+      findsNothing,
+    );
+    await tester.enterText(
+      find.byKey(const ValueKey('settings-search')),
+      'user figures',
+    );
+    await tester.pumpAndSettle();
+
+    expect(
+      find.byKey(const ValueKey('settings-search-result-defaults.userFigures')),
+      findsNothing,
+    );
   });
 }

@@ -44,8 +44,11 @@ Visual design: Material 3 adaptive (Flutter), light/dark/high-contrast themes.*
   (Ctrl/Cmd-K); and a desktop keyboard map (PLAT-7), bound to Control and
   Command alike (in a macOS text field Ctrl-F and Ctrl-N keep moving the
   cursor): Ctrl/Cmd-S saves the open dance or program editor,
-  Ctrl/Cmd-N opens a new dance, Ctrl/Cmd-F focuses the Collection's search box
-  (global search anywhere else), Ctrl/Cmd-A selects every dance in the
+  Ctrl/Cmd-N opens a new dance, Ctrl/Cmd-F focuses the current tab's search box
+  (the Collection, the Glossary or Settings; on a narrow-layout Settings
+  section page it goes back to the Settings search), and opens global search on
+  Programs, the Guide and over other pushed pages, Manage venues and the other
+  pages a Settings section opens included; Ctrl/Cmd-A selects every dance in the
   Collection's current results (only while focus is in the list, never in a
   text field, and it never deselects), Ctrl/Cmd-, opens Settings, and Esc or
   Ctrl/Cmd-W goes back. A mouse's Back button goes back too, and a right-click
@@ -133,10 +136,15 @@ Visual design: Material 3 adaptive (Flutter), light/dark/high-contrast themes.*
   are no names), formation, meter and key (one labelled line, only
   when either is set), hook, tags, status banner (deprecated/broken),
   provenance line ("via The Caller's Box · CC-BY-NC").
-- Figure table grouped by derived section (A1…), beats column, progression ¶
-  marker; dialect applied. Toggle: canonical ⇄ dialect view. A `meanwhile`
-  container (#590/#594) renders its concurrent sides joined by "while" on one
-  row with a single shared beat count — never split, never double-counted.
+- Figure table grouped by derived section (A1…), progression ¶ marker, then
+  each figure's count in a column just before its words, at every width (#2231),
+  written as Settings ▸ Collection ▸ Figure counts says for the dance's form
+  ("8 beats", "8", "(8)"; an English dance "4 bars", "8 beats" or its bars
+  "5–8"); dialect applied. The editor's summary rows and Perform use the same
+  leading column, and a screen reader hears the count in words. Toggle:
+  canonical ⇄ dialect view. A `meanwhile` container (#590/#594) renders its
+  concurrent sides joined by "while" on one row with a single shared beat
+  count — never split, never double-counted.
 - Sections after the figures include tunes and, when set, the Barnes
   reference ("Barnes books").
 - Side panel/tabs: calling notes, links (source/video/related), calling
@@ -148,7 +156,7 @@ Visual design: Material 3 adaptive (Flutter), light/dark/high-contrast themes.*
 - Text selection (desktop only, N5-S1; `docs/design/selectable-text.md`): on
   Windows, macOS and Linux the body is one `SelectableContent` region, so a drag
   selects across the title, hook, figures, notes and links, and a secondary tap
-  shows Copy / Select all. Tag chips, the beats column and the import-gap badge
+  shows Copy / Select all. Tag chips, the figure counts and the import-gap badge
   are `SelectionContainer.disabled`; phones and Perform are unchanged.
 
 ### 3. Dance editor
@@ -253,9 +261,9 @@ Visual design: Material 3 adaptive (Flutter), light/dark/high-contrast themes.*
   field, not a group.
 - **Width**: content is left-aligned and fills the window; it is not capped or
   centred. A 760 px centred column was tried in v0.9.0-beta and reverted
-  because it left too much of a wide window empty. Keeping a figure's beats
-  near its words on wide windows is tracked in
-  [#2231](https://github.com/ibanner56/CallersCompendium/issues/2231).
+  because it left too much of a wide window empty. A figure's count leads its
+  words instead, so it stays beside them however wide the window is
+  ([#2231](https://github.com/ibanner56/CallersCompendium/issues/2231)).
 - Autosave drafts; explicit save commits; undo history.
 
 ### 4. Programs list & builder

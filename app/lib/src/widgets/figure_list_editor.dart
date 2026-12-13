@@ -19,6 +19,7 @@ import '../editor/user_figure_draft.dart';
 import '../glossary/custom_figures.dart';
 import '../search/facet_labels.dart';
 import 'bar_timing.dart';
+import 'figure_count.dart';
 import 'compound_argument_editor.dart';
 import 'container_title_length_limit.dart';
 import 'figure_param_editors.dart';
@@ -2362,8 +2363,9 @@ class _FigureDraftCardState extends State<_FigureDraftCard> {
         : '';
     final noteDiscouraged =
         hasNote && canonicalize(note, widget.dialect).discouraged.isNotEmpty;
-    // In bars for an English dance (ADR-006 §5.5).
-    final beatsLabel = timingLabel(context, draft.beats);
+    // In the format chosen for the dance's form (#2231); in bars for an
+    // English dance by default (ADR-006 §5.5).
+    final countLabel = figureCountLabel(context, draft.beats);
     final beatsStyle = theme.textTheme.bodySmall?.copyWith(
       color: theme.colorScheme.onSurfaceVariant,
       fontFeatures: const [FontFeature.tabularFigures()],
@@ -2390,9 +2392,10 @@ class _FigureDraftCardState extends State<_FigureDraftCard> {
       l10n.importGapMessage,
       draft.progression ? 'yes' : 'no',
       hasMove ? 'yes' : 'no',
-      // The count as the row shows it, in bars for an English dance, so a
-      // screen reader hears what is on screen (pre-release audit A2-04).
-      beatsLabel,
+      // The count in the unit the row shows it in, in words, so a screen
+      // reader hears what is on screen (pre-release audit A2-04): in bars for
+      // an English dance, "8 beats" for "(8)" (#2231).
+      figureCountSemantics(context, draft.beats),
       hasNote ? 'yes' : 'no',
       displayNote,
       widget.index + 1,
@@ -2431,7 +2434,6 @@ class _FigureDraftCardState extends State<_FigureDraftCard> {
                     final beatsInline = _beatsFitInline(
                       context,
                       constraints,
-                      beatsLabel,
                       beatsStyle,
                       importGap: isImportGap,
                     );
@@ -2473,121 +2475,155 @@ class _FigureDraftCardState extends State<_FigureDraftCard> {
                               : null,
                         ),
                         const SizedBox(width: 4),
+                        // The count leads the sentence, on the baseline of its
+                        // first line, so it stays beside the words however
+                        // wide the window is (#2231). Every row keeps the
+                        // column, a row with no move too, so the sentences
+                        // line up.
                         Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
+                          child: Row(
+                            crossAxisAlignment: CrossAxisAlignment.baseline,
+                            textBaseline: TextBaseline.alphabetic,
                             children: [
-                              if (compound != null)
-                                Row(
+                              if (beatsInline) ...[
+                                FigureCountCell(
+                                  key: _key('count'),
+                                  label: hasMove ? countLabel : '',
+                                  style: beatsStyle,
+                                ),
+                                const SizedBox(width: _beatsGap),
+                              ],
+                              Expanded(
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
                                   children: [
-                                    Padding(
-                                      padding: const EdgeInsetsDirectional.only(
-                                        end: AppSpacing.xxs,
-                                      ),
-                                      child: Icon(
-                                        Icons.person_outline,
-                                        size: 16,
-                                        color: theme.colorScheme.primary,
-                                      ),
-                                    ),
-                                    Flexible(
-                                      child: Text(
-                                        sentence,
-                                        style: theme.textTheme.bodyLarge,
-                                      ),
-                                    ),
-                                  ],
-                                )
-                              else
-                                Text(
-                                  sentence,
-                                  style: hasMove
-                                      ? theme.textTheme.bodyLarge
-                                      : theme.textTheme.bodyLarge?.copyWith(
-                                          color: theme
-                                              .colorScheme
-                                              .onSurfaceVariant,
-                                          fontStyle: FontStyle.italic,
-                                        ),
-                                ),
-                              if (hasMove && !beatsInline)
-                                Text(beatsLabel, style: beatsStyle),
-                              if (widget.isCut)
-                                Padding(
-                                  padding: const EdgeInsets.only(
-                                    top: AppSpacing.xxxs,
-                                  ),
-                                  child: Row(
-                                    key: _key('cut-badge'),
-                                    mainAxisSize: MainAxisSize.min,
-                                    children: [
-                                      const Icon(Icons.content_cut, size: 14),
-                                      const SizedBox(width: 4),
+                                    if (compound != null)
+                                      Row(
+                                        children: [
+                                          Padding(
+                                            padding:
+                                                const EdgeInsetsDirectional.only(
+                                                  end: AppSpacing.xxs,
+                                                ),
+                                            child: Icon(
+                                              Icons.person_outline,
+                                              size: 16,
+                                              color: theme.colorScheme.primary,
+                                            ),
+                                          ),
+                                          Flexible(
+                                            child: Text(
+                                              sentence,
+                                              style: theme.textTheme.bodyLarge,
+                                            ),
+                                          ),
+                                        ],
+                                      )
+                                    else
                                       Text(
-                                        l10n.danceEditorFigureCutState,
-                                        style: theme.textTheme.bodySmall,
+                                        sentence,
+                                        style: hasMove
+                                            ? theme.textTheme.bodyLarge
+                                            : theme.textTheme.bodyLarge
+                                                  ?.copyWith(
+                                                    color: theme
+                                                        .colorScheme
+                                                        .onSurfaceVariant,
+                                                    fontStyle: FontStyle.italic,
+                                                  ),
                                       ),
-                                    ],
-                                  ),
-                                ),
-                              if (compoundUnavailable)
-                                Text(
-                                  l10n.danceEditorCompoundUnavailable,
-                                  key: _key('compound-unavailable'),
-                                  style: theme.textTheme.bodySmall?.copyWith(
-                                    color: theme.colorScheme.error,
-                                  ),
-                                ),
-                              if (incomplete)
-                                Text(
-                                  l10n.danceEditorIncompleteFigure,
-                                  key: _key('incomplete'),
-                                  style: theme.textTheme.bodySmall?.copyWith(
-                                    color: theme.colorScheme.error,
-                                  ),
-                                ),
-                              if (needsValues)
-                                Text(
-                                  l10n.danceEditorFigureNeedsValues,
-                                  key: _key('summary-needs-values'),
-                                  style: theme.textTheme.bodySmall?.copyWith(
-                                    color: theme.colorScheme.error,
-                                  ),
-                                ),
-                              if (hasNote)
-                                Padding(
-                                  padding: const EdgeInsets.only(
-                                    top: AppSpacing.xxxs,
-                                  ),
-                                  child: Row(
-                                    crossAxisAlignment:
-                                        CrossAxisAlignment.start,
-                                    children: [
-                                      if (noteDiscouraged) ...[
-                                        Icon(
-                                          Icons.warning_amber_outlined,
-                                          size: 13,
-                                          color: theme.colorScheme.error,
+                                    if (hasMove && !beatsInline)
+                                      Text(
+                                        countLabel,
+                                        key: _key('count'),
+                                        style: beatsStyle,
+                                      ),
+                                    if (widget.isCut)
+                                      Padding(
+                                        padding: const EdgeInsets.only(
+                                          top: AppSpacing.xxxs,
                                         ),
-                                        const SizedBox(width: 4),
-                                      ],
-                                      Expanded(
-                                        child: Text(
-                                          displayNote,
-                                          maxLines: 1,
-                                          overflow: TextOverflow.ellipsis,
-                                          style: theme.textTheme.bodySmall
-                                              ?.copyWith(
-                                                fontStyle: FontStyle.italic,
-                                                color: theme
-                                                    .colorScheme
-                                                    .onSurfaceVariant,
+                                        child: Row(
+                                          key: _key('cut-badge'),
+                                          mainAxisSize: MainAxisSize.min,
+                                          children: [
+                                            const Icon(
+                                              Icons.content_cut,
+                                              size: 14,
+                                            ),
+                                            const SizedBox(width: 4),
+                                            Text(
+                                              l10n.danceEditorFigureCutState,
+                                              style: theme.textTheme.bodySmall,
+                                            ),
+                                          ],
+                                        ),
+                                      ),
+                                    if (compoundUnavailable)
+                                      Text(
+                                        l10n.danceEditorCompoundUnavailable,
+                                        key: _key('compound-unavailable'),
+                                        style: theme.textTheme.bodySmall
+                                            ?.copyWith(
+                                              color: theme.colorScheme.error,
+                                            ),
+                                      ),
+                                    if (incomplete)
+                                      Text(
+                                        l10n.danceEditorIncompleteFigure,
+                                        key: _key('incomplete'),
+                                        style: theme.textTheme.bodySmall
+                                            ?.copyWith(
+                                              color: theme.colorScheme.error,
+                                            ),
+                                      ),
+                                    if (needsValues)
+                                      Text(
+                                        l10n.danceEditorFigureNeedsValues,
+                                        key: _key('summary-needs-values'),
+                                        style: theme.textTheme.bodySmall
+                                            ?.copyWith(
+                                              color: theme.colorScheme.error,
+                                            ),
+                                      ),
+                                    if (hasNote)
+                                      Padding(
+                                        padding: const EdgeInsets.only(
+                                          top: AppSpacing.xxxs,
+                                        ),
+                                        child: Row(
+                                          crossAxisAlignment:
+                                              CrossAxisAlignment.start,
+                                          children: [
+                                            if (noteDiscouraged) ...[
+                                              Icon(
+                                                Icons.warning_amber_outlined,
+                                                size: 13,
+                                                color: theme.colorScheme.error,
                                               ),
+                                              const SizedBox(width: 4),
+                                            ],
+                                            Expanded(
+                                              child: Text(
+                                                displayNote,
+                                                maxLines: 1,
+                                                overflow: TextOverflow.ellipsis,
+                                                style: theme.textTheme.bodySmall
+                                                    ?.copyWith(
+                                                      fontStyle:
+                                                          FontStyle.italic,
+                                                      color: theme
+                                                          .colorScheme
+                                                          .onSurfaceVariant,
+                                                    ),
+                                              ),
+                                            ),
+                                          ],
                                         ),
                                       ),
-                                    ],
-                                  ),
+                                  ],
                                 ),
+                              ),
                             ],
                           ),
                         ),
@@ -2596,19 +2632,6 @@ class _FigureDraftCardState extends State<_FigureDraftCard> {
                           const Padding(
                             padding: EdgeInsets.only(top: AppSpacing.xxxs),
                             child: ImportGapBadge(),
-                          ),
-                        ],
-                        if (hasMove && beatsInline) ...[
-                          const SizedBox(width: _beatsGap),
-                          Padding(
-                            padding: const EdgeInsets.only(
-                              top: AppSpacing.xxxs,
-                            ),
-                            child: Text(
-                              beatsLabel,
-                              textAlign: TextAlign.end,
-                              style: beatsStyle,
-                            ),
                           ),
                         ],
                       ],
@@ -2654,23 +2677,23 @@ class _FigureDraftCardState extends State<_FigureDraftCard> {
   /// and its gap.
   static const double _leadingWidth = 20 + 4 + 30 + 16 + 4;
 
-  /// The gap before the beats label when it sits at the end of the row.
+  /// The gap between the count column and the sentence it leads (#2231).
   static const double _beatsGap = 8;
 
-  /// The narrowest the sentence may be, at the default text size, beside an
-  /// inline beats label.
+  /// The narrowest the sentence may be, at the default text size, beside the
+  /// count column.
   static const double _minSentenceWidth = 96;
 
-  /// Whether [label] fits at the end of the summary row in [constraints] and
-  /// leaves the sentence [_minSentenceWidth] (scaled with the text), past an
-  /// [ImportGapBadge] when the row has one ([importGap]). If not,
-  /// it goes on a line of its own below the sentence, so a narrow screen with
-  /// large text does not squeeze the sentence to nothing and overflow the row
-  /// (pre-release audit finding B-12).
+  /// Whether the count column ([figureCountColumnWidth] in [style]) fits
+  /// before the sentence in [constraints] and leaves the sentence
+  /// [_minSentenceWidth] (scaled with the text), past an [ImportGapBadge] when
+  /// the row has one ([importGap]). If not, the count goes on a line of its
+  /// own below the sentence, so a narrow screen with large text does not
+  /// squeeze the sentence to nothing and overflow the row (pre-release audit
+  /// finding B-12).
   bool _beatsFitInline(
     BuildContext context,
     BoxConstraints constraints,
-    String label,
     TextStyle? style, {
     required bool importGap,
   }) {
@@ -2678,19 +2701,12 @@ class _FigureDraftCardState extends State<_FigureDraftCard> {
     final scaler = MediaQuery.textScalerOf(context);
     // The badge's glyph grows with the text to 24, its tap target's width.
     final badgeWidth = importGap ? _beatsGap + ImportGapBadge.minTapTarget : 0;
-    final painter = TextPainter(
-      text: TextSpan(text: label, style: style),
-      textDirection: Directionality.of(context),
-      textScaler: scaler,
-      maxLines: 1,
-    )..layout();
-    final labelWidth = painter.width;
-    painter.dispose();
+    final columnWidth = figureCountColumnWidth(context, style);
     return constraints.maxWidth -
             _leadingWidth -
             badgeWidth -
             _beatsGap -
-            labelWidth >=
+            columnWidth >=
         scaler.scale(_minSentenceWidth);
   }
 

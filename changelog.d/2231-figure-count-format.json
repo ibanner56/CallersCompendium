@@ -1,0 +1,17 @@
+{
+  "id": "2231-figure-count-format",
+  "user_visible": true,
+  "app": {
+    "changed": [
+      "A figure's count now sits just before its words in the dance view, the figure editor and Perform mode, so it stays beside them however wide your window is."
+    ],
+    "added": [
+      "You can choose how a figure's count is written, separately for each dance form, in Settings ▸ Collection ▸ Figure counts: 8 beats, 8 or (8) for contra and square dances, and 4 bars, 8 beats or the bars it spans (5–8) for English dances. Square dances now show (8) unless you choose otherwise. Screen readers, exports and printouts still give the count in words."
+    ]
+  },
+  "core": {
+    "added": [
+      "`barRangeAt`: the bars a figure spans, numbered within the phrase it starts in and counted on past its end, or null where no range is exact."
+    ]
+  }
+}
