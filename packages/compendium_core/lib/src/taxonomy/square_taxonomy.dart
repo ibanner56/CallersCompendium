@@ -589,11 +589,15 @@ final Taxonomy squareTaxonomy = Taxonomy(
         },
       ),
     ),
-    // ADR-007 §7.2's grand square (taxonomy v2, with sweep a quarter): all
-    // four couples step out and back around the square, 32 beats; a half is
-    // 16. It takes no `who`: the dancers who start it facing their partners
-    // are named by the `face` figure before it ("sides face, grand square",
-    // CALLERLAB's own example). An unstated fraction is the full 32.
+    // ADR-007 §7.2's grand square (taxonomy v2, with sweep a quarter): one
+    // leg of CALLERLAB's call. CALLERLAB's 32 counts are the dancers going
+    // once round the square (16) and then retracing their steps (16), so this
+    // figure is 16 beats, or 8 for a half, and `reverse` marks the retracing
+    // leg, which takes the same counts. The two together are CALLERLAB's
+    // whole grand square. It takes no `who`: the dancers who start it facing
+    // their partners are named by the `face` figure before it ("sides face,
+    // grand square", CALLERLAB's own example). An unstated fraction is the
+    // full.
     MoveDef(
       id: '${_p}grand_square',
       displayName: 'grand square',
@@ -603,13 +607,21 @@ final Taxonomy squareTaxonomy = Taxonomy(
           defaultValue: _u,
           choices: ['half', 'full', _u],
         ),
-        'beats': _beats(32),
+        // The dancers retrace their steps while backing up: CALLERLAB's
+        // "Grand Square (16 beats later) Reverse" is this leg after the
+        // first. It shows as "reverse" (the flag's own name), and takes the
+        // same counts as the leg it retraces (the maintainer, 13 December
+        // 2026).
+        'reverse': const ParamSpec(ParamKind.flag, defaultValue: false),
+        'beats': _beats(16),
       },
-      renderTemplate: '{move} {fraction}',
-      goodBeats: const [16, 32],
+      renderTemplate: '{move} {fraction} {reverse}',
+      // 32 and 16 are a source's count for the whole call, or half of it,
+      // as one line: the held squares count a grand square 32 and a half 16.
+      goodBeats: const [8, 16, 32],
       paramBeats: const ParamBeats(
         param: 'fraction',
-        byValue: {'half': 16, 'full': 32},
+        byValue: {'half': 8, 'full': 16},
       ),
     ),
   ],

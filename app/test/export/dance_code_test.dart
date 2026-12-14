@@ -438,7 +438,7 @@ void main() {
     test('a square grand square reads back (square taxonomy v2)', () {
       final figure = Figure(
         move: 'sq_grand_square',
-        params: const {'fraction': 'half', 'beats': 16},
+        params: const {'fraction': 'half', 'reverse': true, 'beats': 8},
       );
       final json = _bundle(figures: [figure]);
       final read = decodeArchive(decodeDanceLink(encodeDanceLink(json)));

@@ -645,22 +645,43 @@ void main() {
   });
 
   group('grand square (ADR-007 §7.2, taxonomy v2)', () {
-    test('is a Mainstream call with only fraction and beats', () {
+    test('is a Mainstream call with only fraction, reverse and beats', () {
       final def = squareTaxonomy.moves['sq_grand_square']!;
       expect(def.displayName, 'grand square');
-      expect(def.params.keys.toSet(), {'fraction', 'beats'});
+      expect(def.params.keys.toSet(), {'fraction', 'reverse', 'beats'});
       expect(
         squareCallPrograms['sq_grand_square'],
         CallerlabProgram.mainstream,
       );
     });
 
-    test('is 32 beats, or 16 for a half', () {
-      expect(_beats('sq_grand_square'), 32);
-      expect(_beats('sq_grand_square', {'fraction': 'full'}), 32);
-      expect(_beats('sq_grand_square', {'fraction': 'half'}), 16);
+    test('is 16 beats, or 8 for a half: one leg of CALLERLAB\'s 32', () {
+      expect(_beats('sq_grand_square'), 16);
+      expect(_beats('sq_grand_square', {'fraction': 'full'}), 16);
+      expect(_beats('sq_grand_square', {'fraction': 'half'}), 8);
       // A stated count always wins.
       expect(_beats('sq_grand_square', {'fraction': 'half', 'beats': 32}), 32);
+    });
+
+    test('a reverse takes the same counts as the leg it retraces', () {
+      expect(_beats('sq_grand_square', {'reverse': true}), 16);
+      expect(
+        _beats('sq_grand_square', {'fraction': 'full', 'reverse': true}),
+        16,
+      );
+      expect(
+        _beats('sq_grand_square', {'fraction': 'half', 'reverse': true}),
+        8,
+      );
+      expect(_beats('sq_grand_square', {'reverse': false}), 16);
+      // A stated count always wins.
+      expect(_beats('sq_grand_square', {'reverse': true, 'beats': 32}), 32);
+    });
+
+    test('a grand square and its reverse are CALLERLAB\'s 32 counts', () {
+      final forward = _beats('sq_grand_square')!;
+      final back = _beats('sq_grand_square', {'reverse': true})!;
+      expect(forward + back, 32);
     });
 
     test('offers only a half or a full, and an unstated fraction', () {
@@ -669,8 +690,8 @@ void main() {
       expect(spec.defaultValue, ParamVocab.unspecified);
     });
 
-    test('16 and 32 beats are not flagged', () {
-      for (final beats in [16, 32]) {
+    test('8, 16 and 32 beats are not flagged', () {
+      for (final beats in [8, 16, 32]) {
         expect(
           _square
               .validateFigure(
@@ -684,7 +705,7 @@ void main() {
       expect(
         _square
             .validateFigure(
-              testFigure(move: 'sq_grand_square', params: {'beats': 8}),
+              testFigure(move: 'sq_grand_square', params: {'beats': 12}),
             )
             .map((i) => i.code),
         contains('atypical_beats'),
@@ -702,6 +723,24 @@ void main() {
       expect(
         _shown(Figure(move: 'sq_grand_square', params: {'fraction': 'full'})),
         'grand square full',
+      );
+      // A reverse says so, after the fraction, and is off by default.
+      expect(
+        _canonical(Figure(move: 'sq_grand_square', params: {'reverse': true})),
+        'grand square reverse',
+      );
+      expect(
+        _canonical(
+          Figure(
+            move: 'sq_grand_square',
+            params: {'fraction': 'half', 'reverse': true},
+          ),
+        ),
+        'grand square half reverse',
+      );
+      expect(
+        _canonical(Figure(move: 'sq_grand_square', params: {'reverse': false})),
+        'grand square',
       );
       // Spoken, a stated full is "the whole way", which reads after the call.
       expect(

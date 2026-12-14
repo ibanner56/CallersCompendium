@@ -299,6 +299,49 @@ void main() {
       );
       expect(_show(cross('headCouples')), 'head couples cross');
     });
+
+    test('a bare role after a head or side dancer reads back as itself', () {
+      // The line reader carries a head or side over `and` to a bare role
+      // word, so the display writes "the" before one that is everyone's.
+      final ecd = shippedTaxonomies.forForm(DanceForm.ecd);
+      for (final who in const [
+        ['headRole1s', 'role2s'],
+        ['sideRole2s', 'role1s'],
+        ['headRole1s', 'headRole2s'],
+      ]) {
+        final figure = testFigure(
+          move: 'ecd_set',
+          params: {'who': who, 'beats': 8},
+        );
+        for (final dialect in [
+          Dialect.canonical,
+          Dialect.larksRobins,
+          Dialect.leadsFollows,
+        ]) {
+          final text = _renderer.render(figure, dialect);
+          final back = parseFreeTextFigureEntry(
+            text,
+            taxonomy: ecd,
+            dialect: dialect,
+            formationShape: FormationShape.dupleMinor,
+          );
+          expect(back.single.params['who'], who, reason: '$dialect: $text');
+        }
+      }
+      expect(
+        _renderer.render(
+          testFigure(
+            move: 'ecd_set',
+            params: {
+              'who': ['headRole1s', 'role2s'],
+              'beats': 8,
+            },
+          ),
+          Dialect.larksRobins,
+        ),
+        'head larks and the robins set',
+      );
+    });
   });
 
   group('display (ADR-006 §8)', () {
