@@ -205,6 +205,42 @@ void main() {
       );
     });
 
+    test("a line saying `loop` skips English's grammar for the next lender, "
+        'an exception to the first reader deciding', () {
+      // Control: in a contra dance, contra's grammar leaves the line unread,
+      // and ECD's reads the whole of it, as a turn single no contra figure
+      // shadows: but for the loop rule, English would decide and take it.
+      const line = '1s and 2s loop right';
+      expect(moves(typed(line, contra)), ['custom']);
+      expect(moves(typed(line, ecd)), ['ecd_turn_single']);
+      expect(
+        withSquares.isShadowed('ecd_turn_single', DanceForm.contra),
+        isFalse,
+      );
+      expect(withSquares.lendingFormsOf(DanceForm.contra), [
+        DanceForm.ecd,
+        DanceForm.square,
+      ]);
+
+      // A fake square reader, as no square grammar exists yet, that reads
+      // the line as a square call no contra figure shadows.
+      expect(withSquares.isShadowed('sq_separate', DanceForm.contra), isFalse);
+      final asked = <DanceForm>[];
+      final read = borrowedWith(withSquares, line, DanceForm.contra, (
+        line,
+        lender,
+      ) {
+        asked.add(lender.form);
+        return switch (lender.form) {
+          DanceForm.square => [Figure(move: 'sq_separate')],
+          _ => typed(line, lender),
+        };
+      });
+      // English is treated as not reading the line, so the square decides.
+      expect(asked, [DanceForm.square]);
+      expect(moves(read!), ['sq_separate']);
+    });
+
     test('a square lender is never read by the shipped readers', () {
       // In an English dance with squares borrowing, a line contra leaves
       // unread reaches the square lender, which the callers read as

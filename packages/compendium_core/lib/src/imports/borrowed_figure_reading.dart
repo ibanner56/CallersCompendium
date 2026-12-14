@@ -75,8 +75,9 @@ bool takesBorrowedReading(
 /// aside is not read with the English grammar: contra reads a loop itself, as
 /// a cast of 0 places, and keeps one it does not read as text (the
 /// maintainer, 12 December 2026), where the English grammar would make it a
-/// turn single (#2967) *(agent's call)*. The English grammar then does not
-/// read it, so the next lender, if any, is tried.
+/// turn single (#2967) *(agent's call)*. The English grammar is then treated
+/// as not reading it, though it would, so the next lender, if any, is tried:
+/// an exception to the first reader deciding *(agent's call, ADR-010 §9)*.
 List<Figure>? readBorrowedFigures(
   DanceForm? danceForm,
   List<Figure>? Function(Taxonomy lenderTaxonomy) read, {

@@ -90,8 +90,9 @@ class MoveAutocomplete extends StatefulWidget {
   /// dance's own does, shipped or the user's own. They are grouped by
   /// lender, in [FigureCounterparts.lendingFormsOf]'s order, and a later
   /// lender's figure is not offered when an earlier lender's figure offered
-  /// for the same text is its counterpart. Square calls are not offered while
-  /// squares do not borrow (§4.8, [shippedBorrowingForms]).
+  /// for the same text is its counterpart (both agent's calls, ADR-010 §9).
+  /// Square calls are not offered while squares do not borrow (§4.8,
+  /// [shippedBorrowingForms]).
   final DanceForm? borrowingFor;
 
   /// The counterparts borrowed figures are offered by ([borrowingFor]); the
@@ -354,6 +355,18 @@ class _MoveAutocompleteState extends State<MoveAutocomplete> {
   /// of the borrowed ones, and so is first only when nothing of the dance's
   /// own is offered. One named exactly is kept within the cap, and does not
   /// keep a shorthand from going to [MoveAutocomplete.onCustomSubmitted].
+  ///
+  /// Only the first borrowed option named exactly moves, so only it is kept
+  /// within the cap; one named exactly after it stays in its lender's group
+  /// and can fall past the cap *(agent's call)*. Two figures of different
+  /// lenders named exactly by the same text are namesakes, and so
+  /// counterparts, so the later lender's is already left out
+  /// ([_borrowedOptions]) and never contends for the place. A borrowed
+  /// figure that only a dialect's name for it matches is not named exactly
+  /// (its label carries its form), and gives the place to one that is. The
+  /// rejected alternative kept a place for every borrowed option named
+  /// exactly, which changes nothing reachable today and needs a rule for
+  /// how many places to give up.
   List<MoveOption> _optionsFor(String query) {
     final q = _labelKey(query);
     final options = _matchingOptions(q);
@@ -517,16 +530,19 @@ class _MoveAutocompleteState extends State<MoveAutocomplete> {
   /// figure of the dance's own (shipped or the user's own; the structural
   /// options and the custom figure do not count), each [matches] finds.
   ///
-  /// A later lender's figure is left out when a figure found here of an
-  /// earlier lender ([FigureCounterparts.lendingFormsOf]) is its counterpart
-  /// in that lender's figures ([FigureCounterparts.counterpartsOf]), so one
-  /// figure is not offered twice under two forms' labels *(an agent's call,
-  /// not the maintainer's, recorded with the maintainer's decisions in #2903
-  /// comment 7691973473)*. It is judged against the
-  /// figures found for [q], not every figure offered for any text
-  /// *(agent's call: a figure is left out only while its stand-in is on the
-  /// list; the rejected alternative, against every figure offered, left a
-  /// figure out though nothing typed showed its stand-in)*.
+  /// The options are grouped by lender, in
+  /// [FigureCounterparts.lendingFormsOf]'s order ([_borrowableIds]), and a
+  /// later lender's figure is left out when a figure found here of an
+  /// earlier lender is its counterpart in that lender's figures
+  /// ([FigureCounterparts.counterpartsOf]), so one figure is not offered
+  /// twice under two forms' labels. Both are agent's calls, not the
+  /// maintainer's: they are recorded with the maintainer's decisions in
+  /// #2903 comment 7691973473, among the agent's own calls. Which figures
+  /// a later one is judged against is the agent's call too: those found
+  /// for [q], not every figure offered for any text, so a figure is left
+  /// out only while its stand-in is on the list; the rejected alternative,
+  /// against every figure offered, left a figure out though nothing typed
+  /// showed its stand-in.
   List<MoveOption> _borrowedOptions(
     String q,
     Taxonomy borrowed,

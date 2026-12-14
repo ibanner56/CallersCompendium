@@ -13,14 +13,15 @@ import 'package:flutter/widgets.dart';
 /// [danceForm] (`MoveAutocomplete.borrowingFor`, ADR-010 §4.3). A typed or
 /// pasted line the dance's own figures leave unrecognized is read with its
 /// lending forms' grammars in turn ([danceForm], ADR-010 §4.4), and becomes
-/// the figures of the first that reads the whole line when none has a counterpart
-/// in the dance, or else, side by side, for each side of a meanwhile line
-/// that reads so (`parseFreeTextFigureEntry`'s `danceForm`). The words a note
-/// or custom text marks are not: they stay with [entryTaxonomy]. A borrowed
-/// figure the dance's own form has no counterpart for carries its form's
-/// label on its row ([FigureCounterparts.isLabelledBorrowing]), and a row's
-/// summary line is shown in [wordingDialect], which names a borrowed figure
-/// in its home form's dialect (ADR-010 §4.7).
+/// the figures of the first that reads the whole line when none has a
+/// counterpart in the dance, or else, side by side, for each side of a
+/// meanwhile line that reads so (`parseFreeTextFigureEntry`'s `danceForm`).
+/// The words a note or custom text marks are not: they stay with
+/// [entryTaxonomy]. A borrowed figure the dance's own form has no
+/// counterpart for carries its form's label on its row
+/// ([FigureCounterparts.isLabelledBorrowing]), and a row's summary line is
+/// shown in [wordingDialect], which names a borrowed figure in its home
+/// form's dialect (ADR-010 §4.7).
 ///
 /// With no scope above it, a figure list behaves as it always has: it enters
 /// and reads figures with its own taxonomy, offers no other form's figures,

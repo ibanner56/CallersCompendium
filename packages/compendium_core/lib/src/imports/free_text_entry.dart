@@ -420,10 +420,11 @@ Figure _withUnreadCount(Figure figure, String token) => figure.copyWith(
 /// dance's own grammar leaves unrecognized is read again with its lending
 /// forms' grammars in turn, and taken as the figures of the first that reads
 /// the whole line when none of them is shadowed in the dance (ADR-010 §4.4,
-/// [readBorrowedFigures]; no square grammar reads a line yet): `siding` in a contra dance is ECD's siding. A
-/// line not borrowed whole has each unread side of a meanwhile read again
-/// on its own ([withBorrowedSides]). A line the dance's own grammar reads is
-/// never read again, and a square dance's line never is.
+/// [readBorrowedFigures]; no square grammar reads a line yet): `siding` in a
+/// contra dance is ECD's siding. A line not borrowed whole has each unread
+/// side of a meanwhile read again on its own ([withBorrowedSides]). A line
+/// the dance's own grammar reads is never read again, and a square dance's
+/// line never is.
 List<Figure> parseFreeTextFigureEntry(
   String input, {
   Taxonomy? taxonomy,

@@ -440,21 +440,25 @@ void main() {
 
       testWidgets('borrowed figures are grouped by lender, in the lending '
           'order', (tester) async {
-        // Control: a square dance's lenders are contra, then English, and
-        // `set` finds both forms' figures and none of the square's own.
+        // Control: a square dance's lenders are contra, then English. `line`
+        // names none of them exactly and finds none of the square's own,
+        // and it finds a contra move, a contra alias listed as a move, and
+        // an English move, so grouping by lender (contra's moves and
+        // aliases, then English's) differs from the taxonomy's own order
+        // (every move, then every alias).
         expect(withSquares.lendingFormsOf(DanceForm.square), [
           DanceForm.contra,
           DanceForm.ecd,
         ]);
+        final taxonomy = withSquares.figureTaxonomy(DanceForm.square);
+        expect(taxonomy.moves, contains('form_short_waves'));
+        expect(taxonomy.aliases['long_lines']?.listedAsMove, isTrue);
+        expect(taxonomy.moves, contains('ecd_bend_line'));
         await pumpDance(tester, DanceForm.square, counterparts: withSquares);
-        // ECD's set, named exactly, goes first of the borrowed ones; the
-        // rest are contra's, then English's.
-        expect(all(tester, 'set'), [
-          'ecd_set',
-          'slide_along_set',
-          'poussette',
-          'ecd_set_and_link',
-          'ecd_cross',
+        expect(all(tester, 'line'), [
+          'form_short_waves',
+          'long_lines',
+          'ecd_bend_line',
         ]);
       });
 
@@ -480,21 +484,45 @@ void main() {
       });
 
       testWidgets("a later lender's figure named exactly keeps the last of "
-          'the eight places', (tester) async {
-        final mine = [
+          "the eight places, ahead of an earlier lender's", (tester) async {
+        // A dialect that names contra's give and take `siding`, which finds
+        // it, though only its own name names it exactly (the borrowed
+        // label is its form's); ECD's siding, of the later lender, is named
+        // exactly. Control: neither is shadowed in a square dance, and they
+        // are not each other's counterparts, so both are offered, contra's
+        // first by lender.
+        final dialect = Dialect(
+          name: 'Custom',
+          moves: const {'give_and_take': 'siding'},
+        );
+        expect(
+          withSquares.isShadowed('give_and_take', DanceForm.square),
+          isFalse,
+        );
+        expect(withSquares.isShadowed('ecd_siding', DanceForm.square), isFalse);
+        expect(
+          withSquares.counterpartsOf('ecd_siding', DanceForm.contra),
+          isNot(contains('give_and_take')),
+        );
+        Future<void> pump(List<MoveOption> mine) => _pump(
+          tester,
+          taxonomy: shippedTaxonomies.forForm(DanceForm.square),
+          borrowingFor: DanceForm.square,
+          dialect: dialect,
+          compoundOptions: mine,
+          counterparts: withSquares,
+        );
+        await pump(const []);
+        expect(all(tester, 'siding'), ['ecd_siding', 'give_and_take']);
+
+        await pump([
           for (var i = 1; i <= 9; i++)
             MoveOption(
               id: 'u$i',
               displayName: 'siding swirl $i',
               kind: MoveOptionKind.userFigure,
             ),
-        ];
-        await pumpDance(
-          tester,
-          DanceForm.square,
-          compoundOptions: mine,
-          counterparts: withSquares,
-        );
+        ]);
         final ids = all(tester, 'siding');
         expect(ids, hasLength(8));
         expect(ids.take(7), everyElement(startsWith('userFigure:')));

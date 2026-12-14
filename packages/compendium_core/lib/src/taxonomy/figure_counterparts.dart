@@ -291,7 +291,8 @@ const List<(String, String)> listedFigurePairs = [
 /// and English (ADR-010 §4.8, the maintainer's decision). Square calls are
 /// not borrowed yet, nor squares' dances given the others' figures; the
 /// maintainer has since decided they will be (#2903), and the plumbing for
-/// more than two borrowing forms is in place ([FigureCounterparts.lendingFormsOf]).
+/// more than two borrowing forms is in place
+/// ([FigureCounterparts.lendingFormsOf]).
 ///
 /// Read it through [FigureCounterparts.borrowingForms], which a test can
 /// give another set, not directly.
@@ -300,8 +301,9 @@ const Set<DanceForm> shippedBorrowingForms = {DanceForm.contra, DanceForm.ecd};
 /// For each form, every other form in the order its dances try them as
 /// lenders (the maintainer's decision, 14 December 2026, #2903 "First reader
 /// decides"): contra tries English, then square; English tries contra, then
-/// square; square tries contra, then English. [FigureCounterparts.lendingFormsOf]
-/// keeps those among its [FigureCounterparts.borrowingForms].
+/// square; square tries contra, then English.
+/// [FigureCounterparts.lendingFormsOf] keeps those among its
+/// [FigureCounterparts.borrowingForms].
 const Map<DanceForm, List<DanceForm>> lendingOrder = {
   DanceForm.contra: [DanceForm.ecd, DanceForm.square],
   DanceForm.ecd: [DanceForm.contra, DanceForm.square],

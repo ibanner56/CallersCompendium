@@ -401,6 +401,10 @@ square grammar; today a square imported from text reads as contra figures
 (ADR-007 §12.3), and, in the author's view, quiet labels on those figures
 would hide that gap.
 
+*Revised by the maintainer on 14 December 2026* (#2903, comment
+7690750222): square figures are not excluded from borrowing. The text
+above is kept as the original decision; see §9 for what has landed.
+
 ## 5. Rationale
 
 | Option | R1 seamless | R2 no clutter | R3 later copy | R4 future versions | Lost |
@@ -482,7 +486,9 @@ follow-up the same day.
 3. **Wording.** Which dialect words a borrowed figure: its home form's for
    its name and wording, and the dance's for role terms? **Answer: yes.**
 4. **Scope.** Start with contra and English, and add squares once square
-   imports use the square grammar? **Answer: yes.**
+   imports use the square grammar? **Answer: yes.** *Revised by the
+   maintainer on 14 December 2026* (#2903, comment 7690750222): squares
+   are not excluded, without waiting for square imports; see §9.
 5. **The user's own figures and combinations** across forms, as
    counterparts, and as targets of "Switch to the app's figure"?
    **Answer: defer.** Until then, this record keeps the user's own figures
@@ -1059,13 +1065,13 @@ importers.
 **Squares joining borrowing: the plumbing (implementation, no change in
 behaviour).** *The maintainer decided* (14 December 2026) not to exclude
 square figures from borrowing, revising §4.8 and §7 question 4
-([#2903 comment 7690750222](https://github.com/ibanner56/callerscompendium/issues/2903#issuecomment-7690750222)),
+([#2903 comment 7690750222](https://github.com/ibanner56/CallersCompendium/issues/2903#issuecomment-7690750222)),
 and that a line the dance's own grammar leaves unread is tried with the
 other forms in a fixed order, contra trying English then square, English
 trying contra then square, square trying contra then English, where "the
 first grammar that reads the whole line decides" and a shadowed reading
 does not fall through
-([#2903 comment 7691973473](https://github.com/ibanner56/callerscompendium/issues/2903#issuecomment-7691973473)).
+([#2903 comment 7691973473](https://github.com/ibanner56/CallersCompendium/issues/2903#issuecomment-7691973473)).
 The first pull request toward that changes nothing a user sees, since the
 shipped borrowing forms are still contra and English:
 `borrowingForms` became `FigureCounterparts.borrowingForms`, which a test
@@ -1084,12 +1090,23 @@ lender makes of the whole line decides even when it holds a figure of a
 third form, and is then not taken. The rejected alternative passed such a
 reading on to the next lender, which would make "decides" depend on what
 the reading holds, not on whether the line was read.
-The picker groups borrowed offers by lender in that order, and leaves out a
-later lender's figure when an earlier lender's figure it found for the same
-text is its counterpart (`counterpartsOf` in the earlier lender's figures).
-That rule is an agent's call recorded with the maintainer's decisions in
-comment 7691973473, not a maintainer decision. *Agent's call:* it is judged
-against the figures found for the text typed, so a figure is left out only
-while its stand-in is listed (`sq_` in a contra dance lists the square's
-lead, though `lead` lists only ECD's); the rejected alternative judged it
-against every figure the dance is offered.
+*Agent's call* (an exception to "the first reader decides"): a line that
+says `loop` outside a bracketed aside is treated as one the English
+grammar does not read, though it reads one as a turn single (#2967, above),
+so the next lender is tried, where before English was the only lender and
+the line stayed unread. The rejected alternative let English decide and
+then left the line unread, which would keep a later lender from a line
+English was only kept from to protect contra's own reading of a loop.
+*Agent's calls, not the maintainer's* (recorded among the agent's own
+calls in comment 7691973473, beside the maintainer's decisions): the
+picker groups borrowed offers by lender in that order, and it leaves out
+a later lender's figure when an earlier lender's figure it found for the
+same text is its counterpart (`counterpartsOf` in the earlier lender's
+figures). *Agent's call:* that is judged against the figures found for the
+text typed, so a figure is left out only while its stand-in is listed
+(`sq_` in a contra dance lists the square's lead, though `lead` lists only
+ECD's); the rejected alternative judged it against every figure the dance
+is offered. *Agent's call:* of the borrowed figures named exactly, only the
+first moves to the front of the borrowed ones and keeps the last place
+when the dance's own fill the list; two of different lenders named
+exactly alike are namesakes, so the later is already left out.

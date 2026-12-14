@@ -4595,8 +4595,9 @@ List<Figure> _withBorrowedSides(List<Figure> figures, DanceForm? danceForm) =>
 /// Caller's Box dance states neither for the English grammar to count by); a
 /// contra line by the Caller's Box reading itself; a square lender's not at
 /// all, as yet. The reading is taken only when the whole line reads as the
-/// lending form's figures and none of them is shadowed in the dance; a square dance's line, or one of a dance of no
-/// known form, is never read again.
+/// lending form's figures and none of them is shadowed in the dance; a
+/// square dance's line, or one of a dance of no known form, is never read
+/// again.
 ///
 /// Nor is a line that only says which way the dancers face or what shape
 /// they form ([isTcbFacingOrFormingStatement], `Form facing star …`): the
