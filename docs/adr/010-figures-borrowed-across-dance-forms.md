@@ -76,19 +76,21 @@ built, English dances from ECDDB may hold contra figures in the same way.
   the same display name or ID stem: among them `circle`, `star`, `swing`,
   `balance`, `chain`, `promenade`, `box_the_gnat`, `mad_robin` and
   `poussette`. Not all of them are the same figure. "Convert English
-  dances" (below) leaves a contra hey, circular hey, Mad Robin, poussette or
-  form long waves as it is, because its `who` names a different group in
-  each form; a contra petronella, which includes the balance; and form
-  short waves, whose centre and sides the English short wave does not show
-  ([imports.md](../design/imports.md)). A pull request that changes a figure
+  dances" (below; retired since, §9) left a contra hey, circular hey, Mad
+  Robin, poussette or form long waves as it was, because its `who` names a
+  different group in each form; a contra petronella, which includes the
+  balance; and form short waves, whose centre and sides the English short
+  wave does not show (the reasons now sit on `contraToEcdTwins` in
+  `figure_counterparts.dart`). A pull request that changes a figure
   gets an advisory listing its namesakes in the other taxonomies
   (`tools/ci/report_figure_namesakes.py`; "Namesakes across dance forms" in
   [figure-taxonomy.md](../design/figure-taxonomy.md#namesakes-across-dance-forms)).
   Contra has no set, turn single or siding.
 - **Figures with different names can also be the same figure.** The twin
   table of "Convert English dances" (`_twins` in `ecd_migration.dart`), a
-  table in code that only that conversion uses, maps contra's allemande to
-  ECD's hand turn, its do si do and see saw both to back to back, and its
+  table in code that only that conversion used when this record was
+  written, maps contra's allemande to ECD's hand turn, its do si do and see
+  saw both to back to back, and its
   right left through to right and left through, as well as same-named pairs
   such as circle and star. It maps one way, contra to ECD, keyed by the
   contra figure. No figure definition records a twin. Other pairs are

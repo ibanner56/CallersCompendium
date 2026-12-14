@@ -11,7 +11,7 @@
   },
   "core": {
     "changed": [
-      "Contra taxonomy v41 (unreleased) gives `hey_for_three` the standard hey's `where` (direction, default `across`), as the maintainer asked (2026-12-12); the display and `readDisplayedHeyForThree` show and read a `where` other than `across`, and it carries to `ecd_hey_for_three` in the ECD migration.",
+      "Contra taxonomy v41 (unreleased) gives `hey_for_three` the standard hey's `where` (direction, default `across`), as the maintainer asked (2026-12-12); the display and `readDisplayedHeyForThree` show and read a `where` other than `across`, and it carries to its ECD twin `ecd_hey_for_three`.",
       "`tcbTwoHeysForThree` reads a Caller's Box along or bracketed hey for three as a meanwhile of two `hey_for_three`s, by the maintainer's mapping (2026-12-12), in `parseFigureLines` and Re-check, on a line otherwise left custom."
     ]
   }

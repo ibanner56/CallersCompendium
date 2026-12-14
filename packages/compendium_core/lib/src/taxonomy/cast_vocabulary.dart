@@ -5,8 +5,8 @@ import 'param_types.dart';
 /// with, and the one role convention the readers apply.
 ///
 /// The maintainer decided (2026-11-19) that contra's `cast` and ECD's
-/// `ecd_cast` share one parameter shape, so that ADR-006 F5 can re-read a
-/// contra-imported ECD dance one to one. This file is the contra side of that
+/// `ecd_cast` share one parameter shape, so that ADR-006 F5 (retired by
+/// ADR-010 §9) could re-read a contra-imported ECD dance one to one. This file is the contra side of that
 /// shape; ECD's `ecd_cast` takes the same, plus the destinations ECD
 /// taxonomy v2 added and their two params (ADR-006 §9.4), and
 /// `cast_test.dart` pins that every contra value is an ECD one.

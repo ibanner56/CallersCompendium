@@ -212,7 +212,7 @@ void main() {
     });
   });
 
-  group('ECD migration', () {
+  group('ECD twin', () {
     test('a full contra corners becomes its ECD twin, as before', () {
       expect(
         ecdTwinOfContraMove(corners({'beats': 16}))?.move,

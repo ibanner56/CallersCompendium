@@ -3,7 +3,7 @@
   "user_visible": true,
   "app": {
     "removed": [
-      "Settings no longer has Convert English dances. A contra figure in an English dance that an English figure fully stands for already becomes that figure on its own, when the dance is saved, imported or synced; Re-check unrecognized figures reads an English dance's unrecognized lines with the English figures, and with the contra ones where those don't read them. Other contra figures in an English dance stay as they are. To give an English dance still on a contra formation its English one, change its Formation in the dance editor."
+      "Settings no longer has Convert English dances. A contra figure in an English dance that an English figure fully stands for already becomes that figure on its own; Re-check unrecognized figures reads an English dance's unrecognized lines with the English figures, and with the contra ones where those don't read them. Other contra figures in an English dance stay as they are. To give an English dance still on a contra formation its English one, choose the English shape in its Formation field in the dance editor, and turn on Starts improper if the dance is improper."
     ]
   },
   "core": {
