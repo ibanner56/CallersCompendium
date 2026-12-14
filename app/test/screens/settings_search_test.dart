@@ -25,6 +25,26 @@ void main() {
       expect(ids.toSet(), hasLength(ids.length));
     });
 
+    test('lists its entries in section (sidebar) order', () {
+      // The index documents its order as section order, and `searchSettings`
+      // returns results in index order without sorting, so a block sitting in
+      // the wrong place reorders every result list it appears in. Checking the
+      // whole index (not one query) means a block moved out of place fails
+      // whichever sections its entries share a query with.
+      final sections = [for (final entry in settingsSearchIndex) entry.section];
+      for (var i = 1; i < sections.length; i++) {
+        expect(
+          sections[i].index,
+          greaterThanOrEqualTo(sections[i - 1].index),
+          reason:
+              'entry #$i (${settingsSearchIndex[i].id}) is in '
+              'SettingsSection.${sections[i].name}, which comes before the '
+              'previous entry\'s SettingsSection.${sections[i - 1].name} in '
+              'the sidebar',
+        );
+      }
+    });
+
     test('covers every Settings section', () {
       for (final section in SettingsSection.values) {
         expect(
