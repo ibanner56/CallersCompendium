@@ -13,6 +13,7 @@ import 'settings/about_section.dart';
 import 'settings/appearance_section.dart';
 import 'settings/collection_section.dart';
 import 'settings/defaults_section.dart';
+import 'settings/device_sync_section.dart';
 import 'settings/diagnostics_section.dart';
 import 'settings/dialect_section.dart';
 import 'settings/experimental_section.dart';
@@ -237,6 +238,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
         return CollectionSection(isActive: widget.isActive);
       case SettingsSection.defaults:
         return const DefaultsSection();
+      case SettingsSection.deviceSync:
+        return DeviceSyncSection(backupSaver: widget.backupSaver);
       case SettingsSection.program:
         return const ProgramSection();
       case SettingsSection.glossary:
@@ -250,7 +253,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
           sensitiveTermsProvider: widget.sensitiveTermsProvider,
         );
       case SettingsSection.experimental:
-        return ExperimentalSection(backupSaver: widget.backupSaver);
+        return const ExperimentalSection();
       case SettingsSection.about:
         return AboutSection(onOpenGuide: widget.onOpenGuide);
     }

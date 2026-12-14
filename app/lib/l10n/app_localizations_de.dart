@@ -695,6 +695,10 @@ class AppLocalizationsDe extends AppLocalizations {
       'Halte deine Bibliothek auf deinen eigenen Geräten auf dem gleichen Stand. Die Gerätesynchronisierung ist ausgeschaltet, bis du sie einschaltest, und solange sie aus ist, wird nichts gesendet.';
 
   @override
+  String get settingsSyncExperimentalNote =>
+      'Die Gerätesynchronisierung ist experimentell und kann sich daher noch ändern, bevor sie eine reguläre Funktion wird.';
+
+  @override
   String get settingsSyncEnableTitle => 'Gerätesynchronisierung einschalten';
 
   @override
@@ -789,7 +793,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get syncRestoredCopyNotice =>
-      'Die Gerätesynchronisierung ist ausgeschaltet, weil diese Bibliothek aus einer Gerätesicherung wiederhergestellt wurde. Schalte sie unter Einstellungen ▸ Experimentell ▸ Gerätesynchronisierung wieder ein, dann synchronisiert dieses Gerät als neues Gerät und nicht als das Gerät, von dem die Sicherung stammt.';
+      'Die Gerätesynchronisierung ist ausgeschaltet, weil diese Bibliothek aus einer Gerätesicherung wiederhergestellt wurde. Schalte sie unter Einstellungen ▸ Gerätesynchronisierung wieder ein, dann synchronisiert dieses Gerät als neues Gerät und nicht als das Gerät, von dem die Sicherung stammt.';
 
   @override
   String get settingsSyncFailureUnreachable =>

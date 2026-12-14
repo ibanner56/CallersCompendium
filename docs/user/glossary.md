@@ -159,7 +159,7 @@ See [Show a dance as a code](./sharing.md#show-a-dance-as-a-code).
 
 *Experimental.* An optional feature that keeps your [library](#library) in step
 across your own devices. It is off until you turn it on in **Settings ▸
-Experimental ▸ Device Sync**, and while it is off the app sends nothing
+Device Sync**, and while it is off the app sends nothing
 anywhere. Your devices meet at a [store](#store), which they find with a
 [sync phrase](#sync-phrase). Sync is not a backup — keep making
 [backups](#backup-and-restore) too. See [Device Sync](./device-sync.md).
@@ -189,9 +189,10 @@ program against your rules](./programs.md#check-your-program-against-your-rules)
 
 ## Experimental
 
-Features that are still being shaped. Each one sits in its own section of
-**Settings ▸ Experimental**, is off until you turn it on, and can change before
-it becomes a regular feature. The guides mark these features *Experimental*,
+Features that are still being shaped. Most sit in their own section of
+**Settings ▸ Experimental**; [Device Sync](#device-sync) has a section of its
+own in Settings. Each is off until you turn it on, and can change before it
+becomes a regular feature. The guides mark these features *Experimental*,
 and each guide says how to turn its feature on.
 
 ## Figure

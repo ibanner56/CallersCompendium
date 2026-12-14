@@ -688,6 +688,10 @@ class AppLocalizationsEn extends AppLocalizations {
       'Keep your library in step across your own devices. Device Sync is off until you turn it on, and nothing is sent anywhere while it is off.';
 
   @override
+  String get settingsSyncExperimentalNote =>
+      'Device Sync is experimental, so it may change before it becomes a regular feature.';
+
+  @override
   String get settingsSyncEnableTitle => 'Turn on Device Sync';
 
   @override
@@ -778,7 +782,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get syncRestoredCopyNotice =>
-      'Device Sync is off because this library was restored from a device backup. Turn it back on under Settings ▸ Experimental ▸ Device Sync and this device will sync as a new device, not the one the backup came from.';
+      'Device Sync is off because this library was restored from a device backup. Turn it back on under Settings ▸ Device Sync and this device will sync as a new device, not the one the backup came from.';
 
   @override
   String get settingsSyncFailureUnreachable =>

@@ -82,13 +82,11 @@ what the project's server keeps.
 
 ## Turn on Device Sync
 
-1. Open **Settings**, then choose **Experimental**.
-2. Find the **Device Sync** section.
-3. Turn on **Turn on Device Sync**.
+1. Open **Settings**, then choose **Device Sync**.
+2. Turn on **Turn on Device Sync**.
 
 The rest of the section appears. Turning Device Sync on sends nothing by
-itself: nothing is exchanged until you connect a store. While Device Sync is off,
-the section starts closed.
+itself: nothing is exchanged until you connect a store.
 
 Two settings appear under the switch. Both belong to this device only.
 

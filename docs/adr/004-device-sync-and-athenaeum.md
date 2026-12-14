@@ -98,7 +98,7 @@ done. W18 is closed on that evidence.
 `main` via [#1328] and the per-unit PRs behind it. Every work unit W0–W18
 records `complete: true` in `.github/tracking/adr-004/units/`, which is the
 per-unit record; this section is deliberately not a second copy of it. Device
-Sync is reachable from Settings ▸ Experimental, so any behaviour this document
+Sync is reachable from Settings ▸ Device Sync, so any behaviour this document
 describes is live for a user who has paired a device — it is not gated by build
 flavour.
 
@@ -1554,8 +1554,8 @@ makes self-hosting materially harder, which constraint 4 forbids.
   with equal confidence and a reader deserves to see which way the decision went.
   Its one residue is operational and disclosed: a device that stops syncing
   without being removed pins its aliases indefinitely, so pruning depends in
-  practice on dead devices being removed. Settings ▸ Experimental ▸ Device
-  Sync ▸ *Other devices* is where a user does that, issuing `DELETE /v1/manifests/{deviceId}`
+  practice on dead devices being removed. Settings ▸ Device Sync ▸
+  *Other devices* is where a user does that, issuing `DELETE /v1/manifests/{deviceId}`
   for the peer they pick (issue #1360).
 - **Applying an inbound record must not erase what it omits.** A blob correctly
   omits `deviceLocal` fields — and the repositories' `upsert` methods write

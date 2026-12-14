@@ -1067,7 +1067,7 @@ abstract class AppLocalizations {
   /// **'Adds a Glossary of the built-in figures to the navigation, between Programs and Settings.'**
   String get settingsExperimentalShowGlossarySubtitle;
 
-  /// Header of the Device Sync group in the Experimental settings section.
+  /// Title of the Device Sync settings section, in the section list and as the heading of its page.
   ///
   /// In en, this message translates to:
   /// **'Device Sync'**
@@ -1078,6 +1078,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Keep your library in step across your own devices. Device Sync is off until you turn it on, and nothing is sent anywhere while it is off.'**
   String get settingsSyncIntro;
+
+  /// Second line of the Device Sync settings page's introduction. Device Sync has its own Settings section rather than sitting under Experimental, so this line is what tells the user it is still experimental.
+  ///
+  /// In en, this message translates to:
+  /// **'Device Sync is experimental, so it may change before it becomes a regular feature.'**
+  String get settingsSyncExperimentalNote;
 
   /// Title of the switch that enables Device Sync.
   ///
@@ -1217,10 +1223,10 @@ abstract class AppLocalizations {
   /// **'Device Sync\'s settings couldn\'t be read, so the settings shown here may be out of date, and Device Sync may be off even if you turned it on. Restart the app to try again.'**
   String get settingsSyncStatusSettingsUnreadable;
 
-  /// Message shown once at start-up when the app finds its library was restored from a device backup (Android Auto Backup or phone-to-phone transfer, an iCloud or computer backup, or iPhone-to-iPhone transfer) on a device where Device Sync was on. The app turned Device Sync off and dropped the old device's sync identity, so two devices never sync as one. 'Settings ▸ Experimental ▸ Device Sync' is where the toggle lives.
+  /// Message shown once at start-up when the app finds its library was restored from a device backup (Android Auto Backup or phone-to-phone transfer, an iCloud or computer backup, or iPhone-to-iPhone transfer) on a device where Device Sync was on. The app turned Device Sync off and dropped the old device's sync identity, so two devices never sync as one. 'Settings ▸ Device Sync' is where the toggle lives: 'Device Sync' is the exact title of the settingsSyncHeader section.
   ///
   /// In en, this message translates to:
-  /// **'Device Sync is off because this library was restored from a device backup. Turn it back on under Settings ▸ Experimental ▸ Device Sync and this device will sync as a new device, not the one the backup came from.'**
+  /// **'Device Sync is off because this library was restored from a device backup. Turn it back on under Settings ▸ Device Sync and this device will sync as a new device, not the one the backup came from.'**
   String get syncRestoredCopyNotice;
 
   /// Device Sync failure reason, one sentence, shown under "Last sync failed." on the status surface and in pairing, device-list and toolbar errors. Used when the transport could not connect at all: DNS failure, refused or dropped connection, or a failed secure (TLS) handshake.

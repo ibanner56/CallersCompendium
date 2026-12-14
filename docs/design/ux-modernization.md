@@ -639,7 +639,7 @@ single scrolling Settings page became unwieldy. Settings is now a **master–det
 shell** (`screens/settings_screen.dart`):
 
 - A `SettingsSection` enum (`screens/settings/settings_section.dart`; first
-  **Appearance** and **Dialect**; now eleven sections, General to About, in
+  **Appearance** and **Dialect**; now twelve sections, General to About, in
   the order [settings.md](../user/settings.md#finding-settings) lists) is the
   single source of truth for the sidebar; adding a page is one enum value plus
   its content in `_content`.

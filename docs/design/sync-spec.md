@@ -666,7 +666,7 @@ merely *dormant* device's manifest retires an alias it still needs, which
 `sync.md` records as the sharper of the two failures. The conforming statement
 is therefore that the identifier lives for the life of the store, with removal
 as the remedy for a device that is genuinely gone — offered in the app as
-Settings ▸ Experimental ▸ Device Sync ▸ *Other devices*, which issues
+Settings ▸ Device Sync ▸ *Other devices*, which issues
 `DELETE /v1/manifests/{deviceId}` for the peer the user picks, behind a warning
 that the removed device can pair again later. A disclosure implying a fixed
 per-device window would be false.

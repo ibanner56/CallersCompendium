@@ -69,6 +69,7 @@ const _settingsSections = [
   'appearance',
   'dialect',
   'defaults',
+  'deviceSync',
   'updates',
   'experimental',
   'about',
