@@ -430,8 +430,9 @@ Figure? _tryUpgrade(
     startBeat: startBeat,
   );
   // A square call's name, read as free-text entry reads one (ADR-010 §9),
-  // without a dialect, which Re-check does not read with: the note and the
-  // walkthrough the custom carries go with it, as with any upgrade.
+  // without a dialect, which Re-check does not read with: the note, the
+  // walkthrough and the progression mark the custom carries go with it, as
+  // with any upgrade.
   Figure? squareCall({TaxonomyRegistry? registry}) {
     final call = readSquareCallName(
       line.text,
@@ -441,6 +442,7 @@ Figure? _tryUpgrade(
     return call?.copyWith(
       note: _mergeNotes(figure.note, call.note),
       walkthroughOverride: figure.walkthroughOverride,
+      progression: figure.progression || call.progression,
     );
   }
 

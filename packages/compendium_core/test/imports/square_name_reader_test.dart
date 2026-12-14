@@ -168,6 +168,15 @@ void main() {
       expect(out.figures.first.note, 'heads first');
     });
 
+    test('keeps the progression mark of the line it upgrades', () {
+      // As a contra line's upgrade keeps it (the line pasted with a `¶`).
+      final out = reparseImportGapFigures([
+        gap('grand square', beats: 16).copyWith(progression: true),
+      ], taxonomy: square);
+      expect(moves(out.figures), ['sq_grand_square']);
+      expect(out.figures.single.progression, isTrue);
+    });
+
     test('keeps a line with more than the name', () {
       final out = reparseImportGapFigures([
         gap('ones swing'),
