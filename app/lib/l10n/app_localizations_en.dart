@@ -467,6 +467,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get glossarySearchHint => 'Search figures';
 
   @override
+  String get glossaryFormEcdShort => 'ECD';
+
+  @override
   String glossaryNoMatches(String query) {
     return 'No figures match \"$query\".';
   }

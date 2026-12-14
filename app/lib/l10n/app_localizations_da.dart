@@ -472,6 +472,9 @@ class AppLocalizationsDa extends AppLocalizations {
   String get glossarySearchHint => 'Søg i figurer';
 
   @override
+  String get glossaryFormEcdShort => 'ECD';
+
+  @override
   String glossaryNoMatches(String query) {
     return 'Ingen figurer matcher “$query”.';
   }

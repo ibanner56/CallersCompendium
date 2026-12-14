@@ -599,6 +599,10 @@
   "@glossarySearchHint": {
     "description": "Hint text in the Glossary screen's search field, which filters the list of dance figures."
   },
+  "glossaryFormEcdShort": "ECD",
+  "@glossaryFormEcdShort": {
+    "description": "The English dance form's segment in the Glossary screen's dance form selector, as its abbreviation alone; the full name, English (ECD), is used everywhere else. Translate as the abbreviation the language uses for the form."
+  },
   "glossaryNoMatches": "No figures match \"{query}\".",
   "@glossaryNoMatches": {
     "description": "Shown in the Glossary when no dance figure matches the search text.",

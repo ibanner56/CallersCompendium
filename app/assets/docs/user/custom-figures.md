@@ -34,9 +34,9 @@ name for it, or a word from its definition. On a computer, **Ctrl-F** (**Cmd-F**
 on a Mac) puts the cursor in the search box. On a phone, select a figure to open
 its page; on a wider screen, its page shows beside the list.
 
-Choose **Contra**, **English (ECD)** or **Square** at the top to see that type
-of dance's figures. Each time you go to the Glossary, it shows the type a new
-dance starts as (the **Type** in
+Choose **Contra**, **ECD** or **Square** at the top to see that type of dance's
+figures. **ECD** is the English dance form. Each time you go to the Glossary, it
+shows the type a new dance starts as (the **Type** in
 [Dance-authoring defaults](./settings.md#dance-authoring-defaults), which can
 be **Last used**), until you choose one yourself.
 
