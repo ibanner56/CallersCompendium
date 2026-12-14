@@ -3132,6 +3132,49 @@ void main() {
       );
 
       testWidgets(
+        'keeps its last row clear of the bottom safe area, as the other '
+        'panes do',
+        (tester) async {
+          final harness = await _pumpSettings(tester);
+          // A home indicator or gesture bar: 34 logical pixels.
+          tester.view.padding = FakeViewPadding(
+            bottom: 34 * tester.view.devicePixelRatio,
+          );
+          addTearDown(tester.view.resetPadding);
+          await harness.repos.settings.set('sync_id', 'correct horse battery');
+          await harness.repos.settings.set(
+            'sync_endpoint',
+            'https://sync.example.test/',
+          );
+          await harness.repos.settings.set('sync_device_id', 'this_device');
+          final controller = SyncScope.of(
+            tester.element(find.byType(SettingsScreen)),
+          );
+          await controller.setEnabled(true);
+          await controller.load();
+          await openDeviceSync(tester);
+          await tester.binding.setSurfaceSize(const Size(1000, 420));
+          await tester.pumpAndSettle();
+
+          final page = find
+              .descendant(
+                of: find.byType(DeviceSyncSection),
+                matching: find.byType(Scrollable),
+              )
+              .first;
+          final position = tester.state<ScrollableState>(page).position;
+          position.jumpTo(position.maxScrollExtent);
+          await tester.pumpAndSettle();
+
+          final last = find.byKey(const ValueKey('sync-wipe'));
+          expect(
+            tester.getBottomLeft(last).dy,
+            lessThanOrEqualTo(tester.getBottomLeft(page).dy - 34),
+          );
+        },
+      );
+
+      testWidgets(
         'a failed pass is shown, and an earlier last-synced time is not lost',
         (tester) async {
           final harness = await _pumpSettings(tester);
