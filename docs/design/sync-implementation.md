@@ -13,7 +13,7 @@ ruling is recorded in the ADR.
 **Every work unit W0–W18 has landed.** The engine, the client
 (`app/lib/src/sync/`) and the Athenaeum server (`server/lib/src/`) are on
 `main`, merged via #1328 and the per-unit PRs behind it, and Device Sync is
-reachable from Settings ▸ Experimental. **`.github/tracking/adr-004/units/` is
+reachable from Settings ▸ Device Sync. **`.github/tracking/adr-004/units/` is
 the per-unit record** — each unit's completion conditions, evidence and PRs live
 there, and this document deliberately does not keep a second copy that would
 drift from it.
@@ -906,12 +906,12 @@ one path that has one.
 three dependency-ordered PRs, each owned by this unit: enablement and status
 (keys, classification, backup denylist, no-network gate, trigger policy, status
 surface); pairing and the §6.14 pairing-time obligations; and the
-`sync_exclude_imports` publish filter with the §6.13 hint. For the initial
-release the user-visible configuration lives in the **Experimental** settings
-pane rather than a new top-level pane. That is a deliberate, temporary
-departure from spec §6.1's "top-level Settings blade" and changes presentation
-only: every normative MUST is unchanged. Promoting it to a top-level pane is
-owed before public release (C7).
+`sync_exclude_imports` publish filter with the §6.13 hint. The
+user-visible configuration first shipped in the **Experimental** settings pane
+rather than a new top-level pane: a deliberate, temporary departure from spec
+§6.1's "top-level Settings blade" that changed presentation only, leaving every
+normative MUST unchanged. It has since been promoted: Device Sync is its own
+Settings section (between Defaults and Updates), as §6.1 asks.
 
 All three PRs are complete: #1331 (enablement/status), #1332 (pairing/
 disclosures/replacement), and the `sync_exclude_imports` filter and §6.13

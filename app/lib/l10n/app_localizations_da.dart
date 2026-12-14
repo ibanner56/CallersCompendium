@@ -693,6 +693,10 @@ class AppLocalizationsDa extends AppLocalizations {
       'Hold dit bibliotek ajour på tværs af dine egne enheder. Enhedssynkronisering er slået fra, indtil du slår det til, og der sendes intet nogen steder hen, mens det er slået fra.';
 
   @override
+  String get settingsSyncExperimentalNote =>
+      'Enhedssynkronisering er eksperimentel, så den kan ændre sig, før den bliver en almindelig funktion.';
+
+  @override
   String get settingsSyncEnableTitle => 'Slå enhedssynkronisering til';
 
   @override
@@ -785,7 +789,7 @@ class AppLocalizationsDa extends AppLocalizations {
 
   @override
   String get syncRestoredCopyNotice =>
-      'Enhedssynkronisering er slået fra, fordi dette bibliotek er gendannet fra en sikkerhedskopi af enheden. Slå det til igen under Indstillinger ▸ Eksperimentelt ▸ Enhedssynkronisering, så synkroniserer denne enhed som en ny enhed og ikke som den enhed, sikkerhedskopien kom fra.';
+      'Enhedssynkronisering er slået fra, fordi dette bibliotek er gendannet fra en sikkerhedskopi af enheden. Slå det til igen under Indstillinger ▸ Enhedssynkronisering, så synkroniserer denne enhed som en ny enhed og ikke som den enhed, sikkerhedskopien kom fra.';
 
   @override
   String get settingsSyncFailureUnreachable =>

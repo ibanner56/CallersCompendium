@@ -9,7 +9,6 @@ import '../../../l10n/app_localizations.dart';
 import '../../diagnostics/error_log.dart';
 import '../../widgets/app_dropdown_field.dart';
 import '../../widgets/settings_dropdown_row.dart';
-import '../../data/backup_io.dart';
 import '../../data/event_rules_scope.dart';
 import '../../data/persisted_preference.dart';
 import '../../data/repositories_scope.dart';
@@ -20,17 +19,12 @@ import '../../theme/app_spacing.dart';
 import '../../widgets/collapsible_section.dart';
 import 'calling_card_section.dart';
 import 'developer_options_section.dart';
-import 'device_sync_section.dart';
 import 'event_rules_screen.dart';
 import 'suggestion_settings_screen.dart';
 
 /// The Experimental settings section for features still in development.
 class ExperimentalSection extends StatelessWidget {
-  const ExperimentalSection({super.key, this.backupSaver});
-
-  /// Test seam forwarded to Device Sync pairing's backup offer; defaults to
-  /// [saveBackupToFile].
-  final BackupSaver? backupSaver;
+  const ExperimentalSection({super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -56,7 +50,6 @@ class ExperimentalSection extends StatelessWidget {
         const EventRulesSection(),
         const WeekendsAndSeriesSection(),
         const CallingCardSection(),
-        DeviceSyncSection(backupSaver: backupSaver),
         const DeveloperOptionsSection(),
       ],
     );

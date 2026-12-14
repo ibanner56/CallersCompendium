@@ -707,6 +707,10 @@ class AppLocalizationsFr extends AppLocalizations {
       'Gardez votre bibliothèque à jour sur vos propres appareils. La synchronisation est désactivée tant que vous ne l’activez pas, et rien n’est envoyé pendant qu’elle est désactivée.';
 
   @override
+  String get settingsSyncExperimentalNote =>
+      'La synchronisation des appareils est expérimentale : elle peut encore changer avant de devenir une fonctionnalité à part entière.';
+
+  @override
   String get settingsSyncEnableTitle =>
       'Activer la synchronisation des appareils';
 
@@ -802,7 +806,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get syncRestoredCopyNotice =>
-      'La synchronisation des appareils est désactivée, car cette bibliothèque a été restaurée à partir d’une sauvegarde de l’appareil. Réactivez-la dans Paramètres ▸ Expérimental ▸ Synchronisation des appareils : cet appareil se synchronisera alors comme un nouvel appareil, et non comme celui dont provient la sauvegarde.';
+      'La synchronisation des appareils est désactivée, car cette bibliothèque a été restaurée à partir d’une sauvegarde de l’appareil. Réactivez-la dans Paramètres ▸ Synchronisation des appareils : cet appareil se synchronisera alors comme un nouvel appareil, et non comme celui dont provient la sauvegarde.';
 
   @override
   String get settingsSyncFailureUnreachable =>

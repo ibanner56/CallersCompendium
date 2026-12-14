@@ -19,7 +19,7 @@
 implemented.** Every work unit W0–W18 has landed: the engine, the client
 (`app/lib/src/sync/`) and the Athenaeum server (`server/lib/src/`) merged via
 PR #1328 and the per-unit PRs behind it, and Device Sync is reachable from
-Settings ▸ Experimental. The beta (C6) and ship-gate (C7) checkpoints are still
+Settings ▸ Device Sync. The beta (C6) and ship-gate (C7) checkpoints are still
 outstanding. Earlier groundwork includes the v25 schema migration (shipped
 early so its soft-delete columns hydrate across devices before sync code
 depends on them), the privacy-policy
@@ -356,8 +356,8 @@ detach helps only sometimes: it forgets the sync ID locally, and its best-effort
 clean-up removes the manifest only when every entry is already carried by a
 peer (spec §3.3) — a device that stopped syncing out of step keeps its manifest
 in place. Pruning is therefore bounded in practice by someone removing the
-devices that are genuinely gone — which Settings ▸ Experimental ▸ Device Sync ▸
-*Other devices* does, issuing `DELETE /v1/manifests/{deviceId}` for the peer the user
+devices that are genuinely gone — which Settings ▸ Device Sync ▸ *Other
+devices* does, issuing `DELETE /v1/manifests/{deviceId}` for the peer the user
 picks (issue #1360).
 
 The failure mode is bounded and slow — one row per merge per abandoned device, in

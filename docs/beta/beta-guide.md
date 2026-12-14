@@ -42,7 +42,7 @@ Every part of the app is ready for you to rely on, including:
 - **Backup & restore** — save your whole collection to a single file and load it
   back (see [Your data is safe](#your-data-is-safe) below).
 - **Device Sync** *(experimental)* — keep your library in step across your own
-  devices. It is off until you turn it on, under **Settings › Experimental**; see
+  devices. It is off until you turn it on, under **Settings › Device Sync**; see
   the [Device Sync guide](../user/device-sync.md).
 
 ## What to expect

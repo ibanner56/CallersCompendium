@@ -34,7 +34,7 @@ next: the privacy-policy disclosures (#1115, closing #1109), the
 standing-invariant ratchets (#1118, closing #1110), and shareable-text
 normalisation on every write path with schema v29 (#1119, closing #1111). The
 engine, the client and the Athenaeum server merged via #1328 and are reachable
-from Settings ▸ Experimental; the beta and ship-gate checkpoints are still
+from Settings ▸ Device Sync; the beta and ship-gate checkpoints are still
 outstanding. It keeps the properties the
 original non-goal was protecting: no user accounts, no sign-in, no sync-store
 content we host surviving 30 days of disuse, and no **structured** venue address
