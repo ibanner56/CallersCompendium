@@ -947,26 +947,6 @@ final List<SettingsSearchEntry> settingsSearchIndex = [
     keywords: ['automatic', 'background check'],
   ),
 
-  // Diagnostics
-  SettingsSearchEntry(
-    'diagnostics.fullDetail',
-    SettingsSection.diagnostics,
-    (l) => l.diagnosticsFullDetailTitle,
-    keywords: ['unredacted', 'raw log', 'privacy'],
-  ),
-  SettingsSearchEntry(
-    'diagnostics.shareLog',
-    SettingsSection.diagnostics,
-    (l) => l.diagnosticsExportShareLogTitle,
-    keywords: ['export', 'share', 'save log'],
-  ),
-  SettingsSearchEntry(
-    'diagnostics.clearLog',
-    SettingsSection.diagnostics,
-    (l) => l.diagnosticsClearLogRowTitle,
-    keywords: ['clear', 'delete log', 'reset'],
-  ),
-
   // Experimental
   //
   // Experimental is a pane of collapsible groups, in this order: Repertoire,
@@ -1178,6 +1158,26 @@ final List<SettingsSearchEntry> settingsSearchIndex = [
     (l) => l.settingsDeveloperResetTitle,
     groups: ['developer-options-section'],
     keywords: ['reset', 'wipe', 'clean install'],
+  ),
+
+  // Diagnostics
+  SettingsSearchEntry(
+    'diagnostics.fullDetail',
+    SettingsSection.diagnostics,
+    (l) => l.diagnosticsFullDetailTitle,
+    keywords: ['unredacted', 'raw log', 'privacy'],
+  ),
+  SettingsSearchEntry(
+    'diagnostics.shareLog',
+    SettingsSection.diagnostics,
+    (l) => l.diagnosticsExportShareLogTitle,
+    keywords: ['export', 'share', 'save log'],
+  ),
+  SettingsSearchEntry(
+    'diagnostics.clearLog',
+    SettingsSection.diagnostics,
+    (l) => l.diagnosticsClearLogRowTitle,
+    keywords: ['clear', 'delete log', 'reset'],
   ),
 
   // About

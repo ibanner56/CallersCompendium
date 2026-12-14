@@ -17,8 +17,8 @@ enum SettingsSection {
   dialect(Icons.groups_outlined, Icons.groups),
   defaults(Icons.settings_suggest_outlined, Icons.settings_suggest),
   updates(Icons.update_outlined, Icons.update),
-  diagnostics(Icons.bug_report_outlined, Icons.bug_report),
   experimental(Icons.psychology_outlined, Icons.psychology),
+  diagnostics(Icons.bug_report_outlined, Icons.bug_report),
   about(Icons.info_outline, Icons.info);
 
   const SettingsSection(this.icon, this.selectedIcon);
@@ -56,7 +56,7 @@ String settingsSectionLabelOf(AppLocalizations l10n, SettingsSection section) =>
       SettingsSection.dialect => l10n.settingsDialectTitle,
       SettingsSection.defaults => l10n.settingsDefaultsTitle,
       SettingsSection.updates => l10n.settingsUpdatesTitle,
-      SettingsSection.diagnostics => l10n.settingsDiagnosticsTitle,
       SettingsSection.experimental => l10n.settingsExperimentalTitle,
+      SettingsSection.diagnostics => l10n.settingsDiagnosticsTitle,
       SettingsSection.about => l10n.settingsAboutTitle,
     };
