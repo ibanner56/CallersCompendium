@@ -102,6 +102,46 @@ List<Figure>? readBorrowedFigures(
   return null;
 }
 
+/// The figures a line of a dance of [danceForm] gives when the dance's own
+/// reading of it leaves it unread ([leavesLineUnread]), or null when it
+/// gives none: the one rule every text-import path calls for such a line,
+/// free-text entry, Re-check and every importer alike (the maintainer, 14
+/// December 2026,
+/// [#2903 comment 7703572964](https://github.com/ibanner56/CallersCompendium/issues/2903#issuecomment-7703572964):
+/// "part of the standard import from anywhere ... I don't want per source
+/// forking").
+///
+/// In a square dance the line is first read as squares read a line, by
+/// [read] with the square dance's taxonomy: until squares have a grammar of
+/// their own (ADR-007 §9, phase 3), as a square call's name
+/// (`readSquareCallName`, ADR-010 §9). That is the square dance's own
+/// reading, not a borrowing, and is taken when it reads the whole line.
+/// Otherwise the line is read as figures borrowed from another form
+/// ([readBorrowedFigures]), with the same [read].
+///
+/// [read] is the caller's exhaustive reader by form, as for
+/// [readBorrowedFigures]: its square arm reads the line as a square call's
+/// name, with the count the caller reads off the line as its contra and
+/// English arms do. Free-text entry and Re-check read a square dance's call
+/// names before contra's grammar as well, so there the first pass here
+/// finds nothing more; an importer that keeps what contra's grammar reads
+/// in a square dance's line reads the call names here, for the lines it
+/// left unread.
+List<Figure>? readUnreadLine(
+  DanceForm? danceForm,
+  List<Figure>? Function(Taxonomy grammar) read, {
+  required String line,
+  FigureCounterparts? counterparts,
+}) {
+  if (danceForm == null) return null;
+  final c = counterparts ?? shippedCounterparts;
+  if (danceForm == DanceForm.square) {
+    final own = read(c.registry.forForm(DanceForm.square));
+    if (own != null && own.isNotEmpty && !leavesLineUnread(own)) return own;
+  }
+  return readBorrowedFigures(danceForm, read, line: line, counterparts: c);
+}
+
 /// [figures], a line's own reading that leaves it unread and that is not
 /// borrowed whole, with each unread side of a meanwhile (a `||` line, or a
 /// typed `while`) read on its own by [readSide], given the side's text and

@@ -8,6 +8,7 @@ import '../csv/csv_name_list.dart';
 import '../csv/csv_reader.dart';
 import '../csv/csv_writer.dart' show guardCsvFormula;
 import '../dialect/canonicalize.dart' show canonicalizeText;
+import '../dialect/dialect.dart' show Dialect;
 import '../dialect/dialects_by_form.dart';
 import '../model/custom_field.dart';
 import '../model/dance.dart';
@@ -18,6 +19,8 @@ import '../model/partial_date.dart';
 import '../model/phrase_structure.dart' show PhraseStructure;
 import '../model/bar_timing.dart' show BarTiming;
 import '../taxonomy/dance_vocabulary.dart' show dancerWords;
+import '../taxonomy/figure_counterparts.dart';
+import '../taxonomy/taxonomy_registry.dart' show TaxonomyRegistry;
 import '../storage/shareable_text.dart' show normalizeShareableText;
 import '../taxonomy/param_types.dart' show ParamKind, ParamSpec;
 import 'author_tokenizer.dart';
@@ -28,7 +31,7 @@ import 'ecd_bars.dart'
 import 'ecd_figure_parser.dart' show ecdRingDancers, readEcdLineFigures;
 import 'ecd_formation.dart' show ecdFormationFromContra;
 import 'figure_front_end_fan_out.dart';
-import 'free_text_entry.dart' show maxFreeTextEntryLength;
+import 'free_text_entry.dart' show maxFreeTextEntryLength, readTypedSquareCall;
 import 'raw_record.dart';
 import 'source_adapter.dart';
 import 'structured_draft.dart';
@@ -451,11 +454,16 @@ String encodeCsvRowForRecord(List<String> cells) => [
 
 /// The draft for one row's [cells] read through [mapping]. [header] names the
 /// columns in the notes a value that did not fit is kept under.
+///
+/// [counterparts] is the shipped counterparts ([shippedCounterparts]) unless
+/// a test gives others: which forms lend to the row's dance, in what order,
+/// and which of their figures it shadows.
 StructuredDraft csvRowToDraft(
   List<String> cells,
   CsvImportMapping mapping, {
   required RawRecord raw,
   List<String> header = const [],
+  @visibleForTesting FigureCounterparts? counterparts,
 }) {
   final vocab = mapping.vocabulary;
   final issues = <ImportIssue>[];
@@ -864,21 +872,32 @@ StructuredDraft csvRowToDraft(
   // export writes a borrowed figure: by the row's stated meter, in the
   // dance's dialect. An English line read for a contra row has no ring of
   // dancers to count a circle's places by.
+  //
+  // A square row's line, and the square lender's reading, is read as a
+  // square call's name ([readUnreadLine], ADR-010 §9), its count read off
+  // as the row's own reading reads one ([_figuresOf]), and its name in the
+  // caller's dialect as well as the canonical one.
+  final squareRegistry = (counterparts ?? shippedCounterparts).registry;
   List<Figure> readOrBorrow(String text) {
     final figures = read(text);
     if (!leavesLineUnread(figures)) return figures;
-    return readBorrowedFigures(
+    return readUnreadLine(
           danceForm,
           line: text,
-          (lender) => switch (lender.form) {
+          counterparts: counterparts,
+          (grammar) => switch (grammar.form) {
             DanceForm.ecd => readAs(text, (
               ringDancers: null,
               meter: barsMeter,
             )),
             DanceForm.contra => readAs(text, null),
-            // No square reading here: square calls in imports are the
-            // maintainer's to coordinate (#2903).
-            DanceForm.square => null,
+            // No square grammar yet (ADR-007 §9, phase 3).
+            DanceForm.square => _figuresOf(
+              text,
+              vocab,
+              timing: timing,
+              squareCall: (dialect: dialect, registry: squareRegistry),
+            ),
           },
         ) ??
         figures;
@@ -1134,14 +1153,22 @@ String _joinNotes(String? earlier, String note) =>
 /// store 0 (`laterClausesShareLineCount`, #2602). A line whose clauses state
 /// counts of their own keeps each on its clause's figure, where the fan-out
 /// reads one plain figure per clause ([_clauseCountedFigures]).
+///
+/// With [squareCall], the line, its count read off as above, is read as a
+/// square call's name ([readTypedSquareCall], ADR-010 §9) in that dialect and
+/// with that registry's square taxonomy, and gives no figure when it is
+/// none.
 List<Figure> _figuresOf(
   String line,
   CsvValueVocabulary vocab, {
   BarTiming? timing,
   ({int? ringDancers, String meter})? english,
+  ({Dialect? dialect, TaxonomyRegistry registry})? squareCall,
 }) {
   if (line.length > maxFreeTextEntryLength) {
-    return [customFigure(line, origin: CustomOrigin.importGap)];
+    return squareCall != null
+        ? const []
+        : [customFigure(line, origin: CustomOrigin.importGap)];
   }
   var text = _withoutPhraseLabel(line);
   if (english != null) {
@@ -1164,7 +1191,7 @@ List<Figure> _figuresOf(
       return figures;
     }
   }
-  final counted = english != null
+  final counted = english != null || squareCall != null
       ? null
       : _clauseCountedFigures(text, vocab, timing: timing);
   if (counted != null) return counted;
@@ -1206,6 +1233,15 @@ List<Figure> _figuresOf(
     text = text.substring(0, text.length - 1);
   }
   final read = text.trim().isEmpty ? line : text;
+  if (squareCall != null) {
+    final call = readTypedSquareCall(
+      read,
+      beats: beats,
+      dialect: squareCall.dialect,
+      registry: squareCall.registry,
+    );
+    return [?call?.copyWith(progression: progression)];
+  }
   final figures = english != null
       ? readEcdLineFigures(
           read,

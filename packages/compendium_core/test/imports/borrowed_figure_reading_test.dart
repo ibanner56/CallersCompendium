@@ -876,9 +876,12 @@ void main() {
       });
     });
 
-    test('never reads a square dance\'s line again', () {
+    test("reads a square dance's line again only as a square call's "
+        'name', () {
       // The Caller's Box import makes every dance a contra; its reading of a
-      // line takes the form it is given, and a square's is none.
+      // line takes the form it is given. A square dance borrows from no form
+      // as shipped, and this line is no square call's name
+      // (`square_name_reader_test.dart` has one that is).
       expect(
         moves(
           readTcbBorrowedFigures(
@@ -964,7 +967,9 @@ void main() {
       expect(moves(imported([(8, shadowedLine)])), ['custom']);
     });
 
-    test('never reads a square dance\'s row again', () {
+    test("reads a square dance's row again only as a square call's name", () {
+      // A square dance borrows from no form as shipped, and this row is no
+      // square call's name (`square_name_reader_test.dart` has one that is).
       expect(
         moves(
           readContraDbBorrowedFigures(
@@ -1066,9 +1071,12 @@ void main() {
       );
     });
 
-    test("never reads a square dance's line again", () {
+    test("reads a square dance's line again only as a square call's "
+        'name', () {
       // Control: the same line borrows in a contra dance (above); a square
-      // reads lines with contra's grammar, which leaves it unread.
+      // reads lines with contra's grammar, which leaves it unread, then as a
+      // square call's name, which it is not, and borrows from no form as
+      // shipped (`square_name_reader_test.dart` has a line that is a name).
       final dance = imported('Square', ['(4) $crossLine']);
       expect(dance.form, DanceForm.square);
       expect(moves(figures(dance)), ['custom']);

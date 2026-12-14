@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:compendium_core/compendium_core.dart';
 import 'package:compendium_core/src/imports/square_name_reader.dart';
 import 'package:test/test.dart';
@@ -244,5 +246,273 @@ void main() {
         });
       });
     }
+  });
+
+  // The maintainer, 14 December 2026 (#2903 comment 7703572964): the reader
+  // is "part of the standard import from anywhere, like the rest of the text
+  // import path", with no per-source forking. Each importer reads a square
+  // dance's line its own reading leaves unread as a square call's name, and
+  // its square lender reads a contra dance's unread line that way.
+  group('every import path', () {
+    // `grand square` is a square call that contra's grammar leaves unread
+    // and no contra figure stands for; `hand turn` is one that contra's
+    // allemande stands for (the lender controls above).
+    test('controls', () {
+      expect(moves(parseFigureLinesFanOut('Grand square', beats: 16)), [
+        'custom',
+      ]);
+      expect(moves(parseFigureLinesFanOut('Hand turn', beats: 8)), ['custom']);
+      expect(moves(parseFigureLinesFanOut('Heads grand square', beats: 16)), [
+        'custom',
+      ]);
+      expect(readSquareCallName('Heads grand square'), isNull);
+      expect(
+        withSquares.isShadowed('sq_grand_square', DanceForm.contra),
+        isFalse,
+      );
+      expect(withSquares.isShadowed('sq_hand_turn', DanceForm.contra), isTrue);
+    });
+
+    group("Caller's Companion", () {
+      Dance imported(
+        String type,
+        List<String> lines, {
+        FigureCounterparts? counterparts,
+        CcFigureLineCache? lineCache,
+      }) => mapCallersCompanionDance(
+        CcDanceRecord(
+          name: 'Probe',
+          type: type,
+          body: [CcBodySection(label: 'A1', lines: lines)],
+        ),
+        counterparts: counterparts,
+        lineCache: lineCache,
+      ).dance;
+      List<Figure> figures(Dance dance) =>
+          (dance.figuresSource as DecodedFigures).figures;
+
+      test("a square dance's line that is a call's name is that call, with "
+          'its count', () {
+        final dance = imported('Square', [
+          '(16) Grand square',
+          'Grand square (16)',
+          '(16) Heads grand square',
+          // Two counts for one call are a stray count.
+          '(16) Grand square (8)',
+        ]);
+        expect(dance.form, DanceForm.square);
+        final read = figures(dance);
+        expect(moves(read), [
+          'sq_grand_square',
+          'sq_grand_square',
+          'custom',
+          'custom',
+        ]);
+        expect(read[0].beats, 16);
+        expect(read[1].beats, 16);
+        expect(read[2].params['text'], 'Heads grand square');
+      });
+
+      test("a contra dance's unread line borrows the square call only "
+          'when squares lend, and not a shadowed one', () {
+        final lines = ['(16) Grand square', '(8) Hand turn'];
+        final read = figures(
+          imported('Contra', lines, counterparts: withSquares),
+        );
+        expect(moves(read), ['sq_grand_square', 'custom']);
+        expect(read.first.beats, 16);
+        expect(moves(figures(imported('Contra', lines))), ['custom', 'custom']);
+      });
+
+      test("a shared line cache never hands a square dance's call to a "
+          'contra dance', () {
+        final cache = CcFigureLineCache();
+        expect(
+          moves(
+            figures(imported('Square', ['Grand square'], lineCache: cache)),
+          ),
+          ['sq_grand_square'],
+        );
+        expect(
+          moves(
+            figures(imported('Contra', ['Grand square'], lineCache: cache)),
+          ),
+          ['custom'],
+        );
+        expect(
+          moves(
+            figures(imported('Square', ['Grand square'], lineCache: cache)),
+          ),
+          ['sq_grand_square'],
+        );
+      });
+    });
+
+    group('the spreadsheet (CSV) import', () {
+      final mapping = CsvImportMapping(
+        separator: ',',
+        hasHeader: true,
+        columns: const [
+          CsvColumnMapping(CsvColumnTarget.title),
+          CsvColumnMapping(CsvColumnTarget.form),
+          CsvColumnMapping(CsvColumnTarget.figures),
+        ],
+      );
+      List<Figure> imported(
+        String form,
+        String cell, {
+        FigureCounterparts? counterparts,
+      }) {
+        final dance = csvRowToDraft(
+          ['Probe', form, cell],
+          mapping,
+          raw: const RawRecord(source: ProvenanceSource.manual, payload: ''),
+          counterparts: counterparts,
+        ).dance;
+        expect(dance.form.name, form == 'english' ? 'ecd' : form);
+        return (dance.figuresSource as DecodedFigures).figures;
+      }
+
+      test("a square row's line that is a call's name is that call, with "
+          'its count', () {
+        final read = imported(
+          'square',
+          'A1  grand square (16 beats)\nA2  (8) grand square\n'
+              'B1  heads grand square',
+        );
+        expect(moves(read), ['sq_grand_square', 'sq_grand_square', 'custom']);
+        expect(read[0].beats, 16);
+        expect(read[1].beats, 8);
+        expect(read[2].params['text'], 'heads grand square');
+      });
+
+      test("a contra row's unread line borrows the square call only when "
+          'squares lend, and not a shadowed one', () {
+        const cell = 'A1  grand square (16 beats)\nA2  hand turn';
+        final read = imported('contra', cell, counterparts: withSquares);
+        expect(moves(read), ['sq_grand_square', 'custom']);
+        expect(read.first.beats, 16);
+        expect(moves(imported('contra', cell)), ['custom', 'custom']);
+      });
+    });
+
+    // The Caller's Box and ContraDB imports make every dance a contra; their
+    // reading of a line left unread takes the form it is given.
+    group("Caller's Box", () {
+      test("a square dance's line that is a call's name is that call", () {
+        final read = readTcbBorrowedFigures(
+          'Grand square',
+          beats: 16,
+          danceForm: DanceForm.square,
+        )!;
+        expect(moves(read), ['sq_grand_square']);
+        expect(read.single.beats, 16);
+        expect(
+          readTcbBorrowedFigures(
+            'Heads grand square',
+            beats: 16,
+            danceForm: DanceForm.square,
+          ),
+          isNull,
+        );
+      });
+
+      test("a contra dance's unread line borrows the square call only "
+          'when squares lend, and not a shadowed one', () {
+        List<String>? read(String line, {FigureCounterparts? counterparts}) =>
+            switch (readTcbBorrowedFigures(
+              line,
+              beats: 8,
+              danceForm: DanceForm.contra,
+              counterparts: counterparts,
+            )) {
+              null => null,
+              final figures => moves(figures),
+            };
+        expect(read('Grand square', counterparts: withSquares), [
+          'sq_grand_square',
+        ]);
+        expect(read('Hand turn', counterparts: withSquares), isNull);
+        expect(read('Grand square'), isNull);
+        // The import itself, as shipped: the line stays custom.
+        final draft = CallersBoxAdapter().parse(
+          RawRecord(
+            source: ProvenanceSource.callersbox,
+            externalId: '1',
+            payload: jsonEncode({
+              'ID': '1',
+              'Name': 'Probe',
+              'Permission': 'full',
+              'phrases': [
+                {
+                  'name': 'A1',
+                  'figures': ['(16) Grand square'],
+                },
+              ],
+            }),
+            contentType: 'application/json',
+            permission: 'full',
+          ),
+        );
+        expect(moves((draft.dance.figuresSource as DecodedFigures).figures), [
+          'custom',
+        ]);
+      });
+    });
+
+    group('ContraDB', () {
+      test("a square dance's row that is a call's name is that call, with "
+          'its count and progression mark', () {
+        final read = readContraDbBorrowedFigures(
+          'Grand square',
+          beats: 16,
+          progression: true,
+          danceForm: DanceForm.square,
+        )!;
+        expect(moves(read), ['sq_grand_square']);
+        expect(read.single.beats, 16);
+        expect(read.single.progression, isTrue);
+        expect(
+          readContraDbBorrowedFigures(
+            'Heads grand square',
+            beats: 16,
+            danceForm: DanceForm.square,
+          ),
+          isNull,
+        );
+      });
+
+      test("a contra dance's unread row borrows the square call only when "
+          'squares lend, and not a shadowed one', () {
+        List<String>? read(String line, {FigureCounterparts? counterparts}) =>
+            switch (readContraDbBorrowedFigures(
+              line,
+              beats: 8,
+              danceForm: DanceForm.contra,
+              counterparts: counterparts,
+            )) {
+              null => null,
+              final figures => moves(figures),
+            };
+        expect(read('Grand square', counterparts: withSquares), [
+          'sq_grand_square',
+        ]);
+        expect(read('Hand turn', counterparts: withSquares), isNull);
+        expect(read('Grand square'), isNull);
+      });
+    });
+
+    test('the Dance Organiser import reads through free-text entry', () {
+      final dance = mapDanceOrganiserDance({
+        'Title': 'Probe',
+        'Format': 'Square',
+        'Style': 'American',
+        'Instructions': 'A1: Grand square (16). Heads grand square.',
+      }).dance;
+      expect(dance.form, DanceForm.square);
+      final read = (dance.figuresSource as DecodedFigures).figures;
+      expect(moves(read), ['sq_grand_square', 'custom']);
+      expect(read.first.beats, 16);
+    });
   });
 }

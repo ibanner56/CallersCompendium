@@ -440,7 +440,7 @@ Figure? _tryUpgrade(
   }
   final own = readWith(taxonomy);
   if (own != null) return own;
-  return readBorrowedFigures(
+  return readUnreadLine(
     borrowFor,
     line: line.text,
     counterparts: counterparts,

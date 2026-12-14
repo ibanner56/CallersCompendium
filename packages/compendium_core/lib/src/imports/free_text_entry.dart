@@ -469,7 +469,7 @@ List<Figure> parseFreeTextFigureEntry(
   // A lending form's grammar reads the line as typed, as a dance of that form
   // would: no shorthands, which were matched above and are the user's own,
   // and no further fallback, since its [danceForm] is not passed.
-  List<Figure>? borrowed(String line) => readBorrowedFigures(
+  List<Figure>? borrowed(String line) => readUnreadLine(
     danceForm,
     line: line,
     counterparts: counterparts,
@@ -486,14 +486,13 @@ List<Figure> parseFreeTextFigureEntry(
       ),
       // No square grammar yet (ADR-007 §9, phase 3): the line is read as a
       // square call's name, or not at all (ADR-010 §9).
-      DanceForm.square => switch (_typedSquareCall(
-        line,
-        dialect,
-        registry: (counterparts ?? shippedCounterparts).registry,
-      )) {
-        null => null,
-        final call => [call],
-      },
+      DanceForm.square => [
+        ?readTypedSquareCall(
+          line,
+          dialect: dialect,
+          registry: (counterparts ?? shippedCounterparts).registry,
+        ),
+      ],
     },
   );
   return borrowed(input) ?? withBorrowedSides(own, (side, _) => borrowed(side));
@@ -596,7 +595,7 @@ List<Figure> _parseFreeTextFigureEntry(
   // Shorthands, the user's own, were matched above, as in every form.
   final square = taxonomy?.form == DanceForm.square;
   if (square) {
-    final call = _typedSquareCall(trimmed, dialect);
+    final call = readTypedSquareCall(trimmed, dialect: dialect);
     if (call != null) return [call];
   }
   final read = _ownFormOnly(
@@ -609,7 +608,7 @@ List<Figure> _parseFreeTextFigureEntry(
   // *(agent's call: typing a line then gives what Re-check would)*.
   return square
       ? withBorrowedSides(read, (side, _) {
-          final call = _typedSquareCall(side, dialect);
+          final call = readTypedSquareCall(side, dialect: dialect);
           return call == null ? null : [call];
         })
       : read;
@@ -990,25 +989,37 @@ Figure _placeClauseCount(
 }
 
 /// The square call [line] names, with a count typed on it (`allemande left
-/// (8)`), or `null` ([readSquareCallName], ADR-010 §9). A count that is not
-/// beats rides on the call as a note, as on any typed figure; a stray count
-/// is a miss.
-Figure? _typedSquareCall(
-  String line,
-  Dialect? dialect, {
+/// (8)`), or `null` ([readSquareCallName], ADR-010 §9): the reading of a
+/// square call's name every text-import path shares, free-text entry and
+/// every importer (the maintainer, 14 December 2026, #2903 comment
+/// 7703572964). A count that is not beats rides on the call as a note, as
+/// on any typed figure; a stray count is a miss.
+///
+/// [beats] is a count the caller already read off the line, as an importer
+/// reads a `(8)` prefix or a count column for its contra and English
+/// readings too; 0 states none. A line that states a count of its own as
+/// well is a miss *(agent's call: two counts for one call are a stray
+/// count; the rejected alternative let either win, which would drop the
+/// other without a trace)*.
+Figure? readTypedSquareCall(
+  String line, {
+  int beats = 0,
+  Dialect? dialect,
   TaxonomyRegistry? registry,
 }) {
   final trimmed = line.trim();
   if (trimmed.isEmpty || trimmed.length > maxFreeTextEntryLength) return null;
   final split = _splitInlineBeats(trimmed);
   if (split.hasStrayCount) return null;
+  final unread = split.unread;
+  final statesCount = split.beats > 0 || unread != null;
+  if (beats > 0 && statesCount) return null;
   final call = readSquareCallName(
     split.text,
-    beats: split.beats,
+    beats: statesCount ? split.beats : beats,
     dialect: dialect,
     registry: registry,
   );
-  final unread = split.unread;
   return call == null || unread == null ? call : _withUnreadCount(call, unread);
 }
 
