@@ -421,8 +421,9 @@ Figure _withUnreadCount(Figure figure, String token) => figure.copyWith(
 /// form's grammar, and taken as that form's figures when the whole line
 /// reads and none of them is shadowed in the dance (ADR-010 §4.4,
 /// [readBorrowedFigures]): `siding` in a contra dance is ECD's siding. A
-/// line the dance's own grammar reads is never read again, and a square
-/// dance's line never is.
+/// line not borrowed whole has each unread side of a meanwhile read again
+/// on its own ([withBorrowedSides]). A line the dance's own grammar reads is
+/// never read again, and a square dance's line never is.
 List<Figure> parseFreeTextFigureEntry(
   String input, {
   Taxonomy? taxonomy,
@@ -450,21 +451,21 @@ List<Figure> parseFreeTextFigureEntry(
   // The other form's grammar reads the line as typed, as a dance of that form
   // would: no shorthands, which were matched above and are the user's own,
   // and no further fallback, since its [danceForm] is not passed.
-  return readBorrowedFigures(
-        danceForm,
-        line: input,
-        (lender) => _parseOwnForm(
-          input,
-          taxonomy: lender,
-          dialect: dialect,
-          formationShape: formationShape,
-          formationDetail: formationDetail,
-          meter: meter,
-          timing: timing,
-          startBeat: startBeat,
-        ),
-      ) ??
-      own;
+  List<Figure>? borrowed(String line) => readBorrowedFigures(
+    danceForm,
+    line: line,
+    (lender) => _parseOwnForm(
+      line,
+      taxonomy: lender,
+      dialect: dialect,
+      formationShape: formationShape,
+      formationDetail: formationDetail,
+      meter: meter,
+      timing: timing,
+      startBeat: startBeat,
+    ),
+  );
+  return borrowed(input) ?? withBorrowedSides(own, (side, _) => borrowed(side));
 }
 
 /// [parseFreeTextFigureEntry] with the grammar of [taxonomy]'s form alone.

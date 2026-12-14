@@ -485,7 +485,16 @@ is.
   long lines, right left through, promenade, petronella, do si do, hey…).
   A line the TCB reading leaves unrecognized is read with the ECD grammar,
   as a figure borrowed into the dance (a TCB dance is a contra dance), and
-  kept only under ADR-010 §4.4's rule (`readTcbBorrowedFigures`). A line
+  kept only under ADR-010 §4.4's rule (`readTcbBorrowedFigures`). A `||`
+  line not borrowed whole has each side its own reading left unread read
+  the same way, and a side is replaced by one figure or one container of
+  figures, never by several (`withBorrowedSides`; the maintainer, 13
+  December 2026: a line that mixes the forms borrows per side): `(4) Men
+  allemande left 1/2 || Women turn single right` is contra's allemande
+  beside ECD's turn single. Measured on the full-permission corpus against
+  `main` at 607513205: 112 dances gain 125 English figures (arch 43, fall
+  back 37, turn single 27, lead 13, face 2, cross 2, set 1); no beat totals
+  change and no structured figure is lost. A line
   that only says which way the dancers face or what shape they form is not
   read again: this import's own facing rulings place it (a note, the figure
   before it's `endFacing`, a hall walk's `face` ender, or custom text), ahead
@@ -3629,7 +3638,12 @@ has to be judged in its own context.
   `imports/borrowed_figure_reading.dart`). Free-text entry given the dance's
   form, the re-read, the spreadsheet import (and the text or Markdown file
   import, which reads through it), the Dance Organiser import, and the
-  Caller's Box, ContraDB and Caller's Companion importers do this. Each
+  Caller's Box, ContraDB and Caller's Companion importers do this. A line
+  not borrowed whole has each unread side of a meanwhile read the same way
+  in a contra dance by free-text entry, the Dance Organiser import, the
+  Caller's Box import and Re-check (ADR-010 §4.4, `withBorrowedSides`), but
+  not yet by the other imports, nor in an English dance, whose grammar
+  reads a meanwhile only when every side reads. Each
   importer reads again a line its own reading, after its source's scrubbing
   and dialect, leaves unrecognized: the Caller's Box and ContraDB, whose
   dances are all contra dances, with the ECD grammar as an import reads an
