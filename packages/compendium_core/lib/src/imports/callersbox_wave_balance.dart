@@ -40,8 +40,15 @@ bool _isNotWaveBalanceLine(String scrubbed) =>
     _waveBalanceLine(scrubbed) == null;
 
 /// The reading of [scrubbed] as a standalone balance-wave line, or `null`.
+///
+/// The import reads a line only when `balance` is its first word, after an
+/// optional dancer prefix, and `wave` or `waves` is a word of its own
+/// ([_namesBalanceWave]); the decoders alone also take `Balance-wave of four`
+/// and `Balance long-wave`, which the import keeps as text, so the same gate
+/// is applied here.
 FigureMatch? _waveBalanceLine(String scrubbed) {
   if (!scrubbed.contains('(')) return null;
+  if (!_namesBalanceWave(scrubbed)) return null;
   final line = customFigure(scrubbed.trim());
   final read =
       tcbBalanceWaveAsFormMove(line) ??
@@ -57,6 +64,47 @@ FigureMatch? _waveBalanceLine(String scrubbed) {
     note: read.note,
   );
 }
+
+/// Whether [text] leads with `balance` (after at most one dancer-prefix word)
+/// and has `wave` or `waves` as a word, split on whitespace as the adapter's
+/// own gate splits it.
+bool _namesBalanceWave(String text) {
+  final words = [
+    for (final w
+        in text.toLowerCase().replaceAll(_bracketChars, ' ').split(_blanks))
+      if (w.isNotEmpty) w.replaceAll(_edgePunctuation, ''),
+  ];
+  final balanceAt = words.isNotEmpty && words.first == 'balance' ? 0 : 1;
+  return words.length > balanceAt &&
+      words[balanceAt] == 'balance' &&
+      words.any((w) => w == 'wave' || w == 'waves');
+}
+
+final RegExp _bracketChars = RegExp(r'[(){}\[\]]');
+final RegExp _blanks = RegExp(r'\s+');
+final RegExp _edgePunctuation = RegExp(r'^[^a-z0-9]+|[^a-z0-9]+$');
+
+/// Whether [f] is a figure that forms a wave: a structured wave move, or a
+/// custom line that leads with `form` and names a wave. A balance-wave line
+/// straight after one is a line the import kept as text because the forming
+/// before it already states the formation, and promoting it would double it.
+bool tcbFormsWave(Figure f) {
+  if (!f.isCustom) return _waveFormingMoves.contains(f.move);
+  final words = _customText(f).toLowerCase().split(_blanks);
+  return words.isNotEmpty &&
+      words.first == 'form' &&
+      words.any((w) {
+        final bare = w.replaceAll(_edgePunctuation, '');
+        return bare == 'wave' || bare == 'waves';
+      });
+}
+
+const Set<String> _waveFormingMoves = {
+  'pass_the_ocean',
+  'form_short_waves',
+  'form_a_long_wave',
+  'form_long_waves',
+};
 
 /// The text of a custom figure, trimmed, or `''`.
 String _customText(Figure f) {

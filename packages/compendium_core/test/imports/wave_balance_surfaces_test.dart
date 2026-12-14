@@ -108,19 +108,22 @@ void main() {
       });
     }
 
-    test('Re-check reads the line whatever the source', () {
-      for (final source in [
-        ProvenanceSource.callersbox,
-        ProvenanceSource.contradb,
-        ProvenanceSource.callersCompanion,
-        ProvenanceSource.json,
-        null,
-      ]) {
-        final read = _rechecked(
-          'Balance wave of four (SRNL,1R)',
-          source: source,
-        );
-        expect(read.single.move, 'form_short_waves', reason: '$source');
+    test('Re-check reads every line the same whatever the source', () {
+      for (final line in readLines) {
+        final expected = _shape(_rechecked(line));
+        for (final source in [
+          ProvenanceSource.contradb,
+          ProvenanceSource.callersCompanion,
+          ProvenanceSource.json,
+          ProvenanceSource.manual,
+          null,
+        ]) {
+          expect(
+            _shape(_rechecked(line, source: source)),
+            expected,
+            reason: '"$line" from $source',
+          );
+        }
       }
     });
   });
@@ -132,19 +135,23 @@ void main() {
         test('"$line"', () async {
           final imported = await _imported(line);
           expect(imported.single.isCustom, isTrue, reason: 'import keeps text');
-          // Neither later surface may structure a code the import left as text:
-          // a wave figure here would be a reading the maintainer did not rule.
+          // Neither later surface may read a code the import left as text: it
+          // is what the shared grammar made of the line before the front end
+          // existed (the balance of everyone with the line's words as the
+          // note, or text), so a wave figure or a wrong pair balance here
+          // would be a reading nobody ruled.
+          final shared = parseFigureLineFanOut(
+            line,
+            beats: 4,
+            demoteNoteTails: true,
+          );
+          final before = [
+            shared == null || shared.isCustom
+                ? customFigure(line, beats: 4, origin: CustomOrigin.importGap)
+                : shared,
+          ];
           for (final read in [_typed(line), _rechecked(line)]) {
-            expect(
-              read.any(
-                (f) =>
-                    (f.move == 'form_short_waves' ||
-                        f.move == 'form_long_waves') &&
-                    f.params['balance'] == true,
-              ),
-              isFalse,
-              reason: _describe(read),
-            );
+            expect(_shape(read), _shape(before), reason: _describe(read));
           }
           expect(_shape(_typed(line)), _shape(_rechecked(line)));
         });
@@ -196,6 +203,112 @@ void main() {
           reason: _describe(read),
         );
         if (who != null) expect(read.single.params['who'], who);
+      });
+    }
+  });
+
+  group(
+    'a line the import keeps as text for its context is kept by Re-check',
+    () {
+      Future<List<Figure>> importedLines(List<String> lines) async {
+        final payload = jsonEncode({
+          'ID': '42',
+          'Name': 'Test Dance',
+          'Permission': 'full',
+          'phrases': [
+            {
+              'name': 'A1',
+              'figures': ['(4) ${lines[0]}', '(4) ${lines[1]}'],
+            },
+          ],
+        });
+        final adapter = CallersBoxAdapter();
+        final discovered = await adapter.discover(
+          ImportRequest(payload: payload),
+        );
+        final raw = await adapter.fetch(discovered.single);
+        return figuresOf(adapter.parse(raw).dance);
+      }
+
+      // The import never promotes a balance straight after a forming line it
+      // left whole, which would double the formation; Re-check, which sees the
+      // stored figures, must not either.
+      for (final (forming, balance) in const [
+        ('Form long wave (NR, twos face in)', 'Balance long wave (1R)'),
+        (
+          'Form long wave (NR, twos face in)',
+          'Balance long wave (ones face in)',
+        ),
+        ('Form a wave of four with zz', 'Balance wave of four (NR,WL)'),
+      ]) {
+        test('"$forming" then "$balance"', () async {
+          final imported = await importedLines([forming, balance]);
+          expect(imported, hasLength(2));
+          expect(imported.last.isCustom, isTrue, reason: _describe(imported));
+          final rechecked = reparseImportGapFigures(
+            imported,
+            taxonomy: contraTaxonomy,
+            source: ProvenanceSource.callersbox,
+          ).figures;
+          expect(
+            rechecked.last.move,
+            isNot(anyOf('form_short_waves', 'form_long_waves')),
+            reason: _describe(rechecked),
+          );
+          expect(
+            rechecked.where((f) => f.move == 'form_long_waves').length,
+            lessThanOrEqualTo(1),
+            reason: _describe(rechecked),
+          );
+        });
+      }
+
+      // The import reads a top-level line only; a side of a meanwhile stays
+      // text, and Re-check of a stored side keeps it so.
+      for (final line in const [
+        'Balance wave of four (NR,WL) || ones swing',
+        'Balance long wave (twos face in) || ones swing',
+        'Balance wave of two (PR) || ones swing',
+      ]) {
+        test('"$line"', () {
+          for (final read in [_typed(line), _rechecked(line)]) {
+            final sides = [
+              for (final f in read)
+                if (f.isContainer) ...f.subFigures,
+            ];
+            expect(
+              sides.any(
+                (f) =>
+                    f.move == 'form_short_waves' || f.move == 'form_long_waves',
+              ),
+              isFalse,
+              reason: _describe(read),
+            );
+          }
+        });
+      }
+    },
+  );
+
+  group('only the import spelling of a balance-wave line is read', () {
+    // The decoders also take a hyphenated `wave`; the import's gate does not,
+    // so the surfaces keep such a line as they did.
+    for (final line in const [
+      'Balance-wave of four (NR,WL)',
+      'Balance wave-of-four (NR,WL)',
+      'Balance long-wave (twos face in)',
+    ]) {
+      test('"$line"', () {
+        for (final read in [_typed(line), _rechecked(line)]) {
+          expect(
+            read.any(
+              (f) =>
+                  f.move == 'form_short_waves' || f.move == 'form_long_waves',
+            ),
+            isFalse,
+            reason: _describe(read),
+          );
+        }
       });
     }
   });

@@ -10,6 +10,7 @@ import '../taxonomy/taxonomy.dart';
 import 'beat_implied_balance.dart';
 import 'borrowed_figure_reading.dart';
 import 'callersbox_figure_dialect.dart';
+import 'callersbox_wave_balance.dart' show tcbFormsWave;
 import 'contradb_figure_dialect.dart'
     show mentionsStarPromenade, parseContraDbFigureLine;
 import 'ecd_bars.dart';
@@ -163,6 +164,12 @@ FigureReparseOutcome _reparseImportGapFigures(
             figure,
             taxonomy,
             borrowFor: borrowFor,
+            // A balance-wave line is read as an import reads it, but only as
+            // a top-level figure that does not follow a wave-forming one:
+            // the import keeps such a line as text rather than double the
+            // formation (#3023).
+            waveBalance:
+                i == 0 || !tcbFormsWave(rewritten?[i - 1] ?? figures[i - 1]),
             meter: meter,
             timing: timing,
             phraseStructure: phraseStructure,
@@ -298,6 +305,7 @@ bool _isLegalContainerChild(Figure parent, Figure child) {
   DanceForm? borrowFor,
   bool allowContainerReplacement = true,
   bool side = false,
+  bool waveBalance = false,
   String? meter,
   BarTiming? timing,
   PhraseStructure? phraseStructure,
@@ -309,6 +317,7 @@ bool _isLegalContainerChild(Figure parent, Figure child) {
     taxonomy,
     borrowFor: borrowFor,
     side: side,
+    waveBalance: waveBalance,
     meter: meter,
     timing: timing,
     phraseStructure: phraseStructure,
@@ -354,6 +363,7 @@ Figure? _tryUpgrade(
   Taxonomy? taxonomy, {
   DanceForm? borrowFor,
   bool side = false,
+  bool waveBalance = false,
   String? meter,
   BarTiming? timing,
   PhraseStructure? phraseStructure,
@@ -387,6 +397,7 @@ Figure? _tryUpgrade(
     line,
     taxonomy,
     side: side,
+    waveBalance: waveBalance,
     meter: meter,
     timing: timing,
     phraseStructure: phraseStructure,
@@ -416,6 +427,7 @@ Figure? _upgradeFromLine(
   ({String text, int beats}) line,
   Taxonomy? taxonomy, {
   required bool side,
+  required bool waveBalance,
   String? meter,
   BarTiming? timing,
   PhraseStructure? phraseStructure,
@@ -493,8 +505,12 @@ Figure? _upgradeFromLine(
               // note must stay custom, or this upgrade would undo the
               // demotion that made it one.
               demoteNoteTails: true,
-              // A balance-wave line reads as an import reads it (#3023).
-              frontEnds: typedFigureFrontEnds,
+              // A balance-wave line reads as an import reads it (#3023), when
+              // [waveBalance] says it is a top-level line the import would
+              // read.
+              frontEnds: waveBalance
+                  ? typedFigureFrontEnds
+                  : figureFanOutFrontEnds,
             );
   // A side of a meanwhile, or a part of a modifier, reads a forward and back
   // as an import now reads that side ([forwardAndBackSide], #2808), so a
