@@ -56,6 +56,31 @@ void main() {
       );
     });
 
+    test("each unread side of a meanwhile is read on its own (the "
+        'maintainer, 13 December 2026)', () {
+      // Control: contra reads one side, and English reads none of the line,
+      // so it is not borrowed whole.
+      const line = 'Men allemande left 1/2 || Women turn single right';
+      expect(moves(typed(line, contra)), ['meanwhile(allemande, custom)']);
+      expect(moves(typed(line, ecd)), ['custom']);
+
+      expect(moves(typed(line, contra, danceForm: DanceForm.contra)), [
+        'meanwhile(allemande, ecd_turn_single)',
+      ]);
+      // A typed `while` is a meanwhile too, and Re-check cannot tell the two
+      // apart, so it borrows per side as well (the agent's call).
+      expect(
+        moves(
+          typed(
+            'Men allemande left half while women turn single right',
+            contra,
+            danceForm: DanceForm.contra,
+          ),
+        ),
+        ['meanwhile(allemande, ecd_turn_single)'],
+      );
+    });
+
     test('a sequence of unshadowed ECD figures is read whole', () {
       expect(moves(typed('set and turn single', contra)), ['custom']);
       expect(
@@ -456,6 +481,158 @@ void main() {
         expect(cross.params['destinationOf'], 'nextNeighbors');
       },
     );
+
+    // The maintainer, 13 December 2026: a `||` line that mixes contra and
+    // English figures borrows per side.
+    group("a `||` line's sides", () {
+      // Real lines (Caller's Box dances 11842 and 1045).
+      const mixed = 'Men allemande left 1/2 || Women turn single right';
+      const archLine = 'Ones arch || Others lead up under arch';
+
+      test('a side its own reading leaves unread is read as English', () {
+        // Control: the whole line reads as neither form's figures.
+        expect(moves(tcbRead(mixed)), ['meanwhile(allemande, custom)']);
+        expect(
+          readTcbBorrowedFigures(mixed, beats: 4, danceForm: DanceForm.contra),
+          isNull,
+        );
+
+        final figures = imported(['(4) $mixed']);
+        expect(moves(figures), ['meanwhile(allemande, ecd_turn_single)']);
+        final turn = figures.single.subFigures.last;
+        expect(turn.params['who'], ['role2s']);
+        expect(turn.params['shoulder'], 'right');
+      });
+
+      test('a side neither form reads stays custom beside one that is '
+          'borrowed', () {
+        expect(moves(imported(['(8) $archLine'])), [
+          'meanwhile(ecd_arch, custom)',
+        ]);
+      });
+
+      test('a side that reads only as several figures stays custom', () {
+        // Not corpus wording. Control: English reads the side as two steps.
+        const side = 'Women set; turn single';
+        expect(
+          readTcbBorrowedFigures(side, beats: 4, danceForm: DanceForm.contra),
+          hasLength(2),
+        );
+        expect(moves(imported(['(4) Men allemande left 1/2 || $side'])), [
+          'meanwhile(allemande, custom)',
+        ]);
+      });
+
+      test('a `;` line with an unread clause is not a meanwhile: it stays '
+          'one custom figure', () {
+        // Not corpus wording. Control: English reads the clause alone, but
+        // the Caller's Box reading keeps the line whole, and the line as a
+        // whole holds a swing, which contra's shadows, so it is not borrowed.
+        const clause = 'Women turn single right';
+        expect(
+          readTcbBorrowedFigures(clause, beats: 4, danceForm: DanceForm.contra),
+          hasLength(1),
+        );
+        final figures = imported(['(8) Partner swing; $clause']);
+        expect(moves(figures), ['custom']);
+        expect(figures.last.params.containsKey('figures'), isFalse);
+      });
+
+      test('a side that reads as one sequence is that sequence', () {
+        // Not corpus wording.
+        expect(
+          moves(
+            imported([
+              '(8) Men allemande left 1/2 || Women set and turn single',
+            ]),
+          ),
+          ['meanwhile(allemande, sequence(ecd_set, ecd_turn_single))'],
+        );
+      });
+
+      test("a facing side is not read as English's face", () {
+        // Not corpus wording. Control: English reads the side alone; the
+        // Caller's Box import's own facing rulings keep it out of
+        // borrowing, per side as for a whole line.
+        const side = 'Women face out';
+        expect(moves(readEcdLineFigures(side, beats: 0)), ['ecd_face']);
+        expect(moves(imported(['(4) Men allemande left 1/2 || $side'])), [
+          'meanwhile(allemande, custom)',
+        ]);
+      });
+
+      test('a side read as a container that would nest too deep stays '
+          'custom', () {
+        final gapLine = tcbRead(mixed).single;
+        final sequence = readTcbBorrowedFigures(
+          'role2s set and turn single',
+          beats: 0,
+          danceForm: DanceForm.contra,
+        )!.single;
+        expect(sequence.isSequence, isTrue);
+        final nested = sequence.copyWith(
+          params: {
+            ...sequence.params,
+            'figures': [sequence.subFigures.first, gapLine],
+          },
+        );
+        // A pass-list sequence (a grand right and left read from its passes)
+        // stays custom on a side, as Re-check keeps one.
+        final passList = sequence.copyWith(
+          params: {...sequence.params, 'title': 'Grand right and left'},
+        );
+        expect(isPassListSequence(passList), isTrue);
+        for (final read in [gapLine, nested, passList]) {
+          expect(moves(withBorrowedSides([gapLine], (_, _) => [read])), [
+            'meanwhile(allemande, custom)',
+          ], reason: moves([read]).single);
+        }
+        // Control: a sequence of figures is taken.
+        expect(moves(withBorrowedSides([gapLine], (_, _) => [sequence])), [
+          'meanwhile(allemande, sequence(ecd_set, ecd_turn_single))',
+        ]);
+      });
+
+      test('a side typed by the user is not read again', () {
+        List<Figure> borrowSides(Figure line) => withBorrowedSides(
+          [line],
+          (text, beats) => readTcbBorrowedFigures(
+            text,
+            beats: beats,
+            danceForm: DanceForm.contra,
+          ),
+        );
+        // Control: the reader's own unread side, an import gap, is read.
+        final gapLine = tcbRead(mixed).single;
+        expect(gapLine.subFigures.last.customOrigin, CustomOrigin.importGap);
+        expect(moves(borrowSides(gapLine)), [
+          'meanwhile(allemande, ecd_turn_single)',
+        ]);
+
+        final typedSide = customFigure('role2s turn single right');
+        expect(typedSide.customOrigin, CustomOrigin.userEntered);
+        final typedLine = gapLine.copyWith(
+          params: {
+            ...gapLine.params,
+            'figures': [gapLine.subFigures.first, typedSide],
+          },
+        );
+        expect(moves(borrowSides(typedLine)), ['meanwhile(allemande, custom)']);
+      });
+
+      test('the import leaves Re-check nothing to borrow', () {
+        // Re-check reads each side of a stored meanwhile on its own; the
+        // import now reads them as it does.
+        final figures = imported([
+          '(4) $mixed',
+          '(8) $archLine',
+          '(8) Men allemande left 1/2 || Women set and turn single',
+        ]);
+        final out = reparseImportGapFigures(figures, taxonomy: contra);
+        expect(out.upgradedCount, 0);
+        expect(moves(out.figures), moves(figures));
+      });
+    });
 
     test('never reads a square dance\'s line again', () {
       // The Caller's Box import makes every dance a contra; its reading of a

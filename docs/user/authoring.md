@@ -866,7 +866,10 @@ as the other type's figures: `siding` or `set and turn single` typed in a
 contra dance gives the English figures, and the row says so, as in "siding ·
 English (ECD)"; `star through` in an English dance gives the contra one.
 That happens only when the whole line reads as the other type's figures and
-the dance's own type has no figure like any of them. A line the dance's own
+the dance's own type has no figure like any of them. In a contra dance, a
+line where two things happen at once (`||` or `while`) has each side tried
+on its own the same way: `Men allemande left 1/2 || Women turn single right` in a contra
+dance gives contra's allemande beside the English turn single. A line the dance's own
 type reads keeps that reading: `lead up` in a contra dance is contra's up the
 hall, not the English lead.
 

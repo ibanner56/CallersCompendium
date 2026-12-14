@@ -1256,7 +1256,7 @@ class CallersBoxAdapter implements SourceAdapter {
     final own = withBeatImpliedBalance(text, figures);
     final out = leavesLineUnread(own)
         ? readTcbBorrowedFigures(text, beats: beats, danceForm: danceForm) ??
-              own
+              _withBorrowedSides(own, danceForm)
         : own;
     if (eitherOrFigures != null && hasTopLevelSeparator(text, '//')) {
       eitherOrFigures.addAll(out);
@@ -4575,6 +4575,16 @@ bool balanceStatesShape(Figure balance) {
   return (formation != null && formation != ParamVocab.unspecified) ||
       isSubsetShapeBalance(balance);
 }
+
+/// [figures] with each unread side of a meanwhile read on its own as
+/// figures borrowed from English dances ([withBorrowedSides],
+/// [readTcbBorrowedFigures]).
+List<Figure> _withBorrowedSides(List<Figure> figures, DanceForm? danceForm) =>
+    withBorrowedSides(
+      figures,
+      (text, beats) =>
+          readTcbBorrowedFigures(text, beats: beats, danceForm: danceForm),
+    );
 
 /// The figures [text], a Caller's Box line of [beats] beats (its `(beats)`
 /// prefix taken off) that the import's own reading left unrecognized, gives as
