@@ -5,6 +5,32 @@ import 'package:test/test.dart';
 Figure _f(String move, [Map<String, Object?> params = const {}]) =>
     testFigure(move: move, params: params);
 
+/// A stand-in for ECD's own taxonomy: a circle, which contra's circle
+/// stands for, and a siding, which contra has nothing like (ADR-010 §1.2),
+/// each with an alias whose own name matches no contra figure. Every
+/// shipped contra and ECD alias's target has a counterpart, so the
+/// unshadowed case needs one of its own.
+final _ecdWithAliases = Taxonomy(
+  version: 1,
+  form: DanceForm.ecd,
+  moves: const [
+    MoveDef(id: 'ecd_circle', displayName: 'circle', renderTemplate: '{move}'),
+    MoveDef(id: 'ecd_siding', displayName: 'siding', renderTemplate: '{move}'),
+  ],
+  aliases: const [
+    MoveAlias(
+      id: 'ecd_go_round_hands',
+      displayName: 'go round hands',
+      targetMove: 'ecd_circle',
+    ),
+    MoveAlias(
+      id: 'ecd_side_by_side',
+      displayName: 'side by side',
+      targetMove: 'ecd_siding',
+    ),
+  ],
+);
+
 void main() {
   final counterparts = shippedCounterparts;
 
@@ -72,6 +98,32 @@ void main() {
           ],
         ),
         throwsArgumentError,
+      );
+    });
+
+    test('the listed pairs are exactly these', () {
+      // An addition or removal is a deliberate change to this list (ADR-010
+      // §4.6; the square pairs, ADR-010 §9 "Squares joining borrowing").
+      expect(listedFigurePairs.toSet(), {
+        ('figure_8', 'ecd_figure_eight'),
+        ('hey', 'ecd_hey_for_four'),
+        ('allemande', 'sq_hand_turn'),
+        ('balance_the_ring', 'sq_balance'),
+        ('sq_do_si_do', 'ecd_back_to_back'),
+        ('sq_hey', 'ecd_hey_for_four'),
+      });
+      expect(listedFigurePairs, hasLength(6));
+    });
+
+    test('the listed pairs do not change the twin tables\' fingerprint', () {
+      // A changed fingerprint reruns a persisted upgrade over the collection
+      // (ADR-010 §9 step 5); a listed pair maps no values, so it must not
+      // feed it.
+      expect(
+        twinTablesFingerprint(
+          FigureCounterparts(listedPairs: const []).twinTables,
+        ),
+        shippedTwinTablesFingerprint,
       );
     });
 
@@ -158,6 +210,90 @@ void main() {
         counterparts.isShadowed('ecd_hey_for_four', DanceForm.contra),
         isTrue,
       );
+    });
+
+    test('the square listed pairs shadow both ways', () {
+      // Contra's allemande and square's hand turn.
+      expect(
+        counterparts.counterpartsOf('sq_hand_turn', DanceForm.contra),
+        contains('allemande'),
+      );
+      expect(
+        counterparts.counterpartsOf('allemande', DanceForm.square),
+        contains('sq_hand_turn'),
+      );
+      // Contra's balance the ring (an alias of its balance) and square's
+      // balance.
+      expect(
+        counterparts.counterpartsOf('sq_balance', DanceForm.contra),
+        contains('balance_the_ring'),
+      );
+      expect(
+        counterparts.counterpartsOf('balance_the_ring', DanceForm.square),
+        contains('sq_balance'),
+      );
+      // Square's dosido and hey, and ECD's back to back and hey for four.
+      expect(
+        counterparts.counterpartsOf('sq_do_si_do', DanceForm.ecd),
+        contains('ecd_back_to_back'),
+      );
+      expect(
+        counterparts.counterpartsOf('ecd_back_to_back', DanceForm.square),
+        contains('sq_do_si_do'),
+      );
+      expect(
+        counterparts.counterpartsOf('sq_hey', DanceForm.ecd),
+        contains('ecd_hey_for_four'),
+      );
+      expect(
+        counterparts.counterpartsOf('ecd_hey_for_four', DanceForm.square),
+        contains('sq_hey'),
+      );
+    });
+
+    test('an alias follows its target (#2903, decision 3)', () {
+      // Contra's pass by is an alias of its pass through, which ECD's pass
+      // through stands for in English dances: so it stands for the pass by.
+      expect(
+        shippedTaxonomies
+            .ownTaxonomy(DanceForm.contra)!
+            .aliases['pass_by']
+            ?.targetMove,
+        'pass_through',
+      );
+      expect(
+        counterparts.counterpartsOf('pass_by', DanceForm.ecd),
+        contains('ecd_pass_through'),
+      );
+      expect(counterparts.isShadowed('pass_by', DanceForm.ecd), isTrue);
+      // With no tables or pairs, still by its target's namesake.
+      final byName = FigureCounterparts(
+        twinTables: const [],
+        listedPairs: const [],
+      );
+      expect(byName.isShadowed('pass_by', DanceForm.ecd), isTrue);
+    });
+
+    test('an alias whose target has no counterpart is not shadowed', () {
+      final aliased = FigureCounterparts(
+        registry: TaxonomyRegistry(
+          base: contraTaxonomy,
+          forms: [_ecdWithAliases],
+        ),
+        twinTables: const [],
+        listedPairs: const [],
+      );
+      // Nothing stands for the one alias, nor its target...
+      expect(aliased.isShadowed('ecd_siding', DanceForm.contra), isFalse);
+      expect(aliased.isShadowed('ecd_side_by_side', DanceForm.contra), isFalse);
+      expect(
+        aliased.isLabelledBorrowing('ecd_side_by_side', DanceForm.contra),
+        isTrue,
+      );
+      // ...while (the control) its target's namesake stands for the other.
+      expect(aliased.counterpartsOf('ecd_go_round_hands', DanceForm.contra), {
+        'circle',
+      });
     });
 
     test('a figure with no counterpart is not shadowed', () {

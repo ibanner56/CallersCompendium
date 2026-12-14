@@ -132,24 +132,40 @@ void main() {
 
     test('the first lender that reads the whole line decides: shadowed, it '
         'stays unread, though a later lender would be taken', () {
-      // Control: in a square dance, contra reads `hey for four` first, as
-      // its hey, which the square's own hey shadows; ECD, the next lender,
-      // reads it as its hey for four, which no square call shadows.
-      expect(moves(typed('hey for four', contra)), ['hey']);
-      expect(withSquares.isShadowed('hey', DanceForm.square), isTrue);
-      expect(moves(typed('hey for four', ecd)), ['ecd_hey_for_four']);
+      // Square's hey is listed with ECD's hey for four (ADR-010 §9), so
+      // that pair is left out here: with it, no line that contra and ECD
+      // both read whole has contra's figure shadowed in a square dance and
+      // ECD's not (every contra and ECD figure's name was tried, #2903).
+      final heyUnpaired = FigureCounterparts(
+        borrowingForms: DanceForm.values.toSet(),
+        listedPairs: [
+          for (final pair in listedFigurePairs)
+            if (pair != ('sq_hey', 'ecd_hey_for_four')) pair,
+        ],
+      );
       expect(
         withSquares.isShadowed('ecd_hey_for_four', DanceForm.square),
+        isTrue,
+      );
+      // Control: in a square dance, contra reads `hey for four` first, as
+      // its hey, which the square's own hey shadows; ECD, the next lender,
+      // reads it as its hey for four, which, unpaired, no square call
+      // shadows.
+      expect(moves(typed('hey for four', contra)), ['hey']);
+      expect(heyUnpaired.isShadowed('hey', DanceForm.square), isTrue);
+      expect(moves(typed('hey for four', ecd)), ['ecd_hey_for_four']);
+      expect(
+        heyUnpaired.isShadowed('ecd_hey_for_four', DanceForm.square),
         isFalse,
       );
-      expect(withSquares.lendingFormsOf(DanceForm.square), [
+      expect(heyUnpaired.lendingFormsOf(DanceForm.square), [
         DanceForm.contra,
         DanceForm.ecd,
       ]);
 
       expect(
         borrowedWith(
-          withSquares,
+          heyUnpaired,
           'hey for four',
           DanceForm.square,
           readAsLender,
@@ -355,6 +371,18 @@ void main() {
 
       expect(moves(typed('star through', ecd, danceForm: DanceForm.ecd)), [
         'star_through',
+      ]);
+    });
+
+    test("contra's pass by, an alias, stays custom in an English dance: "
+        'ECD\'s pass through stands for the figure it names', () {
+      // Control: contra reads the whole line as its alias.
+      expect(moves(typed('pass by', ecd)), ['custom']);
+      expect(moves(typed('pass by', contra)), ['pass_by']);
+      expect(counterparts.isShadowed('pass_by', DanceForm.ecd), isTrue);
+
+      expect(moves(typed('pass by', ecd, danceForm: DanceForm.ecd)), [
+        'custom',
       ]);
     });
 
