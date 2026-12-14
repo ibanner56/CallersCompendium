@@ -5345,11 +5345,22 @@ reads where it names a dancer set the taxonomy holds. Who decided each:
     (`Ph`), a mixer `P4`+, `P9`, `P0` and `P-1`, `N` and `ON2` stay custom, as
     do a `?` code and a second parenthetical (`(L;R)`) beside a code. The
     reading runs after the folds, so a wave of two before a swing stays
-    its own `balance`; before a Rory O'More the fold takes it as it takes
+    its own `balance`; before a Rory O'More in the same phrase the fold takes it as it takes
     every balance wave, keeping the Rory's own `who` and slide and none of
-    the wave's centre or sides *(the maintainer's choice, 2026-12-14, to
-    inherit that fold, over teaching the fold the new codes)*.
+    the wave's centre or sides (across a phrase boundary it stays its own
+    balance) *(proposed by the agent and approved by the maintainer in the
+    plan review of this change, chat, 2026-12-14, over teaching the fold the
+    new codes; the issue does not record it)*.
   - A wave of two is not read on the sides of a `||` meanwhile.
+  - A balance that reads a code first read here (a facing alone, a couple's
+    hold, `SRN` sides, a corner centre) is not folded into a wave that cannot
+    take every param it decodes to (`Form long wave in center` then `Balance
+    long wave (twos face in)`, `Pass the ocean` then `Balance long wave
+    (1R)`), nor into a wave whose stated sides or facing it contradicts: it
+    stays text, as before. A balance that read before #3023 keeps folding as
+    it did, dropping what the wave cannot take (`Form long wave in center`
+    then `Balance long wave (P2R, twos face in)`); that older loss is not
+    changed here *(agent's call; rejected: refusing every lossy fold)*.
 
 The decode is a post-parse adapter step. Re-check and typed entry never reach
 it: `Balance wave of four (NR,WL)` already reads there as a balance of

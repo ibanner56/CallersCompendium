@@ -1,8 +1,6 @@
 import 'dart:convert';
 
 import 'package:compendium_core/compendium_core.dart';
-import 'package:compendium_core/src/imports/callersbox_figure_dialect.dart'
-    show tcbLongWaveHolds;
 import 'package:test/test.dart';
 import '../figures_support.dart';
 
@@ -104,6 +102,24 @@ const _wavesOfTwo = <(String, String, String, String)>[
     'wave of two; role2s face cw',
   ),
   ('Balance wave of two (OL)', 'oppositeNeighbors', 'left', 'wave of two'),
+  (
+    'Balance wave of two (PR, role1s face in)',
+    'partners',
+    'right',
+    'wave of two; role1s face in',
+  ),
+  (
+    'Balance wave of two (PR, ones face out)',
+    'partners',
+    'right',
+    'wave of two; ones face out',
+  ),
+  (
+    'Balance wave of two (PL, twos face ccw)',
+    'partners',
+    'left',
+    'wave of two; twos face ccw',
+  ),
 ];
 
 /// What no reading holds yet: each stays custom text, whole.
@@ -116,6 +132,16 @@ const _stayCustom = <String>[
   'Balance long wave (P9R,P10L, role2s face in)',
   'Balance long wave (P0L,P-1R, role2s face in)',
   'Balance wave of two (PhR)',
+  'Balance wave of two (P0R)',
+  'Balance wave of two (P4L)',
+  'Balance wave of two (P9R)',
+  'Balance wave of two (P-1R)',
+  'Balance wave of two (NR)',
+  'Balance wave of two (SR)',
+  'Balance wave of two (?R)',
+  'Balance wave of two (ON2R)',
+  'Balance wave of two (PR) (L;R)',
+  'Balance wave of two (PR, role2s face sideways)',
   // A shape the move lacks an axis or a name for.
   'Balance circular wave of four (PR,NL, role1s face in)',
   'Balance circular wave of four (PR,NL, role2s face in)',
@@ -236,6 +262,49 @@ void main() {
       expect(figures.last.params['text'], 'Balance long wave (1R)');
     });
 
+    // A fold that would drop what the balance states does not happen: the
+    // wave keeps its own params and the balance keeps its own line (read as
+    // its own figure, or text), so no word is lost. These were text before
+    // #3023.
+    for (final pair in const [
+      ['(4) Form long wave in center', '(4) Balance long wave (twos face in)'],
+      ['(4) Form long wave in center', '(4) Balance long wave (1R)'],
+      ['(4) Form long wave in center', '(4) Balance wave of four (SRNL,1R)'],
+      ['(4) Form a wave', '(4) Balance long wave (twos face in)'],
+      ['(4) Form a wave', '(4) Balance long wave (1R)'],
+      ['(8) Pass the ocean', '(4) Balance long wave (twos face in)'],
+      ['(8) Pass the ocean', '(4) Balance long wave (1R)'],
+      [
+        '(8) Pass the ocean (to wave of four (NR,WL))',
+        '(4) Balance wave of four (SRNR,WL)',
+      ],
+      [
+        '(4) Form long wave (twos face in)',
+        '(4) Balance long wave (women face in)',
+      ],
+      [
+        '(4) Form long wave (twos face in)',
+        '(4) Balance long wave (twos face in)',
+      ],
+    ]) {
+      test('"${pair[1]}" after "${pair[0]}" is not folded and lost', () async {
+        final figures = await _figuresFor(pair);
+        expect(figures, hasLength(2));
+        expect(figures.first.params.containsKey('balance'), isFalse);
+        expect(figures.first.beats, 4 * (pair[0].startsWith('(8)') ? 2 : 1));
+        final balance = figures.last;
+        expect(balance.beats, 4);
+        if (balance.isCustom) {
+          expect(
+            balance.params['text'],
+            pair[1].substring(4).replaceAll('women', 'role2s'),
+          );
+        } else {
+          expect(balance.params['balance'], isTrue);
+        }
+      });
+    }
+
     test(
       'a facing that disagrees with the wave\'s keeps the balance as text',
       () async {
@@ -326,8 +395,10 @@ void main() {
     test('before a Rory O\'More it folds in as it did before #3023', () async {
       // The fold (not this reading) claims the line first and keeps only the
       // Rory's own who / slide, as it does for every balance wave; the pair
-      // the code names is not kept there (agent's call, the maintainer's
-      // 2026-12-14 answer to Q1(a): inherit the fold).
+      // the code names is not kept there. Proposed by the agent and approved
+      // by the maintainer in the plan review of this change (chat,
+      // 2026-12-14; the issue does not record it). Within a phrase only: a
+      // wave of two across a phrase boundary stays its own balance.
       final figures = await _figuresFor([
         '(4) Balance wave of two (PR)',
         '(8) Rory O\'More right',

@@ -2655,7 +2655,8 @@ class CallersBoxAdapter implements SourceAdapter {
   /// that already states its `center` or `centerHand` refuses a balance that
   /// decodes to a different one (`null`): they describe different waves.
   /// `sides` is not compared, because a balance writes the forming line's
-  /// `with N2` dancers as `N`. What an undecoded line says after the balance
+  /// `with N2` dancers as `N`; only an `SRN` balance, whose sides no `N`
+  /// explains, must agree. What an undecoded line says after the balance
   /// itself becomes the figure's note ([_balanceWaveLeftover]), or refuses
   /// the fold when the wave cannot hold it.
   static Figure? _foldTrailingBalanceIntoWave(Figure wave, Figure balance) {
@@ -2730,6 +2731,41 @@ class CallersBoxAdapter implements SourceAdapter {
         return null;
       }
     }
+    // A decoded param the wave cannot take would be dropped by the fold
+    // (`Form long wave in center` then `Balance long wave (twos face in)`, or
+    // `Pass the ocean` then `Balance long wave (1R)`): the balance stays text
+    // instead, so no word of the source is lost. Only for the readings of
+    // #3023, which were text before; a balance that already read before it
+    // keeps folding as it did, dropping what the wave cannot take
+    // *(agent's call: the pinned behaviour of those folds is not this change's
+    // to alter; rejected: refusing every lossy fold)*.
+    if (decoded != null &&
+        _isCodeReadingOf3023(decoded) &&
+        decoded.params.keys.any(
+          (k) => k != 'balance' && k != 'beats' && !extra.containsKey(k),
+        )) {
+      return null;
+    }
+    // A forming line that kept its facing as a note (`Form long wave (twos
+    // face in)`, whose `who` stays unspecified) and a balance that states one
+    // too are two statements of one fact: the balance stays text.
+    if (decoded != null &&
+        _isCodeReadingOf3023(decoded) &&
+        wave.move == 'form_long_waves' &&
+        (wave.note ?? '').contains(' face ') &&
+        decoded.params['who'] != null &&
+        decoded.params['who'] != ParamVocab.unspecified) {
+      return null;
+    }
+    // `SRN` names the sides as the same-role dancers, which no `N` rewrite
+    // explains away (the wave's sides are the neighbours `N` stands for): a
+    // wave that states other sides than the balance's `SRN` is another wave.
+    final waveSides = wave.params['sides'];
+    if (extra['sides'] == 'sameRoles' &&
+        waveSides != null &&
+        waveSides != 'sameRoles') {
+      return null;
+    }
     // A diagonal balance (`Balance right diagonal wave of four`) folds only
     // into a figure that can hold its `axis`: `pass_the_ocean` has none, so
     // folding there would drop the diagonal.
@@ -2764,6 +2800,22 @@ class CallersBoxAdapter implements SourceAdapter {
       },
       note: combineFigureNotes(wave.note, balanceNote),
     );
+  }
+
+  /// Whether the decoded balance [f] reads a code that was text before #3023:
+  /// a facing alone or a couple's hold on a long wave, or `SRN` sides or a
+  /// corner centre on a wave of four.
+  static bool _isCodeReadingOf3023(Figure f) {
+    if (f.move == 'form_long_waves') {
+      const couples = {'ones', 'twos'};
+      return f.params['whom'] == null ||
+          couples.contains(f.params['whom']) ||
+          couples.contains(f.params['whom2']);
+    }
+    return f.move == 'form_short_waves' &&
+        (f.params['sides'] == 'sameRoles' ||
+            f.params['center'] == 'firstCorners' ||
+            f.params['center'] == 'secondCorners');
   }
 
   /// Whether [balance] is the centre wave's own role balancing it with a
@@ -3575,7 +3627,7 @@ class CallersBoxAdapter implements SourceAdapter {
   /// and then the facing words, the wave's shape no param holds. A code is
   /// `P`/`P1` (partners), `P2` (next partners), `P3` (third partners), `O`
   /// (opposite neighbors) or `TB` (by the dance's formation, text when it
-  /// states none); every other (`PhR` a phantom, `N`, a mixer `P4`+) stays
+  /// states none); every other (a phantom, `N`, a mixer `P4`+) stays
   /// custom *(agent's call: only the pairs the survey quotes)*.
   /// Over the whole dance and after the folds, like the subject's, so a wave
   /// of two before a swing is not folded into it.
