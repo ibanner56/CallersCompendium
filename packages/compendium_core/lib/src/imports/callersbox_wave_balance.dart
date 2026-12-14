@@ -1,0 +1,369 @@
+import '../model/figure.dart';
+import 'callersbox_figure_dialect.dart';
+import 'figure_parser.dart';
+
+// The Caller's Box's balance-wave lines read where they stand: the decoder of
+// a custom `Balance wave of four (…)`, `Balance long wave (…)` or `Balance
+// wave of two (…)` line into the figure the taxonomy holds (#295, #2331,
+// #3023). It reads one line and knows no neighbour, so the import adapter
+// (`CallersBoxAdapter`, which also folds a balance into the wave beside it)
+// and the typed-entry and Re-check readers ([tcbWaveBalanceFrontEnd]) share
+// it, and the three cannot disagree about a line read alone.
+
+/// The text of a custom figure, trimmed, or `''`.
+String _customText(Figure f) {
+  final text = f.params['text'];
+  return text is String ? text.trim() : '';
+}
+
+/// TCB people codes that name a ROLE/COUPLE pair — the dancers in the CENTRE
+/// of a short wave (`M`/`W` roles, `1`/`2` the ones/twos). Everything ELSE in
+/// [tcbPassPeople] names a pair RELATIONSHIP (the wave's sides): `N`,
+/// `N0`–`N5`, `P`/`P1`, `P0`/`P2`–`P5`, `S`/`S1`/`S2`, since taxonomy v38
+/// the square corners `C1`–`C3` (#1975), and since v41 `O`/`ON` and `TB`
+/// (#2907), the last by the dance's formation. TCB uses one people-code
+/// notation across heys, grand-right-and-lefts and wave annotations, so this
+/// reuses that single lookup ([tcbPassPerson]) rather than duplicating it —
+/// and a code it names no set for (`C4`+, out-of-range partner/neighbor/
+/// shadow codes, phantoms, `TB` with no formation stated, …) keeps the line
+/// custom, exactly as it does everywhere else.
+const Map<String, String> tcbWaveRoleCodes = {
+  'm': 'role1s',
+  'w': 'role2s',
+  '1': 'ones',
+  '2': 'twos',
+};
+
+/// The corner pairs a wave's CENTRE can be (`1C`, `2C`): the first and the
+/// second corners (maintainer, 2026-12-14, #3023). The contra corners `1CC`
+/// and `2CC` are not defined and stay custom. A centre only: on the sides
+/// `C1`–`C3` are the square corners ([tcbPassPeople]).
+const Map<String, String> _waveCornerCodes = {
+  '1c': 'firstCorners',
+  '2c': 'secondCorners',
+};
+
+/// The pair RELATIONSHIP a TCB people code names, or `null` when the code is
+/// a role/couple pair ([tcbWaveRoleCodes]) or is not modeled at all. `SRN`
+/// (the dancer of the same role as you, across the set) is read here, on a
+/// wave's sides, as `sameRoles` (#3023) *(agent's call: not in
+/// [tcbPassPeople], where a figure with no wave to anchor it stays custom,
+/// see `_heyOnlyPassPeople`)*.
+String? _wavePairFor(String code) {
+  if (tcbWaveRoleCodes.containsKey(code)) return null;
+  return code == 'srn' ? 'sameRoles' : tcbPassPerson(code);
+}
+
+/// The ROLE/COUPLE or CORNER pair a TCB people code names as a wave's centre,
+/// or `null`.
+String? _waveRoleFor(String code) =>
+    tcbWaveRoleCodes[code] ?? _waveCornerCodes[code];
+
+/// A TCB people code plus a trailing `R`/`L` hand, e.g. `NR`, `N2L`, `WL`.
+/// Anchored and bounded (no unbounded repetition), per OWASP — imported text
+/// is untrusted.
+final RegExp _waveCode = RegExp(r'^([a-z0-9]{1,3})([rl])$');
+
+/// A role's or couple's balance where it stands, from a match of
+/// [_roleBalanceInCentreWaveRe] or [_roleBalanceInWaveOfTwoRe]: group 1 the
+/// subject, group 2 the dancer of a one-hand code, group 3 its hand, group
+/// 4 a two-hand code (`L;R`), which no `hand` holds and is kept, in its
+/// brackets, as the note after [waveNote] (`wave of two; (L;R)`: bare, its
+/// `;` would read as a note separator). The line's other fields
+/// (progression, overrides) carry over. A code's dancer must be the subject's own (`1` the
+/// ones, `2` the twos, `M` the role1s, `W` the role2s) or absent, or the
+/// line stays custom (`null`): a hand held by other dancers is not the
+/// subject's.
+Figure? tcbRoleWaveBalance(Figure f, RegExpMatch m, String waveNote) {
+  final who = m[1]!.toLowerCase();
+  final codeDancer = m[2]?.toLowerCase();
+  if (codeDancer != null &&
+      codeDancer.isNotEmpty &&
+      tcbWaveRoleCodes[codeDancer] != who) {
+    return null;
+  }
+  final hand = switch (m[3]?.toLowerCase()) {
+    'r' => 'right',
+    'l' => 'left',
+    _ => null,
+  };
+  final twoHands = m[4]?.replaceAll(RegExp(r'\s+'), '');
+  return f.copyWith(
+    move: 'balance',
+    params: {
+      'who': who,
+      'hand': ?hand,
+      'beats': ?(f.beats > 0 ? f.beats : null),
+    },
+    note: combineFigureNotes(
+      combineFigureNotes(
+        waveNote,
+        twoHands == null || twoHands.isEmpty ? null : '($twoHands)',
+      ),
+      f.note,
+    ),
+  );
+}
+
+/// `Women balance wave of two`, `Ones balance wave of two (1R)`, `Men
+/// balance wave of two (L;R)` on its own line: the maintainer's reading
+/// (2026-12-10), "the specified dancers balance, with hand set if
+/// specified". It is `balance` with the subject as `who` and the note
+/// `wave of two`; a one-hand code sets `hand` ([tcbRoleWaveBalance]), and a
+/// two-hand one is kept after the note. No param holds a wave of two, so
+/// no fold or wave-formation promotion claims this line before here.
+Figure? tcbRoleBalanceInWaveOfTwo(Figure f) {
+  if (!f.isCustom) return null;
+  final m = _roleBalanceInWaveOfTwoRe.firstMatch(_customText(f));
+  if (m == null) return null;
+  return tcbRoleWaveBalance(f, m, 'wave of two');
+}
+
+final RegExp _roleBalanceInWaveOfTwoRe = RegExp(
+  r'^(role1s|role2s|ones|twos)\s+balance\s+wave\s+of\s+two'
+  r'(?:\s*\(\s*(?:([12mw]?)([rl])|([rl]\s*;\s*[rl]))\s*\))?$',
+  caseSensitive: false,
+);
+
+/// `Balance wave of two (PR)`, `(P2L, women face cw)`, `(OL)` with no
+/// subject: the pair the code names balances, by the code's hand
+/// (maintainer, 2026-12-13, #3023), as [tcbRoleBalanceInWaveOfTwo] reads a
+/// subject's. It is `balance` with that pair as `who`, the note `wave of two`
+/// and then the facing words, the wave's shape no param holds. A code is
+/// `P`/`P1` (partners), `P2` (next partners), `P3` (third partners), `O`
+/// (opposite neighbors) or `TB` (by the dance's formation, text when it
+/// states none); every other (a phantom, `N`, a mixer `P4`+) stays
+/// custom *(agent's call: only the pairs the survey quotes)*.
+/// Over the whole dance and after the folds, like the subject's, so a wave
+/// of two before a swing is not folded into it.
+Figure? tcbPairBalanceInWaveOfTwo(Figure f) {
+  if (!f.isCustom) return null;
+  final m = _pairBalanceInWaveOfTwoRe.firstMatch(_customText(f));
+  if (m == null) return null;
+  final code = m[1]!.toLowerCase();
+  // `TB` names a different dancer set by the dance's formation, read through
+  // the one lookup every decoder shares ([tcbPassPerson]); with no
+  // formation stated it declines, and the line stays text.
+  final who =
+      _waveOfTwoPairs[code] ?? (code == 'tb' ? tcbPassPerson(code) : null);
+  if (who == null) return null;
+  final facing = m[3];
+  return f.copyWith(
+    move: 'balance',
+    params: {
+      'who': who,
+      'hand': m[2]!.toLowerCase() == 'r' ? 'right' : 'left',
+      'beats': ?(f.beats > 0 ? f.beats : null),
+    },
+    note: combineFigureNotes(
+      combineFigureNotes('wave of two', facing?.toLowerCase()),
+      f.note,
+    ),
+  );
+}
+
+const Map<String, String> _waveOfTwoPairs = {
+  'p': 'partners',
+  'p1': 'partners',
+  'p2': 'nextPartners',
+  'p3': 'thirdPartners',
+  'o': 'oppositeNeighbors',
+};
+
+final RegExp _pairBalanceInWaveOfTwoRe = RegExp(
+  r'^balance\s+wave\s+of\s+two\s*\(\s*([a-z][0-9]?|tb)([rl])'
+  r'(?:\s*,\s*((?:role1s|role2s|ones|twos) face (?:in|out|cw|ccw)))?\s*\)$',
+  caseSensitive: false,
+);
+
+/// The structured wave-formation figure for a balance-a-wave line, or `null`
+/// when the line cannot be mapped with full confidence (then it stays custom).
+///
+/// Recognised shapes, all carrying the line's OWN beats unchanged:
+///  * `Balance wave of four[ (<pair><H>, <role><H'>)]` →
+///    `form_short_waves{balance, sides, center, centerHand}`. The role pair is
+///    the wave's centre and the relationship pair its sides (verified on the
+///    corpus: 2,560 / 2,764 lines match `(<pair><H>, <role><H'>)` with the two
+///    hands OPPOSITE, mirroring ContraDB's own centre/sides model).
+///  * `Balance right|left diagonal wave of four[ (…)]` → the same, plus
+///    `axis: rightDiagonal|leftDiagonal`. A diagonal with no side stays
+///    custom: `axis` has no value for an unstated diagonal.
+///  * `Balance long wave (<pair><H>, <role> face in)` →
+///    `form_long_waves{balance, whom, hand, who}`. `who` is the facing-IN
+///    role, matching ContraDB's `form_long_waves` subject exactly.
+///  * `Balance long wave (<pair><H>, <pair'><H'>, <role> face in)` (#2331) →
+///    the same plus `whom2`, the pair held by the other hand: the two hands
+///    must be opposite and the two pairs different.
+///
+/// NOT mapped here: `form_a_long_wave`'s single-wave-in-the-centre
+/// sense — a line meaning that reaches it through Fold 4 from the preceding
+/// `form long wave in center` line, or from a bare `form long wave` whose
+/// balance says `in center` ([_inCenterFollower]), so it never needs
+/// guessing here. A role's `balance long wave in center` that nothing
+/// claimed becomes a plain `balance` later ([_promoteRoleCentreWaveBalances]).
+Figure? tcbBalanceWaveAsFormMove(Figure f) {
+  if (!f.isCustom &&
+      f.move == 'form_short_waves' &&
+      f.params['balance'] == true) {
+    return f;
+  }
+  final text = f.params['text'];
+  if (text is! String) return null;
+  final lower = text.toLowerCase();
+  final hasSquareBrackets = text.contains('[') || text.contains(']');
+  final squareNote = tcbBalanceWaveBracketNote(text);
+  if (hasSquareBrackets && squareNote == null) {
+    return null;
+  }
+
+  final annotations = RegExp(
+    r'\(([^)]*)\)',
+  ).allMatches(lower).map((m) => m.group(1)!.trim()).toList();
+  if (annotations.length > 1) return null;
+  final head = lower
+      .replaceAll(RegExp(r'\([^)]*\)|\[[^\[\]]{0,120}\]'), ' ')
+      .split(RegExp(r'[^a-z0-9]+'))
+      .where((w) => w.isNotEmpty)
+      .toList();
+  final annotation = annotations.isEmpty ? null : annotations.first;
+
+  // `Balance right diagonal wave of four (…)` is the same wave on a
+  // diagonal (maintainer ruling, 2026-12-09): `axis` holds the side. A
+  // diagonal that does not say which (`Balance diagonal wave of four`)
+  // has no value `axis` can hold, so it stays custom.
+  final diagonal =
+      head.length == 6 &&
+          (head[1] == 'right' || head[1] == 'left') &&
+          _sameWords(
+            [head[0], ...head.sublist(2)],
+            const ['balance', 'diagonal', 'wave', 'of', 'four'],
+          )
+      ? '${head[1]}Diagonal'
+      : null;
+  if (diagonal != null ||
+      _sameWords(head, const ['balance', 'wave', 'of', 'four'])) {
+    final axis = {'axis': ?diagonal};
+    if (annotation == null || annotation.isEmpty) {
+      // No stated hands: the MoveDef defaults describe the wave, exactly as a
+      // bare "Form a wave" line already does.
+      return _asFormFigure(f, 'form_short_waves', axis, note: squareNote);
+    }
+    final parts = _splitAnnotation(annotation);
+    if (parts.length != 2) return null;
+    final sides = _decodeCode(parts[0], _wavePairFor);
+    final center = _decodeCode(parts[1], _waveRoleFor);
+    // Both codes must decode AND state opposite hands (the physical shape of
+    // a wave of four); anything else is not confidently mappable.
+    if (sides == null || center == null || sides.hand == center.hand) {
+      return null;
+    }
+
+    return _asFormFigure(f, 'form_short_waves', {
+      ...axis,
+      'sides': sides.who,
+      'center': center.who,
+      'centerHand': center.hand,
+    }, note: squareNote);
+  }
+
+  if (_sameWords(head, const ['balance', 'long', 'wave'])) {
+    if (annotation == null) return null;
+    // #2331: `(N2R,N1L, women face in)` states both hands — next neighbors
+    // by the right, neighbors by the left; the second pair is `whom2`. The
+    // dialect reads the same holds on a `form long wave` line, so both use
+    // the one decoder. A balance line must state who faces in.
+    final holds = tcbLongWaveHolds(annotation, balanceReading: true);
+    if (holds == null) return null;
+    return _asFormFigure(f, 'form_long_waves', holds, note: squareNote);
+  }
+  return null;
+}
+
+/// Returns the note, in the source's words (`with N2`), for exactly one
+/// supported, clause-final square annotation, or `null` for no annotation
+/// and every unsupported shape.
+String? tcbBalanceWaveBracketNote(String text) {
+  // Stop after the second match: one is supported, while more than one
+  // remains custom without allocating for every untrusted annotation.
+  final squareAnnotations = _balanceWaveSquareAnnotation
+      .allMatches(text)
+      .take(2)
+      .toList();
+  if (squareAnnotations.length != 1) return null;
+  final annotation = squareAnnotations.single;
+  final prefix = text.substring(0, annotation.start);
+  final suffix = text.substring(annotation.end);
+  if (prefix.contains('[') ||
+      prefix.contains(']') ||
+      suffix.contains('[') ||
+      suffix.contains(']') ||
+      suffix.trim().isNotEmpty) {
+    return null;
+  }
+  final body = annotation.group(1)!.trim();
+  final relation = _balanceWaveBracketRelation.firstMatch(body);
+  if (relation == null) return null;
+  final who = resolveDancerSetPhrase(relation.group(2)!);
+  if (who == null) return null;
+  // The source's words, not the dancer-set token (`nextNeighbors`), which
+  // the note would show raw; written as the dialect's bracket notes are.
+  final words = relation.group(2)!.trim().split(_bracketPhraseSpace).join(' ');
+  return '${relation.group(1)!.toLowerCase()} '
+      '${_bracketDancerCode.hasMatch(words) ? words.toUpperCase() : words}';
+}
+
+final RegExp _bracketPhraseSpace = RegExp(r'\s+');
+
+/// A dancer code alone: a letter and a digit (`N2`, `m1`).
+final RegExp _bracketDancerCode = RegExp(r'^[a-z][0-9]$', caseSensitive: false);
+
+/// The comma-separated fields of a TCB annotation, lowercased and trimmed.
+List<String> _splitAnnotation(String annotation) => annotation
+    .split(',')
+    .map((p) => p.trim())
+    .where((p) => p.isNotEmpty)
+    .toList();
+
+/// Decodes a `<people code><hand>` token (`NR`, `N2L`, `WL`) through
+/// [lookUp], or `null` when either half is unknown.
+({String who, String hand})? _decodeCode(
+  String token,
+  String? Function(String) lookUp,
+) {
+  final match = _waveCode.firstMatch(token);
+  if (match == null) return null;
+  final who = lookUp(match.group(1)!);
+  if (who == null) return null;
+  return (who: who, hand: match.group(2) == 'r' ? 'right' : 'left');
+}
+
+/// Replaces the custom balance line [f] with the structured formation figure,
+/// keeping the line's OWN beats (no drift — `deriveSections` sums them) and
+/// its `progression` / `note`, and always setting `balance: true`.
+Figure _asFormFigure(
+  Figure f,
+  String move,
+  Map<String, Object?> params, {
+  String? note,
+}) => Figure(
+  move: move,
+  params: {...params, 'balance': true, 'beats': f.beats},
+  note: combineFigureNotes(f.note, note),
+  progression: f.progression,
+  walkthroughOverride: f.walkthroughOverride,
+  wordingOverride: f.wordingOverride,
+);
+
+final RegExp _balanceWaveSquareAnnotation = RegExp(r'\[([^\[\]]{0,120})\]');
+final RegExp _balanceWaveBracketRelation = RegExp(
+  r'^(with|around)\s+(.+)$',
+  caseSensitive: false,
+);
+
+bool _sameWords(List<String> a, List<String> b) {
+  if (a.length != b.length) return false;
+  for (var i = 0; i < a.length; i++) {
+    if (a[i] != b[i]) return false;
+  }
+  return true;
+}
