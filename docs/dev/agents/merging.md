@@ -149,6 +149,30 @@ still shows up next to your edit of its old path.
   generated file that describes what you changed. A shared file is easy to see
   in the two lists. A dependency has to be judged by reading `main`'s side.
 
+A shared Markdown file does not on its own mean a sync. The maintainer
+approved on 2026-12-14, in an agent session, that when the only files both
+sides change are Markdown docs, a PR merges without syncing if git merges the
+two sides cleanly and none of `main`'s changed sections overlap the PR's, with
+that check recorded on the PR. The exact conditions are the authoring session's
+wording; the generated-file exclusion and the doc gates on a trial merge are its
+additions, not part of the approval:
+
+- Every file that appears in both lists is Markdown (`.md`), and none is
+  generated (no `<!-- generated-by: ... -->` first line). The in-app copy of a
+  `docs/user` guide (under `app/assets/docs/user`) counts with its source.
+- In each shared file, `main`'s hunks and yours fall under different headings,
+  and nothing `main` added there describes what you changed (that is the
+  second kind of touch, above).
+- A trial merge is clean, and the doc gates pass on it. In a scratch worktree
+  of your head, run `git merge --no-commit origin/main`, then
+  `python3 tools/preflight.py --only doc-line-citations branch-citations
+  doc-gate-references user-docs`: two sides that each stay under a count
+  ceiling can exceed it together. Remove the worktree afterwards.
+
+Any other shared file (code, test, generated, config) still means a sync.
+Record the headings on each side and the trial merge's gate result with the two
+lists, as below.
+
 If anything touches: disable auto-merge if it is on, sync with `main`, and
 clear the merge gates again on the new head (`check_pr_review_gates.py all`),
 including a Claude review of that head
