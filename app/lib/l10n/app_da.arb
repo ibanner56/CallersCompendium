@@ -742,7 +742,7 @@
   },
   "syncRestoredCopyNotice": "Enhedssynkronisering er slået fra, fordi dette bibliotek er gendannet fra en sikkerhedskopi af enheden. Slå det til igen under Indstillinger ▸ Enhedssynkronisering, så synkroniserer denne enhed som en ny enhed og ikke som den enhed, sikkerhedskopien kom fra.",
   "@syncRestoredCopyNotice": {
-    "x-sourceSha256": "68688d2f85a4cbb6308d0663cefe4c30f1b62a53f59d3488138e9cc6aba02df6"
+    "x-sourceSha256": "e7e48810a504ef54221d36a54faf6977211857c464f3c309219f47d85da3e42a"
   },
   "settingsSyncFailureUnreachable": "Synkroniseringsserveren kunne ikke nås.",
   "@settingsSyncFailureUnreachable": {

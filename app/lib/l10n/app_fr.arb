@@ -742,7 +742,7 @@
   },
   "syncRestoredCopyNotice": "La synchronisation des appareils est désactivée, car cette bibliothèque a été restaurée à partir d’une sauvegarde de l’appareil. Réactivez-la dans Paramètres ▸ Synchronisation des appareils : cet appareil se synchronisera alors comme un nouvel appareil, et non comme celui dont provient la sauvegarde.",
   "@syncRestoredCopyNotice": {
-    "x-sourceSha256": "68688d2f85a4cbb6308d0663cefe4c30f1b62a53f59d3488138e9cc6aba02df6"
+    "x-sourceSha256": "e7e48810a504ef54221d36a54faf6977211857c464f3c309219f47d85da3e42a"
   },
   "settingsSyncFailureUnreachable": "Impossible de joindre le serveur de synchronisation.",
   "@settingsSyncFailureUnreachable": {

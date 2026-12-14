@@ -742,7 +742,7 @@
   },
   "syncRestoredCopyNotice": "Die Gerätesynchronisierung ist ausgeschaltet, weil diese Bibliothek aus einer Gerätesicherung wiederhergestellt wurde. Schalte sie unter Einstellungen ▸ Gerätesynchronisierung wieder ein, dann synchronisiert dieses Gerät als neues Gerät und nicht als das Gerät, von dem die Sicherung stammt.",
   "@syncRestoredCopyNotice": {
-    "x-sourceSha256": "68688d2f85a4cbb6308d0663cefe4c30f1b62a53f59d3488138e9cc6aba02df6"
+    "x-sourceSha256": "e7e48810a504ef54221d36a54faf6977211857c464f3c309219f47d85da3e42a"
   },
   "settingsSyncFailureUnreachable": "Der Synchronisierungsserver war nicht erreichbar.",
   "@settingsSyncFailureUnreachable": {

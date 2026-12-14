@@ -43,6 +43,7 @@ import 'package:compendium_app/src/data/walkthrough_snippet_library_scope.dart';
 import 'package:compendium_app/src/diagnostics/crash_reporter.dart';
 import 'package:compendium_app/src/diagnostics/error_log.dart';
 import 'package:compendium_app/src/screens/glossary/custom_figures_screen.dart';
+import 'package:compendium_app/src/screens/settings/device_sync_section.dart';
 import 'package:compendium_app/src/screens/settings/settings_search.dart';
 import 'package:compendium_app/src/screens/settings/settings_section.dart';
 import 'package:compendium_app/src/screens/settings_screen.dart';
@@ -3079,6 +3080,46 @@ void main() {
             find.textContaining('Sync only on Wi-Fi is on'),
             findsOneWidget,
           );
+        },
+      );
+
+      testWidgets(
+        'a request to show the WiFi setting scrolls it back into view from '
+        'the bottom of a short page',
+        (tester) async {
+          // A short page scrolled to its foot puts the switch well past any
+          // lazy list's cache extent: routing must not depend on the switch
+          // having been built.
+          final harness = await _pumpSettings(tester);
+          await harness.repos.settings.set('sync_id', 'correct horse battery');
+          final controller = SyncScope.of(
+            tester.element(find.byType(SettingsScreen)),
+          );
+          await controller.setEnabled(true);
+          await controller.load();
+          await openDeviceSync(tester);
+          await tester.binding.setSurfaceSize(const Size(1000, 420));
+          await tester.pumpAndSettle();
+
+          final wifi = find.text('Sync only on Wi-Fi');
+          final page = find.descendant(
+            of: find.byType(DeviceSyncSection),
+            matching: find.byType(Scrollable),
+          );
+          await tester.scrollUntilVisible(
+            find.byKey(const ValueKey('sync-wipe')),
+            100,
+            scrollable: page.first,
+          );
+          await tester.pumpAndSettle();
+          expect(wifi.hitTestable(), findsNothing, reason: 'scrolled away');
+
+          // What a manual attempt on a metered connection does (the test
+          // above taps Sync now for it): ask the page to show the switch.
+          controller.wifiSettingRequests.value++;
+          await tester.pumpAndSettle();
+
+          expect(wifi.hitTestable(), findsOneWidget);
         },
       );
 
