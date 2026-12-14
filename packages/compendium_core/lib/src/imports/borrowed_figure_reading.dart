@@ -56,7 +56,10 @@ bool takesBorrowedReading(
 /// The line is tried with each of the dance's lending forms in turn
 /// ([FigureCounterparts.lendingFormsOf]), and **the first that reads it
 /// decides** (the maintainer's decision, 14 December 2026, #2903 comment
-/// 7691973473): its reading is taken when [takesBorrowedReading] does, and
+/// 7691973473): its reading is taken when [takesBorrowedReading] does and
+/// no figure of it is one an earlier lender has one of its own like (the
+/// maintainer, 14 December 2026: `ecd_mad_robin` in a square dance is
+/// contra's to read), and
 /// otherwise (a figure of it shadowed in the dance, say) the line gives
 /// none, whatever a later lender would make of it. A lender *reads* the line
 /// when [read] gives it a non-empty reading that leaves nothing unread
@@ -88,19 +91,44 @@ List<Figure>? readBorrowedFigures(
   if (danceForm == null) return null;
   final c = counterparts ?? shippedCounterparts;
   final saysLoop = _loopWord.hasMatch(line.replaceAll(_aside, ' '));
+  final earlier = <DanceForm>[];
   for (final lender in c.lendingFormsOf(danceForm)) {
     if (lender == DanceForm.ecd && saysLoop) continue;
     final figures = read(c.registry.forForm(lender));
     if (figures == null || figures.isEmpty || leavesLineUnread(figures)) {
+      earlier.add(lender);
       continue;
     }
     // First reader decides: a reading this lender makes of the whole line is
-    // its answer, taken or not.
-    return takesBorrowedReading(figures, danceForm, lender, counterparts: c)
+    // its answer, taken or not; and a figure an earlier lender has one of its
+    // own like is that lender's to read, so the line stays text.
+    return takesBorrowedReading(figures, danceForm, lender, counterparts: c) &&
+            !_heldByEarlierLender(figures, earlier, c)
         ? figures
         : null;
   }
   return null;
+}
+
+/// Whether a figure of [figures], at any depth, is one a lender tried
+/// before it ([earlier]) has a figure of its own like
+/// ([FigureCounterparts.isShadowed] in that lender's form): `ecd_mad_robin`
+/// in a square dance whose contra lender left `mad robin` unread. Such a
+/// line stays text (the maintainer, 14 December 2026, #2903: "If a figure
+/// does not parse in its home form, it should not fall through to another
+/// dance form"), as the picker offers only the earlier lender's figure.
+bool _heldByEarlierLender(
+  List<Figure> figures,
+  List<DanceForm> earlier,
+  FigureCounterparts c,
+) {
+  if (earlier.isEmpty) return false;
+  bool held(Figure f) {
+    if (f.isContainer) return f.subFigures.any(held);
+    return !f.isCustom && earlier.any((lender) => c.isShadowed(f.move, lender));
+  }
+
+  return figures.any(held);
 }
 
 /// The figures a square dance's line gives as squares read one, or null

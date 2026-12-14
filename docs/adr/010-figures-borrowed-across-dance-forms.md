@@ -1371,6 +1371,35 @@ What a user sees change:
   from §4.7 and the revision of §4.8. *The maintainer decided* (14
   December 2026, #2903): "Follow §4.7"; the changelog and the user guide
   say so, since a user with a customised square dialect will notice it.
+- **A figure an earlier lender has one of its own like.** The review of
+  this change found that a square dance's lenders could give the same
+  words two forms' figures by path: free-text entry's contra grammar reads
+  a bare `mad robin`, but Re-check's and the Caller's Companion and
+  spreadsheet importers' does not, so the English lender read it there as
+  ECD's mad robin (likewise `orbit`, `gate`, `contra corners`, `circular
+  hey`, `dolphin hey`, `hey for three`, `turn as a couple`). *The
+  maintainer decided* (14 December 2026, #2903): "If a dance form carries
+  a figure, that figure should be used for dances within that form. If a
+  figure does not parse in its home form, it should not fall through to
+  another dance form (nor should the figure be offered from the foreign
+  taxonomy in the editor). It should decline to custom and fixing those
+  lines remains open work for each of those taxonomies and their parsers."
+  So a lender's reading is not taken when any figure in it is one an
+  earlier lender in the dance's order has a figure of its own like
+  (`isShadowed` in that lender's form), and the line stays text: in a
+  square dance, ECD's mad robin is contra's to read. The picker already
+  offered only the earlier lender's figure. Every path now gives the same
+  form for each of the 94 contra and English names alone in a square
+  dance; what contra's import grammar leaves unread of them is that
+  grammar's open work.
+
+*Agent's call:* a square dance's line that stays text because contra
+reads it into figures squares have their own of keeps the counts contra's
+reading stated (`squareDanceOwnFigures`), so a spreadsheet's `(8) Swing
+partner; (8) Promenade` is 16 beats of text, as it was 16 beats of contra
+figures; a figure that states no count adds none. The rejected
+alternative kept only the line's leading count, which the review found
+moved a multi-line cell's phrases and raised a count warning.
 
 *Agent's call:* a square dance's own reading keeps, of contra's grammar,
 only what fits a square dance (`figureFitsForm`: contra's stand still, and

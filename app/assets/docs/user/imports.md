@@ -869,7 +869,10 @@ just a square call's name, such as "(16) Grand square" or "(8) Allemande
 left", comes across as that square call, as a typed line does; the square's
 other lines are tried as contra and then English figures, so "(8) California
 twirl" is the contra figure, and stay as written when what they read is a
-figure squares have one of their own for, such as "(8) Swing partner". Anything
+figure squares have one of their own for, such as "(8) Swing partner". An
+English figure that contra has one of its own for, such as a mad robin, is
+not used in a square dance: a line only English reads that way stays as
+written too. Anything
 the app cannot represent faithfully is kept word for word as text rather than
 guessed at.
 

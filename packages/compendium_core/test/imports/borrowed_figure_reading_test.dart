@@ -113,6 +113,49 @@ void main() {
   });
 
   group('three borrowing forms', () {
+    test("a later lender's figure an earlier lender has one like stays "
+        "text: the earlier lender's to read (the maintainer, 14 December "
+        '2026)', () {
+      // Positive control: contra has a mad robin of its own, ECD's is not
+      // shadowed in a square dance, and ECD's grammar reads the name.
+      expect(
+        counterparts.isShadowed('ecd_mad_robin', DanceForm.contra),
+        isTrue,
+      );
+      expect(
+        counterparts.isShadowed('ecd_mad_robin', DanceForm.square),
+        isFalse,
+      );
+      expect(moves(typed('mad robin', ecd)), ['ecd_mad_robin']);
+      // A contra reader that leaves the line unread, as Re-check's and the
+      // importers' contra grammar does a bare `mad robin`.
+      List<Figure>? contraUnread(String line, Taxonomy lender) =>
+          lender.form == DanceForm.contra ? null : readAsLender(line, lender);
+      expect(
+        borrowedWith(counterparts, 'mad robin', DanceForm.square, contraUnread),
+        isNull,
+      );
+      // ECD's siding, which contra has nothing like, is still taken there.
+      expect(counterparts.isShadowed('ecd_siding', DanceForm.contra), isFalse);
+      expect(
+        moves(
+          borrowedWith(counterparts, 'siding', DanceForm.square, contraUnread)!,
+        ),
+        ['ecd_siding'],
+      );
+      // The same line in every path, for every name the probe found.
+      for (final name in ['mad robin', 'orbit', 'contra corners']) {
+        final recheck = reparseImportGapFigures([
+          customFigure(name, beats: 8, origin: CustomOrigin.importGap),
+        ], taxonomy: square).figures;
+        expect(
+          moves(recheck).where((m) => m.startsWith('ecd_')),
+          isEmpty,
+          reason: name,
+        );
+      }
+    });
+
     test('contra and English text borrowing still works with a third '
         'lending form', () {
       // Control: contra's grammar leaves `siding` unread, ECD's reads it as
