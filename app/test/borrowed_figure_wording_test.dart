@@ -272,64 +272,239 @@ void main() {
     expect(tester.widget<Text>(preview).data, contains('herons set prettily'));
   });
 
-  group('with contra in Canonical and an English dialect that renames '
-      'English figures, the Canonical switch', () {
-    Future<void> pumpDetail(WidgetTester tester, String danceId) async {
+  testWidgets('a meanwhile side\'s wording override preview names a borrowed '
+      'figure as its row does', (tester) async {
+    await tester.binding.setSurfaceSize(const Size(1200, 3600));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    final drafts = [
+      FigureDraft.fromFigure(
+        Figure.meanwhile(
+          figures: [
+            Figure(
+              move: 'ecd_set',
+              params: {
+                'who': ['role1s'],
+                'beats': 4,
+              },
+            ),
+            Figure(move: 'swing', params: {'who': 'partners', 'beats': 4}),
+          ],
+          beats: 4,
+        ),
+      ),
+    ];
+    await tester.pumpWidget(
+      MaterialApp(
+        localizationsDelegates: testLocalizationsDelegates,
+        supportedLocales: testSupportedLocales,
+        home: Scaffold(
+          body: SingleChildScrollView(
+            child: BorrowedFiguresScope(
+              danceForm: DanceForm.contra,
+              entryTaxonomy: shippedTaxonomies.forForm(DanceForm.contra),
+              wordingDialect: DialectsByForm({
+                DanceForm.contra: _contraWords,
+                DanceForm.ecd: _englishWords,
+              }).wordingFor(DanceForm.contra),
+              child: FigureListEditor(
+                drafts: drafts,
+                taxonomy: shippedCounterparts.figureTaxonomy(DanceForm.contra),
+                phraseStructure: PhraseStructure.standard,
+                dialect: _contraWords,
+                showWordingOverride: true,
+                onChanged: () {},
+                onAdd: () {},
+                onDelete: (_) {},
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('figure-0-summary')));
+    await tester.pumpAndSettle();
+    final add = find.byKey(
+      const ValueKey('figure-0-side-0-add-wording-override'),
+    );
+    await tester.ensureVisible(add);
+    await tester.tap(add);
+    await tester.pumpAndSettle();
+
+    final preview = find.byKey(
+      const ValueKey('figure-0-side-0-wording-override-preview'),
+    );
+    expect(preview, findsOneWidget);
+    expect(tester.widget<Text>(preview).data, contains('herons set prettily'));
+  });
+
+  group('with one form\'s dialect Canonical, the Canonical switch', () {
+    final toggle = find.byKey(const ValueKey('dialect-toggle'));
+
+    /// English words for English figures: a name (mad robin, and swat the
+    /// flea's target, box the gnat) and a wording (set). Nothing for cast.
+    final englishWords = _englishWords.copyWith(
+      moves: {..._englishWords.moves, 'ecd_box_the_gnat': 'gnat swat'},
+    );
+
+    Dance contraDance(String id, List<Figure> figures) => Dance(
+      id: id,
+      title: 'Dance $id',
+      figures: figures,
+      status: DanceStatus.active,
+      createdAt: _now,
+      updatedAt: _now,
+    );
+
+    Future<void> pumpDetail(
+      WidgetTester tester,
+      Dance dance, {
+      DialectsByForm? dialects,
+    }) async {
       await tester.binding.setSurfaceSize(const Size(1200, 2400));
       addTearDown(() => tester.binding.setSurfaceSize(null));
       final repos = openTestRepositories();
       await repos.settings.set(kCanonicalFigureTextKey, true);
-      await repos.dances.create(
-        Dance(
-          id: 'plain',
-          title: 'Plain Contra',
-          figures: [
-            Figure(move: 'swing', params: {'who': 'partners', 'beats': 16}),
-          ],
-          status: DanceStatus.active,
-          createdAt: _now,
-          updatedAt: _now,
-        ),
+      await repos.dances.create(dance);
+      final notifier = ValueNotifier(
+        dialects ??
+            DialectsByForm({
+              DanceForm.contra: Dialect.canonical,
+              DanceForm.ecd: englishWords,
+            }),
       );
-      await repos.dances.create(_borrowingDance());
-      final dialects = ValueNotifier(
-        DialectsByForm({
-          DanceForm.contra: Dialect.canonical,
-          DanceForm.ecd: _englishWords,
-        }),
-      );
-      addTearDown(dialects.dispose);
+      addTearDown(notifier.dispose);
       await tester.pumpWidget(
         MaterialApp(
           localizationsDelegates: testLocalizationsDelegates,
           supportedLocales: testSupportedLocales,
           builder: (context, child) => RepositoriesScope(
             repositories: repos,
-            child: ActiveDialectScope.byForm(dialects: dialects, child: child!),
+            child: ActiveDialectScope.byForm(dialects: notifier, child: child!),
           ),
-          home: DanceDetailScreen(danceId: danceId),
+          home: DanceDetailScreen(danceId: dance.id),
         ),
       );
       await tester.pumpAndSettle();
+      expect(find.text(dance.title), findsWidgets);
     }
 
     testWidgets('is hidden on a dance that borrows nothing', (tester) async {
-      await pumpDetail(tester, 'plain');
-      expect(find.text('Plain Contra'), findsWidgets);
-      expect(find.byKey(const ValueKey('dialect-toggle')), findsNothing);
+      await pumpDetail(
+        tester,
+        contraDance('plain', [
+          Figure(move: 'swing', params: {'who': 'partners', 'beats': 16}),
+        ]),
+      );
+      expect(toggle, findsNothing);
+    });
+
+    testWidgets('is hidden on a dance whose borrowed figure the English '
+        'dialect has no words for', (tester) async {
+      await pumpDetail(
+        tester,
+        contraDance('cast', [
+          Figure(move: 'ecd_cast', params: {'beats': 8}),
+        ]),
+      );
+      expect(toggle, findsNothing);
     });
 
     testWidgets('shows on a dance whose borrowed figure reads in other words, '
         'and turns that figure canonical', (tester) async {
-      await pumpDetail(tester, 'd1');
+      await pumpDetail(tester, _borrowingDance());
       expect(find.textContaining('crazy robin'), findsOneWidget);
-      final toggle = find.byKey(const ValueKey('dialect-toggle'));
       expect(toggle, findsOneWidget);
       await tester.tap(toggle);
       await tester.pumpAndSettle();
       expect(find.textContaining('crazy robin'), findsNothing);
       expect(find.textContaining('prettily'), findsNothing);
       expect(find.textContaining('mad robin'), findsOneWidget);
+    });
+
+    testWidgets('shows for a borrowed figure renamed only', (tester) async {
+      await pumpDetail(
+        tester,
+        contraDance('renamed', [
+          Figure(move: 'ecd_mad_robin', params: {'beats': 8}),
+        ]),
+      );
+      expect(toggle, findsOneWidget);
+    });
+
+    testWidgets('shows for a borrowed figure reworded only', (tester) async {
+      await pumpDetail(
+        tester,
+        contraDance('reworded', [
+          Figure(
+            move: 'ecd_set',
+            params: {
+              'who': ['role1s'],
+              'beats': 4,
+            },
+          ),
+        ]),
+      );
+      expect(toggle, findsOneWidget);
+    });
+
+    testWidgets('shows for a borrowed figure reworded only through a wording '
+        'branch (a contra figure in an English dance)', (tester) async {
+      await pumpDetail(
+        tester,
+        contraDance('branch', [
+          Figure(
+            move: 'promenade',
+            params: {'who': 'partners', 'singleFile': true, 'beats': 8},
+          ),
+        ]).copyWith(form: DanceForm.ecd),
+        dialects: DialectsByForm({
+          DanceForm.contra: Dialect(
+            name: 'Contra branches',
+            moveWordingBranches: const {
+              'promenade': {
+                'ordinary':
+                    'STROLL {who} {move} {direction} {where} {destination}',
+                'singleFile':
+                    'FILE {prefix} {move} {direction} {where} {destination}',
+              },
+            },
+          ),
+          DanceForm.ecd: Dialect.canonical,
+        }),
+      );
+      expect(find.textContaining('FILE'), findsOneWidget);
+      expect(toggle, findsOneWidget);
+    });
+
+    testWidgets('shows for a reworded borrowed figure inside a container '
+        'only', (tester) async {
+      await pumpDetail(
+        tester,
+        contraDance('container', [
+          Figure.meanwhile(
+            figures: [
+              Figure(move: 'ecd_mad_robin', params: {'beats': 8}),
+              Figure(move: 'swing', params: {'who': 'partners', 'beats': 8}),
+            ],
+            beats: 8,
+          ),
+        ]),
+      );
+      expect(find.textContaining('crazy robin'), findsOneWidget);
+      expect(toggle, findsOneWidget);
+    });
+
+    testWidgets('shows for a borrowed alias whose target is renamed', (
+      tester,
+    ) async {
+      await pumpDetail(
+        tester,
+        contraDance('alias', [
+          Figure(move: 'ecd_swat_the_flea', params: {'beats': 4}),
+        ]),
+      );
+      expect(toggle, findsOneWidget);
     });
   });
 }

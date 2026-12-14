@@ -573,12 +573,12 @@ one pull request per step, in this order. Each step updates this section.
    wording source, the app's active dialects; `wordingWith` blends a dialect
    resolved elsewhere, as Perform's program and session picks by name are.
    Every surface that shows a dance's figures uses them: the dance detail
-   and its exports, the dance editor's rows, their wording override
-   preview and its choreography check, Perform (one dance and a program), the program
-   editor, summary and combined programs, the matrix, calling cards, the
-   program PDF and set lists, the CSV export, import review's figure diff,
-   the sync conflict sheet and the repertoire's figure names. With the
-   shipped dialects nothing changes.
+   and its exports; in the dance editor, the figure rows, each row's wording
+   override preview and the choreography check; Perform (one dance and a
+   program); the program editor, summary and combined programs; the
+   matrix, calling cards, the program PDF and set lists; the CSV export,
+   import review's figure diff, the sync conflict sheet and the
+   repertoire's figure names. With the shipped dialects nothing changes.
    *Implementer's call:* the blend is for display only. `forForm` and
    `forDance` stay the dialect chosen for a form, which settings, the quick
    switch and a program's pick compare by identity or name. The rejected

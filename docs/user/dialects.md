@@ -443,10 +443,11 @@ text** in **Settings ▸ Dialect ▸ Dance details & shorthands**; while that se
 is off, dance details stay in your active dialect. The switch changes only what
 is on screen right then — it doesn't change your active dialect or touch the
 saved dance. When your active dialect for the dance's type is already
-**Canonical**, the switch isn't shown, because there would be nothing to switch
-between, unless the dance borrows a figure that reads in another type's words;
-then the switch shows, and turning it on shows that figure in canonical wording
-too.
+**Canonical**, the switch isn't shown, unless the dance borrows a figure from
+another type whose active dialect has its own name or wording for that figure.
+Then the switch shows, and turning it on shows that figure in canonical wording
+too. (If that dialect's words happen to read the same as the canonical ones,
+the switch shows but changes nothing.)
 
 In Perform mode, choose **Canonical** under **Switch dialect** instead. It
 doesn't depend on the **Canonical figure text** setting, and you keep your place

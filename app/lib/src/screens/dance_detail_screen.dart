@@ -260,9 +260,10 @@ class _DanceDetailScreenState extends State<DanceDetailScreen> {
   int _venueCallCount = kVenueCallCountDefault;
 
   /// When `false` the figure table renders in the user's active dialect;
-  /// when `true` it renders canonical role/move tokens.  The toggle is hidden
-  /// when the active dialect is already [Dialect.canonical] (toggling would
-  /// be a no-op).
+  /// when `true` it renders canonical role/move tokens. The toggle is hidden
+  /// when the dialect chosen for the dance's form is already
+  /// [Dialect.canonical] and no figure the dance borrows has its home form's
+  /// own words ([_borrowsRewordedFigure], ADR-010 §4.7).
   ///
   /// Seeded from the saved default dance-detail rendering (ROADMAP G.6b) on
   /// first load; the in-view toggle overrides it for this session.
