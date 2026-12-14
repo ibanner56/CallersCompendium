@@ -289,17 +289,17 @@ void main() {
         twinTables: const [],
         listedPairs: const [],
       );
-      // Its target's namesake stands for the one alias...
-      expect(aliased.counterpartsOf('ecd_go_round_hands', DanceForm.contra), {
-        'circle',
-      });
-      // ...and nothing stands for the other, nor its target.
+      // Nothing stands for the one alias, nor its target...
       expect(aliased.isShadowed('ecd_siding', DanceForm.contra), isFalse);
       expect(aliased.isShadowed('ecd_side_by_side', DanceForm.contra), isFalse);
       expect(
         aliased.isLabelledBorrowing('ecd_side_by_side', DanceForm.contra),
         isTrue,
       );
+      // ...while (the control) its target's namesake stands for the other.
+      expect(aliased.counterpartsOf('ecd_go_round_hands', DanceForm.contra), {
+        'circle',
+      });
     });
 
     test('a figure with no counterpart is not shadowed', () {
