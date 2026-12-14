@@ -485,6 +485,39 @@ void main() {
       },
     );
 
+    testWidgets(
+      'a longways dance detailed Becket reads Becket, so it turns too',
+      (tester) async {
+        await _pump(
+          tester,
+          _entry(
+            formation: const Formation(
+              FormationShape.longways,
+              detail: 'Becket',
+            ),
+          ),
+        );
+        final avatar = tester.widget<Chip>(formationChip()).avatar;
+        expect(avatar, isA<RotatedBox>());
+        expect((avatar! as RotatedBox).quarterTurns, 1);
+      },
+    );
+
+    testWidgets('a longways dance with an unrelated detail stays upright', (
+      tester,
+    ) async {
+      await _pump(
+        tester,
+        _entry(
+          formation: const Formation(
+            FormationShape.longways,
+            detail: 'double progression variant',
+          ),
+        ),
+      );
+      expect(tester.widget<Chip>(formationChip()).avatar, isA<Icon>());
+    });
+
     testWidgets('other formations keep the glyph upright', (tester) async {
       await _pump(
         tester,
