@@ -6957,10 +6957,12 @@ const Set<String> _filler = {'your', 'the', 'a', 'an'};
 /// - `Ph*` (phantoms), `SR*` (same-role, `SRTB` included), and bare `R`/`L`
 ///   (states a hand but no dancer at all; [grandRightAndLeftFromPassList]
 ///   reads a whole list of them after `In columns across the hall,`, with no
-///   `who`, by the maintainer's ruling of 2026-12-11). One exception sits outside this
-///   map: the hey decoders alone ([_hey], and [_eighthHey] for its single
-///   cell) read `SRN`/`SRN1` as `sameRoles` (see [_heyPassPeople]). Every
-///   other `SR*` code, and every other decoder, still declines.
+///   `who`, by the maintainer's ruling of 2026-12-11). Two exceptions sit
+///   outside this map: the hey decoders ([_hey], and [_eighthHey] for its
+///   single cell) read `SRN`/`SRN1` as `sameRoles` (see [_heyPassPeople]), and
+///   the Caller's Box adapter reads `SRN` as `sameRoles` on a wave of four's
+///   sides (#3023, `CallersBoxAdapter._wavePairFor`). Every other `SR*` code,
+///   and every other decoder, still declines.
 /// - `O` and `ON` — the glossary's *"opposite"* in a three- or
 ///   four-face-four and *"opposite neighbor"* (`docs/research/callersbox.md`).
 ///   `O` was the most common unmapped prefix in the corpus (72 cells, ahead of

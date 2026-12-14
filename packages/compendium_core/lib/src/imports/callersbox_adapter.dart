@@ -2703,7 +2703,7 @@ class CallersBoxAdapter implements SourceAdapter {
       if (longWaveHolds == null) return null;
     }
     // A custom balance line whose annotation does not decode (`Balance wave of
-    // four (SRNR,1CL)` — `SRN` and `1C` are not modelled codes) would lose
+    // four (SRNR,1CCL)` — `1CC`, a contra corner, is not a modelled code) would lose
     // that annotation in the fold: an annotation is carried over only as
     // decoded params and a decoded note. Refuse, so the line stays custom
     // with its text intact.
@@ -3171,8 +3171,9 @@ class CallersBoxAdapter implements SourceAdapter {
   // emitted. Two exceptions, applied later over the whole dance: a role's or
   // couple's `balance long wave in center` that nothing claimed becomes a
   // plain `balance` ([_promoteRoleCentreWaveBalances]), because
-  // `form_a_long_wave` would assert the role stepping in, and so does one's
-  // `balance wave of two` ([_roleBalanceInWaveOfTwo]), a wave no move holds.
+  // `form_a_long_wave` would assert the role stepping in, and so does a
+  // `balance wave of two`, a subject's ([_roleBalanceInWaveOfTwo]) or the
+  // pair its code names ([_pairBalanceInWaveOfTwo]), a wave no move holds.
   //
   // Runs AFTER the fold walk, over leftovers only, so:
   //  * a balance that belongs to a FOLLOWING wave action (`Balance wave of
@@ -3185,8 +3186,8 @@ class CallersBoxAdapter implements SourceAdapter {
   //    into that figure by Fold 4, so exactly one form figure results.
   //
   // Fidelity: the whole line must be accounted for. A wave size we do not model
-  // (`wave of two/three/six/…`; a subject's wave of two is the plain
-  // balance above), an exotic formation (`intersecting` /
+  // (`wave of three/six/…`; a wave of two is the plain balance above), an
+  // exotic formation (`intersecting` /
   // `circular`), or an annotation we cannot fully decode leaves the line
   // CUSTOM (prefer-custom) rather than dropping the detail TCB stated.
   // Interlocking long waves are read by their own pass over the whole dance
@@ -3319,7 +3320,8 @@ class CallersBoxAdapter implements SourceAdapter {
   /// the boundary, so its balance reaches here and stays custom.
   ///
   /// The same pass reads, after every fold has had its line, a subject's
-  /// `balance wave of two` ([_roleBalanceInWaveOfTwo]) and a group's own
+  /// `balance wave of two` ([_roleBalanceInWaveOfTwo]), a wave of two named
+  /// by its pair ([_pairBalanceInWaveOfTwo]) and a group's own
   /// slide alone ([_oneRoleSlideAsRory]), and the two balance readings on
   /// each side of a `||` meanwhile ([_meanwhileRoleBalances]). A centre wave
   /// whose clause names no dancers takes the subject of the clause before it
@@ -3571,16 +3573,22 @@ class CallersBoxAdapter implements SourceAdapter {
   /// (maintainer, 2026-12-13, #3023), as [_roleBalanceInWaveOfTwo] reads a
   /// subject's. It is `balance` with that pair as `who`, the note `wave of two`
   /// and then the facing words, the wave's shape no param holds. A code is
-  /// `P`/`P1` (partners), `P2` (next partners), `P3` (third partners) or `O`
-  /// (opposite neighbors); every other (`PhR` a phantom, `TB`, `N`, a mixer
-  /// `P4`+) stays custom *(agent's call: only the pairs the survey quotes)*.
+  /// `P`/`P1` (partners), `P2` (next partners), `P3` (third partners), `O`
+  /// (opposite neighbors) or `TB` (by the dance's formation, text when it
+  /// states none); every other (`PhR` a phantom, `N`, a mixer `P4`+) stays
+  /// custom *(agent's call: only the pairs the survey quotes)*.
   /// Over the whole dance and after the folds, like the subject's, so a wave
   /// of two before a swing is not folded into it.
   static Figure? _pairBalanceInWaveOfTwo(Figure f) {
     if (!f.isCustom) return null;
     final m = _pairBalanceInWaveOfTwoRe.firstMatch(_customText(f));
     if (m == null) return null;
-    final who = _waveOfTwoPairs[m[1]!.toLowerCase()];
+    final code = m[1]!.toLowerCase();
+    // `TB` names a different dancer set by the dance's formation, read through
+    // the one lookup every decoder shares ([tcbPassPerson]); with no
+    // formation stated it declines, and the line stays text.
+    final who =
+        _waveOfTwoPairs[code] ?? (code == 'tb' ? tcbPassPerson(code) : null);
     if (who == null) return null;
     final facing = m[3];
     return f.copyWith(
@@ -3606,7 +3614,7 @@ class CallersBoxAdapter implements SourceAdapter {
   };
 
   static final RegExp _pairBalanceInWaveOfTwoRe = RegExp(
-    r'^balance\s+wave\s+of\s+two\s*\(\s*([a-z][0-9]?)([rl])'
+    r'^balance\s+wave\s+of\s+two\s*\(\s*([a-z][0-9]?|tb)([rl])'
     r'(?:\s*,\s*((?:role1s|role2s|ones|twos) face (?:in|out|cw|ccw)))?\s*\)$',
     caseSensitive: false,
   );

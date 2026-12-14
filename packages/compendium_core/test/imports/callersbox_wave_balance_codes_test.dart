@@ -139,7 +139,8 @@ const _stayCustom = <String>[
   'Balance long wave (P1R, role2s face in) (L;R)',
   // A bare balance names nothing.
   'Balance long wave',
-  // `TB` names a dancer by the dance's formation, which this record states none of.
+  // `TB` names a dancer by the dance's formation, which these records state
+  // none of (a stated one reads: see the trail buddy group).
   'Balance wave of two (TBL)',
 ];
 
@@ -341,6 +342,46 @@ void main() {
       expect(f.move, 'balance');
       expect(f.params['who'], 'role1s');
       expect(f.note, 'wave of two; (L;R)');
+    });
+  });
+
+  group('a wave of two named by TB reads by the dance\'s formation', () {
+    Future<Figure> inFormation(String? base) async {
+      final payload = jsonEncode({
+        'ID': '42',
+        'Name': 'Test Dance',
+        'Permission': 'full',
+        'FormationBase': ?base,
+        'phrases': [
+          {
+            'name': 'A1',
+            'figures': ['(4) Balance wave of two (TBL)'],
+          },
+        ],
+      });
+      final adapter = CallersBoxAdapter();
+      final discovered = await adapter.discover(
+        ImportRequest(payload: payload),
+      );
+      final raw = await adapter.fetch(discovered.single);
+      return figuresOf(adapter.parse(raw).dance).single;
+    }
+
+    for (final (base, who) in const [
+      ('Four facing four', 'trailBuddies'),
+      ('Duple Minor - Improper', 'shadows'),
+    ]) {
+      test('"$base" makes the trail buddies $who', () async {
+        final f = await inFormation(base);
+        expect(f.move, 'balance');
+        expect(f.params['who'], who);
+        expect(f.params['hand'], 'left');
+        expect(f.note, 'wave of two');
+      });
+    }
+
+    test('no stated formation keeps the line text', () async {
+      expect((await inFormation(null)).isCustom, isTrue);
     });
   });
 

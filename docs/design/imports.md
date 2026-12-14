@@ -3762,7 +3762,7 @@ has to be judged in its own context.
   trailing balance wave (→ `pass_the_ocean` / `form_short_waves` /
   `form_a_long_wave` / `form_long_waves` with `balance: true`, beats summed;
   #577; a balance line whose annotation does not decode — `(Ph1R,WL)`,
-  `(SRNR,1CL)` — is not folded and stays custom, since the fold carries only
+  `(SRNR,1CCL)` — is not folded and stays custom, since the fold carries only
   decoded params; an unannotated balance line that says more after its wave
   phrase keeps those words as the figure's note (`Balance long wave in center
   and slide left` → note `and slide left`, the maintainer's ruling,
@@ -5126,6 +5126,10 @@ without it would destroy detail the custom text preserved verbatim):
 | `Balance wave of four` (no annotation) | `form_short_waves{balance}` (MoveDef defaults, as a bare "Form a wave" line already does) |
 | `Balance long wave (<pair><H>, <role> face in)` | `form_long_waves{balance, whom: <pair>, hand: <H>, who: <role>}` |
 | `Balance long wave (<pair><H>, <pair'><H'>, <role> face in)` (#2331; the hands opposite, the pairs different) | the same plus `whom2: <pair'>`, the pair held by the other hand |
+| `Balance wave of four (SRN<H>, <role or 1C/2C><H'>)` (#3023) | the same with `sides: sameRoles`, or the centre `firstCorners` / `secondCorners` |
+| `Balance long wave (<role> face in)` (#3023) | `form_long_waves{balance, who: <role>}` |
+| `Balance long wave (1<H>)`, `(2<H>)` (#3023) | `form_long_waves{balance, whom: ones/twos, whomHand: <H>, who: unspecified}` |
+| `Balance wave of two (<pair><H>)` (#3023, no subject) | `balance{who: <pair>, hand: <H>}`, note `wave of two` |
 
 The same holds on the forming line itself, `form long wave (<pair><H>[,
 <pair'><H'>][, <role> face in])`, read the same way through the one decoder
@@ -5175,7 +5179,8 @@ subject, so its display text reads back.
   entry and Re-check read it too, though `star` and `long lines` name moves:
   a subset's shape is not a word left unread (`_withoutSubsetShape`). A
   subject's `balance wave of two` is not this: it is left to what read it
-  before, the row 56 reader (`Men balance wave of two (L;R)`) or custom.
+  before, the row 56 reader (`Men balance wave of two (L;R)`), and the pair
+  reader of #3023 (`Balance wave of two (PR)`), or custom.
 - `Balance ring of three` (`[Ones+W2] balance ring of three`, 14 clauses in
   5 dances by #2809's count) is a balance in the custom shape `ring of
   three`, the bracketed group its note, and no longer folds into the
@@ -5221,17 +5226,17 @@ subject, so its display text reads back.
   balance tests now pin both.
 
 **Deliberately still custom** (prefer-custom — the whole line must be accounted
-for): wave sizes we do not model (`wave of two`, `wave of seven`;
-a subject's `balance wave of two` is the plain balance below, and a bare
-`Balance wave of two (PR)` names its pair in the code, which a shape cannot
-hold), exotic formations (`intersecting`), a diagonal wave of four
+for): wave sizes we do not model (`wave of three`, `wave of seven`; a
+`balance wave of two` is the plain balance below), exotic formations
+(`intersecting`), a diagonal wave of four
 that does not say which diagonal (`axis` has no value for it), two
 hand-holds by the same hand or with the same pair (`(N2R,N1R, women face in)`),
 people codes with no
-taxonomy slot (`C2`, `1CC`, `TB` with no formation stated, `SRN…`, `?` — the
+taxonomy slot (`C2`, `1CC` and `2CC`, `TB` with no formation stated, `?` — the
 omissions documented on `tcbPassPeople`, whose map this decoder reuses
-through `tcbPassPerson`; `O` maps since taxonomy v41, #2907), `someone face
-in`, and `Balance long wave for all in center`. After a bare `form long
+through `tcbPassPerson`; `O` maps since taxonomy v41, #2907, and `SRN` and
+`1C`/`2C` on a wave of four, below), `someone face in`, and `Balance long
+wave for all in center`. After a bare `form long
 wave`, that `for all` balance keeps the wave's whole line as text too (dance
 1033, maintainer ruling 2026-11-23), as `…; form long wave for all in center`
 already is. The singular
@@ -5302,8 +5307,58 @@ note in its brackets (`long wave in center; (R;L)`), as on a wave of two
 `balance` with the note `wave of two`, the maintainer's "the specified
 dancers balance, with hand set if specified": a one-hand code fills `hand`
 by the same rule, and a two-hand code (`(L;R)`) sets none and follows the
-note in its brackets (`wave of two; (L;R)`). A wave of two with no subject (`Balance wave of
-two (PR)`) stays custom.
+note in its brackets (`wave of two; (L;R)`). A wave of two with no subject is read in the next
+paragraph.
+
+**Wave-balance codes (survey family T2, #3023).** A balance line's code
+reads where it names a dancer set the taxonomy holds. Who decided each:
+
+- *Maintainer, 2026-12-13:* `Balance wave of four (SRNL,1R)` is `form_short_waves`
+  with `sides` sameRoles, `center` ones, `centerHand` right; long waves take
+  a `who`; a wave of two is a paired balance, `who` partners and the code's
+  `hand` (`Balance wave of two (PR)`, `(PL)`), which reverses the earlier
+  "stays custom". The line keeps the note `wave of two`, so the words survive
+  where the display and the canonical text do not state them.
+- *Maintainer, 2026-12-14:* `1C` and `2C` are the first and second corners
+  (`firstCorners`, `secondCorners`), a wave's centre; a couple code on a long
+  wave, `(1R)`, is that couple holding that hand in the wave (`whom` ones,
+  `whomHand` right, `who` unspecified); `1CC` and `2CC` (contra corners) stay
+  custom until the maintainer rules; `Balance long wave for all in center`
+  stays custom (the 2026-11-23 ruling, above).
+- *Agent's call:* every other reading below.
+  - A long wave's facing alone (`Balance long wave (twos face in)`) is
+    `form_long_waves{who}`, and a couple code with a facing
+    (`(1R, twos face in)`) is the hold with that `who`. A couple code beside
+    a second hold, `M` and `W` holds, and `SRN` on a long wave stay custom:
+    nothing ruled them. The forming line (`form long wave (…)`) shares the
+    decoder (`tcbLongWaveHolds`) but not these readings (`balanceReading`,
+    off by default): its `(twos face in)` stays the note and its `(1R)` stays
+    text.
+  - `SRN` is `sameRoles` on a wave of four's sides only. It is not added to
+    `tcbPassPeople`, which every decoder reads; a hey reads it through its
+    own `_heyOnlyPassPeople` (rejected: the shared map, which would turn on
+    every other decoder at once).
+  - A wave of two with no subject reads `P`/`P1` (partners), `P2`
+    (nextPartners), `P3` (thirdPartners), `O` (oppositeNeighbors) and `TB`
+    by the dance's formation (text when it states none), with the facing
+    words (`role2s face cw`, also `in`, `out`, `ccw`) after the note. A phantom
+    (`Ph`), a mixer `P4`+, `P9`, `P0` and `P-1`, `N` and `ON2` stay custom, as
+    do a `?` code and a second parenthetical (`(L;R)`) beside a code. The
+    reading runs after the folds, so a wave of two before a swing stays
+    its own `balance`; before a Rory O'More the fold takes it as it takes
+    every balance wave, keeping the Rory's own `who` and slide and none of
+    the wave's centre or sides *(the maintainer's choice, 2026-12-14, to
+    inherit that fold, over teaching the fold the new codes)*.
+  - A wave of two is not read on the sides of a `||` meanwhile.
+
+The decode is a post-parse adapter step. Re-check and typed entry never reach
+it: `Balance wave of four (NR,WL)` already reads there as a balance of
+everyone with the line's words as the note, and this change does not alter
+that; the second PR of #3023 gives the three surfaces one reading.
+
+The issue's survey counts (429 custom lines in T2: 113 waves of four, 140
+long-wave lines, 113 waves of two) were measured on the corpus mirror and are
+not re-measured here.
 
 The two balance readings also apply to each side of a `||` meanwhile
 (`Women balance long wave in center (L;R) || Men balance wave of two (R;L)`,

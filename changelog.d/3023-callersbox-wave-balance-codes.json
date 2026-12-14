@@ -1,0 +1,14 @@
+{
+  "id": "3023-callersbox-wave-balance-codes",
+  "user_visible": true,
+  "app": {
+    "fixed": [
+      "More Caller's Box wave balances now import as figures instead of plain text. A wave of four with same-role neighbors on its sides or the first or second corners in its center (\"Balance wave of four (SRNL,1R)\", \"(PL,1CR)\") is a balance of short waves. A long wave that names who faces in (\"Balance long wave (twos face in)\") or a couple holding a hand (\"(1R)\") is a balance of long waves. A wave of two (\"Balance wave of two (PR)\", \"(P2L, women face cw)\") is a balance by the pair its code names, with the words \"wave of two\" kept as the note. Contra corners (\"1CC\"), \"for all in center\" and codes the app cannot read still import as text. Typing these lines and Re-check unrecognized figures are not changed yet."
+    ]
+  },
+  "core": {
+    "changed": [
+      "`CallersBoxAdapter` reads `SRN` as `sameRoles` on a wave of four's sides and `1C`/`2C` as `firstCorners`/`secondCorners` in its centre, a long wave's facing alone and a couple code (`1`, `2`) as a hold, and a wave of two with no subject (`_pairBalanceInWaveOfTwo`) as `balance` by `P`/`P1`, `P2`, `P3`, `O` or `TB`; `tcbLongWaveHolds` takes `balanceReading` for the wider long-wave shapes, off for the forming line (the maintainer's rulings of 2026-12-13 and 2026-12-14 on #3023; the agent's calls are named in docs/design/imports.md)."
+    ]
+  }
+}

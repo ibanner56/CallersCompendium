@@ -535,7 +535,7 @@ begins with `Balance` and names a wave.
 | --- | --- | --- |
 | `Balance wave of four …` | 2,764 | → `form_short_waves{balance}` |
 | `Balance long wave …` | 1,595 | → `form_long_waves{balance}` (or custom) |
-| `Balance wave of two/three/five/six/seven/eight` | 181 | stays custom |
+| `Balance wave of two/three/five/six/seven/eight` | 181 | `wave of two` → `balance` by its pair since #3023 (design/imports.md); the other sizes stay custom |
 | `Balance in­tersecting / interlocking waves` | 59 | stays custom (interlocking: → `form_a_long_wave` since 2026-12-09; see design/imports.md, "Interlocking long waves") |
 | other (`Balance circular wave`, `Balance wave across`) | 14 | stays custom |
 
