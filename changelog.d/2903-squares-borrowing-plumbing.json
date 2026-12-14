@@ -6,7 +6,7 @@
       "`FigureCounterparts.borrowingForms`, the forms whose dances borrow each other's figures, which a test can set (`shippedBorrowingForms`, contra and English, by default), and `FigureCounterparts.lendingFormsOf`, a dance form's lending forms in the order its lines are read with them (`lendingOrder`: contra tries English, then square; English tries contra, then square; square tries contra, then English)."
     ],
     "changed": [
-      "`readBorrowedFigures` tries a line with each lending form in turn, and the first whose reading reads the whole line decides: a reading it does not take leaves the line unread, whatever a later lender would make of it. With the shipped borrowing forms each dance has one lender, so nothing reads differently. Its callers dispatch on every form, and read a square lender as nothing."
+      "`readBorrowedFigures` tries a line with each lending form in turn, and the first whose reading reads the whole line decides: a reading it does not take leaves the line unread, whatever a later lender would make of it. Since squares joined borrowing, each dance has two lenders. Its callers dispatch on every form, and a square lender reads a line as a square call's name."
     ],
     "removed": [
       "The top-level `borrowingForms` (now `FigureCounterparts.borrowingForms`, shipped as `shippedBorrowingForms`) and `lendingFormOf` (now `FigureCounterparts.lendingFormsOf`)."

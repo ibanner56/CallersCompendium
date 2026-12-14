@@ -14,7 +14,7 @@
       "`parseFreeTextFigureEntry`, `reparseImportGapFigures`, `mapCallersCompanionDance`, `csvRowToDraft`, `readTcbBorrowedFigures` and `readContraDbBorrowedFigures` take an optional `counterparts`, the shipped `FigureCounterparts` unless a test gives others."
     ],
     "changed": [
-      "`parseFreeTextFigureEntry` and `reparseImportGapFigures` read a square dance's line that is a square call's name as that call before contra's grammar reads it, and so does every importer (Caller's Companion, CSV and text documents through `readSquareDanceLine`; Dance Organiser through `parseFreeTextFigureEntry`), where Caller's Companion and CSV read such a line with contra's grammar before. Their reading of a square line that is no call's name is unchanged. With squares lending, each path reads a contra or English dance's unread line that is a square call's name as that call when it is unshadowed; squares do not lend in this build, so contra and English dances read as before."
+      "`parseFreeTextFigureEntry` and `reparseImportGapFigures` read a square dance's line that is a square call's name as that call before contra's grammar reads it, and so does every importer (Caller's Companion, CSV and text documents through `readSquareDanceLine`; Dance Organiser through `parseFreeTextFigureEntry`), where Caller's Companion and CSV read such a line with contra's grammar before. Since squares joined borrowing, a square line that is no call's name goes to the lenders, contra and then English, and each path reads a contra or English dance's unread line that is a square call's name as that call when it is unshadowed."
     ]
   }
 }
