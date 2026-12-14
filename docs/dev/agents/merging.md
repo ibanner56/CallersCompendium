@@ -142,40 +142,19 @@ still shows up next to your edit of its old path.
 
 "Touches" means either of these:
 
-- **The same files** appear in both lists.
+- **The same files** appear in both lists, unless every shared file is a doc
+  that meets [the shared-doc conditions](#a-shared-doc-edited-elsewhere) below.
 - **Code your change depends on or affects** changed on `main`, in a different
   file. Examples: a function, model, string or schema your change calls or
   extends; a caller or test of something your change alters; a document or
   generated file that describes what you changed. A shared file is easy to see
   in the two lists. A dependency has to be judged by reading `main`'s side.
 
-A shared Markdown file does not on its own mean a sync. The maintainer
-approved on 2026-12-14, in an agent session, that when the only files both
-sides change are Markdown docs, a PR merges without syncing if git merges the
-two sides cleanly and none of `main`'s changed sections overlap the PR's, with
-that check recorded on the PR. The exact conditions are the authoring session's
-wording; the generated-file exclusion and the doc gates on a trial merge are its
-additions, not part of the approval:
-
-- Every file that appears in both lists is Markdown (`.md`), and none is
-  generated (no `<!-- generated-by: ... -->` first line). The in-app copy of a
-  `docs/user` guide (under `app/assets/docs/user`) counts with its source.
-- In each shared file, `main`'s hunks and yours fall under different headings,
-  and nothing `main` added there describes what you changed (that is the
-  second kind of touch, above).
-- A trial merge is clean, and the doc gates pass on it. In a scratch worktree
-  of your head, run `git merge --no-commit origin/main`, then
-  `python3 tools/preflight.py --only doc-line-citations branch-citations
-  doc-gate-references user-docs`: two sides that each stay under a count
-  ceiling can exceed it together. Remove the worktree afterwards.
-
-Any other shared file (code, test, generated, config) still means a sync.
-Record the headings on each side and the trial merge's gate result with the two
-lists, as below.
-
-If anything touches: disable auto-merge if it is on, sync with `main`, and
-clear the merge gates again on the new head (`check_pr_review_gates.py all`),
-including a Claude review of that head
+If anything touches (a shared doc that meets
+[the conditions below](#a-shared-doc-edited-elsewhere) does not): disable
+auto-merge if it is on, sync with `main`, and clear the merge gates again on
+the new head (`check_pr_review_gates.py all`), including a Claude review of
+that head
 ([code-review.md](code-review.md#requesting-a-claude-review) says what to do
 when the push was not by a human). If nothing touches, merge without syncing.
 
@@ -208,6 +187,54 @@ Auto-merge leaves a window: the check covers `main` as it stood when you enabled
 auto-merge. If a PR that touches yours lands on `main` before yours merges,
 disable auto-merge and sync. When `main` is busy in the same area, prefer to
 merge directly once CI is green.
+
+### A shared doc edited elsewhere
+
+On 2026-12-14 the maintainer answered "1. yes" to this question from an agent
+session: "Should a PR skip the sync with `main` when the only shared file is a
+doc, the edits are in different sections, and git merges them cleanly? ... I
+recommend making this a lasting change to `merging.md` in its own small PR."
+The conditions below are the authoring session's reading of that answer. Only
+"the only shared file is a doc", "the edits are in different sections" and
+"git merges them cleanly" are the maintainer's; the rest is the session's, added because each
+closes a way the approved test alone would let a broken merge through.
+
+A shared file does not count as a touch when all of these hold:
+
+- **Every shared file is a hand-written doc.** It is Markdown (`.md`), it is not
+  in the [generated-files table](../README.md#generated-files-read-the-source-not-the-rendering),
+  it is not release-managed (no `<!-- release-managed-by: ... -->` first line,
+  as the compiled `CHANGELOG.md` files carry), and it is not
+  `THIRD_PARTY_NOTICES.md`, which an app test reads. The one generated file
+  allowed is the in-app copy of a guide, `app/assets/docs/user/<name>.md`, when
+  its source `docs/user/<name>.md` is shared too: judge the pair by the source,
+  and the trial merge below checks the copy still matches it.
+- **The sections differ.** In each shared file, the nearest heading above each
+  of `main`'s hunks (at any level) differs from the nearest heading above each
+  of yours. No hunk on either side adds, removes or renames a heading, since a
+  link elsewhere may point at it. A file `main` renamed or
+  deleted fails this, so it means a sync.
+- **Nothing else touches.** No change on `main`, in a shared file or any other,
+  touches yours in the second sense above: a doc you edit is not describing
+  code that `main` changed, and nothing `main` added describes what you
+  changed.
+- **A trial merge is clean and passes the Python gates.** Two sides that each
+  stay under a byte budget or count ceiling (`agent-context`,
+  `doc-line-citations`) can exceed it together, and those gates run on `main`
+  only after the merge. On the PR's head as pushed:
+
+  ```sh
+  git fetch origin main
+  git worktree add --detach ../trial-merge HEAD
+  git -C ../trial-merge merge --no-commit origin/main    # must exit 0
+  (cd ../trial-merge && python3 tools/preflight.py --fast)
+  git worktree remove --force ../trial-merge
+  ```
+
+  `--fast` runs every Python gate, which takes about a minute.
+
+Record, with the two lists, each shared file's headings on each side and the
+trial merge's preflight result.
 
 ## Merging as an agent
 
