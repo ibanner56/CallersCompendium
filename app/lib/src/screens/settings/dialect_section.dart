@@ -334,8 +334,9 @@ class _DialectLibrarySection extends StatelessWidget {
     // preset row is selected by default when nothing has been chosen.
     final activeName = controller.active.name;
     return Column(
-      // Start-aligned, so the action buttons line up under the dance-type
-      // selector instead of floating in the middle of a wide pane.
+      // Stretched, so the button Wrap spans the pane and its buttons sit at
+      // the start, under the dance-type selector; the default center let the
+      // Wrap shrink to its buttons and float in the middle of a wide pane.
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Padding(
