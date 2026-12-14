@@ -618,6 +618,10 @@ one pull request per step, in this order. Each step updates this section.
    English dialect renamed an English figure, and compared the chosen
    dialect alone, which hid it on a dance whose borrowed figure did read
    otherwise.
+   *The maintainer decided* (14 December 2026) that picking Canonical,
+   in Settings, a program or a Perform session, does not override the
+   home form's active dialect for a borrowed figure: the rule above holds
+   for Canonical as for any other dialect.
    No shipped English movement has wording branches, so only a contra
    figure borrowed into an English dance can show one.
 3. **The picker and the editor's warning** (§4.3, §4.5): landed.
