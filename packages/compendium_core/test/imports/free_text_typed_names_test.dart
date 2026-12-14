@@ -384,27 +384,31 @@ void main() {
   });
 
   group('a square dance never reads typed text into contra calls '
-      '(Hudson, 24 November 2026), nor into its own until squares have a '
-      'parser (ADR-007 §9)', () {
+      '(Hudson, 24 November 2026); a square call\'s name reads as that call '
+      '(ADR-010 §9) until squares have a parser (ADR-007 §9)', () {
     final square = shippedTaxonomies.forForm(DanceForm.square);
     for (final line in ['hey.', 'hey', 'separate', 'backtrack', 'hand turn']) {
       test(line, () {
         final read = parseFreeTextFigureEntry(line, taxonomy: square);
-        expect(read, isNotEmpty);
-        for (final figure in read) {
-          expect(figure.move, isNot(startsWith('sq_')), reason: '$read');
-          expect(figureFitsForm(figure, DanceForm.square), isTrue);
-        }
+        expect(read, hasLength(1));
+        expect(read.single.move, startsWith('sq_'), reason: '$read');
+        expect(figureFitsForm(read.single, DanceForm.square), isTrue);
       });
     }
-    test('"hey" is a contra call in a contra dance and a custom line in a '
+    test('"hey" is a contra call in a contra dance and a square call in a '
         'square', () {
       expect(
         parseFreeTextFigureEntry('hey', taxonomy: contraTaxonomy).single.move,
         'hey',
       );
       expect(
-        parseFreeTextFigureEntry('hey', taxonomy: square).single.isCustom,
+        parseFreeTextFigureEntry('hey', taxonomy: square).single.move,
+        'sq_hey',
+      );
+    });
+    test("a contra call's name that is no square call's stays custom", () {
+      expect(
+        parseFreeTextFigureEntry('mad robin', taxonomy: square).single.isCustom,
         isTrue,
       );
     });

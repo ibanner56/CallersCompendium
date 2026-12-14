@@ -1154,3 +1154,53 @@ only when a square dance borrows, and has no forward and back of its own,
 and so in no shipped build). The rejected alternative also counted the
 own form's aliases of each counterpart, which would add aliases to every
 figure's counterparts, where "Switch to the app's figure" reads them.
+
+**Squares joining borrowing: the name-only square reader.** *The
+maintainer decided*
+([#2903 comment 7691973473](https://github.com/ibanner56/CallersCompendium/issues/2903#issuecomment-7691973473),
+decision 1, "Mostly option A") that, as a stopgap until ADR-007 phase 3's
+square parser ([ADR-007 §9](007-square-dance-canonical-grammar.md#9-delivery-phases)),
+a line that is just a square call's name reads as that call, with the
+square taxonomy, in two roles: as a square dance's own first pass, and as
+the square lender to contra and English dances; and that square reading in
+the importers' adapters (Caller's Companion, CSV, Caller's Box, ContraDB)
+is not part of it, and stays the maintainer's to coordinate: their square
+lender still reads nothing. `readSquareCallName` reads a line whose whole
+text is the name of a move or alias of the squares' own taxonomy, or the
+active dialect's name for one, as contra's typed names are read
+(`figureFromWholeTypedName`: case, `&`, hyphens and an ending full stop
+ignored), with a count typed on it (`allemande left (8)`); nothing else on
+the line is read: no dancer before the name, no direction, no `;` clauses.
+In a square dance, free-text entry and Re-check unrecognized figures try it
+before contra's grammar, and a line it does not read is read as before:
+contra's grammar, kept only where it gives figures a square dance holds
+(`figureFitsForm`), else custom. As a lender it reads a contra or English
+dance's unread line, after that dance's other lender, and its call is taken
+when unshadowed (§4.4, "the first reader decides"); squares lend nothing
+while `shippedBorrowingForms` is contra and English, so in this build only
+the first role is seen. Before it landed, a square dance read no square
+call's name: every such line was custom, and the only lines a square dance
+read as figures were contra's stand still, which is no square call's name,
+so no line a square dance read before reads differently now (every contra,
+English and square name and alias, with counts and in `;` and `||` lines,
+and the free-text corpus, were compared before and after).
+*Agent's call:* an alias reads as the alias (`allemande left` is
+`sq_allemande_left`), as contra's reader stores `see_saw`, rather than as
+the move it names; a search keyword is not a name, as for contra's reader.
+The rejected alternative also read keywords, which hold loose and legacy
+words contra's reader does not read.
+*Agent's call:* a user's shorthand is matched before the square name, as
+in every form, so a shorthand whose token is a call's name keeps its
+expansion; the rejected alternative read the name first, which would have
+made such a shorthand unreachable.
+*Agent's call:* in a square dance, free-text entry also reads each unread
+side of a meanwhile (`hey || hey`) as a square call's name, since Re-check
+reads each stored side on its own and would otherwise upgrade a line just
+typed; the rejected alternative read only the whole line, which leaves
+Re-check something to find in a line it was given moments before.
+*Agent's call:* Re-check reads the names without a dialect, as it reads
+every line; and the Dance Organiser import, which reads each clause as
+free-text entry does and is not among the adapters the maintainer named,
+reads a square dance's call names with it. The rejected alternative gave
+free-text entry a switch to keep that import out, which would make it
+read a typed clause differently from the editor.

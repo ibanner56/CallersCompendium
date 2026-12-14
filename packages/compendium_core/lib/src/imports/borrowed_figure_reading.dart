@@ -110,7 +110,9 @@ List<Figure>? readBorrowedFigures(
 /// beside ECD's turn single (the maintainer, 13 December 2026: a `||` line
 /// that mixes the forms borrows per side). [readSide] keeps
 /// [readBorrowedFigures]'s rule for the side, and returns null when the
-/// side is not borrowed.
+/// side is not borrowed. Free-text entry also reads a square dance's unread
+/// sides with it, each as a square call's name (`readSquareCallName`,
+/// ADR-010 §9), which is the square dance's own reading, not a borrowed one.
 ///
 /// A side is replaced by one figure, or by one container that holds no
 /// container and is not a pass-list sequence ([isPassListSequence]), as

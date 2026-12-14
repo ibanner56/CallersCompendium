@@ -7,9 +7,11 @@ import '../model/figure.dart';
 import '../model/formation.dart';
 import '../taxonomy/contra_taxonomy.dart';
 import '../taxonomy/dance_formation_context.dart';
+import '../taxonomy/figure_counterparts.dart';
 import '../taxonomy/form_figures.dart';
 import '../taxonomy/param_types.dart';
 import '../taxonomy/taxonomy.dart';
+import '../taxonomy/taxonomy_registry.dart' show TaxonomyRegistry;
 import '../validation/validation.dart';
 import 'beat_implied_balance.dart';
 import 'borrowed_figure_reading.dart';
@@ -25,6 +27,7 @@ import 'contradb_figure_dialect.dart'
 import 'figure_front_end_fan_out.dart';
 import 'figure_text_scrub.dart';
 import 'shorthand_mappings.dart';
+import 'square_name_reader.dart';
 import 'structured_draft.dart';
 import 'typed_figure_names.dart';
 
@@ -420,11 +423,24 @@ Figure _withUnreadCount(Figure figure, String token) => figure.copyWith(
 /// dance's own grammar leaves unrecognized is read again with its lending
 /// forms' grammars in turn, and taken as the figures of the first that reads
 /// the whole line when none of them is shadowed in the dance (ADR-010 §4.4,
-/// [readBorrowedFigures]; no square grammar reads a line yet): `siding` in a
-/// contra dance is ECD's siding. A line not borrowed whole has each unread
-/// side of a meanwhile read again on its own ([withBorrowedSides]). A line
-/// the dance's own grammar reads is never read again, and a square dance's
-/// line never is.
+/// [readBorrowedFigures]): `siding` in a contra dance is ECD's siding. No
+/// square grammar reads a line yet (ADR-007 §9, phase 3), so squares lend
+/// a line only when it is a square call's name ([readSquareCallName],
+/// ADR-010 §9). A line not borrowed whole has each unread side of a
+/// meanwhile read again on its own ([withBorrowedSides]). A line the dance's
+/// own grammar reads is never read again, and a square dance's line is read
+/// with nothing else while squares borrow from no form
+/// ([shippedBorrowingForms]).
+///
+/// A square dance's line that is just a square call's name, with or without
+/// a count (`allemande left (8)`), reads as that call (ADR-010 §9) after the
+/// user's shorthands are matched and before contra's grammar reads it;
+/// anything else on a square dance's line is read as before, and kept custom
+/// unless it reads as figures that fit a square dance ([figureFitsForm]).
+///
+/// [counterparts] is the shipped counterparts ([shippedCounterparts]) unless
+/// a test gives others: which forms lend to [danceForm], in what order, and
+/// which of their figures it shadows.
 List<Figure> parseFreeTextFigureEntry(
   String input, {
   Taxonomy? taxonomy,
@@ -436,6 +452,7 @@ List<Figure> parseFreeTextFigureEntry(
   String? meter,
   BarTiming? timing,
   int startBeat = 0,
+  FigureCounterparts? counterparts,
 }) {
   final own = _parseOwnForm(
     input,
@@ -455,6 +472,7 @@ List<Figure> parseFreeTextFigureEntry(
   List<Figure>? borrowed(String line) => readBorrowedFigures(
     danceForm,
     line: line,
+    counterparts: counterparts,
     (lender) => switch (lender.form) {
       DanceForm.contra || DanceForm.ecd => _parseOwnForm(
         line,
@@ -466,9 +484,16 @@ List<Figure> parseFreeTextFigureEntry(
         timing: timing,
         startBeat: startBeat,
       ),
-      // No square grammar yet (ADR-007 §9, phase 3); a name-only square
-      // reader is planned (#2903).
-      DanceForm.square => null,
+      // No square grammar yet (ADR-007 §9, phase 3): the line is read as a
+      // square call's name, or not at all (ADR-010 §9).
+      DanceForm.square => switch (_typedSquareCall(
+        line,
+        dialect,
+        registry: (counterparts ?? shippedCounterparts).registry,
+      )) {
+        null => null,
+        final call => [call],
+      },
     },
   );
   return borrowed(input) ?? withBorrowedSides(own, (side, _) => borrowed(side));
@@ -566,11 +591,28 @@ List<Figure> _parseFreeTextFigureEntry(
     }
     return [_typedCustom(trimmed, bars.beats)];
   }
-  return _ownFormOnly(
+  // A square dance's line that is a square call's name is that call (ADR-010
+  // §9), until squares have a grammar of their own (ADR-007 §9, phase 3).
+  // Shorthands, the user's own, were matched above, as in every form.
+  final square = taxonomy?.form == DanceForm.square;
+  if (square) {
+    final call = _typedSquareCall(trimmed, dialect);
+    if (call != null) return [call];
+  }
+  final read = _ownFormOnly(
     trimmed,
     taxonomy,
     _parseLine(trimmed, taxonomy, dialect, ringDancers: ring),
   );
+  // An unread side of a meanwhile that is a square call's name is that call,
+  // as Re-check, which reads each stored side on its own, would make it
+  // *(agent's call: typing a line then gives what Re-check would)*.
+  return square
+      ? withBorrowedSides(read, (side, _) {
+          final call = _typedSquareCall(side, dialect);
+          return call == null ? null : [call];
+        })
+      : read;
 }
 
 /// [figures], read from the typed line [trimmed], when each is a figure of
@@ -578,9 +620,10 @@ List<Figure> _parseFreeTextFigureEntry(
 /// typed, with its count. Contra's grammar reads a square's line into
 /// contra's calls, and a dance's text is parsed only into its own form's
 /// (Hudson, 24 November 2026), so until squares have a grammar of their own
-/// such a line stays custom. Figures borrowed from another form, between
-/// contra and English dances only (ADR-010 §4.4), are read after this, by
-/// [parseFreeTextFigureEntry] with a `danceForm`.
+/// such a line stays custom; a square dance's line that is just a square
+/// call's name was read before this, as that call ([readSquareCallName],
+/// ADR-010 §9). Figures borrowed from another form are read after this, by
+/// [parseFreeTextFigureEntry] with a `danceForm` (ADR-010 §4.4).
 List<Figure> _ownFormOnly(
   String trimmed,
   Taxonomy? taxonomy,
@@ -946,6 +989,29 @@ Figure _placeClauseCount(
   return (text: line.text, beats: beats);
 }
 
+/// The square call [line] names, with a count typed on it (`allemande left
+/// (8)`), or `null` ([readSquareCallName], ADR-010 §9). A count that is not
+/// beats rides on the call as a note, as on any typed figure; a stray count
+/// is a miss.
+Figure? _typedSquareCall(
+  String line,
+  Dialect? dialect, {
+  TaxonomyRegistry? registry,
+}) {
+  final trimmed = line.trim();
+  if (trimmed.isEmpty || trimmed.length > maxFreeTextEntryLength) return null;
+  final split = _splitInlineBeats(trimmed);
+  if (split.hasStrayCount) return null;
+  final call = readSquareCallName(
+    split.text,
+    beats: split.beats,
+    dialect: dialect,
+    registry: registry,
+  );
+  final unread = split.unread;
+  return call == null || unread == null ? call : _withUnreadCount(call, unread);
+}
+
 Figure _typedCustom(String trimmed, int beats) => customFigure(
   scrubFigureText(trimmed),
   beats: beats,
@@ -1025,9 +1091,12 @@ List<Figure> _parseSplit(
   // dancer (`ones arch and dive`): only when no parse read it, so a line the
   // grammar reads keeps every fact it states. A role word in the dancer's place
   // (`ravens mad robin`) is read by the retries' meaning of it, as it is above.
-  // A square dance's line is still read with contra's names until squares get
-  // a parser of their own (ADR-007 §9, phase 3), so typed text never mixes
-  // `sq_` calls into the contra figures the grammar above reads.
+  // A square dance's line is read with contra's names here, as by the grammar
+  // above, and kept custom unless it reads as figures that fit a square dance
+  // ([_ownFormOnly]): a line that is just a square call's name was read before
+  // the grammar ([readSquareCallName], ADR-010 §9), and the rest waits for
+  // squares' own parser (ADR-007 §9, phase 3), so typed text never mixes `sq_`
+  // calls into the contra figures the grammar reads.
   final names = taxonomy == null || taxonomy.form == DanceForm.square
       ? contraTaxonomy
       : taxonomy;

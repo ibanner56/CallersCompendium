@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import 'package:compendium_core/compendium_core.dart';
 import 'package:compendium_core/src/imports/borrowed_figure_reading.dart';
+import 'package:compendium_core/src/imports/square_name_reader.dart';
 import 'package:test/test.dart';
 
 import '../storage/test_database.dart';
@@ -38,12 +39,15 @@ void main() {
     borrowingForms: DanceForm.values.toSet(),
   );
 
-  // A line read with [lender]'s grammar, as free-text entry reads it: no
-  // square reader yet, as in the shipped callers.
+  // A line read with [lender]'s grammar, as free-text entry reads it: a
+  // square lender by the name-only square reader (ADR-010 §9).
   List<Figure>? readAsLender(String line, Taxonomy lender) =>
       switch (lender.form) {
         DanceForm.contra || DanceForm.ecd => typed(line, lender),
-        DanceForm.square => null,
+        DanceForm.square => switch (readSquareCallName(line)) {
+          null => null,
+          final call => [call],
+        },
       };
 
   List<Figure>? borrowedWith(
@@ -238,8 +242,9 @@ void main() {
         DanceForm.square,
       ]);
 
-      // A fake square reader, as no square grammar exists yet, that reads
-      // the line as a square call no contra figure shadows.
+      // A fake square reader, as no square grammar exists yet and the
+      // name-only reader reads no such line, that reads the line as a square
+      // call no contra figure shadows.
       expect(withSquares.isShadowed('sq_separate', DanceForm.contra), isFalse);
       final asked = <DanceForm>[];
       final read = borrowedWith(withSquares, line, DanceForm.contra, (
@@ -257,10 +262,11 @@ void main() {
       expect(moves(read!), ['sq_separate']);
     });
 
-    test('a square lender is never read by the shipped readers', () {
+    test('a line that is no square call\'s name reaches the square lender '
+        'and is not read', () {
       // In an English dance with squares borrowing, a line contra leaves
-      // unread reaches the square lender, which the callers read as
-      // nothing until a square reader lands.
+      // unread reaches the square lender, whose name-only reader (ADR-010
+      // §9) reads nothing of it.
       final asked = <DanceForm>[];
       expect(
         borrowedWith(withSquares, 'siding', DanceForm.ecd, (line, lender) {

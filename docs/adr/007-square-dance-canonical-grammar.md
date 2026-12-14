@@ -1444,6 +1444,15 @@ step 3 of its §9): a contra or English dance's picker offers the other's
 figures. Reading text (ADR-010 §4.4) has not, so this section still
 describes free-text entry and the re-read of unrecognized lines.*
 
+*Note (14 December 2026): a square dance's line that is just a square
+call's name now reads as that call, in free-text entry and the re-read of
+unrecognized lines, as a stopgap until the square parser lands
+([ADR-010 §9](010-figures-borrowed-across-dance-forms.md#9-implementation),
+the name-only square reader); every other line of a square dance is still
+kept custom as above. The importers' adapters still leave a square's
+lines to the square parser, except the Dance Organiser import, which reads
+each clause as free-text entry does.*
+
 ### 12.4 Forward only and the promenade's direction
 
 The maintainer answered two questions from the held-squares archive work on
