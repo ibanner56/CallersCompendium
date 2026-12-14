@@ -134,6 +134,11 @@ List<Figure>? readSquareDanceLine(
 /// fits a square dance ([figureFitsForm]: a custom line, the structural
 /// containers and contra's stand still, the placeholder every form holds),
 /// else the line kept whole as [unread] gives it, an unread custom line.
+/// That line carries the counts [figures] state between them where they
+/// state more than [unread] read off the line: a spreadsheet's
+/// `(8) Swing partner; (8) Promenade` is 16 beats of text, as it was 16
+/// beats of contra figures (a figure that states no count is 0, so none is
+/// made up).
 ///
 /// A square dance's own reading is the square call's name
 /// ([readSquareDanceLine]); contra's grammar runs in it only for this, so a
@@ -148,9 +153,19 @@ List<Figure>? readSquareDanceLine(
 List<Figure> squareDanceOwnFigures(
   List<Figure> figures,
   Figure Function() unread,
-) => figures.every((figure) => figureFitsForm(figure, DanceForm.square))
-    ? figures
-    : [unread()];
+) {
+  if (figures.every((figure) => figureFitsForm(figure, DanceForm.square))) {
+    return figures;
+  }
+  final line = unread();
+  final stated = figures.fold(0, (sum, figure) => sum + figure.beats);
+  return [
+    if (stated > line.beats)
+      line.copyWith(params: {...line.params, 'beats': stated})
+    else
+      line,
+  ];
+}
 
 /// The figures a line of a dance of [danceForm] gives when the dance's own
 /// reading of it leaves it unread ([leavesLineUnread]), or null when it

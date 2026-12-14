@@ -804,6 +804,36 @@ void main() {
       );
     });
 
+    test("a square row's line contra reads into figures squares have their "
+        'own of keeps every count its clauses state', () async {
+      // `(8) Swing partner; (8) Promenade` stays text in a square dance (a
+      // swing and a promenade are squares' own; ADR-010 §9, the maintainer's
+      // decision on the flip), and a multi-line cell keeps the line whole:
+      // it carries both clauses' counts, so the cell adds up as it did when
+      // the line came in as contra figures.
+      final batch = await plan(
+        'Title,Form,Figures\r\n'
+        'A,square,"A1  (8) Swing partner; (8) Promenade\n'
+        'A2  (16) California twirl"\r\n',
+        CsvImportMapping(
+          separator: ',',
+          hasHeader: true,
+          columns: const [
+            CsvColumnMapping(CsvColumnTarget.title),
+            CsvColumnMapping(CsvColumnTarget.form),
+            CsvColumnMapping(CsvColumnTarget.figures),
+          ],
+        ),
+      );
+      final figures =
+          (batch.records.single.draft.dance.figuresSource as DecodedFigures)
+              .figures;
+      expect(
+        [for (final f in figures) (f.move, f.beats)],
+        [(customMoveId, 16), ('california_twirl', 16)],
+      );
+    });
+
     test("a row with no type is English on an English formation, else the "
         "caller's choice where it holds the formation, else contra", () async {
       Future<Dance> danceOf(String formation, {DanceForm? defaultForm}) async {

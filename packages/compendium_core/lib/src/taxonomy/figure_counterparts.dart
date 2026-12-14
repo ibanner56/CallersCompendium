@@ -404,9 +404,10 @@ final class FigureCounterparts {
   /// home form's definition.
   /// Its own figures come first, so a lookup by name that keeps the first
   /// match finds the dance's own; it is not a vocabulary to read text with
-  /// (use [TaxonomyRegistry.forForm]). Identical to `forForm(form)` when
-  /// that already resolves every borrowing form's IDs (an English dance's,
-  /// which lays ECD's over contra's).
+  /// (use [TaxonomyRegistry.forForm]). Identical to `forForm(form)` only
+  /// when that already resolves every lending form's IDs, which, with squares
+  /// borrowing, no shipped form's does: an English dance's lays ECD's over
+  /// contra's but holds no square call.
   Taxonomy figureTaxonomy(DanceForm form) => _figureTaxonomies[form]!;
 
   Taxonomy _figureTaxonomyOf(DanceForm form) {

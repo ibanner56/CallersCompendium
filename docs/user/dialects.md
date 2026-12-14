@@ -102,8 +102,9 @@ details, the dance editor's figure rows and their wording override preview,
 Perform, programs, prints and exports. The Move box, where you choose or change
 a figure, does not use the other type's names.
 
-A square dialect lists contra's moves as well as the square calls, and a
-square dance that holds contra figures, such as one made before the app had
+A square dialect offers only the square calls to name; a name it already
+holds for a contra move still shows there, marked as contra's. A square
+dance that holds contra figures, such as one made before the app had
 square calls, shows them in your contra dialect's names and wording, with
 your square role terms. A name or wording your square dialect gives a contra
 move is not used for them.

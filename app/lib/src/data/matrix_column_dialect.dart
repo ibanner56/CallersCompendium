@@ -14,8 +14,9 @@ import 'package:compendium_core/compendium_core.dart';
 ///
 /// A figure whose dances are all of one form that borrows it
 /// ([FigureCounterparts.isBorrowed]: a square call in contra dances, say)
-/// reads in that form's wording dialect instead ([DialectsByForm.wordingFor], ADR-010 §4.7): its name and
-/// wording are its home form's dialect's, its role terms the dances' form's.
+/// reads in that form's wording dialect instead ([DialectsByForm.wordingFor],
+/// ADR-010 §4.7): its name and wording are its home form's dialect's, its
+/// role terms the dances' form's.
 ///
 /// [usedBy] and [program] are asked for only when the figure's form is one
 /// that borrows ([FigureCounterparts.borrowingForms]: every form, as
