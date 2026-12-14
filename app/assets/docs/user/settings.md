@@ -790,17 +790,26 @@ becomes a regular feature.
 - **Skip unused imported dances** (off) — uploads less from a large imported
   collection; a dance used in a program, or linked from another dance, is
   always included.
-- **Status** — when this device last synced, and any notice that needs you,
-  with **Sync now** and **Copy details**.
-- **Your sync phrase** — hidden until you choose **Show sync phrase**. Anyone
-  who has it can open your shared library, so enter it only on your own
-  devices.
+Under **Status**, once Device Sync is on:
+
+- **Your sync phrase** — once this device is connected; hidden until you choose
+  **Show sync phrase**. Anyone who has it can open your shared library, so
+  enter it only on your own devices.
+- **The status line** — when this device last synced, and any notice that needs
+  you, with **Connect** until this device is connected and **Copy details** for
+  a problem. Once connected, the server this device syncs with is named below
+  it.
+- **Sync now** — once this device is connected; syncs at once, without
+  waiting.
+- **Choose which version to keep** — shown while a change made on two devices
+  needs your choice. See
+  [choosing which version to keep](./device-sync.md#choosing-which-version-to-keep).
 - **Sync decisions** — how conflicts sync can't settle on its own are
   resolved. See [Sync decisions](./device-sync.md#sync-decisions).
-- **Other devices** — what else is connected to the store, and removing a
-  device you no longer use.
 - **Disconnect this device** — stops syncing here; your library stays as it is,
   here and on your other devices.
+- **Other devices** — what else is connected to the store, and removing a
+  device you no longer use.
 - **Disconnect all devices and delete the store** — removes everything the
   store holds, for every device. This can't be undone.
 

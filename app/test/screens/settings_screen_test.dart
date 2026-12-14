@@ -7629,6 +7629,17 @@ void main() {
         find.byKey(const ValueKey('sync-disconnect')).hitTestable(),
         findsOneWidget,
       );
+      // The row was below the fold: choosing it scrolled the page.
+      final page = find
+          .descendant(
+            of: find.byType(DeviceSyncSection),
+            matching: find.byType(Scrollable),
+          )
+          .first;
+      expect(
+        tester.state<ScrollableState>(page).position.pixels,
+        greaterThan(0),
+      );
     });
 
     testWidgets('the custom date pattern is not offered while Date format is '
