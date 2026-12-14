@@ -3604,8 +3604,9 @@ If the amended change needs that pass to re-run, it needs a marker of its own.
       next edit, as for the petronella's new slots. Until then a stated `who`
       still shows, in front of the wording's line (and before "single file"),
       rather than leaving a line that reads as everyone's. A wording that
-      places `{who}` puts it where it says. The dialect editor's preview
-      figure states no `who`, so the slot does not show there.
+      places `{who}` puts it where it says, and the dialect editor previews
+      such a wording with the larks doing it, since a figure at its defaults
+      is everyone's and the slot would show nothing.
     - **One word, two meanings:** a line such as `Neighbors left-hand star`
       names whom you star with (the whole ring), and now reads as `who:
       neighbors`, which the rubric defers though the figure is a whole-ring
