@@ -112,7 +112,6 @@ void main() {
   // "&" and "+" belong in names and fixed labels where space is short, and in
   // text the user types. Everything else says "and". Keys kept, with why.
   const symbolAllowed = <String, String>{
-    'settingsLanguageRegionTitle': 'fixed heading',
     'settingsGlossaryTitle': 'fixed heading',
     'settingsGeneralBackupRestoreHeader': 'fixed heading',
     'settingsDialectDanceDetailsHeader': 'fixed heading',

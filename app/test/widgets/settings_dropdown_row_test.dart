@@ -293,4 +293,48 @@ void main() {
     );
     expect(tester.widget<ListTile>(find.byType(ListTile)).trailing, isNull);
   });
+
+  // A dropdown as wide as its longest entry, in a row too narrow for it, filled
+  // the whole tile, which a ListTile refuses to lay out. The date formats do
+  // it: each entry carries an example date.
+  testWidgets(
+    'a dropdown wider than the row is capped, leaving the title room',
+    (tester) async {
+      await setScreenSize(tester, const Size(480, 800));
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Scaffold(
+            body: SettingsDropdownRow(
+              title: 'Date format',
+              subtitle: const Text('Subtitle'),
+              dropdownBuilder: (expanded, label) => AppDropdownField<int>(
+                key: const ValueKey('row-dropdown'),
+                compact: true,
+                semanticLabel: label,
+                fillWidth: expanded,
+                value: 1,
+                onChanged: (_) {},
+                entries: [
+                  AppDropdownEntry(value: 1, label: 'A' * 80),
+                  const AppDropdownEntry(value: 2, label: 'Two'),
+                ],
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(tester.takeException(), isNull);
+      expect(
+        tester.widget<ListTile>(find.byType(ListTile)).trailing,
+        isNotNull,
+        reason: 'the row is still inline at 480 dp',
+      );
+      expect(
+        tester.getSize(find.byKey(const ValueKey('row-dropdown'))).width,
+        lessThanOrEqualTo(480 * SettingsDropdownRow.maxInlineDropdownShare),
+      );
+    },
+  );
 }

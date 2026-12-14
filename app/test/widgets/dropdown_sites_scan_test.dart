@@ -127,7 +127,7 @@ const _sites = <String, List<(String, String)>>{
   'lib/src/screens/settings/program_section.dart': [
     ("const ValueKey('program-venue-call-count')", 'false'),
   ],
-  'lib/src/screens/settings/regional_section.dart': [
+  'lib/src/screens/settings/regional_settings_tiles.dart': [
     ("const ValueKey('regional-language')", 'false'),
     ("const ValueKey('regional-date-format')", 'false'),
     ("const ValueKey('regional-first-day-of-week-dropdown')", 'false'),

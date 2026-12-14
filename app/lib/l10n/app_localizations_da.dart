@@ -1863,9 +1863,6 @@ class AppLocalizationsDa extends AppLocalizations {
   String get commonSystemDefault => 'Systemstandard';
 
   @override
-  String get settingsLanguageRegionTitle => 'Sprog og region';
-
-  @override
   String get settingsRegionalFormatsHeader => 'Formater';
 
   @override

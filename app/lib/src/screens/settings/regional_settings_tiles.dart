@@ -1,4 +1,4 @@
-// Part of the Settings screen, split by section (Stage-7 item 7.2).
+// Part of the Settings screen: the General section's Language and Formats groups.
 import 'package:material_ui/material_ui.dart';
 
 import '../../data/date_format_scope.dart';
@@ -14,21 +14,25 @@ import '../../widgets/section_header.dart';
 import '../../widgets/settings_dropdown_row.dart';
 import '../../widgets/app_dropdown_field.dart';
 
-/// The Language & region settings section (ROADMAP G.8): the app-language
-/// selector, the date-format preference, and the first-day-of-week preference.
+/// The Language and Formats groups at the top of the General settings section
+/// (ROADMAP G.8): the app-language selector, the date-format preference, and
+/// the first-day-of-week preference. They were once their own "Language &
+/// region" section.
 ///
 /// Owns the writes for all three live controls and reads their live scopes so
 /// the UI (and the rest of the app) re-renders immediately when a value
 /// changes. First-day-of-week is honored by the "this week" header strip on
 /// the Programs list (`WeekdayHeaderStrip`) — see `docs/dev/localization.md`.
-class RegionalSection extends StatefulWidget {
-  const RegionalSection({super.key});
+/// Lays its rows out in a [Column] for [GeneralSection]'s list to hold, as
+/// [CalendarSettingsTiles] does for the Program section.
+class RegionalSettingsTiles extends StatefulWidget {
+  const RegionalSettingsTiles({super.key});
 
   @override
-  State<RegionalSection> createState() => _RegionalSectionState();
+  State<RegionalSettingsTiles> createState() => _RegionalSettingsTilesState();
 }
 
-class _RegionalSectionState extends State<RegionalSection> {
+class _RegionalSettingsTilesState extends State<RegionalSettingsTiles> {
   /// Holds the in-progress custom date pattern (issue #584). Seeded once from
   /// the persisted setting; the field is only shown when Custom is selected.
   late final TextEditingController _customPatternController;
@@ -134,7 +138,7 @@ class _RegionalSectionState extends State<RegionalSection> {
   }
 }
 
-/// The Language & region section's presentational body (ROADMAP G.8).
+/// The Language and Formats groups' presentational body (ROADMAP G.8).
 ///
 /// Ships three live controls — the app-language selector, the date-format
 /// preference (how program event dates render), and the first-day-of-week
@@ -214,7 +218,9 @@ class _RegionalView extends StatelessWidget {
     // System default + every locale the app ships a translation for. Dropping a
     // new app_<locale>.arb into lib/l10n/ adds it here with no code change.
     final localeOptions = <Locale?>[null, ...AppLocalizations.supportedLocales];
-    return ListView(
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         SectionHeader(title: l10n.settingsRegionalLanguageHeader),
         SettingsDropdownRow(
