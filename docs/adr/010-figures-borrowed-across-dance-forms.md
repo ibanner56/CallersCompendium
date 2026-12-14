@@ -1342,6 +1342,16 @@ What a user sees change:
   between" holds for contra's figures squares have no call for, which come
   back as borrowed figures; it does not hold for the shadowed ones, which
   until ADR-007 phase 3's square grammar now stay text in every path alike.
+  *The maintainer decided* (14 December 2026, #2903) that this is right:
+  "Figures that exist in the squares taxonomy that would fail to parse,
+  because we don't have a full importer for squares yet, should not take a
+  matching figure from another form as a borrowed figure. They either stay
+  custom square dance figures, even though they would parse in a different
+  taxonomy (less work), or they parse in that other taxonomy then convert
+  back using a known mapping (probably too much work)"; the first is what
+  this does. Reading square dances from text is a separate issue from this
+  record ("it's not like it's a new problem, it was an issue before this
+  ADR too").
   Contra's stand still, the placeholder a new dance starts with, still
   reads in a square dance (below).
 - **Contra and English dances.** A line both of the dance's other readers
@@ -1358,8 +1368,9 @@ What a user sees change:
   (the legacy contra figures many square dances still hold from before the
   square taxonomy) are therefore no longer shown for a figure borrowed into
   a square dance, in the dance's views or a program's matrix. This follows
-  from §4.7 and the revision of §4.8; it is flagged for the maintainer,
-  since a user with a customised square dialect will notice it.
+  from §4.7 and the revision of §4.8. *The maintainer decided* (14
+  December 2026, #2903): "Follow §4.7"; the changelog and the user guide
+  say so, since a user with a customised square dialect will notice it.
 
 *Agent's call:* a square dance's own reading keeps, of contra's grammar,
 only what fits a square dance (`figureFitsForm`: contra's stand still, and
