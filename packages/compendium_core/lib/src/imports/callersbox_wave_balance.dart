@@ -1,6 +1,7 @@
 import '../model/figure.dart';
 import 'callersbox_figure_dialect.dart';
 import 'figure_parser.dart';
+import 'structured_draft.dart' show customFigure;
 
 // The Caller's Box's balance-wave lines read where they stand: the decoder of
 // a custom `Balance wave of four (…)`, `Balance long wave (…)` or `Balance
@@ -9,6 +10,53 @@ import 'figure_parser.dart';
 // (`CallersBoxAdapter`, which also folds a balance into the wave beside it)
 // and the typed-entry and Re-check readers ([tcbWaveBalanceFrontEnd]) share
 // it, and the three cannot disagree about a line read alone.
+
+/// Reads a balance-wave line as typed or re-checked as an import reads it
+/// alone (#3023): the same decoders, over the same scrubbed text, so the three
+/// surfaces give one reading. Only a line with a `(…)` annotation, the part
+/// the shared grammar would otherwise keep as a note beside a balance of
+/// everyone (`Balance wave of four (NR,WL)`), and only the shapes the
+/// import reads without the figure before it: a wave of four, a long wave,
+/// and a wave of two. A line with no annotation (`Balance wave of four`),
+/// whose reading the shared grammar leaves to custom text, is not read here
+/// *(agent's call: not in the survey's T2 lines)*.
+///
+/// It is passed as a front end to the two typed-entry and Re-check readers,
+/// not added to `tcbFigureFrontEnd` or the shared fan-out list: the import
+/// adapter's folds need these lines as custom text (`_isBalanceWaveLine`), and
+/// the fan-out's other consumers (CSV, Caller's Companion, export) did not ask
+/// for it. Its reading is clean (no note beyond the decoded one), so the
+/// fan-out takes it over the shared grammar's note-bearing balance.
+final FigureFrontEnd tcbWaveBalanceFrontEnd = FigureFrontEnd(
+  preRecognizers: [_waveBalanceLine],
+  // A front end with no hooks is the whole shared grammar, which would read
+  // every other line too and win ahead of the sources'; this one reads its
+  // balance-wave lines and declines the rest to custom, which the fan-out
+  // ignores.
+  declineToCustom: _isNotWaveBalanceLine,
+);
+
+bool _isNotWaveBalanceLine(String scrubbed) =>
+    _waveBalanceLine(scrubbed) == null;
+
+/// The reading of [scrubbed] as a standalone balance-wave line, or `null`.
+FigureMatch? _waveBalanceLine(String scrubbed) {
+  if (!scrubbed.contains('(')) return null;
+  final line = customFigure(scrubbed.trim());
+  final read =
+      tcbBalanceWaveAsFormMove(line) ??
+      tcbRoleBalanceInWaveOfTwo(line) ??
+      tcbPairBalanceInWaveOfTwo(line);
+  if (read == null || read.isCustom) return null;
+  return FigureMatch(
+    read.move,
+    params: {
+      for (final e in read.params.entries)
+        if (e.key != 'beats') e.key: e.value,
+    },
+    note: read.note,
+  );
+}
 
 /// The text of a custom figure, trimmed, or `''`.
 String _customText(Figure f) {

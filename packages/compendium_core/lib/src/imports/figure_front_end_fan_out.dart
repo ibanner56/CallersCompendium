@@ -4,6 +4,7 @@ import '../taxonomy/param_types.dart';
 import '../taxonomy/taxonomy.dart';
 import 'callers_companion_mapping.dart';
 import 'callersbox_figure_dialect.dart';
+import 'callersbox_wave_balance.dart';
 import 'contradb_figure_dialect.dart';
 import 'figure_parser.dart';
 import 'figure_text_scrub.dart';
@@ -32,6 +33,17 @@ final List<FigureFrontEnd> figureFanOutFrontEnds = List.unmodifiable([
   contraDbHtmlFigureFrontEnd,
   tcbFigureFrontEnd,
   callersCompanionFigureFrontEnd,
+]);
+
+/// The front-ends typed entry and Re-check fan out across: [figureFanOutFrontEnds]
+/// with [tcbWaveBalanceFrontEnd] ahead of them, so a `Balance wave of four
+/// (SRNL,1R)` line reads as the Caller's Box import reads it (#3023) instead
+/// of as a balance of everyone with the line's words as the note. The other
+/// consumers of [figureFanOutFrontEnds] (CSV, Caller's Companion, export) keep
+/// the shorter list.
+final List<FigureFrontEnd> typedFigureFrontEnds = List.unmodifiable([
+  tcbWaveBalanceFrontEnd,
+  ...figureFanOutFrontEnds,
 ]);
 
 /// How a fan-out attempt ranks. The fan-out prefers a [clean] structured parse
@@ -134,7 +146,12 @@ _AttemptTier _classify(
   Taxonomy? taxonomy,
 }) {
   if (result.isEmpty || result.any((f) => f.isCustom)) return _AttemptTier.none;
+  // [tcbWaveBalanceFrontEnd] is exempt too: it reads only a whole line that is
+  // one balance wave (an anchored match, so a `;`-compound or `||` line never
+  // reaches it), and builds its note with `combineFigureNotes` (`wave of two;
+  // (L;R)`), a joiner, not absorbed source syntax.
   if (!identical(frontEnd, tcbFigureFrontEnd) &&
+      !identical(frontEnd, tcbWaveBalanceFrontEnd) &&
       result.any((f) => _noteSwallowedCompound(f.note))) {
     return _AttemptTier.none;
   }

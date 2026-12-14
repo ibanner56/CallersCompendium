@@ -973,6 +973,8 @@ List<Figure> _parseSplit(
     beats: split.beats,
     taxonomy: taxonomy,
     demoteNoteTails: true,
+    // A balance-wave line reads as an import reads it (#3023).
+    frontEnds: typedFigureFrontEnds,
   );
   // A container counts as a miss when nothing inside it was read
   // (`leads swing while follows chain` as typed is two unread halves).

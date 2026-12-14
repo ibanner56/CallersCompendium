@@ -485,6 +485,8 @@ Figure? _upgradeFromLine(
               // note must stay custom, or this upgrade would undo the
               // demotion that made it one.
               demoteNoteTails: true,
+              // A balance-wave line reads as an import reads it (#3023).
+              frontEnds: typedFigureFrontEnds,
             );
   // A side of a meanwhile, or a part of a modifier, reads a forward and back
   // as an import now reads that side ([forwardAndBackSide], #2808), so a
