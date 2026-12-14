@@ -1371,27 +1371,21 @@ What a user sees change:
   from §4.7 and the revision of §4.8. *The maintainer decided* (14
   December 2026, #2903): "Follow §4.7"; the changelog and the user guide
   say so, since a user with a customised square dialect will notice it.
-- **A figure an earlier lender has one of its own like.** The review of
-  this change found that a square dance's lenders could give the same
-  words two forms' figures by path: free-text entry's contra grammar reads
-  a bare `mad robin`, but Re-check's and the Caller's Companion and
-  spreadsheet importers' does not, so the English lender read it there as
-  ECD's mad robin (likewise `orbit`, `gate`, `contra corners`, `circular
-  hey`, `dolphin hey`, `hey for three`, `turn as a couple`). *The
-  maintainer decided* (14 December 2026, #2903): "If a dance form carries
-  a figure, that figure should be used for dances within that form. If a
-  figure does not parse in its home form, it should not fall through to
-  another dance form (nor should the figure be offered from the foreign
-  taxonomy in the editor). It should decline to custom and fixing those
-  lines remains open work for each of those taxonomies and their parsers."
-  So a lender's reading is not taken when any figure in it is one an
-  earlier lender in the dance's order has a figure of its own like
-  (`isShadowed` in that lender's form), and the line stays text: in a
-  square dance, ECD's mad robin is contra's to read. The picker already
-  offered only the earlier lender's figure. Every path now gives the same
-  form for each of the 94 contra and English names alone in a square
-  dance; what contra's import grammar leaves unread of them is that
-  grammar's open work.
+- **One name, two lenders' figures, by path.** The review of this change
+  found that a square dance's lenders give some names a contra figure in
+  one path and an English one in another: free-text entry's contra grammar
+  reads a bare `mad robin`, but Re-check's and the Caller's Companion and
+  spreadsheet importers' does not, so the English lender reads it there,
+  as ECD's mad robin (likewise `orbit`, `gate`, `contra corners`,
+  `circular hey`, `dolphin hey`, `hey for three`, `turn as a couple`).
+  *The maintainer decided* (14 December 2026,
+  [#2903 comment 7714281551](https://github.com/ibanner56/CallersCompendium/issues/2903#issuecomment-7714281551),
+  as clarified there) that this is the rule working: a figure the dance's
+  own form has is never borrowed (§4.4), but one it does not have is
+  borrowed from the lenders in the dance's order, even where an earlier
+  lender has a figure like it too ("We identified a borrowing order for
+  each dance form and that should be honored"). What contra's import
+  grammar leaves unread of those names is that grammar's open work.
 
 *Agent's call:* a square dance's line that stays text because contra
 reads it into figures squares have their own of keeps the counts contra's

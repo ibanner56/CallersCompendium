@@ -757,10 +757,7 @@ declines the collapse.
   reading leaves unrecognized is read by its lenders in turn, each giving
   the reading a dance of its form would give it, and the first that reads
   the whole line decides; its reading is kept only when none of its figures
-  is shadowed in the dance, nor one that an earlier lender has a figure of
-  its own like (the maintainer, 14 December 2026: in a square dance, ECD's
-  mad robin is contra's to read, so a bare `mad robin` contra's import
-  grammar leaves unread stays custom). A contra dance's lenders are English then
+  is shadowed in the dance. A contra dance's lenders are English then
   squares, an English dance's contra then squares, and a square dance's
   contra then English (squares joined borrowing in ADR-010 §9, "the
   flip"); the square lender reads a square call's name. A square dance's

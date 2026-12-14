@@ -34,8 +34,9 @@ bool moveFitsForm(String move, DanceForm form, {TaxonomyRegistry? registry}) {
 /// only figures that pass this (Hudson, 24 November 2026: "we should not
 /// parse out figures from the wrong taxonomy - we need to match the selected
 /// dance type"): a square's line that only contra's grammar can read stays a
-/// custom line, not a contra call. Between contra and English dances the
-/// maintainer revised that ruling (ADR-010 §7, questions 1 and 6): a line the
+/// custom line, not a contra call. Between the forms that borrow (every form
+/// since squares joined, ADR-010 §9) the maintainer revised that ruling
+/// (ADR-010 §7, questions 1 and 6): a line the
 /// dance's own grammar leaves unread may then be read with a lending form's,
 /// as that form's figures, which do not pass this. The readers take such a
 /// reading only when none of its figures is shadowed in the dance

@@ -1576,8 +1576,7 @@ dance, a line that is just a square call's name, such as `grand square`, is
 upgraded to that call (the call's own name: Re-check doesn't read your
 dialect's names for calls); its other lines are tried as contra and then
 English figures, as a typed line is, and stay as they are when what they
-read is a figure squares have one of their own for, or an English figure
-contra has one of its own for, such as a mad robin. Re-check upgrades lines only to
+read is a figure squares have one of their own for. Re-check upgrades lines only to
 figures that come with the app, never to [your own figures](#your-own-figures).
 
 A star promenade line is upgraded only in a dance imported from ContraDB, The
