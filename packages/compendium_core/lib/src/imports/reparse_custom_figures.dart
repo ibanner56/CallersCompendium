@@ -49,8 +49,9 @@ const int maxReparseTextLength = 2000;
 ///   a square's line is never upgraded to a contra call. The one exception
 ///   is a figure borrowed from another form (ADR-010 §4.4): in a contra or
 ///   English dance, a line the dance's own grammar does not read is read
-///   with the other form's, and replaced when the whole line reads as that
-///   form's figures, none of them shadowed in the dance ([readBorrowedFigures]): `siding` in a contra dance becomes
+///   with its lending forms' in turn, and replaced when the first that reads
+///   the whole line reads it as that form's figures, none of them shadowed
+///   in the dance ([readBorrowedFigures]): `siding` in a contra dance becomes
 ///   ECD's siding. A square dance's line never is. If the re-parse still
 ///   degrades to custom (no confident match), the original figure is kept
 ///   unchanged (still import-gap). This makes the operation idempotent: a
@@ -345,9 +346,9 @@ bool _isLegalContainerChild(Figure parent, Figure child) {
 ///
 /// The line is read with [taxonomy]'s grammar first. With [borrowFor], the
 /// form of the dance it is in, a line that grammar leaves unread is read
-/// with the other borrowing form's, and taken when the whole line reads as
-/// that form's figures, none shadowed in the dance (ADR-010 §4.4,
-/// [readBorrowedFigures]).
+/// with each lending form's in turn, and taken when the first that reads the
+/// whole line reads it as that form's figures, none shadowed in the dance
+/// (ADR-010 §4.4, [readBorrowedFigures]).
 Figure? _tryUpgrade(
   Figure figure,
   Taxonomy? taxonomy, {
@@ -395,8 +396,15 @@ Figure? _tryUpgrade(
   final own = readWith(taxonomy);
   if (own != null) return own;
   return readBorrowedFigures(borrowFor, line: line.text, (lender) {
-    final read = readWith(lender);
-    return read == null ? null : [read];
+    switch (lender.form) {
+      case DanceForm.contra || DanceForm.ecd:
+        final read = readWith(lender);
+        return read == null ? null : [read];
+      // No square grammar yet (ADR-007 §9, phase 3); a name-only square
+      // reader is planned (#2903).
+      case DanceForm.square:
+        return null;
+    }
   })?.single;
 }
 

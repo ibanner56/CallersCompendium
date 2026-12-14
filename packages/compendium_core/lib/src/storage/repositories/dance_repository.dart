@@ -4207,7 +4207,7 @@ class DanceRepository {
   /// read has no such rows, and nothing to upgrade.
   Future<List<String>> _borrowedTwinCandidateIds() async {
     final ids = <String>{};
-    for (final form in borrowingForms) {
+    for (final form in shippedCounterparts.borrowingForms) {
       final own = ownFigureForm(form);
       final sources = {
         for (final table in shippedCounterparts.twinTables)

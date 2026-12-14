@@ -574,9 +574,10 @@ class ContraDbHtmlAdapter implements SourceAdapter {
 /// (ADR-010 §4.4, [readBorrowedFigures]). An English row is read as an import
 /// reads an English line ([readEcdLineFigures]: no ring of dancers and no
 /// meter, which a ContraDB page does not state), the row's progression mark
-/// on its last figure; a contra row by ContraDB's own reading. The reading is
-/// taken only when the whole row reads as the other form's figures and none
-/// of them is shadowed in the dance; a square dance's row, or one of a dance
+/// on its last figure; a contra row by ContraDB's own reading; a square
+/// lender's not at all, as yet. The reading is taken only when the whole row
+/// reads as the lending form's figures and none of them is shadowed in the
+/// dance; a square dance's row, or one of a dance
 /// of no known form, is never read again.
 List<Figure>? readContraDbBorrowedFigures(
   String scrubbed, {
@@ -586,15 +587,23 @@ List<Figure>? readContraDbBorrowedFigures(
 }) => readBorrowedFigures(
   danceForm,
   line: scrubbed,
-  (lender) => lender.form == DanceForm.ecd
-      ? readEcdLineFigures(scrubbed, beats: beats, progression: progression)
-      : [
-          ?parseContraDbFigureLine(
-            scrubbed,
-            beats: beats,
-            progression: progression,
-            scrub: (s) => s,
-            fromContraDb: true,
-          ),
-        ],
+  (lender) => switch (lender.form) {
+    DanceForm.ecd => readEcdLineFigures(
+      scrubbed,
+      beats: beats,
+      progression: progression,
+    ),
+    DanceForm.contra => [
+      ?parseContraDbFigureLine(
+        scrubbed,
+        beats: beats,
+        progression: progression,
+        scrub: (s) => s,
+        fromContraDb: true,
+      ),
+    ],
+    // No square reading here: square calls in imports are the maintainer's
+    // to coordinate (#2903).
+    DanceForm.square => null,
+  },
 );

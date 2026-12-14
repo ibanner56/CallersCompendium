@@ -906,8 +906,8 @@ class _FigureListEditorState extends State<FigureListEditor>
         context,
         widget.taxonomy,
       ),
-      // A line the dance's own figures leave unrecognized is read with the
-      // other borrowing form's grammar (ADR-010 §4.4).
+      // A line the dance's own figures leave unrecognized is read with its
+      // lending forms' grammars (ADR-010 §4.4).
       danceForm: BorrowedFiguresScope.danceFormReadOf(context),
       shorthands: widget.shorthandMappings,
       dialect: _dialect,
@@ -988,8 +988,8 @@ class _FigureListEditorState extends State<FigureListEditor>
         context,
         widget.taxonomy,
       ),
-      // A line the dance's own figures leave unrecognized is read with the
-      // other borrowing form's grammar (ADR-010 §4.4).
+      // A line the dance's own figures leave unrecognized is read with its
+      // lending forms' grammars (ADR-010 §4.4).
       danceForm: BorrowedFiguresScope.danceFormReadOf(context),
       shorthands: widget.shorthandMappings,
       dialect: _dialect,

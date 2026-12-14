@@ -371,7 +371,7 @@ class CcFigureLineCache {
 /// figure via [parseFigureLinesFanOut], or [parseEcdFigureLine] for a dance
 /// whose Type is English (the parse-never-fails invariant), or, where that
 /// reading leaves a contra or English dance's line unrecognized, as figures
-/// borrowed from the other form ([readBorrowedFigures], ADR-010 §4.4). This
+/// borrowed from another form ([readBorrowedFigures], ADR-010 §4.4). This
 /// is the single unit both the text adapter and the `.USR` reader call.
 ///
 /// The draft's identity is disposable: [newId] (default [uuidV4]) and
@@ -724,8 +724,8 @@ CcDanceMapping mapCallersCompanionDance(
       final own = ecd
           ? readEnglish(line, ringDancers: ring, beatsPerBar: bar)
           : readContra(line);
-      // A line the dance's own reading leaves unrecognized is read as the
-      // other form's line, and kept as that form's figures when the whole
+      // A line the dance's own reading leaves unrecognized is read as a
+      // lending form's line, and kept as that form's figures when the whole
       // line reads and none is shadowed in the dance (ADR-010 §4.4): a
       // contra dance's `(8) Siding` is ECD's siding. A contra dance gives an
       // English reading no ring of dancers to count a circle's places by.
@@ -735,9 +735,16 @@ CcDanceMapping mapCallersCompanionDance(
             ? readBorrowedFigures(
                     form,
                     line: line,
-                    (lender) => lender.form == DanceForm.ecd
-                        ? readEnglish(line, beatsPerBar: barBeats.beatsPerBar)
-                        : readContra(line),
+                    (lender) => switch (lender.form) {
+                      DanceForm.ecd => readEnglish(
+                        line,
+                        beatsPerBar: barBeats.beatsPerBar,
+                      ),
+                      DanceForm.contra => readContra(line),
+                      // No square reading here: square calls in imports are
+                      // the maintainer's to coordinate (#2903).
+                      DanceForm.square => null,
+                    },
                   ) ??
                   own
             : own,

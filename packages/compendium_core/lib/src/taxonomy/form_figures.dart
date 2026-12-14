@@ -36,7 +36,7 @@ bool moveFitsForm(String move, DanceForm form, {TaxonomyRegistry? registry}) {
 /// dance type"): a square's line that only contra's grammar can read stays a
 /// custom line, not a contra call. Between contra and English dances the
 /// maintainer revised that ruling (ADR-010 §7, questions 1 and 6): a line the
-/// dance's own grammar leaves unread may then be read with the other form's,
+/// dance's own grammar leaves unread may then be read with a lending form's,
 /// as that form's figures, which do not pass this. The readers take such a
 /// reading only when none of its figures is shadowed in the dance
 /// (`readBorrowedFigures` in `borrowed_figure_reading.dart`, ADR-010 §4.4).

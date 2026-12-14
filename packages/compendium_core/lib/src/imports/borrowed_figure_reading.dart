@@ -6,30 +6,9 @@ library;
 import '../model/enums.dart';
 import '../model/figure.dart';
 import '../taxonomy/figure_counterparts.dart';
-import '../taxonomy/form_figures.dart';
 import '../taxonomy/taxonomy.dart';
 import '../taxonomy/user_figure_use.dart' show hasUserFigureReferenceKeys;
 import 'callersbox_figure_dialect.dart' show isPassListSequence;
-
-/// The form whose grammar reads a line, in a dance of [danceForm], that the
-/// dance's own form's grammar did not (ADR-010 §4.4): the other of
-/// [borrowingForms] (contra for an English dance, English for a contra
-/// dance). Null for a form that borrows from none, a square dance (ADR-010
-/// §4.8), so a square's line never falls back, and nothing falls back to
-/// the square grammar.
-DanceForm? lendingFormOf(
-  DanceForm danceForm, {
-  FigureCounterparts? counterparts,
-}) {
-  final c = counterparts ?? shippedCounterparts;
-  if (!borrowingForms.contains(danceForm)) return null;
-  final own = ownFigureForm(danceForm, registry: c.registry);
-  final others = [
-    for (final form in borrowingForms)
-      if (form != own && c.registry.ownTaxonomy(form) != null) form,
-  ];
-  return others.length == 1 ? others.single : null;
-}
 
 /// Whether [figures] holds a line its reader did not read: a custom line
 /// the reader made of it ([CustomOrigin.importGap]), at any depth. A custom
@@ -73,19 +52,31 @@ bool takesBorrowedReading(
 /// own form's grammar did not read the line: the dance's own reading always
 /// wins.
 ///
+/// The line is tried with each of the dance's lending forms in turn
+/// ([FigureCounterparts.lendingFormsOf]), and **the first that reads it
+/// decides** (the maintainer's decision, 14 December 2026, #2903 comment
+/// 7691973473): its reading is taken when [takesBorrowedReading] does, and
+/// otherwise (a figure of it shadowed in the dance, say) the line gives
+/// none, whatever a later lender would make of it. A lender *reads* the line
+/// when [read] gives it a non-empty reading that leaves nothing unread
+/// ([leavesLineUnread]: no import-gap custom line at any depth); a null or
+/// empty reading, or one with a line left unread, passes the line on to the
+/// next lender *(agent's call: "reads the whole line" is the readers' own
+/// test of a line read, so a reading holding a figure of a third form, or a
+/// custom line the user's words made, still decides, and is not taken)*.
+///
 /// [read] reads the line as the caller reads one of a dance whose form's
 /// taxonomy is the one it is given (`TaxonomyRegistry.forForm` of the
-/// lending form, [lendingFormOf]), and returns null or an empty list when it
-/// reads nothing. Its reading is taken only when [takesBorrowedReading]
-/// does; otherwise the caller keeps the line as it was, an unrecognized
-/// figure. A square dance, or a form that borrows from none, never calls
-/// [read].
+/// lending form), and returns null or an empty list when it reads nothing,
+/// or when the caller has no reader for that form. A form that borrows from
+/// none never calls [read].
 ///
 /// [line] is the text being read. A line that says `loop` outside a bracketed
 /// aside is not read with the English grammar: contra reads a loop itself, as
 /// a cast of 0 places, and keeps one it does not read as text (the
 /// maintainer, 12 December 2026), where the English grammar would make it a
-/// turn single (#2967) *(agent's call)*.
+/// turn single (#2967) *(agent's call)*. The English grammar then does not
+/// read it, so the next lender, if any, is tried.
 List<Figure>? readBorrowedFigures(
   DanceForm? danceForm,
   List<Figure>? Function(Taxonomy lenderTaxonomy) read, {
@@ -94,24 +85,26 @@ List<Figure>? readBorrowedFigures(
 }) {
   if (danceForm == null) return null;
   final c = counterparts ?? shippedCounterparts;
-  final lender = lendingFormOf(danceForm, counterparts: c);
-  if (lender == null) return null;
-  if (lender == DanceForm.ecd &&
-      _loopWord.hasMatch(line.replaceAll(_aside, ' '))) {
-    return null;
+  final saysLoop = _loopWord.hasMatch(line.replaceAll(_aside, ' '));
+  for (final lender in c.lendingFormsOf(danceForm)) {
+    if (lender == DanceForm.ecd && saysLoop) continue;
+    final figures = read(c.registry.forForm(lender));
+    if (figures == null || figures.isEmpty || leavesLineUnread(figures)) {
+      continue;
+    }
+    // First reader decides: a reading this lender makes of the whole line is
+    // its answer, taken or not.
+    return takesBorrowedReading(figures, danceForm, lender, counterparts: c)
+        ? figures
+        : null;
   }
-  final figures = read(c.registry.forForm(lender));
-  if (figures == null ||
-      !takesBorrowedReading(figures, danceForm, lender, counterparts: c)) {
-    return null;
-  }
-  return figures;
+  return null;
 }
 
 /// [figures], a line's own reading that leaves it unread and that is not
 /// borrowed whole, with each unread side of a meanwhile (a `||` line, or a
 /// typed `while`) read on its own by [readSide], given the side's text and
-/// beats, as figures borrowed from the other form: `Men allemande left 1/2
+/// beats, as figures borrowed from another form: `Men allemande left 1/2
 /// || Women turn single right` in a contra dance is contra's allemande
 /// beside ECD's turn single (the maintainer, 13 December 2026: a `||` line
 /// that mixes the forms borrows per side). [readSide] keeps

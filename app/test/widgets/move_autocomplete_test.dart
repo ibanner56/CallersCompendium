@@ -24,6 +24,7 @@ Future<void> _pump(
   bool includeAliases = true,
   Taxonomy? taxonomy,
   DanceForm? borrowingFor,
+  FigureCounterparts? counterparts,
 }) async {
   await tester.pumpWidget(
     MaterialApp(
@@ -42,6 +43,7 @@ Future<void> _pump(
           includeModifier: includeModifier,
           includeAliases: includeAliases,
           borrowingFor: borrowingFor,
+          counterparts: counterparts,
         ),
       ),
     ),
@@ -176,12 +178,14 @@ void main() {
       ValueChanged<MoveOption>? onSelected,
       List<MoveOption> compoundOptions = const [],
       bool borrowing = true,
+      FigureCounterparts? counterparts,
     }) => _pump(
       tester,
       taxonomy: shippedTaxonomies.forForm(form),
       borrowingFor: borrowing ? form : null,
       onSelected: onSelected,
       compoundOptions: compoundOptions,
+      counterparts: counterparts,
     );
 
     testWidgets('"turn" in a contra dance lists contra\'s figures and no '
@@ -301,7 +305,7 @@ void main() {
       // Borrowed figures come from [FigureCounterparts.figureTaxonomy], which
       // lays only contra and English together (ADR-010 §4.8): no square
       // call is there to be offered.
-      for (final form in borrowingForms) {
+      for (final form in shippedCounterparts.borrowingForms) {
         expect(
           shippedCounterparts
               .figureTaxonomy(form)
@@ -414,6 +418,88 @@ void main() {
       expect(ids, hasLength(8));
       expect(ids.take(7), everyElement(startsWith('userFigure:')));
       expect(ids.last, 'ecd_siding');
+    });
+
+    group('with squares borrowing (#2903)', () {
+      // Squares do not borrow in this build (ADR-010 §4.8); these
+      // counterparts give the picker all three forms, as the maintainer has
+      // decided it will have.
+      final withSquares = FigureCounterparts(
+        borrowingForms: DanceForm.values.toSet(),
+      );
+
+      List<String> all(WidgetTester tester, String text) => [
+        for (final o
+            in tester
+                .widget<ResponsiveAutocomplete<MoveOption>>(
+                  find.byType(ResponsiveAutocomplete<MoveOption>),
+                )
+                .optionsBuilder(TextEditingValue(text: text)))
+          o.isUsers ? 'userFigure:${o.id}' : o.id,
+      ];
+
+      testWidgets('borrowed figures are grouped by lender, in the lending '
+          'order', (tester) async {
+        // Control: a square dance's lenders are contra, then English, and
+        // `set` finds both forms' figures and none of the square's own.
+        expect(withSquares.lendingFormsOf(DanceForm.square), [
+          DanceForm.contra,
+          DanceForm.ecd,
+        ]);
+        await pumpDance(tester, DanceForm.square, counterparts: withSquares);
+        // ECD's set, named exactly, goes first of the borrowed ones; the
+        // rest are contra's, then English's.
+        expect(all(tester, 'set'), [
+          'ecd_set',
+          'slide_along_set',
+          'poussette',
+          'ecd_set_and_link',
+          'ecd_cross',
+        ]);
+      });
+
+      testWidgets("a later lender's figure is left out when an earlier "
+          "lender's figure found is its counterpart", (tester) async {
+        // Control: in a contra dance English lends before squares, and
+        // ECD's lead, not shadowed in a contra dance, is the namesake of
+        // the square's lead, which is not shadowed either.
+        expect(withSquares.lendingFormsOf(DanceForm.contra), [
+          DanceForm.ecd,
+          DanceForm.square,
+        ]);
+        expect(withSquares.isShadowed('ecd_lead', DanceForm.contra), isFalse);
+        expect(withSquares.isShadowed('sq_lead', DanceForm.contra), isFalse);
+        expect(withSquares.counterpartsOf('sq_lead', DanceForm.ecd), {
+          'ecd_lead',
+        });
+        await pumpDance(tester, DanceForm.contra, counterparts: withSquares);
+        expect(all(tester, 'lead'), ['ecd_lead']);
+        // Judged against what the text finds: with ECD's lead not found,
+        // the square's is offered.
+        expect(all(tester, 'sq_'), contains('sq_lead'));
+      });
+
+      testWidgets("a later lender's figure named exactly keeps the last of "
+          'the eight places', (tester) async {
+        final mine = [
+          for (var i = 1; i <= 9; i++)
+            MoveOption(
+              id: 'u$i',
+              displayName: 'siding swirl $i',
+              kind: MoveOptionKind.userFigure,
+            ),
+        ];
+        await pumpDance(
+          tester,
+          DanceForm.square,
+          compoundOptions: mine,
+          counterparts: withSquares,
+        );
+        final ids = all(tester, 'siding');
+        expect(ids, hasLength(8));
+        expect(ids.take(7), everyElement(startsWith('userFigure:')));
+        expect(ids.last, 'ecd_siding');
+      });
     });
 
     testWidgets('leaving the box on a borrowed figure\'s exact name '

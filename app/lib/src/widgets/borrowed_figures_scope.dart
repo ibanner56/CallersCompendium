@@ -9,11 +9,11 @@ import 'package:flutter/widgets.dart';
 /// enters figures by name works with the dance's own figures
 /// ([entryTaxonomy]): the figure picker's own options, a typed or pasted
 /// line, and the figure words a note or custom text marks. The picker also
-/// offers the other borrowing form's figures after the dance's own, given
+/// offers its lending forms' figures after the dance's own, given
 /// [danceForm] (`MoveAutocomplete.borrowingFor`, ADR-010 §4.3). A typed or
-/// pasted line the dance's own figures leave unrecognized is read with the
-/// other borrowing form's grammar ([danceForm], ADR-010 §4.4), and becomes
-/// that form's figures when the whole line reads and none has a counterpart
+/// pasted line the dance's own figures leave unrecognized is read with its
+/// lending forms' grammars in turn ([danceForm], ADR-010 §4.4), and becomes
+/// the figures of the first that reads the whole line when none has a counterpart
 /// in the dance, or else, side by side, for each side of a meanwhile line
 /// that reads so (`parseFreeTextFigureEntry`'s `danceForm`). The words a note
 /// or custom text marks are not: they stay with [entryTaxonomy]. A borrowed
