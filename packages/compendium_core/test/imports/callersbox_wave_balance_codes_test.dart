@@ -121,6 +121,8 @@ const _stayCustom = <String>[
   'Balance diagonal wave of four (2CCL,1R)',
   'Balance diagonal wave of four (SRNL,1R) [with ones, M2, and N2 W2]',
   // `1CC` and `2CC` (contra corners): the maintainer will rule (2026-12-14).
+  'Balance wave of four (SRNR,1CCL)',
+  'Balance wave of four (SRNL,2CCR)',
   'Balance long wave (1CCR, twos face in)',
   // `for all in center`: the 2026-11-23 ruling, re-affirmed 2026-12-11.
   'Balance long wave for all in center',
@@ -280,6 +282,20 @@ void main() {
       expect(figures.map((f) => f.move), ['balance', 'swing']);
       expect(figures.first.params['who'], 'partners');
       expect(figures.first.params['hand'], 'right');
+    });
+
+    test('before a Rory O\'More it folds in as it did before #3023', () async {
+      // The fold (not this reading) claims the line first and keeps only the
+      // Rory's own who / slide, as it does for every balance wave; the pair
+      // the code names is not kept there (agent's call, the maintainer's
+      // 2026-12-14 answer to Q1(a): inherit the fold).
+      final figures = await _figuresFor([
+        '(4) Balance wave of two (PR)',
+        '(8) Rory O\'More right',
+      ]);
+      expect(figures.map((f) => f.move), ['rory_o_more']);
+      expect(figures.single.params['balance'], isTrue);
+      expect(figures.single.params['beats'], 12);
     });
 
     test('a subject\'s wave of two is read as before', () async {
