@@ -4659,7 +4659,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String collectionCalledBadge(int count) {
-    return '使用: ×$count';
+    return '×$count';
   }
 
   @override

@@ -3511,7 +3511,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get settingsGeneralRequirePerformedForHistorySubtitle =>
-      'Legt fest, was als gecallt zählt. Wenn aktiviert, zählen nur als aufgeführt markierte Slots überall, wo der Calling-Verlauf gelesen wird: Verlaufsliste, gecallt ×N, Gecallt-Filter und die Sortierung nach zuletzt gecallt. Wenn deaktiviert, zählt ein Slot, sobald sein Programm den Tanz enthält. Hat Vorrang vor den vier Einstellungen darunter.';
+      'Legt fest, was als gecallt zählt. Wenn aktiviert, zählen nur als aufgeführt markierte Slots überall, wo der Calling-Verlauf gelesen wird: Verlaufsliste, die Anzahl der Calls (×N), Gecallt-Filter und die Sortierung nach zuletzt gecallt. Wenn deaktiviert, zählt ein Slot, sobald sein Programm den Tanz enthält. Hat Vorrang vor den vier Einstellungen darunter.';
 
   @override
   String get settingsGeneralShowPerformedTogglesTitle =>
@@ -4930,7 +4930,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String collectionCalledBadge(int count) {
-    return 'gecallt ×$count';
+    return '×$count';
   }
 
   @override

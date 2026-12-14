@@ -3502,7 +3502,7 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get settingsGeneralRequirePerformedForHistorySubtitle =>
-      'Bepaalt wat als gecalld telt. Als ingeschakeld, tellen alleen slots die als uitgevoerd zijn gemarkeerd overal waar callerhistorie wordt gelezen: de historielijst, gecalld ×N, het filter Gecalld en de sortering op laatst gecalld. Als uitgeschakeld, telt een slot zodra het programma de dans bevat. Gaat vóór de vier instellingen hieronder.';
+      'Bepaalt wat als gecalld telt. Als ingeschakeld, tellen alleen slots die als uitgevoerd zijn gemarkeerd overal waar callerhistorie wordt gelezen: de historielijst, het aantal calls (×N), het filter Gecalld en de sortering op laatst gecalld. Als uitgeschakeld, telt een slot zodra het programma de dans bevat. Gaat vóór de vier instellingen hieronder.';
 
   @override
   String get settingsGeneralShowPerformedTogglesTitle =>
@@ -4916,7 +4916,7 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String collectionCalledBadge(int count) {
-    return 'gecalld ×$count';
+    return '×$count';
   }
 
   @override

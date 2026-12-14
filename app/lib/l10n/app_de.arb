@@ -3480,9 +3480,9 @@
   "@settingsGeneralRequirePerformedForHistoryTitle": {
     "x-sourceSha256": "c229e5493c13424977f1ffd0e094821fb9822043e8210e315b0a45629debb6ee"
   },
-  "settingsGeneralRequirePerformedForHistorySubtitle": "Legt fest, was als gecallt zählt. Wenn aktiviert, zählen nur als aufgeführt markierte Slots überall, wo der Calling-Verlauf gelesen wird: Verlaufsliste, gecallt ×N, Gecallt-Filter und die Sortierung nach zuletzt gecallt. Wenn deaktiviert, zählt ein Slot, sobald sein Programm den Tanz enthält. Hat Vorrang vor den vier Einstellungen darunter.",
+  "settingsGeneralRequirePerformedForHistorySubtitle": "Legt fest, was als gecallt zählt. Wenn aktiviert, zählen nur als aufgeführt markierte Slots überall, wo der Calling-Verlauf gelesen wird: Verlaufsliste, die Anzahl der Calls (×N), Gecallt-Filter und die Sortierung nach zuletzt gecallt. Wenn deaktiviert, zählt ein Slot, sobald sein Programm den Tanz enthält. Hat Vorrang vor den vier Einstellungen darunter.",
   "@settingsGeneralRequirePerformedForHistorySubtitle": {
-    "x-sourceSha256": "d3145fcbcff60ed81348b5e51f6f14a2955414925579a05988fe7bfe0a8e01f0"
+    "x-sourceSha256": "c57fe5cbb3c3e81580b073a7def34a5ccd59ff6da81979456fb4a0441168d663"
   },
   "settingsGeneralShowPerformedTogglesTitle": "Schalter „Als aufgeführt markieren“ anzeigen",
   "@settingsGeneralShowPerformedTogglesTitle": {
@@ -4884,9 +4884,9 @@
   "@collectionSelectDanceLabel": {
     "x-sourceSha256": "feaae900731e9dded3fc892156f7b644d0e954bc7dc721a0e37174375281ee33"
   },
-  "collectionCalledBadge": "gecallt ×{count}",
+  "collectionCalledBadge": "×{count}",
   "@collectionCalledBadge": {
-    "x-sourceSha256": "fd459e1ff69128391990a06ff3815b46479e95b62712393f23167fb2ac383f22"
+    "x-sourceSha256": "816c0b505ef0ed3a1a7433989ad30379d17eb53f01a0e3074da6dfa5ff4e2a85"
   },
   "collectionCalledBadgeSemantic": "{count, plural, =1{1-mal gecallt} other{{count}-mal gecallt}}",
   "@collectionCalledBadgeSemantic": {

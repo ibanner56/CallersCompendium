@@ -220,7 +220,7 @@ class DanceListTile extends StatelessWidget {
                 ),
               if (effectiveFields.contains(CollectionTileField.formation))
                 Chip(
-                  avatar: Icon(formationIcon, size: 16, color: formationFg),
+                  avatar: _formationAvatar(dance.formation, formationFg),
                   label: Text(
                     formationDisplayLabel(
                       l10n,
@@ -388,6 +388,28 @@ class DanceListTile extends StatelessWidget {
   }
 
   Key get _actionsMenuKey => ValueKey('dance-actions-${entry.dance.id}');
+
+  /// The formation chip's glyph. A Becket's glyph is turned a quarter turn
+  /// clockwise so a Becket chip reads differently from the other formations;
+  /// every other formation keeps the canonical [formationIcon] upright.
+  Widget _formationAvatar(Formation formation, Color? foreground) {
+    final icon = Icon(formationIcon, size: 16, color: foreground);
+    return _isBecketLabelled(formation)
+        ? RotatedBox(quarterTurns: 1, child: icon)
+        : icon;
+  }
+
+  /// Whether the formation chip's text reads Becket: a Becket shape, or a
+  /// detail that names one (the chip shows the detail after the shape, so a
+  /// longways dance detailed "Becket" reads Becket too).
+  static bool _isBecketLabelled(Formation formation) {
+    if (formation.shape == FormationShape.becketCw ||
+        formation.shape == FormationShape.becketCcw) {
+      return true;
+    }
+    final detail = formation.detail?.trim().toLowerCase() ?? '';
+    return detail.contains('becket');
+  }
 
   String _renderCustomField(
     ({String label, String value}) field, {

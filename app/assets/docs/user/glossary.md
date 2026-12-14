@@ -82,7 +82,7 @@ calling cards on in **Settings ▸ Experimental ▸ Calling cards**. See
 
 The list, on each [dance](#dance), of the [programs](#program) that include it,
 most recent first — so you can see when you last called it. The same history
-feeds the "called ×N" count, the **Last called** sort, and the **Calling
+feeds the ×N call count, the **Last called** sort, and the **Calling
 history** filter. Settings decide what counts — for example, whether every
 program counts or only slots you have marked performed; an [alt](#alt) counts
 only once you mark it performed.
