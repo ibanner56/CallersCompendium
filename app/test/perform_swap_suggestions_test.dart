@@ -364,6 +364,14 @@ void main() {
     });
   });
 
+  // An English dialect that names English's set, so a column named by it
+  // differs from one named by the contra dialect.
+  final englishWords = Dialect(
+    name: 'English words',
+    roles: const {'role1': RoleTerm('lead'), 'role2': RoleTerm('follow')},
+    moves: const {'ecd_set': 'flourish'},
+  );
+
   // Pre-release audit finding D1b-04: the swap sheet's reasons name a
   // column by the program matrix's rule (#2451), as the builder's do.
   testWidgets("a reason names a figure in its column's dialect", (
@@ -374,7 +382,7 @@ void main() {
       suggestions: true,
       inPerformSwap: true,
       dialectForForm: (form) =>
-          form == DanceForm.ecd ? Dialect.leadsFollows : Dialect.larksRobins,
+          form == DanceForm.ecd ? englishWords : Dialect.larksRobins,
     );
     await _openSwap(tester, 'adjust-swap-current');
     final picker = tester.widget<CollectionPicker>(
@@ -382,14 +390,14 @@ void main() {
     );
     final forColumn = picker.suggestionDialectForColumn;
     expect(forColumn, isNotNull);
-    // An English figure reads in English's dialect, though the swapped
-    // dance is a contra.
-    expect(
-      forColumn!(
-        const MatrixColumn(moveId: 'ecd_set', kind: MatrixColumnKind.known),
-      ),
-      same(Dialect.leadsFollows),
+    // An English figure that the program's contra dances borrow is named by
+    // the English dialect, in contra's role terms (ADR-010 §4.7): the
+    // matrix's rule, not the picker's one dialect, which names no `ecd_set`.
+    final englishColumn = forColumn!(
+      const MatrixColumn(moveId: 'ecd_set', kind: MatrixColumnKind.known),
     );
+    expect(englishColumn.moves['ecd_set'], 'flourish');
+    expect(englishColumn.roles, Dialect.larksRobins.roles);
     // A contra figure reads in the dialect of the program's dances: contra.
     expect(
       forColumn(

@@ -589,6 +589,9 @@ class DanceEditorForm extends StatelessWidget {
                     BorrowedFiguresScope(
                       danceForm: controller.form,
                       entryTaxonomy: taxonomy,
+                      // A borrowed figure's row names it in its home form's
+                      // dialect (ADR-010 §4.7).
+                      wordingDialect: controller.wordingDialect,
                       child: FigureListEditor(
                         drafts: controller.figureDrafts,
                         taxonomy: controller.figureTaxonomy,
@@ -914,8 +917,13 @@ class DanceEditorForm extends StatelessWidget {
         child: ChoreographyCheckChip(
           key: const ValueKey('editor-choreography-check'),
           dance: dance,
-          describeFigure: (index) =>
-              describeCheckedFigure(context, dance, dialect, index),
+          // In the words the rows use (ADR-010 §4.7).
+          describeFigure: (index) => describeCheckedFigure(
+            context,
+            dance,
+            controller.wordingDialect,
+            index,
+          ),
         ),
       ),
     );

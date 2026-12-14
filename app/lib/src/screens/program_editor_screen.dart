@@ -698,23 +698,27 @@ class _ProgramEditorScreenState extends State<ProgramEditorScreen>
   Dialect? _dialectForSlotDance(String danceId) =>
       switch (_danceById(danceId)) {
         final dance? => dialectForDance(
-          _dialects.forDance(dance),
+          _dialects.wordingForDance(dance),
           title: dance.title,
           authorNames: _slotDanceAuthorNames(dance),
         ),
         null => null,
       };
 
-  /// The dialect a column of [matrix] is named in: its figure's form's. A
-  /// figure of a form with its own taxonomy (an `ecd_` or `sq_` move) reads
-  /// in that form's. A figure with no prefix is contra's, and a dance of any
-  /// form can use it (an English or square dance may keep a contra figure
-  /// from an earlier import): it reads in the form of the dances that use
-  /// it when they are all of one form, and in [_dialect] when they mix forms. A column no dance uses (a baseline swing column the
-  /// matrix always shows) reads in the program's form when all its dances are
-  /// of one form. A column of a figure of the user's own reads in the dialect
-  /// of the form it was made for, however the dances using it read (#2294); a
-  /// free-text custom column, or one that isn't a figure, reads in [_dialect].
+  /// The dialect a column of [matrix] is named in ([matrixColumnDialect]):
+  /// its figure's form's. A figure of a form with its own taxonomy (an `ecd_`
+  /// or `sq_` move) reads in that form's. A figure with no prefix is
+  /// contra's, and a dance of any form can use it (an English or square
+  /// dance may keep a contra figure from an earlier import): it reads in the
+  /// form of the dances that use it when they are all of one form, and in
+  /// [_dialect] when they mix forms. A contra or English figure that every
+  /// dance using it borrows reads in those dances' form's wording dialect
+  /// (`DialectsByForm.wordingFor`, ADR-010 §4.7). A column no dance uses (a
+  /// baseline swing column the matrix always shows) reads in the program's
+  /// form when all its dances are of one form. A column of a figure of the
+  /// user's own reads in the dialect of the form it was made for, however the
+  /// dances using it read (#2294); a free-text custom column, or one that
+  /// isn't a figure, reads in [_dialect].
   Dialect _dialectForMatrixColumn(ProgramMatrix matrix, MatrixColumn column) =>
       _dialectForColumn(
         column,
