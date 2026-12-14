@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:flutter/foundation.dart' show mapEquals;
 import 'package:compendium_core/compendium_core.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -259,9 +260,10 @@ class _DanceDetailScreenState extends State<DanceDetailScreen> {
   int _venueCallCount = kVenueCallCountDefault;
 
   /// When `false` the figure table renders in the user's active dialect;
-  /// when `true` it renders canonical role/move tokens.  The toggle is hidden
-  /// when the active dialect is already [Dialect.canonical] (toggling would
-  /// be a no-op).
+  /// when `true` it renders canonical role/move tokens. The toggle is hidden
+  /// when the dialect chosen for the dance's form is already
+  /// [Dialect.canonical] and no figure the dance borrows has its home form's
+  /// own words ([_borrowsRewordedFigure], ADR-010 §4.7).
   ///
   /// Seeded from the saved default dance-detail rendering (ROADMAP G.6b) on
   /// first load; the in-view toggle overrides it for this session.
@@ -692,7 +694,7 @@ class _DanceDetailScreenState extends State<DanceDetailScreen> {
     final l10n = AppLocalizations.of(context);
     final dialect = _danceDialect(
       detail,
-      ActiveDialectScope.of(context).forDance(detail.dance),
+      ActiveDialectScope.of(context).wordingForDance(detail.dance),
     );
     final canonicalDiscouragedTerms = CanonicalDiscouragedTermsScope.of(
       context,
@@ -803,7 +805,7 @@ class _DanceDetailScreenState extends State<DanceDetailScreen> {
         : (controller.activeName ?? controller.active.name);
     final dialect = _danceDialect(
       detail,
-      ActiveDialectScope.of(context).forDance(detail.dance),
+      ActiveDialectScope.of(context).wordingForDance(detail.dance),
     );
     // Everything the export actions need is resolved here, before the menu
     // route pops: the `onTap`s below run after it has, and the actions run
@@ -1155,11 +1157,43 @@ class _DanceDetailScreenState extends State<DanceDetailScreen> {
     );
   }
 
+  /// Whether [dance] holds a figure it borrows from another form
+  /// ([FigureCounterparts.isBorrowed]) whose name or wording differs between
+  /// [chosen], the dialect chosen for its form, and [shown], the one its
+  /// figures are shown in (ADR-010 §4.7).
+  static bool _borrowsRewordedFigure(
+    Dance dance,
+    Dialect chosen,
+    Dialect shown,
+  ) {
+    if (identical(chosen, shown)) return false;
+    bool differs(String key) =>
+        chosen.moves[key] != shown.moves[key] ||
+        chosen.moveWordings[key] != shown.moveWordings[key] ||
+        !mapEquals(
+          chosen.moveWordingBranches[key],
+          shown.moveWordingBranches[key],
+        );
+    bool reworded(Figure figure) {
+      if (figure.isContainer) return figure.subFigures.any(reworded);
+      if (!shippedCounterparts.isBorrowed(figure.move, dance.form)) {
+        return false;
+      }
+      final id = shippedTaxonomies.anyForm.resolve(figure.move)?.id;
+      return differs(figure.move) || (id != null && differs(id));
+    }
+
+    return switch (dance.figuresSource) {
+      DecodedFigures(:final figures) => figures.any(reworded),
+      UnreadableFigures() => false,
+    };
+  }
+
   Widget _buildBody(DanceDetailData detail) {
     final l10n = AppLocalizations.of(context);
     final theme = Theme.of(context);
     final dance = detail.dance;
-    final activeDialect = ActiveDialectScope.of(context).forDance(dance);
+    final activeDialect = ActiveDialectScope.of(context).wordingForDance(dance);
     // The dialect this dance is shown in: the reader's, unless the dance's
     // choreographer asked that it only be called with larks and robins.
     final danceDialect = _danceDialect(detail, activeDialect);
@@ -1174,9 +1208,19 @@ class _DanceDetailScreenState extends State<DanceDetailScreen> {
     final canonicalDiscouragedTerms = CanonicalDiscouragedTermsScope.of(
       context,
     );
-    // When the dance's dialect is already canonical, _canonicalView is a no-op
-    // (both sides of the toggle are identical).  In that case hide the toggle.
-    final isCanonicalDialect = danceDialect == Dialect.canonical;
+    // When the dance already reads canonically, _canonicalView is a no-op
+    // (both sides of the toggle are identical). In that case hide the toggle.
+    // The dialect chosen for the dance's form decides, unless a figure the
+    // dance borrows reads in its home form's other words (ADR-010 §4.7): an
+    // English dialect that renames English figures must not show the toggle
+    // on every contra dance, only on one that holds such a figure.
+    final chosenDialect = _danceDialect(
+      detail,
+      ActiveDialectScope.of(context).forDance(dance),
+    );
+    final isCanonicalDialect =
+        chosenDialect == Dialect.canonical &&
+        !_borrowsRewordedFigure(dance, chosenDialect, danceDialect);
     final dialect = _canonicalFigureTextEnabled && _canonicalView
         ? Dialect.canonical
         : danceDialect;

@@ -816,7 +816,8 @@ class SyncConflictComparison extends StatelessWidget {
     Map<String, Object?>? other,
   ) {
     // Each version's figures read in its own form's dialect (ADR-006 §9.1,
-    // point 1); a body that names no form it knows reads in contra's.
+    // point 1), a figure it borrows from another form in that form's
+    // (ADR-010 §4.7); a body that names no form it knows reads in contra's.
     final renderer = UserFiguresScope.rendererOf(context);
     final mineDialect = _bodyDialect(context, _local);
     final theirDialect = _bodyDialect(context, other);
@@ -1348,10 +1349,11 @@ class SyncConflictComparison extends StatelessWidget {
     return syncSettingValueText(l10n, value);
   }
 
-  /// The dialect [body] reads in: a dance's own form's (ADR-006 §9.1,
-  /// point 1), one of the user's own entries' form's, the one it was made
-  /// for (#2294), and contra's for anything else or a form this build doesn't
-  /// know.
+  /// The dialect [body] reads in. A dance reads in its own form's (ADR-006
+  /// §9.1, point 1), with each figure it borrows from another form named in
+  /// that form's (ADR-010 §4.7). One of the user's own entries reads in the
+  /// dialect of the form it was made for (#2294). Anything else, or a form
+  /// this build doesn't know, reads in contra's.
   Dialect _bodyDialect(BuildContext context, Map<String, Object?>? body) {
     final form = switch (group.kind) {
       SyncRecordKind.dance => DanceForm.values.firstWhere(
@@ -1361,8 +1363,13 @@ class SyncConflictComparison extends StatelessWidget {
       SyncRecordKind.glossaryEntry => syncConflictEntryForm(body),
       _ => DanceForm.contra,
     };
-    return (ActiveDialectScope.maybeOf(context) ?? DialectsByForm.defaults)
-        .forForm(form);
+    final dialects =
+        ActiveDialectScope.maybeOf(context) ?? DialectsByForm.defaults;
+    // A dance's figures name one it borrows from another form in that
+    // form's dialect (ADR-010 §4.7); an entry of your own keeps its form's.
+    return group.kind == SyncRecordKind.dance
+        ? dialects.wordingFor(form)
+        : dialects.forForm(form);
   }
 
   /// A link in full: what kind it is, its label, where it goes, and whether

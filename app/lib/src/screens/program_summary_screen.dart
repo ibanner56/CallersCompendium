@@ -1678,9 +1678,8 @@ class _ProgramSummaryPaneState extends State<ProgramSummaryPane> {
   /// choreographer asked for them (`dialectForDance`), credited as the
   /// exports credit it.
   Dialect _danceDialect(Dance dance) => dialectForDance(
-    (ActiveDialectScope.maybeOf(context) ?? DialectsByForm.defaults).forDance(
-      dance,
-    ),
+    (ActiveDialectScope.maybeOf(context) ?? DialectsByForm.defaults)
+        .wordingForDance(dance),
     title: dance.title,
     authorNames:
         _authorNamesOverride[dance.id] ??

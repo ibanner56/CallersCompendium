@@ -235,7 +235,7 @@ Future<Uint8List> buildProgramPdf(
         content: switch (cardLabelsFor?.call(entry.dance)) {
           final card? => DanceCardContent.build(
             entry.dance,
-            dialect: resolvedDialects.forDance(entry.dance),
+            dialect: resolvedDialects.wordingForDance(entry.dance),
             authorNames: card.authorNames,
             interpreterNames: card.interpreterNames,
             formationLabel: card.formationLabel,
@@ -395,7 +395,7 @@ List<pw.Widget> programAppendixWidgets(
         // robins.
         content?.dialect ??
             dialectForDance(
-              dialects.forDance(dance),
+              dialects.wordingForDance(dance),
               title: dance.title,
               authorNames: const [],
             ),

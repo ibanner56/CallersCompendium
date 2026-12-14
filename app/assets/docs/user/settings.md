@@ -577,8 +577,11 @@ customizing them.
 
 - Choose the type of dance at the top: **Contra**, **English (ECD)** or
   **Square**. Each type has its own dialects and its own active dialect, and
-  each dance reads in the active dialect of its type. English and square dances
-  start in Larks/Robins.
+  each dance reads in the active dialect of its type, except a figure a contra
+  dance borrows from English or an English dance from contra, which reads in
+  its own type's active dialect with the dance's role terms (see
+  [A dialect for each type of dance](./dialects.md#a-dialect-for-each-type-of-dance)).
+  English and square dances start in Larks/Robins.
 - Select a dialect to make it active for that type.
 - **New dialect** starts one of your own; **Duplicate from…** copies an
   existing one; **Duplicate from another type…** copies one of your own from

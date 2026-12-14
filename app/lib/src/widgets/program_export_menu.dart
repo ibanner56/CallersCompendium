@@ -266,7 +266,7 @@ class ProgramExportMenu extends StatelessWidget {
       if (dance == null) return null;
       // The dialect the dance's own card uses (`dialectForDance`).
       final dialect = dialectForDance(
-        dialects.forDance(dance),
+        dialects.wordingForDance(dance),
         title: dance.title,
         authorNames: _authorNamesFor(danceId),
       );
@@ -420,7 +420,7 @@ class ProgramExportMenu extends StatelessWidget {
       // Mark alternates on the separator line so the title from
       // danceToPlainText appears exactly once (ruling 8: mark, not duplicate).
       buf.writeln(entry.isAlternate ? '--- $alternate' : '---');
-      final dialect = dialects.forDance(dance);
+      final dialect = dialects.wordingForDance(dance);
       final cardLabels = _cardLabelsFor(
         context,
         dance,
@@ -663,7 +663,7 @@ class ProgramExportMenu extends StatelessWidget {
           entry.dance.id: _cardLabelsFor(
             context,
             entry.dance,
-            dialect: dialects.forDance(entry.dance),
+            dialect: dialects.wordingForDance(entry.dance),
             renderer: renderer,
           ),
     };
@@ -727,7 +727,7 @@ class ProgramExportMenu extends StatelessWidget {
           labels: _cardLabelsFor(
             context,
             entry.dance,
-            dialect: dialects.forDance(entry.dance),
+            dialect: dialects.wordingForDance(entry.dance),
             renderer: renderer,
           ),
         ),

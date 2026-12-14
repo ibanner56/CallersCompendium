@@ -8,7 +8,10 @@ import 'package:flutter/widgets.dart';
 ///
 /// Each dance form has its own dialect (ADR-006 §9.1, point 1), so a caller
 /// picks the one for the dance it shows: `ActiveDialectScope.of(context)
-/// .forDance(dance)`, or `.forForm(form)` where there is no dance.
+/// .wordingForDance(dance)` to show a dance's figures, which names a figure
+/// the dance borrows from another form in that form's dialect (ADR-010
+/// §4.7); `.forDance(dance)` for the dialect chosen for its form, which is
+/// what reads typed text; or `.forForm(form)` where there is no dance.
 ///
 /// The app mounts [ActiveDialectScope.byForm]. The default constructor shows
 /// every form in one dialect, for tests and previews that need only one.

@@ -7,6 +7,7 @@ import '../search/collection_data.dart';
 import '../search/facet_labels.dart' show danceLevelLabel;
 import '../theme/app_motion.dart';
 import '../../l10n/app_localizations.dart';
+import '../data/active_dialect_scope.dart';
 import '../data/canonical_discouraged_terms_scope.dart';
 import '../data/collection_facets_scope.dart';
 import '../data/matrix_column_dialect.dart';
@@ -517,9 +518,12 @@ class _PerformAdjustSheetState extends State<PerformAdjustSheet> {
       column,
       dialects: forForm == null
           ? DialectsByForm.all(widget.dialect)
-          : DialectsByForm({
-              for (final form in DanceForm.values) form: forForm(form),
-            }),
+          : DialectsByForm(
+              {for (final form in DanceForm.values) form: forForm(form)},
+              // A borrowed figure's column is named by its home form's active
+              // dialect, whatever the program picks (ADR-010 §9 step 2).
+              ActiveDialectScope.maybeOf(context),
+            ),
       fallback: forForm?.call(DanceForm.contra) ?? widget.dialect,
       userFigure: (id) => userFigures[id],
       usedBy: () => const {},

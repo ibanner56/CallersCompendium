@@ -78,7 +78,11 @@ hall uses different role names. The change stays after you leave
 Perform: later screens, PDFs and shared text use that dialect too, and it syncs to
 your other devices. **Canonical** is one of the choices, for when a dancer or
 another caller asks what a figure is in the shared wording; switch back the same
-way when you are done. If the program has its own dialect, the switch changes
+way when you are done. A figure the dance borrows from another type, such as an
+English figure in a contra dance, still reads in that type's active dialect,
+whatever you pick here: Canonical shows it in the shared wording only when that
+type's active dialect does (see
+[A dialect for each type of dance](./dialects.md#a-dialect-for-each-type-of-dance)). If the program has its own dialect, the switch changes
 the wording for this time in Perform only: your active dialect stays as it was,
 and the program's dialect is back the next time you open Perform. See
 [Dialect](./dialects.md#switch-dialect-on-the-fly).

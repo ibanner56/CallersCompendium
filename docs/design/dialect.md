@@ -176,7 +176,15 @@ wording, saved unchanged, reads as the default line. Imported
   the implementer's calls.
   `DialectLibraries` holds one `DialectLibraryController` per form, and
   `DialectsByForm` carries the active dialect of each form; a dance renders in
-  `DialectsByForm.forDance(dance)`. All the custom-dialect keys are
+  `DialectsByForm.wordingForDance(dance)`: its form's dialect (`forDance`),
+  with each figure the dance borrows from the other of contra and English
+  named and worded by that form's dialect (`withBorrowedWording`, ADR-010
+  §4.7), and the role terms, dancers and discouraged terms the dance's form's.
+  `forForm`/`forDance` stay the dialect chosen for a form, which settings, the
+  quick switch and a program's pick compare, and with which typed text is read
+  and the dance editor's Move box names a figure; a borrowed figure's
+  other-form name is shown, not read back from what is typed (implementer's
+  call, ADR-010 §9 step 2). All the custom-dialect keys are
   whole-collection sync settings (conflicts go to review). Contra's library
   travels in the backup's `app.dialects` section and the other forms' as plain
   `app.settings` entries; older builds keep the unknown keys whole (ADR-004).
@@ -213,11 +221,15 @@ wording, saved unchanged, reads as the default line. Imported
   suggestion ("Same ... beats as the previous dance") name a column through the
   same rule as the program matrix, `matrixColumnDialect`: a figure of your own,
   and an `ecd_` or `sq_` figure, read in the dialect of their own form, as the
-  column does. The picker has no matrix to say which dances use a figure with
-  no prefix, so that figure reads in the form of the program's dances when they
-  are all of one form, and in contra's otherwise; in a program that mixes
-  forms, its column may still read in the form of the dances using it where the
-  reason reads in contra's. Program-wide
+  column does, except that an `ecd_` figure in a program whose dances are all
+  contra reads in contra's `wordingFor` (ADR-010 §4.7). The picker has no
+  matrix to say which dances use a figure, so it goes by the program's
+  dances. A figure with no prefix (contra's) reads in contra's dialect when
+  they are all contra, in English's `wordingFor` when they are all English
+  (its contra name, English role terms), in square's dialect when they are
+  all squares, and in contra's when they mix forms or there are none; in a
+  program that mixes forms, its column may still read in the form of the
+  dances using it where the reason reads in contra's. Program-wide
   text and the switch screen's names for the app's figure, which is always one
   of contra's, read in contra's dialect. Plain shorthands are matched against contra's figures only, and read
   in contra's dialect.
@@ -225,7 +237,9 @@ wording, saved unchanged, reads as the default line. Imported
   each dance in a program renders in its own form's (implementer's call; the
   alternative, rendering program text in the form of most of its dances, was
   rejected as unpredictable). The matrix names a figure's column in its
-  figure's form's dialect, and a column of the user's own figure in the
+  figure's form's dialect (a figure every dance using it borrows reads in
+  those dances' form's `wordingFor`: its home form's name, their role terms,
+  ADR-010 §4.7), and a column of the user's own figure in the
   dialect of the form that figure was made for (not that of the dances using
   it; a free-text custom column reads in contra's), and shows each dance's
   formation details in that dance's dialect. A figure
@@ -248,6 +262,12 @@ wording, saved unchanged, reads as the default line. Imported
   looks the name up among the dialects of the form of the dance on screen, and a
   form with no dialect of that name uses its own active dialect; the presets
   share names across forms (implementer's call, ADR-006 §12.2 S3 left this open).
+  A figure a dance borrows from another form still reads in that form's
+  *active* dialect, with the role terms of the program's pick (the
+  maintainer's decision of 13 December 2026, ADR-010 §9 step 2):
+  `DialectsByForm.wordingWith` blends the pick with the active dialects, and
+  the adjust sheet's `DialectsByForm` of the picks names the active dialects
+  as its wording source.
   Because names are unique only within a form, a rename is carried to
   programs only while no other form still has a dialect of the old name;
   otherwise programs keep the old name, which that other form still answers
@@ -275,7 +295,8 @@ wording, saved unchanged, reads as the default line. Imported
   asked the dance community at large that her dances only ever be called with
   the role terms "larks" and "robins". This is the one place the reader's
   dialect does not win. `dialectForDance` (`dialect/author_role_terms.dart`)
-  takes the reader's dialect for the dance's form (`DialectsByForm.forDance`)
+  takes the reader's dialect for the dance's form
+  (`DialectsByForm.wordingForDance`)
   and the dance's title and author names, and when `requiresLarksRobins` and
   the reader's role terms are not already lark and robin (`overridesRoleTerms`)
   returns a copy with `lark`/`robin` role terms. That copy also
@@ -340,8 +361,11 @@ wording, saved unchanged, reads as the default line. Imported
   text keeps the reader's dialect: slot notes (Perform renders a slot's caller
   note in the reader's dialect beside the dance's own, `PerformCard.
   callerNoteDialect`), and the program matrix's column labels, which span
-  several dances (each in the reader's dialect for its figure's form). The sync-conflict comparison renders each
-  field without the dance's authors, so it also keeps the reader's dialect.
+  several dances (each in the reader's dialect for its figure's form, or,
+  for a figure every dance using it borrows, in those dances' form's
+  `DialectsByForm.wordingFor`, ADR-010 §4.7). The sync-conflict comparison
+  renders each field without the dance's authors, so it also keeps the
+  reader's dialect (a dance's in `wordingFor` of its form).
   Storage is unaffected: the dance stays canonical.
 
 ## Conditional wording
