@@ -1118,7 +1118,7 @@ date. To keep undated programs out of calling history until you date them, turn
 on **Require an event date for calling history**. The
 [Recency and history order](./settings.md#recency-and-history-order) settings
 choose which slots date the **Called** filter's time windows and the **Last
-called** sort; they never change "called ×N". The same settings section can
+called** sort; they never change the ×N count. The same settings section can
 also limit calling history to programs you called yourself.
 
 A program in **Recently deleted** is in no one's history. To put a program away

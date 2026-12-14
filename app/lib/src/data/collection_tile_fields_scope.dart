@@ -17,7 +17,7 @@ enum CollectionTileField {
   /// Author name(s) text line.
   authors,
 
-  /// "Called ×N" chip.
+  /// The ×N call-count chip.
   calledCount,
 
   /// Formation chip (always rendered by default, even without a color override).

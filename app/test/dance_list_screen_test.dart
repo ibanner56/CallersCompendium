@@ -1196,7 +1196,7 @@ void main() {
 
     Finder badge(String title) => find.descendant(
       of: find.widgetWithText(DanceListTile, title),
-      matching: find.text('called ×1'),
+      matching: find.text('×1'),
     );
 
     testWidgets('Last called sorts by the caller-scoped history (FIND-2)', (

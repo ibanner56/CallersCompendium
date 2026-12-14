@@ -375,7 +375,7 @@ what already counts. See
   Duplicated programs and programs someone sends you arrive without one. It
   applies on top of the other calling-history settings: all must pass.
 - **Track calling history for all callers** (off) — while this is off and you
-  have a [Default caller](#program-defaults), calling history and "called ×N"
+  have a [Default caller](#program-defaults), calling history and the ×N call
   count only programs led by that caller, plus programs with no caller (treated
   as yours). Matching ignores spaces at either end and letter case, and applies
   on top of **Require "mark performed" for calling history**. Turn it on, or
@@ -388,7 +388,7 @@ what already counts. See
 ### Recency and history order
 
 These four settings never change what counts as called, so they never change
-"called ×N" or whether the **Called** filter matches a dance. They only change
+the ×N count or whether the **Called** filter matches a dance. They only change
 how calls are dated and ordered.
 
 - **Recency only counts dated programs** (on) — the **Called** filter's

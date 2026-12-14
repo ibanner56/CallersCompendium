@@ -3541,7 +3541,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get settingsGeneralRequirePerformedForHistorySubtitle =>
-      'Détermine ce qui compte comme appelé. Activé : seuls les créneaux marqués comme joués comptent partout où l’historique d’appel est lu : la liste d’historique, « appelé ×N », le filtre Appelé et le tri par dernier appel. Désactivé : un créneau compte dès que son programme contient la danse. Prioritaire sur les quatre réglages ci-dessous.';
+      'Détermine ce qui compte comme appelé. Activé : seuls les créneaux marqués comme joués comptent partout où l’historique d’appel est lu : la liste d’historique, le compteur ×N, le filtre Appelé et le tri par dernier appel. Désactivé : un créneau compte dès que son programme contient la danse. Prioritaire sur les quatre réglages ci-dessous.';
 
   @override
   String get settingsGeneralShowPerformedTogglesTitle =>
@@ -4960,7 +4960,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String collectionCalledBadge(int count) {
-    return 'appelée ×$count';
+    return '×$count';
   }
 
   @override

@@ -4233,7 +4233,7 @@ abstract class AppLocalizations {
   /// **'Authors'**
   String get settingsDefaultsCollectionCardAuthors;
 
-  /// Label for the 'called ×N' chip field-visibility toggle (#767).
+  /// Label for the ×N call-count chip field-visibility toggle (#767).
   ///
   /// In en, this message translates to:
   /// **'Times called'**
@@ -5338,7 +5338,7 @@ abstract class AppLocalizations {
   /// Subtitle explaining the require-mark-performed calling history toggle.
   ///
   /// In en, this message translates to:
-  /// **'Decides what counts as called. When on, only slots marked performed count anywhere calling history is read: the history list, called ×N, the Called filter and the Last called sort. When off, a slot counts as soon as its program contains the dance. Overrides the four settings below.'**
+  /// **'Decides what counts as called. When on, only slots marked performed count anywhere calling history is read: the history list, the ×N call count, the Called filter and the Last called sort. When off, a slot counts as soon as its program contains the dance. Overrides the four settings below.'**
   String get settingsGeneralRequirePerformedForHistorySubtitle;
 
   /// Title of the Calling history setting that adds a mark-performed toggle to each dance row in the program view.
@@ -7448,7 +7448,7 @@ abstract class AppLocalizations {
   /// Compact chip on a dance row showing how many times it has been called (× is the multiplication sign).
   ///
   /// In en, this message translates to:
-  /// **'called ×{count}'**
+  /// **'×{count}'**
   String collectionCalledBadge(int count);
 
   /// Accessible reading of the called-count chip on a dance row.

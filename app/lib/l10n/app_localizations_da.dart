@@ -3477,7 +3477,7 @@ class AppLocalizationsDa extends AppLocalizations {
 
   @override
   String get settingsGeneralRequirePerformedForHistorySubtitle =>
-      'Afgør, hvad der tæller som kaldt. Når aktiveret tæller kun slots markeret som fremført overalt, hvor kaldshistorik bruges: historiklisten, kaldt ×N, Kaldt-filteret og sorteringen efter sidst kaldt. Når deaktiveret tæller et slot, så snart dets program indeholder dansen. Har forrang over de fire indstillinger nedenfor.';
+      'Afgør, hvad der tæller som kaldt. Når aktiveret tæller kun slots markeret som fremført overalt, hvor kaldshistorik bruges: historiklisten, antal kald (×N), Kaldt-filteret og sorteringen efter sidst kaldt. Når deaktiveret tæller et slot, så snart dets program indeholder dansen. Har forrang over de fire indstillinger nedenfor.';
 
   @override
   String get settingsGeneralShowPerformedTogglesTitle =>
@@ -4888,7 +4888,7 @@ class AppLocalizationsDa extends AppLocalizations {
 
   @override
   String collectionCalledBadge(int count) {
-    return 'kaldt ×$count';
+    return '×$count';
   }
 
   @override
