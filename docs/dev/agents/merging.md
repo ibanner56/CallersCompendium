@@ -142,16 +142,20 @@ still shows up next to your edit of its old path.
 
 "Touches" means either of these:
 
-- **The same files** appear in both lists.
+- **The same files** appear in both lists, unless the only shared file is a
+  doc that meets [the shared-doc conditions](#a-shared-doc-edited-elsewhere)
+  below.
 - **Code your change depends on or affects** changed on `main`, in a different
   file. Examples: a function, model, string or schema your change calls or
   extends; a caller or test of something your change alters; a document or
   generated file that describes what you changed. A shared file is easy to see
   in the two lists. A dependency has to be judged by reading `main`'s side.
 
-If anything touches: disable auto-merge if it is on, sync with `main`, and
-clear the merge gates again on the new head (`check_pr_review_gates.py all`),
-including a Claude review of that head
+If anything touches (a shared doc that meets
+[the conditions below](#a-shared-doc-edited-elsewhere) does not): disable
+auto-merge if it is on, sync with `main`, and clear the merge gates again on
+the new head (`check_pr_review_gates.py all`), including a Claude review of
+that head
 ([code-review.md](code-review.md#requesting-a-claude-review) says what to do
 when the push was not by a human). If nothing touches, merge without syncing.
 
@@ -183,7 +187,69 @@ ask for a sync.
 Auto-merge leaves a window: the check covers `main` as it stood when you enabled
 auto-merge. If a PR that touches yours lands on `main` before yours merges,
 disable auto-merge and sync. When `main` is busy in the same area, prefer to
-merge directly once CI is green.
+merge directly once CI is green. A PR that relies on the shared-doc exception
+merges directly, not by auto-merge: a later PR landing on the same doc needs
+the check again, trial merge included.
+
+### A shared doc edited elsewhere
+
+On 2026-12-14 the maintainer answered "1. yes" in a Claude Code session to this
+question (not recorded on GitHub; the PR that added this subsection quotes the
+exchange): "Should a PR skip the sync with `main` when the only shared file is
+a doc, the edits are in different sections, and git merges them cleanly? ... I
+recommend making this a lasting change to `merging.md` in its own small PR."
+
+Those three conditions are the maintainer's. Everything else below is the
+authoring session's reading of them, and each addition narrows the exception
+except one: a `docs/user` guide and its in-app copy count as one doc. That is
+the session's call. The copy is the guide passed through
+`tools/ci/sync_user_docs.py`, and the `user-docs` gate checks the two still
+match. The rejected alternative, a sync whenever a guide is shared, would
+exclude every user-guide edit from an exception made for docs.
+
+The shared file does not count as a touch when all of these hold:
+
+- **It is the only shared file, and a hand-written doc.** It is Markdown
+  (`.md`). It has no row in the
+  [generated-files table](../README.md#generated-files-read-the-source-not-the-rendering)
+  (so not `docs/dev/data-classification.md`), and no
+  `<!-- release-managed-by: ... -->` first line (the compiled `CHANGELOG.md`
+  files). It is not under a `test/` directory, and no code names it in a
+  string: `git grep -n '<file name>' -- '*.dart' '*.py'` finds only comment
+  lines. A string may be a test or gate reading the file, and some of those
+  (the Dart suites, the PR-only gates) the trial merge below does not run. That
+  rules out, for example, `THIRD_PARTY_NOTICES.md`,
+  `docs/design/figure-taxonomy.md` (the version-history gate reads it) and the
+  guides `settings.md` and `faq.md` (app tests read them).
+- **The sections differ.** In `git diff -U0` of each side against the merge
+  base, the nearest heading line above each changed line is a different heading
+  line (by position, not by title) for `main`'s changes than for yours. Changes
+  above the first heading are all one section. No change on either side adds,
+  removes or renames a heading, since a link elsewhere may point at it, and
+  neither side renamed or deleted the file.
+- **Nothing else touches.** No change on `main`, in the shared doc or any other
+  file, touches yours in the second sense above: a doc you edit is not
+  describing code that `main` changed, and nothing `main` added describes what
+  you changed.
+- **A trial merge is clean and passes the Python gates.** Two sides that each
+  stay under a file's byte budget (`agent-context`, on `AGENTS.md` and the
+  instruction files) can exceed it together, and the gates run on `main` only
+  after the merge. On the PR's head as pushed:
+
+  ```sh
+  git fetch origin main
+  d=$(mktemp -d)/trial-merge
+  git worktree add --detach "$d" HEAD &&
+    git -C "$d" merge --no-commit origin/main &&
+    (cd "$d" && python3 tools/preflight.py --fast)
+  git worktree remove --force "$d"
+  ```
+
+  `--fast` runs every Python gate, about a minute; the merge failing stops the
+  chain, and any conflict means a sync.
+
+Record, with the two lists, the shared doc's headings on each side and the
+trial merge's preflight result.
 
 ## Merging as an agent
 
@@ -199,7 +265,9 @@ sessions take both without a prompt.
 - **CI still running: enable auto-merge.** Enable it only once the Claude
   review of the current head has posted, every gate except `ci` passes, and
   [the sync check](#sync-with-main-when-its-changes-touch-yours) finds nothing
-  on `main` touching your change (or you have synced):
+  on `main` touching your change (or you have synced). Not for a PR that
+  relies on [the shared-doc exception](#a-shared-doc-edited-elsewhere): wait
+  for CI and merge directly, so a later PR landing on that doc is checked:
 
   ```sh
   python3 tools/ci/check_pr_review_gates.py findings <PR> &&
