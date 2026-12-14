@@ -76,9 +76,7 @@ void main() {
     'settingsSyncNoticePeerNotTaking': 'Sie: they, it or its',
     'settingsSyncPairingCompleteFailed': 'Sie: they, it or its',
     'userFigureSwitchConfirmUses': 'Sie: they, it or its',
-    'validationOtherFormFigures': 'Sie: they, it or its',
     'validationOtherFormFiguresShadowed': 'Sie: they, it or its',
-    'validationOtherFormFiguresSquareCalls': 'Sie: they, it or its',
   };
 
   // Locale -> the words that must not translate what the English names. A

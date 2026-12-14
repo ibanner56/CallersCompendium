@@ -32,6 +32,7 @@ import 'ecd_bars.dart'
 import 'ecd_figure_parser.dart' show ecdRingDancers, readEcdLineFigures;
 import 'ecd_formation.dart' show ecdFormationFromContra;
 import 'figure_front_end_fan_out.dart';
+import 'figure_text_scrub.dart' show scrubFigureText;
 import 'free_text_entry.dart' show maxFreeTextEntryLength, readTypedSquareCall;
 import 'raw_record.dart';
 import 'source_adapter.dart';
@@ -874,11 +875,12 @@ StructuredDraft csvRowToDraft(
   // dance's dialect. An English line read for a contra row has no ring of
   // dancers to count a circle's places by.
   //
-  // A square row's line is read first as a square call's name, before
-  // contra's grammar, as every text import reads one ([readSquareDanceLine],
-  // ADR-010 §9), and the square lender reads a line the same way: its count
-  // read off as the row's own reading reads one ([_figuresOf]), its name in
-  // the caller's dialect as well as the canonical one.
+  // A square row's own reading is a square call's name, as every text
+  // import reads one ([readSquareDanceLine], ADR-010 §9), and the square
+  // lender reads a line the same way: its count read off as the row's own
+  // reading reads one ([_figuresOf]), its name in the caller's dialect as
+  // well as the canonical one. A square row's line its own reading leaves
+  // unread goes to its lenders, contra then English, as in every import.
   final squareRegistry = (counterparts ?? shippedCounterparts).registry;
   List<Figure>? readWith(Taxonomy grammar, String text) =>
       switch (grammar.form) {
@@ -896,7 +898,18 @@ StructuredDraft csvRowToDraft(
     List<Figure>? reader(Taxonomy grammar) => readWith(grammar, text);
     final figures =
         readSquareDanceLine(danceForm, reader, counterparts: counterparts) ??
-        read(text);
+        switch (danceForm) {
+          DanceForm.contra || DanceForm.ecd => read(text),
+          // Of contra's reading only what fits a square dance
+          // ([squareDanceOwnFigures]): contra's figures come through the
+          // contra lender below, as borrowed figures (the maintainer, 14
+          // December 2026, #2903: this importer moves to the common rule
+          // with the flip).
+          DanceForm.square => squareDanceOwnFigures(
+            read(text),
+            () => _figuresOf(text, vocab, timing: timing, unread: true).single,
+          ),
+        };
     if (!leavesLineUnread(figures)) return figures;
     return readUnreadLine(
           danceForm,
@@ -1162,12 +1175,19 @@ String _joinNotes(String? earlier, String note) =>
 /// square call's name ([readTypedSquareCall], ADR-010 §9) in that dialect and
 /// with that registry's square taxonomy, and gives no figure when it is
 /// none.
+///
+/// With [unread], the line is not read at all: it is kept whole as an
+/// unread custom line with its count and progression mark read off as
+/// above, as the fan-out keeps a line it cannot read. A square row's line
+/// whose contra reading does not fit a square dance is its own reading's
+/// so ([squareDanceOwnFigures]).
 List<Figure> _figuresOf(
   String line,
   CsvValueVocabulary vocab, {
   BarTiming? timing,
   ({int? ringDancers, String meter})? english,
   ({Dialect? dialect, TaxonomyRegistry registry})? squareCall,
+  bool unread = false,
 }) {
   if (line.length > maxFreeTextEntryLength) {
     return squareCall != null
@@ -1195,7 +1215,7 @@ List<Figure> _figuresOf(
       return figures;
     }
   }
-  final counted = english != null || squareCall != null
+  final counted = english != null || squareCall != null || unread
       ? null
       : _clauseCountedFigures(text, vocab, timing: timing);
   if (counted != null) return counted;
@@ -1237,6 +1257,16 @@ List<Figure> _figuresOf(
     text = text.substring(0, text.length - 1);
   }
   final read = text.trim().isEmpty ? line : text;
+  if (unread) {
+    return [
+      customFigure(
+        scrubFigureText(read),
+        beats: beats,
+        progression: progression,
+        origin: CustomOrigin.importGap,
+      ),
+    ];
+  }
   if (squareCall != null) {
     final call = readTypedSquareCall(
       read,

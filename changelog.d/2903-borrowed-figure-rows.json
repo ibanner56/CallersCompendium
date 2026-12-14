@@ -8,7 +8,7 @@
   },
   "core": {
     "added": [
-      "`FigureCounterparts.figureTaxonomy`: a dance form's taxonomy with the figures of the form it borrows from laid under it (`borrowingForms`: contra and English), for showing and checking borrowed figures. `FigureCounterparts.isLabelledBorrowing` says which borrowed figures are labelled with their form."
+      "`FigureCounterparts.figureTaxonomy`: a dance form's taxonomy with the figures of the form it borrows from laid under it (`borrowingForms`: contra and English, and square since squares joined borrowing), for showing and checking borrowed figures. `FigureCounterparts.isLabelledBorrowing` says which borrowed figures are labelled with their form."
     ]
   }
 }

@@ -9925,33 +9925,6 @@ class AppLocalizationsDa extends AppLocalizations {
   }
 
   @override
-  String validationOtherFormFigures(
-    int count,
-    String danceForm,
-    String figureForm,
-    String pickerForm,
-  ) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count figurer er',
-      one: '1 figur er',
-    );
-    return 'Dette er en $danceForm-dans, men $_temp0 fra $figureForm. De beholdes som de er, men figurvælgeren tilbyder kun $pickerForm-figurer.';
-  }
-
-  @override
-  String validationOtherFormFiguresSquareCalls(int count, String danceForm) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count figurer er squaredans-kald',
-      one: '1 figur er et squaredans-kald',
-    );
-    return 'Dette er en $danceForm-dans, men $_temp0. De beholdes som de er.';
-  }
-
-  @override
   String validationOtherFormFiguresShadowed(
     int count,
     String danceForm,

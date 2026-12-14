@@ -4858,9 +4858,9 @@ void main() {
     );
   });
 
-  testWidgets('a contra figure shared by squares reads in the squares\' '
-      'dialect when only squares use it, and in contra\'s when forms mix '
-      '(ADR-006 S5)', (tester) async {
+  testWidgets('a contra figure in square dances is borrowed, so its column '
+      'takes contra\'s name whether only squares use it or forms mix '
+      '(ADR-006 S5; ADR-010 §4.7, §9)', (tester) async {
     final repos = openTestRepositories();
     await repos.dances.create(
       _dance(
@@ -4908,9 +4908,13 @@ void main() {
     Finder header(String text) =>
         find.descendant(of: table, matching: find.textContaining(text));
 
-    // Only the square dance balances: its column reads in the squares'
-    // dialect.
-    expect(header('square balance'), findsOneWidget);
+    // Only the square dance balances. Since squares joined borrowing, a
+    // contra figure in a square dance is a borrowed one, named by contra's
+    // dialect with the squares' role terms (ADR-010 §4.7), so the square
+    // dialect's name for it, from before squares had calls of their own, is
+    // not used.
+    expect(header('balance'), findsWidgets);
+    expect(header('square balance'), findsNothing);
     // Both dances swing: the shared column reads in contra's.
     expect(header('swing'), findsWidgets);
     expect(header('square swing'), findsNothing);
@@ -4955,10 +4959,13 @@ void main() {
         find.descendant(of: table, matching: find.textContaining(text));
 
     // The partner swing the dance uses and the baseline neighbor swing it
-    // doesn't both read in the squares' dialect.
-    expect(header('partner twirl'), findsOneWidget);
-    expect(header('neighbor twirl'), findsOneWidget);
-    expect(header('swing'), findsNothing);
+    // doesn't both read in the squares' wording dialect, which, since
+    // squares joined borrowing, names a contra figure as contra's dialect
+    // does (ADR-010 §4.7, §9): the square dialect's own name for it is not
+    // used. `matrix_column_dialect_test.dart` checks the role terms.
+    expect(header('partner swing'), findsOneWidget);
+    expect(header('neighbor swing'), findsOneWidget);
+    expect(header('twirl'), findsNothing);
   });
 
   testWidgets('Matrix tab renders the programming matrix from draft slots', (

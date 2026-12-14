@@ -72,9 +72,9 @@ The moves offered are those of the dance's **Type**:
 - a square dance offers square calls, such as promenade, allemande left, circle,
   chain and separate
 
-Contra and English dances borrow each other's figures. After the dance's own
-figures, the box also offers a figure of the other type when the dance's own
-type has no figure like it, and either you have typed its name exactly or
+Contra, English and square dances borrow each other's figures. After the
+dance's own figures, the box also offers a figure of another type when the
+dance's own type has no figure like it, and either you have typed its name exactly or
 nothing of the dance's own type matches what you typed, your own figures
 included. Each is named with its type: typing "siding" in a contra dance
 offers "siding · English (ECD)", and typing "give and take" in an English
@@ -84,8 +84,12 @@ a contra dance, which has a circle of its own. Another name for a figure
 counts as that figure: "pass by", contra's other name for its pass through,
 is not offered in an English dance, which has a pass through of its own.
 Choosing one adds it with its
-own type's settings. Square calls are not offered in contra or English
-dances, and a square dance offers only square calls.
+own type's settings. A square dance is offered contra figures, then
+English ones, such as "California twirl · Contra" or "siding · English
+(ECD)", but not a contra swing or circle, as it has a swing and a circle of
+its own. A contra or English dance is offered square calls after the other
+type's figures, such as "grand square · Square", but not a square
+promenade, as contra and English have a promenade of their own.
 
 A contra figure in an English dance that has an English twin meaning the
 same, such as a circle, a star, an allemande (a hand turn) or a do si do (a
@@ -109,14 +113,14 @@ first time only (see
 [When you change the Meter](#when-you-change-the-meter)).
 
 Any other figure the dance already holds from another type stays as it is.
-Between
-contra and English dances, you open and change it as you would in a dance of
-its own type, with that type's choices: an English siding in a contra dance
-has the siding's choices. When the dance's own type has no figure like it,
-its row names its type, as in "siding · English (ECD)" in a contra dance or
-"give & take · Contra" in an English one. A square call in a contra or
-English dance, or an English figure in a square dance, still shows as it was
-saved and can't be changed.
+You open and change it as you would in a dance of its own type, with that
+type's choices: an English siding in a contra dance has the siding's
+choices, and so does one in a square dance. When the dance's own type has
+no figure like it, its row names its type, as in "siding · English (ECD)"
+in a contra dance, "give & take · Contra" in an English one, or "mad robin ·
+Contra" in a square dance. Square calls don't change into contra or English
+figures, or the other way round, when you save: nothing yet says which
+figure of another type means the same as a square call.
 
 *The dance editor while entering figures, with recognized rows and the running
 beat total visible below the list.*
@@ -285,22 +289,17 @@ something other than a note, such as a walkthrough step. Fill it in, or remove i
 warning goes. A blank row, with nothing chosen or typed, is not listed: there is
 nothing in it to lose.
 
-If a contra or English dance holds square calls, or figures of the other
-type that its own type has a figure of its own for (an English circle in a
-contra dance, or a contra mad robin in an English one), **Warnings** names
-the type most of them are from and says how many are of that type. They are kept and shown as
-they are. A figure of the other type that its own type has nothing like,
-whose row names its type, isn't counted, nor a contra figure in an English
-dance that saving turns into its English twin.
-
-If a square dance holds figures of another type, for example contra figures in
-a dance you have just changed to a square, **Warnings** says how many. They
-are kept and shown as they are, but the figure picker offers only square
-calls. Importing a square dance from Caller's Companion, a spreadsheet or a
-text file you typed up reads a line that is just a square call's name as that call,
-but other lines as contra figures where it can, so a square imported that way
-can show this warning; a **stand still** row, such as those a new dance
-starts with, isn't counted.
+If a dance holds figures of another type that its own type has a figure of
+its own for (an English circle in a contra dance, a contra mad robin in an
+English one, a contra swing in a square dance, or a square promenade in a
+contra dance), **Warnings** names the type most of them are from and says
+how many are of that type. They are kept and shown as they are. A figure of
+another type that the dance's own type has nothing like, whose row names its
+type, isn't counted, nor a contra figure in an English dance that saving
+turns into its English twin, nor a **stand still** row, such as those a new
+dance starts with. A square dance you have just changed from contra, or
+one imported before squares could borrow figures, can show this warning
+for the contra swings, circles and promenades it holds.
 
 ### Check the choreography as you go
 
@@ -865,14 +864,17 @@ follow the figure if you change its options. Your
 pick the move, but only to what the line leaves out: with a Move default of a
 full hey, `hey` gives a full hey and `half hey` still a half hey.
 
-In a contra or English dance, a line the dance's own type can't read is tried
-as the other type's figures: `siding` or `set and turn single` typed in a
-contra dance gives the English figures, and the row says so, as in "siding ·
-English (ECD)"; `star through` in an English dance gives the contra one.
-That happens only when the whole line reads as the other type's figures and
-the dance's own type has no figure like any of them. In a contra dance, a
-line where two things happen at once (`||` or `while`) has each side tried
-on its own the same way: `Men allemande left 1/2 || Women turn single right` in a contra
+A line the dance's own type can't read is tried as another type's figures:
+`siding` or `set and turn single` typed in a contra dance gives the English
+figures, and the row says so, as in "siding · English (ECD)"; `star
+through` in an English dance gives the contra one; `California twirl` in a
+square dance gives the contra one. A contra dance tries English and then
+square calls, an English dance contra and then square calls (`grand
+square` in either gives the square call), and a square dance contra and
+then English. That happens only when the whole line reads as that type's
+figures and the dance's own type has no figure like any of them. In a
+contra or square dance, a line where two things happen at once (`||` or
+`while`) has each side tried on its own the same way: `Men allemande left 1/2 || Women turn single right` in a contra
 dance gives contra's allemande beside the English turn single. A line the dance's own
 type reads keeps that reading: `lead up` in a contra dance is contra's up the
 hall, not the English lead.
@@ -882,9 +884,12 @@ Anything the app can't read is kept as an
 dance, a line that is just a square call's name gives that call: `swing`,
 `grand square`, `allemande left`, or your dialect's name for one, with or
 without a count (`allemande left (8)`). The app doesn't yet read anything
-more in a square dance: a line that says more than the name (`heads
-promenade halfway`, `ones swing`) is kept as you typed it, never turned into
-a contra figure, and not tried as contra or English figures either.
+more as a square call: a line that says more than the name is tried as
+contra and then English figures, as above, and kept as you typed it when
+neither reads it or what they read is a figure squares have one of their
+own for. So `ones swing` and `heads promenade halfway` stay as you typed
+them, as squares have a swing and a promenade, and `neighbors cross` gives
+the English cross.
 
 #### What a line can say
 
@@ -1564,14 +1569,14 @@ nothing to upgrade, the app tells you that and leaves your collection alone.
 
 A figure is upgraded to one of its own dance's type: an English dance's lines
 to English figures, and a contra dance's to contra figures. A line its own
-type can't read is tried as the other type's figures, as a typed line is (see
+type can't read is tried as another type's figures, as a typed line is (see
 [Free-text entry](#free-text-entry)): a contra dance imported from The Caller's
 Box with an English `siding` in it gets the English siding. In a square
 dance, a line that is just a square call's name, such as `grand square`, is
 upgraded to that call (the call's own name: Re-check doesn't read your
-dialect's names for calls); the app doesn't yet read anything more in a square
-dance, so its other lines stay as they are rather than becoming contra or
-English figures. Re-check upgrades lines only to
+dialect's names for calls); its other lines are tried as contra and then
+English figures, as a typed line is, and stay as they are when what they
+read is a figure squares have one of their own for. Re-check upgrades lines only to
 figures that come with the app, never to [your own figures](#your-own-figures).
 
 A star promenade line is upgraded only in a dance imported from ContraDB, The

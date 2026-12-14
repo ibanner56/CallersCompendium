@@ -758,30 +758,42 @@ void main() {
         ];
       }
 
-      final swing = testFigure(
-        move: 'swing',
+      // Contra figures squares have no counterpart for, which a square
+      // dance takes as borrowed figures (ADR-010 §9, the flip); one squares
+      // have their own of (a swing, a circle) would come back as text.
+      final gnat = testFigure(
+        move: 'box_the_gnat',
         params: const {'who': 'partners', 'beats': 8},
       );
-      final circle = testFigure(
-        move: 'circle',
-        params: const {'direction': 'left', 'beats': 8},
+      final madRobin = testFigure(
+        move: 'mad_robin',
+        params: const {'beats': 8},
       );
+      expect(
+        shippedCounterparts.isShadowed('box_the_gnat', DanceForm.square),
+        isFalse,
+      );
+      expect(
+        shippedCounterparts.isShadowed('mad_robin', DanceForm.square),
+        isFalse,
+      );
+      expect(shippedCounterparts.isShadowed('cast', DanceForm.square), isFalse);
       // Among other lines.
       expect(
         await roundTrip([
-          swing,
+          gnat,
           testFigure(
             move: 'cast',
             params: const {'direction': 'down', 'beats': 0},
           ),
-          circle,
+          madRobin,
         ]),
         [8, 0, 8],
       );
       // Its only line, with a note after it, which puts the cell on two lines.
       expect(
         await roundTrip([
-          swing,
+          gnat,
           testFigure(
             move: 'cast',
             params: const {'direction': 'down', 'beats': 0},
@@ -789,6 +801,36 @@ void main() {
           ),
         ]),
         [8, 0],
+      );
+    });
+
+    test("a square row's line contra reads into figures squares have their "
+        'own of keeps every count its clauses state', () async {
+      // `(8) Swing partner; (8) Promenade` stays text in a square dance (a
+      // swing and a promenade are squares' own; ADR-010 §9, the maintainer's
+      // decision on the flip), and a multi-line cell keeps the line whole:
+      // it carries both clauses' counts, so the cell adds up as it did when
+      // the line came in as contra figures.
+      final batch = await plan(
+        'Title,Form,Figures\r\n'
+        'A,square,"A1  (8) Swing partner; (8) Promenade\n'
+        'A2  (16) California twirl"\r\n',
+        CsvImportMapping(
+          separator: ',',
+          hasHeader: true,
+          columns: const [
+            CsvColumnMapping(CsvColumnTarget.title),
+            CsvColumnMapping(CsvColumnTarget.form),
+            CsvColumnMapping(CsvColumnTarget.figures),
+          ],
+        ),
+      );
+      final figures =
+          (batch.records.single.draft.dance.figuresSource as DecodedFigures)
+              .figures;
+      expect(
+        [for (final f in figures) (f.move, f.beats)],
+        [(customMoveId, 16), ('california_twirl', 16)],
       );
     });
 

@@ -8,7 +8,7 @@ import 'package:test/test.dart';
 import '../storage/test_database.dart';
 
 /// ADR-010 §4.4: free-text entry, Re-check unrecognized figures and the
-/// importers read another form's figures, between contra and English dances.
+/// importers read another form's figures, in a dance of every form.
 ///
 /// Other sessions edit the contra and ECD taxonomies, so each test first
 /// checks what it relies on of them (its positive control): that the dance's
@@ -32,9 +32,10 @@ void main() {
   List<Figure> typed(String line, Taxonomy taxonomy, {DanceForm? danceForm}) =>
       parseFreeTextFigureEntry(line, taxonomy: taxonomy, danceForm: danceForm);
 
-  // Squares do not borrow in this build (ADR-010 §4.8), but the maintainer
-  // has decided they will, after contra and English in fixed orders (#2903,
-  // comment 7691973473); these counterparts let a test read with all three.
+  // Every form borrows, in the maintainer's fixed orders (#2903, comment
+  // 7691973473), as shipped since squares joined (ADR-010 §9, "the flip").
+  // These counterparts name the three forms outright, so a test written
+  // before the flip still reads with all three whatever the shipped set.
   final withSquares = FigureCounterparts(
     borrowingForms: DanceForm.values.toSet(),
   );
@@ -63,12 +64,22 @@ void main() {
   );
 
   group('lendingFormsOf', () {
-    test('as shipped, contra and English lend to each other; squares neither '
-        'lend nor borrow', () {
-      expect(counterparts.borrowingForms, {DanceForm.contra, DanceForm.ecd});
-      expect(counterparts.lendingFormsOf(DanceForm.contra), [DanceForm.ecd]);
-      expect(counterparts.lendingFormsOf(DanceForm.ecd), [DanceForm.contra]);
-      expect(counterparts.lendingFormsOf(DanceForm.square), isEmpty);
+    test('as shipped, every form borrows and lends, squares included, in '
+        "the maintainer's order (ADR-010 §9, the flip)", () {
+      expect(shippedBorrowingForms, DanceForm.values.toSet());
+      expect(counterparts.borrowingForms, DanceForm.values.toSet());
+      expect(counterparts.lendingFormsOf(DanceForm.contra), [
+        DanceForm.ecd,
+        DanceForm.square,
+      ]);
+      expect(counterparts.lendingFormsOf(DanceForm.ecd), [
+        DanceForm.contra,
+        DanceForm.square,
+      ]);
+      expect(counterparts.lendingFormsOf(DanceForm.square), [
+        DanceForm.contra,
+        DanceForm.ecd,
+      ]);
     });
 
     test("with squares borrowing, each form's lenders are in the "
@@ -392,11 +403,36 @@ void main() {
       ]);
     });
 
-    test('a square dance never falls back', () {
-      expect(moves(typed('siding', square)), ['custom']);
+    test('a square dance falls back to contra, then English (ADR-010 §9, '
+        'the flip)', () {
+      // Control: the square dance's own reading leaves each line unread;
+      // contra's grammar reads `California twirl` and `neighbors swing`,
+      // ECD's alone reads `siding`; squares have a swing of their own.
+      for (final line in ['siding', 'California twirl', 'neighbors swing']) {
+        expect(moves(typed(line, square)), ['custom'], reason: line);
+      }
+      expect(moves(typed('siding', contra)), ['custom']);
+      expect(moves(typed('California twirl', contra)), ['california_twirl']);
+      expect(
+        counterparts.isShadowed('california_twirl', DanceForm.square),
+        isFalse,
+      );
+      expect(moves(typed('neighbors swing', contra)), ['swing']);
+      expect(counterparts.isShadowed('swing', DanceForm.square), isTrue);
+
       expect(moves(typed('siding', square, danceForm: DanceForm.square)), [
-        'custom',
+        'ecd_siding',
       ]);
+      expect(
+        moves(typed('California twirl', square, danceForm: DanceForm.square)),
+        ['california_twirl'],
+      );
+      // Contra reads `neighbors swing` first and decides: its swing is
+      // shadowed, so the line stays text rather than going on to English.
+      expect(
+        moves(typed('neighbors swing', square, danceForm: DanceForm.square)),
+        ['custom'],
+      );
     });
 
     test('with no dance form (a combination) nothing is borrowed', () {
@@ -491,9 +527,17 @@ void main() {
       expect(moves(out.figures), ['star_through']);
     });
 
-    test('never falls back in a square dance', () {
-      final out = reparseImportGapFigures([gap('siding')], taxonomy: square);
-      expect(out.upgradedCount, 0);
+    test('falls back to contra, then English, in a square dance (ADR-010 '
+        '§9, the flip)', () {
+      // Control: see free-text entry's test of the same lines.
+      expect(counterparts.isShadowed('swing', DanceForm.square), isTrue);
+      final out = reparseImportGapFigures([
+        gap('siding'),
+        gap('California twirl'),
+        gap('neighbors swing'),
+      ], taxonomy: square);
+      expect(moves(out.figures), ['ecd_siding', 'california_twirl', 'custom']);
+      expect(out.upgradedCount, 2);
     });
   });
 
@@ -876,12 +920,14 @@ void main() {
       });
     });
 
-    test("reads a square dance's line again only as a square call's "
-        'name', () {
+    test("reads a square dance's line again as every import does: a square "
+        "call's name, then contra's, then English's (the flip)", () {
       // The Caller's Box import makes every dance a contra; its reading of a
-      // line takes the form it is given. A square dance borrows from no form
-      // as shipped, and this line is no square call's name
-      // (`square_name_reader_test.dart` has one that is).
+      // line takes the form it is given. This line is no square call's name
+      // (`square_name_reader_test.dart` has one that is), nor read by
+      // contra's grammar (the contra dance borrows it), and squares have no
+      // counterpart for the ECD figure.
+      expect(counterparts.isShadowed('ecd_cross', DanceForm.square), isFalse);
       expect(
         moves(
           readTcbBorrowedFigures(
@@ -893,12 +939,14 @@ void main() {
         ['ecd_cross'],
       );
       expect(
-        readTcbBorrowedFigures(
-          crossLine,
-          beats: 4,
-          danceForm: DanceForm.square,
+        moves(
+          readTcbBorrowedFigures(
+            crossLine,
+            beats: 4,
+            danceForm: DanceForm.square,
+          )!,
         ),
-        isNull,
+        ['ecd_cross'],
       );
       expect(
         readTcbBorrowedFigures(crossLine, beats: 4, danceForm: null),
@@ -967,9 +1015,12 @@ void main() {
       expect(moves(imported([(8, shadowedLine)])), ['custom']);
     });
 
-    test("reads a square dance's row again only as a square call's name", () {
-      // A square dance borrows from no form as shipped, and this row is no
-      // square call's name (`square_name_reader_test.dart` has one that is).
+    test("reads a square dance's row again as every import does: a square "
+        "call's name, then contra's, then English's (the flip)", () {
+      // This row is no square call's name (`square_name_reader_test.dart`
+      // has one that is), nor read by ContraDB's reading (the contra dance
+      // borrows it), and squares have no counterpart for the ECD figure.
+      expect(counterparts.isShadowed('ecd_cross', DanceForm.square), isFalse);
       expect(
         moves(
           readContraDbBorrowedFigures(
@@ -981,12 +1032,14 @@ void main() {
         ['ecd_cross'],
       );
       expect(
-        readContraDbBorrowedFigures(
-          crossLine,
-          beats: 4,
-          danceForm: DanceForm.square,
+        moves(
+          readContraDbBorrowedFigures(
+            crossLine,
+            beats: 4,
+            danceForm: DanceForm.square,
+          )!,
         ),
-        isNull,
+        ['ecd_cross'],
       );
     });
   });
@@ -1051,35 +1104,64 @@ void main() {
     test("a shared line cache never hands a contra dance's borrowed reading "
         'to a square dance', () {
       // A contra dance and a square dance share the contra-grammar cache
-      // key. Were the borrowed choice cached, the square would read
-      // `ecd_cross` from it.
+      // key, and both borrow; but ECD's back to back, which a contra dance
+      // has no counterpart for, is shadowed in a square dance by the square
+      // dosido (a listed pair). Were the borrowed choice cached, the square
+      // would read `ecd_back_to_back` from it.
+      const line = 'Neighbors back to back';
+      expect(moves(parseFigureLinesFanOut(line, beats: 8)), ['custom']);
+      expect(moves(readEcdLineFigures(line, beats: 8)), ['ecd_back_to_back']);
+      expect(
+        counterparts.isShadowed('ecd_back_to_back', DanceForm.contra),
+        isFalse,
+      );
+      expect(
+        counterparts.isShadowed('ecd_back_to_back', DanceForm.square),
+        isTrue,
+      );
       final cache = CcFigureLineCache();
-      final contraDance = imported('Contra', [
-        '(4) $crossLine',
-      ], lineCache: cache);
-      expect(moves(figures(contraDance)), ['ecd_cross']);
-      final squareDance = imported('Square', [
-        '(4) $crossLine',
-      ], lineCache: cache);
+      final contraDance = imported('Contra', ['(8) $line'], lineCache: cache);
+      expect(moves(figures(contraDance)), ['ecd_back_to_back']);
+      final squareDance = imported('Square', ['(8) $line'], lineCache: cache);
       expect(moves(figures(squareDance)), ['custom']);
       // And back: the contra dance's line borrows again, from the cache.
       expect(
-        moves(
-          figures(imported('Contra', ['(4) $crossLine'], lineCache: cache)),
-        ),
-        ['ecd_cross'],
+        moves(figures(imported('Contra', ['(8) $line'], lineCache: cache))),
+        ['ecd_back_to_back'],
       );
     });
 
-    test("reads a square dance's line again only as a square call's "
-        'name', () {
+    test("reads a square dance's unread line with its lenders, contra then "
+        'English (ADR-010 §9, the flip)', () {
       // Control: the same line borrows in a contra dance (above); a square
-      // reads lines with contra's grammar, which leaves it unread, then as a
-      // square call's name, which it is not, and borrows from no form as
-      // shipped (`square_name_reader_test.dart` has a line that is a name).
+      // dance's own reading leaves it unread, contra's grammar too, and ECD's
+      // reads it as a figure squares have no counterpart for.
+      expect(counterparts.isShadowed('ecd_cross', DanceForm.square), isFalse);
       final dance = imported('Square', ['(4) $crossLine']);
       expect(dance.form, DanceForm.square);
-      expect(moves(figures(dance)), ['custom']);
+      expect(moves(figures(dance)), ['ecd_cross']);
+    });
+
+    test("a square dance's line contra's grammar reads comes in as contra's "
+        'figure only where squares have none like it', () {
+      // Control: contra's grammar reads both; squares have a swing of their
+      // own, and nothing like a California twirl.
+      expect(
+        counterparts.isShadowed('california_twirl', DanceForm.square),
+        isFalse,
+      );
+      expect(counterparts.isShadowed('swing', DanceForm.square), isTrue);
+      expect(moves(parseFigureLinesFanOut('Neighbor swing', beats: 8)), [
+        'swing',
+      ]);
+      final dance = imported('Square', [
+        '(4) California twirl',
+        '(8) Neighbor swing',
+      ]);
+      expect(moves(figures(dance)), ['california_twirl', 'custom']);
+      // The line kept as text keeps its count and words.
+      expect(figures(dance).last.beats, 8);
+      expect(figures(dance).last.params['text'], 'Neighbor swing');
     });
   });
 }

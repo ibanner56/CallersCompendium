@@ -420,24 +420,28 @@ Figure _withUnreadCount(Figure figure, String token) => figure.copyWith(
 ///
 /// [danceForm] is the form of the dance the line goes into, whose taxonomy
 /// [taxonomy] is; null where the line goes into no dance (a combination, a
-/// check of a shorthand's token). For a contra or English dance, a line the
-/// dance's own grammar leaves unrecognized is read again with its lending
-/// forms' grammars in turn, and taken as the figures of the first that reads
-/// the whole line when none of them is shadowed in the dance (ADR-010 §4.4,
-/// [readBorrowedFigures]): `siding` in a contra dance is ECD's siding. No
-/// square grammar reads a line yet (ADR-007 §9, phase 3), so squares lend
-/// a line only when it is a square call's name ([readSquareCallName],
-/// ADR-010 §9). A line not borrowed whole has each unread side of a
+/// check of a shorthand's token). A line the dance's own reading leaves
+/// unrecognized is read again with its lending forms' grammars in turn, and
+/// taken as the figures of the first that reads the whole line when none of
+/// them is shadowed in the dance (ADR-010 §4.4, [readBorrowedFigures]):
+/// `siding` in a contra dance is ECD's siding, and `California twirl` in a
+/// square dance is contra's. No square grammar reads a line yet (ADR-007 §9,
+/// phase 3), so squares lend a line only when it is a square call's name
+/// ([readSquareCallName], ADR-010 §9): `grand square` in a contra dance is
+/// the square call. A line not borrowed whole has each unread side of a
 /// meanwhile read again on its own ([withBorrowedSides]). A line the dance's
-/// own grammar reads is never read again, and a square dance's line is read
-/// with nothing else while squares borrow from no form
-/// ([shippedBorrowingForms]).
+/// own reading reads is never read again.
 ///
-/// A square dance's line that is just a square call's name, with or without
-/// a count (`allemande left (8)`), reads as that call (ADR-010 §9) after the
-/// user's shorthands are matched and before contra's grammar reads it;
-/// anything else on a square dance's line is read as before, and kept custom
-/// unless it reads as figures that fit a square dance ([figureFitsForm]).
+/// A square dance's own reading is a square call's name, with or without a
+/// count (`allemande left (8)`), read after the user's shorthands are
+/// matched (ADR-010 §9). Contra's grammar runs in it only for what fits a
+/// square dance ([figureFitsForm]): contra's stand still, the placeholder
+/// every form holds, and a line's split into the sides of a meanwhile it
+/// leaves unread, each side then read on its own; any other line is kept
+/// custom by the square dance's own reading and goes to its lenders, contra
+/// then English (the maintainer, 14 December 2026, #2903: each dance type
+/// follows its own import path first, then passes a line that would decline
+/// to custom text to the lenders, in their order).
 ///
 /// [counterparts] is the shipped counterparts ([shippedCounterparts]) unless
 /// a test gives others: which forms lend to [danceForm], in what order, and
@@ -617,13 +621,15 @@ List<Figure> _parseFreeTextFigureEntry(
 
 /// [figures], read from the typed line [trimmed], when each is a figure of
 /// [taxonomy]'s form ([figureFitsForm]); otherwise the line kept whole as
-/// typed, with its count. Contra's grammar reads a square's line into
-/// contra's calls, and a dance's text is parsed only into its own form's
-/// (Hudson, 24 November 2026), so until squares have a grammar of their own
-/// such a line stays custom; a square dance's line that is just a square
+/// typed, with its count. A dance's own reading gives only its own form's
+/// figures (Hudson, 24 November 2026): contra's grammar reads a square's
+/// line into contra's calls, so until squares have a grammar of their own
+/// such a line is left unread here, keeping only contra's stand still and a
+/// split into unread sides, and a square dance's line that is just a square
 /// call's name was read before this, as that call ([readSquareCallName],
-/// ADR-010 §9). Figures borrowed from another form are read after this, by
-/// [parseFreeTextFigureEntry] with a `danceForm` (ADR-010 §4.4).
+/// ADR-010 §9). Figures borrowed from another form, contra's in a square
+/// dance included, are read after this, by [parseFreeTextFigureEntry] with a
+/// `danceForm` (ADR-010 §4.4, §9).
 List<Figure> _ownFormOnly(
   String trimmed,
   Taxonomy? taxonomy,
@@ -1109,10 +1115,11 @@ List<Figure> _parseSplit(
   // (`ravens mad robin`) is read by the retries' meaning of it, as it is above.
   // A square dance's line is read with contra's names here, as by the grammar
   // above, and kept custom unless it reads as figures that fit a square dance
-  // ([_ownFormOnly]): a line that is just a square call's name was read before
-  // the grammar ([readSquareCallName], ADR-010 §9), and the rest waits for
-  // squares' own parser (ADR-007 §9, phase 3), so typed text never mixes `sq_`
-  // calls into the contra figures the grammar reads.
+  // ([_ownFormOnly]: stand still): a line that is just a square call's name
+  // was read before the grammar ([readSquareCallName], ADR-010 §9), and a
+  // contra figure reaches a square dance only through the contra lender,
+  // as a borrowed figure ([parseFreeTextFigureEntry]), until squares have a
+  // parser of their own (ADR-007 §9, phase 3).
   final names = taxonomy == null || taxonomy.form == DanceForm.square
       ? contraTaxonomy
       : taxonomy;

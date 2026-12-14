@@ -8,7 +8,7 @@
   },
   "core": {
     "added": [
-      "Four listed pairs in `listedFigurePairs` for square calls, which no name match finds: contra's `allemande` and `sq_hand_turn`, contra's `balance_the_ring` and `sq_balance`, `sq_do_si_do` and `ecd_back_to_back`, and `sq_hey` and `ecd_hey_for_four`. Square calls are not borrowed in this build, so they change nothing a user sees yet; they map no values, so the twin tables' fingerprint, and the pass over the collection it starts, are unchanged."
+      "Four listed pairs in `listedFigurePairs` for square calls, which no name match finds: contra's `allemande` and `sq_hand_turn`, contra's `balance_the_ring` and `sq_balance`, `sq_do_si_do` and `ecd_back_to_back`, and `sq_hey` and `ecd_hey_for_four`. Since squares joined borrowing, they decide which square calls a contra or English dance is offered and reads, and which contra and English figures a square dance does; they map no values, so the twin tables' fingerprint, and the pass over the collection it starts, are unchanged."
     ],
     "changed": [
       "`FigureCounterparts.counterpartsOf` adds an alias's target move's counterparts to the alias's own, so an alias is shadowed whenever the figure it names is (#2903, the maintainer's decision). Contra's `pass_by` and `meltdown_swing` are now shadowed in English dances."

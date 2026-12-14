@@ -3,8 +3,8 @@
   "user_visible": true,
   "app": {
     "changed": [
-      "In a square dance, typing a line that is just a square call's name, such as \"swing\", \"grand square\" or \"allemande left (8)\", now gives that square call instead of an unrecognized figure. Your dialect's name for a call works too when you type it. **Re-check unrecognized figures** upgrades such lines in square dances you already have when they use the call's own name; it does not read dialect names. A line that says more than the call's name is still kept as you typed it.",
-      "Importing a square dance reads its lines the same way, from every source: a line that is just a square call's name, such as \"(16) Grand square\", now comes in as that square call, whether the dance comes from Caller's Companion, a spreadsheet, a text file or Dance Organiser. In a square dance imported from Caller's Companion, a spreadsheet or a text file, a line such as \"(8) Allemande left\" now imports as the square call rather than as a contra figure; other lines are read as before."
+      "In a square dance, typing a line that is just a square call's name, such as \"swing\", \"grand square\" or \"allemande left (8)\", now gives that square call instead of an unrecognized figure. Your dialect's name for a call works too when you type it. **Re-check unrecognized figures** upgrades such lines in square dances you already have when they use the call's own name; it does not read dialect names. A line that says more than the call's name is tried as contra and then English figures.",
+      "Importing a square dance reads its lines the same way, from every source: a line that is just a square call's name, such as \"(16) Grand square\", now comes in as that square call, whether the dance comes from Caller's Companion, a spreadsheet, a text file or Dance Organiser. In a square dance imported from Caller's Companion, a spreadsheet or a text file, a line such as \"(8) Allemande left\" now imports as the square call rather than as a contra figure; its other lines are tried as contra and then English figures."
     ]
   },
   "core": {
@@ -14,7 +14,7 @@
       "`parseFreeTextFigureEntry`, `reparseImportGapFigures`, `mapCallersCompanionDance`, `csvRowToDraft`, `readTcbBorrowedFigures` and `readContraDbBorrowedFigures` take an optional `counterparts`, the shipped `FigureCounterparts` unless a test gives others."
     ],
     "changed": [
-      "`parseFreeTextFigureEntry` and `reparseImportGapFigures` read a square dance's line that is a square call's name as that call before contra's grammar reads it, and so does every importer (Caller's Companion, CSV and text documents through `readSquareDanceLine`; Dance Organiser through `parseFreeTextFigureEntry`), where Caller's Companion and CSV read such a line with contra's grammar before. Their reading of a square line that is no call's name is unchanged. With squares lending, each path reads a contra or English dance's unread line that is a square call's name as that call when it is unshadowed; squares do not lend in this build, so contra and English dances read as before."
+      "`parseFreeTextFigureEntry` and `reparseImportGapFigures` read a square dance's line that is a square call's name as that call before contra's grammar reads it, and so does every importer (Caller's Companion, CSV and text documents through `readSquareDanceLine`; Dance Organiser through `parseFreeTextFigureEntry`), where Caller's Companion and CSV read such a line with contra's grammar before. Since squares joined borrowing, a square line that is no call's name goes to the lenders, contra and then English, and each path reads a contra or English dance's unread line that is a square call's name as that call when it is unshadowed."
     ]
   }
 }

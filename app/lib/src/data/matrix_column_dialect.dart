@@ -12,13 +12,15 @@ import 'package:compendium_core/compendium_core.dart';
 /// [userFigure] cannot find it; a free-text custom column, or one that isn't a
 /// figure, reads in [fallback].
 ///
-/// A figure of contra or English whose dances are all of one form that
-/// borrows it ([FigureCounterparts.isBorrowed]) reads in that form's wording
-/// dialect instead ([DialectsByForm.wordingFor], ADR-010 §4.7): its name and
-/// wording are its home form's dialect's, its role terms the dances' form's.
+/// A figure whose dances are all of one form that borrows it
+/// ([FigureCounterparts.isBorrowed]: a square call in contra dances, say)
+/// reads in that form's wording dialect instead ([DialectsByForm.wordingFor],
+/// ADR-010 §4.7): its name and wording are its home form's dialect's, its
+/// role terms the dances' form's.
 ///
-/// [usedBy] and [program] are asked for only when the figure has no form of
-/// its own, or is contra's or English. The program matrix passes the
+/// [usedBy] and [program] are asked for only when the figure's form is one
+/// that borrows ([FigureCounterparts.borrowingForms]: every form, as
+/// shipped). The program matrix passes the
 /// dances of the rows that use the column; a surface with no matrix, such as
 /// the picker's suggestion reasons, passes none, and so reads a column by the
 /// program's dances.
@@ -40,13 +42,14 @@ Dialect matrixColumnDialect(
         MatrixColumnKind.split ||
         MatrixColumnKind.unknown:
       final form = shippedTaxonomies.formOfMoveId(column.moveId);
-      // A square call: its own form's (squares neither borrow nor lend).
+      // A figure of a form that neither borrows nor lends: its own form's
+      // (none, as shipped: every form borrows, ADR-010 §9).
       final borrowing = shippedCounterparts.borrowingForms;
       if (!borrowing.contains(form)) return dialects.forForm(form);
       var users = usedBy();
       if (users.isEmpty) users = program();
       final single = users.length == 1 ? users.single : null;
-      // Only contra and English dances borrow (ADR-010 §4.8).
+      // Only a dance of a borrowing form borrows (ADR-010 §4.8, §9).
       if (single != null &&
           borrowing.contains(single) &&
           shippedCounterparts.isBorrowed(

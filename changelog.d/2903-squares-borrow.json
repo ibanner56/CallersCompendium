@@ -1,0 +1,21 @@
+{
+  "id": "2903-squares-borrow",
+  "user_visible": true,
+  "app": {
+    "changed": [
+      "Square dances can now use contra and English figures that squares have nothing like, and contra and English dances can use square calls that they have nothing like. In a square dance the figure box offers contra figures and then English ones after the square calls, such as \"California twirl · Contra\" or \"siding · English (ECD)\", but not a contra swing or circle, as squares have their own. In a contra or English dance it offers square calls after the other type's figures, such as \"grand square · Square\".",
+      "Typing, importing or re-checking a line works the same way. In a square dance, a line that isn't just a square call's name is tried as contra figures and then English ones, so \"California twirl\" gives the contra figure, from every source. A line whose reading is a figure squares have their own of, such as \"swing partner\", stays as you typed it. In a square dance imported from Caller's Companion or a spreadsheet, such lines used to come in as contra figures; they now stay as written, as typing them already did; a spreadsheet's line keeps the counts its clauses give, and a Caller's Companion line the count it gave the contra figures. In a contra or English dance, a line neither its own type nor the other can read is tried as a square call's name, so \"grand square\" gives the square call.",
+      "In a square dance, a contra or English figure that squares have nothing like now shows its type on its row, such as \"mad robin · Contra\", and you can change it with its own type's choices. The dance's warning counts only figures that squares have one of their own for, such as a contra swing, and says so, worded as it is for contra and English dances. Square calls in a contra or English dance are counted only when that type has a figure like them, and otherwise show \"· Square\" on their row.",
+      "A contra or English figure in a square dance now reads in its own type's dialect, with your square dialect's role terms, and a square call in a contra or English dance in your square dialect. A name your square dialect gives a contra move is no longer used for a contra figure in a square dance."
+    ]
+  },
+  "core": {
+    "changed": [
+      "`shippedBorrowingForms` holds `DanceForm.square` with contra and English (ADR-010 §9, \"the flip\"; #2903). `FigureCounterparts.figureTaxonomy`, `isBorrowed`, `isLabelledBorrowing` and `lendingFormsOf`, `withBorrowedWording` and `DialectsByForm.wordingFor`, and `upgradeBorrowedTwins` treat square dances and square calls as they treat the other forms; no twin table maps into or out of squares, so `shippedTwinTablesFingerprint` is unchanged.",
+      "`mapCallersCompanionDance` and `csvRowToDraft` read a square dance's line as every text-import path does: a square call's name first, then of contra's reading only what fits a square dance, and any other line through the lenders, contra then English, where before they kept every contra figure contra's grammar gave."
+    ],
+    "added": [
+      "`squareDanceOwnFigures` (`imports/borrowed_figure_reading.dart`): a square dance's own reading of a line from contra's grammar, kept when every figure fits a square dance (`figureFitsForm`) and otherwise the line unread, carrying the beats contra's figures state between them when they add up to more than the line's own count (a figure that states no count adds none), so a spreadsheet's `(8) Swing partner; (8) Promenade` is 16 beats of text."
+    ]
+  }
+}

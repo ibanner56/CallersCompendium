@@ -6,6 +6,7 @@ library;
 import '../model/enums.dart';
 import '../model/figure.dart';
 import '../taxonomy/figure_counterparts.dart';
+import '../taxonomy/form_figures.dart' show figureFitsForm;
 import '../taxonomy/taxonomy.dart';
 import '../taxonomy/user_figure_use.dart' show hasUserFigureReferenceKeys;
 import 'callersbox_figure_dialect.dart' show isPassListSequence;
@@ -108,8 +109,9 @@ List<Figure>? readBorrowedFigures(
 /// have a grammar of their own (ADR-007 §9, phase 3) reads the line as a
 /// square call's name (`readTypedSquareCall`, ADR-010 §9).
 ///
-/// Every text-import path tries this first in a square dance, before
-/// contra's grammar reads the line, as free-text entry does (the
+/// Every text-import path tries this first in a square dance, as the
+/// square dance's own reading, before its lenders read the line (contra's
+/// grammar, then English's; [readUnreadLine]), as free-text entry does (the
 /// maintainer, 14 December 2026,
 /// [#2903 comment 7703572964](https://github.com/ibanner56/CallersCompendium/issues/2903#issuecomment-7703572964):
 /// "part of the standard import from anywhere ... I don't want per source
@@ -125,6 +127,44 @@ List<Figure>? readSquareDanceLine(
   final c = counterparts ?? shippedCounterparts;
   final own = read(c.registry.forForm(DanceForm.square));
   return own == null || own.isEmpty || leavesLineUnread(own) ? null : own;
+}
+
+/// [figures], a square dance's line as contra's grammar reads it, as far as
+/// it is the square dance's own reading: [figures] when every one of them
+/// fits a square dance ([figureFitsForm]: a custom line, the structural
+/// containers and contra's stand still, the placeholder every form holds),
+/// else the line kept whole as [unread] gives it, an unread custom line.
+/// That line carries the counts [figures] state between them where they
+/// state more than [unread] read off the line: a spreadsheet's
+/// `(8) Swing partner; (8) Promenade` is 16 beats of text, as it was 16
+/// beats of contra figures (a figure that states no count is 0, so none is
+/// made up).
+///
+/// A square dance's own reading is the square call's name
+/// ([readSquareDanceLine]); contra's grammar runs in it only for this, so a
+/// contra figure reaches a square dance only as a borrowed one, through the
+/// contra lender ([readUnreadLine]; ADR-010 §9, "Squares joining borrowing:
+/// the flip"). What it keeps is contra's stand still and a line's split into
+/// the sides of a meanwhile whose sides it left unread, which the lenders
+/// then read side by side where a caller reads sides ([withBorrowedSides]).
+/// Free-text entry and Re-check keep a square dance's line so with
+/// [figureFitsForm] themselves; the Caller's Companion and spreadsheet
+/// importers call this.
+List<Figure> squareDanceOwnFigures(
+  List<Figure> figures,
+  Figure Function() unread,
+) {
+  if (figures.every((figure) => figureFitsForm(figure, DanceForm.square))) {
+    return figures;
+  }
+  final line = unread();
+  final stated = figures.fold(0, (sum, figure) => sum + figure.beats);
+  return [
+    if (stated > line.beats)
+      line.copyWith(params: {...line.params, 'beats': stated})
+    else
+      line,
+  ];
 }
 
 /// The figures a line of a dance of [danceForm] gives when the dance's own

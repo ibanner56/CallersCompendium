@@ -17,10 +17,15 @@ void main() {
   final ecd = shippedTaxonomies.forForm(DanceForm.ecd);
   final square = shippedTaxonomies.forForm(DanceForm.square);
 
-  // Squares do not borrow or lend in this build (ADR-010 §4.8); these
-  // counterparts let a test read with all three forms.
+  // Every form borrows and lends as shipped since squares joined (ADR-010
+  // §9, "the flip"); these counterparts name the three forms outright, and
+  // [contraAndEnglish] are the borrowing forms as shipped before the flip,
+  // so a test can show what squares joining changed.
   final withSquares = FigureCounterparts(
     borrowingForms: DanceForm.values.toSet(),
+  );
+  final contraAndEnglish = FigureCounterparts(
+    borrowingForms: {DanceForm.contra, DanceForm.ecd},
   );
 
   List<String> moves(List<Figure> figures) => [
@@ -104,11 +109,32 @@ void main() {
       }
     });
 
-    test('that is a contra-only name stays custom', () {
-      // Control: contra reads it; it is no square call's name.
+    test("that is a contra-only name is contra's figure, borrowed through "
+        "the contra lender, not the square dance's own reading (the "
+        'flip)', () {
+      // Control: contra reads it; it is no square call's name, and squares
+      // have no counterpart for it.
       expect(moves(parseFreeTextFigureEntry('mad robin')), ['mad_robin']);
       expect(readSquareCallName('mad robin'), isNull);
-      expect(moves(inSquare('mad robin')), ['custom']);
+      expect(withSquares.isShadowed('mad_robin', DanceForm.square), isFalse);
+      // The square dance's own reading (no dance form to borrow for) keeps
+      // it custom: contra's grammar is no square dance's own.
+      expect(moves(parseFreeTextFigureEntry('mad robin', taxonomy: square)), [
+        'custom',
+      ]);
+      expect(moves(inSquare('mad robin')), ['mad_robin']);
+      // Before squares borrowed, it stayed custom.
+      expect(
+        moves(
+          parseFreeTextFigureEntry(
+            'mad robin',
+            taxonomy: square,
+            danceForm: DanceForm.square,
+            counterparts: contraAndEnglish,
+          ),
+        ),
+        ['custom'],
+      );
     });
 
     test("keeps contra's stand still, which fits a square dance", () {
@@ -160,7 +186,7 @@ void main() {
     test("upgrades a custom line that is a square call's name", () {
       final out = reparseImportGapFigures([
         gap('grand square', beats: 16).copyWith(note: 'heads first'),
-        gap('mad robin'),
+        gap('ones swing'),
       ], taxonomy: square);
       expect(out.upgradedCount, 1);
       expect(moves(out.figures), ['sq_grand_square', 'custom']);
@@ -231,8 +257,12 @@ void main() {
           ]);
         });
 
-        test('as shipped, squares lend nothing', () {
-          expect(moves(typed('grand square')), ['custom']);
+        test('as shipped, squares lend (the flip)', () {
+          expect(moves(typed('grand square')), ['sq_grand_square']);
+          expect(moves(typed('hand turn')), ['custom']);
+          expect(moves(typed('grand square', counterparts: contraAndEnglish)), [
+            'custom',
+          ]);
         });
 
         test('Re-check reads the unshadowed call, and only with squares '
@@ -249,7 +279,15 @@ void main() {
             ['sq_grand_square', 'custom'],
           );
           expect(
-            reparseImportGapFigures(lines, taxonomy: taxonomy).upgradedCount,
+            moves(reparseImportGapFigures(lines, taxonomy: taxonomy).figures),
+            ['sq_grand_square', 'custom'],
+          );
+          expect(
+            reparseImportGapFigures(
+              lines,
+              taxonomy: taxonomy,
+              counterparts: contraAndEnglish,
+            ).upgradedCount,
             0,
           );
         });
@@ -332,10 +370,15 @@ void main() {
         final read = figures(
           imported('Square', ['(8) allemande left', '(8) Swing partner']),
         );
-        // A line the name reader does not read keeps contra's reading, as
-        // before (ADR-010 §9, an open question).
-        expect(moves(read), ['sq_allemande_left', 'swing']);
+        // A line the name reader does not read goes to the contra lender,
+        // whose swing squares' own swing shadows, so it stays text (the
+        // maintainer, 14 December 2026, #2903: this importer moves to the
+        // common rule with the flip). Before the flip it kept contra's swing.
+        expect(withSquares.isShadowed('swing', DanceForm.square), isTrue);
+        expect(moves(read), ['sq_allemande_left', 'custom']);
         expect(read.first.beats, 8);
+        expect(read.last.beats, 8);
+        expect(read.last.params['text'], 'Swing partner');
       });
 
       test("a contra dance's unread line borrows the square call only "
@@ -346,29 +389,35 @@ void main() {
         );
         expect(moves(read), ['sq_grand_square', 'custom']);
         expect(read.first.beats, 16);
-        expect(moves(figures(imported('Contra', lines))), ['custom', 'custom']);
+        // As shipped, squares lend; before the flip they did not.
+        expect(moves(figures(imported('Contra', lines))), [
+          'sq_grand_square',
+          'custom',
+        ]);
+        expect(
+          moves(
+            figures(imported('Contra', lines, counterparts: contraAndEnglish)),
+          ),
+          ['custom', 'custom'],
+        );
       });
 
       test("a shared line cache never hands a square dance's call to a "
           'contra dance', () {
+        // `Hand turn` is a square call contra's allemande stands for: the
+        // square dance's own call, and no borrowing in a contra dance.
         final cache = CcFigureLineCache();
         expect(
-          moves(
-            figures(imported('Square', ['Grand square'], lineCache: cache)),
-          ),
-          ['sq_grand_square'],
+          moves(figures(imported('Square', ['Hand turn'], lineCache: cache))),
+          ['sq_hand_turn'],
         );
         expect(
-          moves(
-            figures(imported('Contra', ['Grand square'], lineCache: cache)),
-          ),
+          moves(figures(imported('Contra', ['Hand turn'], lineCache: cache))),
           ['custom'],
         );
         expect(
-          moves(
-            figures(imported('Square', ['Grand square'], lineCache: cache)),
-          ),
-          ['sq_grand_square'],
+          moves(figures(imported('Square', ['Hand turn'], lineCache: cache))),
+          ['sq_hand_turn'],
         );
       });
     });
@@ -421,7 +470,9 @@ void main() {
           'square',
           'A1  allemande left (8 beats)\nA2  swing partner',
         );
-        expect(moves(read), ['sq_allemande_left', 'swing']);
+        // The line the name reader does not read goes to the contra lender,
+        // whose swing is shadowed (the flip; before it, contra's swing).
+        expect(moves(read), ['sq_allemande_left', 'custom']);
         expect(read.first.beats, 8);
         // In a contra row the line is contra's, as before.
         expect(moves(imported('contra', 'A1  allemande left')), ['allemande']);
@@ -433,7 +484,11 @@ void main() {
         final read = imported('contra', cell, counterparts: withSquares);
         expect(moves(read), ['sq_grand_square', 'custom']);
         expect(read.first.beats, 16);
-        expect(moves(imported('contra', cell)), ['custom', 'custom']);
+        expect(moves(imported('contra', cell)), ['sq_grand_square', 'custom']);
+        expect(
+          moves(imported('contra', cell, counterparts: contraAndEnglish)),
+          ['custom', 'custom'],
+        );
       });
     });
 
@@ -474,8 +529,9 @@ void main() {
           'sq_grand_square',
         ]);
         expect(read('Hand turn', counterparts: withSquares), isNull);
-        expect(read('Grand square'), isNull);
-        // The import itself, as shipped: the line stays custom.
+        expect(read('Grand square'), ['sq_grand_square']);
+        expect(read('Grand square', counterparts: contraAndEnglish), isNull);
+        // The import itself, as shipped: the line is the square call.
         final draft = CallersBoxAdapter().parse(
           RawRecord(
             source: ProvenanceSource.callersbox,
@@ -496,7 +552,7 @@ void main() {
           ),
         );
         expect(moves((draft.dance.figuresSource as DecodedFigures).figures), [
-          'custom',
+          'sq_grand_square',
         ]);
       });
     });
@@ -539,7 +595,8 @@ void main() {
           'sq_grand_square',
         ]);
         expect(read('Hand turn', counterparts: withSquares), isNull);
-        expect(read('Grand square'), isNull);
+        expect(read('Grand square'), ['sq_grand_square']);
+        expect(read('Grand square', counterparts: contraAndEnglish), isNull);
       });
     });
 

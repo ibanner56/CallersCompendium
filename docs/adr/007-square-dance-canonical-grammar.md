@@ -504,6 +504,12 @@ standing for, and a contra dance's English ones
 A square dance's picker still offers only `sq_` calls, and no square call
 is offered in a contra or English dance (ADR-010 §4.8).*
 
+*Note (14 December 2026): since squares joined borrowing
+([ADR-010 §9](010-figures-borrowed-across-dance-forms.md#9-implementation),
+"the flip"), a square dance's picker also offers contra's figures, then
+English's, that squares have no call standing for, and a contra or English
+dance's offers square calls that its own form has nothing standing for.*
+
 ### 5.2 Traditional squares first; club calls as borrowed vocabulary
 
 *Decided by the maintainer on 20 November 2026 (Option A, §1.1). The details
@@ -1095,7 +1101,14 @@ rather than adding a second one.
   reads a square as an English dance in a square set (see
   [imports.md](../design/imports.md), *Is the file English?*). Otherwise the
   importer takes the square form from `Type`, so no question or tag prompt
-  for squares is needed.
+  for squares is needed. *Note (14 December 2026): until phase 3, a
+  Caller's Companion square's line reads as every text import reads a
+  square dance's line, a square call's name first and then contra's and
+  English figures, borrowed where squares have no call like them
+  ([ADR-010 §9](010-figures-borrowed-across-dance-forms.md#9-implementation),
+  "the flip"); a line whose contra reading holds a figure squares have a
+  call for (`Swing partner`) stays text, where before it was contra's
+  swing.*
 - **The Caller's Box** may have some square dances: the maintainer believes it
   does (Q7), and its notation supports that. Its glossary defines square
   corners `C1`–`C3`, and a corpus count over a local mirror found 55 declined
@@ -1139,6 +1152,16 @@ rather than adding a second one.
     for a second-role dancer's third corner (the first-role dancer on their
     left), so those lines keep it in a note. The caller can also re-import
     from the original file, through the existing re-import flow.
+  - *Note (14 December 2026): since squares joined borrowing
+    ([ADR-010 §9](010-figures-borrowed-across-dance-forms.md#9-implementation),
+    "the flip"), a contra move in a square dance is a borrowed figure. One
+    squares have no call like (`mad_robin`) carries a "· Contra" label on
+    its row; one squares have a call for (`swing`, which `sq_swing`
+    stands for) is counted by the `other_form_figures` warning, now worded
+    as for every form ("Square has a figure of its own for each"). No twin
+    table maps contra moves to square calls yet, so none is upgraded; the
+    phase 3 migration above is still what would convert them. Both still
+    display as before, in their home form's wording (ADR-010 §4.7).*
 
 ## 9. Delivery phases
 
@@ -1458,6 +1481,17 @@ the name reader does not read, the Caller's Companion and spreadsheet
 importers read with contra's grammar and keep the contra figures it gives,
 as before; the maintainer decided (14 December 2026) that they move to the
 common rule when squares become a borrowing form (ADR-010 §9).*
+
+*Note (14 December 2026, later): squares are now a borrowing form
+([ADR-010 §9](010-figures-borrowed-across-dance-forms.md#9-implementation),
+"the flip"), which departs from this ruling for squares too, as ADR-010
+did for contra and English. A square dance's line that its own reading
+(a square call's name, or contra's stand still) leaves unread is read by
+contra's grammar, then English's, in free-text entry, the re-read and
+every importer alike, and kept as those figures, borrowed, when none of
+them is one squares have a call for; otherwise it stays a custom line.
+The Caller's Companion and spreadsheet importers no longer keep contra's
+reading of a square's line as their own.*
 
 ### 12.4 Forward only and the promenade's direction
 

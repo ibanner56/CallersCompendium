@@ -10016,33 +10016,6 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
-  String validationOtherFormFigures(
-    int count,
-    String danceForm,
-    String figureForm,
-    String pickerForm,
-  ) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count Figuren stammen',
-      one: '1 Figur stammt',
-    );
-    return 'Dies ist ein Tanz der Art $danceForm, aber $_temp0 aus $figureForm. Sie bleiben, wie sie sind, aber die Figurenauswahl bietet nur Figuren der Art $pickerForm an.';
-  }
-
-  @override
-  String validationOtherFormFiguresSquareCalls(int count, String danceForm) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count Figuren sind Square-Dance-Calls',
-      one: '1 Figur ist ein Square-Dance-Call',
-    );
-    return 'Dies ist ein Tanz der Art $danceForm, aber $_temp0. Sie bleiben, wie sie sind.';
-  }
-
-  @override
   String validationOtherFormFiguresShadowed(
     int count,
     String danceForm,

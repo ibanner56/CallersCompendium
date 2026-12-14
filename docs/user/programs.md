@@ -770,9 +770,10 @@ In a program that mixes types of dance, each move's column is named in the
 dialect of its type, and each dance's formation details in the dialect of its
 own type. A column that several types share is named in its move's own type's
 dialect: the contra dialect for a contra move, the English one for an English
-move. A move that every dance using it borrows from another type, such as an
-English figure used only in contra dances, is named in its own type's dialect
-with the role terms of the dances using it.
+move, the square one for a square call. A move that every dance using it
+borrows from another type, such as an English figure used only in contra
+dances, or a contra figure used only in square dances, is named in its own
+type's dialect with the role terms of the dances using it.
 
 ### Change what the matrix shows
 

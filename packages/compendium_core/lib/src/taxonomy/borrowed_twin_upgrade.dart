@@ -51,10 +51,12 @@ final class BorrowedTwinUpgrade {
 /// Only twins are applied: nothing is read again from its words. A figure of the dance's own
 /// form is never changed, nor a figure no twin maps fully (ADR-010 §4.5,
 /// case 3), nor the dance's form: a dance stored as contra that is really
-/// English keeps its contra figures. Only contra and English dances borrow
-/// ([FigureCounterparts.borrowingForms], §4.8), so a square dance is
+/// English keeps its contra figures. A dance of a form that does not borrow
+/// ([FigureCounterparts.borrowingForms]; every form borrows, as shipped) is
 /// returned as it is, as is a dance whose figures could not be read
-/// ([UnreadableFigures]).
+/// ([UnreadableFigures]). No twin table maps into or out of squares yet
+/// (ADR-010 §9), so a square dance's figures, and square calls, are never
+/// upgraded.
 ///
 /// Idempotent: a twin is a figure of the dance's own form, so a second run
 /// changes nothing.

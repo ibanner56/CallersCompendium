@@ -1421,18 +1421,19 @@ class DanceEditorController extends ChangeNotifier {
 
   /// A warning when the dance holds figures of another form than its own
   /// that the dance cannot take on as borrowed figures (ADR-010 §4.5): they
-  /// are kept and shown as they are. Between contra and English they are
-  /// edited and checked with their own form's definition ([figureTaxonomy]);
-  /// elsewhere the other form's checks do not apply.
+  /// are kept and shown as they are, edited and checked with their own
+  /// form's definition ([figureTaxonomy]).
   ///
-  /// In a contra or English dance it counts a square call (§4.5, case 1)
-  /// and a figure the dance's own form has a counterpart for that no twin
-  /// maps fully ([FigureCounterparts.isShadowed], case 3), but not a figure a
-  /// twin maps fully ([FigureCounterparts.fullTwin], case 2), which saving
-  /// the dance upgrades to the twin (§4.6), nor a borrowed figure with no
-  /// counterpart, whose row carries its form's label instead
-  /// ([FigureCounterparts.isLabelledBorrowing], case 4). In a square dance it
-  /// counts every other form's figure, as before ADR-010 (§4.8).
+  /// In a dance of every form, squares included since they joined borrowing
+  /// (ADR-010 §9, "the flip"; an agent's call, recorded on #2903 comment
+  /// 7691973473), it counts a figure the dance's own form has a counterpart
+  /// for that no twin maps fully ([FigureCounterparts.isShadowed], case 3),
+  /// but not a figure a twin maps fully ([FigureCounterparts.fullTwin], case
+  /// 2), which saving the dance upgrades to the twin (§4.6), nor a borrowed
+  /// figure with no counterpart, whose row carries its form's label instead
+  /// ([FigureCounterparts.isLabelledBorrowing], case 4). A square call in a
+  /// contra or English dance is no longer a case of its own (§4.5, case 1,
+  /// retired), nor a square dance's other figures counted whatever they are.
   ///
   /// Null when every figure is the form's own (a form with no figures of its
   /// own uses contra's), or a custom or structural one, which every form
@@ -1492,12 +1493,7 @@ class DanceEditorController extends ChangeNotifier {
       code: otherFormFiguresValidationCode,
       message:
           '$count figures are ${form.name} figures in a ${_form.name} dance', // i18n-ignore: internal diagnostic, never shown
-      data: {
-        'count': count,
-        'figureForm': form.name,
-        'danceForm': _form.name,
-        'pickerForm': ownFigureForm(_form).name,
-      },
+      data: {'count': count, 'figureForm': form.name, 'danceForm': _form.name},
     );
   }
 
