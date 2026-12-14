@@ -452,7 +452,7 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get settingsExperimentalPlaceholder =>
-      'Nieuwe functies kunnen hier verschijnen terwijl ze nog in ontwikkeling zijn.';
+      'Hier kunnen nieuwe functies verschijnen terwijl ze nog in ontwikkeling zijn. Deze functies zijn experimenteel en de resultaten kunnen wisselend zijn.';
 
   @override
   String get settingsSearchLabel => 'Instellingen zoeken';

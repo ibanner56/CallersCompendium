@@ -569,9 +569,9 @@
   "@settingsDeveloperResetFailed": {
     "description": "Snackbar shown when the reset did not delete the database (it threw, or the wipe failed). A connected device has already left its sync store by then."
   },
-  "settingsExperimentalPlaceholder": "New features may appear here while they are still in development.",
+  "settingsExperimentalPlaceholder": "New features may appear here while they are still in development. These features are experimental and their results may be mixed.",
   "@settingsExperimentalPlaceholder": {
-    "description": "Placeholder text explaining that the Experimental settings section will contain features still in development."
+    "description": "Subtitle at the top of the Experimental settings pane, explaining that it holds features still in development and that their results may be mixed."
   },
   "settingsSearchLabel": "Search settings",
   "@settingsSearchLabel": {

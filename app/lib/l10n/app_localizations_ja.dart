@@ -433,7 +433,8 @@ class AppLocalizationsJa extends AppLocalizations {
       'データベースをリセットできませんでした。このデバイスが同期ストアに接続されていた場合、すでにストアから切断されています。';
 
   @override
-  String get settingsExperimentalPlaceholder => '開発中の新機能がここに表示される場合があります。';
+  String get settingsExperimentalPlaceholder =>
+      '開発中の新機能がここに表示されることがあります。これらの機能は実験的なもので、結果はまちまちな場合があります。';
 
   @override
   String get settingsSearchLabel => '設定を検索';

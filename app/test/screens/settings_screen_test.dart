@@ -2401,10 +2401,14 @@ void main() {
 
       expect(
         find.text(
-          'New features may appear here while they are still in development.',
+          'New features may appear here while they are still in development. '
+          'These features are experimental and their results may be mixed.',
         ),
         findsOneWidget,
       );
+      // The pane has no "Experimental" heading of its own; its subtitle is
+      // the first thing at the top.
+      expect(find.widgetWithText(SectionHeader, 'Experimental'), findsNothing);
       expect(
         find.descendant(
           of: experimental,

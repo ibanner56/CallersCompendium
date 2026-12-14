@@ -447,7 +447,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settingsExperimentalPlaceholder =>
-      'New features may appear here while they are still in development.';
+      'New features may appear here while they are still in development. These features are experimental and their results may be mixed.';
 
   @override
   String get settingsSearchLabel => 'Search settings';
