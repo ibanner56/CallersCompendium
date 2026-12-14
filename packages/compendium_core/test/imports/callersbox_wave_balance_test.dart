@@ -323,8 +323,10 @@ void main() {
     for (final pair in const [
       ['(4) Pass the ocean', '(4) Balance wave of four (Ph1R,WL)'],
       [
+        // `1CC`, a contra corner, is not defined (2026-12-14), so it is the
+        // undecodable annotation here. (`SRNR,1CL` decodes since #3023.)
         '(8) Same-role neighbor do-si-do 1 & 1/4; form wave of four',
-        '(4) Balance wave of four (SRNR,1CL)',
+        '(4) Balance wave of four (SRNR,1CCL)',
       ],
     ]) {
       test('"${pair[1]}" after "${pair[0]}" does not fold away its '
@@ -668,8 +670,9 @@ void main() {
 
   group('conservative negatives — these stay custom', () {
     const negatives = <String>[
-      // Wave sizes with no faithful model.
-      '(4) Balance wave of two (PR)',
+      // Wave sizes with no faithful model. (A wave of two is a balance by
+      // the pair its code names since #3023:
+      // callersbox_wave_balance_codes_test.dart.)
       '(4) Balance wave of three (twos+threes face in)',
       '(4) Balance wave of six (PR,NL)',
       '(4) Balance wave of eight (OR,SRNL)',
@@ -680,9 +683,7 @@ void main() {
       '(4) Balance circular wave',
       // Ambiguous / undecodable annotations.
       '(4) Balance wave of four (PL,?R)',
-      '(4) Balance wave of four (SRNL,1R)',
       '(4) Balance long wave (SR, someone face in)',
-      '(4) Balance long wave (1R)',
       '(4) Balance long wave for all in center',
       '(4) Balance long wave',
       // A bare dancer balance is not a wave balance at all.

@@ -104,10 +104,17 @@ void main() {
       expect(f.params, {'beats': 4});
     });
 
-    test('a wave of two stays custom: its code names the pair', () async {
-      final f = await _one('(4) Balance wave of two (PR)');
-      expect(f.isCustom, isTrue);
-    });
+    test(
+      'a wave of two is the pair its code names, not the whole set',
+      () async {
+        // Read since #3023 as a balance by that pair, not by everyone: its
+        // shape is not one of #2809's. See callersbox_wave_balance_codes_test.
+        final f = await _one('(4) Balance wave of two (PR)');
+        expect(f.move, 'balance');
+        expect(f.params['who'], 'partners');
+        expect(f.params.containsKey(balanceFormationParam), isFalse);
+      },
+    );
 
     test('intersecting waves stay custom, by ruling', () async {
       final f = await _one('(4) Balance intersecting waves of four');
