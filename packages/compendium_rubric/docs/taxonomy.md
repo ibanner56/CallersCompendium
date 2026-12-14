@@ -718,10 +718,13 @@ exactly as it would be on a line of its own. Implemented in `lib/src/ops/figures
 - **Import checks look inside containers.** A Caller's Box promenade with no `where` inside a
   container is `unstructured`, as one on its own line is, and the moves a run records include a
   container's children.
-- **The progression flag goes on the container**, never on a child. A flagged child is refused at
-  parse time *(agent's call; the alternative was moving the flag up, which would read a flag the
-  source put somewhere else)*. A container needs at least two children, as core's own
-  constructors require.
+- **The progression flag goes on the container**, never on a child. A stored dance that marks a
+  figure inside a `meanwhile` or `modifier` has the mark moved onto the container before the
+  record is built (`dancedFigures`), at any depth, and several marks inside one container become
+  its one mark *(user-ruled 2026-12-14: "We absolutely need to accept a progression on a meanwhile
+  or modifier"; the merging is the agent's call)*. A record that still carries a flagged child
+  is refused at parse time. A container needs at least two children, as core's own constructors
+  require.
 - **What the engine reads off a container** is gathered from its children: `hands4Contribution`
   is their sum, `reachAfter` their widest reach, and `dancerSets` all of theirs (so a child
   naming shadows sizes the set). Lint warnings are the main figure's for a modifier and every

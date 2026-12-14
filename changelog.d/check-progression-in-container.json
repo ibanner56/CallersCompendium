@@ -1,0 +1,14 @@
+{
+  "id": "check-progression-in-container",
+  "user_visible": true,
+  "app": {
+    "fixed": [
+      "Experimental: Check choreography now accepts a progression you mark on a figure inside a meanwhile or modifier, instead of saying it can't check the dance yet."
+    ]
+  },
+  "rubric": {
+    "fixed": [
+      "A stored dance that marks its progression on a figure inside a `meanwhile` or `modifier` has the mark read as the container's (`dancedFigures`), at any depth; several marks inside one container become its one mark. Before, the parser refused the flagged child and `verifyDance` read `CannotCheckYet`."
+    ]
+  }
+}

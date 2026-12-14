@@ -186,21 +186,60 @@ void main() {
         expect(verifyDance(_marking(dance, last)), const Works());
       });
 
-      test('reads a mark only where the harness does', () async {
+      test('reads a mark on any figure it dances', () async {
         final dance = await _onceMoreWithFeeling();
         expect(marksProgression(dance), isFalse);
         expect(marksProgression(_marking(dance, 0)), isTrue);
-
-        final figures = _figures(dance);
-        figures[0] = core.Figure.meanwhile(
-          figures: [
-            core_test.testFigure(move: 'swing', progression: true),
-            core_test.testFigure(move: 'balance'),
-          ],
-          beats: 8,
-        );
-        expect(marksProgression(dance.copyWith(figures: figures)), isFalse);
       });
+    });
+
+    group('a progression marked inside a meanwhile or modifier', () {
+      // Hudson, 2026-12-14: "We absolutely need to accept a progression on a
+      // meanwhile or modifier". The closing petronella, the progression, is
+      // wrapped with a figure that leaves the set where it was.
+      Future<core.Dance> wrapped(
+        core.Figure Function(List<core.Figure>, {required bool progression})
+        container, {
+        required bool onChild,
+      }) async {
+        final dance = await _onceMoreWithFeeling();
+        final figures = _figures(dance);
+        final last = figures.length - 1;
+        figures[last] = container([
+          figures[last].copyWith(progression: onChild),
+          core_test.testFigure(move: 'long_lines'),
+        ], progression: !onChild);
+        return dance.copyWith(figures: figures);
+      }
+
+      final containers = {
+        'modifier': (List<core.Figure> f, {required bool progression}) =>
+            core.Figure.modifier(
+              figures: f,
+              beats: 8,
+              progression: progression,
+            ),
+        'meanwhile': (List<core.Figure> f, {required bool progression}) =>
+            core.Figure.meanwhile(
+              figures: f,
+              beats: 8,
+              progression: progression,
+            ),
+      };
+
+      for (final MapEntry(key: name, value: container) in containers.entries) {
+        test('on a figure inside a $name is the dance\'s mark', () async {
+          final dance = await wrapped(container, onChild: true);
+          expect(marksProgression(dance), isTrue);
+          expect(verifyDance(dance), const Works());
+        });
+
+        test('on the $name itself is the dance\'s mark', () async {
+          final dance = await wrapped(container, onChild: false);
+          expect(marksProgression(dance), isTrue);
+          expect(verifyDance(dance), const Works());
+        });
+      }
     });
 
     group('a Double that marks one figure', () {
