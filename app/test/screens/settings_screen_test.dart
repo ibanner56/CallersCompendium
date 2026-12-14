@@ -2268,8 +2268,8 @@ void main() {
         'dialect',
         'defaults',
         'updates',
-        'diagnostics',
         'experimental',
+        'diagnostics',
         'about',
       ];
       final tops = [
@@ -2354,11 +2354,11 @@ void main() {
       expect(program, findsOneWidget);
       expect(experimental, findsOneWidget);
       expect(
-        tester.getTopLeft(diagnostics).dy,
-        lessThan(tester.getTopLeft(experimental).dy),
+        tester.getTopLeft(experimental).dy,
+        lessThan(tester.getTopLeft(diagnostics).dy),
       );
       expect(
-        tester.getTopLeft(experimental).dy,
+        tester.getTopLeft(diagnostics).dy,
         lessThan(tester.getTopLeft(about).dy),
       );
       expect(
@@ -2557,8 +2557,8 @@ void main() {
         'dialect',
         'defaults',
         'updates',
-        'diagnostics',
         'experimental',
+        'diagnostics',
         'about',
       ]) {
         expect(labelHeight(section), oneLine, reason: section);
