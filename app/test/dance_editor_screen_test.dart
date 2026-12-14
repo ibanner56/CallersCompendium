@@ -2580,8 +2580,15 @@ void main() {
       expect(find.byKey(const ValueKey('mixed-level-field')), findsNothing);
       expect(find.text('More details'), findsOneWidget);
 
-      // The collapsed header renders its leading "additional details" icon so
-      // it reads as a distinct, tappable section header.
+      // It keeps its leading "additional details" icon, but is coloured like
+      // the "Credits, formation and music" panel: no filled background, the
+      // same outline and padding.
+      final more = tester.widget<ExpansionTile>(
+        find.byKey(const ValueKey('more-details-tile')),
+      );
+      final setup = tester.widget<ExpansionTile>(
+        find.byKey(const ValueKey('setup-tile')),
+      );
       expect(
         find.descendant(
           of: find.byKey(const ValueKey('more-details-tile')),
@@ -2589,6 +2596,12 @@ void main() {
         ),
         findsOneWidget,
       );
+      expect(more.backgroundColor, setup.backgroundColor);
+      expect(more.collapsedBackgroundColor, setup.collapsedBackgroundColor);
+      expect(more.shape, setup.shape);
+      expect(more.collapsedShape, setup.collapsedShape);
+      expect(more.tilePadding, setup.tilePadding);
+      expect(more.childrenPadding, setup.childrenPadding);
 
       // Expand → Tier-2 fields become visible.
       await _expandMoreDetails(tester);

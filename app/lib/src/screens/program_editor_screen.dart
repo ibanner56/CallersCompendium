@@ -5528,8 +5528,7 @@ class _ProgramEditorScreenState extends State<ProgramEditorScreen>
       ),
       initiallyExpanded: false,
       maintainState: true,
-      backgroundColor: colorScheme.surfaceContainerHighest,
-      collapsedBackgroundColor: colorScheme.surfaceContainerHighest,
+      // No filled background, like the dance editor's panels.
       shape: sectionShape,
       collapsedShape: sectionShape,
       tilePadding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm),
