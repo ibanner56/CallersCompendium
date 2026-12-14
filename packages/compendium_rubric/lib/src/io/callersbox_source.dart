@@ -2189,6 +2189,15 @@ Iterable<String> _movesIn(core.Figure figure) => [
 /// figure is the progression. *(Agent's call, not yet ruled; the alternative
 /// was refusing a flagged sequence, which no Caller's Box record can carry.)*
 ///
+/// A progression marked on a figure inside a `meanwhile` or `modifier` is
+/// accepted *(user-ruled 2026-12-14: "We absolutely need to accept a
+/// progression on a meanwhile or modifier")* by reading it as that
+/// container's mark: the container is the one slot the dance gives its
+/// figures, and the parser takes the flag only there *(agent's call; the
+/// alternative, progressing at the child's own place, needs the engine to see
+/// inside a container, which it does not)*. The figure keeps its place; only
+/// the flag moves up ([_hoistProgression]).
+///
 /// An open chain's closing allemande is danced as a full turn: see
 /// [_openChainChildren].
 List<core.Figure>? dancedFigures(core.Dance dance) {
@@ -2198,13 +2207,44 @@ List<core.Figure>? dancedFigures(core.Dance dance) {
     for (final figure in figures)
       if (figure.isSequence && figure.subFigures.isNotEmpty)
         for (final (i, child) in _openChainChildren(figure).indexed)
-          figure.progression && i == figure.subFigures.length - 1
-              ? child.copyWith(progression: true)
-              : child
+          _hoistProgression(
+            figure.progression && i == figure.subFigures.length - 1
+                ? child.copyWith(progression: true)
+                : child,
+          )
       else
-        figure,
+        _hoistProgression(figure),
   ];
 }
+
+/// [figure] with any progression marked inside it, at any depth, moved onto
+/// it, when it is a container; any other figure unchanged. Several marks
+/// inside one container become its one mark, which spends what the
+/// container spends ([Operation.progressionsSpent]) *(agent's call)*.
+core.Figure _hoistProgression(core.Figure figure) {
+  if (!figure.isContainer || !figure.subFigures.any(_marksWithin)) {
+    return figure;
+  }
+  return figure.copyWith(
+    progression: true,
+    params: {
+      ...figure.params,
+      'figures': figure.subFigures.map(_unmarked).toList(),
+    },
+  );
+}
+
+/// Whether [figure] or a figure inside it marks a progression.
+bool _marksWithin(core.Figure figure) =>
+    figure.progression || figure.subFigures.any(_marksWithin);
+
+/// [figure] with its own progression mark and every one inside it cleared.
+core.Figure _unmarked(core.Figure figure) => figure.copyWith(
+  progression: false,
+  params: figure.isContainer
+      ? {...figure.params, 'figures': figure.subFigures.map(_unmarked).toList()}
+      : null,
+);
 
 /// [sequence]'s children, with an open chain's closing allemande turned
 /// once around in full.

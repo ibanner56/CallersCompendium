@@ -773,10 +773,10 @@ abstract class AppLocalizations {
   /// **'Couldn\'t reset the database. If this device was connected to a sync store, it has already left it.'**
   String get settingsDeveloperResetFailed;
 
-  /// Placeholder text explaining that the Experimental settings section will contain features still in development.
+  /// Subtitle at the top of the Experimental settings pane, explaining that it holds features still in development and that their results may be mixed.
   ///
   /// In en, this message translates to:
-  /// **'New features may appear here while they are still in development.'**
+  /// **'New features may appear here while they are still in development. These features are experimental and their results may be mixed.'**
   String get settingsExperimentalPlaceholder;
 
   /// Label of the Settings screen's search field, which finds a setting by name across every section. The label stays visible (and is the field's accessible name) after the user types.
@@ -808,6 +808,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Search figures'**
   String get glossarySearchHint;
+
+  /// The English dance form's segment in the Glossary screen's dance form selector, as its abbreviation alone; the full name, English (ECD), is used everywhere else. Translate as the abbreviation the language uses for the form.
+  ///
+  /// In en, this message translates to:
+  /// **'ECD'**
+  String get glossaryFormEcdShort;
 
   /// Shown in the Glossary when no dance figure matches the search text.
   ///
@@ -23177,16 +23183,16 @@ abstract class AppLocalizations {
   /// **'Checking choreography…'**
   String get danceCheckRunning;
 
-  /// Choreography check result: every figure could be danced and the set progresses as the dance marks it (ADR-008 §3.1 "Works").
+  /// Choreography check result: every figure could be danced and the set progresses as the dance marks it (ADR-008 §3.1 "Works", which the app labels "Verified").
   ///
   /// In en, this message translates to:
-  /// **'Works'**
+  /// **'Verified'**
   String get danceCheckWorks;
 
-  /// Choreography check result: the figures work, but the dance does not mark which figure progresses, so the check assumed one. Must read as weaker than "Works".
+  /// Choreography check result: the dance does not mark which figure progresses, so the check took its very last figure as the progression, and the figures work. Must read as weaker than "Verified".
   ///
   /// In en, this message translates to:
-  /// **'Works, progression assumed'**
+  /// **'Verified, progression assumed'**
   String get danceCheckWorksIfProgressionAssumed;
 
   /// Choreography check result: every figure could be danced, but the dancers do not end where the progression says. What the check found, not a verdict on the dance.
@@ -23207,13 +23213,13 @@ abstract class AppLocalizations {
   /// **'Can\'t check yet'**
   String get danceCheckCannotCheckYet;
 
-  /// Explanation sheet body for the "Works" result.
+  /// Explanation sheet body for the "Verified" result.
   ///
   /// In en, this message translates to:
   /// **'Every figure can be danced from where the dancers stand, and the set progresses as the dance marks it.'**
   String get danceCheckWorksBody;
 
-  /// Explanation sheet body for the "Works, progression assumed" result. Followed by where the check assumed the progression.
+  /// Explanation sheet body for the "Verified, progression assumed" result. Followed by where the check assumed the progression.
   ///
   /// In en, this message translates to:
   /// **'Every figure can be danced, and the set progresses if the dance progresses where the check assumed.'**
@@ -23303,10 +23309,10 @@ abstract class AppLocalizations {
   /// **'Figure {number}: {figure}'**
   String danceCheckFigureNumbered(int number, String figure);
 
-  /// Header of the Experimental settings section for the choreography check (#1031).
+  /// Header of the Experimental settings group for features that check a dance with the Rubric engine (#1031). Holds the Check choreography switch today; more Rubric features will join it.
   ///
   /// In en, this message translates to:
-  /// **'Choreography check'**
+  /// **'Dance validation'**
   String get settingsExperimentalCheckChoreographyHeader;
 
   /// Title of the switch that shows the choreography check on a contra dance's details and in the dance editor. Also names the setting in Device Sync's list of synced settings.
@@ -23321,18 +23327,6 @@ abstract class AppLocalizations {
   /// **'Shows on a contra dance\'s details and in the editor whether its figures can be danced in order and progress the set. What it reports may be a gap in the check, not in the dance.'**
   String get settingsExperimentalCheckChoreographySubtitle;
 
-  /// Choreography check result: "Doesn't progress", where the dance does not mark which figure progresses and the check assumed one, so the finding may be the guess's.
-  ///
-  /// In en, this message translates to:
-  /// **'Doesn\'t progress, progression assumed'**
-  String get danceCheckDoesNotProgressIfProgressionAssumed;
-
-  /// Choreography check result: "A figure didn't fit", where the dance does not mark which figure progresses and the check assumed one, so the finding may be the guess's.
-  ///
-  /// In en, this message translates to:
-  /// **'A figure didn\'t fit, progression assumed'**
-  String get danceCheckFigureDidNotFitIfProgressionAssumed;
-
   /// Explanation sheet body for "A figure didn't fit" when the figure can no longer be named.
   ///
   /// In en, this message translates to:
@@ -23344,6 +23338,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'The dance doesn\'t mark where it progresses, so the check assumed where.'**
   String get danceCheckAssumedUnnamedNote;
+
+  /// Explanation sheet body for "Can't check yet" when the dance marks no progression and the check will not guess one (it only accepts a guess on the dance's very last figure). Not a failure of the dance.
+  ///
+  /// In en, this message translates to:
+  /// **'The dance doesn\'t mark which figure is its progression, so the check can\'t tell where the set should end up.'**
+  String get danceCheckNoProgressionBody;
+
+  /// Explanation sheet hint after the no-progression body, shown only where the dance can be edited.
+  ///
+  /// In en, this message translates to:
+  /// **'Mark the figure where the dance progresses when you edit the dance, and the check can run.'**
+  String get danceCheckNoProgressionHint;
 }
 
 class _AppLocalizationsDelegate

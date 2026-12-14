@@ -685,9 +685,10 @@ Operation _buildCourtesyTurn(_Params p) => CourtesyTurn(
 /// from its `figures` param as figures in their own right.
 ///
 /// A child may not carry the progression flag: the container is the one slot
-/// the dance gives its figures, so the flag belongs on it. *(Agent's call: the
-/// alternative was moving a child's flag up to the container, which would read
-/// a flag the source put somewhere else.)*
+/// the dance gives its figures, so the flag belongs on it. A stored dance's
+/// mark on a child is moved onto its container before the record is built
+/// (`dancedFigures`, user-ruled 2026-12-14), so only a record written with a
+/// flagged child gets here.
 List<Operation> _containerFigures(_Params p) {
   const key = 'figures';
   final raw = p._raw[key];

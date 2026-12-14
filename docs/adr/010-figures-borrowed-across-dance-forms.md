@@ -252,9 +252,28 @@ English dances. *Author's call* on how:
   that reads it, nothing changes.
 - When it does not, the other form's grammar is tried. A reading is
   accepted only when the whole line reads as figures of that form, none of
-  them shadowed. Otherwise the line stays an unrecognized figure, as today.
+  them shadowed. Otherwise the line stays an unrecognized figure, as today,
+  except for the sides of a meanwhile (next point).
   In free-text entry the user sees the result as they type, labelled with
   its form.
+- *The maintainer decided* (13 December 2026): a `||` line that mixes the
+  forms borrows per side. When the line is not borrowed whole, each side of
+  a meanwhile that the dance's own grammar left unread is read on its own
+  with the other form's grammar, under the same rule, and replaced by one
+  figure, or by one container of figures, as Re-check replaces a side
+  (`withBorrowedSides`): `Men allemande left 1/2 || Women turn single
+  right` in a contra dance is contra's allemande beside ECD's turn single.
+  Re-check already read each side of a stored meanwhile on its own;
+  free-text entry, the Dance Organiser import (which reads through it) and
+  the Caller's Box import now do too. *Author's calls:* a typed `while`
+  line, which is also stored as a meanwhile, borrows per side as well,
+  since Re-check cannot tell the two apart; a `;` clause or a sequence's
+  step is not a side; a side that the import's own reading gives as
+  several figures stays custom, where Re-check may join them in a
+  sequence. Only contra dances borrow per side so far: the English grammar
+  reads a meanwhile only when every side reads, so an English dance's line
+  with a contra side stays one custom figure. The ContraDB, Caller's
+  Companion and spreadsheet imports do not borrow per side yet.
 - *Author's call* (#2967, 13 December 2026): a line that says `loop`
   outside a bracketed aside is not read with the English grammar. English
   reads a loop as a turn single, and contra reads one as a cast of 0 places
@@ -619,7 +638,10 @@ one pull request per step, in this order. Each step updates this section.
    heading that does not read as its steps (`readTcbBorrowedFigures`),
    ContraDB on each row (`readContraDbBorrowedFigures`), and Caller's
    Companion on each body line, with its contra reading or its English one
-   (`mapCallersCompanionDance`). The Caller's Box and ContraDB make every
+   (`mapCallersCompanionDance`). The Caller's Box import, like free-text
+   entry and the Dance Organiser import, also reads each unread side of a
+   meanwhile line it does not borrow whole (`withBorrowedSides`, the maintainer's ruling of 13 December 2026
+   in §4.4). The Caller's Box and ContraDB make every
    dance a contra dance, so their lines borrow English figures, read as an
    import reads an English line (`readEcdLineFigures`); a Caller's
    Companion dance takes its form from its Type, or the "Are these English

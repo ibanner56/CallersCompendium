@@ -554,13 +554,13 @@ customizing them.
 
 - **Canonical figure text** (off) — lets dance details show canonical role and
   move names, and offers the **Canonical** switch on a dance's details.
+- **Open dance details in canonical terms** (off) — while **Canonical figure
+  text** is on, dance details open in canonical wording. Grayed out while
+  **Canonical figure text** is off.
 - **Auto-convert all discouraged terms** (on) — shows supported discouraged
   terms in canonical wording in read-only dance details, shorthands, notes,
   Perform mode and exports. Saved text and entry fields are unchanged, and so
   are a dance's titles and Barnes reference.
-- **Open dance details in canonical terms** (off) — while **Canonical figure
-  text** is on, dance details open in canonical wording. Grayed out while
-  **Canonical figure text** is off.
 - **Free-text entry** (off) — adding a figure lets you type a whole line, such
   as "neighbor balance & swing", instead of building it field by field. See
   [Free-text entry](./authoring.md#free-text-entry).
@@ -904,7 +904,7 @@ Anything here can change before it becomes a regular setting.
   under your [Calling history](#calling-history) settings. See
   [See your repertoire at a glance](./collection.md#see-your-repertoire-at-a-glance).
 
-### Choreography check
+### Dance validation
 
 - **Check choreography** (off) — shows, on a contra dance's details and in
   the editor, whether its figures can be danced in order from where the

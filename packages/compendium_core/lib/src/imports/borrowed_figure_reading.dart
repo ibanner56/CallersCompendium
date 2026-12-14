@@ -8,6 +8,8 @@ import '../model/figure.dart';
 import '../taxonomy/figure_counterparts.dart';
 import '../taxonomy/form_figures.dart';
 import '../taxonomy/taxonomy.dart';
+import '../taxonomy/user_figure_use.dart' show hasUserFigureReferenceKeys;
+import 'callersbox_figure_dialect.dart' show isPassListSequence;
 
 /// The form whose grammar reads a line, in a dance of [danceForm], that the
 /// dance's own form's grammar did not (ADR-010 §4.4): the other of
@@ -104,6 +106,69 @@ List<Figure>? readBorrowedFigures(
     return null;
   }
   return figures;
+}
+
+/// [figures], a line's own reading that leaves it unread and that is not
+/// borrowed whole, with each unread side of a meanwhile (a `||` line, or a
+/// typed `while`) read on its own by [readSide], given the side's text and
+/// beats, as figures borrowed from the other form: `Men allemande left 1/2
+/// || Women turn single right` in a contra dance is contra's allemande
+/// beside ECD's turn single (the maintainer, 13 December 2026: a `||` line
+/// that mixes the forms borrows per side). [readSide] keeps
+/// [readBorrowedFigures]'s rule for the side, and returns null when the
+/// side is not borrowed.
+///
+/// A side is replaced by one figure, or by one container that holds no
+/// container and is not a pass-list sequence ([isPassListSequence]), as
+/// Re-check replaces a side ([reparseImportGapFigures]), which reads each
+/// side of a stored meanwhile on its own: `Women set and turn single` is a
+/// sequence of ECD's set and turn single. A side that reads as several
+/// figures (`Women set; turn single`), or not at all, stays custom, where
+/// Re-check, which reads a side as one line, may join them in a sequence
+/// *(agent's call: the side's reading is the import's, and this rule takes
+/// it whole or not at all)*. Only an import-gap custom side that uses no
+/// figure of your own is read, as Re-check reads one. A `;` clause or a
+/// sequence's step is not a side *(agent's call: the ruling was about `||`
+/// lines)*.
+List<Figure> withBorrowedSides(
+  List<Figure> figures,
+  List<Figure>? Function(String text, int beats) readSide,
+) => [
+  for (final f in figures)
+    if (!f.isMeanwhile)
+      f
+    else
+      f.copyWith(
+        params: {
+          ...f.params,
+          'figures': List<Figure>.unmodifiable([
+            for (final side in f.subFigures) _borrowedSide(side, readSide),
+          ]),
+        },
+      ),
+];
+
+Figure _borrowedSide(
+  Figure side,
+  List<Figure>? Function(String text, int beats) readSide,
+) {
+  final text = side.params['text'];
+  if (!side.isCustom ||
+      side.customOrigin != CustomOrigin.importGap ||
+      hasUserFigureReferenceKeys(side) ||
+      text is! String) {
+    return side;
+  }
+  final borrowed = readSide(text, side.beats);
+  if (borrowed == null || borrowed.length != 1) return side;
+  final read = borrowed.single;
+  if (read.isContainer &&
+      (read.isMeanwhile ||
+          read.subFigures.any((step) => step.isContainer) ||
+          isPassListSequence(read))) {
+    return side;
+  }
+  return read;
 }
 
 /// A bracketed aside, and the word `loop` ([readBorrowedFigures]).

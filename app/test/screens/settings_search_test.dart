@@ -255,6 +255,13 @@ void main() {
       );
     });
 
+    test('finds Check choreography by its group\'s heading', () {
+      expect(
+        idsFor(l10n.settingsExperimentalCheckChoreographyHeader),
+        contains('experimental.checkChoreography'),
+      );
+    });
+
     test('is case-insensitive and ignores surrounding spaces', () {
       expect(idsFor('  reduce MOTION '), contains('general.reduceMotion'));
     });

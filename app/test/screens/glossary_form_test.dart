@@ -124,6 +124,34 @@ void main() {
     expect(selected(tester, DanceForm.ecd), isTrue);
   });
 
+  testWidgets('the English segment reads ECD, its abbreviation, where the '
+      'Contra segment reads in full', (tester) async {
+    await pump(tester);
+    String segment(DanceForm form) => tester
+        .widget<Text>(find.byKey(ValueKey('glossary-form-${form.name}')))
+        .data!;
+    expect(segment(DanceForm.ecd), 'ECD');
+    expect(segment(DanceForm.contra), 'Contra');
+  });
+
+  testWidgets('the English segment is read out in full, as English (ECD)', (
+    tester,
+  ) async {
+    await pump(tester);
+    final semantics = tester.ensureSemantics();
+    try {
+      expect(
+        find.descendant(
+          of: find.byKey(const ValueKey('glossary-form')),
+          matching: find.bySemanticsLabel('English (ECD)'),
+        ),
+        findsOneWidget,
+      );
+    } finally {
+      semantics.dispose();
+    }
+  });
+
   testWidgets('a term added while English is shown is an English one, '
       'listed there', (tester) async {
     final (:repos, active: _) = await pump(tester);

@@ -451,13 +451,13 @@ The rest are in **Settings ▸ Dialect ▸ Dance details & shorthands**:
 
 - **Canonical figure text** controls whether dance details can show canonical
   wording at all. It is off by default.
-- **Auto-convert all discouraged terms** controls whether common older terms are
-  shown in current wording, as described under
-  [Discouraged terms](#discouraged-terms). It is on by default.
 - **Open dance details in canonical terms** decides whether a dance opens showing
   your dialect or the canonical wording. It takes effect only while **Canonical
   figure text** is on; while that is off, dances open in your active dialect and
   the app remembers this choice for later.
+- **Auto-convert all discouraged terms** controls whether common older terms are
+  shown in current wording, as described under
+  [Discouraged terms](#discouraged-terms). It is on by default.
 
 For a full tour of everything under Settings, see the
 [Settings guide](./settings.md).
