@@ -269,7 +269,7 @@ void main() {
       );
     });
 
-    test('"Convert English dances" converts them too', () {
+    test('the contra-to-ECD twin converts them too', () {
       expect(
         ecdTwinOfContraMove(_f('california_twirl', {'who': 'partners'}))?.move,
         'ecd_california_twirl',

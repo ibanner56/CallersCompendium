@@ -3904,16 +3904,6 @@ class AppLocalizationsDe extends AppLocalizations {
   String get settingsGeneralReparseCustomFiguresAction => 'Erneut prüfen…';
 
   @override
-  String get settingsGeneralEcdMigrationTitle => 'Englische Tänze umwandeln';
-
-  @override
-  String get settingsGeneralEcdMigrationSubtitle =>
-      'Englische Country Dances, die gespeichert wurden, bevor die App englische Figuren kannte, verwenden noch Contra-Bewegungen. Wandle die Bewegungen um, die im englischen Tanz dasselbe bedeuten, lies nicht erkannte Figuren erneut und gib jedem Tanz seine englische Formation. Du wählst die Tänze aus und bestätigst, bevor sich etwas ändert.';
-
-  @override
-  String get settingsGeneralEcdMigrationAction => 'Umwandeln…';
-
-  @override
   String get settingsGeneralBackupRestoreHeader =>
       'Sicherung & Wiederherstellung';
 
@@ -11776,102 +11766,6 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get reparseErrorBody =>
       'Deine Sammlung konnte nicht durchsucht werden. Es wurde nichts geändert. Versuche es erneut.';
-
-  @override
-  String get ecdMigrationScreenTitle => 'Englische Tänze umwandeln';
-
-  @override
-  String ecdMigrationIntro(int danceCount) {
-    String _temp0 = intl.Intl.pluralLogic(
-      danceCount,
-      locale: localeName,
-      other: '$danceCount englische Tänze verwenden',
-      one: '1 englischer Tanz verwendet',
-    );
-    return '$_temp0 noch Contra-Bewegungen, nicht erkannte Figuren oder eine Contra-Formation. Wähle die Tänze zum Umwandeln aus und bestätige dann. Eine Bewegung ohne klare englische Entsprechung bleibt, wie sie ist.';
-  }
-
-  @override
-  String ecdMigrationPreviewMoves(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count Bewegungen umzuwandeln',
-      one: '1 Bewegung umzuwandeln',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String ecdMigrationPreviewLines(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count nicht erkannte Figuren jetzt gelesen',
-      one: '1 nicht erkannte Figur jetzt gelesen',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String get ecdMigrationPreviewShape => 'Englische Formation';
-
-  @override
-  String ecdMigrationConvertButton(int danceCount) {
-    String _temp0 = intl.Intl.pluralLogic(
-      danceCount,
-      locale: localeName,
-      other: '$danceCount Tänze umwandeln',
-      one: '1 Tanz umwandeln',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String get ecdMigrationConfirmTitle => 'Diese englischen Tänze umwandeln?';
-
-  @override
-  String ecdMigrationConfirmBody(int danceCount) {
-    String _temp0 = intl.Intl.pluralLogic(
-      danceCount,
-      locale: localeName,
-      other: '$danceCount Tänzen',
-      one: '1 Tanz',
-    );
-    return 'Dies ändert die Figuren und die Formation von $_temp0. Tags, Bewertungen, Notizen und alles andere bleiben erhalten. Dies kann nicht rückgängig gemacht werden, daher solltest du vorher eine Sicherung erstellen.';
-  }
-
-  @override
-  String get ecdMigrationConfirmAction => 'Umwandeln';
-
-  @override
-  String ecdMigrationDoneSnack(int danceCount) {
-    String _temp0 = intl.Intl.pluralLogic(
-      danceCount,
-      locale: localeName,
-      other: '$danceCount Tänze umgewandelt.',
-      one: '1 Tanz umgewandelt.',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String get ecdMigrationNothingSnack => 'Nichts umzuwandeln.';
-
-  @override
-  String get ecdMigrationFailed =>
-      'Die Tänze konnten nicht umgewandelt werden. Es wurde nichts geändert. Versuche es erneut.';
-
-  @override
-  String get ecdMigrationEmptyTitle => 'Nichts umzuwandeln';
-
-  @override
-  String get ecdMigrationEmptyBody =>
-      'Keiner deiner englischen Country Dances enthält etwas, das sich umwandeln lässt. Eine Figur ohne klare englische Bedeutung bleibt, wie sie ist.';
-
-  @override
-  String get ecdMigrationErrorTitle =>
-      'Deine englischen Tänze konnten nicht geprüft werden';
 
   @override
   String customFieldsDeleteInUse(String label, int count) {

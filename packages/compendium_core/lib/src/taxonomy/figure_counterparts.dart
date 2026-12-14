@@ -670,6 +670,20 @@ Figure? twinOf(
   return invalid ? null : candidate;
 }
 
+/// [figure], a contra move, as its ECD twin ([contraToEcdTwins]), or null
+/// when it has none or stores a value the twin cannot hold with the same
+/// meaning: [twinOf] with no bar length, so a figure with no stored count
+/// keeps the count it danced in contra. Its note, progression mark,
+/// walkthrough and wording overrides are kept.
+///
+/// A `who` the importer assumed rather than read ([Figure.assumedSubject]) is
+/// not carried: the twin leaves it unspecified (R2).
+Figure? ecdTwinOfContraMove(Figure figure) => twinOf(figure, contraToEcdTwins);
+
+/// The contra move ids [ecdTwinOfContraMove] converts: the sources of
+/// [contraToEcdTwins].
+Set<String> get ecdMigratableContraMoves => contraToEcdTwins.twins.keys.toSet();
+
 /// The beats in one bar of contra's usual count: contra figures are counted
 /// in beats of a tune in two (the standard `4*8*2`,
 /// [PhraseStructure.standard]), so a usual 2-beat pass through is one bar

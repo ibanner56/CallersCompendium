@@ -2017,8 +2017,8 @@ shape from the start, so that re-reading a contra-imported English dance
    four" unread. Since contra taxonomy v41 there is one exception to "every
    contra value is an ECD one": contra's `places` also takes 0, a loop (the
    maintainer, 12 December 2026), which ECD's `places` does not take. The
-   ECD migration leaves a contra loop as it is. On 13 December 2026 the
-   maintainer first ruled that ECD's cast takes 0 as well, then, the same
+   ECD migration (since retired) left a contra loop as it is. On 13
+   December 2026 the maintainer first ruled that ECD's cast takes 0 as well, then, the same
    day, that an ECD loop is a turn single and ECD's cast is not changed
    ([#2967](https://github.com/ibanner56/CallersCompendium/issues/2967)).
 5. **Hand cast** is a `gate`. The maintainer's reason: The Caller's Box
@@ -2452,7 +2452,10 @@ an all-English evening.
   are, and still display through the contra taxonomy (§5.1). A migration
   that the caller runs for one dance or for all maps contra moves with a
   clear ECD meaning, re-reads custom lines with the ECD parser, and leaves
-  anything else as it is.
+  anything else as it is. *(That migration, Settings' "Convert English
+  dances", was retired in December 2026, after ADR-010 §9 step 5: the
+  silent upgrade of borrowed figures covers its twins, and Re-check its
+  re-reading of custom lines.)*
 - **F6. Shared parts.** The ECD work builds the two pieces squares also
   need: choosing the taxonomy from the dance's form instead of always using
   contra, and a dance-form selector in the glossary. Both are designed for

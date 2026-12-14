@@ -158,9 +158,6 @@ deleted, Import, and Backup & restore.
   dances whose figures were kept as plain text because the app couldn't
   recognize them. You preview and confirm first. See
   [Fix figures an import could not read](./authoring.md#fix-figures-an-import-could-not-read).
-- **Convert English dances** — **Convert…** turns the contra moves of English
-  country dances that still use contra moves into English figures. You pick the dances and confirm first. See
-  [Convert English dances to English figures](./imports.md#convert-english-dances-to-english-figures).
 
 ### Backup & restore
 

@@ -191,12 +191,6 @@ final List<SettingsSearchEntry> settingsSearchIndex = [
     keywords: ['reparse', 'unrecognized figures', 'upgrade'],
   ),
   SettingsSearchEntry(
-    'general.ecdMigration',
-    SettingsSection.general,
-    (l) => l.settingsGeneralEcdMigrationTitle,
-    keywords: ['english', 'ecd', 'convert'],
-  ),
-  SettingsSearchEntry(
     'general.exportBackup',
     SettingsSection.general,
     (l) => l.backupExportTitle,

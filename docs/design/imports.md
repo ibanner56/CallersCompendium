@@ -3649,8 +3649,7 @@ has to be judged in its own context.
   dances are all contra dances, with the ECD grammar as an import reads an
   English line (`readEcdLineFigures`), and Caller's Companion with its own
   English or contra reading of the line, whichever is not the dance's
-  (ADR-010 §9 step 4). "Convert English dances" re-reads with the ECD
-  grammar alone. A line that says `loop` outside a bracketed aside is never
+  (ADR-010 §9 step 4). A line that says `loop` outside a bracketed aside is never
   read with the ECD grammar into a contra dance (#2967): contra's reading of
   a loop stands.
 - **Conservative, whole-line, single-move matching.** A line structures only
@@ -4771,8 +4770,8 @@ ECD dance.
   sequence's steps the end of the steps before it, for a meanwhile's sides and
   a modifier's parts the container's start. A line Re-check keeps as text (several ranges, or a count in beats as well)
   keeps its stored count and is not recounted, and that count carries into the
-  start of the figures after it. The typed entry, Re-check and
-  Convert English dances count this way; Caller's Companion import does not, since
+  start of the figures after it. The typed entry and Re-check count this
+  way; Caller's Companion import does not, since
   it builds the phrase structure from the counted lines (#2365). A range that runs backwards, spans more than 32 bars, would come to
   more than 64 beats, or has nothing after it is not one, and a lone number is
   never a bar (`2 changes of rights and lefts`). The bars are the count, over
@@ -4917,11 +4916,12 @@ string still takes any "square"), so an unknown family is kept as its `cc_unmapp
   a shape the source does not name). A contra `longways` stays `longways`,
   which English offers too, and a Becket (`becketCw`, `becketCcw`) is
   `longways` with the detail "Becket" or "Becket CCW" before any detail it
-  had (the maintainer, 27 November 2026; `ecdFormationFromContra`, so
-  **Convert English dances** reads it the same way). Its ring is still a
-  Becket's four dancers: `ecdRingDancers` reads a longways set whose detail
-  starts "Becket" as four, so "half way" is two places on import, in the
-  conversion and in free-text entry, which takes the formation detail too.
+  had (the maintainer, 27 November 2026; `ecdFormationFromContra`, so the
+  dance editor's change of Type from contra to English reads it the same
+  way). Its ring is still a Becket's four dancers: `ecdRingDancers` reads a
+  longways set whose detail starts "Becket" as four, so "half way" is two
+  places on import and in free-text entry, which takes the formation detail
+  too.
   A Becket starts with partners side by side, neither proper nor improper, so
   its **Starts improper** stays off (implementer's call). A stated
   "Improper" turns **Starts improper** on every shape but a square set,
@@ -4943,84 +4943,31 @@ English dances (split into 1,475 fragments at counts and full stops; most
 fragments are teaching prose), the grammar read 554 fragments; the rest stay
 text. That corpus is not in the repository; the tests use generic lines.
 
-#### Converting English dances stored with contra moves (ADR-006 §12.1 F5)
+#### Converting English dances stored with contra moves (retired)
 
 An ECD dance imported or tagged before the ECD taxonomy existed holds contra
 moves and a contra shape; they still display through the contra taxonomy
-(§5.1). **Settings → General → Import → Convert English dances** is the opt-in
-migration that turns them into ECD figures. Nothing runs it on its own.
+(§5.1). Until ADR-010 §9 step 5, **Settings → General → Import → Convert
+English dances** (`migrateEcdDance`, ADR-006 §12.1 F5) was the opt-in
+migration that turned them into ECD figures: it converted each contra move
+with an ECD twin, re-read the displayed words of any other contra move with
+the ECD grammar, re-read import-gap lines with the ECD grammar alone, and gave
+the dance its ECD shape. The maintainer retired it (12 December 2026, ADR-010
+§9) once the silent upgrade landed, which covers what it did:
 
-- `ecd_migration.dart` (`migrateEcdDance`) does four things to one dance:
-  1. a contra move with an ECD twin of the same meaning becomes that twin
-     (`ecdTwinOfContraMove`), inside containers too. The twin table
-     (`contraToEcdTwins` in `figure_counterparts.dart`, shared with ADR-010's
-     figures borrowed across forms) lists, per move, the params that carry
-     across unchanged. A move storing any other
-     param with a real value (a star's wrist grip, a swing's balance prefix, a
-     forward and back in squares) stays contra; an empty text or a value the
-     move's own name states (a see saw's left shoulder) is not in the way. A
-     move with no twin stays contra too: a contra hey, poussette, mad robin,
-     circular hey or form long waves, whose `who` names a different group in
-     each form (the pair that pushes, steps in front, passes first or faces
-     in, against ECD's subject); a petronella, which in contra includes the
-     balance; and form short waves, whose center and sides the ECD short wave
-     does not show;
-  2. any other contra move is read again from its words
-     (`ecdReadingOfContraWording`, Hudson's decision: twins first, then try
-     the ECD grammar on what else can parse). The words are the move's own
-     summary as the figure list shows it, in the canonical dialect, balance
-     and other modifiers included and never the person's wording override
-     (which can name another move). Contra silences its defaults there, so a
-     default the words do show can become a stated value: the accepted cost
-     of this step. The reverse is refused: a figure that states a non-default
-     value its words hide (a promenade's destination) is not read. Nor is one
-     whose reading would drop a value it stores, its contra default included
-     (the contra editor seeds every param), or state it as another value. A
-     value is kept when a step states its param with the same value (a contra
-     `who` as ECD's one-dancer list), when it is a balance the reading made a
-     step of its own, or when it is a formation the reading states as `who`
-     (side couples forward and back). A param a step states otherwise (`role2s
-     1¼ figure 8` reads as a quarter figure eight for the 1st role2), or that
-     no step has a place for, keeps the figure contra. A param a step leaves
-     unstated is set on the one step that is the move's twin when the twin
-     table carries it (a hand-entered balance and swing keeps the swing's
-     `endFacing: in`); otherwise the figure stays contra. So a hand-entered
-     promenade (its `where` and `direction`) and figure 8 (its `lead`) stay
-     contra. Also never read: a figure that fails contra validation or whose
-     subject was assumed; the moves left out of the twin table for their `who`;
-     form short waves, whose center and sides would be lost; and a petronella,
-     whose contra words hide whether it includes the balance. A reading is kept
-     only when every leaf is an ECD move that validates against `ecdTaxonomy`.
-     It can be a sequence ("partner balance & swing" is a balance, then a
-     swing, keeping the 16 beats it danced), which replaces only a top-level
-     figure, so containers never nest. The figure keeps its
-     note, mark and overrides, and its contra count as below;
-  3. import-gap custom lines are re-read with the ECD grammar
-     (`reparseImportGapFigures` with ECD's taxonomy, and the dance's meter and
-     phrase structure, so a bar range counts as in Re-check); user-entered
-     customs are left alone, as in Re-check;
-  4. the shape becomes `ecdFormationFromContra`'s.
-- In a twin (step 1), only values the contra figure **stores** are carried, never a contra default,
-  so the migrated figure states nothing the dance did not (R2). A `who` the
-  importer assumed (`assumedSubject`) is dropped. The exceptions are values the
-  move's own name states: a see saw is a left-shoulder back to back, and a
-  forward and back (or long lines) goes back and, with no distance stored, is a
-  double (§9.1 point 3). A figure with no stored count gets the count it
-  danced in contra (its effective beats, which can follow its params) when
-  the twin's would differ: a pass through is 2 beats in contra and 4 in ECD,
-  and a forward with no back is 4 in contra and 8 in ECD. So the dance keeps
-  its length. Every twin is validated
-  against `ecdTaxonomy`; one that fails stays contra. A test converts each
-  twin-table move as the contra editor stores it, so an entry that can never
-  convert fails.
-- Storage cannot import this layer, so `DanceRepository.previewEcdMigration`
-  and `migrateEcdDances` take it as an `EcdDanceMigrator`
-  (`migrateEcdDanceForStorage`), as Re-check takes its `FigureReparser`. The
-  preview lists only ECD dances the migration would change; the apply re-runs
-  the migration per dance inside one transaction, skips a dance no longer ECD
-  or with nothing to change, rebuilds derived rows, and stamps `updatedAt`.
-  Like Re-check, it re-expresses stored content, so it is not a local user
-  edit and never cancels a peer's pending tombstone (sync-spec §6.8).
+- a contra move a twin maps fully becomes that twin when the dance is saved,
+  imported or synced, and in a pass over the collection when the shipped twin
+  tables change (`upgradeBorrowedTwins`, ADR-010 §4.6).
+  `ecdTwinOfContraMove` remains, in `figure_counterparts.dart`, as the
+  contra-to-ECD conversion of one figure with no bar length;
+- Re-check reads an import-gap line with the dance's own grammar and then the
+  other borrowing form's (ADR-010 §4.4).
+
+Re-reading a contra move's words with the ECD grammar, and converting a
+contra shape to its ECD one across the collection, are retired with it: such
+a move stays a borrowed contra figure, and a dance's shape changes when its
+Type changes in the editor (`ecdFormationFromContra`) or when the caller
+changes its formation.
 
 #### Parse cost: what is cached, and what must stay true
 

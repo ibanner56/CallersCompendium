@@ -191,8 +191,8 @@ Future<void> main(List<String> args) async {
     ),
   );
   // B: an English country dance, stored before the ECD taxonomy existed:
-  // contra moves and a contra shape, which head's opt-in ECD migration must
-  // not have rewritten on its own.
+  // contra moves and a contra shape, whose shape head must not have
+  // rewritten on its own.
   await repos.dances.create(
     Dance(
       id: 'd-ecd',

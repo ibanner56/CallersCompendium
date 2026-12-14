@@ -413,8 +413,7 @@ another where there is not.
   **Starts improper** chip under them: tap it on for a dance that starts
   improper, and leave it off for one that starts proper. A square offers **Square**, **Circle** for a big-circle dance such
   as a running set, and **Other**. Changing a saved dance's type between
-  contra and English keeps what its formation says, as **Convert English
-  dances** does: contra's **Improper** becomes **Duple minor** with **Starts
+  contra and English keeps what its formation says: contra's **Improper** becomes **Duple minor** with **Starts
   improper** on, **Proper** becomes **Duple minor** with it off, a triplet or
   quadruplet becomes a three- or four-couple longways set, and a Becket
   becomes **Longways** with *Becket* at the start of its detail. Changing it
