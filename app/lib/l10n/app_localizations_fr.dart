@@ -482,6 +482,9 @@ class AppLocalizationsFr extends AppLocalizations {
   String get glossarySearchHint => 'Rechercher des figures';
 
   @override
+  String get glossaryFormEcdShort => 'ECD';
+
+  @override
   String glossaryNoMatches(String query) {
     return 'Aucune figure ne correspond à « $query ».';
   }
@@ -16412,11 +16415,11 @@ class AppLocalizationsFr extends AppLocalizations {
   String get danceCheckRunning => 'Vérification de la chorégraphie…';
 
   @override
-  String get danceCheckWorks => 'Fonctionne';
+  String get danceCheckWorks => 'Vérifiée';
 
   @override
   String get danceCheckWorksIfProgressionAssumed =>
-      'Fonctionne, progression supposée';
+      'Vérifiée, progression supposée';
 
   @override
   String get danceCheckDoesNotProgress => 'Ne progresse pas';
@@ -16494,7 +16497,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get settingsExperimentalCheckChoreographyHeader =>
-      'Vérification de la chorégraphie';
+      'Validation de la danse';
 
   @override
   String get settingsExperimentalCheckChoreographyTitle =>
@@ -16505,18 +16508,18 @@ class AppLocalizationsFr extends AppLocalizations {
       'Indique dans les détails d’une contredanse et dans l’éditeur si ses figures peuvent être dansées dans l’ordre et font progresser la ligne. Ce que la vérification signale peut être une lacune de la vérification, non de la danse.';
 
   @override
-  String get danceCheckDoesNotProgressIfProgressionAssumed =>
-      'Ne progresse pas, progression supposée';
-
-  @override
-  String get danceCheckFigureDidNotFitIfProgressionAssumed =>
-      'Une figure ne convenait pas, progression supposée';
-
-  @override
   String get danceCheckFigureDidNotFitUnnamedBody =>
       'Une figure n’a pas pu être dansée depuis la place des danseurs.';
 
   @override
   String get danceCheckAssumedUnnamedNote =>
       'La danse n’indique pas où elle progresse, donc la vérification a supposé un endroit.';
+
+  @override
+  String get danceCheckNoProgressionBody =>
+      'La danse n’indique pas quelle figure est sa progression, donc la vérification ne peut pas savoir où le set doit arriver.';
+
+  @override
+  String get danceCheckNoProgressionHint =>
+      'Marquez la figure où la danse progresse en modifiant la danse, et la vérification pourra s’exécuter.';
 }

@@ -603,26 +603,34 @@ and everything after the figures moves into a column of its own beside them.
 ### Check a dance's choreography
 
 *Experimental.* With **Check choreography** on in
-[Settings](./settings.md#choreography-check), a contra dance's details show a
+[Settings](./settings.md#dance-validation), a contra dance's details show a
 chip under the **Figures** heading saying what the check found when it danced
 the figures in order:
 
-- **Works** — every figure can be danced from where the dancers stand, and the
-  set progresses where the dance marks the progression.
-- **Works, progression assumed** — the same, but the dance doesn't mark which
-  figure progresses, so the check assumed one. Select the chip to see which; if
-  the dance progresses somewhere else, mark that figure as the progression when
-  you edit the dance.
+- **Verified** — every figure can be danced from where the dancers stand, and
+  the set progresses where the dance marks the progression.
+- **Verified, progression assumed** — the same, but the dance doesn't mark which
+  figure progresses, so the check tried its very last figure, and it works.
+  If the dance progresses somewhere else, mark that figure as the progression
+  when you edit the dance.
 - **Doesn't progress** — every figure can be danced, but the dancers don't end
   where the progression says they should.
 - **A figure didn't fit** — a figure couldn't be danced from where the dancers
   were standing. Select the chip to see which.
 - **Can't check yet** — the check can't read something in this dance yet, such
-  as a figure written as free text. This says nothing about the dance.
+  as a figure written as free text, or the dance doesn't mark which figure is
+  its progression. Select the chip to see why. This says nothing about the
+  dance.
 
-When the dance doesn't mark its progression, **Doesn't progress** and **A
-figure didn't fit** add **progression assumed** too, because the guess may be
-what went wrong rather than the dance.
+The check doesn't guess where a dance progresses: when the dance doesn't
+mark it, the check tries only the very last figure. Mark the progression when
+you edit the dance, and the check can run.
+
+The chip is tinted to match: the theme's "done" color (usually green) for
+**Verified** and **Verified, progression assumed**, its error color for
+**Doesn't progress** and **A figure didn't fit**, and a neutral color for
+**Can't check yet**. Each result also has its own icon and words, so the color
+is never the only sign.
 
 The editor shows the same chip under the figure list, so you can see the
 result change as you edit: see [Check the choreography as you go](./authoring.md#check-the-choreography-as-you-go).

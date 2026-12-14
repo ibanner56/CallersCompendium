@@ -300,7 +300,7 @@ new dance starts with, isn't counted.
 ### Check the choreography as you go
 
 *Experimental.* With **Check choreography** on in
-[Settings](./settings.md#choreography-check), a contra dance shows the same
+[Settings](./settings.md#dance-validation), a contra dance shows the same
 chip under its figure list, below **Warnings**, as on its page: what the
 check found when it danced the figures in order, for the dance as Save would
 store it now. See [Check a dance's choreography](./collection.md#check-a-dances-choreography)

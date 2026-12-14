@@ -907,7 +907,7 @@ Anything here can change before it becomes a regular setting.
   under your [Calling history](#calling-history) settings. See
   [See your repertoire at a glance](./collection.md#see-your-repertoire-at-a-glance).
 
-### Choreography check
+### Dance validation
 
 - **Check choreography** (off) — shows, on a contra dance's details and in
   the editor, whether its figures can be danced in order from where the

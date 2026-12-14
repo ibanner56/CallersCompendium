@@ -473,6 +473,9 @@ class AppLocalizationsDe extends AppLocalizations {
   String get glossarySearchHint => 'Figuren suchen';
 
   @override
+  String get glossaryFormEcdShort => 'ECD';
+
+  @override
   String glossaryNoMatches(String query) {
     return 'Keine Figur passt zu „$query“.';
   }
@@ -16321,11 +16324,11 @@ class AppLocalizationsDe extends AppLocalizations {
   String get danceCheckRunning => 'Choreografie wird geprüft…';
 
   @override
-  String get danceCheckWorks => 'Funktioniert';
+  String get danceCheckWorks => 'Verifiziert';
 
   @override
   String get danceCheckWorksIfProgressionAssumed =>
-      'Funktioniert, Progression angenommen';
+      'Verifiziert, Progression angenommen';
 
   @override
   String get danceCheckDoesNotProgress => 'Progressiert nicht';
@@ -16403,8 +16406,7 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
-  String get settingsExperimentalCheckChoreographyHeader =>
-      'Choreografie-Prüfung';
+  String get settingsExperimentalCheckChoreographyHeader => 'Tanzvalidierung';
 
   @override
   String get settingsExperimentalCheckChoreographyTitle =>
@@ -16415,18 +16417,18 @@ class AppLocalizationsDe extends AppLocalizations {
       'Zeigt in den Details eines Contra-Tanzes und im Editor, ob sich seine Figuren der Reihe nach tanzen lassen und die Reihe progressiert. Was die Prüfung meldet, kann eine Lücke der Prüfung sein, nicht des Tanzes.';
 
   @override
-  String get danceCheckDoesNotProgressIfProgressionAssumed =>
-      'Progressiert nicht, Progression angenommen';
-
-  @override
-  String get danceCheckFigureDidNotFitIfProgressionAssumed =>
-      'Eine Figur passte nicht, Progression angenommen';
-
-  @override
   String get danceCheckFigureDidNotFitUnnamedBody =>
       'Eine Figur ließ sich nicht von dort tanzen, wo die Tanzenden standen.';
 
   @override
   String get danceCheckAssumedUnnamedNote =>
       'Der Tanz gibt nicht an, wo er progressiert, daher hat die Prüfung eine Stelle angenommen.';
+
+  @override
+  String get danceCheckNoProgressionBody =>
+      'Der Tanz gibt nicht an, welche Figur seine Progression ist, daher kann die Prüfung nicht erkennen, wo das Set landen soll.';
+
+  @override
+  String get danceCheckNoProgressionHint =>
+      'Markiere beim Bearbeiten des Tanzes die Figur, an der er progressiert, dann kann die Prüfung laufen.';
 }

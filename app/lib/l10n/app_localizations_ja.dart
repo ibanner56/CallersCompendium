@@ -453,6 +453,9 @@ class AppLocalizationsJa extends AppLocalizations {
   String get glossarySearchHint => 'フィギュアを検索';
 
   @override
+  String get glossaryFormEcdShort => 'ECD';
+
+  @override
   String glossaryNoMatches(String query) {
     return '「$query」に一致するフィギュアはありません。';
   }
@@ -15532,10 +15535,10 @@ class AppLocalizationsJa extends AppLocalizations {
   String get danceCheckRunning => '振り付けをチェック中…';
 
   @override
-  String get danceCheckWorks => '踊れます';
+  String get danceCheckWorks => '検証済み';
 
   @override
-  String get danceCheckWorksIfProgressionAssumed => '踊れます（プログレッションは推定）';
+  String get danceCheckWorksIfProgressionAssumed => '検証済み（プログレッションは推定）';
 
   @override
   String get danceCheckDoesNotProgress => 'プログレッションしません';
@@ -15609,7 +15612,7 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
-  String get settingsExperimentalCheckChoreographyHeader => '振り付けチェック';
+  String get settingsExperimentalCheckChoreographyHeader => 'ダンスの検証';
 
   @override
   String get settingsExperimentalCheckChoreographyTitle => '振り付けをチェック';
@@ -15619,18 +15622,18 @@ class AppLocalizationsJa extends AppLocalizations {
       'コントラのダンスの詳細とエディターに、フィギュアを順に踊れるか、セットがプログレッションするかを表示します。表示される結果は、ダンスではなくチェック側の不足による場合があります。';
 
   @override
-  String get danceCheckDoesNotProgressIfProgressionAssumed =>
-      'プログレッションしません（プログレッションは推定）';
-
-  @override
-  String get danceCheckFigureDidNotFitIfProgressionAssumed =>
-      '合わなかったフィギュアがあります（プログレッションは推定）';
-
-  @override
   String get danceCheckFigureDidNotFitUnnamedBody =>
       'ダンサーの立ち位置から踊ることができなかったフィギュアがあります。';
 
   @override
   String get danceCheckAssumedUnnamedNote =>
       'ダンスにプログレッションの位置が示されていないため、チェックでは位置を推定しました。';
+
+  @override
+  String get danceCheckNoProgressionBody =>
+      'ダンスにどのフィギュアがプログレッションかが示されていないため、セットがどこで終わるべきかをチェックで判断できません。';
+
+  @override
+  String get danceCheckNoProgressionHint =>
+      'ダンスを編集するときにプログレッションするフィギュアを指定すると、チェックを実行できます。';
 }

@@ -248,6 +248,44 @@ void main() {
               expectRatio('$role border/$tierRole', token, tier, aaNonText);
             }
           }
+          // The choreography check's chip (#1031) is a button with the same
+          // tint. Hovering, focusing or pressing it lays the surface over the
+          // tint, at the 8% and 10% Material's buttons use
+          // (`ChoreographyCheckChip`); its label and icon must still read.
+          // Its token or onSurface as the overlay fell below AA in several
+          // palettes.
+          for (final (role, token) in [
+            ('statusFinalized', ext.statusFinalized),
+            ('statusDeprecated', ext.statusDeprecated),
+            ('statusBroken', ext.statusBroken),
+          ]) {
+            for (final (tierRole, tier) in [
+              ('surface', scheme.surface),
+              ('surfaceContainerLow', scheme.surfaceContainerLow),
+            ]) {
+              for (final overlay in [0.08, 0.10]) {
+                final fill = Color.alphaBlend(
+                  scheme.surface.withValues(alpha: overlay),
+                  Color.alphaBlend(
+                    token.withValues(alpha: AppThemeExtension.statusTintAlpha),
+                    tier,
+                  ),
+                );
+                expectRatio(
+                  'onSurface/$role check chip +$overlay on $tierRole',
+                  scheme.onSurface,
+                  fill,
+                  aaText,
+                );
+                expectRatio(
+                  '$role check chip icon +$overlay on $tierRole',
+                  AppThemeExtension.statusIconColor(token, scheme),
+                  fill,
+                  aaNonText,
+                );
+              }
+            }
+          }
           // The ContraDB import's numbered markers use the same tint behind
           // an onSurface number, over primary or onSurfaceVariant.
           for (final (role, token) in [

@@ -468,6 +468,10 @@
   "@glossarySearchHint": {
     "x-sourceSha256": "0936aaf6b4dbbaac4665de2cf98f0163d536c42925b58aef8801814ab4cf9a60"
   },
+  "glossaryFormEcdShort": "ECD",
+  "@glossaryFormEcdShort": {
+    "x-sourceSha256": "0b917f17fdb45b2908a2c8e3a3b5f40f046a1f367de070d99942026001219a5d"
+  },
   "glossaryNoMatches": "Aucune figure ne correspond à « {query} ».",
   "@glossaryNoMatches": {
     "x-sourceSha256": "83cbd2889964eefec7eaf7732f3222fa2e14b4a209e2f862f87cb2c7aeef390e"
@@ -15362,13 +15366,13 @@
   "@danceCheckRunning": {
     "x-sourceSha256": "2178acb6426a7860d54f78d21468e2c772113a4241bd9cdfffe927af786c14a8"
   },
-  "danceCheckWorks": "Fonctionne",
+  "danceCheckWorks": "Vérifiée",
   "@danceCheckWorks": {
-    "x-sourceSha256": "2b4c8c6d38db43a9b038d256f1b54d9685ecc1578603d82f3f49f2bda9922efe"
+    "x-sourceSha256": "4f7838402f37674e8ebedb6cf048c0aea66bacdb25607aa3eee4b53093d83f5c"
   },
-  "danceCheckWorksIfProgressionAssumed": "Fonctionne, progression supposée",
+  "danceCheckWorksIfProgressionAssumed": "Vérifiée, progression supposée",
   "@danceCheckWorksIfProgressionAssumed": {
-    "x-sourceSha256": "9d77b8fb75fd362766c68c790aeca1413b36afbbcc079c71bf2df3bed33fbb16"
+    "x-sourceSha256": "8c2cf2dc848c9476e1844b05d56df8fd572668f57f8ea199474f9141448eb8a0"
   },
   "danceCheckDoesNotProgress": "Ne progresse pas",
   "@danceCheckDoesNotProgress": {
@@ -15446,9 +15450,9 @@
   "@danceCheckFigureNumbered": {
     "x-sourceSha256": "e10eef0ff049ffcc4ffd2068eaa31a19f9a9b49fbf9f4827fc8950725baadb57"
   },
-  "settingsExperimentalCheckChoreographyHeader": "Vérification de la chorégraphie",
+  "settingsExperimentalCheckChoreographyHeader": "Validation de la danse",
   "@settingsExperimentalCheckChoreographyHeader": {
-    "x-sourceSha256": "4374f997a5abcee60c42dcec21976b7b4d5c06472cc113ee0c0e4a28f20edbae"
+    "x-sourceSha256": "043ad439b2448c5546fc521847cfe12fa52b4dbbd918db6bba0851f0fe0cf4fb"
   },
   "settingsExperimentalCheckChoreographyTitle": "Vérifier la chorégraphie",
   "@settingsExperimentalCheckChoreographyTitle": {
@@ -15458,14 +15462,6 @@
   "@settingsExperimentalCheckChoreographySubtitle": {
     "x-sourceSha256": "442df77d9600f6c97cf021d69889bbc6661a337856b34276a122a32e62f50504"
   },
-  "danceCheckDoesNotProgressIfProgressionAssumed": "Ne progresse pas, progression supposée",
-  "@danceCheckDoesNotProgressIfProgressionAssumed": {
-    "x-sourceSha256": "7cabe01af777f2e2ee49ac0555a9a6cc730ae49bf7fbdd10c775b57399d70308"
-  },
-  "danceCheckFigureDidNotFitIfProgressionAssumed": "Une figure ne convenait pas, progression supposée",
-  "@danceCheckFigureDidNotFitIfProgressionAssumed": {
-    "x-sourceSha256": "75caa8e0df241038640aa02bd2472e0757afed41b48397c840791584d1d0d20e"
-  },
   "danceCheckFigureDidNotFitUnnamedBody": "Une figure n’a pas pu être dansée depuis la place des danseurs.",
   "@danceCheckFigureDidNotFitUnnamedBody": {
     "x-sourceSha256": "24228925e8a33f0916e72549000adc79bb42a23a6ec19658775184ed892db869"
@@ -15473,5 +15469,13 @@
   "danceCheckAssumedUnnamedNote": "La danse n’indique pas où elle progresse, donc la vérification a supposé un endroit.",
   "@danceCheckAssumedUnnamedNote": {
     "x-sourceSha256": "858f9f12eef283bc496c148b81ee8e0eb557fc6e7262f840ca37ae979f72c660"
+  },
+  "danceCheckNoProgressionBody": "La danse n’indique pas quelle figure est sa progression, donc la vérification ne peut pas savoir où le set doit arriver.",
+  "@danceCheckNoProgressionBody": {
+    "x-sourceSha256": "3b6f83a1e642f58f6095c3627573fad5e97f6729f9244f9caeb611c48d4a02f3"
+  },
+  "danceCheckNoProgressionHint": "Marquez la figure où la danse progresse en modifiant la danse, et la vérification pourra s’exécuter.",
+  "@danceCheckNoProgressionHint": {
+    "x-sourceSha256": "e39053633ad5d32225a2d60d8017c022db9b153085ad9d1a91afd627719cd45c"
   }
 }
