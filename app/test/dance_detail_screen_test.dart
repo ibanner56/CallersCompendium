@@ -2386,6 +2386,139 @@ void main() {
     expect(find.text('role2s chain'), findsOneWidget);
   });
 
+  // The Canonical switch changes what the page shows. The text a caller copies
+  // or shares from the page stays in their active dialect, as the sharing guide
+  // says ("Which words a dance export uses"). The wide export menu and the
+  // overflow menu build their export dialect at separate sites, so each gets
+  // its own cases.
+  group('the Canonical switch changes the page, not the exports', () {
+    for (final narrow in [false, true]) {
+      final surface = narrow ? 'overflow menu' : 'export menu';
+
+      Future<void> pumpWithSwitchOn(
+        WidgetTester tester, {
+        required void Function(String text) onCopy,
+        required void Function(String text) onShare,
+      }) async {
+        // Both menus reach the real `SharePlus`, whose platform channel is
+        // mocked here: the screen's `shareInvoker` seam is passed on by the
+        // overflow menu only, so using it would test the two menus differently.
+        const shareChannel = MethodChannel('dev.fluttercommunity.plus/share');
+        tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+          SystemChannels.platform,
+          (call) async {
+            if (call.method == 'Clipboard.setData') {
+              onCopy((call.arguments as Map)['text'] as String);
+            }
+            return null;
+          },
+        );
+        tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+          shareChannel,
+          (call) async {
+            if (call.method != 'share') return null;
+            onShare((call.arguments as Map)['text'] as String);
+            return 'dev.fluttercommunity.plus/share/dismissed';
+          },
+        );
+        addTearDown(() {
+          tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+            SystemChannels.platform,
+            null,
+          );
+          tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+            shareChannel,
+            null,
+          );
+        });
+        final repos = openTestRepositories();
+        await repos.dances.create(
+          _dance(
+            id: 'd1',
+            figures: [
+              Figure(move: 'chain', params: {'who': 'role2s', 'beats': 16}),
+            ],
+          ),
+        );
+        await _pumpDetail(
+          tester,
+          repos,
+          'd1',
+          activeDialect: Dialect.larksRobins,
+          canonicalFigureText: true,
+          surfaceSize: narrow ? const Size(360, 800) : const Size(1200, 2400),
+        );
+        // Prove the switch is on and the page changed, so a green run below
+        // cannot be a switch that never flipped.
+        expect(find.text('robins chain'), findsOneWidget);
+        await tester.tap(find.byKey(const ValueKey('dialect-toggle')));
+        await tester.pumpAndSettle();
+        expect(
+          tester
+              .widget<Switch>(find.byKey(const ValueKey('dialect-toggle')))
+              .value,
+          isTrue,
+        );
+        expect(find.text('role2s chain'), findsOneWidget);
+        expect(find.text('robins chain'), findsNothing);
+      }
+
+      testWidgets('Copy dance keeps the active dialect with the switch on '
+          '($surface)', (tester) async {
+        final copies = <String>[];
+        await pumpWithSwitchOn(
+          tester,
+          onCopy: copies.add,
+          onShare: (_) => fail('Copy dance must not share'),
+        );
+
+        if (narrow) {
+          await tester.tap(
+            find.byKey(const ValueKey('dance-actions-overflow')),
+          );
+          await tester.pumpAndSettle();
+          await tester.tap(find.byKey(const ValueKey('overflow-copy-dance')));
+        } else {
+          await tester.tap(find.byKey(const ValueKey('dance-export-menu')));
+          await tester.pumpAndSettle();
+          await tester.tap(find.text('Copy dance'));
+        }
+        await tester.pumpAndSettle();
+
+        expect(copies, hasLength(1));
+        expect(copies.single, contains('robins chain'));
+        expect(copies.single, isNot(contains('role2s')));
+      });
+
+      testWidgets('Share dance (text) keeps the active dialect with the switch '
+          'on ($surface)', (tester) async {
+        final shares = <String>[];
+        await pumpWithSwitchOn(
+          tester,
+          onCopy: (_) => fail('Share dance (text) must not copy'),
+          onShare: shares.add,
+        );
+
+        if (narrow) {
+          await tester.tap(
+            find.byKey(const ValueKey('dance-actions-overflow')),
+          );
+          await tester.pumpAndSettle();
+          await tester.tap(find.byKey(const ValueKey('overflow-share-dance')));
+        } else {
+          await tester.tap(find.byKey(const ValueKey('dance-export-menu')));
+          await tester.pumpAndSettle();
+          await tester.tap(find.text('Share dance (text)'));
+        }
+        await tester.pumpAndSettle();
+
+        expect(shares, hasLength(1));
+        expect(shares.single, contains('robins chain'));
+        expect(shares.single, isNot(contains('role2s')));
+      });
+    }
+  });
+
   testWidgets('canonical figure text gate off opens in the active dialect', (
     tester,
   ) async {
