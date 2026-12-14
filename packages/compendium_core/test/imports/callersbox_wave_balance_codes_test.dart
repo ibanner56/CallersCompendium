@@ -192,6 +192,45 @@ void main() {
       expect(figures.single.params['balance'], isTrue);
     });
 
+    test('a couple\'s hold folds into a bare long wave', () async {
+      final figures = await _figuresFor([
+        '(8) Neighbor do-si-do; form long wave',
+        '(4) Balance long wave (1R)',
+      ]);
+      expect(figures.map((f) => f.move), ['do_si_do', 'form_long_waves']);
+      expect(figures.last.params, {
+        'whom': 'ones',
+        'whomHand': 'right',
+        'who': _unspecified,
+        'balance': true,
+        'beats': 4,
+      });
+    });
+
+    test(
+      'a couple\'s hold joins the wave\'s other hold, by the other hand',
+      () async {
+        final figures = await _figuresFor([
+          '(8) Neighbor do-si-do; form long wave (P2L)',
+          '(4) Balance long wave (1R)',
+        ]);
+        expect(figures, hasLength(2));
+        expect(figures.last.params['whom'], 'nextPartners');
+        expect(figures.last.params['whomHand'], 'left');
+        expect(figures.last.params['whom2'], 'ones');
+      },
+    );
+
+    test('a couple\'s hold by the wave\'s own hand is not folded in', () async {
+      final figures = await _figuresFor([
+        '(8) Neighbor do-si-do; form long wave (P2R)',
+        '(4) Balance long wave (1R)',
+      ]);
+      expect(figures, hasLength(3));
+      expect(figures.last.isCustom, isTrue);
+      expect(figures.last.params['text'], 'Balance long wave (1R)');
+    });
+
     test(
       'a facing that disagrees with the wave\'s keeps the balance as text',
       () async {

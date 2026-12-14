@@ -3210,13 +3210,30 @@ class CallersBoxAdapter implements SourceAdapter {
     '2': 'twos',
   };
 
-  /// The pair RELATIONSHIP a TCB people code names, or `null` when the code is
-  /// a role/couple pair ([_waveRoleCodes]) or is not modeled at all.
-  static String? _wavePairFor(String code) =>
-      _waveRoleCodes.containsKey(code) ? null : tcbPassPerson(code);
+  /// The corner pairs a wave's CENTRE can be (`1C`, `2C`): the first and the
+  /// second corners (maintainer, 2026-12-14, #3023). The contra corners `1CC`
+  /// and `2CC` are not defined and stay custom. A centre only: on the sides
+  /// `C1`–`C3` are the square corners ([tcbPassPeople]).
+  static const Map<String, String> _waveCornerCodes = {
+    '1c': 'firstCorners',
+    '2c': 'secondCorners',
+  };
 
-  /// The ROLE/COUPLE pair a TCB people code names, or `null`.
-  static String? _waveRoleFor(String code) => _waveRoleCodes[code];
+  /// The pair RELATIONSHIP a TCB people code names, or `null` when the code is
+  /// a role/couple pair ([_waveRoleCodes]) or is not modeled at all. `SRN`
+  /// (the dancer of the same role as you, across the set) is read here, on a
+  /// wave's sides, as `sameRoles` (#3023) *(agent's call: not in
+  /// [tcbPassPeople], where a figure with no wave to anchor it stays custom,
+  /// see `_heyOnlyPassPeople`)*.
+  static String? _wavePairFor(String code) {
+    if (_waveRoleCodes.containsKey(code)) return null;
+    return code == 'srn' ? 'sameRoles' : tcbPassPerson(code);
+  }
+
+  /// The ROLE/COUPLE or CORNER pair a TCB people code names as a wave's centre,
+  /// or `null`.
+  static String? _waveRoleFor(String code) =>
+      _waveRoleCodes[code] ?? _waveCornerCodes[code];
 
   /// A TCB people code plus a trailing `R`/`L` hand, e.g. `NR`, `N2L`, `WL`.
   /// Anchored and bounded (no unbounded repetition), per OWASP — imported text
@@ -3336,6 +3353,7 @@ class CallersBoxAdapter implements SourceAdapter {
         _roleBalanceInCentreWave(f, previous) ??
             _interlockingLongWavesBalance(f, previous) ??
             _roleBalanceInWaveOfTwo(f) ??
+            _pairBalanceInWaveOfTwo(f) ??
             _oneRoleSlideAsRory(f, previous) ??
             _meanwhileRoleBalances(f, previous) ??
             f,
@@ -3548,6 +3566,51 @@ class CallersBoxAdapter implements SourceAdapter {
     caseSensitive: false,
   );
 
+  /// `Balance wave of two (PR)`, `(P2L, women face cw)`, `(OL)` with no
+  /// subject: the pair the code names balances, by the code's hand
+  /// (maintainer, 2026-12-13, #3023), as [_roleBalanceInWaveOfTwo] reads a
+  /// subject's. It is `balance` with that pair as `who`, the note `wave of two`
+  /// and then the facing words, the wave's shape no param holds. A code is
+  /// `P`/`P1` (partners), `P2` (next partners), `P3` (third partners) or `O`
+  /// (opposite neighbors); every other (`PhR` a phantom, `TB`, `N`, a mixer
+  /// `P4`+) stays custom *(agent's call: only the pairs the survey quotes)*.
+  /// Over the whole dance and after the folds, like the subject's, so a wave
+  /// of two before a swing is not folded into it.
+  static Figure? _pairBalanceInWaveOfTwo(Figure f) {
+    if (!f.isCustom) return null;
+    final m = _pairBalanceInWaveOfTwoRe.firstMatch(_customText(f));
+    if (m == null) return null;
+    final who = _waveOfTwoPairs[m[1]!.toLowerCase()];
+    if (who == null) return null;
+    final facing = m[3];
+    return f.copyWith(
+      move: 'balance',
+      params: {
+        'who': who,
+        'hand': m[2]!.toLowerCase() == 'r' ? 'right' : 'left',
+        'beats': ?(f.beats > 0 ? f.beats : null),
+      },
+      note: combineFigureNotes(
+        combineFigureNotes('wave of two', facing?.toLowerCase()),
+        f.note,
+      ),
+    );
+  }
+
+  static const Map<String, String> _waveOfTwoPairs = {
+    'p': 'partners',
+    'p1': 'partners',
+    'p2': 'nextPartners',
+    'p3': 'thirdPartners',
+    'o': 'oppositeNeighbors',
+  };
+
+  static final RegExp _pairBalanceInWaveOfTwoRe = RegExp(
+    r'^balance\s+wave\s+of\s+two\s*\(\s*([a-z][0-9]?)([rl])'
+    r'(?:\s*,\s*((?:role1s|role2s|ones|twos) face (?:in|out|cw|ccw)))?\s*\)$',
+    caseSensitive: false,
+  );
+
   /// `Women slide right (past W)` on its own line, which no balance-wave fold
   /// took ([_foldBalanceWaveIntoRory]): the maintainer's ruling, 2026-12-10,
   /// that a one-role slide reads as that role's Rory O'More. It is the same
@@ -3692,7 +3755,7 @@ class CallersBoxAdapter implements SourceAdapter {
       // by the right, neighbors by the left; the second pair is `whom2`. The
       // dialect reads the same holds on a `form long wave` line, so both use
       // the one decoder. A balance line must state who faces in.
-      final holds = tcbLongWaveHolds(annotation);
+      final holds = tcbLongWaveHolds(annotation, balanceReading: true);
       if (holds == null) return null;
       return _asFormFigure(f, 'form_long_waves', holds, note: squareNote);
     }

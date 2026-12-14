@@ -323,8 +323,10 @@ void main() {
     for (final pair in const [
       ['(4) Pass the ocean', '(4) Balance wave of four (Ph1R,WL)'],
       [
+        // `1CC`, a contra corner, is not defined (2026-12-14), so it is the
+        // undecodable annotation here. (`SRNR,1CL` decodes since #3023.)
         '(8) Same-role neighbor do-si-do 1 & 1/4; form wave of four',
-        '(4) Balance wave of four (SRNR,1CL)',
+        '(4) Balance wave of four (SRNR,1CCL)',
       ],
     ]) {
       test('"${pair[1]}" after "${pair[0]}" does not fold away its '

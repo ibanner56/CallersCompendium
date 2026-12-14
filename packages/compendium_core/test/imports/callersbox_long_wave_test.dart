@@ -286,9 +286,9 @@ void main() {
       // cannot say.
       '(4) Men balance long wave',
       '(4) Women balance long wave',
-      // Words the fold would drop. (`for all` keeps the wave's line as text
-      // too: see the `for all` group.)
-      '(4) Balance long wave (1R)',
+      // (`for all` keeps the wave's line as text too: see the `for all`
+      // group. `(1R)` is a couple's hold since #3023 and folds in:
+      // callersbox_wave_balance_codes_test.dart.)
     ]) {
       test('"$balance" after a bare long wave stays text', () async {
         // Not corpus wording.

@@ -5090,9 +5090,21 @@ FigureMatch? _tcbBareLongWave(String scrubbed) {
 /// along the side. Roles reach here already scrubbed (`women face in` →
 /// `role2s face in`). With [facingRequired] false (a forming line) a missing
 /// facing is `who: unspecified`; a balance line must state it.
+///
+/// [balanceReading] is the wider reading of a BALANCE line (#3023), which a
+/// forming line does not share (its `form long wave (twos face in)` keeps the
+/// facing as a note, and `(1R)` stays text):
+///
+/// * the facing alone is a reading, `who` only: `(twos face in)`;
+/// * a couple code is a hold, `1` the ones and `2` the twos, as the maintainer
+///   ruled (2026-12-14): `(1R)` is the ones holding right hands in the wave.
+///   It needs no facing, whose `who` is then `unspecified`. It stands alone
+///   or before the facing *(agent's call: a couple code beside a second hold
+///   stays custom, as nothing ruled it)*; `M` and `W` stay rejected.
 Map<String, Object?>? tcbLongWaveHolds(
   String annotation, {
   bool facingRequired = true,
+  bool balanceReading = false,
 }) {
   final parts = annotation
       .toLowerCase()
@@ -5103,10 +5115,20 @@ Map<String, Object?>? tcbLongWaveHolds(
   if (parts.isEmpty || parts.length > 3) return null;
   final facing = _longWaveFacingRe.firstMatch(parts.last);
   final codes = facing == null ? parts : parts.sublist(0, parts.length - 1);
-  if (facing == null && facingRequired) return null;
-  if (codes.isEmpty || codes.length > 2) return null;
-  final first = _longWaveHold(codes.first);
+  if (codes.isEmpty) {
+    // A facing alone: no hold to read (`facing` is set, as `parts` is not
+    // empty and `codes` is every part but the facing).
+    return balanceReading ? {'who': facing!.group(1)!} : null;
+  }
+  if (codes.length > 2) return null;
+  final first = _longWaveHold(
+    codes.first,
+    coupleCodes: balanceReading && codes.length == 1,
+  );
   if (first == null) return null;
+  if (facing == null && facingRequired && !(balanceReading && first.couple)) {
+    return null;
+  }
   String? whom2;
   if (codes.length == 2) {
     final second = _longWaveHold(codes.last);
@@ -5125,15 +5147,24 @@ Map<String, Object?>? tcbLongWaveHolds(
   };
 }
 
-({String who, String hand})? _longWaveHold(String field) {
+({String who, String hand, bool couple})? _longWaveHold(
+  String field, {
+  bool coupleCodes = false,
+}) {
   final m = _longWaveHoldRe.firstMatch(field);
   if (m == null) return null;
   final code = m.group(1)!;
+  final hand = m.group(2) == 'r' ? 'right' : 'left';
+  final couple = coupleCodes ? _longWaveCoupleCodes[code] : null;
+  if (couple != null) return (who: couple, hand: hand, couple: true);
   if (_longWaveRoleCodes.contains(code)) return null;
   final who = tcbPassPerson(code);
   if (who == null) return null;
-  return (who: who, hand: m.group(2) == 'r' ? 'right' : 'left');
+  return (who: who, hand: hand, couple: false);
 }
+
+/// The couple codes of a balance line's hold (#3023): `1` the ones, `2` the twos.
+const Map<String, String> _longWaveCoupleCodes = {'1': 'ones', '2': 'twos'};
 
 /// The role and couple codes: a wave's centre, never a long wave's hold.
 const Set<String> _longWaveRoleCodes = {'m', 'w', '1', '2'};
