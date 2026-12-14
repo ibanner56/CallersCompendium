@@ -4566,18 +4566,24 @@ bumps](#dance-links-and-taxonomy-bumps)).
 
     The same version also holds `sq_grand_square`, the second §7.2 call
     registered ahead of the rest (ADR-007 §12.6), added to v2 before it
-    shipped, so it moves no version. Its params are §7.2's, `fraction`
-    (`half`, `full`, or unstated) and `beats`; it takes no `who`, since the
-    dancers who start it facing their partners are named by the `face`
-    figure before it, as CALLERLAB's "Sides Face, Grand Square" does.
-    `paramBeats` gives 32 for `full` and an unstated fraction, and 16 for
-    `half`; `goodBeats` is `[16, 32]`. Its fraction reads after the call, as
-    the other square templates' do ("grand square half"; spoken, "grand
-    square the whole way" for a stated `full`), and `squareCallPrograms`
-    labels it Mainstream. Like sweep a quarter it has no
-    search keywords. Migration and **older devices (v1)** are as for sweep a
-    quarter: no stored figure is converted, and a `sq_grand_square` figure
-    is an unknown move there.
+    shipped, so it moves no version. Its params are `fraction` (`half`,
+    `full`, or unstated), a `reverse` flag, off by default, and `beats`; it
+    takes no `who`, since the dancers who start it facing their partners are
+    named by the `face` figure before it, as CALLERLAB's "Sides Face, Grand
+    Square" does. It is one leg of CALLERLAB's 32 counts, the dancers going
+    once round the square, so `paramBeats` gives 16 for `full` and an
+    unstated fraction and 8 for `half`; `reverse` marks the same leg
+    retracing its steps and takes the same counts, so a grand square and its
+    reverse are CALLERLAB's 32 (the maintainer's ruling of 13 December 2026;
+    ADR-007 §12.6, which also records the counts §7.2's table first gave).
+    `goodBeats` is `[8, 16, 32]`, so a source's 32 or 16 for the whole call
+    or half of it on one line is not flagged. A reverse reads "grand square
+    reverse", after any fraction. Its fraction reads after the call, as the
+    other square templates' do ("grand square half"; spoken, "grand square
+    the whole way" for a stated `full`), and `squareCallPrograms` labels it
+    Mainstream. Like sweep a quarter it has no search keywords. Migration
+    and **older devices (v1)** are as for sweep a quarter: no stored figure
+    is converted, and a `sq_grand_square` figure is an unknown move there.
 
 ## Dance links and taxonomy bumps
 
