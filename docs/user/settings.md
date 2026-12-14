@@ -39,8 +39,8 @@ choose another. The sections are always in this order:
 7. [Defaults](#defaults)
 8. [Device Sync](#device-sync)
 9. [Updates](#updates)
-10. [Diagnostics](#diagnostics)
-11. [Experimental](#experimental)
+10. [Experimental](#experimental)
+11. [Diagnostics](#diagnostics)
 12. [About](#about)
 
 With [Device Sync](./device-sync.md) on, most settings travel to your other
@@ -577,8 +577,11 @@ customizing them.
 
 - Choose the type of dance at the top: **Contra**, **English (ECD)** or
   **Square**. Each type has its own dialects and its own active dialect, and
-  each dance reads in the active dialect of its type. English and square dances
-  start in Larks/Robins.
+  each dance reads in the active dialect of its type, except a figure a contra
+  dance borrows from English or an English dance from contra, which reads in
+  its own type's active dialect with the dance's role terms (see
+  [A dialect for each type of dance](./dialects.md#a-dialect-for-each-type-of-dance)).
+  English and square dances start in Larks/Robins.
 - Select a dialect to make it active for that type.
 - **New dialect** starts one of your own; **Duplicate from…** copies an
   existing one; **Duplicate from another type…** copies one of your own from
@@ -881,50 +884,6 @@ and goes away once you update.
 An update check downloads a small version file over a secure connection and
 nothing else. Nothing about you, your device or how you use the app is sent.
 
-## Diagnostics
-
-When something goes wrong, the app writes a short technical note to a log on
-this device, for crashes and for errors it shows you, such as a failed import.
-**The app never sends it anywhere: there is no telemetry.** Your device's own
-backup can copy it; see
-[Your device's own backup](./backup-portability.md#your-devices-own-backup).
-
-### Recent entries
-
-The latest entries, newest first. **No errors recorded** means nothing has been
-captured. If the log can't be read, the app says so and still lets you export
-or clear it.
-
-### Export
-
-- **Include full detail (may contain your content)** (off) — off, the export
-  removes error text, your content, file paths, email addresses and phone
-  numbers. It keeps the short fixed description the app writes for a failed
-  download (such as a timeout or an HTTP status code), which holds none of
-  those. Turn it on only to share the full log on purpose.
-- **Export / share log** — opens your system's share or save dialog. The row
-  says whether you are about to send a scrubbed copy or the full log. If the
-  app can't make a safe scrubbed copy, it saves nothing and says so.
-
-If Device Sync is on or has done anything since the app opened, the export ends
-with a short **Device Sync** part: how the last sync went (the short code
-**Copy details** gives, with the step and HTTP status), how full the store is
-if the app knows, and which kinds of notice are showing, how many of each and
-for which kinds of record. It never includes your sync phrase,
-the server's address, titles, or anything that identifies a device or a record.
-The export is always in English. With nothing to report, the app says **No
-diagnostics to export**.
-
-### Clear log
-
-- **Clear log** — deletes the log from this device. It asks first, and it
-  can't be undone. If the log can't be cleared, the app says so and the entries
-  stay.
-
-Filing a bug? A scrubbed log attached to a
-[GitHub issue](https://github.com/ibanner56/CallersCompendium/issues) is the
-most useful thing you can send.
-
 ## Experimental
 
 Features still in development, each in its own section: select a section's
@@ -1018,6 +977,50 @@ If the store can't be reached, nothing is reset; connect and try again, or, if
 the store is gone for good, choose **Disconnect this device** first. If leaving
 the store works but the reset then fails, your data is unchanged but the device
 has left the store. Your other devices and the store are not touched.
+
+## Diagnostics
+
+When something goes wrong, the app writes a short technical note to a log on
+this device, for crashes and for errors it shows you, such as a failed import.
+**The app never sends it anywhere: there is no telemetry.** Your device's own
+backup can copy it; see
+[Your device's own backup](./backup-portability.md#your-devices-own-backup).
+
+### Recent entries
+
+The latest entries, newest first. **No errors recorded** means nothing has been
+captured. If the log can't be read, the app says so and still lets you export
+or clear it.
+
+### Export
+
+- **Include full detail (may contain your content)** (off) — off, the export
+  removes error text, your content, file paths, email addresses and phone
+  numbers. It keeps the short fixed description the app writes for a failed
+  download (such as a timeout or an HTTP status code), which holds none of
+  those. Turn it on only to share the full log on purpose.
+- **Export / share log** — opens your system's share or save dialog. The row
+  says whether you are about to send a scrubbed copy or the full log. If the
+  app can't make a safe scrubbed copy, it saves nothing and says so.
+
+If Device Sync is on or has done anything since the app opened, the export ends
+with a short **Device Sync** part: how the last sync went (the short code
+**Copy details** gives, with the step and HTTP status), how full the store is
+if the app knows, and which kinds of notice are showing, how many of each and
+for which kinds of record. It never includes your sync phrase,
+the server's address, titles, or anything that identifies a device or a record.
+The export is always in English. With nothing to report, the app says **No
+diagnostics to export**.
+
+### Clear log
+
+- **Clear log** — deletes the log from this device. It asks first, and it
+  can't be undone. If the log can't be cleared, the app says so and the entries
+  stay.
+
+Filing a bug? A scrubbed log attached to a
+[GitHub issue](https://github.com/ibanner56/CallersCompendium/issues) is the
+most useful thing you can send.
 
 ## About
 

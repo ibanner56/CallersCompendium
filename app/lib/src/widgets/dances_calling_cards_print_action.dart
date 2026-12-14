@@ -175,7 +175,7 @@ List<CallingCardEntry> callingCardEntriesForDances(
           authorNames: names(dance.authorIds),
           interpreterNames: names(dance.interpreterIds),
           difficultyLevel: levelsById[dance.difficultyLevelId],
-          dialect: dialects.forDance(dance),
+          dialect: dialects.wordingForDance(dance),
           renderer: renderer,
           canonicalizeDiscouragedTerms: canonicalizeDiscouragedTerms,
           sourceFor: (id) => sourcesById[id],

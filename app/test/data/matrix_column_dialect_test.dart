@@ -51,9 +51,68 @@ void main() {
   });
 
   group('a figure of a form with its own taxonomy', () {
-    test('reads in that form\'s dialect, whoever uses it', () {
-      expect(read(known('ecd_set'), usedBy: {DanceForm.contra}), english);
+    test('reads in that form\'s dialect where no one form borrows it', () {
+      expect(read(known('ecd_set'), usedBy: {DanceForm.ecd}), english);
+      expect(
+        read(known('ecd_set'), usedBy: {DanceForm.ecd, DanceForm.contra}),
+        english,
+      );
+      expect(read(known('ecd_set')), english);
       expect(read(known('sq_swing')), square);
+      expect(read(known('sq_swing'), usedBy: {DanceForm.contra}), square);
+      // Squares do not borrow (ADR-010 §4.8): an English figure in square
+      // dances keeps its own form's dialect, not the squares' wording.
+      expect(read(known('ecd_set'), usedBy: {DanceForm.square}), english);
+    });
+  });
+
+  // ADR-010 §4.7: a borrowed figure is named by its home form's dialect and
+  // takes the role terms of the dances that borrow it.
+  group('a figure borrowed by every dance that uses it', () {
+    final contraWords = Dialect(
+      name: 'Contra words',
+      roles: const {'role1': RoleTerm('heron'), 'role2': RoleTerm('egret')},
+      moves: const {'swing': 'whirl'},
+    );
+    final englishWords = Dialect(
+      name: 'English words',
+      roles: const {'role1': RoleTerm('gent'), 'role2': RoleTerm('lady')},
+      moves: const {'ecd_set': 'flourish'},
+    );
+    final byForm = DialectsByForm({
+      DanceForm.contra: contraWords,
+      DanceForm.ecd: englishWords,
+    });
+    Dialect readBorrowed(MatrixColumn column, Set<DanceForm?> usedBy) =>
+        matrixColumnDialect(
+          column,
+          dialects: byForm,
+          fallback: fallback,
+          userFigure: (_) => null,
+          usedBy: () => usedBy,
+          program: () => const {},
+        );
+
+    test('an English figure in contra dances: the English name, the contra '
+        'role terms', () {
+      final dialect = readBorrowed(known('ecd_set'), {DanceForm.contra});
+      expect(dialect.moves['ecd_set'], 'flourish');
+      expect(dialect.roles, contraWords.roles);
+    });
+
+    test('a contra figure in English dances: the contra name, the English '
+        'role terms', () {
+      final dialect = readBorrowed(known('swing'), {DanceForm.ecd});
+      expect(dialect.moves['swing'], 'whirl');
+      expect(dialect.roles, englishWords.roles);
+    });
+
+    test('an unknown figure is not borrowed, and reads as before', () {
+      const unknownEnglish = MatrixColumn(
+        moveId: 'ecd_unheard_of',
+        kind: MatrixColumnKind.unknown,
+      );
+      expect(readBorrowed(unknownEnglish, {DanceForm.contra}), englishWords);
     });
   });
 

@@ -1811,7 +1811,8 @@ _Match? _balance(List<String> w) {
 /// the line's words (`diamond`, `long lines`), or null with [w] untouched:
 /// a named shape's words, a ring, or a custom shape the corpus writes. Not
 /// a wave of two, which is left to what read it before: The Caller's Box's
-/// row 56 reader (`Men balance wave of two (L;R)`), or custom.
+/// row 56 reader (`Men balance wave of two (L;R)`), its pair reader
+/// (`Balance wave of two (PR)`, #3023), or custom.
 String? _takeSubsetBalanceShape(List<String> w) {
   for (final phrase in balanceSubsetShapes) {
     if (_consumeLeadingWords(w, phrase)) return phrase;
@@ -1888,8 +1889,9 @@ const Map<String, String> _balanceShapeWords = {
 /// `custom` formation with these words.
 ///
 /// Not a wave of two: The Caller's Box's code on one names the pair that
-/// balances (`Balance wave of two (PR)`), not the whole set, so it stays as
-/// it was *(agent's call, from row 56's guard)*.
+/// balances (`Balance wave of two (PR)`), not the whole set, so this grammar
+/// leaves it *(agent's call, from row 56's guard)*; the import reads it as
+/// that pair's balance (#3023).
 ///
 /// A ring of three (#2809's follow-ups) is one of them, so `Balance ring of
 /// three` is a balance in that shape and never folds into the petronella

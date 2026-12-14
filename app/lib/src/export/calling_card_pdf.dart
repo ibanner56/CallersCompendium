@@ -112,7 +112,7 @@ Future<Uint8List> buildCallingCardsPdf(
   final cards = <pw.Widget>[];
   for (final entry in entries) {
     // Each card in its own dance's form's dialect (ADR-006 §9.1, point 1).
-    final dialect = dialects.forDance(entry.dance);
+    final dialect = dialects.wordingForDance(entry.dance);
     final content = DanceCardContent.build(
       entry.dance,
       dialect: dialect,
