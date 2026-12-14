@@ -485,7 +485,10 @@ is.
   long lines, right left through, promenade, petronella, do si do, hey…).
   A line the TCB reading leaves unrecognized is read with the ECD grammar,
   as a figure borrowed into the dance (a TCB dance is a contra dance), and
-  kept only under ADR-010 §4.4's rule (`readTcbBorrowedFigures`). A `||`
+  kept only under ADR-010 §4.4's rule (`readTcbBorrowedFigures`); a line
+  the ECD grammar does not read either is read as a square call's name, the
+  last lender (ADR-010 §9, "the flip": `Grand square` is
+  `sq_grand_square`). A `||`
   line not borrowed whole has each side its own reading left unread read
   the same way, and a side is replaced by one figure or one container of
   figures, never by several (`withBorrowedSides`; the maintainer, 13
@@ -750,14 +753,22 @@ declines the collapse.
   word is the dancer, never an amount: `Neighbor 0`–`Neighbor 5` read as the
   `N0`–`N5` tags (`5` since taxonomy v41, #2907), and any other (`Partner 2`,
   `Neighbor 6`) leaves the line custom.
-  **Borrowed figures (ADR-010 §4.4):** a line of a contra or English dance
-  that this reading (or, for an English dance, the ECD reading) leaves
-  unrecognized is read with the other one, the reading a dance of that form
-  would give it, and kept only when the whole line reads as that form's
-  figures and none is shadowed in the dance. A square dance's line that is
-  just a square call's name is read as that call before contra's grammar
-  (ADR-010 §9); squares borrow nothing yet. The line cache keeps each form's
-  contra or English reading, never the borrowed choice or a square call.
+  **Borrowed figures (ADR-010 §4.4, §9):** a line that the dance's own
+  reading leaves unrecognized is read by its lenders in turn, each giving
+  the reading a dance of its form would give it, and the first that reads
+  the whole line decides; its reading is kept only when none of its figures
+  is shadowed in the dance. A contra dance's lenders are English then
+  squares, an English dance's contra then squares, and a square dance's
+  contra then English (squares joined borrowing in ADR-010 §9, "the
+  flip"); the square lender reads a square call's name. A square dance's
+  own reading is a square call's name, and of contra's reading only what
+  fits a square dance (contra's stand still, a line's split into unread
+  sides); a line whose contra reading holds anything else goes to the
+  lenders, so `California twirl` is contra's, borrowed, and `Swing partner`,
+  which contra reads as a swing squares have a call for, stays custom (it
+  was contra's swing before the flip). The line cache keeps each form's
+  contra or English reading, never the borrowed choice, a square dance's
+  filtered reading, or a square call.
   Sets → Programs; user fields → typed custom fields (below).
 - **Formation (#1972).** A `.USR` states the formation in separate `Dance`
   columns, and they are read together rather than taking the first non-empty
@@ -1173,8 +1184,10 @@ declines the collapse.
   The adapter walks the dance table rows into `(section-label, beats, figure-text)`
   and routes each figure line through the shared free-text parser. A row it
   leaves unrecognized is read with the ECD grammar, as a figure borrowed into
-  the dance (a ContraDB dance is a contra dance), and kept only under ADR-010
-  §4.4's rule (`readContraDbBorrowedFigures`).
+  the dance (a ContraDB dance is a contra dance), and then as a square
+  call's name, and kept only under ADR-010 §4.4's rule
+  (`readContraDbBorrowedFigures`; squares lend since ADR-010 §9, "the
+  flip").
   Formation text is normalized before classification; recognized formation text
   is stored as shape only unless the page's optional
   `div.dance-show-preamble` supplies normalized `Formation.detail`, or the name
@@ -3632,24 +3645,26 @@ has to be judged in its own context.
   to match the selected dance type". Squares have no grammar yet (ADR-007
   phase 3). Until they have one, a square's line that is just a square call's
   name is read as that call first, by free-text entry, the re-read and every
-  importer (`readSquareDanceLine` and `readTypedSquareCall`, ADR-010 §9). A
-  line that contra's grammar reads otherwise is kept whole as a custom line
-  by free-text entry and the re-read, never turned into contra calls. The
-  Caller's Companion and spreadsheet importers keep the contra figures it
-  gives (ADR-007 §8.4) until squares become a borrowing form (ADR-010 §9). Between contra and
-  English dances the ruling was revised (ADR-010 §4.4): a line the dance's
-  own grammar leaves unread is read again with the other form's, and kept as
-  that form's figures only when the whole line reads and none of them is
-  shadowed in the dance (`readBorrowedFigures`,
-  `imports/borrowed_figure_reading.dart`). Free-text entry given the dance's
+  importer (`readSquareDanceLine` and `readTypedSquareCall`, ADR-010 §9);
+  of contra's grammar a square dance's own reading keeps only what fits a
+  square dance (`squareDanceOwnFigures` in the Caller's Companion and
+  spreadsheet importers). The ruling was revised (ADR-010 §4.4, and for
+  squares §9, "the flip"): a line the dance's own reading leaves unread is
+  read again with its lenders' grammars, contra's then English's for a
+  square dance, and kept as that form's figures only when the whole line
+  reads and none of them is shadowed in the dance (`readBorrowedFigures`,
+  `imports/borrowed_figure_reading.dart`); otherwise it stays a custom
+  line. Before the flip the Caller's Companion and spreadsheet importers
+  kept every contra figure contra's grammar gave a square's line; now they
+  read it as every path does. Free-text entry given the dance's
   form, the re-read, the spreadsheet import (and the text or Markdown file
   import, which reads through it), the Dance Organiser import, and the
   Caller's Box, ContraDB and Caller's Companion importers do this. A line
   not borrowed whole has each unread side of a meanwhile read the same way
   in a contra dance by free-text entry, the Dance Organiser import, the
   Caller's Box import and Re-check (ADR-010 §4.4, `withBorrowedSides`), and
-  in a square dance, as a square call's name, by free-text entry, the
-  Dance Organiser import and Re-check (ADR-010 §9), but
+  in a square dance, as a square call's name and then by its lenders, by
+  free-text entry, the Dance Organiser import and Re-check (ADR-010 §9), but
   not yet by the other imports, nor in an English dance, whose grammar
   reads a meanwhile only when every side reads. Each
   importer reads again a line its own reading, after its source's scrubbing
@@ -3657,7 +3672,9 @@ has to be judged in its own context.
   dances are all contra dances, with the ECD grammar as an import reads an
   English line (`readEcdLineFigures`), and Caller's Companion with its own
   English or contra reading of the line, whichever is not the dance's
-  (ADR-010 §9 step 4). A line that says `loop` outside a bracketed aside is never
+  (ADR-010 §9 step 4), a square dance's with contra's and then English's;
+  each then reads it as a square call's name, the last lender of a contra or
+  English dance (ADR-010 §9, "the flip"). A line that says `loop` outside a bracketed aside is never
   read with the ECD grammar into a contra dance (#2967): contra's reading of
   a loop stands.
 - **Conservative, whole-line, single-move matching.** A line structures only
@@ -4969,7 +4986,7 @@ the dance its ECD shape. The maintainer retired it (12 December 2026, ADR-010
   `ecdTwinOfContraMove` remains, in `figure_counterparts.dart`, as the
   contra-to-ECD conversion of one figure with no bar length;
 - Re-check reads an import-gap line with the dance's own grammar and then the
-  other borrowing form's (ADR-010 §4.4).
+  other borrowing forms' (ADR-010 §4.4, §9).
 
 Re-reading a contra move's words with the ECD grammar, and converting a
 contra shape to its ECD one across the collection, are retired with it: such

@@ -585,13 +585,14 @@ How the values come in:
   `.`. A named phrase's label on its own, such as `B` followed by two spaces
   as the app's export writes it, is left out too. An English dance's figures
   are read as English figures (`partners set`, `turn single`), as the dance
-  editor reads them. In a contra or English dance, a line its own type can't
-  read is tried as the other type's figures, as a typed line is (see
+  editor reads them. A line its own type can't read is tried as another
+  type's figures, as a typed line is (see
   [Free-text entry](./authoring.md#free-text-entry)): `siding` in a contra
   dance is the English siding. In a square dance, a line that is just a
   square call's name, such as `grand square (16 beats)` or `allemande left`,
-  is that square call, as a typed line is; its other lines are read as
-  contra figures where they can be. Figures in your active [dialect](./dialects.md), as the
+  is that square call, as a typed line is; its other lines are tried as
+  contra and then English figures, and stay as written when what they read
+  is a figure squares have one of their own for (`partner swing`). Figures in your active [dialect](./dialects.md), as the
   app's own export writes them (such as `follows chain` in Leads/Follows), are
   read with that dialect's role words.
 - **Type** is read as the app names it (**Contra**, **English (ECD)**,
@@ -765,7 +766,7 @@ How the file is read:
   as a [spreadsheet's](#bring-in-your-own-spreadsheet) are, phrase and count included: in a contra
   or English dance much as the app reads typed figures, and in a square dance
   a line that is just a square call's name as that call, its other lines as
-  contra figures where they can be. A line it can't read comes in as an
+  contra and then English figures where squares have no call like them. A line it can't read comes in as an
   unrecognized figure with your words, never dropped.
 - **Anything else** goes into the dance's calling notes, as written.
 - Markdown is read as plain text apart from headings and list markers, so
@@ -859,15 +860,16 @@ Your **figures come across too**. The app reads the choreography Caller's
 Companion keeps beside each dance, so a migrated dance arrives with real
 A1/A2/B1/B2 figures you can search and edit. A line that names several figures
 separated by commas, such as "Slide Left, Circle Left 3/4", comes across as
-those figures, sharing the line's beats. In a contra or English dance, a line
-its own type can't read is tried as the other type's figures, as a typed line
-is (see [Free-text entry](./authoring.md#free-text-entry)): "Robins cross
-Right shoulder" in a contra dance is the English cross, and "Box circulate" in
-an English dance is the contra box circulate. A square dance's lines are never
-read that way, but a line that is just a square call's name, such as "(16)
-Grand square" or "(8) Allemande left", comes across as that square call, as a
-typed line does; the square's other lines are read as contra figures where they
-can be. Anything
+those figures, sharing the line's beats. A line its own type can't read is
+tried as another type's figures, as a typed line is (see
+[Free-text entry](./authoring.md#free-text-entry)): "Robins cross Right
+shoulder" in a contra dance is the English cross, and "Box circulate" in an
+English dance is the contra box circulate. In a square dance, a line that is
+just a square call's name, such as "(16) Grand square" or "(8) Allemande
+left", comes across as that square call, as a typed line does; the square's
+other lines are tried as contra and then English figures, so "(8) California
+twirl" is the contra figure, and stay as written when what they read is a
+figure squares have one of their own for, such as "(8) Swing partner". Anything
 the app cannot represent faithfully is kept word for word as text rather than
 guessed at.
 

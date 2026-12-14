@@ -275,7 +275,10 @@ English dances. *Author's call* on how:
   several figures stays custom, where Re-check may join them in a
   sequence. Only contra dances borrow per side so far: the English grammar
   reads a meanwhile only when every side reads, so an English dance's line
-  with a contra side stays one custom figure. The ContraDB, Caller's
+  with a contra side stays one custom figure. *(Square dances borrow per
+  side too since they joined borrowing, where a contra dance's line does:
+  their own reading splits a `||` line into unread sides, each then read
+  on its own; §9, "the flip".)* The ContraDB, Caller's
   Companion and spreadsheet imports do not borrow per side yet.
 - *Author's call* (#2967, 13 December 2026): a line that says `loop`
   outside a bracketed aside is not read with the English grammar. English
@@ -290,7 +293,9 @@ English dances. *Author's call* on how:
 
 *Author's call*, following §7, question 2. In contra and English dances,
 each borrowed figure falls in exactly one of these cases, taken in this
-order:
+order. *(Since squares joined borrowing, the cases hold in a square dance
+too, and case 1 is retired: a square call in a contra or English dance is
+case 3 or 4 like any other form's figure; §9, "the flip".)*
 
 1. **A square call** (`sq_`) in a contra or English dance: out of scope
    (§4.8), and counted by the dance's warning as today.
@@ -316,7 +321,10 @@ naming the most frequent of their forms as it does today, and its wording
 changes, since the picker no longer offers only the dance's own figures: it
 says that the figures have a figure of the dance's own form standing for
 them, or are square calls. Square dances keep today's warning and wording
-unchanged (§4.8). The row labels are new to the editor.
+unchanged (§4.8). The row labels are new to the editor. *(Since the flip
+(§9), square dances are warned and labelled as contra and English dances
+are, and the warning's two square wordings are retired: it says, in a dance
+of any form, that its own form has a figure of its own for each.)*
 
 ### 4.6 Twins and listed pairs
 
@@ -335,8 +343,8 @@ question 7), and that a figure a twin maps fully is upgraded to it silently
   the upgrade can all use it, not only "Convert English dances".
 - **A listed-pair table** names two related figures of different forms with
   no mapping: contra's figure 8 and ECD's figure eight, and contra's hey and
-  ECD's hey for four; and, for squares joining borrowing (not shipped
-  yet), four square pairs too (the end of §9). Both tables live with the taxonomies in
+  ECD's hey for four; and, for squares joining borrowing (shipped with
+  the flip, §9), four square pairs too (the end of §9). Both tables live with the taxonomies in
   `compendium_core`, and the namesake report reads them, which gives it the
   extra pairs ADR-007 §5.1 asks for.
 - **The upgrade** rewrites a borrowed figure that a twin in the dance's own
@@ -410,6 +418,10 @@ would hide that gap.
 *Revised by the maintainer on 14 December 2026* (#2903, comment
 7690750222): square figures are not excluded from borrowing. The text
 above is kept as the original decision; see §9 for what has landed.
+Squares joined borrowing on 14 December 2026 (§9, "Squares joining
+borrowing: the flip"): square calls are offered in contra and English
+dances, and contra's and English figures in square dances, under the same
+rules as between contra and English.
 
 ## 5. Rationale
 
@@ -462,7 +474,9 @@ suggestion, and a table that maps one figure onto another.
   another type (`authoring.md`), the import guide's "Convert English
   dances", and the dialect guide's statement that every dance reads in the
   dialect of its own type (`dialects.md`); and the
-  `validationOtherFormFigures` string and its translations.
+  `validationOtherFormFigures` string and its translations (removed, with
+  `validationOtherFormFiguresSquareCalls`, when squares joined borrowing,
+  §9).
 
 ## 7. Questions and the maintainer's answers
 
@@ -494,7 +508,8 @@ follow-up the same day.
 4. **Scope.** Start with contra and English, and add squares once square
    imports use the square grammar? **Answer: yes.** *Revised by the
    maintainer on 14 December 2026* (#2903, comment 7690750222): squares
-   are not excluded, without waiting for square imports; see §9.
+   are not excluded, without waiting for square imports; see §9. Squares
+   joined borrowing the same day (§9, "the flip").
 5. **The user's own figures and combinations** across forms, as
    counterparts, and as targets of "Switch to the app's figure"?
    **Answer: defer.** Until then, this record keeps the user's own figures
@@ -525,6 +540,8 @@ follow-up the same day.
 - "Convert English dances" is retired. *(Met: retired after step 5, §9.
   Whether it calls for revisiting this record is for the maintainer.)*
 - A fourth dance form is registered, or squares join (question 4).
+  *(Squares joined, §9, "the flip". Whether that calls for revisiting this
+  record is for the maintainer.)*
 
 ## 9. Implementation
 
@@ -561,7 +578,8 @@ one pull request per step, in this order. Each step updates this section.
    (12 December 2026) that only those rows are labelled: "once a figure makes
    it into a dance form's own taxonomy, it should stand on its own". Rows the
    warning counts because a counterpart shadows them, and square calls, are
-   not labelled. *Implementer's call:* a figure inside a container (a side of
+   not labelled (square calls are, where unshadowed, since the flip,
+   below). *Implementer's call:* a figure inside a container (a side of
    a meanwhile, a step of a sequence) carries no label, since the container's
    row reads as one sentence; the rejected alternative labelled each side's
    own editor. *Implementer's call:* the wording of §4.7 (a borrowed
@@ -580,7 +598,9 @@ one pull request per step, in this order. Each step updates this section.
    (`FigureCounterparts.isBorrowed`) and takes the home form's dialect's
    instead; role terms, dancers, discouraged terms and the name stay the
    dance's form's, and a square, or a dialect it leaves alone, comes back
-   unchanged and identical. `DialectsByForm.wordingFor` and
+   unchanged and identical (a square only until squares joined
+   borrowing; since the flip, below, a square dance's dialect is blended
+   too). `DialectsByForm.wordingFor` and
    `wordingForDance` return the blend with the home dialects taken from a
    wording source, the app's active dialects; `wordingWith` blends a dialect
    resolved elsewhere, as Perform's program and session picks by name are.
@@ -641,7 +661,8 @@ one pull request per step, in this order. Each step updates this section.
    (a row, a compound's or user figure's row, and a container's side or step)
    from `BorrowedFiguresScope`, appends the other borrowing form's figures
    after every option of the dance's own: moves and aliases listed as
-   moves, not shadowed, never contra's stand still or a square call, whose
+   moves, not shadowed, never contra's stand still or (until the flip,
+   below) a square call, whose
    name is exactly what is typed or, when no figure of the dance's own
    (shipped or the user's own) matches, that match it as the dance's own
    do. They are named with `figureTaxonomy` and always labelled with their
@@ -668,7 +689,8 @@ one pull request per step, in this order. Each step updates this section.
    of them are from and how many are of that form. It names square calls
    as such, and
    otherwise says the dance's own form has a figure of its own for each;
-   square dances keep the count and wording they had.
+   square dances keep the count and wording they had. (Until the flip,
+   below, which retires both square cases.)
    *Implementer's call:* a figure a twin maps fully (case 2 of §4.5) was
    still counted, since until the upgrade it stayed in the dance; the
    rejected alternative left case 2 uncounted, so such figures would sit
@@ -721,7 +743,8 @@ one pull request per step, in this order. Each step updates this section.
    dance a contra dance, so their lines borrow English figures, read as an
    import reads an English line (`readEcdLineFigures`); a Caller's
    Companion dance takes its form from its Type, or the "Are these English
-   country dances?" answer, and a square never borrows. *The maintainer
+   country dances?" answer, and a square never borrows (until the flip,
+   below). *The maintainer
    decided* (13 December 2026) that these importers are routed, rejecting
    an earlier implementer's call that left them to reach the rule through
    Re-check: "The whole point of ADR-10 is that lines which would be
@@ -999,7 +1022,7 @@ one pull request per step, in this order. Each step updates this section.
    figure stays borrowed.
    *Agent's call* (not the maintainer): a step of a `sequence` in a dance
    whose form gives sequences a span of their own (`formHasSequenceSpan`:
-   English, and square, which does not borrow) that states no count stays
+   English, and square, into which no shipped twin table maps) that states no count stays
    with no count when it becomes its twin, whatever the meter and whatever
    the twin's usual count. Its time is a share of the sequence's span
    (ADR-006 §5.5, `sequenceSpanIssue`), not its home move's usual count, so
@@ -1151,7 +1174,7 @@ swing, an alias of its swing, is shadowed in English dances too, but it
 is not listed as a move and the readers store it as a swing, so no picker
 or reader offered it before. Squares' own dances and square calls are not
 borrowed yet, so the square pairs change nothing a user sees until they
-are. With the alias rule, one of the four, balance the ring and square's
+are (they are since the flip, below). With the alias rule, one of the four, balance the ring and square's
 balance, decides no shadowing on its own (balance the ring is an alias of
 contra's balance, which square's balance already stands for); it is kept
 so that square's balance lists balance the ring among its counterparts.
@@ -1160,7 +1183,7 @@ counterparts, but a figure that stands for the target does not thereby
 stand for the target's aliases, so a later lender's figure is not left out
 of the picker for an earlier lender's alias of its counterpart (reachable
 only when a square dance borrows, and has no forward and back of its own,
-and so in no shipped build). The rejected alternative also counted the
+and so in no shipped build, the flip included, since squares have one). The rejected alternative also counted the
 own form's aliases of each counterpart. It would decide no shadowing
 (`isShadowed`; a figure with a counterpart already has one) and change
 only the picker's leaving out of a later lender's figure (`standsIn` in
@@ -1205,7 +1228,7 @@ clause through free-text entry. As a lender it reads a contra or English
 dance's unread line, after that dance's other lender, and its call is
 taken when unshadowed (§4.4, "the first reader decides"); squares lend
 nothing while `shippedBorrowingForms` is contra and English, so in this
-build only the first role is seen. Before it landed, free-text entry and
+build only the first role is seen (both are, since the flip, below). Before it landed, free-text entry and
 Re-check read no square call's name in a square dance: every such line was
 custom, and the only lines a square dance read as figures were contra's
 stand still, which is no square call's name. The Caller's Companion and
@@ -1237,7 +1260,7 @@ maintainer decided* (14 December 2026, #2903) that those two importers
 move to the common rule in the pull request that makes squares a borrowing
 form, where contra's figures come back through the contra lender as
 borrowed figures, so no import loses figures in between; this change
-leaves the difference as it was.
+leaves the difference as it was. *(Done in the flip, below.)*
 *Agent's call:* a line that states a count of its own when the importer
 has read one off it already (`(16) Grand square (8)`) is not read as a
 call: two counts for one call are a stray count, as free-text entry treats
@@ -1266,3 +1289,123 @@ typed; the rejected alternative read only the whole line, which leaves
 Re-check something to find in a line it was given moments before.
 *Agent's call:* Re-check reads the names without a dialect, as it reads
 every line.
+
+**Squares joining borrowing: the flip.** *The maintainer decided*
+(14 December 2026, #2903) the rule every path follows: "each dance type
+should follow its own import path first, then pass lines that would
+decline to custom text over to the lender, which would then determine if
+that line parses as any other dance form and returns that structured,
+borrowed figure instead (following the order of dance forms we aligned on
+previously)." `shippedBorrowingForms` now holds square with contra and
+English, so square dances borrow contra's figures, then English's, and
+contra and English dances borrow square calls after each other's
+(`lendingOrder`). *The maintainer decided*
+([#2903 comment 7708597677](https://github.com/ibanner56/CallersCompendium/issues/2903#issuecomment-7708597677),
+"In the flip PR") that the Caller's Companion and spreadsheet importers
+move to the common rule here: a square dance's own reading there is a
+square call's name, as everywhere else, and contra's figures reach a square
+dance only through the contra lender, as borrowed figures. The labels and
+the warning of §4.5 apply to square dances as to contra and English dances
+(an agent's call, recorded on
+[#2903 comment 7691973473](https://github.com/ibanner56/CallersCompendium/issues/2903#issuecomment-7691973473)):
+a borrowed figure squares have no counterpart for carries its form's label
+(`mad_robin` · Contra, `ecd_siding` · English (ECD)); one squares have a
+call for (contra's swing, which `sq_swing` stands for) is counted by the
+warning; a square call in a contra or English dance is case 3 or 4 like
+any other form's figure, so case 1 of §4.5 is retired. The warning's two
+square wordings, `validationOtherFormFigures` (a square dance's, which
+named the form the picker offered) and
+`validationOtherFormFiguresSquareCalls` (square calls in a contra or
+English dance), are removed in every locale; every dance's warning is now
+`validationOtherFormFiguresShadowed`. No persisted format, settings key or
+stored field changes: the warning's data loses its `pickerForm` entry, and
+a validation issue is not stored. No twin table maps into or out of
+squares (decision 4 of comment 7691973473 leaves those for later), so the
+twin tables' fingerprint is unchanged and the pass over the collection
+does not run again for this build; a test compares the shipped
+fingerprint with the fingerprint of contra's and English's tables alone.
+
+What a user sees change:
+
+- **Square dances.** A line a square dance's own reading leaves unread is
+  read by contra's grammar, then English's, in free-text entry, Re-check
+  unrecognized figures and every importer, and kept when no figure in it
+  is shadowed in a square dance: `California twirl` is contra's, `siding`
+  English's, `Neighbors cross` English's cross. A reading with a figure
+  squares have a call for (contra's swing, circle, promenade, long lines,
+  balance, pull by, turn alone) is not taken, and the line stays text, as
+  the rule of comment 7691973473 says ("a shadowed reading does not fall
+  through"). In the Caller's Companion and spreadsheet importers that is a
+  change: there a square dance kept every figure contra's grammar gave it,
+  so `Swing partner` was contra's swing and is now text, as free-text entry
+  already kept it. The note above that "no import loses figures in
+  between" holds for contra's figures squares have no call for, which come
+  back as borrowed figures; it does not hold for the shadowed ones, which
+  until ADR-007 phase 3's square grammar now stay text in every path alike.
+  Contra's stand still, the placeholder a new dance starts with, still
+  reads in a square dance (below).
+- **Contra and English dances.** A line both of the dance's other readers
+  leave unread may now be a square call (`Grand square` in a contra dance
+  is `sq_grand_square`, labelled · Square), and the picker offers square
+  calls the dance's form has no counterpart for, after the other lender's,
+  labelled with their form. Nothing else in a contra or English dance
+  reads differently.
+- **Wording (§4.7).** A square dance's dialect is now blended like every
+  other's: a contra or English figure in a square dance takes its name
+  from its home form's active dialect, with the square dialect's role
+  terms, and a square call in a contra or English dance its name from the
+  active square dialect. A square dialect's own names for contra figures
+  (the legacy contra figures many square dances still hold from before the
+  square taxonomy) are therefore no longer shown for a figure borrowed into
+  a square dance, in the dance's views or a program's matrix. This follows
+  from §4.7 and the revision of §4.8; it is flagged for the maintainer,
+  since a user with a customised square dialect will notice it.
+
+*Agent's call:* a square dance's own reading keeps, of contra's grammar,
+only what fits a square dance (`figureFitsForm`: contra's stand still, and
+a line's split into unread sides, `A || B` as a meanwhile of two unread
+lines that are each then read on their own), and a line whose contra
+reading holds anything else is the square dance's unread line, handed to
+the lenders (`squareDanceOwnFigures` for the Caller's Companion and
+spreadsheet importers; free-text entry and Re-check already filtered so).
+Stand still therefore arrives in a square dance through its own reading,
+where it did before; it would arrive the same through the contra lender,
+since it has no counterpart in squares. The rejected alternative read a
+square dance's line with the square name reader alone. It would lose stand
+still where no dance form is given (the square compound-figure editor),
+read `A || B` as one unread line rather than two sides, and lose a mixed
+`stand still || Grand square`. *Agent's call:* a shorthand `;` line in a
+square dance is unchanged: contra's grammar still reads its clauses,
+filtered to what fits a square dance. The rejected alternative read each
+clause through the lenders, a change to shorthand lines the rule does not
+ask for. *Agent's call:* the line caches the Caller's Companion importer
+shares between dances hold contra's grammar's reading only, never a
+dance's borrowed choice or a square dance's filtered reading, so a
+contra and a square dance reading the same line each get their own answer
+(`Neighbors back to back` is ECD's back to back in a contra dance and text
+in a square dance, where `sq_do_si_do`'s listed pair shadows it); tests in
+both directions guard this. The rejected alternative keyed the cache by
+form as well, which caches the same contra reading twice.
+
+*Checked before and after:* 8,286 lines (every contra, English and square
+name and alias, alone and with counts, as `;` and `||` lines, and the
+free-text corpus) through free-text entry, Re-check, and the Caller's
+Companion, spreadsheet, Caller's Box and ContraDB importers, in dances of
+each form (the Dance Organiser import reads through free-text entry). In
+contra and English dances the only lines that changed were unread lines
+that became a square call: 42 and 32 through Caller's Companion, 50 and 38
+through the spreadsheet import, 44 and 30 through free-text entry, 12 and
+9 through Re-check, 42 through Caller's Box and 16 through ContraDB. In
+square dances: through free-text entry 1,284 unread lines were read (58
+whole by contra, 27 whole by English, 1,199 side by side or in part), and
+through Re-check 783 (29, 41 and 713); through Caller's Companion 1,143
+lines that contra's grammar read became text and 14 more that it read in
+part, and 311 unread lines were read (27 whole by English, 284 in part);
+through the spreadsheet import 1,023 and 14 became text, 340 unread lines
+were read, 74 lines that the import splits at `;` itself lost a contra
+part to text, and 13 mixed both changes across their parts; and the
+Caller's Box and ContraDB borrowing readers, called for a square dance,
+read 910 and 850 lines they gave nothing for before as contra's or
+English figures (those importers make every dance a contra dance, so no
+import reaches this today). Contra's stand still
+reads in a square dance on exactly the lines it did before.

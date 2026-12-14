@@ -2484,7 +2484,10 @@ an all-English evening.
   [ADR-010 §4.3](010-figures-borrowed-across-dance-forms.md#43-the-figure-picker):
   the picker also offers the other form's figures that the dance's own form
   has nothing standing for, after its own and labelled with their form. A
-  square dance's picker still offers only square calls.*
+  square dance's picker still offers only square calls. (Since 14 December
+  2026 it does not: squares joined borrowing, ADR-010 §9, "the flip", so
+  a square dance's picker offers contra's and English figures in the same
+  way, and contra and English dances square calls.)*
 - **S2. A new dance's form** comes from a setting: "Make this a user
   setting with each dance form as an option along with "last used"". The
   recommendation was the last form used on the device, with no setting.

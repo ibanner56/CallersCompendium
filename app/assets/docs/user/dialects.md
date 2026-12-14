@@ -90,8 +90,9 @@ reads in the dialect of its own type. So you can call contra in Larks/Robins and
 English country dances in Leads/Follows, and a mixed program shows each dance in
 the right words. The three built-in dialects are offered for every type.
 
-A figure a contra dance borrows from English country dance, or an English dance
-from contra (see [Type and press Enter](./authoring.md#type-and-press-enter)),
+A figure a dance borrows from another type, such as an English figure in a
+contra dance, a contra figure in an English or square dance, or a square call
+in a contra dance (see [Type and press Enter](./authoring.md#type-and-press-enter)),
 is the exception: its name and wording come from the active dialect of its own type,
 and its role terms from the dance's. So if your English dialect calls a mad
 robin a "crazy robin", a contra dance that uses one shows "crazy robin", in your
@@ -100,6 +101,12 @@ with a dialect of your own that does. This is how the dance is shown: in its
 details, the dance editor's figure rows and their wording override preview,
 Perform, programs, prints and exports. The Move box, where you choose or change
 a figure, does not use the other type's names.
+
+A square dialect lists contra's moves as well as the square calls, and a
+square dance that holds contra figures, such as one made before the app had
+square calls, shows them in your contra dialect's names and wording, with
+your square role terms. A name or wording your square dialect gives a contra
+move is not used for them.
 
 At the top of **Settings ▸ Dialect**, choose **Contra**, **English (ECD)**, or
 **Square** to see and change that type's dialects. Everything else in this guide

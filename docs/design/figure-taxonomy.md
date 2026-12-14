@@ -134,6 +134,14 @@ one twin in each other form. `FigureCounterparts` answers which of a dance's own
 figures stand for a figure of another form (a namesake, its twin or its listed
 pair; for an alias, also those of the figure it names), and the namesake report
 lists twins and listed pairs alongside namesakes.
+A figure that a dance's own form has such a counterpart for is shadowed in that
+dance: the picker and the readers of text do not borrow it. Every dance form
+borrows from the others (`shippedBorrowingForms`, ADR-010 §9; squares joined
+in "the flip"), so a namesake, twin or listed pair matters in each direction,
+square calls included: contra's swing is shadowed in a square dance by
+`sq_swing`, and `sq_swing` in a contra dance by contra's swing. No twin table
+maps into or out of squares yet, so square counterparts are namesakes and
+listed pairs, which upgrade nothing.
 When a taxonomy version copies another form's figure, the same version adds the
 copy as a twin of the original.
 
@@ -3691,9 +3699,9 @@ If the amended change needs that pass to re-run, it needs a marker of its own.
       because `chain` has a direction across or along the set where this
       has places round a ring, and it would render as "four role2s chain"
       rather than the source's words. Also rejected: borrowing `sq_chain`
-      from squares under ADR-010, which squares are not yet in (§4.8), and
-      which §4.4 would refuse in any case, since contra's `chain` is a
-      namesake of `sq_chain`.
+      from squares under ADR-010, which squares were not yet in (§4.8;
+      they joined on 2026-12-14, ADR-010 §9), and which §4.4 would refuse in
+      any case, since contra's `chain` is a namesake of `sq_chain`.
     - **A namesake of ECD's `ecd_grand_chain`**, which is a different
       movement counted in changes (ADR-006 Q5). Each shadows the other as a
       borrowed figure (ADR-010 §2), so ADR-010's fallback will not read a
