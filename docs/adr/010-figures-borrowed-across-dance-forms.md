@@ -1191,6 +1191,17 @@ only the picker's leaving out of a later lender's figure (`standsIn` in
 that same unshipped case; it was left out as going beyond the
 maintainer's rule, which runs from an alias to its target.
 
+*The maintainer decided* (14 December 2026, #2903, the last change of
+this work) a fifth listed pair, square's pass by and ECD's pass through.
+Contra's pass by, an alias of its pass through, already stood for both
+square calls, but nothing tied square's pass by to English's pass
+through, so an English dance's picker offered "pass by · Square" though
+typing `pass by` there gave text (contra, the first lender, reads it, and
+contra's pass by is shadowed in English dances). With the pair, square's
+pass by is shadowed in English dances and is neither offered nor read
+there; no other form's dances change, and the twin tables' fingerprint
+is unchanged.
+
 **Squares joining borrowing: the name-only square reader.** *The
 maintainer decided*
 ([#2903 comment 7691973473](https://github.com/ibanner56/CallersCompendium/issues/2903#issuecomment-7691973473),

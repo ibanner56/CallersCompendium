@@ -82,7 +82,8 @@ dance offers "give & take · Contra". Typing "turn" in a contra dance offers
 contra's turns and no English ones, and an English circle is never offered in
 a contra dance, which has a circle of its own. Another name for a figure
 counts as that figure: "pass by", contra's other name for its pass through,
-is not offered in an English dance, which has a pass through of its own.
+is not offered in an English dance, which has a pass through of its own,
+and nor is the square's pass by.
 Choosing one adds it with its
 own type's settings. A square dance is offered contra figures, then
 English ones, such as "California twirl · Contra" or "siding · English

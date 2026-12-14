@@ -293,6 +293,11 @@ const List<(String, String)> listedFigurePairs = [
   ('balance_the_ring', 'sq_balance'),
   ('sq_do_si_do', 'ecd_back_to_back'),
   ('sq_hey', 'ecd_hey_for_four'),
+  // Square's pass by and English's pass through: contra's pass by, an alias
+  // of its pass through, stands for both square calls, so English's pass
+  // through stands for square's pass by too (the maintainer, 14 December
+  // 2026, #2903).
+  ('sq_pass_by', 'ecd_pass_through'),
 ];
 
 /// The forms whose dances borrow each other's figures in this build: every

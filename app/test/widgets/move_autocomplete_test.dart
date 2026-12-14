@@ -267,6 +267,28 @@ void main() {
       expect(offered(tester), isNot(contains('pass_by')));
     });
 
+    testWidgets("square's pass by is not offered in an English dance, as "
+        "ECD's pass through stands for it (the maintainer, 14 December 2026)", (
+      tester,
+    ) async {
+      expect(
+        shippedCounterparts.isShadowed('sq_pass_by', DanceForm.ecd),
+        isTrue,
+      );
+      // Control: a square dance offers it, as its own.
+      await pumpDance(tester, DanceForm.square);
+      await tester.enterText(box(), 'pass by');
+      await tester.pumpAndSettle();
+      expect(offered(tester), contains('sq_pass_by'));
+      await tester.enterText(box(), '');
+      await tester.pumpAndSettle();
+
+      await pumpDance(tester, DanceForm.ecd);
+      await tester.enterText(box(), 'pass by');
+      await tester.pumpAndSettle();
+      expect(offered(tester), isNot(contains('sq_pass_by')));
+    });
+
     testWidgets('an English dance offers a contra figure when nothing '
         'English matches', (tester) async {
       await pumpDance(tester, DanceForm.ecd);
