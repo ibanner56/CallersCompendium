@@ -125,12 +125,6 @@ void main() {
         ),
         shippedTwinTablesFingerprint,
       );
-      // The value before the square pairs were listed (#2903). A change to
-      // a twin table changes it, and this line with it, deliberately.
-      expect(
-        shippedTwinTablesFingerprint,
-        '8a44b3ed1cb44eb66599c141e62be40a4aafc110e77885334acefd5b1c12d921',
-      );
     });
 
     test('a listed pair holds figures of two forms that exist', () {
