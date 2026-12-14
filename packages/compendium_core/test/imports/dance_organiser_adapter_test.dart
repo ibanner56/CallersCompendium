@@ -281,6 +281,26 @@ void main() {
       expect(figure.move, 'circle');
     });
 
+    test('Instructions: a Caller\'s Box balance-wave line keeps its old reading '
+        '(#3023)', () {
+      // Typed entry reads `(NR,WL)` as a wave of four now; this import has no
+      // ruling for it, and no figure-before-it check, so it reads as before.
+      final m = _map(
+        _row(
+          instructions:
+              r'{\rtf1 A1:\tab Pass the ocean. Balance wave of four (NR,WL).\par }',
+        ),
+      );
+      final figures = _figures(m.dance);
+      expect(
+        figures.where(
+          (f) => f.move == 'form_short_waves' || f.move == 'form_long_waves',
+        ),
+        isEmpty,
+        reason: figures.map((f) => f.move).join(', '),
+      );
+    });
+
     test('Instructions: damaged RTF keeps what it read, with a warning', () {
       final m = _map(_row(instructions: r'{\rtf1 A1: Circle left{\b'));
       expect(

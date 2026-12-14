@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:compendium_core/compendium_core.dart';
 import 'package:test/test.dart';
 import '../figures_support.dart';
+import 'wave_balance_lines.dart';
 
 /// Survey family T2 (issue #3023): The Caller's Box's wave balances that name
 /// who holds which hand. Every wording below is a line the survey quotes.
@@ -32,147 +33,9 @@ Future<Figure> _one(String line) async {
 
 const _unspecified = ParamVocab.unspecified;
 
-/// Short waves: `(<sides code><hand>,<centre code><hand>)`.
-const _shortWaves = <(String, Map<String, Object?>)>[
-  (
-    'Balance wave of four (SRNL,1R)',
-    {'sides': 'sameRoles', 'center': 'ones', 'centerHand': 'right'},
-  ),
-  (
-    'Balance wave of four (SRNR,1CL)',
-    {'sides': 'sameRoles', 'center': 'firstCorners', 'centerHand': 'left'},
-  ),
-  (
-    'Balance wave of four (SRNL,2CR)',
-    {'sides': 'sameRoles', 'center': 'secondCorners', 'centerHand': 'right'},
-  ),
-  (
-    'Balance wave of four (PL,1CR)',
-    {'sides': 'partners', 'center': 'firstCorners', 'centerHand': 'right'},
-  ),
-];
-
-/// Long waves: who faces in, or a couple holding a hand.
-const _longWaves = <(String, Map<String, Object?>)>[
-  ('Balance long wave (twos face in)', {'who': 'twos'}),
-  ('Balance long wave (ones face in)', {'who': 'ones'}),
-  (
-    'Balance long wave (1R)',
-    {'whom': 'ones', 'whomHand': 'right', 'who': _unspecified},
-  ),
-  (
-    'Balance long wave (2R)',
-    {'whom': 'twos', 'whomHand': 'right', 'who': _unspecified},
-  ),
-  // Not in the survey's table: a couple's hold with a facing, by the same
-  // decoder (the agent's call, noted in docs/design/imports.md).
-  (
-    'Balance long wave (1R, twos face in)',
-    {'whom': 'ones', 'whomHand': 'right', 'who': 'twos'},
-  ),
-];
-
-/// A wave of two is a balance by that pair with the code's hand (maintainer,
-/// 2026-12-13); the line's own words stay as the note.
-const _wavesOfTwo = <(String, String, String, String)>[
-  ('Balance wave of two (PR)', 'partners', 'right', 'wave of two'),
-  ('Balance wave of two (PL)', 'partners', 'left', 'wave of two'),
-  (
-    'Balance wave of two (P1R, role2s face cw)',
-    'partners',
-    'right',
-    'wave of two; role2s face cw',
-  ),
-  (
-    'Balance wave of two (P1L, role2s face cw)',
-    'partners',
-    'left',
-    'wave of two; role2s face cw',
-  ),
-  (
-    'Balance wave of two (P2L, role2s face cw)',
-    'nextPartners',
-    'left',
-    'wave of two; role2s face cw',
-  ),
-  (
-    'Balance wave of two (P3R, role2s face cw)',
-    'thirdPartners',
-    'right',
-    'wave of two; role2s face cw',
-  ),
-  ('Balance wave of two (OL)', 'oppositeNeighbors', 'left', 'wave of two'),
-  (
-    'Balance wave of two (PR, role1s face in)',
-    'partners',
-    'right',
-    'wave of two; role1s face in',
-  ),
-  (
-    'Balance wave of two (PR, ones face out)',
-    'partners',
-    'right',
-    'wave of two; ones face out',
-  ),
-  (
-    'Balance wave of two (PL, twos face ccw)',
-    'partners',
-    'left',
-    'wave of two; twos face ccw',
-  ),
-];
-
-/// What no reading holds yet: each stays custom text, whole.
-const _stayCustom = <String>[
-  // An unknown dancer, a mixer partner, `ON2`, a phantom.
-  'Balance wave of four (PL,?R)',
-  'Balance wave of four (PR,?L)',
-  'Balance wave of four (NR,?L)',
-  'Balance wave of four (ON2R,WL)',
-  'Balance long wave (P9R,P10L, role2s face in)',
-  'Balance long wave (P0L,P-1R, role2s face in)',
-  'Balance wave of two (PhR)',
-  'Balance wave of two (P0R)',
-  'Balance wave of two (P4L)',
-  'Balance wave of two (P9R)',
-  'Balance wave of two (P-1R)',
-  'Balance wave of two (NR)',
-  'Balance wave of two (SR)',
-  'Balance wave of two (?R)',
-  'Balance wave of two (ON2R)',
-  'Balance wave of two (PR) (L;R)',
-  'Balance wave of two (PR, role2s face sideways)',
-  // A shape the move lacks an axis or a name for.
-  'Balance circular wave of four (PR,NL, role1s face in)',
-  'Balance circular wave of four (PR,NL, role2s face in)',
-  'Balance diagonal wave of four (N1/N2L,1R)',
-  'Balance diagonal wave of four (2CCL,1R)',
-  'Balance diagonal wave of four (SRNL,1R) [with ones, M2, and N2 W2]',
-  // `1CC` and `2CC` (contra corners): the maintainer will rule (2026-12-14).
-  'Balance wave of four (SRNR,1CCL)',
-  'Balance wave of four (SRNL,2CCR)',
-  'Balance long wave (1CCR, twos face in)',
-  // `for all in center`: the 2026-11-23 ruling, re-affirmed 2026-12-11.
-  'Balance long wave for all in center',
-  'Balance long wave for all in center (PR)',
-  // A role's code is a wave's centre, never a hold along the side.
-  'Balance long wave (PR,WL)',
-  'Balance long wave (PR,ML)',
-  // `SRN` is read as a wave of four's sides only.
-  'Balance long wave (SRNR,C2L)',
-  // A second parenthetical: not ruled.
-  'Balance wave of four (N2L,MR) (L;R)',
-  'Balance long wave (P1R, role2s face in) (L;R)',
-  // A bare balance names nothing.
-  'Balance long wave',
-  // `TB` names a dancer by the dance's formation, which these records state
-  // none of (a stated one reads: see the trail buddy group).
-  'Balance wave of two (TBL)',
-];
-
 void main() {
   group('wave of four: codes that name the sides and the centre', () {
-    for (final (line, params) in _shortWaves) {
+    for (final (line, params) in shortWaveLines) {
       test('"$line" is a balanced short wave', () async {
         final f = await _one(line);
         expect(f.move, 'form_short_waves');
@@ -203,7 +66,7 @@ void main() {
   });
 
   group('long wave: who faces in, or a couple\'s hold', () {
-    for (final (line, params) in _longWaves) {
+    for (final (line, params) in longWaveLines) {
       test('"$line" is a balanced long wave', () async {
         final f = await _one(line);
         expect(f.move, 'form_long_waves');
@@ -373,7 +236,7 @@ void main() {
   });
 
   group('wave of two: a balance by the pair the code names', () {
-    for (final (line, who, hand, note) in _wavesOfTwo) {
+    for (final (line, who, hand, note) in waveOfTwoLines) {
       test('"$line" is partners\' balance, $who $hand', () async {
         final f = await _one(line);
         expect(f.move, 'balance');
@@ -457,7 +320,7 @@ void main() {
   });
 
   group('everything the taxonomy cannot hold yet stays whole text', () {
-    for (final line in _stayCustom) {
+    for (final line in waveBalanceTextLines) {
       test('"$line"', () async {
         final f = await _one(line);
         expect(f.isCustom, isTrue);
@@ -474,9 +337,9 @@ void main() {
     };
 
     for (final line in [
-      for (final (l, _) in _shortWaves) l,
-      for (final (l, _) in _longWaves) l,
-      for (final (l, _, _, _) in _wavesOfTwo) l,
+      for (final (l, _) in shortWaveLines) l,
+      for (final (l, _) in longWaveLines) l,
+      for (final (l, _, _, _) in waveOfTwoLines) l,
     ]) {
       test('"$line"', () async {
         final read = await _one(line);
