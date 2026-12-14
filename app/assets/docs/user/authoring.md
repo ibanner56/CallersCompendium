@@ -933,6 +933,14 @@ set and turn single`, `Partner R shoulder round`, `circle left half way`), never
 as contra moves; anything it can't read exactly is kept as you typed it. It
 reads callers' shorthand too:
 
+- The words the app writes before a figure are read: `a circular hey`,
+  `ones dance a slow circular hey`, `ones dance 3 changes of rights and lefts`,
+  `ones dance a right and left through`. An "a" is read before a circular
+  hey, mad robin, grand chain, right and left through and the other named
+  figures (`a mad robin`), but not before a movement such as a set or a cross
+  (`a set` stays as you typed it). The words the app writes after a figure,
+  such as who a circular hey starts with or `, with hands` after a right and
+  left through, are not all read yet; a line with one stays as you typed it.
 - `P` and `N` are partner and neighbor.
 - `trade` is change places: `First corners trade by right`, or `trade by right
   shoulder` (either way the dancers pass by the right).
@@ -954,7 +962,7 @@ reads callers' shorthand too:
   left file.
 - `Heads` are the head couples (`Heads forward and back`), and `Head men`,
   `Head man` or `Side larks` the head or side dancers by role (`Head men
-  cross`).
+  cross`). `Head man and lady` is the head man and the head lady.
 - The plural `leads` and `follows` are the roles wherever dancers are named
   (`Leads cross`, `Head leads cross`, `Set to the follows`), whatever role
   words you use. `Side lady` on its own is still the ladies siding.

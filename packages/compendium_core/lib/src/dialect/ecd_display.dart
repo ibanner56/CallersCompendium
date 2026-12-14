@@ -24,6 +24,33 @@ const String ecdMovePrefix = 'ecd_';
 final RegExp _group = RegExp(r'\[([^\[\]]*)\]');
 final RegExp _slot = RegExp(r'\{(\??)(\w+)\}');
 
+/// The English figures whose name takes an "a": "with a mad robin" as a
+/// modifier's child, and "a mad robin" typed back as a line. The modifier
+/// wording (`FigureRenderer`) puts the article before exactly these, and the
+/// ECD line reader (`parseEcdFigureLine`) skips an article before exactly
+/// these, so one list serves both and a figure added to it is read as it is
+/// worded. Each is a movement's ID without [ecdMovePrefix], which is also the
+/// reader's rule name for it, so every alias of the movement is covered.
+/// Rights and lefts is not here: it reads "with rights and lefts".
+const Set<String> ecdArticledFigures = {
+  'mad_robin',
+  'petronella',
+  'circular_hey',
+  'figure_eight',
+  'dolphin_hey',
+  'hey_for_three',
+  'hey_for_four',
+  'hey_for_five',
+  'hey_for_six',
+  'mirror_hey',
+  'grand_chain',
+  'right_left_through',
+  'back_to_back',
+  'california_twirl',
+  'courtesy_turn',
+  'chevron',
+};
+
 /// Whether [moveId] names an ECD movement, whose template this file expands.
 bool isEcdMove(String moveId) => moveId.startsWith(ecdMovePrefix);
 

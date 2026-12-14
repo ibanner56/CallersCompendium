@@ -1574,6 +1574,8 @@ class DanceEditorForm extends StatelessWidget {
       key: const ValueKey('more-details-tile'),
       controller: moreDetailsController,
       leading: Icon(Icons.tune, color: colorScheme.primary),
+      // Coloured like the setup panel ([_setupTile]): no filled background, so
+      // the panel and the fields inside it sit on the page's own surface.
       title: Text(
         l10n.danceEditorMoreDetailsTitle,
         style: textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700),
@@ -1583,8 +1585,6 @@ class DanceEditorForm extends StatelessWidget {
           ? AnimationStyle.noAnimation
           : null,
       maintainState: true,
-      backgroundColor: colorScheme.surfaceContainerHighest,
-      collapsedBackgroundColor: colorScheme.surfaceContainerHighest,
       shape: sectionShape,
       collapsedShape: sectionShape,
       tilePadding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm),
