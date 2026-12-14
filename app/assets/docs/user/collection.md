@@ -923,8 +923,8 @@ The page has these sections:
   the period, and those dances.
 
 A call here is exactly what the **×N** count on a Collection row counts, under the
-[Calling history settings](./settings.md#calling-history): if a row says
-a row showing ×3 means **All time** shows 3 for that dance. A period counts calls the way
+[Calling history settings](./settings.md#calling-history): if a row shows
+×3, **All time** shows 3 for that dance. A period counts calls the way
 **Within** does.
 
 Select a dance to open it. Select any other row and the Collection shows the
