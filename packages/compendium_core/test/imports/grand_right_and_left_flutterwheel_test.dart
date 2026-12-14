@@ -557,11 +557,13 @@ void main() {
     test(
       'ANY unstructurable child keeps the block whole-custom (never a mix)',
       () async {
-        // `Women star right 1/2` does not structure, so the real corpus block
-        // `(12) Grand partner flutterwheel:` stays one custom parent.
+        // `Right-hand star left` contradicts itself and does not structure,
+        // so the block `(12) Grand partner flutterwheel:` stays one custom
+        // parent. (The corpus's own `Women star right 1/2` has structured
+        // since taxonomy v41 gave a star a `who`, #3022.)
         final figures = await _figures([
           '(12) Grand partner flutterwheel:',
-          '     (4) Women star right 1/2',
+          '     (4) Right-hand star left',
           '     (8) Partner star promenade 1/2 (WR) (hand-in-hand with partner)',
         ]);
         expect(figures.length, 1);
@@ -569,7 +571,7 @@ void main() {
         expect(figures.single.beats, 12);
         // The decomposition still rides along in the note (nothing dropped).
         expect(figures.single.note, contains('star promenade'));
-        expect(figures.single.note, contains('star right'));
+        expect(figures.single.note, contains('star left'));
       },
     );
 

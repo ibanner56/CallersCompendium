@@ -2007,12 +2007,23 @@ void main() {
       });
     }
 
-    test('lines the hand does not account for stay custom', () {
+    // Taxonomy v41 (#3022): a star has a `who`, so a stated dancer set is
+    // kept instead of making the line custom.
+    test('a stated dancer set is kept as who', () {
       for (final line in [
-        // `star` has no `who` param, so a stated dancer set must not be
-        // dropped.
         'Neighbors left-hand star',
         'Neighbors left hand star',
+      ]) {
+        final f = parseFigureLine(line);
+        expect(f!.isCustom, isFalse, reason: line);
+        expect(f.move, 'star', reason: line);
+        expect(f.params['who'], 'neighbors', reason: line);
+        expect(f.params['hand'], 'left', reason: line);
+      }
+    });
+
+    test('lines the hand does not account for stay custom', () {
+      for (final line in [
         // Two sides contradict each other.
         'Right-hand star left',
         'Left hand star right',
