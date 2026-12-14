@@ -249,6 +249,24 @@ void main() {
       }
     });
 
+    testWidgets("contra's pass by, an alias, is not offered in an English "
+        "dance, as ECD's pass through stands for its figure", (tester) async {
+      expect(shippedCounterparts.isShadowed('pass_by', DanceForm.ecd), isTrue);
+      // Control: a contra dance offers it.
+      await pumpDance(tester, DanceForm.contra);
+      await tester.enterText(box(), 'pass by');
+      await tester.pumpAndSettle();
+      expect(offered(tester), contains('pass_by'));
+      // Cleared, so the same text typed again reads afresh.
+      await tester.enterText(box(), '');
+      await tester.pumpAndSettle();
+
+      await pumpDance(tester, DanceForm.ecd);
+      await tester.enterText(box(), 'pass by');
+      await tester.pumpAndSettle();
+      expect(offered(tester), isNot(contains('pass_by')));
+    });
+
     testWidgets('an English dance offers a contra figure when nothing '
         'English matches', (tester) async {
       await pumpDance(tester, DanceForm.ecd);

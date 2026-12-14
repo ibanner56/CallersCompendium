@@ -299,7 +299,9 @@ order:
    precedence over a namesake: a contra circle in an English dance is this
    case.
 3. **Any other shadowed figure**, by a twin that does not map it fully, a
-   namesake or a listed pair (a contra Mad Robin in an English dance):
+   namesake or a listed pair, or, for an alias, by whatever shadows the
+   figure it names (a contra Mad Robin in an English dance, or contra's
+   pass by there):
    counted by the dance's warning, and left as it is, since no mapping
    carries it. "Convert English dances" could still propose
    converting such a contra figure by re-reading its words, unless it kept
@@ -333,8 +335,8 @@ question 7), and that a figure a twin maps fully is upgraded to it silently
   the upgrade can all use it, not only "Convert English dances".
 - **A listed-pair table** names two related figures of different forms with
   no mapping: contra's figure 8 and ECD's figure eight, and contra's hey and
-  ECD's hey for four; since squares joined borrowing, four square pairs too
-  (the end of §9). Both tables live with the taxonomies in
+  ECD's hey for four; and, for squares joining borrowing (not shipped
+  yet), four square pairs too (the end of §9). Both tables live with the taxonomies in
   `compendium_core`, and the namesake report reads them, which gives it the
   extra pairs ADR-007 §5.1 asks for.
 - **The upgrade** rewrites a borrowed figure that a twin in the dance's own
@@ -1131,9 +1133,24 @@ the target") that an alias is shadowed whenever the figure it names is:
 the shipped borrowing forms, contra and English, that changes one thing a
 user sees: contra's pass by, an alias of its pass through, which ECD's
 pass through stands for, is no longer offered in English dances' figure
-picker nor taken from a line typed or imported there. Contra's meltdown
+picker nor taken from a line typed or imported there. An English dance
+that already holds one, picked or read before this change or kept by a
+change of Type, keeps it: its row loses the "· Contra" label, and the
+dance's warning counts it among the figures English has one of its own
+for (§4.5, case 3); no twin maps it, so it is never upgraded. Contra's meltdown
 swing, an alias of its swing, is shadowed in English dances too, but it
 is not listed as a move and the readers store it as a swing, so no picker
 or reader offered it before. Squares' own dances and square calls are not
 borrowed yet, so the square pairs change nothing a user sees until they
-are.
+are. With the alias rule, one of the four, balance the ring and square's
+balance, decides no shadowing on its own (balance the ring is an alias of
+contra's balance, which square's balance already stands for); it is kept
+so that square's balance lists balance the ring among its counterparts.
+*Agent's call:* the rule runs one way: an alias takes its target's
+counterparts, but a figure that stands for the target does not thereby
+stand for the target's aliases, so a later lender's figure is not left out
+of the picker for an earlier lender's alias of its counterpart (reachable
+only when a square dance borrows, and has no forward and back of its own,
+and so in no shipped build). The rejected alternative also counted the
+own form's aliases of each counterpart, which would add aliases to every
+figure's counterparts, where "Switch to the app's figure" reads them.

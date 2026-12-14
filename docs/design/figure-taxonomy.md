@@ -132,7 +132,8 @@ and **listed pairs** (`listedFigurePairs`) name related figures with no mapping,
 such as contra's `figure_8` and ECD's `ecd_figure_eight`. A source has at most
 one twin in each other form. `FigureCounterparts` answers which of a dance's own
 figures stand for a figure of another form (a namesake, its twin or its listed
-pair; for an alias, also those of the figure it names), and the namesake report lists twins and listed pairs alongside namesakes.
+pair; for an alias, also those of the figure it names), and the namesake report
+lists twins and listed pairs alongside namesakes.
 When a taxonomy version copies another form's figure, the same version adds the
 copy as a twin of the original.
 

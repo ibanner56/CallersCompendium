@@ -374,6 +374,18 @@ void main() {
       ]);
     });
 
+    test("contra's pass by, an alias, stays custom in an English dance: "
+        'ECD\'s pass through stands for the figure it names', () {
+      // Control: contra reads the whole line as its alias.
+      expect(moves(typed('pass by', ecd)), ['custom']);
+      expect(moves(typed('pass by', contra)), ['pass_by']);
+      expect(counterparts.isShadowed('pass_by', DanceForm.ecd), isTrue);
+
+      expect(moves(typed('pass by', ecd, danceForm: DanceForm.ecd)), [
+        'custom',
+      ]);
+    });
+
     test('a square dance never falls back', () {
       expect(moves(typed('siding', square)), ['custom']);
       expect(moves(typed('siding', square, danceForm: DanceForm.square)), [
