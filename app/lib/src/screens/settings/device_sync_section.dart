@@ -446,6 +446,13 @@ class _DeviceSyncSectionState extends State<DeviceSyncSection> {
         children: [
           SectionHeader(title: l10n.settingsSyncHeader),
           Padding(padding: gutter, child: Text(l10n.settingsSyncIntro)),
+          Padding(
+            padding: gutter.copyWith(top: AppSpacing.xs),
+            child: Text(
+              l10n.settingsSyncExperimentalNote,
+              key: const ValueKey('sync-experimental-note'),
+            ),
+          ),
           SwitchListTile(
             key: const ValueKey('sync-enabled-toggle'),
             secondary: const Icon(Icons.sync_outlined),

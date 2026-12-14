@@ -693,6 +693,10 @@ class AppLocalizationsDa extends AppLocalizations {
       'Hold dit bibliotek ajour på tværs af dine egne enheder. Enhedssynkronisering er slået fra, indtil du slår det til, og der sendes intet nogen steder hen, mens det er slået fra.';
 
   @override
+  String get settingsSyncExperimentalNote =>
+      'Enhedssynkronisering er eksperimentel, så den kan ændre sig, før den bliver en almindelig funktion.';
+
+  @override
   String get settingsSyncEnableTitle => 'Slå enhedssynkronisering til';
 
   @override

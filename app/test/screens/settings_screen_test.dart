@@ -2659,6 +2659,14 @@ void main() {
           find.byKey(const ValueKey('sync-enabled-toggle')),
           findsOneWidget,
         );
+        // Out of the Experimental pane, the page says so itself.
+        expect(
+          find.text(
+            'Device Sync is experimental, so it may change before it '
+            'becomes a regular feature.',
+          ),
+          findsOneWidget,
+        );
         expect(
           find.descendant(of: nav, matching: find.byIcon(Icons.phonelink)),
           findsOneWidget,

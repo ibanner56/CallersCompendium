@@ -663,6 +663,10 @@ class AppLocalizationsJa extends AppLocalizations {
       'お手持ちのデバイス間でライブラリを同じ状態に保ちます。デバイス同期は、オンにするまでオフのままで、オフの間は何も送信されません。';
 
   @override
+  String get settingsSyncExperimentalNote =>
+      'デバイス同期は実験的な機能のため、正式な機能になるまでに変更されることがあります。';
+
+  @override
   String get settingsSyncEnableTitle => 'デバイス同期をオンにする';
 
   @override

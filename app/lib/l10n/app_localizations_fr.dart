@@ -707,6 +707,10 @@ class AppLocalizationsFr extends AppLocalizations {
       'Gardez votre bibliothèque à jour sur vos propres appareils. La synchronisation est désactivée tant que vous ne l’activez pas, et rien n’est envoyé pendant qu’elle est désactivée.';
 
   @override
+  String get settingsSyncExperimentalNote =>
+      'La synchronisation des appareils est expérimentale : elle peut encore changer avant de devenir une fonctionnalité à part entière.';
+
+  @override
   String get settingsSyncEnableTitle =>
       'Activer la synchronisation des appareils';
 

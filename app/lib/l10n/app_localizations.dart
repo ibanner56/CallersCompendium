@@ -1079,6 +1079,12 @@ abstract class AppLocalizations {
   /// **'Keep your library in step across your own devices. Device Sync is off until you turn it on, and nothing is sent anywhere while it is off.'**
   String get settingsSyncIntro;
 
+  /// Second line of the Device Sync settings page's introduction. Device Sync has its own Settings section rather than sitting under Experimental, so this line is what tells the user it is still experimental.
+  ///
+  /// In en, this message translates to:
+  /// **'Device Sync is experimental, so it may change before it becomes a regular feature.'**
+  String get settingsSyncExperimentalNote;
+
   /// Title of the switch that enables Device Sync.
   ///
   /// In en, this message translates to:

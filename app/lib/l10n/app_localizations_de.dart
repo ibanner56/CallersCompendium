@@ -695,6 +695,10 @@ class AppLocalizationsDe extends AppLocalizations {
       'Halte deine Bibliothek auf deinen eigenen Geräten auf dem gleichen Stand. Die Gerätesynchronisierung ist ausgeschaltet, bis du sie einschaltest, und solange sie aus ist, wird nichts gesendet.';
 
   @override
+  String get settingsSyncExperimentalNote =>
+      'Die Gerätesynchronisierung ist experimentell und kann sich daher noch ändern, bevor sie eine reguläre Funktion wird.';
+
+  @override
   String get settingsSyncEnableTitle => 'Gerätesynchronisierung einschalten';
 
   @override

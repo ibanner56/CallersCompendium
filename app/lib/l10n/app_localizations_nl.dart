@@ -695,6 +695,10 @@ class AppLocalizationsNl extends AppLocalizations {
       'Houd je bibliotheek gelijk op je eigen apparaten. Apparaatsynchronisatie staat uit totdat je het aanzet, en er wordt niets verzonden zolang het uit staat.';
 
   @override
+  String get settingsSyncExperimentalNote =>
+      'Apparaatsynchronisatie is experimenteel en kan dus nog veranderen voordat het een gewone functie wordt.';
+
+  @override
   String get settingsSyncEnableTitle => 'Apparaatsynchronisatie aanzetten';
 
   @override

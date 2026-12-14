@@ -688,6 +688,10 @@ class AppLocalizationsEn extends AppLocalizations {
       'Keep your library in step across your own devices. Device Sync is off until you turn it on, and nothing is sent anywhere while it is off.';
 
   @override
+  String get settingsSyncExperimentalNote =>
+      'Device Sync is experimental, so it may change before it becomes a regular feature.';
+
+  @override
   String get settingsSyncEnableTitle => 'Turn on Device Sync';
 
   @override

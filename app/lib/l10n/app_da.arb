@@ -648,6 +648,10 @@
   "@settingsSyncIntro": {
     "x-sourceSha256": "da85277e12ccb9b511277697c26ebfc7416a9c9d958389ae1f4ade165e0753b1"
   },
+  "settingsSyncExperimentalNote": "Enhedssynkronisering er eksperimentel, så den kan ændre sig, før den bliver en almindelig funktion.",
+  "@settingsSyncExperimentalNote": {
+    "x-sourceSha256": "3a1d5a702f9a3c404990a9e946445e4fb40b1ef4647eef7a81af47c4d752dd9e"
+  },
   "settingsSyncEnableTitle": "Slå enhedssynkronisering til",
   "@settingsSyncEnableTitle": {
     "x-sourceSha256": "4921c5245d4766d1f245acc5fcc43f714fc78550bdb0a0c40da60e21c17cb171"

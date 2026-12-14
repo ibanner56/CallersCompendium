@@ -903,6 +903,10 @@
   "@settingsSyncIntro": {
     "description": "Explains that Device Sync is opt-in and makes no network calls while off."
   },
+  "settingsSyncExperimentalNote": "Device Sync is experimental, so it may change before it becomes a regular feature.",
+  "@settingsSyncExperimentalNote": {
+    "description": "Second line of the Device Sync settings page's introduction. Device Sync has its own Settings section rather than sitting under Experimental, so this line is what tells the user it is still experimental."
+  },
   "settingsSyncEnableTitle": "Turn on Device Sync",
   "@settingsSyncEnableTitle": {
     "description": "Title of the switch that enables Device Sync."
