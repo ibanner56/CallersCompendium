@@ -465,22 +465,23 @@ void main() {
     Finder formationGlyph() =>
         find.byWidgetPredicate((w) => w is Icon && w.icon == formationIcon);
 
-    testWidgets('a Becket (CW or CCW) turns the glyph a quarter turn clockwise', (
-      tester,
-    ) async {
-      for (final shape in [
-        FormationShape.becketCw,
-        FormationShape.becketCcw,
-      ]) {
-        await _pump(tester, _entry(formation: Formation(shape)));
-        final turned = find.ancestor(
-          of: formationGlyph(),
-          matching: find.byType(RotatedBox),
-        );
-        expect(turned, findsOneWidget, reason: '$shape');
-        expect(tester.widget<RotatedBox>(turned).quarterTurns, 1);
-      }
-    });
+    testWidgets(
+      'a Becket (CW or CCW) turns the glyph a quarter turn clockwise',
+      (tester) async {
+        for (final shape in [
+          FormationShape.becketCw,
+          FormationShape.becketCcw,
+        ]) {
+          await _pump(tester, _entry(formation: Formation(shape)));
+          final turned = find.ancestor(
+            of: formationGlyph(),
+            matching: find.byType(RotatedBox),
+          );
+          expect(turned, findsOneWidget, reason: '$shape');
+          expect(tester.widget<RotatedBox>(turned).quarterTurns, 1);
+        }
+      },
+    );
 
     testWidgets('other formations keep the glyph upright', (tester) async {
       await _pump(
