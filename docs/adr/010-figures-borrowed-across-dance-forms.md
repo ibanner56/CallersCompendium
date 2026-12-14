@@ -1483,6 +1483,7 @@ tracked them):
 
 Follow-ups found along the way were put to the maintainer on #2903. The
 maintainer ruled (14 December 2026) that none of them is tracked
-separately, except one to be fixed as this work's last change: square's
-pass by, which no counterpart ties to English's pass through, is offered
-in an English dance.
+separately, except one fixed as this work's last change (#3037): square's
+pass by, which no counterpart tied to English's pass through, was offered
+in an English dance; a fifth listed pair now ties them (§9, "counterparts
+for square calls").
