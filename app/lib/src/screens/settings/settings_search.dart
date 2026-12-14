@@ -891,6 +891,79 @@ final List<SettingsSearchEntry> settingsSearchIndex = [
     ).figures.any((figure) => figure.definition != null),
   ),
 
+  // Device Sync
+  SettingsSearchEntry(
+    'deviceSync.enable',
+    SettingsSection.deviceSync,
+    (l) => l.settingsSyncEnableTitle,
+    keywords: ['sync', 'pair', 'devices', 'cloud'],
+  ),
+  SettingsSearchEntry(
+    'deviceSync.wifiOnly',
+    SettingsSection.deviceSync,
+    (l) => l.settingsSyncWifiOnlyTitle,
+    keywords: ['sync', 'wifi', 'mobile data'],
+    visible: _syncEnabled,
+  ),
+  SettingsSearchEntry(
+    'deviceSync.excludeImports',
+    SettingsSection.deviceSync,
+    (l) => l.settingsSyncExcludeImportsTitle,
+    keywords: ['sync', 'imports', 'unused dances'],
+    visible: _syncEnabled,
+  ),
+  SettingsSearchEntry(
+    'deviceSync.connect',
+    SettingsSection.deviceSync,
+    (l) => l.settingsSyncConnectTitle,
+    keywords: ['connect', 'pair', 'sync'],
+    // The status row's button, while Device Sync is on and not yet connected.
+    visible: (context) =>
+        _syncEnabled(context) && !(SyncScope.maybeOf(context)?.paired ?? false),
+  ),
+  SettingsSearchEntry(
+    'deviceSync.id',
+    SettingsSection.deviceSync,
+    (l) => l.settingsSyncIdTitle,
+    keywords: ['sync phrase', 'passphrase'],
+    visible: _syncPaired,
+  ),
+  SettingsSearchEntry(
+    'deviceSync.now',
+    SettingsSection.deviceSync,
+    (l) => l.settingsSyncNowTitle,
+    keywords: ['sync now', 'sync'],
+    visible: _syncPaired,
+  ),
+  SettingsSearchEntry(
+    'deviceSync.decisions',
+    SettingsSection.deviceSync,
+    (l) => l.syncReviewSettingsTitle,
+    keywords: ['sync decisions', 'sync'],
+    visible: _syncPaired,
+  ),
+  SettingsSearchEntry(
+    'deviceSync.disconnect',
+    SettingsSection.deviceSync,
+    (l) => l.settingsSyncDisconnectTitle,
+    keywords: ['disconnect', 'unpair', 'sync'],
+    visible: _syncPaired,
+  ),
+  SettingsSearchEntry(
+    'deviceSync.devices',
+    SettingsSection.deviceSync,
+    (l) => l.settingsSyncDevicesTitle,
+    keywords: ['other devices', 'sync'],
+    visible: _syncPaired,
+  ),
+  SettingsSearchEntry(
+    'deviceSync.wipe',
+    SettingsSection.deviceSync,
+    (l) => l.settingsSyncWipeTitle,
+    keywords: ['delete store', 'disconnect all', 'sync'],
+    visible: _syncPaired,
+  ),
+
   // Updates
   //
   // Which rows exist depends on the copy and on what the last check found
@@ -975,8 +1048,8 @@ final List<SettingsSearchEntry> settingsSearchIndex = [
   // Experimental
   //
   // Experimental is a pane of collapsible groups, in this order: Repertoire,
-  // Dance validation, Suggestions, Event rules, Weekends and series, Calling cards, Device Sync
-  // and Developer options. A row a group shows only while its feature is on
+  // Dance validation, Suggestions, Event rules, Weekends and series, Calling
+  // cards and Developer options. A row a group shows only while its feature is on
   // carries that feature's predicate.
   SettingsSearchEntry(
     'experimental.repertoire',
@@ -1095,87 +1168,6 @@ final List<SettingsSearchEntry> settingsSearchIndex = [
     (l) => l.settingsCallingCardsLayoutTitle,
     groups: ['calling-card-section'],
     keywords: ['cards', 'layout', 'what goes on a card'],
-  ),
-  SettingsSearchEntry(
-    'experimental.deviceSync',
-    SettingsSection.experimental,
-    (l) => l.settingsSyncEnableTitle,
-    groups: ['sync-section'],
-    keywords: ['sync', 'pair', 'devices', 'cloud'],
-  ),
-  SettingsSearchEntry(
-    'experimental.deviceSyncWifiOnly',
-    SettingsSection.experimental,
-    (l) => l.settingsSyncWifiOnlyTitle,
-    groups: ['sync-section'],
-    keywords: ['sync', 'wifi', 'mobile data'],
-    visible: _syncEnabled,
-  ),
-  SettingsSearchEntry(
-    'experimental.deviceSyncExcludeImports',
-    SettingsSection.experimental,
-    (l) => l.settingsSyncExcludeImportsTitle,
-    groups: ['sync-section'],
-    keywords: ['sync', 'imports', 'unused dances'],
-    visible: _syncEnabled,
-  ),
-  SettingsSearchEntry(
-    'experimental.syncConnect',
-    SettingsSection.experimental,
-    (l) => l.settingsSyncConnectTitle,
-    groups: ['sync-section'],
-    keywords: ['connect', 'pair', 'sync'],
-    // The status row's button, while Device Sync is on and not yet connected.
-    visible: (context) =>
-        _syncEnabled(context) && !(SyncScope.maybeOf(context)?.paired ?? false),
-  ),
-  SettingsSearchEntry(
-    'experimental.syncId',
-    SettingsSection.experimental,
-    (l) => l.settingsSyncIdTitle,
-    groups: ['sync-section'],
-    keywords: ['sync phrase', 'passphrase'],
-    visible: _syncPaired,
-  ),
-  SettingsSearchEntry(
-    'experimental.syncNow',
-    SettingsSection.experimental,
-    (l) => l.settingsSyncNowTitle,
-    groups: ['sync-section'],
-    keywords: ['sync now', 'sync'],
-    visible: _syncPaired,
-  ),
-  SettingsSearchEntry(
-    'experimental.syncDecisions',
-    SettingsSection.experimental,
-    (l) => l.syncReviewSettingsTitle,
-    groups: ['sync-section'],
-    keywords: ['sync decisions', 'sync'],
-    visible: _syncPaired,
-  ),
-  SettingsSearchEntry(
-    'experimental.syncDisconnect',
-    SettingsSection.experimental,
-    (l) => l.settingsSyncDisconnectTitle,
-    groups: ['sync-section'],
-    keywords: ['disconnect', 'unpair', 'sync'],
-    visible: _syncPaired,
-  ),
-  SettingsSearchEntry(
-    'experimental.syncDevices',
-    SettingsSection.experimental,
-    (l) => l.settingsSyncDevicesTitle,
-    groups: ['sync-section'],
-    keywords: ['other devices', 'sync'],
-    visible: _syncPaired,
-  ),
-  SettingsSearchEntry(
-    'experimental.syncWipe',
-    SettingsSection.experimental,
-    (l) => l.settingsSyncWipeTitle,
-    groups: ['sync-section'],
-    keywords: ['delete store', 'disconnect all', 'sync'],
-    visible: _syncPaired,
   ),
   SettingsSearchEntry(
     'experimental.developerResetDatabase',

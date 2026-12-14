@@ -1,4 +1,4 @@
-// Part of the Settings screen: the Device Sync group of the Experimental pane.
+// Part of the Settings screen: the Device Sync section.
 import 'dart:async';
 
 import 'package:compendium_core/compendium_core.dart'
@@ -20,7 +20,6 @@ import '../../sync/sync_http_client.dart' show isDefaultSyncEndpoint;
 import '../../sync/sync_scope.dart';
 import '../../theme/app_motion.dart';
 import '../../theme/app_spacing.dart';
-import '../../widgets/collapsible_section.dart';
 import '../../widgets/notice_card.dart';
 import '../../widgets/section_header.dart';
 import '../sync_conflict_sheet.dart';
@@ -127,7 +126,7 @@ class _DeviceSyncSectionState extends State<DeviceSyncSection> {
         ..addListener(_maybeShowReplacementDialog);
       // Deferred to after this frame: replacementPending can already be true
       // here (e.g. a startup sync found the missing store before the user
-      // opened Experimental), and showDialog pushing a route during build
+      // opened Device Sync), and showDialog pushing a route during build
       // trips Flutter's "markNeedsBuild called during build" assertion.
       // A later, listener-driven call runs outside build and stays immediate.
       WidgetsBinding.instance.addPostFrameCallback(
@@ -433,407 +432,392 @@ class _DeviceSyncSectionState extends State<DeviceSyncSection> {
     final controller = SyncScope.of(context);
     const gutter = EdgeInsets.symmetric(horizontal: AppSpacing.md);
 
-    // Starts open while sync is on, so its status and any failure stay in
-    // view; folds away otherwise to keep the Experimental pane uncluttered.
-    //
-    // `expanded` only feeds the tile's `initiallyExpanded`, which is read once,
-    // so the section is keyed on [SyncController.settingsUnreadable]: when a
-    // later load (after a backup restore) fails, the tile is rebuilt open and
-    // the notice is not hidden inside an already-collapsed section.
-    return CollapsibleSection(
-      key: ValueKey('sync-section-unreadable-${controller.settingsUnreadable}'),
-      sectionKey: const ValueKey('sync-section'),
-      title: l10n.settingsSyncHeader,
-      expanded: controller.enabled || controller.settingsUnreadable,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Padding(padding: gutter, child: Text(l10n.settingsSyncIntro)),
-          SwitchListTile(
-            key: const ValueKey('sync-enabled-toggle'),
-            secondary: const Icon(Icons.sync_outlined),
-            title: Text(l10n.settingsSyncEnableTitle),
-            subtitle: Text(l10n.settingsSyncEnableSubtitle),
-            value: controller.enabled,
-            onChanged: controller.setEnabled,
+    // Its own Settings section, so nothing here folds away: the switch, and
+    // any notice about Device Sync's settings, are in view whenever the
+    // section is open.
+    return ListView(
+      key: const ValueKey('sync-section'),
+      children: [
+        SectionHeader(title: l10n.settingsSyncHeader),
+        Padding(padding: gutter, child: Text(l10n.settingsSyncIntro)),
+        SwitchListTile(
+          key: const ValueKey('sync-enabled-toggle'),
+          secondary: const Icon(Icons.sync_outlined),
+          title: Text(l10n.settingsSyncEnableTitle),
+          subtitle: Text(l10n.settingsSyncEnableSubtitle),
+          value: controller.enabled,
+          onChanged: controller.setEnabled,
+        ),
+        // Shown whether or not sync is on: a failed settings read leaves it
+        // off for the launch although the stored setting may say on, and the
+        // status block below only exists while it is on.
+        if (controller.settingsUnreadable)
+          _SyncNoticeBox(
+            key: const ValueKey('sync-settings-unreadable'),
+            kind: NoticeKind.error,
+            child: Text(l10n.settingsSyncStatusSettingsUnreadable),
           ),
-          // Shown whether or not sync is on: a failed settings read leaves it
-          // off for the launch although the stored setting may say on, and the
-          // status block below only exists while it is on.
-          if (controller.settingsUnreadable)
-            _SyncNoticeBox(
-              key: const ValueKey('sync-settings-unreadable'),
-              kind: NoticeKind.error,
-              child: Text(l10n.settingsSyncStatusSettingsUnreadable),
-            ),
-          if (controller.enabled) ...[
-            SwitchListTile(
-              key: _wifiTileKey,
-              secondary: const Icon(Icons.wifi),
-              title: Text(l10n.settingsSyncWifiOnlyTitle),
-              subtitle: Text(l10n.settingsSyncWifiOnlySubtitle),
-              value: controller.wifiOnly,
-              onChanged: controller.setWifiOnly,
-            ),
-            SwitchListTile(
-              key: const ValueKey('sync-exclude-imports-toggle'),
-              secondary: const Icon(Icons.filter_alt_outlined),
-              title: Text(l10n.settingsSyncExcludeImportsTitle),
-              subtitle: Text(l10n.settingsSyncExcludeImportsSubtitle),
-              value: controller.excludeImports,
-              onChanged: controller.setExcludeImports,
-            ),
-            SectionHeader(title: l10n.settingsSyncStatusHeader),
-            if (controller.syncId case final syncId?)
-              _SyncIdTile(
-                syncId: syncId,
-                revealed: _revealedSyncId == syncId,
-                onToggleReveal: () => setState(
-                  () => _revealedSyncId = _revealedSyncId == syncId
-                      ? null
-                      : syncId,
-                ),
-                onCopy: () => _copySyncId(syncId),
+        if (controller.enabled) ...[
+          SwitchListTile(
+            key: _wifiTileKey,
+            secondary: const Icon(Icons.wifi),
+            title: Text(l10n.settingsSyncWifiOnlyTitle),
+            subtitle: Text(l10n.settingsSyncWifiOnlySubtitle),
+            value: controller.wifiOnly,
+            onChanged: controller.setWifiOnly,
+          ),
+          SwitchListTile(
+            key: const ValueKey('sync-exclude-imports-toggle'),
+            secondary: const Icon(Icons.filter_alt_outlined),
+            title: Text(l10n.settingsSyncExcludeImportsTitle),
+            subtitle: Text(l10n.settingsSyncExcludeImportsSubtitle),
+            value: controller.excludeImports,
+            onChanged: controller.setExcludeImports,
+          ),
+          SectionHeader(title: l10n.settingsSyncStatusHeader),
+          if (controller.syncId case final syncId?)
+            _SyncIdTile(
+              syncId: syncId,
+              revealed: _revealedSyncId == syncId,
+              onToggleReveal: () => setState(
+                () =>
+                    _revealedSyncId = _revealedSyncId == syncId ? null : syncId,
               ),
-            Builder(
-              builder: (tileContext) {
-                final problem = _problem(controller);
-                final failureText = problem == null
-                    ? null
-                    : syncPassProblemText(l10n, problem.status);
-                // A transient failure clears by itself and is retried by
-                // itself (spec §6.12), so it is a calm status rather than a
-                // problem: no error colour, no reason or advice, and nothing
-                // to copy. Its Details line stays, small, for anyone who
-                // wants it.
-                final transient = problem?.failure?.cause.isTransient ?? false;
-                final needsYou = failureText != null && !transient;
-                final lastSuccess = controller.lastSuccessAt;
-                // Only a `failed` pass has a structured cause; the other
-                // failure lines are already explanations in their own right.
-                final failure = problem?.failure;
-                final details = failure == null
-                    ? null
-                    : syncFailureDetails(l10n, failure);
-                final subtitleLines = [
-                  if (failure != null && !transient)
-                    Text(
-                      syncFailureExplanation(
-                        l10n,
-                        failure,
-                        customServer: syncUsesCustomServer(controller.endpoint),
-                      ),
-                      key: const ValueKey('sync-status-failure-explanation'),
-                    ),
-                  if (failureText != null && lastSuccess != null)
-                    Text(
-                      l10n.settingsSyncStatusLastSynced(
-                        _formatWhen(tileContext, lastSuccess),
-                      ),
-                      key: const ValueKey('sync-status-last-success'),
-                    ),
-                  if (details != null)
-                    Text(
-                      details,
-                      key: const ValueKey('sync-status-failure-details'),
-                      style: theme.textTheme.bodySmall,
-                    ),
-                ];
-                final supportCode = needsYou
-                    ? syncPassSupportCode(problem!)
-                    : null;
-                return ListTile(
-                  key: const ValueKey('sync-status'),
-                  leading: Icon(
-                    needsYou ? Icons.error_outline : Icons.info_outline,
-                    key: ValueKey(
-                      needsYou ? 'sync-status-needs-you' : 'sync-status-calm',
-                    ),
-                    color: needsYou ? theme.colorScheme.error : null,
-                  ),
-                  title: Text(
-                    transient
-                        ? l10n.settingsSyncStatusWaiting
-                        : failureText ?? _statusText(tileContext, controller),
-                  ),
-                  subtitle: subtitleLines.isEmpty
-                      ? null
-                      : Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            for (final (i, line) in subtitleLines.indexed)
-                              Padding(
-                                padding: EdgeInsets.only(
-                                  top: i == 0 ? 0 : AppSpacing.xxs,
-                                ),
-                                child: line,
-                              ),
-                          ],
-                        ),
-                  trailing: !controller.paired
-                      ? FilledButton(
-                          key: const ValueKey('sync-connect'),
-                          onPressed: () => showSyncPairingScreen(
-                            tileContext,
-                            backupSaver: widget.backupSaver,
-                          ),
-                          child: Text(l10n.settingsSyncConnectTitle),
-                        )
-                      : supportCode == null
-                      ? null
-                      : _CopyDetailsButton(
-                          key: const ValueKey('sync-status-copy-details'),
-                          onPressed: () => _copySupportCode(supportCode),
-                        ),
-                );
-              },
+              onCopy: () => _copySyncId(syncId),
             ),
-            // Spec §5.2 echoes the store's limits "so a client can warn before
-            // hitting them rather than discovering a `507`". Needs you, so it
-            // offers the one thing this device can do about it — stop
-            // uploading imported dances nothing uses — only while that is
-            // still off; never a wipe (spec §5.3).
-            if (controller.quotaNearlyFull)
-              _SyncNoticeBox(
-                key: const ValueKey('sync-quota-warning'),
-                kind: NoticeKind.error,
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(l10n.settingsSyncQuotaNearlyFull),
-                    Wrap(
-                      crossAxisAlignment: WrapCrossAlignment.center,
+          Builder(
+            builder: (tileContext) {
+              final problem = _problem(controller);
+              final failureText = problem == null
+                  ? null
+                  : syncPassProblemText(l10n, problem.status);
+              // A transient failure clears by itself and is retried by
+              // itself (spec §6.12), so it is a calm status rather than a
+              // problem: no error colour, no reason or advice, and nothing
+              // to copy. Its Details line stays, small, for anyone who
+              // wants it.
+              final transient = problem?.failure?.cause.isTransient ?? false;
+              final needsYou = failureText != null && !transient;
+              final lastSuccess = controller.lastSuccessAt;
+              // Only a `failed` pass has a structured cause; the other
+              // failure lines are already explanations in their own right.
+              final failure = problem?.failure;
+              final details = failure == null
+                  ? null
+                  : syncFailureDetails(l10n, failure);
+              final subtitleLines = [
+                if (failure != null && !transient)
+                  Text(
+                    syncFailureExplanation(
+                      l10n,
+                      failure,
+                      customServer: syncUsesCustomServer(controller.endpoint),
+                    ),
+                    key: const ValueKey('sync-status-failure-explanation'),
+                  ),
+                if (failureText != null && lastSuccess != null)
+                  Text(
+                    l10n.settingsSyncStatusLastSynced(
+                      _formatWhen(tileContext, lastSuccess),
+                    ),
+                    key: const ValueKey('sync-status-last-success'),
+                  ),
+                if (details != null)
+                  Text(
+                    details,
+                    key: const ValueKey('sync-status-failure-details'),
+                    style: theme.textTheme.bodySmall,
+                  ),
+              ];
+              final supportCode = needsYou
+                  ? syncPassSupportCode(problem!)
+                  : null;
+              return ListTile(
+                key: const ValueKey('sync-status'),
+                leading: Icon(
+                  needsYou ? Icons.error_outline : Icons.info_outline,
+                  key: ValueKey(
+                    needsYou ? 'sync-status-needs-you' : 'sync-status-calm',
+                  ),
+                  color: needsYou ? theme.colorScheme.error : null,
+                ),
+                title: Text(
+                  transient
+                      ? l10n.settingsSyncStatusWaiting
+                      : failureText ?? _statusText(tileContext, controller),
+                ),
+                subtitle: subtitleLines.isEmpty
+                    ? null
+                    : Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          for (final (i, line) in subtitleLines.indexed)
+                            Padding(
+                              padding: EdgeInsets.only(
+                                top: i == 0 ? 0 : AppSpacing.xxs,
+                              ),
+                              child: line,
+                            ),
+                        ],
+                      ),
+                trailing: !controller.paired
+                    ? FilledButton(
+                        key: const ValueKey('sync-connect'),
+                        onPressed: () => showSyncPairingScreen(
+                          tileContext,
+                          backupSaver: widget.backupSaver,
+                        ),
+                        child: Text(l10n.settingsSyncConnectTitle),
+                      )
+                    : supportCode == null
+                    ? null
+                    : _CopyDetailsButton(
+                        key: const ValueKey('sync-status-copy-details'),
+                        onPressed: () => _copySupportCode(supportCode),
+                      ),
+              );
+            },
+          ),
+          // Spec §5.2 echoes the store's limits "so a client can warn before
+          // hitting them rather than discovering a `507`". Needs you, so it
+          // offers the one thing this device can do about it — stop
+          // uploading imported dances nothing uses — only while that is
+          // still off; never a wipe (spec §5.3).
+          if (controller.quotaNearlyFull)
+            _SyncNoticeBox(
+              key: const ValueKey('sync-quota-warning'),
+              kind: NoticeKind.error,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(l10n.settingsSyncQuotaNearlyFull),
+                  Wrap(
+                    crossAxisAlignment: WrapCrossAlignment.center,
+                    children: [
+                      if (!controller.excludeImports)
+                        TextButton(
+                          key: const ValueKey('sync-quota-exclude-imports'),
+                          onPressed: () => controller.setExcludeImports(true),
+                          child: Text(l10n.settingsSyncQuotaExcludeImports),
+                        ),
+                      _CopyDetailsButton(
+                        key: const ValueKey('sync-quota-copy-details'),
+                        onPressed: () => _copySupportCode(
+                          syncQuotaSupportCode(controller.storeQuota!),
+                        ),
+                      ),
+                    ],
+                  ),
+                ],
+              ),
+            ),
+          // The conditions the last pass to raise any had to report (spec
+          // §2 *report*): non-blocking and with no dismissal. They sit
+          // beside the status rather than in it because a pass can complete
+          // successfully and still have something to say. A per-device
+          // group is one tile per device, each naming it by the tag the
+          // *Other devices* list shows it under. A needs-you group adds
+          // Copy details, which copies a code and clears nothing.
+          for (final group in syncNoticeGroups(controller.notices))
+            if (syncNoticeIsPerDevice(group))
+              for (final peerId in syncNoticePeerIds(group, controller.notices))
+                _SyncNoticeTile(
+                  key: ValueKey((group, peerId)),
+                  group: group,
+                  reports: [
+                    for (final report in controller.notices)
+                      if (report.peerId == peerId) report,
+                  ],
+                  peerTag: syncDeviceTags({
+                    ...controller.peerSummaries.keys,
+                    ...syncNoticePeerIds(group, controller.notices),
+                  })[peerId],
+                  onCopyDetails: syncNoticeNeedsYou(group)
+                      ? () => _copySupportCode(
+                          syncNoticeSupportCode(group, [
+                            for (final report in controller.notices)
+                              if (report.peerId == peerId) report,
+                          ]),
+                        )
+                      : null,
+                )
+            else
+              _SyncNoticeTile(
+                key: ValueKey(group),
+                group: group,
+                reports: controller.notices,
+                onCopyDetails: syncNoticeNeedsYou(group)
+                    ? () => _copySupportCode(
+                        syncNoticeSupportCode(group, controller.notices),
+                      )
+                    : null,
+              ),
+          // What this device merged when it last fresh-attached, for the rest
+          // of this app session — the latch is in memory, so it does not
+          // outlive a restart. ADR-004 makes the count the mitigation
+          // for a merge the user is never shown, and three of the four
+          // fresh-attach paths — a confirmed replacement, a stale-epoch
+          // auto-join, and a pairing pass the §6.12 gate deferred — have no
+          // dialog of their own to report it in. This tile is the surface
+          // they share.
+          if (controller.mergedDuplicates > 0)
+            _SyncNoticeBox(
+              key: const ValueKey('sync-merged-duplicates'),
+              kind: NoticeKind.info,
+              icon: Icons.merge_outlined,
+              child: Text(
+                l10n.settingsSyncMergedDuplicates(controller.mergedDuplicates),
+              ),
+            ),
+          // ADR-004 requires the endpoint shown un-abstracted as a URL in
+          // Settings, so pointing at your own server is a visible
+          // first-class option rather than a hidden one. Shown whichever
+          // server it is: a user on the default one previously saw no
+          // address anywhere on this section, which is the abstraction that
+          // clause forbids. A non-default endpoint keeps its own prominent
+          // treatment (spec §8).
+          if (controller.paired && controller.endpoint != null)
+            isDefaultSyncEndpoint(controller.endpoint!)
+                ? ListTile(
+                    key: const ValueKey('sync-endpoint'),
+                    leading: Icon(
+                      Icons.dns_outlined,
+                      color: theme.colorScheme.secondary,
+                    ),
+                    title: Text(
+                      l10n.settingsSyncEndpointStatus(
+                        controller.endpoint!.toString(),
+                      ),
+                    ),
+                  )
+                : _SyncNoticeBox(
+                    key: const ValueKey('sync-custom-endpoint'),
+                    // Spec §8 asks for a prominent treatment: the loudest
+                    // kind, as the icon's error colour was before.
+                    kind: NoticeKind.error,
+                    icon: Icons.dns_outlined,
+                    child: Text(
+                      l10n.settingsSyncCustomEndpointStatus(
+                        controller.endpoint!.toString(),
+                      ),
+                    ),
+                  ),
+          Padding(
+            padding: gutter,
+            child: Text(
+              l10n.settingsSyncNotBackup,
+              key: const ValueKey('sync-not-a-backup'),
+              style: theme.textTheme.bodyMedium,
+            ),
+          ),
+          if (controller.expiryApproaching)
+            _SyncNoticeBox(
+              kind: NoticeKind.warning,
+              child: Text(
+                l10n.settingsSyncExpiryWarning,
+                key: const ValueKey('sync-expiry-warning'),
+              ),
+            ),
+          if (controller.paired)
+            ListTile(
+              key: const ValueKey('sync-now'),
+              leading: const Icon(Icons.sync),
+              title: Text(l10n.settingsSyncNowTitle),
+              enabled: !controller.running,
+              onTap: controller.running ? null : () => _syncNow(controller),
+            ),
+          if (controller.paired)
+            FutureBuilder<int>(
+              future: _conflictsFor(controller),
+              builder: (context, snapshot) {
+                // A failed count is not "no conflicts": hiding the row would
+                // tell the caller everything is resolved when it is unknown.
+                if (snapshot.hasError) {
+                  return _SyncNoticeBox(
+                    key: const ValueKey('sync-conflicts-error'),
+                    kind: NoticeKind.error,
+                    icon: Icons.call_split,
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        if (!controller.excludeImports)
-                          TextButton(
-                            key: const ValueKey('sync-quota-exclude-imports'),
-                            onPressed: () => controller.setExcludeImports(true),
-                            child: Text(l10n.settingsSyncQuotaExcludeImports),
-                          ),
-                        _CopyDetailsButton(
-                          key: const ValueKey('sync-quota-copy-details'),
-                          onPressed: () => _copySupportCode(
-                            syncQuotaSupportCode(controller.storeQuota!),
-                          ),
+                        Text(l10n.settingsSyncConflictsCheckFailed),
+                        TextButton(
+                          key: const ValueKey('sync-conflicts-retry'),
+                          onPressed: () =>
+                              setState(() => _conflictGeneration++),
+                          child: Text(l10n.commonTryAgain),
                         ),
                       ],
                     ),
-                  ],
-                ),
-              ),
-            // The conditions the last pass to raise any had to report (spec
-            // §2 *report*): non-blocking and with no dismissal. They sit
-            // beside the status rather than in it because a pass can complete
-            // successfully and still have something to say. A per-device
-            // group is one tile per device, each naming it by the tag the
-            // *Other devices* list shows it under. A needs-you group adds
-            // Copy details, which copies a code and clears nothing.
-            for (final group in syncNoticeGroups(controller.notices))
-              if (syncNoticeIsPerDevice(group))
-                for (final peerId in syncNoticePeerIds(
-                  group,
-                  controller.notices,
-                ))
-                  _SyncNoticeTile(
-                    key: ValueKey((group, peerId)),
-                    group: group,
-                    reports: [
-                      for (final report in controller.notices)
-                        if (report.peerId == peerId) report,
-                    ],
-                    peerTag: syncDeviceTags({
-                      ...controller.peerSummaries.keys,
-                      ...syncNoticePeerIds(group, controller.notices),
-                    })[peerId],
-                    onCopyDetails: syncNoticeNeedsYou(group)
-                        ? () => _copySupportCode(
-                            syncNoticeSupportCode(group, [
-                              for (final report in controller.notices)
-                                if (report.peerId == peerId) report,
-                            ]),
-                          )
-                        : null,
-                  )
-              else
-                _SyncNoticeTile(
-                  key: ValueKey(group),
-                  group: group,
-                  reports: controller.notices,
-                  onCopyDetails: syncNoticeNeedsYou(group)
-                      ? () => _copySupportCode(
-                          syncNoticeSupportCode(group, controller.notices),
-                        )
-                      : null,
-                ),
-            // What this device merged when it last fresh-attached, for the rest
-            // of this app session — the latch is in memory, so it does not
-            // outlive a restart. ADR-004 makes the count the mitigation
-            // for a merge the user is never shown, and three of the four
-            // fresh-attach paths — a confirmed replacement, a stale-epoch
-            // auto-join, and a pairing pass the §6.12 gate deferred — have no
-            // dialog of their own to report it in. This tile is the surface
-            // they share.
-            if (controller.mergedDuplicates > 0)
-              _SyncNoticeBox(
-                key: const ValueKey('sync-merged-duplicates'),
-                kind: NoticeKind.info,
-                icon: Icons.merge_outlined,
-                child: Text(
-                  l10n.settingsSyncMergedDuplicates(
-                    controller.mergedDuplicates,
+                  );
+                }
+                final count = snapshot.data ?? 0;
+                if (count == 0) return const SizedBox.shrink();
+                return ListTile(
+                  key: const ValueKey('sync-conflicts'),
+                  leading: Icon(
+                    Icons.call_split,
+                    color: theme.colorScheme.tertiary,
                   ),
+                  title: Text(l10n.syncConflictTitle),
+                  subtitle: Text(l10n.settingsSyncConflictsSubtitle(count)),
+                  trailing: const Icon(Icons.chevron_right),
+                  onTap: _openConflicts,
+                );
+              },
+            ),
+          if (controller.paired)
+            ListTile(
+              key: const ValueKey('sync-review-button'),
+              leading: const Icon(Icons.rule),
+              title: Text(l10n.syncReviewSettingsTitle),
+              subtitle: Text(l10n.syncReviewSettingsSubtitle),
+              trailing: const Icon(Icons.chevron_right),
+              onTap: () => Navigator.of(context).push(
+                MaterialPageRoute<void>(
+                  builder: (_) => const SyncReviewScreen(),
                 ),
-              ),
-            // ADR-004 requires the endpoint shown un-abstracted as a URL in
-            // Settings, so pointing at your own server is a visible
-            // first-class option rather than a hidden one. Shown whichever
-            // server it is: a user on the default one previously saw no
-            // address anywhere on this section, which is the abstraction that
-            // clause forbids. A non-default endpoint keeps its own prominent
-            // treatment (spec §8).
-            if (controller.paired && controller.endpoint != null)
-              isDefaultSyncEndpoint(controller.endpoint!)
-                  ? ListTile(
-                      key: const ValueKey('sync-endpoint'),
-                      leading: Icon(
-                        Icons.dns_outlined,
-                        color: theme.colorScheme.secondary,
-                      ),
-                      title: Text(
-                        l10n.settingsSyncEndpointStatus(
-                          controller.endpoint!.toString(),
-                        ),
-                      ),
-                    )
-                  : _SyncNoticeBox(
-                      key: const ValueKey('sync-custom-endpoint'),
-                      // Spec §8 asks for a prominent treatment: the loudest
-                      // kind, as the icon's error colour was before.
-                      kind: NoticeKind.error,
-                      icon: Icons.dns_outlined,
-                      child: Text(
-                        l10n.settingsSyncCustomEndpointStatus(
-                          controller.endpoint!.toString(),
-                        ),
-                      ),
-                    ),
-            Padding(
-              padding: gutter,
-              child: Text(
-                l10n.settingsSyncNotBackup,
-                key: const ValueKey('sync-not-a-backup'),
-                style: theme.textTheme.bodyMedium,
               ),
             ),
-            if (controller.expiryApproaching)
-              _SyncNoticeBox(
-                kind: NoticeKind.warning,
-                child: Text(
-                  l10n.settingsSyncExpiryWarning,
-                  key: const ValueKey('sync-expiry-warning'),
-                ),
+          if (controller.paired)
+            ListTile(
+              key: const ValueKey('sync-disconnect'),
+              leading: const Icon(Icons.link_off),
+              title: Text(l10n.settingsSyncDisconnectTitle),
+              subtitle: Text(l10n.settingsSyncDisconnectSubtitle),
+              enabled: !controller.running,
+              onTap: controller.running
+                  ? null
+                  : () => _confirmDisconnect(controller),
+            ),
+          if (controller.paired)
+            ListTile(
+              key: const ValueKey('sync-devices'),
+              leading: const Icon(Icons.devices_other_outlined),
+              title: Text(l10n.settingsSyncDevicesTitle),
+              subtitle: Text(l10n.settingsSyncDevicesSubtitle),
+              trailing: const Icon(Icons.chevron_right),
+              enabled: !controller.running,
+              onTap: controller.running
+                  ? null
+                  : () => showSyncDevicesScreen(context),
+            ),
+          if (controller.paired)
+            ListTile(
+              key: const ValueKey('sync-wipe'),
+              leading: Icon(
+                Icons.delete_forever_outlined,
+                color: theme.colorScheme.error,
               ),
-            if (controller.paired)
-              ListTile(
-                key: const ValueKey('sync-now'),
-                leading: const Icon(Icons.sync),
-                title: Text(l10n.settingsSyncNowTitle),
-                enabled: !controller.running,
-                onTap: controller.running ? null : () => _syncNow(controller),
-              ),
-            if (controller.paired)
-              FutureBuilder<int>(
-                future: _conflictsFor(controller),
-                builder: (context, snapshot) {
-                  // A failed count is not "no conflicts": hiding the row would
-                  // tell the caller everything is resolved when it is unknown.
-                  if (snapshot.hasError) {
-                    return _SyncNoticeBox(
-                      key: const ValueKey('sync-conflicts-error'),
-                      kind: NoticeKind.error,
-                      icon: Icons.call_split,
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(l10n.settingsSyncConflictsCheckFailed),
-                          TextButton(
-                            key: const ValueKey('sync-conflicts-retry'),
-                            onPressed: () =>
-                                setState(() => _conflictGeneration++),
-                            child: Text(l10n.commonTryAgain),
-                          ),
-                        ],
-                      ),
-                    );
-                  }
-                  final count = snapshot.data ?? 0;
-                  if (count == 0) return const SizedBox.shrink();
-                  return ListTile(
-                    key: const ValueKey('sync-conflicts'),
-                    leading: Icon(
-                      Icons.call_split,
-                      color: theme.colorScheme.tertiary,
-                    ),
-                    title: Text(l10n.syncConflictTitle),
-                    subtitle: Text(l10n.settingsSyncConflictsSubtitle(count)),
-                    trailing: const Icon(Icons.chevron_right),
-                    onTap: _openConflicts,
-                  );
-                },
-              ),
-            if (controller.paired)
-              ListTile(
-                key: const ValueKey('sync-review-button'),
-                leading: const Icon(Icons.rule),
-                title: Text(l10n.syncReviewSettingsTitle),
-                subtitle: Text(l10n.syncReviewSettingsSubtitle),
-                trailing: const Icon(Icons.chevron_right),
-                onTap: () => Navigator.of(context).push(
-                  MaterialPageRoute<void>(
-                    builder: (_) => const SyncReviewScreen(),
-                  ),
-                ),
-              ),
-            if (controller.paired)
-              ListTile(
-                key: const ValueKey('sync-disconnect'),
-                leading: const Icon(Icons.link_off),
-                title: Text(l10n.settingsSyncDisconnectTitle),
-                subtitle: Text(l10n.settingsSyncDisconnectSubtitle),
-                enabled: !controller.running,
-                onTap: controller.running
-                    ? null
-                    : () => _confirmDisconnect(controller),
-              ),
-            if (controller.paired)
-              ListTile(
-                key: const ValueKey('sync-devices'),
-                leading: const Icon(Icons.devices_other_outlined),
-                title: Text(l10n.settingsSyncDevicesTitle),
-                subtitle: Text(l10n.settingsSyncDevicesSubtitle),
-                trailing: const Icon(Icons.chevron_right),
-                enabled: !controller.running,
-                onTap: controller.running
-                    ? null
-                    : () => showSyncDevicesScreen(context),
-              ),
-            if (controller.paired)
-              ListTile(
-                key: const ValueKey('sync-wipe'),
-                leading: Icon(
-                  Icons.delete_forever_outlined,
-                  color: theme.colorScheme.error,
-                ),
-                title: Text(l10n.settingsSyncWipeTitle),
-                subtitle: Text(l10n.settingsSyncWipeSubtitle),
-                enabled: !controller.running,
-                onTap: controller.running
-                    ? null
-                    : () => confirmAndWipeStore(context, controller),
-              ),
-          ],
+              title: Text(l10n.settingsSyncWipeTitle),
+              subtitle: Text(l10n.settingsSyncWipeSubtitle),
+              enabled: !controller.running,
+              onTap: controller.running
+                  ? null
+                  : () => confirmAndWipeStore(context, controller),
+            ),
         ],
-      ),
+      ],
     );
   }
 

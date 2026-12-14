@@ -778,7 +778,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get syncRestoredCopyNotice =>
-      'Device Sync is off because this library was restored from a device backup. Turn it back on under Settings ▸ Experimental ▸ Device Sync and this device will sync as a new device, not the one the backup came from.';
+      'Device Sync is off because this library was restored from a device backup. Turn it back on under Settings ▸ Device Sync and this device will sync as a new device, not the one the backup came from.';
 
   @override
   String get settingsSyncFailureUnreachable =>
