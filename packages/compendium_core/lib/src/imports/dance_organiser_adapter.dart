@@ -32,6 +32,7 @@ import 'author_tokenizer.dart';
 import 'callers_companion_mapping.dart' show ccLinkUrl;
 import 'ecd_formation.dart';
 import 'formation_set_names.dart';
+import 'callersbox_wave_balance.dart' show withoutWaveBalanceReading;
 import 'free_text_entry.dart';
 import 'import_error.dart';
 import 'raw_record.dart';
@@ -765,13 +766,17 @@ final RegExp _sentenceEnd = RegExp(r'(?<=\.)\s+(?=\S)');
       if (clause.isEmpty) continue;
       // As typed entry reads a line of a dance of [form], another form's
       // figures included (ADR-010 §4.4).
-      final parsed = parseFreeTextFigureEntry(
-        _withoutFinalStop(clause),
-        taxonomy: taxonomy,
-        danceForm: form,
-        formationShape: formation.shape,
-        formationDetail: formation.detail,
-        meter: ecdMeter,
+      // Not as a Caller's Box balance-wave line (#3023): this import has no
+      // figure-before-it check, and no ruling reads that wording here.
+      final parsed = withoutWaveBalanceReading(
+        () => parseFreeTextFigureEntry(
+          _withoutFinalStop(clause),
+          taxonomy: taxonomy,
+          danceForm: form,
+          formationShape: formation.shape,
+          formationDetail: formation.detail,
+          meter: ecdMeter,
+        ),
       );
       figures.addAll(
         parsed.isNotEmpty

@@ -1,3 +1,5 @@
+import 'dart:async' show Zone, runZoned;
+
 import '../model/figure.dart';
 import 'callersbox_figure_dialect.dart';
 import 'figure_parser.dart';
@@ -38,6 +40,19 @@ final FigureFrontEnd tcbWaveBalanceFrontEnd = FigureFrontEnd(
   // ignores.
   declineToCustom: _isNotWaveBalanceLine,
 );
+
+const Symbol _readsWaveBalanceKey = #tcbReadsWaveBalance;
+
+/// Whether typed entry reads a balance-wave line through
+/// [tcbWaveBalanceFrontEnd]: yes, unless the call is inside
+/// [withoutWaveBalanceReading].
+bool get readsWaveBalance => Zone.current[_readsWaveBalanceKey] != false;
+
+/// Runs [body] with typed entry not reading a balance-wave line, so a caller
+/// that is an import (Dance Organiser's prose, which no ruling on #3023
+/// covers) keeps the reading it had.
+R withoutWaveBalanceReading<R>(R Function() body) =>
+    runZoned(body, zoneValues: {_readsWaveBalanceKey: false});
 
 bool _isNotWaveBalanceLine(String scrubbed) =>
     _waveBalanceLine(scrubbed) == null;

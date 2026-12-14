@@ -22,6 +22,7 @@ import 'contradb_figure_dialect.dart'
         readDisplayedHeyForThree,
         readDisplayedStarburst,
         readDisplayedTradeTheWave;
+import 'callersbox_wave_balance.dart' show readsWaveBalance;
 import 'figure_front_end_fan_out.dart';
 import 'figure_text_scrub.dart';
 import 'shorthand_mappings.dart';
@@ -979,8 +980,10 @@ List<Figure> _parseSplit(
     beats: split.beats,
     taxonomy: taxonomy,
     demoteNoteTails: true,
-    // A balance-wave line reads as an import reads it (#3023).
-    frontEnds: typedFigureFrontEnds,
+    // A balance-wave line reads as an import reads it (#3023), each line on
+    // its own: nothing here sees the figure before it, so a balance typed
+    // straight after a wave-forming figure is read as typed.
+    frontEnds: readsWaveBalance ? typedFigureFrontEnds : figureFanOutFrontEnds,
   );
   // A container counts as a miss when nothing inside it was read
   // (`leads swing while follows chain` as typed is two unread halves).

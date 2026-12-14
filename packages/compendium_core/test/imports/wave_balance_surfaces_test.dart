@@ -2,7 +2,7 @@ import 'dart:convert';
 
 import 'package:compendium_core/compendium_core.dart';
 import 'package:compendium_core/src/imports/callersbox_wave_balance.dart'
-    show tcbWaveBalanceFrontEnd;
+    show readsWaveBalance, tcbWaveBalanceFrontEnd, withoutWaveBalanceReading;
 import 'package:test/test.dart';
 
 import '../figures_support.dart';
@@ -289,6 +289,24 @@ void main() {
       }
     },
   );
+
+  group('typed entry reads each line on its own', () {
+    // Nothing in typed entry sees the figure before a line, so a balance typed
+    // straight after a wave-forming figure is read as typed, unlike Re-check
+    // (documented in docs/design/imports.md).
+    test('a balance after `Pass the ocean` is a wave figure', () {
+      final read = _typed('Balance wave of four (NR,WL)');
+      expect(read.single.move, 'form_short_waves');
+    });
+
+    test('inside withoutWaveBalanceReading it reads as it did', () {
+      final line = 'Balance wave of four (NR,WL)';
+      final read = withoutWaveBalanceReading(() => _typed(line));
+      expect(read.any((f) => f.move == 'form_short_waves'), isFalse);
+      expect(_shape(read), isNot(_shape(_typed(line))));
+      expect(readsWaveBalance, isTrue, reason: 'the switch is scoped');
+    });
+  });
 
   group('only the import spelling of a balance-wave line is read', () {
     // The decoders also take a hyphenated `wave`; the import's gate does not,
