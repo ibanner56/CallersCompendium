@@ -185,9 +185,10 @@ making changes during an event.
 | **Dialect** | Your role names and wording. |
 | **Language & region** | The app's language, and date and time formats. |
 | **Defaults** | Starting values for new dances, programs and imports, and which fields the app shows. |
+| **Device Sync** | Keeping your library in step across your own devices. It is experimental and off until you turn it on. |
 | **Updates** | Checking for and installing new versions. |
 | **Diagnostics** | The app's local error log, and how to send it with a bug report. |
-| **Experimental** | Features that are switched off until you turn them on, such as Device Sync and calling cards. |
+| **Experimental** | Features that are switched off until you turn them on, such as calling cards and suggestions. |
 | **About** | The version you are running, licenses, and a link to these guides. |
 
 The [Settings guide](./settings.md) describes every setting and its default.

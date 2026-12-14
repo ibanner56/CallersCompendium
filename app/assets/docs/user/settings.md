@@ -38,10 +38,11 @@ choose another. The sections are always in this order:
 6. [Dialect](#dialect)
 7. [Language & region](#language--region)
 8. [Defaults](#defaults)
-9. [Updates](#updates)
-10. [Diagnostics](#diagnostics)
-11. [Experimental](#experimental)
-12. [About](#about)
+9. [Device Sync](#device-sync)
+10. [Updates](#updates)
+11. [Diagnostics](#diagnostics)
+12. [Experimental](#experimental)
+13. [About](#about)
 
 With [Device Sync](./device-sync.md) on, most settings travel to your other
 devices. An entry below says when a setting belongs to this device only.
@@ -782,6 +783,36 @@ these per dance; [Write & edit dances](./authoring.md) covers them in context.
   beat count you typed. Off, a typed beat count changes only when you switch a
   balance on or off.
 
+## Device Sync
+
+[Device Sync](./device-sync.md) is experimental: it can change before it
+becomes a regular feature.
+
+- **Turn on Device Sync** (off) — keeps your library in step across your own
+  devices. Nothing is sent until you connect a store.
+- **Sync only on Wi-Fi** (on) — on a mobile-data connection, sync waits for
+  Wi-Fi.
+- **Skip unused imported dances** (off) — uploads less from a large imported
+  collection; a dance used in a program, or linked from another dance, is
+  always included.
+- **Status** — when this device last synced, and any notice that needs you,
+  with **Sync now** and **Copy details**.
+- **Your sync phrase** — hidden until you choose **Show sync phrase**. Anyone
+  who has it can open your shared library, so enter it only on your own
+  devices.
+- **Sync decisions** — how conflicts sync can't settle on its own are
+  resolved. See [Sync decisions](./device-sync.md#sync-decisions).
+- **Other devices** — what else is connected to the store, and removing a
+  device you no longer use.
+- **Disconnect this device** — stops syncing here; your library stays as it is,
+  here and on your other devices.
+- **Disconnect all devices and delete the store** — removes everything the
+  store holds, for every device. This can't be undone.
+
+Sync is not a backup: a store unused for 30 days is removed. See the
+[Device Sync](./device-sync.md) guide for setting up, connecting a device and
+[choosing which version to keep](./device-sync.md#choosing-which-version-to-keep).
+
 ## Updates
 
 The **Updates** section tells you when a newer version is out and, on a
@@ -967,33 +998,6 @@ See [Check a weekend or series](./programs.md#check-a-weekend-or-series).
 - **Card layout** — choose what goes on each card, and where.
 
 See [Print calling cards](./sharing.md#print-calling-cards).
-
-### Device Sync
-
-- **Turn on Device Sync** (off) — keeps your library in step across your own
-  devices. Nothing is sent until you connect a store.
-- **Sync only on Wi-Fi** (on) — on a mobile-data connection, sync waits for
-  Wi-Fi.
-- **Skip unused imported dances** (off) — uploads less from a large imported
-  collection; a dance used in a program, or linked from another dance, is
-  always included.
-- **Status** — when this device last synced, and any notice that needs you,
-  with **Sync now** and **Copy details**.
-- **Your sync phrase** — hidden until you choose **Show sync phrase**. Anyone
-  who has it can open your shared library, so enter it only on your own
-  devices.
-- **Sync decisions** — how conflicts sync can't settle on its own are
-  resolved. See [Sync decisions](./device-sync.md#sync-decisions).
-- **Other devices** — what else is connected to the store, and removing a
-  device you no longer use.
-- **Disconnect this device** — stops syncing here; your library stays as it is,
-  here and on your other devices.
-- **Disconnect all devices and delete the store** — removes everything the
-  store holds, for every device. This can't be undone.
-
-Sync is not a backup: a store unused for 30 days is removed. See the
-[Device Sync](./device-sync.md) guide for setting up, connecting a device and
-[choosing which version to keep](./device-sync.md#choosing-which-version-to-keep).
 
 ### Developer options
 
