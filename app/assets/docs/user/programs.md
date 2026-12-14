@@ -57,7 +57,7 @@ in the summary's set-list heading, and on the **Add to program** sheet.
 
 Across the top, a strip shows the current week, with a dot on each day that has
 a program's event date. To choose which day the week starts on, see
-[Settings ▸ Language & region](./settings.md#formats).
+[Settings ▸ General ▸ Formats](./settings.md#formats).
 
 To find a program:
 

@@ -1873,9 +1873,6 @@ class AppLocalizationsNl extends AppLocalizations {
   String get commonSystemDefault => 'Systeemstandaard';
 
   @override
-  String get settingsLanguageRegionTitle => 'Taal en regio';
-
-  @override
   String get settingsRegionalFormatsHeader => 'Opmaak';
 
   @override

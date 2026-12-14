@@ -2266,7 +2266,6 @@ void main() {
         'glossary',
         'appearance',
         'dialect',
-        'regional',
         'defaults',
         'updates',
         'diagnostics',
@@ -2556,7 +2555,6 @@ void main() {
         'glossary',
         'appearance',
         'dialect',
-        'regional',
         'defaults',
         'updates',
         'diagnostics',
@@ -7538,7 +7536,7 @@ void main() {
     testWidgets('the custom date pattern is not offered while Date format is '
         'not Custom', (tester) async {
       // The harness has no DateFormatScope, so Date format reads as System,
-      // where Language & region does not show the pattern field.
+      // where the General section does not show the pattern field.
       await _pumpSettings(tester);
 
       await tester.enterText(find.byKey(searchField), 'pattern');
@@ -7546,7 +7544,7 @@ void main() {
 
       expect(
         find.byKey(
-          const ValueKey('settings-search-result-regional.customDatePattern'),
+          const ValueKey('settings-search-result-general.customDatePattern'),
         ),
         findsNothing,
       );

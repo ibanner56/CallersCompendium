@@ -2311,17 +2311,13 @@
   "@commonSystemDefault": {
     "description": "Generic option meaning 'follow the device/platform setting'. Shared by the date-format and app-language controls."
   },
-  "settingsLanguageRegionTitle": "Language & region",
-  "@settingsLanguageRegionTitle": {
-    "description": "Label of the Settings section that groups app-language and regional-format preferences."
-  },
   "settingsRegionalFormatsHeader": "Formats",
   "@settingsRegionalFormatsHeader": {
     "description": "Header for the group of regional-format controls (date format, first day of week)."
   },
   "settingsRegionalLanguageHeader": "Language",
   "@settingsRegionalLanguageHeader": {
-    "description": "Header for the app-language group in the Language & region settings section."
+    "description": "Header for the app-language group at the top of the General settings section."
   },
   "settingsDateFormatTitle": "Date format",
   "@settingsDateFormatTitle": {

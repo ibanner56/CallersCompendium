@@ -19,7 +19,6 @@ import 'settings/experimental_section.dart';
 import 'settings/general_section.dart';
 import 'settings/glossary_section.dart';
 import 'settings/program_section.dart';
-import 'settings/regional_section.dart';
 import 'settings/settings_reveal.dart';
 import 'settings/settings_search.dart';
 import 'settings/settings_section.dart';
@@ -226,8 +225,6 @@ class _SettingsScreenState extends State<SettingsScreen> {
         return const AppearanceSection();
       case SettingsSection.dialect:
         return const DialectSection();
-      case SettingsSection.regional:
-        return const RegionalSection();
       case SettingsSection.general:
         return GeneralSection(
           backupSaver: widget.backupSaver,
@@ -285,7 +282,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
   /// The sidebar's width: enough for its longest label on one line, in the
   /// current language and text size, within
   /// [SettingsScreen._sidebarMinWidth]..[SettingsScreen._sidebarMaxWidth].
-  /// A fixed width wrapped "Language & region" onto two lines.
+  /// A fixed width wrapped the longer labels (once "Language & region") onto
+  /// two lines.
   ///
   /// `null` when even the longest single *word* would not fit at the widest
   /// sidebar (very large text, or a long word in another language): a label

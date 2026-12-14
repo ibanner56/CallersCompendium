@@ -1769,9 +1769,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String get commonSystemDefault => 'システムのデフォルト';
 
   @override
-  String get settingsLanguageRegionTitle => '言語と地域';
-
-  @override
   String get settingsRegionalFormatsHeader => 'フォーマット';
 
   @override
