@@ -208,8 +208,7 @@ void main() {
       expect(diagnostics, contains('diagnostics.fullDetail'));
     });
 
-    test('finds Experimental\'s Calling cards, Device Sync and Developer '
-        'options rows', () {
+    test('finds Experimental\'s Calling cards and Developer options rows', () {
       expect(idsFor('calling cards'), contains('experimental.callingCards'));
       expect(idsFor('Card size'), contains('experimental.callingCardSize'));
       expect(
@@ -221,7 +220,6 @@ void main() {
         contains('experimental.callingCardLandscape'),
       );
       expect(idsFor('Card layout'), contains('experimental.callingCardLayout'));
-      expect(idsFor('sync'), contains('experimental.deviceSync'));
       expect(
         idsFor('Reset database'),
         contains('experimental.developerResetDatabase'),
@@ -234,10 +232,20 @@ void main() {
       expect(idsFor('Show glossary'), contains('glossary.showGlossary'));
     });
 
-    test('finds Device Sync\'s rows for a connected device', () {
-      expect(idsFor('disconnect'), contains('experimental.syncDisconnect'));
-      expect(idsFor('Sync now'), contains('experimental.syncNow'));
-      expect(idsFor('Other devices'), contains('experimental.syncDevices'));
+    test('finds Device Sync\'s rows, in their own section', () {
+      expect(idsFor('sync'), contains('deviceSync.enable'));
+      expect(idsFor('disconnect'), contains('deviceSync.disconnect'));
+      expect(idsFor('Sync now'), contains('deviceSync.now'));
+      expect(idsFor('Other devices'), contains('deviceSync.devices'));
+      // The section's own name lists its rows, as for any section.
+      expect(idsFor('Device Sync'), contains('deviceSync.wifiOnly'));
+      expect(
+        settingsSearchIndex
+            .where((e) => e.id.startsWith('deviceSync.'))
+            .map((e) => e.section)
+            .toSet(),
+        {SettingsSection.deviceSync},
+      );
     });
 
     test('lists results in sidebar order', () {
@@ -321,7 +329,6 @@ const _notIndexed = <String, String>{
   'settingsExperimentalEventRulesHeader': 'collapsible group heading',
   'settingsExperimentalSeriesHeader': 'collapsible group heading',
   'settingsCallingCardsHeader': 'collapsible group heading',
-  'settingsSyncHeader': 'collapsible group heading',
   'settingsDeveloperOptionsHeader': 'collapsible group heading',
   // Status rows and placeholders, not settings.
   'settingsSavedSearchesEmpty': 'placeholder while no search is saved',
