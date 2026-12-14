@@ -166,9 +166,10 @@ Read a scope with `Scope.of(context)` (registers a rebuild); change it with
 `persistSetting(settings, key, value)` (`persisted_preference.dart`), which logs a
 failed write instead of throwing; flip the notifier first so the UI reacts at
 once. Changing `LocaleScope` updates `MaterialApp.locale`,
-so the whole app re-renders in the selected language live. The Language & region
-settings section (`app/lib/src/screens/settings/regional_section.dart`) is the
-UI for all three.
+so the whole app re-renders in the selected language live. The Language and Formats
+groups at the top of the General settings section
+(`app/lib/src/screens/settings/regional_settings_tiles.dart`) are the UI for all
+three.
 
 The settings-backed preferences, including the three locale and regional-format
 scopes above (`Locale?`, `DateFormatSetting` and `FirstDayOfWeekPref`), are
@@ -481,8 +482,8 @@ You do **not** need to write code to translate the app.
    (`locale_scope.dart`) matches the device's language list against the
    supported locales and falls back to **English** — not `supportedLocales.first`,
    which is alphabetical (`da`) — when none match.
-6. That's it — your language automatically appears in **Settings ▸ Language &
-   region ▸ App language**, shown by its native name, with no code change. If the
+6. That's it — your language automatically appears in **Settings ▸ General ▸
+   Language ▸ App language**, shown by its native name, with no code change. If the
    endonym doesn't yet have an entry in `nativeLanguageName` it falls back to the
    locale tag; add your language there for a nicer label.
 
@@ -679,7 +680,7 @@ Programs list's "this week" header strip (`WeekdayHeaderStrip`) column-orders
 its seven day cells starting at `FirstDayOfWeekScope.of(context)` (falling back
 to the platform locale's `MaterialLocalizations.firstDayOfWeekIndex` for
 `FirstDayOfWeekPref.system`, via `orderedWeekdays()` in `regional_formats.dart`).
-The Language & region settings section's dropdown is live — changing it updates
+The First day of week dropdown in the General settings section is live — changing it updates
 the strip immediately app-wide, the same instant-notifier-then-persist pattern
 as the date-format control.
 

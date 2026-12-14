@@ -36,12 +36,11 @@ choose another. The sections are always in this order:
 4. [Glossary & custom figures](#glossary--custom-figures)
 5. [Appearance](#appearance)
 6. [Dialect](#dialect)
-7. [Language & region](#language--region)
-8. [Defaults](#defaults)
-9. [Updates](#updates)
-10. [Diagnostics](#diagnostics)
-11. [Experimental](#experimental)
-12. [About](#about)
+7. [Defaults](#defaults)
+8. [Updates](#updates)
+9. [Diagnostics](#diagnostics)
+10. [Experimental](#experimental)
+11. [About](#about)
 
 With [Device Sync](./device-sync.md) on, most settings travel to your other
 devices. An entry below says when a setting belongs to this device only.
@@ -62,8 +61,46 @@ from Settings or from one of its sections (see
 
 ## General
 
-Everyday behavior, in four groups: Accessibility, Recently deleted, Import, and
-Backup & restore.
+Everyday behavior, in six groups: Language, Formats, Accessibility, Recently
+deleted, Import, and Backup & restore.
+
+### Language
+
+- **App language** (**System default**) — **System default** or one of the
+  bundled languages: English, German, French, Japanese, Danish and Dutch. With
+  **System default**, the app uses your device's language if it is one of
+  those, and English otherwise. It belongs to this device. Figure and call
+  wording follow your [dialect](./dialects.md), not the app language.
+
+### Formats
+
+- **Date format** (**System default**) — **System default**, **Year-month-day**,
+  **Day/month/year**, **Month/day/year** or **Custom…**, with an example of the
+  result. It sets how program event dates look in the Programs list and editor,
+  in a dance's calling history, in printed and emailed set lists, and in dates
+  the app stamps itself (such as when Device Sync last ran). **System default**
+  always shows the year, in all-number form, in the order of your device's
+  region rather than the app language: a phone in Denmark shows `15.7.2026` in
+  any language. A few multilingual regions, such as Belgium, have no single
+  order and use your device language's. The time of day after a date uses the 24-hour clock when your
+  device does.
+
+  A **Custom…** pattern is built from these tokens:
+
+  | Token | Meaning |
+  |---|---|
+  | `yyyy` or `yy` | Year |
+  | `MM` | Month as digits |
+  | `MMM` | Month as a short name |
+  | `MMMM` | Month as a full name |
+  | `d` or `dd` | Day |
+
+  Separate them with a hyphen, slash, dot, comma or space. If the app doesn't
+  recognize a pattern, it says so and uses the system default until you fix it.
+- **First day of week** (**System default**) — **System default**, **Sunday**,
+  **Monday** or **Saturday**. It sets which day starts the week in the date
+  views the app draws itself, such as the this-week strip at the top of the
+  Programs list. Date pickers follow the app language.
 
 ### Accessibility
 
@@ -569,48 +606,6 @@ customizing them.
   [Figure shorthands](./authoring.md#figure-shorthands).
 - **Walkthrough snippets** — your saved per-figure walkthrough wording.
   Deleting a snippet offers **Undo**.
-
-## Language & region
-
-The app's language, and how dates are shown.
-
-### Language
-
-- **App language** (**System default**) — **System default** or one of the
-  bundled languages: English, German, French, Japanese, Danish and Dutch. With
-  **System default**, the app uses your device's language if it is one of
-  those, and English otherwise. It belongs to this device. Figure and call
-  wording follow your [dialect](./dialects.md), not the app language.
-
-### Formats
-
-- **Date format** (**System default**) — **System default**, **Year-month-day**,
-  **Day/month/year**, **Month/day/year** or **Custom…**, with an example of the
-  result. It sets how program event dates look in the Programs list and editor,
-  in a dance's calling history, in printed and emailed set lists, and in dates
-  the app stamps itself (such as when Device Sync last ran). **System default**
-  always shows the year, in all-number form, in the order of your device's
-  region rather than the app language: a phone in Denmark shows `15.7.2026` in
-  any language. A few multilingual regions, such as Belgium, have no single
-  order and use your device language's. The time of day after a date uses the 24-hour clock when your
-  device does.
-
-  A **Custom…** pattern is built from these tokens:
-
-  | Token | Meaning |
-  |---|---|
-  | `yyyy` or `yy` | Year |
-  | `MM` | Month as digits |
-  | `MMM` | Month as a short name |
-  | `MMMM` | Month as a full name |
-  | `d` or `dd` | Day |
-
-  Separate them with a hyphen, slash, dot, comma or space. If the app doesn't
-  recognize a pattern, it says so and uses the system default until you fix it.
-- **First day of week** (**System default**) — **System default**, **Sunday**,
-  **Monday** or **Saturday**. It sets which day starts the week in the date
-  views the app draws itself, such as the this-week strip at the top of the
-  Programs list. Date pickers follow the app language.
 
 ## Defaults
 

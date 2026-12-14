@@ -1849,9 +1849,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get commonSystemDefault => 'System default';
 
   @override
-  String get settingsLanguageRegionTitle => 'Language & region';
-
-  @override
   String get settingsRegionalFormatsHeader => 'Formats';
 
   @override

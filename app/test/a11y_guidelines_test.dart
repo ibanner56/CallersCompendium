@@ -68,7 +68,6 @@ const _settingsSections = [
   'glossary',
   'appearance',
   'dialect',
-  'regional',
   'defaults',
   'updates',
   'experimental',

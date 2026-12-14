@@ -1672,10 +1672,6 @@
   "@commonSystemDefault": {
     "x-sourceSha256": "b0459211f9f76871059135050a2afd9a01e7e41dc32ea58006c51483b9ceab6d"
   },
-  "settingsLanguageRegionTitle": "言語と地域",
-  "@settingsLanguageRegionTitle": {
-    "x-sourceSha256": "003e875495c3de8ac17859bfcc1d92440a8dda08b5fca30e41880def8b7d4b13"
-  },
   "settingsRegionalFormatsHeader": "フォーマット",
   "@settingsRegionalFormatsHeader": {
     "x-sourceSha256": "9f01769a42786d6b549186f1688a1d1da3df5a3d1489cf93b8cea87756ced64e"

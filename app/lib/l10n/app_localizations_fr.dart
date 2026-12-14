@@ -1893,9 +1893,6 @@ class AppLocalizationsFr extends AppLocalizations {
   String get commonSystemDefault => 'Défaut du système';
 
   @override
-  String get settingsLanguageRegionTitle => 'Langue et région';
-
-  @override
   String get settingsRegionalFormatsHeader => 'Formats';
 
   @override

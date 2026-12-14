@@ -43,6 +43,10 @@ class SettingsDropdownRow extends StatelessWidget {
   /// 48 dp at twice the default size, so it outgrows the slot beyond that.
   static const double maxInlineTextScale = 2;
 
+  /// The most of the row's width an inline dropdown may take, leaving the rest
+  /// to the title and its subtitle.
+  static const double maxInlineDropdownShare = 0.75;
+
   /// The setting's name: the row's title, and the dropdown's name for
   /// assistive technology.
   final String title;
@@ -73,7 +77,17 @@ class SettingsDropdownRow extends StatelessWidget {
             title: titleText,
             subtitle: subtitle,
             isThreeLine: isThreeLine,
-            trailing: dropdownBuilder(false, title),
+            // The dropdown is as wide as its widest entry, so a long one (the
+            // date formats, each with an example date) would leave the title
+            // no room, or fill the whole tile, which a ListTile refuses. Cap
+            // it, generously, so only a dropdown that would take nearly the
+            // whole row is cut; a value longer than the cap is cut short.
+            trailing: ConstrainedBox(
+              constraints: BoxConstraints(
+                maxWidth: constraints.maxWidth * maxInlineDropdownShare,
+              ),
+              child: dropdownBuilder(false, title),
+            ),
           );
         }
         return Column(
