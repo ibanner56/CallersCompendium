@@ -695,6 +695,10 @@ class AppLocalizationsNl extends AppLocalizations {
       'Houd je bibliotheek gelijk op je eigen apparaten. Apparaatsynchronisatie staat uit totdat je het aanzet, en er wordt niets verzonden zolang het uit staat.';
 
   @override
+  String get settingsSyncExperimentalNote =>
+      'Apparaatsynchronisatie is experimenteel en kan dus nog veranderen voordat het een gewone functie wordt.';
+
+  @override
   String get settingsSyncEnableTitle => 'Apparaatsynchronisatie aanzetten';
 
   @override
@@ -789,7 +793,7 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get syncRestoredCopyNotice =>
-      'Apparaatsynchronisatie staat uit, omdat deze bibliotheek is hersteld uit een back-up van het apparaat. Zet het weer aan onder Instellingen ▸ Experimenteel ▸ Apparaatsynchronisatie, dan synchroniseert dit apparaat als een nieuw apparaat en niet als het apparaat waar de back-up van komt.';
+      'Apparaatsynchronisatie staat uit, omdat deze bibliotheek is hersteld uit een back-up van het apparaat. Zet het weer aan onder Instellingen ▸ Apparaatsynchronisatie, dan synchroniseert dit apparaat als een nieuw apparaat en niet als het apparaat waar de back-up van komt.';
 
   @override
   String get settingsSyncFailureUnreachable =>

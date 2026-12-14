@@ -111,7 +111,7 @@ new one. It's a clean round trip — see
 Turn on [Device Sync](./device-sync.md) on each device and connect them with
 the same sync phrase. Your dances, programs and most settings then follow you
 from one device to the other. It's an experimental feature, off until you turn
-it on under **Settings ▸ Experimental ▸ Device Sync**. Sync is not a backup, so
+it on under **Settings ▸ Device Sync**. Sync is not a backup, so
 keep exporting backup files too.
 
 To move to a new device once, without keeping the old one in step, a backup file
@@ -358,7 +358,7 @@ animation. More comfort options are covered in [Accessibility](./accessibility.m
 Device Sync shares a change about 30 seconds after you make it, and the other
 device picks it up when it next syncs: when it opens, when you come back to it,
 or when you choose **Sync now**. If a change still hasn't arrived, check these
-on both devices, under **Settings ▸ Experimental ▸ Device Sync**:
+on both devices, under **Settings ▸ Device Sync**:
 
 - **Both are connected to the same store.** Compare **Your sync phrase** and
   the server named under **Status**.
@@ -378,9 +378,9 @@ contacts, and an author's email address; see
 
 ### I've lost my sync phrase.
 
-If any device is still connected, open **Settings ▸ Experimental ▸ Device
-Sync** there and find **Your sync phrase** under **Status**. Choose **Show sync
-phrase** to read it, or **Copy sync phrase** to copy it.
+If any device is still connected, open **Settings ▸ Device Sync** there and
+find **Your sync phrase** under **Status**. Choose **Show sync phrase** to read
+it, or **Copy sync phrase** to copy it.
 
 If no connected device is left, the phrase can't be recovered, and nor can the
 store it opens. Your library is still on each device. Set up a new store from one
@@ -391,7 +391,7 @@ device and connect the others to it; see
 
 The app turns Device Sync off when it sees that a phone or tablet was set up
 from your device's own backup of another one, so the two don't sync as the same
-device. Turn it back on under **Settings ▸ Experimental ▸ Device Sync**, and
+device. Turn it back on under **Settings ▸ Device Sync**, and
 this device connects as a device of its own. See
 [Device backups and restores](./device-sync.md#device-backups-and-restores).
 

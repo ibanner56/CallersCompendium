@@ -648,6 +648,10 @@
   "@settingsSyncIntro": {
     "x-sourceSha256": "da85277e12ccb9b511277697c26ebfc7416a9c9d958389ae1f4ade165e0753b1"
   },
+  "settingsSyncExperimentalNote": "Apparaatsynchronisatie is experimenteel en kan dus nog veranderen voordat het een gewone functie wordt.",
+  "@settingsSyncExperimentalNote": {
+    "x-sourceSha256": "3a1d5a702f9a3c404990a9e946445e4fb40b1ef4647eef7a81af47c4d752dd9e"
+  },
   "settingsSyncEnableTitle": "Apparaatsynchronisatie aanzetten",
   "@settingsSyncEnableTitle": {
     "x-sourceSha256": "4921c5245d4766d1f245acc5fcc43f714fc78550bdb0a0c40da60e21c17cb171"
@@ -740,9 +744,9 @@
   "@settingsSyncStatusSettingsUnreadable": {
     "x-sourceSha256": "ca37e41b6ed2d11c6b10cc81f386b054608b46b292f35d4b47ef8a395e84576b"
   },
-  "syncRestoredCopyNotice": "Apparaatsynchronisatie staat uit, omdat deze bibliotheek is hersteld uit een back-up van het apparaat. Zet het weer aan onder Instellingen ▸ Experimenteel ▸ Apparaatsynchronisatie, dan synchroniseert dit apparaat als een nieuw apparaat en niet als het apparaat waar de back-up van komt.",
+  "syncRestoredCopyNotice": "Apparaatsynchronisatie staat uit, omdat deze bibliotheek is hersteld uit een back-up van het apparaat. Zet het weer aan onder Instellingen ▸ Apparaatsynchronisatie, dan synchroniseert dit apparaat als een nieuw apparaat en niet als het apparaat waar de back-up van komt.",
   "@syncRestoredCopyNotice": {
-    "x-sourceSha256": "68688d2f85a4cbb6308d0663cefe4c30f1b62a53f59d3488138e9cc6aba02df6"
+    "x-sourceSha256": "e7e48810a504ef54221d36a54faf6977211857c464f3c309219f47d85da3e42a"
   },
   "settingsSyncFailureUnreachable": "Kan de synchronisatieserver niet bereiken.",
   "@settingsSyncFailureUnreachable": {

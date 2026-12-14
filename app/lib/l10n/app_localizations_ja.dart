@@ -663,6 +663,10 @@ class AppLocalizationsJa extends AppLocalizations {
       'お手持ちのデバイス間でライブラリを同じ状態に保ちます。デバイス同期は、オンにするまでオフのままで、オフの間は何も送信されません。';
 
   @override
+  String get settingsSyncExperimentalNote =>
+      'デバイス同期は実験的な機能のため、正式な機能になるまでに変更されることがあります。';
+
+  @override
   String get settingsSyncEnableTitle => 'デバイス同期をオンにする';
 
   @override
@@ -752,7 +756,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get syncRestoredCopyNotice =>
-      'このライブラリはデバイスのバックアップから復元されたため、デバイス同期はオフになっています。設定 ▸ 実験的 ▸ デバイス同期 でもう一度オンにすると、このデバイスはバックアップ元のデバイスとしてではなく、新しいデバイスとして同期します。';
+      'このライブラリはデバイスのバックアップから復元されたため、デバイス同期はオフになっています。設定 ▸ デバイス同期 でもう一度オンにすると、このデバイスはバックアップ元のデバイスとしてではなく、新しいデバイスとして同期します。';
 
   @override
   String get settingsSyncFailureUnreachable => '同期サーバーに接続できませんでした。';

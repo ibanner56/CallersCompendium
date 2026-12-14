@@ -43,6 +43,7 @@ import 'package:compendium_app/src/data/walkthrough_snippet_library_scope.dart';
 import 'package:compendium_app/src/diagnostics/crash_reporter.dart';
 import 'package:compendium_app/src/diagnostics/error_log.dart';
 import 'package:compendium_app/src/screens/glossary/custom_figures_screen.dart';
+import 'package:compendium_app/src/screens/settings/device_sync_section.dart';
 import 'package:compendium_app/src/screens/settings/settings_search.dart';
 import 'package:compendium_app/src/screens/settings/settings_section.dart';
 import 'package:compendium_app/src/screens/settings_screen.dart';
@@ -381,13 +382,9 @@ Future<void> _openThemeScreen(WidgetTester tester) async {
 // Tests
 // ---------------------------------------------------------------------------
 
-/// Opens the Device Sync section of the Experimental pane when it starts
-/// collapsed (sync off); a no-op when it is already open.
-Future<void> _expandSyncSection(WidgetTester tester) async {
-  if (find.byKey(const ValueKey('sync-enabled-toggle')).evaluate().isNotEmpty) {
-    return;
-  }
-  await tester.tap(find.byKey(const ValueKey('sync-section')));
+/// Opens Settings ▸ Device Sync from the section list.
+Future<void> _openDeviceSync(WidgetTester tester) async {
+  await tester.tap(find.byKey(const ValueKey('settings-nav-deviceSync')));
   await tester.pumpAndSettle();
 }
 
@@ -2629,13 +2626,8 @@ void main() {
       expect(find.widgetWithText(SectionHeader, 'Easter eggs'), findsOneWidget);
     });
     group('SettingsScreen — Device Sync (ADR-004/W13)', () {
-      Future<void> openExperimental(WidgetTester tester) async {
-        await tester.tap(
-          find.byKey(const ValueKey('settings-nav-experimental')),
-        );
-        await tester.pumpAndSettle();
-        await _expandSyncSection(tester);
-      }
+      Future<void> openDeviceSync(WidgetTester tester) =>
+          _openDeviceSync(tester);
 
       setUp(() {
         _syncNetwork.kind = SyncNetworkKind.unmetered;
@@ -2643,40 +2635,67 @@ void main() {
         _pairingProbeFactory = null;
       });
 
-      testWidgets('lives under Experimental, not as its own settings section', (
-        tester,
-      ) async {
+      testWidgets('has its own section between Defaults and Updates, and '
+          'Experimental no longer holds it', (tester) async {
         await _pumpSettings(tester);
-        // The section list is the navigation; Device Sync must not be an entry.
-        expect(find.text('Device Sync'), findsNothing);
-
-        await tester.tap(
-          find.byKey(const ValueKey('settings-nav-experimental')),
-        );
-        await tester.pumpAndSettle();
-        expect(find.text('Device Sync'), findsOneWidget);
+        final nav = find.byKey(const ValueKey('settings-nav-deviceSync'));
+        expect(nav, findsOneWidget);
         expect(
-          find.byKey(const ValueKey('sync-enabled-toggle')),
-          findsNothing,
-          reason: 'collapsed while sync is off',
+          find.descendant(
+            of: nav,
+            matching: find.byIcon(Icons.phonelink_outlined),
+          ),
+          findsOneWidget,
         );
+        double top(String section) =>
+            tester.getTopLeft(find.byKey(ValueKey('settings-nav-$section'))).dy;
+        expect(top('defaults'), lessThan(top('deviceSync')));
+        expect(top('deviceSync'), lessThan(top('updates')));
 
-        await _expandSyncSection(tester);
+        // Its own page: the switch is in view with sync off, with no group
+        // to open first.
+        await _openDeviceSync(tester);
         expect(
           find.byKey(const ValueKey('sync-enabled-toggle')),
           findsOneWidget,
         );
-      });
+        // Out of the Experimental pane, the page says so itself.
+        expect(
+          find.text(
+            'Device Sync is experimental, so it may change before it '
+            'becomes a regular feature.',
+          ),
+          findsOneWidget,
+        );
+        expect(
+          find.descendant(of: nav, matching: find.byIcon(Icons.phonelink)),
+          findsOneWidget,
+          reason: 'the filled icon marks the selected section',
+        );
 
-      testWidgets('starts expanded while sync is on, so its status is in '
-          'view', (tester) async {
-        final harness = await _pumpSettings(tester);
-        await harness.repos.settings.set('sync_enabled', true);
-        await SyncScope.of(tester.element(find.byType(SettingsScreen))).load();
         await tester.tap(
           find.byKey(const ValueKey('settings-nav-experimental')),
         );
         await tester.pumpAndSettle();
+        // Scoped to the Experimental pane's own text, so a leftover group
+        // there is caught whatever its keys, open or collapsed (a collapsed
+        // group still shows its heading).
+        final pane = find.byType(ExperimentalSection);
+        expect(pane, findsOneWidget);
+        for (final text in ['Device Sync', 'Turn on Device Sync']) {
+          expect(
+            find.descendant(of: pane, matching: find.text(text)),
+            findsNothing,
+            reason: text,
+          );
+        }
+      });
+
+      testWidgets('shows its status while sync is on', (tester) async {
+        final harness = await _pumpSettings(tester);
+        await harness.repos.settings.set('sync_enabled', true);
+        await SyncScope.of(tester.element(find.byType(SettingsScreen))).load();
+        await _openDeviceSync(tester);
 
         expect(find.byKey(const ValueKey('sync-status')), findsOneWidget);
       });
@@ -2685,7 +2704,7 @@ void main() {
         tester,
       ) async {
         final harness = await _pumpSettings(tester);
-        await openExperimental(tester);
+        await openDeviceSync(tester);
 
         expect(
           tester
@@ -2703,7 +2722,7 @@ void main() {
       testWidgets('says so when the saved sync settings could not be read, '
           'even though sync is off', (tester) async {
         await _pumpSettings(tester, syncSettingsUnreadable: true);
-        await openExperimental(tester);
+        await openDeviceSync(tester);
 
         expect(
           find.byKey(const ValueKey('sync-settings-unreadable')),
@@ -2720,19 +2739,14 @@ void main() {
       });
 
       testWidgets(
-        'a load that fails later (a backup restore) expands a collapsed '
-        'section to show the notice',
+        'a load that fails later (a backup restore) shows the notice on '
+        'the open section',
         (tester) async {
           final harness = await _pumpSettings(tester);
-          // Navigate only: the section must still be collapsed (sync is off).
-          await tester.tap(
-            find.byKey(const ValueKey('settings-nav-experimental')),
-          );
-          await tester.pumpAndSettle();
+          await _openDeviceSync(tester);
           expect(
-            find.byKey(const ValueKey('sync-enabled-toggle')),
+            find.byKey(const ValueKey('sync-settings-unreadable')),
             findsNothing,
-            reason: 'sync is off, so the section starts collapsed',
           );
 
           harness.syncSettings.failing = true;
@@ -2753,7 +2767,7 @@ void main() {
         tester,
       ) async {
         await _pumpSettings(tester);
-        await openExperimental(tester);
+        await openDeviceSync(tester);
 
         expect(
           find.byKey(const ValueKey('sync-settings-unreadable')),
@@ -2765,7 +2779,7 @@ void main() {
         tester,
       ) async {
         final harness = await _pumpSettings(tester);
-        await openExperimental(tester);
+        await openDeviceSync(tester);
 
         await tester.tap(find.byKey(const ValueKey('sync-enabled-toggle')));
         await tester.pumpAndSettle();
@@ -2782,7 +2796,7 @@ void main() {
       testWidgets('exclude-imports is off by default and persists when toggled '
           '(ADR-004/W13 PR3)', (tester) async {
         final harness = await _pumpSettings(tester);
-        await openExperimental(tester);
+        await openDeviceSync(tester);
         await tester.tap(find.byKey(const ValueKey('sync-enabled-toggle')));
         await tester.pumpAndSettle();
 
@@ -2817,7 +2831,7 @@ void main() {
         'it on removes nothing, turning it off republishes',
         (tester) async {
           await _pumpSettings(tester);
-          await openExperimental(tester);
+          await openDeviceSync(tester);
           await tester.tap(find.byKey(const ValueKey('sync-enabled-toggle')));
           await tester.pumpAndSettle();
 
@@ -2854,7 +2868,7 @@ void main() {
         );
         await controller.setEnabled(true);
         await controller.load();
-        await openExperimental(tester);
+        await openDeviceSync(tester);
         return harness.repos;
       }
 
@@ -3006,7 +3020,7 @@ void main() {
         tester,
       ) async {
         await _pumpSettings(tester);
-        await openExperimental(tester);
+        await openDeviceSync(tester);
         await tester.tap(find.byKey(const ValueKey('sync-enabled-toggle')));
         await tester.pumpAndSettle();
 
@@ -3035,7 +3049,7 @@ void main() {
               .toIso8601String(),
         );
         await controller.load();
-        await openExperimental(tester);
+        await openDeviceSync(tester);
 
         expect(
           find.byKey(const ValueKey('sync-expiry-warning')),
@@ -3065,7 +3079,7 @@ void main() {
           );
           addTearDown(_syncCoordinator!.dispose);
           _syncNetwork.kind = SyncNetworkKind.metered;
-          await openExperimental(tester);
+          await openDeviceSync(tester);
 
           await tester.tap(find.byKey(const ValueKey('sync-now')));
           await tester.pumpAndSettle();
@@ -3073,6 +3087,89 @@ void main() {
           expect(
             find.textContaining('Sync only on Wi-Fi is on'),
             findsOneWidget,
+          );
+        },
+      );
+
+      testWidgets(
+        'a request to show the WiFi setting scrolls it back into view from '
+        'the bottom of a short page',
+        (tester) async {
+          // A short page scrolled to its foot puts the switch well past any
+          // lazy list's cache extent: routing must not depend on the switch
+          // having been built.
+          final harness = await _pumpSettings(tester);
+          await harness.repos.settings.set('sync_id', 'correct horse battery');
+          final controller = SyncScope.of(
+            tester.element(find.byType(SettingsScreen)),
+          );
+          await controller.setEnabled(true);
+          await controller.load();
+          await openDeviceSync(tester);
+          await tester.binding.setSurfaceSize(const Size(1000, 420));
+          await tester.pumpAndSettle();
+
+          final wifi = find.text('Sync only on Wi-Fi');
+          final page = find.descendant(
+            of: find.byType(DeviceSyncSection),
+            matching: find.byType(Scrollable),
+          );
+          await tester.scrollUntilVisible(
+            find.byKey(const ValueKey('sync-wipe')),
+            100,
+            scrollable: page.first,
+          );
+          await tester.pumpAndSettle();
+          expect(wifi.hitTestable(), findsNothing, reason: 'scrolled away');
+
+          // What a manual attempt on a metered connection does (the test
+          // above taps Sync now for it): ask the page to show the switch.
+          controller.wifiSettingRequests.value++;
+          await tester.pumpAndSettle();
+
+          expect(wifi.hitTestable(), findsOneWidget);
+        },
+      );
+
+      testWidgets(
+        'keeps its last row clear of the bottom safe area, as the other '
+        'panes do',
+        (tester) async {
+          final harness = await _pumpSettings(tester);
+          // A home indicator or gesture bar: 34 logical pixels.
+          tester.view.padding = FakeViewPadding(
+            bottom: 34 * tester.view.devicePixelRatio,
+          );
+          addTearDown(tester.view.resetPadding);
+          await harness.repos.settings.set('sync_id', 'correct horse battery');
+          await harness.repos.settings.set(
+            'sync_endpoint',
+            'https://sync.example.test/',
+          );
+          await harness.repos.settings.set('sync_device_id', 'this_device');
+          final controller = SyncScope.of(
+            tester.element(find.byType(SettingsScreen)),
+          );
+          await controller.setEnabled(true);
+          await controller.load();
+          await openDeviceSync(tester);
+          await tester.binding.setSurfaceSize(const Size(1000, 420));
+          await tester.pumpAndSettle();
+
+          final page = find
+              .descendant(
+                of: find.byType(DeviceSyncSection),
+                matching: find.byType(Scrollable),
+              )
+              .first;
+          final position = tester.state<ScrollableState>(page).position;
+          position.jumpTo(position.maxScrollExtent);
+          await tester.pumpAndSettle();
+
+          final last = find.byKey(const ValueKey('sync-wipe'));
+          expect(
+            tester.getBottomLeft(last).dy,
+            lessThanOrEqualTo(tester.getBottomLeft(page).dy - 34),
           );
         },
       );
@@ -3098,7 +3195,7 @@ void main() {
                 : const SyncPassResult(SyncPassStatus.completed),
           );
           addTearDown(_syncCoordinator!.dispose);
-          await openExperimental(tester);
+          await openDeviceSync(tester);
 
           // A completed pass first, to establish a last-synced time.
           await tester.tap(find.byKey(const ValueKey('sync-now')));
@@ -3139,7 +3236,7 @@ void main() {
                 const SyncPassResult(SyncPassStatus.staleEpoch),
           );
           addTearDown(_syncCoordinator!.dispose);
-          await openExperimental(tester);
+          await openDeviceSync(tester);
 
           await tester.tap(find.byKey(const ValueKey('sync-now')));
           await tester.pumpAndSettle();
@@ -3168,7 +3265,7 @@ void main() {
                 const SyncPassResult(SyncPassStatus.replacementRequired),
           );
           addTearDown(_syncCoordinator!.dispose);
-          await openExperimental(tester);
+          await openDeviceSync(tester);
 
           await tester.tap(find.byKey(const ValueKey('sync-now')));
           await tester.pumpAndSettle();
@@ -3197,7 +3294,7 @@ void main() {
                 const SyncPassResult(SyncPassStatus.firstTimeStoreRequired),
           );
           addTearDown(_syncCoordinator!.dispose);
-          await openExperimental(tester);
+          await openDeviceSync(tester);
 
           await tester.tap(find.byKey(const ValueKey('sync-now')));
           await tester.pumpAndSettle();
@@ -3256,7 +3353,7 @@ void main() {
             },
           );
           addTearDown(_syncCoordinator!.dispose);
-          await openExperimental(tester);
+          await openDeviceSync(tester);
           return (controller: controller, passes: passes, repos: harness.repos);
         }
 
@@ -4161,7 +4258,7 @@ void main() {
           // controller never learns a replacement is pending and the real
           // dialog never opens.
           controller.attachCoordinator(_syncCoordinator);
-          await openExperimental(tester);
+          await openDeviceSync(tester);
 
           // One success first, so the stale line the bug fell back to is
           // actually available to fall back to.
@@ -4222,7 +4319,7 @@ void main() {
           );
           addTearDown(_syncCoordinator!.dispose);
           controller.attachCoordinator(_syncCoordinator);
-          await openExperimental(tester);
+          await openDeviceSync(tester);
 
           await tester.tap(find.byKey(const ValueKey('sync-now')));
           await tester.pumpAndSettle();
@@ -4260,7 +4357,7 @@ void main() {
           );
           await controller.setEnabled(true);
           await controller.load();
-          await openExperimental(tester);
+          await openDeviceSync(tester);
           return controller;
         }
 
@@ -4392,7 +4489,7 @@ void main() {
           );
           await controller.setEnabled(true);
           await controller.load();
-          await openExperimental(tester);
+          await openDeviceSync(tester);
 
           expect(find.byKey(const ValueKey('sync-id')), findsOneWidget);
           expect(tester.takeException(), isNull);
@@ -4400,7 +4497,7 @@ void main() {
 
         testWidgets('is absent until a store is connected', (tester) async {
           await _pumpSettings(tester);
-          await openExperimental(tester);
+          await openDeviceSync(tester);
           await tester.tap(find.byKey(const ValueKey('sync-enabled-toggle')));
           await tester.pumpAndSettle();
 
@@ -4487,13 +4584,13 @@ void main() {
           );
           await controller.setEnabled(true);
           await controller.load();
-          await openExperimental(tester);
+          await openDeviceSync(tester);
           return harness.repos;
         }
 
         testWidgets('is offered only while paired', (tester) async {
           await _pumpSettings(tester);
-          await openExperimental(tester);
+          await openDeviceSync(tester);
           await tester.tap(find.byKey(const ValueKey('sync-enabled-toggle')));
           await tester.pumpAndSettle();
           expect(find.byKey(const ValueKey('sync-disconnect')), findsNothing);
@@ -4863,7 +4960,7 @@ void main() {
           );
           await controller.setEnabled(true);
           await controller.load();
-          await openExperimental(tester);
+          await openDeviceSync(tester);
           return harness.repos;
         }
 
@@ -4901,7 +4998,7 @@ void main() {
           tester,
         ) async {
           await _pumpSettings(tester);
-          await openExperimental(tester);
+          await openDeviceSync(tester);
           await tester.tap(find.byKey(const ValueKey('sync-enabled-toggle')));
           await tester.pumpAndSettle();
 
@@ -5286,7 +5383,7 @@ void main() {
                 throw StateError('sync isolate crashed'),
           );
           addTearDown(_syncCoordinator!.dispose);
-          await openExperimental(tester);
+          await openDeviceSync(tester);
 
           await tester.tap(find.byKey(const ValueKey('sync-now')));
           await tester.pumpAndSettle();
@@ -5298,20 +5395,15 @@ void main() {
     });
 
     group('SyncPairingScreen (ADR-004/W13 PR2)', () {
-      Future<void> openExperimental(WidgetTester tester) async {
-        await tester.tap(
-          find.byKey(const ValueKey('settings-nav-experimental')),
-        );
-        await tester.pumpAndSettle();
-        await _expandSyncSection(tester);
-      }
+      Future<void> openDeviceSync(WidgetTester tester) =>
+          _openDeviceSync(tester);
 
       Future<void> enableAndOpenPairing(
         WidgetTester tester, {
         BackupSaver? backupSaver,
       }) async {
         await _pumpSettings(tester, backupSaver: backupSaver);
-        await openExperimental(tester);
+        await openDeviceSync(tester);
         await tester.tap(find.byKey(const ValueKey('sync-enabled-toggle')));
         await tester.pumpAndSettle();
         await tester.tap(find.byKey(const ValueKey('sync-connect')));
@@ -5365,7 +5457,7 @@ void main() {
             ),
           );
           addTearDown(_syncCoordinator!.dispose);
-          await openExperimental(tester);
+          await openDeviceSync(tester);
           await tester.tap(find.byKey(const ValueKey('sync-enabled-toggle')));
           await tester.pumpAndSettle();
           await tester.tap(find.byKey(const ValueKey('sync-connect')));
@@ -5547,7 +5639,7 @@ void main() {
             ),
           );
           final harness = await _pumpSettings(tester);
-          await openExperimental(tester);
+          await openDeviceSync(tester);
           await tester.tap(find.byKey(const ValueKey('sync-enabled-toggle')));
           await tester.pumpAndSettle();
           await tester.tap(find.byKey(const ValueKey('sync-connect')));
@@ -5602,7 +5694,7 @@ void main() {
             },
           );
           final harness = await _pumpSettings(tester);
-          await openExperimental(tester);
+          await openDeviceSync(tester);
           await tester.tap(find.byKey(const ValueKey('sync-enabled-toggle')));
           await tester.pumpAndSettle();
           await tester.tap(find.byKey(const ValueKey('sync-connect')));
@@ -5686,7 +5778,7 @@ void main() {
           );
         };
         final harness = await _pumpSettings(tester);
-        await openExperimental(tester);
+        await openDeviceSync(tester);
         await tester.tap(find.byKey(const ValueKey('sync-enabled-toggle')));
         await tester.pumpAndSettle();
         await tester.tap(find.byKey(const ValueKey('sync-connect')));
@@ -5887,7 +5979,7 @@ void main() {
           );
         };
         final harness = await _pumpSettings(tester);
-        await openExperimental(tester);
+        await openDeviceSync(tester);
         await tester.tap(find.byKey(const ValueKey('sync-enabled-toggle')));
         await tester.pumpAndSettle();
         expect(
@@ -6295,7 +6387,7 @@ void main() {
         (tester) async {
           stubCreateProbe();
           final harness = await _pumpSettings(tester);
-          await openExperimental(tester);
+          await openDeviceSync(tester);
           await tester.tap(find.byKey(const ValueKey('sync-enabled-toggle')));
           await tester.pumpAndSettle();
           stubCoordinator(harness.repos);
@@ -6350,7 +6442,7 @@ void main() {
           (tester) async {
             stubCreateProbe();
             final harness = await _pumpSettings(tester);
-            await openExperimental(tester);
+            await openDeviceSync(tester);
             await tester.tap(find.byKey(const ValueKey('sync-enabled-toggle')));
             await tester.pumpAndSettle();
             stubCoordinator(harness.repos, duplicateCount: duplicates);
@@ -6433,7 +6525,7 @@ void main() {
           (tester) async {
             stubCreateProbe();
             final harness = await _pumpSettings(tester);
-            await openExperimental(tester);
+            await openDeviceSync(tester);
             await tester.tap(find.byKey(const ValueKey('sync-enabled-toggle')));
             await tester.pumpAndSettle();
             if (variant.status case final status?) {
@@ -6471,7 +6563,7 @@ void main() {
       ) async {
         stubCreateProbe();
         final harness = await _pumpSettings(tester);
-        await openExperimental(tester);
+        await openDeviceSync(tester);
         await tester.tap(find.byKey(const ValueKey('sync-enabled-toggle')));
         await tester.pumpAndSettle();
         stubCoordinator(
@@ -6532,13 +6624,8 @@ void main() {
     });
 
     group('Replacement dialog (ADR-004/W13 PR2, spec §6.14 item 6)', () {
-      Future<void> openExperimental(WidgetTester tester) async {
-        await tester.tap(
-          find.byKey(const ValueKey('settings-nav-experimental')),
-        );
-        await tester.pumpAndSettle();
-        await _expandSyncSection(tester);
-      }
+      Future<void> openDeviceSync(WidgetTester tester) =>
+          _openDeviceSync(tester);
 
       setUp(() {
         _syncNetwork.kind = SyncNetworkKind.unmetered;
@@ -6573,7 +6660,7 @@ void main() {
           );
           addTearDown(_syncCoordinator!.dispose);
           controller.attachCoordinator(_syncCoordinator);
-          await openExperimental(tester);
+          await openDeviceSync(tester);
 
           await tester.tap(find.byKey(const ValueKey('sync-now')));
           await tester.pumpAndSettle();
@@ -6651,7 +6738,7 @@ void main() {
           );
           addTearDown(_syncCoordinator!.dispose);
           controller.attachCoordinator(_syncCoordinator);
-          await openExperimental(tester);
+          await openDeviceSync(tester);
 
           await tester.tap(find.byKey(const ValueKey('sync-now')));
           await tester.pumpAndSettle();
@@ -6739,7 +6826,7 @@ void main() {
           );
           addTearDown(_syncCoordinator!.dispose);
           controller.attachCoordinator(_syncCoordinator);
-          await openExperimental(tester);
+          await openDeviceSync(tester);
 
           await tester.tap(find.byKey(const ValueKey('sync-now')));
           await tester.pumpAndSettle();
@@ -6807,7 +6894,7 @@ void main() {
           );
           addTearDown(_syncCoordinator!.dispose);
           controller.attachCoordinator(_syncCoordinator);
-          await openExperimental(tester);
+          await openDeviceSync(tester);
 
           await tester.tap(find.byKey(const ValueKey('sync-now')));
           await tester.pumpAndSettle();
@@ -6864,7 +6951,7 @@ void main() {
           );
           addTearDown(_syncCoordinator!.dispose);
           controller.attachCoordinator(_syncCoordinator);
-          await openExperimental(tester);
+          await openDeviceSync(tester);
 
           await tester.tap(find.byKey(const ValueKey('sync-now')));
           await tester.pumpAndSettle();
@@ -6947,7 +7034,7 @@ void main() {
           );
           addTearDown(_syncCoordinator!.dispose);
           controller.attachCoordinator(_syncCoordinator);
-          await openExperimental(tester);
+          await openDeviceSync(tester);
 
           await tester.tap(find.byKey(const ValueKey('sync-now')));
           await tester.pumpAndSettle();
@@ -7022,7 +7109,7 @@ void main() {
           );
           addTearDown(_syncCoordinator!.dispose);
           controller.attachCoordinator(_syncCoordinator);
-          await openExperimental(tester);
+          await openDeviceSync(tester);
 
           await tester.tap(find.byKey(const ValueKey('sync-now')));
           await tester.pumpAndSettle();
@@ -7074,7 +7161,7 @@ void main() {
           await controller.syncNow();
           expect(controller.replacementPending, isTrue);
 
-          await openExperimental(tester);
+          await openDeviceSync(tester);
 
           expect(tester.takeException(), isNull);
           expect(
@@ -7117,7 +7204,7 @@ void main() {
           );
           addTearDown(_syncCoordinator!.dispose);
           controller.attachCoordinator(_syncCoordinator);
-          await openExperimental(tester);
+          await openDeviceSync(tester);
 
           await tester.tap(find.byKey(const ValueKey('sync-now')));
           await tester.pumpAndSettle();
@@ -7172,7 +7259,7 @@ void main() {
           );
           addTearDown(_syncCoordinator!.dispose);
           controller.attachCoordinator(_syncCoordinator);
-          await openExperimental(tester);
+          await openDeviceSync(tester);
 
           await tester.tap(find.byKey(const ValueKey('sync-now')));
           await tester.pumpAndSettle();
@@ -7511,12 +7598,12 @@ void main() {
         tester.element(find.byType(SettingsScreen)),
       );
       const disconnect = ValueKey(
-        'settings-search-result-experimental.syncDisconnect',
+        'settings-search-result-deviceSync.disconnect',
       );
 
       await tester.enterText(find.byKey(searchField), 'disconnect');
       await tester.pumpAndSettle();
-      // Not connected: Experimental has no such row, so it is not offered.
+      // Not connected: Device Sync has no such row, so it is not offered.
       expect(find.byKey(disconnect), findsNothing);
 
       await harness.repos.settings.set('sync_id', 'alpha-bravo-charlie-delta');
@@ -7531,6 +7618,28 @@ void main() {
 
       // Connected: the results follow the state while the query stays typed.
       expect(find.byKey(disconnect), findsOneWidget);
+
+      // And choosing it, on a window too short to show the row at first,
+      // brings the row near the foot of the page into view.
+      await tester.binding.setSurfaceSize(const Size(1000, 420));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(disconnect));
+      await tester.pumpAndSettle();
+      expect(
+        find.byKey(const ValueKey('sync-disconnect')).hitTestable(),
+        findsOneWidget,
+      );
+      // The row was below the fold: choosing it scrolled the page.
+      final page = find
+          .descendant(
+            of: find.byType(DeviceSyncSection),
+            matching: find.byType(Scrollable),
+          )
+          .first;
+      expect(
+        tester.state<ScrollableState>(page).position.pixels,
+        greaterThan(0),
+      );
     });
 
     testWidgets('the custom date pattern is not offered while Date format is '

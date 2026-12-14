@@ -648,6 +648,10 @@
   "@settingsSyncIntro": {
     "x-sourceSha256": "da85277e12ccb9b511277697c26ebfc7416a9c9d958389ae1f4ade165e0753b1"
   },
+  "settingsSyncExperimentalNote": "La synchronisation des appareils est expérimentale : elle peut encore changer avant de devenir une fonctionnalité à part entière.",
+  "@settingsSyncExperimentalNote": {
+    "x-sourceSha256": "3a1d5a702f9a3c404990a9e946445e4fb40b1ef4647eef7a81af47c4d752dd9e"
+  },
   "settingsSyncEnableTitle": "Activer la synchronisation des appareils",
   "@settingsSyncEnableTitle": {
     "x-sourceSha256": "4921c5245d4766d1f245acc5fcc43f714fc78550bdb0a0c40da60e21c17cb171"
@@ -740,9 +744,9 @@
   "@settingsSyncStatusSettingsUnreadable": {
     "x-sourceSha256": "ca37e41b6ed2d11c6b10cc81f386b054608b46b292f35d4b47ef8a395e84576b"
   },
-  "syncRestoredCopyNotice": "La synchronisation des appareils est désactivée, car cette bibliothèque a été restaurée à partir d’une sauvegarde de l’appareil. Réactivez-la dans Paramètres ▸ Expérimental ▸ Synchronisation des appareils : cet appareil se synchronisera alors comme un nouvel appareil, et non comme celui dont provient la sauvegarde.",
+  "syncRestoredCopyNotice": "La synchronisation des appareils est désactivée, car cette bibliothèque a été restaurée à partir d’une sauvegarde de l’appareil. Réactivez-la dans Paramètres ▸ Synchronisation des appareils : cet appareil se synchronisera alors comme un nouvel appareil, et non comme celui dont provient la sauvegarde.",
   "@syncRestoredCopyNotice": {
-    "x-sourceSha256": "68688d2f85a4cbb6308d0663cefe4c30f1b62a53f59d3488138e9cc6aba02df6"
+    "x-sourceSha256": "e7e48810a504ef54221d36a54faf6977211857c464f3c309219f47d85da3e42a"
   },
   "settingsSyncFailureUnreachable": "Impossible de joindre le serveur de synchronisation.",
   "@settingsSyncFailureUnreachable": {
