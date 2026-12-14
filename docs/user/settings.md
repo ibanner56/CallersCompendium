@@ -787,6 +787,7 @@ becomes a regular feature.
 - **Skip unused imported dances** (off) — uploads less from a large imported
   collection; a dance used in a program, or linked from another dance, is
   always included.
+
 Under **Status**, once Device Sync is on:
 
 - **Your sync phrase** — once this device is connected; hidden until you choose
