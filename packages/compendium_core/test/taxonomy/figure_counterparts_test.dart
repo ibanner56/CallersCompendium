@@ -195,6 +195,19 @@ void main() {
       expect(twin?.params['hand'], 'right');
     });
 
+    // Contra v41 (#3022): a circle or star that names who does it keeps that
+    // in an English dance, instead of mapping to a figure that cannot say so.
+    for (final move in ['circle', 'star']) {
+      test('a $move by some dancers maps to the ECD $move with them', () {
+        final twin = counterparts.fullTwin(
+          _f(move, {'who': 'role1s', 'beats': 8}),
+          DanceForm.ecd,
+        );
+        expect(twin?.move, 'ecd_$move');
+        expect(twin?.params['who'], ['role1s']);
+      });
+    }
+
     test('never in a dance of the figure\'s own form', () {
       expect(
         counterparts.fullTwin(

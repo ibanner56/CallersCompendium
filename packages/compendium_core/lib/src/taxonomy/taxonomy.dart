@@ -298,7 +298,8 @@ class Taxonomy {
   /// walk's `faceWhom` (v41, #2911) unless it names dancers and the ender is
   /// `face`, a contra corners' `fraction` (v41) unless it is half, and a
   /// petronella's `twoPerson`, `who`, `places` and `direction` (v41) at a
-  /// plain petronella's values. None is an entry
+  /// plain petronella's values, and a circle's or star's `who` (v41, #3022)
+  /// at `everyone`. None is an entry
   /// default, so a figure that states none stores no such key, and a peer on
   /// an older taxonomy (whose `validateFigure` rejects a param it does not
   /// know) only ever meets one on a figure that states it. Every path that fills a figure's params from
@@ -415,7 +416,11 @@ class Taxonomy {
           // Contra v41: a petronella states each of these only while it is not
           // what a plain petronella is.
           ('petronella', petronellaTwoPersonParam) => value != true,
-          ('petronella', 'who') => value == 'everyone',
+          ('petronella', 'who') ||
+          // Contra v41 (#3022): a circle or star states `who` only while it
+          // names someone other than the whole set.
+          ('circle', 'who') ||
+          ('star', 'who') => value == 'everyone',
           ('petronella', 'places') => value == 1,
           ('petronella', 'direction') => value == 'right',
           _ => false,

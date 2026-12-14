@@ -363,6 +363,19 @@ const List<FigureMatch? Function(String)> _recognizers =
 
 // --- Recognizers ------------------------------------------------------------
 
+/// A leading dancer set that is not `everyone`, or null with [s] left where it
+/// was. For a figure whose display names who does it only while it is not the
+/// whole set (a circle, a star).
+String? _optionalSubject(_Scan s) {
+  final save = s.pos;
+  final who = _subject(s);
+  if (who == null || who == 'everyone') {
+    s.reset(save);
+    return null;
+  }
+  return who;
+}
+
 /// swingWords: `<who> [balance &] [long] swing`.
 FigureMatch? _swing(String text) {
   final s = _Scan(text);
@@ -569,12 +582,16 @@ FigureMatch? _circle(String text) {
   }
   s.reset(singleFileSave);
 
+  // The app's own display leads with who circles while it is not everyone
+  // (taxonomy v41, #3022), so that line reads back.
+  final who = _optionalSubject(s);
   final singleFile = s.eatPhrase('single file');
   if (!s.eat('circle')) return null;
   final turn = _leftRight(s.peek());
   if (turn == null) return null;
   s.take();
   final params = <String, Object?>{
+    'who': ?who,
     'direction': turn,
     if (singleFile) 'singleFile': true,
   };
@@ -1971,11 +1988,14 @@ FigureMatch? _rightLeftThrough(String text) {
 /// handsAcross}`); any text trailing the count survives verbatim as the note.
 FigureMatch? _star(String text) {
   final s = _Scan(text);
+  // Who stars leads the app's own display while it is not everyone (taxonomy
+  // v41, #3022), so that line reads back.
+  final who = _optionalSubject(s);
   if (!s.eat('star')) return null;
   final hand = _leftRight(s.peek());
   if (hand == null) return null;
   s.take();
-  final params = <String, Object?>{'hand': hand};
+  final params = <String, Object?>{'who': ?who, 'hand': hand};
   // Optional grip clause "- <grip> -"; only consumed as a complete unit so a
   // stray leading dash never derails the count read.
   final gripSave = s.pos;

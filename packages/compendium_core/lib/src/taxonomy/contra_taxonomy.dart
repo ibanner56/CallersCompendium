@@ -1924,6 +1924,11 @@ final Taxonomy contraTaxonomy = Taxonomy(
         // `_singleFileCircleRecognizer` in `callersbox_figure_dialect.dart`.
         'singleFile': ParamSpec(ParamKind.flag, defaultValue: false),
         'beats': ParamSpec(ParamKind.beats, defaultValue: 8),
+        // v41 (#3022): who circles, when it is not the whole set. Last, so the
+        // editor shows it under "More options". Stored and displayed only
+        // while it is not `everyone`, and not in `renderTemplate`, so
+        // canonical text is unchanged (a petronella's `who` works the same).
+        'who': ParamSpec(ParamKind.dancerSet, defaultValue: 'everyone'),
       },
       renderTemplate: '{move} {direction} {places}',
       goodBeats: [8],
@@ -1955,6 +1960,8 @@ final Taxonomy contraTaxonomy = Taxonomy(
           choices: ['none', 'wristGrip', 'handsAcross'],
         ),
         'beats': ParamSpec(ParamKind.beats, defaultValue: 8),
+        // v41 (#3022): who stars, as `circle.who`.
+        'who': ParamSpec(ParamKind.dancerSet, defaultValue: 'everyone'),
       },
       renderTemplate: '{move} {hand} {places}',
       goodBeats: [8],

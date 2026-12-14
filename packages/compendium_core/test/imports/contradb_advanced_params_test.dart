@@ -178,7 +178,9 @@ void main() {
         // name says; any other shape or subject is a `balance`.
         'balance_the_ring': ['formation', 'formationText', 'hand', 'who'],
         'butterfly_whirl': ['direction', 'who'],
-        'circle': ['singleFile'],
+        // ContraDB's circle and star name no one: the whole set does them
+        // (taxonomy v41, #3022).
+        'circle': ['singleFile', 'who'],
         // ContraDB's contra corners has no fraction (taxonomy v41, #2847).
         'contra_corners': ['custom', 'fraction'],
         'do_si_do': ['center'],
@@ -219,6 +221,7 @@ void main() {
         'slice': ['by', 'return'],
         // ContraDB never says whom the dancers pick up (#843); its `who` is
         // the center (taxonomy v41, #2789).
+        'star': ['who'],
         'star_promenade': ['who'],
         'swing': ['endFacing'],
         'turn_alone': ['custom'],

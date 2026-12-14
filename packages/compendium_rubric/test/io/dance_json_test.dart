@@ -519,6 +519,31 @@ void main() {
       expect(error.path, 'figures[0].params.twoPlaces');
     });
 
+    // Taxonomy v41 (#3022): a circle or star may name who does it. The
+    // compiler turns the whole ring, so any other set is deferred rather than
+    // compiled as the whole ring's.
+    for (final move in ['circle', 'star']) {
+      for (final who in ['role1s', 'ones', 'partners']) {
+        test('a $move by $who is deferred, not read as the whole ring', () {
+          final error = _parseErr(
+            _record('{"move": "$move", "params": {"who": "$who"}}'),
+          );
+          expect(error.deferred, isTrue);
+          expect(error.path, 'figures[0].params.who');
+        });
+      }
+
+      test('a $move by everyone is the plain $move', () {
+        final plain = _parseOk(
+          _record('{"move": "$move", "params": {}}'),
+        ).figures.single.operation;
+        final stated = _parseOk(
+          _record('{"move": "$move", "params": {"who": "everyone"}}'),
+        ).figures.single.operation;
+        expect(stated, plain);
+      });
+    }
+
     test('a bare canonical pull-by is deferred rather than guessed', () {
       final error = _parseErr(_record('{"move": "pull_by", "params": {}}'));
 
