@@ -668,8 +668,9 @@ void main() {
 
   group('conservative negatives — these stay custom', () {
     const negatives = <String>[
-      // Wave sizes with no faithful model.
-      '(4) Balance wave of two (PR)',
+      // Wave sizes with no faithful model. (A wave of two is a balance by
+      // the pair its code names since #3023:
+      // callersbox_wave_balance_codes_test.dart.)
       '(4) Balance wave of three (twos+threes face in)',
       '(4) Balance wave of six (PR,NL)',
       '(4) Balance wave of eight (OR,SRNL)',
@@ -680,9 +681,7 @@ void main() {
       '(4) Balance circular wave',
       // Ambiguous / undecodable annotations.
       '(4) Balance wave of four (PL,?R)',
-      '(4) Balance wave of four (SRNL,1R)',
       '(4) Balance long wave (SR, someone face in)',
-      '(4) Balance long wave (1R)',
       '(4) Balance long wave for all in center',
       '(4) Balance long wave',
       // A bare dancer balance is not a wave balance at all.
