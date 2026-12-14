@@ -842,8 +842,13 @@ class DanceEditorController extends ChangeNotifier {
   /// figure the dance borrows from another form named and worded by that
   /// form's active dialect (ADR-010 §4.7). Display only: what is typed, and
   /// the move box a row is edited in, are read and named with [dialect].
+  ///
+  /// The blend is computed once per [DialectsByForm] and form
+  /// ([DialectsByForm.wordingFor] caches it), so a new set of dialects or a
+  /// change of form recomputes it; [dialectForDance] returns its input
+  /// unless the dance's choreographer asked for larks and robins.
   Dialect get wordingDialect => dialectForDance(
-    _dialects.wordingWith(_dialects.forForm(_form), _form),
+    _dialects.wordingFor(_form),
     title: titleController.text,
     authorNames: [
       for (final id in authorIds)

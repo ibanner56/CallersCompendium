@@ -221,7 +221,8 @@ wording, saved unchanged, reads as the default line. Imported
   suggestion ("Same ... beats as the previous dance") name a column through the
   same rule as the program matrix, `matrixColumnDialect`: a figure of your own,
   and an `ecd_` or `sq_` figure, read in the dialect of their own form, as the
-  column does. The picker has no matrix to say which dances use a figure with
+  column does, except that an `ecd_` figure the program's contra dances
+  all borrow reads in contra's `wordingFor` (ADR-010 §4.7). The picker has no matrix to say which dances use a figure with
   no prefix, so that figure reads in the form of the program's dances when they
   are all of one form, and in contra's otherwise; in a program that mixes
   forms, its column may still read in the form of the dances using it where the
@@ -357,8 +358,11 @@ wording, saved unchanged, reads as the default line. Imported
   text keeps the reader's dialect: slot notes (Perform renders a slot's caller
   note in the reader's dialect beside the dance's own, `PerformCard.
   callerNoteDialect`), and the program matrix's column labels, which span
-  several dances (each in the reader's dialect for its figure's form). The sync-conflict comparison renders each
-  field without the dance's authors, so it also keeps the reader's dialect.
+  several dances (each in the reader's dialect for its figure's form, or,
+  for a figure every dance using it borrows, in those dances' form's
+  `DialectsByForm.wordingFor`, ADR-010 §4.7). The sync-conflict comparison
+  renders each field without the dance's authors, so it also keeps the
+  reader's dialect (a dance's in `wordingFor` of its form).
   Storage is unaffected: the dance stays canonical.
 
 ## Conditional wording

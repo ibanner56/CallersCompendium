@@ -442,14 +442,17 @@ shared canonical wording. It appears only after you turn on **Canonical figure
 text** in **Settings ▸ Dialect ▸ Dance details & shorthands**; while that setting
 is off, dance details stay in your active dialect. The switch changes only what
 is on screen right then — it doesn't change your active dialect or touch the
-saved dance. When your active dialect is already **Canonical**, the switch isn't
-shown, because there would be nothing to switch between.
+saved dance. When your active dialect for the dance's type is already
+**Canonical**, the switch isn't shown, even on a dance whose borrowed figures
+read in another type's words.
 
 In Perform mode, choose **Canonical** under **Switch dialect** instead. It
 doesn't depend on the **Canonical figure text** setting, and you keep your place
 in the dance or program. Unlike the dance card's switch, this does change your
 active dialect, for the whole app, unless the program has its own dialect — so
-switch back afterwards. See the [Perform mode guide](./perform.md) for the full
+switch back afterwards. A figure the dance borrows from another type keeps that
+type's active dialect, so it reads in canonical wording only if that dialect
+does. See the [Perform mode guide](./perform.md) for the full
 calling view.
 
 ## Set your defaults

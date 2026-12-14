@@ -60,6 +60,9 @@ void main() {
       expect(read(known('ecd_set')), english);
       expect(read(known('sq_swing')), square);
       expect(read(known('sq_swing'), usedBy: {DanceForm.contra}), square);
+      // Squares do not borrow (ADR-010 §4.8): an English figure in square
+      // dances keeps its own form's dialect, not the squares' wording.
+      expect(read(known('ecd_set'), usedBy: {DanceForm.square}), english);
     });
   });
 

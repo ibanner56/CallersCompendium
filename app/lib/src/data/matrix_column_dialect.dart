@@ -45,7 +45,9 @@ Dialect matrixColumnDialect(
       var users = usedBy();
       if (users.isEmpty) users = program();
       final single = users.length == 1 ? users.single : null;
+      // Only contra and English dances borrow (ADR-010 §4.8).
       if (single != null &&
+          borrowingForms.contains(single) &&
           shippedCounterparts.isBorrowed(
             column.baseMoveId ?? column.moveId,
             single,

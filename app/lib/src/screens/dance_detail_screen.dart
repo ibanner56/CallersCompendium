@@ -1176,7 +1176,15 @@ class _DanceDetailScreenState extends State<DanceDetailScreen> {
     );
     // When the dance's dialect is already canonical, _canonicalView is a no-op
     // (both sides of the toggle are identical).  In that case hide the toggle.
-    final isCanonicalDialect = danceDialect == Dialect.canonical;
+    // The dialect chosen for the dance's form is compared, not the one its
+    // figures are shown in: an English dialect that renames English figures
+    // would otherwise show the toggle on every contra dance (ADR-010 §4.7).
+    final isCanonicalDialect =
+        _danceDialect(
+          detail,
+          ActiveDialectScope.of(context).forDance(dance),
+        ) ==
+        Dialect.canonical;
     final dialect = _canonicalFigureTextEnabled && _canonicalView
         ? Dialect.canonical
         : danceDialect;
