@@ -573,8 +573,8 @@ one pull request per step, in this order. Each step updates this section.
    wording source, the app's active dialects; `wordingWith` blends a dialect
    resolved elsewhere, as Perform's program and session picks by name are.
    Every surface that shows a dance's figures uses them: the dance detail
-   and its exports, the dance editor's rows and its
-   choreography check, Perform (one dance and a program), the program
+   and its exports, the dance editor's rows, their wording override
+   preview and its choreography check, Perform (one dance and a program), the program
    editor, summary and combined programs, the matrix, calling cards, the
    program PDF and set lists, the CSV export, import review's figure diff,
    the sync conflict sheet and the repertoire's figure names. With the
@@ -587,7 +587,7 @@ one pull request per step, in this order. Each step updates this section.
    *Implementer's call:* what reads text keeps the dance's own form's
    dialect: typed and pasted lines, free-text entry, the lingo and role
    canonicalizers, the picker's match on a dialect's names, the dance
-   editor's Move box and wording override preview, a figure's note, and
+   editor's Move box, a figure's note, and
    Collection search. A borrowed figure's other-form name is shown and not
    read back. The rejected alternative also read the home form's dialect's
    names in typed text and search, which widens §4.4's reading.
@@ -609,6 +609,15 @@ one pull request per step, in this order. Each step updates this section.
    dance whose choreographer asks for larks and robins a borrowed figure's
    gendered name is dropped as the dance's own are. The rejected
    alternative blended afterwards, which would show such a name.
+   *Review call* (the orchestrating session's, not the maintainer's): the
+   dance detail's Canonical switch shows when the dialect chosen for the
+   dance's form is not Canonical, or when the dance holds a borrowed figure
+   whose words the blend changes; turned on, it shows borrowed figures
+   canonically too. The rejected alternatives compared the blended dialect,
+   which showed a switch that did nothing on every contra dance once an
+   English dialect renamed an English figure, and compared the chosen
+   dialect alone, which hid it on a dance whose borrowed figure did read
+   otherwise.
    No shipped English movement has wording branches, so only a contra
    figure borrowed into an English dance can show one.
 3. **The picker and the editor's warning** (§4.3, §4.5): landed.

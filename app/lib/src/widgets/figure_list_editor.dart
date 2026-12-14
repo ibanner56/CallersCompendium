@@ -4429,9 +4429,14 @@ class _FigureDraftCardState extends State<_FigureDraftCard> {
       );
     }
     final figure = draft.toFigure();
+    // The line as the row shows it: a borrowed figure in its home form's
+    // dialect (ADR-010 §4.7).
     final preview = figure == null
         ? ''
-        : FigureRenderer(widget.taxonomy).render(figure, widget.dialect);
+        : FigureRenderer(widget.taxonomy).render(
+            figure,
+            BorrowedFiguresScope.wordingDialectOf(context, widget.dialect),
+          );
     return _WordingOverrideField(
       key: _key('wording-override-${draft.id}'),
       fieldKey: 'figure-${widget.index}-wording-override',
@@ -4732,9 +4737,14 @@ class _MeanwhileSideEditorState extends State<_MeanwhileSideEditor> {
       );
     }
     final figure = draft.toFigure();
+    // The line as the row shows it: a borrowed figure in its home form's
+    // dialect (ADR-010 §4.7).
     final preview = figure == null
         ? ''
-        : FigureRenderer(widget.taxonomy).render(figure, widget.dialect);
+        : FigureRenderer(widget.taxonomy).render(
+            figure,
+            BorrowedFiguresScope.wordingDialectOf(context, widget.dialect),
+          );
     return _WordingOverrideField(
       key: ValueKey('${widget.keyPrefix}-wording-override-${draft.id}'),
       fieldKey: '${widget.keyPrefix}-wording-override',

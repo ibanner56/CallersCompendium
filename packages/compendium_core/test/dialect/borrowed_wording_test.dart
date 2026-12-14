@@ -170,6 +170,18 @@ void main() {
       expect(identical(byForm.wordingFor(DanceForm.square), contra), isTrue);
     });
 
+    test('without a wording source, withForm changes the lender too', () {
+      final changed = byForm.withForm(DanceForm.ecd, Dialect.canonical);
+      expect(
+        byForm.wordingFor(DanceForm.contra).moves['ecd_mad_robin'],
+        'crazy robin',
+      );
+      expect(
+        changed.wordingFor(DanceForm.contra).moves.containsKey('ecd_mad_robin'),
+        isFalse,
+      );
+    });
+
     test('a wording source names borrowed figures in place of the forms\' '
         'own dialects (a program\'s pick by name)', () {
       // The program picked dialects that name nothing; the active ones do.

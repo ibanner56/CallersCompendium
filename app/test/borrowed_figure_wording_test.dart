@@ -8,11 +8,14 @@ import 'package:compendium_app/src/data/display_defaults.dart'
 import 'package:compendium_app/src/data/dialect_library_controller.dart';
 import 'package:compendium_app/src/data/dialect_library_scope.dart';
 import 'package:compendium_app/src/data/repositories_scope.dart';
+import 'package:compendium_app/src/editor/figure_draft.dart';
 import 'package:compendium_app/src/screens/dance_detail_screen.dart';
 import 'package:compendium_app/src/screens/dance_editor_screen.dart';
 import 'package:compendium_app/src/screens/perform_dance_screen.dart';
 import 'package:compendium_app/src/screens/perform_program_screen.dart';
 import 'package:compendium_app/src/search/collection_data.dart';
+import 'package:compendium_app/src/widgets/borrowed_figures_scope.dart';
+import 'package:compendium_app/src/widgets/figure_list_editor.dart';
 
 import 'support/l10n_harness.dart';
 import 'support/test_repositories.dart';
@@ -210,46 +213,123 @@ void main() {
     expect(find.textContaining('crazy robin'), findsOneWidget);
   });
 
-  testWidgets('the Canonical switch is hidden on a contra dance when the '
-      'contra dialect is Canonical, even though an English dialect renames '
-      'English figures', (tester) async {
+  testWidgets('a figure list\'s wording override preview names a borrowed '
+      'figure as its row does', (tester) async {
     await tester.binding.setSurfaceSize(const Size(1200, 2400));
     addTearDown(() => tester.binding.setSurfaceSize(null));
-    final repos = openTestRepositories();
-    await repos.settings.set(kCanonicalFigureTextKey, true);
-    await repos.dances.create(
-      Dance(
-        id: 'plain',
-        title: 'Plain Contra',
-        figures: [
-          Figure(move: 'swing', params: {'who': 'partners', 'beats': 16}),
-        ],
-        status: DanceStatus.active,
-        createdAt: _now,
-        updatedAt: _now,
+    final drafts = [
+      FigureDraft.fromFigure(
+        Figure(
+          move: 'ecd_set',
+          params: {
+            'who': ['role1s'],
+            'beats': 4,
+          },
+        ),
       ),
-    );
-    final dialects = ValueNotifier(
-      DialectsByForm({
-        DanceForm.contra: Dialect.canonical,
-        DanceForm.ecd: _englishWords,
-      }),
-    );
-    addTearDown(dialects.dispose);
+    ];
+    final wording = DialectsByForm({
+      DanceForm.contra: _contraWords,
+      DanceForm.ecd: _englishWords,
+    }).wordingFor(DanceForm.contra);
     await tester.pumpWidget(
       MaterialApp(
         localizationsDelegates: testLocalizationsDelegates,
         supportedLocales: testSupportedLocales,
-        builder: (context, child) => RepositoriesScope(
-          repositories: repos,
-          child: ActiveDialectScope.byForm(dialects: dialects, child: child!),
+        home: Scaffold(
+          body: SingleChildScrollView(
+            child: BorrowedFiguresScope(
+              danceForm: DanceForm.contra,
+              entryTaxonomy: shippedTaxonomies.forForm(DanceForm.contra),
+              wordingDialect: wording,
+              child: FigureListEditor(
+                drafts: drafts,
+                taxonomy: shippedCounterparts.figureTaxonomy(DanceForm.contra),
+                phraseStructure: PhraseStructure.standard,
+                dialect: _contraWords,
+                showWordingOverride: true,
+                onChanged: () {},
+                onAdd: () {},
+                onDelete: (_) {},
+              ),
+            ),
+          ),
         ),
-        home: const DanceDetailScreen(danceId: 'plain'),
       ),
     );
     await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('figure-0-summary')));
+    await tester.pumpAndSettle();
+    await tester.tap(
+      find.byKey(const ValueKey('figure-0-add-wording-override')),
+    );
+    await tester.pumpAndSettle();
 
-    expect(find.text('Plain Contra'), findsWidgets);
-    expect(find.byKey(const ValueKey('dialect-toggle')), findsNothing);
+    final preview = find.byKey(
+      const ValueKey('figure-0-wording-override-preview'),
+    );
+    expect(preview, findsOneWidget);
+    expect(tester.widget<Text>(preview).data, contains('herons set prettily'));
+  });
+
+  group('with contra in Canonical and an English dialect that renames '
+      'English figures, the Canonical switch', () {
+    Future<void> pumpDetail(WidgetTester tester, String danceId) async {
+      await tester.binding.setSurfaceSize(const Size(1200, 2400));
+      addTearDown(() => tester.binding.setSurfaceSize(null));
+      final repos = openTestRepositories();
+      await repos.settings.set(kCanonicalFigureTextKey, true);
+      await repos.dances.create(
+        Dance(
+          id: 'plain',
+          title: 'Plain Contra',
+          figures: [
+            Figure(move: 'swing', params: {'who': 'partners', 'beats': 16}),
+          ],
+          status: DanceStatus.active,
+          createdAt: _now,
+          updatedAt: _now,
+        ),
+      );
+      await repos.dances.create(_borrowingDance());
+      final dialects = ValueNotifier(
+        DialectsByForm({
+          DanceForm.contra: Dialect.canonical,
+          DanceForm.ecd: _englishWords,
+        }),
+      );
+      addTearDown(dialects.dispose);
+      await tester.pumpWidget(
+        MaterialApp(
+          localizationsDelegates: testLocalizationsDelegates,
+          supportedLocales: testSupportedLocales,
+          builder: (context, child) => RepositoriesScope(
+            repositories: repos,
+            child: ActiveDialectScope.byForm(dialects: dialects, child: child!),
+          ),
+          home: DanceDetailScreen(danceId: danceId),
+        ),
+      );
+      await tester.pumpAndSettle();
+    }
+
+    testWidgets('is hidden on a dance that borrows nothing', (tester) async {
+      await pumpDetail(tester, 'plain');
+      expect(find.text('Plain Contra'), findsWidgets);
+      expect(find.byKey(const ValueKey('dialect-toggle')), findsNothing);
+    });
+
+    testWidgets('shows on a dance whose borrowed figure reads in other words, '
+        'and turns that figure canonical', (tester) async {
+      await pumpDetail(tester, 'd1');
+      expect(find.textContaining('crazy robin'), findsOneWidget);
+      final toggle = find.byKey(const ValueKey('dialect-toggle'));
+      expect(toggle, findsOneWidget);
+      await tester.tap(toggle);
+      await tester.pumpAndSettle();
+      expect(find.textContaining('crazy robin'), findsNothing);
+      expect(find.textContaining('prettily'), findsNothing);
+      expect(find.textContaining('mad robin'), findsOneWidget);
+    });
   });
 }

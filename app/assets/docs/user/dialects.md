@@ -97,9 +97,9 @@ and its role terms from the dance's. So if your English dialect calls a mad
 robin a "crazy robin", a contra dance that uses one shows "crazy robin", in your
 contra role terms. The built-in dialects rename no figures, so this shows only
 with a dialect of your own that does. This is how the dance is shown: in its
-details, the dance editor's figure rows, Perform, programs, prints and exports.
-The Move box, where you choose or change a figure, does not use the other
-type's names.
+details, the dance editor's figure rows and their wording override preview,
+Perform, programs, prints and exports. The Move box, where you choose or change
+a figure, does not use the other type's names.
 
 At the top of **Settings ▸ Dialect**, choose **Contra**, **English (ECD)**, or
 **Square** to see and change that type's dialects. Everything else in this guide
@@ -443,8 +443,10 @@ text** in **Settings ▸ Dialect ▸ Dance details & shorthands**; while that se
 is off, dance details stay in your active dialect. The switch changes only what
 is on screen right then — it doesn't change your active dialect or touch the
 saved dance. When your active dialect for the dance's type is already
-**Canonical**, the switch isn't shown, even on a dance whose borrowed figures
-read in another type's words.
+**Canonical**, the switch isn't shown, because there would be nothing to switch
+between, unless the dance borrows a figure that reads in another type's words;
+then the switch shows, and turning it on shows that figure in canonical wording
+too.
 
 In Perform mode, choose **Canonical** under **Switch dialect** instead. It
 doesn't depend on the **Canonical figure text** setting, and you keep your place

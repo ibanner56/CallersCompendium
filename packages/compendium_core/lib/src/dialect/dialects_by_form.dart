@@ -81,7 +81,9 @@ final class DialectsByForm {
   Dialect wordingWith(Dialect own, DanceForm form) =>
       withBorrowedWording(own, form, wordingSource.forForm);
 
-  /// A copy with [form] shown in [dialect], keeping the [wordingSource].
+  /// A copy with [form] shown in [dialect]. A wording source given at
+  /// construction is kept; without one the copy names borrowed figures by
+  /// its own dialects, [dialect] included, as these name them by these.
   DialectsByForm withForm(DanceForm form, Dialect dialect) =>
       DialectsByForm({..._byForm, form: dialect}, _wordingSource);
 

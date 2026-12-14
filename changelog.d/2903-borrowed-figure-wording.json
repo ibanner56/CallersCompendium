@@ -3,7 +3,7 @@
   "user_visible": true,
   "app": {
     "changed": [
-      "A figure a contra dance borrows from English country dance, or an English dance from contra, now takes its name and wording from the active dialect of its own type, and its role terms from the dance's: if your English dialect renames a mad robin, a contra dance that uses one shows your English name, in your contra role terms. This holds wherever a dance is shown, its details, the dance editor's rows, Perform, programs, the matrix, calling cards, prints and exports, and in Perform even when a program picks the dance's dialect by name. The built-in dialects rename no figures, so nothing changes until a dialect of your own does. Typing and the Move box still use the dance's own dialect."
+      "A figure a contra dance borrows from English country dance, or an English dance from contra, now takes its name and wording from the active dialect of its own type, and its role terms from the dance's: if your English dialect renames a mad robin, a contra dance that uses one shows your English name, in your contra role terms. This holds wherever a dance is shown, its details, the dance editor's rows, Perform, programs, the matrix, calling cards, prints and exports, and in Perform even when a program picks the dance's dialect by name. The built-in dialects rename no figures, so nothing changes until a dialect of your own does. An English dialect's own words for a contra move, such as those copied with Duplicate from another type…, no longer name that figure in English dances: your contra dialect's words do. Likewise a contra dialect's words for an English move no longer name it in contra dances. Typing and the Move box still use the dance's own dialect."
     ]
   },
   "core": {
