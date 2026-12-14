@@ -17,7 +17,10 @@ import 'structured_draft.dart' show customFigure;
 /// the shared grammar would otherwise keep as a note beside a balance of
 /// everyone (`Balance wave of four (NR,WL)`), and only the shapes the
 /// import reads without the figure before it: a wave of four, a long wave,
-/// and a wave of two. A line with no annotation (`Balance wave of four`),
+/// and a wave of two. The import also declines such a line straight after a
+/// wave-forming figure or as a side of a meanwhile, which a line read alone
+/// cannot see, so Re-check applies those two rules before it offers this
+/// front end ([tcbFormsWave]). A line with no annotation (`Balance wave of four`),
 /// whose reading the shared grammar leaves to custom text, is not read here
 /// *(agent's call: not in the survey's T2 lines)*.
 ///

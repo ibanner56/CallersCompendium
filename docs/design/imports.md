@@ -5382,11 +5382,28 @@ issue does not record it)*.
     moved, on the lines these decoders read *(agent's call; rejected: adding
     it to the shared list, which would change every consumer of the fan-out at
     once)*.
-  - It reads only a line with a `(…)` code. `Balance wave of four` or `Balance
-    long wave` with no code is not read (typed, it stays text, as it did), and a
-    line the decoders leave custom stays custom (`1CC`, `for all in center`)
-    *(agent's call; rejected: reading the bare lines too, which the issue does
-    not ask for)*.
+  - It reads a line that has a `(` and that the import's own gate reads: `balance`
+    first (after at most one dancer word) and `wave` or `waves` as a word of
+    its own, so `Balance-wave of four (NR,WL)` and `Balance long-wave (twos
+    face in)`, which the decoders alone would take, stay as they were. An
+    empty bracket (`Balance wave of four ()`) reads as the import reads it.
+    `Balance wave of four` or `Balance long wave` with no code is not read
+    (typed, it stays text, as it did). A line the decoders leave custom
+    (`1CC`, `for all in center`, a `?` code, a mixer `P4`) is not given a wave
+    reading: the import keeps it text and typed entry and Re-check read it as
+    they did, which is the shared grammar's balance of everyone with the
+    line's words as the note, or text, so those surfaces still differ from
+    the import there *(agent's call; rejected: reading the bare lines too, which
+    the issue does not ask for)*.
+  - Re-check reads it on a top-level figure only, and not straight after a
+    figure that forms a wave (`pass_the_ocean`, `form_short_waves`,
+    `form_a_long_wave`, `form_long_waves`, or a custom line that leads with
+    `form` and names a wave): the import keeps such a balance as text rather
+    than put a second formation after the first, and Re-check, which sees the
+    stored figures, does the same, leaving it as the shared grammar reads it.
+    A side of a meanwhile is not read either, as in the import
+    *(agent's call; rejected: reading the line wherever Re-check finds it,
+    which built the doubled formation the import refuses)*.
   - `declineToCustom` keeps it inert on any other line; a front end with no
     recognizer would otherwise read every line through the shared grammar and
     win ahead of ContraDB's and Caller's Companion's readings.

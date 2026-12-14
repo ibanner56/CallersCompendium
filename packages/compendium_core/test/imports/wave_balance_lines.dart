@@ -97,7 +97,9 @@ const waveOfTwoLines = <(String, String, String, String)>[
   ),
 ];
 
-/// What no reading holds yet: each stays custom text, whole.
+/// What no reading holds yet: the import keeps each as custom text, whole, and
+/// typed entry and Re-check give it no wave reading (they read it as the shared
+/// grammar always did).
 const waveBalanceTextLines = <String>[
   // An unknown dancer, a mixer partner, `ON2`, a phantom.
   'Balance wave of four (PL,?R)',
