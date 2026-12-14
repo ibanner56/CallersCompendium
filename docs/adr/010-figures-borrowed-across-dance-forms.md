@@ -561,6 +561,56 @@ one pull request per step, in this order. Each step updates this section.
    2b, that the home form's *active* dialect names a borrowed figure even
    where a program or a Perform session picks the dance's dialect by name,
    and that 2b lands after steps 3 to 5.
+   **Step 2b, the wording of §4.7: landed.** `withBorrowedWording`
+   (`dialects_by_form.dart`) takes a dance form's dialect and, for each
+   other form of `borrowingForms`, drops its move names, move wordings and
+   wording branches for that form's figures borrowed in the dance
+   (`FigureCounterparts.isBorrowed`) and takes the home form's dialect's
+   instead; role terms, dancers, discouraged terms and the name stay the
+   dance's form's, and a square, or a dialect it leaves alone, comes back
+   unchanged and identical. `DialectsByForm.wordingFor` and
+   `wordingForDance` return the blend with the home dialects taken from a
+   wording source, the app's active dialects; `wordingWith` blends a dialect
+   resolved elsewhere, as Perform's program and session picks by name are.
+   Every surface that shows a dance's figures uses them: the dance detail
+   and its exports, the dance editor's rows and its
+   choreography check, Perform (one dance and a program), the program
+   editor, summary and combined programs, the matrix, calling cards, the
+   program PDF and set lists, the CSV export, import review's figure diff,
+   the sync conflict sheet and the repertoire's figure names. With the
+   shipped dialects nothing changes.
+   *Implementer's call:* the blend is for display only. `forForm` and
+   `forDance` stay the dialect chosen for a form, which settings, the quick
+   switch and a program's pick compare by identity or name. The rejected
+   alternative blended `forForm` itself, which would make those comparisons
+   see a dialect nobody chose.
+   *Implementer's call:* what reads text keeps the dance's own form's
+   dialect: typed and pasted lines, free-text entry, the lingo and role
+   canonicalizers, the picker's match on a dialect's names, the dance
+   editor's Move box and wording override preview, a figure's note, and
+   Collection search. A borrowed figure's other-form name is shown and not
+   read back. The rejected alternative also read the home form's dialect's
+   names in typed text and search, which widens §4.4's reading.
+   *Implementer's call:* an entry is the home form's when it is for a
+   figure the dance borrows (`isBorrowed`), not when its ID merely lacks or
+   carries a prefix, so an English dance's entries for contra's stand
+   still, a custom line, a container or a figure of the user's own
+   (`userFigure:` keys, deferred by §7 question 5) stay its own. The
+   dance's own dialect's entry for a borrowed figure is dropped even where
+   the home dialect has none. The rejected alternative went by the ID's
+   prefix alone, which reads those unprefixed keys as contra's.
+   *Implementer's call:* a program matrix column, and a suggestion reason
+   that names one, reads in `wordingFor` of the dances' form when every
+   dance using it borrows its figure, so an English figure in a contra-only
+   program takes its English name and contra's role terms; otherwise as
+   before. The rejected alternative kept the column in its figure's form's
+   dialect, English role terms included.
+   *Implementer's call:* the blend comes before `dialectForDance`, so on a
+   dance whose choreographer asks for larks and robins a borrowed figure's
+   gendered name is dropped as the dance's own are. The rejected
+   alternative blended afterwards, which would show such a name.
+   No shipped English movement has wording branches, so only a contra
+   figure borrowed into an English dance can show one.
 3. **The picker and the editor's warning** (§4.3, §4.5): landed.
    `MoveAutocomplete.borrowingFor`, set by the dance editor's figure rows
    (a row, a compound's or user figure's row, and a container's side or step)

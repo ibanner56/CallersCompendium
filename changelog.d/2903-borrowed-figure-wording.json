@@ -1,0 +1,14 @@
+{
+  "id": "2903-borrowed-figure-wording",
+  "user_visible": true,
+  "app": {
+    "changed": [
+      "A figure a contra dance borrows from English country dance, or an English dance from contra, now takes its name and wording from the active dialect of its own type, and its role terms from the dance's: if your English dialect renames a mad robin, a contra dance that uses one shows your English name, in your contra role terms. This holds wherever a dance is shown, its details, the dance editor's rows, Perform, programs, the matrix, calling cards, prints and exports, and in Perform even when a program picks the dance's dialect by name. The built-in dialects rename no figures, so nothing changes until a dialect of your own does. Typing and the Move box still use the dance's own dialect."
+    ]
+  },
+  "core": {
+    "added": [
+      "`withBorrowedWording` and `DialectsByForm.wordingFor`, `wordingForDance` and `wordingWith` (ADR-010 §4.7): a dance form's dialect with each figure the dance borrows from another form named and worded by that form's dialect. `DialectsByForm` takes an optional wording source, which its equality and hash include; `forForm` and `forDance` are unchanged."
+    ]
+  }
+}

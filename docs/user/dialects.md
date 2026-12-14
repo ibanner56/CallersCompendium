@@ -90,6 +90,17 @@ reads in the dialect of its own type. So you can call contra in Larks/Robins and
 English country dances in Leads/Follows, and a mixed program shows each dance in
 the right words. The three built-in dialects are offered for every type.
 
+A figure a contra dance borrows from English country dance, or an English dance
+from contra (see [Type and press Enter](./authoring.md#type-and-press-enter)),
+is the exception: its name and wording come from the active dialect of its own type,
+and its role terms from the dance's. So if your English dialect calls a mad
+robin a "crazy robin", a contra dance that uses one shows "crazy robin", in your
+contra role terms. The built-in dialects rename no figures, so this shows only
+with a dialect of your own that does. This is how the dance is shown: in its
+details, the dance editor's figure rows, Perform, programs, prints and exports.
+The Move box, where you choose or change a figure, does not use the other
+type's names.
+
 At the top of **Settings ▸ Dialect**, choose **Contra**, **English (ECD)**, or
 **Square** to see and change that type's dialects. Everything else in this guide
 works the same way for each type.
@@ -174,8 +185,9 @@ already names or rewords a contra move, that entry still shows, with
 the same name. An English dance that still holds contra figures, such as a
 contra move with no English twin (see
 [Type and press Enter](./authoring.md#type-and-press-enter)),
-keeps those entries' words, but a new name or template for an English move
-does not reach it.
+shows each one in your contra dialect's words, as a borrowed figure (see
+[A dialect for each type of dance](#a-dialect-for-each-type-of-dance)), so
+such an entry no longer changes how the dance reads.
 
 ### Move wording templates
 
@@ -393,7 +405,9 @@ is nothing to type.
 In Perform mode, each dance uses the dialect of that name from its own type. If a
 type has no dialect of that name, dances of that type use that type's active
 dialect. The built-in dialects have the same names in every type, so choosing
-**Leads/Follows** works for a mixed program.
+**Leads/Follows** works for a mixed program. A figure a dance borrows from
+another type still reads in that type's active dialect, with the role terms of
+the program's dialect.
 
 - The program's dialect applies only in that program's
   [Perform mode](./glossary.md#perform-mode). The program editor, the summary,
