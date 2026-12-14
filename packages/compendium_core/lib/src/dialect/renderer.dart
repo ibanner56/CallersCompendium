@@ -978,12 +978,14 @@ class FigureRenderer {
     if (forCanonical) {
       if (def.id == 'star') {
         // Canonical mirrors the display entry for star: no display-only polish
-        // exists, so the same word-order applies to both paths.
+        // exists, so the same word-order applies to both paths. Its `who`
+        // (v41, #3022) is display-only, so canonical text and the search
+        // index stay as they were.
         final canonicalLine = _assembleDisplayTemplate(
           _displayBaseRenderers['star']!(
             this,
             def,
-            params,
+            {...params}..remove('who'),
             Dialect.canonical,
             false,
             false,
@@ -2725,6 +2727,14 @@ class FigureRenderer {
     ).replaceAll(_subjectMarkSentinel, '');
     return subject.isEmpty ? subject : '$subject$_subjectMarkSentinel';
   }
+
+  /// A circle's or star's `who` (contra v41, #3022): nothing while it is the
+  /// whole set, which the bare move already says, so a figure stored before
+  /// the param reads as it always has.
+  String _circleStarWho(Object? who, Dialect dialect) =>
+      who == null || who == 'everyone'
+      ? ''
+      : _subjectToken(who, dialect, omitUnspecified: true);
 
   /// Splices [_assumedSubjectMarker] at the sentinel marking the subject's true
   /// end, then removes any residual sentinels. When no sentinel is present (the
@@ -5058,11 +5068,12 @@ class FigureRenderer {
           ? ' - $gripWords'
           : ' - $gripWords -';
       return _displayTemplate({
+        'who': r._circleStarWho(params['who'], dialect),
         'move': move,
         'hand': hand,
         'grip': gripClause,
         'places': places,
-      }, '{move} {hand}{grip} {places}');
+      }, '{who} {move} {hand}{grip} {places}');
     },
     // `promenade.singleFile` (taxonomy v18 #634, updated v27 #749, v29 #921
     // destination, v30 #989 turn):
@@ -5202,20 +5213,22 @@ class FigureRenderer {
           dialect,
         );
         return _displayTemplate({
+          'who': r._circleStarWho(params['who'], dialect),
           'prefix': 'single file',
           'move': move,
           'turn': turn,
           'places': places,
-        }, '{prefix} {move} {turn} {places}');
+        }, '{who} {prefix} {move} {turn} {places}');
       }
       final move = r._renderMoveName(def.id, def.displayName, params, dialect);
       final turnRaw = params['direction'];
       final turn = _displayScalar(turnRaw);
       return _displayTemplate({
+        'who': r._circleStarWho(params['who'], dialect),
         'move': move,
         'turn': turn,
         'places': places,
-      }, '{move} {turn} {places}');
+      }, '{who} {move} {turn} {places}');
     },
     // petronella (contra v41): each of the params it took from the ECD
     // petronella shows only while it differs from its default, so a
