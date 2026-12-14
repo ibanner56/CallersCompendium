@@ -20,6 +20,7 @@ import '../model/phrase_structure.dart' show PhraseStructure;
 import '../model/bar_timing.dart' show BarTiming;
 import '../taxonomy/dance_vocabulary.dart' show dancerWords;
 import '../taxonomy/figure_counterparts.dart';
+import '../taxonomy/taxonomy.dart' show Taxonomy;
 import '../taxonomy/taxonomy_registry.dart' show TaxonomyRegistry;
 import '../storage/shareable_text.dart' show normalizeShareableText;
 import '../taxonomy/param_types.dart' show ParamKind, ParamSpec;
@@ -873,32 +874,35 @@ StructuredDraft csvRowToDraft(
   // dance's dialect. An English line read for a contra row has no ring of
   // dancers to count a circle's places by.
   //
-  // A square row's line, and the square lender's reading, is read as a
-  // square call's name ([readUnreadLine], ADR-010 §9), its count read off
-  // as the row's own reading reads one ([_figuresOf]), and its name in the
-  // caller's dialect as well as the canonical one.
+  // A square row's line is read first as a square call's name, before
+  // contra's grammar, as every text import reads one ([readSquareDanceLine],
+  // ADR-010 §9), and the square lender reads a line the same way: its count
+  // read off as the row's own reading reads one ([_figuresOf]), its name in
+  // the caller's dialect as well as the canonical one.
   final squareRegistry = (counterparts ?? shippedCounterparts).registry;
+  List<Figure>? readWith(Taxonomy grammar, String text) =>
+      switch (grammar.form) {
+        DanceForm.ecd => readAs(text, (ringDancers: null, meter: barsMeter)),
+        DanceForm.contra => readAs(text, null),
+        // No square grammar yet (ADR-007 §9, phase 3).
+        DanceForm.square => _figuresOf(
+          text,
+          vocab,
+          timing: timing,
+          squareCall: (dialect: dialect, registry: squareRegistry),
+        ),
+      };
   List<Figure> readOrBorrow(String text) {
-    final figures = read(text);
+    List<Figure>? reader(Taxonomy grammar) => readWith(grammar, text);
+    final figures =
+        readSquareDanceLine(danceForm, reader, counterparts: counterparts) ??
+        read(text);
     if (!leavesLineUnread(figures)) return figures;
     return readUnreadLine(
           danceForm,
           line: text,
           counterparts: counterparts,
-          (grammar) => switch (grammar.form) {
-            DanceForm.ecd => readAs(text, (
-              ringDancers: null,
-              meter: barsMeter,
-            )),
-            DanceForm.contra => readAs(text, null),
-            // No square grammar yet (ADR-007 §9, phase 3).
-            DanceForm.square => _figuresOf(
-              text,
-              vocab,
-              timing: timing,
-              squareCall: (dialect: dialect, registry: squareRegistry),
-            ),
-          },
+          reader,
         ) ??
         figures;
   }

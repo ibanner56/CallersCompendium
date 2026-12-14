@@ -313,6 +313,22 @@ void main() {
         expect(read[2].params['text'], 'Heads grand square');
       });
 
+      test("a square dance's line that is a call's name is that call before "
+          "contra's grammar reads it, as in free text", () {
+        // Control: contra's grammar reads the line as its allemande.
+        expect(moves(parseFigureLinesFanOut('allemande left', beats: 8)), [
+          'allemande',
+        ]);
+        expect(moves(inSquare('allemande left')), ['sq_allemande_left']);
+        final read = figures(
+          imported('Square', ['(8) allemande left', '(8) Swing partner']),
+        );
+        // A line the name reader does not read keeps contra's reading, as
+        // before (ADR-010 §9, an open question).
+        expect(moves(read), ['sq_allemande_left', 'swing']);
+        expect(read.first.beats, 8);
+      });
+
       test("a contra dance's unread line borrows the square call only "
           'when squares lend, and not a shadowed one', () {
         final lines = ['(16) Grand square', '(8) Hand turn'];
@@ -384,6 +400,22 @@ void main() {
         expect(read[0].beats, 16);
         expect(read[1].beats, 8);
         expect(read[2].params['text'], 'heads grand square');
+      });
+
+      test("a square row's line that is a call's name is that call before "
+          "contra's grammar reads it, as in free text", () {
+        expect(moves(parseFigureLinesFanOut('allemande left', beats: 8)), [
+          'allemande',
+        ]);
+        expect(moves(inSquare('allemande left')), ['sq_allemande_left']);
+        final read = imported(
+          'square',
+          'A1  allemande left (8 beats)\nA2  swing partner',
+        );
+        expect(moves(read), ['sq_allemande_left', 'swing']);
+        expect(read.first.beats, 8);
+        // In a contra row the line is contra's, as before.
+        expect(moves(imported('contra', 'A1  allemande left')), ['allemande']);
       });
 
       test("a contra row's unread line borrows the square call only when "

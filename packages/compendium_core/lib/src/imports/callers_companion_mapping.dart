@@ -12,6 +12,7 @@ import '../model/partial_date.dart';
 import '../model/source_citation.dart';
 import '../taxonomy/dance_vocabulary.dart';
 import '../taxonomy/figure_counterparts.dart';
+import '../taxonomy/taxonomy.dart' show Taxonomy;
 import '../util/text_sanitizer.dart';
 import '../util/uuid.dart';
 import 'author_tokenizer.dart';
@@ -750,13 +751,24 @@ CcDanceMapping mapCallersCompanionDance(
           )) {
         countedBarsUnstated = true;
       }
-      final own = ecd
-          ? readEnglish(line, ringDancers: ring, beatsPerBar: bar)
-          : readContra(line);
+      // [line] read as a line of a dance of [grammar]'s form.
+      List<Figure>? readAs(Taxonomy grammar) => switch (grammar.form) {
+        DanceForm.ecd => readEnglish(line, beatsPerBar: barBeats.beatsPerBar),
+        DanceForm.contra => readContra(line),
+        // No square grammar yet (ADR-007 §9, phase 3).
+        DanceForm.square => readSquare(line),
+      };
+      // A square dance's line that is a square call's name is that call,
+      // read before contra's grammar, as every text import reads one
+      // ([readSquareDanceLine], ADR-010 §9).
+      final own =
+          readSquareDanceLine(form, readAs, counterparts: counterparts) ??
+          (ecd
+              ? readEnglish(line, ringDancers: ring, beatsPerBar: bar)
+              : readContra(line));
       // A line the dance's own reading leaves unrecognized is read as every
-      // text import reads one ([readUnreadLine]): in a square dance, as a
-      // square call's name (ADR-010 §9); else as a lending form's line, kept
-      // as that form's figures when the whole line reads and none is
+      // text import reads one ([readUnreadLine]): as a lending form's line,
+      // kept as that form's figures when the whole line reads and none is
       // shadowed in the dance (ADR-010 §4.4): a contra dance's `(8) Siding`
       // is ECD's siding. A contra dance gives an English reading no ring of
       // dancers to count a circle's places by.
@@ -766,15 +778,7 @@ CcDanceMapping mapCallersCompanionDance(
                     form,
                     line: line,
                     counterparts: counterparts,
-                    (grammar) => switch (grammar.form) {
-                      DanceForm.ecd => readEnglish(
-                        line,
-                        beatsPerBar: barBeats.beatsPerBar,
-                      ),
-                      DanceForm.contra => readContra(line),
-                      // No square grammar yet (ADR-007 §9, phase 3).
-                      DanceForm.square => readSquare(line),
-                    },
+                    readAs,
                   ) ??
                   own
             : own,
