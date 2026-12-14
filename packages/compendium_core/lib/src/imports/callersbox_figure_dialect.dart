@@ -4124,8 +4124,8 @@ final RegExp _passTheOceanToWaveRe = RegExp(
   caseSensitive: false,
 );
 
-/// The people codes that name a wave's centre pair, as the adapter's
-/// balance-wave decoder reads them (`_waveRoleCodes` in `callersbox_adapter`).
+/// The people codes that name a wave's centre pair, as the balance-wave
+/// decoder reads them ([tcbWaveRoleCodes] in `callersbox_wave_balance`).
 const Map<String, String> _waveCentreCodes = {
   'm': 'role1s',
   'w': 'role2s',
@@ -6961,8 +6961,8 @@ const Set<String> _filler = {'your', 'the', 'a', 'an'};
 ///   outside this map: the hey decoders ([_hey], and [_eighthHey] for its
 ///   single cell) read `SRN`/`SRN1` as `sameRoles` (see [_heyPassPeople]), and
 ///   the Caller's Box adapter reads `SRN` as `sameRoles` on a wave of four's
-///   sides (#3023, `CallersBoxAdapter._wavePairFor`). Every other `SR*` code,
-///   and every other decoder, still declines.
+///   sides (#3023, `_wavePairFor` in `callersbox_wave_balance`). Every other
+///   `SR*` code, and every other decoder, still declines.
 /// - `O` and `ON` — the glossary's *"opposite"* in a three- or
 ///   four-face-four and *"opposite neighbor"* (`docs/research/callersbox.md`).
 ///   `O` was the most common unmapped prefix in the corpus (72 cells, ahead of
