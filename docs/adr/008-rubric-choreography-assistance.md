@@ -212,11 +212,16 @@ or deferred figure, say) still names itself (rejected: the progression's
 reason first, which would hide a gap Rubric has); a mark counts only where
 the harness reads one, on a figure it dances, so a mark inside a `meanwhile`
 or `modifier` does not; and a dance that marks any progression is checked on
-its marks as they stand, so a Double that marks one of its two reads
-**Doesn't progress** (rejected: treating it as unmarked, which would add a
-guess the maintainer ruled out). For a Double or Triple, "the last figure"
-is the one mark, so only a last figure that carries every progression passes
-unmarked.
+its marks as they stand (rejected: treating it as unmarked, which would add
+a guess the maintainer ruled out). *The maintainer decided* (2026-12-05,
+restated 2026-12-14) that a diagonal figure marked as the progression, such
+as a pass through, a right and left through or a half hey on the diagonal,
+may carry both of a Double's progressions; the engine counts it that way
+(`progressionsSpent`), so a Double that marks only its diagonal right and
+left through, like Creme Fraiche, reads **Works**. A Double that marks one
+figure that carries only one progression reads **Doesn't progress**. For a
+Double or Triple, "the last figure" is the one mark, so an unmarked one
+passes only if its last figure carries every progression.
 
 - *The maintainer decided* that a dance must be checkable for the product to
   be useful: every figure in the taxonomy should work for its standard usage.

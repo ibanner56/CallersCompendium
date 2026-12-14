@@ -1,6 +1,7 @@
 /// [verifyDance]: the ADR-008 §3.1 state an app shows for a stored dance.
 library;
 
+import 'dart:convert';
 import 'dart:io';
 
 import 'package:compendium_core/compendium_core.dart' as core;
@@ -23,6 +24,49 @@ Future<core.Dance> _onceMoreWithFeeling() async {
 }
 
 List<core.Figure> _figures(core.Dance dance) => [...decodedFigures(dance)!];
+
+/// Creme Fraiche (Caller's Box #16401, permission `full`), a Double whose
+/// diagonal right and left through carries both progressions, as
+/// `callersbox_integration_test.dart` records it.
+final _cremeFraiche = jsonEncode({
+  'ID': '16401',
+  'Name': 'Creme Fraiche',
+  'Authors': ['Test'],
+  'Permission': 'full',
+  'FormationBase': 'Duple Minor - Progressed improper',
+  'FormationDetail': '',
+  'Progression': 'Double',
+  'Direction': '',
+  'Mixer?': '',
+  'phrases': [
+    {
+      'name': 'A1',
+      'figures': [
+        '(4) Balance ring',
+        '(4) Petronella turn',
+        '(4) Balance ring',
+        '(4) Partner roll away (W roll R, M side-step L)',
+      ],
+    },
+    {
+      'name': 'A2',
+      'figures': ['(16) Hey (ML;NR;WL;PR;ML;NR;WL)'],
+    },
+    {
+      'name': 'B1',
+      'figures': ['(4) Partner balance', '(12) Partner swing'],
+    },
+    {
+      'name': 'B2',
+      'figures': [
+        '(8) On left diagonal, right and left through with partner',
+        '(6) Circle right 3/4 [with N3]',
+        '(2) N3 neighbor roll away (M roll L, W side-step R)',
+      ],
+    },
+  ],
+  'CallingNotes': <Object?>[],
+});
 
 /// [dance] with its own record marking figure [at] as the progression.
 core.Dance _marking(core.Dance dance, int at) {
@@ -159,9 +203,29 @@ void main() {
       });
     });
 
-    test(
-      'a Double that marks one progression is checked on that mark',
-      () async {
+    group('a Double that marks one figure', () {
+      test('carries both progressions on a diagonal figure', () async {
+        // Creme Fraiche: the diagonal right and left through is a Becket
+        // move that spends both of a Double's progressions (Hudson,
+        // 2026-12-05 and 2026-12-14).
+        final adapter = core.CallersBoxAdapter();
+        final found = await adapter.discover(
+          core.ImportRequest(payload: _cremeFraiche),
+        );
+        final dance = danceAsDanced(
+          adapter.parse(await adapter.fetch(found.single)),
+        );
+        final diagonal = _figures(
+          dance,
+        ).indexWhere((figure) => figure.move == 'right_left_through');
+
+        expect(dance.progression, core.Progression.double);
+        expect(diagonal, isNot(-1));
+        expect(marksProgression(dance), isFalse);
+        expect(verifyDance(_marking(dance, diagonal)), const Works());
+      });
+
+      test('carries one progression on any other figure', () async {
         final single = await _onceMoreWithFeeling();
         final dance = _marking(
           single.copyWith(progression: core.Progression.double),
@@ -169,8 +233,8 @@ void main() {
         );
 
         expect(verifyDance(dance), const DoesNotProgress());
-      },
-    );
+      });
+    });
 
     test('a deferred move names its line', () async {
       final dance = await _onceMoreWithFeeling();
