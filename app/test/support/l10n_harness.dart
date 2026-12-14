@@ -3,10 +3,10 @@ import 'package:flutter/widgets.dart';
 import 'package:compendium_app/l10n/app_localizations.dart';
 
 /// Localizations wiring for widget tests that render l10n-dependent widgets
-/// (the AppShell nav labels, the Settings screen, the Language & region
-/// section). Mirrors what `main.dart` installs on the real `MaterialApp`, so a
-/// test's `MaterialApp` can resolve `AppLocalizations.of(context)` without
-/// wiring the delegates by hand.
+/// (the AppShell nav labels, the Settings screen, the General section's
+/// Language and Formats groups). Mirrors what `main.dart` installs on the real
+/// `MaterialApp`, so a test's `MaterialApp` can resolve
+/// `AppLocalizations.of(context)` without wiring the delegates by hand.
 ///
 /// Usage:
 /// ```dart

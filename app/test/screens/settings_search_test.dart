@@ -262,6 +262,22 @@ void main() {
       );
     });
 
+    // These four rows were the Language & region section, whose name matched
+    // "region"; they now sit in General, so the words are theirs.
+    test('"region" and "regional" still find the language and format rows', () {
+      for (final query in ['region', 'regional']) {
+        expect(
+          idsFor(query),
+          containsAll([
+            'general.appLanguage',
+            'general.dateFormat',
+            'general.firstDayOfWeek',
+          ]),
+          reason: query,
+        );
+      }
+    });
+
     test('is case-insensitive and ignores surrounding spaces', () {
       expect(idsFor('  reduce MOTION '), contains('general.reduceMotion'));
     });

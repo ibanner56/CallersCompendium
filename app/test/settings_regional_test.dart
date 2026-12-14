@@ -23,9 +23,10 @@ import 'support/l10n_harness.dart';
 import 'support/screen_size.dart';
 import 'support/text_scale.dart';
 
-/// The live notifiers the General section's Language and Formats controls read and mutate, seeded
-/// (with validation) from persisted settings — mirroring how `main.dart` wires
-/// them so the section behaves in tests exactly as it does in the running app.
+/// The live notifiers the General section's Language and Formats controls read
+/// and mutate, seeded (with validation) from persisted settings — mirroring how
+/// `main.dart` wires them so the section behaves in tests exactly as it does in
+/// the running app.
 typedef _RegionalNotifiers = ({
   ValueNotifier<Locale?> locale,
   ValueNotifier<DateFormatSetting> dateFormat,
@@ -34,8 +35,9 @@ typedef _RegionalNotifiers = ({
 
 /// Pumps the [SettingsScreen] with the Language and Formats scopes wired (each
 /// seeded from its persisted key, validated), the l10n delegates installed, and
-/// opens the General section, where those controls live. Returns the live notifiers so tests can
-/// assert that a control change flows through to app-wide state.
+/// opens the General section, where those controls live. Returns the live
+/// notifiers so tests can assert that a control change flows through to
+/// app-wide state.
 Future<_RegionalNotifiers> _pumpRegional(
   WidgetTester tester,
   CompendiumRepositories repos, {

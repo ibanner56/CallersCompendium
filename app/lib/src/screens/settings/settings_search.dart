@@ -107,24 +107,25 @@ class SettingsSearchEntry {
 final List<SettingsSearchEntry> settingsSearchIndex = [
   // General
   // The Language and Formats groups (`RegionalSettingsTiles`), at the top of
-  // the pane.
+  // the pane. They were the Language & region section, whose name searched for
+  // them, so "region" is a keyword of each.
   SettingsSearchEntry(
     'general.appLanguage',
     SettingsSection.general,
     (l) => l.settingsAppLanguageTitle,
-    keywords: ['language', 'locale', 'translation'],
+    keywords: ['language', 'locale', 'translation', 'region', 'regional'],
   ),
   SettingsSearchEntry(
     'general.dateFormat',
     SettingsSection.general,
     (l) => l.settingsDateFormatTitle,
-    keywords: ['date format', 'dmy', 'iso'],
+    keywords: ['date format', 'dmy', 'iso', 'region', 'regional'],
   ),
   SettingsSearchEntry(
     'general.customDatePattern',
     SettingsSection.general,
     (l) => l.settingsDateFormatCustomPatternLabel,
-    keywords: ['pattern', 'format string', 'custom date'],
+    keywords: ['pattern', 'format string', 'custom date', 'region'],
     // The field shows only while Date format is Custom.
     visible: (context) =>
         DateFormatScope.of(context).pref == DateFormatPref.custom,
@@ -133,7 +134,7 @@ final List<SettingsSearchEntry> settingsSearchIndex = [
     'general.firstDayOfWeek',
     SettingsSection.general,
     (l) => l.settingsFirstDayOfWeekTitle,
-    keywords: ['week start', 'monday', 'calendar'],
+    keywords: ['week start', 'monday', 'calendar', 'region', 'regional'],
   ),
   SettingsSearchEntry(
     'general.reduceMotion',
