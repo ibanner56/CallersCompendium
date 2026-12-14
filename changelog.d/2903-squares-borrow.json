@@ -15,7 +15,7 @@
       "`mapCallersCompanionDance` and `csvRowToDraft` read a square dance's line as every text-import path does: a square call's name first, then of contra's reading only what fits a square dance, and any other line through the lenders, contra then English, where before they kept every contra figure contra's grammar gave."
     ],
     "added": [
-      "`squareDanceOwnFigures` (`imports/borrowed_figure_reading.dart`): a square dance's own reading of a line from contra's grammar, kept when every figure fits a square dance (`figureFitsForm`) and otherwise the line unread."
+      "`squareDanceOwnFigures` (`imports/borrowed_figure_reading.dart`): a square dance's own reading of a line from contra's grammar, kept when every figure fits a square dance (`figureFitsForm`) and otherwise the line unread, carrying the beats contra's figures state between them when they add up to more than the line's own count (a figure that states no count adds none), so a spreadsheet's `(8) Swing partner; (8) Promenade` is 16 beats of text."
     ]
   }
 }
