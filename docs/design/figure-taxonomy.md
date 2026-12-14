@@ -3590,13 +3590,27 @@ If the amended change needs that pass to re-run, it needs a marker of its own.
       (`Taxonomy.neverStoresParamValue`), `entryParams` seeds none, and
       Settings ▸ Defaults offers none (`statedByOmission`), as a petronella's.
     - **Reading text:** the shared line grammar (`_circle`, `_star`,
-      `figure_parser.dart`) reads a leading dancer set, and the display line
-      reads back as itself. The Caller's Box's numbered-pair and bracketed
+      `figure_parser.dart`) and the ContraDB dialect's readers of a
+      single-file circle and a gripped star (`contradb_figure_dialect.dart`)
+      read a leading dancer set, and the display line reads back as itself,
+      single-file and grip forms included. The Caller's Box's numbered-pair and bracketed
       entries reach it through their re-read, so `N2 Men star left 1` and
       `role1s star left 1/2 [with N2]` are a star by `role1s` with the note
       `with N2`. A subject that does not lead the line stays custom. Not
       re-measured against the corpus, which was not available when this was
       written: issue #3022's 212 lines are the survey's count at c58fa922c.
+    - **Saved wordings:** a move wording of a circle or star saved before v41
+      has no `{who}`, so the editor lists it as a slot to acknowledge on the
+      next edit, as for the petronella's new slots. Until then a stated `who`
+      still shows, in front of the wording's line (and before "single file"),
+      rather than leaving a line that reads as everyone's. A wording that
+      places `{who}` puts it where it says. The dialect editor's preview
+      figure states no `who`, so the slot does not show there.
+    - **One word, two meanings:** a line such as `Neighbors left-hand star`
+      names whom you star with (the whole ring), and now reads as `who:
+      neighbors`, which the rubric defers though the figure is a whole-ring
+      star. They were custom before, so nothing regresses; telling the two
+      apart is not attempted here.
     - **Elsewhere:** the rubric compiler defers a circle or star whose `who`
       is not everyone (`_deferStatedWho`), as for a petronella, rather than
       turning the whole ring. The contra-to-ECD twin table carries `who`.

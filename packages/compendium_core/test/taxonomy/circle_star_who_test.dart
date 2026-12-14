@@ -97,6 +97,89 @@ void main() {
       }
     });
 
+    // A wording saved before v41 has no `{who}`, and could not have: a
+    // stated who still shows, in front, rather than vanishing and leaving a
+    // line that reads as everyone's.
+    group('a saved wording', () {
+      Dialect worded(String move, String wording) =>
+          Dialect(name: 'Worded', moveWordings: {move: wording});
+      String shown(String move, Map<String, Object?> params, String wording) =>
+          renderer.render(
+            testFigure(move: move, params: params),
+            worded(move, wording),
+          );
+
+      test('without {who} still names who', () {
+        expect(
+          shown('star', {
+            'who': 'role1s',
+            'hand': 'left',
+            'places': 4,
+          }, '{move} {hand} {places}'),
+          'role1s star left 4 places',
+        );
+        expect(
+          shown('circle', {
+            'who': 'role1s',
+            'direction': 'left',
+            'places': 4,
+          }, '{move} {turn} {places}'),
+          'role1s circle left 4 places',
+        );
+      });
+
+      test('without {who} and a single-file circle puts who before the '
+          'single-file words', () {
+        expect(
+          shown('circle', {
+            'who': 'role1s',
+            'singleFile': true,
+            'direction': 'left',
+            'places': 4,
+          }, '{move} {turn} {places}'),
+          'role1s single file circle left 4 places',
+        );
+      });
+
+      test('with {who} places it where the wording says, and a single-file '
+          'circle keeps the subject first', () {
+        expect(
+          shown('star', {
+            'who': 'role1s',
+            'hand': 'left',
+            'places': 4,
+          }, '{who} {move} {hand} {places}'),
+          'role1s star left 4 places',
+        );
+        expect(
+          shown('circle', {
+            'who': 'role1s',
+            'singleFile': true,
+            'direction': 'left',
+            'places': 4,
+          }, '{who} {move} {turn} {places}'),
+          'role1s single file circle left 4 places',
+        );
+      });
+
+      test('a figure with no who is worded as before', () {
+        expect(
+          shown('star', {
+            'hand': 'left',
+            'places': 4,
+          }, '{move} {hand} {places}'),
+          'star left 4 places',
+        );
+        expect(
+          shown('circle', {
+            'singleFile': true,
+            'direction': 'left',
+          }, '{move} {turn} {places}'),
+          startsWith('single file circle left'),
+        );
+      });
+    });
+
     test('the displayed line reads back as the figure', () {
       for (final params in <(String, Map<String, Object?>)>[
         ('star', {'who': 'role1s', 'hand': 'left', 'places': 4}),
@@ -104,6 +187,27 @@ void main() {
         ('star', {'who': 'partners', 'hand': 'left', 'places': 3}),
         ('circle', {'who': 'role1s', 'direction': 'left', 'places': 4}),
         ('circle', {'who': 'role2s', 'direction': 'right', 'places': 3}),
+        // The ContraDB-dialect readers of a single-file circle and a gripped
+        // star read the display too (#2121), so they take the subject.
+        (
+          'circle',
+          {
+            'who': 'role1s',
+            'singleFile': true,
+            'direction': 'left',
+            'places': 4,
+          },
+        ),
+        ('star', {'who': 'role1s', 'hand': 'left', 'grip': 'wristGrip'}),
+        (
+          'star',
+          {
+            'who': 'role2s',
+            'hand': 'right',
+            'grip': 'handsAcross',
+            'places': 3,
+          },
+        ),
       ]) {
         final shown = line(params.$1, params.$2);
         final read = parseFreeTextFigureEntry(shown);

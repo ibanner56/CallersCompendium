@@ -7,7 +7,7 @@
     ],
     "changed": [
       "The Caller's Box lines that name who stars or circles (\"role1s star left 1\", \"role2s circle right 1\", \"N2 Men star left 1\") keep their structure instead of arriving as custom text, with a neighbor number kept as the note. Figures imported as custom text before are left as they are; Re-check unrecognized figures can upgrade some of them.",
-      "Typing a subject before a star or circle (\"men star left\") is read as who does it, and a displayed line reads back as itself.",
+      "Typing a subject before a star or circle (\"men star left\") is read as who does it, and a displayed line reads back as itself, including a single-file circle and a gripped star.",
       "An English dance that borrows a circle or star with a stated \"who\" keeps it."
     ]
   },

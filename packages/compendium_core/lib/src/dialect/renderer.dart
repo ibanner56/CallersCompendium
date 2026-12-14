@@ -925,9 +925,19 @@ class FigureRenderer {
               ? unmarked
               : _withMirrorSplit(unmarked, def, params, dialect, false);
           final displayLine = def.id == 'circle' && params['singleFile'] == true
-              ? (line.trimLeft().startsWith('single file ')
-                    ? line
-                    : 'single file $line')
+              ? (figure.assumedSubject
+                    ? (line.trimLeft().startsWith('single file ')
+                          ? line
+                          : 'single file $line')
+                    : _singleFileCircleLine(
+                        line,
+                        params['who'],
+                        dialect,
+                        wording,
+                      ))
+              : (def.id == 'star' || def.id == 'circle') &&
+                    !figure.assumedSubject
+              ? _withCircleStarWho(line, params['who'], dialect, wording)
               : isEcdMove(def.id)
               ? ecdWordingLine(line)
               : line;
@@ -967,8 +977,9 @@ class FigureRenderer {
     // only when forCanonical is true; the display path above handles the
     // non-canonical case via _displayBaseRenderers.
     //
-    // `star` is safe to use the same renderer as display (no display-only
-    // polish: no _subjectWho, no direction silencing, no assumed marker).
+    // `star` uses the same renderer as display: it has no direction silencing
+    // and no assumed marker. Its display-only `who` (v41, #3022) is removed
+    // from the params the canonical call passes, below.
     //
     // `promenade` and `circle` are NOT un-gated from the display entry because
     // the display entry applies direction silencing and subject omission that
@@ -2726,6 +2737,42 @@ class FigureRenderer {
       plural: plural,
     ).replaceAll(_subjectMarkSentinel, '');
     return subject.isEmpty ? subject : '$subject$_subjectMarkSentinel';
+  }
+
+  /// A wording of a circle or star that does not place `{who}`, which every
+  /// wording saved before v41 is, still names who does it, in front: left out,
+  /// the line would read as everyone's. A wording that places it keeps it
+  /// where it put it. An assumed subject keeps its own marker, so it is left
+  /// alone.
+  String _withCircleStarWho(
+    String line,
+    Object? who,
+    Dialect dialect,
+    String wording,
+  ) {
+    final words = _stripSubjectMark(_circleStarWho(who, dialect));
+    if (words.isEmpty || _wordingSlotNames(wording).contains('who')) {
+      return line;
+    }
+    return _stripSubjectMark(line).startsWith('$words ')
+        ? line
+        : '$words $line';
+  }
+
+  /// A single-file circle's line: "single file" before the move, after who.
+  String _singleFileCircleLine(
+    String line,
+    Object? who,
+    Dialect dialect,
+    String wording,
+  ) {
+    final words = _stripSubjectMark(_circleStarWho(who, dialect));
+    final bare = _stripSubjectMark(line).trimLeft();
+    final subject = words.isNotEmpty && bare.startsWith('$words ') ? words : '';
+    final rest = subject.isEmpty ? bare : bare.substring(words.length + 1);
+    final single = rest.startsWith('single file ') ? rest : 'single file $rest';
+    final body = subject.isEmpty ? single : '$subject $single';
+    return _withCircleStarWho(body, who, dialect, wording);
   }
 
   /// A circle's or star's `who` (contra v41, #3022): nothing while it is the
