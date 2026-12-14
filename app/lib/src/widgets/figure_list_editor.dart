@@ -2302,17 +2302,22 @@ class _FigureDraftCardState extends State<_FigureDraftCard> {
       widget.taxonomy,
       userFigures: UserFiguresScope.catalogOf(context),
     );
+    // A borrowed figure reads in its home form's dialect (ADR-010 §4.7).
+    final dialect = BorrowedFiguresScope.wordingDialectOf(
+      context,
+      widget.dialect,
+    );
     String displaySummary({required bool verbose}) {
       return widget.canonicalizeDiscouragedTerms
           ? renderer.renderSummaryWithCanonicalDiscouragedTerms(
               figure!,
-              widget.dialect,
+              dialect,
               verbose: verbose,
               decimals: !verbose && DecimalTurnsScope.of(context),
             )
           : renderer.renderSummary(
               figure!,
-              widget.dialect,
+              dialect,
               verbose: verbose,
               decimals: !verbose && DecimalTurnsScope.of(context),
             );

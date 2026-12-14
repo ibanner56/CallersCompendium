@@ -692,7 +692,7 @@ class _DanceDetailScreenState extends State<DanceDetailScreen> {
     final l10n = AppLocalizations.of(context);
     final dialect = _danceDialect(
       detail,
-      ActiveDialectScope.of(context).forDance(detail.dance),
+      ActiveDialectScope.of(context).wordingForDance(detail.dance),
     );
     final canonicalDiscouragedTerms = CanonicalDiscouragedTermsScope.of(
       context,
@@ -803,7 +803,7 @@ class _DanceDetailScreenState extends State<DanceDetailScreen> {
         : (controller.activeName ?? controller.active.name);
     final dialect = _danceDialect(
       detail,
-      ActiveDialectScope.of(context).forDance(detail.dance),
+      ActiveDialectScope.of(context).wordingForDance(detail.dance),
     );
     // Everything the export actions need is resolved here, before the menu
     // route pops: the `onTap`s below run after it has, and the actions run
@@ -1159,7 +1159,7 @@ class _DanceDetailScreenState extends State<DanceDetailScreen> {
     final l10n = AppLocalizations.of(context);
     final theme = Theme.of(context);
     final dance = detail.dance;
-    final activeDialect = ActiveDialectScope.of(context).forDance(dance);
+    final activeDialect = ActiveDialectScope.of(context).wordingForDance(dance);
     // The dialect this dance is shown in: the reader's, unless the dance's
     // choreographer asked that it only be called with larks and robins.
     final danceDialect = _danceDialect(detail, activeDialect);

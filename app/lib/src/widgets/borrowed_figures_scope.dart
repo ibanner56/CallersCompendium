@@ -18,7 +18,9 @@ import 'package:flutter/widgets.dart';
 /// that reads so (`parseFreeTextFigureEntry`'s `danceForm`). The words a note
 /// or custom text marks are not: they stay with [entryTaxonomy]. A borrowed
 /// figure the dance's own form has no counterpart for carries its form's
-/// label on its row ([FigureCounterparts.isLabelledBorrowing]).
+/// label on its row ([FigureCounterparts.isLabelledBorrowing]), and a row's
+/// summary line is shown in [wordingDialect], which names a borrowed figure
+/// in its home form's dialect (ADR-010 §4.7).
 ///
 /// With no scope above it, a figure list behaves as it always has: it enters
 /// and reads figures with its own taxonomy, offers no other form's figures,
@@ -28,6 +30,7 @@ class BorrowedFiguresScope extends InheritedWidget {
     super.key,
     required this.danceForm,
     required this.entryTaxonomy,
+    this.wordingDialect,
     required super.child,
   });
 
@@ -38,6 +41,17 @@ class BorrowedFiguresScope extends InheritedWidget {
   /// The taxonomy figures are entered and read by name with: the dance's
   /// form's own ([TaxonomyRegistry.forForm]).
   final Taxonomy entryTaxonomy;
+
+  /// The dialect a row's summary line is shown in: the list's dialect with a
+  /// borrowed figure named and worded by its home form's
+  /// (`DialectsByForm.wordingFor`). Null shows rows in the list's dialect.
+  /// Display only: the move box a row is edited in, and what is typed, are
+  /// named and read with the list's dialect.
+  final Dialect? wordingDialect;
+
+  /// The [wordingDialect] under [context], or [fallback] with none.
+  static Dialect wordingDialectOf(BuildContext context, Dialect fallback) =>
+      maybeOf(context)?.wordingDialect ?? fallback;
 
   static BorrowedFiguresScope? maybeOf(BuildContext context) =>
       context.dependOnInheritedWidgetOfExactType<BorrowedFiguresScope>();
@@ -66,5 +80,6 @@ class BorrowedFiguresScope extends InheritedWidget {
   @override
   bool updateShouldNotify(BorrowedFiguresScope oldWidget) =>
       danceForm != oldWidget.danceForm ||
-      !identical(entryTaxonomy, oldWidget.entryTaxonomy);
+      !identical(entryTaxonomy, oldWidget.entryTaxonomy) ||
+      wordingDialect != oldWidget.wordingDialect;
 }

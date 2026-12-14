@@ -698,7 +698,7 @@ class _ProgramEditorScreenState extends State<ProgramEditorScreen>
   Dialect? _dialectForSlotDance(String danceId) =>
       switch (_danceById(danceId)) {
         final dance? => dialectForDance(
-          _dialects.forDance(dance),
+          _dialects.wordingForDance(dance),
           title: dance.title,
           authorNames: _slotDanceAuthorNames(dance),
         ),

@@ -302,7 +302,7 @@ class _CombinedProgramsScreenState extends State<CombinedProgramsScreen> {
         for (final row in matrix.rows)
           row.danceId: switch (snapshot.dancesById[row.danceId]) {
             final dance? => dialectForDance(
-              dialects.forDance(dance),
+              dialects.wordingForDance(dance),
               title: dance.title,
               authorNames: [
                 for (final id in dance.authorIds) ?snapshot.authorNames[id],

@@ -346,7 +346,8 @@ class _RepertoireScreenState extends State<RepertoireScreen> {
       // definition (ADR-010 §4.2), not shown as its raw ID.
       final taxonomy = shippedCounterparts.figureTaxonomy(form);
       final renderer = FigureRenderer(taxonomy);
-      final dialect = dialects?.forForm(form) ?? Dialect.larksRobins;
+      // And by its home form's dialect (ADR-010 §4.7).
+      final dialect = dialects?.wordingFor(form) ?? Dialect.larksRobins;
       String label(String move) => taxonomy.resolve(move) == null
           ? move
           : renderer.displayMoveName(move, dialect);

@@ -2044,7 +2044,15 @@ class _PerformProgramScreenState extends State<PerformProgramScreen>
       var dance = _danceForSlot(slot);
       if (dance != null) {
         // From the dance's own title, before a deleted mark is added to it.
-        final danceDialect = _danceDialect(dance, dialect);
+        // A figure the dance borrows from another form is named by that
+        // form's active dialect, even when the program or the session picks
+        // this one by name (ADR-010 §4.7; the maintainer's decision of
+        // 13 December 2026, §9 step 2).
+        final danceDialect = _danceDialect(
+          dance,
+          (ActiveDialectScope.maybeOf(context) ?? DialectsByForm.defaults)
+              .wordingWith(dialect, dance.form),
+        );
         // A soft-deleted dance keeps its figures but says so in its title.
         if (dance.isDeleted) {
           dance = dance.copyWith(

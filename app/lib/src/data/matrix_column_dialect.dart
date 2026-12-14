@@ -12,10 +12,16 @@ import 'package:compendium_core/compendium_core.dart';
 /// [userFigure] cannot find it; a free-text custom column, or one that isn't a
 /// figure, reads in [fallback].
 ///
+/// A figure of contra or English whose dances are all of one form that
+/// borrows it ([FigureCounterparts.isBorrowed]) reads in that form's wording
+/// dialect instead ([DialectsByForm.wordingFor], ADR-010 §4.7): its name and
+/// wording are its home form's dialect's, its role terms the dances' form's.
+///
 /// [usedBy] and [program] are asked for only when the figure has no form of
-/// its own. The program matrix passes the dances of the rows that use the
-/// column; a surface with no matrix, such as the picker's suggestion reasons,
-/// passes none, and so reads a column by the program's dances.
+/// its own, or is contra's or English. The program matrix passes the
+/// dances of the rows that use the column; a surface with no matrix, such as
+/// the picker's suggestion reasons, passes none, and so reads a column by the
+/// program's dances.
 Dialect matrixColumnDialect(
   MatrixColumn column, {
   required DialectsByForm dialects,
@@ -34,12 +40,20 @@ Dialect matrixColumnDialect(
         MatrixColumnKind.split ||
         MatrixColumnKind.unknown:
       final form = shippedTaxonomies.formOfMoveId(column.moveId);
-      if (form != DanceForm.contra) return dialects.forForm(form);
+      // A square call: its own form's (squares neither borrow nor lend).
+      if (!borrowingForms.contains(form)) return dialects.forForm(form);
       var users = usedBy();
       if (users.isEmpty) users = program();
-      return users.length == 1 && users.single != null
-          ? dialects.forForm(users.single!)
-          : fallback;
+      final single = users.length == 1 ? users.single : null;
+      if (single != null &&
+          shippedCounterparts.isBorrowed(
+            column.baseMoveId ?? column.moveId,
+            single,
+          )) {
+        return dialects.wordingFor(single);
+      }
+      if (form != DanceForm.contra) return dialects.forForm(form);
+      return single != null ? dialects.forForm(single) : fallback;
     default:
       return fallback;
   }

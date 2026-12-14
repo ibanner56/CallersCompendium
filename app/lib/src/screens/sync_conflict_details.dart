@@ -1349,7 +1349,7 @@ class SyncConflictComparison extends StatelessWidget {
   }
 
   /// The dialect [body] reads in: a dance's own form's (ADR-006 §9.1,
-  /// point 1), one of the user's own entries' form's, the one it was made
+  /// point 1), naming a borrowed figure in its home form's (ADR-010 §4.7), one of the user's own entries' form's, the one it was made
   /// for (#2294), and contra's for anything else or a form this build doesn't
   /// know.
   Dialect _bodyDialect(BuildContext context, Map<String, Object?>? body) {
@@ -1361,8 +1361,13 @@ class SyncConflictComparison extends StatelessWidget {
       SyncRecordKind.glossaryEntry => syncConflictEntryForm(body),
       _ => DanceForm.contra,
     };
-    return (ActiveDialectScope.maybeOf(context) ?? DialectsByForm.defaults)
-        .forForm(form);
+    final dialects =
+        ActiveDialectScope.maybeOf(context) ?? DialectsByForm.defaults;
+    // A dance's figures name one it borrows from another form in that
+    // form's dialect (ADR-010 §4.7); an entry of your own keeps its form's.
+    return group.kind == SyncRecordKind.dance
+        ? dialects.wordingFor(form)
+        : dialects.forForm(form);
   }
 
   /// A link in full: what kind it is, its label, where it goes, and whether

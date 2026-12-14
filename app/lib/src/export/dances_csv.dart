@@ -269,7 +269,7 @@ class _DancesCsvSheet {
   /// [dance]'s row, in [header]'s column order.
   List<String> row(Dance dance) {
     final authorNames = namesOf(dance.authorIds);
-    final dialect = dialects.forDance(dance);
+    final dialect = dialects.wordingForDance(dance);
     final cardDialect = dialectForDance(
       dialect,
       title: dance.title,

@@ -1932,7 +1932,7 @@ class _ImportReviewScreenState extends State<ImportReviewScreen> {
         renderer: renderer,
         // Lark and robin when the incoming dance's choreographer asked.
         dialect: dialectForDance(
-          dialects.forDance(draftDance),
+          dialects.wordingForDance(draftDance),
           title: draftDance.title,
           authorNames: batch.records[i].draft.authorNames,
         ),
