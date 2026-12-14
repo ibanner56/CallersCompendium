@@ -1,6 +1,8 @@
 import 'dart:convert';
 
 import 'package:compendium_core/compendium_core.dart';
+import 'package:compendium_core/src/imports/callersbox_wave_balance.dart'
+    show tcbWaveBalanceFrontEnd;
 import 'package:test/test.dart';
 
 import '../figures_support.dart';
@@ -149,6 +151,33 @@ void main() {
       }
     },
   );
+
+  group('the fan-out the other consumers read through is unchanged', () {
+    // CSV, Caller's Companion and export read through the shared list, which
+    // did not ask for the reading (#3023): the front end is not in it, so a
+    // line read there is the balance of everyone with the line's words as the
+    // note, as it was.
+    test('the shared list does not hold the front end', () {
+      expect(figureFanOutFrontEnds, isNot(contains(tcbWaveBalanceFrontEnd)));
+      expect(typedFigureFrontEnds.first, same(tcbWaveBalanceFrontEnd));
+      expect(
+        typedFigureFrontEnds.skip(1).toList(),
+        orderedEquals(figureFanOutFrontEnds),
+      );
+    });
+
+    for (final line in const [
+      'Balance wave of four (SRNL,1R)',
+      'Balance long wave (twos face in)',
+      'Balance wave of two (PR)',
+    ]) {
+      test('"$line" reads through the shared list as it did', () {
+        final read = parseFigureLineFanOut(line, beats: 4);
+        expect(read?.move, isNot(anyOf('form_short_waves', 'form_long_waves')));
+        expect(read?.params['who'], isNot('partners'));
+      });
+    }
+  });
 
   group('lines the front end does not claim read as before', () {
     for (final (line, who) in const [
