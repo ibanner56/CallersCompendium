@@ -1258,8 +1258,9 @@ words contra's reader does not read.
 in every form, so a shorthand whose token is a call's name keeps its
 expansion; the rejected alternative read the name first, which would have
 made such a shorthand unreachable.
-*Agent's call:* in a square dance, free-text entry also reads each unread
-side of a meanwhile (`hey || hey`) as a square call's name, since Re-check
+*Agent's call:* in a square dance, free-text entry (and the Dance
+Organiser import, which reads through it) also reads each unread side of a
+meanwhile (`hey || hey`) as a square call's name, since Re-check
 reads each stored side on its own and would otherwise upgrade a line just
 typed; the rejected alternative read only the whole line, which leaves
 Re-check something to find in a line it was given moments before.

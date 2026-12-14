@@ -3648,8 +3648,8 @@ has to be judged in its own context.
   not borrowed whole has each unread side of a meanwhile read the same way
   in a contra dance by free-text entry, the Dance Organiser import, the
   Caller's Box import and Re-check (ADR-010 §4.4, `withBorrowedSides`), and
-  in a square dance, as a square call's name, by free-text entry and
-  Re-check (ADR-010 §9), but
+  in a square dance, as a square call's name, by free-text entry, the
+  Dance Organiser import and Re-check (ADR-010 §9), but
   not yet by the other imports, nor in an English dance, whose grammar
   reads a meanwhile only when every side reads. Each
   importer reads again a line its own reading, after its source's scrubbing
