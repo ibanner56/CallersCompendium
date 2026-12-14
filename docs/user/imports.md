@@ -588,7 +588,9 @@ How the values come in:
   editor reads them. In a contra or English dance, a line its own type can't
   read is tried as the other type's figures, as a typed line is (see
   [Free-text entry](./authoring.md#free-text-entry)): `siding` in a contra
-  dance is the English siding. Figures in your active [dialect](./dialects.md), as the
+  dance is the English siding. In a square dance, a line that is just a
+  square call's name, such as `grand square (16 beats)`, is that square call,
+  as a typed line is. Figures in your active [dialect](./dialects.md), as the
   app's own export writes them (such as `follows chain` in Leads/Follows), are
   read with that dialect's role words.
 - **Type** is read as the app names it (**Contra**, **English (ECD)**,
@@ -858,8 +860,10 @@ its own type can't read is tried as the other type's figures, as a typed line
 is (see [Free-text entry](./authoring.md#free-text-entry)): "Robins cross
 Right shoulder" in a contra dance is the English cross, and "Box circulate" in
 an English dance is the contra box circulate. A square dance's lines are never
-read that way. Anything the app cannot represent
-faithfully is kept word for word as text rather than guessed at.
+read that way, but a line that is just a square call's name, such as "(16)
+Grand square", comes across as that square call, as a typed line does. Anything
+the app cannot represent faithfully is kept word for word as text rather than
+guessed at.
 
 The app also reads Caller's Companion's abbreviations and wording. "Circle L",
 "pass R shoulder" and "alle R 1.5" keep their direction, shoulder and hand;

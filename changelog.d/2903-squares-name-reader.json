@@ -3,16 +3,18 @@
   "user_visible": true,
   "app": {
     "changed": [
-      "In a square dance, typing a line that is just a square call's name, such as \"swing\", \"grand square\" or \"allemande left (8)\", now gives that square call instead of an unrecognized figure. Your dialect's name for a call works too. **Re-check unrecognized figures** upgrades such lines in square dances you already have. A line that says more than the call's name is still kept as you typed it."
+      "In a square dance, typing a line that is just a square call's name, such as \"swing\", \"grand square\" or \"allemande left (8)\", now gives that square call instead of an unrecognized figure. Your dialect's name for a call works too. **Re-check unrecognized figures** upgrades such lines in square dances you already have. A line that says more than the call's name is still kept as you typed it.",
+      "Importing a square dance reads its lines the same way, from every source: a line the import would have kept as an unrecognized figure that is just a square call's name, such as \"(16) Grand square\", now comes in as that square call, whether the dance comes from Caller's Companion, a spreadsheet, a notes document or Dance Organiser."
     ]
   },
   "core": {
     "added": [
-      "`readSquareCallName` (`imports/square_name_reader.dart`): the name-only square reader (ADR-010 §9), the square call a line names when its whole text is a name of the squares' own taxonomy or the dialect's name for one. `figureFromWholeTypedName`: `figureFromTypedName` without the dancer form.",
-      "`parseFreeTextFigureEntry` and `reparseImportGapFigures` take an optional `counterparts`, the shipped `FigureCounterparts` unless a test gives others."
+      "`readSquareCallName` (`imports/square_name_reader.dart`): the name-only square reader (ADR-010 §9), the square call a line names when its whole text is a name of the squares' own taxonomy or the dialect's name for one. `figureFromWholeTypedName`: `figureFromTypedName` without the dancer form. `readTypedSquareCall` (`imports/free_text_entry.dart`): that reading with a count typed on the line, or one the caller read off it.",
+      "`readUnreadLine` (`imports/borrowed_figure_reading.dart`): the one rule every text-import path calls for a line its own reading leaves unread: a square call's name in a square dance, then the figures borrowed from another form.",
+      "`parseFreeTextFigureEntry`, `reparseImportGapFigures`, `mapCallersCompanionDance`, `csvRowToDraft`, `readTcbBorrowedFigures` and `readContraDbBorrowedFigures` take an optional `counterparts`, the shipped `FigureCounterparts` unless a test gives others."
     ],
     "changed": [
-      "`parseFreeTextFigureEntry` and `reparseImportGapFigures` read a square dance's line that is a square call's name as that call before contra's grammar reads it, and, with squares lending, read a contra or English dance's unread line that is one as that call when it is unshadowed. Squares do not lend in this build. The Dance Organiser import, which reads each clause through `parseFreeTextFigureEntry`, reads a square dance's call names the same way; the other importers' square lenders still read nothing."
+      "`parseFreeTextFigureEntry` and `reparseImportGapFigures` read a square dance's line that is a square call's name as that call before contra's grammar reads it. Every importer (Caller's Companion, CSV and notes documents, Caller's Box, ContraDB, and Dance Organiser through `parseFreeTextFigureEntry`) reads a square dance's line its own reading leaves unread the same way, through `readUnreadLine`. With squares lending, each reads a contra or English dance's unread line that is a square call's name as that call when it is unshadowed; squares do not lend in this build, so contra and English dances read as before."
     ]
   }
 }

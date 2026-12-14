@@ -1445,13 +1445,19 @@ figures. Reading text (ADR-010 §4.4) has not, so this section still
 describes free-text entry and the re-read of unrecognized lines.*
 
 *Note (14 December 2026): a square dance's line that is just a square
-call's name now reads as that call, in free-text entry and the re-read of
-unrecognized lines, as a stopgap until the square parser lands
+call's name now reads as that call, as a stopgap until the square parser
+lands
 ([ADR-010 §9](010-figures-borrowed-across-dance-forms.md#9-implementation),
-the name-only square reader); every other line of a square dance is still
-kept custom as above. The importers' adapters still leave a square's
-lines to the square parser, except the Dance Organiser import, which reads
-each clause as free-text entry does.*
+the name-only square reader), in every text-import path: free-text entry,
+the re-read of unrecognized lines and every importer (the maintainer,
+[#2903 comment 7703572964](https://github.com/ibanner56/CallersCompendium/issues/2903#issuecomment-7703572964):
+"part of the standard import from anywhere"). In free-text entry and the
+re-read, every other line of a square dance is still kept custom as above.
+An importer reads the name where its own reading of a square's line leaves
+the line unread; the Caller's Companion and spreadsheet importers read a
+square's lines with contra's grammar and keep the contra figures it gives,
+as before, which stays left to the square parser and to the maintainer's
+work on each source.*
 
 ### 12.4 Forward only and the promenade's direction
 
