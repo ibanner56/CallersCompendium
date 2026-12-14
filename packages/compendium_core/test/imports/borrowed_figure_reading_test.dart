@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import 'package:compendium_core/compendium_core.dart';
 import 'package:compendium_core/src/imports/borrowed_figure_reading.dart';
+import 'package:compendium_core/src/imports/square_name_reader.dart';
 import 'package:test/test.dart';
 
 import '../storage/test_database.dart';
@@ -38,12 +39,15 @@ void main() {
     borrowingForms: DanceForm.values.toSet(),
   );
 
-  // A line read with [lender]'s grammar, as free-text entry reads it: no
-  // square reader yet, as in the shipped callers.
+  // A line read with [lender]'s grammar, as free-text entry reads it: a
+  // square lender by the name-only square reader (ADR-010 §9).
   List<Figure>? readAsLender(String line, Taxonomy lender) =>
       switch (lender.form) {
         DanceForm.contra || DanceForm.ecd => typed(line, lender),
-        DanceForm.square => null,
+        DanceForm.square => switch (readSquareCallName(line)) {
+          null => null,
+          final call => [call],
+        },
       };
 
   List<Figure>? borrowedWith(
@@ -238,8 +242,9 @@ void main() {
         DanceForm.square,
       ]);
 
-      // A fake square reader, as no square grammar exists yet, that reads
-      // the line as a square call no contra figure shadows.
+      // A fake square reader, as no square grammar exists yet and the
+      // name-only reader reads no such line, that reads the line as a square
+      // call no contra figure shadows.
       expect(withSquares.isShadowed('sq_separate', DanceForm.contra), isFalse);
       final asked = <DanceForm>[];
       final read = borrowedWith(withSquares, line, DanceForm.contra, (
@@ -257,10 +262,11 @@ void main() {
       expect(moves(read!), ['sq_separate']);
     });
 
-    test('a square lender is never read by the shipped readers', () {
+    test('a line that is no square call\'s name reaches the square lender '
+        'and is not read', () {
       // In an English dance with squares borrowing, a line contra leaves
-      // unread reaches the square lender, which the callers read as
-      // nothing until a square reader lands.
+      // unread reaches the square lender, whose name-only reader (ADR-010
+      // §9) reads nothing of it.
       final asked = <DanceForm>[];
       expect(
         borrowedWith(withSquares, 'siding', DanceForm.ecd, (line, lender) {
@@ -870,9 +876,12 @@ void main() {
       });
     });
 
-    test('never reads a square dance\'s line again', () {
+    test("reads a square dance's line again only as a square call's "
+        'name', () {
       // The Caller's Box import makes every dance a contra; its reading of a
-      // line takes the form it is given, and a square's is none.
+      // line takes the form it is given. A square dance borrows from no form
+      // as shipped, and this line is no square call's name
+      // (`square_name_reader_test.dart` has one that is).
       expect(
         moves(
           readTcbBorrowedFigures(
@@ -958,7 +967,9 @@ void main() {
       expect(moves(imported([(8, shadowedLine)])), ['custom']);
     });
 
-    test('never reads a square dance\'s row again', () {
+    test("reads a square dance's row again only as a square call's name", () {
+      // A square dance borrows from no form as shipped, and this row is no
+      // square call's name (`square_name_reader_test.dart` has one that is).
       expect(
         moves(
           readContraDbBorrowedFigures(
@@ -1060,9 +1071,12 @@ void main() {
       );
     });
 
-    test("never reads a square dance's line again", () {
+    test("reads a square dance's line again only as a square call's "
+        'name', () {
       // Control: the same line borrows in a contra dance (above); a square
-      // reads lines with contra's grammar, which leaves it unread.
+      // reads lines with contra's grammar, which leaves it unread, then as a
+      // square call's name, which it is not, and borrows from no form as
+      // shipped (`square_name_reader_test.dart` has a line that is a name).
       final dance = imported('Square', ['(4) $crossLine']);
       expect(dance.form, DanceForm.square);
       expect(moves(figures(dance)), ['custom']);

@@ -296,9 +296,11 @@ dance that saving turns into its English twin.
 If a square dance holds figures of another type, for example contra figures in
 a dance you have just changed to a square, **Warnings** says how many. They
 are kept and shown as they are, but the figure picker offers only square
-calls. Imports read a square dance's lines as contra figures, so a square
-imported that way shows this warning; a **stand still** row, such as those a
-new dance starts with, isn't counted.
+calls. Importing a square dance from Caller's Companion, a spreadsheet or a
+text file you typed up reads a line that is just a square call's name as that call,
+but other lines as contra figures where it can, so a square imported that way
+can show this warning; a **stand still** row, such as those a new dance
+starts with, isn't counted.
 
 ### Check the choreography as you go
 
@@ -876,10 +878,13 @@ type reads keeps that reading: `lead up` in a contra dance is contra's up the
 hall, not the English lead.
 
 Anything the app can't read is kept as an
-[unrecognized figure](#unrecognized-figure) rather than dropped. A line typed in
-a square dance is always kept that way, as you typed it: the app doesn't read
-square calls from typed text, never turns a square's line into a contra
-figure, and doesn't try it as contra or English figures either.
+[unrecognized figure](#unrecognized-figure) rather than dropped. In a square
+dance, a line that is just a square call's name gives that call: `swing`,
+`grand square`, `allemande left`, or your dialect's name for one, with or
+without a count (`allemande left (8)`). The app doesn't yet read anything
+more in a square dance: a line that says more than the name (`heads
+promenade halfway`, `ones swing`) is kept as you typed it, never turned into
+a contra figure, and not tried as contra or English figures either.
 
 #### What a line can say
 
@@ -1561,9 +1566,12 @@ A figure is upgraded to one of its own dance's type: an English dance's lines
 to English figures, and a contra dance's to contra figures. A line its own
 type can't read is tried as the other type's figures, as a typed line is (see
 [Free-text entry](#free-text-entry)): a contra dance imported from The Caller's
-Box with an English `siding` in it gets the English siding. The app doesn't
-read square calls from text, so a square dance's lines stay as they are rather
-than becoming contra or English figures. Re-check upgrades lines only to
+Box with an English `siding` in it gets the English siding. In a square
+dance, a line that is just a square call's name, such as `grand square`, is
+upgraded to that call (the call's own name: Re-check doesn't read your
+dialect's names for calls); the app doesn't yet read anything more in a square
+dance, so its other lines stay as they are rather than becoming contra or
+English figures. Re-check upgrades lines only to
 figures that come with the app, never to [your own figures](#your-own-figures).
 
 A star promenade line is upgraded only in a dance imported from ContraDB, The

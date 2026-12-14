@@ -1,10 +1,12 @@
 import 'package:html/dom.dart' as dom;
 import 'package:html/parser.dart' as html_parser;
+import 'package:meta/meta.dart';
 
 import '../model/dance.dart';
 import '../model/enums.dart';
 import '../model/figure.dart';
 import '../model/formation.dart';
+import '../taxonomy/figure_counterparts.dart';
 import '../util/text_sanitizer.dart';
 import 'author_tokenizer.dart';
 import 'borrowed_figure_reading.dart';
@@ -12,6 +14,7 @@ import 'contradb_figure_dialect.dart';
 import 'ecd_figure_parser.dart' show readEcdLineFigures;
 import 'figure_parser.dart';
 import 'figure_text_scrub.dart';
+import 'free_text_entry.dart' show readTypedSquareCall;
 import 'formation_set_names.dart';
 import 'import_error.dart';
 import 'raw_record.dart';
@@ -320,8 +323,9 @@ class ContraDbHtmlAdapter implements SourceAdapter {
       // Beats: the balance takes 4, the wave formation takes the remainder (0
       // for the typical 4-beat row — a formation, like form_long_waves).
       // Progression rides the trailing balance (end of the phrase).
-      // A row ContraDB's reading leaves unrecognized is read as figures
-      // borrowed from English dances, kept only when the whole row reads and
+      // A row ContraDB's reading leaves unrecognized is read as every text
+      // import reads such a line ([readContraDbBorrowedFigures]): as figures
+      // borrowed from another form, kept only when the whole row reads and
       // none of them is shadowed in a contra dance (ADR-010 §4.4).
       final borrowed = leavesLineUnread([figure])
           ? readContraDbBorrowedFigures(
@@ -569,25 +573,30 @@ class ContraDbHtmlAdapter implements SourceAdapter {
 }
 
 /// The figures [scrubbed], the text of a ContraDB row of [beats] beats that
-/// the import's own reading left unrecognized, gives as figures borrowed from
-/// another form into a dance of [danceForm], or null when it gives none
-/// (ADR-010 §4.4, [readBorrowedFigures]). An English row is read as an import
-/// reads an English line ([readEcdLineFigures]: no ring of dancers and no
-/// meter, which a ContraDB page does not state), the row's progression mark
-/// on its last figure; a contra row by ContraDB's own reading; a square
-/// lender's not at all, as yet. The reading is taken only when the whole row
-/// reads as the lending form's figures and none of them is shadowed in the
-/// dance; a square dance's row, or one of a dance
-/// of no known form, is never read again.
+/// the import's own reading left unrecognized, gives as every text import
+/// reads such a line ([readUnreadLine]), or null when it gives none: as
+/// figures borrowed from another form into a dance of [danceForm] (ADR-010
+/// §4.4). An English row is read as an import reads an English line
+/// ([readEcdLineFigures]: no ring of dancers and no meter, which a ContraDB
+/// page does not state), the row's progression mark on its last figure; a
+/// contra row by ContraDB's own reading; a square row as a square call's
+/// name ([readTypedSquareCall], ADR-010 §9), with the row's count and
+/// progression mark, which is how a square dance's row is read too, though
+/// this import makes every dance a contra. A borrowed reading is taken only
+/// when the whole row reads as the lending form's figures and none of them
+/// is shadowed in the dance; a row of a dance of no known form is never
+/// read again.
 List<Figure>? readContraDbBorrowedFigures(
   String scrubbed, {
   required int beats,
   bool progression = false,
   required DanceForm? danceForm,
-}) => readBorrowedFigures(
+  @visibleForTesting FigureCounterparts? counterparts,
+}) => readUnreadLine(
   danceForm,
   line: scrubbed,
-  (lender) => switch (lender.form) {
+  counterparts: counterparts,
+  (grammar) => switch (grammar.form) {
     DanceForm.ecd => readEcdLineFigures(
       scrubbed,
       beats: beats,
@@ -602,8 +611,14 @@ List<Figure>? readContraDbBorrowedFigures(
         fromContraDb: true,
       ),
     ],
-    // No square reading here: square calls in imports are the maintainer's
-    // to coordinate (#2903).
-    DanceForm.square => null,
+    // No square grammar yet (ADR-007 §9, phase 3): the row is read as a
+    // square call's name, or not at all.
+    DanceForm.square => [
+      ?readTypedSquareCall(
+        scrubbed,
+        beats: beats,
+        registry: (counterparts ?? shippedCounterparts).registry,
+      )?.copyWith(progression: progression),
+    ],
   },
 );

@@ -102,6 +102,58 @@ List<Figure>? readBorrowedFigures(
   return null;
 }
 
+/// The figures a square dance's line gives as squares read one, or null
+/// when [danceForm] is not a square dance or that reading leaves the line
+/// unread: [read] with the square dance's taxonomy, which until squares
+/// have a grammar of their own (ADR-007 §9, phase 3) reads the line as a
+/// square call's name (`readTypedSquareCall`, ADR-010 §9).
+///
+/// Every text-import path tries this first in a square dance, before
+/// contra's grammar reads the line, as free-text entry does (the
+/// maintainer, 14 December 2026,
+/// [#2903 comment 7703572964](https://github.com/ibanner56/CallersCompendium/issues/2903#issuecomment-7703572964):
+/// "part of the standard import from anywhere ... I don't want per source
+/// forking"): `allemande left` in a square dance is `sq_allemande_left`
+/// from every source. [read] is the caller's exhaustive reader by form, as
+/// for [readBorrowedFigures].
+List<Figure>? readSquareDanceLine(
+  DanceForm? danceForm,
+  List<Figure>? Function(Taxonomy grammar) read, {
+  FigureCounterparts? counterparts,
+}) {
+  if (danceForm != DanceForm.square) return null;
+  final c = counterparts ?? shippedCounterparts;
+  final own = read(c.registry.forForm(DanceForm.square));
+  return own == null || own.isEmpty || leavesLineUnread(own) ? null : own;
+}
+
+/// The figures a line of a dance of [danceForm] gives when the dance's own
+/// reading of it leaves it unread ([leavesLineUnread]), or null when it
+/// gives none: the one rule every text-import path calls for such a line,
+/// free-text entry, Re-check and every importer alike (the maintainer, 14
+/// December 2026, #2903 comment 7703572964).
+///
+/// In a square dance the line is first read as squares read a line
+/// ([readSquareDanceLine]): the square dance's own reading, not a
+/// borrowing. A caller that tried that before its own grammar, as every one
+/// does, finds nothing more here; a caller with no square dances of its own
+/// (the Caller's Box and ContraDB imports make every dance a contra) is
+/// given one this way. Otherwise the line is read as figures borrowed from
+/// another form ([readBorrowedFigures]), with the same [read], whose square
+/// arm reads the line as a square call's name, with the count the caller
+/// reads off the line as its contra and English arms do.
+List<Figure>? readUnreadLine(
+  DanceForm? danceForm,
+  List<Figure>? Function(Taxonomy grammar) read, {
+  required String line,
+  FigureCounterparts? counterparts,
+}) {
+  if (danceForm == null) return null;
+  final c = counterparts ?? shippedCounterparts;
+  return readSquareDanceLine(danceForm, read, counterparts: c) ??
+      readBorrowedFigures(danceForm, read, line: line, counterparts: c);
+}
+
 /// [figures], a line's own reading that leaves it unread and that is not
 /// borrowed whole, with each unread side of a meanwhile (a `||` line, or a
 /// typed `while`) read on its own by [readSide], given the side's text and
@@ -110,7 +162,9 @@ List<Figure>? readBorrowedFigures(
 /// beside ECD's turn single (the maintainer, 13 December 2026: a `||` line
 /// that mixes the forms borrows per side). [readSide] keeps
 /// [readBorrowedFigures]'s rule for the side, and returns null when the
-/// side is not borrowed.
+/// side is not borrowed. Free-text entry also reads a square dance's unread
+/// sides with it, each as a square call's name (`readSquareCallName`,
+/// ADR-010 §9), which is the square dance's own reading, not a borrowed one.
 ///
 /// A side is replaced by one figure, or by one container that holds no
 /// container and is not a pass-list sequence ([isPassListSequence]), as

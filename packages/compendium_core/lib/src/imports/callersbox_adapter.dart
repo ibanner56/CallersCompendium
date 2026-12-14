@@ -1,5 +1,7 @@
 import 'dart:convert';
 
+import 'package:meta/meta.dart';
+
 import '../model/dance.dart';
 import '../model/dance_link.dart';
 import '../model/enums.dart';
@@ -7,6 +9,7 @@ import '../model/figure.dart';
 import '../model/formation.dart';
 import '../model/phrase_structure.dart';
 import '../taxonomy/cast_vocabulary.dart';
+import '../taxonomy/figure_counterparts.dart';
 import '../util/text_sanitizer.dart';
 import 'author_tokenizer.dart';
 import 'beat_implied_balance.dart';
@@ -19,6 +22,7 @@ import 'ecd_figure_parser.dart' show readEcdLineFigures;
 import 'figure_parser.dart';
 import '../taxonomy/dance_formation_context.dart';
 import 'figure_text_scrub.dart';
+import 'free_text_entry.dart' show readTypedSquareCall;
 import 'formation_set_names.dart';
 import 'import_error.dart';
 import 'raw_record.dart';
@@ -4350,17 +4354,19 @@ List<Figure> _withBorrowedSides(List<Figure> figures, DanceForm? danceForm) =>
     );
 
 /// The figures [text], a Caller's Box line of [beats] beats (its `(beats)`
-/// prefix taken off) that the import's own reading left unrecognized, gives as
-/// figures borrowed from another form into a dance of [danceForm], or null
-/// when it gives none (ADR-010 §4.4, [readBorrowedFigures]): `(8) Siding`
-/// in a contra dance is ECD's siding. An English line is read as an import
-/// reads one ([readEcdLineFigures]: no ring of dancers, no meter, since a
-/// Caller's Box dance states neither for the English grammar to count by); a
-/// contra line by the Caller's Box reading itself; a square lender's not at
-/// all, as yet. The reading is taken only when the whole line reads as the
-/// lending form's figures and none of them is shadowed in the dance; a
-/// square dance's line, or one of a dance of no known form, is never read
-/// again.
+/// prefix taken off) that the import's own reading left unrecognized, gives
+/// as every text import reads such a line ([readUnreadLine]), or null when
+/// it gives none: as figures borrowed from another form into a dance of
+/// [danceForm] (ADR-010 §4.4): `(8) Siding` in a contra dance is ECD's
+/// siding. An English line is read as an import reads one
+/// ([readEcdLineFigures]: no ring of dancers, no meter, since a Caller's Box
+/// dance states neither for the English grammar to count by); a contra line
+/// by the Caller's Box reading itself; a square line as a square call's name
+/// ([readTypedSquareCall], ADR-010 §9), which is how a square dance's line is
+/// read too, though this import makes every dance a contra. A borrowed
+/// reading is taken only when the whole line reads as the lending form's
+/// figures and none of them is shadowed in the dance; a line of a dance of
+/// no known form is never read again.
 ///
 /// Nor is a line that only says which way the dancers face or what shape
 /// they form ([isTcbFacingOrFormingStatement], `Form facing star …`): the
@@ -4375,23 +4381,31 @@ List<Figure>? readTcbBorrowedFigures(
   String text, {
   required int beats,
   required DanceForm? danceForm,
+  @visibleForTesting FigureCounterparts? counterparts,
 }) {
   final scrubbed = scrubFigureText(text);
   if (isTcbFacingOrFormingStatement(scrubbed) ||
       CallersBoxAdapter._formFacingStarLine.hasMatch(scrubbed)) {
     return null;
   }
-  return _readTcbBorrowedFigures(text, beats: beats, danceForm: danceForm);
+  return _readTcbBorrowedFigures(
+    text,
+    beats: beats,
+    danceForm: danceForm,
+    counterparts: counterparts,
+  );
 }
 
 List<Figure>? _readTcbBorrowedFigures(
   String text, {
   required int beats,
   required DanceForm? danceForm,
-}) => readBorrowedFigures(
+  FigureCounterparts? counterparts,
+}) => readUnreadLine(
   danceForm,
   line: text,
-  (lender) => switch (lender.form) {
+  counterparts: counterparts,
+  (grammar) => switch (grammar.form) {
     DanceForm.ecd => readEcdLineFigures(text, beats: beats),
     DanceForm.contra => withBeatImpliedBalance(
       text,
@@ -4402,8 +4416,14 @@ List<Figure>? _readTcbBorrowedFigures(
         laterClausesShareLineCount: true,
       ),
     ),
-    // No square reading here: square calls in imports are the maintainer's
-    // to coordinate (#2903).
-    DanceForm.square => null,
+    // No square grammar yet (ADR-007 §9, phase 3): the line is read as a
+    // square call's name, or not at all.
+    DanceForm.square => [
+      ?readTypedSquareCall(
+        text,
+        beats: beats,
+        registry: (counterparts ?? shippedCounterparts).registry,
+      ),
+    ],
   },
 );

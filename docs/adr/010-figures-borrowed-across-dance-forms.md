@@ -1089,6 +1089,15 @@ caller's reader is an exhaustive switch on the lending form, which reads a
 square lender as nothing. Square reading in the importers' adapters is the
 maintainer's to coordinate separately (comment 7691973473); free-text entry
 and Re-check wait for a name-only square reader.
+*Corrected 14 December 2026:* that sentence misrecorded decision 1. The
+maintainer ruled
+([#2903 comment 7703572964](https://github.com/ibanner56/CallersCompendium/issues/2903#issuecomment-7703572964))
+that no import path was to be excluded: "I just meant that I would work on
+improving fidelity in the adapters separately per-text-source. This should
+just be a part of the standard import from anywhere, like the rest of the
+text import path - I don't want per source forking". Every caller's square
+lender now reads a square call's name, as the next paragraph but one
+records (the name-only square reader).
 *Agent's call:* a lender *reads* a line when its reading is non-empty and
 leaves nothing unread (`leavesLineUnread`, no import-gap custom line at any
 depth), the test the readers already used for a line read; a reading the
@@ -1158,3 +1167,102 @@ only the picker's leaving out of a later lender's figure (`standsIn` in
 `move_autocomplete.dart`), the one other reader of `counterpartsOf`, in
 that same unshipped case; it was left out as going beyond the
 maintainer's rule, which runs from an alias to its target.
+
+**Squares joining borrowing: the name-only square reader.** *The
+maintainer decided*
+([#2903 comment 7691973473](https://github.com/ibanner56/CallersCompendium/issues/2903#issuecomment-7691973473),
+decision 1, "Mostly option A") that, as a stopgap until ADR-007 phase 3's
+square parser ([ADR-007 §9](007-square-dance-canonical-grammar.md#9-delivery-phases)),
+a line that is just a square call's name reads as that call, with the
+square taxonomy, in two roles: as a square dance's own first pass, and as
+the square lender to contra and English dances; and (correcting how that
+decision was first recorded here,
+[#2903 comment 7703572964](https://github.com/ibanner56/CallersCompendium/issues/2903#issuecomment-7703572964))
+that it is part of the standard text import from every source, with no
+source excluded and no per-source forking: free-text entry, Re-check
+unrecognized figures, and every importer (Caller's Companion, CSV and the
+notes documents read through it, Caller's Box, ContraDB, Dance Organiser).
+Improving the fidelity of each source's reading of squares is the
+maintainer's separate work.
+`readSquareCallName` reads a line whose whole
+text is the name of a move or alias of the squares' own taxonomy, or the
+active dialect's name for one, as contra's typed names are read
+(`figureFromWholeTypedName`: case, `&`, hyphens and an ending full stop
+ignored), and `readTypedSquareCall` reads it with a count typed on it
+(`allemande left (8)`); nothing else on the line is read: no dancer before
+the name, no direction, no `;` clauses. In a square dance every path reads
+the line as a square call's name first, before contra's grammar
+(`readSquareDanceLine`; free-text entry and Re-check after the user's
+shorthands); then every path calls one rule for a line its own reading
+leaves unread, `readUnreadLine`, which tries that again and then the
+lending forms (`readBorrowedFigures`), whose square lender reads it the
+same way. Each caller's reader is still an exhaustive switch on the form,
+and each one's square arm is `readTypedSquareCall`, given the count the
+caller reads off the line as its contra and English arms are (Caller's
+Companion's `(8)` prefix, a spreadsheet's `(16 beats)`, a ContraDB row's
+count column and progression mark). The Dance Organiser import reads each
+clause through free-text entry. As a lender it reads a contra or English
+dance's unread line, after that dance's other lender, and its call is
+taken when unshadowed (§4.4, "the first reader decides"); squares lend
+nothing while `shippedBorrowingForms` is contra and English, so in this
+build only the first role is seen. Before it landed, free-text entry and
+Re-check read no square call's name in a square dance: every such line was
+custom, and the only lines a square dance read as figures were contra's
+stand still, which is no square call's name. The Caller's Companion and
+spreadsheet importers read a square's lines with contra's grammar and kept
+the contra figures it gave, so there a line that is a square call's name
+and that contra's grammar also reads (`allemande left`) changes, from
+contra's figure to the square call, as free-text entry reads it. Every
+contra, English and square name and alias, with counts and in `;` and `||`
+lines, and the free-text corpus, were compared before and after, through
+the Caller's Companion, CSV, Caller's Box and ContraDB importers as well
+as free-text entry and Re-check: in contra and English dances nothing
+changed, and in a square dance each figure that changed went from an
+unread line, or from a contra figure read from a line that is a square
+call's name, to that square call.
+*Agent's call, following the maintainer's ruling* (decided by the
+coordinating agent session, not the maintainer): every importer reads a
+square dance's line as a square call's name before contra's grammar, as
+free-text entry does, since the ruling asks for no per-source forking. The
+rejected alternative read the name only where an importer's own reading
+left the line unread, which kept contra's allemande for `allemande left`
+in a Caller's Companion or spreadsheet square dance where free-text entry
+gives `sq_allemande_left`.
+A square dance's line the name reader does not read is still read
+differently by source. Free-text entry and Re-check keep it custom unless
+contra's grammar gives figures a square dance holds (`figureFitsForm`); the
+Caller's Companion and spreadsheet importers keep the contra figures
+contra's grammar gives (`swing partner` is contra's swing there). *The
+maintainer decided* (14 December 2026, #2903) that those two importers
+move to the common rule in the pull request that makes squares a borrowing
+form, where contra's figures come back through the contra lender as
+borrowed figures, so no import loses figures in between; this change
+leaves the difference as it was.
+*Agent's call:* a line that states a count of its own when the importer
+has read one off it already (`(16) Grand square (8)`) is not read as a
+call: two counts for one call are a stray count, as free-text entry treats
+one. The rejected alternative let either count win, dropping the other
+without a trace.
+*Agent's call:* an importer that does not read each side of a meanwhile on
+its own for a contra dance (Caller's Companion, CSV, ContraDB) does not
+for a square dance either; Caller's Box, which does for a contra dance, reads them
+through the same rule. The rejected alternative added side reading to
+those importers for squares alone, a per-source change the ruling leaves
+to the maintainer.
+*Agent's call:* an alias reads as the alias (`allemande left` is
+`sq_allemande_left`), as contra's reader stores `see_saw`, rather than as
+the move it names; a search keyword is not a name, as for contra's reader.
+The rejected alternative also read keywords, which hold loose and legacy
+words contra's reader does not read.
+*Agent's call:* a user's shorthand is matched before the square name, as
+in every form, so a shorthand whose token is a call's name keeps its
+expansion; the rejected alternative read the name first, which would have
+made such a shorthand unreachable.
+*Agent's call:* in a square dance, free-text entry (and the Dance
+Organiser import, which reads through it) also reads each unread side of a
+meanwhile (`hey || hey`) as a square call's name, since Re-check
+reads each stored side on its own and would otherwise upgrade a line just
+typed; the rejected alternative read only the whole line, which leaves
+Re-check something to find in a line it was given moments before.
+*Agent's call:* Re-check reads the names without a dialect, as it reads
+every line.

@@ -5,8 +5,10 @@ import '../model/formation.dart';
 import '../model/phrase_structure.dart';
 import '../storage/figure_reparse.dart';
 import '../taxonomy/dance_formation_context.dart';
+import '../taxonomy/figure_counterparts.dart';
 import '../taxonomy/form_figures.dart';
 import '../taxonomy/taxonomy.dart';
+import '../taxonomy/taxonomy_registry.dart' show TaxonomyRegistry;
 import 'beat_implied_balance.dart';
 import 'borrowed_figure_reading.dart';
 import 'callersbox_figure_dialect.dart';
@@ -18,6 +20,7 @@ import 'while_container.dart' show forwardAndBackSide;
 import 'ecd_figure_parser.dart';
 import 'figure_front_end_fan_out.dart';
 import 'free_text_entry.dart';
+import 'square_name_reader.dart';
 import '../taxonomy/user_figure_use.dart';
 
 /// Upper bound on the length of stored custom text we will feed back through
@@ -53,7 +56,14 @@ const int maxReparseTextLength = 2000;
 ///   with its lending forms' in turn, and replaced when the first that reads
 ///   the whole line reads it as that form's figures, none of them shadowed
 ///   in the dance ([readBorrowedFigures]): `siding` in a contra dance becomes
-///   ECD's siding. A square dance's line never is. If the re-parse still
+///   ECD's siding. A square dance's line is not, while squares borrow from
+///   no form ([shippedBorrowingForms]); squares lend a line only when it is
+///   a square call's name ([readSquareCallName], ADR-010 §9).
+/// - In a square dance, a line that is just a square call's name is upgraded
+///   to that call ([readSquareCallName], ADR-010 §9) before contra's grammar
+///   reads it, until squares have a grammar of their own (ADR-007 §9, phase
+///   3). Re-check reads the canonical names alone: it is given no dialect.
+///   If the re-parse still
 ///   degrades to custom (no confident match), the original figure is kept
 ///   unchanged (still import-gap). This makes the operation idempotent: a
 ///   second run finds nothing further to upgrade.
@@ -102,6 +112,10 @@ const int maxReparseTextLength = 2000;
 /// weave the ring) is upgraded only where it is no longer than
 /// [phraseStructure]'s phrase at the beat it starts; with no
 /// [phraseStructure] it stays custom.
+///
+/// [counterparts] is the shipped counterparts ([shippedCounterparts]) unless
+/// a test gives others: which forms lend to the dance, in what order, and
+/// which of their figures it shadows.
 FigureReparseOutcome reparseImportGapFigures(
   List<Figure> figures, {
   Taxonomy? taxonomy,
@@ -110,10 +124,12 @@ FigureReparseOutcome reparseImportGapFigures(
   int? beatsPerBar,
   ProvenanceSource? source,
   FormationShape? formation,
+  FigureCounterparts? counterparts,
 }) {
   FigureReparseOutcome reparse() => _reparseImportGapFigures(
     figures,
     taxonomy: taxonomy,
+    counterparts: counterparts,
     meter: meter,
     phraseStructure: phraseStructure,
     beatsPerBar: beatsPerBar,
@@ -131,6 +147,7 @@ FigureReparseOutcome _reparseImportGapFigures(
   PhraseStructure? phraseStructure,
   int? beatsPerBar,
   ProvenanceSource? source,
+  FigureCounterparts? counterparts,
 }) {
   final borrowFor = taxonomy?.form;
   BarTiming? timing;
@@ -153,6 +170,7 @@ FigureReparseOutcome _reparseImportGapFigures(
             figure,
             taxonomy,
             borrowFor: borrowFor,
+            counterparts: counterparts,
             containerDepth: 1,
             meter: meter,
             timing: timing,
@@ -164,6 +182,7 @@ FigureReparseOutcome _reparseImportGapFigures(
             figure,
             taxonomy,
             borrowFor: borrowFor,
+            counterparts: counterparts,
             // A balance-wave line is read as an import reads it, but only as
             // a top-level figure that does not follow a wave-forming one:
             // the import keeps such a line as text rather than double the
@@ -209,6 +228,7 @@ FigureReparseOutcome _reparseImportGapFigures(
   Figure figure,
   Taxonomy? taxonomy, {
   DanceForm? borrowFor,
+  FigureCounterparts? counterparts,
   required int containerDepth,
   String? meter,
   BarTiming? timing,
@@ -230,6 +250,7 @@ FigureReparseOutcome _reparseImportGapFigures(
             child,
             taxonomy,
             borrowFor: borrowFor,
+            counterparts: counterparts,
             containerDepth: containerDepth + 1,
             meter: meter,
             timing: timing,
@@ -241,6 +262,7 @@ FigureReparseOutcome _reparseImportGapFigures(
             child,
             taxonomy,
             borrowFor: borrowFor,
+            counterparts: counterparts,
             allowContainerReplacement: containerDepth < kMaxContainerDepth,
             // A side is upgraded in place: the container keeps its kind. A
             // stored meanwhile does not say whether it was a `||` line or a
@@ -303,6 +325,7 @@ bool _isLegalContainerChild(Figure parent, Figure child) {
   Figure figure,
   Taxonomy? taxonomy, {
   DanceForm? borrowFor,
+  FigureCounterparts? counterparts,
   bool allowContainerReplacement = true,
   bool side = false,
   bool waveBalance = false,
@@ -316,6 +339,7 @@ bool _isLegalContainerChild(Figure parent, Figure child) {
     figure,
     taxonomy,
     borrowFor: borrowFor,
+    counterparts: counterparts,
     side: side,
     waveBalance: waveBalance,
     meter: meter,
@@ -362,6 +386,7 @@ Figure? _tryUpgrade(
   Figure figure,
   Taxonomy? taxonomy, {
   DanceForm? borrowFor,
+  FigureCounterparts? counterparts,
   bool side = false,
   bool waveBalance = false,
   String? meter,
@@ -404,19 +429,49 @@ Figure? _tryUpgrade(
     source: source,
     startBeat: startBeat,
   );
+  // A square call's name, read as free-text entry reads one (ADR-010 §9),
+  // without a dialect, which Re-check does not read with: the note, the
+  // walkthrough and the progression mark the custom carries go with it, as
+  // with any upgrade.
+  Figure? squareCall({TaxonomyRegistry? registry}) {
+    final call = readSquareCallName(
+      line.text,
+      beats: line.beats,
+      registry: registry,
+    );
+    return call?.copyWith(
+      note: _mergeNotes(figure.note, call.note),
+      walkthroughOverride: figure.walkthroughOverride,
+      progression: figure.progression || call.progression,
+    );
+  }
+
+  // A square dance's line that is a square call's name is that call, until
+  // squares have a grammar of their own (ADR-007 §9, phase 3).
+  if (taxonomy?.form == DanceForm.square) {
+    if (squareCall() case final call?) return call;
+  }
   final own = readWith(taxonomy);
   if (own != null) return own;
-  return readBorrowedFigures(borrowFor, line: line.text, (lender) {
-    switch (lender.form) {
-      case DanceForm.contra || DanceForm.ecd:
-        final read = readWith(lender);
-        return read == null ? null : [read];
-      // No square grammar yet (ADR-007 §9, phase 3); a name-only square
-      // reader is planned (#2903).
-      case DanceForm.square:
-        return null;
-    }
-  })?.single;
+  return readUnreadLine(
+    borrowFor,
+    line: line.text,
+    counterparts: counterparts,
+    (lender) {
+      switch (lender.form) {
+        case DanceForm.contra || DanceForm.ecd:
+          final read = readWith(lender);
+          return read == null ? null : [read];
+        // No square grammar yet (ADR-007 §9, phase 3): the line is read as a
+        // square call's name, or not at all (ADR-010 §9).
+        case DanceForm.square:
+          final read = squareCall(
+            registry: (counterparts ?? shippedCounterparts).registry,
+          );
+          return read == null ? null : [read];
+      }
+    },
+  )?.single;
 }
 
 /// [figure]'s stored [line], read with [taxonomy]'s grammar alone, as its
@@ -525,7 +580,8 @@ Figure? _upgradeFromLine(
   // Only the calls of [taxonomy]'s form, the dance's own or, for a line read
   // as borrowed figures, the lender's (Hudson, 24 November 2026): contra's
   // grammar reads a square's line into contra's calls, so until squares have
-  // a grammar of their own such a line stays as it is.
+  // a grammar of their own such a line stays as it is (one that is a square
+  // call's name was read before this, by [_tryUpgrade]).
   if (taxonomy != null && !figureFitsForm(parsed, taxonomy.form)) return null;
   // A sequence read from one line (a grand right and left or weave the ring)
   // must fit the phrase it starts in, as the Caller's Box importer requires

@@ -754,8 +754,10 @@ declines the collapse.
   that this reading (or, for an English dance, the ECD reading) leaves
   unrecognized is read with the other one, the reading a dance of that form
   would give it, and kept only when the whole line reads as that form's
-  figures and none is shadowed in the dance; a square dance's line never
-  is. The line cache keeps each form's reading, never the borrowed choice.
+  figures and none is shadowed in the dance. A square dance's line that is
+  just a square call's name is read as that call before contra's grammar
+  (ADR-010 §9); squares borrow nothing yet. The line cache keeps each form's
+  contra or English reading, never the borrowed choice or a square call.
   Sets → Programs; user fields → typed custom fields (below).
 - **Formation (#1972).** A `.USR` states the formation in separate `Dance`
   columns, and they are read together rather than taking the first non-empty
@@ -3628,9 +3630,13 @@ has to be judged in its own context.
   or, in a square, the stand still placeholder. Hudson ruled on 24 November
   2026: "we should not parse out figures from the wrong taxonomy - we need
   to match the selected dance type". Squares have no grammar yet (ADR-007
-  phase 3), so a square's line that contra's grammar reads is kept whole as
-  a custom line, never turned into contra calls. The importers still read a
-  square's lines with contra's grammar (ADR-007 §8.4). Between contra and
+  phase 3). Until they have one, a square's line that is just a square call's
+  name is read as that call first, by free-text entry, the re-read and every
+  importer (`readSquareDanceLine` and `readTypedSquareCall`, ADR-010 §9). A
+  line that contra's grammar reads otherwise is kept whole as a custom line
+  by free-text entry and the re-read, never turned into contra calls. The
+  Caller's Companion and spreadsheet importers keep the contra figures it
+  gives (ADR-007 §8.4) until squares become a borrowing form (ADR-010 §9). Between contra and
   English dances the ruling was revised (ADR-010 §4.4): a line the dance's
   own grammar leaves unread is read again with the other form's, and kept as
   that form's figures only when the whole line reads and none of them is
@@ -3641,7 +3647,9 @@ has to be judged in its own context.
   Caller's Box, ContraDB and Caller's Companion importers do this. A line
   not borrowed whole has each unread side of a meanwhile read the same way
   in a contra dance by free-text entry, the Dance Organiser import, the
-  Caller's Box import and Re-check (ADR-010 §4.4, `withBorrowedSides`), but
+  Caller's Box import and Re-check (ADR-010 §4.4, `withBorrowedSides`), and
+  in a square dance, as a square call's name, by free-text entry, the
+  Dance Organiser import and Re-check (ADR-010 §9), but
   not yet by the other imports, nor in an English dance, whose grammar
   reads a meanwhile only when every side reads. Each
   importer reads again a line its own reading, after its source's scrubbing

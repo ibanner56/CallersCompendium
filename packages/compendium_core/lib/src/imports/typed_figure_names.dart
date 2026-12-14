@@ -11,7 +11,9 @@ import 'recognizer_guard.dart';
 /// The "typed by a caller" grammar of free-text entry (#1826): what a caller
 /// types that the import grammar, which follows how source sites write calls,
 /// does not read. Free-text entry only; imports and the "Re-parse custom
-/// figures" upgrade never consult it.
+/// figures" upgrade never consult it, except through the name-only square
+/// reader (`readSquareCallName`, ADR-010 §9), which Re-check reads a square
+/// call's name with.
 ///
 /// Two parts, both bounded by the free-text line cap and never throwing on a
 /// line they cannot read (an `Error` from a bug is rethrown while assertions
@@ -233,6 +235,25 @@ Figure? figureFromTypedName(
   int beats = 0,
   required Taxonomy taxonomy,
   Dialect? dialect,
+}) => _fromTypedName(text, beats, taxonomy, dialect, dancer: true);
+
+/// [figureFromTypedName] without the dancer form: the figure [text] names
+/// when the whole line is a move's name, else `null`. `ones arch and dive`
+/// is a miss here. The square name reader reads a line with it
+/// (`readSquareCallName`, ADR-010 §9).
+Figure? figureFromWholeTypedName(
+  String text, {
+  int beats = 0,
+  required Taxonomy taxonomy,
+  Dialect? dialect,
+}) => _fromTypedName(text, beats, taxonomy, dialect, dancer: false);
+
+Figure? _fromTypedName(
+  String text,
+  int beats,
+  Taxonomy taxonomy,
+  Dialect? dialect, {
+  required bool dancer,
 }) {
   try {
     final key = _typedKey(text);
@@ -245,7 +266,7 @@ Figure? figureFromTypedName(
         taxonomy,
       );
     }
-    return _dancerFigure(key, beats, taxonomy, dialect);
+    return dancer ? _dancerFigure(key, beats, taxonomy, dialect) : null;
   } catch (e, st) {
     rethrowRecognizerError(e, st);
     return null;
