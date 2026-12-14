@@ -401,6 +401,10 @@ square grammar; today a square imported from text reads as contra figures
 (ADR-007 §12.3), and, in the author's view, quiet labels on those figures
 would hide that gap.
 
+*Revised by the maintainer on 14 December 2026* (#2903, comment
+7690750222): square figures are not excluded from borrowing. The text
+above is kept as the original decision; see §9 for what has landed.
+
 ## 5. Rationale
 
 | Option | R1 seamless | R2 no clutter | R3 later copy | R4 future versions | Lost |
@@ -482,7 +486,9 @@ follow-up the same day.
 3. **Wording.** Which dialect words a borrowed figure: its home form's for
    its name and wording, and the dance's for role terms? **Answer: yes.**
 4. **Scope.** Start with contra and English, and add squares once square
-   imports use the square grammar? **Answer: yes.**
+   imports use the square grammar? **Answer: yes.** *Revised by the
+   maintainer on 14 December 2026* (#2903, comment 7690750222): squares
+   are not excluded, without waiting for square imports; see §9.
 5. **The user's own figures and combinations** across forms, as
    counterparts, and as targets of "Switch to the app's figure"?
    **Answer: defer.** Until then, this record keeps the user's own figures
@@ -666,7 +672,8 @@ one pull request per step, in this order. Each step updates this section.
    grammar leaves a line unrecognized (a custom line anywhere in its
    reading), the line is read with the other borrowing form's grammar
    (`lendingFormOf`: English for a contra dance, contra for an English one,
-   none for a square). That reading is taken only when each figure in it,
+   none for a square; since replaced by `FigureCounterparts.lendingFormsOf`,
+   below). That reading is taken only when each figure in it,
    each leaf of a container included, is a figure of that form's own
    taxonomy that resolves and is not shadowed in the dance
    (`takesBorrowedReading`); otherwise the line stays unrecognized. Its
@@ -1054,3 +1061,52 @@ shape, are retired with it. `ecdTwinOfContraMove` stays, as the contra-to-ECD
 conversion of one figure by `twinOf` with no bar length, and
 `ecdFormationFromContra` stays for the dance editor's change of Type and the
 importers.
+
+**Squares joining borrowing: the plumbing (implementation, no change in
+behaviour).** *The maintainer decided* (14 December 2026) not to exclude
+square figures from borrowing, revising §4.8 and §7 question 4
+([#2903 comment 7690750222](https://github.com/ibanner56/CallersCompendium/issues/2903#issuecomment-7690750222)),
+and that a line the dance's own grammar leaves unread is tried with the
+other forms in a fixed order, contra trying English then square, English
+trying contra then square, square trying contra then English, where "the
+first grammar that reads the whole line decides" and a shadowed reading
+does not fall through
+([#2903 comment 7691973473](https://github.com/ibanner56/CallersCompendium/issues/2903#issuecomment-7691973473)).
+The first pull request toward that changes nothing a user sees, since the
+shipped borrowing forms are still contra and English:
+`borrowingForms` became `FigureCounterparts.borrowingForms`, which a test
+can set (`shippedBorrowingForms` by default), and everything that read the
+set reads it there; `lendingFormOf` became `FigureCounterparts.lendingFormsOf`,
+the decided order (`lendingOrder`) kept to the borrowing forms other than
+the dance's own; `readBorrowedFigures` tries each lender in turn; and each
+caller's reader is an exhaustive switch on the lending form, which reads a
+square lender as nothing. Square reading in the importers' adapters is the
+maintainer's to coordinate separately (comment 7691973473); free-text entry
+and Re-check wait for a name-only square reader.
+*Agent's call:* a lender *reads* a line when its reading is non-empty and
+leaves nothing unread (`leavesLineUnread`, no import-gap custom line at any
+depth), the test the readers already used for a line read; a reading the
+lender makes of the whole line decides even when it holds a figure of a
+third form, and is then not taken. The rejected alternative passed such a
+reading on to the next lender, which would make "decides" depend on what
+the reading holds, not on whether the line was read.
+*Agent's call* (an exception to "the first reader decides"): a line that
+says `loop` outside a bracketed aside is treated as one the English
+grammar does not read, though it reads one as a turn single (#2967, above),
+so the next lender is tried, where before English was the only lender and
+the line stayed unread. The rejected alternative let English decide and
+then left the line unread, which would keep a later lender from a line
+English was only kept from to protect contra's own reading of a loop.
+*Agent's calls, not the maintainer's* (recorded among the agent's own
+calls in comment 7691973473, beside the maintainer's decisions): the
+picker groups borrowed offers by lender in that order, and it leaves out
+a later lender's figure when an earlier lender's figure it found for the
+same text is its counterpart (`counterpartsOf` in the earlier lender's
+figures). *Agent's call:* that is judged against the figures found for the
+text typed, so a figure is left out only while its stand-in is listed
+(`sq_` in a contra dance lists the square's lead, though `lead` lists only
+ECD's); the rejected alternative judged it against every figure the dance
+is offered. *Agent's call:* of the borrowed figures named exactly, only the
+first moves to the front of the borrowed ones and keeps the last place
+when the dance's own fill the list; two of different lenders named
+exactly alike are namesakes, so the later is already left out.

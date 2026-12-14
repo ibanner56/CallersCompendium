@@ -4716,10 +4716,11 @@ List<Figure> _withBorrowedSides(List<Figure> figures, DanceForm? danceForm) =>
 /// in a contra dance is ECD's siding. An English line is read as an import
 /// reads one ([readEcdLineFigures]: no ring of dancers, no meter, since a
 /// Caller's Box dance states neither for the English grammar to count by); a
-/// contra line by the Caller's Box reading itself. The reading is taken only
-/// when the whole line reads as the other form's figures and none of them is
-/// shadowed in the dance; a square dance's line, or one of a dance of no
-/// known form, is never read again.
+/// contra line by the Caller's Box reading itself; a square lender's not at
+/// all, as yet. The reading is taken only when the whole line reads as the
+/// lending form's figures and none of them is shadowed in the dance; a
+/// square dance's line, or one of a dance of no known form, is never read
+/// again.
 ///
 /// Nor is a line that only says which way the dancers face or what shape
 /// they form ([isTcbFacingOrFormingStatement], `Form facing star …`): the
@@ -4750,15 +4751,19 @@ List<Figure>? _readTcbBorrowedFigures(
 }) => readBorrowedFigures(
   danceForm,
   line: text,
-  (lender) => lender.form == DanceForm.ecd
-      ? readEcdLineFigures(text, beats: beats)
-      : withBeatImpliedBalance(
-          text,
-          parseFigureLines(
-            text,
-            beats: beats,
-            frontEnd: tcbFigureFrontEnd,
-            laterClausesShareLineCount: true,
-          ),
-        ),
+  (lender) => switch (lender.form) {
+    DanceForm.ecd => readEcdLineFigures(text, beats: beats),
+    DanceForm.contra => withBeatImpliedBalance(
+      text,
+      parseFigureLines(
+        text,
+        beats: beats,
+        frontEnd: tcbFigureFrontEnd,
+        laterClausesShareLineCount: true,
+      ),
+    ),
+    // No square reading here: square calls in imports are the maintainer's
+    // to coordinate (#2903).
+    DanceForm.square => null,
+  },
 );

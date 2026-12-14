@@ -41,13 +41,14 @@ Dialect matrixColumnDialect(
         MatrixColumnKind.unknown:
       final form = shippedTaxonomies.formOfMoveId(column.moveId);
       // A square call: its own form's (squares neither borrow nor lend).
-      if (!borrowingForms.contains(form)) return dialects.forForm(form);
+      final borrowing = shippedCounterparts.borrowingForms;
+      if (!borrowing.contains(form)) return dialects.forForm(form);
       var users = usedBy();
       if (users.isEmpty) users = program();
       final single = users.length == 1 ? users.single : null;
       // Only contra and English dances borrow (ADR-010 §4.8).
       if (single != null &&
-          borrowingForms.contains(single) &&
+          borrowing.contains(single) &&
           shippedCounterparts.isBorrowed(
             column.baseMoveId ?? column.moveId,
             single,

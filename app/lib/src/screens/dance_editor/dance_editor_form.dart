@@ -585,7 +585,7 @@ class DanceEditorForm extends StatelessWidget {
                     // Rows resolve a borrowed figure through its home form; figures
                     // are entered and read by name with this dance's own
                     // (ADR-010 §4.2), and a typed line they leave unrecognized
-                    // with the other borrowing form's (§4.4).
+                    // with its lending forms' (§4.4).
                     BorrowedFiguresScope(
                       danceForm: controller.form,
                       entryTaxonomy: taxonomy,

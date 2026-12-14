@@ -287,10 +287,28 @@ const List<(String, String)> listedFigurePairs = [
   ('hey', 'ecd_hey_for_four'),
 ];
 
-/// The forms whose dances borrow each other's figures: contra and English
-/// (ADR-010 §4.8, the maintainer's decision). Square calls are not borrowed
-/// yet, nor squares' dances given the others' figures.
-const Set<DanceForm> borrowingForms = {DanceForm.contra, DanceForm.ecd};
+/// The forms whose dances borrow each other's figures in this build: contra
+/// and English (ADR-010 §4.8, the maintainer's decision). Square calls are
+/// not borrowed yet, nor squares' dances given the others' figures; the
+/// maintainer has since decided they will be (#2903), and the plumbing for
+/// more than two borrowing forms is in place
+/// ([FigureCounterparts.lendingFormsOf]).
+///
+/// Read it through [FigureCounterparts.borrowingForms], which a test can
+/// give another set, not directly.
+const Set<DanceForm> shippedBorrowingForms = {DanceForm.contra, DanceForm.ecd};
+
+/// For each form, every other form in the order its dances try them as
+/// lenders (the maintainer's decision, 14 December 2026, #2903 "First reader
+/// decides"): contra tries English, then square; English tries contra, then
+/// square; square tries contra, then English.
+/// [FigureCounterparts.lendingFormsOf] keeps those among its
+/// [FigureCounterparts.borrowingForms].
+const Map<DanceForm, List<DanceForm>> lendingOrder = {
+  DanceForm.contra: [DanceForm.ecd, DanceForm.square],
+  DanceForm.ecd: [DanceForm.contra, DanceForm.square],
+  DanceForm.square: [DanceForm.contra, DanceForm.ecd],
+};
 
 /// Every form's counterparts for another form's figures (ADR-010 §2).
 ///
@@ -313,11 +331,43 @@ final class FigureCounterparts {
       ecdToContraTwins,
     ],
     List<(String, String)> listedPairs = listedFigurePairs,
+    this.borrowingForms = shippedBorrowingForms,
   }) : registry = registry ?? shippedTaxonomies,
        _tables = _validatedTables(registry ?? shippedTaxonomies, twinTables),
        _pairs = _validatedPairs(registry ?? shippedTaxonomies, listedPairs);
 
   final TaxonomyRegistry registry;
+
+  /// The forms whose dances borrow each other's figures
+  /// ([shippedBorrowingForms] unless a test gives others): a dance of one of
+  /// them is offered, shown and reads text with the figures of the others
+  /// ([lendingFormsOf]); a dance of any other form borrows nothing, and its
+  /// form lends nothing.
+  final Set<DanceForm> borrowingForms;
+
+  /// The forms that lend figures to a dance of [danceForm], in the order its
+  /// lines are read with them and its picker offers them ([lendingOrder]):
+  /// the [borrowingForms] other than the dance's own figures' form
+  /// ([ownFigureForm]) that the registry ships a taxonomy of their own for.
+  /// Empty for a form not in [borrowingForms].
+  List<DanceForm> lendingFormsOf(DanceForm danceForm) =>
+      _lendingForms[danceForm]!;
+
+  late final Map<DanceForm, List<DanceForm>> _lendingForms = {
+    for (final form in DanceForm.values) form: _lendingFormsOf(form),
+  };
+
+  List<DanceForm> _lendingFormsOf(DanceForm danceForm) {
+    if (!borrowingForms.contains(danceForm)) return const [];
+    final own = ownFigureForm(danceForm, registry: registry);
+    return List.unmodifiable([
+      for (final form in lendingOrder[danceForm]!)
+        if (form != own &&
+            borrowingForms.contains(form) &&
+            registry.ownTaxonomy(form) != null)
+          form,
+    ]);
+  }
 
   /// `(source form, target form)` → table.
   final Map<(DanceForm, DanceForm), FigureTwinTable> _tables;
@@ -331,8 +381,9 @@ final class FigureCounterparts {
 
   /// The taxonomy a figure in a dance of [form] is shown, edited and checked
   /// with (ADR-010 §4.2): [TaxonomyRegistry.forForm] with, for a form in
-  /// [borrowingForms], the other borrowing forms' own taxonomies laid under
-  /// it, so a borrowed figure resolves through its home form's definition.
+  /// [borrowingForms], its lending forms' own taxonomies laid under it in
+  /// [lendingFormsOf]'s order, so a borrowed figure resolves through its
+  /// home form's definition.
   /// Its own figures come first, so a lookup by name that keeps the first
   /// match finds the dance's own; it is not a vocabulary to read text with
   /// (use [TaxonomyRegistry.forForm]). Identical to `forForm(form)` when
@@ -342,12 +393,10 @@ final class FigureCounterparts {
 
   Taxonomy _figureTaxonomyOf(DanceForm form) {
     final own = registry.forForm(form);
-    if (!borrowingForms.contains(form)) return own;
     final extra = [
-      for (final other in borrowingForms)
-        if (other != ownFigureForm(form, registry: registry))
-          if (registry.ownTaxonomy(other) case final taxonomy?)
-            if (!taxonomy.moves.keys.every(own.moves.containsKey)) taxonomy,
+      for (final other in lendingFormsOf(form))
+        if (registry.ownTaxonomy(other) case final taxonomy?)
+          if (!taxonomy.moves.keys.every(own.moves.containsKey)) taxonomy,
     ];
     if (extra.isEmpty) return own;
     return Taxonomy(
