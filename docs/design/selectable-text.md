@@ -39,10 +39,19 @@ it here.
 | Perform card | `perform_card.dart`; `perform_program_screen.dart` | `Text`, under two 56 px translucent edge `GestureDetector`s that turn pages |
 
 Which text does a copy contain today? **Copy dance** builds `danceToPlainText`
-from the same `dialect` local the screen renders with
-(`DanceDetailScreen._overflowMenu` and `_buildBody` in `dance_detail_screen.dart`), so it follows the canonical toggle
-and the dialect. Its `renderer`, `canonicalizeDiscouragedTerms` and labels also
-match the screen (`DanceExportActions._plainText`).
+from the dance's dialect: the caller's active dialect for the dance's form, with
+a figure borrowed from another form named in that form's dialect (ADR-010 §4.7)
+and larks and robins where a choreographer asked
+(`DanceDetailScreen._danceDialect`, resolved in `_exportMenu` and
+`_overflowMenu` in `dance_detail_screen.dart`). It does not use the `dialect`
+local that `_buildBody` renders with, which swaps in canonical wording while the
+switch is on. So it follows the
+dialect but **ignores the Canonical switch**: with the switch on, the page shows
+canonical wording (figures, formation line, calling notes, walkthrough and
+custom fields) and **Copy dance** still writes the dialect's. Its figures use
+the screen's own renderer (`UserFiguresScope.rendererOf`) and its
+`canonicalizeDiscouragedTerms` is the screen's setting
+(`DanceExportActions._plainText`).
 
 ## Questions
 
@@ -109,16 +118,22 @@ theme, per the "no colour-only meaning" rule (`ux.md`, "Cross-cutting UX rules")
   code. It gets a model-to-selection mapping the framework does not provide.
 
 **Decided: A** (N5-3 = (a), 2026-10-30, as recommended). "What you see is what you copy" is the rule users
-expect from selection, it agrees with **Copy dance** on dialect and the
-canonical toggle (both use the same `dialect`), and a caller who wants
-canonical text flips the toggle. The two differ in two preferences. A selection
+expect from selection, it agrees with **Copy dance** on the dialect, and a
+caller who wants canonical text flips the Canonical switch, which a selection
+copy follows and **Copy dance** does not. The two differ in that switch and
+in the preferences the screen applies. A selection
 copy carries "always show verbose figure text" and figure capitalisation,
 because the screen applies both (`_FigureRow` in `figure_table.dart`); **Copy dance**
 applies neither (`danceToPlainText` in `packages/compendium_core/lib/src/export/dance_text.dart`
 renders `renderSummary`, terse and uncapitalised). That is what Option A means,
 and the maintainer accepted it: the option text says "it differs from Copy
-dance on those two settings". The user docs say so in one
-sentence.
+dance on those two settings". The switch is a further difference the option
+text did not name. Copy dance ignores it, as the user guide's "Which
+words a dance export uses" says, and the maintainer confirmed on #3024 that
+exports keep the active dialect. (A selection copy also carries the decimal
+turns preference when verbose text is off, which Copy dance never applies; the
+option text did not name that either.) The user docs describe the differences
+under "Copying a selection instead" in the sharing guide.
 
 ### 4. Desktop only, or phones too?
 
