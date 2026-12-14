@@ -3351,8 +3351,10 @@ If the amended change needs that pass to re-run, it needs a marker of its own.
     balance in a diamond`) after any subject, and The Caller's Box's bare
     shape with no subject or `everyone` (`Balance diamond`, `Balance star
     (RH)`, `Balance wave of three`), the custom shapes from a list of the
-    corpus's (`custom shapes`, `figure_parser.dart`). A wave of two stays as
-    it was: its code names the pair that balances, not the whole set. A
+    corpus's (`custom shapes`, `figure_parser.dart`). A wave of two is not a shape
+    here: its code names the pair that balances, not the whole set, so the
+    shared grammar leaves it, and The Caller's Box import reads `Balance wave
+    of two (PR)` as that pair's balance (#3023, `docs/design/imports.md`). A
     custom shape keeps its `(…)` codes as the note
     (`_balanceCustomShapeAnnotation`). A balance in a shape never folds into
     the next figure (`balanceStatesShape`). `Balance ring` still reads as

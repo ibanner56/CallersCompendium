@@ -158,9 +158,13 @@ void main() {
       );
     });
 
-    test('a wave of two with no subject stays as it was', () async {
-      // `Balance wave of two (PR)` names the pair, not who balances.
-      expect((await _importOne('Balance wave of two (PR)')).isCustom, isTrue);
+    test('a wave of two with no subject is the pair its code names', () async {
+      // Since #3023 `Balance wave of two (PR)` is partners' balance, right
+      // hand (the maintainer, 2026-12-13); it was custom text before.
+      final f = await _importOne('Balance wave of two (PR)');
+      expect(f.move, 'balance');
+      expect(f.params['who'], 'partners');
+      expect(f.params['hand'], 'right');
     });
   });
 
