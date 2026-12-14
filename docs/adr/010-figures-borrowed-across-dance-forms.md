@@ -1228,12 +1228,16 @@ rejected alternative read the name only where an importer's own reading
 left the line unread, which kept contra's allemande for `allemande left`
 in a Caller's Companion or spreadsheet square dance where free-text entry
 gives `sq_allemande_left`.
-*Open question (for the maintainer):* a square dance's line the name
-reader does not read is still read differently by source. Free-text entry
-and Re-check keep it custom unless contra's grammar gives figures a square
-dance holds (`figureFitsForm`); the Caller's Companion and spreadsheet
-importers keep the contra figures contra's grammar gives (`swing partner`
-is contra's swing there). This change leaves that as it was.
+A square dance's line the name reader does not read is still read
+differently by source. Free-text entry and Re-check keep it custom unless
+contra's grammar gives figures a square dance holds (`figureFitsForm`); the
+Caller's Companion and spreadsheet importers keep the contra figures
+contra's grammar gives (`swing partner` is contra's swing there). *The
+maintainer decided* (14 December 2026, #2903) that those two importers
+move to the common rule in the pull request that makes squares a borrowing
+form, where contra's figures come back through the contra lender as
+borrowed figures, so no import loses figures in between; this change
+leaves the difference as it was.
 *Agent's call:* a line that states a count of its own when the importer
 has read one off it already (`(16) Grand square (8)`) is not read as a
 call: two counts for one call are a stray count, as free-text entry treats

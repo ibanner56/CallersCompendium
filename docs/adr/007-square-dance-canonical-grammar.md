@@ -1456,8 +1456,8 @@ re-read, every other line of a square dance is still kept custom as above.
 Every importer reads the name first too, before contra's grammar; a line
 the name reader does not read, the Caller's Companion and spreadsheet
 importers read with contra's grammar and keep the contra figures it gives,
-as before. Whether they should keep it custom instead, as free-text entry
-does, is an open question for the maintainer (ADR-010 §9).*
+as before; the maintainer decided (14 December 2026) that they move to the
+common rule when squares become a borrowing form (ADR-010 §9).*
 
 ### 12.4 Forward only and the promenade's direction
 
