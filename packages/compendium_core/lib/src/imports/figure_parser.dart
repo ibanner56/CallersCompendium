@@ -2438,6 +2438,9 @@ _Match? _starThrough(List<String> w) {
 }
 
 _Match? _circle(List<String> w) {
+  // A leading dancer set names who circles (contra v41, #3022); everyone is
+  // the default, so stating it stores nothing.
+  final who = _takeLeadingDancer(w);
   if (!_consumePhrase(w, ['circle'])) return null;
   // Circle `direction` is stored as left/right. A spin word maps onto it: a
   // circle left travels clockwise, a circle right counterclockwise. A line
@@ -2454,7 +2457,11 @@ _Match? _circle(List<String> w) {
   final places = _takePlaces(w);
   _dropFiller(w);
   if (w.isNotEmpty) return null;
-  return _Match('circle', {'direction': ?turn, 'places': ?places});
+  return _Match('circle', {
+    'who': ?(who == 'everyone' ? null : who),
+    'direction': ?turn,
+    'places': ?places,
+  });
 }
 
 /// Tier A: TCB writes "Facing star clockwise 3/4" / "Facing star clockwise 1"
@@ -2495,6 +2502,8 @@ _Match? _facingStar(List<String> w) {
 }
 
 _Match? _star(List<String> w) {
+  // A leading dancer set names who stars (contra v41, #3022), as for a circle.
+  final who = _takeLeadingDancer(w);
   if (!_consumePhrase(w, ['star'])) return null;
   // "Star left", "left star", and the glossary's "left-hand star" (#1908).
   final hand = _takeHand(w);
@@ -2508,7 +2517,12 @@ _Match? _star(List<String> w) {
       : null;
   _dropFiller(w);
   if (w.isNotEmpty) return null;
-  return _Match('star', {'hand': ?hand, 'places': ?places, 'grip': ?grip});
+  return _Match('star', {
+    'who': ?(who == 'everyone' ? null : who),
+    'hand': ?hand,
+    'places': ?places,
+    'grip': ?grip,
+  });
 }
 
 /// Removes a `to <dancer>` target at [toIdx] from [w] and returns its words,

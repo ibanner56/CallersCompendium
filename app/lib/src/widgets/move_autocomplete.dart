@@ -72,6 +72,7 @@ class MoveAutocomplete extends StatefulWidget {
     this.labelText = 'Move',
     this.autofocus = false,
     this.borrowingFor,
+    this.counterparts,
   });
 
   final Taxonomy taxonomy;
@@ -81,13 +82,23 @@ class MoveAutocomplete extends StatefulWidget {
   /// default) offers only [taxonomy]'s, as search, the By phrase panel and
   /// the perform swap sheet do.
   ///
-  /// For a form in [borrowingForms], the other borrowing forms' figures
-  /// that the dance's own form has no counterpart for
-  /// ([FigureCounterparts.isShadowed]) follow every option of the dance's
-  /// own, each labelled with its form: one whose name is exactly the text
-  /// typed, or any that matches when nothing of the dance's own does,
-  /// shipped or the user's own. Square calls are never offered (§4.8).
+  /// For a form in [FigureCounterparts.borrowingForms], its lending forms'
+  /// figures ([FigureCounterparts.lendingFormsOf]) that the dance's own form
+  /// has no counterpart for ([FigureCounterparts.isShadowed]) follow every
+  /// option of the dance's own, each labelled with its form: one whose name
+  /// is exactly the text typed, or any that matches when nothing of the
+  /// dance's own does, shipped or the user's own. They are grouped by
+  /// lender, in [FigureCounterparts.lendingFormsOf]'s order, and a later
+  /// lender's figure is not offered when an earlier lender's figure offered
+  /// for the same text is its counterpart (both agent's calls, ADR-010 §9).
+  /// Square calls are not offered while squares do not borrow (§4.8,
+  /// [shippedBorrowingForms]).
   final DanceForm? borrowingFor;
+
+  /// The counterparts borrowed figures are offered by ([borrowingFor]); the
+  /// shipped ones ([shippedCounterparts]) when null. A test gives others to
+  /// offer the figures of another set of borrowing forms.
+  final FigureCounterparts? counterparts;
 
   /// Active dialect. When non-null (and non-canonical), option labels and the
   /// resting field text render via the dialect's move substitutions and typing
@@ -344,6 +355,18 @@ class _MoveAutocompleteState extends State<MoveAutocomplete> {
   /// of the borrowed ones, and so is first only when nothing of the dance's
   /// own is offered. One named exactly is kept within the cap, and does not
   /// keep a shorthand from going to [MoveAutocomplete.onCustomSubmitted].
+  ///
+  /// Only the first borrowed option named exactly moves, so only it is kept
+  /// within the cap; one named exactly after it stays in its lender's group
+  /// and can fall past the cap *(agent's call)*. Two figures of different
+  /// lenders named exactly by the same text are namesakes, and so
+  /// counterparts, so the later lender's is already left out
+  /// ([_borrowedOptions]) and never contends for the place. A borrowed
+  /// figure that only a dialect's name for it matches is not named exactly
+  /// (its label carries its form), and gives the place to one that is. The
+  /// rejected alternative kept a place for every borrowed option named
+  /// exactly, which changes nothing reachable today and needs a rule for
+  /// how many places to give up.
   List<MoveOption> _optionsFor(String query) {
     final q = _labelKey(query);
     final options = _matchingOptions(q);
@@ -493,16 +516,33 @@ class _MoveAutocompleteState extends State<MoveAutocomplete> {
   /// ([FigureCounterparts.figureTaxonomy]), or null when the picker offers
   /// none ([MoveAutocomplete.borrowingFor]).
   Taxonomy? get _borrowedTaxonomy => switch (widget.borrowingFor) {
-    final form? when borrowingForms.contains(form) =>
-      shippedCounterparts.figureTaxonomy(form),
+    final form? when _counterparts.borrowingForms.contains(form) =>
+      _counterparts.figureTaxonomy(form),
     _ => null,
   };
+
+  FigureCounterparts get _counterparts =>
+      widget.counterparts ?? shippedCounterparts;
 
   /// Other forms' figures offered for [q] in a dance of
   /// [MoveAutocomplete.borrowingFor] (ADR-010 §4.3): of [_borrowableIds],
   /// each whose name is exactly [q], or, when none of [ownMatched] is a
   /// figure of the dance's own (shipped or the user's own; the structural
   /// options and the custom figure do not count), each [matches] finds.
+  ///
+  /// The options are grouped by lender, in
+  /// [FigureCounterparts.lendingFormsOf]'s order ([_borrowableIds]), and a
+  /// later lender's figure is left out when a figure found here of an
+  /// earlier lender is its counterpart in that lender's figures
+  /// ([FigureCounterparts.counterpartsOf]), so one figure is not offered
+  /// twice under two forms' labels. Both are agent's calls, not the
+  /// maintainer's: they are recorded with the maintainer's decisions in
+  /// #2903 comment 7691973473, among the agent's own calls. Which figures
+  /// a later one is judged against is the agent's call too: those found
+  /// for [q], not every figure offered for any text, so a figure is left
+  /// out only while its stand-in is on the list; the rejected alternative,
+  /// against every figure offered, left a figure out though nothing typed
+  /// showed its stand-in.
   List<MoveOption> _borrowedOptions(
     String q,
     Taxonomy borrowed,
@@ -515,7 +555,7 @@ class _MoveAutocompleteState extends State<MoveAutocomplete> {
     );
     final renderer = FigureRenderer(borrowed);
     final found = <MoveOption>[];
-    for (final id in _borrowableIds(widget.borrowingFor!)) {
+    for (final id in _borrowableIds(_counterparts, widget.borrowingFor!)) {
       final definition = borrowed.moves[id];
       final alias = borrowed.aliases[id];
       final name = definition?.displayName ?? alias?.displayName;
@@ -541,38 +581,64 @@ class _MoveAutocompleteState extends State<MoveAutocomplete> {
         ),
       );
     }
-    return found;
+    final c = _counterparts;
+    final lenders = c.lendingFormsOf(widget.borrowingFor!);
+    // Each option found, by its lender's place in [lenders].
+    final foundByLender = <DanceForm, Set<String>>{};
+    for (final o in found) {
+      (foundByLender[c.registry.formOfMoveId(o.id)] ??= {}).add(o.id);
+    }
+    bool standsIn(MoveOption o) {
+      final home = c.registry.formOfMoveId(o.id);
+      for (final earlier in lenders.takeWhile((l) => l != home)) {
+        final offered = foundByLender[earlier];
+        if (offered == null) continue;
+        if (c.counterpartsOf(o.id, earlier).any(offered.contains)) return true;
+      }
+      return false;
+    }
+
+    return [
+      for (final o in found)
+        if (!standsIn(o)) o,
+    ];
   }
 
-  static final _borrowable = <DanceForm, List<String>>{};
+  static final _borrowable = Expando<Map<DanceForm, List<String>>>(
+    'borrowableIds',
+  );
 
-  /// The figures a dance of [danceForm] may be offered from other forms, in
-  /// [FigureCounterparts.figureTaxonomy]'s order: each move, or alias listed
-  /// as a move, whose home form is another of [borrowingForms] and which the
-  /// dance's own form has no counterpart for. Contra's stand still and the
-  /// custom figure are never borrowed; square calls are not offered
-  /// (ADR-010 §4.8). Worked out once per form: the shipped taxonomies do not
-  /// change while the app runs.
-  static List<String> _borrowableIds(DanceForm danceForm) =>
-      _borrowable.putIfAbsent(danceForm, () {
-        final own = ownFigureForm(danceForm);
-        final taxonomy = shippedCounterparts.figureTaxonomy(danceForm);
-        bool offered(String id) {
-          final home = shippedTaxonomies.formOfMoveId(id);
-          return home != own &&
-              borrowingForms.contains(home) &&
-              id != standStillMove &&
-              id != customMove &&
-              !shippedCounterparts.isShadowed(id, danceForm);
-        }
+  /// The figures a dance of [danceForm] may be offered from other forms by
+  /// [counterparts]: grouped by lender, in
+  /// [FigureCounterparts.lendingFormsOf]'s order, and within a lender in its
+  /// taxonomy's order (its moves, then its aliases listed as moves), each
+  /// that the dance's own form has no counterpart for. Contra's stand still
+  /// and the custom figure are never borrowed; a form not among
+  /// [FigureCounterparts.borrowingForms] lends nothing, so square calls are
+  /// not offered while squares do not borrow (ADR-010 §4.8). Worked out once
+  /// per counterparts and form: their taxonomies do not change while the app
+  /// runs.
+  static List<String> _borrowableIds(
+    FigureCounterparts counterparts,
+    DanceForm danceForm,
+  ) => (_borrowable[counterparts] ??= {}).putIfAbsent(danceForm, () {
+    final taxonomy = counterparts.figureTaxonomy(danceForm);
+    final registry = counterparts.registry;
+    bool offered(String id, DanceForm lender) =>
+        registry.formOfMoveId(id) == lender &&
+        id != standStillMove &&
+        id != customMove &&
+        !counterparts.isShadowed(id, danceForm);
 
-        return List.unmodifiable([
-          for (final m in taxonomy.moves.values)
-            if (offered(m.id)) m.id,
-          for (final a in taxonomy.aliases.values)
-            if (a.listedAsMove && offered(a.id)) a.id,
-        ]);
-      });
+    return List.unmodifiable([
+      for (final lender in counterparts.lendingFormsOf(danceForm)) ...[
+        for (final m in taxonomy.moves.values)
+          if (offered(m.id, lender)) m.id,
+        for (final a in taxonomy.aliases.values)
+          if (a.listedAsMove && offered(a.id, lender)) a.id,
+      ],
+    ]);
+  });
 
   /// Whether the move or alias [id] is offered among [MoveAutocomplete.taxonomy]'s
   /// own options: in a taxonomy that lays a form's own figures over the

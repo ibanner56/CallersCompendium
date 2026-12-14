@@ -417,13 +417,14 @@ Figure _withUnreadCount(Figure figure, String token) => figure.copyWith(
 /// [danceForm] is the form of the dance the line goes into, whose taxonomy
 /// [taxonomy] is; null where the line goes into no dance (a combination, a
 /// check of a shorthand's token). For a contra or English dance, a line the
-/// dance's own grammar leaves unrecognized is read again with the other
-/// form's grammar, and taken as that form's figures when the whole line
-/// reads and none of them is shadowed in the dance (ADR-010 §4.4,
-/// [readBorrowedFigures]): `siding` in a contra dance is ECD's siding. A
-/// line not borrowed whole has each unread side of a meanwhile read again
-/// on its own ([withBorrowedSides]). A line the dance's own grammar reads is
-/// never read again, and a square dance's line never is.
+/// dance's own grammar leaves unrecognized is read again with its lending
+/// forms' grammars in turn, and taken as the figures of the first that reads
+/// the whole line when none of them is shadowed in the dance (ADR-010 §4.4,
+/// [readBorrowedFigures]; no square grammar reads a line yet): `siding` in a
+/// contra dance is ECD's siding. A line not borrowed whole has each unread
+/// side of a meanwhile read again on its own ([withBorrowedSides]). A line
+/// the dance's own grammar reads is never read again, and a square dance's
+/// line never is.
 List<Figure> parseFreeTextFigureEntry(
   String input, {
   Taxonomy? taxonomy,
@@ -448,22 +449,27 @@ List<Figure> parseFreeTextFigureEntry(
     startBeat: startBeat,
   );
   if (danceForm == null || !leavesLineUnread(own)) return own;
-  // The other form's grammar reads the line as typed, as a dance of that form
+  // A lending form's grammar reads the line as typed, as a dance of that form
   // would: no shorthands, which were matched above and are the user's own,
   // and no further fallback, since its [danceForm] is not passed.
   List<Figure>? borrowed(String line) => readBorrowedFigures(
     danceForm,
     line: line,
-    (lender) => _parseOwnForm(
-      line,
-      taxonomy: lender,
-      dialect: dialect,
-      formationShape: formationShape,
-      formationDetail: formationDetail,
-      meter: meter,
-      timing: timing,
-      startBeat: startBeat,
-    ),
+    (lender) => switch (lender.form) {
+      DanceForm.contra || DanceForm.ecd => _parseOwnForm(
+        line,
+        taxonomy: lender,
+        dialect: dialect,
+        formationShape: formationShape,
+        formationDetail: formationDetail,
+        meter: meter,
+        timing: timing,
+        startBeat: startBeat,
+      ),
+      // No square grammar yet (ADR-007 §9, phase 3); a name-only square
+      // reader is planned (#2903).
+      DanceForm.square => null,
+    },
   );
   return borrowed(input) ?? withBorrowedSides(own, (side, _) => borrowed(side));
 }

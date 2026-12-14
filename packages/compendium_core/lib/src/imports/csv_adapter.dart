@@ -856,8 +856,8 @@ StructuredDraft csvRowToDraft(
 
   List<Figure> read(String text) => readAs(text, english);
 
-  // A line the dance's own grammar leaves unread is read with the other
-  // borrowing form's, and kept as that form's figures when the whole line
+  // A line the dance's own grammar leaves unread is read with a lending
+  // form's, and kept as that form's figures when the whole line
   // reads and none is shadowed in this dance (ADR-010 §4.4): a contra row's
   // `siding` is ECD's siding. The lender's reading counts bars and reads the
   // caller's dialect as the row's own does ([timing], [dialect]), as the
@@ -870,12 +870,16 @@ StructuredDraft csvRowToDraft(
     return readBorrowedFigures(
           danceForm,
           line: text,
-          (lender) => readAs(
-            text,
-            lender.form == DanceForm.ecd
-                ? (ringDancers: null, meter: barsMeter)
-                : null,
-          ),
+          (lender) => switch (lender.form) {
+            DanceForm.ecd => readAs(text, (
+              ringDancers: null,
+              meter: barsMeter,
+            )),
+            DanceForm.contra => readAs(text, null),
+            // No square reading here: square calls in imports are the
+            // maintainer's to coordinate (#2903).
+            DanceForm.square => null,
+          },
         ) ??
         figures;
   }

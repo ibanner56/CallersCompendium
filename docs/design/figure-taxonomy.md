@@ -132,7 +132,8 @@ and **listed pairs** (`listedFigurePairs`) name related figures with no mapping,
 such as contra's `figure_8` and ECD's `ecd_figure_eight`. A source has at most
 one twin in each other form. `FigureCounterparts` answers which of a dance's own
 figures stand for a figure of another form (a namesake, its twin or its listed
-pair), and the namesake report lists twins and listed pairs alongside namesakes.
+pair; for an alias, also those of the figure it names), and the namesake report
+lists twins and listed pairs alongside namesakes.
 When a taxonomy version copies another form's figure, the same version adds the
 copy as a twin of the original.
 
@@ -263,7 +264,7 @@ choosers, defaults, `goodBeats`, aliases) is archived in the session files as
   (square through's 2–4) and ContraDB's param-dependent places/beats ratios are
   typical-only, not enforced (`goodBeats` omitted where a rule isn't
   list-expressible, cf. poussette). `box_circulate` is intentionally excluded:
-  it carries no places param. `star.grip` (`none`/`wristGrip`/`handsAcross`) is
+  it carries no places param. `circle.who` and `star.who` (v41, #3022) default to `everyone` and are stored and shown only while they name someone else. `star.grip` (`none`/`wristGrip`/`handsAcross`) is
   a **render token on all paths** (issue #749 v27): the display renders (`render` /
   `renderVerbose` / `renderSummary`) emit a " - wrist grip - " / " - hands
   across - " clause mirroring ContraDB `starWords`; `none` emits nothing.
@@ -3567,6 +3568,61 @@ If the amended change needs that pass to re-run, it needs a marker of its own.
       reads "petronella" (the v40 display has no slot for them); not checked
       against a v40 build for this move. A plain petronella carries no key
       and reads as before.
+  - **Also in v41: who circles or stars** (issue #3022; it joined the
+    unreleased v41 rather than bumping again, CONTRIBUTING.md "Versioned
+    formats"): `circle` and `star` take a `who`, defaulting to `everyone`,
+    after `beats`, so the figure editor shows it under "More options".
+    - **The maintainer decided** (2026-12-13, and in triage 2026-12-14): the
+      parameter, its default and its place under "More options"; that a stated
+      `who` is display-only and stays out of canonical text; that the rubric
+      defers any other `who`; that every dancer set is offered, `everyone`
+      included and selectable; and that The Caller's Box's `[with N2]` after a
+      subject is the note `with N2`.
+    - **The agent's calls** (the maintainer approved the plan that named
+      them): the contra-to-ECD twins carry `who` (rejected: leaving it out,
+      so a star by one role would map to an ECD star that cannot say so, or
+      drop the subject); `who` is last in both specs, after `beats`, as the
+      petronella's new params follow its `beats`.
+    - **Display:** `{who} {move} ...` for a circle (a single-file circle too)
+      and a star, the subject shown only while it is not `everyone`, so a
+      figure stored before v41 reads as it always has: "role1s star left 4
+      places". `renderTemplate` is unchanged and the star's canonical line
+      drops `who`, so canonical text, search text and the dedupe key do not
+      change.
+    - **Stored only while stated:** `who` is dropped at `everyone`
+      (`Taxonomy.neverStoresParamValue`), `entryParams` seeds none, and
+      Settings ▸ Defaults offers none (`statedByOmission`), as a petronella's.
+    - **Reading text:** the shared line grammar (`_circle`, `_star`,
+      `figure_parser.dart`) and the ContraDB dialect's readers of a
+      single-file circle and a gripped star (`contradb_figure_dialect.dart`)
+      read a leading dancer set, and the display line reads back as itself,
+      single-file and grip forms included. The Caller's Box's numbered-pair and bracketed
+      entries reach it through their re-read, so `N2 Men star left 1` and
+      `role1s star left 1/2 [with N2]` are a star by `role1s` with the note
+      `with N2`. A subject that does not lead the line stays custom. Not
+      re-measured against the corpus, which was not available when this was
+      written: issue #3022's 212 lines are the survey's count at c58fa922c.
+    - **Saved wordings:** a move wording of a circle or star saved before v41
+      has no `{who}`, so the editor lists it as a slot to acknowledge on the
+      next edit, as for the petronella's new slots. Until then a stated `who`
+      still shows, in front of the wording's line (and before "single file"),
+      rather than leaving a line that reads as everyone's. A wording that
+      places `{who}` puts it where it says, and the dialect editor previews
+      such a wording with the larks doing it, since a figure at its defaults
+      is everyone's and the slot would show nothing.
+    - **One word, two meanings:** a line such as `Neighbors left-hand star`
+      names whom you star with (the whole ring), and now reads as `who:
+      neighbors`, which the rubric defers though the figure is a whole-ring
+      star. They were custom before, so nothing regresses; telling the two
+      apart is not attempted here.
+    - **Elsewhere:** the rubric compiler defers a circle or star whose `who`
+      is not everyone (`_deferStatedWho`), as for a petronella, rather than
+      turning the whole ring. The contra-to-ECD twin table carries `who`.
+    - Privacy: figure params inside the already-classified dance figures
+      column, so no registry entry is added.
+    - Migration: none, and no rebuild. **Older devices (v40)** do not know the
+      param; not checked against a v40 build. A circle or star that states no
+      `who` carries no key and reads as before.
   - **Also in v41: a hall walk's `face` ender** (issue #2911; it joined the
     unreleased v41 rather than bumping again, CONTRIBUTING.md "Versioned
     formats"). The Caller's Box writes a line that turns to face someone at

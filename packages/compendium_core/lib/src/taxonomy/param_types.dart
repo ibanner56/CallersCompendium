@@ -629,7 +629,8 @@ bool offersFractionChoice(String choice, Object? current) =>
 /// ([roryTwoPlacesParam]), a plain contra corners is a full one
 /// ([contraCornersFractionParam], #2847), and a plain petronella is the whole
 /// ring's, one place to the right, not two-person (its `who`, `places`,
-/// `direction` and [petronellaTwoPersonParam], v41). Each is stored only while it says
+/// `direction` and [petronellaTwoPersonParam], v41), and a plain circle or
+/// star is the whole set's (`who`, v41, #3022). Each is stored only while it says
 /// something else, so a default would be laid over every plain line typed,
 /// as if the line had not stated it (#2894, the maintainer's ruling: hide
 /// these defaults, and ignore saved ones when read rather than migrate them).
@@ -639,6 +640,8 @@ bool statedByOmission(String moveId, String key) => switch ((moveId, key)) {
   ('contra_corners', contraCornersFractionParam) ||
   ('petronella', petronellaTwoPersonParam) ||
   ('petronella', 'who') ||
+  ('circle', 'who') ||
+  ('star', 'who') ||
   ('petronella', 'places') ||
   ('petronella', 'direction') => true,
   _ => false,

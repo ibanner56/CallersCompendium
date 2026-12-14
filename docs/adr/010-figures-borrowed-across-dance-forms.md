@@ -147,7 +147,10 @@ another that:
     no mapping, such as contra's figure 8 and ECD's figure eight, or
     contra's hey and ECD's hey for four. Each shadows the other.
 
-  The user's own figures are not counterparts (§7, question 5).
+  An alias's counterparts include those of the figure it names, so an alias
+  is shadowed whenever that figure is (*the maintainer decided*, #2903
+  comment 7691973473, decision 3; see the end of §9). The user's own
+  figures are not counterparts (§7, question 5).
 - **Shadowed**: a figure of another form is shadowed in a dance when the
   dance's own form has a counterpart for it.
 - **A twin maps a figure fully** when every value the figure stores has a
@@ -296,7 +299,9 @@ order:
    precedence over a namesake: a contra circle in an English dance is this
    case.
 3. **Any other shadowed figure**, by a twin that does not map it fully, a
-   namesake or a listed pair (a contra Mad Robin in an English dance):
+   namesake or a listed pair, or, for an alias, by whatever shadows the
+   figure it names (a contra Mad Robin in an English dance, or contra's
+   pass by there):
    counted by the dance's warning, and left as it is, since no mapping
    carries it. "Convert English dances" could still propose
    converting such a contra figure by re-reading its words, unless it kept
@@ -330,7 +335,8 @@ question 7), and that a figure a twin maps fully is upgraded to it silently
   the upgrade can all use it, not only "Convert English dances".
 - **A listed-pair table** names two related figures of different forms with
   no mapping: contra's figure 8 and ECD's figure eight, and contra's hey and
-  ECD's hey for four. Both tables live with the taxonomies in
+  ECD's hey for four; and, for squares joining borrowing (not shipped
+  yet), four square pairs too (the end of §9). Both tables live with the taxonomies in
   `compendium_core`, and the namesake report reads them, which gives it the
   extra pairs ADR-007 §5.1 asks for.
 - **The upgrade** rewrites a borrowed figure that a twin in the dance's own
@@ -400,6 +406,10 @@ in either, and squares follow once their imports read square lines with the
 square grammar; today a square imported from text reads as contra figures
 (ADR-007 §12.3), and, in the author's view, quiet labels on those figures
 would hide that gap.
+
+*Revised by the maintainer on 14 December 2026* (#2903, comment
+7690750222): square figures are not excluded from borrowing. The text
+above is kept as the original decision; see §9 for what has landed.
 
 ## 5. Rationale
 
@@ -482,7 +492,9 @@ follow-up the same day.
 3. **Wording.** Which dialect words a borrowed figure: its home form's for
    its name and wording, and the dance's for role terms? **Answer: yes.**
 4. **Scope.** Start with contra and English, and add squares once square
-   imports use the square grammar? **Answer: yes.**
+   imports use the square grammar? **Answer: yes.** *Revised by the
+   maintainer on 14 December 2026* (#2903, comment 7690750222): squares
+   are not excluded, without waiting for square imports; see §9.
 5. **The user's own figures and combinations** across forms, as
    counterparts, and as targets of "Switch to the app's figure"?
    **Answer: defer.** Until then, this record keeps the user's own figures
@@ -666,7 +678,8 @@ one pull request per step, in this order. Each step updates this section.
    grammar leaves a line unrecognized (a custom line anywhere in its
    reading), the line is read with the other borrowing form's grammar
    (`lendingFormOf`: English for a contra dance, contra for an English one,
-   none for a square). That reading is taken only when each figure in it,
+   none for a square; since replaced by `FigureCounterparts.lendingFormsOf`,
+   below). That reading is taken only when each figure in it,
    each leaf of a container included, is a figure of that form's own
    taxonomy that resolves and is not shadowed in the dance
    (`takesBorrowedReading`); otherwise the line stays unrecognized. Its
@@ -1054,3 +1067,94 @@ shape, are retired with it. `ecdTwinOfContraMove` stays, as the contra-to-ECD
 conversion of one figure by `twinOf` with no bar length, and
 `ecdFormationFromContra` stays for the dance editor's change of Type and the
 importers.
+
+**Squares joining borrowing: the plumbing (implementation, no change in
+behaviour).** *The maintainer decided* (14 December 2026) not to exclude
+square figures from borrowing, revising §4.8 and §7 question 4
+([#2903 comment 7690750222](https://github.com/ibanner56/CallersCompendium/issues/2903#issuecomment-7690750222)),
+and that a line the dance's own grammar leaves unread is tried with the
+other forms in a fixed order, contra trying English then square, English
+trying contra then square, square trying contra then English, where "the
+first grammar that reads the whole line decides" and a shadowed reading
+does not fall through
+([#2903 comment 7691973473](https://github.com/ibanner56/CallersCompendium/issues/2903#issuecomment-7691973473)).
+The first pull request toward that changes nothing a user sees, since the
+shipped borrowing forms are still contra and English:
+`borrowingForms` became `FigureCounterparts.borrowingForms`, which a test
+can set (`shippedBorrowingForms` by default), and everything that read the
+set reads it there; `lendingFormOf` became `FigureCounterparts.lendingFormsOf`,
+the decided order (`lendingOrder`) kept to the borrowing forms other than
+the dance's own; `readBorrowedFigures` tries each lender in turn; and each
+caller's reader is an exhaustive switch on the lending form, which reads a
+square lender as nothing. Square reading in the importers' adapters is the
+maintainer's to coordinate separately (comment 7691973473); free-text entry
+and Re-check wait for a name-only square reader.
+*Agent's call:* a lender *reads* a line when its reading is non-empty and
+leaves nothing unread (`leavesLineUnread`, no import-gap custom line at any
+depth), the test the readers already used for a line read; a reading the
+lender makes of the whole line decides even when it holds a figure of a
+third form, and is then not taken. The rejected alternative passed such a
+reading on to the next lender, which would make "decides" depend on what
+the reading holds, not on whether the line was read.
+*Agent's call* (an exception to "the first reader decides"): a line that
+says `loop` outside a bracketed aside is treated as one the English
+grammar does not read, though it reads one as a turn single (#2967, above),
+so the next lender is tried, where before English was the only lender and
+the line stayed unread. The rejected alternative let English decide and
+then left the line unread, which would keep a later lender from a line
+English was only kept from to protect contra's own reading of a loop.
+*Agent's calls, not the maintainer's* (recorded among the agent's own
+calls in comment 7691973473, beside the maintainer's decisions): the
+picker groups borrowed offers by lender in that order, and it leaves out
+a later lender's figure when an earlier lender's figure it found for the
+same text is its counterpart (`counterpartsOf` in the earlier lender's
+figures). *Agent's call:* that is judged against the figures found for the
+text typed, so a figure is left out only while its stand-in is listed
+(`sq_` in a contra dance lists the square's lead, though `lead` lists only
+ECD's); the rejected alternative judged it against every figure the dance
+is offered. *Agent's call:* of the borrowed figures named exactly, only the
+first moves to the front of the borrowed ones and keeps the last place
+when the dance's own fill the list; two of different lenders named
+exactly alike are namesakes, so the later is already left out.
+
+**Squares joining borrowing: counterparts for square calls.** *Agent's
+call* (recorded among the agent's calls in
+[#2903 comment 7691973473](https://github.com/ibanner56/CallersCompendium/issues/2903#issuecomment-7691973473)):
+four listed pairs that the namesake match misses, contra's allemande and
+square's hand turn, contra's balance the ring and square's balance,
+square's dosido and ECD's back to back, and square's hey and ECD's hey for
+four (`listedFigurePairs`). The rejected alternative wrote square twin
+tables now, which the maintainer's decision 4 in that comment left for
+later; a listed pair maps no values, so it upgrades no figure and leaves
+the twin tables' fingerprint, and the pass over the collection, as they
+were. *The maintainer decided* (comment 7691973473, decision 3, "Follow
+the target") that an alias is shadowed whenever the figure it names is:
+`counterpartsOf` adds an alias's target's counterparts to its own. With
+the shipped borrowing forms, contra and English, that changes one thing a
+user sees: contra's pass by, an alias of its pass through, which ECD's
+pass through stands for, is no longer offered in English dances' figure
+picker nor taken from a line typed or imported there. An English dance
+that already holds one, picked or read before this change or kept by a
+change of Type, keeps it: its row loses the "· Contra" label, and the
+dance's warning counts it among the figures English has one of its own
+for (§4.5, case 3); no twin maps it, so it is never upgraded. Contra's meltdown
+swing, an alias of its swing, is shadowed in English dances too, but it
+is not listed as a move and the readers store it as a swing, so no picker
+or reader offered it before. Squares' own dances and square calls are not
+borrowed yet, so the square pairs change nothing a user sees until they
+are. With the alias rule, one of the four, balance the ring and square's
+balance, decides no shadowing on its own (balance the ring is an alias of
+contra's balance, which square's balance already stands for); it is kept
+so that square's balance lists balance the ring among its counterparts.
+*Agent's call:* the rule runs one way: an alias takes its target's
+counterparts, but a figure that stands for the target does not thereby
+stand for the target's aliases, so a later lender's figure is not left out
+of the picker for an earlier lender's alias of its counterpart (reachable
+only when a square dance borrows, and has no forward and back of its own,
+and so in no shipped build). The rejected alternative also counted the
+own form's aliases of each counterpart. It would decide no shadowing
+(`isShadowed`; a figure with a counterpart already has one) and change
+only the picker's leaving out of a later lender's figure (`standsIn` in
+`move_autocomplete.dart`), the one other reader of `counterpartsOf`, in
+that same unshipped case; it was left out as going beyond the
+maintainer's rule, which runs from an alias to its target.

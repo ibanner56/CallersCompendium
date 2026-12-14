@@ -31,12 +31,245 @@ void main() {
   List<Figure> typed(String line, Taxonomy taxonomy, {DanceForm? danceForm}) =>
       parseFreeTextFigureEntry(line, taxonomy: taxonomy, danceForm: danceForm);
 
-  group('lendingFormOf', () {
-    test('contra and English lend to each other; squares neither lend nor '
-        'borrow', () {
-      expect(lendingFormOf(DanceForm.contra), DanceForm.ecd);
-      expect(lendingFormOf(DanceForm.ecd), DanceForm.contra);
-      expect(lendingFormOf(DanceForm.square), isNull);
+  // Squares do not borrow in this build (ADR-010 §4.8), but the maintainer
+  // has decided they will, after contra and English in fixed orders (#2903,
+  // comment 7691973473); these counterparts let a test read with all three.
+  final withSquares = FigureCounterparts(
+    borrowingForms: DanceForm.values.toSet(),
+  );
+
+  // A line read with [lender]'s grammar, as free-text entry reads it: no
+  // square reader yet, as in the shipped callers.
+  List<Figure>? readAsLender(String line, Taxonomy lender) =>
+      switch (lender.form) {
+        DanceForm.contra || DanceForm.ecd => typed(line, lender),
+        DanceForm.square => null,
+      };
+
+  List<Figure>? borrowedWith(
+    FigureCounterparts c,
+    String line,
+    DanceForm danceForm,
+    List<Figure>? Function(String line, Taxonomy lender) read,
+  ) => readBorrowedFigures(
+    danceForm,
+    (lender) => read(line, lender),
+    line: line,
+    counterparts: c,
+  );
+
+  group('lendingFormsOf', () {
+    test('as shipped, contra and English lend to each other; squares neither '
+        'lend nor borrow', () {
+      expect(counterparts.borrowingForms, {DanceForm.contra, DanceForm.ecd});
+      expect(counterparts.lendingFormsOf(DanceForm.contra), [DanceForm.ecd]);
+      expect(counterparts.lendingFormsOf(DanceForm.ecd), [DanceForm.contra]);
+      expect(counterparts.lendingFormsOf(DanceForm.square), isEmpty);
+    });
+
+    test("with squares borrowing, each form's lenders are in the "
+        "maintainer's order (#2903)", () {
+      expect(withSquares.lendingFormsOf(DanceForm.contra), [
+        DanceForm.ecd,
+        DanceForm.square,
+      ]);
+      expect(withSquares.lendingFormsOf(DanceForm.ecd), [
+        DanceForm.contra,
+        DanceForm.square,
+      ]);
+      expect(withSquares.lendingFormsOf(DanceForm.square), [
+        DanceForm.contra,
+        DanceForm.ecd,
+      ]);
+    });
+
+    test('only borrowing forms lend', () {
+      final contraAndSquare = FigureCounterparts(
+        borrowingForms: {DanceForm.contra, DanceForm.square},
+      );
+      expect(contraAndSquare.lendingFormsOf(DanceForm.contra), [
+        DanceForm.square,
+      ]);
+      expect(contraAndSquare.lendingFormsOf(DanceForm.square), [
+        DanceForm.contra,
+      ]);
+      expect(contraAndSquare.lendingFormsOf(DanceForm.ecd), isEmpty);
+    });
+  });
+
+  group('three borrowing forms', () {
+    test('contra and English text borrowing still works with a third '
+        'lending form', () {
+      // Control: contra's grammar leaves `siding` unread, ECD's reads it as
+      // a figure contra has no counterpart for; and English's leaves `star
+      // through` unread, contra's reads it.
+      expect(moves(typed('siding', contra)), ['custom']);
+      expect(moves(typed('siding', ecd)), ['ecd_siding']);
+      expect(withSquares.isShadowed('ecd_siding', DanceForm.contra), isFalse);
+      expect(moves(typed('star through', ecd)), ['custom']);
+      expect(moves(typed('star through', contra)), ['star_through']);
+      expect(withSquares.isShadowed('star_through', DanceForm.ecd), isFalse);
+
+      expect(withSquares.lendingFormsOf(DanceForm.contra), isNotEmpty);
+      expect(
+        moves(
+          borrowedWith(withSquares, 'siding', DanceForm.contra, readAsLender)!,
+        ),
+        ['ecd_siding'],
+      );
+      expect(
+        moves(
+          borrowedWith(
+            withSquares,
+            'star through',
+            DanceForm.ecd,
+            readAsLender,
+          )!,
+        ),
+        ['star_through'],
+      );
+    });
+
+    test('the first lender that reads the whole line decides: shadowed, it '
+        'stays unread, though a later lender would be taken', () {
+      // Square's hey is listed with ECD's hey for four (ADR-010 §9), so
+      // that pair is left out here: with it, no line that contra and ECD
+      // both read whole has contra's figure shadowed in a square dance and
+      // ECD's not (every contra and ECD figure's name was tried, #2903).
+      final heyUnpaired = FigureCounterparts(
+        borrowingForms: DanceForm.values.toSet(),
+        listedPairs: [
+          for (final pair in listedFigurePairs)
+            if (pair != ('sq_hey', 'ecd_hey_for_four')) pair,
+        ],
+      );
+      expect(
+        withSquares.isShadowed('ecd_hey_for_four', DanceForm.square),
+        isTrue,
+      );
+      // Control: in a square dance, contra reads `hey for four` first, as
+      // its hey, which the square's own hey shadows; ECD, the next lender,
+      // reads it as its hey for four, which, unpaired, no square call
+      // shadows.
+      expect(moves(typed('hey for four', contra)), ['hey']);
+      expect(heyUnpaired.isShadowed('hey', DanceForm.square), isTrue);
+      expect(moves(typed('hey for four', ecd)), ['ecd_hey_for_four']);
+      expect(
+        heyUnpaired.isShadowed('ecd_hey_for_four', DanceForm.square),
+        isFalse,
+      );
+      expect(heyUnpaired.lendingFormsOf(DanceForm.square), [
+        DanceForm.contra,
+        DanceForm.ecd,
+      ]);
+
+      expect(
+        borrowedWith(
+          heyUnpaired,
+          'hey for four',
+          DanceForm.square,
+          readAsLender,
+        ),
+        isNull,
+      );
+    });
+
+    test('a lender that leaves the line unread passes it to the next', () {
+      // Control: in a square dance, contra's grammar leaves `siding` unread;
+      // ECD's reads it as a figure no square call shadows.
+      expect(moves(typed('siding', contra)), ['custom']);
+      expect(withSquares.isShadowed('ecd_siding', DanceForm.square), isFalse);
+
+      expect(
+        moves(
+          borrowedWith(withSquares, 'siding', DanceForm.square, readAsLender)!,
+        ),
+        ['ecd_siding'],
+      );
+      // A reader that has nothing for a lender passes the line on too.
+      expect(
+        moves(
+          borrowedWith(
+            withSquares,
+            'siding',
+            DanceForm.square,
+            (line, lender) =>
+                lender.form == DanceForm.ecd ? typed(line, lender) : null,
+          )!,
+        ),
+        ['ecd_siding'],
+      );
+    });
+
+    test("a reading of the whole line that is not the lender's own figures "
+        'still decides', () {
+      // A fake contra reader that reads the whole line as an ECD figure:
+      // the reading is whole, so contra decides, and it is not taken.
+      final siding = typed('siding', ecd).single;
+      expect(
+        borrowedWith(
+          withSquares,
+          'siding',
+          DanceForm.square,
+          (line, lender) => switch (lender.form) {
+            DanceForm.contra => [siding],
+            DanceForm.ecd => typed(line, lender),
+            DanceForm.square => null,
+          },
+        ),
+        isNull,
+      );
+    });
+
+    test("a line saying `loop` skips English's grammar for the next lender, "
+        'an exception to the first reader deciding', () {
+      // Control: in a contra dance, contra's grammar leaves the line unread,
+      // and ECD's reads the whole of it, as a turn single no contra figure
+      // shadows: but for the loop rule, English would decide and take it.
+      const line = '1s and 2s loop right';
+      expect(moves(typed(line, contra)), ['custom']);
+      expect(moves(typed(line, ecd)), ['ecd_turn_single']);
+      expect(
+        withSquares.isShadowed('ecd_turn_single', DanceForm.contra),
+        isFalse,
+      );
+      expect(withSquares.lendingFormsOf(DanceForm.contra), [
+        DanceForm.ecd,
+        DanceForm.square,
+      ]);
+
+      // A fake square reader, as no square grammar exists yet, that reads
+      // the line as a square call no contra figure shadows.
+      expect(withSquares.isShadowed('sq_separate', DanceForm.contra), isFalse);
+      final asked = <DanceForm>[];
+      final read = borrowedWith(withSquares, line, DanceForm.contra, (
+        line,
+        lender,
+      ) {
+        asked.add(lender.form);
+        return switch (lender.form) {
+          DanceForm.square => [Figure(move: 'sq_separate')],
+          _ => typed(line, lender),
+        };
+      });
+      // English is treated as not reading the line, so the square decides.
+      expect(asked, [DanceForm.square]);
+      expect(moves(read!), ['sq_separate']);
+    });
+
+    test('a square lender is never read by the shipped readers', () {
+      // In an English dance with squares borrowing, a line contra leaves
+      // unread reaches the square lender, which the callers read as
+      // nothing until a square reader lands.
+      final asked = <DanceForm>[];
+      expect(
+        borrowedWith(withSquares, 'siding', DanceForm.ecd, (line, lender) {
+          asked.add(lender.form);
+          return readAsLender(line, lender);
+        }),
+        isNull,
+      );
+      expect(asked, [DanceForm.contra, DanceForm.square]);
     });
   });
 
@@ -138,6 +371,18 @@ void main() {
 
       expect(moves(typed('star through', ecd, danceForm: DanceForm.ecd)), [
         'star_through',
+      ]);
+    });
+
+    test("contra's pass by, an alias, stays custom in an English dance: "
+        'ECD\'s pass through stands for the figure it names', () {
+      // Control: contra reads the whole line as its alias.
+      expect(moves(typed('pass by', ecd)), ['custom']);
+      expect(moves(typed('pass by', contra)), ['pass_by']);
+      expect(counterparts.isShadowed('pass_by', DanceForm.ecd), isTrue);
+
+      expect(moves(typed('pass by', ecd, danceForm: DanceForm.ecd)), [
+        'custom',
       ]);
     });
 

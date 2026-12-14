@@ -326,31 +326,46 @@ List<String> get supportedMoves => <String>{
     if (_registry.containsKey(entry.value.targetMove)) entry.key,
 }.toList()..sort();
 
-Operation _buildCircle(_Params p) => Circle(
-  // `turn` here is a **direction** — one of its three taxonomy meanings.
-  turn: p.enumOr(
-    ['direction', 'turn'],
-    CircleDirection.fromKey,
-    CircleDirection.left,
-  ),
-  // Taxonomy v38 moved the omitted count from 4 to 3; v39 lets a dance state
-  // `unspecified`, which is not the same as omitting it (see [_statedPlaces]).
-  places: _statedPlaces(p, 'circle', 3),
-  singleFile: p.boolOr(['singleFile'], false),
-  eighths: p.optionalInt(['eighths']),
-);
+/// Taxonomy v41 (#3022) lets a circle or star name who does it. This compiler
+/// turns the whole ring, so any other set is deferred: ignoring it would
+/// compile everyone's figure for a record that says only some do it.
+void _deferStatedWho(_Params p, String move) {
+  if (p.optionalString(['who']) case final who? when who != 'everyone') {
+    p._fail('who', 'a $move by $who is deferred', deferred: true);
+  }
+}
 
-Operation _buildStar(_Params p) => Star(
-  // Taxonomy v38: an omitted hand is the left.
-  hand: p.enumOr(['hand'], Hand.fromKey, Hand.left),
-  places: _statedPlaces(p, 'star', 4),
-  // Upstream spells "no stated grip" as the choice `none`; we carry it as an
-  // absent value, since grip has no end-state effect either way.
-  grip: switch (p.optionalString(['grip'])) {
-    null || 'none' => null,
-    final String grip => grip,
-  },
-);
+Operation _buildCircle(_Params p) {
+  _deferStatedWho(p, 'circle');
+  return Circle(
+    // `turn` here is a **direction** — one of its three taxonomy meanings.
+    turn: p.enumOr(
+      ['direction', 'turn'],
+      CircleDirection.fromKey,
+      CircleDirection.left,
+    ),
+    // Taxonomy v38 moved the omitted count from 4 to 3; v39 lets a dance state
+    // `unspecified`, which is not the same as omitting it (see [_statedPlaces]).
+    places: _statedPlaces(p, 'circle', 3),
+    singleFile: p.boolOr(['singleFile'], false),
+    eighths: p.optionalInt(['eighths']),
+  );
+}
+
+Operation _buildStar(_Params p) {
+  _deferStatedWho(p, 'star');
+  return Star(
+    // Taxonomy v38: an omitted hand is the left.
+    hand: p.enumOr(['hand'], Hand.fromKey, Hand.left),
+    places: _statedPlaces(p, 'star', 4),
+    // Upstream spells "no stated grip" as the choice `none`; we carry it as an
+    // absent value, since grip has no end-state effect either way.
+    grip: switch (p.optionalString(['grip'])) {
+      null || 'none' => null,
+      final String grip => grip,
+    },
+  );
+}
 
 Operation _buildPetronella(_Params p) {
   // Taxonomy v41 gave the petronella the ECD petronella's shape: who turns,

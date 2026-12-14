@@ -52,8 +52,9 @@ final class BorrowedTwinUpgrade {
 /// form is never changed, nor a figure no twin maps fully (ADR-010 §4.5,
 /// case 3), nor the dance's form: a dance stored as contra that is really
 /// English keeps its contra figures. Only contra and English dances borrow
-/// ([borrowingForms], §4.8), so a square dance is returned as it is, as is a
-/// dance whose figures could not be read ([UnreadableFigures]).
+/// ([FigureCounterparts.borrowingForms], §4.8), so a square dance is
+/// returned as it is, as is a dance whose figures could not be read
+/// ([UnreadableFigures]).
 ///
 /// Idempotent: a twin is a figure of the dance's own form, so a second run
 /// changes nothing.
@@ -61,7 +62,8 @@ BorrowedTwinUpgrade upgradeBorrowedTwins(
   Dance dance, {
   FigureCounterparts? counterparts,
 }) {
-  if (!borrowingForms.contains(dance.form)) {
+  final c = counterparts ?? shippedCounterparts;
+  if (!c.borrowingForms.contains(dance.form)) {
     return BorrowedTwinUpgrade(dance, 0);
   }
   final figures = switch (dance.figuresSource) {
@@ -69,11 +71,7 @@ BorrowedTwinUpgrade upgradeBorrowedTwins(
     UnreadableFigures() => null,
   };
   if (figures == null) return BorrowedTwinUpgrade(dance, 0);
-  final result = upgradeBorrowedTwinFigures(
-    figures,
-    dance,
-    counterparts: counterparts ?? shippedCounterparts,
-  );
+  final result = upgradeBorrowedTwinFigures(figures, dance, counterparts: c);
   if (result == null) return BorrowedTwinUpgrade(dance, 0);
   return BorrowedTwinUpgrade(
     dance.copyWith(figures: result.figures),
@@ -119,13 +117,9 @@ Figure? upgradeBorrowedTwinFigure(
   required int? beatsPerBar,
   FigureCounterparts? counterparts,
 }) {
-  if (!borrowingForms.contains(form)) return null;
-  return _upgrade(
-    figure,
-    form,
-    counterparts ?? shippedCounterparts,
-    beatsPerBar: beatsPerBar,
-  )?.figure;
+  final c = counterparts ?? shippedCounterparts;
+  if (!c.borrowingForms.contains(form)) return null;
+  return _upgrade(figure, form, c, beatsPerBar: beatsPerBar)?.figure;
 }
 
 /// The beats in one bar of [dance] that the upgrade counts a borrowed

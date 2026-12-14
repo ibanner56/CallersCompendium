@@ -228,6 +228,40 @@ void main() {
     );
   });
 
+  testWidgets('a star or circle wording that places {who} previews who '
+      '(#3022)', (tester) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        localizationsDelegates: testLocalizationsDelegates,
+        supportedLocales: testSupportedLocales,
+        home: DialectEditorScreen(
+          form: DanceForm.contra,
+          initial: Dialect(
+            name: 'Wording',
+            moveWordings: const {
+              'star': '{who} {move} {hand} {places}',
+              'circle': '{move} {turn} {places}',
+            },
+          ),
+        ),
+      ),
+    );
+    final toggle = find.byKey(const ValueKey('dialect-wordings-toggle'));
+    await reveal(tester, toggle);
+    await tester.tap(toggle);
+    await tester.pumpAndSettle();
+
+    String previewOf(String move) => tester
+        .widget<Text>(find.byKey(ValueKey('dialect-wording-preview-$move')))
+        .data!;
+    await reveal(tester, find.byKey(const ValueKey('dialect-wording-star')));
+    expect(previewOf('star'), contains('role1s star left'));
+    // A wording that does not place {who} previews the figure at its
+    // defaults, as before.
+    await reveal(tester, find.byKey(const ValueKey('dialect-wording-circle')));
+    expect(previewOf('circle'), isNot(contains('role1s')));
+  });
+
   testWidgets(
     'move wording templates show slots, warnings, and reset separately',
     (tester) async {
