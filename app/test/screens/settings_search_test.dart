@@ -130,7 +130,7 @@ void main() {
 
     testWidgets('the custom date pattern is offered only while Date format is '
         'Custom', (tester) async {
-      // Language & region builds the pattern field only for Custom.
+      // General builds the pattern field only for Custom.
       expect(
         await visibleUnder(
           tester,
@@ -138,7 +138,7 @@ void main() {
             DateFormatPref.custom,
             customPattern: 'yyyy-MM-dd',
           ),
-          'regional.customDatePattern',
+          'general.customDatePattern',
         ),
         isTrue,
       );
@@ -146,7 +146,7 @@ void main() {
         await visibleUnder(
           tester,
           DateFormatSetting.system,
-          'regional.customDatePattern',
+          'general.customDatePattern',
         ),
         isFalse,
       );
@@ -270,6 +270,22 @@ void main() {
       );
     });
 
+    // These four rows were the Language & region section, whose name matched
+    // "region"; they now sit in General, so the words are theirs.
+    test('"region" and "regional" still find the language and format rows', () {
+      for (final query in ['region', 'regional']) {
+        expect(
+          idsFor(query),
+          containsAll([
+            'general.appLanguage',
+            'general.dateFormat',
+            'general.firstDayOfWeek',
+          ]),
+          reason: query,
+        );
+      }
+    });
+
     test('is case-insensitive and ignores surrounding spaces', () {
       expect(idsFor('  reduce MOTION '), contains('general.reduceMotion'));
     });
@@ -305,7 +321,8 @@ List<File> _paneSources() {
           entity.path.endsWith('_section.dart') &&
           !entity.path.endsWith('settings_section.dart'))
         entity,
-    // Embedded in Program, Experimental and Defaults respectively.
+    // Embedded in General, Program, Experimental and Defaults respectively.
+    File('${dir.path}/regional_settings_tiles.dart'),
     File('${dir.path}/calendar_settings_tiles.dart'),
     File('${dir.path}/suggestion_settings_screen.dart'),
     File('${dir.path}/program_templates_screen.dart'),

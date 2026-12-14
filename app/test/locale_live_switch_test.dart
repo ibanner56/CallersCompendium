@@ -36,10 +36,10 @@ void main() {
       // No stored preference yet: the app follows the system locale.
       expect(_appLocale(tester), isNull);
 
-      // Navigate to Settings ▸ Language & region.
+      // Navigate to Settings ▸ General, where the language selector lives.
       await tester.tap(find.text('Settings').last);
       await tester.pumpAndSettle();
-      await tester.tap(find.byKey(const ValueKey('settings-nav-regional')));
+      await tester.tap(find.byKey(const ValueKey('settings-nav-general')));
       await tester.pumpAndSettle();
 
       // Select English from the language dropdown.

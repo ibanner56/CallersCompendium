@@ -47,10 +47,11 @@ import '../published_collection_navigation.dart';
 import '../ecd_migration_screen.dart';
 import '../reparse_custom_figures_screen.dart';
 import '../../widgets/app_dropdown_field.dart';
+import 'regional_settings_tiles.dart';
 
-/// The General settings section: app-wide toggles, soft-delete retention,
-/// backup/restore, and the import launcher. Owns its async loads + load-race
-/// guards and the backup/import test seams.
+/// The General settings section: language and regional formats, app-wide
+/// toggles, soft-delete retention, backup/restore, and the import launcher.
+/// Owns its async loads + load-race guards and the backup/import test seams.
 class GeneralSection extends StatefulWidget {
   const GeneralSection({
     super.key,
@@ -710,9 +711,10 @@ class _GeneralSectionState extends State<GeneralSection> {
 
 /// The General section: app-wide preference switches (ROADMAP G).
 ///
-/// Hosts accessibility, deleted-items, import, and backup/restore
-/// controls. New app-wide switches are added here as additional
-/// [SwitchListTile]s. (Program-facing toggles live in [ProgramSection].)
+/// Hosts language and formats ([RegionalSettingsTiles]), accessibility,
+/// deleted-items, import, and backup/restore controls. New app-wide switches
+/// are added here as additional [SwitchListTile]s. (Program-facing toggles
+/// live in [ProgramSection].)
 class _GeneralView extends StatelessWidget {
   const _GeneralView({
     required this.reduceMotion,
@@ -782,6 +784,7 @@ class _GeneralView extends StatelessWidget {
     return ListView(
       keyboardDismissBehavior: textEntryKeyboardDismiss(),
       children: [
+        const RegionalSettingsTiles(),
         SectionHeader(title: l10n.settingsGeneralAccessibilityHeader),
         SwitchListTile(
           key: const ValueKey('general-reduce-motion'),

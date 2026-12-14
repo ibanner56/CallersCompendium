@@ -109,9 +109,10 @@ void main() {
     'uses the Dialect glyph (groups_outlined), not the language glyph translate',
     (tester) async {
       // Regression for UX review 6.8: the quick-switch must NOT share
-      // `Icons.translate` with Settings › Language & region — dialect selection
-      // and app-locale selection are different concepts. It uses the app's
-      // Dialect glyph, outlined (an idle affordance per the 6.3 convention).
+      // `Icons.translate`, the app-language glyph (Settings no longer draws
+      // it) — dialect selection and app-locale selection are different
+      // concepts. It uses the app's Dialect glyph, outlined (an idle
+      // affordance per the 6.3 convention).
       final repos = openTestRepositories();
       await repos.ensureMigrated();
       final controller = DialectLibraryController(repos.settings);

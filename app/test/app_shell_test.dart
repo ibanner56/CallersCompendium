@@ -1689,8 +1689,10 @@ void main() {
     // Narrow Settings lists its sections with a chevron; side by side it
     // shows the General section beside the sidebar.
     bool splitsSettings(WidgetTester tester) {
+      // The first row General shows: Settings builds its rows lazily, so a
+      // row further down is not in the tree in a window this short.
       final sideBySide = find
-          .byKey(const ValueKey('general-reduce-motion'))
+          .byKey(const ValueKey('regional-language'))
           .evaluate()
           .isNotEmpty;
       final chevrons = find

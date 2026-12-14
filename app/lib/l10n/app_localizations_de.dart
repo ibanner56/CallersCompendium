@@ -1875,9 +1875,6 @@ class AppLocalizationsDe extends AppLocalizations {
   String get commonSystemDefault => 'Systemstandard';
 
   @override
-  String get settingsLanguageRegionTitle => 'Sprache & Region';
-
-  @override
   String get settingsRegionalFormatsHeader => 'Formate';
 
   @override

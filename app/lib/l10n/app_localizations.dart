@@ -2615,19 +2615,13 @@ abstract class AppLocalizations {
   /// **'System default'**
   String get commonSystemDefault;
 
-  /// Label of the Settings section that groups app-language and regional-format preferences.
-  ///
-  /// In en, this message translates to:
-  /// **'Language & region'**
-  String get settingsLanguageRegionTitle;
-
   /// Header for the group of regional-format controls (date format, first day of week).
   ///
   /// In en, this message translates to:
   /// **'Formats'**
   String get settingsRegionalFormatsHeader;
 
-  /// Header for the app-language group in the Language & region settings section.
+  /// Header for the app-language group at the top of the General settings section.
   ///
   /// In en, this message translates to:
   /// **'Language'**
