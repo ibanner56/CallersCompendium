@@ -308,4 +308,42 @@ void main() {
       );
     });
   });
+
+  // One rule for a contra count in an English dance's bars, which twinOf
+  // and the editor's change of Type (#2903) both count by.
+  group('contraCountInBars', () {
+    test('keeps a contra count\'s bars in the dance\'s beats per bar', () {
+      expect(contraBeatsPerBar, 2);
+      expect(contraCountInBars(2, 3), 3);
+      expect(contraCountInBars(8, 3), 12);
+      expect(contraCountInBars(2, 2), 2);
+      expect(contraCountInBars(8, 4), 16);
+      expect(contraCountInBars(4, 1), 2);
+    });
+
+    test('is null where the bars are no whole number of beats', () {
+      expect(contraCountInBars(1, 3), isNull);
+      expect(contraCountInBars(3, 3), isNull);
+      expect(contraCountInBars(3, 1), isNull);
+    });
+
+    test('is the count twinOf gives an unstated count', () {
+      for (final perBar in [1, 2, 3, 4, 6, 9]) {
+        final twin = shippedCounterparts.fullTwin(
+          Figure(move: 'circle'),
+          DanceForm.ecd,
+          beatsPerBar: perBar,
+        );
+        final usual = shippedTaxonomies
+            .forForm(DanceForm.ecd)
+            .effectiveParams(Figure(move: 'ecd_circle'))['beats'];
+        final expected = contraCountInBars(8, perBar);
+        expect(
+          twin?.params['beats'] ?? usual,
+          expected,
+          reason: 'a contra circle, 8 beats, in a bar of $perBar',
+        );
+      }
+    });
+  });
 }
