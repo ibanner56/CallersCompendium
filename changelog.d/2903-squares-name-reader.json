@@ -3,7 +3,7 @@
   "user_visible": true,
   "app": {
     "changed": [
-      "In a square dance, typing a line that is just a square call's name, such as \"swing\", \"grand square\" or \"allemande left (8)\", now gives that square call instead of an unrecognized figure. Your dialect's name for a call works too. **Re-check unrecognized figures** upgrades such lines in square dances you already have. A line that says more than the call's name is still kept as you typed it.",
+      "In a square dance, typing a line that is just a square call's name, such as \"swing\", \"grand square\" or \"allemande left (8)\", now gives that square call instead of an unrecognized figure. Your dialect's name for a call works too when you type it. **Re-check unrecognized figures** upgrades such lines in square dances you already have when they use the call's own name; it does not read dialect names. A line that says more than the call's name is still kept as you typed it.",
       "Importing a square dance reads its lines the same way, from every source: a line that is just a square call's name, such as \"(16) Grand square\", now comes in as that square call, whether the dance comes from Caller's Companion, a spreadsheet, a text file or Dance Organiser. In a square dance imported from Caller's Companion, a spreadsheet or a text file, a line such as \"(8) Allemande left\" now imports as the square call rather than as a contra figure; other lines are read as before."
     ]
   },

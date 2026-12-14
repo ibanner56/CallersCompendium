@@ -1568,7 +1568,8 @@ type can't read is tried as the other type's figures, as a typed line is (see
 [Free-text entry](#free-text-entry)): a contra dance imported from The Caller's
 Box with an English `siding` in it gets the English siding. In a square
 dance, a line that is just a square call's name, such as `grand square`, is
-upgraded to that call; the app doesn't yet read anything more in a square
+upgraded to that call (the call's own name: Re-check doesn't read your
+dialect's names for calls); the app doesn't yet read anything more in a square
 dance, so its other lines stay as they are rather than becoming contra or
 English figures. Re-check upgrades lines only to
 figures that come with the app, never to [your own figures](#your-own-figures).
