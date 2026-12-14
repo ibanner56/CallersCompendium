@@ -7,6 +7,9 @@
   ADR-007 §3 and §5.1), and it departs from the maintainer's ruling of
   24 November 2026 (ADR-007 §12.3), which was made about squares and which
   this record reads as covering every form (§7, question 1).
+  Implemented (14 December 2026): every step of §9 has landed, squares
+  joining borrowing included (§4.8, as revised); the pull requests are
+  listed in §9, "What landed where".
 - **Roadmap item**: "ECD and Squares support" (Later milestones in
   [ROADMAP.md](../ROADMAP.md))
 - **Deciders**: Maintainers
@@ -1443,3 +1446,32 @@ read 910 and 850 lines they gave nothing for before as contra's or
 English figures (those importers make every dance a contra dance, so no
 import reaches this today). Contra's stand still
 reads in a square dance on exactly the lines it did before.
+
+### What landed where
+
+Every step above, with its pull request and squash commit on `main`
+([#2903](https://github.com/ibanner56/callerscompendium/issues/2903)
+tracked them):
+
+| Step | What | Pull request | Commit | Merged |
+| --- | --- | --- | --- | --- |
+| 1 | Twin and listed-pair tables shared in core | #2905 | `5fe2b1e1d` | 12 Dec 2026 |
+| 2 | Showing and editing borrowed figures with their home form | #2910 | `5910228c7` | 13 Dec 2026 |
+| — | The on-launch "Convert ECD dances?" prompt retired | #2926 | `7d83b41d2` | 13 Dec 2026 |
+| 3 | The picker offers borrowed figures; the warning counts only what has a counterpart | #2942 | `52fd3b45b` | 13 Dec 2026 |
+| 4 | Reading borrowed figures from text and imports | #2953 | `8d3abff3d` | 13 Dec 2026 |
+| 5 | The silent upgrade to a twin that maps a figure fully | #2993 | `ffda2a86c` | 13 Dec 2026 |
+| 5, the meter | Borrowed contra figures keep their bars in an English dance's meter | #3004 | `fc5bfedc5` | 13 Dec 2026 |
+| 5, a change of Type | A change of Type from contra to English converts twinned figures' counts once | #3010 | `607513205` | 14 Dec 2026 |
+| — | "Convert English dances" retired | #3018 | `a550544ca` | 14 Dec 2026 |
+| 2b | A borrowed figure is named in its home form's active dialect (§4.7) | #3025 | `4b49f181e` | 14 Dec 2026 |
+| Squares 1 | Ordered lenders, the first reader decides | #3028 | `89c44cf41` | 14 Dec 2026 |
+| Squares 2 | Counterparts for square calls; an alias follows its target | #3030 | `7d1e6715f` | 14 Dec 2026 |
+| Squares 3 | A square call's name reads as that call, from every source | #3033 | `b62528af0` | 14 Dec 2026 |
+| Squares 4 | Squares become a borrowing form (the flip) | #3035 | `c04f03b7b` | 14 Dec 2026 |
+
+Follow-ups found along the way were put to the maintainer on #2903. The
+maintainer ruled (14 December 2026) that none of them is tracked
+separately, except one to be fixed as this work's last change: square's
+pass by, which no counterpart ties to English's pass through, is offered
+in an English dance.
