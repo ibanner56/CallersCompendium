@@ -11,7 +11,7 @@
       "`borrowed_figure_reading.dart`: `readBorrowedFigures`, `takesBorrowedReading`, `lendingFormOf` and `leavesLineUnread`, the one rule for reading a line as another borrowing form's figures (ADR-010 §4.4)."
     ],
     "changed": [
-      "`parseFreeTextFigureEntry` takes an optional `danceForm`; with it, a contra or English dance's line its own grammar leaves unrecognized is read with the other form's grammar and kept when the whole line reads as that form's figures, none shadowed. `reparseImportGapFigures` does the same for the form of the taxonomy it is given, unless `borrowing` is false, as `migrateEcdDance` passes. The CSV, Dance Organiser, Caller's Box, ContraDB and Caller's Companion importers read lines this way; `readTcbBorrowedFigures` and `readContraDbBorrowedFigures` are the Caller's Box and ContraDB readings of such a line."
+      "`parseFreeTextFigureEntry` takes an optional `danceForm`; with it, a contra or English dance's line its own grammar leaves unrecognized is read with the other form's grammar and kept when the whole line reads as that form's figures, none shadowed. `reparseImportGapFigures` does the same for the form of the taxonomy it is given. The CSV, Dance Organiser, Caller's Box, ContraDB and Caller's Companion importers read lines this way; `readTcbBorrowedFigures` and `readContraDbBorrowedFigures` are the Caller's Box and ContraDB readings of such a line."
     ]
   }
 }

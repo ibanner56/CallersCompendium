@@ -111,20 +111,19 @@ void main() {
 
     test('ECD cast takes the shared shape', () {
       // The maintainer decided contra's `cast` and ECD's `ecd_cast` share one
-      // shape (ADR-006 §9.4), so F5 re-reads a contra-imported English dance
-      // one to one: the same param names, `direction` choices and
-      // `destination` choices. Only `who` differs in kind, as it does for
-      // every ECD movement (a list, ADR-006 §5.2).
+      // shape (ADR-006 §9.4), so that F5, since retired (ADR-010 §9), could
+      // re-read a contra-imported English dance one to one: the same param
+      // names, `direction` choices and `destination` choices. Only `who`
+      // differs in kind, as it does for every ECD movement (a list, ADR-006
+      // §5.2).
       //
       // ECD v2 (#2860) adds to ECD's cast the destinations every ECD
       // movement gained, with their two params; contra's cast stays as it
-      // was. Every contra value is still an ECD one, so the re-read is still
-      // one to one, except contra's `places` of 0, a loop (v41), which ECD's
-      // does not take (an ECD loop is a turn single, the maintainer,
-      // 2026-12-13, #2967), so the ECD migration leaves a loop as it is
-      // (`callersbox_t6_loop_test.dart`). ECD v2 (#2861) adds the end facing every ECD movement
-      // with a destination gained, which contra's cast has no value for, so
-      // a re-read cast states none.
+      // was. Every contra value is still an ECD one, except contra's `places`
+      // of 0, a loop (v41), which ECD's does not take (an ECD loop is a turn
+      // single, the maintainer, 2026-12-13, #2967). ECD v2 (#2861) adds the
+      // end facing every ECD movement with a destination gained, which
+      // contra's cast has no value for.
       final ecd = contraOrEcd('ecd_cast')!;
       final contra = contraTaxonomy.resolve('cast')!;
       expect(ecd.params.keys.toSet(), {

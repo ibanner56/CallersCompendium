@@ -48,8 +48,7 @@ final class BorrowedTwinUpgrade {
 /// sequence that states none keeps stating none, as its time is a share of
 /// the sequence's span ([sequenceSpanIssue]), not its own usual count.
 ///
-/// Only twins are applied: nothing is read again from its words, unlike
-/// "Convert English dances" (`migrateEcdDance`). A figure of the dance's own
+/// Only twins are applied: nothing is read again from its words. A figure of the dance's own
 /// form is never changed, nor a figure no twin maps fully (ADR-010 §4.5,
 /// case 3), nor the dance's form: a dance stored as contra that is really
 /// English keeps its contra figures. Only contra and English dances borrow
@@ -142,8 +141,8 @@ int? danceBeatsPerBarForTwins(Dance dance) => danceBeatsPerBar(
   beatsPerBar: dance.beatsPerBar,
 );
 
-// The recursion of `_convert` in ecd_migration.dart, with only a twin applied
-// at a leaf: no re-reading of words, and so no reading that is a container.
+// Each leaf of a container is upgraded in place; only a twin is applied at a
+// leaf, with no re-reading of words, so a leaf never becomes a container.
 ({Figure figure, int count})? _upgrade(
   Figure figure,
   DanceForm form,

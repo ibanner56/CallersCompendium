@@ -287,18 +287,6 @@ void main() {
     });
   });
 
-  test('the ECD migration leaves a loop as it is', () {
-    final loop = testFigure(
-      move: 'cast',
-      params: {'who': 'role1s', 'direction': 'left', 'places': 0},
-    );
-    final migrated = migrateEcdDance(
-      figures: [loop],
-      formation: const Formation(FormationShape.dupleMinor),
-    );
-    expect(migrated.figures.single, loop);
-  });
-
   group('every entry', () {
     const line = 'Women allemande left 1 || Men loop right';
 

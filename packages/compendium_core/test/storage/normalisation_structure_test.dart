@@ -163,6 +163,27 @@ await db.customUpdate(r\"\"\"UPDATE dances SET title = ? WHERE id = ?\"\"\");
     expect(_unwrappedShareableCalls(source, fields), hasLength(3));
   });
 
+  test('reads a call whose comment holds an apostrophe', () {
+    // An apostrophe in a comment is not a quote: before comments were skipped,
+    // the first call's body ran to the next quote and the scan threw.
+    const source = """
+await db.customUpdate(
+  // the dance's link is cleared
+  'UPDATE dances SET title = ? WHERE id = ?',
+);
+await db.customUpdate(
+  /* the program's slots */
+  'UPDATE dances SET title = ? WHERE id = ?',
+);
+""";
+    final fields = <String, Map<String, Set<String>>>{
+      'DancesCompanion': {
+        'title': {'normalizeShareableText'},
+      },
+    };
+    expect(_unwrappedShareableCalls(source, fields), hasLength(2));
+  });
+
   test('does not trust an unrelated normalized local', () {
     const source = '''
 final text = normalizeShareableText(value);
@@ -469,13 +490,34 @@ String _balancedBlock(String source, int openBrace) {
 
 String _callBody(String source, int openParen) {
   var depth = 0;
+  var lineComment = false;
+  var blockComment = false;
   for (var i = openParen; i < source.length; i++) {
+    final char = source[i];
+    final next = i + 1 < source.length ? source[i + 1] : '';
+    // Comments are skipped as [_balancedBlock] skips them, so an apostrophe
+    // in a comment inside the call does not open a string.
+    if (lineComment) {
+      if (char == '\n') lineComment = false;
+      continue;
+    }
+    if (blockComment) {
+      if (char == '*' && next == '/') blockComment = false;
+      continue;
+    }
     final stringEnd = _dartStringEnd(source, i);
     if (stringEnd != null) {
       i = stringEnd - 1;
       continue;
     }
-    final char = source[i];
+    if (char == '/' && next == '/') {
+      lineComment = true;
+      continue;
+    }
+    if (char == '/' && next == '*') {
+      blockComment = true;
+      continue;
+    }
     if (char == '(') {
       depth++;
     } else if (char == ')' && --depth == 0) {

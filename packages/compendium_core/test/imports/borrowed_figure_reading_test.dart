@@ -244,15 +244,6 @@ void main() {
       final out = reparseImportGapFigures([gap('siding')], taxonomy: square);
       expect(out.upgradedCount, 0);
     });
-
-    test('"Convert English dances" re-reads with the ECD grammar alone', () {
-      final out = migrateEcdDance(
-        figures: [gap('star through')],
-        formation: const Formation(FormationShape.dupleImproper),
-      );
-      expect(out.linesReread, 0);
-      expect(moves(out.figures), ['custom']);
-    });
   });
 
   group('importers', () {

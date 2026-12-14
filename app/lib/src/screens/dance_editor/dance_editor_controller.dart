@@ -2333,14 +2333,14 @@ class DanceEditorController extends ChangeNotifier {
   /// Fits the formation to a change of form.
   ///
   /// A saved dance ([danceId] is non-null) changed between contra and English
-  /// keeps what its formation means, as Convert English dances does
-  /// ([core.ecdFormationFromContra]; the maintainer, decision sheet question
-  /// 17): contra's duple improper becomes a duple minor with **Starts
+  /// keeps what its formation means ([core.ecdFormationFromContra], which
+  /// the retired "Convert English dances" also applied; the maintainer,
+  /// decision sheet question 17): contra's duple improper becomes a duple minor with **Starts
   /// improper** on and duple proper one with it off, a triplet or quadruplet
   /// a three- or four-couple longways set, and a Becket a longways set with
   /// "Becket" (or "Becket CCW") before its detail. English to contra maps
   /// the same shapes back ([_contraFormationFromEcd]). Any other shape is
-  /// kept, as Convert English dances keeps it, even where the new form's
+  /// kept, as [core.ecdFormationFromContra] keeps it, even where the new form's
   /// list does not have it: the field then shows it beside that list
   /// ([offeredFormationShapes]). So an English dance still on a contra shape
   /// (converted or imported before ECD's shapes) keeps it when changed back

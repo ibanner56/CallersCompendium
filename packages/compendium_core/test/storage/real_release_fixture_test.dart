@@ -461,8 +461,8 @@ Future<void> _v41MigratesAndKeepsItsData(Directory dir, File source) async {
   final ecd = (await repos.dances.getById('d-ecd'))!;
   expect(ecd.title, 'Hole in the Wall');
   expect(ecd.form, DanceForm.ecd);
-  // Head's ECD migration is opt-in: an English dance stored before it keeps
-  // its contra shape, and reads as proper. Its contra moves that an English
+  // Head rewrites no English dance's shape on its own: one stored before
+  // the ECD taxonomy keeps its contra shape, and reads as proper. Its contra moves that an English
   // twin maps fully are upgraded by the pass over the collection (ADR-010
   // §4.6), each keeping its length in bars: the pass through states no
   // count, so its usual one bar in contra is 3 beats in this dance's bars of

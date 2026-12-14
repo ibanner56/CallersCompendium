@@ -33,7 +33,6 @@ import 'package:compendium_app/src/theme/app_theme.dart';
 import 'package:compendium_app/src/screens/app_shell.dart';
 import 'package:compendium_app/src/screens/calendar_import_screen.dart';
 import 'package:compendium_app/src/screens/combined_programs_screen.dart';
-import 'package:compendium_app/src/screens/ecd_migration_screen.dart';
 import 'package:compendium_app/src/screens/repertoire_screen.dart';
 import 'package:compendium_app/src/screens/settings/event_rules_screen.dart';
 import 'package:compendium_app/src/screens/settings/perform_swap_defaults_screen.dart';
@@ -195,23 +194,6 @@ Future<AppData> _seed() async {
     );
   }
   await saveProgramTemplate(repos.settings, _template);
-  // English dances stored with contra moves, for Convert English dances.
-  for (final title in ['Upon a Summer Day', 'Wakefield Hunt']) {
-    await repos.dances.create(
-      Dance(
-        id: title,
-        title: title,
-        form: DanceForm.ecd,
-        formation: Formation(FormationShape.dupleProper),
-        figures: [
-          Figure(move: 'circle', params: const {'direction': 'left'}),
-        ],
-        status: DanceStatus.active,
-        createdAt: stamp,
-        updatedAt: stamp,
-      ),
-    );
-  }
   return appData;
 }
 
@@ -684,14 +666,6 @@ void main() {
     'Perform swap defaults',
     (tester) => _push(tester, const PerformSwapDefaultsScreen()),
     landedOn: find.byType(PerformSwapDefaultsScreen),
-  );
-
-  _screen(
-    'Convert English dances',
-    (tester) => _push(tester, const EcdMigrationScreen()),
-    landedOn: find.byKey(
-      const ValueKey('ecd-migration-dance-Upon a Summer Day'),
-    ),
   );
 
   // A ratchet on [_settingsSections]: a section added to the hub is swept, or

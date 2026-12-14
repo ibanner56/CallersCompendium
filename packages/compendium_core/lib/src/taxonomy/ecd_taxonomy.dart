@@ -1445,7 +1445,8 @@ final Taxonomy ecdTaxonomy = Taxonomy(
       id: '${_p}cast',
       displayName: 'cast',
       // One parameter shape with contra's `cast` (v40, #770), so a
-      // contra-imported English dance re-reads one to one (F5): the
+      // contra-imported English dance re-read one to one (F5, since
+      // retired, ADR-010 §9): the
       // maintainer's decision of 2026-11-19 (§7.5, §9.4).
       params: {
         'who': _who,
