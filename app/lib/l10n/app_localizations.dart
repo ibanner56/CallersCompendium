@@ -4233,7 +4233,7 @@ abstract class AppLocalizations {
   /// **'Authors'**
   String get settingsDefaultsCollectionCardAuthors;
 
-  /// Label for the 'called ×N' chip field-visibility toggle (#767).
+  /// Label for the ×N call-count chip field-visibility toggle (#767).
   ///
   /// In en, this message translates to:
   /// **'Times called'**

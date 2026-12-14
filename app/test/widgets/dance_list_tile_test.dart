@@ -464,6 +464,11 @@ void main() {
   group('formation glyph turns for a Becket', () {
     Finder formationGlyph() =>
         find.byWidgetPredicate((w) => w is Icon && w.icon == formationIcon);
+    // The formation Chip whose avatar holds the glyph. Asserting on the
+    // avatar itself (not any RotatedBox ancestor) means a mutation that turns
+    // the whole chip instead of the glyph fails these tests.
+    Finder formationChip() =>
+        find.ancestor(of: formationGlyph(), matching: find.byType(Chip));
 
     testWidgets(
       'a Becket (CW or CCW) turns the glyph a quarter turn clockwise',
@@ -473,12 +478,9 @@ void main() {
           FormationShape.becketCcw,
         ]) {
           await _pump(tester, _entry(formation: Formation(shape)));
-          final turned = find.ancestor(
-            of: formationGlyph(),
-            matching: find.byType(RotatedBox),
-          );
-          expect(turned, findsOneWidget, reason: '$shape');
-          expect(tester.widget<RotatedBox>(turned).quarterTurns, 1);
+          final avatar = tester.widget<Chip>(formationChip()).avatar;
+          expect(avatar, isA<RotatedBox>(), reason: '$shape');
+          expect((avatar! as RotatedBox).quarterTurns, 1, reason: '$shape');
         }
       },
     );
@@ -489,10 +491,7 @@ void main() {
         _entry(formation: const Formation(FormationShape.dupleImproper)),
       );
       expect(formationGlyph(), findsOneWidget);
-      expect(
-        find.ancestor(of: formationGlyph(), matching: find.byType(RotatedBox)),
-        findsNothing,
-      );
+      expect(tester.widget<Chip>(formationChip()).avatar, isA<Icon>());
     });
   });
 

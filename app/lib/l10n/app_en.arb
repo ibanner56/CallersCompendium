@@ -3491,7 +3491,7 @@
   },
   "settingsDefaultsCollectionCardCalledCount": "Times called",
   "@settingsDefaultsCollectionCardCalledCount": {
-    "description": "Label for the 'called ×N' chip field-visibility toggle (#767)."
+    "description": "Label for the ×N call-count chip field-visibility toggle (#767)."
   },
   "settingsDefaultsCollectionCardFormation": "Formation",
   "@settingsDefaultsCollectionCardFormation": {

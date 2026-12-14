@@ -15,7 +15,7 @@ import '../database.dart';
 /// Every number is a SQL `GROUP BY` over the same counted-slot gates the rest
 /// of the app uses ([callingHistoryCountedSlotClause], and
 /// [callingHistoryRecencyDateSql] for the window), so a dance's count here is
-/// the "called ×N" on its Collection row, and a window selects the calls a
+/// the ×N call count on its Collection row, and a window selects the calls a
 /// `CalledFilter.since` of the same date selects. [load] issues a fixed number
 /// of statements however many programs there are.
 class RepertoireRepository {

@@ -1737,7 +1737,7 @@ class ProgramRepository {
   /// Reactive [countByDance] + [lastCalledByDance]: emits the current tallies
   /// immediately, then again whenever a write changes them.
   ///
-  /// The Collection snapshot carries both — the "called ×N" badge and the
+  /// The Collection snapshot carries both — the ×N call-count chip and the
   /// last-called stamps (the Last-called sort runs its own query in
   /// `DanceRepository.search`) — so they are emitted as one
   /// [ProgramDerivedCounts] value, read from one query, so an emit can never
