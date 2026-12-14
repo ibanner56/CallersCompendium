@@ -708,6 +708,66 @@ void main() {
         ['star', 'meanwhile'],
       );
     });
+
+    test('a mark inside a container moves onto the container', () {
+      // User-ruled 2026-12-14: a progression marked on a figure inside a
+      // meanwhile or modifier is that container's mark, at any depth, and
+      // a container a top-level sequence brings up gets it too.
+      final marked = core_test.testFigure(move: 'circle', progression: true);
+      final meanwhile = core.Figure.meanwhile(
+        figures: [
+          core_test.testFigure(move: 'swing'),
+          core.Figure.sequence(
+            figures: [
+              marked,
+              core_test.testFigure(move: 'star'),
+            ],
+            beats: 8,
+          ),
+        ],
+        beats: 8,
+      );
+      final modifier = core.Figure.modifier(
+        figures: [
+          core_test.testFigure(move: 'long_lines'),
+          marked,
+        ],
+        beats: 8,
+      );
+      final dance = _shapedLike(
+        shape: core.FormationShape.dupleImproper,
+        figures: [
+          meanwhile,
+          core.Figure.sequence(
+            figures: [
+              core_test.testFigure(move: 'star'),
+              modifier,
+            ],
+            beats: 16,
+          ),
+          core_test.testFigure(move: 'swing'),
+        ],
+      );
+      bool anyMarkInside(core.Figure f) => f.subFigures.any(
+        (child) => child.progression || anyMarkInside(child),
+      );
+
+      final danced = dancedFigures(dance)!;
+      expect(
+        [for (final f in danced) f.move],
+        ['meanwhile', 'star', 'modifier', 'swing'],
+      );
+      expect(
+        [for (final f in danced) f.progression],
+        [true, false, true, false],
+      );
+      expect(danced.any(anyMarkInside), isFalse);
+      expect(
+        [for (final f in danced[0].subFigures) f.move],
+        ['swing', 'sequence'],
+        reason: 'the figures keep their places; only the mark moves',
+      );
+    });
   });
 
   group('a slight diagonal (agent\'s call, 2026-12-08)', () {
