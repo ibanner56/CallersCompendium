@@ -239,9 +239,7 @@ void main() {
       final seeded = c.entryParams(id);
       final move = c.resolvedMoveId(testFigure(move: id, params: seeded));
       final params = c.withoutListedAliasPins(move, seeded);
-      final twin = ecdTwinOfContraMove(
-        testFigure(move: move, params: params),
-      );
+      final twin = ecdTwinOfContraMove(testFigure(move: move, params: params));
       expect(twin, isNotNull, reason: '$id stored as $move $params');
       expect(
         ecdTaxonomy
