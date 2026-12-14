@@ -5404,6 +5404,18 @@ issue does not record it)*.
     A side of a meanwhile is not read either, as in the import
     *(agent's call; rejected: reading the line wherever Re-check finds it,
     which built the doubled formation the import refuses)*.
+  - Typed entry reads each line on its own and has no figure before it, so a
+    balance typed or pasted straight after `Pass the ocean` is a wave
+    figure of its own: the user wrote both lines, and the guard the import and
+    Re-check apply is for a source that already states the forming *(agent's
+    call; rejected: a previous-figure parameter on `parseFreeTextFigureEntry`
+    filled by the Add figures sheet, a change to the app's reading of text
+    that the ruling did not ask for and that core's gates cannot test)*.
+  - The Dance Organiser import calls typed entry for each sentence of its
+    prose. It reads inside `withoutWaveBalanceReading`, so its figures are as
+    before: no ruling reads a Caller's Box code in its prose, and it has no
+    figure-before-it check *(agent's call; rejected: letting it read the lines,
+    which would have changed an import nobody asked about)*.
   - `declineToCustom` keeps it inert on any other line; a front end with no
     recognizer would otherwise read every line through the shared grammar and
     win ahead of ContraDB's and Caller's Companion's readings.

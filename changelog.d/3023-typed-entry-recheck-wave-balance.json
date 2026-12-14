@@ -3,7 +3,7 @@
   "user_visible": true,
   "app": {
     "fixed": [
-      "Typing a Caller's Box wave balance, and Re-check unrecognized figures, now read these lines the way an import does. \"Balance wave of four (SRNL,1R)\", \"Balance long wave (twos face in)\" and \"Balance wave of two (PR)\" become the same figures an import makes, instead of a balance of everyone with the words kept as a note. Lines with no code in parentheses, lines with several figures joined by a semicolon, and a balance straight after a line that forms the wave are not read this way. A code the import cannot read (\"1CC\" contra corners, \"for all in center\") is read as typed entry and Re-check read it before."
+      "Typing a Caller's Box wave balance, and Re-check unrecognized figures, now read these lines the way an import does. \"Balance wave of four (SRNL,1R)\", \"Balance long wave (twos face in)\" and \"Balance wave of two (PR)\" become the same figures an import makes, instead of a balance of everyone with the words kept as a note. Lines with no code in parentheses, and lines with several figures joined by a semicolon are not read this way. Re-check also leaves a balance straight after a line that forms the wave as it was; typing reads each line on its own, so a balance typed after \"Pass the ocean\" is read as a wave of its own. A code the import cannot read (\"1CC\" contra corners, \"for all in center\") is read as typed entry and Re-check read it before."
     ]
   },
   "core": {
