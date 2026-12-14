@@ -265,7 +265,9 @@ sessions take both without a prompt.
 - **CI still running: enable auto-merge.** Enable it only once the Claude
   review of the current head has posted, every gate except `ci` passes, and
   [the sync check](#sync-with-main-when-its-changes-touch-yours) finds nothing
-  on `main` touching your change (or you have synced):
+  on `main` touching your change (or you have synced). Not for a PR that
+  relies on [the shared-doc exception](#a-shared-doc-edited-elsewhere): wait
+  for CI and merge directly, so a later PR landing on that doc is checked:
 
   ```sh
   python3 tools/ci/check_pr_review_gates.py findings <PR> &&
