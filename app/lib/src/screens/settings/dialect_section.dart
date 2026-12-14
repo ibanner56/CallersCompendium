@@ -334,12 +334,20 @@ class _DialectLibrarySection extends StatelessWidget {
     // preset row is selected by default when nothing has been chosen.
     final activeName = controller.active.name;
     return Column(
+      // Start-aligned, so the action buttons line up under the dance-type
+      // selector instead of floating in the middle of a wide pane.
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Padding(
-          padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
+          padding: const EdgeInsets.fromLTRB(
+            AppSpacing.md,
+            AppSpacing.xxs,
+            AppSpacing.md,
+            AppSpacing.xs,
+          ),
           child: Wrap(
-            spacing: 12,
-            runSpacing: 4,
+            spacing: AppSpacing.xs,
+            runSpacing: AppSpacing.xs,
             children: [
               OutlinedButton.icon(
                 key: const ValueKey('new-dialect'),

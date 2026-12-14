@@ -528,16 +528,16 @@ final List<SettingsSearchEntry> settingsSearchIndex = [
     keywords: ['canonical', 'standard terms'],
   ),
   SettingsSearchEntry(
-    'dialect.discouragedTerms',
-    SettingsSection.dialect,
-    (l) => l.settingsDialectCanonicalDiscouragedTermsTitle,
-    keywords: ['discouraged', 'gendered terms', 'convert'],
-  ),
-  SettingsSearchEntry(
     'dialect.openInCanonical',
     SettingsSection.dialect,
     (l) => l.settingsDefaultsCanonicalTitle,
     keywords: ['canonical', 'dance details'],
+  ),
+  SettingsSearchEntry(
+    'dialect.discouragedTerms',
+    SettingsSection.dialect,
+    (l) => l.settingsDialectCanonicalDiscouragedTermsTitle,
+    keywords: ['discouraged', 'gendered terms', 'convert'],
   ),
   SettingsSearchEntry(
     'dialect.freeTextEntry',
