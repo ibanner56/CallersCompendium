@@ -171,9 +171,9 @@ An English (ECD) dialect offers only the built-in English country dance moves,
 here and under **Move wording templates**. If one of your English dialects
 already names or rewords a contra move, that entry still shows, with
 **· Contra** after the move's name, so you can tell it from the English move of
-the same name. An English dance whose figures are still contra's, because it
-has not been
-[converted to English figures](./imports.md#convert-english-dances-to-english-figures),
+the same name. An English dance that still holds contra figures, such as a
+contra move with no English twin (see
+[Type and press Enter](./authoring.md#type-and-press-enter)),
 keeps those entries' words, but a new name or template for an English move
 does not reach it.
 

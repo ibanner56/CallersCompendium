@@ -5144,8 +5144,7 @@ void main() {
       expect(controller.formationShape, FormationShape.circle);
     });
 
-    group('a saved dance maps its formation as Convert English dances '
-        'does', () {
+    group('a saved dance maps its formation by ecdFormationFromContra', () {
       Future<DanceEditorController> openSaved(
         CompendiumRepositories repos,
         DanceForm form,

@@ -2861,7 +2861,7 @@ If the amended change needs that pass to re-run, it needs a marker of its own.
     - **Read-back and import:** `readDisplayedHeyForThree` reads the
       direction back. The Caller's Box lines are read by
       `tcbTwoHeysForThree`; see `imports.md`.
-    - **ECD migration:** `where` carries to `ecd_hey_for_three`, whose hey
+    - **ECD twin:** `where` carries to `ecd_hey_for_three`, whose hey
       path takes along and across; a diagonal, which it does not name, fails
       ECD's validation, so such a figure has no twin.
     - **Older devices (v40)** do not know `where`: `validateFigure` reports
@@ -2907,9 +2907,9 @@ If the amended change needs that pass to re-run, it needs a marker of its own.
       unstated) keeps its key; the same line imported again now reads as a
       loop and no longer shares that key, or a walkthrough saved under it.
     - **Elsewhere:** the rubric already defers a cast left or right; ECD's
-      `ecd_cast` takes no 0, and the ECD migration leaves a loop as it is
-      (its words read in ECD as a cast with no count, which would drop the
-      0). That makes a loop the one contra cast value ECD's does not share
+      `ecd_cast` takes no 0, and the ECD migration ("Convert English
+      dances", since retired) left a loop as it is (its words read in ECD as
+      a cast with no count, which would drop the 0). That makes a loop the one contra cast value ECD's does not share
       (ADR-006 §9.4). An English line's loop reads as a turn single instead
       (the maintainer, 13 December 2026, #2967; `imports.md`).
     - **Older devices (v40)** know `cast` but not a count of 0:
@@ -3201,7 +3201,7 @@ If the amended change needs that pass to re-run, it needs a marker of its own.
         stay-put roll away, whose end position it does not model (the
         implementer's call; the maintainer asked for the rubric to be updated
         in this change).
-      - ECD migration: the `ecd_rollaway` twin is given `halfSashay: true` when
+      - ECD twin: the `ecd_rollaway` twin is given `halfSashay: true` when
         the contra figure leaves it unstated (ECD's own default is no), carries
         `where`, and is declined for a stay-put roll away or a `diagonally`,
         which ECD's figure does not describe.
@@ -3460,9 +3460,9 @@ If the amended change needs that pass to re-run, it needs a marker of its own.
       corners, as on a figure 8 (the agent's call; the alternative, `fraction`
       last, would hide the new value behind the disclosure instead).
     - **Elsewhere:** Contra DB's contra corners has no fraction, so its imports
-      never set one. ECD migration leaves a half contra corners as it is
-      (`ecd_contra_corners` has no fraction to carry); a full one migrates as
-      before. The rubric compiler defers a half one rather than dancing it as
+      never set one. The ECD twin leaves a half contra corners as it is
+      (`ecd_contra_corners` has no fraction to carry); a full one becomes its
+      twin as before. The rubric compiler defers a half one rather than dancing it as
       full (`compendium_rubric`, `_buildContraCorners`).
     - **Older devices (v40)** do not know the param: `validateFigure` reports
       `unknown_param` on a half contra corners, and its line reads `ones
@@ -3554,8 +3554,8 @@ If the amended change needs that pass to re-run, it needs a marker of its own.
       one sets `places` or `direction` (the author's call: the note says what
       the param says; rejected: reading it for Caller's Companion only). The Advanced-search translation treats a
       plain petronella's values as exact (`_everyContraDbFigureHolds`) and
-      names any other in `ignored`. ECD migration still never re-reads a
-      petronella. The rubric compiler defers any petronella but the plain
+      names any other in `ignored`. ECD migration ("Convert English dances",
+      since retired) still never re-read a petronella. The rubric compiler defers any petronella but the plain
       one (`compendium_rubric`, `_buildPetronella`).
     - Privacy: figure params inside the already-classified dance figures
       column, so no registry entry is added.
@@ -3991,10 +3991,11 @@ bumps](#dance-links-and-taxonomy-bumps)).
     - Reading: the ECD line reader reads "double" right before "mad robin"
       as the flag, as it does before "figure eight". A plain "mad robin"
       stores no flag, even when the line names both couples ("1s and 2s mad
-      robin"). No contra importer is changed, and the ECD migration still
-      never turns a contra `mad_robin` figure into an ECD one. Its re-read of
-      an English dance's unrecognized lines goes through the ECD reader, so
-      such a line saying "double mad robin" now becomes a double Mad Robin.
+      robin"). No contra importer is changed, and the ECD migration
+      ("Convert English dances", since retired) still never turned a contra
+      `mad_robin` figure into an ECD one. Re-check's re-read of an English
+      dance's unrecognized lines goes through the ECD reader, so such a line
+      saying "double mad robin" now becomes a double Mad Robin.
     - **Stored only while true** (`ecdMadRobinDoubleParam`), as contra's
       `figure_8.double` is: `Taxonomy.dropUnstatedParams` drops it unless
       true and `applyParamChange` removes it when turned off. The
@@ -4377,8 +4378,9 @@ bumps](#dance-links-and-taxonomy-bumps)).
       `unspecified` sentinels it seeds (`FigureTwin.seeded`): a stored
       `counterclockwise` cannot tell a choice from the seed, so one a source
       stated (`Neighbor courtesy turn counterclockwise`) is dropped too. A
-      clockwise one is carried. "Convert English dances" converts
-      them; the silent upgrade waits on ADR-010's step 5 (#2903). In an
+      clockwise one is carried. The silent upgrade (ADR-010 §9 step 5,
+      #2903) converts them; "Convert English dances", retired since,
+      converted them before it. In an
       English dance, contra's three are shadowed from v2 on, so the picker
       offers ECD's and a line is no longer borrowed from contra's grammar.
     - **Line reader.** See [imports.md](imports.md) ("Couple turns" under

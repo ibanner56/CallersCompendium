@@ -69,7 +69,6 @@ export 'src/imports/figure_diff.dart';
 export 'src/imports/ecd_figure_parser.dart';
 export 'src/imports/ecd_bars.dart';
 export 'src/imports/ecd_formation.dart';
-export 'src/imports/ecd_migration.dart';
 export 'src/imports/figure_parser.dart';
 export 'src/imports/figure_front_end_fan_out.dart';
 export 'src/imports/figure_text_lines.dart';

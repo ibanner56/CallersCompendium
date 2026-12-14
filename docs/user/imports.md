@@ -1059,56 +1059,6 @@ offered as updates rather than duplicated. The same warning area also tells
 you when figures, programs, glossary terms or related-dance links in
 the file could not be read.
 
-### Convert English dances to English figures
-
-An English country dance can hold contra moves rather than English figures:
-for example, one whose **Type** you changed to English after its figures were
-written, or one saved by an older version of the app. Those still show
-correctly, but **Convert English dances** turns them into English figures, so
-they read in your English dialect and can be edited with English options. A
-contra move with an English twin that carries everything it says is turned
-into that twin by the app on its own (see
-[Type and press Enter](./authoring.md#type-and-press-enter)), so the screen
-lists the moves the app left. To
-start, open **Settings ▸ General** and, under **Import**, choose **Convert…**
-beside **Convert English dances**.
-
-The screen lists each English dance that would change and what would change
-in it:
-
-- **moves to convert**: contra moves that mean the same in English dancing,
-  such as a circle, a star, an allemande (a hand turn) or a do si do (a back to
-  back). Only what the dance already says is carried across: nothing it left
-  unstated is filled in, except that a forward and back goes back, and goes a
-  double unless the dance says otherwise. Each figure keeps the number of
-  beats it had.
-  A contra move with no English twin is read again from its words, as if you
-  had typed them into the English dance, and converts when they read in full
-  as English figures that keep every detail the move holds. Then what it
-  shows, such as the hand or shoulder, is what it states from then on. A move
-  whose words would lose or change a detail, such as a promenade's direction
-  entered in the contra editor, stays as it is.
-- **unrecognized figures now read**: lines the app kept as text because it
-  could not read them, which the English reading understands, as
-  [Re-check unrecognized figures](./authoring.md#fix-figures-an-import-could-not-read)
-  does. Unlike Re-check, it doesn't read a line as contra figures. An
-  unrecognized figure you chose to write as text is not changed.
-- **English formation**: a duple proper or improper dance becomes a duple
-  minor, proper or improper, a triplet or quadruplet becomes a three- or
-  four-couple longways set, and a Becket becomes a longways set described as
-  "Becket" ("Becket CCW" for counterclockwise).
-
-Every dance starts ticked. Untick the ones you want to leave alone, choose
-**Convert**, and confirm. A move with no clear English meaning, such as a
-contra hey, a poussette, a mad robin or a petronella, stays as it is. Tags,
-ratings, notes and everything else on the dance are kept. A conversion can't be undone, so
-you may want to [export a backup](./backup-portability.md) first.
-
-If you use [Device Sync](./device-sync.md), update the app on every
-device before you convert. A converted dance gets an English formation, which
-a device on an older version can't read, and editing its older copy of the
-dance there would replace the converted one on all your devices.
-
 ### Bring your call buttons across as shorthands
 
 If your Caller's Companion file has **call buttons**, the import offers to turn

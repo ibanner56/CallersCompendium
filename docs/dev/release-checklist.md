@@ -267,7 +267,7 @@ explicitly mark N/A with a reason. "Gate" = must pass before tagging.
  that Appearance pushes, the Tags manager, Import review, and the screens added
  since v0.10.0-beta (Repertoire, the combined view of two programs, Calendar
  import, Manage rules and the rule editor, Program templates and the template
- editor, Suggestion settings, Perform swap defaults and Convert English dances,
+ editor, Suggestion settings and Perform swap defaults,
  each pushed directly rather than reached through its row) at 2.0× on 360 and
  412 dp with the real fonts. A test there fails when a section on the Settings
  hub is missing from its list. Settings' Diagnostics

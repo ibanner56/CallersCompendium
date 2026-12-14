@@ -47,11 +47,10 @@ const int maxReparseTextLength = 2000;
 /// - A figure is replaced ONLY when its re-parse yields a non-null, non-custom
 ///   figure of the dance's own form ([figureFitsForm] for [taxonomy]'s form):
 ///   a square's line is never upgraded to a contra call. The one exception
-///   is a figure borrowed from another form (ADR-010 §4.4): with
-///   [borrowing], in a contra or English dance, a line the dance's
-///   own grammar does not read is read with the other form's, and replaced
-///   when the whole line reads as that form's figures, none of them shadowed
-///   in the dance ([readBorrowedFigures]): `siding` in a contra dance becomes
+///   is a figure borrowed from another form (ADR-010 §4.4): in a contra or
+///   English dance, a line the dance's own grammar does not read is read
+///   with the other form's, and replaced when the whole line reads as that
+///   form's figures, none of them shadowed in the dance ([readBorrowedFigures]): `siding` in a contra dance becomes
 ///   ECD's siding. A square dance's line never is. If the re-parse still
 ///   degrades to custom (no confident match), the original figure is kept
 ///   unchanged (still import-gap). This makes the operation idempotent: a
@@ -101,17 +100,12 @@ const int maxReparseTextLength = 2000;
 /// weave the ring) is upgraded only where it is no longer than
 /// [phraseStructure]'s phrase at the beat it starts; with no
 /// [phraseStructure] it stays custom.
-///
-/// [borrowing] is off only for "Convert English dances"
-/// (`migrateEcdDance`), which re-reads an English dance's lines with the ECD
-/// grammar alone, as it always has.
 FigureReparseOutcome reparseImportGapFigures(
   List<Figure> figures, {
   Taxonomy? taxonomy,
   String? meter,
   PhraseStructure? phraseStructure,
   int? beatsPerBar,
-  bool borrowing = true,
   ProvenanceSource? source,
   FormationShape? formation,
 }) {
@@ -121,7 +115,6 @@ FigureReparseOutcome reparseImportGapFigures(
     meter: meter,
     phraseStructure: phraseStructure,
     beatsPerBar: beatsPerBar,
-    borrowing: borrowing,
     source: source,
   );
   return source == ProvenanceSource.callersbox && formation != null
@@ -135,10 +128,9 @@ FigureReparseOutcome _reparseImportGapFigures(
   String? meter,
   PhraseStructure? phraseStructure,
   int? beatsPerBar,
-  required bool borrowing,
   ProvenanceSource? source,
 }) {
-  final borrowFor = borrowing ? taxonomy?.form : null;
+  final borrowFor = taxonomy?.form;
   BarTiming? timing;
   if (phraseStructure != null) {
     if (phraseStructure.hasMixedMeter) {

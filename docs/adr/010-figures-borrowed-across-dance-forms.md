@@ -277,13 +277,13 @@ order:
 3. **Any other shadowed figure**, by a twin that does not map it fully, a
    namesake or a listed pair (a contra Mad Robin in an English dance):
    counted by the dance's warning, and left as it is, since no mapping
-   carries it. "Convert English dances" may still propose
-   converting such a contra figure by re-reading its words, unless it keeps
-   the figure as unlike in English dancing (a Mad Robin is kept; a
-   promenade may be read again).
+   carries it. "Convert English dances" could still propose
+   converting such a contra figure by re-reading its words, unless it kept
+   the figure as unlike in English dancing (a Mad Robin was kept; a
+   promenade could be read again), until it was retired (§9).
 4. **Not shadowed**: the row carries its form's label and nothing more.
-   "Convert English dances" may still propose converting such a contra
-   figure, if the ECD grammar reads its words.
+   "Convert English dances" could still propose converting such a contra
+   figure, if the ECD grammar read its words, until it was retired (§9).
 
 The dance's one warning keeps its place but counts only cases 1 and 3,
 naming the most frequent of their forms as it does today, and its wording
@@ -314,14 +314,15 @@ question 7), and that a figure a twin maps fully is upgraded to it silently
   extra pairs ADR-007 §5.1 asks for.
 - **The upgrade** rewrites a borrowed figure that a twin in the dance's own
   form maps fully as that twin, keeping its beats, note and the rest of the
-  row, as "Convert English dances" does for one figure, though their rules
-  for a figure that states no count now differ. In the upgrade such a
+  row, as "Convert English dances" did for one figure, though their rules
+  for a figure that states no count differed. In the upgrade such a
   figure keeps the length it danced: into an English dance, its home
   move's usual count in bars, counted in the dance's beats per bar
   (`danceBeatsPerBar`: its Counted in, else its meter, else its phrases'),
   except a step
   of an English sequence, which keeps stating none (see §9 step 5);
-  "Convert English dances" keeps the count in beats. It runs when a dance
+  "Convert English dances" kept the count in beats (it is retired, §9). It
+  runs when a dance
   is saved, imported or synced in, and once over the collection when a
   build first has a twin table entry it did not have before, or a new
   version of the upgrade's own rule; each upgrade is an ordinary edit that
@@ -355,7 +356,9 @@ without asking.
 
 "Convert English dances" is otherwise unchanged. The maintainer expects to
 retire it, now that an import can say a collection is English (§7,
-question 2); retiring it is not part of this record.
+question 2); retiring it is not part of this record. *(Since retired, after
+step 5, by the maintainer's decision of 12 December 2026; see the end of
+§9.)*
 
 ### 4.7 Wording
 
@@ -486,7 +489,8 @@ follow-up the same day.
 - The ECD grammar is found reading contra lines as English figures they
   are not.
 - Users ask to name borrowed figures in the borrowing form's dialect.
-- "Convert English dances" is retired.
+- "Convert English dances" is retired. *(Met: retired after step 5, §9.
+  Whether it calls for revisiting this record is for the maintainer.)*
 - A fourth dance form is registered, or squares join (question 4).
 
 ## 9. Implementation
@@ -588,8 +592,9 @@ one pull request per step, in this order. Each step updates this section.
    re-read of unrecognized lines (`reparseImportGapFigures`, so Re-check),
    the spreadsheet import, which the text and Markdown import reads
    through, and the Caller's Box, ContraDB and Caller's Companion imports
-   (below). "Convert English dances" re-reads with the ECD grammar alone
-   (`borrowing: false`). A typed borrowed figure's row is built with
+   (below). "Convert English dances" re-read with the ECD grammar alone
+   (`borrowing: false`) until it was retired, and the parameter went with
+   it. A typed borrowed figure's row is built with
    `figureTaxonomy`, so it takes its home form's values and carries its
    form's label as step 2 shows it.
    *Implementer's call:* one rule, with each caller reading the line with its
@@ -662,7 +667,7 @@ one pull request per step, in this order. Each step updates this section.
    writes. A sync write keeps the peer's bytes (`writeFromSync`), so after
    a pass that applied a dance the app's sync runtime calls
    `DanceRepository.upgradeBorrowedTwinsInStore`, which writes each dance
-   it changes as an ordinary edit, like "Convert English dances", and
+   it changes as an ordinary edit, as "Convert English dances" did, and
    writes none it does not change (I2); the write schedules the pass that
    uploads it. And `ensureMigrated` runs the same method over the
    collection when the fingerprint of the shipped twin tables
@@ -909,8 +914,8 @@ one pull request per step, in this order. Each step updates this section.
    sides and a modifier's figures carry counts that are never summed
    against the container's (`Figure.meanwhile`, `Figure.modifier`), so
    they keep the rule above, and a step that states a count carries it as
-   it is. "Convert English dances" still gives such a step its home count
-   where the twin's usual count differs, as before.
+   it is. "Convert English dances" still gave such a step its home count
+   where the twin's usual count differs, as before, until it was retired.
    *Agent's call:* whether a twin exists can depend on the bar (a length
    no count can hold), so the editor's warning asks `fullTwin` with the
    bar the save counts by, and as a sequence's step for a step of an
@@ -926,9 +931,11 @@ one pull request per step, in this order. Each step updates this section.
    leaves `meter` and `beatsPerBar` out of what it compares, but its
    figures now depend on them: two copies of a dance that differ in meter
    and still hold such a figure can fingerprint apart. "Convert English
-   dances" (`ecdTwinOfContraMove`) keeps the old count rule: its dances
-   were stored as contra, it is about to be retired, and threading the bar
-   through its conversion is more than a one-line change.
+   dances" (`ecdTwinOfContraMove`) kept the old count rule: its dances
+   were stored as contra, it was about to be retired, and threading the bar
+   through its conversion was more than a one-line change. It has been
+   retired since (below); `ecdTwinOfContraMove`, which outlives it in
+   `figure_counterparts.dart`, still converts with no bar length.
    The upgrade's algorithm version is bumped, so the pass over the
    collection runs again on an installation that ran version 1. A dance
    version 1 already upgraded holds English figures, no longer borrowed,
@@ -950,7 +957,13 @@ predate English as a dance type, since an import can now say a collection is
 English: the on-launch prompt that changes dances tagged "ECD" to English
 dances, in its own pull request (done: the prompt is gone, and its setting is
 kept classified but no longer read), and "Convert English dances" (§4.6), once
-the silent upgrade has landed. The upgrade then covers its twins, and step 4
-its re-reading of unrecognized lines. Re-reading a contra figure's words with
-the ECD grammar, and converting a contra formation to its ECD shape, are
-retired with it.
+the silent upgrade has landed (done, after step 5: its Settings row and
+screen, `migrateEcdDance`, `ecdReadingOfContraWording` and the repository's
+preview and apply are gone; it wrote no setting or marker of its own, only
+dances, so nothing persisted changes). The upgrade then covers its twins, and
+step 4 its re-reading of unrecognized lines. Re-reading a contra figure's
+words with the ECD grammar, and converting a contra formation to its ECD
+shape, are retired with it. `ecdTwinOfContraMove` stays, as the contra-to-ECD
+conversion of one figure by `twinOf` with no bar length, and
+`ecdFormationFromContra` stays for the dance editor's change of Type and the
+importers.
