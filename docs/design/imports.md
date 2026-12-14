@@ -5362,10 +5362,42 @@ reads where it names a dancer set the taxonomy holds. Who decided each:
     then `Balance long wave (P2R, twos face in)`); that older loss is not
     changed here *(agent's call; rejected: refusing every lossy fold)*.
 
-The decode is a post-parse adapter step. Re-check and typed entry never reach
-it: `Balance wave of four (NR,WL)` already reads there as a balance of
-everyone with the line's words as the note, and this change does not alter
-that; the second PR of #3023 gives the three surfaces one reading.
+The decode is a post-parse adapter step, kept in
+`callersbox_wave_balance.dart` so the import and the two other surfaces read
+one decoder. Typed entry and Re-check read these lines through
+`tcbWaveBalanceFrontEnd`, a pre-recognizer that runs the same three decoders
+(`tcbBalanceWaveAsFormMove`, `tcbRoleBalanceInWaveOfTwo`,
+`tcbPairBalanceInWaveOfTwo`) on the line and returns that figure's move,
+params and note. Before this, `Balance wave of four (NR,WL)` typed or
+re-checked read as a balance of everyone with the line's words as the note;
+it now reads as the import reads it
+*(the maintainer approved reading these lines on both surfaces, and Re-check
+for every source, in the plan review of this change, chat, 2026-12-14; the
+issue does not record it)*.
+
+  - The front end is passed to typed entry and Re-check only
+    (`typedFigureFrontEnds`). The shared `figureFanOutFrontEnds`, which the
+    CSV, Caller's Companion and export paths read, does not hold it, and the
+    corpus golden's `fanOut` column is unchanged; only its `freeText` column
+    moved, on the lines these decoders read *(agent's call; rejected: adding
+    it to the shared list, which would change every consumer of the fan-out at
+    once)*.
+  - It reads only a line with a `(…)` code. `Balance wave of four` or `Balance
+    long wave` with no code is not read (typed, it stays text, as it did), and a
+    line the decoders leave custom stays custom (`1CC`, `for all in center`)
+    *(agent's call; rejected: reading the bare lines too, which the issue does
+    not ask for)*.
+  - `declineToCustom` keeps it inert on any other line; a front end with no
+    recognizer would otherwise read every line through the shared grammar and
+    win ahead of ContraDB's and Caller's Companion's readings.
+  - A compound line joined with `;` (`Balance wave of four (NR,WL); swing`) is
+    not read: the front end reads one figure, and the fan-out's check that
+    demotes a note with a top-level `;` still applies to every other front end.
+    The wave-of-two note `wave of two; (L;R)` is the front end's own joiner,
+    which the check exempts for it alone *(agent's call)*.
+  - Re-check reads these lines whatever the dance's source. The decode does not
+    depend on the source (`wave_balance_surfaces_test.dart` holds import, typed
+    entry and Re-check to the same move, params and note for every line).
 
 The issue's survey counts (429 custom lines in T2: 113 waves of four, 140
 long-wave lines, 113 waves of two) were measured on the corpus mirror and are

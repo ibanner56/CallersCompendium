@@ -3,7 +3,7 @@
   "user_visible": true,
   "app": {
     "fixed": [
-      "More Caller's Box wave balances now import as figures instead of plain text. A wave of four with same-role neighbors on its sides or the first or second corners in its center (\"Balance wave of four (SRNL,1R)\", \"(PL,1CR)\") is a balance of short waves. A long wave that names who faces in (\"Balance long wave (twos face in)\") or a couple holding a hand (\"(1R)\") is a balance of long waves. A wave of two (\"Balance wave of two (PR)\", \"(P2L, women face cw)\") is a balance by the pair its code names, with the words \"wave of two\" kept as the note. Contra corners (\"1CC\"), \"for all in center\" and codes the app cannot read still import as text. Typing these lines and Re-check unrecognized figures are not changed yet."
+      "More Caller's Box wave balances now import as figures instead of plain text. A wave of four with same-role neighbors on its sides or the first or second corners in its center (\"Balance wave of four (SRNL,1R)\", \"(PL,1CR)\") is a balance of short waves. A long wave that names who faces in (\"Balance long wave (twos face in)\") or a couple holding a hand (\"(1R)\") is a balance of long waves. A wave of two (\"Balance wave of two (PR)\", \"(P2L, women face cw)\") is a balance by the pair its code names, with the words \"wave of two\" kept as the note. Contra corners (\"1CC\"), \"for all in center\" and codes the app cannot read still import as text."
     ]
   },
   "core": {
