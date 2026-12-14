@@ -307,11 +307,12 @@ const String ccUntitledDanceTitle = "Untitled Caller's Companion dance";
 /// Sharing the cached [Figure]s between dances is safe: [Figure] is immutable,
 /// with unmodifiable params.
 ///
-/// Only a line's reading with its own grammar is kept. What a line the
-/// grammar leaves unread then gives ([readUnreadLine]: a square call's name
-/// in a square dance, figures borrowed from another form in a contra or
-/// English dance) depends on the dance's form, which a contra and a square
-/// dance's lines do not key, so it is read again for each dance.
+/// Only a line's reading with contra's or English's grammar is kept. A
+/// square dance's reading of a line as a square call's name
+/// ([readSquareDanceLine]), and what a line the grammar leaves unread then
+/// gives ([readUnreadLine]: figures borrowed from another form) depend on
+/// the dance's form, which a contra and a square dance's lines do not key,
+/// so they are read again for each dance.
 ///
 /// Bounded, because the input is untrusted: a file can hold far more distinct
 /// lines than any real library. Past [maxEntries] new lines are simply parsed
@@ -380,9 +381,10 @@ class CcFigureLineCache {
 /// figure via [parseFigureLinesFanOut], or [parseEcdFigureLine] for a dance
 /// whose Type is English (the parse-never-fails invariant), or, where that
 /// reading leaves a line unrecognized, as every text import reads such a
-/// line ([readUnreadLine]): a square dance's line that is a square call's
-/// name as that call (ADR-010 §9), and a line as figures borrowed from
-/// another form (ADR-010 §4.4). This is the single unit both the text
+/// line ([readUnreadLine]): as figures borrowed from another form (ADR-010
+/// §4.4). A square dance's line that is a square call's name is that call,
+/// read before contra's grammar, as every text import reads one
+/// ([readSquareDanceLine], ADR-010 §9). This is the single unit both the text
 /// adapter and the `.USR` reader call.
 ///
 /// [counterparts] is the shipped counterparts ([shippedCounterparts]) unless

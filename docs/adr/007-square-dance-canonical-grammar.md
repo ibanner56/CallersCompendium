@@ -1453,11 +1453,11 @@ the re-read of unrecognized lines and every importer (the maintainer,
 [#2903 comment 7703572964](https://github.com/ibanner56/CallersCompendium/issues/2903#issuecomment-7703572964):
 "part of the standard import from anywhere"). In free-text entry and the
 re-read, every other line of a square dance is still kept custom as above.
-An importer reads the name where its own reading of a square's line leaves
-the line unread; the Caller's Companion and spreadsheet importers read a
-square's lines with contra's grammar and keep the contra figures it gives,
-as before, which stays left to the square parser and to the maintainer's
-work on each source.*
+Every importer reads the name first too, before contra's grammar; a line
+the name reader does not read, the Caller's Companion and spreadsheet
+importers read with contra's grammar and keep the contra figures it gives,
+as before. Whether they should keep it custom instead, as free-text entry
+does, is an open question for the maintainer (ADR-010 §9).*
 
 ### 12.4 Forward only and the promenade's direction
 

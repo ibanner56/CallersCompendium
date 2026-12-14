@@ -296,9 +296,11 @@ dance that saving turns into its English twin.
 If a square dance holds figures of another type, for example contra figures in
 a dance you have just changed to a square, **Warnings** says how many. They
 are kept and shown as they are, but the figure picker offers only square
-calls. Imports read a square dance's lines as contra figures, so a square
-imported that way shows this warning; a **stand still** row, such as those a
-new dance starts with, isn't counted.
+calls. Importing a square dance from Caller's Companion, a spreadsheet or a
+text file you typed up reads a line that is just a square call's name as that call,
+but other lines as contra figures where it can, so a square imported that way
+can show this warning; a **stand still** row, such as those a new dance
+starts with, isn't counted.
 
 ### Check the choreography as you go
 
