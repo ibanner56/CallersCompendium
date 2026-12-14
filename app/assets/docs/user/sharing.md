@@ -34,10 +34,14 @@ there is a seventh: **Print calling card**, which prints the dance on a small ca
 
 **Copying a selection instead.** On Windows, macOS and Linux you can also drag
 across part of a dance's page and press **Ctrl-C** (**Cmd-C** on macOS). That copy
-is what the page shows: it follows the canonical-text toggle and your dialect,
-like **Copy dance**, but it also carries **Always show verbose figure text**,
-figure capitalization and **Show turns as decimals** when those are on, which
-**Copy dance** never applies. (Decimal turns show only while verbose text is off.)
+is what the page shows: it follows your dialect and, once **Canonical figure
+text** is on in [Settings](./settings.md#dance-details--shorthands), the dance
+page's **Canonical** switch. It also carries **Always show verbose figure text**,
+figure capitalization and **Show turns as decimals** when those are on. (Decimal
+turns show only while verbose text is off.) **Copy dance** applies neither the
+switch nor those three preferences: it always uses your active dialect,
+whatever the switch says — see
+[Which words a dance export uses](#which-words-a-dance-export-uses).
 
 **Export / print PDF** is a real print path, not a save-to-PDF shortcut: your
 operating system's own dialog opens, and from there you can send it to a printer,

@@ -1530,7 +1530,7 @@ implementation may have a defect.
 | Status | Count | Figures |
 | --- | ---: | --- |
 | **Full parameter surface** | 17 | `arch_and_dive`, `balance_the_ring`, `box_circulate`, `box_the_gnat`, `butterfly_whirl`, `california_twirl`, `dolphin_hey` (a no-op, user-ruled 2026-12-05), `facing_star`, `form_a_long_wave`, `give_and_take`*, `revolving_door`, `slide_along_set`, `square_through`, `stand_still`, `star_through`, `turn_alone`, `turn_as_couples` |
-| **Implemented with explicit deferrals** | 37 | `allemande`, `balance` (a stated shape, taxonomy v41), `cast`, `chain`, `circle` (an `unspecified` count), `circular_hey`, `contra_corners` (a half one, taxonomy v41), `courtesy_turn` (`endFacing: shadows`), `cross_trails`, `do_si_do`, `down_the_hall`, `figure_8`, `form_long_waves` (`whom: shadows`), `form_short_waves`, `gate`, `hey`, `long_lines`, `mad_robin`, `orbit`, `pass_the_ocean` (any `where` but across), `pass_through`, `petronella` (any but the plain ring one, taxonomy v41), `poussette`, `promenade`, `pull_by`, `right_left_through`, `roll_away` (a guiding dancer who stays put, taxonomy v41), `rory_o_more` (`twoPlaces: ends`), `shift`, `shoulder_round`, `slice`, `star` (an `unspecified` count), `star_promenade`, `swing`, `two_hand_turn`, `up_the_hall`, `zig_zag` (more than one place, or half of one, taxonomy v41) |
+| **Implemented with explicit deferrals** | 37 | `allemande`, `balance` (a stated shape, taxonomy v41), `cast`, `chain`, `circle` (an `unspecified` count, or a `who` but everyone, taxonomy v41), `circular_hey`, `contra_corners` (a half one, taxonomy v41), `courtesy_turn` (`endFacing: shadows`), `cross_trails`, `do_si_do`, `down_the_hall`, `figure_8`, `form_long_waves` (`whom: shadows`), `form_short_waves`, `gate`, `hey`, `long_lines`, `mad_robin`, `orbit`, `pass_the_ocean` (any `where` but across), `pass_through`, `petronella` (any but the plain ring one, taxonomy v41), `poussette`, `promenade`, `pull_by`, `right_left_through`, `roll_away` (a guiding dancer who stays put, taxonomy v41), `rory_o_more` (`twoPlaces: ends`), `shift`, `shoulder_round`, `slice`, `star` (an `unspecified` count, or a `who` but everyone, taxonomy v41), `star_promenade`, `swing`, `two_hand_turn`, `up_the_hall`, `zig_zag` (more than one place, or half of one, taxonomy v41) |
 | **Structural containers** | 3 | `meanwhile` (simultaneous figures by different dancers), `modifier` (a main figure changed by ordered modifier figures) and a nested `sequence`; none is an ordinary taxonomy move. Built 2026-11-23 |
 
 The external vocabulary (`supportedMoves`) reports 65 supported names: the 54
@@ -1720,7 +1720,8 @@ from this table because the compiler never ran against them. **Pass rate** is
 - `long_lines` requires `goBack:true`.
 - `circle` and `star` defer a count (`places`) stated as the `unspecified`
   sentinel (taxonomy v39) rather than guessing the default; no importer
-  writes the sentinel today.
+  writes the sentinel today. They also defer a `who` other than everyone
+  (taxonomy v41, #3022), which would otherwise turn the whole ring.
 - `pass_the_ocean` passes across the set only: any other stated `where`
   (along, a diagonal, in, out, up or down) reaches `form_short_waves`'
   across-only wave and is refused.

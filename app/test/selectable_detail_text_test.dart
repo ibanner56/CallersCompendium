@@ -273,6 +273,36 @@ void main() {
       expect(copied, isNot(contains('Canonical')));
     });
 
+    // What a selection copy contains is what the page shows, so it follows the
+    // Canonical switch. Copy dance does not (dance_detail_screen_test.dart,
+    // "the Canonical switch changes the page, not the exports").
+    detailTest('a copy follows the Canonical switch', (tester) async {
+      final repos = openTestRepositories();
+      await repos.settings.set(kCanonicalFigureTextKey, true);
+      await repos.dances.create(
+        _dance(
+          id: 'd1',
+          title: 'Source Dance',
+          figures: [
+            Figure(move: 'chain', params: {'who': 'role2s', 'beats': 16}),
+          ],
+        ),
+      );
+      await _pumpDetail(tester, repos, 'd1');
+
+      final before = await _copyAll(tester, find.text('Source Dance'));
+      expect(before, contains('robins chain'));
+      expect(before, isNot(contains('role2s')));
+
+      await tester.tap(find.byKey(const ValueKey('dialect-toggle')));
+      await tester.pumpAndSettle();
+      expect(find.text('role2s chain'), findsOneWidget);
+
+      final after = await _copyAll(tester, find.text('Source Dance'));
+      expect(after, contains('role2s chain'));
+      expect(after, isNot(contains('robins')));
+    });
+
     detailTest('a link in the notes copies once and a click opens it', (
       tester,
     ) async {

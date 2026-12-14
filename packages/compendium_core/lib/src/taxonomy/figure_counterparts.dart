@@ -135,12 +135,13 @@ const FigureTwinTable contraToEcdTwins = FigureTwinTable(
   unstatedValues: {'formation': 'longLines'},
   twins: {
     'circle': FigureTwin('ecd_circle', {
+      ..._who,
       'direction',
       'places',
       'singleFile',
       'beats',
     }),
-    'star': FigureTwin('ecd_star', {'hand', 'places', 'beats'}),
+    'star': FigureTwin('ecd_star', {..._who, 'hand', 'places', 'beats'}),
     'allemande': FigureTwin('ecd_hand_turn', {
       ..._who,
       'hand',

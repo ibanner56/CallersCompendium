@@ -1456,6 +1456,7 @@ class _MoveWordingsEditor extends StatelessWidget {
         id,
         renderer.taxonomy,
         mirrored: used.contains(mirrorCenterParam),
+        withWho: used.contains('who'),
       ),
       previewDialect,
     );
@@ -2164,11 +2165,20 @@ class _DialectPreview extends StatelessWidget {
 /// With [mirrored], a wording that places a mirror's split (`{center}`,
 /// taxonomy v41) previews a mirror figure whose ones split the twos, so the
 /// slot shows what it holds.
+///
+/// With [withWho], a wording of a circle or star that places `{who}` (taxonomy
+/// v41, #3022) previews one the larks do, since a circle or star at its
+/// defaults is everyone's and `{who}` would show nothing.
 Figure _wordedFigure(
   String moveId,
   Taxonomy taxonomy, {
   bool mirrored = false,
+  bool withWho = false,
 }) {
+  final resolved = taxonomy.resolve(moveId)?.id;
+  if (withWho && (resolved == 'circle' || resolved == 'star')) {
+    return Figure(move: moveId, params: const {'who': 'role1s'});
+  }
   final side = mirrorSideParams[taxonomy.resolve(moveId)?.id];
   if (mirrored && side != null) {
     return Figure(

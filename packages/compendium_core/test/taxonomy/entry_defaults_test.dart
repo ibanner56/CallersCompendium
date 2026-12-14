@@ -52,6 +52,11 @@ void main() {
           (key, _) =>
               id == 'contra_corners' && key == contraCornersFractionParam,
         )
+        // A circle's or star's who, stored only while it is not everyone
+        // (contra v41, #3022).
+        ..removeWhere(
+          (key, _) => (id == 'circle' || id == 'star') && key == 'who',
+        )
         // A petronella's shape, stored only while it is not a plain
         // petronella's (contra v41).
         ..removeWhere(
