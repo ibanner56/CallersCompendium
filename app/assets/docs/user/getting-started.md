@@ -185,8 +185,8 @@ making changes during an event.
 | **Dialect** | Your role names and wording. |
 | **Defaults** | Starting values for new dances, programs and imports, and which fields the app shows. |
 | **Updates** | Checking for and installing new versions. |
-| **Diagnostics** | The app's local error log, and how to send it with a bug report. |
 | **Experimental** | Features that are switched off until you turn them on, such as Device Sync and calling cards. |
+| **Diagnostics** | The app's local error log, and how to send it with a bug report. |
 | **About** | The version you are running, licenses, and a link to these guides. |
 
 The [Settings guide](./settings.md) describes every setting and its default.
