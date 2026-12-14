@@ -222,11 +222,16 @@ Double that marks one figure that carries only one progression reads
 mark, so an unmarked one passes only if its last figure carries every
 progression. *The maintainer decided* (2026-12-14) that a progression marked
 on a figure inside a `meanwhile` or `modifier` counts as the dance's mark
-("We absolutely need to accept a progression on a meanwhile or modifier"):
-Rubric reads it as the container's own mark, the one slot the dance gives
-those figures, as it reads a mark on the container itself. *Author's call*:
-several marks inside one container become its one mark (rejected: refusing
-the dance, which would turn a mark the maintainer accepts into a gap).
+("We absolutely need to accept a progression on a meanwhile or modifier").
+*Author's calls*: Rubric reads it as the container's own mark, the one slot
+the dance gives those figures, as it reads a mark on the container itself,
+so a mark on a modifier's later figure progresses with its main figure and a
+meanwhile spends what its widest part spends (rejected: progressing at the
+marked figure's own place, which needs the engine to see inside a
+container); and several marks inside one container become its one mark
+(rejected: counting each, which the container's one slot cannot carry, or
+refusing the dance, which would turn a mark the maintainer accepts into a
+gap).
 
 - *The maintainer decided* that a dance must be checkable for the product to
   be useful: every figure in the taxonomy should work for its standard usage.

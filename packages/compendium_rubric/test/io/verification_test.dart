@@ -227,6 +227,26 @@ void main() {
             ),
       };
 
+      test(
+        'on a modifier\'s later figure progresses with its main one',
+        () async {
+          final dance = await _onceMoreWithFeeling();
+          final figures = _figures(dance);
+          final last = figures.length - 1;
+          figures[last] = core.Figure.modifier(
+            figures: [
+              figures[last],
+              core_test.testFigure(move: 'long_lines', progression: true),
+            ],
+            beats: 8,
+          );
+          final marked = dance.copyWith(figures: figures);
+
+          expect(marksProgression(marked), isTrue);
+          expect(verifyDance(marked), const Works());
+        },
+      );
+
       for (final MapEntry(key: name, value: container) in containers.entries) {
         test('on a figure inside a $name is the dance\'s mark', () async {
           final dance = await wrapped(container, onChild: true);

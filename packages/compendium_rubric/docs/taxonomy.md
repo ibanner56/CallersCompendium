@@ -721,8 +721,11 @@ exactly as it would be on a line of its own. Implemented in `lib/src/ops/figures
 - **The progression flag goes on the container**, never on a child. A stored dance that marks a
   figure inside a `meanwhile` or `modifier` has the mark moved onto the container before the
   record is built (`dancedFigures`), at any depth, and several marks inside one container become
-  its one mark *(user-ruled 2026-12-14: "We absolutely need to accept a progression on a meanwhile
-  or modifier"; the merging is the agent's call)*. A record that still carries a flagged child
+  its one mark. *(User-ruled 2026-12-14: "We absolutely need to accept a progression on a meanwhile
+  or modifier". Reading it as the container's mark, and merging several, are the agent's calls; the
+  alternative, progressing at the child's own place, needs the engine to see inside a container.)*
+  So a mark on a modifier's later figure progresses with its main figure, and a meanwhile spends
+  what its widest part spends, as a mark on the container itself would. A record that still carries a flagged child
   is refused at parse time. A container needs at least two children, as core's own constructors
   require.
 - **What the engine reads off a container** is gathered from its children: `hands4Contribution`

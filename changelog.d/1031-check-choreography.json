@@ -3,7 +3,7 @@
   "user_visible": true,
   "app": {
     "added": [
-      "Experimental: Check choreography, turned on in Settings ▸ Experimental ▸ Dance validation. A contra dance's details show whether its figures can be danced in order from where the dancers stand and whether the set progresses: Verified, Verified with the progression assumed when the dance doesn't mark it but works with it on the last figure, Doesn't progress, A figure didn't fit, or Can't check yet (including when the dance doesn't mark its progression, because the check won't guess one anywhere else). The chip is tinted to match: the theme's \"done\" color (usually green), its error color, or a neutral color. Select the result to see which figure it found and why. It stores nothing, and what it reports is what it found, not a verdict on the dance."
+      "Experimental: Check choreography, turned on in Settings ▸ Experimental ▸ Dance validation. A contra dance's details show whether its figures can be danced in order from where the dancers stand and whether the set progresses: Verified, Verified with the progression assumed when the dance doesn't mark it but works with it on the last figure, Doesn't progress, A figure didn't fit, or Can't check yet (including when the dance doesn't mark its progression, because the check won't guess one anywhere else). A progression you mark on a figure inside a meanwhile or modifier counts. The chip is tinted to match: the theme's \"done\" color (usually green), its error color, or a neutral color. Select the result to see which figure it found and why. It stores nothing, and what it reports is what it found, not a verdict on the dance."
     ]
   },
   "core": {
@@ -17,6 +17,9 @@
     ],
     "removed": [
       "`DoesNotProgress.assumed` and `FigureDidNotFit.assumed`: those results now rest only on a marked progression."
+    ],
+    "fixed": [
+      "A stored dance that marks its progression on a figure inside a `meanwhile` or `modifier` has the mark read as the container's (`dancedFigures`), at any depth; several marks inside one container become its one mark. Before, the parser refused the flagged child and `verifyDance` read `CannotCheckYet`."
     ]
   }
 }

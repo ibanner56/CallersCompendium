@@ -2190,11 +2190,13 @@ Iterable<String> _movesIn(core.Figure figure) => [
 /// was refusing a flagged sequence, which no Caller's Box record can carry.)*
 ///
 /// A progression marked on a figure inside a `meanwhile` or `modifier` is
-/// read as that container's mark: the container is the one slot the dance
-/// gives its figures, and the parser takes the flag only there
-/// *(user-ruled 2026-12-14: "We absolutely need to accept a progression on a
-/// meanwhile or modifier")*. The figure keeps its place; only the flag moves
-/// up ([_hoistProgression]).
+/// accepted *(user-ruled 2026-12-14: "We absolutely need to accept a
+/// progression on a meanwhile or modifier")* by reading it as that
+/// container's mark: the container is the one slot the dance gives its
+/// figures, and the parser takes the flag only there *(agent's call; the
+/// alternative, progressing at the child's own place, needs the engine to see
+/// inside a container, which it does not)*. The figure keeps its place; only
+/// the flag moves up ([_hoistProgression]).
 ///
 /// An open chain's closing allemande is danced as a full turn: see
 /// [_openChainChildren].

@@ -179,8 +179,9 @@ Verification verifyDance(core.Dance dance) {
 }
 
 /// Whether [dance]'s record marks a progression where Rubric reads one: on a
-/// figure it dances, a top-level `sequence`'s children included (a mark
-/// inside a `meanwhile` or `modifier` is not read, as in the harness).
+/// figure it dances, a top-level `sequence`'s children included, and a mark
+/// inside a `meanwhile` or `modifier` counted as that container's
+/// ([dancedFigures]).
 @visibleForTesting
 bool marksProgression(core.Dance dance) =>
     (dancedFigures(dance) ?? const <core.Figure>[]).any(
