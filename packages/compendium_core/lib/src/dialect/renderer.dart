@@ -1231,6 +1231,21 @@ class FigureRenderer {
     return [...lines.take(lines.length - 1), words];
   }
 
+  /// Whether the dancer list [who]'s token at [i] is a bare role after a
+  /// head or side dancer by role (`[headRole1s, role2s]`). It is shown as
+  /// "the robins", because the ECD line reader carries the head or side over
+  /// `and` to a bare role word ("head larks and robins" is the head larks and
+  /// the head robins), and the words must read back as the figure.
+  static bool _afterHeadOrSide(List<Object?> who, int i) =>
+      i > 0 &&
+      (who[i] == 'role1s' || who[i] == 'role2s') &&
+      const {
+        'headRole1s',
+        'headRole2s',
+        'sideRole1s',
+        'sideRole2s',
+      }.contains(who[i - 1]);
+
   /// [parts] as an English list, with a serial comma from three on: `A`,
   /// `A and B`, `A, B, and C`. Shared by a modifier's modifiers and a
   /// sequence's children. Fixed structural vocabulary, like " while ".
@@ -3213,7 +3228,7 @@ class FigureRenderer {
         choices: spec!.choices,
       );
       return _andList([
-        for (final token in value)
+        for (final (i, token) in value.indexed)
           if (_renderValue(
                 name,
                 token,
@@ -3224,7 +3239,7 @@ class FigureRenderer {
                 forCanonical,
               )
               case final String words when words.isNotEmpty)
-            words,
+            _afterHeadOrSide(value, i) ? 'the $words' : words,
       ]);
     }
     if (!forCanonical && !userFigure && spec?.kind == ParamKind.direction) {

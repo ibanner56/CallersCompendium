@@ -4243,13 +4243,26 @@ bumps](#dance-links-and-taxonomy-bumps)).
       middle") outside the Leads/Follows role words. A singular head or
       side dancer ("Head man cross") names them all, as a bare "Man cross"
       already does; a singular side dancer with no movement after it is
-      still siding ("Set and side lady", "Side man and lady"). Rejected: rewriting
-      them in the scrub, which would rewrite the verbs in every importer.
+      still siding ("Set and side lady", "Side man and lady"). Rejected:
+      rewriting "leads" and "follows" in the scrub, which would rewrite the
+      verbs in every importer.
+    - **Head man and lady.** The maintainer asked on 2026-12-13 for "Head
+      man and lady set" to read as the head man and the head lady
+      (`headRole1s`, `headRole2s`). The rule is the implementer's call: a
+      head or side carries over "and" or a comma to a bare role word of
+      the other role ("Head men and ladies", "Head men, ladies"), but not
+      after "the" ("Head man and the ladies") or to a role already named
+      ("Head men and men"). The display writes "the" before a bare role
+      after a head or side dancer ("head larks and the robins"), so the
+      figure reads back as itself.
       A contra forward and back in `headCouples` formation now converts to
       English, as one in `sideCouples` did.
     - **Older devices.** A v1 build shows these figures in the same words
-      and writes the same canonical text (checked on v0.11.2-beta), so they
-      need no re-index; its validation rejects the value as
+      and writes the same canonical text (checked on v0.11.2-beta), except
+      a bare role after a head or side dancer, which it writes without
+      "the" ("head role1s and role2s"); v2's one-time rebuild (above)
+      re-indexes that once the device updates. Its validation rejects the
+      value as
       `invalid_param_value`, as for any value a build does not know. No
       stored figure changes.
 - v2, also (mirror figures, issue #2829, ADR-006 §7.2 and §9.7): a

@@ -2762,6 +2762,45 @@ void main() {
         });
       });
 
+      test('a head or side carries over `and` to a bare role word', () {
+        // `Head man and lady` is the head man and the head lady, not the
+        // head men and every lady.
+        reads('Head man and lady set', 'ecd_set', {
+          'who': ['headRole1s', 'headRole2s'],
+        });
+        reads('Head men and ladies cross', 'ecd_cross', {
+          'who': ['headRole1s', 'headRole2s'],
+        });
+        reads('Side lady and man cross', 'ecd_cross', {
+          'who': ['sideRole2s', 'sideRole1s'],
+        });
+        reads('Head leads and follows set', 'ecd_set', {
+          'who': ['headRole1s', 'headRole2s'],
+        });
+        // Anything else after `and` is its own group.
+        reads('Head man and partner cross', 'ecd_cross', {
+          'who': ['headRole1s', 'partners'],
+        });
+        reads('Head man and the ladies set', 'ecd_set', {
+          'who': ['headRole1s', 'role2s'],
+        });
+        reads('Ladies and head men set', 'ecd_set', {
+          'who': ['role2s', 'headRole1s'],
+        });
+        // A comma joins as `and` does.
+        reads('Head men, ladies cross', 'ecd_cross', {
+          'who': ['headRole1s', 'headRole2s'],
+        });
+        // A role already named is not named twice: the later one is all of
+        // them, as it read before the carry.
+        reads('Head men and men set', 'ecd_set', {
+          'who': ['headRole1s', 'role1s'],
+        });
+        reads('Head men and ladies and men set', 'ecd_set', {
+          'who': ['headRole1s', 'headRole2s', 'role1s'],
+        });
+      });
+
       test('a singular `side` with nothing after it is still siding', () {
         // `Side lady` is the role2s siding, as it was before the singular
         // named the side dancers.
