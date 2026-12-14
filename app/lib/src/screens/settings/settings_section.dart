@@ -18,8 +18,8 @@ enum SettingsSection {
   defaults(Icons.settings_suggest_outlined, Icons.settings_suggest),
   deviceSync(Icons.phonelink_outlined, Icons.phonelink),
   updates(Icons.update_outlined, Icons.update),
-  diagnostics(Icons.bug_report_outlined, Icons.bug_report),
   experimental(Icons.psychology_outlined, Icons.psychology),
+  diagnostics(Icons.bug_report_outlined, Icons.bug_report),
   about(Icons.info_outline, Icons.info);
 
   const SettingsSection(this.icon, this.selectedIcon);
@@ -58,7 +58,7 @@ String settingsSectionLabelOf(AppLocalizations l10n, SettingsSection section) =>
       SettingsSection.defaults => l10n.settingsDefaultsTitle,
       SettingsSection.deviceSync => l10n.settingsSyncHeader,
       SettingsSection.updates => l10n.settingsUpdatesTitle,
-      SettingsSection.diagnostics => l10n.settingsDiagnosticsTitle,
       SettingsSection.experimental => l10n.settingsExperimentalTitle,
+      SettingsSection.diagnostics => l10n.settingsDiagnosticsTitle,
       SettingsSection.about => l10n.settingsAboutTitle,
     };
