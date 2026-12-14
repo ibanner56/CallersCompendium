@@ -366,7 +366,7 @@ void main() {
 
   // An English dialect that names English's set, so a column named by it
   // differs from one named by the contra dialect.
-  final _englishWords = Dialect(
+  final englishWords = Dialect(
     name: 'English words',
     roles: const {'role1': RoleTerm('lead'), 'role2': RoleTerm('follow')},
     moves: const {'ecd_set': 'flourish'},
@@ -382,7 +382,7 @@ void main() {
       suggestions: true,
       inPerformSwap: true,
       dialectForForm: (form) =>
-          form == DanceForm.ecd ? _englishWords : Dialect.larksRobins,
+          form == DanceForm.ecd ? englishWords : Dialect.larksRobins,
     );
     await _openSwap(tester, 'adjust-swap-current');
     final picker = tester.widget<CollectionPicker>(
