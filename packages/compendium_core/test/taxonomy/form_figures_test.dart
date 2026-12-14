@@ -1,9 +1,11 @@
-// A dance's text is parsed only into its own form's calls (Hudson,
+// A dance's own reading of its text gives only its own form's calls (Hudson,
 // 24 November 2026: "we should not parse out figures from the wrong taxonomy -
 // we need to match the selected dance type"). Contra's grammar reads a
 // square's line into contra's calls, so until squares have a grammar of their
-// own (ADR-007 phase 3) such a line stays custom: in free-text entry and in the
-// re-read of import-gap lines.
+// own (ADR-007 phase 3) a square dance's own reading keeps such a line custom:
+// in free-text entry and in the re-read of import-gap lines. Contra's figures
+// then reach a square dance only through the contra lender, as borrowed
+// figures, when squares have no counterpart for them (ADR-010 §4.4, §9).
 import 'package:compendium_core/compendium_core.dart';
 import 'package:compendium_core/testing.dart';
 import 'package:test/test.dart';
@@ -122,8 +124,12 @@ void main() {
   });
 
   group('the re-read of import-gap lines', () {
-    test("leaves a square's lines that only contra's grammar reads, inside "
-        'containers too', () {
+    test("a square's lines that only contra's grammar reads come in as "
+        "contra's figures, borrowed, inside containers too (ADR-010 §9)", () {
+      // Control: squares have no counterpart for either contra figure.
+      final c = shippedCounterparts;
+      expect(c.isShadowed('box_the_gnat', DanceForm.square), isFalse);
+      expect(c.isShadowed('square_through', DanceForm.square), isFalse);
       final figures = [
         _gap('box the gnat'),
         Figure.sequence(
@@ -135,8 +141,23 @@ void main() {
         ),
       ];
       final outcome = reparseImportGapFigures(figures, taxonomy: _square);
-      expect(outcome.upgradedCount, 0);
-      expect(outcome.figures, same(figures));
+      expect(outcome.upgradedCount, 2);
+      expect(outcome.figures.first.move, 'box_the_gnat');
+      expect(outcome.figures.last.subFigures.map((f) => f.move), [
+        'square_through',
+        'sq_swing',
+      ]);
+      // The square dance's own reading alone, as before squares borrowed,
+      // leaves them as they are.
+      final ownOnly = reparseImportGapFigures(
+        figures,
+        taxonomy: _square,
+        counterparts: FigureCounterparts(
+          borrowingForms: {DanceForm.contra, DanceForm.ecd},
+        ),
+      );
+      expect(ownOnly.upgradedCount, 0);
+      expect(ownOnly.figures, same(figures));
     });
 
     test('upgrades the same lines in a contra dance', () {

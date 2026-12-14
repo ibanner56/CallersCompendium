@@ -5607,20 +5607,45 @@ void main() {
           'count': 2,
           'figureForm': 'ecd',
           'danceForm': 'contra',
-          'pickerForm': 'contra',
         });
 
         // Squares have calls of their own (ADR-007 §5.1), so a contra move
-        // in a square dance is another form's, as it is in an ECD dance. The
-        // dance is first saved as English, so the contra move is one no twin
-        // maps fully, which the save would upgrade (ADR-010 §4.6).
-        final contraMove = Figure(
+        // in a square dance is another form's, as it is in an ECD dance, and
+        // since squares joined borrowing it is warned of by the same rule
+        // (ADR-010 §4.5, §9; an agent's call on #2903): counted when squares
+        // have a call of their own for it (a promenade, case 3), labelled
+        // when they have none (a mad robin, case 4). The dance is first
+        // saved as English, so each contra move is one no twin maps fully,
+        // which the save would upgrade (ADR-010 §4.6).
+        final shadowedMove = Figure(
+          move: 'promenade',
+          params: const {'beats': 8},
+        );
+        final labelledMove = Figure(
           move: 'mad_robin',
           params: const {'beats': 8},
         );
-        expect(shippedCounterparts.fullTwin(contraMove, DanceForm.ecd), isNull);
+        for (final move in [shadowedMove, labelledMove]) {
+          expect(
+            shippedCounterparts.fullTwin(move, DanceForm.ecd),
+            isNull,
+            reason: move.move,
+          );
+        }
+        expect(
+          shippedCounterparts.isShadowed('promenade', DanceForm.square),
+          isTrue,
+        );
+        expect(
+          shippedCounterparts.isLabelledBorrowing(
+            'mad_robin',
+            DanceForm.square,
+          ),
+          isTrue,
+        );
         final square = await openEcd(openTestRepositories(), [
-          contraMove,
+          shadowedMove,
+          labelledMove,
           Figure(move: 'sq_swing', params: const {'beats': 8}),
         ]);
         addTearDown(square.dispose);
@@ -5629,12 +5654,7 @@ void main() {
           square.warnings
               .singleWhere((w) => w.code == 'other_form_figures')
               .data,
-          {
-            'count': 1,
-            'figureForm': 'contra',
-            'danceForm': 'square',
-            'pickerForm': 'square',
-          },
+          {'count': 1, 'figureForm': 'contra', 'danceForm': 'square'},
         );
 
         // A stand still, the new-dance template's row, is not counted in a
@@ -5650,7 +5670,12 @@ void main() {
           isEmpty,
         );
 
-        // English figures in a square dance: its picker offers the squares'.
+        // An English figure squares have a call of their own for, in a square
+        // dance, is counted too.
+        expect(
+          shippedCounterparts.isShadowed('ecd_lead', DanceForm.square),
+          isTrue,
+        );
         final squareEcd = await openEcd(openTestRepositories(), [
           Figure(move: 'ecd_lead', params: const {'beats': 4}),
         ]);
@@ -5660,12 +5685,7 @@ void main() {
           squareEcd.warnings
               .singleWhere((w) => w.code == 'other_form_figures')
               .data,
-          {
-            'count': 1,
-            'figureForm': 'ecd',
-            'danceForm': 'square',
-            'pickerForm': 'square',
-          },
+          {'count': 1, 'figureForm': 'ecd', 'danceForm': 'square'},
         );
       },
     );
@@ -5839,26 +5859,46 @@ void main() {
         expect(counted(both), 1);
       });
 
-      test('square calls are counted, and named when most frequent '
-          '(case 1)', () async {
-        final controller = await openEcd(openTestRepositories(), [
-          Figure(move: 'sq_swing', params: const {'beats': 8}),
-          Figure(move: 'sq_swing', params: const {'beats': 8}),
-          Figure(move: 'mad_robin', params: const {'beats': 8}),
-        ]);
-        addTearDown(controller.dispose);
-        expect(
-          controller.warnings
-              .singleWhere((w) => w.code == 'other_form_figures')
-              .data,
-          {
-            'count': 2,
-            'figureForm': 'square',
-            'danceForm': 'ecd',
-            'pickerForm': 'ecd',
-          },
-        );
-      });
+      test(
+        'a square call English has a figure of its own for is counted, '
+        'and named when most frequent, like any (case 3); one it has '
+        'none for is labelled instead (case 4; ADR-010 §9, the flip)',
+        () async {
+          expect(
+            shippedCounterparts.isShadowed('sq_swing', DanceForm.ecd),
+            isTrue,
+          );
+          expect(
+            shippedCounterparts.isLabelledBorrowing(
+              'sq_grand_square',
+              DanceForm.ecd,
+            ),
+            isTrue,
+          );
+          final controller = await openEcd(openTestRepositories(), [
+            Figure(move: 'sq_swing', params: const {'beats': 8}),
+            Figure(move: 'sq_swing', params: const {'beats': 8}),
+            Figure(move: 'sq_grand_square', params: const {'beats': 16}),
+            Figure(move: 'mad_robin', params: const {'beats': 8}),
+          ]);
+          addTearDown(controller.dispose);
+          expect(
+            controller.warnings
+                .singleWhere((w) => w.code == 'other_form_figures')
+                .data,
+            {'count': 2, 'figureForm': 'square', 'danceForm': 'ecd'},
+          );
+          // With only the square call English has none of, nothing is warned.
+          final labelled = await openEcd(openTestRepositories(), [
+            Figure(move: 'sq_grand_square', params: const {'beats': 16}),
+          ]);
+          addTearDown(labelled.dispose);
+          expect(
+            labelled.warnings.where((w) => w.code == 'other_form_figures'),
+            isEmpty,
+          );
+        },
+      );
     });
 
     test(

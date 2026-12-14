@@ -9526,31 +9526,6 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
-  String validationOtherFormFigures(
-    int count,
-    String danceForm,
-    String figureForm,
-    String pickerForm,
-  ) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count個のフィギュア',
-    );
-    return 'これは$danceFormのダンスですが、$_temp0が$figureFormのものです。そのまま残りますが、フィギュアの選択肢には$pickerFormのフィギュアだけが表示されます。';
-  }
-
-  @override
-  String validationOtherFormFiguresSquareCalls(int count, String danceForm) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count個のフィギュア',
-    );
-    return 'これは$danceFormのダンスですが、$_temp0がスクエアダンスのコールです。そのまま残ります。';
-  }
-
-  @override
   String validationOtherFormFiguresShadowed(
     int count,
     String danceForm,

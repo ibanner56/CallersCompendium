@@ -308,11 +308,14 @@ const String ccUntitledDanceTitle = "Untitled Caller's Companion dance";
 /// with unmodifiable params.
 ///
 /// Only a line's reading with contra's or English's grammar is kept. A
-/// square dance's reading of a line as a square call's name
-/// ([readSquareDanceLine]), and what a line the grammar leaves unread then
-/// gives ([readUnreadLine]: figures borrowed from another form) depend on
-/// the dance's form, which a contra and a square dance's lines do not key,
-/// so they are read again for each dance.
+/// square dance's own reading of a line (a square call's name,
+/// [readSquareDanceLine], and of contra's reading only what fits a square
+/// dance, [squareDanceOwnFigures]), and what a line the dance's own reading
+/// leaves unread then gives ([readUnreadLine]: figures borrowed from another
+/// form) depend on the dance's form, which a contra and a square dance's
+/// lines do not key, so they are worked out again for each dance from the
+/// cached contra reading: a contra dance's borrowed reading of a line never
+/// reaches a square dance's, nor the reverse.
 ///
 /// Bounded, because the input is untrusted: a file can hold far more distinct
 /// lines than any real library. Past [maxEntries] new lines are simply parsed
@@ -382,10 +385,14 @@ class CcFigureLineCache {
 /// whose Type is English (the parse-never-fails invariant), or, where that
 /// reading leaves a line unrecognized, as every text import reads such a
 /// line ([readUnreadLine]): as figures borrowed from another form (ADR-010
-/// §4.4). A square dance's line that is a square call's name is that call,
-/// read before contra's grammar, as every text import reads one
-/// ([readSquareDanceLine], ADR-010 §9). This is the single unit both the text
-/// adapter and the `.USR` reader call.
+/// §4.4). A square dance's own reading is a square call's name, as every
+/// text import reads one ([readSquareDanceLine], ADR-010 §9), and of
+/// contra's grammar only what fits a square dance
+/// ([squareDanceOwnFigures]); any other line goes to its lenders, contra
+/// then English, and comes in as their figures only where squares have no
+/// counterpart for them (`California twirl` is contra's, `swing partner`
+/// stays text, squares having a swing of their own). This is the
+/// single unit both the text adapter and the `.USR` reader call.
 ///
 /// [counterparts] is the shipped counterparts ([shippedCounterparts]) unless
 /// a test gives others: which forms lend to the dance, in what order, and
@@ -760,14 +767,31 @@ CcDanceMapping mapCallersCompanionDance(
         // No square grammar yet (ADR-007 §9, phase 3).
         DanceForm.square => readSquare(line),
       };
-      // A square dance's line that is a square call's name is that call,
-      // read before contra's grammar, as every text import reads one
-      // ([readSquareDanceLine], ADR-010 §9).
+      // A square dance's own reading is a square call's name, as every text
+      // import reads one ([readSquareDanceLine], ADR-010 §9); of contra's
+      // grammar it keeps only what fits a square dance, contra's stand still
+      // and a line's split into unread sides ([squareDanceOwnFigures]), so
+      // contra's figures come only through the contra lender, as borrowed
+      // figures (the maintainer, 14 December 2026, #2903: these importers
+      // move to the common rule with the flip).
       final own =
           readSquareDanceLine(form, readAs, counterparts: counterparts) ??
-          (ecd
-              ? readEnglish(line, ringDancers: ring, beatsPerBar: bar)
-              : readContra(line));
+          switch (form) {
+            DanceForm.ecd => readEnglish(
+              line,
+              ringDancers: ring,
+              beatsPerBar: bar,
+            ),
+            DanceForm.contra => readContra(line),
+            DanceForm.square => squareDanceOwnFigures(readContra(line), () {
+              final prefix = splitCcBeatPrefix(line);
+              return customFigure(
+                scrubFigureText(prefix.text),
+                beats: prefix.beats,
+                origin: CustomOrigin.importGap,
+              );
+            }),
+          };
       // A line the dance's own reading leaves unrecognized is read as every
       // text import reads one ([readUnreadLine]): as a lending form's line,
       // kept as that form's figures when the whole line reads and none is

@@ -295,16 +295,22 @@ const List<(String, String)> listedFigurePairs = [
   ('sq_hey', 'ecd_hey_for_four'),
 ];
 
-/// The forms whose dances borrow each other's figures in this build: contra
-/// and English (ADR-010 §4.8, the maintainer's decision). Square calls are
-/// not borrowed yet, nor squares' dances given the others' figures; the
-/// maintainer has since decided they will be (#2903), and the plumbing for
-/// more than two borrowing forms is in place
-/// ([FigureCounterparts.lendingFormsOf]).
+/// The forms whose dances borrow each other's figures in this build: every
+/// form, contra, English and square. Contra and English came first (ADR-010
+/// §4.8, the maintainer's decision); squares joined once the maintainer had
+/// decided they would (14 December 2026, #2903 comment 7690750222) and a
+/// square call's name could be read from text (ADR-010 §9, "Squares joining
+/// borrowing: the flip"): a square dance borrows contra's and English
+/// figures, and square calls are borrowed into contra and English dances,
+/// each lender tried in [lendingOrder].
 ///
 /// Read it through [FigureCounterparts.borrowingForms], which a test can
 /// give another set, not directly.
-const Set<DanceForm> shippedBorrowingForms = {DanceForm.contra, DanceForm.ecd};
+const Set<DanceForm> shippedBorrowingForms = {
+  DanceForm.contra,
+  DanceForm.ecd,
+  DanceForm.square,
+};
 
 /// For each form, every other form in the order its dances try them as
 /// lenders (the maintainer's decision, 14 December 2026, #2903 "First reader
@@ -423,9 +429,12 @@ final class FigureCounterparts {
   /// Whether [moveId], in a dance of [danceForm], is a borrowed figure the
   /// dance's own form has no counterpart for, between [borrowingForms]: the
   /// figure whose row carries its form's label (ADR-010 §4.5, case 4). A
-  /// square call, a shadowed figure, or one in a square dance is not
-  /// (the maintainer's decision, 12 December 2026: a figure the dance's own
-  /// form defines stands on its own).
+  /// shadowed figure is not (the maintainer's decision, 12 December 2026: a
+  /// figure the dance's own form defines stands on its own), nor one whose
+  /// form, or whose dance's form, does not borrow. With the shipped
+  /// [borrowingForms] every form borrows, so a square call in a contra or
+  /// English dance, and a contra or English figure in a square dance, is
+  /// labelled like any other borrowed figure.
   bool isLabelledBorrowing(String moveId, DanceForm danceForm) =>
       borrowingForms.contains(danceForm) &&
       borrowingForms.contains(registry.formOfMoveId(moveId)) &&

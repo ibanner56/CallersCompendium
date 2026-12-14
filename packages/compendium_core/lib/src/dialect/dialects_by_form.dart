@@ -118,8 +118,8 @@ final class DialectsByForm {
 /// nor those for a custom line or a figure every form shares (a container,
 /// contra's stand still).
 ///
-/// Returns [own] itself for a form that does not borrow (a square) and
-/// whenever nothing changes, so the common case keeps its identity.
+/// Returns [own] itself for a form that does not borrow (none, as shipped:
+/// every form borrows, ADR-010 §9) and whenever nothing changes, so the common case keeps its identity.
 Dialect withBorrowedWording(
   Dialect own,
   DanceForm form,

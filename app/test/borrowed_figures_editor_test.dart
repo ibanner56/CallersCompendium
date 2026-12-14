@@ -50,11 +50,11 @@ void main() {
           id: 'borrowing',
           title: 'Borrowing',
           form: form,
-          formation: Formation(
-            form == DanceForm.ecd
-                ? FormationShape.longways
-                : FormationShape.dupleImproper,
-          ),
+          formation: Formation(switch (form) {
+            DanceForm.ecd => FormationShape.longways,
+            DanceForm.square => FormationShape.square,
+            DanceForm.contra => FormationShape.dupleImproper,
+          }),
           figures: figures ?? contraFigures,
           createdAt: created,
           updatedAt: created,
@@ -257,5 +257,90 @@ void main() {
     );
     expect(rowText(tester, 0), isNot(contains('·')));
     expect(rowText(tester, 1), contains('· Contra'));
+  });
+
+  // Squares joined borrowing (ADR-010 §9, "the flip"), and get §4.5's labels
+  // and warning like the other forms (an agent's call, recorded on #2903
+  // comment 7691973473).
+  testWidgets('in a square dance a contra or English figure squares lack is '
+      'labelled, one squares have a call for is warned of, and the stand '
+      'still placeholder is neither', (tester) async {
+    // Control: squares have nothing like a mad robin or a siding, and a
+    // swing of their own.
+    expect(
+      shippedCounterparts.isLabelledBorrowing('mad_robin', DanceForm.square),
+      isTrue,
+    );
+    expect(
+      shippedCounterparts.isLabelledBorrowing('ecd_siding', DanceForm.square),
+      isTrue,
+    );
+    expect(shippedCounterparts.isShadowed('swing', DanceForm.square), isTrue);
+    await pump(
+      tester,
+      form: DanceForm.square,
+      figures: [
+        Figure(move: 'stand_still', params: const {'beats': 8}),
+        Figure(move: 'mad_robin', params: const {'beats': 8}),
+        Figure(move: 'ecd_siding', params: const {'beats': 8}),
+        Figure(move: 'swing', params: const {'beats': 8}),
+        Figure(move: 'sq_swing', params: const {'beats': 8}),
+      ],
+    );
+    expect(rowText(tester, 0), isNot(contains('·')));
+    expect(rowText(tester, 1), contains('· Contra'));
+    expect(rowText(tester, 2), contains('· English (ECD)'));
+    expect(rowText(tester, 3), isNot(contains('·')));
+    expect(rowText(tester, 4), isNot(contains('·')));
+    expect(
+      find.textContaining(
+        'This dance is Square, but 1 figure is from Contra, and Square has a '
+        'figure of its own for each.',
+      ),
+      findsWidgets,
+    );
+  });
+
+  testWidgets('a contra-only line typed in a square dance is the contra '
+      'figure, labelled on its row', (tester) async {
+    final repos = await pump(
+      tester,
+      form: DanceForm.square,
+      freeTextEntry: true,
+      figures: [
+        Figure(move: 'sq_swing', params: const {'beats': 8}),
+      ],
+    );
+    // Control: the square dance's own reading leaves the line unread.
+    expect(
+      parseFreeTextFigureEntry(
+        'California twirl',
+        taxonomy: shippedTaxonomies.forForm(DanceForm.square),
+      ).single.isCustom,
+      isTrue,
+    );
+    await tester.ensureVisible(find.byKey(const ValueKey('figure-add')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('figure-add')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('figure-add-figure')));
+    await tester.pumpAndSettle();
+    await tester.enterText(
+      find.byKey(const ValueKey('figure-free-text-field')),
+      'California twirl',
+    );
+    await tester.tap(find.byKey(const ValueKey('figure-free-text-submit')));
+    await tester.pumpAndSettle();
+    expect(rowText(tester, 1), contains('· Contra'));
+
+    await tester.tap(find.byKey(const ValueKey('save-dance')));
+    await tester.pumpAndSettle();
+    final dance = (await tester.runAsync(
+      () => repos.dances.getById('borrowing'),
+    ))!;
+    expect(
+      [for (final f in figuresOf(dance)) f.move],
+      ['sq_swing', 'california_twirl'],
+    );
   });
 }

@@ -91,8 +91,10 @@ class MoveAutocomplete extends StatefulWidget {
   /// lender, in [FigureCounterparts.lendingFormsOf]'s order, and a later
   /// lender's figure is not offered when an earlier lender's figure offered
   /// for the same text is its counterpart (both agent's calls, ADR-010 §9).
-  /// Square calls are not offered while squares do not borrow (§4.8,
-  /// [shippedBorrowingForms]).
+  /// Every form borrows as shipped ([shippedBorrowingForms]): a contra or
+  /// English dance is offered square calls, after the other's figures, and
+  /// a square dance contra's figures, then English ones (ADR-010 §9, "the
+  /// flip").
   final DanceForm? borrowingFor;
 
   /// The counterparts borrowed figures are offered by ([borrowingFor]); the
@@ -614,8 +616,8 @@ class _MoveAutocompleteState extends State<MoveAutocomplete> {
   /// taxonomy's order (its moves, then its aliases listed as moves), each
   /// that the dance's own form has no counterpart for. Contra's stand still
   /// and the custom figure are never borrowed; a form not among
-  /// [FigureCounterparts.borrowingForms] lends nothing, so square calls are
-  /// not offered while squares do not borrow (ADR-010 §4.8). Worked out once
+  /// [FigureCounterparts.borrowingForms] lends nothing (none, as shipped:
+  /// every form borrows, ADR-010 §9). Worked out once
   /// per counterparts and form: their taxonomies do not change while the app
   /// runs.
   static List<String> _borrowableIds(

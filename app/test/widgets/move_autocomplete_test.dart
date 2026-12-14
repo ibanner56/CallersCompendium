@@ -319,35 +319,71 @@ void main() {
       expect(offered(tester), ['userFigure:u1', 'ecd_siding']);
     });
 
-    testWidgets('square calls are never offered', (tester) async {
-      // Borrowed figures come from [FigureCounterparts.figureTaxonomy], which
-      // lays only contra and English together (ADR-010 §4.8): no square
-      // call is there to be offered.
-      for (final form in shippedCounterparts.borrowingForms) {
+    testWidgets('as shipped, a contra or English dance is offered the square '
+        'calls it has no counterpart for, and a square dance contra\'s and '
+        'English figures (ADR-010 §9, the flip)', (tester) async {
+      List<String> all(String text) => [
+        for (final o
+            in tester
+                .widget<ResponsiveAutocomplete<MoveOption>>(
+                  find.byType(ResponsiveAutocomplete<MoveOption>),
+                )
+                .optionsBuilder(TextEditingValue(text: text)))
+          o.id,
+      ];
+      // Control: every form borrows; the grand square has no counterpart in
+      // contra or English dances, the square promenade has one in each.
+      expect(shippedCounterparts.borrowingForms, DanceForm.values.toSet());
+      for (final form in [DanceForm.contra, DanceForm.ecd]) {
         expect(
-          shippedCounterparts
-              .figureTaxonomy(form)
-              .moves
-              .keys
-              .where((id) => id.startsWith('sq_')),
+          shippedCounterparts.isShadowed('sq_grand_square', form),
+          isFalse,
+          reason: '$form',
+        );
+        expect(
+          shippedCounterparts.isShadowed('sq_promenade', form),
+          isTrue,
+          reason: '$form',
+        );
+        await pumpDance(tester, form);
+        await tester.enterText(box(), 'grand square');
+        await tester.pumpAndSettle();
+        expect(offered(tester), contains('sq_grand_square'), reason: '$form');
+        expect(find.text('grand square · Square'), findsOneWidget);
+        // "sq_" is in no contra or English figure's name, ID or keywords, so
+        // every borrowable square call is found by its ID, and a shadowed
+        // one is not among them.
+        final squareCalls = all('sq_');
+        expect(squareCalls, contains('sq_grand_square'), reason: '$form');
+        expect(squareCalls, isNot(contains('sq_promenade')), reason: '$form');
+        // Without borrowing, none is offered.
+        await pumpDance(tester, form, borrowing: false);
+        expect(
+          all('sq_').where((id) => id.startsWith('sq_')),
           isEmpty,
           reason: '$form',
         );
       }
-      // Positive control: square calls exist to be left out.
+      // A square dance: contra's figures, then English ones, that squares
+      // have nothing like.
       expect(
-        shippedTaxonomies.anyForm.moves.keys.where(
-          (id) => id.startsWith('sq_'),
-        ),
-        isNotEmpty,
+        shippedCounterparts.isShadowed('california_twirl', DanceForm.square),
+        isFalse,
       );
-      // "sq_" is in no contra figure's name, ID or keywords, so every
-      // borrowable figure it finds would be offered: every square call's ID
-      // holds it, and none is offered.
-      await pumpDance(tester, DanceForm.contra);
-      await tester.enterText(box(), 'sq_');
+      expect(
+        shippedCounterparts.isShadowed('ecd_siding', DanceForm.square),
+        isFalse,
+      );
+      expect(shippedCounterparts.isShadowed('swing', DanceForm.square), isTrue);
+      await pumpDance(tester, DanceForm.square);
+      await tester.enterText(box(), 'California twirl');
       await tester.pumpAndSettle();
-      expect(offered(tester).where((id) => id.startsWith('sq_')), isEmpty);
+      expect(offered(tester), contains('california_twirl'));
+      expect(find.text('California twirl · Contra'), findsOneWidget);
+      await tester.enterText(box(), 'siding');
+      await tester.pumpAndSettle();
+      expect(offered(tester), contains('ecd_siding'));
+      expect(all('swing'), isNot(contains('swing')));
     });
 
     testWidgets('a shorthand of the user\'s own beats another form\'s '
@@ -439,9 +475,9 @@ void main() {
     });
 
     group('with squares borrowing (#2903)', () {
-      // Squares do not borrow in this build (ADR-010 §4.8); these
-      // counterparts give the picker all three forms, as the maintainer has
-      // decided it will have.
+      // Every form borrows as shipped since the flip (ADR-010 §9); these
+      // counterparts name all three forms outright, so these tests hold
+      // whatever the shipped set.
       final withSquares = FigureCounterparts(
         borrowingForms: DanceForm.values.toSet(),
       );

@@ -407,27 +407,49 @@ void main() {
       },
     );
 
-    test('an English dance\'s taxonomy already resolves contra figures', () {
+    test('an English dance\'s taxonomy resolves contra figures and square '
+        'calls, its own first', () {
+      final taxonomy = counterparts.figureTaxonomy(DanceForm.ecd);
+      expect(taxonomy.form, DanceForm.ecd);
+      expect(taxonomy.resolve('swing'), isNotNull);
+      expect(taxonomy.resolve('sq_promenade'), isNotNull);
       expect(
-        counterparts.figureTaxonomy(DanceForm.ecd),
-        same(shippedTaxonomies.forForm(DanceForm.ecd)),
+        taxonomy.moves.keys.first,
+        shippedTaxonomies.forForm(DanceForm.ecd).moves.keys.first,
       );
     });
 
-    test('square calls stay out of contra and English dances (§4.8)', () {
+    test('square calls resolve in contra and English dances, and contra and '
+        'English figures in square dances (ADR-010 §9, the flip)', () {
+      for (final form in [DanceForm.contra, DanceForm.ecd]) {
+        expect(
+          counterparts.figureTaxonomy(form).resolve('sq_promenade'),
+          isNotNull,
+          reason: form.name,
+        );
+      }
+      final square = counterparts.figureTaxonomy(DanceForm.square);
+      expect(square.form, DanceForm.square);
+      expect(square.resolve('ecd_siding'), isNotNull);
+      expect(square.resolve('mad_robin'), isNotNull);
+      // Its own figures come first.
       expect(
-        counterparts.figureTaxonomy(DanceForm.contra).resolve('sq_promenade'),
-        isNull,
+        square.moves.keys.first,
+        shippedTaxonomies.ownTaxonomy(DanceForm.square)!.moves.keys.first,
       );
+      // Before the flip a square dance's was its own form's alone.
       expect(
-        counterparts.figureTaxonomy(DanceForm.square),
+        FigureCounterparts(
+          borrowingForms: {DanceForm.contra, DanceForm.ecd},
+        ).figureTaxonomy(DanceForm.square),
         same(shippedTaxonomies.forForm(DanceForm.square)),
       );
     });
   });
 
   group('isLabelledBorrowing', () {
-    test('only a borrowed contra or English figure with no counterpart', () {
+    test('a borrowed figure of any form with no counterpart in the dance\'s '
+        'form, squares included (ADR-010 §4.5, §9)', () {
       expect(
         counterparts.isLabelledBorrowing('ecd_siding', DanceForm.contra),
         isTrue,
@@ -441,12 +463,43 @@ void main() {
         counterparts.isLabelledBorrowing('swing', DanceForm.contra),
         isFalse,
       );
+      // A square call contra has a counterpart for stands on its own; one
+      // with none, and an English figure in a square dance, is labelled.
+      expect(counterparts.isShadowed('sq_promenade', DanceForm.contra), isTrue);
       expect(
         counterparts.isLabelledBorrowing('sq_promenade', DanceForm.contra),
         isFalse,
       );
       expect(
+        counterparts.isShadowed('sq_grand_square', DanceForm.contra),
+        isFalse,
+      );
+      expect(
+        counterparts.isLabelledBorrowing('sq_grand_square', DanceForm.contra),
+        isTrue,
+      );
+      expect(
         counterparts.isLabelledBorrowing('ecd_siding', DanceForm.square),
+        isTrue,
+      );
+      // Contra's stand still, the placeholder of every form, is no borrowing.
+      expect(
+        counterparts.isLabelledBorrowing('stand_still', DanceForm.square),
+        isFalse,
+      );
+      // Before the flip neither was labelled.
+      final contraAndEnglish = FigureCounterparts(
+        borrowingForms: {DanceForm.contra, DanceForm.ecd},
+      );
+      expect(
+        contraAndEnglish.isLabelledBorrowing(
+          'sq_grand_square',
+          DanceForm.contra,
+        ),
+        isFalse,
+      );
+      expect(
+        contraAndEnglish.isLabelledBorrowing('ecd_siding', DanceForm.square),
         isFalse,
       );
       // Both ways: a contra figure English has nothing like, in an English

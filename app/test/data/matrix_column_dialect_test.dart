@@ -59,10 +59,10 @@ void main() {
       );
       expect(read(known('ecd_set')), english);
       expect(read(known('sq_swing')), square);
-      expect(read(known('sq_swing'), usedBy: {DanceForm.contra}), square);
-      // Squares do not borrow (ADR-010 §4.8): an English figure in square
-      // dances keeps its own form's dialect, not the squares' wording.
-      expect(read(known('ecd_set'), usedBy: {DanceForm.square}), english);
+      expect(
+        read(known('sq_swing'), usedBy: {DanceForm.contra, DanceForm.ecd}),
+        square,
+      );
     });
   });
 
@@ -79,9 +79,15 @@ void main() {
       roles: const {'role1': RoleTerm('gent'), 'role2': RoleTerm('lady')},
       moves: const {'ecd_set': 'flourish'},
     );
+    final squareWords = Dialect(
+      name: 'Square words',
+      roles: const {'role1': RoleTerm('beau'), 'role2': RoleTerm('belle')},
+      moves: const {'sq_swing': 'twirl'},
+    );
     final byForm = DialectsByForm({
       DanceForm.contra: contraWords,
       DanceForm.ecd: englishWords,
+      DanceForm.square: squareWords,
     });
     Dialect readBorrowed(MatrixColumn column, Set<DanceForm?> usedBy) =>
         matrixColumnDialect(
@@ -105,6 +111,28 @@ void main() {
       final dialect = readBorrowed(known('swing'), {DanceForm.ecd});
       expect(dialect.moves['swing'], 'whirl');
       expect(dialect.roles, englishWords.roles);
+    });
+
+    // Squares borrow and lend since they joined (ADR-010 §9, the flip).
+    test('a square call in contra dances: the square name, the contra role '
+        'terms', () {
+      final dialect = readBorrowed(known('sq_swing'), {DanceForm.contra});
+      expect(dialect.moves['sq_swing'], 'twirl');
+      expect(dialect.roles, contraWords.roles);
+    });
+
+    test('an English figure in square dances: the English name, the square '
+        'role terms', () {
+      final dialect = readBorrowed(known('ecd_set'), {DanceForm.square});
+      expect(dialect.moves['ecd_set'], 'flourish');
+      expect(dialect.roles, squareWords.roles);
+    });
+
+    test('a contra figure in square dances: the contra name, the square '
+        'role terms', () {
+      final dialect = readBorrowed(known('swing'), {DanceForm.square});
+      expect(dialect.moves['swing'], 'whirl');
+      expect(dialect.roles, squareWords.roles);
     });
 
     test('an unknown figure is not borrowed, and reads as before', () {
@@ -132,7 +160,16 @@ void main() {
     test('with no dance using it, reads in the form of the program\'s dances '
         'when one form, as a suggestion reason does', () {
       expect(read(known('swing'), program: {DanceForm.ecd}), english);
-      expect(read(known('swing'), program: {DanceForm.square}), square);
+      // In square dances contra's swing is borrowed (the flip), so it takes
+      // its name from contra's dialect, not the square one's.
+      expect(
+        read(known('swing'), program: {DanceForm.square}),
+        dialects.wordingFor(DanceForm.square),
+      );
+      expect(
+        read(known('swing'), program: {DanceForm.square}).moves['swing'],
+        isNot('quokka'),
+      );
     });
 
     test('with no dance using it, or no dance in the program, or a mixed '

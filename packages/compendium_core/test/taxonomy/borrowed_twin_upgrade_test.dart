@@ -100,14 +100,18 @@ void main() {
     expect(meanwhile.subFigures.map((f) => f.move), ['ecd_swing', 'ecd_set']);
   });
 
-  test('a square dance is never upgraded (ADR-010 §4.8)', () {
+  test('a square dance borrows, but no shipped twin table maps into it, so '
+      'nothing in it is upgraded (ADR-010 §9, the flip)', () {
     final input = dance(DanceForm.square, [circle]);
+    expect(counterparts.borrowingForms, contains(DanceForm.square));
     expect(counterparts.isBorrowed('circle', DanceForm.square), isTrue);
     final result = upgradeBorrowedTwins(input);
     expect(result.changed, isFalse);
     expect(identical(result.dance, input), isTrue);
-    // Not even with a table mapping contra's swing onto a square call, which
-    // the shipped tables do not have: squares do not borrow yet.
+    // With a table mapping contra's swing onto a square call, which the
+    // shipped tables do not have, the swing is upgraded silently, as between
+    // contra and English (the maintainer, #2903 comment 7691973473,
+    // decision 4, "Silent upgrade").
     final swing = Figure(move: 'swing', params: const {'beats': 8});
     final withSquareTable = FigureCounterparts(
       twinTables: const [
@@ -124,11 +128,14 @@ void main() {
     );
     // Control: the table maps it fully.
     expect(withSquareTable.fullTwin(swing, DanceForm.square)?.move, 'sq_swing');
+    final upgraded = upgradeBorrowedTwins(
+      dance(DanceForm.square, [swing]),
+      counterparts: withSquareTable,
+    );
+    expect(upgraded.upgraded, 1);
+    expect(figuresOf(upgraded.dance).single.move, 'sq_swing');
     expect(
-      upgradeBorrowedTwins(
-        dance(DanceForm.square, [swing]),
-        counterparts: withSquareTable,
-      ).changed,
+      upgradeBorrowedTwins(dance(DanceForm.square, [swing])).changed,
       isFalse,
     );
   });
@@ -520,6 +527,30 @@ void main() {
         shippedTwinTablesFingerprint,
       );
       expect(shippedTwinTablesFingerprint, matches(RegExp(r'^[0-9a-f]{64}$')));
+    });
+
+    test('squares joining borrowing leaves it as it was: the shipped tables '
+        "are contra's and English's alone (ADR-010 §9, the flip)", () {
+      // Compared with the fingerprint of the tables, not a pinned value,
+      // since other changes edit the tables: what this guards is that making
+      // squares a borrowing form adds no twin table, so the pass over the
+      // collection does not run again for it (decision 4 of #2903 comment
+      // 7691973473 leaves square twin tables for later).
+      expect(
+        shippedTwinTablesFingerprint,
+        twinTablesFingerprint(const [contraToEcdTwins, ecdToContraTwins]),
+      );
+      expect(
+        shippedTwinTablesFingerprint,
+        twinTablesFingerprint(
+          FigureCounterparts(
+            borrowingForms: {DanceForm.contra, DanceForm.ecd},
+          ).twinTables,
+        ),
+      );
+      for (final table in shippedCounterparts.twinTables) {
+        expect([table.from, table.to], isNot(contains(DanceForm.square)));
+      }
     });
 
     test('is not the fingerprint version 1 of the upgrade stored, '

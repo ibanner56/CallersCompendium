@@ -50,19 +50,22 @@ const int maxReparseTextLength = 2000;
 ///   pass through byte-identical — this is the whole point of the #398 flag.
 /// - A figure is replaced ONLY when its re-parse yields a non-null, non-custom
 ///   figure of the dance's own form ([figureFitsForm] for [taxonomy]'s form):
-///   a square's line is never upgraded to a contra call. The one exception
-///   is a figure borrowed from another form (ADR-010 §4.4): in a contra or
-///   English dance, a line the dance's own grammar does not read is read
-///   with its lending forms' in turn, and replaced when the first that reads
-///   the whole line reads it as that form's figures, none of them shadowed
-///   in the dance ([readBorrowedFigures]): `siding` in a contra dance becomes
-///   ECD's siding. A square dance's line is not, while squares borrow from
-///   no form ([shippedBorrowingForms]); squares lend a line only when it is
+///   a square's line is never upgraded to a contra call by the square
+///   dance's own reading. The one exception is a figure borrowed from
+///   another form (ADR-010 §4.4): a line the dance's own reading does not
+///   read is read with its lending forms' grammars in turn, and replaced
+///   when the first that reads the whole line reads it as that form's
+///   figures, none of them shadowed in the dance ([readBorrowedFigures]):
+///   `siding` in a contra dance becomes ECD's siding, and `California
+///   twirl` in a square dance contra's. Squares lend a line only when it is
 ///   a square call's name ([readSquareCallName], ADR-010 §9).
 /// - In a square dance, a line that is just a square call's name is upgraded
-///   to that call ([readSquareCallName], ADR-010 §9) before contra's grammar
-///   reads it, until squares have a grammar of their own (ADR-007 §9, phase
-///   3). Re-check reads the canonical names alone: it is given no dialect.
+///   to that call ([readSquareCallName], ADR-010 §9), until squares have a
+///   grammar of their own (ADR-007 §9, phase 3); of contra's grammar the
+///   square dance's own reading keeps only what fits a square dance
+///   (contra's stand still), and any other line goes to its lenders, contra
+///   then English (ADR-010 §9, "Squares joining borrowing: the flip").
+///   Re-check reads the canonical names alone: it is given no dialect.
 ///   If the re-parse still
 ///   degrades to custom (no confident match), the original figure is kept
 ///   unchanged (still import-gap). This makes the operation idempotent: a
@@ -580,8 +583,9 @@ Figure? _upgradeFromLine(
   // Only the calls of [taxonomy]'s form, the dance's own or, for a line read
   // as borrowed figures, the lender's (Hudson, 24 November 2026): contra's
   // grammar reads a square's line into contra's calls, so until squares have
-  // a grammar of their own such a line stays as it is (one that is a square
-  // call's name was read before this, by [_tryUpgrade]).
+  // a grammar of their own a square dance's own reading leaves such a line
+  // as it is, and [_tryUpgrade] passes it to the contra lender (one that is
+  // a square call's name was read before this, by [_tryUpgrade]).
   if (taxonomy != null && !figureFitsForm(parsed, taxonomy.form)) return null;
   // A sequence read from one line (a grand right and left or weave the ring)
   // must fit the phrase it starts in, as the Caller's Box importer requires

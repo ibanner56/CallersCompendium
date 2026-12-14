@@ -758,30 +758,42 @@ void main() {
         ];
       }
 
-      final swing = testFigure(
-        move: 'swing',
+      // Contra figures squares have no counterpart for, which a square
+      // dance takes as borrowed figures (ADR-010 §9, the flip); one squares
+      // have their own of (a swing, a circle) would come back as text.
+      final gnat = testFigure(
+        move: 'box_the_gnat',
         params: const {'who': 'partners', 'beats': 8},
       );
-      final circle = testFigure(
-        move: 'circle',
-        params: const {'direction': 'left', 'beats': 8},
+      final madRobin = testFigure(
+        move: 'mad_robin',
+        params: const {'beats': 8},
       );
+      expect(
+        shippedCounterparts.isShadowed('box_the_gnat', DanceForm.square),
+        isFalse,
+      );
+      expect(
+        shippedCounterparts.isShadowed('mad_robin', DanceForm.square),
+        isFalse,
+      );
+      expect(shippedCounterparts.isShadowed('cast', DanceForm.square), isFalse);
       // Among other lines.
       expect(
         await roundTrip([
-          swing,
+          gnat,
           testFigure(
             move: 'cast',
             params: const {'direction': 'down', 'beats': 0},
           ),
-          circle,
+          madRobin,
         ]),
         [8, 0, 8],
       );
       // Its only line, with a note after it, which puts the cell on two lines.
       expect(
         await roundTrip([
-          swing,
+          gnat,
           testFigure(
             move: 'cast',
             params: const {'direction': 'down', 'beats': 0},

@@ -133,12 +133,34 @@ void main() {
       expect(inEcd.moveWordings[userKey], '{who} their figure');
     });
 
-    test('a square dance, and a dialect the blend leaves alone, are returned '
-        'as they are', () {
+    test('a square dance takes a borrowed figure\'s name from its home '
+        'dialect too, and keeps its own role terms (ADR-010 §9, the '
+        'flip)', () {
+      // [contra] stands in as the square dance's dialect here: its name for
+      // ECD's mad robin gives way to the English dialect's.
+      final blended = withBorrowedWording(contra, DanceForm.square, home);
+      expect(blended.moves['ecd_mad_robin'], 'crazy robin');
+      expect(blended.moveWordings['ecd_cast'], isNull);
+      expect(blended.roles, contra.roles);
+      // Before the flip a square dance borrowed nothing, and its dialect was
+      // returned as it was.
       expect(
-        identical(withBorrowedWording(contra, DanceForm.square, home), contra),
+        identical(
+          withBorrowedWording(
+            contra,
+            DanceForm.square,
+            home,
+            counterparts: FigureCounterparts(
+              borrowingForms: {DanceForm.contra, DanceForm.ecd},
+            ),
+          ),
+          contra,
+        ),
         isTrue,
       );
+    });
+
+    test('a dialect the blend leaves alone is returned as it is', () {
       expect(
         identical(
           withBorrowedWording(
@@ -167,7 +189,13 @@ void main() {
         'crazy robin',
       );
       expect(byForm.wordingFor(DanceForm.ecd).moves['promenade'], 'parade');
-      expect(identical(byForm.wordingFor(DanceForm.square), contra), isTrue);
+      // A square dance borrows too (the flip): its dialect, [contra] here,
+      // names ECD's mad robin as the English dialect does.
+      expect(
+        byForm.wordingFor(DanceForm.square).moves['ecd_mad_robin'],
+        'crazy robin',
+      );
+      expect(byForm.forForm(DanceForm.square), same(contra));
     });
 
     test('without a wording source, withForm changes the lender too', () {
