@@ -1152,8 +1152,12 @@ stand for the target's aliases, so a later lender's figure is not left out
 of the picker for an earlier lender's alias of its counterpart (reachable
 only when a square dance borrows, and has no forward and back of its own,
 and so in no shipped build). The rejected alternative also counted the
-own form's aliases of each counterpart, which would add aliases to every
-figure's counterparts, where "Switch to the app's figure" reads them.
+own form's aliases of each counterpart. It would decide no shadowing
+(`isShadowed`; a figure with a counterpart already has one) and change
+only the picker's leaving out of a later lender's figure (`standsIn` in
+`move_autocomplete.dart`), the one other reader of `counterpartsOf`, in
+that same unshipped case; it was left out as going beyond the
+maintainer's rule, which runs from an alias to its target.
 
 **Squares joining borrowing: the name-only square reader.** *The
 maintainer decided*
