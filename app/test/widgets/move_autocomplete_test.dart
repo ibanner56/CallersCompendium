@@ -440,24 +440,57 @@ void main() {
 
       testWidgets('borrowed figures are grouped by lender, in the lending '
           'order', (tester) async {
+        // Contra's long lines, an alias listed as a move, follows its
+        // target, the forward and back, which square's forward and back
+        // shadows (#2903, decision 3). The one contra alias listed as a move
+        // that a square dance is still offered, hand cast, came beside no
+        // English move for any text tried (`cast`, `ca`, `hand cast`). So the
+        // square calls here leave out their forward and back, and the
+        // alias is offered, as is English's forward and back.
+        final square = Taxonomy(
+          version: squareTaxonomy.version,
+          form: DanceForm.square,
+          moves: [
+            for (final m in squareTaxonomy.moves.values)
+              if (m.id != 'sq_forward_and_back') m,
+          ],
+          aliases: squareTaxonomy.aliases.values.toList(),
+        );
+        final registry = TaxonomyRegistry(
+          base: contraTaxonomy,
+          forms: [ecdTaxonomy, square],
+        );
+        final noSquareForwardAndBack = FigureCounterparts(
+          registry: registry,
+          borrowingForms: DanceForm.values.toSet(),
+        );
+        expect(withSquares.isShadowed('long_lines', DanceForm.square), isTrue);
         // Control: a square dance's lenders are contra, then English. `line`
         // names none of them exactly and finds none of the square's own,
         // and it finds a contra move, a contra alias listed as a move, and
         // an English move, so grouping by lender (contra's moves and
         // aliases, then English's) differs from the taxonomy's own order
         // (every move, then every alias).
-        expect(withSquares.lendingFormsOf(DanceForm.square), [
+        expect(noSquareForwardAndBack.lendingFormsOf(DanceForm.square), [
           DanceForm.contra,
           DanceForm.ecd,
         ]);
-        final taxonomy = withSquares.figureTaxonomy(DanceForm.square);
+        final taxonomy = noSquareForwardAndBack.figureTaxonomy(
+          DanceForm.square,
+        );
         expect(taxonomy.moves, contains('form_short_waves'));
         expect(taxonomy.aliases['long_lines']?.listedAsMove, isTrue);
         expect(taxonomy.moves, contains('ecd_bend_line'));
-        await pumpDance(tester, DanceForm.square, counterparts: withSquares);
+        await _pump(
+          tester,
+          taxonomy: registry.forForm(DanceForm.square),
+          borrowingFor: DanceForm.square,
+          counterparts: noSquareForwardAndBack,
+        );
         expect(all(tester, 'line'), [
           'form_short_waves',
           'long_lines',
+          'ecd_forward_and_back',
           'ecd_bend_line',
         ]);
       });

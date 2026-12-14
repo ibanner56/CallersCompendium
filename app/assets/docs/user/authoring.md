@@ -80,7 +80,10 @@ included. Each is named with its type: typing "siding" in a contra dance
 offers "siding · English (ECD)", and typing "give and take" in an English
 dance offers "give & take · Contra". Typing "turn" in a contra dance offers
 contra's turns and no English ones, and an English circle is never offered in
-a contra dance, which has a circle of its own. Choosing one adds it with its
+a contra dance, which has a circle of its own. Another name for a figure
+counts as that figure: "pass by", contra's other name for its pass through,
+is not offered in an English dance, which has a pass through of its own.
+Choosing one adds it with its
 own type's settings. Square calls are not offered in contra or English
 dances, and a square dance offers only square calls.
 

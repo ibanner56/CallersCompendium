@@ -6,7 +6,8 @@
 /// maintainer's decision, ADR-010 §7 question 7). A borrowed figure, one in a
 /// dance whose form is not the figure's home form, is *shadowed* when the
 /// dance's own form has a counterpart for it: a namesake, a twin or a listed
-/// pair ([FigureCounterparts.isShadowed]).
+/// pair, or for an alias one of the figure it names
+/// ([FigureCounterparts.isShadowed]).
 library;
 
 import 'package:meta/meta.dart';
@@ -281,10 +282,16 @@ const FigureTwinTable ecdToContraTwins = FigureTwinTable(
 );
 
 /// Related figures of two forms, named apart, with no mapping of their values
-/// (ADR-010 §4.6). Each shadows the other in a dance of its own form.
+/// (ADR-010 §4.6). Each shadows the other in a dance of its own form. A pair
+/// may join any two forms: the square pairs stand for the square twin tables
+/// that are not written yet (ADR-010 §9, "Squares joining borrowing").
 const List<(String, String)> listedFigurePairs = [
   ('figure_8', 'ecd_figure_eight'),
   ('hey', 'ecd_hey_for_four'),
+  ('allemande', 'sq_hand_turn'),
+  ('balance_the_ring', 'sq_balance'),
+  ('sq_do_si_do', 'ecd_back_to_back'),
+  ('sq_hey', 'ecd_hey_for_four'),
 ];
 
 /// The forms whose dances borrow each other's figures in this build: contra
@@ -317,7 +324,11 @@ const Map<DanceForm, List<DanceForm>> lendingOrder = {
 /// whose display name ([normalizeGlossaryName]) or ID stem (the ID after its
 /// form's prefix) equals X's; X's **twin** in F; or X's **listed pair** in F.
 /// A twin counts only in dances of its target's form, so ECD's hand turn
-/// stands for contra's allemande in English dances, never the reverse. The
+/// stands for contra's allemande in English dances, never the reverse. An
+/// alias's counterparts include its target move's, so an alias is shadowed
+/// whenever the figure it names is (the maintainer's decision, #2903 comment
+/// 7691973473, decision 3, "Follow the target"): contra's pass by, an alias of
+/// its pass through, is shadowed in English dances by ECD's pass through. The
 /// user's own figures are never counterparts (ADR-010 §7, question 5).
 @immutable
 final class FigureCounterparts {
@@ -446,8 +457,9 @@ final class FigureCounterparts {
   }
 
   /// The IDs of [moveId]'s counterparts among [danceForm]'s own figures:
-  /// namesakes, its twin and its listed pairs. Empty for a figure of the
-  /// dance's own form, and for one no taxonomy knows.
+  /// namesakes, its twin and its listed pairs, and for an alias its target
+  /// move's counterparts too. Empty for a figure of the dance's own form, and
+  /// for one no taxonomy knows.
   Set<String> counterpartsOf(String moveId, DanceForm danceForm) {
     final own = ownFigureForm(danceForm, registry: registry);
     final home = registry.formOfMoveId(moveId);
@@ -469,6 +481,12 @@ final class FigureCounterparts {
     if (twin != null) found.add(twin.id);
     for (final partner in _pairs[moveId] ?? const <String>{}) {
       if (registry.formOfMoveId(partner) == own) found.add(partner);
+    }
+    // An alias follows its target: whatever stands for the figure it names
+    // stands for it too. A target is a move, never an alias, so this goes
+    // one step.
+    if (homeTaxonomy.aliases[moveId] case final alias?) {
+      found.addAll(counterpartsOf(alias.targetMove, danceForm));
     }
     return found;
   }

@@ -147,7 +147,10 @@ another that:
     no mapping, such as contra's figure 8 and ECD's figure eight, or
     contra's hey and ECD's hey for four. Each shadows the other.
 
-  The user's own figures are not counterparts (§7, question 5).
+  An alias's counterparts include those of the figure it names, so an alias
+  is shadowed whenever that figure is (*the maintainer decided*, #2903
+  comment 7691973473, decision 3; see the end of §9). The user's own
+  figures are not counterparts (§7, question 5).
 - **Shadowed**: a figure of another form is shadowed in a dance when the
   dance's own form has a counterpart for it.
 - **A twin maps a figure fully** when every value the figure stores has a
@@ -330,7 +333,8 @@ question 7), and that a figure a twin maps fully is upgraded to it silently
   the upgrade can all use it, not only "Convert English dances".
 - **A listed-pair table** names two related figures of different forms with
   no mapping: contra's figure 8 and ECD's figure eight, and contra's hey and
-  ECD's hey for four. Both tables live with the taxonomies in
+  ECD's hey for four; since squares joined borrowing, four square pairs too
+  (the end of §9). Both tables live with the taxonomies in
   `compendium_core`, and the namesake report reads them, which gives it the
   extra pairs ADR-007 §5.1 asks for.
 - **The upgrade** rewrites a borrowed figure that a twin in the dance's own
@@ -1110,3 +1114,26 @@ is offered. *Agent's call:* of the borrowed figures named exactly, only the
 first moves to the front of the borrowed ones and keeps the last place
 when the dance's own fill the list; two of different lenders named
 exactly alike are namesakes, so the later is already left out.
+
+**Squares joining borrowing: counterparts for square calls.** *Agent's
+call* (recorded among the agent's calls in
+[#2903 comment 7691973473](https://github.com/ibanner56/CallersCompendium/issues/2903#issuecomment-7691973473)):
+four listed pairs that the namesake match misses, contra's allemande and
+square's hand turn, contra's balance the ring and square's balance,
+square's dosido and ECD's back to back, and square's hey and ECD's hey for
+four (`listedFigurePairs`). The rejected alternative wrote square twin
+tables now, which the maintainer's decision 4 in that comment left for
+later; a listed pair maps no values, so it upgrades no figure and leaves
+the twin tables' fingerprint, and the pass over the collection, as they
+were. *The maintainer decided* (comment 7691973473, decision 3, "Follow
+the target") that an alias is shadowed whenever the figure it names is:
+`counterpartsOf` adds an alias's target's counterparts to its own. With
+the shipped borrowing forms, contra and English, that changes one thing a
+user sees: contra's pass by, an alias of its pass through, which ECD's
+pass through stands for, is no longer offered in English dances' figure
+picker nor taken from a line typed or imported there. Contra's meltdown
+swing, an alias of its swing, is shadowed in English dances too, but it
+is not listed as a move and the readers store it as a swing, so no picker
+or reader offered it before. Squares' own dances and square calls are not
+borrowed yet, so the square pairs change nothing a user sees until they
+are.
