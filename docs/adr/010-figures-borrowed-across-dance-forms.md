@@ -796,20 +796,93 @@ one pull request per step, in this order. Each step updates this section.
    figure has no twin to become. A contra figure with a twin reaches an
    English dance with a stated count another way: chiefly a dance whose
    Type is changed from contra to English, since every figure picked in a
-   contra dance stores its usual count, and a change of Type keeps counts in
-   beats (`DanceEditorController.setForm`). That count is carried as it is,
-   so a pass through picked while the dance was contra and saved after it
-   was made English in 3/4 becomes a 2-beat `ecd_pass_through`, not the 3
-   beats the meter rule gives one with no count. *The maintainer decided*
+   contra dance stores its usual count. *The maintainer decided*
    (13 December 2026, [#2903](https://github.com/ibanner56/CallersCompendium/issues/2903#issuecomment-7679748359))
    that a change of Type from contra to English converts the count of each
    contra figure with an English twin into the new dance's bars, choosing
    that from the options put to them over storing whether a count was
-   seeded or typed and over leaving such counts in contra beats, and that
-   it lands as its own change after this one; until then such a count is
-   carried as it is. A sequence built in a contra dance keeps its span the
-   same way: the span is a stated count, carried as it is, though the same
-   figures outside a sequence would be counted in the new bars.
+   seeded or typed and over leaving such counts in contra beats. The editor
+   does so in the change of Type's own undo step
+   (`DanceEditorController.setForm`), by the rule the upgrade reads an
+   unstated count by (`contraCountInBars`, which `twinOf` also uses), in
+   the bar a save counts by (`danceBeatsPerBar`, after the phrases take the
+   dance's Meter or Counted in count): a pass through picked while the dance
+   was contra, 2 beats, is 3 beats once it is English in 3/4, and saves as
+   a 3-beat `ecd_pass_through`. In a bar of two, or where the phrases differ
+   in beats per bar, no count changes; nor does one that is no whole number
+   of the new beats or that its twin cannot hold, nor a use of one of the
+   caller's own compound figures (#709), which has no move or count of its
+   own (its count is its expansion's).
+   *The maintainer decided* (13 December 2026, [#2903](https://github.com/ibanner56/CallersCompendium/issues/2903#issuecomment-7682737117)):
+   "Convert once". The counts are converted only the first time an edit
+   makes a contra dance English; an Undo of that change arms the
+   conversion again (*agent's call:* a Redo of it disarms it again, as the
+   redone change converted). No later change of Type in the
+   same edit changes a count either way, so a dance changed back to contra
+   keeps its English counts, and English again converts none
+   (`DanceEditorController._countsInEnglishBars`, set by the first change
+   from contra to English; kept with each undo step, not persisted). The
+   maintainer chose this over the
+   agent's restore-on-change-back, which review kept finding holes in, and
+   over remembering each figure's conversion.
+   *Agent's call:* a dance opened English starts with the mark set, so
+   changing it to contra and back converts none of its counts: a stated
+   count in an English dance is in its own bars already, and a borrowed
+   contra figure the upgrade would map is a twin by its last save. The cost:
+   a figure picked while such a dance was briefly contra keeps its contra
+   count (a pass through stays 2 beats in 3/4). The rejected alternative
+   started every opened dance unmarked, which would re-count, on a change to
+   contra and back, a stated count the dance already held in its bars.
+   *Agent's call:* the mark is not persisted, so a dance opened again, or a
+   restored autosave draft, takes it from its form: one left contra after
+   its counts were converted (made English, then contra, then saved, or
+   the app closed before saving) converts them again on its next change to
+   English, a pass through picked in contra going 2, 3 and then 4½ (left
+   at 3, as no whole count) and a circle 8, 12 and 18 in 3/4. The rejected
+   alternative kept the mark in the autosave draft, a change to a
+   persisted format, and would still lose it for a dance saved contra.
+   *Agent's call:* a change to English from a square converts nothing and
+   leaves the mark as it is, so a later change from contra still converts.
+   The rejected alternative converted from a square too, beyond the
+   decision's "contra to English".
+   A change of Type from any other form, or from English to contra, changes
+   no count; a stated
+   count the upgrade meets anywhere else (an import, a sync, the pass over
+   the collection) is still carried as it is. A Meter typed after the dance
+   is made English already kept every count's bars, borrowed figures'
+   included (`onMeterChanged`, A2-02), so only a bar the dance states
+   before its Type changes needed the conversion.
+   *Agent's call:* a figure's count is converted only when, with the new
+   count, a twin maps it fully (`FigureCounterparts.fullTwin`), so a save
+   makes it the twin with that count. The rejected alternative converted
+   every figure the twin table lists, which would also re-count one the
+   save keeps borrowed (a roll away whose guiding dancer stays put, a count
+   too long for its twin), leaving a contra figure stating English bars.
+   *Agent's call:* a sequence's steps are converted with the other figures,
+   and a meanwhile's sides and a modifier's parts too, with a group's count
+   following its sides again where it did before. A contra dance's sequence
+   states no span of its own (the editor drops one when a dance is made
+   contra), so it counts its steps and its length follows them, with no
+   `sequence_span_mismatch`. A meanwhile's or modifier's count of its own
+   (one that does not follow its sides) is converted the same way, where
+   the result is a whole count within a count's bound (64 beats,
+   `ParamKind.beats`), when any figure in the group was. The
+   rejected alternatives converted top-level figures only, leaving a pass
+   through in a sequence two beats where the same figure beside it became
+   three, and kept a group's own count, leaving it shorter than its
+   converted sides; converting a group's count when none of its figures
+   was would leave it longer than them instead.
+   *Agent's call:* a converted count is marked as the caller's own
+   (`FigureDraft.beatsTouched`), as the same count is once the dance is
+   saved and reopened, so a later edit of a param that changes the move's
+   usual count (a swing's balance) does not set it back to the contra
+   usual count; it stays as converted, as a typed count does. The
+   rejected alternative had the count follow the new usual count in the
+   dance's bars, which needs the row editor's param rules
+   (`applyParamChange`) to know which counts are in English bars, a change
+   beyond the change of Type. A count rescaled by a Meter edit
+   (`rescaleFigureBars`) is not so marked and can still be set back, as
+   before this change.
    *Agent's call:* a length that is no whole number of the dance's beats
    (an odd contra count in a bar of three) has no twin there and stays
    borrowed; no shipped contra source of a twin has an odd count (every

@@ -100,7 +100,10 @@ an update adds a twin or changes how a figure becomes one. The
 change is an ordinary edit, so it syncs. Only what the figure already says is
 carried across, and a figure that says something its twin can't is left as
 it is. A dance's **Type** is never changed, so a contra dance keeps its contra
-figures.
+figures. When you change a dance's Type from Contra to English yourself, the
+contra figures with a twin first take their counts in the dance's bars, the
+first time only (see
+[When you change the Meter](#when-you-change-the-meter)).
 
 Any other figure the dance already holds from another type stays as it is.
 Between
@@ -1345,7 +1348,31 @@ A Meter given while the dance was another type is applied to the phrases the
 same way when you make it English, unless it states the same beats to the bar
 as it did when you changed the dance from English since opening it (an **Undo**
 or **Redo**, or a draft you restore, remembers that too); the figures keep their
-counts in beats, as that type counted them.
+counts in beats, as that type counted them, with one exception. Changing a
+dance from **Contra** to **English (ECD)** gives each contra figure that has an
+English twin its count in the new dance's bars, as if it had been picked
+there: a pass through picked while the dance was contra, 2 beats (one bar of
+two), becomes 3 beats in 3/4, and becomes an English pass through of 3 beats
+when you save. Sequences' steps change the same way, and so does the
+sequence's length, and a meanwhile's or modifier's count with the figures in
+it. Contra figures with no English twin, figures the English twin can't
+fully stand for, and your own combinations keep their counts. So does a count
+that would be no whole number of beats in the new bars, or more than the
+English figure can hold, and every count when the new bars are two beats, or
+when the phrases differ in beats to the bar. A converted count stays as it is
+when you later change one of the figure's settings, as a count you typed
+does. One **Undo** takes back the Type and the counts together. The counts
+are converted only the first time you make the dance English while you edit
+it: changing it back to **Contra** leaves them in English bars, and making it
+English again converts none. **Undo** that first change and the next change to
+English converts them again. A dance that was already English when you opened
+it converts none of its counts this way while you edit it, even a figure you
+pick while it is briefly Contra. The app remembers this only while you
+edit: if you leave a converted dance as **Contra** and open it again (or the
+app closes and you restore its draft), its next change to English converts the
+counts again, so a circle that became 12 beats in 3/4 becomes 18. Change it
+back to English before you leave it, or check the counts after. Changing a
+**Square** dance to English changes no count.
 
 #### When you change the phrases
 

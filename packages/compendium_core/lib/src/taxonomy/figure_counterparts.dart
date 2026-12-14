@@ -576,10 +576,10 @@ final class FigureCounterparts {
 /// count is carried as it is: one typed in an English dance's editor is in
 /// its bars already, and a stored count cannot say whether it was typed or
 /// seeded. One stored while the dance was contra (the contra editor seeds
-/// every picked figure's usual count, and a change of Type keeps counts in
-/// beats) is carried in contra's beats too, until a change of Type converts
-/// it (decided, not yet built: ADR-010 §9 step 5). Where [beatsPerBar] is
-/// null the count is kept as it danced, as before.
+/// every picked figure's usual count) is converted into the English dance's
+/// bars by the editor when the dance's Type changes from contra to English,
+/// by the same rule ([contraCountInBars]; ADR-010 §9 step 5), not here.
+/// Where [beatsPerBar] is null the count is kept as it danced, as before.
 ///
 /// [keepUnstatedCount] is for a step of a sequence that states one span for
 /// its steps (an English sequence, `formHasSequenceSpan`): such a step with
@@ -656,9 +656,8 @@ Figure? twinOf(
         beatsPerBar != null &&
         table.from == DanceForm.contra &&
         table.to == DanceForm.ecd) {
-      final scaled = danced * beatsPerBar;
-      if (scaled % contraBeatsPerBar != 0) return null;
-      danced = scaled ~/ contraBeatsPerBar;
+      danced = contraCountInBars(danced, beatsPerBar);
+      if (danced == null) return null;
     }
     final usual = target.effectiveParams(candidate)['beats'];
     if (danced != null && danced != usual) {
@@ -678,6 +677,23 @@ Figure? twinOf(
 /// these bars when it goes into an English dance.
 final int contraBeatsPerBar =
     PhraseStructure.standard.components.single.beatsPerBar;
+
+/// [contraBeats], a count of contra's beats ([contraBeatsPerBar] to a bar),
+/// as the same number of bars of [beatsPerBar] beats each: a contra pass
+/// through's 2 beats, one bar, are 3 beats in 3/4 and 2 in 2/2. Null when
+/// that is no whole number of beats (an odd contra count in a bar of three),
+/// which cannot be stored.
+///
+/// The one rule for a contra figure's count going into an English dance:
+/// [twinOf] reads an unstated count's usual length by it, and the dance
+/// editor converts each stated count by it when a dance's Type changes from
+/// contra to English (ADR-010 §9 step 5). Neither checks the result against
+/// a figure's largest count; the twin's validation does.
+int? contraCountInBars(int contraBeats, int beatsPerBar) {
+  final scaled = contraBeats * beatsPerBar;
+  if (scaled % contraBeatsPerBar != 0) return null;
+  return scaled ~/ contraBeatsPerBar;
+}
 
 /// A `who` [value] as the twin's [spec] holds it: a one-dancer set as a
 /// one-dancer list (contra's `who` in ECD's dancer list), and a one-dancer
