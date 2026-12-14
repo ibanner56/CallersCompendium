@@ -21858,13 +21858,13 @@
   "@danceCheckRunning": {
     "description": "Chip label on a contra dance's details and in the dance editor while the experimental choreography check runs."
   },
-  "danceCheckWorks": "Works",
+  "danceCheckWorks": "Verified",
   "@danceCheckWorks": {
-    "description": "Choreography check result: every figure could be danced and the set progresses as the dance marks it (ADR-008 §3.1 \"Works\")."
+    "description": "Choreography check result: every figure could be danced and the set progresses as the dance marks it (ADR-008 §3.1 \"Works\", which the app labels \"Verified\")."
   },
-  "danceCheckWorksIfProgressionAssumed": "Works, progression assumed",
+  "danceCheckWorksIfProgressionAssumed": "Verified, progression assumed",
   "@danceCheckWorksIfProgressionAssumed": {
-    "description": "Choreography check result: the figures work, but the dance does not mark which figure progresses, so the check assumed one. Must read as weaker than \"Works\"."
+    "description": "Choreography check result: the dance does not mark which figure progresses, so the check took its very last figure as the progression, and the figures work. Must read as weaker than \"Verified\"."
   },
   "danceCheckDoesNotProgress": "Doesn't progress",
   "@danceCheckDoesNotProgress": {
@@ -21880,11 +21880,11 @@
   },
   "danceCheckWorksBody": "Every figure can be danced from where the dancers stand, and the set progresses as the dance marks it.",
   "@danceCheckWorksBody": {
-    "description": "Explanation sheet body for the \"Works\" result."
+    "description": "Explanation sheet body for the \"Verified\" result."
   },
   "danceCheckWorksIfProgressionAssumedBody": "Every figure can be danced, and the set progresses if the dance progresses where the check assumed.",
   "@danceCheckWorksIfProgressionAssumedBody": {
-    "description": "Explanation sheet body for the \"Works, progression assumed\" result. Followed by where the check assumed the progression."
+    "description": "Explanation sheet body for the \"Verified, progression assumed\" result. Followed by where the check assumed the progression."
   },
   "danceCheckAssumedNote": "The dance doesn't mark where it progresses, so the check assumed it progresses here:",
   "@danceCheckAssumedNote": {
@@ -21962,9 +21962,9 @@
       }
     }
   },
-  "settingsExperimentalCheckChoreographyHeader": "Choreography check",
+  "settingsExperimentalCheckChoreographyHeader": "Dance validation",
   "@settingsExperimentalCheckChoreographyHeader": {
-    "description": "Header of the Experimental settings section for the choreography check (#1031)."
+    "description": "Header of the Experimental settings group for features that check a dance with the Rubric engine (#1031). Holds the Check choreography switch today; more Rubric features will join it."
   },
   "settingsExperimentalCheckChoreographyTitle": "Check choreography",
   "@settingsExperimentalCheckChoreographyTitle": {
@@ -21974,14 +21974,6 @@
   "@settingsExperimentalCheckChoreographySubtitle": {
     "description": "Subtitle of the Check choreography switch."
   },
-  "danceCheckDoesNotProgressIfProgressionAssumed": "Doesn't progress, progression assumed",
-  "@danceCheckDoesNotProgressIfProgressionAssumed": {
-    "description": "Choreography check result: \"Doesn't progress\", where the dance does not mark which figure progresses and the check assumed one, so the finding may be the guess's."
-  },
-  "danceCheckFigureDidNotFitIfProgressionAssumed": "A figure didn't fit, progression assumed",
-  "@danceCheckFigureDidNotFitIfProgressionAssumed": {
-    "description": "Choreography check result: \"A figure didn't fit\", where the dance does not mark which figure progresses and the check assumed one, so the finding may be the guess's."
-  },
   "danceCheckFigureDidNotFitUnnamedBody": "A figure couldn't be danced from where the dancers were standing.",
   "@danceCheckFigureDidNotFitUnnamedBody": {
     "description": "Explanation sheet body for \"A figure didn't fit\" when the figure can no longer be named."
@@ -21989,5 +21981,13 @@
   "danceCheckAssumedUnnamedNote": "The dance doesn't mark where it progresses, so the check assumed where.",
   "@danceCheckAssumedUnnamedNote": {
     "description": "Explanation sheet line when the choreography check assumed the progression but the figures it assumed can no longer be named."
+  },
+  "danceCheckNoProgressionBody": "The dance doesn't mark which figure is its progression, so the check can't tell where the set should end up.",
+  "@danceCheckNoProgressionBody": {
+    "description": "Explanation sheet body for \"Can't check yet\" when the dance marks no progression and the check will not guess one (it only accepts a guess on the dance's very last figure). Not a failure of the dance."
+  },
+  "danceCheckNoProgressionHint": "Mark the figure where the dance progresses when you edit the dance, and the check can run.",
+  "@danceCheckNoProgressionHint": {
+    "description": "Explanation sheet hint after the no-progression body, shown only where the dance can be edited."
   }
 }

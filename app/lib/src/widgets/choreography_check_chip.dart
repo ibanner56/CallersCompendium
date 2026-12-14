@@ -18,6 +18,7 @@ import '../data/choreography_check.dart';
 import '../data/figure_summary.dart';
 import '../data/user_figures_scope.dart';
 import '../theme/app_motion.dart';
+import '../theme/app_theme_extension.dart';
 import '../theme/app_spacing.dart';
 
 /// Names one of a dance's top-level figures (counted from 0) for the
@@ -123,9 +124,15 @@ class _ChoreographyCheckChipState extends State<ChoreographyCheckChip> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final result = _result;
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
+    // Tinted like the status chips (`StatusChip`): the result's colour as a
+    // tint behind an `onSurface` label, a full-colour border and an icon eased
+    // until it reads on the tint. The check while it runs is left untinted.
+    final color = result == null ? null : choreographyCheckColor(result, theme);
     // A button rather than a Chip: a chip's label stays on one line and fades
     // out at large text sizes, which could cut "progression assumed" off and
-    // leave what reads like a plain "Works" (ADR-008 §3.1).
+    // leave what reads like a plain "Verified" (ADR-008 §3.1).
     return Tooltip(
       message: l10n.danceCheckTooltip,
       child: OutlinedButton.icon(
@@ -134,9 +141,28 @@ class _ChoreographyCheckChipState extends State<ChoreographyCheckChip> {
               ? 'choreography-check-running'
               : 'choreography-check-chip',
         ),
+        style: color == null
+            ? null
+            : OutlinedButton.styleFrom(
+                backgroundColor: color.withValues(
+                  alpha: AppThemeExtension.statusTintAlpha,
+                ),
+                foregroundColor: scheme.onSurface,
+                // Hover, focus and press lighten the tint toward the surface,
+                // which keeps the label and icon readable; the token or
+                // onSurface as the overlay darkened it below AA in several
+                // palettes (`palette_contrast_test.dart`).
+                overlayColor: scheme.surface,
+                // Full colour: the token clears 3:1 on the surface, which a
+                // component boundary needs; a faded border would not.
+                side: BorderSide(color: color),
+              ),
         icon: Icon(
           result == null ? Icons.fact_check_outlined : _icon(result),
           size: 18,
+          color: color == null
+              ? null
+              : AppThemeExtension.statusIconColor(color, scheme),
         ),
         label: Text(
           result == null
@@ -172,13 +198,41 @@ class _ChoreographyCheckChipState extends State<ChoreographyCheckChip> {
   }
 
   // Each state its own icon, so a result that rests on a guess never looks
-  // like one that rests on the record (ADR-008 §3.1).
+  // like one that rests on the record (ADR-008 §3.1). A refusal never uses a
+  // dance status icon, so it does not read as the dance's Broken status.
   static IconData _icon(Verification result) => switch (result) {
     Works() => Icons.check_circle_outline,
     WorksIfProgressionAssumed() => Icons.help_outline,
-    DoesNotProgress() => Icons.info_outline,
-    FigureDidNotFit() => Icons.info_outline,
+    DoesNotProgress() => Icons.error_outline,
+    FigureDidNotFit() => Icons.extension_off_outlined,
     CannotCheckYet() => Icons.hourglass_empty,
+  };
+}
+
+/// The status colour the chip is tinted with for [result], from the theme's
+/// status tokens ([AppThemeExtension]), the ones the program and dance
+/// status chips use:
+///
+/// - a result that compiled, [Works] (labelled "Verified") and
+///   [WorksIfProgressionAssumed], takes `statusFinalized`, the "done" green;
+/// - one the check found wrong, [DoesNotProgress] and [FigureDidNotFit],
+///   takes `statusBroken`, the theme's error colour;
+/// - [CannotCheckYet], where the check declined the dance (a free-text or
+///   custom figure, one Rubric can't read yet, or a progression the dance
+///   doesn't mark), takes `statusDeprecated`, the neutral grey between the
+///   two.
+///
+/// Colour never carries the meaning alone: each result has its own label and
+/// icon. Without the extension (a bare test theme) it falls back to the
+/// scheme's own roles.
+Color choreographyCheckColor(Verification result, ThemeData theme) {
+  final ext = theme.extension<AppThemeExtension>();
+  final scheme = theme.colorScheme;
+  return switch (result) {
+    Works() ||
+    WorksIfProgressionAssumed() => ext?.statusFinalized ?? scheme.primary,
+    DoesNotProgress() || FigureDidNotFit() => ext?.statusBroken ?? scheme.error,
+    CannotCheckYet() => ext?.statusDeprecated ?? scheme.onSurfaceVariant,
   };
 }
 
@@ -186,22 +240,18 @@ class _ChoreographyCheckChipState extends State<ChoreographyCheckChip> {
 Iterable<int> figuresNamedBy(Verification result) => switch (result) {
   Works() => const [],
   WorksIfProgressionAssumed(:final assumed) => assumed,
-  DoesNotProgress(:final assumed) => assumed,
-  FigureDidNotFit(:final figure, :final assumed) => [?figure, ...assumed],
+  DoesNotProgress() => const [],
+  FigureDidNotFit(:final figure) => [?figure],
   CannotCheckYet(:final figure) => [?figure],
 };
 
-/// The chip's words for [result] (ADR-008 §3.1's five states). A finding
-/// that rests on an assumed progression says so on the chip itself.
+/// The chip's words for [result] (ADR-008 §3.1's five states). A pass that
+/// rests on an assumed progression says so on the chip itself.
 String choreographyCheckLabel(AppLocalizations l10n, Verification result) =>
     switch (result) {
       Works() => l10n.danceCheckWorks,
       WorksIfProgressionAssumed() => l10n.danceCheckWorksIfProgressionAssumed,
-      DoesNotProgress(:final assumed) when assumed.isNotEmpty =>
-        l10n.danceCheckDoesNotProgressIfProgressionAssumed,
       DoesNotProgress() => l10n.danceCheckDoesNotProgress,
-      FigureDidNotFit(:final assumed) when assumed.isNotEmpty =>
-        l10n.danceCheckFigureDidNotFitIfProgressionAssumed,
       FigureDidNotFit() => l10n.danceCheckFigureDidNotFit,
       CannotCheckYet() => l10n.danceCheckCannotCheckYet,
     };
@@ -270,10 +320,9 @@ class ChoreographyCheckSheet extends StatelessWidget {
       case WorksIfProgressionAssumed(assumed: final figures):
         say(l10n.danceCheckWorksIfProgressionAssumedBody);
         assumed(figures);
-      case DoesNotProgress(assumed: final figures):
+      case DoesNotProgress():
         say(l10n.danceCheckDoesNotProgressBody);
-        assumed(figures);
-      case FigureDidNotFit(figure: final index, assumed: final figures):
+      case FigureDidNotFit(figure: final index):
         final described = index == null ? null : describeFigure(index);
         if (index == null) {
           say(l10n.danceCheckNoFigurePerformsProgression);
@@ -283,9 +332,8 @@ class ChoreographyCheckSheet extends StatelessWidget {
           say(l10n.danceCheckFigureDidNotFitBody);
           figure(index);
         }
-        assumed(figures);
       case CannotCheckYet(reason: final reason, figure: final index):
-        _cannotCheck(l10n, reason, index, say, figure);
+        _cannotCheck(l10n, reason, index, say, figure, canEdit: canEdit);
     }
     say(l10n.danceCheckExperimentalNote);
 
@@ -321,9 +369,13 @@ class ChoreographyCheckSheet extends StatelessWidget {
     CannotCheckReason reason,
     int? index,
     void Function(String) say,
-    void Function(int?) figure,
-  ) {
+    void Function(int?) figure, {
+    required bool canEdit,
+  }) {
     switch (reason) {
+      case CannotCheckReason.progressionNotMarked:
+        say(l10n.danceCheckNoProgressionBody);
+        if (canEdit) say(l10n.danceCheckNoProgressionHint);
       case CannotCheckReason.freeText:
         say(l10n.danceCheckFreeTextBody);
       case CannotCheckReason.noFigures:

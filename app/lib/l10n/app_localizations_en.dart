@@ -16131,11 +16131,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get danceCheckRunning => 'Checking choreography…';
 
   @override
-  String get danceCheckWorks => 'Works';
+  String get danceCheckWorks => 'Verified';
 
   @override
   String get danceCheckWorksIfProgressionAssumed =>
-      'Works, progression assumed';
+      'Verified, progression assumed';
 
   @override
   String get danceCheckDoesNotProgress => 'Doesn\'t progress';
@@ -16211,8 +16211,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get settingsExperimentalCheckChoreographyHeader =>
-      'Choreography check';
+  String get settingsExperimentalCheckChoreographyHeader => 'Dance validation';
 
   @override
   String get settingsExperimentalCheckChoreographyTitle => 'Check choreography';
@@ -16222,18 +16221,18 @@ class AppLocalizationsEn extends AppLocalizations {
       'Shows on a contra dance\'s details and in the editor whether its figures can be danced in order and progress the set. What it reports may be a gap in the check, not in the dance.';
 
   @override
-  String get danceCheckDoesNotProgressIfProgressionAssumed =>
-      'Doesn\'t progress, progression assumed';
-
-  @override
-  String get danceCheckFigureDidNotFitIfProgressionAssumed =>
-      'A figure didn\'t fit, progression assumed';
-
-  @override
   String get danceCheckFigureDidNotFitUnnamedBody =>
       'A figure couldn\'t be danced from where the dancers were standing.';
 
   @override
   String get danceCheckAssumedUnnamedNote =>
       'The dance doesn\'t mark where it progresses, so the check assumed where.';
+
+  @override
+  String get danceCheckNoProgressionBody =>
+      'The dance doesn\'t mark which figure is its progression, so the check can\'t tell where the set should end up.';
+
+  @override
+  String get danceCheckNoProgressionHint =>
+      'Mark the figure where the dance progresses when you edit the dance, and the check can run.';
 }

@@ -975,7 +975,7 @@ final List<SettingsSearchEntry> settingsSearchIndex = [
   // Experimental
   //
   // Experimental is a pane of collapsible groups, in this order: Repertoire,
-  // Choreography check, Suggestions, Event rules, Weekends and series, Calling cards, Device Sync
+  // Dance validation, Suggestions, Event rules, Weekends and series, Calling cards, Device Sync
   // and Developer options. A row a group shows only while its feature is on
   // carries that feature's predicate.
   SettingsSearchEntry(
@@ -991,7 +991,15 @@ final List<SettingsSearchEntry> settingsSearchIndex = [
     SettingsSection.experimental,
     (l) => l.settingsExperimentalCheckChoreographyTitle,
     groups: ['check-choreography-section'],
-    keywords: ['choreography check', 'check', 'validate', 'flow', 'errors'],
+    keywords: [
+      'dance validation',
+      'validation',
+      'choreography check',
+      'check',
+      'validate',
+      'flow',
+      'errors',
+    ],
   ),
   SettingsSearchEntry(
     'experimental.suggestions',
