@@ -1,6 +1,8 @@
 import 'dart:convert';
 
 import 'package:compendium_core/compendium_core.dart';
+import 'package:compendium_core/src/imports/callersbox_figure_dialect.dart'
+    show tcbLongWaveHolds;
 import 'package:test/test.dart';
 import '../figures_support.dart';
 
@@ -261,6 +263,42 @@ void main() {
         (await _figuresFor(['(0) Form long wave (1R)'])).single.isCustom,
         isTrue,
       );
+    });
+  });
+
+  group('tcbLongWaveHolds reads the wider balance shapes only on request', () {
+    // The forming line's only caller screens a field for a letter first, so
+    // no line of text reaches the difference: the default is held here.
+    test('a facing alone is no hold unless it is a balance reading', () {
+      expect(tcbLongWaveHolds('twos face in'), isNull);
+      expect(tcbLongWaveHolds('twos face in', facingRequired: false), isNull);
+      expect(tcbLongWaveHolds('twos face in', balanceReading: true), {
+        'who': 'twos',
+      });
+    });
+
+    test('a couple code is no hold unless it is a balance reading', () {
+      expect(tcbLongWaveHolds('1r', facingRequired: false), isNull);
+      expect(tcbLongWaveHolds('1r, twos face in'), isNull);
+      expect(tcbLongWaveHolds('1r', balanceReading: true), {
+        'whom': 'ones',
+        'whomHand': 'right',
+        'who': _unspecified,
+      });
+    });
+
+    test('a couple code beside a second hold, and M or W, stay refused', () {
+      expect(tcbLongWaveHolds('1r, n2l', balanceReading: true), isNull);
+      expect(tcbLongWaveHolds('n2l, 1r', balanceReading: true), isNull);
+      expect(tcbLongWaveHolds('mr', balanceReading: true), isNull);
+      expect(
+        tcbLongWaveHolds('wl, twos face in', balanceReading: true),
+        isNull,
+      );
+    });
+
+    test('a pair with no facing still needs one on a balance', () {
+      expect(tcbLongWaveHolds('nr', balanceReading: true), isNull);
     });
   });
 
