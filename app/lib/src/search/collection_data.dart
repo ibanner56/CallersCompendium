@@ -160,7 +160,7 @@ class CollectionData {
   final String? callerFilter;
 
   /// Per-dance calling tallies (all vs. performed) for the whole collection,
-  /// loaded once so [DanceListTile] can render its "called ×N" chip honoring
+  /// loaded once so [DanceListTile] can render its ×N call-count chip honoring
   /// the "Require mark-performed" setting without an N+1 per-row query. Dances
   /// never called are absent (treated as zero by [entryFor]).
   final Map<String, DanceCallCounts> callCounts;

@@ -3448,7 +3448,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settingsGeneralRequirePerformedForHistorySubtitle =>
-      'Decides what counts as called. When on, only slots marked performed count anywhere calling history is read: the history list, called ×N, the Called filter and the Last called sort. When off, a slot counts as soon as its program contains the dance. Overrides the four settings below.';
+      'Decides what counts as called. When on, only slots marked performed count anywhere calling history is read: the history list, the ×N call count, the Called filter and the Last called sort. When off, a slot counts as soon as its program contains the dance. Overrides the four settings below.';
 
   @override
   String get settingsGeneralShowPerformedTogglesTitle =>
@@ -4852,7 +4852,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String collectionCalledBadge(int count) {
-    return 'called ×$count';
+    return '×$count';
   }
 
   @override

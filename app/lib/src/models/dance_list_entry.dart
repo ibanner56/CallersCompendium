@@ -32,7 +32,7 @@ class DanceListEntry {
   final List<({String label, String value})> listCustomFields;
 
   /// How many times this dance has been called (all vs. performed-only),
-  /// loaded once for the whole list. Drives the "called ×N" chip; the tile
+  /// loaded once for the whole list. Drives the ×N call-count chip; the tile
   /// picks the tally matching the active "Require mark-performed" setting.
   final DanceCallCounts callCounts;
   final DateTime? lastCalled;

@@ -5,7 +5,7 @@ import 'package:flutter/widgets.dart';
 /// `RequirePerformedForHistoryScope` exposes "Require mark performed".
 ///
 /// When `true`, a program with no event date counts nowhere calling history is
-/// read: the "called ×N" count, the Called filter, the dance's history rows,
+/// read: the ×N call count, the Called filter, the dance's history rows,
 /// the Last-called sort, venue counts and half stats. When `false` (the
 /// default) a program counts whether or not it is dated. Descendants that call
 /// [RequireEventDateForHistoryScope.of] rebuild automatically when the setting

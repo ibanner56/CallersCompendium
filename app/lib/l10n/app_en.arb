@@ -4398,7 +4398,7 @@
   "@settingsGeneralRequirePerformedForHistoryTitle": {
     "description": "Title of the General settings toggle that limits dance calling history to program slots marked performed."
   },
-  "settingsGeneralRequirePerformedForHistorySubtitle": "Decides what counts as called. When on, only slots marked performed count anywhere calling history is read: the history list, called ×N, the Called filter and the Last called sort. When off, a slot counts as soon as its program contains the dance. Overrides the four settings below.",
+  "settingsGeneralRequirePerformedForHistorySubtitle": "Decides what counts as called. When on, only slots marked performed count anywhere calling history is read: the history list, the ×N call count, the Called filter and the Last called sort. When off, a slot counts as soon as its program contains the dance. Overrides the four settings below.",
   "@settingsGeneralRequirePerformedForHistorySubtitle": {
     "description": "Subtitle explaining the require-mark-performed calling history toggle."
   },
@@ -6232,7 +6232,7 @@
       }
     }
   },
-  "collectionCalledBadge": "called ×{count}",
+  "collectionCalledBadge": "×{count}",
   "@collectionCalledBadge": {
     "description": "Compact chip on a dance row showing how many times it has been called (× is the multiplication sign).",
     "placeholders": {

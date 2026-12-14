@@ -9,6 +9,7 @@ import 'package:compendium_app/src/data/canonical_discouraged_terms_scope.dart';
 import 'package:compendium_app/src/data/require_event_date_for_history_scope.dart';
 import 'package:compendium_app/src/data/require_performed_for_history_scope.dart';
 import 'package:compendium_app/src/models/dance_list_entry.dart';
+import 'package:compendium_app/src/search/facet_labels.dart';
 import 'package:compendium_app/src/theme/set_list_accents.dart';
 import 'package:compendium_app/src/widgets/dance_form_icon.dart';
 import 'package:compendium_app/src/widgets/dance_list_tile.dart';
@@ -298,7 +299,7 @@ void main() {
     expect(title.style, expected);
   });
 
-  group('called ×N chip', () {
+  group('×N chip (called count)', () {
     final chipKey = const ValueKey('called-count-d1');
 
     testWidgets('is hidden when the dance has never been called', (
@@ -320,7 +321,7 @@ void main() {
       final label = tester.widget<Text>(
         find.descendant(of: chip, matching: find.byType(Text)),
       );
-      expect(label.data, 'called ×3');
+      expect(label.data, '×3');
       expect(label.semanticsLabel, 'called 3 times');
     });
 
@@ -332,7 +333,7 @@ void main() {
       final label = tester.widget<Text>(
         find.descendant(of: find.byKey(chipKey), matching: find.byType(Text)),
       );
-      expect(label.data, 'called ×1');
+      expect(label.data, '×1');
       expect(label.semanticsLabel, 'called 1 time');
     });
 
@@ -347,7 +348,7 @@ void main() {
         final label = tester.widget<Text>(
           find.descendant(of: find.byKey(chipKey), matching: find.byType(Text)),
         );
-        expect(label.data, 'called ×1');
+        expect(label.data, '×1');
         expect(label.semanticsLabel, 'called 1 time');
       },
     );
@@ -392,18 +393,18 @@ void main() {
         Text label() => tester.widget<Text>(
           find.descendant(of: find.byKey(chipKey), matching: find.byType(Text)),
         );
-        expect(label().data, 'called ×3');
+        expect(label().data, '×3');
 
         // Flip the setting on — the InheritedNotifier rebuilds the tile with
         // the performed-only tally, without any reload of the list.
         notifier.value = true;
         await tester.pump();
-        expect(label().data, 'called ×1');
+        expect(label().data, '×1');
 
         // Flip back off — the tile returns to the all-occurrences tally.
         notifier.value = false;
         await tester.pump();
-        expect(label().data, 'called ×3');
+        expect(label().data, '×3');
       },
     );
 
@@ -443,21 +444,55 @@ void main() {
         Text label() => tester.widget<Text>(
           find.descendant(of: find.byKey(chipKey), matching: find.byType(Text)),
         );
-        expect(label().data, 'called ×4');
+        expect(label().data, '×4');
 
         eventDate.value = true;
         await tester.pump();
-        expect(label().data, 'called ×2');
+        expect(label().data, '×2');
 
         performed.value = true;
         await tester.pump();
-        expect(label().data, 'called ×1');
+        expect(label().data, '×1');
 
         eventDate.value = false;
         await tester.pump();
-        expect(label().data, 'called ×3');
+        expect(label().data, '×3');
       },
     );
+  });
+
+  group('formation glyph turns for a Becket', () {
+    Finder formationGlyph() =>
+        find.byWidgetPredicate((w) => w is Icon && w.icon == formationIcon);
+
+    testWidgets('a Becket (CW or CCW) turns the glyph a quarter turn clockwise', (
+      tester,
+    ) async {
+      for (final shape in [
+        FormationShape.becketCw,
+        FormationShape.becketCcw,
+      ]) {
+        await _pump(tester, _entry(formation: Formation(shape)));
+        final turned = find.ancestor(
+          of: formationGlyph(),
+          matching: find.byType(RotatedBox),
+        );
+        expect(turned, findsOneWidget, reason: '$shape');
+        expect(tester.widget<RotatedBox>(turned).quarterTurns, 1);
+      }
+    });
+
+    testWidgets('other formations keep the glyph upright', (tester) async {
+      await _pump(
+        tester,
+        _entry(formation: const Formation(FormationShape.dupleImproper)),
+      );
+      expect(formationGlyph(), findsOneWidget);
+      expect(
+        find.ancestor(of: formationGlyph(), matching: find.byType(RotatedBox)),
+        findsNothing,
+      );
+    });
   });
 
   group('formation label colour (issue #367)', () {

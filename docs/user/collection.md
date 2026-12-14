@@ -54,7 +54,7 @@ appears once your collection has a dance. You can sort by:
 - **Recently added** — newest additions first, handy just after an
   [import](./glossary.md#import).
 - **Last called** — the dances you have called most recently, first, by the
-  same rules as the "called ×N" count: the
+  same rules as the ×N call count on each row: the
   [calling history settings](./settings.md#calling-history) decide which
   programs count, and an alternate counts only once marked performed. Each
   dance is dated by its program's event date, else when its slot was marked
@@ -63,7 +63,7 @@ appears once your collection has a dance. You can sort by:
   [Recency and history order](./settings.md#recency-and-history-order) can leave
   undated programs, or slots not marked performed, out of this date: a dance
   whose only calls are left out then sorts with the dances you have not called,
-  and still shows "called ×N".
+  and still shows its ×N count.
 - **Best match** — how well each dance matches your words. This one is offered
   only for a short search — one or two characters — in **All fields**, with no
   **Filters**, **Advanced** or **By phrase** choices set. If Best match is
@@ -922,9 +922,9 @@ The page has these sections:
 - **Repeats per venue**: each venue where you called a dance more than once in
   the period, and those dances.
 
-A call here is exactly what **called ×N** on a Collection row counts, under the
+A call here is exactly what the **×N** count on a Collection row counts, under the
 [Calling history settings](./settings.md#calling-history): if a row says
-"called ×3", **All time** shows 3 for that dance. A period counts calls the way
+a row showing ×3 means **All time** shows 3 for that dance. A period counts calls the way
 **Within** does.
 
 Select a dance to open it. Select any other row and the Collection shows the

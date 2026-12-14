@@ -345,7 +345,7 @@ class _DanceListScreenState extends State<DanceListScreen>
   /// Whether calling history tracks all callers — read from
   /// [TrackHistoryForAllCallersScope] in [didChangeDependencies] and updated
   /// live when the user toggles the General setting (issue #583). When `false`
-  /// and a default caller is configured, the per-dance "called ×N" / last-called
+  /// and a default caller is configured, the per-dance ×N call count / last-called
   /// data is scoped to that caller's programs, so a change re-runs [_boot].
   bool _trackHistoryForAllCallers = false;
 
@@ -4499,7 +4499,7 @@ class _DanceListScreenState extends State<DanceListScreen>
       onTagTap: _applyExternalTagFilter,
       // No reload when the sheet closes: the sheet's write goes to
       // `program_slots`, which the live tallies subscription watches, so the
-      // "called ×N" badge updates itself (issue #768, gap 2 — this used to
+      // ×N call-count chip updates itself (issue #768, gap 2 — this used to
       // depend on a broadcast reaching a mounted scope).
       onAddToProgram: () => showAddToProgramSheet(
         context,

@@ -3480,9 +3480,9 @@
   "@settingsGeneralRequirePerformedForHistoryTitle": {
     "x-sourceSha256": "c229e5493c13424977f1ffd0e094821fb9822043e8210e315b0a45629debb6ee"
   },
-  "settingsGeneralRequirePerformedForHistorySubtitle": "Bepaalt wat als gecalld telt. Als ingeschakeld, tellen alleen slots die als uitgevoerd zijn gemarkeerd overal waar callerhistorie wordt gelezen: de historielijst, gecalld ×N, het filter Gecalld en de sortering op laatst gecalld. Als uitgeschakeld, telt een slot zodra het programma de dans bevat. Gaat vóór de vier instellingen hieronder.",
+  "settingsGeneralRequirePerformedForHistorySubtitle": "Bepaalt wat als gecalld telt. Als ingeschakeld, tellen alleen slots die als uitgevoerd zijn gemarkeerd overal waar callerhistorie wordt gelezen: de historielijst, het aantal calls (×N), het filter Gecalld en de sortering op laatst gecalld. Als uitgeschakeld, telt een slot zodra het programma de dans bevat. Gaat vóór de vier instellingen hieronder.",
   "@settingsGeneralRequirePerformedForHistorySubtitle": {
-    "x-sourceSha256": "d3145fcbcff60ed81348b5e51f6f14a2955414925579a05988fe7bfe0a8e01f0"
+    "x-sourceSha256": "c57fe5cbb3c3e81580b073a7def34a5ccd59ff6da81979456fb4a0441168d663"
   },
   "settingsGeneralShowPerformedTogglesTitle": "Schakelaars voor ‘markeren als uitgevoerd’ tonen",
   "@settingsGeneralShowPerformedTogglesTitle": {
@@ -4884,9 +4884,9 @@
   "@collectionSelectDanceLabel": {
     "x-sourceSha256": "feaae900731e9dded3fc892156f7b644d0e954bc7dc721a0e37174375281ee33"
   },
-  "collectionCalledBadge": "gecalld ×{count}",
+  "collectionCalledBadge": "×{count}",
   "@collectionCalledBadge": {
-    "x-sourceSha256": "fd459e1ff69128391990a06ff3815b46479e95b62712393f23167fb2ac383f22"
+    "x-sourceSha256": "816c0b505ef0ed3a1a7433989ad30379d17eb53f01a0e3074da6dfa5ff4e2a85"
   },
   "collectionCalledBadgeSemantic": "{count, plural, =1{1 keer gecalld} other{{count} keer gecalld}}",
   "@collectionCalledBadgeSemantic": {
