@@ -39,10 +39,13 @@ it here.
 | Perform card | `perform_card.dart`; `perform_program_screen.dart` | `Text`, under two 56 px translucent edge `GestureDetector`s that turn pages |
 
 Which text does a copy contain today? **Copy dance** builds `danceToPlainText`
-from the dance's dialect: the caller's active dialect, with larks and robins
-where a choreographer asked (`DanceDetailScreen._danceDialect`, resolved in
-`_exportMenu` and `_overflowMenu` in `dance_detail_screen.dart`). It does not
-use the `dialect` local that `_buildBody` renders with. So it follows the
+from the dance's dialect: the caller's active dialect for the dance's form, with
+a figure borrowed from another form named in that form's dialect (ADR-010 §4.7)
+and larks and robins where a choreographer asked
+(`DanceDetailScreen._danceDialect`, resolved in `_exportMenu` and
+`_overflowMenu` in `dance_detail_screen.dart`). It does not use the `dialect`
+local that `_buildBody` renders with, which swaps in canonical wording while the
+switch is on. So it follows the
 dialect but **ignores the Canonical switch**: with the switch on, the page shows
 canonical wording (figures, formation line, calling notes, walkthrough and
 custom fields) and **Copy dance** still writes the dialect's. Its figures use
