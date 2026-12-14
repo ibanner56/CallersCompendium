@@ -160,14 +160,8 @@ class _DanceDetailsAndShorthandsSectionState
           subtitle: Text(l10n.settingsDialectCanonicalFigureTextSubtitle),
           isThreeLine: true,
         ),
-        SwitchListTile(
-          key: const ValueKey('dialect-canonical-discouraged-terms'),
-          value: _canonicalDiscouragedTerms,
-          onChanged: _onCanonicalDiscouragedTermsChanged,
-          title: Text(l10n.settingsDialectCanonicalDiscouragedTermsTitle),
-          subtitle: Text(l10n.settingsDialectCanonicalDiscouragedTermsSubtitle),
-          isThreeLine: true,
-        ),
+        // Directly under Canonical figure text, the switch that enables it, so
+        // the grayed-out row reads as belonging to the one above it.
         SwitchListTile(
           key: const ValueKey('dialect-dance-detail-canonical'),
           value: _defaultRendering == DanceDetailRendering.canonical,
@@ -180,6 +174,14 @@ class _DanceDetailsAndShorthandsSectionState
               : null,
           title: Text(l10n.settingsDefaultsCanonicalTitle),
           subtitle: Text(l10n.settingsDefaultsCanonicalSubtitle),
+          isThreeLine: true,
+        ),
+        SwitchListTile(
+          key: const ValueKey('dialect-canonical-discouraged-terms'),
+          value: _canonicalDiscouragedTerms,
+          onChanged: _onCanonicalDiscouragedTermsChanged,
+          title: Text(l10n.settingsDialectCanonicalDiscouragedTermsTitle),
+          subtitle: Text(l10n.settingsDialectCanonicalDiscouragedTermsSubtitle),
           isThreeLine: true,
         ),
         SwitchListTile(

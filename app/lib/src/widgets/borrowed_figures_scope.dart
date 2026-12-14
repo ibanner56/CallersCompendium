@@ -14,7 +14,8 @@ import 'package:flutter/widgets.dart';
 /// pasted line the dance's own figures leave unrecognized is read with the
 /// other borrowing form's grammar ([danceForm], ADR-010 §4.4), and becomes
 /// that form's figures when the whole line reads and none has a counterpart
-/// in the dance (`parseFreeTextFigureEntry`'s `danceForm`). The words a note
+/// in the dance, or else, side by side, for each side of a meanwhile line
+/// that reads so (`parseFreeTextFigureEntry`'s `danceForm`). The words a note
 /// or custom text marks are not: they stay with [entryTaxonomy]. A borrowed
 /// figure the dance's own form has no counterpart for carries its form's
 /// label on its row ([FigureCounterparts.isLabelledBorrowing]).
