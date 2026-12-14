@@ -911,7 +911,7 @@ user-visible configuration first shipped in the **Experimental** settings pane
 rather than a new top-level pane: a deliberate, temporary departure from spec
 §6.1's "top-level Settings blade" that changed presentation only, leaving every
 normative MUST unchanged. It has since been promoted: Device Sync is its own
-Settings section, between Defaults and Updates, as §6.1 asks.
+Settings section (between Defaults and Updates), as §6.1 asks.
 
 All three PRs are complete: #1331 (enablement/status), #1332 (pairing/
 disclosures/replacement), and the `sync_exclude_imports` filter and §6.13

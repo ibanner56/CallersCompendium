@@ -189,9 +189,10 @@ program against your rules](./programs.md#check-your-program-against-your-rules)
 
 ## Experimental
 
-Features that are still being shaped. Each one sits in its own section of
-**Settings ▸ Experimental**, is off until you turn it on, and can change before
-it becomes a regular feature. The guides mark these features *Experimental*,
+Features that are still being shaped. Most sit in their own section of
+**Settings ▸ Experimental**; [Device Sync](#device-sync) has a section of its
+own in Settings. Each is off until you turn it on, and can change before it
+becomes a regular feature. The guides mark these features *Experimental*,
 and each guide says how to turn its feature on.
 
 ## Figure

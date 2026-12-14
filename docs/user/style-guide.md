@@ -68,8 +68,8 @@ in-app. Keep it working hard:
 - **Don't add status columns or progress markers.** The hub describes what the
   app does today; anything unfinished is not documented yet.
 - **Document a feature where the reader uses it, not where it is switched on.**
-  A feature that sits behind a switch in **Settings ▸ Experimental** gets its
-  how-to in the task guide it belongs to (Device Sync has a guide of its own;
+  An experimental feature (most sit behind a switch in **Settings ▸
+  Experimental**) gets its how-to in the task guide it belongs to (Device Sync has a guide of its own;
   Suggestions, Event rules, and Weekends and series live
   in Programs; Repertoire in Collection; Calling cards in Share, print and
   export). That how-to starts by saying how to turn the feature on. The

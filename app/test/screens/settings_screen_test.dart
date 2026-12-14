@@ -7560,7 +7560,7 @@ void main() {
 
       await tester.enterText(find.byKey(searchField), 'disconnect');
       await tester.pumpAndSettle();
-      // Not connected: Experimental has no such row, so it is not offered.
+      // Not connected: Device Sync has no such row, so it is not offered.
       expect(find.byKey(disconnect), findsNothing);
 
       await harness.repos.settings.set('sync_id', 'alpha-bravo-charlie-delta');
@@ -7575,6 +7575,17 @@ void main() {
 
       // Connected: the results follow the state while the query stays typed.
       expect(find.byKey(disconnect), findsOneWidget);
+
+      // And choosing it, on a window too short to show the row at first,
+      // brings the row near the foot of the page into view.
+      await tester.binding.setSurfaceSize(const Size(1000, 420));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(disconnect));
+      await tester.pumpAndSettle();
+      expect(
+        find.byKey(const ValueKey('sync-disconnect')).hitTestable(),
+        findsOneWidget,
+      );
     });
 
     testWidgets('the custom date pattern is not offered while Date format is '
