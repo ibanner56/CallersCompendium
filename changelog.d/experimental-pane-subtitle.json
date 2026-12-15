@@ -1,9 +1,0 @@
-{
-  "id": "experimental-pane-subtitle",
-  "user_visible": true,
-  "app": {
-    "changed": [
-      "The Experimental settings pane no longer has an “Experimental” heading at its top. Its subtitle now reads “New features may appear here while they are still in development. These features are experimental and their results may be mixed.” The subtitle is translated into each language the app is available in."
-    ]
-  }
-}

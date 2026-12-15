@@ -1,9 +1,0 @@
-{
-  "id": "language-region-into-general",
-  "user_visible": true,
-  "app": {
-    "changed": [
-      "The app language, date format and first day of week now sit at the top of Settings ▸ General, under Language and Formats. The separate Language & region section is gone from the Settings list; searching for a setting still takes you straight to it."
-    ]
-  }
-}

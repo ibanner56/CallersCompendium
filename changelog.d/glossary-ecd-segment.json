@@ -1,9 +1,0 @@
-{
-  "id": "glossary-ecd-segment",
-  "user_visible": true,
-  "app": {
-    "changed": [
-      "In the Glossary, the choice at the top for English dances now reads \"ECD\" where it read \"English (ECD)\". Elsewhere in the app, you still see the full name."
-    ]
-  }
-}

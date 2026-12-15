@@ -15,6 +15,16 @@ from `## [0.7.0]` down were written by hand before the fragments took over.
 
 ## [Unreleased]
 
+## [0.8.0] - 2026-12-14
+
+### Changed
+
+- **Deploy this server before any client that syncs Dance details beside the figures.** The settings privacy registry the server is built with now classifies `dance_details_side_panel` as shareable, so the server admits it (the generated sync allow-list records this). A server built before this refuses it as non-shareable, which stops that device sharing until the server is updated. No wire version change.
+- Built for app schema v42 → v43 (`kCompendiumSchemaVersion`). **Deploy this server before any client that sends a dance's tempo syncs with it.** The generated sync allow-list now accepts the `dance` record field `tempo` (an English dance's beats per minute); a server built before it refuses such a dance as carrying a non-shareable field, which stops that device sharing until the server is updated. No wire version change.
+- **Deploy this server before any client that sends a dance's beats per bar syncs with it.** The generated sync allow-list now accepts the `dance` record field `beatsPerBar` (the beats a bar of an English dance is counted in); a server built before it refuses such a dance as carrying a non-shareable field, which stops that device sharing until the server is updated. No wire version change; still app schema v43.
+- **Deploy this server before any client that syncs the navigation bar settings.** The settings privacy registry the server is built with now classifies `horizontal_top_nav` and `horizontal_top_nav_size` as shareable, so the server admits them (the generated sync allow-list records this). A server built before this refuses them as non-shareable, which stops that device sharing until the server is updated. No wire version change.
+- **Deploy this server before any client on app 1.0.0 that syncs the figure count format or Check choreography settings.** The settings privacy registry the server is built with now classifies `figure_count_format_contra`, `figure_count_format_ecd`, `figure_count_format_square` (how a figure's count is written, per dance form) and `check_choreography` (the experimental Check choreography toggle) as shareable, so the server admits them (the generated sync allow-list records this). A server built before this refuses them as non-shareable with `422`, which stops that device sharing until the server is updated. No wire version change.
+
 ## [0.7.0] - 2026-12-11
 
 ### Changed

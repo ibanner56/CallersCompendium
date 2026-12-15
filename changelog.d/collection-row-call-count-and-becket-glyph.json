@@ -1,9 +1,0 @@
-{
-  "id": "collection-row-call-count-and-becket-glyph",
-  "user_visible": true,
-  "app": {
-    "changed": [
-      "On a Collection row, the call count chip now reads just ×N beside its megaphone icon; the screen-reader label still says how many times the dance was called. A Becket's formation icon is turned a quarter turn, so Becket rows stand out from the other formations."
-    ]
-  }
-}

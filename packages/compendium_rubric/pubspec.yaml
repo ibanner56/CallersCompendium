@@ -5,7 +5,7 @@ description: >-
   resulting state against a named success criterion. Pure Dart (Flutter-free,
   per ADR-001), sharing the dance representation and figure taxonomy defined
   by compendium_core.
-version: 0.1.0
+version: 0.2.0
 publish_to: none
 repository: https://github.com/ibanner56/CallersCompendium
 resolution: workspace

@@ -1,9 +1,0 @@
-{
-  "id": "settings-diagnostics-after-experimental",
-  "user_visible": true,
-  "app": {
-    "changed": [
-      "Settings: Diagnostics now comes after Experimental in the list of sections, just above About. Search results in Settings follow the same order."
-    ]
-  }
-}

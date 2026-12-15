@@ -1,9 +1,0 @@
-{
-  "id": "dialect-settings-tidy",
-  "user_visible": true,
-  "app": {
-    "changed": [
-      "In Settings ▸ Dialect, the New dialect and Duplicate buttons line up under the dance-type selector, and Open dance details in canonical terms now sits directly under Canonical figure text, the switch that turns it on."
-    ]
-  }
-}
