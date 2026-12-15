@@ -111,8 +111,28 @@ void main() {
         ('balance_the_ring', 'sq_balance'),
         ('sq_do_si_do', 'ecd_back_to_back'),
         ('sq_hey', 'ecd_hey_for_four'),
+        ('sq_pass_by', 'ecd_pass_through'),
       });
-      expect(listedFigurePairs, hasLength(6));
+      expect(listedFigurePairs, hasLength(7));
+    });
+
+    test("square's pass by is shadowed in an English dance, which has a pass "
+        'through of its own (the maintainer, 14 December 2026, #2903)', () {
+      final c = shippedCounterparts;
+      // Control: contra's pass by, an alias of its pass through, already
+      // stands for both square calls, and English's pass through is
+      // square's pass through's namesake.
+      expect(c.counterpartsOf('pass_by', DanceForm.square), {
+        'sq_pass_by',
+        'sq_pass_through',
+      });
+      expect(c.isShadowed('ecd_pass_through', DanceForm.square), isTrue);
+      expect(c.counterpartsOf('sq_pass_by', DanceForm.ecd), {
+        'ecd_pass_through',
+      });
+      expect(c.isShadowed('sq_pass_by', DanceForm.ecd), isTrue);
+      // A contra dance is unaffected: contra's pass by stood for it already.
+      expect(c.isShadowed('sq_pass_by', DanceForm.contra), isTrue);
     });
 
     test('the listed pairs do not change the twin tables\' fingerprint', () {
