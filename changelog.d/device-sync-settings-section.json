@@ -1,9 +1,0 @@
-{
-  "id": "device-sync-settings-section",
-  "user_visible": true,
-  "app": {
-    "changed": [
-      "Device Sync has its own section in Settings, between Defaults and Updates, instead of a group inside Experimental. Its settings are the same, and it is still an experimental feature that is off until you turn it on."
-    ]
-  }
-}
