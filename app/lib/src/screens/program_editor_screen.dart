@@ -631,8 +631,8 @@ class _ProgramEditorScreenState extends State<ProgramEditorScreen>
   /// flag [_hideAlternates].
   bool _showMatrixAlternates = true;
 
-  /// Whether the on-screen matrix replaces comparable presence glyphs with
-  /// phrase labels. This is transient and deliberately never exported.
+  /// Whether the on-screen matrix shows phrase labels alongside priority
+  /// glyphs. This is transient and deliberately never exported.
   bool _showMatrixPhrases = false;
 
   /// Debounced autosave timer for the in-progress draft (issue #436). Persists

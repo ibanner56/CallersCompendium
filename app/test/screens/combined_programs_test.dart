@@ -383,6 +383,47 @@ void main() {
       expect(find.text('1st'), findsNothing);
     });
 
+    for (final width in [360.0, 1200.0]) {
+      testWidgets('combined phrase toggle keeps collision cue at $width', (
+        tester,
+      ) async {
+        final repos = await seed();
+        await pumpCombined(tester, repos, {
+          'sun',
+          'sat',
+        }, size: Size(width, 1200));
+        await tester.tap(
+          find.byKey(const ValueKey('combined-matrix-toggle-phrases')),
+        );
+        await tester.pumpAndSettle();
+        final cell = find.byWidgetPredicate(
+          (w) =>
+              w is Semantics &&
+              (w.properties.label?.startsWith(
+                    width < 600
+                        ? 'Chorus Jig, in Sunday afternoon'
+                        : 'Chorus Jig, balance:',
+                  ) ??
+                  false) &&
+              (w.properties.label?.contains(
+                    'shares beats with an adjacent dance',
+                  ) ??
+                  false) &&
+              (w.properties.label?.endsWith('phrase(s): A1') ?? false),
+        );
+        expect(cell, findsOneWidget);
+        expect(
+          find.descendant(of: cell, matching: find.text('A1')),
+          findsOneWidget,
+        );
+        expect(
+          find.descendant(of: cell, matching: find.byIcon(Icons.report)),
+          findsOneWidget,
+        );
+        expect(tester.takeException(), isNull);
+      });
+    }
+
     // Pre-release audit finding D1b-07: two sessions of a weekend share a
     // title's start and differ by the rest of it and the date, so the heading
     // must not cut the date off a title of ordinary length.

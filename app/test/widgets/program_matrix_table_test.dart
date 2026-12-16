@@ -38,11 +38,15 @@ void main() {
   Future<void> pump(
     WidgetTester tester, {
     required List<Dance> dances,
+    ProgramMatrix? matrix,
     int omittedFreeTextCount = 0,
     Set<String> altDanceIds = const {},
     Set<int>? altRowIndices,
     bool showAlternates = true,
     bool showPhrases = false,
+    MatrixCollisionMode collisionMode = MatrixCollisionMode.exactBeats,
+    List<int>? rowBlocks,
+    List<String> blockLabels = const [],
     Dialect? dialect,
     List<int?>? sections,
     Set<String> hiddenColumns = const {},
@@ -58,7 +62,13 @@ void main() {
 
         home: Scaffold(
           body: ProgramMatrixTable(
-            matrix: buildProgramMatrix(dances, sections: sections),
+            matrix:
+                matrix ??
+                buildProgramMatrix(
+                  dances,
+                  sections: sections,
+                  collisionMode: collisionMode,
+                ),
             taxonomy: contraTaxonomy,
             dialect: dialect ?? Dialect.canonical,
             omittedFreeTextCount: omittedFreeTextCount,
@@ -66,6 +76,8 @@ void main() {
             altRowIndices: altRowIndices,
             showAlternates: showAlternates,
             showPhrases: showPhrases,
+            rowBlocks: rowBlocks,
+            blockLabels: blockLabels,
             hiddenColumns: hiddenColumns,
             onHideColumn: onHideColumn,
           ),
@@ -229,6 +241,201 @@ void main() {
       findsOneWidget,
     );
   });
+
+  for (final width in [1400.0, 360.0]) {
+    testWidgets('phrase mode preserves unlabelled glyphs at $width', (
+      tester,
+    ) async {
+      final matrix = ProgramMatrix(
+        columns: const [
+          MatrixColumn(moveId: 'balance', kind: MatrixColumnKind.known),
+          MatrixColumn(moveId: customMove, kind: MatrixColumnKind.custom),
+          MatrixColumn(
+            moveId: 'test-compound',
+            kind: MatrixColumnKind.compound,
+          ),
+        ],
+        rows: [
+          MatrixRow(
+            danceId: 'd1',
+            title: 'Unlabelled',
+            firstMoveId: 'balance',
+            presentMoveIds: {'balance', customMove, 'test-compound'},
+          ),
+        ],
+        programDebutRowByMove: {
+          'balance': 0,
+          customMove: 0,
+          'test-compound': 0,
+        },
+      );
+      final labels = [
+        for (final column in matrix.columns)
+          matrixColumnLabel(column, contraTaxonomy, Dialect.canonical),
+      ];
+      List<String> cellLabels() => [
+        for (final w in tester.widgetList<Semantics>(
+          find.byWidgetPredicate(
+            (w) =>
+                w is Semantics &&
+                (w.properties.label?.startsWith('Unlabelled,') ?? false) &&
+                (w.properties.label?.contains(': present') ?? false),
+          ),
+        ))
+          w.properties.label!,
+      ];
+      await pump(tester, dances: [], matrix: matrix, width: width);
+      final before = cellLabels();
+      expect(before, hasLength(3));
+      await pump(
+        tester,
+        dances: [],
+        matrix: matrix,
+        showPhrases: true,
+        width: width,
+      );
+      expect(cellLabels(), before);
+      for (final label in labels) {
+        final cell = find.byWidgetPredicate(
+          (w) =>
+              w is Semantics &&
+              (w.properties.label?.startsWith('Unlabelled,') ?? false) &&
+              (w.properties.label?.contains(', $label: present') ?? false),
+        );
+        expect(cell, findsOneWidget);
+        expect(
+          find.descendant(of: cell, matching: find.byIcon(Icons.star)),
+          findsOneWidget,
+        );
+        expect(
+          tester.widget<Semantics>(cell).properties.label,
+          isNot(contains('phrase(s):')),
+        );
+      }
+    });
+
+    for (final mode in MatrixCollisionMode.values) {
+      testWidgets(
+        'phrase cues stay with their cell at $width under ${mode.name}',
+        (tester) async {
+          final semantics = tester.ensureSemantics();
+          try {
+            await pump(
+              tester,
+              dances: [
+                dance('d1', 'A', [move('balance'), swing(), move('balance')]),
+                dance('d2', 'B', [move('balance'), move('circle')]),
+                dance('d3', 'C', [move('circle'), swing()]),
+              ],
+              altRowIndices: {2},
+              sections: [1, 1, 2],
+              collisionMode: mode,
+              showPhrases: true,
+              width: width,
+            );
+            final compact = width < 600;
+            final collision = mode == MatrixCollisionMode.exactBeats
+                ? 'shares beats with an adjacent dance'
+                : 'repeats in the same phrase as an adjacent dance';
+            String who(String title, int section) => compact
+                ? '$title (${title == 'C' ? 'alternate dance, ' : ''}'
+                      'section ${section == 1 ? '1st' : '2nd'}), formation: Improper'
+                : title;
+            void check(String label, String phrases, IconData? icon) {
+              final cell = find.byWidgetPredicate(
+                (w) => w is Semantics && w.properties.label == label,
+              );
+              expect(cell, findsOneWidget);
+              expect(
+                find.descendant(of: cell, matching: find.text(phrases)),
+                findsOneWidget,
+              );
+              for (final mark in [
+                Icons.report,
+                Icons.star,
+                Icons.flag_outlined,
+                Icons.check,
+              ]) {
+                expect(
+                  find.descendant(of: cell, matching: find.byIcon(mark)),
+                  mark == icon ? findsOneWidget : findsNothing,
+                );
+              }
+              final node = tester.getSemantics(cell);
+              expect(node.label, label);
+              expect(
+                node.childrenCount,
+                0,
+                reason: 'Visible text/icons must not repeat the spoken facts',
+              );
+            }
+
+            check(
+              '${who('A', 1)}, balance: present, $collision, introduced here, '
+                  "dance's first figure, phrase(s): A1, B1",
+              'A1, B1',
+              Icons.report,
+            );
+            check(
+              '${who('A', 1)}, partner swing: present, introduced here, '
+                  'phrase(s): A2',
+              'A2',
+              Icons.star,
+            );
+            check(
+              '${who('C', 2)}, circle: present, '
+                  "dance's first figure, phrase(s): A1",
+              'A1',
+              Icons.flag_outlined,
+            );
+            check(
+              '${who('C', 2)}, partner swing: present, phrase(s): A2',
+              'A2',
+              null,
+            );
+            expect(tester.takeException(), isNull);
+          } finally {
+            semantics.dispose();
+          }
+        },
+      );
+    }
+
+    testWidgets('phrase cues retain combined-program qualifiers at $width', (
+      tester,
+    ) async {
+      await pump(
+        tester,
+        dances: [
+          dance('d1', 'A', [move('balance'), move('balance')]),
+          dance('d2', 'B', [move('balance')]),
+        ],
+        rowBlocks: [0, 1],
+        blockLabels: ['Friday', 'Saturday'],
+        showPhrases: true,
+        width: width,
+      );
+      final compact = width < 600;
+      final cell = find.byWidgetPredicate(
+        (w) =>
+            w is Semantics &&
+            w.properties.label ==
+                '${compact ? 'A, in Friday, formation: Improper' : 'A'}, '
+                    'balance: present, shares beats with an adjacent dance, '
+                    "introduced here, dance's first figure, phrase(s): A1, A2",
+      );
+      expect(cell, findsOneWidget);
+      expect(
+        find.descendant(of: cell, matching: find.text('A1, A2')),
+        findsOneWidget,
+      );
+      expect(
+        find.descendant(of: cell, matching: find.byIcon(Icons.report)),
+        findsOneWidget,
+      );
+      expect(find.text('Friday'), findsWidgets);
+    });
+  }
 
   testWidgets('debut star and dance-first flag land on the correct columns', (
     tester,

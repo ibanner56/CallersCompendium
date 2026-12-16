@@ -1,0 +1,9 @@
+{
+  "id": "a05-matrix-phrase-markers",
+  "user_visible": true,
+  "app": {
+    "fixed": [
+      "You can distinguish collisions, move debuts and opening moves without relying on colour when Matrix phrase labels are on, in both the grid and compact views."
+    ]
+  }
+}

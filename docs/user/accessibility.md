@@ -334,6 +334,9 @@ A few smaller settings and behaviors round out the experience:
 - **Meaning is never carried by color alone.** Statuses and special slots — like
   an [alt](./glossary.md#alt) — always include an icon and a text label as well as
   color, so nothing depends on being able to distinguish hues. That holds for the
+  programming matrix with **Show phrase labels** on too: an alert, star or flag
+  stays beside the ordered phrases to mark a collision, debut or opening move.
+  The screen reader still announces every applicable state. That holds for the
   colors you choose yourself too: a formation or tag you have colored still shows
   its name, and the app picks a black or white label for it automatically so the
   text stays readable whichever color you pick.
