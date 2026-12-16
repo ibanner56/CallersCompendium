@@ -41,9 +41,12 @@ there's a very wide range beyond that.
   Perform cards**, and flip it for the night with **Auto-size text to screen**
   in Perform itself.
 - The **Decrease text size** and **Increase text size** buttons — **A−** and
-  **A+** — set the size yourself. Using either one switches auto-size off, and the
-  size you land on is remembered for next time. Choose whatever is comfortable for
-  the room you're calling in.
+  **A+** — step from the size currently on screen. With auto-size active, an
+  adjustment stays with that dance only until you leave Perform; other dances
+  still auto-fit. Re-enable auto-size for that card to restore its fit. If you
+  explicitly switch auto-size off first, these buttons instead adjust the shared
+  manual size remembered for next time. Neither path shrinks text below its
+  readability limit; overflowing cards scroll.
 
 On a tablet or desktop these sit in Perform's toolbar. On a phone they tuck into
 its **More actions** menu, where each keeps its full text label and toggles

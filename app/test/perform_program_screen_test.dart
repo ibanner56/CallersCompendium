@@ -1919,6 +1919,169 @@ void main() {
   );
 
   group('auto-size (ROADMAP G.1)', () {
+    testWidgets('adjustments follow a dance, not other dances or preferences', (
+      tester,
+    ) async {
+      final data = await _dataWith([
+        _dance(id: 'd1', title: 'First Dance'),
+        _dance(id: 'd2', title: 'Second Dance'),
+      ]);
+      final program = _program([
+        _slot(id: 's1', position: 0, danceId: 'd1'),
+        _slot(
+          id: 'alt',
+          position: 1,
+          danceId: 'd1',
+          isAlt: true,
+          text: 'Different caller note',
+        ),
+        _slot(id: 's2', position: 2, danceId: 'd2'),
+        _slot(id: 's3', position: 3, text: 'Water break'),
+        _slot(id: 's4', position: 4, danceId: 'd1'),
+      ]);
+      await _pumpProgram(tester, program: program, data: data, autoSize: true);
+      double scale(String key) => MediaQuery.textScalerOf(
+        tester.element(find.byKey(ValueKey(key))),
+      ).scale(1);
+      Future<void> tap(String key) async {
+        await tester.tap(find.byKey(ValueKey(key)));
+        await tester.pumpAndSettle();
+      }
+
+      final fitA = scale('perform-title');
+      await tap('increase-text-size');
+      expect(scale('perform-title'), closeTo(fitA + kPerformScaleStep, 0.001));
+      await tap('perform-alt-swap');
+      expect(scale('perform-title'), closeTo(fitA + kPerformScaleStep, 0.001));
+      await tap('perform-next');
+      expect(
+        tester.widget<PerformCard>(find.byType(PerformCard)).scaleOverride,
+        isNull,
+      );
+      final fitB = scale('perform-title');
+      await tap('perform-next');
+      final textFit = scale('perform-text');
+      await tap('decrease-text-size');
+      expect(
+        scale('perform-text'),
+        closeTo(textFit - kPerformScaleStep, 0.001),
+      );
+      await tap('perform-next');
+      expect(scale('perform-title'), closeTo(fitA + kPerformScaleStep, 0.001));
+      await tap('perform-prev');
+      expect(
+        scale('perform-text'),
+        closeTo(textFit - kPerformScaleStep, 0.001),
+      );
+      await tap('perform-prev');
+      expect(scale('perform-title'), fitB);
+      final repos = RepositoriesScope.of(
+        tester.element(find.byType(PerformProgramScreen)),
+      );
+      expect(await repos.settings.get(kPerformTextScaleKey), isNull);
+      expect(await repos.settings.get(kAutoSizePerformKey), isTrue);
+
+      await tester.pumpWidget(const SizedBox.shrink());
+      await _pumpProgram(tester, program: program, data: data, autoSize: true);
+      expect(scale('perform-title'), fitA);
+    });
+
+    testWidgets(
+      'prewarms unvisited dance and text slots before first display',
+      (tester) async {
+        final data = await _dataWith([
+          _dance(id: 'd1', title: 'First Dance'),
+          _dance(id: 'd2', title: 'Second Dance'),
+        ]);
+        await _pumpProgram(
+          tester,
+          data: data,
+          autoSize: true,
+          program: _program([
+            _slot(id: 's1', position: 0, danceId: 'd1'),
+            _slot(id: 's2', position: 1, danceId: 'd2'),
+            _slot(id: 's3', position: 2, text: 'Water break'),
+          ]),
+        );
+        for (final key in ['perform-title', 'perform-text']) {
+          await tester.tap(find.byKey(const ValueKey('perform-next')));
+          await tester.pump();
+          final content = find.byKey(ValueKey(key));
+          final opacity = find.ancestor(
+            of: content,
+            matching: find.byType(Opacity),
+          );
+          expect(tester.widget<Opacity>(opacity.first).opacity, 1);
+          final initial = MediaQuery.textScalerOf(
+            tester.element(content),
+          ).scale(1);
+          for (var frame = 0; frame < 20; frame++) {
+            await tester.pump();
+            expect(
+              MediaQuery.textScalerOf(tester.element(content)).scale(1),
+              initial,
+            );
+            expect(tester.widget<Opacity>(opacity.first).opacity, 1);
+          }
+        }
+      },
+    );
+
+    testWidgets(
+      'prewarm is bounded and safely disposes while still preparing',
+      (tester) async {
+        await _pumpProgram(
+          tester,
+          data: await _dataWith([]),
+          autoSize: true,
+          settle: false,
+          program: _program([
+            for (var i = 0; i < 200; i++)
+              _slot(id: 's$i', position: i, text: 'Announcement $i'),
+          ]),
+        );
+        expect(
+          find.byType(PerformTextCard, skipOffstage: false).evaluate().length,
+          lessThanOrEqualTo(2),
+        );
+        await tester.pumpWidget(const SizedBox.shrink());
+        await tester.pump();
+        expect(tester.takeException(), isNull);
+      },
+    );
+
+    testWidgets('prewarm restarts for viewport and system text changes', (
+      tester,
+    ) async {
+      final data = await _dataWith([_dance(id: 'd1', title: 'First Dance')]);
+      await _pumpProgram(
+        tester,
+        data: data,
+        autoSize: true,
+        program: _program([
+          _slot(id: 's1', position: 0, danceId: 'd1'),
+          _slot(
+            id: 's2',
+            position: 1,
+            text: 'An announcement with several words',
+          ),
+        ]),
+      );
+      await tester.binding.setSurfaceSize(const Size(1024, 900));
+      tester.platformDispatcher.textScaleFactorTestValue = 2;
+      addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const ValueKey('perform-next')));
+      await tester.pump();
+      final text = find.byKey(const ValueKey('perform-text'));
+      final opacity = find.ancestor(of: text, matching: find.byType(Opacity));
+      expect(tester.widget<Opacity>(opacity.first).opacity, 1);
+      final scale = MediaQuery.textScalerOf(tester.element(text)).scale(1);
+      await tester.pumpAndSettle();
+      expect(MediaQuery.textScalerOf(tester.element(text)).scale(1), scale);
+      expect(tester.takeException(), isNull);
+    });
+
     testWidgets('recomputes the fit when navigating to another slot', (
       tester,
     ) async {

@@ -568,8 +568,7 @@ void main() {
   );
 
   testWidgets(
-    'auto-size grow-in stays visible throughout when Reduce motion is off '
-    '(issue #628, unchanged behaviour)',
+    'auto-size reveals only its settled size even when Reduce motion is off',
     (tester) async {
       addTearDown(() => tester.binding.setSurfaceSize(null));
       final c = await _controllerWith(null);
@@ -582,15 +581,24 @@ void main() {
         reduceMotion: false,
       );
 
-      // With motion allowed the fit is visible from the very first frame,
-      // throughout the search and after it settles.
-      expect(fitOpacity(tester).opacity, 1.0);
-      for (var i = 0; i < 10; i++) {
+      expect(fitOpacity(tester).opacity, 0.0);
+      var hiddenFrames = 0;
+      double? revealedScale;
+      for (var i = 0; i < 40; i++) {
         await tester.pump();
-        expect(fitOpacity(tester).opacity, 1.0);
+        if (fitOpacity(tester).opacity == 0) {
+          expect(revealedScale, isNull);
+          hiddenFrames++;
+        } else {
+          final scale = MediaQuery.textScalerOf(
+            tester.element(find.byKey(const ValueKey('perform-title'))),
+          ).scale(1);
+          revealedScale ??= scale;
+          expect(scale, revealedScale);
+        }
       }
-
-      await tester.pumpAndSettle();
+      expect(hiddenFrames, greaterThan(1));
+      expect(revealedScale, isNotNull);
       expect(tester.takeException(), isNull);
       expect(fitOpacity(tester).opacity, 1.0);
       expect(scrollPosition(tester).maxScrollExtent, lessThan(1.0));

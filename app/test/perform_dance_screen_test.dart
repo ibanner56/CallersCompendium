@@ -91,6 +91,7 @@ Future<void> _pumpPerform(
   List<String> authorNames = const [],
   Dialect? activeDialect,
   bool autoSize = false,
+  double? manualScale,
   bool? showIndividualPerformTimer,
   Size surfaceSize = const Size(1400, 2400),
   DialectLibraryController? dialectLibrary,
@@ -101,6 +102,9 @@ Future<void> _pumpPerform(
   addTearDown(notifier.dispose);
   final repos = openTestRepositories();
   await repos.settings.set(kAutoSizePerformKey, autoSize);
+  if (manualScale != null) {
+    await repos.settings.set(kPerformTextScaleKey, manualScale);
+  }
   if (showIndividualPerformTimer != null) {
     await repos.settings.set(
       kShowIndividualPerformTimerKey,
@@ -896,28 +900,111 @@ void main() {
       expect(find.byType(SingleChildScrollView), findsWidgets);
     });
 
-    testWidgets('tapping A+ hands control back to the manual size', (
+    testWidgets('A+ steps from the displayed fit and A- reverses it', (
       tester,
     ) async {
-      final handle = tester.ensureSemantics();
       await _pumpPerform(
         tester,
         dance: _dance(title: 'Fizz', figures: [_chain()]),
         autoSize: true,
       );
 
-      final toggle = find.byKey(const ValueKey('perform-autosize-toggle'));
-      expect(tester.getSemantics(toggle), isSemantics(isToggled: true));
-
+      double scale() =>
+          MediaQuery.textScalerOf(tester.element(find.text('Fizz'))).scale(1);
+      final fitted = scale();
+      expect(fitted, greaterThan(kPerformDefaultScale + kPerformScaleStep));
       await tester.tap(find.byKey(const ValueKey('increase-text-size')));
       await tester.pumpAndSettle();
+      expect(scale(), closeTo(fitted + kPerformScaleStep, 0.001));
+      await tester.tap(find.byKey(const ValueKey('decrease-text-size')));
+      await tester.pumpAndSettle();
+      expect(scale(), closeTo(fitted, 0.001));
+    });
 
-      expect(
-        tester.getSemantics(toggle),
-        isSemantics(isToggled: false),
-        reason: 'using A+ switches the session to manual sizing',
+    testWidgets(
+      'A- steps below the saved size without clamping to manual min',
+      (tester) async {
+        await _pumpPerform(
+          tester,
+          dance: _dance(
+            title: 'Long card',
+            figures: List.generate(8, (_) => _chain()),
+          ),
+          autoSize: true,
+          manualScale: 3,
+          surfaceSize: const Size(1024, 768),
+        );
+        final cue = find.textContaining('robins chain').first;
+        double scale() => MediaQuery.textScalerOf(tester.element(cue)).scale(1);
+        final fitted = scale();
+        expect(fitted, lessThan(3));
+        final floor = performMinAutoScale(
+          bodyFontSize: Theme.of(
+            tester.element(cue),
+          ).textTheme.bodyLarge!.fontSize!,
+          cardFontSize: AppTypography.performBody.fontSize!,
+        );
+        final expected = (fitted - kPerformScaleStep).clamp(
+          floor,
+          double.infinity,
+        );
+        await tester.tap(find.byKey(const ValueKey('decrease-text-size')));
+        await tester.pumpAndSettle();
+        expect(scale(), closeTo(expected, 0.001));
+        await tester.tap(find.byKey(const ValueKey('increase-text-size')));
+        await tester.pumpAndSettle();
+        expect(scale(), closeTo(expected + kPerformScaleStep, 0.001));
+        final repos = RepositoriesScope.of(
+          tester.element(find.byType(PerformDanceScreen)),
+        );
+        expect(await repos.settings.get(kPerformTextScaleKey), 3);
+      },
+    );
+
+    testWidgets('auto adjustment stops at the readability floor and scrolls', (
+      tester,
+    ) async {
+      await _pumpPerform(
+        tester,
+        dance: _dance(figures: List.generate(30, (_) => _chain())),
+        autoSize: true,
+        surfaceSize: const Size(1024, 500),
       );
-      handle.dispose();
+      expect(
+        tester
+            .widget<IconButton>(
+              find.byKey(const ValueKey('decrease-text-size')),
+            )
+            .onPressed,
+        isNull,
+      );
+      final scroll = tester.state<ScrollableState>(
+        find.descendant(
+          of: find.byType(PerformCard),
+          matching: find.byType(Scrollable),
+        ),
+      );
+      expect(scroll.position.maxScrollExtent, greaterThan(0));
+      await tester.tap(find.byKey(const ValueKey('increase-text-size')));
+      await tester.pumpAndSettle();
+      expect(
+        tester
+            .widget<IconButton>(
+              find.byKey(const ValueKey('decrease-text-size')),
+            )
+            .onPressed,
+        isNotNull,
+      );
+      await tester.tap(find.byKey(const ValueKey('decrease-text-size')));
+      await tester.pumpAndSettle();
+      expect(
+        tester
+            .widget<IconButton>(
+              find.byKey(const ValueKey('decrease-text-size')),
+            )
+            .onPressed,
+        isNull,
+      );
     });
 
     testWidgets('auto-size toggle is AT-reachable and reflects its state', (
