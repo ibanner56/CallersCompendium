@@ -1,0 +1,14 @@
+{
+  "id": "c1-fractional-promenade-places",
+  "user_visible": true,
+  "app": {
+    "fixed": [
+      "You keep fractional places in Caller's Box single-file promenade instructions as text instead of having them misread as fractions of a turn."
+    ]
+  },
+  "core": {
+    "fixed": [
+      "Decline explicit fractional place/places counts in Caller's Box single-file promenades to custom text; preserve unitless turns and integer place counts."
+    ]
+  }
+}
