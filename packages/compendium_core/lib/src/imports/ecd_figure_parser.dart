@@ -267,7 +267,8 @@ final RegExp _sideWord = RegExp(r'\b(?:left|right)\b', caseSensitive: false);
 /// (`(PR, NL, PR, NL)` or `(PR; NL)`: partner by the right, neighbor by the
 /// left) read as who it starts with and its first side, and [asides] without
 /// it, when exactly one aside is such a list, of two or more passes that
-/// alternate dancers and sides as the figure does and number its changes.
+/// alternate dancers and sides as the figure does and match its explicitly
+/// stated number of changes.
 /// Otherwise both are returned as they are, and the asides become the note.
 ({Figure figure, List<String> asides}) _withPassList(
   Figure figure,
@@ -293,7 +294,7 @@ final RegExp _sideWord = RegExp(r'\b(?:left|right)\b', caseSensitive: false);
     }
   }
   final changes = figure.params['changes'];
-  if (changes is int && changes != passes.length) return unread;
+  if (changes is! int || changes != passes.length) return unread;
   final whom = passes.first[0] == 'p' ? 'partners' : 'neighbors';
   final first = passes.first[1] == 'r' ? 'right' : 'left';
   final statedWhom = figure.params['whom'];

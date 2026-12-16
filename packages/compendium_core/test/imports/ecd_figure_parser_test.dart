@@ -1999,6 +1999,40 @@ void main() {
       }
     });
 
+    for (final (name, move, side) in const [
+      ('Circular hey', 'ecd_circular_hey', 'shoulder'),
+      ('Rights and lefts', 'ecd_rights_and_lefts', 'hand'),
+    ]) {
+      for (final passes in const ['PR, NL', 'PR, NL, PR']) {
+        for (final changes in [null, 4, passes.split(',').length]) {
+          final prefix = changes == null ? '' : '$changes changes of ';
+          final line = '$prefix$name ($passes)';
+          test('pass-list count preservation: $line', () {
+            final matched = changes == passes.split(',').length;
+            final expectedParams = <String, Object?>{
+              'changes': ?changes,
+              if (matched) 'whom': 'partners',
+              if (matched) side: 'right',
+            };
+            for (final figure in [parseEcdFigureLine(line)!, _one(line)]) {
+              expect(figure.move, move);
+              expect(figure.params, expectedParams);
+              expect(figure.note, matched ? isNull : passes);
+              expect(_ecd.validateFigure(figure), isEmpty);
+              if (!matched) {
+                expect(
+                  FigureRenderer(
+                    _ecd,
+                  ).renderFreeText(figure.note!, Dialect.canonical),
+                  passes,
+                );
+              }
+            }
+          });
+        }
+      }
+    }
+
     test('`pass <side> shoulder` before other words and a movement is still '
         'its shoulder', () {
       final hey = _one('1s pass right shoulder half hey for three');

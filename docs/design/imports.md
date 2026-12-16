@@ -4529,7 +4529,10 @@ ECD dance.
   NL)`, partner right then neighbor left; commas or semicolons) sets `whom`
   and the first `hand` (rights and lefts) or `shoulder` (circular hey) and is
   dropped, when there are two or more passes, they alternate dancers and
-  sides, and they number the stated changes. The passes may be one part of
+  sides, and their number matches an explicitly stated count of changes.
+  Without that count, or when it differs, the whole pass list stays as the
+  figure's note: `Circular hey (PR, NL, PR)` must not lose the third pass or
+  acquire an inferred count. The passes may be one part of
   a note with other asides, which stay; any other note stays whole
   (implementer's call).
   `lefts and rights` is rights and lefts by the left. `cross by <side>` sets
