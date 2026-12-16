@@ -262,7 +262,7 @@ void _eventTests() {
           id: 'existing-author',
           name: existingMatch ? 'Bob Sample' : 'Ann Example',
         );
-        await repos.choreographers.upsert(author);
+        final _ = await repos.choreographers.upsert(author);
         await repos.dances.create(
           Dance(
             id: 'existing-dance',
