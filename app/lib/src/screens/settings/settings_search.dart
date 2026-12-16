@@ -246,6 +246,32 @@ final List<SettingsSearchEntry> settingsSearchIndex = [
     (l) => l.settingsGeneralLibrarySourcesTitle,
     keywords: ['publications', 'citations'],
   ),
+  // The shared heading leads to the first form's control, not just its text.
+  SettingsSearchEntry(
+    'collection.figureCounts',
+    SettingsSection.collection,
+    (l) => l.settingsFigureCountFormatHeader,
+    keywords: ['figure counts', 'count format', 'beats', 'bars'],
+    rowKey: 'collection-figure-count-contra',
+  ),
+  SettingsSearchEntry(
+    'collection.figureCountsContra',
+    SettingsSection.collection,
+    (l) => l.commonDanceFormContra,
+    rowKey: 'collection-figure-count-contra',
+  ),
+  SettingsSearchEntry(
+    'collection.figureCountsSquare',
+    SettingsSection.collection,
+    (l) => l.commonDanceFormSquare,
+    rowKey: 'collection-figure-count-square',
+  ),
+  SettingsSearchEntry(
+    'collection.figureCountsEcd',
+    SettingsSection.collection,
+    (l) => l.commonDanceFormEcd,
+    rowKey: 'collection-figure-count-ecd',
+  ),
   SettingsSearchEntry(
     'collection.savedSearches',
     SettingsSection.collection,
