@@ -1683,6 +1683,55 @@ void main() {
       expect(tester.takeException(), isNull);
     });
 
+    testWidgets('wide export menu forwards shareInvoker, pdfLayouter, and '
+        'jsonExportDelivery', (tester) async {
+      final repos = openTestRepositories();
+      await repos.dances.create(_dance(id: 'd1', title: 'Wide Dance'));
+      ShareParams? shared;
+      String? pdfName;
+      String? savedJson;
+      String? savedName;
+
+      await _pumpDetail(
+        tester,
+        repos,
+        'd1',
+        shareInvoker: (params) async => shared = params,
+        pdfLayouter: ({required name, required onLayout}) async =>
+            pdfName = name,
+        jsonExportDelivery: JsonExportDelivery(
+          choicePicker: (_) async => JsonExportChoice.save,
+          saveInvoker: (json, fileName) async {
+            savedJson = json;
+            savedName = fileName;
+            return JsonSaveResult(
+              path: '/Documents/$fileName',
+              fileName: fileName,
+            );
+          },
+        ),
+      );
+
+      Future<void> tapExport(String label) async {
+        await tester.tap(find.byKey(const ValueKey('dance-export-menu')));
+        await tester.pumpAndSettle();
+        await tester.tap(find.text(label));
+        await tester.pumpAndSettle();
+      }
+
+      await tapExport('Share dance (text)');
+      expect(shared, isNotNull);
+      expect(shared!.text, contains('Wide Dance'));
+
+      await tapExport('Export / print PDF');
+      expect(pdfName, 'Wide_Dance');
+
+      await tapExport('Export dance as JSON');
+      expect(savedName, 'Wide_Dance.json');
+      expect(savedJson, isNotNull);
+      expect(savedJson, contains('Wide Dance'));
+    });
+
     testWidgets('the overflow Show code item opens that dance as a code', (
       tester,
     ) async {
@@ -2400,9 +2449,8 @@ void main() {
         required void Function(String text) onCopy,
         required void Function(String text) onShare,
       }) async {
-        // Both menus reach the real `SharePlus`, whose platform channel is
-        // mocked here: the screen's `shareInvoker` seam is passed on by the
-        // overflow menu only, so using it would test the two menus differently.
+        // The narrow overflow reaches the real `SharePlus`; the wide export
+        // menu uses the screen's `shareInvoker` seam.
         const shareChannel = MethodChannel('dev.fluttercommunity.plus/share');
         tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
           SystemChannels.platform,
@@ -2413,23 +2461,27 @@ void main() {
             return null;
           },
         );
-        tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
-          shareChannel,
-          (call) async {
-            if (call.method != 'share') return null;
-            onShare((call.arguments as Map)['text'] as String);
-            return 'dev.fluttercommunity.plus/share/dismissed';
-          },
-        );
+        if (narrow) {
+          tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+            shareChannel,
+            (call) async {
+              if (call.method != 'share') return null;
+              onShare((call.arguments as Map)['text'] as String);
+              return 'dev.fluttercommunity.plus/share/dismissed';
+            },
+          );
+        }
         addTearDown(() {
           tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
             SystemChannels.platform,
             null,
           );
-          tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
-            shareChannel,
-            null,
-          );
+          if (narrow) {
+            tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+              shareChannel,
+              null,
+            );
+          }
         });
         final repos = openTestRepositories();
         await repos.dances.create(
@@ -2447,6 +2499,9 @@ void main() {
           activeDialect: Dialect.larksRobins,
           canonicalFigureText: true,
           surfaceSize: narrow ? const Size(360, 800) : const Size(1200, 2400),
+          shareInvoker: narrow
+              ? null
+              : (params) async => onShare(params.text ?? ''),
         );
         // Prove the switch is on and the page changed, so a green run below
         // cannot be a switch that never flipped.
