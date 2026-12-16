@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/widgets.dart';
 
 /// A pending "add this tag to the Collection's filter" request (issue #414,
@@ -31,22 +33,63 @@ class CollectionTagFilterRequest {
 /// (issue #414, FIND-14) across the app without coupling the tag chips (dance
 /// detail, list rows) to the Collection screen or the top-level shell.
 ///
-/// A tag chip calls [filterByTag]; the running [AppShell] switches to the
-/// Collection destination (and pops any pushed detail route), and the live
-/// `DanceListScreen` adds the tag to its Tags facet, keeping the rest of the
-/// search — both by listening to this controller.
+/// A tag chip calls [filterByTag]. The shell first authorizes leaving pushed
+/// pages; only then does the live `DanceListScreen` receive the accepted tag,
+/// keeping the rest of the search. Cancelled requests are never published.
 class CollectionFilterController extends ChangeNotifier {
   CollectionTagFilterRequest? _pending;
   int _seq = 0;
+  Future<bool> Function()? _authorizeNavigation;
+  int _guardGeneration = 0;
+  bool _requestInFlight = false;
 
-  /// The most recent filter request, or `null` if none has been made yet.
+  /// The most recent accepted filter request, or `null` before the first one.
   CollectionTagFilterRequest? get pending => _pending;
 
-  /// Requests that [tagId] be added to the Collection list's filter. Notifies
-  /// listeners so the shell navigates and the list adds the tag.
+  /// Installs the shell's route authorization. Changing its owner invalidates
+  /// an outstanding decision, including when the shell is disposed.
+  void setNavigationGuard(Future<bool> Function()? authorizeNavigation) {
+    _authorizeNavigation = authorizeNavigation;
+    _guardGeneration++;
+  }
+
+  /// Requests a tag, ignoring repeated taps while an exit decision is open.
+  /// Without a shell (e.g. a standalone list), applies the tag directly.
   void filterByTag(String tagId) {
+    if (_requestInFlight) return;
+    final authorize = _authorizeNavigation;
+    if (authorize != null) {
+      unawaited(_filterAfterNavigation(tagId, authorize));
+      return;
+    }
+    _publish(tagId);
+  }
+
+  Future<void> _filterAfterNavigation(
+    String tagId,
+    Future<bool> Function() authorize,
+  ) async {
+    final generation = _guardGeneration;
+    _requestInFlight = true;
+    try {
+      if (await authorize() && generation == _guardGeneration) {
+        _publish(tagId);
+      }
+    } finally {
+      _requestInFlight = false;
+    }
+  }
+
+  void _publish(String tagId) {
     _pending = CollectionTagFilterRequest(tagId: tagId, seq: ++_seq);
     notifyListeners();
+  }
+
+  @override
+  void dispose() {
+    _guardGeneration++;
+    _authorizeNavigation = null;
+    super.dispose();
   }
 }
 

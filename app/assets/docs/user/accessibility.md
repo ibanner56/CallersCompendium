@@ -151,6 +151,12 @@ search box over whatever you're doing. Start typing to filter your dances and
 programs, use the **up** and **down arrow keys** to move through results, press
 **Enter** to open the highlighted item, and press **Esc** to close.
 
+If you open a dance over an unsaved editor and select one of its tags, the
+editor asks before leaving, just as **Back** does. **Keep editing** returns to
+your editor and leaves the Collection search unchanged. **Discard** continues
+to the Collection and adds the tag automatically; you do not need to select
+it again.
+
 **Shortcuts.** These work on a computer, and on a phone or tablet with a
 keyboard attached. Use **Ctrl** on Linux, Windows and Android, and **Cmd** on a
 Mac, iPhone or iPad:

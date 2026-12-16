@@ -47,6 +47,7 @@ Future<void> _pumpShell(
   WidgetTester tester,
   CompendiumRepositories repos, {
   required Size size,
+  ValueNotifier<CollectionFilterController>? filters,
 }) async {
   await tester.binding.setSurfaceSize(size);
   addTearDown(() => tester.binding.setSurfaceSize(null));
@@ -67,6 +68,8 @@ Future<void> _pumpShell(
   addTearDown(updateController.dispose);
   final filterController = CollectionFilterController();
   addTearDown(filterController.dispose);
+  final filterOwner = filters ?? ValueNotifier(filterController);
+  if (filters == null) addTearDown(filterOwner.dispose);
 
   await tester.pumpWidget(
     MaterialApp(
@@ -86,9 +89,13 @@ Future<void> _pumpShell(
                   notifier: requirePerformed,
                   // Wired above the root navigator (as in main.dart) so a tag
                   // chip on a pushed detail route can reach it.
-                  child: CollectionFilterScope(
-                    controller: filterController,
+                  child: ValueListenableBuilder<CollectionFilterController>(
+                    valueListenable: filterOwner,
                     child: child!,
+                    builder: (_, controller, child) => CollectionFilterScope(
+                      controller: controller,
+                      child: child!,
+                    ),
                   ),
                 ),
               ),
@@ -129,6 +136,43 @@ Future<void> _tapDetailTagChip(WidgetTester tester, String tagId) async {
 
 void main() {
   setUp(rootBundle.clear);
+
+  testWidgets('replacing the filter controller accepts its first request', (
+    tester,
+  ) async {
+    final repos = openTestRepositories();
+    // ignore: unused_result
+    await repos.tags.upsert(Tag(id: 't1', name: 'smooth'));
+    // ignore: unused_result
+    await repos.tags.upsert(Tag(id: 't2', name: 'energetic'));
+    await repos.dances.create(
+      _dance(id: 'd1', title: 'Both', tagIds: const ['t1', 't2']),
+    );
+    await repos.dances.create(
+      _dance(id: 'd2', title: 'Smooth', tagIds: const ['t1']),
+    );
+    final first = CollectionFilterController();
+    final second = CollectionFilterController();
+    final owner = ValueNotifier(first);
+    addTearDown(first.dispose);
+    addTearDown(second.dispose);
+    addTearDown(owner.dispose);
+    await _pumpShell(
+      tester,
+      repos,
+      size: const Size(1300, 1400),
+      filters: owner,
+    );
+    first.filterByTag('t1');
+    await tester.pumpAndSettle();
+    expect(_listedTitles(tester).toSet(), {'Both', 'Smooth'});
+    owner.value = second;
+    await tester.pumpAndSettle();
+    second.filterByTag('t2');
+    await tester.pumpAndSettle();
+    expect(_listedTitles(tester), ['Both']);
+    expect(find.text('Filters · 2'), findsOneWidget);
+  });
 
   testWidgets(
     'narrow: tapping a tag on a pushed dance detail pops back and filters '
