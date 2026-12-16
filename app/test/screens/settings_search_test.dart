@@ -252,6 +252,32 @@ void main() {
       expect(idsFor('Show glossary'), contains('glossary.showGlossary'));
     });
 
+    for (final locale in ['en', 'de']) {
+      test(
+        'finds Figure counts and each form by their $locale labels',
+        () async {
+          final localized = await AppLocalizations.delegate.load(
+            Locale(locale),
+          );
+          for (final (label, id) in [
+            (
+              localized.settingsFigureCountFormatHeader,
+              'collection.figureCounts',
+            ),
+            (localized.commonDanceFormContra, 'collection.figureCountsContra'),
+            (localized.commonDanceFormSquare, 'collection.figureCountsSquare'),
+            (localized.commonDanceFormEcd, 'collection.figureCountsEcd'),
+          ]) {
+            expect(
+              searchSettings(localized, query: label).map((entry) => entry.id),
+              contains(id),
+              reason: '$locale: $label',
+            );
+          }
+        },
+      );
+    }
+
     test('finds Device Sync\'s rows, in their own section', () {
       expect(idsFor('sync'), contains('deviceSync.enable'));
       expect(idsFor('disconnect'), contains('deviceSync.disconnect'));
