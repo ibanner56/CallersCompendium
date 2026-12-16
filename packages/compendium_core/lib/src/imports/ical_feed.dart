@@ -70,8 +70,8 @@ class ICalDateValue {
 
   /// The value in its written form, without parameters: `20261205`,
   /// `20261205T190000` or `20261205T190000Z`. Used as an occurrence's
-  /// recurrence id, so an occurrence the expander generates and a
-  /// `RECURRENCE-ID` override written for it compare equal.
+  /// recurrence id. Equivalent UTC and wall-clock spellings are matched
+  /// separately; the written key remains unchanged.
   String get text {
     String two(int n) => n.toString().padLeft(2, '0');
     final date = '${year.toString().padLeft(4, '0')}${two(month)}${two(day)}';
@@ -788,10 +788,18 @@ class CalendarImportCandidate {
     this.exportedProgramId,
     this.asWritten,
     this.startsInUtc = false,
+    this.equivalentEventKeys = const {},
   });
 
   /// [calendarEventKey] of the event's `UID` and recurrence id.
   final String eventKey;
+
+  /// Alternate recurrence spellings in this UID, for matching existing rows
+  /// without rewriting their keys. Empty for one-off and all-day events.
+  final Set<String> equivalentEventKeys;
+
+  /// The written key and any equivalent recurrence keys.
+  Iterable<String> get matchingEventKeys => {eventKey, ...equivalentEventKeys};
 
   /// Sanitized, single-line; empty when the summary sanitized to nothing (the
   /// app shows a placeholder).
@@ -870,7 +878,8 @@ class CalendarImportPlan {
   /// window, or past day [iCalRepeatHorizonDays] if that is later, less those
   /// its `EXDATE` removes. A program whose key is here is
   /// not gone, wherever its event or its one occurrence moved. A series'
-  /// occurrence is known by its `UID` and its written date and time, so a
+  /// occurrence is known by its `UID` and its written date and time (including
+  /// equivalent unambiguous UTC/wall-clock spellings in the reader's zone), so a
   /// series moved to another day or time, or split "this and following" (a
   /// new `UID`), gives its occurrences new keys, and their programs are not
   /// known; a changed rule keeps the keys of the dates it still has.
@@ -998,6 +1007,45 @@ List<String>? _fingerprintParts(String? f) {
 String calendarEventKey(String uid, String recurrenceId) =>
     sha256.convert(utf8.encode('$uid\n$recurrenceId')).toString();
 
+/// Match UTC and wall-clock recurrence ids on the same reader-zone rule as
+/// overrides. Invert only a unique local time: during a clock rollback two
+/// distinct UTC occurrences must not acquire the same wall-clock alias.
+Set<String> _equivalentRecurrenceKeys(
+  String uid,
+  String recurrenceId,
+  DateTime Function(DateTime utc) localOf,
+) {
+  final rid = ICalDateValue.tryParse(recurrenceId);
+  if (rid == null || rid.isDate) return const {};
+  final wall = rid.localDateTime(localOf)!;
+  final instants = <DateTime>{};
+  for (final days in const [-1, 0, 1]) {
+    final probe = wall.add(Duration(days: days));
+    final offset = ICalDateValue._wallClock(localOf(probe)).difference(probe);
+    final instant = wall.subtract(offset);
+    if (ICalDateValue._wallClock(localOf(instant)) == wall) {
+      instants.add(instant);
+    }
+  }
+  if (instants.length != 1) return const {};
+  final instant = instants.single;
+  // A caller-supplied zone conversion need not be invertible.
+  if (rid.isUtc && instant != rid._instant) return const {};
+  ICalDateValue value(DateTime d, {bool utc = false}) => ICalDateValue(
+    year: d.year,
+    month: d.month,
+    day: d.day,
+    hour: d.hour,
+    minute: d.minute,
+    second: d.second,
+    isUtc: utc,
+  );
+  return {
+    calendarEventKey(uid, value(wall).text),
+    calendarEventKey(uid, value(instant, utc: true).text),
+  }..remove(calendarEventKey(uid, recurrenceId));
+}
+
 /// Turns [feed] into the events a calendar import offers (issue #2352).
 ///
 /// * A single event is offered when its date falls from [today] up to
@@ -1055,7 +1103,10 @@ CalendarImportPlan planCalendarImport(
   final cancelledAnywhere = <String>{};
   void know(ICalEvent e, String recurrenceId) {
     final key = calendarEventKey(e.uid, recurrenceId);
-    (e.isCancelled ? cancelledAnywhere : knownKeys).add(key);
+    (e.isCancelled ? cancelledAnywhere : knownKeys).addAll({
+      key,
+      ..._equivalentRecurrenceKeys(e.uid, recurrenceId, localOf),
+    });
   }
 
   void listUnreadable(ICalEvent e) {
@@ -1097,6 +1148,11 @@ CalendarImportPlan planCalendarImport(
     candidates.add(
       CalendarImportCandidate(
         eventKey: calendarEventKey(e.uid, recurrenceId),
+        equivalentEventKeys: _equivalentRecurrenceKeys(
+          e.uid,
+          recurrenceId,
+          localOf,
+        ),
         title: title,
         date: date,
         startMinute: startMinute,

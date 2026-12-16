@@ -1066,42 +1066,47 @@ void main() {
       );
     });
 
-    test('FREQ=YEARLY repeats once a year: one occurrence within day 30, and '
-        'one key per anniversary across a 12-month window', () {
-      // The second anniversary is a year on, past day 30.
-      final offered = plan(
-        _cal([
-          [
-            'UID:y',
-            'DTSTART:20290620T190000',
-            'RRULE:FREQ=YEARLY',
-            'SUMMARY:Festival',
-          ],
-        ]),
-      );
-      expect(
-        [for (final c in offered.candidates) (c.date, c.eventKey)],
-        [(utcDay(2030, 6, 20), calendarEventKey('y', '20300620T190000'))],
-      );
-      // The known keys run from 31 days back to the end of the window, so
-      // a 12-month window holds two anniversaries: 1 June 2030 and 2031.
-      final known = plan(
-        _cal([
-          [
-            'UID:y',
-            'DTSTART:20290601T190000',
-            'RRULE:FREQ=YEARLY',
-            'SUMMARY:Festival',
-          ],
-        ]),
-        windowMonths: 12,
-      );
-      expect(known.candidates, isEmpty);
-      expect(known.knownKeys, {
-        calendarEventKey('y', '20300601T190000'),
-        calendarEventKey('y', '20310601T190000'),
-      });
-    });
+    test(
+      'FREQ=YEARLY repeats once a year: one occurrence within day 30, and '
+      'written and equivalent keys per anniversary across a 12-month window',
+      () {
+        // The second anniversary is a year on, past day 30.
+        final offered = plan(
+          _cal([
+            [
+              'UID:y',
+              'DTSTART:20290620T190000',
+              'RRULE:FREQ=YEARLY',
+              'SUMMARY:Festival',
+            ],
+          ]),
+        );
+        expect(
+          [for (final c in offered.candidates) (c.date, c.eventKey)],
+          [(utcDay(2030, 6, 20), calendarEventKey('y', '20300620T190000'))],
+        );
+        // The known keys run from 31 days back to the end of the window, so
+        // a 12-month window holds two anniversaries: 1 June 2030 and 2031.
+        final known = plan(
+          _cal([
+            [
+              'UID:y',
+              'DTSTART:20290601T190000',
+              'RRULE:FREQ=YEARLY',
+              'SUMMARY:Festival',
+            ],
+          ]),
+          windowMonths: 12,
+        );
+        expect(known.candidates, isEmpty);
+        expect(known.knownKeys, {
+          calendarEventKey('y', '20300601T190000'),
+          calendarEventKey('y', '20300601T190000Z'),
+          calendarEventKey('y', '20310601T190000'),
+          calendarEventKey('y', '20310601T190000Z'),
+        });
+      },
+    );
 
     test('an override whose series is not in the feed is offered on its own '
         'date', () {
@@ -1561,6 +1566,49 @@ void main() {
       'RRULE:FREQ=WEEKLY',
       'SUMMARY:Thursday contra',
     ];
+
+    test(
+      'recurrence aliases keep the original date, seconds, UID and zone',
+      () {
+        final p = plan(
+          _cal([
+            ['UID:r', 'DTSTART:20300620T001530', 'RRULE:FREQ=DAILY;COUNT=1'],
+          ]),
+          toLocal: (u) => u.add(const Duration(hours: 5, minutes: 30)),
+        );
+        final c = p.candidates.single;
+        expect(c.matchingEventKeys, {
+          calendarEventKey('r', '20300620T001530'),
+          calendarEventKey('r', '20300619T184530Z'),
+        });
+        expect(p.knownKeys, c.matchingEventKeys.toSet());
+      },
+    );
+
+    test('a rollback never aliases two distinct UTC occurrences', () {
+      DateTime rollback(DateTime u) => u.subtract(
+        Duration(hours: u.isBefore(DateTime.utc(2030, 11, 3, 6)) ? 4 : 5),
+      );
+      final p = plan(
+        _cal([
+          for (final time in ['053000Z', '063000Z'])
+            ['UID:r', 'DTSTART:20301103T$time', 'RRULE:FREQ=DAILY;COUNT=1'],
+        ]),
+        on: DateTime(2030, 11, 1),
+        toLocal: rollback,
+      );
+      expect(p.candidates, hasLength(2));
+      expect(
+        p.candidates.first.matchingEventKeys.toSet().intersection(
+          p.candidates.last.matchingEventKeys.toSet(),
+        ),
+        isEmpty,
+      );
+      expect(p.knownKeys, {
+        calendarEventKey('r', '20301103T053000Z'),
+        calendarEventKey('r', '20301103T063000Z'),
+      });
+    });
 
     test('a RECURRENCE-ID in UTC replaces the occurrence it names', () {
       final p = plan(

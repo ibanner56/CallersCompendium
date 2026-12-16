@@ -123,6 +123,177 @@ void main() {
     expect((await _only(repos)).isUntouchedCalendarDraft, isFalse);
   });
 
+  test('equivalent recurrence spellings update the saved occurrence and revert '
+      'without adding another program', () async {
+    final repos = openTestRepositories();
+    addTearDown(repos.db.close);
+    final series = [
+      'UID:r',
+      'DTSTART;TZID=America/New_York:20300620T190000',
+      'RRULE:FREQ=WEEKLY;COUNT=2',
+      'SUMMARY:Weekly contra',
+    ];
+    final original = _cal([series]);
+    final moved = _cal([
+      series,
+      [
+        'UID:r',
+        'RECURRENCE-ID:20300620T230000Z',
+        'DTSTART;TZID=America/New_York:20300621T190000',
+        'SUMMARY:Weekly contra',
+      ],
+    ]);
+    Future<CalendarImportPreview> preview(String body) =>
+        buildCalendarImportPreview(
+          repos,
+          body: body,
+          feedUrl: _feedUrl,
+          settings: const CalendarImportSettings(),
+          today: _today,
+          toLocal: (u) => u.subtract(const Duration(hours: 4)),
+        );
+    final first = await preview(original);
+    await commitCalendarImport(
+      repos,
+      chosen: first.entries,
+      untitledTitle: 'Untitled',
+      now: _t0,
+    );
+    final before = await repos.programs.listAll();
+    expect(before, hasLength(2));
+    final occurrence = before.singleWhere(
+      (p) => p.eventDate == DateTime.utc(2030, 6, 20),
+    );
+    final second = await preview(moved);
+    expect(second.freshCount, 0);
+    expect(second.flagged, isEmpty);
+    expect(second.changes.single.program.id, occurrence.id);
+    expect(second.changes.single.candidate.date, DateTime.utc(2030, 6, 21));
+    await applyCalendarUpdates(
+      repos,
+      preview: second,
+      accepted: {occurrence.id},
+      now: _t1,
+    );
+    expect(await repos.programs.listAll(), hasLength(2));
+    final saved = (await repos.programs.getById(occurrence.id))!;
+    expect(saved.eventDate, DateTime.utc(2030, 6, 21));
+    expect(saved.calendarEventKey, occurrence.calendarEventKey);
+    final reverted = await preview(original);
+    expect(reverted.freshCount, 0);
+    expect(reverted.flagged, isEmpty);
+    expect(reverted.changes.single.program.id, occurrence.id);
+    await applyCalendarUpdates(
+      repos,
+      preview: reverted,
+      accepted: {occurrence.id},
+      now: _t2,
+    );
+    expect(
+      (await repos.programs.getById(occurrence.id))!.eventDate,
+      DateTime.utc(2030, 6, 20),
+    );
+    expect((await preview(original)).changes, isEmpty);
+    expect(await repos.programs.listAll(), hasLength(2));
+  });
+
+  test(
+    'a previously saved UTC override key survives reversion and cancellation',
+    () async {
+      final repos = openTestRepositories();
+      addTearDown(repos.db.close);
+      final legacyKey = calendarEventKey('r', '20300620T230000Z');
+      final source = CalendarFeedSource(_feedUrl);
+      final body = _cal([
+        [
+          'UID:r',
+          'DTSTART;TZID=America/New_York:20300620T190000',
+          'RRULE:FREQ=WEEKLY;COUNT=1',
+          'SUMMARY:Weekly contra',
+        ],
+      ]);
+      // A row written by the old importer from the moved override.
+      await repos.programs.create(
+        Program(
+          id: 'legacy-override',
+          title: 'Weekly contra',
+          eventDate: DateTime.utc(2030, 6, 21),
+          calendarEventKey: legacyKey,
+          calendarFeedDigest: source.newDigest(),
+          createdAt: _t0,
+          updatedAt: _t0,
+        ),
+      );
+      Future<CalendarImportPreview> preview(String input) =>
+          buildCalendarImportPreview(
+            repos,
+            body: input,
+            feedUrl: _feedUrl,
+            settings: const CalendarImportSettings(),
+            today: _today,
+            toLocal: (u) => u.subtract(const Duration(hours: 4)),
+          );
+      final reverted = await preview(body);
+      expect(reverted.freshCount, 0);
+      expect(reverted.flagged, isEmpty);
+      expect(reverted.changes.single.program.id, 'legacy-override');
+      final cancelled = await preview(
+        body.replaceFirst(
+          'SUMMARY:Weekly contra',
+          'SUMMARY:Weekly contra\r\nSTATUS:CANCELLED',
+        ),
+      );
+      expect(cancelled.flagChanges.single.flag, calendarFlagCancelled);
+      expect((await _only(repos)).calendarEventKey, legacyKey);
+    },
+  );
+
+  test('recurrence matching does not conflate distinct UIDs, times, dates or '
+      'all-day values, or guess another reader zone', () async {
+    final repos = openTestRepositories();
+    addTearDown(repos.db.close);
+    final first = _cal([
+      [
+        'UID:r',
+        'DTSTART;TZID=America/New_York:20300620T190000',
+        'RRULE:FREQ=WEEKLY;COUNT=1',
+        'SUMMARY:Original',
+      ],
+    ]);
+    final initial = await _preview(repos, first);
+    await commitCalendarImport(
+      repos,
+      chosen: initial.entries,
+      untitledTitle: 'Untitled',
+      now: _t0,
+    );
+    final distinct = _cal([
+      for (final (uid, rid) in [
+        ('other', '20300620T190000'),
+        ('r', '20300620T200000'),
+        ('r', '20300621T190000'),
+        ('r', '20300620'),
+        // The reader is UTC, not New York: 23:00 is not 19:00 here.
+        ('r', '20300620T230000Z'),
+      ])
+        [
+          'UID:$uid',
+          'RECURRENCE-ID:$rid',
+          'DTSTART:20300622T190000',
+          'SUMMARY:Distinct',
+        ],
+    ]);
+    final next = await _preview(repos, distinct);
+    expect(next.freshCount, 5);
+    await commitCalendarImport(
+      repos,
+      chosen: next.entries,
+      untitledTitle: 'Untitled',
+      now: _t1,
+    );
+    expect(await repos.programs.listAll(), hasLength(6));
+  });
+
   test('an upstream date change to an untouched draft is offered ticked, '
       'changes nothing until Import, and Undo restores it', () async {
     final repos = openTestRepositories();

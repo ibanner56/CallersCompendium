@@ -1,0 +1,14 @@
+{
+  "id": "b2-calendar-occurrence-identity",
+  "user_visible": true,
+  "app": {
+    "fixed": [
+      "You no longer get a second draft when a calendar moves one repeating occurrence using an equivalent UTC recurrence ID, or later restores it, while importing in the calendar's local time zone."
+    ]
+  },
+  "core": {
+    "fixed": [
+      "Match equivalent unambiguous UTC and wall-clock recurrence keys within a calendar UID without rewriting persisted event keys."
+    ]
+  }
+}
