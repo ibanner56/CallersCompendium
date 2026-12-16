@@ -3659,7 +3659,7 @@ class AppLocalizationsDa extends AppLocalizations {
 
   @override
   String get settingsGeneralConfirmBeforeDeleteSubtitle =>
-      'Spørg, før du sletter noget, der kan fortrydes. Sletninger, der ikke kan fortrydes, spørger altid først.';
+      'Spørg, før gemte elementer, du kan gendanne, slettes. Sværhedsgrader og sletning via swipe springer denne bekræftelse over. Sletninger, der ikke kan fortrydes, kræver altid bekræftelse.';
 
   @override
   String get settingsGeneralUndoPromptTitle => 'Fortryd-besked';

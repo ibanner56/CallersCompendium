@@ -3628,7 +3628,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settingsGeneralConfirmBeforeDeleteSubtitle =>
-      'Ask before deleting anything you can undo. Deletes that can\'t be undone always ask first.';
+      'Ask before deleting saved items you can restore. Difficulty levels and swipe deletes skip this prompt. Deletes that can\'t be undone always ask first.';
 
   @override
   String get settingsGeneralUndoPromptTitle => 'Undo prompt';

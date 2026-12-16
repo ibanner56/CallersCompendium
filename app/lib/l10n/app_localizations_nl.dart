@@ -3684,7 +3684,7 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get settingsGeneralConfirmBeforeDeleteSubtitle =>
-      'Vraag het voordat je iets verwijdert dat ongedaan kan worden gemaakt. Verwijderingen die niet ongedaan kunnen worden gemaakt, vragen het altijd eerst.';
+      'Vraag voordat je opgeslagen items verwijdert die je kunt herstellen. Moeilijkheidsniveaus en verwijderen via vegen slaan deze vraag over. Verwijderen dat je niet ongedaan kunt maken, vraagt altijd om bevestiging.';
 
   @override
   String get settingsGeneralUndoPromptTitle => 'Melding Ongedaan maken';

@@ -30,7 +30,9 @@ import 'package:compendium_app/src/data/dialect_library_scope.dart';
 import 'package:compendium_app/src/data/display_defaults.dart';
 import 'package:compendium_app/src/data/repositories_scope.dart';
 import 'package:compendium_app/src/data/require_performed_for_history_scope.dart';
+
 import '../support/tracking_settings.dart';
+
 import 'package:compendium_app/src/data/shorthand_mappings_controller.dart';
 import 'package:compendium_app/src/data/shorthand_mappings_scope.dart';
 import 'package:compendium_app/src/data/show_custom_figures_scope.dart';
@@ -70,6 +72,7 @@ import '../support/noop_sync_transport.dart';
 import '../support/fail_once_interceptor.dart';
 import '../support/test_repositories.dart';
 import '../support/l10n_harness.dart';
+
 import 'package:compendium_app/src/screens/theme_editor_screen.dart';
 import 'package:compendium_app/src/theme/app_breakpoints.dart';
 import 'package:compendium_app/src/widgets/hardware_keyboard_presence.dart';
@@ -432,6 +435,62 @@ void main() {
     }
 
     const toggleKey = ValueKey('general-require-performed-for-history');
+
+    for (final locale in AppLocalizations.supportedLocales) {
+      for (final scale in [1.0, 2.0]) {
+        testWidgets('delete confirmation explanation names its exceptions '
+            '(${locale.languageCode}, ${scale}x)', (tester) async {
+          await _pumpSettings(
+            tester,
+            section: 'general',
+            surfaceSize: scale == 1
+                ? const Size(1024, 768)
+                : const Size(390, 844),
+            locale: locale,
+            textScale: scale,
+          );
+          final semantics = tester.ensureSemantics();
+          final tile = find.byKey(
+            const ValueKey('general-confirm-before-delete'),
+          );
+          await tester.scrollUntilVisible(
+            tile,
+            150,
+            scrollable: find
+                .descendant(
+                  of: find.byType(ListView).last,
+                  matching: find.byType(Scrollable),
+                )
+                .first,
+          );
+          await tester.pumpAndSettle();
+          final toggle = tester.widget<SwitchListTile>(tile);
+          expect(toggle.value, isFalse);
+          final subtitle = toggle.subtitle! as Text;
+          final copy = subtitle.data!;
+          if (locale.languageCode == 'en') {
+            expect(copy, contains('saved items'));
+            expect(copy, contains('Difficulty levels and swipe deletes'));
+            expect(copy, contains('skip this prompt'));
+            expect(
+              copy,
+              contains("Deletes that can't be undone always ask first"),
+            );
+            expect(copy, isNot(contains('anything you can undo')));
+          }
+          expect(
+            tester.getSemantics(tile).getSemanticsData().label,
+            contains(copy),
+          );
+          final paragraph = tester.renderObject<RenderParagraph>(
+            find.byWidget(subtitle),
+          );
+          expect(paragraph.didExceedMaxLines, isFalse);
+          expect(tester.takeException(), isNull);
+          semantics.dispose();
+        });
+      }
+    }
 
     for (final locale in AppLocalizations.supportedLocales) {
       for (final scale in [1.0, 2.0]) {

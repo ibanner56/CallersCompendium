@@ -3668,9 +3668,9 @@
   "@settingsGeneralConfirmBeforeDeleteTitle": {
     "x-sourceSha256": "e50478c6b6675dce9d50140c6e80675ac0ea226e32ec85afc5f9de7dfe2c8b1f"
   },
-  "settingsGeneralConfirmBeforeDeleteSubtitle": "Vor dem Löschen von allem nachfragen, was sich rückgängig machen lässt. Löschvorgänge, die sich nicht rückgängig machen lassen, fragen immer vorher nach.",
+  "settingsGeneralConfirmBeforeDeleteSubtitle": "Vor dem Löschen gespeicherter Einträge fragen, die du wiederherstellen kannst. Schwierigkeitsgrade und Löschen per Wischgeste überspringen diese Abfrage. Endgültiges Löschen erfordert immer eine Bestätigung.",
   "@settingsGeneralConfirmBeforeDeleteSubtitle": {
-    "x-sourceSha256": "4eb85e1611e5dad6ee02310dffdc2920b14bc3a7ef89408aefd1d5129a8e219f"
+    "x-sourceSha256": "37c51dbcf599f0024a19506c4efb9dcc3cccc1fa4ec44650b132b9681710b8f8"
   },
   "settingsGeneralUndoPromptTitle": "Rückgängig-Hinweis",
   "@settingsGeneralUndoPromptTitle": {

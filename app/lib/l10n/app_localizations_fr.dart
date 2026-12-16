@@ -3725,7 +3725,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get settingsGeneralConfirmBeforeDeleteSubtitle =>
-      'Demander avant de supprimer tout ce qui peut être annulé. Les suppressions irréversibles demandent toujours confirmation.';
+      'Demander avant de supprimer des éléments enregistrés que vous pouvez restaurer. Les niveaux de difficulté et les suppressions par balayage ignorent cette demande. Les suppressions irréversibles demandent toujours confirmation.';
 
   @override
   String get settingsGeneralUndoPromptTitle => 'Message Annuler';
