@@ -643,6 +643,7 @@ class _DanceListScreenState extends State<DanceListScreen>
     if (!identical(filter, _filterController)) {
       _filterController?.removeListener(_onTagFilterRequested);
       _filterController = filter;
+      _lastFilterSeq = 0;
       _filterController?.addListener(_onTagFilterRequested);
       // Apply any request that arrived before we subscribed (e.g. the very
       // first frame), so a tag tap on the initial screen isn't missed.

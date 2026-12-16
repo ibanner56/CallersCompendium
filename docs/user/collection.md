@@ -35,7 +35,13 @@ the essentials at a glance:
 Select a tag chip on a row to add that tag to the **Tags** filter. The rest of
 your search stays as it was: the words in the search bar, your other filters,
 **By phrase** and **Advanced**. A tag chip on a dance's own page does the same,
-and takes you to the Collection. To choose which of these details appear on
+and takes you to the Collection. If you reached that page through **Quick search**
+over an unsaved dance or program, leaving the editor asks the same question as
+**Back**. **Keep editing** returns to the editor without adding the tag or
+changing your search; **Discard** continues to the filtered Collection without
+another tap.
+
+To choose which of these details appear on
 each row, open **Settings ▸ Defaults ▸ Collection card fields**.
 
 *The Collection screen with a search query, the Filters panel open, and matching

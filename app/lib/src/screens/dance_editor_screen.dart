@@ -29,6 +29,7 @@ import '../utils/undo_snack_bar.dart';
 import '../widgets/app_bar_text_action.dart';
 import '../widgets/app_shortcuts.dart';
 import '../widgets/author_details_flow.dart';
+import '../widgets/awaitable_pop_scope.dart';
 import '../widgets/confirm_discard_changes.dart';
 import '../widgets/load_error_view.dart';
 import '../widgets/published_source_details_dialog.dart';
@@ -1270,7 +1271,7 @@ class _DanceEditorScreenState extends State<DanceEditorScreen> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    return PopScope(
+    return AwaitablePopScope(
       // canPop mirrors ProgramEditorScreen: when there are unsaved changes the
       // Back button / system gesture is intercepted so we can confirm before
       // discarding (and only then delete the autosave draft). Programmatic
@@ -1279,7 +1280,7 @@ class _DanceEditorScreenState extends State<DanceEditorScreen> {
       onPopInvokedWithResult: (didPop, _) async {
         if (didPop) return;
         final ok = await _confirmDiscard();
-        if (!ok) return;
+        if (!ok || !context.mounted) return;
         // User confirmed the discard: drop the autosave draft so it can't
         // resurface, then pop.
         await _controller.clearDraft();

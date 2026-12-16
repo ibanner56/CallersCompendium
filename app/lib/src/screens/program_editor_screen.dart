@@ -65,6 +65,7 @@ import '../widgets/app_dropdown_field.dart';
 import '../widgets/exclude_focus_when_collapsed.dart';
 import '../widgets/app_bar_text_action.dart';
 import '../widgets/app_shortcuts.dart';
+import '../widgets/awaitable_pop_scope.dart';
 import '../widgets/collection_picker.dart';
 import '../widgets/picker_suggestions.dart'
     show PickerEventRules, PickerProgramContext;
@@ -4002,7 +4003,7 @@ class _ProgramEditorScreenState extends State<ProgramEditorScreen>
         ),
       ],
     );
-    final editor = PopScope<Object?>(
+    final editor = AwaitablePopScope(
       // Back waits while a leaving action runs: that action pops or replaces
       // this route itself, and a second pop would take the route underneath.
       canPop: !_pickerImporting && !_leaving && !_dirty && !isPersistedNewRoute,
