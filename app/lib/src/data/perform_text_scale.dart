@@ -35,8 +35,8 @@ double performMinAutoScale({
 /// Upper bound for the *auto-size* fit search only (ROADMAP G.1). Manual mode
 /// keeps its "no practical upper bound" behaviour; auto-size is naturally
 /// bounded by what fits the viewport, but the binary search needs a finite
-/// ceiling. This is generous enough that short slots ("break", a title-only
-/// card) grow to fill the screen.
+/// ceiling. This is generous enough that short free-text and title-only cards
+/// grow to fill the screen.
 const double kPerformMaxAutoScale = 12.0;
 
 /// Step for the A-/A+ size control.

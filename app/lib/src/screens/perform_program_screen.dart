@@ -716,7 +716,7 @@ class _PerformProgramScreenState extends State<PerformProgramScreen>
   }
 
   void _decreaseTextSize() {
-    if (_autoSize) {
+    if (_autoSize && !_currentSlot.isBreak) {
       setState(() {
         _autoSizeUserSet = true;
         _sizes.adjust(-1);
@@ -726,7 +726,6 @@ class _PerformProgramScreenState extends State<PerformProgramScreen>
     setState(() {
       _autoSizeUserSet = true;
       _textScaleUserSet = true;
-      _autoSize = false;
       _textScale = (_textScale - kPerformScaleStep).clamp(
         kPerformMinScale,
         double.infinity,
@@ -736,7 +735,7 @@ class _PerformProgramScreenState extends State<PerformProgramScreen>
   }
 
   void _increaseTextSize() {
-    if (_autoSize) {
+    if (_autoSize && !_currentSlot.isBreak) {
       setState(() {
         _autoSizeUserSet = true;
         _sizes.adjust(1);
@@ -746,7 +745,6 @@ class _PerformProgramScreenState extends State<PerformProgramScreen>
     setState(() {
       _autoSizeUserSet = true;
       _textScaleUserSet = true;
-      _autoSize = false;
       _textScale += kPerformScaleStep;
     });
     _persistTextScale();
@@ -1462,9 +1460,11 @@ class _PerformProgramScreenState extends State<PerformProgramScreen>
     final slot = members[memberIndex];
     final sizeIdentity = _sizeIdentity(slot);
     _sizes.select(sizeIdentity);
-    final fitting = _autoSize && _sizes.overrideFor(sizeIdentity) == null;
-    final canIncrease = !_autoSize || _sizes.current != null;
-    final canDecrease = _autoSize
+    final usesAutoSize = _autoSize && !slot.isBreak;
+    final fitting =
+        _autoSize && (slot.isBreak || _sizes.overrideFor(sizeIdentity) == null);
+    final canIncrease = !usesAutoSize || _sizes.current != null;
+    final canDecrease = usesAutoSize
         ? _sizes.current != null &&
               _sizes.current!.scale > _sizes.current!.minimum + 1e-9
         : _textScale - kPerformScaleStep >= kPerformMinScale - 1e-9;
@@ -1480,6 +1480,7 @@ class _PerformProgramScreenState extends State<PerformProgramScreen>
     final form = activeDance?.form ?? DanceForm.contra;
     final programDialect = _programDialect(context, form);
     final dialect = _effectiveDialect(context, form);
+    final fitSlots = _program.slots.where((slot) => !slot.isBreak).toList();
 
     return ColourDanceTheme(
       title: _slotLabel(l10n, slot),
@@ -1676,7 +1677,7 @@ class _PerformProgramScreenState extends State<PerformProgramScreen>
                       if (_autoSize)
                         Positioned.fill(
                           child: PerformFitPrewarm(
-                            count: _program.slots.length,
+                            count: fitSlots.length,
                             revision: (
                               _program,
                               ActiveDialectScope.of(context),
@@ -1691,7 +1692,7 @@ class _PerformProgramScreenState extends State<PerformProgramScreen>
                               ]),
                             ),
                             builder: (index, onReady) {
-                              final pending = _program.slots[index];
+                              final pending = fitSlots[index];
                               return _buildCard(
                                 pending,
                                 _effectiveDialect(
@@ -2108,6 +2109,12 @@ class _PerformProgramScreenState extends State<PerformProgramScreen>
       }
     }
 
+    if (slot.isBreak) {
+      return PerformBreakCard(
+        textScale: _textScale,
+        scrollController: _cardScroll,
+      );
+    }
     if (slot.danceId != null) {
       var dance = _danceForSlot(slot);
       if (dance != null) {

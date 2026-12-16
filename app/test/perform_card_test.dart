@@ -62,6 +62,47 @@ Future<void> _pump(WidgetTester tester, FormationColorsController c) async {
 }
 
 void main() {
+  testWidgets('auto-fit still remeasures when typography metrics change', (
+    tester,
+  ) async {
+    await tester.binding.setSurfaceSize(const Size(800, 900));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    final theme = ThemeData();
+    Widget screen(double fontSize) => MaterialApp(
+      localizationsDelegates: testLocalizationsDelegates,
+      supportedLocales: testSupportedLocales,
+      themeAnimationDuration: Duration.zero,
+      theme: theme.copyWith(
+        textTheme: theme.textTheme.copyWith(
+          displaySmall: theme.textTheme.displaySmall!.copyWith(
+            fontSize: fontSize,
+          ),
+        ),
+      ),
+      home: Scaffold(
+        body: PerformTextCard(
+          text: 'An announcement with several phrases. ' * 20,
+          textScale: 1.8,
+          autoSize: true,
+          renderer: _renderer,
+          dialect: Dialect.larksRobins,
+        ),
+      ),
+    );
+    double scale() => MediaQuery.textScalerOf(
+      tester.element(find.byKey(const ValueKey('perform-text'))),
+    ).scale(1);
+    await tester.pumpWidget(screen(36));
+    await tester.pumpAndSettle();
+    final before = scale();
+    await tester.pumpWidget(screen(64));
+    await tester.pumpAndSettle();
+    expect(scale(), lessThan(before));
+    final scroll = tester.state<ScrollableState>(find.byType(Scrollable));
+    expect(scroll.position.maxScrollExtent, lessThan(1));
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('formation label uses the contrast-safe foreground when '
       'overridden (issue #367, ruling 1)', (tester) async {
     const yellow = Color(0xFFFFEB3B); // light ⇒ expects a dark foreground

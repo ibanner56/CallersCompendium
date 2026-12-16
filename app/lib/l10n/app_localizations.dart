@@ -14979,6 +14979,18 @@ abstract class AppLocalizations {
   /// **'Discard'**
   String get danceEditorDiscard;
 
+  /// Restore warning for roll aways with an unmarked false half-sashay flag: old ordinary roll aways and early beta stay-put edits cannot be distinguished. Each requires an explicit choice.
+  ///
+  /// In en, this message translates to:
+  /// **'This draft was saved before roll aways recorded their meaning reliably. Choose the intended movement for each figure before restoring. Cancel keeps the draft for later.'**
+  String get danceEditorDraftRollAwayMessage;
+
+  /// Label identifying an ambiguous roll away in a draft. Dot-separated one-based positions include nested figures, e.g. 2.1 is the first child of the second figure.
+  ///
+  /// In en, this message translates to:
+  /// **'Roll away at figure {path}'**
+  String danceEditorDraftRollAwayFigure(String path);
+
   /// Button label for restoring an autosave draft.
   ///
   /// In en, this message translates to:

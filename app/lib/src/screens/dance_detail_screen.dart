@@ -184,18 +184,18 @@ class DanceDetailScreen extends StatefulWidget {
   /// owns routed navigation; the collection shell owns its split-pane preview.
   final Future<void> Function(DanceDetailData detail)? onReimport;
 
-  /// Shared JSON delivery seam for the compact overflow export. Its
+  /// Shared JSON delivery seam for exports in both layouts. Its
   /// `saveInvoker` also receives the `.ccshare` bundle where
   /// [isBundleShareUnsupported] (Linux) turns "Share dance file" into Save As.
   final JsonExportDelivery? jsonExportDelivery;
 
-  /// Overrides the OS share sheet for the compact overflow's text share and
-  /// `.ccshare` file share (the latter is Save As where
+  /// Overrides the OS share sheet for text and `.ccshare` file shares in both
+  /// layouts (the latter is Save As where
   /// [isBundleShareUnsupported] is true).
   /// Defaults to [SharePlus.instance.share]; tests use it to force a failure.
   final ShareInvoker? shareInvoker;
 
-  /// Overrides the OS print/save dialog for the compact overflow's PDF export.
+  /// Overrides the OS print/save dialog for PDF exports in both layouts.
   /// Defaults to [Printing.layoutPdf]; tests use it to force a failure.
   final PdfLayouter? pdfLayouter;
 
@@ -720,6 +720,9 @@ class _DanceDetailScreenState extends State<DanceDetailScreen> {
       customFieldsById: detail.customFieldsById,
       difficultyLevelFor: (id) =>
           id == detail.dance.difficultyLevelId ? detail.difficultyLevel : null,
+      shareInvoker: widget.shareInvoker,
+      pdfLayouter: widget.pdfLayouter,
+      jsonExportDelivery: widget.jsonExportDelivery,
     );
   }
 

@@ -10256,6 +10256,15 @@ class AppLocalizationsFr extends AppLocalizations {
   String get danceEditorDiscard => 'Abandonner';
 
   @override
+  String get danceEditorDraftRollAwayMessage =>
+      'Ce brouillon a été enregistré avant que le sens des roll away soit conservé de façon fiable. Choisissez le mouvement voulu pour chaque figure avant de restaurer. Annuler conserve le brouillon pour plus tard.';
+
+  @override
+  String danceEditorDraftRollAwayFigure(String path) {
+    return 'Roll away à la figure $path';
+  }
+
+  @override
   String get danceEditorRestore => 'Restaurer';
 
   @override

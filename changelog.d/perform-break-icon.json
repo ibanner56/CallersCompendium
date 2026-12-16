@@ -1,0 +1,9 @@
+{
+  "id": "perform-break-icon",
+  "user_visible": true,
+  "app": {
+    "changed": [
+      "You see a centered coffee cup and break label at your chosen text size during Perform."
+    ]
+  }
+}

@@ -41,8 +41,47 @@ TextScaler _effectiveScaler(BuildContext context, double scale) {
   return TextScaler.linear(systemScale * scale);
 }
 
+/// Fit keys retain typography metrics, not animated paint properties.
+TextStyle? _fitTextStyle(TextStyle? style) => style == null
+    ? null
+    : TextStyle(
+        inherit: style.inherit,
+        fontFamily: style.fontFamily,
+        fontFamilyFallback: style.fontFamilyFallback,
+        fontSize: style.fontSize,
+        fontWeight: style.fontWeight,
+        fontStyle: style.fontStyle,
+        letterSpacing: style.letterSpacing,
+        wordSpacing: style.wordSpacing,
+        textBaseline: style.textBaseline,
+        height: style.height,
+        leadingDistribution: style.leadingDistribution,
+        locale: style.locale,
+        fontFeatures: style.fontFeatures,
+        fontVariations: style.fontVariations,
+        overflow: style.overflow,
+      );
+
+TextTheme _fitTypography(TextTheme theme) => TextTheme(
+  displayLarge: _fitTextStyle(theme.displayLarge),
+  displayMedium: _fitTextStyle(theme.displayMedium),
+  displaySmall: _fitTextStyle(theme.displaySmall),
+  headlineLarge: _fitTextStyle(theme.headlineLarge),
+  headlineMedium: _fitTextStyle(theme.headlineMedium),
+  headlineSmall: _fitTextStyle(theme.headlineSmall),
+  titleLarge: _fitTextStyle(theme.titleLarge),
+  titleMedium: _fitTextStyle(theme.titleMedium),
+  titleSmall: _fitTextStyle(theme.titleSmall),
+  bodyLarge: _fitTextStyle(theme.bodyLarge),
+  bodyMedium: _fitTextStyle(theme.bodyMedium),
+  bodySmall: _fitTextStyle(theme.bodySmall),
+  labelLarge: _fitTextStyle(theme.labelLarge),
+  labelMedium: _fitTextStyle(theme.labelMedium),
+  labelSmall: _fitTextStyle(theme.labelSmall),
+);
+
 Object _fitEnvironment(BuildContext context) => (
-  Theme.of(context).textTheme,
+  _fitTypography(Theme.of(context).textTheme),
   Localizations.localeOf(context),
   Directionality.of(context),
   CapitalizeFiguresScope.of(context),
@@ -332,7 +371,7 @@ class PerformCard extends StatelessWidget {
   }
 }
 
-/// Large-print card body for a free-text-only program slot (a break, waltz,
+/// Large-print card body for a free-text-only program slot (a waltz,
 /// announcement…): the slot text rendered big, with no figures. Mirrors
 /// [PerformCard]'s scaler composition so text size behaves identically.
 class PerformTextCard extends StatelessWidget {
@@ -511,6 +550,52 @@ class _PerformFitPrewarmState extends State<PerformFitPrewarm> {
       );
     },
   );
+}
+
+/// A structural program break uses the manual Perform scale, even when
+/// auto-size is enabled for dance and free-text cards.
+class PerformBreakCard extends StatelessWidget {
+  const PerformBreakCard({
+    super.key,
+    required this.textScale,
+    this.scrollController,
+  });
+
+  final double textScale;
+  final ScrollController? scrollController;
+
+  @override
+  Widget build(BuildContext context) {
+    final style = Theme.of(context).textTheme.bodyLarge;
+    final scaler = _effectiveScaler(context, textScale);
+    final label = AppLocalizations.of(context).programsBreakSlotLabel;
+    return MediaQuery(
+      data: MediaQuery.of(context).copyWith(textScaler: scaler),
+      child: LayoutBuilder(
+        builder: (context, constraints) => SingleChildScrollView(
+          controller: scrollController,
+          child: ConstrainedBox(
+            constraints: BoxConstraints(minHeight: constraints.maxHeight),
+            child: Padding(
+              padding: const EdgeInsets.all(AppSpacing.lg),
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Icon(
+                    Icons.free_breakfast_outlined,
+                    size: scaler.scale((style?.fontSize ?? 16) * 2),
+                  ),
+                  const SizedBox(height: AppSpacing.sm),
+                  Text(label, textAlign: TextAlign.center, style: style),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
 }
 
 /// A small, viewport-aware cache of converged auto-fit scales, keyed by a

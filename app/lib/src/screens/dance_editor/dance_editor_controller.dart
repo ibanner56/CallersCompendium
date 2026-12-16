@@ -1295,6 +1295,9 @@ class DanceEditorController extends ChangeNotifier {
   /// autosaves under its key from now on, so the draft is replaced rather
   /// than left behind, and cleared when the dance is saved.
   void applyRestoredDraft(EditorSnapshot draft) {
+    if (draft.unconfirmedRollAwayPaths.isNotEmpty) {
+      throw StateError('Confirm ambiguous roll aways before restoring');
+    }
     if (_pendingDraftKey case final key? when key != _draftKey) {
       _openDraftKeys.remove(_draftKey);
       _draftKey = key;
@@ -1598,6 +1601,9 @@ class DanceEditorController extends ChangeNotifier {
   /// Must be called inside an [_applyingSnapshot] guard so [pushUndoNow]
   /// is suppressed during the apply.
   void applySnapshot(EditorSnapshot s) {
+    if (s.unconfirmedRollAwayPaths.isNotEmpty) {
+      throw StateError('Confirm ambiguous roll aways before applying');
+    }
     // Whether these counts are already in English bars: an undo step's own
     // ([_snapshotForUndo]), else, for a restored draft, whether it is English.
     _countsInEnglishBars = _countsInEnglishBarsAt[s] ?? s.form == DanceForm.ecd;

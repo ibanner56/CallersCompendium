@@ -13384,6 +13384,20 @@
     "description": "Warning in the restore-draft dialog when the saved dance was edited elsewhere (a bulk tag, a rating, a sync, a re-check) after the draft was written; restoring overwrites those later changes."
   },
   "danceEditorDiscard": "Discard",
+  "danceEditorDraftRollAwayMessage": "This draft was saved before roll aways recorded their meaning reliably. Choose the intended movement for each figure before restoring. Cancel keeps the draft for later.",
+  "@danceEditorDraftRollAwayMessage": {
+    "description": "Restore warning for roll aways with an unmarked false half-sashay flag: old ordinary roll aways and early beta stay-put edits cannot be distinguished. Each requires an explicit choice."
+  },
+  "danceEditorDraftRollAwayFigure": "Roll away at figure {path}",
+  "@danceEditorDraftRollAwayFigure": {
+    "description": "Label identifying an ambiguous roll away in a draft. Dot-separated one-based positions include nested figures, e.g. 2.1 is the first child of the second figure.",
+    "placeholders": {
+      "path": {
+        "type": "String",
+        "example": "2.1"
+      }
+    }
+  },
   "@danceEditorDiscard": {
     "description": "Button label for discarding a draft or unsaved changes."
   },

@@ -9711,6 +9711,15 @@ class AppLocalizationsJa extends AppLocalizations {
   String get danceEditorDiscard => '破棄';
 
   @override
+  String get danceEditorDraftRollAwayMessage =>
+      'この下書きは、ロールアウェイの意味が正確に記録されるようになる前に保存されました。復元する前に、各フィギュアで意図した動きを選んでください。キャンセルすると下書きは後で使えるように保持されます。';
+
+  @override
+  String danceEditorDraftRollAwayFigure(String path) {
+    return 'フィギュア $path のロールアウェイ';
+  }
+
+  @override
   String get danceEditorRestore => '復元';
 
   @override

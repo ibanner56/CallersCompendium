@@ -1,6 +1,8 @@
 import 'dart:convert';
+import 'dart:io';
 
 import 'package:compendium_core/compendium_core.dart';
+import 'package:compendium_core/testing.dart' show testFigure;
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:compendium_app/src/editor/editor_draft_codec.dart';
@@ -44,6 +46,151 @@ EditorSnapshot _minimalSnapshot({
 // ---------------------------------------------------------------------------
 
 void main() {
+  group('roll away draft recovery', () {
+    EditorSnapshot legacy({int version = 13}) {
+      final raw =
+          jsonDecode(
+                File(
+                  'test/fixtures/draft_0_11_2_roll_away.json',
+                ).readAsStringSync(),
+              )
+              as Map<String, Object?>;
+      raw['v'] = version;
+      return decodeDraft(raw);
+    }
+
+    for (final version in [13, 14]) {
+      test(
+        'v$version preserves uncertainty through copying and re-encoding',
+        () {
+          final draft = legacy(version: version);
+          expect(draft.unconfirmedRollAwayPaths, {'1', '2.1', '2.2'});
+          expect(draft.figureDrafts.first.params['halfSashay'], isFalse);
+          expect(
+            decodeDraft(
+              encodeDraft(draft.copyWith(authorIds: ['author'])),
+            ).unconfirmedRollAwayPaths,
+            draft.unconfirmedRollAwayPaths,
+          );
+          expect(
+            () => confirmDraftRollAways(draft, {'1': true}),
+            throwsStateError,
+          );
+        },
+      );
+    }
+
+    test('independent choices survive save and two ordinary reopens', () {
+      final draft = confirmDraftRollAways(legacy(), {
+        '1': true,
+        '2.1': false,
+        '2.2': true,
+      });
+      expect(draft.unconfirmedRollAwayPaths, isEmpty);
+      final recovered = decodeDraft(encodeDraft(draft));
+      expect(recovered.unconfirmedRollAwayPaths, isEmpty);
+      var figures = recovered.figureDrafts
+          .map((s) => s.toDraft().toFigure()!)
+          .toList();
+      for (var reopen = 0; reopen < 2; reopen++) {
+        figures = figures.map((f) => figureFromJson(figureToJson(f))).toList();
+        final children = figures[1].subFigures;
+        expect(figures.first.params['halfSashay'], isTrue);
+        expect(children[0].params['halfSashay'], isFalse);
+        expect(children[1].params['halfSashay'], isTrue);
+        expect(children[0].params.containsKey(rollAwayStaysPutMarker), isFalse);
+        final renderer = FigureRenderer(shippedTaxonomies.anyForm);
+        expect(
+          renderer.render(figures.first, Dialect.larksRobins),
+          isNot(contains('stay put')),
+        );
+        expect(
+          renderer.render(children[0], Dialect.larksRobins),
+          contains('stay put'),
+        );
+      }
+    });
+
+    test(
+      'new ordinary, stay-put, and unstated drafts need no confirmation',
+      () {
+        final draft = _minimalSnapshot(
+          figureDrafts: [
+            for (final halfSashay in [true, false, null])
+              FigureDraftSnapshot.fromDraft(
+                FigureDraft.fromFigure(
+                  testFigure(
+                    move: 'roll_away',
+                    params: {'halfSashay': ?halfSashay, 'beats': 4},
+                  ),
+                ),
+              ),
+          ],
+        );
+        final restored = decodeDraft(encodeDraft(draft));
+        expect(restored.unconfirmedRollAwayPaths, isEmpty);
+        expect(restored.figureDrafts.map((s) => s.params['halfSashay']), [
+          true,
+          false,
+          null,
+        ]);
+      },
+    );
+
+    for (final kind in [modifierMove, sequenceMove]) {
+      test('$kind nested unmarked false is ambiguous regardless of where', () {
+        final raw = jsonDecode(encodeDraft(_minimalSnapshot())) as Map;
+        raw['figureDrafts'] = [
+          {
+            'id': 'group',
+            'move': null,
+            'params': {'beats': 4},
+            'note': '',
+            'progression': false,
+            'containerKind': kind,
+            'children': [
+              {
+                'id': 'roll',
+                'move': 'roll_away',
+                'params': {'halfSashay': false, 'where': 'across'},
+                'note': '',
+                'progression': false,
+              },
+            ],
+          },
+        ];
+        final draft = decodeDraft(raw);
+        expect(draft.unconfirmedRollAwayPaths, {'1.1'});
+        expect(decodeDraft(encodeDraft(draft)).unconfirmedRollAwayPaths, {
+          '1.1',
+        });
+      });
+    }
+  });
+
+  test('autosave marks an intentional stay-put roll away recursively', () {
+    final figure = FigureDraftSnapshot.fromDraft(
+      FigureDraft.fromFigure(
+        Figure.meanwhile(
+          figures: [
+            Figure(
+              move: 'roll_away',
+              params: const {'halfSashay': false, 'beats': 4},
+            ),
+            Figure(move: 'swing', params: const {'beats': 4}),
+          ],
+          beats: 4,
+        ),
+      ),
+    );
+    final raw =
+        jsonDecode(encodeDraft(_minimalSnapshot(figureDrafts: [figure])))
+            as Map<String, Object?>;
+    final parent = (raw['figureDrafts'] as List).single as Map;
+    final child = (parent['children'] as List).first as Map;
+    expect((child['params'] as Map)[rollAwayStaysPutMarker], isTrue);
+  });
+
   group('draft codec v6 —', () {
     test('rejects same-kind nested containers in autosave drafts', () {
       final raw =

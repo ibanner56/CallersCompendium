@@ -7442,6 +7442,93 @@ void main() {
   group('SettingsScreen — search', () {
     const searchField = ValueKey('settings-search');
 
+    for (final locale in const [Locale('en'), Locale('de')]) {
+      for (final width in [390.0, 1000.0]) {
+        for (final (id, form, labelOf)
+            in <(String, String, String Function(AppLocalizations))>[
+              (
+                'figureCounts',
+                'contra',
+                (l) => l.settingsFigureCountFormatHeader,
+              ),
+              ('figureCountsContra', 'contra', (l) => l.commonDanceFormContra),
+              ('figureCountsSquare', 'square', (l) => l.commonDanceFormSquare),
+              ('figureCountsEcd', 'ecd', (l) => l.commonDanceFormEcd),
+            ]) {
+          testWidgets(
+            'Figure counts search reveals $id at $width dp in $locale',
+            (tester) async {
+              final harness = await _pumpSettings(
+                tester,
+                surfaceSize: Size(width, 600),
+                locale: locale,
+              );
+              // Keep each form's reveal offset distinct, rather than clamped
+              // to the bottom of an otherwise empty Collection section.
+              for (var i = 0; i < 12; i++) {
+                await harness.repos.savedSearches.create(
+                  name: 'Search $i',
+                  spec: SavedSearchSpec.fromPanelState(
+                    CollectionPanelState(text: 'dance $i'),
+                    today: DateTime.utc(2026, 12, 15),
+                  ).value!,
+                );
+              }
+              final l10n = AppLocalizations.of(
+                tester.element(find.byType(SettingsScreen)),
+              );
+              await tester.enterText(find.byKey(searchField), labelOf(l10n));
+              await tester.pumpAndSettle();
+              final result = find.byKey(
+                ValueKey('settings-search-result-collection.$id'),
+              );
+              expect(result, findsOneWidget);
+              await tester.ensureVisible(result);
+              await tester.tap(result);
+              await tester.pumpAndSettle();
+
+              final row = find.byKey(ValueKey('collection-figure-count-$form'));
+              final field = find.byKey(
+                ValueKey('collection-figure-count-$form-field'),
+              );
+              expect(field.hitTestable(), findsOneWidget);
+              final box = tester.renderObject<RenderBox>(row);
+              final position = Scrollable.of(tester.element(row)).position;
+              final target = RenderAbstractViewport.of(
+                box,
+              ).getOffsetToReveal(box, 0.2).offset;
+              expect(
+                target,
+                allOf(
+                  greaterThan(position.minScrollExtent),
+                  lessThan(position.maxScrollExtent),
+                ),
+                reason: 'the fixture must not clamp different targets together',
+              );
+              expect(
+                position.pixels,
+                closeTo(target, 1),
+                reason:
+                    'the chosen form row, not just its heading or neighbour, '
+                    'must be the scroll target',
+              );
+              final restingRect = tester.getRect(row);
+              await tester.pump(const Duration(seconds: 1));
+              expect(tester.getRect(row), restingRect);
+              await tester.tap(field);
+              await tester.pumpAndSettle();
+              expect(
+                find
+                    .byKey(ValueKey('collection-figure-count-$form-beats'))
+                    .hitTestable(),
+                findsOneWidget,
+              );
+            },
+          );
+        }
+      }
+    }
+
     testWidgets('a setting name in another section is listed with its '
         'section', (tester) async {
       await _pumpSettings(tester);

@@ -14,8 +14,10 @@ import '../data/regional_formats.dart';
 import '../data/repositories_scope.dart';
 import '../data/related_dance_links.dart';
 import '../data/shorthand_mappings_scope.dart';
+import '../data/user_figures_scope.dart';
 import '../diagnostics/error_log.dart';
 import '../editor/draft_save_health.dart';
+import '../editor/editor_draft_codec.dart';
 import '../editor/editor_snapshot.dart';
 import '../editor/figure_draft.dart' show FigureBarsRescale;
 import '../search/dance_editor_reference_data.dart';
@@ -822,25 +824,105 @@ class _DanceEditorScreenState extends State<DanceEditorScreen> {
     final draft = _controller.pendingDraft;
     if (draft == null || !mounted) return;
     _controller.clearPendingDraft();
+    final choices = <String, bool>{};
+    final ambiguous = <String, FigureDraftSnapshot>{};
+    void collect(List<FigureDraftSnapshot> rows, String parent) {
+      for (var i = 0; i < rows.length; i++) {
+        final path = '$parent${i + 1}';
+        final row = rows[i];
+        if (draft.unconfirmedRollAwayPaths.contains(path)) {
+          ambiguous[path] = row;
+        }
+        final children =
+            row.meanwhileSides ?? row.modifierFigures ?? row.sequenceFigures;
+        if (children != null) collect(children, '$path.');
+      }
+    }
+
+    collect(draft.figureDrafts, '');
 
     final restore = await showDialog<bool>(
       context: context,
       barrierDismissible: false,
-      builder: (ctx) => AlertDialog(
-        title: Text(AppLocalizations.of(ctx).danceEditorUnsavedDraftTitle),
-        content: _restoreDraftMessage(ctx, draft),
-        actions: [
-          TextButton(
-            key: const ValueKey('draft-discard'),
-            onPressed: () => Navigator.of(ctx).pop(false),
-            child: Text(AppLocalizations.of(ctx).danceEditorDiscard),
+      builder: (ctx) => StatefulBuilder(
+        builder: (ctx, update) => AlertDialog(
+          scrollable: true,
+          title: Text(AppLocalizations.of(ctx).danceEditorUnsavedDraftTitle),
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              _restoreDraftMessage(ctx, draft),
+              if (ambiguous.isNotEmpty) ...[
+                const SizedBox(height: 16),
+                Text(AppLocalizations.of(ctx).danceEditorDraftRollAwayMessage),
+                for (final entry in ambiguous.entries) ...[
+                  const SizedBox(height: 16),
+                  Text(
+                    AppLocalizations.of(
+                      ctx,
+                    ).danceEditorDraftRollAwayFigure(entry.key),
+                    style: Theme.of(ctx).textTheme.titleSmall,
+                  ),
+                  if (entry.value.note.isNotEmpty) Text(entry.value.note),
+                  RadioGroup<bool>(
+                    groupValue: choices[entry.key],
+                    onChanged: (value) {
+                      if (value != null) {
+                        update(() => choices[entry.key] = value);
+                      }
+                    },
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        for (final halfSashay in [true, false])
+                          RadioListTile<bool>(
+                            key: ValueKey(
+                              'draft-roll-${entry.key}-$halfSashay',
+                            ),
+                            contentPadding: EdgeInsets.zero,
+                            value: halfSashay,
+                            title: Text(
+                              UserFiguresScope.rendererOf(ctx).render(
+                                Figure(
+                                  move: 'roll_away',
+                                  params: {
+                                    ...entry.value.params,
+                                    'halfSashay': halfSashay,
+                                  },
+                                ),
+                                _activeDialects.forForm(draft.form),
+                              ),
+                            ),
+                          ),
+                      ],
+                    ),
+                  ),
+                ],
+              ],
+            ],
           ),
-          FilledButton(
-            key: const ValueKey('draft-restore'),
-            onPressed: () => Navigator.of(ctx).pop(true),
-            child: Text(AppLocalizations.of(ctx).danceEditorRestore),
-          ),
-        ],
+          actions: [
+            if (ambiguous.isNotEmpty)
+              TextButton(
+                key: const ValueKey('draft-later'),
+                onPressed: () => Navigator.of(ctx).pop(),
+                child: Text(AppLocalizations.of(ctx).commonCancel),
+              ),
+            TextButton(
+              key: const ValueKey('draft-discard'),
+              onPressed: () => Navigator.of(ctx).pop(false),
+              child: Text(AppLocalizations.of(ctx).danceEditorDiscard),
+            ),
+            FilledButton(
+              key: const ValueKey('draft-restore'),
+              onPressed: choices.length == ambiguous.length
+                  ? () => Navigator.of(ctx).pop(true)
+                  : null,
+              child: Text(AppLocalizations.of(ctx).danceEditorRestore),
+            ),
+          ],
+        ),
       ),
       animationStyle: AppMotion.styleFor(context),
     );
@@ -850,7 +932,9 @@ class _DanceEditorScreenState extends State<DanceEditorScreen> {
     if (restore == true) {
       EditorSnapshot current;
       try {
-        current = await _controller.withLiveReferences(draft);
+        current = await _controller.withLiveReferences(
+          confirmDraftRollAways(draft, choices),
+        );
       } catch (error, stackTrace) {
         // A failed read must not lose the draft: restore it as written.
         logCaughtError(
@@ -858,15 +942,23 @@ class _DanceEditorScreenState extends State<DanceEditorScreen> {
           stackTrace,
           source: 'dance_editor_screen._restoreDraft',
         );
-        current = draft;
+        current = confirmDraftRollAways(draft, choices);
       }
       if (!mounted) return;
       _controller.applyRestoredDraft(current);
+      if (ambiguous.isNotEmpty) {
+        _controller.scheduleAutosave();
+        await _controller.flushPendingAutosave();
+        if (!mounted) return;
+      }
       setState(() {
         _rebuildTagOptions();
       });
-    } else {
+    } else if (restore == false) {
       await _controller.discardPendingDraft();
+    } else {
+      // Back/Escape or Cancel must not silently discard uncertain work.
+      if (mounted) Navigator.of(context).pop();
     }
   }
 

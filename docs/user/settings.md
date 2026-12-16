@@ -217,6 +217,11 @@ Settings for your dances and your saved searches.
 
 ### Figure counts
 
+Search Settings for **Figure counts** to go to the first count control, or
+search for **Contra**, **Square** or **English (ECD)** and choose the
+**Collection** result to go to that form's control. Search uses the heading and
+form names shown in your app language.
+
 How each figure's count is written before its words in the dance view, the
 figure editor and [Perform mode](./perform.md), one choice for each dance form:
 

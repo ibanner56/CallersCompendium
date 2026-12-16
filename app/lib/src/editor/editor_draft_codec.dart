@@ -149,6 +149,11 @@ bool isNewDanceEditorDraftKey(String key) {
 /// `editor_draft:new` only, so after a downgrade it does not
 /// offer a draft written under a per-editor key. The draft is
 /// not deleted, and is offered again once the newer build is back.
+///
+/// Roll aways reuse the figure codec's `guideStaysPut` param marker on new
+/// writes. Unmarked `halfSashay: false` is ambiguous: both pre-v41 ordinary
+/// roll aways and early v41 stay-put drafts used it, with the same draft
+/// versions. Decoding preserves it and requires confirmation before restore.
 const _kDraftVersion = 14;
 
 /// The version a draft without a compound placeholder is stamped with.
@@ -308,7 +313,12 @@ String encodeDraft(EditorSnapshot snapshot) {
       ],
     'customValues': snapshot.customValues,
     'figureDrafts': [
-      for (final d in snapshot.figureDrafts) _figureDraftJson(d),
+      for (var i = 0; i < snapshot.figureDrafts.length; i++)
+        _figureDraftJson(
+          snapshot.figureDrafts[i],
+          '${i + 1}',
+          snapshot.unconfirmedRollAwayPaths,
+        ),
     ],
   });
 }
@@ -354,6 +364,11 @@ EditorSnapshot decodeDraft(Object? value, {Iterable<DifficultyLevel>? levels}) {
     throw FormatException('unsupported draft schema version: $v');
   }
 
+  final unconfirmedRollAwayPaths = <String>{};
+  final figures = _parseFigureDrafts(
+    json['figureDrafts'],
+    unconfirmedRollAwayPaths,
+  );
   return EditorSnapshot(
     title: _str(json, 'title'),
     hook: _str(json, 'hook'),
@@ -402,11 +417,43 @@ EditorSnapshot decodeDraft(Object? value, {Iterable<DifficultyLevel>? levels}) {
     links: _parseLinks(json['links']),
     sourceCitations: _parseSourceCitations(json['sourceCitations']),
     customValues: _parseCustomValues(json['customValues']),
-    figureDrafts: _parseFigureDrafts(json['figureDrafts']),
+    figureDrafts: figures,
+    unconfirmedRollAwayPaths: Set.unmodifiable(unconfirmedRollAwayPaths),
     textDialect: _parseTextRoles(json['textRoles']),
     meterBeatsApplied: _parseMeterBeatsApplied(json),
     savedAt: _parseNullableTimestamp(json['savedAt']),
     baseUpdatedAt: _parseNullableTimestamp(json['baseUpdatedAt']),
+  );
+}
+
+/// Resolves each ambiguous roll away independently; `true` is the ordinary
+/// half sashay, `false` means the guiding dancer stays put. Nothing is inferred
+/// from direction, timestamps, database version or the saved dance.
+EditorSnapshot confirmDraftRollAways(
+  EditorSnapshot snapshot,
+  Map<String, bool> halfSashayByPath,
+) {
+  if (!snapshot.unconfirmedRollAwayPaths.every(halfSashayByPath.containsKey)) {
+    throw StateError('Every ambiguous roll away needs a choice');
+  }
+  final drafts = snapshot.figureDrafts.map((s) => s.toDraft()).toList();
+  void visit(List<FigureDraft> rows, String parent) {
+    for (var i = 0; i < rows.length; i++) {
+      final path = '$parent${i + 1}';
+      final row = rows[i];
+      if (snapshot.unconfirmedRollAwayPaths.contains(path)) {
+        row.params['halfSashay'] = halfSashayByPath[path]!;
+      }
+      if (row.containerChildren case final children?) {
+        visit(children, '$path.');
+      }
+    }
+  }
+
+  visit(drafts, '');
+  return snapshot.copyWith(
+    figureDrafts: drafts.map(FigureDraftSnapshot.fromDraft).toList(),
+    unconfirmedRollAwayPaths: const {},
   );
 }
 
@@ -625,16 +672,28 @@ Map<String, Object?> _parseCustomValues(Object? raw) {
   return Map<String, Object?>.unmodifiable(raw.cast());
 }
 
-List<FigureDraftSnapshot> _parseFigureDrafts(Object? raw) {
+List<FigureDraftSnapshot> _parseFigureDrafts(
+  Object? raw,
+  Set<String> unconfirmedRollAwayPaths,
+) {
   if (raw == null) return const [];
   if (raw is! List) {
     throw const FormatException('draft.figureDrafts must be an array');
   }
-  return [for (final e in raw) _parseFigureDraftSnapshot(e)];
+  return [
+    for (var i = 0; i < raw.length; i++)
+      _parseFigureDraftSnapshot(
+        raw[i],
+        path: '${i + 1}',
+        unconfirmedRollAwayPaths: unconfirmedRollAwayPaths,
+      ),
+  ];
 }
 
 FigureDraftSnapshot _parseFigureDraftSnapshot(
   Object? e, {
+  required String path,
+  required Set<String> unconfirmedRollAwayPaths,
   int containerDepth = 0,
   String? parentContainerKind,
 }) {
@@ -651,6 +710,13 @@ FigureDraftSnapshot _parseFigureDraftSnapshot(
   if (params is Map) {
     for (final entry in params.entries) {
       parsedParams[entry.key.toString()] = entry.value;
+    }
+    if (rawMove == 'roll_away') {
+      if (parsedParams['halfSashay'] == false &&
+          parsedParams[rollAwayStaysPutMarker] != true) {
+        unconfirmedRollAwayPaths.add(path);
+      }
+      parsedParams.remove(rollAwayStaysPutMarker);
     }
   }
   final containerKind = m['containerKind'];
@@ -689,9 +755,11 @@ FigureDraftSnapshot _parseFigureDraftSnapshot(
   }
   final parsedChildren = children is List
       ? [
-          for (final child in children)
+          for (var i = 0; i < children.length; i++)
             _parseFigureDraftSnapshot(
-              child,
+              children[i],
+              path: '$path.${i + 1}',
+              unconfirmedRollAwayPaths: unconfirmedRollAwayPaths,
               containerDepth: containerKind == null
                   ? containerDepth
                   : containerDepth + 1,
@@ -797,12 +865,23 @@ CompoundPlaceholder? _parseCompound(Object? raw) {
   );
 }
 
-Map<String, Object?> _figureDraftJson(FigureDraftSnapshot draft) {
+Map<String, Object?> _figureDraftJson(
+  FigureDraftSnapshot draft,
+  String path,
+  Set<String> unconfirmedRollAwayPaths,
+) {
   final children =
       draft.meanwhileSides ?? draft.modifierFigures ?? draft.sequenceFigures;
   final params = Map<String, Object?>.of(draft.params);
   if (children != null) {
     params.remove('figures');
+  }
+  if (draft.move == 'roll_away') {
+    params.remove(rollAwayStaysPutMarker);
+    if (params['halfSashay'] == false &&
+        !unconfirmedRollAwayPaths.contains(path)) {
+      params[rollAwayStaysPutMarker] = true;
+    }
   }
   return {
     'id': draft.id,
@@ -839,7 +918,14 @@ Map<String, Object?> _figureDraftJson(FigureDraftSnapshot draft) {
           : draft.sequenceFigures != null
           ? sequenceMove
           : meanwhileMove,
-      'children': [for (final child in children) _figureDraftJson(child)],
+      'children': [
+        for (var i = 0; i < children.length; i++)
+          _figureDraftJson(
+            children[i],
+            '$path.${i + 1}',
+            unconfirmedRollAwayPaths,
+          ),
+      ],
     },
   };
 }
