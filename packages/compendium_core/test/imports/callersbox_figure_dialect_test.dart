@@ -346,6 +346,7 @@ void main() {
       ('1 and 1/4', 5),
       ('1-1/4', 5),
       ('1 1/4', 5),
+      ('1 1/2', 6),
       ('1 & ½', 6),
       ('2', 8),
       ('1 place', 1),
@@ -421,7 +422,6 @@ void main() {
       'Single file promenade clockwise 1/3': (places: 1, note: '1/3'),
       'Single file promenade clockwise ⅓': (places: 1, note: '⅓'),
       'Single file promenade clockwise 5/8': (places: 3, note: '5/8'),
-      'Single file promenade clockwise 3/8 places': (places: 2, note: '3/8'),
       'Single file promenade clockwise 1⅔': (places: 7, note: '1⅔'),
       'Single file promenade counterclockwise 2/3 (NL)': (
         places: 3,
@@ -441,6 +441,41 @@ void main() {
           expect(f.note, expected.note, reason: line);
         },
       );
+    });
+
+    group('explicit fractional places stay custom', () {
+      for (final amount in [
+        '1 1/2',
+        '1 & 1/2',
+        '1 and 1/2',
+        '1-1/2',
+        '1 & ½',
+        '1½',
+        '1/2',
+        '½',
+        '3/8',
+        '⅔',
+        '1⅔',
+      ]) {
+        test('$amount is not a number of turns', () {
+          for (final direction in ['clockwise', 'counterclockwise']) {
+            for (final unit in ['places', 'place']) {
+              final line = 'Single file promenade $direction $amount $unit';
+              final f = parseFigureLine(
+                line,
+                beats: 8,
+                progression: true,
+                frontEnd: tcbFigureFrontEnd,
+              )!;
+              expect(f.isCustom, isTrue, reason: '$line: ${f.params}');
+              expect(f.params['text'], line);
+              expect(f.params.containsKey('places'), isFalse);
+              expect(f.beats, 8);
+              expect(f.progression, isTrue);
+            }
+          }
+        });
+      }
     });
 
     // The _declineSingleFileCircle veto still guards amounts that match

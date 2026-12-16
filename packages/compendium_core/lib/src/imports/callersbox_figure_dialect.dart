@@ -5314,10 +5314,13 @@ final RegExp _counterRotationRe = RegExp(
 ///   quarter place by [roundFractionToQuarters] (maintainer ruling; ties
 ///   round half up, so `5/8` → 3). The source amount leads the note (`5/8`),
 ///   so the figure never silently claims ¾ where the source said ⅝.
+/// An explicit `place`/`places` unit accepts only whole numbers: fractional
+/// places decline to custom rather than being read as fractions of a turn.
 /// Anything else the decoder can't resolve is left in the note as source text.
 /// An amount that matches [_placesRe] but is not a decodable fraction at all
-/// (`5/3`, `1/32`), or a bare or mixed number that comes to more than 10
-/// places (`3` times around, `2 & 3/4`; `N places` is not bounded), declines to custom rather than landing in the note — see
+/// (`5/3`, `1/32`), fractional `places`, or a bare or mixed number that comes
+/// to more than 10 places (`3` times around, `2 & 3/4`; `N places` is not
+/// bounded), declines to custom rather than landing in the note — see
 /// [_declineSingleFileCircle].
 /// The regex places slash/glyph alternatives before the bare-integer
 /// alternative so that `3/4` is never mis-parsed as `3` with `/4` orphaned.
@@ -5348,8 +5351,9 @@ final RegExp _counterRotationRe = RegExp(
 /// places (a bare `3` or more times around, `2 & 3/4`). Quarter fractions
 /// (¼ ½ ¾ 1¼ 1½ 1¾, 1/4 3/4 etc.), non-quarter fractions (⅓ ⅔ ⅛ ⅜ ⅝ ⅞, 1/3,
 /// 5/8, `1 & 1/3` — rounded to the nearest quarter, with the source amount
-/// kept in the note), `N places` and smaller whole numbers pass through and
-/// are structured.
+/// kept in the note), integer `N places` and smaller whole numbers pass through
+/// and are structured. A fractional amount with an explicit `place`/`places`
+/// unit declines instead.
 bool _declineSingleFileCircle(String scrubbed) {
   final lower = scrubbed.toLowerCase().trim();
   const prefix = 'single file promenade ';
@@ -5458,19 +5462,19 @@ final RegExp _placesRe = RegExp(
 /// Decodes a [_placesRe] match to a quarter-place count, flagging whether a
 /// non-quarter fraction was [rounded] to get there (the caller then keeps the
 /// source amount in the note). Returns `null` for an amount that is not a
-/// decodable fraction at all.
+/// decodable fraction at all, or a fractional count of explicit places.
 ({int places, bool rounded})? _parsePlaces(String raw) {
-  final trimmed = raw
-      .replaceAll(_placesTailRe, '')
-      .replaceAll(_wsRe, '')
-      .trim();
+  final amount = raw.replaceAll(_placesTailRe, '').trim();
+  if (_placesTailRe.hasMatch(raw)) {
+    final places = int.tryParse(amount);
+    return places == null ? null : (places: places, rounded: false);
+  }
+  final trimmed = amount.replaceAll(_wsRe, '');
   // A whole number of times around and a fraction more, however it is
   // joined (`1 & 1/4`, `1 and 1/4`, `1-1/4`, `1 1/4`, `1 & ½`): the whole
   // number is times around, as a bare one is below, and a non-quarter
   // fraction rounds to the nearest quarter, as everywhere else.
-  final mixed = _mixedPlacesRe.firstMatch(
-    raw.replaceAll(_placesTailRe, '').trim(),
-  );
+  final mixed = _mixedPlacesRe.firstMatch(amount);
   if (mixed != null) {
     final fraction = mixed[2]!.replaceAll(_wsRe, '');
     final parts = fraction.split('/');
@@ -5496,18 +5500,17 @@ final RegExp _placesRe = RegExp(
   // Whole integer only. Decimals are not present in the TCB corpus (verified
   // across 396 "Single file promenade" lines) so the decimal alternative was
   // dropped from _placesRe; double.tryParse is therefore unreachable here.
-  // A whole number is a count of places when the source says `places`
-  // (`3 places`) and otherwise a count of times around (`1` is once around,
-  // four places), as `Circle left 1` is (Hudson's failure-sheet note on
+  // Without an explicit `places` unit a whole number counts times around
+  // (`1` is once around, four places), as `Circle left 1` is (Hudson's
+  // failure-sheet note on
   // Frannie's Alarm Clock, #12216, 2026-12-04: "the 1 here means once
   // around, not one place").
   final n = int.tryParse(trimmed);
   if (n != null) {
-    final saysPlaces = _placesTailRe.hasMatch(raw);
-    final places = saysPlaces ? n : n * 4;
+    final places = n * 4;
     // Times around past the param's domain (past 10 places) declines, as a
     // rounded amount does.
-    if (!saysPlaces && places > 10) return null;
+    if (places > 10) return null;
     return (places: places, rounded: false);
   }
   // Quarter glyphs and mixed-number quarter glyphs decode exactly.
