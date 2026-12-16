@@ -7458,11 +7458,22 @@ void main() {
           testWidgets(
             'Figure counts search reveals $id at $width dp in $locale',
             (tester) async {
-              await _pumpSettings(
+              final harness = await _pumpSettings(
                 tester,
                 surfaceSize: Size(width, 600),
                 locale: locale,
               );
+              // Keep each form's reveal offset distinct, rather than clamped
+              // to the bottom of an otherwise empty Collection section.
+              for (var i = 0; i < 12; i++) {
+                await harness.repos.savedSearches.create(
+                  name: 'Search $i',
+                  spec: SavedSearchSpec.fromPanelState(
+                    CollectionPanelState(text: 'dance $i'),
+                    today: DateTime.utc(2026, 12, 15),
+                  ).value!,
+                );
+              }
               final l10n = AppLocalizations.of(
                 tester.element(find.byType(SettingsScreen)),
               );
@@ -7483,10 +7494,17 @@ void main() {
               expect(field.hitTestable(), findsOneWidget);
               final box = tester.renderObject<RenderBox>(row);
               final position = Scrollable.of(tester.element(row)).position;
-              final target = RenderAbstractViewport.of(box)
-                  .getOffsetToReveal(box, 0.2)
-                  .offset
-                  .clamp(position.minScrollExtent, position.maxScrollExtent);
+              final target = RenderAbstractViewport.of(
+                box,
+              ).getOffsetToReveal(box, 0.2).offset;
+              expect(
+                target,
+                allOf(
+                  greaterThan(position.minScrollExtent),
+                  lessThan(position.maxScrollExtent),
+                ),
+                reason: 'the fixture must not clamp different targets together',
+              );
               expect(
                 position.pixels,
                 closeTo(target, 1),
