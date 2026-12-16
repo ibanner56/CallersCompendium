@@ -2,9 +2,11 @@ import 'package:compendium_app/src/widgets/program_matrix_table.dart';
 import 'package:compendium_core/compendium_core.dart';
 import 'package:compendium_core/testing.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:flutter/rendering.dart' show RenderParagraph;
 import 'package:flutter_test/flutter_test.dart';
 
 import '../support/l10n_harness.dart';
+import '../support/real_fonts.dart';
 
 /// The wide matrix at 1× and 2× text (WCAG 1.4.4 Resize Text, 1.4.10
 /// Reflow): rows and the header strip grow with the text, the hide-column
@@ -69,6 +71,113 @@ void main() {
   );
 
   for (final scale in [1.0, 2.0]) {
+    for (final width in [360.0, 1400.0]) {
+      testWidgets('phrase cue and full labels fit at $width and ${scale}x', (
+        tester,
+      ) async {
+        await loadBundledFonts(tester);
+        tester.platformDispatcher.textScaleFactorTestValue = scale;
+        addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+        await tester.binding.setSurfaceSize(Size(width, 1400));
+        addTearDown(() => tester.binding.setSurfaceSize(null));
+        const title = 'The Extremely Long Dance Title';
+        await tester.pumpWidget(
+          MaterialApp(
+            localizationsDelegates: testLocalizationsDelegates,
+            supportedLocales: testSupportedLocales,
+            home: Scaffold(
+              body: ProgramMatrixTable(
+                matrix: buildProgramMatrix(
+                  [
+                    dance('d1', title, [
+                      for (var i = 0; i < 4; i++)
+                        testFigure(move: 'balance', params: {'beats': 16}),
+                    ]).copyWith(
+                      formation: const Formation(FormationShape.becketCw),
+                    ),
+                    dance('d2', 'B', [
+                      testFigure(move: 'balance', params: {'beats': 16}),
+                    ]),
+                  ],
+                  sections: [2, 2],
+                ),
+                taxonomy: contraTaxonomy,
+                dialect: Dialect.canonical,
+                showPhrases: true,
+                altRowIndices: const {0},
+              ),
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+        expect(tester.takeException(), isNull);
+        final cell = find.byWidgetPredicate(
+          (w) =>
+              w is Semantics &&
+              (w.properties.label?.startsWith(title) ?? false) &&
+              (w.properties.label?.endsWith('phrase(s): A1, A2, B1, B2') ??
+                  false),
+        );
+        expect(cell, findsOneWidget);
+        final label = find.descendant(
+          of: cell,
+          matching: find.text('A1, A2, B1, B2'),
+        );
+        final icon = find.descendant(
+          of: cell,
+          matching: find.byIcon(Icons.report),
+        );
+        expect(label, findsOneWidget);
+        expect(icon, findsOneWidget);
+        final bounds = tester.getRect(cell);
+        final labelBounds = tester.getRect(label);
+        final iconBounds = tester.getRect(icon);
+        expect(bounds.contains(labelBounds.topLeft), isTrue);
+        expect(bounds.contains(labelBounds.bottomRight), isTrue);
+        expect(bounds.contains(iconBounds.topLeft), isTrue);
+        expect(bounds.contains(iconBounds.bottomRight), isTrue);
+        expect(iconBounds.overlaps(labelBounds), isFalse);
+        expect(labelBounds.left, greaterThanOrEqualTo(0));
+        expect(labelBounds.right, lessThanOrEqualTo(width));
+        final paragraph = tester.renderObject<RenderParagraph>(
+          find.descendant(of: label, matching: find.byType(RichText)),
+        );
+        expect(paragraph.didExceedMaxLines, isFalse);
+        expect(paragraph.text.toPlainText(), 'A1, A2, B1, B2');
+        if (width > 600) {
+          final row = find.byWidgetPredicate(
+            (w) =>
+                w is Semantics &&
+                (w.properties.label?.startsWith('Alternate dance: $title') ??
+                    false),
+          );
+          expect(row, findsOneWidget);
+          expect(tester.getRect(row).top, bounds.top);
+          expect(tester.getRect(row).bottom, bounds.bottom);
+          final formation = find.byWidgetPredicate(
+            (w) =>
+                w is Semantics &&
+                w.properties.label == '$title, formation: Becket (CW)',
+          );
+          expect(tester.getRect(formation).top, bounds.top);
+          expect(tester.getRect(formation).bottom, bounds.bottom);
+        } else {
+          expect(
+            find.descendant(of: cell, matching: find.byIcon(Icons.alt_route)),
+            findsOneWidget,
+          );
+          expect(
+            find.descendant(of: cell, matching: find.text('Becket (CW)')),
+            findsOneWidget,
+          );
+          expect(
+            find.descendant(of: cell, matching: find.text('2nd')),
+            findsOneWidget,
+          );
+        }
+      });
+    }
+
     testWidgets('rows and the header strip grow with the text at ${scale}x', (
       tester,
     ) async {

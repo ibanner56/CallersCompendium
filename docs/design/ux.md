@@ -471,8 +471,9 @@ Visual design: Material 3 adaptive (Flutter), light/dark/high-contrast themes.*
   (phone-width) view surfaces it on each dance chip instead, visually only for
   non-default formations to avoid clutter, always via semantics for screen
   readers. The programming-matrix PDF export mirrors the same pinned
-  formation column. A transient **Show phrase labels** control can replace
-  comparable cell markers with ordered phrase labels (A1, A2, B1, B2…);
+  formation column. A transient **Show phrase labels** control shows ordered
+  phrase labels (A1, A2, B1, B2…) alongside the highest-priority alert, star or
+  flag, replacing only ordinary presence checks in both layouts;
   custom and compound columns retain their markers. Each figure of your own
   whose uses render live has a column of its own while Custom Figures is on,
   labelled by its name, which takes phrase labels and flags repeats like a

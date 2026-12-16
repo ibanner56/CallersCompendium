@@ -96,8 +96,8 @@ class ProgramMatrixTable extends StatefulWidget {
   /// [onHideColumn] and its own reset control).
   final Set<String> hiddenColumns;
 
-  /// Whether comparable cells show phrase labels instead of presence glyphs.
-  /// Custom and compound columns retain their glyphs.
+  /// Whether comparable cells show phrase labels alongside priority glyphs,
+  /// replacing only ordinary presence checks. Custom/compound glyphs stay.
   final bool showPhrases;
 
   /// Called with a column's **id** ([MatrixColumn.moveId]) when its hide glyph
@@ -344,6 +344,7 @@ class _ProgramMatrixTableState extends State<ProgramMatrixTable> {
   /// [_CompactMatrix].
   Widget _wideTable(List<String> labels, List<int> visibleRows) {
     final matrix = widget.matrix;
+    final rowHeights = {for (final r in visibleRows) r: _rowHeightFor(r)};
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -421,6 +422,7 @@ class _ProgramMatrixTableState extends State<ProgramMatrixTable> {
                       Row(
                         children: [
                           _RowHeader(
+                            height: rowHeights[visibleRows[i]]!,
                             title: matrix.rows[visibleRows[i]].title,
                             program: _blockLabelOf(visibleRows[i]),
                             isAlt: _isAlternateRow(visibleRows[i]),
@@ -429,6 +431,7 @@ class _ProgramMatrixTableState extends State<ProgramMatrixTable> {
                                 : null,
                           ),
                           _FormationCell(
+                            height: rowHeights[visibleRows[i]]!,
                             danceTitle: matrix.rows[visibleRows[i]].title,
                             formation: matrix.rows[visibleRows[i]].formation,
                             label:
@@ -488,6 +491,7 @@ class _ProgramMatrixTableState extends State<ProgramMatrixTable> {
                                         matrix.columns[c].moveId,
                                       ))
                                         _Cell(
+                                          height: rowHeights[r]!,
                                           danceTitle: matrix.rows[r].title,
                                           moveLabel: labels[c],
                                           present: matrix.isPresent(r, c),
@@ -520,6 +524,34 @@ class _ProgramMatrixTableState extends State<ProgramMatrixTable> {
         ),
       ],
     );
+  }
+
+  double _rowHeightFor(int row) {
+    var height = ProgramMatrixTable.rowHeightFor(context);
+    if (!widget.showPhrases) return height;
+    for (var c = 0; c < widget.matrix.columns.length; c++) {
+      if (widget.hiddenColumns.contains(widget.matrix.columns[c].moveId)) {
+        continue;
+      }
+      final phrases = _phraseLabelsForCell(widget.matrix, row, c);
+      if (phrases.isEmpty) continue;
+      final painter =
+          TextPainter(
+            text: TextSpan(
+              text: phrases.join(', '),
+              style: Theme.of(context).textTheme.labelSmall,
+            ),
+            textDirection: Directionality.of(context),
+            textScaler: MediaQuery.textScalerOf(context),
+          )..layout(
+            maxWidth: ProgramMatrixTable.columnWidth - 2 * AppSpacing.xxs - 0.5,
+          );
+      // Reserve the largest priority icon above the full, wrapping phrase list.
+      final needed = painter.height + 20 + 2 + 2 * AppSpacing.xxs + 0.5;
+      painter.dispose();
+      if (needed > height) height = needed;
+    }
+    return height;
   }
 }
 
@@ -861,6 +893,7 @@ class _BlockHeading extends StatelessWidget {
 
 class _RowHeader extends StatelessWidget {
   const _RowHeader({
+    required this.height,
     required this.title,
     required this.isAlt,
     this.section,
@@ -868,6 +901,7 @@ class _RowHeader extends StatelessWidget {
   });
 
   final String title;
+  final double height;
   final bool isAlt;
   final int? section;
 
@@ -895,7 +929,7 @@ class _RowHeader extends StatelessWidget {
       excludeSemantics: true,
       child: Container(
         width: ProgramMatrixTable.rowHeaderWidth,
-        height: ProgramMatrixTable.rowHeightFor(context),
+        height: height,
         padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xs),
         alignment: Alignment.centerLeft,
         color: theme.colorScheme.surfaceContainerHighest,
@@ -937,12 +971,14 @@ class _RowHeader extends StatelessWidget {
 /// a dedicated column over colour-coding as the primary signal.
 class _FormationCell extends StatelessWidget {
   const _FormationCell({
+    required this.height,
     required this.danceTitle,
     required this.formation,
     required this.label,
   });
 
   final String danceTitle;
+  final double height;
   final Formation formation;
   final String label;
 
@@ -955,7 +991,7 @@ class _FormationCell extends StatelessWidget {
       excludeSemantics: true,
       child: Container(
         width: ProgramMatrixTable.formationColumnWidth,
-        height: ProgramMatrixTable.rowHeightFor(context),
+        height: height,
         padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xs),
         alignment: Alignment.centerLeft,
         color: theme.colorScheme.surfaceContainerHighest,
@@ -1037,6 +1073,7 @@ IconData _sectionIcon(int section) => switch (section) {
 
 class _Cell extends StatelessWidget {
   const _Cell({
+    required this.height,
     required this.danceTitle,
     required this.moveLabel,
     required this.present,
@@ -1049,6 +1086,7 @@ class _Cell extends StatelessWidget {
   });
 
   final String danceTitle;
+  final double height;
   final String moveLabel;
   final bool present;
   final bool first;
@@ -1099,7 +1137,7 @@ class _Cell extends StatelessWidget {
       excludeSemantics: true,
       child: Container(
         width: ProgramMatrixTable.columnWidth,
-        height: ProgramMatrixTable.rowHeightFor(context),
+        height: height,
         alignment: Alignment.center,
         decoration: BoxDecoration(
           color: collision
@@ -1115,10 +1153,22 @@ class _Cell extends StatelessWidget {
           ),
         ),
         child: phraseMode
-            ? Text(
-                phraseText,
-                textAlign: TextAlign.center,
-                style: theme.textTheme.labelSmall,
+            ? Padding(
+                padding: const EdgeInsets.all(AppSpacing.xxs),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    if (collision || programDebut || first) ...[
+                      mark!,
+                      const SizedBox(height: 2),
+                    ],
+                    Text(
+                      phraseText,
+                      textAlign: TextAlign.center,
+                      style: theme.textTheme.labelSmall,
+                    ),
+                  ],
+                ),
               )
             : mark,
       ),
@@ -1625,79 +1675,141 @@ class _DanceChip extends StatelessWidget {
               : theme.colorScheme.surfaceContainerHighest,
           borderRadius: AppShapes.borderRadiusSmall,
         ),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            if (!phraseMode) Icon(markIcon, size: 14, color: markColor),
-            if (isAlt) ...[
-              const SizedBox(width: 3),
-              Icon(
-                Icons.alt_route,
-                size: 14,
-                color: theme.colorScheme.secondary,
-              ),
-            ],
-            const SizedBox(width: 4),
-            if (phraseMode) ...[
-              Text(phraseText, style: theme.textTheme.labelSmall),
-              const SizedBox(width: 4),
-            ],
-            // Flexible + ellipsis: the chip sits in a Wrap, so its max width is
-            // the row width; a long title must shrink rather than overflow.
-            Flexible(
-              child: Text(
-                danceTitle,
-                style: theme.textTheme.labelMedium,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-              ),
-            ),
-            // The formation badge is shown only when it's NOT the common
-            // duple-improper default — surfacing exactly the atypical
-            // formations (Becket, 4x4, …) callers actually need to watch for,
-            // matching this feature's motivation, and keeping the common-case
-            // chip compact. Screen readers still always hear the formation
-            // (`whoWithFormation` above), regardless of this visual shortcut.
-            if (formation.shape != FormationShape.dupleImproper) ...[
-              const SizedBox(width: 4),
-              Icon(
-                formationIcon,
-                size: 13,
-                color: theme.colorScheme.onSurfaceVariant,
-              ),
-              const SizedBox(width: 2),
-              Text(
-                formationLabel,
-                style: theme.textTheme.labelSmall?.copyWith(
-                  color: theme.colorScheme.onSurfaceVariant,
-                ),
-              ),
-            ],
-            if (section != null) ...[
-              const SizedBox(width: 4),
-              _SectionBadge(section: section!),
-            ],
-            if (program != null) ...[
-              const SizedBox(width: 4),
-              Icon(
-                Icons.event_note_outlined,
-                size: 13,
-                color: theme.colorScheme.onSurfaceVariant,
-              ),
-              const SizedBox(width: 2),
-              Flexible(
-                child: Text(
-                  program!,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: theme.textTheme.labelSmall?.copyWith(
-                    color: theme.colorScheme.onSurfaceVariant,
+        child: phraseMode
+            ? Wrap(
+                spacing: 4,
+                runSpacing: 4,
+                crossAxisAlignment: WrapCrossAlignment.center,
+                children: [
+                  if (collision || programDebut || first)
+                    Icon(markIcon, size: 14, color: markColor),
+                  if (isAlt)
+                    Icon(
+                      Icons.alt_route,
+                      size: 14,
+                      color: theme.colorScheme.secondary,
+                    ),
+                  Text(phraseText, style: theme.textTheme.labelSmall),
+                  Text(
+                    danceTitle,
+                    style: theme.textTheme.labelMedium,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
                   ),
-                ),
+                  if (formation.shape != FormationShape.dupleImproper)
+                    Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Icon(
+                          formationIcon,
+                          size: 13,
+                          color: theme.colorScheme.onSurfaceVariant,
+                        ),
+                        const SizedBox(width: 2),
+                        Flexible(
+                          child: Text(
+                            formationLabel,
+                            style: theme.textTheme.labelSmall?.copyWith(
+                              color: theme.colorScheme.onSurfaceVariant,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  if (section != null) _SectionBadge(section: section!),
+                  if (program != null)
+                    Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Icon(
+                          Icons.event_note_outlined,
+                          size: 13,
+                          color: theme.colorScheme.onSurfaceVariant,
+                        ),
+                        const SizedBox(width: 2),
+                        Flexible(
+                          child: Text(
+                            program!,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: theme.textTheme.labelSmall?.copyWith(
+                              color: theme.colorScheme.onSurfaceVariant,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                ],
+              )
+            : Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Icon(markIcon, size: 14, color: markColor),
+                  if (isAlt) ...[
+                    const SizedBox(width: 3),
+                    Icon(
+                      Icons.alt_route,
+                      size: 14,
+                      color: theme.colorScheme.secondary,
+                    ),
+                  ],
+                  const SizedBox(width: 4),
+                  // Flexible + ellipsis: the chip sits in a Wrap, so its max width is
+                  // the row width; a long title must shrink rather than overflow.
+                  Flexible(
+                    child: Text(
+                      danceTitle,
+                      style: theme.textTheme.labelMedium,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ),
+                  // The formation badge is shown only when it's NOT the common
+                  // duple-improper default — surfacing exactly the atypical
+                  // formations (Becket, 4x4, …) callers actually need to watch for,
+                  // matching this feature's motivation, and keeping the common-case
+                  // chip compact. Screen readers still always hear the formation
+                  // (`whoWithFormation` above), regardless of this visual shortcut.
+                  if (formation.shape != FormationShape.dupleImproper) ...[
+                    const SizedBox(width: 4),
+                    Icon(
+                      formationIcon,
+                      size: 13,
+                      color: theme.colorScheme.onSurfaceVariant,
+                    ),
+                    const SizedBox(width: 2),
+                    Text(
+                      formationLabel,
+                      style: theme.textTheme.labelSmall?.copyWith(
+                        color: theme.colorScheme.onSurfaceVariant,
+                      ),
+                    ),
+                  ],
+                  if (section != null) ...[
+                    const SizedBox(width: 4),
+                    _SectionBadge(section: section!),
+                  ],
+                  if (program != null) ...[
+                    const SizedBox(width: 4),
+                    Icon(
+                      Icons.event_note_outlined,
+                      size: 13,
+                      color: theme.colorScheme.onSurfaceVariant,
+                    ),
+                    const SizedBox(width: 2),
+                    Flexible(
+                      child: Text(
+                        program!,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: theme.textTheme.labelSmall?.copyWith(
+                          color: theme.colorScheme.onSurfaceVariant,
+                        ),
+                      ),
+                    ),
+                  ],
+                ],
               ),
-            ],
-          ],
-        ),
       ),
     );
   }

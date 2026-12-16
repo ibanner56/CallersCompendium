@@ -781,9 +781,12 @@ These controls above the matrix change only your view. They last while you
 switch between **Matrix** and **Build** or resize the window, reset when you
 close the program, and never change what prints.
 
-- **Show phrase labels** (the text-fields button) replaces the markers with
-  every phrase where that move starts, in order (A1, A2, B1…). Compound columns
-  and the **Custom** column keep their markers.
+- **Show phrase labels** (the text-fields button) shows every phrase where that
+  move starts, in order (A1, A2, B1…). Alert, star and flag markers stay visible
+  alongside the phrases, in that priority order; ordinary presence needs only
+  the phrase labels, not a check. This works in the grid and the compact
+  move-by-move view. Compound columns and the **Custom** column keep their
+  markers.
 - **Hide a column** with the eye icon in its header. The icon is always there,
   so it works by touch, mouse or keyboard. **Show all columns** brings them all
   back; it is available only while something is hidden. The **Formation**

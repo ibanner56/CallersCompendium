@@ -10135,7 +10135,7 @@ abstract class AppLocalizations {
   /// **'Show alternate rows'**
   String get programsMatrixShowAlternatesSemantic;
 
-  /// Accessible label/tooltip for the matrix control that replaces comparable cell glyphs with phrase labels in the transient on-screen view.
+  /// Accessible label/tooltip for the matrix control that shows comparable cells' ordered phrase labels alongside priority glyphs, replacing only ordinary presence checks in the transient on-screen view.
   ///
   /// In en, this message translates to:
   /// **'Show phrase labels'**

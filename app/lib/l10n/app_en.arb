@@ -8835,7 +8835,7 @@
   },
   "programsMatrixShowPhrasesSemantic": "Show phrase labels",
   "@programsMatrixShowPhrasesSemantic": {
-    "description": "Accessible label/tooltip for the matrix control that replaces comparable cell glyphs with phrase labels in the transient on-screen view."
+    "description": "Accessible label/tooltip for the matrix control that shows comparable cells' ordered phrase labels alongside priority glyphs, replacing only ordinary presence checks in the transient on-screen view."
   },
   "programsMatrixHidePhrasesSemantic": "Show presence glyphs",
   "@programsMatrixHidePhrasesSemantic": {
