@@ -1,6 +1,7 @@
 import 'support/dropdown.dart';
 import 'support/finders.dart';
 import 'support/announcements.dart';
+
 import 'dart:async';
 import 'dart:convert';
 
@@ -16,6 +17,7 @@ import 'package:compendium_app/src/data/active_dialect_scope.dart';
 import 'package:compendium_app/src/data/aggressive_beats_update_scope.dart';
 import 'package:compendium_app/src/data/app_theme_scope.dart';
 import 'package:compendium_app/src/data/collection_facets_scope.dart';
+import 'package:compendium_app/src/data/confirm_before_delete_scope.dart';
 import 'package:compendium_app/src/data/custom_themes_controller.dart';
 import 'package:compendium_app/src/data/custom_themes_scope.dart';
 import 'package:compendium_app/src/data/default_program_caller_scope.dart';
@@ -31,6 +33,7 @@ import 'package:compendium_app/src/screens/settings_screen.dart';
 import 'package:compendium_app/src/search/program_sort.dart';
 
 import 'support/test_repositories.dart';
+import 'support/fail_once_interceptor.dart';
 import 'support/l10n_harness.dart';
 import 'support/screen_size.dart';
 import 'support/text_scale.dart';
@@ -140,6 +143,7 @@ Future<void> _pumpDefaults(
   Size surface = const Size(1200, 6400),
   double textScale = 1,
   ValueNotifier<Set<DanceShareField>>? shareFields,
+  bool confirmBeforeDelete = false,
 }) async {
   await setScreenSize(tester, surface);
 
@@ -159,6 +163,8 @@ Future<void> _pumpDefaults(
   final facetsNotifier = hiddenFacets ?? ValueNotifier<Set<String>>(const {});
   if (hiddenFacets == null) addTearDown(facetsNotifier.dispose);
   final defaultCaller = ValueNotifier<String>('');
+  final confirm = ValueNotifier<bool>(confirmBeforeDelete);
+  addTearDown(confirm.dispose);
   addTearDown(defaultCaller.dispose);
   addTearDown(dialect.dispose);
   addTearDown(theme.dispose);
@@ -177,28 +183,31 @@ Future<void> _pumpDefaults(
         final scaled = textScaleBuilder(textScale)?.call(context, child);
         return RepositoriesScope(
           repositories: repos,
-          child: AppThemeScope(
-            notifier: theme,
-            child: CustomThemesScope(
-              controller: customThemes,
-              child: ActiveDialectScope(
-                notifier: dialect,
-                child: AggressiveBeatsUpdateScope(
-                  notifier: aggressiveBeatsUpdate,
-                  child: ShorthandMappingsScope(
-                    controller: shorthandMappings,
-                    child: WalkthroughSnippetLibraryScope(
-                      controller: walkthroughSnippets,
-                      child: CollectionFacetsScope(
-                        notifier: facetsNotifier,
-                        child: DefaultProgramCallerScope(
-                          notifier: defaultCaller,
-                          child: shareFields == null
-                              ? scaled ?? child!
-                              : DanceShareFieldsScope(
-                                  notifier: shareFields,
-                                  child: scaled ?? child!,
-                                ),
+          child: ConfirmBeforeDeleteScope(
+            notifier: confirm,
+            child: AppThemeScope(
+              notifier: theme,
+              child: CustomThemesScope(
+                controller: customThemes,
+                child: ActiveDialectScope(
+                  notifier: dialect,
+                  child: AggressiveBeatsUpdateScope(
+                    notifier: aggressiveBeatsUpdate,
+                    child: ShorthandMappingsScope(
+                      controller: shorthandMappings,
+                      child: WalkthroughSnippetLibraryScope(
+                        controller: walkthroughSnippets,
+                        child: CollectionFacetsScope(
+                          notifier: facetsNotifier,
+                          child: DefaultProgramCallerScope(
+                            notifier: defaultCaller,
+                            child: shareFields == null
+                                ? scaled ?? child!
+                                : DanceShareFieldsScope(
+                                    notifier: shareFields,
+                                    child: scaled ?? child!,
+                                  ),
+                          ),
                         ),
                       ),
                     ),
@@ -861,45 +870,147 @@ void main() {
     ]);
   });
 
-  testWidgets('deleting an unused difficulty level offers Undo, which brings '
-      'it back in place', (tester) async {
-    final repos = openTestRepositories();
-    await _pumpDefaults(tester, repos);
-    await _openDifficultySection(tester);
-    final before = (await repos.difficultyLevels.listAll())
-        .map((l) => l.id)
-        .toList();
+  for (final confirm in [false, true]) {
+    testWidgets('unused difficulty level deletes immediately and Undo restores '
+        'identity, label and order (confirm $confirm)', (tester) async {
+      final repos = openTestRepositories();
+      await _pumpDefaults(tester, repos, confirmBeforeDelete: confirm);
+      await _openDifficultySection(tester);
+      final before = await repos.difficultyLevels.listAll();
+      final level = before.firstWhere(
+        (l) => l.id == DifficultyLevel.beginnerId,
+      );
 
+      await tester.tap(
+        find.byKey(
+          const ValueKey(
+            'difficulty-level-delete-${DifficultyLevel.beginnerId}',
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.byType(AlertDialog), findsNothing);
+      final l10n = _l10n(tester);
+      expect(
+        find.text(l10n.settingsDefaultsDifficultyLevelDeleted('Beginner')),
+        findsOneWidget,
+      );
+      expect(
+        (await repos.difficultyLevels.listAll()).map((l) => l.id),
+        isNot(contains(DifficultyLevel.beginnerId)),
+      );
+
+      await tester.tap(find.widgetWithText(SnackBarAction, l10n.commonUndo));
+      await tester.pumpAndSettle();
+
+      expect(await repos.difficultyLevels.listAll(), before);
+      expect(await repos.difficultyLevels.getById(level.id), level);
+      expect(
+        find.byKey(
+          const ValueKey(
+            'difficulty-level-delete-${DifficultyLevel.beginnerId}',
+          ),
+        ),
+        findsOneWidget,
+      );
+    });
+
+    for (final deletedDance in [false, true]) {
+      testWidgets('difficulty-level reference from a '
+          '${deletedDance ? 'recently deleted' : 'live'} dance '
+          'keeps its existing protection (confirm $confirm)', (tester) async {
+        final repos = openTestRepositories();
+        await repos.dances.create(
+          _dance(
+            id: 'level-reference',
+            title: 'Synthetic reference',
+          ).copyWith(difficultyLevelId: DifficultyLevel.beginnerId),
+        );
+        if (deletedDance) {
+          await repos.dances.softDelete('level-reference', at: _now);
+        }
+        await _pumpDefaults(tester, repos, confirmBeforeDelete: confirm);
+        await _openDifficultySection(tester);
+        final before = await repos.difficultyLevels.listAll();
+        await tester.tap(
+          find.byKey(
+            const ValueKey(
+              'difficulty-level-delete-${DifficultyLevel.beginnerId}',
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+        expect(find.byType(AlertDialog), findsNothing);
+        final l10n = _l10n(tester);
+        if (deletedDance) {
+          expect(
+            await repos.difficultyLevels.getById(DifficultyLevel.beginnerId),
+            isNull,
+          );
+          final retained = await repos.difficultyLevels.listAllWithDeleted();
+          expect(
+            retained
+                .where((row) => row.level.id == DifficultyLevel.beginnerId)
+                .single
+                .deleted,
+            isTrue,
+          );
+          expect(
+            (await repos.dances.getById(
+              'level-reference',
+              includeDeleted: true,
+            ))!.difficultyLevelId,
+            DifficultyLevel.beginnerId,
+          );
+          await tester.tap(
+            find.widgetWithText(SnackBarAction, l10n.commonUndo),
+          );
+          await tester.pumpAndSettle();
+        } else {
+          expect(
+            find.text(l10n.settingsDefaultsDifficultyLevelInUse('Beginner', 1)),
+            findsOneWidget,
+          );
+          expect(
+            find.widgetWithText(SnackBarAction, l10n.commonUndo),
+            findsNothing,
+          );
+        }
+        expect(await repos.difficultyLevels.listAll(), before);
+      });
+    }
+  }
+
+  testWidgets('failed difficulty-level delete reports failure without Undo', (
+    tester,
+  ) async {
+    final failure = FailOnceInterceptor('difficulty_levels', failUpdates: true);
+    final repos = CompendiumRepositories(
+      openWidgetTestDatabase(
+        executor: NativeDatabase.memory().interceptWith(failure),
+      ),
+      contraTaxonomy,
+    );
+    await _pumpDefaults(tester, repos, confirmBeforeDelete: true);
+    await _openDifficultySection(tester);
+    final before = await repos.difficultyLevels.listAll();
+    failure.arm();
     await tester.tap(
       find.byKey(
         const ValueKey('difficulty-level-delete-${DifficultyLevel.beginnerId}'),
       ),
     );
     await tester.pumpAndSettle();
-
+    expect(failure.fired, isTrue);
+    expect(await repos.difficultyLevels.listAll(), before);
     final l10n = _l10n(tester);
     expect(
-      find.text(l10n.settingsDefaultsDifficultyLevelDeleted('Beginner')),
+      find.text(l10n.settingsDefaultsDifficultyLevelActionFailed),
       findsOneWidget,
     );
-    expect(
-      (await repos.difficultyLevels.listAll()).map((l) => l.id),
-      isNot(contains(DifficultyLevel.beginnerId)),
-    );
-
-    await tester.tap(find.widgetWithText(SnackBarAction, l10n.commonUndo));
-    await tester.pumpAndSettle();
-
-    expect(
-      (await repos.difficultyLevels.listAll()).map((l) => l.id).toList(),
-      before,
-    );
-    expect(
-      find.byKey(
-        const ValueKey('difficulty-level-delete-${DifficultyLevel.beginnerId}'),
-      ),
-      findsOneWidget,
-    );
+    expect(find.widgetWithText(SnackBarAction, l10n.commonUndo), findsNothing);
+    expect(find.byType(AlertDialog), findsNothing);
   });
 
   group('adding a difficulty level', () {

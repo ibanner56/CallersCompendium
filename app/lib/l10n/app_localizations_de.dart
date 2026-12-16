@@ -3693,7 +3693,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get settingsGeneralConfirmBeforeDeleteSubtitle =>
-      'Vor dem Löschen von allem nachfragen, was sich rückgängig machen lässt. Löschvorgänge, die sich nicht rückgängig machen lassen, fragen immer vorher nach.';
+      'Vor dem Löschen gespeicherter Einträge fragen, die du wiederherstellen kannst. Schwierigkeitsgrade und Löschen per Wischgeste überspringen diese Abfrage. Endgültiges Löschen erfordert immer eine Bestätigung.';
 
   @override
   String get settingsGeneralUndoPromptTitle => 'Rückgängig-Hinweis';

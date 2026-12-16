@@ -119,9 +119,11 @@ deleted, Import, and Backup & restore.
   or program from its **⋮** menu, its own screen or Collection's selection
   mode, and a venue, custom field, tag, author, source, shorthand, dialect,
   custom theme, walkthrough snippet, matrix column, program template, saved
-  search or event rule. Swiping a row to **Delete**, and removing a difficulty
-  level, never ask. A delete that can't be undone always asks, whatever this
-  says. When you delete a program, the question also says how many dances lose
+  search or event rule. Difficulty levels delete immediately with **Undo**,
+  even with this setting on; a level used by a live dance cannot be deleted.
+  Swiping a row reveals **Delete**; tapping it deletes without another prompt.
+  A delete that can't be undone always asks, whatever this says. When you
+  delete a program, the question also says how many dances lose
   it from their calling history. See
   [Motion, deleting, and other comforts](./accessibility.md#motion-deleting-and-other-comforts).
 - **Undo prompt** (**10 seconds**) — how long the **Undo** message stays on

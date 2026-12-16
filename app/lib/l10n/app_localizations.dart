@@ -5611,16 +5611,16 @@ abstract class AppLocalizations {
   /// **'Show turn and rotation amounts as decimals (0.75) instead of fractions (¾). Screen-reader wording is unaffected.'**
   String get settingsGeneralDecimalTurnsSubtitle;
 
-  /// Title of the General settings toggle that asks before deleting a dance or program.
+  /// Title of the opt-in General settings toggle for confirmation before recoverable deletes of saved items, except difficulty levels and swipe deletes.
   ///
   /// In en, this message translates to:
   /// **'Confirm before delete'**
   String get settingsGeneralConfirmBeforeDeleteTitle;
 
-  /// Subtitle explaining the confirm-before-delete toggle.
+  /// Subtitle explaining the opt-in confirmation for recoverable deletes of saved items. Difficulty-level deletion is immediate with Undo; swipe deletion uses reveal then tap instead of a dialog. Irreversible deletes always require confirmation, regardless of this setting.
   ///
   /// In en, this message translates to:
-  /// **'Ask before deleting anything you can undo. Deletes that can\'t be undone always ask first.'**
+  /// **'Ask before deleting saved items you can restore. Difficulty levels and swipe deletes skip this prompt. Deletes that can\'t be undone always ask first.'**
   String get settingsGeneralConfirmBeforeDeleteSubtitle;
 
   /// Title of the setting for how long the Undo prompt (the snackbar offering Undo after a delete or change) stays on screen.

@@ -304,10 +304,12 @@ A few smaller settings and behaviors round out the experience:
   author, source, shorthand, dialect, custom theme, walkthrough snippet,
   matrix column, program template or saved search, and an event rule when
   Event rules is on under **Settings ▸ Experimental**. It does not cover
-  removing a difficulty level, which never asks, or the swipe shortcut: swiping a row in the
-  Collection or Programs list reveals a **Delete** button, and tapping that
-  button deletes straight away. If you want every delete to ask first, use the
-  **⋮** menu rather than the swipe. Regardless of this setting, those deletes
+  deleting a difficulty level, which is immediate with **Undo** even with this
+  setting on (a level used by a live dance cannot be deleted), or the swipe
+  shortcut: swiping a row in the Collection or Programs list reveals a
+  **Delete** button, and tapping that
+  button deletes straight away. If you want a dance or program delete to ask
+  first, use the **⋮** menu rather than the swipe. Regardless of this setting, those deletes
   offer **Undo**, so a slip is recoverable either way. A delete that can't be
   undone (permanently deleting from **Recently deleted**, or deleting one of
   your own Glossary entries or figures) always asks first and says "This can't

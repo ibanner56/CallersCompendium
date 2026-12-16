@@ -7,9 +7,10 @@ const String kConfirmBeforeDeleteKey = 'confirm_before_delete';
 /// Exposes the "Confirm before delete" accessibility setting (ROADMAP G.7) as a
 /// live [ValueNotifier] to the widget tree.
 ///
-/// When `true`, delete actions show an explicit confirmation dialog before
-/// performing the (still-undoable) soft-delete. When `false` (the default) the
-/// existing immediate soft-delete + Undo-snackbar behavior is preserved — the
+/// When `true`, eligible saved-item delete actions show a confirmation dialog
+/// before the still-undoable delete. Difficulty levels and swipe deletes skip
+/// that dialog. When `false` (the default) the existing immediate soft-delete
+/// + Undo-snackbar behavior is preserved — the
 /// accessibility baseline prefers undo/soft-delete over confirmation dialogs,
 /// so this is strictly opt-in. Descendants that call
 /// [ConfirmBeforeDeleteScope.of] rebuild automatically when the setting changes.

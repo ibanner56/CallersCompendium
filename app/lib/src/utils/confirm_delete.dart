@@ -22,9 +22,9 @@ import '../theme/destructive_button_style.dart';
 ///   which always asks, whatever that setting says, and says "This can't be
 ///   undone."
 ///
-/// Swipe-to-delete is the one exception to the first rule: a swipe reveals a
-/// Delete button that takes a second tap, and that second tap is the
-/// confirmation, so swipes do not ask again.
+/// Two saved-item exceptions skip the optional dialog: difficulty levels
+/// delete immediately with Undo, and swipe-to-delete reveals a Delete button
+/// whose second tap is the confirmation, so swipes do not ask again.
 ///
 /// [confirmDeleteIfEnabled] returns `true` immediately when the setting is
 /// off, so the caller proceeds straight to its delete and Undo. When it is on,

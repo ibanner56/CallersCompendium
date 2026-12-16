@@ -3480,7 +3480,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get settingsGeneralConfirmBeforeDeleteSubtitle =>
-      '元に戻せる削除の前に確認します。元に戻せない削除は常に確認します。';
+      '復元できる保存済み項目を削除する前に確認します。難易度とスワイプによる削除では、この確認は表示されません。元に戻せない削除では、常に事前に確認します。';
 
   @override
   String get settingsGeneralUndoPromptTitle => '「元に戻す」の表示';

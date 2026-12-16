@@ -574,6 +574,11 @@ Visual design: Material 3 adaptive (Flutter), light/dark/high-contrast themes.*
     switched off by *Confirm before delete*.
   - Swipe-to-delete never asks: the swipe reveals a Delete button that takes a
     second tap, and that tap is the confirmation.
+  - Deleting a saved difficulty level also skips the optional confirmation:
+    an unused level deletes immediately with Undo, which restores its ID,
+    label and list position. A live dance reference blocks deletion; a
+    Recently deleted dance keeps its reference to the tombstoned level.
+    Removing a row from an unsaved draft is not a saved-item delete.
   - Every confirmation that removes, resets, overwrites or discards uses
     `destructiveFilledButtonStyle` and names its action ("Delete", "Reset",
     "Replace", "Disconnect"), never "Continue" or "OK". "Delete" destroys;
