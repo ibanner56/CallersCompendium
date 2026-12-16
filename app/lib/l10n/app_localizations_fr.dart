@@ -3344,7 +3344,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get settingsSharingSubtitle =>
-      'S’applique au partage ou à la copie de la liste de danses. Le partage du programme complet en fichier .ccshare ou JSON inclut toujours tout.';
+      'Ces choix concernent uniquement le texte de la liste de danses copié ou partagé. Les fichiers de programme partagés omettent le cachet et le dialecte du mode Perform propre au programme.';
 
   @override
   String get settingsGeneralMatrixExactCollisionTitle =>

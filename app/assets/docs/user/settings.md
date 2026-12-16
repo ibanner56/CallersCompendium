@@ -299,7 +299,9 @@ Settings that shape how you build, share, perform and track your
   Hiding never clears pay you entered: saving a program while pay is hidden
   keeps its amount and currency, and they show again when you turn this on. An
   amount that isn't a valid number stays visible so you can fix it. A sync
-  conflict still compares pay.
+  conflict still compares pay. This switch does not control pay in a shared
+  program file: `.ccshare` and JSON share files always omit the program's pay.
+  Your own [backup](./backup-portability.md) keeps stored pay.
 - **Matrix columns** — opens an editor for the matrix's columns. Changes apply
   to every program, on screen and in the printed PDF (the eye icon in a
   matrix's header hides a column for that session only). In the editor you can:
@@ -324,8 +326,13 @@ Settings that shape how you build, share, perform and track your
 ### Sharing
 
 Three switches choose what a set list you share or copy as text includes. All
-three are on. They don't change a program shared as a `.ccshare` or JSON file,
-which always carries everything.
+three are on. They don't change a program shared as a `.ccshare` or JSON file.
+Those files omit pay and the program's **Perform dialect**, regardless of
+**Show pay**. The [programs spreadsheet](./sharing.md#export-programs-as-a-spreadsheet-csv)
+can include pay when **Show pay** is on; your own
+[backup](./backup-portability.md) keeps stored pay and the Perform dialect.
+See [Share a program with its dances](./sharing.md#share-a-program-with-its-dances)
+for what a share file carries.
 
 - **Include program title when sharing a set list** (on) — the title, which is
   also the share's subject line.

@@ -303,11 +303,17 @@ evening to another caller. It builds a single self-contained file — a
   notes on it; and
 - the program's linked [venue](./glossary.md#venue), if it has one.
 
-The file leaves out what is private to you: the program's **Pay**, its
+The file leaves out the program's **Pay**, its
 **Perform dialect**, whether you [archived](./programs.md#create-and-manage-programs)
 it, and the star **rating** on each dance. Those stay on your own devices and in
 your [backup](./backup-portability.md), and still move with [Device Sync](./device-sync.md). A
-program you archived arrives unarchived, so it shows in the other caller's list. Pay is never part of the shared set-list text or PDF either; apart from your backup, the only export that carries it is the [programs spreadsheet](#export-programs-as-a-spreadsheet-csv).
+program you archived arrives unarchived, so it shows in the other caller's list.
+**Show pay** in Settings does not change this: share files omit pay whether it
+is on or off. Pay is never part of the shared set-list text or PDF either;
+apart from your backup, the only export that carries it is the
+[programs spreadsheet](#export-programs-as-a-spreadsheet-csv), when **Show pay**
+is on. A share file is not a backup, and free-text fields can still contain
+personal details: check what you wrote before sharing.
 
 On Linux the system has no file share sheet, so this action is labeled **Save
 program file…** and saves the file through the system dialog instead.

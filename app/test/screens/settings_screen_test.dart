@@ -35,6 +35,7 @@ import 'package:compendium_app/src/data/shorthand_mappings_controller.dart';
 import 'package:compendium_app/src/data/shorthand_mappings_scope.dart';
 import 'package:compendium_app/src/data/show_custom_figures_scope.dart';
 import 'package:compendium_app/src/data/show_glossary_scope.dart';
+import 'package:compendium_app/src/data/show_program_pay_scope.dart';
 import 'package:compendium_app/src/data/sort_ignore_articles_scope.dart';
 import 'package:compendium_app/src/data/sync_writer_lifecycle_scope.dart';
 import 'package:compendium_app/src/data/track_history_for_all_callers_scope.dart';
@@ -162,6 +163,8 @@ _pumpSettings(
   /// Wires a [ShowCustomFiguresScope] around the screen when given.
   ValueNotifier<bool>? showCustomFigures,
 
+  ValueNotifier<bool>? showProgramPay,
+
   /// Provides a [SyncWriterLifecycleScope] with this reset hook when given.
   Future<bool> Function()? resetToCleanInstall,
 
@@ -283,13 +286,16 @@ _pumpSettings(
                   resetToCleanInstall: resetToCleanInstall,
                   child: innerChild!,
                 );
-          final child = textScale == 1
+          final payScoped = showProgramPay == null
               ? scoped
+              : ShowProgramPayScope(notifier: showProgramPay, child: scoped!);
+          final child = textScale == 1
+              ? payScoped
               : MediaQuery(
                   data: MediaQuery.of(
                     context,
                   ).copyWith(textScaler: TextScaler.linear(textScale)),
-                  child: scoped!,
+                  child: payScoped!,
                 );
           return RepositoriesScope(
             repositories: repos,
@@ -426,6 +432,81 @@ void main() {
     }
 
     const toggleKey = ValueKey('general-require-performed-for-history');
+
+    for (final locale in AppLocalizations.supportedLocales) {
+      for (final scale in [1.0, 2.0]) {
+        testWidgets('sharing explanation is complete with Show pay on or off '
+            '(${locale.languageCode}, ${scale}x)', (tester) async {
+          final showProgramPay = ValueNotifier(true);
+          addTearDown(showProgramPay.dispose);
+          await _pumpSettings(
+            tester,
+            section: 'program',
+            surfaceSize: const Size(1024, 768),
+            locale: locale,
+            textScale: scale,
+            showProgramPay: showProgramPay,
+          );
+          final semantics = tester.ensureSemantics();
+          final scrollable = find.byType(Scrollable).last;
+          final pay = find.byKey(const ValueKey('settings-show-program-pay'));
+          await tester.scrollUntilVisible(pay, 200, scrollable: scrollable);
+          await tester.pumpAndSettle();
+
+          for (final showPay in [true, false]) {
+            expect(tester.widget<SwitchListTile>(pay).value, showPay);
+            for (final key in [
+              'settings-share-set-list-title',
+              'settings-share-set-list-caller-band',
+              'settings-share-set-list-date-venue',
+            ]) {
+              final tile = find.byKey(ValueKey(key));
+              await tester.scrollUntilVisible(
+                tile,
+                200,
+                scrollable: scrollable,
+              );
+              await tester.pumpAndSettle();
+              final text = find
+                  .descendant(of: tile, matching: find.byType(Text))
+                  .last;
+              final subtitle = tester.widget<Text>(text).data!;
+              if (locale.languageCode == 'en') {
+                expect(subtitle, contains('set-list text'));
+                expect(subtitle, contains('files omit pay'));
+                expect(subtitle, contains('Perform dialect'));
+                expect(subtitle, isNot(contains('everything')));
+              }
+              expect(
+                tester.getSemantics(tile).getSemanticsData().label,
+                contains(subtitle),
+              );
+              expect(
+                tester.renderObject<RenderParagraph>(text).didExceedMaxLines,
+                isFalse,
+              );
+              expect(tester.takeException(), isNull);
+            }
+            if (showPay) {
+              await tester.scrollUntilVisible(
+                pay,
+                -200,
+                scrollable: scrollable,
+              );
+              await tester.pumpAndSettle();
+              await Scrollable.ensureVisible(
+                tester.element(pay),
+                alignment: 0.5,
+              );
+              await tester.pumpAndSettle();
+              await tester.tap(pay);
+              await tester.pumpAndSettle();
+            }
+          }
+          semantics.dispose();
+        });
+      }
+    }
 
     testWidgets('require-performed toggle is present and off by default', (
       tester,

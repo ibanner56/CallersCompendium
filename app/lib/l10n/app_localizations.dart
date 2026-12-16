@@ -5011,10 +5011,10 @@ abstract class AppLocalizations {
   /// **'Include date, times and venue when sharing a set list'**
   String get settingsSharingDateVenueTitle;
 
-  /// Subtitle shared by the three set-list sharing toggles, saying they do not affect sharing the whole program.
+  /// Subtitle shared by the three set-list sharing toggles. They affect text only, not .ccshare or JSON program files. Share files omit pay and the program-specific Perform dialect regardless of Show pay; this is not a claim that all personal information is removed.
   ///
   /// In en, this message translates to:
-  /// **'Applies to sharing or copying the set list. Sharing the whole program as a .ccshare or JSON file always includes everything.'**
+  /// **'These choices affect only copied or shared set-list text. Shared program files omit pay and the program\'s Perform dialect.'**
   String get settingsSharingSubtitle;
 
   /// Title of the General settings toggle controlling the programming matrix's same-figure collision check (issue #962).
