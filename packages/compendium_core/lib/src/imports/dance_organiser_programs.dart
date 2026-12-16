@@ -507,8 +507,9 @@ DateTime? _date(Object? value) => switch (value) {
 /// - `Band` is the band;
 /// - `Programme` gives the slots and notes: a dance slot links to
 ///   [danceIdByKey]'s dance for its (Title, Format, Style), then to the one
-///   dance with its title alone, and is otherwise a free-text slot holding
-///   the title; every note goes into the program's notes, in order
+///   dance with its title alone unless its exact key is in
+///   [unresolvedDanceKeys], and is otherwise a free-text slot holding the
+///   title; every note goes into the program's notes, in order
 ///   (maintainer decision 1 on #2807); any other item is a free-text slot as
 ///   written.
 ///
@@ -519,6 +520,7 @@ DateTime? _date(Object? value) => switch (value) {
 DanceOrganiserEventsBuild buildDanceOrganiserPrograms(
   List<Map<String, Object?>> rows, {
   required Map<DanceOrganiserDanceKey, String> danceIdByKey,
+  Set<DanceOrganiserDanceKey> unresolvedDanceKeys = const {},
   required DateTime today,
   required String locale,
   required DateTime now,
@@ -579,7 +581,9 @@ DanceOrganiserEventsBuild buildDanceOrganiserPrograms(
           final sameTitle = byTitle[key.title];
           final danceId =
               danceIdByKey[key] ??
-              (sameTitle != null && sameTitle.length == 1
+              (!unresolvedDanceKeys.contains(key) &&
+                      sameTitle != null &&
+                      sameTitle.length == 1
                   ? sameTitle.single
                   : null);
           slots.add(

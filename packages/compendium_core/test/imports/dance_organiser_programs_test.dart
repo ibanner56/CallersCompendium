@@ -723,6 +723,54 @@ void main() {
       }
     });
 
+    test('a skipped source identity cannot fall through to a committed '
+        'namesake, while an unknown format still falls back', () async {
+      final imp = importer([
+        {...reelRow, 'Author': 'Ann Example'},
+        {
+          ...reelRow,
+          'Author': 'Bob Sample',
+          'Format': 'Square',
+          'Style': 'Playford',
+        },
+      ], events);
+      final batch = await imp.plan(Uint8List.fromList([1]));
+      final r = await imp.commit(
+        ImportBatchResult(records: [batch.records.first]),
+        now: _now,
+        newId: _ids('partial'),
+        events: DanceOrganiserEvents(
+          rows: [
+            _event(
+              programme:
+                  '${_dot}D|Example Reel|Square|Playford'
+                  '${_dot}D|Example Reel|Different spelling|General',
+            ),
+          ],
+          today: _today,
+          locale: 'en_GB',
+          sourceDanceKeys: {
+            DanceOrganiserDanceKey(
+              'Example Reel',
+              'Longways duple',
+              'American',
+            ),
+            DanceOrganiserDanceKey('Example Reel', 'Square', 'Playford'),
+          },
+        ),
+      );
+      final dance = (await dances.listAll()).single;
+      final slots = r.programs.single.slots;
+      expect(slots.first.danceId, isNull);
+      expect(slots.first.text, 'Example Reel');
+      expect(slots.last.danceId, dance.id);
+      final history = await programs.callingHistoryForDance(
+        dance.id,
+        performedOnly: true,
+      );
+      expect(history, hasLength(1));
+    });
+
     test('a slot links to a dance an earlier Import and edit wrote, while '
         'it exists', () async {
       await dances.create(

@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:typed_data';
 
+import 'package:compendium_app/src/data/active_dialect_scope.dart';
 import 'package:compendium_app/src/data/import_work_runner.dart';
 import 'package:compendium_app/src/data/import_io.dart';
 import 'package:compendium_app/src/data/repositories_scope.dart';
@@ -62,11 +63,15 @@ Future<void> _toReview(
   await tester.binding.setSurfaceSize(const Size(1000, 5000));
   addTearDown(() => tester.binding.setSurfaceSize(null));
   final bytes = Uint8List.fromList([1, 2, 3]);
+  final dialect = ValueNotifier(Dialect.larksRobins);
+  addTearDown(dialect.dispose);
   await tester.pumpWidget(
     MaterialApp(
       locale: locale,
       localizationsDelegates: testLocalizationsDelegates,
       supportedLocales: testSupportedLocales,
+      builder: (context, child) =>
+          ActiveDialectScope(notifier: dialect, child: child!),
       home: RepositoriesScope(
         repositories: repos,
         child: VenueEntityModeScope(
@@ -294,6 +299,99 @@ List<Map<String, Object?>> _events() => [
 ];
 
 void _eventTests() {
+  for (final scenario in ['one', 'both', 'existing', 'events-only']) {
+    testWidgets('namesake history respects source identity ($scenario)', (
+      tester,
+    ) async {
+      final repos = openTestRepositories();
+      final bothSelected = scenario == 'both';
+      final existingMatch = scenario == 'existing';
+      final eventsOnly = scenario == 'events-only';
+      if (existingMatch || eventsOnly) {
+        final author = Choreographer(
+          id: 'existing-author',
+          name: existingMatch ? 'Bob Sample' : 'Ann Example',
+        );
+        final _ = await repos.choreographers.upsert(author);
+        await repos.dances.create(
+          Dance(
+            id: 'existing-dance',
+            title: 'Alpha Reel',
+            authorIds: [author.id],
+            createdAt: DateTime.utc(2026),
+            updatedAt: DateTime.utc(2026),
+          ),
+        );
+      }
+      await _toReview(
+        tester,
+        repos,
+        rows: [
+          {..._rows.first, 'Author': 'Ann Example'},
+          {
+            'Title': 'Alpha Reel',
+            'Author': 'Bob Sample',
+            'Format': 'Square',
+            'Style': 'Playford',
+          },
+        ],
+        events: [
+          {
+            ..._events().first,
+            'Programme':
+                '\u00B7D|Alpha Reel|Longways duple|American'
+                '\u00B7D| alpha reel | square | PLAYFORD',
+          },
+        ],
+      );
+      if (!eventsOnly) {
+        await tester.tap(
+          find.byKey(
+            ValueKey('import-row-0-${existingMatch ? 'duplicate' : 'create'}'),
+          ),
+        );
+        await tester.pumpAndSettle();
+      }
+      if (bothSelected) {
+        await tester.tap(find.byKey(const ValueKey('import-row-1-create')));
+        await tester.pumpAndSettle();
+      }
+      await tester.tap(find.byKey(const ValueKey('import-commit-button')));
+      await tester.pumpAndSettle();
+      final dances = await repos.dances.listAll();
+      expect(dances, hasLength(bothSelected || existingMatch ? 2 : 1));
+      final ann = (await repos.choreographers.listAll()).singleWhere(
+        (c) => c.name == 'Ann Example',
+      );
+      final selected = dances.singleWhere((d) => d.authorIds.contains(ann.id));
+      final program = (await repos.programs.listAll()).single;
+      expect(program.status, ProgramStatus.performed);
+      expect(program.slots.first.danceId, selected.id);
+      expect(
+        program.slots.last.danceId,
+        bothSelected || existingMatch
+            ? dances.singleWhere((d) => d.id != selected.id).id
+            : isNull,
+      );
+      expect(
+        program.slots.last.text,
+        bothSelected || existingMatch ? isNull : 'alpha reel',
+      );
+      final history = await repos.programs.callingHistoryForDance(
+        selected.id,
+        performedOnly: true,
+      );
+      expect(history, hasLength(1));
+      if (bothSelected || existingMatch) {
+        final otherHistory = await repos.programs.callingHistoryForDance(
+          program.slots.last.danceId!,
+          performedOnly: true,
+        );
+        expect(otherHistory, hasLength(1));
+      }
+    });
+  }
+
   testWidgets('the events card counts what the events become, and Import '
       'writes them as programs', (tester) async {
     final repos = openTestRepositories();
