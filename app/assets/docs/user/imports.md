@@ -1236,7 +1236,8 @@ dances you already have show as possible matches and start at **Skip**.
 
 ### Your events become programs
 
-Each event in Dance Organiser becomes a [program](./programs.md). Above the
+Each event in Dance Organiser becomes a [program](./programs.md). Unlike dances,
+events start selected when present, even if you select no dances. Above the
 list, **Events** says how many there are, how many are already past and how
 many are still to come. Untick **Bring its events across as programs** to
 import dances only; that is also the way to import a file again without its

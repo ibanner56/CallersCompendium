@@ -15,7 +15,7 @@ import '../support/l10n_harness.dart';
 import '../support/test_repositories.dart';
 
 /// The Dance Organiser review (#2806, maintainer decision 1): it opens with
-/// nothing selected, and its filters select the rows they match.
+/// no dances selected, and its filters select the rows they match.
 ///
 /// The rows are synthetic, as every Dance Organiser fixture must be.
 const String _rtf = r'{\rtf1 A1: Circle left.\par }';
@@ -56,12 +56,15 @@ Future<void> _toReview(
   List<Map<String, Object?>> events = const [],
   bool venueRecords = false,
   List<Map<String, Object?>>? rows,
+  Locale locale = const Locale('en'),
+  List<String> hintFragments = const [],
 }) async {
   await tester.binding.setSurfaceSize(const Size(1000, 5000));
   addTearDown(() => tester.binding.setSurfaceSize(null));
   final bytes = Uint8List.fromList([1, 2, 3]);
   await tester.pumpWidget(
     MaterialApp(
+      locale: locale,
       localizationsDelegates: testLocalizationsDelegates,
       supportedLocales: testSupportedLocales,
       home: RepositoriesScope(
@@ -88,6 +91,9 @@ Future<void> _toReview(
     ),
   );
   await tester.pumpAndSettle();
+  for (final fragment in hintFragments) {
+    expect(find.textContaining(fragment), findsOneWidget);
+  }
   await tester.tap(find.byKey(const ValueKey('import-choose-usr-file')));
   await tester.pumpAndSettle();
   await tester.tap(find.byKey(const ValueKey('import-continue')));
@@ -128,11 +134,55 @@ void main() {
   setUp(() => importWorkRunner = runImportWorkInline);
   tearDown(() => importWorkRunner = runImportWorkOnWorker);
   group('events (#2807)', _eventTests);
-  testWidgets('the review opens with nothing selected', (tester) async {
+  const hints = {
+    'en': [
+      'No dances are selected initially.',
+      'Events are selected if present; untick them if you imported them before.',
+    ],
+    'da': [
+      'Ingen danse er valgt fra start.',
+      'Begivenheder er valgt, hvis der er nogen; fjern markeringen, hvis du har importeret dem før.',
+    ],
+    'de': [
+      'Anfangs sind keine Tänze ausgewählt.',
+      'Vorhandene Veranstaltungen sind ausgewählt; entferne das Häkchen, wenn du sie schon importiert hast.',
+    ],
+    'fr': [
+      'Aucune danse n’est sélectionnée au départ.',
+      'Les événements sont sélectionnés s’il y en a ; décochez-les si vous les avez déjà importés.',
+    ],
+    'nl': [
+      'Er zijn aanvankelijk geen dansen geselecteerd.',
+      'Evenementen zijn geselecteerd als ze aanwezig zijn; vink ze uit als je ze al eerder hebt geïmporteerd.',
+    ],
+    'ja': ['最初はダンスは選択されていません。', 'イベントがある場合は選択されています。以前に取り込んだ場合は、チェックを外してください。'],
+  };
+  for (final entry in hints.entries) {
+    testWidgets('source hint explains both selections in ${entry.key}', (
+      tester,
+    ) async {
+      await _toReview(
+        tester,
+        openTestRepositories(),
+        locale: Locale(entry.key),
+        hintFragments: entry.value,
+      );
+    });
+  }
+  testWidgets('the review opens with no dances selected', (tester) async {
     await _toReview(tester, openTestRepositories());
     expect(find.byKey(const ValueKey('do-filters')), findsOneWidget);
     expect(_choices(tester), everyElement('skip'));
     expect(find.text('0 of 4 selected'), findsOneWidget);
+    expect(find.text('0 of 4 will be imported'), findsOneWidget);
+    expect(
+      tester
+          .widget<FilledButton>(
+            find.byKey(const ValueKey('import-commit-button')),
+          )
+          .onPressed,
+      isNull,
+    );
     // Each row names the source it came from, not a spreadsheet.
     expect(
       find.textContaining('a Dance Organiser database'),
@@ -262,7 +312,18 @@ void _eventTests() {
       findsOneWidget,
     );
     expect(find.byKey(const ValueKey('do-events-notes')), findsOneWidget);
-    // Nothing selected, but the events still count as something to import.
+    expect(_selected(tester), isEmpty);
+    expect(
+      tester
+          .widget<CheckboxListTile>(
+            find.byKey(const ValueKey('do-events-import')),
+          )
+          .value,
+      isTrue,
+    );
+    expect(find.text('0 of 4 will be imported'), findsOneWidget);
+    expect(find.text('Also includes 2 programs.'), findsOneWidget);
+    // No dances selected, but the events still count as something to import.
     await tester.tap(find.byKey(const ValueKey('import-commit-button')));
     await tester.pumpAndSettle();
     final programs = await repos.programs.listAll();
@@ -372,6 +433,17 @@ void _eventTests() {
     expect(find.byKey(const ValueKey('do-events')), findsOneWidget);
     expect(find.text('Bring its 2 events across as programs'), findsOneWidget);
     final commit = find.byKey(const ValueKey('import-commit-button'));
+    expect(tester.widget<FilledButton>(commit).onPressed, isNotNull);
+    expect(
+      tester
+          .widget<CheckboxListTile>(
+            find.byKey(const ValueKey('do-events-import')),
+          )
+          .value,
+      isTrue,
+    );
+    expect(find.byKey(const ValueKey('import-count-label')), findsNothing);
+    expect(find.textContaining('0 of 0'), findsNothing);
     // Unticked, there is nothing to import.
     await tester.tap(find.byKey(const ValueKey('do-events-import')));
     await tester.pumpAndSettle();

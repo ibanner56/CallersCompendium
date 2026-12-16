@@ -8614,9 +8614,9 @@
   "@importReviewChooseUsr": {
     "x-sourceSha256": "2bae3b7c6b8f6d179dcc3a27d7c40e9f4041c8d0dcc992bdbec620dc342642a7"
   },
-  "importDanceOrganiserHint": "Kies je Dance Organiser-database, DanceOrg.mdb, om de dansen ervan over te nemen. Die bevat naast de jouwe ook het repertoire van Colin Hume, dus in het begin is niets geselecteerd: kies tijdens de controle welke dansen je importeert. Er wordt niets aan je bibliotheek toegevoegd tot je bevestigt.",
+  "importDanceOrganiserHint": "Kies je Dance Organiser-database, DanceOrg.mdb, om de dansen en evenementen ervan over te nemen. Die bevat naast de jouwe ook het repertoire van Colin Hume. Er zijn aanvankelijk geen dansen geselecteerd. Kies tijdens de controle welke dansen je importeert. Evenementen zijn geselecteerd als ze aanwezig zijn; vink ze uit als je ze al eerder hebt geïmporteerd. Er wordt niets aan je bibliotheek toegevoegd tot je bevestigt.",
   "@importDanceOrganiserHint": {
-    "x-sourceSha256": "ddd607c399534b29798a2f7e8f40fa8260b987baca2162c34bfa38c76eb220eb"
+    "x-sourceSha256": "37d8459f2b800f3eef4b09e9c439cca4889ca8608308855cc39e98cc83fc45dd"
   },
   "importDanceOrganiserPickFile": "DanceOrg.mdb kiezen…",
   "@importDanceOrganiserPickFile": {

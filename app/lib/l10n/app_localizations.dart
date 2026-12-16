@@ -13075,10 +13075,10 @@ abstract class AppLocalizations {
   /// **'Choose .USR file…'**
   String get importReviewChooseUsr;
 
-  /// Subtitle of the Dance Organiser import input step (#2806). DanceOrg.mdb is a file name; Colin Hume is the program's author.
+  /// Subtitle of the Dance Organiser import input step (#2806). Dances start unselected but events start selected; unticking events avoids importing them again as duplicate programs. DanceOrg.mdb is a file name; Colin Hume is the program's author.
   ///
   /// In en, this message translates to:
-  /// **'Choose your Dance Organiser database, DanceOrg.mdb, to bring its dances across. It holds Colin Hume\'s repertoire as well as yours, so nothing is selected at first: choose the dances to import in the review. Nothing is added to your library until you confirm.'**
+  /// **'Choose your Dance Organiser database, DanceOrg.mdb, to bring its dances and events across. It holds Colin Hume\'s repertoire as well as yours. No dances are selected initially. Choose the dances to import in the review. Events are selected if present; untick them if you imported them before. Nothing is added to your library until you confirm.'**
   String get importDanceOrganiserHint;
 
   /// Button that opens the file picker for a Dance Organiser database (#2806). DanceOrg.mdb is a file name.

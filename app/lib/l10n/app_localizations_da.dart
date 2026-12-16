@@ -8799,7 +8799,7 @@ class AppLocalizationsDa extends AppLocalizations {
 
   @override
   String get importDanceOrganiserHint =>
-      'Vælg din Dance Organiser-database, DanceOrg.mdb, for at hente dens danse. Den indeholder Colin Humes repertoire ud over dit eget, så intet er valgt fra start: vælg de danse, der skal importeres, under gennemgangen. Intet tilføjes dit bibliotek, før du bekræfter.';
+      'Vælg din Dance Organiser-database, DanceOrg.mdb, for at hente dens danse og begivenheder. Den indeholder Colin Humes repertoire ud over dit eget. Ingen danse er valgt fra start. Vælg de danse, der skal importeres, under gennemgangen. Begivenheder er valgt, hvis der er nogen; fjern markeringen, hvis du har importeret dem før. Intet tilføjes dit bibliotek, før du bekræfter.';
 
   @override
   String get importDanceOrganiserPickFile => 'Vælg DanceOrg.mdb…';
