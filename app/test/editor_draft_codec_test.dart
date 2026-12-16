@@ -121,10 +121,7 @@ void main() {
                 FigureDraft.fromFigure(
                   testFigure(
                     move: 'roll_away',
-                    params: {
-                      if (halfSashay != null) 'halfSashay': halfSashay,
-                      'beats': 4,
-                    },
+                    params: {'halfSashay': ?halfSashay, 'beats': 4},
                   ),
                 ),
               ),
