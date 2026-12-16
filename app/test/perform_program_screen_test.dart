@@ -2054,37 +2054,40 @@ void main() {
       },
     );
 
-    testWidgets('prewarm restarts for viewport and system text changes', (
-      tester,
-    ) async {
-      final data = await _dataWith([_dance(id: 'd1', title: 'First Dance')]);
-      await _pumpProgram(
-        tester,
-        data: data,
-        autoSize: true,
-        program: _program([
-          _slot(id: 's1', position: 0, danceId: 'd1'),
-          _slot(
-            id: 's2',
-            position: 1,
-            text: 'An announcement with several words',
-          ),
-        ]),
-      );
-      await tester.binding.setSurfaceSize(const Size(1024, 900));
-      tester.platformDispatcher.textScaleFactorTestValue = 2;
-      addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
-      await tester.pumpAndSettle();
-      await tester.tap(find.byKey(const ValueKey('perform-next')));
-      await tester.pump();
-      final text = find.byKey(const ValueKey('perform-text'));
-      final opacity = find.ancestor(of: text, matching: find.byType(Opacity));
-      expect(tester.widget<Opacity>(opacity.first).opacity, 1);
-      final scale = MediaQuery.textScalerOf(tester.element(text)).scale(1);
-      await tester.pumpAndSettle();
-      expect(MediaQuery.textScalerOf(tester.element(text)).scale(1), scale);
-      expect(tester.takeException(), isNull);
-    });
+    for (final change in ['viewport', 'system text']) {
+      testWidgets('prewarm restarts for $change changes', (tester) async {
+        final data = await _dataWith([_dance(id: 'd1', title: 'First Dance')]);
+        await _pumpProgram(
+          tester,
+          data: data,
+          autoSize: true,
+          program: _program([
+            _slot(id: 's1', position: 0, danceId: 'd1'),
+            _slot(
+              id: 's2',
+              position: 1,
+              text: 'An announcement with several words',
+            ),
+          ]),
+        );
+        if (change == 'viewport') {
+          await tester.binding.setSurfaceSize(const Size(1024, 900));
+        } else {
+          tester.platformDispatcher.textScaleFactorTestValue = 2;
+          addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+        }
+        await tester.pumpAndSettle();
+        await tester.tap(find.byKey(const ValueKey('perform-next')));
+        await tester.pump();
+        final text = find.byKey(const ValueKey('perform-text'));
+        final opacity = find.ancestor(of: text, matching: find.byType(Opacity));
+        expect(tester.widget<Opacity>(opacity.first).opacity, 1);
+        final scale = MediaQuery.textScalerOf(tester.element(text)).scale(1);
+        await tester.pumpAndSettle();
+        expect(MediaQuery.textScalerOf(tester.element(text)).scale(1), scale);
+        expect(tester.takeException(), isNull);
+      });
+    }
 
     testWidgets('recomputes the fit when navigating to another slot', (
       tester,
