@@ -156,9 +156,11 @@ you keep. A rename or merge offers **Undo**. See
 ### How do I make the text bigger for calling on stage?
 
 [Perform mode](./glossary.md#perform-mode) sizes text to be read at arm's length.
-Leave **Auto-size text to screen** on to fit each card to the screen, or use the **Decrease text size** and **Increase text
-size** buttons to set the size yourself — which switches auto-size off and remembers your size for
-next time. See [Perform mode](./perform.md#set-the-stage), and
+Leave **Auto-size text to screen** on to fit each card to the screen. The
+**Decrease text size** and **Increase text size** buttons step from the fitted
+size for just that dance in the open Perform session. To change the shared
+manual size remembered for next time, switch auto-size off first.
+See [Perform mode](./perform.md#set-the-stage), and
 [Accessibility](./accessibility.md) for more ways to adjust text, contrast, and
 input.
 

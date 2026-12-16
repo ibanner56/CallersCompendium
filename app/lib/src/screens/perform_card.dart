@@ -7,9 +7,9 @@ import '../data/formation_colors_scope.dart';
 import '../data/capitalize_figures_scope.dart';
 import '../data/decimal_turns_scope.dart';
 import '../data/canonical_discouraged_terms_scope.dart';
+import '../data/figure_count_format.dart';
 import '../data/perform_text_scale.dart'
-    show kPerformMaxAutoScale, performMinAutoScale;
-import '../data/reduce_motion_scope.dart';
+    show kPerformMaxAutoScale, kPerformScaleStep, performMinAutoScale;
 import '../../l10n/app_localizations.dart';
 import '../widgets/bar_timing.dart';
 import '../widgets/figure_count.dart';
@@ -40,6 +40,58 @@ TextScaler _effectiveScaler(BuildContext context, double scale) {
   final systemScale = MediaQuery.of(context).textScaler.scale(1);
   return TextScaler.linear(systemScale * scale);
 }
+
+/// Fit keys retain typography metrics, not animated paint properties.
+TextStyle? _fitTextStyle(TextStyle? style) => style == null
+    ? null
+    : TextStyle(
+        inherit: style.inherit,
+        fontFamily: style.fontFamily,
+        fontFamilyFallback: style.fontFamilyFallback,
+        fontSize: style.fontSize,
+        fontWeight: style.fontWeight,
+        fontStyle: style.fontStyle,
+        letterSpacing: style.letterSpacing,
+        wordSpacing: style.wordSpacing,
+        textBaseline: style.textBaseline,
+        height: style.height,
+        leadingDistribution: style.leadingDistribution,
+        locale: style.locale,
+        fontFeatures: style.fontFeatures,
+        fontVariations: style.fontVariations,
+        overflow: style.overflow,
+      );
+
+TextTheme _fitTypography(TextTheme theme) => TextTheme(
+  displayLarge: _fitTextStyle(theme.displayLarge),
+  displayMedium: _fitTextStyle(theme.displayMedium),
+  displaySmall: _fitTextStyle(theme.displaySmall),
+  headlineLarge: _fitTextStyle(theme.headlineLarge),
+  headlineMedium: _fitTextStyle(theme.headlineMedium),
+  headlineSmall: _fitTextStyle(theme.headlineSmall),
+  titleLarge: _fitTextStyle(theme.titleLarge),
+  titleMedium: _fitTextStyle(theme.titleMedium),
+  titleSmall: _fitTextStyle(theme.titleSmall),
+  bodyLarge: _fitTextStyle(theme.bodyLarge),
+  bodyMedium: _fitTextStyle(theme.bodyMedium),
+  bodySmall: _fitTextStyle(theme.bodySmall),
+  labelLarge: _fitTextStyle(theme.labelLarge),
+  labelMedium: _fitTextStyle(theme.labelMedium),
+  labelSmall: _fitTextStyle(theme.labelSmall),
+);
+
+Object _fitEnvironment(BuildContext context) => (
+  _fitTypography(Theme.of(context).textTheme),
+  Localizations.localeOf(context),
+  Directionality.of(context),
+  CapitalizeFiguresScope.of(context),
+  DecimalTurnsScope.of(context),
+  CanonicalDiscouragedTermsScope.of(context),
+  Object.hashAll([
+    for (final form in DanceForm.values)
+      FigureCountFormatScope.of(context, form),
+  ]),
+);
 
 /// Factor applied to the card's fixed vertical chrome (inter-element spacing and
 /// padding) so it shrinks together with the text when the *auto-size* fit search
@@ -160,12 +212,16 @@ class PerformCard extends StatelessWidget {
     this.fitScaleCache,
     this.scrollController,
     this.showForm = false,
+    this.scaleOverride,
+    this.onScaleChanged,
   });
 
   final Dance dance;
   final FigureRenderer renderer;
   final Dialect dialect;
   final double textScale;
+  final double? scaleOverride;
+  final ValueChanged<PerformScale?>? onScaleChanged;
 
   /// Whether the card names the dance's form beside its formation, as a
   /// program that mixes forms names it on every row (ADR-006 S5).
@@ -289,15 +345,23 @@ class PerformCard extends StatelessWidget {
         minScale: _autoScaleFloor(context, AppTypography.performBody.fontSize),
         maxScale: kPerformMaxAutoScale,
         resetToken: Object.hash(
-          dance.id,
+          dance,
           callerNote,
           callerNoteDialect,
           dialect,
           canonicalDiscouragedTerms,
+          Object.hashAll(authorNames),
+          Object.hashAll(interpreterNames),
+          difficultyLevel,
+          showForm,
+          _fitEnvironment(context),
+          renderer,
         ),
         builder: _body,
         scaleCache: fitScaleCache,
         scrollController: scrollController,
+        scaleOverride: scaleOverride,
+        onScaleChanged: onScaleChanged,
       );
     }
     return SingleChildScrollView(
@@ -321,6 +385,8 @@ class PerformTextCard extends StatelessWidget {
     this.autoSize = false,
     this.fitScaleCache,
     this.scrollController,
+    this.scaleOverride,
+    this.onScaleChanged,
   });
 
   final String text;
@@ -328,6 +394,8 @@ class PerformTextCard extends StatelessWidget {
   final FigureRenderer renderer;
   final Dialect dialect;
   final bool canonicalizeDiscouragedTerms;
+  final double? scaleOverride;
+  final ValueChanged<PerformScale?>? onScaleChanged;
 
   /// See [PerformCard.autoSize].
   final bool autoSize;
@@ -373,10 +441,18 @@ class PerformTextCard extends StatelessWidget {
           Theme.of(context).textTheme.displaySmall?.fontSize,
         ),
         maxScale: kPerformMaxAutoScale,
-        resetToken: Object.hash(text, canonicalizeDiscouragedTerms, dialect),
+        resetToken: Object.hash(
+          text,
+          canonicalizeDiscouragedTerms,
+          dialect,
+          _fitEnvironment(context),
+          renderer,
+        ),
         builder: _body,
         scaleCache: fitScaleCache,
         scrollController: scrollController,
+        scaleOverride: scaleOverride,
+        onScaleChanged: onScaleChanged,
       );
     }
     return SingleChildScrollView(
@@ -384,6 +460,96 @@ class PerformTextCard extends StatelessWidget {
       child: _body(context, textScale),
     );
   }
+}
+
+typedef PerformScale = ({double scale, double minimum});
+
+/// Dance-local adjustments live only in the open route, never in settings or
+/// the resume snapshot. Text-only slots use their slot identity instead.
+class PerformSizeSession {
+  final Map<Object, double> _overrides = {};
+  Object? _identity;
+  PerformScale? current;
+
+  double? overrideFor(Object identity) => _overrides[identity];
+
+  void select(Object identity) {
+    if (_identity == identity) return;
+    _identity = identity;
+    current = null;
+  }
+
+  bool report(Object identity, PerformScale? value) {
+    if (_identity != identity || current == value) return false;
+    current = value;
+    return true;
+  }
+
+  void adjust(int direction) {
+    final value = current;
+    if (value == null) return;
+    final next = (value.scale + direction * kPerformScaleStep).clamp(
+      value.minimum,
+      double.infinity,
+    );
+    _overrides[_identity!] = next;
+    current = (scale: next, minimum: value.minimum);
+  }
+
+  void fit() => _overrides.remove(_identity);
+}
+
+/// Measures one offstage card at a time with the visible card's constraints.
+/// The queue yields between rendered fit probes and is discarded on context
+/// changes or route disposal; it never mounts an entire large program at once.
+class PerformFitPrewarm extends StatefulWidget {
+  const PerformFitPrewarm({
+    super.key,
+    required this.count,
+    required this.revision,
+    required this.builder,
+  });
+
+  final int count;
+  final Object revision;
+  final Widget Function(int index, ValueChanged<PerformScale> onReady) builder;
+
+  @override
+  State<PerformFitPrewarm> createState() => _PerformFitPrewarmState();
+}
+
+class _PerformFitPrewarmState extends State<PerformFitPrewarm> {
+  Object? _context;
+  int _index = 0;
+
+  @override
+  Widget build(BuildContext context) => LayoutBuilder(
+    builder: (context, constraints) {
+      final revision = (
+        widget.revision,
+        constraints,
+        MediaQuery.textScalerOf(context),
+        _fitEnvironment(context),
+      );
+      if (_context != revision) {
+        _context = revision;
+        _index = 0;
+      }
+      if (_index >= widget.count) return const SizedBox.shrink();
+      final index = _index;
+      return Offstage(
+        child: ExcludeFocus(
+          child: KeyedSubtree(
+            key: ValueKey((revision, index)),
+            child: widget.builder(index, (_) {
+              if (!mounted || _context != revision || _index != index) return;
+              setState(() => _index++);
+            }),
+          ),
+        ),
+      );
+    },
+  );
 }
 
 /// A structural program break uses the manual Perform scale, even when
@@ -498,12 +664,11 @@ class PerformFitScaleCache {
 /// smallest scale still overflows (a very long dance on a tiny screen) the text
 /// is scrollable rather than clipped — content is never hidden.
 ///
-/// The first fit for a given [resetToken] must measure across a few frames, so
-/// it grows in from [minScale]. To avoid that visible "grow-in" flash *every*
-/// time the caller pages back to a slot they have already seen, the converged
-/// scale is cached per [resetToken] (for the current viewport and system text
-/// scale) in a [PerformFitScaleCache]. Revisiting a token starts at its
-/// remembered scale and skips the search. The cache is invalidated when the
+/// The first fit for a given [resetToken] measures across a few hidden frames,
+/// then reveals only the settled size. The converged scale is cached per
+/// [resetToken] (for the current viewport and system text scale) in a
+/// [PerformFitScaleCache]. Prewarming and revisiting a token reuse its
+/// remembered scale and skip the search. The cache is invalidated when the
 /// viewport size or the OS/accessibility text scale changes, so an enlargement
 /// re-measures rather than reusing a now-too-large scale. Pass [scaleCache] from
 /// a parent that outlives the dance-vs-free-text card-type switch so the cache
@@ -517,12 +682,16 @@ class _FitToHeight extends StatefulWidget {
     required this.builder,
     this.scaleCache,
     this.scrollController,
+    this.scaleOverride,
+    this.onScaleChanged,
   });
 
   final double minScale;
   final double maxScale;
   final Object? resetToken;
   final Widget Function(BuildContext context, double scale) builder;
+  final double? scaleOverride;
+  final ValueChanged<PerformScale?>? onScaleChanged;
 
   /// Parent-owned cache of converged scales that survives the dance-vs-free-text
   /// card-type switch. When null, an internal per-state cache is used instead.
@@ -601,8 +770,8 @@ class _FitToHeightState extends State<_FitToHeight> {
   /// search, and repaints if the last trial differs meaningfully *or* this is
   /// the transition into convergence — the latter matters even when [value]
   /// equals the current [_scale] (e.g. settling exactly at `minScale` /
-  /// `maxScale`): a caller under Reduce motion (issue #628) gates visibility
-  /// on `_converged` in [build], so skipping `setState` here would leave that
+  /// `maxScale`): [build] gates visibility on `_converged`, so skipping
+  /// `setState` here would leave that
   /// rebuild unscheduled and the content stuck invisible forever.
   void _settle(double value, Size viewport, double systemTextScale) {
     final settled = value.clamp(widget.minScale, widget.maxScale);
@@ -615,7 +784,7 @@ class _FitToHeightState extends State<_FitToHeight> {
   }
 
   void _measureAndStep(Size viewport, double systemTextScale) {
-    if (!mounted || _converged) return;
+    if (!mounted || _converged || widget.scaleOverride != null) return;
     final box = _contentKey.currentContext?.findRenderObject() as RenderBox?;
     if (box == null || !box.hasSize) return;
     final contentHeight = box.size.height;
@@ -674,15 +843,8 @@ class _FitToHeightState extends State<_FitToHeight> {
     // must invalidate the cached converged scale and re-measure — otherwise an
     // enlargement would keep a stale (too-large) scale and overflow.
     final systemTextScale = MediaQuery.textScalerOf(context).scale(1);
-    // Reduce motion (ROADMAP G.7, issue #447): the fit search below is a real
-    // multi-frame binary search — each trial scale is actually rendered so it can
-    // be measured — which otherwise produces a visible "grow-in" on every reset.
-    // While reduced motion is on and the search hasn't converged yet, keep
-    // rendering (and measuring) it, but hide it with zero opacity so the user
-    // never sees the intermediate frames; once it settles, reveal the final size
-    // in one step. A cached scale converges immediately (see [_beginToken]) so
-    // there's nothing to hide in that case either way.
-    final reduceMotion = ReduceMotionScope.of(context);
+    // Measure real layout without exposing trial sizes, including to semantics.
+    // Prewarmed cards skip this hidden search and appear at their final size.
     return LayoutBuilder(
       builder: (context, constraints) {
         final viewport = Size(constraints.maxWidth, constraints.maxHeight);
@@ -697,17 +859,42 @@ class _FitToHeightState extends State<_FitToHeight> {
           _beginToken(widget.resetToken, viewport, systemTextScale);
         }
         if (viewport.height.isFinite) {
+          final token = widget.resetToken;
           WidgetsBinding.instance.addPostFrameCallback((_) {
+            if (!mounted ||
+                _lastViewport != viewport ||
+                _lastSystemTextScale != systemTextScale ||
+                widget.resetToken != token) {
+              return;
+            }
             _measureAndStep(viewport, systemTextScale);
+            if (widget.scaleOverride != null || _converged) {
+              widget.onScaleChanged?.call((
+                scale: (widget.scaleOverride ?? _scale).clamp(
+                  widget.minScale,
+                  double.infinity,
+                ),
+                minimum: widget.minScale,
+              ));
+            } else {
+              widget.onScaleChanged?.call(null);
+            }
           });
         }
         return Opacity(
-          opacity: reduceMotion && !_converged ? 0.0 : 1.0,
+          opacity: widget.scaleOverride != null || _converged ? 1.0 : 0.0,
+          alwaysIncludeSemantics: false,
           child: SingleChildScrollView(
             controller: widget.scrollController,
             child: KeyedSubtree(
               key: _contentKey,
-              child: widget.builder(context, _scale),
+              child: widget.builder(
+                context,
+                (widget.scaleOverride ?? _scale).clamp(
+                  widget.minScale,
+                  double.infinity,
+                ),
+              ),
             ),
           ),
         );
@@ -724,11 +911,13 @@ class PerformSizeControls extends StatelessWidget {
     required this.canDecrease,
     required this.onDecrease,
     required this.onIncrease,
+    this.canIncrease = true,
   });
 
   final bool canDecrease;
   final VoidCallback onDecrease;
   final VoidCallback onIncrease;
+  final bool canIncrease;
 
   @override
   Widget build(BuildContext context) {
@@ -746,7 +935,7 @@ class PerformSizeControls extends StatelessWidget {
           key: const ValueKey('increase-text-size'),
           tooltip: l10n.performIncreaseTextSize,
           icon: const Icon(Icons.text_increase),
-          onPressed: onIncrease,
+          onPressed: canIncrease ? onIncrease : null,
         ),
       ],
     );

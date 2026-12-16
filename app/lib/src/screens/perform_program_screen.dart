@@ -51,8 +51,9 @@ import '../theme/app_breakpoints.dart';
 /// overview. When a group has alternates, a one-tap control swaps which member
 /// is shown. Exit is a deliberate close button back to the program's summary.
 ///
-/// In-view text size ([PerformSizeControls]) is shared across all slots so the
-/// caller sets it once. Canonical wording is one of the choices in the dialect
+/// The explicit manual text size ([PerformSizeControls]) is shared across slots;
+/// adjustments made from auto-fit belong only to that dance in this open route.
+/// Canonical wording is one of the choices in the dialect
 /// quick-switch, so Perform has no separate canonical toggle. This view is
 /// read-only: no destructive actions are reachable.
 ///
@@ -480,6 +481,10 @@ class _PerformProgramScreenState extends State<PerformProgramScreen>
   /// card's `_FitToHeight` state, but the remembered fit lives on here, so the
   /// return visit reuses it instead of flashing a re-grow from the minimum.
   final PerformFitScaleCache _fitScaleCache = PerformFitScaleCache();
+  final PerformSizeSession _sizes = PerformSizeSession();
+
+  Object _sizeIdentity(ProgramSlot slot) =>
+      slot.danceId == null ? ('slot', slot.id) : ('dance', slot.danceId);
 
   @override
   void initState() {
@@ -711,11 +716,16 @@ class _PerformProgramScreenState extends State<PerformProgramScreen>
   }
 
   void _decreaseTextSize() {
+    if (_autoSize && !_currentSlot.isBreak) {
+      setState(() {
+        _autoSizeUserSet = true;
+        _sizes.adjust(-1);
+      });
+      return;
+    }
     setState(() {
-      // Using A-/A+ hands control back to the manual size (ROADMAP G.1).
       _autoSizeUserSet = true;
       _textScaleUserSet = true;
-      _autoSize = false;
       _textScale = (_textScale - kPerformScaleStep).clamp(
         kPerformMinScale,
         double.infinity,
@@ -725,10 +735,16 @@ class _PerformProgramScreenState extends State<PerformProgramScreen>
   }
 
   void _increaseTextSize() {
+    if (_autoSize && !_currentSlot.isBreak) {
+      setState(() {
+        _autoSizeUserSet = true;
+        _sizes.adjust(1);
+      });
+      return;
+    }
     setState(() {
       _autoSizeUserSet = true;
       _textScaleUserSet = true;
-      _autoSize = false;
       _textScale += kPerformScaleStep;
     });
     _persistTextScale();
@@ -1409,9 +1425,6 @@ class _PerformProgramScreenState extends State<PerformProgramScreen>
 
   Widget _buildContent(BuildContext context, {required bool wide}) {
     final l10n = AppLocalizations.of(context);
-    final canDecrease =
-        _textScale - kPerformScaleStep >= kPerformMinScale - 1e-9;
-
     if (_groups.isEmpty) {
       // Defensive: the entry point hides the affordance for an empty program,
       // so this should not normally be reached. The exit is still guarded so a
@@ -1445,6 +1458,21 @@ class _PerformProgramScreenState extends State<PerformProgramScreen>
       members.length - 1,
     );
     final slot = members[memberIndex];
+    final sizeIdentity = _sizeIdentity(slot);
+    _sizes.select(sizeIdentity);
+    final usesAutoSize = _autoSize && !slot.isBreak;
+    final fitting =
+        _autoSize && (slot.isBreak || _sizes.overrideFor(sizeIdentity) == null);
+    final canIncrease = !usesAutoSize || _sizes.current != null;
+    final canDecrease = usesAutoSize
+        ? _sizes.current != null &&
+              _sizes.current!.scale > _sizes.current!.minimum + 1e-9
+        : _textScale - kPerformScaleStep >= kPerformMinScale - 1e-9;
+    void setFit(bool value) => setState(() {
+      _autoSizeUserSet = true;
+      _autoSize = value;
+      if (value) _sizes.fit();
+    });
     final activeDance = _danceForSlot(slot);
     final hasWalkthrough = activeDance?.walkthrough.trim().isNotEmpty ?? false;
     // The dance on screen reads in its own form's dialect; a slot of text
@@ -1452,6 +1480,7 @@ class _PerformProgramScreenState extends State<PerformProgramScreen>
     final form = activeDance?.form ?? DanceForm.contra;
     final programDialect = _programDialect(context, form);
     final dialect = _effectiveDialect(context, form);
+    final fitSlots = _program.slots.where((slot) => !slot.isBreak).toList();
 
     return ColourDanceTheme(
       title: _slotLabel(l10n, slot),
@@ -1522,16 +1551,11 @@ class _PerformProgramScreenState extends State<PerformProgramScreen>
                   ...performFullScreenInlineActions,
                   PerformSizeControls(
                     canDecrease: canDecrease,
+                    canIncrease: canIncrease,
                     onDecrease: _decreaseTextSize,
                     onIncrease: _increaseTextSize,
                   ),
-                  PerformAutoSizeToggle(
-                    autoSizeOn: _autoSize,
-                    onChanged: (value) => setState(() {
-                      _autoSizeUserSet = true;
-                      _autoSize = value;
-                    }),
-                  ),
+                  PerformAutoSizeToggle(autoSizeOn: fitting, onChanged: setFit),
                 ],
                 overflowActions: [
                   PerformMenuAction(
@@ -1582,16 +1606,14 @@ class _PerformProgramScreenState extends State<PerformProgramScreen>
                     icon: Icons.text_increase,
                     label: l10n.performIncreaseTextSize,
                     onSelected: _increaseTextSize,
+                    enabled: canIncrease,
                   ),
                   PerformMenuAction(
                     menuKey: const ValueKey('perform-autosize-toggle-menu'),
                     icon: Icons.fit_screen,
                     label: l10n.performAutoSizeMenuLabel,
-                    toggledOn: _autoSize,
-                    onSelected: () => setState(() {
-                      _autoSizeUserSet = true;
-                      _autoSize = !_autoSize;
-                    }),
+                    toggledOn: fitting,
+                    onSelected: () => setFit(!fitting),
                   ),
                 ],
                 trailingPrimary: PerformStageToggle(
@@ -1652,6 +1674,38 @@ class _PerformProgramScreenState extends State<PerformProgramScreen>
                 child: SafeArea(
                   child: Stack(
                     children: [
+                      if (_autoSize)
+                        Positioned.fill(
+                          child: PerformFitPrewarm(
+                            count: fitSlots.length,
+                            revision: (
+                              _program,
+                              ActiveDialectScope.of(context),
+                              dialect,
+                              _showProgramSlotCallerNotes,
+                              widget.danceOverrides,
+                              widget.data,
+                              _sessionDialectName,
+                              Object.hashAll([
+                                for (final form in DanceForm.values)
+                                  _effectiveDialect(context, form),
+                              ]),
+                            ),
+                            builder: (index, onReady) {
+                              final pending = fitSlots[index];
+                              return _buildCard(
+                                pending,
+                                _effectiveDialect(
+                                  context,
+                                  _danceForSlot(pending)?.form ??
+                                      DanceForm.contra,
+                                ),
+                                prewarm: true,
+                                onReady: onReady,
+                              );
+                            },
+                          ),
+                        ),
                       Positioned.fill(
                         child: KeyedSubtree(
                           key: ValueKey(('perform-card', slot.id)),
@@ -2039,7 +2093,22 @@ class _PerformProgramScreenState extends State<PerformProgramScreen>
     );
   }
 
-  Widget _buildCard(ProgramSlot slot, Dialect dialect) {
+  Widget _buildCard(
+    ProgramSlot slot,
+    Dialect dialect, {
+    bool prewarm = false,
+    ValueChanged<PerformScale>? onReady,
+  }) {
+    final identity = _sizeIdentity(slot);
+    final override = prewarm ? null : _sizes.overrideFor(identity);
+    void report(PerformScale? value) {
+      if (prewarm) {
+        if (value != null) onReady?.call(value);
+      } else if (mounted && _sizes.report(identity, value)) {
+        setState(() {});
+      }
+    }
+
     if (slot.isBreak) {
       return PerformBreakCard(
         textScale: _textScale,
@@ -2078,12 +2147,14 @@ class _PerformProgramScreenState extends State<PerformProgramScreen>
           // reader's dialect, as the summary and exports do.
           callerNoteDialect: dialect,
           textScale: _textScale,
-          autoSize: _autoSize,
+          autoSize: prewarm || _autoSize,
+          scaleOverride: override,
+          onScaleChanged: report,
           authorNames: _authorNamesFor(dance),
           interpreterNames: _interpreterNamesFor(dance),
           difficultyLevel: _difficultyLevelFor(dance),
           fitScaleCache: _fitScaleCache,
-          scrollController: _cardScroll,
+          scrollController: prewarm ? null : _cardScroll,
           // A dance in Recently deleted names no form, as in the builder.
           showForm: _mixesForms && !dance.isDeleted,
         );
@@ -2112,9 +2183,11 @@ class _PerformProgramScreenState extends State<PerformProgramScreen>
       canonicalizeDiscouragedTerms:
           (slot.danceId != null || slot.isPurgedDance == false) &&
           CanonicalDiscouragedTermsScope.of(context),
-      autoSize: _autoSize,
+      autoSize: prewarm || _autoSize,
+      scaleOverride: override,
+      onScaleChanged: report,
       fitScaleCache: _fitScaleCache,
-      scrollController: _cardScroll,
+      scrollController: prewarm ? null : _cardScroll,
     );
   }
 

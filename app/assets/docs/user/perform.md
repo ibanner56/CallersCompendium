@@ -94,8 +94,11 @@ lighting. Toggle it off to fall back to your usual app theme. Its tooltip reads
 so there is no guessing, and it stays where you put it — next time too.
 
 **Auto-size text to screen.** Out of the box this is on: the card scales so the
-current dance's full text fits the screen, recomputing whenever you move to a
-new dance or slot, rotate the device, or resize the window. So the text is as
+current dance's full text fits the screen. Program Perform prepares sizes in the
+background as soon as it opens, including alternate dances and text-only slots.
+If you reach a card before it is ready, it appears at its finished size rather
+than visibly growing or shrinking. Sizes are recomputed when you rotate the
+device, resize the window, or change your device's text size. So the text is as
 large as it can be while still fitting. It never shrinks the figure lines, their
 notes or the dance's status line below the size of ordinary text in the rest of
 the app, which follows your device's text-size setting: a dance too long to fit
@@ -108,10 +111,17 @@ device text size it can be smaller than your usual text. It starts however you s
 toggle flips it until you leave Perform.
 
 **A− and A+.** The **Decrease text size** and **Increase text size** controls step
-the size down and up, starting large with no upper limit. Using either one
-switches auto-size off, because you have told the app what size you want. The
-size you pick is remembered for next time; auto-size goes back to your Settings
-choice the next time you open Perform.
+the size down and up with no upper limit. While auto-size is active, each step
+starts from the size you are reading, not a saved manual size. Your adjustment
+belongs to that dance for this open Perform session, including another
+appearance of the same dance or navigating away and back. Other dances keep
+auto-fitting; text-only slots keep their own adjustments. Turn **Auto-size text
+to screen** back on for an adjusted card to restore its automatic fit.
+
+These adjustments are discarded when you leave Perform. If you explicitly turn
+auto-size off before using A− or A+, the shared manual size is still remembered
+for next time. Auto-size starts from your Settings choice each time you open
+Perform.
 
 Break slots show a centered coffee cup and break label instead of filling the
 screen. Both use your chosen A−/A+ size, even when auto-size is on.
