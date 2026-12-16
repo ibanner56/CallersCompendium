@@ -10116,6 +10116,15 @@ class AppLocalizationsDa extends AppLocalizations {
   String get danceEditorDiscard => 'Kassér';
 
   @override
+  String get danceEditorDraftRollAwayMessage =>
+      'Denne kladde blev gemt, før roll away-figurer registrerede deres betydning pålideligt. Vælg den tilsigtede bevægelse for hver figur, før du gendanner. Annuller beholder kladden til senere.';
+
+  @override
+  String danceEditorDraftRollAwayFigure(String path) {
+    return 'Roll away ved figur $path';
+  }
+
+  @override
   String get danceEditorRestore => 'Gendan';
 
   @override

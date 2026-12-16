@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:io';
 
 import 'package:compendium_core/compendium_core.dart';
 import 'package:compendium_core/testing.dart' show testFigure;
@@ -70,6 +71,69 @@ void main() {
       await Future<void>.delayed(const Duration(milliseconds: 25));
     }
     return false;
+  }
+
+  for (final existing in [false, true]) {
+    test(
+      'roll away restore, save and two reopens (${existing ? 'existing' : 'new'} dance)',
+      () async {
+        final repos = openTestRepositories();
+        final original = sampleDance();
+        if (existing) await repos.dances.create(original);
+        final raw = jsonDecode(
+          File('test/fixtures/draft_0_11_2_roll_away.json').readAsStringSync(),
+        );
+        final key = danceEditorDraftKey(existing ? original.id : 'new');
+        await repos.settings.set(key, raw);
+        final controller = DanceEditorController(
+          repositories: repos,
+          danceId: existing ? original.id : null,
+          dialects: DialectsByForm.all(Dialect.larksRobins),
+        );
+        addTearDown(controller.dispose);
+        await controller.load(
+          dance: existing ? original : null,
+          fieldDefs: const [],
+        );
+        final pending = controller.pendingDraft!;
+        expect(() => controller.applyRestoredDraft(pending), throwsStateError);
+        expect(() => controller.applySnapshot(pending), throwsStateError);
+        expect(await repos.settings.get(key), raw);
+        controller.applyRestoredDraft(
+          confirmDraftRollAways(pending, {
+            '1': true,
+            '2.1': false,
+            '2.2': true,
+          }),
+        );
+        final dance = controller.buildDance();
+        if (existing) {
+          await repos.dances.update(dance);
+        } else {
+          await repos.dances.create(dance);
+        }
+        for (var reopen = 0; reopen < 2; reopen++) {
+          final loaded = (await repos.dances.getById(dance.id))!;
+          expect(figuresOf(loaded).first.params['halfSashay'], isTrue);
+          expect(
+            figuresOf(loaded)[1].subFigures.first.params['halfSashay'],
+            isFalse,
+          );
+          expect(
+            figuresOf(loaded)[1].subFigures.last.params['halfSashay'],
+            isTrue,
+          );
+          final editor = DanceEditorController(
+            repositories: repos,
+            danceId: loaded.id,
+            dialects: DialectsByForm.all(Dialect.larksRobins),
+          );
+          await editor.load(dance: loaded, fieldDefs: const []);
+          await repos.dances.update(editor.buildDance());
+          editor.dispose();
+        }
+      },
+    );
   }
 
   group("a square's own fields (ADR-007 §8.1)", () {

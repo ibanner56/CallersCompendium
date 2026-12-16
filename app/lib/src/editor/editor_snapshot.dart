@@ -225,6 +225,7 @@ class EditorSnapshot {
     this.meterBeatsApplied,
     this.savedAt,
     this.baseUpdatedAt,
+    this.unconfirmedRollAwayPaths = const {},
   });
 
   /// A copy with the given figure state, authors, tags and draft stamps in
@@ -238,6 +239,7 @@ class EditorSnapshot {
     Dialect? textDialect,
     DateTime? savedAt,
     DateTime? baseUpdatedAt,
+    Set<String>? unconfirmedRollAwayPaths,
   }) => EditorSnapshot(
     title: title,
     hook: hook,
@@ -289,6 +291,9 @@ class EditorSnapshot {
     meterBeatsApplied: meterBeatsApplied,
     savedAt: savedAt ?? this.savedAt,
     baseUpdatedAt: baseUpdatedAt ?? this.baseUpdatedAt,
+    unconfirmedRollAwayPaths: unconfirmedRollAwayPaths == null
+        ? this.unconfirmedRollAwayPaths
+        : Set.unmodifiable(unconfirmedRollAwayPaths),
   );
 
   // ---- Text fields ----
@@ -399,6 +404,11 @@ class EditorSnapshot {
 
   // ---- Figures ----
   final List<FigureDraftSnapshot> figureDrafts;
+
+  /// One-based dot-separated paths of unmarked roll aways whose `false`
+  /// predates a reliable meaning. Derived by the draft codec, not a stored
+  /// field. These must be confirmed before applying the snapshot.
+  final Set<String> unconfirmedRollAwayPaths;
 
   /// The dialect the figure notes and custom-figure text in [figureDrafts] are
   /// written in: the editor shows them in its active dialect, and Save

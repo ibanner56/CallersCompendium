@@ -9870,6 +9870,14 @@
   "@danceEditorDiscard": {
     "x-sourceSha256": "eb1a70e39274bb762b5d7c1adb5debeea2b05e12af28207f21a375b596853273"
   },
+  "danceEditorDraftRollAwayMessage": "Dieser Entwurf wurde gespeichert, bevor Roll-away-Figuren ihre Bedeutung zuverlässig festhielten. Wähle vor dem Wiederherstellen für jede Figur die beabsichtigte Bewegung. Abbrechen bewahrt den Entwurf für später auf.",
+  "@danceEditorDraftRollAwayMessage": {
+    "x-sourceSha256": "76de62acc62a62a39e2d8f348f725538ff8f7cf2ddddab4df929ca2836c2e3f2"
+  },
+  "danceEditorDraftRollAwayFigure": "Roll away bei Figur {path}",
+  "@danceEditorDraftRollAwayFigure": {
+    "x-sourceSha256": "8f6b30f1edc8626cd7b29160a4dc3577b6a04338e2339328d8e9d8c7dc738029"
+  },
   "danceEditorRestore": "Wiederherstellen",
   "@danceEditorRestore": {
     "x-sourceSha256": "a76e13b9839270eb73ed11417f7d8acca55df0ad52065799361631d0fff74f27"

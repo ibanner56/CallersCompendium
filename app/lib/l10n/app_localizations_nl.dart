@@ -10175,6 +10175,15 @@ class AppLocalizationsNl extends AppLocalizations {
   String get danceEditorDiscard => 'Verwerpen';
 
   @override
+  String get danceEditorDraftRollAwayMessage =>
+      'Dit concept is opgeslagen voordat de betekenis van roll aways betrouwbaar werd vastgelegd. Kies voor elke figuur de bedoelde beweging voordat je herstelt. Annuleren bewaart het concept voor later.';
+
+  @override
+  String danceEditorDraftRollAwayFigure(String path) {
+    return 'Roll away bij figuur $path';
+  }
+
+  @override
   String get danceEditorRestore => 'Herstellen';
 
   @override

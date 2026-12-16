@@ -10073,6 +10073,15 @@ class AppLocalizationsEn extends AppLocalizations {
   String get danceEditorDiscard => 'Discard';
 
   @override
+  String get danceEditorDraftRollAwayMessage =>
+      'This draft was saved before roll aways recorded their meaning reliably. Choose the intended movement for each figure before restoring. Cancel keeps the draft for later.';
+
+  @override
+  String danceEditorDraftRollAwayFigure(String path) {
+    return 'Roll away at figure $path';
+  }
+
+  @override
   String get danceEditorRestore => 'Restore';
 
   @override

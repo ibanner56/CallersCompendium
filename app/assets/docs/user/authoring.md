@@ -677,6 +677,14 @@ changes are replaced.
 Choose **Restore** to pick up where you left off, or **Discard** to start from the
 last saved version.
 
+Some older drafts cannot distinguish an ordinary **roll away with a half
+sashay** from a roll away where the **guiding dancer stays put**. For those
+drafts, choose the intended movement for each numbered roll away before
+**Restore** becomes available. A number such as **2.1** means the first figure
+inside figure 2. No choice is preselected. **Cancel** leaves the editor and
+keeps the original draft for later; **Discard** deletes it. New drafts record
+the distinction, so they do not need this extra confirmation.
+
 The draft is written about half a second after you stop typing, and at once
 when you switch away from the app on a phone or tablet, or close it on a
 computer, so even the last few keystrokes are kept. Drafts stay on your device:
