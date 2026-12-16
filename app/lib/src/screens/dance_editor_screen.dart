@@ -14,6 +14,7 @@ import '../data/regional_formats.dart';
 import '../data/repositories_scope.dart';
 import '../data/related_dance_links.dart';
 import '../data/shorthand_mappings_scope.dart';
+import '../data/user_figures_scope.dart';
 import '../diagnostics/error_log.dart';
 import '../editor/draft_save_health.dart';
 import '../editor/editor_draft_codec.dart';
@@ -839,7 +840,6 @@ class _DanceEditorScreenState extends State<DanceEditorScreen> {
     }
 
     collect(draft.figureDrafts, '');
-    final renderer = FigureRenderer(shippedTaxonomies.anyForm);
 
     final restore = await showDialog<bool>(
       context: context,
@@ -883,7 +883,7 @@ class _DanceEditorScreenState extends State<DanceEditorScreen> {
                             contentPadding: EdgeInsets.zero,
                             value: halfSashay,
                             title: Text(
-                              renderer.render(
+                              UserFiguresScope.rendererOf(ctx).render(
                                 Figure(
                                   move: 'roll_away',
                                   params: {
