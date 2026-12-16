@@ -1,0 +1,14 @@
+{
+  "id": "b1-namesake-history",
+  "user_visible": true,
+  "app": {
+    "fixed": [
+      "When you import only some Dance Organiser dances, a skipped namesake without a confident match keeps its event slots as text instead of giving another dance its calling history."
+    ]
+  },
+  "core": {
+    "fixed": [
+      "Keep unresolved Dance Organiser source identities from falling through to a resolved namesake when linking imported event slots."
+    ]
+  }
+}

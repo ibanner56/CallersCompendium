@@ -32,9 +32,11 @@ class DanceOrganiserEvents {
     this.venueRecords = false,
     Map<DanceOrganiserDanceKey, String> earlierDanceIds = const {},
     Map<DanceOrganiserDanceKey, String> matchedDanceIds = const {},
+    Set<DanceOrganiserDanceKey> sourceDanceKeys = const {},
     this.labels = const DanceOrganiserEventLabels(),
   }) : earlierDanceIds = Map.unmodifiable(earlierDanceIds),
-       matchedDanceIds = Map.unmodifiable(matchedDanceIds);
+       matchedDanceIds = Map.unmodifiable(matchedDanceIds),
+       sourceDanceKeys = Set.unmodifiable(sourceDanceKeys);
 
   /// The file's `Events` rows ([DanceOrganiserDatabase.events]).
   final List<Map<String, Object?>> rows;
@@ -60,6 +62,10 @@ class DanceOrganiserEvents {
   /// events still links its slots, and so its calling history, to the dances
   /// the first import wrote.
   final Map<DanceOrganiserDanceKey, String> matchedDanceIds;
+
+  /// All source identities, including rows the review leaves out of the
+  /// commit batch. An unresolved exact identity must not link to a namesake.
+  final Set<DanceOrganiserDanceKey> sourceDanceKeys;
 
   /// The words the programs' notes and fallback title are written with.
   final DanceOrganiserEventLabels labels;
@@ -348,6 +354,14 @@ class DanceOrganiserImporter {
       runWork,
       events.rows,
       danceIdByKey: danceIdByKey,
+      unresolvedDanceKeys: {
+        ...events.sourceDanceKeys,
+        ...events.matchedDanceIds.keys,
+        ...events.earlierDanceIds.keys,
+        for (final record in batch.records)
+          if (danceOrganiserIdentityOf(record.draft.raw) case final who?)
+            DanceOrganiserDanceKey(who.title, who.format, who.style),
+      }.difference(danceIdByKey.keys.toSet()),
       today: events.today,
       locale: events.locale,
       now: now,
@@ -392,6 +406,7 @@ class DanceOrganiserImporter {
     ImportWorkRunner runWork,
     List<Map<String, Object?>> rows, {
     required Map<DanceOrganiserDanceKey, String> danceIdByKey,
+    required Set<DanceOrganiserDanceKey> unresolvedDanceKeys,
     required DateTime today,
     required String locale,
     required DateTime now,
@@ -401,6 +416,7 @@ class DanceOrganiserImporter {
     () => buildDanceOrganiserPrograms(
       rows,
       danceIdByKey: danceIdByKey,
+      unresolvedDanceKeys: unresolvedDanceKeys,
       today: today,
       locale: locale,
       now: now,

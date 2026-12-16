@@ -3080,7 +3080,8 @@ the dot separates). Each item is a code letter and `|`-separated fields:
 - `D|Title|Format|Style` is a slot linked to the dance this commit wrote with
   that Dance Organiser identity (`DanceOrganiserDanceKey`, compared ignoring
   case and spacing; the help file says the `Dances` table is keyed on Format,
-  Style and Title), then to the one dance with that title alone, and
+  Style and Title), then to the one dance with that title alone unless the
+  exact source identity is known but unresolved, and
   otherwise a free-text slot holding the title, its article fronted. The
   identities come from the committed records' payloads
   (`danceOrganiserIdentityOf`) and from dances an earlier **Import and edit**
@@ -3091,6 +3092,11 @@ the dot separates). Each item is a code letter and `|`-separated fields:
   author's dance of the same title), each kept only while it still exists. So a
   file imported again for its events, with its dances already in, still
   links its slots and its calling history; this was found in review.
+  The review also carries every source dance's key, including skipped rows
+  with no confident match. After resolving committed, earlier and matched
+  dances, a known key with no live target stays a free-text title rather
+  than falling through to a selected namesake. Title-only fallback remains
+  available for an event's genuinely different format/style spelling.
 - `N|text` goes into the program's notes, every one, in order, with no
   question in review (maintainer decision 1 on #2807). The review's events
   card and the user guide say that they become ordinary, shareable program

@@ -3010,6 +3010,16 @@ class _ImportReviewScreenState extends State<ImportReviewScreen> {
                   venueRecords: venueRecords,
                   earlierDanceIds: Map.of(_editCommittedDoDanceIds),
                   matchedDanceIds: _doMatchedDanceIds(),
+                  sourceDanceKeys: {
+                    for (final record in _batch!.records)
+                      if (danceOrganiserIdentityOf(record.draft.raw)
+                          case final who?)
+                        DanceOrganiserDanceKey(
+                          who.title,
+                          who.format,
+                          who.style,
+                        ),
+                  },
                   labels: labels,
                 )
               : null,
