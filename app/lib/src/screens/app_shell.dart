@@ -20,6 +20,7 @@ import '../theme/app_spacing.dart';
 import '../update/retirement_banner.dart';
 import '../update/update_banner.dart';
 import '../widgets/brand_mark.dart';
+import '../widgets/awaitable_pop_scope.dart';
 import '../widgets/command_palette.dart';
 import '../widgets/hardware_keyboard_presence.dart';
 import 'app_shell_search_scope.dart';
@@ -80,14 +81,8 @@ class AppShellState extends State<AppShell> {
   late DanceReimportCoordinator _reimport;
   CompendiumRepositories? _reimportRepos;
 
-  /// The app-level tag-filter coordinator (issue #414). Subscribed so a tag tap
-  /// anywhere switches to the Collection destination and reveals the list,
-  /// with the tag added to its filter. Tracked so the listener is swapped/removed correctly.
+  /// Authorizes tag navigation before the coordinator publishes to the list.
   CollectionFilterController? _filterController;
-
-  /// The seq of the last tag-filter request this shell reacted to, so a repeat
-  /// request (even for the same tag) is handled exactly once.
-  int _lastFilterSeq = 0;
 
   @override
   void initState() {
@@ -116,36 +111,47 @@ class AppShellState extends State<AppShell> {
     }
     final controller = CollectionFilterScope.maybeOf(context);
     if (!identical(controller, _filterController)) {
-      _filterController?.removeListener(_onTagFilterRequested);
+      _filterController?.setNavigationGuard(null);
       _filterController = controller;
-      _filterController?.addListener(_onTagFilterRequested);
+      _filterController?.setNavigationGuard(_authorizeTagNavigation);
     }
   }
 
   @override
   void dispose() {
-    _filterController?.removeListener(_onTagFilterRequested);
+    _filterController?.setNavigationGuard(null);
     super.dispose();
   }
 
-  /// Reacts to an "add this tag to the Collection's filter" request: selects the
-  /// Collection destination and pops any pushed route (a full-screen dance
-  /// detail on narrow layouts, or the Tags manager pushed from Settings on any
-  /// layout) so the filtered list is visible. The live [DanceListScreen] adds
-  /// the tag to its filter by listening to the same controller. On wide
-  /// layouts the pop is a no-op unless such a route is pushed, because detail
-  /// is embedded.
-  void _onTagFilterRequested() {
-    final request = _filterController?.pending;
-    if (request == null || request.seq == _lastFilterSeq) return;
-    _lastFilterSeq = request.seq;
-    if (!mounted) return;
-    setState(() => _current = _Destination.collection);
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted) {
-        Navigator.of(context).popUntil((route) => route.isFirst);
+  /// Unwinds pages using their Back decisions before changing the destination
+  /// or publishing a tag. Discard continues the original action; Keep editing
+  /// cancels it. Modals and guards without an awaitable decision stop it.
+  Future<bool> _authorizeTagNavigation() async {
+    final controller = _filterController;
+    final navigator = Navigator.of(context);
+    while (mounted && identical(controller, _filterController)) {
+      Route<dynamic>? top;
+      navigator.popUntil((route) {
+        top = route;
+        return true;
+      });
+      final route = top;
+      if (route is! PageRoute) return false;
+      if (route.isFirst) break;
+      if (route.popDisposition == RoutePopDisposition.doNotPop) {
+        final decision = AwaitablePopScope.requestPop(route);
+        if (decision == null) {
+          unawaited(navigator.maybePop());
+          return false;
+        }
+        if (!await decision) return false;
+      } else {
+        if (!await navigator.maybePop() || route.isActive) return false;
       }
-    });
+    }
+    if (!mounted || !identical(controller, _filterController)) return false;
+    setState(() => _current = _Destination.collection);
+    return true;
   }
 
   /// The destinations the rail or the top bar (wide) and the bottom bar

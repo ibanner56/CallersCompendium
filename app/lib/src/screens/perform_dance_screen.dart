@@ -70,6 +70,7 @@ class _PerformDanceScreenState extends State<PerformDanceScreen>
   /// across sessions (issue #449) and restored on entry so a caller's chosen
   /// size survives app relaunch instead of resetting to the default.
   double _textScale = kPerformDefaultScale;
+  final PerformSizeSession _sizes = PerformSizeSession();
 
   /// Auto-size the card to fit the viewport (ROADMAP G.1). Initialised from the
   /// General setting (on by default) in [didChangeDependencies]; mutable in-view
@@ -275,8 +276,14 @@ class _PerformDanceScreenState extends State<PerformDanceScreen>
   });
 
   void _decreaseTextSize() {
+    if (_autoSize) {
+      setState(() {
+        _autoSizeUserSet = true;
+        _sizes.adjust(-1);
+      });
+      return;
+    }
     setState(() {
-      // Using A-/A+ hands control back to the manual size (ROADMAP G.1).
       _autoSizeUserSet = true;
       _textScaleUserSet = true;
       _autoSize = false;
@@ -289,6 +296,13 @@ class _PerformDanceScreenState extends State<PerformDanceScreen>
   }
 
   void _increaseTextSize() {
+    if (_autoSize) {
+      setState(() {
+        _autoSizeUserSet = true;
+        _sizes.adjust(1);
+      });
+      return;
+    }
     setState(() {
       _autoSizeUserSet = true;
       _textScaleUserSet = true;
@@ -469,8 +483,19 @@ class _PerformDanceScreenState extends State<PerformDanceScreen>
       title: widget.dance.title,
       authorNames: widget.authorNames,
     );
-    final canDecrease =
-        _textScale - kPerformScaleStep >= kPerformMinScale - 1e-9;
+    _sizes.select(widget.dance.id);
+    final fitting = _autoSize && _sizes.overrideFor(widget.dance.id) == null;
+    final canIncrease = !_autoSize || _sizes.current != null;
+    final canDecrease = _autoSize
+        ? _sizes.current != null &&
+              _sizes.current!.scale > _sizes.current!.minimum + 1e-9
+        : _textScale - kPerformScaleStep >= kPerformMinScale - 1e-9;
+
+    void setFit(bool value) => setState(() {
+      _autoSizeUserSet = true;
+      _autoSize = value;
+      if (value) _sizes.fit();
+    });
 
     return ColourDanceTheme(
       title: widget.dance.title,
@@ -513,16 +538,11 @@ class _PerformDanceScreenState extends State<PerformDanceScreen>
                   ...performFullScreenInlineActions,
                   PerformSizeControls(
                     canDecrease: canDecrease,
+                    canIncrease: canIncrease,
                     onDecrease: _decreaseTextSize,
                     onIncrease: _increaseTextSize,
                   ),
-                  PerformAutoSizeToggle(
-                    autoSizeOn: _autoSize,
-                    onChanged: (value) => setState(() {
-                      _autoSizeUserSet = true;
-                      _autoSize = value;
-                    }),
-                  ),
+                  PerformAutoSizeToggle(autoSizeOn: fitting, onChanged: setFit),
                 ],
                 overflowActions: [
                   if (_hasWalkthrough)
@@ -554,16 +574,14 @@ class _PerformDanceScreenState extends State<PerformDanceScreen>
                     icon: Icons.text_increase,
                     label: l10n.performIncreaseTextSize,
                     onSelected: _increaseTextSize,
+                    enabled: canIncrease,
                   ),
                   PerformMenuAction(
                     menuKey: const ValueKey('perform-autosize-toggle-menu'),
                     icon: Icons.fit_screen,
                     label: l10n.performAutoSizeMenuLabel,
-                    toggledOn: _autoSize,
-                    onSelected: () => setState(() {
-                      _autoSizeUserSet = true;
-                      _autoSize = !_autoSize;
-                    }),
+                    toggledOn: fitting,
+                    onSelected: () => setFit(!fitting),
                   ),
                 ],
                 trailingPrimary: PerformStageToggle(
@@ -611,6 +629,13 @@ class _PerformDanceScreenState extends State<PerformDanceScreen>
                         dialect: dialect,
                         textScale: _textScale,
                         autoSize: _autoSize,
+                        scaleOverride: _sizes.overrideFor(widget.dance.id),
+                        onScaleChanged: (value) {
+                          if (mounted &&
+                              _sizes.report(widget.dance.id, value)) {
+                            setState(() {});
+                          }
+                        },
                         authorNames: widget.authorNames,
                         interpreterNames: widget.interpreterNames,
                         difficultyLevel: widget.difficultyLevel,

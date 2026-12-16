@@ -1,0 +1,9 @@
+{
+  "id": "a02-guarded-tag-navigation",
+  "user_visible": true,
+  "app": {
+    "fixed": [
+      "When you select a dance's tag through Quick search over an unsaved editor, you are asked before leaving. Keep editing preserves your work and search; Discard continues to the filtered Collection without another tap."
+    ]
+  }
+}
