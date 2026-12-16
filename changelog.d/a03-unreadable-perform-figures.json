@@ -1,0 +1,9 @@
+{
+  "id": "a03-unreadable-perform-figures",
+  "user_visible": true,
+  "app": {
+    "fixed": [
+      "You now see a distinct warning in Perform when a dance's stored figures can't be read, instead of \"No figures yet.\" Your usable calling and program-slot notes remain available."
+    ]
+  }
+}

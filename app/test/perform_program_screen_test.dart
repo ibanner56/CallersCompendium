@@ -266,6 +266,79 @@ void main() {
 
   setUp(installFakeWakelock);
 
+  testWidgets('unreadable figures warn only on their program slot', (
+    tester,
+  ) async {
+    final semantics = tester.ensureSemantics();
+    const warning = "These figures can't be read.";
+    final unreadable = Dance(
+      id: 'unreadable',
+      title: 'Unreadable fixture',
+      figuresSource: const UnreadableFigures('[{"synthetic":'),
+      callingNotes: 'Usable calling cue',
+      status: DanceStatus.active,
+      createdAt: _now,
+      updatedAt: _now,
+    );
+    final readable = _dance(id: 'readable', title: 'Readable fixture');
+    final data = await _dataWith(
+      [readable, unreadable],
+      synced: {unreadable.id},
+    );
+    final program = _program([
+      _slot(id: 's0', position: 0, danceId: readable.id),
+      _slot(
+        id: 's1',
+        position: 1,
+        danceId: unreadable.id,
+        text: 'Usable slot cue',
+      ),
+      _slot(id: 's2', position: 2, danceId: readable.id),
+      _slot(id: 's3', position: 3, text: 'Plain announcement'),
+      _slot(id: 's4', position: 4, text: 'Break'),
+    ]);
+    await _pumpProgram(tester, program: program, data: data, autoSize: true);
+    expect(find.text(warning), findsNothing);
+    expect(find.bySemanticsLabel(warning), findsNothing);
+
+    await tester.tap(find.byKey(const ValueKey('perform-next')));
+    await tester.pumpAndSettle();
+    expect(find.text(warning), findsOneWidget);
+    expect(find.bySemanticsLabel(warning), findsOneWidget);
+    expect(find.text('No figures yet.'), findsNothing);
+    expect(find.text('Usable calling cue'), findsOneWidget);
+    expect(find.textContaining('Usable slot cue'), findsOneWidget);
+    final warningText = tester.widget<Text>(find.text(warning));
+    final warningTheme = Theme.of(tester.element(find.text(warning)));
+    expect(warningTheme.brightness, Brightness.dark);
+    expect(
+      Wcag.meetsAA(
+        warningText.style!.color!,
+        warningTheme.scaffoldBackgroundColor,
+      ),
+      isTrue,
+    );
+    await tester.tap(find.byKey(const ValueKey('perform-timer-pause')));
+    await tester.pumpAndSettle();
+    expect(find.byType(AlertDialog), findsNothing);
+    for (final title in ['Readable fixture', 'Plain announcement', 'Break']) {
+      await tester.tap(find.byKey(const ValueKey('perform-next')));
+      await tester.pumpAndSettle();
+      expect(find.text(title), findsWidgets);
+      expect(find.text(warning), findsNothing);
+      expect(find.bySemanticsLabel(warning), findsNothing);
+      expect(find.byType(AlertDialog), findsNothing);
+    }
+    for (var i = 0; i < 3; i++) {
+      await tester.tap(find.byKey(const ValueKey('perform-prev')));
+      await tester.pumpAndSettle();
+    }
+    expect(find.text(warning), findsOneWidget);
+    expect(find.bySemanticsLabel(warning), findsOneWidget);
+    expect(tester.takeException(), isNull);
+    semantics.dispose();
+  });
+
   testWidgets('next/prev moves between groups', (tester) async {
     final data = await _dataWith([
       _dance(id: 'd1', title: 'First Dance'),

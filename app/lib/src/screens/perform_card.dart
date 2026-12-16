@@ -241,17 +241,22 @@ class PerformCard extends StatelessWidget {
               SizedBox(height: AppSpacing.lg * chrome),
               BarTimingScope.forDance(
                 dance,
-                child: _Figures(
-                  figures: switch (dance.figuresSource) {
-                    DecodedFigures(:final figures) => figures,
-                    UnreadableFigures() => const <Figure>[],
-                  },
-                  phraseStructure: dance.phraseStructure,
-                  freeForm: dance.isFreeForm,
-                  renderer: renderer,
-                  dialect: dialect,
-                  chromeScale: chrome,
-                ),
+                child: switch (dance.figuresSource) {
+                  DecodedFigures(:final figures) => _Figures(
+                    figures: figures,
+                    phraseStructure: dance.phraseStructure,
+                    freeForm: dance.isFreeForm,
+                    renderer: renderer,
+                    dialect: dialect,
+                    chromeScale: chrome,
+                  ),
+                  UnreadableFigures() => Text(
+                    AppLocalizations.of(context).danceFiguresUnreadable,
+                    style: Theme.of(context).textTheme.headlineSmall
+                        ?.merge(AppTypography.performBody)
+                        .copyWith(color: Theme.of(context).colorScheme.error),
+                  ),
+                },
               ),
               if (dance.callingNotes.isNotEmpty) ...[
                 SizedBox(height: AppSpacing.lg * chrome),

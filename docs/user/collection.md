@@ -595,6 +595,11 @@ The detail view brings together:
 When a dance's notes mention another dance by name, that title
 becomes a link you can select to jump straight to it.
 
+If stored figures cannot be read, dance detail shows **These figures can't be
+read.** in place of the figure list. [Perform](./perform.md#read-the-card)
+shows that warning too, rather than treating the dance as having no figures,
+and keeps usable calling and program-slot notes available.
+
 On a wide window you can keep the figures in view while you read the rest:
 turn on
 [Settings ▸ Appearance ▸ Dance details beside the figures](./settings.md#dance-pages),

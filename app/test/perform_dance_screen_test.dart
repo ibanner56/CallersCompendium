@@ -164,6 +164,32 @@ void main() {
 
   setUp(installFakeWakelock);
 
+  testWidgets('unreadable figures keep a single-dance Perform usable', (
+    tester,
+  ) async {
+    final semantics = tester.ensureSemantics();
+    final dance = Dance(
+      id: 'unreadable',
+      title: 'Unreadable fixture',
+      figuresSource: const UnreadableFigures('[{"synthetic":'),
+      callingNotes: 'Keep this calling cue',
+      status: DanceStatus.active,
+      createdAt: _now,
+      updatedAt: _now,
+    );
+    await _pumpPerform(tester, dance: dance, autoSize: true);
+    expect(find.text("These figures can't be read."), findsOneWidget);
+    expect(
+      find.bySemanticsLabel("These figures can't be read."),
+      findsOneWidget,
+    );
+    expect(find.text('No figures yet.'), findsNothing);
+    expect(find.text('Keep this calling cue'), findsOneWidget);
+    expect(find.byType(AlertDialog), findsNothing);
+    expect(tester.takeException(), isNull);
+    semantics.dispose();
+  });
+
   group('AppBar responsive overflow (issue #433)', () {
     // The single-dance Perform toolbar shares the responsive overflow with the
     // program view: on narrow phones secondary actions collapse into a "More
