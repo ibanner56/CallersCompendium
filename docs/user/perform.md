@@ -113,6 +113,9 @@ switches auto-size off, because you have told the app what size you want. The
 size you pick is remembered for next time; auto-size goes back to your Settings
 choice the next time you open Perform.
 
+Break slots show a centered coffee cup and break label instead of filling the
+screen. Both use your chosen A−/A+ size, even when auto-size is on.
+
 **Tap tempo** opens a silent, visual metronome: tap out the beat on the large
 target to see the tempo in beats per minute and a pulse you can follow or show
 the band. **Show walkthrough** — which appears when the dance has a

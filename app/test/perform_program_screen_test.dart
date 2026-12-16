@@ -107,6 +107,8 @@ Future<void> _pumpProgram(
   int initialGroup = 0,
   Dialect? activeDialect,
   bool autoSize = false,
+  double? textScale,
+  double systemTextScale = 1,
   bool showProgramSlotCallerNotes = true,
   Size surfaceSize = const Size(1400, 2400),
   bool settle = true,
@@ -123,6 +125,9 @@ Future<void> _pumpProgram(
   addTearDown(notifier.dispose);
   final repos = openTestRepositories();
   await repos.settings.set(kAutoSizePerformKey, autoSize);
+  if (textScale != null) {
+    await repos.settings.set(kPerformTextScaleKey, textScale);
+  }
   await repos.settings.set(
     kShowProgramSlotCallerNotesKey,
     showProgramSlotCallerNotes,
@@ -140,8 +145,13 @@ Future<void> _pumpProgram(
       supportedLocales: testSupportedLocales,
       builder: (context, child) => RepositoriesScope(
         repositories: repos,
-        child: withLibrary(
-          ActiveDialectScope(notifier: notifier, child: child!),
+        child: MediaQuery(
+          data: MediaQuery.of(
+            context,
+          ).copyWith(textScaler: TextScaler.linear(systemTextScale)),
+          child: withLibrary(
+            ActiveDialectScope(notifier: notifier, child: child!),
+          ),
         ),
       ),
       home: PerformProgramScreen(
@@ -994,6 +1004,77 @@ void main() {
       findsOneWidget,
     );
     expect(find.text('Break'), findsNothing);
+  });
+
+  for (final autoSize in [false, true]) {
+    testWidgets('break uses manual scale with auto-size $autoSize', (
+      tester,
+    ) async {
+      final data = await _dataWith(const []);
+      await _pumpProgram(
+        tester,
+        data: data,
+        locale: const Locale('de'),
+        autoSize: autoSize,
+        textScale: 2,
+        systemTextScale: 1.5,
+        program: _program([
+          _slot(id: 's1', position: 0, text: '  BREAK  '),
+          _slot(id: 's2', position: 1, text: 'Waltz break'),
+        ]),
+      );
+
+      final card = find.byKey(const ValueKey(('perform-card', 's1')));
+      final icon = find.descendant(
+        of: card,
+        matching: find.byIcon(Icons.free_breakfast_outlined),
+      );
+      final label = find.descendant(of: card, matching: find.text('Pause'));
+      expect(icon, findsOneWidget);
+      expect(label, findsOneWidget);
+      expect(MediaQuery.textScalerOf(tester.element(label)).scale(1), 3);
+      final iconSize = tester.widget<Icon>(icon).size!;
+      final bodySize = Theme.of(
+        tester.element(label),
+      ).textTheme.bodyLarge!.fontSize!;
+      expect(tester.widget<Text>(label).style?.fontSize, bodySize);
+      expect(iconSize, closeTo(bodySize * 2 * 3, 0.01));
+      expect(tester.getCenter(icon).dx, closeTo(tester.getCenter(card).dx, 1));
+      expect(tester.getCenter(label).dx, closeTo(tester.getCenter(card).dx, 1));
+      expect(
+        tester.getBottomLeft(icon).dy,
+        lessThan(tester.getTopLeft(label).dy),
+      );
+
+      await tester.tap(find.byKey(const ValueKey('increase-text-size')));
+      await tester.pumpAndSettle();
+      expect(
+        MediaQuery.textScalerOf(tester.element(label)).scale(1),
+        closeTo(3.3, 0.001),
+      );
+      expect(
+        tester.widget<Icon>(icon).size!,
+        closeTo(bodySize * 2 * 3.3, 0.01),
+      );
+
+      await tester.tap(find.byKey(const ValueKey('perform-next')));
+      await tester.pumpAndSettle();
+      expect(find.text('Waltz break'), findsOneWidget);
+      expect(find.byType(PerformTextCard), findsOneWidget);
+    });
+  }
+
+  testWidgets('a purged dance named Break remains a text card', (tester) async {
+    final data = await _dataWith(const []);
+    await _pumpProgram(
+      tester,
+      data: data,
+      program: _program([
+        _slot(id: 's1', position: 0, text: 'Break', isPurgedDance: true),
+      ]),
+    );
+    expect(find.byType(PerformTextCard), findsOneWidget);
+    expect(find.byType(PerformBreakCard), findsNothing);
   });
 
   testWidgets(

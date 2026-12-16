@@ -2040,6 +2040,12 @@ class _PerformProgramScreenState extends State<PerformProgramScreen>
   }
 
   Widget _buildCard(ProgramSlot slot, Dialect dialect) {
+    if (slot.isBreak) {
+      return PerformBreakCard(
+        textScale: _textScale,
+        scrollController: _cardScroll,
+      );
+    }
     if (slot.danceId != null) {
       var dance = _danceForSlot(slot);
       if (dance != null) {

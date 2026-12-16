@@ -307,7 +307,7 @@ class PerformCard extends StatelessWidget {
   }
 }
 
-/// Large-print card body for a free-text-only program slot (a break, waltz,
+/// Large-print card body for a free-text-only program slot (a waltz,
 /// announcement…): the slot text rendered big, with no figures. Mirrors
 /// [PerformCard]'s scaler composition so text size behaves identically.
 class PerformTextCard extends StatelessWidget {
@@ -382,6 +382,52 @@ class PerformTextCard extends StatelessWidget {
     return SingleChildScrollView(
       controller: scrollController,
       child: _body(context, textScale),
+    );
+  }
+}
+
+/// A structural program break uses the manual Perform scale, even when
+/// auto-size is enabled for dance and free-text cards.
+class PerformBreakCard extends StatelessWidget {
+  const PerformBreakCard({
+    super.key,
+    required this.textScale,
+    this.scrollController,
+  });
+
+  final double textScale;
+  final ScrollController? scrollController;
+
+  @override
+  Widget build(BuildContext context) {
+    final style = Theme.of(context).textTheme.bodyLarge;
+    final scaler = _effectiveScaler(context, textScale);
+    final label = AppLocalizations.of(context).programsBreakSlotLabel;
+    return MediaQuery(
+      data: MediaQuery.of(context).copyWith(textScaler: scaler),
+      child: LayoutBuilder(
+        builder: (context, constraints) => SingleChildScrollView(
+          controller: scrollController,
+          child: ConstrainedBox(
+            constraints: BoxConstraints(minHeight: constraints.maxHeight),
+            child: Padding(
+              padding: const EdgeInsets.all(AppSpacing.lg),
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Icon(
+                    Icons.free_breakfast_outlined,
+                    size: scaler.scale((style?.fontSize ?? 16) * 2),
+                  ),
+                  const SizedBox(height: AppSpacing.sm),
+                  Text(label, textAlign: TextAlign.center, style: style),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
     );
   }
 }
