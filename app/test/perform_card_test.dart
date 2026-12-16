@@ -6,7 +6,10 @@ import 'package:compendium_app/src/data/formation_colors_controller.dart';
 import 'package:compendium_app/src/data/formation_colors_scope.dart';
 import 'package:compendium_app/src/data/reduce_motion_scope.dart';
 import 'package:compendium_app/src/screens/perform_card.dart';
+import 'package:compendium_app/src/theme/app_theme.dart';
+import 'package:compendium_app/src/theme/color_schemes.dart';
 import 'package:compendium_app/src/theme/set_list_accents.dart';
+import 'package:compendium_app/src/theme/wcag.dart';
 import 'package:compendium_app/src/widgets/formation_color_badge.dart';
 import 'package:compendium_app/src/widgets/program_status_chip.dart';
 import 'package:compendium_core/compendium_core.dart';
@@ -20,11 +23,13 @@ import 'support/l10n_harness.dart';
 final _renderer = FigureRenderer(contraTaxonomy);
 final _now = DateTime.utc(2026, 1, 1);
 
-Dance _dance() => Dance(
+Dance _dance({FigureSource? figuresSource, TunesSource? tunesSource}) => Dance(
   id: 'd1',
   title: 'Test Dance',
   form: DanceForm.contra,
   formation: const Formation(FormationShape.becketCw),
+  figuresSource: figuresSource,
+  tunesSource: tunesSource,
   createdAt: _now,
   updatedAt: _now,
 );
@@ -62,6 +67,194 @@ Future<void> _pump(WidgetTester tester, FormationColorsController c) async {
 }
 
 void main() {
+  group('unreadable figures', () {
+    const warning = "These figures can't be read.";
+    const raw = '[{"private-stored-figure":';
+
+    Future<void> pumpCard(
+      WidgetTester tester,
+      Dance dance, {
+      ColorScheme? scheme,
+      bool autoSize = false,
+      double systemScale = 1,
+      Locale locale = const Locale('en'),
+      ScrollController? scrollController,
+    }) async {
+      await tester.pumpWidget(
+        MaterialApp(
+          locale: locale,
+          localizationsDelegates: testLocalizationsDelegates,
+          supportedLocales: testSupportedLocales,
+          theme: AppTheme.fromScheme(scheme ?? AppColorSchemes.light),
+          home: MediaQuery(
+            data: MediaQueryData(textScaler: TextScaler.linear(systemScale)),
+            child: Scaffold(
+              body: PerformCard(
+                key: ObjectKey(dance),
+                dance: dance,
+                renderer: _renderer,
+                dialect: Dialect.larksRobins,
+                textScale: 1,
+                autoSize: autoSize,
+                callerNote: 'Usable slot cue',
+                scrollController: scrollController,
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+    }
+
+    for (final entry in {
+      'light': AppColorSchemes.light,
+      'dark': AppColorSchemes.dark,
+      'high contrast': AppColorSchemes.highContrast,
+    }.entries) {
+      testWidgets('typed warning and notes are readable in ${entry.key}', (
+        tester,
+      ) async {
+        await tester.binding.setSurfaceSize(const Size(1400, 2400));
+        addTearDown(() => tester.binding.setSurfaceSize(null));
+        final semantics = tester.ensureSemantics();
+        final dance = _dance(
+          figuresSource: const UnreadableFigures(raw),
+        ).copyWith(callingNotes: 'Usable calling cue');
+        await pumpCard(tester, dance, scheme: entry.value);
+
+        expect(find.text(warning), findsOneWidget);
+        expect(find.bySemanticsLabel(warning), findsOneWidget);
+        expect(find.text('No figures yet.'), findsNothing);
+        expect(find.bySemanticsLabel('No figures yet.'), findsNothing);
+        expect(find.text('Usable calling cue'), findsOneWidget);
+        expect(find.textContaining('Usable slot cue'), findsOneWidget);
+        expect(
+          find.bySemanticsLabel(RegExp('Usable slot cue')),
+          findsOneWidget,
+        );
+        expect(find.bySemanticsLabel('Usable calling cue'), findsOneWidget);
+        expect(find.textContaining('private-stored-figure'), findsNothing);
+        expect(
+          find.bySemanticsLabel(RegExp('private-stored-figure')),
+          findsNothing,
+        );
+        final text = tester.widget<Text>(find.text(warning));
+        final context = tester.element(find.text(warning));
+        expect(
+          Wcag.meetsAA(
+            text.style!.color!,
+            Theme.of(context).scaffoldBackgroundColor,
+          ),
+          isTrue,
+        );
+        expect(dance.figuresSource, const UnreadableFigures(raw));
+        expect(tester.takeException(), isNull);
+        semantics.dispose();
+      });
+    }
+
+    testWidgets(
+      'readable empty, notes, figures and unreadable tunes do not warn',
+      (tester) async {
+        final semantics = tester.ensureSemantics();
+        for (final dance in [
+          _dance(),
+          _dance().copyWith(callingNotes: 'Notes only'),
+          _dance().copyWith(
+            figures: [
+              Figure(move: 'custom', params: {'text': 'Usable figure'}),
+            ],
+          ),
+          _dance(tunesSource: const UnreadableTunes('[1]')),
+        ]) {
+          await pumpCard(tester, dance);
+          expect(find.text(warning), findsNothing);
+          expect(find.bySemanticsLabel(warning), findsNothing);
+          expect(find.text('No figures yet.'), switch (dance.figuresSource) {
+            DecodedFigures(:final figures) when figures.isEmpty =>
+              findsOneWidget,
+            _ => findsNothing,
+          });
+          expect(tester.takeException(), isNull);
+        }
+        semantics.dispose();
+      },
+    );
+
+    testWidgets('auto-fit measures the translated warning with the notes', (
+      tester,
+    ) async {
+      await tester.binding.setSurfaceSize(const Size(480, 800));
+      addTearDown(() => tester.binding.setSurfaceSize(null));
+      final scroll = ScrollController();
+      addTearDown(scroll.dispose);
+      await pumpCard(
+        tester,
+        _dance(
+          figuresSource: const UnreadableFigures(raw),
+        ).copyWith(callingNotes: 'Last calling cue'),
+        autoSize: true,
+        locale: const Locale('de'),
+        scrollController: scroll,
+      );
+      final context = tester.element(find.byType(PerformCard));
+      final translated = AppLocalizations.of(context).danceFiguresUnreadable;
+      expect(find.text(translated), findsOneWidget);
+      expect(scroll.position.maxScrollExtent, lessThanOrEqualTo(1));
+      expect(
+        tester.getBottomLeft(find.text('Last calling cue')).dy,
+        lessThanOrEqualTo(800),
+      );
+      expect(
+        tester.getTopLeft(find.text('Last calling cue')).dy,
+        greaterThan(tester.getBottomLeft(find.text(translated)).dy),
+        reason: 'fit must reserve space for the whole warning before the notes',
+      );
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('2x long translation and all cues remain scroll reachable', (
+      tester,
+    ) async {
+      await tester.binding.setSurfaceSize(const Size(360, 480));
+      addTearDown(() => tester.binding.setSurfaceSize(null));
+      final semantics = tester.ensureSemantics();
+      final scroll = ScrollController();
+      addTearDown(scroll.dispose);
+      final notes =
+          '${List.filled(18, 'Usable calling cue.').join(' ')} End cue';
+      await pumpCard(
+        tester,
+        _dance(
+          figuresSource: const UnreadableFigures(raw),
+        ).copyWith(callingNotes: notes),
+        autoSize: true,
+        systemScale: 2,
+        locale: const Locale('de'),
+        scrollController: scroll,
+      );
+      final context = tester.element(find.byType(PerformCard));
+      final translated = AppLocalizations.of(context).danceFiguresUnreadable;
+      expect(scroll.position.maxScrollExtent, greaterThan(0));
+      await tester.ensureVisible(find.text(translated));
+      await tester.pumpAndSettle();
+      expect(find.text(translated).hitTestable(), findsOneWidget);
+      expect(find.bySemanticsLabel(translated), findsOneWidget);
+      await tester.ensureVisible(find.textContaining('Usable slot cue'));
+      await tester.pumpAndSettle();
+      expect(
+        find.textContaining('Usable slot cue').hitTestable(),
+        findsOneWidget,
+      );
+      scroll.jumpTo(scroll.position.maxScrollExtent);
+      await tester.pumpAndSettle();
+      expect(tester.getBottomLeft(find.text(notes)).dy, lessThanOrEqualTo(480));
+      expect(tester.getBottomLeft(find.text(notes)).dy, greaterThan(0));
+      expect(tester.takeException(), isNull);
+      semantics.dispose();
+    });
+  });
+
   testWidgets('auto-fit still remeasures when typography metrics change', (
     tester,
   ) async {

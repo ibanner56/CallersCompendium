@@ -54,6 +54,11 @@ where the progression happens is marked with an icon labeled *Progression*. Brea
 note slots in a program get a card of their own, with the text in the same
 large type.
 
+If the app cannot read a dance's stored figures, the card says **These figures
+can't be read.** instead of **No figures yet.** Your calling notes and the
+program slot's note remain available, and you can keep using Perform. The
+warning is part of the card's text sizing; scroll if the card is too long to fit.
+
 Your [dialect](./dialects.md) for the dance's type is applied — or the
 program's own dialect, if you gave it one (see [Programs](./programs.md)) — so
 the card speaks in your words.
