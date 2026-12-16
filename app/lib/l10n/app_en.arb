@@ -4176,9 +4176,9 @@
   "@settingsSharingDateVenueTitle": {
     "description": "Title of the toggle that includes the date, the program's start, end and lesson times, and the venue when a set list is shared."
   },
-  "settingsSharingSubtitle": "Applies to sharing or copying the set list. Sharing the whole program as a .ccshare or JSON file always includes everything.",
+  "settingsSharingSubtitle": "These choices affect only copied or shared set-list text. Shared program files omit pay and the program's Perform dialect.",
   "@settingsSharingSubtitle": {
-    "description": "Subtitle shared by the three set-list sharing toggles, saying they do not affect sharing the whole program."
+    "description": "Subtitle shared by the three set-list sharing toggles. They affect text only, not .ccshare or JSON program files. Share files omit pay and the program-specific Perform dialect regardless of Show pay; this is not a claim that all personal information is removed."
   },
   "settingsGeneralMatrixExactCollisionTitle": "Flag exact beat overlap only",
   "@settingsGeneralMatrixExactCollisionTitle": {

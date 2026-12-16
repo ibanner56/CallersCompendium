@@ -3305,7 +3305,7 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get settingsSharingSubtitle =>
-      'Geldt voor het delen of kopiëren van de setlijst. Het hele programma delen als .ccshare- of JSON-bestand bevat altijd alles.';
+      'Deze keuzes gelden alleen voor gekopieerde of gedeelde setlijsttekst. Gedeelde programmabestanden bevatten geen gage of dialect voor Uitvoeren van het programma.';
 
   @override
   String get settingsGeneralMatrixExactCollisionTitle =>

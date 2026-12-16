@@ -3289,7 +3289,7 @@ class AppLocalizationsDa extends AppLocalizations {
 
   @override
   String get settingsSharingSubtitle =>
-      'Gælder, når sætlisten deles eller kopieres. Når hele programmet deles som en .ccshare- eller JSON-fil, er alt altid med.';
+      'Disse valg gælder kun sætlisten som kopieret eller delt tekst. Delte programfiler udelader honorar og programmets dialekt til Fremfør.';
 
   @override
   String get settingsGeneralMatrixExactCollisionTitle =>

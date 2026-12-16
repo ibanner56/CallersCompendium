@@ -3313,7 +3313,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get settingsSharingSubtitle =>
-      'Gilt für das Teilen oder Kopieren der Setliste. Beim Teilen des gesamten Programms als .ccshare- oder JSON-Datei ist immer alles enthalten.';
+      'Diese Einstellungen gelten nur für kopierten oder geteilten Setlisten-Text. Geteilte Programmdateien enthalten weder die Gage noch den Perform-Dialekt des Programms.';
 
   @override
   String get settingsGeneralMatrixExactCollisionTitle =>

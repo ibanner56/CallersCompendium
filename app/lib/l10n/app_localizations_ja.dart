@@ -3131,7 +3131,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get settingsSharingSubtitle =>
-      'セットリストの共有またはコピーに適用されます。プログラム全体を .ccshare または JSON ファイルとして共有する場合は、常にすべてが含まれます。';
+      'これらの設定は、コピーまたは共有するセットリストのテキストにのみ適用されます。共有するプログラムファイルには、報酬とプログラム固有のパフォームのダイアレクトは含まれません。';
 
   @override
   String get settingsGeneralMatrixExactCollisionTitle => '拍の正確な重なりのみをフラグ';

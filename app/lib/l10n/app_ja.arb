@@ -3264,9 +3264,9 @@
   "@settingsSharingDateVenueTitle": {
     "x-sourceSha256": "0bdefd454436cdc84383ec043e627dae0ecebc5d62436b74852defd633e74991"
   },
-  "settingsSharingSubtitle": "セットリストの共有またはコピーに適用されます。プログラム全体を .ccshare または JSON ファイルとして共有する場合は、常にすべてが含まれます。",
+  "settingsSharingSubtitle": "これらの設定は、コピーまたは共有するセットリストのテキストにのみ適用されます。共有するプログラムファイルには、報酬とプログラム固有のパフォームのダイアレクトは含まれません。",
   "@settingsSharingSubtitle": {
-    "x-sourceSha256": "61c91bb800816a6e46ff339e821572640e37f0e0de018a560e15284720ab2137"
+    "x-sourceSha256": "731f4b6179b1a43a8ea6fbc975a4bf67cdb88370e26c7c5179c7fdd48df5856c"
   },
   "settingsGeneralMatrixExactCollisionTitle": "拍の正確な重なりのみをフラグ",
   "@settingsGeneralMatrixExactCollisionTitle": {

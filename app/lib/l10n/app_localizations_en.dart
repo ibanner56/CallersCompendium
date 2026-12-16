@@ -3263,7 +3263,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settingsSharingSubtitle =>
-      'Applies to sharing or copying the set list. Sharing the whole program as a .ccshare or JSON file always includes everything.';
+      'These choices affect only copied or shared set-list text. Shared program files omit pay and the program\'s Perform dialect.';
 
   @override
   String get settingsGeneralMatrixExactCollisionTitle =>
