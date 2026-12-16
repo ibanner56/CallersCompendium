@@ -205,6 +205,11 @@ void main() {
         tester.getBottomLeft(find.text('Last calling cue')).dy,
         lessThanOrEqualTo(800),
       );
+      expect(
+        tester.getTopLeft(find.text('Last calling cue')).dy,
+        greaterThan(tester.getBottomLeft(find.text(translated)).dy),
+        reason: 'fit must reserve space for the whole warning before the notes',
+      );
       expect(tester.takeException(), isNull);
     });
 
