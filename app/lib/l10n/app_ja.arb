@@ -8614,9 +8614,9 @@
   "@importReviewChooseUsr": {
     "x-sourceSha256": "2bae3b7c6b8f6d179dcc3a27d7c40e9f4041c8d0dcc992bdbec620dc342642a7"
   },
-  "importDanceOrganiserHint": "Dance Organiser のデータベース DanceOrg.mdb を選んで、ダンスを取り込みます。あなたのダンスに加えて Colin Hume のレパートリーも入っているため、最初は何も選択されていません。確認画面で取り込むダンスを選んでください。確定するまでライブラリには何も追加されません。",
+  "importDanceOrganiserHint": "Dance Organiser のデータベース DanceOrg.mdb を選んで、ダンスとイベントを取り込みます。あなたのダンスに加えて Colin Hume のレパートリーも入っています。最初はダンスは選択されていません。確認画面で取り込むダンスを選んでください。イベントがある場合は選択されています。以前に取り込んだ場合は、チェックを外してください。確定するまでライブラリには何も追加されません。",
   "@importDanceOrganiserHint": {
-    "x-sourceSha256": "ddd607c399534b29798a2f7e8f40fa8260b987baca2162c34bfa38c76eb220eb"
+    "x-sourceSha256": "37d8459f2b800f3eef4b09e9c439cca4889ca8608308855cc39e98cc83fc45dd"
   },
   "importDanceOrganiserPickFile": "DanceOrg.mdb を選ぶ…",
   "@importDanceOrganiserPickFile": {

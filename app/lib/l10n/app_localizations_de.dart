@@ -8873,7 +8873,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get importDanceOrganiserHint =>
-      'Wähle deine Dance-Organiser-Datenbank DanceOrg.mdb aus, um ihre Tänze zu übernehmen. Die Datenbank enthält neben deinen Tänzen auch das Repertoire von Colin Hume, deshalb ist anfangs nichts ausgewählt: Wähle die Tänze bei der Prüfung aus. Deiner Bibliothek wird nichts hinzugefügt, bis du bestätigst.';
+      'Wähle deine Dance-Organiser-Datenbank DanceOrg.mdb aus, um ihre Tänze und Veranstaltungen zu übernehmen. Die Datenbank enthält neben deinen Tänzen auch das Repertoire von Colin Hume. Anfangs sind keine Tänze ausgewählt. Wähle die Tänze bei der Prüfung aus. Vorhandene Veranstaltungen sind ausgewählt; entferne das Häkchen, wenn du sie schon importiert hast. Deiner Bibliothek wird nichts hinzugefügt, bis du bestätigst.';
 
   @override
   String get importDanceOrganiserPickFile => 'DanceOrg.mdb auswählen …';

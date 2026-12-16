@@ -8443,7 +8443,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get importDanceOrganiserHint =>
-      'Dance Organiser のデータベース DanceOrg.mdb を選んで、ダンスを取り込みます。あなたのダンスに加えて Colin Hume のレパートリーも入っているため、最初は何も選択されていません。確認画面で取り込むダンスを選んでください。確定するまでライブラリには何も追加されません。';
+      'Dance Organiser のデータベース DanceOrg.mdb を選んで、ダンスとイベントを取り込みます。あなたのダンスに加えて Colin Hume のレパートリーも入っています。最初はダンスは選択されていません。確認画面で取り込むダンスを選んでください。イベントがある場合は選択されています。以前に取り込んだ場合は、チェックを外してください。確定するまでライブラリには何も追加されません。';
 
   @override
   String get importDanceOrganiserPickFile => 'DanceOrg.mdb を選ぶ…';
