@@ -909,8 +909,9 @@ void main() {
         autoSize: true,
       );
 
-      double scale() =>
-          MediaQuery.textScalerOf(tester.element(find.text('Fizz'))).scale(1);
+      double scale() => MediaQuery.textScalerOf(
+        tester.element(find.textContaining('robins chain').first),
+      ).scale(1);
       final fitted = scale();
       expect(fitted, greaterThan(kPerformDefaultScale + kPerformScaleStep));
       await tester.tap(find.byKey(const ValueKey('increase-text-size')));
@@ -919,6 +920,13 @@ void main() {
       await tester.tap(find.byKey(const ValueKey('decrease-text-size')));
       await tester.pumpAndSettle();
       expect(scale(), closeTo(fitted, 0.001));
+      await tester.tap(find.byKey(const ValueKey('perform-autosize-toggle')));
+      await tester.pumpAndSettle();
+      expect(scale(), closeTo(fitted, 0.001));
+      expect(
+        tester.widget<PerformCard>(find.byType(PerformCard)).scaleOverride,
+        isNull,
+      );
     });
 
     testWidgets(
@@ -948,6 +956,7 @@ void main() {
           floor,
           double.infinity,
         );
+        expect(expected, lessThan(kPerformMinScale));
         await tester.tap(find.byKey(const ValueKey('decrease-text-size')));
         await tester.pumpAndSettle();
         expect(scale(), closeTo(expected, 0.001));

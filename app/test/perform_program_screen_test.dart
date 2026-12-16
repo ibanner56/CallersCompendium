@@ -1958,6 +1958,10 @@ void main() {
         tester.widget<PerformCard>(find.byType(PerformCard)).scaleOverride,
         isNull,
       );
+      expect(
+        tester.widget<PerformCard>(find.byType(PerformCard)).autoSize,
+        isTrue,
+      );
       final fitB = scale('perform-title');
       await tap('perform-next');
       final textFit = scale('perform-text');
