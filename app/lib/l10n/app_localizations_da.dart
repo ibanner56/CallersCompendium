@@ -7194,11 +7194,11 @@ class AppLocalizationsDa extends AppLocalizations {
   }
 
   @override
-  String get programsSelectTitle => 'Vælg et program';
+  String get programsSelectTitle => 'Programoversigt';
 
   @override
   String get programsSelectBody =>
-      'Vælg et program fra listen, eller opret et nyt.';
+      'Når du åbner et program fra listen, vises oversigten her. Vælg Nyt program for at oprette et.';
 
   @override
   String get commonEdit => 'Rediger';

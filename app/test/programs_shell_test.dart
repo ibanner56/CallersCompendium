@@ -1,9 +1,13 @@
+import 'dart:async';
+
 import 'package:compendium_core/compendium_core.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:flutter/services.dart';
 
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:compendium_app/l10n/app_localizations_en.dart';
+import 'package:compendium_app/l10n/app_localizations.dart';
 import 'package:compendium_app/src/data/active_dialect_scope.dart';
 import 'package:compendium_app/src/data/mark_all_sets_status_scope.dart';
 import 'package:compendium_app/src/data/repositories_scope.dart';
@@ -14,12 +18,25 @@ import 'package:compendium_app/src/screens/program_summary_screen.dart';
 import 'package:compendium_app/src/search/program_sort.dart' show ProgramSort;
 import 'package:compendium_app/src/widgets/brand_mark.dart';
 import 'package:compendium_app/src/widgets/empty_state.dart';
+import 'package:compendium_app/src/widgets/skeleton.dart';
 import 'package:compendium_app/src/screens/programs_shell.dart';
 
 import 'support/test_repositories.dart';
 import 'support/l10n_harness.dart';
 
 final _now = DateTime.utc(2026, 1, 1);
+
+class _ControlledProgramRepository extends ProgramRepository {
+  _ControlledProgramRepository(super.db);
+
+  final updates = StreamController<List<Program>>.broadcast();
+
+  @override
+  Stream<List<Program>> watchAll({
+    bool includeDeleted = false,
+    bool includeVenues = false,
+  }) => updates.stream;
+}
 
 Program _program({required String id, required String title}) => Program(
   id: id,
@@ -64,8 +81,12 @@ Future<void> _pumpWide(
   WidgetTester tester,
   CompendiumRepositories repos, {
   bool markAllSetsStatus = true,
+  Size size = const Size(1400, 900),
+  Locale locale = const Locale('en'),
+  double textScale = 1,
+  bool settle = true,
 }) async {
-  tester.view.physicalSize = const Size(1400, 900);
+  tester.view.physicalSize = size;
   tester.view.devicePixelRatio = 1.0;
   addTearDown(() {
     tester.view.resetPhysicalSize();
@@ -73,6 +94,7 @@ Future<void> _pumpWide(
   });
   await tester.pumpWidget(
     MaterialApp(
+      locale: locale,
       localizationsDelegates: testLocalizationsDelegates,
       supportedLocales: testSupportedLocales,
       builder: (context, child) => RepositoriesScope(
@@ -81,14 +103,23 @@ Future<void> _pumpWide(
           notifier: ValueNotifier<Dialect>(Dialect.canonical),
           child: MarkAllSetsStatusScope(
             notifier: ValueNotifier<bool>(markAllSetsStatus),
-            child: child!,
+            child: MediaQuery(
+              data: MediaQuery.of(
+                context,
+              ).copyWith(textScaler: TextScaler.linear(textScale)),
+              child: child!,
+            ),
           ),
         ),
       ),
       home: const ProgramsShell(),
     ),
   );
-  await tester.pumpAndSettle();
+  if (settle) {
+    await tester.pumpAndSettle();
+  } else {
+    await tester.pump();
+  }
 }
 
 Future<void> _pumpNarrow(
@@ -119,6 +150,178 @@ Future<void> _pumpNarrow(
 }
 
 void main() {
+  group('unselected summary guidance (A12)', () {
+    const body =
+        'When you open a program from the list, its summary appears here. '
+        'Choose New program to create one.';
+
+    void expectGuidance() {
+      expect(find.text('Program summary'), findsOneWidget);
+      expect(find.text(body), findsOneWidget);
+      expect(find.text('Select a program'), findsNothing);
+      expect(find.byType(ProgramSummaryPane), findsNothing);
+    }
+
+    testWidgets('empty panes give a possible keyboard creation path', (
+      tester,
+    ) async {
+      final repos = openTestRepositories();
+      await _pumpWide(tester, repos, size: const Size(1024, 768));
+      expect(find.text('No programs yet'), findsOneWidget);
+      expectGuidance();
+      final create = find.byKey(const ValueKey('empty-new-program'));
+      expect(create, findsOneWidget);
+      expect(find.byKey(const ValueKey('new-program')), findsNothing);
+
+      final semantics = tester.ensureSemantics();
+      expect(
+        tester.getSemantics(find.text('Program summary')),
+        matchesSemantics(label: 'Program summary', isHeader: true),
+      );
+      semantics.dispose();
+      final focus = Focus.of(tester.element(find.text('New program')));
+      for (var i = 0; i < 20 && !focus.hasFocus; i++) {
+        await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+        await tester.pump();
+      }
+      expect(focus.hasFocus, isTrue);
+      await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+      await tester.pumpAndSettle();
+      expect(find.byType(ProgramEditorScreen), findsOneWidget);
+      await tester.enterText(
+        find.byKey(const ValueKey('program-title')),
+        'First program',
+      );
+      await tester.tap(find.byKey(const ValueKey('save-program')));
+      await tester.pumpAndSettle();
+      expect(find.byType(ProgramSummaryPane), findsOneWidget);
+      expect((await repos.programs.listAll()).single.title, 'First program');
+      expect(find.text(body), findsNothing);
+    });
+
+    testWidgets('zero to one to zero preserves guidance and selection', (
+      tester,
+    ) async {
+      final repos = openTestRepositories();
+      await _pumpWide(tester, repos);
+      expectGuidance();
+      await repos.programs.create(_program(id: 'p1', title: 'Barn Dance'));
+      await tester.pumpAndSettle();
+      expect(find.text('Barn Dance'), findsOneWidget);
+      expect(find.text('No programs yet'), findsNothing);
+      expectGuidance();
+      await tester.tap(find.text('Barn Dance'));
+      await tester.pumpAndSettle();
+      expect(find.byType(ProgramSummaryPane), findsOneWidget);
+      await repos.programs.create(_program(id: 'p2', title: 'Other program'));
+      await tester.pumpAndSettle();
+      expect(
+        tester
+            .widget<ProgramSummaryPane>(find.byType(ProgramSummaryPane))
+            .programId,
+        'p1',
+      );
+      await repos.programs.softDelete('p2', at: _now);
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const ValueKey('summary-delete')));
+      await tester.pumpAndSettle();
+      expect(find.text('No programs yet'), findsOneWidget);
+      expectGuidance();
+      tester.view.physicalSize = const Size(600, 900);
+      await tester.pumpAndSettle();
+      expect(find.text(body), findsNothing);
+      expect(find.byKey(const ValueKey('empty-new-program')), findsOneWidget);
+      tester.view.physicalSize = const Size(1024, 768);
+      await tester.pumpAndSettle();
+      expectGuidance();
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('archived-only recovery still opens the summary', (
+      tester,
+    ) async {
+      final repos = openTestRepositories();
+      await repos.programs.create(_program(id: 'p1', title: 'Archived dance'));
+      await repos.programs.archive('p1', at: _now);
+      await _pumpWide(tester, repos);
+      expect(find.text('All your programs are archived.'), findsOneWidget);
+      expect(find.text('No programs yet'), findsNothing);
+      expectGuidance();
+      await tester.tap(find.byKey(const ValueKey('empty-show-archived')));
+      await tester.pumpAndSettle();
+      expect(find.text('Archived dance'), findsOneWidget);
+      expectGuidance();
+      await tester.tap(find.text('Archived dance'));
+      await tester.pumpAndSettle();
+      expect(find.byType(ProgramSummaryPane), findsOneWidget);
+      expect(find.text(body), findsNothing);
+    });
+
+    testWidgets('loading and load errors do not claim an empty library', (
+      tester,
+    ) async {
+      final db = openWidgetTestDatabase();
+      final programs = _ControlledProgramRepository(db);
+      addTearDown(programs.updates.close);
+      final repos = CompendiumRepositories(
+        db,
+        shippedTaxonomies.anyForm,
+        taxonomyForForm: shippedTaxonomies.forForm,
+        programs: programs,
+      );
+      await _pumpWide(tester, repos, settle: false);
+      expect(find.byType(SkeletonListView), findsOneWidget);
+      expect(find.text('No programs yet'), findsNothing);
+      expectGuidance();
+      programs.updates.addError(StateError('injected list failure'));
+      await tester.pumpAndSettle();
+      expect(
+        find.text(AppLocalizationsEn().programsListLoadError),
+        findsOneWidget,
+      );
+      expect(find.text('No programs yet'), findsNothing);
+      expectGuidance();
+    });
+
+    for (final locale in testSupportedLocales) {
+      testWidgets(
+        '${locale.languageCode} guidance fits at 2x and narrow resize',
+        (tester) async {
+          final repos = openTestRepositories();
+          await _pumpWide(
+            tester,
+            repos,
+            size: const Size(1024, 768),
+            locale: locale,
+            textScale: 2,
+          );
+          final l10n = AppLocalizations.of(
+            tester.element(find.byType(ProgramsShell)),
+          );
+          final title = find.text(l10n.programsSelectTitle);
+          final guidance = find.text(l10n.programsSelectBody);
+          expect(title, findsOneWidget);
+          expect(guidance, findsOneWidget);
+          expect(find.text(l10n.programsEmptyTitle), findsOneWidget);
+          for (final text in [title, guidance]) {
+            expect(tester.widget<Text>(text).maxLines, isNull);
+            expect(tester.getRect(text).right, lessThanOrEqualTo(1024));
+            expect(tester.getRect(text).bottom, lessThanOrEqualTo(768));
+          }
+          expect(tester.takeException(), isNull);
+          tester.view.physicalSize = const Size(600, 900);
+          await tester.pumpAndSettle();
+          expect(guidance, findsNothing);
+          expect(
+            find.byKey(const ValueKey('empty-new-program')),
+            findsOneWidget,
+          );
+          expect(tester.takeException(), isNull);
+        },
+      );
+    }
+  });
+
   testWidgets('the empty-detail pane carries the brand mark', (tester) async {
     final repos = openTestRepositories();
     await _pumpWide(tester, repos);
