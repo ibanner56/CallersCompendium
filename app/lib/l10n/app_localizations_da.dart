@@ -7198,7 +7198,7 @@ class AppLocalizationsDa extends AppLocalizations {
 
   @override
   String get programsSelectBody =>
-      'Når du åbner et program fra listen, vises oversigten her. Vælg Nyt program for at oprette et.';
+      'Når du åbner et program fra listen, vises oversigten her.';
 
   @override
   String get commonEdit => 'Rediger';

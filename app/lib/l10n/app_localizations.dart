@@ -10783,10 +10783,10 @@ abstract class AppLocalizations {
   /// **'Program summary'**
   String get programsSelectTitle;
 
-  /// Conditional guidance in the unselected summary pane, valid even when there are no programs to select. New program refers to the existing localized action in the list.
+  /// Descriptive guidance in the unselected summary pane, valid even while the list is loading or has failed. Do not direct users to an action that may be unavailable.
   ///
   /// In en, this message translates to:
-  /// **'When you open a program from the list, its summary appears here. Choose New program to create one.'**
+  /// **'When you open a program from the list, its summary appears here.'**
   String get programsSelectBody;
 
   /// Generic label for an Edit action button.

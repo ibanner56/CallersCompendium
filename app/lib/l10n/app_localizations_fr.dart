@@ -7295,7 +7295,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get programsSelectBody =>
-      'Lorsque vous ouvrez un programme depuis la liste, son résumé apparaît ici. Choisissez Nouveau programme pour en créer un.';
+      'Lorsque vous ouvrez un programme depuis la liste, son résumé apparaît ici.';
 
   @override
   String get commonEdit => 'Modifier';

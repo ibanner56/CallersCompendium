@@ -7086,9 +7086,9 @@
   "@programsSelectTitle": {
     "x-sourceSha256": "54c19db943c47b8e202e97d633506476a170cc9cf6ba19eb0e572575bbb5aac3"
   },
-  "programsSelectBody": "Lorsque vous ouvrez un programme depuis la liste, son résumé apparaît ici. Choisissez Nouveau programme pour en créer un.",
+  "programsSelectBody": "Lorsque vous ouvrez un programme depuis la liste, son résumé apparaît ici.",
   "@programsSelectBody": {
-    "x-sourceSha256": "70ddb3c5ccb6fad8d90f7623209a146eed3f5431c443fbc125d27d566084cb47"
+    "x-sourceSha256": "48da6f435a9250eb8b89a08db87cd49070a85428967e6bcbe1029062b25c279a"
   },
   "commonEdit": "Modifier",
   "@commonEdit": {

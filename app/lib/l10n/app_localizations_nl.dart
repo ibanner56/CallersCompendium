@@ -7234,7 +7234,7 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get programsSelectBody =>
-      'Wanneer je een programma uit de lijst opent, verschijnt hier het overzicht. Kies Nieuw programma om er een te maken.';
+      'Wanneer je een programma uit de lijst opent, verschijnt hier het overzicht.';
 
   @override
   String get commonEdit => 'Bewerken';

@@ -7256,7 +7256,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get programsSelectBody =>
-      'Wenn du ein Programm aus der Liste öffnest, erscheint hier seine Übersicht. Wähle Neues Programm, um eines zu erstellen.';
+      'Wenn du ein Programm aus der Liste öffnest, erscheint hier seine Übersicht.';
 
   @override
   String get commonEdit => 'Bearbeiten';

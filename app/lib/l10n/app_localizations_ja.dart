@@ -6902,8 +6902,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get programsSelectTitle => 'プログラムの概要';
 
   @override
-  String get programsSelectBody =>
-      'リストからプログラムを開くと、ここに概要が表示されます。作成するには「新しいプログラム」を選択してください。';
+  String get programsSelectBody => 'リストからプログラムを開くと、ここに概要が表示されます。';
 
   @override
   String get commonEdit => '編集';

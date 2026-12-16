@@ -152,8 +152,7 @@ Future<void> _pumpNarrow(
 void main() {
   group('unselected summary guidance (A12)', () {
     const body =
-        'When you open a program from the list, its summary appears here. '
-        'Choose New program to create one.';
+        'When you open a program from the list, its summary appears here.';
 
     void expectGuidance() {
       expect(find.text('Program summary'), findsOneWidget);
@@ -272,6 +271,13 @@ void main() {
       await _pumpWide(tester, repos, settle: false);
       expect(find.byType(SkeletonListView), findsOneWidget);
       expect(find.text('No programs yet'), findsNothing);
+      expect(find.byKey(const ValueKey('new-program')), findsNothing);
+      expect(find.byKey(const ValueKey('empty-new-program')), findsNothing);
+      expect(
+        find.textContaining(AppLocalizationsEn().programsNewProgram),
+        findsNothing,
+        reason: 'The loading state has no creation action to point to.',
+      );
       expectGuidance();
       programs.updates.addError(StateError('injected list failure'));
       await tester.pumpAndSettle();
@@ -280,6 +286,13 @@ void main() {
         findsOneWidget,
       );
       expect(find.text('No programs yet'), findsNothing);
+      expect(find.byKey(const ValueKey('new-program')), findsNothing);
+      expect(find.byKey(const ValueKey('empty-new-program')), findsNothing);
+      expect(
+        find.textContaining(AppLocalizationsEn().programsNewProgram),
+        findsNothing,
+        reason: 'The error state has no creation action to point to.',
+      );
       expectGuidance();
     });
 

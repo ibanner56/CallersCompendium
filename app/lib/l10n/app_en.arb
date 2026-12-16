@@ -9529,9 +9529,9 @@
   "@programsSelectTitle": {
     "description": "Neutral heading in the split-view program summary pane when nothing is selected. The list may be empty, loading, filtered, or showing an error."
   },
-  "programsSelectBody": "When you open a program from the list, its summary appears here. Choose New program to create one.",
+  "programsSelectBody": "When you open a program from the list, its summary appears here.",
   "@programsSelectBody": {
-    "description": "Conditional guidance in the unselected summary pane, valid even when there are no programs to select. New program refers to the existing localized action in the list."
+    "description": "Descriptive guidance in the unselected summary pane, valid even while the list is loading or has failed. Do not direct users to an action that may be unavailable."
   },
   "commonEdit": "Edit",
   "@commonEdit": {
