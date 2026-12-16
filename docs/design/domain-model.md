@@ -414,6 +414,15 @@ device has not pushed it yet, this one is offline or held back by *Sync only
 on Wi-Fi*, or the wait ran out) can
 still import the same event, and nothing merges the two
 programs. It is not shown anywhere, and share files drop it. A calendar
+import matches equivalent UTC and wall-clock recurrence-id spellings within
+the same UID, using the reader's local zone (like override replacement).
+Moving one occurrence and later removing its override therefore still finds
+the saved program, including keys written by older importers; no stored key
+is rewritten. Ambiguous wall-clock times during a daylight-saving rollback
+are not aliased, so distinct UTC occurrences stay distinct. This is not a
+time-zone database lookup: a `TZID` start is still read as written, and
+matching another spelling assumes the calendar's zone is the reader's.
+A calendar
 import also sets `startMinute` and `endMinute` from a timed event (#2423): a
 floating or `TZID` time as written, a UTC time at the device's local time, and
 the end only when the event lasts more than no time and less than a day. It

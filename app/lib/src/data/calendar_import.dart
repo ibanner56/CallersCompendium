@@ -200,7 +200,7 @@ Future<CalendarImportPreview> buildCalendarImportPreview(
     toLocal: toLocal,
   );
   final keyStates = await repos.programs.calendarEventKeyStates(
-    plan.candidates.map((c) => c.eventKey),
+    plan.candidates.expand((c) => c.matchingEventKeys),
   );
   final exportedStates = await repos.programs.programDeletedStates([
     for (final c in plan.candidates) ?c.exportedProgramId,
@@ -224,18 +224,20 @@ Future<CalendarImportPreview> buildCalendarImportPreview(
   // first is kept.
   final seen = <String>{};
   for (final c in plan.candidates) {
-    if (!seen.add(c.eventKey)) continue;
+    if (c.matchingEventKeys.any(seen.contains)) continue;
+    seen.addAll(c.matchingEventKeys);
     final CalendarEntryState state;
     if (c.exportedProgramId case final id?
         when exportedStates.containsKey(id)) {
       // Live or in Recently deleted: either way it is this app's own program.
       state = CalendarEntryState.fromThisApp;
     } else {
-      state = switch (keyStates[c.eventKey]) {
-        null => CalendarEntryState.fresh,
-        false => CalendarEntryState.alreadyImported,
-        true => CalendarEntryState.deleted,
-      };
+      final states = [for (final key in c.matchingEventKeys) ?keyStates[key]];
+      state = states.contains(false)
+          ? CalendarEntryState.alreadyImported
+          : states.contains(true)
+          ? CalendarEntryState.deleted
+          : CalendarEntryState.fresh;
     }
     final offered =
         state == CalendarEntryState.fresh ||
@@ -257,7 +259,9 @@ Future<CalendarImportPreview> buildCalendarImportPreview(
   final candidatesByKey = <String, CalendarImportCandidate>{};
   for (final c in plan.candidates) {
     // The first of a duplicated event, as the entries above keep it.
-    candidatesByKey.putIfAbsent(c.eventKey, () => c);
+    for (final key in c.matchingEventKeys) {
+      candidatesByKey.putIfAbsent(key, () => c);
+    }
   }
   final stillFlagged = <Program>[];
   final changes = <CalendarChangeOffer>[];
