@@ -1561,7 +1561,9 @@ line on an `allemande`, `do_si_do`, `pass_through`, `shoulder_round`,
 - **The `(X split Y)` annotation** is read by the `_mirrorSplitAnnotation`
   pre-recognizer, shaped like the gate's: it fires only on a line holding
   `mirror` with an annotation that the shared grammar reads as a mirrored
-  figure of one of the six moves.
+  figure of one of the six moves. Move aliases are resolved only for this
+  lookup: `Neighbor mirror pass by (ones split twos)` extracts the same
+  `center` as literal `pass through`, while keeping its `pass_by` identity.
   - `(ones split twos)`, `(women split men)`: the first pair goes to
     `center`. The split pair is derived from it (`invertPairDancerSet`), never
     stored, by the maintainer's ruling (2026-12-12).

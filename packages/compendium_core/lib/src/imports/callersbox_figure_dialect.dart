@@ -4569,7 +4569,7 @@ FigureMatch? _mirrorSplitAnnotation(String scrubbed) {
     recognitionNormalize: _stripAnnotations,
   );
   if (match == null) return null;
-  final side = mirrorSideParams[match.moveId];
+  final side = mirrorSideParams[contraTaxonomy.resolve(match.moveId)?.id];
   if (side == null || match.params[side] != mirrorSide) return null;
   String? center;
   final kept = <String>[];

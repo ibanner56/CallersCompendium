@@ -11,6 +11,72 @@ import 'package:test/test.dart';
 /// re-adds them (byte-identical to the pre-split behavior), and the other two
 /// source front-ends are the neutral canonical dialect for now.
 void main() {
+  group('tcbFigureFrontEnd — mirror pass annotations', () {
+    test('pass by matches literal pass through center extraction', () {
+      final passBy = parseFigureLine(
+        'Neighbor mirror pass by (ones split twos)',
+        frontEnd: tcbFigureFrontEnd,
+      )!;
+      final passThrough = parseFigureLine(
+        'Neighbor mirror pass through (ones split twos)',
+        frontEnd: tcbFigureFrontEnd,
+      )!;
+      expect(passBy.move, 'pass_by');
+      expect(passThrough.move, 'pass_through');
+      expect(passBy.params, passThrough.params);
+      expect(passBy.params['center'], 'ones');
+      expect(passBy.note, isNull);
+      expect(passThrough.note, isNull);
+    });
+
+    for (final wording in ['pass by', 'pass through']) {
+      test(
+        '$wording extracts the same mirror center without changing identity',
+        () {
+          final bare = parseFigureLine(
+            'Neighbor mirror $wording',
+            frontEnd: tcbFigureFrontEnd,
+          )!;
+          final annotated = parseFigureLine(
+            'Neighbor mirror $wording (ones split twos) (keep this note)',
+            frontEnd: tcbFigureFrontEnd,
+          )!;
+          expect(annotated.isCustom, isFalse);
+          expect(annotated.move, bare.move);
+          expect(annotated.params, {...bare.params, 'center': 'ones'});
+          expect(annotated.note, 'keep this note');
+        },
+      );
+
+      test('$wording preserves unmodelled splits as notes', () {
+        final f = parseFigureLine(
+          'Neighbor mirror $wording (right-end pair split left-end pair)',
+          frontEnd: tcbFigureFrontEnd,
+        )!;
+        expect(f.isCustom, isFalse);
+        expect(f.params.containsKey('center'), isFalse);
+        expect(f.note, 'right-end pair split left-end pair');
+      });
+
+      test('$wording declines non-inverse splits without losing text', () {
+        final line = 'Neighbor mirror $wording (ones split threes)';
+        final f = parseFigureLine(line, frontEnd: tcbFigureFrontEnd)!;
+        expect(f.isCustom, isTrue);
+        expect(f.params['text'], line);
+      });
+    }
+
+    test('a non-mirror pass by keeps its split annotation as a note', () {
+      final f = parseFigureLine(
+        'Neighbor pass by (ones split twos)',
+        frontEnd: tcbFigureFrontEnd,
+      )!;
+      expect(f.move, 'pass_by');
+      expect(f.params.containsKey('center'), isFalse);
+      expect(f.note, 'ones split twos');
+    });
+  });
+
   group('tcbFigureFrontEnd — hey pass-list decoder (relocated)', () {
     test('decodes a TCB hey pass list into a structured hey', () {
       final f = parseFigureLine(
