@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:io';
 
 import 'package:compendium_core/compendium_core.dart';
 import 'package:intl/intl.dart';
@@ -46,12 +47,13 @@ Future<void> _pumpEditor(
   WidgetTester tester,
   CompendiumRepositories repos, {
   String? danceId,
+  Size surfaceSize = const Size(1200, 3200),
 }) async {
   // Tall enough that More details, which grew with the meter, key and
   // interpretation fields, lays out within the lazy ListView's cache extent;
   // past it `ensureVisible` under-scrolls the last fields (as in
   // dance_editor_screen_test.dart).
-  await tester.binding.setSurfaceSize(const Size(1200, 3200));
+  await tester.binding.setSurfaceSize(surfaceSize);
   addTearDown(() => tester.binding.setSurfaceSize(null));
   final notifier = ValueNotifier<Dialect>(Dialect.larksRobins);
   addTearDown(notifier.dispose);
@@ -1059,6 +1061,111 @@ void main() {
 
       expect(_titleText(tester), 'Restored Title');
     });
+
+    testWidgets('unmarked roll away cannot restore without a choice', (
+      tester,
+    ) async {
+      final repos = openTestRepositories();
+      // v0.11.2's encoder wrote these fields without a stays-put marker;
+      // v1.0.0-beta also wrote an intentional stay-put this same way.
+      final raw = jsonDecode(encodeDraft(_snap(title: 'Uncertain'))) as Map;
+      raw['figureDrafts'] = [
+        {
+          'id': 'roll',
+          'move': 'roll_away',
+          'params': {
+            'who': 'role1s',
+            'whom': 'partners',
+            'halfSashay': false,
+            'beats': 4,
+          },
+          'note': '',
+          'progression': false,
+          'sv': 1,
+          'beatsTouched': false,
+        },
+      ];
+      await repos.settings.set('editor_draft:new', raw);
+      await _pumpEditor(tester, repos);
+      expect(
+        tester
+            .widget<FilledButton>(find.byKey(const ValueKey('draft-restore')))
+            .onPressed,
+        isNull,
+        reason: 'ambiguous choreography must not silently become stay-put',
+      );
+      expect(await repos.settings.get('editor_draft:new'), raw);
+    });
+
+    testWidgets(
+      'each roll away choice is required, persisted and stays independent',
+      (tester) async {
+        final repos = openTestRepositories();
+        final raw = jsonDecode(
+          File('test/fixtures/draft_0_11_2_roll_away.json').readAsStringSync(),
+        );
+        await repos.settings.set('editor_draft:new', raw);
+        await _pumpEditor(tester, repos, surfaceSize: const Size(390, 844));
+        final restore = find.byKey(const ValueKey('draft-restore'));
+        for (final (path, halfSashay) in [
+          ('1', true),
+          ('2.1', false),
+          ('2.2', true),
+        ]) {
+          expect(tester.widget<FilledButton>(restore).onPressed, isNull);
+          final choice = find.byKey(ValueKey('draft-roll-$path-$halfSashay'));
+          await tester.ensureVisible(choice);
+          await tester.tap(choice);
+          await tester.pumpAndSettle();
+        }
+        expect(tester.widget<FilledButton>(restore).onPressed, isNotNull);
+        await tester.tap(restore);
+        await tester.pumpAndSettle();
+        final saved = decodeDraft(await repos.settings.get('editor_draft:new'));
+        expect(saved.unconfirmedRollAwayPaths, isEmpty);
+        expect(saved.figureDrafts.first.params['halfSashay'], isTrue);
+        expect(
+          saved.figureDrafts[1].meanwhileSides!.first.params['halfSashay'],
+          isFalse,
+        );
+        expect(
+          saved.figureDrafts[1].meanwhileSides!.last.params['halfSashay'],
+          isTrue,
+        );
+        expect(tester.takeException(), isNull);
+      },
+    );
+
+    for (final cancel in ['button', 'escape', 'back']) {
+      testWidgets('$cancel preserves an uncertain new dance draft for later', (
+        tester,
+      ) async {
+        final repos = openTestRepositories();
+        final raw = jsonDecode(
+          File('test/fixtures/draft_0_11_2_roll_away.json').readAsStringSync(),
+        );
+        await repos.settings.set('editor_draft:new', raw);
+        await _pumpEditor(tester, repos);
+        if (cancel == 'button') {
+          await tester.tap(find.byKey(const ValueKey('draft-later')));
+        } else if (cancel == 'escape') {
+          await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+          await tester.pumpAndSettle();
+          // Non-barrier-dismissible restore prompts stay open on Escape.
+          expect(find.text('Unsaved draft'), findsOneWidget);
+          expect(await repos.settings.get('editor_draft:new'), raw);
+          await tester.tap(find.byKey(const ValueKey('draft-later')));
+        } else {
+          await tester.binding.handlePopRoute();
+        }
+        await tester.pumpAndSettle();
+        expect(find.byKey(const ValueKey('open-editor')), findsOneWidget);
+        expect(await repos.settings.get('editor_draft:new'), raw);
+        await tester.tap(find.byKey(const ValueKey('open-editor')));
+        await tester.pumpAndSettle();
+        expect(find.text('Unsaved draft'), findsOneWidget);
+      });
+    }
 
     testWidgets('discard path: draft removed, editor starts clean', (
       tester,

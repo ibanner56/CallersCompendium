@@ -10208,6 +10208,15 @@ class AppLocalizationsDe extends AppLocalizations {
   String get danceEditorDiscard => 'Verwerfen';
 
   @override
+  String get danceEditorDraftRollAwayMessage =>
+      'Dieser Entwurf wurde gespeichert, bevor Roll-away-Figuren ihre Bedeutung zuverlässig festhielten. Wähle vor dem Wiederherstellen für jede Figur die beabsichtigte Bewegung. Abbrechen bewahrt den Entwurf für später auf.';
+
+  @override
+  String danceEditorDraftRollAwayFigure(String path) {
+    return 'Roll away bei Figur $path';
+  }
+
+  @override
   String get danceEditorRestore => 'Wiederherstellen';
 
   @override
