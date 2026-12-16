@@ -232,10 +232,7 @@ Future<CalendarImportPreview> buildCalendarImportPreview(
       // Live or in Recently deleted: either way it is this app's own program.
       state = CalendarEntryState.fromThisApp;
     } else {
-      final states = [
-        for (final key in c.matchingEventKeys)
-          if (keyStates[key] case final deleted?) deleted,
-      ];
+      final states = [for (final key in c.matchingEventKeys) ?keyStates[key]];
       state = states.contains(false)
           ? CalendarEntryState.alreadyImported
           : states.contains(true)
