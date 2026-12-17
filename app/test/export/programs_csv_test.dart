@@ -289,6 +289,53 @@ void main() {
     expect(rows[2][en.csvColumnNotes], "'@SUM(A1)");
   });
 
+  group('the export dialog summary (#3075)', () {
+    test('counts the programs, the archived ones and those whose row has '
+        'pay, as the file writes them', () {
+      final programs = [
+        program(id: 'a', pay: 25050, currency: 'USD'),
+        program(id: 'b', pay: 5000, currency: 'JPY'),
+        program(id: 'c'),
+        program(id: 'd').copyWith(clearArchivedAt: true),
+      ];
+      final summary = ProgramsCsvSummary.of(programs);
+      expect(summary.programs, 4);
+      expect(summary.archived, 3);
+      expect(summary.withPay, 2, reason: 'mixed currencies count alike');
+
+      // The count agrees with the cells the file writes.
+      final rows = csvRecords(build(programs));
+      expect(
+        rows.where((r) => r[en.csvColumnPayAmount]!.isNotEmpty).length,
+        summary.withPay,
+      );
+    });
+
+    test('an empty view counts nothing', () {
+      final summary = ProgramsCsvSummary.of(const []);
+      expect([summary.programs, summary.archived, summary.withPay], [0, 0, 0]);
+    });
+
+    test('its English lines never show an amount or a currency', () {
+      final summary = ProgramsCsvSummary.of([
+        program(id: 'a', pay: 25050, currency: 'USD'),
+        program(id: 'b', pay: 5000, currency: 'JPY'),
+      ]);
+      final lines = [
+        en.exportProgramsCsvSummaryPrograms(summary.programs),
+        en.exportProgramsCsvSummaryArchived(summary.archived),
+        en.exportProgramsCsvSummaryNotes,
+        en.exportProgramsCsvPayRecorded(summary.withPay),
+      ];
+      expect(lines, [
+        'The file has 2 programs, in the list\'s order.',
+        '2 of them are archived.',
+        "It includes each program's notes.",
+        '2 programs have pay recorded.',
+      ]);
+    });
+  });
+
   test('the file name is the localized stem and the date', () {
     expect(
       programsCsvFileName('programs', DateTime(2026, 11, 23)),

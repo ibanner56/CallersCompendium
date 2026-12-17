@@ -14546,6 +14546,49 @@ class AppLocalizationsNl extends AppLocalizations {
       'De gage is verborgen in Instellingen en wordt daarom weggelaten. Zet ‘Gage tonen’ aan onder Instellingen ▸ Programma om hem op te nemen.';
 
   @override
+  String exportProgramsCsvSummaryPrograms(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          'Het bestand bevat $count programma\'s, in de volgorde van de lijst.',
+      one: 'Het bestand bevat 1 programma.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String exportProgramsCsvSummaryArchived(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count ervan zijn gearchiveerd.',
+      one: '1 ervan is gearchiveerd.',
+      zero: 'Geen ervan is gearchiveerd.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get exportProgramsCsvSummaryNotes =>
+      'Het bevat de notities van elk programma.';
+
+  @override
+  String get exportProgramsCsvIncludePay => 'Gage opnemen in dit bestand';
+
+  @override
+  String exportProgramsCsvPayRecorded(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count programma\'s hebben een gage ingevuld.',
+      one: '1 programma heeft een gage ingevuld.',
+      zero: 'Geen programma hier heeft een gage ingevuld.',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get performSwapThisDance => 'Deze dans wisselen';
 
   @override

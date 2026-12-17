@@ -13914,6 +13914,26 @@
   "@exportCsvPayHiddenNotice": {
     "x-sourceSha256": "7211fa66aebc90d9f812f84eb5311ec7ce3c9492040b40a47ae3cce07f2f9e6d"
   },
+  "exportProgramsCsvSummaryPrograms": "{count, plural, =1{Le fichier contient {count} programme.} other{Le fichier contient {count} programmes, dans l’ordre de la liste.}}",
+  "@exportProgramsCsvSummaryPrograms": {
+    "x-sourceSha256": "228856cdd28a91650ce38739012d673a86c6d4c4ce81ca924a1d6713d07fdc04"
+  },
+  "exportProgramsCsvSummaryArchived": "{count, plural, =0{Aucun n’est archivé.} =1{1 d’entre eux est archivé.} other{{count} d’entre eux sont archivés.}}",
+  "@exportProgramsCsvSummaryArchived": {
+    "x-sourceSha256": "b7dcc39da0fc7c648f319d71fd5083b2ff46e1ef0266e98a8516187976bbb2c8"
+  },
+  "exportProgramsCsvSummaryNotes": "Il inclut les notes de chaque programme.",
+  "@exportProgramsCsvSummaryNotes": {
+    "x-sourceSha256": "d56dfcebc3b431445874a29ed5c8352a34e522cbcbe0e33e7d499ec1b32cc99d"
+  },
+  "exportProgramsCsvIncludePay": "Inclure le cachet dans ce fichier",
+  "@exportProgramsCsvIncludePay": {
+    "x-sourceSha256": "52c0f4e53063124de4554b3cef8e69f318c9fc416752bfb976e8d34e3d4dc345"
+  },
+  "exportProgramsCsvPayRecorded": "{count, plural, =0{Aucun programme ici n’a de cachet enregistré.} =1{1 programme a un cachet enregistré.} other{{count} programmes ont un cachet enregistré.}}",
+  "@exportProgramsCsvPayRecorded": {
+    "x-sourceSha256": "d1aeeec2be3034e4cbf9607ea8a912cc1c41c10a0fc533c5b56423a14d640bc7"
+  },
   "performSwapThisDance": "Échanger cette danse",
   "@performSwapThisDance": {
     "x-sourceSha256": "c111607bdcc160350dd927de458d5fbbec46ca39c6cfd0b5f5e0b46d836d264f"

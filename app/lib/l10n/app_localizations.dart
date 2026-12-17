@@ -21102,6 +21102,36 @@ abstract class AppLocalizations {
   /// **'Pay is hidden in Settings, so it is left out. Turn on Show pay in Settings ▸ Program to include it.'**
   String get exportCsvPayHiddenNotice;
 
+  /// Summary line in the programs CSV export dialog: how many programs (rows) the spreadsheet file will have. They are the programs the Programs list is showing.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{The file has 1 program.} other{The file has {count} programs, in the list\'s order.}}'**
+  String exportProgramsCsvSummaryPrograms(int count);
+
+  /// Summary line in the programs CSV export dialog, after exportProgramsCsvSummaryPrograms: how many of the exported programs are archived.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{None of them is archived.} =1{1 of them is archived.} other{{count} of them are archived.}}'**
+  String exportProgramsCsvSummaryArchived(int count);
+
+  /// Summary line in the programs CSV export dialog: the spreadsheet file has a column with each program's notes.
+  ///
+  /// In en, this message translates to:
+  /// **'It includes each program\'s notes.'**
+  String get exportProgramsCsvSummaryNotes;
+
+  /// Checkbox in the programs CSV export dialog, shown while the Show pay setting is on and ticked by default. Unticked, this one spreadsheet file has no pay columns; the Show pay setting does not change.
+  ///
+  /// In en, this message translates to:
+  /// **'Include pay in this file'**
+  String get exportProgramsCsvIncludePay;
+
+  /// Under the 'Include pay in this file' checkbox in the programs CSV export dialog: how many of the exported programs have a pay amount recorded. No amount is shown.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{No program here has pay recorded.} =1{1 program has pay recorded.} other{{count} programs have pay recorded.}}'**
+  String exportProgramsCsvPayRecorded(int count);
+
   /// Button in Perform's Adjust program sheet, under the dance being called now: opens the swap sheet to replace it with another dance. The replaced dance is kept as an alternate.
   ///
   /// In en, this message translates to:
