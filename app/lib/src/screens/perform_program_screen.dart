@@ -133,10 +133,11 @@ class PerformResumeState {
   final int? walkthroughEndedAtSlotSeconds;
 
   /// Id of the slot (the selected alternate, not just its group) that
-  /// [walkthroughEndedAtSlotSeconds] belongs to. A re-entry restores only the
-  /// group index, so without this the mark would land on whichever slot is
-  /// shown first — the primary instead of a marked alternate, or a different
-  /// slot after the program was edited in between.
+  /// [walkthroughEndedAtSlotSeconds] belongs to. The mark is applied only to
+  /// the slot with this id, so it never lands on another slot: a resume
+  /// without [slotId] places the caller by group index and may open another
+  /// member of the group, and an edit made in between can move or remove the
+  /// slot. A slot whose dance was replaced drops the mark too ([slotContent]).
   final String? walkthroughEndedSlotId;
 
   /// Id of the slot that was on screen: the alternate being shown, not just
@@ -251,8 +252,8 @@ class PerformProgramScreen extends StatefulWidget {
   /// Whether the timers open paused (preserved across a re-entry).
   final bool initialPaused;
 
-  /// Slot-elapsed second of the manual "walkthrough ended" mark on the
-  /// [initialGroup] slot, preserved across a re-entry (issue #1659).
+  /// Slot-elapsed second of the manual "walkthrough ended" mark on the slot
+  /// shown on entry, preserved across a re-entry (issue #1659).
   final int? initialWalkthroughEndedAtSlotSeconds;
 
   /// Slot id the [initialWalkthroughEndedAtSlotSeconds] mark belongs to; the

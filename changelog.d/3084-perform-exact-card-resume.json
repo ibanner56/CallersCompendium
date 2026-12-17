@@ -1,0 +1,12 @@
+{
+  "id": "3084-perform-exact-card-resume",
+  "user_visible": true,
+  "app": {
+    "changed": [
+      "When you leave Perform and come back while the program is still open, you return to the card you were showing: the same alternate, note or break, with its slot timer, paused state and dance-start mark. While you show an alternate, the position line names it, for example \"Slot 2 of 9 · alternate 2 of 3\"."
+    ],
+    "fixed": [
+      "If you edit the program between leaving Perform and coming back, Perform now finds the slot you were on wherever it moved. If its dance was replaced or the slot was removed, its timer starts again from zero, the evening clock carries on, and a note on the card tells you why, instead of carrying the old slot's time onto a different dance."
+    ]
+  }
+}
