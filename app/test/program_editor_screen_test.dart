@@ -3530,51 +3530,48 @@ void main() {
     expect(saved.slots.single.performedAt, isNull);
   });
 
-  testWidgets(
-    'persisted Undo reports refresh failure after rollback succeeds',
-    (tester) async {
-      final delayed = openTestRepositoriesWithDelayedPrograms();
-      await delayed.repos.dances.create(
-        _dance(id: 'd1', title: 'Newly Called'),
-      );
-      await delayed.repos.programs.create(
-        _program(
-          id: 'p1',
-          slots: [ProgramSlot(id: 's0', position: 0, danceId: 'd1')],
-        ),
-      );
-      await _pumpBuilder(
-        tester,
-        delayed.repos,
-        programId: 'p1',
-        autoCommit: true,
-      );
+  testWidgets('persisted Undo reports refresh failure after rollback succeeds', (
+    tester,
+  ) async {
+    final delayed = openTestRepositoriesWithDelayedPrograms();
+    await delayed.repos.dances.create(_dance(id: 'd1', title: 'Newly Called'));
+    await delayed.repos.programs.create(
+      _program(
+        id: 'p1',
+        slots: [ProgramSlot(id: 's0', position: 0, danceId: 'd1')],
+      ),
+    );
+    await _pumpBuilder(
+      tester,
+      delayed.repos,
+      programId: 'p1',
+      autoCommit: true,
+    );
 
-      await tester.tap(find.byKey(const ValueKey('mark-all-performed')));
-      await tester.pump(const Duration(milliseconds: 600));
-      await tester.pumpAndSettle();
-      delayed.programs.failNextRead = true;
-      await tester.tap(find.byType(SnackBarAction));
-      await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('mark-all-performed')));
+    await tester.pump(const Duration(milliseconds: 600));
+    await tester.pumpAndSettle();
+    delayed.programs.failNextRead = true;
+    await tester.tap(find.byType(SnackBarAction));
+    await tester.pumpAndSettle();
 
-      expect(
-        (await delayed.repos.programs.getById('p1'))!.slots.single.performedAt,
-        isNull,
-        reason: 'The conditional rollback committed before the refresh failed',
-      );
-      expect(
-        find.text(
-          'Undo was saved, but the editor couldn\'t refresh. Reopen the program to see it.',
-        ),
-        findsOneWidget,
-      );
-      expect(find.byType(SnackBarAction), findsNothing);
-      expect(find.byKey(const ValueKey('save-program')), findsNothing);
-      expect(find.byKey(const ValueKey('mark-all-performed')), findsNothing);
-      expect(find.byKey(const ValueKey('duplicate-program')), findsNothing);
-      expect(find.byKey(const ValueKey('delete-program')), findsNothing);
-    },
-  );
+    expect(
+      (await delayed.repos.programs.getById('p1'))!.slots.single.performedAt,
+      isNull,
+      reason: 'The conditional rollback committed before the refresh failed',
+    );
+    expect(
+      find.text(
+        'Undo was saved, but the editor couldn\'t refresh. Reopen the program to see it.',
+      ),
+      findsOneWidget,
+    );
+    expect(find.byType(SnackBarAction), findsNothing);
+    expect(find.byKey(const ValueKey('save-program')), findsNothing);
+    expect(find.byKey(const ValueKey('mark-all-performed')), findsNothing);
+    expect(find.byKey(const ValueKey('duplicate-program')), findsNothing);
+    expect(find.byKey(const ValueKey('delete-program')), findsNothing);
+  });
 
   testWidgets('Undo uses conditional rollback after a later auto-commit', (
     tester,
@@ -5036,34 +5033,47 @@ void main() {
       expect(find.byKey(const ValueKey('program-title')), findsNothing);
     }
 
-    testWidgets('a new program saves once, with its slots', (tester) async {
-      final delayed = openTestRepositoriesWithDelayedPrograms();
-      final savedIds = <String>[];
-      await _pumpBuilder(tester, delayed.repos, onSaved: savedIds.add);
+    for (final reduceMotion in [false, true]) {
+      testWidgets(
+        'a new program saves once, with its slots'
+        '${reduceMotion ? ' (Reduce motion: the switch takes no time)' : ''}',
+        (tester) async {
+          if (reduceMotion) {
+            tester.platformDispatcher.accessibilityFeaturesTestValue =
+                const FakeAccessibilityFeatures(disableAnimations: true);
+            addTearDown(
+              tester.platformDispatcher.clearAccessibilityFeaturesTestValue,
+            );
+          }
+          final delayed = openTestRepositoriesWithDelayedPrograms();
+          final savedIds = <String>[];
+          await _pumpBuilder(tester, delayed.repos, onSaved: savedIds.add);
 
-      await tester.enterText(
-        find.byKey(const ValueKey('program-title')),
-        'Matrix Night',
+          await tester.enterText(
+            find.byKey(const ValueKey('program-title')),
+            'Matrix Night',
+          );
+          await tester.tap(find.byKey(const ValueKey('insert-break-slot')));
+          await tester.pumpAndSettle();
+          await tester.tap(find.byKey(const ValueKey('insert-break-slot')));
+          await tester.pumpAndSettle();
+          await openMatrix(tester);
+
+          await tester.tap(find.byKey(const ValueKey('save-program')));
+          await tester.pumpAndSettle();
+
+          expect(tester.takeException(), isNull);
+          expect(delayed.programs.writesStarted, 1);
+          final all = await delayed.repos.programs.listAll();
+          expect(all, hasLength(1));
+          expect(all.single.title, 'Matrix Night');
+          expect(all.single.slots, hasLength(2));
+          expect(savedIds, [all.single.id]);
+          // It landed on Build, where the form it validated lives.
+          expect(find.byKey(const ValueKey('program-title')), findsOneWidget);
+        },
       );
-      await tester.tap(find.byKey(const ValueKey('insert-break-slot')));
-      await tester.pumpAndSettle();
-      await tester.tap(find.byKey(const ValueKey('insert-break-slot')));
-      await tester.pumpAndSettle();
-      await openMatrix(tester);
-
-      await tester.tap(find.byKey(const ValueKey('save-program')));
-      await tester.pumpAndSettle();
-
-      expect(tester.takeException(), isNull);
-      expect(delayed.programs.writesStarted, 1);
-      final all = await delayed.repos.programs.listAll();
-      expect(all, hasLength(1));
-      expect(all.single.title, 'Matrix Night');
-      expect(all.single.slots, hasLength(2));
-      expect(savedIds, [all.single.id]);
-      // It landed on Build, where the form it validated lives.
-      expect(find.byKey(const ValueKey('program-title')), findsOneWidget);
-    });
+    }
 
     testWidgets('a blank title lands on Build with the error shown and '
         'focused, the slots kept and nothing stored', (tester) async {
@@ -5696,8 +5706,9 @@ void main() {
   });
 
   test('_exportMatrixPdf reads no BuildContext or state inside onLayout', () {
-    final src = File('lib/src/screens/program_editor_screen.dart')
-        .readAsStringSync();
+    final src = File(
+      'lib/src/screens/program_editor_screen.dart',
+    ).readAsStringSync();
     final start = src.indexOf('Future<void> _exportMatrixPdf(');
     expect(start, isNonNegative);
     final onLayout = src.indexOf('onLayout:', start);

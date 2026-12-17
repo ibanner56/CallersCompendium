@@ -3660,7 +3660,7 @@ class _ProgramEditorScreenState extends State<ProgramEditorScreen>
     if (tabs.index != 0) {
       tabs.animateTo(
         0,
-        duration: ReduceMotionScope.of(context) ? Duration.zero : null,
+        duration: ReduceMotionScope.read(context) ? Duration.zero : null,
       );
     }
     if (tabs.indexIsChanging) {
