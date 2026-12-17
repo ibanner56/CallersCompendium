@@ -96,10 +96,11 @@ class ActiveCriteriaRow extends StatefulWidget {
   final Key? advancedPanel;
 
   /// Horizontal space a removable chip takes besides its label's text, and
-  /// an action chip ("+N more", By phrase, Advanced): the chips built here measure 36
-  /// and 18 at any text size (their padding and ✕ do not scale), and each
-  /// has 2 more for rounding. `active_criteria_row_test.dart` checks that no
-  /// chip is given less than it needs, and that none is folded that fits.
+  /// an action chip ("+N more", By phrase, Advanced): the chips built here
+  /// lay out at 36 and 18 at any text size (their padding and ✕ do not
+  /// scale), and each has 2 more for rounding. `active_criteria_row_test.dart`
+  /// checks, from the laid-out labels, that none is cut short and that none
+  /// is folded that fits.
   static const double removableChrome = 38;
   static const double actionChrome = 20;
 
@@ -355,6 +356,9 @@ class _ActiveCriteriaRowState extends State<ActiveCriteriaRow> {
   }
 }
 
+/// The size the chip's ✕ is drawn and laid out at.
+const double _deleteIconSize = 18;
+
 /// A criterion's chip: the label, then ✕; the whole chip removes it.
 class _RemovableChip extends StatelessWidget {
   const _RemovableChip({
@@ -391,11 +395,19 @@ class _RemovableChip extends StatelessWidget {
           // Fills the label slot, so the chip's body grows to the width the
           // row gives it, as the toggles above it do.
           label: Center(
+            heightFactor: 1,
             child: Text(label, maxLines: 1, overflow: TextOverflow.ellipsis),
           ),
           onPressed: onRemove,
           onDeleted: onRemove,
           deleteButtonTooltipMessage: '',
+          // The ✕ in a box of its own size: by default the chip lays it out
+          // in a square as tall as the label (32dp or more) while measuring
+          // it at 18, and a label sized from that measure was cut short.
+          deleteIconBoxConstraints: const BoxConstraints.tightFor(
+            width: _deleteIconSize,
+            height: _deleteIconSize,
+          ),
         ),
       ),
     );
@@ -430,6 +442,7 @@ class _ActionCriteriaChip extends StatelessWidget {
         labelPadding: const EdgeInsets.symmetric(horizontal: AppSpacing.xxs),
         materialTapTargetSize: MaterialTapTargetSize.padded,
         label: Center(
+          heightFactor: 1,
           child: Text(label, maxLines: 1, overflow: TextOverflow.ellipsis),
         ),
         onPressed: onPressed,

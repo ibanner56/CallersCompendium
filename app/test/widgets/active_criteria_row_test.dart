@@ -1,5 +1,6 @@
 // The row of active criteria (#3087) on its own: which chips fit on its one
 // line, measured with the bundled fonts at 1x and 2x text.
+import 'package:flutter/rendering.dart' show RenderParagraph;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -46,21 +47,27 @@ Future<_Bar> _pump(
         child: child!,
       ),
       home: Scaffold(
-        body: Align(
-          alignment: Alignment.topCenter,
-          child: ActiveCriteriaRow(
-            criteria: [
-              for (var i = 0; i < labels.length; i++)
-                SearchCriterion(
-                  id: 'c$i',
-                  label: labels[i],
-                  panel: panels?[i] ?? _filters,
-                  onRemove: () {},
-                ),
+        // As the Collection and the picker give it: the full width, and no
+        // bound on its height.
+        body: SingleChildScrollView(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              ActiveCriteriaRow(
+                criteria: [
+                  for (var i = 0; i < labels.length; i++)
+                    SearchCriterion(
+                      id: 'c$i',
+                      label: labels[i],
+                      panel: panels?[i] ?? _filters,
+                      onRemove: () {},
+                    ),
+                ],
+                bar: bar,
+                fallbackPanel: _filters,
+                advancedPanel: advanced ? _advanced : null,
+              ),
             ],
-            bar: bar,
-            fallbackPanel: _filters,
-            advancedPanel: advanced ? _advanced : null,
           ),
         ),
       ),
@@ -92,6 +99,20 @@ List<Finder> _chips(WidgetTester tester) {
       e.widget.key!,
   ];
   return [for (final k in keys) find.byKey(k)];
+}
+
+/// Whether [chip]'s label is laid out whole: its paragraph as wide as its
+/// text needs, so not cut short with an ellipsis.
+void _expectWhole(WidgetTester tester, Finder chip, {String? reason}) {
+  final paragraph = tester.renderObject<RenderParagraph>(
+    find.descendant(of: chip, matching: find.byType(RichText)).first,
+  );
+  expect(
+    paragraph.size.width,
+    greaterThanOrEqualTo(paragraph.getMaxIntrinsicWidth(double.infinity) - 0.5),
+    reason: reason,
+  );
+  expect(tester.getSize(chip).height, kMinInteractiveDimension, reason: reason);
 }
 
 /// The width [chip] needs: its own chip's natural width.
@@ -153,6 +174,7 @@ void main() {
         slack += rects[i].width - needs;
         extras.add(rects[i].width - needs);
         expect(rects[i].width, greaterThanOrEqualTo(needs - 0.5));
+        _expectWhole(tester, chips[i], reason: '$i');
       }
       // The spare width is shared evenly, so each chip gets the same beyond
       // what it needs: a row that measured a chip wrongly would not.
@@ -199,6 +221,7 @@ void main() {
       expect(rect.left, greaterThanOrEqualTo(16));
       expect(rect.right, lessThanOrEqualTo(360 - 16 + 0.5));
       expect(rect.width, greaterThanOrEqualTo(_needs(tester, chip) - 0.5));
+      _expectWhole(tester, chip);
     }
   });
 
@@ -225,6 +248,6 @@ void main() {
 
   testWidgets('with nothing in force it builds nothing', (tester) async {
     await _pump(tester, const [], advanced: false);
-    expect(tester.getSize(find.byType(ActiveCriteriaRow)), Size.zero);
+    expect(tester.getSize(find.byType(ActiveCriteriaRow)).height, 0);
   });
 }
