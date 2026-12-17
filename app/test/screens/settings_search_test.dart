@@ -276,8 +276,9 @@ void main() {
     test('finds the rows in the Collection and Glossary sections', () {
       expect(idsFor('Tags'), contains('collection.tags'));
       expect(idsFor('Saved searches'), contains('collection.savedSearches'));
-      // Moved from Defaults, after Saved searches: each header and every one
-      // of its rows is indexed under Collection, so the result opens there.
+      // Moved from Defaults, after Saved searches: each header and its
+      // card and share rows are indexed under Collection, so the result opens
+      // there. The filter checkboxes are not indexed; only the header is.
       expect(
         idsFor('Collection card fields'),
         contains('collection.cardFields'),
@@ -298,7 +299,6 @@ void main() {
       const movedRowKeys = [
         'collection-tile-field-',
         'collection-share-field-',
-        'collection-facet-',
       ];
       final movedRows = [
         for (final entry in settingsSearchIndex)
@@ -306,10 +306,10 @@ void main() {
             entry,
       ];
       expect(movedRows, isNotEmpty);
-      // Results follow index order, so the moved rows must come after Saved
-      // searches, within Collection.
-      // The heading rows are found by key, so a saved search with the same
-      // name can never stand in for them.
+      // The index lists entries in the order they are shown, so the moved
+      // rows must come after Saved searches, within Collection. The heading
+      // rows are found by key, so a saved search with the same name can never
+      // stand in for them.
       expect(
         {
           for (final id in [

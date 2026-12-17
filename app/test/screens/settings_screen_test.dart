@@ -7637,6 +7637,7 @@ void main() {
         await tester.pumpAndSettle();
       }
     });
+
     for (final width in [390.0, 1000.0]) {
       testWidgets(
         'localized Collection card fields search reveals its controls at '
