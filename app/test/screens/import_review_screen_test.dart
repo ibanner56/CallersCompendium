@@ -5040,7 +5040,16 @@ void main() {
           ),
           contraTaxonomy,
         );
-        await pumpShared(tester, repos, bundleFor(danceProgramVenueArchive()));
+        var writes = 0;
+        await pumpShared(
+          tester,
+          repos,
+          bundleFor(danceProgramVenueArchive()),
+          runWrite: <T>(operation) {
+            writes++;
+            return operation();
+          },
+        );
         final commitGate = Completer<void>();
         gate.arm(commitGate);
         final commit = tester
@@ -5073,6 +5082,12 @@ void main() {
         expect(status, findsNothing);
         expect(await repos.dances.listAll(), hasLength(1));
         expect(await repos.programs.listAll(), hasLength(1));
+        expect(
+          writes,
+          1,
+          reason: 'repeated activation must not start a writer',
+        );
+        expect(find.byKey(const ValueKey('import-commit-error')), findsNothing);
       },
     );
 
