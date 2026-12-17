@@ -1,0 +1,9 @@
+{
+  "id": "a06-performance-local-dialects",
+  "user_visible": true,
+  "app": {
+    "fixed": [
+      "You can switch dialects in any performance without changing your app defaults or the program's saved dialect. Each dance type remembers its own choice until you leave Perform, and the menu names the type and says \"This performance only\" before you choose."
+    ]
+  }
+}

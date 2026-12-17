@@ -8,6 +8,7 @@ import '../../data/date_format_scope.dart';
 import '../../data/regional_formats.dart';
 import '../../data/venue_call_count_scope.dart';
 import '../../theme/app_spacing.dart';
+import '../../widgets/calling_history_explanation.dart';
 
 /// The dance-detail screen's **Calling history** section: the programs that
 /// include this dance, its first/second-half calling stats, and the empty state
@@ -299,9 +300,26 @@ class _CallingHistorySectionState extends State<CallingHistorySection> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             const SizedBox(height: AppSpacing.lg),
-            Text(
-              l10n.danceSectionCallingHistory,
-              style: theme.textTheme.titleMedium,
+            Wrap(
+              spacing: AppSpacing.md,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              children: [
+                Text(
+                  l10n.danceSectionCallingHistory,
+                  style: theme.textTheme.titleMedium,
+                ),
+                TextButton.icon(
+                  key: const ValueKey('about-calling-history'),
+                  icon: const Icon(Icons.info_outline, size: 16),
+                  label: Text(l10n.callingHistoryAbout),
+                  onPressed: () => showCallingHistoryExplanation(
+                    context,
+                    performedOnly: widget.performedOnly,
+                    requireEventDate: widget.requireEventDate,
+                    trackAllCallers: widget.trackAllCallers,
+                  ),
+                ),
+              ],
             ),
             const SizedBox(height: AppSpacing.xxs),
             if (failed)
@@ -419,8 +437,8 @@ DateTime Function(DateTime instant) callingHistoryToLocal = _toLocal;
 
 DateTime _toLocal(DateTime instant) => instant.toLocal();
 
-/// One program in the dance's calling history: its title, the date it was
-/// called (or scheduled) and its venue, tappable to open the program.
+/// One counted slot: program, date-source and mark evidence, and venue.
+/// Tapping opens the program; absence of a mark does not mean not performed.
 class CallingHistoryRow extends StatelessWidget {
   const CallingHistoryRow({
     super.key,
@@ -450,9 +468,18 @@ class CallingHistoryRow extends StatelessWidget {
       localizations,
       l10n,
     );
+    final dateLabel = record.eventDate != null
+        ? l10n.callingHistoryEventDate(date)
+        : record.performedAt != null
+        ? l10n.callingHistoryMarkedDate(date)
+        : l10n.callingHistoryEditedDate(date);
+    final marked = record.performedAt != null;
+    final markLabel = marked
+        ? l10n.callingHistoryMarked
+        : l10n.callingHistoryUnmarked;
     final venue = (venueLabel ?? record.venue)?.trim();
     final subtitleParts = <String>[
-      date,
+      dateLabel,
       if (venue != null && venue.isNotEmpty) venue,
     ];
     final subtitle = subtitleParts.join(' · ');
@@ -462,7 +489,7 @@ class CallingHistoryRow extends StatelessWidget {
         button: true,
         label: l10n.danceOpenProgramSemantic(
           record.programTitle,
-          subtitleParts.join(', '),
+          [...subtitleParts, markLabel].join(', '),
         ),
         child: InkWell(
           onTap: onTap,
@@ -488,6 +515,26 @@ class CallingHistoryRow extends StatelessWidget {
                               color: theme.colorScheme.onSurfaceVariant,
                             ),
                           ),
+                        Row(
+                          children: [
+                            Icon(
+                              marked
+                                  ? Icons.check_circle_outline
+                                  : Icons.radio_button_unchecked,
+                              size: 14,
+                              color: theme.colorScheme.onSurfaceVariant,
+                            ),
+                            const SizedBox(width: AppSpacing.xxs),
+                            Expanded(
+                              child: Text(
+                                markLabel,
+                                style: theme.textTheme.bodySmall?.copyWith(
+                                  color: theme.colorScheme.onSurfaceVariant,
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
                       ],
                     ),
                   ),

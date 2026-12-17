@@ -298,11 +298,9 @@ class _PerformProgramScreenState extends State<PerformProgramScreen>
   /// size survives app relaunch instead of resetting to the default.
   double _textScale = kPerformDefaultScale;
 
-  /// A dialect picked from the quick-switch **during this Perform session**,
-  /// while the program's own dialect is in force. Session-local on purpose: it
-  /// is never written to the program or to the application dialect, and it is
-  /// gone when this screen is (issue #1554).
-  String? _sessionDialectName;
+  /// Each form's in-memory choice, discarded when this Perform screen closes.
+  /// Names are resolved live so library edits cannot leave stale dialects.
+  final Map<DanceForm, String> _sessionDialectNames = {};
 
   /// Whether the on-demand walkthrough overlay is currently shown for the active
   /// slot (issue #370). Session-scoped, default OFF, and NOT persisted across
@@ -1345,8 +1343,8 @@ class _PerformProgramScreenState extends State<PerformProgramScreen>
   /// none or its name does not resolve among [form]'s dialects. A program
   /// names its dialect, and each form has its own dialects, so the name is
   /// looked up in the library of the form of the dance on screen
-  /// (`resolveProgramDialect`). A `null` means Perform follows that form's
-  /// active dialect and the quick-switch keeps its app-wide behaviour.
+  /// (`resolveProgramDialect`). Without a session pick, a `null` means Perform
+  /// follows that form's active dialect.
   /// Listens to the library, so renaming or deleting the dialect while
   /// Perform is open takes effect live.
   Dialect? _programDialect(BuildContext context, DanceForm form) {
@@ -1366,11 +1364,12 @@ class _PerformProgramScreenState extends State<PerformProgramScreen>
     DanceForm form, {
     bool strict = true,
   }) {
-    final programDialect = _programDialect(context, form);
-    if (programDialect != null) {
-      final library = DialectLibraryScope.maybeOf(context)!.forForm(form);
-      return resolveProgramDialect(_sessionDialectName, library) ??
-          programDialect;
+    final library = DialectLibraryScope.maybeOf(context)?.forForm(form);
+    if (library != null) {
+      final selected =
+          resolveProgramDialect(_sessionDialectNames[form], library) ??
+          _programDialect(context, form);
+      if (selected != null) return selected;
     }
     return strict
         ? ActiveDialectScope.of(context).forForm(form)
@@ -1478,7 +1477,6 @@ class _PerformProgramScreenState extends State<PerformProgramScreen>
     // The dance on screen reads in its own form's dialect; a slot of text
     // alone, with no dance, in contra's.
     final form = activeDance?.form ?? DanceForm.contra;
-    final programDialect = _programDialect(context, form);
     final dialect = _effectiveDialect(context, form);
     final fitSlots = _program.slots.where((slot) => !slot.isBreak).toList();
 
@@ -1505,14 +1503,12 @@ class _PerformProgramScreenState extends State<PerformProgramScreen>
               // (and the per-gig dialect quick-switch) stay inline.
               actions: buildPerformAppBarActions(
                 wide: wide,
-                leadingPrimary: programDialect == null
-                    ? DialectQuickSwitch(form: form)
-                    : DialectQuickSwitch(
-                        form: form,
-                        selectedName: dialect.name,
-                        onSelected: (name) =>
-                            setState(() => _sessionDialectName = name),
-                      ),
+                leadingPrimary: DialectQuickSwitch(
+                  form: form,
+                  selectedName: dialect.name,
+                  onSelected: (name) =>
+                      setState(() => _sessionDialectNames[form] = name),
+                ),
                 secondaryInline: [
                   IconButton(
                     key: const ValueKey('perform-adjust'),
@@ -1685,7 +1681,6 @@ class _PerformProgramScreenState extends State<PerformProgramScreen>
                               _showProgramSlotCallerNotes,
                               widget.danceOverrides,
                               widget.data,
-                              _sessionDialectName,
                               Object.hashAll([
                                 for (final form in DanceForm.values)
                                   _effectiveDialect(context, form),

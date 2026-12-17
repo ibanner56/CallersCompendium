@@ -90,8 +90,9 @@ Program _program(List<ProgramSlot> slots, {String title = 'Spring Dance'}) =>
 Future<CollectionData> _dataWith(
   List<Dance> dances, {
   Set<String> synced = const {},
+  CompendiumRepositories? repositories,
 }) async {
-  final repos = openTestRepositories();
+  final repos = repositories ?? openTestRepositories();
   for (final d in dances) {
     if (synced.contains(d.id)) {
       await repos.dances.writeFromSync(d);
@@ -117,6 +118,8 @@ Future<void> _pumpProgram(
   Size surfaceSize = const Size(1400, 2400),
   bool settle = true,
   DialectLibraryController? dialectLibrary,
+  DialectLibraries? dialectLibraries,
+  CompendiumRepositories? repositories,
   Map<String, Dance> danceOverrides = const {},
   Map<String, String> authorNameOverrides = const {},
   int? initialWalkthroughEndedAtSlotSeconds,
@@ -127,7 +130,16 @@ Future<void> _pumpProgram(
   addTearDown(() => tester.binding.setSurfaceSize(null));
   final notifier = ValueNotifier<Dialect>(activeDialect ?? Dialect.larksRobins);
   addTearDown(notifier.dispose);
-  final repos = openTestRepositories();
+  final byForm = ValueNotifier(
+    dialectLibraries?.active ?? DialectsByForm.defaults,
+  );
+  void syncDialects() => byForm.value = dialectLibraries!.active;
+  dialectLibraries?.addListener(syncDialects);
+  addTearDown(() {
+    dialectLibraries?.removeListener(syncDialects);
+    byForm.dispose();
+  });
+  final repos = repositories ?? openTestRepositories();
   await repos.settings.set(kAutoSizePerformKey, autoSize);
   if (stageMode != null) {
     await repos.settings.set(kPerformStageModeKey, stageMode);
@@ -145,10 +157,12 @@ Future<void> _pumpProgram(
     kShowProgramSlotCallerNotesKey,
     showProgramSlotCallerNotes,
   );
-  Widget withLibrary(Widget child) => dialectLibrary == null
+  Widget withLibrary(Widget child) =>
+      dialectLibraries == null && dialectLibrary == null
       ? child
       : DialectLibraryScope(
-          libraries: DialectLibraries.withContra(dialectLibrary),
+          libraries:
+              dialectLibraries ?? DialectLibraries.withContra(dialectLibrary!),
           child: child,
         );
   await tester.pumpWidget(
@@ -169,7 +183,12 @@ Future<void> _pumpProgram(
             child: AppThemeScope(
               notifier: themeNotifier,
               child: withLibrary(
-                ActiveDialectScope(notifier: notifier, child: child!),
+                dialectLibraries == null
+                    ? ActiveDialectScope(notifier: notifier, child: child!)
+                    : ActiveDialectScope.byForm(
+                        dialects: byForm,
+                        child: child!,
+                      ),
               ),
             ),
           ),
@@ -3680,6 +3699,148 @@ void main() {
       await tester.pumpAndSettle();
     }
 
+    for (final configured in [
+      null,
+      'Leads/Follows',
+      'Contra only',
+      'Missing everywhere',
+    ]) {
+      testWidgets(
+        'per-form session choices survive navigation with program $configured',
+        (tester) async {
+          final repos = openTestRepositories();
+          await repos.ensureMigrated();
+          final libraries = DialectLibraries(repos.settings);
+          await libraries.load();
+          addTearDown(libraries.dispose);
+          await libraries.contra.upsert(
+            Dialect.leadsFollows.copyWith(name: 'Contra only'),
+          );
+          for (final form in DanceForm.values) {
+            await libraries
+                .forForm(form)
+                .upsert(
+                  Dialect(
+                    name: 'Shared name',
+                    roles: {'role2': RoleTerm('${form.name} bird')},
+                  ),
+                );
+          }
+          final settingsBefore = {
+            for (final key in dialectSettingKeys)
+              key: await repos.settings.get(key),
+          };
+          final data = await _dataWith(
+            [
+              _dance(id: 'c', title: 'Contra Dance'),
+              _dance(
+                id: 'e',
+                title: 'English Dance',
+              ).copyWith(form: DanceForm.ecd),
+              _dance(
+                id: 'q',
+                title: 'Square Dance',
+              ).copyWith(form: DanceForm.square),
+            ],
+            synced: {'e', 'q'},
+            repositories: repos,
+          );
+          final program = _program([
+            _slot(id: 'c', position: 0, danceId: 'c'),
+            _slot(id: 'e', position: 1, danceId: 'e'),
+            _slot(id: 'q', position: 2, danceId: 'q'),
+            _slot(id: 't', position: 3, text: 'Gents wait'),
+            _slot(id: 'b', position: 4, text: Program.breakSlotText),
+          ]).copyWith(dialectName: configured);
+          await repos.programs.create(program);
+          final savedBefore = await repos.programs.getById(program.id);
+
+          Future<void> open() => _pumpProgram(
+            tester,
+            program: program,
+            data: data,
+            dialectLibraries: libraries,
+            repositories: repos,
+          );
+          Future<void> move(String direction) async {
+            await tester.tap(find.byKey(ValueKey('perform-$direction')));
+            await tester.pumpAndSettle();
+          }
+
+          Future<void> checked(String name) async {
+            await tester.tap(
+              find.byKey(const ValueKey('dialect-quick-switch')),
+            );
+            await tester.pumpAndSettle();
+            expect(find.text('This performance only'), findsOneWidget);
+            expect(
+              tester
+                  .widget<CheckedPopupMenuItem<String>>(
+                    find.byKey(ValueKey('dialect-quick-switch-$name')),
+                  )
+                  .checked,
+              isTrue,
+            );
+            await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+            await tester.pumpAndSettle();
+          }
+
+          final contraInitial = configured == 'Contra only'
+              ? 'Contra only'
+              : configured == 'Leads/Follows'
+              ? configured!
+              : 'Larks/Robins';
+          final otherInitial = configured == 'Leads/Follows'
+              ? configured!
+              : 'Larks/Robins';
+          await open();
+          await checked(contraInitial);
+          await pickInQuickSwitch(tester, 'Shared name');
+          expect(find.text('contra birds chain'), findsOneWidget);
+          await move('next');
+          await checked(otherInitial);
+          await pickInQuickSwitch(tester, 'Canonical');
+          expect(find.text('role2s chain'), findsOneWidget);
+          await move('next');
+          await checked(otherInitial);
+          await pickInQuickSwitch(tester, 'Leads/Follows');
+          expect(find.text('follows chain'), findsOneWidget);
+          await move('prev');
+          await checked('Canonical');
+          await move('prev');
+          await checked('Shared name');
+          expect(find.text('contra birds chain'), findsOneWidget);
+          await move('next');
+          await move('next');
+          await move('next');
+          await checked('Shared name');
+          await pickInQuickSwitch(tester, 'Leads/Follows');
+          expect(find.text('Leads wait'), findsOneWidget);
+          await move('next');
+          await checked('Leads/Follows'); // A break has no dance: Contra.
+          await pickInQuickSwitch(tester, 'Canonical');
+          await move('prev');
+          expect(find.text('Role1s wait'), findsOneWidget);
+          await move('prev');
+          await move('prev');
+          await checked('Canonical'); // English's independent choice.
+          expect({
+            for (final key in dialectSettingKeys)
+              key: await repos.settings.get(key),
+          }, settingsBefore);
+          for (final form in DanceForm.values) {
+            expect(libraries.forForm(form).activeName, isNull);
+          }
+          expect(await repos.programs.getById(program.id), savedBefore);
+          await tester.pumpWidget(const SizedBox.shrink());
+          await open();
+          await checked(contraInitial);
+          await move('next');
+          await checked(otherInitial);
+        },
+      );
+    }
+
     testWidgets('renders the program dialect, not the app dialect', (
       tester,
     ) async {
@@ -3777,24 +3938,30 @@ void main() {
       expect(find.text('follows chain'), findsNothing);
     });
 
-    testWidgets('a name that resolves to no dialect silently follows the app '
-        'dialect, and the quick-switch stays app-wide', (tester) async {
-      final controller = await library();
-      await pumpWithProgramDialect(
-        tester,
-        controller,
-        programDialect: 'No Such Dialect',
-      );
+    for (final name in [null, 'No Such Dialect']) {
+      testWidgets(
+        'a program dialect of $name keeps quick-switch choices local',
+        (tester) async {
+          final controller = await library();
+          final before = controller.activeName;
+          await pumpWithProgramDialect(
+            tester,
+            controller,
+            programDialect: name,
+          );
 
-      expect(find.text('robins chain'), findsOneWidget);
+          expect(find.text('robins chain'), findsOneWidget);
 
-      await pickInQuickSwitch(tester, 'Leads/Follows');
-      expect(
-        controller.activeName,
-        'Leads/Follows',
-        reason: 'with no program dialect in force the switch is app-wide',
+          await pickInQuickSwitch(tester, 'Leads/Follows');
+          expect(
+            controller.activeName,
+            before,
+            reason: 'every explicit Perform choice must stay in this session',
+          );
+          expect(find.text('follows chain'), findsOneWidget);
+        },
       );
-    });
+    }
 
     testWidgets('the quick-switch under an override is session-local and never '
         'changes the app dialect', (tester) async {
@@ -3876,6 +4043,41 @@ void main() {
 
       expect(find.text('robins chain'), findsOneWidget);
       expect(find.text('follows chain'), findsNothing);
+    });
+
+    testWidgets('a program session resolves selected library edits and stale '
+        'menu choices against its configured fallback', (tester) async {
+      final controller = await library();
+      await controller.upsert(Dialect.canonical.copyWith(name: 'Mine'));
+      await pumpWithProgramDialect(
+        tester,
+        controller,
+        programDialect: 'Leads/Follows',
+      );
+      await pickInQuickSwitch(tester, 'Mine');
+      expect(find.text('role2s chain'), findsOneWidget);
+      await controller.upsert(
+        Dialect(name: 'Mine', roles: const {'role2': RoleTerm('wren')}),
+      );
+      await tester.pumpAndSettle();
+      expect(find.text('wrens chain'), findsOneWidget);
+      await controller.rename('Mine', 'Renamed');
+      await tester.pumpAndSettle();
+      expect(find.text('follows chain'), findsOneWidget);
+      await pickInQuickSwitch(tester, 'Renamed');
+      expect(find.text('wrens chain'), findsOneWidget);
+      await tester.tap(find.byKey(const ValueKey('dialect-quick-switch')));
+      await tester.pumpAndSettle();
+      await controller.delete('Renamed');
+      await tester.pumpAndSettle();
+      await tester.tap(
+        find.byKey(const ValueKey('dialect-quick-switch-Renamed')),
+      );
+      await tester.pumpAndSettle();
+      expect(find.text('follows chain'), findsOneWidget);
+      expect(controller.activeName, isNull);
+      expect(controller.customByName('Renamed'), isNull);
+      expect(tester.takeException(), isNull);
     });
 
     testWidgets('matches a dialect whose in-memory name is not yet '

@@ -3,6 +3,9 @@ import 'dart:ui' show PlatformDispatcher;
 import 'package:intl/intl.dart' show DateFormat;
 import 'package:compendium_core/compendium_core.dart';
 import 'package:compendium_app/src/data/date_format_scope.dart';
+import 'package:compendium_app/l10n/app_localizations.dart';
+import 'package:compendium_app/src/data/display_defaults.dart'
+    show kDefaultProgramCallerKey;
 import 'package:compendium_app/src/data/regional_formats.dart';
 import 'package:compendium_app/src/screens/dance_detail/calling_history_section.dart';
 import 'package:drift/drift.dart' as drift;
@@ -57,6 +60,8 @@ void main() {
     bool performedOnly = false,
     bool requireEventDate = false,
     int venueCallCount = 3,
+    bool trackAllCallers = true,
+    ValueChanged<String>? onOpenProgram,
   }) async {
     await tester.pumpWidget(
       MaterialApp(
@@ -71,9 +76,9 @@ void main() {
               danceId: 'd1',
               performedOnly: performedOnly,
               requireEventDate: requireEventDate,
-              trackAllCallers: true,
+              trackAllCallers: trackAllCallers,
               venueCallCount: venueCallCount,
-              onOpenProgram: (_) {},
+              onOpenProgram: onOpenProgram ?? (_) {},
             ),
           ),
         ),
@@ -760,6 +765,241 @@ void main() {
       findsNothing,
     );
   });
+
+  testWidgets('history names each date source and independent performed mark', (
+    tester,
+  ) async {
+    final semantics = tester.ensureSemantics();
+    final previous = callingHistoryToLocal;
+    callingHistoryToLocal = (instant) =>
+        instant.subtract(const Duration(hours: 4));
+    addTearDown(() => callingHistoryToLocal = previous);
+    final format = ValueNotifier<DateFormatSetting>(
+      DateFormatSetting(DateFormatPref.dmy),
+    );
+    addTearDown(format.dispose);
+    final event = DateTime.utc(2026, 10, 24);
+    final mark = DateTime.utc(2026, 10, 27, 2);
+    final edit = DateTime.utc(2026, 10, 29, 2);
+    for (final hasEvent in [true, false]) {
+      for (final hasMark in [true, false]) {
+        final dateLabel = hasEvent
+            ? 'Event date: 24/10/2026'
+            : hasMark
+            ? 'Marked date: 26/10/2026'
+            : 'Program last edited: 28/10/2026';
+        final markLabel = hasMark ? 'Marked performed' : 'Not marked performed';
+        String? opened;
+        await tester.pumpWidget(
+          MaterialApp(
+            localizationsDelegates: testLocalizationsDelegates,
+            supportedLocales: testSupportedLocales,
+            home: DateFormatScope(
+              notifier: format,
+              child: Scaffold(
+                body: CallingHistoryRow(
+                  record: DanceCallingRecord(
+                    slotId: 's1',
+                    programId: 'p1',
+                    programTitle: 'Autumn Ball',
+                    programUpdatedAt: edit,
+                    eventDate: hasEvent ? event : null,
+                    performedAt: hasMark ? mark : null,
+                    venue: 'Town Hall',
+                  ),
+                  onTap: () => opened = 'p1',
+                ),
+              ),
+            ),
+          ),
+        );
+        expect(find.text('$dateLabel · Town Hall'), findsOneWidget);
+        expect(find.text(markLabel), findsOneWidget);
+        expect(
+          find.bySemanticsLabel(
+            'Open program: Autumn Ball, $dateLabel, Town Hall, $markLabel',
+          ),
+          findsOneWidget,
+        );
+        await tester.tap(find.text('Autumn Ball'));
+        expect(opened, 'p1');
+      }
+    }
+    semantics.dispose();
+  });
+
+  testWidgets(
+    'evidence labels preserve slots, alternate gates and caller scope',
+    (tester) async {
+      final repos = openTestRepositories();
+      addTearDown(repos.db.close);
+      await repos.ensureMigrated();
+      await repos.dances.create(dance('d1', 'Chorus Jig'));
+      await repos.settings.set(kDefaultProgramCallerKey, ' Test caller ');
+      final marked = DateTime.utc(2026, 10, 27);
+      await repos.programs.create(
+        program(
+          id: 'dated',
+          title: 'Dated',
+          eventDate: DateTime.utc(2026, 10, 24),
+          slots: [
+            ProgramSlot(id: 'primary', position: 0, danceId: 'd1'),
+            ProgramSlot(
+              id: 'repeat',
+              position: 1,
+              danceId: 'd1',
+              performedAt: marked,
+            ),
+            ProgramSlot(
+              id: 'marked-alt',
+              position: 2,
+              danceId: 'd1',
+              isAlt: true,
+              performedAt: marked,
+            ),
+            ProgramSlot(
+              id: 'unmarked-alt',
+              position: 3,
+              danceId: 'd1',
+              isAlt: true,
+            ),
+          ],
+        ).copyWith(caller: 'test CALLER'),
+      );
+      await repos.programs.create(
+        program(
+          id: 'undated',
+          title: 'Undated',
+          slots: [ProgramSlot(id: 'unattributed', position: 0, danceId: 'd1')],
+        ),
+      );
+      await repos.programs.create(
+        program(
+          id: 'other',
+          title: 'Other caller',
+          eventDate: DateTime.utc(2026, 10, 24),
+          slots: [
+            ProgramSlot(
+              id: 'other-caller',
+              position: 0,
+              danceId: 'd1',
+              performedAt: marked,
+            ),
+          ],
+        ).copyWith(caller: 'Someone else'),
+      );
+      final counts = (await repos.programs.countByDance(
+        callerFilter: 'Test caller',
+      ))['d1']!;
+      for (final performedOnly in [false, true]) {
+        for (final requireDate in [false, true]) {
+          String? opened;
+          await pumpSection(
+            tester,
+            repos,
+            performedOnly: performedOnly,
+            requireEventDate: requireDate,
+            trackAllCallers: false,
+            onOpenProgram: (id) => opened = id,
+          );
+          final expected = {
+            if (!performedOnly) 'primary',
+            'repeat',
+            'marked-alt',
+            if (!performedOnly && !requireDate) 'unattributed',
+          };
+          final rows = tester.widgetList<CallingHistoryRow>(
+            find.byType(CallingHistoryRow),
+          );
+          expect(rows.map((row) => row.record.slotId).toSet(), expected);
+          expect(
+            counts.countFor(performedOnly, requireEventDate: requireDate),
+            expected.length,
+          );
+          expect(find.text('Other caller'), findsNothing);
+          await tester.tap(
+            find.byKey(const ValueKey('calling-history-marked-alt')),
+          );
+          expect(opened, 'dated');
+        }
+      }
+      await pumpSection(tester, repos);
+      expect(find.text('Other caller'), findsOneWidget);
+    },
+  );
+
+  testWidgets(
+    'About calling history explains evidence without changing marks',
+    (tester) async {
+      final repos = openTestRepositories();
+      addTearDown(repos.db.close);
+      await repos.ensureMigrated();
+      await pumpSection(tester, repos);
+      await tester.tap(find.byKey(const ValueKey('about-calling-history')));
+      await tester.pumpAndSettle();
+      expect(find.byType(AlertDialog), findsOneWidget);
+      expect(find.textContaining('not confirmed performances'), findsOneWidget);
+      expect(
+        find.textContaining('does not add or remove marks'),
+        findsOneWidget,
+      );
+      expect(find.text('Calling history settings'), findsOneWidget);
+      await tester.tap(find.text('Close'));
+      await tester.pumpAndSettle();
+      expect(find.byType(AlertDialog), findsNothing);
+      expect(await repos.programs.countByDance(), isEmpty);
+    },
+  );
+
+  testWidgets(
+    'history evidence and help wrap at enlarged text in every locale',
+    (tester) async {
+      await tester.binding.setSurfaceSize(const Size(320, 900));
+      addTearDown(() => tester.binding.setSurfaceSize(null));
+      final repos = openTestRepositories();
+      addTearDown(repos.db.close);
+      await repos.ensureMigrated();
+      await repos.dances.create(dance('d1', 'Chorus Jig'));
+      await repos.programs.create(
+        program(
+          id: 'p1',
+          title:
+              'A long program title that must wrap without losing its evidence',
+          venue: 'A long venue name that must wrap too',
+          slots: [ProgramSlot(id: 's1', position: 0, danceId: 'd1')],
+        ),
+      );
+      for (final locale in AppLocalizations.supportedLocales) {
+        await tester.pumpWidget(
+          MaterialApp(
+            locale: locale,
+            localizationsDelegates: testLocalizationsDelegates,
+            supportedLocales: testSupportedLocales,
+            builder: (context, child) => MediaQuery(
+              data: MediaQuery.of(
+                context,
+              ).copyWith(textScaler: const TextScaler.linear(2)),
+              child: child!,
+            ),
+            home: Scaffold(
+              body: SingleChildScrollView(
+                child: CallingHistorySection(
+                  repositories: repos,
+                  danceId: 'd1',
+                  performedOnly: false,
+                  trackAllCallers: true,
+                  onOpenProgram: (_) {},
+                ),
+              ),
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+        expect(find.byType(CallingHistoryRow), findsOneWidget);
+        expect(tester.takeException(), isNull, reason: locale.toLanguageTag());
+      }
+    },
+  );
 
   testWidgets('a row renders its date per the Date format setting', (
     tester,
