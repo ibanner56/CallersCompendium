@@ -3,7 +3,11 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'package:compendium_app/src/theme/app_theme.dart';
 import 'package:compendium_app/src/theme/wcag.dart';
+import 'package:compendium_app/src/widgets/online_search_toggle.dart';
 import 'package:compendium_app/src/widgets/search_panel_bar.dart';
+
+import '../support/l10n_harness.dart';
+import '../support/real_fonts.dart';
 
 const _a = ValueKey('panel-a');
 const _b = ValueKey('panel-b');
@@ -329,6 +333,54 @@ void main() {
         greaterThanOrEqualTo(Wcag.aaNonText),
       );
       expect(closed, isNot(open));
+    });
+  }
+
+  for (final scale in [1.0, 2.0]) {
+    testWidgets('${scale}x text: the measures the chevron decision uses match '
+        'the toggle and the Online icon built here', (tester) async {
+      await loadBundledFonts(tester);
+      await tester.binding.setSurfaceSize(const Size(2000, 600));
+      addTearDown(() => tester.binding.setSurfaceSize(null));
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: AppTheme.light,
+          localizationsDelegates: testLocalizationsDelegates,
+          supportedLocales: testSupportedLocales,
+          builder: (context, child) => MediaQuery(
+            data: MediaQuery.of(
+              context,
+            ).copyWith(textScaler: TextScaler.linear(scale)),
+            child: child!,
+          ),
+          home: Scaffold(
+            body: SearchPanelBar(
+              storageId: 'test',
+              trailingWidth: OnlineSearchToggle.width,
+              trailing: OnlineSearchToggle(enabled: false, onChanged: (_) {}),
+              panels: _panels(),
+            ),
+          ),
+        ),
+      );
+      expect(find.byIcon(Icons.expand_more), findsNWidgets(2));
+      for (final (key, label) in [(_a, 'Alpha'), (_b, 'Beta')]) {
+        final chip = tester
+            .renderObject<RenderBox>(find.byKey(key))
+            .getMaxIntrinsicWidth(double.infinity);
+        final text = tester
+            .renderObject<RenderBox>(find.text(label))
+            .getMaxIntrinsicWidth(double.infinity);
+        expect(
+          SearchPanelBar.chevronChrome - (chip - text),
+          inInclusiveRange(0, 2.5),
+          reason: label,
+        );
+      }
+      expect(
+        tester.getSize(find.byType(OnlineSearchToggle)).width,
+        OnlineSearchToggle.width,
+      );
     });
   }
 }

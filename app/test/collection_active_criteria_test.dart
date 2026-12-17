@@ -615,36 +615,49 @@ void main() {
     );
   });
 
-  testWidgets('at 360dp and default text the tools share one row with their '
-      'longest labels', (tester) async {
-    await loadBundledFonts(tester);
-    final repos = openTestRepositories();
-    await _seedTags(repos);
-    await repos.dances.create(
-      _dance('d1', 'Lantern Waltz', tagIds: ['t1', 't2', 't3']),
-    );
-    await _pumpScreen(tester, repos, size: const Size(360, 800));
-    // The longest English labels at once: By phrase is on too.
-    final search = _builtSearch();
-    search.facets
-      ..setTag('t1', selected: true)
-      ..setTag('t3', selected: true);
-    _list(tester).applyPanelState(search);
-    await tester.pumpAndSettle();
+  for (final (width, phrase, chevrons) in [
+    (360.0, true, false),
+    (360.0, false, false),
+    (412.0, false, true),
+  ]) {
+    testWidgets('at ${width}dp and default text, with By phrase '
+        '${phrase ? 'on' : 'off'}, the tools share one row '
+        '${chevrons ? 'with' : 'without'} their chevrons', (tester) async {
+      await loadBundledFonts(tester);
+      final repos = openTestRepositories();
+      await _seedTags(repos);
+      await repos.dances.create(
+        _dance('d1', 'Lantern Waltz', tagIds: ['t1', 't2', 't3']),
+      );
+      await _pumpScreen(tester, repos, size: Size(width, 800));
+      final search = _builtSearch();
+      if (!phrase) search.byPhrase.match.clear();
+      search.facets
+        ..setTag('t1', selected: true)
+        ..setTag('t3', selected: true);
+      _list(tester).applyPanelState(search);
+      await tester.pumpAndSettle();
 
-    expect(find.text('Filters · 3'), findsOneWidget);
-    expect(find.text('By phrase · 1'), findsOneWidget);
-    expect(find.text('Advanced (on)'), findsOneWidget);
-    final tools = [
-      find.byKey(const ValueKey('filters-panel')),
-      find.byKey(const ValueKey('by-phrase-panel')),
-      find.byKey(const ValueKey('advanced-panel')),
-      find.byKey(const ValueKey('online-search-enable')),
-    ];
-    final rects = [for (final tool in tools) tester.getRect(tool)];
-    expect({for (final r in rects) r.center.dy}, hasLength(1));
-    for (var i = 1; i < rects.length; i++) {
-      expect(rects[i].left, greaterThan(rects[i - 1].left));
-    }
-  });
+      expect(find.text('Filters · 3'), findsOneWidget);
+      expect(find.text(phrase ? 'By phrase · 1' : 'By phrase'), findsOneWidget);
+      expect(find.text('Advanced (on)'), findsOneWidget);
+      final tools = [
+        find.byKey(const ValueKey('filters-panel')),
+        find.byKey(const ValueKey('by-phrase-panel')),
+        find.byKey(const ValueKey('advanced-panel')),
+        find.byKey(const ValueKey('online-search-enable')),
+      ];
+      for (final tool in tools.take(3)) {
+        expect(
+          find.descendant(of: tool, matching: find.byIcon(Icons.expand_more)),
+          chevrons ? findsOneWidget : findsNothing,
+        );
+      }
+      final rects = [for (final tool in tools) tester.getRect(tool)];
+      expect({for (final r in rects) r.center.dy}, hasLength(1));
+      for (var i = 1; i < rects.length; i++) {
+        expect(rects[i].left, greaterThan(rects[i - 1].left));
+      }
+    });
+  }
 }

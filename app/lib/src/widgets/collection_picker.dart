@@ -1872,6 +1872,7 @@ class _CollectionPickerState extends State<CollectionPicker> {
         PickerSearchPanel.byPhrase => const ValueKey('picker-by-phrase-panel'),
         PickerSearchPanel.advanced => const ValueKey('picker-advanced-panel'),
       },
+      trailingWidth: OnlineSearchToggle.width,
       trailing: widget.enableOnlineSearch
           ? OnlineSearchToggle(
               key: const ValueKey('picker-online-search-enable'),

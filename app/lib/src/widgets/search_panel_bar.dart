@@ -85,6 +85,7 @@ class SearchPanelBar extends StatefulWidget {
     required this.storageId,
     required this.panels,
     this.trailing,
+    this.trailingWidth = 0,
     this.layoutBuilder,
     this.initialOpen,
     this.below,
@@ -97,6 +98,16 @@ class SearchPanelBar extends StatefulWidget {
   /// A compact control that sits in the toggles' row after the last one — a
   /// mode switch rather than a tool, so it opens no panel of its own.
   final Widget? trailing;
+
+  /// How wide [trailing] is, for deciding whether the toggles keep their
+  /// chevrons ([chevronChrome]).
+  final double trailingWidth;
+
+  /// Horizontal space a toggle with its ⌄/⌃ chevron takes besides its
+  /// label's text: 32 at any text size (the chevron and padding do not
+  /// scale), and 2 more for rounding. `search_panel_bar_test.dart` checks it
+  /// against the toggles built here.
+  static const double chevronChrome = 34;
 
   /// Places the row of [toggles] (with what [below] builds under it) and the
   /// open tool's [panel], which are otherwise stacked in a [Column]. The Collection builds its whole scroll
@@ -288,20 +299,26 @@ class _SearchPanelBarState extends State<SearchPanelBar>
         AppSpacing.md,
         AppSpacing.xs,
       ),
-      child: StretchWrap(
-        spacing: AppSpacing.xxs,
-        runSpacing: AppSpacing.xxs,
-        stretchCount: widget.panels.length,
-        children: [
-          for (final panel in widget.panels)
-            _PanelToggle(
-              panel: panel,
-              open: panel.key == _open,
-              focusNode: _focusFor(panel.key),
-              onToggle: () => _toggle(panel.key),
-            ),
-          if (widget.trailing != null) widget.trailing!,
-        ],
+      child: LayoutBuilder(
+        builder: (context, constraints) {
+          final chevrons = _chevronsFit(context, constraints.maxWidth);
+          return StretchWrap(
+            spacing: AppSpacing.xxs,
+            runSpacing: AppSpacing.xxs,
+            stretchCount: widget.panels.length,
+            children: [
+              for (final panel in widget.panels)
+                _PanelToggle(
+                  panel: panel,
+                  open: panel.key == _open,
+                  chevron: chevrons,
+                  focusNode: _focusFor(panel.key),
+                  onToggle: () => _toggle(panel.key),
+                ),
+              if (widget.trailing != null) widget.trailing!,
+            ],
+          );
+        },
       ),
     );
     final below = widget.below;
@@ -336,6 +353,34 @@ class _SearchPanelBarState extends State<SearchPanelBar>
     return (widget.layoutBuilder ?? _stacked)(context, header, panel);
   }
 
+  /// Whether the toggles, with their chevrons, and [SearchPanelBar.trailing]
+  /// share one row of [width] (the maintainer's decision, #3087): measured
+  /// from the labels at the current text size, so it holds in every language
+  /// and at every text size. When they would not, the toggles drop their
+  /// chevrons (about 18dp each); if even that is not enough, the row wraps.
+  bool _chevronsFit(BuildContext context, double width) {
+    final style =
+        ChipTheme.of(context).labelStyle ??
+        Theme.of(context).textTheme.labelLarge;
+    final scaler = MediaQuery.textScalerOf(context);
+    final direction = Directionality.of(context);
+    var need = widget.trailing == null ? 0.0 : widget.trailingWidth;
+    var count = widget.trailing == null ? 0 : 1;
+    for (final panel in widget.panels) {
+      final painter = TextPainter(
+        text: TextSpan(text: panel.label, style: style),
+        textDirection: direction,
+        textScaler: scaler,
+        maxLines: 1,
+      )..layout();
+      need += painter.width.ceilToDouble() + SearchPanelBar.chevronChrome;
+      painter.dispose();
+      count++;
+    }
+    need += AppSpacing.xxs * math.max(0, count - 1);
+    return need <= width;
+  }
+
   static Widget _stacked(BuildContext context, Widget toggles, Widget panel) =>
       Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -347,12 +392,17 @@ class _PanelToggle extends StatelessWidget {
   const _PanelToggle({
     required this.panel,
     required this.open,
+    required this.chevron,
     required this.focusNode,
     required this.onToggle,
   });
 
   final SearchPanelSpec panel;
   final bool open;
+
+  /// Whether the ⌄/⌃ chevron shows: only when the row has room for it
+  /// ([_SearchPanelBarState._chevronsFit]).
+  final bool chevron;
   final FocusNode focusNode;
   final VoidCallback onToggle;
 
@@ -392,21 +442,39 @@ class _PanelToggle extends StatelessWidget {
         side: open && enabled
             ? BorderSide(color: scheme.primary, width: 2)
             : null,
-        // No icon, and padding trimmed all round: the label says what the
-        // chip does, and the three tools plus a [trailing] control must share
-        // one row on a 360dp phone even with "Filters · 3", "By phrase · 1"
-        // and "Advanced (on)" showing (#3087). Whether a tool is open shows in
-        // its border and fill, in the panel opening right below it, and in
-        // the expanded state screen readers hear; a chevron here cost each
-        // tool 18dp the row did not have.
+        // No leading icon, and padding trimmed all round: the label (and the
+        // chevron, when the row has room for it) say what the chip does. The
+        // three tools plus a [trailing] control must share one row on a
+        // 360dp phone even with "Filters · 3", "By phrase · 1" and "Advanced
+        // (on)" showing, so the chevrons go when they would not fit (#3087).
+        // Whether a tool is open shows either way in its border and fill, in
+        // the panel opening right below it, and in the expanded state screen
+        // readers hear.
         padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xxs),
-        labelPadding: const EdgeInsets.symmetric(horizontal: AppSpacing.xxxs),
+        // The chevron already adds space at the end of the label.
+        labelPadding: chevron
+            ? const EdgeInsetsDirectional.only(start: AppSpacing.xxs, end: 0)
+            : const EdgeInsets.symmetric(horizontal: AppSpacing.xxxs),
         // Fills the label slot (no widthFactor), so the chip's visible body grows
         // to the width the row gives it: the spare width becomes padding either
         // side of the centred label, not gaps between natural-width chips. A
         // widthFactor of 1 would make the chip shrink back to its natural width
         // and sit centred in the stretched tap target.
-        label: Center(child: Text(panel.label)),
+        label: Center(
+          child: chevron
+              ? Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Flexible(child: Text(panel.label)),
+                    const SizedBox(width: 2),
+                    Icon(
+                      open ? Icons.expand_less : Icons.expand_more,
+                      size: 16,
+                    ),
+                  ],
+                )
+              : Text(panel.label),
+        ),
         onPressed: enabled ? onToggle : null,
       ),
     );

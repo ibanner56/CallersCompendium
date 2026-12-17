@@ -3947,6 +3947,7 @@ class _DanceListScreenState extends State<DanceListScreen>
     return SearchPanelBar(
       storageId: 'collection',
       below: (context, bar) => _buildCriteriaRow(data, collectionEmpty, bar),
+      trailingWidth: OnlineSearchToggle.width,
       trailing: OnlineSearchToggle(
         key: const ValueKey('online-search-enable'),
         enabled: _onlineEnabled,
