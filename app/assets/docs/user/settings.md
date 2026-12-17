@@ -377,6 +377,12 @@ The first two settings here decide what counts as called; the four under
 what already counts. See
 [Track what you have called](./programs.md#track-what-you-have-called).
 
+From a dance's detail view, **About calling history** explains its count and
+date evidence; **Calling history settings** in that explanation opens these
+controls. **Require "mark performed" for calling history** limits inclusion
+to marked slots without adding or removing marks. Date-source and mark-state
+labels do not change the count, filters or saved history.
+
 - **Require "mark performed" for calling history** (off) — counts only the
   [slots](./glossary.md#slot) you marked performed, rather than every program
   the dance is in. An [alternate](./glossary.md#alt) counts only once marked

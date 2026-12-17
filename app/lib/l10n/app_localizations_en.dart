@@ -4860,8 +4860,8 @@ class AppLocalizationsEn extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'called $count times',
-      one: 'called 1 time',
+      other: '$count counted appearances',
+      one: '1 counted appearance',
     );
     return '$_temp0';
   }
@@ -5617,6 +5617,84 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get danceSectionCallingHistory => 'Calling history';
+
+  @override
+  String callingHistoryEventDate(String date) {
+    return 'Event date: $date';
+  }
+
+  @override
+  String callingHistoryMarkedDate(String date) {
+    return 'Marked date: $date';
+  }
+
+  @override
+  String callingHistoryEditedDate(String date) {
+    return 'Program last edited: $date';
+  }
+
+  @override
+  String get callingHistoryMarked => 'Marked performed';
+
+  @override
+  String get callingHistoryUnmarked => 'Not marked performed';
+
+  @override
+  String get callingHistoryAbout => 'About calling history';
+
+  @override
+  String get callingHistorySettings => 'Calling history settings';
+
+  @override
+  String get callingHistoryCountMeaning =>
+      '×N counts included program slots, not confirmed performances. The same dance can count more than once in one program.';
+
+  @override
+  String get callingHistoryDateMeaning =>
+      'Dates show the event day first, otherwise the marked day, otherwise the program\'s last edit. An absent mark does not mean the dance was not performed.';
+
+  @override
+  String get callingHistoryRequireMarksHelp =>
+      'To count only marked slots, turn on Require \"mark performed\" for calling history. This changes inclusion; it does not add or remove marks.';
+
+  @override
+  String get callingHistoryPrimaryRule =>
+      'Primary slots count without a performed mark; alternates count only when marked.';
+
+  @override
+  String get callingHistoryMarkedRule => 'Only slots marked performed count.';
+
+  @override
+  String get callingHistoryEventRequired => 'An event date is required.';
+
+  @override
+  String get callingHistoryEventOptional => 'An event date is not required.';
+
+  @override
+  String get callingHistoryAllCallers => 'Caller scope: all callers.';
+
+  @override
+  String callingHistoryNamedCaller(String caller) {
+    return 'Caller scope: $caller and unattributed programs.';
+  }
+
+  @override
+  String get callingHistoryConfiguredCaller =>
+      'Caller scope follows Calling history settings.';
+
+  @override
+  String callingHistoryPolicy(
+    String inclusion,
+    String eventGate,
+    String callerScope,
+  ) {
+    return '$inclusion $eventGate $callerScope';
+  }
+
+  @override
+  String callingHistoryBadgeExplanation(String countLabel, String policy) {
+    return '$countLabel. $policy See About calling history in the dance\'s detail view.';
+  }
 
   @override
   String get danceCallingHistoryEmpty => 'Not yet included in any program.';

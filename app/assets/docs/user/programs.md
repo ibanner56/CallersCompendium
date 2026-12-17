@@ -1119,6 +1119,17 @@ Saturday. Change the program's date and its dances' history moves with it.
 
 A program with no event date counts too, by default, and is dated by when you
 marked the slot performed or, if you didn't, when you last changed the program.
+Each history row names its date source: **Event date**, **Marked date**, or
+**Program last edited**. It separately says **Marked performed** or
+**Not marked performed**. An absent mark does not mean you did not call the
+dance, and a program edit is not a performance date.
+
+Choose **About calling history** beside the history heading for an explanation
+of the count and your current inclusion settings. Its **Calling history
+settings** button opens the existing controls. To count only marked slots,
+turn on **Require "mark performed" for calling history**; this changes what
+counts, not the marks themselves. The labels do not rewrite your history.
+
 A duplicated program, or one another caller
 [sent you](./sharing.md#share-a-program-with-its-dances), arrives without a
 date. To keep undated programs out of calling history until you date them, turn

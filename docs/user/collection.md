@@ -27,10 +27,16 @@ the essentials at a glance:
 - an icon for the dance's type — contra, English, or square;
 - a [formation](./glossary.md#formation) chip;
 - status, level, and tag chips, when a dance carries them;
-- how many times you have called it;
+- a compact **×N** count of included program-slot appearances;
 - a rating indicator, if you have rated the dance; and
 - any custom fields you have chosen to show in the list (more on those under
   [Make your own fields](#make-your-own-fields)).
+
+The **×N** badge's tooltip explains the active counting rule; it is not a count
+of confirmed performances. Repeated slots in one program can count separately.
+Open the dance and choose **About calling history** for more detail and a route
+to the existing settings. The badge remains informational; tapping the row
+still opens the dance.
 
 Select a tag chip on a row to add that tag to the **Tags** filter. The rest of
 your search stays as it was: the words in the search bar, your other filters,
@@ -594,6 +600,10 @@ The detail view brings together:
   [Settings](./settings.md#calling-history) decide whether this counts only
   slots you marked performed, or every program that contains the dance. An
   alternate counts only once you mark it performed.
+  Each row names **Event date**, **Marked date**, or **Program last edited**
+  separately from **Marked performed** or **Not marked performed**. No mark
+  does not mean the dance was not performed. Choose **About calling history**
+  to understand the active inclusion rule and open **Calling history settings**.
 - **Custom fields** you have filled in.
 - **Published-source citation** — the book and page a dance came from, when you
   have recorded it.

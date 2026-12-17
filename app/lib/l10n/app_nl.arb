@@ -4888,9 +4888,9 @@
   "@collectionCalledBadge": {
     "x-sourceSha256": "816c0b505ef0ed3a1a7433989ad30379d17eb53f01a0e3074da6dfa5ff4e2a85"
   },
-  "collectionCalledBadgeSemantic": "{count, plural, =1{1 keer gecalld} other{{count} keer gecalld}}",
+  "collectionCalledBadgeSemantic": "{count, plural, =1{{count} meegeteld voorkomen} other{{count} meegetelde voorkomens}}",
   "@collectionCalledBadgeSemantic": {
-    "x-sourceSha256": "4139e9f7325f076e6cc87e3ffac9d64feec7af9eadbeb0f7fb64c5e999e9a0c0"
+    "x-sourceSha256": "9e01799fd8ade44c75364da4d1042715e5ce738e0589bd12c994ed218d46f4c3"
   },
   "collectionRatingSemantic": "Beoordeling: {rating} van 5 sterren",
   "@collectionRatingSemantic": {
@@ -5671,6 +5671,82 @@
   "danceSectionCallingHistory": "Callerhistorie",
   "@danceSectionCallingHistory": {
     "x-sourceSha256": "c031a28388c659300d676a3d5637c3824e7e7ef28ae0c47cbf75e35b1eb700f1"
+  },
+  "callingHistoryEventDate": "Eventdatum: {date}",
+  "@callingHistoryEventDate": {
+    "x-sourceSha256": "e2a7cf086ee04eff49008b383d8ff980d983a71661548fb391a51917407ea5c7"
+  },
+  "callingHistoryMarkedDate": "Markeringsdatum: {date}",
+  "@callingHistoryMarkedDate": {
+    "x-sourceSha256": "7a4443246dc9e22a52edfb751fd88fdf3ba9c991b700ab2f54ff99ed8ba10ece"
+  },
+  "callingHistoryEditedDate": "Programma laatst bewerkt: {date}",
+  "@callingHistoryEditedDate": {
+    "x-sourceSha256": "99bd7e638b59a7c39eadfdc55255e0fcc2a852c93b546b632f0fba9ead9c7a9a"
+  },
+  "callingHistoryMarked": "Gemarkeerd als uitgevoerd",
+  "@callingHistoryMarked": {
+    "x-sourceSha256": "1911f06f06f2f6fb6cff7a2e79d8ecb1826022f83d0cf44254413c364c172871"
+  },
+  "callingHistoryUnmarked": "Niet gemarkeerd als uitgevoerd",
+  "@callingHistoryUnmarked": {
+    "x-sourceSha256": "23645f50e8fd38049c08b79c0a782e34e4e31c353ff84659d0921be810ccfedb"
+  },
+  "callingHistoryAbout": "Over callerhistorie",
+  "@callingHistoryAbout": {
+    "x-sourceSha256": "21d27713e229f45d4a3e7ea55b1e23291ba49c82458debaf429055428c220d4c"
+  },
+  "callingHistorySettings": "Instellingen voor callerhistorie",
+  "@callingHistorySettings": {
+    "x-sourceSha256": "c013ef4bca4f2c0f8f5e6ea052c9a29f11b1eb5e475cf4649059d5025d741ee7"
+  },
+  "callingHistoryCountMeaning": "×N telt opgenomen programmaplaatsen, niet bevestigde uitvoeringen. Dezelfde dans kan meer dan eens in één programma meetellen.",
+  "@callingHistoryCountMeaning": {
+    "x-sourceSha256": "745936b9b7e9b9135073d57b90b308fa7e89ef3aa24978bba8f96d3a107a85a7"
+  },
+  "callingHistoryDateMeaning": "De datum toont eerst de eventdag, anders de markeringsdag en anders de laatste programmabewerking. Een ontbrekende markering betekent niet dat de dans niet is uitgevoerd.",
+  "@callingHistoryDateMeaning": {
+    "x-sourceSha256": "14e8a7a4b04a665c65f82d828a4fa5869cf625702fd84f91aa79231d4bdb9030"
+  },
+  "callingHistoryRequireMarksHelp": "Om alleen gemarkeerde plaatsen te tellen, zet je “Markeer als uitgevoerd” vereisen voor callerhistorie aan. Dit verandert wat meetelt; het voegt geen markeringen toe en verwijdert ze niet.",
+  "@callingHistoryRequireMarksHelp": {
+    "x-sourceSha256": "b2038c6198a0b1d90cf8312273e434db90ad60c6c6b13c8987544a2ca22ccec5"
+  },
+  "callingHistoryPrimaryRule": "Primaire plaatsen tellen zonder uitvoeringsmarkering; alternatieven tellen alleen als ze gemarkeerd zijn.",
+  "@callingHistoryPrimaryRule": {
+    "x-sourceSha256": "78f1f068cd98e787e021facd2274229cbcc11a67e5c216a8b8fa41c06bb44d1d"
+  },
+  "callingHistoryMarkedRule": "Alleen plaatsen die als uitgevoerd gemarkeerd zijn tellen mee.",
+  "@callingHistoryMarkedRule": {
+    "x-sourceSha256": "5ff020fa84b90d7b9c3b24ccd2e15dc5e0d636079921cf1b0bab6d3c6849e5f5"
+  },
+  "callingHistoryEventRequired": "Een eventdatum is vereist.",
+  "@callingHistoryEventRequired": {
+    "x-sourceSha256": "8fbe364749b7720b186a2cb002deb168481a1dd32e5b388fc88c30cd64b4cd73"
+  },
+  "callingHistoryEventOptional": "Een eventdatum is niet vereist.",
+  "@callingHistoryEventOptional": {
+    "x-sourceSha256": "b27f1633ab1d0f0e71aa4c5379ea49a22b89505bb9fa261d6259b77beb06a044"
+  },
+  "callingHistoryAllCallers": "Callerbereik: alle callers.",
+  "@callingHistoryAllCallers": {
+    "x-sourceSha256": "80b4edcbf0de55ae0666539d629876ea911a6695260242eb664019e7fc48406c"
+  },
+  "callingHistoryNamedCaller": "Callerbereik: {caller} en programma’s zonder opgegeven caller.",
+  "@callingHistoryNamedCaller": {
+    "x-sourceSha256": "61034939dfa4e10ce8bf140af65b50af09f35a1dac122d60371ea3bcd773b399"
+  },
+  "callingHistoryConfiguredCaller": "Het callerbereik volgt de instellingen voor callerhistorie.",
+  "@callingHistoryConfiguredCaller": {
+    "x-sourceSha256": "c88de283f17749840edb160421e54d794fd71cc18969f4075285520ec5364889"
+  },
+  "callingHistoryPolicy": "{inclusion} {eventGate} {callerScope}",
+  "@callingHistoryPolicy": {
+    "x-sourceSha256": "67b91bfb3798aff511a69566fef961f24e564ce7c7e236dad4996c20d73ac6c7"
+  },
+  "callingHistoryBadgeExplanation": "{countLabel}. {policy} Zie Over callerhistorie in de detailweergave van de dans.",
+  "@callingHistoryBadgeExplanation": {
+    "x-sourceSha256": "ccbc6ab9b369a8c632fbe83178c48088a2a3729ff066a9c98fc7948b44f399c9"
   },
   "danceCallingHistoryEmpty": "Nog niet opgenomen in een programma.",
   "@danceCallingHistoryEmpty": {
