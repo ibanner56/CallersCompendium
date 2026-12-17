@@ -8746,13 +8746,13 @@
   "@importReviewReviewButton": {
     "x-sourceSha256": "df750ab9990f665a4b464d15dec8072868031da369e4eb1feb03b24f38ae64d8"
   },
-  "importReviewWillImport": "{total}件中{importable}件がインポートされます",
+  "importReviewWillImport": "インポート予定：{importable, plural, other{{importable}件のダンス}}（全{total}件）",
   "@importReviewWillImport": {
-    "x-sourceSha256": "5d3515671323ca3ab9c69f123456d4f616810c518680a31ffb0fe2de5ee85b92"
+    "x-sourceSha256": "139e64c9c1e23b85da6d8179f459101929e0a3a94a6932344930e6a1865616fa"
   },
-  "importReviewWillImportPrograms": "{count, plural, other{{count}件のプログラムも含まれます。}}",
+  "importReviewWillImportPrograms": "インポート予定のプログラム：{count, plural, other{{count}件}}",
   "@importReviewWillImportPrograms": {
-    "x-sourceSha256": "02d48a8f12ec1fab822e068e3abf116c9f5c51510fb336c183e9a110ccde3d04"
+    "x-sourceSha256": "226c2c9db4590a31b3297bb05e508699410525eb8295206430e96a6de8a4043b"
   },
   "importReviewCouldNotRead": "インポートを読み取れませんでした",
   "@importReviewCouldNotRead": {
@@ -8873,6 +8873,26 @@
   "sharedImportSoftCapWarning": "{count, plural, other{このインポートには{count}件のアイテムが含まれています — 通常の共有より多いです。}}",
   "@sharedImportSoftCapWarning": {
     "x-sourceSha256": "2d67a897d4ecda16b89d9690a2f7300c9969e2fc874a5f4b6e73a93961cfa5f6"
+  },
+  "sharedImportFileContents": "このファイルの内容 · {count, plural, other{{count}件}}",
+  "@sharedImportFileContents": {
+    "x-sourceSha256": "bcd0f7263696402abe156d9ab94e7b6ecbfc4e14509ab8d0f1920d42826a7fad"
+  },
+  "sharedImportChoreographerCount": "{count, plural, other{作者{count}人}}",
+  "@sharedImportChoreographerCount": {
+    "x-sourceSha256": "171a003eb2a4565b2c1265095bd307f25b7ef6ca9988db00a03c988d994f8c5e"
+  },
+  "sharedImportDeletedTagCount": "{count, plural, other{削除済みタグ{count}件}}",
+  "@sharedImportDeletedTagCount": {
+    "x-sourceSha256": "7931ad838d03b95fc2eb81710225bce9c33a437008d9f0a2342d22daaf8ecaab"
+  },
+  "importReviewSkippedDances": "{count, plural, other{ダンス{count}件をスキップ}}",
+  "@importReviewSkippedDances": {
+    "x-sourceSha256": "c5b8285a440f897eed9506349a7151d2ca59350aa75adee5a5159d1c9f5eba98"
+  },
+  "sharedImportSaving": "共有コレクションを保存中…",
+  "@sharedImportSaving": {
+    "x-sourceSha256": "a02272acd66238589f839942cfb52f0c4661c8731232918936b18b94db95089e"
   },
   "sharedImportProgramsOnly": "{count, plural, other{この共有には{count}件のプログラムが含まれており、ダンスはありません。}}",
   "@sharedImportProgramsOnly": {

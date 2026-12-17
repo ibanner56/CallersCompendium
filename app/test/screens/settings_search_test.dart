@@ -222,6 +222,33 @@ void main() {
       expect(idsFor('autosave'), contains('program.autoCommit'));
     });
 
+    for (final query in [
+      'row',
+      'dance row',
+      'dance rows',
+      'list details',
+      '  DANCE ROW  ',
+      'card',
+      'list fields',
+    ]) {
+      test('"$query" finds Collection card fields exactly once', () {
+        expect(idsFor(query).where((id) => id == 'collection.cardFields'), [
+          'collection.cardFields',
+        ]);
+      });
+    }
+
+    test('bounded guide vocabulary keeps its existing destinations', () {
+      for (final (query, id) in [
+        ('Times called', 'collection.cardCalledCount'),
+        ('Custom fields', 'collection.cardCustomFields'),
+        ('next dance', 'experimental.suggestions'),
+        ('difficulty curve', 'experimental.suggestionWeights'),
+      ]) {
+        expect(idsFor(query), contains(id), reason: query);
+      }
+    });
+
     test('finds settings by their section name', () {
       final diagnostics = idsFor('Diagnostics');
       expect(diagnostics, contains('diagnostics.clearLog'));

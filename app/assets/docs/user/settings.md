@@ -55,7 +55,10 @@ listed, so a row that appears in some states, such as **Download & install
 update** once an update is found, is offered while it is there. The search also
 matches a section's name, so **Diagnostics** lists that section's settings, and
 a few everyday words the app doesn't show, so **dark mode** finds the theme
-gallery.
+gallery. In English, **row**, **dance row**, **dance rows** or **list details**
+finds **Collection card fields**, where you choose which
+details appear on each dance row. Setting names remain searchable in your app
+language; these English aliases are not translated search terms.
 On a computer, **Ctrl-F** (**Cmd-F** on a Mac) puts the cursor in the search bar
 from Settings or from one of its sections (see
 [Using the keyboard](./accessibility.md#using-the-keyboard)).

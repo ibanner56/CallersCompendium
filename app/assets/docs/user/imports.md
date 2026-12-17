@@ -476,7 +476,18 @@ screen, already loaded with what the file contains: the program, its dances
 and its venue.
 
 Nothing is added until you confirm. You review the bundle as you would any
-other import, decide what to bring in, and commit. The same summary as any
+other import, decide what to bring in, and commit. **In this file** counts the
+file's dances, authors, programs and other included records, not just
+new dances. Its breakdown adds up to the file total; slots belong to their
+program and are not counted separately. Beside **Import**, the dance count
+reflects your pending choices, including changes to existing dances, with
+skipped dances named separately. Programs are counted there too: skipping
+every dance still lets you import a program, but a dance-only file with
+everything skipped leaves **Import** disabled.
+
+While a shared collection is being saved, **Saving the shared collection…**
+stays visible and is announced to screen readers, without a made-up percentage.
+The same summary as any
 other import follows: what happened to each dance and to the program, anything
 that could not be imported, and any note, such as a link to a related dance
 that was left out. It offers **Undo** until you choose **Done**. The dances it
