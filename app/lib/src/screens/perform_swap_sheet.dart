@@ -360,8 +360,52 @@ class _PerformSwapSheetState extends State<PerformSwapSheet> {
         key: key,
         // A Keep chip fills the width its row gives it ([_evenRows]): the
         // label fills the label slot, centred, and wraps at a large text
-        // size rather than being cut off.
-        label: fill ? Center(child: Text(label)) : Text(label),
+        // size rather than being cut off. Its tick is drawn in the label
+        // rather than as the chip's own checkmark: the chip sizes its height
+        // from the label measured without the checkmark's width, so a label
+        // that wraps only once that width is taken would be cut to one line.
+        showCheckmark: !fill,
+        // Trimmed, so four still share a tablet's row and two a phone's
+        // with the tick in the label.
+        padding: fill
+            ? const EdgeInsets.symmetric(horizontal: AppSpacing.xxs)
+            : null,
+        labelPadding: fill
+            ? const EdgeInsets.symmetric(horizontal: AppSpacing.xxs)
+            : null,
+        label: fill
+            ? Center(
+                heightFactor: 1,
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    if (selected)
+                      Padding(
+                        padding: const EdgeInsetsDirectional.only(
+                          end: AppSpacing.xxs,
+                        ),
+                        // In the label's own colour, as the chip's checkmark
+                        // is, in every theme (the stage theme's included).
+                        child: Builder(
+                          builder: (context) => Icon(
+                            Icons.check,
+                            size: 18,
+                            color: DefaultTextStyle.of(context).style.color,
+                          ),
+                        ),
+                      ),
+                    Flexible(
+                      child: Text(
+                        label,
+                        softWrap: true,
+                        maxLines: 3,
+                        textAlign: TextAlign.center,
+                      ),
+                    ),
+                  ],
+                ),
+              )
+            : Text(label),
         selected: selected,
         onSelected: onSelected,
         materialTapTargetSize: MaterialTapTargetSize.padded,

@@ -1299,17 +1299,38 @@ void main() {
         expect(chip.left, first.left, reason: key);
         expect(chip.right, closeTo(360 - first.left, 0.5), reason: key);
         final text = tester.renderObject<RenderParagraph>(
-          find.descendant(
-            of: _inSwap(find.byKey(ValueKey(key))),
-            matching: find.byType(RichText),
-          ),
+          find
+              .descendant(
+                of: _inSwap(find.byKey(ValueKey(key))),
+                matching: find.byType(RichText),
+              )
+              .last,
         );
         expect(text.didExceedMaxLines, isFalse, reason: key);
+        // Not cut short or faded either: a label kept to one line is as
+        // wide as its text, and one that wraps is as tall as its lines.
+        if (text.softWrap) {
+          expect(
+            text.getMaxIntrinsicHeight(text.size.width),
+            lessThanOrEqualTo(text.size.height + 0.5),
+            reason: key,
+          );
+        } else {
+          expect(
+            text.size.width,
+            greaterThanOrEqualTo(
+              text.getMaxIntrinsicWidth(double.infinity) - 0.5,
+            ),
+            reason: key,
+          );
+        }
         final textRect = tester.getRect(
-          find.descendant(
-            of: _inSwap(find.byKey(ValueKey(key))),
-            matching: find.byType(RichText),
-          ),
+          find
+              .descendant(
+                of: _inSwap(find.byKey(ValueKey(key))),
+                matching: find.byType(RichText),
+              )
+              .last,
         );
         expect(chip.contains(textRect.topLeft), isTrue, reason: key);
         expect(
