@@ -106,12 +106,16 @@ const Map<String, String> _fixtureDocs = {
 /// An asset bundle holding only [docs], under the guides' asset directory,
 /// with a manifest listing them.
 class _GuideBundle extends AssetBundle {
-  _GuideBundle(this.docs, {this.broken = const {}});
+  _GuideBundle(this.docs, {this.broken = const {}, this.failOnce = const {}});
 
   final Map<String, String> docs;
 
   /// Guides listed in the manifest whose read fails.
   final Set<String> broken;
+
+  /// Guides whose first read fails and later reads succeed.
+  final Set<String> failOnce;
+  final Set<String> _failed = {};
 
   static const _dir = 'assets/docs/user/';
 
@@ -128,6 +132,9 @@ class _GuideBundle extends AssetBundle {
     }
     final id = key.replaceFirst(_dir, '');
     if (broken.contains(id)) throw FlutterError('Unreadable fixture $key');
+    if (failOnce.contains(id) && _failed.add(id)) {
+      throw FlutterError('Fixture $key fails its first read');
+    }
     final doc = docs[id];
     if (doc == null) throw FlutterError('No fixture for $key');
     return ByteData.sublistView(Uint8List.fromList(utf8.encode(doc)));
@@ -147,6 +154,7 @@ Future<void> _pumpGuide(
   double textScale = 1,
   int images = 0,
   Set<String> broken = const {},
+  Set<String> failOnce = const {},
 }) async {
   await tester.pumpWidget(
     MaterialApp(
@@ -168,6 +176,7 @@ Future<void> _pumpGuide(
                   bundle: _GuideBundle(
                     _docsWith(images: images),
                     broken: broken,
+                    failOnce: failOnce,
                   ),
                   initialDoc: initialDoc,
                 ),
@@ -616,6 +625,26 @@ void main() {
         find.byKey(const ValueKey('user-guide-find-search-text')),
         findsOneWidget,
       );
+    });
+
+    testWidgets('after a failed headings read, the next search tries again', (
+      tester,
+    ) async {
+      await _pumpGuide(tester, failOnce: {'glossary.md'});
+      await _openFind(tester);
+      await _type(tester, 'slot');
+      await _allGuides(tester);
+      expect(_countText(tester), "Couldn't load the user guide. Try again.");
+
+      // Find stays open; the reader types again.
+      await tester.enterText(_findField, 'slots');
+      await pumpUntil(
+        tester,
+        () => _countText(tester) == '1 heading matches',
+        description: 'the headings read again',
+      );
+      await _type(tester, 'slot');
+      expect(_countText(tester), '2 headings match');
     });
 
     testWidgets('Ctrl-F inside a guide that failed to load reaches the '

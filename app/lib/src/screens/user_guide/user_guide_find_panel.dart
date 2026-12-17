@@ -93,6 +93,10 @@ class _GuideFindPanelState extends State<GuideFindPanel>
   );
   Future<List<GuideIndexEntry>>? _index;
 
+  /// Whether [_index] failed, so the next search or visit to All guides
+  /// reads the headings again.
+  bool _indexFailed = false;
+
   /// The count line as last built, for the pending announcement.
   String? _count;
   Timer? _announce;
@@ -115,7 +119,8 @@ class _GuideFindPanelState extends State<GuideFindPanel>
     if (widget.scope.index != _tabs.index) {
       _tabs.index = widget.scope.index;
     }
-    if (widget.scope == GuideFindScope.allGuides && _index == null) {
+    if (widget.scope == GuideFindScope.allGuides &&
+        (_index == null || _indexFailed)) {
       _loadIndex();
     }
   }
@@ -133,15 +138,24 @@ class _GuideFindPanelState extends State<GuideFindPanel>
   /// Starts reading every guide's headings, and announces the count once they
   /// are in.
   void _loadIndex() {
+    _indexFailed = false;
     final index = _index = widget.index();
     index.then<void>(
       (_) => mounted ? _scheduleAnnouncement() : null,
-      // diagnostics: silent — the host logs the failed read (_guideIndex); this only announces the "couldn't load" count
-      onError: (Object _) => mounted ? _scheduleAnnouncement() : null,
+      // diagnostics: silent — the host logs the failed read (_guideIndex); this marks it for a retry and announces the "couldn't load" count
+      onError: (Object _) {
+        if (identical(_index, index)) _indexFailed = true;
+        if (mounted) _scheduleAnnouncement();
+      },
     );
   }
 
   void _onQuery() {
+    // The headings could not be read last time: the next search, on All
+    // guides, tries again (the host has dropped the failed read).
+    if (_indexFailed && widget.scope == GuideFindScope.allGuides) {
+      _loadIndex();
+    }
     setState(() {});
     _scheduleAnnouncement();
   }
