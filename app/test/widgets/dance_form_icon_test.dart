@@ -117,23 +117,27 @@ void main() {
   testWidgets('draws contra as one hands four, with the lines running on in '
       'smaller dancers above and below', (tester) async {
     final rgba = await _render(tester, DanceForm.contra);
-    // One pixel is half a grid unit; each column is sampled in both lines.
+    // Pixel n spans grid units n/2 to (n + 1)/2. Columns 14 and 34 span
+    // 7–7.5 and 17–17.5, the two lines; each check is made in both.
     for (final x in [14, 34]) {
-      // A hands-four dancer: solid at its centre (8.5) and 2 units out
-      // (6.5), inside its radius.
+      // A hands-four dancer (centre 8.5, radius 2.8, top edge 5.7): solid at
+      // rows 17 (8.5–9) and 13 (6.5–7).
       expect(_alphaAt(rgba, x, 17), 255, reason: 'hands four, column $x');
       expect(_alphaAt(rgba, x, 13), 255, reason: 'hands four edge, column $x');
-      // The next dancer up the line (centre 2.5), and the clear gap at 4.5
-      // that keeps it apart from the hands four.
+      // The next dancer up the line (centre 2.5, radius 1.3, bottom edge
+      // 3.8): solid at row 5 (2.5–3). Row 9 (4.5–5) is the middle of the gap
+      // between it and the hands four.
       expect(_alphaAt(rgba, x, 5), 255, reason: 'next dancer, column $x');
       expect(_alphaAt(rgba, x, 9), 0, reason: 'gap above, column $x');
-      // The same below: the next dancer down (centre 21.5), gap at 19.5.
+      // The mirror below: the next dancer down (centre 21.5, top edge 20.2)
+      // is solid at row 43 (21.5–22); row 38 (19–19.5) is the middle of the
+      // gap above it (the hands four's bottom edge is 18.3).
       expect(_alphaAt(rgba, x, 43), 255, reason: 'next dancer, column $x');
-      expect(_alphaAt(rgba, x, 39), 0, reason: 'gap below, column $x');
+      expect(_alphaAt(rgba, x, 38), 0, reason: 'gap below, column $x');
     }
-    // The next dancers are drawn smaller than the hands four: 2 units right
-    // of a hands-four centre is still inside its dot, 2 units right of a
-    // next dancer's centre is clear.
+    // The next dancers are drawn smaller than the hands four: column 18
+    // (9–9.5), 2 to 2.5 units right of the left line, is inside a hands-four
+    // dot but clear of a next dancer's.
     expect(_alphaAt(rgba, 18, 17), 255);
     expect(_alphaAt(rgba, 18, 5), 0);
     expect(_alphaAt(rgba, 18, 43), 0);
