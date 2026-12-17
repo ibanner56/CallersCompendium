@@ -624,9 +624,9 @@ class CollectionData {
 }
 
 /// [values] trimmed, without blanks, one per folded value ([foldForSearch]:
-/// case and accents ignored, the first spelling met kept), sorted by that
-/// folded value with its runs of digits compared as numbers, so 2/2 comes
-/// before 12/8. The Meter and Key facets offer these, and match each one the
+/// case, accents and typographic punctuation ignored, the first spelling met
+/// kept), sorted by that folded value with its runs of digits compared as
+/// numbers, so 2/2 comes before 12/8. The Meter and Key facets offer these, and match each one the
 /// same folded way ([MeterFilter], [MusicalKeyFilter]).
 List<String> distinctFolded(Iterable<String> values) {
   final byFold = <String, String>{};

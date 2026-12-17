@@ -1,0 +1,14 @@
+{
+  "id": "3069-curly-apostrophe-search",
+  "user_visible": true,
+  "app": {
+    "fixed": [
+      "Searching your collection finds a dance whichever apostrophe or quotation mark you type: \"Gene’s\", as iPhone and iPad keyboards type it, finds \"Gene's Genius\", and \"Elsa's\" finds a title written \"Elsa’s\". This works in titles, other titles, authors, interpreters and notes, and when adding a dance to a program."
+    ]
+  },
+  "core": {
+    "fixed": [
+      "Full-text search matches straight and typographic apostrophes and double quotes against each other: a substring-index word ORs its spellings (`ftsQuoteVariants`), and `foldForSearch` (and so `cc_fold`) folds typographic punctuation to ASCII. Adds `foldTypographicPunctuation`."
+    ]
+  }
+}
