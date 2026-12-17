@@ -8790,6 +8790,10 @@
   "@importReviewCustom": {
     "x-sourceSha256": "a07c0183642d219c661daa959b24dbe05bf74e532164fb878b61f4a5137a460e"
   },
+  "importReviewNoFigures": "Keine Figuren",
+  "@importReviewNoFigures": {
+    "x-sourceSha256": "320dc15fddd87eb6857d96b3870634d1a929828b309c042abe384881bda06545"
+  },
   "importReviewOptionNewDance": "Neuer Tanz",
   "@importReviewOptionNewDance": {
     "x-sourceSha256": "c1e50f8630ba63be7971930aab740a917fb1fb614e5cfb1ca8e06fe390cb15d2"
@@ -9242,9 +9246,21 @@
   "@danceEditorWalkthroughStepLabel": {
     "x-sourceSha256": "f40f54ea004de91f834e1ff98a37cfb2c475da53d7d1fb19d58fb42a8a01012b"
   },
-  "danceEditorWalkthroughStepHelper": "Wird als Standard für diese Figur gespeichert und überall wiederverwendet, wo sie vorkommt.",
+  "danceEditorWalkthroughStepHelper": "Gib einen Schritt ein und verlasse das Feld, um eine wiederverwendbare Vorgabe für passende Figuren zu speichern – auch ohne diesen Tanz zu speichern. Verwalte Vorgaben unter {managerPath}.",
   "@danceEditorWalkthroughStepHelper": {
-    "x-sourceSha256": "4b53810b2ac46679f46122110d27603bdf29339b4264dfb9bff4471c52d42690"
+    "x-sourceSha256": "d77eaa635322fed9cbbacd3a788684b6fa1eb6d019e10d68ba53a86a05ba0d1a"
+  },
+  "danceEditorWalkthroughStepDefaultHelper": "Passende Figuren verwenden deine wiederverwendbare Vorgabe. Wenn du sie änderst, wirst du beim Verlassen des Felds gefragt, ob du die Vorgabe aktualisieren oder die Änderung nur für diesen Tanz behalten möchtest. Verwalte Vorgaben unter {managerPath}.",
+  "@danceEditorWalkthroughStepDefaultHelper": {
+    "x-sourceSha256": "ee0ae485a5998b7d14fd584fa1652a93470a9ee8bf5aa9527134a8e3c77f93c7"
+  },
+  "danceEditorWalkthroughStepOverrideHelper": "Dieser Text weicht von deiner wiederverwendbaren Vorgabe ab. Beim Verlassen des Felds wirst du gefragt, ob du die Vorgabe aktualisieren oder die Änderung nur für diesen Tanz behalten möchtest. Beim Schließen des Dialogs bleibt sie lokal. Verwalte Vorgaben unter {managerPath}.",
+  "@danceEditorWalkthroughStepOverrideHelper": {
+    "x-sourceSha256": "084afb359cc4466877bb7651c875d3656ba15cda4c1d90a60ce1328703f61802"
+  },
+  "danceEditorWalkthroughStepLocalHelper": "Dieser Schritt gehört nur zu diesem Tanz; beim Verlassen des Felds wird keine wiederverwendbare Vorgabe gespeichert.",
+  "@danceEditorWalkthroughStepLocalHelper": {
+    "x-sourceSha256": "c67708d64fd55a00d46f9557da44f48c8335afc4017596d6ceca83e630f935d2"
   },
   "danceEditorAddWordingOverride": "Wortlaut für diesen Tanz anpassen",
   "@danceEditorAddWordingOverride": {

@@ -9031,6 +9031,9 @@ class AppLocalizationsNl extends AppLocalizations {
   String get importReviewCustom => 'Niet herkend';
 
   @override
+  String get importReviewNoFigures => 'Geen figuren';
+
+  @override
   String get importReviewOptionNewDance => 'Nieuwe dans';
 
   @override
@@ -9614,8 +9617,23 @@ class AppLocalizationsNl extends AppLocalizations {
   String get danceEditorWalkthroughStepLabel => 'Doorloopstap (optioneel)';
 
   @override
-  String get danceEditorWalkthroughStepHelper =>
-      'Opgeslagen als je standaard voor deze figuur en overal hergebruikt waar ze voorkomt.';
+  String danceEditorWalkthroughStepHelper(String managerPath) {
+    return 'Voer een stap in en verlaat dit veld om een herbruikbare standaard voor overeenkomende figuren op te slaan, ook zonder deze dans op te slaan. Beheer standaarden via $managerPath.';
+  }
+
+  @override
+  String danceEditorWalkthroughStepDefaultHelper(String managerPath) {
+    return 'Overeenkomende figuren gebruiken je herbruikbare standaard. Als je die wijzigt, wordt bij het verlaten van dit veld gevraagd of je de standaard wilt bijwerken of de wijziging alleen voor deze dans wilt behouden. Beheer standaarden via $managerPath.';
+  }
+
+  @override
+  String danceEditorWalkthroughStepOverrideHelper(String managerPath) {
+    return 'Deze tekst wijkt af van je herbruikbare standaard. Bij het verlaten van dit veld wordt gevraagd of je de standaard wilt bijwerken of de wijziging alleen voor deze dans wilt behouden. Sluit je het dialoogvenster, dan blijft de wijziging lokaal. Beheer standaarden via $managerPath.';
+  }
+
+  @override
+  String get danceEditorWalkthroughStepLocalHelper =>
+      'Deze stap hoort alleen bij deze dans; bij het verlaten van dit veld wordt geen herbruikbare standaard opgeslagen.';
 
   @override
   String get danceEditorAddWordingOverride =>

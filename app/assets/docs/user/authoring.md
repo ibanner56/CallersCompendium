@@ -556,10 +556,14 @@ another where there is not.
 You can write the [walkthrough](./glossary.md#walkthrough) as free prose, or
 build it from your figures.
 
-Each figure can carry an **Add walkthrough step** description. What you write
-there is *saved as your default for that figure and reused wherever it appears* —
-so the way you teach a hey is written once and follows you into every dance with a
-hey.
+Each figure can carry an **Add walkthrough step** description. For a recognized
+figure with no reusable default, entering nonblank text and **leaving the field**
+saves that first instruction to your snippet library, independently of saving
+the dance. Once that write finishes, matching figures can reuse it even if you
+discard the unsaved dance. Matching includes the figure's distinguishing
+options: a partner swing and a neighbor swing have different defaults; changing
+only the beat count does not make a different default. Custom text and unknown
+figures keep their steps with the dance instead.
 
 Two things follow from that:
 
@@ -567,9 +571,12 @@ Two things follow from that:
   [snippets](./glossary.md#snippet) of the dance's figures. If it would
   overwrite something, the app asks first. If none of the figures has a snippet
   yet, it says so rather than emptying the field.
-- If you edit a step so it no longer matches your saved snippet, the app asks
+- If you edit a step so it no longer matches your saved snippet, leaving the
+  field asks
   **Update your saved snippet?** — choose **Use everywhere** to update the default,
-  or **Just this dance** to keep the change local.
+  or **Just this dance** to keep the change local. Dismissing the question also
+  keeps it local. Unchanged text does not prompt; clearing the field removes
+  the dance-specific wording, not the reusable default.
 
 Your whole library of snippets lives at **Settings** ▸ **Dialect** ▸ **Dance
 details & shorthands** ▸ **Walkthrough snippets**, where you can review and edit

@@ -8986,6 +8986,9 @@ class AppLocalizationsDa extends AppLocalizations {
   String get importReviewCustom => 'Ukendt';
 
   @override
+  String get importReviewNoFigures => 'Ingen figurer';
+
+  @override
   String get importReviewOptionNewDance => 'Ny dans';
 
   @override
@@ -9562,8 +9565,23 @@ class AppLocalizationsDa extends AppLocalizations {
   String get danceEditorWalkthroughStepLabel => 'Gennemgangstrin (valgfrit)';
 
   @override
-  String get danceEditorWalkthroughStepHelper =>
-      'Gemt som din standard for denne figur og genbrugt overalt, hvor den optræder.';
+  String danceEditorWalkthroughStepHelper(String managerPath) {
+    return 'Skriv et trin, og forlad feltet for at gemme en genanvendelig standard til tilsvarende figurer, også uden at gemme dansen. Administrer standarder i $managerPath.';
+  }
+
+  @override
+  String danceEditorWalkthroughStepDefaultHelper(String managerPath) {
+    return 'Tilsvarende figurer bruger din genanvendelige standard. Hvis du ændrer den, bliver du spurgt, når du forlader feltet, om standarden skal opdateres, eller ændringen kun skal gælde denne dans. Administrer standarder i $managerPath.';
+  }
+
+  @override
+  String danceEditorWalkthroughStepOverrideHelper(String managerPath) {
+    return 'Denne tekst afviger fra din genanvendelige standard. Når du forlader feltet, bliver du spurgt, om standarden skal opdateres, eller ændringen kun skal gælde denne dans. Lukker du dialogen, forbliver ændringen lokal. Administrer standarder i $managerPath.';
+  }
+
+  @override
+  String get danceEditorWalkthroughStepLocalHelper =>
+      'Dette trin hører kun til denne dans; når du forlader feltet, gemmes ingen genanvendelig standard.';
 
   @override
   String get danceEditorAddWordingOverride => 'Tilpas ordlyden for denne dans';

@@ -8790,6 +8790,10 @@
   "@importReviewCustom": {
     "x-sourceSha256": "a07c0183642d219c661daa959b24dbe05bf74e532164fb878b61f4a5137a460e"
   },
+  "importReviewNoFigures": "フィギュアなし",
+  "@importReviewNoFigures": {
+    "x-sourceSha256": "320dc15fddd87eb6857d96b3870634d1a929828b309c042abe384881bda06545"
+  },
   "importReviewOptionNewDance": "新しいダンス",
   "@importReviewOptionNewDance": {
     "x-sourceSha256": "c1e50f8630ba63be7971930aab740a917fb1fb614e5cfb1ca8e06fe390cb15d2"
@@ -9242,9 +9246,21 @@
   "@danceEditorWalkthroughStepLabel": {
     "x-sourceSha256": "f40f54ea004de91f834e1ff98a37cfb2c475da53d7d1fb19d58fb42a8a01012b"
   },
-  "danceEditorWalkthroughStepHelper": "このフィギュアの既定値として保存され、登場するすべての箇所で再利用されます。",
+  "danceEditorWalkthroughStepHelper": "手順を入力してこの欄から移動すると、一致するフィギュアで再利用する既定の説明として保存されます。このダンスを保存する必要はありません。既定の説明は {managerPath} で管理できます。",
   "@danceEditorWalkthroughStepHelper": {
-    "x-sourceSha256": "4b53810b2ac46679f46122110d27603bdf29339b4264dfb9bff4471c52d42690"
+    "x-sourceSha256": "d77eaa635322fed9cbbacd3a788684b6fa1eb6d019e10d68ba53a86a05ba0d1a"
+  },
+  "danceEditorWalkthroughStepDefaultHelper": "一致するフィギュアには再利用可能な既定の説明が使われます。変更してこの欄から移動すると、既定の説明を更新するか、このダンスだけの変更にするかを選べます。既定の説明は {managerPath} で管理できます。",
+  "@danceEditorWalkthroughStepDefaultHelper": {
+    "x-sourceSha256": "ee0ae485a5998b7d14fd584fa1652a93470a9ee8bf5aa9527134a8e3c77f93c7"
+  },
+  "danceEditorWalkthroughStepOverrideHelper": "この説明は再利用可能な既定の説明と異なります。この欄から移動すると、既定の説明を更新するか、このダンスだけの変更にするかを選べます。ダイアログを閉じると、このダンスだけの変更になります。既定の説明は {managerPath} で管理できます。",
+  "@danceEditorWalkthroughStepOverrideHelper": {
+    "x-sourceSha256": "084afb359cc4466877bb7651c875d3656ba15cda4c1d90a60ce1328703f61802"
+  },
+  "danceEditorWalkthroughStepLocalHelper": "この手順はこのダンスだけのものです。この欄から移動しても、再利用する既定の説明としては保存されません。",
+  "@danceEditorWalkthroughStepLocalHelper": {
+    "x-sourceSha256": "c67708d64fd55a00d46f9557da44f48c8335afc4017596d6ceca83e630f935d2"
   },
   "danceEditorAddWordingOverride": "このダンスの呼び方をカスタマイズ",
   "@danceEditorAddWordingOverride": {

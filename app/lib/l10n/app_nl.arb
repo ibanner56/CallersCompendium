@@ -8790,6 +8790,10 @@
   "@importReviewCustom": {
     "x-sourceSha256": "a07c0183642d219c661daa959b24dbe05bf74e532164fb878b61f4a5137a460e"
   },
+  "importReviewNoFigures": "Geen figuren",
+  "@importReviewNoFigures": {
+    "x-sourceSha256": "320dc15fddd87eb6857d96b3870634d1a929828b309c042abe384881bda06545"
+  },
   "importReviewOptionNewDance": "Nieuwe dans",
   "@importReviewOptionNewDance": {
     "x-sourceSha256": "c1e50f8630ba63be7971930aab740a917fb1fb614e5cfb1ca8e06fe390cb15d2"
@@ -9242,9 +9246,21 @@
   "@danceEditorWalkthroughStepLabel": {
     "x-sourceSha256": "f40f54ea004de91f834e1ff98a37cfb2c475da53d7d1fb19d58fb42a8a01012b"
   },
-  "danceEditorWalkthroughStepHelper": "Opgeslagen als je standaard voor deze figuur en overal hergebruikt waar ze voorkomt.",
+  "danceEditorWalkthroughStepHelper": "Voer een stap in en verlaat dit veld om een herbruikbare standaard voor overeenkomende figuren op te slaan, ook zonder deze dans op te slaan. Beheer standaarden via {managerPath}.",
   "@danceEditorWalkthroughStepHelper": {
-    "x-sourceSha256": "4b53810b2ac46679f46122110d27603bdf29339b4264dfb9bff4471c52d42690"
+    "x-sourceSha256": "d77eaa635322fed9cbbacd3a788684b6fa1eb6d019e10d68ba53a86a05ba0d1a"
+  },
+  "danceEditorWalkthroughStepDefaultHelper": "Overeenkomende figuren gebruiken je herbruikbare standaard. Als je die wijzigt, wordt bij het verlaten van dit veld gevraagd of je de standaard wilt bijwerken of de wijziging alleen voor deze dans wilt behouden. Beheer standaarden via {managerPath}.",
+  "@danceEditorWalkthroughStepDefaultHelper": {
+    "x-sourceSha256": "ee0ae485a5998b7d14fd584fa1652a93470a9ee8bf5aa9527134a8e3c77f93c7"
+  },
+  "danceEditorWalkthroughStepOverrideHelper": "Deze tekst wijkt af van je herbruikbare standaard. Bij het verlaten van dit veld wordt gevraagd of je de standaard wilt bijwerken of de wijziging alleen voor deze dans wilt behouden. Sluit je het dialoogvenster, dan blijft de wijziging lokaal. Beheer standaarden via {managerPath}.",
+  "@danceEditorWalkthroughStepOverrideHelper": {
+    "x-sourceSha256": "084afb359cc4466877bb7651c875d3656ba15cda4c1d90a60ce1328703f61802"
+  },
+  "danceEditorWalkthroughStepLocalHelper": "Deze stap hoort alleen bij deze dans; bij het verlaten van dit veld wordt geen herbruikbare standaard opgeslagen.",
+  "@danceEditorWalkthroughStepLocalHelper": {
+    "x-sourceSha256": "c67708d64fd55a00d46f9557da44f48c8335afc4017596d6ceca83e630f935d2"
   },
   "danceEditorAddWordingOverride": "Woording voor deze dans aanpassen",
   "@danceEditorAddWordingOverride": {

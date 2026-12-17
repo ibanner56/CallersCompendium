@@ -9100,6 +9100,9 @@ class AppLocalizationsFr extends AppLocalizations {
   String get importReviewCustom => 'Non reconnue';
 
   @override
+  String get importReviewNoFigures => 'Aucune figure';
+
+  @override
   String get importReviewOptionNewDance => 'Nouvelle danse';
 
   @override
@@ -9691,8 +9694,23 @@ class AppLocalizationsFr extends AppLocalizations {
   String get danceEditorWalkthroughStepLabel => 'Étape de déroulé (facultatif)';
 
   @override
-  String get danceEditorWalkthroughStepHelper =>
-      'Enregistré comme valeur par défaut pour cette figure et réutilisé partout où elle apparaît.';
+  String danceEditorWalkthroughStepHelper(String managerPath) {
+    return 'Saisissez une étape puis quittez ce champ pour enregistrer un texte par défaut réutilisable pour les figures correspondantes, même sans enregistrer cette danse. Gérez ces textes dans $managerPath.';
+  }
+
+  @override
+  String danceEditorWalkthroughStepDefaultHelper(String managerPath) {
+    return 'Les figures correspondantes utilisent votre texte par défaut réutilisable. Si vous le modifiez, quitter ce champ vous demande de mettre à jour ce texte ou de garder la modification pour cette danse uniquement. Gérez ces textes dans $managerPath.';
+  }
+
+  @override
+  String danceEditorWalkthroughStepOverrideHelper(String managerPath) {
+    return 'Ce texte diffère de votre texte par défaut réutilisable. Quitter ce champ vous demande de mettre à jour le texte par défaut ou de garder la modification pour cette danse uniquement. Fermer la boîte de dialogue garde la modification locale. Gérez ces textes dans $managerPath.';
+  }
+
+  @override
+  String get danceEditorWalkthroughStepLocalHelper =>
+      'Cette étape reste propre à cette danse ; quitter ce champ n’enregistre aucun texte par défaut réutilisable.';
 
   @override
   String get danceEditorAddWordingOverride =>

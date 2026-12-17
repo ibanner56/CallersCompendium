@@ -1314,7 +1314,12 @@ whichever source you pick:
 2. **See the plan.** The app reads the material without changing anything and
    lists every dance it found, with how many of its figures it could turn into
    structured moves and how many it kept as plain text, plus any notes about a
-   particular dance.
+   particular dance. **No figures** means the dance has a readable, empty
+   figure list; it may still have useful notes, which you can read in its
+   details after importing. **Unrecognized** means all its figures were kept
+   as plain text. Otherwise, a label such as **2/3 structured** tells you how
+   many figures were recognized. Warnings about records the app could not read
+   are separate; **No figures** does not mean a damaged record was recovered.
 3. **Decide dance by dance.** Each row offers the choices that fit it:
    - **New dance** adds it to your collection.
    - **Re-import onto "…"** updates a dance you imported before (see

@@ -12,6 +12,8 @@ import 'package:compendium_app/src/data/active_dialect_scope.dart';
 import 'package:compendium_app/src/data/display_defaults.dart';
 import 'package:compendium_app/src/data/repositories_scope.dart';
 import 'package:compendium_app/src/data/settings_keys.dart';
+import 'package:compendium_app/src/data/walkthrough_snippet_library_controller.dart';
+import 'package:compendium_app/src/data/walkthrough_snippet_library_scope.dart';
 import 'package:compendium_app/src/editor/editor_draft_codec.dart';
 import 'package:compendium_app/src/editor/editor_snapshot.dart';
 import 'package:compendium_app/src/screens/dance_editor_screen.dart';
@@ -31,6 +33,22 @@ import 'support/l10n_harness.dart';
 import 'figures_support.dart';
 
 final _now = DateTime.utc(2026, 1, 1);
+
+class _SnippetSettings extends SettingsRepository {
+  _SnippetSettings(super.db);
+
+  Completer<void>? pendingWrite;
+  int snippetWrites = 0;
+
+  @override
+  Future<void> set(String key, Object? value, {DateTime? at}) async {
+    if (key == kWalkthroughSnippetsKey) {
+      snippetWrites++;
+      await pendingWrite?.future;
+    }
+    await super.set(key, value, at: at);
+  }
+}
 
 Dance _dance({
   required String id,
@@ -84,6 +102,7 @@ Future<void> _pumpEditor(
   Size surfaceSize = const Size(1200, 3600),
   Dialect? activeDialect,
   TextScaler? textScaler,
+  WalkthroughSnippetLibraryController? snippetController,
 }) async {
   // Tall surface so the full editor form (which grew with the walkthrough
   // field, #370, and the phrase-structure rows, #2304) lays out without the trailing controls falling beyond a
@@ -99,10 +118,16 @@ Future<void> _pumpEditor(
       supportedLocales: testSupportedLocales,
       theme: theme,
       builder: (context, child) {
-        final scoped = RepositoriesScope(
+        Widget scoped = RepositoriesScope(
           repositories: repos,
           child: ActiveDialectScope(notifier: notifier, child: child!),
         );
+        if (snippetController != null) {
+          scoped = WalkthroughSnippetLibraryScope(
+            controller: snippetController,
+            child: scoped,
+          );
+        }
         return textScaler == null
             ? scoped
             : MediaQuery(
@@ -521,6 +546,217 @@ void main() {
       final saved = await repos.dances.getById('d1');
       expect(saved!.authorIds, ['c1']);
     });
+  });
+
+  testWidgets('walkthrough default persists independently of an unsaved dance', (
+    tester,
+  ) async {
+    final repos = openTestRepositories();
+    final settings = _SnippetSettings(repos.db);
+    final snippets = WalkthroughSnippetLibraryController(settings);
+    addTearDown(snippets.dispose);
+    await repos.settings.set(
+      kDefaultDanceFiguresTemplateKey,
+      encodeFigures([]),
+    );
+    await _pumpEditor(tester, repos, snippetController: snippets);
+    await tester.enterText(
+      find.byKey(const ValueKey('title-field')),
+      'Never saved',
+    );
+    await tester.tap(find.byKey(const ValueKey('figure-add')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('figure-add-figure')));
+    await tester.pumpAndSettle();
+    await _selectMoveInEditor(tester, 0, 'sw', 'swing');
+    final editor = tester.widget<FigureListEditor>(
+      find.byType(FigureListEditor),
+    );
+    final figure = editor.drafts.single.toFigure()!;
+    final signature = figureSnippetSignature(figure, contraTaxonomy)!;
+    await tester.tap(find.byKey(const ValueKey('figure-0-add-walkthrough')));
+    await tester.pumpAndSettle();
+    final field = find.byKey(const ValueKey('figure-0-walkthrough'));
+    expect(find.textContaining('without saving this dance'), findsOneWidget);
+    await tester.enterText(field, 'Turn together.');
+    expect(settings.snippetWrites, 0);
+    settings.pendingWrite = Completer<void>();
+    await tester.tap(find.byKey(const ValueKey('figure-0-move-input')));
+    await tester.pumpAndSettle();
+    expect(settings.snippetWrites, 1);
+    expect(await repos.settings.get(kWalkthroughSnippetsKey), isNull);
+    // The controller already resolves the in-memory default while its write is
+    // pending. A rebuild must still describe the lifecycle, not claim success.
+    await tester.enterText(
+      find.byKey(const ValueKey('title-field')),
+      'Still unsaved',
+    );
+    await tester.pump();
+    expect(find.textContaining('Saved as your default'), findsNothing);
+    settings.pendingWrite!.complete();
+    await tester.pumpAndSettle();
+    final reloaded = WalkthroughSnippetLibraryController(repos.settings);
+    addTearDown(reloaded.dispose);
+    await reloaded.load();
+    expect(reloaded.resolve(signature), 'Turn together.');
+    expect(await repos.dances.listAll(), isEmpty);
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Discard'));
+    await tester.pumpAndSettle();
+    expect(await repos.dances.listAll(), isEmpty);
+
+    await repos.dances.create(
+      _dance(
+        id: 'matching',
+        figures: [
+          figure,
+          testFigure(
+            move: 'swing',
+            params: {
+              'who': figure.params['who'] == 'partners'
+                  ? 'neighbors'
+                  : 'partners',
+            },
+          ),
+        ],
+      ),
+    );
+    await _pumpEditor(
+      tester,
+      repos,
+      danceId: 'matching',
+      snippetController: reloaded,
+    );
+    await _openFigure(tester, 0);
+    expect(find.text('Turn together.'), findsOneWidget);
+    expect(
+      find.textContaining('Matching figures use your reusable default'),
+      findsOneWidget,
+    );
+    await _openFigure(tester, 1);
+    expect(
+      find.byKey(const ValueKey('figure-1-add-walkthrough')),
+      findsOneWidget,
+    );
+    expect(settings.snippetWrites, 1);
+  });
+
+  for (final choice in ['local', 'shared', 'dismiss']) {
+    testWidgets('walkthrough divergence keeps the $choice choice on blur', (
+      tester,
+    ) async {
+      final repos = openTestRepositories();
+      final settings = _SnippetSettings(repos.db);
+      final snippets = WalkthroughSnippetLibraryController(settings);
+      addTearDown(snippets.dispose);
+      final figure = Figure(move: 'swing', params: {'who': 'partners'});
+      final signature = figureSnippetSignature(figure, contraTaxonomy)!;
+      await snippets.setSnippet(signature, 'Turn together.');
+      await repos.dances.create(_dance(id: 'd1', figures: [figure]));
+      await _pumpEditor(
+        tester,
+        repos,
+        danceId: 'd1',
+        snippetController: snippets,
+      );
+      await _openFigure(tester, 0);
+      final field = find.byKey(const ValueKey('figure-0-walkthrough'));
+      final move = find.byKey(const ValueKey('figure-0-move-input'));
+      // Unchanged and empty values neither write nor ask; blank reuses default.
+      for (final value in [' Turn together. ', '']) {
+        await tester.enterText(field, value);
+        await tester.tap(move);
+        await tester.pumpAndSettle();
+        expect(
+          find.byKey(const ValueKey('snippet-use-everywhere')),
+          findsNothing,
+        );
+        expect(settings.snippetWrites, 1);
+        expect(snippets.resolve(signature), 'Turn together.');
+      }
+      await tester.enterText(field, 'A different instruction.');
+      await tester.pump();
+      expect(find.textContaining('This wording differs'), findsOneWidget);
+      await tester.tap(move);
+      await tester.pumpAndSettle();
+      expect(
+        find.byKey(const ValueKey('snippet-use-everywhere')),
+        findsOneWidget,
+      );
+      if (choice == 'dismiss') {
+        await tester.tapAt(const Offset(5, 5));
+      } else {
+        await tester.tap(
+          find.byKey(
+            ValueKey(
+              choice == 'shared'
+                  ? 'snippet-use-everywhere'
+                  : 'snippet-just-this-dance',
+            ),
+          ),
+        );
+      }
+      await tester.pumpAndSettle();
+      final draft = tester
+          .widget<FigureListEditor>(find.byType(FigureListEditor))
+          .drafts
+          .single;
+      expect(
+        draft.walkthroughOverride,
+        choice == 'shared' ? null : 'A different instruction.',
+      );
+      expect(
+        snippets.resolve(signature),
+        choice == 'shared' ? 'A different instruction.' : 'Turn together.',
+      );
+      expect(settings.snippetWrites, choice == 'shared' ? 2 : 1);
+      expect(
+        find.byKey(const ValueKey('snippet-use-everywhere')),
+        findsNothing,
+      );
+      expect(
+        find.textContaining(
+          choice == 'shared'
+              ? 'Matching figures use your reusable default'
+              : 'This wording differs',
+        ),
+        findsOneWidget,
+      );
+    });
+  }
+
+  testWidgets('blank first walkthrough does not learn a default', (
+    tester,
+  ) async {
+    final repos = openTestRepositories();
+    final settings = _SnippetSettings(repos.db);
+    final snippets = WalkthroughSnippetLibraryController(settings);
+    addTearDown(snippets.dispose);
+    await repos.dances.create(
+      _dance(
+        id: 'd1',
+        figures: [Figure(move: 'swing')],
+      ),
+    );
+    await _pumpEditor(
+      tester,
+      repos,
+      danceId: 'd1',
+      snippetController: snippets,
+    );
+    await _openFigure(tester, 0);
+    await tester.tap(find.byKey(const ValueKey('figure-0-add-walkthrough')));
+    await tester.pumpAndSettle();
+    await tester.enterText(
+      find.byKey(const ValueKey('figure-0-walkthrough')),
+      '   ',
+    );
+    await tester.tap(find.byKey(const ValueKey('figure-0-move-input')));
+    await tester.pumpAndSettle();
+    expect(settings.snippetWrites, 0);
+    expect(find.byKey(const ValueKey('snippet-use-everywhere')), findsNothing);
+    expect(find.textContaining('without saving this dance'), findsOneWidget);
   });
 
   testWidgets('walkthrough round-trips on save', (tester) async {

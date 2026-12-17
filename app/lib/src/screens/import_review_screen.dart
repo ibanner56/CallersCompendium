@@ -5374,7 +5374,6 @@ class _ImportReviewScreenState extends State<ImportReviewScreen> {
   Widget _buildRow(BuildContext context, int i, ImportRecordPlan plan) {
     final l10n = AppLocalizations.of(context);
     final draft = plan.draft;
-    final quality = draft.quality;
     return Card(
       key: ValueKey('import-row-$i'),
       child: Padding(
@@ -5382,15 +5381,17 @@ class _ImportReviewScreenState extends State<ImportReviewScreen> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Row(
+            OverflowBar(
+              alignment: MainAxisAlignment.spaceBetween,
+              spacing: AppSpacing.sm,
+              overflowAlignment: OverflowBarAlignment.start,
+              overflowSpacing: AppSpacing.xxs,
               children: [
-                Expanded(
-                  child: Text(
-                    draft.dance.title,
-                    style: Theme.of(context).textTheme.titleMedium,
-                  ),
+                Text(
+                  draft.dance.title,
+                  style: Theme.of(context).textTheme.titleMedium,
                 ),
-                _qualityChip(context, quality),
+                _qualityChip(context, draft),
               ],
             ),
             _buildMetadata(context, i, draft),
@@ -5523,17 +5524,39 @@ class _ImportReviewScreenState extends State<ImportReviewScreen> {
     );
   }
 
-  Widget _qualityChip(BuildContext context, ParseQuality quality) {
+  Widget _qualityChip(BuildContext context, StructuredDraft draft) {
     final l10n = AppLocalizations.of(context);
-    final label = quality.isFullyCustom
-        ? l10n.importReviewCustom
-        : l10n.importReviewStructured(
-            quality.structuredFigures,
-            quality.totalFigures,
-          );
+    final quality = draft.quality;
+    final label = switch (draft.dance.figuresSource) {
+      UnreadableFigures() => l10n.danceFiguresUnreadable,
+      DecodedFigures(:final figures)
+          when figures.isEmpty && quality.totalFigures == 0 =>
+        l10n.importReviewNoFigures,
+      DecodedFigures() =>
+        quality.isFullyCustom
+            ? l10n.importReviewCustom
+            : l10n.importReviewStructured(
+                quality.structuredFigures,
+                quality.totalFigures,
+              ),
+    };
     return Chip(
       key: const ValueKey('import-quality-chip'),
-      label: Text(label),
+      padding: EdgeInsets.zero,
+      labelPadding: EdgeInsets.zero,
+      label: Builder(
+        builder: (context) => DefaultTextStyle(
+          // Measure padding with the wrapping text, not after Chip's dry layout.
+          style: DefaultTextStyle.of(context).style,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(
+              horizontal: AppSpacing.sm,
+              vertical: AppSpacing.xxs,
+            ),
+            child: Text(label),
+          ),
+        ),
+      ),
       visualDensity: VisualDensity.compact,
     );
   }
