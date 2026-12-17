@@ -1156,18 +1156,26 @@ void main() {
       'swap-keep-not-in-program',
     ];
 
-    Future<void> openSwap(WidgetTester tester, {double textScale = 1}) async {
+    Future<void> openSwap(
+      WidgetTester tester, {
+      double textScale = 1,
+      Size size = const Size(360, 1600),
+    }) async {
       await _pump(
         tester,
         extra: [english, _match, _harder, _improper],
         program: mixed(),
         initialGroup: 0,
-        size: const Size(360, 1600),
+        size: size,
         textScale: textScale,
       );
       // On a phone, Adjust is in the More actions menu.
-      await _tap(tester, find.byKey(const ValueKey('perform-overflow-menu')));
-      await _tap(tester, find.byKey(const ValueKey('perform-adjust-menu')));
+      if (find.byKey(const ValueKey('perform-adjust')).evaluate().isEmpty) {
+        await _tap(tester, find.byKey(const ValueKey('perform-overflow-menu')));
+        await _tap(tester, find.byKey(const ValueKey('perform-adjust-menu')));
+      } else {
+        await _openAdjust(tester);
+      }
       await _tap(tester, find.byKey(const ValueKey('adjust-swap-current')));
     }
 
@@ -1235,6 +1243,20 @@ void main() {
       expect(_inSwap(find.byKey(const ValueKey('criteria-row'))), findsNothing);
       expect(_inSwap(find.byType(InputChip)), findsNothing);
       semantics.dispose();
+    });
+
+    testWidgets('on a wide sheet all four share one row, filling it', (
+      tester,
+    ) async {
+      await openSwap(tester, size: const Size(1000, 1600));
+      final rects = [for (final key in keys) rectOf(tester, key)];
+      expect({for (final r in rects) r.top}, hasLength(1));
+      for (var i = 1; i < rects.length; i++) {
+        expect(rects[i].left, greaterThan(rects[i - 1].left));
+      }
+      final more = rectOf(tester, 'swap-more-filters');
+      expect(rects.first.left, closeTo(more.left, 0.5));
+      expect(rects.last.right, closeTo(more.right, 0.5));
     });
 
     testWidgets('at 2x text the chips wrap, still fill the width, and no '

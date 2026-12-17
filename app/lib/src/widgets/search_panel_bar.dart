@@ -440,7 +440,14 @@ class StretchWrap extends MultiChildRenderObjectWidget {
     required this.stretchCount,
     this.spacing = 0,
     this.runSpacing = 0,
+    this.fallbackRunLength,
   });
+
+  /// When set, and the children cannot all share one run, no run holds more
+  /// than this many: Perform's Swap lays its four Keep chips on one row when
+  /// they fit and in two rows of two otherwise, never three and one (#3087).
+  /// Null flows them as [Wrap] does.
+  final int? fallbackRunLength;
 
   /// How many of the leading children stretch to fill their run.
   final int stretchCount;
@@ -449,7 +456,8 @@ class StretchWrap extends MultiChildRenderObjectWidget {
 
   @override
   RenderObject createRenderObject(BuildContext context) =>
-      RenderStretchWrap(stretchCount, spacing, runSpacing);
+      RenderStretchWrap(stretchCount, spacing, runSpacing)
+        ..fallbackRunLength = fallbackRunLength;
 
   @override
   void updateRenderObject(
@@ -459,7 +467,8 @@ class StretchWrap extends MultiChildRenderObjectWidget {
     renderObject
       ..stretchCount = stretchCount
       ..spacing = spacing
-      ..runSpacing = runSpacing;
+      ..runSpacing = runSpacing
+      ..fallbackRunLength = fallbackRunLength;
   }
 }
 
@@ -492,6 +501,14 @@ class RenderStretchWrap extends RenderBox
   set runSpacing(double value) {
     if (value == _runSpacing) return;
     _runSpacing = value;
+    markNeedsLayout();
+  }
+
+  int? _fallbackRunLength;
+  int? get fallbackRunLength => _fallbackRunLength;
+  set fallbackRunLength(int? value) {
+    if (value == _fallbackRunLength) return;
+    _fallbackRunLength = value;
     markNeedsLayout();
   }
 
@@ -563,6 +580,15 @@ class RenderStretchWrap extends RenderBox
       for (final c in children)
         math.min(c.getMaxIntrinsicWidth(double.infinity), maxWidth),
     ];
+    // All on one run, or, when they cannot be, at most [fallbackRunLength]
+    // to a run.
+    final allFit =
+        natural.fold<double>(0, (a, w) => a + w) +
+            _spacing * math.max(0, natural.length - 1) <=
+        maxWidth + 0.001;
+    final cap = allFit || _fallbackRunLength == null
+        ? children.length
+        : _fallbackRunLength!;
     var dy = 0.0;
     var width = 0.0;
     var start = 0;
@@ -570,6 +596,7 @@ class RenderStretchWrap extends RenderBox
       var end = start + 1;
       var used = natural[start];
       while (end < children.length &&
+          end - start < cap &&
           used + _spacing + natural[end] <= maxWidth + 0.001) {
         used += _spacing + natural[end];
         end++;

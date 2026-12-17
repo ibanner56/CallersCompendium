@@ -1,5 +1,3 @@
-import 'dart:math' as math;
-
 import 'package:compendium_core/compendium_core.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -554,24 +552,17 @@ class _PerformSwapSheetState extends State<PerformSwapSheet> {
     );
   }
 
-  /// The Keep chips two to a row, each row filled edge to edge
-  /// ([StretchWrap]), so the rows are even at any width (#3087). A pair that
-  /// cannot share a line at a large text size takes a line each, still full
-  /// width.
-  Widget _evenRows(List<Widget> chips) => Column(
-    crossAxisAlignment: CrossAxisAlignment.stretch,
-    children: [
-      for (var i = 0; i < chips.length; i += 2)
-        Padding(
-          padding: EdgeInsets.only(top: i == 0 ? 0 : AppSpacing.xs),
-          child: StretchWrap(
-            spacing: AppSpacing.xs,
-            runSpacing: AppSpacing.xs,
-            stretchCount: 2,
-            children: chips.sublist(i, math.min(i + 2, chips.length)),
-          ),
-        ),
-    ],
+  /// The Keep chips on one row when they all fit (a tablet, or a phone in
+  /// landscape), and two to a row otherwise, never three and one; each row
+  /// filled edge to edge ([StretchWrap]), the maintainer's decision (#3087).
+  /// A pair that cannot share a line at a large text size takes a line each,
+  /// still full width.
+  Widget _evenRows(List<Widget> chips) => StretchWrap(
+    spacing: AppSpacing.xs,
+    runSpacing: AppSpacing.xs,
+    stretchCount: chips.length,
+    fallbackRunLength: 2,
+    children: chips,
   );
 
   String _figureLabel(AppLocalizations l10n, SwapKeepFigure figure) {
