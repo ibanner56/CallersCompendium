@@ -23482,13 +23482,13 @@ abstract class AppLocalizations {
   /// **'Only an alternate'**
   String get programsCombinedRepeatAlternateEverywhereChip;
 
-  /// Tooltip and screen reader label of the chip on a contra dance's details and in the dance editor that shows what the experimental choreography check found (#1031).
+  /// Tooltip and screen reader label of the strip at the bottom of a contra dance's details card, and of the button in the dance editor, that show what the experimental choreography check found (#1031).
   ///
   /// In en, this message translates to:
   /// **'Choreography check (experimental)'**
   String get danceCheckTooltip;
 
-  /// Chip label on a contra dance's details and in the dance editor while the experimental choreography check runs.
+  /// Label of the strip at the bottom of a contra dance's details card, and of the button in the dance editor, while the experimental choreography check runs.
   ///
   /// In en, this message translates to:
   /// **'Checking choreography…'**

@@ -1235,6 +1235,9 @@ class _DanceDetailScreenState extends State<DanceDetailScreen> {
         )
         .toList();
 
+    final showChoreographyCheck =
+        CheckChoreographyScope.of(context) && choreographyCheckApplies(dance);
+
     return _layOutBody(
       figures: [
         if (widget.importNotice case final notice?) ...[
@@ -1243,196 +1246,224 @@ class _DanceDetailScreenState extends State<DanceDetailScreen> {
         ],
         Card(
           color: theme.colorScheme.surfaceContainer,
-          child: Padding(
-            padding: const EdgeInsets.all(AppSpacing.md),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                SelectableLine(
-                  child: Text(
-                    dance.title,
-                    style: theme.textTheme.headlineMedium,
-                  ),
-                ),
-                if (dance.alternateTitles.isNotEmpty) ...[
-                  const SizedBox(height: AppSpacing.xxs),
-                  SelectableLine(
-                    child: Text(
-                      l10n.danceAlsoKnownAs(
-                        dance.alternateTitles.join(
-                          l10n.danceAlsoKnownAsSeparator,
+          // The check's strip is tinted to the card's edges, so the card
+          // clips it to its corners. The app's card themes clip every card
+          // this way already; stated here because the strip relies on it.
+          clipBehavior: Clip.antiAlias,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Padding(
+                padding: const EdgeInsets.all(AppSpacing.md),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    SelectableLine(
+                      child: Text(
+                        dance.title,
+                        style: theme.textTheme.headlineMedium,
+                      ),
+                    ),
+                    if (dance.alternateTitles.isNotEmpty) ...[
+                      const SizedBox(height: AppSpacing.xxs),
+                      SelectableLine(
+                        child: Text(
+                          l10n.danceAlsoKnownAs(
+                            dance.alternateTitles.join(
+                              l10n.danceAlsoKnownAsSeparator,
+                            ),
+                          ),
+                          key: const ValueKey('dance-alternate-titles'),
+                          style: theme.textTheme.bodyMedium?.copyWith(
+                            fontStyle: FontStyle.italic,
+                          ),
                         ),
                       ),
-                      key: const ValueKey('dance-alternate-titles'),
-                      style: theme.textTheme.bodyMedium?.copyWith(
-                        fontStyle: FontStyle.italic,
-                      ),
-                    ),
-                  ),
-                ],
-                if (authorsWithYearLabel(
-                      l10n,
-                      detail.authorNames,
-                      dance.composedOn,
-                    )
-                    case final authors?) ...[
-                  const SizedBox(height: AppSpacing.xxs),
-                  SelectableLine(
-                    key: const ValueKey('dance-detail-authors'),
-                    child: Text(authors, style: theme.textTheme.bodyLarge),
-                  ),
-                ],
-                if (interpretersWithYearLabel(
-                      l10n,
-                      detail.interpreterNames,
-                      dance.interpretedOn,
-                    )
-                    case final interpreters?) ...[
-                  const SizedBox(height: AppSpacing.xxs),
-                  SelectableLine(
-                    key: const ValueKey('dance-detail-interpreters'),
-                    child: Text(
-                      interpreters,
-                      style: theme.textTheme.bodyMedium,
-                    ),
-                  ),
-                ],
-                if (roleTermsOverridden) ...[
-                  const SizedBox(height: AppSpacing.xs),
-                  const _RoleTermsOverrideNote(),
-                ],
-                const SizedBox(height: AppSpacing.sm),
-                Row(
-                  children: [
-                    const Icon(formationIcon, size: 18),
-                    const SizedBox(width: AppSpacing.xs),
-                    Expanded(
-                      child: Builder(
-                        builder: (context) {
-                          // Per-formation label colour (issue #367): highlight
-                          // only when the user overrode this shape.
-                          final color = FormationColorsScope.of(
-                            context,
-                          )?.overrideFor(dance.formation.shape);
-                          final text = Text(
-                            _formationDisplayLabel(
-                              l10n,
-                              dance.formation,
-                              dialect,
-                              canonicalDiscouragedTerms,
-                            ),
-                          );
-                          if (color == null) return text;
-                          return Align(
-                            alignment: Alignment.centerLeft,
-                            child: FormationColorBadge(
-                              color: color,
-                              child: text,
-                            ),
-                          );
-                        },
-                      ),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: AppSpacing.xxs),
-                Row(
-                  children: [
-                    const Icon(progressionIcon, size: 18),
-                    const SizedBox(width: AppSpacing.xs),
-                    Text(progressionLabel(l10n, dance.progression)),
-                  ],
-                ),
-                if (dance.mixer) ...[
-                  const SizedBox(height: AppSpacing.xxs),
-                  Row(
-                    children: [
-                      const Icon(Icons.sync_alt, size: 18),
-                      const SizedBox(width: AppSpacing.xs),
-                      Text(l10n.commonMixer),
                     ],
-                  ),
-                ],
-                // A square's own fields (ADR-007 §8.1), each only when it
-                // says something: a main part with nothing stated shows none.
-                if (dance.form == DanceForm.square)
-                  for (final (key, icon, text) in _squareFieldLines(
-                    l10n,
-                    dance,
-                    dialect,
-                    render: (value) => canonicalDiscouragedTerms
-                        ? _proseRenderer
-                              .renderFreeTextWithCanonicalDiscouragedTerms(
-                                value,
-                                dialect,
-                              )
-                        : _proseRenderer.renderFreeText(value, dialect),
-                  )) ...[
-                    const SizedBox(height: AppSpacing.xxs),
+                    if (authorsWithYearLabel(
+                          l10n,
+                          detail.authorNames,
+                          dance.composedOn,
+                        )
+                        case final authors?) ...[
+                      const SizedBox(height: AppSpacing.xxs),
+                      SelectableLine(
+                        key: const ValueKey('dance-detail-authors'),
+                        child: Text(authors, style: theme.textTheme.bodyLarge),
+                      ),
+                    ],
+                    if (interpretersWithYearLabel(
+                          l10n,
+                          detail.interpreterNames,
+                          dance.interpretedOn,
+                        )
+                        case final interpreters?) ...[
+                      const SizedBox(height: AppSpacing.xxs),
+                      SelectableLine(
+                        key: const ValueKey('dance-detail-interpreters'),
+                        child: Text(
+                          interpreters,
+                          style: theme.textTheme.bodyMedium,
+                        ),
+                      ),
+                    ],
+                    if (roleTermsOverridden) ...[
+                      const SizedBox(height: AppSpacing.xs),
+                      const _RoleTermsOverrideNote(),
+                    ],
+                    const SizedBox(height: AppSpacing.sm),
                     Row(
-                      key: ValueKey('dance-detail-$key'),
                       children: [
-                        Icon(icon, size: 18),
+                        const Icon(formationIcon, size: 18),
                         const SizedBox(width: AppSpacing.xs),
-                        Expanded(child: SelectableLine(child: Text(text))),
+                        Expanded(
+                          child: Builder(
+                            builder: (context) {
+                              // Per-formation label colour (issue #367): highlight
+                              // only when the user overrode this shape.
+                              final color = FormationColorsScope.of(
+                                context,
+                              )?.overrideFor(dance.formation.shape);
+                              final text = Text(
+                                _formationDisplayLabel(
+                                  l10n,
+                                  dance.formation,
+                                  dialect,
+                                  canonicalDiscouragedTerms,
+                                ),
+                              );
+                              if (color == null) return text;
+                              return Align(
+                                alignment: Alignment.centerLeft,
+                                child: FormationColorBadge(
+                                  color: color,
+                                  child: text,
+                                ),
+                              );
+                            },
+                          ),
+                        ),
                       ],
                     ),
-                  ],
-                if (tuneDetailsLabel(
-                      l10n,
-                      dance,
-                      render: (value) => canonicalDiscouragedTerms
-                          ? _proseRenderer
-                                .renderFreeTextWithCanonicalDiscouragedTerms(
-                                  value,
-                                  dialect,
-                                )
-                          : _proseRenderer.renderFreeText(value, dialect),
-                    )
-                    case final tuneDetails?) ...[
-                  const SizedBox(height: AppSpacing.xxs),
-                  Row(
-                    key: const ValueKey('dance-detail-tune-details'),
-                    children: [
-                      const Icon(tuneDetailsIcon, size: 18),
-                      const SizedBox(width: AppSpacing.xs),
-                      Expanded(child: SelectableLine(child: Text(tuneDetails))),
+                    const SizedBox(height: AppSpacing.xxs),
+                    Row(
+                      children: [
+                        const Icon(progressionIcon, size: 18),
+                        const SizedBox(width: AppSpacing.xs),
+                        Text(progressionLabel(l10n, dance.progression)),
+                      ],
+                    ),
+                    if (dance.mixer) ...[
+                      const SizedBox(height: AppSpacing.xxs),
+                      Row(
+                        children: [
+                          const Icon(Icons.sync_alt, size: 18),
+                          const SizedBox(width: AppSpacing.xs),
+                          Text(l10n.commonMixer),
+                        ],
+                      ),
                     ],
-                  ),
-                ],
-                if (dance.status != DanceStatus.active) ...[
-                  const SizedBox(height: AppSpacing.sm),
-                  _StatusBanner(status: dance.status),
-                ],
-                if (dance.provenance != null) ...[
-                  const SizedBox(height: AppSpacing.xs),
-                  _ProvenanceLine(provenance: dance.provenance!),
-                ],
-                if (dance.hook.isNotEmpty) ...[
-                  const SizedBox(height: AppSpacing.md),
-                  _CrossReferenceText(
-                    text: canonicalDiscouragedTerms
-                        ? _proseRenderer
-                              .renderFreeTextWithCanonicalDiscouragedTerms(
+                    // A square's own fields (ADR-007 §8.1), each only when it
+                    // says something: a main part with nothing stated shows none.
+                    if (dance.form == DanceForm.square)
+                      for (final (key, icon, text) in _squareFieldLines(
+                        l10n,
+                        dance,
+                        dialect,
+                        render: (value) => canonicalDiscouragedTerms
+                            ? _proseRenderer
+                                  .renderFreeTextWithCanonicalDiscouragedTerms(
+                                    value,
+                                    dialect,
+                                  )
+                            : _proseRenderer.renderFreeText(value, dialect),
+                      )) ...[
+                        const SizedBox(height: AppSpacing.xxs),
+                        Row(
+                          key: ValueKey('dance-detail-$key'),
+                          children: [
+                            Icon(icon, size: 18),
+                            const SizedBox(width: AppSpacing.xs),
+                            Expanded(child: SelectableLine(child: Text(text))),
+                          ],
+                        ),
+                      ],
+                    if (tuneDetailsLabel(
+                          l10n,
+                          dance,
+                          render: (value) => canonicalDiscouragedTerms
+                              ? _proseRenderer
+                                    .renderFreeTextWithCanonicalDiscouragedTerms(
+                                      value,
+                                      dialect,
+                                    )
+                              : _proseRenderer.renderFreeText(value, dialect),
+                        )
+                        case final tuneDetails?) ...[
+                      const SizedBox(height: AppSpacing.xxs),
+                      Row(
+                        key: const ValueKey('dance-detail-tune-details'),
+                        children: [
+                          const Icon(tuneDetailsIcon, size: 18),
+                          const SizedBox(width: AppSpacing.xs),
+                          Expanded(
+                            child: SelectableLine(child: Text(tuneDetails)),
+                          ),
+                        ],
+                      ),
+                    ],
+                    if (dance.status != DanceStatus.active) ...[
+                      const SizedBox(height: AppSpacing.sm),
+                      _StatusBanner(status: dance.status),
+                    ],
+                    if (dance.provenance != null) ...[
+                      const SizedBox(height: AppSpacing.xs),
+                      _ProvenanceLine(provenance: dance.provenance!),
+                    ],
+                    if (dance.hook.isNotEmpty) ...[
+                      const SizedBox(height: AppSpacing.md),
+                      _CrossReferenceText(
+                        text: canonicalDiscouragedTerms
+                            ? _proseRenderer
+                                  .renderFreeTextWithCanonicalDiscouragedTerms(
+                                    dance.hook,
+                                    dialect,
+                                  )
+                            : _proseRenderer.renderFreeText(
                                 dance.hook,
                                 dialect,
-                              )
-                        : _proseRenderer.renderFreeText(dance.hook, dialect),
-                    linkText: dance.hook,
-                    transformUnlinkedText: (value) => canonicalDiscouragedTerms
-                        ? _proseRenderer
-                              .renderFreeTextWithCanonicalDiscouragedTerms(
-                                value,
-                                dialect,
-                              )
-                        : _proseRenderer.renderFreeText(value, dialect),
-                    style: theme.textTheme.bodyLarge,
-                    linker: detail.crossRefLinker,
-                    onOpenDance: _openDance,
+                              ),
+                        linkText: dance.hook,
+                        transformUnlinkedText: (value) =>
+                            canonicalDiscouragedTerms
+                            ? _proseRenderer
+                                  .renderFreeTextWithCanonicalDiscouragedTerms(
+                                    value,
+                                    dialect,
+                                  )
+                            : _proseRenderer.renderFreeText(value, dialect),
+                        style: theme.textTheme.bodyLarge,
+                        linker: detail.crossRefLinker,
+                        onOpenDance: _openDance,
+                      ),
+                    ],
+                  ],
+                ),
+              ),
+              // The experimental choreography check (#1031, ADR-008 §5.6;
+              // #3082): off by default, and only for contra dances, the one
+              // form Rubric models. The card's last child, edge to edge.
+              if (showChoreographyCheck)
+                // A control, not copy text: its label stays out of a copy.
+                SelectionContainer.disabled(
+                  child: ChoreographyCheckStrip(
+                    dance: dance,
+                    canEdit: !_isPreview && !_isReadOnly,
+                    describeFigure: (index) =>
+                        describeCheckedFigure(context, dance, dialect, index),
                   ),
-                ],
-              ],
-            ),
+                ),
+            ],
           ),
         ),
         if (detail.tags.isNotEmpty) ...[
@@ -1493,25 +1524,6 @@ class _DanceDetailScreenState extends State<DanceDetailScreen> {
               ),
           ],
         ),
-        // The experimental choreography check (#1031, ADR-008 §5.6): off by
-        // default, and only for contra dances, the one form Rubric models.
-        if (CheckChoreographyScope.of(context) &&
-            choreographyCheckApplies(dance))
-          Padding(
-            padding: const EdgeInsets.only(bottom: AppSpacing.xs),
-            // A control, not copy text: its label stays out of a copy.
-            child: SelectionContainer.disabled(
-              child: Align(
-                alignment: AlignmentDirectional.centerStart,
-                child: ChoreographyCheckChip(
-                  dance: dance,
-                  canEdit: !_isPreview && !_isReadOnly,
-                  describeFigure: (index) =>
-                      describeCheckedFigure(context, dance, dialect, index),
-                ),
-              ),
-            ),
-          ),
         switch (dance.figuresSource) {
           DecodedFigures(:final figures) => BarTimingScope.forDance(
             dance,
@@ -1956,7 +1968,13 @@ class _StatusBanner extends StatelessWidget {
           Icon(
             icon,
             size: 18,
-            color: AppThemeExtension.statusIconColor(color, theme.colorScheme),
+            color: AppThemeExtension.statusIconColor(
+              color,
+              theme.colorScheme,
+              // On the details card (`surfaceContainer`), as the
+              // choreography check's strip is.
+              onContainer: true,
+            ),
           ),
           const SizedBox(width: AppSpacing.xs),
           Flexible(

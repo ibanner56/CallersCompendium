@@ -305,14 +305,15 @@ for the contra swings, circles and promenades it holds.
 ### Check the choreography as you go
 
 *Experimental.* With **Check choreography** on in
-[Settings](./settings.md#dance-validation), a contra dance shows the same
-chip under its figure list, below **Warnings**, as on its page: what the
-check found when it danced the figures in order, for the dance as Save would
+[Settings](./settings.md#dance-validation), a contra dance shows the check's
+result as a button under its figure list, below **Warnings** (its page shows
+the same result in a strip at the bottom of its card): what the check found
+when it danced the figures in order, for the dance as Save would
 store it now. See [Check a dance's choreography](./collection.md#check-a-dances-choreography)
 for what each result means. It checks again when you change the figures
 (their notes included), the formation or the progression, not when you
 change the title or the calling notes, and it stores nothing. Select the
-chip to see which figure it found. Rows Save would leave out are not
+button to see which figure it found. Rows Save would leave out are not
 checked, and a title or phrase structure you haven't finished yet doesn't
 stop the check.
 

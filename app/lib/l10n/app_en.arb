@@ -22078,11 +22078,11 @@
   },
   "danceCheckTooltip": "Choreography check (experimental)",
   "@danceCheckTooltip": {
-    "description": "Tooltip and screen reader label of the chip on a contra dance's details and in the dance editor that shows what the experimental choreography check found (#1031)."
+    "description": "Tooltip and screen reader label of the strip at the bottom of a contra dance's details card, and of the button in the dance editor, that show what the experimental choreography check found (#1031)."
   },
   "danceCheckRunning": "Checking choreography…",
   "@danceCheckRunning": {
-    "description": "Chip label on a contra dance's details and in the dance editor while the experimental choreography check runs."
+    "description": "Label of the strip at the bottom of a contra dance's details card, and of the button in the dance editor, while the experimental choreography check runs."
   },
   "danceCheckWorks": "Verified",
   "@danceCheckWorks": {
