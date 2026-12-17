@@ -9370,7 +9370,7 @@
   },
   "performSlotPositionAlternate": "Slot {current} of {total} · alternate {alternate} of {alternates}",
   "@performSlotPositionAlternate": {
-    "description": "Position line in the program Perform footer while an alternate dance is shown in place of the slot's planned dance: which slot, then which of that slot's alternates is showing. Same wording for 'Slot {current} of {total}' as performSlotPosition. Keep it short; the footer is narrow.",
+    "description": "What screen readers hear for the program Perform footer's position readout while an alternate dance is shown in place of the slot's planned dance: which slot, then which of that slot's alternates is showing. On screen it is split over two lines, performSlotPosition and performAlternatePosition; use the same words as those two.",
     "placeholders": {
       "current": {
         "type": "int",
@@ -9387,6 +9387,20 @@
       "alternates": {
         "type": "int",
         "example": "3"
+      }
+    }
+  },
+  "performAlternatePosition": "alternate {alternate} of {alternates}",
+  "@performAlternatePosition": {
+    "description": "Second line of the program Perform footer's position readout while an alternate dance is shown in place of the slot's planned dance, under 'Slot {current} of {total}' (performSlotPosition): which of that slot's alternates is showing. Visually the two lines read as performSlotPositionAlternate, which is what screen readers hear; use the same words as the second half of that string. Keep it short; the footer is narrow.",
+    "placeholders": {
+      "alternate": {
+        "type": "int",
+        "example": "2"
+      },
+      "alternates": {
+        "type": "int",
+        "example": "2"
       }
     }
   },

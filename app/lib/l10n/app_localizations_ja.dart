@@ -6788,13 +6788,18 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
+  String performAlternatePosition(int alternate, int alternates) {
+    return '代替 $alternate/$alternates';
+  }
+
+  @override
   String performResumeDanceChanged(int slot) {
-    return '終了後にスロット $slot のダンスが変更されたため、スロットのタイマーを最初からやり直しました。プログラムの時計はそのままです。';
+    return 'パフォームを終了した後にスロット $slot のダンスが変更されたため、スロットのタイマーを最初からやり直しました。プログラムの時計はそのままです。';
   }
 
   @override
   String performResumeSlotChanged(int slot) {
-    return '終了後にスロット $slot が変更されたため、スロットのタイマーを最初からやり直しました。プログラムの時計はそのままです。';
+    return 'パフォームを終了した後にスロット $slot が変更されたため、スロットのタイマーを最初からやり直しました。プログラムの時計はそのままです。';
   }
 
   @override

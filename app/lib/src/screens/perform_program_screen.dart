@@ -790,7 +790,17 @@ class _PerformProgramScreenState extends State<PerformProgramScreen>
     _refreshElapsed();
     _slotStartSeconds = _elapsed.value;
     _walkthroughEndedAt = null;
+    _dropResumeNotice();
+  }
+
+  /// Removes the resume notice. If it had keyboard focus, focus goes back to
+  /// the screen, whose keys move between slots; otherwise it could fall to a
+  /// toolbar button outside them.
+  void _dropResumeNotice() {
+    if (_resumeNotice == null) return;
     _resumeNotice = null;
+    _resumeNoticeFocused = false;
+    if (_resumeNoticeFocus.hasFocus) _focusNode.requestFocus();
   }
 
   /// Marks the walkthrough as ended (dance started) at the current slot-elapsed
@@ -965,11 +975,26 @@ class _PerformProgramScreenState extends State<PerformProgramScreen>
     if (!mounted) return;
     SemanticsService.sendAnnouncement(
       View.of(context),
-      AppLocalizations.of(
-        context,
-      ).performSlotPosition(_groupIndex + 1, _groups.length),
+      _positionLabel(AppLocalizations.of(context)),
       Directionality.maybeOf(context) ?? TextDirection.ltr,
     );
+  }
+
+  /// The position as a screen reader hears it: "Slot 2 of 9", or while an
+  /// alternate shows "Slot 2 of 9 · alternate 2 of 2" (#3084). Each group
+  /// remembers the member it showed, so coming back to a slot can show an
+  /// alternate again; the announcement then names it, as the footer does.
+  String _positionLabel(AppLocalizations l10n) {
+    final members = _membersOf(_groups[_groupIndex]);
+    final member = _selectedMember[_groupIndex].clamp(0, members.length - 1);
+    return member == 0
+        ? l10n.performSlotPosition(_groupIndex + 1, _groups.length)
+        : l10n.performSlotPositionAlternate(
+            _groupIndex + 1,
+            _groups.length,
+            member,
+            members.length - 1,
+          );
   }
 
   List<ProgramSlot> _membersOf(ProgramSlotGroup group) => [
@@ -2018,14 +2043,7 @@ class _PerformProgramScreenState extends State<PerformProgramScreen>
                             child: Column(
                               mainAxisSize: MainAxisSize.min,
                               children: [
-                                FittedBox(
-                                  fit: BoxFit.scaleDown,
-                                  child: Text(
-                                    _positionText(l10n),
-                                    key: const ValueKey('perform-position'),
-                                    style: textTheme.titleMedium,
-                                  ),
-                                ),
+                                _buildPosition(l10n, textTheme),
                                 const SizedBox(height: 2),
                                 _buildTimingLine(slot, textTheme),
                               ],
@@ -2066,20 +2084,42 @@ class _PerformProgramScreenState extends State<PerformProgramScreen>
     );
   }
 
-  /// The footer's position line: "Slot 2 of 9", naming the alternate while
-  /// one is showing ("Slot 2 of 9 · alternate 2 of 2", #3084) so a temporary
-  /// Show alternate is never mistaken for the planned dance.
-  String _positionText(AppLocalizations l10n) {
+  /// The footer's position readout: "Slot 2 of 9", and while an alternate is
+  /// showing a second line naming it, "alternate 2 of 2" (#3084), so a
+  /// temporary Show alternate is never mistaken for the planned dance. Two
+  /// lines rather than one long one, so neither has to shrink far to fit a
+  /// narrow footer at a large text size; a screen reader hears them as one
+  /// sentence, "Slot 2 of 9 · alternate 2 of 2".
+  Widget _buildPosition(AppLocalizations l10n, TextTheme textTheme) {
     final members = _membersOf(_groups[_groupIndex]);
     final member = _selectedMember[_groupIndex].clamp(0, members.length - 1);
-    return member == 0
-        ? l10n.performSlotPosition(_groupIndex + 1, _groups.length)
-        : l10n.performSlotPositionAlternate(
-            _groupIndex + 1,
-            _groups.length,
-            member,
-            members.length - 1,
-          );
+    final slotLine = FittedBox(
+      fit: BoxFit.scaleDown,
+      child: Text(
+        l10n.performSlotPosition(_groupIndex + 1, _groups.length),
+        key: const ValueKey('perform-position'),
+        style: textTheme.titleMedium,
+      ),
+    );
+    if (member == 0) return slotLine;
+    return Semantics(
+      label: _positionLabel(l10n),
+      excludeSemantics: true,
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          slotLine,
+          FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Text(
+              l10n.performAlternatePosition(member, members.length - 1),
+              key: const ValueKey('perform-position-alternate'),
+              style: textTheme.titleSmall,
+            ),
+          ),
+        ],
+      ),
+    );
   }
 
   /// The text of [_resumeNotice], naming the slot as the footer does.
@@ -2110,10 +2150,12 @@ class _PerformProgramScreenState extends State<PerformProgramScreen>
     // so it reads against the surface round the banner whatever the banner's
     // own colour. Its space is kept when unfocused, so focus moves nothing.
     final ring = ext.focusRingWidth;
+    final colors = performResumeNoticeColors(scheme);
     final banner = DecoratedBox(
       key: const ValueKey('perform-resume-notice'),
       decoration: BoxDecoration(
-        color: scheme.secondaryContainer,
+        color: colors.fill,
+        border: Border.all(color: colors.border),
         borderRadius: BorderRadius.circular(12),
       ),
       child: NotificationListener<ScrollMetricsNotification>(
@@ -2121,7 +2163,12 @@ class _PerformProgramScreenState extends State<PerformProgramScreen>
           final scrolls = notification.metrics.maxScrollExtent > 0;
           if (scrolls != _resumeNoticeScrolls) {
             WidgetsBinding.instance.addPostFrameCallback((_) {
-              if (mounted) setState(() => _resumeNoticeScrolls = scrolls);
+              if (!mounted) return;
+              setState(() => _resumeNoticeScrolls = scrolls);
+              // It fits again (a rotation, say): no longer a focus stop.
+              if (!scrolls && _resumeNoticeFocus.hasFocus) {
+                _focusNode.requestFocus();
+              }
             });
           }
           return false;
@@ -2135,13 +2182,13 @@ class _PerformProgramScreenState extends State<PerformProgramScreen>
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Icon(Icons.info_outline, color: scheme.onSecondaryContainer),
+                Icon(Icons.info_outline, color: colors.foreground),
                 const SizedBox(width: 12),
                 Expanded(
                   child: Text(
                     _resumeNoticeText(AppLocalizations.of(context)),
                     style: textTheme.bodyLarge?.copyWith(
-                      color: scheme.onSecondaryContainer,
+                      color: colors.foreground,
                     ),
                   ),
                 ),
@@ -2518,6 +2565,20 @@ class _PerformProgramScreenState extends State<PerformProgramScreen>
     return null;
   }
 }
+
+/// The colours of the Perform resume notice in [scheme] (#3084): the
+/// banner's [fill], the [foreground] of its text and info icon, and the
+/// 1 dp [border] that marks its edge on the card area in palettes whose fill
+/// is close to their surface. A test holds the foreground to AA text
+/// contrast on the fill, and the border to 3:1 against the surface, in every
+/// built-in palette and the stage theme.
+({Color fill, Color foreground, Color border}) performResumeNoticeColors(
+  ColorScheme scheme,
+) => (
+  fill: scheme.secondaryContainer,
+  foreground: scheme.onSecondaryContainer,
+  border: scheme.outline,
+);
 
 /// Why a resumed card did not come back as it was left (#3084).
 enum _ResumeNotice {

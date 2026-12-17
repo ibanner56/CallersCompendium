@@ -154,6 +154,27 @@ Future<void> _tap(WidgetTester tester, String key) async {
 String _text(WidgetTester tester, String key) =>
     tester.widget<Text>(find.byKey(ValueKey(key))).data!;
 
+final _alternateLine = find.byKey(const ValueKey('perform-position-alternate'));
+
+/// The footer's position readout as a screen reader hears it: "Slot 2 of 9",
+/// or, while an alternate shows, the one sentence its two lines make.
+String _position(WidgetTester tester) {
+  if (_alternateLine.evaluate().isEmpty) {
+    return _text(tester, 'perform-position');
+  }
+  final semantics = tester.widget<Semantics>(
+    find
+        .ancestor(
+          of: _alternateLine,
+          matching: find.byWidgetPredicate(
+            (w) => w is Semantics && w.properties.label != null,
+          ),
+        )
+        .first,
+  );
+  return semantics.properties.label!;
+}
+
 int _seconds(WidgetTester tester, String key) {
   final parts = _text(tester, key).split(':').map(int.parse).toList();
   return parts.fold(0, (total, part) => total * 60 + part);
@@ -232,11 +253,17 @@ void main() {
     await tester.pump(const Duration(seconds: 12));
     await _tap(tester, 'perform-timer-pause');
 
-    final position = _text(tester, 'perform-position');
+    final position = _position(tester);
     final clock = _text(tester, 'perform-clock');
     final slot = _text(tester, 'perform-slot-elapsed');
     final mark = _text(tester, 'perform-walkthrough-actual');
     expect(position, _en.performSlotPositionAlternate(2, 3, 2, 2));
+    // On screen it is two lines: the slot, then the alternate.
+    expect(_text(tester, 'perform-position'), _en.performSlotPosition(2, 3));
+    expect(
+      _text(tester, 'perform-position-alternate'),
+      _en.performAlternatePosition(2, 2),
+    );
     expect(slot, '0:42');
     final before = (await repos.programs.getById('p1'))!;
 
@@ -244,7 +271,7 @@ void main() {
     await _enter(tester);
 
     expect(_cardTitle('Alt Two'), findsOneWidget);
-    expect(_text(tester, 'perform-position'), position);
+    expect(_position(tester), position);
     expect(_text(tester, 'perform-clock'), clock);
     expect(_text(tester, 'perform-slot-elapsed'), slot);
     expect(_paused(tester), isTrue);
@@ -266,7 +293,29 @@ void main() {
     // Previous / Show alternate / Next still work from the resumed card.
     await _tap(tester, 'perform-alt-swap');
     expect(_cardTitle('Second Dance'), findsOneWidget);
-    expect(_text(tester, 'perform-position'), _en.performSlotPosition(2, 3));
+    expect(_position(tester), _en.performSlotPosition(2, 3));
+    expect(_alternateLine, findsNothing);
+  });
+
+  testWidgets('coming back to a slot that shows an alternate announces the '
+      'alternate, as the footer shows it', (tester) async {
+    final announcements = recordAnnouncements();
+    final repos = await _seed([
+      _slot('s1', danceId: 'd1'),
+      _slot('s2', danceId: 'd2'),
+      _slot('s2a', danceId: 'd4', isAlt: true),
+      _slot('s3', danceId: 'd3'),
+    ]);
+    await _pumpSummary(tester, repos);
+    await _enter(tester);
+    await _tap(tester, 'perform-next');
+    await _tap(tester, 'perform-alt-swap');
+    await _tap(tester, 'perform-next');
+    announcements.clear();
+    await _tap(tester, 'perform-prev');
+    final label = _en.performSlotPositionAlternate(2, 3, 1, 1);
+    expect(_position(tester), label);
+    expect(announcements, [label]);
   });
 
   testWidgets('the primary card resumes by slot id after a reorder made '
@@ -287,7 +336,7 @@ void main() {
     await _edit(tester, repos, [s2, s1, s3]);
     await _enter(tester);
 
-    expect(_text(tester, 'perform-position'), _en.performSlotPosition(1, 3));
+    expect(_position(tester), _en.performSlotPosition(1, 3));
     expect(_cardTitle('Second Dance'), findsOneWidget);
     _expectSlotTimingKept(tester, before);
     expect(_notice, findsNothing);
@@ -315,7 +364,7 @@ void main() {
     await _edit(tester, repos, [s2, s3, s1]);
     await _enter(tester);
 
-    expect(_text(tester, 'perform-position'), _en.performSlotPosition(3, 3));
+    expect(_position(tester), _en.performSlotPosition(3, 3));
     expect(_cardTitle('First Dance'), findsOneWidget);
     _expectSlotTimingKept(tester, before);
   });
@@ -345,7 +394,7 @@ void main() {
     await _enter(tester);
 
     final message = _en.performResumeDanceChanged(2);
-    expect(_text(tester, 'perform-position'), _en.performSlotPosition(2, 2));
+    expect(_position(tester), _en.performSlotPosition(2, 2));
     expect(_cardTitle('Third Dance'), findsOneWidget);
     expect(_text(tester, 'perform-slot-elapsed'), '0:00');
     expect(_text(tester, 'perform-clock'), clock);
@@ -395,7 +444,7 @@ void main() {
 
     await _edit(tester, repos, [s2, s1, s3]);
     await _enter(tester);
-    expect(_text(tester, 'perform-position'), _en.performSlotPosition(1, 3));
+    expect(_position(tester), _en.performSlotPosition(1, 3));
     expect(find.text('Announcements'), findsOneWidget);
     _expectSlotTimingKept(tester, before);
     expect(_notice, findsNothing);
@@ -403,7 +452,7 @@ void main() {
 
     await _edit(tester, repos, [_slot('s2', text: 'Raffle'), s1, s3]);
     await _enter(tester);
-    expect(_text(tester, 'perform-position'), _en.performSlotPosition(1, 3));
+    expect(_position(tester), _en.performSlotPosition(1, 3));
     expect(find.text('Raffle'), findsOneWidget);
     expect(_text(tester, 'perform-slot-elapsed'), '0:00');
     expect(
@@ -438,7 +487,7 @@ void main() {
     await _enter(tester);
 
     final message = _en.performResumeSlotRemoved(2);
-    expect(_text(tester, 'perform-position'), _en.performSlotPosition(2, 2));
+    expect(_position(tester), _en.performSlotPosition(2, 2));
     expect(_cardTitle('Third Dance'), findsOneWidget);
     expect(_text(tester, 'perform-slot-elapsed'), '0:00');
     expect(_text(tester, 'perform-clock'), clock);
@@ -470,7 +519,7 @@ void main() {
     await _edit(tester, repos, [s0, s1, s2, s3]);
     await _enter(tester);
 
-    expect(_text(tester, 'perform-position'), _en.performSlotPosition(3, 4));
+    expect(_position(tester), _en.performSlotPosition(3, 4));
     expect(_cardTitle('Second Dance'), findsOneWidget);
     expect(_text(tester, 'perform-slot-elapsed'), '0:00');
     expect(
@@ -577,7 +626,7 @@ void main() {
           primarySlotId: 's3',
         ),
       );
-      expect(_text(tester, 'perform-position'), _en.performSlotPosition(2, 2));
+      expect(_position(tester), _en.performSlotPosition(2, 2));
       expect(_text(tester, 'perform-slot-elapsed'), '0:40');
       expect(_marked(tester), isFalse);
     });
@@ -609,17 +658,26 @@ void main() {
       expect(tester.takeException(), isNull);
       final screen = Offset.zero & const Size(360, 740);
 
-      final position = find.byKey(const ValueKey('perform-position'));
-      expect(
-        _text(tester, 'perform-position'),
-        _en.performSlotPositionAlternate(2, 9, 2, 2),
-      );
+      expect(_position(tester), _en.performSlotPositionAlternate(2, 9, 2, 2));
       final bar = tester.getRect(find.byType(BottomAppBar));
-      final positionRect = tester.getRect(position);
-      expect(bar.contains(positionRect.topLeft), isTrue);
-      expect(bar.contains(positionRect.bottomRight), isTrue);
-      final positionText = tester.renderObject<RenderParagraph>(position);
-      expect(positionText.didExceedMaxLines, isFalse);
+      for (final line in [
+        find.byKey(const ValueKey('perform-position')),
+        _alternateLine,
+      ]) {
+        final rect = tester.getRect(line);
+        expect(bar.contains(rect.topLeft), isTrue);
+        expect(bar.contains(rect.bottomRight), isTrue);
+      }
+      // Neither line is squeezed below the timing line under it: as one long
+      // line, the alternate's readout scaled to a third of its height.
+      final clockHeight = tester
+          .getRect(find.byKey(const ValueKey('perform-clock')))
+          .height;
+      expect(
+        tester.getRect(find.byKey(const ValueKey('perform-position'))).height,
+        greaterThan(clockHeight * 1.5),
+      );
+      expect(tester.getRect(_alternateLine).height, greaterThan(clockHeight));
 
       final noticeText = find.descendant(
         of: _notice,
@@ -627,10 +685,15 @@ void main() {
       );
       expect(noticeText, findsOneWidget);
       final paragraph = tester.renderObject<RenderParagraph>(noticeText);
-      expect(paragraph.didExceedMaxLines, isFalse);
       // It wraps onto several lines rather than running off the card.
       final fontSize = tester.widget<Text>(noticeText).style!.fontSize!;
       expect(paragraph.size.height, greaterThan(fontSize * 2 * 2));
+      // The banner is drawn in the notice colours, with its 1 dp border.
+      final colors = performResumeNoticeColors(AppColorSchemes.highContrast);
+      final decoration =
+          tester.widget<DecoratedBox>(_notice).decoration as BoxDecoration;
+      expect(decoration.color, colors.fill);
+      expect(decoration.border, Border.all(color: colors.border));
       final noticeRect = tester.getRect(_notice);
       expect(screen.contains(noticeRect.topLeft), isTrue);
       expect(screen.contains(noticeRect.bottomRight), isTrue);
@@ -679,10 +742,7 @@ void main() {
         _noticeScroll(tester).maxScrollExtent,
       );
       // Pressing on past the end keeps the caller on this card.
-      expect(
-        _text(tester, 'perform-position'),
-        _en.performSlotPositionAlternate(2, 9, 2, 2),
-      );
+      expect(_position(tester), _en.performSlotPositionAlternate(2, 9, 2, 2));
       expect(_notice, findsOneWidget);
       for (var i = 0; i < 10; i++) {
         await tester.sendKeyEvent(LogicalKeyboardKey.pageUp);
@@ -701,6 +761,18 @@ void main() {
         tester.getRect(noticeText).bottom,
         lessThanOrEqualTo(noticeRect.bottom),
       );
+
+      // Leaving the card from the focused notice (→) drops the notice and
+      // hands focus back to the screen, whose keys keep moving between slots.
+      _noticeFocus(tester).requestFocus();
+      await tester.pump();
+      await tester.sendKeyEvent(LogicalKeyboardKey.arrowRight);
+      await tester.pumpAndSettle();
+      expect(_notice, findsNothing);
+      expect(_position(tester), _en.performSlotPosition(3, 9));
+      await tester.sendKeyEvent(LogicalKeyboardKey.arrowRight);
+      await tester.pumpAndSettle();
+      expect(_position(tester), _en.performSlotPosition(4, 9));
     });
 
     testWidgets('at 1× the notice fits, does not scroll and is no focus '
@@ -737,18 +809,22 @@ void main() {
       'system light': AppColorSchemes.light,
       'system dark': AppColorSchemes.dark,
       for (final selection in AppThemeSelection.values)
-        if (selection.scheme case final scheme?) selection.name: scheme,
+        selection.name: ?selection.scheme,
     };
     expect(schemes.length, greaterThan(30));
     for (final MapEntry(key: name, value: scheme) in schemes.entries) {
-      // Text and the info icon share onSecondaryContainer.
+      final colors = performResumeNoticeColors(scheme);
+      // Text and the info icon share the foreground.
       expect(
-        Wcag.contrastRatio(
-          scheme.onSecondaryContainer,
-          scheme.secondaryContainer,
-        ),
+        Wcag.contrastRatio(colors.foreground, colors.fill),
         greaterThanOrEqualTo(Wcag.aaText),
         reason: '$name: notice text',
+      );
+      // The border marks the banner's edge on the card area.
+      expect(
+        Wcag.contrastRatio(colors.border, scheme.surface),
+        greaterThanOrEqualTo(Wcag.aaNonText),
+        reason: '$name: notice border on the surface',
       );
       // The app's focus ring, drawn outside the banner with a gap, against
       // the surface round it.

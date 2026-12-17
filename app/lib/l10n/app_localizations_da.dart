@@ -7075,6 +7075,11 @@ class AppLocalizationsDa extends AppLocalizations {
   }
 
   @override
+  String performAlternatePosition(int alternate, int alternates) {
+    return 'alternativ $alternate af $alternates';
+  }
+
+  @override
   String performResumeDanceChanged(int slot) {
     return 'Dansen i slot $slot er ændret, siden du gik, så slot-timeren er startet forfra. Programuret bevares.';
   }

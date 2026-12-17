@@ -7010,6 +7010,10 @@
   "@performSlotPositionAlternate": {
     "x-sourceSha256": "07a04a22b18f4842fe2d1bff604ec2610d2ec93d72ad4cfd7ca2b108de6474cb"
   },
+  "performAlternatePosition": "alternatief {alternate} van {alternates}",
+  "@performAlternatePosition": {
+    "x-sourceSha256": "6796ad3700e91fd288f89042159671da8d47758d9b600302390ca0ac0bb66f53"
+  },
   "performResumeDanceChanged": "De dans in slot {slot} is gewijzigd sinds je wegging, dus de slottimer is opnieuw gestart. De programmaklok blijft bewaard.",
   "@performResumeDanceChanged": {
     "x-sourceSha256": "9db8a64c65bdd3b7f07f7518f2f8563094ab683c986c5644f404d7da1ae826d2"

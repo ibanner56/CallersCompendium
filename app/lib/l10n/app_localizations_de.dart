@@ -7132,6 +7132,11 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
+  String performAlternatePosition(int alternate, int alternates) {
+    return 'Alternative $alternate von $alternates';
+  }
+
+  @override
   String performResumeDanceChanged(int slot) {
     return 'Der Tanz in Slot $slot hat sich geändert, seit du gegangen bist, daher startet sein Slot-Timer neu. Die Programmuhr bleibt erhalten.';
   }
