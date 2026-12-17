@@ -14,6 +14,7 @@ import 'package:compendium_app/src/data/settings_keys.dart';
 import 'package:compendium_app/src/screens/perform_program_screen.dart';
 import 'package:compendium_app/src/screens/perform_swap_sheet.dart';
 import 'package:compendium_app/src/search/collection_data.dart';
+import 'package:compendium_app/src/theme/app_spacing.dart';
 
 import 'support/test_repositories.dart';
 import 'support/fake_wakelock.dart';
@@ -1257,6 +1258,34 @@ void main() {
       final more = rectOf(tester, 'swap-more-filters');
       expect(rects.first.left, closeTo(more.left, 0.5));
       expect(rects.last.right, closeTo(more.right, 0.5));
+    });
+
+    testWidgets('at a width where three would fit but not four, two rows of '
+        'two, never three and one', (tester) async {
+      await openSwap(tester, size: const Size(500, 1600));
+      final natural = [
+        for (final key in keys)
+          tester
+              .renderObject<RenderBox>(_inSwap(find.byKey(ValueKey(key))))
+              .getMaxIntrinsicWidth(double.infinity),
+      ];
+      // What the sheet takes from the view's width besides the chips' row.
+      final margin = 500 - rectOf(tester, 'swap-more-filters').width;
+      // Room for the first three and their gaps, not for the fourth.
+      final row = natural.take(3).reduce((a, b) => a + b) + 2 * AppSpacing.xs;
+      expect(
+        row + 1,
+        lessThan(natural.reduce((a, b) => a + b) + 3 * AppSpacing.xs),
+      );
+      final width = row + 1 + margin;
+      tester.view.physicalSize = Size(width, 1600);
+      await tester.pumpAndSettle();
+      final [type, level, formation, noRepeats] = [
+        for (final key in keys) rectOf(tester, key),
+      ];
+      expect(type.top, level.top);
+      expect(formation.top, noRepeats.top);
+      expect(formation.top, greaterThan(type.top));
     });
 
     testWidgets('at 2x text the chips wrap, still fill the width, and no '
