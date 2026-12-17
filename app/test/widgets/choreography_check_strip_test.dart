@@ -16,6 +16,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'package:compendium_app/l10n/app_localizations_en.dart';
+import 'package:compendium_app/src/data/app_theme_scope.dart';
 import 'package:compendium_app/src/data/choreography_check.dart';
 import 'package:compendium_app/src/theme/app_theme.dart';
 import 'package:compendium_app/src/theme/app_theme_extension.dart';
@@ -184,7 +185,7 @@ void main() {
           expect(leading.icon, icon);
           expect(
             leading.color,
-            AppThemeExtension.statusIconColor(color, scheme),
+            AppThemeExtension.statusIconColor(color, scheme, onContainer: true),
           );
 
           final decoration = _decoration(tester);
@@ -235,7 +236,11 @@ void main() {
       ext.statusDeprecated,
     ]) {
       expect(
-        AppThemeExtension.statusIconColor(token, theme.colorScheme),
+        AppThemeExtension.statusIconColor(
+          token,
+          theme.colorScheme,
+          onContainer: true,
+        ),
         isNot(token),
       );
     }
@@ -261,6 +266,63 @@ void main() {
       find.descendant(of: _strip, matching: find.byType(Material)).first,
     );
     expect((material.shape! as OutlinedBorder).side, BorderSide.none);
+  });
+
+  test('the card tier reaches only the strip: every other status icon is '
+      'as it was before the strip (#3082)', () {
+    // The default icon colour, pinned to its values on main before #3082,
+    // where the card tier would have moved it: the Archived chip's outline
+    // in eleven light palettes and Finalized's green in three.
+    ThemeData themeOf(String name) =>
+        AppTheme.fromScheme(AppThemeSelection.values.byName(name).scheme!);
+    const archived = {
+      'blulocoLight': 0xFF838487,
+      'githubLight': 0xFF858789,
+      'catppuccinLatte': 0xFF7E808A,
+      'gruvboxLight': 0xFF847E6C,
+      // Not main's 0xFF828580: the icon is moved toward onSurface, which
+      // #3082 darkened in this palette (approved). The card tier would make
+      // it 0xFF80837F.
+      'everforestLight': 0xFF828480,
+      'rosePineDawn': 0xFF86828C,
+      'ayuLight': 0xFF868789,
+      'tokyoNightLight': 0xFF737581,
+      'nordLight': 0xFF7A7D84,
+      'kanagawaLotus': 0xFF7F7D6F,
+      'vitesseLight': 0xFF878886,
+    };
+    for (final MapEntry(key: name, value: icon) in archived.entries) {
+      final scheme = themeOf(name).colorScheme;
+      expect(
+        AppThemeExtension.statusIconColor(scheme.outline, scheme).toARGB32(),
+        icon,
+        reason: '$name Archived',
+      );
+    }
+    const finalized = {
+      'light': 0xFF159641,
+      'rosePineDawn': 0xFF46925F,
+      'kanagawaLotus': 0xFF438A5A,
+    };
+    for (final MapEntry(key: name, value: icon) in finalized.entries) {
+      final theme = themeOf(name);
+      final token = theme.extension<AppThemeExtension>()!.statusFinalized;
+      expect(
+        AppThemeExtension.statusIconColor(token, theme.colorScheme).toARGB32(),
+        icon,
+        reason: '$name Finalized',
+      );
+      // The strip's own icon does take the card tier into account.
+      expect(
+        AppThemeExtension.statusIconColor(
+          token,
+          theme.colorScheme,
+          onContainer: true,
+        ).toARGB32(),
+        isNot(icon),
+        reason: '$name Finalized on the card',
+      );
+    }
   });
 
   testWidgets('while it runs: untinted, no info icon, does nothing, and as '

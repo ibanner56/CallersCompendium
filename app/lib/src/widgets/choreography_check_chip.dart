@@ -348,7 +348,12 @@ class ChoreographyCheckStrip extends StatelessWidget {
                   size: iconSize,
                   color: color == null
                       ? null
-                      : AppThemeExtension.statusIconColor(color, scheme),
+                      : AppThemeExtension.statusIconColor(
+                          color,
+                          scheme,
+                          // On the details card (`surfaceContainer`).
+                          onContainer: true,
+                        ),
                 ),
                 const SizedBox(width: AppSpacing.sm),
                 Expanded(child: Text(choreographyCheckText(l10n, result))),

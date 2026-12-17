@@ -242,13 +242,15 @@ to clear AA on the token's 10% tint, laid over the canvas, a card or sheet
 (`surfaceContainerLow`), or the dance details card (`surfaceContainer`, which
 also carries menus and navigation bars; #3082). The token stays at least 3:1
 against those three as a border. A token can still fall just under 3:1 against
-its own tint on the card tier (Finalized's green in Blue Hour, Rosé Pine Dawn
-and Kanagawa Lotus, and the Archived chip's outline in several light palettes),
-so the icon is drawn in `AppThemeExtension.statusIconColor`: the token moved
-toward `onSurface` only as far as it needs to clear 3:1 on the tint over all
-three tiers, and the token itself wherever it already does.
-`palette_contrast_test.dart` checks the label, icon and border in every scheme.
-Chips on dialogs are not covered.
+its own tint, so the icon is drawn in `AppThemeExtension.statusIconColor`: the
+token moved toward `onSurface` only as far as it needs to clear 3:1 on the tint
+over the canvas and `surfaceContainerLow`, and the token itself wherever it
+already does. Only the choreography check's strip, which sits on the details
+card, asks for the icon to clear 3:1 over `surfaceContainer` too
+(`onContainer`); for every other icon that tier is left out, since it would
+darken icons (Finalized's green, the Archived chip's outline) on chips that
+never sit there. `palette_contrast_test.dart` checks the label, icon and border
+in every scheme. Chips on dialogs are not covered.
 
 **Other semantic tokens:**
 

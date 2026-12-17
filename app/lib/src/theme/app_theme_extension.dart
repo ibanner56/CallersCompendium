@@ -177,25 +177,33 @@ class AppThemeExtension extends ThemeExtension<AppThemeExtension> {
   /// with [token] (one of the status tokens above) at [statusTintAlpha].
   ///
   /// [_chipSafe] can only ease a token toward the surface, which lightens the
-  /// icon along with the tint; and a token can clear 3:1 as a border yet fall
-  /// just short against its own tint on the card tier (in several light
-  /// palettes, Finalized's green and the Archived chip's outline do), so that
-  /// no single colour gives both the label 4.5:1 and the icon 3:1 on the
-  /// tint. The icon is therefore moved apart from the token, toward
-  /// `onSurface`, only as far as it needs to clear 3:1 on the tint laid over
-  /// the same three tiers as [_chipSafe]: the canvas, `surfaceContainerLow`
-  /// and `surfaceContainer`. The tint and the border keep
+  /// icon along with the tint, and a token can clear 3:1 as a border yet fall
+  /// just short against its own tint, so that no single colour gives both the
+  /// label 4.5:1 and the icon 3:1 on the tint. The icon is therefore moved
+  /// apart from the token, toward `onSurface`, only as far as it needs to
+  /// clear 3:1 on the tint laid over the canvas and over
+  /// `surfaceContainerLow`, the tiers a status chip sits on. With
+  /// [onContainer] it must also clear 3:1 over `surfaceContainer`: only the
+  /// choreography check's strip asks, as it sits on the dance details card
+  /// (#3082). The card tier is not checked for every icon, where it would
+  /// darken icons (Finalized's green and the Archived chip's outline in
+  /// several light palettes) on chips that never sit on that card. The tint
+  /// and the border keep
   /// [token], so the label and border guarantees are untouched; where the
   /// token already clears 3:1, the icon is the token. If no step clears 3:1
   /// (a custom theme whose `onSurface` itself falls short), the icon is
   /// `onSurface`, the strongest colour on offer, without that guarantee;
   /// `palette_contrast_test.dart` holds every bundled palette to it.
-  static Color statusIconColor(Color token, ColorScheme scheme) {
+  static Color statusIconColor(
+    Color token,
+    ColorScheme scheme, {
+    bool onContainer = false,
+  }) {
     final tints = [
       for (final tier in [
         scheme.surface,
         scheme.surfaceContainerLow,
-        scheme.surfaceContainer,
+        if (onContainer) scheme.surfaceContainer,
       ])
         Color.alphaBlend(token.withValues(alpha: statusTintAlpha), tier),
     ];

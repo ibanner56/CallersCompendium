@@ -218,8 +218,9 @@ void main() {
             // The "Archived" chip (ProgramArchivedChip) is neutral.
             ('archived (outline)', scheme.outline),
           ]) {
-            // A chip sits on the canvas, on a card or bottom sheet (Low), or
-            // on the dance details card (surfaceContainer, #3082).
+            // A chip sits on the canvas or on a card or bottom sheet (Low).
+            // The label and border also hold on the dance details card
+            // (surfaceContainer), where the check's strip sits (#3082).
             for (final (tierRole, tier) in [
               ('surface', scheme.surface),
               ('surfaceContainerLow', scheme.surfaceContainerLow),
@@ -235,13 +236,17 @@ void main() {
                 tint,
                 aaText,
               );
-              // The chip's icon is drawn on that same tint.
-              expectRatio(
-                '$role icon/$role tint on $tierRole',
-                AppThemeExtension.statusIconColor(token, scheme),
-                tint,
-                aaNonText,
-              );
+              // The chip's icon is drawn on that same tint. On the card tier
+              // only the check's strip, which asks for it, is held to 3:1
+              // (below); a status chip never sits there.
+              if (tier != scheme.surfaceContainer) {
+                expectRatio(
+                  '$role icon/$role tint on $tierRole',
+                  AppThemeExtension.statusIconColor(token, scheme),
+                  tint,
+                  aaNonText,
+                );
+              }
             }
             for (final (tierRole, tier) in [
               ('surface', scheme.surface),
@@ -342,7 +347,11 @@ void main() {
                 );
                 expectRatio(
                   '$role strip icon +$overlay',
-                  AppThemeExtension.statusIconColor(token, scheme),
+                  AppThemeExtension.statusIconColor(
+                    token,
+                    scheme,
+                    onContainer: true,
+                  ),
                   fill,
                   aaNonText,
                 );
