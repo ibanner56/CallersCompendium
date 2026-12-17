@@ -1,0 +1,15 @@
+light | match text on match bg | 13.78
+light | current text on current bg | 6.69
+light | match bg vs page surface | 1.15
+light | current bg vs page surface | 6.19
+light | current bg vs match bg | 5.38
+dark | match text on match bg | 7.57
+dark | current text on current bg | 8.01
+dark | match bg vs page surface | 1.86
+dark | current bg vs page surface | 10.54
+dark | current bg vs match bg | 5.67
+high contrast | match text on match bg | 14.87
+high contrast | current text on current bg | 14.87
+high contrast | match bg vs page surface | 14.22
+high contrast | current bg vs page surface | 14.22
+high contrast | current bg vs match bg | 1.00

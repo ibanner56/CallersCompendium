@@ -1,0 +1,14 @@
+collection.md, query "": 482 labelled nodes
+query "emile": 482 labelled nodes; identical to no query: true
+query "fields": 485 labelled nodes; identical to no query: false
+  first difference at node 32:
+    before: "Make your own fields"
+    before: ")."
+    before: "Select a tag chip on a row to add that tag to the Tags filter. The rest of your search stays as it was: the words in the search bar, your other filters, By phrase and Advanced. A tag chip on a dance's own page does the same, and takes you to the Collection. If you reached that page through Quick search over an unsaved dance or program, leaving the editor asks the same question as Back. Keep editing returns to the editor without adding the tag or changing your search; Discard continues to the filtered Collection without another tap."
+    before: "To choose which of these details appear on each row, open Settings ▸ Collection ▸ Collection card fields."
+    after:  "Make your own "
+    after:  "fields"
+    after:  ")."
+    after:  "Select a tag chip on a row to add that tag to the Tags filter. The rest of your search stays as it was: the words in the search bar, your other filters, By phrase and Advanced. A tag chip on a dance's own page does the same, and takes you to the Collection. If you reached that page through Quick search over an unsaved dance or program, leaving the editor asks the same question as Back. Keep editing returns to the editor without adding the tag or changing your search; Discard continues to the filtered Collection without another tap."
+    after:  "To choose which of these details appear on each row, open Settings ▸ Collection ▸ Collection card fields."
+    after:  "The Collection screen with a search query, the Filters panel open, and matching dances visible."

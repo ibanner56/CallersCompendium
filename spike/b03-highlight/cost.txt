@@ -1,0 +1,12 @@
+imports.md: 98915 chars. Debug-mode widget test (JIT, test binding, no rasterization); wall-clock ms of one pump (build + layout + paint) after changing the query.
+parse only: 65.1 ms; parse + mark "spreadsheet": 94.5 ms (mean of 20)
+type "s": median 1240.0 ms (min 1169.9, max 2159.3)
+type "sp": median 995.5 ms (min 891.0, max 1454.0)
+type "spr": median 1253.0 ms (min 862.2, max 1852.1)
+type "spre": median 914.7 ms (min 893.5, max 1178.4)
+type "sprea": median 1025.4 ms (min 938.9, max 1343.1)
+type "spreadsheet": median 972.1 ms (min 938.3, max 1636.1)
+type "": median 965.8 ms (min 794.3, max 1186.5)
+next match (settled): median 960.1 ms (min 876.5, max 1903.1)
+no-op rebuild: median 77.1 ms (min 67.1, max 88.5)
+matches of "s": 5040, "spreadsheet": 18

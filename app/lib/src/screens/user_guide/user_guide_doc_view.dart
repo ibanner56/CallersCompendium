@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:flutter/gestures.dart' show GestureRecognizer;
 import 'package:flutter_markdown_plus/flutter_markdown_plus.dart';
 import 'package:markdown/markdown.dart' as md;
 
@@ -6,6 +7,7 @@ import '../../../l10n/app_localizations.dart';
 import '../../data/reduce_motion_scope.dart';
 import '../../theme/app_motion.dart';
 import '../../theme/app_spacing.dart';
+import 'guide_find_highlight.dart';
 import 'user_guide_docs.dart';
 import '../../theme/app_shapes.dart';
 
@@ -45,7 +47,19 @@ class UserGuideDocView extends StatefulWidget {
     this.anchor,
     this.anchorRequest = 0,
     this.controller,
+    this.findQuery = '',
+    this.currentMatch = -1,
+    this.onMatchCount,
   });
+
+  /// SPIKE (B03): the Find query whose matches are highlighted.
+  final String findQuery;
+
+  /// SPIKE (B03): the index of the current match, scrolled into view.
+  final int currentMatch;
+
+  /// SPIKE (B03): told how many matches the guide holds.
+  final ValueChanged<int>? onMatchCount;
 
   /// The id of the guide being shown (relative to `assets/docs/user`).
   final String docId;
@@ -101,6 +115,26 @@ class _UserGuideDocViewState extends State<UserGuideDocView> {
         oldWidget.anchorRequest != widget.anchorRequest) {
       _scheduleAnchorScroll();
     }
+    if (widget.currentMatch >= 0 &&
+        (oldWidget.currentMatch != widget.currentMatch ||
+            oldWidget.findQuery != widget.findQuery)) {
+      _scheduleRevealMatch();
+    }
+  }
+
+  final GlobalKey _bodyKey = GlobalKey(debugLabel: 'user guide body');
+
+  void _scheduleRevealMatch() {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final ctx = _bodyKey.currentContext;
+      if (!mounted || ctx == null) return;
+      final reduceMotion = ReduceMotionScope.of(context);
+      revealCurrentMatch(
+        ctx,
+        GuideHighlightColors.of(Theme.of(context).colorScheme),
+        duration: reduceMotion ? Duration.zero : AppMotion.medium,
+      );
+    });
   }
 
   @override
@@ -144,7 +178,15 @@ class _UserGuideDocViewState extends State<UserGuideDocView> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final headings = _AnchoredHeadingBuilder(keyForSlug: _keyForSlug);
+    final colors = GuideHighlightColors.of(theme.colorScheme);
+    final headings = _AnchoredHeadingBuilder(
+      keyForSlug: _keyForSlug,
+      marks: GuideMarkBuilder(
+        colors: colors,
+        onTapLink: widget.onTapLink,
+        recognizers: <GestureRecognizer>[],
+      ),
+    );
     return SingleChildScrollView(
       key: ValueKey('user-guide-scroll-${widget.docId}'),
       controller: _controller,
@@ -177,15 +219,14 @@ class _UserGuideDocViewState extends State<UserGuideDocView> {
           // flutter_markdown_plus moves to material_ui.
           // ignore: deprecated_member_use
           MaterialUiCompatibilityBridge(
-            child: Markdown(
-              key: ValueKey('user-guide-doc-${widget.docId}'),
+            child: HighlightingMarkdownBody(
+              key: _bodyKey,
               data: widget.data,
-              selectable: true,
-              // The enclosing scroll view does the scrolling; the renderer's own list
-              // must lay every block out so heading anchors are reachable.
-              shrinkWrap: true,
-              physics: const NeverScrollableScrollPhysics(),
-              padding: EdgeInsets.zero,
+              query: widget.findQuery,
+              currentMatch: widget.currentMatch,
+              colors: colors,
+              onMatchCount: widget.onMatchCount,
+              onTapLink: widget.onTapLink,
               // The app's own toolbar, not the package's default SDK one: the
               // menu is built in the root overlay, outside the bridge, where
               // the SDK one finds neither the app's theme nor the SDK
@@ -215,9 +256,6 @@ class _UserGuideDocViewState extends State<UserGuideDocView> {
                   borderRadius: AppShapes.borderRadiusSmall,
                 ),
               ),
-              onTapLink: (text, href, title) {
-                if (href != null) widget.onTapLink(href);
-              },
               imageBuilder: (uri, title, alt) =>
                   _GuideImage(uri: uri, alt: alt),
             ),
@@ -241,7 +279,10 @@ class _UserGuideDocViewState extends State<UserGuideDocView> {
 /// so rendering the heading's text in the stylesheet's heading style matches
 /// what the default renderer produces.
 class _AnchoredHeadingBuilder extends MarkdownElementBuilder {
-  _AnchoredHeadingBuilder({required this.keyForSlug});
+  _AnchoredHeadingBuilder({required this.keyForSlug, required this.marks});
+
+  /// SPIKE (B03): renders highlighted matches inside the heading.
+  final GuideMarkBuilder marks;
 
   /// Returns the stable key the view uses to locate a heading by slug.
   final GlobalKey Function(String slug) keyForSlug;
@@ -264,7 +305,18 @@ class _AnchoredHeadingBuilder extends MarkdownElementBuilder {
     final slug = uses == 0 ? base : '$base-$uses';
     return KeyedSubtree(
       key: keyForSlug(slug),
-      child: SelectableText(text, style: preferredStyle),
+      child: SelectableText.rich(
+        TextSpan(
+          style: preferredStyle,
+          children: [
+            for (final child in element.children ?? const <md.Node>[])
+              if (child is md.Element && child.tag == 'mark')
+                marks.markSpan(child, preferredStyle)
+              else
+                TextSpan(text: child.textContent),
+          ],
+        ),
+      ),
     );
   }
 }

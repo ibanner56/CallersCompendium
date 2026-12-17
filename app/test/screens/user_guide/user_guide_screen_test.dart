@@ -4,6 +4,7 @@ import 'package:flutter_markdown_plus/flutter_markdown_plus.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:compendium_app/src/data/reduce_motion_scope.dart';
+import 'package:compendium_app/src/screens/user_guide/guide_find_highlight.dart';
 import 'package:compendium_app/src/screens/user_guide/user_guide_screen.dart';
 import 'package:compendium_app/src/screens/user_guide/user_guide_doc_view.dart';
 
@@ -50,8 +51,11 @@ String _title(WidgetTester tester) =>
 /// [href], exercising the real classify-and-act wiring without depending on the
 /// Markdown renderer's internal tap hit-testing.
 void _tapLink(WidgetTester tester, String href) {
-  final markdown = tester.widget<Markdown>(find.byType(Markdown));
-  markdown.onTapLink!('link', href, '');
+  // SPIKE (B03): the guide renders through HighlightingMarkdownBody.
+  final markdown = tester.widget<HighlightingMarkdownBody>(
+    find.byType(HighlightingMarkdownBody),
+  );
+  markdown.onTapLink(href);
 }
 
 void main() {
@@ -70,7 +74,7 @@ void main() {
     // renders in the shell content area (no self-hosted AppBar).
     expect(_title(tester), 'User guide');
     expect(find.byType(AppBar), findsNothing);
-    expect(find.byType(Markdown), findsOneWidget);
+    expect(find.byType(HighlightingMarkdownBody), findsOneWidget);
     // At the hub there is no back/close affordance — the guide is a shell
     // destination, so the shell nav (not this header) is how you leave it.
     expect(find.byKey(const ValueKey('user-guide-back')), findsNothing);
@@ -163,7 +167,7 @@ void main() {
     expect(_title(tester), 'Settings');
     // The body itself, not just the title: a failed read falls back to a
     // title derived from the file name, which is also "Settings".
-    final markdown = tester.widget<Markdown>(find.byType(Markdown));
+    final markdown = tester.widget<HighlightingMarkdownBody>(find.byType(HighlightingMarkdownBody));
     expect(markdown.data, startsWith('# Settings\n'));
   });
 
