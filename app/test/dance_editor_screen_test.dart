@@ -5814,7 +5814,7 @@ void main() {
     );
 
     testWidgets('on a phone, Save is the check icon, so the title keeps room '
-        'beside Undo, Redo and Delete', (tester) async {
+        'beside Undo, Redo and the ⋮ menu', (tester) async {
       final repos = openTestRepositories();
       await repos.dances.create(_dance(id: 'd1', title: 'Editable'));
       await _pumpEditor(tester, repos, danceId: 'd1');
