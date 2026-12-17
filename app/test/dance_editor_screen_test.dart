@@ -4,8 +4,8 @@ import 'package:compendium_core/compendium_core.dart';
 import 'package:compendium_core/testing.dart';
 import 'package:drift/drift.dart' as drift;
 import 'package:drift/native.dart';
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:compendium_app/src/widgets/app_dropdown_field.dart';
@@ -93,8 +93,6 @@ Future<Dance> _saveAndRead(
   return (await repos.dances.getById(id))!;
 }
 
-/// Pumps a trivial home that pushes the editor, so the editor's Save/pop flow
-/// returns to a real route (mirroring how it is reached in the app).
 /// Whether primary focus is [finder]'s widget or inside it.
 bool _focusIsWithin(Finder finder) {
   final focus = FocusManager.instance.primaryFocus;
@@ -108,6 +106,8 @@ bool _focusIsWithin(Finder finder) {
   return found || focus.context == target;
 }
 
+/// Pumps a trivial home that pushes the editor, so the editor's Save/pop flow
+/// returns to a real route (mirroring how it is reached in the app).
 Future<void> _pumpEditor(
   WidgetTester tester,
   CompendiumRepositories repos, {
@@ -5971,33 +5971,37 @@ void main() {
         expect((await repos.dances.getById('d1'))!.deletedAt, isNull);
       });
 
-      testWidgets('keyboard: arrows then Enter on the menu delete', (
-        tester,
-      ) async {
-        final repos = openTestRepositories();
-        await repos.dances.create(_dance(id: 'd1', title: 'Doomed Dance'));
-        await pumpCompact(tester, repos);
+      testWidgets(
+        'keyboard: Tab to ⋮, Enter opens, Enter on the item deletes',
+        (tester) async {
+          final repos = openTestRepositories();
+          await repos.dances.create(_dance(id: 'd1', title: 'Doomed Dance'));
+          await pumpCompact(tester, repos);
 
-        // Tab until the ⋮ holds focus (it is reachable in the bar's order).
-        var reached = false;
-        for (var i = 0; i < 60 && !reached; i++) {
-          await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+          // Tab until the ⋮ holds focus (it is reachable in the bar's order).
+          var reached = false;
+          for (var i = 0; i < 60 && !reached; i++) {
+            await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+            await tester.pump();
+            reached = _focusIsWithin(overflow);
+          }
+          expect(reached, isTrue, reason: 'Tab never reached the ⋮ menu');
+          await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+          await tester.pumpAndSettle();
+          expect(find.byKey(const ValueKey('delete-dance')), findsOneWidget);
+          await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
           await tester.pump();
-          reached = _focusIsWithin(overflow);
-        }
-        expect(reached, isTrue, reason: 'Tab never reached the ⋮ menu');
-        await tester.sendKeyEvent(LogicalKeyboardKey.enter);
-        await tester.pumpAndSettle();
-        expect(find.byKey(const ValueKey('delete-dance')), findsOneWidget);
-        await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
-        await tester.pump();
-        await tester.sendKeyEvent(LogicalKeyboardKey.enter);
-        await tester.pumpAndSettle();
+          await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+          await tester.pumpAndSettle();
 
-        expect(find.byType(DanceEditorScreen), findsNothing);
-        final deleted = await repos.dances.getById('d1', includeDeleted: true);
-        expect(deleted!.deletedAt, isNotNull);
-      });
+          expect(find.byType(DanceEditorScreen), findsNothing);
+          final deleted = await repos.dances.getById(
+            'd1',
+            includeDeleted: true,
+          );
+          expect(deleted!.deletedAt, isNotNull);
+        },
+      );
 
       testWidgets('a new dance has no ⋮ and no Delete', (tester) async {
         final repos = openTestRepositories();
