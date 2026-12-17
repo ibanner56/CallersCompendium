@@ -84,6 +84,16 @@ Future<void> main() async {
         filter: const FullTextFilter('mineur'),
         sort: SearchSort.title,
       ),
+      // A word with a dash or quote is matched in each of its spellings,
+      // ORed (`ftsPunctuationVariants`): three for a hyphen, ten at most.
+      'All fields, hyphenated word': (
+        filter: const FullTextFilter('do-si-do'),
+        sort: SearchSort.title,
+      ),
+      'All fields, quotes and dashes': (
+        filter: const FullTextFilter("rock-'n'-roll"),
+        sort: SearchSort.title,
+      ),
       'Meter facet (two chips)': (
         filter: const OrFilter([MeterFilter('6/8'), MeterFilter('9/8')]),
         sort: SearchSort.title,
