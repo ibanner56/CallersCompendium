@@ -7042,7 +7042,7 @@
   "@performNoFigures": {
     "x-sourceSha256": "8f22773e556767be04a5cee8f2df5fe2bafb16d8c8b903018a8a7e8688652b09"
   },
-  "performNoFiguresWalkthrough": "フィギュアがまだありません。この踊りにはウォークスルーがあります。",
+  "performNoFiguresWalkthrough": "フィギュアがまだありません。このダンスにはウォークスルーがあります。",
   "@performNoFiguresWalkthrough": {
     "x-sourceSha256": "61204b7269a5a64704e6301d9a30c2bd04b587e7426e57fc2aa8e3412ff0bea6"
   },

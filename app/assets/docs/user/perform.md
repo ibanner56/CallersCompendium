@@ -54,20 +54,23 @@ where the progression happens is marked with an icon labeled *Progression*. Brea
 note slots in a program get a card of their own, with the text in the same
 large type.
 
-Below the figures come the dance's calling notes. Notes that are only spaces
-or blank lines are treated as no notes, and no **Calling notes** heading is shown.
+Calling notes come after the figures. Notes that are only spaces or blank
+lines count as no notes, and no **Calling notes** heading is shown.
+
 When a dance has calling notes but no figures, the notes take the figures'
 place, so a dance you teach from prose is ready to use. A quieter **No figures
-yet.** follows them, so you can still see that no figures are written down.
-A dance with neither notes nor figures shows only **No figures yet.**
-When such a dance has a [walkthrough](./collection.md), the card says **No
-figures yet. This dance has a walkthrough.** with a **Show walkthrough** button
-below it, which opens the same walkthrough as the button in the control band.
-Your calling notes, when there are any, still come first.
+yet.** follows them, so you can still see that no figures are written down. A
+dance with neither notes nor figures shows only **No figures yet.**
+
+When a dance has no figures but has a [walkthrough](./glossary.md#walkthrough),
+whether or not it has notes, the line reads **No figures yet. This dance has a
+walkthrough.** with a **Show walkthrough** button below it. The button opens the
+same walkthrough as the one in the control band, and goes away while the
+walkthrough is open.
 
 If the app cannot read a dance's stored figures, the card says **These figures
-can't be read.** instead of **No figures yet.** Your calling notes (below the warning) and the
-program slot's note remain available, and you can keep using Perform. The
+can't be read.** instead of **No figures yet.** Your calling notes (below the warning) and
+the program slot's note remain available, and you can keep using Perform. The
 warning is part of the card's text sizing; scroll if the card is too long to fit.
 
 Your [dialect](./dialects.md) for the dance's type is applied — or the

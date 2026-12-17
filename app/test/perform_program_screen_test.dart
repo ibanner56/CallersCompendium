@@ -485,6 +485,33 @@ void main() {
     expect(find.byType(PerformWalkthroughOverlay), findsNothing);
   });
 
+  testWidgets('after the card button opens the overlay, the body keeps focus', (
+    tester,
+  ) async {
+    final data = await _dataWith([
+      _dance(
+        id: 'd1',
+        title: 'Prose Dance',
+      ).copyWith(figures: const [], walkthrough: 'Slow circle left'),
+    ]);
+    await _pumpProgram(
+      tester,
+      program: _program([_slot(id: 's1', position: 0, danceId: 'd1')]),
+      data: data,
+    );
+    await tester.tap(
+      find.byKey(const ValueKey('perform-card-show-walkthrough')),
+    );
+    await tester.pumpAndSettle();
+    expect(find.byType(PerformWalkthroughOverlay), findsOneWidget);
+    // The pointer button is gone while the overlay is open.
+    expect(
+      find.byKey(const ValueKey('perform-card-show-walkthrough')),
+      findsNothing,
+    );
+    expect(FocusManager.instance.primaryFocus?.debugLabel, 'perform-program');
+  });
+
   testWidgets('the same dance twice shows each slot its own note', (
     tester,
   ) async {

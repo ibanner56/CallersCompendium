@@ -6847,7 +6847,8 @@ class AppLocalizationsJa extends AppLocalizations {
   String get performNoFigures => 'フィギュアがまだありません。';
 
   @override
-  String get performNoFiguresWalkthrough => 'フィギュアがまだありません。この踊りにはウォークスルーがあります。';
+  String get performNoFiguresWalkthrough =>
+      'フィギュアがまだありません。このダンスにはウォークスルーがあります。';
 
   @override
   String get performDecreaseTextSize => '文字サイズを小さく';

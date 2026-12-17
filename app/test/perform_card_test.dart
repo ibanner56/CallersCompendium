@@ -494,6 +494,51 @@ void main() {
         );
       });
 
+      for (final entry in {
+        'light': AppColorSchemes.light,
+        'dark': AppColorSchemes.dark,
+        'high contrast': AppColorSchemes.highContrast,
+      }.entries) {
+        testWidgets('line and button meet contrast in ${entry.key}', (
+          tester,
+        ) async {
+          await pumpCard(
+            tester,
+            _dance().copyWith(walkthrough: 'Slow circle left'),
+            scheme: entry.value,
+            onShowWalkthrough: () {},
+          );
+          final theme = Theme.of(tester.element(find.text(pointer)));
+          final background = theme.scaffoldBackgroundColor;
+          final line = tester.widget<Text>(find.text(pointer)).style!.color!;
+          expect(
+            Wcag.contrastRatio(line, background),
+            greaterThanOrEqualTo(Wcag.aaText),
+          );
+          final button = tester.widget<TextButton>(
+            find.byKey(const ValueKey('perform-card-show-walkthrough')),
+          );
+          final foreground =
+              button.style!.foregroundColor?.resolve({}) ??
+              theme.colorScheme.primary;
+          expect(
+            Wcag.contrastRatio(foreground, background),
+            greaterThanOrEqualTo(Wcag.aaText),
+          );
+        });
+      }
+
+      testWidgets('no button without a handler (overlay already open)', (
+        tester,
+      ) async {
+        await pumpCard(
+          tester,
+          _dance().copyWith(walkthrough: 'Slow circle left'),
+        );
+        expect(find.text(pointer), findsOneWidget);
+        expect(find.text('Show walkthrough'), findsNothing);
+      });
+
       testWidgets('unreadable figures get no pointer', (tester) async {
         await pumpCard(
           tester,
