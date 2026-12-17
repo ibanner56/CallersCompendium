@@ -10,23 +10,25 @@ import 'support/l10n_harness.dart';
 import 'support/real_fonts.dart';
 import 'support/test_repositories.dart';
 
-/// #3089: at the largest text size the week strip wraps to two rows. The
-/// Programs list must stay usable beside it in a short window (a phone in
-/// landscape) and in a narrow iPad split pane.
+/// #3089: at the largest text size the week strip grows, and wraps to two
+/// rows when seven cells don't fit (as in a 320 dp iPad pane). The Programs
+/// list must stay usable beside it in a short window (a phone in landscape,
+/// where the strip is one taller row) and in a narrow iPad split pane.
 void main() {
   final created = DateTime.utc(2026, 1, 1);
 
   // Landscape iPhone, and a 320 dp iPad split pane (a portrait iPad tall).
   const sizes = {
-    'phone landscape 844x390': Size(844, 390),
-    'iPad split pane 320x1024': Size(320, 1024),
+    'phone landscape 844x390': (Size(844, 390), false),
+    'iPad split pane 320x1024': (Size(320, 1024), true),
   };
 
   for (final entry in sizes.entries) {
+    final (size, wraps) = entry.value;
     testWidgets('${entry.key} at 3.12x: no overflow, list scrolls, a program '
         'row is reachable', (tester) async {
       await loadBundledFonts(tester);
-      await tester.binding.setSurfaceSize(entry.value);
+      await tester.binding.setSurfaceSize(size);
       addTearDown(() => tester.binding.setSurfaceSize(null));
       final repos = openTestRepositories();
       for (var i = 0; i < 12; i++) {
@@ -57,8 +59,13 @@ void main() {
       );
       await tester.pumpAndSettle();
       expect(tester.takeException(), isNull);
+      // One row (a Row) when seven badges fit, two rows (a Column) when not.
+      expect(
+        tester.widget(find.byKey(const ValueKey('weekday-header-strip'))),
+        wraps ? isA<Column>() : isA<Row>(),
+      );
 
-      final window = Rect.fromLTWH(0, 0, entry.value.width, entry.value.height);
+      final window = Rect.fromLTWH(0, 0, size.width, size.height);
       final tiles = find.byType(ProgramListTile);
       expect(tiles, findsWidgets, reason: 'a program row is built');
       // A row's top is on screen, so it can be seen and tapped. (A full row
