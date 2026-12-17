@@ -7109,11 +7109,6 @@ class AppLocalizationsNl extends AppLocalizations {
   }
 
   @override
-  String performAlternatePosition(int alternate, int alternates) {
-    return 'alternatief $alternate van $alternates';
-  }
-
-  @override
   String performResumeDanceChanged(int slot) {
     return 'De dans in slot $slot is gewijzigd sinds je wegging, dus de timer is opnieuw gestart. De programmaklok blijft bewaard.';
   }

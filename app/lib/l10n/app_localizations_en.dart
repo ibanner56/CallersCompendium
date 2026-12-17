@@ -7030,11 +7030,6 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String performAlternatePosition(int alternate, int alternates) {
-    return 'alternate $alternate of $alternates';
-  }
-
-  @override
   String performResumeDanceChanged(int slot) {
     return 'The dance in slot $slot changed since you left, so its timer restarted. The program clock is kept.';
   }

@@ -6788,11 +6788,6 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
-  String performAlternatePosition(int alternate, int alternates) {
-    return '代替 $alternate/$alternates';
-  }
-
-  @override
   String performResumeDanceChanged(int slot) {
     return 'パフォームを終了した後にスロット $slot のダンスが変更されたため、タイマーを最初からやり直しました。プログラムの時計はそのままです。';
   }

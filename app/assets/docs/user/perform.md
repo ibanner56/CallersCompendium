@@ -209,9 +209,8 @@ move you off the dance you are calling.
 
 Between the two buttons, **Slot N of M** shows where you are. A dance and its
 alternates count as one slot, so stepping forward skips past the alternates.
-While you are showing an alternate, a second line under it names the alternate,
-for example **Slot 2 of 9** over **alternate 2 of 2**, and a screen reader
-hears *Slot 2 of 9 · alternate 2 of 2*.
+While you are showing an alternate, the line names it, for example **Slot 2 of
+9 · alternate 2 of 2**, and a screen reader reads it the same way.
 
 **Jump to slot** lists the whole program so you can go anywhere at once — useful
 if plans change mid-evening. Dances are numbered as in your set list, so a

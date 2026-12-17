@@ -1633,12 +1633,7 @@ void main() {
       await tester.tap(find.byKey(const ValueKey('perform-alt-swap')));
       await tester.pump();
       final position = _perfText(tester, 'perform-position');
-      expect(position, 'Slot 2 of 2');
-      const alternate = ValueKey('perform-position-alternate');
-      expect(
-        _perfText(tester, 'perform-position-alternate'),
-        'alternate 1 of 1',
-      );
+      expect(position, 'Slot 2 of 2 · alternate 1 of 1');
 
       // Across the breakpoint and back while Perform is open.
       tester.view.physicalSize = const Size(600, 1200);
@@ -1646,16 +1641,11 @@ void main() {
       tester.view.physicalSize = const Size(1400, 900);
       await tester.pumpAndSettle();
       expect(_perfText(tester, 'perform-position'), position);
-      expect(find.byKey(alternate), findsOneWidget);
       await exitPerform(tester);
 
       await tester.tap(find.byKey(const ValueKey('summary-perform')));
       await tester.pumpAndSettle();
       expect(_perfText(tester, 'perform-position'), position);
-      expect(
-        _perfText(tester, 'perform-position-alternate'),
-        'alternate 1 of 1',
-      );
       expect(
         find.descendant(
           of: find.byType(PerformProgramScreen),

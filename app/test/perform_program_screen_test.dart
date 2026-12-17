@@ -1112,8 +1112,7 @@ void main() {
     expect(find.text('Alternate Dance'), findsOneWidget);
     // Still one navigable position — swapping does not advance — and the
     // position line names the alternate showing (#3084).
-    expect(find.text('Slot 1 of 1'), findsOneWidget);
-    expect(find.text('alternate 1 of 1'), findsOneWidget);
+    expect(find.text('Slot 1 of 1 · alternate 1 of 1'), findsOneWidget);
   });
 
   testWidgets('free-text-only slot renders as a text card (no figures)', (

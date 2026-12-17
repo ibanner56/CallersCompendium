@@ -7172,11 +7172,6 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
-  String performAlternatePosition(int alternate, int alternates) {
-    return 'alternative $alternate sur $alternates';
-  }
-
-  @override
   String performResumeDanceChanged(int slot) {
     return 'La danse du créneau $slot a changé depuis votre départ, son chrono a donc redémarré. Le chrono du programme est conservé.';
   }

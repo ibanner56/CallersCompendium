@@ -10641,7 +10641,7 @@ abstract class AppLocalizations {
   /// **'Slot {current} of {total}'**
   String performSlotPosition(int current, int total);
 
-  /// What screen readers hear for the program Perform footer's position readout while an alternate dance is shown in place of the slot's planned dance: which slot, then which of that slot's alternates is showing. On screen it is split over two lines, performSlotPosition and performAlternatePosition; use the same words as those two.
+  /// Position line in the program Perform footer while an alternate dance is shown in place of the slot's planned dance: which slot, then which of that slot's alternates is showing. Same wording for 'Slot {current} of {total}' as performSlotPosition. Keep it short; the footer is narrow.
   ///
   /// In en, this message translates to:
   /// **'Slot {current} of {total} · alternate {alternate} of {alternates}'**
@@ -10651,12 +10651,6 @@ abstract class AppLocalizations {
     int alternate,
     int alternates,
   );
-
-  /// Second line of the program Perform footer's position readout while an alternate dance is shown in place of the slot's planned dance, under 'Slot {current} of {total}' (performSlotPosition): which of that slot's alternates is showing. Visually the two lines read as performSlotPositionAlternate, which is what screen readers hear; use the same words as the second half of that string. Keep it short; the footer is narrow.
-  ///
-  /// In en, this message translates to:
-  /// **'alternate {alternate} of {alternates}'**
-  String performAlternatePosition(int alternate, int alternates);
 
   /// Notice shown on the Perform card, and announced once to screen readers, when the caller returns to Perform and the slot they were showing now holds a different dance (the program was edited while they were away). Only that slot's timer restarted; the program clock, which times the whole evening, carried on. 'Its timer' is the slot's own clock (performSlotClockLabel) and 'program clock' the footer's clock for the whole program (use the same word as performProgramClockLabel). The maintainer chose this wording on 2026-12-17.
   ///

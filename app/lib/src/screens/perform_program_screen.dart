@@ -2084,43 +2084,20 @@ class _PerformProgramScreenState extends State<PerformProgramScreen>
     );
   }
 
-  /// The footer's position readout: "Slot 2 of 9", and while an alternate is
-  /// showing a second line naming it, "alternate 2 of 2" (#3084), so a
-  /// temporary Show alternate is never mistaken for the planned dance. Two
-  /// lines rather than one long one, so neither has to shrink far to fit a
-  /// narrow footer at a large text size; a screen reader hears them as one
-  /// sentence, "Slot 2 of 9 · alternate 2 of 2".
-  Widget _buildPosition(AppLocalizations l10n, TextTheme textTheme) {
-    final members = _membersOf(_groups[_groupIndex]);
-    final member = _selectedMember[_groupIndex].clamp(0, members.length - 1);
-    final slotLine = FittedBox(
-      fit: BoxFit.scaleDown,
-      child: Text(
-        l10n.performSlotPosition(_groupIndex + 1, _groups.length),
-        key: const ValueKey('perform-position'),
-        style: textTheme.titleMedium,
-      ),
-    );
-    if (member == 0) return slotLine;
-    return Semantics(
-      label: _positionLabel(l10n),
-      excludeSemantics: true,
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          slotLine,
-          FittedBox(
-            fit: BoxFit.scaleDown,
-            child: Text(
-              l10n.performAlternatePosition(member, members.length - 1),
-              key: const ValueKey('perform-position-alternate'),
-              style: textTheme.titleSmall,
-            ),
-          ),
-        ],
-      ),
-    );
-  }
+  /// The footer's position line: "Slot 2 of 9", naming the alternate while
+  /// one is showing ("Slot 2 of 9 · alternate 2 of 2", #3084) so a temporary
+  /// Show alternate is never mistaken for the planned dance. At a large text
+  /// size on a narrow phone the line scales down to fit, as the timing line
+  /// under it does (the maintainer's decision, 2026-12-17).
+  Widget _buildPosition(AppLocalizations l10n, TextTheme textTheme) =>
+      FittedBox(
+        fit: BoxFit.scaleDown,
+        child: Text(
+          _positionLabel(l10n),
+          key: const ValueKey('perform-position'),
+          style: textTheme.titleMedium,
+        ),
+      );
 
   /// The text of [_resumeNotice], naming the slot as the footer does.
   String _resumeNoticeText(AppLocalizations l10n) {
