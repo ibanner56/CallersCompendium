@@ -4643,7 +4643,8 @@ class AppLocalizationsDa extends AppLocalizations {
   String get collectionSearchScopeFigure => 'Figur';
 
   @override
-  String get collectionClearSearchTooltip => 'Ryd søgning og filtre';
+  String get collectionClearSearchTooltip =>
+      'Ryd tekst, filtre, Efter frase og Avanceret';
 
   @override
   String get collectionLoadError =>
@@ -4697,6 +4698,72 @@ class AppLocalizationsDa extends AppLocalizations {
   @override
   String searchToolActiveCount(String tool, int count) {
     return '$tool · $count';
+  }
+
+  @override
+  String searchCriterionLabel(String facet, String value) {
+    return '$facet: $value';
+  }
+
+  @override
+  String searchCriterionRemove(String criterion) {
+    return 'Fjern $criterion';
+  }
+
+  @override
+  String searchCriteriaMore(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '+$count mere',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String searchCriteriaMoreSemantics(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count filtre mere. Vis alle filtre',
+      one: '1 filter mere. Vis alle filtre',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get searchCriteriaAdvancedSemantics =>
+      'Avanceret søgning er slået til. Rediger den';
+
+  @override
+  String get searchCriterionTag => 'Tag';
+
+  @override
+  String get searchCriterionTune => 'Melodi';
+
+  @override
+  String searchCriterionTempoRange(int min, int max) {
+    return '$min–$max BPM';
+  }
+
+  @override
+  String searchCriterionTempoAtLeast(int min) {
+    return '$min BPM eller hurtigere';
+  }
+
+  @override
+  String searchCriterionTempoAtMost(int max) {
+    return '$max BPM eller langsommere';
+  }
+
+  @override
+  String searchCriterionOpValue(String op, String value) {
+    return '$op $value';
+  }
+
+  @override
+  String searchCriterionNumberRange(String lo, String hi) {
+    return '$lo–$hi';
   }
 
   @override
@@ -14627,7 +14694,7 @@ class AppLocalizationsDa extends AppLocalizations {
 
   @override
   String performSwapKeepLevel(String level) {
-    return 'Dette niveau eller lettere: $level';
+    return 'Samme niveau eller lettere: $level';
   }
 
   @override
@@ -14637,6 +14704,22 @@ class AppLocalizationsDa extends AppLocalizations {
 
   @override
   String get performSwapKeepNotInProgram => 'Ikke allerede i aftenens program';
+
+  @override
+  String get performSwapKeepTypeShort => 'Samme type';
+
+  @override
+  String get performSwapKeepLevelShort => 'Samme niveau eller lettere';
+
+  @override
+  String get performSwapKeepFormationShort => 'Samme formation';
+
+  @override
+  String get performSwapKeepNoRepeats => 'Ingen gentagelser';
+
+  @override
+  String get performSwapKeepNoRepeatsSemantic =>
+      'Ingen gentagelser: ikke allerede i aftenens program';
 
   @override
   String get performSwapFiguresHeader => 'Figurer at beholde';

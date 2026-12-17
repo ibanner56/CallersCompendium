@@ -76,6 +76,10 @@ import '../widgets/pinned_while_room_sliver.dart';
 import '../widgets/saved_search_actions.dart';
 import '../widgets/saved_search_field.dart';
 import '../widgets/search_panel_bar.dart';
+import '../widgets/active_criteria_row.dart';
+import '../search/active_criteria.dart';
+import '../data/date_format_scope.dart';
+import '../data/regional_formats.dart';
 import '../widgets/skeleton.dart';
 import '../sync/sync_scope.dart';
 import '../widgets/sync_now_action.dart';
@@ -3942,6 +3946,7 @@ class _DanceListScreenState extends State<DanceListScreen>
     final byPhraseActive = _byPhraseActiveCount();
     return SearchPanelBar(
       storageId: 'collection',
+      below: (context, bar) => _buildCriteriaRow(data, collectionEmpty, bar),
       trailing: OnlineSearchToggle(
         key: const ValueKey('online-search-enable'),
         enabled: _onlineEnabled,
@@ -4031,6 +4036,47 @@ class _DanceListScreenState extends State<DanceListScreen>
         ),
         panel,
       ),
+    );
+  }
+
+  /// The row under the search tools that names each criterion in force as a
+  /// removable chip (#3087): the Filters selections, then Advanced as one
+  /// chip that opens its editor. Only what applies to the search being run:
+  /// while online, Filters (local only) shows nothing, and Advanced shows only
+  /// for a source that takes it. With nothing in force it takes no space.
+  Widget _buildCriteriaRow(
+    CollectionData data,
+    bool collectionEmpty,
+    SearchPanelBarHandle bar,
+  ) {
+    final l10n = AppLocalizations.of(context);
+    const filtersPanel = ValueKey('filters-panel');
+    final criteria = [
+      if (!_onlineEnabled && !collectionEmpty)
+        ...activeFacetCriteria(
+          l10n: l10n,
+          facets: _facets,
+          data: data,
+          panel: filtersPanel,
+          formatDate: (date) => formatEventDate(
+            date,
+            DateFormatScope.of(context),
+            MaterialLocalizations.of(context),
+            l10n,
+          ),
+          deletedCustomFieldNames:
+              _loadedSearch?.deletedCustomFieldNames ?? const {},
+          onChanged: _onFacetsChanged,
+        ),
+    ];
+    final advancedApplies =
+        (!_onlineEnabled || _onlineSource.supportsAdvanced) &&
+        _advancedRoot.toFilter() != null;
+    return ActiveCriteriaRow(
+      criteria: criteria,
+      bar: bar,
+      fallbackPanel: filtersPanel,
+      advancedPanel: advancedApplies ? const ValueKey('advanced-panel') : null,
     );
   }
 

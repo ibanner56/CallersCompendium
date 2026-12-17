@@ -456,6 +456,60 @@ class _EditorHostState extends State<_EditorHost> {
 }
 
 void main() {
+  testWidgets('adding dances: the picker names each filter as a chip, and a '
+      'chip removes only its own (#3087)', (tester) async {
+    final repos = openTestRepositories();
+    for (final (id, name) in [('t1', 'Workshop'), ('t2', 'Easy')]) {
+      // ignore: unused_result
+      await repos.tags.upsert(Tag(id: id, name: name));
+    }
+    await repos.dances.create(
+      _dance(id: 'both', title: 'Both Tags', tagIds: const ['t1', 't2']),
+    );
+    await repos.dances.create(
+      _dance(id: 'easy', title: 'Easy Only', tagIds: const ['t2']),
+    );
+    await repos.dances.create(_dance(id: 'none', title: 'No Tags'));
+    // Tall enough that nothing scrolls: once ensureVisible has scrolled this
+    // layout, the open Filters panel is no longer built (seen before #3087
+    // too).
+    await _pumpBuilder(tester, repos, size: const Size(1200, 3200));
+    final picker = find.byKey(const ValueKey('inline-picker'));
+    Finder inPicker(Finder f) => find.descendant(of: picker, matching: f);
+    Set<String> listed() => {
+      for (final id in ['both', 'easy', 'none'])
+        if (inPicker(
+          find.byKey(ValueKey('picker-tile-$id')),
+        ).evaluate().isNotEmpty)
+          id,
+    };
+    expect(listed(), {'both', 'easy', 'none'});
+
+    final filters = inPicker(
+      find.byKey(const ValueKey('picker-filters-panel')),
+    );
+    await tester.tap(filters);
+    await tester.pumpAndSettle();
+    for (final id in ['t1', 't2']) {
+      final tag = inPicker(find.byKey(ValueKey('tag-$id')));
+      await tester.tap(tag);
+      await tester.pumpAndSettle();
+    }
+    await tester.tap(filters);
+    await tester.pumpAndSettle();
+    expect(listed(), {'both'});
+    expect(inPicker(find.text('Filters · 2')), findsOneWidget);
+    expect(inPicker(find.text('Tag: Workshop')), findsOneWidget);
+    expect(inPicker(find.text('Tag: Easy')), findsOneWidget);
+
+    await tester.tap(inPicker(find.byKey(const ValueKey('criterion-tag-t1'))));
+    await tester.pumpAndSettle();
+    expect(listed(), {'both', 'easy'});
+    expect(inPicker(find.text('Tag: Workshop')), findsNothing);
+    expect(inPicker(find.text('Tag: Easy')), findsOneWidget);
+    expect(inPicker(find.text('Filters · 1')), findsOneWidget);
+  });
+
   testWidgets("a slot row shows Rae Fifer's dance with larks and robins", (
     tester,
   ) async {

@@ -5958,9 +5958,9 @@
   "@collectionSearchScopeFigure": {
     "description": "Local collection search scope restricted to canonical figures."
   },
-  "collectionClearSearchTooltip": "Clear search and filters",
+  "collectionClearSearchTooltip": "Clear text, filters, By phrase and Advanced",
   "@collectionClearSearchTooltip": {
-    "description": "Tooltip for the button that clears the search text and all active filters."
+    "description": "Tooltip and screen-reader label of the clear button in the Collection's (and the dance picker's) search field, and the label of the button offered when a search finds nothing. It clears the whole search, not just the text: the text, every filter, the By phrase rows and the Advanced query; a loaded saved search is let go without being changed. Removing one filter is done from its own chip."
   },
   "collectionLoadError": "Couldn't load the collection. Nothing was changed. Try again.",
   "@collectionLoadError": {
@@ -6043,6 +6043,124 @@
       "count": {
         "type": "int",
         "example": "3"
+      }
+    }
+  },
+  "searchCriterionLabel": "{facet}: {value}",
+  "@searchCriterionLabel": {
+    "description": "One chip in the row of active criteria under the Collection's (and the dance picker's) search tools, naming one filter the search applies, e.g. \"Tag: Workshop\". {facet} is the filter's name, {value} the chosen value.",
+    "placeholders": {
+      "facet": {
+        "type": "String",
+        "example": "Tag"
+      },
+      "value": {
+        "type": "String",
+        "example": "Workshop"
+      }
+    }
+  },
+  "searchCriterionRemove": "Remove {criterion}",
+  "@searchCriterionRemove": {
+    "description": "What screen readers hear, and the tooltip, for a chip in the row of active criteria; activating the chip removes just that criterion from the search. {criterion} is the chip's own text, e.g. \"Tag: Workshop\".",
+    "placeholders": {
+      "criterion": {
+        "type": "String",
+        "example": "Tag: Workshop"
+      }
+    }
+  },
+  "searchCriteriaMore": "{count, plural, other{+{count} more}}",
+  "@searchCriteriaMore": {
+    "description": "Chip at the end of the row of active criteria standing for the criteria that do not fit on its one line; opens the Filters panel, which lists them all. Kept short.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "2"
+      }
+    }
+  },
+  "searchCriteriaMoreSemantics": "{count, plural, =1{1 more filter. Show all filters} other{{count} more filters. Show all filters}}",
+  "@searchCriteriaMoreSemantics": {
+    "description": "What screen readers hear for the \"+N more\" chip in the row of active criteria (searchCriteriaMore).",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "2"
+      }
+    }
+  },
+  "searchCriteriaAdvancedSemantics": "Advanced search is on. Edit it",
+  "@searchCriteriaAdvancedSemantics": {
+    "description": "What screen readers hear for the Advanced chip in the row of active criteria, which opens the Advanced editor; Advanced groups are never split into separate chips."
+  },
+  "searchCriterionTag": "Tag",
+  "@searchCriterionTag": {
+    "description": "The name of one tag criterion in the row of active criteria, as in \"Tag: Workshop\" (the Filters panel's section is the plural \"Tags\")."
+  },
+  "searchCriterionTune": "Tune",
+  "@searchCriterionTune": {
+    "description": "The name of one tune criterion in the row of active criteria, as in \"Tune: Petronella\" (the Filters panel's section is the plural \"Tunes\")."
+  },
+  "searchCriterionTempoRange": "{min}–{max} BPM",
+  "@searchCriterionTempoRange": {
+    "description": "A tempo range criterion's value in the row of active criteria, as in \"Tempo: 100–120 BPM\".",
+    "placeholders": {
+      "min": {
+        "type": "int",
+        "example": "100"
+      },
+      "max": {
+        "type": "int",
+        "example": "120"
+      }
+    }
+  },
+  "searchCriterionTempoAtLeast": "{min} BPM or faster",
+  "@searchCriterionTempoAtLeast": {
+    "description": "A tempo criterion's value with only a slowest tempo set, in the row of active criteria.",
+    "placeholders": {
+      "min": {
+        "type": "int",
+        "example": "100"
+      }
+    }
+  },
+  "searchCriterionTempoAtMost": "{max} BPM or slower",
+  "@searchCriterionTempoAtMost": {
+    "description": "A tempo criterion's value with only a fastest tempo set, in the row of active criteria.",
+    "placeholders": {
+      "max": {
+        "type": "int",
+        "example": "120"
+      }
+    }
+  },
+  "searchCriterionOpValue": "{op} {value}",
+  "@searchCriterionOpValue": {
+    "description": "A custom-field criterion's value in the row of active criteria: the operator the Filters panel shows (\"contains\", \"equals\", \"<\", \">\", \"=\") then the value, as in \"Venue notes: contains hall\".",
+    "placeholders": {
+      "op": {
+        "type": "String",
+        "example": "contains"
+      },
+      "value": {
+        "type": "String",
+        "example": "hall"
+      }
+    }
+  },
+  "searchCriterionNumberRange": "{lo}–{hi}",
+  "@searchCriterionNumberRange": {
+    "description": "A number custom-field criterion's value with the Between operator, in the row of active criteria, as in \"Length: 32–64\".",
+    "placeholders": {
+      "lo": {
+        "type": "String",
+        "example": "32"
+      },
+      "hi": {
+        "type": "String",
+        "example": "64"
       }
     }
   },
@@ -19678,7 +19796,7 @@
   },
   "performSwapKeepFormation": "Same formation: {formation}",
   "@performSwapKeepFormation": {
-    "description": "Chip in Perform's swap sheet: only list dances in the same formation as the dance being swapped. {formation} is the formation's name.",
+    "description": "What screen readers hear for the Same formation chip (performSwapKeepFormationShort) in Perform's swap sheet: only list dances in the same formation as the dance being swapped. {formation} is the formation's name.",
     "placeholders": {
       "formation": {
         "type": "String",
@@ -19686,9 +19804,9 @@
       }
     }
   },
-  "performSwapKeepLevel": "This level or easier: {level}",
+  "performSwapKeepLevel": "Same level or easier: {level}",
   "@performSwapKeepLevel": {
-    "description": "Chip in Perform's swap sheet: only list dances at the level of the dance being swapped or an easier one. {level} is that level's name.",
+    "description": "What screen readers hear for the Same level or easier chip (performSwapKeepLevelShort) in Perform's swap sheet: only list dances at the level of the dance being swapped or an easier one. {level} is that level's name.",
     "placeholders": {
       "level": {
         "type": "String",
@@ -19698,7 +19816,7 @@
   },
   "performSwapKeepType": "Same type: {type}",
   "@performSwapKeepType": {
-    "description": "Chip in Perform's swap sheet, shown only in a program that mixes types: only list dances of the same type (contra, English, square) as the dance being swapped. {type} is the type's name.",
+    "description": "What screen readers hear for the Same type chip (performSwapKeepTypeShort) in Perform's swap sheet: only list dances of the same type (contra, English, square) as the dance being swapped. {type} is the type's name.",
     "placeholders": {
       "type": {
         "type": "String",
@@ -19708,7 +19826,27 @@
   },
   "performSwapKeepNotInProgram": "Not already in tonight's program",
   "@performSwapKeepNotInProgram": {
-    "description": "Chip in Perform's swap sheet, and a switch in Settings ▸ Program ▸ Perform mode ▸ Swap a dance: leave out dances already in this program."
+    "description": "Switch in Settings ▸ Program ▸ Perform mode ▸ Swap a dance: leave out dances already in this program. Perform's swap sheet names the same choice \"No repeats\" (performSwapKeepNoRepeats)."
+  },
+  "performSwapKeepTypeShort": "Same type",
+  "@performSwapKeepTypeShort": {
+    "description": "Chip in Perform's swap sheet: only list dances of the same type (contra, English, square) as the dance being swapped. Kept short so the Keep chips share rows; screen readers hear performSwapKeepType, which names the type."
+  },
+  "performSwapKeepLevelShort": "Same level or easier",
+  "@performSwapKeepLevelShort": {
+    "description": "Chip in Perform's swap sheet: only list dances at the level of the dance being swapped or an easier one. Kept short so the Keep chips share rows; screen readers hear performSwapKeepLevel, which names the level."
+  },
+  "performSwapKeepFormationShort": "Same formation",
+  "@performSwapKeepFormationShort": {
+    "description": "Chip in Perform's swap sheet: only list dances in the same formation as the dance being swapped. Kept short so the Keep chips share rows; screen readers hear performSwapKeepFormation, which names the formation."
+  },
+  "performSwapKeepNoRepeats": "No repeats",
+  "@performSwapKeepNoRepeats": {
+    "description": "Chip in Perform's swap sheet: leave out dances already in tonight's program. Kept short so the Keep chips share rows; screen readers hear performSwapKeepNoRepeatsSemantic."
+  },
+  "performSwapKeepNoRepeatsSemantic": "No repeats: not already in tonight's program",
+  "@performSwapKeepNoRepeatsSemantic": {
+    "description": "What screen readers hear for the No repeats chip (performSwapKeepNoRepeats) in Perform's swap sheet."
   },
   "performSwapFiguresHeader": "Figures to keep",
   "@performSwapFiguresHeader": {

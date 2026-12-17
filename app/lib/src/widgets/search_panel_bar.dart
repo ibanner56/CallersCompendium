@@ -46,6 +46,22 @@ class SearchPanelSpec {
 typedef SearchPanelBarLayout =
     Widget Function(BuildContext context, Widget toggles, Widget panel);
 
+/// What a widget under a [SearchPanelBar]'s toggles can ask of the bar: the
+/// row of active criteria opens a tool from "+N more" or the Advanced chip,
+/// and hands focus to a tool's toggle when the chip that had it goes.
+abstract interface class SearchPanelBarHandle {
+  /// Opens the tool [panel] (leaves it open if it already is).
+  void open(Key panel);
+
+  /// Moves keyboard focus to the toggle of [panel].
+  void focusToggle(Key panel);
+}
+
+/// Builds what sits directly under a [SearchPanelBar]'s toggles, in the same
+/// pinned header: the row of active criteria.
+typedef SearchPanelBarBelow =
+    Widget Function(BuildContext context, SearchPanelBarHandle bar);
+
 /// The search tools (Filters, By phrase, Advanced) as one compact, wrapping row
 /// of toggles, stretched to the full width, above the results, with the open tool's content below it.
 ///
@@ -71,6 +87,7 @@ class SearchPanelBar extends StatefulWidget {
     this.trailing,
     this.layoutBuilder,
     this.initialOpen,
+    this.below,
   });
 
   /// Unique among the bars under one [PageStorage] (one per route).
@@ -92,12 +109,41 @@ class SearchPanelBar extends StatefulWidget {
   /// enabled panel has it.
   final Key? initialOpen;
 
+  /// Built under the row of toggles, as part of it: the row of active
+  /// criteria (`ActiveCriteriaRow`), which can open a tool or focus a toggle
+  /// through the [SearchPanelBarHandle] it is given.
+  final SearchPanelBarBelow? below;
+
   @override
   State<SearchPanelBar> createState() => _SearchPanelBarState();
 }
 
-class _SearchPanelBarState extends State<SearchPanelBar> {
+class _SearchPanelBarState extends State<SearchPanelBar>
+    implements SearchPanelBarHandle {
   Key? _open;
+
+  /// Each toggle's focus, by its panel's key, so [focusToggle] can reach it.
+  final Map<Key, FocusNode> _toggleFocus = {};
+
+  FocusNode _focusFor(Key key) => _toggleFocus.putIfAbsent(
+    key,
+    () => FocusNode(debugLabel: 'SearchPanelBar toggle $key'),
+  );
+
+  @override
+  void open(Key panel) {
+    if (_open == panel) {
+      _revealPanelSoon();
+      return;
+    }
+    _toggle(panel);
+  }
+
+  @override
+  void focusToggle(Key panel) {
+    final node = _toggleFocus[panel];
+    if (node != null && node.context != null) node.requestFocus();
+  }
 
   /// Tools opened at least once while this bar is mounted; kept mounted.
   final Set<Key> _opened = {};
@@ -142,6 +188,9 @@ class _SearchPanelBarState extends State<SearchPanelBar> {
   @override
   void dispose() {
     _announcement?.cancel();
+    for (final node in _toggleFocus.values) {
+      node.dispose();
+    }
     super.dispose();
   }
 
@@ -248,12 +297,20 @@ class _SearchPanelBarState extends State<SearchPanelBar> {
             _PanelToggle(
               panel: panel,
               open: panel.key == _open,
+              focusNode: _focusFor(panel.key),
               onToggle: () => _toggle(panel.key),
             ),
           if (widget.trailing != null) widget.trailing!,
         ],
       ),
     );
+    final below = widget.below;
+    final header = below == null
+        ? toggles
+        : Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [toggles, below(context, this)],
+          );
     final panel = Column(
       key: _panelKey,
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -276,7 +333,7 @@ class _SearchPanelBarState extends State<SearchPanelBar> {
             ),
       ],
     );
-    return (widget.layoutBuilder ?? _stacked)(context, toggles, panel);
+    return (widget.layoutBuilder ?? _stacked)(context, header, panel);
   }
 
   static Widget _stacked(BuildContext context, Widget toggles, Widget panel) =>
@@ -290,11 +347,13 @@ class _PanelToggle extends StatelessWidget {
   const _PanelToggle({
     required this.panel,
     required this.open,
+    required this.focusNode,
     required this.onToggle,
   });
 
   final SearchPanelSpec panel;
   final bool open;
+  final FocusNode focusNode;
   final VoidCallback onToggle;
 
   @override
@@ -325,6 +384,7 @@ class _PanelToggle extends StatelessWidget {
       excludeSemantics: true,
       child: ActionChip(
         key: panel.key,
+        focusNode: focusNode,
         backgroundColor: open && enabled ? scheme.secondaryContainer : null,
         // No leading icon, and padding trimmed all round: the label and chevron
         // say what the chip does, and the three tools plus a [trailing] control

@@ -4430,7 +4430,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get collectionSearchScopeFigure => 'フィギュア';
 
   @override
-  String get collectionClearSearchTooltip => '検索とフィルターをクリア';
+  String get collectionClearSearchTooltip => 'テキスト・フィルター・フレーズで絞り込み・詳細検索をクリア';
 
   @override
   String get collectionLoadError =>
@@ -4483,6 +4483,70 @@ class AppLocalizationsJa extends AppLocalizations {
   @override
   String searchToolActiveCount(String tool, int count) {
     return '$tool・$count';
+  }
+
+  @override
+  String searchCriterionLabel(String facet, String value) {
+    return '$facet：$value';
+  }
+
+  @override
+  String searchCriterionRemove(String criterion) {
+    return '$criterionを削除';
+  }
+
+  @override
+  String searchCriteriaMore(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '+$count件',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String searchCriteriaMoreSemantics(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'ほかにフィルター$count件。すべてのフィルターを表示',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get searchCriteriaAdvancedSemantics => '詳細検索がオンです。編集する';
+
+  @override
+  String get searchCriterionTag => 'タグ';
+
+  @override
+  String get searchCriterionTune => 'チューン';
+
+  @override
+  String searchCriterionTempoRange(int min, int max) {
+    return '$min～$max BPM';
+  }
+
+  @override
+  String searchCriterionTempoAtLeast(int min) {
+    return '$min BPM以上';
+  }
+
+  @override
+  String searchCriterionTempoAtMost(int max) {
+    return '$max BPM以下';
+  }
+
+  @override
+  String searchCriterionOpValue(String op, String value) {
+    return '$op $value';
+  }
+
+  @override
+  String searchCriterionNumberRange(String lo, String hi) {
+    return '$lo～$hi';
   }
 
   @override
@@ -14047,7 +14111,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String performSwapKeepLevel(String level) {
-    return 'このレベル以下：$level';
+    return '同じレベル以下：$level';
   }
 
   @override
@@ -14057,6 +14121,21 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get performSwapKeepNotInProgram => '今夜のプログラムにまだないもの';
+
+  @override
+  String get performSwapKeepTypeShort => '同じタイプ';
+
+  @override
+  String get performSwapKeepLevelShort => '同じレベル以下';
+
+  @override
+  String get performSwapKeepFormationShort => '同じフォーメーション';
+
+  @override
+  String get performSwapKeepNoRepeats => '重複なし';
+
+  @override
+  String get performSwapKeepNoRepeatsSemantic => '重複なし：今夜のプログラムにまだないもの';
 
   @override
   String get performSwapFiguresHeader => '維持するフィギュア';

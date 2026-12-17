@@ -7211,10 +7211,10 @@ abstract class AppLocalizations {
   /// **'Figure'**
   String get collectionSearchScopeFigure;
 
-  /// Tooltip for the button that clears the search text and all active filters.
+  /// Tooltip and screen-reader label of the clear button in the Collection's (and the dance picker's) search field, and the label of the button offered when a search finds nothing. It clears the whole search, not just the text: the text, every filter, the By phrase rows and the Advanced query; a loaded saved search is let go without being changed. Removing one filter is done from its own chip.
   ///
   /// In en, this message translates to:
-  /// **'Clear search and filters'**
+  /// **'Clear text, filters, By phrase and Advanced'**
   String get collectionClearSearchTooltip;
 
   /// Message shown when the collection fails to load.
@@ -7300,6 +7300,78 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{tool} · {count}'**
   String searchToolActiveCount(String tool, int count);
+
+  /// One chip in the row of active criteria under the Collection's (and the dance picker's) search tools, naming one filter the search applies, e.g. "Tag: Workshop". {facet} is the filter's name, {value} the chosen value.
+  ///
+  /// In en, this message translates to:
+  /// **'{facet}: {value}'**
+  String searchCriterionLabel(String facet, String value);
+
+  /// What screen readers hear, and the tooltip, for a chip in the row of active criteria; activating the chip removes just that criterion from the search. {criterion} is the chip's own text, e.g. "Tag: Workshop".
+  ///
+  /// In en, this message translates to:
+  /// **'Remove {criterion}'**
+  String searchCriterionRemove(String criterion);
+
+  /// Chip at the end of the row of active criteria standing for the criteria that do not fit on its one line; opens the Filters panel, which lists them all. Kept short.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, other{+{count} more}}'**
+  String searchCriteriaMore(int count);
+
+  /// What screen readers hear for the "+N more" chip in the row of active criteria (searchCriteriaMore).
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 more filter. Show all filters} other{{count} more filters. Show all filters}}'**
+  String searchCriteriaMoreSemantics(int count);
+
+  /// What screen readers hear for the Advanced chip in the row of active criteria, which opens the Advanced editor; Advanced groups are never split into separate chips.
+  ///
+  /// In en, this message translates to:
+  /// **'Advanced search is on. Edit it'**
+  String get searchCriteriaAdvancedSemantics;
+
+  /// The name of one tag criterion in the row of active criteria, as in "Tag: Workshop" (the Filters panel's section is the plural "Tags").
+  ///
+  /// In en, this message translates to:
+  /// **'Tag'**
+  String get searchCriterionTag;
+
+  /// The name of one tune criterion in the row of active criteria, as in "Tune: Petronella" (the Filters panel's section is the plural "Tunes").
+  ///
+  /// In en, this message translates to:
+  /// **'Tune'**
+  String get searchCriterionTune;
+
+  /// A tempo range criterion's value in the row of active criteria, as in "Tempo: 100–120 BPM".
+  ///
+  /// In en, this message translates to:
+  /// **'{min}–{max} BPM'**
+  String searchCriterionTempoRange(int min, int max);
+
+  /// A tempo criterion's value with only a slowest tempo set, in the row of active criteria.
+  ///
+  /// In en, this message translates to:
+  /// **'{min} BPM or faster'**
+  String searchCriterionTempoAtLeast(int min);
+
+  /// A tempo criterion's value with only a fastest tempo set, in the row of active criteria.
+  ///
+  /// In en, this message translates to:
+  /// **'{max} BPM or slower'**
+  String searchCriterionTempoAtMost(int max);
+
+  /// A custom-field criterion's value in the row of active criteria: the operator the Filters panel shows ("contains", "equals", "<", ">", "=") then the value, as in "Venue notes: contains hall".
+  ///
+  /// In en, this message translates to:
+  /// **'{op} {value}'**
+  String searchCriterionOpValue(String op, String value);
+
+  /// A number custom-field criterion's value with the Between operator, in the row of active criteria, as in "Length: 32–64".
+  ///
+  /// In en, this message translates to:
+  /// **'{lo}–{hi}'**
+  String searchCriterionNumberRange(String lo, String hi);
 
   /// Result count of local dances matching the current query.
   ///
@@ -21298,29 +21370,59 @@ abstract class AppLocalizations {
   /// **'Keep'**
   String get performSwapKeepHeader;
 
-  /// Chip in Perform's swap sheet: only list dances in the same formation as the dance being swapped. {formation} is the formation's name.
+  /// What screen readers hear for the Same formation chip (performSwapKeepFormationShort) in Perform's swap sheet: only list dances in the same formation as the dance being swapped. {formation} is the formation's name.
   ///
   /// In en, this message translates to:
   /// **'Same formation: {formation}'**
   String performSwapKeepFormation(String formation);
 
-  /// Chip in Perform's swap sheet: only list dances at the level of the dance being swapped or an easier one. {level} is that level's name.
+  /// What screen readers hear for the Same level or easier chip (performSwapKeepLevelShort) in Perform's swap sheet: only list dances at the level of the dance being swapped or an easier one. {level} is that level's name.
   ///
   /// In en, this message translates to:
-  /// **'This level or easier: {level}'**
+  /// **'Same level or easier: {level}'**
   String performSwapKeepLevel(String level);
 
-  /// Chip in Perform's swap sheet, shown only in a program that mixes types: only list dances of the same type (contra, English, square) as the dance being swapped. {type} is the type's name.
+  /// What screen readers hear for the Same type chip (performSwapKeepTypeShort) in Perform's swap sheet: only list dances of the same type (contra, English, square) as the dance being swapped. {type} is the type's name.
   ///
   /// In en, this message translates to:
   /// **'Same type: {type}'**
   String performSwapKeepType(String type);
 
-  /// Chip in Perform's swap sheet, and a switch in Settings ▸ Program ▸ Perform mode ▸ Swap a dance: leave out dances already in this program.
+  /// Switch in Settings ▸ Program ▸ Perform mode ▸ Swap a dance: leave out dances already in this program. Perform's swap sheet names the same choice "No repeats" (performSwapKeepNoRepeats).
   ///
   /// In en, this message translates to:
   /// **'Not already in tonight\'s program'**
   String get performSwapKeepNotInProgram;
+
+  /// Chip in Perform's swap sheet: only list dances of the same type (contra, English, square) as the dance being swapped. Kept short so the Keep chips share rows; screen readers hear performSwapKeepType, which names the type.
+  ///
+  /// In en, this message translates to:
+  /// **'Same type'**
+  String get performSwapKeepTypeShort;
+
+  /// Chip in Perform's swap sheet: only list dances at the level of the dance being swapped or an easier one. Kept short so the Keep chips share rows; screen readers hear performSwapKeepLevel, which names the level.
+  ///
+  /// In en, this message translates to:
+  /// **'Same level or easier'**
+  String get performSwapKeepLevelShort;
+
+  /// Chip in Perform's swap sheet: only list dances in the same formation as the dance being swapped. Kept short so the Keep chips share rows; screen readers hear performSwapKeepFormation, which names the formation.
+  ///
+  /// In en, this message translates to:
+  /// **'Same formation'**
+  String get performSwapKeepFormationShort;
+
+  /// Chip in Perform's swap sheet: leave out dances already in tonight's program. Kept short so the Keep chips share rows; screen readers hear performSwapKeepNoRepeatsSemantic.
+  ///
+  /// In en, this message translates to:
+  /// **'No repeats'**
+  String get performSwapKeepNoRepeats;
+
+  /// What screen readers hear for the No repeats chip (performSwapKeepNoRepeats) in Perform's swap sheet.
+  ///
+  /// In en, this message translates to:
+  /// **'No repeats: not already in tonight\'s program'**
+  String get performSwapKeepNoRepeatsSemantic;
 
   /// Heading over the figures of the dance being swapped, in Perform's swap sheet. Tapping one only lists dances that also have that figure.
   ///

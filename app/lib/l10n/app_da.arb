@@ -4728,9 +4728,9 @@
   "@collectionSearchScopeFigure": {
     "x-sourceSha256": "1f5be66894e5ef6a6919e1f6499a7c1edd34f8edeaa2a736a6d31c341c9ba6ae"
   },
-  "collectionClearSearchTooltip": "Ryd søgning og filtre",
+  "collectionClearSearchTooltip": "Ryd tekst, filtre, Efter frase og Avanceret",
   "@collectionClearSearchTooltip": {
-    "x-sourceSha256": "c44ecec3b41f0261b31ad86d3b6079ec5128b52ce80c0e61a33317a2b84d3c1b"
+    "x-sourceSha256": "40b6dd1473535b3c7ccfd77dd642eb25f76c94e60dbcc581418e137298547ab4"
   },
   "collectionLoadError": "Kunne ikke indlæse samlingen. Intet blev ændret. Prøv igen.",
   "@collectionLoadError": {
@@ -4787,6 +4787,54 @@
   "searchToolActiveCount": "{tool} · {count}",
   "@searchToolActiveCount": {
     "x-sourceSha256": "5b8a6a9e19d0ec31c4463cf80c078271b75f4c627707208de400747487479366"
+  },
+  "searchCriterionLabel": "{facet}: {value}",
+  "@searchCriterionLabel": {
+    "x-sourceSha256": "793c9dfab7192426f04115e91f1a041e573aae059e292e7996cbb74df744b8a8"
+  },
+  "searchCriterionRemove": "Fjern {criterion}",
+  "@searchCriterionRemove": {
+    "x-sourceSha256": "b8713511e53c1e37daeaaa542fb3bfb8a161bc1a10f956ed44a76ed6c613b73c"
+  },
+  "searchCriteriaMore": "{count, plural, other{+{count} mere}}",
+  "@searchCriteriaMore": {
+    "x-sourceSha256": "1c252960779da8a842b91a1cdba1487e0415426f05824bae411ac4de6fb16363"
+  },
+  "searchCriteriaMoreSemantics": "{count, plural, =1{1 filter mere. Vis alle filtre} other{{count} filtre mere. Vis alle filtre}}",
+  "@searchCriteriaMoreSemantics": {
+    "x-sourceSha256": "d7fb6f1149e5716a084489668001c526447e8dc289d9e2351411c94aabedf6d9"
+  },
+  "searchCriteriaAdvancedSemantics": "Avanceret søgning er slået til. Rediger den",
+  "@searchCriteriaAdvancedSemantics": {
+    "x-sourceSha256": "e57ff2a83e3792ff52f0c9650ef1a275f6720ff7ef43485a42ec81dd67634505"
+  },
+  "searchCriterionTag": "Tag",
+  "@searchCriterionTag": {
+    "x-sourceSha256": "1503916a2ab2b0fd6768d3455fd8f2d9aa3b31333a8507dadcad983704a975d7"
+  },
+  "searchCriterionTune": "Melodi",
+  "@searchCriterionTune": {
+    "x-sourceSha256": "22c58d84f08e3a4e54e63e34504ff0d7930409abdd280885e8e253f41b08da38"
+  },
+  "searchCriterionTempoRange": "{min}–{max} BPM",
+  "@searchCriterionTempoRange": {
+    "x-sourceSha256": "783f6f9770f4d7ca4a3abd51b2518976a9168366c6eab9914ff6674d47d7142d"
+  },
+  "searchCriterionTempoAtLeast": "{min} BPM eller hurtigere",
+  "@searchCriterionTempoAtLeast": {
+    "x-sourceSha256": "3fc6983ac869044f80e8682756db80e8a3e1e206b2b5f2816f4dffcebcf7e79b"
+  },
+  "searchCriterionTempoAtMost": "{max} BPM eller langsommere",
+  "@searchCriterionTempoAtMost": {
+    "x-sourceSha256": "ace6ddff056ce11c044e6231fd01b223c53943b9fb1f0c5ea95becce2e49c529"
+  },
+  "searchCriterionOpValue": "{op} {value}",
+  "@searchCriterionOpValue": {
+    "x-sourceSha256": "db21f7b34b3107b5d516bbb1cb6e8f2957315a78bf85be1db4ffd63096cd3d51"
+  },
+  "searchCriterionNumberRange": "{lo}–{hi}",
+  "@searchCriterionNumberRange": {
+    "x-sourceSha256": "81ae2079085db82f08a77c0b3c011b216d399216194e382cd24822c472364107"
   },
   "collectionDanceCount": "{count, plural, =1{1 dans} other{{count} danse}}",
   "@collectionDanceCount": {
@@ -14046,9 +14094,9 @@
   "@performSwapKeepFormation": {
     "x-sourceSha256": "d7ec9345df3d1f0a62294ad628d82c747fe44db1c919b9f2c56ecfb918dc2100"
   },
-  "performSwapKeepLevel": "Dette niveau eller lettere: {level}",
+  "performSwapKeepLevel": "Samme niveau eller lettere: {level}",
   "@performSwapKeepLevel": {
-    "x-sourceSha256": "c7f77c70ac4408a4071c047f4a94100fd38674248e8300019246dd54e9a903b4"
+    "x-sourceSha256": "cd3009e042921d26d13b1d67395eba7287d846338dbc43fe3694030dc98c3b4a"
   },
   "performSwapKeepType": "Samme type: {type}",
   "@performSwapKeepType": {
@@ -14057,6 +14105,26 @@
   "performSwapKeepNotInProgram": "Ikke allerede i aftenens program",
   "@performSwapKeepNotInProgram": {
     "x-sourceSha256": "be434791939447608dec62aa7ce7c3306d69f18ed248919882ed178d752bb393"
+  },
+  "performSwapKeepTypeShort": "Samme type",
+  "@performSwapKeepTypeShort": {
+    "x-sourceSha256": "74d6cfee24005aec61965c8b818191bece6146e67d7db1e941e298cf815777fa"
+  },
+  "performSwapKeepLevelShort": "Samme niveau eller lettere",
+  "@performSwapKeepLevelShort": {
+    "x-sourceSha256": "05a6cc3b735c66455d2bd6bb52c873ddbbd16943220ec5ea0897d05a83246439"
+  },
+  "performSwapKeepFormationShort": "Samme formation",
+  "@performSwapKeepFormationShort": {
+    "x-sourceSha256": "4e9a14a575b317860b43a67699036904f8d731db4b52e5e543e650c27bf7dd1f"
+  },
+  "performSwapKeepNoRepeats": "Ingen gentagelser",
+  "@performSwapKeepNoRepeats": {
+    "x-sourceSha256": "76387ac85a7df4225de97b0fdb5a5406f8eecaa81cff7c7b40dd35ae4abbe040"
+  },
+  "performSwapKeepNoRepeatsSemantic": "Ingen gentagelser: ikke allerede i aftenens program",
+  "@performSwapKeepNoRepeatsSemantic": {
+    "x-sourceSha256": "e518db53f16cf4e0296a1fd1350410c1f8584ec7d01f940a8dca1b072dd87677"
   },
   "performSwapFiguresHeader": "Figurer at beholde",
   "@performSwapFiguresHeader": {
