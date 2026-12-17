@@ -12,6 +12,7 @@ import '../models/dance_list_entry.dart';
 import '../search/facet_labels.dart';
 import '../theme/app_spacing.dart';
 import '../theme/selected_row.dart';
+import '../theme/set_list_accents.dart';
 import '../theme/wcag.dart';
 import 'dance_form_icon.dart';
 import 'dance_row_chip_line.dart';
@@ -355,15 +356,19 @@ class DanceListTile extends StatelessWidget {
             )
           : Tooltip(
               message: danceFormLabel(l10n, dance.form),
-              child: CircleAvatar(
-                radius: 20,
-                backgroundColor:
-                    formationCue.avatarFill ??
-                    theme.colorScheme.secondaryContainer,
-                foregroundColor:
-                    formationCue.avatarIcon ??
-                    theme.colorScheme.onSecondaryContainer,
-                child: DanceFormIcon(dance.form, size: 20),
+              child: _ringed(
+                theme,
+                formationCue.avatarFill != null,
+                CircleAvatar(
+                  radius: 20,
+                  backgroundColor:
+                      formationCue.avatarFill ??
+                      theme.colorScheme.secondaryContainer,
+                  foregroundColor:
+                      formationCue.avatarIcon ??
+                      theme.colorScheme.onSecondaryContainer,
+                  child: DanceFormIcon(dance.form, size: 20),
+                ),
               ),
             ),
       title: titleLine,
@@ -426,34 +431,63 @@ class DanceListTile extends StatelessWidget {
   }
 
   /// Where and how the row shows a formation colour the user chose (#367),
-  /// or nothing when [override] is null. Today: a small dot before the
-  /// formation's name, whose text keeps the line's colour, so contrast is
+  /// or nothing when [override] is null (#3095, maintainer decision). On a
+  /// normal row the leading dance-form circle fills with it, its glyph in
+  /// whichever of black or white reads on it, and a thin ring keeps a pale
+  /// fill apart from the row. In batch selection the circle is a checkbox, so
+  /// a small dot before the formation's name carries it instead. The
+  /// formation is always written in the line's own colour, so contrast is
   /// unchanged and the colour is never the only cue. The tile reads the
-  /// override nowhere else: the detail line takes [_FormationCue.beforeFormation]
-  /// and the leading circle its fill and icon colours (null keeps the
-  /// theme's), so how the row shows the colour is decided here alone.
-  _FormationCue _formationColourCue(ThemeData theme, Color? override) => (
-    beforeFormation: override == null
-        ? null
-        : WidgetSpan(
-            alignment: PlaceholderAlignment.middle,
-            child: Padding(
-              padding: const EdgeInsetsDirectional.only(end: AppSpacing.xxs),
-              child: Container(
-                key: ValueKey('formation-swatch-${entry.dance.id}'),
-                width: 10,
-                height: 10,
-                decoration: BoxDecoration(
-                  color: override,
-                  shape: BoxShape.circle,
-                  border: Border.all(color: theme.colorScheme.outline),
-                ),
-              ),
+  /// override nowhere else.
+  _FormationCue _formationColourCue(ThemeData theme, Color? override) {
+    if (override == null) {
+      return (beforeFormation: null, avatarFill: null, avatarIcon: null);
+    }
+    if (!selectionMode) {
+      return (
+        beforeFormation: null,
+        avatarFill: override,
+        avatarIcon: readableForegroundOn(override),
+      );
+    }
+    return (
+      beforeFormation: WidgetSpan(
+        alignment: PlaceholderAlignment.middle,
+        child: Padding(
+          padding: const EdgeInsetsDirectional.only(end: AppSpacing.xxs),
+          child: Container(
+            key: ValueKey('formation-swatch-${entry.dance.id}'),
+            width: 10,
+            height: 10,
+            decoration: BoxDecoration(
+              color: override,
+              shape: BoxShape.circle,
+              border: Border.all(color: theme.colorScheme.outline),
             ),
           ),
-    avatarFill: null,
-    avatarIcon: null,
-  );
+        ),
+      ),
+      avatarFill: null,
+      avatarIcon: null,
+    );
+  }
+
+  /// [avatar] with a thin ring round it when [ringed]: a user's formation
+  /// colour fills the circle, and the ring keeps a pale one apart from the
+  /// row. The ring is `onSurfaceVariant`, which reads at 3:1 on every row
+  /// background in every shipped theme; `outline` does not in most gallery
+  /// palettes.
+  Widget _ringed(ThemeData theme, bool ringed, Widget avatar) => !ringed
+      ? avatar
+      : DecoratedBox(
+          key: ValueKey('formation-ring-${entry.dance.id}'),
+          position: DecorationPosition.foreground,
+          decoration: BoxDecoration(
+            shape: BoxShape.circle,
+            border: Border.all(color: theme.colorScheme.onSurfaceVariant),
+          ),
+          child: avatar,
+        );
 
   /// The details you only read, joined by " · " on one line that wraps at
   /// word breaks and is never cut short. A screen reader hears them as a list,
@@ -653,8 +687,9 @@ class DanceListTile extends StatelessWidget {
 typedef _Detail = ({String text, String spoken, InlineSpan? lead, bool star});
 
 /// How the row shows a formation colour ([DanceListTile._formationColourCue]):
-/// a span before the formation's name, and the leading circle's fill and icon
-/// colours. Each is null where the row shows no colour.
+/// a span before the formation's name (batch selection), or the leading
+/// circle's fill and icon colours (a normal row). Each is null where the row
+/// shows no colour.
 typedef _FormationCue = ({
   InlineSpan? beforeFormation,
   Color? avatarFill,

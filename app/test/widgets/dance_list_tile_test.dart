@@ -3,6 +3,7 @@ import 'package:flutter/gestures.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import 'package:compendium_app/src/data/app_theme_scope.dart';
 import 'package:compendium_app/src/data/collection_tile_fields_scope.dart';
 import 'package:compendium_app/src/data/formation_colors_controller.dart';
 import 'package:compendium_app/src/data/formation_colors_scope.dart';
@@ -13,6 +14,7 @@ import 'package:compendium_app/src/data/default_program_caller_scope.dart';
 import 'package:compendium_app/src/data/track_history_for_all_callers_scope.dart';
 import 'package:compendium_app/src/models/dance_list_entry.dart';
 import 'package:compendium_app/src/theme/app_theme.dart';
+import 'package:compendium_app/src/theme/wcag.dart';
 import 'package:compendium_app/src/widgets/dance_form_icon.dart';
 import 'package:compendium_app/src/widgets/dance_list_tile.dart';
 
@@ -608,85 +610,153 @@ void main() {
     );
   });
 
-  group('formation colour (issue #367)', () {
+  group('formation colour (issue #367; #3095 maintainer decision)', () {
+    const yellow = Color(0xFFFFEB3B);
+    const navy = Color(0xFF1A237E);
+
     Future<void> pumpWithColors(
-      WidgetTester tester,
-      FormationColorsController controller,
-    ) => tester.pumpWidget(
-      MaterialApp(
-        theme: AppTheme.light,
-        localizationsDelegates: testLocalizationsDelegates,
-        supportedLocales: testSupportedLocales,
-        home: Scaffold(
-          body: FormationColorsScope(
-            controller: controller,
-            child: DanceListTile(
-              entry: _entry(
-                formation: const Formation(FormationShape.becketCw),
+      WidgetTester tester, {
+      Color? override,
+      bool batch = false,
+      ThemeData? theme,
+    }) async {
+      final repos = openTestRepositories();
+      await repos.ensureMigrated();
+      final controller = FormationColorsController(repos.settings);
+      await controller.load();
+      if (override != null) {
+        await controller.setColor(FormationShape.becketCw, override);
+      }
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: theme ?? AppTheme.light,
+          // Read each theme's colours, not a lerp from the one before.
+          themeAnimationDuration: Duration.zero,
+          localizationsDelegates: testLocalizationsDelegates,
+          supportedLocales: testSupportedLocales,
+          home: Scaffold(
+            body: FormationColorsScope(
+              controller: controller,
+              child: DanceListTile(
+                entry: _entry(
+                  formation: const Formation(FormationShape.becketCw),
+                ),
+                onTap: () {},
+                selectionMode: batch,
               ),
-              onTap: () {},
             ),
           ),
         ),
-      ),
-    );
+      );
+    }
+
     final swatch = find.byKey(const ValueKey('formation-swatch-d1'));
+    final ring = find.byKey(const ValueKey('formation-ring-d1'));
+    final checkbox = find.byKey(const ValueKey('batch-checkbox-d1'));
+    CircleAvatar avatar(WidgetTester tester) =>
+        tester.widget<CircleAvatar>(find.byType(CircleAvatar));
 
-    testWidgets('no override ⇒ no swatch, the formation written', (
-      tester,
-    ) async {
-      final repos = openTestRepositories();
-      await repos.ensureMigrated();
-      final controller = FormationColorsController(repos.settings);
-      await controller.load();
-      await pumpWithColors(tester, controller);
-      expect(swatch, findsNothing);
-      expect(_details(tester, 'd1'), 'Becket (CW)');
-    });
-
-    testWidgets('an override shows as a cue, and contrast is unchanged', (
-      tester,
-    ) async {
-      const yellow = Color(0xFFFFEB3B);
-      final repos = openTestRepositories();
-      await repos.ensureMigrated();
-      final controller = FormationColorsController(repos.settings);
-      await controller.load();
-      await controller.setColor(FormationShape.becketCw, yellow);
-      await pumpWithColors(tester, controller);
-
-      // The cue: a dot of the user's colour before the formation.
-      final box = tester.widget<Container>(swatch).decoration! as BoxDecoration;
-      expect(box.color, yellow);
-      // Contrast unchanged: the formation stays written, and every piece of
-      // text on the line keeps the line's own colour on the row's
-      // background — the override colours no text and sits behind none.
-      expect(_details(tester, 'd1'), '\uFFFCBecket (CW)');
+    // The formation is written in the line's own colour in every mode: no
+    // text on the line takes the override, and none sits on it.
+    void expectFormationTextUncoloured(WidgetTester tester) {
       final details = tester.widget<Text>(
         find.byKey(const ValueKey('dance-row-details-d1')),
       );
-      expect(details.style?.color, AppTheme.light.colorScheme.onSurfaceVariant);
-      final textColours = <Color?>[];
+      expect(details.semanticsLabel, 'Becket (CW)');
+      final colours = <Color?>[];
       details.textSpan!.visitChildren((span) {
         if (span is TextSpan && span.text != null) {
-          textColours.add(span.style?.color);
+          colours.add(span.style?.color);
         }
         return true;
       });
-      expect(textColours, isNotEmpty);
-      expect(textColours, everyElement(isNull));
+      expect(colours, isNotEmpty);
+      expect(colours, everyElement(isNull));
       expect(details.style?.backgroundColor, isNull);
-      expect(details.semanticsLabel, 'Becket (CW)');
-      // The dot is the only cue: the leading circle keeps the theme's colours.
-      final avatar = tester.widget<CircleAvatar>(find.byType(CircleAvatar));
-      expect(
-        avatar.backgroundColor,
-        AppTheme.light.colorScheme.secondaryContainer,
-      );
-      expect(
-        avatar.foregroundColor,
-        AppTheme.light.colorScheme.onSecondaryContainer,
-      );
+    }
+
+    for (final batch in [false, true]) {
+      final mode = batch ? 'batch selection' : 'a normal row';
+      testWidgets('no override, $mode: theme colours, no swatch', (
+        tester,
+      ) async {
+        await pumpWithColors(tester, batch: batch);
+        expect(swatch, findsNothing);
+        expect(ring, findsNothing);
+        expect(_details(tester, 'd1'), 'Becket (CW)');
+        if (batch) {
+          expect(checkbox, findsOneWidget);
+          expect(find.byType(CircleAvatar), findsNothing);
+        } else {
+          final scheme = AppTheme.light.colorScheme;
+          expect(avatar(tester).backgroundColor, scheme.secondaryContainer);
+          expect(avatar(tester).foregroundColor, scheme.onSecondaryContainer);
+        }
+        expectFormationTextUncoloured(tester);
+      });
+    }
+
+    for (final (label, colour) in [('pale', yellow), ('dark', navy)]) {
+      testWidgets('$label override, a normal row: the circle fills with it, '
+          'its glyph readable, no swatch', (tester) async {
+        await pumpWithColors(tester, override: colour);
+        expect(avatar(tester).backgroundColor, colour);
+        expect(
+          Wcag.contrastRatio(avatar(tester).foregroundColor!, colour),
+          greaterThanOrEqualTo(Wcag.aaText),
+        );
+        expect(ring, findsOneWidget);
+        expect(swatch, findsNothing);
+        expect(_details(tester, 'd1'), 'Becket (CW)');
+        expectFormationTextUncoloured(tester);
+      });
+    }
+
+    testWidgets('override, batch selection: the checkbox, and a swatch '
+        'before the formation', (tester) async {
+      await pumpWithColors(tester, override: yellow, batch: true);
+      expect(checkbox, findsOneWidget);
+      expect(find.byType(CircleAvatar), findsNothing);
+      final box = tester.widget<Container>(swatch).decoration! as BoxDecoration;
+      expect(box.color, yellow);
+      final size = tester.getSize(swatch);
+      expect(size, const Size(10, 10));
+      expect(_details(tester, 'd1'), '\uFFFCBecket (CW)');
+      expectFormationTextUncoloured(tester);
+    });
+
+    testWidgets('the filled circle\'s ring reads at 3:1 on every background a '
+        'row sits on, focused or not, in every theme', (tester) async {
+      final themes = {
+        'light': AppTheme.light,
+        'dark': AppTheme.dark,
+        'high contrast': AppTheme.highContrast,
+        for (final s in AppThemeSelection.values)
+          if (s.scheme case final scheme?) s.name: AppTheme.fromScheme(scheme),
+      };
+      for (final MapEntry(key: name, value: theme) in themes.entries) {
+        await pumpWithColors(tester, override: yellow, theme: theme);
+        final border =
+            (tester.widget<DecoratedBox>(ring).decoration as BoxDecoration)
+                    .border!
+                as Border;
+        for (final ground in [
+          theme.scaffoldBackgroundColor,
+          theme.colorScheme.surface,
+          theme.colorScheme.surfaceContainerLow,
+        ]) {
+          for (final background in [
+            ground,
+            Color.alphaBlend(theme.focusColor, ground),
+          ]) {
+            expect(
+              Wcag.contrastRatio(border.top.color, background),
+              greaterThanOrEqualTo(Wcag.aaNonText),
+              reason: name,
+            );
+          }
+        }
+      }
     });
   });
 

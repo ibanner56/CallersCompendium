@@ -35,7 +35,9 @@ out so you can compare dances at a glance, with an icon for the dance's type
   star with *5*.
   On a narrow screen it wraps onto a second line rather than being cut short.
   A formation you have given a [color of your own](./settings.md#formation-colors)
-  starts with a small dot in that color.
+  fills the dance's type icon with that color. While you
+  [select several dances](#change-many-dances-at-once) that icon is a checkbox,
+  so a small dot in the color starts the formation instead.
 - **The chips line**: what you act on, each a chip of its own: a compact
   **×N** count of included program-slot appearances first, then your tags,
   then any custom fields you have chosen to show in the list (more on those
