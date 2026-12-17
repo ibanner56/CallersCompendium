@@ -107,11 +107,18 @@ Visual design: Material 3 adaptive (Flutter), light/dark/high-contrast themes.*
   line at default text size into "+N more", which says what it hides, opens
   in place and folds back with "Show less"; each screen keeps which rows are
   open by dance ID, in memory only. Every value follows its card-field group;
-  no row has a fixed height. Option A did not settle four details, which the
-  orchestrating agent decided for #3095: "Show less", the "+N more" wording,
-  the detail line wrapping, and the picker's preview and add buttons staying
-  as they were. A user's formation colour shows as a dot before the formation;
-  that is awaiting the maintainer's decision.
+  no row has a fixed height. Option A did not settle the rest, which agents
+  decided for #3095, not the maintainer. The orchestrating agent decided:
+  "Show less"; the "+N more" wording; the detail, title and chip lines wrap
+  rather than cut short; the picker's preview and add buttons stay as they
+  were; "+N more" and "Show less" still work in batch selection; and the
+  formation is written in words with no glyph, so Becket rows lost their
+  quarter-turned icon. The implementing session decided: "+N more" and "Show
+  less" take compact chip padding, so a phone's picker row fits; focus moves
+  to the chip that replaces the one pressed; and the detail line takes the
+  primary text colour wherever the secondary one would read below 4.5:1 on a
+  focused row or in a sheet. A user's formation colour shows as a dot before
+  the formation; that is awaiting the maintainer's decision.
   Sort by title/author/recently-added/last-called; opens in the saved
   default sort (Settings ▸ Defaults) and direction (ascending or descending,
   the sort's natural direction unless changed there, issue #1841), or in
