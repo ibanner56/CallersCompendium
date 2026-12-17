@@ -221,7 +221,7 @@ void main() {
   });
 
   testWidgets('in high contrast the strip has no box of its own: only the '
-      'the result line across its top', (tester) async {
+      'result line across its top', (tester) async {
     answer(const Works());
     await _pump(tester, _dance('d'), theme: AppTheme.highContrast);
     await tester.pump();
