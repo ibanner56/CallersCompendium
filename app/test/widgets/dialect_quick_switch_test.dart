@@ -84,7 +84,7 @@ void main() {
         of: button,
         matching: find.byType(IconButton),
       );
-      expect(tester.getSemantics(trigger), containsSemantics(tooltip: label));
+      expect(tester.getSemantics(trigger), isSemantics(tooltip: label));
       expect(tester.getSize(trigger).shortestSide, greaterThanOrEqualTo(44));
       await tester.tap(button);
       await tester.pumpAndSettle();
@@ -100,7 +100,7 @@ void main() {
         tester.getSemantics(
           find.byKey(const ValueKey('dialect-quick-switch-Canonical')),
         ),
-        containsSemantics(isChecked: true),
+        isSemantics(isChecked: true),
       );
       expect(tester.takeException(), isNull);
       await tester.tap(header);
