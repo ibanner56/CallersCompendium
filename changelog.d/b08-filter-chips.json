@@ -8,7 +8,7 @@
     "changed": [
       "The ✕ in the search box now says what it clears: the text, every filter, By phrase and Advanced.",
       "The search tool buttons (Filters, By phrase, Advanced) keep their arrows only when they fit on one row with them, so on a narrow phone they stay on one line, and the open one now has a coloured outline.",
-      "In Perform's Swap, the Keep choices have shorter labels (Same type, Same level or easier, Same formation, No repeats) and fill the sheet's width, on one row when they fit and two rows of two otherwise, with More filters on its own row. A screen reader still hears what each one keeps."
+      "In Perform's Swap, the Keep choices have shorter labels (Same type, Same level or easier, Same formation, No repeats) and fill the sheet's width, on one row when they fit and two rows of two otherwise, with More filters on its own row. A screen reader still hears what each one keeps, and Settings ▸ Program ▸ Perform mode ▸ Swap a dance uses the same names, in the same order."
     ]
   }
 }
