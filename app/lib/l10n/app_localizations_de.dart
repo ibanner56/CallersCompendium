@@ -6720,7 +6720,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String programsCreatedDanceFromNoteAnnounce(String title) {
-    return '„$title“ wurde erstellt und mit diesem Programmpunkt verknüpft.';
+    return '„$title“ wurde erstellt und mit diesem Slot verknüpft.';
   }
 
   @override

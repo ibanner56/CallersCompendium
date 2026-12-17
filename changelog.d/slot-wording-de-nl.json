@@ -3,7 +3,7 @@
   "user_visible": true,
   "app": {
     "fixed": [
-      "German and Dutch now call a program slot a “Slot” in the empty-slot import note and the message about an alternate with no primary slot before it, as everywhere else."
+      "German and Dutch now use the same word for a program slot as the rest of the app in the empty-slot import note and the message about an alternate with no primary slot before it, and German does so when you create a dance from a program note."
     ]
   }
 }

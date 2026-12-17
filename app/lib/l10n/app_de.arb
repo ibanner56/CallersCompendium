@@ -6670,7 +6670,7 @@
   "@programsCreateDanceFromNoteMenu": {
     "x-sourceSha256": "130c7632db6a305f4db35123196b1f1e31db894531359658d03bea133395d2de"
   },
-  "programsCreatedDanceFromNoteAnnounce": "„{title}“ wurde erstellt und mit diesem Programmpunkt verknüpft.",
+  "programsCreatedDanceFromNoteAnnounce": "„{title}“ wurde erstellt und mit diesem Slot verknüpft.",
   "@programsCreatedDanceFromNoteAnnounce": {
     "x-sourceSha256": "185833d5023bc165f402233bb842bdddfa040302b96dd8692065efbcf62617ea"
   },
