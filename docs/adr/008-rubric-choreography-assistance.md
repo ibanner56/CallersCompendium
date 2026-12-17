@@ -197,6 +197,13 @@ colour of its own, which the maintainer's three colour roles do not have).
 with its words it reads as what Rubric found rather than as the dance's
 **Broken** status (rejected: the **Broken** status's own icon).
 
+*Amended (2026-12-17).* *The maintainer decided*
+([#3082](https://github.com/ibanner56/CallersCompendium/issues/3082)) that
+on a dance's details the result is a strip across the bottom of the details
+card, with the same words, icon and tint and a trailing info icon, not a chip
+under the Figures heading; the editor keeps the chip. "The chip" above means
+either.
+
 *Amended (2026-12-13).* *The maintainer decided* that in the app Rubric does
 not assume a progression: assuming one is for testing the engine against the
 corpus. A dance whose record does not mark its progression reads **Can't
