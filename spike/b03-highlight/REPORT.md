@@ -69,7 +69,7 @@ All of these come from `app/test/spike/b03_highlight_test.dart` (19 tests, all p
 
 ## What didn't, or needs a decision
 
-1. **Per-keystroke cost (main finding).** Every query change re-renders the whole chapter. The highlighting itself is cheap: 30 ms per query in a debug-mode test. Layout of the rebuilt chapter is the cost.
+1. **Per-keystroke cost (main finding).** Every query change re-renders the whole chapter. The highlighting itself is cheap: about 27 ms per query in a debug-mode test (parse + mark 71 ms vs parse 44 ms). Layout of the rebuilt chapter is the cost.
    - `flutter_markdown_plus` gives every paragraph a `UniqueKey()` (`builder.dart`, `_buildRichText`), so no paragraph element survives a rebuild and every paragraph is laid out again.
    - Moving to the next match costs the same as typing, because the current match's style changes.
    - Ways out: highlight only once the query settles (debounce plus a minimum length; "s" alone gives 5,040 matches in `imports.md`), and/or split the AST into top-level blocks, each built and keyed separately, so only blocks whose marks change rebuild. The second is the real work in shipping this.
@@ -122,13 +122,13 @@ An earlier run of the same benchmark, before the change that centres the reveale
 
 ### Debug-mode widget test (`cost` group; `cost.txt`)
 
-JIT, test binding, no rasterization, real fonts, 390×844 dp. These are useful for ratios only:
+JIT, test binding, no rasterization, real fonts, 390×844 dp. These are useful for ratios only. They were taken on `58e3cb6a4`, whose `lib/` is identical to `b5a93f421`'s; an earlier run on `b5a93f421` was 20–25% slower throughout:
 
-- parse only: 65 ms;
-- parse + mark "spreadsheet": 95 ms;
-- one pump after a query change: median 915–1,253 ms;
-- one pump after the next-match step: 960 ms;
-- a rebuild with nothing changed: 77 ms. This shows the widget skips re-rendering when its inputs are equal.
+- parse only: 44 ms;
+- parse + mark "spreadsheet": 71 ms;
+- one pump after a query change: median 795–990 ms;
+- one pump after the next-match step: 982 ms;
+- a rebuild with nothing changed: 67 ms. This shows the widget skips re-rendering when its inputs are equal.
 
 ### Semantics (`semantics.txt`)
 
