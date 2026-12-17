@@ -3,7 +3,8 @@
   "user_visible": true,
   "app": {
     "changed": [
-      "You can save a program from the builder's Matrix tab. Save and Ctrl-S (Cmd-S) take you back to the Build tab and save from there; if something needs fixing, such as a missing title, the cursor goes to that field and your dances stay as they were."
+      "You can save a program from the builder's Matrix tab. Save and Ctrl-S (Cmd-S) take you back to the Build tab and save from there; if something needs fixing, such as a missing title, the cursor goes to that field and your dances stay as they were.",
+      "When a program can't be saved because a field needs fixing, the cursor now goes to that field and it scrolls into view."
     ]
   }
 }
