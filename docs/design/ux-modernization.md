@@ -238,15 +238,17 @@ icon+text by `program_status_chip.dart`; tokens add theme-driven color):
 
 `AppThemeExtension._chipSafe` eases each status token (Finalized's green
 included) toward the surface only as far as the chip's `onSurface` label needs
-to clear AA on the token's 10% tint, laid over the canvas or a card or sheet
-(`surfaceContainerLow`). The token stays at least 3:1 against those two as a
-border. Easing can leave the token just under 3:1 against its own tint (Broken
-in Everforest Light measures 2.9:1), and in that palette no single colour gives
-both the label 4.5:1 and the icon 3:1 on the tint, so the icon is drawn in
-`AppThemeExtension.statusIconColor`: the token moved toward `onSurface` only as
-far as it needs to clear 3:1 on the tint over both tiers, and the token itself
-wherever it already does. `palette_contrast_test.dart` checks the label, icon
-and border in every scheme. Chips on dialogs and menus are not covered.
+to clear AA on the token's 10% tint, laid over the canvas, a card or sheet
+(`surfaceContainerLow`), or the dance details card (`surfaceContainer`, which
+also carries menus and navigation bars; #3082). The token stays at least 3:1
+against those three as a border. A token can still fall just under 3:1 against
+its own tint on the card tier (Finalized's green in Blue Hour, Rosé Pine Dawn
+and Kanagawa Lotus, and the Archived chip's outline in several light palettes),
+so the icon is drawn in `AppThemeExtension.statusIconColor`: the token moved
+toward `onSurface` only as far as it needs to clear 3:1 on the tint over all
+three tiers, and the token itself wherever it already does.
+`palette_contrast_test.dart` checks the label, icon and border in every scheme.
+Chips on dialogs are not covered.
 
 **Other semantic tokens:**
 

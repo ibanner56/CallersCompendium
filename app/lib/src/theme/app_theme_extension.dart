@@ -177,9 +177,11 @@ class AppThemeExtension extends ThemeExtension<AppThemeExtension> {
   /// with [token] (one of the status tokens above) at [statusTintAlpha].
   ///
   /// [_chipSafe] can only ease a token toward the surface, which lightens the
-  /// icon along with the tint; in a few palettes (Everforest Light's Broken,
-  /// for one) no single colour then gives both the label 4.5:1 and the icon
-  /// 3:1 on the tint. The icon is therefore moved apart from the token, toward
+  /// icon along with the tint; and a token can clear 3:1 as a border yet fall
+  /// just short against its own tint on the card tier (in several light
+  /// palettes, Finalized's green and the Archived chip's outline do), so that
+  /// no single colour gives both the label 4.5:1 and the icon 3:1 on the
+  /// tint. The icon is therefore moved apart from the token, toward
   /// `onSurface`, only as far as it needs to clear 3:1 on the tint laid over
   /// the same three tiers as [_chipSafe]: the canvas, `surfaceContainerLow`
   /// and `surfaceContainer`. The tint and the border keep

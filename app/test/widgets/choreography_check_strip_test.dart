@@ -19,7 +19,6 @@ import 'package:compendium_app/l10n/app_localizations_en.dart';
 import 'package:compendium_app/src/data/choreography_check.dart';
 import 'package:compendium_app/src/theme/app_theme.dart';
 import 'package:compendium_app/src/theme/app_theme_extension.dart';
-import 'package:compendium_app/src/theme/palette_schemes.dart';
 import 'package:compendium_app/src/widgets/choreography_check_chip.dart';
 
 import '../support/l10n_harness.dart';
@@ -94,6 +93,21 @@ List<String> _sheetText(WidgetTester tester) {
   ];
 }
 
+/// The light theme with pale check tokens, well under 3:1 on their own
+/// tints, whose icons [AppThemeExtension.statusIconColor] must move.
+ThemeData _paleTokens() {
+  final base = AppTheme.light;
+  return base.copyWith(
+    extensions: [
+      base.extension<AppThemeExtension>()!.copyWith(
+        statusFinalized: const Color(0xFF9FD8B0),
+        statusBroken: const Color(0xFFF2A49C),
+        statusDeprecated: const Color(0xFFC8CACC),
+      ),
+    ],
+  );
+}
+
 void main() {
   late ChoreographyCheckRunner realRunner;
   setUp(() => realRunner = choreographyCheckRunner);
@@ -145,9 +159,10 @@ void main() {
       'light': AppTheme.light,
       'dark': AppTheme.dark,
       'high contrast': AppTheme.highContrast,
-      // A palette whose icons are eased apart from the token
-      // (`AppThemeExtension.statusIconColor`).
-      'Everforest Light': AppTheme.fromScheme(GalleryPalettes.everforestLight),
+      // Pale tokens, whose icons are eased well apart from the token
+      // (`AppThemeExtension.statusIconColor`), so the icon checks above can
+      // tell the two apart.
+      'pale tokens': _paleTokens(),
     }.entries) {
       for (final MapEntry(key: name, value: (result, label, icon, token))
           in results.entries) {
@@ -210,14 +225,20 @@ void main() {
     }
   });
 
-  test('Everforest Light eases a status icon apart from its token, so the '
+  test('the pale tokens\' icons are eased apart from the tokens, so the '
       'icon colour checks above can tell the two apart', () {
-    final theme = AppTheme.fromScheme(GalleryPalettes.everforestLight);
+    final theme = _paleTokens();
     final ext = theme.extension<AppThemeExtension>()!;
-    expect(
-      AppThemeExtension.statusIconColor(ext.statusBroken, theme.colorScheme),
-      isNot(ext.statusBroken),
-    );
+    for (final token in [
+      ext.statusFinalized,
+      ext.statusBroken,
+      ext.statusDeprecated,
+    ]) {
+      expect(
+        AppThemeExtension.statusIconColor(token, theme.colorScheme),
+        isNot(token),
+      );
+    }
   });
 
   testWidgets('in high contrast the strip has no box of its own: only the '
@@ -426,7 +447,7 @@ void main() {
     final node = tester.getSemantics(_strip);
     expect(
       node,
-      containsSemantics(
+      isSemantics(
         label: _l10n.danceCheckWorks,
         tooltip: _l10n.danceCheckTooltip,
         isButton: true,
@@ -463,7 +484,7 @@ void main() {
     expect(running.label, _l10n.danceCheckRunning);
     expect(
       running,
-      containsSemantics(isButton: true, isEnabled: false, hasTapAction: false),
+      isSemantics(isButton: true, isEnabled: false, hasTapAction: false),
     );
     handle.dispose();
   });
