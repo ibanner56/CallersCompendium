@@ -1,0 +1,9 @@
+{
+  "id": "slot-wording-de-nl",
+  "user_visible": true,
+  "app": {
+    "fixed": [
+      "German and Dutch now call a program slot a “Slot” in the empty-slot import note and the message about an alternate with no primary slot before it, as everywhere else."
+    ]
+  }
+}
