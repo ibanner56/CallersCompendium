@@ -644,7 +644,7 @@ void main() {
       expect(_details(tester, 'd1'), 'Becket (CW)');
     });
 
-    testWidgets('an override leads the formation with a swatch of it', (
+    testWidgets('an override shows as a cue, and contrast is unchanged', (
       tester,
     ) async {
       const yellow = Color(0xFFFFEB3B);
@@ -655,15 +655,27 @@ void main() {
       await controller.setColor(FormationShape.becketCw, yellow);
       await pumpWithColors(tester, controller);
 
+      // The cue: a dot of the user's colour before the formation.
       final box = tester.widget<Container>(swatch).decoration! as BoxDecoration;
       expect(box.color, yellow);
-      // The formation stays written in the line's own colour: the swatch is
-      // a redundant cue and never sits behind text.
+      // Contrast unchanged: the formation stays written, and every piece of
+      // text on the line keeps the line's own colour on the row's
+      // background — the override colours no text and sits behind none.
       expect(_details(tester, 'd1'), '\uFFFCBecket (CW)');
       final details = tester.widget<Text>(
         find.byKey(const ValueKey('dance-row-details-d1')),
       );
       expect(details.style?.color, AppTheme.light.colorScheme.onSurfaceVariant);
+      final textColours = <Color?>[];
+      details.textSpan!.visitChildren((span) {
+        if (span is TextSpan && span.text != null) {
+          textColours.add(span.style?.color);
+        }
+        return true;
+      });
+      expect(textColours, isNotEmpty);
+      expect(textColours, everyElement(isNull));
+      expect(details.style?.backgroundColor, isNull);
       expect(details.semanticsLabel, 'Becket (CW)');
     });
   });

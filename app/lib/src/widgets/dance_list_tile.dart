@@ -393,6 +393,27 @@ class DanceListTile extends StatelessWidget {
     bool star = false,
   }) => (text: text, spoken: spoken ?? text, swatch: swatch, star: star);
 
+  /// How a formation the user gave a colour (#367) shows that colour on the
+  /// row: a small dot before the formation's name. The name keeps the line's
+  /// colour, so contrast is unchanged and the colour is never the only cue.
+  /// The tile uses the override nowhere else.
+  InlineSpan _formationColourCue(ThemeData theme, Color color) => WidgetSpan(
+    alignment: PlaceholderAlignment.middle,
+    child: Padding(
+      padding: const EdgeInsetsDirectional.only(end: AppSpacing.xxs),
+      child: Container(
+        key: ValueKey('formation-swatch-${entry.dance.id}'),
+        width: 10,
+        height: 10,
+        decoration: BoxDecoration(
+          color: color,
+          shape: BoxShape.circle,
+          border: Border.all(color: theme.colorScheme.outline),
+        ),
+      ),
+    ),
+  );
+
   /// The details you only read, joined by " · " on one line that wraps at
   /// word breaks and is never cut short. A screen reader hears them as a list,
   /// the rating spelled out. A formation the user gave a colour (#367) is led
@@ -410,24 +431,7 @@ class DanceListTile extends StatelessWidget {
     for (final (i, d) in details.indexed) {
       if (i > 0) spans.add(const TextSpan(text: _detailSeparator));
       if (d.swatch case final color?) {
-        spans.add(
-          WidgetSpan(
-            alignment: PlaceholderAlignment.middle,
-            child: Padding(
-              padding: const EdgeInsetsDirectional.only(end: AppSpacing.xxs),
-              child: Container(
-                key: ValueKey('formation-swatch-${entry.dance.id}'),
-                width: 10,
-                height: 10,
-                decoration: BoxDecoration(
-                  color: color,
-                  shape: BoxShape.circle,
-                  border: Border.all(color: theme.colorScheme.outline),
-                ),
-              ),
-            ),
-          ),
-        );
+        spans.add(_formationColourCue(theme, color));
       }
       if (d.star) {
         // The bundled fonts have no ★, so the star is the icon the rating
