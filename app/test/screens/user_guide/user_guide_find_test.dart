@@ -524,7 +524,17 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.byKey(const ValueKey('user-guide-find')), findsNothing);
 
-      await tester.tap(find.byKey(const ValueKey('user-guide-back')));
+      // A keyboard user: the focus is on Back when they press it.
+      Focus.of(
+        tester.element(
+          find.descendant(
+            of: find.byKey(const ValueKey('user-guide-back')),
+            matching: find.byIcon(Icons.arrow_back),
+          ),
+        ),
+      ).requestFocus();
+      await tester.pump();
+      await tester.sendKeyEvent(LogicalKeyboardKey.enter);
       await pumpUntil(
         tester,
         () => _title(tester) == 'Programs & matrix',
