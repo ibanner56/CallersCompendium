@@ -1362,7 +1362,31 @@ class _DanceEditorScreenState extends State<DanceEditorScreen> {
                             : null,
                       ),
                     ),
-                    if (!widget.isNew)
+                    // Below the compact breakpoint Delete folds into a ⋮
+                    // menu, so a stray tap beside Save cannot start it and
+                    // the title keeps its room (#3073). A new dance has
+                    // nothing to delete, so it has no ⋮.
+                    if (!widget.isNew &&
+                        MediaQuery.sizeOf(context).width <
+                            AppBreakpoints.compact)
+                      PopupMenuButton<void>(
+                        key: const ValueKey('dance-editor-actions-overflow'),
+                        tooltip: l10n.danceMoreActions,
+                        icon: const Icon(Icons.more_vert),
+                        itemBuilder: (context) => [
+                          PopupMenuItem<void>(
+                            key: const ValueKey('delete-dance'),
+                            enabled: !_deleting,
+                            onTap: _delete,
+                            child: ListTile(
+                              leading: const Icon(Icons.delete_outline),
+                              title: Text(l10n.danceEditorDeleteDanceTooltip),
+                              contentPadding: EdgeInsets.zero,
+                            ),
+                          ),
+                        ],
+                      )
+                    else if (!widget.isNew)
                       IconButton(
                         key: const ValueKey('delete-dance'),
                         tooltip: l10n.danceEditorDeleteDanceTooltip,

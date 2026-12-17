@@ -12,6 +12,7 @@ import 'package:compendium_app/src/data/custom_themes_controller.dart';
 import 'package:compendium_app/src/data/custom_themes_scope.dart';
 import 'package:compendium_app/src/data/repositories_scope.dart';
 import 'package:compendium_app/src/data/sort_ignore_articles_scope.dart';
+import 'package:compendium_app/src/screens/dance_editor_screen.dart';
 import 'package:compendium_app/src/screens/dance_list_screen.dart';
 import 'package:compendium_app/src/screens/programs_list_screen.dart';
 import 'package:compendium_app/src/screens/programs_shell.dart';
@@ -101,6 +102,38 @@ Future<void> _pumpDanceList(
         ),
       ),
       home: const DanceListScreen(),
+    ),
+  );
+  await tester.pumpAndSettle();
+}
+
+/// Pumps the dance editor on a 360 dp phone, where Delete lives in the ⋮ menu.
+Future<void> _pumpPhoneDanceEditor(
+  WidgetTester tester,
+  CompendiumRepositories repos, {
+  required bool confirmBeforeDelete,
+}) async {
+  await tester.binding.setSurfaceSize(const Size(360, 800));
+  tester.view.physicalSize =
+      const Size(360, 800) * tester.view.devicePixelRatio;
+  addTearDown(() => tester.binding.setSurfaceSize(null));
+  addTearDown(tester.view.resetPhysicalSize);
+  final dialect = ValueNotifier<Dialect>(Dialect.larksRobins);
+  final confirm = ValueNotifier<bool>(confirmBeforeDelete);
+  addTearDown(dialect.dispose);
+  addTearDown(confirm.dispose);
+  await tester.pumpWidget(
+    MaterialApp(
+      localizationsDelegates: testLocalizationsDelegates,
+      supportedLocales: testSupportedLocales,
+      builder: (context, child) => RepositoriesScope(
+        repositories: repos,
+        child: ActiveDialectScope(
+          notifier: dialect,
+          child: ConfirmBeforeDeleteScope(notifier: confirm, child: child!),
+        ),
+      ),
+      home: const DanceEditorScreen(danceId: 'd1'),
     ),
   );
   await tester.pumpAndSettle();
@@ -266,6 +299,29 @@ void main() {
       expect(find.text('Swipe Me'), findsOneWidget);
       final dance = await repos.dances.getById('d1');
       expect(dance!.deletedAt, isNull);
+    });
+
+    testWidgets('in the phone editor, the ⋮ menu Delete shows the dialog; '
+        'Cancel keeps the dance and the editor', (tester) async {
+      final repos = openTestRepositories();
+      await repos.dances.create(_dance('d1', 'Swipe Me'));
+      await _pumpPhoneDanceEditor(tester, repos, confirmBeforeDelete: true);
+
+      await tester.tap(
+        find.byKey(const ValueKey('dance-editor-actions-overflow')),
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const ValueKey('delete-dance')));
+      await tester.pumpAndSettle();
+      expect(
+        find.byKey(const ValueKey('confirm-delete-dialog')),
+        findsOneWidget,
+      );
+      await tester.tap(find.byKey(const ValueKey('confirm-delete-cancel')));
+      await tester.pumpAndSettle();
+
+      expect(find.byType(DanceEditorScreen), findsOneWidget);
+      expect((await repos.dances.getById('d1'))!.deletedAt, isNull);
     });
 
     testWidgets('the confirm button is styled as destructive, not as an '

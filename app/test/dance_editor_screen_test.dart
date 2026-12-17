@@ -5932,7 +5932,16 @@ void main() {
         );
         await tester.pump();
 
-        await tester.tap(overflow);
+        // Open by keyboard, as a keyboard user would: Flutter returns focus
+        // to whatever held it when the menu opened.
+        var reached = false;
+        for (var i = 0; i < 60 && !reached; i++) {
+          await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+          await tester.pump();
+          reached = _focusIsWithin(overflow);
+        }
+        expect(reached, isTrue, reason: 'Tab never reached the ⋮ menu');
+        await tester.sendKeyEvent(LogicalKeyboardKey.enter);
         await tester.pumpAndSettle();
         expect(find.byKey(const ValueKey('delete-dance')), findsOneWidget);
         await tester.sendKeyEvent(LogicalKeyboardKey.escape);

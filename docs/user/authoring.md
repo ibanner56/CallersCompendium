@@ -740,7 +740,8 @@ them without asking.
 in your collection straight away. If a save fails, the app says so and leaves your
 work in the editor so you can try again.
 
-**Delete dance** (in the top bar, on an existing dance) removes the dance. As
+**Delete dance** (in the top bar, on an existing dance; on a narrow screen, such as a
+phone, it is under **More actions** ⋮, away from **Save**) removes the dance. As
 everywhere else in the app, deletion is a soft delete with an **Undo** offered
 right away (if you turned on **Confirm before delete** in
 [Settings](./settings.md#accessibility), the app asks first) — see
