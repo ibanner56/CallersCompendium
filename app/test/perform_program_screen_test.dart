@@ -455,6 +455,36 @@ void main() {
     },
   );
 
+  testWidgets('the card pointer opens the one walkthrough overlay', (
+    tester,
+  ) async {
+    final data = await _dataWith([
+      _dance(
+        id: 'd1',
+        title: 'Prose Dance',
+      ).copyWith(figures: const [], walkthrough: 'Slow circle left'),
+    ]);
+    await _pumpProgram(
+      tester,
+      program: _program([_slot(id: 's1', position: 0, danceId: 'd1')]),
+      data: data,
+    );
+    expect(find.byType(PerformWalkthroughOverlay), findsNothing);
+    await tester.tap(
+      find.descendant(
+        of: find.byType(PerformCard),
+        matching: find.text('Show walkthrough'),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.byType(PerformWalkthroughOverlay), findsOneWidget);
+    expect(find.text('Slow circle left'), findsOneWidget);
+    // The band's toggle is the same state: it closes what the pointer opened.
+    await tester.tap(find.byKey(const ValueKey('perform-walkthrough-toggle')));
+    await tester.pumpAndSettle();
+    expect(find.byType(PerformWalkthroughOverlay), findsNothing);
+  });
+
   testWidgets('the same dance twice shows each slot its own note', (
     tester,
   ) async {

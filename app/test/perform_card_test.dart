@@ -266,6 +266,7 @@ void main() {
       double systemScale = 1,
       String? callerNote,
       bool autoSize = false,
+      VoidCallback? onShowWalkthrough,
       Size size = const Size(1400, 2400),
     }) async {
       await tester.binding.setSurfaceSize(size);
@@ -286,6 +287,7 @@ void main() {
                 textScale: 1,
                 autoSize: autoSize,
                 callerNote: callerNote,
+                onShowWalkthrough: onShowWalkthrough,
               ),
             ),
           ),
@@ -422,6 +424,104 @@ void main() {
       );
       expect(paragraph.textScaler.scale(18), greaterThanOrEqualTo(body));
       expect(tester.takeException(), isNull);
+    });
+
+    group('walkthrough pointer', () {
+      const pointer = 'No figures yet. This dance has a walkthrough.';
+      final custom = [
+        Figure(move: 'custom', params: {'text': 'Usable figure'}),
+      ];
+
+      testWidgets('shown only for empty figures plus a non-blank walkthrough', (
+        tester,
+      ) async {
+        for (final (figures, walkthrough, shown) in [
+          (<Figure>[], 'Slow circle left', true),
+          (<Figure>[], '  \n ', false),
+          (<Figure>[], '', false),
+          (custom, 'Slow circle left', false),
+          (custom, '', false),
+        ]) {
+          await pumpCard(
+            tester,
+            _dance().copyWith(figures: figures, walkthrough: walkthrough),
+            onShowWalkthrough: () {},
+          );
+          expect(
+            find.text(pointer),
+            shown ? findsOneWidget : findsNothing,
+            reason: '$figures / "$walkthrough"',
+          );
+          expect(
+            find.text('Show walkthrough'),
+            shown ? findsOneWidget : findsNothing,
+          );
+          // The plain placeholder never doubles up with the pointer line.
+          expect(
+            find.text(placeholder),
+            figures.isEmpty && !shown ? findsOneWidget : findsNothing,
+          );
+        }
+      });
+
+      testWidgets('the button calls the handler it was given', (tester) async {
+        var calls = 0;
+        await pumpCard(
+          tester,
+          _dance().copyWith(walkthrough: 'Slow circle left'),
+          onShowWalkthrough: () => calls++,
+        );
+        await tester.tap(find.text('Show walkthrough'));
+        expect(calls, 1);
+      });
+
+      testWidgets('notes come first, then the pointer', (tester) async {
+        await pumpCard(
+          tester,
+          _dance().copyWith(
+            callingNotes: 'Teach by ear',
+            walkthrough: 'Slow circle left',
+          ),
+          onShowWalkthrough: () {},
+        );
+        expect(
+          tester.getRect(find.text('Teach by ear')).bottom,
+          lessThanOrEqualTo(tester.getRect(find.text(pointer)).top),
+        );
+        expect(
+          tester.getRect(find.text(pointer)).bottom,
+          lessThanOrEqualTo(tester.getRect(find.text('Show walkthrough')).top),
+        );
+      });
+
+      testWidgets('unreadable figures get no pointer', (tester) async {
+        await pumpCard(
+          tester,
+          _dance(
+            figuresSource: const UnreadableFigures('[{'),
+          ).copyWith(walkthrough: 'Slow circle left'),
+          onShowWalkthrough: () {},
+        );
+        expect(find.text(pointer), findsNothing);
+        expect(find.text('Show walkthrough'), findsNothing);
+      });
+
+      testWidgets('2x text: the pointer and button stay reachable', (
+        tester,
+      ) async {
+        final notes = List.filled(18, 'Usable calling cue.').join(' ');
+        await pumpCard(
+          tester,
+          _dance().copyWith(callingNotes: notes, walkthrough: 'Slow circle'),
+          systemScale: 2,
+          size: const Size(360, 480),
+          onShowWalkthrough: () {},
+        );
+        await tester.ensureVisible(find.text('Show walkthrough'));
+        await tester.pumpAndSettle();
+        expect(find.text('Show walkthrough').hitTestable(), findsOneWidget);
+        expect(tester.takeException(), isNull);
+      });
     });
 
     testWidgets('2x text: placeholder and long notes are scroll reachable', (
