@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:compendium_core/compendium_core.dart';
 import 'package:flutter/widgets.dart';
 
@@ -106,6 +108,13 @@ class DanceFormIconPainter extends CustomPainter {
           canvas.drawCircle(dot, _dotRadius, fill);
         }
       case DanceForm.ecd:
+        // Turned a quarter turn about the grid's centre, so the eight lies on
+        // its side. The eight is symmetric about both axes, so turning it the
+        // other way gives the same picture.
+        canvas.save();
+        canvas.translate(12, 12);
+        canvas.rotate(math.pi / 2);
+        canvas.translate(-12, -12);
         canvas.drawPath(
           _figureEight(),
           Paint()
@@ -116,6 +125,7 @@ class DanceFormIconPainter extends CustomPainter {
             ..strokeCap = StrokeCap.round
             ..strokeJoin = StrokeJoin.round,
         );
+        canvas.restore();
     }
     canvas.restore();
   }
