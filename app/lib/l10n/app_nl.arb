@@ -7086,6 +7086,22 @@
   "@performSlotPosition": {
     "x-sourceSha256": "28323c1441741396297f14b41af654cd27b5734ce4d41f3096bfe1a572d972eb"
   },
+  "performSlotPositionAlternate": "Slot {current} van {total} · alternatief {alternate} van {alternates}",
+  "@performSlotPositionAlternate": {
+    "x-sourceSha256": "07a04a22b18f4842fe2d1bff604ec2610d2ec93d72ad4cfd7ca2b108de6474cb"
+  },
+  "performResumeDanceChanged": "De dans in slot {slot} is gewijzigd sinds je wegging, dus de timer is opnieuw gestart. De programmaklok blijft bewaard.",
+  "@performResumeDanceChanged": {
+    "x-sourceSha256": "6a7f4382ca6b5f952d3ff15c6ceb6e2445424e19b34e26719d09ee54f5da6417"
+  },
+  "performResumeSlotChanged": "Slot {slot} is gewijzigd sinds je wegging, dus de timer is opnieuw gestart. De programmaklok blijft bewaard.",
+  "@performResumeSlotChanged": {
+    "x-sourceSha256": "5ec1f9412d0e45f3cb9b3d4db6a1eefc2e2e8c79e36c5ed19a803438b8b3393a"
+  },
+  "performResumeSlotRemoved": "De kaart die je liet zien staat niet meer in het programma, dus dit is slot {slot}, met de timer opnieuw gestart. De programmaklok blijft bewaard.",
+  "@performResumeSlotRemoved": {
+    "x-sourceSha256": "947e9551b4a2e3e58dbf40cde683b21ba965f1660a6884eb48cf24fadb71c16c"
+  },
   "performProgramClockLabel": "Programma",
   "@performProgramClockLabel": {
     "x-sourceSha256": "90920d93e2c7e6323a947c6edb0e31a9702002e329af32a67fea53f221983cb0"

@@ -209,6 +209,8 @@ move you off the dance you are calling.
 
 Between the two buttons, **Slot N of M** shows where you are. A dance and its
 alternates count as one slot, so stepping forward skips past the alternates.
+While you are showing an alternate, the line names it, for example **Slot 2 of
+9 · alternate 2 of 2**, and a screen reader reads it the same way.
 
 **Jump to slot** lists the whole program so you can go anywhere at once — useful
 if plans change mid-evening. Dances are numbered as in your set list, so a
@@ -488,8 +490,24 @@ too, rather than as a bright panel over the dark stage.
 
 When you are calling a program, your place and the clock are kept for as long
 as that program stays open, so you can step out to check something and choose
-**Perform this program** again to pick up where you left off. This holds when
-you rotate a tablet, too; if the Programs screen shows the list when you leave,
+**Perform this program** again to pick up where you left off. You come back to
+the card you were showing: the same alternate if you were showing one, or the
+same note or break, with its slot timer, the paused or running clock and any
+dance-start mark just as you left them. Nothing is written to your program, so
+an alternate you were showing is still only shown, not swapped in.
+
+If you edit the program in between, Perform still finds that card wherever it
+now sits, even if you moved it or the same dance is in another slot too. If
+the slot now holds a different dance, or a note or break with different text,
+or is gone, Perform opens it (or, when it is gone, the nearest slot that is
+left) with its **Slot** timer back at zero and no dance-start mark. The
+**Program** clock carries on. A note on the card says what happened, for
+example *The dance in slot 2 changed since you left, so its timer restarted.
+The program clock is kept.* A screen reader announces it once. It
+needs no tap, and it goes when you move to another card. At a large text size a
+long note scrolls within its own space, so the card keeps most of the screen.
+
+This holds when you rotate a tablet, too; if the Programs screen shows the list when you leave,
 open the program again. Closing the program (choosing another one, going back
 to the list, or archiving it) or performing a single dance starts the next
 session fresh. So the exit check on a single dance says *Performing a single

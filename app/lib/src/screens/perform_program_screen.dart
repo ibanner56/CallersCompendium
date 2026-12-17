@@ -38,6 +38,9 @@ import 'settings_screen.dart'
         kConfirmPerformExitDefault,
         kShowProgramSlotCallerNotesKey;
 import '../theme/app_breakpoints.dart';
+import '../theme/app_theme_extension.dart';
+import '../theme/app_spacing.dart';
+import '../theme/app_shapes.dart';
 
 /// Full-screen, large-print Perform mode for a whole [Program]
 /// (`docs/design/ux.md` §5; ROADMAP 5.2 — program navigation).
@@ -64,12 +67,40 @@ import '../theme/app_breakpoints.dart';
 /// back through [onExit] on every teardown so the launching screen can resume
 /// Perform exactly where the caller left off.
 
+/// What a slot shows, for telling whether a resumed slot still shows what it
+/// did when Perform was left (#3084): the dance it references, or for a slot
+/// without a dance its text (a break, a note, a purged dance's title) and
+/// placeholder search. The slot list editor keeps a slot's id when its dance
+/// is replaced, so the id alone does not say the card is the same. A dance
+/// slot's caller note is not part of it: editing the note leaves the dance,
+/// and its timing, in place.
+typedef PerformSlotContent = ({
+  String? danceId,
+  String? text,
+  String? placeholderSearchId,
+});
+
+/// The [PerformSlotContent] of [slot].
+PerformSlotContent performSlotContent(ProgramSlot slot) => slot.danceId != null
+    ? (danceId: slot.danceId, text: null, placeholderSearchId: null)
+    : (
+        danceId: null,
+        text: slot.text,
+        placeholderSearchId: slot.placeholderSearchId,
+      );
+
 /// Snapshot of a Perform session's resumable state (issue #434). Purely a UI
 /// concern (never persisted to the domain model, per ADR-001): the launching
 /// screen, or for the Programs summary the Programs shell
 /// ([PerformResumeStore]), holds the latest snapshot in memory so a re-entry
 /// restores the caller's place and clock instead of resetting to slot 1 with
 /// a fresh timer.
+///
+/// A re-entry returns to the exact card that was showing (#3084): the slot is
+/// found again by [slotId], so an alternate comes back as that alternate, and
+/// a reorder made in between cannot move the caller onto another slot. When
+/// that slot now shows something else ([slotContent]) or is gone, the slot
+/// timer and mark start afresh and the program clock carries on.
 @immutable
 class PerformResumeState {
   const PerformResumeState({
@@ -79,9 +110,14 @@ class PerformResumeState {
     required this.paused,
     this.walkthroughEndedAtSlotSeconds,
     this.walkthroughEndedSlotId,
+    this.slotId,
+    this.slotContent,
+    this.primarySlotId,
   });
 
-  /// Navigable group index that was on screen.
+  /// Navigable group index that was on screen. Used to place the caller only
+  /// when [slotId] is absent, or as the fallback position when that slot and
+  /// its group's primary have both gone.
   final int groupIndex;
 
   /// Program-clock seconds elapsed when the view was left.
@@ -100,11 +136,23 @@ class PerformResumeState {
   final int? walkthroughEndedAtSlotSeconds;
 
   /// Id of the slot (the selected alternate, not just its group) that
-  /// [walkthroughEndedAtSlotSeconds] belongs to. A re-entry restores only the
-  /// group index, so without this the mark would land on whichever slot is
-  /// shown first — the primary instead of a marked alternate, or a different
-  /// slot after the program was edited in between.
+  /// [walkthroughEndedAtSlotSeconds] belongs to. The mark is applied only to
+  /// the slot with this id, so it never lands on another slot: a resume
+  /// without [slotId] places the caller by group index and may open another
+  /// member of the group, and an edit made in between can move or remove the
+  /// slot. A slot whose dance was replaced drops the mark too ([slotContent]).
   final String? walkthroughEndedSlotId;
+
+  /// Id of the slot that was on screen: the alternate being shown, not just
+  /// its group (#3084).
+  final String? slotId;
+
+  /// What [slotId] showed when the view was left ([performSlotContent]).
+  final PerformSlotContent? slotContent;
+
+  /// Id of the primary of the group that was on screen, so a re-entry can
+  /// fall back to that group when the alternate shown has been removed.
+  final String? primarySlotId;
 
   @override
   bool operator ==(Object other) =>
@@ -114,7 +162,10 @@ class PerformResumeState {
       other.slotStartSeconds == slotStartSeconds &&
       other.paused == paused &&
       other.walkthroughEndedAtSlotSeconds == walkthroughEndedAtSlotSeconds &&
-      other.walkthroughEndedSlotId == walkthroughEndedSlotId;
+      other.walkthroughEndedSlotId == walkthroughEndedSlotId &&
+      other.slotId == slotId &&
+      other.slotContent == slotContent &&
+      other.primarySlotId == primarySlotId;
 
   @override
   int get hashCode => Object.hash(
@@ -124,6 +175,9 @@ class PerformResumeState {
     paused,
     walkthroughEndedAtSlotSeconds,
     walkthroughEndedSlotId,
+    slotId,
+    slotContent,
+    primarySlotId,
   );
 }
 
@@ -165,6 +219,9 @@ class PerformProgramScreen extends StatefulWidget {
     this.initialPaused = false,
     this.initialWalkthroughEndedAtSlotSeconds,
     this.initialWalkthroughEndedSlotId,
+    this.initialSlotId,
+    this.initialSlotContent,
+    this.initialPrimarySlotId,
     this.onExit,
     this.onProgramChanged,
     this.restoreIfUnchanged,
@@ -182,7 +239,9 @@ class PerformProgramScreen extends StatefulWidget {
   /// Fresh author and interpreter names paired with [danceOverrides].
   final Map<String, String> authorNameOverrides;
 
-  /// Group index to open at (defaults to the first group).
+  /// Group index to open at (defaults to the first group). When
+  /// [initialSlotId] is set, that slot decides where Perform opens, and this
+  /// is only the fallback position if the slot has gone.
   final int initialGroup;
 
   /// Seconds already on the program clock when this view opens. Lets a re-entry
@@ -196,14 +255,28 @@ class PerformProgramScreen extends StatefulWidget {
   /// Whether the timers open paused (preserved across a re-entry).
   final bool initialPaused;
 
-  /// Slot-elapsed second of the manual "walkthrough ended" mark on the
-  /// [initialGroup] slot, preserved across a re-entry (issue #1659).
+  /// Slot-elapsed second of the manual "walkthrough ended" mark on the slot
+  /// shown on entry, preserved across a re-entry (issue #1659).
   final int? initialWalkthroughEndedAtSlotSeconds;
 
   /// Slot id the [initialWalkthroughEndedAtSlotSeconds] mark belongs to; the
   /// mark is applied only when that slot is the one shown on entry (issue
   /// #1659), and dropped otherwise.
   final String? initialWalkthroughEndedSlotId;
+
+  /// Slot to open on, by id, on a resume (#3084): the exact card that was
+  /// showing, alternate included, wherever it now sits in the program.
+  /// [initialSlotStartSeconds] and the mark apply only while that slot still
+  /// shows [initialSlotContent]; when it shows something else, or is gone,
+  /// the slot timing starts afresh and the card says why.
+  final String? initialSlotId;
+
+  /// What [initialSlotId] showed when Perform was left ([performSlotContent]).
+  final PerformSlotContent? initialSlotContent;
+
+  /// Primary of the group [initialSlotId] was in, the fallback when that slot
+  /// (an alternate) has been removed but its group remains.
+  final String? initialPrimarySlotId;
 
   /// Called as the view is torn down — via the guarded close control, a system
   /// back, or any other pop — with the live position + clock (issue #434). The
@@ -288,10 +361,8 @@ class _PerformProgramScreenState extends State<PerformProgramScreen>
 
   final FocusNode _focusNode = FocusNode(debugLabel: 'perform-program');
 
-  late int _groupIndex = widget.initialGroup.clamp(
-    0,
-    _groups.isEmpty ? 0 : _groups.length - 1,
-  );
+  /// Set in [_restorePlace].
+  late int _groupIndex;
 
   /// Manual large-print text scale, applied when auto-size is off. Persisted
   /// across sessions (issue #449) and restored on entry so a caller's chosen
@@ -450,18 +521,120 @@ class _PerformProgramScreenState extends State<PerformProgramScreen>
 
   /// Value of [_elapsed] when the current group was entered; the per-slot
   /// elapsed is the difference. Reset to "now" on every navigation.
-  late int _slotStartSeconds = widget.initialSlotStartSeconds;
+  /// Set in [_restorePlace].
+  late int _slotStartSeconds;
   late bool _paused = widget.initialPaused;
 
   /// Slot-elapsed second at which the caller tapped the dance-start button
   /// (issue #1659), or `null` while unmarked. Session-only UI state (ADR-001):
   /// never persisted, handed back through [PerformResumeState]. Follows the
-  /// per-slot timer exactly — [_resetSlotTimer] clears it.
-  late int? _walkthroughEndedAt = _restoredWalkthroughMark();
+  /// per-slot timer exactly — [_resetSlotTimer] clears it. Set in
+  /// [_restorePlace].
+  late int? _walkthroughEndedAt;
+
+  /// Why the card on screen did not resume as it was left (#3084), shown on
+  /// the card and announced once. Cleared when the caller moves to another
+  /// card ([_resetSlotTimer]); never handed back through [onExit], so it does
+  /// not return on a later resume.
+  _ResumeNotice? _resumeNotice;
+
+  /// Scrolls the resume notice when, at large text, it is taller than its
+  /// share of the card area.
+  final ScrollController _resumeNoticeScroll = ScrollController();
+
+  /// Lets a keyboard user reach the resume notice and scroll it, while it
+  /// scrolls at all ([_resumeNoticeScrolls]). Switch and screen-reader users
+  /// get the scroll view's own scroll actions.
+  final FocusNode _resumeNoticeFocus = FocusNode(
+    debugLabel: 'perform-resume-notice',
+  );
+
+  /// Whether the resume notice is taller than its space, so it scrolls; only
+  /// then is it a focus stop.
+  bool _resumeNoticeScrolls = false;
+  bool _resumeNoticeFocused = false;
+
+  /// ↑/↓ and Page Up/Page Down scroll the focused resume notice, and are kept
+  /// from the screen even at either end, so reading the notice can never move
+  /// the caller to another card; ← and → still move, and Tab leaves it.
+  KeyEventResult _onResumeNoticeKey(FocusNode node, KeyEvent event) {
+    if (event is! KeyDownEvent && event is! KeyRepeatEvent) {
+      return KeyEventResult.ignored;
+    }
+    final key = event.logicalKey;
+    final direction =
+        key == LogicalKeyboardKey.arrowDown ||
+            key == LogicalKeyboardKey.pageDown
+        ? 1
+        : key == LogicalKeyboardKey.arrowUp || key == LogicalKeyboardKey.pageUp
+        ? -1
+        : 0;
+    if (direction == 0) return KeyEventResult.ignored;
+    final page =
+        key == LogicalKeyboardKey.pageDown || key == LogicalKeyboardKey.pageUp;
+    scrollPerformBy(_resumeNoticeScroll, direction, step: page ? null : 64.0);
+    return KeyEventResult.handled;
+  }
+
+  /// Where a resume opens (#3084). With [PerformProgramScreen.initialSlotId],
+  /// the slot is found by id, as [_applyProgram] finds it after an edit made
+  /// while Perform is open, so a reorder, or the same dance in another slot,
+  /// cannot misplace the caller; an alternate comes back as that alternate.
+  /// The slot timing and mark are restored only while the slot still shows
+  /// what it did. When it shows another dance, or is gone, they start
+  /// afresh, the program clock carries on, and [_resumeNotice] says so.
+  /// Without a slot id, the group index alone places the caller.
+  void _restorePlace() {
+    _groupIndex = widget.initialGroup.clamp(
+      0,
+      _groups.isEmpty ? 0 : _groups.length - 1,
+    );
+    _slotStartSeconds = widget.initialSlotStartSeconds;
+    final slotId = widget.initialSlotId;
+    if (slotId == null || _groups.isEmpty) {
+      _walkthroughEndedAt = _restoredWalkthroughMark();
+      return;
+    }
+    final found = _locateSlot(slotId);
+    if (found != null) {
+      _groupIndex = found.group;
+      _selectedMember[found.group] = found.member;
+      final content = widget.initialSlotContent;
+      if (content == null || performSlotContent(_currentSlot) == content) {
+        _walkthroughEndedAt = _restoredWalkthroughMark();
+        return;
+      }
+      _resumeNotice = _currentSlot.danceId != null
+          ? _ResumeNotice.danceChanged
+          : _ResumeNotice.slotChanged;
+    } else {
+      final primaryId = widget.initialPrimarySlotId;
+      final group = primaryId == null ? null : _locateSlot(primaryId);
+      if (group != null) {
+        _groupIndex = group.group;
+        _selectedMember[group.group] = group.member;
+      }
+      _resumeNotice = _ResumeNotice.slotRemoved;
+    }
+    // Fresh slot timing on the program clock as it stands; no mark.
+    _slotStartSeconds = _clock.seconds;
+    _walkthroughEndedAt = null;
+  }
+
+  /// The group and member holding the slot with [slotId], or `null` when no
+  /// slot has it.
+  ({int group, int member})? _locateSlot(String slotId) {
+    for (var gi = 0; gi < _groups.length; gi++) {
+      final mi = _membersOf(_groups[gi]).indexWhere((s) => s.id == slotId);
+      if (mi >= 0) return (group: gi, member: mi);
+    }
+    return null;
+  }
 
   /// The resumed mark, or `null` when the slot now on screen is not the one it
-  /// was set on (a marked alternate re-enters as its primary; edits between
-  /// entries can move or remove the slot).
+  /// was set on (edits between entries can move or remove the slot, or a
+  /// resume without a slot id can open on another member of the group).
+  /// [_restorePlace] also drops it when the slot now shows another dance.
   int? _restoredWalkthroughMark() {
     final seconds = widget.initialWalkthroughEndedAtSlotSeconds;
     final slotId = widget.initialWalkthroughEndedSlotId;
@@ -487,6 +660,19 @@ class _PerformProgramScreenState extends State<PerformProgramScreen>
   @override
   void initState() {
     super.initState();
+    _restorePlace();
+    if (_resumeNotice != null) {
+      // Announced once, when the card first shows; the notice itself stays on
+      // the card without needing a tap.
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!mounted || _resumeNotice == null) return;
+        SemanticsService.sendAnnouncement(
+          View.of(context),
+          _resumeNoticeText(AppLocalizations.of(context)),
+          Directionality.maybeOf(context) ?? TextDirection.ltr,
+        );
+      });
+    }
     // Sets the notifier only — the [ValueListenableBuilder] in the timing
     // line rebuilds the clock text without rebuilding the card/figures.
     _refreshElapsed();
@@ -516,6 +702,9 @@ class _PerformProgramScreenState extends State<PerformProgramScreen>
         walkthroughEndedSlotId: _walkthroughEndedAt == null || _groups.isEmpty
             ? null
             : _currentSlot.id,
+        slotId: _groups.isEmpty ? null : _currentSlot.id,
+        slotContent: _groups.isEmpty ? null : performSlotContent(_currentSlot),
+        primarySlotId: _groups.isEmpty ? null : _groups[_groupIndex].primary.id,
       ),
     );
     _timer?.cancel();
@@ -523,6 +712,8 @@ class _PerformProgramScreenState extends State<PerformProgramScreen>
     _focusNode.dispose();
     _walkthroughScroll.dispose();
     _cardScroll.dispose();
+    _resumeNoticeScroll.dispose();
+    _resumeNoticeFocus.dispose();
     super.dispose();
   }
 
@@ -595,10 +786,23 @@ class _PerformProgramScreenState extends State<PerformProgramScreen>
   }
 
   /// Marks the current group as freshly entered, zeroing the per-slot elapsed.
+  /// Every move to another card comes through here, so it also clears the
+  /// resume notice, which belongs to the card it was shown on.
   void _resetSlotTimer() {
     _refreshElapsed();
     _slotStartSeconds = _elapsed.value;
     _walkthroughEndedAt = null;
+    _dropResumeNotice();
+  }
+
+  /// Removes the resume notice. If it had keyboard focus, focus goes back to
+  /// the screen, whose keys move between slots; otherwise it could fall to a
+  /// toolbar button outside them.
+  void _dropResumeNotice() {
+    if (_resumeNotice == null) return;
+    _resumeNotice = null;
+    _resumeNoticeFocused = false;
+    if (_resumeNoticeFocus.hasFocus) _focusNode.requestFocus();
   }
 
   /// Marks the walkthrough as ended (dance started) at the current slot-elapsed
@@ -773,11 +977,26 @@ class _PerformProgramScreenState extends State<PerformProgramScreen>
     if (!mounted) return;
     SemanticsService.sendAnnouncement(
       View.of(context),
-      AppLocalizations.of(
-        context,
-      ).performSlotPosition(_groupIndex + 1, _groups.length),
+      _positionLabel(AppLocalizations.of(context)),
       Directionality.maybeOf(context) ?? TextDirection.ltr,
     );
+  }
+
+  /// The position as a screen reader hears it: "Slot 2 of 9", or while an
+  /// alternate shows "Slot 2 of 9 · alternate 2 of 2" (#3084). Each group
+  /// remembers the member it showed, so coming back to a slot can show an
+  /// alternate again; the announcement then names it, as the footer does.
+  String _positionLabel(AppLocalizations l10n) {
+    final members = _membersOf(_groups[_groupIndex]);
+    final member = _selectedMember[_groupIndex].clamp(0, members.length - 1);
+    return member == 0
+        ? l10n.performSlotPosition(_groupIndex + 1, _groups.length)
+        : l10n.performSlotPositionAlternate(
+            _groupIndex + 1,
+            _groups.length,
+            member,
+            members.length - 1,
+          );
   }
 
   List<ProgramSlot> _membersOf(ProgramSlotGroup group) => [
@@ -936,20 +1155,11 @@ class _PerformProgramScreenState extends State<PerformProgramScreen>
       _groups = _program.grouped;
       _selectedMember = List<int>.filled(_groups.length, 0);
       final maxIndex = _groups.isEmpty ? 0 : _groups.length - 1;
-      var located = false;
-      if (prevSlotId != null) {
-        for (var gi = 0; gi < _groups.length; gi++) {
-          final members = _membersOf(_groups[gi]);
-          final mi = members.indexWhere((s) => s.id == prevSlotId);
-          if (mi >= 0) {
-            _groupIndex = gi;
-            _selectedMember[gi] = mi;
-            located = true;
-            break;
-          }
-        }
-      }
-      if (!located) {
+      final found = prevSlotId == null ? null : _locateSlot(prevSlotId);
+      if (found != null) {
+        _groupIndex = found.group;
+        _selectedMember[found.group] = found.member;
+      } else {
         _groupIndex = _groupIndex.clamp(0, maxIndex);
         _resetSlotTimer();
       }
@@ -1702,9 +1912,30 @@ class _PerformProgramScreenState extends State<PerformProgramScreen>
                           ),
                         ),
                       Positioned.fill(
-                        child: KeyedSubtree(
-                          key: ValueKey(('perform-card', slot.id)),
-                          child: _buildCard(slot, dialect),
+                        child: LayoutBuilder(
+                          builder: (context, constraints) => Column(
+                            children: [
+                              if (_resumeNotice != null)
+                                ConstrainedBox(
+                                  // Never more than this share of the card
+                                  // area, so at large text the card stays
+                                  // readable; a longer notice scrolls
+                                  // within it.
+                                  constraints: BoxConstraints(
+                                    maxHeight:
+                                        constraints.maxHeight *
+                                        _resumeNoticeMaxShare,
+                                  ),
+                                  child: Builder(builder: _buildResumeNotice),
+                                ),
+                              Expanded(
+                                child: KeyedSubtree(
+                                  key: ValueKey(('perform-card', slot.id)),
+                                  child: _buildCard(slot, dialect),
+                                ),
+                              ),
+                            ],
+                          ),
                         ),
                       ),
                       // Giant edge hit zones (>=44pt) for touch/mouse. Accessibility
@@ -1814,17 +2045,7 @@ class _PerformProgramScreenState extends State<PerformProgramScreen>
                             child: Column(
                               mainAxisSize: MainAxisSize.min,
                               children: [
-                                FittedBox(
-                                  fit: BoxFit.scaleDown,
-                                  child: Text(
-                                    l10n.performSlotPosition(
-                                      _groupIndex + 1,
-                                      _groups.length,
-                                    ),
-                                    key: const ValueKey('perform-position'),
-                                    style: textTheme.titleMedium,
-                                  ),
-                                ),
+                                _buildPosition(l10n, textTheme),
                                 const SizedBox(height: 2),
                                 _buildTimingLine(slot, textTheme),
                               ],
@@ -1860,6 +2081,131 @@ class _PerformProgramScreenState extends State<PerformProgramScreen>
               ),
             ],
           ),
+        ),
+      ),
+    );
+  }
+
+  /// The footer's position line: "Slot 2 of 9", naming the alternate while
+  /// one is showing ("Slot 2 of 9 · alternate 2 of 2", #3084) so a temporary
+  /// Show alternate is never mistaken for the planned dance. At a large text
+  /// size on a narrow phone the line scales down to fit, as the timing line
+  /// under it does (the maintainer's decision, 2026-12-17).
+  Widget _buildPosition(AppLocalizations l10n, TextTheme textTheme) =>
+      FittedBox(
+        fit: BoxFit.scaleDown,
+        child: Text(
+          _positionLabel(l10n),
+          key: const ValueKey('perform-position'),
+          style: textTheme.titleMedium,
+        ),
+      );
+
+  /// The text of [_resumeNotice], naming the slot as the footer does.
+  String _resumeNoticeText(AppLocalizations l10n) {
+    final slot = _groupIndex + 1;
+    return switch (_resumeNotice!) {
+      _ResumeNotice.danceChanged => l10n.performResumeDanceChanged(slot),
+      _ResumeNotice.slotChanged => l10n.performResumeSlotChanged(slot),
+      _ResumeNotice.slotRemoved => l10n.performResumeSlotRemoved(slot),
+    };
+  }
+
+  /// The largest share of the card area the resume notice may take before it
+  /// scrolls within itself.
+  static const double _resumeNoticeMaxShare = 0.4;
+
+  /// Why the card did not resume as it was left (#3084): inline above the
+  /// card, with nothing to dismiss, until the caller moves on. Announced once
+  /// from [initState]; here it is ordinary text a screen reader can reach.
+  /// At large text it can outgrow its share of the card area
+  /// ([_resumeNoticeMaxShare]); it then scrolls, with its scrollbar showing.
+  /// [context] sits below the stage theme so the colours follow it.
+  Widget _buildResumeNotice(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    final textTheme = Theme.of(context).textTheme;
+    final ext = AppThemeExtension.of(context);
+    // The app's keyboard focus ring, drawn just outside the banner with a gap,
+    // so it reads against the surface round the banner whatever the banner's
+    // own colour. Its space is kept when unfocused, so focus moves nothing.
+    final ring = ext.focusRingWidth;
+    // The ring's width plus the gap inside it.
+    final outset = ring + AppSpacing.xxxs;
+    final colors = performResumeNoticeColors(scheme);
+    final banner = DecoratedBox(
+      key: const ValueKey('perform-resume-notice'),
+      decoration: BoxDecoration(
+        color: colors.fill,
+        border: Border.all(color: colors.border),
+        borderRadius: AppShapes.borderRadiusMedium,
+      ),
+      child: NotificationListener<ScrollMetricsNotification>(
+        onNotification: (notification) {
+          final scrolls = notification.metrics.maxScrollExtent > 0;
+          if (scrolls != _resumeNoticeScrolls) {
+            WidgetsBinding.instance.addPostFrameCallback((_) {
+              if (!mounted) return;
+              setState(() => _resumeNoticeScrolls = scrolls);
+              // It fits again (a rotation, say): no longer a focus stop.
+              if (!scrolls && _resumeNoticeFocus.hasFocus) {
+                _focusNode.requestFocus();
+              }
+            });
+          }
+          return false;
+        },
+        child: Scrollbar(
+          controller: _resumeNoticeScroll,
+          thumbVisibility: true,
+          child: SingleChildScrollView(
+            controller: _resumeNoticeScroll,
+            padding: const EdgeInsets.all(AppSpacing.md),
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Icon(Icons.info_outline, color: colors.foreground),
+                const SizedBox(width: AppSpacing.sm),
+                Expanded(
+                  child: Text(
+                    _resumeNoticeText(AppLocalizations.of(context)),
+                    style: textTheme.bodyLarge?.copyWith(
+                      color: colors.foreground,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+    return Padding(
+      padding: EdgeInsets.fromLTRB(
+        AppSpacing.md - outset,
+        AppSpacing.xs - outset,
+        AppSpacing.md - outset,
+        0,
+      ),
+      child: Focus(
+        focusNode: _resumeNoticeFocus,
+        canRequestFocus: _resumeNoticeScrolls,
+        skipTraversal: !_resumeNoticeScrolls,
+        onKeyEvent: _onResumeNoticeKey,
+        onFocusChange: (focused) =>
+            setState(() => _resumeNoticeFocused = focused),
+        child: DecoratedBox(
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(
+              AppShapes.radiusMedium + outset,
+            ),
+            border: Border.all(
+              color: _resumeNoticeFocused ? ext.focusRing : Colors.transparent,
+              width: ring,
+            ),
+          ),
+          // The border is drawn inside this box: pad by its width and the
+          // gap, so the banner sits where it would without the ring.
+          child: Padding(padding: EdgeInsets.all(outset), child: banner),
         ),
       ),
     );
@@ -2203,6 +2549,32 @@ class _PerformProgramScreenState extends State<PerformProgramScreen>
     }
     return null;
   }
+}
+
+/// The colours of the Perform resume notice in [scheme] (#3084): the
+/// banner's [fill], the [foreground] of its text and info icon, and the
+/// 1 dp [border] that marks its edge on the card area in palettes whose fill
+/// is close to their surface. A test holds the foreground to AA text
+/// contrast on the fill, and the border to 3:1 against the surface, in every
+/// built-in palette and the stage theme.
+({Color fill, Color foreground, Color border}) performResumeNoticeColors(
+  ColorScheme scheme,
+) => (
+  fill: scheme.secondaryContainer,
+  foreground: scheme.onSecondaryContainer,
+  border: scheme.outline,
+);
+
+/// Why a resumed card did not come back as it was left (#3084).
+enum _ResumeNotice {
+  /// The slot is still there but references another dance.
+  danceChanged,
+
+  /// The slot is still there, without a dance, but its text changed.
+  slotChanged,
+
+  /// The slot is gone; Perform opened the nearest surviving position.
+  slotRemoved,
 }
 
 /// What [resolveDeletedSlotDances] resolved for Perform's override parameters.

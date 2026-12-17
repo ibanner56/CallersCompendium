@@ -7177,6 +7177,31 @@ class AppLocalizationsDa extends AppLocalizations {
   }
 
   @override
+  String performSlotPositionAlternate(
+    int current,
+    int total,
+    int alternate,
+    int alternates,
+  ) {
+    return 'Slot $current af $total · alternativ $alternate af $alternates';
+  }
+
+  @override
+  String performResumeDanceChanged(int slot) {
+    return 'Dansen i slot $slot er ændret, siden du gik, så dens timer er startet forfra. Programuret bevares.';
+  }
+
+  @override
+  String performResumeSlotChanged(int slot) {
+    return 'Slot $slot er ændret, siden du gik, så dens timer er startet forfra. Programuret bevares.';
+  }
+
+  @override
+  String performResumeSlotRemoved(int slot) {
+    return 'Kortet, du viste, er ikke længere i programmet, så dette er slot $slot, med timeren startet forfra. Programuret bevares.';
+  }
+
+  @override
   String get performProgramClockLabel => 'Program';
 
   @override

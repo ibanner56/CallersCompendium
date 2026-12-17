@@ -6885,6 +6885,31 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
+  String performSlotPositionAlternate(
+    int current,
+    int total,
+    int alternate,
+    int alternates,
+  ) {
+    return 'スロット $current/$total · 代替 $alternate/$alternates';
+  }
+
+  @override
+  String performResumeDanceChanged(int slot) {
+    return 'パフォームを終了した後にスロット $slot のダンスが変更されたため、タイマーを最初からやり直しました。プログラムの時計はそのままです。';
+  }
+
+  @override
+  String performResumeSlotChanged(int slot) {
+    return 'パフォームを終了した後にスロット $slot が変更されたため、タイマーを最初からやり直しました。プログラムの時計はそのままです。';
+  }
+
+  @override
+  String performResumeSlotRemoved(int slot) {
+    return '表示していたカードはプログラムから削除されたため、スロット $slot を表示しています。タイマーは最初からやり直しました。プログラムの時計はそのままです。';
+  }
+
+  @override
   String get performProgramClockLabel => 'プログラム';
 
   @override
