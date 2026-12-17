@@ -3144,7 +3144,10 @@ void main() {
     await _addPhraseMove(tester, 'match-A1-input-0', 'petro', 'petronella');
     expect(_titles(tester), ['A1 Petronella']);
 
-    await _tapVisible(tester, find.byTooltip('Clear text, filters, By phrase and Advanced'));
+    await _tapVisible(
+      tester,
+      find.byTooltip('Clear text, filters, By phrase and Advanced'),
+    );
 
     expect(_titles(tester)..sort(), ['A1 Petronella', 'No Figures']);
     // The chip is gone after clearing.
