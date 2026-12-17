@@ -233,6 +233,9 @@ class AppShellState extends State<AppShell> {
   /// Reaches Settings' own commands (the settings search).
   final _settingsCommands = SettingsCommands();
 
+  /// Reaches the Guide's own commands (Find).
+  final _guideCommands = GuideCommands();
+
   /// Guards against a second palette while one is open (a held Ctrl-K repeats).
   bool _paletteOpen = false;
 
@@ -311,14 +314,15 @@ class AppShellState extends State<AppShell> {
       _returnToShellThen(() => setState(() => _current = _Destination.guide));
 
   /// Runs Ctrl/Cmd-F: focuses the search box of the destination that is
-  /// showing, and opens global search everywhere else (the Programs list, the
-  /// Guide, a pushed page).
+  /// showing, and opens global search everywhere else (the Programs list, a
+  /// pushed page).
   ///
   /// Each destination owns its own search, and the same key means the same
   /// thing on each tab: the Collection's dance search, the Glossary's move
-  /// search, and Settings' search over setting names. Programs deliberately
-  /// falls through to global search, whose palette finds programs; the Guide
-  /// has no search of its own. A Settings section opened as its own page (the
+  /// search, Settings' search over setting names, and the Guide's Find in the
+  /// open guide (#3086). Programs deliberately falls through to global search,
+  /// whose palette finds programs, and so does a Guide that could not load. A
+  /// Settings section opened as its own page (the
   /// narrow layout) comes back to the tab's search rather than the palette; a
   /// page a section pushed (Manage venues, a tag manager) gets the palette like
   /// any other pushed page, since closing it could lose its own search.
@@ -329,7 +333,8 @@ class AppShellState extends State<AppShell> {
         _Destination.collection => _collectionCommands.focusSearch(),
         _Destination.glossary => _glossaryCommands.focusSearch(),
         _Destination.settings => _settingsCommands.focusSearch(),
-        _Destination.programs || _Destination.guide => false,
+        _Destination.guide => _guideCommands.openFind(),
+        _Destination.programs => false,
       };
       if (handled) return;
     } else if (_current == _Destination.settings &&
@@ -437,7 +442,10 @@ class AppShellState extends State<AppShell> {
         // Kept alive alongside the other destinations;
         // [UserGuideScreen.isActive] lets the offscreen guide avoid
         // intercepting system back.
-        _Destination.guide => UserGuideScreen(isActive: _guideSelected),
+        _Destination.guide => UserGuideScreen(
+          isActive: _guideSelected,
+          commands: _guideCommands,
+        ),
       },
   ];
 
