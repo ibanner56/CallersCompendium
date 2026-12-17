@@ -9650,7 +9650,7 @@ abstract class AppLocalizations {
   /// Explanatory subtitle for the hide-alternates toggle in the program editor.
   ///
   /// In en, this message translates to:
-  /// **'Omits ALT slots from the summary, PDF, and exported set list. The builder still shows every slot.'**
+  /// **'Omits ALT slots from the PDF and exported set list, and from the summary unless marked performed. The builder still shows every slot.'**
   String get programsHideAlternatesSubtitle;
 
   /// Label of the program editor field that picks the dialect Perform uses for this program.
