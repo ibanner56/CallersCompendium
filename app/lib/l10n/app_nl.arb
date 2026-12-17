@@ -8790,6 +8790,10 @@
   "@importReviewCustom": {
     "x-sourceSha256": "a07c0183642d219c661daa959b24dbe05bf74e532164fb878b61f4a5137a460e"
   },
+  "importReviewNoFigures": "Geen figuren",
+  "@importReviewNoFigures": {
+    "x-sourceSha256": "320dc15fddd87eb6857d96b3870634d1a929828b309c042abe384881bda06545"
+  },
   "importReviewOptionNewDance": "Nieuwe dans",
   "@importReviewOptionNewDance": {
     "x-sourceSha256": "c1e50f8630ba63be7971930aab740a917fb1fb614e5cfb1ca8e06fe390cb15d2"

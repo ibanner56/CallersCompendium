@@ -13339,6 +13339,12 @@ abstract class AppLocalizations {
   /// **'Unrecognized'**
   String get importReviewCustom;
 
+  /// Neutral import review quality chip for a successfully decoded empty figure list with zero figures to score. Notes may still be present. Never used for unreadable figures.
+  ///
+  /// In en, this message translates to:
+  /// **'No figures'**
+  String get importReviewNoFigures;
+
   /// Per-record option: import this record as a brand-new dance.
   ///
   /// In en, this message translates to:

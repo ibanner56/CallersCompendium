@@ -9061,6 +9061,9 @@ class AppLocalizationsDe extends AppLocalizations {
   String get importReviewCustom => 'Nicht erkannt';
 
   @override
+  String get importReviewNoFigures => 'Keine Figuren';
+
+  @override
   String get importReviewOptionNewDance => 'Neuer Tanz';
 
   @override
