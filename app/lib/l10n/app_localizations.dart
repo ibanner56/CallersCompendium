@@ -21436,31 +21436,31 @@ abstract class AppLocalizations {
   /// **'Same type: {type}'**
   String performSwapKeepType(String type);
 
-  /// Switch in Settings ▸ Program ▸ Perform mode ▸ Swap a dance: leave out dances already in this program. Perform's swap sheet names the same choice "No repeats" (performSwapKeepNoRepeats).
+  /// Subtitle of the No repeats switch (performSwapKeepNoRepeats) in Settings ▸ Program ▸ Perform mode ▸ Swap a dance: what No repeats leaves out.
   ///
   /// In en, this message translates to:
   /// **'Not already in tonight\'s program'**
   String get performSwapKeepNotInProgram;
 
-  /// Chip in Perform's swap sheet: only list dances of the same type (contra, English, square) as the dance being swapped. Kept short so the Keep chips share rows; screen readers hear performSwapKeepType, which names the type.
+  /// Chip in Perform's swap sheet, and its switch in Settings ▸ Program ▸ Perform mode ▸ Swap a dance: only list dances of the same type (contra, English, square) as the dance being swapped. Kept short so the Keep chips share rows; screen readers hear performSwapKeepType, which names the type.
   ///
   /// In en, this message translates to:
   /// **'Same type'**
   String get performSwapKeepTypeShort;
 
-  /// Chip in Perform's swap sheet: only list dances at the level of the dance being swapped or an easier one. Kept short so the Keep chips share rows; screen readers hear performSwapKeepLevel, which names the level.
+  /// Chip in Perform's swap sheet, and its switch in Settings ▸ Program ▸ Perform mode ▸ Swap a dance: only list dances at the level of the dance being swapped or an easier one. Kept short so the Keep chips share rows; screen readers hear performSwapKeepLevel, which names the level.
   ///
   /// In en, this message translates to:
   /// **'Same level or easier'**
   String get performSwapKeepLevelShort;
 
-  /// Chip in Perform's swap sheet: only list dances in the same formation as the dance being swapped. Kept short so the Keep chips share rows; screen readers hear performSwapKeepFormation, which names the formation.
+  /// Chip in Perform's swap sheet, and its switch in Settings ▸ Program ▸ Perform mode ▸ Swap a dance: only list dances in the same formation as the dance being swapped. Kept short so the Keep chips share rows; screen readers hear performSwapKeepFormation, which names the formation.
   ///
   /// In en, this message translates to:
   /// **'Same formation'**
   String get performSwapKeepFormationShort;
 
-  /// Chip in Perform's swap sheet: leave out dances already in tonight's program. Kept short so the Keep chips share rows; screen readers hear performSwapKeepNoRepeatsSemantic.
+  /// Chip in Perform's swap sheet, and its switch in Settings ▸ Program ▸ Perform mode ▸ Swap a dance: leave out dances already in tonight's program. Kept short so the Keep chips share rows; screen readers hear performSwapKeepNoRepeatsSemantic.
   ///
   /// In en, this message translates to:
   /// **'No repeats'**
@@ -21561,24 +21561,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Choose which Keep choices are on when you swap a dance in Perform.'**
   String get settingsPerformSwapSubtitle;
-
-  /// Switch in Settings ▸ Program ▸ Perform mode ▸ Swap a dance: whether the Same formation choice is on when the swap sheet opens.
-  ///
-  /// In en, this message translates to:
-  /// **'Same formation'**
-  String get settingsPerformSwapFormation;
-
-  /// Switch in Settings ▸ Program ▸ Perform mode ▸ Swap a dance: whether the This level or easier choice is on when the swap sheet opens.
-  ///
-  /// In en, this message translates to:
-  /// **'This level or easier'**
-  String get settingsPerformSwapLevel;
-
-  /// Switch in Settings ▸ Program ▸ Perform mode ▸ Swap a dance: whether the Same type choice is on when the swap sheet opens.
-  ///
-  /// In en, this message translates to:
-  /// **'Same type'**
-  String get settingsPerformSwapType;
 
   /// Subtitle of the Same type switch in Settings ▸ Program ▸ Perform mode ▸ Swap a dance.
   ///

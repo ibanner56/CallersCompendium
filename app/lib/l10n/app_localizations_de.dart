@@ -14945,15 +14945,6 @@ class AppLocalizationsDe extends AppLocalizations {
       'Wähle, welche Beibehalten-Optionen eingeschaltet sind, wenn du im Perform-Modus einen Tanz tauschst.';
 
   @override
-  String get settingsPerformSwapFormation => 'Gleiche Formation';
-
-  @override
-  String get settingsPerformSwapLevel => 'Dieses Niveau oder leichter';
-
-  @override
-  String get settingsPerformSwapType => 'Gleicher Typ';
-
-  @override
   String get settingsPerformSwapTypeSubtitle =>
       'Nur in einem Programm, das Typen mischt, etwa Contras und englische Tänze.';
 

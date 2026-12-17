@@ -15015,15 +15015,6 @@ class AppLocalizationsFr extends AppLocalizations {
       'Choisissez les choix à conserver activés quand vous échangez une danse en mode Perform.';
 
   @override
-  String get settingsPerformSwapFormation => 'Même formation';
-
-  @override
-  String get settingsPerformSwapLevel => 'Ce niveau ou plus facile';
-
-  @override
-  String get settingsPerformSwapType => 'Même type';
-
-  @override
   String get settingsPerformSwapTypeSubtitle =>
       'Proposé seulement dans un programme qui mélange les types, comme des contras et des danses anglaises.';
 

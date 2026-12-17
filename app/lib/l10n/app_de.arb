@@ -14218,18 +14218,6 @@
   "@settingsPerformSwapSubtitle": {
     "x-sourceSha256": "093a12b31d4b618c56bd82daffc64298ee251716c3486a90a380f587b781df0e"
   },
-  "settingsPerformSwapFormation": "Gleiche Formation",
-  "@settingsPerformSwapFormation": {
-    "x-sourceSha256": "4e9a14a575b317860b43a67699036904f8d731db4b52e5e543e650c27bf7dd1f"
-  },
-  "settingsPerformSwapLevel": "Dieses Niveau oder leichter",
-  "@settingsPerformSwapLevel": {
-    "x-sourceSha256": "c8db678f12f4724468f294a4a42ac3c0be07f2bd139795ac5d7124945f33a59a"
-  },
-  "settingsPerformSwapType": "Gleicher Typ",
-  "@settingsPerformSwapType": {
-    "x-sourceSha256": "74d6cfee24005aec61965c8b818191bece6146e67d7db1e941e298cf815777fa"
-  },
   "settingsPerformSwapTypeSubtitle": "Nur in einem Programm, das Typen mischt, etwa Contras und englische Tänze.",
   "@settingsPerformSwapTypeSubtitle": {
     "x-sourceSha256": "d477c65b9b06d3c267eb941d0ad97e19db2b427277abf2a21193e81e860436d4"

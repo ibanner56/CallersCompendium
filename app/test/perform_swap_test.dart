@@ -13,6 +13,7 @@ import 'package:compendium_app/src/data/repositories_scope.dart';
 import 'package:compendium_app/src/data/settings_keys.dart';
 import 'package:compendium_app/src/screens/perform_program_screen.dart';
 import 'package:compendium_app/src/screens/perform_swap_sheet.dart';
+import 'package:compendium_app/src/screens/settings/perform_swap_defaults_screen.dart';
 import 'package:compendium_app/src/search/collection_data.dart';
 import 'package:compendium_app/src/theme/app_spacing.dart';
 
@@ -1244,6 +1245,52 @@ void main() {
       expect(_inSwap(find.byKey(const ValueKey('criteria-row'))), findsNothing);
       expect(_inSwap(find.byType(InputChip)), findsNothing);
       semantics.dispose();
+    });
+
+    testWidgets('Settings lists the same four choices, named and ordered as '
+        'the sheet names them', (tester) async {
+      await openSwap(tester);
+      final sheet = [
+        for (final key in keys)
+          tester
+              .widget<Text>(
+                find
+                    .descendant(
+                      of: _inSwap(find.byKey(ValueKey(key))),
+                      matching: find.byType(Text),
+                    )
+                    .last,
+              )
+              .data,
+      ];
+
+      await tester.pumpWidget(
+        MaterialApp(
+          // A new app, not the Perform one updated in place.
+          key: UniqueKey(),
+          localizationsDelegates: testLocalizationsDelegates,
+          supportedLocales: testSupportedLocales,
+          builder: (context, child) => RepositoriesScope(
+            repositories: openTestRepositories(),
+            child: child!,
+          ),
+          home: const PerformSwapDefaultsScreen(),
+        ),
+      );
+      await tester.pumpAndSettle();
+      final tiles =
+          tester
+              .widgetList<SwitchListTile>(find.byType(SwitchListTile))
+              .toList()
+            ..sort(
+              (a, b) => tester
+                  .getTopLeft(find.byWidget(a))
+                  .dy
+                  .compareTo(tester.getTopLeft(find.byWidget(b)).dy),
+            );
+      expect([for (final t in tiles) (t.title! as Text).data], sheet);
+      // No repeats says what it means underneath.
+      expect(find.text("Not already in tonight's program"), findsOneWidget);
     });
 
     testWidgets('on a wide sheet all four share one row, filling it', (

@@ -19908,23 +19908,23 @@
   },
   "performSwapKeepNotInProgram": "Not already in tonight's program",
   "@performSwapKeepNotInProgram": {
-    "description": "Switch in Settings ▸ Program ▸ Perform mode ▸ Swap a dance: leave out dances already in this program. Perform's swap sheet names the same choice \"No repeats\" (performSwapKeepNoRepeats)."
+    "description": "Subtitle of the No repeats switch (performSwapKeepNoRepeats) in Settings ▸ Program ▸ Perform mode ▸ Swap a dance: what No repeats leaves out."
   },
   "performSwapKeepTypeShort": "Same type",
   "@performSwapKeepTypeShort": {
-    "description": "Chip in Perform's swap sheet: only list dances of the same type (contra, English, square) as the dance being swapped. Kept short so the Keep chips share rows; screen readers hear performSwapKeepType, which names the type."
+    "description": "Chip in Perform's swap sheet, and its switch in Settings ▸ Program ▸ Perform mode ▸ Swap a dance: only list dances of the same type (contra, English, square) as the dance being swapped. Kept short so the Keep chips share rows; screen readers hear performSwapKeepType, which names the type."
   },
   "performSwapKeepLevelShort": "Same level or easier",
   "@performSwapKeepLevelShort": {
-    "description": "Chip in Perform's swap sheet: only list dances at the level of the dance being swapped or an easier one. Kept short so the Keep chips share rows; screen readers hear performSwapKeepLevel, which names the level."
+    "description": "Chip in Perform's swap sheet, and its switch in Settings ▸ Program ▸ Perform mode ▸ Swap a dance: only list dances at the level of the dance being swapped or an easier one. Kept short so the Keep chips share rows; screen readers hear performSwapKeepLevel, which names the level."
   },
   "performSwapKeepFormationShort": "Same formation",
   "@performSwapKeepFormationShort": {
-    "description": "Chip in Perform's swap sheet: only list dances in the same formation as the dance being swapped. Kept short so the Keep chips share rows; screen readers hear performSwapKeepFormation, which names the formation."
+    "description": "Chip in Perform's swap sheet, and its switch in Settings ▸ Program ▸ Perform mode ▸ Swap a dance: only list dances in the same formation as the dance being swapped. Kept short so the Keep chips share rows; screen readers hear performSwapKeepFormation, which names the formation."
   },
   "performSwapKeepNoRepeats": "No repeats",
   "@performSwapKeepNoRepeats": {
-    "description": "Chip in Perform's swap sheet: leave out dances already in tonight's program. Kept short so the Keep chips share rows; screen readers hear performSwapKeepNoRepeatsSemantic."
+    "description": "Chip in Perform's swap sheet, and its switch in Settings ▸ Program ▸ Perform mode ▸ Swap a dance: leave out dances already in tonight's program. Kept short so the Keep chips share rows; screen readers hear performSwapKeepNoRepeatsSemantic."
   },
   "performSwapKeepNoRepeatsSemantic": "No repeats: not already in tonight's program",
   "@performSwapKeepNoRepeatsSemantic": {
@@ -20037,18 +20037,6 @@
   "settingsPerformSwapSubtitle": "Choose which Keep choices are on when you swap a dance in Perform.",
   "@settingsPerformSwapSubtitle": {
     "description": "Subtitle of Settings ▸ Program ▸ Perform mode ▸ Swap a dance, and the first line of its screen. 'Keep' is the heading of those choices in the swap sheet (performSwapKeepHeader)."
-  },
-  "settingsPerformSwapFormation": "Same formation",
-  "@settingsPerformSwapFormation": {
-    "description": "Switch in Settings ▸ Program ▸ Perform mode ▸ Swap a dance: whether the Same formation choice is on when the swap sheet opens."
-  },
-  "settingsPerformSwapLevel": "This level or easier",
-  "@settingsPerformSwapLevel": {
-    "description": "Switch in Settings ▸ Program ▸ Perform mode ▸ Swap a dance: whether the This level or easier choice is on when the swap sheet opens."
-  },
-  "settingsPerformSwapType": "Same type",
-  "@settingsPerformSwapType": {
-    "description": "Switch in Settings ▸ Program ▸ Perform mode ▸ Swap a dance: whether the Same type choice is on when the swap sheet opens."
   },
   "settingsPerformSwapTypeSubtitle": "Offered only in a program that mixes types, such as contras and English dances.",
   "@settingsPerformSwapTypeSubtitle": {

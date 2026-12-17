@@ -14908,15 +14908,6 @@ class AppLocalizationsNl extends AppLocalizations {
       'Kies welke keuzes om te behouden aan staan als je een dans wisselt tijdens het uitvoeren.';
 
   @override
-  String get settingsPerformSwapFormation => 'Zelfde formatie';
-
-  @override
-  String get settingsPerformSwapLevel => 'Dit niveau of makkelijker';
-
-  @override
-  String get settingsPerformSwapType => 'Zelfde type';
-
-  @override
   String get settingsPerformSwapTypeSubtitle =>
       'Alleen in een programma met verschillende types, zoals contra’s en Engelse dansen.';
 

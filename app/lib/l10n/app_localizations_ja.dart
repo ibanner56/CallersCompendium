@@ -14241,15 +14241,6 @@ class AppLocalizationsJa extends AppLocalizations {
       'パフォームモードでダンスを入れ替えるときに、最初からオンにする維持条件を選びます。';
 
   @override
-  String get settingsPerformSwapFormation => '同じフォーメーション';
-
-  @override
-  String get settingsPerformSwapLevel => 'このレベル以下';
-
-  @override
-  String get settingsPerformSwapType => '同じタイプ';
-
-  @override
   String get settingsPerformSwapTypeSubtitle =>
       'コントラとイングリッシュダンスのように、タイプが混在するプログラムでのみ表示されます。';
 

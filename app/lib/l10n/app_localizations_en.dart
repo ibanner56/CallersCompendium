@@ -14769,15 +14769,6 @@ class AppLocalizationsEn extends AppLocalizations {
       'Choose which Keep choices are on when you swap a dance in Perform.';
 
   @override
-  String get settingsPerformSwapFormation => 'Same formation';
-
-  @override
-  String get settingsPerformSwapLevel => 'This level or easier';
-
-  @override
-  String get settingsPerformSwapType => 'Same type';
-
-  @override
   String get settingsPerformSwapTypeSubtitle =>
       'Offered only in a program that mixes types, such as contras and English dances.';
 

@@ -14828,15 +14828,6 @@ class AppLocalizationsDa extends AppLocalizations {
       'Vælg, hvilke valg at beholde der er slået til, når du bytter en dans under fremførelse.';
 
   @override
-  String get settingsPerformSwapFormation => 'Samme formation';
-
-  @override
-  String get settingsPerformSwapLevel => 'Dette niveau eller lettere';
-
-  @override
-  String get settingsPerformSwapType => 'Samme type';
-
-  @override
   String get settingsPerformSwapTypeSubtitle =>
       'Tilbydes kun i et program, der blander typer, f.eks. contraer og engelske danse.';
 
