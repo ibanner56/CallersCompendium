@@ -163,4 +163,17 @@ void main() {
     expect(_alphaAt(images[DanceForm.contra]!, 23, 23), 0);
     expect(_alphaAt(images[DanceForm.square]!, 23, 23), 0);
   });
+
+  testWidgets('lays the figure eight on its side, a quarter turn from upright', (
+    tester,
+  ) async {
+    // In grid units the upright eight's top is at (12, 3), pixel (24, 6) of this
+    // 48-pixel glyph, and turned on its side its left end is at (3, 12), pixel
+    // (6, 24). The upright eight never reaches pixel (6, 24) and the turned one
+    // never reaches pixel (24, 6), so the two assertions tell the orientations
+    // apart.
+    final ecd = await _render(tester, DanceForm.ecd);
+    expect(_alphaAt(ecd, 6, 24), greaterThan(0));
+    expect(_alphaAt(ecd, 24, 6), 0);
+  });
 }

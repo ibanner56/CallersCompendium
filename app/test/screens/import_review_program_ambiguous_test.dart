@@ -225,6 +225,8 @@ void main() {
       await tester.pumpAndSettle();
       await tester.tap(find.byKey(const ValueKey('import-row-1-create')));
       await tester.pumpAndSettle();
+      expect(find.text('Will import: 1 dance (of 2)'), findsOneWidget);
+      expect(find.text('1 dance skipped'), findsOneWidget);
       await tester.tap(find.byKey(const ValueKey('import-commit-button')));
       await tester.pumpAndSettle();
       await tester.tap(find.byKey(const ValueKey('import-done-button')));
