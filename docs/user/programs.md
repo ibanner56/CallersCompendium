@@ -560,9 +560,13 @@ set to it, and otherwise your language's usual form.
 
 ### Save your program
 
-Choose **Save** at the end of the top bar while you are on the **Build** tab. On
-a phone it shows as a check mark. On a computer, **Ctrl-S** (**Cmd-S** on a Mac)
-does the same. If you leave the builder with unsaved changes, the app asks
+Choose **Save** at the end of the top bar. On a phone it shows as a check mark.
+On a computer, **Ctrl-S** (**Cmd-S** on a Mac) does the same. **Save** is there
+on the **Matrix** tab too: it takes you back to the **Build** tab and saves from
+there. If something needs fixing first, such as a missing title, you stay on
+**Build** with the cursor in that field, and your dances are all still there.
+Switching tabs never saves by itself. If you leave the builder with unsaved
+changes, the app asks
 **Discard changes?**: **Keep editing** takes you back, and **Discard** leaves
 without them.
 

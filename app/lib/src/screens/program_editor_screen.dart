@@ -3621,10 +3621,12 @@ class _ProgramEditorScreenState extends State<ProgramEditorScreen>
   Completer<void>? _buildTabSettled;
 
   /// Save, from either tab (#3074). The Matrix tab is read-only and holds no
-  /// form, so a Save there first switches to Build, waits for the switch to
-  /// settle and the Build form to mount, then runs the one [_save] Build runs:
-  /// its validation errors show on Build, next to the field. Repeated presses
-  /// while that is under way save once.
+  /// form. Build's form is disposed while Matrix shows, unless a focused field
+  /// keeps the page alive offstage, where its errors could not be seen. So a
+  /// Save there first switches to Build, waits for the switch to settle and
+  /// the form to mount, then runs the one [_save] Build runs: its validation
+  /// errors show on Build, next to the field. Repeated presses while that is
+  /// under way save once.
   Future<void> _saveFromAnyTab() async {
     if (_saveViaBuildPending) return;
     if (!_loaded || _loadError != null || _pickerImporting || _leaving) return;
