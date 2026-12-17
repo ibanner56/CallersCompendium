@@ -763,7 +763,17 @@ void main() {
       );
 
       // Leaving the card from the focused notice (→) drops the notice and
-      // hands focus back to the screen, whose keys keep moving between slots.
+      // hands focus back to the screen, whose keys keep moving between slots,
+      // not to the toolbar button that had focus before it.
+      Focus.of(
+        tester.element(
+          find.descendant(
+            of: find.byKey(const ValueKey('perform-program-exit')),
+            matching: find.byType(Icon),
+          ),
+        ),
+      ).requestFocus();
+      await tester.pump();
       _noticeFocus(tester).requestFocus();
       await tester.pump();
       await tester.sendKeyEvent(LogicalKeyboardKey.arrowRight);
