@@ -78,10 +78,12 @@ class ActiveCriteriaRow extends StatefulWidget {
   final Key? advancedPanel;
 
   /// Horizontal space a removable chip takes besides its label's text, and
-  /// an action chip ("+N more", Advanced). Measured against the chips built
-  /// here (`active_criteria_row_test.dart` checks them).
-  static const double removableChrome = 56;
-  static const double actionChrome = 26;
+  /// an action chip ("+N more", Advanced): the chips built here measure 36
+  /// and 18 at any text size (their padding and ✕ do not scale), and each
+  /// has 2 more for rounding. `active_criteria_row_test.dart` checks that no
+  /// chip is given less than it needs, and that none is folded that fits.
+  static const double removableChrome = 38;
+  static const double actionChrome = 20;
 
   /// Gap between chips.
   static const double spacing = AppSpacing.xxs;
