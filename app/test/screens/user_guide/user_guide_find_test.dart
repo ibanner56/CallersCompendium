@@ -264,6 +264,15 @@ void main() {
       expect(hits.single.section.slug, 'write-figures');
     });
 
+    test('raw HTML in a guide (comments, markers) is not searched', () {
+      final outline = GuideOutline.parse(
+        '# Guide\n\n## Section\n\n<!-- maintainer note: hidden -->\n\n'
+        'Shown text.\n',
+      );
+      expect(findInGuide(outline, 'maintainer'), isEmpty);
+      expect(findInGuide(outline, 'shown'), hasLength(1));
+    });
+
     test('no match, and blank input, find nothing', () {
       final outline = GuideOutline.parse(_dances);
       expect(findInGuide(outline, 'contra'), isEmpty);
