@@ -5064,7 +5064,7 @@ class AppLocalizationsDa extends AppLocalizations {
 
   @override
   String get collectionFacetAllHidden =>
-      'Alle filtre er skjult. Du kan vise dem igen under Indstillinger ▸ Standarder.';
+      'Alle filtre er skjult. Du kan vise dem igen under Indstillinger ▸ Samling.';
 
   @override
   String get collectionFacetMissingValue => 'Ikke i dit bibliotek';
@@ -13424,7 +13424,7 @@ class AppLocalizationsDa extends AppLocalizations {
 
   @override
   String get callingCardHelpFields =>
-      'En blok udskriver kun det, dansen har, og kun felter, der er slået til under Indstillinger ▸ Standarder ▸ Delte dansefelter. En række uden noget at udskrive tager ingen plads. Når et kort er for fyldt, skrumper alt på det jævnt, så det passer, ned til halv størrelse.';
+      'En blok udskriver kun det, dansen har, og kun felter, der er slået til under Indstillinger ▸ Samling ▸ Delte dansefelter. En række uden noget at udskrive tager ingen plads. Når et kort er for fyldt, skrumper alt på det jævnt, så det passer, ned til halv størrelse.';
 
   @override
   String get callingCardHelpTapToInsert =>

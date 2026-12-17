@@ -5106,7 +5106,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get collectionFacetAllHidden =>
-      'Alle Filter sind ausgeblendet. Du kannst sie unter Einstellungen ▸ Standardwerte wieder einblenden.';
+      'Alle Filter sind ausgeblendet. Du kannst sie unter Einstellungen ▸ Sammlung wieder einblenden.';
 
   @override
   String get collectionFacetMissingValue => 'Nicht in deiner Bibliothek';
@@ -13537,7 +13537,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get callingCardHelpFields =>
-      'Ein Block druckt nur, was der Tanz hat, und nur Felder, die unter Einstellungen ▸ Standardwerte ▸ Geteilte Tanzfelder eingeschaltet sind. Eine Reihe ohne Inhalt nimmt keinen Platz ein. Ist eine Karte zu voll, wird alles darauf gleichmäßig verkleinert, bis zur halben Größe.';
+      'Ein Block druckt nur, was der Tanz hat, und nur Felder, die unter Einstellungen ▸ Sammlung ▸ Geteilte Tanzfelder eingeschaltet sind. Eine Reihe ohne Inhalt nimmt keinen Platz ein. Ist eine Karte zu voll, wird alles darauf gleichmäßig verkleinert, bis zur halben Größe.';
 
   @override
   String get callingCardHelpTapToInsert =>

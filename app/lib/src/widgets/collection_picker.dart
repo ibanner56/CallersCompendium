@@ -56,9 +56,9 @@ import 'search_panel_bar.dart';
 /// [AdvancedQueryBuilder] + [DanceRepository.search] with the Collection's
 /// sorts) so the Programs builder can find and add dances with the same
 /// figure-aware filtering as the Collection screen (`docs/design/ux.md` §4).
-/// Rows show the fields chosen in Settings ▸ Defaults ▸ Collection card fields,
-/// and online search takes the same Search in choices as the Collection's
-/// (FIND-7, PRES-15).
+/// Rows show the fields chosen in Settings ▸ Collection ▸ Collection card
+/// fields, and online search takes the same Search in choices as the
+/// Collection's (FIND-7, PRES-15).
 ///
 /// The sort is the picker's own: it opens in the Collection's opening sort
 /// ([readCollectionOpeningSort]) and a change lasts as long as this picker,
@@ -435,8 +435,9 @@ class _CollectionPickerState extends State<CollectionPicker> {
   CallingHistoryTracking _tracking = CallingHistoryTracking.defaults;
   bool _requireEventDateForHistory = false;
 
-  /// Filter sections hidden in Settings → Defaults (issue #1419), mirrored from
-  /// [CollectionFacetsScope] so a newly hidden section's selection is cleared.
+  /// Filter sections hidden in Settings → Collection (issue #1419), mirrored
+  /// from [CollectionFacetsScope] so a newly hidden section's selection is
+  /// cleared.
   Set<String> _hiddenFacets = const {};
   bool _ignoreLeadingArticles = true;
 

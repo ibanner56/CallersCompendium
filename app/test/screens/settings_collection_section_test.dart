@@ -7,6 +7,9 @@ import 'package:drift/native.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import 'package:compendium_app/src/data/collection_facets_scope.dart';
+import 'package:compendium_app/src/data/collection_tile_fields_scope.dart';
+import 'package:compendium_app/src/data/dance_share_fields_scope.dart';
 import 'package:compendium_app/src/data/repositories_scope.dart';
 import 'package:compendium_app/src/screens/settings/collection_section.dart';
 
@@ -33,14 +36,35 @@ Future<void> _pump(
   CompendiumRepositories repos, {
   ValueNotifier<bool>? isActive,
 }) async {
-  await tester.binding.setSurfaceSize(const Size(800, 2000));
+  // Tall enough for the whole pane to build: the list builds its rows lazily.
+  await tester.binding.setSurfaceSize(const Size(800, 6400));
   addTearDown(() => tester.binding.setSurfaceSize(null));
+  // The app root provides these three scopes; the card fields, shared dance
+  // fields and filters sit in this pane and read them.
+  final tileFields = ValueNotifier<Set<CollectionTileField>>(
+    CollectionTileField.all,
+  );
+  final shareFields = ValueNotifier<Set<DanceShareField>>(
+    DanceShareField.allExceptTunes,
+  );
+  final hiddenFacets = ValueNotifier<Set<String>>(const {});
+  addTearDown(tileFields.dispose);
+  addTearDown(shareFields.dispose);
+  addTearDown(hiddenFacets.dispose);
   await tester.pumpWidget(
     MaterialApp(
       localizationsDelegates: testLocalizationsDelegates,
       supportedLocales: testSupportedLocales,
-      builder: (context, child) =>
-          RepositoriesScope(repositories: repos, child: child!),
+      builder: (context, child) => RepositoriesScope(
+        repositories: repos,
+        child: CollectionTileFieldsScope(
+          notifier: tileFields,
+          child: DanceShareFieldsScope(
+            notifier: shareFields,
+            child: CollectionFacetsScope(notifier: hiddenFacets, child: child!),
+          ),
+        ),
+      ),
       // [isActive] is the real signal: the app shell tells SettingsScreen
       // whether Settings is the destination showing, and it passes it on.
       home: ValueListenableBuilder<bool>(
@@ -87,6 +111,51 @@ void main() {
     expect(top(rowB), lessThan(top(attention)));
     expect(top(attention), lessThan(top(future)));
     expect(find.text('Newer'), findsNothing);
+  });
+
+  testWidgets('the card fields, shared dance fields and filters come after '
+      'the saved searches, Needs attention included', (tester) async {
+    final repos = openTestRepositories();
+    await _seed(repos, 'Alpha', 'alpha');
+    await repos.settings.set('${savedSearchKeyPrefix}future', const {
+      'v': 99,
+      'name': 'Newer',
+    });
+    await _pump(tester, repos);
+
+    double top(String text) => tester.getTopLeft(find.text(text)).dy;
+    final attention = top('Needs attention');
+    expect(attention, lessThan(top('Collection card fields')));
+    expect(top('Collection card fields'), lessThan(top('Shared dance fields')));
+    expect(top('Shared dance fields'), lessThan(top('Collection filters')));
+    expect(top('Saved searches'), lessThan(top('Collection card fields')));
+  });
+
+  testWidgets('a custom field added while Settings is away is offered when '
+      'it is shown again', (tester) async {
+    final repos = openTestRepositories();
+    final isActive = ValueNotifier(true);
+    addTearDown(isActive.dispose);
+    await _pump(tester, repos, isActive: isActive);
+    const key = ValueKey('collection-facet-cf-late');
+    expect(find.byKey(key), findsNothing);
+
+    isActive.value = false;
+    await tester.pumpAndSettle();
+    // ignore: unused_result
+    await repos.customFieldDefs.upsert(
+      CustomFieldDef(
+        id: 'late',
+        key: 'late_field',
+        label: 'Late field',
+        type: CustomFieldType.text,
+        searchable: true,
+      ),
+    );
+    isActive.value = true;
+    await tester.pumpAndSettle();
+
+    expect(find.byKey(key), findsOneWidget);
   });
 
   testWidgets('says so when there are none', (tester) async {

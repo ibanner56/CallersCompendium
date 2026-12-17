@@ -548,7 +548,7 @@ another where there is not.
 - **Hook** — one line on why you would call this dance. Printed and shared
   dance cards can show it, and the dance's published sources, once you turn on
   **Hook** and **Sources** under
-  [Settings ▸ Defaults ▸ Shared dance fields](./settings.md#shared-dance-fields).
+  [Settings ▸ Collection ▸ Shared dance fields](./settings.md#shared-dance-fields).
 - **Walkthrough** — the step-by-step teach.
 
 ### Walkthrough

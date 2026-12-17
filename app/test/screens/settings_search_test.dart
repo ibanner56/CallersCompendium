@@ -249,6 +249,51 @@ void main() {
     test('finds the rows in the Collection and Glossary sections', () {
       expect(idsFor('Tags'), contains('collection.tags'));
       expect(idsFor('Saved searches'), contains('collection.savedSearches'));
+      // Moved from Defaults, after Saved searches: each header and every one
+      // of its rows is indexed under Collection, so the result opens there.
+      expect(
+        idsFor('Collection card fields'),
+        contains('collection.cardFields'),
+      );
+      expect(idsFor('Shared dance fields'), contains('collection.shareFields'));
+      expect(idsFor('Collection filters'), contains('collection.filters'));
+      for (final id in [
+        'collection.cardFields',
+        'collection.shareFields',
+        'collection.filters',
+      ]) {
+        expect(
+          settingsSearchIndex.singleWhere((e) => e.id == id).section,
+          SettingsSection.collection,
+          reason: id,
+        );
+      }
+      const movedRowKeys = [
+        'collection-tile-field-',
+        'collection-share-field-',
+        'collection-facet-',
+      ];
+      final movedRows = [
+        for (final entry in settingsSearchIndex)
+          if (movedRowKeys.any((p) => entry.rowKey?.startsWith(p) ?? false))
+            entry,
+      ];
+      expect(movedRows, isNotEmpty);
+      // Results follow index order, so the moved rows must come after Saved
+      // searches, within Collection.
+      final order = [for (final entry in settingsSearchIndex) entry.id];
+      final savedAt = order.indexOf('collection.savedSearches');
+      for (final entry in movedRows) {
+        expect(
+          order.indexOf(entry.id),
+          greaterThan(savedAt),
+          reason: '${entry.id} must follow collection.savedSearches',
+        );
+      }
+      expect([
+        for (final entry in movedRows)
+          if (entry.section != SettingsSection.collection) entry.id,
+      ], isEmpty);
       expect(idsFor('Show glossary'), contains('glossary.showGlossary'));
     });
 

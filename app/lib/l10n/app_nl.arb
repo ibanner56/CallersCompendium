@@ -5056,9 +5056,9 @@
   "@collectionFacetNone": {
     "x-sourceSha256": "20083f4ddf1392f3feff034e97d0c12b9c3ec1f201189b481ada3a638b1c54be"
   },
-  "collectionFacetAllHidden": "Alle filters zijn verborgen. Je kunt ze weer tonen via Instellingen ▸ Standaarden.",
+  "collectionFacetAllHidden": "Alle filters zijn verborgen. Je kunt ze weer tonen via Instellingen ▸ Collectie.",
   "@collectionFacetAllHidden": {
-    "x-sourceSha256": "eec14e1a8c3ccd1c9f04b0b59373b768c4f5b28191e1c5d5263cc0e71bc07202"
+    "x-sourceSha256": "82b8d8082293a8c59ef4fe6ae09b9dbdd37f930424585fa96acb3c6712229d6a"
   },
   "collectionFacetMissingValue": "Niet in je bibliotheek",
   "@collectionFacetMissingValue": {
@@ -12890,9 +12890,9 @@
   "@callingCardHelpIntro": {
     "x-sourceSha256": "1fc414b6856b8f60298e2c8fcdbd13b7778331ea234dc45a73e4de36ea3e55c6"
   },
-  "callingCardHelpFields": "Een blok drukt alleen af wat de dans heeft, en alleen velden die zijn aangezet onder Instellingen ▸ Standaarden ▸ Gedeelde dansvelden. Een rij zonder iets om af te drukken neemt geen ruimte in. Is een kaart te vol, dan wordt alles erop gelijkmatig verkleind om te passen, tot op de helft van de grootte.",
+  "callingCardHelpFields": "Een blok drukt alleen af wat de dans heeft, en alleen velden die zijn aangezet onder Instellingen ▸ Collectie ▸ Gedeelde dansvelden. Een rij zonder iets om af te drukken neemt geen ruimte in. Is een kaart te vol, dan wordt alles erop gelijkmatig verkleind om te passen, tot op de helft van de grootte.",
   "@callingCardHelpFields": {
-    "x-sourceSha256": "63cc511ff3e285824ccb5c7ff0216bd10ee525209f417611a4b6749efe14bc4f"
+    "x-sourceSha256": "cf23b4843d3948cda51b3d52f422b56606dac15232bc6772e7cf0f65d03f0398"
   },
   "callingCardHelpTapToInsert": "Tik op een naam om die aan je opmaak toe te voegen.",
   "@callingCardHelpTapToInsert": {

@@ -5091,7 +5091,7 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get collectionFacetAllHidden =>
-      'Alle filters zijn verborgen. Je kunt ze weer tonen via Instellingen ▸ Standaarden.';
+      'Alle filters zijn verborgen. Je kunt ze weer tonen via Instellingen ▸ Collectie.';
 
   @override
   String get collectionFacetMissingValue => 'Niet in je bibliotheek';
@@ -13500,7 +13500,7 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get callingCardHelpFields =>
-      'Een blok drukt alleen af wat de dans heeft, en alleen velden die zijn aangezet onder Instellingen ▸ Standaarden ▸ Gedeelde dansvelden. Een rij zonder iets om af te drukken neemt geen ruimte in. Is een kaart te vol, dan wordt alles erop gelijkmatig verkleind om te passen, tot op de helft van de grootte.';
+      'Een blok drukt alleen af wat de dans heeft, en alleen velden die zijn aangezet onder Instellingen ▸ Collectie ▸ Gedeelde dansvelden. Een rij zonder iets om af te drukken neemt geen ruimte in. Is een kaart te vol, dan wordt alles erop gelijkmatig verkleind om te passen, tot op de helft van de grootte.';
 
   @override
   String get callingCardHelpTapToInsert =>
