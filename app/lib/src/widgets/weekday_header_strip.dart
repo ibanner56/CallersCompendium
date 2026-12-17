@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../data/first_day_of_week_scope.dart';
 import '../data/regional_formats.dart';
+import '../theme/app_spacing.dart';
 
 /// A "this week" header strip — the first real consumer of the
 /// first-day-of-week preference (ROADMAP G.8): seven day cells for the
@@ -54,21 +55,51 @@ class WeekdayHeaderStrip extends StatelessWidget {
       (i) => firstOfWeek.add(Duration(days: i)),
     );
 
-    return Row(
-      key: const ValueKey('weekday-header-strip'),
-      children: [
-        for (var i = 0; i < 7; i++)
-          Expanded(
-            child: _DayCell(
-              // narrowWeekdays is Sunday-first (index 0); DateTime.sunday is 7,
-              // so `% 7` maps Mon..Sat (1..6) to themselves and Sun (7) to 0.
-              label: material.narrowWeekdays[order[i] % 7],
-              date: cellDates[i],
-              isToday: _isSameDay(cellDates[i], today),
-              isMarked: normalizedMarked.contains(cellDates[i]),
+    final cells = [
+      for (var i = 0; i < 7; i++)
+        _DayCell(
+          // narrowWeekdays is Sunday-first (index 0); DateTime.sunday is 7,
+          // so `% 7` maps Mon..Sat (1..6) to themselves and Sun (7) to 0.
+          label: material.narrowWeekdays[order[i] % 7],
+          date: cellDates[i],
+          isToday: _isSameDay(cellDates[i], today),
+          isMarked: normalizedMarked.contains(cellDates[i]),
+        ),
+    ];
+
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        // Seven grown badges that don't fit one row go to a 4 + 3 grid,
+        // decided from measured widths, not a fixed text scale. At the
+        // default and 2x sizes this is the single row it always was.
+        var widest = 0.0;
+        for (final d in cellDates) {
+          final w = _DateBadge.measure(context, d).width;
+          if (w > widest) widest = w;
+        }
+        final fits =
+            !constraints.hasBoundedWidth || widest * 7 <= constraints.maxWidth;
+        if (fits) {
+          return Row(
+            key: const ValueKey('weekday-header-strip'),
+            children: [for (final c in cells) Expanded(child: c)],
+          );
+        }
+        return Column(
+          key: const ValueKey('weekday-header-strip'),
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Row(children: [for (final c in cells.take(4)) Expanded(child: c)]),
+            const SizedBox(height: AppSpacing.xxs),
+            Row(
+              children: [
+                for (final c in cells.skip(4)) Expanded(child: c),
+                const Spacer(),
+              ],
             ),
-          ),
-      ],
+          ],
+        );
+      },
     );
   }
 }
@@ -142,12 +173,13 @@ class _DateBadge extends StatelessWidget {
   static const double minSide = 28;
   static const double _hPadding = 4;
 
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final style = theme.textTheme.bodyMedium?.copyWith(color: foreground);
+  /// The badge's size for [date] at the current text scale.
+  static Size measure(BuildContext context, DateTime date) {
     final painter = TextPainter(
-      text: TextSpan(text: '${date.day}', style: style),
+      text: TextSpan(
+        text: '${date.day}',
+        style: Theme.of(context).textTheme.bodyMedium,
+      ),
       textDirection: Directionality.of(context),
       textScaler: MediaQuery.textScalerOf(context),
       maxLines: 1,
@@ -157,7 +189,16 @@ class _DateBadge extends StatelessWidget {
     painter.dispose();
     final height = textHeight > minSide ? textHeight : minSide;
     final naturalWidth = textWidth + 2 * _hPadding;
-    final width = naturalWidth > height ? naturalWidth : height;
+    return Size(naturalWidth > height ? naturalWidth : height, height);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final size = measure(context, date);
+    final width = size.width;
+    final height = size.height;
+    final style = theme.textTheme.bodyMedium?.copyWith(color: foreground);
     return Container(
       width: width,
       height: height,
