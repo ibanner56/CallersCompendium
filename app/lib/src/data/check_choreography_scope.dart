@@ -5,9 +5,10 @@ export 'settings_keys.dart' show kCheckChoreographyKey;
 /// Exposes the Experimental "Check choreography" switch (#1031, ADR-008 §5.6)
 /// as a live [ValueNotifier] to the widget tree.
 ///
-/// When `true`, a contra dance's details and the dance editor show what
-/// Rubric finds when it dances the figures (`ChoreographyCheckChip`). When `false` (the default)
-/// nothing is checked or shown.
+/// When `true`, a contra dance's details card and the dance editor show what
+/// Rubric finds when it dances the figures (`ChoreographyCheckStrip` and
+/// `ChoreographyCheckChip`). When `false` (the default) nothing is checked or
+/// shown.
 ///
 /// Use [CheckChoreographyScope.notifierOf] to change the setting.
 class CheckChoreographyScope extends InheritedNotifier<ValueNotifier<bool>> {

@@ -55,21 +55,33 @@ String? describeCheckedFigure(
       : l10n.danceCheckFigureInPart(section.label, text);
 }
 
-/// The experimental choreography check (#1031, ADR-008 §3.1), on a dance's
-/// details and in the editor: a chip naming what Rubric found when it danced
-/// [dance]'s figures, which opens a sheet that explains it.
+/// Called by [ChoreographyCheckBuilder] with the check's [result], null while
+/// it runs, and [open], which shows the sheet explaining it (null while it
+/// runs).
+typedef ChoreographyCheckWidgetBuilder =
+    Widget Function(
+      BuildContext context,
+      Verification? result,
+      VoidCallback? open,
+    );
+
+/// Runs the experimental choreography check (#1031, ADR-008 §3.1) on
+/// [dance] and hands its result to [builder], with the opener of the sheet
+/// that explains it. [ChoreographyCheckChip] (the editor) and
+/// [ChoreographyCheckStrip] (a dance's details) are its two presentations,
+/// so the two cannot drift apart in what they run, show or open.
 ///
-/// The check runs on [choreographyCheckRunner] when the chip is shown and
-/// again when [dance] is replaced by one with other choreography
-/// ([sameChoreography]); nothing is stored (ADR-008 §3.1). While
-/// it runs the chip says so. The wording is a finding, never a verdict:
-/// "Can't check yet" is never shown as a failure, and an assumed
-/// progression is always named as assumed.
-class ChoreographyCheckChip extends StatefulWidget {
-  const ChoreographyCheckChip({
+/// The check runs on [choreographyCheckRunner] when this is shown and again
+/// when [dance] is replaced by one with other choreography
+/// ([sameChoreography]); nothing is stored (ADR-008 §3.1). The wording is a
+/// finding, never a verdict: "Can't check yet" is never shown as a failure,
+/// and an assumed progression is always named as assumed.
+class ChoreographyCheckBuilder extends StatefulWidget {
+  const ChoreographyCheckBuilder({
     super.key,
     required this.dance,
     required this.describeFigure,
+    required this.builder,
     this.canEdit = true,
   });
 
@@ -83,11 +95,14 @@ class ChoreographyCheckChip extends StatefulWidget {
   /// the progression in the editor. False for an online preview.
   final bool canEdit;
 
+  final ChoreographyCheckWidgetBuilder builder;
+
   @override
-  State<ChoreographyCheckChip> createState() => _ChoreographyCheckChipState();
+  State<ChoreographyCheckBuilder> createState() =>
+      _ChoreographyCheckBuilderState();
 }
 
-class _ChoreographyCheckChipState extends State<ChoreographyCheckChip> {
+class _ChoreographyCheckBuilderState extends State<ChoreographyCheckBuilder> {
   Verification? _result;
 
   /// Counts checks started, so the answer of one superseded by a newer dance
@@ -101,7 +116,7 @@ class _ChoreographyCheckChipState extends State<ChoreographyCheckChip> {
   }
 
   @override
-  void didUpdateWidget(ChoreographyCheckChip oldWidget) {
+  void didUpdateWidget(ChoreographyCheckBuilder oldWidget) {
     super.didUpdateWidget(oldWidget);
     // Only when what Rubric reads changed: see [sameChoreography].
     if (!sameChoreography(oldWidget.dance, widget.dance)) {
@@ -122,8 +137,72 @@ class _ChoreographyCheckChipState extends State<ChoreographyCheckChip> {
 
   @override
   Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
     final result = _result;
+    return widget.builder(
+      context,
+      result,
+      result == null ? null : () => _open(context, result),
+    );
+  }
+
+  void _open(BuildContext context, Verification result) {
+    // Named now, against the dance this result is for: the sheet keeps these
+    // and never calls back into the screen that shows the check, which may
+    // have moved on to another dance, or gone, while the sheet is open.
+    final names = <int, String?>{
+      for (final index in figuresNamedBy(result))
+        index: widget.describeFigure(index),
+    };
+    unawaited(
+      showModalBottomSheet<void>(
+        context: context,
+        isScrollControlled: true,
+        showDragHandle: true,
+        sheetAnimationStyle: AppMotion.styleFor(context),
+        builder: (_) => ChoreographyCheckSheet(
+          result: result,
+          describeFigure: (index) => names[index],
+          canEdit: widget.canEdit,
+        ),
+      ),
+    );
+  }
+}
+
+/// The choreography check in the dance editor, under the figure list: a
+/// button naming what Rubric found when it danced [dance]'s figures, which
+/// opens a sheet that explains it ([ChoreographyCheckBuilder]). While the
+/// check runs the button says so and does nothing.
+class ChoreographyCheckChip extends StatelessWidget {
+  const ChoreographyCheckChip({
+    super.key,
+    required this.dance,
+    required this.describeFigure,
+    this.canEdit = true,
+  });
+
+  final Dance dance;
+
+  /// As [ChoreographyCheckBuilder.describeFigure].
+  final FigureDescriber describeFigure;
+
+  /// As [ChoreographyCheckBuilder.canEdit].
+  final bool canEdit;
+
+  @override
+  Widget build(BuildContext context) => ChoreographyCheckBuilder(
+    dance: dance,
+    describeFigure: describeFigure,
+    canEdit: canEdit,
+    builder: _build,
+  );
+
+  Widget _build(
+    BuildContext context,
+    Verification? result,
+    VoidCallback? open,
+  ) {
+    final l10n = AppLocalizations.of(context);
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
     // Tinted like the status chips (`StatusChip`): the result's colour as a
@@ -158,58 +237,175 @@ class _ChoreographyCheckChipState extends State<ChoreographyCheckChip> {
                 side: BorderSide(color: color),
               ),
         icon: Icon(
-          result == null ? Icons.fact_check_outlined : _icon(result),
+          choreographyCheckIcon(result),
           size: 18,
           color: color == null
               ? null
               : AppThemeExtension.statusIconColor(color, scheme),
         ),
-        label: Text(
-          result == null
-              ? l10n.danceCheckRunning
-              : choreographyCheckLabel(l10n, result),
-        ),
-        onPressed: result == null ? null : () => _open(context, result),
+        label: Text(choreographyCheckText(l10n, result)),
+        onPressed: open,
       ),
     );
   }
-
-  void _open(BuildContext context, Verification result) {
-    // Named now, against the dance this result is for: the sheet keeps these
-    // and never calls back into the screen that shows the chip, which may
-    // have moved on to another dance, or gone, while the sheet is open.
-    final names = <int, String?>{
-      for (final index in figuresNamedBy(result))
-        index: widget.describeFigure(index),
-    };
-    unawaited(
-      showModalBottomSheet<void>(
-        context: context,
-        isScrollControlled: true,
-        showDragHandle: true,
-        sheetAnimationStyle: AppMotion.styleFor(context),
-        builder: (_) => ChoreographyCheckSheet(
-          result: result,
-          describeFigure: (index) => names[index],
-          canEdit: widget.canEdit,
-        ),
-      ),
-    );
-  }
-
-  // Each state its own icon, so a result that rests on a guess never looks
-  // like one that rests on the record (ADR-008 §3.1). A refusal never uses a
-  // dance status icon, so it does not read as the dance's Broken status.
-  static IconData _icon(Verification result) => switch (result) {
-    Works() => Icons.check_circle_outline,
-    WorksIfProgressionAssumed() => Icons.help_outline,
-    DoesNotProgress() => Icons.error_outline,
-    FigureDidNotFit() => Icons.extension_off_outlined,
-    CannotCheckYet() => Icons.hourglass_empty,
-  };
 }
 
-/// The status colour the chip is tinted with for [result], from the theme's
+/// The choreography check on a dance's details (#3082): a strip across the
+/// bottom of the details card, edge to edge, naming what Rubric found when
+/// it danced [dance]'s figures, which opens the sheet that explains it
+/// ([ChoreographyCheckBuilder]). The same label, icon and colour as the
+/// editor's [ChoreographyCheckChip]: the result's colour as a tint behind
+/// the label and as a line across the strip's top, and a trailing info icon
+/// that marks the strip as something to open.
+///
+/// While the check runs the strip is untinted, says so, has no info icon and
+/// does nothing. It keeps its height wherever the running label and the
+/// answer each fit on one line, so nothing below it moves when the answer
+/// arrives; at large text or on a narrow screen a label that wraps makes the
+/// strip taller rather than being cut off (ADR-008 §3.1). The caller lays it
+/// out across the card's full width and clips it to the card's corners.
+class ChoreographyCheckStrip extends StatelessWidget {
+  const ChoreographyCheckStrip({
+    super.key,
+    required this.dance,
+    required this.describeFigure,
+    this.canEdit = true,
+  });
+
+  final Dance dance;
+
+  /// As [ChoreographyCheckBuilder.describeFigure].
+  final FigureDescriber describeFigure;
+
+  /// As [ChoreographyCheckBuilder.canEdit].
+  final bool canEdit;
+
+  /// The size of the strip's icons, as on the editor's button.
+  static const double iconSize = 18;
+
+  @override
+  Widget build(BuildContext context) => ChoreographyCheckBuilder(
+    dance: dance,
+    describeFigure: describeFigure,
+    canEdit: canEdit,
+    builder: _build,
+  );
+
+  Widget _build(
+    BuildContext context,
+    Verification? result,
+    VoidCallback? open,
+  ) {
+    final l10n = AppLocalizations.of(context);
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
+    final color = result == null ? null : choreographyCheckColor(result, theme);
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: color?.withValues(alpha: AppThemeExtension.statusTintAlpha),
+        // The full colour, where the editor's button has its border: the
+        // token clears 3:1 on the card (`palette_contrast_test.dart`). None
+        // while the check runs. A box's border takes no room, so the line
+        // does not change the strip's height.
+        border: color == null ? null : Border(top: BorderSide(color: color)),
+      ),
+      // Over the whole strip; the button's own semantics carry the tooltip
+      // (below), so a screen reader hears one button.
+      child: Tooltip(
+        message: l10n.danceCheckTooltip,
+        excludeFromSemantics: true,
+        child: TextButton(
+          key: ValueKey(
+            result == null
+                ? 'choreography-check-strip-running'
+                : 'choreography-check-strip',
+          ),
+          style: TextButton.styleFrom(
+            foregroundColor: scheme.onSurface,
+            // As on the editor's button: hover, focus and press lighten the
+            // tint toward the surface, which keeps the label and icons
+            // readable (`palette_contrast_test.dart`).
+            overlayColor: scheme.surface,
+            shape: const RoundedRectangleBorder(),
+            // No box of its own, whatever the theme's buttons wear (High
+            // contrast outlines them): the strip is edged by the card and by
+            // its top line. Keyboard focus is ringed by `FocusRingLayer`.
+            side: BorderSide.none,
+            alignment: AlignmentDirectional.centerStart,
+            // Lined up with the card's own content.
+            padding: const EdgeInsetsDirectional.symmetric(
+              horizontal: AppSpacing.md,
+              vertical: AppSpacing.sm,
+            ),
+            minimumSize: const Size.fromHeight(kMinInteractiveDimension),
+          ),
+          onPressed: open,
+          child: Semantics(
+            tooltip: l10n.danceCheckTooltip,
+            child: Row(
+              children: [
+                Icon(
+                  choreographyCheckIcon(result),
+                  size: iconSize,
+                  color: color == null
+                      ? null
+                      : AppThemeExtension.statusIconColor(
+                          color,
+                          scheme,
+                          // On the details card (`surfaceContainer`).
+                          onContainer: true,
+                        ),
+                ),
+                const SizedBox(width: AppSpacing.sm),
+                Expanded(child: Text(choreographyCheckText(l10n, result))),
+                // Marks the strip as something to open; the button's own label
+                // and tooltip already say what it is, so it is not announced.
+                // While the check runs there is nothing to open: it is left
+                // out, and an empty box of its size keeps the strip's height
+                // (the label's line count aside).
+                const SizedBox(width: AppSpacing.sm),
+                if (result == null)
+                  const SizedBox.square(dimension: iconSize)
+                else
+                  ExcludeSemantics(
+                    child: Icon(
+                      Icons.info_outline,
+                      key: const ValueKey('choreography-check-strip-info'),
+                      size: iconSize,
+                      color: scheme.onSurfaceVariant,
+                    ),
+                  ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// The icon the check shows for [result], or for the check while it runs
+/// (null).
+///
+/// Each state its own icon, so a result that rests on a guess never looks
+/// like one that rests on the record (ADR-008 §3.1). A refusal never uses a
+/// dance status icon, so it does not read as the dance's Broken status.
+IconData choreographyCheckIcon(Verification? result) => switch (result) {
+  null => Icons.fact_check_outlined,
+  Works() => Icons.check_circle_outline,
+  WorksIfProgressionAssumed() => Icons.help_outline,
+  DoesNotProgress() => Icons.error_outline,
+  FigureDidNotFit() => Icons.extension_off_outlined,
+  CannotCheckYet() => Icons.hourglass_empty,
+};
+
+/// The check's words for [result], or for the check while it runs (null).
+String choreographyCheckText(AppLocalizations l10n, Verification? result) =>
+    result == null
+    ? l10n.danceCheckRunning
+    : choreographyCheckLabel(l10n, result);
+
+/// The status colour the check is tinted with for [result], from the theme's
 /// status tokens ([AppThemeExtension]), the ones the program and dance
 /// status chips use:
 ///
@@ -245,8 +441,8 @@ Iterable<int> figuresNamedBy(Verification result) => switch (result) {
   CannotCheckYet(:final figure) => [?figure],
 };
 
-/// The chip's words for [result] (ADR-008 §3.1's five states). A pass that
-/// rests on an assumed progression says so on the chip itself.
+/// The check's words for [result] (ADR-008 §3.1's five states). A pass that
+/// rests on an assumed progression says so in the label itself.
 String choreographyCheckLabel(AppLocalizations l10n, Verification result) =>
     switch (result) {
       Works() => l10n.danceCheckWorks,
@@ -256,7 +452,7 @@ String choreographyCheckLabel(AppLocalizations l10n, Verification result) =>
       CannotCheckYet() => l10n.danceCheckCannotCheckYet,
     };
 
-/// The sheet the chip opens: what the check found, where, and that it is
+/// The sheet the check opens: what the check found, where, and that it is
 /// experimental.
 class ChoreographyCheckSheet extends StatelessWidget {
   const ChoreographyCheckSheet({
@@ -269,7 +465,7 @@ class ChoreographyCheckSheet extends StatelessWidget {
   final Verification result;
   final FigureDescriber describeFigure;
 
-  /// As [ChoreographyCheckChip.canEdit].
+  /// As [ChoreographyCheckBuilder.canEdit].
   final bool canEdit;
 
   @override
