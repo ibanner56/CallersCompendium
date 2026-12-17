@@ -1,0 +1,9 @@
+{
+  "id": "a12-programs-pane-guidance",
+  "user_visible": true,
+  "app": {
+    "fixed": [
+      "You see neutral summary guidance beside the Programs list instead of being asked to select a program when there may be none."
+    ]
+  }
+}

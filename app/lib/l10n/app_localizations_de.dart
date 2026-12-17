@@ -7252,11 +7252,11 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
-  String get programsSelectTitle => 'Programm auswählen';
+  String get programsSelectTitle => 'Programmübersicht';
 
   @override
   String get programsSelectBody =>
-      'Wähle ein Programm aus der Liste oder erstelle ein neues.';
+      'Wenn du ein Programm aus der Liste öffnest, erscheint hier seine Übersicht.';
 
   @override
   String get commonEdit => 'Bearbeiten';

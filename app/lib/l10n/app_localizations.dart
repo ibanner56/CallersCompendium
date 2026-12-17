@@ -10777,16 +10777,16 @@ abstract class AppLocalizations {
     String note,
   );
 
-  /// Title of the empty-state shown in the program editor pane when no program is selected (split-pane layout).
+  /// Neutral heading in the split-view program summary pane when nothing is selected. The list may be empty, loading, filtered, or showing an error.
   ///
   /// In en, this message translates to:
-  /// **'Select a program'**
+  /// **'Program summary'**
   String get programsSelectTitle;
 
-  /// Body text of the empty-state shown in the program editor pane when no program is selected.
+  /// Descriptive guidance in the unselected summary pane, valid even while the list is loading or has failed. Do not direct users to an action that may be unavailable.
   ///
   /// In en, this message translates to:
-  /// **'Choose a program from the list, or create a new one.'**
+  /// **'When you open a program from the list, its summary appears here.'**
   String get programsSelectBody;
 
   /// Generic label for an Edit action button.

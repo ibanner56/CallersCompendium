@@ -7082,13 +7082,13 @@
   "@performFigureSemantic": {
     "x-sourceSha256": "993f7be3aa91fb297d1a21d4908f7cf4bd231c154b2c9386b51720c5dfefe311"
   },
-  "programsSelectTitle": "Sélectionner un programme",
+  "programsSelectTitle": "Résumé du programme",
   "@programsSelectTitle": {
-    "x-sourceSha256": "2b137269273534985950c5947c8bf18898442138618a5b255f2de0ab2483fe16"
+    "x-sourceSha256": "54c19db943c47b8e202e97d633506476a170cc9cf6ba19eb0e572575bbb5aac3"
   },
-  "programsSelectBody": "Choisissez un programme dans la liste ou créez-en un nouveau.",
+  "programsSelectBody": "Lorsque vous ouvrez un programme depuis la liste, son résumé apparaît ici.",
   "@programsSelectBody": {
-    "x-sourceSha256": "9879b3a436b1ed03aef6ebe1d1a8a1847cd94d26809a6c901e5b4542f2360d6f"
+    "x-sourceSha256": "48da6f435a9250eb8b89a08db87cd49070a85428967e6bcbe1029062b25c279a"
   },
   "commonEdit": "Modifier",
   "@commonEdit": {

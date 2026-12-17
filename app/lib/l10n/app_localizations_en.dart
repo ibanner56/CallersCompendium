@@ -7150,11 +7150,11 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get programsSelectTitle => 'Select a program';
+  String get programsSelectTitle => 'Program summary';
 
   @override
   String get programsSelectBody =>
-      'Choose a program from the list, or create a new one.';
+      'When you open a program from the list, its summary appears here.';
 
   @override
   String get commonEdit => 'Edit';

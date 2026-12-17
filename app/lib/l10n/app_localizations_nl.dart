@@ -7230,11 +7230,11 @@ class AppLocalizationsNl extends AppLocalizations {
   }
 
   @override
-  String get programsSelectTitle => 'Een programma selecteren';
+  String get programsSelectTitle => 'Programmaoverzicht';
 
   @override
   String get programsSelectBody =>
-      'Kies een programma uit de lijst of maak een nieuw programma aan.';
+      'Wanneer je een programma uit de lijst opent, verschijnt hier het overzicht.';
 
   @override
   String get commonEdit => 'Bewerken';

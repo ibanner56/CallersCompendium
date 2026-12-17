@@ -16,6 +16,9 @@ Open **Programs** to see the programs you have built. Until you make your first
 one, the screen shows a short prompt and a **New program** button. After that,
 **New program** floats at the bottom of the list.
 
+On a wide screen, the list sits beside a **Program summary** pane. Until you
+open a program, that pane explains where its summary will appear.
+
 To start a program, choose **New program**. The builder opens, ready for you to
 give the program a title and add dances (see [Build a program](#build-a-program)).
 If you have set up program templates, the new program starts from one of them

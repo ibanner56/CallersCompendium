@@ -9525,13 +9525,13 @@
       }
     }
   },
-  "programsSelectTitle": "Select a program",
+  "programsSelectTitle": "Program summary",
   "@programsSelectTitle": {
-    "description": "Title of the empty-state shown in the program editor pane when no program is selected (split-pane layout)."
+    "description": "Neutral heading in the split-view program summary pane when nothing is selected. The list may be empty, loading, filtered, or showing an error."
   },
-  "programsSelectBody": "Choose a program from the list, or create a new one.",
+  "programsSelectBody": "When you open a program from the list, its summary appears here.",
   "@programsSelectBody": {
-    "description": "Body text of the empty-state shown in the program editor pane when no program is selected."
+    "description": "Descriptive guidance in the unselected summary pane, valid even while the list is loading or has failed. Do not direct users to an action that may be unavailable."
   },
   "commonEdit": "Edit",
   "@commonEdit": {
