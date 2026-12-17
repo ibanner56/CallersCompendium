@@ -494,8 +494,8 @@ the slot now holds a different dance, or a note or break with different text,
 or is gone, Perform opens it (or, when it is gone, the nearest slot that is
 left) with its **Slot** timer back at zero and no dance-start mark. The
 **Program** clock carries on. A note on the card says what happened, for
-example *The dance in slot 2 changed since you left, so its slot timer
-restarted. The program clock is kept.* A screen reader announces it once. It
+example *The dance in slot 2 changed since you left, so its timer restarted.
+The program clock is kept.* A screen reader announces it once. It
 needs no tap, and it goes when you move to another card. At a large text size a
 long note scrolls within its own space, so the card keeps most of the screen.
 

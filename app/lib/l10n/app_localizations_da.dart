@@ -7081,17 +7081,17 @@ class AppLocalizationsDa extends AppLocalizations {
 
   @override
   String performResumeDanceChanged(int slot) {
-    return 'Dansen i slot $slot er ændret, siden du gik, så slot-timeren er startet forfra. Programuret bevares.';
+    return 'Dansen i slot $slot er ændret, siden du gik, så dens timer er startet forfra. Programuret bevares.';
   }
 
   @override
   String performResumeSlotChanged(int slot) {
-    return 'Slot $slot er ændret, siden du gik, så slot-timeren er startet forfra. Programuret bevares.';
+    return 'Slot $slot er ændret, siden du gik, så dens timer er startet forfra. Programuret bevares.';
   }
 
   @override
   String performResumeSlotRemoved(int slot) {
-    return 'Kortet, du viste, er ikke længere i programmet, så dette er slot $slot, med slot-timeren startet forfra. Programuret bevares.';
+    return 'Kortet, du viste, er ikke længere i programmet, så dette er slot $slot, med timeren startet forfra. Programuret bevares.';
   }
 
   @override

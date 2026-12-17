@@ -7014,17 +7014,17 @@
   "@performAlternatePosition": {
     "x-sourceSha256": "6796ad3700e91fd288f89042159671da8d47758d9b600302390ca0ac0bb66f53"
   },
-  "performResumeDanceChanged": "Dansen i slot {slot} er ændret, siden du gik, så slot-timeren er startet forfra. Programuret bevares.",
+  "performResumeDanceChanged": "Dansen i slot {slot} er ændret, siden du gik, så dens timer er startet forfra. Programuret bevares.",
   "@performResumeDanceChanged": {
-    "x-sourceSha256": "9db8a64c65bdd3b7f07f7518f2f8563094ab683c986c5644f404d7da1ae826d2"
+    "x-sourceSha256": "6a7f4382ca6b5f952d3ff15c6ceb6e2445424e19b34e26719d09ee54f5da6417"
   },
-  "performResumeSlotChanged": "Slot {slot} er ændret, siden du gik, så slot-timeren er startet forfra. Programuret bevares.",
+  "performResumeSlotChanged": "Slot {slot} er ændret, siden du gik, så dens timer er startet forfra. Programuret bevares.",
   "@performResumeSlotChanged": {
-    "x-sourceSha256": "60608682e5e1e58356e73c3374c12901bc3bffa34d0fd8addef29b7c51147b97"
+    "x-sourceSha256": "5ec1f9412d0e45f3cb9b3d4db6a1eefc2e2e8c79e36c5ed19a803438b8b3393a"
   },
-  "performResumeSlotRemoved": "Kortet, du viste, er ikke længere i programmet, så dette er slot {slot}, med slot-timeren startet forfra. Programuret bevares.",
+  "performResumeSlotRemoved": "Kortet, du viste, er ikke længere i programmet, så dette er slot {slot}, med timeren startet forfra. Programuret bevares.",
   "@performResumeSlotRemoved": {
-    "x-sourceSha256": "9179aab3bd2eea8a4b3a1efd5b0d4330e5ce2163cd1a5acff20fa25970388235"
+    "x-sourceSha256": "947e9551b4a2e3e58dbf40cde683b21ba965f1660a6884eb48cf24fadb71c16c"
   },
   "performProgramClockLabel": "Program",
   "@performProgramClockLabel": {

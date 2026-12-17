@@ -7115,17 +7115,17 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String performResumeDanceChanged(int slot) {
-    return 'De dans in slot $slot is gewijzigd sinds je wegging, dus de slottimer is opnieuw gestart. De programmaklok blijft bewaard.';
+    return 'De dans in slot $slot is gewijzigd sinds je wegging, dus de timer is opnieuw gestart. De programmaklok blijft bewaard.';
   }
 
   @override
   String performResumeSlotChanged(int slot) {
-    return 'Slot $slot is gewijzigd sinds je wegging, dus de slottimer is opnieuw gestart. De programmaklok blijft bewaard.';
+    return 'Slot $slot is gewijzigd sinds je wegging, dus de timer is opnieuw gestart. De programmaklok blijft bewaard.';
   }
 
   @override
   String performResumeSlotRemoved(int slot) {
-    return 'De kaart die je liet zien staat niet meer in het programma, dus dit is slot $slot, met de slottimer opnieuw gestart. De programmaklok blijft bewaard.';
+    return 'De kaart die je liet zien staat niet meer in het programma, dus dit is slot $slot, met de timer opnieuw gestart. De programmaklok blijft bewaard.';
   }
 
   @override

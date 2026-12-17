@@ -7036,17 +7036,17 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String performResumeDanceChanged(int slot) {
-    return 'The dance in slot $slot changed since you left, so its slot timer restarted. The program clock is kept.';
+    return 'The dance in slot $slot changed since you left, so its timer restarted. The program clock is kept.';
   }
 
   @override
   String performResumeSlotChanged(int slot) {
-    return 'Slot $slot changed since you left, so its slot timer restarted. The program clock is kept.';
+    return 'Slot $slot changed since you left, so its timer restarted. The program clock is kept.';
   }
 
   @override
   String performResumeSlotRemoved(int slot) {
-    return 'The card you were showing is no longer in the program, so this is slot $slot, with its slot timer restarted. The program clock is kept.';
+    return 'The card you were showing is no longer in the program, so this is slot $slot, with its timer restarted. The program clock is kept.';
   }
 
   @override

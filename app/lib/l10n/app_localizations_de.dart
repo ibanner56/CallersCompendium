@@ -7138,17 +7138,17 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String performResumeDanceChanged(int slot) {
-    return 'Der Tanz in Slot $slot hat sich geändert, seit du gegangen bist, daher startet sein Slot-Timer neu. Die Programmuhr bleibt erhalten.';
+    return 'Der Tanz in Slot $slot hat sich geändert, seit du gegangen bist, daher startet sein Timer neu. Die Programmuhr bleibt erhalten.';
   }
 
   @override
   String performResumeSlotChanged(int slot) {
-    return 'Slot $slot hat sich geändert, seit du gegangen bist, daher startet sein Slot-Timer neu. Die Programmuhr bleibt erhalten.';
+    return 'Slot $slot hat sich geändert, seit du gegangen bist, daher startet sein Timer neu. Die Programmuhr bleibt erhalten.';
   }
 
   @override
   String performResumeSlotRemoved(int slot) {
-    return 'Die Karte, die du angezeigt hast, ist nicht mehr im Programm, daher ist dies Slot $slot, mit neu gestartetem Slot-Timer. Die Programmuhr bleibt erhalten.';
+    return 'Die Karte, die du angezeigt hast, ist nicht mehr im Programm, daher ist dies Slot $slot, mit neu gestartetem Timer. Die Programmuhr bleibt erhalten.';
   }
 
   @override
