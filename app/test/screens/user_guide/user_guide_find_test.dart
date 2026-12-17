@@ -1,5 +1,6 @@
 import 'dart:convert' show utf8;
 
+import 'package:flutter/rendering.dart' show RenderImage;
 import 'package:flutter/services.dart';
 import 'package:flutter_markdown_plus/flutter_markdown_plus.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -21,8 +22,12 @@ import '../../support/pump_until.dart';
 
 /// A long guide: a heading, then enough paragraphs that a passage well past it
 /// is far below the fold, and a link to another guide.
-String _longGuide() {
+String _longGuide({int images = 0}) {
   final b = StringBuffer('# Long guide\n\n## Early\n\n');
+  // Real bundled screenshots: the doc view loads them from the app's assets.
+  for (var i = 0; i < images; i++) {
+    b.writeln('![](images/collection-search-filters.png)\n');
+  }
   for (var i = 0; i < 30; i++) {
     b.writeln('Early filler paragraph $i.\n');
   }
@@ -123,12 +128,18 @@ class _GuideBundle extends AssetBundle {
   }
 }
 
-Map<String, String> get _docs => {..._fixtureDocs, 'long.md': _longGuide()};
+Map<String, String> _docsWith({int images = 0}) => {
+  ..._fixtureDocs,
+  'long.md': _longGuide(images: images),
+};
+
+Map<String, String> get _docs => _docsWith();
 
 Future<void> _pumpGuide(
   WidgetTester tester, {
   String initialDoc = 'dances.md',
   double textScale = 1,
+  int images = 0,
 }) async {
   await tester.pumpWidget(
     MaterialApp(
@@ -141,7 +152,7 @@ Future<void> _pumpGuide(
         ),
         child: Scaffold(
           body: UserGuideScreen(
-            bundle: _GuideBundle(_docs),
+            bundle: _GuideBundle(_docsWith(images: images)),
             initialDoc: initialDoc,
           ),
         ),
@@ -593,10 +604,24 @@ void main() {
       expect(_onScreen(tester, target), isTrue);
     });
 
-    testWidgets('the passage stays on screen when the view resizes as it '
-        'lays out', (tester) async {
-      await _pumpGuide(tester, initialDoc: 'long.md');
+    testWidgets('the passage stays on screen while screenshots above it '
+        'lay out late', (tester) async {
+      // Screenshots above the passage decode after the guide's first layout
+      // and push the text down by hundreds of pixels each. A restore that
+      // only ran once, on the first frame, would leave the passage below the
+      // fold.
+      bool imagesDrawn() {
+        final images = tester.renderObjectList<RenderImage>(
+          find.byType(RawImage),
+        );
+        return images.length == 4 && images.every((i) => i.image != null);
+      }
+
+      await _pumpGuide(tester, initialDoc: 'long.md', images: 4);
+      await pumpUntil(tester, imagesDrawn, description: 'the screenshots');
+      await tester.pumpAndSettle();
       await scrollTo(tester, target);
+
       _tapLink(tester, 'other.md');
       await pumpUntil(
         tester,
@@ -604,19 +629,20 @@ void main() {
         description: 'the other guide',
       );
       await tester.pumpAndSettle();
+      // Coming back must decode them again.
+      imageCache
+        ..clear()
+        ..clearLiveImages();
 
       await tester.tap(find.byKey(const ValueKey('user-guide-back')));
-      // Late layout: the window grows taller while the guide is coming back,
-      // as a screenshot decoding or a window settling would move the text.
-      await tester.pump();
-      tester.view.physicalSize =
-          tester.view.physicalSize + const Offset(0, 300);
-      addTearDown(tester.view.resetPhysicalSize);
       await pumpUntil(
         tester,
         () => _title(tester) == 'Long guide',
         description: 'back to the long guide',
       );
+      await tester.pump();
+      expect(imagesDrawn(), isFalse, reason: 'the screenshots lay out late');
+      await pumpUntil(tester, imagesDrawn, description: 'the screenshots');
       await tester.pumpAndSettle();
       expect(_onScreen(tester, target), isTrue);
     });
