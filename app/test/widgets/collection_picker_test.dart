@@ -2279,7 +2279,14 @@ void main() {
       find.byKey(const ValueKey('picker-online-search-enable')),
     );
     await tester.pumpAndSettle();
-    expect(find.text('Traditional'), findsOneWidget);
+    // The imported dance's author leads its row's detail line (#3095).
+    expect(
+      find.descendant(
+        of: find.byType(DanceListTile),
+        matching: find.textContaining('Traditional'),
+      ),
+      findsOneWidget,
+    );
   });
 
   testWidgets('disabling online search returns to local results', (

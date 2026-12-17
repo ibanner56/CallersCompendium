@@ -327,6 +327,10 @@ abstract interface class DanceListCommands {
 
 class _DanceListScreenState extends State<DanceListScreen>
     implements DanceListCommands {
+  /// Which rows show every chip past "+N more" (#3095), by dance ID, for as
+  /// long as the Collection is open: never saved.
+  final DanceRowExpansion _rowExpansion = DanceRowExpansion();
+
   /// Active dialect for search canonicalization — read from [ActiveDialectScope]
   /// in [didChangeDependencies] and updated live when the user changes it.
   Dialect _dialect = Dialect.larksRobins;
@@ -713,6 +717,7 @@ class _DanceListScreenState extends State<DanceListScreen>
 
   @override
   void dispose() {
+    _rowExpansion.dispose();
     unawaited(_dataSub?.cancel());
     _filterController?.removeListener(_onTagFilterRequested);
     _debounceTimer?.cancel();
@@ -4556,6 +4561,7 @@ class _DanceListScreenState extends State<DanceListScreen>
     final tile = DanceListTile(
       entry: entry,
       visibleFields: CollectionTileFieldsScope.of(context),
+      expansion: _rowExpansion,
       // Row action menu (⋮): non-swipe access to the row actions for
       // mouse/keyboard/AT users. Unlike the Slidable swipe below, which
       // deletes without a prompt, this path honours "Confirm before delete"

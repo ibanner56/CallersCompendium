@@ -958,7 +958,8 @@ void main() {
       await tester.pumpAndSettle();
       // Scroll the list away from the original, whose copy sorts beside it.
       await tester.drag(
-        find.byKey(const ValueKey('slidable-d05')),
+        // d03: a row clear of the New dance button over the list's foot.
+        find.byKey(const ValueKey('slidable-d03')),
         const Offset(0, -3000),
       );
       await tester.pumpAndSettle();
@@ -1140,7 +1141,8 @@ void main() {
       // the end, so a reveal of the last row would have to move it.
       list.revealDance('y2');
       await tester.drag(
-        find.byKey(const ValueKey('slidable-d05')),
+        // d03: a row clear of the New dance button over the list's foot.
+        find.byKey(const ValueKey('slidable-d03')),
         const Offset(0, -120),
       );
       await tester.pumpAndSettle();

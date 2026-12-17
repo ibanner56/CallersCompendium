@@ -12,8 +12,7 @@ import 'package:compendium_app/src/data/require_performed_for_history_scope.dart
 import 'package:compendium_app/src/data/default_program_caller_scope.dart';
 import 'package:compendium_app/src/data/track_history_for_all_callers_scope.dart';
 import 'package:compendium_app/src/models/dance_list_entry.dart';
-import 'package:compendium_app/src/search/facet_labels.dart';
-import 'package:compendium_app/src/theme/set_list_accents.dart';
+import 'package:compendium_app/src/theme/app_theme.dart';
 import 'package:compendium_app/src/widgets/dance_form_icon.dart';
 import 'package:compendium_app/src/widgets/dance_list_tile.dart';
 
@@ -111,6 +110,20 @@ DanceListEntry _richEntry() => DanceListEntry(
   listCustomFields: const [(label: 'Custom', value: 'custom-val')],
   callCounts: const DanceCallCounts(all: 7, performed: 7),
 );
+
+/// The detail line's text ("" when the row has none), the rating's star as
+/// U+FFFC.
+String _details(WidgetTester tester, String danceId) {
+  final finder = find.byKey(ValueKey('dance-row-details-$danceId'));
+  if (finder.evaluate().isEmpty) return '';
+  return tester.widget<Text>(finder).textSpan!.toPlainText();
+}
+
+/// The detail line split into its values.
+List<String> _detailValues(WidgetTester tester, String danceId) {
+  final text = _details(tester, danceId);
+  return text.isEmpty ? const [] : text.split(' · ');
+}
 
 void main() {
   testWidgets('selection checkbox toggles through the required onTap', (
@@ -245,29 +258,23 @@ void main() {
     });
   });
 
-  testWidgets('rating indicator shows the value with a semantic label', (
+  testWidgets('the rating is a star and its value, spelled out for AT', (
     tester,
   ) async {
     await _pump(tester, _entry(rating: 4));
 
-    final indicator = find.byKey(const ValueKey('rating-indicator'));
-    expect(indicator, findsOneWidget);
-    expect(
-      find.descendant(of: indicator, matching: find.text('4')),
-      findsOneWidget,
+    expect(find.byKey(const ValueKey('rating-star-d1')), findsOneWidget);
+    expect(_detailValues(tester, 'd1'), contains('\uFFFC4'));
+    final details = tester.widget<Text>(
+      find.byKey(const ValueKey('dance-row-details-d1')),
     );
-
-    final label = tester.widget<Text>(
-      find.descendant(of: indicator, matching: find.byType(Text)),
-    );
-    expect(label.semanticsLabel, 'Rating: 4 of 5 stars');
+    expect(details.semanticsLabel, endsWith('Rating: 4 of 5 stars'));
   });
 
-  testWidgets('no rating indicator is shown for an unrated dance', (
-    tester,
-  ) async {
+  testWidgets('no rating is shown for an unrated dance', (tester) async {
     await _pump(tester, _entry());
-    expect(find.byKey(const ValueKey('rating-indicator')), findsNothing);
+    expect(find.byKey(const ValueKey('rating-star-d1')), findsNothing);
+    expect(_details(tester, 'd1'), 'Improper');
   });
 
   testWidgets('shows a form-type leading avatar with an icon + text label', (
@@ -601,110 +608,43 @@ void main() {
     );
   });
 
-  group('formation glyph turns for a Becket', () {
-    Finder formationGlyph() =>
-        find.byWidgetPredicate((w) => w is Icon && w.icon == formationIcon);
-    // The formation Chip whose avatar holds the glyph. Asserting on the
-    // avatar itself (not any RotatedBox ancestor) means a mutation that turns
-    // the whole chip instead of the glyph fails these tests.
-    Finder formationChip() =>
-        find.ancestor(of: formationGlyph(), matching: find.byType(Chip));
-
-    testWidgets(
-      'a Becket (CW or CCW) turns the glyph a quarter turn clockwise',
-      (tester) async {
-        for (final shape in [
-          FormationShape.becketCw,
-          FormationShape.becketCcw,
-        ]) {
-          await _pump(tester, _entry(formation: Formation(shape)));
-          final avatar = tester.widget<Chip>(formationChip()).avatar;
-          expect(avatar, isA<RotatedBox>(), reason: '$shape');
-          expect((avatar! as RotatedBox).quarterTurns, 1, reason: '$shape');
-        }
-      },
-    );
-
-    testWidgets(
-      'a longways dance detailed Becket reads Becket, so it turns too',
-      (tester) async {
-        await _pump(
-          tester,
-          _entry(
-            formation: const Formation(
-              FormationShape.longways,
-              detail: 'Becket',
+  group('formation colour (issue #367)', () {
+    Future<void> pumpWithColors(
+      WidgetTester tester,
+      FormationColorsController controller,
+    ) => tester.pumpWidget(
+      MaterialApp(
+        theme: AppTheme.light,
+        localizationsDelegates: testLocalizationsDelegates,
+        supportedLocales: testSupportedLocales,
+        home: Scaffold(
+          body: FormationColorsScope(
+            controller: controller,
+            child: DanceListTile(
+              entry: _entry(
+                formation: const Formation(FormationShape.becketCw),
+              ),
+              onTap: () {},
             ),
           ),
-        );
-        final avatar = tester.widget<Chip>(formationChip()).avatar;
-        expect(avatar, isA<RotatedBox>());
-        expect((avatar! as RotatedBox).quarterTurns, 1);
-      },
-    );
-
-    testWidgets('a longways dance with an unrelated detail stays upright', (
-      tester,
-    ) async {
-      await _pump(
-        tester,
-        _entry(
-          formation: const Formation(
-            FormationShape.longways,
-            detail: 'double progression variant',
-          ),
         ),
-      );
-      expect(tester.widget<Chip>(formationChip()).avatar, isA<Icon>());
-    });
+      ),
+    );
+    final swatch = find.byKey(const ValueKey('formation-swatch-d1'));
 
-    testWidgets('other formations keep the glyph upright', (tester) async {
-      await _pump(
-        tester,
-        _entry(formation: const Formation(FormationShape.dupleImproper)),
-      );
-      expect(formationGlyph(), findsOneWidget);
-      expect(tester.widget<Chip>(formationChip()).avatar, isA<Icon>());
-    });
-  });
-
-  group('formation label colour (issue #367)', () {
-    Chip formationChip(WidgetTester tester) {
-      final chip = find.ancestor(
-        of: find.text('Becket (CW)'),
-        matching: find.byType(Chip),
-      );
-      return tester.widget<Chip>(chip);
-    }
-
-    testWidgets('no override ⇒ formation chip renders with no tint', (
+    testWidgets('no override ⇒ no swatch, the formation written', (
       tester,
     ) async {
       final repos = openTestRepositories();
       await repos.ensureMigrated();
       final controller = FormationColorsController(repos.settings);
       await controller.load();
-      await tester.pumpWidget(
-        MaterialApp(
-          localizationsDelegates: testLocalizationsDelegates,
-          supportedLocales: testSupportedLocales,
-          home: Scaffold(
-            body: FormationColorsScope(
-              controller: controller,
-              child: DanceListTile(
-                entry: _entry(
-                  formation: const Formation(FormationShape.becketCw),
-                ),
-                onTap: () {},
-              ),
-            ),
-          ),
-        ),
-      );
-      expect(formationChip(tester).backgroundColor, isNull);
+      await pumpWithColors(tester, controller);
+      expect(swatch, findsNothing);
+      expect(_details(tester, 'd1'), 'Becket (CW)');
     });
 
-    testWidgets('an override tints the formation chip with a readable label', (
+    testWidgets('an override leads the formation with a swatch of it', (
       tester,
     ) async {
       const yellow = Color(0xFFFFEB3B);
@@ -713,29 +653,18 @@ void main() {
       final controller = FormationColorsController(repos.settings);
       await controller.load();
       await controller.setColor(FormationShape.becketCw, yellow);
+      await pumpWithColors(tester, controller);
 
-      await tester.pumpWidget(
-        MaterialApp(
-          localizationsDelegates: testLocalizationsDelegates,
-          supportedLocales: testSupportedLocales,
-          home: Scaffold(
-            body: FormationColorsScope(
-              controller: controller,
-              child: DanceListTile(
-                entry: _entry(
-                  formation: const Formation(FormationShape.becketCw),
-                ),
-                onTap: () {},
-              ),
-            ),
-          ),
-        ),
+      final box = tester.widget<Container>(swatch).decoration! as BoxDecoration;
+      expect(box.color, yellow);
+      // The formation stays written in the line's own colour: the swatch is
+      // a redundant cue and never sits behind text.
+      expect(_details(tester, 'd1'), '\uFFFCBecket (CW)');
+      final details = tester.widget<Text>(
+        find.byKey(const ValueKey('dance-row-details-d1')),
       );
-
-      expect(formationChip(tester).backgroundColor, yellow);
-      // The label stays present (colour is never the only signal) and legible.
-      final label = tester.widget<Text>(find.text('Becket (CW)'));
-      expect(label.style?.color, readableForegroundOn(yellow));
+      expect(details.style?.color, AppTheme.light.colorScheme.onSurfaceVariant);
+      expect(details.semanticsLabel, 'Becket (CW)');
     });
   });
 
@@ -760,8 +689,12 @@ void main() {
       // null visibleFields → effectiveFields defaults to CollectionTileField.all.
       await _pumpWithFields(tester, _richEntry());
 
-      expect(find.text('Alice'), findsOneWidget);
-      expect(find.byKey(const ValueKey('rating-indicator')), findsOneWidget);
+      expect(_detailValues(tester, 'rich1'), [
+        'Alice',
+        'Improper',
+        'Intermediate',
+        '\uFFFC3',
+      ]);
       expect(find.text('tag-one'), findsOneWidget);
     });
 
@@ -792,7 +725,8 @@ void main() {
         }),
       );
 
-      expect(find.text('Alice'), findsNothing);
+      expect(_detailValues(tester, 'rich1'), isNot(contains('Alice')));
+      expect(_detailValues(tester, 'rich1'), contains('Improper'));
       expect(find.text('Rich Dance'), findsOneWidget);
     });
 
@@ -807,7 +741,12 @@ void main() {
         }),
       );
 
-      expect(find.byKey(const ValueKey('rating-indicator')), findsNothing);
+      expect(find.byKey(const ValueKey('rating-star-rich1')), findsNothing);
+      expect(_detailValues(tester, 'rich1'), [
+        'Alice',
+        'Improper',
+        'Intermediate',
+      ]);
       expect(find.text('Rich Dance'), findsOneWidget);
     });
 
@@ -838,8 +777,11 @@ void main() {
           }),
         );
 
-        // The formation label text is absent when the chip is hidden.
-        expect(find.text('Improper'), findsNothing);
+        expect(_detailValues(tester, 'rich1'), [
+          'Alice',
+          'Intermediate',
+          '\uFFFC3',
+        ]);
         expect(find.text('Rich Dance'), findsOneWidget);
       },
     );
@@ -872,11 +814,15 @@ void main() {
         );
         await tester.pumpAndSettle();
 
-        // All chips shown despite the restricted scope.
+        // Every value shown despite the restricted scope.
         expect(find.text('tag-one'), findsOneWidget);
         expect(find.text('Rich Dance'), findsOneWidget);
-        expect(find.text('Alice'), findsOneWidget);
-        expect(find.text('Improper'), findsOneWidget);
+        expect(_detailValues(tester, 'rich1'), [
+          'Alice',
+          'Improper',
+          'Intermediate',
+          '\uFFFC3',
+        ]);
       },
     );
 
@@ -948,9 +894,9 @@ void main() {
       await _pumpWithFields(tester, _richEntry(), visibleFields: const {});
       expect(find.text('Rich Dance'), findsOneWidget); // title always shown
       expect(find.text('tag-one'), findsNothing); // tags hidden
-      expect(find.text('Alice'), findsNothing); // authors hidden
-      // Spot-check a second chip group to confirm it's not just tags.
-      expect(find.text('Improper'), findsNothing); // formation hidden
+      // No detail line at all: authors, formation, level and rating hidden.
+      expect(_details(tester, 'rich1'), isEmpty);
+      expect(find.byType(RawChip), findsNothing);
     });
   });
 
@@ -1011,15 +957,17 @@ void main() {
     });
   });
 
-  group('mixer chip (issue #732)', () {
-    testWidgets('mixer chip absent when dance.mixer is false', (tester) async {
+  group('Mixer on the detail line (issue #732)', () {
+    testWidgets('Mixer absent when dance.mixer is false', (tester) async {
       await _pump(tester, _entry(mixer: false));
-      expect(find.byKey(const ValueKey('mixer-chip')), findsNothing);
+      expect(_detailValues(tester, 'd1'), isNot(contains('Mixer')));
     });
 
-    testWidgets('mixer chip present when dance.mixer is true', (tester) async {
+    testWidgets('Mixer on the detail line when dance.mixer is true', (
+      tester,
+    ) async {
       await _pump(tester, _entry(mixer: true));
-      expect(find.byKey(const ValueKey('mixer-chip')), findsOneWidget);
+      expect(_detailValues(tester, 'd1'), ['Improper', 'Mixer']);
     });
 
     testWidgets('mixer chip hidden when CollectionTileField.level absent', (
@@ -1045,7 +993,7 @@ void main() {
         visibleFields: CollectionTileField.values.toSet()
           ..remove(CollectionTileField.level),
       );
-      expect(find.byKey(const ValueKey('mixer-chip')), findsNothing);
+      expect(_detailValues(tester, 'd1'), ['Improper']);
     });
   });
 

@@ -32,8 +32,8 @@ DanceListEntry _entryWithTag({int? color}) => DanceListEntry(
   authorNames: const [],
   tagNames: const ['chestnut'],
   tags: [(id: 't1', name: 'chestnut', color: color)],
-  listCustomFields: const [],
-  callCounts: const DanceCallCounts(all: 0, performed: 0),
+  listCustomFields: const [(label: 'Tempo', value: '116')],
+  callCounts: const DanceCallCounts(all: 2, performed: 2),
 );
 
 Future<void> _pumpChip(
@@ -195,9 +195,9 @@ void main() {
       expect(tile.selectedTileColor, isNull);
 
       expect(_chipBackground(tester, 'chestnut'), const Color(tagColour));
-      // The formation, level and rating chips sit in the same Wrap and must be
+      // The ×N and custom-field chips share the tag's line and must be
       // unaffected by their neighbour's colour.
-      for (final sibling in ['Improper', 'Intermediate', '3']) {
+      for (final sibling in ['×2', 'Tempo: 116']) {
         expect(
           _chipBackground(tester, sibling),
           isNull,

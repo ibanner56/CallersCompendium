@@ -5724,6 +5724,22 @@
   "@danceListUnreadableBadge": {
     "x-sourceSha256": "dc80019544fb4181c57699b1107458e4d5e4a12f32da4d1388495f5371170e73"
   },
+  "danceRowMore": "{count, plural, other{+{count} meer}}",
+  "@danceRowMore": {
+    "x-sourceSha256": "1c252960779da8a842b91a1cdba1487e0415426f05824bae411ac4de6fb16363"
+  },
+  "danceRowMoreSemantics": "{count, plural, =1{Nog 1 tonen voor {title}: {hidden}} other{Nog {count} tonen voor {title}: {hidden}}}",
+  "@danceRowMoreSemantics": {
+    "x-sourceSha256": "821fa894ca23a6ad187a2f29de0f648a1115a054977876392036c9efbf9bc66e"
+  },
+  "danceRowShowLess": "Minder tonen",
+  "@danceRowShowLess": {
+    "x-sourceSha256": "94ea9b1d33a02975ea6b71d6cf87d461a48de07869c047b5daeb1654e9d539f8"
+  },
+  "danceRowShowLessSemantics": "Minder details tonen voor {title}",
+  "@danceRowShowLessSemantics": {
+    "x-sourceSha256": "db566a2cabc00a07f9fe2ea35b29c2d65c5bff009b2528497432596c03fcbe86"
+  },
   "danceSectionTunes": "Deuntjes",
   "@danceSectionTunes": {
     "x-sourceSha256": "4b5c504ca989a4a17e54b974db8a6d4aa156fa63da39902c66ecec59f5e46412"

@@ -38,7 +38,7 @@ const Map<String, int> _allowed = {
   'lib/src/screens/combined_programs_screen.dart': 1,
   'lib/src/screens/perform_adjust_sheet.dart': 1,
   'lib/src/screens/import_review_screen.dart': 1,
-  'lib/src/widgets/dance_list_tile.dart': 2,
+  'lib/src/widgets/dance_list_tile.dart': 1,
   'lib/src/widgets/program_slot_list_editor.dart': 3,
   'lib/src/widgets/program_export_menu.dart': 1,
   // Free text, and a combination's or a shorthand's own figures, which are

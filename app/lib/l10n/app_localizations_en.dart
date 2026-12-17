@@ -5708,6 +5708,35 @@ class AppLocalizationsEn extends AppLocalizations {
   String get danceListUnreadableBadge => 'Can\'t be read';
 
   @override
+  String danceRowMore(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '+$count more',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String danceRowMoreSemantics(int count, String title, String hidden) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Show $count more for $title: $hidden',
+      one: 'Show 1 more for $title: $hidden',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get danceRowShowLess => 'Show less';
+
+  @override
+  String danceRowShowLessSemantics(String title) {
+    return 'Show fewer details for $title';
+  }
+
+  @override
   String get danceSectionTunes => 'Tunes';
 
   @override

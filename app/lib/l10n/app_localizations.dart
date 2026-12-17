@@ -8705,6 +8705,30 @@ abstract class AppLocalizations {
   /// **'Can\'t be read'**
   String get danceListUnreadableBadge;
 
+  /// Chip at the end of a dance row's line of chips (times called, tags, custom fields) standing for the chips that do not fit on that one line; opens the line in place to show them all. Kept short.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, other{+{count} more}}'**
+  String danceRowMore(int count);
+
+  /// What screen readers hear for the "+N more" chip on a dance row (danceRowMore): how many chips it hides, the dance, and what they are.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Show 1 more for {title}: {hidden}} other{Show {count} more for {title}: {hidden}}}'**
+  String danceRowMoreSemantics(int count, String title, String hidden);
+
+  /// Chip at the end of a dance row's opened line of chips that folds it back onto one line with "+N more" (danceRowMore). Kept short.
+  ///
+  /// In en, this message translates to:
+  /// **'Show less'**
+  String get danceRowShowLess;
+
+  /// What screen readers hear for the Show less chip on a dance row (danceRowShowLess).
+  ///
+  /// In en, this message translates to:
+  /// **'Show fewer details for {title}'**
+  String danceRowShowLessSemantics(String title);
+
   /// Heading of the tunes section on the dance detail screen.
   ///
   /// In en, this message translates to:
