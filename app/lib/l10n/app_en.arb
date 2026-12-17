@@ -15234,7 +15234,7 @@
   },
   "userGuideFindSections": "{count, plural, =1{1 section} other{{count} sections}}",
   "@userGuideFindSections": {
-    "description": "How many sections of the open guide contain the words typed in Find (#3086). Used as the second part of userGuideFindMatchCount.",
+    "description": "How many sections of the open guide contain the words typed in Find (#3086). Used only as the second part of userGuideFindMatchCount, after its preposition, so it may take the case that preposition needs (German: dative).",
     "placeholders": {
       "count": {
         "type": "int",

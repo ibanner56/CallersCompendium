@@ -314,8 +314,11 @@ const int _snippetTail = 64;
     }
   }
   if (match.end >= end) markEnd = flat.length;
-  flat.write(tail);
-  return (flat.toString(), (start: markStart, end: markEnd));
+  // No stray space where the snippet reaches the end of its section.
+  var shown = flat.toString().trimRight();
+  if (markEnd > shown.length) markEnd = shown.length;
+  shown += tail;
+  return (shown, (start: markStart, end: markEnd));
 }
 
 /// A heading of a bundled guide that contains the query.

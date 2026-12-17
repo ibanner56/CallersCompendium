@@ -12,6 +12,7 @@ import 'package:compendium_app/src/screens/user_guide/user_guide_find_panel.dart
 import 'package:compendium_app/src/screens/user_guide/user_guide_screen.dart';
 import 'package:compendium_app/src/screens/user_guide/user_guide_search.dart';
 import 'package:compendium_app/src/theme/wcag.dart';
+import 'package:compendium_app/src/widgets/app_shortcuts.dart';
 
 import '../../support/announcements.dart';
 import '../../support/l10n_harness.dart';
@@ -107,9 +108,12 @@ const Map<String, String> _fixtureDocs = {
 /// An asset bundle holding only [docs], under the guides' asset directory,
 /// with a manifest listing them.
 class _GuideBundle extends AssetBundle {
-  _GuideBundle(this.docs);
+  _GuideBundle(this.docs, {this.broken = const {}});
 
   final Map<String, String> docs;
+
+  /// Guides listed in the manifest whose read fails.
+  final Set<String> broken;
 
   static const _dir = 'assets/docs/user/';
 
@@ -117,14 +121,16 @@ class _GuideBundle extends AssetBundle {
   Future<ByteData> load(String key) async {
     if (key == 'AssetManifest.bin') {
       final manifest = <String, Object>{
-        for (final id in docs.keys)
+        for (final id in {...docs.keys, ...broken})
           '$_dir$id': [
             {'asset': '$_dir$id'},
           ],
       };
       return const StandardMessageCodec().encodeMessage(manifest)!;
     }
-    final doc = docs[key.replaceFirst(_dir, '')];
+    final id = key.replaceFirst(_dir, '');
+    if (broken.contains(id)) throw FlutterError('Unreadable fixture $key');
+    final doc = docs[id];
     if (doc == null) throw FlutterError('No fixture for $key');
     return ByteData.sublistView(Uint8List.fromList(utf8.encode(doc)));
   }
@@ -142,6 +148,7 @@ Future<void> _pumpGuide(
   String initialDoc = 'dances.md',
   double textScale = 1,
   int images = 0,
+  Set<String> broken = const {},
 }) async {
   await tester.pumpWidget(
     MaterialApp(
@@ -154,7 +161,7 @@ Future<void> _pumpGuide(
         ),
         child: Scaffold(
           body: UserGuideScreen(
-            bundle: _GuideBundle(_docsWith(images: images)),
+            bundle: _GuideBundle(_docsWith(images: images), broken: broken),
             initialDoc: initialDoc,
           ),
         ),
@@ -216,6 +223,29 @@ bool _onScreen(WidgetTester tester, String text) {
   return rect.top >= view.top - 1 && rect.bottom <= view.bottom + 1;
 }
 
+/// Every section snippet on screen shows its whole match, not an ellipsis in
+/// its place.
+void expectSnippetsShowTheirMatch(WidgetTester tester) {
+  final snippets = find.byWidgetPredicate(
+    (w) => w is Text && '${w.key}'.contains('user-guide-find-snippet-'),
+  );
+  expect(snippets, findsWidgets);
+  for (final element in snippets.evaluate()) {
+    final span = (element.widget as Text).textSpan! as TextSpan;
+    final parts = span.children!.cast<TextSpan>();
+    final start = parts[0].text!.length;
+    final end = start + parts[1].text!.length;
+    final paragraph = element.renderObject! as RenderParagraph;
+    // The last character drawn before the ellipsis, or the end.
+    final lastShown = paragraph
+        .getPositionForOffset(
+          Offset(paragraph.size.width, paragraph.size.height - 1),
+        )
+        .offset;
+    expect(end, lessThanOrEqualTo(lastShown), reason: span.toPlainText());
+  }
+}
+
 void main() {
   group('GuideOutline and matching', () {
     test('splits a guide into sections with the doc view\'s slugs', () {
@@ -264,6 +294,12 @@ void main() {
         'SWING  again, and',
       );
       expect(hits.single.section.slug, 'write-figures');
+    });
+
+    test('a snippet at the end of its section has no trailing space', () {
+      final hit = findInGuide(GuideOutline.parse(_dances), 'to see').single;
+      expect(hit.snippet, '…Nothing to see.');
+      expect(hit.snippet.substring(hit.mark.start, hit.mark.end), 'to see');
     });
 
     test('raw HTML in a guide (comments, markers) is not searched', () {
@@ -498,6 +534,7 @@ void main() {
 
       expect(find.byKey(const ValueKey('user-guide-find')), findsOneWidget);
       expect(tester.widget<TextField>(_findField).controller!.text, 'slot');
+      expect(tester.widget<TextField>(_findField).focusNode!.hasFocus, isTrue);
       expect(_countText(tester), '2 headings match');
     });
 
@@ -531,6 +568,91 @@ void main() {
         tester.widget<TextField>(_findField).controller!.text,
         'balance and swing',
       );
+    });
+  });
+
+  group('Names and failures', () {
+    setUp(rootBundle.clear);
+
+    testWidgets('the hub goes by its header name inside Find', (tester) async {
+      await _pumpGuide(tester, initialDoc: 'README.md');
+      expect(_title(tester), 'User guide');
+      await _openFind(tester);
+      await _type(tester, 'no such heading');
+      await _allGuides(tester);
+      final row = find.byKey(const ValueKey('user-guide-find-search-text'));
+      expect(
+        find.descendant(of: row, matching: find.text('User guide')),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('headings that cannot be read say so, not "no match"', (
+      tester,
+    ) async {
+      await _pumpGuide(tester, broken: {'broken.md'});
+      await _openFind(tester);
+      await _type(tester, 'slot');
+      await _allGuides(tester);
+      expect(_countText(tester), "Couldn't load the user guide. Try again.");
+      expect(find.text('No headings match'), findsNothing);
+      expect(
+        find.byKey(const ValueKey('user-guide-find-search-text')),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('Ctrl-F inside a guide that failed to load reaches the '
+        "app's own search", (tester) async {
+      var appSearches = 0;
+      await tester.pumpWidget(
+        MaterialApp(
+          localizationsDelegates: testLocalizationsDelegates,
+          supportedLocales: testSupportedLocales,
+          shortcuts: {
+            ...WidgetsApp.defaultShortcuts,
+            const SingleActivator(LogicalKeyboardKey.keyF, control: true):
+                const FocusSearchIntent(),
+          },
+          actions: {
+            ...WidgetsApp.defaultActions,
+            FocusSearchIntent: CallbackAction<FocusSearchIntent>(
+              onInvoke: (_) => appSearches++,
+            ),
+          },
+          home: Scaffold(
+            body: UserGuideScreen(
+              bundle: _GuideBundle(_docs, broken: {'broken.md'}),
+              initialDoc: 'dances.md',
+            ),
+          ),
+        ),
+      );
+      await pumpUntilFound(tester, find.byType(Markdown));
+      await tester.pumpAndSettle();
+      _tapLink(tester, 'broken.md');
+      await pumpUntilFound(
+        tester,
+        find.byKey(const ValueKey('user-guide-open-online')),
+      );
+      await tester.pumpAndSettle();
+      expect(_findButton, findsNothing);
+
+      // The keyboard focus inside the guide, on its Back button.
+      Focus.of(
+        tester.element(
+          find.descendant(
+            of: find.byKey(const ValueKey('user-guide-back')),
+            matching: find.byIcon(Icons.arrow_back),
+          ),
+        ),
+      ).requestFocus();
+      await tester.pump();
+      await tester.sendKeyDownEvent(LogicalKeyboardKey.controlLeft);
+      await tester.sendKeyEvent(LogicalKeyboardKey.keyF);
+      await tester.sendKeyUpEvent(LogicalKeyboardKey.controlLeft);
+      await tester.pumpAndSettle();
+      expect(appSearches, 1);
     });
   });
 
@@ -768,25 +890,7 @@ void main() {
       await _type(tester, 'long guide');
       expect(tester.takeException(), isNull);
 
-      // Every snippet shows its match, not an ellipsis in its place.
-      final snippets = find.byWidgetPredicate(
-        (w) => w is Text && '${w.key}'.contains('user-guide-find-snippet-'),
-      );
-      expect(snippets, findsWidgets);
-      for (final element in snippets.evaluate()) {
-        final span = (element.widget as Text).textSpan! as TextSpan;
-        final parts = span.children!.cast<TextSpan>();
-        final start = parts[0].text!.length;
-        final end = start + parts[1].text!.length;
-        final paragraph = element.renderObject! as RenderParagraph;
-        // The last character drawn before the ellipsis, or the end.
-        final lastShown = paragraph
-            .getPositionForOffset(
-              Offset(paragraph.size.width, paragraph.size.height - 1),
-            )
-            .offset;
-        expect(end, lessThanOrEqualTo(lastShown), reason: span.toPlainText());
-      }
+      expectSnippetsShowTheirMatch(tester);
 
       for (final tab in ['This guide', 'All guides']) {
         final text = find.text(tab);
@@ -812,6 +916,23 @@ void main() {
             .height,
         greaterThanOrEqualTo(48),
       );
+    });
+  });
+
+  group('Snippets at ordinary text size', () {
+    setUp(rootBundle.clear);
+
+    testWidgets('a long match on a narrow phone is not cut off', (
+      tester,
+    ) async {
+      await loadBundledFonts(tester);
+      tester.view.physicalSize = const Size(360, 780);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      await _pumpGuide(tester);
+      await _openFind(tester);
+      await _type(tester, 'balance and swing counts as one figure');
+      expectSnippetsShowTheirMatch(tester);
     });
   });
 

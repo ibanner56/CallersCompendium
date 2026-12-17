@@ -246,9 +246,15 @@ class _GuideFindPanelState extends State<GuideFindPanel>
                       builder: (context, snapshot) {
                         final index = snapshot.data;
                         if (snapshot.hasError) {
-                          // The guides could not be read: no heading can
-                          // match, and the open guide's text still can.
-                          return _allGuides(l10n, query, const []);
+                          // The guides could not be read. Say so, rather
+                          // than claim no heading matches, and still offer
+                          // the open guide's text, which is on screen.
+                          return _results(l10n.userGuideLoadError, [
+                            _SearchTextRow(
+                              guideTitle: widget.guideTitle,
+                              onTap: _searchThisGuide,
+                            ),
+                          ]);
                         }
                         if (index == null) {
                           // Nothing to announce until the headings are read.
@@ -426,14 +432,7 @@ class _SectionRow extends StatelessWidget {
           fontWeight: FontWeight.w700,
         ),
       ),
-      // One line, as drawn, at ordinary text sizes; larger text wraps the
-      // snippet so the match itself is never cut off.
-      subtitle: Text.rich(
-        guideMarkedText(context, hit.snippet, hit.mark),
-        key: ValueKey('user-guide-find-snippet-${hit.section.slug}'),
-        maxLines: MediaQuery.textScalerOf(context).scale(10) > 13 ? 3 : 1,
-        overflow: TextOverflow.ellipsis,
-      ),
+      subtitle: _Snippet(hit: hit),
       trailing: Text(
         l10n.userGuideFindMatches(hit.count),
         style: theme.textTheme.bodySmall?.copyWith(
@@ -441,6 +440,53 @@ class _SectionRow extends StatelessWidget {
         ),
       ),
       onTap: onTap,
+    );
+  }
+}
+
+/// A section result's snippet: one line, as drawn, when the match fits on it;
+/// otherwise as many lines as the match needs (a long query, large text), so
+/// the match itself is never cut off by the ellipsis.
+class _Snippet extends StatelessWidget {
+  const _Snippet({required this.hit});
+
+  final GuideSectionHit hit;
+
+  /// Enough for a match that starts a little way in and runs long.
+  static const int _wrapLines = 4;
+
+  @override
+  Widget build(BuildContext context) {
+    final span = guideMarkedText(
+      context,
+      hit.snippet,
+      hit.mark,
+      style: DefaultTextStyle.of(context).style,
+    );
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final painter = TextPainter(
+          text: span,
+          maxLines: 1,
+          ellipsis: '…',
+          textDirection: Directionality.of(context),
+          textScaler: MediaQuery.textScalerOf(context),
+          locale: Localizations.maybeLocaleOf(context),
+        )..layout(maxWidth: constraints.maxWidth);
+        final lastShown = painter
+            .getPositionForOffset(
+              Offset(constraints.maxWidth, painter.height - 1),
+            )
+            .offset;
+        final fits = !painter.didExceedMaxLines || lastShown >= hit.mark.end;
+        painter.dispose();
+        return Text.rich(
+          span,
+          key: ValueKey('user-guide-find-snippet-${hit.section.slug}'),
+          maxLines: fits ? 1 : _wrapLines,
+          overflow: TextOverflow.ellipsis,
+        );
+      },
     );
   }
 }

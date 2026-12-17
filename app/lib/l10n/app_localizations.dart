@@ -16637,7 +16637,7 @@ abstract class AppLocalizations {
   /// **'{count, plural, =1{1 match} other{{count} matches}}'**
   String userGuideFindMatches(int count);
 
-  /// How many sections of the open guide contain the words typed in Find (#3086). Used as the second part of userGuideFindMatchCount.
+  /// How many sections of the open guide contain the words typed in Find (#3086). Used only as the second part of userGuideFindMatchCount, after its preposition, so it may take the case that preposition needs (German: dative).
   ///
   /// In en, this message translates to:
   /// **'{count, plural, =1{1 section} other{{count} sections}}'**
