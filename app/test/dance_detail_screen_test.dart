@@ -16,6 +16,10 @@ import 'package:compendium_app/l10n/app_localizations.dart';
 import 'package:compendium_app/l10n/app_localizations_en.dart';
 import 'package:compendium_app/src/data/user_figures_scope.dart';
 import 'package:compendium_app/src/data/active_dialect_scope.dart';
+import 'package:compendium_app/src/theme/wcag.dart';
+import 'package:compendium_app/src/theme/app_theme_extension.dart';
+import 'package:compendium_app/src/theme/app_theme.dart';
+import 'package:compendium_app/src/data/app_theme_scope.dart';
 import 'package:compendium_app/src/data/capitalize_figures_scope.dart';
 import 'package:compendium_app/src/data/check_choreography_scope.dart';
 import 'package:compendium_app/src/data/choreography_check.dart';
@@ -103,6 +107,7 @@ Future<ValueNotifier<bool>> _pumpDetail(
   bool pushed = false,
   bool? checkChoreography,
   bool? capitalizeFigures,
+  ThemeData? theme,
 }) async {
   if (canonicalFigureText != null) {
     await repos.settings.set(kCanonicalFigureTextKey, canonicalFigureText);
@@ -154,6 +159,7 @@ Future<ValueNotifier<bool>> _pumpDetail(
 
   await tester.pumpWidget(
     MaterialApp(
+      theme: theme,
       localizationsDelegates: testLocalizationsDelegates,
       supportedLocales: testSupportedLocales,
       builder: (context, child) => RepositoriesScope(
@@ -391,6 +397,51 @@ void main() {
         );
       });
     }
+
+    testWidgets('the status banner on the details card draws its icon for '
+        'the card tier, as the strip does', (tester) async {
+      // Everforest Light's Broken token clears 3:1 on its tint over the canvas
+      // but not quite over the card (surfaceContainer), where the banner sits.
+      final theme = AppTheme.fromScheme(
+        AppThemeSelection.everforestLight.scheme!,
+      );
+      final scheme = theme.colorScheme;
+      final token = theme.extension<AppThemeExtension>()!.statusBroken;
+      final onCard = AppThemeExtension.statusIconColor(
+        token,
+        scheme,
+        onContainer: true,
+      );
+      // Precondition: the card tier moves this icon.
+      expect(onCard, isNot(AppThemeExtension.statusIconColor(token, scheme)));
+      final repos = openTestRepositories();
+      await repos.dances.create(
+        _dance(id: 'd1', title: 'Chain Reel', status: DanceStatus.broken),
+      );
+      await _pumpDetail(tester, repos, 'd1', theme: theme);
+      final icon = tester.widget<Icon>(
+        find.descendant(
+          of: find
+              .ancestor(
+                of: find.text('Chain Reel'),
+                matching: find.byType(Card),
+              )
+              .first,
+          matching: find.byIcon(Icons.report_problem_outlined),
+        ),
+      );
+      expect(icon.color, onCard);
+      expect(
+        Wcag.contrastRatio(
+          icon.color!,
+          Color.alphaBlend(
+            token.withValues(alpha: AppThemeExtension.statusTintAlpha),
+            scheme.surfaceContainer,
+          ),
+        ),
+        greaterThanOrEqualTo(Wcag.aaNonText),
+      );
+    });
 
     for (final form in [DanceForm.ecd, DanceForm.square]) {
       testWidgets('is absent on a ${form.name} dance', (tester) async {

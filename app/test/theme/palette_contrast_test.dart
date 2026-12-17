@@ -237,12 +237,24 @@ void main() {
                 aaText,
               );
               // The chip's icon is drawn on that same tint. On the card tier
-              // only the check's strip, which asks for it, is held to 3:1
-              // (below); a status chip never sits there.
-              if (tier != scheme.surfaceContainer) {
+              // a status chip never sits; what does sits there asks for the
+              // tier (`onContainer`): the check's strip (below), and the
+              // dance status banner, Deprecated or Broken, on the details card.
+              if (tierRole != 'surfaceContainer') {
                 expectRatio(
                   '$role icon/$role tint on $tierRole',
                   AppThemeExtension.statusIconColor(token, scheme),
+                  tint,
+                  aaNonText,
+                );
+              } else if (role == 'statusDeprecated' || role == 'statusBroken') {
+                expectRatio(
+                  '$role banner icon/$role tint on $tierRole',
+                  AppThemeExtension.statusIconColor(
+                    token,
+                    scheme,
+                    onContainer: true,
+                  ),
                   tint,
                   aaNonText,
                 );

@@ -183,9 +183,9 @@ class AppThemeExtension extends ThemeExtension<AppThemeExtension> {
   /// apart from the token, toward `onSurface`, only as far as it needs to
   /// clear 3:1 on the tint laid over the canvas and over
   /// `surfaceContainerLow`, the tiers a status chip sits on. With
-  /// [onContainer] it must also clear 3:1 over `surfaceContainer`: only the
-  /// choreography check's strip asks, as it sits on the dance details card
-  /// (#3082). The card tier is not checked for every icon, where it would
+  /// [onContainer] it must also clear 3:1 over `surfaceContainer`: the
+  /// choreography check's strip and the dance status banner ask, as they sit
+  /// on the dance details card (#3082). The card tier is not checked for every icon, where it would
   /// darken icons (Finalized's green and the Archived chip's outline in
   /// several light palettes) on chips that never sit on that card. The tint
   /// and the border keep

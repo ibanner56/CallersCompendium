@@ -268,8 +268,8 @@ void main() {
     expect((material.shape! as OutlinedBorder).side, BorderSide.none);
   });
 
-  test('the card tier reaches only the strip: every other status icon is '
-      'as it was before the strip (#3082)', () {
+  test('the card tier reaches only what sits on the details card: every '
+      'other status icon is as it was before the strip (#3082)', () {
     // The default icon colour, pinned to its values on main before #3082,
     // where the card tier would have moved it: the Archived chip's outline
     // in eleven light palettes and Finalized's green in three.

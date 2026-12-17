@@ -1968,7 +1968,13 @@ class _StatusBanner extends StatelessWidget {
           Icon(
             icon,
             size: 18,
-            color: AppThemeExtension.statusIconColor(color, theme.colorScheme),
+            color: AppThemeExtension.statusIconColor(
+              color,
+              theme.colorScheme,
+              // On the details card (`surfaceContainer`), as the
+              // choreography check's strip is.
+              onContainer: true,
+            ),
           ),
           const SizedBox(width: AppSpacing.xs),
           Flexible(
