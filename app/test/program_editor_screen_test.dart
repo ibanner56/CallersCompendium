@@ -5023,7 +5023,17 @@ void main() {
   // #3074: Save and Ctrl/Cmd-S on the Matrix tab switch to Build, wait for its
   // form, and run the one save Build runs. A tab switch never saves by itself.
   group('Save from the Matrix tab (#3074)', () {
-    Future<void> openMatrix(WidgetTester tester) async {
+    // A focused field keeps the Build page alive offstage while Matrix shows
+    // (EditableText's keep-alive). With [disposeBuild] the focus goes first,
+    // so Build and its form are gone, as after a tap on a slot button.
+    Future<void> openMatrix(
+      WidgetTester tester, {
+      bool disposeBuild = false,
+    }) async {
+      if (disposeBuild) {
+        FocusManager.instance.primaryFocus?.unfocus();
+        await tester.pump();
+      }
       await tester.tap(find.byKey(const ValueKey('program-matrix-tab')));
       await tester.pumpAndSettle();
       expect(
@@ -5031,20 +5041,20 @@ void main() {
         findsOneWidget,
       );
       expect(find.byKey(const ValueKey('program-title')), findsNothing);
+      if (disposeBuild) {
+        expect(
+          find.byKey(const ValueKey('program-title'), skipOffstage: false),
+          findsNothing,
+          reason: 'the Build form must be unmounted for this test',
+        );
+      }
     }
 
-    for (final reduceMotion in [false, true]) {
+    for (final disposeBuild in [true, false]) {
       testWidgets(
-        'a new program saves once, with its slots'
-        '${reduceMotion ? ' (Reduce motion: the switch takes no time)' : ''}',
+        'a new program saves once, with its slots '
+        '(${disposeBuild ? 'Build page disposed' : 'Build kept alive by a focused field'})',
         (tester) async {
-          if (reduceMotion) {
-            tester.platformDispatcher.accessibilityFeaturesTestValue =
-                const FakeAccessibilityFeatures(disableAnimations: true);
-            addTearDown(
-              tester.platformDispatcher.clearAccessibilityFeaturesTestValue,
-            );
-          }
           final delayed = openTestRepositoriesWithDelayedPrograms();
           final savedIds = <String>[];
           await _pumpBuilder(tester, delayed.repos, onSaved: savedIds.add);
@@ -5057,7 +5067,14 @@ void main() {
           await tester.pumpAndSettle();
           await tester.tap(find.byKey(const ValueKey('insert-break-slot')));
           await tester.pumpAndSettle();
-          await openMatrix(tester);
+          await openMatrix(tester, disposeBuild: disposeBuild);
+          if (!disposeBuild) {
+            expect(
+              find.byKey(const ValueKey('program-title'), skipOffstage: false),
+              findsOneWidget,
+              reason: 'the focused title keeps Build mounted offstage',
+            );
+          }
 
           await tester.tap(find.byKey(const ValueKey('save-program')));
           await tester.pumpAndSettle();
@@ -5092,10 +5109,7 @@ void main() {
       await tester.enterText(find.byKey(const ValueKey('program-title')), '');
       await tester.tap(find.byKey(const ValueKey('insert-break-slot')));
       await tester.pumpAndSettle();
-      await openMatrix(tester);
-      // Nothing holds the title's focus while Build is away.
-      FocusManager.instance.primaryFocus?.unfocus();
-      await tester.pump();
+      await openMatrix(tester, disposeBuild: true);
 
       await tester.tap(find.byKey(const ValueKey('save-program')));
       await tester.pumpAndSettle();

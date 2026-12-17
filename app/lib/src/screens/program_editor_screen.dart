@@ -33,7 +33,6 @@ import '../data/regional_formats.dart';
 import '../data/repositories_scope.dart';
 import '../data/show_program_pay_scope.dart';
 import '../data/track_history_for_all_callers_scope.dart';
-import '../data/reduce_motion_scope.dart';
 import '../data/calling_history_caller_filter.dart';
 import '../data/callersbox_online.dart';
 import '../data/contradb_online.dart';
@@ -3654,15 +3653,14 @@ class _ProgramEditorScreenState extends State<ProgramEditorScreen>
 
   /// Animates to the Build tab and completes once it has settled there: true
   /// on Build, false when the person moved elsewhere first or the editor left.
-  /// Under "Reduce motion" the switch takes no time.
+  ///
+  /// It runs the controller's own animation, as a tap on the Build tab does:
+  /// [TabBarView] slides its pages for the controller's `animationDuration`
+  /// whatever duration [TabController.animateTo] is given, so a shorter one
+  /// would settle the controller while the Build page is still off screen.
   Future<bool> _settleOnBuildTab() async {
     final tabs = _tabController;
-    if (tabs.index != 0) {
-      tabs.animateTo(
-        0,
-        duration: ReduceMotionScope.read(context) ? Duration.zero : null,
-      );
-    }
+    if (tabs.index != 0) tabs.animateTo(0);
     if (tabs.indexIsChanging) {
       final settled = _buildTabSettled = Completer<void>();
       void onChange() {
