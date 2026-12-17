@@ -56,7 +56,7 @@ update** once an update is found, is offered while it is there. The search also
 matches a section's name, so **Diagnostics** lists that section's settings, and
 a few everyday words the app doesn't show, so **dark mode** finds the theme
 gallery. In English, **row**, **dance row**, **dance rows** or **list details**
-finds **Collection card fields** in **Defaults**, where you choose which
+finds **Collection card fields**, where you choose which
 details appear on each dance row. Setting names remain searchable in your app
 language; these English aliases are not translated search terms.
 On a computer, **Ctrl-F** (**Cmd-F** on a Mac) puts the cursor in the search bar
@@ -180,7 +180,8 @@ See [Backup & portability](./backup-portability.md) for the whole workflow.
 
 ## Collection
 
-Settings for your dances and your saved searches.
+Settings for your dances, your saved searches, and the fields and filters
+the Collection shows.
 
 ### Dances
 
@@ -262,6 +263,33 @@ Every search you saved from the Collection is listed here by name. See
 - A saved search this version of the app can't read (saved by a newer version,
   or damaged) is listed last under **Needs attention** and never used. Select it
   to read why, or to delete it.
+
+### Collection card fields
+
+Which details show on each dance row in the Collection and the program dance
+picker: **Authors**, **Times called**, **Formation**, **Status**, **Level**,
+**Rating**, **Tags** and **Custom fields**. All are on.
+
+### Shared dance fields
+
+Which details appear when you share, copy or export a program or dance:
+**Authors**, **Formation**, **Level**, **Mixer**, **Status**, **Phrase**,
+**Calling notes**, **Walkthrough**, **Tunes**, **Hook**, **Sources** and
+**Meter, key, tempo and Barnes**, which also gives the beats an English dance
+is **Counted in** where they differ from its meter. All are on except
+**Tunes**, **Hook** and **Sources**. See
+[Choose which dance fields appear](./sharing.md#choose-which-dance-fields-appear).
+
+### Collection filters
+
+Which filters appear in the **Filters** panel of the Collection and of the
+program dance picker, including one for each searchable custom field. All are
+shown. Hiding a filter removes it from the panel only: Advanced search can
+still use it, and nothing is deleted. Hiding a filter that is narrowing the
+list clears its selection; a hidden filter that narrows the list because you
+opened a tag from a dance's detail page shows until you clear it. A custom
+field's own **Searchable** setting is
+different; see [Make your own fields](./collection.md#make-your-own-fields).
 
 ## Program
 
@@ -642,8 +670,8 @@ customizing them.
 
 ## Defaults
 
-Starting points: how lists open, what dance rows show, and what new programs and
-dances begin with. You can still change each item on its own later.
+Starting points: how lists open, and what new programs and dances begin with.
+You can still change each item on its own later.
 
 ### Display defaults
 
@@ -656,33 +684,6 @@ dances begin with. You can still change each item on its own later.
   way the list opens. Each sort starts in its natural direction (Title and
   Event date ascending, Recently updated descending), and choosing another sort
   order puts the direction back to that sort's natural one.
-
-### Collection card fields
-
-Which details show on each dance row in the Collection and the program dance
-picker: **Authors**, **Times called**, **Formation**, **Status**, **Level**,
-**Rating**, **Tags** and **Custom fields**. All are on.
-
-### Shared dance fields
-
-Which details appear when you share, copy or export a program or dance:
-**Authors**, **Formation**, **Level**, **Mixer**, **Status**, **Phrase**,
-**Calling notes**, **Walkthrough**, **Tunes**, **Hook**, **Sources** and
-**Meter, key, tempo and Barnes**, which also gives the beats an English dance
-is **Counted in** where they differ from its meter. All are on except
-**Tunes**, **Hook** and **Sources**. See
-[Choose which dance fields appear](./sharing.md#choose-which-dance-fields-appear).
-
-### Collection filters
-
-Which filters appear in the **Filters** panel of the Collection and of the
-program dance picker, including one for each searchable custom field. All are
-shown. Hiding a filter removes it from the panel only: Advanced search can
-still use it, and nothing is deleted. Hiding a filter that is narrowing the
-list clears its selection; a hidden filter that narrows the list because you
-opened a tag from a dance's detail page shows until you clear it. A custom
-field's own **Searchable** setting is
-different; see [Make your own fields](./collection.md#make-your-own-fields).
 
 ### Program defaults
 

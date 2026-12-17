@@ -137,10 +137,60 @@ Future<void> _pumpDefaults(
   WidgetTester tester,
   CompendiumRepositories repos, {
   bool expandGroups = true,
-  ValueNotifier<Set<String>>? hiddenFacets,
   // Tall enough for the whole expanded pane to build; the two sort-direction
   // rows (issue #1841) pushed the move-defaults editor past the old 4500.
   Size surface = const Size(1200, 6400),
+  double textScale = 1,
+  bool confirmBeforeDelete = false,
+}) async {
+  await _pumpSettings(
+    tester,
+    repos,
+    navKey: 'settings-nav-defaults',
+    surface: surface,
+    textScale: textScale,
+    confirmBeforeDelete: confirmBeforeDelete,
+  );
+  if (expandGroups) {
+    await tester.tap(find.byKey(const ValueKey('defaults-program-group')));
+    await tester.pumpAndSettle();
+    await tester.drag(find.byType(ListView).last, const Offset(0, -700));
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(
+      find.byKey(const ValueKey('defaults-authoring-group')),
+    );
+    await tester.tap(find.byKey(const ValueKey('defaults-authoring-group')));
+    await tester.pumpAndSettle();
+  }
+}
+
+/// Pumps the settings screen backed by [repos] and opens the Collection
+/// section, which holds the card fields, shared dance fields and filters since
+/// they moved there from Defaults. The surface is tall enough for the whole
+/// pane to build, so a missing row is absent, not merely off screen.
+Future<void> _pumpCollection(
+  WidgetTester tester,
+  CompendiumRepositories repos, {
+  ValueNotifier<Set<String>>? hiddenFacets,
+  ValueNotifier<Set<DanceShareField>>? shareFields,
+  Size surface = const Size(1200, 6400),
+}) => _pumpSettings(
+  tester,
+  repos,
+  navKey: 'settings-nav-collection',
+  hiddenFacets: hiddenFacets,
+  surface: surface,
+  shareFields: shareFields,
+);
+
+/// Pumps the settings screen on [surface] backed by [repos], then taps the
+/// sidebar entry [navKey].
+Future<void> _pumpSettings(
+  WidgetTester tester,
+  CompendiumRepositories repos, {
+  required String navKey,
+  ValueNotifier<Set<String>>? hiddenFacets,
+  required Size surface,
   double textScale = 1,
   ValueNotifier<Set<DanceShareField>>? shareFields,
   bool confirmBeforeDelete = false,
@@ -223,22 +273,11 @@ Future<void> _pumpDefaults(
   );
   await tester.pumpAndSettle();
 
-  await tester.tap(find.byKey(const ValueKey('settings-nav-defaults')));
+  await tester.tap(find.byKey(ValueKey(navKey)));
   await tester.pumpAndSettle();
-  if (expandGroups) {
-    await tester.tap(find.byKey(const ValueKey('defaults-program-group')));
-    await tester.pumpAndSettle();
-    await tester.drag(find.byType(ListView).last, const Offset(0, -700));
-    await tester.pumpAndSettle();
-    await tester.ensureVisible(
-      find.byKey(const ValueKey('defaults-authoring-group')),
-    );
-    await tester.tap(find.byKey(const ValueKey('defaults-authoring-group')));
-    await tester.pumpAndSettle();
-  }
 }
 
-/// Scrolls the Defaults content list until [key] is visible. The
+/// Scrolls the settings content list until [key] is visible. The
 /// Dance-authoring subsection sits below the fold on the test surface; the
 /// tester selects the relevant ancestor scrollable for the target.
 Future<void> _scrollTo(WidgetTester tester, Key key) async {
@@ -447,10 +486,10 @@ void main() {
       DanceShareField.allExceptTunes,
     );
     addTearDown(fields.dispose);
-    await _pumpDefaults(tester, repos, shareFields: fields);
+    await _pumpCollection(tester, repos, shareFields: fields);
 
     for (final name in ['hook', 'sources']) {
-      final key = ValueKey('defaults-share-field-$name');
+      final key = ValueKey('collection-share-field-$name');
       await _scrollTo(tester, key);
       expect(tester.widget<CheckboxListTile>(find.byKey(key)).value, isFalse);
       await tester.tap(find.byKey(key));
@@ -476,9 +515,9 @@ void main() {
         DanceShareField.allExceptTunes,
       );
       addTearDown(fields.dispose);
-      await _pumpDefaults(tester, repos, shareFields: fields);
+      await _pumpCollection(tester, repos, shareFields: fields);
 
-      const key = ValueKey('defaults-share-field-music');
+      const key = ValueKey('collection-share-field-music');
       await _scrollTo(tester, key);
       expect(find.text('Meter, key, tempo and Barnes'), findsOneWidget);
       expect(tester.widget<CheckboxListTile>(find.byKey(key)).value, isTrue);
@@ -3344,8 +3383,51 @@ void main() {
     );
   });
 
+  group('Collection card fields, shared dance fields and filters live in '
+      'Collection, after Saved searches', () {
+    testWidgets('in that order, below the saved searches', (tester) async {
+      final repos = openTestRepositories();
+      await _pumpCollection(tester, repos);
+
+      double top(String text) => tester.getTopLeft(find.text(text)).dy;
+      expect(top('Saved searches'), lessThan(top('Collection card fields')));
+      expect(
+        top('Collection card fields'),
+        lessThan(top('Shared dance fields')),
+      );
+      expect(top('Shared dance fields'), lessThan(top('Collection filters')));
+    });
+
+    testWidgets('Defaults no longer offers any of them', (tester) async {
+      final repos = openTestRepositories();
+      await _pumpDefaults(tester, repos, expandGroups: false);
+
+      for (final text in [
+        'Collection card fields',
+        'Shared dance fields',
+        'Collection filters',
+      ]) {
+        expect(find.text(text), findsNothing, reason: text);
+      }
+      expect(
+        find.byKey(const ValueKey('collection-tile-field-authors')),
+        findsNothing,
+      );
+      expect(
+        find.byKey(const ValueKey('collection-share-field-hook')),
+        findsNothing,
+      );
+      expect(
+        find.byKey(const ValueKey('collection-facet-status')),
+        findsNothing,
+      );
+      // The Defaults pane itself is still there.
+      expect(find.text('Program defaults'), findsOneWidget);
+    });
+  });
+
   group('Collection filters visibility (#1419)', () {
-    Key box(String id) => ValueKey('defaults-facet-$id');
+    Key box(String id) => ValueKey('collection-facet-$id');
     bool ticked(WidgetTester tester, Key key) =>
         tester.widget<CheckboxListTile>(find.byKey(key)).value ?? false;
 
@@ -3353,7 +3435,7 @@ void main() {
       tester,
     ) async {
       final repos = openTestRepositories();
-      await _pumpDefaults(tester, repos, expandGroups: false);
+      await _pumpCollection(tester, repos);
 
       for (final id in CollectionFacetIds.builtIns) {
         await _scrollTo(tester, box(id));
@@ -3367,12 +3449,7 @@ void main() {
       final repos = openTestRepositories();
       final hidden = ValueNotifier<Set<String>>(const {});
       addTearDown(hidden.dispose);
-      await _pumpDefaults(
-        tester,
-        repos,
-        expandGroups: false,
-        hiddenFacets: hidden,
-      );
+      await _pumpCollection(tester, repos, hiddenFacets: hidden);
 
       await _scrollTo(tester, box(CollectionFacetIds.status));
       await tester.tap(find.byKey(box(CollectionFacetIds.status)));
@@ -3395,12 +3472,7 @@ void main() {
       final repos = openTestRepositories();
       final hidden = ValueNotifier<Set<String>>(const {});
       addTearDown(hidden.dispose);
-      await _pumpDefaults(
-        tester,
-        repos,
-        expandGroups: false,
-        hiddenFacets: hidden,
-      );
+      await _pumpCollection(tester, repos, hiddenFacets: hidden);
       await _scrollTo(tester, box(CollectionFacetIds.tags));
       await _scrollTo(tester, box(CollectionFacetIds.status));
 
@@ -3426,12 +3498,7 @@ void main() {
       final repos = openTestRepositories();
       final hidden = ValueNotifier<Set<String>>({CollectionFacetIds.author});
       addTearDown(hidden.dispose);
-      await _pumpDefaults(
-        tester,
-        repos,
-        expandGroups: false,
-        hiddenFacets: hidden,
-      );
+      await _pumpCollection(tester, repos, hiddenFacets: hidden);
 
       await _scrollTo(tester, box(CollectionFacetIds.author));
       expect(ticked(tester, box(CollectionFacetIds.author)), isFalse);
@@ -3476,12 +3543,7 @@ void main() {
       );
       final hidden = ValueNotifier<Set<String>>(const {});
       addTearDown(hidden.dispose);
-      await _pumpDefaults(
-        tester,
-        repos,
-        expandGroups: false,
-        hiddenFacets: hidden,
-      );
+      await _pumpCollection(tester, repos, hiddenFacets: hidden);
 
       await _scrollTo(tester, box('cf-f1'));
       expect(find.byKey(box('cf-f2')), findsOneWidget);

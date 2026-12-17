@@ -947,7 +947,7 @@ tree. This section specifies the mapping; the widget shipped as
 | One-tap facet: Mixed level | `MixedLevelFilter(true)` |
 | One-tap facet: Mixer | `MixerFilter(true)` — tri-state (null / show-mixers-only); shown only when the collection contains at least one mixer dance (issue #732) |
 | One-tap facet: Rating | `RatingFilter(minimum)` — minimum-star floor |
-| One-tap facet: Tempo | `TempoFilter(min: tempoMin, max: tempoMax)` — one range typed as **From** and **To**, digits only; an empty field leaves that end open, both empty clear the facet (`FacetSelections.setTempo`, #2969). Shown when a dance states a tempo or the facet holds a range. A whole-number range on the column itself, as a number custom field's "between" is, without that facet's operator chips: an open end already reads "at least" or "at most". Hidden under Settings ▸ Defaults as `tempo` |
+| One-tap facet: Tempo | `TempoFilter(min: tempoMin, max: tempoMax)` — one range typed as **From** and **To**, digits only; an empty field leaves that end open, both empty clear the facet (`FacetSelections.setTempo`, #2969). Shown when a dance states a tempo or the facet holds a range. A whole-number range on the column itself, as a number custom field's "between" is, without that facet's operator chips: an open end already reads "at least" or "at most". Hidden under Settings ▸ Collection as `tempo` |
 | One-tap facet: Custom field | `CustomFieldFilter(def, op, value)` — `def` is a `CustomFieldDef`; `op` is a `CustomFieldOp` |
 | **Multiple facets selected** | `AndFilter([...leaves])` — the common case |
 | Advanced ▸ boolean group | `AndFilter` / `OrFilter` / `NotFilter` group nodes |

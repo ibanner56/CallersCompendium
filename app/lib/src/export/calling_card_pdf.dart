@@ -60,7 +60,7 @@ const double kCallingCardMinScale = 0.5;
 /// [size] (not the print dialog's paper: a card printer is loaded with cards).
 ///
 /// Each card is laid out by [layout]. What a block may show is also gated by
-/// [fields], the Settings › Defaults dance-field picker that every other dance
+/// [fields], the Settings ▸ Collection ▸ Shared dance fields picker that every other dance
 /// export honours, so a field turned off there stays off a card even when the
 /// layout names it. Notes, walkthrough and hook are rendered in the dialect of
 /// each dance's form ([dialects]) through the shared [DanceCardContent], and

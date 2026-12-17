@@ -5027,7 +5027,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get collectionFacetAllHidden =>
-      'All filters are hidden. You can show them again in Settings ▸ Defaults.';
+      'All filters are hidden. You can show them again in Settings ▸ Collection.';
 
   @override
   String get collectionFacetMissingValue => 'Not in your library';
@@ -13521,7 +13521,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get callingCardHelpFields =>
-      'A block prints only what the dance has, and only fields turned on under Settings ▸ Defaults ▸ Shared dance fields. A row with nothing to print takes no space. When a card is too full, everything on it shrinks evenly to fit, down to half size.';
+      'A block prints only what the dance has, and only fields turned on under Settings ▸ Collection ▸ Shared dance fields. A row with nothing to print takes no space. When a card is too full, everything on it shrinks evenly to fit, down to half size.';
 
   @override
   String get callingCardHelpTapToInsert =>

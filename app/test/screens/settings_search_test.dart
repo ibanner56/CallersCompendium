@@ -232,17 +232,16 @@ void main() {
       'list fields',
     ]) {
       test('"$query" finds Collection card fields exactly once', () {
-        expect(
-          idsFor(query).where((id) => id == 'defaults.collectionCardFields'),
-          ['defaults.collectionCardFields'],
-        );
+        expect(idsFor(query).where((id) => id == 'collection.cardFields'), [
+          'collection.cardFields',
+        ]);
       });
     }
 
     test('bounded guide vocabulary keeps its existing destinations', () {
       for (final (query, id) in [
-        ('Times called', 'defaults.cardCalledCount'),
-        ('Custom fields', 'defaults.cardCustomFields'),
+        ('Times called', 'collection.cardCalledCount'),
+        ('Custom fields', 'collection.cardCustomFields'),
         ('next dance', 'experimental.suggestions'),
         ('difficulty curve', 'experimental.suggestionWeights'),
       ]) {
@@ -277,6 +276,68 @@ void main() {
     test('finds the rows in the Collection and Glossary sections', () {
       expect(idsFor('Tags'), contains('collection.tags'));
       expect(idsFor('Saved searches'), contains('collection.savedSearches'));
+      // Moved from Defaults, after Saved searches: each header and its
+      // card and share rows are indexed under Collection, so the result opens
+      // there. The filter checkboxes are not indexed; only the header is.
+      expect(
+        idsFor('Collection card fields'),
+        contains('collection.cardFields'),
+      );
+      expect(idsFor('Shared dance fields'), contains('collection.shareFields'));
+      expect(idsFor('Collection filters'), contains('collection.filters'));
+      for (final id in [
+        'collection.cardFields',
+        'collection.shareFields',
+        'collection.filters',
+      ]) {
+        expect(
+          settingsSearchIndex.singleWhere((e) => e.id == id).section,
+          SettingsSection.collection,
+          reason: id,
+        );
+      }
+      const movedRowKeys = [
+        'collection-tile-field-',
+        'collection-share-field-',
+      ];
+      final movedRows = [
+        for (final entry in settingsSearchIndex)
+          if (movedRowKeys.any((p) => entry.rowKey?.startsWith(p) ?? false))
+            entry,
+      ];
+      expect(movedRows, isNotEmpty);
+      // The index lists entries in the order they are shown, so the moved
+      // rows must come after Saved searches, within Collection. The heading
+      // rows are found by key, so a saved search with the same name can never
+      // stand in for them.
+      expect(
+        {
+          for (final id in [
+            'collection.cardFields',
+            'collection.shareFields',
+            'collection.filters',
+          ])
+            id: settingsSearchIndex.singleWhere((e) => e.id == id).rowKey,
+        },
+        {
+          'collection.cardFields': 'collection-card-fields-header',
+          'collection.shareFields': 'collection-share-fields-header',
+          'collection.filters': 'collection-filters-header',
+        },
+      );
+      final order = [for (final entry in settingsSearchIndex) entry.id];
+      final savedAt = order.indexOf('collection.savedSearches');
+      for (final entry in movedRows) {
+        expect(
+          order.indexOf(entry.id),
+          greaterThan(savedAt),
+          reason: '${entry.id} must follow collection.savedSearches',
+        );
+      }
+      expect([
+        for (final entry in movedRows)
+          if (entry.section != SettingsSection.collection) entry.id,
+      ], isEmpty);
       expect(idsFor('Show glossary'), contains('glossary.showGlossary'));
     });
 
