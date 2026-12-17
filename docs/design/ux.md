@@ -121,7 +121,7 @@ Visual design: Material 3 adaptive (Flutter), light/dark/high-contrast themes.*
   The calling-history facet follows the active caller and performed-only scope;
   it is omitted when that scope has no qualifying calls.
 - Which filter sections appear is a per-user display preference (Settings ▸
-  Defaults ▸ Collection filters, issue #1419), applied to the Collection page
+  Collection ▸ Collection filters, issue #1419), applied to the Collection page
   and the dance picker alike. It is a deny-list of section ids
   (`collection_hidden_facets`), so every filter — including a custom field
   created later — is shown until hidden. Hiding is display-only: it clears the

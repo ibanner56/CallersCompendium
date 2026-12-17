@@ -5136,7 +5136,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get collectionFacetAllHidden =>
-      'Tous les filtres sont masqués. Vous pouvez les afficher à nouveau dans Réglages ▸ Valeurs par défaut.';
+      'Tous les filtres sont masqués. Vous pouvez les afficher à nouveau dans Réglages ▸ Collection.';
 
   @override
   String get collectionFacetMissingValue => 'Absent de votre bibliothèque';
@@ -13673,7 +13673,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get callingCardHelpFields =>
-      'Un bloc n’imprime que ce que contient la danse, et seulement les champs activés dans Réglages ▸ Valeurs par défaut ▸ Champs de danse partagés. Une ligne sans rien à imprimer ne prend aucune place. Quand une fiche est trop remplie, tout ce qu’elle contient rétrécit uniformément pour tenir, jusqu’à la moitié de la taille.';
+      'Un bloc n’imprime que ce que contient la danse, et seulement les champs activés dans Réglages ▸ Collection ▸ Champs de danse partagés. Une ligne sans rien à imprimer ne prend aucune place. Quand une fiche est trop remplie, tout ce qu’elle contient rétrécit uniformément pour tenir, jusqu’à la moitié de la taille.';
 
   @override
   String get callingCardHelpTapToInsert =>
