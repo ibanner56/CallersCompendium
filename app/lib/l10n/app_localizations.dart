@@ -8893,6 +8893,18 @@ abstract class AppLocalizations {
   /// **'Perform this dance'**
   String get dancePerformTooltip;
 
+  /// Non-selectable heading in the Perform dialect menu explaining that a choice is temporary.
+  ///
+  /// In en, this message translates to:
+  /// **'This performance only'**
+  String get performDialectScope;
+
+  /// Tooltip and accessible name for the Perform dialect switch: current selection, applicable dance form, and temporary scope.
+  ///
+  /// In en, this message translates to:
+  /// **'Switch dialect: {dialect}. {form}. This performance only.'**
+  String performDialectSwitchTooltip(String dialect, String form);
+
   /// Tooltip for the app-bar control that switches the active dialect mid-session, shared by the dance detail and Perform screens.
   ///
   /// In en, this message translates to:

@@ -517,6 +517,14 @@ Visual design: Material 3 adaptive (Flutter), light/dark/high-contrast themes.*
 - On-the-fly: reorder remaining slots, insert from quick-search, add ad-hoc
   note, swap the current or an upcoming dance — all in an "adjust" sheet,
   never disturbing the reading view.
+- **Switch dialect**: choices in either Perform view last only until that view
+  closes, never changing app defaults or the program's saved dialect. A program
+  remembers one choice per dance form (Contra for text and breaks). The checked
+  menu names the form and says "This performance only" before selection; the
+  accessible trigger also names the selected dialect. Without a valid session
+  pick, use the program's named dialect for that form if available, otherwise
+  its active app dialect. Borrowed-figure wording keeps its active home-form
+  source (see [dialect.md](dialect.md)).
 - Swap a dance (#2346): the swap sheet opens already searched, with Keep chips
   seeded from the dance (same formation, this level or easier, same type in a
   mixed program, not already in the program, and figures with same-phrase and

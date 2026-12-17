@@ -388,16 +388,24 @@ dialect, is kept as that role.
 ## Switch dialect on the fly
 
 You don't have to visit Settings every time. On the dance card and in
-[Perform mode](./glossary.md#perform-mode) there is a way to change your active
+[Perform mode](./glossary.md#perform-mode) there is a way to change your displayed
 dialect instantly. In Perform mode it is the **Switch dialect** control (a
 group-of-people icon); on the dance card your dialects are listed at the top of
 its **More actions** (**⋮**) menu.
 
-Choose it, pick a dialect from the list, and every dance of that type switches
-to those words at once. The list offers the dialects of the dance's own type, and
-the switch changes only that type's active dialect. This is built for real evenings: guest-calling for a community that
-uses different role names, or switching wording between gigs, takes a moment and
-leaves every saved dance exactly as it was.
+The list offers the dialects of the dance's own type. On the dance card,
+choosing one changes that type's active dialect across the app.
+
+In Perform, choosing one changes **this performance only**, for a single dance
+or a whole program. The menu names the type and shows that scope before you
+choose, with the current dialect checked. In a program, each type remembers its
+own choice until you leave Perform; switching on an English dance does not
+replace your contra choice. Text and break slots use contra's choice. Your
+active dialects and the program's saved dialect never change. Opening Perform
+again starts fresh, using the program's named dialect where available, otherwise
+the active dialect for each type. If a chosen dialect is renamed or deleted
+while Perform is open, it falls back the same way rather than keeping stale
+wording.
 
 Remember the distinction: **Switch dialect** changes *how dances read for you*, not
 the dances themselves. Switch as often as you like.
@@ -421,9 +429,10 @@ the program's dialect.
   [Perform mode](./glossary.md#perform-mode). The program editor, the summary,
   and every export keep reading in your active dialect, and your active dialect
   itself never changes. Other programs are unaffected.
-- You can still use **Switch dialect** in Perform. While the program has its own
-  dialect, that switch affects the rest of this time in Perform only; the
-  program's dialect is back the next time you open it.
+- You can still use **Switch dialect** in Perform. Each type's choice affects
+  only this time in Perform, whether or not the program's name matches a
+  dialect for that type. The program's saved dialect is back the next time you
+  open it, with the active dialect used wherever that name is unavailable.
 - A program remembers the dialect by its **name**. If you rename that dialect,
   every program that uses it, including ones in Recently deleted, follows the
   new name, unless another type of dance still has a dialect of the old name;
@@ -459,9 +468,8 @@ the switch shows but changes nothing.)
 
 In Perform mode, choose **Canonical** under **Switch dialect** instead. It
 doesn't depend on the **Canonical figure text** setting, and you keep your place
-in the dance or program. Unlike the dance card's switch, this does change your
-active dialect, for the whole app, unless the program has its own dialect — so
-switch back afterwards. A figure the dance borrows from another type keeps that
+in the dance or program. This changes only the current performance, not your
+active dialect or the program's saved dialect. A figure the dance borrows from another type keeps that
 type's active dialect, so it reads in canonical wording only if that dialect
 does. See the [Perform mode guide](./perform.md) for the full
 calling view.
@@ -472,8 +480,8 @@ These settings decide what you see before you touch anything:
 
 - **Your active dialect** for each type of dance (in **Settings ▸ Dialect**) is
   the wording every screen uses by default for dances of that type — except [Perform mode](./glossary.md#perform-mode) for a
-  program that has its own dialect (see
-  [Give a program its own dialect](#give-a-program-its-own-dialect)).
+  program that has its own dialect, or after a temporary choice inside Perform
+  (see [Give a program its own dialect](#give-a-program-its-own-dialect)).
 
 The rest are in **Settings ▸ Dialect ▸ Dance details & shorthands**:
 
@@ -500,8 +508,10 @@ For a full tour of everything under Settings, see the
 
 **Guest-calling for another community.** You usually call Larks/Robins, but
 tonight's crowd says Leads/Follows. Before you start, open **Switch dialect** on the
-dance card or in Perform and choose **Leads/Follows**. Every dance now reads in
-that community's words. Afterwards, switch back — none of your dances changed.
+dance card and choose **Leads/Follows** to change your active dialect, or choose
+it in Perform for this performance only. In a mixed program, make a separate
+choice for each type of dance. Afterwards, only a change made outside Perform
+needs switching back — none of your saved dances changed.
 
 **Your community's own words.** Your dancers use role names that aren't built in.
 Make a custom dialect once (**Settings ▸ Dialect ▸ New dialect**), enter your role

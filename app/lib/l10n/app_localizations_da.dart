@@ -5879,6 +5879,14 @@ class AppLocalizationsDa extends AppLocalizations {
   String get dancePerformTooltip => 'Fremfør denne dans';
 
   @override
+  String get performDialectScope => 'Kun denne fremførelse';
+
+  @override
+  String performDialectSwitchTooltip(String dialect, String form) {
+    return 'Skift dialekt: $dialect. $form. Kun denne fremførelse.';
+  }
+
+  @override
   String get commonSwitchDialectTooltip => 'Skift dialekt';
 
   @override

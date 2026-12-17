@@ -255,7 +255,7 @@ wording, saved unchanged, reads as the default line. Imported
   A program may also name its own dialect (`Program.dialectName`, issue #1554),
   which only that program's Perform view uses; the editor, summary and exports
   keep the active dialect, and the active dialect is never changed by it. The
-  program stores only the dialect's **name**, resolved when Perform opens
+  program stores only the dialect's **name**, resolved live in Perform
   (`resolveProgramDialect`, comparing names after `normalizeShareableText`): a
   name that no longer resolves — deleted, or not yet synced to this device —
   silently falls back to the active dialect. With a library per form, Perform
@@ -289,7 +289,21 @@ wording, saved unchanged, reads as the default line. Imported
   while the editor was open), so a stale editor can neither add a second dialect
   nor revive a deleted one; the screen says the changes were not saved. A
   dialect has no id, so a deleted name that a new dialect has since taken cannot
-  be told apart from the original. Inside Perform the quick-switch is then session-local.
+  be told apart from the original.
+
+  Every explicit quick-switch selection inside Perform is session-local,
+  for both a single dance and a program, regardless of whether the program
+  has a name or that name resolves. Program Perform keeps a separate selected
+  name per `DanceForm`; returning to a form restores its valid selection.
+  Text and break slots keep the Contra fallback. Names are resolved live:
+  a missing session selection falls back to the program's named dialect for
+  that form, then its active app dialect. Neither app defaults nor
+  `Program.dialectName` is written, and a new Perform screen starts fresh.
+  Borrowed figures still take their home form's *active* wording, not its
+  temporary session pick. The checked menu shows a wrapping, non-selectable
+  form heading and "This performance only"; its accessible trigger also
+  names the current selection, form and scope. The ordinary quick-switch
+  outside Perform still changes the active app dialect.
 
   **Choreographer exception: larks and robins only.** Rachel ("Rae") Fifer has
   asked the dance community at large that her dances only ever be called with

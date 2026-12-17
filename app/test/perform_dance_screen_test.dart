@@ -431,6 +431,58 @@ void main() {
     expect(find.text('role2s chain'), findsOneWidget);
   });
 
+  testWidgets('a single-dance session resolves library edits and stale menu '
+      'choices without persisting', (tester) async {
+    final repos = openTestRepositories();
+    final library = DialectLibraryController(repos.settings);
+    await library.load();
+    addTearDown(library.dispose);
+    await library.upsert(Dialect.leadsFollows.copyWith(name: 'Mine'));
+    await _pumpPerform(
+      tester,
+      dance: _dance(figures: [_chain()]),
+      dialectLibrary: library,
+    );
+    Future<void> pick(String name) async {
+      await tester.tap(find.byKey(const ValueKey('dialect-quick-switch')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(ValueKey('dialect-quick-switch-$name')));
+      await tester.pumpAndSettle();
+    }
+
+    await pick('Mine');
+    expect(find.text('follows chain'), findsOneWidget);
+    await library.upsert(
+      Dialect(name: 'Mine', roles: const {'role2': RoleTerm('wren')}),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('wrens chain'), findsOneWidget);
+    await library.rename('Mine', 'Renamed');
+    await tester.pumpAndSettle();
+    expect(find.text('robins chain'), findsOneWidget);
+    await pick('Renamed');
+    expect(find.text('wrens chain'), findsOneWidget);
+    await tester.tap(find.byKey(const ValueKey('dialect-quick-switch')));
+    await tester.pumpAndSettle();
+    await library.delete('Renamed');
+    final before = {
+      for (final key in dialectSettingKeys) key: await repos.settings.get(key),
+    };
+    await tester.pumpAndSettle();
+    // The menu was built before deletion. Selecting its stale name must not
+    // revive that dialect or write a dangling active reference.
+    await tester.tap(
+      find.byKey(const ValueKey('dialect-quick-switch-Renamed')),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('robins chain'), findsOneWidget);
+    expect(library.activeName, isNull);
+    expect({
+      for (final key in dialectSettingKeys) key: await repos.settings.get(key),
+    }, before);
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('size control increases and decreases the applied text scale', (
     tester,
   ) async {

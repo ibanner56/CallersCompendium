@@ -5,6 +5,8 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 
 import '../data/active_dialect_scope.dart';
+import '../data/dialect_library_scope.dart';
+import '../data/program_dialect.dart';
 import '../data/repositories_scope.dart';
 import '../data/perform_text_scale.dart';
 import '../../l10n/app_localizations.dart';
@@ -35,9 +37,9 @@ import '../theme/app_breakpoints.dart';
 /// view and the program-mode Perform view render identically. Text size is
 /// controlled in-view via [PerformSizeControls] with a large default and no
 /// practical upper bound (a sensible lower bound is enforced). The active
-/// dialect is applied via [ActiveDialectScope]; canonical wording is one of the
-/// choices in the dialect quick-switch, so Perform has no separate canonical
-/// toggle.
+/// dialect starts from [ActiveDialectScope]; quick-switch choices apply only
+/// until this Perform screen closes. Canonical wording is one of those choices,
+/// so Perform has no separate canonical toggle.
 class PerformDanceScreen extends StatefulWidget {
   const PerformDanceScreen({
     super.key,
@@ -71,6 +73,7 @@ class _PerformDanceScreenState extends State<PerformDanceScreen>
   /// size survives app relaunch instead of resetting to the default.
   double _textScale = kPerformDefaultScale;
   final PerformSizeSession _sizes = PerformSizeSession();
+  String? _sessionDialectName;
 
   /// Auto-size the card to fit the viewport (ROADMAP G.1). Initialised from the
   /// General setting (on by default) in [didChangeDependencies]; mutable in-view
@@ -477,9 +480,18 @@ class _PerformDanceScreenState extends State<PerformDanceScreen>
 
   Widget _buildContent(BuildContext context, {required bool wide}) {
     final l10n = AppLocalizations.of(context);
+    final activeDialects = ActiveDialectScope.of(context);
+    final library = DialectLibraryScope.maybeOf(
+      context,
+    )?.forForm(widget.dance.form);
+    final selectedDialect =
+        (library == null
+            ? null
+            : resolveProgramDialect(_sessionDialectName, library)) ??
+        activeDialects.forDance(widget.dance);
     // Lark and robin when the dance's choreographer asked for them.
     final dialect = dialectForDance(
-      ActiveDialectScope.of(context).wordingForDance(widget.dance),
+      activeDialects.wordingWith(selectedDialect, widget.dance.form),
       title: widget.dance.title,
       authorNames: widget.authorNames,
     );
@@ -518,7 +530,12 @@ class _PerformDanceScreenState extends State<PerformDanceScreen>
               // The stage-mode toggle and per-gig dialect quick-switch stay inline.
               actions: buildPerformAppBarActions(
                 wide: wide,
-                leadingPrimary: DialectQuickSwitch(form: widget.dance.form),
+                leadingPrimary: DialectQuickSwitch(
+                  form: widget.dance.form,
+                  selectedName: selectedDialect.name,
+                  onSelected: (name) =>
+                      setState(() => _sessionDialectName = name),
+                ),
                 secondaryInline: [
                   if (_hasWalkthrough)
                     IconButton(

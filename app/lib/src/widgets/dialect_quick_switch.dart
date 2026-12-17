@@ -3,11 +3,12 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../l10n/app_localizations.dart';
 import '../data/dialect_library_scope.dart';
+import '../search/facet_labels.dart' show danceFormLabel;
 
 /// A compact app-bar control for switching the active dialect of one dance
 /// form mid-session (`docs/design/ux.md` §6 — per-gig quick switching). Lists
 /// every dialect in [form]'s library (shipped presets + custom) with the
-/// active one checked, and calls [DialectLibraryController.setActive] on
+/// active one checked. By default, calls [DialectLibraryController.setActive] on
 /// selection so every dance of that form re-renders live through the
 /// `ActiveDialectScope` bridge. Each form has its own dialects (ADR-006 §9.1,
 /// point 1), so the control offers those of the dance on screen.
@@ -19,9 +20,9 @@ import '../data/dialect_library_scope.dart';
 /// **Session-local mode.** Pass both [selectedName] and [onSelected] and the
 /// control no longer touches the application dialect: the checkmark follows
 /// [selectedName] and a selection is reported through [onSelected] instead of
-/// [DialectLibraryController.setActive]. Program Perform uses this while the
-/// program has its own dialect, so a mid-performance switch stays inside that
-/// Perform session (issue #1554). With neither, behaviour is unchanged.
+/// [DialectLibraryController.setActive]. Both Perform screens always use this
+/// mode and show the form and temporary scope before selection. With neither,
+/// behaviour is unchanged.
 class DialectQuickSwitch extends StatelessWidget {
   const DialectQuickSwitch({
     super.key,
@@ -52,15 +53,43 @@ class DialectQuickSwitch extends StatelessWidget {
         selectedName ?? controller.activeName ?? controller.active.name;
     final sessionLocal = onSelected;
     final dialects = controller.all;
+    final l10n = AppLocalizations.of(context);
+    final formLabel = danceFormLabel(l10n, form);
 
     return PopupMenuButton<String>(
       key: const ValueKey('dialect-quick-switch'),
       icon: const Icon(Icons.groups_outlined),
-      tooltip: AppLocalizations.of(context).commonSwitchDialectTooltip,
+      tooltip: sessionLocal == null
+          ? l10n.commonSwitchDialectTooltip
+          : l10n.performDialectSwitchTooltip(active, formLabel),
       onSelected: (name) => sessionLocal != null
           ? sessionLocal(name)
           : controller.setActive(name),
       itemBuilder: (context) => [
+        if (sessionLocal != null)
+          PopupMenuItem<String>(
+            key: const ValueKey('dialect-quick-switch-scope'),
+            enabled: false,
+            child: Semantics(
+              header: true,
+              child: DefaultTextStyle(
+                style: Theme.of(context).textTheme.bodyMedium!.copyWith(
+                  color: Theme.of(context).colorScheme.onSurface,
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(
+                      formLabel,
+                      style: const TextStyle(fontWeight: FontWeight.w600),
+                    ),
+                    Text(l10n.performDialectScope),
+                  ],
+                ),
+              ),
+            ),
+          ),
         for (final dialect in dialects)
           CheckedPopupMenuItem<String>(
             key: ValueKey('dialect-quick-switch-${dialect.name}'),

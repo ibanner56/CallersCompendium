@@ -5612,6 +5612,14 @@ class AppLocalizationsJa extends AppLocalizations {
   String get dancePerformTooltip => 'このダンスをパフォーム';
 
   @override
+  String get performDialectScope => '今回のパフォーマンスのみ';
+
+  @override
+  String performDialectSwitchTooltip(String dialect, String form) {
+    return 'ダイアレクトを切り替え：$dialect。$form。今回のパフォーマンスのみ。';
+  }
+
+  @override
   String get commonSwitchDialectTooltip => 'ダイアレクトを切り替え';
 
   @override

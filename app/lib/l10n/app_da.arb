@@ -5844,6 +5844,14 @@
   "@dancePerformTooltip": {
     "x-sourceSha256": "432324e059c18f73b0fce2918b057a3dc034748b9ee6b407950f9955d0bd5466"
   },
+  "performDialectScope": "Kun denne fremførelse",
+  "@performDialectScope": {
+    "x-sourceSha256": "85cd74e0727ba290ab7dd845e47f4e4faa8b727645848990d12ca73f3a568d91"
+  },
+  "performDialectSwitchTooltip": "Skift dialekt: {dialect}. {form}. Kun denne fremførelse.",
+  "@performDialectSwitchTooltip": {
+    "x-sourceSha256": "5c3ec84aa7bd3927a320c94ca72ef55e1fb6ed5fd168b101e3a57123e4b6159c"
+  },
   "commonSwitchDialectTooltip": "Skift dialekt",
   "@commonSwitchDialectTooltip": {
     "x-sourceSha256": "f7df72a40dbcd4e44594090cf09b38fc85ab10b554aee2bf3b3e77b7be28faf5"

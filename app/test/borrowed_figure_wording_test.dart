@@ -149,6 +149,16 @@ void main() {
     expect(find.textContaining('leads set prettily'), findsOneWidget);
     expect(find.textContaining('crazy robin'), findsOneWidget);
     expect(find.textContaining('larks'), findsNothing);
+
+    await tester.tap(find.byKey(const ValueKey('dialect-quick-switch')));
+    await tester.pumpAndSettle();
+    await tester.tap(
+      find.byKey(const ValueKey('dialect-quick-switch-Canonical')),
+    );
+    await tester.pumpAndSettle();
+    expect(find.textContaining('role1s set prettily'), findsOneWidget);
+    expect(find.textContaining('crazy robin'), findsOneWidget);
+    expect(library.activeName, isNull);
   });
 
   testWidgets('Perform for one dance names a borrowed English figure in the '
@@ -156,6 +166,9 @@ void main() {
     await tester.binding.setSurfaceSize(const Size(1400, 2400));
     addTearDown(() => tester.binding.setSurfaceSize(null));
     final repos = openTestRepositories();
+    final libraries = DialectLibraries(repos.settings);
+    await libraries.load();
+    addTearDown(libraries.dispose);
     final dialects = ValueNotifier(
       DialectsByForm({
         DanceForm.contra: _contraWords,
@@ -169,7 +182,10 @@ void main() {
         supportedLocales: testSupportedLocales,
         builder: (context, child) => RepositoriesScope(
           repositories: repos,
-          child: ActiveDialectScope.byForm(dialects: dialects, child: child!),
+          child: DialectLibraryScope(
+            libraries: libraries,
+            child: ActiveDialectScope.byForm(dialects: dialects, child: child!),
+          ),
         ),
         home: PerformDanceScreen(
           dance: _borrowingDance(),
@@ -181,6 +197,15 @@ void main() {
 
     expect(find.textContaining('herons set prettily'), findsOneWidget);
     expect(find.textContaining('crazy robin'), findsOneWidget);
+    await tester.tap(find.byKey(const ValueKey('dialect-quick-switch')));
+    await tester.pumpAndSettle();
+    await tester.tap(
+      find.byKey(const ValueKey('dialect-quick-switch-Canonical')),
+    );
+    await tester.pumpAndSettle();
+    expect(find.textContaining('role1s set prettily'), findsOneWidget);
+    expect(find.textContaining('crazy robin'), findsOneWidget);
+    expect(libraries.contra.activeName, isNull);
   });
 
   testWidgets('the dance editor\'s rows name a borrowed English figure in the '
