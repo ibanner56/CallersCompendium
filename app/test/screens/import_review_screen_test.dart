@@ -9,6 +9,7 @@ import 'package:compendium_app/src/data/active_dialect_scope.dart';
 import 'package:compendium_app/src/data/import_io.dart';
 import 'package:compendium_app/src/data/import_work_runner.dart';
 import 'package:compendium_app/src/data/repositories_scope.dart';
+import 'package:compendium_app/src/data/sync_writer_lifecycle_scope.dart';
 import 'package:compendium_app/src/screens/dance_editor_screen.dart';
 import 'package:compendium_app/src/screens/import_review_screen.dart';
 import 'package:compendium_app/src/widgets/figure_diff_view.dart';
@@ -483,7 +484,7 @@ void main() {
     expect(find.byKey(const ValueKey('import-row-0')), findsOneWidget);
     expect(find.text('Brand New Reel'), findsOneWidget);
     // A new dance defaults to import (importable count = 1).
-    expect(find.text('1 of 1 will be imported'), findsOneWidget);
+    expect(find.text('Will import: 1 dance (of 1)'), findsOneWidget);
 
     await tester.tap(find.byKey(const ValueKey('import-commit-button')));
     await tester.pumpAndSettle();
@@ -580,7 +581,7 @@ void main() {
     // #446): the row defaults to skip/keep-local so a re-import never silently
     // overwrites local edits. The user must deliberately choose to overwrite.
     expect(find.byKey(const ValueKey('import-row-0-reimport')), findsOneWidget);
-    expect(find.text('0 of 1 will be imported'), findsOneWidget);
+    expect(find.text('Will import: 0 dances (of 1)'), findsOneWidget);
     // No overwrite is queued yet, so the pre-commit warning is absent.
     expect(
       find.byKey(const ValueKey('import-overwrite-warning')),
@@ -590,7 +591,7 @@ void main() {
     // Deliberately choose to re-import (overwrite) the matched dance.
     await tester.tap(find.byKey(const ValueKey('import-row-0-reimport')));
     await tester.pumpAndSettle();
-    expect(find.text('1 of 1 will be imported'), findsOneWidget);
+    expect(find.text('Will import: 1 dance (of 1)'), findsOneWidget);
 
     await tester.tap(find.byKey(const ValueKey('import-commit-button')));
     await tester.pumpAndSettle();
@@ -859,7 +860,7 @@ void main() {
       await _toReview(tester);
 
       // Default is skip: nothing importable, commit disabled, no warning.
-      expect(find.text('0 of 1 will be imported'), findsOneWidget);
+      expect(find.text('Will import: 0 dances (of 1)'), findsOneWidget);
       expect(
         tester
             .widget<FilledButton>(
@@ -1075,7 +1076,7 @@ void main() {
       findsOneWidget,
     );
     expect(find.textContaining('Same dance — replace'), findsOneWidget);
-    expect(find.text('0 of 1 will be imported'), findsOneWidget);
+    expect(find.text('Will import: 0 dances (of 1)'), findsOneWidget);
     // Commit is disabled while everything is skipped (no misleading control).
     final commit = tester.widget<FilledButton>(
       find.byKey(const ValueKey('import-commit-button')),
@@ -1085,7 +1086,7 @@ void main() {
     // Choosing "duplicate" makes it importable and commits a new dance.
     await tester.tap(find.byKey(const ValueKey('import-row-0-duplicate')));
     await tester.pumpAndSettle();
-    expect(find.text('1 of 1 will be imported'), findsOneWidget);
+    expect(find.text('Will import: 1 dance (of 1)'), findsOneWidget);
     await tester.tap(find.byKey(const ValueKey('import-commit-button')));
     await tester.pumpAndSettle();
 
@@ -1462,7 +1463,7 @@ void main() {
     expect(find.byKey(const ValueKey('import-batch-errors')), findsOneWidget);
     expect(find.byKey(const ValueKey('import-row-0')), findsOneWidget);
     expect(find.byKey(const ValueKey('import-row-1')), findsNothing);
-    expect(find.text('1 of 1 will be imported'), findsOneWidget);
+    expect(find.text('Will import: 1 dance (of 1)'), findsOneWidget);
 
     await tester.tap(find.byKey(const ValueKey('import-commit-button')));
     await tester.pumpAndSettle();
@@ -1836,7 +1837,7 @@ void main() {
           find.byKey(const ValueKey('import-row-0-variation-local-1')),
         );
         await tester.pumpAndSettle();
-        expect(find.text('1 of 1 will be imported'), findsOneWidget);
+        expect(find.text('Will import: 1 dance (of 1)'), findsOneWidget);
 
         await tester.tap(find.byKey(const ValueKey('import-commit-button')));
         await tester.pumpAndSettle();
@@ -3158,7 +3159,7 @@ void main() {
 
       expect(find.text('Simplicity Swing'), findsOneWidget);
       expect(find.text('Petronella'), findsOneWidget);
-      expect(find.text('2 of 2 will be imported'), findsOneWidget);
+      expect(find.text('Will import: 2 dances (of 2)'), findsOneWidget);
     });
 
     testWidgets(
@@ -3889,7 +3890,7 @@ void main() {
           find.byKey(const ValueKey('import-batch-warnings')),
           findsNothing,
         );
-        expect(find.text('60 of 60 will be imported'), findsOneWidget);
+        expect(find.text('Will import: 60 dances (of 60)'), findsOneWidget);
       });
 
       testWidgets('a file cut in half warns before commit while some dances '
@@ -4078,7 +4079,7 @@ void main() {
         ]),
       );
       await _toReview(tester);
-      expect(find.text('2 of 2 will be imported'), findsOneWidget);
+      expect(find.text('Will import: 2 dances (of 2)'), findsOneWidget);
 
       await tester.tap(find.byKey(const ValueKey('import-row-0-edit')));
       await tester.pumpAndSettle();
@@ -4093,7 +4094,7 @@ void main() {
         find.byKey(const ValueKey('import-row-0-imported')),
         findsOneWidget,
       );
-      expect(find.text('1 of 2 will be imported'), findsOneWidget);
+      expect(find.text('Will import: 1 dance (of 2)'), findsOneWidget);
 
       // Batch-import the rest.
       await tester.tap(find.byKey(const ValueKey('import-commit-button')));
@@ -4381,15 +4382,30 @@ void main() {
       CompendiumRepositories repos,
       SharedBundleImport bundle, {
       SourceAdapter Function()? adapterFactory,
+      SyncWriterCallback? runWrite,
+      Locale locale = const Locale('en'),
+      Size size = const Size(1000, 1600),
+      double textScale = 1,
     }) async {
-      await tester.binding.setSurfaceSize(const Size(1000, 1600));
+      await tester.binding.setSurfaceSize(size);
       addTearDown(() => tester.binding.setSurfaceSize(null));
       await tester.pumpWidget(
         MaterialApp(
+          locale: locale,
           localizationsDelegates: testLocalizationsDelegates,
           supportedLocales: testSupportedLocales,
-          builder: (context, child) =>
-              RepositoriesScope(repositories: repos, child: child!),
+          builder: (context, child) => MediaQuery(
+            data: MediaQuery.of(
+              context,
+            ).copyWith(textScaler: TextScaler.linear(textScale)),
+            child: RepositoriesScope(
+              repositories: repos,
+              child: SyncWriterLifecycleScope(
+                runWrite: runWrite,
+                child: child!,
+              ),
+            ),
+          ),
           home: Builder(
             builder: (context) => Scaffold(
               body: Center(
@@ -4867,17 +4883,237 @@ void main() {
     );
 
     testWidgets(
+      'A08: decoded metadata categories reconcile with the file total',
+      (tester) async {
+        final repos = openTestRepositories();
+        final base = danceProgramVenueArchive();
+        final archive = decodeArchive(
+          encodeArchive(
+            CompendiumArchive(
+              exportedAt: base.exportedAt,
+              dances: base.dances,
+              programs: base.programs,
+              venues: base.venues,
+              choreographers: [Choreographer(id: 'a1', name: 'Author')],
+              difficultyLevels: [
+                DifficultyLevel(id: 'l1', label: 'Level', position: 0),
+              ],
+              publishedSources: [PublishedSource(id: 'b1', title: 'Book')],
+              customFields: [
+                CustomFieldDef(
+                  id: 'f1',
+                  key: 'field',
+                  label: 'Field',
+                  type: CustomFieldType.text,
+                ),
+              ],
+              tags: [Tag(id: 't1', name: 'Tag')],
+            ),
+          ),
+        ).archive;
+        expect(compendiumArchiveEntityCount(archive), 8);
+        await pumpShared(tester, repos, bundleFor(archive));
+        expect(find.text('In this file · 8 items'), findsOneWidget);
+        expect(
+          find.text(
+            '1 dance · 1 author · 1 program · 1 venue · '
+            '1 difficulty level · 1 published source · 1 custom field · 1 tag',
+          ),
+          findsOneWidget,
+        );
+      },
+    );
+
+    for (final language in ['en', 'da', 'de', 'fr', 'ja', 'nl']) {
+      testWidgets(
+        'A08: narrow large-text $language programs-only footer and status fit',
+        (tester) async {
+          final repos = openTestRepositories();
+          final gate = Completer<void>();
+          final locale = Locale(language);
+          final l10n = lookupAppLocalizations(locale);
+          final base = danceProgramVenueArchive();
+          final archive = CompendiumArchive(
+            exportedAt: base.exportedAt,
+            programs: base.programs,
+            venues: base.venues,
+          );
+          await pumpShared(
+            tester,
+            repos,
+            bundleFor(archive),
+            locale: locale,
+            size: const Size(320, 1100),
+            textScale: 1.8,
+            runWrite: <T>(operation) async {
+              await gate.future;
+              return operation();
+            },
+          );
+          expect(find.text(l10n.importReviewWillImport(0, 0)), findsOneWidget);
+          expect(
+            find.text(l10n.importReviewWillImportPrograms(1)),
+            findsOneWidget,
+          );
+          expect(tester.takeException(), isNull);
+          final button = find.byKey(const ValueKey('import-commit-button'));
+          expect(tester.getRect(button).right, lessThanOrEqualTo(320));
+          expect(tester.getRect(button).bottom, lessThanOrEqualTo(1100));
+          await tester.tap(button);
+          await tester.pump();
+          expect(find.text(l10n.sharedImportSaving), findsOneWidget);
+          expect(tester.takeException(), isNull);
+          gate.complete();
+          await tester.pumpAndSettle();
+          expect(find.text(l10n.sharedImportSaving), findsNothing);
+          expect(await repos.dances.listAll(), isEmpty);
+          expect(await repos.programs.listAll(), hasLength(1));
+        },
+      );
+    }
+
+    testWidgets(
+      'A08: shared commit failure removes live status and allows retry',
+      (tester) async {
+        final repos = openTestRepositories();
+        final gate = Completer<void>();
+        var calls = 0;
+        await pumpShared(
+          tester,
+          repos,
+          bundleFor(danceProgramVenueArchive()),
+          runWrite: <T>(operation) async {
+            calls++;
+            if (calls == 1) {
+              await gate.future;
+              throw StateError('Test writer lifecycle failure');
+            }
+            return operation();
+          },
+        );
+        await tester.tap(find.byKey(const ValueKey('import-commit-button')));
+        await tester.pump();
+        expect(find.text('Saving the shared collection…'), findsOneWidget);
+        gate.complete();
+        await tester.pumpAndSettle();
+        expect(find.text('Saving the shared collection…'), findsNothing);
+        expect(
+          find.byKey(const ValueKey('import-commit-error')),
+          findsOneWidget,
+        );
+        expect(await repos.dances.listAll(), isEmpty);
+        expect(await repos.programs.listAll(), isEmpty);
+        ScaffoldMessenger.of(
+          tester.element(find.byKey(const ValueKey('import-commit-button'))),
+        ).removeCurrentSnackBar();
+        await tester.pumpAndSettle();
+        await tester.tap(find.byKey(const ValueKey('import-commit-button')));
+        await tester.pumpAndSettle();
+        expect(calls, 2);
+        expect(await repos.programs.listAll(), hasLength(1));
+      },
+    );
+
+    testWidgets(
+      'A08: file contents stay distinct from skipped dance and program work',
+      (tester) async {
+        final repos = openTestRepositories();
+        await pumpShared(tester, repos, bundleFor(danceProgramVenueArchive()));
+        expect(find.text('In this file · 3 items'), findsOneWidget);
+        expect(find.text('1 dance · 1 program · 1 venue'), findsOneWidget);
+        await tester.tap(find.byKey(const ValueKey('import-row-0-skip')));
+        await tester.pumpAndSettle();
+        expect(find.text('Will import: 0 dances (of 1)'), findsOneWidget);
+        expect(find.text('1 dance skipped'), findsOneWidget);
+        expect(find.text('Programs to import: 1 program'), findsOneWidget);
+        expect(find.text('In this file · 3 items'), findsOneWidget);
+      },
+    );
+
+    testWidgets(
+      'A08: pending shared commit announces honest status until success',
+      (tester) async {
+        final gate = _CommitGate();
+        final repos = CompendiumRepositories(
+          openWidgetTestDatabase(
+            executor: NativeDatabase.memory().interceptWith(gate),
+          ),
+          contraTaxonomy,
+        );
+        var writes = 0;
+        await pumpShared(
+          tester,
+          repos,
+          bundleFor(danceProgramVenueArchive()),
+          runWrite: <T>(operation) {
+            writes++;
+            return operation();
+          },
+        );
+        final commitGate = Completer<void>();
+        gate.arm(commitGate);
+        final commit = tester
+            .widget<FilledButton>(
+              find.byKey(const ValueKey('import-commit-button')),
+            )
+            .onPressed!;
+        commit();
+        commit();
+        await tester.pump();
+        final status = find.text('Saving the shared collection…');
+        expect(status, findsOneWidget);
+        expect(
+          tester
+              .widget<Semantics>(
+                find
+                    .ancestor(of: status, matching: find.byType(Semantics))
+                    .first,
+              )
+              .properties
+              .liveRegion,
+          isTrue,
+        );
+        expect(
+          find.byKey(const ValueKey('import-commit-button')),
+          findsNothing,
+        );
+        commitGate.complete();
+        await tester.pumpAndSettle();
+        expect(status, findsNothing);
+        expect(await repos.dances.listAll(), hasLength(1));
+        expect(await repos.programs.listAll(), hasLength(1));
+        expect(
+          writes,
+          1,
+          reason: 'repeated activation must not start a writer',
+        );
+        expect(find.byKey(const ValueKey('import-commit-error')), findsNothing);
+      },
+    );
+
+    testWidgets(
       'a bundle above the soft cap shows the warning yet still imports; '
       'at or below the cap shows no warning',
       (tester) async {
         final repos = openTestRepositories();
 
-        // entityCount drives the banner directly (computed pre-render by the
-        // intake service); pass it explicitly so the commit stays cheap.
+        final base = danceProgramVenueArchive();
+        final archive = CompendiumArchive(
+          exportedAt: base.exportedAt,
+          dances: base.dances,
+          programs: base.programs,
+          venues: base.venues,
+          tags: [for (var i = 0; i < 498; i++) Tag(id: 't$i', name: 'Tag $i')],
+        );
         await pumpShared(
           tester,
           repos,
-          bundleFor(danceProgramVenueArchive(), entityCount: 501),
+          bundleFor(decodeArchive(encodeArchive(archive)).archive),
+        );
+        expect(find.text('In this file · 501 items'), findsOneWidget);
+        expect(
+          find.text('1 dance · 1 program · 1 venue · 498 tags'),
+          findsOneWidget,
         );
 
         expect(
@@ -4900,15 +5136,21 @@ void main() {
       tester,
     ) async {
       final repos = openTestRepositories();
+      final base = danceProgramVenueArchive();
+      final archive = CompendiumArchive(
+        exportedAt: base.exportedAt,
+        dances: base.dances,
+        programs: base.programs,
+        venues: base.venues,
+        tags: [for (var i = 0; i < 497; i++) Tag(id: 't$i', name: 'Tag $i')],
+      );
 
       await pumpShared(
         tester,
         repos,
-        bundleFor(
-          danceProgramVenueArchive(),
-          entityCount: kSharedBundleSoftCapEntities,
-        ),
+        bundleFor(decodeArchive(encodeArchive(archive)).archive),
       );
+      expect(find.text('In this file · 500 items'), findsOneWidget);
 
       expect(
         find.byKey(const ValueKey('import-soft-cap-warning')),

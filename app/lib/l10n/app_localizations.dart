@@ -13273,16 +13273,16 @@ abstract class AppLocalizations {
   /// **'Review import'**
   String get importReviewReviewButton;
 
-  /// Count summary above the commit button showing how many records will be imported.
+  /// Pending dance actions out of all review rows, beside Import. Includes new dances and changes to existing dances, never calls them all new. Excludes already committed rows and redundant ambiguity candidates.
   ///
   /// In en, this message translates to:
-  /// **'{importable} of {total} will be imported'**
+  /// **'Will import: {importable, plural, =1{1 dance} other{{importable} dances}} (of {total})'**
   String importReviewWillImport(int importable, int total);
 
   /// Secondary summary line shown above the commit button when a shared bundle (share-target or manual pick) or a Caller's Companion .USR file carries programs (.USR sets). Appears alongside importReviewWillImport to indicate the programs will be written regardless of how dance rows are dispositioned.
   ///
   /// In en, this message translates to:
-  /// **'Also includes {count, plural, =1{1 program} other{{count} programs}}.'**
+  /// **'Programs to import: {count, plural, =1{1 program} other{{count} programs}}'**
   String importReviewWillImportPrograms(int count);
 
   /// Title shown when the import payload could not be parsed.
@@ -13464,6 +13464,36 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{count, plural, =1{This import contains 1 item — more than expected for a normal share.} other{This import contains {count} items — more than expected for a normal share.}}'**
   String sharedImportSoftCapWarning(int count);
+
+  /// Immutable decoded shared archive entity total above its category breakdown. File contents, not a promise of new records. Program slots are not separate items.
+  ///
+  /// In en, this message translates to:
+  /// **'In this file · {count, plural, =1{1 item} other{{count} items}}'**
+  String sharedImportFileContents(int count);
+
+  /// Choreographer entity count in a shared file's contents breakdown.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 author} other{{count} authors}}'**
+  String sharedImportChoreographerCount(int count);
+
+  /// Deleted tag record count in a shared archive's entity breakdown, if present. Not a promise that importing deletes tags.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 deleted tag} other{{count} deleted tags}}'**
+  String sharedImportDeletedTagCount(int count);
+
+  /// Dance rows omitted by the actual pending batch, including Skip and redundant ambiguity candidates, excluding previously committed rows.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 dance skipped} other{{count} dances skipped}}'**
+  String importReviewSkippedDances(int count);
+
+  /// Visible live-region status throughout a shared archive commit without determinate progress. Do not invent phases or percentages.
+  ///
+  /// In en, this message translates to:
+  /// **'Saving the shared collection…'**
+  String get sharedImportSaving;
 
   /// Shown on the review screen when a shared bundle carries programs but no dances, so the user can still consent to importing the programs.
   ///
