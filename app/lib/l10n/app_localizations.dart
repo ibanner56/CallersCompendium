@@ -7706,7 +7706,7 @@ abstract class AppLocalizations {
   /// Message shown in the filters panel when the collection has filters but the user has hidden every one of them in Settings (#1419). Distinct from collectionFacetNone, which means there is nothing to filter by.
   ///
   /// In en, this message translates to:
-  /// **'All filters are hidden. You can show them again in Settings ▸ Defaults.'**
+  /// **'All filters are hidden. You can show them again in Settings ▸ Collection.'**
   String get collectionFacetAllHidden;
 
   /// Label of a selected filter chip (a level, author, tag or source) whose item no longer exists, e.g. it was deleted after a search naming it was saved. The chip stays so the filter can be seen and removed.
@@ -19629,7 +19629,7 @@ abstract class AppLocalizations {
   /// Help: what gates a block, and what happens when a card is too full.
   ///
   /// In en, this message translates to:
-  /// **'A block prints only what the dance has, and only fields turned on under Settings ▸ Defaults ▸ Shared dance fields. A row with nothing to print takes no space. When a card is too full, everything on it shrinks evenly to fit, down to half size.'**
+  /// **'A block prints only what the dance has, and only fields turned on under Settings ▸ Collection ▸ Shared dance fields. A row with nothing to print takes no space. When a card is too full, everything on it shrinks evenly to fit, down to half size.'**
   String get callingCardHelpFields;
 
   /// Help: the block and option names below can be tapped to insert them.

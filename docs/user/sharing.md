@@ -246,7 +246,7 @@ If something goes wrong the app says so plainly — "Couldn't share this set lis
 
 ### Choose which dance fields appear
 
-**Settings ▸ Defaults ▸ Shared dance fields** is a checklist of every dance
+**Settings ▸ Collection ▸ Shared dance fields** is a checklist of every dance
 field, other than the figures, that a dance card can show: author, formation, level, mixer, status, phrase, calling
 notes, walkthrough, suggested tunes, hook, published sources, and meter, key,
 tempo and Barnes. Everything except suggested tunes, the hook and published sources

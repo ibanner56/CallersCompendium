@@ -9,9 +9,6 @@ import 'package:material_ui/material_ui.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../data/active_dialect_scope.dart';
 import '../../data/aggressive_beats_update_scope.dart';
-import '../../data/collection_facets_scope.dart';
-import '../../data/collection_tile_fields_scope.dart';
-import '../../data/dance_share_fields_scope.dart';
 import '../../data/default_program_caller_scope.dart';
 import '../../data/display_defaults.dart';
 import '../../data/persisted_preference.dart';
@@ -229,12 +226,6 @@ class _DefaultsSectionState extends State<DefaultsSection> {
   /// editor, which remains in Defaults.
   bool _freeTextEntry = false;
 
-  /// The searchable custom-field definitions, one "Collection filters" checkbox
-  /// each (issue #1419) — the same set the Filters panel offers a section for
-  /// (`CollectionData.choiceFields` etc.). Loaded once when the section is first
-  /// built, so a field created later appears here after Settings is reopened.
-  List<CustomFieldDef> _filterFieldDefs = const [];
-
   /// Lazily loads the persisted Display defaults the first time the Defaults
   /// section is built. Mirrors [_ensureAutoSizeLoaded]: a late read must not
   /// clobber a selection the user made before it resolved (per-setting guards).
@@ -407,16 +398,6 @@ class _DefaultsSectionState extends State<DefaultsSection> {
             }
           }),
         ),
-        // Not a settings key, but the same guarded shape: a failed read offers
-        // no custom-field filter checkboxes.
-        _guardedRead<List<CustomFieldDef>, List<CustomFieldDef>>(
-          read: repos.customFieldDefs.listAll,
-          decode: (defs) => [
-            for (final def in defs)
-              if (def.searchable) def,
-          ],
-          apply: (defs) => setState(() => _filterFieldDefs = defs),
-        ),
         _loadSetting<bool>(
           key: kFreeTextEntryKey,
           decode: (stored) => stored is bool ? stored : false,
@@ -452,8 +433,8 @@ class _DefaultsSectionState extends State<DefaultsSection> {
     );
   }
 
-  /// The one guarded read behind every Defaults control, whether its source is
-  /// a settings key or a repository query; see [_loadSetting] for the rules.
+  /// The one guarded read behind every Defaults control, whose source is a
+  /// settings key; see [_loadSetting] for the rules.
   Future<void> _guardedRead<S, T>({
     required Future<S> Function() read,
     required T Function(S) decode,
@@ -926,7 +907,6 @@ class _DefaultsSectionState extends State<DefaultsSection> {
       dancePhraseController: _defaultDancePhrase,
       onDefaultDancePhraseChanged: _onDefaultDancePhraseChanged,
       freeTextEntry: _freeTextEntry,
-      filterFieldDefs: _filterFieldDefs,
       danceFigureTemplateDrafts: _defaultDanceFigureDrafts,
       onDanceFigureTemplateChanged: () {
         setState(() {});
@@ -1533,7 +1513,6 @@ class _DefaultsView extends StatelessWidget {
     required this.dancePhraseController,
     required this.onDefaultDancePhraseChanged,
     required this.freeTextEntry,
-    required this.filterFieldDefs,
     required this.danceFigureTemplateDrafts,
     required this.onDanceFigureTemplateChanged,
     required this.onDanceFigureTemplateAdd,
@@ -1601,9 +1580,6 @@ class _DefaultsView extends StatelessWidget {
   /// governs the Settings starting-figures editor, keeping the toggle's effect
   /// consistent with the dance editor it sits above.
   final bool freeTextEntry;
-
-  /// The searchable custom fields, one Collection-filters checkbox each.
-  final List<CustomFieldDef> filterFieldDefs;
 
   /// The live draft list backing the starting-figures template editor (ROADMAP
   /// DD.2), plus callbacks mirroring the dance editor's [FigureListEditor]
@@ -1772,318 +1748,6 @@ class _DefaultsView extends StatelessWidget {
                 defaultProgramSort.sort.defaultDirection,
             onChanged: onDefaultProgramSortDirectionChanged,
           ),
-        SectionHeader(title: l10n.settingsDefaultsCollectionCardHeader),
-        Padding(
-          padding: const EdgeInsets.fromLTRB(
-            AppSpacing.md,
-            0,
-            AppSpacing.md,
-            AppSpacing.xs,
-          ),
-          child: Text(
-            l10n.settingsDefaultsCollectionCardSubtitle,
-            style: Theme.of(context).textTheme.bodySmall,
-          ),
-        ),
-        // Scope-backed: reads from CollectionTileFieldsScope (app root) and
-        // writes to both the notifier (live rebuild) and settings (persistence).
-        Builder(
-          builder: (context) {
-            final visibleFields = CollectionTileFieldsScope.of(context);
-            Future<void> toggle(CollectionTileField field, bool checked) async {
-              // Capture context-dependent objects before the await so
-              // use_build_context_synchronously is satisfied.
-              final notifier = CollectionTileFieldsScope.notifierOf(context);
-              final settings = RepositoriesScope.of(context).settings;
-              // Read from notifier.value (current live state) rather than the
-              // build-time snapshot so rapid successive taps don't lose earlier
-              // toggles before a rebuild has propagated them.
-              final updated = Set.of(notifier.value);
-              if (checked) {
-                updated.add(field);
-              } else {
-                updated.remove(field);
-              }
-              notifier.value = updated;
-              await persistSetting(
-                settings,
-                kCollectionTileVisibleFieldsKey,
-                updated.map((f) => f.toJson()).toList(),
-              );
-            }
-
-            return Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                CheckboxListTile(
-                  key: const ValueKey('defaults-tile-field-authors'),
-                  value: visibleFields.contains(CollectionTileField.authors),
-                  onChanged: (v) =>
-                      toggle(CollectionTileField.authors, v ?? true),
-                  title: Text(l10n.settingsDefaultsCollectionCardAuthors),
-                ),
-                CheckboxListTile(
-                  key: const ValueKey('defaults-tile-field-calledCount'),
-                  value: visibleFields.contains(
-                    CollectionTileField.calledCount,
-                  ),
-                  onChanged: (v) =>
-                      toggle(CollectionTileField.calledCount, v ?? true),
-                  title: Text(l10n.settingsDefaultsCollectionCardCalledCount),
-                ),
-                CheckboxListTile(
-                  key: const ValueKey('defaults-tile-field-formation'),
-                  value: visibleFields.contains(CollectionTileField.formation),
-                  onChanged: (v) =>
-                      toggle(CollectionTileField.formation, v ?? true),
-                  title: Text(l10n.settingsDefaultsCollectionCardFormation),
-                ),
-                CheckboxListTile(
-                  key: const ValueKey('defaults-tile-field-status'),
-                  value: visibleFields.contains(CollectionTileField.status),
-                  onChanged: (v) =>
-                      toggle(CollectionTileField.status, v ?? true),
-                  title: Text(l10n.settingsDefaultsCollectionCardStatus),
-                ),
-                CheckboxListTile(
-                  key: const ValueKey('defaults-tile-field-level'),
-                  value: visibleFields.contains(CollectionTileField.level),
-                  onChanged: (v) =>
-                      toggle(CollectionTileField.level, v ?? true),
-                  title: Text(l10n.settingsDefaultsCollectionCardLevel),
-                ),
-                CheckboxListTile(
-                  key: const ValueKey('defaults-tile-field-rating'),
-                  value: visibleFields.contains(CollectionTileField.rating),
-                  onChanged: (v) =>
-                      toggle(CollectionTileField.rating, v ?? true),
-                  title: Text(l10n.settingsDefaultsCollectionCardRating),
-                ),
-                CheckboxListTile(
-                  key: const ValueKey('defaults-tile-field-tags'),
-                  value: visibleFields.contains(CollectionTileField.tags),
-                  onChanged: (v) => toggle(CollectionTileField.tags, v ?? true),
-                  title: Text(l10n.settingsDefaultsCollectionCardTags),
-                ),
-                CheckboxListTile(
-                  key: const ValueKey('defaults-tile-field-customFields'),
-                  value: visibleFields.contains(
-                    CollectionTileField.customFields,
-                  ),
-                  onChanged: (v) =>
-                      toggle(CollectionTileField.customFields, v ?? true),
-                  title: Text(l10n.settingsDefaultsCollectionCardCustomFields),
-                ),
-              ],
-            );
-          },
-        ),
-        SectionHeader(title: l10n.settingsDefaultsShareFieldsHeader),
-        Padding(
-          padding: const EdgeInsets.fromLTRB(
-            AppSpacing.md,
-            0,
-            AppSpacing.md,
-            AppSpacing.xs,
-          ),
-          child: Text(
-            l10n.settingsDefaultsShareFieldsSubtitle,
-            style: Theme.of(context).textTheme.bodySmall,
-          ),
-        ),
-        // Scope-backed: reads from DanceShareFieldsScope (app root) and
-        // writes to both the notifier (live rebuild) and settings
-        // (persistence) — same pattern as the collection-card fields above
-        // (issue #1434).
-        Builder(
-          builder: (context) {
-            final shareFields = DanceShareFieldsScope.of(context);
-            Future<void> toggleShareField(
-              DanceShareField field,
-              bool checked,
-            ) async {
-              final notifier = DanceShareFieldsScope.notifierOf(context);
-              final settings = RepositoriesScope.of(context).settings;
-              final updated = Set.of(notifier.value);
-              if (checked) {
-                updated.add(field);
-              } else {
-                updated.remove(field);
-              }
-              notifier.value = updated;
-              await persistSetting(
-                settings,
-                kProgramDanceShareFieldsKey,
-                updated.map((f) => f.toJson()).toList(),
-              );
-            }
-
-            return Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                CheckboxListTile(
-                  key: const ValueKey('defaults-share-field-authors'),
-                  value: shareFields.contains(DanceShareField.authors),
-                  onChanged: (v) =>
-                      toggleShareField(DanceShareField.authors, v ?? true),
-                  title: Text(l10n.settingsDefaultsShareFieldsAuthors),
-                ),
-                CheckboxListTile(
-                  key: const ValueKey('defaults-share-field-formation'),
-                  value: shareFields.contains(DanceShareField.formation),
-                  onChanged: (v) =>
-                      toggleShareField(DanceShareField.formation, v ?? true),
-                  title: Text(l10n.settingsDefaultsShareFieldsFormation),
-                ),
-                CheckboxListTile(
-                  key: const ValueKey('defaults-share-field-level'),
-                  value: shareFields.contains(DanceShareField.level),
-                  onChanged: (v) =>
-                      toggleShareField(DanceShareField.level, v ?? true),
-                  title: Text(l10n.settingsDefaultsShareFieldsLevel),
-                ),
-                CheckboxListTile(
-                  key: const ValueKey('defaults-share-field-mixer'),
-                  value: shareFields.contains(DanceShareField.mixer),
-                  onChanged: (v) =>
-                      toggleShareField(DanceShareField.mixer, v ?? true),
-                  title: Text(l10n.settingsDefaultsShareFieldsMixer),
-                ),
-                CheckboxListTile(
-                  key: const ValueKey('defaults-share-field-status'),
-                  value: shareFields.contains(DanceShareField.status),
-                  onChanged: (v) =>
-                      toggleShareField(DanceShareField.status, v ?? true),
-                  title: Text(l10n.settingsDefaultsShareFieldsStatus),
-                ),
-                CheckboxListTile(
-                  key: const ValueKey('defaults-share-field-phraseStructure'),
-                  value: shareFields.contains(DanceShareField.phraseStructure),
-                  onChanged: (v) => toggleShareField(
-                    DanceShareField.phraseStructure,
-                    v ?? true,
-                  ),
-                  title: Text(l10n.settingsDefaultsShareFieldsPhraseStructure),
-                ),
-                CheckboxListTile(
-                  key: const ValueKey('defaults-share-field-callingNotes'),
-                  value: shareFields.contains(DanceShareField.callingNotes),
-                  onChanged: (v) =>
-                      toggleShareField(DanceShareField.callingNotes, v ?? true),
-                  title: Text(l10n.settingsDefaultsShareFieldsCallingNotes),
-                ),
-                CheckboxListTile(
-                  key: const ValueKey('defaults-share-field-walkthrough'),
-                  value: shareFields.contains(DanceShareField.walkthrough),
-                  onChanged: (v) =>
-                      toggleShareField(DanceShareField.walkthrough, v ?? true),
-                  title: Text(l10n.settingsDefaultsShareFieldsWalkthrough),
-                ),
-                CheckboxListTile(
-                  key: const ValueKey('defaults-share-field-tunes'),
-                  value: shareFields.contains(DanceShareField.tunes),
-                  onChanged: (v) =>
-                      toggleShareField(DanceShareField.tunes, v ?? false),
-                  title: Text(l10n.settingsDefaultsShareFieldsTunes),
-                ),
-                CheckboxListTile(
-                  key: const ValueKey('defaults-share-field-hook'),
-                  value: shareFields.contains(DanceShareField.hook),
-                  onChanged: (v) =>
-                      toggleShareField(DanceShareField.hook, v ?? false),
-                  title: Text(l10n.settingsDefaultsShareFieldsHook),
-                ),
-                CheckboxListTile(
-                  key: const ValueKey('defaults-share-field-sources'),
-                  value: shareFields.contains(DanceShareField.sources),
-                  onChanged: (v) =>
-                      toggleShareField(DanceShareField.sources, v ?? false),
-                  title: Text(l10n.settingsDefaultsShareFieldsSources),
-                ),
-                CheckboxListTile(
-                  key: const ValueKey('defaults-share-field-music'),
-                  value: shareFields.contains(DanceShareField.music),
-                  onChanged: (v) =>
-                      toggleShareField(DanceShareField.music, v ?? true),
-                  title: Text(l10n.settingsDefaultsShareFieldsMusic),
-                ),
-              ],
-            );
-          },
-        ),
-        SectionHeader(title: l10n.settingsDefaultsCollectionFiltersHeader),
-        Padding(
-          padding: const EdgeInsets.fromLTRB(
-            AppSpacing.md,
-            0,
-            AppSpacing.md,
-            AppSpacing.xs,
-          ),
-          child: Text(
-            l10n.settingsDefaultsCollectionFiltersSubtitle,
-            style: Theme.of(context).textTheme.bodySmall,
-          ),
-        ),
-        // Scope-backed like the card fields above, but the stored set is the
-        // *hidden* ids: a ticked box means the filter is shown.
-        Builder(
-          builder: (context) {
-            final hidden = CollectionFacetsScope.of(context);
-            Future<void> toggle(String id, bool shown) async {
-              final notifier = CollectionFacetsScope.notifierOf(context);
-              final settings = RepositoriesScope.of(context).settings;
-              // Read notifier.value, not the build-time snapshot, so rapid
-              // successive taps don't lose earlier toggles.
-              final updated = Set.of(notifier.value);
-              shown ? updated.remove(id) : updated.add(id);
-              notifier.value = updated;
-              await persistSetting(
-                settings,
-                kCollectionHiddenFacetsKey,
-                CollectionFacetsScope.encode(updated),
-              );
-            }
-
-            final builtIns = <(String, String)>[
-              (CollectionFacetIds.form, l10n.collectionFacetType),
-              (CollectionFacetIds.formation, l10n.collectionFacetFormation),
-              (CollectionFacetIds.progression, l10n.commonProgression),
-              (CollectionFacetIds.status, l10n.collectionFacetStatus),
-              (CollectionFacetIds.level, l10n.collectionFacetLevel),
-              (CollectionFacetIds.mixedLevel, l10n.commonMixedLevel),
-              (CollectionFacetIds.mixer, l10n.commonMixer),
-              (CollectionFacetIds.minRating, l10n.collectionFacetMinRating),
-              (CollectionFacetIds.callStatus, l10n.collectionFacetCallStatus),
-              (CollectionFacetIds.author, l10n.collectionFacetAuthor),
-              (CollectionFacetIds.tunes, l10n.collectionFacetTunes),
-              (CollectionFacetIds.meter, l10n.collectionFacetMeter),
-              (CollectionFacetIds.musicalKey, l10n.collectionFacetMusicalKey),
-              (CollectionFacetIds.tempo, l10n.collectionFacetTempo),
-              (CollectionFacetIds.tags, l10n.collectionFacetTags),
-              (CollectionFacetIds.source, l10n.collectionFacetSource),
-            ];
-            return Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                for (final (id, label) in builtIns)
-                  CheckboxListTile(
-                    key: ValueKey('defaults-facet-$id'),
-                    value: !hidden.contains(id),
-                    onChanged: (v) => toggle(id, v ?? true),
-                    title: Text(label),
-                  ),
-                for (final def in filterFieldDefs)
-                  CheckboxListTile(
-                    key: ValueKey('defaults-facet-cf-${def.id}'),
-                    value: !hidden.contains(customFieldFacetId(def.id)),
-                    onChanged: (v) =>
-                        toggle(customFieldFacetId(def.id), v ?? true),
-                    title: Text(def.label),
-                  ),
-              ],
-            );
-          },
-        ),
         ExpansionTile(
           key: const ValueKey('defaults-program-group'),
           title: Text(

@@ -859,7 +859,7 @@ void main() {
         final settings = appData.repositories.settings;
         final before = await settings.get(kCollectionTileVisibleFieldsKey);
         expect(
-          find.byKey(const ValueKey('defaults-tile-field-authors')),
+          find.byKey(const ValueKey('collection-tile-field-authors')),
           findsNothing,
         );
         await _press(
@@ -872,9 +872,7 @@ void main() {
         await tester.enterText(find.byKey(_settingsSearch), 'dance row');
         await tester.pumpAndSettle();
         final result = find.byKey(
-          const ValueKey(
-            'settings-search-result-defaults.collectionCardFields',
-          ),
+          const ValueKey('settings-search-result-collection.cardFields'),
         );
         expect(result, findsOneWidget);
         final title = find.descendant(
@@ -902,7 +900,7 @@ void main() {
         );
         expect(
           find
-              .byKey(const ValueKey('defaults-tile-field-authors'))
+              .byKey(const ValueKey('collection-tile-field-authors'))
               .hitTestable(),
           findsOneWidget,
         );
@@ -927,13 +925,13 @@ void main() {
         await tester.pumpAndSettle();
         await tester.tap(
           find.byKey(
-            const ValueKey('settings-search-result-defaults.cardCalledCount'),
+            const ValueKey('settings-search-result-collection.cardCalledCount'),
           ),
         );
         await tester.pumpAndSettle();
         expect(
           find
-              .byKey(const ValueKey('defaults-tile-field-calledCount'))
+              .byKey(const ValueKey('collection-tile-field-calledCount'))
               .hitTestable(),
           findsOneWidget,
         );

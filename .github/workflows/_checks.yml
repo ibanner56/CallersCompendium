@@ -451,7 +451,7 @@ jobs:
       # .ipa from, or CI proves a toolchain the release does not use.
       - name: Guard the iOS build runner (CI and release on one image)
         run: python3 tools/ci/test_check_ios_build_runner.py
-      - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2
+      - uses: subosito/flutter-action@65e5822761c45b7f5db6a348c78e39e77e3ff2dc # v2
         with:
           # Single source of truth for the Flutter version (see .fvmrc).
           flutter-version-file: .fvmrc
@@ -525,7 +525,7 @@ jobs:
           # Blank on the PR gate (triggering ref); the resolved release commit
           # when the release workflow passes checkout_ref.
           ref: ${{ inputs.checkout_ref }}
-      - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2
+      - uses: subosito/flutter-action@65e5822761c45b7f5db6a348c78e39e77e3ff2dc # v2
         with:
           flutter-version-file: .fvmrc
           channel: stable
@@ -554,7 +554,7 @@ jobs:
           # Blank on the PR gate (triggering ref); the resolved release commit
           # when the release workflow passes checkout_ref.
           ref: ${{ inputs.checkout_ref }}
-      - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2
+      - uses: subosito/flutter-action@65e5822761c45b7f5db6a348c78e39e77e3ff2dc # v2
         with:
           flutter-version-file: .fvmrc
           channel: stable
@@ -582,7 +582,7 @@ jobs:
           # Blank on the PR gate (triggering ref); the resolved release commit
           # when the release workflow passes checkout_ref.
           ref: ${{ inputs.checkout_ref }}
-      - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2
+      - uses: subosito/flutter-action@65e5822761c45b7f5db6a348c78e39e77e3ff2dc # v2
         with:
           flutter-version-file: .fvmrc
           channel: stable
@@ -635,7 +635,7 @@ jobs:
           else
             echo 'present=false' >> "$GITHUB_OUTPUT"
           fi
-      - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2
+      - uses: subosito/flutter-action@65e5822761c45b7f5db6a348c78e39e77e3ff2dc # v2
         if: steps.server-package.outputs.present == 'true'
         with:
           flutter-version-file: .fvmrc

@@ -366,8 +366,8 @@ class _DanceListScreenState extends State<DanceListScreen>
   Timer? _callerRefreshTimer;
   static const Duration _callerRefreshDelay = Duration(milliseconds: 500);
 
-  /// Filter sections hidden in Settings → Defaults (issue #1419), mirrored from
-  /// [CollectionFacetsScope] in [didChangeDependencies] so a newly hidden
+  /// Filter sections hidden in Settings → Collection (issue #1419), mirrored
+  /// from [CollectionFacetsScope] in [didChangeDependencies] so a newly hidden
   /// section's selection can be cleared (see [FacetSelections.clearFacets]).
   Set<String> _hiddenFacets = const {};
 

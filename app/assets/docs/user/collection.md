@@ -42,7 +42,7 @@ changing your search; **Discard** continues to the filtered Collection without
 another tap.
 
 To choose which of these details appear on
-each row, open **Settings ▸ Defaults ▸ Collection card fields**.
+each row, open **Settings ▸ Collection ▸ Collection card fields**.
 
 *The Collection screen with a search query, the Filters panel open, and matching
 dances visible.*
@@ -393,7 +393,7 @@ Filters work alongside the search bar: whatever you type and whatever you tick
 apply together.
 
 If the panel is longer than you need, hide the filters you never use under
-**Settings ▸ Defaults ▸ Collection filters**. Hiding a filter only removes it from
+**Settings ▸ Collection ▸ Collection filters**. Hiding a filter only removes it from
 the panel and clears anything you had selected in it; your dances are untouched.
 The same choice applies when you pick dances for a program.
 

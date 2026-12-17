@@ -4825,7 +4825,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get collectionFacetNone => 'このコレクションにはまだ利用可能なフィルターがありません。';
 
   @override
-  String get collectionFacetAllHidden => 'すべてのフィルターが非表示です。設定 ▸ 既定値で再表示できます。';
+  String get collectionFacetAllHidden => 'すべてのフィルターが非表示です。設定 ▸ コレクションで再表示できます。';
 
   @override
   String get collectionFacetMissingValue => 'ライブラリにありません';
@@ -12972,7 +12972,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get callingCardHelpFields =>
-      'ブロックには、ダンスにある内容のうち、設定 ▸ 既定値 ▸ 共有するダンスの項目でオンにした項目だけが印刷されます。印刷する内容のない行は場所を取りません。カードがいっぱいのときは、カード上のすべてが均等に縮小され、最小で半分のサイズになります。';
+      'ブロックには、ダンスにある内容のうち、設定 ▸ コレクション ▸ 共有するダンスの項目でオンにした項目だけが印刷されます。印刷する内容のない行は場所を取りません。カードがいっぱいのときは、カード上のすべてが均等に縮小され、最小で半分のサイズになります。';
 
   @override
   String get callingCardHelpTapToInsert => '名前をタップすると、レイアウトに追加されます。';

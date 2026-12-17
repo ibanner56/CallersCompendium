@@ -17,7 +17,7 @@ import 'responsive_autocomplete.dart';
 /// Tunes, which is AND-ed, and Tags, which offers an all / any choice once two
 /// tags are selected — and sections are AND-ed (see [buildCollectionFilter]).
 ///
-/// Sections the user hid under Settings → Defaults (#1419, read from
+/// Sections the user hid under Settings → Collection (#1419, read from
 /// [CollectionFacetsScope]) are omitted unless they hold a selection. This is
 /// display-only: the parent clears a facet's selection when it becomes hidden.
 ///
@@ -154,7 +154,7 @@ class FacetPanel extends StatelessWidget {
     final l10n = AppLocalizations.of(context);
     final sections = <Widget>[];
 
-    // Sections the user hid in Settings → Defaults (#1419). A hidden section
+    // Sections the user hid in Settings → Collection (#1419). A hidden section
     // that still holds a selection is shown anyway: a filter that is narrowing
     // the list must always have a visible control (the detail page's tag chip
     // selects a tag without going through this panel). `suppressed` records

@@ -5056,9 +5056,9 @@
   "@collectionFacetNone": {
     "x-sourceSha256": "20083f4ddf1392f3feff034e97d0c12b9c3ec1f201189b481ada3a638b1c54be"
   },
-  "collectionFacetAllHidden": "Alle Filter sind ausgeblendet. Du kannst sie unter Einstellungen ▸ Standardwerte wieder einblenden.",
+  "collectionFacetAllHidden": "Alle Filter sind ausgeblendet. Du kannst sie unter Einstellungen ▸ Sammlung wieder einblenden.",
   "@collectionFacetAllHidden": {
-    "x-sourceSha256": "eec14e1a8c3ccd1c9f04b0b59373b768c4f5b28191e1c5d5263cc0e71bc07202"
+    "x-sourceSha256": "82b8d8082293a8c59ef4fe6ae09b9dbdd37f930424585fa96acb3c6712229d6a"
   },
   "collectionFacetMissingValue": "Nicht in deiner Bibliothek",
   "@collectionFacetMissingValue": {
@@ -12934,9 +12934,9 @@
   "@callingCardHelpIntro": {
     "x-sourceSha256": "1fc414b6856b8f60298e2c8fcdbd13b7778331ea234dc45a73e4de36ea3e55c6"
   },
-  "callingCardHelpFields": "Ein Block druckt nur, was der Tanz hat, und nur Felder, die unter Einstellungen ▸ Standardwerte ▸ Geteilte Tanzfelder eingeschaltet sind. Eine Reihe ohne Inhalt nimmt keinen Platz ein. Ist eine Karte zu voll, wird alles darauf gleichmäßig verkleinert, bis zur halben Größe.",
+  "callingCardHelpFields": "Ein Block druckt nur, was der Tanz hat, und nur Felder, die unter Einstellungen ▸ Sammlung ▸ Geteilte Tanzfelder eingeschaltet sind. Eine Reihe ohne Inhalt nimmt keinen Platz ein. Ist eine Karte zu voll, wird alles darauf gleichmäßig verkleinert, bis zur halben Größe.",
   "@callingCardHelpFields": {
-    "x-sourceSha256": "63cc511ff3e285824ccb5c7ff0216bd10ee525209f417611a4b6749efe14bc4f"
+    "x-sourceSha256": "cf23b4843d3948cda51b3d52f422b56606dac15232bc6772e7cf0f65d03f0398"
   },
   "callingCardHelpTapToInsert": "Tippe auf einen Namen, um ihn deinem Layout hinzuzufügen.",
   "@callingCardHelpTapToInsert": {
