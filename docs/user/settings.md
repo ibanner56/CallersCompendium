@@ -329,6 +329,8 @@ Settings that shape how you build, share, perform and track your
   program editor and the pay line on the program's summary. Off, both are
   hidden, and so is pay in the
   [programs spreadsheet](./sharing.md#export-programs-as-a-spreadsheet-csv).
+  On, the spreadsheet's export dialog still lets you leave pay out of one
+  file without changing this switch.
   Hiding never clears pay you entered: saving a program while pay is hidden
   keeps its amount and currency, and they show again when you turn this on. An
   amount that isn't a valid number stays visible so you can fix it. A sync
