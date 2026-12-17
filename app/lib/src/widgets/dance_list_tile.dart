@@ -218,6 +218,9 @@ class DanceListTile extends StatelessWidget {
                 Tooltip(
                   excludeFromSemantics: true,
                   message: calledExplanation,
+                  triggerMode: onLongPress == null
+                      ? null
+                      : TooltipTriggerMode.manual,
                   child: Chip(
                     key: ValueKey('called-count-${dance.id}'),
                     avatar: const Icon(Icons.campaign_outlined, size: 16),

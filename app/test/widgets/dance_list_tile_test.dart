@@ -1,4 +1,5 @@
 import 'package:compendium_core/compendium_core.dart';
+import 'package:flutter/gestures.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -47,8 +48,13 @@ Future<void> _pump(
   WidgetTester tester,
   DanceListEntry entry, {
   bool? requirePerformed,
+  VoidCallback? onLongPress,
 }) async {
-  Widget tile = DanceListTile(entry: entry, onTap: () {});
+  Widget tile = DanceListTile(
+    entry: entry,
+    onTap: () {},
+    onLongPress: onLongPress,
+  );
   if (requirePerformed != null) {
     tile = RequirePerformedForHistoryScope(
       notifier: ValueNotifier<bool>(requirePerformed),
@@ -505,6 +511,49 @@ void main() {
       expect(tooltip.message, contains('About calling history'));
       await tester.tap(chip);
       expect(taps, 1);
+    });
+    testWidgets('count tooltip preserves row long press and mouse hover', (
+      tester,
+    ) async {
+      var longPresses = 0;
+      await _pump(
+        tester,
+        _entry(callCounts: const DanceCallCounts(all: 1, performed: 0)),
+        onLongPress: () => longPresses++,
+      );
+      final chip = find.byKey(chipKey);
+      final tooltip = tester.widget<Tooltip>(
+        find.ancestor(of: chip, matching: find.byType(Tooltip)),
+      );
+
+      await tester.longPress(chip);
+      await tester.pumpAndSettle();
+      expect(longPresses, 1);
+      expect(find.text(tooltip.message!), findsNothing);
+
+      final mouse = await tester.createGesture(kind: PointerDeviceKind.mouse);
+      await mouse.addPointer(location: Offset.zero);
+      await mouse.moveTo(tester.getCenter(chip));
+      await tester.pumpAndSettle();
+      expect(find.text(tooltip.message!), findsOneWidget);
+      await mouse.removePointer();
+      await tester.pumpAndSettle();
+    });
+    testWidgets('count tooltip retains long press without a row handler', (
+      tester,
+    ) async {
+      await _pump(
+        tester,
+        _entry(callCounts: const DanceCallCounts(all: 1, performed: 0)),
+      );
+      final chip = find.byKey(chipKey);
+      final tooltip = tester.widget<Tooltip>(
+        find.ancestor(of: chip, matching: find.byType(Tooltip)),
+      );
+
+      await tester.longPress(chip);
+      await tester.pumpAndSettle();
+      expect(find.text(tooltip.message!), findsOneWidget);
     });
     testWidgets(
       'count explanation follows live caller scope without guessing',
