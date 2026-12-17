@@ -13,6 +13,7 @@ import 'package:compendium_app/src/screens/user_guide/user_guide_screen.dart';
 import 'package:compendium_app/src/screens/user_guide/user_guide_search.dart';
 import 'package:compendium_app/src/theme/wcag.dart';
 
+import '../../support/announcements.dart';
 import '../../support/l10n_harness.dart';
 import '../../support/pump_until.dart';
 import '../../support/real_fonts.dart';
@@ -318,20 +319,12 @@ void main() {
       expect(find.text('All guides'), findsOneWidget);
     });
 
-    testWidgets('a known term lists its sections with counts, announced', (
-      tester,
-    ) async {
+    testWidgets('a known term lists its sections with counts', (tester) async {
       await _pumpGuide(tester);
       await _openFind(tester);
       await _type(tester, 'swing');
 
       expect(_countText(tester), '6 matches in 4 sections');
-      final semantics = tester.getSemantics(_count);
-      expect(
-        semantics.getSemanticsData().flagsCollection.isLiveRegion,
-        isTrue,
-        reason: 'the count is announced as it changes',
-      );
       final row = find.byKey(
         const ValueKey('user-guide-find-section-write-figures'),
       );
@@ -348,6 +341,46 @@ void main() {
         find.byKey(const ValueKey('user-guide-find-section-repeated-1')),
         findsOneWidget,
       );
+    });
+
+    testWidgets('the count is announced once typing pauses, not per key', (
+      tester,
+    ) async {
+      final announced = recordAnnouncements();
+      await _pumpGuide(tester);
+      await _openFind(tester);
+
+      // Typed a letter at a time, faster than the pause: nothing yet.
+      for (final text in ['s', 'sw', 'swi', 'swin', 'swing']) {
+        await tester.enterText(_findField, text);
+        await tester.pump(const Duration(milliseconds: 200));
+      }
+      expect(announced, isEmpty);
+      await tester.pump(announceDelay - const Duration(milliseconds: 201));
+      expect(announced, isEmpty);
+
+      // The pause: one announcement, of the count on screen.
+      await tester.pump(const Duration(milliseconds: 2));
+      expect(announced, ['6 matches in 4 sections']);
+
+      // Switching tabs announces that tab's count once its headings are read
+      // and the same pause has passed.
+      await _allGuides(tester);
+      await tester.pump(announceDelay);
+      expect(announced, hasLength(2));
+      expect(announced.last, '1 heading matches');
+    });
+
+    testWidgets('choosing a result announces where it went', (tester) async {
+      final announced = recordAnnouncements();
+      await _pumpGuide(tester, initialDoc: 'long.md');
+      await _openFind(tester);
+      await _type(tester, 'late section');
+      await tester.tap(
+        find.byKey(const ValueKey('user-guide-find-section-late')),
+      );
+      await tester.pumpAndSettle();
+      expect(announced, contains('Late, Long guide'));
     });
 
     testWidgets('one match reads in the singular; no match says so', (

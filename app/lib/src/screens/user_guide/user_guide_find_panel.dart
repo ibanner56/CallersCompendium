@@ -1,3 +1,6 @@
+import 'dart:async' show Timer;
+
+import 'package:flutter/semantics.dart' show SemanticsService;
 import 'package:flutter/services.dart' show LogicalKeyboardKey;
 import 'package:material_ui/material_ui.dart';
 
@@ -26,6 +29,9 @@ enum GuideFindScope {
 /// row offers to search the open guide's text for the same words instead. Case
 /// and accents are ignored. Everything is read from the bundled guides in
 /// memory.
+///
+/// The count line is announced to screen readers once typing pauses
+/// ([announceDelay]), not on every keystroke.
 ///
 /// Esc closes Find ([onClose]); the panel's host returns the keyboard focus to
 /// the Find button.
@@ -87,12 +93,16 @@ class _GuideFindPanelState extends State<GuideFindPanel>
   );
   Future<List<GuideIndexEntry>>? _index;
 
+  /// The count line as last built, for the pending announcement.
+  String? _count;
+  Timer? _announce;
+
   @override
   void initState() {
     super.initState();
     _tabs.addListener(_onTab);
     widget.query.addListener(_onQuery);
-    if (widget.scope == GuideFindScope.allGuides) _index = widget.index();
+    if (widget.scope == GuideFindScope.allGuides) _loadIndex();
   }
 
   @override
@@ -105,11 +115,14 @@ class _GuideFindPanelState extends State<GuideFindPanel>
     if (widget.scope.index != _tabs.index) {
       _tabs.index = widget.scope.index;
     }
-    if (widget.scope == GuideFindScope.allGuides) _index ??= widget.index();
+    if (widget.scope == GuideFindScope.allGuides && _index == null) {
+      _loadIndex();
+    }
   }
 
   @override
   void dispose() {
+    _announce?.cancel();
     widget.query.removeListener(_onQuery);
     _tabs
       ..removeListener(_onTab)
@@ -117,12 +130,42 @@ class _GuideFindPanelState extends State<GuideFindPanel>
     super.dispose();
   }
 
-  void _onQuery() => setState(() {});
+  /// Starts reading every guide's headings, and announces the count once they
+  /// are in.
+  void _loadIndex() {
+    final index = _index = widget.index();
+    index.then<void>(
+      (_) => mounted ? _scheduleAnnouncement() : null,
+      onError: (Object _) => mounted ? _scheduleAnnouncement() : null,
+    );
+  }
+
+  void _onQuery() {
+    setState(() {});
+    _scheduleAnnouncement();
+  }
+
+  /// Announces the count line once the reader stops typing or switching tabs
+  /// for [announceDelay]: a screen reader then hears one count, not a count
+  /// per keystroke. The count read is the one on screen when the wait ends.
+  void _scheduleAnnouncement() {
+    _announce?.cancel();
+    _announce = Timer(announceDelay, () {
+      final count = _count;
+      if (!mounted || count == null) return;
+      SemanticsService.sendAnnouncement(
+        View.of(context),
+        count,
+        Directionality.maybeOf(context) ?? TextDirection.ltr,
+      );
+    });
+  }
 
   void _onTab() {
     if (_tabs.indexIsChanging) return;
     final scope = GuideFindScope.values[_tabs.index];
     if (scope != widget.scope) widget.onScopeChanged(scope);
+    _scheduleAnnouncement();
   }
 
   /// **Search the text of this guide**: the same words, on **This guide**.
@@ -137,6 +180,7 @@ class _GuideFindPanelState extends State<GuideFindPanel>
     final theme = Theme.of(context);
     final query = widget.query.text;
     final hasQuery = foldQuery(query).isNotEmpty;
+    if (!hasQuery) _count = null;
     return CallbackShortcuts(
       bindings: {
         const SingleActivator(LogicalKeyboardKey.escape): widget.onClose,
@@ -201,12 +245,17 @@ class _GuideFindPanelState extends State<GuideFindPanel>
                       future: _index,
                       builder: (context, snapshot) {
                         final index = snapshot.data;
+                        if (snapshot.hasError) {
+                          // The guides could not be read: no heading can
+                          // match, and the open guide's text still can.
+                          return _allGuides(l10n, query, const []);
+                        }
                         if (index == null) {
-                          return snapshot.hasError
-                              ? _CountLine(text: l10n.userGuideFindNoHeadings)
-                              : const Center(
-                                  child: CircularProgressIndicator(),
-                                );
+                          // Nothing to announce until the headings are read.
+                          _count = null;
+                          return const Center(
+                            child: CircularProgressIndicator(),
+                          );
                         }
                         return _allGuides(l10n, query, index);
                       },
@@ -218,17 +267,23 @@ class _GuideFindPanelState extends State<GuideFindPanel>
     );
   }
 
+  /// The results under [count], which is kept for the pending announcement.
+  Widget _results(String count, List<Widget> rows) {
+    _count = count;
+    return _Results(count: count, rows: rows);
+  }
+
   Widget _thisGuide(AppLocalizations l10n, String query) {
     final hits = findInGuide(widget.outline, query);
     final total = hits.fold<int>(0, (sum, hit) => sum + hit.count);
-    return _Results(
-      count: hits.isEmpty
+    return _results(
+      hits.isEmpty
           ? l10n.userGuideFindNoMatches
           : l10n.userGuideFindMatchCount(
               l10n.userGuideFindMatches(total),
               l10n.userGuideFindSections(hits.length),
             ),
-      rows: [
+      [
         for (final hit in hits)
           _SectionRow(hit: hit, onTap: () => widget.onSection(hit)),
       ],
@@ -242,25 +297,19 @@ class _GuideFindPanelState extends State<GuideFindPanel>
   ) {
     final hits = findHeadings(index, query, currentDocId: widget.currentDocId);
     if (hits.isEmpty) {
-      return _Results(
-        count: l10n.userGuideFindNoHeadings,
-        rows: [
-          _SearchTextRow(
-            guideTitle: widget.guideTitle,
-            onTap: _searchThisGuide,
-          ),
-        ],
-      );
+      return _results(l10n.userGuideFindNoHeadings, [
+        _SearchTextRow(guideTitle: widget.guideTitle, onTap: _searchThisGuide),
+      ]);
     }
-    return _Results(
-      count: l10n.userGuideFindHeadingCount(hits.length),
-      rows: [
-        for (final hit in hits)
-          _HeadingRow(hit: hit, onTap: () => widget.onHeading(hit)),
-      ],
-    );
+    return _results(l10n.userGuideFindHeadingCount(hits.length), [
+      for (final hit in hits)
+        _HeadingRow(hit: hit, onTap: () => widget.onHeading(hit)),
+    ]);
   }
 }
+
+/// How long typing must pause before the result count is announced.
+const Duration announceDelay = Duration(milliseconds: 500);
 
 /// A tab label that wraps rather than clips at large text sizes, at least
 /// 48 dp tall.
@@ -301,7 +350,8 @@ class _Results extends StatelessWidget {
   }
 }
 
-/// How many results there are, announced as it changes.
+/// How many results there are. Announced by the panel once typing pauses,
+/// so it is not a live region (which would speak on every keystroke).
 class _CountLine extends StatelessWidget {
   const _CountLine({required this.text});
 
@@ -317,14 +367,11 @@ class _CountLine extends StatelessWidget {
         AppSpacing.md,
         AppSpacing.xs,
       ),
-      child: Semantics(
-        liveRegion: true,
-        child: Text(
-          text,
-          key: const ValueKey('user-guide-find-count'),
-          style: theme.textTheme.labelLarge?.copyWith(
-            color: theme.colorScheme.onSurfaceVariant,
-          ),
+      child: Text(
+        text,
+        key: const ValueKey('user-guide-find-count'),
+        style: theme.textTheme.labelLarge?.copyWith(
+          color: theme.colorScheme.onSurfaceVariant,
         ),
       ),
     );
