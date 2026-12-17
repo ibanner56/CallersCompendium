@@ -862,14 +862,16 @@ are ([dialect.md](dialect.md) "Canonicalization on input"):
   dropped. A word keeps its punctuation, so `do-si-do` and `(swing` are still
   literal substrings, and FTS operators the user typed (`AND`, `"…"`, `*`)
   stay literal. The trigram index holds text as written, so a long word with
-  an apostrophe or double quote is matched in each of its spellings, ORed:
-  as typed, in ASCII, and in smart punctuation (`ftsQuoteVariants` in
-  `fts_query.dart`). "Gene’s", as iOS Smart Punctuation types it, finds
-  "Gene's", and "Elsa's" finds "Elsa’s" (#3069). This is query-side only:
-  the index is not folded, so no rebuild is needed. Stored text that mixes
-  quote styles within one word ("O’Hara's") is found only by a query spelled
-  the same way. Dashes are not varied: the folded `LIKE` branches below treat
-  an en dash and a hyphen alike, but the trigram index does not. Best match
+  an apostrophe, double quote or dash is matched in each of its spellings,
+  ORed (`ftsPunctuationVariants` in `fts_query.dart`): quotes as typed, in
+  ASCII and in smart punctuation, and dashes as a hyphen, an en dash and an
+  em dash, in every pairing (at most ten). "Gene’s", as iOS Smart Punctuation
+  types it, finds "Gene's", "Elsa's" finds "Elsa’s" (#3069), and
+  "Quarter-Life" finds "Quarter–Life". This is query-side only: the index is
+  not folded, so no rebuild is needed. Stored text that mixes styles within
+  one word ("O’Hara's"), or uses a rarer dash (a Unicode hyphen, non-breaking
+  hyphen, figure dash, horizontal bar or minus sign), is found only by a
+  query spelled the same way. Best match
   (`bm25`) is offered only for a whole query of at most two characters, which
   is always one word.
   A word that is only a *fragment* of an internal role token (`ro`, `rol`,
