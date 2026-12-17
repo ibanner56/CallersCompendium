@@ -272,6 +272,28 @@ class PerformCard extends StatelessWidget {
     final canonicalDiscouragedTerms = CanonicalDiscouragedTermsScope.of(
       context,
     );
+    // Display-time check only: the stored text is rendered as stored.
+    final hasNotes = dance.callingNotes.trim().isNotEmpty;
+    final figuresSource = dance.figuresSource;
+    final notesFirst =
+        hasNotes &&
+        figuresSource is DecodedFigures &&
+        figuresSource.figures.isEmpty;
+    final notesSection = <Widget>[
+      _SectionTitle(AppLocalizations.of(context).performCallingNotes),
+      SizedBox(height: AppSpacing.xs * chrome),
+      Text(
+        canonicalDiscouragedTerms
+            ? renderer.renderFreeTextWithCanonicalDiscouragedTerms(
+                dance.callingNotes,
+                dialect,
+              )
+            : renderer.renderFreeText(dance.callingNotes, dialect),
+        style: Theme.of(
+          context,
+        ).textTheme.headlineSmall?.merge(AppTypography.performBody),
+      ),
+    ];
     return _OsTextScale(
       scale: mediaQuery.textScaler.scale(1),
       child: MediaQuery(
@@ -295,40 +317,37 @@ class PerformCard extends StatelessWidget {
                 showForm: showForm,
               ),
               SizedBox(height: AppSpacing.lg * chrome),
-              BarTimingScope.forDance(
-                dance,
-                child: switch (dance.figuresSource) {
-                  DecodedFigures(:final figures) => _Figures(
-                    figures: figures,
-                    phraseStructure: dance.phraseStructure,
-                    freeForm: dance.isFreeForm,
-                    renderer: renderer,
-                    dialect: dialect,
-                    chromeScale: chrome,
-                  ),
-                  UnreadableFigures() => Text(
-                    AppLocalizations.of(context).danceFiguresUnreadable,
-                    style: Theme.of(context).textTheme.headlineSmall
-                        ?.merge(AppTypography.performBody)
-                        .copyWith(color: Theme.of(context).colorScheme.error),
-                  ),
-                },
-              ),
-              if (dance.callingNotes.isNotEmpty) ...[
+              // Prose-only dance: the notes are the usable material, so they
+              // take the figures' place and the placeholder follows quietly.
+              // Unreadable figures keep their warning first (A03).
+              if (notesFirst) ...[
+                ...notesSection,
                 SizedBox(height: AppSpacing.lg * chrome),
-                _SectionTitle(AppLocalizations.of(context).performCallingNotes),
-                SizedBox(height: AppSpacing.xs * chrome),
-                Text(
-                  canonicalDiscouragedTerms
-                      ? renderer.renderFreeTextWithCanonicalDiscouragedTerms(
-                          dance.callingNotes,
-                          dialect,
-                        )
-                      : renderer.renderFreeText(dance.callingNotes, dialect),
-                  style: Theme.of(
-                    context,
-                  ).textTheme.headlineSmall?.merge(AppTypography.performBody),
+                const _NoFiguresNote(),
+              ] else ...[
+                BarTimingScope.forDance(
+                  dance,
+                  child: switch (dance.figuresSource) {
+                    DecodedFigures(:final figures) => _Figures(
+                      figures: figures,
+                      phraseStructure: dance.phraseStructure,
+                      freeForm: dance.isFreeForm,
+                      renderer: renderer,
+                      dialect: dialect,
+                      chromeScale: chrome,
+                    ),
+                    UnreadableFigures() => Text(
+                      AppLocalizations.of(context).danceFiguresUnreadable,
+                      style: Theme.of(context).textTheme.headlineSmall
+                          ?.merge(AppTypography.performBody)
+                          .copyWith(color: Theme.of(context).colorScheme.error),
+                    ),
+                  },
                 ),
+                if (hasNotes) ...[
+                  SizedBox(height: AppSpacing.lg * chrome),
+                  ...notesSection,
+                ],
               ],
             ],
           ),
@@ -1356,6 +1375,24 @@ class _MetaRow extends StatelessWidget {
                 ),
         ),
       ],
+    );
+  }
+}
+
+/// "No figures yet." shown after the calling notes of a prose-only dance: the
+/// same words as the empty-figures line, quieter, so missing structured cues
+/// stay visible without competing with the notes.
+class _NoFiguresNote extends StatelessWidget {
+  const _NoFiguresNote();
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Text(
+      AppLocalizations.of(context).performNoFigures,
+      style: theme.textTheme.headlineSmall
+          ?.merge(AppTypography.performBody)
+          .copyWith(fontSize: 18, color: theme.colorScheme.onSurfaceVariant),
     );
   }
 }
