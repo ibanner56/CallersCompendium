@@ -2840,6 +2840,7 @@ class _ImportReviewScreenState extends State<ImportReviewScreen> {
   }
 
   Future<void> _commit() async {
+    if (_phase == _Phase.committing) return;
     final (commitBatch, resolutions, skipped, actedRowIndices) =
         _buildCommitBatch();
     // Read before the phase changes: a shared bundle commits through the
@@ -3990,14 +3991,33 @@ class _ImportReviewScreenState extends State<ImportReviewScreen> {
   /// shared-bundle commit) and a batch with no dances.
   Widget _buildCommitting(BuildContext context) {
     final progress = _commitProgress;
+    final l10n = AppLocalizations.of(context);
     if (progress == null) {
-      return const Center(
-        key: ValueKey('import-committing'),
-        child: CircularProgressIndicator(),
+      return Center(
+        key: const ValueKey('import-committing'),
+        child: Padding(
+          padding: const EdgeInsets.all(AppSpacing.md),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const CircularProgressIndicator(),
+              const SizedBox(height: 16),
+              Semantics(
+                liveRegion: true,
+                child: Text(
+                  _effectiveSharedBundle != null
+                      ? l10n.sharedImportSaving
+                      : l10n.importReviewCommitFinishing,
+                  key: const ValueKey('import-commit-status'),
+                  textAlign: TextAlign.center,
+                ),
+              ),
+            ],
+          ),
+        ),
       );
     }
     final (done, total) = progress;
-    final l10n = AppLocalizations.of(context);
     final finishing = done >= total;
     return Center(
       key: const ValueKey('import-committing'),
@@ -4547,10 +4567,8 @@ class _ImportReviewScreenState extends State<ImportReviewScreen> {
       );
     }
 
-    final importable = [
-      for (var i = 0; i < _choices.length; i++)
-        if (!_committed.contains(i) && _choices[i].kind != _ActionKind.skip) i,
-    ].length;
+    final (commitBatch, _, skipped, _) = _buildCommitBatch();
+    final importable = commitBatch.records.length;
     // A shared bundle (share-target or manual pick, issue #852/#869) commits
     // programs regardless of how dance rows are dispositioned, so the button
     // gate must account for programs — not just the dance count. Mirrors the
@@ -4631,6 +4649,8 @@ class _ImportReviewScreenState extends State<ImportReviewScreen> {
             padding: const EdgeInsets.all(AppSpacing.sm),
             children: [
               if (_showSoftCapWarning) _buildSoftCapWarning(context),
+              if (effectiveBundle != null)
+                _buildSharedContents(context, effectiveBundle.archive),
               ?batchWarnings,
               if (unreadable.isNotEmpty) _buildBatchErrors(context, unreadable),
               if (_doFacts.any((f) => f != null))
@@ -4671,39 +4691,129 @@ class _ImportReviewScreenState extends State<ImportReviewScreen> {
                   ),
                   const SizedBox(height: 8),
                 ],
-                if (hasPrograms) ...[
-                  Text(
-                    l10n.importReviewWillImportPrograms(programCount),
-                    key: const ValueKey('import-programs-label'),
+                _buildImportAction(
+                  context,
+                  counts: _buildImportCounts(
+                    context,
+                    dances: importable,
+                    total: batch.records.length,
+                    skipped: skipped,
+                    programs: programCount,
                   ),
-                  const SizedBox(height: 4),
-                ],
-                Row(
-                  children: [
-                    Expanded(
-                      child: Text(
-                        l10n.importReviewWillImport(
-                          importable,
-                          batch.records.length,
-                        ),
-                        key: const ValueKey('import-count-label'),
-                      ),
-                    ),
-                    FilledButton.icon(
-                      key: const ValueKey('import-commit-button'),
-                      onPressed: (importable == 0 && !hasPrograms)
-                          ? null
-                          : _commit,
-                      icon: const Icon(Icons.download_done),
-                      label: Text(l10n.importAction),
-                    ),
-                  ],
+                  onPressed: (importable == 0 && !hasPrograms) ? null : _commit,
                 ),
               ],
             ),
           ),
         ),
       ],
+    );
+  }
+
+  Widget _buildImportAction(
+    BuildContext context, {
+    required Widget counts,
+    required VoidCallback? onPressed,
+  }) {
+    final button = FilledButton.icon(
+      key: const ValueKey('import-commit-button'),
+      onPressed: onPressed,
+      icon: const Icon(Icons.download_done),
+      label: Text(AppLocalizations.of(context).importAction),
+    );
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        if (constraints.maxWidth < 480 ||
+            MediaQuery.textScalerOf(context).scale(14) > 21) {
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              counts,
+              const SizedBox(height: AppSpacing.sm),
+              Align(alignment: Alignment.centerRight, child: button),
+            ],
+          );
+        }
+        return Row(
+          crossAxisAlignment: CrossAxisAlignment.end,
+          children: [
+            Expanded(child: counts),
+            const SizedBox(width: AppSpacing.sm),
+            button,
+          ],
+        );
+      },
+    );
+  }
+
+  Widget _buildImportCounts(
+    BuildContext context, {
+    required int dances,
+    required int total,
+    required int skipped,
+    required int programs,
+  }) {
+    final l10n = AppLocalizations.of(context);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Text(
+          l10n.importReviewWillImport(dances, total),
+          key: const ValueKey('import-count-label'),
+        ),
+        if (programs > 0)
+          Text(
+            l10n.importReviewWillImportPrograms(programs),
+            key: const ValueKey('import-programs-label'),
+          ),
+        if (skipped > 0)
+          Text(
+            l10n.importReviewSkippedDances(skipped),
+            key: const ValueKey('import-skipped-label'),
+          ),
+      ],
+    );
+  }
+
+  Widget _buildSharedContents(BuildContext context, CompendiumArchive archive) {
+    final l10n = AppLocalizations.of(context);
+    final counts = [
+      (archive.dances.length, l10n.collectionDanceCount),
+      (archive.choreographers.length, l10n.sharedImportChoreographerCount),
+      (archive.programs.length, l10n.programsCount),
+      (archive.venues.length, l10n.settingsSyncNoticeCountVenue),
+      (archive.difficultyLevels.length, l10n.settingsSyncNoticeCountDifficulty),
+      (
+        archive.publishedSources.length,
+        l10n.settingsSyncNoticeCountPublishedSource,
+      ),
+      (archive.customFields.length, l10n.settingsSyncNoticeCountCustomField),
+      (archive.tags.length, l10n.settingsSyncNoticeCountTag),
+      (archive.deletedTags.length, l10n.sharedImportDeletedTagCount),
+    ];
+    return Padding(
+      padding: const EdgeInsets.only(bottom: AppSpacing.sm),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            l10n.sharedImportFileContents(
+              compendiumArchiveEntityCount(archive),
+            ),
+            key: const ValueKey('import-file-total'),
+            style: Theme.of(context).textTheme.titleMedium,
+          ),
+          Text(
+            [
+              for (final (count, label) in counts)
+                if (count > 0) label(count),
+            ].join(' · '),
+            key: const ValueKey('import-file-breakdown'),
+          ),
+        ],
+      ),
     );
   }
 
@@ -4992,6 +5102,7 @@ class _ImportReviewScreenState extends State<ImportReviewScreen> {
             padding: const EdgeInsets.all(AppSpacing.sm),
             children: [
               if (_showSoftCapWarning) _buildSoftCapWarning(context),
+              _buildSharedContents(context, _effectiveSharedBundle!.archive),
               ?banner,
               Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -4999,10 +5110,7 @@ class _ImportReviewScreenState extends State<ImportReviewScreen> {
                   const Icon(Icons.event_note_outlined),
                   const SizedBox(width: 8),
                   Expanded(
-                    child: Text(
-                      l10n.sharedImportProgramsOnly(programCount),
-                      key: const ValueKey('import-count-label'),
-                    ),
+                    child: Text(l10n.sharedImportProgramsOnly(programCount)),
                   ),
                 ],
               ),
@@ -5012,14 +5120,16 @@ class _ImportReviewScreenState extends State<ImportReviewScreen> {
         SafeArea(
           child: Padding(
             padding: const EdgeInsets.all(AppSpacing.sm),
-            child: Align(
-              alignment: Alignment.centerRight,
-              child: FilledButton.icon(
-                key: const ValueKey('import-commit-button'),
-                onPressed: _commit,
-                icon: const Icon(Icons.download_done),
-                label: Text(l10n.importAction),
+            child: _buildImportAction(
+              context,
+              counts: _buildImportCounts(
+                context,
+                dances: 0,
+                total: 0,
+                skipped: 0,
+                programs: programCount,
               ),
+              onPressed: _commit,
             ),
           ),
         ),

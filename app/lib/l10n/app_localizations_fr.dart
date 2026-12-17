@@ -9048,7 +9048,13 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String importReviewWillImport(int importable, int total) {
-    return '$importable sur $total seront importés';
+    String _temp0 = intl.Intl.pluralLogic(
+      importable,
+      locale: localeName,
+      other: '$importable danses',
+      one: '$importable danse',
+    );
+    return 'À importer : $_temp0 (sur $total)';
   }
 
   @override
@@ -9059,7 +9065,7 @@ class AppLocalizationsFr extends AppLocalizations {
       other: '$count programmes',
       one: '$count programme',
     );
-    return 'Comprend également $_temp0.';
+    return 'Programmes à importer : $_temp0';
   }
 
   @override
@@ -9224,6 +9230,53 @@ class AppLocalizationsFr extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String sharedImportFileContents(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count éléments',
+      one: '$count élément',
+    );
+    return 'Dans ce fichier · $_temp0';
+  }
+
+  @override
+  String sharedImportChoreographerCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count chorégraphes',
+      one: '$count chorégraphe',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String sharedImportDeletedTagCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count étiquettes supprimées',
+      one: '$count étiquette supprimée',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String importReviewSkippedDances(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count danses ignorées',
+      one: '$count danse ignorée',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get sharedImportSaving => 'Enregistrement de la collection partagée…';
 
   @override
   String sharedImportProgramsOnly(int count) {

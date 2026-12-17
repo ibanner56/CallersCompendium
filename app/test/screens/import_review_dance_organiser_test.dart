@@ -179,7 +179,7 @@ void main() {
     expect(find.byKey(const ValueKey('do-filters')), findsOneWidget);
     expect(_choices(tester), everyElement('skip'));
     expect(find.text('0 of 4 selected'), findsOneWidget);
-    expect(find.text('0 of 4 will be imported'), findsOneWidget);
+    expect(find.text('Will import: 0 dances (of 4)'), findsOneWidget);
     expect(
       tester
           .widget<FilledButton>(
@@ -419,8 +419,8 @@ void _eventTests() {
           .value,
       isTrue,
     );
-    expect(find.text('0 of 4 will be imported'), findsOneWidget);
-    expect(find.text('Also includes 2 programs.'), findsOneWidget);
+    expect(find.text('Will import: 0 dances (of 4)'), findsOneWidget);
+    expect(find.text('Programs to import: 2 programs'), findsOneWidget);
     // No dances selected, but the events still count as something to import.
     await tester.tap(find.byKey(const ValueKey('import-commit-button')));
     await tester.pumpAndSettle();
