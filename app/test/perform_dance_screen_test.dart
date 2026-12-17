@@ -380,13 +380,17 @@ void main() {
     expect(find.text('robins chain'), findsOneWidget);
   });
 
-  testWidgets('Canonical is a choice in the quick-switch, and picking it '
-      'makes it the active dialect', (tester) async {
+  testWidgets('Canonical in the quick-switch is local to this performance', (
+    tester,
+  ) async {
     final repos = openTestRepositories();
     await repos.ensureMigrated();
     final library = DialectLibraryController(repos.settings);
     await library.load();
     addTearDown(library.dispose);
+    final before = {
+      for (final key in dialectSettingKeys) key: await repos.settings.get(key),
+    };
     await _pumpPerform(
       tester,
       dance: _dance(figures: [_chain()]),
@@ -400,9 +404,19 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    // The app feeds ActiveDialectScope from this controller; the rendering
-    // that follows is covered by the next test.
-    expect(library.activeName, Dialect.canonical.name);
+    expect(library.activeName, isNull);
+    expect({
+      for (final key in dialectSettingKeys) key: await repos.settings.get(key),
+    }, before);
+    expect(find.text('role2s chain'), findsOneWidget);
+
+    await tester.pumpWidget(const SizedBox.shrink());
+    await _pumpPerform(
+      tester,
+      dance: _dance(figures: [_chain()]),
+      dialectLibrary: library,
+    );
+    expect(find.text('robins chain'), findsOneWidget);
   });
 
   testWidgets('the canonical dialect renders canonical tokens', (tester) async {

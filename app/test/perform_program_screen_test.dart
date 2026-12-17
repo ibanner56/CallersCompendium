@@ -3777,24 +3777,30 @@ void main() {
       expect(find.text('follows chain'), findsNothing);
     });
 
-    testWidgets('a name that resolves to no dialect silently follows the app '
-        'dialect, and the quick-switch stays app-wide', (tester) async {
-      final controller = await library();
-      await pumpWithProgramDialect(
-        tester,
-        controller,
-        programDialect: 'No Such Dialect',
-      );
+    for (final name in [null, 'No Such Dialect']) {
+      testWidgets(
+        'a program dialect of $name keeps quick-switch choices local',
+        (tester) async {
+          final controller = await library();
+          final before = controller.activeName;
+          await pumpWithProgramDialect(
+            tester,
+            controller,
+            programDialect: name,
+          );
 
-      expect(find.text('robins chain'), findsOneWidget);
+          expect(find.text('robins chain'), findsOneWidget);
 
-      await pickInQuickSwitch(tester, 'Leads/Follows');
-      expect(
-        controller.activeName,
-        'Leads/Follows',
-        reason: 'with no program dialect in force the switch is app-wide',
+          await pickInQuickSwitch(tester, 'Leads/Follows');
+          expect(
+            controller.activeName,
+            before,
+            reason: 'every explicit Perform choice must stay in this session',
+          );
+          expect(find.text('follows chain'), findsOneWidget);
+        },
       );
-    });
+    }
 
     testWidgets('the quick-switch under an override is session-local and never '
         'changes the app dialect', (tester) async {
