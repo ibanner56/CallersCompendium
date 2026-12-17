@@ -370,8 +370,9 @@ A filter you have hidden in
 as a Keep choice: hiding Formation, for example, leaves out Same formation.
 The figure names follow the dialect of the swapped dance's own type.
 
-The first four sit two to a row across the sheet, with **More filters** on a
-row of its own below them. Each shows a tick while it is on. Their labels leave
+The first four fill one row across the sheet when they fit (on a tablet, or a
+phone turned sideways) and two rows of two otherwise, with **More filters** on
+a row of its own below them. Each shows a tick while it is on. Their labels leave
 out the value they keep, to fit; a screen reader hears it, for example
 "Same formation: Becket (CW)".
 
