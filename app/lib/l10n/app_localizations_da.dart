@@ -4736,6 +4736,10 @@ class AppLocalizationsDa extends AppLocalizations {
       'Avanceret søgning er slået til. Rediger den';
 
   @override
+  String get searchCriteriaByPhraseSemantics =>
+      'Søgning efter frase er slået til. Rediger den';
+
+  @override
   String get searchCriterionTag => 'Tag';
 
   @override
@@ -4805,26 +4809,6 @@ class AppLocalizationsDa extends AppLocalizations {
   @override
   String searchCriterionEqualTo(String value) {
     return 'lig med $value';
-  }
-
-  @override
-  String searchCriterionPhraseMatch(int number, String move) {
-    return 'Frase $number: $move';
-  }
-
-  @override
-  String searchCriterionPhraseExclude(int number, String move) {
-    return 'Ikke i frase $number: $move';
-  }
-
-  @override
-  String searchCriterionNamedPhraseMatch(String phrase, String move) {
-    return '$phrase: $move';
-  }
-
-  @override
-  String searchCriterionNamedPhraseExclude(String phrase, String move) {
-    return 'Ikke i $phrase: $move';
   }
 
   @override

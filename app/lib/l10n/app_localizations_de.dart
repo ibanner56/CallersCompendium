@@ -4777,6 +4777,10 @@ class AppLocalizationsDe extends AppLocalizations {
       'Erweiterte Suche ist aktiv. Bearbeiten';
 
   @override
+  String get searchCriteriaByPhraseSemantics =>
+      'Suche nach Phrase ist aktiv. Bearbeiten';
+
+  @override
   String get searchCriterionTag => 'Tag';
 
   @override
@@ -4846,26 +4850,6 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String searchCriterionEqualTo(String value) {
     return 'gleich $value';
-  }
-
-  @override
-  String searchCriterionPhraseMatch(int number, String move) {
-    return 'Phrase $number: $move';
-  }
-
-  @override
-  String searchCriterionPhraseExclude(int number, String move) {
-    return 'Nicht in Phrase $number: $move';
-  }
-
-  @override
-  String searchCriterionNamedPhraseMatch(String phrase, String move) {
-    return '$phrase: $move';
-  }
-
-  @override
-  String searchCriterionNamedPhraseExclude(String phrase, String move) {
-    return 'Nicht in $phrase: $move';
   }
 
   @override

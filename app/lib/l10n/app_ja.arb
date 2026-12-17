@@ -4808,6 +4808,10 @@
   "@searchCriteriaAdvancedSemantics": {
     "x-sourceSha256": "e57ff2a83e3792ff52f0c9650ef1a275f6720ff7ef43485a42ec81dd67634505"
   },
+  "searchCriteriaByPhraseSemantics": "フレーズで絞り込みがオンです。編集する",
+  "@searchCriteriaByPhraseSemantics": {
+    "x-sourceSha256": "0114231388086729acfc9d12eb3e712643d9ba61808fe9f944ed43320faaf025"
+  },
   "searchCriterionTag": "タグ",
   "@searchCriterionTag": {
     "x-sourceSha256": "1503916a2ab2b0fd6768d3455fd8f2d9aa3b31333a8507dadcad983704a975d7"
@@ -4863,22 +4867,6 @@
   "searchCriterionEqualTo": "{value}と等しい",
   "@searchCriterionEqualTo": {
     "x-sourceSha256": "d6bbf8640016d3482da6d193b1a52debc42de5f8978583e855647add0b5ca7ca"
-  },
-  "searchCriterionPhraseMatch": "フレーズ{number}：{move}",
-  "@searchCriterionPhraseMatch": {
-    "x-sourceSha256": "59f5f761806224d31761932816e5d7e59358aa809ee155144724c4084e232030"
-  },
-  "searchCriterionPhraseExclude": "フレーズ{number}以外：{move}",
-  "@searchCriterionPhraseExclude": {
-    "x-sourceSha256": "aa62c93fdd6d1df8956d5c3bbf4ac12bac775842d5f63866b9abacb863bdf9d0"
-  },
-  "searchCriterionNamedPhraseMatch": "{phrase}：{move}",
-  "@searchCriterionNamedPhraseMatch": {
-    "x-sourceSha256": "bcc4062370606ab01762f67717aa20142ebe30449ca22a89fc7de4ced80de990"
-  },
-  "searchCriterionNamedPhraseExclude": "{phrase}以外：{move}",
-  "@searchCriterionNamedPhraseExclude": {
-    "x-sourceSha256": "fcd62c3caf3c6e8cad7331df569acbad01d6fcd233425d87923cc5f85f3f4dae"
   },
   "collectionDanceCount": "{count, plural, other{{count}件のダンス}}",
   "@collectionDanceCount": {

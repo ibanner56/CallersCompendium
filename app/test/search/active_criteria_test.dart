@@ -197,38 +197,4 @@ void main() {
       ['call-status-called', 'call-status-not-called'],
     );
   });
-
-  test('By phrase: one chip per move, match before exclude, each removing '
-      'only its own move', () {
-    final selections = ByPhraseSelections();
-    selections.match['A1'] = ['balance', 'swing'];
-    selections.exclude['B2'] = ['swing'];
-    selections.match['C1'] = ['hey'];
-    var changed = 0;
-    List<SearchCriterion> read() => activeByPhraseCriteria(
-      l10n: _l10n,
-      selections: selections,
-      sectionLabels: const ['A1', 'A2', 'B1', 'B2'],
-      panel: _panel,
-      moveName: (m) => m,
-      onChanged: () => changed++,
-    );
-    expect(
-      [for (final c in read()) c.label],
-      [
-        'Phrase 1: balance',
-        'Phrase 1: swing',
-        'Not in phrase 4: swing',
-        'C1: hey',
-      ],
-    );
-    read()[1].onRemove();
-    expect(changed, 1);
-    expect(selections.match['A1'], ['balance']);
-    expect(selections.exclude['B2'], ['swing']);
-    expect(
-      [for (final c in read()) c.label],
-      ['Phrase 1: balance', 'Not in phrase 4: swing', 'C1: hey'],
-    );
-  });
 }

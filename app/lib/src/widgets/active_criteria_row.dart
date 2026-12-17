@@ -13,7 +13,7 @@ import 'search_panel_bar.dart';
 /// "Tag: Workshop".
 ///
 /// Built afresh from the search's own state on every build
-/// (`activeFacetCriteria`, `activeByPhraseCriteria`), never kept in a list of
+/// (`activeFacetCriteria`), never kept in a list of
 /// its own, so a chip cannot outlive or misname what it removes.
 @immutable
 class SearchCriterion {
@@ -53,17 +53,20 @@ class SearchCriterion {
 ///
 /// A chip's whole target removes its criterion: that is its only action, so
 /// a keyboard user reaches it as one button, and a screen reader hears
-/// "Remove Tag: Workshop", then "Tag: Workshop removed" once it is. Criteria that do not fit fold into "+N more",
-/// which opens the tool holding the first criterion it hides. With
-/// [advancedPanel] set, Advanced shows last as one chip that opens its
-/// editor: its groups are never split into chips, because AND, OR and NOT
-/// groups cannot be removed one leaf at a time without changing what the
-/// others mean. It is never folded.
+/// "Remove Tag: Workshop", then "Tag: Workshop removed" once it is.
+/// Criteria that do not fit fold into "+N more", which opens the tool
+/// holding the first criterion it hides.
+///
+/// After them come the tools that apply as a whole, each one chip that opens
+/// its panel, never folded and never removed from here (the maintainer's
+/// decision, #3087): By phrase ([byPhrasePanel]) and Advanced
+/// ([advancedPanel]), whose AND, OR and NOT groups cannot be removed one
+/// leaf at a time without changing what the others mean.
 ///
 /// The chips fill the line edge to edge. Which ones fit is measured from
 /// their labels at the current text size; at the default size the row never
-/// takes a second line. Only when even one criterion, "+N more" and Advanced
-/// cannot share a line (very large text on a phone) does it wrap.
+/// takes a second line. Only when even one criterion, "+N more" and the tool
+/// chips cannot share a line (very large text on a phone) does it wrap.
 ///
 /// With nothing to show it builds nothing, so a search with no filters pays
 /// no height for it.
@@ -76,6 +79,7 @@ class ActiveCriteriaRow extends StatefulWidget {
     required this.criteria,
     required this.bar,
     required this.fallbackPanel,
+    this.byPhrasePanel,
     this.advancedPanel,
   });
 
@@ -85,11 +89,14 @@ class ActiveCriteriaRow extends StatefulWidget {
   /// The toggle that takes focus when the last chip goes: Filters.
   final Key fallbackPanel;
 
+  /// The By phrase tool, while its rows apply; null shows no By phrase chip.
+  final Key? byPhrasePanel;
+
   /// The Advanced tool, while its query applies; null shows no Advanced chip.
   final Key? advancedPanel;
 
   /// Horizontal space a removable chip takes besides its label's text, and
-  /// an action chip ("+N more", Advanced): the chips built here measure 36
+  /// an action chip ("+N more", By phrase, Advanced): the chips built here measure 36
   /// and 18 at any text size (their padding and ✕ do not scale), and each
   /// has 2 more for rounding. `active_criteria_row_test.dart` checks that no
   /// chip is given less than it needs, and that none is folded that fits.
@@ -106,6 +113,7 @@ class ActiveCriteriaRow extends StatefulWidget {
 class _ActiveCriteriaRowState extends State<ActiveCriteriaRow> {
   final Map<String, FocusNode> _focus = {};
   final FocusNode _moreFocus = FocusNode(debugLabel: 'criteria +N more');
+  final FocusNode _byPhraseFocus = FocusNode(debugLabel: 'criteria By phrase');
   final FocusNode _advancedFocus = FocusNode(debugLabel: 'criteria Advanced');
 
   /// The focus nodes of the chips last built, in order.
@@ -132,6 +140,7 @@ class _ActiveCriteriaRowState extends State<ActiveCriteriaRow> {
       node.dispose();
     }
     _moreFocus.dispose();
+    _byPhraseFocus.dispose();
     _advancedFocus.dispose();
     super.dispose();
   }
@@ -171,12 +180,30 @@ class _ActiveCriteriaRowState extends State<ActiveCriteriaRow> {
   @override
   Widget build(BuildContext context) {
     final criteria = widget.criteria;
-    final advanced = widget.advancedPanel;
-    if (criteria.isEmpty && advanced == null) {
+    final l10n = AppLocalizations.of(context);
+    // The tools that apply as a whole: one chip each, last, never folded.
+    final tools = [
+      if (widget.byPhrasePanel case final panel?)
+        (
+          key: const ValueKey('criteria-by-phrase'),
+          label: l10n.collectionByPhraseTitle,
+          semantics: l10n.searchCriteriaByPhraseSemantics,
+          focus: _byPhraseFocus,
+          panel: panel,
+        ),
+      if (widget.advancedPanel case final panel?)
+        (
+          key: const ValueKey('criteria-advanced'),
+          label: l10n.collectionAdvancedTitle,
+          semantics: l10n.searchCriteriaAdvancedSemantics,
+          focus: _advancedFocus,
+          panel: panel,
+        ),
+    ];
+    if (criteria.isEmpty && tools.isEmpty) {
       _shown = const [];
       return const SizedBox.shrink();
     }
-    final l10n = AppLocalizations.of(context);
     final style =
         ChipTheme.of(context).labelStyle ??
         Theme.of(context).textTheme.labelLarge;
@@ -201,10 +228,10 @@ class _ActiveCriteriaRowState extends State<ActiveCriteriaRow> {
     double moreWidth(int hidden) =>
         textWidth(l10n.searchCriteriaMore(hidden)) +
         ActiveCriteriaRow.actionChrome;
-    final advancedWidth = advanced == null
-        ? 0.0
-        : textWidth(l10n.collectionAdvancedTitle) +
-              ActiveCriteriaRow.actionChrome;
+    final toolWidths = [
+      for (final tool in tools)
+        textWidth(tool.label) + ActiveCriteriaRow.actionChrome,
+    ];
 
     return Padding(
       padding: const EdgeInsets.fromLTRB(
@@ -222,7 +249,7 @@ class _ActiveCriteriaRowState extends State<ActiveCriteriaRow> {
             final widths = [
               for (var i = 0; i < shown; i++) natural[i],
               if (shown < criteria.length) moreWidth(criteria.length - shown),
-              if (advanced != null) advancedWidth,
+              ...toolWidths,
             ];
             return (shown: shown, widths: widths);
           }
@@ -291,15 +318,15 @@ class _ActiveCriteriaRowState extends State<ActiveCriteriaRow> {
               ),
             );
           }
-          if (advanced != null) {
-            nodes.add(_advancedFocus);
+          for (final tool in tools) {
+            nodes.add(tool.focus);
             children.add(
               _ActionCriteriaChip(
-                key: const ValueKey('criteria-advanced'),
-                label: l10n.collectionAdvancedTitle,
-                semanticsLabel: l10n.searchCriteriaAdvancedSemantics,
-                focusNode: _advancedFocus,
-                onPressed: () => widget.bar.open(advanced),
+                key: tool.key,
+                label: tool.label,
+                semanticsLabel: tool.semantics,
+                focusNode: tool.focus,
+                onPressed: () => widget.bar.open(tool.panel),
               ),
             );
           }

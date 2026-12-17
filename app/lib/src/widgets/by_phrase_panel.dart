@@ -60,26 +60,6 @@ class ByPhrasePanel extends StatelessWidget {
     return l10n.collectionByPhraseCaption(ordinal, label);
   }
 
-  /// A picked move's name, as its chip here and in the row of active
-  /// criteria shows it: its name in [dialect] (canonical when null), its form
-  /// named when another form's figure is named alike ("circle · English
-  /// (ECD)"); an id the taxonomy does not know is shown as it is.
-  static String moveDisplayName(
-    BuildContext context,
-    Taxonomy taxonomy,
-    Dialect? dialect,
-    String moveId,
-  ) => taxonomy.resolve(moveId) == null
-      ? moveId
-      : moveLabelWithForm(
-          context,
-          taxonomy,
-          moveId,
-          FigureRenderer(
-            taxonomy,
-          ).displayMoveName(moveId, dialect ?? Dialect.canonical),
-        );
-
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
@@ -189,7 +169,16 @@ class _MoveMultiField extends StatelessWidget {
   /// suggestion that added it read, its form named when another form's
   /// figure is named alike ("circle · English (ECD)").
   String _displayName(BuildContext context, String moveId) =>
-      ByPhrasePanel.moveDisplayName(context, taxonomy, dialect, moveId);
+      taxonomy.resolve(moveId) == null
+      ? moveId
+      : moveLabelWithForm(
+          context,
+          taxonomy,
+          moveId,
+          FigureRenderer(
+            taxonomy,
+          ).displayMoveName(moveId, dialect ?? Dialect.canonical),
+        );
 
   @override
   Widget build(BuildContext context) {

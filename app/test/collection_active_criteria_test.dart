@@ -18,6 +18,7 @@ import 'package:compendium_app/src/data/sort_ignore_articles_scope.dart';
 import 'package:compendium_app/src/screens/dance_list_screen.dart';
 import 'package:compendium_app/src/widgets/active_criteria_row.dart';
 import 'package:compendium_app/src/widgets/advanced_query_builder.dart';
+import 'package:compendium_app/src/widgets/by_phrase_panel.dart';
 import 'package:compendium_app/src/widgets/dance_list_tile.dart';
 
 import 'support/l10n_harness.dart';
@@ -258,24 +259,18 @@ void main() {
     );
     expect(find.text('Filters · 1'), findsOneWidget);
     expect(find.text('By phrase · 1'), findsOneWidget);
-    expect(
-      find.descendant(
-        of: _criterion('in-A1-petronella'),
-        matching: find.text('Phrase 1: petronella'),
-      ),
-      findsOneWidget,
-    );
+    expect(find.byKey(const ValueKey('criteria-by-phrase')), findsOneWidget);
     expect(find.text('Advanced (on)'), findsOneWidget);
     expect(find.byKey(const ValueKey('criteria-advanced')), findsOneWidget);
   });
 
-  testWidgets('a By phrase move is a chip of its own, and removing it keeps '
-      'the other move, the filters and Advanced', (tester) async {
+  testWidgets('By phrase is one chip that opens its panel; removing a filter '
+      'announces it and leaves By phrase as it was', (tester) async {
     final semantics = tester.ensureSemantics();
     final repos = openTestRepositories();
     await _seedTags(repos);
     await repos.dances.create(
-      _dance('d1', 'Lantern Waltz', tagIds: ['t2', 't3']),
+      _dance('d1', 'Lantern Waltz', tagIds: ['t1', 't2', 't3']),
     );
     await repos.dances.create(
       _dance('d4', 'Lantern Swing', tagIds: ['t2', 't3'], a1: 'swing'),
@@ -283,16 +278,27 @@ void main() {
     await _pumpScreen(tester, repos);
     final search = _builtSearch();
     search.byPhrase.exclude['B2'] = ['petronella'];
+    search.facets.setTag('t1', selected: true);
     _list(tester).applyPanelState(search);
     await tester.pumpAndSettle();
     expect(_listedIds(tester), {'d1'});
+
+    // One chip for the whole of By phrase, after the filters, never split.
+    final byPhrase = find.byKey(const ValueKey('criteria-by-phrase'));
+    expect(byPhrase, findsOneWidget);
     expect(
-      find.descendant(
-        of: _criterion('not-B2-petronella'),
-        matching: find.text('Not in phrase 4: petronella'),
-      ),
+      find.descendant(of: byPhrase, matching: find.text('By phrase')),
       findsOneWidget,
     );
+    expect(
+      find.bySemanticsLabel('By phrase search is on. Edit it'),
+      findsOneWidget,
+    );
+    expect(
+      tester.getTopLeft(byPhrase).dx,
+      greaterThan(tester.getTopLeft(_criterion('tag-t2')).dx),
+    );
+    expect(find.byType(InputChip), findsNWidgets(2));
 
     final announcements = <String>[];
     tester.binding.defaultBinaryMessenger.setMockDecodedMessageHandler<dynamic>(
@@ -309,21 +315,18 @@ void main() {
             null,
           ),
     );
-    expect(
-      find.bySemanticsLabel('Remove Phrase 1: petronella'),
-      findsOneWidget,
-    );
-    await tester.tap(_criterion('in-A1-petronella'));
+    expect(find.bySemanticsLabel('Remove Tag: Workshop'), findsOneWidget);
+    await tester.tap(_criterion('tag-t1'));
     await tester.pumpAndSettle();
+    expect(announcements, ['Tag: Workshop removed']);
+    expect(_listedIds(tester), {'d1'});
+    expect(find.text('By phrase · 2'), findsOneWidget);
+    expect(byPhrase, findsOneWidget);
 
-    expect(announcements, ['Phrase 1: petronella removed']);
-    expect(_listedIds(tester), {'d1', 'd4'});
-    expect(_criterion('in-A1-petronella'), findsNothing);
-    expect(_criterion('not-B2-petronella'), findsOneWidget);
-    expect(_criterion('tag-t2'), findsOneWidget);
-    expect(find.text('By phrase · 1'), findsOneWidget);
-    expect(find.byKey(const ValueKey('criteria-advanced')), findsOneWidget);
-    expect(_fieldText(tester), 'Lantern');
+    expect(find.byType(ByPhrasePanel), findsNothing);
+    await tester.tap(byPhrase);
+    await tester.pumpAndSettle();
+    expect(find.byType(ByPhrasePanel), findsOneWidget);
     semantics.dispose();
   });
 

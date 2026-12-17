@@ -231,16 +231,16 @@ use it. A source selector appears under the row so you can choose which archive
 to search.
 
 While any filter is on, a row under the buttons names each one as a chip, such
-as **Tag: Workshop**, or **Phrase 1: Balance** for a **By phrase** move, so you
-can see what is narrowing the list without opening a panel. Tap a chip (or its
-**✕**) to remove just that one: your search text, your other filters and
-**Advanced** stay as they are. The row stays on one line: chips that don't fit
-are counted in a **+N more** chip, which opens the panel that lists them. An
-**Advanced** query shows as one **Advanced** chip that opens its editor; its
-groups are never split into separate chips. The row isn't there when no filter
-is on, and while **Online search** is on it shows only what the archive you are
-searching can use. With a screen reader, each chip says what it removes
-("Remove Tag: Workshop"), and then that it was removed.
+as **Tag: Workshop**, so you can see what is narrowing the list without opening
+a panel. Tap a chip (or its **✕**) to remove just that filter: your search
+text, your other filters, **By phrase** and **Advanced** stay as they are. The
+row stays on one line: filters that don't fit are counted in a **+N more**
+chip, which opens **Filters** so you can see them all. While **By phrase** or
+**Advanced** is in use, it shows at the end of the row as one chip that opens
+its panel; their rows are never split into separate chips. The row isn't there
+when no filter is on, and while **Online search** is on it shows only what the
+archive you are searching can use. With a screen reader, each chip says what it
+removes ("Remove Tag: Workshop"), and then that it was removed.
 
 The **✕** in the search box, **Clear text, filters, By phrase and Advanced**,
 clears the whole search at once.

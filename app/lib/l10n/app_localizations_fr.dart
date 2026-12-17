@@ -4805,6 +4805,10 @@ class AppLocalizationsFr extends AppLocalizations {
       'La recherche avancée est activée. La modifier';
 
   @override
+  String get searchCriteriaByPhraseSemantics =>
+      'La recherche par phrase est activée. La modifier';
+
+  @override
   String get searchCriterionTag => 'Tag';
 
   @override
@@ -4874,26 +4878,6 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String searchCriterionEqualTo(String value) {
     return 'égal à $value';
-  }
-
-  @override
-  String searchCriterionPhraseMatch(int number, String move) {
-    return 'Phrase $number : $move';
-  }
-
-  @override
-  String searchCriterionPhraseExclude(int number, String move) {
-    return 'Pas dans la phrase $number : $move';
-  }
-
-  @override
-  String searchCriterionNamedPhraseMatch(String phrase, String move) {
-    return '$phrase : $move';
-  }
-
-  @override
-  String searchCriterionNamedPhraseExclude(String phrase, String move) {
-    return 'Pas dans $phrase : $move';
   }
 
   @override

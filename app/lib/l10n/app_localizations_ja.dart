@@ -4519,6 +4519,9 @@ class AppLocalizationsJa extends AppLocalizations {
   String get searchCriteriaAdvancedSemantics => '詳細検索がオンです。編集する';
 
   @override
+  String get searchCriteriaByPhraseSemantics => 'フレーズで絞り込みがオンです。編集する';
+
+  @override
   String get searchCriterionTag => 'タグ';
 
   @override
@@ -4587,26 +4590,6 @@ class AppLocalizationsJa extends AppLocalizations {
   @override
   String searchCriterionEqualTo(String value) {
     return '$valueと等しい';
-  }
-
-  @override
-  String searchCriterionPhraseMatch(int number, String move) {
-    return 'フレーズ$number：$move';
-  }
-
-  @override
-  String searchCriterionPhraseExclude(int number, String move) {
-    return 'フレーズ$number以外：$move';
-  }
-
-  @override
-  String searchCriterionNamedPhraseMatch(String phrase, String move) {
-    return '$phrase：$move';
-  }
-
-  @override
-  String searchCriterionNamedPhraseExclude(String phrase, String move) {
-    return '$phrase以外：$move';
   }
 
   @override

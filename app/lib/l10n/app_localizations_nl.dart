@@ -4763,6 +4763,10 @@ class AppLocalizationsNl extends AppLocalizations {
       'Geavanceerd zoeken staat aan. Bewerken';
 
   @override
+  String get searchCriteriaByPhraseSemantics =>
+      'Zoeken per frase staat aan. Bewerken';
+
+  @override
   String get searchCriterionTag => 'Tag';
 
   @override
@@ -4832,26 +4836,6 @@ class AppLocalizationsNl extends AppLocalizations {
   @override
   String searchCriterionEqualTo(String value) {
     return 'gelijk aan $value';
-  }
-
-  @override
-  String searchCriterionPhraseMatch(int number, String move) {
-    return 'Frase $number: $move';
-  }
-
-  @override
-  String searchCriterionPhraseExclude(int number, String move) {
-    return 'Niet in frase $number: $move';
-  }
-
-  @override
-  String searchCriterionNamedPhraseMatch(String phrase, String move) {
-    return '$phrase: $move';
-  }
-
-  @override
-  String searchCriterionNamedPhraseExclude(String phrase, String move) {
-    return 'Niet in $phrase: $move';
   }
 
   @override

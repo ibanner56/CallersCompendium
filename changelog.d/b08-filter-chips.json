@@ -3,7 +3,7 @@
   "user_visible": true,
   "app": {
     "added": [
-      "While a filter is on, the Collection and the dance picker name each one as a chip under the search tools, such as \"Tag: Workshop\" or, for a By phrase move, \"Phrase 1: Balance\". Tap a chip to remove just that one and keep the rest of your search. Filters that don't fit on the line are counted in \"+N more\", and an Advanced query shows as one chip that opens its editor."
+      "While a filter is on, the Collection and the dance picker name each one as a chip under the search tools, such as \"Tag: Workshop\". Tap a chip to remove just that filter and keep the rest of your search. Filters that don't fit on the line are counted in \"+N more\", and By phrase or Advanced, while in use, each show as one chip that opens its panel."
     ],
     "changed": [
       "The ✕ in the search box now says what it clears: the text, every filter, By phrase and Advanced.",

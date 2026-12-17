@@ -6072,7 +6072,7 @@
   },
   "searchCriteriaMore": "{count, plural, other{+{count} more}}",
   "@searchCriteriaMore": {
-    "description": "Chip at the end of the row of active criteria standing for the criteria that do not fit on its one line; opens the panel that holds the first of them (Filters, or By phrase), which lists them all. Kept short.",
+    "description": "Chip in the row of active criteria standing for the filters that do not fit on its one line; opens the Filters panel, which lists them all. Kept short.",
     "placeholders": {
       "count": {
         "type": "int",
@@ -6093,6 +6093,10 @@
   "searchCriteriaAdvancedSemantics": "Advanced search is on. Edit it",
   "@searchCriteriaAdvancedSemantics": {
     "description": "What screen readers hear for the Advanced chip in the row of active criteria, which opens the Advanced editor; Advanced groups are never split into separate chips."
+  },
+  "searchCriteriaByPhraseSemantics": "By phrase search is on. Edit it",
+  "@searchCriteriaByPhraseSemantics": {
+    "description": "What screen readers hear for the By phrase chip in the row of active criteria, which opens the By phrase panel; By phrase rows are not split into separate chips."
   },
   "searchCriterionTag": "Tag",
   "@searchCriterionTag": {
@@ -6239,62 +6243,6 @@
       "value": {
         "type": "String",
         "example": "5"
-      }
-    }
-  },
-  "searchCriterionPhraseMatch": "Phrase {number}: {move}",
-  "@searchCriterionPhraseMatch": {
-    "description": "A By phrase criterion in the row of active criteria: dances must have {move} in the phrase at place {number} of the standard four (A1, A2, B1, B2), as in \"Phrase 1: Balance\".",
-    "placeholders": {
-      "number": {
-        "type": "int",
-        "example": "1"
-      },
-      "move": {
-        "type": "String",
-        "example": "balance"
-      }
-    }
-  },
-  "searchCriterionPhraseExclude": "Not in phrase {number}: {move}",
-  "@searchCriterionPhraseExclude": {
-    "description": "A By phrase criterion in the row of active criteria: dances must not have {move} in the phrase at place {number} of the standard four (A1, A2, B1, B2), as in \"Not in phrase 1: Swing\".",
-    "placeholders": {
-      "number": {
-        "type": "int",
-        "example": "1"
-      },
-      "move": {
-        "type": "String",
-        "example": "swing"
-      }
-    }
-  },
-  "searchCriterionNamedPhraseMatch": "{phrase}: {move}",
-  "@searchCriterionNamedPhraseMatch": {
-    "description": "A By phrase criterion in the row of active criteria for a phrase outside the standard four, named by its own label (an English dance's C1, say), as in \"C1: Balance\".",
-    "placeholders": {
-      "phrase": {
-        "type": "String",
-        "example": "C1"
-      },
-      "move": {
-        "type": "String",
-        "example": "balance"
-      }
-    }
-  },
-  "searchCriterionNamedPhraseExclude": "Not in {phrase}: {move}",
-  "@searchCriterionNamedPhraseExclude": {
-    "description": "A By phrase \"do not match\" criterion in the row of active criteria for a phrase outside the standard four, named by its own label, as in \"Not in C1: Swing\".",
-    "placeholders": {
-      "phrase": {
-        "type": "String",
-        "example": "C1"
-      },
-      "move": {
-        "type": "String",
-        "example": "swing"
       }
     }
   },

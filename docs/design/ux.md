@@ -113,19 +113,19 @@ Visual design: Material 3 adaptive (Flutter), light/dark/high-contrast themes.*
   builder (ContraDB ez-query lesson: common cases one-tap, advanced tree
   behind "advanced").
 - Under the row of search tools, a row of active criteria (#3087) names each
-  Filters selection and each By phrase move as a removable chip ("Tag:
-  Workshop", "Phrase 1: Balance"), built from the search state itself; the
-  whole chip removes only that one, and screen readers hear symbols spelled
-  out and a "removed" announcement. It stays on one line at default text
-  size, filled edge to edge, folding what doesn't fit into "+N more" (which
-  opens the panel holding it); Advanced is one chip that opens its editor, never
-  split into its groups. It takes no space with no filter on, and the dance
-  picker shows the same row (a host's event-rule marks and its dances left
-  out by id are not criteria). The search box's ✕ is labelled for all it
-  clears: text, Filters, By phrase and Advanced.
+  Filters selection as a removable chip ("Tag: Workshop"), built from the
+  search state itself; the whole chip removes only that one, and screen
+  readers hear symbols spelled out and a "removed" announcement. It stays on
+  one line at default text size, filled edge to edge, folding what doesn't
+  fit into "+N more" (which opens Filters); By phrase and Advanced each show
+  as one chip that opens its panel, never split and never folded (maintainer
+  decision). It takes no space with no filter on, and the dance picker
+  shows the same row (a host's event-rule marks and its dances left out by
+  id are not criteria). The search box's ✕ is labelled for all it clears:
+  text, Filters, By phrase and Advanced.
 - The row of search tools (with the online source selector and the row of
-  active criteria) and the result count are pinned headers in the Collection's scroll view; the open tool's
-  panel scrolls between them. Each stays pinned only while the pinned headers
+  active criteria) and the result count are pinned headers in the
+  Collection's scroll view; the open tool's panel scrolls between them. Each stays pinned only while the pinned headers
   together cover at most half the list's viewport, so large text on a short
   screen falls back to scrolling (`PinnedWhileRoomSliver`).
 - Search input is dialect-canonicalized; result counts announced politely to AT.

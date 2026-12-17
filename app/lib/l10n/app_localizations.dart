@@ -7313,7 +7313,7 @@ abstract class AppLocalizations {
   /// **'Remove {criterion}'**
   String searchCriterionRemove(String criterion);
 
-  /// Chip at the end of the row of active criteria standing for the criteria that do not fit on its one line; opens the panel that holds the first of them (Filters, or By phrase), which lists them all. Kept short.
+  /// Chip in the row of active criteria standing for the filters that do not fit on its one line; opens the Filters panel, which lists them all. Kept short.
   ///
   /// In en, this message translates to:
   /// **'{count, plural, other{+{count} more}}'**
@@ -7330,6 +7330,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Advanced search is on. Edit it'**
   String get searchCriteriaAdvancedSemantics;
+
+  /// What screen readers hear for the By phrase chip in the row of active criteria, which opens the By phrase panel; By phrase rows are not split into separate chips.
+  ///
+  /// In en, this message translates to:
+  /// **'By phrase search is on. Edit it'**
+  String get searchCriteriaByPhraseSemantics;
 
   /// The name of one tag criterion in the row of active criteria, as in "Tag: Workshop" (the Filters panel's section is the plural "Tags").
   ///
@@ -7414,30 +7420,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'equal to {value}'**
   String searchCriterionEqualTo(String value);
-
-  /// A By phrase criterion in the row of active criteria: dances must have {move} in the phrase at place {number} of the standard four (A1, A2, B1, B2), as in "Phrase 1: Balance".
-  ///
-  /// In en, this message translates to:
-  /// **'Phrase {number}: {move}'**
-  String searchCriterionPhraseMatch(int number, String move);
-
-  /// A By phrase criterion in the row of active criteria: dances must not have {move} in the phrase at place {number} of the standard four (A1, A2, B1, B2), as in "Not in phrase 1: Swing".
-  ///
-  /// In en, this message translates to:
-  /// **'Not in phrase {number}: {move}'**
-  String searchCriterionPhraseExclude(int number, String move);
-
-  /// A By phrase criterion in the row of active criteria for a phrase outside the standard four, named by its own label (an English dance's C1, say), as in "C1: Balance".
-  ///
-  /// In en, this message translates to:
-  /// **'{phrase}: {move}'**
-  String searchCriterionNamedPhraseMatch(String phrase, String move);
-
-  /// A By phrase "do not match" criterion in the row of active criteria for a phrase outside the standard four, named by its own label, as in "Not in C1: Swing".
-  ///
-  /// In en, this message translates to:
-  /// **'Not in {phrase}: {move}'**
-  String searchCriterionNamedPhraseExclude(String phrase, String move);
 
   /// Result count of local dances matching the current query.
   ///
