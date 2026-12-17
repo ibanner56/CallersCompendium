@@ -6,12 +6,17 @@
 
 App Store Connect refuses screenshots with an alpha channel, and both
 simulator and emulator captures are RGBA. `flatten` drops the channel and
-refuses (AssertionError, file untouched) any image with a pixel whose alpha
-is below 255, since dropping it would change how that pixel looks. Handles
-8-bit, non-interlaced RGB and RGBA PNGs, which is what `simctl io screenshot`
-and `adb exec-out screencap -p` write; anything else fails the assertion on
-the header.
+refuses, leaving the file untouched and exiting 1, any image with a pixel
+whose alpha is below 255 or with a tRNS chunk, since dropping either would
+change how a pixel looks. It reads 8-bit, non-interlaced RGB and RGBA PNGs,
+which is what `simctl io screenshot` and `adb exec-out screencap -p` write,
+and refuses anything else the same way.
+
+The rewritten file keeps only IHDR, IDAT and IEND: ancillary chunks such as
+sRGB, sBIT and eXIf are dropped. Untagged PNGs are read as sRGB, which is
+what the captures declare.
 """
+import os
 import struct
 import sys
 import zlib
@@ -19,10 +24,19 @@ import zlib
 SIGNATURE = b'\x89PNG\r\n\x1a\n'
 
 
+class PngError(Exception):
+    pass
+
+
+def require(ok, message):
+    if not ok:
+        raise PngError(message)
+
+
 def read(path):
     data = open(path, 'rb').read()
-    assert data[:8] == SIGNATURE, path + ' is not a PNG'
-    i, idat, meta = 8, b'', None
+    require(data[:8] == SIGNATURE, path + ' is not a PNG')
+    i, idat, meta, trns = 8, b'', None, False
     while i < len(data):
         n, = struct.unpack('>I', data[i:i + 4])
         kind, body = data[i + 4:i + 8], data[i + 8:i + 8 + n]
@@ -31,13 +45,19 @@ def read(path):
             meta = struct.unpack('>IIBBBBB', body)
         elif kind == b'IDAT':
             idat += body
+        elif kind == b'tRNS':
+            trns = True
+    require(meta is not None, path + ' has no IHDR chunk')
     w, h, depth, colour, _, _, interlace = meta
-    assert depth == 8 and interlace == 0 and colour in (2, 6), '%s: unsupported PNG %r' % (path, meta)
+    require(depth == 8 and interlace == 0 and colour in (2, 6), '%s: unsupported PNG %r' % (path, meta))
+    require(not trns, path + ' has a tRNS chunk')
     bpp = 3 if colour == 2 else 4
     raw, stride = zlib.decompress(idat), w * bpp
     rows, prev, p = [], bytearray(stride), 0
     for _ in range(h):
+        require(p + 1 + stride <= len(raw), path + ' is truncated')
         f, line = raw[p], bytearray(raw[p + 1:p + 1 + stride])
+        require(f <= 4, '%s: unknown filter type %d' % (path, f))
         p += 1 + stride
         for x in range(stride):
             a = line[x - bpp] if x >= bpp else 0
@@ -66,9 +86,12 @@ def write_rgb(path, w, h, bpp, rows):
     def chunk(kind, body):
         return struct.pack('>I', len(body)) + kind + body + struct.pack('>I', zlib.crc32(kind + body) & 0xffffffff)
 
-    with open(path, 'wb') as f:
-        f.write(SIGNATURE + chunk(b'IHDR', struct.pack('>IIBBBBB', w, h, 8, 2, 0, 0, 0))
-                + chunk(b'IDAT', zlib.compress(bytes(out), 9)) + chunk(b'IEND', b''))
+    png = (SIGNATURE + chunk(b'IHDR', struct.pack('>IIBBBBB', w, h, 8, 2, 0, 0, 0))
+           + chunk(b'IDAT', zlib.compress(bytes(out), 9)) + chunk(b'IEND', b''))
+    tmp = path + '.tmp'
+    with open(tmp, 'wb') as f:
+        f.write(png)
+    os.replace(tmp, path)
 
 
 def min_alpha(bpp, rows):
@@ -79,14 +102,18 @@ def main(argv):
     if len(argv) < 3 or argv[1] not in ('info', 'flatten'):
         print(__doc__)
         return 2
-    for path in argv[2:]:
-        w, h, colour, bpp, rows = read(path)
-        if argv[1] == 'info':
-            print(path, w, h, 'RGBA' if bpp == 4 else 'RGB', 'minalpha=%d' % min_alpha(bpp, rows))
-        else:
-            assert min_alpha(bpp, rows) == 255, path + ' has transparency; not flattened'
-            write_rgb(path, w, h, bpp, rows)
-            print('flattened', path)
+    try:
+        for path in argv[2:]:
+            w, h, colour, bpp, rows = read(path)
+            if argv[1] == 'info':
+                print(path, w, h, 'RGBA' if bpp == 4 else 'RGB', 'minalpha=%d' % min_alpha(bpp, rows))
+            else:
+                require(min_alpha(bpp, rows) == 255, path + ' has transparency; not flattened')
+                write_rgb(path, w, h, bpp, rows)
+                print('flattened', path)
+    except PngError as e:
+        print('error:', e, file=sys.stderr)
+        return 1
     return 0
 
 

@@ -88,9 +88,12 @@ These are the things needed **regardless** of store. Knock them out first.
   [`listing-copy.md`](listing-copy.md). If the app's new base-language set is
   ready, plan to add matching **localized listings** later (both stores let you
   add locales incrementally — you do **not** need them for the first beta).
-- [ ] **Screenshots on real devices, at the sizes each store demands.** Play's
-  phone and tablet sets are done (the Play checklist, section 3); **Apple's
-  iPhone and iPad sets are still to do** ([`app-store.md`](app-store.md#screenshot-sizes-apple-current)).
+- [ ] **Screenshots at the sizes each store demands.** Play's phone and tablet
+  sets are uploaded (the Play checklist, section 3). The 1.0 sets for both
+  stores, taken on simulators and emulators from the v1.0.0-beta tag, are in
+  [`tools/store-screenshots/`](../../../tools/store-screenshots/README.md);
+  **Apple's iPhone and iPad sets are still to upload**
+  ([`app-store.md`](app-store.md#screenshot-sizes-apple-current)).
   You need them from Perform mode, Collection, Programs, and Dialect. Capture on:
   - iPhone (a 6.9"/6.7" class device) and iPad (12.9"/13" class) — Apple requires
     at least one set per device family you support.

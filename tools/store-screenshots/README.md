@@ -22,7 +22,8 @@ and dark mode; Perform has its own dark stage look in either.
 1. `01-collection-search` (light): the collection searched for "petronella".
 2. `02-dance-detail` (dark): a dance's figures.
 3. `03-program-matrix` (dark): Friday Night Contra's figure matrix.
-4. `04-perform` (Perform, landscape on tablets): slot 1 of the program.
+4. `04-perform` on phones, `04-perform-landscape` on tablets (Perform):
+   slot 1 of the program.
 5. `05-dialect-editor` (light): a copy of the Larks/Robins dialect, opened
    with "Duplicate to customize".
 6. `06-import-review` (dark): re-importing a published collection, every
@@ -31,12 +32,23 @@ and dark mode; Perform has its own dark stage look in either.
 
 ## The library
 
-`demo-library-backup.json` is an app backup (backup version 1, core schema 8):
-the five collections offered under Settings > Published collections, imported
-with duplicates skipped, and the program "Friday Night Contra" of eleven dances
-drawn from them with a break after the sixth. It holds no contact details. A
-restore does not mark those collections as installed, so the import screen
-offers them again.
+`demo-library-backup.json` is an app backup (backup version 1, core schema 8)
+of 368 dances and one program:
+
+| Source | Dances | Licence in its provenance record |
+| --- | --- | --- |
+| Published collection `easy-contras` | 115 | none: choreography only |
+| Published collection `midwest-folklore` | 107 | none: choreography only |
+| Published collection `foda-2` | 53 | CC0-1.0 |
+| Published collection `foda-1` | 50 | CC0-1.0 |
+| Published collection `son-of-shadrack` | 42 | none: choreography only |
+| First-run sample, The Baby Rose | 1 | (contradb seed) |
+
+The choreography-only dances carry no calling notes, walkthroughs or links;
+only the CC0 dances and the sample do. The program, "Friday Night Contra", holds eleven of
+these dances with a break after the sixth. The backup holds no contact
+details. A restore does not mark the collections as installed, so the import
+screen offers them again.
 
 Restore it in the app with Settings > General > Restore from a backup >
 Choose file > Replace all data.
@@ -50,7 +62,7 @@ what the capturing session did.
 - **Build.** The v1.0.0-beta tag with `debugShowCheckedModeBanner: false` set
   on the app's `MaterialApp`: a debug build for the iOS Simulator, and a
   profile APK for the Android emulators, since no release keystore was
-  available. Neither build changes what the screens show.
+  available. Neither made a visible difference to these shots.
 - **Status bars.** `xcrun simctl status_bar <device> override --time 9:41`
   with full battery and Wi-Fi; on Android, system UI demo mode (clock 09:41,
   full battery, Wi-Fi only, notifications hidden). The iPad's status bar shows

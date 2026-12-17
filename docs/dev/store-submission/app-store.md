@@ -102,7 +102,10 @@ need all of this for the eventual public release. Fill these in ASC → your app
 
 ### Screenshot sizes (Apple, current)
 
-You must upload at least one screenshot set for **each device family you ship**:
+You must upload at least one screenshot set for **each device family you ship**.
+The 1.0 iPhone 6.9" and iPad 13" sets are captured, flattened to RGB, in
+[`tools/store-screenshots/captures/`](../../../tools/store-screenshots/README.md);
+the boxes below tick when they are uploaded.
 
 - [ ] **iPhone** — a **6.9-inch** display set (e.g. iPhone 16 Pro Max class); one
   6.9" set now satisfies the iPhone requirement. 1320×2868 or 2868×1320.

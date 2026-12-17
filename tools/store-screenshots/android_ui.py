@@ -11,7 +11,9 @@ the substring, case-insensitively, and exits 1 if there is none.
 Taps only: `adb shell input keyevent` takes Android out of touch mode, and the
 app then draws a keyboard-focus ring round the whole window, which ends up in
 the capture. Hide the soft keyboard with the navigation bar's chevron instead.
-Uses the first device `adb` sees; run one emulator at a time.
+Runs plain `adb`, which refuses to act when more than one device is attached:
+run one emulator at a time, or set ANDROID_SERIAL. adb is found under
+$ANDROID_HOME, or the Android Studio default on macOS.
 """
 import os
 import re
@@ -26,6 +28,7 @@ ADB = os.path.join(os.environ.get('ANDROID_HOME', os.path.expanduser('~/Library/
 def dump():
     subprocess.run([ADB, 'shell', 'uiautomator', 'dump', '/sdcard/ui.xml'], capture_output=True, check=True)
     xml = subprocess.run([ADB, 'exec-out', 'cat', '/sdcard/ui.xml'], capture_output=True, check=True).stdout
+    subprocess.run([ADB, 'shell', 'rm', '-f', '/sdcard/ui.xml'], capture_output=True)
     return ET.fromstring(xml)
 
 
