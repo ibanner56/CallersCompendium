@@ -808,8 +808,8 @@ class _ProgramEditorScreenState extends State<ProgramEditorScreen>
   void initState() {
     super.initState();
     if (widget.isNew) _openDraftKeys.add(_newProgramDraftKey);
-    // Nothing listens to the tab change: Save shows on both tabs (#3074), and
-    // a switch must never schedule a commit or a save by itself.
+    // Nothing saves or schedules work on a tab change: Save shows on both tabs
+    // (#3074), and a switch must never commit or save by itself.
     _tabController = TabController(length: 2, vsync: this);
   }
 
@@ -3637,7 +3637,16 @@ class _ProgramEditorScreenState extends State<ProgramEditorScreen>
       await _save();
       return;
     }
-    _saveViaBuildPending = true;
+    // Back waits while this is under way (see the PopScope), so the save
+    // cannot later pop a Discard changes? dialog opened in the meantime.
+    setState(() => _saveViaBuildPending = true);
+    // [_save] cancels a queued auto-commit; on Matrix it runs only after the
+    // switch, which is long enough for that commit to fire first and the
+    // explicit save to write a second time. Hold it now, and put it back if
+    // the save is abandoned.
+    final heldAutoCommit = _autoCommitTimer?.isActive ?? false;
+    _autoCommitTimer?.cancel();
+    var proceed = false;
     try {
       if (!await _settleOnBuildTab()) return;
       // The frame that builds the Build page mounts its form.
@@ -3646,8 +3655,17 @@ class _ProgramEditorScreenState extends State<ProgramEditorScreen>
       if (!_loaded || _loadError != null || _pickerImporting || _leaving) {
         return;
       }
+      // A menu or dialog opened during the switch is on top: [_save] would
+      // pop it instead of the editor.
+      if (!(ModalRoute.of(context)?.isCurrent ?? true)) return;
+      proceed = true;
     } finally {
-      _saveViaBuildPending = false;
+      if (mounted) {
+        setState(() => _saveViaBuildPending = false);
+        if (!proceed && heldAutoCommit) _scheduleAutoCommit();
+      } else {
+        _saveViaBuildPending = false;
+      }
     }
     // [_save] pops the route on success: nothing may follow it here.
     await _save();
@@ -3682,9 +3700,11 @@ class _ProgramEditorScreenState extends State<ProgramEditorScreen>
 
   /// Moves the focus to the first field of the Build form that shows a
   /// validation error, and brings it into view, once the frame that shows
-  /// the message is built. `FormState.validate` does neither (#3074).
+  /// the message is built. `FormState.validate` does neither (#3074). A dance
+  /// preview covering the editor on a wide screen is closed first, so the
+  /// field with the focus is one the person can see.
   void _focusFirstInvalidField() {
-    scrollToFirstInvalidField(context, _formKey);
+    if (_previewPane == _PreviewPane.editor) _clearPreview();
     WidgetsBinding.instance.addPostFrameCallback((_) {
       final formContext = _formKey.currentContext;
       if (!mounted || formContext == null) return;
@@ -3713,6 +3733,9 @@ class _ProgramEditorScreenState extends State<ProgramEditorScreen>
 
       (formContext as Element).visitChildren(visit);
       target?.requestFocus();
+      // After the focus's own reveal of the caret, so this scroll, which
+      // shows the whole field and its message, is the one that stays.
+      scrollToFirstInvalidField(context, _formKey);
     });
   }
 
@@ -4119,9 +4142,18 @@ class _ProgramEditorScreenState extends State<ProgramEditorScreen>
     final editor = AwaitablePopScope(
       // Back waits while a leaving action runs: that action pops or replaces
       // this route itself, and a second pop would take the route underneath.
-      canPop: !_pickerImporting && !_leaving && !_dirty && !isPersistedNewRoute,
+      // It waits too while a Save from Matrix switches to Build, which ends
+      // in that save's own pop (#3074).
+      canPop:
+          !_pickerImporting &&
+          !_leaving &&
+          !_saveViaBuildPending &&
+          !_dirty &&
+          !isPersistedNewRoute,
       onPopInvokedWithResult: (didPop, result) async {
-        if (didPop || _pickerImporting || _leaving) return;
+        if (didPop || _pickerImporting || _leaving || _saveViaBuildPending) {
+          return;
+        }
         final ok = await _confirmDiscard();
         if (!context.mounted) return;
         if (ok) {
