@@ -292,7 +292,7 @@ class GalleryPalettes {
   static final ColorScheme everforestLight = _build(
     brightness: Brightness.light,
     surface: const Color(0xFFFDF6E3),
-    onSurface: const Color(0xFF5C6A72),
+    onSurface: const Color(0xFF59676F),
     primary: const Color(0xFF8DA101),
     secondary: const Color(0xFF35A77C),
     tertiary: const Color(0xFFDFA000),

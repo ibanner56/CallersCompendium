@@ -218,10 +218,12 @@ void main() {
             // The "Archived" chip (ProgramArchivedChip) is neutral.
             ('archived (outline)', scheme.outline),
           ]) {
-            // A chip sits on the canvas, or on a card or bottom sheet (Low).
+            // A chip sits on the canvas, on a card or bottom sheet (Low), or
+            // on the dance details card (surfaceContainer, #3082).
             for (final (tierRole, tier) in [
               ('surface', scheme.surface),
               ('surfaceContainerLow', scheme.surfaceContainerLow),
+              ('surfaceContainer', scheme.surfaceContainer),
             ]) {
               final tint = Color.alphaBlend(
                 token.withValues(alpha: AppThemeExtension.statusTintAlpha),
@@ -244,6 +246,7 @@ void main() {
             for (final (tierRole, tier) in [
               ('surface', scheme.surface),
               ('surfaceContainerLow', scheme.surfaceContainerLow),
+              ('surfaceContainer', scheme.surfaceContainer),
             ]) {
               expectRatio('$role border/$tierRole', token, tier, aaNonText);
             }

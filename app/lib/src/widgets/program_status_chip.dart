@@ -93,9 +93,10 @@ Color danceStatusColor(DanceStatus status, ThemeData theme) {
 /// ([AppThemeExtension.statusIconColor]). The
 /// label text uses the theme's `onSurface`, which clears WCAG AA (≥4.5:1)
 /// against the tinted fill in every bundled theme, including high contrast,
-/// when the chip sits on the canvas or on a card or sheet
-/// (`surfaceContainerLow`); `palette_contrast_test.dart` checks both. On the
-/// higher tiers (menus, dialogs) it is not guaranteed. Both
+/// when the chip sits on the canvas, on a card or sheet
+/// (`surfaceContainerLow`) or on the dance details card (`surfaceContainer`);
+/// `palette_contrast_test.dart` checks all three. On the higher tiers
+/// (dialogs) it is not guaranteed. Both
 /// [ProgramStatusChip] and [DanceStatusChip] delegate here so program and
 /// dance status render identically.
 class StatusChip extends StatelessWidget {

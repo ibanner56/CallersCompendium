@@ -139,8 +139,10 @@ class AppThemeExtension extends ThemeExtension<AppThemeExtension> {
 
   /// [token] eased toward the surface only as far as needed for the status
   /// chip's `onSurface` label to clear AA against the [statusTintAlpha] tint
-  /// (see `StatusChip`), laid over the canvas or over `surfaceContainerLow`,
-  /// the tier of the cards and bottom sheets a chip can sit on. `scheme.error`
+  /// (see `StatusChip`), laid over the canvas, over `surfaceContainerLow`
+  /// (the cards and bottom sheets a chip can sit on) or over
+  /// `surfaceContainer` (the dance details card, whose last child is the
+  /// choreography check's strip, #3082). `scheme.error`
   /// is derived to read as text on the surface, which can darken (or, on dark
   /// themes, lighten) the tint enough to pull the label below 4.5:1, and the
   /// same holds for onSurfaceVariant and tertiary behind Draft, Deprecated and
@@ -157,6 +159,10 @@ class AppThemeExtension extends ThemeExtension<AppThemeExtension> {
           Wcag.meetsAA(
             scheme.onSurface,
             Color.alphaBlend(tint, scheme.surfaceContainerLow),
+          ) &&
+          Wcag.meetsAA(
+            scheme.onSurface,
+            Color.alphaBlend(tint, scheme.surfaceContainer),
           )) {
         return c;
       }
@@ -175,7 +181,8 @@ class AppThemeExtension extends ThemeExtension<AppThemeExtension> {
   /// for one) no single colour then gives both the label 4.5:1 and the icon
   /// 3:1 on the tint. The icon is therefore moved apart from the token, toward
   /// `onSurface`, only as far as it needs to clear 3:1 on the tint laid over
-  /// the canvas and over `surfaceContainerLow`. The tint and the border keep
+  /// the same three tiers as [_chipSafe]: the canvas, `surfaceContainerLow`
+  /// and `surfaceContainer`. The tint and the border keep
   /// [token], so the label and border guarantees are untouched; where the
   /// token already clears 3:1, the icon is the token. If no step clears 3:1
   /// (a custom theme whose `onSurface` itself falls short), the icon is
@@ -183,7 +190,11 @@ class AppThemeExtension extends ThemeExtension<AppThemeExtension> {
   /// `palette_contrast_test.dart` holds every bundled palette to it.
   static Color statusIconColor(Color token, ColorScheme scheme) {
     final tints = [
-      for (final tier in [scheme.surface, scheme.surfaceContainerLow])
+      for (final tier in [
+        scheme.surface,
+        scheme.surfaceContainerLow,
+        scheme.surfaceContainer,
+      ])
         Color.alphaBlend(token.withValues(alpha: statusTintAlpha), tier),
     ];
     for (var step = 0; step <= 20; step++) {
