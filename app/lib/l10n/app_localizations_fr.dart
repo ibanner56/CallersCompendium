@@ -4795,7 +4795,7 @@ class AppLocalizationsFr extends AppLocalizations {
       count,
       locale: localeName,
       other: '$count de plus non affichés. Les afficher',
-      one: '$count de plus non affiché. L\'afficher',
+      one: '$count de plus non affiché. L’afficher',
     );
     return '$_temp0';
   }

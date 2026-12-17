@@ -7,7 +7,6 @@ import 'package:material_ui/material_ui.dart' show ValueKey;
 import 'package:compendium_app/l10n/app_localizations_en.dart';
 import 'package:compendium_app/src/search/active_criteria.dart';
 import 'package:compendium_app/src/search/collection_data.dart';
-import 'package:compendium_app/src/widgets/active_criteria_row.dart';
 
 import '../support/test_repositories.dart';
 
@@ -89,6 +88,7 @@ Future<CollectionData> _data() async {
       type: CustomFieldType.number,
     ),
   ]) {
+    // ignore: unused_result
     await repos.customFieldDefs.upsert(def);
   }
   return CollectionData.load(repos);

@@ -4800,7 +4800,7 @@
   "@searchCriteriaMore": {
     "x-sourceSha256": "1c252960779da8a842b91a1cdba1487e0415426f05824bae411ac4de6fb16363"
   },
-  "searchCriteriaMoreSemantics": "{count, plural, one{{count} de plus non affiché. L'afficher} other{{count} de plus non affichés. Les afficher}}",
+  "searchCriteriaMoreSemantics": "{count, plural, one{{count} de plus non affiché. L’afficher} other{{count} de plus non affichés. Les afficher}}",
   "@searchCriteriaMoreSemantics": {
     "x-sourceSha256": "f6a1c65c629e368ebd2f7093bbb96b05a198b48b00228a5f2f9d1acc60bc5a39"
   },

@@ -4,6 +4,7 @@
 import 'dart:async';
 
 import 'package:compendium_core/compendium_core.dart';
+import 'package:compendium_core/testing.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -39,7 +40,7 @@ Dance _dance(
   formation: const Formation(FormationShape.dupleImproper),
   status: DanceStatus.active,
   figures: [
-    Figure(move: a1, params: const {'beats': 16}), // A1
+    testFigure(move: a1, params: const {'beats': 16}), // A1
     Figure(move: 'swing', params: const {'beats': 16}), // A2
     Figure(move: 'balance', params: const {'beats': 16}), // B1
     Figure(move: 'long_lines', params: const {'beats': 16}), // B2
