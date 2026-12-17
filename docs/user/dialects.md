@@ -486,6 +486,12 @@ The rest are in **Settings ▸ Dialect ▸ Dance details & shorthands**:
 - **Auto-convert all discouraged terms** controls whether common older terms are
   shown in current wording, as described under
   [Discouraged terms](#discouraged-terms). It is on by default.
+- **Walkthrough snippets** manages your reusable teaching instructions for
+  matching figures. A recognized figure's first nonblank step is saved when you
+  leave its field, separately from saving the dance. Discarding the dance does
+  not undo that library edit. Later changes offer **Use everywhere** or **Just
+  this dance**; dismissing keeps the change local. See
+  [Walkthrough](./authoring.md#walkthrough) for matching rules and dance-only steps.
 
 For a full tour of everything under Settings, see the
 [Settings guide](./settings.md).

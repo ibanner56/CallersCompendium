@@ -627,6 +627,11 @@ customizing them.
   free-text entry. Grayed out until **Free-text entry** is on. See
   [Figure shorthands](./authoring.md#figure-shorthands).
 - **Walkthrough snippets** — your saved per-figure walkthrough wording.
+  Review and edit the defaults reused by matching figures here. The first
+  nonblank instruction for a recognized figure is saved when you leave its
+  walkthrough-step field, even without saving the dance; discarding the dance
+  does not undo that library edit. Later changes ask whether to update the
+  default or stay with the dance. See [Walkthrough](./authoring.md#walkthrough).
   Deleting a snippet offers **Undo**.
 
 ## Defaults

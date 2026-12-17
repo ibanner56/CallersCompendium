@@ -9169,8 +9169,23 @@ class AppLocalizationsJa extends AppLocalizations {
   String get danceEditorWalkthroughStepLabel => 'ウォークスルーのステップ（任意）';
 
   @override
-  String get danceEditorWalkthroughStepHelper =>
-      'このフィギュアの既定値として保存され、登場するすべての箇所で再利用されます。';
+  String danceEditorWalkthroughStepHelper(String managerPath) {
+    return '手順を入力してこの欄から移動すると、一致するフィギュアで再利用する既定の説明として保存されます。このダンスを保存する必要はありません。既定の説明は $managerPath で管理できます。';
+  }
+
+  @override
+  String danceEditorWalkthroughStepDefaultHelper(String managerPath) {
+    return '一致するフィギュアには再利用可能な既定の説明が使われます。変更してこの欄から移動すると、既定の説明を更新するか、このダンスだけの変更にするかを選べます。既定の説明は $managerPath で管理できます。';
+  }
+
+  @override
+  String danceEditorWalkthroughStepOverrideHelper(String managerPath) {
+    return 'この説明は再利用可能な既定の説明と異なります。この欄から移動すると、既定の説明を更新するか、このダンスだけの変更にするかを選べます。ダイアログを閉じると、このダンスだけの変更になります。既定の説明は $managerPath で管理できます。';
+  }
+
+  @override
+  String get danceEditorWalkthroughStepLocalHelper =>
+      'この手順はこのダンスだけのものです。この欄から移動しても、再利用する既定の説明としては保存されません。';
 
   @override
   String get danceEditorAddWordingOverride => 'このダンスの呼び方をカスタマイズ';

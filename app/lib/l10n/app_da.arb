@@ -9242,9 +9242,21 @@
   "@danceEditorWalkthroughStepLabel": {
     "x-sourceSha256": "f40f54ea004de91f834e1ff98a37cfb2c475da53d7d1fb19d58fb42a8a01012b"
   },
-  "danceEditorWalkthroughStepHelper": "Gemt som din standard for denne figur og genbrugt overalt, hvor den optræder.",
+  "danceEditorWalkthroughStepHelper": "Skriv et trin, og forlad feltet for at gemme en genanvendelig standard til tilsvarende figurer, også uden at gemme dansen. Administrer standarder i {managerPath}.",
   "@danceEditorWalkthroughStepHelper": {
-    "x-sourceSha256": "4b53810b2ac46679f46122110d27603bdf29339b4264dfb9bff4471c52d42690"
+    "x-sourceSha256": "d77eaa635322fed9cbbacd3a788684b6fa1eb6d019e10d68ba53a86a05ba0d1a"
+  },
+  "danceEditorWalkthroughStepDefaultHelper": "Tilsvarende figurer bruger din genanvendelige standard. Hvis du ændrer den, bliver du spurgt, når du forlader feltet, om standarden skal opdateres, eller ændringen kun skal gælde denne dans. Administrer standarder i {managerPath}.",
+  "@danceEditorWalkthroughStepDefaultHelper": {
+    "x-sourceSha256": "ee0ae485a5998b7d14fd584fa1652a93470a9ee8bf5aa9527134a8e3c77f93c7"
+  },
+  "danceEditorWalkthroughStepOverrideHelper": "Denne tekst afviger fra din genanvendelige standard. Når du forlader feltet, bliver du spurgt, om standarden skal opdateres, eller ændringen kun skal gælde denne dans. Lukker du dialogen, forbliver ændringen lokal. Administrer standarder i {managerPath}.",
+  "@danceEditorWalkthroughStepOverrideHelper": {
+    "x-sourceSha256": "084afb359cc4466877bb7651c875d3656ba15cda4c1d90a60ce1328703f61802"
+  },
+  "danceEditorWalkthroughStepLocalHelper": "Dette trin hører kun til denne dans; når du forlader feltet, gemmes ingen genanvendelig standard.",
+  "@danceEditorWalkthroughStepLocalHelper": {
+    "x-sourceSha256": "c67708d64fd55a00d46f9557da44f48c8335afc4017596d6ceca83e630f935d2"
   },
   "danceEditorAddWordingOverride": "Tilpas ordlyden for denne dans",
   "@danceEditorAddWordingOverride": {
