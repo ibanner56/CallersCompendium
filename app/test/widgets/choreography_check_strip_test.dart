@@ -19,6 +19,7 @@ import 'package:compendium_app/l10n/app_localizations_en.dart';
 import 'package:compendium_app/src/data/choreography_check.dart';
 import 'package:compendium_app/src/theme/app_theme.dart';
 import 'package:compendium_app/src/theme/app_theme_extension.dart';
+import 'package:compendium_app/src/theme/palette_schemes.dart';
 import 'package:compendium_app/src/widgets/choreography_check_chip.dart';
 
 import '../support/l10n_harness.dart';
@@ -144,6 +145,9 @@ void main() {
       'light': AppTheme.light,
       'dark': AppTheme.dark,
       'high contrast': AppTheme.highContrast,
+      // A palette whose icons are eased apart from the token
+      // (`AppThemeExtension.statusIconColor`).
+      'Everforest Light': AppTheme.fromScheme(GalleryPalettes.everforestLight),
     }.entries) {
       for (final MapEntry(key: name, value: (result, label, icon, token))
           in results.entries) {
@@ -206,6 +210,16 @@ void main() {
     }
   });
 
+  test('Everforest Light eases a status icon apart from its token, so the '
+      'icon colour checks above can tell the two apart', () {
+    final theme = AppTheme.fromScheme(GalleryPalettes.everforestLight);
+    final ext = theme.extension<AppThemeExtension>()!;
+    expect(
+      AppThemeExtension.statusIconColor(ext.statusBroken, theme.colorScheme),
+      isNot(ext.statusBroken),
+    );
+  });
+
   testWidgets('while it runs: untinted, no info icon, does nothing, and as '
       'tall as with any answer', (tester) async {
     // At a width where every label is one line: a label that wraps (large
@@ -243,6 +257,7 @@ void main() {
     );
 
     final runningHeight = tester.getSize(_running).height;
+    expect(runningHeight, greaterThanOrEqualTo(kMinInteractiveDimension));
     final runningTop = tester.getTopLeft(_running).dy;
     pending.complete(const WorksIfProgressionAssumed([0]));
     // Fake time: the tap above holds the next frame until its gesture
