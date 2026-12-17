@@ -391,9 +391,10 @@ for what a share file carries.
   **Exit Perform?** first. Off, you leave in one tap; a program keeps your place
   either way. See [Leaving Perform](./perform.md#leaving-perform).
 - **Swap a dance** — which **Keep** choices start on when you
-  [swap a dance](./perform.md#swap-a-dance): **Same formation**, **This level or
-  easier**, **Same type** (offered only in a program that mixes types) and
-  **Not already in tonight's program**. All four start on; figures to keep
+  [swap a dance](./perform.md#swap-a-dance), named and ordered as the swap
+  sheet shows them: **Same type** (offered only in a program that mixes
+  types), **Same level or easier**, **Same formation** and **No repeats** (not
+  already in tonight's program). All four start on; figures to keep
   always start off. It syncs once every device in the store has a version of
   the app that knows it. If a newer version of the app saved these choices,
   this version uses all four and can't change them until you update (your

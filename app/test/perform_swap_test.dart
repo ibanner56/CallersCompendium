@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:compendium_core/compendium_core.dart';
 import 'package:compendium_core/testing.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:flutter/rendering.dart' show RenderParagraph;
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:compendium_app/l10n/app_localizations.dart';
@@ -12,11 +13,14 @@ import 'package:compendium_app/src/data/repositories_scope.dart';
 import 'package:compendium_app/src/data/settings_keys.dart';
 import 'package:compendium_app/src/screens/perform_program_screen.dart';
 import 'package:compendium_app/src/screens/perform_swap_sheet.dart';
+import 'package:compendium_app/src/screens/settings/perform_swap_defaults_screen.dart';
 import 'package:compendium_app/src/search/collection_data.dart';
+import 'package:compendium_app/src/theme/app_spacing.dart';
 
 import 'support/test_repositories.dart';
 import 'support/fake_wakelock.dart';
 import 'support/l10n_harness.dart';
+import 'support/real_fonts.dart';
 
 /// Perform's **Swap a dance** (#2346): Swap on the dance being called and on
 /// upcoming dances, the swap sheet's Keep items and results, and what a pick
@@ -144,8 +148,11 @@ Future<_Harness> _pump(
   Future<PerformAdjustmentResult?> Function(Program before, Program updated)?
   onProgramChanged,
   bool pushed = false,
+  Size size = const Size(1400, 2400),
+  double textScale = 1,
+  Locale? locale,
 }) async {
-  tester.view.physicalSize = const Size(1400, 2400);
+  tester.view.physicalSize = size;
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.reset);
   final db = openWidgetTestDatabase();
@@ -185,15 +192,21 @@ Future<_Harness> _pump(
   );
   await tester.pumpWidget(
     MaterialApp(
+      locale: locale,
       localizationsDelegates: testLocalizationsDelegates,
       supportedLocales: testSupportedLocales,
-      builder: (context, child) => RepositoriesScope(
-        repositories: repos,
-        child: CollectionFacetsScope(
-          notifier: hidden,
-          child: dialects == null
-              ? ActiveDialectScope(notifier: notifier, child: child!)
-              : ActiveDialectScope.byForm(dialects: byForm, child: child!),
+      builder: (context, child) => MediaQuery(
+        data: MediaQuery.of(
+          context,
+        ).copyWith(textScaler: TextScaler.linear(textScale)),
+        child: RepositoriesScope(
+          repositories: repos,
+          child: CollectionFacetsScope(
+            notifier: hidden,
+            child: dialects == null
+                ? ActiveDialectScope(notifier: notifier, child: child!)
+                : ActiveDialectScope.byForm(dialects: byForm, child: child!),
+          ),
         ),
       ),
       home: pushed
@@ -1118,6 +1131,418 @@ void main() {
         _inSwap(find.byKey(const ValueKey('swap-keep-english-note'))),
         findsOneWidget,
       );
+    });
+  });
+
+  group('Keep chips (#3087)', () {
+    // Whether chips share a row depends on real glyph widths, not the test
+    // font's full-em boxes.
+    setUpAll(registerBundledFonts);
+
+    /// A program that mixes types, so Same type is offered: the contra being
+    /// called, then an English dance.
+    Program mixed() => _program([
+      ProgramSlot(id: 's1', position: 0, danceId: 'd1'),
+      ProgramSlot(id: 'e', position: 1, danceId: 'e1'),
+    ]);
+    final english = _dance(
+      'e1',
+      'English Air',
+      form: DanceForm.ecd,
+      shape: FormationShape.dupleMinor,
+      level: DifficultyLevel.beginnerId,
+      figures: [_fig('ecd_forward_and_back', 8), _fig('ecd_circle', 8)],
+    );
+    const keys = [
+      'swap-keep-type',
+      'swap-keep-level',
+      'swap-keep-formation',
+      'swap-keep-not-in-program',
+    ];
+
+    Future<void> openSwap(
+      WidgetTester tester, {
+      double textScale = 1,
+      Size size = const Size(360, 1600),
+      Locale? locale,
+    }) async {
+      await _pump(
+        tester,
+        extra: [english, _match, _harder, _improper],
+        program: mixed(),
+        initialGroup: 0,
+        size: size,
+        textScale: textScale,
+        locale: locale,
+      );
+      // On a phone, Adjust is in the More actions menu.
+      if (find.byKey(const ValueKey('perform-adjust')).evaluate().isEmpty) {
+        await _tap(tester, find.byKey(const ValueKey('perform-overflow-menu')));
+        await _tap(tester, find.byKey(const ValueKey('perform-adjust-menu')));
+      } else {
+        await _openAdjust(tester);
+      }
+      await _tap(tester, find.byKey(const ValueKey('adjust-swap-current')));
+    }
+
+    Rect rectOf(WidgetTester tester, String key) =>
+        tester.getRect(_inSwap(find.byKey(ValueKey(key))));
+
+    testWidgets('short labels in the decided order, two even rows filling '
+        'the width, More filters on a row of its own, values for screen '
+        'readers, 48dp targets, and no filter row', (tester) async {
+      final semantics = tester.ensureSemantics();
+      await openSwap(tester);
+
+      final labels = [
+        for (final key in keys)
+          tester
+              .widget<Text>(
+                find.descendant(
+                  of: _inSwap(find.byKey(ValueKey(key))),
+                  matching: find.byType(Text),
+                ),
+              )
+              .data,
+      ];
+      expect(labels, [
+        'Same type',
+        'Same level or easier',
+        'Same formation',
+        'No repeats',
+      ]);
+
+      final [type, level, formation, noRepeats] = [
+        for (final key in keys) rectOf(tester, key),
+      ];
+      final more = rectOf(tester, 'swap-more-filters');
+      // Two rows of two, in order.
+      expect(type.top, level.top);
+      expect(formation.top, noRepeats.top);
+      expect(formation.top, greaterThan(type.bottom - 1));
+      expect(type.left, lessThan(level.left));
+      expect(formation.left, lessThan(noRepeats.left));
+      // Edge to edge: both rows, and More filters, span the same width.
+      expect(type.left, formation.left);
+      expect(more.left, type.left);
+      expect(level.right, closeTo(noRepeats.right, 0.5));
+      expect(more.right, closeTo(level.right, 0.5));
+      expect(level.right, closeTo(360 - type.left, 0.5));
+      for (final rect in [type, level, formation, noRepeats, more]) {
+        expect(rect.height, greaterThanOrEqualTo(kMinInteractiveDimension));
+      }
+
+      expect(find.bySemanticsLabel('Same type: Contra'), findsOneWidget);
+      expect(
+        find.bySemanticsLabel('Same level or easier: Intermediate'),
+        findsOneWidget,
+      );
+      expect(
+        find.bySemanticsLabel(RegExp(r'^Same formation: Becket')),
+        findsOneWidget,
+      );
+      expect(
+        find.bySemanticsLabel("No repeats: not already in tonight's program"),
+        findsOneWidget,
+      );
+      // Keep already names what applies: no row of criteria in this view.
+      expect(_inSwap(find.byKey(const ValueKey('criteria-row'))), findsNothing);
+      expect(_inSwap(find.byType(InputChip)), findsNothing);
+      semantics.dispose();
+    });
+
+    testWidgets('Settings lists the same four choices, named and ordered as '
+        'the sheet names them', (tester) async {
+      await openSwap(tester);
+      final sheet = [
+        for (final key in keys)
+          tester
+              .widget<Text>(
+                find
+                    .descendant(
+                      of: _inSwap(find.byKey(ValueKey(key))),
+                      matching: find.byType(Text),
+                    )
+                    .last,
+              )
+              .data,
+      ];
+
+      await tester.pumpWidget(
+        MaterialApp(
+          // A new app, not the Perform one updated in place.
+          key: UniqueKey(),
+          localizationsDelegates: testLocalizationsDelegates,
+          supportedLocales: testSupportedLocales,
+          builder: (context, child) => RepositoriesScope(
+            repositories: openTestRepositories(),
+            child: child!,
+          ),
+          home: const PerformSwapDefaultsScreen(),
+        ),
+      );
+      await tester.pumpAndSettle();
+      final tiles =
+          tester
+              .widgetList<SwitchListTile>(find.byType(SwitchListTile))
+              .toList()
+            ..sort(
+              (a, b) => tester
+                  .getTopLeft(find.byWidget(a))
+                  .dy
+                  .compareTo(tester.getTopLeft(find.byWidget(b)).dy),
+            );
+      expect([for (final t in tiles) (t.title! as Text).data], sheet);
+      // No repeats says what it means underneath.
+      expect(find.text("Not already in tonight's program"), findsOneWidget);
+    });
+
+    testWidgets('on a wide sheet all four share one row, filling it', (
+      tester,
+    ) async {
+      await openSwap(tester, size: const Size(1000, 1600));
+      final rects = [for (final key in keys) rectOf(tester, key)];
+      expect({for (final r in rects) r.top}, hasLength(1));
+      for (var i = 1; i < rects.length; i++) {
+        expect(rects[i].left, greaterThan(rects[i - 1].left));
+      }
+      final more = rectOf(tester, 'swap-more-filters');
+      expect(rects.first.left, closeTo(more.left, 0.5));
+      expect(rects.last.right, closeTo(more.right, 0.5));
+    });
+
+    testWidgets('at a width where three would fit but not four, two rows of '
+        'two, never three and one', (tester) async {
+      await openSwap(tester, size: const Size(500, 1600));
+      final natural = [
+        for (final key in keys)
+          tester
+              .renderObject<RenderBox>(_inSwap(find.byKey(ValueKey(key))))
+              .getMaxIntrinsicWidth(double.infinity),
+      ];
+      // What the sheet takes from the view's width besides the chips' row.
+      final margin = 500 - rectOf(tester, 'swap-more-filters').width;
+      // Room for the first three and their gaps, not for the fourth.
+      final row = natural.take(3).reduce((a, b) => a + b) + 2 * AppSpacing.xs;
+      expect(
+        row + 1,
+        lessThan(natural.reduce((a, b) => a + b) + 3 * AppSpacing.xs),
+      );
+      final width = row + 1 + margin;
+      tester.view.physicalSize = Size(width, 1600);
+      await tester.pumpAndSettle();
+      final [type, level, formation, noRepeats] = [
+        for (final key in keys) rectOf(tester, key),
+      ];
+      expect(type.top, level.top);
+      expect(formation.top, noRepeats.top);
+      expect(formation.top, greaterThan(type.top));
+    });
+
+    // Sizes where a label needs one more line only once the chip's own
+    // padding is taken from its width, found by sweeping window widths.
+    for (final (locale, scale, width) in [
+      ('de', 1.5, 360.0),
+      ('de', 2.0, 360.0),
+      ('en', 2.0, 340.0),
+      ('fr', 1.5, 340.0),
+      ('nl', 1.5, 350.0),
+    ]) {
+      testWidgets('$locale at ${scale}x on ${width}dp: no Keep label is cut '
+          'to fewer lines than it needs', (tester) async {
+        await openSwap(
+          tester,
+          textScale: scale,
+          size: Size(width, 1600),
+          locale: Locale(locale),
+        );
+        expect(tester.takeException(), isNull);
+        for (final key in keys) {
+          final text = tester.renderObject<RenderParagraph>(
+            find
+                .descendant(
+                  of: _inSwap(find.byKey(ValueKey(key))),
+                  matching: find.byType(RichText),
+                )
+                .last,
+          );
+          expect(
+            text.getMaxIntrinsicHeight(text.size.width),
+            lessThanOrEqualTo(text.size.height + 0.5),
+            reason: key,
+          );
+        }
+      });
+    }
+
+    for (final width in [360.0, 576.0, 592.0, 600.0, 608.0, 624.0]) {
+      testWidgets('at ${width}dp, turning a Keep chip off or on never moves '
+          'the chips between one row and two, or its label', (tester) async {
+        await openSwap(tester, size: Size(width, 1600));
+        int rows() => {for (final key in keys) rectOf(tester, key).top}.length;
+        final before = rows();
+        final level = _inSwap(find.byKey(const ValueKey('swap-keep-level')));
+        await tester.tap(level);
+        await tester.pumpAndSettle();
+        expect(rows(), before, reason: 'off at $width');
+        final left = tester
+            .getTopLeft(
+              find.descendant(of: level, matching: find.byType(RichText)).last,
+            )
+            .dx;
+        await tester.tap(level);
+        await tester.pumpAndSettle();
+        expect(rows(), before, reason: 'on at $width');
+        // The label stays put: the tick's room is kept either way.
+        expect(
+          tester
+              .getTopLeft(
+                find
+                    .descendant(of: level, matching: find.byType(RichText))
+                    .last,
+              )
+              .dx,
+          left,
+          reason: 'label at $width',
+        );
+      });
+    }
+
+    testWidgets('at 2x text the chips wrap, still fill the width, and no '
+        'label is cut off', (tester) async {
+      await openSwap(tester, textScale: 2);
+      expect(tester.takeException(), isNull);
+      final first = rectOf(tester, keys.first);
+      for (final key in keys) {
+        final chip = rectOf(tester, key);
+        // One to a line now, each full width.
+        expect(chip.left, first.left, reason: key);
+        expect(chip.right, closeTo(360 - first.left, 0.5), reason: key);
+        final text = tester.renderObject<RenderParagraph>(
+          find
+              .descendant(
+                of: _inSwap(find.byKey(ValueKey(key))),
+                matching: find.byType(RichText),
+              )
+              .last,
+        );
+        expect(text.didExceedMaxLines, isFalse, reason: key);
+        // Not cut short or faded either: a label kept to one line is as
+        // wide as its text, and one that wraps is as tall as its lines.
+        if (text.softWrap) {
+          expect(
+            text.getMaxIntrinsicHeight(text.size.width),
+            lessThanOrEqualTo(text.size.height + 0.5),
+            reason: key,
+          );
+        } else {
+          expect(
+            text.size.width,
+            greaterThanOrEqualTo(
+              text.getMaxIntrinsicWidth(double.infinity) - 0.5,
+            ),
+            reason: key,
+          );
+        }
+        final textRect = tester.getRect(
+          find
+              .descendant(
+                of: _inSwap(find.byKey(ValueKey(key))),
+                matching: find.byType(RichText),
+              )
+              .last,
+        );
+        expect(chip.contains(textRect.topLeft), isTrue, reason: key);
+        expect(
+          chip.contains(textRect.bottomRight - const Offset(0.5, 0.5)),
+          isTrue,
+          reason: key,
+        );
+      }
+    });
+
+    testWidgets('with More filters, Keep keeps only No repeats, full width, '
+        'and the row names the moved choices but not the dances left out by '
+        'id', (tester) async {
+      await openSwap(tester);
+      final before = rectOf(tester, 'swap-keep-type');
+      await _tap(
+        tester,
+        _inSwap(find.byKey(const ValueKey('swap-more-filters'))),
+      );
+      for (final key in keys.take(3)) {
+        expect(_inSwap(find.byKey(ValueKey(key))), findsNothing);
+      }
+      final noRepeats = rectOf(tester, 'swap-keep-not-in-program');
+      expect(noRepeats.left, before.left);
+      expect(noRepeats.right, closeTo(360 - before.left, 0.5));
+      expect(
+        _inSwap(find.byKey(const ValueKey('swap-keep-in-panels'))),
+        findsOneWidget,
+      );
+
+      // The choices Keep moved into Filters are named in the row; No
+      // repeats and the swapped dance, left out by id, are not criteria.
+      final row = _inSwap(find.byKey(const ValueKey('criteria-row')));
+      expect(row, findsOneWidget);
+      final named = [
+        for (final element
+            in find
+                .descendant(
+                  of: row,
+                  matching: find.byWidgetPredicate(
+                    (w) =>
+                        w.key is ValueKey<String> &&
+                        (w.key! as ValueKey<String>).value.startsWith(
+                          'criterion-',
+                        ),
+                  ),
+                )
+                .evaluate())
+          (element.widget.key! as ValueKey<String>).value,
+      ];
+      expect(named, isNotEmpty);
+      expect(named.first, 'criterion-form-contra');
+      for (final id in named) {
+        expect(
+          id,
+          anyOf(
+            'criterion-form-contra',
+            startsWith('criterion-level-'),
+            'criterion-formation-becketCw',
+          ),
+        );
+      }
+      expect(
+        find.descendant(of: row, matching: find.text('Type: Contra')),
+        findsOneWidget,
+      );
+      final moreChip = _inSwap(find.byKey(const ValueKey('criteria-more')));
+      expect(moreChip, findsOneWidget);
+      // Every moved choice is either named or counted in "+N more", as many
+      // as the Filters button counts: the contra type, the levels at or
+      // below Intermediate, and the formation.
+      final hidden = int.parse(
+        RegExp(r'\+(\d+)')
+            .firstMatch(
+              tester
+                  .widget<Text>(
+                    find.descendant(of: moreChip, matching: find.byType(Text)),
+                  )
+                  .data!,
+            )!
+            .group(1)!,
+      );
+      final filtersLabel = tester
+          .widget<Text>(
+            find.descendant(
+              of: _inSwap(find.byKey(const ValueKey('picker-filters-panel'))),
+              matching: find.byType(Text),
+            ),
+          )
+          .data!;
+      expect(filtersLabel, 'Filters · ${named.length + hidden}');
+      expect(named.length + hidden, greaterThanOrEqualTo(3));
     });
   });
 }

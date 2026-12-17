@@ -4670,7 +4670,8 @@ class AppLocalizationsNl extends AppLocalizations {
   String get collectionSearchScopeFigure => 'Figuur';
 
   @override
-  String get collectionClearSearchTooltip => 'Zoekterm en filters wissen';
+  String get collectionClearSearchTooltip =>
+      'Tekst, filters, Per frase en Geavanceerd wissen';
 
   @override
   String get collectionLoadError =>
@@ -4724,6 +4725,117 @@ class AppLocalizationsNl extends AppLocalizations {
   @override
   String searchToolActiveCount(String tool, int count) {
     return '$tool · $count';
+  }
+
+  @override
+  String searchCriterionLabel(String facet, String value) {
+    return '$facet: $value';
+  }
+
+  @override
+  String searchCriterionRemove(String criterion) {
+    return '$criterion verwijderen';
+  }
+
+  @override
+  String searchCriteriaMore(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '+$count meer',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String searchCriteriaMoreSemantics(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Nog $count niet getoond. Tonen',
+      one: 'Nog 1 niet getoond. Tonen',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get searchCriteriaAdvancedSemantics =>
+      'Geavanceerd zoeken staat aan. Bewerken';
+
+  @override
+  String get searchCriteriaByPhraseSemantics =>
+      'Zoeken per frase staat aan. Bewerken';
+
+  @override
+  String get searchCriterionTag => 'Tag';
+
+  @override
+  String get searchCriterionTune => 'Deuntje';
+
+  @override
+  String searchCriterionTempoRange(int min, int max) {
+    return '$min–$max BPM';
+  }
+
+  @override
+  String searchCriterionTempoAtLeast(int min) {
+    return '$min BPM of sneller';
+  }
+
+  @override
+  String searchCriterionTempoAtMost(int max) {
+    return '$max BPM of langzamer';
+  }
+
+  @override
+  String searchCriterionOpValue(String op, String value) {
+    return '$op $value';
+  }
+
+  @override
+  String searchCriterionNumberRange(String lo, String hi) {
+    return '$lo–$hi';
+  }
+
+  @override
+  String searchCriterionRemoved(String criterion) {
+    return '$criterion verwijderd';
+  }
+
+  @override
+  String searchCriterionRatingSpoken(int min) {
+    String _temp0 = intl.Intl.pluralLogic(
+      min,
+      locale: localeName,
+      other: 'minstens $min sterren',
+      one: 'minstens 1 ster',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String searchCriterionTempoRangeSpoken(int min, int max) {
+    return '$min tot $max BPM';
+  }
+
+  @override
+  String searchCriterionNumberRangeSpoken(String lo, String hi) {
+    return '$lo tot $hi';
+  }
+
+  @override
+  String searchCriterionLessThan(String value) {
+    return 'kleiner dan $value';
+  }
+
+  @override
+  String searchCriterionGreaterThan(String value) {
+    return 'groter dan $value';
+  }
+
+  @override
+  String searchCriterionEqualTo(String value) {
+    return 'gelijk aan $value';
   }
 
   @override
@@ -14731,7 +14843,7 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String performSwapKeepLevel(String level) {
-    return 'Dit niveau of makkelijker: $level';
+    return 'Zelfde niveau of makkelijker: $level';
   }
 
   @override
@@ -14742,6 +14854,22 @@ class AppLocalizationsNl extends AppLocalizations {
   @override
   String get performSwapKeepNotInProgram =>
       'Nog niet in het programma van vanavond';
+
+  @override
+  String get performSwapKeepTypeShort => 'Zelfde type';
+
+  @override
+  String get performSwapKeepLevelShort => 'Zelfde niveau of makkelijker';
+
+  @override
+  String get performSwapKeepFormationShort => 'Zelfde formatie';
+
+  @override
+  String get performSwapKeepNoRepeats => 'Geen herhalingen';
+
+  @override
+  String get performSwapKeepNoRepeatsSemantic =>
+      'Geen herhalingen: nog niet in het programma van vanavond';
 
   @override
   String get performSwapFiguresHeader => 'Figuren behouden';
@@ -14803,15 +14931,6 @@ class AppLocalizationsNl extends AppLocalizations {
   @override
   String get settingsPerformSwapSubtitle =>
       'Kies welke keuzes om te behouden aan staan als je een dans wisselt tijdens het uitvoeren.';
-
-  @override
-  String get settingsPerformSwapFormation => 'Zelfde formatie';
-
-  @override
-  String get settingsPerformSwapLevel => 'Dit niveau of makkelijker';
-
-  @override
-  String get settingsPerformSwapType => 'Zelfde type';
 
   @override
   String get settingsPerformSwapTypeSubtitle =>

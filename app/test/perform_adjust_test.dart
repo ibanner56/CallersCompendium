@@ -164,6 +164,54 @@ void main() {
     );
   });
 
+  testWidgets('the insert picker names a filter in its row of criteria, and '
+      'the chip removes it (#3087)', (tester) async {
+    await _pumpAdjustable(
+      tester,
+      dances: [
+        _dance(id: 'd1', title: 'First Dance'),
+        _dance(id: 'd2', title: 'Second Dance'),
+      ],
+      program: _program([_slot(id: 's1', position: 0, danceId: 'd1')]),
+    );
+    await _openAdjust(tester);
+    await tester.tap(find.byKey(const ValueKey('adjust-insert-dance')));
+    await tester.pumpAndSettle();
+    final picker = find.byKey(const ValueKey('adjust-picker'));
+    Finder inPicker(Finder f) => find.descendant(of: picker, matching: f);
+    final chip = inPicker(find.byKey(const ValueKey('criterion-form-contra')));
+    expect(chip, findsNothing);
+
+    await tester.tap(
+      inPicker(find.byKey(const ValueKey('picker-filters-panel'))),
+    );
+    await tester.pumpAndSettle();
+    final contra = inPicker(find.byKey(const ValueKey('form-contra')));
+    await tester.ensureVisible(contra);
+    await tester.tap(contra);
+    await tester.pumpAndSettle();
+    expect(tester.widget<FilterChip>(contra).selected, isTrue);
+    expect(
+      find.descendant(of: chip, matching: find.text('Type: Contra')),
+      findsOneWidget,
+    );
+
+    // Close Filters, so the row sits right under the tools again.
+    final filters = inPicker(
+      find.byKey(const ValueKey('picker-filters-panel')),
+    );
+    await tester.ensureVisible(filters);
+    await tester.pumpAndSettle();
+    await tester.tap(filters);
+    await tester.pumpAndSettle();
+    await tester.tap(chip);
+    await tester.pumpAndSettle();
+    expect(chip, findsNothing);
+    await tester.tap(filters);
+    await tester.pumpAndSettle();
+    expect(tester.widget<FilterChip>(contra).selected, isFalse);
+  });
+
   testWidgets('mark performed sets performedAt and persists; undo restores', (
     tester,
   ) async {

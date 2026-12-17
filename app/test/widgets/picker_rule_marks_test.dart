@@ -14,6 +14,7 @@ import 'package:compendium_app/src/data/repositories_scope.dart';
 import 'package:compendium_app/src/data/suggestions_scope.dart';
 import 'package:compendium_app/src/search/collection_data.dart';
 import 'package:compendium_app/src/search/event_rule_check.dart';
+import 'package:compendium_app/src/widgets/active_criteria_row.dart';
 import 'package:compendium_app/src/widgets/collection_picker.dart';
 import 'package:compendium_app/src/widgets/dance_list_tile.dart';
 import 'package:compendium_app/src/widgets/picker_suggestions.dart';
@@ -316,6 +317,19 @@ void main() {
       findsOneWidget,
     );
     semantics.dispose();
+  });
+
+  testWidgets('the program\'s event rules mark dances but are not criteria: '
+      'no chip names them, and none can remove them (#3087)', (tester) async {
+    final rules = _Rules();
+    await _pump(tester, rules: rules, inEveryOrder: true);
+    await _chooseSuggested(tester);
+    expect(_marker('p1'), findsOneWidget);
+
+    expect(find.byType(ActiveCriteriaRow), findsOneWidget);
+    expect(tester.getSize(find.byType(ActiveCriteriaRow)).height, 0);
+    expect(find.byType(InputChip), findsNothing);
+    expect(find.byKey(const ValueKey('criteria-advanced')), findsNothing);
   });
 
   testWidgets('a rule with a nickname is shown by it, as the rule picker and '

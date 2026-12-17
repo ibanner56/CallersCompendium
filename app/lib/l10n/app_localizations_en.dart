@@ -4607,7 +4607,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get collectionSearchScopeFigure => 'Figure';
 
   @override
-  String get collectionClearSearchTooltip => 'Clear search and filters';
+  String get collectionClearSearchTooltip =>
+      'Clear text, filters, By phrase and Advanced';
 
   @override
   String get collectionLoadError =>
@@ -4661,6 +4662,117 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String searchToolActiveCount(String tool, int count) {
     return '$tool · $count';
+  }
+
+  @override
+  String searchCriterionLabel(String facet, String value) {
+    return '$facet: $value';
+  }
+
+  @override
+  String searchCriterionRemove(String criterion) {
+    return 'Remove $criterion';
+  }
+
+  @override
+  String searchCriteriaMore(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '+$count more',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String searchCriteriaMoreSemantics(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count more not shown. Show them',
+      one: '1 more not shown. Show it',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get searchCriteriaAdvancedSemantics =>
+      'Advanced search is on. Edit it';
+
+  @override
+  String get searchCriteriaByPhraseSemantics =>
+      'By phrase search is on. Edit it';
+
+  @override
+  String get searchCriterionTag => 'Tag';
+
+  @override
+  String get searchCriterionTune => 'Tune';
+
+  @override
+  String searchCriterionTempoRange(int min, int max) {
+    return '$min–$max BPM';
+  }
+
+  @override
+  String searchCriterionTempoAtLeast(int min) {
+    return '$min BPM or faster';
+  }
+
+  @override
+  String searchCriterionTempoAtMost(int max) {
+    return '$max BPM or slower';
+  }
+
+  @override
+  String searchCriterionOpValue(String op, String value) {
+    return '$op $value';
+  }
+
+  @override
+  String searchCriterionNumberRange(String lo, String hi) {
+    return '$lo–$hi';
+  }
+
+  @override
+  String searchCriterionRemoved(String criterion) {
+    return '$criterion removed';
+  }
+
+  @override
+  String searchCriterionRatingSpoken(int min) {
+    String _temp0 = intl.Intl.pluralLogic(
+      min,
+      locale: localeName,
+      other: 'at least $min stars',
+      one: 'at least 1 star',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String searchCriterionTempoRangeSpoken(int min, int max) {
+    return '$min to $max BPM';
+  }
+
+  @override
+  String searchCriterionNumberRangeSpoken(String lo, String hi) {
+    return '$lo to $hi';
+  }
+
+  @override
+  String searchCriterionLessThan(String value) {
+    return 'less than $value';
+  }
+
+  @override
+  String searchCriterionGreaterThan(String value) {
+    return 'greater than $value';
+  }
+
+  @override
+  String searchCriterionEqualTo(String value) {
+    return 'equal to $value';
   }
 
   @override
@@ -14593,7 +14705,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String performSwapKeepLevel(String level) {
-    return 'This level or easier: $level';
+    return 'Same level or easier: $level';
   }
 
   @override
@@ -14603,6 +14715,22 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get performSwapKeepNotInProgram => 'Not already in tonight\'s program';
+
+  @override
+  String get performSwapKeepTypeShort => 'Same type';
+
+  @override
+  String get performSwapKeepLevelShort => 'Same level or easier';
+
+  @override
+  String get performSwapKeepFormationShort => 'Same formation';
+
+  @override
+  String get performSwapKeepNoRepeats => 'No repeats';
+
+  @override
+  String get performSwapKeepNoRepeatsSemantic =>
+      'No repeats: not already in tonight\'s program';
 
   @override
   String get performSwapFiguresHeader => 'Figures to keep';
@@ -14664,15 +14792,6 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get settingsPerformSwapSubtitle =>
       'Choose which Keep choices are on when you swap a dance in Perform.';
-
-  @override
-  String get settingsPerformSwapFormation => 'Same formation';
-
-  @override
-  String get settingsPerformSwapLevel => 'This level or easier';
-
-  @override
-  String get settingsPerformSwapType => 'Same type';
 
   @override
   String get settingsPerformSwapTypeSubtitle =>
