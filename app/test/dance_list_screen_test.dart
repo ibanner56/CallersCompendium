@@ -521,41 +521,47 @@ void main() {
     expect(find.byKey(const ValueKey('collection-import-card')), findsNothing);
   });
 
-  testWidgets(
-    'renders title, authors, formation chip, and tags, with a live count',
-    (tester) async {
-      final repos = openTestRepositories();
-      // ignore: unused_result
-      await repos.choreographers.upsert(
-        Choreographer(id: 'c1', name: 'Folk Process'),
-      );
-      // ignore: unused_result
-      await repos.tags.upsert(Tag(id: 't1', name: 'Beginner-friendly'));
-      await repos.dances.create(
-        _dance(
-          id: 'd1',
-          title: 'Chase the Squirrel',
-          authorIds: const ['c1'],
-          tagIds: const ['t1'],
-          formation: const Formation(FormationShape.becketCw),
-        ),
-      );
+  testWidgets('renders title, authors, formation and tags, with a live count', (
+    tester,
+  ) async {
+    final repos = openTestRepositories();
+    // ignore: unused_result
+    await repos.choreographers.upsert(
+      Choreographer(id: 'c1', name: 'Folk Process'),
+    );
+    // ignore: unused_result
+    await repos.tags.upsert(Tag(id: 't1', name: 'Beginner-friendly'));
+    await repos.dances.create(
+      _dance(
+        id: 'd1',
+        title: 'Chase the Squirrel',
+        authorIds: const ['c1'],
+        tagIds: const ['t1'],
+        formation: const Formation(FormationShape.becketCw),
+      ),
+    );
 
-      await _pumpScreen(tester, repos);
-      await tester.pumpAndSettle();
+    await _pumpScreen(tester, repos);
+    await tester.pumpAndSettle();
 
-      expect(find.text('Chase the Squirrel'), findsOneWidget);
-      expect(find.text('Folk Process'), findsOneWidget);
-      expect(
-        find.descendant(
-          of: find.byType(DanceListTile),
-          matching: find.text('Becket (CW)'),
-        ),
-        findsOneWidget,
-      );
-      expect(find.text('1 dance'), findsOneWidget);
-    },
-  );
+    expect(find.text('Chase the Squirrel'), findsOneWidget);
+    // Authors and formation share the row's detail line (#3095).
+    expect(
+      find.descendant(
+        of: find.byType(DanceListTile),
+        matching: find.text('Folk Process · Becket (CW)'),
+      ),
+      findsOneWidget,
+    );
+    expect(
+      find.descendant(
+        of: find.byType(DanceListTile),
+        matching: find.text('Beginner-friendly'),
+      ),
+      findsOneWidget,
+    );
+    expect(find.text('1 dance'), findsOneWidget);
+  });
 
   testWidgets('announces plural counts in a live region', (tester) async {
     final repos = openTestRepositories();

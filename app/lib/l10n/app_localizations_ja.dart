@@ -2849,7 +2849,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get settingsFormationColoursIntro =>
-      'フォーメーションに独自の色を設定すると、ダンスカード、ダンス詳細、パフォームヘッダーのラベルをハイライト表示し、セットリストの行にも色が付きます（ミキサーはミキサーの色のままです）。カスタマイズしたフォーメーションのみハイライトされ、他のフォーメーションは通常どおりラベルが表示されます。フォーメーションは常にテキストでも表示されるため、色なしでも読み取れます。';
+      'フォーメーションに独自の色を設定すると、ダンス一覧の行に色の点が付き、ダンス詳細とパフォームヘッダーではラベルがハイライト表示され、セットリストの行にも色が付きます（ミキサーはミキサーの色のままです）。カスタマイズしたフォーメーションのみハイライトされ、他のフォーメーションは通常どおりラベルが表示されます。フォーメーションは常にテキストでも表示されるため、色なしでも読み取れます。';
 
   @override
   String get settingsFormationColoursListHeader => 'フォーメーション';
@@ -5484,6 +5484,34 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get danceListUnreadableBadge => '読み取り不可';
+
+  @override
+  String danceRowMore(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '+$count件',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String danceRowMoreSemantics(int count, String title, String hidden) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$titleのほか$count件を表示: $hidden',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get danceRowShowLess => '表示を減らす';
+
+  @override
+  String danceRowShowLessSemantics(String title) {
+    return '$titleの表示を減らす';
+  }
 
   @override
   String get danceSectionTunes => 'チューン';

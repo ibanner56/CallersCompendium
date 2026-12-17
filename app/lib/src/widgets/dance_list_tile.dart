@@ -12,15 +12,22 @@ import '../models/dance_list_entry.dart';
 import '../search/facet_labels.dart';
 import '../theme/app_spacing.dart';
 import '../theme/selected_row.dart';
-import '../theme/set_list_accents.dart';
+import '../theme/wcag.dart';
 import 'dance_form_icon.dart';
+import 'dance_row_chip_line.dart';
 import 'calling_history_explanation.dart';
 import 'program_status_chip.dart';
 import 'right_click_menu.dart';
 import 'tag_chip.dart';
 
-/// One Collection result row: title, authors, formation chip, status/tag chips
-/// and `showInList` custom fields (Phase 3.1 rendering). The tile is
+export 'dance_row_chip_line.dart' show DanceRowExpansion;
+
+/// One Collection result row, laid out to compare at a glance (#3095): a title
+/// line (the title, the status chip and the "can't be read" warning), one
+/// line of the details you only read as plain text (authors, formation,
+/// level, mixed level, mixer, rating), and one line of the chips you act on
+/// (×N, tags, `showInList` custom fields) that folds what does not fit into
+/// "+N more". Each value follows its [visibleFields] group. The tile is
 /// navigation-agnostic: the caller's [onTap] decides what a tap does (the
 /// Collection pushes the detail route, the program picker adds the dance,
 /// selection mode toggles the row).
@@ -50,6 +57,7 @@ class DanceListTile extends StatelessWidget {
     this.visibleFields,
     this.reasonLine,
     this.ruleMarker,
+    this.expansion,
   }) : assert(
          !selectionMode || selected == selectedForBatch,
          'In selection mode the row highlight (selected) must match the '
@@ -120,6 +128,12 @@ class DanceListTile extends StatelessWidget {
   /// (`SuggestionRuleMarker`, #2345). Null shows none.
   final Widget? ruleMarker;
 
+  /// Which rows have their chip line opened past "+N more", kept by the
+  /// screen so it follows the dance through scrolling, re-sorting and
+  /// filtering. Null lets the row keep it itself, still by dance ID, for as
+  /// long as the row is built.
+  final DanceRowExpansion? expansion;
+
   @override
   Widget build(BuildContext context) {
     final dance = entry.dance;
@@ -147,15 +161,12 @@ class DanceListTile extends StatelessWidget {
     // Which fields the user wants shown on this row (issue #767).
     // Null means show everything — the call site didn't opt in.
     final effectiveFields = visibleFields ?? CollectionTileField.all;
-    // Per-formation label colour (issue #367): highlight the formation chip
-    // only when the user explicitly overrode this shape (override-only). The
-    // label text + icon stay, so colour remains a redundant cue.
+    // Per-formation label colour (issue #367): a swatch before the formation
+    // on the detail line, only when the user explicitly overrode this shape
+    // (override-only). The formation stays written, so colour is redundant.
     final formationColor = FormationColorsScope.of(
       context,
     )?.overrideFor(dance.formation.shape);
-    final formationFg = formationColor == null
-        ? null
-        : readableForegroundOn(formationColor);
     final canonicalDiscouragedTerms = CanonicalDiscouragedTermsScope.of(
       context,
     );
@@ -168,6 +179,166 @@ class DanceListTile extends StatelessWidget {
       authorNames: entry.authorNames,
     );
     final renderer = FigureRenderer(shippedTaxonomies.anyForm);
+    final unreadable =
+        dance.figuresSource is UnreadableFigures ||
+        dance.tunesSource is UnreadableTunes;
+    final showStatus =
+        effectiveFields.contains(CollectionTileField.status) &&
+        dance.status != DanceStatus.active;
+
+    // Title line: the title, then the chips that say something is unusual
+    // about the dance as a whole. A long title wraps; the chips follow it.
+    final titleLine = Wrap(
+      spacing: AppSpacing.xs,
+      runSpacing: AppSpacing.xxs,
+      crossAxisAlignment: WrapCrossAlignment.center,
+      children: [
+        // The explicit style carries its own colour, which would hide
+        // ListTile's selected colour, so the selected title is set to it here.
+        Text(
+          dance.title,
+          style: theme.textTheme.titleMedium?.copyWith(
+            color: selected ? theme.colorScheme.primary : null,
+          ),
+        ),
+        if (showStatus) DanceStatusChip(status: dance.status),
+        // Shown regardless of the visible-field configuration: a row whose
+        // stored figures or tunes could not be decoded looks exactly like a
+        // dance that simply has none, and that is the confusion this whole
+        // change exists to remove (#1347). Not a status — the dance is
+        // fine, its stored text is what cannot be read.
+        if (unreadable)
+          Chip(
+            key: ValueKey('unreadable-${dance.id}'),
+            avatar: Icon(
+              Icons.report_problem_outlined,
+              size: 16,
+              color: theme.colorScheme.error,
+            ),
+            label: Text(l10n.danceListUnreadableBadge),
+            visualDensity: VisualDensity.compact,
+            materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
+          ),
+      ],
+    );
+
+    // Detail line: what you only read, as one line of text (#3095).
+    final level =
+        entry.difficultyLevel ??
+        DifficultyLevel.knownForId(dance.difficultyLevelId);
+    final details = <_Detail>[
+      if (effectiveFields.contains(CollectionTileField.authors) &&
+          entry.authorNames.isNotEmpty)
+        _detail(joinPersonNames(entry.authorNames)),
+      if (effectiveFields.contains(CollectionTileField.formation))
+        _detail(
+          formationDisplayLabel(
+            l10n,
+            dance.formation,
+            renderer,
+            dialect,
+            canonicalizeDiscouragedTerms: canonicalDiscouragedTerms,
+          ),
+          swatch: formationColor,
+        ),
+      if (effectiveFields.contains(CollectionTileField.level) && level != null)
+        _detail(danceLevelLabel(l10n, level)),
+      if (effectiveFields.contains(CollectionTileField.level) &&
+          dance.mixedLevel)
+        _detail(l10n.commonMixedLevel),
+      if (effectiveFields.contains(CollectionTileField.level) && dance.mixer)
+        _detail(l10n.commonMixer),
+      if (effectiveFields.contains(CollectionTileField.rating) &&
+          dance.rating != null)
+        _detail(
+          '${dance.rating}',
+          spoken: l10n.collectionRatingSemantic(dance.rating!),
+          star: true,
+        ),
+    ];
+
+    // Chip line: what you act on, each its own target (#3095). The ×N chip
+    // leads it, then the tags, then the list-enabled custom fields.
+    final chips = <DanceRowChip>[
+      if (effectiveFields.contains(CollectionTileField.calledCount) &&
+          calledCount > 0)
+        DanceRowChip(
+          label: l10n.collectionCalledBadge(calledCount),
+          spoken: l10n.collectionCalledBadgeSemantic(calledCount),
+          hasAvatar: true,
+          chip: Tooltip(
+            excludeFromSemantics: true,
+            message: calledExplanation,
+            triggerMode: onLongPress == null ? null : TooltipTriggerMode.manual,
+            child: Chip(
+              key: ValueKey('called-count-${dance.id}'),
+              avatar: const Icon(Icons.campaign_outlined, size: 16),
+              label: Text(
+                l10n.collectionCalledBadge(calledCount),
+                semanticsLabel: calledExplanation,
+              ),
+              visualDensity: VisualDensity.compact,
+              materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
+            ),
+          ),
+        ),
+      if (effectiveFields.contains(CollectionTileField.tags))
+        for (final tag in entry.tags)
+          DanceRowChip(
+            label: tag.name,
+            spoken: tag.name,
+            hasAvatar: true,
+            chip: onTagTap != null && !selectionMode
+                ? TagChip(
+                    key: ValueKey('tag-filter-chip-${tag.id}'),
+                    name: tag.name,
+                    color: tag.color,
+                    tooltip: l10n.commonShowDancesTaggedTooltip(tag.name),
+                    dense: true,
+                    onPressed: () => onTagTap!(tag.id),
+                  )
+                : TagChip(
+                    key: ValueKey('tag-chip-${tag.id}'),
+                    name: tag.name,
+                    color: tag.color,
+                    dense: true,
+                  ),
+          ),
+      if (effectiveFields.contains(CollectionTileField.customFields))
+        for (final field in entry.listCustomFields)
+          () {
+            final text = _renderCustomField(
+              field,
+              renderer: renderer,
+              dialect: dialect,
+              canonicalizeDiscouragedTerms: canonicalDiscouragedTerms,
+            );
+            return DanceRowChip(
+              label: text,
+              spoken: text,
+              hasAvatar: false,
+              chip: Chip(
+                label: Text(text),
+                visualDensity: VisualDensity.compact,
+                materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
+              ),
+            );
+          }(),
+    ];
+
+    final lines = <Widget>[
+      if (details.isNotEmpty) _detailLine(theme, l10n, details),
+      if (chips.isNotEmpty)
+        Padding(
+          padding: EdgeInsets.only(top: details.isEmpty ? 0 : AppSpacing.xxs),
+          child: DanceRowChipLine(
+            danceId: dance.id,
+            danceTitle: dance.title,
+            chips: chips,
+            expansion: expansion,
+          ),
+        ),
+    ];
     final tile = ListTile(
       selected: selected,
       shape: selectedRowShape(context, selected: selected),
@@ -190,171 +361,20 @@ class DanceListTile extends StatelessWidget {
                 child: DanceFormIcon(dance.form, size: 20),
               ),
             ),
-      // The explicit style carries its own colour, which would hide
-      // ListTile's selected colour, so the selected title is set to it here.
-      title: Text(
-        dance.title,
-        style: theme.textTheme.titleMedium?.copyWith(
-          color: selected ? theme.colorScheme.primary : null,
-        ),
-      ),
-      subtitle: _withReasonLine(
-        theme,
-        Padding(
-          padding: const EdgeInsets.only(top: AppSpacing.xxs),
-          child: Wrap(
-            spacing: 8,
-            runSpacing: 4,
-            crossAxisAlignment: WrapCrossAlignment.center,
-            children: [
-              if (effectiveFields.contains(CollectionTileField.authors) &&
-                  entry.authorNames.isNotEmpty)
-                Text(
-                  joinPersonNames(entry.authorNames),
-                  style: theme.textTheme.bodyMedium,
+      title: titleLine,
+      subtitle: lines.isEmpty && reasonLine == null && ruleMarker == null
+          ? null
+          : _withReasonLine(
+              theme,
+              Padding(
+                padding: const EdgeInsets.only(top: AppSpacing.xxs),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisSize: MainAxisSize.min,
+                  children: lines,
                 ),
-              if (effectiveFields.contains(CollectionTileField.calledCount) &&
-                  calledCount > 0)
-                Tooltip(
-                  excludeFromSemantics: true,
-                  message: calledExplanation,
-                  triggerMode: onLongPress == null
-                      ? null
-                      : TooltipTriggerMode.manual,
-                  child: Chip(
-                    key: ValueKey('called-count-${dance.id}'),
-                    avatar: const Icon(Icons.campaign_outlined, size: 16),
-                    label: Text(
-                      l10n.collectionCalledBadge(calledCount),
-                      semanticsLabel: calledExplanation,
-                    ),
-                    visualDensity: VisualDensity.compact,
-                    materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                  ),
-                ),
-              if (effectiveFields.contains(CollectionTileField.formation))
-                Chip(
-                  avatar: _formationAvatar(dance.formation, formationFg),
-                  label: Text(
-                    formationDisplayLabel(
-                      l10n,
-                      dance.formation,
-                      FigureRenderer(shippedTaxonomies.anyForm),
-                      dialect,
-                      canonicalizeDiscouragedTerms:
-                          CanonicalDiscouragedTermsScope.of(context),
-                    ),
-                    style: formationFg == null
-                        ? null
-                        : TextStyle(color: formationFg),
-                  ),
-                  backgroundColor: formationColor,
-                  visualDensity: VisualDensity.compact,
-                  materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                ),
-              if (effectiveFields.contains(CollectionTileField.status) &&
-                  dance.status != DanceStatus.active)
-                DanceStatusChip(status: dance.status),
-              // Shown regardless of the visible-field configuration: a row whose
-              // stored figures or tunes could not be decoded looks exactly like a
-              // dance that simply has none, and that is the confusion this whole
-              // change exists to remove (#1347). Not a status — the dance is
-              // fine, its stored text is what cannot be read.
-              if (dance.figuresSource is UnreadableFigures ||
-                  dance.tunesSource is UnreadableTunes)
-                Chip(
-                  avatar: Icon(
-                    Icons.report_problem_outlined,
-                    size: 16,
-                    color: Theme.of(context).colorScheme.error,
-                  ),
-                  label: Text(l10n.danceListUnreadableBadge),
-                  visualDensity: VisualDensity.compact,
-                  materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                ),
-              if (effectiveFields.contains(CollectionTileField.level) &&
-                  (entry.difficultyLevel ??
-                          DifficultyLevel.knownForId(
-                            dance.difficultyLevelId,
-                          )) !=
-                      null)
-                Chip(
-                  avatar: const Icon(
-                    Icons.signal_cellular_alt_outlined,
-                    size: 16,
-                  ),
-                  label: Text(
-                    danceLevelLabel(
-                      l10n,
-                      entry.difficultyLevel ??
-                          DifficultyLevel.knownForId(dance.difficultyLevelId)!,
-                    ),
-                  ),
-                  visualDensity: VisualDensity.compact,
-                  materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                ),
-              if (effectiveFields.contains(CollectionTileField.level) &&
-                  dance.mixedLevel)
-                Chip(
-                  avatar: const Icon(Icons.swap_vert_outlined, size: 16),
-                  label: Text(l10n.commonMixedLevel),
-                  visualDensity: VisualDensity.compact,
-                  materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                ),
-              if (effectiveFields.contains(CollectionTileField.level) &&
-                  dance.mixer)
-                Chip(
-                  key: const ValueKey('mixer-chip'),
-                  avatar: const Icon(Icons.sync_alt_outlined, size: 16),
-                  label: Text(l10n.commonMixer),
-                  visualDensity: VisualDensity.compact,
-                  materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                ),
-              if (effectiveFields.contains(CollectionTileField.rating) &&
-                  dance.rating != null)
-                Chip(
-                  key: const ValueKey('rating-indicator'),
-                  avatar: const Icon(Icons.star_outline, size: 16),
-                  label: Text(
-                    '${dance.rating}',
-                    semanticsLabel: l10n.collectionRatingSemantic(
-                      dance.rating!,
-                    ),
-                  ),
-                  visualDensity: VisualDensity.compact,
-                  materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                ),
-              if (effectiveFields.contains(CollectionTileField.tags))
-                for (final tag in entry.tags)
-                  if (onTagTap != null && !selectionMode)
-                    TagChip(
-                      key: ValueKey('tag-filter-chip-${tag.id}'),
-                      name: tag.name,
-                      color: tag.color,
-                      tooltip: l10n.commonShowDancesTaggedTooltip(tag.name),
-                      dense: true,
-                      onPressed: () => onTagTap!(tag.id),
-                    )
-                  else
-                    TagChip(name: tag.name, color: tag.color, dense: true),
-              if (effectiveFields.contains(CollectionTileField.customFields))
-                for (final field in entry.listCustomFields)
-                  Chip(
-                    label: Text(
-                      _renderCustomField(
-                        field,
-                        renderer: renderer,
-                        dialect: dialect,
-                        canonicalizeDiscouragedTerms: canonicalDiscouragedTerms,
-                      ),
-                    ),
-                    visualDensity: VisualDensity.compact,
-                    materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                  ),
-            ],
-          ),
-        ),
-      ),
+              ),
+            ),
       isThreeLine: false,
       trailing: selectionMode ? null : _buildTrailing(l10n),
       onTap: onTap,
@@ -366,6 +386,112 @@ class DanceListTile extends StatelessWidget {
     // A right-click on the row opens the ⋮ menu ([_actionsMenu]).
     return RightClickMenu(menuKey: _actionsMenuKey, child: tile);
   }
+
+  static _Detail _detail(
+    String text, {
+    String? spoken,
+    Color? swatch,
+    bool star = false,
+  }) => (text: text, spoken: spoken ?? text, swatch: swatch, star: star);
+
+  /// The detail line's colour: the theme's secondary text colour where it
+  /// reads at 4.5:1 on every background a row sits on (a screen, a surface,
+  /// a modal sheet), plain or under the keyboard-focus overlay; otherwise
+  /// the primary text colour. Several gallery palettes tune
+  /// `onSurfaceVariant` to only just clear 4.5:1 on `surface`, and the focus
+  /// tint takes it below (see `selected_row.dart`).
+  static Color _detailColor(ThemeData theme) {
+    final scheme = theme.colorScheme;
+    final secondary = scheme.onSurfaceVariant;
+    for (final ground in [
+      theme.scaffoldBackgroundColor,
+      scheme.surface,
+      scheme.surfaceContainerLow,
+    ]) {
+      for (final background in [
+        ground,
+        Color.alphaBlend(theme.focusColor, ground),
+      ]) {
+        if (Wcag.contrastRatio(secondary, background) < Wcag.aaText) {
+          return scheme.onSurface;
+        }
+      }
+    }
+    return secondary;
+  }
+
+  /// How a formation the user gave a colour (#367) shows that colour on the
+  /// row: a small dot before the formation's name. The name keeps the line's
+  /// colour, so contrast is unchanged and the colour is never the only cue.
+  /// The tile uses the override nowhere else.
+  InlineSpan _formationColourCue(ThemeData theme, Color color) => WidgetSpan(
+    alignment: PlaceholderAlignment.middle,
+    child: Padding(
+      padding: const EdgeInsetsDirectional.only(end: AppSpacing.xxs),
+      child: Container(
+        key: ValueKey('formation-swatch-${entry.dance.id}'),
+        width: 10,
+        height: 10,
+        decoration: BoxDecoration(
+          color: color,
+          shape: BoxShape.circle,
+          border: Border.all(color: theme.colorScheme.outline),
+        ),
+      ),
+    ),
+  );
+
+  /// The details you only read, joined by " · " on one line that wraps at
+  /// word breaks and is never cut short. A screen reader hears them as a list,
+  /// the rating spelled out. A formation the user gave a colour (#367) is led
+  /// by a swatch of it: the text keeps the line's colour, so the colour is
+  /// never the only signal and never sits behind text.
+  Widget _detailLine(
+    ThemeData theme,
+    AppLocalizations l10n,
+    List<_Detail> details,
+  ) {
+    final style = theme.textTheme.bodyMedium?.copyWith(
+      color: _detailColor(theme),
+    );
+    final spans = <InlineSpan>[];
+    for (final (i, d) in details.indexed) {
+      if (i > 0) spans.add(const TextSpan(text: _detailSeparator));
+      if (d.swatch case final color?) {
+        spans.add(_formationColourCue(theme, color));
+      }
+      if (d.star) {
+        // The bundled fonts have no ★, so the star is the icon the rating
+        // has always shown, scaled with the text.
+        spans.add(
+          WidgetSpan(
+            alignment: PlaceholderAlignment.middle,
+            child: Padding(
+              padding: const EdgeInsetsDirectional.only(end: AppSpacing.xxxs),
+              child: Icon(
+                Icons.star,
+                key: ValueKey('rating-star-${entry.dance.id}'),
+                size: style?.fontSize ?? 14,
+                applyTextScaling: true,
+                color: style?.color,
+              ),
+            ),
+          ),
+        );
+      }
+      spans.add(TextSpan(text: d.text));
+    }
+    return Text.rich(
+      TextSpan(children: spans),
+      key: ValueKey('dance-row-details-${entry.dance.id}'),
+      style: style,
+      semanticsLabel: [
+        for (final d in details) d.spoken,
+      ].join(l10n.commonListSeparator),
+    );
+  }
+
+  static const _detailSeparator = ' · ';
 
   /// [chips] with [ruleMarker] and [reasonLine] under it, when there are.
   Widget _withReasonLine(ThemeData theme, Widget chips) {
@@ -402,28 +528,6 @@ class DanceListTile extends StatelessWidget {
   }
 
   Key get _actionsMenuKey => ValueKey('dance-actions-${entry.dance.id}');
-
-  /// The formation chip's glyph. A Becket's glyph is turned a quarter turn
-  /// clockwise so a Becket chip reads differently from the other formations;
-  /// every other formation keeps the canonical [formationIcon] upright.
-  Widget _formationAvatar(Formation formation, Color? foreground) {
-    final icon = Icon(formationIcon, size: 16, color: foreground);
-    return _isBecketLabelled(formation)
-        ? RotatedBox(quarterTurns: 1, child: icon)
-        : icon;
-  }
-
-  /// Whether the formation chip's text reads Becket: a Becket shape, or a
-  /// detail that names one (the chip shows the detail after the shape, so a
-  /// longways dance detailed "Becket" reads Becket too).
-  static bool _isBecketLabelled(Formation formation) {
-    if (formation.shape == FormationShape.becketCw ||
-        formation.shape == FormationShape.becketCcw) {
-      return true;
-    }
-    final detail = formation.detail?.trim().toLowerCase() ?? '';
-    return detail.contains('becket');
-  }
 
   String _renderCustomField(
     ({String label, String value}) field, {
@@ -531,6 +635,10 @@ class DanceListTile extends StatelessWidget {
     );
   }
 }
+
+/// One value on the detail line: its text, what a screen reader hears for
+/// it, a formation colour's swatch, and whether a star leads it (the rating).
+typedef _Detail = ({String text, String spoken, Color? swatch, bool star});
 
 /// Row actions exposed by [DanceListTile]'s trailing overflow (⋮) menu.
 enum _DanceRowAction { duplicate, addToProgram, addTags, delete }

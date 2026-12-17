@@ -2966,7 +2966,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settingsFormationColoursIntro =>
-      'Give a formation its own color to highlight its label on dance cards, dance detail, and the Perform header, and to color its set-list rows (mixers keep the mixer color). Only the formations you customize are highlighted; the rest show their label as usual. The formation is always shown as text too, so labels stay readable without color.';
+      'Give a formation its own color to mark it with a dot on dance list rows, to highlight its label in dance detail and the Perform header, and to color its set-list rows (mixers keep the mixer color). Only the formations you customize are highlighted; the rest show their label as usual. The formation is always shown as text too, so labels stay readable without color.';
 
   @override
   String get settingsFormationColoursListHeader => 'Formations';
@@ -5706,6 +5706,35 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get danceListUnreadableBadge => 'Can\'t be read';
+
+  @override
+  String danceRowMore(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '+$count more',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String danceRowMoreSemantics(int count, String title, String hidden) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Show $count more for $title: $hidden',
+      one: 'Show 1 more for $title: $hidden',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get danceRowShowLess => 'Show less';
+
+  @override
+  String danceRowShowLessSemantics(String title) {
+    return 'Show fewer details for $title';
+  }
 
   @override
   String get danceSectionTunes => 'Tunes';

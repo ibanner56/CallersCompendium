@@ -439,13 +439,24 @@ void main() {
       });
 
       Future<void> tapRowChip(String title, String tagId) async {
+        final row = find.ancestor(
+          of: find.text(title),
+          matching: find.byType(DanceListTile),
+        );
         final chip = find.descendant(
-          of: find.ancestor(
-            of: find.text(title),
-            matching: find.byType(DanceListTile),
-          ),
+          of: row,
           matching: find.byKey(ValueKey('tag-filter-chip-$tagId')),
         );
+        // In the 400dp list pane a row's second tag folds into "+N more"
+        // (#3095): open it first, as a user would.
+        if (chip.evaluate().isEmpty) {
+          final id = tester.widget<DanceListTile>(row.first).entry.dance.id;
+          final more = find.byKey(ValueKey('dance-row-more-$id'));
+          await tester.ensureVisible(more);
+          await tester.pumpAndSettle();
+          await tester.tap(more);
+          await tester.pumpAndSettle();
+        }
         // Rows are taller at the platform's own density, so scroll to it.
         await tester.ensureVisible(chip.first);
         await tester.pumpAndSettle();

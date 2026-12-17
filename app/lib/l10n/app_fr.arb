@@ -2968,9 +2968,9 @@
   "@settingsFormationColoursTitle": {
     "x-sourceSha256": "f5bed80cba5128dbbd3dba32dca30f420f7d065cee301344178bcc0378aa067c"
   },
-  "settingsFormationColoursIntro": "Attribuez une couleur propre à une formation pour mettre en évidence son étiquette sur les fiches de danse, le détail de la danse et l’en-tête Perform, et pour colorer ses lignes dans la liste de danses (les mixers gardent la couleur mixer). Seules les formations que vous personnalisez sont surlignées ; les autres affichent leur étiquette normalement. La formation est toujours affichée en texte également, donc les étiquettes restent lisibles sans couleur.",
+  "settingsFormationColoursIntro": "Attribuez une couleur propre à une formation pour la signaler par un point sur les lignes des listes de danses, mettre en évidence son étiquette dans le détail de la danse et l’en-tête Perform, et colorer ses lignes dans la liste de danses (les mixers gardent la couleur mixer). Seules les formations que vous personnalisez sont surlignées ; les autres affichent leur étiquette normalement. La formation est toujours affichée en texte également, donc les étiquettes restent lisibles sans couleur.",
   "@settingsFormationColoursIntro": {
-    "x-sourceSha256": "cc67ec036885b635d0bc5700cd36e6619f5a5e6360b057524546ba815cbbc937"
+    "x-sourceSha256": "8f071feb948e6c2247a6ad35c5bca4f605d6e504eb011f22aa04aa799a0f9b78"
   },
   "settingsFormationColoursListHeader": "Formations",
   "@settingsFormationColoursListHeader": {
@@ -5723,6 +5723,22 @@
   "danceListUnreadableBadge": "Illisible",
   "@danceListUnreadableBadge": {
     "x-sourceSha256": "dc80019544fb4181c57699b1107458e4d5e4a12f32da4d1388495f5371170e73"
+  },
+  "danceRowMore": "{count, plural, other{+{count} de plus}}",
+  "@danceRowMore": {
+    "x-sourceSha256": "1c252960779da8a842b91a1cdba1487e0415426f05824bae411ac4de6fb16363"
+  },
+  "danceRowMoreSemantics": "{count, plural, one{Afficher {count} de plus pour {title} : {hidden}} other{Afficher {count} de plus pour {title} : {hidden}}}",
+  "@danceRowMoreSemantics": {
+    "x-sourceSha256": "821fa894ca23a6ad187a2f29de0f648a1115a054977876392036c9efbf9bc66e"
+  },
+  "danceRowShowLess": "Afficher moins",
+  "@danceRowShowLess": {
+    "x-sourceSha256": "94ea9b1d33a02975ea6b71d6cf87d461a48de07869c047b5daeb1654e9d539f8"
+  },
+  "danceRowShowLessSemantics": "Afficher moins de détails pour {title}",
+  "@danceRowShowLessSemantics": {
+    "x-sourceSha256": "db566a2cabc00a07f9fe2ea35b29c2d65c5bff009b2528497432596c03fcbe86"
   },
   "danceSectionTunes": "Airs",
   "@danceSectionTunes": {

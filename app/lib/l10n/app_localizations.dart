@@ -4233,37 +4233,37 @@ abstract class AppLocalizations {
   /// **'Authors'**
   String get settingsDefaultsCollectionCardAuthors;
 
-  /// Label for the ×N call-count chip field-visibility toggle (#767).
+  /// Label for the field-visibility toggle of the ×N call-count chip on dance rows (#767).
   ///
   /// In en, this message translates to:
   /// **'Times called'**
   String get settingsDefaultsCollectionCardCalledCount;
 
-  /// Label for the Formation chip field-visibility toggle (#767).
+  /// Label for the field-visibility toggle of the formation on a dance row's detail line (#767, #3095).
   ///
   /// In en, this message translates to:
   /// **'Formation'**
   String get settingsDefaultsCollectionCardFormation;
 
-  /// Label for the Status chip field-visibility toggle (#767).
+  /// Label for the field-visibility toggle of the status chip on a dance row's title line (#767, #3095).
   ///
   /// In en, this message translates to:
   /// **'Status'**
   String get settingsDefaultsCollectionCardStatus;
 
-  /// Label for the Level/mixed-level chip field-visibility toggle (#767).
+  /// Label for the field-visibility toggle of the level, mixed level and mixer on a dance row's detail line (#767, #3095).
   ///
   /// In en, this message translates to:
   /// **'Level'**
   String get settingsDefaultsCollectionCardLevel;
 
-  /// Label for the Rating chip field-visibility toggle (#767).
+  /// Label for the field-visibility toggle of the rating on a dance row's detail line (#767, #3095).
   ///
   /// In en, this message translates to:
   /// **'Rating'**
   String get settingsDefaultsCollectionCardRating;
 
-  /// Label for the Tags chip field-visibility toggle (#767).
+  /// Label for the field-visibility toggle of the tag chips on dance rows (#767).
   ///
   /// In en, this message translates to:
   /// **'Tags'**
@@ -4566,7 +4566,7 @@ abstract class AppLocalizations {
   /// Intro paragraph explaining per-formation label colors.
   ///
   /// In en, this message translates to:
-  /// **'Give a formation its own color to highlight its label on dance cards, dance detail, and the Perform header, and to color its set-list rows (mixers keep the mixer color). Only the formations you customize are highlighted; the rest show their label as usual. The formation is always shown as text too, so labels stay readable without color.'**
+  /// **'Give a formation its own color to mark it with a dot on dance list rows, to highlight its label in dance detail and the Perform header, and to color its set-list rows (mixers keep the mixer color). Only the formations you customize are highlighted; the rest show their label as usual. The formation is always shown as text too, so labels stay readable without color.'**
   String get settingsFormationColoursIntro;
 
   /// Section header above the list of formation shapes.
@@ -7577,7 +7577,7 @@ abstract class AppLocalizations {
   /// **'{count, plural, =1{1 counted appearance} other{{count} counted appearances}}'**
   String collectionCalledBadgeSemantic(int count);
 
-  /// Accessible label for the star-rating chip on a dance row.
+  /// Accessible label for the rating on a dance row's line of details.
   ///
   /// In en, this message translates to:
   /// **'Rating: {rating} of 5 stars'**
@@ -8704,6 +8704,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Can\'t be read'**
   String get danceListUnreadableBadge;
+
+  /// Chip at the end of a dance row's line of chips (times called, tags, custom fields) standing for the chips that do not fit on that one line; opens the line in place to show them all. Kept short.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, other{+{count} more}}'**
+  String danceRowMore(int count);
+
+  /// What screen readers hear for the "+N more" chip on a dance row (danceRowMore): how many chips it hides, the dance, and what they are.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Show 1 more for {title}: {hidden}} other{Show {count} more for {title}: {hidden}}}'**
+  String danceRowMoreSemantics(int count, String title, String hidden);
+
+  /// Chip at the end of a dance row's opened line of chips that folds it back onto one line with "+N more" (danceRowMore). Kept short.
+  ///
+  /// In en, this message translates to:
+  /// **'Show less'**
+  String get danceRowShowLess;
+
+  /// What screen readers hear for the Show less chip on a dance row (danceRowShowLess).
+  ///
+  /// In en, this message translates to:
+  /// **'Show fewer details for {title}'**
+  String danceRowShowLessSemantics(String title);
 
   /// Heading of the tunes section on the dance detail screen.
   ///

@@ -3046,7 +3046,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get settingsFormationColoursIntro =>
-      'Attribuez une couleur propre à une formation pour mettre en évidence son étiquette sur les fiches de danse, le détail de la danse et l’en-tête Perform, et pour colorer ses lignes dans la liste de danses (les mixers gardent la couleur mixer). Seules les formations que vous personnalisez sont surlignées ; les autres affichent leur étiquette normalement. La formation est toujours affichée en texte également, donc les étiquettes restent lisibles sans couleur.';
+      'Attribuez une couleur propre à une formation pour la signaler par un point sur les lignes des listes de danses, mettre en évidence son étiquette dans le détail de la danse et l’en-tête Perform, et colorer ses lignes dans la liste de danses (les mixers gardent la couleur mixer). Seules les formations que vous personnalisez sont surlignées ; les autres affichent leur étiquette normalement. La formation est toujours affichée en texte également, donc les étiquettes restent lisibles sans couleur.';
 
   @override
   String get settingsFormationColoursListHeader => 'Formations';
@@ -5824,6 +5824,35 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get danceListUnreadableBadge => 'Illisible';
+
+  @override
+  String danceRowMore(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '+$count de plus',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String danceRowMoreSemantics(int count, String title, String hidden) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Afficher $count de plus pour $title : $hidden',
+      one: 'Afficher $count de plus pour $title : $hidden',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get danceRowShowLess => 'Afficher moins';
+
+  @override
+  String danceRowShowLessSemantics(String title) {
+    return 'Afficher moins de détails pour $title';
+  }
 
   @override
   String get danceSectionTunes => 'Airs';

@@ -2968,9 +2968,9 @@
   "@settingsFormationColoursTitle": {
     "x-sourceSha256": "f5bed80cba5128dbbd3dba32dca30f420f7d065cee301344178bcc0378aa067c"
   },
-  "settingsFormationColoursIntro": "Geef een formatie een eigen kleur om het label te markeren op danskaarten, dansdetails en de uitvoerheader, en om de rijen in de dansvolgorde te kleuren (mixers houden de mixerkleur). Alleen de formaties die je aanpast worden gemarkeerd; de overige tonen hun label zoals gewoonlijk. De formatie wordt ook altijd als tekst weergegeven, zodat labels leesbaar blijven zonder kleur.",
+  "settingsFormationColoursIntro": "Geef een formatie een eigen kleur om haar met een stip te markeren op de rijen van danslijsten, het label te markeren in dansdetails en de uitvoerheader, en de rijen in de dansvolgorde te kleuren (mixers houden de mixerkleur). Alleen de formaties die je aanpast worden gemarkeerd; de overige tonen hun label zoals gewoonlijk. De formatie wordt ook altijd als tekst weergegeven, zodat labels leesbaar blijven zonder kleur.",
   "@settingsFormationColoursIntro": {
-    "x-sourceSha256": "cc67ec036885b635d0bc5700cd36e6619f5a5e6360b057524546ba815cbbc937"
+    "x-sourceSha256": "8f071feb948e6c2247a6ad35c5bca4f605d6e504eb011f22aa04aa799a0f9b78"
   },
   "settingsFormationColoursListHeader": "Formaties",
   "@settingsFormationColoursListHeader": {
@@ -5723,6 +5723,22 @@
   "danceListUnreadableBadge": "Niet leesbaar",
   "@danceListUnreadableBadge": {
     "x-sourceSha256": "dc80019544fb4181c57699b1107458e4d5e4a12f32da4d1388495f5371170e73"
+  },
+  "danceRowMore": "{count, plural, other{+{count} meer}}",
+  "@danceRowMore": {
+    "x-sourceSha256": "1c252960779da8a842b91a1cdba1487e0415426f05824bae411ac4de6fb16363"
+  },
+  "danceRowMoreSemantics": "{count, plural, =1{Nog 1 tonen voor {title}: {hidden}} other{Nog {count} tonen voor {title}: {hidden}}}",
+  "@danceRowMoreSemantics": {
+    "x-sourceSha256": "821fa894ca23a6ad187a2f29de0f648a1115a054977876392036c9efbf9bc66e"
+  },
+  "danceRowShowLess": "Minder tonen",
+  "@danceRowShowLess": {
+    "x-sourceSha256": "94ea9b1d33a02975ea6b71d6cf87d461a48de07869c047b5daeb1654e9d539f8"
+  },
+  "danceRowShowLessSemantics": "Minder details tonen voor {title}",
+  "@danceRowShowLessSemantics": {
+    "x-sourceSha256": "db566a2cabc00a07f9fe2ea35b29c2d65c5bff009b2528497432596c03fcbe86"
   },
   "danceSectionTunes": "Deuntjes",
   "@danceSectionTunes": {

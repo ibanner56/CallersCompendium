@@ -268,7 +268,11 @@ Every search you saved from the Collection is listed here by name. See
 
 Which details show on each dance row in the Collection and the program dance
 picker: **Authors**, **Times called**, **Formation**, **Status**, **Level**,
-**Rating**, **Tags** and **Custom fields**. All are on.
+**Rating**, **Tags** and **Custom fields**. All are on. **Status** shows on the
+title line; **Authors**, **Formation**, **Level** (which includes *Mixed level*
+and *Mixer*) and **Rating** on the details line; **Times called**, **Tags** and
+**Custom fields** as chips on the line below, which folds what doesn't fit into
+**+N more**. See [Browse and sort your dances](./collection.md#browse-and-sort-your-dances).
 
 ### Shared dance fields
 
@@ -609,10 +613,12 @@ device you use has the same choice.
 ### Formation colors
 
 - **Formation label colors** — give a formation a color of your own, such as
-  Becket clockwise in yellow. It shows on dance cards, in dance detail, in the
-  Perform header and on set-list rows, where it replaces the family tint (a
-  mixer keeps the mixer accent). Your color is used as you chose it in every
-  theme, because on a row it paints only the row's edge, never text.
+  Becket clockwise in yellow. It shows as a small dot before the formation on
+  Collection and dance picker rows, behind the formation's label in dance
+  detail and the Perform header, and on set-list rows, where it replaces the
+  family tint (a mixer keeps the mixer accent). On a row your color is used as
+  you chose it in every theme, because there it paints only the dot or the
+  row's edge, never behind text.
 
 ### Tag colors
 

@@ -2,7 +2,9 @@ import 'package:flutter/widgets.dart';
 
 /// The set of data fields the user wants shown on each [DanceListTile] row.
 ///
-/// Each value corresponds to one group of chips in the tile subtitle. The
+/// Each value is one group of the row's values (#3095 lays them out: status
+/// on the title line; authors, formation, level and rating on the detail line;
+/// call count, tags and custom fields on the chip line). The
 /// preference is stored as a JSON list of name strings under
 /// [kCollectionTileVisibleFieldsKey]. When a name is unrecognised (e.g. a
 /// future field absent in an older build) it is silently ignored; if every
@@ -14,28 +16,29 @@ import 'package:flutter/widgets.dart';
 /// [DanceListTile.visibleFields]. Call sites that pass nothing render every chip,
 /// so a new [DanceListTile] call site is unaffected until it explicitly opts in.
 enum CollectionTileField {
-  /// Author name(s) text line.
+  /// Author name(s), leading the detail line.
   authors,
 
   /// The ×N call-count chip.
   calledCount,
 
-  /// Formation chip (always rendered by default, even without a color override).
+  /// The formation on the detail line (shown by default, with or without a
+  /// colour override).
   formation,
 
-  /// Non-active status chip (e.g. Draft, Retired).
+  /// Non-active status chip on the title line (e.g. Draft, Retired).
   status,
 
-  /// Level chip, mixed-level chip, and mixer chip.
+  /// Level, mixed level and mixer, on the detail line.
   level,
 
-  /// Rating chip.
+  /// Rating (a star and its value), on the detail line.
   rating,
 
-  /// All tag chips.
+  /// All tag chips, on the chip line.
   tags,
 
-  /// Chips for `showInList` custom fields.
+  /// Chips for `showInList` custom fields, last on the chip line.
   customFields;
 
   /// The full set of all fields — the default when no preference is stored.

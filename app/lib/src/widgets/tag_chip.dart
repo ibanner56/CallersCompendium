@@ -15,8 +15,8 @@ import '../theme/set_list_accents.dart';
 /// colour stays a **redundant** cue — `docs/design/ux.md`, "Cross-cutting UX
 /// rules": *"No color-only meaning anywhere (chips/badges pair icon+text)"*.
 /// Foreground is chosen by [readableForegroundOn], the same WCAG-AA helper the
-/// formation chip uses, so a user's hue stays legible in the light, dark, and
-/// high-contrast themes alike.
+/// formation colour badge uses, so a user's hue stays legible in the light,
+/// dark, and high-contrast themes alike.
 class TagChip extends StatelessWidget {
   const TagChip({
     super.key,

@@ -358,6 +358,10 @@ class CollectionPanelRequest {
 enum PickerRowAction { add, replace }
 
 class _CollectionPickerState extends State<CollectionPicker> {
+  /// Which rows show every chip past "+N more" (#3095), by dance ID, for as
+  /// long as the picker is open: never saved.
+  final DanceRowExpansion _rowExpansion = DanceRowExpansion();
+
   static const Duration _debounce = Duration(milliseconds: 250);
 
   /// How long a row's add affordance shows a check before returning to a plus.
@@ -826,6 +830,7 @@ class _CollectionPickerState extends State<CollectionPicker> {
 
   @override
   void dispose() {
+    _rowExpansion.dispose();
     _debounceTimer?.cancel();
     for (final timer in _confirmTimers.values) {
       timer.cancel();
@@ -2340,6 +2345,7 @@ class _CollectionPickerState extends State<CollectionPicker> {
                     // The Collection card fields setting covers the picker's
                     // rows too, like its sibling Collection filters (PRES-15).
                     visibleFields: CollectionTileFieldsScope.of(context),
+                    expansion: _rowExpansion,
                     onTap: () => _handleAdd(entry.dance.id),
                     showChevron: false,
                     reasonLine: ranked == null ? null : labels?.line(ranked),

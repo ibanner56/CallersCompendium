@@ -1,0 +1,9 @@
+{
+  "id": "b02-scannable-rows",
+  "user_visible": true,
+  "app": {
+    "changed": [
+      "Dance rows in the Collection and the dance picker are easier to compare at a glance. The title line carries the dance's status (such as Draft) and the Can't be read warning; the authors, formation, level, mixed level, mixer and your rating read as one line of text; and the times-called count, your tags and your list custom fields share one line of chips. Chips that don't fit fold into \"+N more\", which you can select to show them all on that row and fold back with Show less, and a screen reader hears what it hides. The formation is written out, so Becket rows no longer carry their own turned formation icon. A formation you gave a color of your own shows as a small dot before the formation."
+    ]
+  }
+}

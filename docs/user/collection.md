@@ -20,17 +20,32 @@ come back for the details.
 ## Browse and sort your dances
 
 **Collection** is where the app opens. It shows your dances in a single scrolling
-list that stays fast no matter how large your library grows. Each row gives you
-the essentials at a glance:
+list that stays fast no matter how large your library grows. Each row is laid
+out so you can compare dances at a glance, with an icon for the dance's type
+(contra, English, or square) beside three lines:
 
-- the dance **title** and its **author** or authors;
-- an icon for the dance's type — contra, English, or square;
-- a [formation](./glossary.md#formation) chip;
-- status, level, and tag chips, when a dance carries them;
-- a compact **×N** count of included program-slot appearances;
-- a rating indicator, if you have rated the dance; and
-- any custom fields you have chosen to show in the list (more on those under
-  [Make your own fields](#make-your-own-fields)).
+- **The title line**: the dance **title**, then a **status** chip such as
+  *Draft* when the dance isn't active, and a **Can't be read** warning when
+  its stored figures or tunes can't be read. A long title wraps, and the chips
+  follow it.
+- **The details line**: what you only read, as plain text separated by dots:
+  the **author** or authors, the [formation](./glossary.md#formation), the
+  level, *Mixed level* and *Mixer* when they apply, and your rating after a
+  star, for example *Ann Author · Improper · Intermediate · Mixer* and a
+  star with *5*.
+  On a narrow screen it wraps onto a second line rather than being cut short.
+  A formation you have given a [color of your own](./settings.md#formation-colors)
+  starts with a small dot in that color.
+- **The chips line**: what you act on, each a chip of its own: a compact
+  **×N** count of included program-slot appearances first, then your tags,
+  then any custom fields you have chosen to show in the list (more on those
+  under [Make your own fields](#make-your-own-fields)).
+
+At the default text size the chips stay on one line. Chips that don't fit fold into a **+N more** chip
+at its end; select it to show them all on that row, and **Show less** to fold
+them again. With a screen reader, **+N more** says how many it hides and what
+they are. A row you open stays open while you scroll, re-sort or search, until
+you leave the Collection.
 
 The **×N** badge's tooltip explains the active counting rule; it is not a count
 of confirmed performances. Repeated slots in one program can count separately.
@@ -48,7 +63,8 @@ changing your search; **Discard** continues to the filtered Collection without
 another tap.
 
 To choose which of these details appear on
-each row, open **Settings ▸ Collection ▸ Collection card fields**.
+each row, open **Settings ▸ Collection ▸ Collection card fields**. The
+**Can't be read** warning always shows.
 
 *The Collection screen with a search query, the Filters panel open, and matching
 dances visible.*

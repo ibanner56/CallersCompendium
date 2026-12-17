@@ -2968,9 +2968,9 @@
   "@settingsFormationColoursTitle": {
     "x-sourceSha256": "f5bed80cba5128dbbd3dba32dca30f420f7d065cee301344178bcc0378aa067c"
   },
-  "settingsFormationColoursIntro": "フォーメーションに独自の色を設定すると、ダンスカード、ダンス詳細、パフォームヘッダーのラベルをハイライト表示し、セットリストの行にも色が付きます（ミキサーはミキサーの色のままです）。カスタマイズしたフォーメーションのみハイライトされ、他のフォーメーションは通常どおりラベルが表示されます。フォーメーションは常にテキストでも表示されるため、色なしでも読み取れます。",
+  "settingsFormationColoursIntro": "フォーメーションに独自の色を設定すると、ダンス一覧の行に色の点が付き、ダンス詳細とパフォームヘッダーではラベルがハイライト表示され、セットリストの行にも色が付きます（ミキサーはミキサーの色のままです）。カスタマイズしたフォーメーションのみハイライトされ、他のフォーメーションは通常どおりラベルが表示されます。フォーメーションは常にテキストでも表示されるため、色なしでも読み取れます。",
   "@settingsFormationColoursIntro": {
-    "x-sourceSha256": "cc67ec036885b635d0bc5700cd36e6619f5a5e6360b057524546ba815cbbc937"
+    "x-sourceSha256": "8f071feb948e6c2247a6ad35c5bca4f605d6e504eb011f22aa04aa799a0f9b78"
   },
   "settingsFormationColoursListHeader": "フォーメーション",
   "@settingsFormationColoursListHeader": {
@@ -5723,6 +5723,22 @@
   "danceListUnreadableBadge": "読み取り不可",
   "@danceListUnreadableBadge": {
     "x-sourceSha256": "dc80019544fb4181c57699b1107458e4d5e4a12f32da4d1388495f5371170e73"
+  },
+  "danceRowMore": "{count, plural, other{+{count}件}}",
+  "@danceRowMore": {
+    "x-sourceSha256": "1c252960779da8a842b91a1cdba1487e0415426f05824bae411ac4de6fb16363"
+  },
+  "danceRowMoreSemantics": "{count, plural, other{{title}のほか{count}件を表示: {hidden}}}",
+  "@danceRowMoreSemantics": {
+    "x-sourceSha256": "821fa894ca23a6ad187a2f29de0f648a1115a054977876392036c9efbf9bc66e"
+  },
+  "danceRowShowLess": "表示を減らす",
+  "@danceRowShowLess": {
+    "x-sourceSha256": "94ea9b1d33a02975ea6b71d6cf87d461a48de07869c047b5daeb1654e9d539f8"
+  },
+  "danceRowShowLessSemantics": "{title}の表示を減らす",
+  "@danceRowShowLessSemantics": {
+    "x-sourceSha256": "db566a2cabc00a07f9fe2ea35b29c2d65c5bff009b2528497432596c03fcbe86"
   },
   "danceSectionTunes": "チューン",
   "@danceSectionTunes": {

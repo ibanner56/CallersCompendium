@@ -369,8 +369,11 @@ picker.*
   the **Advanced** figure builder, the **By phrase** panel, and the **Sort** menu
   with its direction arrow at the end of the result count. It opens in your
   [Collection sort order](./settings.md#display-defaults); a sort you choose
-  while picking lasts until you close the picker. Rows show the details you
-  chose under [Collection card fields](./settings.md#collection-card-fields).
+  while picking lasts until you close the picker. Rows read as they do in the
+  [Collection](./collection.md#browse-and-sort-your-dances), with the details
+  you chose under [Collection card fields](./settings.md#collection-card-fields);
+  selecting **+N more** on a row shows its folded chips and doesn't add the
+  dance. The preview and add buttons stay at the end of each row.
 
 To build the evening:
 
