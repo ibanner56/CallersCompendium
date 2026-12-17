@@ -102,21 +102,7 @@ class _DayCell extends StatelessWidget {
           ),
         ),
         const SizedBox(height: 2),
-        Container(
-          width: 28,
-          height: 28,
-          alignment: Alignment.center,
-          decoration: isToday
-              ? BoxDecoration(
-                  color: theme.colorScheme.primary,
-                  shape: BoxShape.circle,
-                )
-              : null,
-          child: Text(
-            '${date.day}',
-            style: theme.textTheme.bodyMedium?.copyWith(color: foreground),
-          ),
-        ),
+        _DateBadge(date: date, isToday: isToday, foreground: foreground),
         const SizedBox(height: 2),
         SizedBox(
           height: 6,
@@ -131,6 +117,58 @@ class _DayCell extends StatelessWidget {
               : null,
         ),
       ],
+    );
+  }
+}
+
+/// Today's 28 dp circle, grown with the text size.
+///
+/// The number is measured with the user's text scale, and the badge is never
+/// smaller than [minSide] (so at the default size it is the same 28 dp circle
+/// as before). Its height follows the text's height; it stays a circle unless
+/// the number plus [_hPadding] on each side is wider than that, and only then
+/// becomes a pill. The text never wraps.
+class _DateBadge extends StatelessWidget {
+  const _DateBadge({
+    required this.date,
+    required this.isToday,
+    required this.foreground,
+  });
+
+  final DateTime date;
+  final bool isToday;
+  final Color foreground;
+
+  static const double minSide = 28;
+  static const double _hPadding = 4;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final style = theme.textTheme.bodyMedium?.copyWith(color: foreground);
+    final painter = TextPainter(
+      text: TextSpan(text: '${date.day}', style: style),
+      textDirection: Directionality.of(context),
+      textScaler: MediaQuery.textScalerOf(context),
+      maxLines: 1,
+    )..layout();
+    final textWidth = painter.width;
+    final textHeight = painter.height;
+    painter.dispose();
+    final height = textHeight > minSide ? textHeight : minSide;
+    final naturalWidth = textWidth + 2 * _hPadding;
+    final width = naturalWidth > height ? naturalWidth : height;
+    return Container(
+      width: width,
+      height: height,
+      alignment: Alignment.center,
+      decoration: isToday
+          ? ShapeDecoration(
+              color: theme.colorScheme.primary,
+              shape: const StadiumBorder(),
+            )
+          : null,
+      child: Text('${date.day}', maxLines: 1, softWrap: false, style: style),
     );
   }
 }

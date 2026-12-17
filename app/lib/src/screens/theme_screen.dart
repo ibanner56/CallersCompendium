@@ -730,8 +730,9 @@ class _ThemePreviewCard extends StatelessWidget {
 
   Widget _chip(BuildContext context, Color bg, Color fg) {
     return Container(
-      width: 26,
-      height: 18,
+      // A floor, not a fixed size: the specimen grows with the text size.
+      constraints: const BoxConstraints(minWidth: 26, minHeight: 18),
+      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xxxs),
       alignment: Alignment.center,
       decoration: BoxDecoration(
         color: bg,
@@ -904,8 +905,9 @@ class _CustomThemeCard extends StatelessWidget {
 
   Widget _chip(BuildContext context, Color bg, Color fg) {
     return Container(
-      width: 26,
-      height: 18,
+      // A floor, not a fixed size: the specimen grows with the text size.
+      constraints: const BoxConstraints(minWidth: 26, minHeight: 18),
+      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xxxs),
       alignment: Alignment.center,
       decoration: BoxDecoration(
         color: bg,
