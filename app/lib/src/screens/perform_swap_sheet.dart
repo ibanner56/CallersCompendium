@@ -37,10 +37,10 @@ const double kPerformSwapMinTarget = 44;
 /// with no Search button, and **More filters** shows the same criteria in
 /// the panels, editable. From then on the panels hold the query: no request
 /// is sent again, the Keep chips that live in the panels are put away, and
-/// **Not already in tonight's program**, which leaves dances out by id
-/// rather than by a panel criterion, stays and changes only those ids. A
-/// request replaces the sort too, so each one carries the sort the user last
-/// picked ([CollectionPicker.onSortChanged]).
+/// **No repeats** (not already in tonight's program), which leaves dances
+/// out by id rather than by a panel criterion, stays and changes only those
+/// ids. A request replaces the sort too, so each one carries the sort the
+/// user last picked ([CollectionPicker.onSortChanged]).
 ///
 /// With Settings ▸ Experimental ▸ Suggestions and its **Use in Perform's Swap
 /// this dance** both on ([SuggestionsInPerformSwapScope.activeOf], #2348),
@@ -117,14 +117,13 @@ class PerformSwapSheet extends StatefulWidget {
   /// The form of the dance being swapped, or null when it could not be read.
   final DanceForm? swappedForm;
 
-  /// The name of the dance's level, for **This level or easier**.
+  /// The name of the dance's level, for **Same level or easier**.
   final String? levelLabel;
 
   /// The slot's other choices, listed first under **Your alternates**.
   final List<String> alternateIds;
 
-  /// Every dance in the program, left out under **Not already in tonight's
-  /// program**.
+  /// Every dance in the program, left out under **No repeats**.
   final Set<String> programDanceIds;
 
   final PickerProgramContext? programContext;

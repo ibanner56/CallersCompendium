@@ -1,0 +1,13 @@
+{
+  "id": "b08-filter-chips",
+  "user_visible": true,
+  "app": {
+    "added": [
+      "While a filter is on, the Collection and the dance picker name each one as a chip under the search tools, such as \"Tag: Workshop\". Tap a chip to remove just that filter and keep the rest of your search. Filters that don't fit on the line are counted in \"+N more\", and an Advanced query shows as one chip that opens its editor."
+    ],
+    "changed": [
+      "The ✕ in the search box now says what it clears: the text, every filter, By phrase and Advanced.",
+      "In Perform's Swap, the Keep choices have shorter labels (Same type, Same level or easier, Same formation, No repeats) and sit two to a row across the sheet, with More filters on its own row. A screen reader still hears what each one keeps."
+    ]
+  }
+}

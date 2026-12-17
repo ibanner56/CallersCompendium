@@ -98,8 +98,8 @@ class SearchPanelBar extends StatefulWidget {
   /// mode switch rather than a tool, so it opens no panel of its own.
   final Widget? trailing;
 
-  /// Places the row of [toggles] and the open tool's [panel], which are
-  /// otherwise stacked in a [Column]. The Collection builds its whole scroll
+  /// Places the row of [toggles] (with what [below] builds under it) and the
+  /// open tool's [panel], which are otherwise stacked in a [Column]. The Collection builds its whole scroll
   /// view here, so the row can stay pinned while the panel scrolls below it.
   /// Each widget must be placed exactly once.
   final SearchPanelBarLayout? layoutBuilder;

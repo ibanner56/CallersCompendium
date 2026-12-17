@@ -112,8 +112,17 @@ Visual design: Material 3 adaptive (Flutter), light/dark/high-contrast themes.*
   petronella in B1", "chain **then** swing") built with a friendly query
   builder (ContraDB ez-query lesson: common cases one-tap, advanced tree
   behind "advanced").
-- The row of search tools (with the online source selector) and the result
-  count are pinned headers in the Collection's scroll view; the open tool's
+- Under the row of search tools, a row of active criteria (#3087) names each
+  Filters selection as a removable chip ("Tag: Workshop"), built from the
+  search state itself; the whole chip removes only that selection. It stays
+  on one line, filled edge to edge, folding what doesn't fit into "+N more"
+  (which opens Filters); Advanced is one chip that opens its editor, never
+  split into its groups. It takes no space with no filter on, and the dance
+  picker shows the same row (a host's event-rule marks and its dances left
+  out by id are not criteria). The search box's ✕ is labelled for all it
+  clears: text, Filters, By phrase and Advanced.
+- The row of search tools (with the online source selector and the row of
+  active criteria) and the result count are pinned headers in the Collection's scroll view; the open tool's
   panel scrolls between them. Each stays pinned only while the pinned headers
   together cover at most half the list's viewport, so large text on a short
   screen falls back to scrolling (`PinnedWhileRoomSliver`).
@@ -526,9 +535,11 @@ Visual design: Material 3 adaptive (Flutter), light/dark/high-contrast themes.*
   its active app dialect. Borrowed-figure wording keeps its active home-form
   source (see [dialect.md](dialect.md)).
 - Swap a dance (#2346): the swap sheet opens already searched, with Keep chips
-  seeded from the dance (same formation, this level or easier, same type in a
-  mixed program, not already in the program, and figures with same-phrase and
-  with-what-comes-before refinements). Defaults are a setting; the slot's
+  seeded from the dance (same type in a mixed program, same level or easier,
+  same formation, no repeats, and figures with same-phrase and
+  with-what-comes-before refinements). The first four have short labels, two
+  to a row filling the sheet's width, with More filters on a row of its own;
+  their semantics name the value each keeps (#3087). Defaults are a setting; the slot's
   alternates are listed first; two taps with the defaults; the swapped-in
   dance takes the group's primary (an alternate being called is promoted)
   and the swapped-out dance an unmarked alternate, so calling history counts

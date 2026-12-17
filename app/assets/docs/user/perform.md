@@ -354,11 +354,11 @@ marked performed. Swapping an upcoming dance leaves you on the card you are read
 The swap sheet opens already searched. Its **Keep** choices come from the dance
 you are swapping:
 
-- **Same formation**, such as Becket;
-- **This level or easier**, the dance's level and every easier one;
 - **Same type** (contra, English or square), offered only when the program
   mixes types;
-- **Not already in tonight's program**; and
+- **Same level or easier**, the dance's level and every easier one;
+- **Same formation**, such as Becket;
+- **No repeats**: only dances not already in tonight's program; and
 - **Figures to keep**: each of the dance's figures, with the phrase it is in.
   Keep one and **In the same phrase** appears for it, and, when a single
   figure comes right before it, **With what comes before it**, which asks for
@@ -370,15 +370,23 @@ A filter you have hidden in
 as a Keep choice: hiding Formation, for example, leaves out Same formation.
 The figure names follow the dialect of the swapped dance's own type.
 
+The first four sit two to a row across the sheet, with **More filters** on a
+row of its own below them. Each shows a tick while it is on. Their labels leave
+out the value they keep, to fit; a screen reader hears it, for example
+"Same formation: Becket (CW)".
+
 Every Keep choice but the figures starts on; you can change which ones in
 [Settings ▸ Program ▸ Perform mode ▸ Swap a dance](./settings.md#perform-mode).
 The results change as you turn choices on and off, with no Search button. The
 slot's own [alternates](./glossary.md#alt) are listed first, under **Your
 alternates**, whatever the Keep choices, and the dance you are swapping is never
 listed. **More filters** opens the full search panels with the same choices
-already set, so you can change them there or add others. From then on the
-panels hold your search: **Not already in tonight's program** still changes
-which dances are left out, but never undoes what you changed in the panels.
+already set, so you can change them there or add others; the row of chips
+under the panel buttons then names them, as it does in the
+[Collection](./collection.md#search-across-your-dances), and a chip's **✕** removes
+one. From then on the panels hold your search, and **Keep** shows only **No
+repeats**, which still changes which dances are left out, but never undoes
+what you changed in the panels.
 
 If you have turned on **Suggest the next dance** and **Use in Perform's Swap
 this dance** (both in **Settings ▸ Experimental ▸ Suggestions**; see
