@@ -619,6 +619,7 @@ void main() {
       Color? override,
       bool batch = false,
       ThemeData? theme,
+      Set<CollectionTileField>? visibleFields,
     }) async {
       final repos = openTestRepositories();
       await repos.ensureMigrated();
@@ -643,6 +644,7 @@ void main() {
                 ),
                 onTap: () {},
                 selectionMode: batch,
+                visibleFields: visibleFields,
               ),
             ),
           ),
@@ -725,8 +727,31 @@ void main() {
       expectFormationTextUncoloured(tester);
     });
 
-    testWidgets('the filled circle\'s ring reads at 3:1 on every background a '
-        'row sits on, focused or not, in every theme', (tester) async {
+    for (final batch in [false, true]) {
+      final mode = batch ? 'batch selection' : 'a normal row';
+      testWidgets('formation hidden, $mode: the override shows nowhere, so '
+          'colour is never the only cue', (tester) async {
+        await pumpWithColors(
+          tester,
+          override: yellow,
+          batch: batch,
+          visibleFields: CollectionTileField.all.difference({
+            CollectionTileField.formation,
+          }),
+        );
+        expect(swatch, findsNothing);
+        expect(ring, findsNothing);
+        if (!batch) {
+          final scheme = AppTheme.light.colorScheme;
+          expect(avatar(tester).backgroundColor, scheme.secondaryContainer);
+          expect(avatar(tester).foregroundColor, scheme.onSecondaryContainer);
+        }
+      });
+    }
+
+    testWidgets('the filled circle\'s ring and the batch swatch\'s edge read '
+        'at 3:1 on every background a row sits on, plain, focused or '
+        'hovered, in every theme', (tester) async {
       final themes = {
         'light': AppTheme.light,
         'dark': AppTheme.dark,
@@ -734,12 +759,7 @@ void main() {
         for (final s in AppThemeSelection.values)
           if (s.scheme case final scheme?) s.name: AppTheme.fromScheme(scheme),
       };
-      for (final MapEntry(key: name, value: theme) in themes.entries) {
-        await pumpWithColors(tester, override: yellow, theme: theme);
-        final border =
-            (tester.widget<DecoratedBox>(ring).decoration as BoxDecoration)
-                    .border!
-                as Border;
+      void expectEdge(ThemeData theme, String what, Color edge) {
         for (final ground in [
           theme.scaffoldBackgroundColor,
           theme.colorScheme.surface,
@@ -748,14 +768,37 @@ void main() {
           for (final background in [
             ground,
             Color.alphaBlend(theme.focusColor, ground),
+            Color.alphaBlend(theme.hoverColor, ground),
           ]) {
             expect(
-              Wcag.contrastRatio(border.top.color, background),
+              Wcag.contrastRatio(edge, background),
               greaterThanOrEqualTo(Wcag.aaNonText),
-              reason: name,
+              reason: what,
             );
           }
         }
+      }
+
+      Color edgeOf(Decoration decoration) =>
+          ((decoration as BoxDecoration).border! as Border).top.color;
+      for (final MapEntry(key: name, value: theme) in themes.entries) {
+        await pumpWithColors(tester, override: yellow, theme: theme);
+        expectEdge(
+          theme,
+          '$name ring',
+          edgeOf(tester.widget<DecoratedBox>(ring).decoration),
+        );
+        await pumpWithColors(
+          tester,
+          override: yellow,
+          theme: theme,
+          batch: true,
+        );
+        expectEdge(
+          theme,
+          '$name swatch',
+          edgeOf(tester.widget<Container>(swatch).decoration!),
+        );
       }
     });
   });

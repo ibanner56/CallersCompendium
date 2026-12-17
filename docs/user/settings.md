@@ -616,12 +616,14 @@ device you use has the same choice.
   Becket clockwise in yellow. On Collection and dance picker rows it fills
   the round icon at the start of the row, whose symbol turns black or white,
   whichever reads on your color; while you select several dances that icon is
-  a checkbox, so a small dot before the formation shows it instead. It also
-  shows behind the formation's label in dance detail and the Perform header,
-  and on set-list rows, where it replaces the family tint (a mixer keeps the
-  mixer accent). On a row your color is used as you chose it in every theme,
-  because there it paints only the icon, the dot or the row's edge, never
-  behind text.
+  a checkbox, so a small dot before the formation shows it instead. A row
+  that hides the formation (see
+  [Collection card fields](#collection-card-fields)) shows no color, so the
+  color is never all that tells you the formation. It also shows behind the
+  formation's label in dance detail and the Perform header, and on set-list
+  rows, where it replaces the family tint (a mixer keeps the mixer accent). On
+  a row your color is used as you chose it in every theme, because there it
+  paints only the icon, the dot or the row's edge, never behind text.
 
 ### Tag colors
 

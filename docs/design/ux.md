@@ -121,9 +121,10 @@ Visual design: Material 3 adaptive (Flutter), light/dark/high-contrast themes.*
   dance-form circle, its glyph black or white by `readableForegroundOn`, with
   a thin ring; in batch selection, where that circle is a checkbox, it is a
   small dot before the formation instead (maintainer decision, #3095). The
-  ring is `onSurfaceVariant`, not `outline`, because `outline` misses 3:1
-  against focused or sheet rows in most gallery palettes (the implementing
-  session's call).
+  ring and the dot's edge are `onSurfaceVariant`, not `outline`, because
+  `outline` misses 3:1 against focused or sheet rows in most gallery palettes;
+  and a row whose card fields hide the formation shows no colour, so colour is
+  never the only cue (both the implementing session's calls).
   Sort by title/author/recently-added/last-called; opens in the saved
   default sort (Settings ▸ Defaults) and direction (ascending or descending,
   the sort's natural direction unless changed there, issue #1841), or in

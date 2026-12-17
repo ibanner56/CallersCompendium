@@ -163,11 +163,14 @@ class DanceListTile extends StatelessWidget {
     // Null means show everything — the call site didn't opt in.
     final effectiveFields = visibleFields ?? CollectionTileField.all;
     // Per-formation label colour (issue #367), only when the user explicitly
-    // overrode this shape (override-only): [_formationColourCue] decides where
-    // the row shows it. The formation stays written, so colour is redundant.
+    // overrode this shape (override-only) and only while the row writes the
+    // formation, so colour is never the only cue: [_formationColourCue]
+    // decides where the row shows it.
     final formationCue = _formationColourCue(
       theme,
-      FormationColorsScope.of(context)?.overrideFor(dance.formation.shape),
+      effectiveFields.contains(CollectionTileField.formation)
+          ? FormationColorsScope.of(context)?.overrideFor(dance.formation.shape)
+          : null,
     );
     final canonicalDiscouragedTerms = CanonicalDiscouragedTermsScope.of(
       context,
@@ -462,7 +465,7 @@ class DanceListTile extends StatelessWidget {
             decoration: BoxDecoration(
               color: override,
               shape: BoxShape.circle,
-              border: Border.all(color: theme.colorScheme.outline),
+              border: Border.all(color: theme.colorScheme.onSurfaceVariant),
             ),
           ),
         ),
@@ -474,9 +477,9 @@ class DanceListTile extends StatelessWidget {
 
   /// [avatar] with a thin ring round it when [ringed]: a user's formation
   /// colour fills the circle, and the ring keeps a pale one apart from the
-  /// row. The ring is `onSurfaceVariant`, which reads at 3:1 on every row
-  /// background in every shipped theme; `outline` does not in most gallery
-  /// palettes.
+  /// row. The ring (and the batch swatch's edge) is `onSurfaceVariant`, which
+  /// reads at 3:1 on every row background, plain, focused or hovered, in
+  /// every shipped theme; `outline` does not in most gallery palettes.
   Widget _ringed(ThemeData theme, bool ringed, Widget avatar) => !ringed
       ? avatar
       : DecoratedBox(
