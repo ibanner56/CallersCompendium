@@ -1672,13 +1672,16 @@ class _ProgramSummaryPaneState extends State<ProgramSummaryPane> {
     bool shown(ProgramSlot s) =>
         !program.hideAlternates || !s.isAlt || s.performedAt != null;
     for (final group in program.grouped) {
-      if (!shown(group.primary)) continue;
-      rows.add(
-        _slotRow(
-          group.primary,
-          ordinalLabel: group.primary.isPlannedDance ? '${++ordinal}' : null,
-        ),
-      );
+      // An orphaned leading ALT run is grouped under its first alternate, so
+      // a hidden primary must not hide the marked alternates after it.
+      if (shown(group.primary)) {
+        rows.add(
+          _slotRow(
+            group.primary,
+            ordinalLabel: group.primary.isPlannedDance ? '${++ordinal}' : null,
+          ),
+        );
+      }
       for (final alt in group.alternates.where(shown)) {
         rows.add(_slotRow(alt, ordinalLabel: null, indented: true));
       }

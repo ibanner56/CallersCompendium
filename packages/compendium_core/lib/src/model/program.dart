@@ -896,7 +896,7 @@ class Program {
   /// The planned dances keep the same numbers either way: only a
   /// [ProgramSlot.isPlannedDance] primary is numbered, so dropping alternates
   /// changes no number. The builder/Perform UIs use
-  /// [grouped] directly and are unaffected by the flag, and so does the program
+  /// [grouped] directly and are unaffected by the flag, and so is the program
   /// summary, which also keeps any alternate marked performed.
   List<ProgramSlotGroup> get outputGrouped {
     if (!hideAlternates) return grouped;
