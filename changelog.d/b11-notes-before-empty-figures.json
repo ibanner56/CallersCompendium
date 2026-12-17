@@ -1,0 +1,9 @@
+{
+  "id": "b11-notes-before-empty-figures",
+  "user_visible": true,
+  "app": {
+    "fixed": [
+      "Perform now shows your calling notes first when a dance has notes but no figures, with a quieter \"No figures yet.\" after them. Calling notes that are only spaces or blank lines no longer show an empty \"Calling notes\" heading in Perform or on the dance page."
+    ]
+  }
+}

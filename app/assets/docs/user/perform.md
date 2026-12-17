@@ -49,13 +49,20 @@ and level, the tune's meter and key, and an English dance's tempo (such as
 an English dance is counted in after the meter where the two differ (such as
 *Meter: 4/4 · Counted in 2*),
 and where the tune is in the Barnes books (such as *Barnes: BIII p. 92*) when
-you have filled that in; below them come the dance's calling notes. The figure
+you have filled that in. The figure
 where the progression happens is marked with an icon labeled *Progression*. Break and
 note slots in a program get a card of their own, with the text in the same
 large type.
 
+Below the figures come the dance's calling notes. Notes that are only spaces
+or blank lines are treated as no notes, and no **Calling notes** heading is shown.
+When a dance has calling notes but no figures, the notes take the figures'
+place, so a dance you teach from prose is ready to use. A quieter **No figures
+yet.** follows them, so you can still see that no figures are written down.
+A dance with neither notes nor figures shows only **No figures yet.**
+
 If the app cannot read a dance's stored figures, the card says **These figures
-can't be read.** instead of **No figures yet.** Your calling notes and the
+can't be read.** instead of **No figures yet.** Your calling notes (below the warning) and the
 program slot's note remain available, and you can keep using Perform. The
 warning is part of the card's text sizing; scroll if the card is too long to fit.
 
