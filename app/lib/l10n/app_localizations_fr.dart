@@ -4841,7 +4841,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String searchCriterionRemoved(String criterion) {
-    return '$criterion supprimé';
+    return 'Supprimé : $criterion';
   }
 
   @override

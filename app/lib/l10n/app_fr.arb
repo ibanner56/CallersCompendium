@@ -4840,7 +4840,7 @@
   "@searchCriterionNumberRange": {
     "x-sourceSha256": "81ae2079085db82f08a77c0b3c011b216d399216194e382cd24822c472364107"
   },
-  "searchCriterionRemoved": "{criterion} supprimé",
+  "searchCriterionRemoved": "Supprimé : {criterion}",
   "@searchCriterionRemoved": {
     "x-sourceSha256": "86cf49bd6b443f40cb24492e19d77123ee0a6c7d4626892a94494910d2315c3c"
   },
