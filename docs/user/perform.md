@@ -65,8 +65,8 @@ dance with neither notes nor figures shows only **No figures yet.**
 When a dance has no figures but has a [walkthrough](./glossary.md#walkthrough),
 whether or not it has notes, the line reads **No figures yet. This dance has a
 walkthrough.** with a **Show walkthrough** button below it. The button opens the
-same walkthrough as the one in the control band, and goes away while the
-walkthrough is open.
+same walkthrough as the one in the control band, and is unavailable (dimmed)
+while the walkthrough is open.
 
 If the app cannot read a dance's stored figures, the card says **These figures
 can't be read.** instead of **No figures yet.** Your calling notes (below the warning) and
