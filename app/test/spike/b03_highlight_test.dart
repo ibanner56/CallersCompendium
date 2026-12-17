@@ -592,8 +592,8 @@ A plain café, and [a café link](linked.md).
           file: 'desktop-$name-import',
           theme: theme,
           guide: 'imports.md',
-          query: 'import a',
-          match: 2,
+          query: 'import',
+          match: 6,
           size: const Size(1200, 900),
         );
       });

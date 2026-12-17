@@ -1,68 +1,68 @@
 B03 started
 B03   frames in window: 4
-B03 step reopen chapter, no query {wall: 459.208, build: 305.907, raster: 30.655}
+B03 step reopen chapter, no query {wall: 457.554, build: 325.873, raster: 15.27}
 B03   frames in window: 4
-B03 step type "s" {wall: 661.373, build: 505.641, raster: 29.75}
+B03 step type "s" {wall: 579.762, build: 450.915, raster: 20.674}
 B03   frames in window: 4
-B03 step type "sp" {wall: 533.966, build: 342.209, raster: 33.845}
+B03 step type "sp" {wall: 665.965, build: 455.822, raster: 33.452}
 B03   frames in window: 4
-B03 step type "spr" {wall: 526.5, build: 365.633, raster: 38.305}
+B03 step type "spr" {wall: 550.451, build: 359.578, raster: 23.821}
 B03   frames in window: 4
-B03 step type "spre" {wall: 690.949, build: 450.853, raster: 23.776}
+B03 step type "spre" {wall: 557.472, build: 357.227, raster: 20.802}
 B03   frames in window: 4
-B03 step type "sprea" {wall: 474.037, build: 329.841, raster: 21.893}
+B03 step type "sprea" {wall: 534.529, build: 394.616, raster: 21.593}
 B03   frames in window: 4
-B03 step type "spreadsheet" {wall: 522.067, build: 347.546, raster: 34.616}
+B03 step type "spreadsheet" {wall: 664.063, build: 461.222, raster: 25.703}
 B03   frames in window: 4
-B03 step settle: current = 0 (reveal) {wall: 513.554, build: 352.234, raster: 29.358}
+B03 step settle: current = 0 (reveal) {wall: 499.0, build: 334.289, raster: 18.417}
+B03   frames in window: 30
+B03 step next match {wall: 483.597, build: 321.991, raster: 16.681}
 B03   frames in window: 4
-B03 step next match {wall: 493.379, build: 351.176, raster: 32.549}
+B03 step next match {wall: 506.046, build: 344.474, raster: 26.231}
 B03   frames in window: 4
-B03 step next match {wall: 479.488, build: 331.509, raster: 19.975}
+B03 step clear query {wall: 433.593, build: 306.542, raster: 20.136}
 B03   frames in window: 4
-B03 step clear query {wall: 499.281, build: 342.525, raster: 20.624}
-B03   frames in window: 3
-B03 step reopen chapter, no query {wall: 747.958, build: 548.981, raster: 18.324}
+B03 step reopen chapter, no query {wall: 620.128, build: 454.707, raster: 18.434}
 B03   frames in window: 4
-B03 step type "s" {wall: 1171.151, build: 886.275, raster: 27.678}
-B03   frames in window: 5
-B03 step type "sp" {wall: 524.32, build: 368.884, raster: 24.275}
+B03 step type "s" {wall: 546.326, build: 423.797, raster: 18.076}
 B03   frames in window: 4
-B03 step type "spr" {wall: 681.522, build: 430.262, raster: 26.577}
-B03   frames in window: 3
-B03 step type "spre" {wall: 731.167, build: 484.924, raster: 24.516}
-B03   frames in window: 3
-B03 step type "sprea" {wall: 655.203, build: 487.483, raster: 44.358}
+B03 step type "sp" {wall: 567.236, build: 342.352, raster: 20.587}
 B03   frames in window: 4
-B03 step type "spreadsheet" {wall: 728.781, build: 503.505, raster: 19.021}
+B03 step type "spr" {wall: 713.501, build: 495.95, raster: 34.895}
 B03   frames in window: 4
-B03 step settle: current = 0 (reveal) {wall: 688.142, build: 472.253, raster: 22.781}
+B03 step type "spre" {wall: 533.02, build: 344.437, raster: 20.855}
 B03   frames in window: 4
-B03 step next match {wall: 653.728, build: 420.307, raster: 24.801}
-B03   frames in window: 3
-B03 step next match {wall: 615.793, build: 397.346, raster: 19.008}
+B03 step type "sprea" {wall: 523.131, build: 343.714, raster: 18.992}
 B03   frames in window: 4
-B03 step clear query {wall: 769.359, build: 516.453, raster: 26.913}
+B03 step type "spreadsheet" {wall: 557.628, build: 362.446, raster: 19.695}
 B03   frames in window: 4
-B03 step reopen chapter, no query {wall: 495.638, build: 352.8, raster: 20.0}
-B03   frames in window: 3
-B03 step type "s" {wall: 898.825, build: 686.448, raster: 20.901}
-B03   frames in window: 3
-B03 step type "sp" {wall: 844.047, build: 598.416, raster: 37.163}
+B03 step settle: current = 0 (reveal) {wall: 431.513, build: 297.106, raster: 30.647}
+B03   frames in window: 19
+B03 step next match {wall: 496.812, build: 347.712, raster: 32.57}
 B03   frames in window: 4
-B03 step type "spr" {wall: 480.29, build: 336.456, raster: 16.078}
+B03 step next match {wall: 516.021, build: 334.061, raster: 26.832}
 B03   frames in window: 4
-B03 step type "spre" {wall: 687.382, build: 493.828, raster: 24.18}
+B03 step clear query {wall: 423.848, build: 271.438, raster: 15.435}
 B03   frames in window: 4
-B03 step type "sprea" {wall: 525.266, build: 343.604, raster: 26.314}
+B03 step reopen chapter, no query {wall: 488.265, build: 329.434, raster: 24.567}
 B03   frames in window: 4
-B03 step type "spreadsheet" {wall: 682.757, build: 479.593, raster: 32.164}
+B03 step type "s" {wall: 540.036, build: 404.362, raster: 27.773}
 B03   frames in window: 4
-B03 step settle: current = 0 (reveal) {wall: 506.762, build: 351.029, raster: 27.43}
-B03   frames in window: 3
-B03 step next match {wall: 783.664, build: 555.254, raster: 21.613}
-B03   frames in window: 2
-B03 step next match {wall: 777.725, build: 510.867, raster: 32.347}
+B03 step type "sp" {wall: 534.425, build: 340.06, raster: 28.241}
 B03   frames in window: 4
-B03 step clear query {wall: 768.062, build: 498.399, raster: 23.445}
-B03BENCH {"reopen chapter, no query":{"wall":748.0,"build":549.0,"raster":20.0,"n":2.0},"type \"s\"":{"wall":1171.2,"build":886.3,"raster":27.7,"n":2.0},"type \"sp\"":{"wall":844.0,"build":598.4,"raster":37.2,"n":2.0},"type \"spr\"":{"wall":681.5,"build":430.3,"raster":26.6,"n":2.0},"type \"spre\"":{"wall":731.2,"build":493.8,"raster":24.5,"n":2.0},"type \"sprea\"":{"wall":655.2,"build":487.5,"raster":44.4,"n":2.0},"type \"spreadsheet\"":{"wall":728.8,"build":503.5,"raster":32.2,"n":2.0},"settle: current = 0 (reveal)":{"wall":688.1,"build":472.3,"raster":27.4,"n":2.0},"next match":{"wall":653.7,"build":420.3,"raster":21.6,"n":5.0},"clear query":{"wall":769.4,"build":516.5,"raster":26.9,"n":2.0}}
+B03 step type "spr" {wall: 519.662, build: 365.157, raster: 40.533}
+B03   frames in window: 4
+B03 step type "spre" {wall: 673.135, build: 476.92, raster: 16.033}
+B03   frames in window: 4
+B03 step type "sprea" {wall: 499.046, build: 307.303, raster: 22.498}
+B03   frames in window: 4
+B03 step type "spreadsheet" {wall: 519.049, build: 345.686, raster: 25.014}
+B03   frames in window: 4
+B03 step settle: current = 0 (reveal) {wall: 505.53, build: 344.709, raster: 35.894}
+B03   frames in window: 16
+B03 step next match {wall: 455.812, build: 306.743, raster: 42.939}
+B03   frames in window: 4
+B03 step next match {wall: 591.762, build: 387.676, raster: 23.145}
+B03   frames in window: 4
+B03 step clear query {wall: 682.454, build: 444.726, raster: 21.719}
+B03BENCH {"reopen chapter, no query":{"wall":620.1,"build":454.7,"raster":24.6,"n":2.0},"type \"s\"":{"wall":546.3,"build":423.8,"raster":27.8,"n":2.0},"type \"sp\"":{"wall":567.2,"build":342.4,"raster":28.2,"n":2.0},"type \"spr\"":{"wall":713.5,"build":495.9,"raster":40.5,"n":2.0},"type \"spre\"":{"wall":673.1,"build":476.9,"raster":20.9,"n":2.0},"type \"sprea\"":{"wall":523.1,"build":343.7,"raster":22.5,"n":2.0},"type \"spreadsheet\"":{"wall":557.6,"build":362.4,"raster":25.0,"n":2.0},"settle: current = 0 (reveal)":{"wall":505.5,"build":344.7,"raster":35.9,"n":2.0},"next match":{"wall":506.0,"build":344.5,"raster":26.8,"n":5.0},"clear query":{"wall":682.5,"build":444.7,"raster":21.7,"n":2.0}}
