@@ -96,7 +96,18 @@ Visual design: Material 3 adaptive (Flutter), light/dark/high-contrast themes.*
 ## Screens
 
 ### 1. Collection (browse + search)
-- Virtualized list: title, authors, formation chip, tags, custom list fields.
+- Virtualized list. Each row (`DanceListTile`, shared with the dance
+  picker; #3095, option A, maintainer decision) has a title line (title,
+  Status chip, the "can't be read" warning), one detail line of plain text
+  joined by " · " (authors, formation, level, mixed level, mixer, ★ rating;
+  it wraps, never ellipsizes), and one chip line of what you act on: ×N first
+  (it opens the calling-history explanation), then tags (filters), then
+  list-enabled custom fields. The chip line folds by measured width onto one
+  line at default text size into "+N more", which says what it hides, opens
+  in place and folds back with "Show less"; each screen keeps which rows are
+  open by dance ID, in memory only. Every value follows its card-field group;
+  no row has a fixed height. A user's formation colour is a swatch before the
+  formation (agent's call, pending maintainer confirmation).
   Sort by title/author/recently-added/last-called; opens in the saved
   default sort (Settings ▸ Defaults) and direction (ascending or descending,
   the sort's natural direction unless changed there, issue #1841), or in
