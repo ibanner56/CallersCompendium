@@ -3675,7 +3675,7 @@ class _ProgramEditorScreenState extends State<ProgramEditorScreen>
   /// on Build, false when the person moved elsewhere first or the editor left.
   ///
   /// It runs the controller's own animation, as a tap on the Build tab does:
-  /// [TabBarView] slides its pages for the controller's `animationDuration`
+  /// [TabBarView] slides its pages for the controller's own animation length
   /// whatever duration [TabController.animateTo] is given, so a shorter one
   /// would settle the controller while the Build page is still off screen.
   Future<bool> _settleOnBuildTab() async {
