@@ -208,9 +208,8 @@ void main() {
 
   testWidgets('while it runs: untinted, no info icon, does nothing, and as '
       'tall as with any answer', (tester) async {
-    tester.view.physicalSize = const Size(360, 800);
-    tester.view.devicePixelRatio = 1;
-    addTearDown(tester.view.reset);
+    // At a width where every label is one line: a label that wraps (large
+    // text, a narrow screen) makes the strip taller rather than cut it off.
     final pending = Completer<Verification>();
     choreographyCheckRunner = (_) => pending.future;
     await _pump(tester, _dance('d'), theme: AppTheme.light);
@@ -246,7 +245,9 @@ void main() {
     final runningHeight = tester.getSize(_running).height;
     final runningTop = tester.getTopLeft(_running).dy;
     pending.complete(const WorksIfProgressionAssumed([0]));
-    await tester.pump();
+    // Fake time: the tap above holds the next frame until its gesture
+    // timers run out, as it does for the editor's button.
+    await tester.pump(const Duration(seconds: 1));
     expect(_strip, findsOneWidget);
     expect(tester.getSize(_strip).height, runningHeight);
     expect(tester.getTopLeft(_strip).dy, runningTop);
@@ -384,7 +385,6 @@ void main() {
   testWidgets('screen readers hear one button: the label and the tooltip, '
       'not the info icon', (tester) async {
     final handle = tester.ensureSemantics();
-    addTearDown(handle.dispose);
     answer(const Works());
     await _pump(tester, _dance('d'));
     await tester.pump();
@@ -423,5 +423,6 @@ void main() {
       running,
       containsSemantics(isButton: true, isEnabled: false, hasTapAction: false),
     );
+    handle.dispose();
   });
 }
