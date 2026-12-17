@@ -89,7 +89,7 @@ void main() {
     'de': [
       _Term(
         slot,
-        RegExp(r'Eintr[aä]g|Pl[aä]tz(?!halter)'),
+        RegExp(r'Eintr[aä]g|[Pp]l[aä]tz(?!halter)'),
         'Slot',
         keys: notWordingSlot,
       ),
@@ -117,7 +117,7 @@ void main() {
       ),
     ],
     'nl': [
-      _Term(slot, RegExp(r'\b[Pp]lek'), 'slot', keys: notWordingSlot),
+      _Term(slot, RegExp(r'[Pp]lek'), 'slot', keys: notWordingSlot),
       // userFigureEditorParamNames lists reserved names typed in English.
       _Term(
         RegExp(r'\b[Bb]eats?\b'),
