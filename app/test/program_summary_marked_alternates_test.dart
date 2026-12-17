@@ -199,4 +199,66 @@ void main() {
       expect(text, isNot(contains(t)));
     }
   });
+
+  testWidgets('orphaned leading ALT run: a marked alternate shows after an '
+      'unmarked one, and a marked orphan shows too', (tester) async {
+    final repos = openTestRepositories();
+    for (final e in _titles.entries) {
+      await repos.dances.create(_dance(e.key, e.value));
+    }
+    await repos.programs.create(
+      Program(
+        id: 'p1',
+        title: 'Barn Dance',
+        status: ProgramStatus.draft,
+        hideAlternates: true,
+        slots: [
+          ProgramSlot(id: 'o1', position: 0, danceId: 'd3', isAlt: true),
+          ProgramSlot(
+            id: 'o2',
+            position: 1,
+            danceId: 'd2',
+            isAlt: true,
+            performedAt: _now,
+          ),
+          ProgramSlot(id: 's1', position: 2, danceId: 'd1'),
+          ProgramSlot(
+            id: 'o3',
+            position: 3,
+            danceId: 'd5',
+            isAlt: true,
+            performedAt: _now,
+          ),
+        ],
+        createdAt: _now,
+        updatedAt: _now,
+      ),
+    );
+    tester.view.physicalSize = const Size(1000, 2400);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(() {
+      tester.view.resetPhysicalSize();
+      tester.view.resetDevicePixelRatio();
+    });
+    await tester.pumpWidget(
+      MaterialApp(
+        localizationsDelegates: testLocalizationsDelegates,
+        supportedLocales: testSupportedLocales,
+        builder: (context, child) => RepositoriesScope(
+          repositories: repos,
+          child: ActiveDialectScope(
+            notifier: ValueNotifier<Dialect>(Dialect.canonical),
+            child: child!,
+          ),
+        ),
+        home: const ProgramSummaryScreen(programId: 'p1'),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(_row('o1'), findsNothing);
+    expect(_row('o2'), findsOneWidget);
+    expect(_row('s1'), findsOneWidget);
+    expect(_row('o3'), findsOneWidget);
+  });
 }
