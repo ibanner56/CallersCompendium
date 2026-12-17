@@ -3,7 +3,6 @@
 // which invokes the same intents, is covered in `app_menu_bar_test.dart`.
 import 'package:compendium_app/main.dart';
 import 'package:compendium_app/src/data/app_database.dart';
-import 'package:compendium_app/src/data/collection_tile_fields_scope.dart';
 import 'package:compendium_app/src/data/show_glossary_scope.dart';
 import 'package:compendium_app/src/data/suggestions_scope.dart';
 import 'package:compendium_app/src/screens/tag_manager_screen.dart';
