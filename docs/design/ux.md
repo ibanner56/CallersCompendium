@@ -113,10 +113,12 @@ Visual design: Material 3 adaptive (Flutter), light/dark/high-contrast themes.*
   builder (ContraDB ez-query lesson: common cases one-tap, advanced tree
   behind "advanced").
 - Under the row of search tools, a row of active criteria (#3087) names each
-  Filters selection as a removable chip ("Tag: Workshop"), built from the
-  search state itself; the whole chip removes only that selection. It stays
-  on one line, filled edge to edge, folding what doesn't fit into "+N more"
-  (which opens Filters); Advanced is one chip that opens its editor, never
+  Filters selection and each By phrase move as a removable chip ("Tag:
+  Workshop", "Phrase 1: Balance"), built from the search state itself; the
+  whole chip removes only that one, and screen readers hear symbols spelled
+  out and a "removed" announcement. It stays on one line at default text
+  size, filled edge to edge, folding what doesn't fit into "+N more" (which
+  opens the panel holding it); Advanced is one chip that opens its editor, never
   split into its groups. It takes no space with no filter on, and the dance
   picker shows the same row (a host's event-rule marks and its dances left
   out by id are not criteria). The search box's ✕ is labelled for all it

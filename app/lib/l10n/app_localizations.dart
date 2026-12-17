@@ -7313,7 +7313,7 @@ abstract class AppLocalizations {
   /// **'Remove {criterion}'**
   String searchCriterionRemove(String criterion);
 
-  /// Chip at the end of the row of active criteria standing for the criteria that do not fit on its one line; opens the Filters panel, which lists them all. Kept short.
+  /// Chip at the end of the row of active criteria standing for the criteria that do not fit on its one line; opens the panel that holds the first of them (Filters, or By phrase), which lists them all. Kept short.
   ///
   /// In en, this message translates to:
   /// **'{count, plural, other{+{count} more}}'**
@@ -7322,7 +7322,7 @@ abstract class AppLocalizations {
   /// What screen readers hear for the "+N more" chip in the row of active criteria (searchCriteriaMore).
   ///
   /// In en, this message translates to:
-  /// **'{count, plural, =1{1 more filter. Show all filters} other{{count} more filters. Show all filters}}'**
+  /// **'{count, plural, =1{1 more not shown. Show it} other{{count} more not shown. Show them}}'**
   String searchCriteriaMoreSemantics(int count);
 
   /// What screen readers hear for the Advanced chip in the row of active criteria, which opens the Advanced editor; Advanced groups are never split into separate chips.
@@ -7372,6 +7372,72 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{lo}–{hi}'**
   String searchCriterionNumberRange(String lo, String hi);
+
+  /// Screen-reader announcement after a chip in the row of active criteria is activated and its criterion leaves the search. {criterion} is what the chip names, spelled out, e.g. "Tag: Workshop".
+  ///
+  /// In en, this message translates to:
+  /// **'{criterion} removed'**
+  String searchCriterionRemoved(String criterion);
+
+  /// What screen readers hear for the minimum-rating criterion's value in the row of active criteria, in place of the chip's symbols (≥3★), as in "Minimum rating: at least 3 stars".
+  ///
+  /// In en, this message translates to:
+  /// **'{min, plural, =1{at least 1 star} other{at least {min} stars}}'**
+  String searchCriterionRatingSpoken(int min);
+
+  /// What screen readers hear for a tempo range criterion's value in the row of active criteria, in place of the dash in searchCriterionTempoRange.
+  ///
+  /// In en, this message translates to:
+  /// **'{min} to {max} BPM'**
+  String searchCriterionTempoRangeSpoken(int min, int max);
+
+  /// What screen readers hear for a Between number custom-field criterion's value in the row of active criteria, in place of the dash in searchCriterionNumberRange.
+  ///
+  /// In en, this message translates to:
+  /// **'{lo} to {hi}'**
+  String searchCriterionNumberRangeSpoken(String lo, String hi);
+
+  /// What screen readers hear for a number custom-field criterion's value with the < operator, in the row of active criteria.
+  ///
+  /// In en, this message translates to:
+  /// **'less than {value}'**
+  String searchCriterionLessThan(String value);
+
+  /// What screen readers hear for a number custom-field criterion's value with the > operator, in the row of active criteria.
+  ///
+  /// In en, this message translates to:
+  /// **'greater than {value}'**
+  String searchCriterionGreaterThan(String value);
+
+  /// What screen readers hear for a number custom-field criterion's value with the = operator, in the row of active criteria.
+  ///
+  /// In en, this message translates to:
+  /// **'equal to {value}'**
+  String searchCriterionEqualTo(String value);
+
+  /// A By phrase criterion in the row of active criteria: dances must have {move} in the phrase at place {number} of the standard four (A1, A2, B1, B2), as in "Phrase 1: Balance".
+  ///
+  /// In en, this message translates to:
+  /// **'Phrase {number}: {move}'**
+  String searchCriterionPhraseMatch(int number, String move);
+
+  /// A By phrase criterion in the row of active criteria: dances must not have {move} in the phrase at place {number} of the standard four (A1, A2, B1, B2), as in "Not in phrase 1: Swing".
+  ///
+  /// In en, this message translates to:
+  /// **'Not in phrase {number}: {move}'**
+  String searchCriterionPhraseExclude(int number, String move);
+
+  /// A By phrase criterion in the row of active criteria for a phrase outside the standard four, named by its own label (an English dance's C1, say), as in "C1: Balance".
+  ///
+  /// In en, this message translates to:
+  /// **'{phrase}: {move}'**
+  String searchCriterionNamedPhraseMatch(String phrase, String move);
+
+  /// A By phrase "do not match" criterion in the row of active criteria for a phrase outside the standard four, named by its own label, as in "Not in C1: Swing".
+  ///
+  /// In en, this message translates to:
+  /// **'Not in {phrase}: {move}'**
+  String searchCriterionNamedPhraseExclude(String phrase, String move);
 
   /// Result count of local dances matching the current query.
   ///

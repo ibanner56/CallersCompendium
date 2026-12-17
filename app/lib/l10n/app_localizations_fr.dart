@@ -4794,8 +4794,8 @@ class AppLocalizationsFr extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count autres filtres. Afficher tous les filtres',
-      one: '$count autre filtre. Afficher tous les filtres',
+      other: '$count de plus non affichés. Les afficher',
+      one: '$count de plus non affiché. L\'afficher',
     );
     return '$_temp0';
   }
@@ -4833,6 +4833,67 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String searchCriterionNumberRange(String lo, String hi) {
     return '$lo–$hi';
+  }
+
+  @override
+  String searchCriterionRemoved(String criterion) {
+    return '$criterion supprimé';
+  }
+
+  @override
+  String searchCriterionRatingSpoken(int min) {
+    String _temp0 = intl.Intl.pluralLogic(
+      min,
+      locale: localeName,
+      other: 'au moins $min étoiles',
+      one: 'au moins $min étoile',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String searchCriterionTempoRangeSpoken(int min, int max) {
+    return '$min à $max BPM';
+  }
+
+  @override
+  String searchCriterionNumberRangeSpoken(String lo, String hi) {
+    return '$lo à $hi';
+  }
+
+  @override
+  String searchCriterionLessThan(String value) {
+    return 'inférieur à $value';
+  }
+
+  @override
+  String searchCriterionGreaterThan(String value) {
+    return 'supérieur à $value';
+  }
+
+  @override
+  String searchCriterionEqualTo(String value) {
+    return 'égal à $value';
+  }
+
+  @override
+  String searchCriterionPhraseMatch(int number, String move) {
+    return 'Phrase $number : $move';
+  }
+
+  @override
+  String searchCriterionPhraseExclude(int number, String move) {
+    return 'Pas dans la phrase $number : $move';
+  }
+
+  @override
+  String searchCriterionNamedPhraseMatch(String phrase, String move) {
+    return '$phrase : $move';
+  }
+
+  @override
+  String searchCriterionNamedPhraseExclude(String phrase, String move) {
+    return 'Pas dans $phrase : $move';
   }
 
   @override

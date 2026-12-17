@@ -1,4 +1,7 @@
+import 'dart:async';
 import 'dart:math' as math;
+
+import 'package:flutter/semantics.dart' show SemanticsService;
 
 import 'package:material_ui/material_ui.dart';
 
@@ -19,6 +22,7 @@ class SearchCriterion {
     required this.label,
     required this.panel,
     required this.onRemove,
+    this.semanticsLabel,
   });
 
   /// Unique within the row and stable while the criterion applies: what keeps
@@ -27,6 +31,13 @@ class SearchCriterion {
 
   /// What the chip says.
   final String label;
+
+  /// What a screen reader hears for it, where [label] uses symbols ("≥3★",
+  /// "100–120"): the same words spelled out. Null reads [label].
+  final String? semanticsLabel;
+
+  /// [semanticsLabel], or [label] when it needs no spelling out.
+  String get spoken => semanticsLabel ?? label;
 
   /// The tool that holds this criterion, which "+N more" opens when this is
   /// the first criterion it hides.
@@ -42,7 +53,7 @@ class SearchCriterion {
 ///
 /// A chip's whole target removes its criterion: that is its only action, so
 /// a keyboard user reaches it as one button, and a screen reader hears
-/// "Remove Tag: Workshop". Criteria that do not fit fold into "+N more",
+/// "Remove Tag: Workshop", then "Tag: Workshop removed" once it is. Criteria that do not fit fold into "+N more",
 /// which opens the tool holding the first criterion it hides. With
 /// [advancedPanel] set, Advanced shows last as one chip that opens its
 /// editor: its groups are never split into chips, because AND, OR and NOT
@@ -131,7 +142,22 @@ class _ActiveCriteriaRowState extends State<ActiveCriteriaRow> {
     final hadFocus = node?.hasFocus ?? false;
     final bar = widget.bar;
     final fallback = widget.fallbackPanel;
+    final announcement = AppLocalizations.of(
+      context,
+    ).searchCriterionRemoved(criterion.spoken);
+    final view = View.of(context);
+    final direction = Directionality.of(context);
     criterion.onRemove();
+    unawaited(
+      SemanticsService.sendAnnouncement(
+        view,
+        announcement,
+        direction,
+      ).catchError((Object _) {
+        // diagnostics: silent — a screen-reader announcement is
+        // best-effort; focus still moves to the next chip.
+      }),
+    );
     if (!hadFocus || index < 0) return;
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted && index < _shown.length) {
@@ -245,7 +271,7 @@ class _ActiveCriteriaRowState extends State<ActiveCriteriaRow> {
               _RemovableChip(
                 key: ValueKey('criterion-${criterion.id}'),
                 label: criterion.label,
-                semanticsLabel: l10n.searchCriterionRemove(criterion.label),
+                semanticsLabel: l10n.searchCriterionRemove(criterion.spoken),
                 focusNode: node,
                 onRemove: () => _remove(criterion),
               ),

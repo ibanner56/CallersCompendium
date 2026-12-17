@@ -6072,7 +6072,7 @@
   },
   "searchCriteriaMore": "{count, plural, other{+{count} more}}",
   "@searchCriteriaMore": {
-    "description": "Chip at the end of the row of active criteria standing for the criteria that do not fit on its one line; opens the Filters panel, which lists them all. Kept short.",
+    "description": "Chip at the end of the row of active criteria standing for the criteria that do not fit on its one line; opens the panel that holds the first of them (Filters, or By phrase), which lists them all. Kept short.",
     "placeholders": {
       "count": {
         "type": "int",
@@ -6080,7 +6080,7 @@
       }
     }
   },
-  "searchCriteriaMoreSemantics": "{count, plural, =1{1 more filter. Show all filters} other{{count} more filters. Show all filters}}",
+  "searchCriteriaMoreSemantics": "{count, plural, =1{1 more not shown. Show it} other{{count} more not shown. Show them}}",
   "@searchCriteriaMoreSemantics": {
     "description": "What screen readers hear for the \"+N more\" chip in the row of active criteria (searchCriteriaMore).",
     "placeholders": {
@@ -6161,6 +6161,140 @@
       "hi": {
         "type": "String",
         "example": "64"
+      }
+    }
+  },
+  "searchCriterionRemoved": "{criterion} removed",
+  "@searchCriterionRemoved": {
+    "description": "Screen-reader announcement after a chip in the row of active criteria is activated and its criterion leaves the search. {criterion} is what the chip names, spelled out, e.g. \"Tag: Workshop\".",
+    "placeholders": {
+      "criterion": {
+        "type": "String",
+        "example": "Tag: Workshop"
+      }
+    }
+  },
+  "searchCriterionRatingSpoken": "{min, plural, =1{at least 1 star} other{at least {min} stars}}",
+  "@searchCriterionRatingSpoken": {
+    "description": "What screen readers hear for the minimum-rating criterion's value in the row of active criteria, in place of the chip's symbols (≥3★), as in \"Minimum rating: at least 3 stars\".",
+    "placeholders": {
+      "min": {
+        "type": "int",
+        "example": "3"
+      }
+    }
+  },
+  "searchCriterionTempoRangeSpoken": "{min} to {max} BPM",
+  "@searchCriterionTempoRangeSpoken": {
+    "description": "What screen readers hear for a tempo range criterion's value in the row of active criteria, in place of the dash in searchCriterionTempoRange.",
+    "placeholders": {
+      "min": {
+        "type": "int",
+        "example": "100"
+      },
+      "max": {
+        "type": "int",
+        "example": "120"
+      }
+    }
+  },
+  "searchCriterionNumberRangeSpoken": "{lo} to {hi}",
+  "@searchCriterionNumberRangeSpoken": {
+    "description": "What screen readers hear for a Between number custom-field criterion's value in the row of active criteria, in place of the dash in searchCriterionNumberRange.",
+    "placeholders": {
+      "lo": {
+        "type": "String",
+        "example": "32"
+      },
+      "hi": {
+        "type": "String",
+        "example": "64"
+      }
+    }
+  },
+  "searchCriterionLessThan": "less than {value}",
+  "@searchCriterionLessThan": {
+    "description": "What screen readers hear for a number custom-field criterion's value with the < operator, in the row of active criteria.",
+    "placeholders": {
+      "value": {
+        "type": "String",
+        "example": "5"
+      }
+    }
+  },
+  "searchCriterionGreaterThan": "greater than {value}",
+  "@searchCriterionGreaterThan": {
+    "description": "What screen readers hear for a number custom-field criterion's value with the > operator, in the row of active criteria.",
+    "placeholders": {
+      "value": {
+        "type": "String",
+        "example": "5"
+      }
+    }
+  },
+  "searchCriterionEqualTo": "equal to {value}",
+  "@searchCriterionEqualTo": {
+    "description": "What screen readers hear for a number custom-field criterion's value with the = operator, in the row of active criteria.",
+    "placeholders": {
+      "value": {
+        "type": "String",
+        "example": "5"
+      }
+    }
+  },
+  "searchCriterionPhraseMatch": "Phrase {number}: {move}",
+  "@searchCriterionPhraseMatch": {
+    "description": "A By phrase criterion in the row of active criteria: dances must have {move} in the phrase at place {number} of the standard four (A1, A2, B1, B2), as in \"Phrase 1: Balance\".",
+    "placeholders": {
+      "number": {
+        "type": "int",
+        "example": "1"
+      },
+      "move": {
+        "type": "String",
+        "example": "balance"
+      }
+    }
+  },
+  "searchCriterionPhraseExclude": "Not in phrase {number}: {move}",
+  "@searchCriterionPhraseExclude": {
+    "description": "A By phrase criterion in the row of active criteria: dances must not have {move} in the phrase at place {number} of the standard four (A1, A2, B1, B2), as in \"Not in phrase 1: Swing\".",
+    "placeholders": {
+      "number": {
+        "type": "int",
+        "example": "1"
+      },
+      "move": {
+        "type": "String",
+        "example": "swing"
+      }
+    }
+  },
+  "searchCriterionNamedPhraseMatch": "{phrase}: {move}",
+  "@searchCriterionNamedPhraseMatch": {
+    "description": "A By phrase criterion in the row of active criteria for a phrase outside the standard four, named by its own label (an English dance's C1, say), as in \"C1: Balance\".",
+    "placeholders": {
+      "phrase": {
+        "type": "String",
+        "example": "C1"
+      },
+      "move": {
+        "type": "String",
+        "example": "balance"
+      }
+    }
+  },
+  "searchCriterionNamedPhraseExclude": "Not in {phrase}: {move}",
+  "@searchCriterionNamedPhraseExclude": {
+    "description": "A By phrase \"do not match\" criterion in the row of active criteria for a phrase outside the standard four, named by its own label, as in \"Not in C1: Swing\".",
+    "placeholders": {
+      "phrase": {
+        "type": "String",
+        "example": "C1"
+      },
+      "move": {
+        "type": "String",
+        "example": "swing"
       }
     }
   },

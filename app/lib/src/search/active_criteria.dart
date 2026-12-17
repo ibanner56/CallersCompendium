@@ -33,11 +33,20 @@ List<SearchCriterion> activeFacetCriteria({
   Map<String, String> deletedCustomFieldNames = const {},
 }) {
   final out = <SearchCriterion>[];
-  void add(String id, String facet, String? value, void Function() remove) {
+  void add(
+    String id,
+    String facet,
+    String? value,
+    void Function() remove, {
+    String? spokenValue,
+  }) {
     out.add(
       SearchCriterion(
         id: id,
         label: value == null ? facet : l10n.searchCriterionLabel(facet, value),
+        semanticsLabel: spokenValue == null
+            ? null
+            : l10n.searchCriterionLabel(facet, spokenValue),
         panel: panel,
         onRemove: () {
           remove();
@@ -117,6 +126,7 @@ List<SearchCriterion> activeFacetCriteria({
       l10n.collectionFacetMinRating,
       l10n.collectionFacetMinRatingChip(min),
       () => facets.minRating = null,
+      spokenValue: l10n.searchCriterionRatingSpoken(min),
     );
   }
   for (final called in [true, false]) {
@@ -188,12 +198,20 @@ List<SearchCriterion> activeFacetCriteria({
   if (facets.hasTempo) {
     final min = facets.tempoMin;
     final max = facets.tempoMax;
-    add('tempo', l10n.collectionFacetTempo, switch ((min, max)) {
-      (final min?, final max?) => l10n.searchCriterionTempoRange(min, max),
-      (final min?, null) => l10n.searchCriterionTempoAtLeast(min),
-      (null, final max?) => l10n.searchCriterionTempoAtMost(max),
-      (null, null) => '',
-    }, () => facets.clearFacets({CollectionFacetIds.tempo}));
+    add(
+      'tempo',
+      l10n.collectionFacetTempo,
+      switch ((min, max)) {
+        (final min?, final max?) => l10n.searchCriterionTempoRange(min, max),
+        (final min?, null) => l10n.searchCriterionTempoAtLeast(min),
+        (null, final max?) => l10n.searchCriterionTempoAtMost(max),
+        (null, null) => '',
+      },
+      () => facets.clearFacets({CollectionFacetIds.tempo}),
+      spokenValue: (min != null && max != null)
+          ? l10n.searchCriterionTempoRangeSpoken(min, max)
+          : null,
+    );
   }
   if (facets.untagged) {
     add(
@@ -265,24 +283,103 @@ List<SearchCriterion> activeFacetCriteria({
       );
     }
     if (facets.numberValues[id] case final state? when state.isEffective) {
-      add('cf-$id-number', name, switch (state.op) {
-        CustomFieldOp.between => l10n.searchCriterionNumberRange(
-          _number(state.lo),
-          _number(state.hi ?? state.lo),
-        ),
-        CustomFieldOp.lt => l10n.searchCriterionOpValue(
-          l10n.collectionFacetNumOpLt,
-          _number(state.lo),
-        ),
-        CustomFieldOp.gt => l10n.searchCriterionOpValue(
-          l10n.collectionFacetNumOpGt,
-          _number(state.lo),
-        ),
-        _ => l10n.searchCriterionOpValue(
-          l10n.collectionFacetNumOpEq,
-          _number(state.lo),
-        ),
-      }, clearField);
+      final lo = _number(state.lo);
+      final hi = _number(state.hi ?? state.lo);
+      add(
+        'cf-$id-number',
+        name,
+        switch (state.op) {
+          CustomFieldOp.between => l10n.searchCriterionNumberRange(lo, hi),
+          CustomFieldOp.lt => l10n.searchCriterionOpValue(
+            l10n.collectionFacetNumOpLt,
+            lo,
+          ),
+          CustomFieldOp.gt => l10n.searchCriterionOpValue(
+            l10n.collectionFacetNumOpGt,
+            lo,
+          ),
+          _ => l10n.searchCriterionOpValue(l10n.collectionFacetNumOpEq, lo),
+        },
+        clearField,
+        spokenValue: switch (state.op) {
+          CustomFieldOp.between => l10n.searchCriterionNumberRangeSpoken(
+            lo,
+            hi,
+          ),
+          CustomFieldOp.lt => l10n.searchCriterionLessThan(lo),
+          CustomFieldOp.gt => l10n.searchCriterionGreaterThan(lo),
+          _ => l10n.searchCriterionEqualTo(lo),
+        },
+      );
+    }
+  }
+  return out;
+}
+
+/// The By phrase rows in [selections] as criteria for the row of active
+/// criteria (#3087), one per move, in the order the By phrase panel lists its
+/// phrases ([sectionLabels], then any other phrase that holds a pick), each
+/// phrase's "figures match" moves before its "but do not match" ones: "Phrase
+/// 1: Balance", "Not in phrase 1: Swing". A phrase outside the standard four
+/// is named by its own label ("C1: Balance"). Each removes only its own move,
+/// then calls [onChanged]. [moveName] names a move as the panel's chips do.
+List<SearchCriterion> activeByPhraseCriteria({
+  required AppLocalizations l10n,
+  required ByPhraseSelections selections,
+  required List<String> sectionLabels,
+  required Key panel,
+  required String Function(String moveId) moveName,
+  required void Function() onChanged,
+}) {
+  final offered = sectionLabels.toSet();
+  final phrases = [
+    ...sectionLabels,
+    ...{
+      for (final picks in [selections.match, selections.exclude])
+        for (final MapEntry(:key, :value) in picks.entries)
+          if (value.isNotEmpty && !offered.contains(key)) key,
+    }.toList()..sort(),
+  ];
+  final out = <SearchCriterion>[];
+  for (final phrase in phrases) {
+    final index = PhraseStructure.standard.labels.indexOf(phrase);
+    for (final (exclude, picks) in [
+      (false, selections.match),
+      (true, selections.exclude),
+    ]) {
+      for (final move in (picks[phrase] ?? const <String>[]).toList()) {
+        final name = moveName(move);
+        out.add(
+          SearchCriterion(
+            id: '${exclude ? 'not' : 'in'}-$phrase-$move',
+            label: switch ((exclude, index < 0)) {
+              (false, false) => l10n.searchCriterionPhraseMatch(
+                index + 1,
+                name,
+              ),
+              (true, false) => l10n.searchCriterionPhraseExclude(
+                index + 1,
+                name,
+              ),
+              (false, true) => l10n.searchCriterionNamedPhraseMatch(
+                phrase,
+                name,
+              ),
+              (true, true) => l10n.searchCriterionNamedPhraseExclude(
+                phrase,
+                name,
+              ),
+            },
+            panel: panel,
+            // As the panel's own chip does: the move leaves the list the
+            // panel edits, which stays in place.
+            onRemove: () {
+              picks[phrase]?.remove(move);
+              onChanged();
+            },
+          ),
+        );
+      }
     }
   }
   return out;

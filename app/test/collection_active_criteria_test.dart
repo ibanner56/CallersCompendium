@@ -258,8 +258,111 @@ void main() {
     );
     expect(find.text('Filters · 1'), findsOneWidget);
     expect(find.text('By phrase · 1'), findsOneWidget);
+    expect(
+      find.descendant(
+        of: _criterion('in-A1-petronella'),
+        matching: find.text('Phrase 1: petronella'),
+      ),
+      findsOneWidget,
+    );
     expect(find.text('Advanced (on)'), findsOneWidget);
     expect(find.byKey(const ValueKey('criteria-advanced')), findsOneWidget);
+  });
+
+  testWidgets('a By phrase move is a chip of its own, and removing it keeps '
+      'the other move, the filters and Advanced', (tester) async {
+    final semantics = tester.ensureSemantics();
+    final repos = openTestRepositories();
+    await _seedTags(repos);
+    await repos.dances.create(
+      _dance('d1', 'Lantern Waltz', tagIds: ['t2', 't3']),
+    );
+    await repos.dances.create(
+      _dance('d4', 'Lantern Swing', tagIds: ['t2', 't3'], a1: 'swing'),
+    );
+    await _pumpScreen(tester, repos);
+    final search = _builtSearch();
+    search.byPhrase.exclude['B2'] = ['petronella'];
+    _list(tester).applyPanelState(search);
+    await tester.pumpAndSettle();
+    expect(_listedIds(tester), {'d1'});
+    expect(
+      find.descendant(
+        of: _criterion('not-B2-petronella'),
+        matching: find.text('Not in phrase 4: petronella'),
+      ),
+      findsOneWidget,
+    );
+
+    final announcements = <String>[];
+    tester.binding.defaultBinaryMessenger.setMockDecodedMessageHandler<dynamic>(
+      SystemChannels.accessibility,
+      (message) async {
+        final data = (message as Map)['data'] as Map;
+        if (data['message'] case final String text) announcements.add(text);
+      },
+    );
+    addTearDown(
+      () => tester.binding.defaultBinaryMessenger
+          .setMockDecodedMessageHandler<dynamic>(
+            SystemChannels.accessibility,
+            null,
+          ),
+    );
+    expect(
+      find.bySemanticsLabel('Remove Phrase 1: petronella'),
+      findsOneWidget,
+    );
+    await tester.tap(_criterion('in-A1-petronella'));
+    await tester.pumpAndSettle();
+
+    expect(announcements, ['Phrase 1: petronella removed']);
+    expect(_listedIds(tester), {'d1', 'd4'});
+    expect(_criterion('in-A1-petronella'), findsNothing);
+    expect(_criterion('not-B2-petronella'), findsOneWidget);
+    expect(_criterion('tag-t2'), findsOneWidget);
+    expect(find.text('By phrase · 1'), findsOneWidget);
+    expect(find.byKey(const ValueKey('criteria-advanced')), findsOneWidget);
+    expect(_fieldText(tester), 'Lantern');
+    semantics.dispose();
+  });
+
+  testWidgets('a chip with symbols is spelled out for screen readers', (
+    tester,
+  ) async {
+    final semantics = tester.ensureSemantics();
+    final repos = openTestRepositories();
+    await repos.dances.create(_dance('d1', 'Lantern Waltz'));
+    await _pumpScreen(tester, repos);
+    final facets = FacetSelections()
+      ..minRating = 3
+      ..setTempo(min: 100, max: 120);
+    _list(tester).applyPanelState(CollectionPanelState(facets: facets));
+    await tester.pumpAndSettle();
+
+    expect(
+      find.descendant(
+        of: _criterion('min-rating'),
+        matching: find.text('Minimum rating: ≥3★'),
+      ),
+      findsOneWidget,
+    );
+    expect(
+      find.bySemanticsLabel('Remove Minimum rating: at least 3 stars'),
+      findsOneWidget,
+    );
+    expect(
+      find.descendant(
+        of: _criterion('tempo'),
+        matching: find.text('Tempo: 100–120 BPM'),
+      ),
+      findsOneWidget,
+    );
+    expect(
+      find.bySemanticsLabel('Remove Tempo: 100 to 120 BPM'),
+      findsOneWidget,
+    );
+    semantics.dispose();
   });
 
   testWidgets('at 360dp several criteria stay on one line, filling it, with '

@@ -4068,6 +4068,20 @@ class _DanceListScreenState extends State<DanceListScreen>
               _loadedSearch?.deletedCustomFieldNames ?? const {},
           onChanged: _onFacetsChanged,
         ),
+      if (!_onlineEnabled || _onlineSource.supportsByPhrase)
+        ...activeByPhraseCriteria(
+          l10n: l10n,
+          selections: _byPhrase,
+          sectionLabels: data.sectionLabels,
+          panel: const ValueKey('by-phrase-panel'),
+          moveName: (move) => ByPhrasePanel.moveDisplayName(
+            context,
+            data.taxonomy,
+            _dialect,
+            move,
+          ),
+          onChanged: _onByPhraseChanged,
+        ),
     ];
     final advancedApplies =
         (!_onlineEnabled || _onlineSource.supportsAdvanced) &&

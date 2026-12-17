@@ -4800,9 +4800,9 @@
   "@searchCriteriaMore": {
     "x-sourceSha256": "1c252960779da8a842b91a1cdba1487e0415426f05824bae411ac4de6fb16363"
   },
-  "searchCriteriaMoreSemantics": "{count, plural, =1{1 filter mere. Vis alle filtre} other{{count} filtre mere. Vis alle filtre}}",
+  "searchCriteriaMoreSemantics": "{count, plural, =1{1 mere vises ikke. Vis den} other{{count} mere vises ikke. Vis dem}}",
   "@searchCriteriaMoreSemantics": {
-    "x-sourceSha256": "d7fb6f1149e5716a084489668001c526447e8dc289d9e2351411c94aabedf6d9"
+    "x-sourceSha256": "f6a1c65c629e368ebd2f7093bbb96b05a198b48b00228a5f2f9d1acc60bc5a39"
   },
   "searchCriteriaAdvancedSemantics": "Avanceret søgning er slået til. Rediger den",
   "@searchCriteriaAdvancedSemantics": {
@@ -4835,6 +4835,50 @@
   "searchCriterionNumberRange": "{lo}–{hi}",
   "@searchCriterionNumberRange": {
     "x-sourceSha256": "81ae2079085db82f08a77c0b3c011b216d399216194e382cd24822c472364107"
+  },
+  "searchCriterionRemoved": "{criterion} fjernet",
+  "@searchCriterionRemoved": {
+    "x-sourceSha256": "86cf49bd6b443f40cb24492e19d77123ee0a6c7d4626892a94494910d2315c3c"
+  },
+  "searchCriterionRatingSpoken": "{min, plural, =1{mindst 1 stjerne} other{mindst {min} stjerner}}",
+  "@searchCriterionRatingSpoken": {
+    "x-sourceSha256": "378dda1c27c4ea24bb588ab7db87076d8ecf6ad69e4bb2ec0c100abe58ec1077"
+  },
+  "searchCriterionTempoRangeSpoken": "{min} til {max} BPM",
+  "@searchCriterionTempoRangeSpoken": {
+    "x-sourceSha256": "16c8e30766a4aeee22c7ff7c41f911ff5b5359414210e7e541e51b37096677af"
+  },
+  "searchCriterionNumberRangeSpoken": "{lo} til {hi}",
+  "@searchCriterionNumberRangeSpoken": {
+    "x-sourceSha256": "998c2f28d2a20e3ed20ee4e5b203cf6e423e759ecdffbcfd0f24d8c9330f1bee"
+  },
+  "searchCriterionLessThan": "mindre end {value}",
+  "@searchCriterionLessThan": {
+    "x-sourceSha256": "d5d2227b3d9c138e7c7767505cb943588a0bc2f2f6fbb20bdeb41832a150aa83"
+  },
+  "searchCriterionGreaterThan": "større end {value}",
+  "@searchCriterionGreaterThan": {
+    "x-sourceSha256": "1ea3f77ad97058770f83a664a740a22834a50581b2afe438b48e38a08e756f4b"
+  },
+  "searchCriterionEqualTo": "lig med {value}",
+  "@searchCriterionEqualTo": {
+    "x-sourceSha256": "d6bbf8640016d3482da6d193b1a52debc42de5f8978583e855647add0b5ca7ca"
+  },
+  "searchCriterionPhraseMatch": "Frase {number}: {move}",
+  "@searchCriterionPhraseMatch": {
+    "x-sourceSha256": "59f5f761806224d31761932816e5d7e59358aa809ee155144724c4084e232030"
+  },
+  "searchCriterionPhraseExclude": "Ikke i frase {number}: {move}",
+  "@searchCriterionPhraseExclude": {
+    "x-sourceSha256": "aa62c93fdd6d1df8956d5c3bbf4ac12bac775842d5f63866b9abacb863bdf9d0"
+  },
+  "searchCriterionNamedPhraseMatch": "{phrase}: {move}",
+  "@searchCriterionNamedPhraseMatch": {
+    "x-sourceSha256": "bcc4062370606ab01762f67717aa20142ebe30449ca22a89fc7de4ced80de990"
+  },
+  "searchCriterionNamedPhraseExclude": "Ikke i {phrase}: {move}",
+  "@searchCriterionNamedPhraseExclude": {
+    "x-sourceSha256": "fcd62c3caf3c6e8cad7331df569acbad01d6fcd233425d87923cc5f85f3f4dae"
   },
   "collectionDanceCount": "{count, plural, =1{1 dans} other{{count} danse}}",
   "@collectionDanceCount": {
