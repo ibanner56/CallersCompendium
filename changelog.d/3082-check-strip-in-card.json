@@ -1,0 +1,10 @@
+{
+  "id": "3082-check-strip-in-card",
+  "user_visible": true,
+  "app": {
+    "changed": [
+      "With the experimental choreography check on, you now see a contra dance's check result in a strip at the bottom of its details card, marked with an info icon, instead of on its own line under the Figures heading. Select the strip to see what the check found.",
+      "In the Everforest Light theme, you now see slightly darker text and deeper status colors, so status labels and icons stay readable on every card. Pink As Heck's Performed color is a touch deeper too."
+    ]
+  }
+}

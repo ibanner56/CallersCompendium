@@ -16,6 +16,10 @@ import 'package:compendium_app/l10n/app_localizations.dart';
 import 'package:compendium_app/l10n/app_localizations_en.dart';
 import 'package:compendium_app/src/data/user_figures_scope.dart';
 import 'package:compendium_app/src/data/active_dialect_scope.dart';
+import 'package:compendium_app/src/theme/wcag.dart';
+import 'package:compendium_app/src/theme/app_theme_extension.dart';
+import 'package:compendium_app/src/theme/app_theme.dart';
+import 'package:compendium_app/src/data/app_theme_scope.dart';
 import 'package:compendium_app/src/data/capitalize_figures_scope.dart';
 import 'package:compendium_app/src/data/check_choreography_scope.dart';
 import 'package:compendium_app/src/data/choreography_check.dart';
@@ -103,6 +107,7 @@ Future<ValueNotifier<bool>> _pumpDetail(
   bool pushed = false,
   bool? checkChoreography,
   bool? capitalizeFigures,
+  ThemeData? theme,
 }) async {
   if (canonicalFigureText != null) {
     await repos.settings.set(kCanonicalFigureTextKey, canonicalFigureText);
@@ -154,6 +159,7 @@ Future<ValueNotifier<bool>> _pumpDetail(
 
   await tester.pumpWidget(
     MaterialApp(
+      theme: theme,
       localizationsDelegates: testLocalizationsDelegates,
       supportedLocales: testSupportedLocales,
       builder: (context, child) => RepositoriesScope(
@@ -226,7 +232,24 @@ void main() {
     tearDown(() => choreographyCheckRunner = realRunner);
 
     final l10n = AppLocalizationsEn();
+    // The check on a dance's details is a strip across the bottom of its
+    // card (#3082); the editor's button is not shown here at all.
+    final strip = find.byKey(const ValueKey('choreography-check-strip'));
     final chip = find.byKey(const ValueKey('choreography-check-chip'));
+    // Any presentation of the check, running or answered: a button keyed as
+    // the check's.
+    final anyCheck = find.byWidgetPredicate(
+      (widget) =>
+          widget is ButtonStyleButton &&
+          widget.key is ValueKey<String> &&
+          (widget.key! as ValueKey<String>).value.startsWith(
+            'choreography-check',
+          ),
+    );
+    // The details card: the card the dance's title is in.
+    Finder detailsCard() => find
+        .ancestor(of: find.text('Chain Reel'), matching: find.byType(Card))
+        .first;
 
     Dance contra({DanceForm form = DanceForm.contra}) =>
         _dance(id: 'd1', title: 'Chain Reel').copyWith(
@@ -246,7 +269,7 @@ void main() {
       final repos = openTestRepositories();
       await repos.dances.create(contra());
       await _pumpDetail(tester, repos, 'd1', checkChoreography: false);
-      expect(chip, findsNothing);
+      expect(anyCheck, findsNothing);
       expect(find.text(l10n.danceCheckRunning), findsNothing);
       expect(checked, isEmpty);
     });
@@ -257,7 +280,7 @@ void main() {
       final repos = openTestRepositories();
       await repos.dances.create(contra());
       await _pumpDetail(tester, repos, 'd1');
-      expect(chip, findsNothing);
+      expect(anyCheck, findsNothing);
       expect(checked, isEmpty);
     });
 
@@ -268,9 +291,9 @@ void main() {
       await repos.dances.create(contra());
       await _pumpDetail(tester, repos, 'd1', checkChoreography: true);
       expect(checked, ['d1']);
-      expect(chip, findsOneWidget);
+      expect(strip, findsOneWidget);
 
-      await tester.tap(chip);
+      await tester.tap(strip);
       await tester.pumpAndSettle();
       final sheet = find.byKey(const ValueKey('choreography-check-sheet'));
       expect(sheet, findsOneWidget);
@@ -282,6 +305,52 @@ void main() {
         findsOneWidget,
       );
       // The real check's own answer, whatever it is, is shown.
+    });
+
+    testWidgets('is a strip across the bottom of the details card, and '
+        'nothing under the Figures heading', (tester) async {
+      final repos = openTestRepositories();
+      await repos.dances.create(
+        contra().copyWith(
+          hook: 'A smooth one',
+          status: DanceStatus.deprecated,
+          provenance: Provenance(
+            source: ProvenanceSource.callersbox,
+            importedAt: DateTime.utc(2026),
+          ),
+        ),
+      );
+      await _pumpDetail(tester, repos, 'd1', checkChoreography: true);
+      expect(strip, findsOneWidget);
+      expect(chip, findsNothing);
+      // The only check on the page is the strip, in the details card.
+      expect(anyCheck, findsOneWidget);
+      final card = detailsCard();
+      expect(find.descendant(of: card, matching: strip), findsOneWidget);
+      // Edge to edge, the card's last child: below the hook, the status
+      // banner and the provenance line, at the card's bottom.
+      final cardRect = tester.getRect(
+        find.descendant(of: card, matching: find.byType(Material)).first,
+      );
+      final stripRect = tester.getRect(
+        find.ancestor(of: strip, matching: find.byType(DecoratedBox)).first,
+      );
+      expect(stripRect.left, cardRect.left);
+      expect(stripRect.right, cardRect.right);
+      expect(stripRect.bottom, cardRect.bottom);
+      for (final above in [
+        find.text('A smooth one'),
+        find.text('Chain Reel'),
+      ]) {
+        expect(tester.getRect(above).bottom, lessThanOrEqualTo(stripRect.top));
+      }
+      // Its tint stops at the card's rounded corners.
+      expect(tester.widget<Card>(card).clipBehavior, Clip.antiAlias);
+      // Above the Figures heading, not under it.
+      expect(
+        stripRect.bottom,
+        lessThan(tester.getRect(find.text(l10n.danceSectionFigures)).top),
+      );
     });
 
     for (final capitalize in [false, true]) {
@@ -302,7 +371,7 @@ void main() {
           checkChoreography: true,
           capitalizeFigures: capitalize,
         );
-        await tester.tap(chip);
+        await tester.tap(strip);
         await tester.pumpAndSettle();
         final sheet = find.byKey(const ValueKey('choreography-check-sheet'));
         final named = tester
@@ -329,12 +398,57 @@ void main() {
       });
     }
 
+    testWidgets('the status banner on the details card draws its icon for '
+        'the card tier, as the strip does', (tester) async {
+      // Everforest Light's Broken token clears 3:1 on its tint over the canvas
+      // but not quite over the card (surfaceContainer), where the banner sits.
+      final theme = AppTheme.fromScheme(
+        AppThemeSelection.everforestLight.scheme!,
+      );
+      final scheme = theme.colorScheme;
+      final token = theme.extension<AppThemeExtension>()!.statusBroken;
+      final onCard = AppThemeExtension.statusIconColor(
+        token,
+        scheme,
+        onContainer: true,
+      );
+      // Precondition: the card tier moves this icon.
+      expect(onCard, isNot(AppThemeExtension.statusIconColor(token, scheme)));
+      final repos = openTestRepositories();
+      await repos.dances.create(
+        _dance(id: 'd1', title: 'Chain Reel', status: DanceStatus.broken),
+      );
+      await _pumpDetail(tester, repos, 'd1', theme: theme);
+      final icon = tester.widget<Icon>(
+        find.descendant(
+          of: find
+              .ancestor(
+                of: find.text('Chain Reel'),
+                matching: find.byType(Card),
+              )
+              .first,
+          matching: find.byIcon(Icons.report_problem_outlined),
+        ),
+      );
+      expect(icon.color, onCard);
+      expect(
+        Wcag.contrastRatio(
+          icon.color!,
+          Color.alphaBlend(
+            token.withValues(alpha: AppThemeExtension.statusTintAlpha),
+            scheme.surfaceContainer,
+          ),
+        ),
+        greaterThanOrEqualTo(Wcag.aaNonText),
+      );
+    });
+
     for (final form in [DanceForm.ecd, DanceForm.square]) {
       testWidgets('is absent on a ${form.name} dance', (tester) async {
         final repos = openTestRepositories();
         await repos.dances.create(contra(form: form));
         await _pumpDetail(tester, repos, 'd1', checkChoreography: true);
-        expect(chip, findsNothing);
+        expect(anyCheck, findsNothing);
         expect(checked, isEmpty);
       });
     }
