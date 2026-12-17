@@ -106,8 +106,11 @@ Visual design: Material 3 adaptive (Flutter), light/dark/high-contrast themes.*
   line at default text size into "+N more", which says what it hides, opens
   in place and folds back with "Show less"; each screen keeps which rows are
   open by dance ID, in memory only. Every value follows its card-field group;
-  no row has a fixed height. A user's formation colour is a swatch before the
-  formation (agent's call, pending maintainer confirmation).
+  no row has a fixed height. Option A did not settle four details, which the
+  orchestrating agent decided for #3095: "Show less", the "+N more" wording,
+  the detail line wrapping, and the picker's preview and add buttons staying
+  as they were. A user's formation colour shows as a dot before the formation;
+  that is awaiting the maintainer's decision.
   Sort by title/author/recently-added/last-called; opens in the saved
   default sort (Settings ▸ Defaults) and direction (ascending or descending,
   the sort's natural direction unless changed there, issue #1841), or in
