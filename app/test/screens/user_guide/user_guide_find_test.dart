@@ -524,17 +524,12 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.byKey(const ValueKey('user-guide-find')), findsNothing);
 
-      // A keyboard user: the focus is on Back when they press it.
-      Focus.of(
-        tester.element(
-          find.descendant(
-            of: find.byKey(const ValueKey('user-guide-back')),
-            matching: find.byIcon(Icons.arrow_back),
-          ),
-        ),
-      ).requestFocus();
+      // System back, with the keyboard focus on a control that stays on
+      // screen (the Find button), so the field's autofocus alone would not
+      // take it.
+      tester.widget<IconButton>(_findButton).focusNode!.requestFocus();
       await tester.pump();
-      await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+      await tester.binding.handlePopRoute();
       await pumpUntil(
         tester,
         () => _title(tester) == 'Programs & matrix',
