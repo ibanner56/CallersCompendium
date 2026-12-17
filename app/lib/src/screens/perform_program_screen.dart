@@ -39,6 +39,8 @@ import 'settings_screen.dart'
         kShowProgramSlotCallerNotesKey;
 import '../theme/app_breakpoints.dart';
 import '../theme/app_theme_extension.dart';
+import '../theme/app_spacing.dart';
+import '../theme/app_shapes.dart';
 
 /// Full-screen, large-print Perform mode for a whole [Program]
 /// (`docs/design/ux.md` §5; ROADMAP 5.2 — program navigation).
@@ -2127,13 +2129,15 @@ class _PerformProgramScreenState extends State<PerformProgramScreen>
     // so it reads against the surface round the banner whatever the banner's
     // own colour. Its space is kept when unfocused, so focus moves nothing.
     final ring = ext.focusRingWidth;
+    // The ring's width plus the gap inside it.
+    final outset = ring + AppSpacing.xxxs;
     final colors = performResumeNoticeColors(scheme);
     final banner = DecoratedBox(
       key: const ValueKey('perform-resume-notice'),
       decoration: BoxDecoration(
         color: colors.fill,
         border: Border.all(color: colors.border),
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: AppShapes.borderRadiusMedium,
       ),
       child: NotificationListener<ScrollMetricsNotification>(
         onNotification: (notification) {
@@ -2155,12 +2159,12 @@ class _PerformProgramScreenState extends State<PerformProgramScreen>
           thumbVisibility: true,
           child: SingleChildScrollView(
             controller: _resumeNoticeScroll,
-            padding: const EdgeInsets.all(16),
+            padding: const EdgeInsets.all(AppSpacing.md),
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Icon(Icons.info_outline, color: colors.foreground),
-                const SizedBox(width: 12),
+                const SizedBox(width: AppSpacing.sm),
                 Expanded(
                   child: Text(
                     _resumeNoticeText(AppLocalizations.of(context)),
@@ -2177,9 +2181,9 @@ class _PerformProgramScreenState extends State<PerformProgramScreen>
     );
     return Padding(
       padding: EdgeInsets.fromLTRB(
-        16 - 2 * ring,
-        8 - 2 * ring,
-        16 - 2 * ring,
+        AppSpacing.md - outset,
+        AppSpacing.xs - outset,
+        AppSpacing.md - outset,
         0,
       ),
       child: Focus(
@@ -2191,13 +2195,17 @@ class _PerformProgramScreenState extends State<PerformProgramScreen>
             setState(() => _resumeNoticeFocused = focused),
         child: DecoratedBox(
           decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(12 + 2 * ring),
+            borderRadius: BorderRadius.circular(
+              AppShapes.radiusMedium + outset,
+            ),
             border: Border.all(
               color: _resumeNoticeFocused ? ext.focusRing : Colors.transparent,
               width: ring,
             ),
           ),
-          child: Padding(padding: EdgeInsets.all(ring), child: banner),
+          // The border is drawn inside this box: pad by its width and the
+          // gap, so the banner sits where it would without the ring.
+          child: Padding(padding: EdgeInsets.all(outset), child: banner),
         ),
       ),
     );
