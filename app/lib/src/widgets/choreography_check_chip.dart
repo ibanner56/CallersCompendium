@@ -303,67 +303,73 @@ class ChoreographyCheckStrip extends StatelessWidget {
       decoration: BoxDecoration(
         color: color?.withValues(alpha: AppThemeExtension.statusTintAlpha),
         // The full colour, where the editor's button has its border: the
-        // token clears 3:1 on the card (`palette_contrast_test.dart`). While
-        // the check runs the line is there but clear, so the strip's height
-        // does not change when the answer arrives.
-        border: Border(
-          top: BorderSide(color: color ?? const Color(0x00000000)),
-        ),
+        // token clears 3:1 on the card (`palette_contrast_test.dart`). None
+        // while the check runs. A box's border takes no room, so the line
+        // does not change the strip's height.
+        border: color == null ? null : Border(top: BorderSide(color: color)),
       ),
-      child: TextButton(
-        key: ValueKey(
-          result == null
-              ? 'choreography-check-strip-running'
-              : 'choreography-check-strip',
-        ),
-        style: TextButton.styleFrom(
-          foregroundColor: scheme.onSurface,
-          // As on the editor's button: hover, focus and press lighten the
-          // tint toward the surface, which keeps the label and icons
-          // readable (`palette_contrast_test.dart`).
-          overlayColor: scheme.surface,
-          shape: const RoundedRectangleBorder(),
-          alignment: AlignmentDirectional.centerStart,
-          // Lined up with the card's own content.
-          padding: const EdgeInsetsDirectional.symmetric(
-            horizontal: AppSpacing.md,
-            vertical: AppSpacing.sm,
+      // Over the whole strip; the button's own semantics carry the tooltip
+      // (below), so a screen reader hears one button.
+      child: Tooltip(
+        message: l10n.danceCheckTooltip,
+        excludeFromSemantics: true,
+        child: TextButton(
+          key: ValueKey(
+            result == null
+                ? 'choreography-check-strip-running'
+                : 'choreography-check-strip',
           ),
-          minimumSize: const Size.fromHeight(kMinInteractiveDimension),
-        ),
-        onPressed: open,
-        // Inside the button, so that a screen reader hears one button
-        // with the label and the tooltip.
-        child: Tooltip(
-          message: l10n.danceCheckTooltip,
-          child: Row(
-            children: [
-              Icon(
-                choreographyCheckIcon(result),
-                size: iconSize,
-                color: color == null
-                    ? null
-                    : AppThemeExtension.statusIconColor(color, scheme),
-              ),
-              const SizedBox(width: AppSpacing.sm),
-              Expanded(child: Text(choreographyCheckText(l10n, result))),
-              // Marks the strip as something to open; the button's own label
-              // and tooltip already say what it is, so it is not announced.
-              // While the check runs there is nothing to open: it is left
-              // out, and an empty box of its size keeps the strip's height.
-              const SizedBox(width: AppSpacing.sm),
-              if (result == null)
-                const SizedBox.square(dimension: iconSize)
-              else
-                ExcludeSemantics(
-                  child: Icon(
-                    Icons.info_outline,
-                    key: const ValueKey('choreography-check-strip-info'),
-                    size: iconSize,
-                    color: scheme.onSurfaceVariant,
-                  ),
+          style: TextButton.styleFrom(
+            foregroundColor: scheme.onSurface,
+            // As on the editor's button: hover, focus and press lighten the
+            // tint toward the surface, which keeps the label and icons
+            // readable (`palette_contrast_test.dart`).
+            overlayColor: scheme.surface,
+            shape: const RoundedRectangleBorder(),
+            // No box of its own, whatever the theme's buttons wear (High
+            // contrast outlines them): the strip is edged by the card and by
+            // its top line. Keyboard focus is ringed by `FocusRingLayer`.
+            side: BorderSide.none,
+            alignment: AlignmentDirectional.centerStart,
+            // Lined up with the card's own content.
+            padding: const EdgeInsetsDirectional.symmetric(
+              horizontal: AppSpacing.md,
+              vertical: AppSpacing.sm,
+            ),
+            minimumSize: const Size.fromHeight(kMinInteractiveDimension),
+          ),
+          onPressed: open,
+          child: Semantics(
+            tooltip: l10n.danceCheckTooltip,
+            child: Row(
+              children: [
+                Icon(
+                  choreographyCheckIcon(result),
+                  size: iconSize,
+                  color: color == null
+                      ? null
+                      : AppThemeExtension.statusIconColor(color, scheme),
                 ),
-            ],
+                const SizedBox(width: AppSpacing.sm),
+                Expanded(child: Text(choreographyCheckText(l10n, result))),
+                // Marks the strip as something to open; the button's own label
+                // and tooltip already say what it is, so it is not announced.
+                // While the check runs there is nothing to open: it is left
+                // out, and an empty box of its size keeps the strip's height.
+                const SizedBox(width: AppSpacing.sm),
+                if (result == null)
+                  const SizedBox.square(dimension: iconSize)
+                else
+                  ExcludeSemantics(
+                    child: Icon(
+                      Icons.info_outline,
+                      key: const ValueKey('choreography-check-strip-info'),
+                      size: iconSize,
+                      color: scheme.onSurfaceVariant,
+                    ),
+                  ),
+              ],
+            ),
           ),
         ),
       ),

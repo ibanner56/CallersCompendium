@@ -1246,9 +1246,10 @@ class _DanceDetailScreenState extends State<DanceDetailScreen> {
         ],
         Card(
           color: theme.colorScheme.surfaceContainer,
-          // The check's strip is tinted to the card's edges: its corners are
-          // the card's. Without it the card is as it always was.
-          clipBehavior: showChoreographyCheck ? Clip.antiAlias : null,
+          // The check's strip is tinted to the card's edges, so the card
+          // clips it to its corners. The app's card themes clip every card
+          // this way already; stated here because the strip relies on it.
+          clipBehavior: Clip.antiAlias,
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [

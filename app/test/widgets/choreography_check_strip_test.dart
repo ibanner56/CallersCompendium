@@ -220,6 +220,28 @@ void main() {
     );
   });
 
+  testWidgets('in high contrast the strip has no box of its own: only the '
+      'the result line across its top', (tester) async {
+    answer(const Works());
+    await _pump(tester, _dance('d'), theme: AppTheme.highContrast);
+    await tester.pump();
+    for (final states in [
+      <WidgetState>{},
+      {WidgetState.focused},
+    ]) {
+      final side = tester
+          .widget<TextButton>(_strip)
+          .style!
+          .side
+          ?.resolve(states);
+      expect(side, BorderSide.none, reason: '$states');
+    }
+    final material = tester.widget<Material>(
+      find.descendant(of: _strip, matching: find.byType(Material)).first,
+    );
+    expect((material.shape! as OutlinedBorder).side, BorderSide.none);
+  });
+
   testWidgets('while it runs: untinted, no info icon, does nothing, and as '
       'tall as with any answer', (tester) async {
     // At a width where every label is one line: a label that wraps (large
@@ -243,10 +265,8 @@ void main() {
     expect(tester.widget<TextButton>(_running).onPressed, isNull);
     final decoration = _decoration(tester);
     expect(decoration.color, isNull);
-    // A line is there but clear, so the height does not change.
-    final top = (decoration.border! as Border).top;
-    expect(top.color.a, 0);
-    expect(top.width, 1);
+    // No line: there is no result colour to draw.
+    expect(decoration.border, isNull);
 
     // Nothing opens on a tap.
     await tester.tap(_running, warnIfMissed: false);
@@ -426,6 +446,13 @@ void main() {
     expect(
       find.ancestor(of: _info, matching: find.byType(ExcludeSemantics)),
       findsOneWidget,
+    );
+    // The tooltip shows over the whole strip, not only its label row.
+    expect(
+      tester.getRect(
+        find.ancestor(of: _strip, matching: find.byType(Tooltip)).first,
+      ),
+      tester.getRect(_strip),
     );
 
     // While it runs: still one node, saying it is checking, not actionable.

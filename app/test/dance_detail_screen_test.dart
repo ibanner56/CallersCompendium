@@ -230,8 +230,16 @@ void main() {
     // card (#3082); the editor's button is not shown here at all.
     final strip = find.byKey(const ValueKey('choreography-check-strip'));
     final chip = find.byKey(const ValueKey('choreography-check-chip'));
-    // Any presentation of the check, running or answered.
-    final anyCheck = find.byTooltip(l10n.danceCheckTooltip);
+    // Any presentation of the check, running or answered: a button keyed as
+    // the check's.
+    final anyCheck = find.byWidgetPredicate(
+      (widget) =>
+          widget is ButtonStyleButton &&
+          widget.key is ValueKey<String> &&
+          (widget.key! as ValueKey<String>).value.startsWith(
+            'choreography-check',
+          ),
+    );
     // The details card: the card the dance's title is in.
     Finder detailsCard() => find
         .ancestor(of: find.text('Chain Reel'), matching: find.byType(Card))
@@ -258,8 +266,6 @@ void main() {
       expect(anyCheck, findsNothing);
       expect(find.text(l10n.danceCheckRunning), findsNothing);
       expect(checked, isEmpty);
-      // The card is as it always was: nothing clips it.
-      expect(tester.widget<Card>(detailsCard()).clipBehavior, isNull);
     });
 
     testWidgets('is absent with no scope above it (the default)', (
@@ -393,7 +399,6 @@ void main() {
         await _pumpDetail(tester, repos, 'd1', checkChoreography: true);
         expect(anyCheck, findsNothing);
         expect(checked, isEmpty);
-        expect(tester.widget<Card>(detailsCard()).clipBehavior, isNull);
       });
     }
   });
