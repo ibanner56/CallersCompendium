@@ -7099,6 +7099,31 @@ class AppLocalizationsNl extends AppLocalizations {
   }
 
   @override
+  String performSlotPositionAlternate(
+    int current,
+    int total,
+    int alternate,
+    int alternates,
+  ) {
+    return 'Slot $current of $total · alternate $alternate of $alternates';
+  }
+
+  @override
+  String performResumeDanceChanged(int slot) {
+    return 'The dance in slot $slot changed since you left, so its timer restarted. The evening clock is kept.';
+  }
+
+  @override
+  String performResumeSlotChanged(int slot) {
+    return 'Slot $slot changed since you left, so its timer restarted. The evening clock is kept.';
+  }
+
+  @override
+  String performResumeSlotRemoved(int slot) {
+    return 'The card you were showing is no longer in the program, so this is slot $slot, with its timer restarted. The evening clock is kept.';
+  }
+
+  @override
   String get performProgramClockLabel => 'Programma';
 
   @override
