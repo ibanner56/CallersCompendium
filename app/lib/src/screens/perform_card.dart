@@ -544,6 +544,10 @@ class PerformSizeSession {
 }
 
 /// Measures one offstage card at a time with the visible card's constraints.
+/// (In program Perform, a resume notice above the card (#3084) makes the
+/// visible card shorter than the prewarm's area until the caller moves on;
+/// the fit cache then measures that card again, which costs time, not
+/// correctness.)
 /// The queue yields between rendered fit probes and is discarded on context
 /// changes or route disposal; it never mounts an entire large program at once.
 class PerformFitPrewarm extends StatefulWidget {

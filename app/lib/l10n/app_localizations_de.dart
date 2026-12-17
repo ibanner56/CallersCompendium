@@ -7122,6 +7122,31 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
+  String performSlotPositionAlternate(
+    int current,
+    int total,
+    int alternate,
+    int alternates,
+  ) {
+    return 'Slot $current von $total · Alternative $alternate von $alternates';
+  }
+
+  @override
+  String performResumeDanceChanged(int slot) {
+    return 'Der Tanz in Slot $slot hat sich geändert, seit du gegangen bist, daher startet sein Timer neu. Die Programmuhr bleibt erhalten.';
+  }
+
+  @override
+  String performResumeSlotChanged(int slot) {
+    return 'Slot $slot hat sich geändert, seit du gegangen bist, daher startet sein Timer neu. Die Programmuhr bleibt erhalten.';
+  }
+
+  @override
+  String performResumeSlotRemoved(int slot) {
+    return 'Die Karte, die du angezeigt hast, ist nicht mehr im Programm, daher ist dies Slot $slot, mit neu gestartetem Timer. Die Programmuhr bleibt erhalten.';
+  }
+
+  @override
   String get performProgramClockLabel => 'Programm';
 
   @override
