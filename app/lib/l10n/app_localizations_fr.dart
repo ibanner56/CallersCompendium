@@ -5766,7 +5766,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get callingHistoryCountMeaning =>
-      '×N compte les emplacements de programme inclus, pas les danses confirmées comme jouées. Une même danse peut compter plusieurs fois dans un programme.';
+      '×N compte les créneaux de programme inclus, pas les danses confirmées comme jouées. Une même danse peut compter plusieurs fois dans un programme.';
 
   @override
   String get callingHistoryDateMeaning =>
@@ -5774,15 +5774,15 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get callingHistoryRequireMarksHelp =>
-      'Pour ne compter que les emplacements marqués, active Exiger « marquer comme joué » pour l’historique d’appel. Cela change les éléments inclus ; aucune marque n’est ajoutée ni supprimée.';
+      'Pour ne compter que les créneaux marqués, activez Exiger « marquer comme joué » pour l’historique d’appel. Cela change les éléments inclus ; aucune marque n’est ajoutée ni supprimée.';
 
   @override
   String get callingHistoryPrimaryRule =>
-      'Les emplacements principaux comptent sans marque de jeu ; les alternatives ne comptent que si elles sont marquées.';
+      'Les créneaux principaux comptent sans marque de jeu ; les alternatives ne comptent que si elles sont marquées.';
 
   @override
   String get callingHistoryMarkedRule =>
-      'Seuls les emplacements marqués comme joués comptent.';
+      'Seuls les créneaux marqués comme joués comptent.';
 
   @override
   String get callingHistoryEventRequired => 'Une date d’événement est requise.';

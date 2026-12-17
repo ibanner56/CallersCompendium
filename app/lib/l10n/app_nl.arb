@@ -5700,7 +5700,7 @@
   "@callingHistorySettings": {
     "x-sourceSha256": "c013ef4bca4f2c0f8f5e6ea052c9a29f11b1eb5e475cf4649059d5025d741ee7"
   },
-  "callingHistoryCountMeaning": "×N telt opgenomen programmaplaatsen, niet bevestigde uitvoeringen. Dezelfde dans kan meer dan eens in één programma meetellen.",
+  "callingHistoryCountMeaning": "×N telt opgenomen programmaslots, niet bevestigde uitvoeringen. Dezelfde dans kan meer dan eens in één programma meetellen.",
   "@callingHistoryCountMeaning": {
     "x-sourceSha256": "745936b9b7e9b9135073d57b90b308fa7e89ef3aa24978bba8f96d3a107a85a7"
   },
@@ -5708,15 +5708,15 @@
   "@callingHistoryDateMeaning": {
     "x-sourceSha256": "14e8a7a4b04a665c65f82d828a4fa5869cf625702fd84f91aa79231d4bdb9030"
   },
-  "callingHistoryRequireMarksHelp": "Om alleen gemarkeerde plaatsen te tellen, zet je “Markeer als uitgevoerd” vereisen voor callerhistorie aan. Dit verandert wat meetelt; het voegt geen markeringen toe en verwijdert ze niet.",
+  "callingHistoryRequireMarksHelp": "Om alleen gemarkeerde slots te tellen, zet je “Markeer als uitgevoerd” vereisen voor callerhistorie aan. Dit verandert wat meetelt; het voegt geen markeringen toe en verwijdert ze niet.",
   "@callingHistoryRequireMarksHelp": {
     "x-sourceSha256": "b2038c6198a0b1d90cf8312273e434db90ad60c6c6b13c8987544a2ca22ccec5"
   },
-  "callingHistoryPrimaryRule": "Primaire plaatsen tellen zonder uitvoeringsmarkering; alternatieven tellen alleen als ze gemarkeerd zijn.",
+  "callingHistoryPrimaryRule": "Primaire slots tellen zonder uitvoeringsmarkering; alternatieven tellen alleen als ze gemarkeerd zijn.",
   "@callingHistoryPrimaryRule": {
     "x-sourceSha256": "78f1f068cd98e787e021facd2274229cbcc11a67e5c216a8b8fa41c06bb44d1d"
   },
-  "callingHistoryMarkedRule": "Alleen plaatsen die als uitgevoerd gemarkeerd zijn tellen mee.",
+  "callingHistoryMarkedRule": "Alleen slots die als uitgevoerd gemarkeerd zijn tellen mee.",
   "@callingHistoryMarkedRule": {
     "x-sourceSha256": "5ff020fa84b90d7b9c3b24ccd2e15dc5e0d636079921cf1b0bab6d3c6849e5f5"
   },

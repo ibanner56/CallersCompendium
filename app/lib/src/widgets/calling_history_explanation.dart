@@ -5,6 +5,7 @@ import '../data/default_program_caller_scope.dart';
 import '../data/track_history_for_all_callers_scope.dart';
 import '../screens/settings/settings_search.dart';
 import '../screens/settings_screen.dart';
+import '../theme/app_motion.dart';
 import '../theme/app_spacing.dart';
 
 /// Describes existing gates; does not decide which slots the query includes.
@@ -42,6 +43,7 @@ Future<void> showCallingHistoryExplanation(
 }) async {
   final openSettings = await showDialog<bool>(
     context: context,
+    animationStyle: AppMotion.styleFor(context),
     builder: (dialogContext) {
       final l10n = AppLocalizations.of(dialogContext);
       return AlertDialog(

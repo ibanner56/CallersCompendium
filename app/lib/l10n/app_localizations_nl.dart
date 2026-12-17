@@ -5716,7 +5716,7 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get callingHistoryCountMeaning =>
-      '×N telt opgenomen programmaplaatsen, niet bevestigde uitvoeringen. Dezelfde dans kan meer dan eens in één programma meetellen.';
+      '×N telt opgenomen programmaslots, niet bevestigde uitvoeringen. Dezelfde dans kan meer dan eens in één programma meetellen.';
 
   @override
   String get callingHistoryDateMeaning =>
@@ -5724,15 +5724,15 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get callingHistoryRequireMarksHelp =>
-      'Om alleen gemarkeerde plaatsen te tellen, zet je “Markeer als uitgevoerd” vereisen voor callerhistorie aan. Dit verandert wat meetelt; het voegt geen markeringen toe en verwijdert ze niet.';
+      'Om alleen gemarkeerde slots te tellen, zet je “Markeer als uitgevoerd” vereisen voor callerhistorie aan. Dit verandert wat meetelt; het voegt geen markeringen toe en verwijdert ze niet.';
 
   @override
   String get callingHistoryPrimaryRule =>
-      'Primaire plaatsen tellen zonder uitvoeringsmarkering; alternatieven tellen alleen als ze gemarkeerd zijn.';
+      'Primaire slots tellen zonder uitvoeringsmarkering; alternatieven tellen alleen als ze gemarkeerd zijn.';
 
   @override
   String get callingHistoryMarkedRule =>
-      'Alleen plaatsen die als uitgevoerd gemarkeerd zijn tellen mee.';
+      'Alleen slots die als uitgevoerd gemarkeerd zijn tellen mee.';
 
   @override
   String get callingHistoryEventRequired => 'Een eventdatum is vereist.';

@@ -5430,7 +5430,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get callingHistoryCountMeaning =>
-      '×N は対象となるプログラム枠の数で、実施が確認された回数ではありません。同じダンスが１つのプログラムで複数回カウントされることもあります。';
+      '×N は対象となるプログラムのスロットの数で、実施が確認された回数ではありません。同じダンスが１つのプログラムで複数回カウントされることもあります。';
 
   @override
   String get callingHistoryDateMeaning =>
@@ -5438,14 +5438,14 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get callingHistoryRequireMarksHelp =>
-      'マークのある枠だけを数えるには、コーリング履歴には「実施済み」マークが必要をオンにします。対象となる枠が変わるだけで、マークの追加や削除は行われません。';
+      'マークのあるスロットだけを数えるには、コーリング履歴には「実施済み」マークが必要をオンにします。対象となるスロットが変わるだけで、マークの追加や削除は行われません。';
 
   @override
   String get callingHistoryPrimaryRule =>
-      '通常の枠は実施済みマークがなくても数えられます。代替枠はマークがある場合だけ数えられます。';
+      '通常のスロットは実施済みマークがなくても数えられます。代替スロットはマークがある場合だけ数えられます。';
 
   @override
-  String get callingHistoryMarkedRule => '実施済みマークのある枠だけが数えられます。';
+  String get callingHistoryMarkedRule => '実施済みマークのあるスロットだけが数えられます。';
 
   @override
   String get callingHistoryEventRequired => 'イベント日が必要です。';

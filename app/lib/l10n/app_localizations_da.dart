@@ -5688,7 +5688,7 @@ class AppLocalizationsDa extends AppLocalizations {
 
   @override
   String get callingHistoryCountMeaning =>
-      '×N tæller medregnede pladser i programmer, ikke bekræftede fremførelser. Den samme dans kan tælle mere end én gang i ét program.';
+      '×N tæller medregnede slots i programmer, ikke bekræftede fremførelser. Den samme dans kan tælle mere end én gang i ét program.';
 
   @override
   String get callingHistoryDateMeaning =>
@@ -5696,15 +5696,15 @@ class AppLocalizationsDa extends AppLocalizations {
 
   @override
   String get callingHistoryRequireMarksHelp =>
-      'For kun at tælle markerede pladser skal du slå Kræv \"markeret som fremført\" til kaldshistorik til. Det ændrer, hvad der medregnes; det tilføjer eller fjerner ikke markeringer.';
+      'For kun at tælle markerede slots skal du slå Kræv \"markeret som fremført\" til kaldshistorik til. Det ændrer, hvad der medregnes; det tilføjer eller fjerner ikke markeringer.';
 
   @override
   String get callingHistoryPrimaryRule =>
-      'Primære pladser tæller uden en fremførelsesmarkering; alternativer tæller kun, når de er markeret.';
+      'Primære slots tæller uden en fremførelsesmarkering; alternativer tæller kun, når de er markeret.';
 
   @override
   String get callingHistoryMarkedRule =>
-      'Kun pladser markeret som fremført tæller.';
+      'Kun slots markeret som fremført tæller.';
 
   @override
   String get callingHistoryEventRequired => 'En begivenhedsdato er påkrævet.';

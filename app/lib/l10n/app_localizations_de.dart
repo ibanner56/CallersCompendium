@@ -5733,7 +5733,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get callingHistoryCountMeaning =>
-      '×N zählt berücksichtigte Programmplätze, nicht bestätigte Aufführungen. Derselbe Tanz kann in einem Programm mehrmals zählen.';
+      '×N zählt berücksichtigte Programm-Slots, nicht bestätigte Aufführungen. Derselbe Tanz kann in einem Programm mehrmals zählen.';
 
   @override
   String get callingHistoryDateMeaning =>
@@ -5741,15 +5741,15 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get callingHistoryRequireMarksHelp =>
-      'Um nur markierte Plätze zu zählen, aktiviere „Als aufgeführt markieren“ für Calling-Verlauf erfordern. Das ändert, was berücksichtigt wird; Markierungen werden weder hinzugefügt noch entfernt.';
+      'Um nur markierte Slots zu zählen, aktiviere „Als aufgeführt markieren“ für Calling-Verlauf erfordern. Das ändert, was berücksichtigt wird; Markierungen werden weder hinzugefügt noch entfernt.';
 
   @override
   String get callingHistoryPrimaryRule =>
-      'Hauptplätze zählen ohne Aufführungsmarkierung; Alternativen zählen nur, wenn sie markiert sind.';
+      'Haupt-Slots zählen ohne Aufführungsmarkierung; Alternativen zählen nur, wenn sie markiert sind.';
 
   @override
   String get callingHistoryMarkedRule =>
-      'Nur als aufgeführt markierte Plätze zählen.';
+      'Nur als aufgeführt markierte Slots zählen.';
 
   @override
   String get callingHistoryEventRequired =>
