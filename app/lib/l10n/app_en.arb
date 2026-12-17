@@ -7668,8 +7668,12 @@
   "@performDialectSwitchTooltip": {
     "description": "Tooltip and accessible name for the Perform dialect switch: current selection, applicable dance form, and temporary scope.",
     "placeholders": {
-      "dialect": { "type": "String" },
-      "form": { "type": "String" }
+      "dialect": {
+        "type": "String"
+      },
+      "form": {
+        "type": "String"
+      }
     }
   },
   "commonSwitchDialectTooltip": "Switch dialect",

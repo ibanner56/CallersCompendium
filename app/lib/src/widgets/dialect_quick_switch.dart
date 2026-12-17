@@ -59,6 +59,12 @@ class DialectQuickSwitch extends StatelessWidget {
     return PopupMenuButton<String>(
       key: const ValueKey('dialect-quick-switch'),
       icon: const Icon(Icons.groups_outlined),
+      style: sessionLocal == null
+          ? null
+          : IconButton.styleFrom(
+              minimumSize: const Size(44, 44),
+              visualDensity: VisualDensity.standard,
+            ),
       tooltip: sessionLocal == null
           ? l10n.commonSwitchDialectTooltip
           : l10n.performDialectSwitchTooltip(active, formLabel),
