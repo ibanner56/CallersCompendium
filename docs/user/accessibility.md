@@ -165,8 +165,8 @@ keyboard attached. Use **Ctrl** on Linux, Windows and Android, and **Cmd** on a
 Mac, iPhone or iPad:
 
 - **Ctrl-S** (**Cmd-S**) saves the dance or program you're editing, as its
-  **Save** button does. In the program builder that's on the **Build** tab,
-  where the button is.
+  **Save** button does. In the program builder it works on both tabs: on the
+  **Matrix** tab it first takes you back to **Build**, as **Save** does.
 - **Ctrl-N** (**Cmd-N**) starts a new dance.
 - **Ctrl-F** (**Cmd-F**) puts the cursor in the search box of the tab you are
   on, and selects what's already there: the **Collection**'s dance search, the
