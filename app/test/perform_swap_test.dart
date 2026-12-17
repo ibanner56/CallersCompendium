@@ -150,6 +150,7 @@ Future<_Harness> _pump(
   bool pushed = false,
   Size size = const Size(1400, 2400),
   double textScale = 1,
+  Locale? locale,
 }) async {
   tester.view.physicalSize = size;
   tester.view.devicePixelRatio = 1;
@@ -191,6 +192,7 @@ Future<_Harness> _pump(
   );
   await tester.pumpWidget(
     MaterialApp(
+      locale: locale,
       localizationsDelegates: testLocalizationsDelegates,
       supportedLocales: testSupportedLocales,
       builder: (context, child) => MediaQuery(
@@ -1162,6 +1164,7 @@ void main() {
       WidgetTester tester, {
       double textScale = 1,
       Size size = const Size(360, 1600),
+      Locale? locale,
     }) async {
       await _pump(
         tester,
@@ -1170,6 +1173,7 @@ void main() {
         initialGroup: 0,
         size: size,
         textScale: textScale,
+        locale: locale,
       );
       // On a phone, Adjust is in the More actions menu.
       if (find.byKey(const ValueKey('perform-adjust')).evaluate().isEmpty) {
@@ -1334,6 +1338,75 @@ void main() {
       expect(formation.top, noRepeats.top);
       expect(formation.top, greaterThan(type.top));
     });
+
+    // Sizes where a label needs one more line only once the chip's own
+    // padding is taken from its width, found by sweeping window widths.
+    for (final (locale, scale, width) in [
+      ('de', 1.5, 360.0),
+      ('de', 2.0, 360.0),
+      ('en', 2.0, 340.0),
+      ('fr', 1.5, 340.0),
+      ('nl', 1.5, 350.0),
+    ]) {
+      testWidgets('$locale at ${scale}x on ${width}dp: no Keep label is cut '
+          'to fewer lines than it needs', (tester) async {
+        await openSwap(
+          tester,
+          textScale: scale,
+          size: Size(width, 1600),
+          locale: Locale(locale),
+        );
+        expect(tester.takeException(), isNull);
+        for (final key in keys) {
+          final text = tester.renderObject<RenderParagraph>(
+            find
+                .descendant(
+                  of: _inSwap(find.byKey(ValueKey(key))),
+                  matching: find.byType(RichText),
+                )
+                .last,
+          );
+          expect(
+            text.getMaxIntrinsicHeight(text.size.width),
+            lessThanOrEqualTo(text.size.height + 0.5),
+            reason: key,
+          );
+        }
+      });
+    }
+
+    for (final width in [360.0, 576.0, 592.0, 600.0, 608.0, 624.0]) {
+      testWidgets('at ${width}dp, turning a Keep chip off or on never moves '
+          'the chips between one row and two, or its label', (tester) async {
+        await openSwap(tester, size: Size(width, 1600));
+        int rows() => {for (final key in keys) rectOf(tester, key).top}.length;
+        final before = rows();
+        final level = _inSwap(find.byKey(const ValueKey('swap-keep-level')));
+        await tester.tap(level);
+        await tester.pumpAndSettle();
+        expect(rows(), before, reason: 'off at $width');
+        final left = tester
+            .getTopLeft(
+              find.descendant(of: level, matching: find.byType(RichText)).last,
+            )
+            .dx;
+        await tester.tap(level);
+        await tester.pumpAndSettle();
+        expect(rows(), before, reason: 'on at $width');
+        // The label stays put: the tick's room is kept either way.
+        expect(
+          tester
+              .getTopLeft(
+                find
+                    .descendant(of: level, matching: find.byType(RichText))
+                    .last,
+              )
+              .dx,
+          left,
+          reason: 'label at $width',
+        );
+      });
+    }
 
     testWidgets('at 2x text the chips wrap, still fill the width, and no '
         'label is cut off', (tester) async {

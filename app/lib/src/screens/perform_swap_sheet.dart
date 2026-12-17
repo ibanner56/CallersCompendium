@@ -360,49 +360,55 @@ class _PerformSwapSheetState extends State<PerformSwapSheet> {
         key: key,
         // A Keep chip fills the width its row gives it ([_evenRows]): the
         // label fills the label slot, centred, and wraps at a large text
-        // size rather than being cut off. Its tick is drawn in the label
-        // rather than as the chip's own checkmark: the chip sizes its height
-        // from the label measured without the checkmark's width, so a label
-        // that wraps only once that width is taken would be cut to one line.
+        // size rather than being cut off. The chip measures its height from
+        // the label at the chip's whole width, before taking off its
+        // checkmark and padding, and holds the label to that height; so a
+        // label that wraps only once those are taken would be cut to one
+        // line. Here the chip has neither: the tick and the padding are in
+        // the label, so what is measured is what is laid out.
         showCheckmark: !fill,
-        // Trimmed, so four still share a tablet's row and two a phone's
-        // with the tick in the label.
-        padding: fill
-            ? const EdgeInsets.symmetric(horizontal: AppSpacing.xxs)
-            : null,
-        labelPadding: fill
-            ? const EdgeInsets.symmetric(horizontal: AppSpacing.xxs)
-            : null,
+        padding: fill ? EdgeInsets.zero : null,
+        labelPadding: fill ? EdgeInsets.zero : null,
         label: fill
-            ? Center(
-                heightFactor: 1,
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    if (selected)
-                      Padding(
-                        padding: const EdgeInsetsDirectional.only(
-                          end: AppSpacing.xxs,
-                        ),
-                        // In the label's own colour, as the chip's checkmark
-                        // is, in every theme (the stage theme's included).
-                        child: Builder(
-                          builder: (context) => Icon(
-                            Icons.check,
-                            size: 18,
-                            color: DefaultTextStyle.of(context).style.color,
+            ? Padding(
+                padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xs),
+                child: Center(
+                  heightFactor: 1,
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      // The tick's room is kept while it is off, so turning
+                      // a chip on or off neither moves its label nor changes
+                      // how wide it is, which decides how the chips share
+                      // rows.
+                      Visibility.maintain(
+                        visible: selected,
+                        child: Padding(
+                          padding: const EdgeInsetsDirectional.only(
+                            end: AppSpacing.xxs,
+                          ),
+                          // In the label's own colour, as the chip's
+                          // checkmark is, in every theme (the stage theme's
+                          // included).
+                          child: Builder(
+                            builder: (context) => Icon(
+                              Icons.check,
+                              size: 18,
+                              color: DefaultTextStyle.of(context).style.color,
+                            ),
                           ),
                         ),
                       ),
-                    Flexible(
-                      child: Text(
-                        label,
-                        softWrap: true,
-                        maxLines: 3,
-                        textAlign: TextAlign.center,
+                      Flexible(
+                        child: Text(
+                          label,
+                          softWrap: true,
+                          maxLines: 3,
+                          textAlign: TextAlign.center,
+                        ),
                       ),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
               )
             : Text(label),
