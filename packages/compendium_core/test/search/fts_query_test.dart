@@ -72,7 +72,7 @@ void main() {
       expect(toFtsSubstringMatchQuery('swing'), '"swing"');
     });
 
-    test('ORs the quote spellings of a word with a quote in it (#3069)', () {
+    test('ORs the spellings of a word with a quote or dash in it', () {
       expect(
         toFtsSubstringMatchQuery('Gene\u2019s'),
         '("Gene\u2019s" OR "Gene\'s")',
@@ -81,23 +81,63 @@ void main() {
         toFtsSubstringMatchQuery('foo"bar'),
         '("foo""bar" OR "foo\u201Dbar")',
       );
+      expect(
+        toFtsSubstringMatchQuery('a-b'),
+        '("a-b" OR "a\u2013b" OR "a\u2014b")',
+      );
     });
   });
 
-  group('ftsQuoteVariants (#3069)', () {
-    test('text without a quote is tried once, as typed', () {
-      expect(ftsQuoteVariants('do-si-do'), ['do-si-do']);
-      expect(ftsQuoteVariants('a\u2013b'), ['a\u2013b']);
+  group('ftsPunctuationVariants', () {
+    test('text without a quote or dash is tried once, as typed', () {
+      expect(ftsPunctuationVariants('swing'), ['swing']);
+      expect(ftsPunctuationVariants('(swing'), ['(swing']);
+    });
+
+    test('a dash of any kind is tried as -, \u2013 and \u2014', () {
+      expect(ftsPunctuationVariants('do-si-do'), [
+        'do-si-do',
+        'do\u2013si\u2013do',
+        'do\u2014si\u2014do',
+      ]);
+      expect(ftsPunctuationVariants('a\u2013b'), [
+        'a\u2013b',
+        'a-b',
+        'a\u2014b',
+      ]);
+      for (final dash in ['\u2010', '\u2011', '\u2012', '\u2015', '\u2212']) {
+        expect(ftsPunctuationVariants('a${dash}b'), [
+          'a${dash}b',
+          'a-b',
+          'a\u2013b',
+          'a\u2014b',
+        ], reason: dash);
+      }
+    });
+
+    test('quotes and dashes together are tried in every pairing', () {
+      final variants = ftsPunctuationVariants("rock-'n'-roll");
+      // Three quote spellings by three dashes; the typed text is one of them.
+      expect(variants, hasLength(9));
+      expect(ftsPunctuationVariants('rock\u2010\u2019n\u2019'), hasLength(10));
+      expect(
+        variants,
+        containsAll([
+          "rock\u2013'n'\u2013roll",
+          'rock\u2014\u2018n\u2019\u2014roll',
+          'rock-\u2019n\u2019-roll',
+        ]),
+      );
     });
 
     test('a straight apostrophe is also tried curly', () {
-      expect(ftsQuoteVariants("Elsa's"), ["Elsa's", 'Elsa\u2019s']);
+      expect(ftsPunctuationVariants("Elsa's"), ["Elsa's", 'Elsa\u2019s']);
     });
 
     test('a curly apostrophe of any kind is also tried straight', () {
       for (final mark in ['\u2019', '\u2018', '\u02BC', '\u00B4']) {
         expect(
-          ftsQuoteVariants('Gene${mark}s'),
+          ftsPunctuationVariants('Gene${mark}s'),
           containsAll(["Gene's", 'Gene\u2019s']),
           reason: mark,
         );
@@ -105,17 +145,30 @@ void main() {
     });
 
     test('an opening apostrophe is tried as \u2018 and as \u2019', () {
-      expect(ftsQuoteVariants("'Tis"), ["'Tis", '\u2018Tis', '\u2019Tis']);
+      expect(ftsPunctuationVariants("'Tis"), [
+        "'Tis",
+        '\u2018Tis',
+        '\u2019Tis',
+      ]);
     });
 
     test('an apostrophe after a quote, dash or slash also opens', () {
-      expect(ftsQuoteVariants('"\'Tis"'), contains('\u201C\u2018Tis\u201D'));
-      expect(ftsQuoteVariants("rock-'n'"), contains('rock-\u2018n\u2019'));
+      expect(
+        ftsPunctuationVariants('"\'Tis"'),
+        contains('\u201C\u2018Tis\u201D'),
+      );
+      expect(
+        ftsPunctuationVariants("rock-'n'"),
+        contains('rock-\u2018n\u2019'),
+      );
     });
 
     test('double quotes are tried straight and smart', () {
-      expect(ftsQuoteVariants('"Hey"'), ['"Hey"', '\u201CHey\u201D']);
-      expect(ftsQuoteVariants('\u201CHey\u201D'), ['\u201CHey\u201D', '"Hey"']);
+      expect(ftsPunctuationVariants('"Hey"'), ['"Hey"', '\u201CHey\u201D']);
+      expect(ftsPunctuationVariants('\u201CHey\u201D'), [
+        '\u201CHey\u201D',
+        '"Hey"',
+      ]);
     });
 
     test('counts trimmed Unicode scalar values', () {
