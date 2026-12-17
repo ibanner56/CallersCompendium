@@ -244,6 +244,19 @@ void main() {
       );
       await tester.ensureVisible(_more(ScannableRowsFixture.richIds[0]));
       await tester.pumpAndSettle();
+      // At the default text size the folded chips take one line, even
+      // beside the picker's preview and add buttons on a phone.
+      final line = find.byKey(
+        ValueKey('dance-row-chips-${ScannableRowsFixture.richIds[0]}'),
+      );
+      final centres = {
+        for (final chip
+            in find
+                .descendant(of: line, matching: find.byType(RawChip))
+                .evaluate())
+          tester.getCenter(find.byWidget(chip.widget)).dy,
+      };
+      expect(centres, hasLength(1), reason: 'chip centres: $centres');
       await tester.tap(_more(ScannableRowsFixture.richIds[0]));
       await tester.pumpAndSettle();
       expect(_less(ScannableRowsFixture.richIds[0]), findsOneWidget);

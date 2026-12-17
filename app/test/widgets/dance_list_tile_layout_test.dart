@@ -510,6 +510,40 @@ void main() {
               reason: label,
             );
           }
+          // "+N more" (on a line too narrow for the rest) and Show less.
+          expect(_more('stress'), findsNothing, reason: 'none folds at 4000dp');
+          await _pumpTile(
+            tester,
+            stressEntry(),
+            theme: theme,
+            textScale: scale,
+            width: 360,
+          );
+          for (final finder in [_more('stress')]) {
+            final label = tester.widget<Text>(
+              find.descendant(of: finder, matching: find.byType(Text)),
+            );
+            final painter = TextPainter(
+              text: TextSpan(text: label.data, style: style),
+              textDirection: TextDirection.ltr,
+              textScaler: TextScaler.linear(scale),
+              maxLines: 1,
+            )..layout();
+            final predicted =
+                painter.width +
+                DanceRowChipLine.actionChromeWidth(borderWidth: border);
+            painter.dispose();
+            final laid = tester
+                .getSize(
+                  find.descendant(of: finder, matching: find.byType(RawChip)),
+                )
+                .width;
+            expect(
+              laid,
+              moreOrLessEquals(predicted, epsilon: 0.5),
+              reason: label.data,
+            );
+          }
         });
       }
     }

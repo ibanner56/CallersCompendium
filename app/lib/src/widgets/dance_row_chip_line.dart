@@ -95,6 +95,13 @@ class DanceRowChipLine extends StatefulWidget {
         (hasAvatar ? math.max(16, labelLineHeight) : 0);
   }
 
+  /// The width "+N more" and "Show less" take besides their label's text:
+  /// they are padded 4 each side and their labels 4 each side at any text
+  /// size, as the "+N more" of the row of active criteria is, plus the
+  /// border.
+  static double actionChromeWidth({required double borderWidth}) =>
+      4.0 * AppSpacing.xxs + 2 * borderWidth;
+
   @override
   State<DanceRowChipLine> createState() => _DanceRowChipLineState();
 }
@@ -145,7 +152,11 @@ class _DanceRowChipLineState extends State<DanceRowChipLine> {
     final border = shape is OutlinedBorder ? shape.side.width : 1.0;
     final scale = scaler.scale(style?.fontSize ?? 14) / (style?.fontSize ?? 14);
 
-    double chipWidth(String label, {required bool hasAvatar}) {
+    double chipWidth(
+      String label, {
+      required bool hasAvatar,
+      bool action = false,
+    }) {
       final painter = TextPainter(
         text: TextSpan(text: label, style: style),
         textDirection: direction,
@@ -154,12 +165,14 @@ class _DanceRowChipLineState extends State<DanceRowChipLine> {
       )..layout();
       final width =
           painter.width +
-          DanceRowChipLine.chromeWidth(
-            scale: scale,
-            borderWidth: border,
-            labelLineHeight: painter.height,
-            hasAvatar: hasAvatar,
-          );
+          (action
+              ? DanceRowChipLine.actionChromeWidth(borderWidth: border)
+              : DanceRowChipLine.chromeWidth(
+                  scale: scale,
+                  borderWidth: border,
+                  labelLineHeight: painter.height,
+                  hasAvatar: hasAvatar,
+                ));
       painter.dispose();
       return width.ceilToDouble();
     }
@@ -179,6 +192,7 @@ class _DanceRowChipLineState extends State<DanceRowChipLine> {
         total += chipWidth(
           l10n.danceRowMore(chips.length - shown),
           hasAvatar: false,
+          action: true,
         );
         count++;
       }
@@ -267,6 +281,8 @@ class _LineActionChip extends StatelessWidget {
     // Keyboard focus and activation come from the chip.
     Widget chip = ActionChip(
       focusNode: focusNode,
+      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xxs),
+      labelPadding: const EdgeInsets.symmetric(horizontal: AppSpacing.xxs),
       materialTapTargetSize: MaterialTapTargetSize.padded,
       label: Text(label, maxLines: 1),
       onPressed: onPressed,
