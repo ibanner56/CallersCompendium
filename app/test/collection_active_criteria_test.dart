@@ -392,20 +392,39 @@ void main() {
     expect(tester.getTopLeft(chip).dx, 16);
     expect(find.byKey(const ValueKey('criteria-more')), findsOneWidget);
 
-    // Cleared with the search, it no longer leads.
+    // Removed, then picked again by hand in Filters: it no longer leads.
+    Future<void> pickByHand(String key) async {
+      final filters = find.byKey(const ValueKey('filters-panel'));
+      await tester.tap(filters);
+      await tester.pumpAndSettle();
+      final tag = find.byKey(ValueKey(key));
+      await tester.ensureVisible(tag);
+      await tester.pumpAndSettle();
+      await tester.tap(tag);
+      await tester.pumpAndSettle();
+      await tester.ensureVisible(filters);
+      await tester.pumpAndSettle();
+      await tester.tap(filters);
+      await tester.pumpAndSettle();
+    }
+
+    await tester.tap(chip);
+    await tester.pumpAndSettle();
+    await pickByHand('tag-t1');
+    expect(tester.getTopLeft(_criterion('form-contra')).dx, 16);
+
+    // Followed again, then the whole search cleared: picked by hand
+    // afterwards, it does not lead either.
+    filter.filterByTag('t2');
+    await tester.pumpAndSettle();
+    expect(tester.getTopLeft(_criterion('tag-t2')).dx, 16);
     await tester.tap(
       find.byTooltip('Clear text, filters, By phrase and Advanced'),
     );
     await tester.pumpAndSettle();
-    final again = FacetSelections()
-      ..forms.add(DanceForm.contra)
-      ..setTag('t1', selected: true);
-    _list(tester).applyPanelState(CollectionPanelState(facets: again));
-    await tester.pumpAndSettle();
-    expect(
-      tester.getTopLeft(_criterion('form-contra')).dx,
-      lessThan(tester.getTopLeft(_criterion('tag-t1')).dx),
-    );
+    await pickByHand('form-contra');
+    await pickByHand('tag-t2');
+    expect(tester.getTopLeft(_criterion('form-contra')).dx, 16);
   });
 
   testWidgets('at 360dp several criteria stay on one line, filling it, with '

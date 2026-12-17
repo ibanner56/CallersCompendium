@@ -390,7 +390,8 @@ class _DanceListScreenState extends State<DanceListScreen>
 
   /// The tag last added from outside the panel ([_applyExternalTagFilter]),
   /// whose chip leads the row of active criteria while it is selected
-  /// (#3087). Forgotten when the search is cleared or replaced.
+  /// (#3087). Forgotten once it is removed, and when the search is cleared
+  /// or replaced.
   String? _followedTagId;
 
   /// Whether the panel state last applied came from a saved search.
@@ -1068,7 +1069,13 @@ class _DanceListScreenState extends State<DanceListScreen>
   }
 
   void _onFacetsChanged() {
-    setState(() {});
+    setState(() {
+      // A followed tag removed, by its chip or in Filters, is forgotten: if
+      // the user picks it again, they picked it by hand.
+      if (_followedTagId case final id? when !_facets.tagIds.contains(id)) {
+        _followedTagId = null;
+      }
+    });
     _runSearch();
   }
 
