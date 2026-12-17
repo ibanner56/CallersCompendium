@@ -202,7 +202,7 @@ void main() {
               for (var i = 0; i < 7; i++)
                 DateTime(now.year, now.month, now.day - now.weekday % 7 + i),
             ];
-            Rect? previous;
+            final seen = <Rect>[];
             for (final date in week) {
               final text = find.text('${date.day}');
               expect(text, findsOneWidget);
@@ -225,18 +225,66 @@ void main() {
                 isTrue,
                 reason: '${date.day}: box $box outside strip $strip',
               );
-              if (previous != null) {
+              for (final other in seen) {
                 expect(
-                  box.left >= previous.right - 0.01,
-                  isTrue,
-                  reason: '${date.day}: box $box overlaps $previous',
+                  box.deflate(0.01).overlaps(other),
+                  isFalse,
+                  reason: '${date.day}: box $box overlaps $other',
                 );
               }
-              previous = box;
+              seen.add(box);
             }
           });
         }
       }
+    }
+
+    Set<double> rowTops(WidgetTester tester, DateTime now) => {
+      for (var i = 0; i < 7; i++)
+        tester
+            .getTopLeft(
+              find.text(
+                '${DateTime(now.year, now.month, now.day - now.weekday % 7 + i).day}',
+              ),
+            )
+            .dy,
+    };
+
+    for (final width in widths) {
+      testWidgets('wraps 4 + 3 only when the grown cells do not fit: '
+          '${width.toInt()} dp', (tester) async {
+        final now = DateTime(2026, 7, 1);
+        // 1.0x and 2.0x stay today's single row.
+        for (final scale in [1.0, 2.0]) {
+          await pumpScaled(tester, scale: scale, width: width, now: now);
+          expect(rowTops(tester, now), hasLength(1), reason: '${scale}x');
+        }
+        // The largest scale wraps: columns line up, second row left-aligned.
+        await pumpScaled(tester, scale: 3.12, width: width, now: now);
+        expect(rowTops(tester, now), hasLength(2));
+        final lefts = [
+          for (final d in [28, 29, 30, 1, 2, 3, 4])
+            tester.getRect(find.text('$d')).center.dx,
+        ];
+        // Column of 5th..7th (second row) matches the 1st..3rd.
+        for (var i = 0; i < 3; i++) {
+          expect(lefts[4 + i], closeTo(lefts[i], 0.5));
+        }
+        // Reading order stays first-day-first across the wrap.
+        final order = [
+          for (final t in tester.widgetList<Text>(
+            find.descendant(
+              of: find.byKey(const ValueKey('weekday-header-strip')),
+              matching: find.byType(Text),
+            ),
+          ))
+            t.data,
+        ];
+        expect(
+          [for (var i = 1; i < order.length; i += 2) order[i]],
+          ['28', '29', '30', '1', '2', '3', '4'],
+        );
+      });
     }
 
     testWidgets('1.0x keeps today\'s 28 dp circle, 6 dp dot and spacing', (
