@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import 'package:compendium_app/src/data/app_theme_scope.dart';
 import 'package:compendium_app/src/theme/app_theme.dart';
 import 'package:compendium_app/src/theme/wcag.dart';
 import 'package:compendium_app/src/widgets/online_search_toggle.dart';
@@ -307,10 +308,17 @@ void main() {
     expect(b.right, closeTo(200 - 16, 0.01));
   });
 
+  // Every theme the app ships, built as main.dart builds it: System's light
+  // and dark, High contrast (also Perform's stage theme), and every pinned
+  // palette.
   for (final (name, theme) in [
-    ('light', AppTheme.light),
-    ('dark', AppTheme.dark),
-    ('stage', AppTheme.highContrast),
+    ('system light', AppTheme.light),
+    ('system dark', AppTheme.dark),
+    for (final selection in AppThemeSelection.values)
+      if (selection.isHighContrast)
+        (selection.name, AppTheme.highContrast)
+      else if (selection.scheme case final scheme?)
+        (selection.name, AppTheme.fromScheme(scheme)),
   ]) {
     testWidgets('$name: the open tool is marked by a border with 3:1 against '
         'the bar, not by its fill alone (#3087)', (tester) async {
