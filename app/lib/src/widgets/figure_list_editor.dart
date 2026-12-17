@@ -4367,6 +4367,28 @@ class _FigureDraftCardState extends State<_FigureDraftCard> {
     final l10n = AppLocalizations.of(context);
     final draft = widget.draft;
     final resolved = _resolvedSnippet();
+    final figure = draft.isCompoundPlaceholder ? null : draft.toFigure();
+    final canShare =
+        widget.onSnippetCommitted != null &&
+        figure != null &&
+        figureSnippetSignature(figure, widget.taxonomy) != null;
+    final libraryDefault = widget.snippetLibraryDefaultFor?.call(draft);
+    final String helper;
+    if (!canShare) {
+      helper = l10n.danceEditorWalkthroughStepLocalHelper;
+    } else {
+      final managerPath =
+          '${l10n.settingsTitle} ▸ ${l10n.settingsDialectTitle} ▸ '
+          '${l10n.settingsDialectDanceDetailsHeader} ▸ '
+          '${l10n.settingsWalkthroughSnippetsTitle}';
+      helper = libraryDefault == null
+          ? l10n.danceEditorWalkthroughStepHelper(managerPath)
+          : draft.walkthroughOverride != null &&
+                draft.walkthroughOverride!.trim().isNotEmpty &&
+                draft.walkthroughOverride!.trim() != libraryDefault.trim()
+          ? l10n.danceEditorWalkthroughStepOverrideHelper(managerPath)
+          : l10n.danceEditorWalkthroughStepDefaultHelper(managerPath);
+    }
     final showField = _showSnippet || resolved.trim().isNotEmpty;
     if (!showField) {
       return Align(
@@ -4395,6 +4417,7 @@ class _FigureDraftCardState extends State<_FigureDraftCard> {
       dialect: widget.dialect,
       taxonomy: widget.taxonomy,
       value: resolved,
+      helperText: helper,
       autofocus: autofocus,
       onChanged: (text) {
         draft.walkthroughOverride = text;
@@ -5484,6 +5507,7 @@ class _SnippetField extends StatefulWidget {
     required this.dialect,
     required this.taxonomy,
     required this.value,
+    required this.helperText,
     required this.onChanged,
     required this.onCommit,
     this.autofocus = false,
@@ -5493,6 +5517,7 @@ class _SnippetField extends StatefulWidget {
   final Dialect dialect;
   final Taxonomy taxonomy;
   final String value;
+  final String helperText;
   final ValueChanged<String> onChanged;
   final VoidCallback onCommit;
   final bool autofocus;
@@ -5566,22 +5591,24 @@ class _SnippetFieldState extends State<_SnippetField> {
           controller: _controller,
           onChanged: widget.onChanged,
         ),
-        TextField(
-          key: ValueKey(widget.fieldKey),
-          controller: _controller,
-          focusNode: _focusNode,
-          autofocus: widget.autofocus,
-          minLines: 1,
-          maxLines: 4,
-          maxLength: kMaxWalkthroughSnippetLength,
-          decoration: InputDecoration(
-            labelText: l10n.danceEditorWalkthroughStepLabel,
-            helperText: l10n.danceEditorWalkthroughStepHelper,
-            helperMaxLines: 2,
-            isDense: true,
-            border: const OutlineInputBorder(),
+        Semantics(
+          hint: widget.helperText,
+          child: TextField(
+            key: ValueKey(widget.fieldKey),
+            controller: _controller,
+            focusNode: _focusNode,
+            autofocus: widget.autofocus,
+            minLines: 1,
+            maxLines: 4,
+            maxLength: kMaxWalkthroughSnippetLength,
+            decoration: InputDecoration(
+              labelText: l10n.danceEditorWalkthroughStepLabel,
+              helper: ExcludeSemantics(child: Text(widget.helperText)),
+              isDense: true,
+              border: const OutlineInputBorder(),
+            ),
+            onChanged: widget.onChanged,
           ),
-          onChanged: widget.onChanged,
         ),
       ],
     );

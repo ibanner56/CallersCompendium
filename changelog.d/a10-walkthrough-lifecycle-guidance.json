@@ -1,0 +1,9 @@
+{
+  "id": "a10-walkthrough-lifecycle-guidance",
+  "user_visible": true,
+  "app": {
+    "changed": [
+      "You can see when leaving a walkthrough-step field saves a reusable default, distinguish shared defaults from dance-only wording, and find where to manage your defaults."
+    ]
+  }
+}

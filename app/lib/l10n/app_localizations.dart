@@ -14017,11 +14017,29 @@ abstract class AppLocalizations {
   /// **'Walkthrough step (optional)'**
   String get danceEditorWalkthroughStepLabel;
 
-  /// Helper text under the per-figure walkthrough step field explaining learn-on-first-entry (#411).
+  /// Prospective help when a recognized figure has no reusable walkthrough default. Leaving the field starts an independent library write, not a dance save. Matching means the same normalized figure signature, not just move name.
   ///
   /// In en, this message translates to:
-  /// **'Saved as your default for this figure and reused wherever it appears.'**
-  String get danceEditorWalkthroughStepHelper;
+  /// **'Enter a step and leave this field to save a reusable default for matching figures, even without saving this dance. Manage defaults in {managerPath}.'**
+  String danceEditorWalkthroughStepHelper(String managerPath);
+
+  /// Help when a reusable walkthrough default applies. Describes the existing divergence choice, never confirms completion of an asynchronous write.
+  ///
+  /// In en, this message translates to:
+  /// **'Matching figures use your reusable default. If you change it, leaving this field asks whether to update the default or keep the change just for this dance. Manage defaults in {managerPath}.'**
+  String danceEditorWalkthroughStepDefaultHelper(String managerPath);
+
+  /// Help for a nonempty per-dance walkthrough override differing from the reusable default. The existing choice runs again on blur; dismissing never changes the default.
+  ///
+  /// In en, this message translates to:
+  /// **'This wording differs from your reusable default. Leaving this field asks whether to update the default or keep the change just for this dance. Dismissing keeps it local. Manage defaults in {managerPath}.'**
+  String danceEditorWalkthroughStepOverrideHelper(String managerPath);
+
+  /// Help when no stable figure signature or no shared commit capability exists. Must not promise library learning.
+  ///
+  /// In en, this message translates to:
+  /// **'This step stays with this dance; leaving this field does not save a reusable default.'**
+  String get danceEditorWalkthroughStepLocalHelper;
 
   /// Button that reveals the optional per-figure display wording override for the current dance.
   ///

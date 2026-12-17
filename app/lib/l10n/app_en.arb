@@ -12537,9 +12537,37 @@
   "@danceEditorWalkthroughStepLabel": {
     "description": "Label for the per-figure walkthrough step-description text field (#411)."
   },
-  "danceEditorWalkthroughStepHelper": "Saved as your default for this figure and reused wherever it appears.",
+  "danceEditorWalkthroughStepHelper": "Enter a step and leave this field to save a reusable default for matching figures, even without saving this dance. Manage defaults in {managerPath}.",
   "@danceEditorWalkthroughStepHelper": {
-    "description": "Helper text under the per-figure walkthrough step field explaining learn-on-first-entry (#411)."
+    "description": "Prospective help when a recognized figure has no reusable walkthrough default. Leaving the field starts an independent library write, not a dance save. Matching means the same normalized figure signature, not just move name.",
+    "placeholders": {
+      "managerPath": {
+        "type": "String",
+        "example": "Settings ▸ Dialect ▸ Dance details & shorthands ▸ Walkthrough snippets"
+      }
+    }
+  },
+  "danceEditorWalkthroughStepDefaultHelper": "Matching figures use your reusable default. If you change it, leaving this field asks whether to update the default or keep the change just for this dance. Manage defaults in {managerPath}.",
+  "@danceEditorWalkthroughStepDefaultHelper": {
+    "description": "Help when a reusable walkthrough default applies. Describes the existing divergence choice, never confirms completion of an asynchronous write.",
+    "placeholders": {
+      "managerPath": {
+        "type": "String"
+      }
+    }
+  },
+  "danceEditorWalkthroughStepOverrideHelper": "This wording differs from your reusable default. Leaving this field asks whether to update the default or keep the change just for this dance. Dismissing keeps it local. Manage defaults in {managerPath}.",
+  "@danceEditorWalkthroughStepOverrideHelper": {
+    "description": "Help for a nonempty per-dance walkthrough override differing from the reusable default. The existing choice runs again on blur; dismissing never changes the default.",
+    "placeholders": {
+      "managerPath": {
+        "type": "String"
+      }
+    }
+  },
+  "danceEditorWalkthroughStepLocalHelper": "This step stays with this dance; leaving this field does not save a reusable default.",
+  "@danceEditorWalkthroughStepLocalHelper": {
+    "description": "Help when no stable figure signature or no shared commit capability exists. Must not promise library learning."
   },
   "danceEditorAddWordingOverride": "Customize wording for this dance",
   "@danceEditorAddWordingOverride": {

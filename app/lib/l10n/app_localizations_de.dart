@@ -9645,8 +9645,23 @@ class AppLocalizationsDe extends AppLocalizations {
   String get danceEditorWalkthroughStepLabel => 'Ablaufschritt (optional)';
 
   @override
-  String get danceEditorWalkthroughStepHelper =>
-      'Wird als Standard für diese Figur gespeichert und überall wiederverwendet, wo sie vorkommt.';
+  String danceEditorWalkthroughStepHelper(String managerPath) {
+    return 'Gib einen Schritt ein und verlasse das Feld, um eine wiederverwendbare Vorgabe für passende Figuren zu speichern – auch ohne diesen Tanz zu speichern. Verwalte Vorgaben unter $managerPath.';
+  }
+
+  @override
+  String danceEditorWalkthroughStepDefaultHelper(String managerPath) {
+    return 'Passende Figuren verwenden deine wiederverwendbare Vorgabe. Wenn du sie änderst, wirst du beim Verlassen des Felds gefragt, ob du die Vorgabe aktualisieren oder die Änderung nur für diesen Tanz behalten möchtest. Verwalte Vorgaben unter $managerPath.';
+  }
+
+  @override
+  String danceEditorWalkthroughStepOverrideHelper(String managerPath) {
+    return 'Dieser Text weicht von deiner wiederverwendbaren Vorgabe ab. Beim Verlassen des Felds wirst du gefragt, ob du die Vorgabe aktualisieren oder die Änderung nur für diesen Tanz behalten möchtest. Beim Schließen des Dialogs bleibt sie lokal. Verwalte Vorgaben unter $managerPath.';
+  }
+
+  @override
+  String get danceEditorWalkthroughStepLocalHelper =>
+      'Dieser Schritt gehört nur zu diesem Tanz; beim Verlassen des Felds wird keine wiederverwendbare Vorgabe gespeichert.';
 
   @override
   String get danceEditorAddWordingOverride =>
