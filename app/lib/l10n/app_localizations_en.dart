@@ -6397,7 +6397,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get programsHideAlternatesSubtitle =>
-      'Omits ALT slots from the summary, PDF, and exported set list. The builder still shows every slot.';
+      'Omits ALT slots from the PDF and exported set list, and from the summary unless marked performed. The builder still shows every slot.';
 
   @override
   String get programsDialectFieldLabel => 'Perform dialect';

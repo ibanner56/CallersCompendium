@@ -6473,7 +6473,7 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get programsHideAlternatesSubtitle =>
-      'Laat ALT-slots weg uit de samenvatting, PDF en geëxporteerde setlijst. De opbouwer toont nog steeds elk slot.';
+      'Laat ALT-slots weg uit de PDF en geëxporteerde setlijst, en uit de samenvatting tenzij ze als uitgevoerd zijn gemarkeerd. De opbouwer toont nog steeds elk slot.';
 
   @override
   String get programsDialectFieldLabel => 'Dialect voor Uitvoeren';

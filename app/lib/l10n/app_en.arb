@@ -8506,7 +8506,7 @@
   "@programsHideAlternatesTitle": {
     "description": "Title of the toggle that hides alternate (ALT) slots from the exported set list."
   },
-  "programsHideAlternatesSubtitle": "Omits ALT slots from the summary, PDF, and exported set list. The builder still shows every slot.",
+  "programsHideAlternatesSubtitle": "Omits ALT slots from the PDF and exported set list, and from the summary unless marked performed. The builder still shows every slot.",
   "@programsHideAlternatesSubtitle": {
     "description": "Explanatory subtitle for the hide-alternates toggle in the program editor."
   },

@@ -383,8 +383,9 @@ class Program {
   final ProgramStatus status;
 
   /// When true, alternate (`isAlt`) slots are omitted from the program's
-  /// **output** — the plain-text set list, PDF, and on-screen summary set list
-  /// (see [outputGrouped]). Per-program and persisted (CC parity:
+  /// **output** — the plain-text set list, PDF and exports (see
+  /// [outputGrouped]); the on-screen summary also omits them, except any marked
+  /// performed. Per-program and persisted (CC parity:
   /// `SetList_HideALT`). The builder editor and Perform mode ignore this flag
   /// and always show every slot; the stored slots are never mutated.
   final bool hideAlternates;
@@ -890,13 +891,14 @@ class Program {
     return List.unmodifiable(groups);
   }
 
-  /// The [grouped] view used for **output** (plain-text set list, PDF, summary):
+  /// The [grouped] view used for **output** (plain-text set list, PDF, exports):
   /// identical to [grouped] except that, when [hideAlternates] is set, each
   /// group's [ProgramSlotGroup.alternates] are dropped so only primaries render.
   /// The planned dances keep the same numbers either way: only a
   /// [ProgramSlot.isPlannedDance] primary is numbered, so dropping alternates
   /// changes no number. The builder/Perform UIs use
-  /// [grouped] directly and are unaffected by the flag.
+  /// [grouped] directly and are unaffected by the flag, and so is the program
+  /// summary, which also keeps any alternate marked performed.
   List<ProgramSlotGroup> get outputGrouped {
     if (!hideAlternates) return grouped;
     return List.unmodifiable([

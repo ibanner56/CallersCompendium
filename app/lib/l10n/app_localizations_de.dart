@@ -6494,7 +6494,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get programsHideAlternatesSubtitle =>
-      'Lässt ALT-Slots aus der Zusammenfassung, dem PDF und der exportierten Setliste aus. Der Builder zeigt weiterhin jeden Slot.';
+      'Lässt ALT-Slots aus dem PDF und der exportierten Setliste aus, und aus der Zusammenfassung, solange sie nicht als aufgeführt markiert sind. Der Builder zeigt weiterhin jeden Slot.';
 
   @override
   String get programsDialectFieldLabel => 'Dialekt für Perform';
