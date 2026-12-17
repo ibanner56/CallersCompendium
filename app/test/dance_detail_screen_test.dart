@@ -226,7 +226,16 @@ void main() {
     tearDown(() => choreographyCheckRunner = realRunner);
 
     final l10n = AppLocalizationsEn();
+    // The check on a dance's details is a strip across the bottom of its
+    // card (#3082); the editor's button is not shown here at all.
+    final strip = find.byKey(const ValueKey('choreography-check-strip'));
     final chip = find.byKey(const ValueKey('choreography-check-chip'));
+    // Any presentation of the check, running or answered.
+    final anyCheck = find.byTooltip(l10n.danceCheckTooltip);
+    // The details card: the card the dance's title is in.
+    Finder detailsCard() => find
+        .ancestor(of: find.text('Chain Reel'), matching: find.byType(Card))
+        .first;
 
     Dance contra({DanceForm form = DanceForm.contra}) =>
         _dance(id: 'd1', title: 'Chain Reel').copyWith(
@@ -246,9 +255,11 @@ void main() {
       final repos = openTestRepositories();
       await repos.dances.create(contra());
       await _pumpDetail(tester, repos, 'd1', checkChoreography: false);
-      expect(chip, findsNothing);
+      expect(anyCheck, findsNothing);
       expect(find.text(l10n.danceCheckRunning), findsNothing);
       expect(checked, isEmpty);
+      // The card is as it always was: nothing clips it.
+      expect(tester.widget<Card>(detailsCard()).clipBehavior, isNull);
     });
 
     testWidgets('is absent with no scope above it (the default)', (
@@ -257,7 +268,7 @@ void main() {
       final repos = openTestRepositories();
       await repos.dances.create(contra());
       await _pumpDetail(tester, repos, 'd1');
-      expect(chip, findsNothing);
+      expect(anyCheck, findsNothing);
       expect(checked, isEmpty);
     });
 
@@ -268,9 +279,9 @@ void main() {
       await repos.dances.create(contra());
       await _pumpDetail(tester, repos, 'd1', checkChoreography: true);
       expect(checked, ['d1']);
-      expect(chip, findsOneWidget);
+      expect(strip, findsOneWidget);
 
-      await tester.tap(chip);
+      await tester.tap(strip);
       await tester.pumpAndSettle();
       final sheet = find.byKey(const ValueKey('choreography-check-sheet'));
       expect(sheet, findsOneWidget);
@@ -282,6 +293,52 @@ void main() {
         findsOneWidget,
       );
       // The real check's own answer, whatever it is, is shown.
+    });
+
+    testWidgets('is a strip across the bottom of the details card, and '
+        'nothing under the Figures heading', (tester) async {
+      final repos = openTestRepositories();
+      await repos.dances.create(
+        contra().copyWith(
+          hook: 'A smooth one',
+          status: DanceStatus.deprecated,
+          provenance: Provenance(
+            source: ProvenanceSource.callersbox,
+            importedAt: DateTime.utc(2026),
+          ),
+        ),
+      );
+      await _pumpDetail(tester, repos, 'd1', checkChoreography: true);
+      expect(strip, findsOneWidget);
+      expect(chip, findsNothing);
+      // The only check on the page is the strip, in the details card.
+      expect(anyCheck, findsOneWidget);
+      final card = detailsCard();
+      expect(find.descendant(of: card, matching: strip), findsOneWidget);
+      // Edge to edge, the card's last child: below the hook, the status
+      // banner and the provenance line, at the card's bottom.
+      final cardRect = tester.getRect(
+        find.descendant(of: card, matching: find.byType(Material)).first,
+      );
+      final stripRect = tester.getRect(
+        find.ancestor(of: strip, matching: find.byType(DecoratedBox)).first,
+      );
+      expect(stripRect.left, cardRect.left);
+      expect(stripRect.right, cardRect.right);
+      expect(stripRect.bottom, cardRect.bottom);
+      for (final above in [
+        find.text('A smooth one'),
+        find.text('Chain Reel'),
+      ]) {
+        expect(tester.getRect(above).bottom, lessThanOrEqualTo(stripRect.top));
+      }
+      // Its tint stops at the card's rounded corners.
+      expect(tester.widget<Card>(card).clipBehavior, Clip.antiAlias);
+      // Above the Figures heading, not under it.
+      expect(
+        stripRect.bottom,
+        lessThan(tester.getRect(find.text(l10n.danceSectionFigures)).top),
+      );
     });
 
     for (final capitalize in [false, true]) {
@@ -302,7 +359,7 @@ void main() {
           checkChoreography: true,
           capitalizeFigures: capitalize,
         );
-        await tester.tap(chip);
+        await tester.tap(strip);
         await tester.pumpAndSettle();
         final sheet = find.byKey(const ValueKey('choreography-check-sheet'));
         final named = tester
@@ -334,8 +391,9 @@ void main() {
         final repos = openTestRepositories();
         await repos.dances.create(contra(form: form));
         await _pumpDetail(tester, repos, 'd1', checkChoreography: true);
-        expect(chip, findsNothing);
+        expect(anyCheck, findsNothing);
         expect(checked, isEmpty);
+        expect(tester.widget<Card>(detailsCard()).clipBehavior, isNull);
       });
     }
   });
