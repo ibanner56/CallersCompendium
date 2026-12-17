@@ -860,9 +860,20 @@ are ([dialect.md](dialect.md) "Canonicalization on input"):
   swing. A word of one or two characters with no letter or digit (`&`, `-`)
   has no token for the prefix index and would empty the AND, so it is
   dropped. A word keeps its punctuation, so `do-si-do` and `(swing` are still
-  literal substrings, and FTS operators the user typed (`AND`, `"…"`, `*`)
-  stay literal. Best match (`bm25`) is offered only for a whole query of at
-  most two characters, which is always one word.
+  substrings with their punctuation (spelled each way below), and FTS operators the user typed (`AND`, `"…"`, `*`)
+  stay literal. The trigram index holds text as written, so a long word with
+  an apostrophe, double quote or dash is matched in each of its spellings,
+  ORed (`ftsPunctuationVariants` in `fts_query.dart`): quotes as typed, in
+  ASCII and in smart punctuation, and dashes as a hyphen, an en dash and an
+  em dash, in every pairing (at most ten). "Gene’s", as iOS Smart Punctuation
+  types it, finds "Gene's", "Elsa's" finds "Elsa’s" (#3069), and
+  "Quarter-Life" finds "Quarter–Life". This is query-side only: the index is
+  not folded, so no rebuild is needed. Stored text that mixes styles within
+  one word ("O’Hara's"), or uses a rarer dash (a Unicode hyphen, non-breaking
+  hyphen, figure dash, horizontal bar or minus sign), is found only by a
+  query spelled the same way. Best match
+  (`bm25`) is offered only for a whole query of at most two characters, which
+  is always one word.
   A word that is only a *fragment* of an internal role token (`ro`, `rol`,
   `ole`; not `roll`, not a whole `role1s`) would otherwise match the token in
   nearly every dance, so in the all-fields search `figures_text` is matched
@@ -892,7 +903,10 @@ are ([dialect.md](dialect.md) "Canonicalization on input"):
   digit matches none of them. Both sides are folded (`_folded`), so "emile"
   finds "Émile" and the reverse, as the text index's `remove_diacritics`
   does: the pattern in Dart (`foldForSearch`: lowercased, combining marks
-  removed, as `foldForTitleMatch` does), and the value in SQL. An ASCII value
+  removed, as `foldForTitleMatch` does, and typographic apostrophes, quotes,
+  dashes, the ellipsis and non-ASCII spaces made ASCII by
+  `foldTypographicPunctuation`, so "Robin’s" and "Robin's" fold alike,
+  #3069), and the value in SQL. An ASCII value
   (`length(x) = length(CAST(x AS BLOB))`) is left to `LIKE`, which ignores
   ASCII case; any other value goes through the `cc_fold` SQL function
   (`searchFoldSqlFunction`, registered per connection by

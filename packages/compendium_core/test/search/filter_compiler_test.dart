@@ -4,7 +4,7 @@ import 'package:test/test.dart';
 /// The five `LIKE` binds an All fields word adds for the meter, the key, the
 /// Barnes reference, the other titles and the interpreters' names
 /// (`_musicAndInterpreterMatch`), folded as the values are (`cc_fold`:
-/// lowercased, accents removed).
+/// lowercased, accents removed, typographic punctuation made ASCII).
 List<String> _music(String word, {bool prefix = false}) {
   final folded = foldForSearch(word);
   final p = prefix ? '% $folded%' : '%$folded%';

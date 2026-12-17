@@ -563,6 +563,103 @@ void main() {
         expect(await dances.search(const FullTextFilter("O'Neill")), ['a']);
       });
 
+      group('straight and curly apostrophes find each other (#3069)', () {
+        const curly = '\u2019';
+        Future<void> seed() async {
+          // ignore: unused_result
+          await choreographers.upsert(
+            Choreographer(id: 'straight-author', name: "Mary O'Hara"),
+          );
+          // ignore: unused_result
+          await choreographers.upsert(
+            Choreographer(id: 'curly-author', name: 'Sean O${curly}Day'),
+          );
+          await dances.create(_dance(id: 'straight', title: "Gene's Genius"));
+          await dances.create(
+            _dance(id: 'curly', title: 'Elsa${curly}s Quarter-Life Crisis'),
+          );
+          await dances.create(
+            _dance(
+              id: 'by-straight',
+              title: 'First',
+              authorIds: ['straight-author'],
+              callingNotes: "Don't rush the balance.",
+            ),
+          );
+          await dances.create(
+            _dance(
+              id: 'by-curly',
+              title: 'Second',
+              authorIds: ['curly-author'],
+              callingNotes: 'Won${curly}t fit a short line.',
+            ),
+          );
+          await dances.create(
+            _dance(id: 'aka', title: 'Third').copyWith(
+              alternateTitles: ['Robin${curly}s Rest'],
+              interpreterIds: ['straight-author'],
+            ),
+          );
+          await dances.create(_dance(id: 'plain', title: 'Plain'));
+        }
+
+        Future<List<String>> find(String q, [FullTextScope? scope]) => dances
+            .search(FullTextFilter(q, scope: scope ?? FullTextScope.omni));
+
+        test('in a title, whichever side is curly', () async {
+          await seed();
+          for (final scope in [FullTextScope.omni, FullTextScope.title]) {
+            expect(await find('Gene${curly}s', scope), ['straight']);
+            expect(await find("Gene's", scope), ['straight']);
+            expect(await find("Elsa's", scope), ['curly']);
+            expect(await find('Elsa${curly}s', scope), ['curly']);
+            expect(await find('Robin${curly}s', scope), ['aka']);
+            expect(await find("Robin's", scope), ['aka']);
+          }
+        });
+
+        test('in an author or interpreter name', () async {
+          await seed();
+          for (final scope in [FullTextScope.omni, FullTextScope.author]) {
+            expect(
+              await find('O${curly}Hara', scope),
+              unorderedEquals(['by-straight', 'aka']),
+            );
+            expect(await find("O'Day", scope), ['by-curly']);
+          }
+        });
+
+        test('in notes', () async {
+          await seed();
+          expect(await find('Don${curly}t'), ['by-straight']);
+          expect(await find("Won't"), ['by-curly']);
+        });
+      });
+
+      test('hyphens, en dashes and em dashes find each other', () async {
+        await dances.create(_dance(id: 'hyphen', title: 'Quarter-Life'));
+        await dances.create(
+          _dance(id: 'en', title: 'Half\u2013Way', callingNotes: 'x'),
+        );
+        await dances.create(
+          _dance(
+            id: 'em',
+            title: 'Plain',
+            callingNotes: 'Wait\u2014then swing.',
+          ),
+        );
+        await dances.create(_dance(id: 'plain', title: 'Other'));
+        for (final scope in [FullTextScope.omni, FullTextScope.title]) {
+          Future<List<String>> find(String q) =>
+              dances.search(FullTextFilter(q, scope: scope));
+          expect(await find('Quarter\u2013Life'), ['hyphen']);
+          expect(await find('Quarter\u2014Life'), ['hyphen']);
+          expect(await find('Half-Way'), ['en']);
+          expect(await find('Half\u2014Way'), ['en']);
+        }
+        expect(await dances.search(const FullTextFilter('Wait-then')), ['em']);
+      });
+
       test('bare boolean keywords are literal, not operators', () async {
         await dances.create(_dance(id: 'a', title: 'Right and Left'));
         await dances.create(_dance(id: 'b', title: 'Solo'));
