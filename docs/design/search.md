@@ -861,8 +861,17 @@ are ([dialect.md](dialect.md) "Canonicalization on input"):
   has no token for the prefix index and would empty the AND, so it is
   dropped. A word keeps its punctuation, so `do-si-do` and `(swing` are still
   literal substrings, and FTS operators the user typed (`AND`, `"…"`, `*`)
-  stay literal. Best match (`bm25`) is offered only for a whole query of at
-  most two characters, which is always one word.
+  stay literal. The trigram index holds text as written, so a long word with
+  an apostrophe or double quote is matched in each of its spellings, ORed:
+  as typed, in ASCII, and in smart punctuation (`ftsQuoteVariants` in
+  `fts_query.dart`). "Gene’s", as iOS Smart Punctuation types it, finds
+  "Gene's", and "Elsa's" finds "Elsa’s" (#3069). This is query-side only:
+  the index is not folded, so no rebuild is needed. Stored text that mixes
+  quote styles within one word ("O’Hara's") is found only by a query spelled
+  the same way. Dashes are not varied: the folded `LIKE` branches below treat
+  an en dash and a hyphen alike, but the trigram index does not. Best match
+  (`bm25`) is offered only for a whole query of at most two characters, which
+  is always one word.
   A word that is only a *fragment* of an internal role token (`ro`, `rol`,
   `ole`; not `roll`, not a whole `role1s`) would otherwise match the token in
   nearly every dance, so in the all-fields search `figures_text` is matched
@@ -892,7 +901,10 @@ are ([dialect.md](dialect.md) "Canonicalization on input"):
   digit matches none of them. Both sides are folded (`_folded`), so "emile"
   finds "Émile" and the reverse, as the text index's `remove_diacritics`
   does: the pattern in Dart (`foldForSearch`: lowercased, combining marks
-  removed, as `foldForTitleMatch` does), and the value in SQL. An ASCII value
+  removed, as `foldForTitleMatch` does, and typographic apostrophes, quotes,
+  dashes, the ellipsis and non-ASCII spaces made ASCII by
+  `foldTypographicPunctuation`, so "Robin’s" and "Robin's" fold alike,
+  #3069), and the value in SQL. An ASCII value
   (`length(x) = length(CAST(x AS BLOB))`) is left to `LIKE`, which ignores
   ASCII case; any other value goes through the `cc_fold` SQL function
   (`searchFoldSqlFunction`, registered per connection by

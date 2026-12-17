@@ -973,8 +973,9 @@ class FilterCompiler {
   /// "D" finds "D minor", "8" and "3/" find "6/8" and "3/2", "in" does not
   /// find "D minor"), close to what the token-prefix index does; a longer word
   /// may sit anywhere in it. Both sides are folded by [searchFoldSqlFunction]
-  /// (lowercased, accents removed), so "emile" finds "Émile" and "Émile"
-  /// finds "Emile", as the text index's `remove_diacritics` does.
+  /// (lowercased, accents removed, typographic punctuation made ASCII), so
+  /// "emile" finds "Émile" and "Émile" finds "Emile", as the text index's
+  /// `remove_diacritics` does, and "O’Hara" finds "O'Hara".
   String _musicAndInterpreterMatch(
     String raw,
     bool prefix,
