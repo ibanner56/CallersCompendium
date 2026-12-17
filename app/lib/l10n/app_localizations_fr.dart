@@ -6418,7 +6418,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get programsHideAlternatesSubtitle =>
-      'Omet les créneaux ALT du PDF et de la liste de danses exportée, et du résumé tant qu\'ils ne sont pas marqués comme joués. Le constructeur affiche toujours tous les créneaux.';
+      'Omet les créneaux ALT du PDF et de la liste de danses exportée, et du résumé tant qu’ils ne sont pas marqués comme joués. Le constructeur affiche toujours tous les créneaux.';
 
   @override
   String get programsDialectFieldLabel => 'Dialecte pour Perform';
