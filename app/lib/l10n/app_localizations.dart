@@ -16643,7 +16643,7 @@ abstract class AppLocalizations {
   /// **'{count, plural, =1{1 section} other{{count} sections}}'**
   String userGuideFindSections(int count);
 
-  /// The result count above the This guide results of the user guide's Find (#3086), e.g. "14 matches in 5 sections". {matches} is userGuideFindMatches, {sections} is userGuideFindSections. Announced to screen readers as it changes.
+  /// The result count above the This guide results of the user guide's Find (#3086), e.g. "14 matches in 5 sections". {matches} is userGuideFindMatches, {sections} is userGuideFindSections. Announced to screen readers once typing pauses.
   ///
   /// In en, this message translates to:
   /// **'{matches} in {sections}'**
@@ -16655,7 +16655,7 @@ abstract class AppLocalizations {
   /// **'No matches in this guide'**
   String get userGuideFindNoMatches;
 
-  /// The result count above the All guides results of the user guide's Find (#3086): how many guide headings contain the words typed. Announced to screen readers as it changes.
+  /// The result count above the All guides results of the user guide's Find (#3086): how many guide headings contain the words typed. Announced to screen readers once typing pauses.
   ///
   /// In en, this message translates to:
   /// **'{count, plural, =1{1 heading matches} other{{count} headings match}}'**

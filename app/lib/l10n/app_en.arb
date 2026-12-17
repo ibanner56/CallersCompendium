@@ -15244,7 +15244,7 @@
   },
   "userGuideFindMatchCount": "{matches} in {sections}",
   "@userGuideFindMatchCount": {
-    "description": "The result count above the This guide results of the user guide's Find (#3086), e.g. \"14 matches in 5 sections\". {matches} is userGuideFindMatches, {sections} is userGuideFindSections. Announced to screen readers as it changes.",
+    "description": "The result count above the This guide results of the user guide's Find (#3086), e.g. \"14 matches in 5 sections\". {matches} is userGuideFindMatches, {sections} is userGuideFindSections. Announced to screen readers once typing pauses.",
     "placeholders": {
       "matches": {
         "type": "String",
@@ -15262,7 +15262,7 @@
   },
   "userGuideFindHeadingCount": "{count, plural, =1{1 heading matches} other{{count} headings match}}",
   "@userGuideFindHeadingCount": {
-    "description": "The result count above the All guides results of the user guide's Find (#3086): how many guide headings contain the words typed. Announced to screen readers as it changes.",
+    "description": "The result count above the All guides results of the user guide's Find (#3086): how many guide headings contain the words typed. Announced to screen readers once typing pauses.",
     "placeholders": {
       "count": {
         "type": "int",
