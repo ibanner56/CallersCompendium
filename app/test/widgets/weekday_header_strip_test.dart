@@ -1,8 +1,12 @@
 import 'package:compendium_app/src/data/first_day_of_week_scope.dart';
 import 'package:compendium_app/src/data/regional_formats.dart';
 import 'package:compendium_app/src/widgets/weekday_header_strip.dart';
+import 'package:compendium_app/src/theme/app_theme.dart';
+import 'package:flutter/rendering.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
+
+import '../support/real_fonts.dart';
 
 void main() {
   // Fixed reference "today": Wednesday 2026-07-15.
@@ -111,5 +115,204 @@ void main() {
     // (no exception thrown while rendering the dot for the marked date).
     expect(find.text('17'), findsOneWidget);
     expect(tester.takeException(), isNull);
+  });
+
+  group('text scaling (#3089)', () {
+    // 1.0 is today's look; 2.0 is Android's "largest" and the 200% the
+    // accessibility criteria name (iOS AX3 is about 2.35); 3.12 is iOS AX5.
+    const scales = [1.0, 2.0, 3.12];
+    // A 360 dp phone, and a narrow iPad split-pane list.
+    const widths = [360.0, 320.0];
+    // Week 12-18 Jul is all two-digit; week 28 Jun-4 Jul mixes one and two.
+    final nows = [DateTime(2026, 7, 15), DateTime(2026, 7, 1)];
+
+    Future<void> pumpScaled(
+      WidgetTester tester, {
+      required double scale,
+      required double width,
+      required DateTime now,
+      Set<DateTime> marked = const {},
+    }) async {
+      await loadBundledFonts(tester);
+      final notifier = ValueNotifier<FirstDayOfWeekPref>(
+        FirstDayOfWeekPref.sunday,
+      );
+      addTearDown(notifier.dispose);
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: AppTheme.light,
+          home: MediaQuery(
+            data: MediaQueryData(
+              size: Size(width, 800),
+              textScaler: TextScaler.linear(scale),
+            ),
+            child: FirstDayOfWeekScope(
+              notifier: notifier,
+              child: Scaffold(
+                body: Align(
+                  alignment: Alignment.topLeft,
+                  child: SizedBox(
+                    width: width,
+                    child: WeekdayHeaderStrip(now: now, markedDates: marked),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+    }
+
+    /// The unclipped glyph rectangle of [text], in global coordinates.
+    Rect glyphRect(WidgetTester tester, Finder text) {
+      final paragraph = tester.renderObject<RenderParagraph>(text);
+      final boxes = paragraph.getBoxesForSelection(
+        TextSelection(
+          baseOffset: 0,
+          extentOffset: paragraph.text.toPlainText().length,
+        ),
+      );
+      var rect = boxes.first.toRect();
+      for (final b in boxes) {
+        rect = rect.expandToInclude(b.toRect());
+      }
+      return MatrixUtils.transformRect(paragraph.getTransformTo(null), rect);
+    }
+
+    Rect globalRect(WidgetTester tester, Finder f) => tester.getRect(f.first);
+
+    for (final width in widths) {
+      for (final scale in scales) {
+        for (final now in nows) {
+          testWidgets('every date fits its box, nothing overlaps: ${scale}x, '
+              '${width.toInt()} dp, ${now.month}/${now.day}', (tester) async {
+            await pumpScaled(
+              tester,
+              scale: scale,
+              width: width,
+              now: now,
+              marked: {now.add(const Duration(days: 1))},
+            );
+            expect(tester.takeException(), isNull);
+
+            final strip = tester.getRect(
+              find.byKey(const ValueKey('weekday-header-strip')),
+            );
+            final week = [
+              for (var i = 0; i < 7; i++)
+                DateTime(now.year, now.month, now.day - now.weekday % 7 + i),
+            ];
+            Rect? previous;
+            for (final date in week) {
+              final text = find.text('${date.day}');
+              expect(text, findsOneWidget);
+              final box = globalRect(
+                tester,
+                find.ancestor(of: text, matching: find.byType(Container)),
+              );
+              final glyphs = glyphRect(tester, text);
+              // Nothing clipped: the painted glyphs sit inside their box.
+              expect(
+                box.inflate(0.01).contains(glyphs.topLeft) &&
+                    box.inflate(0.01).contains(glyphs.bottomRight),
+                isTrue,
+                reason: '${date.day}: glyphs $glyphs outside box $box',
+              );
+              // Nothing overlaps or leaves the strip.
+              expect(
+                box.left >= strip.left - 0.01 &&
+                    box.right <= strip.right + 0.01,
+                isTrue,
+                reason: '${date.day}: box $box outside strip $strip',
+              );
+              if (previous != null) {
+                expect(
+                  box.left >= previous.right - 0.01,
+                  isTrue,
+                  reason: '${date.day}: box $box overlaps $previous',
+                );
+              }
+              previous = box;
+            }
+          });
+        }
+      }
+    }
+
+    testWidgets('1.0x keeps today\'s 28 dp circle, 6 dp dot and spacing', (
+      tester,
+    ) async {
+      final now = DateTime(2026, 7, 15);
+      await pumpScaled(tester, scale: 1.0, width: 360, now: now, marked: {now});
+      final box = tester.getSize(
+        find
+            .ancestor(of: find.text('15'), matching: find.byType(Container))
+            .first,
+      );
+      expect(box, const Size(28, 28));
+      final decoration = tester
+          .widget<Container>(
+            find
+                .ancestor(of: find.text('15'), matching: find.byType(Container))
+                .first,
+          )
+          .decoration;
+      expect(decoration, isNotNull, reason: 'today is highlighted');
+      final dot = find.byWidgetPredicate(
+        (w) => w is SizedBox && w.width == 6 && w.height == 6,
+      );
+      expect(tester.getSize(dot.first), const Size(6, 6));
+      // label (labelSmall) + 2 + 28 + 2 + 6.
+      final label = tester.getSize(find.text('W'));
+      expect(
+        tester
+            .getSize(find.byKey(const ValueKey('weekday-header-strip')))
+            .height,
+        label.height + 2 + 28 + 2 + 6,
+      );
+    });
+
+    for (final scale in [2.0, 3.12]) {
+      testWidgets(
+        'today\'s highlight, label and dot share a centre: ${scale}x',
+        (tester) async {
+          final now = DateTime(2026, 7, 15);
+          await pumpScaled(
+            tester,
+            scale: scale,
+            width: 600,
+            now: now,
+            marked: {now},
+          );
+          final box = globalRect(
+            tester,
+            find.ancestor(
+              of: find.text('15'),
+              matching: find.byType(Container),
+            ),
+          );
+          // Today's highlight is never smaller than the 1.0x circle, and
+          // is a circle (square) while the number is no wider than tall.
+          expect(box.width, greaterThanOrEqualTo(28));
+          expect(box.height, greaterThanOrEqualTo(28));
+          expect(box.width, closeTo(box.height, 0.01));
+          final label = tester.getRect(find.text('W'));
+          final dot = tester.getRect(
+            find
+                .byWidgetPredicate(
+                  (w) =>
+                      w is DecoratedBox &&
+                      w.decoration is BoxDecoration &&
+                      (w.decoration as BoxDecoration).shape ==
+                          BoxShape.circle &&
+                      (w.decoration as BoxDecoration).color != null,
+                )
+                .last,
+          );
+          expect(box.center.dx, closeTo(label.center.dx, 0.5));
+          expect(dot.center.dx, closeTo(label.center.dx, 0.5));
+        },
+      );
+    }
   });
 }
