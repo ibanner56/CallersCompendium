@@ -65,9 +65,10 @@ void main() {
     for (final item in PerformSwapKeepItem.values) {
       expect(_on(tester, item), isTrue, reason: item.name);
     }
-    expect(find.text('Same formation'), findsOneWidget);
-    expect(find.text('This level or easier'), findsOneWidget);
     expect(find.text('Same type'), findsOneWidget);
+    expect(find.text('Same level or easier'), findsOneWidget);
+    expect(find.text('Same formation'), findsOneWidget);
+    expect(find.text('No repeats'), findsOneWidget);
     expect(find.text("Not already in tonight's program"), findsOneWidget);
 
     await tester.tap(_switch(PerformSwapKeepItem.levelOrEasier));

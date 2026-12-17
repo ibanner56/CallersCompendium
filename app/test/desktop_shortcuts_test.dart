@@ -1164,11 +1164,12 @@ void main() {
 
     testWidgets('not when focus is on a search-panel control', (tester) async {
       await _pump(tester);
-      // The Filters toggle's chevron: the bar now also holds the results, so
-      // it is scoped to a toggle rather than to the bar.
+      // The Filters toggle's label: the bar now also holds the results, so
+      // it is scoped to a toggle rather than to the bar. (Not its chevron,
+      // which shows only when the row has room for it, #3087.)
       final control = find.descendant(
         of: find.byKey(const ValueKey('filters-panel')),
-        matching: find.byType(Icon),
+        matching: find.byType(Text),
       );
       Focus.of(tester.element(control)).requestFocus();
       await tester.pump();

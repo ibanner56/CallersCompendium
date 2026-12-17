@@ -76,6 +76,10 @@ import '../widgets/pinned_while_room_sliver.dart';
 import '../widgets/saved_search_actions.dart';
 import '../widgets/saved_search_field.dart';
 import '../widgets/search_panel_bar.dart';
+import '../widgets/active_criteria_row.dart';
+import '../search/active_criteria.dart';
+import '../data/date_format_scope.dart';
+import '../data/regional_formats.dart';
 import '../widgets/skeleton.dart';
 import '../sync/sync_scope.dart';
 import '../widgets/sync_now_action.dart';
@@ -384,6 +388,12 @@ class _DanceListScreenState extends State<DanceListScreen>
   var _byPhrase = ByPhraseSelections();
   var _advancedRoot = BuilderGroup();
 
+  /// The tag last added from outside the panel ([_applyExternalTagFilter]),
+  /// whose chip leads the row of active criteria while it is selected
+  /// (#3087). Forgotten once it is removed, and when the search is cleared
+  /// or replaced.
+  String? _followedTagId;
+
   /// Whether the panel state last applied came from a saved search.
   bool _panelFromSavedSearch = false;
 
@@ -686,6 +696,7 @@ class _DanceListScreenState extends State<DanceListScreen>
   void _applyExternalTagFilter(String tagId) {
     _debounceTimer?.cancel();
     setState(() {
+      _followedTagId = tagId;
       _ftsScope = _localFtsScope;
       _onlineEnabled = false;
       _syncAdvancedTagRows();
@@ -1058,7 +1069,13 @@ class _DanceListScreenState extends State<DanceListScreen>
   }
 
   void _onFacetsChanged() {
-    setState(() {});
+    setState(() {
+      // A followed tag removed, by its chip or in Filters, is forgotten: if
+      // the user picks it again, they picked it by hand.
+      if (_followedTagId case final id? when !_facets.tagIds.contains(id)) {
+        _followedTagId = null;
+      }
+    });
     _runSearch();
   }
 
@@ -1581,6 +1598,7 @@ class _DanceListScreenState extends State<DanceListScreen>
         _onlineSearching = false;
       }
       _removedTags.clear();
+      _followedTagId = null;
       _ftsController.text = state.text;
       _ftsScope = state.scope;
       _localFtsScope = state.scope;
@@ -1781,6 +1799,7 @@ class _DanceListScreenState extends State<DanceListScreen>
     _searchSeq++;
     _onlineSeq++;
     setState(() {
+      _followedTagId = null;
       _ftsController.clear();
       _facets.clear();
       _byPhrase.clear();
@@ -3539,6 +3558,7 @@ class _DanceListScreenState extends State<DanceListScreen>
       _onlineResults = const [];
       _onlineError = null;
       _onlineSearching = false;
+      _followedTagId = null;
       _ftsController.clear();
       _facets.clear();
       _byPhrase.clear();
@@ -3942,6 +3962,8 @@ class _DanceListScreenState extends State<DanceListScreen>
     final byPhraseActive = _byPhraseActiveCount();
     return SearchPanelBar(
       storageId: 'collection',
+      below: (context, bar) => _buildCriteriaRow(data, collectionEmpty, bar),
+      trailingWidth: OnlineSearchToggle.width,
       trailing: OnlineSearchToggle(
         key: const ValueKey('online-search-enable'),
         enabled: _onlineEnabled,
@@ -4031,6 +4053,57 @@ class _DanceListScreenState extends State<DanceListScreen>
         ),
         panel,
       ),
+    );
+  }
+
+  /// The row under the search tools that names each criterion in force as a
+  /// removable chip (#3087): the Filters selections, then Advanced as one
+  /// chip that opens its editor. Only what applies to the search being run:
+  /// while online, Filters (local only) shows nothing, and Advanced shows only
+  /// for a source that takes it. With nothing in force it takes no space.
+  Widget _buildCriteriaRow(
+    CollectionData data,
+    bool collectionEmpty,
+    SearchPanelBarHandle bar,
+  ) {
+    final l10n = AppLocalizations.of(context);
+    const filtersPanel = ValueKey('filters-panel');
+    final criteria = [
+      if (!_onlineEnabled && !collectionEmpty)
+        ...activeFacetCriteria(
+          l10n: l10n,
+          facets: _facets,
+          data: data,
+          panel: filtersPanel,
+          formatDate: (date) => formatEventDate(
+            date,
+            DateFormatScope.of(context),
+            MaterialLocalizations.of(context),
+            l10n,
+          ),
+          deletedCustomFieldNames:
+              _loadedSearch?.deletedCustomFieldNames ?? const {},
+          leadId: switch (_followedTagId) {
+            final id? => 'tag-$id',
+            null => null,
+          },
+          onChanged: _onFacetsChanged,
+        ),
+    ];
+    // The By phrase panel is offered only with a collection, or online.
+    final byPhraseApplies =
+        (!_onlineEnabled || _onlineSource.supportsByPhrase) &&
+        (_onlineEnabled || !collectionEmpty) &&
+        !_byPhrase.isEmpty;
+    final advancedApplies =
+        (!_onlineEnabled || _onlineSource.supportsAdvanced) &&
+        _advancedRoot.toFilter() != null;
+    return ActiveCriteriaRow(
+      criteria: criteria,
+      bar: bar,
+      fallbackPanel: filtersPanel,
+      byPhrasePanel: byPhraseApplies ? const ValueKey('by-phrase-panel') : null,
+      advancedPanel: advancedApplies ? const ValueKey('advanced-panel') : null,
     );
   }
 

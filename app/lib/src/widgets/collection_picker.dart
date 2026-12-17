@@ -50,6 +50,10 @@ import 'preview_hold_listener.dart';
 import 'saved_search_actions.dart';
 import 'saved_search_field.dart';
 import 'search_panel_bar.dart';
+import 'active_criteria_row.dart';
+import '../search/active_criteria.dart';
+import '../data/date_format_scope.dart';
+import '../data/regional_formats.dart';
 
 /// A reusable dance picker that reuses the Collection search stack (full-text
 /// search with **Search in** + [FacetPanel] + [ByPhrasePanel] +
@@ -1861,12 +1865,14 @@ class _CollectionPickerState extends State<CollectionPicker> {
     final byPhraseActive = _byPhraseActiveCount();
     final panelBar = SearchPanelBar(
       storageId: 'picker',
+      below: (context, bar) => _buildCriteriaRow(data, bar),
       initialOpen: switch (widget.initialPanel) {
         null => null,
         PickerSearchPanel.filters => const ValueKey('picker-filters-panel'),
         PickerSearchPanel.byPhrase => const ValueKey('picker-by-phrase-panel'),
         PickerSearchPanel.advanced => const ValueKey('picker-advanced-panel'),
       },
+      trailingWidth: OnlineSearchToggle.width,
       trailing: widget.enableOnlineSearch
           ? OnlineSearchToggle(
               key: const ValueKey('picker-online-search-enable'),
@@ -1951,6 +1957,54 @@ class _CollectionPickerState extends State<CollectionPicker> {
             ),
           ),
       ],
+    );
+  }
+
+  /// The row under the search tools that names each criterion in force as a
+  /// removable chip, as the Collection's does (#3087): the Filters
+  /// selections, then Advanced as one chip that opens its editor. Only the
+  /// user's own query: a host's event rules mark dances rather than filter
+  /// them, and the dances a host leaves out by id (the swap sheet's **No
+  /// repeats**, the dance being replaced) are not criteria, so neither shows
+  /// here. While online, Filters (local only) shows nothing, and Advanced
+  /// shows only for a source that takes it.
+  Widget _buildCriteriaRow(CollectionData data, SearchPanelBarHandle bar) {
+    final l10n = AppLocalizations.of(context);
+    const filtersPanel = ValueKey('picker-filters-panel');
+    final criteria = [
+      if (!_onlineEnabled)
+        ...activeFacetCriteria(
+          l10n: l10n,
+          facets: _facets,
+          data: data,
+          panel: filtersPanel,
+          formatDate: (date) => formatEventDate(
+            date,
+            DateFormatScope.of(context),
+            MaterialLocalizations.of(context),
+            l10n,
+          ),
+          deletedCustomFieldNames:
+              _loadedSearch?.deletedCustomFieldNames ?? const {},
+          onChanged: _onFacetsChanged,
+        ),
+    ];
+    final byPhraseApplies =
+        (!_onlineEnabled || _onlineSource.supportsByPhrase) &&
+        !_byPhrase.isEmpty;
+    final advancedApplies =
+        (!_onlineEnabled || _onlineSource.supportsAdvanced) &&
+        _advancedRoot.toFilter() != null;
+    return ActiveCriteriaRow(
+      criteria: criteria,
+      bar: bar,
+      fallbackPanel: filtersPanel,
+      byPhrasePanel: byPhraseApplies
+          ? const ValueKey('picker-by-phrase-panel')
+          : null,
+      advancedPanel: advancedApplies
+          ? const ValueKey('picker-advanced-panel')
+          : null,
     );
   }
 

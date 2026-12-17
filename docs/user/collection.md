@@ -230,6 +230,21 @@ and **Advanced** for ContraDB; each is grayed out for the archive that cannot
 use it. A source selector appears under the row so you can choose which archive
 to search.
 
+While any filter is on, a row under the buttons names each one as a chip, such
+as **Tag: Workshop**, so you can see what is narrowing the list without opening
+a panel. Tap a chip (or its **✕**) to remove just that filter: your search
+text, your other filters, **By phrase** and **Advanced** stay as they are. The
+row stays on one line: filters that don't fit are counted in a **+N more**
+chip, which opens **Filters** so you can see them all. While **By phrase** or
+**Advanced** is in use, it shows at the end of the row as one chip that opens
+its panel; their rows are never split into separate chips. The row isn't there
+when no filter is on, and while **Online search** is on it shows only what the
+archive you are searching can use. With a screen reader, each chip says what it
+removes ("Remove Tag: Workshop"), and then that it was removed.
+
+The **✕** in the search box, **Clear text, filters, By phrase and Advanced**,
+clears the whole search at once.
+
 The row of buttons (with the source selector, while it shows) and the count of
 matching dances above the list stay at the top of the list as you scroll, so
 you can always see how many dances match and change your search without
@@ -354,7 +369,7 @@ stay as you set them but do nothing, and the panel says
 only while they apply.
 
 The same choices appear in the Filters panel of the dance picker when you add
-dances to a program.
+dances to a program, with the same row of chips under its buttons.
 
 ### Filter by tags
 
@@ -512,8 +527,8 @@ it once and choose it from then on.
   search…** to keep the changed search as another one, **Rename "…"…** and
   **Delete "…"**, with **Undo** (and a question first if you've turned on
   **Confirm before delete**); if you undo a delete before changing the
-  search, it is the one in use again. **Clear search and filters** (the ✕ in the
-  search box) starts a new search, and those entries go away; the saved search
+  search, it is the one in use again. **Clear text, filters, By phrase and Advanced** (the ✕
+  in the search box) starts a new search, and those entries go away; the saved search
   stays as it was.
 - **Something it uses is gone.** If a saved search uses a tag, author, source,
   level, venue or custom field that has since been deleted, the rest of it is

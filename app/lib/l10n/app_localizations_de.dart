@@ -4684,7 +4684,8 @@ class AppLocalizationsDe extends AppLocalizations {
   String get collectionSearchScopeFigure => 'Figur';
 
   @override
-  String get collectionClearSearchTooltip => 'Suche und Filter löschen';
+  String get collectionClearSearchTooltip =>
+      'Text, Filter, Nach Phrase und Erweitert löschen';
 
   @override
   String get collectionLoadError =>
@@ -4738,6 +4739,117 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String searchToolActiveCount(String tool, int count) {
     return '$tool · $count';
+  }
+
+  @override
+  String searchCriterionLabel(String facet, String value) {
+    return '$facet: $value';
+  }
+
+  @override
+  String searchCriterionRemove(String criterion) {
+    return '$criterion entfernen';
+  }
+
+  @override
+  String searchCriteriaMore(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '+$count weitere',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String searchCriteriaMoreSemantics(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count weitere nicht angezeigt. Anzeigen',
+      one: '1 weiterer nicht angezeigt. Anzeigen',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get searchCriteriaAdvancedSemantics =>
+      'Erweiterte Suche ist aktiv. Bearbeiten';
+
+  @override
+  String get searchCriteriaByPhraseSemantics =>
+      'Suche nach Phrase ist aktiv. Bearbeiten';
+
+  @override
+  String get searchCriterionTag => 'Tag';
+
+  @override
+  String get searchCriterionTune => 'Melodie';
+
+  @override
+  String searchCriterionTempoRange(int min, int max) {
+    return '$min–$max BPM';
+  }
+
+  @override
+  String searchCriterionTempoAtLeast(int min) {
+    return '$min BPM oder schneller';
+  }
+
+  @override
+  String searchCriterionTempoAtMost(int max) {
+    return '$max BPM oder langsamer';
+  }
+
+  @override
+  String searchCriterionOpValue(String op, String value) {
+    return '$op $value';
+  }
+
+  @override
+  String searchCriterionNumberRange(String lo, String hi) {
+    return '$lo–$hi';
+  }
+
+  @override
+  String searchCriterionRemoved(String criterion) {
+    return '$criterion entfernt';
+  }
+
+  @override
+  String searchCriterionRatingSpoken(int min) {
+    String _temp0 = intl.Intl.pluralLogic(
+      min,
+      locale: localeName,
+      other: 'mindestens $min Sterne',
+      one: 'mindestens 1 Stern',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String searchCriterionTempoRangeSpoken(int min, int max) {
+    return '$min bis $max BPM';
+  }
+
+  @override
+  String searchCriterionNumberRangeSpoken(String lo, String hi) {
+    return '$lo bis $hi';
+  }
+
+  @override
+  String searchCriterionLessThan(String value) {
+    return 'kleiner als $value';
+  }
+
+  @override
+  String searchCriterionGreaterThan(String value) {
+    return 'größer als $value';
+  }
+
+  @override
+  String searchCriterionEqualTo(String value) {
+    return 'gleich $value';
   }
 
   @override
@@ -14843,7 +14955,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String performSwapKeepLevel(String level) {
-    return 'Dieses Niveau oder leichter: $level';
+    return 'Gleiches Niveau oder leichter: $level';
   }
 
   @override
@@ -14853,6 +14965,22 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get performSwapKeepNotInProgram => 'Nicht schon im heutigen Programm';
+
+  @override
+  String get performSwapKeepTypeShort => 'Gleicher Typ';
+
+  @override
+  String get performSwapKeepLevelShort => 'Gleiches Niveau oder leichter';
+
+  @override
+  String get performSwapKeepFormationShort => 'Gleiche Formation';
+
+  @override
+  String get performSwapKeepNoRepeats => 'Keine Wiederholungen';
+
+  @override
+  String get performSwapKeepNoRepeatsSemantic =>
+      'Keine Wiederholungen: nicht schon im heutigen Programm';
 
   @override
   String get performSwapFiguresHeader => 'Figuren beibehalten';
@@ -14914,15 +15042,6 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get settingsPerformSwapSubtitle =>
       'Wähle, welche Beibehalten-Optionen eingeschaltet sind, wenn du im Perform-Modus einen Tanz tauschst.';
-
-  @override
-  String get settingsPerformSwapFormation => 'Gleiche Formation';
-
-  @override
-  String get settingsPerformSwapLevel => 'Dieses Niveau oder leichter';
-
-  @override
-  String get settingsPerformSwapType => 'Gleicher Typ';
 
   @override
   String get settingsPerformSwapTypeSubtitle =>

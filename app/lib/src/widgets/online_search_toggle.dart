@@ -26,6 +26,10 @@ class OnlineSearchToggle extends StatelessWidget {
   /// flight).
   final ValueChanged<bool>? onChanged;
 
+  /// How wide the toggle is: a compact icon button. The row of search tools
+  /// reads it to decide whether its chevrons fit (`SearchPanelBar`).
+  static const double width = 40;
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
