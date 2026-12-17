@@ -2844,7 +2844,8 @@ class _ImportReviewScreenState extends State<ImportReviewScreen> {
     final (commitBatch, resolutions, skipped, actedRowIndices) =
         _buildCommitBatch();
     // Read before the phase changes: a shared bundle commits through the
-    // archive importer, which reports no progress, so it keeps the spinner.
+    // archive importer, which reports no progress, so it uses the indeterminate
+    // spinner with the shared-saving status.
     final sharedBundle = _effectiveSharedBundle;
     widget.onCommitStateChanged?.call(true);
     setState(() {
@@ -3982,13 +3983,15 @@ class _ImportReviewScreenState extends State<ImportReviewScreen> {
     );
   }
 
-  /// The committing view. Determinate (`n / total` beside the spinner) while
+  /// The committing view. Determinate (`n / total` with the spinner) while
   /// the commit's dances are written. Once they all are, what follows (a
   /// `.USR` file's sets, a Dance Organiser file's events) has no count and
   /// can be the slow part, so the spinner turns indeterminate over "Finishing
-  /// the import…" rather than showing a finished count. A bare spinner for
-  /// the commits that report no progress (Edit's single dance, the
-  /// shared-bundle commit) and a batch with no dances.
+  /// the import…" rather than showing a finished count. Commits without
+  /// progress callbacks show an indeterminate spinner with "Saving the shared
+  /// collection…" for shared bundles, or "Finishing the import…" for Edit's
+  /// single dance and batches with no dances. Counts and statuses are localized
+  /// live regions.
   Widget _buildCommitting(BuildContext context) {
     final progress = _commitProgress;
     final l10n = AppLocalizations.of(context);
