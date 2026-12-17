@@ -4,6 +4,7 @@
 import 'package:compendium_app/main.dart';
 import 'package:compendium_app/src/data/app_database.dart';
 import 'package:compendium_app/src/data/show_glossary_scope.dart';
+import 'package:compendium_app/src/data/suggestions_scope.dart';
 import 'package:compendium_app/src/screens/tag_manager_screen.dart';
 import 'package:compendium_app/src/screens/app_shell.dart';
 import 'package:compendium_app/src/screens/dance_detail_screen.dart';
@@ -844,6 +845,166 @@ void main() {
       final field = tester.widget<TextField>(find.byKey(_settingsSearch));
       expect(field.focusNode?.hasFocus, isTrue);
       expect(find.byKey(_palette), findsNothing);
+    });
+
+    for (final width in [390.0, 1000.0]) {
+      testWidgets('row search reaches card fields by keyboard and returns to '
+          'search at $width dp', (tester) async {
+        final appData = await _pump(tester, size: Size(width, 700));
+        await _press(
+          tester,
+          LogicalKeyboardKey.comma,
+          modifier: LogicalKeyboardKey.controlLeft,
+        );
+        final settings = appData.repositories.settings;
+        final before = await settings.get(kCollectionTileVisibleFieldsKey);
+        expect(
+          find.byKey(const ValueKey('defaults-tile-field-authors')),
+          findsNothing,
+        );
+        await _press(
+          tester,
+          LogicalKeyboardKey.keyF,
+          modifier: LogicalKeyboardKey.controlLeft,
+        );
+        final field = tester.widget<TextField>(find.byKey(_settingsSearch));
+        expect(field.focusNode?.hasFocus, isTrue);
+        await tester.enterText(find.byKey(_settingsSearch), 'dance row');
+        await tester.pumpAndSettle();
+        final result = find.byKey(
+          const ValueKey(
+            'settings-search-result-defaults.collectionCardFields',
+          ),
+        );
+        expect(result, findsOneWidget);
+        final title = find.descendant(
+          of: result,
+          matching: find.text('Collection card fields'),
+        );
+        final focus = Focus.of(tester.element(title));
+        for (var i = 0; i < 6 && !focus.hasFocus; i++) {
+          await _press(tester, LogicalKeyboardKey.tab);
+        }
+        expect(focus.hasFocus, isTrue);
+        await _press(tester, LogicalKeyboardKey.enter);
+        expect(
+          find.text('Collection card fields').hitTestable(),
+          findsOneWidget,
+        );
+        expect(
+          find
+              .text(
+                'Choose which details appear on each dance row. '
+                'All fields are shown by default.',
+              )
+              .hitTestable(),
+          findsOneWidget,
+        );
+        expect(
+          find
+              .byKey(const ValueKey('defaults-tile-field-authors'))
+              .hitTestable(),
+          findsOneWidget,
+        );
+        if (width < 600) {
+          await tester.pageBack();
+          await tester.pumpAndSettle();
+          expect(find.byKey(_settingsSearch), findsOneWidget);
+        }
+        await _press(
+          tester,
+          LogicalKeyboardKey.keyF,
+          modifier: LogicalKeyboardKey.controlLeft,
+        );
+        expect(
+          tester
+              .widget<TextField>(find.byKey(_settingsSearch))
+              .focusNode
+              ?.hasFocus,
+          isTrue,
+        );
+        await tester.enterText(find.byKey(_settingsSearch), 'times called');
+        await tester.pumpAndSettle();
+        await tester.tap(
+          find.byKey(
+            const ValueKey('settings-search-result-defaults.cardCalledCount'),
+          ),
+        );
+        await tester.pumpAndSettle();
+        expect(
+          find
+              .byKey(const ValueKey('defaults-tile-field-calledCount'))
+              .hitTestable(),
+          findsOneWidget,
+        );
+        await _press(
+          tester,
+          LogicalKeyboardKey.keyF,
+          modifier: LogicalKeyboardKey.controlLeft,
+        );
+        expect(
+          tester
+              .widget<TextField>(find.byKey(_settingsSearch))
+              .focusNode
+              ?.hasFocus,
+          isTrue,
+        );
+        expect(find.byKey(_palette), findsNothing);
+        expect(await settings.get(kCollectionTileVisibleFieldsKey), before);
+      });
+    }
+
+    testWidgets('suggestions search reaches the enabling setting while off '
+        'and its dependent control while on', (tester) async {
+      final appData = await _pump(tester);
+      await _press(
+        tester,
+        LogicalKeyboardKey.comma,
+        modifier: LogicalKeyboardKey.controlLeft,
+      );
+      const parent = ValueKey(
+        'settings-search-result-experimental.suggestions',
+      );
+      const child = ValueKey(
+        'settings-search-result-experimental.suggestionsInPerformSwap',
+      );
+      expect(find.byKey(const ValueKey('suggestions-section')), findsNothing);
+      for (final enabled in [false, true, false]) {
+        await _press(
+          tester,
+          LogicalKeyboardKey.keyF,
+          modifier: LogicalKeyboardKey.controlLeft,
+        );
+        await tester.enterText(find.byKey(_settingsSearch), 'suggestions');
+        await tester.pumpAndSettle();
+        expect(find.byKey(parent), findsOneWidget);
+        expect(find.byKey(child), enabled ? findsOneWidget : findsNothing);
+        await tester.tap(find.byKey(enabled ? child : parent));
+        await tester.pumpAndSettle();
+        final title = enabled
+            ? "Use in Perform's Swap this dance"
+            : 'Suggest the next dance';
+        expect(find.text(title).hitTestable(), findsOneWidget);
+        if (enabled) {
+          await tester.pageBack();
+          await tester.pumpAndSettle();
+          await tester.enterText(find.byKey(_settingsSearch), 'next dance');
+          await tester.pumpAndSettle();
+          await tester.tap(find.byKey(parent));
+          await tester.pumpAndSettle();
+        }
+        final toggle = find.ancestor(
+          of: find.text('Suggest the next dance'),
+          matching: find.byType(SwitchListTile),
+        );
+        expect(toggle.hitTestable(), findsOneWidget);
+        await tester.tap(toggle);
+        await tester.pumpAndSettle();
+        expect(
+          await appData.repositories.settings.get(kSuggestionsEnabledKey),
+          !enabled,
+        );
+      }
     });
 
     testWidgets('Ctrl-F from an open Settings section returns to the search', (
