@@ -160,9 +160,21 @@ Future<void> _pumpGuide(
           textScaler: TextScaler.linear(textScale),
         ),
         child: Scaffold(
-          body: UserGuideScreen(
-            bundle: _GuideBundle(_docsWith(images: images), broken: broken),
-            initialDoc: initialDoc,
+          body: Column(
+            children: [
+              // Something outside the guide that can hold the focus, as the
+              // app's navigation can.
+              Focus(focusNode: _outside, child: const SizedBox(height: 1)),
+              Expanded(
+                child: UserGuideScreen(
+                  bundle: _GuideBundle(
+                    _docsWith(images: images),
+                    broken: broken,
+                  ),
+                  initialDoc: initialDoc,
+                ),
+              ),
+            ],
           ),
         ),
       ),
@@ -524,10 +536,10 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.byKey(const ValueKey('user-guide-find')), findsNothing);
 
-      // System back, with the keyboard focus on a control that stays on
-      // screen (the Find button), so the field's autofocus alone would not
-      // take it.
-      tester.widget<IconButton>(_findButton).focusNode!.requestFocus();
+      // System back (a mouse's Back button), with the keyboard focus outside
+      // the guide, as on the navigation rail: the field's autofocus alone
+      // would leave it there.
+      _outside.requestFocus();
       await tester.pump();
       await tester.binding.handlePopRoute();
       await pumpUntil(
@@ -970,3 +982,6 @@ void main() {
 }
 
 late _GuideBundle _bundle;
+
+/// A focus outside the guide, for tests of where the focus goes.
+final FocusNode _outside = FocusNode(debugLabel: 'outside the guide');
