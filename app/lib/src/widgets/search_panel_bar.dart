@@ -46,6 +46,22 @@ class SearchPanelSpec {
 typedef SearchPanelBarLayout =
     Widget Function(BuildContext context, Widget toggles, Widget panel);
 
+/// What a widget under a [SearchPanelBar]'s toggles can ask of the bar: the
+/// row of active criteria opens a tool from "+N more" or the Advanced chip,
+/// and hands focus to a tool's toggle when the chip that had it goes.
+abstract interface class SearchPanelBarHandle {
+  /// Opens the tool [panel] (leaves it open if it already is).
+  void open(Key panel);
+
+  /// Moves keyboard focus to the toggle of [panel].
+  void focusToggle(Key panel);
+}
+
+/// Builds what sits directly under a [SearchPanelBar]'s toggles, in the same
+/// pinned header: the row of active criteria.
+typedef SearchPanelBarBelow =
+    Widget Function(BuildContext context, SearchPanelBarHandle bar);
+
 /// The search tools (Filters, By phrase, Advanced) as one compact, wrapping row
 /// of toggles, stretched to the full width, above the results, with the open tool's content below it.
 ///
@@ -69,8 +85,10 @@ class SearchPanelBar extends StatefulWidget {
     required this.storageId,
     required this.panels,
     this.trailing,
+    this.trailingWidth = 0,
     this.layoutBuilder,
     this.initialOpen,
+    this.below,
   });
 
   /// Unique among the bars under one [PageStorage] (one per route).
@@ -81,8 +99,18 @@ class SearchPanelBar extends StatefulWidget {
   /// mode switch rather than a tool, so it opens no panel of its own.
   final Widget? trailing;
 
-  /// Places the row of [toggles] and the open tool's [panel], which are
-  /// otherwise stacked in a [Column]. The Collection builds its whole scroll
+  /// How wide [trailing] is, for deciding whether the toggles keep their
+  /// chevrons ([chevronChrome]).
+  final double trailingWidth;
+
+  /// Horizontal space a toggle with its ⌄/⌃ chevron takes besides its
+  /// label's text: 32 at any text size (the chevron and padding do not
+  /// scale), and 2 more for rounding. `search_panel_bar_test.dart` checks it
+  /// against the toggles built here.
+  static const double chevronChrome = 34;
+
+  /// Places the row of [toggles] (with what [below] builds under it) and the
+  /// open tool's [panel], which are otherwise stacked in a [Column]. The Collection builds its whole scroll
   /// view here, so the row can stay pinned while the panel scrolls below it.
   /// Each widget must be placed exactly once.
   final SearchPanelBarLayout? layoutBuilder;
@@ -92,12 +120,41 @@ class SearchPanelBar extends StatefulWidget {
   /// enabled panel has it.
   final Key? initialOpen;
 
+  /// Built under the row of toggles, as part of it: the row of active
+  /// criteria (`ActiveCriteriaRow`), which can open a tool or focus a toggle
+  /// through the [SearchPanelBarHandle] it is given.
+  final SearchPanelBarBelow? below;
+
   @override
   State<SearchPanelBar> createState() => _SearchPanelBarState();
 }
 
-class _SearchPanelBarState extends State<SearchPanelBar> {
+class _SearchPanelBarState extends State<SearchPanelBar>
+    implements SearchPanelBarHandle {
   Key? _open;
+
+  /// Each toggle's focus, by its panel's key, so [focusToggle] can reach it.
+  final Map<Key, FocusNode> _toggleFocus = {};
+
+  FocusNode _focusFor(Key key) => _toggleFocus.putIfAbsent(
+    key,
+    () => FocusNode(debugLabel: 'SearchPanelBar toggle $key'),
+  );
+
+  @override
+  void open(Key panel) {
+    if (_open == panel) {
+      _revealPanelSoon();
+      return;
+    }
+    _toggle(panel);
+  }
+
+  @override
+  void focusToggle(Key panel) {
+    final node = _toggleFocus[panel];
+    if (node != null && node.context != null) node.requestFocus();
+  }
 
   /// Tools opened at least once while this bar is mounted; kept mounted.
   final Set<Key> _opened = {};
@@ -142,6 +199,9 @@ class _SearchPanelBarState extends State<SearchPanelBar> {
   @override
   void dispose() {
     _announcement?.cancel();
+    for (final node in _toggleFocus.values) {
+      node.dispose();
+    }
     super.dispose();
   }
 
@@ -239,21 +299,35 @@ class _SearchPanelBarState extends State<SearchPanelBar> {
         AppSpacing.md,
         AppSpacing.xs,
       ),
-      child: StretchWrap(
-        spacing: AppSpacing.xxs,
-        runSpacing: AppSpacing.xxs,
-        stretchCount: widget.panels.length,
-        children: [
-          for (final panel in widget.panels)
-            _PanelToggle(
-              panel: panel,
-              open: panel.key == _open,
-              onToggle: () => _toggle(panel.key),
-            ),
-          if (widget.trailing != null) widget.trailing!,
-        ],
+      child: LayoutBuilder(
+        builder: (context, constraints) {
+          final chevrons = _chevronsFit(context, constraints.maxWidth);
+          return StretchWrap(
+            spacing: AppSpacing.xxs,
+            runSpacing: AppSpacing.xxs,
+            stretchCount: widget.panels.length,
+            children: [
+              for (final panel in widget.panels)
+                _PanelToggle(
+                  panel: panel,
+                  open: panel.key == _open,
+                  chevron: chevrons,
+                  focusNode: _focusFor(panel.key),
+                  onToggle: () => _toggle(panel.key),
+                ),
+              if (widget.trailing != null) widget.trailing!,
+            ],
+          );
+        },
       ),
     );
+    final below = widget.below;
+    final header = below == null
+        ? toggles
+        : Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [toggles, below(context, this)],
+          );
     final panel = Column(
       key: _panelKey,
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -276,7 +350,35 @@ class _SearchPanelBarState extends State<SearchPanelBar> {
             ),
       ],
     );
-    return (widget.layoutBuilder ?? _stacked)(context, toggles, panel);
+    return (widget.layoutBuilder ?? _stacked)(context, header, panel);
+  }
+
+  /// Whether the toggles, with their chevrons, and [SearchPanelBar.trailing]
+  /// share one row of [width] (the maintainer's decision, #3087): measured
+  /// from the labels at the current text size, so it holds in every language
+  /// and at every text size. When they would not, the toggles drop their
+  /// chevrons (about 18dp each); if even that is not enough, the row wraps.
+  bool _chevronsFit(BuildContext context, double width) {
+    final style =
+        ChipTheme.of(context).labelStyle ??
+        Theme.of(context).textTheme.labelLarge;
+    final scaler = MediaQuery.textScalerOf(context);
+    final direction = Directionality.of(context);
+    var need = widget.trailing == null ? 0.0 : widget.trailingWidth;
+    var count = widget.trailing == null ? 0 : 1;
+    for (final panel in widget.panels) {
+      final painter = TextPainter(
+        text: TextSpan(text: panel.label, style: style),
+        textDirection: direction,
+        textScaler: scaler,
+        maxLines: 1,
+      )..layout();
+      need += painter.width.ceilToDouble() + SearchPanelBar.chevronChrome;
+      painter.dispose();
+      count++;
+    }
+    need += AppSpacing.xxs * math.max(0, count - 1);
+    return need <= width;
   }
 
   static Widget _stacked(BuildContext context, Widget toggles, Widget panel) =>
@@ -290,11 +392,18 @@ class _PanelToggle extends StatelessWidget {
   const _PanelToggle({
     required this.panel,
     required this.open,
+    required this.chevron,
+    required this.focusNode,
     required this.onToggle,
   });
 
   final SearchPanelSpec panel;
   final bool open;
+
+  /// Whether the ⌄/⌃ chevron shows: only when the row has room for it
+  /// ([_SearchPanelBarState._chevronsFit]).
+  final bool chevron;
+  final FocusNode focusNode;
   final VoidCallback onToggle;
 
   @override
@@ -325,30 +434,46 @@ class _PanelToggle extends StatelessWidget {
       excludeSemantics: true,
       child: ActionChip(
         key: panel.key,
+        focusNode: focusNode,
         backgroundColor: open && enabled ? scheme.secondaryContainer : null,
-        // No leading icon, and padding trimmed all round: the label and chevron
-        // say what the chip does, and the three tools plus a [trailing] control
-        // must share one row on a 390dp phone even with "Filters · 3" showing.
-        // The chevron already adds space at the end of the label.
+        // The open tool's mark: its fill alone has well under 3:1 against
+        // the bar in most themes, so a 2dp border in the primary colour,
+        // which clears it in every theme, carries the state (#3087).
+        side: open && enabled
+            ? BorderSide(color: scheme.primary, width: 2)
+            : null,
+        // No leading icon, and padding trimmed all round: the label (and the
+        // chevron, when the row has room for it) say what the chip does. The
+        // three tools plus a [trailing] control must share one row on a
+        // 360dp phone even with "Filters · 3", "By phrase · 1" and "Advanced
+        // (on)" showing, so the chevrons go when they would not fit (#3087).
+        // Whether a tool is open shows either way in its border and fill, in
+        // the panel opening right below it, and in the expanded state screen
+        // readers hear.
         padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xxs),
-        labelPadding: const EdgeInsetsDirectional.only(
-          start: AppSpacing.xxs,
-          end: 0,
-        ),
+        // The chevron already adds space at the end of the label.
+        labelPadding: chevron
+            ? const EdgeInsetsDirectional.only(start: AppSpacing.xxs, end: 0)
+            : const EdgeInsets.symmetric(horizontal: AppSpacing.xxxs),
         // Fills the label slot (no widthFactor), so the chip's visible body grows
         // to the width the row gives it: the spare width becomes padding either
         // side of the centred label, not gaps between natural-width chips. A
         // widthFactor of 1 would make the chip shrink back to its natural width
         // and sit centred in the stretched tap target.
         label: Center(
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Flexible(child: Text(panel.label)),
-              const SizedBox(width: 2),
-              Icon(open ? Icons.expand_less : Icons.expand_more, size: 16),
-            ],
-          ),
+          child: chevron
+              ? Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Flexible(child: Text(panel.label)),
+                    const SizedBox(width: 2),
+                    Icon(
+                      open ? Icons.expand_less : Icons.expand_more,
+                      size: 16,
+                    ),
+                  ],
+                )
+              : Text(panel.label),
         ),
         onPressed: enabled ? onToggle : null,
       ),
@@ -383,7 +508,14 @@ class StretchWrap extends MultiChildRenderObjectWidget {
     required this.stretchCount,
     this.spacing = 0,
     this.runSpacing = 0,
+    this.fallbackRunLength,
   });
+
+  /// When set, and the children cannot all share one run, no run holds more
+  /// than this many: Perform's Swap lays its four Keep chips on one row when
+  /// they fit and in two rows of two otherwise, never three and one (#3087).
+  /// Null flows them as [Wrap] does.
+  final int? fallbackRunLength;
 
   /// How many of the leading children stretch to fill their run.
   final int stretchCount;
@@ -392,7 +524,8 @@ class StretchWrap extends MultiChildRenderObjectWidget {
 
   @override
   RenderObject createRenderObject(BuildContext context) =>
-      RenderStretchWrap(stretchCount, spacing, runSpacing);
+      RenderStretchWrap(stretchCount, spacing, runSpacing)
+        ..fallbackRunLength = fallbackRunLength;
 
   @override
   void updateRenderObject(
@@ -402,7 +535,8 @@ class StretchWrap extends MultiChildRenderObjectWidget {
     renderObject
       ..stretchCount = stretchCount
       ..spacing = spacing
-      ..runSpacing = runSpacing;
+      ..runSpacing = runSpacing
+      ..fallbackRunLength = fallbackRunLength;
   }
 }
 
@@ -435,6 +569,14 @@ class RenderStretchWrap extends RenderBox
   set runSpacing(double value) {
     if (value == _runSpacing) return;
     _runSpacing = value;
+    markNeedsLayout();
+  }
+
+  int? _fallbackRunLength;
+  int? get fallbackRunLength => _fallbackRunLength;
+  set fallbackRunLength(int? value) {
+    if (value == _fallbackRunLength) return;
+    _fallbackRunLength = value;
     markNeedsLayout();
   }
 
@@ -506,6 +648,15 @@ class RenderStretchWrap extends RenderBox
       for (final c in children)
         math.min(c.getMaxIntrinsicWidth(double.infinity), maxWidth),
     ];
+    // All on one run, or, when they cannot be, at most [fallbackRunLength]
+    // to a run.
+    final allFit =
+        natural.fold<double>(0, (a, w) => a + w) +
+            _spacing * math.max(0, natural.length - 1) <=
+        maxWidth + 0.001;
+    final cap = allFit || _fallbackRunLength == null
+        ? children.length
+        : _fallbackRunLength!;
     var dy = 0.0;
     var width = 0.0;
     var start = 0;
@@ -513,6 +664,7 @@ class RenderStretchWrap extends RenderBox
       var end = start + 1;
       var used = natural[start];
       while (end < children.length &&
+          end - start < cap &&
           used + _spacing + natural[end] <= maxWidth + 0.001) {
         used += _spacing + natural[end];
         end++;

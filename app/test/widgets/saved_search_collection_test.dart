@@ -1551,7 +1551,9 @@ void main() {
       await tester.tapAt(Offset.zero);
       await tester.pumpAndSettle();
 
-      await tester.tap(find.byTooltip('Clear search and filters'));
+      await tester.tap(
+        find.byTooltip('Clear text, filters, By phrase and Advanced'),
+      );
       await tester.pumpAndSettle();
       await _tapOff(tester);
       await _openMore(tester);

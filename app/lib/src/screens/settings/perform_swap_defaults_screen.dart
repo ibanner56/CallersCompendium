@@ -116,22 +116,26 @@ class _PerformSwapDefaultsScreenState extends State<PerformSwapDefaultsScreen> {
                 ),
               ),
             ),
-          item(
-            PerformSwapKeepItem.formation,
-            l10n.settingsPerformSwapFormation,
-          ),
-          item(
-            PerformSwapKeepItem.levelOrEasier,
-            l10n.settingsPerformSwapLevel,
-          ),
+          // The swap sheet's own names, in its order (#3087), so the guide
+          // can send a caller from one to the other. Labels only: the stored
+          // keys are the items' names, as before.
           item(
             PerformSwapKeepItem.sameType,
-            l10n.settingsPerformSwapType,
+            l10n.performSwapKeepTypeShort,
             subtitle: l10n.settingsPerformSwapTypeSubtitle,
           ),
           item(
+            PerformSwapKeepItem.levelOrEasier,
+            l10n.performSwapKeepLevelShort,
+          ),
+          item(
+            PerformSwapKeepItem.formation,
+            l10n.performSwapKeepFormationShort,
+          ),
+          item(
             PerformSwapKeepItem.notInProgram,
-            l10n.performSwapKeepNotInProgram,
+            l10n.performSwapKeepNoRepeats,
+            subtitle: l10n.performSwapKeepNotInProgram,
           ),
         ],
       ),

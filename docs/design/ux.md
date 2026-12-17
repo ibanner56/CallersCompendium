@@ -112,9 +112,25 @@ Visual design: Material 3 adaptive (Flutter), light/dark/high-contrast themes.*
   petronella in B1", "chain **then** swing") built with a friendly query
   builder (ContraDB ez-query lesson: common cases one-tap, advanced tree
   behind "advanced").
-- The row of search tools (with the online source selector) and the result
-  count are pinned headers in the Collection's scroll view; the open tool's
-  panel scrolls between them. Each stays pinned only while the pinned headers
+- Under the row of search tools, a row of active criteria (#3087) names each
+  Filters selection as a removable chip ("Tag: Workshop"), built from the
+  search state itself; the whole chip removes only that one, and screen
+  readers hear symbols spelled out and a "removed" announcement. It stays on
+  one line at default text size, filled edge to edge, folding what doesn't
+  fit into "+N more" (which opens Filters); By phrase and Advanced each show
+  as one chip that opens its panel, never split and never folded (maintainer
+  decision). It takes no space with no filter on, and the dance picker
+  shows the same row (a host's event-rule marks and its dances left out by
+  id are not criteria). The search box's ✕ is labelled for all it clears:
+  text, Filters, By phrase and Advanced.
+- The search tools' toggles keep their ⌄/⌃ chevrons only while the row,
+  measured from the labels at the current text size, fits with them; when it
+  wouldn't, the chevrons go (maintainer decision, #3087), and if it still
+  doesn't fit the row wraps. The open tool has a 2dp primary-colour border
+  in both modes, since its fill alone is under 3:1 against the bar.
+- The row of search tools (with the online source selector and the row of
+  active criteria) and the result count are pinned headers in the
+  Collection's scroll view; the open tool's panel scrolls between them. Each stays pinned only while the pinned headers
   together cover at most half the list's viewport, so large text on a short
   screen falls back to scrolling (`PinnedWhileRoomSliver`).
 - Search input is dialect-canonicalized; result counts announced politely to AT.
@@ -526,9 +542,12 @@ Visual design: Material 3 adaptive (Flutter), light/dark/high-contrast themes.*
   its active app dialect. Borrowed-figure wording keeps its active home-form
   source (see [dialect.md](dialect.md)).
 - Swap a dance (#2346): the swap sheet opens already searched, with Keep chips
-  seeded from the dance (same formation, this level or easier, same type in a
-  mixed program, not already in the program, and figures with same-phrase and
-  with-what-comes-before refinements). Defaults are a setting; the slot's
+  seeded from the dance (same type in a mixed program, same level or easier,
+  same formation, no repeats, and figures with same-phrase and
+  with-what-comes-before refinements). The first four have short labels and fill
+  the sheet's width, on one row when they fit and two rows of two otherwise
+  (maintainer decision), with More filters on a row of its own; their
+  semantics name the value each keeps (#3087). Defaults are a setting; the slot's
   alternates are listed first; two taps with the defaults; the swapped-in
   dance takes the group's primary (an alternate being called is promoted)
   and the swapped-out dance an unmarked alternate, so calling history counts

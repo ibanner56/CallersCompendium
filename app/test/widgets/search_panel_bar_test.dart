@@ -1,7 +1,14 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import 'package:compendium_app/src/data/app_theme_scope.dart';
+import 'package:compendium_app/src/theme/app_theme.dart';
+import 'package:compendium_app/src/theme/wcag.dart';
+import 'package:compendium_app/src/widgets/online_search_toggle.dart';
 import 'package:compendium_app/src/widgets/search_panel_bar.dart';
+
+import '../support/l10n_harness.dart';
+import '../support/real_fonts.dart';
 
 const _a = ValueKey('panel-a');
 const _b = ValueKey('panel-b');
@@ -300,4 +307,88 @@ void main() {
     expect(a.right, closeTo(200 - 16, 0.01));
     expect(b.right, closeTo(200 - 16, 0.01));
   });
+
+  // Every theme the app ships, built as main.dart builds it: System's light
+  // and dark, High contrast (also Perform's stage theme), and every pinned
+  // palette.
+  for (final (name, theme) in [
+    ('system light', AppTheme.light),
+    ('system dark', AppTheme.dark),
+    for (final selection in AppThemeSelection.values)
+      if (selection.isHighContrast)
+        (selection.name, AppTheme.highContrast)
+      else if (selection.scheme case final scheme?)
+        (selection.name, AppTheme.fromScheme(scheme)),
+  ]) {
+    testWidgets('$name: the open tool is marked by a border with 3:1 against '
+        'the bar, not by its fill alone (#3087)', (tester) async {
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: theme,
+          home: Scaffold(
+            body: SearchPanelBar(storageId: 'test', panels: _panels()),
+          ),
+        ),
+      );
+      await tester.tap(find.byKey(_a));
+      await tester.pumpAndSettle();
+      final open = tester.widget<ActionChip>(find.byKey(_a)).side;
+      final closed = tester.widget<ActionChip>(find.byKey(_b)).side;
+      expect(open, isNotNull);
+      expect(open!.width, greaterThanOrEqualTo(2));
+      expect(
+        Wcag.contrastRatio(open.color, theme.scaffoldBackgroundColor),
+        greaterThanOrEqualTo(Wcag.aaNonText),
+      );
+      expect(closed, isNot(open));
+    });
+  }
+
+  for (final scale in [1.0, 2.0]) {
+    testWidgets('${scale}x text: the measures the chevron decision uses match '
+        'the toggle and the Online icon built here', (tester) async {
+      await loadBundledFonts(tester);
+      await tester.binding.setSurfaceSize(const Size(2000, 600));
+      addTearDown(() => tester.binding.setSurfaceSize(null));
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: AppTheme.light,
+          localizationsDelegates: testLocalizationsDelegates,
+          supportedLocales: testSupportedLocales,
+          builder: (context, child) => MediaQuery(
+            data: MediaQuery.of(
+              context,
+            ).copyWith(textScaler: TextScaler.linear(scale)),
+            child: child!,
+          ),
+          home: Scaffold(
+            body: SearchPanelBar(
+              storageId: 'test',
+              trailingWidth: OnlineSearchToggle.width,
+              trailing: OnlineSearchToggle(enabled: false, onChanged: (_) {}),
+              panels: _panels(),
+            ),
+          ),
+        ),
+      );
+      expect(find.byIcon(Icons.expand_more), findsNWidgets(2));
+      for (final (key, label) in [(_a, 'Alpha'), (_b, 'Beta')]) {
+        final chip = tester
+            .renderObject<RenderBox>(find.byKey(key))
+            .getMaxIntrinsicWidth(double.infinity);
+        final text = tester
+            .renderObject<RenderBox>(find.text(label))
+            .getMaxIntrinsicWidth(double.infinity);
+        expect(
+          SearchPanelBar.chevronChrome - (chip - text),
+          inInclusiveRange(0, 2.5),
+          reason: label,
+        );
+      }
+      expect(
+        tester.getSize(find.byType(OnlineSearchToggle)).width,
+        OnlineSearchToggle.width,
+      );
+    });
+  }
 }

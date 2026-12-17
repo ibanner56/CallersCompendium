@@ -17,6 +17,7 @@ import '../theme/app_spacing.dart';
 import '../widgets/collection_picker.dart';
 import '../widgets/move_autocomplete.dart' show moveLabelWithForm;
 import '../widgets/picker_suggestions.dart';
+import '../widgets/search_panel_bar.dart' show StretchWrap;
 
 /// The smallest a control on this sheet may be, on each side: Perform's
 /// target size (docs/design/ux.md, "Cross-cutting UX rules": "44pt in
@@ -34,10 +35,10 @@ const double kPerformSwapMinTarget = 44;
 /// with no Search button, and **More filters** shows the same criteria in
 /// the panels, editable. From then on the panels hold the query: no request
 /// is sent again, the Keep chips that live in the panels are put away, and
-/// **Not already in tonight's program**, which leaves dances out by id
-/// rather than by a panel criterion, stays and changes only those ids. A
-/// request replaces the sort too, so each one carries the sort the user last
-/// picked ([CollectionPicker.onSortChanged]).
+/// **No repeats** (not already in tonight's program), which leaves dances
+/// out by id rather than by a panel criterion, stays and changes only those
+/// ids. A request replaces the sort too, so each one carries the sort the
+/// user last picked ([CollectionPicker.onSortChanged]).
 ///
 /// With Settings ▸ Experimental ▸ Suggestions and its **Use in Perform's Swap
 /// this dance** both on ([SuggestionsInPerformSwapScope.activeOf], #2348),
@@ -114,14 +115,13 @@ class PerformSwapSheet extends StatefulWidget {
   /// The form of the dance being swapped, or null when it could not be read.
   final DanceForm? swappedForm;
 
-  /// The name of the dance's level, for **This level or easier**.
+  /// The name of the dance's level, for **Same level or easier**.
   final String? levelLabel;
 
   /// The slot's other choices, listed first under **Your alternates**.
   final List<String> alternateIds;
 
-  /// Every dance in the program, left out under **Not already in tonight's
-  /// program**.
+  /// Every dance in the program, left out under **No repeats**.
   final Set<String> programDanceIds;
 
   final PickerProgramContext? programContext;
@@ -349,6 +349,7 @@ class _PerformSwapSheetState extends State<PerformSwapSheet> {
     String? semanticsLabel,
     required bool selected,
     required ValueChanged<bool> onSelected,
+    bool fill = false,
   }) {
     final chip = ConstrainedBox(
       constraints: const BoxConstraints(
@@ -357,7 +358,60 @@ class _PerformSwapSheetState extends State<PerformSwapSheet> {
       ),
       child: FilterChip(
         key: key,
-        label: Text(label),
+        // A Keep chip fills the width its row gives it ([_evenRows]): the
+        // label fills the label slot, centred, and wraps at a large text
+        // size rather than being cut off. The chip measures its height from
+        // the label at the chip's whole width, before taking off its
+        // checkmark and padding, and holds the label to that height; so a
+        // label that wraps only once those are taken would be cut to one
+        // line. Here the chip has neither: the tick and the padding are in
+        // the label, so what is measured is what is laid out.
+        showCheckmark: !fill,
+        padding: fill ? EdgeInsets.zero : null,
+        labelPadding: fill ? EdgeInsets.zero : null,
+        label: fill
+            ? Padding(
+                padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xs),
+                child: Center(
+                  heightFactor: 1,
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      // The tick's room is kept while it is off, so turning
+                      // a chip on or off neither moves its label nor changes
+                      // how wide it is, which decides how the chips share
+                      // rows.
+                      Visibility.maintain(
+                        visible: selected,
+                        child: Padding(
+                          padding: const EdgeInsetsDirectional.only(
+                            end: AppSpacing.xxs,
+                          ),
+                          // In the label's own colour, as the chip's
+                          // checkmark is, in every theme (the stage theme's
+                          // included).
+                          child: Builder(
+                            builder: (context) => Icon(
+                              Icons.check,
+                              size: 18,
+                              color: DefaultTextStyle.of(context).style.color,
+                            ),
+                          ),
+                        ),
+                      ),
+                      Flexible(
+                        child: Text(
+                          label,
+                          softWrap: true,
+                          maxLines: 3,
+                          textAlign: TextAlign.center,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              )
+            : Text(label),
         selected: selected,
         onSelected: onSelected,
         materialTapTargetSize: MaterialTapTargetSize.padded,
@@ -384,7 +438,9 @@ class _PerformSwapSheetState extends State<PerformSwapSheet> {
     ];
     final notInProgram = _chip(
       key: const ValueKey('swap-keep-not-in-program'),
-      label: l10n.performSwapKeepNotInProgram,
+      fill: true,
+      label: l10n.performSwapKeepNoRepeats,
+      semanticsLabel: l10n.performSwapKeepNoRepeatsSemantic,
       selected: _choices.notInProgram,
       onSelected: (on) => _update(_choices.copyWith(notInProgram: on)),
     );
@@ -406,11 +462,7 @@ class _PerformSwapSheetState extends State<PerformSwapSheet> {
         children: [
           section(l10n.performSwapKeepHeader),
           if (_moreFilters) ...[
-            Wrap(
-              spacing: spacing,
-              runSpacing: spacing,
-              children: [notInProgram],
-            ),
+            _evenRows([notInProgram]),
             Padding(
               padding: const EdgeInsets.only(top: AppSpacing.xs),
               child: Text(
@@ -420,39 +472,45 @@ class _PerformSwapSheetState extends State<PerformSwapSheet> {
               ),
             ),
           ] else ...[
-            Wrap(
-              spacing: spacing,
-              runSpacing: spacing,
-              children: [
-                if (seed.formation case final shape?)
-                  _chip(
-                    key: const ValueKey('swap-keep-formation'),
-                    label: l10n.performSwapKeepFormation(
-                      formationShapeLabel(l10n, shape),
-                    ),
-                    selected: _choices.formation,
-                    onSelected: (on) =>
-                        _update(_choices.copyWith(formation: on)),
+            // Short labels, in the order the maintainer chose (#3087); each
+            // chip's semantics name the value it keeps.
+            _evenRows([
+              if (seed.form case final form?)
+                _chip(
+                  key: const ValueKey('swap-keep-type'),
+                  fill: true,
+                  label: l10n.performSwapKeepTypeShort,
+                  semanticsLabel: l10n.performSwapKeepType(
+                    danceFormLabel(l10n, form),
                   ),
-                if (seed.levelIds.isNotEmpty)
-                  _chip(
-                    key: const ValueKey('swap-keep-level'),
-                    label: l10n.performSwapKeepLevel(widget.levelLabel ?? ''),
-                    selected: _choices.levelOrEasier,
-                    onSelected: (on) =>
-                        _update(_choices.copyWith(levelOrEasier: on)),
+                  selected: _choices.sameType,
+                  onSelected: (on) => _update(_choices.copyWith(sameType: on)),
+                ),
+              if (seed.levelIds.isNotEmpty)
+                _chip(
+                  key: const ValueKey('swap-keep-level'),
+                  fill: true,
+                  label: l10n.performSwapKeepLevelShort,
+                  semanticsLabel: l10n.performSwapKeepLevel(
+                    widget.levelLabel ?? '',
                   ),
-                if (seed.form case final form?)
-                  _chip(
-                    key: const ValueKey('swap-keep-type'),
-                    label: l10n.performSwapKeepType(danceFormLabel(l10n, form)),
-                    selected: _choices.sameType,
-                    onSelected: (on) =>
-                        _update(_choices.copyWith(sameType: on)),
+                  selected: _choices.levelOrEasier,
+                  onSelected: (on) =>
+                      _update(_choices.copyWith(levelOrEasier: on)),
+                ),
+              if (seed.formation case final shape?)
+                _chip(
+                  key: const ValueKey('swap-keep-formation'),
+                  fill: true,
+                  label: l10n.performSwapKeepFormationShort,
+                  semanticsLabel: l10n.performSwapKeepFormation(
+                    formationShapeLabel(l10n, shape),
                   ),
-                notInProgram,
-              ],
-            ),
+                  selected: _choices.formation,
+                  onSelected: (on) => _update(_choices.copyWith(formation: on)),
+                ),
+              notInProgram,
+            ]),
             if (seed.figures.isNotEmpty) ...[
               section(l10n.performSwapFiguresHeader),
               Wrap(
@@ -526,20 +584,15 @@ class _PerformSwapSheetState extends State<PerformSwapSheet> {
               ),
             Padding(
               padding: const EdgeInsets.only(top: AppSpacing.sm),
-              child: Align(
-                alignment: AlignmentDirectional.centerStart,
-                child: OutlinedButton.icon(
-                  key: const ValueKey('swap-more-filters'),
-                  style: OutlinedButton.styleFrom(
-                    minimumSize: const Size(
-                      kPerformSwapMinTarget,
-                      kPerformSwapMinTarget,
-                    ),
-                  ),
-                  onPressed: () => setState(() => _moreFilters = true),
-                  icon: const Icon(Icons.tune),
-                  label: Text(l10n.performSwapMoreFilters),
+              // Its own row, full width, as the Keep rows above it are.
+              child: OutlinedButton.icon(
+                key: const ValueKey('swap-more-filters'),
+                style: OutlinedButton.styleFrom(
+                  minimumSize: const Size.fromHeight(kMinInteractiveDimension),
                 ),
+                onPressed: () => setState(() => _moreFilters = true),
+                icon: const Icon(Icons.tune),
+                label: Text(l10n.performSwapMoreFilters),
               ),
             ),
           ],
@@ -548,6 +601,19 @@ class _PerformSwapSheetState extends State<PerformSwapSheet> {
       ),
     );
   }
+
+  /// The Keep chips on one row when they all fit (a tablet, or a phone in
+  /// landscape), and two to a row otherwise, never three and one; each row
+  /// filled edge to edge ([StretchWrap]), the maintainer's decision (#3087).
+  /// A pair that cannot share a line at a large text size takes a line each,
+  /// still full width.
+  Widget _evenRows(List<Widget> chips) => StretchWrap(
+    spacing: AppSpacing.xs,
+    runSpacing: AppSpacing.xs,
+    stretchCount: chips.length,
+    fallbackRunLength: 2,
+    children: chips,
+  );
 
   String _figureLabel(AppLocalizations l10n, SwapKeepFigure figure) {
     final name = _moveName(figure.move);
