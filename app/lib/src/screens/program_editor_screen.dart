@@ -59,6 +59,7 @@ import '../theme/app_spacing.dart';
 import '../theme/keyboard_dismiss.dart';
 import '../utils/confirm_delete.dart';
 import '../utils/safe_name.dart';
+import '../utils/scroll_to_error.dart';
 import '../utils/undo_snack_bar.dart';
 import '../widgets/app_date_picker.dart';
 import '../widgets/app_dropdown_field.dart';
@@ -807,11 +808,9 @@ class _ProgramEditorScreenState extends State<ProgramEditorScreen>
   void initState() {
     super.initState();
     if (widget.isNew) _openDraftKeys.add(_newProgramDraftKey);
+    // Nothing saves or schedules work on a tab change: Save shows on both tabs
+    // (#3074), and a switch must never commit or save by itself.
     _tabController = TabController(length: 2, vsync: this);
-    // Rebuild so the top bar's Save can hide on the read-only Matrix tab.
-    _tabController.addListener(() {
-      if (mounted) setState(() {});
-    });
   }
 
   @override
@@ -1325,6 +1324,10 @@ class _ProgramEditorScreenState extends State<ProgramEditorScreen>
     _pickerCounts.dispose();
     _eventRules?.dispose();
     unawaited(_storedRulesWatch?.cancel());
+    final buildTabSettled = _buildTabSettled;
+    if (buildTabSettled != null && !buildTabSettled.isCompleted) {
+      buildTabSettled.complete();
+    }
     _tabController.dispose();
     _moreDetailsController.dispose();
     _titleController.dispose();
@@ -3608,6 +3611,134 @@ class _ProgramEditorScreenState extends State<ProgramEditorScreen>
     if (stored != null) unawaited(_refreshLinkedVenue(stored));
   }
 
+  /// Whether a Save started on the Matrix tab is waiting for the Build tab
+  /// and its form; further presses until then are the same save (#3074).
+  bool _saveViaBuildPending = false;
+
+  /// Completes when the tab switch [_settleOnBuildTab] waits for settles, or
+  /// when the editor is disposed first (a disposed [TabController] reports
+  /// nothing more).
+  Completer<void>? _buildTabSettled;
+
+  /// Save, from either tab (#3074). The Matrix tab is read-only and holds no
+  /// form. Build's form is disposed while Matrix shows, unless a focused field
+  /// keeps the page alive offstage, where its errors could not be seen. So a
+  /// Save there first switches to Build, waits for the switch to settle and
+  /// the form to mount, then runs the one [_save] Build runs: its validation
+  /// errors show on Build, next to the field. Repeated presses while that is
+  /// under way save once.
+  Future<void> _saveFromAnyTab() async {
+    if (_saveViaBuildPending) return;
+    if (!_loaded || _loadError != null || _pickerImporting || _leaving) return;
+    final tabs = _tabController;
+    if (tabs.index == 0 &&
+        !tabs.indexIsChanging &&
+        _formKey.currentState != null) {
+      await _save();
+      return;
+    }
+    // Back waits while this is under way (see the PopScope), so the save
+    // cannot later pop a Discard changes? dialog opened in the meantime.
+    setState(() => _saveViaBuildPending = true);
+    // [_save] cancels a queued auto-commit; on Matrix it runs only after the
+    // switch, which is long enough for that commit to fire first and the
+    // explicit save to write a second time. Hold it now, and put it back if
+    // the save is abandoned.
+    final heldAutoCommit = _autoCommitTimer?.isActive ?? false;
+    _autoCommitTimer?.cancel();
+    var proceed = false;
+    try {
+      if (!await _settleOnBuildTab()) return;
+      // The frame that builds the Build page mounts its form.
+      await WidgetsBinding.instance.endOfFrame;
+      if (!mounted || _formKey.currentState == null) return;
+      if (!_loaded || _loadError != null || _pickerImporting || _leaving) {
+        return;
+      }
+      // A menu or dialog opened during the switch is on top: [_save] would
+      // pop it instead of the editor.
+      if (!(ModalRoute.of(context)?.isCurrent ?? true)) return;
+      proceed = true;
+    } finally {
+      if (mounted) {
+        setState(() => _saveViaBuildPending = false);
+        if (!proceed && heldAutoCommit) _scheduleAutoCommit();
+      } else {
+        _saveViaBuildPending = false;
+      }
+    }
+    // [_save] pops the route on success: nothing may follow it here.
+    await _save();
+  }
+
+  /// Animates to the Build tab and completes once it has settled there: true
+  /// on Build, false when the person moved elsewhere first or the editor left.
+  ///
+  /// It runs the controller's own animation, as a tap on the Build tab does:
+  /// [TabBarView] slides its pages for the controller's own animation length
+  /// whatever duration [TabController.animateTo] is given, so a shorter one
+  /// would settle the controller while the Build page is still off screen.
+  Future<bool> _settleOnBuildTab() async {
+    final tabs = _tabController;
+    if (tabs.index != 0) tabs.animateTo(0);
+    if (tabs.indexIsChanging) {
+      final settled = _buildTabSettled = Completer<void>();
+      void onChange() {
+        if (!tabs.indexIsChanging && !settled.isCompleted) settled.complete();
+      }
+
+      tabs.addListener(onChange);
+      try {
+        await settled.future;
+      } finally {
+        _buildTabSettled = null;
+        if (mounted) tabs.removeListener(onChange);
+      }
+    }
+    return mounted && tabs.index == 0;
+  }
+
+  /// Moves the focus to the first field of the Build form that shows a
+  /// validation error, and brings it into view, once the frame that shows
+  /// the message is built. `FormState.validate` does neither (#3074). A dance
+  /// preview covering the editor on a wide screen is closed first, so the
+  /// field with the focus is one the person can see.
+  void _focusFirstInvalidField() {
+    if (_previewPane == _PreviewPane.editor) _clearPreview();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final formContext = _formKey.currentContext;
+      if (!mounted || formContext == null) return;
+      FocusNode? target;
+      void findEditable(Element element) {
+        if (target != null) return;
+        if (element is StatefulElement && element.state is EditableTextState) {
+          target = (element.state as EditableTextState).widget.focusNode;
+          return;
+        }
+        element.visitChildren(findEditable);
+      }
+
+      var found = false;
+      void visit(Element element) {
+        if (found) return;
+        if (element is StatefulElement &&
+            element.state is FormFieldState &&
+            (element.state as FormFieldState).hasError) {
+          found = true;
+          findEditable(element);
+          return;
+        }
+        element.visitChildren(visit);
+      }
+
+      (formContext as Element).visitChildren(visit);
+      target?.requestFocus();
+      // After the focus's own reveal of the caret, so this scroll, which
+      // shows the whole field and its message, is the one that stays.
+      scrollToFirstInvalidField(context, _formKey);
+    });
+  }
+
   Future<void> _save() async {
     // A save racing another leaving action (or itself) would write after the
     // program has left; Archive and Delete save the edits on screen themselves
@@ -3619,12 +3750,17 @@ class _ProgramEditorScreenState extends State<ProgramEditorScreen>
       // seen: open it and show the error there instead of silently saving
       // without the value.
       _moreDetailsController.expand();
-      WidgetsBinding.instance.addPostFrameCallback(
-        (_) => _formKey.currentState?.validate(),
-      );
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (_formKey.currentState?.validate() == false) {
+          _focusFirstInvalidField();
+        }
+      });
       return;
     }
-    if (!_formKey.currentState!.validate()) return;
+    if (!_formKey.currentState!.validate()) {
+      _focusFirstInvalidField();
+      return;
+    }
     final l10n = AppLocalizations.of(context);
     final restoreBulkUndoOnFailure = _bulkUndoSnackBar != null;
     final saveStartGeneration = _editGeneration;
@@ -4006,9 +4142,18 @@ class _ProgramEditorScreenState extends State<ProgramEditorScreen>
     final editor = AwaitablePopScope(
       // Back waits while a leaving action runs: that action pops or replaces
       // this route itself, and a second pop would take the route underneath.
-      canPop: !_pickerImporting && !_leaving && !_dirty && !isPersistedNewRoute,
+      // It waits too while a Save from Matrix switches to Build, which ends
+      // in that save's own pop (#3074).
+      canPop:
+          !_pickerImporting &&
+          !_leaving &&
+          !_saveViaBuildPending &&
+          !_dirty &&
+          !isPersistedNewRoute,
       onPopInvokedWithResult: (didPop, result) async {
-        if (didPop || _pickerImporting || _leaving) return;
+        if (didPop || _pickerImporting || _leaving || _saveViaBuildPending) {
+          return;
+        }
         final ok = await _confirmDiscard();
         if (!context.mounted) return;
         if (ok) {
@@ -4113,16 +4258,20 @@ class _ProgramEditorScreenState extends State<ProgramEditorScreen>
             ],
             // Save goes last in the top bar, as in every full-screen editor
             // (`docs/design/ux.md`, "Where Save, New and the record's name
-            // go"): a floating Save covered the slots. Build tab only, as the
-            // Matrix tab is read-only; Ctrl/Cmd-S follows the same rule.
-            if (_loaded && _loadError == null && _tabController.index == 0)
+            // go"): a floating Save covered the slots. It saves the program,
+            // so it shows on both tabs; on the read-only Matrix tab it first
+            // switches to Build, where the form is (#3074). Ctrl/Cmd-S follows
+            // the same rule.
+            if (_loaded && _loadError == null)
               AppBarTextAction(
                 key: const ValueKey('save-program'),
                 label: l10n.commonSave,
                 icon: Icons.check,
                 // A phone's bar has no room for the word beside the title.
                 maxWidthFraction: compact ? 0 : 0.4,
-                onPressed: _pickerImporting || _leaving ? null : _save,
+                onPressed: _pickerImporting || _leaving
+                    ? null
+                    : () => unawaited(_saveFromAnyTab()),
               ),
           ],
         ),
@@ -4138,15 +4287,14 @@ class _ProgramEditorScreenState extends State<ProgramEditorScreen>
     return Actions(
       actions: {
         // Ctrl/Cmd-S, bound app-wide ([appShortcuts]); the same rule as the
-        // Save button's, which shows on the Build tab only.
+        // Save button's, on either tab.
         SaveIntent: CallbackAction<SaveIntent>(
           onInvoke: (_) {
             if (_loaded &&
                 _loadError == null &&
-                _tabController.index == 0 &&
                 !_pickerImporting &&
                 !_leaving) {
-              unawaited(_save());
+              unawaited(_saveFromAnyTab());
             }
             return null;
           },

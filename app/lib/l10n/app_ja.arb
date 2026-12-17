@@ -14006,6 +14006,26 @@
   "@exportCsvPayHiddenNotice": {
     "x-sourceSha256": "7211fa66aebc90d9f812f84eb5311ec7ce3c9492040b40a47ae3cce07f2f9e6d"
   },
+  "exportProgramsCsvSummaryPrograms": "{count, plural, =0{ファイルにプログラムは含まれません。} =1{ファイルには1件のプログラムが含まれます。} other{ファイルには{count}件のプログラムが、リストの順序で含まれます。}}",
+  "@exportProgramsCsvSummaryPrograms": {
+    "x-sourceSha256": "46f67ee0363200e23e551a9875ee6ba4e8a23787330c7abcaa07aa6560adde1f"
+  },
+  "exportProgramsCsvSummaryArchived": "{count, plural, =0{アーカイブ済みのものはありません。} =1{そのうち1件はアーカイブ済みです。} other{そのうち{count}件はアーカイブ済みです。}}",
+  "@exportProgramsCsvSummaryArchived": {
+    "x-sourceSha256": "b7dcc39da0fc7c648f319d71fd5083b2ff46e1ef0266e98a8516187976bbb2c8"
+  },
+  "exportProgramsCsvSummaryNotes": "各プログラムのノートも含まれます。",
+  "@exportProgramsCsvSummaryNotes": {
+    "x-sourceSha256": "d56dfcebc3b431445874a29ed5c8352a34e522cbcbe0e33e7d499ec1b32cc99d"
+  },
+  "exportProgramsCsvIncludePay": "このファイルに報酬を含める",
+  "@exportProgramsCsvIncludePay": {
+    "x-sourceSha256": "52c0f4e53063124de4554b3cef8e69f318c9fc416752bfb976e8d34e3d4dc345"
+  },
+  "exportProgramsCsvPayRecorded": "{count, plural, =0{このファイルに報酬が記録されたプログラムはありません。} =1{1件のプログラムに報酬が記録されています。} other{{count}件のプログラムに報酬が記録されています。}}",
+  "@exportProgramsCsvPayRecorded": {
+    "x-sourceSha256": "e2de1591684ab0c5beb4466ed05a9e41b5080da1119813a4d622171b92fc54d9"
+  },
   "performSwapThisDance": "このダンスを入れ替え",
   "@performSwapThisDance": {
     "x-sourceSha256": "c111607bdcc160350dd927de458d5fbbec46ca39c6cfd0b5f5e0b46d836d264f"

@@ -14006,6 +14006,26 @@
   "@exportCsvPayHiddenNotice": {
     "x-sourceSha256": "7211fa66aebc90d9f812f84eb5311ec7ce3c9492040b40a47ae3cce07f2f9e6d"
   },
+  "exportProgramsCsvSummaryPrograms": "{count, plural, =0{Filen har ingen programmer.} =1{Filen har 1 program.} other{Filen har {count} programmer i listens rækkefølge.}}",
+  "@exportProgramsCsvSummaryPrograms": {
+    "x-sourceSha256": "46f67ee0363200e23e551a9875ee6ba4e8a23787330c7abcaa07aa6560adde1f"
+  },
+  "exportProgramsCsvSummaryArchived": "{count, plural, =0{Ingen af dem er arkiveret.} =1{1 af dem er arkiveret.} other{{count} af dem er arkiveret.}}",
+  "@exportProgramsCsvSummaryArchived": {
+    "x-sourceSha256": "b7dcc39da0fc7c648f319d71fd5083b2ff46e1ef0266e98a8516187976bbb2c8"
+  },
+  "exportProgramsCsvSummaryNotes": "Den indeholder hvert programs noter.",
+  "@exportProgramsCsvSummaryNotes": {
+    "x-sourceSha256": "d56dfcebc3b431445874a29ed5c8352a34e522cbcbe0e33e7d499ec1b32cc99d"
+  },
+  "exportProgramsCsvIncludePay": "Tag honorar med i denne fil",
+  "@exportProgramsCsvIncludePay": {
+    "x-sourceSha256": "52c0f4e53063124de4554b3cef8e69f318c9fc416752bfb976e8d34e3d4dc345"
+  },
+  "exportProgramsCsvPayRecorded": "{count, plural, =0{Intet program i filen har et honorar registreret.} =1{1 program har et honorar registreret.} other{{count} programmer har et honorar registreret.}}",
+  "@exportProgramsCsvPayRecorded": {
+    "x-sourceSha256": "e2de1591684ab0c5beb4466ed05a9e41b5080da1119813a4d622171b92fc54d9"
+  },
   "performSwapThisDance": "Byt denne dans",
   "@performSwapThisDance": {
     "x-sourceSha256": "c111607bdcc160350dd927de458d5fbbec46ca39c6cfd0b5f5e0b46d836d264f"

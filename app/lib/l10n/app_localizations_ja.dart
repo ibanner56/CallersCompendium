@@ -13983,6 +13983,48 @@ class AppLocalizationsJa extends AppLocalizations {
       '報酬は設定で非表示になっているため、含まれません。含めるには、設定 ▸ プログラムで「報酬を表示」をオンにしてください。';
 
   @override
+  String exportProgramsCsvSummaryPrograms(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'ファイルには$count件のプログラムが、リストの順序で含まれます。',
+      one: 'ファイルには1件のプログラムが含まれます。',
+      zero: 'ファイルにプログラムは含まれません。',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String exportProgramsCsvSummaryArchived(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'そのうち$count件はアーカイブ済みです。',
+      one: 'そのうち1件はアーカイブ済みです。',
+      zero: 'アーカイブ済みのものはありません。',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get exportProgramsCsvSummaryNotes => '各プログラムのノートも含まれます。';
+
+  @override
+  String get exportProgramsCsvIncludePay => 'このファイルに報酬を含める';
+
+  @override
+  String exportProgramsCsvPayRecorded(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count件のプログラムに報酬が記録されています。',
+      one: '1件のプログラムに報酬が記録されています。',
+      zero: 'このファイルに報酬が記録されたプログラムはありません。',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get performSwapThisDance => 'このダンスを入れ替え';
 
   @override
