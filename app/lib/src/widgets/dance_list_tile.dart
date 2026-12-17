@@ -129,7 +129,8 @@ class DanceListTile extends StatelessWidget {
 
   /// Which rows have their chip line opened past "+N more", kept by the
   /// screen so it follows the dance through scrolling, re-sorting and
-  /// filtering. Null lets the row keep it while it shows the same dance.
+  /// filtering. Null lets the row keep it itself, still by dance ID, for as
+  /// long as the row is built.
   final DanceRowExpansion? expansion;
 
   @override

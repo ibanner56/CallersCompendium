@@ -53,9 +53,10 @@ class DanceRowChip {
 /// phone), the line wraps rather than clipping. The chips keep their order:
 /// the first never folds.
 ///
-/// Whether the line is open is kept by [expansion] when the screen gives one,
-/// so it follows the dance and not the row's position; without one the line
-/// keeps it itself, and a row given another dance starts folded.
+/// Whether the line is open is kept by dance ID, so it follows the dance and
+/// not the row's position: in [expansion] when the screen gives one, which
+/// outlives the row; otherwise in the line's own state, so a row given
+/// another dance shows that dance's state, folded until it is opened.
 class DanceRowChipLine extends StatefulWidget {
   const DanceRowChipLine({
     super.key,
@@ -105,16 +106,6 @@ class _DanceRowChipLineState extends State<DanceRowChipLine> {
 
   DanceRowExpansion get _expansion =>
       widget.expansion ?? (_ownExpansion ??= DanceRowExpansion());
-
-  @override
-  void didUpdateWidget(DanceRowChipLine oldWidget) {
-    super.didUpdateWidget(oldWidget);
-    // A row reused for another dance must not carry this one's state over.
-    if (oldWidget.danceId != widget.danceId) {
-      _ownExpansion?.dispose();
-      _ownExpansion = null;
-    }
-  }
 
   @override
   void dispose() {
