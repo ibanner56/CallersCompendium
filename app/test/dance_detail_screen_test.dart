@@ -4045,6 +4045,29 @@ void main() {
       expect(find.text('target-hook-marker'), findsOneWidget);
     });
 
+    testWidgets('whitespace-only calling notes show no heading', (
+      tester,
+    ) async {
+      final repos = openTestRepositories();
+      await repos.dances.create(
+        _dance(id: 'd1', title: 'Blank Notes', callingNotes: '  \n\t \n'),
+      );
+      await _pumpDetail(tester, repos, 'd1');
+      expect(find.text('Blank Notes'), findsWidgets);
+      expect(find.text('Calling notes'), findsNothing);
+    });
+
+    testWidgets('non-blank calling notes keep their heading and text', (
+      tester,
+    ) async {
+      final repos = openTestRepositories();
+      await repos.dances.create(
+        _dance(id: 'd1', title: 'Real Notes', callingNotes: 'Teach by ear'),
+      );
+      await _pumpDetail(tester, repos, 'd1');
+      expect(find.text('Calling notes'), findsOneWidget);
+    });
+
     testWidgets('a title inside a larger word is not linked (word boundary)', (
       tester,
     ) async {

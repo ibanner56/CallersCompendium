@@ -415,6 +415,72 @@ void main() {
     );
   });
 
+  testWidgets(
+    'notes-only and empty dances in a program: notes first, Next still works',
+    (tester) async {
+      final data = await _dataWith([
+        _dance(
+          id: 'd1',
+          title: 'Notes Only',
+        ).copyWith(figures: const [], callingNotes: 'Teach by ear'),
+        _dance(id: 'd2', title: 'Empty Dance').copyWith(figures: const []),
+        _dance(id: 'd3', title: 'Last Dance'),
+      ]);
+      await _pumpProgram(
+        tester,
+        program: _program([
+          _slot(id: 's1', position: 0, danceId: 'd1'),
+          _slot(id: 's2', position: 1, danceId: 'd2'),
+          _slot(id: 's3', position: 2, danceId: 'd3'),
+        ]),
+        data: data,
+      );
+
+      expect(find.text('Notes Only'), findsOneWidget);
+      expect(
+        tester.getRect(find.text('Calling notes')).bottom,
+        lessThanOrEqualTo(tester.getRect(find.text('No figures yet.')).top),
+      );
+
+      await tester.tap(find.byKey(const ValueKey('perform-next')));
+      await tester.pumpAndSettle();
+      expect(find.text('Empty Dance'), findsOneWidget);
+      expect(find.text('No figures yet.'), findsOneWidget);
+      expect(find.text('Calling notes'), findsNothing);
+      expect(find.byKey(const ValueKey('perform-timer-pause')), findsOneWidget);
+
+      await tester.tap(find.byKey(const ValueKey('perform-next')));
+      await tester.pumpAndSettle();
+      expect(find.text('Last Dance'), findsOneWidget);
+    },
+  );
+
+  testWidgets('the same dance twice shows each slot its own note', (
+    tester,
+  ) async {
+    final data = await _dataWith([
+      _dance(
+        id: 'd1',
+        title: 'Twice',
+      ).copyWith(figures: const [], callingNotes: 'Teach by ear'),
+    ]);
+    await _pumpProgram(
+      tester,
+      program: _program([
+        _slot(id: 's1', position: 0, danceId: 'd1', text: 'First time'),
+        _slot(id: 's2', position: 1, danceId: 'd1', text: 'Second time'),
+      ]),
+      data: data,
+    );
+    expect(find.text('Caller note: First time'), findsOneWidget);
+    expect(find.text('Caller note: Second time'), findsNothing);
+    await tester.tap(find.byKey(const ValueKey('perform-next')));
+    await tester.pumpAndSettle();
+    expect(find.text('Caller note: Second time'), findsOneWidget);
+    expect(find.text('Caller note: First time'), findsNothing);
+    expect(find.text('Teach by ear'), findsOneWidget);
+  });
+
   testWidgets('program Perform canonicalizes caller notes by default', (
     tester,
   ) async {
