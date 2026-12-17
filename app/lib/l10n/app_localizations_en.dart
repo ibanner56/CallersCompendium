@@ -11486,6 +11486,79 @@ class AppLocalizationsEn extends AppLocalizations {
   String get userGuideEnglishOnly => 'The guide is in English.';
 
   @override
+  String get userGuideFind => 'Find in this guide';
+
+  @override
+  String get userGuideFindClose => 'Close Find';
+
+  @override
+  String get userGuideFindHintThisGuide => 'Find in this guide';
+
+  @override
+  String get userGuideFindHintAllGuides => 'Find a heading';
+
+  @override
+  String get userGuideFindClear => 'Clear search';
+
+  @override
+  String get userGuideFindThisGuide => 'This guide';
+
+  @override
+  String get userGuideFindAllGuides => 'All guides';
+
+  @override
+  String userGuideFindMatches(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count matches',
+      one: '1 match',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String userGuideFindSections(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count sections',
+      one: '1 section',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String userGuideFindMatchCount(String matches, String sections) {
+    return '$matches in $sections';
+  }
+
+  @override
+  String get userGuideFindNoMatches => 'No matches in this guide';
+
+  @override
+  String userGuideFindHeadingCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count headings match',
+      one: '1 heading matches',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get userGuideFindNoHeadings => 'No headings match';
+
+  @override
+  String get userGuideFindSearchText => 'Search the text of this guide';
+
+  @override
+  String userGuideFindOpened(String heading, String guide) {
+    return '$heading, $guide';
+  }
+
+  @override
   String get shorthandMappingsTitle => 'Figure shorthands';
 
   @override

@@ -16738,6 +16738,96 @@ abstract class AppLocalizations {
   /// **'The guide is in English.'**
   String get userGuideEnglishOnly;
 
+  /// Tooltip and accessible label of the user guide's Find button (#3086), which opens Find: a search of the open guide's text and of every guide's headings.
+  ///
+  /// In en, this message translates to:
+  /// **'Find in this guide'**
+  String get userGuideFind;
+
+  /// Tooltip and accessible label of the user guide's Find button while Find is open (#3086); pressing it closes Find.
+  ///
+  /// In en, this message translates to:
+  /// **'Close Find'**
+  String get userGuideFindClose;
+
+  /// Hint in the user guide's Find field while the This guide tab is showing (#3086).
+  ///
+  /// In en, this message translates to:
+  /// **'Find in this guide'**
+  String get userGuideFindHintThisGuide;
+
+  /// Hint in the user guide's Find field while the All guides tab is showing (#3086): that tab searches only the headings of every guide, not their text.
+  ///
+  /// In en, this message translates to:
+  /// **'Find a heading'**
+  String get userGuideFindHintAllGuides;
+
+  /// Tooltip of the clear (x) button in the user guide's Find field (#3086).
+  ///
+  /// In en, this message translates to:
+  /// **'Clear search'**
+  String get userGuideFindClear;
+
+  /// Tab in the user guide's Find (#3086) that searches the text of the guide that is open.
+  ///
+  /// In en, this message translates to:
+  /// **'This guide'**
+  String get userGuideFindThisGuide;
+
+  /// Tab in the user guide's Find (#3086) that searches the headings (not the text) of every guide.
+  ///
+  /// In en, this message translates to:
+  /// **'All guides'**
+  String get userGuideFindAllGuides;
+
+  /// How many times the words typed in the user guide's Find occur (#3086). Used alone at the end of a section's result row, and as the first part of userGuideFindMatchCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 match} other{{count} matches}}'**
+  String userGuideFindMatches(int count);
+
+  /// How many sections of the open guide contain the words typed in Find (#3086). Used only as the second part of userGuideFindMatchCount, after its preposition, so it may take the case that preposition needs (German: dative).
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 section} other{{count} sections}}'**
+  String userGuideFindSections(int count);
+
+  /// The result count above the This guide results of the user guide's Find (#3086), e.g. "14 matches in 5 sections". {matches} is userGuideFindMatches, {sections} is userGuideFindSections. Announced to screen readers once typing pauses.
+  ///
+  /// In en, this message translates to:
+  /// **'{matches} in {sections}'**
+  String userGuideFindMatchCount(String matches, String sections);
+
+  /// The result count on the This guide tab of the user guide's Find when the open guide does not contain the words typed (#3086). Announced to screen readers.
+  ///
+  /// In en, this message translates to:
+  /// **'No matches in this guide'**
+  String get userGuideFindNoMatches;
+
+  /// The result count above the All guides results of the user guide's Find (#3086): how many guide headings contain the words typed. Announced to screen readers once typing pauses.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 heading matches} other{{count} headings match}}'**
+  String userGuideFindHeadingCount(int count);
+
+  /// The result count on the All guides tab of the user guide's Find when no guide heading contains the words typed (#3086). Announced to screen readers.
+  ///
+  /// In en, this message translates to:
+  /// **'No headings match'**
+  String get userGuideFindNoHeadings;
+
+  /// The one row shown on the All guides tab of the user guide's Find when no heading matches (#3086): it switches to the This guide tab and searches the open guide's text for the same words. The open guide's name is shown under it.
+  ///
+  /// In en, this message translates to:
+  /// **'Search the text of this guide'**
+  String get userGuideFindSearchText;
+
+  /// Announced to screen readers when a Find result is chosen in the user guide (#3086) and the guide scrolls to that heading. {heading} is the heading, {guide} the guide's name.
+  ///
+  /// In en, this message translates to:
+  /// **'{heading}, {guide}'**
+  String userGuideFindOpened(String heading, String guide);
+
   /// App-bar title for the figure-shorthand mappings manager.
   ///
   /// In en, this message translates to:

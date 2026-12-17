@@ -130,13 +130,29 @@ The in-app copy is the same text you are reading now:
   screen readers announce, and if a picture can't be shown, the description
   appears in its place.
 - Links between guides open in the guide panel, and **Back** returns you to
-  where you were. Links to the web open in your browser, and only when you
-  choose them.
+  the paragraph you were reading. If you've changed the text size or the
+  window's width since, the text has moved, so **Back** takes you to the start
+  of that section instead. Links to the web open in your browser, and only
+  when you choose them.
 
-The guide has no search of its own, so this page and its
-[I want to…](#i-want-to) table are the quickest way in. The app's search box
-(and the **Ctrl-K** / **Cmd-K** shortcut) searches your dances and programs,
-not the guide.
+To look something up, choose **Find** (the magnifying glass at the top of the
+guide), or press **Ctrl-F** (**Cmd-F** on a Mac):
+
+- **This guide** searches the text of the guide you have open. It lists each
+  section that contains your words, with a short extract and how many times
+  they appear there, for example "14 matches in 5 sections". Choose a section
+  to go to it.
+- **All guides** searches the **headings** of every guide, not their text. Each
+  heading that matches is listed with its guide's name underneath; the terms in
+  [App terms](glossary.md) are headings too. Choose one to open it there, and
+  **Back** brings you back to your guide and your search. If no heading
+  matches, choose **Search the text of this guide** to look for the same words
+  in the guide you have open.
+
+Find ignores capitals and accents, so "cafe" finds "Café", and it works
+offline. Press **Esc** to close it. This page and its
+[I want to…](#i-want-to) table are another quick way in. The app's Quick search
+(**Ctrl-K** / **Cmd-K**) searches your dances and programs, not the guide.
 
 ## Looking deeper
 

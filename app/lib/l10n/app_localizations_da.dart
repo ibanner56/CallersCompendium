@@ -11534,6 +11534,79 @@ class AppLocalizationsDa extends AppLocalizations {
   String get userGuideEnglishOnly => 'Brugervejledningen er på engelsk.';
 
   @override
+  String get userGuideFind => 'Find i denne vejledning';
+
+  @override
+  String get userGuideFindClose => 'Luk Find';
+
+  @override
+  String get userGuideFindHintThisGuide => 'Find i denne vejledning';
+
+  @override
+  String get userGuideFindHintAllGuides => 'Find en overskrift';
+
+  @override
+  String get userGuideFindClear => 'Ryd søgning';
+
+  @override
+  String get userGuideFindThisGuide => 'Denne vejledning';
+
+  @override
+  String get userGuideFindAllGuides => 'Alle vejledninger';
+
+  @override
+  String userGuideFindMatches(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count match',
+      one: '1 match',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String userGuideFindSections(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count afsnit',
+      one: '1 afsnit',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String userGuideFindMatchCount(String matches, String sections) {
+    return '$matches i $sections';
+  }
+
+  @override
+  String get userGuideFindNoMatches => 'Ingen match i denne vejledning';
+
+  @override
+  String userGuideFindHeadingCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count overskrifter matcher',
+      one: '1 overskrift matcher',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get userGuideFindNoHeadings => 'Ingen overskrifter matcher';
+
+  @override
+  String get userGuideFindSearchText => 'Søg i teksten i denne vejledning';
+
+  @override
+  String userGuideFindOpened(String heading, String guide) {
+    return '$heading, $guide';
+  }
+
+  @override
   String get shorthandMappingsTitle => 'Figurkortformer';
 
   @override

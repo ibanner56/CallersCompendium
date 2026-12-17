@@ -173,9 +173,11 @@ Mac, iPhone or iPad:
   **Glossary**'s move search, or **Settings**' search over setting names. Over an
   open page, such as a dance, a figure or **Manage venues**, it opens Quick
   search; on a narrow screen, where a **Settings** section opens as its own
-  page, it goes back from that section to the Settings search bar instead. On
-  **Programs** and the **Guide**, which have no search box of their own, it
-  opens Quick search.
+  page, it goes back from that section to the Settings search bar instead. In
+  the **Guide**, it opens **Find** in the guide you have open, with the cursor
+  in its search box; **Esc** closes Find and puts the keyboard focus back on its
+  button (see [Read these guides inside the app](./README.md#read-these-guides-inside-the-app)).
+  On **Programs**, which has no search box of its own, it opens Quick search.
 - **Ctrl-A** (**Cmd-A**) selects every dance in the **Collection**'s current
   results and starts selecting if you weren't. It works while the keyboard focus
   is in the list of dances; in the search box it selects the text, as usual.

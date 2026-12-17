@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../data/first_day_of_week_scope.dart';
 import '../data/regional_formats.dart';
+import '../theme/app_spacing.dart';
 
 /// A "this week" header strip — the first real consumer of the
 /// first-day-of-week preference (ROADMAP G.8): seven day cells for the
@@ -10,6 +11,9 @@ import '../data/regional_formats.dart';
 /// [FirstDayOfWeekPref.system] via [orderedWeekdays]). Today's cell is
 /// highlighted; any date in [markedDates] shows a small dot — used by callers
 /// to surface which days this week have content (e.g. a program event date).
+///
+/// Needs a bounded width (it measures its cells to choose between one row
+/// and a 4 + 3 wrap) and can't sit under an intrinsic-size parent.
 ///
 /// Purely presentational: the displayed week always centers on [now]
 /// (defaults to [DateTime.now()]; overridable so tests don't depend on the
@@ -54,21 +58,69 @@ class WeekdayHeaderStrip extends StatelessWidget {
       (i) => firstOfWeek.add(Duration(days: i)),
     );
 
-    return Row(
-      key: const ValueKey('weekday-header-strip'),
-      children: [
-        for (var i = 0; i < 7; i++)
-          Expanded(
-            child: _DayCell(
-              // narrowWeekdays is Sunday-first (index 0); DateTime.sunday is 7,
-              // so `% 7` maps Mon..Sat (1..6) to themselves and Sun (7) to 0.
-              label: material.narrowWeekdays[order[i] % 7],
-              date: cellDates[i],
-              isToday: _isSameDay(cellDates[i], today),
-              isMarked: normalizedMarked.contains(cellDates[i]),
+    final cells = [
+      for (var i = 0; i < 7; i++)
+        _DayCell(
+          // narrowWeekdays is Sunday-first (index 0); DateTime.sunday is 7,
+          // so `% 7` maps Mon..Sat (1..6) to themselves and Sun (7) to 0.
+          label: material.narrowWeekdays[order[i] % 7],
+          date: cellDates[i],
+          isToday: _isSameDay(cellDates[i], today),
+          isMarked: normalizedMarked.contains(cellDates[i]),
+        ),
+    ];
+
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        // Seven grown badges that don't fit one row go to a 4 + 3 grid,
+        // decided from measured widths, not a fixed text scale. At the
+        // default size this is the single row it always was; at larger sizes
+        // it stays one row while seven measured cells fit the width (at 2x a
+        // 288 dp pane already wraps a week containing "28").
+        var widest = 0.0;
+        for (final d in cellDates) {
+          final w = _DateBadge.measure(context, d).width;
+          if (w > widest) widest = w;
+        }
+        // The weekday letter must fit its column too (some locales' "narrow"
+        // names are longer than one character).
+        final labelStyle = Theme.of(context).textTheme.labelSmall;
+        for (var i = 0; i < 7; i++) {
+          final painter = TextPainter(
+            text: TextSpan(
+              text: material.narrowWeekdays[order[i] % 7],
+              style: labelStyle,
             ),
-          ),
-      ],
+            textDirection: Directionality.of(context),
+            textScaler: MediaQuery.textScalerOf(context),
+            maxLines: 1,
+          )..layout();
+          if (painter.width > widest) widest = painter.width;
+          painter.dispose();
+        }
+        final fits =
+            !constraints.hasBoundedWidth || widest * 7 <= constraints.maxWidth;
+        if (fits) {
+          return Row(
+            key: const ValueKey('weekday-header-strip'),
+            children: [for (final c in cells) Expanded(child: c)],
+          );
+        }
+        return Column(
+          key: const ValueKey('weekday-header-strip'),
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Row(children: [for (final c in cells.take(4)) Expanded(child: c)]),
+            const SizedBox(height: AppSpacing.xxs),
+            Row(
+              children: [
+                for (final c in cells.skip(4)) Expanded(child: c),
+                const Spacer(),
+              ],
+            ),
+          ],
+        );
+      },
     );
   }
 }
@@ -102,21 +154,7 @@ class _DayCell extends StatelessWidget {
           ),
         ),
         const SizedBox(height: 2),
-        Container(
-          width: 28,
-          height: 28,
-          alignment: Alignment.center,
-          decoration: isToday
-              ? BoxDecoration(
-                  color: theme.colorScheme.primary,
-                  shape: BoxShape.circle,
-                )
-              : null,
-          child: Text(
-            '${date.day}',
-            style: theme.textTheme.bodyMedium?.copyWith(color: foreground),
-          ),
-        ),
+        _DateBadge(date: date, isToday: isToday, foreground: foreground),
         const SizedBox(height: 2),
         SizedBox(
           height: 6,
@@ -131,6 +169,68 @@ class _DayCell extends StatelessWidget {
               : null,
         ),
       ],
+    );
+  }
+}
+
+/// Today's 28 dp circle, grown with the text size.
+///
+/// The number is measured with the user's text scale, and the badge is never
+/// smaller than [minSide] (so at the default size it is the same 28 dp circle
+/// as before). Its height follows the text's height; it stays a circle unless
+/// the number plus [_hPadding] on each side is wider than that, and only then
+/// becomes a pill. The text never wraps.
+class _DateBadge extends StatelessWidget {
+  const _DateBadge({
+    required this.date,
+    required this.isToday,
+    required this.foreground,
+  });
+
+  final DateTime date;
+  final bool isToday;
+  final Color foreground;
+
+  static const double minSide = 28;
+  static const double _hPadding = 4;
+
+  /// The badge's size for [date] at the current text scale.
+  static Size measure(BuildContext context, DateTime date) {
+    final painter = TextPainter(
+      text: TextSpan(
+        text: '${date.day}',
+        style: Theme.of(context).textTheme.bodyMedium,
+      ),
+      textDirection: Directionality.of(context),
+      textScaler: MediaQuery.textScalerOf(context),
+      maxLines: 1,
+    )..layout();
+    final textWidth = painter.width;
+    final textHeight = painter.height;
+    painter.dispose();
+    final height = textHeight > minSide ? textHeight : minSide;
+    final naturalWidth = textWidth + 2 * _hPadding;
+    return Size(naturalWidth > height ? naturalWidth : height, height);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final size = measure(context, date);
+    final width = size.width;
+    final height = size.height;
+    final style = theme.textTheme.bodyMedium?.copyWith(color: foreground);
+    return Container(
+      width: width,
+      height: height,
+      alignment: Alignment.center,
+      decoration: isToday
+          ? ShapeDecoration(
+              color: theme.colorScheme.primary,
+              shape: const StadiumBorder(),
+            )
+          : null,
+      child: Text('${date.day}', maxLines: 1, softWrap: false, style: style),
     );
   }
 }

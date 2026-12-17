@@ -1,3 +1,4 @@
+import 'package:flutter/rendering.dart' show RenderAbstractViewport;
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_markdown_plus/flutter_markdown_plus.dart';
 import 'package:markdown/markdown.dart' as md;
@@ -32,6 +33,14 @@ import '../../theme/app_shapes.dart';
 ///   guide image, or whose asset fails to load, renders as a subtle italic
 ///   caption of its alt text instead of a broken-image icon.
 ///
+/// * **Reading points** (#3086): [UserGuideDocViewState.readingPoint] records
+///   where the reader is as the heading above the top of the view plus the
+///   distance scrolled past it, and [restore] puts them back there. Anchoring to
+///   a heading rather than a raw offset keeps the passage on screen when a
+///   screenshot above it lays out late. If the view's width or text size has
+///   changed since, the passage has reflowed and the distance means nothing,
+///   so the reader lands on the heading instead.
+///
 /// The Markdown lays out inside a [SingleChildScrollView] rather than letting
 /// the renderer own a lazy [ListView], so every heading is built and therefore
 /// reachable by [Scrollable.ensureVisible]. A guide is a few screens of prose,
@@ -44,6 +53,7 @@ class UserGuideDocView extends StatefulWidget {
     required this.onTapLink,
     this.anchor,
     this.anchorRequest = 0,
+    this.restore,
     this.controller,
   });
 
@@ -63,14 +73,46 @@ class UserGuideDocView extends StatefulWidget {
   /// same in-page link twice scrolls again instead of looking like no change.
   final int anchorRequest;
 
+  /// Where to put the reader when this view first lays out: the point they
+  /// left this history entry at. Wins over [anchor], which is how they first
+  /// arrived; a new navigation passes no reading point, so its anchor wins.
+  final GuideReadingPoint? restore;
+
   /// Optional scroll controller so the panel can reset scroll on navigation.
   final ScrollController? controller;
 
   @override
-  State<UserGuideDocView> createState() => _UserGuideDocViewState();
+  State<UserGuideDocView> createState() => UserGuideDocViewState();
 }
 
-class _UserGuideDocViewState extends State<UserGuideDocView> {
+/// Where a reader was in a guide: the heading at or above the top of the view
+/// and how far past it they had scrolled, with the layout that distance was
+/// measured in. Held per history entry in memory only; never stored.
+@immutable
+class GuideReadingPoint {
+  const GuideReadingPoint({
+    required this.slug,
+    required this.pastHeading,
+    required this.width,
+    required this.textScale,
+  });
+
+  /// The heading's anchor slug, or `null` above the first heading, where
+  /// [pastHeading] is measured from the top of the guide.
+  final String? slug;
+
+  /// How far the top of the view was below the heading's top, in logical
+  /// pixels.
+  final double pastHeading;
+
+  /// The view's width when measured.
+  final double width;
+
+  /// The text scale when measured (the scaled size of 1 logical pixel).
+  final double textScale;
+}
+
+class UserGuideDocViewState extends State<UserGuideDocView> {
   /// Owned only when the caller supplies none, so we dispose only our own.
   ScrollController? _ownedController;
 
@@ -82,10 +124,19 @@ class _UserGuideDocViewState extends State<UserGuideDocView> {
   ScrollController get _controller =>
       widget.controller ?? (_ownedController ??= ScrollController());
 
+  /// The reading point being held on screen while late layout (a screenshot
+  /// decoding, a window settling) moves the passage. Released when the reader
+  /// scrolls or another navigation asks for a place.
+  GuideReadingPoint? _pinned;
+
   @override
   void initState() {
     super.initState();
-    _scheduleAnchorScroll();
+    if (widget.restore != null) {
+      _scheduleRestore();
+    } else {
+      _scheduleAnchorScroll();
+    }
   }
 
   @override
@@ -99,6 +150,7 @@ class _UserGuideDocViewState extends State<UserGuideDocView> {
     if (oldWidget.docId != widget.docId ||
         oldWidget.anchor != widget.anchor ||
         oldWidget.anchorRequest != widget.anchorRequest) {
+      _pinned = null;
       _scheduleAnchorScroll();
     }
   }
@@ -141,10 +193,134 @@ class _UserGuideDocViewState extends State<UserGuideDocView> {
     });
   }
 
+  /// The scroll offset at which the heading tagged [slug] sits at the top of
+  /// the view, or `null` if it is not laid out.
+  double? _headingOffset(String slug) {
+    final object = _headingKeys[slug]?.currentContext?.findRenderObject();
+    if (object == null || !object.attached) return null;
+    final viewport = RenderAbstractViewport.maybeOf(object);
+    if (viewport == null) return null;
+    return viewport.getOffsetToReveal(object, 0).offset;
+  }
+
+  double get _textScale => MediaQuery.textScalerOf(context).scale(100) / 100;
+
+  /// Where the reader is now, for the panel to keep with this history entry.
+  /// `null` before the guide has laid out.
+  GuideReadingPoint? readingPoint() {
+    final controller = _controller;
+    if (!mounted || !controller.hasClients) return null;
+    final pixels = controller.position.pixels;
+    final width = context.size?.width ?? 0;
+    String? slug;
+    var top = 0.0;
+    // Headings register in document order, so the last one at or above the
+    // top of the view is the section being read.
+    for (final entry in _headingKeys.keys) {
+      final offset = _headingOffset(entry);
+      if (offset == null) continue;
+      if (offset <= pixels + 0.5 && (slug == null || offset >= top)) {
+        slug = entry;
+        top = offset;
+      }
+    }
+    return GuideReadingPoint(
+      slug: slug,
+      pastHeading: pixels - (slug == null ? 0 : top),
+      width: width,
+      textScale: _textScale,
+    );
+  }
+
+  void _scheduleRestore() {
+    final point = widget.restore;
+    if (point == null) return;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted || widget.restore != point) return;
+      // Reflowed text (another width or text size) moves the passage within
+      // its section by an amount nobody measured: land on the heading.
+      final reflowed =
+          (point.width - (context.size?.width ?? 0)).abs() > 0.5 ||
+          (point.textScale - _textScale).abs() > 0.001;
+      _pinned = reflowed
+          ? GuideReadingPoint(
+              slug: point.slug,
+              pastHeading: 0,
+              width: point.width,
+              textScale: point.textScale,
+            )
+          : point;
+      _applyPin();
+    });
+  }
+
+  /// Puts the pinned reading point at the top of the view.
+  void _applyPin() {
+    final point = _pinned;
+    final controller = _controller;
+    if (point == null || !controller.hasClients) return;
+    final slug = point.slug;
+    final base = slug == null ? 0.0 : _headingOffset(slug);
+    // The heading is gone (the guide changed under the entry): stay put.
+    if (base == null) return;
+    final position = controller.position;
+    final target = (base + point.pastHeading).clamp(
+      position.minScrollExtent,
+      position.maxScrollExtent,
+    );
+    if ((position.pixels - target).abs() <= 0.5) return;
+    _jumping = true;
+    try {
+      controller.jumpTo(target);
+    } finally {
+      _jumping = false;
+    }
+  }
+
+  /// Set while [_applyPin] moves the view, so its own scroll is not taken
+  /// for the reader's.
+  bool _jumping = false;
+
+  bool _onScrollNotification(ScrollNotification notification) {
+    // Any scroll the reader starts (a drag, a wheel, a key) lets go of the
+    // passage; only the view's own nested lists are ignored.
+    if (notification.depth == 0 &&
+        !_jumping &&
+        (notification is ScrollStartNotification ||
+            notification is UserScrollNotification)) {
+      _pinned = null;
+    }
+    return false;
+  }
+
+  bool _onMetricsChanged(ScrollMetricsNotification notification) {
+    if (notification.depth == 0 && _pinned != null) {
+      // Applying a jump during layout is not allowed; do it after this frame.
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) _applyPin();
+      });
+    }
+    return false;
+  }
+
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final headings = _AnchoredHeadingBuilder(keyForSlug: _keyForSlug);
+    return NotificationListener<ScrollMetricsNotification>(
+      onNotification: _onMetricsChanged,
+      child: NotificationListener<ScrollNotification>(
+        onNotification: _onScrollNotification,
+        child: _buildScroll(context, theme, headings),
+      ),
+    );
+  }
+
+  Widget _buildScroll(
+    BuildContext context,
+    ThemeData theme,
+    _AnchoredHeadingBuilder headings,
+  ) {
     return SingleChildScrollView(
       key: ValueKey('user-guide-scroll-${widget.docId}'),
       controller: _controller,
