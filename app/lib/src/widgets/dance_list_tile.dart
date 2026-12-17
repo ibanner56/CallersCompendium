@@ -12,6 +12,7 @@ import '../models/dance_list_entry.dart';
 import '../search/facet_labels.dart';
 import '../theme/app_spacing.dart';
 import '../theme/selected_row.dart';
+import '../theme/wcag.dart';
 import 'dance_form_icon.dart';
 import 'dance_row_chip_line.dart';
 import 'calling_history_explanation.dart';
@@ -393,6 +394,32 @@ class DanceListTile extends StatelessWidget {
     bool star = false,
   }) => (text: text, spoken: spoken ?? text, swatch: swatch, star: star);
 
+  /// The detail line's colour: the theme's secondary text colour where it
+  /// reads at 4.5:1 on every background a row sits on (a screen, a surface,
+  /// a modal sheet), plain or under the keyboard-focus overlay; otherwise
+  /// the primary text colour. Several gallery palettes tune
+  /// `onSurfaceVariant` to only just clear 4.5:1 on `surface`, and the focus
+  /// tint takes it below (see `selected_row.dart`).
+  static Color _detailColor(ThemeData theme) {
+    final scheme = theme.colorScheme;
+    final secondary = scheme.onSurfaceVariant;
+    for (final ground in [
+      theme.scaffoldBackgroundColor,
+      scheme.surface,
+      scheme.surfaceContainerLow,
+    ]) {
+      for (final background in [
+        ground,
+        Color.alphaBlend(theme.focusColor, ground),
+      ]) {
+        if (Wcag.contrastRatio(secondary, background) < Wcag.aaText) {
+          return scheme.onSurface;
+        }
+      }
+    }
+    return secondary;
+  }
+
   /// How a formation the user gave a colour (#367) shows that colour on the
   /// row: a small dot before the formation's name. The name keeps the line's
   /// colour, so contrast is unchanged and the colour is never the only cue.
@@ -425,7 +452,7 @@ class DanceListTile extends StatelessWidget {
     List<_Detail> details,
   ) {
     final style = theme.textTheme.bodyMedium?.copyWith(
-      color: theme.colorScheme.onSurfaceVariant,
+      color: _detailColor(theme),
     );
     final spans = <InlineSpan>[];
     for (final (i, d) in details.indexed) {

@@ -2968,9 +2968,9 @@
   "@settingsFormationColoursTitle": {
     "x-sourceSha256": "f5bed80cba5128dbbd3dba32dca30f420f7d065cee301344178bcc0378aa067c"
   },
-  "settingsFormationColoursIntro": "Attribuez une couleur propre à une formation pour mettre en évidence son étiquette sur les fiches de danse, le détail de la danse et l’en-tête Perform, et pour colorer ses lignes dans la liste de danses (les mixers gardent la couleur mixer). Seules les formations que vous personnalisez sont surlignées ; les autres affichent leur étiquette normalement. La formation est toujours affichée en texte également, donc les étiquettes restent lisibles sans couleur.",
+  "settingsFormationColoursIntro": "Attribuez une couleur propre à une formation pour la signaler par un point sur les lignes des listes de danses, mettre en évidence son étiquette dans le détail de la danse et l’en-tête Perform, et colorer ses lignes dans la liste de danses (les mixers gardent la couleur mixer). Seules les formations que vous personnalisez sont surlignées ; les autres affichent leur étiquette normalement. La formation est toujours affichée en texte également, donc les étiquettes restent lisibles sans couleur.",
   "@settingsFormationColoursIntro": {
-    "x-sourceSha256": "cc67ec036885b635d0bc5700cd36e6619f5a5e6360b057524546ba815cbbc937"
+    "x-sourceSha256": "8f071feb948e6c2247a6ad35c5bca4f605d6e504eb011f22aa04aa799a0f9b78"
   },
   "settingsFormationColoursListHeader": "Formations",
   "@settingsFormationColoursListHeader": {

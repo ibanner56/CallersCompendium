@@ -9,9 +9,9 @@ import '../theme/app_shapes.dart';
 /// readable foreground (black/white, WCAG AA ≥4.5:1 via [readableForegroundOn])
 /// applied to any text and icons in [child].
 ///
-/// Used to color the **formation label** on the surfaces where it appears
-/// (dance cards, dance detail, Perform header) and to preview the exact badge
-/// in the settings picker. The label text itself is always present, so color
+/// Used to color the **formation label** in dance detail and the Perform
+/// header, and to preview the badge in the settings picker. (Collection and
+/// picker rows show the color as a dot instead: `dance_list_tile.dart`.) The label text itself is always present, so color
 /// stays a redundant cue (`docs/design/ux.md` §4 "never colour alone").
 class FormationColorBadge extends StatelessWidget {
   const FormationColorBadge({

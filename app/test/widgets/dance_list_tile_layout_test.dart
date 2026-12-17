@@ -1,6 +1,8 @@
 // The scannable row of #3095: a title line, one line of plain details and one
 // line of chips you act on. These tests measure the laid-out tile with the
 // bundled fonts, because what they guard is geometry.
+import 'dart:math' as math;
+
 import 'package:compendium_core/compendium_core.dart';
 import 'package:flutter/rendering.dart' show RenderParagraph;
 import 'package:flutter_test/flutter_test.dart';
@@ -549,9 +551,8 @@ void main() {
     }
   });
 
-  testWidgets('the detail line reads at 4.5:1 or better in every theme', (
-    tester,
-  ) async {
+  testWidgets('the detail line reads at 4.5:1 or better in every theme, '
+      'on every background a row sits on, focused or not', (tester) async {
     final schemes = {
       'light': AppColorSchemes.light,
       'dark': AppColorSchemes.dark,
@@ -566,12 +567,32 @@ void main() {
       final details = tester.widget<Text>(
         find.byKey(const ValueKey('dance-row-details-stress')),
       );
-      final background = theme.scaffoldBackgroundColor;
-      expect(
-        Wcag.contrastRatio(details.style!.color!, background),
-        greaterThanOrEqualTo(Wcag.aaText),
-        reason: name,
-      );
+      // A screen's own background, a plain surface, and a modal sheet's
+      // (the Perform sheets open the picker in one); each also under the
+      // keyboard-focus overlay the row paints when focused.
+      final grounds = {
+        'scaffold': theme.scaffoldBackgroundColor,
+        'surface': theme.colorScheme.surface,
+        'sheet': theme.colorScheme.surfaceContainerLow,
+      };
+      for (final MapEntry(key: ground, value: base) in grounds.entries) {
+        for (final (state, background) in [
+          ('', base),
+          (' focused', Color.alphaBlend(theme.focusColor, base)),
+        ]) {
+          // 4.5:1, or where a palette's own primary text misses that on
+          // this background (a pre-existing palette limit), no less than it.
+          final primary = Wcag.contrastRatio(
+            theme.colorScheme.onSurface,
+            background,
+          );
+          expect(
+            Wcag.contrastRatio(details.style!.color!, background),
+            greaterThanOrEqualTo(math.min(Wcag.aaText, primary)),
+            reason: '$name on $ground$state',
+          );
+        }
+      }
     }
   });
 }

@@ -41,7 +41,7 @@ out so you can compare dances at a glance, with an icon for the dance's type
   then any custom fields you have chosen to show in the list (more on those
   under [Make your own fields](#make-your-own-fields)).
 
-The chips stay on one line. Chips that don't fit fold into a **+N more** chip
+At the default text size the chips stay on one line. Chips that don't fit fold into a **+N more** chip
 at its end; select it to show them all on that row, and **Show less** to fold
 them again. With a screen reader, **+N more** says how many it hides and what
 they are. A row you open stays open while you scroll, re-sort or search, until

@@ -4566,7 +4566,7 @@ abstract class AppLocalizations {
   /// Intro paragraph explaining per-formation label colors.
   ///
   /// In en, this message translates to:
-  /// **'Give a formation its own color to highlight its label on dance cards, dance detail, and the Perform header, and to color its set-list rows (mixers keep the mixer color). Only the formations you customize are highlighted; the rest show their label as usual. The formation is always shown as text too, so labels stay readable without color.'**
+  /// **'Give a formation its own color to mark it with a dot on dance list rows, to highlight its label in dance detail and the Perform header, and to color its set-list rows (mixers keep the mixer color). Only the formations you customize are highlighted; the rest show their label as usual. The formation is always shown as text too, so labels stay readable without color.'**
   String get settingsFormationColoursIntro;
 
   /// Section header above the list of formation shapes.
@@ -7577,7 +7577,7 @@ abstract class AppLocalizations {
   /// **'{count, plural, =1{1 counted appearance} other{{count} counted appearances}}'**
   String collectionCalledBadgeSemantic(int count);
 
-  /// Accessible label for the star-rating chip on a dance row.
+  /// Accessible label for the rating on a dance row's line of details.
   ///
   /// In en, this message translates to:
   /// **'Rating: {rating} of 5 stars'**
