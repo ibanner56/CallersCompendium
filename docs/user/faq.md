@@ -185,9 +185,10 @@ They're already in the app. **Guide** sits in the navigation alongside
 **Collection**, **Programs**, and **Settings** (and **Glossary**, if you have
 turned it on), and it holds this whole set of guides, pictures included —
 bundled in, so it works with no signal in a church hall. Links between guides
-work there just as they do here, and you can select text to copy. The one thing
-it doesn't have is a search box, so head for the guide list to find your way
-around.
+work there just as they do here, and you can select text to copy. To look
+something up, choose **Find** at the top of a guide: it searches that guide's
+text, or the headings of every guide (see
+[Read these guides inside the app](./README.md#read-these-guides-inside-the-app)).
 
 ### How do I get updates?
 

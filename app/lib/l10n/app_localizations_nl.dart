@@ -11597,6 +11597,79 @@ class AppLocalizationsNl extends AppLocalizations {
   String get userGuideEnglishOnly => 'De gebruikersgids is in het Engels.';
 
   @override
+  String get userGuideFind => 'Zoeken in deze gids';
+
+  @override
+  String get userGuideFindClose => 'Zoeken sluiten';
+
+  @override
+  String get userGuideFindHintThisGuide => 'Zoeken in deze gids';
+
+  @override
+  String get userGuideFindHintAllGuides => 'Een kop zoeken';
+
+  @override
+  String get userGuideFindClear => 'Zoekopdracht wissen';
+
+  @override
+  String get userGuideFindThisGuide => 'Deze gids';
+
+  @override
+  String get userGuideFindAllGuides => 'Alle gidsen';
+
+  @override
+  String userGuideFindMatches(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count resultaten',
+      one: '1 resultaat',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String userGuideFindSections(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count secties',
+      one: '1 sectie',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String userGuideFindMatchCount(String matches, String sections) {
+    return '$matches in $sections';
+  }
+
+  @override
+  String get userGuideFindNoMatches => 'Geen resultaten in deze gids';
+
+  @override
+  String userGuideFindHeadingCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count koppen komen overeen',
+      one: '1 kop komt overeen',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get userGuideFindNoHeadings => 'Geen koppen komen overeen';
+
+  @override
+  String get userGuideFindSearchText => 'Zoeken in de tekst van deze gids';
+
+  @override
+  String userGuideFindOpened(String heading, String guide) {
+    return '$heading, $guide';
+  }
+
+  @override
   String get shorthandMappingsTitle => 'Figuurafkortingen';
 
   @override

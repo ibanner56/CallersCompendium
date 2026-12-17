@@ -15446,6 +15446,104 @@
   "@userGuideEnglishOnly": {
     "description": "One-line notice at the top of every user-guide page when the app language is not English: the bundled guide is only written in English (PLAT-13)."
   },
+  "userGuideFind": "Find in this guide",
+  "@userGuideFind": {
+    "description": "Tooltip and accessible label of the user guide's Find button (#3086), which opens Find: a search of the open guide's text and of every guide's headings."
+  },
+  "userGuideFindClose": "Close Find",
+  "@userGuideFindClose": {
+    "description": "Tooltip and accessible label of the user guide's Find button while Find is open (#3086); pressing it closes Find."
+  },
+  "userGuideFindHintThisGuide": "Find in this guide",
+  "@userGuideFindHintThisGuide": {
+    "description": "Hint in the user guide's Find field while the This guide tab is showing (#3086)."
+  },
+  "userGuideFindHintAllGuides": "Find a heading",
+  "@userGuideFindHintAllGuides": {
+    "description": "Hint in the user guide's Find field while the All guides tab is showing (#3086): that tab searches only the headings of every guide, not their text."
+  },
+  "userGuideFindClear": "Clear search",
+  "@userGuideFindClear": {
+    "description": "Tooltip of the clear (x) button in the user guide's Find field (#3086)."
+  },
+  "userGuideFindThisGuide": "This guide",
+  "@userGuideFindThisGuide": {
+    "description": "Tab in the user guide's Find (#3086) that searches the text of the guide that is open."
+  },
+  "userGuideFindAllGuides": "All guides",
+  "@userGuideFindAllGuides": {
+    "description": "Tab in the user guide's Find (#3086) that searches the headings (not the text) of every guide."
+  },
+  "userGuideFindMatches": "{count, plural, =1{1 match} other{{count} matches}}",
+  "@userGuideFindMatches": {
+    "description": "How many times the words typed in the user guide's Find occur (#3086). Used alone at the end of a section's result row, and as the first part of userGuideFindMatchCount.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "5"
+      }
+    }
+  },
+  "userGuideFindSections": "{count, plural, =1{1 section} other{{count} sections}}",
+  "@userGuideFindSections": {
+    "description": "How many sections of the open guide contain the words typed in Find (#3086). Used only as the second part of userGuideFindMatchCount, after its preposition, so it may take the case that preposition needs (German: dative).",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "5"
+      }
+    }
+  },
+  "userGuideFindMatchCount": "{matches} in {sections}",
+  "@userGuideFindMatchCount": {
+    "description": "The result count above the This guide results of the user guide's Find (#3086), e.g. \"14 matches in 5 sections\". {matches} is userGuideFindMatches, {sections} is userGuideFindSections. Announced to screen readers once typing pauses.",
+    "placeholders": {
+      "matches": {
+        "type": "String",
+        "example": "14 matches"
+      },
+      "sections": {
+        "type": "String",
+        "example": "5 sections"
+      }
+    }
+  },
+  "userGuideFindNoMatches": "No matches in this guide",
+  "@userGuideFindNoMatches": {
+    "description": "The result count on the This guide tab of the user guide's Find when the open guide does not contain the words typed (#3086). Announced to screen readers."
+  },
+  "userGuideFindHeadingCount": "{count, plural, =1{1 heading matches} other{{count} headings match}}",
+  "@userGuideFindHeadingCount": {
+    "description": "The result count above the All guides results of the user guide's Find (#3086): how many guide headings contain the words typed. Announced to screen readers once typing pauses.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "5"
+      }
+    }
+  },
+  "userGuideFindNoHeadings": "No headings match",
+  "@userGuideFindNoHeadings": {
+    "description": "The result count on the All guides tab of the user guide's Find when no guide heading contains the words typed (#3086). Announced to screen readers."
+  },
+  "userGuideFindSearchText": "Search the text of this guide",
+  "@userGuideFindSearchText": {
+    "description": "The one row shown on the All guides tab of the user guide's Find when no heading matches (#3086): it switches to the This guide tab and searches the open guide's text for the same words. The open guide's name is shown under it."
+  },
+  "userGuideFindOpened": "{heading}, {guide}",
+  "@userGuideFindOpened": {
+    "description": "Announced to screen readers when a Find result is chosen in the user guide (#3086) and the guide scrolls to that heading. {heading} is the heading, {guide} the guide's name.",
+    "placeholders": {
+      "heading": {
+        "type": "String",
+        "example": "Write figures"
+      },
+      "guide": {
+        "type": "String",
+        "example": "Authoring"
+      }
+    }
+  },
   "shorthandMappingsTitle": "Figure shorthands",
   "@shorthandMappingsTitle": {
     "description": "App-bar title for the figure-shorthand mappings manager."

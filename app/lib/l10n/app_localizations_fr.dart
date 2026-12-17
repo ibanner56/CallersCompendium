@@ -11691,6 +11691,79 @@ class AppLocalizationsFr extends AppLocalizations {
   String get userGuideEnglishOnly => 'Le guide d’utilisation est en anglais.';
 
   @override
+  String get userGuideFind => 'Rechercher dans ce guide';
+
+  @override
+  String get userGuideFindClose => 'Fermer la recherche';
+
+  @override
+  String get userGuideFindHintThisGuide => 'Rechercher dans ce guide';
+
+  @override
+  String get userGuideFindHintAllGuides => 'Rechercher un titre';
+
+  @override
+  String get userGuideFindClear => 'Effacer la recherche';
+
+  @override
+  String get userGuideFindThisGuide => 'Ce guide';
+
+  @override
+  String get userGuideFindAllGuides => 'Tous les guides';
+
+  @override
+  String userGuideFindMatches(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count résultats',
+      one: '$count résultat',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String userGuideFindSections(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count sections',
+      one: '$count section',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String userGuideFindMatchCount(String matches, String sections) {
+    return '$matches dans $sections';
+  }
+
+  @override
+  String get userGuideFindNoMatches => 'Aucun résultat dans ce guide';
+
+  @override
+  String userGuideFindHeadingCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count titres correspondent',
+      one: '$count titre correspond',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get userGuideFindNoHeadings => 'Aucun titre ne correspond';
+
+  @override
+  String get userGuideFindSearchText => 'Rechercher dans le texte de ce guide';
+
+  @override
+  String userGuideFindOpened(String heading, String guide) {
+    return '$heading, $guide';
+  }
+
+  @override
   String get shorthandMappingsTitle => 'Abréviations de figures';
 
   @override

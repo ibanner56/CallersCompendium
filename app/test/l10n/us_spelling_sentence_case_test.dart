@@ -61,6 +61,8 @@ const _names = <String>[
   'Device Sync',
   'Custom Figures',
   'Perform',
+  // The user guide's Find (#3086), named as a control in the guides.
+  'Find',
   'Collection',
   'Programs',
   'Glossary',

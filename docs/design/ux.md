@@ -54,9 +54,10 @@ Visual design: Material 3 adaptive (Flutter), light/dark/high-contrast themes.*
   cursor): Ctrl/Cmd-S saves the open dance or program editor,
   Ctrl/Cmd-N opens a new dance, Ctrl/Cmd-F focuses the current tab's search box
   (the Collection, the Glossary or Settings; on a narrow-layout Settings
-  section page it goes back to the Settings search), and opens global search on
-  Programs, the Guide and over other pushed pages, Manage venues and the other
-  pages a Settings section opens included; Ctrl/Cmd-A selects every dance in the
+  section page it goes back to the Settings search), opens Find in the open
+  guide on the Guide (#3086; global search if no guide has loaded), and opens
+  global search on Programs and over other pushed pages, Manage venues and the
+  other pages a Settings section opens included; Ctrl/Cmd-A selects every dance in the
   Collection's current results (only while focus is in the list, never in a
   text field, and it never deselects), Ctrl/Cmd-, opens Settings, and Esc or
   Ctrl/Cmd-W goes back. A mouse's Back button goes back too, and a right-click

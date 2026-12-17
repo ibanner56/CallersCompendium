@@ -11026,6 +11026,66 @@
   "@userGuideEnglishOnly": {
     "x-sourceSha256": "323645d45d88a0a75b3b42ca39ac6e2b184b3355e3d96022d56b386a9becc6c1"
   },
+  "userGuideFind": "Zoeken in deze gids",
+  "@userGuideFind": {
+    "x-sourceSha256": "3a66da393d15f9afec0b25d63c3c0e6bca64274e3d1f1259b69c039643cd073f"
+  },
+  "userGuideFindClose": "Zoeken sluiten",
+  "@userGuideFindClose": {
+    "x-sourceSha256": "4c7dd73e4af7d97c296dc01ab37edd119e5ef22592cb6a302bd9dc9a55264873"
+  },
+  "userGuideFindHintThisGuide": "Zoeken in deze gids",
+  "@userGuideFindHintThisGuide": {
+    "x-sourceSha256": "3a66da393d15f9afec0b25d63c3c0e6bca64274e3d1f1259b69c039643cd073f"
+  },
+  "userGuideFindHintAllGuides": "Een kop zoeken",
+  "@userGuideFindHintAllGuides": {
+    "x-sourceSha256": "0dfad39c1f35ebf1ff6f42f824f7ce1302d4945b01cfc5f89d4a286820846bfd"
+  },
+  "userGuideFindClear": "Zoekopdracht wissen",
+  "@userGuideFindClear": {
+    "x-sourceSha256": "3b7ea51793e9d906afa06afb86252abb48e1125cc96a7f5efabcfd8597ea183a"
+  },
+  "userGuideFindThisGuide": "Deze gids",
+  "@userGuideFindThisGuide": {
+    "x-sourceSha256": "1d8917503dda7b5ffb412379b75ed8ae06ae21a9a16e8f8b1a6d62eb68b85b25"
+  },
+  "userGuideFindAllGuides": "Alle gidsen",
+  "@userGuideFindAllGuides": {
+    "x-sourceSha256": "0b5543efa44ab7b26e9689225054667a02f38404ee5ca2ae39ca337d3c850212"
+  },
+  "userGuideFindMatches": "{count, plural, =1{1 resultaat} other{{count} resultaten}}",
+  "@userGuideFindMatches": {
+    "x-sourceSha256": "093879bee16712d47a33f003b6d0f51f869e2b3ba4231bacca5df88511d4154a"
+  },
+  "userGuideFindSections": "{count, plural, =1{1 sectie} other{{count} secties}}",
+  "@userGuideFindSections": {
+    "x-sourceSha256": "5e64d7f1d70bce26ac7d86182e244c6901136d0ce6bd4e8913be31fe648a66f7"
+  },
+  "userGuideFindMatchCount": "{matches} in {sections}",
+  "@userGuideFindMatchCount": {
+    "x-sourceSha256": "ad4fc601bd2ea26d8524655e924f1d1991ef84b52bc93f5abe597c2618c224d1"
+  },
+  "userGuideFindNoMatches": "Geen resultaten in deze gids",
+  "@userGuideFindNoMatches": {
+    "x-sourceSha256": "c4ea263929d63e9bb2b5f88bcb1fd225a8758ebe442e7620ad4300d4915cd422"
+  },
+  "userGuideFindHeadingCount": "{count, plural, =1{1 kop komt overeen} other{{count} koppen komen overeen}}",
+  "@userGuideFindHeadingCount": {
+    "x-sourceSha256": "322a9a74899ac49c85386d71c177dcaafcb4119c332c0259c0110d3a030066f2"
+  },
+  "userGuideFindNoHeadings": "Geen koppen komen overeen",
+  "@userGuideFindNoHeadings": {
+    "x-sourceSha256": "14f4928fdc3a8f5a1c9896c3b2820a37419c2f9f90d0d073ef6b28397df10af1"
+  },
+  "userGuideFindSearchText": "Zoeken in de tekst van deze gids",
+  "@userGuideFindSearchText": {
+    "x-sourceSha256": "7b7247b80457620ac84733bb01c07bb55518aeb700699db30f4e68a09d6ca7db"
+  },
+  "userGuideFindOpened": "{heading}, {guide}",
+  "@userGuideFindOpened": {
+    "x-sourceSha256": "6e30e690ef4b33a18fed92c8dc7889201ef6f023a4e0abe3cb73b0ebf167ba34"
+  },
   "shorthandMappingsTitle": "Figuurafkortingen",
   "@shorthandMappingsTitle": {
     "x-sourceSha256": "6f5ff0b92387ef25b6fc9fcb3f26f31b8e74ac953fd6f80b0662a6947c45e901"
