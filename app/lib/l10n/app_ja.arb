@@ -8878,9 +8878,9 @@
   "@sharedImportFileContents": {
     "x-sourceSha256": "bcd0f7263696402abe156d9ab94e7b6ecbfc4e14509ab8d0f1920d42826a7fad"
   },
-  "sharedImportChoreographerCount": "{count, plural, other{振付者{count}人}}",
+  "sharedImportChoreographerCount": "{count, plural, other{作者{count}人}}",
   "@sharedImportChoreographerCount": {
-    "x-sourceSha256": "d4018182e6a23e51891a0f4bb6a3265cb8a3c9119923e6f7cb62c47efb4f3e42"
+    "x-sourceSha256": "171a003eb2a4565b2c1265095bd307f25b7ef6ca9988db00a03c988d994f8c5e"
   },
   "sharedImportDeletedTagCount": "{count, plural, other{削除済みタグ{count}件}}",
   "@sharedImportDeletedTagCount": {

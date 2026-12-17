@@ -11939,22 +11939,38 @@
   "sharedImportFileContents": "In this file · {count, plural, =1{1 item} other{{count} items}}",
   "@sharedImportFileContents": {
     "description": "Immutable decoded shared archive entity total above its category breakdown. File contents, not a promise of new records. Program slots are not separate items.",
-    "placeholders": { "count": { "type": "int" } }
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
   },
-  "sharedImportChoreographerCount": "{count, plural, =1{1 choreographer} other{{count} choreographers}}",
+  "sharedImportChoreographerCount": "{count, plural, =1{1 author} other{{count} authors}}",
   "@sharedImportChoreographerCount": {
     "description": "Choreographer entity count in a shared file's contents breakdown.",
-    "placeholders": { "count": { "type": "int" } }
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
   },
   "sharedImportDeletedTagCount": "{count, plural, =1{1 deleted tag} other{{count} deleted tags}}",
   "@sharedImportDeletedTagCount": {
     "description": "Deleted tag record count in a shared archive's entity breakdown, if present. Not a promise that importing deletes tags.",
-    "placeholders": { "count": { "type": "int" } }
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
   },
   "importReviewSkippedDances": "{count, plural, =1{1 dance skipped} other{{count} dances skipped}}",
   "@importReviewSkippedDances": {
     "description": "Dance rows omitted by the actual pending batch, including Skip and redundant ambiguity candidates, excluding previously committed rows.",
-    "placeholders": { "count": { "type": "int" } }
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
   },
   "sharedImportSaving": "Saving the shared collection…",
   "@sharedImportSaving": {

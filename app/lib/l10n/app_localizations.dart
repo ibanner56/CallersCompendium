@@ -13474,7 +13474,7 @@ abstract class AppLocalizations {
   /// Choreographer entity count in a shared file's contents breakdown.
   ///
   /// In en, this message translates to:
-  /// **'{count, plural, =1{1 choreographer} other{{count} choreographers}}'**
+  /// **'{count, plural, =1{1 author} other{{count} authors}}'**
   String sharedImportChoreographerCount(int count);
 
   /// Deleted tag record count in a shared archive's entity breakdown, if present. Not a promise that importing deletes tags.

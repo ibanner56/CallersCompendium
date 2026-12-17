@@ -9247,8 +9247,8 @@ class AppLocalizationsFr extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count chorégraphes',
-      one: '$count chorégraphe',
+      other: '$count auteurs',
+      one: '$count auteur',
     );
     return '$_temp0';
   }
@@ -9258,8 +9258,8 @@ class AppLocalizationsFr extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count étiquettes supprimées',
-      one: '$count étiquette supprimée',
+      other: '$count tags supprimés',
+      one: '$count tag supprimé',
     );
     return '$_temp0';
   }

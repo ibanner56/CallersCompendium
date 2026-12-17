@@ -9173,8 +9173,8 @@ class AppLocalizationsNl extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count choreografen',
-      one: '1 choreograaf',
+      other: '$count auteurs',
+      one: '1 auteur',
     );
     return '$_temp0';
   }

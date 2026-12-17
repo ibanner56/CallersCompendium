@@ -4916,7 +4916,7 @@ void main() {
         expect(find.text('In this file · 8 items'), findsOneWidget);
         expect(
           find.text(
-            '1 dance · 1 choreographer · 1 program · 1 venue · '
+            '1 dance · 1 author · 1 program · 1 venue · '
             '1 difficulty level · 1 published source · 1 custom field · 1 tag',
           ),
           findsOneWidget,

@@ -477,7 +477,7 @@ and its venue.
 
 Nothing is added until you confirm. You review the bundle as you would any
 other import, decide what to bring in, and commit. **In this file** counts the
-file's dances, choreographers, programs and other included records, not just
+file's dances, authors, programs and other included records, not just
 new dances. Its breakdown adds up to the file total; slots belong to their
 program and are not counted separately. Beside **Import**, the dance count
 reflects your pending choices, including changes to existing dances, with
