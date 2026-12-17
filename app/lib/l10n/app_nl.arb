@@ -9926,11 +9926,11 @@
   "@validationPhraseNamedEnglishOnly": {
     "x-sourceSha256": "b5f2d8332302489d86c74c678cda475666341fa2fe1ddac3da1322d7b85759c0"
   },
-  "validationOrphanedAlt": "Het alternatief op positie {position} heeft geen voorafgaande hoofdplek.",
+  "validationOrphanedAlt": "Het alternatief op positie {position} heeft geen voorafgaand primair slot.",
   "@validationOrphanedAlt": {
     "x-sourceSha256": "53e7ff8e20a76795c6f432fe3e38ed673af074c1f7aaaa670ff9b195249652ad"
   },
-  "validationOrphanedAltNamed": "Het alternatief op positie {position} (“{text}”) heeft geen voorafgaande hoofdplek.",
+  "validationOrphanedAltNamed": "Het alternatief op positie {position} (“{text}”) heeft geen voorafgaand primair slot.",
   "@validationOrphanedAltNamed": {
     "x-sourceSha256": "556675e41e6c61bda76f6f5498325734eaeb5ee0abd6b485efd07e05e4f83835"
   },

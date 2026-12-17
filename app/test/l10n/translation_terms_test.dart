@@ -89,7 +89,7 @@ void main() {
     'de': [
       _Term(
         slot,
-        RegExp(r'Eintr[aä]g|Pl[aä]tz(?!halter)'),
+        RegExp(r'Eintr[aä]g|[Pp]l[aä]tz(?!halter)|Programmpunkt'),
         'Slot',
         keys: notWordingSlot,
       ),
@@ -117,7 +117,7 @@ void main() {
       ),
     ],
     'nl': [
-      _Term(slot, RegExp(r'\b[Pp]lek'), 'slot', keys: notWordingSlot),
+      _Term(slot, RegExp(r'[Pp]lek'), 'slot', keys: notWordingSlot),
       // userFigureEditorParamNames lists reserved names typed in English.
       _Term(
         RegExp(r'\b[Bb]eats?\b'),
@@ -169,6 +169,31 @@ void main() {
     'nl': ['Plekken', '{beats} beats te veel', 'Nieuw eigen veld', 'Danssoort'],
     'ja': ['枠', 'メモ', '隊形のバランス'],
   };
+
+  // Each locale's slot rule must also catch the retired word inside a
+  // compound; `termExamples` cannot show this, as any one example passes.
+  const slotCompounds = <String, List<String>>{
+    'de': ['Programmplatz', 'Hauptplatz', 'Programmpunkt'],
+    'nl': ['hoofdplek'],
+    'da': ['hovedplads'],
+    'fr': ['emplacement principal'],
+    'ja': ['主枠'],
+  };
+
+  test('each slot rule catches its retired word inside a compound', () {
+    slotCompounds.forEach((locale, words) {
+      final rule = terms[locale]!.singleWhere(
+        (r) => identical(r.english, slot),
+      );
+      for (final word in words) {
+        expect(
+          rule.word.hasMatch(word),
+          isTrue,
+          reason: '[$locale] the slot rule misses "$word"',
+        );
+      }
+    });
+  });
 
   test('every retired pattern matches a known retired wording', () {
     retired.forEach((locale, patterns) {
