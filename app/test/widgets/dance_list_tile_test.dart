@@ -677,6 +677,16 @@ void main() {
       expect(textColours, everyElement(isNull));
       expect(details.style?.backgroundColor, isNull);
       expect(details.semanticsLabel, 'Becket (CW)');
+      // The dot is the only cue: the leading circle keeps the theme's colours.
+      final avatar = tester.widget<CircleAvatar>(find.byType(CircleAvatar));
+      expect(
+        avatar.backgroundColor,
+        AppTheme.light.colorScheme.secondaryContainer,
+      );
+      expect(
+        avatar.foregroundColor,
+        AppTheme.light.colorScheme.onSecondaryContainer,
+      );
     });
   });
 
