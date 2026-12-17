@@ -4,6 +4,7 @@ import 'package:compendium_core/compendium_core.dart';
 import 'package:compendium_core/testing.dart';
 import 'package:drift/drift.dart' as drift;
 import 'package:drift/native.dart';
+import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -90,6 +91,19 @@ Future<Dance> _saveAndRead(
   await tester.tap(find.byKey(const ValueKey('save-dance')));
   await tester.pumpAndSettle();
   return (await repos.dances.getById(id))!;
+}
+
+/// Whether primary focus is [finder]'s widget or inside it.
+bool _focusIsWithin(Finder finder) {
+  final focus = FocusManager.instance.primaryFocus;
+  if (focus == null || finder.evaluate().isEmpty) return false;
+  final target = finder.evaluate().first;
+  var found = false;
+  focus.context?.visitAncestorElements((e) {
+    if (e == target) found = true;
+    return !found;
+  });
+  return found || focus.context == target;
 }
 
 /// Pumps a trivial home that pushes the editor, so the editor's Save/pop flow
@@ -5800,7 +5814,7 @@ void main() {
     );
 
     testWidgets('on a phone, Save is the check icon, so the title keeps room '
-        'beside Undo, Redo and Delete', (tester) async {
+        'beside Undo, Redo and the ⋮ menu', (tester) async {
       final repos = openTestRepositories();
       await repos.dances.create(_dance(id: 'd1', title: 'Editable'));
       await _pumpEditor(tester, repos, danceId: 'd1');
@@ -5822,6 +5836,218 @@ void main() {
       );
       expect(find.byTooltip('Save'), findsOneWidget);
       expect(tester.takeException(), isNull);
+    });
+
+    group('on a phone, Delete lives in the ⋮ More actions menu (#3073)', () {
+      Future<void> pumpCompact(
+        WidgetTester tester,
+        CompendiumRepositories repos, {
+        String? danceId = 'd1',
+        TextScaler? textScaler,
+        double width = 360,
+      }) async {
+        await _pumpEditor(
+          tester,
+          repos,
+          danceId: danceId,
+          textScaler: textScaler,
+        );
+        // MediaQuery reads the view's size, not the test surface's.
+        await tester.binding.setSurfaceSize(Size(width, 800));
+        tester.view.physicalSize =
+            Size(width, 800) * tester.view.devicePixelRatio;
+        addTearDown(tester.view.resetPhysicalSize);
+        await tester.pumpAndSettle();
+      }
+
+      final overflow = find.byKey(
+        const ValueKey('dance-editor-actions-overflow'),
+      );
+      final deleteInBar = find.descendant(
+        of: find.byType(AppBar),
+        matching: find.byKey(const ValueKey('delete-dance')),
+      );
+
+      testWidgets('the bar has no direct Delete; Save is still last', (
+        tester,
+      ) async {
+        final repos = openTestRepositories();
+        await repos.dances.create(_dance(id: 'd1', title: 'Doomed Dance'));
+        await pumpCompact(tester, repos);
+
+        expect(deleteInBar, findsNothing);
+        expect(overflow, findsOneWidget);
+        expect(
+          find.descendant(
+            of: find.byType(AppBar),
+            matching: find.byKey(const ValueKey('undo-button')),
+          ),
+          findsOneWidget,
+        );
+        // Save is the right-most action; the ⋮ sits left of it.
+        final save = tester.getTopLeft(
+          find.byKey(const ValueKey('save-dance')),
+        );
+        expect(save.dx, greaterThan(tester.getTopLeft(overflow).dx));
+        expect(
+          save.dx,
+          greaterThan(
+            tester.getTopLeft(find.byKey(const ValueKey('redo-button'))).dx,
+          ),
+        );
+        expect(tester.takeException(), isNull);
+      });
+
+      testWidgets('⋮ opens, and its Delete dance item deletes', (tester) async {
+        final repos = openTestRepositories();
+        await repos.dances.create(_dance(id: 'd1', title: 'Doomed Dance'));
+        await pumpCompact(tester, repos);
+
+        expect(find.byTooltip('More actions'), findsOneWidget);
+        await tester.tap(overflow);
+        await tester.pumpAndSettle();
+        final item = find.byKey(const ValueKey('delete-dance'));
+        expect(item, findsOneWidget);
+        expect(
+          find.descendant(of: item, matching: find.text('Delete dance')),
+          findsOneWidget,
+        );
+        await tester.tap(item);
+        await tester.pumpAndSettle();
+
+        expect(find.byType(DanceEditorScreen), findsNothing);
+        expect(find.byKey(const ValueKey('deleted-snackbar')), findsOneWidget);
+        final deleted = await repos.dances.getById('d1', includeDeleted: true);
+        expect(deleted!.deletedAt, isNotNull);
+      });
+
+      testWidgets('Escape closes the menu: no delete, edits kept, focus back '
+          'on ⋮', (tester) async {
+        final repos = openTestRepositories();
+        await repos.dances.create(_dance(id: 'd1', title: 'Keep Me'));
+        await pumpCompact(tester, repos);
+        await tester.enterText(
+          find.byKey(const ValueKey('title-field')),
+          'Edited title',
+        );
+        await tester.pump();
+
+        // Open by keyboard, as a keyboard user would: Flutter returns focus
+        // to whatever held it when the menu opened.
+        var reached = false;
+        for (var i = 0; i < 60 && !reached; i++) {
+          await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+          await tester.pump();
+          reached = _focusIsWithin(overflow);
+        }
+        expect(reached, isTrue, reason: 'Tab never reached the ⋮ menu');
+        await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+        await tester.pumpAndSettle();
+        expect(find.byKey(const ValueKey('delete-dance')), findsOneWidget);
+        await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+        await tester.pumpAndSettle();
+
+        expect(find.byKey(const ValueKey('delete-dance')), findsNothing);
+        expect(find.byType(DanceEditorScreen), findsOneWidget);
+        expect((await repos.dances.getById('d1'))!.deletedAt, isNull);
+        expect(find.text('Edited title'), findsOneWidget);
+        expect(_focusIsWithin(overflow), isTrue);
+      });
+
+      testWidgets('a tap outside closes the menu without deleting', (
+        tester,
+      ) async {
+        final repos = openTestRepositories();
+        await repos.dances.create(_dance(id: 'd1', title: 'Keep Me'));
+        await pumpCompact(tester, repos);
+
+        await tester.tap(overflow);
+        await tester.pumpAndSettle();
+        await tester.tapAt(const Offset(5, 700));
+        await tester.pumpAndSettle();
+
+        expect(find.byKey(const ValueKey('delete-dance')), findsNothing);
+        expect(find.byType(DanceEditorScreen), findsOneWidget);
+        expect((await repos.dances.getById('d1'))!.deletedAt, isNull);
+      });
+
+      testWidgets(
+        'keyboard: Tab to ⋮, Enter opens, Enter on the item deletes',
+        (tester) async {
+          final repos = openTestRepositories();
+          await repos.dances.create(_dance(id: 'd1', title: 'Doomed Dance'));
+          await pumpCompact(tester, repos);
+
+          // Tab until the ⋮ holds focus (it is reachable in the bar's order).
+          var reached = false;
+          for (var i = 0; i < 60 && !reached; i++) {
+            await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+            await tester.pump();
+            reached = _focusIsWithin(overflow);
+          }
+          expect(reached, isTrue, reason: 'Tab never reached the ⋮ menu');
+          await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+          await tester.pumpAndSettle();
+          expect(find.byKey(const ValueKey('delete-dance')), findsOneWidget);
+          await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
+          await tester.pump();
+          await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+          await tester.pumpAndSettle();
+
+          expect(find.byType(DanceEditorScreen), findsNothing);
+          final deleted = await repos.dances.getById(
+            'd1',
+            includeDeleted: true,
+          );
+          expect(deleted!.deletedAt, isNotNull);
+        },
+      );
+
+      testWidgets('a new dance has no ⋮ and no Delete', (tester) async {
+        final repos = openTestRepositories();
+        await pumpCompact(tester, repos, danceId: null);
+
+        expect(overflow, findsNothing);
+        expect(find.byKey(const ValueKey('delete-dance')), findsNothing);
+        expect(find.byKey(const ValueKey('save-dance')), findsOneWidget);
+      });
+
+      testWidgets('at 600 dp the bar keeps the direct Delete, no ⋮', (
+        tester,
+      ) async {
+        final repos = openTestRepositories();
+        await repos.dances.create(_dance(id: 'd1', title: 'Doomed Dance'));
+        await pumpCompact(tester, repos, width: 600);
+
+        expect(deleteInBar, findsOneWidget);
+        expect(overflow, findsNothing);
+      });
+
+      testWidgets('2x text at 320 dp with the draft-failure marker does not '
+          'overflow', (tester) async {
+        final failing = openTestRepositoriesWithFailingSettings();
+        failing.settings.failWrites = false;
+        await failing.repos.dances.create(
+          _dance(id: 'd1', title: 'Doomed Dance'),
+        );
+        await pumpCompact(
+          tester,
+          failing.repos,
+          width: 320,
+          textScaler: const TextScaler.linear(2),
+        );
+        failing.settings.failWrites = true;
+        await tester.enterText(
+          find.byKey(const ValueKey('title-field')),
+          'First',
+        );
+        await tester.pump(const Duration(milliseconds: 600));
+        await tester.pump();
+
+        expect(find.byKey(const ValueKey('draft-not-saved')), findsOneWidget);
+        expect(overflow, findsOneWidget);
+        expect(tester.takeException(), isNull);
+      });
     });
 
     testWidgets(
