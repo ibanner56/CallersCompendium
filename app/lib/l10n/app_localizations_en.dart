@@ -8944,6 +8944,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get importReviewCustom => 'Unrecognized';
 
   @override
+  String get importReviewNoFigures => 'No figures';
+
+  @override
   String get importReviewOptionNewDance => 'New dance';
 
   @override

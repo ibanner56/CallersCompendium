@@ -9100,6 +9100,9 @@ class AppLocalizationsFr extends AppLocalizations {
   String get importReviewCustom => 'Non reconnue';
 
   @override
+  String get importReviewNoFigures => 'Aucune figure';
+
+  @override
   String get importReviewOptionNewDance => 'Nouvelle danse';
 
   @override

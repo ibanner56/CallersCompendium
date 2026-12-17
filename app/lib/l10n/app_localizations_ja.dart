@@ -8623,6 +8623,9 @@ class AppLocalizationsJa extends AppLocalizations {
   String get importReviewCustom => '認識できない';
 
   @override
+  String get importReviewNoFigures => 'フィギュアなし';
+
+  @override
   String get importReviewOptionNewDance => '新しいダンス';
 
   @override

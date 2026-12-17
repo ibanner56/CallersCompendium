@@ -9031,6 +9031,9 @@ class AppLocalizationsNl extends AppLocalizations {
   String get importReviewCustom => 'Niet herkend';
 
   @override
+  String get importReviewNoFigures => 'Geen figuren';
+
+  @override
   String get importReviewOptionNewDance => 'Nieuwe dans';
 
   @override

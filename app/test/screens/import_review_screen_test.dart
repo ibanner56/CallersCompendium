@@ -11,6 +11,7 @@ import 'package:compendium_app/src/data/import_work_runner.dart';
 import 'package:compendium_app/src/data/repositories_scope.dart';
 import 'package:compendium_app/src/data/sync_writer_lifecycle_scope.dart';
 import 'package:compendium_app/src/screens/dance_editor_screen.dart';
+import 'package:compendium_app/src/screens/dance_detail_screen.dart';
 import 'package:compendium_app/src/screens/import_review_screen.dart';
 import 'package:compendium_app/src/widgets/figure_diff_view.dart';
 import 'package:compendium_core/compendium_core.dart';
@@ -20,6 +21,7 @@ import 'package:drift/native.dart';
 import 'package:compendium_app/src/widgets/app_dropdown_field.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:flutter/rendering.dart' show RenderParagraph;
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 
@@ -4450,6 +4452,311 @@ void main() {
       );
     }
 
+    List<Dance> qualityDances() {
+      final structured = testFigure(move: 'swing');
+      final custom = testFigure(
+        move: customMove,
+        params: {'text': 'A fanciful mystery call'},
+      );
+      return [
+        _dance('q0', 'Notes-only dance').copyWith(
+          callingNotes: 'Invite everyone to share a favorite dance memory.',
+        ),
+        _dance('q1', 'All-custom dance', figures: [custom]),
+        _dance(
+          'q2',
+          'Partly recognized',
+          figures: [structured, custom, structured],
+        ),
+        _dance(
+          'q3',
+          'Fully structured',
+          figures: [structured, structured, structured],
+        ),
+      ];
+    }
+
+    Finder qualityRow(String title) =>
+        find.ancestor(of: find.text(title), matching: find.byType(Card));
+
+    testWidgets('A13: four quality labels describe figures and preserve notes '
+        'through import and detail', (tester) async {
+      final semantics = tester.ensureSemantics();
+      final repos = openTestRepositories();
+      final dances = qualityDances();
+      final archive = CompendiumArchive(
+        exportedAt: DateTime.utc(2026, 12, 16),
+        dances: dances,
+      );
+      await pumpShared(tester, repos, bundleFor(archive));
+      final labels = [
+        'No figures',
+        'Unrecognized',
+        '2/3 structured',
+        '3/3 structured',
+      ];
+      for (var i = 0; i < dances.length; i++) {
+        final row = qualityRow(dances[i].title);
+        expect(row, findsOneWidget);
+        expect(
+          find.descendant(of: row, matching: find.text(labels[i])),
+          findsOneWidget,
+        );
+        expect(
+          find.descendant(of: row, matching: find.bySemanticsLabel(labels[i])),
+          findsOneWidget,
+        );
+      }
+      expect(find.text('Will import: 4 dances (of 4)'), findsOneWidget);
+      final notesRow = qualityRow(dances.first.title);
+      expect(
+        tester.getCenter(find.text(dances.first.title)).dy,
+        tester
+            .getCenter(
+              find.descendant(of: notesRow, matching: find.byType(Chip)),
+            )
+            .dy,
+      );
+      expect(
+        find.descendant(
+          of: notesRow,
+          matching: find.byKey(const ValueKey('import-row-0-skip')),
+        ),
+        findsOneWidget,
+      );
+      await tester.tap(find.byKey(const ValueKey('import-commit-button')));
+      await tester.pumpAndSettle();
+      final imported = await repos.dances.listAll();
+      expect(imported, hasLength(4));
+      final notesDance = imported.singleWhere(
+        (d) => d.title == dances.first.title,
+      );
+      expect(notesDance.callingNotes, dances.first.callingNotes);
+      expect(figuresOf(notesDance), isEmpty);
+      for (final original in dances.skip(1)) {
+        expect(
+          figuresOf(imported.singleWhere((d) => d.title == original.title)),
+          figuresOf(original),
+        );
+      }
+      final dialect = ValueNotifier(Dialect.larksRobins);
+      addTearDown(dialect.dispose);
+      await tester.pumpWidget(
+        MaterialApp(
+          key: const ValueKey('a13-detail'),
+          localizationsDelegates: testLocalizationsDelegates,
+          supportedLocales: testSupportedLocales,
+          home: RepositoriesScope(
+            repositories: repos,
+            child: ActiveDialectScope(
+              notifier: dialect,
+              child: DanceDetailScreen(danceId: notesDance.id),
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(
+        find.text(dances.first.callingNotes, findRichText: true),
+        findsOneWidget,
+      );
+      semantics.dispose();
+    });
+
+    for (final locale in ['en', 'da', 'de', 'fr', 'ja', 'nl']) {
+      testWidgets('A13: $locale quality labels fit narrow large-text rows', (
+        tester,
+      ) async {
+        final semantics = tester.ensureSemantics();
+        final repos = openTestRepositories();
+        final dances = qualityDances();
+        final l10n = lookupAppLocalizations(Locale(locale));
+        await pumpShared(
+          tester,
+          repos,
+          bundleFor(
+            CompendiumArchive(
+              exportedAt: DateTime.utc(2026, 12, 16),
+              dances: dances,
+            ),
+          ),
+          locale: Locale(locale),
+          size: const Size(320, 1100),
+          textScale: 1.8,
+        );
+        expect(tester.takeException(), isNull);
+        final labels = [
+          l10n.importReviewNoFigures,
+          l10n.importReviewCustom,
+          l10n.importReviewStructured(2, 3),
+          l10n.importReviewStructured(3, 3),
+        ];
+        for (var i = 0; i < dances.length; i++) {
+          final row = qualityRow(dances[i].title);
+          await tester.ensureVisible(row);
+          await tester.pumpAndSettle();
+          final label = find.descendant(
+            of: row,
+            matching: find.text(labels[i]),
+          );
+          expect(label, findsOneWidget);
+          expect(
+            find.descendant(
+              of: row,
+              matching: find.bySemanticsLabel(labels[i]),
+            ),
+            findsOneWidget,
+          );
+          final text = tester.widget<Text>(label);
+          expect(text.maxLines, isNull);
+          expect(text.overflow, isNot(TextOverflow.ellipsis));
+          final bounds = tester.getRect(label);
+          final rowBounds = tester.getRect(row);
+          expect(bounds.left, greaterThanOrEqualTo(rowBounds.left));
+          expect(bounds.right, lessThanOrEqualTo(rowBounds.right));
+          expect(bounds.top, greaterThanOrEqualTo(rowBounds.top));
+          expect(bounds.bottom, lessThanOrEqualTo(rowBounds.bottom));
+          final paragraph = tester.renderObject<RenderParagraph>(label);
+          expect(paragraph.didExceedMaxLines, isFalse);
+          final glyphs = paragraph.getBoxesForSelection(
+            TextSelection(baseOffset: 0, extentOffset: labels[i].length),
+          );
+          expect(glyphs, isNotEmpty);
+          for (final box in glyphs) {
+            expect(box.left, greaterThanOrEqualTo(-0.1));
+            expect(box.right, lessThanOrEqualTo(paragraph.size.width + 0.1));
+            expect(box.bottom, lessThanOrEqualTo(paragraph.size.height + 0.1));
+          }
+        }
+        semantics.dispose();
+      });
+    }
+
+    testWidgets('A13: unreadable and contradictory zero scores are not empty', (
+      tester,
+    ) async {
+      final l10n = lookupAppLocalizations(const Locale('en'));
+      final repos = openTestRepositories();
+      final dances = [
+        Dance(
+          id: 'unreadable',
+          title: 'Unreadable source',
+          figuresSource: const UnreadableFigures('[1]'),
+          createdAt: DateTime.utc(2026, 1, 1),
+          updatedAt: DateTime.utc(2026, 1, 1),
+        ),
+        _dance(
+          'nonempty',
+          'Nonempty source',
+          figures: [testFigure(move: 'swing')],
+        ),
+        _dance('empty-scored', 'Empty source with nonzero score'),
+      ];
+      await pumpShared(
+        tester,
+        repos,
+        bundleFor(
+          CompendiumArchive(
+            exportedAt: DateTime.utc(2026, 12, 16),
+            dances: dances,
+          ),
+        ),
+        adapterFactory: _QualityBoundaryAdapter.new,
+      );
+      final unreadable = qualityRow('Unreadable source');
+      expect(
+        find.descendant(
+          of: unreadable,
+          matching: find.text(l10n.danceFiguresUnreadable),
+        ),
+        findsOneWidget,
+      );
+      for (final dance in dances) {
+        expect(
+          find.descendant(
+            of: qualityRow(dance.title),
+            matching: find.text('No figures'),
+          ),
+          findsNothing,
+        );
+      }
+      expect(
+        find.descendant(
+          of: qualityRow('Nonempty source'),
+          matching: find.text(l10n.importReviewStructured(0, 0)),
+        ),
+        findsOneWidget,
+      );
+      expect(
+        find.descendant(
+          of: qualityRow('Empty source with nonzero score'),
+          matching: find.text(l10n.importReviewStructured(3, 3)),
+        ),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets(
+      'A13: malformed JSON is rejected and record warnings stay separate',
+      (tester) async {
+        final repos = openTestRepositories();
+        final payload =
+            jsonDecode(
+                  _archivePayload([
+                    _dance(
+                      'good',
+                      'Readable notes',
+                    ).copyWith(callingNotes: 'Keep this note.'),
+                    _dance('bad', 'Damaged record'),
+                  ]),
+                )
+                as Map<String, dynamic>;
+        final records = payload['dances'] as List<dynamic>;
+        (records.singleWhere((d) => d['id'] == 'bad')
+            as Map<String, dynamic>)['figures'] = [
+          1,
+        ];
+        expect(
+          () => GenericJsonAdapter().parse(
+            RawRecord(
+              source: ProvenanceSource.json,
+              payload: jsonEncode({
+                ...payload,
+                'dances': [records.singleWhere((d) => d['id'] == 'bad')],
+              }),
+              contentType: 'application/json',
+            ),
+          ),
+          throwsA(
+            isA<ImportError>().having(
+              (e) => e.stage,
+              'stage',
+              ImportStage.parse,
+            ),
+          ),
+        );
+        await _pump(
+          tester,
+          repos,
+          payload: 'test',
+          adapterFactory: _PartlyBrokenAdapter.new,
+        );
+        await _toReview(tester);
+        expect(
+          find.byKey(const ValueKey('import-batch-errors')),
+          findsOneWidget,
+        );
+        expect(
+          find.descendant(
+            of: qualityRow('Good One'),
+            matching: find.text('No figures'),
+          ),
+          findsOneWidget,
+        );
+        expect(find.text('Will import: 1 dance (of 1)'), findsOneWidget);
+      },
+    );
+
     // The same update-first banner the pasted-file path shows (IMP-10): once,
     // for the whole bundle, with no per-row decoding note beside it.
     void expectNewerVersionBannerOnly(AppLocalizations l10n) {
@@ -6312,6 +6619,19 @@ class _CapturingAdapter implements SourceAdapter {
     ),
     raw: raw,
   );
+}
+
+// Exercise the renderer's typed boundary without changing real adapter admission.
+class _QualityBoundaryAdapter extends GenericJsonAdapter {
+  @override
+  StructuredDraft parse(RawRecord raw) {
+    final draft = super.parse(raw);
+    return draft.copyWith(
+      quality: draft.dance.id == 'empty-scored'
+          ? const ParseQuality(totalFigures: 3, customFigures: 0)
+          : ParseQuality.perfect,
+    );
+  }
 }
 
 class _FailingAdapter implements SourceAdapter {

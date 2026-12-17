@@ -11794,6 +11794,10 @@
   "@importReviewCustom": {
     "description": "Quality chip label when a dance's figures are fully custom (unstructured)."
   },
+  "importReviewNoFigures": "No figures",
+  "@importReviewNoFigures": {
+    "description": "Neutral import review quality chip for a successfully decoded empty figure list with zero figures to score. Notes may still be present. Never used for unreadable figures."
+  },
   "importReviewOptionNewDance": "New dance",
   "@importReviewOptionNewDance": {
     "description": "Per-record option: import this record as a brand-new dance."

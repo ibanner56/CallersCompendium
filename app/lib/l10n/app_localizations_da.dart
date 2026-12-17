@@ -8986,6 +8986,9 @@ class AppLocalizationsDa extends AppLocalizations {
   String get importReviewCustom => 'Ukendt';
 
   @override
+  String get importReviewNoFigures => 'Ingen figurer';
+
+  @override
   String get importReviewOptionNewDance => 'Ny dans';
 
   @override
