@@ -14555,6 +14555,49 @@ class AppLocalizationsDa extends AppLocalizations {
       'Honoraret er skjult i Indstillinger, så det er udeladt. Slå »Vis honorar« til under Indstillinger ▸ Program for at tage det med.';
 
   @override
+  String exportProgramsCsvSummaryPrograms(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Filen har $count programmer i listens rækkefølge.',
+      one: 'Filen har 1 program.',
+      zero: 'Filen har ingen programmer.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String exportProgramsCsvSummaryArchived(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count af dem er arkiveret.',
+      one: '1 af dem er arkiveret.',
+      zero: 'Ingen af dem er arkiveret.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get exportProgramsCsvSummaryNotes =>
+      'Den indeholder hvert programs noter.';
+
+  @override
+  String get exportProgramsCsvIncludePay => 'Tag honorar med i denne fil';
+
+  @override
+  String exportProgramsCsvPayRecorded(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count programmer har et honorar registreret.',
+      one: '1 program har et honorar registreret.',
+      zero: 'Intet program i filen har et honorar registreret.',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get performSwapThisDance => 'Byt denne dans';
 
   @override

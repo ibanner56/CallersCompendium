@@ -41,6 +41,7 @@ import 'perform_program_screen.dart' show PerformResumeStore;
 import 'program_summary_screen.dart';
 import 'recently_deleted_screen.dart';
 import '../export/csv_export.dart';
+import '../export/programs_csv_export_dialog.dart' show ProgramsCsvChoicePicker;
 import '../widgets/adaptive_fab.dart';
 import '../widgets/programs_csv_export_action.dart';
 
@@ -90,10 +91,16 @@ class ProgramsListScreen extends StatefulWidget {
     this.onSelectedProgramHidden,
     this.calendarExportDelivery,
     this.csvExportDelivery = const CsvExportDelivery(),
+    this.csvChoicePicker,
   });
 
-  /// Delivers the **Export programs as CSV** file (#2333); a test seam.
+  /// Delivers the **Export programs as CSV** file (#2333); a test seam. Its
+  /// own `choicePicker` is not used: the export asks with [csvChoicePicker].
   final CsvExportDelivery csvExportDelivery;
+
+  /// Opens the programs CSV export dialog (#3075); a test seam that defaults
+  /// to `showProgramsCsvExportDialog`.
+  final ProgramsCsvChoicePicker? csvChoicePicker;
 
   final void Function(String programId)? onSelectProgram;
 
@@ -1248,6 +1255,7 @@ class _ProgramsListScreenState extends State<ProgramsListScreen> {
           p.id,
       ],
       delivery: widget.csvExportDelivery,
+      choicePicker: widget.csvChoicePicker,
       origin: origin,
       source: 'programs_list_screen._exportCsv',
     );

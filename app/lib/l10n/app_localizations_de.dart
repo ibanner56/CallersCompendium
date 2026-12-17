@@ -14672,6 +14672,49 @@ class AppLocalizationsDe extends AppLocalizations {
       'Die Gage ist in den Einstellungen ausgeblendet und fehlt daher. Schalte „Gage anzeigen“ unter Einstellungen ▸ Programm ein, um sie aufzunehmen.';
 
   @override
+  String exportProgramsCsvSummaryPrograms(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Die Datei enthält $count Programme in der Reihenfolge der Liste.',
+      one: 'Die Datei enthält 1 Programm.',
+      zero: 'Die Datei enthält keine Programme.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String exportProgramsCsvSummaryArchived(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count davon sind archiviert.',
+      one: '1 davon ist archiviert.',
+      zero: 'Keines davon ist archiviert.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get exportProgramsCsvSummaryNotes =>
+      'Die Datei enthält die Notizen jedes Programms.';
+
+  @override
+  String get exportProgramsCsvIncludePay => 'Gage in diese Datei aufnehmen';
+
+  @override
+  String exportProgramsCsvPayRecorded(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Programme haben eine Gage eingetragen.',
+      one: '1 Programm hat eine Gage eingetragen.',
+      zero: 'Kein Programm in der Datei hat eine Gage eingetragen.',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get performSwapThisDance => 'Diesen Tanz tauschen';
 
   @override

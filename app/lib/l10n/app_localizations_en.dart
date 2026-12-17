@@ -14496,6 +14496,49 @@ class AppLocalizationsEn extends AppLocalizations {
       'Pay is hidden in Settings, so it is left out. Turn on Show pay in Settings ▸ Program to include it.';
 
   @override
+  String exportProgramsCsvSummaryPrograms(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'The file has $count programs, in the list\'s order.',
+      one: 'The file has 1 program.',
+      zero: 'The file has no programs.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String exportProgramsCsvSummaryArchived(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count of them are archived.',
+      one: '1 of them is archived.',
+      zero: 'None of them is archived.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get exportProgramsCsvSummaryNotes =>
+      'It includes each program\'s notes.';
+
+  @override
+  String get exportProgramsCsvIncludePay => 'Include pay in this file';
+
+  @override
+  String exportProgramsCsvPayRecorded(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count programs have pay recorded.',
+      one: '1 program has pay recorded.',
+      zero: 'No program in this file has pay recorded.',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get performSwapThisDance => 'Swap this dance';
 
   @override

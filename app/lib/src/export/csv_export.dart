@@ -37,8 +37,9 @@ typedef CsvChoicePicker =
 /// JSON export's does. Dismissing the dialog returns `null`, which callers
 /// treat as Cancel.
 ///
-/// [notice], when given, is shown under the message: the programs CSV uses it
-/// to say that pay is left out because **Show pay** is off (#2333).
+/// [notice], when given, is shown under the message. The programs CSV, which
+/// used it to say pay is left out, has its own dialog now
+/// (`showProgramsCsvExportDialog`, #3075).
 Future<CsvExportChoice?> showCsvExportChoiceDialog(
   BuildContext context, {
   String? notice,
@@ -119,8 +120,9 @@ class CsvExportDelivery {
   /// Stages the file for the share sheet.
   final BundleFileWriter? fileWriter;
 
-  /// Asks how to deliver [csv], then saves or shares it as [fileName].
-  /// [notice] is passed to the choice dialog ([showCsvExportChoiceDialog]).
+  /// Asks how to deliver [csv], then saves or shares it as [fileName]
+  /// ([deliverChosen]). [notice] is passed to the choice dialog
+  /// ([showCsvExportChoiceDialog]).
   ///
   /// Each branch runs under [guardExport] with its own failure message, so a
   /// failure is logged and shown rather than escaping. [source] tags the
@@ -140,6 +142,31 @@ class CsvExportDelivery {
       notice: notice,
     );
     if (choice == null || !context.mounted) return;
+    await deliverChosen(
+      context,
+      choice,
+      csv: csv,
+      fileName: fileName,
+      subject: subject,
+      sharePositionOrigin: sharePositionOrigin,
+      source: source,
+    );
+  }
+
+  /// Saves or shares [csv] as [fileName] by a [choice] the caller already
+  /// asked for, with [deliver]'s guards and snackbars. [choicePicker] is not
+  /// consulted: the programs CSV export (#3075) asks with its own dialog,
+  /// because its file is built from what the user picks there.
+  Future<void> deliverChosen(
+    BuildContext context,
+    CsvExportChoice choice, {
+    required String csv,
+    required String fileName,
+    required String subject,
+    required Rect? sharePositionOrigin,
+    required String source,
+  }) async {
+    if (!context.mounted) return;
     final messenger = ScaffoldMessenger.of(context);
     final l10n = AppLocalizations.of(context);
     final save = saveInvoker ?? saveCsvFile;

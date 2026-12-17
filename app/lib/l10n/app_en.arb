@@ -19605,6 +19605,41 @@
   "@exportCsvPayHiddenNotice": {
     "description": "Shown in the export dialog of the programs CSV spreadsheet while the Show pay setting is off: the file has no pay columns. 'Show pay' is the setting's name (settingsProgramShowPayTitle)."
   },
+  "exportProgramsCsvSummaryPrograms": "{count, plural, =0{The file has no programs.} =1{The file has 1 program.} other{The file has {count} programs, in the list's order.}}",
+  "@exportProgramsCsvSummaryPrograms": {
+    "description": "Summary line in the programs CSV export dialog: how many programs (rows) the spreadsheet file will have. They are the programs the Programs list is showing.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "exportProgramsCsvSummaryArchived": "{count, plural, =0{None of them is archived.} =1{1 of them is archived.} other{{count} of them are archived.}}",
+  "@exportProgramsCsvSummaryArchived": {
+    "description": "Summary line in the programs CSV export dialog, after exportProgramsCsvSummaryPrograms: how many of the exported programs are archived.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "exportProgramsCsvSummaryNotes": "It includes each program's notes.",
+  "@exportProgramsCsvSummaryNotes": {
+    "description": "Summary line in the programs CSV export dialog: the spreadsheet file has a column with each program's notes."
+  },
+  "exportProgramsCsvIncludePay": "Include pay in this file",
+  "@exportProgramsCsvIncludePay": {
+    "description": "Checkbox in the programs CSV export dialog, shown while the Show pay setting is on and ticked by default. Unticked, this one spreadsheet file has no pay columns; the Show pay setting does not change."
+  },
+  "exportProgramsCsvPayRecorded": "{count, plural, =0{No program in this file has pay recorded.} =1{1 program has pay recorded.} other{{count} programs have pay recorded.}}",
+  "@exportProgramsCsvPayRecorded": {
+    "description": "Under the 'Include pay in this file' checkbox in the programs CSV export dialog: how many of the exported programs have a pay amount recorded. No amount is shown.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "performSwapThisDance": "Swap this dance",
   "@performSwapThisDance": {
     "description": "Button in Perform's Adjust program sheet, under the dance being called now: opens the swap sheet to replace it with another dance. The replaced dance is kept as an alternate."

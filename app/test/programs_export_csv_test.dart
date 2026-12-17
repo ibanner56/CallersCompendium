@@ -6,6 +6,8 @@ import 'package:compendium_app/src/data/backup_document.dart'
 import 'package:compendium_app/src/data/repositories_scope.dart';
 import 'package:compendium_app/src/data/show_program_pay_scope.dart';
 import 'package:compendium_app/src/export/csv_export.dart';
+import 'package:compendium_app/src/export/programs_csv.dart';
+import 'package:compendium_app/src/export/programs_csv_export_dialog.dart';
 import 'package:compendium_app/src/export/share_file.dart';
 import 'package:compendium_app/src/screens/app_shell_search_scope.dart';
 import 'package:compendium_app/src/screens/programs_list_screen.dart';
@@ -54,8 +56,8 @@ void main() {
       await repos.programs.softDelete('p3', at: DateTime.utc(2026, 3, 1));
 
       final exported = <String>[];
+      final summaries = <ProgramsCsvSummary>[];
       final delivery = CsvExportDelivery(
-        choicePicker: (context, {notice}) async => CsvExportChoice.save,
         saveInvoker: (csv, name) async {
           exported.add(csv);
           return JsonSaveResult(path: '', fileName: name);
@@ -79,7 +81,17 @@ void main() {
                   )
                 : scoped;
           },
-          home: ProgramsListScreen(csvExportDelivery: delivery),
+          home: ProgramsListScreen(
+            csvExportDelivery: delivery,
+            csvChoicePicker:
+                (context, {required summary, required showPay}) async {
+                  summaries.add(summary);
+                  return const ProgramsCsvExportChoice(
+                    CsvExportChoice.save,
+                    includePay: true,
+                  );
+                },
+          ),
         ),
       );
       await tester.pumpAndSettle();
@@ -97,6 +109,11 @@ void main() {
       expect(rows.map((r) => r['Title']), ['Alpha']);
       expect(rows.single['Pay'], '100.00');
       expect(rows.single['Currency'], 'USD');
+      expect(
+        [summaries.last.programs, summaries.last.archived],
+        [1, 0],
+        reason: 'Show archived off: the summary counts what is listed',
+      );
 
       await tester.tap(find.byKey(const ValueKey('programs-more-actions')));
       await tester.pumpAndSettle();
@@ -109,6 +126,11 @@ void main() {
         'Alpha',
         'Bravo',
       ], reason: 'in the list\'s own order (title, ascending)');
+      expect(
+        [summaries.last.programs, summaries.last.archived],
+        [2, 1],
+        reason: 'Show archived on: the archived one is counted',
+      );
 
       await tester.tap(find.byKey(const ValueKey('programs-sort-direction')));
       await tester.pumpAndSettle();
@@ -160,9 +182,24 @@ void main() {
       await tester.pumpAndSettle();
 
       final notice = find.byKey(const ValueKey('csv-export-notice'));
+      final includePay = find.byKey(const ValueKey('programs-csv-include-pay'));
       if (showPay) {
         expect(notice, findsNothing);
+        expect(
+          tester.widget<CheckboxListTile>(includePay).value,
+          isTrue,
+          reason: 'ticked by default',
+        );
+        expect(
+          tester
+              .widget<Text>(
+                find.byKey(const ValueKey('programs-csv-summary-pay')),
+              )
+              .data,
+          '1 program has pay recorded.',
+        );
       } else {
+        expect(includePay, findsNothing);
         expect(
           tester.widget<Text>(notice).data,
           startsWith('Pay is hidden in Settings'),
@@ -203,5 +240,130 @@ void main() {
       find.byKey(const ValueKey('programs-export-csv')),
     );
     expect(item.enabled, isFalse);
+  });
+
+  group('the real export dialog (#3075)', () {
+    Future<({List<String> saved, ValueNotifier<bool> showPay})> pumpList(
+      WidgetTester tester, {
+      Size size = const Size(600, 1200),
+      double textScale = 1,
+    }) async {
+      final repos = openTestRepositories();
+      await repos.programs.create(_program('p1', 'Alpha', pay: 12345));
+      await repos.programs.create(_program('p2', 'Bravo'));
+      final saved = <String>[];
+      final showPay = ValueNotifier<bool>(true);
+      addTearDown(showPay.dispose);
+      await tester.binding.setSurfaceSize(size);
+      addTearDown(() => tester.binding.setSurfaceSize(null));
+      await tester.pumpWidget(
+        MaterialApp(
+          localizationsDelegates: testLocalizationsDelegates,
+          supportedLocales: testSupportedLocales,
+          builder: (context, child) => MediaQuery(
+            data: MediaQuery.of(
+              context,
+            ).copyWith(textScaler: TextScaler.linear(textScale)),
+            child: RepositoriesScope(
+              repositories: repos,
+              child: ShowProgramPayScope(notifier: showPay, child: child!),
+            ),
+          ),
+          home: ProgramsListScreen(
+            csvExportDelivery: CsvExportDelivery(
+              saveInvoker: (csv, name) async {
+                saved.add(csv);
+                return JsonSaveResult(path: '', fileName: name);
+              },
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      return (saved: saved, showPay: showPay);
+    }
+
+    Future<void> openDialog(WidgetTester tester) async {
+      await tester.tap(find.byKey(const ValueKey('programs-more-actions')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const ValueKey('programs-export-csv')));
+      await tester.pumpAndSettle();
+    }
+
+    final includePay = find.byKey(const ValueKey('programs-csv-include-pay'));
+    final save = find.byKey(const ValueKey('csv-export-save'));
+
+    testWidgets('unticking pay leaves it out of that file; Show pay stays on '
+        'and the next export is ticked again and has pay', (tester) async {
+      final host = await pumpList(tester);
+      await openDialog(tester);
+      expect(
+        tester
+            .widget<Text>(
+              find.byKey(const ValueKey('programs-csv-summary-count')),
+            )
+            .data,
+        "The file has 2 programs, in the list's order.",
+      );
+      expect(
+        tester
+            .widget<Text>(
+              find.byKey(const ValueKey('programs-csv-summary-archived')),
+            )
+            .data,
+        'None of them is archived.',
+      );
+      expect(
+        find.byKey(const ValueKey('programs-csv-summary-notes')),
+        findsOneWidget,
+      );
+      await tester.tap(includePay);
+      await tester.pumpAndSettle();
+      expect(tester.widget<CheckboxListTile>(includePay).value, isFalse);
+      await tester.tap(save);
+      await tester.pumpAndSettle();
+
+      expect(host.showPay.value, isTrue);
+      final header = readRfc4180(host.saved.single).first;
+      expect(header, isNot(contains('Pay')));
+      expect(header, isNot(contains('Currency')));
+      expect(host.saved.single, isNot(contains('123.45')));
+
+      await openDialog(tester);
+      expect(tester.widget<CheckboxListTile>(includePay).value, isTrue);
+      await tester.tap(save);
+      await tester.pumpAndSettle();
+      expect(csvRecords(host.saved.last).map((r) => r['Pay']), ['123.45', '']);
+    });
+
+    testWidgets('Cancel saves nothing', (tester) async {
+      final host = await pumpList(tester);
+      await openDialog(tester);
+      await tester.tap(find.byKey(const ValueKey('csv-export-cancel')));
+      await tester.pumpAndSettle();
+      expect(host.saved, isEmpty);
+      expect(find.byType(AlertDialog), findsNothing);
+    });
+
+    testWidgets('at twice the text size on a 360 dp phone the dialog '
+        'scrolls to its actions without overflowing', (tester) async {
+      final host = await pumpList(
+        tester,
+        size: const Size(360, 640),
+        textScale: 2,
+      );
+      await openDialog(tester);
+      expect(tester.takeException(), isNull);
+      await tester.ensureVisible(includePay);
+      await tester.pumpAndSettle();
+      await tester.tap(includePay);
+      await tester.pumpAndSettle();
+      await tester.ensureVisible(save);
+      await tester.pumpAndSettle();
+      await tester.tap(save);
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull);
+      expect(readRfc4180(host.saved.single).first, isNot(contains('Pay')));
+    });
   });
 }

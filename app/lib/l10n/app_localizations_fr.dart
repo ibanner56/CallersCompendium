@@ -14742,6 +14742,49 @@ class AppLocalizationsFr extends AppLocalizations {
       'Le cachet est masqué dans les Paramètres, il est donc omis. Activez « Afficher le cachet » dans Paramètres ▸ Programme pour l’inclure.';
 
   @override
+  String exportProgramsCsvSummaryPrograms(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Le fichier contient $count programmes, dans l’ordre de la liste.',
+      one: 'Le fichier contient $count programme.',
+      zero: 'Le fichier ne contient aucun programme.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String exportProgramsCsvSummaryArchived(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count d’entre eux sont archivés.',
+      one: '1 d’entre eux est archivé.',
+      zero: 'Aucun n’est archivé.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get exportProgramsCsvSummaryNotes =>
+      'Il inclut les notes de chaque programme.';
+
+  @override
+  String get exportProgramsCsvIncludePay => 'Inclure le cachet dans ce fichier';
+
+  @override
+  String exportProgramsCsvPayRecorded(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count programmes ont un cachet enregistré.',
+      one: '1 programme a un cachet enregistré.',
+      zero: 'Aucun programme du fichier n’a de cachet enregistré.',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get performSwapThisDance => 'Échanger cette danse';
 
   @override

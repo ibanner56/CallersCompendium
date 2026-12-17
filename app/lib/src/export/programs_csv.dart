@@ -110,8 +110,7 @@ List<List<String>> buildProgramsCsvRows(
         }
       }
     }
-    final pay = program.payMinorUnits;
-    final currency = program.payCurrency;
+    final hasPay = programHasCsvPay(program);
     rows.add([
       program.title.trim(),
       switch (program.eventDate) {
@@ -129,10 +128,10 @@ List<List<String>> buildProgramsCsvRows(
       program.band?.trim() ?? '',
       program.dancerLevel?.trim() ?? '',
       if (includePay) ...[
-        pay != null && currency != null
-            ? formatPayMinorUnits(pay, currency)
+        hasPay
+            ? formatPayMinorUnits(program.payMinorUnits!, program.payCurrency!)
             : '',
-        pay != null && currency != null ? currency : '',
+        hasPay ? program.payCurrency! : '',
       ],
       program.notes.trim(),
       count.toString(),
@@ -140,6 +139,58 @@ List<List<String>> buildProgramsCsvRows(
     ]);
   }
   return rows;
+}
+
+/// Whether [program]'s row in the programs CSV has a pay amount: an amount
+/// and its currency are recorded ([Program] holds both or neither). The row
+/// builder and the export dialog's count ([ProgramsCsvSummary.withPay]) both
+/// ask this, so they agree.
+bool programHasCsvPay(Program program) =>
+    program.payMinorUnits != null && program.payCurrency != null;
+
+/// What a programs CSV export holds (#3075), for the export dialog: counts
+/// only, never an amount, a currency or a title.
+///
+/// [ProgramsCsvSummary.of] reads the programs the file is built from (the
+/// loaded rows, not the IDs asked for, so a program deleted while the export
+/// loaded is not counted), so the summary describes the file the caller then
+/// gets.
+class ProgramsCsvSummary {
+  const ProgramsCsvSummary({
+    required this.programs,
+    required this.archived,
+    required this.withPay,
+  });
+
+  /// Counts [programs] as the CSV writes them: pay is read from the
+  /// [sanitizeProgramForCsv] form the rows use, and the archived state from
+  /// the stored program, since the file itself leaves it out.
+  factory ProgramsCsvSummary.of(Iterable<Program> programs) {
+    var count = 0;
+    var archived = 0;
+    var withPay = 0;
+    for (final program in programs) {
+      count++;
+      if (program.archivedAt != null) archived++;
+      if (programHasCsvPay(sanitizeProgramForCsv(program))) withPay++;
+    }
+    return ProgramsCsvSummary(
+      programs: count,
+      archived: archived,
+      withPay: withPay,
+    );
+  }
+
+  /// The number of rows under the header.
+  final int programs;
+
+  /// How many of them are archived (only while **Show archived** is on can
+  /// this be more than zero).
+  final int archived;
+
+  /// How many of them have a pay amount in the file when pay is included
+  /// ([programHasCsvPay]).
+  final int withPay;
 }
 
 /// The file name for a programs CSV exported on [date]:

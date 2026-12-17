@@ -458,8 +458,13 @@ with [Bring in your own spreadsheet](./imports.md#bring-in-your-own-spreadsheet)
 To keep a list of your gigs in a spreadsheet, open the **Programs** list's
 **More actions** menu (⋮) and choose **Export programs as CSV**. It exports the
 programs the list is showing, in its order: archived programs are included only
-while **Show archived** is on. Choose **Save** or **Share** (**Save as…** on
-Linux), or **Cancel**.
+while **Show archived** is on.
+
+Before you save it, the export dialog sums up what the file holds: how many
+programs, how many of them are archived, and that each program's notes are
+included. While **Show pay** is on, it also says how many programs have pay
+recorded; it never shows an amount.
+Then choose **Save** or **Share** (**Save as…** on Linux), or **Cancel**.
 
 Each row is one program: its title, event date, status, the venue's name,
 caller, band, dancer level, **pay** (the amount and its currency), notes, the
@@ -476,10 +481,16 @@ with one exception: **it includes your pay**, because it is your own record of
 your gigs. It leaves out the venue's street address and contact people, the
 program's **Perform dialect** and whether you archived it.
 
+To send the spreadsheet to someone who shouldn't see your pay, untick
+**Include pay in this file** in the export dialog. That file then has no pay
+columns at all. The choice is for that one file: **Show pay** stays on, and the
+next export has the box ticked again.
+
 If you have turned off **Show pay** in
 [Settings ▸ Program ▸ Programs](./settings.md#programs), the spreadsheet has no
 pay columns at all, and the export dialog says that pay is hidden in Settings
-and so left out. Turn **Show pay** back on to include it.
+and so left out, instead of offering the checkbox. Turn **Show pay** back on to
+include it.
 
 ## Put programs in your calendar
 
@@ -809,7 +820,8 @@ thing asks you first.
   the [dances spreadsheet (CSV)](#export-dances-as-a-spreadsheet-csv) includes
   your star ratings, and the
   [programs spreadsheet](#export-programs-as-a-spreadsheet-csv) includes your pay,
-  unless you have turned off **Show pay**.
+  unless you have turned off **Show pay** or untick **Include pay in this
+  file** when you export it.
 
 - **Your notes on your own figures.** A shared file or code carries each of
   [your own new figures](./authoring.md#your-own-figures) its dances use, but
