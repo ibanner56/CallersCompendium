@@ -386,30 +386,21 @@ class _PanelToggle extends StatelessWidget {
         key: panel.key,
         focusNode: focusNode,
         backgroundColor: open && enabled ? scheme.secondaryContainer : null,
-        // No leading icon, and padding trimmed all round: the label and chevron
-        // say what the chip does, and the three tools plus a [trailing] control
-        // must share one row on a 390dp phone even with "Filters · 3" showing.
-        // The chevron already adds space at the end of the label.
+        // No icon, and padding trimmed all round: the label says what the
+        // chip does, and the three tools plus a [trailing] control must share
+        // one row on a 360dp phone even with "Filters · 3", "By phrase · 1"
+        // and "Advanced (on)" showing (#3087). Whether a tool is open shows in
+        // its filled background, in the panel opening right below it, and in
+        // the expanded state screen readers hear; a chevron here cost each
+        // tool 18dp the row did not have.
         padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xxs),
-        labelPadding: const EdgeInsetsDirectional.only(
-          start: AppSpacing.xxs,
-          end: 0,
-        ),
+        labelPadding: const EdgeInsets.symmetric(horizontal: AppSpacing.xxxs),
         // Fills the label slot (no widthFactor), so the chip's visible body grows
         // to the width the row gives it: the spare width becomes padding either
         // side of the centred label, not gaps between natural-width chips. A
         // widthFactor of 1 would make the chip shrink back to its natural width
         // and sit centred in the stretched tap target.
-        label: Center(
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Flexible(child: Text(panel.label)),
-              const SizedBox(width: 2),
-              Icon(open ? Icons.expand_less : Icons.expand_more, size: 16),
-            ],
-          ),
-        ),
+        label: Center(child: Text(panel.label)),
         onPressed: enabled ? onToggle : null,
       ),
     );

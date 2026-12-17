@@ -621,8 +621,8 @@ void main() {
       _dance('d1', 'Lantern Waltz', tagIds: ['t1', 't2', 't3']),
     );
     await _pumpScreen(tester, repos, size: const Size(360, 800));
+    // The longest English labels at once: By phrase is on too.
     final search = _builtSearch();
-    search.byPhrase.match.clear();
     search.facets
       ..setTag('t1', selected: true)
       ..setTag('t3', selected: true);
@@ -630,6 +630,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Filters · 3'), findsOneWidget);
+    expect(find.text('By phrase · 1'), findsOneWidget);
     expect(find.text('Advanced (on)'), findsOneWidget);
     final tools = [
       find.byKey(const ValueKey('filters-panel')),
