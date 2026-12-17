@@ -611,7 +611,7 @@ void main() {
         id: 'matching',
         figures: [
           figure,
-          Figure(
+          testFigure(
             move: 'swing',
             params: {
               'who': figure.params['who'] == 'partners'

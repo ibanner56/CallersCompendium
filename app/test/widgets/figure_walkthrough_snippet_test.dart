@@ -18,7 +18,6 @@ class _Host extends StatefulWidget {
     this.commitEnabled = true,
     this.libraryEnabled = true,
     this.locale = const Locale('en'),
-    this.textScale = 1,
   });
 
   final List<FigureDraft> drafts;
@@ -26,7 +25,6 @@ class _Host extends StatefulWidget {
   final bool commitEnabled;
   final bool libraryEnabled;
   final Locale locale;
-  final double textScale;
 
   @override
   State<_Host> createState() => _HostState();
@@ -41,12 +39,6 @@ class _HostState extends State<_Host> {
       locale: widget.locale,
       localizationsDelegates: testLocalizationsDelegates,
       supportedLocales: testSupportedLocales,
-      builder: (context, child) => MediaQuery(
-        data: MediaQuery.of(
-          context,
-        ).copyWith(textScaler: TextScaler.linear(widget.textScale)),
-        child: child!,
-      ),
       home: Scaffold(
         body: SingleChildScrollView(
           child: FigureListEditor(
@@ -95,12 +87,8 @@ class _HostState extends State<_Host> {
   WalkthroughSnippetLibrary get library => _library;
 }
 
-Future<void> _pump(
-  WidgetTester tester,
-  _Host host, {
-  double width = 1200,
-}) async {
-  await tester.binding.setSurfaceSize(Size(width, 2400));
+Future<void> _pump(WidgetTester tester, _Host host) async {
+  await tester.binding.setSurfaceSize(const Size(1200, 2400));
   addTearDown(() => tester.binding.setSurfaceSize(null));
   await tester.pumpWidget(host);
   await tester.pumpAndSettle();
@@ -174,17 +162,16 @@ void main() {
   testWidgets('only eligible writable figures promise a reusable default', (
     tester,
   ) async {
-    for (final move in ['custom', 'unknown_move', 'swing']) {
+    for (final figure in [
+      Figure(move: 'custom', params: {'text': 'An improvised step'}),
+      // invalid-fixture: unknown moves must never promise shared learning.
+      Figure(move: 'unknown_move'),
+      Figure(move: 'swing'),
+    ]) {
       final host = _Host(
-        drafts: [
-          FigureDraft.fromFigure(
-            move == 'custom'
-                ? Figure(move: 'custom', params: {'text': 'An improvised step'})
-                : Figure(move: move),
-          ),
-        ],
+        drafts: [FigureDraft.fromFigure(figure)],
         library: WalkthroughSnippetLibrary.empty,
-        commitEnabled: move != 'swing',
+        commitEnabled: figure.move != 'swing',
       );
       await _pump(tester, host);
       await _openFigure(tester, 0);

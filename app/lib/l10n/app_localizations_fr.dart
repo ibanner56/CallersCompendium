@@ -9707,7 +9707,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get danceEditorWalkthroughStepLocalHelper =>
-      'Cette étape reste propre à cette danse ; quitter ce champ n\'enregistre aucun texte par défaut réutilisable.';
+      'Cette étape reste propre à cette danse ; quitter ce champ n’enregistre aucun texte par défaut réutilisable.';
 
   @override
   String get danceEditorAddWordingOverride =>

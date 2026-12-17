@@ -9254,7 +9254,7 @@
   "@danceEditorWalkthroughStepOverrideHelper": {
     "x-sourceSha256": "084afb359cc4466877bb7651c875d3656ba15cda4c1d90a60ce1328703f61802"
   },
-  "danceEditorWalkthroughStepLocalHelper": "Cette étape reste propre à cette danse ; quitter ce champ n'enregistre aucun texte par défaut réutilisable.",
+  "danceEditorWalkthroughStepLocalHelper": "Cette étape reste propre à cette danse ; quitter ce champ n’enregistre aucun texte par défaut réutilisable.",
   "@danceEditorWalkthroughStepLocalHelper": {
     "x-sourceSha256": "c67708d64fd55a00d46f9557da44f48c8335afc4017596d6ceca83e630f935d2"
   },
