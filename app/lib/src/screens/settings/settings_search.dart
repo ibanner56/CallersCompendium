@@ -628,7 +628,16 @@ final List<SettingsSearchEntry> settingsSearchIndex = [
     'defaults.collectionCardFields',
     SettingsSection.defaults,
     (l) => l.settingsDefaultsCollectionCardHeader,
-    keywords: ['card', 'tile', 'list fields', 'display'],
+    keywords: [
+      'card',
+      'tile',
+      'list fields',
+      'display',
+      'row',
+      'dance row',
+      'dance rows',
+      'list details',
+    ],
   ),
   SettingsSearchEntry(
     'defaults.cardAuthors',

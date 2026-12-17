@@ -7582,6 +7582,50 @@ void main() {
   group('SettingsScreen — search', () {
     const searchField = ValueKey('settings-search');
 
+    for (final width in [390.0, 1000.0]) {
+      testWidgets(
+        'localized Collection card fields search reveals its controls at '
+        '$width dp',
+        (tester) async {
+          await _pumpSettings(
+            tester,
+            surfaceSize: Size(width, 600),
+            locale: const Locale('de'),
+          );
+          final l10n = AppLocalizations.of(
+            tester.element(find.byType(SettingsScreen)),
+          );
+          expect(
+            find.byKey(const ValueKey('defaults-tile-field-authors')),
+            findsNothing,
+          );
+          await tester.enterText(
+            find.byKey(searchField),
+            l10n.settingsDefaultsCollectionCardHeader,
+          );
+          await tester.pumpAndSettle();
+          await tester.tap(
+            find.byKey(
+              const ValueKey(
+                'settings-search-result-defaults.collectionCardFields',
+              ),
+            ),
+          );
+          await tester.pumpAndSettle();
+          expect(
+            find.text(l10n.settingsDefaultsCollectionCardHeader).hitTestable(),
+            findsOneWidget,
+          );
+          expect(
+            find
+                .byKey(const ValueKey('defaults-tile-field-authors'))
+                .hitTestable(),
+            findsOneWidget,
+          );
+        },
+      );
+    }
+
     for (final locale in const [Locale('en'), Locale('de')]) {
       for (final width in [390.0, 1000.0]) {
         for (final (id, form, labelOf)
