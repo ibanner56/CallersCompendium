@@ -3,7 +3,8 @@
   "user_visible": true,
   "app": {
     "fixed": [
-      "Perform now shows your calling notes first when a dance has notes but no figures, with a quieter \"No figures yet.\" after them. Calling notes that are only spaces or blank lines no longer show an empty \"Calling notes\" heading in Perform or on the dance page."
+      "Perform now shows your calling notes first when a dance has notes but no figures, with a quieter \"No figures yet.\" after them. Calling notes that are only spaces or blank lines no longer show an empty \"Calling notes\" heading in Perform or on the dance page.",
+      "Perform now points to a dance's walkthrough with a Show walkthrough button when the dance has a walkthrough but no figures, and the program summary marks a dance that has nothing to call from, or whose figures can't be read, with a short line under its row."
     ]
   }
 }

@@ -194,6 +194,26 @@ void main() {
     semantics.dispose();
   });
 
+  testWidgets('the card pointer opens the single-dance walkthrough overlay', (
+    tester,
+  ) async {
+    final dance = Dance(
+      id: 'prose',
+      title: 'Prose fixture',
+      walkthrough: 'Slow circle left',
+      status: DanceStatus.active,
+      createdAt: _now,
+      updatedAt: _now,
+    );
+    await _pumpPerform(tester, dance: dance);
+    expect(find.byType(PerformWalkthroughOverlay), findsNothing);
+    await tester.tap(
+      find.byKey(const ValueKey('perform-card-show-walkthrough')),
+    );
+    await tester.pumpAndSettle();
+    expect(find.byType(PerformWalkthroughOverlay), findsOneWidget);
+  });
+
   group('AppBar responsive overflow (issue #433)', () {
     // The single-dance Perform toolbar shares the responsive overflow with the
     // program view: on narrow phones secondary actions collapse into a "More

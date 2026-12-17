@@ -60,6 +60,10 @@ When a dance has calling notes but no figures, the notes take the figures'
 place, so a dance you teach from prose is ready to use. A quieter **No figures
 yet.** follows them, so you can still see that no figures are written down.
 A dance with neither notes nor figures shows only **No figures yet.**
+When such a dance has a [walkthrough](./collection.md), the card says **No
+figures yet. This dance has a walkthrough.** with a **Show walkthrough** button
+below it, which opens the same walkthrough as the button in the control band.
+Your calling notes, when there are any, still come first.
 
 If the app cannot read a dance's stored figures, the card says **These figures
 can't be read.** instead of **No figures yet.** Your calling notes (below the warning) and the

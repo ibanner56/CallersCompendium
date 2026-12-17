@@ -436,6 +436,14 @@ formation is always written on the row too. To turn the tints off, see
 [Settings ▸ Appearance ▸ Set lists](./settings.md#set-lists); to choose colors,
 see [Formation colors](./settings.md#formation-colors).
 
+A dance row on the summary can carry a short, quiet line under its details. It
+says **No figures, notes or walkthrough** when the dance has nothing at all to
+call from, and **These figures can't be read.** (with a warning icon, in the
+error color) when the app cannot read the dance's stored figures. A dance with
+only calling notes or only a walkthrough is not flagged, since many callers
+teach from prose. The line never blocks anything; the row opens and performs as
+usual.
+
 ### Fill a placeholder
 
 A program made from a template with a
