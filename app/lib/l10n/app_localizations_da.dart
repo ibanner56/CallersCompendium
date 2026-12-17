@@ -6471,7 +6471,7 @@ class AppLocalizationsDa extends AppLocalizations {
 
   @override
   String get programsHideAlternatesSubtitle =>
-      'Udelader ALT-slots fra oversigten, PDF og eksporteret sætliste. Byggeren viser stadig alt.';
+      'Udelader ALT-slots fra PDF og eksporteret sætliste, og fra oversigten, medmindre de er markeret som fremført. Byggeren viser stadig alt.';
 
   @override
   String get programsDialectFieldLabel => 'Dialekt til Fremfør';

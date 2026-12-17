@@ -1641,7 +1641,8 @@ class _ProgramSummaryPaneState extends State<ProgramSummaryPane> {
   /// Builds the read-only, ordered set list. Planned dances are numbered 1..n
   /// and the break is not; ALT alternates render indented beneath their
   /// primary with an icon + text label (never colour alone), per
-  /// `docs/design/ux.md` §4. Dance rows are tappable and open
+  /// `docs/design/ux.md` §4. With Hide alternates on, only alternates marked
+  /// performed remain. Dance rows are tappable and open
   /// [DanceDetailScreen], except a dance in Recently deleted; free-text slots
   /// are plain, non-interactive text. Editing/reordering stays behind the builder FAB.
   List<Widget> _buildSetList(Program program) {
@@ -1664,14 +1665,24 @@ class _ProgramSummaryPaneState extends State<ProgramSummaryPane> {
     // Planned dances are numbered and the break is not, as in the set list's
     // text and PDF (GIG-10).
     var ordinal = 0;
-    for (final group in program.outputGrouped) {
-      rows.add(
-        _slotRow(
-          group.primary,
-          ordinalLabel: group.primary.isPlannedDance ? '${++ordinal}' : null,
-        ),
-      );
-      for (final alt in group.alternates) {
+    // The summary is where marks are checked and corrected, so with Hide
+    // alternates on it still shows an alternate marked performed (it counts
+    // toward calling history); unmarked alternates stay hidden. Output
+    // ([Program.outputGrouped]: set list, PDF, exports) is unchanged.
+    bool shown(ProgramSlot s) =>
+        !program.hideAlternates || !s.isAlt || s.performedAt != null;
+    for (final group in program.grouped) {
+      // An orphaned leading ALT run is grouped under its first alternate, so
+      // a hidden primary must not hide the marked alternates after it.
+      if (shown(group.primary)) {
+        rows.add(
+          _slotRow(
+            group.primary,
+            ordinalLabel: group.primary.isPlannedDance ? '${++ordinal}' : null,
+          ),
+        );
+      }
+      for (final alt in group.alternates.where(shown)) {
         rows.add(_slotRow(alt, ordinalLabel: null, indented: true));
       }
     }

@@ -6440,9 +6440,9 @@
   "@programsHideAlternatesTitle": {
     "x-sourceSha256": "e42d7529d97c27b262b8945b6efcd767042acd059767bfde5f3ed29f06f3729a"
   },
-  "programsHideAlternatesSubtitle": "Laat ALT-slots weg uit de samenvatting, PDF en geëxporteerde setlijst. De opbouwer toont nog steeds elk slot.",
+  "programsHideAlternatesSubtitle": "Laat ALT-slots weg uit de PDF en geëxporteerde setlijst, en uit de samenvatting tenzij ze als uitgevoerd zijn gemarkeerd. De opbouwer toont nog steeds elk slot.",
   "@programsHideAlternatesSubtitle": {
-    "x-sourceSha256": "3a81a878fda6e77deb31302774e7d9b34c87a4f8f425caf5ceac7abf6eedaec3"
+    "x-sourceSha256": "5c08f01dfda525b3a48ae0b6f44c8430d15f4054aeda9953ced7fc3755dd55f1"
   },
   "programsDialectFieldLabel": "Dialect voor Uitvoeren",
   "@programsDialectFieldLabel": {

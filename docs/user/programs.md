@@ -524,8 +524,11 @@ A program carries the details of its event:
   **Performed** marks every unmarked planned dance performed, which writes
   [calling history](#track-what-you-have-called). Changing the status back later
   keeps the marks.
-- **Hide alternates in set list**, which leaves alternates out of the summary,
-  the PDF and exported set lists. The builder still shows every slot.
+- **Hide alternates in set list**, which leaves alternates out of the PDF and
+  exported set lists, and out of the summary unless you marked them performed.
+  A marked alternate stays on the summary, under its dance, so you can see which
+  dance you called; the PDF and exports still leave it out. The builder still
+  shows every slot.
 - **Perform dialect**, the [dialect](./dialects.md#give-a-program-its-own-dialect)
   [Perform mode](./glossary.md#perform-mode) uses for this program. Leave it on
   **Use app dialect** to follow your active dialect. Each dance uses the dialect
@@ -1124,6 +1127,10 @@ the status to **Performed** yourself also marks every planned dance.
 Adding a dance to a program that is already **Performed** doesn't mark the new
 slot. By default it still counts as a call; with **Require "mark performed" for
 calling history** on, it counts once you mark it.
+
+With **Hide alternates in set list** on, the summary still shows an alternate
+you marked performed, since it counts as a call. Alternates you haven't marked
+stay hidden.
 
 If you'd rather not see the circles, turn off **Show mark-performed toggles** in
 [Settings ▸ Program ▸ Calling history](./settings.md#calling-history); rows then

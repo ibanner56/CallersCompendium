@@ -6192,7 +6192,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get programsHideAlternatesSubtitle =>
-      '概要、PDF、エクスポートされたセットリストからALTスロットを省略します。ビルダーにはすべてのスロットが表示されます。';
+      'ALTスロットをPDFとエクスポートされたセットリストから省略します。概要からも、実施済みにマークしていないものは省略します。ビルダーにはすべてのスロットが表示されます。';
 
   @override
   String get programsDialectFieldLabel => 'パフォームのダイアレクト';
