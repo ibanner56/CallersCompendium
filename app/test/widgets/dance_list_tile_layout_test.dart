@@ -68,28 +68,37 @@ Future<void> _pumpTile(
 }
 
 void main() {
-  testWidgets('the stress row is shorter than before at 1024dp', (
+  testWidgets('the stress row is shorter than before in a 1024dp window', (
     tester,
   ) async {
-    await _pumpTile(tester, stressEntry());
-    // 146dp on main 8a10a8f0a, measured with the bundled fonts: every value a
-    // chip in one wrapping run, two runs of chips at this width.
-    expect(tester.getSize(find.byType(DanceListTile)).height, lessThan(146));
+    // A 1024dp window shows the Collection beside the open dance, in a list
+    // pane CollectionShell.listPaneWidth (400dp) wide.
+    await _pumpTile(tester, stressEntry(), width: 400);
+    // 350dp on main 8a10a8f0a, measured with the bundled fonts: every
+    // value a chip in one wrapping run.
+    expect(tester.getSize(find.byType(DanceListTile)).height, lessThan(350));
   });
 
   testWidgets('the details you only read are one line of plain text', (
     tester,
   ) async {
     await _pumpTile(tester, stressEntry());
+    final details = tester.widget<Text>(
+      find.byKey(const ValueKey('dance-row-details-stress')),
+    );
+    // The rating's star is an icon (WidgetSpan, U+FFFC in plain text).
     expect(
-      find.text(
-        'Ann Author · Improper · Intermediate · Mixed level · Mixer · ★ 5',
-      ),
-      findsOneWidget,
+      details.textSpan!.toPlainText(),
+      'Ann Author · Improper · Intermediate · Mixed level · Mixer · \uFFFC5',
+    );
+    expect(
+      details.semanticsLabel,
+      'Ann Author, Improper, Intermediate, Mixed level, Mixer, '
+      'Rating: 5 of 5 stars',
     );
     for (final label in ['Improper', 'Intermediate', 'Mixed level', 'Mixer']) {
       expect(
-        find.ancestor(of: find.text(label), matching: find.byType(Chip)),
+        find.ancestor(of: find.text(label), matching: find.byType(RawChip)),
         findsNothing,
         reason: '$label is read, not acted on: it is no chip',
       );
@@ -115,6 +124,7 @@ void main() {
 
   testWidgets('at 1024dp the chips you act on share one line', (tester) async {
     await _pumpTile(tester, stressEntry());
+    // RawChip: the tags are ActionChips (they filter), the others Chips.
     final tops = {
       for (final label in [
         '×12',
@@ -125,10 +135,14 @@ void main() {
       ])
         tester
             .getRect(
-              find.ancestor(of: find.text(label), matching: find.byType(Chip)),
+              find.ancestor(
+                of: find.text(label),
+                matching: find.byType(RawChip),
+              ),
             )
-            .top,
+            .center
+            .dy,
     };
-    expect(tops, hasLength(1));
+    expect(tops, hasLength(1), reason: 'chip centres: $tops');
   });
 }
