@@ -214,6 +214,7 @@ class PerformCard extends StatelessWidget {
     this.showForm = false,
     this.scaleOverride,
     this.onScaleChanged,
+    this.onShowWalkthrough,
   });
 
   final Dance dance;
@@ -222,6 +223,12 @@ class PerformCard extends StatelessWidget {
   final double textScale;
   final double? scaleOverride;
   final ValueChanged<PerformScale?>? onScaleChanged;
+
+  /// Opens the walkthrough overlay: the same handler as the control band's
+  /// Show walkthrough button, owned by the Perform screen. A prose-only dance
+  /// whose figures are empty points at its walkthrough with a button that
+  /// calls this; null leaves the pointer line without a button.
+  final VoidCallback? onShowWalkthrough;
 
   /// Whether the card names the dance's form beside its formation, as a
   /// program that mixes forms names it on every row (ADR-006 S5).
