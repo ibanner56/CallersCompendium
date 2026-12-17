@@ -42,6 +42,28 @@ class _GatedPrograms extends ProgramRepository {
   }
 }
 
+/// A delivery that records what it was given to save or share, and is never
+/// asked to choose: the programs export asks with its own dialog.
+({CsvExportDelivery delivery, List<String> saved, List<String> shared})
+recordingDelivery() {
+  final saved = <String>[];
+  final shared = <String>[];
+  return (
+    delivery: CsvExportDelivery(
+      choicePicker: (context, {notice}) =>
+          throw StateError('the programs export asks with its own dialog'),
+      saveInvoker: (csv, name) async {
+        saved.add(csv);
+        return JsonSaveResult(path: '', fileName: name);
+      },
+      shareInvoker: (params) async => shared.add('shared'),
+      fileWriter: (contents, name) async => throw UnimplementedError(),
+    ),
+    saved: saved,
+    shared: shared,
+  );
+}
+
 /// The programs CSV export runs one at a time: a second activation while one
 /// is loading and building its rows does nothing, as #2627 made the dances
 /// CSV export do.
@@ -126,6 +148,8 @@ void main() {
     Future<void> export() => exportProgramsCsv(
       context,
       programIds: const ['p1'],
+      // Never the platform's own save: a broken Cancel must fail, not hang.
+      delivery: recordingDelivery().delivery,
       choicePicker: (context, {required summary, required showPay}) async {
         asked++;
         return null;
@@ -158,6 +182,8 @@ void main() {
     Future<void> export() => exportProgramsCsv(
       context,
       programIds: const ['p1'],
+      // Never the platform's own save: a broken Cancel must fail, not hang.
+      delivery: recordingDelivery().delivery,
       choicePicker: (context, {required summary, required showPay}) async {
         asked++;
         return null;
@@ -188,6 +214,8 @@ void main() {
     Future<void> export() => exportProgramsCsv(
       context,
       programIds: const ['p1'],
+      // Never the platform's own save: a broken Cancel must fail, not hang.
+      delivery: recordingDelivery().delivery,
       choicePicker: (context, {required summary, required showPay}) {
         asked++;
         // The first choice is never answered, as a lost share result.
@@ -207,28 +235,6 @@ void main() {
     await second;
     expect(asked, 2);
   });
-
-  /// A delivery that records what it was given to save or share, and is never
-  /// asked to choose: the programs export asks with its own dialog.
-  ({CsvExportDelivery delivery, List<String> saved, List<String> shared})
-  recordingDelivery() {
-    final saved = <String>[];
-    final shared = <String>[];
-    return (
-      delivery: CsvExportDelivery(
-        choicePicker: (context, {notice}) =>
-            throw StateError('the programs export asks with its own dialog'),
-        saveInvoker: (csv, name) async {
-          saved.add(csv);
-          return JsonSaveResult(path: '', fileName: name);
-        },
-        shareInvoker: (params) async => shared.add('shared'),
-        fileWriter: (contents, name) async => throw UnimplementedError(),
-      ),
-      saved: saved,
-      shared: shared,
-    );
-  }
 
   group('the export dialog (#3075)', () {
     testWidgets('unticking pay leaves both pay columns out of this file only; '
