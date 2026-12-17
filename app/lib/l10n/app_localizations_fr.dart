@@ -5815,7 +5815,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String callingHistoryBadgeExplanation(String countLabel, String policy) {
-    return '$countLabel. $policy Consulte À propos de l’historique d’appel dans la vue détaillée de la danse.';
+    return '$countLabel. $policy Consultez À propos de l’historique d’appel dans la vue détaillée de la danse.';
   }
 
   @override

@@ -5744,7 +5744,7 @@
   "@callingHistoryPolicy": {
     "x-sourceSha256": "67b91bfb3798aff511a69566fef961f24e564ce7c7e236dad4996c20d73ac6c7"
   },
-  "callingHistoryBadgeExplanation": "{countLabel}. {policy} Consulte À propos de l’historique d’appel dans la vue détaillée de la danse.",
+  "callingHistoryBadgeExplanation": "{countLabel}. {policy} Consultez À propos de l’historique d’appel dans la vue détaillée de la danse.",
   "@callingHistoryBadgeExplanation": {
     "x-sourceSha256": "ccbc6ab9b369a8c632fbe83178c48088a2a3729ff066a9c98fc7948b44f399c9"
   },

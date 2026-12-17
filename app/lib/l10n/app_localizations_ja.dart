@@ -5442,7 +5442,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get callingHistoryPrimaryRule =>
-      '通常のスロットは実施済みマークがなくても数えられます。代替スロットはマークがある場合だけ数えられます。';
+      '主要スロットは実施済みマークがなくても数えられます。代替スロットはマークがある場合だけ数えられます。';
 
   @override
   String get callingHistoryMarkedRule => '実施済みマークのあるスロットだけが数えられます。';
