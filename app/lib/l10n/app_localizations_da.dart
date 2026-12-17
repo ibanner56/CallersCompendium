@@ -6390,6 +6390,9 @@ class AppLocalizationsDa extends AppLocalizations {
   String get programsDanceUnavailable => 'Dans ikke tilgængelig';
 
   @override
+  String get programsSummaryNoCues => 'Ingen figurer, noter eller gennemgang';
+
+  @override
   String programsSummaryNote(String note) {
     return 'Note: $note';
   }
@@ -7133,6 +7136,10 @@ class AppLocalizationsDa extends AppLocalizations {
 
   @override
   String get performNoFigures => 'Ingen figurer endnu.';
+
+  @override
+  String get performNoFiguresWalkthrough =>
+      'Ingen figurer endnu. Denne dans har en gennemgang.';
 
   @override
   String get performDecreaseTextSize => 'Formindsk tekststørrelse';

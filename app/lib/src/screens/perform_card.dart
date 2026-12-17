@@ -282,10 +282,11 @@ class PerformCard extends StatelessWidget {
     // Display-time check only: the stored text is rendered as stored.
     final hasNotes = dance.callingNotes.trim().isNotEmpty;
     final figuresSource = dance.figuresSource;
-    final notesFirst =
-        hasNotes &&
-        figuresSource is DecodedFigures &&
-        figuresSource.figures.isEmpty;
+    final hasWalkthrough = dance.walkthrough.trim().isNotEmpty;
+    final emptyFigures =
+        figuresSource is DecodedFigures && figuresSource.figures.isEmpty;
+    // Prose-only: no figures, but notes or a walkthrough to teach from.
+    final proseOnly = emptyFigures && (hasNotes || hasWalkthrough);
     List<Widget> notesSection() => <Widget>[
       _SectionTitle(AppLocalizations.of(context).performCallingNotes),
       SizedBox(height: AppSpacing.xs * chrome),
@@ -327,10 +328,15 @@ class PerformCard extends StatelessWidget {
               // Prose-only dance: the notes are the usable material, so they
               // take the figures' place and the placeholder follows quietly.
               // Unreadable figures keep their warning first (A03).
-              if (notesFirst) ...[
-                ...notesSection(),
-                SizedBox(height: AppSpacing.lg * chrome),
-                const _NoFiguresNote(),
+              if (proseOnly) ...[
+                if (hasNotes) ...[
+                  ...notesSection(),
+                  SizedBox(height: AppSpacing.lg * chrome),
+                ],
+                _NoFiguresNote(
+                  hasWalkthrough: hasWalkthrough,
+                  onShowWalkthrough: onShowWalkthrough,
+                ),
               ] else ...[
                 BarTimingScope.forDance(
                   dance,
@@ -1386,24 +1392,61 @@ class _MetaRow extends StatelessWidget {
   }
 }
 
-/// "No figures yet." shown after the calling notes of a prose-only dance: the
-/// same words as the empty-figures line, quieter, so missing structured cues
-/// stay visible without competing with the notes.
+/// "No figures yet." for a dance with notes or a walkthrough but no figures:
+/// quieter than the empty-figures line a dance with nothing gets, so missing
+/// structured cues stay visible without competing with the notes. When the
+/// dance has a walkthrough the line says so and a button opens it.
 class _NoFiguresNote extends StatelessWidget {
-  const _NoFiguresNote();
+  const _NoFiguresNote({
+    required this.hasWalkthrough,
+    required this.onShowWalkthrough,
+  });
+
+  final bool hasWalkthrough;
+  final VoidCallback? onShowWalkthrough;
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final l10n = AppLocalizations.of(context);
     final style = theme.textTheme.headlineSmall
         ?.merge(AppTypography.performBody)
         .copyWith(fontSize: 18, color: theme.colorScheme.onSurfaceVariant);
-    // Smaller than the figure lines the fit floor is derived from, so it is
+    // Smaller than the figure lines the fit floor is derived from, so each is
     // raised to the OS body size like the card's other small lines.
-    return _atLeastOsBodySize(
+    final line = _atLeastOsBodySize(
       context,
       fontSize: style?.fontSize,
-      child: Text(AppLocalizations.of(context).performNoFigures, style: style),
+      child: Text(
+        hasWalkthrough
+            ? l10n.performNoFiguresWalkthrough
+            : l10n.performNoFigures,
+        style: style,
+      ),
+    );
+    final onShow = onShowWalkthrough;
+    if (!hasWalkthrough || onShow == null) return line;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        line,
+        const SizedBox(height: AppSpacing.xs),
+        // The control band's own handler, so this opens the one overlay.
+        TextButton.icon(
+          key: const ValueKey('perform-card-show-walkthrough'),
+          onPressed: onShow,
+          icon: const Icon(Icons.menu_book_outlined),
+          style: TextButton.styleFrom(minimumSize: const Size(48, 48)),
+          label: _atLeastOsBodySize(
+            context,
+            fontSize: 18,
+            child: Text(
+              l10n.performShowWalkthrough,
+              style: const TextStyle(fontSize: 18),
+            ),
+          ),
+        ),
+      ],
     );
   }
 }

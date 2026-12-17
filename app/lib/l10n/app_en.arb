@@ -8377,6 +8377,10 @@
   "@programsDanceUnavailable": {
     "description": "Fallback shown for a set-list slot whose referenced dance can no longer be found."
   },
+  "programsSummaryNoCues": "No figures, notes or walkthrough",
+  "@programsSummaryNoCues": {
+    "description": "Muted line under a dance row in the program summary when the dance has no figures, no calling notes and no walkthrough to call from."
+  },
   "programsSummaryNote": "Note: {note}",
   "@programsSummaryNote": {
     "description": "Per-slot caller note shown as secondary metadata on a set-list dance row.",
@@ -9450,6 +9454,10 @@
   "performNoFigures": "No figures yet.",
   "@performNoFigures": {
     "description": "Empty-state text shown on the perform-mode card when a dance has no figures."
+  },
+  "performNoFiguresWalkthrough": "No figures yet. This dance has a walkthrough.",
+  "@performNoFiguresWalkthrough": {
+    "description": "Muted line on the perform-mode card of a dance with no figures but a walkthrough, shown above a button that opens the walkthrough."
   },
   "performDecreaseTextSize": "Decrease text size",
   "@performDecreaseTextSize": {

@@ -6422,6 +6422,9 @@ class AppLocalizationsNl extends AppLocalizations {
   String get programsDanceUnavailable => 'Dans niet beschikbaar';
 
   @override
+  String get programsSummaryNoCues => 'Geen figuren, notities of doorloop';
+
+  @override
   String programsSummaryNote(String note) {
     return 'Notitie: $note';
   }
@@ -7168,6 +7171,10 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get performNoFigures => 'Nog geen figuren.';
+
+  @override
+  String get performNoFiguresWalkthrough =>
+      'Nog geen figuren. Deze dans heeft een doorloop.';
 
   @override
   String get performDecreaseTextSize => 'Tekstgrootte verkleinen';

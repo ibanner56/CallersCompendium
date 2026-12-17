@@ -1839,6 +1839,21 @@ class _ProgramSummaryPaneState extends State<ProgramSummaryPane> {
         ...extras,
       ];
       final secondary = secondaryParts.join(' · ');
+      // Non-blocking cue flag, from the dances already loaded (no row reads):
+      // unreadable figures, or a dance with nothing at all to call from. A
+      // dance with notes or a walkthrough but no figures is normal, unflagged.
+      final cueFlag = (dance == null || deleted)
+          ? null
+          : switch (dance.figuresSource) {
+              UnreadableFigures() => l10n.danceFiguresUnreadable,
+              DecodedFigures(:final figures)
+                  when figures.isEmpty &&
+                      dance.callingNotes.trim().isEmpty &&
+                      dance.walkthrough.trim().isEmpty =>
+                l10n.programsSummaryNoCues,
+              _ => null,
+            };
+      final cueFlagIsError = dance?.figuresSource is UnreadableFigures;
 
       // Resolve the redundant formation accent (issue #270, extended for mixer
       // flag in issue #732). Only when a dance resolves, color-coding is on, and
@@ -1873,6 +1888,7 @@ class _ProgramSummaryPaneState extends State<ProgramSummaryPane> {
             ),
           ),
         if (dance != null && dance.mixer) l10n.commonMixer,
+        ?cueFlag,
         // The toggle announces the state itself, so the row does not repeat it.
         if (performed && !showToggle) l10n.programsPerformed,
       ].join('. ');
@@ -1934,6 +1950,39 @@ class _ProgramSummaryPaneState extends State<ProgramSummaryPane> {
                               secondary,
                               style: theme.textTheme.bodySmall?.copyWith(
                                 color: theme.colorScheme.onSurfaceVariant,
+                              ),
+                            ),
+                          if (cueFlag != null)
+                            Padding(
+                              padding: const EdgeInsets.only(top: 2),
+                              child: Row(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  // Decorative: the row's label carries the text.
+                                  Icon(
+                                    cueFlagIsError
+                                        ? Icons.warning_amber_outlined
+                                        : Icons.info_outline,
+                                    size: 16,
+                                    color: cueFlagIsError
+                                        ? theme.colorScheme.error
+                                        : theme.colorScheme.onSurfaceVariant,
+                                  ),
+                                  const SizedBox(width: 4),
+                                  Expanded(
+                                    child: Text(
+                                      cueFlag,
+                                      style: theme.textTheme.bodySmall
+                                          ?.copyWith(
+                                            color: cueFlagIsError
+                                                ? theme.colorScheme.error
+                                                : theme
+                                                      .colorScheme
+                                                      .onSurfaceVariant,
+                                          ),
+                                    ),
+                                  ),
+                                ],
                               ),
                             ),
                         ],

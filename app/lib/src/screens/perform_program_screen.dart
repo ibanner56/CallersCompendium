@@ -2157,6 +2157,7 @@ class _PerformProgramScreenState extends State<PerformProgramScreen>
           scrollController: prewarm ? null : _cardScroll,
           // A dance in Recently deleted names no form, as in the builder.
           showForm: _mixesForms && !dance.isDeleted,
+          onShowWalkthrough: _toggleWalkthrough,
         );
       }
     }

@@ -6406,6 +6406,10 @@
   "@programsDanceUnavailable": {
     "x-sourceSha256": "9d95900b4ab614941ea821016ffbda4e12b0eb45af2188021586dc739b73b566"
   },
+  "programsSummaryNoCues": "Geen figuren, notities of doorloop",
+  "@programsSummaryNoCues": {
+    "x-sourceSha256": "15dbb5c9c006ac3f9dc32a57aba3d36363a604f526e2149bef7ce4d4d8d71981"
+  },
   "programsSummaryNote": "Notitie: {note}",
   "@programsSummaryNote": {
     "x-sourceSha256": "fde7554e474d36dab6521aecb9fc8c4ef60c663fc627f64dc70a768cf6e331c0"
@@ -7037,6 +7041,10 @@
   "performNoFigures": "Nog geen figuren.",
   "@performNoFigures": {
     "x-sourceSha256": "8f22773e556767be04a5cee8f2df5fe2bafb16d8c8b903018a8a7e8688652b09"
+  },
+  "performNoFiguresWalkthrough": "Nog geen figuren. Deze dans heeft een doorloop.",
+  "@performNoFiguresWalkthrough": {
+    "x-sourceSha256": "61204b7269a5a64704e6301d9a30c2bd04b587e7426e57fc2aa8e3412ff0bea6"
   },
   "performDecreaseTextSize": "Tekstgrootte verkleinen",
   "@performDecreaseTextSize": {

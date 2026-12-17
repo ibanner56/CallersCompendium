@@ -640,6 +640,7 @@ class _PerformDanceScreenState extends State<PerformDanceScreen>
                         interpreterNames: widget.interpreterNames,
                         difficultyLevel: widget.difficultyLevel,
                         scrollController: _cardScroll,
+                        onShowWalkthrough: _toggleWalkthrough,
                       ),
                       // The walkthrough overlay is a sibling of the card — never a
                       // child routed through its `_FitToHeight` measurement — so
