@@ -259,10 +259,11 @@ class ChoreographyCheckChip extends StatelessWidget {
 /// that marks the strip as something to open.
 ///
 /// While the check runs the strip is untinted, says so, has no info icon and
-/// does nothing; it keeps its height, so nothing below it moves when the
-/// answer arrives. The label wraps at large text sizes rather than being cut
-/// off (ADR-008 §3.1). The caller lays it out across the card's full width
-/// and clips it to the card's corners.
+/// does nothing. It keeps its height wherever the running label and the
+/// answer each fit on one line, so nothing below it moves when the answer
+/// arrives; at large text or on a narrow screen a label that wraps makes the
+/// strip taller rather than being cut off (ADR-008 §3.1). The caller lays it
+/// out across the card's full width and clips it to the card's corners.
 class ChoreographyCheckStrip extends StatelessWidget {
   const ChoreographyCheckStrip({
     super.key,
@@ -360,7 +361,8 @@ class ChoreographyCheckStrip extends StatelessWidget {
                 // Marks the strip as something to open; the button's own label
                 // and tooltip already say what it is, so it is not announced.
                 // While the check runs there is nothing to open: it is left
-                // out, and an empty box of its size keeps the strip's height.
+                // out, and an empty box of its size keeps the strip's height
+                // (the label's line count aside).
                 const SizedBox(width: AppSpacing.sm),
                 if (result == null)
                   const SizedBox.square(dimension: iconSize)
