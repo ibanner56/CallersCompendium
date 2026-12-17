@@ -1,6 +1,8 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import 'package:compendium_app/src/theme/app_theme.dart';
+import 'package:compendium_app/src/theme/wcag.dart';
 import 'package:compendium_app/src/widgets/search_panel_bar.dart';
 
 const _a = ValueKey('panel-a');
@@ -300,4 +302,33 @@ void main() {
     expect(a.right, closeTo(200 - 16, 0.01));
     expect(b.right, closeTo(200 - 16, 0.01));
   });
+
+  for (final (name, theme) in [
+    ('light', AppTheme.light),
+    ('dark', AppTheme.dark),
+    ('stage', AppTheme.highContrast),
+  ]) {
+    testWidgets('$name: the open tool is marked by a border with 3:1 against '
+        'the bar, not by its fill alone (#3087)', (tester) async {
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: theme,
+          home: Scaffold(
+            body: SearchPanelBar(storageId: 'test', panels: _panels()),
+          ),
+        ),
+      );
+      await tester.tap(find.byKey(_a));
+      await tester.pumpAndSettle();
+      final open = tester.widget<ActionChip>(find.byKey(_a)).side;
+      final closed = tester.widget<ActionChip>(find.byKey(_b)).side;
+      expect(open, isNotNull);
+      expect(open!.width, greaterThanOrEqualTo(2));
+      expect(
+        Wcag.contrastRatio(open.color, theme.scaffoldBackgroundColor),
+        greaterThanOrEqualTo(Wcag.aaNonText),
+      );
+      expect(closed, isNot(open));
+    });
+  }
 }

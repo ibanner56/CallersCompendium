@@ -386,11 +386,17 @@ class _PanelToggle extends StatelessWidget {
         key: panel.key,
         focusNode: focusNode,
         backgroundColor: open && enabled ? scheme.secondaryContainer : null,
+        // The open tool's mark: its fill alone has well under 3:1 against
+        // the bar in most themes, so a 2dp border in the primary colour,
+        // which clears it in every theme, carries the state (#3087).
+        side: open && enabled
+            ? BorderSide(color: scheme.primary, width: 2)
+            : null,
         // No icon, and padding trimmed all round: the label says what the
         // chip does, and the three tools plus a [trailing] control must share
         // one row on a 360dp phone even with "Filters · 3", "By phrase · 1"
         // and "Advanced (on)" showing (#3087). Whether a tool is open shows in
-        // its filled background, in the panel opening right below it, and in
+        // its border and fill, in the panel opening right below it, and in
         // the expanded state screen readers hear; a chevron here cost each
         // tool 18dp the row did not have.
         padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xxs),
