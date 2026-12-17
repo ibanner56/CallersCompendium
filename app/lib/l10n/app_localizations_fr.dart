@@ -7168,22 +7168,22 @@ class AppLocalizationsFr extends AppLocalizations {
     int alternate,
     int alternates,
   ) {
-    return 'Slot $current of $total · alternate $alternate of $alternates';
+    return 'Créneau $current sur $total · alternative $alternate sur $alternates';
   }
 
   @override
   String performResumeDanceChanged(int slot) {
-    return 'The dance in slot $slot changed since you left, so its timer restarted. The evening clock is kept.';
+    return 'La danse du créneau $slot a changé depuis votre départ, son chrono a donc redémarré. Le chrono de la soirée est conservé.';
   }
 
   @override
   String performResumeSlotChanged(int slot) {
-    return 'Slot $slot changed since you left, so its timer restarted. The evening clock is kept.';
+    return 'Le créneau $slot a changé depuis votre départ, son chrono a donc redémarré. Le chrono de la soirée est conservé.';
   }
 
   @override
   String performResumeSlotRemoved(int slot) {
-    return 'The card you were showing is no longer in the program, so this is slot $slot, with its timer restarted. The evening clock is kept.';
+    return 'La carte que vous affichiez n’est plus dans le programme, voici donc le créneau $slot, avec son chrono redémarré. Le chrono de la soirée est conservé.';
   }
 
   @override

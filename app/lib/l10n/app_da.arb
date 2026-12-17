@@ -7006,6 +7006,22 @@
   "@performSlotPosition": {
     "x-sourceSha256": "28323c1441741396297f14b41af654cd27b5734ce4d41f3096bfe1a572d972eb"
   },
+  "performSlotPositionAlternate": "Slot {current} af {total} · alternativ {alternate} af {alternates}",
+  "@performSlotPositionAlternate": {
+    "x-sourceSha256": "07a04a22b18f4842fe2d1bff604ec2610d2ec93d72ad4cfd7ca2b108de6474cb"
+  },
+  "performResumeDanceChanged": "Dansen i slot {slot} er ændret, siden du gik, så slot-timeren er startet forfra. Aftenens ur bevares.",
+  "@performResumeDanceChanged": {
+    "x-sourceSha256": "c05866f2cd53ea25b73c70591517185c747e4493a8acbbf0961f53b3fef913fa"
+  },
+  "performResumeSlotChanged": "Slot {slot} er ændret, siden du gik, så slot-timeren er startet forfra. Aftenens ur bevares.",
+  "@performResumeSlotChanged": {
+    "x-sourceSha256": "c295cf1e5722e0d8c77759fcf020bcaf6ff926ef1979b35e5c013618e53d6cbb"
+  },
+  "performResumeSlotRemoved": "Kortet, du viste, er ikke længere i programmet, så dette er slot {slot}, med slot-timeren startet forfra. Aftenens ur bevares.",
+  "@performResumeSlotRemoved": {
+    "x-sourceSha256": "a5f7ee083fc10a76b4bd8ab2112d2c93143567dd2e3e5f14daf0d71a542822e4"
+  },
   "performProgramClockLabel": "Program",
   "@performProgramClockLabel": {
     "x-sourceSha256": "90920d93e2c7e6323a947c6edb0e31a9702002e329af32a67fea53f221983cb0"

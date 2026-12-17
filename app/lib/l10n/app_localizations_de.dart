@@ -7128,22 +7128,22 @@ class AppLocalizationsDe extends AppLocalizations {
     int alternate,
     int alternates,
   ) {
-    return 'Slot $current of $total · alternate $alternate of $alternates';
+    return 'Slot $current von $total · Alternative $alternate von $alternates';
   }
 
   @override
   String performResumeDanceChanged(int slot) {
-    return 'The dance in slot $slot changed since you left, so its timer restarted. The evening clock is kept.';
+    return 'Der Tanz in Slot $slot hat sich geändert, seit du gegangen bist, daher startet sein Timer neu. Die Uhr des Abends bleibt erhalten.';
   }
 
   @override
   String performResumeSlotChanged(int slot) {
-    return 'Slot $slot changed since you left, so its timer restarted. The evening clock is kept.';
+    return 'Slot $slot hat sich geändert, seit du gegangen bist, daher startet sein Timer neu. Die Uhr des Abends bleibt erhalten.';
   }
 
   @override
   String performResumeSlotRemoved(int slot) {
-    return 'The card you were showing is no longer in the program, so this is slot $slot, with its timer restarted. The evening clock is kept.';
+    return 'Die Karte, die du angezeigt hast, ist nicht mehr im Programm, daher ist dies Slot $slot, mit neu gestartetem Timer. Die Uhr des Abends bleibt erhalten.';
   }
 
   @override

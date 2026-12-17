@@ -6784,22 +6784,22 @@ class AppLocalizationsJa extends AppLocalizations {
     int alternate,
     int alternates,
   ) {
-    return 'Slot $current of $total · alternate $alternate of $alternates';
+    return 'スロット $current/$total · 代替 $alternate/$alternates';
   }
 
   @override
   String performResumeDanceChanged(int slot) {
-    return 'The dance in slot $slot changed since you left, so its timer restarted. The evening clock is kept.';
+    return '終了後にスロット $slot のダンスが変更されたため、このスロットのタイマーを最初からやり直しました。夜全体の時計はそのままです。';
   }
 
   @override
   String performResumeSlotChanged(int slot) {
-    return 'Slot $slot changed since you left, so its timer restarted. The evening clock is kept.';
+    return '終了後にスロット $slot が変更されたため、このスロットのタイマーを最初からやり直しました。夜全体の時計はそのままです。';
   }
 
   @override
   String performResumeSlotRemoved(int slot) {
-    return 'The card you were showing is no longer in the program, so this is slot $slot, with its timer restarted. The evening clock is kept.';
+    return '表示していたカードはプログラムから削除されたため、スロット $slot を表示しています。このスロットのタイマーは最初からやり直しました。夜全体の時計はそのままです。';
   }
 
   @override
