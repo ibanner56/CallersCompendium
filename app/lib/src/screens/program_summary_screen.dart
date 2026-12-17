@@ -1954,7 +1954,9 @@ class _ProgramSummaryPaneState extends State<ProgramSummaryPane> {
                             ),
                           if (cueFlag != null)
                             Padding(
-                              padding: const EdgeInsets.only(top: 2),
+                              padding: const EdgeInsets.only(
+                                top: AppSpacing.xxxs,
+                              ),
                               child: Row(
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
