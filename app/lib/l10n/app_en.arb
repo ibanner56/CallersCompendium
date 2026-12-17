@@ -9368,6 +9368,58 @@
       }
     }
   },
+  "performSlotPositionAlternate": "Slot {current} of {total} · alternate {alternate} of {alternates}",
+  "@performSlotPositionAlternate": {
+    "description": "Position line in the program Perform footer while an alternate dance is shown in place of the slot's planned dance: which slot, then which of that slot's alternates is showing. Same wording for 'Slot {current} of {total}' as performSlotPosition. Keep it short; the footer is narrow.",
+    "placeholders": {
+      "current": {
+        "type": "int",
+        "example": "2"
+      },
+      "total": {
+        "type": "int",
+        "example": "9"
+      },
+      "alternate": {
+        "type": "int",
+        "example": "2"
+      },
+      "alternates": {
+        "type": "int",
+        "example": "3"
+      }
+    }
+  },
+  "performResumeDanceChanged": "The dance in slot {slot} changed since you left, so its timer restarted. The program clock is kept.",
+  "@performResumeDanceChanged": {
+    "description": "Notice shown on the Perform card, and announced once to screen readers, when the caller returns to Perform and the slot they were showing now holds a different dance (the program was edited while they were away). Only that slot's timer restarted; the program clock, which times the whole evening, carried on. 'Its timer' is the slot's own clock (performSlotClockLabel) and 'program clock' the footer's clock for the whole program (use the same word as performProgramClockLabel). The maintainer chose this wording on 2026-12-17.",
+    "placeholders": {
+      "slot": {
+        "type": "int",
+        "example": "2"
+      }
+    }
+  },
+  "performResumeSlotChanged": "Slot {slot} changed since you left, so its timer restarted. The program clock is kept.",
+  "@performResumeSlotChanged": {
+    "description": "Notice shown on the Perform card, and announced once to screen readers, when the caller returns to Perform and the slot they were showing (a break or a text slot, with no dance) now holds different text. Only that slot's timer restarted; the program clock, which times the whole evening, carried on. 'Its timer' is the slot's own clock (performSlotClockLabel) and 'program clock' the footer's clock for the whole program (use the same word as performProgramClockLabel). The maintainer chose this wording on 2026-12-17.",
+    "placeholders": {
+      "slot": {
+        "type": "int",
+        "example": "2"
+      }
+    }
+  },
+  "performResumeSlotRemoved": "The card you were showing is no longer in the program, so this is slot {slot}, with its timer restarted. The program clock is kept.",
+  "@performResumeSlotRemoved": {
+    "description": "Notice shown on the Perform card, and announced once to screen readers, when the caller returns to Perform and the dance or text they were showing has been removed from the program, so Perform opened the nearest remaining slot instead. That slot's timer starts from zero; the program clock, which times the whole evening, carried on. 'Its timer' is the slot's own clock (performSlotClockLabel) and 'program clock' the footer's clock for the whole program (use the same word as performProgramClockLabel). The maintainer chose this wording on 2026-12-17.",
+    "placeholders": {
+      "slot": {
+        "type": "int",
+        "example": "2"
+      }
+    }
+  },
   "performProgramClockLabel": "Program",
   "@performProgramClockLabel": {
     "description": "Short visible label in the program Perform footer, shown before the clock that times the whole program (the evening). Keep it to one short word; the footer is narrow."

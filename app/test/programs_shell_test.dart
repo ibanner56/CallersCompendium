@@ -1608,6 +1608,53 @@ void main() {
       expect(_perfText(tester, 'perform-position'), 'Slot 2 of 2');
     });
 
+    testWidgets('rotating mid-set keeps the alternate that was showing '
+        '(#3084)', (tester) async {
+      final repos = openTestRepositories();
+      await repos.dances.create(_dance(id: 'd1', title: 'First Dance'));
+      await repos.dances.create(_dance(id: 'd2', title: 'Second Dance'));
+      await repos.dances.create(_dance(id: 'd3', title: 'Alternate Dance'));
+      await repos.programs.create(
+        Program(
+          id: 'p1',
+          title: 'Barn Dance',
+          status: ProgramStatus.draft,
+          slots: [
+            ProgramSlot(id: 's0', position: 0, danceId: 'd1'),
+            ProgramSlot(id: 's1', position: 1, danceId: 'd2'),
+            ProgramSlot(id: 's1a', position: 2, danceId: 'd3', isAlt: true),
+          ],
+          createdAt: _now,
+          updatedAt: _now,
+        ),
+      );
+      await _pumpWide(tester, repos);
+      await performToSlotTwo(tester);
+      await tester.tap(find.byKey(const ValueKey('perform-alt-swap')));
+      await tester.pump();
+      final position = _perfText(tester, 'perform-position');
+      expect(position, 'Slot 2 of 2 · alternate 1 of 1');
+
+      // Across the breakpoint and back while Perform is open.
+      tester.view.physicalSize = const Size(600, 1200);
+      await tester.pumpAndSettle();
+      tester.view.physicalSize = const Size(1400, 900);
+      await tester.pumpAndSettle();
+      expect(_perfText(tester, 'perform-position'), position);
+      await exitPerform(tester);
+
+      await tester.tap(find.byKey(const ValueKey('summary-perform')));
+      await tester.pumpAndSettle();
+      expect(_perfText(tester, 'perform-position'), position);
+      expect(
+        find.descendant(
+          of: find.byType(PerformProgramScreen),
+          matching: find.text('Alternate Dance'),
+        ),
+        findsWidgets,
+      );
+    });
+
     testWidgets('closing the program still starts the next Perform fresh', (
       tester,
     ) async {

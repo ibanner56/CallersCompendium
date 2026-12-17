@@ -7162,6 +7162,31 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
+  String performSlotPositionAlternate(
+    int current,
+    int total,
+    int alternate,
+    int alternates,
+  ) {
+    return 'Créneau $current sur $total · alternative $alternate sur $alternates';
+  }
+
+  @override
+  String performResumeDanceChanged(int slot) {
+    return 'La danse du créneau $slot a changé depuis votre départ, son chrono a donc redémarré. Le chrono du programme est conservé.';
+  }
+
+  @override
+  String performResumeSlotChanged(int slot) {
+    return 'Le créneau $slot a changé depuis votre départ, son chrono a donc redémarré. Le chrono du programme est conservé.';
+  }
+
+  @override
+  String performResumeSlotRemoved(int slot) {
+    return 'La carte que vous affichiez n’est plus dans le programme, voici donc le créneau $slot, avec son chrono redémarré. Le chrono du programme est conservé.';
+  }
+
+  @override
   String get performProgramClockLabel => 'Programme';
 
   @override

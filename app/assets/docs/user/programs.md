@@ -1027,7 +1027,10 @@ is in your [backup](./settings.md#backup--restore) and syncs with
 When it is time to call, open the program and choose **Perform this program** on
 its summary. [Perform mode](./perform.md) shows one slot at a time in large type,
 keeps time for you, and lets you reorder, insert and swap dances without leaving
-the stage. The builder is for editing and has no Perform button.
+the stage. The builder is for editing and has no Perform button. While the
+program stays open, leaving Perform and choosing **Perform this program** again
+returns you to the card you were showing, even after you edit the program in
+between (see [Leaving Perform](./perform.md#leaving-perform)).
 
 ## Print, export, and email a program
 
