@@ -108,6 +108,11 @@ void main() {
       expect(ftsQuoteVariants("'Tis"), ["'Tis", '\u2018Tis', '\u2019Tis']);
     });
 
+    test('an apostrophe after a quote, dash or slash also opens', () {
+      expect(ftsQuoteVariants('"\'Tis"'), contains('\u201C\u2018Tis\u201D'));
+      expect(ftsQuoteVariants("rock-'n'"), contains('rock-\u2018n\u2019'));
+    });
+
     test('double quotes are tried straight and smart', () {
       expect(ftsQuoteVariants('"Hey"'), ['"Hey"', '\u201CHey\u201D']);
       expect(ftsQuoteVariants('\u201CHey\u201D'), ['\u201CHey\u201D', '"Hey"']);

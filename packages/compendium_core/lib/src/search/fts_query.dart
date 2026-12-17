@@ -71,12 +71,14 @@ final RegExp _typographicDoubleQuotes = RegExp(
 ///
 /// - in ASCII (`'` and `"`), as typed on most keyboards and stored by The
 ///   Caller's Box;
-/// - typographically as smart punctuation writes it: `‘` and `“` opening (at
-///   the start or after a space or opening bracket), `’` and `”` elsewhere;
+/// - typographically, as smart punctuation usually writes it: `‘` and `“`
+///   opening (at the start, or after a space, opening bracket, `"`, `-` or
+///   `/`), `’` and `”` elsewhere;
 /// - with every apostrophe `’`, as typography writes an elision such as `’Tis`.
 ///
-/// Duplicates are dropped, so there are at most four. Text that mixes styles
-/// within itself is matched only by its own spelling.
+/// Duplicates are dropped, so there are at most four. A query that mixes
+/// styles is spelled in each style throughout, but stored text that mixes
+/// styles within one word is found only by a query spelled the same way.
 List<String> ftsQuoteVariants(String text) {
   final ascii = text
       .replaceAll(_typographicApostrophes, "'")
@@ -86,7 +88,7 @@ List<String> ftsQuoteVariants(String text) {
     final out = StringBuffer();
     for (var i = 0; i < ascii.length; i++) {
       final c = ascii[i];
-      final opens = i == 0 || ' ([{'.contains(ascii[i - 1]);
+      final opens = i == 0 || ' ([{"-/'.contains(ascii[i - 1]);
       if (c == "'") {
         out.write(openingApostrophe && opens ? '\u2018' : '\u2019');
       } else if (c == '"') {

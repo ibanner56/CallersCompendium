@@ -4,8 +4,7 @@ import 'title_sort_key.dart';
 /// The SQL function that folds a value for an accent-insensitive search:
 /// `cc_fold(text)` is [foldForSearch] of `text` with its surrounding
 /// whitespace trimmed (lowercased, accents removed, typographic punctuation
-/// made ASCII), or NULL for a NULL or
-/// non-text argument. The search calls it only for a value that is not all
+/// made ASCII), or NULL for a NULL or non-text argument. The search calls it only for a value that is not all
 /// ASCII, and folds an ASCII value with SQLite's own `LIKE`, `lower` and
 /// `trim`.
 ///

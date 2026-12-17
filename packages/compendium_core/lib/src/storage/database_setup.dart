@@ -33,9 +33,11 @@ const int compendiumSqliteBusyTimeoutMs = 30000;
 /// A typed-venue calling-history scope compiles to `cc_venue_key(text)`, so the
 /// scope folds a program's typed venue with the same Dart function the
 /// repeated-venues summary groups by ([callingHistoryVenueText]). A connection
-/// opened without this setup fails that query with "no such function". `cc_fold(text)` ([searchFoldSqlFunction]) folds
-/// accents, case and typographic punctuation for the meter, key and interpreter matches of an All
-/// fields or Author search, which fail the same way without it. Test helpers
+/// opened without this setup fails that query with "no such function".
+/// `cc_fold(text)` ([searchFoldSqlFunction]) folds accents, case and
+/// typographic punctuation for the meter, key, other-title and interpreter
+/// matches of an All fields, Title or Author search, which fail the same way
+/// without it. Test helpers
 /// and tools that search pass this setup too.
 ///
 /// Pass this as `DatabaseSetup` to `NativeDatabase`/`DriftNativeOptions`. It is
