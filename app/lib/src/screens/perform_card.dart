@@ -279,7 +279,7 @@ class PerformCard extends StatelessWidget {
         hasNotes &&
         figuresSource is DecodedFigures &&
         figuresSource.figures.isEmpty;
-    final notesSection = <Widget>[
+    List<Widget> notesSection() => <Widget>[
       _SectionTitle(AppLocalizations.of(context).performCallingNotes),
       SizedBox(height: AppSpacing.xs * chrome),
       Text(
@@ -321,7 +321,7 @@ class PerformCard extends StatelessWidget {
               // take the figures' place and the placeholder follows quietly.
               // Unreadable figures keep their warning first (A03).
               if (notesFirst) ...[
-                ...notesSection,
+                ...notesSection(),
                 SizedBox(height: AppSpacing.lg * chrome),
                 const _NoFiguresNote(),
               ] else ...[
@@ -346,7 +346,7 @@ class PerformCard extends StatelessWidget {
                 ),
                 if (hasNotes) ...[
                   SizedBox(height: AppSpacing.lg * chrome),
-                  ...notesSection,
+                  ...notesSection(),
                 ],
               ],
             ],
@@ -1388,11 +1388,15 @@ class _NoFiguresNote extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    return Text(
-      AppLocalizations.of(context).performNoFigures,
-      style: theme.textTheme.headlineSmall
-          ?.merge(AppTypography.performBody)
-          .copyWith(fontSize: 18, color: theme.colorScheme.onSurfaceVariant),
+    final style = theme.textTheme.headlineSmall
+        ?.merge(AppTypography.performBody)
+        .copyWith(fontSize: 18, color: theme.colorScheme.onSurfaceVariant);
+    // Smaller than the figure lines the fit floor is derived from, so it is
+    // raised to the OS body size like the card's other small lines.
+    return _atLeastOsBodySize(
+      context,
+      fontSize: style?.fontSize,
+      child: Text(AppLocalizations.of(context).performNoFigures, style: style),
     );
   }
 }

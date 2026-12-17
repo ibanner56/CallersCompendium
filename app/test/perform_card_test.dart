@@ -265,6 +265,7 @@ void main() {
       ColorScheme? scheme,
       double systemScale = 1,
       String? callerNote,
+      bool autoSize = false,
       Size size = const Size(1400, 2400),
     }) async {
       await tester.binding.setSurfaceSize(size);
@@ -283,6 +284,7 @@ void main() {
                 renderer: _renderer,
                 dialect: Dialect.larksRobins,
                 textScale: 1,
+                autoSize: autoSize,
                 callerNote: callerNote,
               ),
             ),
@@ -318,7 +320,12 @@ void main() {
       expect(empty.style!.color, scheme.onSurfaceVariant);
       expect(empty.style!.fontSize!, lessThan(notes.style!.fontSize!));
       expect(
-        Wcag.contrastRatio(empty.style!.color!, scheme.surface),
+        Wcag.contrastRatio(
+          empty.style!.color!,
+          Theme.of(
+            tester.element(find.text(placeholder)),
+          ).scaffoldBackgroundColor,
+        ),
         greaterThanOrEqualTo(4.5),
       );
     });
@@ -396,6 +403,25 @@ void main() {
             .bottom,
         lessThanOrEqualTo(tester.getRect(find.text('Calling notes')).top),
       );
+    });
+
+    testWidgets('auto-fit floor: the placeholder never renders below OS body', (
+      tester,
+    ) async {
+      final notes = List.filled(60, 'Usable calling cue.').join(' ');
+      await pumpCard(
+        tester,
+        _dance().copyWith(callingNotes: notes),
+        autoSize: true,
+        size: const Size(320, 480),
+      );
+      final context = tester.element(find.text(placeholder));
+      final body = Theme.of(context).textTheme.bodyLarge!.fontSize!;
+      final paragraph = tester.renderObject<RenderParagraph>(
+        find.text(placeholder),
+      );
+      expect(paragraph.textScaler.scale(18), greaterThanOrEqualTo(body));
+      expect(tester.takeException(), isNull);
     });
 
     testWidgets('2x text: placeholder and long notes are scroll reachable', (
