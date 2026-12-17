@@ -108,6 +108,35 @@ Future<void> _pump(
 
 Finder _row(String slotId) => find.byKey(ValueKey('summary-slot-$slotId'));
 
+Future<void> _pumpProgram(WidgetTester tester, Program program) async {
+  final repos = openTestRepositories();
+  for (final e in _titles.entries) {
+    await repos.dances.create(_dance(e.key, e.value));
+  }
+  await repos.programs.create(program);
+  tester.view.physicalSize = const Size(1000, 2400);
+  tester.view.devicePixelRatio = 1.0;
+  addTearDown(() {
+    tester.view.resetPhysicalSize();
+    tester.view.resetDevicePixelRatio();
+  });
+  await tester.pumpWidget(
+    MaterialApp(
+      localizationsDelegates: testLocalizationsDelegates,
+      supportedLocales: testSupportedLocales,
+      builder: (context, child) => RepositoriesScope(
+        repositories: repos,
+        child: ActiveDialectScope(
+          notifier: ValueNotifier<Dialect>(Dialect.canonical),
+          child: child!,
+        ),
+      ),
+      home: const ProgramSummaryScreen(programId: 'p1'),
+    ),
+  );
+  await tester.pumpAndSettle();
+}
+
 void main() {
   testWidgets('Hide alternates on: shows primaries and the marked alternate, '
       'not unmarked alternates', (tester) async {
@@ -201,7 +230,7 @@ void main() {
   });
 
   testWidgets('orphaned leading ALT run: a marked alternate shows after an '
-      'unmarked one, and a marked orphan shows too', (tester) async {
+      'unmarked orphan, and a later marked alternate shows', (tester) async {
     final repos = openTestRepositories();
     for (final e in _titles.entries) {
       await repos.dances.create(_dance(e.key, e.value));
@@ -260,5 +289,43 @@ void main() {
     expect(_row('o2'), findsOneWidget);
     expect(_row('s1'), findsOneWidget);
     expect(_row('o3'), findsOneWidget);
+  });
+
+  testWidgets('orphaned leading ALT run: a marked first orphan shows, '
+      'unnumbered', (tester) async {
+    await _pumpProgram(
+      tester,
+      Program(
+        id: 'p1',
+        title: 'Barn Dance',
+        status: ProgramStatus.draft,
+        hideAlternates: true,
+        slots: [
+          ProgramSlot(
+            id: 'o1',
+            position: 0,
+            danceId: 'd3',
+            isAlt: true,
+            performedAt: _now,
+          ),
+          ProgramSlot(id: 'o2', position: 1, danceId: 'd2', isAlt: true),
+          ProgramSlot(id: 's1', position: 2, danceId: 'd1'),
+        ],
+        createdAt: _now,
+        updatedAt: _now,
+      ),
+    );
+    expect(_row('o1'), findsOneWidget);
+    expect(_row('o2'), findsNothing);
+    expect(_row('s1'), findsOneWidget);
+    // The orphan is not a planned dance, so the real primary is still no. 1.
+    expect(
+      find.descendant(of: _row('s1'), matching: find.text('1')),
+      findsOneWidget,
+    );
+    expect(
+      find.descendant(of: _row('o1'), matching: find.text('1')),
+      findsNothing,
+    );
   });
 }

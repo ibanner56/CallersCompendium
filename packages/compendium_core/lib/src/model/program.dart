@@ -383,8 +383,9 @@ class Program {
   final ProgramStatus status;
 
   /// When true, alternate (`isAlt`) slots are omitted from the program's
-  /// **output** — the plain-text set list, PDF, and on-screen summary set list
-  /// (see [outputGrouped]). Per-program and persisted (CC parity:
+  /// **output** — the plain-text set list, PDF and exports (see
+  /// [outputGrouped]); the on-screen summary also omits them, except any marked
+  /// performed. Per-program and persisted (CC parity:
   /// `SetList_HideALT`). The builder editor and Perform mode ignore this flag
   /// and always show every slot; the stored slots are never mutated.
   final bool hideAlternates;
