@@ -54,6 +54,22 @@ void main() {
     });
   });
 
+  group('foldTypographicPunctuation', () {
+    test('folds what foldTitlePunctuation folds, except the grave accent', () {
+      expect(
+        foldTypographicPunctuation('Gene\u2019s \u201CA\u201D \u2013 b\u2026'),
+        'Gene\'s "A" - b...',
+      );
+      expect(foldTypographicPunctuation('O`Neill'), 'O`Neill');
+      expect(foldTitlePunctuation('O`Neill'), "O'Neill");
+    });
+
+    test('leaves every ASCII character alone', () {
+      final ascii = String.fromCharCodes([for (var c = 0; c < 128; c++) c]);
+      expect(foldTypographicPunctuation(ascii), ascii);
+    });
+  });
+
   group('titleMatchKey', () {
     test('equates titles differing only in case, spacing or quote style', () {
       expect(

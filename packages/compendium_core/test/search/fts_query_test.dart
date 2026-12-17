@@ -69,7 +69,48 @@ void main() {
 
     test('keeps a long substring query as one literal phrase', () {
       expect(toFtsSubstringMatchQuery('man {alter'), '"man {alter"');
-      expect(toFtsSubstringMatchQuery('foo"bar'), '"foo""bar"');
+      expect(toFtsSubstringMatchQuery('swing'), '"swing"');
+    });
+
+    test('ORs the quote spellings of a word with a quote in it (#3069)', () {
+      expect(
+        toFtsSubstringMatchQuery('Gene\u2019s'),
+        '("Gene\u2019s" OR "Gene\'s")',
+      );
+      expect(
+        toFtsSubstringMatchQuery('foo"bar'),
+        '("foo""bar" OR "foo\u201Dbar")',
+      );
+    });
+  });
+
+  group('ftsQuoteVariants (#3069)', () {
+    test('text without a quote is tried once, as typed', () {
+      expect(ftsQuoteVariants('do-si-do'), ['do-si-do']);
+      expect(ftsQuoteVariants('a\u2013b'), ['a\u2013b']);
+    });
+
+    test('a straight apostrophe is also tried curly', () {
+      expect(ftsQuoteVariants("Elsa's"), ["Elsa's", 'Elsa\u2019s']);
+    });
+
+    test('a curly apostrophe of any kind is also tried straight', () {
+      for (final mark in ['\u2019', '\u2018', '\u02BC', '\u00B4']) {
+        expect(
+          ftsQuoteVariants('Gene${mark}s'),
+          containsAll(["Gene's", 'Gene\u2019s']),
+          reason: mark,
+        );
+      }
+    });
+
+    test('an opening apostrophe is tried as \u2018 and as \u2019', () {
+      expect(ftsQuoteVariants("'Tis"), ["'Tis", '\u2018Tis', '\u2019Tis']);
+    });
+
+    test('double quotes are tried straight and smart', () {
+      expect(ftsQuoteVariants('"Hey"'), ['"Hey"', '\u201CHey\u201D']);
+      expect(ftsQuoteVariants('\u201CHey\u201D'), ['\u201CHey\u201D', '"Hey"']);
     });
 
     test('counts trimmed Unicode scalar values', () {
