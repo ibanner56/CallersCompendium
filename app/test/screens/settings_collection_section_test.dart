@@ -11,6 +11,8 @@ import 'package:compendium_app/src/data/collection_facets_scope.dart';
 import 'package:compendium_app/src/data/collection_tile_fields_scope.dart';
 import 'package:compendium_app/src/data/dance_share_fields_scope.dart';
 import 'package:compendium_app/src/data/repositories_scope.dart';
+import 'package:compendium_app/src/diagnostics/crash_reporter.dart';
+import 'package:compendium_app/src/diagnostics/error_log.dart';
 import 'package:compendium_app/src/screens/settings/collection_section.dart';
 
 import '../support/fail_once_interceptor.dart';
@@ -80,6 +82,16 @@ Future<void> _pump(
 Future<void> _tap(WidgetTester tester, String key) async {
   await tester.tap(find.byKey(ValueKey(key)));
   await tester.pumpAndSettle();
+}
+
+/// Records the source of each caught error the pane logs.
+class _RecordingSink implements CrashLogSink {
+  final sources = <String>[];
+
+  @override
+  void record(Object error, StackTrace? stack, {required String source}) {
+    sources.add(source);
+  }
 }
 
 void main() {
@@ -156,6 +168,51 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.byKey(key), findsOneWidget);
+  });
+
+  testWidgets('a custom field list that fails to read again is logged, and '
+      'the fields already offered stay', (tester) async {
+    final sink = _RecordingSink();
+    installCaughtErrorLog(sink);
+    addTearDown(resetCaughtErrorLogForTesting);
+    final failing = FailOnceInterceptor('custom_field_defs');
+    final db = openWidgetTestDatabase(
+      executor: NativeDatabase.memory().interceptWith(failing),
+      closeOnTearDown: false,
+    );
+    addTearDown(db.close);
+    final repos = CompendiumRepositories(db, contraTaxonomy);
+    // ignore: unused_result
+    await repos.customFieldDefs.upsert(
+      CustomFieldDef(
+        id: 'kept',
+        key: 'kept_field',
+        label: 'Kept field',
+        type: CustomFieldType.text,
+        searchable: true,
+      ),
+    );
+    final isActive = ValueNotifier(true);
+    addTearDown(isActive.dispose);
+    await _pump(tester, repos, isActive: isActive);
+    const key = ValueKey('collection-facet-cf-kept');
+    expect(find.byKey(key), findsOneWidget);
+
+    // Armed only now, so the first read succeeds and the re-read is the one
+    // that fails.
+    failing.arm();
+    isActive.value = false;
+    await tester.pumpAndSettle();
+    isActive.value = true;
+    await tester.pumpAndSettle();
+
+    expect(failing.fired, isTrue);
+    expect(sink.sources, ['collection_section._readFilterFields']);
+    expect(
+      find.byKey(key),
+      findsOneWidget,
+      reason: 'a failed read keeps the list it had',
+    );
   });
 
   testWidgets('says so when there are none', (tester) async {
