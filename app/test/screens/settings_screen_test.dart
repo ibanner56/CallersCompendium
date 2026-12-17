@@ -7582,6 +7582,62 @@ void main() {
   group('SettingsScreen — search', () {
     const searchField = ValueKey('settings-search');
 
+    testWidgets('a saved search named like a Collection group heading does '
+        'not stand in for the heading when that result is chosen', (
+      tester,
+    ) async {
+      final harness = await _pumpSettings(
+        tester,
+        surfaceSize: const Size(1000, 600),
+      );
+      for (final name in [
+        'Collection card fields',
+        'Shared dance fields',
+        'Collection filters',
+      ]) {
+        await harness.repos.savedSearches.create(
+          name: name,
+          spec: SavedSearchSpec.fromPanelState(
+            CollectionPanelState(text: name),
+            today: DateTime.utc(2026, 12, 15),
+          ).value!,
+        );
+      }
+      final l10n = AppLocalizations.of(
+        tester.element(find.byType(SettingsScreen)),
+      );
+      final cases = <(String, String, String)>[
+        (
+          l10n.settingsDefaultsCollectionCardHeader,
+          'collection.cardFields',
+          'collection-card-fields-header',
+        ),
+        (
+          l10n.settingsDefaultsShareFieldsHeader,
+          'collection.shareFields',
+          'collection-share-fields-header',
+        ),
+        (
+          l10n.settingsDefaultsCollectionFiltersHeader,
+          'collection.filters',
+          'collection-filters-header',
+        ),
+      ];
+      for (final (label, id, headerKey) in cases) {
+        await tester.enterText(find.byKey(searchField), label);
+        await tester.pumpAndSettle();
+        await tester.tap(find.byKey(ValueKey('settings-search-result-$id')));
+        await tester.pumpAndSettle();
+
+        final header = find.byKey(ValueKey(headerKey));
+        expect(header, findsOneWidget, reason: id);
+        expect(header.hitTestable(), findsOneWidget, reason: id);
+        // Back to the search bar for the next one.
+        await tester.tap(find.byKey(searchField));
+        await tester.pumpAndSettle();
+      }
+    });
+
     for (final locale in const [Locale('en'), Locale('de')]) {
       for (final width in [390.0, 1000.0]) {
         for (final (id, form, labelOf)

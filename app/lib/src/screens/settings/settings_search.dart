@@ -285,6 +285,7 @@ final List<SettingsSearchEntry> settingsSearchIndex = [
     'collection.cardFields',
     SettingsSection.collection,
     (l) => l.settingsDefaultsCollectionCardHeader,
+    rowKey: 'collection-card-fields-header',
     keywords: ['card', 'tile', 'list fields', 'display'],
   ),
   SettingsSearchEntry(
@@ -342,6 +343,7 @@ final List<SettingsSearchEntry> settingsSearchIndex = [
     'collection.shareFields',
     SettingsSection.collection,
     (l) => l.settingsDefaultsShareFieldsHeader,
+    rowKey: 'collection-share-fields-header',
     keywords: ['share', 'shared fields', 'cdef'],
   ),
   SettingsSearchEntry(
@@ -427,6 +429,7 @@ final List<SettingsSearchEntry> settingsSearchIndex = [
     'collection.filters',
     SettingsSection.collection,
     (l) => l.settingsDefaultsCollectionFiltersHeader,
+    rowKey: 'collection-filters-header',
     keywords: ['facets', 'filters', 'filter panel'],
   ),
 

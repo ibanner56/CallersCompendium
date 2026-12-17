@@ -281,6 +281,23 @@ void main() {
       expect(movedRows, isNotEmpty);
       // Results follow index order, so the moved rows must come after Saved
       // searches, within Collection.
+      // The heading rows are found by key, so a saved search with the same
+      // name can never stand in for them.
+      expect(
+        {
+          for (final id in [
+            'collection.cardFields',
+            'collection.shareFields',
+            'collection.filters',
+          ])
+            id: settingsSearchIndex.singleWhere((e) => e.id == id).rowKey,
+        },
+        {
+          'collection.cardFields': 'collection-card-fields-header',
+          'collection.shareFields': 'collection-share-fields-header',
+          'collection.filters': 'collection-filters-header',
+        },
+      );
       final order = [for (final entry in settingsSearchIndex) entry.id];
       final savedAt = order.indexOf('collection.savedSearches');
       for (final entry in movedRows) {

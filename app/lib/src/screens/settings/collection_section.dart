@@ -347,7 +347,10 @@ class _CollectionSectionState extends State<CollectionSection> {
               onTap: () => _unreadable(entry.savedSearchId),
             ),
         ],
-        SectionHeader(title: l10n.settingsDefaultsCollectionCardHeader),
+        SectionHeader(
+          key: const ValueKey('collection-card-fields-header'),
+          title: l10n.settingsDefaultsCollectionCardHeader,
+        ),
         Padding(
           padding: const EdgeInsets.fromLTRB(
             AppSpacing.md,
@@ -453,7 +456,10 @@ class _CollectionSectionState extends State<CollectionSection> {
             );
           },
         ),
-        SectionHeader(title: l10n.settingsDefaultsShareFieldsHeader),
+        SectionHeader(
+          key: const ValueKey('collection-share-fields-header'),
+          title: l10n.settingsDefaultsShareFieldsHeader,
+        ),
         Padding(
           padding: const EdgeInsets.fromLTRB(
             AppSpacing.md,
@@ -586,7 +592,10 @@ class _CollectionSectionState extends State<CollectionSection> {
             );
           },
         ),
-        SectionHeader(title: l10n.settingsDefaultsCollectionFiltersHeader),
+        SectionHeader(
+          key: const ValueKey('collection-filters-header'),
+          title: l10n.settingsDefaultsCollectionFiltersHeader,
+        ),
         Padding(
           padding: const EdgeInsets.fromLTRB(
             AppSpacing.md,
