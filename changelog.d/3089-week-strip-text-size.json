@@ -3,7 +3,8 @@
   "user_visible": true,
   "app": {
     "fixed": [
-      "With a large text size, the dates in the \"this week\" strip above your programs now grow with the text instead of being cut off. When seven dates no longer fit across, the strip wraps onto a second row."
+      "With a large text size, the dates in the \"this week\" strip above your programs now grow with the text instead of being cut off. When seven dates no longer fit across, the strip wraps onto a second row.",
+      "The colour samples on the theme cards no longer cut off their letter at large text sizes."
     ]
   }
 }

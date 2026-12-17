@@ -74,7 +74,9 @@ class WeekdayHeaderStrip extends StatelessWidget {
       builder: (context, constraints) {
         // Seven grown badges that don't fit one row go to a 4 + 3 grid,
         // decided from measured widths, not a fixed text scale. At the
-        // default and 2x sizes this is the single row it always was.
+        // default size this is the single row it always was; at larger sizes
+        // it stays one row while seven measured cells fit the width (at 2x a
+        // 288 dp pane already wraps a week containing "28").
         var widest = 0.0;
         for (final d in cellDates) {
           final w = _DateBadge.measure(context, d).width;

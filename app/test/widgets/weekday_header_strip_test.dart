@@ -262,7 +262,13 @@ void main() {
           expect(rowTops(tester, now), hasLength(1), reason: '${scale}x');
         }
         // The largest scale wraps: columns line up, second row left-aligned.
-        await pumpScaled(tester, scale: 3.12, width: width, now: now);
+        await pumpScaled(
+          tester,
+          scale: 3.12,
+          width: width,
+          now: now,
+          marked: {DateTime(2026, 7, 1), DateTime(2026, 7, 3)},
+        );
         expect(rowTops(tester, now), hasLength(2));
         final lefts = [
           for (final d in [28, 29, 30, 1, 2, 3, 4])
@@ -272,10 +278,10 @@ void main() {
         for (var i = 0; i < 3; i++) {
           expect(lefts[4 + i], closeTo(lefts[i], 0.5));
         }
-        // Today's weekday letter and the event dot stay centred on the
-        // date, in both rows.
-        for (final d in [28, 3]) {
-          final date = tester.getRect(find.text('$d')).center.dx;
+        // The weekday letter, highlight badge and event dot share a centre
+        // in both rows: 1 is today (first row) and marked, 3 is marked
+        // (second row). 28 is neither, so it has the label and badge only.
+        for (final d in [28, 1, 3]) {
           final col = find.ancestor(
             of: find.text('$d'),
             matching: find.byType(Column),
@@ -283,7 +289,39 @@ void main() {
           final label = tester.getRect(
             find.descendant(of: col.first, matching: find.byType(Text)).first,
           );
-          expect(label.center.dx, closeTo(date, 0.5));
+          final badge = find.ancestor(
+            of: find.text('$d'),
+            matching: find.byType(Container),
+          );
+          expect(
+            tester.getRect(badge.first).center.dx,
+            closeTo(label.center.dx, 0.5),
+            reason: 'badge $d',
+          );
+          final dot = find.descendant(
+            of: col.first,
+            matching: find.byWidgetPredicate(
+              (w) =>
+                  w is DecoratedBox &&
+                  w.decoration is BoxDecoration &&
+                  (w.decoration as BoxDecoration).shape == BoxShape.circle &&
+                  (w.decoration as BoxDecoration).color != null,
+            ),
+          );
+          if (d == 28) {
+            expect(dot, findsNothing);
+          } else {
+            expect(
+              tester.getRect(dot).center.dx,
+              closeTo(label.center.dx, 0.5),
+              reason: 'dot $d',
+            );
+          }
+          expect(
+            tester.widget<Container>(badge.first).decoration != null,
+            d == 1,
+            reason: 'only today ($d) is highlighted',
+          );
         }
         // Reading order stays first-day-first across the wrap.
         final order = [
