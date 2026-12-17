@@ -32,7 +32,8 @@ String toFtsPrefixMatchQuery(String raw) {
 
 /// Builds a literal substring query for the FTS5 trigram tokenizer. The input
 /// stays one phrase, punctuation and all, so a mid-token search such as `ronel`
-/// or `do-si-do` matches literally. The search bar hands it one word at a
+/// or `(swing` matches literally (one phrase per spelling, for a word with a
+/// quote or dash; see below). The search bar hands it one word at a
 /// time (or one term of several words, such as "do si do"): the compiler has
 /// already split the query and ANDs the words (`FilterCompiler`, FIND-5).
 ///
@@ -64,8 +65,8 @@ final RegExp _typographicDoubleQuotes = RegExp(
   '[\u201C\u201D\u201E\u201F\u2033]',
 );
 
-/// Dashes that [ftsPunctuationVariants] reads as `-`: hyphen, non-breaking
-/// hyphen, figure dash, en dash, em dash, horizontal bar and minus sign (the
+/// Dashes that [ftsPunctuationVariants] reads as `-`: Unicode hyphen (U+2010),
+/// non-breaking hyphen, figure dash, en dash, em dash, horizontal bar and minus sign (the
 /// set `foldTitlePunctuation` folds).
 final RegExp _typographicDashes = RegExp(
   '[\u2010\u2011\u2012\u2013\u2014\u2015\u2212]',
@@ -90,9 +91,9 @@ const _dashSpellings = ['-', '\u2013', '\u2014'];
 ///   `/`), `’` and `”` elsewhere;
 /// - with every apostrophe `’`, as typography writes an elision such as `’Tis`.
 ///
-/// Dashes are spelled as a hyphen (`-`), an en dash (`–`) and an em dash
-/// (`—`), with each quote spelling. The rarer dashes (hyphen, non-breaking
-/// hyphen, figure dash, horizontal bar, minus sign) are read as a dash in a
+/// Dashes are spelled as a hyphen-minus (`-`), an en dash (`–`) and an em dash
+/// (`—`), with each quote spelling. The rarer dashes (Unicode hyphen U+2010,
+/// non-breaking hyphen, figure dash, horizontal bar, minus sign) are read as a dash in a
 /// query but not tried, so stored text that uses one is found only by a query
 /// that uses it too.
 ///

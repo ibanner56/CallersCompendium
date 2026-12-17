@@ -860,7 +860,7 @@ are ([dialect.md](dialect.md) "Canonicalization on input"):
   swing. A word of one or two characters with no letter or digit (`&`, `-`)
   has no token for the prefix index and would empty the AND, so it is
   dropped. A word keeps its punctuation, so `do-si-do` and `(swing` are still
-  literal substrings, and FTS operators the user typed (`AND`, `"…"`, `*`)
+  substrings with their punctuation (spelled each way below), and FTS operators the user typed (`AND`, `"…"`, `*`)
   stay literal. The trigram index holds text as written, so a long word with
   an apostrophe, double quote or dash is matched in each of its spellings,
   ORed (`ftsPunctuationVariants` in `fts_query.dart`): quotes as typed, in
