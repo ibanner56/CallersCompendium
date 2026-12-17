@@ -1,0 +1,9 @@
+{
+  "id": "3082-check-strip-in-card",
+  "user_visible": true,
+  "app": {
+    "changed": [
+      "With the experimental choreography check on, you now see a contra dance's check result in a strip at the bottom of its details card, with an info icon you can select to see what the check found, instead of on its own line under the Figures heading."
+    ]
+  }
+}
