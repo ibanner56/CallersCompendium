@@ -6,22 +6,22 @@
 /// Advanced rows), so the picker's **More filters** shows the same criteria,
 /// editable (docs/design/search.md, "The filter AST"):
 ///
-/// - **Same formation**: the Formation facet with this dance's shape
-///   ([FormationFilter]).
-/// - **This level or easier**: the Level facet with every level at or below
+/// - **Same type**: the Type facet with this dance's form ([FormFilter]),
+///   offered only in a program that mixes types.
+/// - **Same level or easier**: the Level facet with every level at or below
 ///   this dance's on the difficulty scale. The facet matches levels by
 ///   equality, so a dance with no level matches none of them, as
 ///   `LevelFilter`'s `lte` would not.
-/// - **Same type**: the Type facet with this dance's form ([FormFilter]),
-///   offered only in a program that mixes types.
+/// - **Same formation**: the Formation facet with this dance's shape
+///   ([FormationFilter]).
 /// - **Figures to keep**: an Advanced "has figure" row for each kept figure
 ///   (`FigureFilter(FigureLeaf(move))`), refined by **In the same phrase**
 ///   (the leaf's `section`) and **With what comes before it** (a "then" row,
 ///   [ThenFilter], whose first figure is the one before it in this dance,
 ///   read as a loop).
 ///
-/// **Not already in tonight's program** is not a panel criterion: it leaves
-/// out dances by id, which the host does.
+/// **No repeats** (not already in tonight's program) is not a panel
+/// criterion: it leaves out dances by id, which the host does.
 ///
 /// English (ECD) dances get the items that work for them: type, level, and
 /// figures without refinements. **Same formation** is left out because an
@@ -129,7 +129,7 @@ class SwapKeepSeed {
   /// The shape **Same formation** keeps, or null when it is not offered.
   final FormationShape? formation;
 
-  /// The levels **This level or easier** keeps, or empty when it is not
+  /// The levels **Same level or easier** keeps, or empty when it is not
   /// offered (the dance has no level, or one not on the scale).
   final Set<String> levelIds;
 

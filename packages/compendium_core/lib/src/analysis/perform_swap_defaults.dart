@@ -54,13 +54,13 @@ class PerformSwapDefaults {
   /// **Same formation**.
   final bool formation;
 
-  /// **This level or easier**.
+  /// **Same level or easier**.
   final bool levelOrEasier;
 
   /// **Same type** (offered only in a program that mixes types).
   final bool sameType;
 
-  /// **Not already in tonight's program**.
+  /// **No repeats** (not already in tonight's program).
   final bool notInProgram;
 
   /// Top-level keys other than `version` and `keep`, kept to be written back.

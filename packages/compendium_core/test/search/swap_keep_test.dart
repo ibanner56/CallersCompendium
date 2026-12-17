@@ -89,7 +89,7 @@ void main() {
       );
     });
 
-    test('This level or easier keeps every level at or below the dance\'s, '
+    test('Same level or easier keeps every level at or below the dance\'s, '
         'by position', () {
       final seed = seedOf(dance(level: DifficultyLevel.intermediateId));
       expect(seed.levelIds, {
