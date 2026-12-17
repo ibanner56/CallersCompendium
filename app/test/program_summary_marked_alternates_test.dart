@@ -1,5 +1,6 @@
 import 'package:compendium_app/src/data/active_dialect_scope.dart';
 import 'package:compendium_app/src/data/repositories_scope.dart';
+import 'package:compendium_app/src/data/show_performed_toggles_scope.dart';
 import 'package:compendium_app/src/screens/program_summary_screen.dart';
 import 'package:compendium_core/compendium_core.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -80,16 +81,23 @@ Future<void> _pump(
   await repos.programs.create(_program(hideAlternates: hideAlternates));
   final dialect = ValueNotifier<Dialect>(Dialect.canonical);
   addTearDown(dialect.dispose);
+  // The read-only indicator is what rows show with the toggles off.
+  final toggles = ValueNotifier<bool>(false);
+  addTearDown(toggles.dispose);
   await tester.pumpWidget(
     MaterialApp(
       localizationsDelegates: testLocalizationsDelegates,
       supportedLocales: testSupportedLocales,
       builder: (context, child) => MediaQuery(
-        data: MediaQuery.of(context)
-            .copyWith(textScaler: TextScaler.linear(textScale)),
-        child: RepositoriesScope(
-          repositories: repos,
-          child: ActiveDialectScope(notifier: dialect, child: child!),
+        data: MediaQuery.of(
+          context,
+        ).copyWith(textScaler: TextScaler.linear(textScale)),
+        child: ShowPerformedTogglesScope(
+          notifier: toggles,
+          child: RepositoriesScope(
+            repositories: repos,
+            child: ActiveDialectScope(notifier: dialect, child: child!),
+          ),
         ),
       ),
       home: const ProgramSummaryScreen(programId: 'p1'),
@@ -119,7 +127,7 @@ void main() {
     // It reads as an alternate (badge) and as performed (indicator), and the
     // unmarked primary above it carries no performed indicator.
     expect(
-      find.descendant(of: _row('s1a'), matching: find.text('ALT')),
+      find.descendant(of: _row('s1a'), matching: find.text('Alt')),
       findsOneWidget,
     );
     expect(

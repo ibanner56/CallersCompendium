@@ -890,13 +890,14 @@ class Program {
     return List.unmodifiable(groups);
   }
 
-  /// The [grouped] view used for **output** (plain-text set list, PDF, summary):
+  /// The [grouped] view used for **output** (plain-text set list, PDF, exports):
   /// identical to [grouped] except that, when [hideAlternates] is set, each
   /// group's [ProgramSlotGroup.alternates] are dropped so only primaries render.
   /// The planned dances keep the same numbers either way: only a
   /// [ProgramSlot.isPlannedDance] primary is numbered, so dropping alternates
   /// changes no number. The builder/Perform UIs use
-  /// [grouped] directly and are unaffected by the flag.
+  /// [grouped] directly and are unaffected by the flag, and so does the program
+  /// summary, which also keeps any alternate marked performed.
   List<ProgramSlotGroup> get outputGrouped {
     if (!hideAlternates) return grouped;
     return List.unmodifiable([
