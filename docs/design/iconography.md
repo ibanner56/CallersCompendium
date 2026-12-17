@@ -35,8 +35,9 @@ Concept glyphs live in one place so the same idea always reads the same way:
   canonical-terms toggle: two identical glyphs side by side in one toolbar could
   not be told apart, and Canonical is already a choice in the quick-switch.
 - **Dance form** = `DanceFormIcon` (`app/lib/src/widgets/dance_form_icon.dart`),
-  each form's set drawn as callers sketch it: contra is two long lines of
-  dancers, ECD a figure eight, square a couple on each side of the square. The
+  each form's set drawn as callers sketch it: contra is one hands four, with
+  the next dancer in each line drawn small above and below it, ECD a figure
+  eight, square a couple on each side of the square. The
   Material font has no glyph for any of the three sets, so these are painted;
   they take their size and colour from the ambient `IconTheme`, as an `Icon`
   does. **Dancer level** = `Icons.signal_cellular_alt_outlined` (the same glyph

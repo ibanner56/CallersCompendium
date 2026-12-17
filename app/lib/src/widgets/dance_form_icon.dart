@@ -5,7 +5,8 @@ import 'package:flutter/widgets.dart';
 
 /// The glyph for a dance form: each form's set drawn as callers sketch it.
 ///
-/// * **Contra** — two long lines of dancers.
+/// * **Contra** — one hands four, with the next dancer in each line drawn
+///   small above and below it: a minor set inside the long lines.
 /// * **ECD** — a figure eight.
 /// * **Square** — four couples, one on each side of the square.
 ///
@@ -56,16 +57,24 @@ class DanceFormIconPainter extends CustomPainter {
 
   static const double _dotRadius = 2.1;
 
-  /// Contra: two lines of four dancers.
-  static const List<Offset> _contraDots = [
-    Offset(7, 3.5),
-    Offset(7, 9.2),
-    Offset(7, 14.8),
-    Offset(7, 20.5),
-    Offset(17, 3.5),
-    Offset(17, 9.2),
-    Offset(17, 14.8),
-    Offset(17, 20.5),
+  /// Contra: the four dancers of one hands four, two from each line. Drawn
+  /// larger than the square's dots, since there are half as many of them.
+  static const double _handsFourRadius = 2.8;
+  static const List<Offset> _handsFourDots = [
+    Offset(7, 8.5),
+    Offset(17, 8.5),
+    Offset(7, 15.5),
+    Offset(17, 15.5),
+  ];
+
+  /// Contra: the next dancer in each line, above and below the hands four,
+  /// drawn small so the lines read as running on past the glyph.
+  static const double _lineDotRadius = 1.3;
+  static const List<Offset> _lineDots = [
+    Offset(7, 2.5),
+    Offset(17, 2.5),
+    Offset(7, 21.5),
+    Offset(17, 21.5),
   ];
 
   /// Square: a couple on each side of the set.
@@ -100,8 +109,11 @@ class DanceFormIconPainter extends CustomPainter {
       ..isAntiAlias = true;
     switch (form) {
       case DanceForm.contra:
-        for (final dot in _contraDots) {
-          canvas.drawCircle(dot, _dotRadius, fill);
+        for (final dot in _handsFourDots) {
+          canvas.drawCircle(dot, _handsFourRadius, fill);
+        }
+        for (final dot in _lineDots) {
+          canvas.drawCircle(dot, _lineDotRadius, fill);
         }
       case DanceForm.square:
         for (final dot in _squareDots) {
