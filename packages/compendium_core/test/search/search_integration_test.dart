@@ -636,6 +636,30 @@ void main() {
         });
       });
 
+      test('hyphens, en dashes and em dashes find each other', () async {
+        await dances.create(_dance(id: 'hyphen', title: 'Quarter-Life'));
+        await dances.create(
+          _dance(id: 'en', title: 'Half\u2013Way', callingNotes: 'x'),
+        );
+        await dances.create(
+          _dance(
+            id: 'em',
+            title: 'Plain',
+            callingNotes: 'Wait\u2014then swing.',
+          ),
+        );
+        await dances.create(_dance(id: 'plain', title: 'Other'));
+        for (final scope in [FullTextScope.omni, FullTextScope.title]) {
+          Future<List<String>> find(String q) =>
+              dances.search(FullTextFilter(q, scope: scope));
+          expect(await find('Quarter\u2013Life'), ['hyphen']);
+          expect(await find('Quarter\u2014Life'), ['hyphen']);
+          expect(await find('Half-Way'), ['en']);
+          expect(await find('Half\u2014Way'), ['en']);
+        }
+        expect(await dances.search(const FullTextFilter('Wait-then')), ['em']);
+      });
+
       test('bare boolean keywords are literal, not operators', () async {
         await dances.create(_dance(id: 'a', title: 'Right and Left'));
         await dances.create(_dance(id: 'b', title: 'Solo'));
