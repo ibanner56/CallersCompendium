@@ -7775,6 +7775,22 @@
   "@dancePerformTooltip": {
     "description": "Tooltip for the button that opens the single-dance Perform view from the dance detail screen."
   },
+  "performDialectScope": "This performance only",
+  "@performDialectScope": {
+    "description": "Non-selectable heading in the Perform dialect menu explaining that a choice is temporary."
+  },
+  "performDialectSwitchTooltip": "Switch dialect: {dialect}. {form}. This performance only.",
+  "@performDialectSwitchTooltip": {
+    "description": "Tooltip and accessible name for the Perform dialect switch: current selection, applicable dance form, and temporary scope.",
+    "placeholders": {
+      "dialect": {
+        "type": "String"
+      },
+      "form": {
+        "type": "String"
+      }
+    }
+  },
   "commonSwitchDialectTooltip": "Switch dialect",
   "@commonSwitchDialectTooltip": {
     "description": "Tooltip for the app-bar control that switches the active dialect mid-session, shared by the dance detail and Perform screens."

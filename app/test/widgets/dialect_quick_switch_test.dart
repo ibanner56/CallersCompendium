@@ -1,11 +1,16 @@
 import 'package:compendium_core/compendium_core.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter/foundation.dart';
 
 import 'package:compendium_app/src/data/active_dialect_scope.dart';
 import 'package:compendium_app/src/data/dialect_library_controller.dart';
 import 'package:compendium_app/src/data/dialect_library_scope.dart';
 import 'package:compendium_app/src/widgets/dialect_quick_switch.dart';
+import 'package:compendium_app/l10n/app_localizations.dart';
+import 'package:compendium_app/src/search/facet_labels.dart';
+import 'package:compendium_app/src/theme/app_theme.dart';
 
 import '../support/test_repositories.dart';
 import '../support/l10n_harness.dart';
@@ -23,6 +28,92 @@ class _ActiveDialectLabel extends StatelessWidget {
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
+
+  for (final (locale, scale, platform) in [
+    (const Locale('en'), 1.0, TargetPlatform.android),
+    (const Locale('en'), 1.0, TargetPlatform.linux),
+    (const Locale('de'), 2.0, TargetPlatform.linux),
+  ]) {
+    testWidgets('temporary menu wraps and exposes form, scope and selection '
+        'at 360px in $locale at ${scale}x on $platform', (tester) async {
+      debugDefaultTargetPlatformOverride = platform;
+      addTearDown(() => debugDefaultTargetPlatformOverride = null);
+      await tester.binding.setSurfaceSize(const Size(360, 800));
+      addTearDown(() => tester.binding.setSurfaceSize(null));
+      final semantics = tester.ensureSemantics();
+      final repos = openTestRepositories();
+      final libraries = DialectLibraries(repos.settings);
+      await libraries.load();
+      addTearDown(libraries.dispose);
+      String? picked;
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: AppTheme.highContrast,
+          locale: locale,
+          localizationsDelegates: testLocalizationsDelegates,
+          supportedLocales: testSupportedLocales,
+          builder: (context, child) => MediaQuery(
+            data: MediaQuery.of(
+              context,
+            ).copyWith(textScaler: TextScaler.linear(scale)),
+            child: child!,
+          ),
+          home: DialectLibraryScope(
+            libraries: libraries,
+            child: Scaffold(
+              appBar: AppBar(
+                actions: [
+                  DialectQuickSwitch(
+                    form: DanceForm.ecd,
+                    selectedName: 'Canonical',
+                    onSelected: (name) => picked = name,
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      final button = find.byKey(const ValueKey('dialect-quick-switch'));
+      final l10n = AppLocalizations.of(tester.element(button));
+      final form = danceFormLabel(l10n, DanceForm.ecd);
+      final label = l10n.performDialectSwitchTooltip('Canonical', form);
+      expect(find.byTooltip(label), findsOneWidget);
+      final trigger = find.descendant(
+        of: button,
+        matching: find.byType(IconButton),
+      );
+      expect(tester.getSemantics(trigger), isSemantics(tooltip: label));
+      expect(tester.getSize(trigger).shortestSide, greaterThanOrEqualTo(44));
+      await tester.tap(button);
+      await tester.pumpAndSettle();
+      expect(find.text(form), findsOneWidget);
+      expect(find.text(l10n.performDialectScope), findsOneWidget);
+      expect(
+        find.bySemanticsLabel('$form\n${l10n.performDialectScope}'),
+        findsOneWidget,
+      );
+      final header = find.byKey(const ValueKey('dialect-quick-switch-scope'));
+      expect(tester.widget<PopupMenuItem<String>>(header).enabled, isFalse);
+      expect(
+        tester.getSemantics(
+          find.byKey(const ValueKey('dialect-quick-switch-Canonical')),
+        ),
+        isSemantics(isChecked: true),
+      );
+      expect(tester.takeException(), isNull);
+      await tester.tap(header);
+      await tester.pumpAndSettle();
+      expect(picked, isNull);
+      expect(header, findsOneWidget);
+      await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+      await tester.pumpAndSettle();
+      expect(picked, isNull);
+      expect(libraries.forForm(DanceForm.ecd).activeName, isNull);
+      semantics.dispose();
+    });
+  }
 
   testWidgets(
     'lists all dialects with the active checked and switches on selection',

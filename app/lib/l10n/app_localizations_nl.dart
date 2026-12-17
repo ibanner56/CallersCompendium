@@ -5987,6 +5987,14 @@ class AppLocalizationsNl extends AppLocalizations {
   String get dancePerformTooltip => 'Deze dans uitvoeren';
 
   @override
+  String get performDialectScope => 'Alleen deze uitvoering';
+
+  @override
+  String performDialectSwitchTooltip(String dialect, String form) {
+    return 'Dialect wisselen: $dialect. $form. Alleen deze uitvoering.';
+  }
+
+  @override
   String get commonSwitchDialectTooltip => 'Dialect wisselen';
 
   @override
