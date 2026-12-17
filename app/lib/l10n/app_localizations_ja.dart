@@ -11113,6 +11113,76 @@ class AppLocalizationsJa extends AppLocalizations {
   String get userGuideEnglishOnly => 'ユーザーガイドは英語で書かれています。';
 
   @override
+  String get userGuideFind => 'このガイド内を検索';
+
+  @override
+  String get userGuideFindClose => '検索を閉じる';
+
+  @override
+  String get userGuideFindHintThisGuide => 'このガイド内を検索';
+
+  @override
+  String get userGuideFindHintAllGuides => '見出しを検索';
+
+  @override
+  String get userGuideFindClear => '検索をクリア';
+
+  @override
+  String get userGuideFindThisGuide => 'このガイド';
+
+  @override
+  String get userGuideFindAllGuides => 'すべてのガイド';
+
+  @override
+  String userGuideFindMatches(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 件',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String userGuideFindSections(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count セクション',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String userGuideFindMatchCount(String matches, String sections) {
+    return '$sectionsで$matches';
+  }
+
+  @override
+  String get userGuideFindNoMatches => 'このガイドに一致する箇所はありません';
+
+  @override
+  String userGuideFindHeadingCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 件の見出しが一致',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get userGuideFindNoHeadings => '一致する見出しはありません';
+
+  @override
+  String get userGuideFindSearchText => 'このガイドの本文を検索';
+
+  @override
+  String userGuideFindOpened(String heading, String guide) {
+    return '$heading、$guide';
+  }
+
+  @override
   String get shorthandMappingsTitle => 'フィギュアのショートハンド';
 
   @override

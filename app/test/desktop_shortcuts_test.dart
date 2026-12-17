@@ -21,6 +21,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import 'support/pump_until.dart';
 import 'support/full_app_harness.dart';
 
 const _palette = ValueKey('command-palette');
@@ -1030,9 +1031,13 @@ void main() {
       expect(find.byKey(_palette), findsNothing);
     });
 
-    testWidgets('Ctrl-F opens global search on the Guide', (tester) async {
+    testWidgets('Ctrl-F opens Find in the open guide (#3086)', (tester) async {
       await _pump(tester);
       await tester.tap(find.text('Guide'));
+      await pumpUntilFound(
+        tester,
+        find.byKey(const ValueKey('user-guide-find-button')),
+      );
       await tester.pumpAndSettle();
 
       await _press(
@@ -1041,7 +1046,40 @@ void main() {
         modifier: LogicalKeyboardKey.controlLeft,
       );
 
+      final field = tester.widget<TextField>(
+        find.byKey(const ValueKey('user-guide-find-field')),
+      );
+      expect(field.focusNode?.hasFocus, isTrue);
+      expect(find.byKey(_palette), findsNothing);
+
+      // Esc closes Find and gives the focus back to the Find button.
+      await _press(tester, LogicalKeyboardKey.escape);
+      expect(find.byKey(const ValueKey('user-guide-find')), findsNothing);
+      final button = tester.widget<IconButton>(
+        find.byKey(const ValueKey('user-guide-find-button')),
+      );
+      expect(button.focusNode?.hasFocus, isTrue);
+    });
+
+    testWidgets('Ctrl-K still opens Quick search from the Guide', (
+      tester,
+    ) async {
+      await _pump(tester);
+      await tester.tap(find.text('Guide'));
+      await pumpUntilFound(
+        tester,
+        find.byKey(const ValueKey('user-guide-find-button')),
+      );
+      await tester.pumpAndSettle();
+
+      await _press(
+        tester,
+        LogicalKeyboardKey.keyK,
+        modifier: LogicalKeyboardKey.controlLeft,
+      );
+
       expect(find.byKey(_palette), findsOneWidget);
+      expect(find.byKey(const ValueKey('user-guide-find')), findsNothing);
     });
 
     testWidgets('Ctrl-F over a page a Settings section pushed opens global '

@@ -1,10 +1,30 @@
+import 'package:flutter/semantics.dart' show SemanticsService;
 import 'package:material_ui/material_ui.dart';
 
 import '../../../l10n/app_localizations.dart';
+import '../../diagnostics/error_log.dart';
 import '../../theme/app_spacing.dart';
 import '../../utils/launch_external_url.dart';
+import '../../widgets/app_shortcuts.dart';
 import 'user_guide_doc_view.dart';
 import 'user_guide_docs.dart';
+import 'user_guide_find_panel.dart';
+import 'user_guide_search.dart';
+
+/// The guide's own commands, for callers above it: the app shell runs
+/// [openFind] for Ctrl/Cmd-F while the guide is the destination showing
+/// (#3086).
+///
+/// Returns whether a guide took it, as `CollectionCommands` does: a guide that
+/// has not loaded, or could not, has no Find, so the key falls through to
+/// Quick search.
+class GuideCommands {
+  _UserGuideScreenState? _screen;
+
+  /// Opens Find with the keyboard focus in its field, or moves the focus back
+  /// to the field if Find is already open.
+  bool openFind() => _screen?._openFindFromKey() ?? false;
+}
 
 /// The in-app **User Guide**: an offline reader for the bundled user
 /// documentation (`assets/docs/user`, mirrored from `docs/user`).
@@ -17,12 +37,19 @@ import 'user_guide_docs.dart';
 /// returns to the previous guide. Links to not-yet-written guides surface a
 /// brief message; external and non-bundled repo links open in the browser via
 /// [launchExternalUrl]. Nothing is fetched from the network to render a guide.
+///
+/// **Find** (#3086), from the header's Find button or Ctrl/Cmd-F, searches the
+/// open guide's text by section, or the headings of every guide
+/// ([GuideFindPanel]). Each history entry keeps the reader's place
+/// ([GuideReadingPoint]) when they leave it, so Back returns to the passage
+/// they were reading, and to the Find they chose a heading from.
 class UserGuideScreen extends StatefulWidget {
   const UserGuideScreen({
     super.key,
     this.bundle,
     this.initialDoc,
     this.isActive = true,
+    this.commands,
   });
 
   /// Asset bundle to load guides from; defaults to the root bundle. A test
@@ -36,6 +63,9 @@ class UserGuideScreen extends StatefulWidget {
   /// alive in an [IndexedStack], an offscreen instance must not intercept the
   /// system back gesture; only the active guide with in-panel history does.
   final bool isActive;
+
+  /// Reaches this guide's Find from the app shell's Ctrl/Cmd-F.
+  final GuideCommands? commands;
 
   @override
   State<UserGuideScreen> createState() => _UserGuideScreenState();
@@ -51,15 +81,50 @@ class _UserGuideScreenState extends State<UserGuideScreen> {
   /// twice scrolls again rather than being ignored as "no change".
   int _anchorRequest = 0;
 
+  /// Whether Find covers the guide. The guide stays laid out underneath, so
+  /// closing Find leaves the reader where they were.
+  bool _findOpen = false;
+  GuideFindScope _findScope = GuideFindScope.thisGuide;
+  final TextEditingController _findQuery = TextEditingController();
+  final FocusNode _findButton = FocusNode(debugLabel: 'user guide find');
+  final FocusNode _findField = FocusNode(debugLabel: 'user guide find field');
+
+  /// The sections of each guide read so far, by doc id.
+  final Map<String, GuideOutline> _outlines = {};
+
+  /// Every guide's headings, read the first time **All guides** is used.
+  Future<List<GuideIndexEntry>>? _index;
+
   @override
   void initState() {
     super.initState();
+    widget.commands?._screen = this;
     _stack = [_GuideRef(widget.initialDoc ?? kUserGuideHomeDoc)];
     _docsFuture = UserGuideDocs.load(widget.bundle).then((docs) {
       _docs = docs;
       _loadCurrent();
       return docs;
     });
+  }
+
+  @override
+  void didUpdateWidget(UserGuideScreen oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.commands != widget.commands) {
+      if (oldWidget.commands?._screen == this) {
+        oldWidget.commands?._screen = null;
+      }
+      widget.commands?._screen = this;
+    }
+  }
+
+  @override
+  void dispose() {
+    if (widget.commands?._screen == this) widget.commands?._screen = null;
+    _findQuery.dispose();
+    _findButton.dispose();
+    _findField.dispose();
+    super.dispose();
   }
 
   _GuideRef get _currentRef => _stack.last;
@@ -72,6 +137,7 @@ class _UserGuideScreenState extends State<UserGuideScreen> {
   /// the same read as the body keeps the header and the prose in step, so the
   /// panel never shows one guide's title above another's text.
   void _loadCurrent() {
+    _shownDocId = null;
     final docs = _docs;
     if (docs == null) return;
     final docId = _current;
@@ -86,18 +152,197 @@ class _UserGuideScreenState extends State<UserGuideScreen> {
                 UserGuideDocs.labelForDoc(docId),
           ),
         );
+    // A guide that cannot be read shows the unavailable state, which handles
+    // the error; the read can fail before that builder listens, so mark it
+    // handled here rather than let it reach the zone as uncaught.
+    _bodyFuture!.ignore();
   }
 
   /// Returns to the previous guide in the in-panel stack. Only reachable while
   /// there is history (the back affordance is hidden at the hub), so there is
   /// nothing to pop out to — the guide is a shell destination, not a route.
   void _handleBack() {
-    if (_canGoBackInPanel) {
-      setState(() {
-        _stack.removeLast();
-        _loadCurrent();
+    if (_canGoBackInPanel) setState(_popEntry);
+  }
+
+  /// Leaves the top history entry for the one under it, which comes back at
+  /// the reader's place, and with the Find they left it from, if any.
+  void _popEntry() {
+    _stack.removeLast();
+    final find = _currentRef.find;
+    _currentRef.find = null;
+    if (find != null) {
+      _findQuery.text = find.query;
+      _findScope = find.scope;
+      _findOpen = true;
+      // Back to the Find the reader left: the keyboard goes back in its field.
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted && _findOpen) _findField.requestFocus();
       });
+    } else {
+      _closeFindState();
     }
+    _loadCurrent();
+  }
+
+  /// Pushes [ref], first noting where the reader is in the entry they leave,
+  /// and the Find they left it from ([find]).
+  void _pushEntry(_GuideRef ref, {_FindMemory? find}) {
+    final leaving = _currentRef;
+    leaving.reading = leaving.viewKey.currentState?.readingPoint();
+    leaving.find = find;
+    _stack.add(ref);
+    _anchorRequest++;
+    _loadCurrent();
+  }
+
+  // --- Find ------------------------------------------------------------------
+
+  /// The guide whose text is on screen, once it has loaded; `null` while one
+  /// is loading or after one failed to.
+  String? _shownDocId;
+
+  /// Whether the guide on screen has loaded, so there is something to find in.
+  bool get _canFind => _shownDocId != null && _shownDocId == _current;
+
+  bool _openFindFromKey() {
+    if (!_canFind) return false;
+    if (_findOpen) {
+      _findField.requestFocus();
+    } else {
+      _openFind();
+    }
+    return true;
+  }
+
+  void _openFind() {
+    setState(() {
+      _findOpen = true;
+      _findScope = GuideFindScope.thisGuide;
+      _findQuery.clear();
+    });
+    // The field's autofocus gives way to focus already held elsewhere in the
+    // scope (the tab the reader chose), so ask for it outright.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted && _findOpen) _findField.requestFocus();
+    });
+  }
+
+  void _closeFindState() {
+    _findOpen = false;
+    _findScope = GuideFindScope.thisGuide;
+    _findQuery.clear();
+  }
+
+  /// Closes Find and returns the keyboard focus to the Find button.
+  void _closeFind() {
+    setState(_closeFindState);
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) _findButton.requestFocus();
+    });
+  }
+
+  void _toggleFind() => _findOpen ? _closeFind() : _openFind();
+
+  void _announce(String message) {
+    if (!mounted) return;
+    SemanticsService.sendAnnouncement(
+      View.of(context),
+      message,
+      Directionality.maybeOf(context) ?? TextDirection.ltr,
+    );
+  }
+
+  /// A This guide result: closes Find and scrolls to the section, as an
+  /// in-page link does.
+  void _openSection(GuideSectionHit hit, String guideTitle) {
+    setState(() {
+      _closeFindState();
+      _stack[_stack.length - 1] = _GuideRef(
+        _current,
+        anchor: hit.section.slug,
+        viewKey: _currentRef.viewKey,
+      );
+      _anchorRequest++;
+    });
+    _announce(
+      AppLocalizations.of(
+        context,
+      ).userGuideFindOpened(hit.section.heading, guideTitle),
+    );
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) _findButton.requestFocus();
+    });
+  }
+
+  /// An All guides result: opens that guide at that heading as a new Back
+  /// entry, so Back returns here and to this Find.
+  void _openHeading(GuideHeadingHit hit) {
+    final memory = _FindMemory(_findQuery.text, _findScope);
+    setState(() {
+      _pushEntry(_GuideRef(hit.docId, anchor: hit.section.slug), find: memory);
+      _closeFindState();
+    });
+    _announce(
+      AppLocalizations.of(
+        context,
+      ).userGuideFindOpened(hit.section.heading, hit.guideTitle),
+    );
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) _findButton.requestFocus();
+    });
+  }
+
+  /// Every guide's headings for **All guides**, read once. A failed read is
+  /// not kept, so the next search tries again.
+  Future<List<GuideIndexEntry>> _guideIndex(AppLocalizations l10n) {
+    final existing = _index;
+    if (existing != null) return existing;
+    final loading = _index = _loadIndex(l10n);
+    loading.then<void>(
+      (_) {},
+      onError: (Object error, StackTrace stackTrace) {
+        logCaughtError(
+          error,
+          stackTrace,
+          source: 'user_guide_screen._guideIndex',
+        );
+        if (identical(_index, loading)) _index = null;
+      },
+    );
+    return loading;
+  }
+
+  /// Every bundled guide's sections and name, for **All guides**. Read once,
+  /// from the bundle, in memory.
+  Future<List<GuideIndexEntry>> _loadIndex(AppLocalizations l10n) async {
+    final docs = _docs!;
+    final entries = <GuideIndexEntry>[];
+    for (final docId in docs.docIds) {
+      final outline = _outlines[docId] ??= GuideOutline.parse(
+        await docs.read(docId),
+      );
+      entries.add((
+        docId: docId,
+        title: _guideName(l10n, docId, outline),
+        outline: outline,
+      ));
+    }
+    return entries;
+  }
+
+  /// The name a guide is shown under: the hub keeps its localized name, and
+  /// every other guide is named by its own first heading.
+  String _guideName(
+    AppLocalizations l10n,
+    String docId,
+    GuideOutline? outline,
+  ) {
+    if (docId == kUserGuideHomeDoc) return l10n.userGuideTitle;
+    for (final section in outline?.sections ?? const <GuideSection>[]) {
+      if (section.level == 1) return section.heading;
+    }
+    return UserGuideDocs.labelForDoc(docId);
   }
 
   void _openLink(String href) {
@@ -111,16 +356,16 @@ class _UserGuideScreenState extends State<UserGuideScreen> {
           // stacking the guide on top of itself.
           if (fragment != null && fragment.isNotEmpty) {
             setState(() {
-              _stack[_stack.length - 1] = _GuideRef(docId, anchor: fragment);
+              _stack[_stack.length - 1] = _GuideRef(
+                docId,
+                anchor: fragment,
+                viewKey: _currentRef.viewKey,
+              );
               _anchorRequest++;
             });
           }
         } else {
-          setState(() {
-            _stack.add(_GuideRef(docId, anchor: fragment));
-            _anchorRequest++;
-            _loadCurrent();
-          });
+          setState(() => _pushEntry(_GuideRef(docId, anchor: fragment)));
         }
       case GuideMissingLink(:final label):
         ScaffoldMessenger.of(context)
@@ -153,16 +398,17 @@ class _UserGuideScreenState extends State<UserGuideScreen> {
       // While the active guide has in-panel history, intercept back so the
       // first "back" returns to the previous guide. An offscreen (kept-alive)
       // guide never intercepts, so back behaves normally on other destinations.
-      canPop: !(widget.isActive && _canGoBackInPanel),
+      // Open Find is closed by back too, before any history is rewound.
+      canPop: !(widget.isActive && (_findOpen || _canGoBackInPanel)),
       onPopInvokedWithResult: (didPop, result) {
         // Only the active guide consumes back to rewind its in-panel stack; an
         // offscreen (kept-alive) instance must ignore back presses handled by
         // another destination so it never mutates its stack while hidden.
-        if (!didPop && widget.isActive && _canGoBackInPanel) {
-          setState(() {
-            _stack.removeLast();
-            _loadCurrent();
-          });
+        if (didPop || !widget.isActive) return;
+        if (_findOpen) {
+          _closeFind();
+        } else if (_canGoBackInPanel) {
+          setState(_popEntry);
         }
       },
       // Reserve the safe-area insets within the widget itself so the header
@@ -209,6 +455,9 @@ class _UserGuideScreenState extends State<UserGuideScreen> {
         _GuideHeader(
           title: _titleFor(l10n, doc),
           onBack: _canGoBackInPanel ? _handleBack : null,
+          findOpen: _findOpen,
+          findFocus: _findButton,
+          onFind: doc == null ? null : _toggleFind,
         ),
         Expanded(child: body),
       ],
@@ -222,9 +471,10 @@ class _UserGuideScreenState extends State<UserGuideScreen> {
   Widget _buildDoc() {
     final l10n = AppLocalizations.of(context);
     return FutureBuilder<_GuideBody>(
-      // Key the read on the current doc so navigation reloads (and the view's
-      // keyed scroll view resets to the top of the new guide).
-      key: ValueKey('user-guide-body-$_current'),
+      // Key the read on the history entry so navigation reloads, and each
+      // entry gets a view of its own, which starts at its anchor or its
+      // reader's place.
+      key: ObjectKey(_currentRef.viewKey),
       future: _bodyFuture,
       builder: (context, snapshot) {
         if (snapshot.connectionState != ConnectionState.done) {
@@ -235,17 +485,66 @@ class _UserGuideScreenState extends State<UserGuideScreen> {
         }
         final body = snapshot.data;
         if (snapshot.hasError || body == null) {
+          _shownDocId = null;
           return _frame(l10n, body: _unavailable());
         }
-        return _frame(
-          l10n,
-          doc: body,
-          body: UserGuideDocView(
-            docId: body.docId,
-            data: body.data,
-            anchor: _currentRef.anchor,
-            anchorRequest: _anchorRequest,
-            onTapLink: _openLink,
+        _shownDocId = body.docId;
+        final ref = _currentRef;
+        final guideTitle = _titleFor(l10n, body);
+        final view = UserGuideDocView(
+          key: ref.viewKey,
+          docId: body.docId,
+          data: body.data,
+          anchor: ref.anchor,
+          anchorRequest: _anchorRequest,
+          restore: ref.reading,
+          onTapLink: _openLink,
+        );
+        // Ctrl/Cmd-F with the focus inside a loaded guide opens its Find
+        // wherever the guide is hosted (the shell also routes the key here
+        // when the focus is elsewhere on the Guide tab). Only a loaded guide
+        // has the action: an action that is there but disabled would still
+        // swallow the key, so a guide that failed to load leaves it to the
+        // app's own action, Quick search.
+        return Actions(
+          actions: {
+            FocusSearchIntent: CallbackAction<FocusSearchIntent>(
+              onInvoke: (_) => _openFindFromKey(),
+            ),
+          },
+          child: _frame(
+            l10n,
+            doc: body,
+            body: Stack(
+              fit: StackFit.expand,
+              children: [
+                // Laid out but hidden while Find covers it, so its place is
+                // kept and an anchor or reading point can still be found.
+                Offstage(
+                  offstage: _findOpen,
+                  child: ExcludeFocus(excluding: _findOpen, child: view),
+                ),
+                if (_findOpen)
+                  GuideFindPanel(
+                    query: _findQuery,
+                    scope: _findScope,
+                    onScopeChanged: (scope) =>
+                        setState(() => _findScope = scope),
+                    guideTitle: guideTitle,
+                    // Parsed the first time Find opens on this guide, not when
+                    // the guide is read.
+                    outline: _outlines[body.docId] ??= GuideOutline.parse(
+                      body.data,
+                    ),
+                    currentDocId: body.docId,
+                    index: () => _guideIndex(l10n),
+                    fieldFocus: _findField,
+                    onSection: (hit) => _openSection(hit, guideTitle),
+                    onHeading: _openHeading,
+                    onClose: _closeFind,
+                  ),
+              ],
+            ),
           ),
         );
       },
@@ -253,13 +552,35 @@ class _UserGuideScreenState extends State<UserGuideScreen> {
   }
 }
 
-/// One entry in the panel's in-guide navigation stack: which guide, and which
-/// heading (if the link that got here named one).
+/// One entry in the panel's in-guide navigation stack: which guide, which
+/// heading (if the link that got here named one), and, once the reader has
+/// left it, where they were and the Find they left from.
 class _GuideRef {
-  const _GuideRef(this.docId, {this.anchor});
+  _GuideRef(
+    this.docId, {
+    this.anchor,
+    GlobalKey<UserGuideDocViewState>? viewKey,
+  }) : viewKey = viewKey ?? GlobalKey<UserGuideDocViewState>();
 
   final String docId;
   final String? anchor;
+
+  /// The entry's own doc view, to read the reader's place from.
+  final GlobalKey<UserGuideDocViewState> viewKey;
+
+  /// Where the reader was when they left this entry. In memory only.
+  GuideReadingPoint? reading;
+
+  /// The Find the reader left this entry from, reopened by Back.
+  _FindMemory? find;
+}
+
+/// A Find to reopen: what was typed and which tab was showing.
+class _FindMemory {
+  const _FindMemory(this.query, this.scope);
+
+  final String query;
+  final GuideFindScope scope;
 }
 
 /// A loaded guide: its Markdown plus the title read from its first heading.
@@ -280,13 +601,29 @@ class _GuideBody {
 /// back to. There is no "close" affordance — the guide is a persistent shell
 /// destination, so the shell nav (not this header) is how you leave it.
 class _GuideHeader extends StatelessWidget {
-  const _GuideHeader({required this.title, this.onBack});
+  const _GuideHeader({
+    required this.title,
+    required this.findOpen,
+    required this.findFocus,
+    this.onBack,
+    this.onFind,
+  });
 
   final String title;
 
   /// Returns to the previous guide; `null` at the hub (no history), which hides
   /// the back button.
   final VoidCallback? onBack;
+
+  /// Whether Find is open: the Find button then closes it.
+  final bool findOpen;
+
+  /// The Find button's focus, which Esc returns to.
+  final FocusNode findFocus;
+
+  /// Opens or closes Find; `null` until a guide has loaded, which hides the
+  /// button.
+  final VoidCallback? onFind;
 
   @override
   Widget build(BuildContext context) {
@@ -300,7 +637,7 @@ class _GuideHeader extends StatelessWidget {
             padding: const EdgeInsets.fromLTRB(
               AppSpacing.xs,
               AppSpacing.xs,
-              AppSpacing.md,
+              AppSpacing.xs,
               AppSpacing.xs,
             ),
             child: Row(
@@ -322,6 +659,16 @@ class _GuideHeader extends StatelessWidget {
                     overflow: TextOverflow.ellipsis,
                   ),
                 ),
+                if (onFind != null)
+                  IconButton(
+                    key: const ValueKey('user-guide-find-button'),
+                    focusNode: findFocus,
+                    icon: Icon(findOpen ? Icons.close : Icons.search),
+                    tooltip: findOpen
+                        ? AppLocalizations.of(context).userGuideFindClose
+                        : AppLocalizations.of(context).userGuideFind,
+                    onPressed: onFind,
+                  ),
               ],
             ),
           ),
