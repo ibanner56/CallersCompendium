@@ -120,7 +120,7 @@ void main() {
     expect(_row('s2a'), findsNothing);
 
     // The marked alternate sits under its own primary, before the next one.
-    final y = (String id) => tester.getTopLeft(_row(id)).dy;
+    double y(String id) => tester.getTopLeft(_row(id)).dy;
     expect(y('s1'), lessThan(y('s1a')));
     expect(y('s1a'), lessThan(y('s2')));
 
