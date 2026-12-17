@@ -60,10 +60,10 @@ List<EventRule> orderEventRules(
 }
 
 /// Whether the picker's search [query] finds a rule (#2341): every word of
-/// [query] appears in the rule's [nickname] or in its [sentence], case and
-/// accents folded as the Collection's search folds them ([foldForSearch]),
-/// so "petronella" finds a rule nicknamed "one per night" whose sentence
-/// names the saved search *Petronella*. A blank [query] finds every rule.
+/// [query] appears in the rule's [nickname] or in its [sentence], case,
+/// accents and typographic punctuation folded as the Collection's search folds
+/// them ([foldForSearch]), so "petronella" finds a rule nicknamed "one per
+/// night" whose sentence names the saved search *Petronella*. A blank [query] finds every rule.
 bool eventRuleMatchesQuery(
   String query, {
   String? nickname,

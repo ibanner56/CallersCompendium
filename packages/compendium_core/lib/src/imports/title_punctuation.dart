@@ -22,11 +22,11 @@
 /// curly-quote spelling that ContraDB also needs.
 library;
 
-/// Characters folded to ASCII `'`: right/left single quotation marks, single
-/// high-reversed-9, modifier-letter apostrophe and turned comma, prime,
-/// grave accent and acute accent. Neither source stores any of them in a title.
+/// Non-ASCII characters folded to ASCII `'`: right/left single quotation
+/// marks, single high-reversed-9, modifier-letter apostrophe and turned comma,
+/// prime and acute accent. Neither source stores any of them in a title.
 final RegExp _apostrophes = RegExp(
-  '[\u2019\u2018\u201B\u02BC\u02BB\u2032`\u00B4]',
+  '[\u2019\u2018\u201B\u02BC\u02BB\u2032\u00B4]',
 );
 
 /// Characters folded to ASCII `"`: left/right double quotation marks, double
@@ -46,14 +46,31 @@ final RegExp _spaces = RegExp('[\u00A0\u2000-\u200A\u202F\u205F\u3000]');
 /// and non-ASCII spaces in [text] with the ASCII forms the online sources
 /// store (see the library comment for the measurements).
 ///
+/// The grave accent `` ` `` is folded to `'` too, as a typed apostrophe:
+/// neither source stores one in a title.
+///
 /// Only punctuation is touched: letters, accents and case pass through, so
 /// the result is still a faithful query rather than a comparison key.
-String foldTitlePunctuation(String text) => text
-    .replaceAll(_apostrophes, "'")
-    .replaceAll(_doubleQuotes, '"')
-    .replaceAll(_dashes, '-')
-    .replaceAll('\u2026', '...')
-    .replaceAll(_spaces, ' ');
+String foldTitlePunctuation(String text) =>
+    foldTypographicPunctuation(text).replaceAll('`', "'");
+
+/// [foldTitlePunctuation] without the grave accent: only **non-ASCII**
+/// apostrophes, quotes, dashes, the ellipsis and spaces become their ASCII
+/// forms, so text that is already ASCII passes through unchanged.
+///
+/// The Collection's search fold (`foldForSearch`) uses it: the search leaves an
+/// all-ASCII value unfolded in SQL, so the fold must not change ASCII text.
+String foldTypographicPunctuation(String text) => _ascii.hasMatch(text)
+    ? text
+    : text
+          .replaceAll(_apostrophes, "'")
+          .replaceAll(_doubleQuotes, '"')
+          .replaceAll(_dashes, '-')
+          .replaceAll('\u2026', '...')
+          .replaceAll(_spaces, ' ');
+
+/// Text with nothing for [foldTypographicPunctuation] to fold.
+final RegExp _ascii = RegExp(r'^[\x00-\x7F]*$');
 
 final RegExp _whitespaceRun = RegExp(r'\s+');
 
