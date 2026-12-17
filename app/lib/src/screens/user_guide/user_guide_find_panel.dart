@@ -379,9 +379,12 @@ class _SectionRow extends StatelessWidget {
           fontWeight: FontWeight.w700,
         ),
       ),
+      // One line, as drawn, at ordinary text sizes; larger text wraps the
+      // snippet so the match itself is never cut off.
       subtitle: Text.rich(
         guideMarkedText(context, hit.snippet, hit.mark),
-        maxLines: 1,
+        key: ValueKey('user-guide-find-snippet-${hit.section.slug}'),
+        maxLines: MediaQuery.textScalerOf(context).scale(10) > 13 ? 3 : 1,
         overflow: TextOverflow.ellipsis,
       ),
       trailing: Text(

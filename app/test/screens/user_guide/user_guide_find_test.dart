@@ -1,6 +1,6 @@
 import 'dart:convert' show utf8;
 
-import 'package:flutter/rendering.dart' show RenderImage;
+import 'package:flutter/rendering.dart' show RenderImage, RenderParagraph;
 import 'package:flutter/services.dart';
 import 'package:flutter_markdown_plus/flutter_markdown_plus.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -15,6 +15,7 @@ import 'package:compendium_app/src/theme/wcag.dart';
 
 import '../../support/l10n_harness.dart';
 import '../../support/pump_until.dart';
+import '../../support/real_fonts.dart';
 
 /// Find in the user guide, headings across guides, and Back to the passage
 /// you left (#3086). The guides here are fixtures, so counts and positions do
@@ -726,10 +727,33 @@ void main() {
       tester.view.physicalSize = const Size(360, 780);
       tester.view.devicePixelRatio = 1;
       addTearDown(tester.view.reset);
-      await _pumpGuide(tester, textScale: 2);
+      // Real glyph widths: the default test font would misjudge what fits.
+      await loadBundledFonts(tester);
+      await _pumpGuide(tester, initialDoc: 'long.md', textScale: 2);
       await _openFind(tester);
-      await _type(tester, 'swing');
+      // A match well into its line: "…of the long guide." at the end.
+      await _type(tester, 'long guide');
       expect(tester.takeException(), isNull);
+
+      // Every snippet shows its match, not an ellipsis in its place.
+      final snippets = find.byWidgetPredicate(
+        (w) => w is Text && '${w.key}'.contains('user-guide-find-snippet-'),
+      );
+      expect(snippets, findsWidgets);
+      for (final element in snippets.evaluate()) {
+        final span = (element.widget as Text).textSpan! as TextSpan;
+        final parts = span.children!.cast<TextSpan>();
+        final start = parts[0].text!.length;
+        final end = start + parts[1].text!.length;
+        final paragraph = element.renderObject! as RenderParagraph;
+        // The last character drawn before the ellipsis, or the end.
+        final lastShown = paragraph
+            .getPositionForOffset(
+              Offset(paragraph.size.width, paragraph.size.height - 1),
+            )
+            .offset;
+        expect(end, lessThanOrEqualTo(lastShown), reason: span.toPlainText());
+      }
 
       for (final tab in ['This guide', 'All guides']) {
         final text = find.text(tab);

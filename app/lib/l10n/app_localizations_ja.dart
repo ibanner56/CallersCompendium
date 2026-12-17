@@ -10953,33 +10953,32 @@ class AppLocalizationsJa extends AppLocalizations {
   String get userGuideEnglishOnly => 'ユーザーガイドは英語で書かれています。';
 
   @override
-  String get userGuideFind => 'Find in this guide';
+  String get userGuideFind => 'このガイド内を検索';
 
   @override
-  String get userGuideFindClose => 'Close Find';
+  String get userGuideFindClose => '検索を閉じる';
 
   @override
-  String get userGuideFindHintThisGuide => 'Find in this guide';
+  String get userGuideFindHintThisGuide => 'このガイド内を検索';
 
   @override
-  String get userGuideFindHintAllGuides => 'Find a heading';
+  String get userGuideFindHintAllGuides => '見出しを検索';
 
   @override
-  String get userGuideFindClear => 'Clear search';
+  String get userGuideFindClear => '検索をクリア';
 
   @override
-  String get userGuideFindThisGuide => 'This guide';
+  String get userGuideFindThisGuide => 'このガイド';
 
   @override
-  String get userGuideFindAllGuides => 'All guides';
+  String get userGuideFindAllGuides => 'すべてのガイド';
 
   @override
   String userGuideFindMatches(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count matches',
-      one: '1 match',
+      other: '$count 件',
     );
     return '$_temp0';
   }
@@ -10989,40 +10988,38 @@ class AppLocalizationsJa extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count sections',
-      one: '1 section',
+      other: '$count セクション',
     );
     return '$_temp0';
   }
 
   @override
   String userGuideFindMatchCount(String matches, String sections) {
-    return '$matches in $sections';
+    return '$sectionsで$matches';
   }
 
   @override
-  String get userGuideFindNoMatches => 'No matches in this guide';
+  String get userGuideFindNoMatches => 'このガイドに一致する箇所はありません';
 
   @override
   String userGuideFindHeadingCount(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count headings match',
-      one: '1 heading matches',
+      other: '$count 件の見出しが一致',
     );
     return '$_temp0';
   }
 
   @override
-  String get userGuideFindNoHeadings => 'No headings match';
+  String get userGuideFindNoHeadings => '一致する見出しはありません';
 
   @override
-  String get userGuideFindSearchText => 'Search the text of this guide';
+  String get userGuideFindSearchText => 'このガイドの本文を検索';
 
   @override
   String userGuideFindOpened(String heading, String guide) {
-    return '$heading, $guide';
+    return '$heading、$guide';
   }
 
   @override

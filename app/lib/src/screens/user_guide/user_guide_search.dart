@@ -267,9 +267,8 @@ List<GuideSectionHit> findInGuide(GuideOutline outline, String query) {
   return hits;
 }
 
-/// How much text a snippet keeps before the match. Short, so the match stays
-/// on screen on a narrow phone at large text sizes, where the one-line snippet
-/// ellipsizes its end.
+/// How much text a snippet keeps before the match. Short, so the match comes
+/// early in the line.
 const int _snippetLead = 16;
 
 /// How much text a snippet keeps after the match.
@@ -295,18 +294,28 @@ const int _snippetTail = 64;
     if (space > match.end) end = space;
     tail = '…';
   }
-  final raw = text.substring(start, end);
-  // One line: the line breaks between blocks become spaces, which keeps every
-  // offset where it was.
-  final flat = raw.replaceAll(RegExp(r'[\n\r\t]'), ' ');
-  final snippet = '$lead$flat$tail';
-  return (
-    snippet,
-    (
-      start: lead.length + match.start - start,
-      end: lead.length + match.end - start,
-    ),
-  );
+  // One line: every run of space and line breaks between blocks becomes one
+  // space, keeping the match's place.
+  final flat = StringBuffer(lead);
+  var markStart = 0;
+  var markEnd = 0;
+  var inSpace = false;
+  for (var i = start; i < end; i++) {
+    if (i == match.start) markStart = flat.length;
+    if (i == match.end) markEnd = flat.length;
+    final unit = text.codeUnitAt(i);
+    final space = unit == 0x20 || unit == 0x09 || unit == 0x0A || unit == 0x0D;
+    if (space) {
+      if (!inSpace) flat.write(' ');
+      inSpace = true;
+    } else {
+      flat.writeCharCode(unit);
+      inSpace = false;
+    }
+  }
+  if (match.end >= end) markEnd = flat.length;
+  flat.write(tail);
+  return (flat.toString(), (start: markStart, end: markEnd));
 }
 
 /// A heading of a bundled guide that contains the query.

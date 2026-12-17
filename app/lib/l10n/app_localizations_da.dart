@@ -11397,32 +11397,32 @@ class AppLocalizationsDa extends AppLocalizations {
   String get userGuideEnglishOnly => 'Brugervejledningen er på engelsk.';
 
   @override
-  String get userGuideFind => 'Find in this guide';
+  String get userGuideFind => 'Find i denne vejledning';
 
   @override
-  String get userGuideFindClose => 'Close Find';
+  String get userGuideFindClose => 'Luk Find';
 
   @override
-  String get userGuideFindHintThisGuide => 'Find in this guide';
+  String get userGuideFindHintThisGuide => 'Find i denne vejledning';
 
   @override
-  String get userGuideFindHintAllGuides => 'Find a heading';
+  String get userGuideFindHintAllGuides => 'Find en overskrift';
 
   @override
-  String get userGuideFindClear => 'Clear search';
+  String get userGuideFindClear => 'Ryd søgning';
 
   @override
-  String get userGuideFindThisGuide => 'This guide';
+  String get userGuideFindThisGuide => 'Denne vejledning';
 
   @override
-  String get userGuideFindAllGuides => 'All guides';
+  String get userGuideFindAllGuides => 'Alle vejledninger';
 
   @override
   String userGuideFindMatches(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count matches',
+      other: '$count match',
       one: '1 match',
     );
     return '$_temp0';
@@ -11433,36 +11433,36 @@ class AppLocalizationsDa extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count sections',
-      one: '1 section',
+      other: '$count afsnit',
+      one: '1 afsnit',
     );
     return '$_temp0';
   }
 
   @override
   String userGuideFindMatchCount(String matches, String sections) {
-    return '$matches in $sections';
+    return '$matches i $sections';
   }
 
   @override
-  String get userGuideFindNoMatches => 'No matches in this guide';
+  String get userGuideFindNoMatches => 'Ingen match i denne vejledning';
 
   @override
   String userGuideFindHeadingCount(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count headings match',
-      one: '1 heading matches',
+      other: '$count overskrifter matcher',
+      one: '1 overskrift matcher',
     );
     return '$_temp0';
   }
 
   @override
-  String get userGuideFindNoHeadings => 'No headings match';
+  String get userGuideFindNoHeadings => 'Ingen overskrifter matcher';
 
   @override
-  String get userGuideFindSearchText => 'Search the text of this guide';
+  String get userGuideFindSearchText => 'Søg i teksten i denne vejledning';
 
   @override
   String userGuideFindOpened(String heading, String guide) {

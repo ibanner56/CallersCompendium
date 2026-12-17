@@ -11498,33 +11498,33 @@ class AppLocalizationsDe extends AppLocalizations {
   String get userGuideEnglishOnly => 'Der Leitfaden ist auf Englisch.';
 
   @override
-  String get userGuideFind => 'Find in this guide';
+  String get userGuideFind => 'In diesem Leitfaden suchen';
 
   @override
-  String get userGuideFindClose => 'Close Find';
+  String get userGuideFindClose => 'Suche schließen';
 
   @override
-  String get userGuideFindHintThisGuide => 'Find in this guide';
+  String get userGuideFindHintThisGuide => 'In diesem Leitfaden suchen';
 
   @override
-  String get userGuideFindHintAllGuides => 'Find a heading';
+  String get userGuideFindHintAllGuides => 'Überschrift suchen';
 
   @override
-  String get userGuideFindClear => 'Clear search';
+  String get userGuideFindClear => 'Suche löschen';
 
   @override
-  String get userGuideFindThisGuide => 'This guide';
+  String get userGuideFindThisGuide => 'Dieser Leitfaden';
 
   @override
-  String get userGuideFindAllGuides => 'All guides';
+  String get userGuideFindAllGuides => 'Alle Leitfäden';
 
   @override
   String userGuideFindMatches(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count matches',
-      one: '1 match',
+      other: '$count Treffer',
+      one: '1 Treffer',
     );
     return '$_temp0';
   }
@@ -11534,8 +11534,8 @@ class AppLocalizationsDe extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count sections',
-      one: '1 section',
+      other: '$count Abschnitten',
+      one: '1 Abschnitt',
     );
     return '$_temp0';
   }
@@ -11546,24 +11546,25 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
-  String get userGuideFindNoMatches => 'No matches in this guide';
+  String get userGuideFindNoMatches => 'Keine Treffer in diesem Leitfaden';
 
   @override
   String userGuideFindHeadingCount(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count headings match',
-      one: '1 heading matches',
+      other: '$count Überschriften passen',
+      one: '1 Überschrift passt',
     );
     return '$_temp0';
   }
 
   @override
-  String get userGuideFindNoHeadings => 'No headings match';
+  String get userGuideFindNoHeadings => 'Keine Überschrift passt';
 
   @override
-  String get userGuideFindSearchText => 'Search the text of this guide';
+  String get userGuideFindSearchText =>
+      'Den Text dieses Leitfadens durchsuchen';
 
   @override
   String userGuideFindOpened(String heading, String guide) {
