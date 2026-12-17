@@ -133,13 +133,22 @@ void main() {
 
   testWidgets('the chip draws its icon in a colour that clears 3:1 on the '
       'fill, even where the token alone does not', (tester) async {
-    // Everforest Light's Broken token measures about 2.9:1 on its own tint:
-    // easing it far enough for the label leaves the icon short.
-    final scheme = AppThemeSelection.everforestLight.scheme!;
+    // A pale Broken token, well under 3:1 on its own tint. The bundled
+    // palettes' tokens fall short only on the card tier, and only just
+    // (`palette_contrast_test.dart` holds each palette's icons to 3:1), so
+    // they cannot show this reliably.
+    final base = AppTheme.light;
+    final scheme = base.colorScheme;
     await pumpDanceChip(
       tester,
       DanceStatus.broken,
-      theme: AppTheme.fromScheme(scheme),
+      theme: base.copyWith(
+        extensions: [
+          base.extension<AppThemeExtension>()!.copyWith(
+            statusBroken: const Color(0xFFF2A49C),
+          ),
+        ],
+      ),
     );
     final ext = Theme.of(
       tester.element(find.byType(DanceStatusChip)),
