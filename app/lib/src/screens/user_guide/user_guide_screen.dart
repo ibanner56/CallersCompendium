@@ -2,6 +2,7 @@ import 'package:flutter/semantics.dart' show SemanticsService;
 import 'package:material_ui/material_ui.dart';
 
 import '../../../l10n/app_localizations.dart';
+import '../../diagnostics/error_log.dart';
 import '../../theme/app_spacing.dart';
 import '../../utils/launch_external_url.dart';
 import '../../widgets/app_shortcuts.dart';
@@ -300,7 +301,12 @@ class _UserGuideScreenState extends State<UserGuideScreen> {
     final loading = _index = _loadIndex(l10n);
     loading.then<void>(
       (_) {},
-      onError: (Object _) {
+      onError: (Object error, StackTrace stackTrace) {
+        logCaughtError(
+          error,
+          stackTrace,
+          source: 'user_guide_screen._guideIndex',
+        );
         if (identical(_index, loading)) _index = null;
       },
     );

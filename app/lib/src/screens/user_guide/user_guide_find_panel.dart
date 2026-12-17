@@ -136,6 +136,7 @@ class _GuideFindPanelState extends State<GuideFindPanel>
     final index = _index = widget.index();
     index.then<void>(
       (_) => mounted ? _scheduleAnnouncement() : null,
+      // diagnostics: silent — the host logs the failed read (_guideIndex); this only announces the "couldn't load" count
       onError: (Object _) => mounted ? _scheduleAnnouncement() : null,
     );
   }
