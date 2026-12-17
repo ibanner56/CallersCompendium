@@ -88,7 +88,7 @@ class DialectQuickSwitch extends StatelessWidget {
                   children: [
                     Text(
                       formLabel,
-                      style: const TextStyle(fontWeight: FontWeight.w600),
+                      style: const TextStyle(fontWeight: FontWeight.w700),
                     ),
                     Text(l10n.performDialectScope),
                   ],
