@@ -298,7 +298,7 @@ void main() {
 
     test('a snippet at the end of its section has no trailing space', () {
       final hit = findInGuide(GuideOutline.parse(_dances), 'to see').single;
-      expect(hit.snippet, '…Nothing to see.');
+      expect(hit.snippet, 'Quiet Nothing to see.');
       expect(hit.snippet.substring(hit.mark.start, hit.mark.end), 'to see');
     });
 
