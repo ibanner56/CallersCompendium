@@ -121,8 +121,9 @@ void main() {
     // 1.0 is today's look; 2.0 is Android's "largest" and the 200% the
     // accessibility criteria name (iOS AX3 is about 2.35); 3.12 is iOS AX5.
     const scales = [1.0, 2.0, 3.12];
-    // A 360 dp phone, and a narrow iPad split-pane list.
-    const widths = [360.0, 320.0];
+    // The Programs list pads the strip by 16 dp a side: a 360 dp phone gives
+    // it 328 dp, and a narrow (320 dp) iPad split-pane list gives it 288 dp.
+    const widths = [328.0, 288.0];
     // Week 12-18 Jul is all two-digit; week 28 Jun-4 Jul mixes one and two.
     final nows = [DateTime(2026, 7, 15), DateTime(2026, 7, 1)];
 
@@ -254,8 +255,9 @@ void main() {
       testWidgets('wraps 4 + 3 only when the grown cells do not fit: '
           '${width.toInt()} dp', (tester) async {
         final now = DateTime(2026, 7, 1);
-        // 1.0x and 2.0x stay today's single row.
-        for (final scale in [1.0, 2.0]) {
+        // 1.0x always stays today's single row; 2.0x does while the measured
+        // cells fit (a week with "28" is wider, so it wraps in a 288 dp pane).
+        for (final scale in [1.0, if (width >= 328) 2.0]) {
           await pumpScaled(tester, scale: scale, width: width, now: now);
           expect(rowTops(tester, now), hasLength(1), reason: '${scale}x');
         }
@@ -269,6 +271,19 @@ void main() {
         // Column of 5th..7th (second row) matches the 1st..3rd.
         for (var i = 0; i < 3; i++) {
           expect(lefts[4 + i], closeTo(lefts[i], 0.5));
+        }
+        // Today's weekday letter and the event dot stay centred on the
+        // date, in both rows.
+        for (final d in [28, 3]) {
+          final date = tester.getRect(find.text('$d')).center.dx;
+          final col = find.ancestor(
+            of: find.text('$d'),
+            matching: find.byType(Column),
+          );
+          final label = tester.getRect(
+            find.descendant(of: col.first, matching: find.byType(Text)).first,
+          );
+          expect(label.center.dx, closeTo(date, 0.5));
         }
         // Reading order stays first-day-first across the wrap.
         final order = [

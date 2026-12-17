@@ -12,6 +12,9 @@ import '../theme/app_spacing.dart';
 /// highlighted; any date in [markedDates] shows a small dot — used by callers
 /// to surface which days this week have content (e.g. a program event date).
 ///
+/// Needs a bounded width (it measures its cells to choose between one row
+/// and a 4 + 3 wrap) and can't sit under an intrinsic-size parent.
+///
 /// Purely presentational: the displayed week always centers on [now]
 /// (defaults to [DateTime.now()]; overridable so tests don't depend on the
 /// wall clock), and reading [FirstDayOfWeekScope.of] registers a rebuild
@@ -76,6 +79,22 @@ class WeekdayHeaderStrip extends StatelessWidget {
         for (final d in cellDates) {
           final w = _DateBadge.measure(context, d).width;
           if (w > widest) widest = w;
+        }
+        // The weekday letter must fit its column too (some locales' "narrow"
+        // names are longer than one character).
+        final labelStyle = Theme.of(context).textTheme.labelSmall;
+        for (var i = 0; i < 7; i++) {
+          final painter = TextPainter(
+            text: TextSpan(
+              text: material.narrowWeekdays[order[i] % 7],
+              style: labelStyle,
+            ),
+            textDirection: Directionality.of(context),
+            textScaler: MediaQuery.textScalerOf(context),
+            maxLines: 1,
+          )..layout();
+          if (painter.width > widest) widest = painter.width;
+          painter.dispose();
         }
         final fits =
             !constraints.hasBoundedWidth || widest * 7 <= constraints.maxWidth;
