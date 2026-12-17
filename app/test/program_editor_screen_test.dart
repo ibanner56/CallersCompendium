@@ -27,6 +27,8 @@ import 'package:compendium_app/src/data/repositories_scope.dart';
 import 'package:compendium_app/src/search/dance_detail_data.dart';
 import 'package:compendium_app/src/screens/program_editor_screen.dart';
 import 'package:compendium_app/src/widgets/app_bar_text_action.dart';
+import 'package:compendium_app/src/widgets/app_shortcuts.dart'
+    show SaveIntent, appShortcuts;
 import 'package:compendium_app/src/widgets/collection_picker.dart';
 import 'package:compendium_app/src/widgets/online_result_tile.dart';
 import 'package:compendium_app/src/widgets/online_search_toggle.dart';
@@ -40,6 +42,7 @@ import 'support/dropdown.dart';
 import 'support/test_repositories.dart';
 import 'support/l10n_harness.dart';
 import 'support/pdf_probe.dart';
+
 import 'package:compendium_app/src/theme/app_breakpoints.dart';
 
 final _now = DateTime.utc(2026, 1, 1);
@@ -107,7 +110,7 @@ Future<void> _pumpBuilder(
             notifier: autoCommitNotifier,
             child: MarkAllSetsStatusScope(
               notifier: markAllSetsStatusNotifier,
-              child: child!,
+              child: _saveShortcuts(child!),
             ),
           ),
         ),
@@ -125,6 +128,16 @@ Future<void> _pumpBuilder(
   );
   await tester.pumpAndSettle();
 }
+
+/// Binds the app's own Ctrl/Cmd-S keys from [appShortcuts] to [SaveIntent],
+/// as the root `MaterialApp` does, so a test can press the real keys.
+Widget _saveShortcuts(Widget child) => Shortcuts(
+  shortcuts: {
+    for (final entry in appShortcuts.entries)
+      if (entry.value is SaveIntent) entry.key: entry.value,
+  },
+  child: child,
+);
 
 /// One dialect for every form from [notifier], or each form's own from
 /// [byForm] when given.
@@ -360,12 +373,14 @@ Future<void> _pump(
         repositories: repos,
         child: ConfirmBeforeDeleteScope(
           notifier: confirm,
-          child: dialectLibrary == null
-              ? child!
-              : DialectLibraryScope(
-                  libraries: DialectLibraries.withContra(dialectLibrary),
-                  child: child!,
-                ),
+          child: _saveShortcuts(
+            dialectLibrary == null
+                ? child!
+                : DialectLibraryScope(
+                    libraries: DialectLibraries.withContra(dialectLibrary),
+                    child: child!,
+                  ),
+          ),
         ),
       ),
       home: ProgramEditorScreen(
@@ -5001,8 +5016,411 @@ void main() {
     // no-`who` swing.
     expect(find.text('partner swing'), findsOneWidget);
     expect(find.text('balance'), findsOneWidget);
-    // Save hides on the read-only Matrix tab.
-    expect(find.byKey(const ValueKey('save-program')), findsNothing);
+    // Save is the program's, not the tab's: it stays on the read-only Matrix
+    // tab and saves from Build (#3074, the group below).
+    expect(find.byKey(const ValueKey('save-program')), findsOneWidget);
+  });
+
+  // #3074: Save and Ctrl/Cmd-S on the Matrix tab switch to Build, wait for its
+  // form, and run the one save Build runs. A tab switch never saves by itself.
+  group('Save from the Matrix tab (#3074)', () {
+    // A focused field keeps the Build page alive offstage while Matrix shows
+    // (EditableText's keep-alive). With [disposeBuild] the focus goes first,
+    // so Build and its form are gone, as after a tap on a slot button.
+    Future<void> openMatrix(
+      WidgetTester tester, {
+      bool disposeBuild = false,
+    }) async {
+      if (disposeBuild) {
+        FocusManager.instance.primaryFocus?.unfocus();
+        await tester.pump();
+      }
+      await tester.tap(find.byKey(const ValueKey('program-matrix-tab')));
+      await tester.pumpAndSettle();
+      expect(
+        find.byKey(const ValueKey('program-matrix-table')),
+        findsOneWidget,
+      );
+      expect(find.byKey(const ValueKey('program-title')), findsNothing);
+      if (disposeBuild) {
+        expect(
+          find.byKey(const ValueKey('program-title'), skipOffstage: false),
+          findsNothing,
+          reason: 'the Build form must be unmounted for this test',
+        );
+      }
+    }
+
+    for (final disposeBuild in [true, false]) {
+      testWidgets(
+        'a new program saves once, with its slots '
+        '(${disposeBuild ? 'Build page disposed' : 'Build kept alive by a focused field'})',
+        (tester) async {
+          final delayed = openTestRepositoriesWithDelayedPrograms();
+          final savedIds = <String>[];
+          await _pumpBuilder(tester, delayed.repos, onSaved: savedIds.add);
+
+          await tester.enterText(
+            find.byKey(const ValueKey('program-title')),
+            'Matrix Night',
+          );
+          await tester.tap(find.byKey(const ValueKey('insert-break-slot')));
+          await tester.pumpAndSettle();
+          await tester.tap(find.byKey(const ValueKey('insert-break-slot')));
+          await tester.pumpAndSettle();
+          await openMatrix(tester, disposeBuild: disposeBuild);
+          if (!disposeBuild) {
+            expect(
+              find.byKey(const ValueKey('program-title'), skipOffstage: false),
+              findsOneWidget,
+              reason: 'the focused title keeps Build mounted offstage',
+            );
+          }
+
+          await tester.tap(find.byKey(const ValueKey('save-program')));
+          await tester.pumpAndSettle();
+
+          expect(tester.takeException(), isNull);
+          expect(delayed.programs.writesStarted, 1);
+          final all = await delayed.repos.programs.listAll();
+          expect(all, hasLength(1));
+          expect(all.single.title, 'Matrix Night');
+          expect(all.single.slots, hasLength(2));
+          expect(savedIds, [all.single.id]);
+          // It landed on Build, where the form it validated lives.
+          expect(find.byKey(const ValueKey('program-title')), findsOneWidget);
+        },
+      );
+    }
+
+    testWidgets('a blank title lands on Build with the error shown and '
+        'focused, the slots kept and nothing stored', (tester) async {
+      final delayed = openTestRepositoriesWithDelayedPrograms();
+      await delayed.repos.dances.create(_dance(id: 'd1', title: 'Kept Dance'));
+      await delayed.repos.programs.create(
+        _program(
+          id: 'p1',
+          title: 'Night',
+          slots: [ProgramSlot(id: 's1', position: 0, danceId: 'd1')],
+        ),
+      );
+      final writesBefore = delayed.programs.writesStarted;
+      await _pumpBuilder(tester, delayed.repos, programId: 'p1');
+
+      await tester.enterText(find.byKey(const ValueKey('program-title')), '');
+      await tester.tap(find.byKey(const ValueKey('insert-break-slot')));
+      await tester.pumpAndSettle();
+      await openMatrix(tester, disposeBuild: true);
+
+      await tester.tap(find.byKey(const ValueKey('save-program')));
+      await tester.pumpAndSettle();
+
+      expect(tester.takeException(), isNull);
+      final title = find.byKey(const ValueKey('program-title'));
+      expect(title, findsOneWidget);
+      expect(
+        find.descendant(of: title, matching: find.text('A title is required.')),
+        findsOneWidget,
+      );
+      expect(
+        tester
+            .widget<EditableText>(
+              find.descendant(of: title, matching: find.byType(EditableText)),
+            )
+            .focusNode
+            .hasFocus,
+        isTrue,
+      );
+      // The dance slot is still in Build's set list (the inline picker lists
+      // the library's dances too, so look inside the slot list only).
+      expect(
+        find.descendant(
+          of: find.byType(ProgramSlotListEditor),
+          matching: find.text('Kept Dance'),
+        ),
+        findsOneWidget,
+      );
+      expect(
+        tester
+            .widget<Text>(
+              find.byKey(const ValueKey('program-slots-dance-count')),
+            )
+            .data,
+        '1 dance',
+      );
+      expect(delayed.programs.writesStarted, writesBefore);
+      final stored = await delayed.repos.programs.getById('p1');
+      expect(stored!.title, 'Night');
+      expect(stored.slots, hasLength(1));
+
+      // Fixing the title and saving from Build keeps both slots.
+      await tester.enterText(title, 'Night, fixed');
+      await tester.tap(find.byKey(const ValueKey('save-program')));
+      await tester.pumpAndSettle();
+      final fixed = await delayed.repos.programs.getById('p1');
+      expect(fixed!.title, 'Night, fixed');
+      expect(fixed.slots, hasLength(2));
+    });
+
+    testWidgets('Ctrl/Cmd-S pressed twice during the switch writes once', (
+      tester,
+    ) async {
+      final delayed = openTestRepositoriesWithDelayedPrograms();
+      await delayed.repos.programs.create(_program(id: 'p1', title: 'Night'));
+      final writesBefore = delayed.programs.writesStarted;
+      final savedIds = <String>[];
+      await _pumpBuilder(
+        tester,
+        delayed.repos,
+        programId: 'p1',
+        onSaved: savedIds.add,
+      );
+
+      await tester.enterText(
+        find.byKey(const ValueKey('program-title')),
+        'Night, renamed',
+      );
+      await openMatrix(tester);
+
+      await tester.sendKeyDownEvent(LogicalKeyboardKey.controlLeft);
+      await tester.sendKeyEvent(LogicalKeyboardKey.keyS);
+      await tester.sendKeyEvent(LogicalKeyboardKey.keyS);
+      await tester.sendKeyUpEvent(LogicalKeyboardKey.controlLeft);
+      await tester.pumpAndSettle();
+
+      expect(tester.takeException(), isNull);
+      expect(delayed.programs.writesStarted - writesBefore, 1);
+      expect(savedIds, ['p1']);
+      expect(
+        (await delayed.repos.programs.getById('p1'))!.title,
+        'Night, renamed',
+      );
+    });
+
+    testWidgets('with auto-save on, switching tabs writes nothing by itself', (
+      tester,
+    ) async {
+      final delayed = openTestRepositoriesWithDelayedPrograms();
+      await delayed.repos.programs.create(_program(id: 'p1', title: 'Night'));
+      await _pumpBuilder(
+        tester,
+        delayed.repos,
+        programId: 'p1',
+        autoCommit: true,
+      );
+      final writesBefore = delayed.programs.writesStarted;
+
+      // A clean program: the switch there and back schedules nothing.
+      await openMatrix(tester);
+      await tester.tap(find.byKey(const ValueKey('program-build-tab')));
+      await tester.pumpAndSettle();
+      await tester.pump(const Duration(seconds: 2));
+      await tester.pumpAndSettle();
+      expect(delayed.programs.writesStarted, writesBefore);
+
+      // An edit schedules its own commit; the switch adds no second one.
+      await tester.enterText(
+        find.byKey(const ValueKey('program-title')),
+        'Night, edited',
+      );
+      await openMatrix(tester);
+      await tester.tap(find.byKey(const ValueKey('program-build-tab')));
+      await tester.pumpAndSettle();
+      await tester.pump(const Duration(seconds: 2));
+      await tester.pumpAndSettle();
+      expect(delayed.programs.writesStarted - writesBefore, 1);
+      expect(
+        (await delayed.repos.programs.getById('p1'))!.title,
+        'Night, edited',
+      );
+    });
+
+    testWidgets('Save is off on the Matrix tab while a leaving action runs', (
+      tester,
+    ) async {
+      final db = openWidgetTestDatabase();
+      final programs = _GatedProgramRepository(db);
+      final repos = CompendiumRepositories(
+        db,
+        contraTaxonomy,
+        programs: programs,
+      );
+      await repos.programs.create(_program(id: 'p1', title: 'Doomed'));
+      var deletedCalls = 0;
+      await _pump(
+        tester,
+        repos,
+        programId: 'p1',
+        onDeleted: () => deletedCalls++,
+      );
+      await openMatrix(tester);
+
+      await tester.tap(find.byKey(const ValueKey('delete-program')));
+      await tester.pump();
+      await tester.pump();
+      expect(programs.softDeleteCalls, 1);
+
+      expect(
+        tester
+            .widget<AppBarTextAction>(
+              find.byKey(const ValueKey('save-program')),
+            )
+            .onPressed,
+        isNull,
+      );
+      await tester.sendKeyDownEvent(LogicalKeyboardKey.controlLeft);
+      await tester.sendKeyEvent(LogicalKeyboardKey.keyS);
+      await tester.sendKeyUpEvent(LogicalKeyboardKey.controlLeft);
+      await tester.pump();
+      await tester.pump();
+      // Ctrl/Cmd-S did not leave Matrix for a save that cannot run.
+      expect(
+        find.byKey(const ValueKey('program-matrix-table')),
+        findsOneWidget,
+      );
+
+      programs.release();
+      await tester.pumpAndSettle();
+      expect(deletedCalls, 1);
+      final stored = await repos.programs.getById('p1', includeDeleted: true);
+      expect(stored!.deletedAt, isNotNull);
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('with auto-save on, a commit queued before the switch is not '
+        'written again by the Save', (tester) async {
+      final delayed = openTestRepositoriesWithDelayedPrograms();
+      await delayed.repos.programs.create(_program(id: 'p1', title: 'Night'));
+      await _pumpBuilder(
+        tester,
+        delayed.repos,
+        programId: 'p1',
+        autoCommit: true,
+      );
+      final writesBefore = delayed.programs.writesStarted;
+
+      // The edit queues its auto-commit (500 ms); Save is pressed on Matrix
+      // before it fires, and the switch back would outlast it.
+      await tester.enterText(
+        find.byKey(const ValueKey('program-title')),
+        'Night, edited',
+      );
+      FocusManager.instance.primaryFocus?.unfocus();
+      await tester.tap(find.byKey(const ValueKey('program-matrix-tab')));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 350));
+      expect(delayed.programs.writesStarted, writesBefore);
+      await tester.tap(find.byKey(const ValueKey('save-program')));
+      await tester.pumpAndSettle();
+      await tester.pump(const Duration(seconds: 2));
+      await tester.pumpAndSettle();
+
+      expect(tester.takeException(), isNull);
+      expect(delayed.programs.writesStarted - writesBefore, 1);
+      expect(
+        (await delayed.repos.programs.getById('p1'))!.title,
+        'Night, edited',
+      );
+    });
+
+    // Routed: `_save` pops the editor's route with the program's id.
+    Future<List<String?>> pumpRouted(
+      WidgetTester tester,
+      CompendiumRepositories repos,
+    ) async {
+      await tester.binding.setSurfaceSize(const Size(1200, 2000));
+      addTearDown(() => tester.binding.setSurfaceSize(null));
+      final notifier = ValueNotifier<Dialect>(Dialect.larksRobins);
+      addTearDown(notifier.dispose);
+      final results = <String?>[];
+      await tester.pumpWidget(
+        MaterialApp(
+          localizationsDelegates: testLocalizationsDelegates,
+          supportedLocales: testSupportedLocales,
+          builder: (context, child) => RepositoriesScope(
+            repositories: repos,
+            child: ActiveDialectScope(notifier: notifier, child: child!),
+          ),
+          home: Builder(
+            builder: (context) => TextButton(
+              onPressed: () async {
+                results.add(
+                  await Navigator.of(context).push<String>(
+                    MaterialPageRoute(
+                      builder: (_) =>
+                          const ProgramEditorScreen(programId: 'p1'),
+                    ),
+                  ),
+                );
+              },
+              child: const Text('Open builder'),
+            ),
+          ),
+        ),
+      );
+      await tester.tap(find.text('Open builder'));
+      await tester.pumpAndSettle();
+      return results;
+    }
+
+    testWidgets('Back during the switch waits; the Save then leaves with the '
+        'program', (tester) async {
+      final delayed = openTestRepositoriesWithDelayedPrograms();
+      await delayed.repos.programs.create(_program(id: 'p1', title: 'Night'));
+      final results = await pumpRouted(tester, delayed.repos);
+      final writesBefore = delayed.programs.writesStarted;
+
+      await tester.enterText(
+        find.byKey(const ValueKey('program-title')),
+        'Night, edited',
+      );
+      await openMatrix(tester, disposeBuild: true);
+      await tester.tap(find.byKey(const ValueKey('save-program')));
+      await tester.pump();
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
+
+      expect(tester.takeException(), isNull);
+      expect(find.text('Discard changes?'), findsNothing);
+      expect(find.byType(ProgramEditorScreen), findsNothing);
+      expect(results, ['p1']);
+      expect(delayed.programs.writesStarted - writesBefore, 1);
+      expect(
+        (await delayed.repos.programs.getById('p1'))!.title,
+        'Night, edited',
+      );
+    });
+
+    testWidgets('a dialog opened during the switch is not popped by the Save', (
+      tester,
+    ) async {
+      final delayed = openTestRepositoriesWithDelayedPrograms();
+      await delayed.repos.programs.create(_program(id: 'p1', title: 'Night'));
+      final results = await pumpRouted(tester, delayed.repos);
+
+      await tester.enterText(
+        find.byKey(const ValueKey('program-title')),
+        'Night, edited',
+      );
+      await openMatrix(tester, disposeBuild: true);
+      await tester.tap(find.byKey(const ValueKey('save-program')));
+      await tester.pump();
+      unawaited(
+        showDialog<void>(
+          context: tester.element(find.byType(ProgramEditorScreen)),
+          builder: (_) => const AlertDialog(title: Text('Probe dialog')),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(tester.takeException(), isNull);
+      expect(find.text('Probe dialog'), findsOneWidget);
+      expect(results, isEmpty, reason: 'the editor route is still open');
+      expect(
+        find.byType(ProgramEditorScreen, skipOffstage: false),
+        findsOneWidget,
+      );
+    });
   });
 
   // Perform belongs to the program's summary; the builder is for editing.
