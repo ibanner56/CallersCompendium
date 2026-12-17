@@ -91,19 +91,24 @@ so the toolbar can't crowd a narrow screen. Wherever a control lives it does the
 same thing, and every toggle says which state it is in rather than relying on
 how it looks.
 
-**Switch dialect.** Changes your active dialect for the type of the dance on
-screen (contra, English, or square), across the whole app — handy when tonight's
-hall uses different role names. The change stays after you leave
-Perform: later screens, PDFs and shared text use that dialect too, and it syncs to
-your other devices. **Canonical** is one of the choices, for when a dancer or
+**Switch dialect.** Changes the wording for this performance only, whether you
+are calling a single dance or a program. The menu names the dance's type
+(contra, English, or square) and says **This performance only** before you
+choose; the current choice is checked. A program remembers a separate choice
+for each type while Perform stays open, so returning to a contra dance restores
+your contra choice after calling an English dance. Text and break slots use
+your contra choice. Leaving Perform discards these choices: your active
+dialects, the program's saved dialect, other screens, prints and exports are
+unchanged. A fresh performance starts from the program's named dialect where
+available, otherwise each type's active dialect.
+
+**Canonical** is one of the choices, for when a dancer or
 another caller asks what a figure is in the shared wording; switch back the same
 way when you are done. A figure the dance borrows from another type, such as an
 English figure in a contra dance, still reads in that type's active dialect,
 whatever you pick here: Canonical shows it in the shared wording only when that
 type's active dialect does (see
-[A dialect for each type of dance](./dialects.md#a-dialect-for-each-type-of-dance)). If the program has its own dialect, the switch changes
-the wording for this time in Perform only: your active dialect stays as it was,
-and the program's dialect is back the next time you open Perform. See
+[A dialect for each type of dance](./dialects.md#a-dialect-for-each-type-of-dance)). See
 [Dialect](./dialects.md#switch-dialect-on-the-fly).
 
 **Stage theme.** Perform opens on a **high-contrast dark-stage theme** by default,

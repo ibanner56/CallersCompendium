@@ -4968,8 +4968,8 @@ class AppLocalizationsFr extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'appelée $count fois',
-      one: 'appelée $count fois',
+      other: '$count occurrences comptées',
+      one: '$count occurrence comptée',
     );
     return '$_temp0';
   }
@@ -5738,6 +5738,87 @@ class AppLocalizationsFr extends AppLocalizations {
   String get danceSectionCallingHistory => 'Historique d’appel';
 
   @override
+  String callingHistoryEventDate(String date) {
+    return 'Date de l’événement : $date';
+  }
+
+  @override
+  String callingHistoryMarkedDate(String date) {
+    return 'Date du marquage : $date';
+  }
+
+  @override
+  String callingHistoryEditedDate(String date) {
+    return 'Dernière modification du programme : $date';
+  }
+
+  @override
+  String get callingHistoryMarked => 'Marqué comme joué';
+
+  @override
+  String get callingHistoryUnmarked => 'Non marqué comme joué';
+
+  @override
+  String get callingHistoryAbout => 'À propos de l’historique d’appel';
+
+  @override
+  String get callingHistorySettings => 'Paramètres de l’historique d’appel';
+
+  @override
+  String get callingHistoryCountMeaning =>
+      '×N compte les créneaux de programme inclus, pas les danses confirmées comme jouées. Une même danse peut compter plusieurs fois dans un programme.';
+
+  @override
+  String get callingHistoryDateMeaning =>
+      'La date indique d’abord le jour de l’événement, sinon le jour du marquage, sinon la dernière modification du programme. L’absence de marque ne signifie pas que la danse n’a pas été jouée.';
+
+  @override
+  String get callingHistoryRequireMarksHelp =>
+      'Pour ne compter que les créneaux marqués, activez Exiger « marquer comme joué » pour l’historique d’appel. Cela change les éléments inclus ; aucune marque n’est ajoutée ni supprimée.';
+
+  @override
+  String get callingHistoryPrimaryRule =>
+      'Les créneaux principaux comptent sans marque de jeu ; les alternatives ne comptent que si elles sont marquées.';
+
+  @override
+  String get callingHistoryMarkedRule =>
+      'Seuls les créneaux marqués comme joués comptent.';
+
+  @override
+  String get callingHistoryEventRequired => 'Une date d’événement est requise.';
+
+  @override
+  String get callingHistoryEventOptional =>
+      'Une date d’événement n’est pas requise.';
+
+  @override
+  String get callingHistoryAllCallers =>
+      'Périmètre des callers : tous les callers.';
+
+  @override
+  String callingHistoryNamedCaller(String caller) {
+    return 'Périmètre des callers : $caller et les programmes sans caller indiqué.';
+  }
+
+  @override
+  String get callingHistoryConfiguredCaller =>
+      'Le périmètre des callers suit les paramètres de l’historique d’appel.';
+
+  @override
+  String callingHistoryPolicy(
+    String inclusion,
+    String eventGate,
+    String callerScope,
+  ) {
+    return '$inclusion $eventGate $callerScope';
+  }
+
+  @override
+  String callingHistoryBadgeExplanation(String countLabel, String policy) {
+    return '$countLabel. $policy Consultez À propos de l’historique d’appel dans la vue détaillée de la danse.';
+  }
+
+  @override
   String get danceCallingHistoryEmpty => 'Pas encore inclus dans un programme.';
 
   @override
@@ -5960,6 +6041,14 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get dancePerformTooltip => 'Exécuter cette danse';
+
+  @override
+  String get performDialectScope => 'Pour cette animation uniquement';
+
+  @override
+  String performDialectSwitchTooltip(String dialect, String form) {
+    return 'Changer de dialecte : $dialect. $form. Pour cette animation uniquement.';
+  }
 
   @override
   String get commonSwitchDialectTooltip => 'Changer de dialecte';

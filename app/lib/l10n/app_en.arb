@@ -6242,9 +6242,9 @@
       }
     }
   },
-  "collectionCalledBadgeSemantic": "{count, plural, =1{called 1 time} other{called {count} times}}",
+  "collectionCalledBadgeSemantic": "{count, plural, =1{1 counted appearance} other{{count} counted appearances}}",
   "@collectionCalledBadgeSemantic": {
-    "description": "Accessible reading of the called-count chip on a dance row.",
+    "description": "Counted program-slot appearances, not confirmed performances. Used within the badge's accessible policy explanation.",
     "placeholders": {
       "count": {
         "type": "int",
@@ -7332,6 +7332,121 @@
   "@danceSectionCallingHistory": {
     "description": "Heading of the calling-history section on the dance detail screen."
   },
+  "callingHistoryEventDate": "Event date: {date}",
+  "@callingHistoryEventDate": {
+    "description": "Labels the program calendar day on a calling-history row; not the time a performed mark was recorded.",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "callingHistoryMarkedDate": "Marked date: {date}",
+  "@callingHistoryMarkedDate": {
+    "description": "Labels the local day of the slot's performed mark when the program has no event date.",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "callingHistoryEditedDate": "Program last edited: {date}",
+  "@callingHistoryEditedDate": {
+    "description": "Labels the local program edit date when neither event date nor performed mark exists. Not a performance date.",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "callingHistoryMarked": "Marked performed",
+  "@callingHistoryMarked": {
+    "description": "A performed mark exists on this program slot."
+  },
+  "callingHistoryUnmarked": "Not marked performed",
+  "@callingHistoryUnmarked": {
+    "description": "No performed mark exists. Does not assert that the dance was not performed or that it is planned."
+  },
+  "callingHistoryAbout": "About calling history",
+  "@callingHistoryAbout": {
+    "description": "Opens an explanation, not the Settings destination."
+  },
+  "callingHistorySettings": "Calling history settings",
+  "@callingHistorySettings": {
+    "description": "Navigates from the explanation to the existing calling-history controls in Settings."
+  },
+  "callingHistoryCountMeaning": "×N counts included program slots, not confirmed performances. The same dance can count more than once in one program.",
+  "@callingHistoryCountMeaning": {
+    "description": "Explains the count without changing inclusion policy."
+  },
+  "callingHistoryDateMeaning": "Dates show the event day first, otherwise the marked day, otherwise the program's last edit. An absent mark does not mean the dance was not performed.",
+  "@callingHistoryDateMeaning": {
+    "description": "Explains independent date source and mark evidence."
+  },
+  "callingHistoryRequireMarksHelp": "To count only marked slots, turn on Require \"mark performed\" for calling history. This changes inclusion; it does not add or remove marks.",
+  "@callingHistoryRequireMarksHelp": {
+    "description": "Directions to an existing setting; merely changing display labels does not rewrite history."
+  },
+  "callingHistoryPrimaryRule": "Primary slots count without a performed mark; alternates count only when marked.",
+  "@callingHistoryPrimaryRule": {
+    "description": "Existing inclusion rule while the global performed gate is off."
+  },
+  "callingHistoryMarkedRule": "Only slots marked performed count.",
+  "@callingHistoryMarkedRule": {
+    "description": "Existing inclusion rule while the global performed gate is on."
+  },
+  "callingHistoryEventRequired": "An event date is required.",
+  "@callingHistoryEventRequired": {
+    "description": "The active global event-date gate is on."
+  },
+  "callingHistoryEventOptional": "An event date is not required.",
+  "@callingHistoryEventOptional": {
+    "description": "The active global event-date gate is off."
+  },
+  "callingHistoryAllCallers": "Caller scope: all callers.",
+  "@callingHistoryAllCallers": {
+    "description": "All callers are included when tracking all callers is on or the known default caller is blank."
+  },
+  "callingHistoryNamedCaller": "Caller scope: {caller} and unattributed programs.",
+  "@callingHistoryNamedCaller": {
+    "description": "Existing host-caller scope includes the configured caller and programs without a host caller.",
+    "placeholders": {
+      "caller": {
+        "type": "String"
+      }
+    }
+  },
+  "callingHistoryConfiguredCaller": "Caller scope follows Calling history settings.",
+  "@callingHistoryConfiguredCaller": {
+    "description": "Truthful explanation when the live default-caller scope is not available; never assume all callers."
+  },
+  "callingHistoryPolicy": "{inclusion} {eventGate} {callerScope}",
+  "@callingHistoryPolicy": {
+    "description": "Combines localized descriptions of the active history inclusion settings.",
+    "placeholders": {
+      "inclusion": {
+        "type": "String"
+      },
+      "eventGate": {
+        "type": "String"
+      },
+      "callerScope": {
+        "type": "String"
+      }
+    }
+  },
+  "callingHistoryBadgeExplanation": "{countLabel}. {policy} See About calling history in the dance's detail view.",
+  "@callingHistoryBadgeExplanation": {
+    "description": "Tooltip and accessible count explanation. The badge itself remains informational.",
+    "placeholders": {
+      "countLabel": {
+        "type": "String"
+      },
+      "policy": {
+        "type": "String"
+      }
+    }
+  },
   "danceCallingHistoryEmpty": "Not yet included in any program.",
   "@danceCallingHistoryEmpty": {
     "description": "Empty state for the calling-history section when the dance is in no program."
@@ -7659,6 +7774,22 @@
   "dancePerformTooltip": "Perform this dance",
   "@dancePerformTooltip": {
     "description": "Tooltip for the button that opens the single-dance Perform view from the dance detail screen."
+  },
+  "performDialectScope": "This performance only",
+  "@performDialectScope": {
+    "description": "Non-selectable heading in the Perform dialect menu explaining that a choice is temporary."
+  },
+  "performDialectSwitchTooltip": "Switch dialect: {dialect}. {form}. This performance only.",
+  "@performDialectSwitchTooltip": {
+    "description": "Tooltip and accessible name for the Perform dialect switch: current selection, applicable dance form, and temporary scope.",
+    "placeholders": {
+      "dialect": {
+        "type": "String"
+      },
+      "form": {
+        "type": "String"
+      }
+    }
   },
   "commonSwitchDialectTooltip": "Switch dialect",
   "@commonSwitchDialectTooltip": {

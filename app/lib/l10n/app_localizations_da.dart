@@ -4896,8 +4896,8 @@ class AppLocalizationsDa extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'kaldt $count gange',
-      one: 'kaldt 1 gang',
+      other: '$count medregnede forekomster',
+      one: '$count medregnet forekomst',
     );
     return '$_temp0';
   }
@@ -5660,6 +5660,86 @@ class AppLocalizationsDa extends AppLocalizations {
   String get danceSectionCallingHistory => 'Kaldshistorik';
 
   @override
+  String callingHistoryEventDate(String date) {
+    return 'Begivenhedsdato: $date';
+  }
+
+  @override
+  String callingHistoryMarkedDate(String date) {
+    return 'Markeringsdato: $date';
+  }
+
+  @override
+  String callingHistoryEditedDate(String date) {
+    return 'Program sidst redigeret: $date';
+  }
+
+  @override
+  String get callingHistoryMarked => 'Markeret som fremført';
+
+  @override
+  String get callingHistoryUnmarked => 'Ikke markeret som fremført';
+
+  @override
+  String get callingHistoryAbout => 'Om kaldshistorik';
+
+  @override
+  String get callingHistorySettings => 'Indstillinger for kaldshistorik';
+
+  @override
+  String get callingHistoryCountMeaning =>
+      '×N tæller medregnede slots i programmer, ikke bekræftede fremførelser. Den samme dans kan tælle mere end én gang i ét program.';
+
+  @override
+  String get callingHistoryDateMeaning =>
+      'Datoen viser først begivenhedsdagen, ellers markeringsdagen og ellers programmets seneste redigering. En manglende markering betyder ikke, at dansen ikke blev fremført.';
+
+  @override
+  String get callingHistoryRequireMarksHelp =>
+      'For kun at tælle markerede slots skal du slå Kræv \"markeret som fremført\" til kaldshistorik til. Det ændrer, hvad der medregnes; det tilføjer eller fjerner ikke markeringer.';
+
+  @override
+  String get callingHistoryPrimaryRule =>
+      'Primære slots tæller uden en fremførelsesmarkering; alternativer tæller kun, når de er markeret.';
+
+  @override
+  String get callingHistoryMarkedRule =>
+      'Kun slots markeret som fremført tæller.';
+
+  @override
+  String get callingHistoryEventRequired => 'En begivenhedsdato er påkrævet.';
+
+  @override
+  String get callingHistoryEventOptional =>
+      'En begivenhedsdato er ikke påkrævet.';
+
+  @override
+  String get callingHistoryAllCallers => 'Caller-afgrænsning: alle callere.';
+
+  @override
+  String callingHistoryNamedCaller(String caller) {
+    return 'Caller-afgrænsning: $caller og programmer uden angivet caller.';
+  }
+
+  @override
+  String get callingHistoryConfiguredCaller =>
+      'Caller-afgrænsningen følger indstillingerne for kaldshistorik.';
+
+  @override
+  String callingHistoryPolicy(
+    String inclusion,
+    String eventGate,
+    String callerScope,
+  ) {
+    return '$inclusion $eventGate $callerScope';
+  }
+
+  @override
+  String callingHistoryBadgeExplanation(String countLabel, String policy) {
+    return '$countLabel. $policy Se Om kaldshistorik i dansens detaljevisning.';
+  }
+
+  @override
   String get danceCallingHistoryEmpty =>
       'Endnu ikke inkluderet i noget program.';
 
@@ -5877,6 +5957,14 @@ class AppLocalizationsDa extends AppLocalizations {
 
   @override
   String get dancePerformTooltip => 'Fremfør denne dans';
+
+  @override
+  String get performDialectScope => 'Kun denne fremførelse';
+
+  @override
+  String performDialectSwitchTooltip(String dialect, String form) {
+    return 'Skift dialekt: $dialect. $form. Kun denne fremførelse.';
+  }
 
   @override
   String get commonSwitchDialectTooltip => 'Skift dialekt';

@@ -7451,10 +7451,10 @@ abstract class AppLocalizations {
   /// **'×{count}'**
   String collectionCalledBadge(int count);
 
-  /// Accessible reading of the called-count chip on a dance row.
+  /// Counted program-slot appearances, not confirmed performances. Used within the badge's accessible policy explanation.
   ///
   /// In en, this message translates to:
-  /// **'{count, plural, =1{called 1 time} other{called {count} times}}'**
+  /// **'{count, plural, =1{1 counted appearance} other{{count} counted appearances}}'**
   String collectionCalledBadgeSemantic(int count);
 
   /// Accessible label for the star-rating chip on a dance row.
@@ -8627,6 +8627,124 @@ abstract class AppLocalizations {
   /// **'Calling history'**
   String get danceSectionCallingHistory;
 
+  /// Labels the program calendar day on a calling-history row; not the time a performed mark was recorded.
+  ///
+  /// In en, this message translates to:
+  /// **'Event date: {date}'**
+  String callingHistoryEventDate(String date);
+
+  /// Labels the local day of the slot's performed mark when the program has no event date.
+  ///
+  /// In en, this message translates to:
+  /// **'Marked date: {date}'**
+  String callingHistoryMarkedDate(String date);
+
+  /// Labels the local program edit date when neither event date nor performed mark exists. Not a performance date.
+  ///
+  /// In en, this message translates to:
+  /// **'Program last edited: {date}'**
+  String callingHistoryEditedDate(String date);
+
+  /// A performed mark exists on this program slot.
+  ///
+  /// In en, this message translates to:
+  /// **'Marked performed'**
+  String get callingHistoryMarked;
+
+  /// No performed mark exists. Does not assert that the dance was not performed or that it is planned.
+  ///
+  /// In en, this message translates to:
+  /// **'Not marked performed'**
+  String get callingHistoryUnmarked;
+
+  /// Opens an explanation, not the Settings destination.
+  ///
+  /// In en, this message translates to:
+  /// **'About calling history'**
+  String get callingHistoryAbout;
+
+  /// Navigates from the explanation to the existing calling-history controls in Settings.
+  ///
+  /// In en, this message translates to:
+  /// **'Calling history settings'**
+  String get callingHistorySettings;
+
+  /// Explains the count without changing inclusion policy.
+  ///
+  /// In en, this message translates to:
+  /// **'×N counts included program slots, not confirmed performances. The same dance can count more than once in one program.'**
+  String get callingHistoryCountMeaning;
+
+  /// Explains independent date source and mark evidence.
+  ///
+  /// In en, this message translates to:
+  /// **'Dates show the event day first, otherwise the marked day, otherwise the program\'s last edit. An absent mark does not mean the dance was not performed.'**
+  String get callingHistoryDateMeaning;
+
+  /// Directions to an existing setting; merely changing display labels does not rewrite history.
+  ///
+  /// In en, this message translates to:
+  /// **'To count only marked slots, turn on Require \"mark performed\" for calling history. This changes inclusion; it does not add or remove marks.'**
+  String get callingHistoryRequireMarksHelp;
+
+  /// Existing inclusion rule while the global performed gate is off.
+  ///
+  /// In en, this message translates to:
+  /// **'Primary slots count without a performed mark; alternates count only when marked.'**
+  String get callingHistoryPrimaryRule;
+
+  /// Existing inclusion rule while the global performed gate is on.
+  ///
+  /// In en, this message translates to:
+  /// **'Only slots marked performed count.'**
+  String get callingHistoryMarkedRule;
+
+  /// The active global event-date gate is on.
+  ///
+  /// In en, this message translates to:
+  /// **'An event date is required.'**
+  String get callingHistoryEventRequired;
+
+  /// The active global event-date gate is off.
+  ///
+  /// In en, this message translates to:
+  /// **'An event date is not required.'**
+  String get callingHistoryEventOptional;
+
+  /// All callers are included when tracking all callers is on or the known default caller is blank.
+  ///
+  /// In en, this message translates to:
+  /// **'Caller scope: all callers.'**
+  String get callingHistoryAllCallers;
+
+  /// Existing host-caller scope includes the configured caller and programs without a host caller.
+  ///
+  /// In en, this message translates to:
+  /// **'Caller scope: {caller} and unattributed programs.'**
+  String callingHistoryNamedCaller(String caller);
+
+  /// Truthful explanation when the live default-caller scope is not available; never assume all callers.
+  ///
+  /// In en, this message translates to:
+  /// **'Caller scope follows Calling history settings.'**
+  String get callingHistoryConfiguredCaller;
+
+  /// Combines localized descriptions of the active history inclusion settings.
+  ///
+  /// In en, this message translates to:
+  /// **'{inclusion} {eventGate} {callerScope}'**
+  String callingHistoryPolicy(
+    String inclusion,
+    String eventGate,
+    String callerScope,
+  );
+
+  /// Tooltip and accessible count explanation. The badge itself remains informational.
+  ///
+  /// In en, this message translates to:
+  /// **'{countLabel}. {policy} See About calling history in the dance\'s detail view.'**
+  String callingHistoryBadgeExplanation(String countLabel, String policy);
+
   /// Empty state for the calling-history section when the dance is in no program.
   ///
   /// In en, this message translates to:
@@ -8892,6 +9010,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Perform this dance'**
   String get dancePerformTooltip;
+
+  /// Non-selectable heading in the Perform dialect menu explaining that a choice is temporary.
+  ///
+  /// In en, this message translates to:
+  /// **'This performance only'**
+  String get performDialectScope;
+
+  /// Tooltip and accessible name for the Perform dialect switch: current selection, applicable dance form, and temporary scope.
+  ///
+  /// In en, this message translates to:
+  /// **'Switch dialect: {dialect}. {form}. This performance only.'**
+  String performDialectSwitchTooltip(String dialect, String form);
 
   /// Tooltip for the app-bar control that switches the active dialect mid-session, shared by the dance detail and Perform screens.
   ///

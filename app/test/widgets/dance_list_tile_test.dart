@@ -1,4 +1,5 @@
 import 'package:compendium_core/compendium_core.dart';
+import 'package:flutter/gestures.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -8,6 +9,8 @@ import 'package:compendium_app/src/data/formation_colors_scope.dart';
 import 'package:compendium_app/src/data/canonical_discouraged_terms_scope.dart';
 import 'package:compendium_app/src/data/require_event_date_for_history_scope.dart';
 import 'package:compendium_app/src/data/require_performed_for_history_scope.dart';
+import 'package:compendium_app/src/data/default_program_caller_scope.dart';
+import 'package:compendium_app/src/data/track_history_for_all_callers_scope.dart';
 import 'package:compendium_app/src/models/dance_list_entry.dart';
 import 'package:compendium_app/src/search/facet_labels.dart';
 import 'package:compendium_app/src/theme/set_list_accents.dart';
@@ -45,8 +48,13 @@ Future<void> _pump(
   WidgetTester tester,
   DanceListEntry entry, {
   bool? requirePerformed,
+  VoidCallback? onLongPress,
 }) async {
-  Widget tile = DanceListTile(entry: entry, onTap: () {});
+  Widget tile = DanceListTile(
+    entry: entry,
+    onTap: () {},
+    onLongPress: onLongPress,
+  );
   if (requirePerformed != null) {
     tile = RequirePerformedForHistoryScope(
       notifier: ValueNotifier<bool>(requirePerformed),
@@ -322,10 +330,12 @@ void main() {
         find.descendant(of: chip, matching: find.byType(Text)),
       );
       expect(label.data, '×3');
-      expect(label.semanticsLabel, 'called 3 times');
+      expect(label.semanticsLabel, startsWith('3 counted appearances.'));
     });
 
-    testWidgets('uses the singular "1 time" semantic label', (tester) async {
+    testWidgets('uses the singular counted-appearance semantic label', (
+      tester,
+    ) async {
       await _pump(
         tester,
         _entry(callCounts: const DanceCallCounts(all: 1, performed: 0)),
@@ -334,7 +344,7 @@ void main() {
         find.descendant(of: find.byKey(chipKey), matching: find.byType(Text)),
       );
       expect(label.data, '×1');
-      expect(label.semanticsLabel, 'called 1 time');
+      expect(label.semanticsLabel, startsWith('1 counted appearance.'));
     });
 
     testWidgets(
@@ -349,7 +359,7 @@ void main() {
           find.descendant(of: find.byKey(chipKey), matching: find.byType(Text)),
         );
         expect(label.data, '×1');
-        expect(label.semanticsLabel, 'called 1 time');
+        expect(label.semanticsLabel, startsWith('1 counted appearance.'));
       },
     );
 
@@ -445,18 +455,148 @@ void main() {
           find.descendant(of: find.byKey(chipKey), matching: find.byType(Text)),
         );
         expect(label().data, '×4');
+        expect(label().semanticsLabel, contains('Primary slots count without'));
+        expect(
+          label().semanticsLabel,
+          contains('An event date is not required.'),
+        );
 
         eventDate.value = true;
         await tester.pump();
         expect(label().data, '×2');
+        expect(label().semanticsLabel, contains('An event date is required.'));
 
         performed.value = true;
         await tester.pump();
         expect(label().data, '×1');
+        expect(
+          label().semanticsLabel,
+          contains('Only slots marked performed count.'),
+        );
 
         eventDate.value = false;
         await tester.pump();
         expect(label().data, '×3');
+        expect(
+          label().semanticsLabel,
+          contains('An event date is not required.'),
+        );
+      },
+    );
+    testWidgets('count tooltip explains policy without taking the row tap', (
+      tester,
+    ) async {
+      var taps = 0;
+      await tester.pumpWidget(
+        MaterialApp(
+          localizationsDelegates: testLocalizationsDelegates,
+          supportedLocales: testSupportedLocales,
+          home: Scaffold(
+            body: DanceListTile(
+              entry: _entry(
+                callCounts: const DanceCallCounts(all: 1, performed: 0),
+              ),
+              onTap: () => taps++,
+            ),
+          ),
+        ),
+      );
+      final chip = find.byKey(chipKey);
+      final tooltip = tester.widget<Tooltip>(
+        find.ancestor(of: chip, matching: find.byType(Tooltip)),
+      );
+      expect(tooltip.message, startsWith('1 counted appearance.'));
+      expect(tooltip.message, contains('alternates count only when marked'));
+      expect(tooltip.message, contains('Caller scope follows'));
+      expect(tooltip.message, contains('About calling history'));
+      await tester.tap(chip);
+      expect(taps, 1);
+    });
+    testWidgets('count tooltip preserves row long press and mouse hover', (
+      tester,
+    ) async {
+      var longPresses = 0;
+      await _pump(
+        tester,
+        _entry(callCounts: const DanceCallCounts(all: 1, performed: 0)),
+        onLongPress: () => longPresses++,
+      );
+      final chip = find.byKey(chipKey);
+      final tooltip = tester.widget<Tooltip>(
+        find.ancestor(of: chip, matching: find.byType(Tooltip)),
+      );
+
+      await tester.longPress(chip);
+      await tester.pumpAndSettle();
+      expect(longPresses, 1);
+      expect(find.text(tooltip.message!), findsNothing);
+
+      final mouse = await tester.createGesture(kind: PointerDeviceKind.mouse);
+      await mouse.addPointer(location: Offset.zero);
+      await mouse.moveTo(tester.getCenter(chip));
+      await tester.pumpAndSettle();
+      expect(find.text(tooltip.message!), findsOneWidget);
+      await mouse.removePointer();
+      await tester.pumpAndSettle();
+    });
+    testWidgets('count tooltip retains long press without a row handler', (
+      tester,
+    ) async {
+      await _pump(
+        tester,
+        _entry(callCounts: const DanceCallCounts(all: 1, performed: 0)),
+      );
+      final chip = find.byKey(chipKey);
+      final tooltip = tester.widget<Tooltip>(
+        find.ancestor(of: chip, matching: find.byType(Tooltip)),
+      );
+
+      await tester.longPress(chip);
+      await tester.pumpAndSettle();
+      expect(find.text(tooltip.message!), findsOneWidget);
+    });
+    testWidgets(
+      'count explanation follows live caller scope without guessing',
+      (tester) async {
+        final caller = ValueNotifier<String>('Test caller');
+        final allCallers = ValueNotifier<bool>(false);
+        addTearDown(caller.dispose);
+        addTearDown(allCallers.dispose);
+        await tester.pumpWidget(
+          MaterialApp(
+            localizationsDelegates: testLocalizationsDelegates,
+            supportedLocales: testSupportedLocales,
+            home: TrackHistoryForAllCallersScope(
+              notifier: allCallers,
+              child: DefaultProgramCallerScope(
+                notifier: caller,
+                child: Scaffold(
+                  body: DanceListTile(
+                    entry: _entry(
+                      callCounts: const DanceCallCounts(all: 1, performed: 0),
+                    ),
+                    onTap: () {},
+                  ),
+                ),
+              ),
+            ),
+          ),
+        );
+        Text label() => tester.widget<Text>(
+          find.descendant(of: find.byKey(chipKey), matching: find.byType(Text)),
+        );
+        expect(
+          label().semanticsLabel,
+          contains('Caller scope: Test caller and unattributed programs.'),
+        );
+        caller.value = '';
+        await tester.pump();
+        expect(label().semanticsLabel, contains('Caller scope: all callers.'));
+        caller.value = 'Someone else';
+        allCallers.value = true;
+        await tester.pump();
+        expect(label().semanticsLabel, contains('Caller scope: all callers.'));
+        expect(label().data, '×1');
       },
     );
   });
