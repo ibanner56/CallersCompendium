@@ -4233,37 +4233,37 @@ abstract class AppLocalizations {
   /// **'Authors'**
   String get settingsDefaultsCollectionCardAuthors;
 
-  /// Label for the ×N call-count chip field-visibility toggle (#767).
+  /// Label for the field-visibility toggle of the ×N call-count chip on dance rows (#767).
   ///
   /// In en, this message translates to:
   /// **'Times called'**
   String get settingsDefaultsCollectionCardCalledCount;
 
-  /// Label for the Formation chip field-visibility toggle (#767).
+  /// Label for the field-visibility toggle of the formation on a dance row's detail line (#767, #3095).
   ///
   /// In en, this message translates to:
   /// **'Formation'**
   String get settingsDefaultsCollectionCardFormation;
 
-  /// Label for the Status chip field-visibility toggle (#767).
+  /// Label for the field-visibility toggle of the status chip on a dance row's title line (#767, #3095).
   ///
   /// In en, this message translates to:
   /// **'Status'**
   String get settingsDefaultsCollectionCardStatus;
 
-  /// Label for the Level/mixed-level chip field-visibility toggle (#767).
+  /// Label for the field-visibility toggle of the level, mixed level and mixer on a dance row's detail line (#767, #3095).
   ///
   /// In en, this message translates to:
   /// **'Level'**
   String get settingsDefaultsCollectionCardLevel;
 
-  /// Label for the Rating chip field-visibility toggle (#767).
+  /// Label for the field-visibility toggle of the rating on a dance row's detail line (#767, #3095).
   ///
   /// In en, this message translates to:
   /// **'Rating'**
   String get settingsDefaultsCollectionCardRating;
 
-  /// Label for the Tags chip field-visibility toggle (#767).
+  /// Label for the field-visibility toggle of the tag chips on dance rows (#767).
   ///
   /// In en, this message translates to:
   /// **'Tags'**
