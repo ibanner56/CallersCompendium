@@ -214,6 +214,8 @@ class PerformCard extends StatelessWidget {
     this.showForm = false,
     this.scaleOverride,
     this.onScaleChanged,
+    this.onShowWalkthrough,
+    this.walkthroughOpen = false,
   });
 
   final Dance dance;
@@ -222,6 +224,17 @@ class PerformCard extends StatelessWidget {
   final double textScale;
   final double? scaleOverride;
   final ValueChanged<PerformScale?>? onScaleChanged;
+
+  /// Opens the walkthrough overlay: the same handler as the control band's
+  /// Show walkthrough button, owned by the Perform screen. A prose-only dance
+  /// whose figures are empty points at its walkthrough with a button that
+  /// calls this; null leaves the pointer line without a button.
+  final VoidCallback? onShowWalkthrough;
+
+  /// Whether the walkthrough overlay is open. The pointer's button stays in the
+  /// layout, disabled, so the card's height, and so its auto-fit, does not
+  /// depend on the overlay.
+  final bool walkthroughOpen;
 
   /// Whether the card names the dance's form beside its formation, as a
   /// program that mixes forms names it on every row (ADR-006 S5).
@@ -272,6 +285,29 @@ class PerformCard extends StatelessWidget {
     final canonicalDiscouragedTerms = CanonicalDiscouragedTermsScope.of(
       context,
     );
+    // Display-time check only: the stored text is rendered as stored.
+    final hasNotes = dance.callingNotes.trim().isNotEmpty;
+    final figuresSource = dance.figuresSource;
+    final hasWalkthrough = dance.walkthrough.trim().isNotEmpty;
+    final emptyFigures =
+        figuresSource is DecodedFigures && figuresSource.figures.isEmpty;
+    // Prose-only: no figures, but notes or a walkthrough to teach from.
+    final proseOnly = emptyFigures && (hasNotes || hasWalkthrough);
+    List<Widget> notesSection() => <Widget>[
+      _SectionTitle(AppLocalizations.of(context).performCallingNotes),
+      SizedBox(height: AppSpacing.xs * chrome),
+      Text(
+        canonicalDiscouragedTerms
+            ? renderer.renderFreeTextWithCanonicalDiscouragedTerms(
+                dance.callingNotes,
+                dialect,
+              )
+            : renderer.renderFreeText(dance.callingNotes, dialect),
+        style: Theme.of(
+          context,
+        ).textTheme.headlineSmall?.merge(AppTypography.performBody),
+      ),
+    ];
     return _OsTextScale(
       scale: mediaQuery.textScaler.scale(1),
       child: MediaQuery(
@@ -295,40 +331,43 @@ class PerformCard extends StatelessWidget {
                 showForm: showForm,
               ),
               SizedBox(height: AppSpacing.lg * chrome),
-              BarTimingScope.forDance(
-                dance,
-                child: switch (dance.figuresSource) {
-                  DecodedFigures(:final figures) => _Figures(
-                    figures: figures,
-                    phraseStructure: dance.phraseStructure,
-                    freeForm: dance.isFreeForm,
-                    renderer: renderer,
-                    dialect: dialect,
-                    chromeScale: chrome,
-                  ),
-                  UnreadableFigures() => Text(
-                    AppLocalizations.of(context).danceFiguresUnreadable,
-                    style: Theme.of(context).textTheme.headlineSmall
-                        ?.merge(AppTypography.performBody)
-                        .copyWith(color: Theme.of(context).colorScheme.error),
-                  ),
-                },
-              ),
-              if (dance.callingNotes.isNotEmpty) ...[
-                SizedBox(height: AppSpacing.lg * chrome),
-                _SectionTitle(AppLocalizations.of(context).performCallingNotes),
-                SizedBox(height: AppSpacing.xs * chrome),
-                Text(
-                  canonicalDiscouragedTerms
-                      ? renderer.renderFreeTextWithCanonicalDiscouragedTerms(
-                          dance.callingNotes,
-                          dialect,
-                        )
-                      : renderer.renderFreeText(dance.callingNotes, dialect),
-                  style: Theme.of(
-                    context,
-                  ).textTheme.headlineSmall?.merge(AppTypography.performBody),
+              // Prose-only dance: the notes are the usable material, so they
+              // take the figures' place and the placeholder follows quietly.
+              // Unreadable figures keep their warning first (A03).
+              if (proseOnly) ...[
+                if (hasNotes) ...[
+                  ...notesSection(),
+                  SizedBox(height: AppSpacing.lg * chrome),
+                ],
+                _NoFiguresNote(
+                  hasWalkthrough: hasWalkthrough,
+                  onShowWalkthrough: onShowWalkthrough,
+                  walkthroughOpen: walkthroughOpen,
                 ),
+              ] else ...[
+                BarTimingScope.forDance(
+                  dance,
+                  child: switch (dance.figuresSource) {
+                    DecodedFigures(:final figures) => _Figures(
+                      figures: figures,
+                      phraseStructure: dance.phraseStructure,
+                      freeForm: dance.isFreeForm,
+                      renderer: renderer,
+                      dialect: dialect,
+                      chromeScale: chrome,
+                    ),
+                    UnreadableFigures() => Text(
+                      AppLocalizations.of(context).danceFiguresUnreadable,
+                      style: Theme.of(context).textTheme.headlineSmall
+                          ?.merge(AppTypography.performBody)
+                          .copyWith(color: Theme.of(context).colorScheme.error),
+                    ),
+                  },
+                ),
+                if (hasNotes) ...[
+                  SizedBox(height: AppSpacing.lg * chrome),
+                  ...notesSection(),
+                ],
               ],
             ],
           ),
@@ -1354,6 +1393,67 @@ class _MetaRow extends StatelessWidget {
                     ),
                   ),
                 ),
+        ),
+      ],
+    );
+  }
+}
+
+/// "No figures yet." for a dance with notes or a walkthrough but no figures:
+/// quieter than the empty-figures line a dance with nothing gets, so missing
+/// structured cues stay visible without competing with the notes. When the
+/// dance has a walkthrough the line says so and a button opens it.
+class _NoFiguresNote extends StatelessWidget {
+  const _NoFiguresNote({
+    required this.hasWalkthrough,
+    required this.onShowWalkthrough,
+    required this.walkthroughOpen,
+  });
+
+  final bool hasWalkthrough;
+  final VoidCallback? onShowWalkthrough;
+  final bool walkthroughOpen;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final l10n = AppLocalizations.of(context);
+    final style = theme.textTheme.headlineSmall
+        ?.merge(AppTypography.performBody)
+        .copyWith(fontSize: 18, color: theme.colorScheme.onSurfaceVariant);
+    // Smaller than the figure lines the fit floor is derived from, so each is
+    // raised to the OS body size like the card's other small lines.
+    final line = _atLeastOsBodySize(
+      context,
+      fontSize: style?.fontSize,
+      child: Text(
+        hasWalkthrough
+            ? l10n.performNoFiguresWalkthrough
+            : l10n.performNoFigures,
+        style: style,
+      ),
+    );
+    final onShow = onShowWalkthrough;
+    if (!hasWalkthrough || onShow == null) return line;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        line,
+        const SizedBox(height: AppSpacing.xs),
+        // The control band's own handler, so this opens the one overlay.
+        TextButton.icon(
+          key: const ValueKey('perform-card-show-walkthrough'),
+          onPressed: walkthroughOpen ? null : onShow,
+          icon: const Icon(Icons.menu_book_outlined),
+          style: TextButton.styleFrom(minimumSize: const Size(48, 48)),
+          label: _atLeastOsBodySize(
+            context,
+            fontSize: 18,
+            child: Text(
+              l10n.performShowWalkthrough,
+              style: const TextStyle(fontSize: 18),
+            ),
+          ),
         ),
       ],
     );

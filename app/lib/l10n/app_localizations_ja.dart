@@ -6201,6 +6201,9 @@ class AppLocalizationsJa extends AppLocalizations {
   String get programsDanceUnavailable => 'ダンスを利用できません';
 
   @override
+  String get programsSummaryNoCues => 'フィギュア、ノート、ウォークスルーがありません';
+
+  @override
   String programsSummaryNote(String note) {
     return 'ノート: $note';
   }
@@ -6928,6 +6931,10 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get performNoFigures => 'フィギュアがまだありません。';
+
+  @override
+  String get performNoFiguresWalkthrough =>
+      'フィギュアがまだありません。このダンスにはウォークスルーがあります。';
 
   @override
   String get performDecreaseTextSize => '文字サイズを小さく';

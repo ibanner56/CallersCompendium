@@ -255,6 +255,356 @@ void main() {
     });
   });
 
+  group('calling notes before the empty-figures placeholder', () {
+    const placeholder = 'No figures yet.';
+    const warning = "These figures can't be read.";
+
+    Future<void> pumpCard(
+      WidgetTester tester,
+      Dance dance, {
+      ColorScheme? scheme,
+      double systemScale = 1,
+      String? callerNote,
+      bool autoSize = false,
+      VoidCallback? onShowWalkthrough,
+      bool walkthroughOpen = false,
+      Size size = const Size(1400, 2400),
+    }) async {
+      await tester.binding.setSurfaceSize(size);
+      addTearDown(() => tester.binding.setSurfaceSize(null));
+      await tester.pumpWidget(
+        MaterialApp(
+          localizationsDelegates: testLocalizationsDelegates,
+          supportedLocales: testSupportedLocales,
+          theme: AppTheme.fromScheme(scheme ?? AppColorSchemes.light),
+          home: MediaQuery(
+            data: MediaQueryData(textScaler: TextScaler.linear(systemScale)),
+            child: Scaffold(
+              body: PerformCard(
+                key: ObjectKey(dance),
+                dance: dance,
+                renderer: _renderer,
+                dialect: Dialect.larksRobins,
+                textScale: 1,
+                autoSize: autoSize,
+                callerNote: callerNote,
+                onShowWalkthrough: onShowWalkthrough,
+                walkthroughOpen: walkthroughOpen,
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+    }
+
+    testWidgets('notes-only: the heading sits above the placeholder', (
+      tester,
+    ) async {
+      await pumpCard(tester, _dance().copyWith(callingNotes: 'Teach by ear'));
+      expect(find.text('Calling notes'), findsOneWidget);
+      expect(find.text('Teach by ear'), findsOneWidget);
+      expect(find.text(placeholder), findsOneWidget);
+      final heading = tester.getRect(find.text('Calling notes'));
+      final notes = tester.getRect(find.text('Teach by ear'));
+      final empty = tester.getRect(find.text(placeholder));
+      expect(heading.top, lessThan(notes.top));
+      expect(notes.bottom, lessThanOrEqualTo(empty.top));
+    });
+
+    testWidgets('the placeholder is quieter than the notes', (tester) async {
+      await pumpCard(
+        tester,
+        _dance().copyWith(callingNotes: 'Teach by ear'),
+        scheme: AppColorSchemes.dark,
+      );
+      final notes = tester.widget<Text>(find.text('Teach by ear'));
+      final empty = tester.widget<Text>(find.text(placeholder));
+      final scheme = AppColorSchemes.dark;
+      expect(empty.style!.color, scheme.onSurfaceVariant);
+      expect(empty.style!.fontSize!, lessThan(notes.style!.fontSize!));
+      expect(
+        Wcag.contrastRatio(
+          empty.style!.color!,
+          Theme.of(
+            tester.element(find.text(placeholder)),
+          ).scaffoldBackgroundColor,
+        ),
+        greaterThanOrEqualTo(4.5),
+      );
+    });
+
+    testWidgets('whitespace-only notes: no heading, placeholder stays', (
+      tester,
+    ) async {
+      await pumpCard(tester, _dance().copyWith(callingNotes: '  \n\t \n'));
+      expect(find.text('Calling notes'), findsNothing);
+      expect(find.text(placeholder), findsOneWidget);
+    });
+
+    testWidgets('notes render as stored, indentation kept', (tester) async {
+      const notes = '  indented line\nsecond';
+      await pumpCard(tester, _dance().copyWith(callingNotes: notes));
+      expect(find.text('Calling notes'), findsOneWidget);
+      expect(find.text(notes), findsOneWidget);
+    });
+
+    testWidgets('unreadable plus notes: error-coloured warning comes first', (
+      tester,
+    ) async {
+      await pumpCard(
+        tester,
+        _dance(
+          figuresSource: const UnreadableFigures('[{'),
+        ).copyWith(callingNotes: 'Usable calling cue'),
+      );
+      final context = tester.element(find.byType(PerformCard));
+      expect(
+        tester.widget<Text>(find.text(warning)).style!.color,
+        Theme.of(context).colorScheme.error,
+      );
+      expect(find.text(placeholder), findsNothing);
+      expect(
+        tester.getRect(find.text(warning)).bottom,
+        lessThanOrEqualTo(tester.getRect(find.text('Calling notes')).top),
+      );
+    });
+
+    testWidgets('custom-only figures are not empty: no placeholder', (
+      tester,
+    ) async {
+      await pumpCard(
+        tester,
+        _dance().copyWith(
+          callingNotes: 'Teach by ear',
+          figures: [
+            Figure(move: 'custom', params: {'text': 'Usable figure'}),
+          ],
+        ),
+      );
+      expect(find.text(placeholder), findsNothing);
+      expect(find.text('Usable figure'), findsOneWidget);
+      final figure = tester.getRect(find.text('Usable figure'));
+      final heading = tester.getRect(find.text('Calling notes'));
+      expect(figure.bottom, lessThanOrEqualTo(heading.top));
+    });
+
+    testWidgets('truly empty dance is unchanged', (tester) async {
+      await pumpCard(tester, _dance());
+      expect(find.text(placeholder), findsOneWidget);
+      expect(find.text('Calling notes'), findsNothing);
+    });
+
+    testWidgets('slot note stays above everything', (tester) async {
+      await pumpCard(
+        tester,
+        _dance().copyWith(callingNotes: 'Teach by ear'),
+        callerNote: 'Slot cue',
+      );
+      expect(
+        tester
+            .getRect(find.byKey(const ValueKey('perform-slot-caller-note')))
+            .bottom,
+        lessThanOrEqualTo(tester.getRect(find.text('Calling notes')).top),
+      );
+    });
+
+    testWidgets('auto-fit floor: the placeholder never renders below OS body', (
+      tester,
+    ) async {
+      final notes = List.filled(60, 'Usable calling cue.').join(' ');
+      await pumpCard(
+        tester,
+        _dance().copyWith(callingNotes: notes),
+        autoSize: true,
+        size: const Size(320, 480),
+      );
+      final context = tester.element(find.text(placeholder));
+      final body = Theme.of(context).textTheme.bodyLarge!.fontSize!;
+      final paragraph = tester.renderObject<RenderParagraph>(
+        find.text(placeholder),
+      );
+      expect(paragraph.textScaler.scale(18), greaterThanOrEqualTo(body));
+      expect(tester.takeException(), isNull);
+    });
+
+    group('walkthrough pointer', () {
+      const pointer = 'No figures yet. This dance has a walkthrough.';
+      final custom = [
+        Figure(move: 'custom', params: {'text': 'Usable figure'}),
+      ];
+
+      testWidgets('shown only for empty figures plus a non-blank walkthrough', (
+        tester,
+      ) async {
+        for (final (figures, walkthrough, shown) in [
+          (<Figure>[], 'Slow circle left', true),
+          (<Figure>[], '  \n ', false),
+          (<Figure>[], '', false),
+          (custom, 'Slow circle left', false),
+          (custom, '', false),
+        ]) {
+          await pumpCard(
+            tester,
+            _dance().copyWith(figures: figures, walkthrough: walkthrough),
+            onShowWalkthrough: () {},
+          );
+          expect(
+            find.text(pointer),
+            shown ? findsOneWidget : findsNothing,
+            reason: '$figures / "$walkthrough"',
+          );
+          expect(
+            find.text('Show walkthrough'),
+            shown ? findsOneWidget : findsNothing,
+          );
+          // The plain placeholder never doubles up with the pointer line.
+          expect(
+            find.text(placeholder),
+            figures.isEmpty && !shown ? findsOneWidget : findsNothing,
+          );
+        }
+      });
+
+      testWidgets('the button calls the handler it was given', (tester) async {
+        var calls = 0;
+        await pumpCard(
+          tester,
+          _dance().copyWith(walkthrough: 'Slow circle left'),
+          onShowWalkthrough: () => calls++,
+        );
+        await tester.tap(find.text('Show walkthrough'));
+        expect(calls, 1);
+      });
+
+      testWidgets('notes come first, then the pointer', (tester) async {
+        await pumpCard(
+          tester,
+          _dance().copyWith(
+            callingNotes: 'Teach by ear',
+            walkthrough: 'Slow circle left',
+          ),
+          onShowWalkthrough: () {},
+        );
+        expect(
+          tester.getRect(find.text('Teach by ear')).bottom,
+          lessThanOrEqualTo(tester.getRect(find.text(pointer)).top),
+        );
+        expect(
+          tester.getRect(find.text(pointer)).bottom,
+          lessThanOrEqualTo(tester.getRect(find.text('Show walkthrough')).top),
+        );
+      });
+
+      for (final entry in {
+        'light': AppColorSchemes.light,
+        'dark': AppColorSchemes.dark,
+        'high contrast': AppColorSchemes.highContrast,
+      }.entries) {
+        testWidgets('line and button meet contrast in ${entry.key}', (
+          tester,
+        ) async {
+          await pumpCard(
+            tester,
+            _dance().copyWith(walkthrough: 'Slow circle left'),
+            scheme: entry.value,
+            onShowWalkthrough: () {},
+          );
+          final theme = Theme.of(tester.element(find.text(pointer)));
+          final background = theme.scaffoldBackgroundColor;
+          final line = tester.widget<Text>(find.text(pointer)).style!.color!;
+          expect(
+            Wcag.contrastRatio(line, background),
+            greaterThanOrEqualTo(Wcag.aaText),
+          );
+          final button = tester.widget<TextButton>(
+            find.byKey(const ValueKey('perform-card-show-walkthrough')),
+          );
+          final foreground =
+              button.style!.foregroundColor?.resolve({}) ??
+              theme.colorScheme.primary;
+          expect(
+            Wcag.contrastRatio(foreground, background),
+            greaterThanOrEqualTo(Wcag.aaText),
+          );
+        });
+      }
+
+      testWidgets('no button without a handler', (tester) async {
+        await pumpCard(
+          tester,
+          _dance().copyWith(walkthrough: 'Slow circle left'),
+        );
+        expect(find.text(pointer), findsOneWidget);
+        expect(find.text('Show walkthrough'), findsNothing);
+      });
+
+      testWidgets('open overlay: the button keeps its place, disabled', (
+        tester,
+      ) async {
+        final dance = _dance().copyWith(walkthrough: 'Slow circle left');
+        await pumpCard(tester, dance, onShowWalkthrough: () {});
+        final button = find.byKey(
+          const ValueKey('perform-card-show-walkthrough'),
+        );
+        final closed = tester.getRect(button);
+        await pumpCard(
+          tester,
+          dance,
+          onShowWalkthrough: () {},
+          walkthroughOpen: true,
+        );
+        expect(tester.getRect(button), closed);
+        expect(tester.widget<TextButton>(button).onPressed, isNull);
+      });
+
+      testWidgets('unreadable figures get no pointer', (tester) async {
+        await pumpCard(
+          tester,
+          _dance(
+            figuresSource: const UnreadableFigures('[{'),
+          ).copyWith(walkthrough: 'Slow circle left'),
+          onShowWalkthrough: () {},
+        );
+        expect(find.text(pointer), findsNothing);
+        expect(find.text('Show walkthrough'), findsNothing);
+      });
+
+      testWidgets('2x text: the pointer and button stay reachable', (
+        tester,
+      ) async {
+        final notes = List.filled(18, 'Usable calling cue.').join(' ');
+        await pumpCard(
+          tester,
+          _dance().copyWith(callingNotes: notes, walkthrough: 'Slow circle'),
+          systemScale: 2,
+          size: const Size(360, 480),
+          onShowWalkthrough: () {},
+        );
+        await tester.ensureVisible(find.text('Show walkthrough'));
+        await tester.pumpAndSettle();
+        expect(find.text('Show walkthrough').hitTestable(), findsOneWidget);
+        expect(tester.takeException(), isNull);
+      });
+    });
+
+    testWidgets('2x text: placeholder and long notes are scroll reachable', (
+      tester,
+    ) async {
+      final notes = '${List.filled(18, 'Usable calling cue.').join(' ')} End';
+      await pumpCard(
+        tester,
+        _dance().copyWith(callingNotes: notes),
+        systemScale: 2,
+        size: const Size(360, 480),
+      );
+      await tester.ensureVisible(find.text(placeholder));
+      await tester.pumpAndSettle();
+      expect(find.text(placeholder).hitTestable(), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    });
+  });
+
   testWidgets('auto-fit still remeasures when typography metrics change', (
     tester,
   ) async {

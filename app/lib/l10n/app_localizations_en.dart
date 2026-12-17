@@ -6433,6 +6433,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get programsDanceUnavailable => 'Dance unavailable';
 
   @override
+  String get programsSummaryNoCues => 'No figures, notes or walkthrough';
+
+  @override
   String programsSummaryNote(String note) {
     return 'Note: $note';
   }
@@ -7175,6 +7178,10 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get performNoFigures => 'No figures yet.';
+
+  @override
+  String get performNoFiguresWalkthrough =>
+      'No figures yet. This dance has a walkthrough.';
 
   @override
   String get performDecreaseTextSize => 'Decrease text size';

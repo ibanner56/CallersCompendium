@@ -1533,7 +1533,8 @@ class _DanceDetailScreenState extends State<DanceDetailScreen> {
         },
       ],
       details: [
-        if (dance.callingNotes.isNotEmpty) ...[
+        // Blank notes are no notes; the text itself is rendered as stored.
+        if (dance.callingNotes.trim().isNotEmpty) ...[
           const SizedBox(height: AppSpacing.lg),
           SelectableLine(
             child: Text(

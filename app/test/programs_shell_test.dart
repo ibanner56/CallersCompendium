@@ -575,7 +575,8 @@ void main() {
       expect(
         tester.getSemantics(find.byKey(const ValueKey('summary-slot-s0'))),
         isSemantics(
-          label: 'Chase the Squirrel. Improper',
+          label:
+              'Chase the Squirrel. Improper. No figures, notes or walkthrough',
           isButton: true,
           isFocusable: true,
           hasTapAction: true,

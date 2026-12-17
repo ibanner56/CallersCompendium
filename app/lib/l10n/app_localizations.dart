@@ -9851,6 +9851,12 @@ abstract class AppLocalizations {
   /// **'Dance unavailable'**
   String get programsDanceUnavailable;
 
+  /// Muted line under a dance row in the program summary when the dance has no figures, no calling notes and no walkthrough to call from.
+  ///
+  /// In en, this message translates to:
+  /// **'No figures, notes or walkthrough'**
+  String get programsSummaryNoCues;
+
   /// Per-slot caller note shown as secondary metadata on a set-list dance row.
   ///
   /// In en, this message translates to:
@@ -10832,6 +10838,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'No figures yet.'**
   String get performNoFigures;
+
+  /// Muted line on the perform-mode card of a dance with no figures but a walkthrough, shown above a button that opens the walkthrough.
+  ///
+  /// In en, this message translates to:
+  /// **'No figures yet. This dance has a walkthrough.'**
+  String get performNoFiguresWalkthrough;
 
   /// Tooltip for the button that decreases the perform-mode card text size.
   ///
