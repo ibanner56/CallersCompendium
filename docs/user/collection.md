@@ -639,9 +639,10 @@ and everything after the figures moves into a column of its own beside them.
 ### Check a dance's choreography
 
 *Experimental.* With **Check choreography** on in
-[Settings](./settings.md#dance-validation), a contra dance's details show a
-chip under the **Figures** heading saying what the check found when it danced
-the figures in order:
+[Settings](./settings.md#dance-validation), a contra dance's details card ends
+in a strip saying what the check found when it danced the figures in order. An
+info icon at the end of the strip marks it as something you can open: select
+the strip to see what the check found and where. It says one of:
 
 - **Verified** — every figure can be danced from where the dancers stand, and
   the set progresses where the dance marks the progression.
@@ -652,24 +653,24 @@ the figures in order:
 - **Doesn't progress** — every figure can be danced, but the dancers don't end
   where the progression says they should.
 - **A figure didn't fit** — a figure couldn't be danced from where the dancers
-  were standing. Select the chip to see which.
+  were standing. Select the strip to see which.
 - **Can't check yet** — the check can't read something in this dance yet, such
   as a figure written as free text, or the dance doesn't mark which figure is
-  its progression. Select the chip to see why. This says nothing about the
+  its progression. Select the strip to see why. This says nothing about the
   dance.
 
 The check doesn't guess where a dance progresses: when the dance doesn't
 mark it, the check tries only the very last figure. Mark the progression when
 you edit the dance, and the check can run.
 
-The chip is tinted to match: the theme's "done" color (usually green) for
+The strip is tinted to match: the theme's "done" color (usually green) for
 **Verified** and **Verified, progression assumed**, its error color for
 **Doesn't progress** and **A figure didn't fit**, and a neutral color for
 **Can't check yet**. Each result also has its own icon and words, so the color
 is never the only sign.
 
-The editor shows the same chip under the figure list, so you can see the
-result change as you edit: see [Check the choreography as you go](./authoring.md#check-the-choreography-as-you-go).
+The editor shows the same result as a button under the figure list, so you
+can see it change as you edit: see [Check the choreography as you go](./authoring.md#check-the-choreography-as-you-go).
 
 The check is still learning: what it reports is what it found, not a verdict,
 and a figure it doesn't yet read the usual way can make a dance that works

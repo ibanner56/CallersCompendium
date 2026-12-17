@@ -218,10 +218,13 @@ void main() {
             // The "Archived" chip (ProgramArchivedChip) is neutral.
             ('archived (outline)', scheme.outline),
           ]) {
-            // A chip sits on the canvas, or on a card or bottom sheet (Low).
+            // A chip sits on the canvas or on a card or bottom sheet (Low).
+            // The label and border also hold on the dance details card
+            // (surfaceContainer), where the check's strip sits (#3082).
             for (final (tierRole, tier) in [
               ('surface', scheme.surface),
               ('surfaceContainerLow', scheme.surfaceContainerLow),
+              ('surfaceContainer', scheme.surfaceContainer),
             ]) {
               final tint = Color.alphaBlend(
                 token.withValues(alpha: AppThemeExtension.statusTintAlpha),
@@ -233,17 +236,34 @@ void main() {
                 tint,
                 aaText,
               );
-              // The chip's icon is drawn on that same tint.
-              expectRatio(
-                '$role icon/$role tint on $tierRole',
-                AppThemeExtension.statusIconColor(token, scheme),
-                tint,
-                aaNonText,
-              );
+              // The chip's icon is drawn on that same tint. On the card tier
+              // a status chip never sits; what does sits there asks for the
+              // tier (`onContainer`): the check's strip (below), and the
+              // dance status banner, Deprecated or Broken, on the details card.
+              if (tierRole != 'surfaceContainer') {
+                expectRatio(
+                  '$role icon/$role tint on $tierRole',
+                  AppThemeExtension.statusIconColor(token, scheme),
+                  tint,
+                  aaNonText,
+                );
+              } else if (role == 'statusDeprecated' || role == 'statusBroken') {
+                expectRatio(
+                  '$role banner icon/$role tint on $tierRole',
+                  AppThemeExtension.statusIconColor(
+                    token,
+                    scheme,
+                    onContainer: true,
+                  ),
+                  tint,
+                  aaNonText,
+                );
+              }
             }
             for (final (tierRole, tier) in [
               ('surface', scheme.surface),
               ('surfaceContainerLow', scheme.surfaceContainerLow),
+              ('surfaceContainer', scheme.surfaceContainer),
             ]) {
               expectRatio('$role border/$tierRole', token, tier, aaNonText);
             }
@@ -299,6 +319,64 @@ void main() {
             expectRatio('onSurface/$role tint', scheme.onSurface, tint, aaText);
           }
         });
+
+        test(
+          'the choreography check strip reads on the dance details card',
+          () {
+            // The check's strip (#3082, `ChoreographyCheckStrip`) is the last
+            // child of the dance details card, a `surfaceContainer` card: the
+            // result's tint behind an onSurface label and the status icon, a
+            // full-colour line across its top, and a decorative info icon in
+            // onSurfaceVariant. Hovering, focusing or pressing it lays the
+            // surface over the tint, as on the editor's button.
+            final ext = _themeFor(name, scheme).extension<AppThemeExtension>()!;
+            final card = scheme.surfaceContainer;
+            for (final (role, token) in [
+              ('statusFinalized', ext.statusFinalized),
+              ('statusDeprecated', ext.statusDeprecated),
+              ('statusBroken', ext.statusBroken),
+            ]) {
+              final tint = Color.alphaBlend(
+                token.withValues(alpha: AppThemeExtension.statusTintAlpha),
+                card,
+              );
+              expectRatio(
+                '$role strip line/surfaceContainer',
+                token,
+                card,
+                aaNonText,
+              );
+              for (final overlay in [0.0, 0.08, 0.10]) {
+                final fill = Color.alphaBlend(
+                  scheme.surface.withValues(alpha: overlay),
+                  tint,
+                );
+                expectRatio(
+                  'onSurface/$role strip +$overlay',
+                  scheme.onSurface,
+                  fill,
+                  aaText,
+                );
+                expectRatio(
+                  '$role strip icon +$overlay',
+                  AppThemeExtension.statusIconColor(
+                    token,
+                    scheme,
+                    onContainer: true,
+                  ),
+                  fill,
+                  aaNonText,
+                );
+                expectRatio(
+                  'onSurfaceVariant info icon/$role strip +$overlay',
+                  scheme.onSurfaceVariant,
+                  fill,
+                  aaNonText,
+                );
+              }
+            }
+          },
+        );
       });
     });
   });
