@@ -25,534 +25,6 @@
   [ROADMAP.md](../ROADMAP.md))
 - **Deciders**: Maintainers, with community review
 
-### What changed when loop, draw and hole-in-the-wall were read (13 December 2026)
-
-The reader now reads all three as movements ECD already has
-([#2967](https://github.com/ibanner56/CallersCompendium/issues/2967)), with
-no new movement, parameter value or taxonomy version.
-
-- **A loop is a turn single** (§7.2). The maintainer (13 December 2026): "for
-  ECD use turn_single rather than cast when parsing \"loop\". Do not make
-  changes to cast parsing or pull in the 0-place cast change from Contra
-  dance." This replaces the same day's ruling that ECD's cast takes 0 places
-  (§9.4 point 4).
-- **A draw is a draw poussette** (§7.5). The maintainer (13 December 2026):
-  route `draw` there for now. **The filing is tentative and may change.**
-- **A hole-in-the-wall is a titled `modifier`**, "Hole-in-the-wall trade", of
-  a pass through, or a cross where the line says one, and a turn alone, as
-  contra's is.
-
-The details are the implementer's calls and are not ratified:
-
-- A loop needs its side straight after `loop`; `to <dancer>'s place` is kept
-  as the note, as contra's reader keeps it, and anything else, a loop around
-  someone included, leaves the line as source text.
-- A draw reads only when it says who is drawn: the drawers are `who`, the
-  drawn `whom`.
-- A line that names part of a hole-in-the-wall or draw again beside it
-  (`cross, hole-in-the-wall`, `half poussette, 1s draw 2s`), with no dancers
-  or the same ones, stays source text rather than dancing it twice.
-- The pair in a hole-in-the-wall pass across by the right shoulder when the
-  line does not say otherwise. ECD's pass through has no left or right
-  diagonal, so such a line stays source text.
-- A contra dance does not borrow an English reading of a line that says
-  `loop` (ADR-010 §4.4): contra reads a loop its own way.
-  
-### What changed when the coverage recount was ruled on (13 December 2026)
-
-The agent recounted ECDDB's dances against the taxonomy as it stands after
-the v2 work, and listed the patterns no ruling or issue covered. The
-maintainer ruled on them the same day:
-
-- **Two questions widen.** Alternatives and per-time variants ("or",
-  "the second time") join part headings as an open question (§9.5). The
-  Shetland reel, and the terms "Presence" and "Hullichan", join the
-  questions for ECDDB's maintainers (§9.8, points 7 and 8).
-- **The rest are the maintainer's readings, most of them hedged**, and are
-  recorded with their hedges in §9.7: a canon is likely a `meanwhile`;
-  miscellaneous details can likely be notes; roles within a group may be
-  added to the selectors case by case; an orbit round a group is `orbit`
-  when `whom` can name the group; sub-couples and phantom places are
-  probably transcription wording, and fancy allemandes probably notes; a
-  couple-as-a-unit hey is likely a dolphin hey; a crossover hey is a
-  modifier on a mirror hey; weave, basket and double star are probably
-  expressible with today's figures; grand square is to be borrowed from
-  square dancing after ADR-010; commentary and state lines are likely
-  notes, destinations or end facings; and position diagrams are notes or
-  attachments.
-- **Dip and dive** is not decided (§9.7).
-- **One-off figures** can remain custom figures (§10).
-
-None of these changes the taxonomy, and none is implemented by this entry.
-
-### What changed when glossary text was opened as a question (13 December 2026)
-
-The maintainer added a question for ECDDB's maintainers: whether they would
-be willing to write glossary text for the three couple turns ECD taxonomy v2
-added (§9.9). No ECD figure has a Glossary definition yet. It is open.
-
-### What changed when a stated beats per bar was added (13 December 2026)
-
-A source can state how many beats (steps) a bar of an English dance is
-counted in, and it can differ from what the meter suggests: a dance written
-in 4/4 is often counted in 2. Until now the meter decided, so such a dance
-counted every figure at twice the bars its source meant
-([#2970](https://github.com/ibanner56/CallersCompendium/issues/2970)).
-§5.5 records the new rule; §9.2 point 11 records the details.
-- **The maintainer (13 December 2026, in the triage session recorded on
-  #2970)** chose the storage, option (b) of the two the agent set out: a new
-  nullable dance field, `Dance.beatsPerBar` (`dances.beats_per_bar`, schema v43 and archive v9),
-  that outranks the meter and also sets the phrase structure's beats per bar.
-- **The agent proposed, in the issue**, the rule order (a stated count, then
-  the meter, then the phrase structure; a tune whose phrases differ in beats
-  per bar still counts phrase by phrase), the inputs (the editor and a CSV
-  column) and the display ("Counted in 2" beside the meter). The
-  maintainer's recorded decision covers the storage only; these are the
-  agent's proposal, which the maintainer has not ruled on.
-
-This replaces the rule of 19 November 2026 that the meter decides how a bar
-is counted. With no stated count, a dance counts as before.
-
-### What changed when three couple turns were added (13 December 2026)
-
-ECD taxonomy v2 adds turn as a couple (`turn_as_couples`,
-[#2964](https://github.com/ibanner56/CallersCompendium/issues/2964)), the
-California twirl (`california_twirl`,
-[#2965](https://github.com/ibanner56/CallersCompendium/issues/2965)) and the
-courtesy turn (`courtesy_turn`,
-[#2966](https://github.com/ibanner56/CallersCompendium/issues/2966)) as
-movements of their own (§7.2). Contra already had all three, and each ECD
-movement is the twin of contra's (ADR-010 §4.6). On 13 December 2026 the
-maintainer asked for one issue for each, from the assessment's list of
-named figures the taxonomy lacked. Their shapes are the implementer's
-calls. On 13 December 2026 the maintainer ratified two of them (recorded in
-[#2966](https://github.com/ibanner56/CallersCompendium/issues/2966#issuecomment-7677193555)):
-- a courtesy turn's rotation is `unspecified` until a source states it
-  (R2, §5.3), rather than contra's counterclockwise default, which would
-  make an English figure claim a rotation its source never named, and a
-  contra courtesy turn's stored counterclockwise is not carried to its twin;
-- the line reader keeps a courtesy turn after a chain or a right and left
-  through as text, because that movement already includes the turn.
-
-The rest are not yet ratified:
-- each takes `who`, an end facing and a destination, and 4 beats;
-- a California twirl has no `hand`, because the roles say who goes under,
-  as in contra;
-- a courtesy turn takes contra's `whom` and `direction`. Contra's dancer
-  faced (`face N2`) becomes ECD's `facingDancer` when the twin carries it;
-- the line reader reads dancers on both sides of a courtesy turn in one
-  step ("1s courtesy turn 2s") as `who` and `whom`, as the display words
-  them;
-- a turn as a couple takes no dancers after its name: in "wheel around the
-  2s" the 2s are who is gone round, so the line stays text.
-
-"Wheel around" and "wheel round" are a turn as a couple: the maintainer's
-ruling of 13 December 2026, recorded in [#2964](https://github.com/ibanner56/CallersCompendium/issues/2964). So "wheel around"
-leaves §10's list of figures that stay source text, and §8.1's "1s lead
-down, wheel around" reads as a lead and a turn as a couple.
-
-### What changed when the named figures were ruled on (13 December 2026)
-
-The maintainer ruled on the named figures the taxonomy lacks, as found when
-it was checked against English sources (§9.7):
-
-- **Turn as a couple, the California twirl and the courtesy turn** are
-  ECD movements, each twinned with contra's (ADR-010 §4.6): [#2964](https://github.com/ibanner56/CallersCompendium/issues/2964),
-  [#2965](https://github.com/ibanner56/CallersCompendium/issues/2965), [#2966](https://github.com/ibanner56/CallersCompendium/issues/2966). They were implemented in v2 the same
-  day (see "What changed when three couple turns were added").
-- **Loop, draw and hole-in-the-wall** are to be read as figures ECD
-  already has (loop and draw not as contra reads them; see below): [#2967](https://github.com/ibanner56/CallersCompendium/issues/2967). (Implemented the same day; see
-  "What changed when loop, draw and hole-in-the-wall were read".)
-- **Forward and back** gains the right and left diagonal: [#2968](https://github.com/ibanner56/CallersCompendium/issues/2968).
-  Implemented in v2 (§7.5).
-- Under the 12 December 2026 ruling that every ECD taxonomy change from the
-  assessment ships in v2, the four that change the taxonomy ([#2964](https://github.com/ibanner56/CallersCompendium/issues/2964), [#2965](https://github.com/ibanner56/CallersCompendium/issues/2965), [#2966](https://github.com/ibanner56/CallersCompendium/issues/2966), [#2968](https://github.com/ibanner56/CallersCompendium/issues/2968)) join
-  v2, as the maintainer confirmed on 13 December 2026. [#2967](https://github.com/ibanner56/CallersCompendium/issues/2967) expects no
-  taxonomy change.
-- **"Wheel around"** is turn as a couple ([#2964](https://github.com/ibanner56/CallersCompendium/issues/2964)), so it no longer
-  stays source text (§9.3 point 8, §10).
-- **Trio selectors** are not added: a group of three is chosen by picking
-  its dancers from the selector list (§6.2, §9.7), which already offers
-  single dancers such as "first man", as contra's hey for three does.
-- **Pivot and the Morris hey** join the questions for ECDDB's maintainers
-  (§9.8).
-- **How many changes a straight or mirror hey has** isn't tracked; the
-  maintainer expects the rough length descriptor to cover it, which this
-  ADR reads as the hey's `fraction` (§9.7).
-- **"Meet"** is not a figure (the maintainer, 12 December 2026). It was
-  listed with the figures that stay source text (§9.3 point 8, §10), and
-  is now removed from that list.
-
-Two changes outside the figures are tracked as well: a tempo field
-([#2969](https://github.com/ibanner56/CallersCompendium/issues/2969), F3), and a stated beats per bar outranking the meter
-([#2970](https://github.com/ibanner56/CallersCompendium/issues/2970), §5.5).
-
-### What changed when end facing was implemented (13 December 2026)
-
-ECD taxonomy v2 implements the end facing ruling of §9.7
-([#2861](https://github.com/ibanner56/CallersCompendium/issues/2861)).
-`endFacing` takes `facingDancer`, with the dancers in `endFacingWhom`, and
-`custom`, with the words in `endFacingText` (§6.1). It is on every movement
-that takes a destination, turn single included, and a standalone `face`
-step holds "all face up" (§7.5). On 13 December 2026 the maintainer chose:
-- those names;
-- that every movement that takes a destination also takes an end facing;
-- that a turn single's stored "end facing partners" or "end facing
-  neighbors" note is migrated into the param;
-- that the `face` step counts 2 beats.
-
-The maintainer may later change that to 0 beats, in light of user feedback.
-
-### What changed when the rest of v2 was scheduled (12 December 2026)
-
-The maintainer ruled on 12 December 2026 that every ECD taxonomy change from
-the assessment ships together in ECD taxonomy v2, and that all of them are
-being worked on now, for the next release. It follows that ECD taxonomy v2
-is not released until they have all merged. Before this ruling, sharing one
-bump was this ADR's call (§9.7). The changes still open are:
-
-- end facing ([#2861](https://github.com/ibanner56/CallersCompendium/issues/2861)), since implemented (13 December 2026);
-- the hey for five ([#2873](https://github.com/ibanner56/CallersCompendium/issues/2873)), since implemented (13 December 2026);
-- mirror figures on ECD's moves ([#2829](https://github.com/ibanner56/CallersCompendium/issues/2829)), since implemented (13 December 2026);
-- turn as a couple, the California twirl and the courtesy turn
-  ([#2964](https://github.com/ibanner56/CallersCompendium/issues/2964),
-  [#2965](https://github.com/ibanner56/CallersCompendium/issues/2965),
-  [#2966](https://github.com/ibanner56/CallersCompendium/issues/2966)),
-  opened on 13 December 2026 and since implemented;
-- forward and back on a right or left diagonal
-  ([#2968](https://github.com/ibanner56/CallersCompendium/issues/2968)), opened on 13 December 2026
-  and since implemented.
-
-The hey for five
-([#2873](https://github.com/ibanner56/CallersCompendium/issues/2873)) and a
-destination on the containers
-([#2875](https://github.com/ibanner56/CallersCompendium/issues/2875)) were
-asked for on the maintainer's decision sheet for the assessment, on
-11 December 2026, as their issues record. Both have since been implemented
-(below), and §9.7's table lists both. *Added 13 December 2026:* the figures
-ruled on that day join v2 too, as the maintainer confirmed; see "What changed
-when the named figures were ruled on".
-
-### What changed when the containers took a destination (13 December 2026)
-
-A `sequence`, `meanwhile` or `modifier` in an English dance can say where the
-whole group ends (§5.6, §6.4,
-[#2875](https://github.com/ibanner56/CallersCompendium/issues/2875)). The
-maintainer ruled on 13 December 2026: only an English dance offers it; it
-takes a movement's `destination`, `destinationOf` and `destinationText`; it
-reads ", " and the destination's words after the group's whole line, and is
-in canonical text; a child keeps its own; and the line reader gives a
-`meanwhile` or `sequence` the group-wide destination its last step ends
-with. The issue's proposed display, ", ending {destination}", was rejected
-because the destination's words already say "ending", "into", "to" or "back
-to".
-
-### What changed when the hey for five was added (13 December 2026)
-
-`hey_for_five` is a new movement in §7.4, beside the heys for three, four
-and six, with `hey_for_six`'s parameters and display. The maintainer asked
-for it on 11 December 2026, on the decision sheet for the assessment, and
-on 13 December chose a movement of its own over one hey with a count of
-dancers (§9.7). It is in ECD taxonomy v2.
-
-### What changed when the destinations were implemented (12 December 2026)
-
-ECD taxonomy v2 implements the three destination rulings of §9.7
-([#2860](https://github.com/ibanner56/CallersCompendium/issues/2860)): a
-`custom` destination with words of its own, the place of any selector, and
-the four set shapes (§6.4). On 12 December 2026 the maintainer decided what
-the issue had left open: the assessment is done; a line of four takes its
-facing from `endFacing`; the names; the older per-relationship values are
-kept; and a square or Becket destination does not change the dance's
-formation (§9.7). Spiral and a double figure eight's `crosses` and `casts`
-are in v2 too; the other §9.7 rulings are not implemented yet.
-
-**Feedback is still welcome.** Outside reviewers will mostly respond after
-trying the implementation hands-on. Corrections, missing vocabulary and
-community practice can change the taxonomy later through the versioning
-process in [figure-taxonomy.md](../design/figure-taxonomy.md).
-
-This ADR is longer than most because it began as a review document for
-readers outside this repository. In the template's terms: §1.1 and §2–§3
-are the *context* (§1.1 states the requirements), §5–§7 and §12 the
-*decision*, §3 and §5 the *rationale*, and §9–§10 the *consequences* and
-*revisit triggers*.
-
-### What changed when the head couples were added (13 December 2026)
-
-`headCouples` joined the selectors (§6.2), beside `sideCouples`, with the
-head and side dancers by role: `headRole1s`, `headRole2s`, `sideRole1s` and
-`sideRole2s`, the square taxonomy's own tokens. They join ECD taxonomy v2,
-which the spiral opened (below). The maintainer chose this shape on
-13 December 2026 ([#2864](https://github.com/ibanner56/CallersCompendium/issues/2864), §9.7). The line reader reads `heads`,
-`head couples`, and the head and side dancers in the role words
-it already reads, such as "head men" and "side larks".
-
-The maintainer then asked, the same day, for "leads" and "follows" to be read
-as roles and for "head man" and "side lady" to be read too. The line reader
-reads the plural "leads" and "follows" wherever it reads a dancer ("Leads
-cross", "Set to the leads", "Head leads cross", "Side follows lead out"), in
-any dialect. The import scrub still leaves them as written, because they are
-as often the verbs ("First couple leads down the middle"), so they are read
-only where a dancer goes. A singular "lead" or "follow" there is read as the
-role only through the Leads/Follows role words, as before; otherwise it stays
-the verb ("Lead down the middle"). A singular head or side dancer ("Head man
-cross", "Side lady cross") names them all, as a bare "Man cross" already
-names every first-role dancer. A singular side dancer names the side
-dancers only when a movement follows it, after any dancers joined on with
-"and" ("Side man and head lady cross"); otherwise it is still siding ("Set
-and side lady", "Side man, turn single", "Side man and lady"), as it read
-before. Reading only where a dancer
-goes, the plural only, a singular naming them all and the siding exception
-are the implementer's calls: rewriting "leads" and "follows" in the scrub was
-rejected because it would rewrite the verbs, and leaving the singulars as
-text because "Man cross" already set the precedent.
-
-The maintainer asked on 13 December 2026 for "Head man and lady set" to be
-read as the head man and the head lady, not the head men and every lady. It
-is stored as `headRole1s` and `headRole2s`, which, like a singular "head
-man" above, name every head dancer of each role. How it is read is the
-implementer's call: a head or side carries over "and" or a comma to a bare
-role word of the other role ("Head men and ladies", "Side lady and man",
-"Head leads and follows", "Head men, ladies"). It does not carry to anything
-else ("Head man and partner"), after "the" ("Head man and the ladies"), or
-to a role already named ("Head men and men", "Head men and ladies and men"),
-which reads as everyone in that role, as before. So that a figure reads
-back as itself, the display writes "the" before a bare role that follows a
-head or side dancer: `[headRole1s, role2s]` shows as "head larks and the
-robins", also the implementer's call. The rejected alternative was leaving
-"Head man and lady" as the head men and every lady.
-
-### What changed when the double Mad Robin was added (12 December 2026)
-
-`mad_robin` gained `double` (§7.2): set, both couples move; unset, one
-couple moves round the other, who stand, the ECD standard. It joins ECD
-taxonomy v2, which the spiral opened (below). The maintainer said on
-12 December 2026 to start it and approved the shape proposed in
-[#2862](https://github.com/ibanner56/CallersCompendium/issues/2862); the
-description of the pull request that closes #2862 records both. A device
-still on v1 indexes a v2 figure, such as a double Mad Robin, with v1's
-wording, so v2 also brings a one-time rebuild of the search index. The
-maintainer ruled the same day that it covers every v2 change, as several
-contra taxonomy bumps have had one
-([figure-taxonomy.md](../design/figure-taxonomy.md#ecd-taxonomy-versions)).
-
-### What changed when spiral was added (12 December 2026)
-
-`spiral` is a new movement in §7.5: the set travelling single file round a
-ring while winding in or out, with `inOut`, `direction` and `travel`. The
-maintainer ruled on 11 December that it be added with those three (§9.7).
-On 12 December the maintainer asked for it to be implemented, ahead of the
-rest of the assessment, and approved the issue's proposed names and values.
-The approval is recorded in the pull request that implemented #2874. It is
-ECD taxonomy v2, the first change after v1 shipped. The other rulings in
-§9.7 join v2 before it is released (see "What changed when the rest of v2
-was scheduled").
-
-### What changed when four named figures were opened as questions (11 December 2026)
-
-The maintainer wants four named figures added: Pothooks, the Exwood hey,
-the Schiehallion reel and the cloverleaf hey. They can't be structured until
-ECDDB's maintainers say exactly what they are, so they are open questions
-(§9.8).
-
-### What changed when set shapes were ruled on (11 December 2026)
-
-The maintainer ruled which set shapes become destinations: a line of four
-facing up or down, a square, a diamond and a Becket arrangement (§9.7). A
-wavy line is a long or short wave, and every other shape is a note or a
-custom figure. It was implemented in ECD taxonomy v2 on 12 December 2026
-(above).
-
-### What changed when a balance took a shape (12 December 2026)
-
-A balance can now name the shape the dancers balance in: a ring, a line of
-four, a square, a diamond, a Becket formation, or a `custom` shape in the
-dancer's own words (§7.3, §9.7, [#2809](https://github.com/ibanner56/CallersCompendium/issues/2809)). `balance_ring` became an alias of
-`balance` that pins the whole set in a ring with no hand or direction
-stated, so stored balances of the ring load and display as before, and a
-ring that names a subset, a hand or a direction stays a `balance` that shows
-them. It joins ECD taxonomy version 2, which the spiral opened, while v2
-is unreleased.
-
-### What changed when the assessment against English sources was ruled on (11 December 2026)
-
-The taxonomy was checked against the instructions in ECDDB. The maintainer
-ruled on what that found on 10 and 11 December 2026, and §9.7 records each
-ruling with the issue that tracks it. They cover:
-
-- a set to one side only;
-- a `custom` destination and end facing;
-- values built from selectors;
-- a standalone facing step;
-- a `double` Mad Robin;
-- `crosses` and `casts` in a double figure eight;
-- head couples (ruled on 13 December 2026 and implemented in v2);
-- mirror figures;
-- a citation for Antony's Database;
-- set shapes as destinations (ruled on separately, above).
-
-The maintainer held the one-sided set for a version bump after the
-assessment. Holding the other taxonomy changes for the same bump was this
-ADR's call (§9.7), until the maintainer ruled on 12 December 2026 that all
-of them ship together in v2, in the next release (above), and confirmed the
-same day that the assessment is done. Spiral opened ECD taxonomy v2 (above); `crosses` and
-`casts` joined it
-([#2863](https://github.com/ibanner56/CallersCompendium/issues/2863)), and so
-did the destinations
-([#2860](https://github.com/ibanner56/CallersCompendium/issues/2860)), a
-balance's shape
-([#2809](https://github.com/ibanner56/CallersCompendium/issues/2809)), the
-double Mad Robin
-([#2862](https://github.com/ibanner56/CallersCompendium/issues/2862)), the
-containers' destination
-([#2875](https://github.com/ibanner56/CallersCompendium/issues/2875)), the
-head couples ([#2864](https://github.com/ibanner56/CallersCompendium/issues/2864)), a
-set to one side
-([#2850](https://github.com/ibanner56/CallersCompendium/issues/2850)) and
-mirror figures
-([#2829](https://github.com/ibanner56/CallersCompendium/issues/2829)). The
-others are not implemented yet, and join v2 while it is unreleased
-(CONTRIBUTING.md, "Versioned formats").
-
-### What changed when the line reader met a lead with a distance (10 December 2026)
-
-The maintainer opened a second question (§9.6): the shape of `lead`, which
-has no distance, although callers write "lead up a double". It is to be put to
-ECDDB's maintainers before it is answered. Until then the line reader keeps
-"lead up a double" as source text.
-
-### What changed when an open question was added (10 December 2026)
-
-The maintainer raised a new question after acceptance: whether the figure
-list needs headings or part markers (§9.5). It is open, and will be followed
-up with ECDDB's maintainers.
-
-### What changed when cast was aligned with contra (19 November 2026)
-
-Contra gained a `cast` movement of its own in contra taxonomy v40 (issue
-[#770](https://github.com/ibanner56/CallersCompendium/issues/770)). The
-maintainer decided that ECD's `cast` takes the same parameters from the
-start, so that a contra-imported English dance re-reads one to one (§12,
-F5). The answers are in §9.4, and the sections they changed are:
-
-- **`cast` has no `where`** (§7.5). Its `direction` is `left`, `right`, `up`
-  or `down`, where `left` and `right` are the shoulder turned over, not a
-  side of the set. It gains `places` ("cast down one place"), and its
-  `destination` can be the top or bottom of the set. "Cast around 2s" is
-  `whom`, and "cast off" is down one place.
-- **A shoulder is always shown and never assumed** from the dancers' role
-  (§7.5).
-- **A hand cast is a `gate`**: `hand_cast` is an alias of `gate` that pins
-  nothing and is listed as a movement of its own (§7.2).
-
-### What changed when one caller's notes were checked (19 November 2026)
-
-While the registry was being built, it was checked against one caller's
-own notation for her dances, as a data point for which figures callers use
-in practice (not as a template). Figures it uses that this ADR didn't cover
-were put to the maintainer, whose answers are in §9.3. The registry gained:
-
-- **`pull_by`**, **`hey_for_six`**, **`petronella`** and **`contra_corners`**
-  as movements (§7.3, §7.4, §7.5).
-- **Cloverleaf** as a value of `turn_single`'s side (§7.2).
-- **Push or draw** on `poussette`, as its `style` (§7.5).
-- **"Chase"** as a name for a single-file `circle` (§7.3).
-- Wheel around, loop, side step, serpentine change, hole-in-the-wall cross
-  and "meet" stay source text for now (§10). (Since ruled: wheel around,
-  loop and hole-in-the-wall on 13 December 2026, and "meet" is not a
-  figure; §9.7.)
-
-### What changed when the last open points were answered (19 November 2026)
-
-Acceptance left eleven points open. The maintainer answered them all the
-same day. Each answer is recorded in §9.1 in the maintainer's own words,
-and the sections it changed are:
-
-- **An unstated `who` is `["unspecified"]` again** (§5.2, §5.3, §8). This
-  reverses the answer to Q1, so that R2 has no exception for `who`. The
-  editor suggests `everyone` when someone enters a dance by hand.
-- **"A double" is stored when the source gives no distance**, and the
-  editor suggests it (§7.5). It is the one exception to R2, which the
-  maintainer confirmed (§9.1, point 3).
-- **Each dance form has its own dialect**, with everything a contra dialect
-  has today (§12, S1 and S3).
-- **The proper/improper checkbox and the new formation shapes are for ECD
-  only.** Contra's shapes don't change. ECD has no Becket circle. It had no
-  Sicilian circle either, until a later answer added one (§9.2, point 5).
-- **Gendered role terms are never offered**, not as a preset or as a
-  choice, and not stored (§2, §4, §8.3); a caller's own dialect may use
-  them (§9.1, point 7). Where a quoted source uses one, this document gives
-  the default dialect's term in square brackets instead (§3).
-- **`set_and_link` takes no parameters**: no `who`, because everyone
-  dances it at once, and no `tandem` flag, because everyone does the thing
-  all the time (§7.1, §9.1 point 4).
-- **`leftFile` and `rightFile`** are the left-hand and right-hand lines as
-  the caller sees them, facing down the hall (§6.2).
-- **"Pothooks"** is an alias of `chevron` (§7.5).
-- **"Set forward"** is a `set` with `where = forward` (§7.1).
-- **In `right_left_through`**, `who` names the four dancers who take part
-  (§7.5).
-- **Heywood's "Back to back for four"** is not supported (§10).
-- **The new-dance form setting syncs** (§12, S2).
-
-### What changed on acceptance (19 November 2026)
-
-The maintainer answered every open question and made the implementation
-decisions in §12. Each answer is recorded in §9, with the maintainer's own
-notes quoted. The sections those answers changed are:
-
-- **Turns are three movements again** (Q12): `hand_turn` (one hand),
-  `two_hand_turn` and `arm_turn` (§4, §7.2). This reverses the merge made in
-  the 18 November revision.
-- **An unstated `who` is `everyone`** (Q1, §5.2, §5.3). The maintainer
-  reversed this after acceptance (§9.1).
-- **Defined, where the draft left them open** (§7): `lead`, `cast`,
-  `change_places`, `grand_chain`, `galop`, `bend_line`, `chevron`,
-  `mirror_hey`, and the hey family as separate movements (Q4). `set_and_link`
-  is defined in part (Q9). `line` is not a movement (Q10).
-- **The star takes no grip** (Q13e), and **the turns, `cross` and
-  `fall_back` gain parameters** (Q13d).
-- **New selectors**: `ends`, `middles`, `leftFile` and `rightFile` (Q2, Q14).
-- **Stored values are camelCase**, as contra's are (§6.1, §12).
-- **The dance record, settings and screens** are decided in §12.
-
-### What changed in the 18 November revision
-
-The first round of review asked for stated requirements, a definition of
-"movement" and of "figure", and pointed out that *The Farmer's Joy* lost the
-meaning of "and back". This revision answers those points. Section numbers
-are unchanged, so earlier references still find the same topic, but §5.3,
-§5.4 and §5.6 now say something different from the draft. The maintainer's
-decisions behind this revision are recorded in the description of the pull
-request that made it.
-
-- **Requirements are stated** (§1.1). Complete coverage of every dance is not
-  one. Losing or changing anything the source states is ruled out.
-- **"Movement" is defined** (§4) as a pattern of travel. Hand, arm and
-  two-hand turns became one movement, `hand_turn`, with their familiar names
-  as aliases. Acceptance reversed that merge (Q12). Gate, swing and shoulder
-  round stay separate, and §4 says why.
-- **"Figure", "step" and "line" are defined** (§4). "Set and turn single" is
-  one line: a `sequence` of two steps (§5.4, §5.6). The draft stored it as
-  two lines.
-- **"And back" is kept.** Every movement in which dancers travel can carry a
-  stated `destination` (§6.4). *The Farmer's Joy* is re-encoded (§8.1). This
-  answers Q3.
-- **Not stating a value is separated from what words carry** (§5.3). Wording
-  such as "and back" or "to place" is stored. Only what the source leaves out
-  is `unspecified`.
-- **Timing is entered and shown in bars** (§5.5). A sequence can give one
-  span of bars for several actions.
-- **Stored movement IDs carry an `ecd_` prefix** (§5.1).
-- **"Up a double" is defined**, as `forward_and_back` (§7.5).
-- **"Gypsy" is no longer an alias.** It is a discouraged term (§7.2).
-- **Import is aimed at ECDDB** (§2). Heywood's catalogue and the UpaDouble
-  videos remain evidence, not import sources.
-- **Evidence from contra book transcriptions** is added (§3).
-- **Two new questions**: extents defined by a goal (Q15) and half bars in
-  triple time (Q16).
-
 ---
 
 ## Contents
@@ -571,6 +43,7 @@ request that made it.
 12. [Implementation decisions](#12-implementation-decisions)
 13. [Appendix A: how the contra grammar renders shared figures](#appendix-a-how-the-contra-grammar-renders-shared-figures)
 14. [Appendix B: sources](#appendix-b-sources)
+15. [Appendix C: changelog](#appendix-c-changelog)
 
 ---
 
@@ -2574,3 +2047,533 @@ value is stored as `unspecified`.
   - Along the Dee [21981](https://barndances.org.uk/Antony/dancecard.php?ID=21981) (English)
   - Chrysalis [5943](https://barndances.org.uk/Antony/dancecard.php?ID=5943) (English) /
     [7513](https://barndances.org.uk/Antony/dancecard.php?ID=7513) (contra)
+
+## Appendix C: Changelog
+
+### What changed when loop, draw and hole-in-the-wall were read (13 December 2026)
+
+The reader now reads all three as movements ECD already has
+([#2967](https://github.com/ibanner56/CallersCompendium/issues/2967)), with
+no new movement, parameter value or taxonomy version.
+
+- **A loop is a turn single** (§7.2). The maintainer (13 December 2026): "for
+  ECD use turn_single rather than cast when parsing \"loop\". Do not make
+  changes to cast parsing or pull in the 0-place cast change from Contra
+  dance." This replaces the same day's ruling that ECD's cast takes 0 places
+  (§9.4 point 4).
+- **A draw is a draw poussette** (§7.5). The maintainer (13 December 2026):
+  route `draw` there for now. **The filing is tentative and may change.**
+- **A hole-in-the-wall is a titled `modifier`**, "Hole-in-the-wall trade", of
+  a pass through, or a cross where the line says one, and a turn alone, as
+  contra's is.
+
+The details are the implementer's calls and are not ratified:
+
+- A loop needs its side straight after `loop`; `to <dancer>'s place` is kept
+  as the note, as contra's reader keeps it, and anything else, a loop around
+  someone included, leaves the line as source text.
+- A draw reads only when it says who is drawn: the drawers are `who`, the
+  drawn `whom`.
+- A line that names part of a hole-in-the-wall or draw again beside it
+  (`cross, hole-in-the-wall`, `half poussette, 1s draw 2s`), with no dancers
+  or the same ones, stays source text rather than dancing it twice.
+- The pair in a hole-in-the-wall pass across by the right shoulder when the
+  line does not say otherwise. ECD's pass through has no left or right
+  diagonal, so such a line stays source text.
+- A contra dance does not borrow an English reading of a line that says
+  `loop` (ADR-010 §4.4): contra reads a loop its own way.
+  
+### What changed when the coverage recount was ruled on (13 December 2026)
+
+The agent recounted ECDDB's dances against the taxonomy as it stands after
+the v2 work, and listed the patterns no ruling or issue covered. The
+maintainer ruled on them the same day:
+
+- **Two questions widen.** Alternatives and per-time variants ("or",
+  "the second time") join part headings as an open question (§9.5). The
+  Shetland reel, and the terms "Presence" and "Hullichan", join the
+  questions for ECDDB's maintainers (§9.8, points 7 and 8).
+- **The rest are the maintainer's readings, most of them hedged**, and are
+  recorded with their hedges in §9.7: a canon is likely a `meanwhile`;
+  miscellaneous details can likely be notes; roles within a group may be
+  added to the selectors case by case; an orbit round a group is `orbit`
+  when `whom` can name the group; sub-couples and phantom places are
+  probably transcription wording, and fancy allemandes probably notes; a
+  couple-as-a-unit hey is likely a dolphin hey; a crossover hey is a
+  modifier on a mirror hey; weave, basket and double star are probably
+  expressible with today's figures; grand square is to be borrowed from
+  square dancing after ADR-010; commentary and state lines are likely
+  notes, destinations or end facings; and position diagrams are notes or
+  attachments.
+- **Dip and dive** is not decided (§9.7).
+- **One-off figures** can remain custom figures (§10).
+
+None of these changes the taxonomy, and none is implemented by this entry.
+
+### What changed when glossary text was opened as a question (13 December 2026)
+
+The maintainer added a question for ECDDB's maintainers: whether they would
+be willing to write glossary text for the three couple turns ECD taxonomy v2
+added (§9.9). No ECD figure has a Glossary definition yet. It is open.
+
+### What changed when a stated beats per bar was added (13 December 2026)
+
+A source can state how many beats (steps) a bar of an English dance is
+counted in, and it can differ from what the meter suggests: a dance written
+in 4/4 is often counted in 2. Until now the meter decided, so such a dance
+counted every figure at twice the bars its source meant
+([#2970](https://github.com/ibanner56/CallersCompendium/issues/2970)).
+§5.5 records the new rule; §9.2 point 11 records the details.
+- **The maintainer (13 December 2026, in the triage session recorded on
+  #2970)** chose the storage, option (b) of the two the agent set out: a new
+  nullable dance field, `Dance.beatsPerBar` (`dances.beats_per_bar`, schema v43 and archive v9),
+  that outranks the meter and also sets the phrase structure's beats per bar.
+- **The agent proposed, in the issue**, the rule order (a stated count, then
+  the meter, then the phrase structure; a tune whose phrases differ in beats
+  per bar still counts phrase by phrase), the inputs (the editor and a CSV
+  column) and the display ("Counted in 2" beside the meter). The
+  maintainer's recorded decision covers the storage only; these are the
+  agent's proposal, which the maintainer has not ruled on.
+
+This replaces the rule of 19 November 2026 that the meter decides how a bar
+is counted. With no stated count, a dance counts as before.
+
+### What changed when three couple turns were added (13 December 2026)
+
+ECD taxonomy v2 adds turn as a couple (`turn_as_couples`,
+[#2964](https://github.com/ibanner56/CallersCompendium/issues/2964)), the
+California twirl (`california_twirl`,
+[#2965](https://github.com/ibanner56/CallersCompendium/issues/2965)) and the
+courtesy turn (`courtesy_turn`,
+[#2966](https://github.com/ibanner56/CallersCompendium/issues/2966)) as
+movements of their own (§7.2). Contra already had all three, and each ECD
+movement is the twin of contra's (ADR-010 §4.6). On 13 December 2026 the
+maintainer asked for one issue for each, from the assessment's list of
+named figures the taxonomy lacked. Their shapes are the implementer's
+calls. On 13 December 2026 the maintainer ratified two of them (recorded in
+[#2966](https://github.com/ibanner56/CallersCompendium/issues/2966#issuecomment-7677193555)):
+- a courtesy turn's rotation is `unspecified` until a source states it
+  (R2, §5.3), rather than contra's counterclockwise default, which would
+  make an English figure claim a rotation its source never named, and a
+  contra courtesy turn's stored counterclockwise is not carried to its twin;
+- the line reader keeps a courtesy turn after a chain or a right and left
+  through as text, because that movement already includes the turn.
+
+The rest are not yet ratified:
+- each takes `who`, an end facing and a destination, and 4 beats;
+- a California twirl has no `hand`, because the roles say who goes under,
+  as in contra;
+- a courtesy turn takes contra's `whom` and `direction`. Contra's dancer
+  faced (`face N2`) becomes ECD's `facingDancer` when the twin carries it;
+- the line reader reads dancers on both sides of a courtesy turn in one
+  step ("1s courtesy turn 2s") as `who` and `whom`, as the display words
+  them;
+- a turn as a couple takes no dancers after its name: in "wheel around the
+  2s" the 2s are who is gone round, so the line stays text.
+
+"Wheel around" and "wheel round" are a turn as a couple: the maintainer's
+ruling of 13 December 2026, recorded in [#2964](https://github.com/ibanner56/CallersCompendium/issues/2964). So "wheel around"
+leaves §10's list of figures that stay source text, and §8.1's "1s lead
+down, wheel around" reads as a lead and a turn as a couple.
+
+### What changed when the named figures were ruled on (13 December 2026)
+
+The maintainer ruled on the named figures the taxonomy lacks, as found when
+it was checked against English sources (§9.7):
+
+- **Turn as a couple, the California twirl and the courtesy turn** are
+  ECD movements, each twinned with contra's (ADR-010 §4.6): [#2964](https://github.com/ibanner56/CallersCompendium/issues/2964),
+  [#2965](https://github.com/ibanner56/CallersCompendium/issues/2965), [#2966](https://github.com/ibanner56/CallersCompendium/issues/2966). They were implemented in v2 the same
+  day (see "What changed when three couple turns were added").
+- **Loop, draw and hole-in-the-wall** are to be read as figures ECD
+  already has (loop and draw not as contra reads them; see below): [#2967](https://github.com/ibanner56/CallersCompendium/issues/2967). (Implemented the same day; see
+  "What changed when loop, draw and hole-in-the-wall were read".)
+- **Forward and back** gains the right and left diagonal: [#2968](https://github.com/ibanner56/CallersCompendium/issues/2968).
+  Implemented in v2 (§7.5).
+- Under the 12 December 2026 ruling that every ECD taxonomy change from the
+  assessment ships in v2, the four that change the taxonomy ([#2964](https://github.com/ibanner56/CallersCompendium/issues/2964), [#2965](https://github.com/ibanner56/CallersCompendium/issues/2965), [#2966](https://github.com/ibanner56/CallersCompendium/issues/2966), [#2968](https://github.com/ibanner56/CallersCompendium/issues/2968)) join
+  v2, as the maintainer confirmed on 13 December 2026. [#2967](https://github.com/ibanner56/CallersCompendium/issues/2967) expects no
+  taxonomy change.
+- **"Wheel around"** is turn as a couple ([#2964](https://github.com/ibanner56/CallersCompendium/issues/2964)), so it no longer
+  stays source text (§9.3 point 8, §10).
+- **Trio selectors** are not added: a group of three is chosen by picking
+  its dancers from the selector list (§6.2, §9.7), which already offers
+  single dancers such as "first man", as contra's hey for three does.
+- **Pivot and the Morris hey** join the questions for ECDDB's maintainers
+  (§9.8).
+- **How many changes a straight or mirror hey has** isn't tracked; the
+  maintainer expects the rough length descriptor to cover it, which this
+  ADR reads as the hey's `fraction` (§9.7).
+- **"Meet"** is not a figure (the maintainer, 12 December 2026). It was
+  listed with the figures that stay source text (§9.3 point 8, §10), and
+  is now removed from that list.
+
+Two changes outside the figures are tracked as well: a tempo field
+([#2969](https://github.com/ibanner56/CallersCompendium/issues/2969), F3), and a stated beats per bar outranking the meter
+([#2970](https://github.com/ibanner56/CallersCompendium/issues/2970), §5.5).
+
+### What changed when end facing was implemented (13 December 2026)
+
+ECD taxonomy v2 implements the end facing ruling of §9.7
+([#2861](https://github.com/ibanner56/CallersCompendium/issues/2861)).
+`endFacing` takes `facingDancer`, with the dancers in `endFacingWhom`, and
+`custom`, with the words in `endFacingText` (§6.1). It is on every movement
+that takes a destination, turn single included, and a standalone `face`
+step holds "all face up" (§7.5). On 13 December 2026 the maintainer chose:
+- those names;
+- that every movement that takes a destination also takes an end facing;
+- that a turn single's stored "end facing partners" or "end facing
+  neighbors" note is migrated into the param;
+- that the `face` step counts 2 beats.
+
+The maintainer may later change that to 0 beats, in light of user feedback.
+
+### What changed when the rest of v2 was scheduled (12 December 2026)
+
+The maintainer ruled on 12 December 2026 that every ECD taxonomy change from
+the assessment ships together in ECD taxonomy v2, and that all of them are
+being worked on now, for the next release. It follows that ECD taxonomy v2
+is not released until they have all merged. Before this ruling, sharing one
+bump was this ADR's call (§9.7). The changes still open are:
+
+- end facing ([#2861](https://github.com/ibanner56/CallersCompendium/issues/2861)), since implemented (13 December 2026);
+- the hey for five ([#2873](https://github.com/ibanner56/CallersCompendium/issues/2873)), since implemented (13 December 2026);
+- mirror figures on ECD's moves ([#2829](https://github.com/ibanner56/CallersCompendium/issues/2829)), since implemented (13 December 2026);
+- turn as a couple, the California twirl and the courtesy turn
+  ([#2964](https://github.com/ibanner56/CallersCompendium/issues/2964),
+  [#2965](https://github.com/ibanner56/CallersCompendium/issues/2965),
+  [#2966](https://github.com/ibanner56/CallersCompendium/issues/2966)),
+  opened on 13 December 2026 and since implemented;
+- forward and back on a right or left diagonal
+  ([#2968](https://github.com/ibanner56/CallersCompendium/issues/2968)), opened on 13 December 2026
+  and since implemented.
+
+The hey for five
+([#2873](https://github.com/ibanner56/CallersCompendium/issues/2873)) and a
+destination on the containers
+([#2875](https://github.com/ibanner56/CallersCompendium/issues/2875)) were
+asked for on the maintainer's decision sheet for the assessment, on
+11 December 2026, as their issues record. Both have since been implemented
+(below), and §9.7's table lists both. *Added 13 December 2026:* the figures
+ruled on that day join v2 too, as the maintainer confirmed; see "What changed
+when the named figures were ruled on".
+
+### What changed when the containers took a destination (13 December 2026)
+
+A `sequence`, `meanwhile` or `modifier` in an English dance can say where the
+whole group ends (§5.6, §6.4,
+[#2875](https://github.com/ibanner56/CallersCompendium/issues/2875)). The
+maintainer ruled on 13 December 2026: only an English dance offers it; it
+takes a movement's `destination`, `destinationOf` and `destinationText`; it
+reads ", " and the destination's words after the group's whole line, and is
+in canonical text; a child keeps its own; and the line reader gives a
+`meanwhile` or `sequence` the group-wide destination its last step ends
+with. The issue's proposed display, ", ending {destination}", was rejected
+because the destination's words already say "ending", "into", "to" or "back
+to".
+
+### What changed when the hey for five was added (13 December 2026)
+
+`hey_for_five` is a new movement in §7.4, beside the heys for three, four
+and six, with `hey_for_six`'s parameters and display. The maintainer asked
+for it on 11 December 2026, on the decision sheet for the assessment, and
+on 13 December chose a movement of its own over one hey with a count of
+dancers (§9.7). It is in ECD taxonomy v2.
+
+### What changed when the destinations were implemented (12 December 2026)
+
+ECD taxonomy v2 implements the three destination rulings of §9.7
+([#2860](https://github.com/ibanner56/CallersCompendium/issues/2860)): a
+`custom` destination with words of its own, the place of any selector, and
+the four set shapes (§6.4). On 12 December 2026 the maintainer decided what
+the issue had left open: the assessment is done; a line of four takes its
+facing from `endFacing`; the names; the older per-relationship values are
+kept; and a square or Becket destination does not change the dance's
+formation (§9.7). Spiral and a double figure eight's `crosses` and `casts`
+are in v2 too; the other §9.7 rulings are not implemented yet.
+
+**Feedback is still welcome.** Outside reviewers will mostly respond after
+trying the implementation hands-on. Corrections, missing vocabulary and
+community practice can change the taxonomy later through the versioning
+process in [figure-taxonomy.md](../design/figure-taxonomy.md).
+
+This ADR is longer than most because it began as a review document for
+readers outside this repository. In the template's terms: §1.1 and §2–§3
+are the *context* (§1.1 states the requirements), §5–§7 and §12 the
+*decision*, §3 and §5 the *rationale*, and §9–§10 the *consequences* and
+*revisit triggers*.
+
+### What changed when the head couples were added (13 December 2026)
+
+`headCouples` joined the selectors (§6.2), beside `sideCouples`, with the
+head and side dancers by role: `headRole1s`, `headRole2s`, `sideRole1s` and
+`sideRole2s`, the square taxonomy's own tokens. They join ECD taxonomy v2,
+which the spiral opened (below). The maintainer chose this shape on
+13 December 2026 ([#2864](https://github.com/ibanner56/CallersCompendium/issues/2864), §9.7). The line reader reads `heads`,
+`head couples`, and the head and side dancers in the role words
+it already reads, such as "head men" and "side larks".
+
+The maintainer then asked, the same day, for "leads" and "follows" to be read
+as roles and for "head man" and "side lady" to be read too. The line reader
+reads the plural "leads" and "follows" wherever it reads a dancer ("Leads
+cross", "Set to the leads", "Head leads cross", "Side follows lead out"), in
+any dialect. The import scrub still leaves them as written, because they are
+as often the verbs ("First couple leads down the middle"), so they are read
+only where a dancer goes. A singular "lead" or "follow" there is read as the
+role only through the Leads/Follows role words, as before; otherwise it stays
+the verb ("Lead down the middle"). A singular head or side dancer ("Head man
+cross", "Side lady cross") names them all, as a bare "Man cross" already
+names every first-role dancer. A singular side dancer names the side
+dancers only when a movement follows it, after any dancers joined on with
+"and" ("Side man and head lady cross"); otherwise it is still siding ("Set
+and side lady", "Side man, turn single", "Side man and lady"), as it read
+before. Reading only where a dancer
+goes, the plural only, a singular naming them all and the siding exception
+are the implementer's calls: rewriting "leads" and "follows" in the scrub was
+rejected because it would rewrite the verbs, and leaving the singulars as
+text because "Man cross" already set the precedent.
+
+The maintainer asked on 13 December 2026 for "Head man and lady set" to be
+read as the head man and the head lady, not the head men and every lady. It
+is stored as `headRole1s` and `headRole2s`, which, like a singular "head
+man" above, name every head dancer of each role. How it is read is the
+implementer's call: a head or side carries over "and" or a comma to a bare
+role word of the other role ("Head men and ladies", "Side lady and man",
+"Head leads and follows", "Head men, ladies"). It does not carry to anything
+else ("Head man and partner"), after "the" ("Head man and the ladies"), or
+to a role already named ("Head men and men", "Head men and ladies and men"),
+which reads as everyone in that role, as before. So that a figure reads
+back as itself, the display writes "the" before a bare role that follows a
+head or side dancer: `[headRole1s, role2s]` shows as "head larks and the
+robins", also the implementer's call. The rejected alternative was leaving
+"Head man and lady" as the head men and every lady.
+
+### What changed when the double Mad Robin was added (12 December 2026)
+
+`mad_robin` gained `double` (§7.2): set, both couples move; unset, one
+couple moves round the other, who stand, the ECD standard. It joins ECD
+taxonomy v2, which the spiral opened (below). The maintainer said on
+12 December 2026 to start it and approved the shape proposed in
+[#2862](https://github.com/ibanner56/CallersCompendium/issues/2862); the
+description of the pull request that closes #2862 records both. A device
+still on v1 indexes a v2 figure, such as a double Mad Robin, with v1's
+wording, so v2 also brings a one-time rebuild of the search index. The
+maintainer ruled the same day that it covers every v2 change, as several
+contra taxonomy bumps have had one
+([figure-taxonomy.md](../design/figure-taxonomy.md#ecd-taxonomy-versions)).
+
+### What changed when spiral was added (12 December 2026)
+
+`spiral` is a new movement in §7.5: the set travelling single file round a
+ring while winding in or out, with `inOut`, `direction` and `travel`. The
+maintainer ruled on 11 December that it be added with those three (§9.7).
+On 12 December the maintainer asked for it to be implemented, ahead of the
+rest of the assessment, and approved the issue's proposed names and values.
+The approval is recorded in the pull request that implemented #2874. It is
+ECD taxonomy v2, the first change after v1 shipped. The other rulings in
+§9.7 join v2 before it is released (see "What changed when the rest of v2
+was scheduled").
+
+### What changed when four named figures were opened as questions (11 December 2026)
+
+The maintainer wants four named figures added: Pothooks, the Exwood hey,
+the Schiehallion reel and the cloverleaf hey. They can't be structured until
+ECDDB's maintainers say exactly what they are, so they are open questions
+(§9.8).
+
+### What changed when set shapes were ruled on (11 December 2026)
+
+The maintainer ruled which set shapes become destinations: a line of four
+facing up or down, a square, a diamond and a Becket arrangement (§9.7). A
+wavy line is a long or short wave, and every other shape is a note or a
+custom figure. It was implemented in ECD taxonomy v2 on 12 December 2026
+(above).
+
+### What changed when a balance took a shape (12 December 2026)
+
+A balance can now name the shape the dancers balance in: a ring, a line of
+four, a square, a diamond, a Becket formation, or a `custom` shape in the
+dancer's own words (§7.3, §9.7, [#2809](https://github.com/ibanner56/CallersCompendium/issues/2809)). `balance_ring` became an alias of
+`balance` that pins the whole set in a ring with no hand or direction
+stated, so stored balances of the ring load and display as before, and a
+ring that names a subset, a hand or a direction stays a `balance` that shows
+them. It joins ECD taxonomy version 2, which the spiral opened, while v2
+is unreleased.
+
+### What changed when the assessment against English sources was ruled on (11 December 2026)
+
+The taxonomy was checked against the instructions in ECDDB. The maintainer
+ruled on what that found on 10 and 11 December 2026, and §9.7 records each
+ruling with the issue that tracks it. They cover:
+
+- a set to one side only;
+- a `custom` destination and end facing;
+- values built from selectors;
+- a standalone facing step;
+- a `double` Mad Robin;
+- `crosses` and `casts` in a double figure eight;
+- head couples (ruled on 13 December 2026 and implemented in v2);
+- mirror figures;
+- a citation for Antony's Database;
+- set shapes as destinations (ruled on separately, above).
+
+The maintainer held the one-sided set for a version bump after the
+assessment. Holding the other taxonomy changes for the same bump was this
+ADR's call (§9.7), until the maintainer ruled on 12 December 2026 that all
+of them ship together in v2, in the next release (above), and confirmed the
+same day that the assessment is done. Spiral opened ECD taxonomy v2 (above); `crosses` and
+`casts` joined it
+([#2863](https://github.com/ibanner56/CallersCompendium/issues/2863)), and so
+did the destinations
+([#2860](https://github.com/ibanner56/CallersCompendium/issues/2860)), a
+balance's shape
+([#2809](https://github.com/ibanner56/CallersCompendium/issues/2809)), the
+double Mad Robin
+([#2862](https://github.com/ibanner56/CallersCompendium/issues/2862)), the
+containers' destination
+([#2875](https://github.com/ibanner56/CallersCompendium/issues/2875)), the
+head couples ([#2864](https://github.com/ibanner56/CallersCompendium/issues/2864)), a
+set to one side
+([#2850](https://github.com/ibanner56/CallersCompendium/issues/2850)) and
+mirror figures
+([#2829](https://github.com/ibanner56/CallersCompendium/issues/2829)). The
+others are not implemented yet, and join v2 while it is unreleased
+(CONTRIBUTING.md, "Versioned formats").
+
+### What changed when the line reader met a lead with a distance (10 December 2026)
+
+The maintainer opened a second question (§9.6): the shape of `lead`, which
+has no distance, although callers write "lead up a double". It is to be put to
+ECDDB's maintainers before it is answered. Until then the line reader keeps
+"lead up a double" as source text.
+
+### What changed when an open question was added (10 December 2026)
+
+The maintainer raised a new question after acceptance: whether the figure
+list needs headings or part markers (§9.5). It is open, and will be followed
+up with ECDDB's maintainers.
+
+### What changed when cast was aligned with contra (19 November 2026)
+
+Contra gained a `cast` movement of its own in contra taxonomy v40 (issue
+[#770](https://github.com/ibanner56/CallersCompendium/issues/770)). The
+maintainer decided that ECD's `cast` takes the same parameters from the
+start, so that a contra-imported English dance re-reads one to one (§12,
+F5). The answers are in §9.4, and the sections they changed are:
+
+- **`cast` has no `where`** (§7.5). Its `direction` is `left`, `right`, `up`
+  or `down`, where `left` and `right` are the shoulder turned over, not a
+  side of the set. It gains `places` ("cast down one place"), and its
+  `destination` can be the top or bottom of the set. "Cast around 2s" is
+  `whom`, and "cast off" is down one place.
+- **A shoulder is always shown and never assumed** from the dancers' role
+  (§7.5).
+- **A hand cast is a `gate`**: `hand_cast` is an alias of `gate` that pins
+  nothing and is listed as a movement of its own (§7.2).
+
+### What changed when one caller's notes were checked (19 November 2026)
+
+While the registry was being built, it was checked against one caller's
+own notation for her dances, as a data point for which figures callers use
+in practice (not as a template). Figures it uses that this ADR didn't cover
+were put to the maintainer, whose answers are in §9.3. The registry gained:
+
+- **`pull_by`**, **`hey_for_six`**, **`petronella`** and **`contra_corners`**
+  as movements (§7.3, §7.4, §7.5).
+- **Cloverleaf** as a value of `turn_single`'s side (§7.2).
+- **Push or draw** on `poussette`, as its `style` (§7.5).
+- **"Chase"** as a name for a single-file `circle` (§7.3).
+- Wheel around, loop, side step, serpentine change, hole-in-the-wall cross
+  and "meet" stay source text for now (§10). (Since ruled: wheel around,
+  loop and hole-in-the-wall on 13 December 2026, and "meet" is not a
+  figure; §9.7.)
+
+### What changed when the last open points were answered (19 November 2026)
+
+Acceptance left eleven points open. The maintainer answered them all the
+same day. Each answer is recorded in §9.1 in the maintainer's own words,
+and the sections it changed are:
+
+- **An unstated `who` is `["unspecified"]` again** (§5.2, §5.3, §8). This
+  reverses the answer to Q1, so that R2 has no exception for `who`. The
+  editor suggests `everyone` when someone enters a dance by hand.
+- **"A double" is stored when the source gives no distance**, and the
+  editor suggests it (§7.5). It is the one exception to R2, which the
+  maintainer confirmed (§9.1, point 3).
+- **Each dance form has its own dialect**, with everything a contra dialect
+  has today (§12, S1 and S3).
+- **The proper/improper checkbox and the new formation shapes are for ECD
+  only.** Contra's shapes don't change. ECD has no Becket circle. It had no
+  Sicilian circle either, until a later answer added one (§9.2, point 5).
+- **Gendered role terms are never offered**, not as a preset or as a
+  choice, and not stored (§2, §4, §8.3); a caller's own dialect may use
+  them (§9.1, point 7). Where a quoted source uses one, this document gives
+  the default dialect's term in square brackets instead (§3).
+- **`set_and_link` takes no parameters**: no `who`, because everyone
+  dances it at once, and no `tandem` flag, because everyone does the thing
+  all the time (§7.1, §9.1 point 4).
+- **`leftFile` and `rightFile`** are the left-hand and right-hand lines as
+  the caller sees them, facing down the hall (§6.2).
+- **"Pothooks"** is an alias of `chevron` (§7.5).
+- **"Set forward"** is a `set` with `where = forward` (§7.1).
+- **In `right_left_through`**, `who` names the four dancers who take part
+  (§7.5).
+- **Heywood's "Back to back for four"** is not supported (§10).
+- **The new-dance form setting syncs** (§12, S2).
+
+### What changed on acceptance (19 November 2026)
+
+The maintainer answered every open question and made the implementation
+decisions in §12. Each answer is recorded in §9, with the maintainer's own
+notes quoted. The sections those answers changed are:
+
+- **Turns are three movements again** (Q12): `hand_turn` (one hand),
+  `two_hand_turn` and `arm_turn` (§4, §7.2). This reverses the merge made in
+  the 18 November revision.
+- **An unstated `who` is `everyone`** (Q1, §5.2, §5.3). The maintainer
+  reversed this after acceptance (§9.1).
+- **Defined, where the draft left them open** (§7): `lead`, `cast`,
+  `change_places`, `grand_chain`, `galop`, `bend_line`, `chevron`,
+  `mirror_hey`, and the hey family as separate movements (Q4). `set_and_link`
+  is defined in part (Q9). `line` is not a movement (Q10).
+- **The star takes no grip** (Q13e), and **the turns, `cross` and
+  `fall_back` gain parameters** (Q13d).
+- **New selectors**: `ends`, `middles`, `leftFile` and `rightFile` (Q2, Q14).
+- **Stored values are camelCase**, as contra's are (§6.1, §12).
+- **The dance record, settings and screens** are decided in §12.
+
+### What changed in the 18 November revision
+
+The first round of review asked for stated requirements, a definition of
+"movement" and of "figure", and pointed out that *The Farmer's Joy* lost the
+meaning of "and back". This revision answers those points. Section numbers
+are unchanged, so earlier references still find the same topic, but §5.3,
+§5.4 and §5.6 now say something different from the draft. The maintainer's
+decisions behind this revision are recorded in the description of the pull
+request that made it.
+
+- **Requirements are stated** (§1.1). Complete coverage of every dance is not
+  one. Losing or changing anything the source states is ruled out.
+- **"Movement" is defined** (§4) as a pattern of travel. Hand, arm and
+  two-hand turns became one movement, `hand_turn`, with their familiar names
+  as aliases. Acceptance reversed that merge (Q12). Gate, swing and shoulder
+  round stay separate, and §4 says why.
+- **"Figure", "step" and "line" are defined** (§4). "Set and turn single" is
+  one line: a `sequence` of two steps (§5.4, §5.6). The draft stored it as
+  two lines.
+- **"And back" is kept.** Every movement in which dancers travel can carry a
+  stated `destination` (§6.4). *The Farmer's Joy* is re-encoded (§8.1). This
+  answers Q3.
+- **Not stating a value is separated from what words carry** (§5.3). Wording
+  such as "and back" or "to place" is stored. Only what the source leaves out
+  is `unspecified`.
+- **Timing is entered and shown in bars** (§5.5). A sequence can give one
+  span of bars for several actions.
+- **Stored movement IDs carry an `ecd_` prefix** (§5.1).
+- **"Up a double" is defined**, as `forward_and_back` (§7.5).
+- **"Gypsy" is no longer an alias.** It is a discouraged term (§7.2).
+- **Import is aimed at ECDDB** (§2). Heywood's catalogue and the UpaDouble
+  videos remain evidence, not import sources.
+- **Evidence from contra book transcriptions** is added (§3).
+- **Two new questions**: extents defined by a goal (Q15) and half bars in
+  triple time (Q16).
