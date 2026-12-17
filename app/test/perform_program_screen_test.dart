@@ -1110,8 +1110,9 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Alternate Dance'), findsOneWidget);
-    // Still one navigable position — swapping does not advance.
-    expect(find.text('Slot 1 of 1'), findsOneWidget);
+    // Still one navigable position — swapping does not advance — and the
+    // position line names the alternate showing (#3084).
+    expect(find.text('Slot 1 of 1 · alternate 1 of 1'), findsOneWidget);
   });
 
   testWidgets('free-text-only slot renders as a text card (no figures)', (
@@ -3586,8 +3587,8 @@ void main() {
     }
 
     testWidgets(
-      're-entry after marking an ALTERNATE does not move the mark onto the '
-      'primary',
+      're-entry after marking an ALTERNATE returns to that alternate with its '
+      'mark (#3084)',
       (tester) async {
         await tester.binding.setSurfaceSize(const Size(1200, 2000));
         addTearDown(() => tester.binding.setSurfaceSize(null));
@@ -3636,18 +3637,31 @@ void main() {
         await tester.tap(danceStart);
         await tester.pump();
         expect(tester.widget<IconButton>(danceStart).isSelected, isTrue);
+        // Paused, so the mark reads back exactly.
+        await tester.tap(find.byKey(const ValueKey('perform-timer-pause')));
+        await tester.pump();
+        final markBefore = _textOf(tester, 'perform-walkthrough-actual');
 
         await tester.tap(find.byKey(const ValueKey('perform-program-exit')));
         await tester.pumpAndSettle();
         await tester.tap(find.byKey(const ValueKey('perform-exit-confirm')));
         await tester.pumpAndSettle();
 
-        // Re-entry shows the primary: the alternate's mark must not follow.
+        // Re-entry returns to the alternate that was showing, with its mark
+        // (#3084); it used to show the primary and drop the mark. A mark that
+        // never follows another slot is covered by "a resumed mark is applied
+        // only to …" above and by perform_exact_card_resume_test.dart.
         await tester.tap(find.byKey(const ValueKey('summary-perform')));
         await tester.pumpAndSettle();
-        expect(find.text('Primary Dance'), findsWidgets);
-        expect(tester.widget<IconButton>(danceStart).isSelected, isFalse);
-        expect(actual, findsNothing);
+        expect(
+          find.descendant(
+            of: find.byType(PerformCard),
+            matching: find.text('Alternate Dance'),
+          ),
+          findsOneWidget,
+        );
+        expect(tester.widget<IconButton>(danceStart).isSelected, isTrue);
+        expect(_textOf(tester, 'perform-walkthrough-actual'), markBefore);
       },
     );
 

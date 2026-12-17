@@ -889,6 +889,10 @@ class _ProgramSummaryPaneState extends State<ProgramSummaryPane> {
           initialWalkthroughEndedAtSlotSeconds:
               resume?.walkthroughEndedAtSlotSeconds,
           initialWalkthroughEndedSlotId: resume?.walkthroughEndedSlotId,
+          // The exact card that was showing, by slot id (#3084).
+          initialSlotId: resume?.slotId,
+          initialSlotContent: resume?.slotContent,
+          initialPrimarySlotId: resume?.primarySlotId,
           onExit: (state) => resumeStore[program.id] = state,
           // This is the real in-event path: the program is saved, so in-event
           // adjustments (`docs/design/ux.md` §5) persist immediately via the
