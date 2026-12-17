@@ -388,6 +388,11 @@ class _DanceListScreenState extends State<DanceListScreen>
   var _byPhrase = ByPhraseSelections();
   var _advancedRoot = BuilderGroup();
 
+  /// The tag last added from outside the panel ([_applyExternalTagFilter]),
+  /// whose chip leads the row of active criteria while it is selected
+  /// (#3087). Forgotten when the search is cleared or replaced.
+  String? _followedTagId;
+
   /// Whether the panel state last applied came from a saved search.
   bool _panelFromSavedSearch = false;
 
@@ -690,6 +695,7 @@ class _DanceListScreenState extends State<DanceListScreen>
   void _applyExternalTagFilter(String tagId) {
     _debounceTimer?.cancel();
     setState(() {
+      _followedTagId = tagId;
       _ftsScope = _localFtsScope;
       _onlineEnabled = false;
       _syncAdvancedTagRows();
@@ -1585,6 +1591,7 @@ class _DanceListScreenState extends State<DanceListScreen>
         _onlineSearching = false;
       }
       _removedTags.clear();
+      _followedTagId = null;
       _ftsController.text = state.text;
       _ftsScope = state.scope;
       _localFtsScope = state.scope;
@@ -1785,6 +1792,7 @@ class _DanceListScreenState extends State<DanceListScreen>
     _searchSeq++;
     _onlineSeq++;
     setState(() {
+      _followedTagId = null;
       _ftsController.clear();
       _facets.clear();
       _byPhrase.clear();
@@ -3543,6 +3551,7 @@ class _DanceListScreenState extends State<DanceListScreen>
       _onlineResults = const [];
       _onlineError = null;
       _onlineSearching = false;
+      _followedTagId = null;
       _ftsController.clear();
       _facets.clear();
       _byPhrase.clear();
@@ -4067,11 +4076,17 @@ class _DanceListScreenState extends State<DanceListScreen>
           ),
           deletedCustomFieldNames:
               _loadedSearch?.deletedCustomFieldNames ?? const {},
+          leadId: switch (_followedTagId) {
+            final id? => 'tag-$id',
+            null => null,
+          },
           onChanged: _onFacetsChanged,
         ),
     ];
+    // The By phrase panel is offered only with a collection, or online.
     final byPhraseApplies =
         (!_onlineEnabled || _onlineSource.supportsByPhrase) &&
+        (_onlineEnabled || !collectionEmpty) &&
         !_byPhrase.isEmpty;
     final advancedApplies =
         (!_onlineEnabled || _onlineSource.supportsAdvanced) &&

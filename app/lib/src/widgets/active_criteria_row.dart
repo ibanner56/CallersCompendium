@@ -7,46 +7,10 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../l10n/app_localizations.dart';
 import '../theme/app_spacing.dart';
+import '../search/active_criteria.dart' show SearchCriterion;
 import 'search_panel_bar.dart';
 
-/// One criterion the search applies, as the row of active criteria names it:
-/// "Tag: Workshop".
-///
-/// Built afresh from the search's own state on every build
-/// (`activeFacetCriteria`), never kept in a list of
-/// its own, so a chip cannot outlive or misname what it removes.
-@immutable
-class SearchCriterion {
-  const SearchCriterion({
-    required this.id,
-    required this.label,
-    required this.panel,
-    required this.onRemove,
-    this.semanticsLabel,
-  });
-
-  /// Unique within the row and stable while the criterion applies: what keeps
-  /// a chip's focus across rebuilds, and its test key (`criterion-<id>`).
-  final String id;
-
-  /// What the chip says.
-  final String label;
-
-  /// What a screen reader hears for it, where [label] uses symbols ("≥3★",
-  /// "100–120"): the same words spelled out. Null reads [label].
-  final String? semanticsLabel;
-
-  /// [semanticsLabel], or [label] when it needs no spelling out.
-  String get spoken => semanticsLabel ?? label;
-
-  /// The tool that holds this criterion, which "+N more" opens when this is
-  /// the first criterion it hides.
-  final Key panel;
-
-  /// Removes just this criterion from the search state. The host re-runs the
-  /// search; the row only calls this.
-  final VoidCallback onRemove;
-}
+export '../search/active_criteria.dart' show SearchCriterion;
 
 /// The row under the search tools that names each criterion the search
 /// applies as a removable chip, on one line (#3087).

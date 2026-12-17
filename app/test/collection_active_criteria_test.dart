@@ -368,6 +368,46 @@ void main() {
     semantics.dispose();
   });
 
+  testWidgets('a tag followed from a dance leads the row at 360dp, ahead of '
+      'filters already on, so it is not folded away', (tester) async {
+    await loadBundledFonts(tester);
+    final repos = openTestRepositories();
+    await _seedTags(repos);
+    await repos.dances.create(
+      _dance('d1', 'Lantern Waltz', tagIds: ['t1', 't2']),
+    );
+    final filter = await _pumpScreen(tester, repos, size: const Size(360, 800));
+    final facets = FacetSelections()
+      ..forms.add(DanceForm.contra)
+      ..formations.add(FormationShape.dupleImproper)
+      ..statuses.add(DanceStatus.active)
+      ..setTag('t2', selected: true);
+    _list(tester).applyPanelState(CollectionPanelState(facets: facets));
+    await tester.pumpAndSettle();
+
+    filter.filterByTag('t1');
+    await tester.pumpAndSettle();
+    final chip = _criterion('tag-t1');
+    expect(chip, findsOneWidget);
+    expect(tester.getTopLeft(chip).dx, 16);
+    expect(find.byKey(const ValueKey('criteria-more')), findsOneWidget);
+
+    // Cleared with the search, it no longer leads.
+    await tester.tap(
+      find.byTooltip('Clear text, filters, By phrase and Advanced'),
+    );
+    await tester.pumpAndSettle();
+    final again = FacetSelections()
+      ..forms.add(DanceForm.contra)
+      ..setTag('t1', selected: true);
+    _list(tester).applyPanelState(CollectionPanelState(facets: again));
+    await tester.pumpAndSettle();
+    expect(
+      tester.getTopLeft(_criterion('form-contra')).dx,
+      lessThan(tester.getTopLeft(_criterion('tag-t1')).dx),
+    );
+  });
+
   testWidgets('at 360dp several criteria stay on one line, filling it, with '
       'the right "+N more", which opens Filters', (tester) async {
     await loadBundledFonts(tester);

@@ -1,10 +1,48 @@
 import 'package:compendium_core/compendium_core.dart';
-import 'package:material_ui/material_ui.dart' show Key;
+import 'package:material_ui/material_ui.dart' show Key, VoidCallback, immutable;
 
 import '../../l10n/app_localizations.dart';
 import 'collection_data.dart';
 import 'facet_labels.dart';
-import '../widgets/active_criteria_row.dart';
+
+/// One criterion the search applies, as the row of active criteria names it:
+/// "Tag: Workshop".
+///
+/// Built afresh from the search's own state on every build
+/// (`activeFacetCriteria`), never kept in a list of
+/// its own, so a chip cannot outlive or misname what it removes.
+@immutable
+class SearchCriterion {
+  const SearchCriterion({
+    required this.id,
+    required this.label,
+    required this.panel,
+    required this.onRemove,
+    this.semanticsLabel,
+  });
+
+  /// Unique within the row and stable while the criterion applies: what keeps
+  /// a chip's focus across rebuilds, and its test key (`criterion-<id>`).
+  final String id;
+
+  /// What the chip says.
+  final String label;
+
+  /// What a screen reader hears for it, where [label] uses symbols ("≥3★",
+  /// "100–120"): the same words spelled out. Null reads [label].
+  final String? semanticsLabel;
+
+  /// [semanticsLabel], or [label] when it needs no spelling out.
+  String get spoken => semanticsLabel ?? label;
+
+  /// The tool that holds this criterion, which "+N more" opens when this is
+  /// the first criterion it hides.
+  final Key panel;
+
+  /// Removes just this criterion from the search state. The host re-runs the
+  /// search; the row only calls this.
+  final VoidCallback onRemove;
+}
 
 /// The Filters selections in [facets] as criteria for the row of active
 /// criteria (#3087), one per selected value, in the order the Filters panel
@@ -23,6 +61,11 @@ import '../widgets/active_criteria_row.dart';
 /// [panel] is the Filters tool's key, which "+N more" opens; [formatDate]
 /// writes a **Since** date as the panel's chip does; [deletedCustomFieldNames]
 /// names a deleted custom field a saved search still filters on.
+///
+/// The criterion whose id is [leadId], when there is one, comes first: a
+/// filter added from outside the panel (a tag followed from a dance) is the
+/// one a user most needs to see, so it must not fold into "+N more" behind
+/// filters they set themselves (#3087).
 List<SearchCriterion> activeFacetCriteria({
   required AppLocalizations l10n,
   required FacetSelections facets,
@@ -31,6 +74,7 @@ List<SearchCriterion> activeFacetCriteria({
   required String Function(DateTime date) formatDate,
   required void Function() onChanged,
   Map<String, String> deletedCustomFieldNames = const {},
+  String? leadId,
 }) {
   final out = <SearchCriterion>[];
   void add(
@@ -312,6 +356,10 @@ List<SearchCriterion> activeFacetCriteria({
         },
       );
     }
+  }
+  if (leadId != null) {
+    final lead = out.indexWhere((c) => c.id == leadId);
+    if (lead > 0) out.insert(0, out.removeAt(lead));
   }
   return out;
 }
