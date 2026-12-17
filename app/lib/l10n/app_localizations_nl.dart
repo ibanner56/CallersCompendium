@@ -4924,8 +4924,8 @@ class AppLocalizationsNl extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count keer gecalld',
-      one: '1 keer gecalld',
+      other: '$count meegetelde voorkomens',
+      one: '$count meegeteld voorkomen',
     );
     return '$_temp0';
   }
@@ -5686,6 +5686,85 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get danceSectionCallingHistory => 'Callerhistorie';
+
+  @override
+  String callingHistoryEventDate(String date) {
+    return 'Eventdatum: $date';
+  }
+
+  @override
+  String callingHistoryMarkedDate(String date) {
+    return 'Markeringsdatum: $date';
+  }
+
+  @override
+  String callingHistoryEditedDate(String date) {
+    return 'Programma laatst bewerkt: $date';
+  }
+
+  @override
+  String get callingHistoryMarked => 'Gemarkeerd als uitgevoerd';
+
+  @override
+  String get callingHistoryUnmarked => 'Niet gemarkeerd als uitgevoerd';
+
+  @override
+  String get callingHistoryAbout => 'Over callerhistorie';
+
+  @override
+  String get callingHistorySettings => 'Instellingen voor callerhistorie';
+
+  @override
+  String get callingHistoryCountMeaning =>
+      '×N telt opgenomen programmaslots, niet bevestigde uitvoeringen. Dezelfde dans kan meer dan eens in één programma meetellen.';
+
+  @override
+  String get callingHistoryDateMeaning =>
+      'De datum toont eerst de eventdag, anders de markeringsdag en anders de laatste programmabewerking. Een ontbrekende markering betekent niet dat de dans niet is uitgevoerd.';
+
+  @override
+  String get callingHistoryRequireMarksHelp =>
+      'Om alleen gemarkeerde slots te tellen, zet je “Markeer als uitgevoerd” vereisen voor callerhistorie aan. Dit verandert wat meetelt; het voegt geen markeringen toe en verwijdert ze niet.';
+
+  @override
+  String get callingHistoryPrimaryRule =>
+      'Primaire slots tellen zonder uitvoeringsmarkering; alternatieven tellen alleen als ze gemarkeerd zijn.';
+
+  @override
+  String get callingHistoryMarkedRule =>
+      'Alleen slots die als uitgevoerd gemarkeerd zijn tellen mee.';
+
+  @override
+  String get callingHistoryEventRequired => 'Een eventdatum is vereist.';
+
+  @override
+  String get callingHistoryEventOptional => 'Een eventdatum is niet vereist.';
+
+  @override
+  String get callingHistoryAllCallers => 'Callerbereik: alle callers.';
+
+  @override
+  String callingHistoryNamedCaller(String caller) {
+    return 'Callerbereik: $caller en programma’s zonder opgegeven caller.';
+  }
+
+  @override
+  String get callingHistoryConfiguredCaller =>
+      'Het callerbereik volgt de instellingen voor callerhistorie.';
+
+  @override
+  String callingHistoryPolicy(
+    String inclusion,
+    String eventGate,
+    String callerScope,
+  ) {
+    return '$inclusion $eventGate $callerScope';
+  }
+
+  @override
+  String callingHistoryBadgeExplanation(String countLabel, String policy) {
+    return '$countLabel. $policy Zie Over callerhistorie in de detailweergave van de dans.';
+  }
 
   @override
   String get danceCallingHistoryEmpty => 'Nog niet opgenomen in een programma.';

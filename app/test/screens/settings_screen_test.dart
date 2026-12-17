@@ -65,6 +65,7 @@ import 'package:compendium_app/src/update/install_kind.dart';
 import 'package:compendium_app/src/update/update_controller.dart';
 import 'package:compendium_app/src/update/update_scope.dart';
 import 'package:compendium_app/src/widgets/notice_card.dart';
+import 'package:compendium_app/src/widgets/calling_history_explanation.dart';
 import 'package:compendium_app/src/widgets/section_header.dart';
 
 import '../support/controllable_sync_transport.dart';
@@ -183,6 +184,7 @@ _pumpSettings(
   /// English at 1x.
   Locale? locale,
   double textScale = 1,
+  bool historyHelpEntry = false,
 }) async {
   final repos = interceptor == null
       ? openTestRepositories()
@@ -355,7 +357,21 @@ _pumpSettings(
             ),
           );
         },
-        home: SettingsScreen(backupSaver: backupSaver),
+        home: historyHelpEntry
+            ? Builder(
+                builder: (context) => Scaffold(
+                  body: TextButton(
+                    onPressed: () => showCallingHistoryExplanation(
+                      context,
+                      performedOnly: initialRequirePerformed,
+                      requireEventDate: false,
+                      trackAllCallers: initialTrackHistoryForAllCallers,
+                    ),
+                    child: const Text('History help'),
+                  ),
+                ),
+              )
+            : SettingsScreen(backupSaver: backupSaver),
       ),
     ),
   );
@@ -404,6 +420,49 @@ void main() {
   // backup codec runs inline here (production runs it on an isolate).
   setUp(() => defaultBackupCodecRunner = runBackupCodecInline);
   tearDown(() => defaultBackupCodecRunner = runBackupCodecOnIsolate);
+
+  for (final width in [400.0, 1200.0]) {
+    testWidgets('history help reveals settings and returns ($width)', (
+      tester,
+    ) async {
+      final harness = await _pumpSettings(
+        tester,
+        surfaceSize: Size(width, 900),
+        historyHelpEntry: true,
+      );
+      await tester.tap(find.text('History help'));
+      await tester.pumpAndSettle();
+      expect(find.byType(AlertDialog), findsOneWidget);
+      await tester.tap(find.text('Calling history settings'));
+      await tester.pumpAndSettle();
+      final target = find.byKey(
+        const ValueKey('general-require-performed-for-history'),
+      );
+      expect(target.hitTestable(), findsOneWidget);
+      expect(tester.widget<SwitchListTile>(target).value, isFalse);
+      expect(harness.requirePerformedNotifier.value, isFalse);
+      if (width >= 1200) {
+        await tester.tap(find.byKey(const ValueKey('settings-nav-collection')));
+        await tester.pumpAndSettle();
+        await tester.pump();
+        expect(target, findsNothing, reason: 'initial target opens only once');
+      } else {
+        await tester.pageBack();
+        await tester.pumpAndSettle();
+        expect(
+          find.byKey(const ValueKey('settings-nav-program')),
+          findsOneWidget,
+        );
+        await tester.pump();
+        expect(target, findsNothing, reason: 'Back does not reopen the target');
+      }
+      await tester.pageBack();
+      await tester.pumpAndSettle();
+      expect(find.text('History help'), findsOneWidget);
+      expect(harness.requirePerformedNotifier.value, isFalse);
+      expect(tester.takeException(), isNull);
+    });
+  }
 
   group('SettingsScreen — General & Program settings (G.2)', () {
     // Section content only shows once its sidebar entry is picked (side-by-side

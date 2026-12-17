@@ -14,6 +14,7 @@ import '../theme/app_spacing.dart';
 import '../theme/selected_row.dart';
 import '../theme/set_list_accents.dart';
 import 'dance_form_icon.dart';
+import 'calling_history_explanation.dart';
 import 'program_status_chip.dart';
 import 'right_click_menu.dart';
 import 'tag_chip.dart';
@@ -135,6 +136,14 @@ class DanceListTile extends StatelessWidget {
       RequirePerformedForHistoryScope.of(context),
       requireEventDate: RequireEventDateForHistoryScope.of(context),
     );
+    final calledExplanation = l10n.callingHistoryBadgeExplanation(
+      l10n.collectionCalledBadgeSemantic(calledCount),
+      callingHistoryPolicyLabel(
+        context,
+        performedOnly: RequirePerformedForHistoryScope.of(context),
+        requireEventDate: RequireEventDateForHistoryScope.of(context),
+      ),
+    );
     // Which fields the user wants shown on this row (issue #767).
     // Null means show everything — the call site didn't opt in.
     final effectiveFields = visibleFields ?? CollectionTileField.all;
@@ -206,17 +215,22 @@ class DanceListTile extends StatelessWidget {
                 ),
               if (effectiveFields.contains(CollectionTileField.calledCount) &&
                   calledCount > 0)
-                Chip(
-                  key: ValueKey('called-count-${dance.id}'),
-                  avatar: const Icon(Icons.campaign_outlined, size: 16),
-                  label: Text(
-                    l10n.collectionCalledBadge(calledCount),
-                    semanticsLabel: l10n.collectionCalledBadgeSemantic(
-                      calledCount,
+                Tooltip(
+                  excludeFromSemantics: true,
+                  message: calledExplanation,
+                  triggerMode: onLongPress == null
+                      ? null
+                      : TooltipTriggerMode.manual,
+                  child: Chip(
+                    key: ValueKey('called-count-${dance.id}'),
+                    avatar: const Icon(Icons.campaign_outlined, size: 16),
+                    label: Text(
+                      l10n.collectionCalledBadge(calledCount),
+                      semanticsLabel: calledExplanation,
                     ),
+                    visualDensity: VisualDensity.compact,
+                    materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
                   ),
-                  visualDensity: VisualDensity.compact,
-                  materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
                 ),
               if (effectiveFields.contains(CollectionTileField.formation))
                 Chip(

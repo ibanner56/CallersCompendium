@@ -4667,7 +4667,8 @@ class AppLocalizationsJa extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count回使用',
+      other: 'カウント対象の登場 $count 回',
+      one: 'カウント対象の登場 $count 回',
     );
     return '$_temp0';
   }
@@ -5399,6 +5400,83 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get danceSectionCallingHistory => 'コーリング履歴';
+
+  @override
+  String callingHistoryEventDate(String date) {
+    return 'イベント日：$date';
+  }
+
+  @override
+  String callingHistoryMarkedDate(String date) {
+    return 'マークした日：$date';
+  }
+
+  @override
+  String callingHistoryEditedDate(String date) {
+    return 'プログラムの最終編集日：$date';
+  }
+
+  @override
+  String get callingHistoryMarked => '実施済みマークあり';
+
+  @override
+  String get callingHistoryUnmarked => '実施済みマークなし';
+
+  @override
+  String get callingHistoryAbout => 'コーリング履歴について';
+
+  @override
+  String get callingHistorySettings => 'コーリング履歴の設定';
+
+  @override
+  String get callingHistoryCountMeaning =>
+      '×N は対象となるプログラムのスロットの数で、実施が確認された回数ではありません。同じダンスが１つのプログラムで複数回カウントされることもあります。';
+
+  @override
+  String get callingHistoryDateMeaning =>
+      '日付はイベント日を優先し、なければマークした日、それもなければプログラムの最終編集日を示します。マークがないことは、ダンスが実施されなかったことを意味しません。';
+
+  @override
+  String get callingHistoryRequireMarksHelp =>
+      'マークのあるスロットだけを数えるには、コーリング履歴には「実施済み」マークが必要をオンにします。対象となるスロットが変わるだけで、マークの追加や削除は行われません。';
+
+  @override
+  String get callingHistoryPrimaryRule =>
+      '主要スロットは実施済みマークがなくても数えられます。代替スロットはマークがある場合だけ数えられます。';
+
+  @override
+  String get callingHistoryMarkedRule => '実施済みマークのあるスロットだけが数えられます。';
+
+  @override
+  String get callingHistoryEventRequired => 'イベント日が必要です。';
+
+  @override
+  String get callingHistoryEventOptional => 'イベント日は必須ではありません。';
+
+  @override
+  String get callingHistoryAllCallers => 'コーラーの範囲：すべてのコーラー。';
+
+  @override
+  String callingHistoryNamedCaller(String caller) {
+    return 'コーラーの範囲：$caller とコーラー未指定のプログラム。';
+  }
+
+  @override
+  String get callingHistoryConfiguredCaller => 'コーラーの範囲はコーリング履歴の設定に従います。';
+
+  @override
+  String callingHistoryPolicy(
+    String inclusion,
+    String eventGate,
+    String callerScope,
+  ) {
+    return '$inclusion $eventGate $callerScope';
+  }
+
+  @override
+  String callingHistoryBadgeExplanation(String countLabel, String policy) {
+    return '$countLabel。$policy ダンスの詳細画面で「コーリング履歴について」をご覧ください。';
+  }
 
   @override
   String get danceCallingHistoryEmpty => 'まだプログラムに含まれていません。';

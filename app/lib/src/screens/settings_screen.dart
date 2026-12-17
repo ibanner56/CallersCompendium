@@ -51,7 +51,12 @@ class SettingsScreen extends StatefulWidget {
     this.csvExportDelivery = const CsvExportDelivery(),
     this.isActive = true,
     this.commands,
+    this.initialTarget,
   });
+
+  /// A transient navigation target for a pushed Settings page. Reuses search
+  /// result reveal once, without changing the shell's default Settings page.
+  final SettingsSearchEntry? initialTarget;
 
   /// Whether Settings is the destination showing. The app shell keeps it
   /// mounted while another is selected; a section that shows data edited
@@ -150,6 +155,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
   /// narrow layouts alike) so Ctrl/Cmd-F can focus it without opening anything.
   final _search = TextEditingController();
   final _searchFocus = FocusNode();
+  bool _initialTargetOpened = false;
 
   @override
   void initState() {
@@ -342,6 +348,13 @@ class _SettingsScreenState extends State<SettingsScreen> {
             ? _sidebarWidth(context)
             : null;
         final sideBySide = sidebarWidth != null;
+        final target = widget.initialTarget;
+        if (!_initialTargetOpened && target != null) {
+          _initialTargetOpened = true;
+          WidgetsBinding.instance.addPostFrameCallback((_) {
+            if (mounted) _openResult(target, sideBySide: sideBySide);
+          });
+        }
         final query = _search.text.trim();
         // A row a section shows only in some states (an update that was found,
         // Custom Figures on) is not offered when it is not on screen: the
@@ -406,7 +419,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
         return Scaffold(
           appBar: AppBar(
             title: Text(l10n.settingsTitle),
-            automaticallyImplyLeading: false,
+            automaticallyImplyLeading: widget.initialTarget != null,
           ),
           body: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,

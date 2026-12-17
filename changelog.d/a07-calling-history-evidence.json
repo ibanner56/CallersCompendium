@@ -1,0 +1,9 @@
+{
+  "id": "a07-calling-history-evidence",
+  "user_visible": true,
+  "app": {
+    "changed": [
+      "You can distinguish event dates, performed-mark dates and program edits in calling history, see whether each slot is marked performed, and understand the existing count and inclusion settings without changing your history."
+    ]
+  }
+}

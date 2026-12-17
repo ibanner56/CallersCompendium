@@ -4938,8 +4938,8 @@ class AppLocalizationsDe extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count-mal gecallt',
-      one: '1-mal gecallt',
+      other: '$count gezählte Vorkommen',
+      one: '$count gezähltes Vorkommen',
     );
     return '$_temp0';
   }
@@ -5703,6 +5703,87 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get danceSectionCallingHistory => 'Calling-Verlauf';
+
+  @override
+  String callingHistoryEventDate(String date) {
+    return 'Veranstaltungsdatum: $date';
+  }
+
+  @override
+  String callingHistoryMarkedDate(String date) {
+    return 'Markierungsdatum: $date';
+  }
+
+  @override
+  String callingHistoryEditedDate(String date) {
+    return 'Programm zuletzt bearbeitet: $date';
+  }
+
+  @override
+  String get callingHistoryMarked => 'Als aufgeführt markiert';
+
+  @override
+  String get callingHistoryUnmarked => 'Nicht als aufgeführt markiert';
+
+  @override
+  String get callingHistoryAbout => 'Über den Calling-Verlauf';
+
+  @override
+  String get callingHistorySettings => 'Einstellungen für den Calling-Verlauf';
+
+  @override
+  String get callingHistoryCountMeaning =>
+      '×N zählt berücksichtigte Programm-Slots, nicht bestätigte Aufführungen. Derselbe Tanz kann in einem Programm mehrmals zählen.';
+
+  @override
+  String get callingHistoryDateMeaning =>
+      'Das Datum zeigt zuerst den Veranstaltungstag, sonst den Tag der Markierung, sonst die letzte Programmbearbeitung. Eine fehlende Markierung bedeutet nicht, dass der Tanz nicht aufgeführt wurde.';
+
+  @override
+  String get callingHistoryRequireMarksHelp =>
+      'Um nur markierte Slots zu zählen, aktiviere „Als aufgeführt markieren“ für Calling-Verlauf erfordern. Das ändert, was berücksichtigt wird; Markierungen werden weder hinzugefügt noch entfernt.';
+
+  @override
+  String get callingHistoryPrimaryRule =>
+      'Haupt-Slots zählen ohne Aufführungsmarkierung; Alternativen zählen nur, wenn sie markiert sind.';
+
+  @override
+  String get callingHistoryMarkedRule =>
+      'Nur als aufgeführt markierte Slots zählen.';
+
+  @override
+  String get callingHistoryEventRequired =>
+      'Ein Veranstaltungsdatum ist erforderlich.';
+
+  @override
+  String get callingHistoryEventOptional =>
+      'Ein Veranstaltungsdatum ist nicht erforderlich.';
+
+  @override
+  String get callingHistoryAllCallers => 'Caller-Auswahl: alle Caller.';
+
+  @override
+  String callingHistoryNamedCaller(String caller) {
+    return 'Caller-Auswahl: $caller und Programme ohne angegebenen Caller.';
+  }
+
+  @override
+  String get callingHistoryConfiguredCaller =>
+      'Die Caller-Auswahl folgt den Einstellungen für den Calling-Verlauf.';
+
+  @override
+  String callingHistoryPolicy(
+    String inclusion,
+    String eventGate,
+    String callerScope,
+  ) {
+    return '$inclusion $eventGate $callerScope';
+  }
+
+  @override
+  String callingHistoryBadgeExplanation(String countLabel, String policy) {
+    return '$countLabel. $policy Siehe Über den Calling-Verlauf in der Detailansicht des Tanzes.';
+  }
 
   @override
   String get danceCallingHistoryEmpty => 'Noch in keinem Programm enthalten.';
