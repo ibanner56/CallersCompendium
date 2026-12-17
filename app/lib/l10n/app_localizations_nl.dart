@@ -10181,12 +10181,12 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String validationOrphanedAlt(int position) {
-    return 'Het alternatief op positie $position heeft geen voorafgaande hoofdplek.';
+    return 'Het alternatief op positie $position heeft geen voorafgaand primair slot.';
   }
 
   @override
   String validationOrphanedAltNamed(int position, String text) {
-    return 'Het alternatief op positie $position (“$text”) heeft geen voorafgaande hoofdplek.';
+    return 'Het alternatief op positie $position (“$text”) heeft geen voorafgaand primair slot.';
   }
 
   @override

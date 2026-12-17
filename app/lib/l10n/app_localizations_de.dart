@@ -6720,7 +6720,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String programsCreatedDanceFromNoteAnnounce(String title) {
-    return '„$title“ wurde erstellt und mit diesem Programmpunkt verknüpft.';
+    return '„$title“ wurde erstellt und mit diesem Slot verknüpft.';
   }
 
   @override
@@ -8676,7 +8676,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get importIssueProgramEmptySlot =>
-      'Ein leerer Programmplatz wurde übersprungen.';
+      'Ein leerer Programm-Slot wurde übersprungen.';
 
   @override
   String get importIssueProgramDeletedDance =>
@@ -10217,12 +10217,12 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String validationOrphanedAlt(int position) {
-    return 'Die Alternative an Position $position hat keinen vorangehenden Hauptplatz.';
+    return 'Die Alternative an Position $position hat keinen vorangehenden Haupt-Slot.';
   }
 
   @override
   String validationOrphanedAltNamed(int position, String text) {
-    return 'Die Alternative an Position $position („$text“) hat keinen vorangehenden Hauptplatz.';
+    return 'Die Alternative an Position $position („$text“) hat keinen vorangehenden Haupt-Slot.';
   }
 
   @override
