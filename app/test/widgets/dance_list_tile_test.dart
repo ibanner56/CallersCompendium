@@ -789,7 +789,7 @@ void main() {
     );
 
     testWidgets(
-      'formation chip hidden when CollectionTileField.formation absent',
+      'formation left off the detail line when CollectionTileField.formation absent',
       (tester) async {
         await _pumpWithFields(
           tester,
