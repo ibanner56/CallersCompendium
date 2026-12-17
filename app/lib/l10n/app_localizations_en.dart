@@ -14416,6 +14416,7 @@ class AppLocalizationsEn extends AppLocalizations {
       locale: localeName,
       other: 'The file has $count programs, in the list\'s order.',
       one: 'The file has 1 program.',
+      zero: 'The file has no programs.',
     );
     return '$_temp0';
   }
@@ -14446,7 +14447,7 @@ class AppLocalizationsEn extends AppLocalizations {
       locale: localeName,
       other: '$count programs have pay recorded.',
       one: '1 program has pay recorded.',
-      zero: 'No program here has pay recorded.',
+      zero: 'No program in this file has pay recorded.',
     );
     return '$_temp0';
   }

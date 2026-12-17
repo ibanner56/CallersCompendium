@@ -13914,15 +13914,15 @@
   "@exportCsvPayHiddenNotice": {
     "x-sourceSha256": "7211fa66aebc90d9f812f84eb5311ec7ce3c9492040b40a47ae3cce07f2f9e6d"
   },
-  "exportProgramsCsvSummaryPrograms": "{count, plural, =1{Die Datei enthält 1 Programm.} other{Die Datei enthält {count} Programme in der Reihenfolge der Liste.}}",
+  "exportProgramsCsvSummaryPrograms": "{count, plural, =0{Die Datei enthält keine Programme.} =1{Die Datei enthält 1 Programm.} other{Die Datei enthält {count} Programme in der Reihenfolge der Liste.}}",
   "@exportProgramsCsvSummaryPrograms": {
-    "x-sourceSha256": "228856cdd28a91650ce38739012d673a86c6d4c4ce81ca924a1d6713d07fdc04"
+    "x-sourceSha256": "46f67ee0363200e23e551a9875ee6ba4e8a23787330c7abcaa07aa6560adde1f"
   },
   "exportProgramsCsvSummaryArchived": "{count, plural, =0{Keines davon ist archiviert.} =1{1 davon ist archiviert.} other{{count} davon sind archiviert.}}",
   "@exportProgramsCsvSummaryArchived": {
     "x-sourceSha256": "b7dcc39da0fc7c648f319d71fd5083b2ff46e1ef0266e98a8516187976bbb2c8"
   },
-  "exportProgramsCsvSummaryNotes": "Sie enthält die Notizen jedes Programms.",
+  "exportProgramsCsvSummaryNotes": "Die Datei enthält die Notizen jedes Programms.",
   "@exportProgramsCsvSummaryNotes": {
     "x-sourceSha256": "d56dfcebc3b431445874a29ed5c8352a34e522cbcbe0e33e7d499ec1b32cc99d"
   },
@@ -13930,9 +13930,9 @@
   "@exportProgramsCsvIncludePay": {
     "x-sourceSha256": "52c0f4e53063124de4554b3cef8e69f318c9fc416752bfb976e8d34e3d4dc345"
   },
-  "exportProgramsCsvPayRecorded": "{count, plural, =0{Kein Programm hier hat eine Gage eingetragen.} =1{1 Programm hat eine Gage eingetragen.} other{{count} Programme haben eine Gage eingetragen.}}",
+  "exportProgramsCsvPayRecorded": "{count, plural, =0{Kein Programm in der Datei hat eine Gage eingetragen.} =1{1 Programm hat eine Gage eingetragen.} other{{count} Programme haben eine Gage eingetragen.}}",
   "@exportProgramsCsvPayRecorded": {
-    "x-sourceSha256": "d1aeeec2be3034e4cbf9607ea8a912cc1c41c10a0fc533c5b56423a14d640bc7"
+    "x-sourceSha256": "e2de1591684ab0c5beb4466ed05a9e41b5080da1119813a4d622171b92fc54d9"
   },
   "performSwapThisDance": "Diesen Tanz tauschen",
   "@performSwapThisDance": {

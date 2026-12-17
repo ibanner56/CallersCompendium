@@ -5,6 +5,7 @@ import 'package:compendium_app/src/data/backup_document.dart'
         defaultBackupCodecRunner,
         runBackupCodecInline,
         runBackupCodecOnIsolate;
+import 'package:compendium_app/l10n/app_localizations.dart';
 import 'package:compendium_app/src/data/repositories_scope.dart';
 import 'package:compendium_app/src/data/show_program_pay_scope.dart';
 import 'package:compendium_app/src/export/csv_export.dart';
@@ -346,6 +347,31 @@ void main() {
       final rows = csvRecords(out.saved.single);
       expect(rows.map((r) => r['Title']), ['Alpha', 'Bravo']);
       expect(rows.where((r) => r['Pay']!.isNotEmpty), hasLength(1));
+    });
+
+    testWidgets('a save that fails says so, and never that it saved', (
+      tester,
+    ) async {
+      final context = await pumpHost(tester);
+      final done = exportProgramsCsv(
+        context,
+        programIds: const ['p1'],
+        delivery: CsvExportDelivery(
+          saveInvoker: (csv, name) async => throw StateError('disk full'),
+        ),
+        choicePicker: (context, {required summary, required showPay}) async =>
+            const ProgramsCsvExportChoice(
+              CsvExportChoice.save,
+              includePay: true,
+            ),
+        source: 'test',
+      );
+      await tester.pumpAndSettle();
+      await done;
+      final l10n = lookupAppLocalizations(const Locale('en'));
+      expect(find.text(l10n.exportCsvSaveError), findsOneWidget);
+      expect(find.textContaining('saved'), findsNothing);
+      expect(find.textContaining('Saved'), findsNothing);
     });
 
     testWidgets('Cancel saves and shares nothing', (tester) async {

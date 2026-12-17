@@ -14553,6 +14553,7 @@ class AppLocalizationsNl extends AppLocalizations {
       other:
           'Het bestand bevat $count programma\'s, in de volgorde van de lijst.',
       one: 'Het bestand bevat 1 programma.',
+      zero: 'Het bestand bevat geen programma\'s.',
     );
     return '$_temp0';
   }
@@ -14583,7 +14584,7 @@ class AppLocalizationsNl extends AppLocalizations {
       locale: localeName,
       other: '$count programma\'s hebben een gage ingevuld.',
       one: '1 programma heeft een gage ingevuld.',
-      zero: 'Geen programma hier heeft een gage ingevuld.',
+      zero: 'Geen programma in het bestand heeft een gage ingevuld.',
     );
     return '$_temp0';
   }

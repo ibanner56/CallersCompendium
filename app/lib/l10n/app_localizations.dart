@@ -21105,7 +21105,7 @@ abstract class AppLocalizations {
   /// Summary line in the programs CSV export dialog: how many programs (rows) the spreadsheet file will have. They are the programs the Programs list is showing.
   ///
   /// In en, this message translates to:
-  /// **'{count, plural, =1{The file has 1 program.} other{The file has {count} programs, in the list\'s order.}}'**
+  /// **'{count, plural, =0{The file has no programs.} =1{The file has 1 program.} other{The file has {count} programs, in the list\'s order.}}'**
   String exportProgramsCsvSummaryPrograms(int count);
 
   /// Summary line in the programs CSV export dialog, after exportProgramsCsvSummaryPrograms: how many of the exported programs are archived.
@@ -21129,7 +21129,7 @@ abstract class AppLocalizations {
   /// Under the 'Include pay in this file' checkbox in the programs CSV export dialog: how many of the exported programs have a pay amount recorded. No amount is shown.
   ///
   /// In en, this message translates to:
-  /// **'{count, plural, =0{No program here has pay recorded.} =1{1 program has pay recorded.} other{{count} programs have pay recorded.}}'**
+  /// **'{count, plural, =0{No program in this file has pay recorded.} =1{1 program has pay recorded.} other{{count} programs have pay recorded.}}'**
   String exportProgramsCsvPayRecorded(int count);
 
   /// Button in Perform's Adjust program sheet, under the dance being called now: opens the swap sheet to replace it with another dance. The replaced dance is kept as an alternate.

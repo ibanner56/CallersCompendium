@@ -14473,6 +14473,7 @@ class AppLocalizationsDa extends AppLocalizations {
       locale: localeName,
       other: 'Filen har $count programmer i listens rækkefølge.',
       one: 'Filen har 1 program.',
+      zero: 'Filen har ingen programmer.',
     );
     return '$_temp0';
   }
@@ -14503,7 +14504,7 @@ class AppLocalizationsDa extends AppLocalizations {
       locale: localeName,
       other: '$count programmer har et honorar registreret.',
       one: '1 program har et honorar registreret.',
-      zero: 'Intet program her har et honorar registreret.',
+      zero: 'Intet program i filen har et honorar registreret.',
     );
     return '$_temp0';
   }

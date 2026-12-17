@@ -14589,6 +14589,7 @@ class AppLocalizationsDe extends AppLocalizations {
       locale: localeName,
       other: 'Die Datei enthält $count Programme in der Reihenfolge der Liste.',
       one: 'Die Datei enthält 1 Programm.',
+      zero: 'Die Datei enthält keine Programme.',
     );
     return '$_temp0';
   }
@@ -14607,7 +14608,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get exportProgramsCsvSummaryNotes =>
-      'Sie enthält die Notizen jedes Programms.';
+      'Die Datei enthält die Notizen jedes Programms.';
 
   @override
   String get exportProgramsCsvIncludePay => 'Gage in diese Datei aufnehmen';
@@ -14619,7 +14620,7 @@ class AppLocalizationsDe extends AppLocalizations {
       locale: localeName,
       other: '$count Programme haben eine Gage eingetragen.',
       one: '1 Programm hat eine Gage eingetragen.',
-      zero: 'Kein Programm hier hat eine Gage eingetragen.',
+      zero: 'Kein Programm in der Datei hat eine Gage eingetragen.',
     );
     return '$_temp0';
   }

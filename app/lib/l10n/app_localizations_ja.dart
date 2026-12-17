@@ -13896,6 +13896,7 @@ class AppLocalizationsJa extends AppLocalizations {
       locale: localeName,
       other: 'ファイルには$count件のプログラムが、リストの順序で含まれます。',
       one: 'ファイルには1件のプログラムが含まれます。',
+      zero: 'ファイルにプログラムは含まれません。',
     );
     return '$_temp0';
   }
@@ -13925,7 +13926,7 @@ class AppLocalizationsJa extends AppLocalizations {
       locale: localeName,
       other: '$count件のプログラムに報酬が記録されています。',
       one: '1件のプログラムに報酬が記録されています。',
-      zero: '報酬が記録されたプログラムはありません。',
+      zero: 'このファイルに報酬が記録されたプログラムはありません。',
     );
     return '$_temp0';
   }

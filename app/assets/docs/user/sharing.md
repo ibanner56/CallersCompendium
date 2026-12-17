@@ -461,8 +461,9 @@ programs the list is showing, in its order: archived programs are included only
 while **Show archived** is on.
 
 Before you save it, the export dialog sums up what the file holds: how many
-programs, how many of them are archived, that each program's notes are
-included, and how many programs have pay recorded. It never shows an amount.
+programs, how many of them are archived, and that each program's notes are
+included. While **Show pay** is on, it also says how many programs have pay
+recorded; it never shows an amount.
 Then choose **Save** or **Share** (**Save as…** on Linux), or **Cancel**.
 
 Each row is one program: its title, event date, status, the venue's name,

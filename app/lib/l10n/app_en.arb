@@ -19474,7 +19474,7 @@
   "@exportCsvPayHiddenNotice": {
     "description": "Shown in the export dialog of the programs CSV spreadsheet while the Show pay setting is off: the file has no pay columns. 'Show pay' is the setting's name (settingsProgramShowPayTitle)."
   },
-  "exportProgramsCsvSummaryPrograms": "{count, plural, =1{The file has 1 program.} other{The file has {count} programs, in the list's order.}}",
+  "exportProgramsCsvSummaryPrograms": "{count, plural, =0{The file has no programs.} =1{The file has 1 program.} other{The file has {count} programs, in the list's order.}}",
   "@exportProgramsCsvSummaryPrograms": {
     "description": "Summary line in the programs CSV export dialog: how many programs (rows) the spreadsheet file will have. They are the programs the Programs list is showing.",
     "placeholders": {
@@ -19500,7 +19500,7 @@
   "@exportProgramsCsvIncludePay": {
     "description": "Checkbox in the programs CSV export dialog, shown while the Show pay setting is on and ticked by default. Unticked, this one spreadsheet file has no pay columns; the Show pay setting does not change."
   },
-  "exportProgramsCsvPayRecorded": "{count, plural, =0{No program here has pay recorded.} =1{1 program has pay recorded.} other{{count} programs have pay recorded.}}",
+  "exportProgramsCsvPayRecorded": "{count, plural, =0{No program in this file has pay recorded.} =1{1 program has pay recorded.} other{{count} programs have pay recorded.}}",
   "@exportProgramsCsvPayRecorded": {
     "description": "Under the 'Include pay in this file' checkbox in the programs CSV export dialog: how many of the exported programs have a pay amount recorded. No amount is shown.",
     "placeholders": {

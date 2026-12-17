@@ -14659,6 +14659,7 @@ class AppLocalizationsFr extends AppLocalizations {
       locale: localeName,
       other: 'Le fichier contient $count programmes, dans l’ordre de la liste.',
       one: 'Le fichier contient $count programme.',
+      zero: 'Le fichier ne contient aucun programme.',
     );
     return '$_temp0';
   }
@@ -14689,7 +14690,7 @@ class AppLocalizationsFr extends AppLocalizations {
       locale: localeName,
       other: '$count programmes ont un cachet enregistré.',
       one: '1 programme a un cachet enregistré.',
-      zero: 'Aucun programme ici n’a de cachet enregistré.',
+      zero: 'Aucun programme du fichier n’a de cachet enregistré.',
     );
     return '$_temp0';
   }
