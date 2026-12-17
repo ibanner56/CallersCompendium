@@ -38,6 +38,7 @@ import 'settings_screen.dart'
         kConfirmPerformExitDefault,
         kShowProgramSlotCallerNotesKey;
 import '../theme/app_breakpoints.dart';
+import '../theme/app_theme_extension.dart';
 
 /// Full-screen, large-print Perform mode for a whole [Program]
 /// (`docs/design/ux.md` §5; ROADMAP 5.2 — program navigation).
@@ -97,7 +98,7 @@ PerformSlotContent performSlotContent(ProgramSlot slot) => slot.danceId != null
 /// found again by [slotId], so an alternate comes back as that alternate, and
 /// a reorder made in between cannot move the caller onto another slot. When
 /// that slot now shows something else ([slotContent]) or is gone, the slot
-/// timer and mark start afresh and the evening clock carries on.
+/// timer and mark start afresh and the program clock carries on.
 @immutable
 class PerformResumeState {
   const PerformResumeState({
@@ -539,13 +540,47 @@ class _PerformProgramScreenState extends State<PerformProgramScreen>
   /// share of the card area.
   final ScrollController _resumeNoticeScroll = ScrollController();
 
+  /// Lets a keyboard user reach the resume notice and scroll it, while it
+  /// scrolls at all ([_resumeNoticeScrolls]). Switch and screen-reader users
+  /// get the scroll view's own scroll actions.
+  final FocusNode _resumeNoticeFocus = FocusNode(
+    debugLabel: 'perform-resume-notice',
+  );
+
+  /// Whether the resume notice is taller than its space, so it scrolls; only
+  /// then is it a focus stop.
+  bool _resumeNoticeScrolls = false;
+  bool _resumeNoticeFocused = false;
+
+  /// ↑/↓ and Page Up/Page Down scroll the focused resume notice, and are kept
+  /// from the screen even at either end, so reading the notice can never move
+  /// the caller to another card; ← and → still move, and Tab leaves it.
+  KeyEventResult _onResumeNoticeKey(FocusNode node, KeyEvent event) {
+    if (event is! KeyDownEvent && event is! KeyRepeatEvent) {
+      return KeyEventResult.ignored;
+    }
+    final key = event.logicalKey;
+    final direction =
+        key == LogicalKeyboardKey.arrowDown ||
+            key == LogicalKeyboardKey.pageDown
+        ? 1
+        : key == LogicalKeyboardKey.arrowUp || key == LogicalKeyboardKey.pageUp
+        ? -1
+        : 0;
+    if (direction == 0) return KeyEventResult.ignored;
+    final page =
+        key == LogicalKeyboardKey.pageDown || key == LogicalKeyboardKey.pageUp;
+    scrollPerformBy(_resumeNoticeScroll, direction, step: page ? null : 64.0);
+    return KeyEventResult.handled;
+  }
+
   /// Where a resume opens (#3084). With [PerformProgramScreen.initialSlotId],
   /// the slot is found by id, as [_applyProgram] finds it after an edit made
   /// while Perform is open, so a reorder, or the same dance in another slot,
   /// cannot misplace the caller; an alternate comes back as that alternate.
   /// The slot timing and mark are restored only while the slot still shows
   /// what it did. When it shows another dance, or is gone, they start
-  /// afresh, the evening clock carries on, and [_resumeNotice] says so.
+  /// afresh, the program clock carries on, and [_resumeNotice] says so.
   /// Without a slot id, the group index alone places the caller.
   void _restorePlace() {
     _groupIndex = widget.initialGroup.clamp(
@@ -579,7 +614,7 @@ class _PerformProgramScreenState extends State<PerformProgramScreen>
       }
       _resumeNotice = _ResumeNotice.slotRemoved;
     }
-    // Fresh slot timing on the evening clock as it stands; no mark.
+    // Fresh slot timing on the program clock as it stands; no mark.
     _slotStartSeconds = _clock.seconds;
     _walkthroughEndedAt = null;
   }
@@ -676,6 +711,7 @@ class _PerformProgramScreenState extends State<PerformProgramScreen>
     _walkthroughScroll.dispose();
     _cardScroll.dispose();
     _resumeNoticeScroll.dispose();
+    _resumeNoticeFocus.dispose();
     super.dispose();
   }
 
@@ -2031,7 +2067,7 @@ class _PerformProgramScreenState extends State<PerformProgramScreen>
   }
 
   /// The footer's position line: "Slot 2 of 9", naming the alternate while
-  /// one is showing ("Slot 2 of 9 · alternate 2 of 3", #3084) so a temporary
+  /// one is showing ("Slot 2 of 9 · alternate 2 of 2", #3084) so a temporary
   /// Show alternate is never mistaken for the planned dance.
   String _positionText(AppLocalizations l10n) {
     final members = _membersOf(_groups[_groupIndex]);
@@ -2069,14 +2105,27 @@ class _PerformProgramScreenState extends State<PerformProgramScreen>
   Widget _buildResumeNotice(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
     final textTheme = Theme.of(context).textTheme;
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
-      child: DecoratedBox(
-        key: const ValueKey('perform-resume-notice'),
-        decoration: BoxDecoration(
-          color: scheme.secondaryContainer,
-          borderRadius: BorderRadius.circular(12),
-        ),
+    final ext = AppThemeExtension.of(context);
+    // The app's keyboard focus ring, drawn just outside the banner with a gap,
+    // so it reads against the surface round the banner whatever the banner's
+    // own colour. Its space is kept when unfocused, so focus moves nothing.
+    final ring = ext.focusRingWidth;
+    final banner = DecoratedBox(
+      key: const ValueKey('perform-resume-notice'),
+      decoration: BoxDecoration(
+        color: scheme.secondaryContainer,
+        borderRadius: BorderRadius.circular(12),
+      ),
+      child: NotificationListener<ScrollMetricsNotification>(
+        onNotification: (notification) {
+          final scrolls = notification.metrics.maxScrollExtent > 0;
+          if (scrolls != _resumeNoticeScrolls) {
+            WidgetsBinding.instance.addPostFrameCallback((_) {
+              if (mounted) setState(() => _resumeNoticeScrolls = scrolls);
+            });
+          }
+          return false;
+        },
         child: Scrollbar(
           controller: _resumeNoticeScroll,
           thumbVisibility: true,
@@ -2099,6 +2148,32 @@ class _PerformProgramScreenState extends State<PerformProgramScreen>
               ],
             ),
           ),
+        ),
+      ),
+    );
+    return Padding(
+      padding: EdgeInsets.fromLTRB(
+        16 - 2 * ring,
+        8 - 2 * ring,
+        16 - 2 * ring,
+        0,
+      ),
+      child: Focus(
+        focusNode: _resumeNoticeFocus,
+        canRequestFocus: _resumeNoticeScrolls,
+        skipTraversal: !_resumeNoticeScrolls,
+        onKeyEvent: _onResumeNoticeKey,
+        onFocusChange: (focused) =>
+            setState(() => _resumeNoticeFocused = focused),
+        child: DecoratedBox(
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(12 + 2 * ring),
+            border: Border.all(
+              color: _resumeNoticeFocused ? ext.focusRing : Colors.transparent,
+              width: ring,
+            ),
+          ),
+          child: Padding(padding: EdgeInsets.all(ring), child: banner),
         ),
       ),
     );

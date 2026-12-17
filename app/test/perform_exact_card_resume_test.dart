@@ -10,16 +10,23 @@
 import 'package:compendium_core/compendium_core.dart';
 import 'package:drift/drift.dart' show driftRuntimeOptions;
 import 'package:material_ui/material_ui.dart';
-import 'package:flutter/rendering.dart' show RenderParagraph;
+import 'package:flutter/rendering.dart'
+    show RenderParagraph, SemanticsAction, SemanticsNode;
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:compendium_app/l10n/app_localizations_en.dart';
+import 'package:flutter/services.dart' show LogicalKeyboardKey;
+
 import 'package:compendium_app/src/data/active_dialect_scope.dart';
+import 'package:compendium_app/src/data/app_theme_scope.dart';
 import 'package:compendium_app/src/data/repositories_scope.dart';
 import 'package:compendium_app/src/screens/perform_card.dart';
 import 'package:compendium_app/src/screens/perform_program_screen.dart';
 import 'package:compendium_app/src/screens/program_summary_screen.dart';
 import 'package:compendium_app/src/search/collection_data.dart';
+import 'package:compendium_app/src/theme/app_theme_extension.dart';
+import 'package:compendium_app/src/theme/color_schemes.dart';
+import 'package:compendium_app/src/theme/wcag.dart';
 
 import 'support/announcements.dart';
 import 'support/fake_wakelock.dart';
@@ -152,7 +159,7 @@ int _seconds(WidgetTester tester, String key) {
   return parts.fold(0, (total, part) => total * 60 + part);
 }
 
-/// The evening clock and the slot timer, in seconds.
+/// The program clock and the slot timer, in seconds.
 ({int clock, int slot}) _timers(WidgetTester tester) => (
   clock: _seconds(tester, 'perform-clock'),
   slot: _seconds(tester, 'perform-slot-elapsed'),
@@ -160,7 +167,7 @@ int _seconds(WidgetTester tester, String key) {
 
 /// The clocks keep running while Perform closes and opens again, so a running
 /// resume is checked by the slot timer having kept its offset from the
-/// evening clock: it carried on from [before] rather than restarting.
+/// program clock: it carried on from [before] rather than restarting.
 void _expectSlotTimingKept(
   WidgetTester tester,
   ({int clock, int slot}) before,
@@ -183,6 +190,21 @@ bool _paused(WidgetTester tester) => tester
     .isSelected!;
 
 final _notice = find.byKey(const ValueKey('perform-resume-notice'));
+
+/// The focus node that makes the notice a keyboard stop.
+FocusNode _noticeFocus(WidgetTester tester) => tester
+    .widget<Focus>(
+      find.byWidgetPredicate(
+        (w) => w is Focus && w.focusNode?.debugLabel == 'perform-resume-notice',
+      ),
+    )
+    .focusNode!;
+
+ScrollPosition _noticeScroll(WidgetTester tester) => tester
+    .state<ScrollableState>(
+      find.descendant(of: _notice, matching: find.byType(Scrollable)),
+    )
+    .position;
 
 void main() {
   driftRuntimeOptions.dontWarnAboutMultipleDatabases = true;
@@ -280,7 +302,7 @@ void main() {
     await _pumpSummary(tester, repos);
     await _enter(tester);
     await tester.pump(const Duration(seconds: 15));
-    // Slot 2 then back, so the slot timer differs from the evening clock.
+    // Slot 2 then back, so the slot timer differs from the program clock.
     await _tap(tester, 'perform-next');
     await tester.pump(const Duration(seconds: 5));
     await _tap(tester, 'perform-prev');
@@ -299,7 +321,7 @@ void main() {
   });
 
   testWidgets('a dance replaced under the same slot id restarts the slot '
-      'timer and drops the mark, keeps the evening clock, and says so once', (
+      'timer and drops the mark, keeps the program clock, and says so once', (
     tester,
   ) async {
     final announcements = recordAnnouncements();
@@ -620,6 +642,54 @@ void main() {
         tester.getRect(find.byType(PerformCard)).height,
         greaterThanOrEqualTo(area * 0.5),
       );
+      // A screen reader gets the whole sentence as one node, not just what is
+      // visible, and switch access gets the scroll view's scroll action.
+      final semantics = tester.ensureSemantics();
+      expect(
+        find.bySemanticsLabel(_en.performResumeDanceChanged(2)),
+        findsOneWidget,
+      );
+      // The scroll view's node is the text's nearest ancestor with a scroll
+      // action ("scroll up" moves the content up, showing what is below).
+      SemanticsNode? node = tester.getSemantics(noticeText);
+      while (node != null &&
+          !node.getSemanticsData().hasAction(SemanticsAction.scrollUp)) {
+        node = node.parent;
+      }
+      expect(node, isNotNull, reason: 'no scroll action above the notice');
+      semantics.dispose();
+
+      // A keyboard user can reach it and scroll it with ↓ and Page Down; the
+      // card and the position stay put.
+      final focus = _noticeFocus(tester);
+      expect(focus.canRequestFocus, isTrue);
+      expect(focus.skipTraversal, isFalse);
+      focus.requestFocus();
+      await tester.pump();
+      expect(_noticeScroll(tester).pixels, 0);
+      await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
+      await tester.pump();
+      expect(_noticeScroll(tester).pixels, greaterThan(0));
+      for (var i = 0; i < 10; i++) {
+        await tester.sendKeyEvent(LogicalKeyboardKey.pageDown);
+      }
+      await tester.pump();
+      expect(
+        _noticeScroll(tester).pixels,
+        _noticeScroll(tester).maxScrollExtent,
+      );
+      // Pressing on past the end keeps the caller on this card.
+      expect(
+        _text(tester, 'perform-position'),
+        _en.performSlotPositionAlternate(2, 9, 2, 2),
+      );
+      expect(_notice, findsOneWidget);
+      for (var i = 0; i < 10; i++) {
+        await tester.sendKeyEvent(LogicalKeyboardKey.pageUp);
+      }
+      await tester.pump();
+      expect(_noticeScroll(tester).pixels, 0);
+
       // … and the rest of the notice scrolls into view, not cut off.
       final scroll = find.descendant(
         of: _notice,
@@ -632,5 +702,65 @@ void main() {
         lessThanOrEqualTo(noticeRect.bottom),
       );
     });
+
+    testWidgets('at 1× the notice fits, does not scroll and is no focus '
+        'stop', (tester) async {
+      await pumpScreen(
+        tester,
+        size: const Size(360, 740),
+        program: _program([
+          _slot('s1', danceId: 'd1'),
+          _slot('s2', danceId: 'd2'),
+        ]),
+        resume: PerformResumeState(
+          groupIndex: 1,
+          elapsedSeconds: 100,
+          slotStartSeconds: 40,
+          paused: true,
+          slotId: 's2',
+          slotContent: performSlotContent(_slot('s2', danceId: 'd5')),
+          primarySlotId: 's2',
+        ),
+      );
+      expect(tester.takeException(), isNull);
+      expect(_notice, findsOneWidget);
+      expect(_noticeScroll(tester).maxScrollExtent, 0);
+      expect(_noticeFocus(tester).canRequestFocus, isFalse);
+      expect(_noticeFocus(tester).skipTraversal, isTrue);
+    });
+  });
+
+  test('the notice reads at AA in every built-in palette and the stage '
+      'theme', () {
+    final schemes = {
+      'stage (high contrast)': AppColorSchemes.highContrast,
+      'system light': AppColorSchemes.light,
+      'system dark': AppColorSchemes.dark,
+      for (final selection in AppThemeSelection.values)
+        if (selection.scheme case final scheme?) selection.name: scheme,
+    };
+    expect(schemes.length, greaterThan(30));
+    for (final MapEntry(key: name, value: scheme) in schemes.entries) {
+      // Text and the info icon share onSecondaryContainer.
+      expect(
+        Wcag.contrastRatio(
+          scheme.onSecondaryContainer,
+          scheme.secondaryContainer,
+        ),
+        greaterThanOrEqualTo(Wcag.aaText),
+        reason: '$name: notice text',
+      );
+      // The app's focus ring, drawn outside the banner with a gap, against
+      // the surface round it.
+      final ring = AppThemeExtension.fromColorScheme(
+        scheme,
+        highContrast: scheme == AppColorSchemes.highContrast,
+      ).focusRing;
+      expect(
+        Wcag.contrastRatio(ring, scheme.surface),
+        greaterThanOrEqualTo(Wcag.aaNonText),
+        reason: '$name: focus ring on the surface',
+      );
+    }
   });
 }

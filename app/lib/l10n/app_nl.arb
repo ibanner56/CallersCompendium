@@ -7010,17 +7010,17 @@
   "@performSlotPositionAlternate": {
     "x-sourceSha256": "07a04a22b18f4842fe2d1bff604ec2610d2ec93d72ad4cfd7ca2b108de6474cb"
   },
-  "performResumeDanceChanged": "De dans in slot {slot} is gewijzigd sinds je wegging, dus de timer is opnieuw gestart. De klok van de avond blijft bewaard.",
+  "performResumeDanceChanged": "De dans in slot {slot} is gewijzigd sinds je wegging, dus de slottimer is opnieuw gestart. De programmaklok blijft bewaard.",
   "@performResumeDanceChanged": {
-    "x-sourceSha256": "c05866f2cd53ea25b73c70591517185c747e4493a8acbbf0961f53b3fef913fa"
+    "x-sourceSha256": "9db8a64c65bdd3b7f07f7518f2f8563094ab683c986c5644f404d7da1ae826d2"
   },
-  "performResumeSlotChanged": "Slot {slot} is gewijzigd sinds je wegging, dus de timer is opnieuw gestart. De klok van de avond blijft bewaard.",
+  "performResumeSlotChanged": "Slot {slot} is gewijzigd sinds je wegging, dus de slottimer is opnieuw gestart. De programmaklok blijft bewaard.",
   "@performResumeSlotChanged": {
-    "x-sourceSha256": "c295cf1e5722e0d8c77759fcf020bcaf6ff926ef1979b35e5c013618e53d6cbb"
+    "x-sourceSha256": "60608682e5e1e58356e73c3374c12901bc3bffa34d0fd8addef29b7c51147b97"
   },
-  "performResumeSlotRemoved": "De kaart die je liet zien staat niet meer in het programma, dus dit is slot {slot}, met de timer opnieuw gestart. De klok van de avond blijft bewaard.",
+  "performResumeSlotRemoved": "De kaart die je liet zien staat niet meer in het programma, dus dit is slot {slot}, met de slottimer opnieuw gestart. De programmaklok blijft bewaard.",
   "@performResumeSlotRemoved": {
-    "x-sourceSha256": "a5f7ee083fc10a76b4bd8ab2112d2c93143567dd2e3e5f14daf0d71a542822e4"
+    "x-sourceSha256": "9179aab3bd2eea8a4b3a1efd5b0d4330e5ce2163cd1a5acff20fa25970388235"
   },
   "performProgramClockLabel": "Programma",
   "@performProgramClockLabel": {

@@ -10652,22 +10652,22 @@ abstract class AppLocalizations {
     int alternates,
   );
 
-  /// Notice shown on the Perform card, and announced once to screen readers, when the caller returns to Perform and the slot they were showing now holds a different dance (the program was edited while they were away). Only that slot's timer restarted; the clock for the whole evening carried on.
+  /// Notice shown on the Perform card, and announced once to screen readers, when the caller returns to Perform and the slot they were showing now holds a different dance (the program was edited while they were away). Only that slot's timer restarted; the program clock, which times the whole evening, carried on. 'Slot timer' and 'program clock' name the footer's two clocks: use the same words as performSlotClockLabel and performProgramClockLabel.
   ///
   /// In en, this message translates to:
-  /// **'The dance in slot {slot} changed since you left, so its timer restarted. The evening clock is kept.'**
+  /// **'The dance in slot {slot} changed since you left, so its slot timer restarted. The program clock is kept.'**
   String performResumeDanceChanged(int slot);
 
-  /// Notice shown on the Perform card, and announced once to screen readers, when the caller returns to Perform and the slot they were showing (a break or a text slot, with no dance) now holds different text. Only that slot's timer restarted; the clock for the whole evening carried on.
+  /// Notice shown on the Perform card, and announced once to screen readers, when the caller returns to Perform and the slot they were showing (a break or a text slot, with no dance) now holds different text. Only that slot's timer restarted; the program clock, which times the whole evening, carried on. 'Slot timer' and 'program clock' name the footer's two clocks: use the same words as performSlotClockLabel and performProgramClockLabel.
   ///
   /// In en, this message translates to:
-  /// **'Slot {slot} changed since you left, so its timer restarted. The evening clock is kept.'**
+  /// **'Slot {slot} changed since you left, so its slot timer restarted. The program clock is kept.'**
   String performResumeSlotChanged(int slot);
 
-  /// Notice shown on the Perform card, and announced once to screen readers, when the caller returns to Perform and the dance or text they were showing has been removed from the program, so Perform opened the nearest remaining slot instead. That slot's timer starts from zero; the clock for the whole evening carried on.
+  /// Notice shown on the Perform card, and announced once to screen readers, when the caller returns to Perform and the dance or text they were showing has been removed from the program, so Perform opened the nearest remaining slot instead. That slot's timer starts from zero; the program clock, which times the whole evening, carried on. 'Slot timer' and 'program clock' name the footer's two clocks: use the same words as performSlotClockLabel and performProgramClockLabel.
   ///
   /// In en, this message translates to:
-  /// **'The card you were showing is no longer in the program, so this is slot {slot}, with its timer restarted. The evening clock is kept.'**
+  /// **'The card you were showing is no longer in the program, so this is slot {slot}, with its slot timer restarted. The program clock is kept.'**
   String performResumeSlotRemoved(int slot);
 
   /// Short visible label in the program Perform footer, shown before the clock that times the whole program (the evening). Keep it to one short word; the footer is narrow.

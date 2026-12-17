@@ -6789,17 +6789,17 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String performResumeDanceChanged(int slot) {
-    return '終了後にスロット $slot のダンスが変更されたため、このスロットのタイマーを最初からやり直しました。夜全体の時計はそのままです。';
+    return '終了後にスロット $slot のダンスが変更されたため、スロットのタイマーを最初からやり直しました。プログラムの時計はそのままです。';
   }
 
   @override
   String performResumeSlotChanged(int slot) {
-    return '終了後にスロット $slot が変更されたため、このスロットのタイマーを最初からやり直しました。夜全体の時計はそのままです。';
+    return '終了後にスロット $slot が変更されたため、スロットのタイマーを最初からやり直しました。プログラムの時計はそのままです。';
   }
 
   @override
   String performResumeSlotRemoved(int slot) {
-    return '表示していたカードはプログラムから削除されたため、スロット $slot を表示しています。このスロットのタイマーは最初からやり直しました。夜全体の時計はそのままです。';
+    return '表示していたカードはプログラムから削除されたため、スロット $slot を表示しています。スロットのタイマーは最初からやり直しました。プログラムの時計はそのままです。';
   }
 
   @override
