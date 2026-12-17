@@ -267,6 +267,7 @@ void main() {
       String? callerNote,
       bool autoSize = false,
       VoidCallback? onShowWalkthrough,
+      bool walkthroughOpen = false,
       Size size = const Size(1400, 2400),
     }) async {
       await tester.binding.setSurfaceSize(size);
@@ -288,6 +289,7 @@ void main() {
                 autoSize: autoSize,
                 callerNote: callerNote,
                 onShowWalkthrough: onShowWalkthrough,
+                walkthroughOpen: walkthroughOpen,
               ),
             ),
           ),
@@ -528,15 +530,32 @@ void main() {
         });
       }
 
-      testWidgets('no button without a handler (overlay already open)', (
-        tester,
-      ) async {
+      testWidgets('no button without a handler', (tester) async {
         await pumpCard(
           tester,
           _dance().copyWith(walkthrough: 'Slow circle left'),
         );
         expect(find.text(pointer), findsOneWidget);
         expect(find.text('Show walkthrough'), findsNothing);
+      });
+
+      testWidgets('open overlay: the button keeps its place, disabled', (
+        tester,
+      ) async {
+        final dance = _dance().copyWith(walkthrough: 'Slow circle left');
+        await pumpCard(tester, dance, onShowWalkthrough: () {});
+        final button = find.byKey(
+          const ValueKey('perform-card-show-walkthrough'),
+        );
+        final closed = tester.getRect(button);
+        await pumpCard(
+          tester,
+          dance,
+          onShowWalkthrough: () {},
+          walkthroughOpen: true,
+        );
+        expect(tester.getRect(button), closed);
+        expect(tester.widget<TextButton>(button).onPressed, isNull);
       });
 
       testWidgets('unreadable figures get no pointer', (tester) async {

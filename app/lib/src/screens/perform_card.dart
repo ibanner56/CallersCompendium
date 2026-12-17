@@ -215,6 +215,7 @@ class PerformCard extends StatelessWidget {
     this.scaleOverride,
     this.onScaleChanged,
     this.onShowWalkthrough,
+    this.walkthroughOpen = false,
   });
 
   final Dance dance;
@@ -229,6 +230,11 @@ class PerformCard extends StatelessWidget {
   /// whose figures are empty points at its walkthrough with a button that
   /// calls this; null leaves the pointer line without a button.
   final VoidCallback? onShowWalkthrough;
+
+  /// Whether the walkthrough overlay is open. The pointer's button stays in the
+  /// layout, disabled, so the card's height, and so its auto-fit, does not
+  /// depend on the overlay.
+  final bool walkthroughOpen;
 
   /// Whether the card names the dance's form beside its formation, as a
   /// program that mixes forms names it on every row (ADR-006 S5).
@@ -336,6 +342,7 @@ class PerformCard extends StatelessWidget {
                 _NoFiguresNote(
                   hasWalkthrough: hasWalkthrough,
                   onShowWalkthrough: onShowWalkthrough,
+                  walkthroughOpen: walkthroughOpen,
                 ),
               ] else ...[
                 BarTimingScope.forDance(
@@ -1400,10 +1407,12 @@ class _NoFiguresNote extends StatelessWidget {
   const _NoFiguresNote({
     required this.hasWalkthrough,
     required this.onShowWalkthrough,
+    required this.walkthroughOpen,
   });
 
   final bool hasWalkthrough;
   final VoidCallback? onShowWalkthrough;
+  final bool walkthroughOpen;
 
   @override
   Widget build(BuildContext context) {
@@ -1434,7 +1443,7 @@ class _NoFiguresNote extends StatelessWidget {
         // The control band's own handler, so this opens the one overlay.
         TextButton.icon(
           key: const ValueKey('perform-card-show-walkthrough'),
-          onPressed: onShow,
+          onPressed: walkthroughOpen ? null : onShow,
           icon: const Icon(Icons.menu_book_outlined),
           style: TextButton.styleFrom(minimumSize: const Size(48, 48)),
           label: _atLeastOsBodySize(

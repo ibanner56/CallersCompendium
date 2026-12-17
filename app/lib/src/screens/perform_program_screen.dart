@@ -2152,15 +2152,14 @@ class _PerformProgramScreenState extends State<PerformProgramScreen>
           scrollController: prewarm ? null : _cardScroll,
           // A dance in Recently deleted names no form, as in the builder.
           showForm: _mixesForms && !dance.isDeleted,
-          // Hidden while the overlay is open, so only one control opens or
-          // closes it at a time. Focus returns to the body, which the arrow
-          // keys are handled under, as the single-dance screen does.
-          onShowWalkthrough: _showWalkthrough
-              ? null
-              : () {
-                  _toggleWalkthrough();
-                  _focusNode.requestFocus();
-                },
+          // Disabled while the overlay is open, so only one control opens or
+          // closes it at a time without the card's height changing. Focus
+          // returns to the body, as the single-dance screen does.
+          walkthroughOpen: _showWalkthrough,
+          onShowWalkthrough: () {
+            _toggleWalkthrough();
+            _focusNode.requestFocus();
+          },
         );
       }
     }

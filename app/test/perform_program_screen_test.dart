@@ -527,10 +527,14 @@ void main() {
       );
       await tester.pumpAndSettle();
       expect(find.byType(PerformWalkthroughOverlay), findsOneWidget);
-      // The pointer button is gone while the overlay is open.
+      // The pointer button keeps its place, disabled, while the overlay is open.
       expect(
-        find.byKey(const ValueKey('perform-card-show-walkthrough')),
-        findsNothing,
+        tester
+            .widget<TextButton>(
+              find.byKey(const ValueKey('perform-card-show-walkthrough')),
+            )
+            .onPressed,
+        isNull,
       );
       await tester.tap(
         find.byKey(const ValueKey('perform-walkthrough-toggle')),
