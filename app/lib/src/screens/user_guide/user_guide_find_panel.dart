@@ -22,7 +22,7 @@ enum GuideFindScope {
 /// **All guides** tabs, a count line, and the results.
 ///
 /// **This guide** searches the open guide's text and lists one row per section
-/// that contains the words: its heading, a snippet with the first match marked,
+/// that contains the words: its heading, a snippet around the first match,
 /// and how many matches the section holds. **All guides** searches the
 /// headings of every bundled guide, never their text, and lists one row per
 /// heading with the guide's name underneath; when no heading matches, its one
@@ -384,35 +384,6 @@ class _CountLine extends StatelessWidget {
   }
 }
 
-/// [text] with [mark] marked: bold, on the primary-container tint, in the
-/// colour drawn for that tint, so the marked letters keep their contrast in
-/// every theme and the mark does not rest on colour alone.
-TextSpan guideMarkedText(
-  BuildContext context,
-  String text,
-  GuideTextRange mark, {
-  TextStyle? style,
-}) {
-  final scheme = Theme.of(context).colorScheme;
-  final start = mark.start.clamp(0, text.length);
-  final end = mark.end.clamp(start, text.length);
-  return TextSpan(
-    style: style,
-    children: [
-      TextSpan(text: text.substring(0, start)),
-      TextSpan(
-        text: text.substring(start, end),
-        style: TextStyle(
-          fontWeight: FontWeight.w700,
-          color: scheme.onPrimaryContainer,
-          backgroundColor: scheme.primaryContainer,
-        ),
-      ),
-      TextSpan(text: text.substring(end)),
-    ],
-  );
-}
-
 /// A section of the open guide: heading, snippet, and its match count.
 class _SectionRow extends StatelessWidget {
   const _SectionRow({required this.hit, required this.onTap});
@@ -444,9 +415,9 @@ class _SectionRow extends StatelessWidget {
   }
 }
 
-/// A section result's snippet: one line, as drawn, when the match fits on it;
-/// otherwise as many lines as the match needs (a long query, large text), so
-/// the match itself is never cut off by the ellipsis.
+/// A section result's snippet: one line, as drawn, when the matched words fit
+/// on it; otherwise as many lines as they need (a long query, large text), so
+/// the words searched for are never cut off by the ellipsis.
 class _Snippet extends StatelessWidget {
   const _Snippet({required this.hit});
 
@@ -457,10 +428,10 @@ class _Snippet extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final span = guideMarkedText(
-      context,
-      hit.snippet,
-      hit.mark,
+    // Plain text: the match is not marked (the maintainer deferred all
+    // highlighting of matches, 2026-12-17).
+    final span = TextSpan(
+      text: hit.snippet,
       style: DefaultTextStyle.of(context).style,
     );
     return LayoutBuilder(
@@ -478,7 +449,7 @@ class _Snippet extends StatelessWidget {
               Offset(constraints.maxWidth, painter.height - 1),
             )
             .offset;
-        final fits = !painter.didExceedMaxLines || lastShown >= hit.mark.end;
+        final fits = !painter.didExceedMaxLines || lastShown >= hit.match.end;
         painter.dispose();
         return Text.rich(
           span,
@@ -503,7 +474,7 @@ class _HeadingRow extends StatelessWidget {
     final theme = Theme.of(context);
     return ListTile(
       key: ValueKey('user-guide-find-heading-${hit.docId}#${hit.section.slug}'),
-      title: Text.rich(guideMarkedText(context, hit.section.heading, hit.mark)),
+      title: Text(hit.section.heading),
       subtitle: Text(
         hit.guideTitle,
         style: TextStyle(color: theme.colorScheme.onSurfaceVariant),

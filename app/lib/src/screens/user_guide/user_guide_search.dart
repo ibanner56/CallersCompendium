@@ -141,7 +141,7 @@ typedef GuideTextRange = ({int start, int end});
 /// [text] folded for matching (lower case, accents removed, every run of
 /// whitespace one space), with a map from each folded code unit back to the
 /// span of [text] it came from, so a match found in the folded text can be
-/// marked in the original.
+/// placed in the original.
 class FoldedText {
   FoldedText._(this.text, this.folded, this._starts, this._ends);
 
@@ -162,7 +162,7 @@ class FoldedText {
         final fold = foldForSearch(char);
         if (fold.isEmpty) {
           // A combining mark: it belongs to the character before it, so a
-          // marked match covers the whole accented letter.
+          // match's span in the original covers the whole accented letter.
           if (ends.isNotEmpty && !pendingSpace) ends[ends.length - 1] = end;
         } else {
           if (pendingSpace && folded.isNotEmpty) {
@@ -228,7 +228,7 @@ class GuideSectionHit {
     required this.section,
     required this.count,
     required this.snippet,
-    required this.mark,
+    required this.match,
   });
 
   final GuideSection section;
@@ -240,8 +240,9 @@ class GuideSectionHit {
   /// was cut, on one line.
   final String snippet;
 
-  /// The first occurrence within [snippet].
-  final GuideTextRange mark;
+  /// Where the first occurrence sits within [snippet], so the row can keep
+  /// it on screen. It is not marked.
+  final GuideTextRange match;
 }
 
 /// Every section of [outline] that contains [query], in document order. Case
@@ -254,13 +255,13 @@ List<GuideSectionHit> findInGuide(GuideOutline outline, String query) {
     final folded = FoldedText(section.text);
     final found = folded.matches(q);
     if (found.isEmpty) continue;
-    final (snippet, mark) = _snippet(section.text, found.first);
+    final (snippet, match) = _snippet(section.text, found.first);
     hits.add(
       GuideSectionHit(
         section: section,
         count: found.length,
         snippet: snippet,
-        mark: mark,
+        match: match,
       ),
     );
   }
@@ -297,12 +298,12 @@ const int _snippetTail = 64;
   // One line: every run of space and line breaks between blocks becomes one
   // space, keeping the match's place.
   final flat = StringBuffer(lead);
-  var markStart = 0;
-  var markEnd = 0;
+  var matchStart = 0;
+  var matchEnd = 0;
   var inSpace = false;
   for (var i = start; i < end; i++) {
-    if (i == match.start) markStart = flat.length;
-    if (i == match.end) markEnd = flat.length;
+    if (i == match.start) matchStart = flat.length;
+    if (i == match.end) matchEnd = flat.length;
     final unit = text.codeUnitAt(i);
     final space = unit == 0x20 || unit == 0x09 || unit == 0x0A || unit == 0x0D;
     if (space) {
@@ -313,12 +314,12 @@ const int _snippetTail = 64;
       inSpace = false;
     }
   }
-  if (match.end >= end) markEnd = flat.length;
+  if (match.end >= end) matchEnd = flat.length;
   // No stray space where the snippet reaches the end of its section.
   var shown = flat.toString().trimRight();
-  if (markEnd > shown.length) markEnd = shown.length;
+  if (matchEnd > shown.length) matchEnd = shown.length;
   shown += tail;
-  return (shown, (start: markStart, end: markEnd));
+  return (shown, (start: matchStart, end: matchEnd));
 }
 
 /// A heading of a bundled guide that contains the query.
@@ -327,7 +328,6 @@ class GuideHeadingHit {
     required this.docId,
     required this.guideTitle,
     required this.section,
-    required this.mark,
   });
 
   final String docId;
@@ -336,9 +336,6 @@ class GuideHeadingHit {
   final String guideTitle;
 
   final GuideSection section;
-
-  /// The first occurrence within the heading.
-  final GuideTextRange mark;
 }
 
 /// A bundled guide's [outline] and the name it is shown under.
@@ -364,14 +361,12 @@ List<GuideHeadingHit> findHeadings(
   final hits = <GuideHeadingHit>[];
   for (final entry in ordered) {
     for (final section in entry.outline.sections) {
-      final found = FoldedText(section.heading).matches(q);
-      if (found.isEmpty) continue;
+      if (FoldedText(section.heading).matches(q).isEmpty) continue;
       hits.add(
         GuideHeadingHit(
           docId: entry.docId,
           guideTitle: entry.title,
           section: section,
-          mark: found.first,
         ),
       );
     }

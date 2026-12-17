@@ -6,12 +6,10 @@ import 'package:flutter_markdown_plus/flutter_markdown_plus.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
-import 'package:compendium_app/src/data/app_theme_scope.dart';
 import 'package:compendium_app/src/screens/user_guide/user_guide_doc_view.dart';
 import 'package:compendium_app/src/screens/user_guide/user_guide_find_panel.dart';
 import 'package:compendium_app/src/screens/user_guide/user_guide_screen.dart';
 import 'package:compendium_app/src/screens/user_guide/user_guide_search.dart';
-import 'package:compendium_app/src/theme/wcag.dart';
 import 'package:compendium_app/src/widgets/app_shortcuts.dart';
 
 import '../../support/announcements.dart';
@@ -235,18 +233,19 @@ bool _onScreen(WidgetTester tester, String text) {
   return rect.top >= view.top - 1 && rect.bottom <= view.bottom + 1;
 }
 
-/// Every section snippet on screen shows its whole match, not an ellipsis in
-/// its place.
-void expectSnippetsShowTheirMatch(WidgetTester tester) {
+/// Every section snippet on screen shows the whole of [query] (ASCII, as the
+/// fixtures are), not an ellipsis in its place.
+void expectSnippetsShowTheirMatch(WidgetTester tester, String query) {
   final snippets = find.byWidgetPredicate(
     (w) => w is Text && '${w.key}'.contains('user-guide-find-snippet-'),
   );
   expect(snippets, findsWidgets);
   for (final element in snippets.evaluate()) {
     final span = (element.widget as Text).textSpan! as TextSpan;
-    final parts = span.children!.cast<TextSpan>();
-    final start = parts[0].text!.length;
-    final end = start + parts[1].text!.length;
+    final text = span.toPlainText();
+    final start = text.toLowerCase().indexOf(query.toLowerCase());
+    expect(start, isNonNegative, reason: text);
+    final end = start + query.length;
     final paragraph = element.renderObject! as RenderParagraph;
     // The last character drawn before the ellipsis, or the end.
     final lastShown = paragraph
@@ -254,7 +253,7 @@ void expectSnippetsShowTheirMatch(WidgetTester tester) {
           Offset(paragraph.size.width, paragraph.size.height - 1),
         )
         .offset;
-    expect(end, lessThanOrEqualTo(lastShown), reason: span.toPlainText());
+    expect(end, lessThanOrEqualTo(lastShown), reason: text);
   }
 }
 
@@ -285,7 +284,7 @@ void main() {
       ]);
       final first = hits[1];
       expect(
-        first.snippet.substring(first.mark.start, first.mark.end),
+        first.snippet.substring(first.match.start, first.match.end),
         'swing',
       );
     });
@@ -311,7 +310,7 @@ void main() {
     test('a snippet at the end of its section has no trailing space', () {
       final hit = findInGuide(GuideOutline.parse(_dances), 'to see').single;
       expect(hit.snippet, 'Quiet Nothing to see.');
-      expect(hit.snippet.substring(hit.mark.start, hit.mark.end), 'to see');
+      expect(hit.snippet.substring(hit.match.start, hit.match.end), 'to see');
     });
 
     test('raw HTML in a guide (comments, markers) is not searched', () {
@@ -907,7 +906,7 @@ void main() {
       await _type(tester, 'long guide');
       expect(tester.takeException(), isNull);
 
-      expectSnippetsShowTheirMatch(tester);
+      expectSnippetsShowTheirMatch(tester, 'long guide');
 
       for (final tab in ['This guide', 'All guides']) {
         final text = find.text(tab);
@@ -949,35 +948,11 @@ void main() {
       await _pumpGuide(tester);
       await _openFind(tester);
       await _type(tester, 'balance and swing counts as one figure');
-      expectSnippetsShowTheirMatch(tester);
+      expectSnippetsShowTheirMatch(
+        tester,
+        'balance and swing counts as one figure',
+      );
     });
-  });
-
-  group('The marked match', () {
-    for (final selection in AppThemeSelection.values.where((s) => s.isPinned)) {
-      testWidgets('keeps text contrast and is not colour alone: '
-          '${selection.name}', (tester) async {
-        final scheme = selection.scheme!;
-        late TextSpan span;
-        await tester.pumpWidget(
-          MaterialApp(
-            theme: ThemeData(colorScheme: scheme),
-            home: Builder(
-              builder: (context) {
-                span = guideMarkedText(context, 'a swing', (start: 2, end: 7));
-                return const SizedBox.shrink();
-              },
-            ),
-          ),
-        );
-        final mark = (span.children![1] as TextSpan).style!;
-        expect(
-          Wcag.contrastRatio(mark.color!, mark.backgroundColor!),
-          greaterThanOrEqualTo(Wcag.aaText),
-        );
-        expect(mark.fontWeight, FontWeight.w700);
-      });
-    }
   });
 }
 
