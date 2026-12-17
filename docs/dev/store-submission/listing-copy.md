@@ -22,7 +22,7 @@ file.
 | App name | Both | 30 | `Caller's Compendium` |
 | Subtitle | Apple | 30 | `Organize & call dances` |
 | Short description | Play | 80 | `A local-first organizer for dance callers—catalog, program, and perform.` |
-| Promotional text | Apple | 170 | `An open-source dance organizer for Contra, ECD, and Squares callers. Catalog your dances, build set lists, and call from a large-print stage view—completely free.` |
+| Promotional text | Apple | 170 | `New in 1.0: bring your dances across from Dance Organiser, share a dance as a QR code, and start from free published collections. Open source, offline, no account.` |
 
 `Caller's Compendium` = 19 chars. `Organize & call dances` = 22. `The caller's notebook` = 21. The short
 description above is 72 chars. Verify counts in the console before saving.
@@ -68,7 +68,7 @@ PROGRAMS
 - See the shape of your evening with a programming matrix computed from the
   choreography itself.
 - Build a program from a plain title list or straight from a ContraDB event.
-- Duplicate a good set to reuse it; print or share a program with all its dances.
+- Duplicate a good set to reuse it.
 
 PERFORM MODE
 - A large-print, high-contrast, stage-ready calling view.
@@ -82,9 +82,20 @@ YOUR TERMS (DIALECT)
   portable. Create and quick-switch named dialects per gig.
 
 IMPORTS
-- Bring dances in from The Caller's Box, ContraDB, and Caller's Companion, or from
-  a Caller's Compendium file, a spreadsheet or a text file — through a
-  review-and-commit queue you can undo.
+- Moving from Dance Organiser or Caller's Companion? Bring your library
+  across: your dances, plus Dance Organiser's events and Caller's Companion's
+  sets as programs.
+- Bring dances in from The Caller's Box and ContraDB, or from a Caller's
+  Compendium file, a spreadsheet or a text file — through a review-and-commit
+  queue you can undo.
+- Start from published collections: free, signed sets of dances you can browse
+  and import, each dance marked with the collection it came from.
+- Import your gigs from your online calendar as draft programs.
+
+SHARE
+- Show a dance as a QR code; another caller scans it and the dance opens
+  ready to import. The code is read on the phone, and nothing is uploaded.
+- Send a dance or a whole program as a file, or print it.
 
 YOUR DATA STAYS YOURS
 - Local-first: your collection lives on your device and the app works fully
@@ -121,6 +132,17 @@ across browsing, editing, and sharing. Your collection stays on your device,
 apart from optional Device Sync and your device's own backup — no account, no
 telemetry. Please send feedback from within TestFlight / Play, or on
 GitHub. Tell us your device, the version, and what you were doing.
+```
+
+For the 1.0 release on Play open testing (Apple shows no "What's new" on an
+app's first App Store version):
+
+```
+Caller's Compendium 1.0. This release gives English country dances a tempo,
+mirror figures and many more figures read from imports, and contra and square
+dances more of theirs. Recent betas added Dance Organiser imports, dance codes
+you can show and scan, and gigs imported from your calendar. Your collection stays on your device, apart from optional
+Device Sync and your device's own backup — no account, no telemetry.
 ```
 
 ## TestFlight "Test Information" (Apple, external testing)
@@ -269,9 +291,20 @@ country and square dance callers.
   sync setting), used for user-initiated imports, browsing or importing published collections, an opt-in (off by
   default) update check, an opt-in (off by default) calendar import at startup,
   and Device Sync when the user enables it.
-- To exercise an import network feature: open Import and paste a ContraDB program
-  URL (e.g. https://contradb.com/programs/1) or a Caller's Box dance id, then
+- To exercise an import network feature: open Import (Collection > Import
+  dances, or Settings > General > Import...) and paste a ContraDB program URL
+  (e.g. https://contradb.com/programs/1) or a Caller's Box dance id, then
   review and commit. Nothing is uploaded — imports only fetch.
+- Published collections: Settings > General > Published collections lists
+  free, signed dance collections from the project's own server; pick one and
+  import it. Each is checked against its signature before it is offered.
+- Dance codes: open any dance, then its Export menu (the share icon; on a
+  phone, under More actions) > Show code to show it as a QR code. On a second device, Import > Scan a dance code reads it
+  and opens the dance for review. Both work offline.
+- The Dance Organiser import reads a DanceOrg.mdb file from Colin Hume's
+  Windows program. It needs that file on the device, so a reviewer without one
+  can skip it; choosing any other file shows a "not a Dance Organiser
+  database" message and imports nothing.
 - Device Sync is disabled by default. When a user enables it and connects a store,
   the app then syncs automatically, transferring
   configured application settings, choreography, and programming content to an 
