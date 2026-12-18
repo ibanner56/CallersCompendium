@@ -1,6 +1,9 @@
 import 'dart:async';
 import 'dart:convert';
 
+import 'package:compendium_app/src/data/app_theme_scope.dart';
+import 'package:compendium_app/src/theme/app_theme.dart';
+import 'package:compendium_app/src/theme/wcag.dart';
 import 'package:compendium_app/src/update/retirement_banner.dart';
 import 'package:compendium_app/src/update/semver.dart';
 import 'package:compendium_app/src/update/update_config.dart';
@@ -10,6 +13,7 @@ import 'package:compendium_app/src/update/update_scope.dart';
 import 'package:compendium_app/src/update/update_service.dart';
 import 'package:compendium_core/compendium_core.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:flutter/rendering.dart' show RenderParagraph;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 
@@ -315,6 +319,65 @@ void main() {
         find.textContaining('ended on Sunday, January 31, 2027'),
         findsOneWidget,
       );
+    });
+
+    // After the date the banner is drawn on the error container; its
+    // actions take that fill's own foreground (#3118), not the theme's
+    // primary, which reads at 1.30:1 on it in High contrast.
+    testWidgets('after the date its actions clear 4.5:1 on the banner, in '
+        'every theme', (tester) async {
+      final repos = openTestRepositories();
+      final body = ValueNotifier<String?>(
+        _manifest('0.8.0', retirements: _retire070),
+      );
+      final controller = _controller(repos, body, now: DateTime(2027, 2, 1));
+      addTearDown(controller.dispose);
+      await controller.checkNow();
+      final failures = <String>[];
+      var themes = 0;
+      for (final s in AppThemeSelection.values) {
+        if (s.scheme == null) continue;
+        themes++;
+        final theme = s.isHighContrast
+            ? AppTheme.highContrast
+            : AppTheme.fromScheme(s.scheme!);
+        await tester.pumpWidget(
+          MaterialApp(
+            key: ValueKey(s),
+            theme: theme,
+            localizationsDelegates: testLocalizationsDelegates,
+            supportedLocales: testSupportedLocales,
+            home: Scaffold(
+              body: UpdateScope(
+                controller: controller,
+                child: const RetirementBanner(),
+              ),
+            ),
+          ),
+        );
+        final fill = Color.alphaBlend(
+          theme.colorScheme.errorContainer,
+          theme.colorScheme.surface,
+        );
+        for (final key in const [
+          'retirement-banner-later',
+          'retirement-banner-update',
+        ]) {
+          final label = tester.renderObject<RenderParagraph>(
+            find.descendant(
+              of: find.byKey(ValueKey(key)),
+              matching: find.byType(RichText),
+            ),
+          );
+          final color = label.text.style!.color!;
+          final ratio = Wcag.contrastRatio(Color.alphaBlend(color, fill), fill);
+          if (ratio < Wcag.aaText) {
+            failures.add('${s.name} $key: ${ratio.toStringAsFixed(2)}:1');
+          }
+        }
+      }
+      expect(themes, 34);
+      expect(failures, isEmpty);
     });
 
     testWidgets('"Get update" opens the newer release the check found', (
