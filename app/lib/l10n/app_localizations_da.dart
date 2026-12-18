@@ -5919,6 +5919,19 @@ class AppLocalizationsDa extends AppLocalizations {
       'Endnu ikke inkluderet i noget program.';
 
   @override
+  String danceCallingHistoryNoneCounts(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          'In $count programs, but none of them counts under your calling history settings.',
+      one:
+          'In 1 program, but it doesn\'t count under your calling history settings.',
+    );
+    return '$_temp0 About calling history explains why.';
+  }
+
+  @override
   String get danceCallingHistoryError =>
       'Kunne ikke indlæse calling-historikken. Intet blev ændret. Prøv igen.';
 

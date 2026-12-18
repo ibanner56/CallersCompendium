@@ -116,8 +116,8 @@ void main() {
     final noneCounts = find.byKey(const ValueKey('calling-history-none-counts'));
     final neverIncluded = find.byKey(const ValueKey('calling-history-empty'));
     const noneCountsText =
-        'In 1 program, but none counts under your calling history settings. '
-        'About calling history explains why.';
+        "In 1 program, but it doesn't count under your calling history "
+        'settings. About calling history explains why.';
 
     testWidgets('no program at all: not yet included in any program', (
       tester,
@@ -253,8 +253,8 @@ void main() {
       // Two programs, counted once each however many slots hold the dance.
       expect(
         find.text(
-          'In 2 programs, but none counts under your calling history '
-          'settings. About calling history explains why.',
+          'In 2 programs, but none of them counts under your calling '
+          'history settings. About calling history explains why.',
         ),
         findsOne,
       );

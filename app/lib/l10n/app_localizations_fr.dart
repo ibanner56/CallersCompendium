@@ -5995,6 +5995,19 @@ class AppLocalizationsFr extends AppLocalizations {
   String get danceCallingHistoryEmpty => 'Pas encore inclus dans un programme.';
 
   @override
+  String danceCallingHistoryNoneCounts(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          'In $count programs, but none of them counts under your calling history settings.',
+      one:
+          'In 1 program, but it doesn\'t count under your calling history settings.',
+    );
+    return '$_temp0 About calling history explains why.';
+  }
+
+  @override
   String get danceCallingHistoryError =>
       'Impossible de charger l’historique des appels. Rien n’a été modifié. Réessayez.';
 

@@ -8955,6 +8955,12 @@ abstract class AppLocalizations {
   /// **'Not yet included in any program.'**
   String get danceCallingHistoryEmpty;
 
+  /// Dance detail ▸ Calling history, shown instead of the 'not yet included in any program' empty state when live programs contain the dance but the calling history settings in force (require mark performed, require an event date, caller scope, the alternate rule) count none of them. 'About calling history' is the button beside the section heading.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{In 1 program, but it doesn\'t count under your calling history settings.} other{In {count} programs, but none of them counts under your calling history settings.}} About calling history explains why.'**
+  String danceCallingHistoryNoneCounts(int count);
+
   /// Shown in the calling-history section when its query fails, instead of the empty state — which would otherwise claim the dance has never been called.
   ///
   /// In en, this message translates to:

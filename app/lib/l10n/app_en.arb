@@ -7733,6 +7733,16 @@
   "@danceCallingHistoryEmpty": {
     "description": "Empty state for the calling-history section when the dance is in no program."
   },
+  "danceCallingHistoryNoneCounts": "{count, plural, =1{In 1 program, but it doesn't count under your calling history settings.} other{In {count} programs, but none of them counts under your calling history settings.}} About calling history explains why.",
+  "@danceCallingHistoryNoneCounts": {
+    "description": "Dance detail ▸ Calling history, shown instead of the 'not yet included in any program' empty state when live programs contain the dance but the calling history settings in force (require mark performed, require an event date, caller scope, the alternate rule) count none of them. 'About calling history' is the button beside the section heading.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "2"
+      }
+    }
+  },
   "danceCallingHistoryError": "Couldn't load the calling history. Nothing was changed. Try again.",
   "@danceCallingHistoryError": {
     "description": "Shown in the calling-history section when its query fails, instead of the empty state — which would otherwise claim the dance has never been called."
