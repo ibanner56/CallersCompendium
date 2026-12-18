@@ -2992,7 +2992,7 @@ class AppLocalizationsDa extends AppLocalizations {
 
   @override
   String get settingsFormationColoursIntro =>
-      'Giv en formation sin egen farve for at markere den med en prik på rækkerne i danselister, fremhæve dens etiket i dansdetaljer og Perform-overskriften og farve dens sætlisterækker (mixer-danse beholder mixer-farven). Kun de formationer, du tilpasser, fremhæves; de øvrige viser deres etiket som normalt. Formationen vises altid som tekst, så etiketter forbliver læsbare uden farver.';
+      'Giv en formation sin egen farve for at fylde ikonerne for dens danse med farven på rækkerne i danselister, fremhæve dens etiket i dansdetaljer og Perform-overskriften og farve dens sætlisterækker (mixer-danse beholder mixer-farven). Kun de formationer, du tilpasser, fremhæves; de øvrige viser deres etiket som normalt. Formationen vises altid som tekst, så etiketter forbliver læsbare uden farver.';
 
   @override
   String get settingsFormationColoursListHeader => 'Formationer';
