@@ -3018,7 +3018,9 @@ void main() {
         expect(scroll.offset, lessThan(afterDown));
         expect(find.text('Slot 1 of 2'), findsOneWidget);
 
-        for (var press = 0; press < 40; press++) {
+        // Bounded, so a walkthrough that never let go fails rather than
+        // hangs; far more presses than this text needs.
+        for (var press = 0; press < 400; press++) {
           if (find.byType(PerformWalkthroughOverlay).evaluate().isEmpty) {
             break;
           }
@@ -3030,18 +3032,33 @@ void main() {
 
       testWidgets('a tap on an edge zone above the panel', (tester) async {
         await pumpThree(tester);
-        final size = tester.view.physicalSize / tester.view.devicePixelRatio;
         // High on each edge: inside the 56 px edge zone, above the
         // bottom-anchored panel.
         await openWalkthrough(tester);
-        await tester.tapAt(Offset(size.width - 20, 200));
+        var area = tester.getRect(find.byType(PerformWalkthroughOverlay));
+        await tester.tapAt(Offset(area.right - 20, area.top + 40));
         await tester.pumpAndSettle();
         expectClosedOn('Slot 3 of 3', 'Third Dance');
 
         await openWalkthrough(tester);
-        await tester.tapAt(const Offset(20, 200));
+        area = tester.getRect(find.byType(PerformWalkthroughOverlay));
+        await tester.tapAt(Offset(area.left + 20, area.top + 40));
         await tester.pumpAndSettle();
         expectClosedOn('Slot 2 of 3', 'Second Dance');
+      });
+
+      testWidgets('a tap on an edge with no slot beyond it closes it', (
+        tester,
+      ) async {
+        await pumpThree(tester);
+        await tester.tap(find.byKey(const ValueKey('perform-next')));
+        await tester.pumpAndSettle();
+        await openWalkthrough(tester);
+        final area = tester.getRect(find.byType(PerformWalkthroughOverlay));
+        await tester.tapAt(Offset(area.right - 20, area.top + 40));
+        await tester.pumpAndSettle();
+        expect(find.byType(PerformWalkthroughOverlay), findsNothing);
+        expect(find.text('Slot 3 of 3'), findsOneWidget);
       });
 
       testWidgets('a tap on the panel itself, at the edge, reads on', (
@@ -3063,8 +3080,8 @@ void main() {
       ) async {
         await pumpThree(tester);
         await openWalkthrough(tester);
-        final size = tester.view.physicalSize / tester.view.devicePixelRatio;
-        await tester.tapAt(Offset(size.width / 2, 200));
+        final area = tester.getRect(find.byType(PerformWalkthroughOverlay));
+        await tester.tapAt(Offset(area.center.dx, area.top + 40));
         await tester.pumpAndSettle();
         expect(find.byType(PerformWalkthroughOverlay), findsNothing);
         expect(find.text('Slot 2 of 3'), findsOneWidget);
