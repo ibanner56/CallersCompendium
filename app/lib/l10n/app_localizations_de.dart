@@ -6980,7 +6980,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get programsAlternateDanceSubtitle =>
-      'Wird eingerückt unter dem darüberliegenden Slot angezeigt.';
+      'Als Alternative zur Zeile darüber festlegen';
 
   @override
   String get commonDone => 'Fertig';

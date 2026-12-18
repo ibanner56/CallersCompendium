@@ -6884,7 +6884,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get programsAlternateDanceSubtitle =>
-      'Renders indented under the slot above it.';
+      'Make an alternate to the row above';
 
   @override
   String get commonDone => 'Done';

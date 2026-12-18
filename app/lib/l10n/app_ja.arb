@@ -6898,9 +6898,9 @@
   "@programsAlternateDanceTitle": {
     "x-sourceSha256": "cdcfa025c81969345b4ca8977297142d76aaa541e1ff2a4533fcd0a4ca8a4730"
   },
-  "programsAlternateDanceSubtitle": "その上のスロットの下にインデントして表示されます。",
+  "programsAlternateDanceSubtitle": "上の行の代替にする",
   "@programsAlternateDanceSubtitle": {
-    "x-sourceSha256": "de1f52822c662c2f0af977f2bb662bcbcd6ac3ad0cdc7a4d1940ff58048fccfb"
+    "x-sourceSha256": "fc575c2838d0621d00ba041b708e6285ed72d66af6ee9719c76a2b7585773dd0"
   },
   "commonDone": "完了",
   "@commonDone": {
