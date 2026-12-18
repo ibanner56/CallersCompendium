@@ -379,9 +379,10 @@ Traps:
 ### The tool boundary
 
 The review job passes `--allowedTools` with only `Read`, `Glob`, `Grep`,
-`Write`, `gh pr diff` and the one `gh api` call that posts the review (allow
-rules in the base branch's `.claude/settings.json` are added to it; today they
-name only GitHub MCP tools, which the review has no server for). From
+`Edit(/.claude-review/out/**)`, `gh pr diff` and the one `gh api` call that
+posts the review (allow rules in the base branch's `.claude/settings.json` are
+added to it; today they name only GitHub MCP tools, which the review has no
+server for). From
 `anthropics/claude-code-action` 1.0.273, the action starts its sessions in
 **auto mode**, where a safety review may let through a tool call that no allow
 rule covers, unless an input keeps the earlier default:
@@ -395,6 +396,15 @@ it a call outside the list is denied, because a workflow has no one to
 approve it. Without that flag the list is advisory again. `claude.yml` sets no
 permission mode, so `@claude` runs in auto mode (or `acceptEdits` where auto
 mode is unavailable).
+
+File writes are confined the same way. The review writes its JSON under
+`.claude-review/out/` and can write nowhere else: Claude Code matches Write
+calls against `Edit(...)` rules, and a leading `/` anchors the path at the
+checkout. A bare `Write` rule would let the session write outside the
+checkout, including the action's own code on the runner and files that later
+steps load, with the Claude token in their environment. For the same reason
+the transcript-redaction step runs Python with `-I`, which keeps the checkout
+off its import path.
 
 ## Answering findings
 
