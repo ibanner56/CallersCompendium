@@ -3600,6 +3600,9 @@ class _ImportReviewScreenState extends State<ImportReviewScreen> {
     ];
     final programIssues = programOutcome?.issues ?? const [];
     final notes = [...session.issues, ...extraNotes];
+    final unreadableEntries = unreadableEntryCountOf(
+      _batch?.warnings ?? const [],
+    );
     var undone = false;
     var undoing = false;
     await showDialog<void>(
@@ -3627,6 +3630,13 @@ class _ImportReviewScreenState extends State<ImportReviewScreen> {
                 l10n.importReviewSummaryVariation(varied),
               ),
               _summaryLine('Skipped', l10n.importReviewSummarySkipped(skipped)),
+              // Entries the file could not be read, counted apart from the
+              // rows the caller chose to skip (#3119).
+              if (unreadableEntries > 0)
+                _summaryLine(
+                  'Unreadable',
+                  l10n.importReviewSummaryUnreadable(unreadableEntries),
+                ),
               // A pasted title list's non-importable answers would otherwise be
               // lost with the review screen when it auto-dismisses after a
               // commit — and "which of these do I already have?" is worth
