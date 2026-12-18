@@ -1,0 +1,11 @@
+{
+  "id": "3118-legibility",
+  "user_visible": true,
+  "app": {
+    "fixed": [
+      "In High contrast and several gallery themes, the text and icons on a highlighted or active row are readable again: the highlighted result in global search, the highlighted saved search, the open search tool, the row you are adding a dance next to in the program builder, and the Cancel on its banner. Buttons inside a notice, such as Device Sync's, now take the notice's own colour too.",
+      "Links in the user guide are in your theme's accent colour and underlined, so you can read them and tell them from the text around them in every theme.",
+      "The calling-card layout preview shows the card on white paper, as it prints, instead of black ink on a dark background in dark themes."
+    ]
+  }
+}
