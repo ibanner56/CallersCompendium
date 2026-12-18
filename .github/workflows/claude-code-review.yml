@@ -60,6 +60,17 @@
 # not a boundary". The action puts the workflow's claude_args after its own, so
 # this mode wins; with no one to approve, a call outside the list is denied.
 #
+# File writes are allowed only under .claude-review/out/, where the prompt has
+# the review's JSON written: the rule is `Edit(/.claude-review/out/**)`
+# (Claude Code matches Write calls against Edit rules, and a leading `/`
+# anchors at the working directory). A bare `Write` would let the session
+# write outside the checkout too, including the action's own code on the
+# runner and files later steps load, which the transcript step would then run
+# with the Claude token in its environment; that step also runs Python with
+# `-I`, so the checkout is not on its import path. The action's
+# docs/security.md says to treat an allow rule for `Write` like allowing code
+# to run.
+#
 # On every pull request the action also replaces a set of config paths in the
 # checkout (`SENSITIVE_PATHS` in its src/github/operations/restore-config.ts:
 # .claude/, CLAUDE.md and others, and AGENTS.md from 1.0.277) with the base
@@ -196,7 +207,7 @@ jobs:
           HEAD_SHA: ${{ github.event.pull_request.head.sha }}
         run: |
           set -uo pipefail
-          mkdir -p .claude-review/context
+          mkdir -p .claude-review/context .claude-review/out
           cd .claude-review/context
 
           gh api --paginate "repos/${REPO}/pulls/${PR}/reviews?per_page=100" | jq -s 'add // []' > reviews.json \
@@ -419,7 +430,9 @@ jobs:
 
             ## Post
             Post the result as exactly ONE pull request review:
-            1. Write a JSON file with `commit_id` set to
+            1. Write a JSON file in `.claude-review/out/` (for example
+               `.claude-review/out/review.json`; you can write nowhere else)
+               with `commit_id` set to
                "${{ github.event.pull_request.head.sha }}", `event` set to
                "COMMENT", `body` set to the SKILL.md template output WITHOUT
                its "Verification the author still owes" section, and
@@ -445,7 +458,7 @@ jobs:
             --model opus
             --max-turns 80
             --permission-mode default
-            --allowedTools "Read,Glob,Grep,Write,Bash(gh pr diff:*),Bash(gh api --method POST repos/${{ github.repository }}/pulls/${{ github.event.pull_request.number }}/reviews:*)"
+            --allowedTools "Read,Glob,Grep,Edit(/.claude-review/out/**),Bash(gh pr diff:*),Bash(gh api --method POST repos/${{ github.repository }}/pulls/${{ github.event.pull_request.number }}/reviews:*)"
 
       # The action sets `conclusion` only once Claude has finished, so this is
       # skipped when the action skips itself (this file differs from main's),
@@ -492,7 +505,7 @@ jobs:
         run: |
           set -euo pipefail
           out="${RUNNER_TEMP}/claude-review-transcript.json"
-          python3 - "${EXECUTION_FILE}" "${out}" <<'PY'
+          python3 -I - "${EXECUTION_FILE}" "${out}" <<'PY'
           import os, re, sys
           text = open(sys.argv[1], encoding="utf-8", errors="replace").read()
           token = os.environ.get("CLAUDE_TOKEN", "")
