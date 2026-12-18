@@ -407,9 +407,11 @@ class _CallingCardLayoutEditorScreenState
         aspectRatio: size.widthPoints / size.heightPoints,
         child: DecoratedBox(
           decoration: BoxDecoration(
-            // Paper: the raster is the card's ink on a transparent page, and
-            // the card prints on white, so the preview shows it on white in
-            // every theme rather than black ink on a dark surface (#3118).
+            // Paper: the raster can be the card's ink on a transparent page
+            // (the printing plugin's pdfium path on Linux and Windows fills
+            // its bitmap with transparent white), and the card prints on
+            // white, so the preview shows it on white in every theme rather
+            // than black ink on a dark surface (#3118).
             color: const Color(0xFFFFFFFF),
             border: Border.all(color: theme.colorScheme.outlineVariant),
             boxShadow: kElevationToShadow[2],
