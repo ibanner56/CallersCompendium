@@ -4630,9 +4630,11 @@ def _drive_core_coverage(
         saved = {k: os.environ.get(k) for k in env}
         os.environ.update(env)
         out = io.StringIO()
+        raised = True
         try:
             with contextlib.redirect_stdout(out):
                 code = driver.run(core, dart=str(dart), **kwargs)
+            raised = False
         finally:
             for k, v in saved.items():
                 if v is None:
@@ -4642,6 +4644,9 @@ def _drive_core_coverage(
             runs = json.loads(state.read_text()) if state.exists() else []
             if seen is not None:
                 seen.extend(runs)
+            if raised:
+                # No caller gets these runs back to end what they left.
+                _end_runs(runs)
     return code, runs, out.getvalue()
 
 
@@ -4799,8 +4804,8 @@ def test_core_coverage_driver_signals_the_group_before_reaping_its_leader() -> N
 
 def test_core_coverage_driver_reports_a_failure_to_end_leftovers() -> None:
     """After a clean run the driver ends what the runner left in its group. A
-    group already empty is the usual case and says nothing; any other failure
-    to kill it is named, as the leftovers would keep the step's output open."""
+    group already gone (ESRCH) says nothing; any other failure to kill it is
+    named, as the leftovers would keep the step's output open."""
     if os.name != "posix":
         return
     real_killpg = os.killpg

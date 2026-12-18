@@ -187,10 +187,14 @@ def run_once(
         _stop(process)
         raise
     if not stopped and os.name == "posix":
-        try:  # anything the runner left behind in its group
+        # Anything the runner left behind in its group. On Linux the runner is
+        # still an unreaped zombie here (`_exited`), so its pid, the group's
+        # id, cannot yet have been handed to another group. Elsewhere it has
+        # been reaped, and an empty group's id may already be reused.
+        try:
             os.killpg(process.pid, signal.SIGKILL)
         except ProcessLookupError:
-            pass  # it left nothing
+            pass  # it left nothing (on Linux the zombie runner still answers)
         except OSError as error:
             # Leftovers keep the step's output open; say why they may hang it.
             # Only on Linux, where a group of zombies still takes the signal
@@ -200,6 +204,7 @@ def run_once(
                     f"::warning::could not end what dart test left running: {error}",
                     flush=True,
                 )
+    process.wait()  # reaps the runner, if `_exited` left it unreaped
     read = failing_tests.read_report(report)
     returncode = process.returncode
     if stopped and returncode == 0:
@@ -213,6 +218,19 @@ def run_once(
     )
 
 
+def _exited(process: subprocess.Popen) -> bool:
+    """Whether the runner has exited. On Linux it is left unreaped (WNOWAIT),
+    so that its pid stays reserved, and with it the id of its process group,
+    until `run_once` has signalled the group: once reaped, an empty group's id
+    is free for the kernel to give to an unrelated group. Linux only, the
+    platform CI runs this on and the tests prove it on; elsewhere the runner is
+    reaped as it is found to have exited, as before."""
+    if sys.platform.startswith("linux"):
+        flags = os.WEXITED | os.WNOHANG | os.WNOWAIT
+        return os.waitid(os.P_PID, process.pid, flags) is not None
+    return process.poll() is not None
+
+
 def _watch(
     process: subprocess.Popen,
     report: Path,
@@ -224,7 +242,7 @@ def _watch(
     """Waits for the runner to exit; stops it and returns True at a limit,
     or as soon as its report is done with nothing but dropped loads."""
     done_at: float | None = None
-    while process.poll() is None:
+    while not _exited(process):
         now = time.monotonic()
         if done_at is None:
             done, failures = read_report(report)
