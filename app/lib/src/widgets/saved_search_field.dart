@@ -489,6 +489,8 @@ class _SavedSearchFieldState extends State<SavedSearchField>
                             dense: true,
                             selected: i == _highlight,
                             selectedTileColor: scheme.secondaryContainer,
+                            // The fill's own foreground (#3118).
+                            selectedColor: scheme.onSecondaryContainer,
                             contentPadding: const EdgeInsets.symmetric(
                               horizontal: AppSpacing.md,
                             ),

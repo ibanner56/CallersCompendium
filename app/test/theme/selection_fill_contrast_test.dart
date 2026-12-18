@@ -111,6 +111,9 @@ Widget _app(
   Widget home, {
   CompendiumRepositories? repos,
 }) => MaterialApp(
+  // A fresh tree per theme, so no state (an open tool, a highlight) carries
+  // over from the theme before.
+  key: ValueKey(s),
   theme: _themeFor(s),
   localizationsDelegates: testLocalizationsDelegates,
   supportedLocales: testSupportedLocales,
@@ -169,6 +172,14 @@ void main() {
 
   testWidgets('saved searches: the highlighted row', (tester) async {
     final repos = openTestRepositories();
+    // The rows open only once something is saved.
+    await repos.savedSearches.create(
+      name: 'Becket',
+      spec: SavedSearchSpec.fromPanelState(
+        CollectionPanelState(text: 'Becket'),
+        today: _now,
+      ).value!,
+    );
     final controller = TextEditingController();
     final focusNode = FocusNode();
     addTearDown(controller.dispose);
@@ -277,6 +288,10 @@ void main() {
               formationFor: (_) => const Formation(FormationShape.becketCcw),
               mixerFor: (_) => false,
               insertionTargetSlotIds: const {'b'},
+              // A rule marker, painted on the fill too.
+              ruleMarkers: const {
+                'b': SlotRuleMarker(ifCalled: false, rules: []),
+              },
               onReorder: (_, _) {},
               onSlotChanged: (_, _) {},
               onPromoteAlternate: (_, _) {},
