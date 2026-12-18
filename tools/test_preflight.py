@@ -4495,6 +4495,62 @@ def _alive(pid: int) -> bool:
         return True
 
 
+def test_alive_reads_a_process_reaped_after_kill_as_ended() -> None:
+    """`_alive` asks `kill(0)` and then reads /proc for a zombie. A process
+    reaped between the two has no /proc entry, and that once read as alive:
+    the leftover-process check failed on CI with the child already gone (PR
+    #3100, job 154845625566)."""
+    if not sys.platform.startswith("linux"):
+        return  # no /proc: `_alive` answers from kill(0) alone
+    module = sys.modules[__name__]
+    real_kill, real_read = os.kill, module.__dict__.get("_proc_stat")
+    # No process can have pid_max as its number, so it has no /proc entry: a
+    # kill(0) that succeeds and a read that finds nothing is the race.
+    gone = int(Path("/proc/sys/kernel/pid_max").read_text())
+    try:
+        os.kill = lambda pid, sig: None if pid == gone else real_kill(pid, sig)
+        assert not _alive(gone), "a /proc entry that vanished after kill(0)"
+        os.kill = real_kill
+
+        # Positive controls: a running process is alive; a killed child that
+        # is not yet waited for (a zombie) and one that is reaped are not.
+        assert _alive(os.getpid())
+        child = subprocess.Popen(["sleep", "60"])
+        try:
+            assert _alive(child.pid)
+            child.kill()
+            give_up = time.monotonic() + 10
+            while not _ended(child.pid) and time.monotonic() < give_up:
+                time.sleep(0.01)
+            assert _ended(child.pid), "the child is a zombie"
+            assert not _alive(child.pid), "a zombie has ended"
+        finally:
+            child.kill()
+            child.wait()
+        assert not _alive(child.pid), "a reaped child has ended"
+
+        # Any other failure to read is retried once, then reported, never
+        # read as alive.
+        reads: list[int] = []
+
+        def unreadable(pid: int) -> bytes:
+            reads.append(pid)
+            raise PermissionError(errno.EACCES, "denied")
+
+        module._proc_stat = unreadable
+        try:
+            _alive(os.getpid())
+        except AssertionError as error:
+            assert "denied" in str(error), error
+        else:
+            raise AssertionError("an unreadable /proc entry was given an answer")
+        assert reads == [os.getpid()] * 2, reads
+    finally:
+        os.kill = real_kill
+        if real_read is not None:
+            module._proc_stat = real_read
+
+
 def _fake_dart_setup(root: Path, script: list[dict]) -> tuple[Path, Path, Path, dict]:
     core = root / "core"
     (core / "test").mkdir(parents=True)
@@ -4592,6 +4648,33 @@ def test_core_coverage_driver_leaves_nothing_running_after_a_clean_run() -> None
     while _alive(runs[0]["child"]) and time.monotonic() < give_up:
         time.sleep(0.1)
     assert not _alive(runs[0]["child"]), "the runner's leftover process is ended"
+
+
+def test_core_coverage_driver_reports_a_failure_to_end_leftovers() -> None:
+    """After a clean run the driver ends what the runner left in its group. A
+    group already empty is the usual case and says nothing; any other failure
+    to kill it is named, as the leftovers would keep the step's output open."""
+    if os.name != "posix":
+        return
+    real_killpg = os.killpg
+    for error, named in ((ProcessLookupError(errno.ESRCH, "gone"), False),
+                         (PermissionError(errno.EPERM, "not permitted"), True)):
+        def refuse(pgid: int, sig: int, error=error) -> None:
+            raise error
+
+        os.killpg = refuse
+        runs: list[dict] = []
+        try:
+            code, runs, out = _drive_core_coverage([{"child": True}], grace=3, deadline=60)
+        finally:
+            os.killpg = real_killpg
+            for run in runs:
+                with contextlib.suppress(ProcessLookupError):
+                    os.kill(run["child"], signal.SIGKILL)
+        assert code == 0, out
+        assert ("could not end what dart test left running" in out) == named, out
+        if named:
+            assert "not permitted" in out, out
 
 
 def test_core_coverage_driver_fails_when_the_load_drops_in_every_run() -> None:
