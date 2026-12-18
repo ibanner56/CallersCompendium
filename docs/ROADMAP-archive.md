@@ -668,6 +668,11 @@ taxonomy are unchanged.
   list from the saved template; the taxonomy is unaffected. Persisted via
   `SettingsRepository` (store the template as the same `figures_json` shape used
   for a dance's figures).
+  - *Note added 2026-12-18 (#3116):* "a single `stand_still` figure of 8 beats"
+    above is not what shipped. The default is **eight** `stand_still` figures
+    of 8 beats each (`defaultNewDanceFigureTemplate` in
+    `app/lib/src/data/display_defaults.dart`), and no figures while Free-text
+    entry is on (#1177). The record above is kept verbatim.
 
 - [x] DD.3 **Per-move figure-entry defaults** — user-configurable default
   parameter values applied when INSERTING a given move during dance entry,

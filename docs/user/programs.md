@@ -333,7 +333,7 @@ the row). The same actions are on the program's summary and in the builder.
   so does a duplicate of an archived program.
 - **Delete** moves the program to **Recently deleted** (in the **More actions**
   menu), with **Undo**. You can restore it from there later, as with
-  [dances](./collection.md#keep-your-collection-tidy). You can also swipe a
+  [dances](./collection.md#restore-a-deleted-dance). You can also swipe a
   row to the left and choose the **Delete** button it reveals.
   Deleting from the builder saves your unsaved edits first, so the program you
   get back is the one you were editing. A program deleted while archived comes
@@ -610,7 +610,7 @@ them with the rest of the app's data.
 ### When a dance in a program is deleted
 
 A deleted dance stays in
-[Recently deleted](./collection.md#keep-your-collection-tidy) for a while, and
+[Recently deleted](./collection.md#restore-a-deleted-dance) for a while, and
 the program keeps showing it. Its slot shows the title followed by "(deleted
 dance)" in the builder, the matrix, the summary and Perform mode, and its
 figures stay in the matrix. The set list you print or share shows the plain
@@ -698,7 +698,7 @@ Each is **Off**, **A little** or **A lot**; there are no numbers to tune.
   venue **Within** 1, 3 or 6 months, and favors ones not called there for a
   while. A call counts as in the Collection's
   [calling history filter](./collection.md#filter-by-calling-history), with your
-  [Recency and history order](./settings.md#recency-and-history-order)
+  [How to date and sort](./settings.md#how-to-date-and-sort)
   settings, and the program you are building never counts. A program with no
   venue skips this, and says so. Default: **A lot**, within **3 months**.
 
@@ -1090,14 +1090,18 @@ detail, including what a shared file contains and what never leaves your device.
 Every program feeds each dance's [calling history](./glossary.md#calling-history).
 Open any dance from your
 [collection](./collection.md#read-a-dance-in-detail) and its detail view lists
-the programs that include it, most recent first.
+the programs that count toward its history under your settings, most recent
+first. If none counts, it says which is true: the dance is in no program yet,
+or it is in programs your settings leave out, such as one where it is only an
+alternate you have not marked. **About calling history**, beside the heading,
+explains the rules in force.
 
 There are two ways to count a call, and a setting lets you choose:
 
 - **Any program that contains the dance** counts. This is the default.
 - **Only slots you marked performed** count. Turn on **Require "mark performed"
   for calling history** in
-  [Settings ▸ Program ▸ Calling history](./settings.md#calling-history).
+  [Settings ▸ Program ▸ Calling history: what counts](./settings.md#what-counts).
 
 An [alternate](./glossary.md#alt) counts only once you mark it performed,
 whichever way you choose. Listing a dance as a fallback is not calling it: if
@@ -1121,7 +1125,8 @@ same way.
 finished gig doesn't stay a Draft. Its **Undo** puts the marks and the status
 back together. To keep the status separate, turn off **Mark all performed sets
 the status** in
-[Settings ▸ Program ▸ Calling history](./settings.md#calling-history). Setting
+[Settings ▸ Program ▸ Calling history: controls on a program](./settings.md#controls-on-a-program).
+Setting
 the status to **Performed** yourself also marks every planned dance.
 
 Adding a dance to a program that is already **Performed** doesn't mark the new
@@ -1133,7 +1138,8 @@ you marked performed, since it counts as a call. Alternates you haven't marked
 stay hidden.
 
 If you'd rather not see the circles, turn off **Show mark-performed toggles** in
-[Settings ▸ Program ▸ Calling history](./settings.md#calling-history); rows then
+[Settings ▸ Program ▸ Calling history: controls on a program](./settings.md#controls-on-a-program);
+rows then
 show a check on dances already marked.
 
 ### How calls are dated
@@ -1159,7 +1165,7 @@ A duplicated program, or one another caller
 [sent you](./sharing.md#share-a-program-with-its-dances), arrives without a
 date. To keep undated programs out of calling history until you date them, turn
 on **Require an event date for calling history**. The
-[Recency and history order](./settings.md#recency-and-history-order) settings
+[How to date and sort](./settings.md#how-to-date-and-sort) settings
 choose which slots date the **Called** filter's time windows and the **Last
 called** sort; they never change the ×N count. The same settings section can
 also limit calling history to programs you called yourself.

@@ -149,7 +149,8 @@ deleted, Import, and Backup & restore.
   is up, its content is erased everywhere and only a small deletion record is
   kept (with a dance's title, while a program or another dance still includes
   it). **Permanently delete** on one item in Recently deleted removes just
-  that item. See [Collection & search](./collection.md).
+  that item. See
+  [Restore a deleted dance](./collection.md#restore-a-deleted-dance).
 
 ### Import
 
@@ -422,9 +423,12 @@ for what a share file carries.
 
 ### Calling history
 
-The first two settings here decide what counts as called; the four under
-[Recency and history order](#recency-and-history-order) only date and order
-what already counts. See
+The calling history settings are in three groups. **Calling history: what
+counts** decides which [slots](./glossary.md#slot) count as called; the
+settings under **Calling history: how to date and sort** only date, order and
+summarize what already counts, and can't bring back a slot the first group
+leaves out; **Calling history: controls on a program** changes what you can do
+on a program's own view. See
 [Track what you have called](./programs.md#track-what-you-have-called).
 
 From a dance's detail view, **About calling history** explains its count and
@@ -433,16 +437,11 @@ controls. **Require "mark performed" for calling history** limits inclusion
 to marked slots without adding or removing marks. Date-source and mark-state
 labels do not change the count, filters or saved history.
 
+#### What counts
+
 - **Require "mark performed" for calling history** (off) — counts only the
-  [slots](./glossary.md#slot) you marked performed, rather than every program
-  the dance is in. An [alternate](./glossary.md#alt) counts only once marked
-  either way.
-- **Show mark-performed toggles** (on) — adds a circle to each dance row on a
-  saved program's summary, so you can mark it performed without opening the
-  editor. Off, rows only show a check on dances already marked.
-- **Mark all performed sets the status** (on) — **Mark all performed** also
-  sets the program's status to **Performed**, and its **Undo** puts both back.
-  Off, it only marks the dances.
+  slots you marked performed, rather than every program the dance is in. An
+  [alternate](./glossary.md#alt) counts only once marked either way.
 - **Require an event date for calling history** (off) — a program with no event
   date counts nowhere calling history is read until you give it a date.
   Duplicated programs and programs someone sends you arrive without one. It
@@ -454,15 +453,12 @@ labels do not change the count, filters or saved history.
   on top of **Require "mark performed" for calling history**. Turn it on, or
   leave the default caller empty, to count every program. The Collection's
   counts and **Last called** sort follow a change of default caller at once.
-- **Repeated venues in calling history** (**3 venues**) — how many of the venues
-  where a dance was called more than once its history shows, up to 10, or
-  **Don't show**.
 
-### Recency and history order
+#### How to date and sort
 
-These four settings never change what counts as called, so they never change
+These settings never change what counts as called, so they never change
 the ×N count or whether the **Called** filter matches a dance. They only change
-how calls are dated and ordered.
+how calls are dated, ordered and summarized.
 
 - **Recency only counts dated programs** (on) — the **Called** filter's
   **Within** windows skip a program with no event date; its dances still count
@@ -480,6 +476,18 @@ how calls are dated and ordered.
   change.
 - **History order and Last called ignore slots not marked performed** (off) —
   the same, for a slot you have not marked performed.
+- **Repeated venues in calling history** (**3 venues**) — how many of the venues
+  where a dance was called more than once its history shows, up to 10, or
+  **Don't show**.
+
+#### Controls on a program
+
+- **Show mark-performed toggles** (on) — adds a circle to each dance row on a
+  saved program's summary, so you can mark it performed without opening the
+  editor. Off, rows only show a check on dances already marked.
+- **Mark all performed sets the status** (on) — **Mark all performed** also
+  sets the program's status to **Performed**, and its **Undo** puts both back.
+  Off, it only marks the dances.
 
 ### Calendar
 

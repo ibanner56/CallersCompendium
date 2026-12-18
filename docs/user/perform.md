@@ -167,9 +167,11 @@ have no button for this, because Perform is always full screen there.
 **Caller notes.** When you perform a program, a slot's caller note appears above
 the dance title, labeled *Caller note*. To hide these, turn off **Show caller
 notes when performing a program** in
-[Settings ▸ Program ▸ Perform mode](./settings.md#perform-mode). The note is for
-your eyes only: it does not change the dance's own calling notes, search, or
-exports.
+[Settings ▸ Program ▸ Perform mode](./settings.md#perform-mode). The note
+belongs to the program, not the dance: it does not change the dance's own
+calling notes, and search doesn't read it. It travels with the program, so a
+[set list](./sharing.md#share-a-program) or program file you share includes
+it.
 
 ## The screen stays awake
 

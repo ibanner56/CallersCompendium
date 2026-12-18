@@ -208,6 +208,9 @@ void main() {
         find.byKey(ValueKey(key)),
         200,
         scrollable: verticalScrollable(),
+        // #3116 moved this row below the dating settings, past the default
+        // 50 steps at this width and text size.
+        maxScrolls: 200,
       );
       await tester.pumpAndSettle();
       // A dropdown inside a ListTile's trailing slot cannot wrap.
@@ -261,6 +264,13 @@ void main() {
     expect(
       find.byKey(const ValueKey('general-track-history-for-all-callers')),
       findsOneWidget,
+    );
+    // Controls on a program sit last among the calling history groups
+    // (#3116).
+    await tester.scrollUntilVisible(
+      find.byKey(const ValueKey('general-show-performed-toggles')),
+      200,
+      scrollable: verticalScrollable(),
     );
     expect(
       find.byKey(const ValueKey('general-show-performed-toggles')),
