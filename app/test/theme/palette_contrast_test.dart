@@ -478,10 +478,11 @@ void main() {
       'under the keyboard-focus overlay', () {
     // A focused row paints the theme's focusColor over the tier it sits on:
     // a modal sheet or card (Low), the details card (default), a dialog
-    // (High), a filled input (Highest). This palette's onSurface was 4.37:1
-    // on a focused row in a sheet and 4.00:1 on Highest (CON-1). Other
-    // palettes are not held to this here: several fall short under the focus
-    // overlay, which is an app-wide overlay question left open.
+    // (High), a filled input (Highest). Before this palette's onSurface was
+    // darkened it read 4.37:1 on a focused row in a sheet and 4.00:1 on
+    // Highest. Other palettes are not held to this here: several fall short
+    // under the focus overlay, which is an app-wide overlay question left
+    // open.
     final scheme = GalleryPalettes.everforestLight;
     final focus = AppTheme.fromScheme(scheme).focusColor;
     for (final (role, tier) in [

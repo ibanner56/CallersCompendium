@@ -280,10 +280,11 @@ void main() {
       'githubLight': 0xFF858789,
       'catppuccinLatte': 0xFF7E808A,
       'gruvboxLight': 0xFF847E6C,
-      // Not main's 0xFF828580 from before #3082: the icon is moved toward
-      // onSurface, which #3082 and then CON-1 darkened in this palette (both
-      // approved), and CON-1's change also shifts the outline it starts from.
-      // The card tier would make it 0xFF81837F.
+      // Not 0xFF828580 from before #3082. Darkening this palette's onSurface
+      // (in #3082, then for focused rows' text; both maintainer-approved)
+      // moved its outline to 0xFF848580, which now clears 3:1 on its tint
+      // over the canvas and Low, so the icon is the outline itself. The card
+      // tier would make it 0xFF81837F.
       'everforestLight': 0xFF848580,
       'rosePineDawn': 0xFF86828C,
       'ayuLight': 0xFF868789,

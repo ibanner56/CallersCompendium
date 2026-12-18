@@ -402,7 +402,7 @@ void main() {
       // A Broken token that clears 3:1 on its tint over the canvas but not
       // quite over the card (surfaceContainer), where the banner sits. No
       // bundled palette's Broken or Deprecated token does since Everforest
-      // Light's onSurface was darkened (CON-1), so the test sets one.
+      // Light's onSurface was darkened for focused rows, so the test sets one.
       final base = AppTheme.light;
       final theme = base.copyWith(
         extensions: [

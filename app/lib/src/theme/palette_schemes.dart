@@ -292,7 +292,7 @@ class GalleryPalettes {
   ///
   /// onSurface is a little darker than Everforest's own fg (#5C6A72) so that
   /// it still reads at 4.5:1 under the keyboard-focus overlay on every
-  /// surface tier, a focused row in a modal sheet included
+  /// surface tier the app draws on, a focused row in a modal sheet included
   /// (`palette_contrast_test.dart`).
   static final ColorScheme everforestLight = _build(
     brightness: Brightness.light,
