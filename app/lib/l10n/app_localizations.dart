@@ -10439,10 +10439,10 @@ abstract class AppLocalizations {
   /// **'Alternate dance'**
   String get programsAlternateDanceTitle;
 
-  /// Checkbox helper text explaining that an alternate slot is indented under the slot above.
+  /// Checkbox helper text in the Edit dance slot dialog, under Alternate dance: ticking it makes the slot an alternate to the dance slot above it.
   ///
   /// In en, this message translates to:
-  /// **'Renders indented under the slot above it.'**
+  /// **'Make an alternate to the row above'**
   String get programsAlternateDanceSubtitle;
 
   /// Generic confirmation button label for finishing an edit dialog.

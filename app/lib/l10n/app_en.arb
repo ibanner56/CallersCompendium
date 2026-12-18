@@ -9204,9 +9204,9 @@
   "@programsAlternateDanceTitle": {
     "description": "Checkbox label marking a program slot as an alternate dance."
   },
-  "programsAlternateDanceSubtitle": "Renders indented under the slot above it.",
+  "programsAlternateDanceSubtitle": "Make an alternate to the row above",
   "@programsAlternateDanceSubtitle": {
-    "description": "Checkbox helper text explaining that an alternate slot is indented under the slot above."
+    "description": "Checkbox helper text in the Edit dance slot dialog, under Alternate dance: ticking it makes the slot an alternate to the dance slot above it."
   },
   "commonDone": "Done",
   "@commonDone": {
