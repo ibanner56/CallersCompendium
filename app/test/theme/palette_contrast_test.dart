@@ -474,6 +474,32 @@ void main() {
     });
   });
 
+  test('Everforest Light: primary text reads at 4.5:1 on every drawn tier '
+      'under the keyboard-focus overlay', () {
+    // A focused row paints the theme's focusColor over the tier it sits on:
+    // a modal sheet or card (Low), the details card (default), a dialog
+    // (High), a filled input (Highest). This palette's onSurface was 4.37:1
+    // on a focused row in a sheet and 4.00:1 on Highest (CON-1). Other
+    // palettes are not held to this here: several fall short under the focus
+    // overlay, which is an app-wide overlay question left open.
+    final scheme = GalleryPalettes.everforestLight;
+    final focus = AppTheme.fromScheme(scheme).focusColor;
+    for (final (role, tier) in [
+      ('surface', scheme.surface),
+      ('surfaceContainerLowest', scheme.surfaceContainerLowest),
+      ('surfaceContainerLow', scheme.surfaceContainerLow),
+      ('surfaceContainer', scheme.surfaceContainer),
+      ('surfaceContainerHigh', scheme.surfaceContainerHigh),
+      ('surfaceContainerHighest', scheme.surfaceContainerHighest),
+    ]) {
+      expect(
+        _contrast(scheme.onSurface, Color.alphaBlend(focus, tier)),
+        greaterThanOrEqualTo(aaText),
+        reason: 'onSurface on focused $role',
+      );
+    }
+  });
+
   test('these pairs cover every selectable scheme', () {
     final pinned = AppThemeSelection.values
         .where((s) => s.isPinned)

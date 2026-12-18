@@ -1,7 +1,6 @@
 // The scannable row of #3095: a title line, one line of plain details and one
 // line of chips you act on. These tests measure the laid-out tile with the
 // bundled fonts, because what they guard is geometry.
-import 'dart:math' as math;
 
 import 'package:compendium_core/compendium_core.dart';
 import 'package:flutter/rendering.dart' show RenderParagraph;
@@ -580,15 +579,9 @@ void main() {
           ('', base),
           (' focused', Color.alphaBlend(theme.focusColor, base)),
         ]) {
-          // 4.5:1, or where a palette's own primary text misses that on
-          // this background (a pre-existing palette limit), no less than it.
-          final primary = Wcag.contrastRatio(
-            theme.colorScheme.onSurface,
-            background,
-          );
           expect(
             Wcag.contrastRatio(details.style!.color!, background),
-            greaterThanOrEqualTo(math.min(Wcag.aaText, primary)),
+            greaterThanOrEqualTo(Wcag.aaText),
             reason: '$name on $ground$state',
           );
         }
