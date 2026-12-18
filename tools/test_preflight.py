@@ -4481,18 +4481,123 @@ _RESET = (
 )
 
 
-def _alive(pid: int) -> bool:
+def _proc_stat(pid: int) -> bytes:
+    return Path("/proc", str(pid), "stat").read_bytes()
+
+
+def _own_proc() -> bool:
+    """Whether /proc lists this process's PID namespace. A new namespace can
+    still show the outer one's (docs/dev/agents/incidents.md), and there a
+    number of ours need not be listed at all."""
     try:
-        os.kill(pid, 0)
-    except ProcessLookupError:
-        return False
-    # A killed child of a process that is itself gone is reaped by init; a
-    # zombie still answers kill(0), so read its state.
-    try:
-        with open(f"/proc/{pid}/stat", encoding="utf-8") as stat:
-            return stat.read().split(") ", 1)[1][0] != "Z"
+        return os.readlink("/proc/self") == str(os.getpid())
     except OSError:
-        return True
+        return False
+
+
+def _alive(pid: int) -> bool:
+    """Whether the process with this number is running. A number the kernel
+    has handed to a new process reads as alive: the callers ask within seconds
+    of the process ending, and a reuse could only fail them, never pass them."""
+    error: OSError | None = None
+    for _ in range(2):
+        try:
+            os.kill(pid, 0)
+        except ProcessLookupError:
+            return False
+        except PermissionError:
+            return True  # another user's: as `_ended` reads it
+        if not sys.platform.startswith("linux") or not _own_proc():
+            return True  # no /proc of ours to tell a zombie by
+        # A killed child of a process that is itself gone is reaped by init; a
+        # zombie still answers kill(0), so read its state.
+        try:
+            stat = _proc_stat(pid)
+        except (FileNotFoundError, ProcessLookupError):
+            # Reaped since kill(0) answered: before the open (ENOENT) or
+            # between the open and the read (ESRCH).
+            return False
+        except OSError as failed:
+            error = failed
+            continue  # asked again once, from kill(0)
+        return stat.rpartition(b")")[2].split()[0] != b"Z"
+    raise AssertionError(f"cannot tell whether process {pid} is alive: {error}")
+
+
+def test_alive_reads_a_process_reaped_after_kill_as_ended() -> None:
+    """`_alive` asks `kill(0)` and then reads /proc for a zombie. A process
+    reaped between the two has no /proc entry, and that once read as alive:
+    the leftover-process check failed on CI with the child already gone (PR
+    #3100, job 154845625566)."""
+    if not sys.platform.startswith("linux"):
+        return  # no /proc: `_alive` answers from kill(0) alone
+    scope = globals()
+    real_kill = os.kill
+    real_read, real_own = scope.get("_proc_stat"), scope.get("_own_proc")
+    own = real_own() if real_own is not None else True
+    # No process can have pid_max as its number, so it has no /proc entry: a
+    # kill(0) that succeeds and a read that finds nothing is the race.
+    gone = int(Path("/proc/sys/kernel/pid_max").read_text())
+    try:
+        # Where /proc lists another PID namespace, it is read as ours here:
+        # what is tested is the reading, not this machine's /proc.
+        scope["_own_proc"] = lambda: True
+        os.kill = lambda pid, sig: None if pid == gone else real_kill(pid, sig)
+        assert not _alive(gone), "a /proc entry that vanished after kill(0)"
+        os.kill = real_kill
+        if real_own is not None:
+            scope["_own_proc"] = real_own
+
+        # Positive controls: a running process is alive; a killed child that
+        # is not yet waited for (a zombie) and one that is reaped are not.
+        assert _alive(os.getpid())
+        child = subprocess.Popen(["sleep", "60"])
+        try:
+            assert _alive(child.pid)
+            if own:  # a zombie is told only by our own /proc
+                child.kill()
+                give_up = time.monotonic() + 10
+                while not _ended(child.pid) and time.monotonic() < give_up:
+                    time.sleep(0.01)
+                assert _ended(child.pid), "the child is a zombie"
+                assert not _alive(child.pid), "a zombie has ended"
+        finally:
+            child.kill()
+            child.wait()
+        assert not _alive(child.pid), "a reaped child has ended"
+
+        # Any other failure to read is retried once, then reported, never
+        # read as alive.
+        reads: list[int] = []
+
+        def unreadable(pid: int) -> bytes:
+            reads.append(pid)
+            raise PermissionError(errno.EACCES, "denied")
+
+        scope["_own_proc"] = lambda: True
+        scope["_proc_stat"] = unreadable
+        try:
+            _alive(os.getpid())
+        except AssertionError as error:
+            assert "denied" in str(error), error
+        else:
+            raise AssertionError("an unreadable /proc entry was given an answer")
+        assert reads == [os.getpid()] * 2, reads
+
+        # A /proc that lists another PID namespace has no entry for a number
+        # of ours, so a missing one says nothing there: kill(0) answers.
+        def unlisted(pid: int) -> bytes:
+            raise FileNotFoundError(errno.ENOENT, "not listed")
+
+        scope["_proc_stat"] = unlisted
+        assert not _alive(os.getpid()), "the race, with /proc our own"
+        scope["_own_proc"] = lambda: False
+        assert _alive(os.getpid()), "a foreign /proc"
+    finally:
+        os.kill = real_kill
+        for name, value in (("_proc_stat", real_read), ("_own_proc", real_own)):
+            if value is not None:
+                scope[name] = value
 
 
 def _fake_dart_setup(root: Path, script: list[dict]) -> tuple[Path, Path, Path, dict]:
@@ -4589,9 +4694,39 @@ def test_core_coverage_driver_leaves_nothing_running_after_a_clean_run() -> None
     code, runs, out = _drive_core_coverage([{"child": True}], grace=3, deadline=60)
     assert code == 0, out
     give_up = time.monotonic() + 10
-    while _alive(runs[0]["child"]) and time.monotonic() < give_up:
+    # The reading that ends the loop is the one asserted, so a process that
+    # has ended is not asked about again.
+    while (alive := _alive(runs[0]["child"])) and time.monotonic() < give_up:
         time.sleep(0.1)
-    assert not _alive(runs[0]["child"]), "the runner's leftover process is ended"
+    assert not alive, "the runner's leftover process is ended"
+
+
+def test_core_coverage_driver_reports_a_failure_to_end_leftovers() -> None:
+    """After a clean run the driver ends what the runner left in its group. A
+    group already empty is the usual case and says nothing; any other failure
+    to kill it is named, as the leftovers would keep the step's output open."""
+    if os.name != "posix":
+        return
+    real_killpg = os.killpg
+    for error, named in ((ProcessLookupError(errno.ESRCH, "gone"), False),
+                         (PermissionError(errno.EPERM, "not permitted"), True)):
+        def refuse(pgid: int, sig: int, error=error) -> None:
+            raise error
+
+        os.killpg = refuse
+        runs: list[dict] = []
+        try:
+            code, runs, out = _drive_core_coverage([{"child": True}], grace=3, deadline=60)
+        finally:
+            os.killpg = real_killpg
+            for run in runs:
+                with contextlib.suppress(ProcessLookupError):
+                    os.kill(run["child"], signal.SIGKILL)
+        assert code == 0, out
+        named = named and sys.platform.startswith("linux")
+        assert ("could not end what dart test left running" in out) == named, out
+        if named:
+            assert "not permitted" in out, out
 
 
 def test_core_coverage_driver_fails_when_the_load_drops_in_every_run() -> None:
