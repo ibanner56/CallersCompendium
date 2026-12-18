@@ -157,7 +157,8 @@ class ProgramStatusChip extends StatelessWidget {
 /// colour: archiving is not a status, and the label carries the meaning. It
 /// uses the scheme's `outline`, which clears the chip's label and border
 /// contrast in every bundled theme; `onSurfaceVariant` fell short of 4.5:1
-/// for the label in Everforest Light (`palette_contrast_test.dart`).
+/// for the label in Everforest Light when this chip was added, before that
+/// palette's onSurface was darkened (`palette_contrast_test.dart`).
 class ProgramArchivedChip extends StatelessWidget {
   const ProgramArchivedChip({super.key});
 

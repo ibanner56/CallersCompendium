@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:compendium_app/src/data/app_theme_scope.dart';
+import 'package:compendium_app/src/data/custom_theme.dart';
 import 'package:compendium_app/src/theme/app_theme.dart';
 import 'package:compendium_app/src/theme/app_theme_extension.dart';
 import 'package:compendium_app/src/theme/color_schemes.dart';
@@ -472,6 +473,93 @@ void main() {
         });
       });
     });
+  });
+
+  test('a custom theme copied from Everforest Light keeps the coral Broken, '
+      'and no other scheme has a hand-kept Broken', () {
+    // "New custom theme" starts from a copy of the theme in use, stored as
+    // 8-bit roles over Material's defaults, so the copy is not == the
+    // palette; nothing on screen should change when it becomes active.
+    final theme = CustomTheme(
+      id: 'copy',
+      name: 'Copy',
+      brightness: Brightness.light,
+      roles: CustomTheme.rolesFromScheme(GalleryPalettes.everforestLight),
+    );
+    expect(
+      AppTheme.fromScheme(
+        theme.toScheme(),
+      ).extension<AppThemeExtension>()!.statusBroken.toARGB32(),
+      0xFFDE524A,
+    );
+    // Editing a role a derived Broken depends on hands the copy its own,
+    // derived Broken; editing any other role keeps the coral. [nudged] is
+    // the role's colour one step away in red.
+    Color nudged(String role) => Color(theme.roles[role]! ^ 0x00010000);
+
+    for (final role in [
+      'error',
+      'onSurface',
+      'surface',
+      'surfaceContainerLow',
+      'surfaceContainer',
+    ]) {
+      expect(
+        GalleryPalettes.statusBrokenFor(
+          theme.withColor(role, nudged(role)).toScheme(),
+        ),
+        isNull,
+        reason: 'copy with $role edited',
+      );
+    }
+    expect(
+      GalleryPalettes.statusBrokenFor(
+        theme.withColor('outline', nudged('outline')).toScheme(),
+      ),
+      const Color(0xFFDE524A),
+    );
+    for (final MapEntry(key: name, value: scheme) in _allSchemes.entries) {
+      if (name == 'everforestLight') continue;
+      expect(GalleryPalettes.statusBrokenFor(scheme), isNull, reason: name);
+    }
+  });
+
+  test('Everforest Light keeps its coral Broken status colour', () {
+    // Darkening this palette's onSurface for focused rows would otherwise
+    // let the Broken token be the raw error red (#D00C08). The maintainer
+    // chose to keep the coral it had before (2026-12-18). The contrast
+    // checks above hold it to the same bars as every other token.
+    final ext = AppTheme.fromScheme(
+      GalleryPalettes.everforestLight,
+    ).extension<AppThemeExtension>()!;
+    expect(ext.statusBroken.toARGB32(), 0xFFDE524A);
+  });
+
+  test('Everforest Light: primary text reads at 4.5:1 on every drawn tier '
+      'under the keyboard-focus overlay', () {
+    // A focused row paints the theme's focusColor over the tier it sits on:
+    // a modal sheet or card (Low), the details card (default), a dialog
+    // (High), a filled input (Highest). Before this palette's onSurface was
+    // darkened it read 4.37:1 on a focused row in a sheet and 4.00:1 on
+    // Highest. Other palettes are not held to this here: several fall short
+    // under the focus overlay, which is an app-wide overlay question left
+    // open.
+    final scheme = GalleryPalettes.everforestLight;
+    final focus = AppTheme.fromScheme(scheme).focusColor;
+    for (final (role, tier) in [
+      ('surface', scheme.surface),
+      ('surfaceContainerLowest', scheme.surfaceContainerLowest),
+      ('surfaceContainerLow', scheme.surfaceContainerLow),
+      ('surfaceContainer', scheme.surfaceContainer),
+      ('surfaceContainerHigh', scheme.surfaceContainerHigh),
+      ('surfaceContainerHighest', scheme.surfaceContainerHighest),
+    ]) {
+      expect(
+        _contrast(scheme.onSurface, Color.alphaBlend(focus, tier)),
+        greaterThanOrEqualTo(aaText),
+        reason: 'onSurface on focused $role',
+      );
+    }
   });
 
   test('these pairs cover every selectable scheme', () {

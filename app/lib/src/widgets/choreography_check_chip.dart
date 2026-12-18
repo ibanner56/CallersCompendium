@@ -412,7 +412,8 @@ String choreographyCheckText(AppLocalizations l10n, Verification? result) =>
 /// - a result that compiled, [Works] (labelled "Verified") and
 ///   [WorksIfProgressionAssumed], takes `statusFinalized`, the "done" green;
 /// - one the check found wrong, [DoesNotProgress] and [FigureDidNotFit],
-///   takes `statusBroken`, the theme's error colour;
+///   takes `statusBroken`, the theme's error colour (or the coral a palette
+///   keeps by hand, `GalleryPalettes.statusBrokenFor`);
 /// - [CannotCheckYet], where the check declined the dance (a free-text or
 ///   custom figure, one Rubric can't read yet, or a progression the dance
 ///   doesn't mark), takes `statusDeprecated`, the neutral grey between the

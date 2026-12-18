@@ -289,10 +289,15 @@ class GalleryPalettes {
   );
 
   /// Everforest Light — inspired, contrast-tuned (soft green).
+  ///
+  /// onSurface is a little darker than Everforest's own fg (#5C6A72) so that
+  /// it still reads at 4.5:1 under the keyboard-focus overlay on every
+  /// surface tier the app draws on, a focused row in a modal sheet included
+  /// (`palette_contrast_test.dart`).
   static final ColorScheme everforestLight = _build(
     brightness: Brightness.light,
     surface: const Color(0xFFFDF6E3),
-    onSurface: const Color(0xFF59676F),
+    onSurface: const Color(0xFF525E66),
     primary: const Color(0xFF8DA101),
     secondary: const Color(0xFF35A77C),
     tertiary: const Color(0xFFDFA000),
@@ -502,6 +507,40 @@ class GalleryPalettes {
       inversePrimary: _ensureAgainst(primary, onSurf, _text),
     );
   }
+
+  // ---- Hand-kept status tokens -------------------------------------------
+
+  /// The Broken status token a palette keeps by hand, in place of the one
+  /// `AppThemeExtension.fromColorScheme` derives from its `error`; null for
+  /// every palette but Everforest Light.
+  ///
+  /// Everforest Light's Broken was this coral until its onSurface was
+  /// darkened for focused rows; derived from the darker onSurface it would
+  /// be the raw error red (#D00C08). The maintainer chose to keep the coral
+  /// (2026-12-18). It still passes through the same easing and contrast
+  /// checks as a derived token (`palette_contrast_test.dart`).
+  ///
+  /// The palette is recognised by the roles a derived Broken depends on, at
+  /// 8 bits, rather than by `==`: a custom theme copied from it (which stores
+  /// 8-bit roles over Material's defaults) keeps the coral until one of
+  /// those roles is edited.
+  static Color? statusBrokenFor(ColorScheme scheme) {
+    final ours = _brokenInputs(everforestLight);
+    final theirs = _brokenInputs(scheme);
+    for (var i = 0; i < ours.length; i++) {
+      if (ours[i] != theirs[i]) return null;
+    }
+    return const Color(0xFFDE524A);
+  }
+
+  static List<int> _brokenInputs(ColorScheme s) => [
+    s.brightness.index,
+    s.error.toARGB32(),
+    s.onSurface.toARGB32(),
+    s.surface.toARGB32(),
+    s.surfaceContainerLow.toARGB32(),
+    s.surfaceContainer.toARGB32(),
+  ];
 
   // ---- WCAG helpers -------------------------------------------------------
 
