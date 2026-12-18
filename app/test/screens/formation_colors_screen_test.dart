@@ -5,6 +5,7 @@
 // the user has not customised shows neither (#3095); its subtitle says whether
 // set lists still give it the family colour.
 import 'package:compendium_core/compendium_core.dart';
+import 'package:drift/drift.dart' show driftRuntimeOptions;
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -105,6 +106,9 @@ Map<String, ThemeData> _shippedThemes() => {
 };
 
 void main() {
+  // Each pump opens its own in-memory database on purpose.
+  driftRuntimeOptions.dontWarnAboutMultipleDatabases = true;
+
   for (final (label, colour) in [('pale', _yellow), ('dark', _navy)]) {
     testWidgets('a customised formation ($label) previews as a circle filled '
         'with its colour, its glyph readable, ringed', (tester) async {
@@ -138,6 +142,17 @@ void main() {
     expect(badge.color, _yellow);
   });
 
+  testWidgets('the reset button says it removes the colour, which is all it '
+      'does: no family colour comes back on rows, detail or Perform', (
+    tester,
+  ) async {
+    await _pumpScreen(tester);
+    final reset = tester.widget<IconButton>(
+      find.byKey(const ValueKey('formation-color-reset-becketCw')),
+    );
+    expect(reset.tooltip, 'Remove the color from Becket (CW)');
+  });
+
   testWidgets('a formation left alone has a plain label: no badge and no '
       'coloured box behind it, and the theme\'s own text colour', (
     tester,
@@ -153,6 +168,23 @@ void main() {
         expect(decoration.color, isNull, reason: 'a fill behind the label');
       }
     }
+    // Container(color:) paints with a ColoredBox; a tile colour with Ink.
+    // (The screen's own background is a ColoredBox above the row, so look
+    // only between the label and its row.)
+    expect(
+      find.ancestor(
+        of: label,
+        matching: find.descendant(
+          of: _tile(_plain),
+          matching: find.byType(ColoredBox),
+        ),
+      ),
+      findsNothing,
+      reason: 'a fill behind the label',
+    );
+    final tile = tester.widget<ListTile>(_tile(_plain));
+    expect(tile.tileColor, isNull);
+    expect(tile.selectedTileColor, isNull);
     // A badge recolours its text through DefaultTextStyle, not Text.style,
     // so read the colour the paragraph is actually drawn in.
     final paragraph = tester.renderObject<RenderParagraph>(
@@ -195,8 +227,11 @@ void main() {
 
   testWidgets('the preview draws exactly what a dance row with the same '
       'formation colour draws', (tester) async {
-    for (final colour in [_yellow, _navy]) {
-      await _pumpScreen(tester, colour: colour);
+    for (final (colour, theme) in [
+      for (final colour in [_yellow, _navy])
+        for (final theme in [AppTheme.light, AppTheme.dark]) (colour, theme),
+    ]) {
+      await _pumpScreen(tester, colour: colour, theme: theme);
       final preview = _avatar(tester, _custom);
       final previewRing = _edgeOf(
         tester.widget<DecoratedBox>(_ring(_custom)).decoration,
@@ -206,7 +241,8 @@ void main() {
       final now = DateTime.utc(2026, 1, 1);
       await tester.pumpWidget(
         MaterialApp(
-          theme: AppTheme.light,
+          theme: theme,
+          themeAnimationDuration: Duration.zero,
           localizationsDelegates: testLocalizationsDelegates,
           supportedLocales: testSupportedLocales,
           home: Scaffold(
