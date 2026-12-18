@@ -687,7 +687,10 @@ void main() {
       }
       // The old headings are gone, so no row sits under a misleading one.
       expect(find.text('Recency and history order'), findsNothing);
-      expect(find.widgetWithText(SectionHeader, 'Calling history'), findsNothing);
+      expect(
+        find.widgetWithText(SectionHeader, 'Calling history'),
+        findsNothing,
+      );
     });
 
     test('calling history search targets keep their ids, in pane order '

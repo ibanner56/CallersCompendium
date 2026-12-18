@@ -113,7 +113,9 @@ void main() {
   // when programs do, but the calling history settings in force count none of
   // them, the section says that instead. One test per rule that can do it.
   group('empty state follows the settings in force (#3116)', () {
-    final noneCounts = find.byKey(const ValueKey('calling-history-none-counts'));
+    final noneCounts = find.byKey(
+      const ValueKey('calling-history-none-counts'),
+    );
     final neverIncluded = find.byKey(const ValueKey('calling-history-empty'));
     const noneCountsText =
         "In 1 program, but it doesn't count under your calling history "
