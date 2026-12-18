@@ -474,6 +474,17 @@ void main() {
     });
   });
 
+  test('Everforest Light keeps its coral Broken status colour', () {
+    // Darkening this palette's onSurface for focused rows would otherwise
+    // let the Broken token be the raw error red (#D00C08). The maintainer
+    // chose to keep the coral it had before (2026-12-18). The contrast
+    // checks above hold it to the same bars as every other token.
+    final ext = AppTheme.fromScheme(
+      GalleryPalettes.everforestLight,
+    ).extension<AppThemeExtension>()!;
+    expect(ext.statusBroken.toARGB32(), 0xFFDE524A);
+  });
+
   test('Everforest Light: primary text reads at 4.5:1 on every drawn tier '
       'under the keyboard-focus overlay', () {
     // A focused row paints the theme's focusColor over the tier it sits on:
