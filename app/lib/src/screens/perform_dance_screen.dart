@@ -523,7 +523,12 @@ class _PerformDanceScreenState extends State<PerformDanceScreen>
     void setFit(bool value) => setState(() {
       _autoSizeUserSet = true;
       _autoSize = value;
-      if (value) _sizes.fit();
+      if (value) {
+        _sizes.fit();
+        // From here the card is auto-sizing, so a size chosen while the
+        // walkthrough stays open is undone when it closes (#3117 F7).
+        if (_showWalkthrough) _walkthroughOpenedFitting = true;
+      }
     });
 
     return ColourDanceTheme(

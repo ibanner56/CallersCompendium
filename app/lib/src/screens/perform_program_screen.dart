@@ -389,6 +389,10 @@ class _PerformProgramScreenState extends State<PerformProgramScreen>
   /// automatic fit (#3117 F7, the maintainer's decision of 2026-12-18).
   Object? _walkthroughFitIdentity;
 
+  /// The size identity of the card the open walkthrough belongs to, so a
+  /// program edit that keeps the slot but changes its dance closes it.
+  Object? _walkthroughCard;
+
   void _toggleWalkthrough() {
     setState(() {
       if (_showWalkthrough) {
@@ -398,11 +402,16 @@ class _PerformProgramScreenState extends State<PerformProgramScreen>
       _showWalkthrough = true;
       final slot = _currentSlot;
       final identity = _sizeIdentity(slot);
+      _walkthroughCard = identity;
       _walkthroughFitIdentity =
           _autoSize && !slot.isBreak && _sizes.overrideFor(identity) == null
           ? identity
           : null;
     });
+    // Opened from the app bar with the keyboard, focus would stay on the
+    // toolbar button, outside the body whose keys change slot and close the
+    // walkthrough. Bring it back, as single-dance Perform does.
+    _focusNode.requestFocus();
   }
 
   /// Closes the walkthrough, for its close controls and for every move to
@@ -410,6 +419,7 @@ class _PerformProgramScreenState extends State<PerformProgramScreen>
   /// that has one (#3117 F6). Call inside `setState`.
   void _closeWalkthrough() {
     _showWalkthrough = false;
+    _walkthroughCard = null;
     final identity = _walkthroughFitIdentity;
     _walkthroughFitIdentity = null;
     if (identity != null && _autoSize) _sizes.fitFor(identity);
@@ -1202,6 +1212,11 @@ class _PerformProgramScreenState extends State<PerformProgramScreen>
       if (found != null) {
         _groupIndex = found.group;
         _selectedMember[found.group] = found.member;
+        // The same slot with another dance on it (a swap) is another card.
+        if (_showWalkthrough &&
+            _sizeIdentity(_currentSlot) != _walkthroughCard) {
+          _closeWalkthrough();
+        }
       } else {
         _groupIndex = _groupIndex.clamp(0, maxIndex);
         _resetSlotTimer();
@@ -1723,7 +1738,12 @@ class _PerformProgramScreenState extends State<PerformProgramScreen>
     void setFit(bool value) => setState(() {
       _autoSizeUserSet = true;
       _autoSize = value;
-      if (value) _sizes.fit();
+      if (value) {
+        _sizes.fit();
+        // From here the card is auto-sizing, so a size chosen while the
+        // walkthrough stays open is undone when it closes (#3117 F7).
+        if (_showWalkthrough) _walkthroughFitIdentity = sizeIdentity;
+      }
     });
     final activeDance = _danceForSlot(slot);
     final hasWalkthrough = activeDance?.walkthrough.trim().isNotEmpty ?? false;

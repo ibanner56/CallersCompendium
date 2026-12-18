@@ -1466,6 +1466,32 @@ void main() {
         expect(scaleOf(tester, walkthroughText()), closeTo(2.0, 1e-9));
       });
 
+      testWidgets('auto-size turned back on while it is open is restored '
+          'after a later adjustment', (tester) async {
+        await _pumpPerform(
+          tester,
+          autoSize: true,
+          dance: _dance(figures: [_chain()], walkthrough: walkthrough),
+        );
+        final toggle = find.byKey(const ValueKey('perform-autosize-toggle'));
+        bool fitting() => tester.widget<IconButton>(toggle).isSelected!;
+        await tester.tap(find.byKey(const ValueKey('decrease-text-size')));
+        await tester.pumpAndSettle();
+        await open(tester);
+        await tester.tap(toggle);
+        await tester.pumpAndSettle();
+        final fitted = scaleOf(tester, cardTitle);
+        await tester.tap(find.byKey(const ValueKey('decrease-text-size')));
+        await tester.pumpAndSettle();
+        expect(fitting(), isFalse);
+        await tester.tap(
+          find.byKey(const ValueKey('perform-walkthrough-close')),
+        );
+        await tester.pumpAndSettle();
+        expect(fitting(), isTrue);
+        expect(scaleOf(tester, cardTitle), closeTo(fitted, 1e-9));
+      });
+
       testWidgets('with auto-size on, restored on dismiss, nothing persisted', (
         tester,
       ) async {
