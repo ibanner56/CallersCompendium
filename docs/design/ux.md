@@ -55,9 +55,12 @@ Visual design: Material 3 adaptive (Flutter), light/dark/high-contrast themes.*
   Ctrl/Cmd-N opens a new dance, Ctrl/Cmd-F focuses the current tab's search box
   (the Collection, the Glossary or Settings; on a narrow-layout Settings
   section page it goes back to the Settings search), opens Find in the open
-  guide on the Guide (#3086; global search if no guide has loaded), and opens
-  global search on Programs and over other pushed pages, Manage venues and the
-  other pages a Settings section opens included; Ctrl/Cmd-A selects every dance in the
+  guide on the Guide (#3086; global search if no guide has loaded); a Settings
+  opened as a page of its own (Row display…, the calling-history explanation)
+  focuses its own search box, and in the guide its About opens it opens Find
+  (`PageSearchScope`); and it opens global search on Programs and over other
+  pushed pages, Manage venues and the other pages a Settings section opens
+  included; Ctrl/Cmd-A selects every dance in the
   Collection's current results (only while focus is in the list, never in a
   text field, and it never deselects), Ctrl/Cmd-, opens Settings, and Esc or
   Ctrl/Cmd-W goes back. A mouse's Back button goes back too, and a right-click

@@ -13,7 +13,8 @@ import 'user_guide_search.dart';
 
 /// The guide's own commands, for callers above it: the app shell runs
 /// [openFind] for Ctrl/Cmd-F while the guide is the destination showing
-/// (#3086).
+/// (#3086), and so does the page About pushes the guide on when there is no
+/// shell to host it (`PageSearchScope`).
 ///
 /// Returns whether a guide took it, as `CollectionCommands` does: a guide that
 /// has not loaded, or could not, has no Find, so the key falls through to
@@ -29,8 +30,7 @@ class GuideCommands {
 /// The in-app **User Guide**: an offline reader for the bundled user
 /// documentation (`assets/docs/user`, mirrored from `docs/user`).
 ///
-/// Rendered as a persistent destination inside [AppShell]'s content area (not a
-/// pushed full-screen route), so the shell's navigation chrome stays visible
+/// Rendered as a persistent destination inside [AppShell]'s content area, so the shell's navigation chrome stays visible
 /// while the guide is open. Opens on the documentation hub
 /// ([kUserGuideHomeDoc]) and keeps an in-panel navigation stack: tapping a link
 /// to another bundled guide pushes it here and the in-content back affordance
@@ -64,7 +64,8 @@ class UserGuideScreen extends StatefulWidget {
   /// system back gesture; only the active guide with in-panel history does.
   final bool isActive;
 
-  /// Reaches this guide's Find from the app shell's Ctrl/Cmd-F.
+  /// Reaches this guide's Find from Ctrl/Cmd-F outside the guide's own view:
+  /// the app shell's, or the page About pushes the guide on.
   final GuideCommands? commands;
 
   @override

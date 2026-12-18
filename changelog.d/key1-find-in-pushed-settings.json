@@ -1,0 +1,9 @@
+{
+  "id": "key1-find-in-pushed-settings",
+  "user_visible": true,
+  "app": {
+    "fixed": [
+      "When you open Settings from Row display… in the Collection's ⋮ menu, or from a dance's calling history, Ctrl-F (Cmd-F on a Mac) now puts the cursor in Settings' own search bar instead of opening Quick search, wherever the keyboard focus is on that page. In the User Guide you open from that page's About, it opens Find."
+    ]
+  }
+}

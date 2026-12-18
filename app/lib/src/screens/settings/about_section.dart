@@ -1,9 +1,12 @@
 // Part of the Settings screen, split by section (Stage-7 item 7.2).
+import 'dart:async';
+
 import 'package:material_ui/material_ui.dart';
 import '../../app_metadata.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../theme/app_spacing.dart';
 import '../../utils/launch_external_url.dart';
+import '../../widgets/app_shortcuts.dart';
 import '../../widgets/brand_mark.dart';
 import '../../widgets/section_header.dart';
 import '../user_guide/user_guide_screen.dart';
@@ -37,6 +40,35 @@ class _AboutView extends StatelessWidget {
 
   final VoidCallback? onOpenGuide;
 
+  /// Standalone fallback (no shell to host the guide as a destination): the
+  /// guide is embeddable and no longer self-hosts a Scaffold, so give the
+  /// pushed route its own chrome — an AppBar (for a back affordance) and a
+  /// Scaffold (so ScaffoldMessenger can show SnackBars). The guide now reserves
+  /// the safe-area insets itself, so no SafeArea wrapper is needed here (that
+  /// would double-inset).
+  ///
+  /// The shell routes Ctrl/Cmd-F to the guide on its Guide tab. Here the page
+  /// routes it to the guide's Find itself, wherever the focus is on the page,
+  /// app bar included; a guide that did not load leaves the key to Quick
+  /// search.
+  void _pushGuide(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final guide = GuideCommands();
+    unawaited(
+      Navigator.of(context).push(
+        MaterialPageRoute<void>(
+          builder: (_) => PageSearchScope(
+            onSearch: guide.openFind,
+            child: Scaffold(
+              appBar: AppBar(title: Text(l10n.settingsAboutUserGuideTitle)),
+              body: UserGuideScreen(commands: guide),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
@@ -52,25 +84,7 @@ class _AboutView extends StatelessWidget {
           subtitle: Text(l10n.settingsAboutUserGuideSubtitle),
           trailing: const Icon(Icons.chevron_right),
           isThreeLine: true,
-          onTap:
-              onOpenGuide ??
-              () => Navigator.of(context).push(
-                MaterialPageRoute<void>(
-                  // Standalone fallback (no shell to host the guide as a
-                  // destination): the guide is embeddable and no longer
-                  // self-hosts a Scaffold, so give the pushed route its own
-                  // chrome — an AppBar (for a back affordance) and a Scaffold
-                  // (so ScaffoldMessenger can show SnackBars). The guide now
-                  // reserves the safe-area insets itself, so no SafeArea wrapper
-                  // is needed here (that would double-inset).
-                  builder: (_) => Scaffold(
-                    appBar: AppBar(
-                      title: Text(l10n.settingsAboutUserGuideTitle),
-                    ),
-                    body: const UserGuideScreen(),
-                  ),
-                ),
-              ),
+          onTap: onOpenGuide ?? () => _pushGuide(context),
         ),
         SectionHeader(title: l10n.settingsAboutLicenseHeader),
         _AboutParagraph(l10n.settingsAboutLicenseBody),

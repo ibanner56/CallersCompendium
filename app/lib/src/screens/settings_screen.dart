@@ -25,6 +25,7 @@ import 'settings/settings_search.dart';
 import 'settings/settings_section.dart';
 import 'settings/updates_section.dart';
 import '../theme/app_breakpoints.dart';
+import '../widgets/app_shortcuts.dart';
 
 /// Re-exported so existing consumers (`main.dart`, the Perform screens, tests)
 /// can keep importing the persistence keys from `settings_screen.dart`.
@@ -66,6 +67,10 @@ class SettingsScreen extends StatefulWidget {
 
   /// The shell's handle on this screen's commands (the settings search, which
   /// Ctrl/Cmd-F focuses), as `CollectionCommands` is for the Collection.
+  ///
+  /// `null` means no shell hosts this Settings (a page pushed from the
+  /// Collection or a dance, or one shown alone): the screen then routes
+  /// Ctrl/Cmd-F to its own search box itself (`PageSearchScope`).
   final SettingsCommands? commands;
 
   /// Delivers the dances CSV export from General ▸ Backup & restore (#2332);
@@ -92,8 +97,8 @@ class SettingsScreen extends StatefulWidget {
 
   /// Selects the shell's User Guide destination instead of the About section
   /// pushing a full-screen guide route. Supplied by [AppShell]; when `null`
-  /// (e.g. Settings shown standalone in a test) the About tile falls back to
-  /// pushing the guide.
+  /// (a Settings pushed as a page, or one shown alone in a test) the About
+  /// tile falls back to pushing the guide.
   final VoidCallback? onOpenGuide;
 
   /// Test seam for the Diagnostics section's crash-log store; defaults to the
@@ -274,17 +279,41 @@ class _SettingsScreenState extends State<SettingsScreen> {
   /// of its content, for [revealSettingsRow].
   GlobalKey _openSection(SettingsSection section) {
     final pane = GlobalKey(debugLabel: 'settings-section-page');
-    final route = MaterialPageRoute<void>(
-      builder: (routeContext) => Scaffold(
-        appBar: AppBar(
-          title: Text(settingsSectionLabel(routeContext, section)),
-        ),
-        body: KeyedSubtree(key: pane, child: _content(routeContext, section)),
-      ),
+    late final MaterialPageRoute<void> route;
+    route = MaterialPageRoute<void>(
+      builder: (routeContext) {
+        final page = Scaffold(
+          appBar: AppBar(
+            title: Text(settingsSectionLabel(routeContext, section)),
+          ),
+          body: KeyedSubtree(key: pane, child: _content(routeContext, section)),
+        );
+        // The shell brings Ctrl/Cmd-F on its own section page back to the
+        // tab's search (`AppShellState.focusSearch`). A Settings pushed as a
+        // page has no shell to do that, so its section page does it itself.
+        if (widget.commands != null) return page;
+        return PageSearchScope(
+          onSearch: () => _searchFromSectionPage(route),
+          child: page,
+        );
+      },
     );
     _sectionRoute = route;
     unawaited(Navigator.of(context).push(route));
     return pane;
+  }
+
+  /// Ctrl/Cmd-F on a section page of a Settings pushed as a page: goes back
+  /// from [route] to this page and focuses its search box, as the shell does
+  /// for its own Settings. Settings search covers every section.
+  ///
+  /// It pops without asking: no section page has a `PopScope`. One that gains
+  /// one (unsaved edits) must ask first here, as the shell's
+  /// `_returnToShellThen` does.
+  bool _searchFromSectionPage(Route<void> route) {
+    if (!route.isCurrent) return false;
+    route.navigator!.pop();
+    return _focusSearch();
   }
 
   static final _whitespace = RegExp(r'\s+');
@@ -417,7 +446,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 ],
               );
 
-        return Scaffold(
+        final page = Scaffold(
           appBar: AppBar(
             title: Text(l10n.settingsTitle),
             automaticallyImplyLeading: widget.initialTarget != null,
@@ -430,6 +459,11 @@ class _SettingsScreenState extends State<SettingsScreen> {
             ],
           ),
         );
+        // In the shell, the shell routes Ctrl/Cmd-F here ([commands]). A
+        // Settings pushed as a page (Row display…, the calling-history
+        // explanation) routes it to its own search box itself.
+        if (widget.commands != null) return page;
+        return PageSearchScope(onSearch: _focusSearch, child: page);
       },
     );
   }

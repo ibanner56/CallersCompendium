@@ -30,7 +30,9 @@ class ImportDancesIntent extends Intent {
 
 /// Focuses the search box of the tab that is showing (Collection, Glossary or
 /// Settings), opens Find in the Guide, and opens global search everywhere
-/// else; the routing is `AppShellState.focusSearch`.
+/// else; the routing is `AppShellState.focusSearch`. A page with a search of
+/// its own that the shell does not host (a Settings pushed as a page, the guide
+/// its About pushes) takes the key first, through a [PageSearchScope].
 class FocusSearchIntent extends Intent {
   const FocusSearchIntent();
 }
@@ -92,3 +94,50 @@ const Map<ShortcutActivator, Intent> appShortcuts = {
   SingleActivator(LogicalKeyboardKey.keyW, control: true): GoBackIntent(),
   SingleActivator(LogicalKeyboardKey.keyW, meta: true): GoBackIntent(),
 };
+
+/// Ctrl/Cmd-F on a page pushed outside the app shell that has a search of its
+/// own: a Settings page opened from elsewhere, and the guide opened from its
+/// About. Runs [onSearch] wherever the keyboard focus is on the page, its app
+/// bar included, and while no control on it has the focus.
+///
+/// The app's own [FocusSearchIntent] action (`AppShellState.focusSearch`)
+/// knows only the pages the shell hosts, and opens Quick search over any other.
+/// This scope is an [Actions] for the intent around a [FocusScope] that holds
+/// the page's focus when nothing on it does, so the key reaches the action from
+/// anywhere on the page: a page's own route focus scope sits above anything
+/// the page builds. The scope draws nothing, is not a tab stop, and says
+/// nothing to a screen reader.
+///
+/// When [onSearch] returns false (a guide that did not load has no Find), the
+/// key goes on to the app's action, as it would without this scope.
+///
+/// It adds no key binding, so a text field's own keys still come first: in a
+/// macOS text field, Ctrl-F still moves the cursor ([appShortcuts]).
+class PageSearchScope extends StatelessWidget {
+  const PageSearchScope({
+    super.key,
+    required this.onSearch,
+    required this.child,
+  });
+
+  /// Runs the page's search; returns whether the page took the key.
+  final bool Function() onSearch;
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    return Actions(
+      actions: {
+        FocusSearchIntent: CallbackAction<FocusSearchIntent>(
+          onInvoke: (intent) {
+            if (onSearch()) return null;
+            // `context` is above this Actions: the app's action takes it.
+            return Actions.maybeInvoke<FocusSearchIntent>(context, intent);
+          },
+        ),
+      },
+      child: FocusScope(autofocus: true, includeSemantics: false, child: child),
+    );
+  }
+}
