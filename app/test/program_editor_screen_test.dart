@@ -139,8 +139,8 @@ Widget _saveShortcuts(Widget child) => Shortcuts(
   child: child,
 );
 
-/// Scrolls [finder]'s widget into view, as `tester.ensureVisible` does, but
-/// moves each enclosing scrollable only as far as it must.
+/// Scrolls [finder]'s widget into view, like `tester.ensureVisible`, but moves
+/// each enclosing scrollable only as far as it must, and pumps a frame after.
 ///
 /// `tester.ensureVisible` aligns the widget's leading edge with the start of
 /// *every* scrollable around it, the editor's Editor/Matrix [TabBarView]
@@ -506,7 +506,7 @@ void main() {
       find.byWidgetPredicate(
         (w) => w is Scrollable && w.axisDirection == AxisDirection.down,
       ),
-    ).last;
+    ).first; // The results list; any scroller in a panel is inside it.
     final position = tester.state<ScrollableState>(list).position;
     final view = tester.getRect(list);
 
