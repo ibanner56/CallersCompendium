@@ -2213,16 +2213,26 @@ void main() {
       await _toReview(tester);
 
       final l10n = await AppLocalizations.delegate.load(const Locale('en'));
+      Finder rowTitled(String title) => find.ancestor(
+        of: find.text(title),
+        matching: find.byWidgetPredicate(
+          (w) =>
+              w.key is ValueKey<String> &&
+              RegExp(
+                r'^import-row-\d+$',
+              ).hasMatch((w.key! as ValueKey<String>).value),
+        ),
+      );
       expect(
         find.descendant(
-          of: find.byKey(const ValueKey('import-row-0')),
+          of: rowTitled('六甲おろし'),
           matching: find.text(l10n.importReviewUncheckedTitle),
         ),
         findsOneWidget,
       );
       expect(
         find.descendant(
-          of: find.byKey(const ValueKey('import-row-1')),
+          of: rowTitled('Alpha'),
           matching: find.text(l10n.importReviewUncheckedTitle),
         ),
         findsNothing,

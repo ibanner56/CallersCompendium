@@ -1964,8 +1964,26 @@ class _ImportReviewScreenState extends State<ImportReviewScreen> {
   }
 
   bool _hasBulkTargets(ImportBatchResult batch) => batch.records.any(
-    (r) => r.verdict.kind == DedupeKind.reimport || r.verdict.isAmbiguous,
+    (r) =>
+        r.verdict.kind == DedupeKind.reimport ||
+        r.verdict.isAmbiguous ||
+        _titleUnchecked(r),
   );
+
+  /// Whether [plan] would import as new only because its title could not be
+  /// compared (#3119 F28): written wholly in a script [normalizeTitle] folds
+  /// away, such as Japanese, so its dedupe key is empty and it never matches
+  /// (#1443, unchanged; [normalizeTitle] is also the sync title key). A title
+  /// with no letters at all, such as `???`, is not one: there is nothing
+  /// there to check. Such a row is labelled, and "Skip all possible matches"
+  /// skips it (the maintainer's decision on #3119, option A).
+  static bool _titleUnchecked(ImportRecordPlan plan) {
+    if (plan.verdict.kind != DedupeKind.isNew) return false;
+    final title = plan.draft.dance.title;
+    return normalizeTitle(title).isEmpty && _letterRe.hasMatch(title);
+  }
+
+  static final RegExp _letterRe = RegExp(r'\p{L}', unicode: true);
 
   /// Sets every not-yet-committed row whose verdict is [kind] in one pass.
   /// Rows already committed through Edit are left alone. A re-import row keeps
@@ -1990,7 +2008,9 @@ class _ImportReviewScreenState extends State<ImportReviewScreen> {
     setState(() {
       _choices = [
         for (var i = 0; i < _choices.length; i++)
-          if (!_committed.contains(i) && batch.records[i].verdict.isAmbiguous)
+          if (!_committed.contains(i) &&
+              (batch.records[i].verdict.isAmbiguous ||
+                  _titleUnchecked(batch.records[i])))
             _RowChoice(_ActionKind.skip)
           else
             _choices[i],
@@ -2160,14 +2180,17 @@ class _ImportReviewScreenState extends State<ImportReviewScreen> {
   /// Bulk controls above the rows, so a large re-import is not one tap per row.
   /// Shown only when the batch has a re-import match or a possible match (an
   /// ambiguous verdict; a row with only possible matches under another title,
-  /// #1907, is not one and is never swept). The
-  /// per-row defaults are unchanged (#446); these only rewrite the choices.
+  /// #1907, is not one and is never swept), or a title the duplicate check
+  /// could not compare ([_titleUnchecked], #3119), which "Skip all possible
+  /// matches" sweeps with them. The per-row defaults are unchanged (#446); these only rewrite the choices.
   Widget _buildBulkControls(BuildContext context, ImportBatchResult batch) {
     final l10n = AppLocalizations.of(context);
     final hasReimport = batch.records.any(
       (r) => r.verdict.kind == DedupeKind.reimport,
     );
-    final hasAmbiguous = batch.records.any((r) => r.verdict.isAmbiguous);
+    final hasAmbiguous = batch.records.any(
+      (r) => r.verdict.isAmbiguous || _titleUnchecked(r),
+    );
     return Padding(
       padding: const EdgeInsets.only(bottom: AppSpacing.sm),
       child: Wrap(
@@ -5647,6 +5670,22 @@ class _ImportReviewScreenState extends State<ImportReviewScreen> {
           ...possible,
           _option(i, l10n.importReviewOptionSkip, _ActionKind.skip),
         ]);
+        if (_titleUnchecked(_batch!.records[i])) {
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Padding(
+                padding: const EdgeInsets.only(bottom: AppSpacing.xxs),
+                child: Text(
+                  l10n.importReviewUncheckedTitle,
+                  key: ValueKey('import-row-$i-unchecked-title'),
+                  style: Theme.of(context).textTheme.labelMedium,
+                ),
+              ),
+              group,
+            ],
+          );
+        }
         if (possible.isEmpty) {
           if (!figureless || verdict.possibleMatchIds.isEmpty) return group;
           return Column(
