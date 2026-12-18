@@ -3030,35 +3030,28 @@ void main() {
         expectClosedOn('Slot 2 of 2', 'Second Dance');
       });
 
-      testWidgets('a tap on an edge zone above the panel', (tester) async {
+      // The maintainer's ruling (#3117, 2026-12-18): while the walkthrough
+      // is open no tap reaches the Perform layer beneath it. A tap outside
+      // the panel, on an edge zone too, only closes it; the keys and a pedal
+      // still change slot.
+      testWidgets('a tap on an edge zone only closes it', (tester) async {
         await pumpThree(tester);
-        // High on each edge: inside the 56 px edge zone, above the
-        // bottom-anchored panel.
-        await openWalkthrough(tester);
-        var area = tester.getRect(find.byType(PerformWalkthroughOverlay));
-        await tester.tapAt(Offset(area.right - 20, area.top + 40));
-        await tester.pumpAndSettle();
-        expectClosedOn('Slot 3 of 3', 'Third Dance');
-
-        await openWalkthrough(tester);
-        area = tester.getRect(find.byType(PerformWalkthroughOverlay));
-        await tester.tapAt(Offset(area.left + 20, area.top + 40));
-        await tester.pumpAndSettle();
-        expectClosedOn('Slot 2 of 3', 'Second Dance');
-      });
-
-      testWidgets('a tap on an edge with no slot beyond it closes it', (
-        tester,
-      ) async {
-        await pumpThree(tester);
-        await tester.tap(find.byKey(const ValueKey('perform-next')));
-        await tester.pumpAndSettle();
-        await openWalkthrough(tester);
-        final area = tester.getRect(find.byType(PerformWalkthroughOverlay));
-        await tester.tapAt(Offset(area.right - 20, area.top + 40));
-        await tester.pumpAndSettle();
-        expect(find.byType(PerformWalkthroughOverlay), findsNothing);
-        expect(find.text('Slot 3 of 3'), findsOneWidget);
+        for (final edge in ['right', 'left']) {
+          await openWalkthrough(tester);
+          final area = tester.getRect(find.byType(PerformWalkthroughOverlay));
+          // High on the edge: inside the 56 px edge zone, above the
+          // bottom-anchored panel.
+          await tester.tapAt(
+            Offset(
+              edge == 'right' ? area.right - 20 : area.left + 20,
+              area.top + 40,
+            ),
+          );
+          await tester.pumpAndSettle();
+          expect(find.byType(PerformWalkthroughOverlay), findsNothing);
+          expect(find.text('Slot 2 of 3'), findsOneWidget, reason: edge);
+          expect(find.text('Second Dance'), findsOneWidget, reason: edge);
+        }
       });
 
       testWidgets('a tap on the panel itself, at the edge, reads on', (
