@@ -6927,7 +6927,7 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get programsAlternateDanceSubtitle =>
-      'Wordt ingesteld als alternatief voor de rij erboven.';
+      'Instellen als alternatief voor de rij erboven';
 
   @override
   String get commonDone => 'Klaar';

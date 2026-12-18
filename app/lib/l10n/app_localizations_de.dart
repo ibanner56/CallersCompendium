@@ -6947,7 +6947,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get programsAlternateDanceSubtitle =>
-      'Wird als Alternative zur Zeile darüber festgelegt.';
+      'Als Alternative zur Zeile darüber festlegen';
 
   @override
   String get commonDone => 'Fertig';

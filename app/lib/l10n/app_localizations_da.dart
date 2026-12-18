@@ -6897,7 +6897,7 @@ class AppLocalizationsDa extends AppLocalizations {
 
   @override
   String get programsAlternateDanceSubtitle =>
-      'Angives som alternativ til rækken ovenfor.';
+      'Gør til alternativ til rækken ovenfor';
 
   @override
   String get commonDone => 'Færdig';

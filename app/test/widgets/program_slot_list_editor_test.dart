@@ -181,7 +181,7 @@ void main() {
   });
 
   testWidgets('the edit dialog\'s Alternate dance checkbox explains itself as '
-      '"Sets as an alternate to the row above it."', (tester) async {
+      '"Make an alternate to the row above"', (tester) async {
     await tester.pumpWidget(
       MaterialApp(
         localizationsDelegates: testLocalizationsDelegates,
@@ -216,7 +216,7 @@ void main() {
     expect(
       find.descendant(
         of: checkbox,
-        matching: find.text('Sets as an alternate to the row above it.'),
+        matching: find.text('Make an alternate to the row above'),
       ),
       findsOneWidget,
     );
