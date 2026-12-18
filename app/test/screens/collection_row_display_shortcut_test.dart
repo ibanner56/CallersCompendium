@@ -117,6 +117,11 @@ void main() {
       find.text('Example only · not in your collection').hitTestable(),
       findsOneWidget,
     );
+    // The first switch is on screen too, not below the example.
+    expect(
+      find.byKey(const ValueKey('collection-tile-field-authors')).hitTestable(),
+      findsOneWidget,
+    );
 
     // The section page, then Settings itself.
     await tester.pageBack();
@@ -153,6 +158,11 @@ void main() {
     );
     expect(
       find.text('Example only · not in your collection').hitTestable(),
+      findsOneWidget,
+    );
+    // The first switch is on screen too, not below the example.
+    expect(
+      find.byKey(const ValueKey('collection-tile-field-authors')).hitTestable(),
       findsOneWidget,
     );
 

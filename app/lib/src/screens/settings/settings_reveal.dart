@@ -17,7 +17,8 @@ import 'package:material_ui/material_ui.dart';
 /// far down the pane is not in the tree to be found: the pane is scrolled from
 /// its top, most of a screenful a frame, until it is. A group it opens is
 /// left to finish growing before anything inside it is looked for. Once found,
-/// the row is kept in view until neither it nor the pane has moved for a frame.
+/// the row is kept in view, at [alignment] of the pane's height from its top,
+/// until neither it nor the pane has moved for a frame.
 ///
 /// Each step runs in a post-frame callback and asks for the next frame itself,
 /// rather than awaiting [SchedulerBinding.endOfFrame]: that keeps the search
@@ -39,6 +40,7 @@ Future<bool> revealSettingsRow(
   List<String> groups = const [],
   required bool Function() stillWanted,
   int frameBudget = 240,
+  double alignment = 0.2,
 }) {
   final done = Completer<bool>();
   final scheduler = SchedulerBinding.instance;
@@ -150,7 +152,7 @@ Future<bool> revealSettingsRow(
       final box = row!.renderObject;
       if (box is! RenderBox || position == null) return finish(false);
       final target = row!;
-      Scrollable.ensureVisible(target, alignment: 0.2);
+      Scrollable.ensureVisible(target, alignment: alignment);
       final rest = (position.pixels, box.localToGlobal(Offset.zero).dy);
       if (rest == lastRest) return finish(true);
       lastRest = rest;
