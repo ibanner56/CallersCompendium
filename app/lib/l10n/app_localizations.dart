@@ -10827,6 +10827,12 @@ abstract class AppLocalizations {
   /// **'{count, plural, =1{1 alternate} other{{count} alternates}}'**
   String performAlternatesCount(int count);
 
+  /// Subtitle of a Jump to slot row whose slot last showed one of its alternates: Jump opens that alternate, so the row names it under the planned dance's title. Wording matches performSlotPositionAlternate.
+  ///
+  /// In en, this message translates to:
+  /// **'Opens alternate {alternate} of {alternates}: {label}'**
+  String performJumpOpensAlternate(int alternate, int alternates, String label);
+
   /// Tooltip for the button that moves a program slot up in the adjust sheet reorder list.
   ///
   /// In en, this message translates to:

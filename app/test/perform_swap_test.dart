@@ -12,6 +12,7 @@ import 'package:compendium_app/src/data/collection_facets_scope.dart';
 import 'package:compendium_app/src/data/repositories_scope.dart';
 import 'package:compendium_app/src/data/settings_keys.dart';
 import 'package:compendium_app/src/screens/perform_program_screen.dart';
+import 'package:compendium_app/src/screens/perform_walkthrough_overlay.dart';
 import 'package:compendium_app/src/screens/perform_swap_sheet.dart';
 import 'package:compendium_app/src/screens/settings/perform_swap_defaults_screen.dart';
 import 'package:compendium_app/src/search/collection_data.dart';
@@ -139,6 +140,7 @@ typedef _Harness = ({List<Program> persisted, CompendiumRepositories repos});
 Future<_Harness> _pump(
   WidgetTester tester, {
   Program? program,
+  List<Dance>? programDances,
   List<Dance>? extra,
   int initialGroup = 1,
   Object? storedDefaults,
@@ -162,7 +164,7 @@ Future<_Harness> _pump(
     settings: settings?.call(db),
   );
   for (final d in [
-    ..._programDances,
+    ...(programDances ?? _programDances),
     ...(extra ?? [_match, _harder, _improper, _noHey, _alt]),
   ]) {
     await repos.dances.create(d);
@@ -663,6 +665,42 @@ void main() {
 
       await _tap(tester, find.text('Undo'));
       expect(h.persisted.last.slots, _slots());
+    });
+
+    // A swap keeps the slot but changes the dance on it: another card, so
+    // the open walkthrough closes rather than switching to the new dance's
+    // (#3117 F6).
+    testWidgets('swapping the dance being called closes an open walkthrough', (
+      tester,
+    ) async {
+      await _pump(
+        tester,
+        programDances: [
+          for (final d in _programDances)
+            d.id == 'd1' ? d.copyWith(walkthrough: 'A1: circle left.') : d,
+        ],
+        extra: [
+          _match.copyWith(walkthrough: 'A1: hey for four.'),
+          _harder,
+          _improper,
+          _noHey,
+          _alt,
+        ],
+      );
+      await _tap(
+        tester,
+        find.byKey(const ValueKey('perform-walkthrough-toggle')),
+      );
+      expect(find.text('A1: circle left.'), findsOneWidget);
+
+      await _openAdjust(tester);
+      await _tap(tester, find.byKey(const ValueKey('adjust-swap-current')));
+      await _tap(tester, _pick('match'));
+      await _tap(tester, find.byKey(const ValueKey('adjust-done')));
+
+      expect(find.text('Slot 2 of 6'), findsOneWidget);
+      expect(find.byType(PerformWalkthroughOverlay), findsNothing);
+      expect(find.text('A1: hey for four.'), findsNothing);
     });
 
     testWidgets('calling history does not count the swapped-out dance', (
