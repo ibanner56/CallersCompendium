@@ -1,0 +1,9 @@
+{
+  "id": "row12-formation-colours-preview",
+  "user_visible": true,
+  "app": {
+    "changed": [
+      "In Settings, Formation colors now shows each formation with the round icon its dance rows show: filled with your color, or plain until you choose one. Its introduction also says that while you select several dances, a small dot before the formation shows the color."
+    ]
+  }
+}

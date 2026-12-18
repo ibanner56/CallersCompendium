@@ -3000,9 +3000,9 @@
   "@settingsFormationColoursTitle": {
     "x-sourceSha256": "f5bed80cba5128dbbd3dba32dca30f420f7d065cee301344178bcc0378aa067c"
   },
-  "settingsFormationColoursIntro": "Giv en formation sin egen farve for at fylde ikonerne for dens danse med farven på rækkerne i danselister, fremhæve dens etiket i dansdetaljer og Perform-overskriften og farve dens sætlisterækker (mixer-danse beholder mixer-farven). Kun de formationer, du tilpasser, fremhæves; de øvrige viser deres etiket som normalt. Formationen vises altid som tekst, så etiketter forbliver læsbare uden farver.",
+  "settingsFormationColoursIntro": "Giv en formation sin egen farve for at fylde ikonerne for dens danse med farven på rækkerne i danselister, fremhæve dens etiket i dansdetaljer og Perform-overskriften og farve dens sætlisterækker (mixer-danse beholder mixer-farven). Mens du vælger flere danse, er ikonerne afkrydsningsfelter, så en lille prik foran formationen viser farven i stedet. Kun de formationer, du tilpasser, fremhæves; de øvrige viser deres etiket som normalt. Formationen vises altid som tekst, så etiketter forbliver læsbare uden farver.",
   "@settingsFormationColoursIntro": {
-    "x-sourceSha256": "dc2681f90bcfe23e4dc8ec61c03b85f6a78d70484b09a5f2761050b18b8b084e"
+    "x-sourceSha256": "5e45e9225da60a10cc67b57d428b23b7f7df3d0f818e6e99aab6c5bd579275a5"
   },
   "settingsFormationColoursListHeader": "Formationer",
   "@settingsFormationColoursListHeader": {

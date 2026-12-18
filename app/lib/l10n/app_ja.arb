@@ -3000,9 +3000,9 @@
   "@settingsFormationColoursTitle": {
     "x-sourceSha256": "f5bed80cba5128dbbd3dba32dca30f420f7d065cee301344178bcc0378aa067c"
   },
-  "settingsFormationColoursIntro": "フォーメーションに独自の色を設定すると、ダンス一覧の行でそのダンスのアイコンがその色で塗られ、ダンス詳細とパフォームヘッダーではラベルがハイライト表示され、セットリストの行にも色が付きます（ミキサーはミキサーの色のままです）。カスタマイズしたフォーメーションのみハイライトされ、他のフォーメーションは通常どおりラベルが表示されます。フォーメーションは常にテキストでも表示されるため、色なしでも読み取れます。",
+  "settingsFormationColoursIntro": "フォーメーションに独自の色を設定すると、ダンス一覧の行でそのダンスのアイコンがその色で塗られ、ダンス詳細とパフォームヘッダーではラベルがハイライト表示され、セットリストの行にも色が付きます（ミキサーはミキサーの色のままです）。複数のダンスを選択している間はアイコンがチェックボックスになるため、代わりにフォーメーション名の前の小さな点で色を示します。カスタマイズしたフォーメーションのみハイライトされ、他のフォーメーションは通常どおりラベルが表示されます。フォーメーションは常にテキストでも表示されるため、色なしでも読み取れます。",
   "@settingsFormationColoursIntro": {
-    "x-sourceSha256": "dc2681f90bcfe23e4dc8ec61c03b85f6a78d70484b09a5f2761050b18b8b084e"
+    "x-sourceSha256": "5e45e9225da60a10cc67b57d428b23b7f7df3d0f818e6e99aab6c5bd579275a5"
   },
   "settingsFormationColoursListHeader": "フォーメーション",
   "@settingsFormationColoursListHeader": {

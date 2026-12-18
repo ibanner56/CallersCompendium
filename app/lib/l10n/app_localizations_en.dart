@@ -2993,7 +2993,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settingsFormationColoursIntro =>
-      'Give a formation its own color to fill its dances\' icons on dance list rows, to highlight its label in dance detail and the Perform header, and to color its set-list rows (mixers keep the mixer color). Only the formations you customize are highlighted; the rest show their label as usual. The formation is always shown as text too, so labels stay readable without color.';
+      'Give a formation its own color to fill its dances\' icons on dance list rows, to highlight its label in dance detail and the Perform header, and to color its set-list rows (mixers keep the mixer color). While you select several dances, those icons are checkboxes, so a small dot before the formation shows the color instead. Only the formations you customize are highlighted; the rest show their label as usual. The formation is always shown as text too, so labels stay readable without color.';
 
   @override
   String get settingsFormationColoursListHeader => 'Formations';

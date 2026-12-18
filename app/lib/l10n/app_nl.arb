@@ -3000,9 +3000,9 @@
   "@settingsFormationColoursTitle": {
     "x-sourceSha256": "f5bed80cba5128dbbd3dba32dca30f420f7d065cee301344178bcc0378aa067c"
   },
-  "settingsFormationColoursIntro": "Geef een formatie een eigen kleur om de pictogrammen van haar dansen op de rijen van danslijsten ermee te vullen, het label te markeren in dansdetails en de uitvoerheader, en de rijen in de dansvolgorde te kleuren (mixers houden de mixerkleur). Alleen de formaties die je aanpast worden gemarkeerd; de overige tonen hun label zoals gewoonlijk. De formatie wordt ook altijd als tekst weergegeven, zodat labels leesbaar blijven zonder kleur.",
+  "settingsFormationColoursIntro": "Geef een formatie een eigen kleur om de pictogrammen van haar dansen op de rijen van danslijsten ermee te vullen, het label te markeren in dansdetails en de uitvoerheader, en de rijen in de dansvolgorde te kleuren (mixers houden de mixerkleur). Terwijl je meerdere dansen selecteert, zijn die pictogrammen selectievakjes; dan toont een klein bolletje vóór de formatie de kleur. Alleen de formaties die je aanpast worden gemarkeerd; de overige tonen hun label zoals gewoonlijk. De formatie wordt ook altijd als tekst weergegeven, zodat labels leesbaar blijven zonder kleur.",
   "@settingsFormationColoursIntro": {
-    "x-sourceSha256": "dc2681f90bcfe23e4dc8ec61c03b85f6a78d70484b09a5f2761050b18b8b084e"
+    "x-sourceSha256": "5e45e9225da60a10cc67b57d428b23b7f7df3d0f818e6e99aab6c5bd579275a5"
   },
   "settingsFormationColoursListHeader": "Formaties",
   "@settingsFormationColoursListHeader": {
