@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:compendium_app/src/data/app_theme_scope.dart';
+import 'package:compendium_app/src/data/custom_theme.dart';
 import 'package:compendium_app/src/theme/app_theme.dart';
 import 'package:compendium_app/src/theme/app_theme_extension.dart';
 import 'package:compendium_app/src/theme/color_schemes.dart';
@@ -472,6 +473,29 @@ void main() {
         });
       });
     });
+  });
+
+  test('a custom theme copied from Everforest Light keeps the coral Broken, '
+      'and no other scheme has a hand-kept Broken', () {
+    // "New custom theme" starts from a copy of the theme in use, stored as
+    // 8-bit roles over Material's defaults, so the copy is not == the
+    // palette; nothing on screen should change when it becomes active.
+    final copy = CustomTheme(
+      id: 'copy',
+      name: 'Copy',
+      brightness: Brightness.light,
+      roles: CustomTheme.rolesFromScheme(GalleryPalettes.everforestLight),
+    ).toScheme();
+    expect(
+      AppTheme.fromScheme(
+        copy,
+      ).extension<AppThemeExtension>()!.statusBroken.toARGB32(),
+      0xFFDE524A,
+    );
+    for (final MapEntry(key: name, value: scheme) in _allSchemes.entries) {
+      if (name == 'everforestLight') continue;
+      expect(GalleryPalettes.statusBrokenFor(scheme), isNull, reason: name);
+    }
   });
 
   test('Everforest Light keeps its coral Broken status colour', () {
