@@ -2006,8 +2006,10 @@ class _PerformProgramScreenState extends State<PerformProgramScreen>
                       // The walkthrough overlay sits ABOVE the edge hit zones:
                       // while it is open no tap reaches the layer beneath it,
                       // so a tap outside its panel, on an edge too, only
-                      // closes it (the maintainer's ruling, #3117); the keys
-                      // still change slot. It is a sibling of the card —
+                      // closes it; the keys still change slot (the
+                      // maintainer's decision of 2026-12-18, superseding F6's
+                      // edge taps:
+                      // https://github.com/ibanner56/CallersCompendium/issues/3117#issuecomment-7853425501). It is a sibling of the card —
                       // never routed through its `_FitToHeight` — so it can't
                       // shrink the notation (#370).
                       if (_showWalkthrough && hasWalkthrough)

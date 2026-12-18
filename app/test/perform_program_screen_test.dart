@@ -3031,8 +3031,10 @@ void main() {
         expectClosedOn('Slot 2 of 2', 'Second Dance');
       });
 
-      // The maintainer's ruling (#3117, 2026-12-18): while the walkthrough
-      // is open no tap reaches the Perform layer beneath it. A tap outside
+      // The maintainer's decision of 2026-12-18, superseding F6's edge taps
+      // and their acceptance line (https://github.com/ibanner56/CallersCompendium/issues/3117#issuecomment-7853425501):
+      // while the walkthrough is open no tap reaches the Perform layer
+      // beneath it. A tap outside
       // the panel, on an edge zone too, only closes it; the keys and a pedal
       // still change slot.
       testWidgets('a tap on an edge zone only closes it', (tester) async {

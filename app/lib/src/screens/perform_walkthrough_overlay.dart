@@ -72,7 +72,8 @@ class PerformWalkthroughOverlay extends StatelessWidget {
         // notation stays fully visible behind the panel — the overlay must
         // never obscure or shrink it (#370). Nothing beneath it takes a tap
         // while it is open, the edge zones included: an outside tap only
-        // closes it (the maintainer's ruling, #3117).
+        // closes it (the maintainer's decision of 2026-12-18, superseding
+        // F6's edge taps: https://github.com/ibanner56/CallersCompendium/issues/3117#issuecomment-7853425501).
         Positioned.fill(
           child: ModalBarrier(
             color: Colors.transparent,
