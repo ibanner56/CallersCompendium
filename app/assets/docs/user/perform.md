@@ -158,8 +158,8 @@ another card. Its text is the same size as the card's: the size auto-size
 fitted, or your A−/A+ size. A− and A+ while it is open change both together.
 If the card was auto-sizing when you opened the walkthrough, the card goes back
 to its automatic fit when you close the walkthrough, so a size you chose for
-teaching lasts only while you teach. Like the other size adjustments, this is
-never saved.
+teaching lasts only while you teach. That teaching size is never saved; with
+auto-size off, A− and A+ change the shared manual size as they always do.
 
 **Full screen.** On a computer, this takes the window over the whole display,
 covering the taskbar or Dock, and back again. The keyboard does the same:
