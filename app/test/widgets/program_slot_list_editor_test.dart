@@ -198,7 +198,7 @@ void main() {
             danceTitles: (id) => 'Dance $id',
             formationFor: (_) => null,
             mixerFor: (_) => false,
-            onReorder: (_, _) {},
+            onReorder: (_) {},
             onSlotChanged: (_, _) {},
             onPromoteAlternate: (_, _) {},
             onRemove: (_) {},
