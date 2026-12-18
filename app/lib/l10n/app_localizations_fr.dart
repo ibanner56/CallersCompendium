@@ -3082,8 +3082,11 @@ class AppLocalizationsFr extends AppLocalizations {
   String get settingsFormationColoursCustom => 'Couleur personnalisée';
 
   @override
-  String get settingsFormationColoursFamilyDefault =>
-      'Couleur par défaut de la famille';
+  String get settingsFormationColoursNotCustomised => 'Non personnalisée';
+
+  @override
+  String get settingsFormationColoursNotCustomisedSetLists =>
+      'Non personnalisée · les listes de danses utilisent la couleur de la famille';
 
   @override
   String settingsFormationColoursResetTooltip(String label) {

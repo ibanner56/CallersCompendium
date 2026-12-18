@@ -3043,7 +3043,11 @@ class AppLocalizationsNl extends AppLocalizations {
   String get settingsFormationColoursCustom => 'Aangepaste kleur';
 
   @override
-  String get settingsFormationColoursFamilyDefault => 'Familiestandaard';
+  String get settingsFormationColoursNotCustomised => 'Niet aangepast';
+
+  @override
+  String get settingsFormationColoursNotCustomisedSetLists =>
+      'Niet aangepast · setlijsten gebruiken de familiekleur';
 
   @override
   String settingsFormationColoursResetTooltip(String label) {

@@ -18,7 +18,8 @@ import 'dance_form_icon.dart';
 /// [DanceListTile] leads each row with it, and the Formation colours settings
 /// screen previews each formation with it, so the two cannot drift apart.
 /// Like [DanceFormIcon] it adds nothing to the semantics tree: the caller
-/// pairs it with a label.
+/// pairs it with a label (the tile's form-name tooltip, the settings row's
+/// formation name).
 class DanceFormAvatar extends StatelessWidget {
   const DanceFormAvatar({
     super.key,

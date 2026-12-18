@@ -3758,9 +3758,13 @@
   "@settingsFormationColoursCustom": {
     "description": "Subtitle shown when a formation has a custom label color set."
   },
-  "settingsFormationColoursFamilyDefault": "Family default",
-  "@settingsFormationColoursFamilyDefault": {
-    "description": "Subtitle shown when a formation uses its family-default label color."
+  "settingsFormationColoursNotCustomised": "Not customized",
+  "@settingsFormationColoursNotCustomised": {
+    "description": "Subtitle of a formation the user has not given a color, on the Formation colors settings screen, while set-list color coding is off: no surface colors it."
+  },
+  "settingsFormationColoursNotCustomisedSetLists": "Not customized · set lists use the family color",
+  "@settingsFormationColoursNotCustomisedSetLists": {
+    "description": "Subtitle of a formation the user has not given a color, on the Formation colors settings screen, while set-list color coding is on: dance rows, dance detail and the Perform header show no color for it, but set-list rows still show its formation family's color."
   },
   "settingsFormationColoursResetTooltip": "Reset {label} to the family default",
   "@settingsFormationColoursResetTooltip": {

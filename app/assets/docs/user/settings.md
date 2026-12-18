@@ -639,8 +639,11 @@ device you use has the same choice.
   rows, where it replaces the family tint (a mixer keeps the mixer accent). On
   a row your color is used as you chose it in every theme, because there it
   paints only the icon, the dot or the row's edge, never behind text. In the
-  list of formations, each one leads with that round icon as its rows show
-  it: filled with your color, or plain until you choose one.
+  list of formations, each one shows both: the round icon as its rows show
+  it, and its name on the label color of dance detail and the Perform header.
+  A formation you haven't colored shows neither, and says whether set-list
+  rows still give it its family's tint (they do while **Color-code set-list
+  rows** is on).
 
 ### Tag colors
 

@@ -3,7 +3,7 @@
   "user_visible": true,
   "app": {
     "changed": [
-      "In Settings, Formation colors now shows each formation with the round icon its dance rows show: filled with your color, or plain until you choose one. Its introduction also says that while you select several dances, a small dot before the formation shows the color."
+      "In Settings, Formation colors now shows each formation as your color shows it: the round icon from dance rows, and the name on the label color of dance detail and the Perform header. A formation you haven't colored shows neither, and says whether set lists still give it its family's tint. The introduction also says that while you select several dances, a small dot before the formation shows the color."
     ]
   }
 }

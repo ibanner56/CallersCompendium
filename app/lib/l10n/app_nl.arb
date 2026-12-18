@@ -3012,9 +3012,13 @@
   "@settingsFormationColoursCustom": {
     "x-sourceSha256": "a5f69a181be084106b38312a3ec6dfbeb6264c248861cf57d49da4b856ccb7aa"
   },
-  "settingsFormationColoursFamilyDefault": "Familiestandaard",
-  "@settingsFormationColoursFamilyDefault": {
-    "x-sourceSha256": "987e6b8969151084f126d4483f3812a83c6da75b996ec8462c666cc03cacdc70"
+  "settingsFormationColoursNotCustomised": "Niet aangepast",
+  "@settingsFormationColoursNotCustomised": {
+    "x-sourceSha256": "43344ee26d9dbfb57a115b1bb847e4da46aa80adaf53f0443e6fa41ebe0440c5"
+  },
+  "settingsFormationColoursNotCustomisedSetLists": "Niet aangepast · setlijsten gebruiken de familiekleur",
+  "@settingsFormationColoursNotCustomisedSetLists": {
+    "x-sourceSha256": "732c7c23bf7d6a41c58e8d7bc8a303b1b48588ff83ce2a9abb7ca6aee979f4bd"
   },
   "settingsFormationColoursResetTooltip": "{label} opnieuw instellen op de familiestandaard",
   "@settingsFormationColoursResetTooltip": {

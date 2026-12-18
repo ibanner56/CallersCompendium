@@ -426,8 +426,9 @@ class DanceListTile extends StatelessWidget {
   /// Where and how the row shows a formation colour the user chose (#367),
   /// or nothing when [override] is null (#3095, maintainer decision). On a
   /// normal row the leading dance-form circle fills with it
-  /// ([DanceFormAvatar] draws the fill, glyph and ring). In batch selection the circle is a checkbox, so
-  /// a small dot before the formation's name carries it instead. The
+  /// ([DanceFormAvatar] draws the fill, glyph and ring). In batch selection
+  /// the circle is a checkbox, so a small dot before the formation's name
+  /// carries it instead. The
   /// formation is always written in the line's own colour, so contrast is
   /// unchanged and the colour is never the only cue. The tile reads the
   /// override nowhere else.

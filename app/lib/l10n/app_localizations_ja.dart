@@ -2884,7 +2884,11 @@ class AppLocalizationsJa extends AppLocalizations {
   String get settingsFormationColoursCustom => 'カスタムカラー';
 
   @override
-  String get settingsFormationColoursFamilyDefault => 'ファミリーデフォルト';
+  String get settingsFormationColoursNotCustomised => 'カスタマイズなし';
+
+  @override
+  String get settingsFormationColoursNotCustomisedSetLists =>
+      'カスタマイズなし · セットリストではファミリーの色を使用';
 
   @override
   String settingsFormationColoursResetTooltip(String label) {

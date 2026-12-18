@@ -4629,11 +4629,17 @@ abstract class AppLocalizations {
   /// **'Custom color'**
   String get settingsFormationColoursCustom;
 
-  /// Subtitle shown when a formation uses its family-default label color.
+  /// Subtitle of a formation the user has not given a color, on the Formation colors settings screen, while set-list color coding is off: no surface colors it.
   ///
   /// In en, this message translates to:
-  /// **'Family default'**
-  String get settingsFormationColoursFamilyDefault;
+  /// **'Not customized'**
+  String get settingsFormationColoursNotCustomised;
+
+  /// Subtitle of a formation the user has not given a color, on the Formation colors settings screen, while set-list color coding is on: dance rows, dance detail and the Perform header show no color for it, but set-list rows still show its formation family's color.
+  ///
+  /// In en, this message translates to:
+  /// **'Not customized · set lists use the family color'**
+  String get settingsFormationColoursNotCustomisedSetLists;
 
   /// Tooltip on the button that resets one formation's custom color.
   ///

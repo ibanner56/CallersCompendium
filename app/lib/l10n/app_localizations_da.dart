@@ -3028,7 +3028,11 @@ class AppLocalizationsDa extends AppLocalizations {
   String get settingsFormationColoursCustom => 'Brugerdefineret farve';
 
   @override
-  String get settingsFormationColoursFamilyDefault => 'Familiestandard';
+  String get settingsFormationColoursNotCustomised => 'Ikke tilpasset';
+
+  @override
+  String get settingsFormationColoursNotCustomisedSetLists =>
+      'Ikke tilpasset · sætlister bruger familiefarven';
 
   @override
   String settingsFormationColoursResetTooltip(String label) {
