@@ -2301,6 +2301,77 @@ void main() {
       );
     });
 
+    testWidgets('titles differing only in spacing are told apart, and Edit '
+        'names the edition it overwrites', (tester) async {
+      final repos = openTestRepositories();
+      // ignore: unused_result
+      await repos.choreographers.upsert(
+        Choreographer(id: 'local-author', name: 'Bob Smith'),
+      );
+      for (final (id, title, figures) in [
+        ('ed-1', 'Money Musk', [customFigure('First edition line')]),
+        (
+          'ed-2',
+          ' Money  Musk ',
+          [customFigure('Second edition line'), customFigure('Second coda')],
+        ),
+      ]) {
+        await repos.dances.create(
+          Dance(
+            id: id,
+            title: title,
+            authorIds: const ['local-author'],
+            figures: figures,
+            createdAt: DateTime.utc(2026, 1, 1),
+            updatedAt: DateTime.utc(2026, 1, 1),
+          ),
+        );
+      }
+      await _pumpForEdit(tester, repos, payload: archivePayload(incoming));
+      await _toReview(tester);
+
+      final l10n = await AppLocalizations.delegate.load(const Locale('en'));
+      expect(
+        find.textContaining(l10n.importReviewCandidateFigures(2)),
+        findsWidgets,
+      );
+      await tester.tap(find.byKey(const ValueKey('import-row-0-link-ed-2')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const ValueKey('import-row-0-edit')));
+      await tester.pumpAndSettle();
+      expect(
+        find.descendant(
+          of: find.byKey(const ValueKey('import-edit-overwrite-confirm')),
+          matching: find.textContaining(l10n.importReviewCandidateFigures(2)),
+        ),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('a figureless row loses no option to identical figureless '
+        'editions, so says nothing about them', (tester) async {
+      final repos = openTestRepositories();
+      await seedEditions(repos, first: const [], second: const []);
+      final figureless = Dance(
+        id: 'incoming-1',
+        title: 'Money Musk',
+        authorIds: const ['archive-author'],
+        createdAt: DateTime.utc(2026, 6, 1),
+        updatedAt: DateTime.utc(2026, 6, 1),
+      );
+      await _pumpForEdit(tester, repos, payload: archivePayload(figureless));
+      await _toReview(tester);
+
+      expect(
+        find.byKey(const ValueKey('import-row-0-targets-withheld')),
+        findsNothing,
+      );
+      expect(
+        find.byKey(const ValueKey('import-row-0-no-figures-note')),
+        findsOneWidget,
+      );
+    });
+
     testWidgets('choosing an identical edition shows no other comparison', (
       tester,
     ) async {

@@ -1966,6 +1966,15 @@ class _ImportReviewScreenState extends State<ImportReviewScreen> {
       if (!verdict.candidates.any((c) => c.danceId == id)) id,
   ];
 
+  /// The key under which two targets' titles would read alike on screen
+  /// (#3119 F26): as written, with runs of spaces folded to one and the ends
+  /// trimmed. Titles that read differently ("A1 Reel" and "A-1 Reel") are
+  /// told apart by their labels already.
+  static String _sameTitleKey(String title) =>
+      title.trim().replaceAll(_spaceRunRe, ' ');
+
+  static final RegExp _spaceRunRe = RegExp(r'\s+');
+
   /// Loads [_TargetFacts] for every target that shares its title with
   /// another target its row offers (#3119 F26). [titles] is the id → title
   /// lookup [_adoptBatch] built. A batch where no row offers two targets
@@ -1979,7 +1988,7 @@ class _ImportReviewScreenState extends State<ImportReviewScreen> {
       final ids = _offeredTargetIds(plan.verdict);
       final byTitle = <String, List<String>>{};
       for (final id in ids) {
-        (byTitle[(titles[id] ?? id).trim()] ??= []).add(id);
+        (byTitle[_sameTitleKey(titles[id] ?? id)] ??= []).add(id);
       }
       for (final group in byTitle.values) {
         if (group.length > 1) wanted.addAll(group);
@@ -6062,7 +6071,7 @@ class _ImportReviewScreenState extends State<ImportReviewScreen> {
   }
 
   /// The targets [verdict] offers that cannot be told apart (#3119 F26):
-  /// two or more sharing a title (ignoring surrounding spaces) and every fact
+  /// two or more sharing a title ([_sameTitleKey]) and every fact
   /// [_targetDetails] shows. When the facts of any target in a same-title
   /// group could not be loaded, the whole group is withheld, since nothing
   /// on screen would tell its options apart. Their replace, link and
@@ -6071,7 +6080,7 @@ class _ImportReviewScreenState extends State<ImportReviewScreen> {
   Set<String> _indistinguishableTargets(DedupeVerdict verdict) {
     final byTitle = <String, List<String>>{};
     for (final id in _offeredTargetIds(verdict)) {
-      (byTitle[(_titlesById[id] ?? id).trim()] ??= []).add(id);
+      (byTitle[_sameTitleKey(_titlesById[id] ?? id)] ??= []).add(id);
     }
     final withheld = <String>{};
     for (final group in byTitle.values) {

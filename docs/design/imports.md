@@ -207,7 +207,7 @@ this loop as in the parse loop, so a large batch does not freeze the UI.
   confident candidate against its own stored dance, and shows the one for the
   target the row has chosen (with only one differing candidate, it shows at
   once, until another target is chosen). Options whose targets share a title
-  (ignoring surrounding spaces) carry the target's credit, figure count and
+  (ignoring runs of spaces) carry the target's credit, figure count and
   source, and so does the overwrite confirmation an Edit asks for. Targets
   that share all of those, or a same-title group where one target's facts
   could not be read, are offered for neither replace, link nor variation, as
