@@ -177,6 +177,10 @@ Mac, iPhone or iPad:
   the **Guide**, it opens **Find** in the guide you have open, with the cursor
   in its search box; **Esc** closes Find and puts the keyboard focus back on its
   button (see [Read these guides inside the app](./README.md#read-these-guides-inside-the-app)).
+  **Settings** opened as a page of its own, from **Row display…** in the
+  **Collection**'s ⋮ menu or from a dance's calling history, works as the
+  Settings tab does, and in the guide you open from its **About**, it opens
+  **Find**.
   On **Programs**, which has no search box of its own, it opens Quick search.
 - **Ctrl-A** (**Cmd-A**) selects every dance in the **Collection**'s current
   results and starts selecting if you weren't. It works while the keyboard focus

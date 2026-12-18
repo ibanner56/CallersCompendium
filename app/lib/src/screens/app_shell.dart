@@ -325,7 +325,11 @@ class AppShellState extends State<AppShell> {
   /// Settings section opened as its own page (the
   /// narrow layout) comes back to the tab's search rather than the palette; a
   /// page a section pushed (Manage venues, a tag manager) gets the palette like
-  /// any other pushed page, since closing it could lose its own search.
+  /// any other pushed page, since closing it could lose its own search. A
+  /// pushed page with a search of its own (a Settings opened from the
+  /// Collection or a dance, the guide its About opens) handles the key itself
+  /// in a `PageSearchScope`; only a key it passes on (a guide that did not
+  /// load) reaches here.
   void focusSearch() {
     final onTop = ModalRoute.of(context)?.isCurrent ?? false;
     if (onTop) {

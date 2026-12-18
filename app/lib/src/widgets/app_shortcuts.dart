@@ -30,7 +30,9 @@ class ImportDancesIntent extends Intent {
 
 /// Focuses the search box of the tab that is showing (Collection, Glossary or
 /// Settings), opens Find in the Guide, and opens global search everywhere
-/// else; the routing is `AppShellState.focusSearch`.
+/// else; the routing is `AppShellState.focusSearch`. A page with a search of
+/// its own that the shell does not host (a Settings pushed as a page, the guide
+/// its About pushes) takes the key first, through a [PageSearchScope].
 class FocusSearchIntent extends Intent {
   const FocusSearchIntent();
 }
