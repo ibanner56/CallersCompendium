@@ -4227,6 +4227,48 @@ abstract class AppLocalizations {
   /// **'Choose which details appear on each dance row. All fields are shown by default.'**
   String get settingsDefaultsCollectionCardSubtitle;
 
+  /// Settings > Collection > Collection card fields: the label above a made-up example dance row that shows what the checkboxes below change (#3098). The row is never saved and never comes from the user's data.
+  ///
+  /// In en, this message translates to:
+  /// **'Example only · not in your collection'**
+  String get settingsCollectionRowExampleLabel;
+
+  /// What a screen reader says for the made-up example dance row in Settings > Collection > Collection card fields (#3098). The row itself is not read and cannot be activated.
+  ///
+  /// In en, this message translates to:
+  /// **'Example row, not in your collection. It shows how these settings change a dance row.'**
+  String get settingsCollectionRowExampleSemantics;
+
+  /// A muted note under the example dance row in Settings > Collection > Collection card fields (#3098): the warning a row shows when its stored figures or tunes cannot be read is not one of the fields these checkboxes hide.
+  ///
+  /// In en, this message translates to:
+  /// **'Warnings about unreadable figures always show.'**
+  String get settingsCollectionRowExampleWarningsNote;
+
+  /// The made-up title of the example dance row in Settings > Collection > Collection card fields (#3098). An obviously invented contra dance title; translate so it reads as a sample, not a real dance.
+  ///
+  /// In en, this message translates to:
+  /// **'Sample Reel'**
+  String get settingsCollectionRowExampleTitle;
+
+  /// The made-up author name on the example dance row in Settings > Collection > Collection card fields (#3098). An obviously invented person's name: an initial and a surname meaning 'sample'.
+  ///
+  /// In en, this message translates to:
+  /// **'A. Sample'**
+  String get settingsCollectionRowExampleAuthor;
+
+  /// The made-up tag on the example dance row in Settings > Collection > Collection card fields (#3098).
+  ///
+  /// In en, this message translates to:
+  /// **'Sample tag'**
+  String get settingsCollectionRowExampleTag;
+
+  /// The made-up custom field's name on the example dance row in Settings > Collection > Collection card fields (#3098). Shown as 'Tempo: 120' (beats per minute).
+  ///
+  /// In en, this message translates to:
+  /// **'Tempo'**
+  String get settingsCollectionRowExampleCustomField;
+
   /// Label for the Authors field-visibility toggle (#767).
   ///
   /// In en, this message translates to:
@@ -7008,6 +7050,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Select dances'**
   String get collectionSelectDancesTooltip;
+
+  /// Collection ⋮ menu entry (#3098) that opens Settings > Collection at the Collection card fields group, where the user chooses which details each dance row shows. The ellipsis says it opens another page.
+  ///
+  /// In en, this message translates to:
+  /// **'Row display…'**
+  String get collectionRowDisplayMenuItem;
 
   /// Tooltip for the app-bar button that opens custom-field management.
   ///

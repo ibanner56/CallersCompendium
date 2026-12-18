@@ -3485,6 +3485,34 @@
   "@settingsDefaultsCollectionCardSubtitle": {
     "description": "Subtitle describing the collection card field-visibility checkboxes (#767)."
   },
+  "settingsCollectionRowExampleLabel": "Example only · not in your collection",
+  "@settingsCollectionRowExampleLabel": {
+    "description": "Settings > Collection > Collection card fields: the label above a made-up example dance row that shows what the checkboxes below change (#3098). The row is never saved and never comes from the user's data."
+  },
+  "settingsCollectionRowExampleSemantics": "Example row, not in your collection. It shows how these settings change a dance row.",
+  "@settingsCollectionRowExampleSemantics": {
+    "description": "What a screen reader says for the made-up example dance row in Settings > Collection > Collection card fields (#3098). The row itself is not read and cannot be activated."
+  },
+  "settingsCollectionRowExampleWarningsNote": "Warnings about unreadable figures always show.",
+  "@settingsCollectionRowExampleWarningsNote": {
+    "description": "A muted note under the example dance row in Settings > Collection > Collection card fields (#3098): the warning a row shows when its stored figures or tunes cannot be read is not one of the fields these checkboxes hide."
+  },
+  "settingsCollectionRowExampleTitle": "Sample Reel",
+  "@settingsCollectionRowExampleTitle": {
+    "description": "The made-up title of the example dance row in Settings > Collection > Collection card fields (#3098). An obviously invented contra dance title; translate so it reads as a sample, not a real dance."
+  },
+  "settingsCollectionRowExampleAuthor": "A. Sample",
+  "@settingsCollectionRowExampleAuthor": {
+    "description": "The made-up author name on the example dance row in Settings > Collection > Collection card fields (#3098). An obviously invented person's name: an initial and a surname meaning 'sample'."
+  },
+  "settingsCollectionRowExampleTag": "Sample tag",
+  "@settingsCollectionRowExampleTag": {
+    "description": "The made-up tag on the example dance row in Settings > Collection > Collection card fields (#3098)."
+  },
+  "settingsCollectionRowExampleCustomField": "Tempo",
+  "@settingsCollectionRowExampleCustomField": {
+    "description": "The made-up custom field's name on the example dance row in Settings > Collection > Collection card fields (#3098). Shown as 'Tempo: 120' (beats per minute)."
+  },
   "settingsDefaultsCollectionCardAuthors": "Authors",
   "@settingsDefaultsCollectionCardAuthors": {
     "description": "Label for the Authors field-visibility toggle (#767)."
@@ -5761,6 +5789,10 @@
   "collectionSelectDancesTooltip": "Select dances",
   "@collectionSelectDancesTooltip": {
     "description": "Tooltip for the app-bar button that enters multi-select (batch) mode."
+  },
+  "collectionRowDisplayMenuItem": "Row display…",
+  "@collectionRowDisplayMenuItem": {
+    "description": "Collection ⋮ menu entry (#3098) that opens Settings > Collection at the Collection card fields group, where the user chooses which details each dance row shows. The ellipsis says it opens another page."
   },
   "collectionManageCustomFieldsTooltip": "Manage custom fields",
   "@collectionManageCustomFieldsTooltip": {

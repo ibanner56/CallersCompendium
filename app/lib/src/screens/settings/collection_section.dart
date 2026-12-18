@@ -24,6 +24,7 @@ import '../../widgets/section_header.dart';
 import '../../widgets/settings_dropdown_row.dart';
 import '../reference_manager_screen.dart';
 import '../tag_manager_screen.dart';
+import 'collection_row_example.dart';
 import 'settings_keys.dart';
 
 /// The Collection settings section: the **Dances** group (moved here from
@@ -31,8 +32,9 @@ import 'settings_keys.dart';
 /// tags, authors and sources), then **Figure counts**, how each dance form
 /// writes a figure's count before it (#2231), then the user's **Saved
 /// searches** (#2325), each of which can be renamed or deleted (with Undo)
-/// here. Last come the **Collection card fields**, **Shared dance fields** and
-/// **Collection filters** groups.
+/// here. Last come the **Collection card fields** (with a made-up example row
+/// the switches change at once, [CollectionRowExample]), **Shared dance
+/// fields** and **Collection filters** groups.
 ///
 /// A saved search is saved, loaded and updated from the Collection itself (its
 /// ⋮ menu and its search field); this list is where every one of them,
@@ -363,6 +365,9 @@ class _CollectionSectionState extends State<CollectionSection> {
             style: Theme.of(context).textTheme.bodySmall,
           ),
         ),
+        // A made-up row the switches below change as they change real ones
+        // (#3098), through the same scope.
+        const CollectionRowExample(),
         // Scope-backed: reads from CollectionTileFieldsScope (app root) and
         // writes to both the notifier (live rebuild) and settings (persistence).
         Builder(

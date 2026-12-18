@@ -86,6 +86,8 @@ import '../widgets/sync_now_action.dart';
 import '../screens/custom_fields_screen.dart';
 import '../screens/recently_deleted_screen.dart';
 import 'repertoire_screen.dart';
+import 'settings/settings_search.dart' show settingsSearchIndex;
+import 'settings_screen.dart' show SettingsScreen;
 import 'dance_detail_screen.dart';
 import 'dance_editor_screen.dart';
 import 'dance_reimport_flow.dart';
@@ -267,6 +269,7 @@ enum _CollectionCompactAction {
   importDances,
   batchSelect,
   manageCustomFields,
+  rowDisplay,
   recentlyDeleted,
   repertoire,
   sortDirection,
@@ -2849,9 +2852,9 @@ class _DanceListScreenState extends State<DanceListScreen>
     setState(() => _groupTagId = value == _noGroupSentinel ? null : value);
   }
 
-  /// The ⋮ menu: always holds Select dances, Manage custom fields and Recently
-  /// deleted, Repertoire while its Experimental switch is on (#2357), the
-  /// saved-search entries ([_savedSearchMenuItems]: Save this search…, and for
+  /// The ⋮ menu: always holds Select dances, Manage custom fields, Row
+  /// display… (#3098) and Recently deleted, Repertoire while its Experimental
+  /// switch is on (#2357), the saved-search entries ([_savedSearchMenuItems]: Save this search…, and for
   /// a loaded search Update, Save as a new search…, Rename and Delete), plus
   /// whichever of the [_CollectionBarGlyph]s did not fit on the bar ([onBar]
   /// is what did). Sorting is left out while [hasDances] is false, as on the
@@ -2880,6 +2883,8 @@ class _DanceListScreenState extends State<DanceListScreen>
           if (_results.isNotEmpty) _enterSelectionMode();
         } else if (action == _CollectionCompactAction.manageCustomFields) {
           _openCustomFields();
+        } else if (action == _CollectionCompactAction.rowDisplay) {
+          unawaited(_openRowDisplay());
         } else if (action == _CollectionCompactAction.recentlyDeleted) {
           _openRecentlyDeleted();
         } else if (action == _CollectionCompactAction.repertoire) {
@@ -2913,6 +2918,11 @@ class _DanceListScreenState extends State<DanceListScreen>
           key: const ValueKey('manage-custom-fields'),
           value: _CollectionCompactAction.manageCustomFields,
           child: Text(l10n.collectionManageCustomFieldsTooltip),
+        ),
+        PopupMenuItem<Object>(
+          key: const ValueKey('collection-row-display'),
+          value: _CollectionCompactAction.rowDisplay,
+          child: Text(l10n.collectionRowDisplayMenuItem),
         ),
         PopupMenuItem<Object>(
           key: const ValueKey('recently-deleted'),
@@ -3534,6 +3544,22 @@ class _DanceListScreenState extends State<DanceListScreen>
     // Reload so newly-created/edited fields show up as facets.
     if (mounted) await _boot();
   }
+
+  /// Opens Settings ▸ Collection at Collection card fields (#3098), where the
+  /// switches that choose this list's row details sit above an example row.
+  /// A pushed page, as the calling-history explanation's Settings button
+  /// opens one, so Back returns to this list with its search and selection
+  /// as they were. It reveals the group as a Settings search result does,
+  /// and that reveal stops when the page is left.
+  Future<void> _openRowDisplay() => Navigator.of(context).push<void>(
+    MaterialPageRoute<void>(
+      builder: (_) => SettingsScreen(
+        initialTarget: settingsSearchIndex.singleWhere(
+          (entry) => entry.id == 'collection.cardFields',
+        ),
+      ),
+    ),
+  );
 
   /// Opens the Repertoire page (#2357). A row there that stands for a set of
   /// dances comes back as a [RepertoireDrillDown], applied as this list's
