@@ -4651,13 +4651,23 @@ def _drive_core_coverage(
 
 
 def _end_runs(runs: list[dict]) -> None:
-    """Kills each fake runner and the `sleep` it started that is still
-    running, so a failed driver or assertion leaves nothing behind."""
+    """Kills each fake runner, and the `sleep` it started, that is still
+    running, so a failed driver or assertion leaves nothing behind. Called
+    only on those failure paths: on a passing one both are already gone, and
+    their numbers may since belong to someone else's process. Where /proc is
+    ours, a number is killed only if it still runs the same command line."""
     for run in runs:
-        for pid in (run["pid"], run["child"]):
-            if pid is not None and _alive(pid):
-                with contextlib.suppress(ProcessLookupError):
-                    os.kill(pid, signal.SIGKILL)
+        for pid, marker in ((run["pid"], b"--file-reporter=json:"), (run["child"], b"sleep\x00120\x00")):
+            if pid is None or not _alive(pid):
+                continue
+            if sys.platform.startswith("linux") and _own_proc():
+                try:
+                    if marker not in Path("/proc", str(pid), "cmdline").read_bytes():
+                        continue  # the number has been reused
+                except OSError:
+                    continue  # gone since
+            with contextlib.suppress(ProcessLookupError):
+                os.kill(pid, signal.SIGKILL)
 
 
 def test_drive_core_coverage_ends_the_runners_leftovers_when_the_driver_raises() -> None:
@@ -4687,8 +4697,9 @@ def test_drive_core_coverage_ends_the_runners_leftovers_when_the_driver_raises()
         while (alive := _alive(run["child"])) and time.monotonic() < give_up:
             time.sleep(0.1)
         assert not alive, "the fake runner's child outlived a driver that raised"
-    finally:
+    except BaseException:
         _end_runs(seen)
+        raise
 
 
 def test_core_coverage_driver_forwards_jobs_to_dart_test() -> None:
@@ -4740,8 +4751,9 @@ def test_core_coverage_driver_reruns_after_a_dropped_load_that_hangs() -> None:
         assert not _alive(runs[0]["pid"]), "the hung runner is stopped"
         assert not _alive(runs[0]["child"]), "and so is what it started"
         assert not runs[1]["stale_coverage"], "the rerun starts without the first run's LCOV"
-    finally:
-        _end_runs(runs)  # only what a failed assertion would leave
+    except BaseException:
+        _end_runs(runs)  # what a failed assertion would leave
+        raise
 
 
 def test_core_coverage_driver_leaves_nothing_running_after_a_clean_run() -> None:
@@ -4759,8 +4771,9 @@ def test_core_coverage_driver_leaves_nothing_running_after_a_clean_run() -> None
         while (alive := _alive(runs[0]["child"])) and time.monotonic() < give_up:
             time.sleep(0.1)
         assert not alive, "the runner's leftover process is ended"
-    finally:
+    except BaseException:
         _end_runs(runs)
+        raise
 
 
 def test_core_coverage_driver_signals_the_group_before_reaping_its_leader() -> None:
@@ -4797,9 +4810,29 @@ def test_core_coverage_driver_signals_the_group_before_reaping_its_leader() -> N
         )
         assert code == 1, "the runner's own exit code is still the step's"
         assert unreaped == [True], unreaped
-    finally:
+    except BaseException:
         os.killpg = real_killpg
         _end_runs(runs)
+        raise
+    finally:
+        os.killpg = real_killpg
+
+
+def test_core_coverage_driver_finishes_when_sigchld_is_ignored() -> None:
+    """A driver started with SIGCHLD ignored cannot wait for its runner
+    without reaping it (the kernel already has), so it falls back to poll()
+    rather than failing the step with a traceback."""
+    if not sys.platform.startswith("linux"):
+        return
+    runs: list[dict] = []
+    previous = signal.signal(signal.SIGCHLD, signal.SIG_IGN)
+    try:
+        code, _, out = _drive_core_coverage([{}], seen=runs, grace=3, deadline=60)
+    finally:
+        signal.signal(signal.SIGCHLD, previous)
+        _end_runs(runs)
+    assert code == 0, out
+    assert len(runs) == 1, runs
 
 
 def test_core_coverage_driver_reports_a_failure_to_end_leftovers() -> None:
@@ -5033,24 +5066,30 @@ def test_core_coverage_driver_stops_the_runner_when_interrupted() -> None:
                 stdout=subprocess.DEVNULL,
                 stderr=subprocess.DEVNULL,
             )
-            give_up = time.monotonic() + 30
-            while not state.exists() and time.monotonic() < give_up:
-                time.sleep(0.1)
-            assert state.exists(), "the fake runner started"
-            (run,) = json.loads(state.read_text())
-            proc.send_signal(sig)
-            proc.wait(timeout=30)
-            give_up = time.monotonic() + 10
-            tied = [run["pid"]] if sig == signal.SIGKILL else [run["pid"], run["child"]]
-            while any(map(_alive, tied)) and time.monotonic() < give_up:
-                time.sleep(0.1)
-            assert not _alive(run["pid"]), (sig, "runner outlived the driver")
-            if sig == signal.SIGKILL:
-                # Only the runner itself is tied to the driver's death.
-                with contextlib.suppress(ProcessLookupError):
-                    os.kill(run["child"], signal.SIGKILL)
-            else:
-                assert not _alive(run["child"]), (sig, "its child outlived the driver")
+            try:
+                give_up = time.monotonic() + 30
+                while not state.exists() and time.monotonic() < give_up:
+                    time.sleep(0.1)
+                assert state.exists(), "the fake runner started"
+                (run,) = json.loads(state.read_text())
+                proc.send_signal(sig)
+                proc.wait(timeout=30)
+                give_up = time.monotonic() + 10
+                tied = [run["pid"]] if sig == signal.SIGKILL else [run["pid"], run["child"]]
+                while any(map(_alive, tied)) and time.monotonic() < give_up:
+                    time.sleep(0.1)
+                assert not _alive(run["pid"]), (sig, "runner outlived the driver")
+                if sig == signal.SIGKILL:
+                    # Only the runner itself is tied to the driver's death.
+                    _end_runs([run])
+                else:
+                    assert not _alive(run["child"]), (sig, "its child outlived the driver")
+            except BaseException:
+                # The driver (deadline 600 s), the hung runner and its child.
+                proc.kill()
+                proc.wait()
+                _end_runs(json.loads(state.read_text()) if state.exists() else [])
+                raise
 
 
 def main() -> int:

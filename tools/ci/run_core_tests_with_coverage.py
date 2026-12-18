@@ -227,7 +227,13 @@ def _exited(process: subprocess.Popen) -> bool:
     reaped as it is found to have exited, as before."""
     if sys.platform.startswith("linux"):
         flags = os.WEXITED | os.WNOHANG | os.WNOWAIT
-        return os.waitid(os.P_PID, process.pid, flags) is not None
+        try:
+            return os.waitid(os.P_PID, process.pid, flags) is not None
+        except ChildProcessError:
+            # Not waitable: the driver inherited SIGCHLD ignored, so the kernel
+            # reaped the runner itself. poll() reads that as an exit, as before;
+            # the group's id is then as unreserved as it is off Linux.
+            pass
     return process.poll() is not None
 
 
