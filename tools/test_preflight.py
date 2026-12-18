@@ -4653,9 +4653,10 @@ def _drive_core_coverage(
 def _end_runs(runs: list[dict]) -> None:
     """Kills each fake runner, and the `sleep` it started, that is still
     running, so a failed driver or assertion leaves nothing behind. Called
-    only on those failure paths: on a passing one both are already gone, and
-    their numbers may since belong to someone else's process. Where /proc is
-    ours, a number is killed only if it still runs the same command line."""
+    on those failure paths, and where a test leaves a `sleep` running on
+    purpose: on a passing path the rest are already gone, and their numbers
+    may since belong to someone else's process. Where /proc is ours, a
+    number is killed only if it still runs the same command line."""
     for run in runs:
         for pid, marker in ((run["pid"], b"--file-reporter=json:"), (run["child"], b"sleep\x00120\x00")):
             if pid is None or not _alive(pid):
@@ -4821,16 +4822,17 @@ def test_core_coverage_driver_signals_the_group_before_reaping_its_leader() -> N
 def test_core_coverage_driver_finishes_when_sigchld_is_ignored() -> None:
     """A driver started with SIGCHLD ignored cannot wait for its runner
     without reaping it (the kernel already has), so it falls back to poll()
-    rather than failing the step with a traceback."""
+    rather than failing the step with a traceback. poll() then reads the exit
+    status as 0, as it did before the driver waited without reaping."""
     if not sys.platform.startswith("linux"):
         return
     runs: list[dict] = []
     previous = signal.signal(signal.SIGCHLD, signal.SIG_IGN)
     try:
+        # A clean run starts no `sleep`, and the kernel reaps the runner.
         code, _, out = _drive_core_coverage([{}], seen=runs, grace=3, deadline=60)
     finally:
         signal.signal(signal.SIGCHLD, previous)
-        _end_runs(runs)
     assert code == 0, out
     assert len(runs) == 1, runs
 
@@ -5081,7 +5083,7 @@ def test_core_coverage_driver_stops_the_runner_when_interrupted() -> None:
                 assert not _alive(run["pid"]), (sig, "runner outlived the driver")
                 if sig == signal.SIGKILL:
                     # Only the runner itself is tied to the driver's death.
-                    _end_runs([run])
+                    _end_runs([{"pid": None, "child": run["child"]}])
                 else:
                     assert not _alive(run["child"]), (sig, "its child outlived the driver")
             except BaseException:
