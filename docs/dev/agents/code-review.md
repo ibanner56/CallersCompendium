@@ -96,7 +96,8 @@ access to the repository: the workflow's actor check rejects any other actor,
 so triage access, which is enough to label a PR, is not enough to start a
 round. That check mirrors the action's own (write or admin access, on a human
 `User` account) and runs before either Claude credential is used, so a refused
-run costs nothing:
+run costs nothing. If it cannot read the actor's permission after three tries,
+it fails the job the same way:
 
 ```sh
 gh pr edit <PR_NUMBER> --add-label "review: claude"
@@ -118,10 +119,11 @@ the label and add it back; that adds no red run. To stop further rounds,
 remove the label. Each round costs a model run, so remove the label once you
 no longer need reviews. A round is billed to the Console API key (the
 monthly API credits) when a one-token request shows the key can still be
-billed, and to the maintainer's Claude subscription otherwise; a round whose
-API-key run fails before posting its review runs again on the subscription.
-If the job cannot read the PR's reviews at that point, it runs the fallback
-anyway, so that head can get two reviews.
+billed, and to the maintainer's Claude subscription otherwise. When the
+API-key run fails, the job looks for a `claude[bot]` review of the head newer
+than the round's start: if there is one, the round is done; if not, it runs
+again on the subscription. If the job cannot read the PR's reviews at that
+point, it runs the fallback anyway, so that head can get two reviews.
 
 A round can also end with Claude finished and no review posted: the model ends
 its turn without submitting (#1893 had three such rounds). The job then fails
@@ -135,7 +137,9 @@ the step.
 ### Retrying a failed round
 
 When a round on the current head failed (no review posted, the action
-erroring, or, as on #2222, the maintainer's usage limit cutting it off),
+erroring, or, as on #2222, the maintainer's subscription usage limit cutting
+it off, which can now happen only on a round that fell back to the
+subscription),
 **re-run the failed job; do not remove the label and add it back.** The
 reason is how the `ci` gate sees check runs. It reads the head's check runs
 from the REST API, whose default `filter=latest` keeps the newest run of each
@@ -179,8 +183,10 @@ transcript as a `claude-review-transcript-<attempt>` artifact on the run, kept
 for 7 days. The values of both Claude credentials (the API key and the
 subscription token) and anything shaped like an Anthropic or GitHub token are
 replaced before upload, but the repository is public, so any signed-in GitHub
-user can download it. A round stopped by a timeout (30 minutes for each review
-run, 65 for the job), or cancelled by a newer push, writes no transcript.
+user can download it. A round cancelled by a newer push or by the job's
+65-minute limit keeps no transcript. One stopped by a review run's 30-minute
+limit keeps only a transcript that an earlier, failed API-key run in the same
+round left behind.
 
 ### What a round posts
 
@@ -226,9 +232,9 @@ A round that does not end in a review leaves `claude: reviewing` standing. The
 status workflow sets that label when a round is requested and changes it only
 when `claude[bot]` submits a review of the current head or the `review: claude`
 label is removed, so a failed round, one stopped by the job's limits (30
-minutes for each review run and 65 for the job, 80 model turns), a push whose actor check failed and a round that
-posted no review (see above) all look "in progress" until someone reads the
-run.
+minutes for each review run and 65 for the job, 80 model turns), a push whose
+actor check failed and a round that posted no review (see above) all look
+"in progress" until someone reads the run.
 
 What a round is given and asked for:
 
