@@ -207,15 +207,17 @@ When you perform a single dance, the same **up**, **down**, **Page Up** and
 walkthrough while it is open. There is no next slot to move to, so they stop at
 the top and the end.
 
-When you are calling a program and the walkthrough overlay is open, all of
-these still change your slot, and moving to another slot closes the
-walkthrough. It stays closed on the slot you reach, even if that dance has a
-walkthrough too. A long walkthrough reads like a long card: **down** and
-**Page Down** scroll it first, and move on only once you can see its end;
-**up** and **Page Up** scroll back to its top before going back. **Left** and
-**right** change slot straight away. To close the walkthrough and stay where you
-are, press **Esc**, use its close button, or tap the card away from the edges.
-A tap on the walkthrough itself does nothing.
+When you are calling a program and the walkthrough overlay is open, the
+**Previous slot** and **Next slot** buttons, the keys and a pedal still change
+your slot, and moving to another slot closes the walkthrough. It stays closed on
+the slot you reach, even if that dance has a walkthrough too. A long walkthrough
+reads like a long card: **down** and **Page Down** scroll it first, and move on
+only once you can see its end; **up** and **Page Up** scroll back to its top
+before going back. **Left** and **right** change slot straight away. Taps are
+different: while the walkthrough is open, nothing behind it reacts to a tap. A
+tap anywhere outside it, the edge zones included, only closes it and keeps your
+slot, as do **Esc** and its close button. A tap on the walkthrough itself does
+nothing.
 
 Between the two buttons, **Slot N of M** shows where you are. A dance and its
 alternates count as one slot, so stepping forward skips past the alternates.

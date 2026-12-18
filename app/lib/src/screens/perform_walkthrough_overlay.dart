@@ -33,7 +33,6 @@ class PerformWalkthroughOverlay extends StatelessWidget {
     required this.onClose,
     required this.textScale,
     this.scrollController,
-    this.aboveBarrier = const [],
   });
 
   /// The dance's raw walkthrough text (may be empty — an empty state is shown).
@@ -48,12 +47,6 @@ class PerformWalkthroughOverlay extends StatelessWidget {
   /// otherwise the A−/A+ size. The body is drawn at it, composed on the system
   /// text scale as the card's own text is (#3117 F7).
   final double textScale;
-
-  /// Widgets laid between the dismissing barrier and the panel, in the
-  /// overlay's coordinates: program Perform's edge zones, so a tap on an edge
-  /// still changes slot (closing the walkthrough) instead of only closing it,
-  /// while a tap on the panel itself never does (#3117 F6).
-  final List<Widget> aboveBarrier;
 
   /// Drives the body's scroll view, so a host that keeps keyboard focus
   /// outside the overlay (the program screen's slot-navigation shortcuts) can
@@ -77,8 +70,9 @@ class PerformWalkthroughOverlay extends StatelessWidget {
         // notation behind the panel while it is open (it behaves like a
         // modal), and an outside tap dismisses it. Kept transparent so the
         // notation stays fully visible behind the panel — the overlay must
-        // never obscure or shrink it (#370). Only [aboveBarrier] (the edge
-        // zones) sits over it.
+        // never obscure or shrink it (#370). Nothing beneath it takes a tap
+        // while it is open, the edge zones included: an outside tap only
+        // closes it (the maintainer's ruling, #3117).
         Positioned.fill(
           child: ModalBarrier(
             color: Colors.transparent,
@@ -86,7 +80,6 @@ class PerformWalkthroughOverlay extends StatelessWidget {
             onDismiss: onClose,
           ),
         ),
-        ...aboveBarrier,
         Align(
           alignment: Alignment.bottomCenter,
           child: ConstrainedBox(

@@ -2001,14 +2001,14 @@ class _PerformProgramScreenState extends State<PerformProgramScreen>
                           ),
                         ),
                       ),
-                      if (!(_showWalkthrough && hasWalkthrough))
-                        ..._buildEdgeZones(),
-                      // The walkthrough overlay is a sibling of the card —
+                      ..._buildEdgeZones(),
+                      // The walkthrough overlay sits ABOVE the edge hit zones:
+                      // while it is open no tap reaches the layer beneath it,
+                      // so a tap outside its panel, on an edge too, only
+                      // closes it (the maintainer's ruling, #3117); the keys
+                      // still change slot. It is a sibling of the card —
                       // never routed through its `_FitToHeight` — so it can't
-                      // shrink the notation (#370). Its barrier carries the
-                      // edge zones over it, so an edge tap still changes slot
-                      // (closing it), while its panel lies over them, so a tap
-                      // on the walkthrough itself never does (#3117 F6).
+                      // shrink the notation (#370).
                       if (_showWalkthrough && hasWalkthrough)
                         Positioned.fill(
                           child: PerformWalkthroughOverlay(
@@ -2022,7 +2022,6 @@ class _PerformProgramScreenState extends State<PerformProgramScreen>
                                       1.0
                                 : _textScale,
                             scrollController: _walkthroughScroll,
-                            aboveBarrier: _buildEdgeZones(),
                           ),
                         ),
                     ],
@@ -2039,11 +2038,8 @@ class _PerformProgramScreenState extends State<PerformProgramScreen>
 
   /// Giant edge hit zones (>=44pt) for touch/mouse. Accessibility and keyboard
   /// use go through the prev/next buttons, so these are excluded from
-  /// semantics to avoid double-announcing. Laid over the card, or, while the
-  /// walkthrough is open, over its barrier and under its panel. They stay
-  /// translucent there: an edge with no slot beyond it has no tap handler, so
-  /// its tap reaches the barrier and closes the walkthrough as any other tap
-  /// outside it does.
+  /// semantics to avoid double-announcing. The open walkthrough's barrier
+  /// covers them.
   List<Widget> _buildEdgeZones() => [
     Positioned(
       left: 0,
