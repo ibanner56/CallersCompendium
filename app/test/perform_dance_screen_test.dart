@@ -95,12 +95,13 @@ Future<void> _pumpPerform(
   bool? showIndividualPerformTimer,
   Size surfaceSize = const Size(1400, 2400),
   DialectLibraryController? dialectLibrary,
+  CompendiumRepositories? repositories,
 }) async {
   await tester.binding.setSurfaceSize(surfaceSize);
   addTearDown(() => tester.binding.setSurfaceSize(null));
   final notifier = ValueNotifier<Dialect>(activeDialect ?? Dialect.larksRobins);
   addTearDown(notifier.dispose);
-  final repos = openTestRepositories();
+  final repos = repositories ?? openTestRepositories();
   await repos.settings.set(kAutoSizePerformKey, autoSize);
   if (manualScale != null) {
     await repos.settings.set(kPerformTextScaleKey, manualScale);
@@ -1431,6 +1432,74 @@ void main() {
         );
       },
     );
+
+    // F7 (#3117): the walkthrough is drawn at the dance's current text size
+    // and A−/A+ while it is open size both; an adjustment made while it is
+    // open on an auto-fitting card is undone when it closes.
+    group('follows the card text size (#3117 F7)', () {
+      const walkthrough = 'A1: neighbours balance and swing.';
+      double scaleOf(WidgetTester tester, Finder finder) =>
+          MediaQuery.textScalerOf(tester.element(finder)).scale(1);
+      Finder walkthroughText() => find.descendant(
+        of: find.byType(PerformWalkthroughOverlay),
+        matching: find.text(walkthrough),
+      );
+      final cardTitle = find.byKey(const ValueKey('perform-title'));
+      Future<void> open(WidgetTester tester) async {
+        await tester.tap(
+          find.byKey(const ValueKey('perform-walkthrough-toggle')),
+        );
+        await tester.pumpAndSettle();
+      }
+
+      testWidgets('with auto-size off', (tester) async {
+        await _pumpPerform(
+          tester,
+          manualScale: 1.8,
+          dance: _dance(figures: [_chain()], walkthrough: walkthrough),
+        );
+        await open(tester);
+        expect(scaleOf(tester, walkthroughText()), closeTo(1.8, 1e-9));
+        await tester.tap(find.byKey(const ValueKey('increase-text-size')));
+        await tester.pumpAndSettle();
+        expect(scaleOf(tester, cardTitle), closeTo(2.0, 1e-9));
+        expect(scaleOf(tester, walkthroughText()), closeTo(2.0, 1e-9));
+      });
+
+      testWidgets('with auto-size on, restored on dismiss, nothing persisted', (
+        tester,
+      ) async {
+        final repos = openTestRepositories();
+        await _pumpPerform(
+          tester,
+          autoSize: true,
+          manualScale: 1.8,
+          repositories: repos,
+          dance: _dance(figures: [_chain()], walkthrough: walkthrough),
+        );
+        final toggle = find.byKey(const ValueKey('perform-autosize-toggle'));
+        bool fitting() => tester.widget<IconButton>(toggle).isSelected!;
+        await open(tester);
+        final fitted = scaleOf(tester, cardTitle);
+        expect(scaleOf(tester, walkthroughText()), closeTo(fitted, 1e-9));
+
+        await tester.tap(find.byKey(const ValueKey('decrease-text-size')));
+        await tester.pumpAndSettle();
+        final adjusted = scaleOf(tester, cardTitle);
+        expect(adjusted, lessThan(fitted));
+        expect(fitting(), isFalse);
+        expect(scaleOf(tester, walkthroughText()), closeTo(adjusted, 1e-9));
+
+        await tester.tap(
+          find.byKey(const ValueKey('perform-walkthrough-close')),
+        );
+        await tester.pumpAndSettle();
+        expect(fitting(), isTrue);
+        expect(scaleOf(tester, cardTitle), closeTo(fitted, 1e-9));
+        expect(await repos.settings.get(kPerformTextScaleKey), 1.8);
+        expect(await repos.settings.get(kAutoSizePerformKey), isTrue);
+      });
+    });
 
     testWidgets(
       'a tap outside the panel is absorbed and dismisses the overlay',
