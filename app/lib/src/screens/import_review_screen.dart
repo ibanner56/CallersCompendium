@@ -1979,7 +1979,7 @@ class _ImportReviewScreenState extends State<ImportReviewScreen> {
       final ids = _offeredTargetIds(plan.verdict);
       final byTitle = <String, List<String>>{};
       for (final id in ids) {
-        (byTitle[titles[id] ?? id] ??= []).add(id);
+        (byTitle[(titles[id] ?? id).trim()] ??= []).add(id);
       }
       for (final group in byTitle.values) {
         if (group.length > 1) wanted.addAll(group);
@@ -2492,6 +2492,8 @@ class _ImportReviewScreenState extends State<ImportReviewScreen> {
                 : choice.alsoTitleAndCredit
                 ? l10n.importReviewEditReimportTitleAndCreditBody(matchedTitle)
                 : l10n.importReviewEditReimportBody(matchedTitle),
+            // Which of several same-titled dances is overwritten (#3119 F26).
+            ?_targetDetails(l10n, '${choice.linkTargetId}'),
             ?formNotice,
           ].join('\n\n'),
         ),
@@ -5741,49 +5743,44 @@ class _ImportReviewScreenState extends State<ImportReviewScreen> {
     );
     switch (verdict.kind) {
       case DedupeKind.isNew:
+        final withheld = figureless
+            ? const <String>{}
+            : _indistinguishableTargets(verdict);
         final possible = figureless
             ? const <_Option>[]
-            : _possibleTitleOptions(i, verdict, l10n);
+            : _possibleTitleOptions(i, verdict, l10n, withheld: withheld);
         final group = _radioGroup(i, choice, [
           _option(i, l10n.importReviewOptionNewDance, _ActionKind.create),
           ...possible,
           _option(i, l10n.importReviewOptionSkip, _ActionKind.skip),
         ]);
-        if (_titleUnchecked(_batch!.records[i])) {
-          return Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Padding(
-                padding: const EdgeInsets.only(bottom: AppSpacing.xxs),
-                child: Text(
-                  l10n.importReviewUncheckedTitle,
-                  key: ValueKey('import-row-$i-unchecked-title'),
-                  style: Theme.of(context).textTheme.labelMedium,
-                ),
+        final labelStyle = Theme.of(context).textTheme.labelMedium;
+        final header = <Widget>[
+          if (_titleUnchecked(_batch!.records[i]))
+            Padding(
+              padding: const EdgeInsets.only(bottom: AppSpacing.xxs),
+              child: Text(
+                l10n.importReviewUncheckedTitle,
+                key: ValueKey('import-row-$i-unchecked-title'),
+                style: labelStyle,
               ),
-              group,
-            ],
-          );
-        }
-        if (possible.isEmpty) {
-          if (!figureless || verdict.possibleMatchIds.isEmpty) return group;
-          return Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [noFiguresNote, group],
-          );
-        }
-        return Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
+            ),
+          if (possible.isNotEmpty)
             Padding(
               padding: const EdgeInsets.only(bottom: AppSpacing.xxs),
               child: Text(
                 l10n.importReviewPossibleTitleMatch,
-                style: Theme.of(context).textTheme.labelMedium,
+                style: labelStyle,
               ),
             ),
-            group,
-          ],
+          if (figureless && verdict.possibleMatchIds.isNotEmpty)
+            noFiguresNote,
+          if (withheld.isNotEmpty) _withheldNote(i, l10n),
+        ];
+        if (header.isEmpty) return group;
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [...header, group],
         );
       case DedupeKind.reimport:
         final title =
@@ -5862,11 +5859,18 @@ class _ImportReviewScreenState extends State<ImportReviewScreen> {
         // whose figures are IDENTICAL falls through to the plain link row
         // below unchanged — that's #685 territory (a true duplicate).
         final differing = <String>[];
+        // Whether a withheld target would otherwise have been offered: a
+        // figureless row offers only variations, so a withheld plain link
+        // takes nothing away from it.
+        var withheldOffers = !figureless && withheld.isNotEmpty;
         for (final c in verdict.candidates) {
-          if (withheld.contains(c.danceId)) continue;
+          final diff = c.confident ? diffs[c.danceId] : null;
+          if (withheld.contains(c.danceId)) {
+            if (diff != null && !diff.identical) withheldOffers = true;
+            continue;
+          }
           final title = _titlesById[c.danceId] ?? c.danceId;
           final details = _targetDetails(l10n, c.danceId);
-          final diff = c.confident ? diffs[c.danceId] : null;
           if (diff != null && !diff.identical) {
             differing.add(c.danceId);
             options.add(
@@ -5909,20 +5913,24 @@ class _ImportReviewScreenState extends State<ImportReviewScreen> {
         }
         // The comparison shown is the chosen target's (#3119 F26), so what
         // the caller confirms is what they compared. With one differing
-        // candidate it shows at once, as before; with several, only once one
-        // is chosen, and a hint says so until then.
+        // candidate it shows at once, as before, until another target is
+        // chosen; with several, only once one is chosen, and a hint says so
+        // until then.
         final selected =
             (choice.kind == _ActionKind.link ||
                 choice.kind == _ActionKind.variation)
             ? choice.linkTargetId
             : null;
+        // A chosen target with nothing to compare (an identical edition, a
+        // possible title match) shows no comparison: another target's would
+        // read as this one's.
         final compareWith = differing.contains(selected)
             ? selected
-            : differing.length == 1
+            : selected == null && differing.length == 1
             ? differing.single
             : null;
         final Widget? variationBlock = compareWith == null
-            ? (differing.length > 1
+            ? (differing.length > 1 && selected == null
                   ? Padding(
                       padding: const EdgeInsets.only(bottom: AppSpacing.xxs),
                       child: Text(
@@ -5953,20 +5961,23 @@ class _ImportReviewScreenState extends State<ImportReviewScreen> {
               ),
             ),
             if (figureless) noFiguresNote,
-            if (withheld.isNotEmpty)
-              Padding(
-                padding: const EdgeInsets.only(bottom: AppSpacing.xxs),
-                child: Text(
-                  l10n.importReviewCandidatesIndistinguishable,
-                  key: ValueKey('import-row-$i-targets-withheld'),
-                ),
-              ),
+            if (withheldOffers) _withheldNote(i, l10n),
             ?variationBlock,
             _radioGroup(i, choice, options),
           ],
         );
     }
   }
+
+  /// Says why a row offers none of the dances in the collection that look
+  /// exactly alike ([_indistinguishableTargets], #3119 F26).
+  Widget _withheldNote(int i, AppLocalizations l10n) => Padding(
+    padding: const EdgeInsets.only(bottom: AppSpacing.xxs),
+    child: Text(
+      l10n.importReviewCandidatesIndistinguishable,
+      key: ValueKey('import-row-$i-targets-withheld'),
+    ),
+  );
 
   /// A stable identity string for the current selection, distinguishing link
   /// and variation rows by their target id (a row may offer several link
@@ -6051,26 +6062,34 @@ class _ImportReviewScreenState extends State<ImportReviewScreen> {
     return details.isEmpty ? null : details.join(' · ');
   }
 
-  /// The targets [verdict] offers that cannot be told apart (#3119 F26): two
-  /// or more sharing a title and every fact [_targetDetails] shows, or
-  /// sharing a title when the facts of one could not be loaded. Their
-  /// replace, link and variation options are withheld, since a choice
-  /// between options that read alike would be a guess about which dance is
-  /// overwritten.
+  /// The targets [verdict] offers that cannot be told apart (#3119 F26):
+  /// two or more sharing a title (ignoring surrounding spaces) and every fact
+  /// [_targetDetails] shows. When the facts of any target in a same-title
+  /// group could not be loaded, the whole group is withheld, since nothing
+  /// on screen would tell its options apart. Their replace, link and
+  /// variation options are withheld, since a choice between options that
+  /// read alike would be a guess about which dance is overwritten.
   Set<String> _indistinguishableTargets(DedupeVerdict verdict) {
-    final groups = <String, List<String>>{};
+    final byTitle = <String, List<String>>{};
     for (final id in _offeredTargetIds(verdict)) {
-      final facts = _targetFacts[id];
-      final key = [
-        _titlesById[id] ?? id,
-        if (facts == null) '' else facts.identity,
-      ].join('\u0000');
-      (groups[key] ??= []).add(id);
+      (byTitle[(_titlesById[id] ?? id).trim()] ??= []).add(id);
     }
-    return {
-      for (final group in groups.values)
-        if (group.length > 1) ...group,
-    };
+    final withheld = <String>{};
+    for (final group in byTitle.values) {
+      if (group.length < 2) continue;
+      if (group.any((id) => _targetFacts[id] == null)) {
+        withheld.addAll(group);
+        continue;
+      }
+      final byIdentity = <String, List<String>>{};
+      for (final id in group) {
+        (byIdentity[_targetFacts[id]!.identity] ??= []).add(id);
+      }
+      for (final same in byIdentity.values) {
+        if (same.length > 1) withheld.addAll(same);
+      }
+    }
+    return withheld;
   }
 
   _Option _option(

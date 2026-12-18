@@ -312,15 +312,21 @@ class FigureRenderer {
   String _comparisonDetail(Figure figure, Dialect dialect) {
     if (figure.isCustom || figure.isContainer) return '';
     if (taxonomy.resolve(figure.move)?.id != 'hey') return '';
-    final pass2 = figure.params['pass2'];
-    if (pass2 is! String || pass2 == ParamVocab.unspecified) return '';
-    final sh = taxonomy.effectiveParams(figure)['shoulder'];
-    final other = sh == 'right'
-        ? 'left'
-        : sh == 'left'
-        ? 'right'
-        : _displayScalar(sh);
-    return 'then ${_displayGroup(pass2, dialect)} pass $other';
+    final params = taxonomy.effectiveParams(figure);
+    final pass2 = params['pass2'];
+    // Only a named pair: the `unspecified` default and a `*` wildcard add
+    // nothing, so the sentinel's word is never written (#295).
+    if (pass2 is! String || !ParamVocab.pairDancerSets.contains(pass2)) {
+      return '';
+    }
+    final who = 'then ${_displayGroup(pass2, dialect)}';
+    // The second pass is by the other shoulder; an unstated or wildcard
+    // shoulder names none.
+    return switch (params['shoulder']) {
+      'right' => '$who pass left',
+      'left' => '$who pass right',
+      _ => who,
+    };
   }
 
   String _renderSummary(

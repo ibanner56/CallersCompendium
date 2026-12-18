@@ -8980,7 +8980,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get importReviewCandidatesIndistinguishable =>
-      'コレクション内の複数のダンスがこのダンスとまったく同じに見えるため、この画面ではどれを置き換えたりリンクしたりするか判断できません。新しいダンスとしてインポートするか、スキップすることはできます。';
+      'コレクション内にまったく同じに見えるダンスがあるため、置き換えやリンクの対象としてはどれも表示していません。このダンスは新しいダンスとしてインポートするか、スキップできます。';
 
   @override
   String importReviewOptionPossibleTitle(String title) {

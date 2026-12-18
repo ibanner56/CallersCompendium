@@ -9102,9 +9102,9 @@
   "@importReviewCompareChoose": {
     "x-sourceSha256": "0c00b6f8204f9b9eb15c5d3635b2f3707d58c03e6f3477bc849274c9dc51fdd5"
   },
-  "importReviewCandidatesIndistinguishable": "Plusieurs danses de votre collection ressemblent exactement à celle-ci : cet écran ne peut donc pas savoir laquelle remplacer ou lier. Vous pouvez toujours l’importer comme nouvelle danse ou l’ignorer.",
+  "importReviewCandidatesIndistinguishable": "Certaines danses de votre collection se ressemblent exactement : aucune n’est donc proposée ici pour être remplacée ou liée. Vous pouvez toujours importer celle-ci comme nouvelle danse ou l’ignorer.",
   "@importReviewCandidatesIndistinguishable": {
-    "x-sourceSha256": "851210395061a22ac27e48651562ce647fa1e5d6199424a2b7ea0d389c3405d8"
+    "x-sourceSha256": "4a1909f6bfd5b27e7972b91febdfb63a1151c645d7b5aa73ad1355f7e26188e4"
   },
   "importReviewOptionPossibleTitle": "Même danse sous un autre titre – remplacer « {title} » par cette version",
   "@importReviewOptionPossibleTitle": {

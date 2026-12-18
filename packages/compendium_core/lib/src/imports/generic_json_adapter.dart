@@ -88,8 +88,11 @@ class GenericJsonAdapter implements SourceAdapter, BatchWarningSource {
 
   List<ImportIssue> _batchWarnings = const [];
 
-  /// One `archive_newer_schema` warning when the archive was written by a newer
-  /// app version, whose extra fields this version drops; empty otherwise.
+  /// File-level warnings from the most recent [discover]: an
+  /// `archive_newer_schema` warning when the archive was written by a newer
+  /// app version, whose extra fields this version drops, and an
+  /// [archiveEntriesUnreadableCode] warning when some of its dances or
+  /// programs could not be read (#3119); empty otherwise.
   @override
   List<ImportIssue> get batchWarnings => _batchWarnings;
 
@@ -389,8 +392,6 @@ class GenericJsonAdapter implements SourceAdapter, BatchWarningSource {
     );
   }
 
-  /// The archive-level read error (the payload is not a decodable archive at
-  /// all), or `null` when the root decoded to a JSON object.
   /// How many of [result]'s dances and programs were left out of the decoded
   /// archive: entries that are not objects or could not be read
   /// ([ArchiveError.entrySkipped]), and entries dropped for a value a newer
@@ -410,6 +411,8 @@ class GenericJsonAdapter implements SourceAdapter, BatchWarningSource {
         result.droppedEntities.where(offered).length;
   }
 
+  /// The archive-level read error (the payload is not a decodable archive at
+  /// all), or `null` when the root decoded to a JSON object.
   static ArchiveError? _rootReadError(ArchiveReadResult result) {
     for (final e in result.errors) {
       if (e.entityType == 'archive' && e.kind == ArchiveErrorKind.read) {

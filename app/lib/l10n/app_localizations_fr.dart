@@ -9474,7 +9474,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get importReviewCandidatesIndistinguishable =>
-      'Plusieurs danses de votre collection ressemblent exactement à celle-ci : cet écran ne peut donc pas savoir laquelle remplacer ou lier. Vous pouvez toujours l’importer comme nouvelle danse ou l’ignorer.';
+      'Certaines danses de votre collection se ressemblent exactement : aucune n’est donc proposée ici pour être remplacée ou liée. Vous pouvez toujours importer celle-ci comme nouvelle danse ou l’ignorer.';
 
   @override
   String importReviewOptionPossibleTitle(String title) {

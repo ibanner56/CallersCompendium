@@ -9437,7 +9437,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get importReviewCandidatesIndistinguishable =>
-      'Mehr als ein Tanz in deiner Sammlung sieht genauso aus wie dieser, daher lässt sich hier nicht sagen, welcher ersetzt oder verknüpft werden soll. Du kannst ihn trotzdem als neuen Tanz importieren oder überspringen.';
+      'Einige Tänze in deiner Sammlung sehen genau gleich aus, daher wird hier keiner davon zum Ersetzen oder Verknüpfen angeboten. Du kannst diesen trotzdem als neuen Tanz importieren oder überspringen.';
 
   @override
   String importReviewOptionPossibleTitle(String title) {

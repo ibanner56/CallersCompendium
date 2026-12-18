@@ -13816,10 +13816,10 @@ abstract class AppLocalizations {
   /// **'Choose one of your dances below to compare it with this one.'**
   String get importReviewCompareChoose;
 
-  /// Import review note (#3119): two or more dances in the user's collection share a title, credit, figure count and source, so the screen cannot show which one an option would replace. The replace and variation options for them are withheld, since their labels would read alike; importing as a new dance and Skip stay.
+  /// Import review note (#3119): two or more dances in the user's collection share a title, credit, figure count and source, or one of them could not be read, so the screen cannot show which one an option would replace. Their replace, link and variation options are withheld, since their labels would read alike; importing as a new dance and Skip stay. Shown only when a withheld dance would otherwise have been offered.
   ///
   /// In en, this message translates to:
-  /// **'More than one dance in your collection looks the same as this one, so this screen can\'t tell which to replace or link to. You can still import it as a new dance, or skip it.'**
+  /// **'Some dances in your collection look exactly alike, so none of them is offered here to replace or link to. You can still import this one as a new dance, or skip it.'**
   String get importReviewCandidatesIndistinguishable;
 
   /// Per-record option: treat this record as the same dance as an existing dance whose title is written differently (for example A-1 Reel {variant} against A1 Reel (Imp Var)) but has the same choreographer. The existing dance keeps its identity but its content is replaced by the imported version. The title is an untrusted local value rendered as plain text.

@@ -12357,9 +12357,9 @@
   "@importReviewCompareChoose": {
     "description": "Import review hint (#3119): this incoming dance matches more than one dance already in the user's collection whose figures differ from it. The figure comparison is shown for the one the user picks from the options below."
   },
-  "importReviewCandidatesIndistinguishable": "More than one dance in your collection looks the same as this one, so this screen can't tell which to replace or link to. You can still import it as a new dance, or skip it.",
+  "importReviewCandidatesIndistinguishable": "Some dances in your collection look exactly alike, so none of them is offered here to replace or link to. You can still import this one as a new dance, or skip it.",
   "@importReviewCandidatesIndistinguishable": {
-    "description": "Import review note (#3119): two or more dances in the user's collection share a title, credit, figure count and source, so the screen cannot show which one an option would replace. The replace and variation options for them are withheld, since their labels would read alike; importing as a new dance and Skip stay."
+    "description": "Import review note (#3119): two or more dances in the user's collection share a title, credit, figure count and source, or one of them could not be read, so the screen cannot show which one an option would replace. Their replace, link and variation options are withheld, since their labels would read alike; importing as a new dance and Skip stay. Shown only when a withheld dance would otherwise have been offered."
   },
   "importReviewOptionPossibleTitle": "Same dance under another title — replace \"{title}\" with this version",
   "@importReviewOptionPossibleTitle": {

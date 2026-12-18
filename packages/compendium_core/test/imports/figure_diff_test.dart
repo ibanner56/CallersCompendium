@@ -589,11 +589,40 @@ void main() {
       expect(removed.displayText, renderer.renderSummary(hey(null), dialect));
     });
 
+    // Pins the hey line every other screen and export shows (calling cards,
+    // Perform, the plain-text card): the second pair is for comparisons only,
+    // since the line reader reads that line back (#2121). Mutation caught:
+    // adding the comparison clause to renderSummary.
     test('the second pair stays off the ordinary summary', () {
+      const line = 'robins start a half hey - rights in center, lefts on ends';
+      expect(renderer.renderSummary(hey('partners'), dialect), line);
+      expect(renderer.renderSummary(hey(null), dialect), line);
       expect(
-        renderer.renderSummary(hey('partners'), dialect),
-        renderer.renderSummary(hey(null), dialect),
+        renderer.renderComparisonSummary(hey('partners'), dialect),
+        '$line - then partners pass left',
       );
+    });
+
+    test('an unspecified or wildcard pair or shoulder writes no sentinel', () {
+      String compare(
+        Map<String, Object?> params,
+      ) => renderer.renderComparisonSummary(
+        // invalid-fixture: the sentinel and wildcard values an import can carry
+        Figure(move: 'hey', params: {'pass1': 'role2s', ...params}),
+        dialect,
+      );
+      final plain = renderer.renderSummary(
+        testFigure(move: 'hey', params: {'pass1': 'role2s'}),
+        dialect,
+      );
+      expect(compare({'pass2': 'unspecified'}), plain);
+      expect(compare({'pass2': '*'}), isNot(contains('then')));
+      for (final shoulder in ['unspecified', '*']) {
+        final text = compare({'pass2': 'partners', 'shoulder': shoulder});
+        // The clause names the pair and no shoulder. (What the summary
+        // before it says of such a shoulder is the summary's own business.)
+        expect(text, endsWith(' - then partners'), reason: shoulder);
+      }
     });
 
     test('a note never makes figures differ (#686/#711)', () {

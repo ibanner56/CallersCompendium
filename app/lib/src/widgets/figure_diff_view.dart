@@ -101,8 +101,14 @@ class _FigureDiffViewState extends State<FigureDiffView> {
       children: [
         line,
         Padding(
-          padding: const EdgeInsetsDirectional.only(start: 16 + AppSpacing.xxs),
-          child: TextButton(
+          padding: const EdgeInsetsDirectional.only(
+            start: AppSpacing.md + AppSpacing.xxs,
+          ),
+          // The line it belongs to, so a screen reader can tell several
+          // Show note buttons apart.
+          child: Semantics(
+            hint: entry.displayText,
+            child: TextButton(
             key: ValueKey('figure-diff-note-toggle-$index'),
             style: TextButton.styleFrom(minimumSize: const Size(48, 48)),
             onPressed: () => setState(() {
@@ -114,11 +120,12 @@ class _FigureDiffViewState extends State<FigureDiffView> {
                   : l10n.importReviewVariationShowNote,
             ),
           ),
+          ),
         ),
         if (shown)
           Padding(
             padding: const EdgeInsetsDirectional.only(
-              start: 16 + AppSpacing.xxs,
+              start: AppSpacing.md + AppSpacing.xxs,
               bottom: AppSpacing.xxs,
             ),
             child: Text(

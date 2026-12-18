@@ -9102,9 +9102,9 @@
   "@importReviewCompareChoose": {
     "x-sourceSha256": "0c00b6f8204f9b9eb15c5d3635b2f3707d58c03e6f3477bc849274c9dc51fdd5"
   },
-  "importReviewCandidatesIndistinguishable": "コレクション内の複数のダンスがこのダンスとまったく同じに見えるため、この画面ではどれを置き換えたりリンクしたりするか判断できません。新しいダンスとしてインポートするか、スキップすることはできます。",
+  "importReviewCandidatesIndistinguishable": "コレクション内にまったく同じに見えるダンスがあるため、置き換えやリンクの対象としてはどれも表示していません。このダンスは新しいダンスとしてインポートするか、スキップできます。",
   "@importReviewCandidatesIndistinguishable": {
-    "x-sourceSha256": "851210395061a22ac27e48651562ce647fa1e5d6199424a2b7ea0d389c3405d8"
+    "x-sourceSha256": "4a1909f6bfd5b27e7972b91febdfb63a1151c645d7b5aa73ad1355f7e26188e4"
   },
   "importReviewOptionPossibleTitle": "別のタイトルの同じダンス – 「{title}」をこのバージョンで置き換える",
   "@importReviewOptionPossibleTitle": {

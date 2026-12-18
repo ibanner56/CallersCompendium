@@ -9406,7 +9406,7 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get importReviewCandidatesIndistinguishable =>
-      'Meer dan één dans in je verzameling ziet er precies zo uit als deze, dus hier valt niet te zien welke vervangen of gekoppeld moet worden. Je kunt hem nog wel als nieuwe dans importeren of overslaan.';
+      'Sommige dansen in je verzameling zien er precies hetzelfde uit, dus geen van die dansen wordt hier aangeboden om te vervangen of aan te koppelen. Je kunt deze nog wel als nieuwe dans importeren of overslaan.';
 
   @override
   String importReviewOptionPossibleTitle(String title) {

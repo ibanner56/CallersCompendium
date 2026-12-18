@@ -9102,9 +9102,9 @@
   "@importReviewCompareChoose": {
     "x-sourceSha256": "0c00b6f8204f9b9eb15c5d3635b2f3707d58c03e6f3477bc849274c9dc51fdd5"
   },
-  "importReviewCandidatesIndistinguishable": "Mere end én dans i din samling ligner denne, så her kan man ikke se, hvilken der skal erstattes eller linkes til. Du kan stadig importere den som en ny dans eller springe den over.",
+  "importReviewCandidatesIndistinguishable": "Nogle danse i din samling ligner hinanden fuldstændigt, så ingen af dem tilbydes her til at erstatte eller linke til. Du kan stadig importere denne som en ny dans eller springe den over.",
   "@importReviewCandidatesIndistinguishable": {
-    "x-sourceSha256": "851210395061a22ac27e48651562ce647fa1e5d6199424a2b7ea0d389c3405d8"
+    "x-sourceSha256": "4a1909f6bfd5b27e7972b91febdfb63a1151c645d7b5aa73ad1355f7e26188e4"
   },
   "importReviewOptionPossibleTitle": "Samme dans under en anden titel – erstat „{title}“ med denne version",
   "@importReviewOptionPossibleTitle": {

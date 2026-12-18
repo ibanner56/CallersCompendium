@@ -2300,6 +2300,72 @@ void main() {
         findsNothing,
       );
     });
+
+    testWidgets('choosing an identical edition shows no other comparison', (
+      tester,
+    ) async {
+      final repos = openTestRepositories();
+      // ed-1 differs from the incoming dance; ed-2 has its figures exactly.
+      await seedEditions(
+        repos,
+        first: [
+          customFigure('First edition line'),
+          customFigure('First edition coda'),
+        ],
+        second: [customFigure('Incoming line')],
+      );
+      await _pumpForEdit(tester, repos, payload: archivePayload(incoming));
+      await _toReview(tester);
+
+      // The one differing edition is compared at once, as before.
+      expect(diffLines(tester), contains('First edition line'));
+
+      await tester.tap(find.byKey(const ValueKey('import-row-0-link-ed-2')));
+      await tester.pumpAndSettle();
+      // ed-2 is chosen: ed-1's comparison would read as ed-2's.
+      expect(find.byType(FigureDiffView), findsNothing);
+      final l10n = await AppLocalizations.delegate.load(const Locale('en'));
+      expect(find.text(l10n.importReviewCompareChoose), findsNothing);
+    });
+
+    testWidgets('a possible title match that cannot be told apart is not '
+        'offered', (tester) async {
+      final repos = openTestRepositories();
+      // ignore: unused_result
+      await repos.choreographers.upsert(
+        Choreographer(id: 'weiler', name: 'Chris Weiler'),
+      );
+      for (final id in ['base-1', 'base-2']) {
+        await repos.dances.create(
+          _dance(id, 'A1 Reel').copyWith(authorIds: const ['weiler']),
+        );
+      }
+      final payload = encodeArchive(
+        CompendiumArchive(
+          exportedAt: DateTime.utc(2026, 7, 15),
+          choreographers: [Choreographer(id: 'cw', name: 'Chris Weiler')],
+          dances: [
+            _dance(
+              'incoming',
+              'A-1 Reel {variant}',
+              figures: [customFigure('Circle right once around')],
+            ).copyWith(authorIds: const ['cw']),
+          ],
+        ),
+      );
+      await _pump(tester, repos, payload: payload);
+      await _toReview(tester);
+
+      final l10n = await AppLocalizations.delegate.load(const Locale('en'));
+      for (final id in ['base-1', 'base-2']) {
+        expect(find.byKey(ValueKey('import-row-0-link-$id')), findsNothing);
+      }
+      expect(
+        find.byKey(const ValueKey('import-row-0-targets-withheld')),
+        findsOneWidget,
+      );
+      expect(find.byKey(const ValueKey('import-row-0-create')), findsOneWidget);
+    });
   });
 
   // F28 (#3119): a title wholly in a script the duplicate check cannot

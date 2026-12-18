@@ -9357,7 +9357,7 @@ class AppLocalizationsDa extends AppLocalizations {
 
   @override
   String get importReviewCandidatesIndistinguishable =>
-      'Mere end én dans i din samling ligner denne, så her kan man ikke se, hvilken der skal erstattes eller linkes til. Du kan stadig importere den som en ny dans eller springe den over.';
+      'Nogle danse i din samling ligner hinanden fuldstændigt, så ingen af dem tilbydes her til at erstatte eller linke til. Du kan stadig importere denne som en ny dans eller springe den over.';
 
   @override
   String importReviewOptionPossibleTitle(String title) {
