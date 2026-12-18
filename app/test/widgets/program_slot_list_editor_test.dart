@@ -180,6 +180,48 @@ void main() {
     expect(changes.single.text, isNull);
   });
 
+  testWidgets('the edit dialog\'s Alternate dance checkbox explains itself as '
+      '"Make an alternate to the row above"', (tester) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        localizationsDelegates: testLocalizationsDelegates,
+        supportedLocales: testSupportedLocales,
+        home: Scaffold(
+          body: ProgramSlotListEditor(
+            slots: _slots(),
+            danceTitles: (id) => 'Dance $id',
+            formationFor: (_) => null,
+            mixerFor: (_) => false,
+            onReorder: (_, _) {},
+            onSlotChanged: (_, _) {},
+            onPromoteAlternate: (_, _) {},
+            onRemove: (_) {},
+            onCreateDance: (_) {},
+            onPickReplacementDance: (_) async => null,
+          ),
+        ),
+      ),
+    );
+
+    await tester.tap(find.byKey(const ValueKey('slot-1-menu')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Edit slot'));
+    await tester.pumpAndSettle();
+
+    final checkbox = find.byKey(const ValueKey('slot-edit-alt'));
+    expect(
+      find.descendant(of: checkbox, matching: find.text('Alternate dance')),
+      findsOneWidget,
+    );
+    expect(
+      find.descendant(
+        of: checkbox,
+        matching: find.text('Make an alternate to the row above'),
+      ),
+      findsOneWidget,
+    );
+  });
+
   group('a break in German', () {
     final de = lookupAppLocalizations(const Locale('de'));
 

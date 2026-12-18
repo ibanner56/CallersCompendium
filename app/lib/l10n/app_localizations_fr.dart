@@ -6984,7 +6984,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get programsAlternateDanceSubtitle =>
-      'Affichée en retrait sous le créneau qui la précède.';
+      'Définir comme alternative à la ligne au-dessus';
 
   @override
   String get commonDone => 'Terminé';
