@@ -6793,20 +6793,20 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String programsAltMoveOutBody(String name, String target) {
-    return '$name is een alternatief en is weggezet van de primaire dans. Hier primair maken, of een alternatief van $target?';
+    return '$name is een alternatief en is weggesleept van de primaire dans. Hier als primair instellen, of als alternatief van $target?';
   }
 
   @override
   String programsAltMoveOutBodyPrimaryOnly(String name) {
-    return '$name is een alternatief en is weggezet van de primaire dans. Hier primair maken?';
+    return '$name is een alternatief en is weggesleept van de primaire dans. Hier als primair instellen?';
   }
 
   @override
-  String get programsAltMoveOutMakePrimary => 'Primair maken';
+  String get programsAltMoveOutMakePrimary => 'Als primair instellen';
 
   @override
   String programsAltMoveOutMakeAlternate(String target) {
-    return 'Alternatief van $target maken';
+    return 'Als alternatief van $target instellen';
   }
 
   @override

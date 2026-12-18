@@ -6861,7 +6861,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String programsAltMoveOutMakeAlternate(String target) {
-    return 'Alternative de « $target »';
+    return 'Définir comme alternative de « $target »';
   }
 
   @override

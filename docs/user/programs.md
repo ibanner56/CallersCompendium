@@ -505,8 +505,8 @@ between a dance and its alternates.
 
 You can reorder an alternate among the other alternates of its dance. If you drag
 one out of its group, or move it up or down past either end of the group, the
-builder asks where it goes: **Make it a primary** makes it a planned dance at
-that place, and **Make it an alternate of** a dance makes it the last alternate
+builder asks where it goes: **Make primary** makes it a planned dance at
+that place, and **Make alternate of** a dance makes it the last alternate
 of the dance just above that place. **Cancel** leaves it where it was.
 
 When you cut a dance that has alternates, its first alternate takes its place

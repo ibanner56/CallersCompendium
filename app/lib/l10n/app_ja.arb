@@ -6724,75 +6724,31 @@
   },
   "programsAltMoveOutTitle": "「{name}」をどこに置きますか？",
   "@programsAltMoveOutTitle": {
-    "description": "Title of the dialog shown in the program builder when an alternate dance is dragged, or moved up or down, out of the group formed by its primary and its alternates.",
-    "placeholders": {
-      "name": {
-        "type": "String",
-        "example": "Chorus Jig"
-      }
-    }
+    "x-sourceSha256": "74e7e4ac4a857e9abc66f93bd2ed9b5deaa72394193a572f1df8cb90a4e8754e"
   },
   "programsAltMoveOutBody": "「{name}」は代替ダンスで、メインのダンスから離れた位置に移動されました。ここでメインにしますか、それとも「{target}」の代替にしますか？",
   "@programsAltMoveOutBody": {
-    "description": "Body of that dialog when the alternate can become either a primary at the place it was moved to, or an alternate of the dance just above that place ({target}).",
-    "placeholders": {
-      "name": {
-        "type": "String",
-        "example": "Chorus Jig"
-      },
-      "target": {
-        "type": "String",
-        "example": "Hull's Victory"
-      }
-    }
+    "x-sourceSha256": "983fa02ce3ed0925fb78c3ca207a3515855267c4050cbb328c9f74b3a92a68f0"
   },
   "programsAltMoveOutBodyPrimaryOnly": "「{name}」は代替ダンスで、メインのダンスから離れた位置に移動されました。ここでメインにしますか？",
   "@programsAltMoveOutBodyPrimaryOnly": {
-    "description": "Body of that dialog when the alternate can only become a primary at the place it was moved to (there is no other dance above that place to be an alternate of).",
-    "placeholders": {
-      "name": {
-        "type": "String",
-        "example": "Chorus Jig"
-      }
-    }
+    "x-sourceSha256": "01237b8539fdab34788c162926cd4436cf338d88c1fbe9491e5bb03893609720"
   },
   "programsAltMoveOutMakePrimary": "メインにする",
   "@programsAltMoveOutMakePrimary": {
-    "description": "Dialog button: the moved alternate becomes a primary (a numbered dance of its own) at the place it was moved to."
+    "x-sourceSha256": "07d68ed8fbd7664e5fb4a6f54706b5a0fee75a65e21269c124032a165bd11a16"
   },
   "programsAltMoveOutMakeAlternate": "「{target}」の代替にする",
   "@programsAltMoveOutMakeAlternate": {
-    "description": "Dialog button: the moved alternate becomes an alternate of the dance just above the place it was moved to.",
-    "placeholders": {
-      "target": {
-        "type": "String",
-        "example": "Hull's Victory"
-      }
-    }
+    "x-sourceSha256": "7f25c2a163448e2bcf0d1dccba62d8a7c7a9c64f05d3486d7e477527e0987c25"
   },
   "programsAltMovedOutPrimary": "「{name}」はメインになりました。",
   "@programsAltMovedOutPrimary": {
-    "description": "Accessibility announcement after an alternate moved out of its group became a primary.",
-    "placeholders": {
-      "name": {
-        "type": "String",
-        "example": "Chorus Jig"
-      }
-    }
+    "x-sourceSha256": "048dfd4a284f5181bfebc7e8db8c0cce2f136299e8d20612bea6a2cab53f3ec6"
   },
   "programsAltMovedOutAlternate": "「{name}」は「{target}」の代替になりました。",
   "@programsAltMovedOutAlternate": {
-    "description": "Accessibility announcement after an alternate moved out of its group became an alternate of another dance.",
-    "placeholders": {
-      "name": {
-        "type": "String",
-        "example": "Chorus Jig"
-      },
-      "target": {
-        "type": "String",
-        "example": "Hull's Victory"
-      }
-    }
+    "x-sourceSha256": "af77f5fc4b91025ca6aa3dc67d1081e374c5058b1f16a3deb2849a0b007d86a8"
   },
   "programsAltOrdinal": "ALT",
   "@programsAltOrdinal": {

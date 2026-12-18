@@ -6726,11 +6726,11 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get programsAltMoveOutMakePrimary => 'Make it a primary';
+  String get programsAltMoveOutMakePrimary => 'Make primary';
 
   @override
   String programsAltMoveOutMakeAlternate(String target) {
-    return 'Make it an alternate of $target';
+    return 'Make alternate of $target';
   }
 
   @override

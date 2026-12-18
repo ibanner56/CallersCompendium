@@ -10220,13 +10220,13 @@ abstract class AppLocalizations {
   /// Dialog button: the moved alternate becomes a primary (a numbered dance of its own) at the place it was moved to.
   ///
   /// In en, this message translates to:
-  /// **'Make it a primary'**
+  /// **'Make primary'**
   String get programsAltMoveOutMakePrimary;
 
   /// Dialog button: the moved alternate becomes an alternate of the dance just above the place it was moved to.
   ///
   /// In en, this message translates to:
-  /// **'Make it an alternate of {target}'**
+  /// **'Make alternate of {target}'**
   String programsAltMoveOutMakeAlternate(String target);
 
   /// Accessibility announcement after an alternate moved out of its group became a primary.

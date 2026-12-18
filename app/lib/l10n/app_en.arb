@@ -8986,11 +8986,11 @@
       }
     }
   },
-  "programsAltMoveOutMakePrimary": "Make it a primary",
+  "programsAltMoveOutMakePrimary": "Make primary",
   "@programsAltMoveOutMakePrimary": {
     "description": "Dialog button: the moved alternate becomes a primary (a numbered dance of its own) at the place it was moved to."
   },
-  "programsAltMoveOutMakeAlternate": "Make it an alternate of {target}",
+  "programsAltMoveOutMakeAlternate": "Make alternate of {target}",
   "@programsAltMoveOutMakeAlternate": {
     "description": "Dialog button: the moved alternate becomes an alternate of the dance just above the place it was moved to.",
     "placeholders": {

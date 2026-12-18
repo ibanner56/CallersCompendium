@@ -744,7 +744,8 @@ class Program {
   /// `isAlt` cleared. Positions are left for the caller to renumber.
   ///
   /// The one group with no primary is a leading run of orphaned alternates
-  /// (`orphaned_alt`, reachable by dragging an alternate to the top). Inserting
+  /// (`orphaned_alt`, left by marking the first slot as an alternate, or by an
+  /// import). Inserting
   /// before it would make the run the new dance's alternates, so the run's
   /// first slot is promoted to a planned primary instead: it loses its ALT
   /// badge, gains a dance number, and is no longer hidden by

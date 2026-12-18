@@ -220,12 +220,22 @@ class _ProgramSlotListEditorState extends State<ProgramSlotListEditor> {
 
   GlobalKey _stackKey(String id) => _stackKeys.putIfAbsent(id, GlobalKey.new);
 
-  /// Set when an alternate is dropped outside its stack, so the stack's list
-  /// does not also reorder it within the stack.
-  bool _altDroppedOutside = false;
+  /// Each stack's first row, by its slot's id: a drop over the lower half of
+  /// a primary's row is under that primary.
+  final Map<String, GlobalKey> _headKeys = {};
 
-  /// The slot index of the alternate being dragged, if one is.
-  int? _altDragIndex;
+  GlobalKey _headKey(String id) => _headKeys.putIfAbsent(id, GlobalKey.new);
+
+  /// The stack (by its first slot's id) whose alternates list will still
+  /// report a reorder for an alternate dropped outside it, when its drop
+  /// animation ends. That one report is swallowed, since the dialog decides
+  /// where the alternate goes; the list's other reorders, its screen-reader
+  /// actions included, still apply.
+  String? _swallowReorderFor;
+
+  /// The alternate being dragged: its stack's first slot id, its slot index
+  /// and its place among the stack's alternates.
+  ({String stack, int index, int offset})? _altDrag;
 
   bool _isAltAtIndex(int index) {
     final slot = widget.slots[index];
@@ -419,7 +429,10 @@ class _ProgramSlotListEditorState extends State<ProgramSlotListEditor> {
                     mainAxisSize: MainAxisSize.min,
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
-                      tile(stacks[g].start, dragIndex: g),
+                      KeyedSubtree(
+                        key: _headKey(slots[stacks[g].start].id),
+                        child: tile(stacks[g].start, dragIndex: g),
+                      ),
                       if (stacks[g].end - stacks[g].start > 1)
                         _alternatesList(
                           stacks,
@@ -447,28 +460,41 @@ class _ProgramSlotListEditorState extends State<ProgramSlotListEditor> {
     Widget Function(int offset) tile,
   ) {
     final stack = stacks[g];
+    final stackId = widget.slots[stack.start].id;
     final count = stack.end - stack.start - 1;
     return ReorderableListView(
-      key: ValueKey('slot-stack-${widget.slots[stack.start].id}-alternates'),
+      key: ValueKey('slot-stack-$stackId-alternates'),
       shrinkWrap: true,
       physics: const NeverScrollableScrollPhysics(),
       buildDefaultDragHandles: false,
       onReorderStart: (offset) {
-        _altDroppedOutside = false;
-        _altDragIndex = stack.start + 1 + offset;
+        _swallowReorderFor = null;
+        _altDrag = (
+          stack: stackId,
+          index: stack.start + 1 + offset,
+          offset: offset,
+        );
       },
-      onReorderEnd: (_) {
-        final index = _altDragIndex;
-        _altDragIndex = null;
+      onReorderEnd: (insertIndex) {
+        final drag = _altDrag;
+        _altDrag = null;
+        if (drag == null || drag.stack != stackId) return;
         final gap = _gapOutsideStack(stacks, g);
-        if (index == null || gap == null) return;
-        // The list still reorders the row within the stack when the drop
-        // animation ends; the flag stops that, and the dialog decides.
-        _altDroppedOutside = true;
-        _moveAlternateOut(index, gap);
+        if (gap == null) return;
+        // The list reorders the row within the stack when the drop animation
+        // ends, unless it lands back where it was (insertIndex counts the
+        // dragged row as still in place). That reorder is swallowed: the
+        // dialog decides.
+        if (insertIndex != drag.offset && insertIndex != drag.offset + 1) {
+          _swallowReorderFor = stackId;
+        }
+        _moveAlternateOut(drag.index, gap);
       },
       onReorderItem: (from, to) {
-        if (_altDroppedOutside) return;
+        if (_swallowReorderFor == stackId) {
+          _swallowReorderFor = null;
+          return;
+        }
         widget.onReorder(
           Program.moveAlternateWithinGroup(
             widget.slots,
@@ -510,28 +536,33 @@ class _ProgramSlotListEditorState extends State<ProgramSlotListEditor> {
       _stackOf(stacks, i) < stacks.length - 1 || stacks.last.start != i;
 
   /// The stack boundary an alternate of stack [g] was dropped at, or null
-  /// when the pointer is still within the stack (or nothing can be measured).
-  /// The boundary is before the first stack whose middle is below the
-  /// pointer, counted as [Program.moveAlternateOutOfGroup] counts it.
+  /// when the pointer is still within the stack (or nothing can be measured),
+  /// counted as [Program.moveAlternateOutOfGroup] counts it. A drop over the
+  /// upper half of a stack's primary is above that stack; one over its lower
+  /// half or any of its alternates is under it, so the stack's primary is
+  /// the dance it was dragged underneath.
   int? _gapOutsideStack(List<({int start, int end})> stacks, int g) {
     final pointer = _lastPointer;
     if (pointer == null) return null;
-    Rect? rectOf(int stack) {
-      final box =
-          _stackKeys[widget.slots[stacks[stack].start].id]?.currentContext
-                  ?.findRenderObject()
-              as RenderBox?;
-      if (box == null || !box.hasSize || !box.attached) return null;
-      return box.localToGlobal(Offset.zero) & box.size;
+    RenderBox? measure(Map<String, GlobalKey> keys, int stack) {
+      final box = keys[widget.slots[stacks[stack].start].id]?.currentContext
+          ?.findRenderObject();
+      if (box is! RenderBox || !box.hasSize || !box.attached) return null;
+      return box;
     }
 
-    final own = rectOf(g);
+    RenderBox? boxOf(int stack) => measure(_stackKeys, stack);
+
+    final own = boxOf(g);
     if (own == null) return null;
-    if (pointer.dy >= own.top && pointer.dy <= own.bottom) return null;
+    final ownRect = own.localToGlobal(Offset.zero) & own.size;
+    if (pointer.dy >= ownRect.top && pointer.dy <= ownRect.bottom) return null;
     var gap = 0;
     for (var k = 0; k < stacks.length; k++) {
-      final rect = rectOf(k);
-      if (rect != null && rect.center.dy < pointer.dy) gap = k + 1;
+      final head = measure(_headKeys, k);
+      if (head == null) continue;
+      final top = head.localToGlobal(Offset.zero).dy;
+      if (top + head.size.height / 2 < pointer.dy) gap = k + 1;
     }
     return gap;
   }
@@ -571,7 +602,7 @@ class _ProgramSlotListEditorState extends State<ProgramSlotListEditor> {
   /// Asks where the alternate at [index], taken out of its stack at stack
   /// boundary [gap], goes: a primary of its own there, or an alternate of the
   /// dance just above the boundary. That second choice is offered only when
-  /// the stack above is another stack, led by something other than the break.
+  /// the stack above is another stack, led by a primary other than the break.
   /// Cancel leaves the program as it was.
   Future<void> _moveAlternateOut(int index, int gap) async {
     final slots = widget.slots;
@@ -579,7 +610,11 @@ class _ProgramSlotListEditorState extends State<ProgramSlotListEditor> {
     final stacks = Program.alternateGroupRanges(slots);
     final own = _stackOf(stacks, index);
     final above = gap > 0 && gap - 1 != own ? stacks[gap - 1].start : null;
-    final target = above != null && !slots[above].isBreak ? above : null;
+    // Not the break, and not a leading run of orphaned alternates, which has
+    // no primary to be an alternate of.
+    final target = above != null && !slots[above].isBreak && !slots[above].isAlt
+        ? above
+        : null;
     final l10n = AppLocalizations.of(context);
     final name = _slotTitle(l10n, slot);
     final targetName = target == null ? null : _slotTitle(l10n, slots[target]);
@@ -619,8 +654,9 @@ class _ProgramSlotListEditorState extends State<ProgramSlotListEditor> {
     if (choice == null || !mounted || !_sameOrder(widget.slots, slots)) return;
     final asAlternate = choice == _AltMoveOut.alternate;
     widget.onReorder(
+      // The current slots: the same order, with any other edit kept.
       Program.moveAlternateOutOfGroup(
-        slots,
+        widget.slots,
         index,
         gap: gap,
         asAlternate: asAlternate,

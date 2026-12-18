@@ -2,6 +2,7 @@ import 'package:compendium_app/l10n/app_localizations.dart';
 import 'package:compendium_app/src/widgets/program_slot_list_editor.dart';
 import 'package:compendium_core/compendium_core.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:flutter/semantics.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -965,7 +966,10 @@ void main() {
     ];
     late List<List<String>> reorders;
 
-    Future<void> pumpStack(WidgetTester tester) async {
+    Future<void> pumpStack(
+      WidgetTester tester, {
+      List<ProgramSlot>? slots,
+    }) async {
       reorders = [];
       tester.view.physicalSize = const Size(900, 900);
       tester.view.devicePixelRatio = 1.0;
@@ -980,7 +984,7 @@ void main() {
           home: Scaffold(
             body: SingleChildScrollView(
               child: ProgramSlotListEditor(
-                slots: stackSlots(),
+                slots: slots ?? stackSlots(),
                 danceTitles: (id) => 'Dance $id',
                 formationFor: (_) => null,
                 mixerFor: (_) => false,
@@ -1058,7 +1062,7 @@ void main() {
       await dragRows(tester, 'p2a', 2.8);
       expect(find.byKey(const ValueKey('alt-move-out-dialog')), findsOneWidget);
       expect(reorders, isEmpty);
-      expect(find.text('Make it an alternate of Dance d3'), findsOneWidget);
+      expect(find.text('Make alternate of Dance d3'), findsOneWidget);
       await tester.tap(find.byKey(const ValueKey('alt-move-out-alternate')));
       await tester.pumpAndSettle();
       // Not also reordered within its stack.
@@ -1073,7 +1077,7 @@ void main() {
       await pumpStack(tester);
       // Into p1's lower half: under p1, above p2's stack.
       await dragRows(tester, 'p2a', -1.8);
-      expect(find.text('Make it an alternate of Dance d1'), findsOneWidget);
+      expect(find.text('Make alternate of Dance d1'), findsOneWidget);
       await tester.tap(find.byKey(const ValueKey('alt-move-out-primary')));
       await tester.pumpAndSettle();
       expect(reorders, [
@@ -1107,6 +1111,64 @@ void main() {
         ['p1', 'p3', 'p2', 'p2a*', 'p2b*'],
         ['p1', 'p2', 'p2b*', 'p2a*', 'p3'],
       ]);
+    });
+
+    testWidgets(
+      'a drop among the upper alternates of a tall stack is under its '
+      'primary',
+      (tester) async {
+        await pumpStack(
+          tester,
+          slots: [
+            ProgramSlot(id: 'p1', position: 0, danceId: 'd1'),
+            ProgramSlot(id: 'p2', position: 1, danceId: 'd2'),
+            ProgramSlot(id: 'p2a', position: 2, danceId: 'd2a', isAlt: true),
+            ProgramSlot(id: 'p2b', position: 3, danceId: 'd2b', isAlt: true),
+            ProgramSlot(id: 'p2c', position: 4, danceId: 'd2c', isAlt: true),
+            ProgramSlot(id: 'p3', position: 5, danceId: 'd3'),
+            ProgramSlot(id: 'p3a', position: 6, danceId: 'd3a', isAlt: true),
+          ],
+        );
+        // p3a onto p2a's row, just under p2: p2 is the dance above it.
+        await dragRows(tester, 'p3a', -4);
+        expect(find.text('Make alternate of Dance d2'), findsOneWidget);
+        await tester.tap(find.byKey(const ValueKey('alt-move-out-primary')));
+        await tester.pumpAndSettle();
+        expect(reorders, [
+          ['p1', 'p2', 'p2a*', 'p2b*', 'p2c*', 'p3a', 'p3'],
+        ]);
+      },
+    );
+
+    testWidgets('screen-reader reorder actions still work after an '
+        'alternate was dropped outside its stack', (tester) async {
+      final handle = tester.ensureSemantics();
+      await pumpStack(tester);
+      await dragRows(tester, 'p2a', 2.8);
+      await tester.tap(find.byKey(const ValueKey('alt-move-out-cancel')));
+      await tester.pumpAndSettle();
+      expect(reorders, isEmpty);
+
+      // The list's own "Move up" action on p2b, as TalkBack or VoiceOver
+      // offers it: no drag starts, so nothing resets a drag's state first.
+      final moveUp = CustomSemanticsAction(
+        label: const DefaultMaterialLocalizations().reorderItemUp,
+      );
+      var node = tester.getSemantics(find.byKey(const ValueKey('slot-p2b')));
+      while (!(node.getSemanticsData().customSemanticsActionIds ?? const [])
+          .contains(CustomSemanticsAction.getIdentifier(moveUp))) {
+        node = node.parent!;
+      }
+      tester.binding.pipelineOwner.semanticsOwner!.performAction(
+        node.id,
+        SemanticsAction.customAction,
+        CustomSemanticsAction.getIdentifier(moveUp),
+      );
+      await tester.pumpAndSettle();
+      expect(reorders, [
+        ['p1', 'p2', 'p2b*', 'p2a*', 'p3'],
+      ]);
+      handle.dispose();
     });
   });
 }
