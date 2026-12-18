@@ -237,6 +237,25 @@ void main() {
       variant: _platforms,
     );
 
+    testWidgets(
+      'on a narrow window, back from the section page, the key focuses the '
+      'search box',
+      (tester) async {
+        await _pump(tester, size: _narrow);
+        await _openRowDisplay(tester);
+        await tester.tap(find.byType(BackButton).hitTestable());
+        await tester.pumpAndSettle();
+        expect(find.byKey(_settingsSearch).hitTestable(), findsOneWidget);
+        expect(_searchField(tester).focusNode!.hasFocus, isFalse);
+
+        await _press(tester, LogicalKeyboardKey.keyF);
+
+        expect(_searchField(tester).focusNode!.hasFocus, isTrue);
+        expect(find.byKey(_palette), findsNothing);
+      },
+      variant: _platforms,
+    );
+
     testWidgets('Ctrl/Cmd-K still opens Quick search', (tester) async {
       await _pump(tester, size: _wide);
       await _openRowDisplay(tester);
