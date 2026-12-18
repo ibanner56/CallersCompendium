@@ -2002,7 +2002,7 @@ class _PerformProgramScreenState extends State<PerformProgramScreen>
                                       1.0
                                 : _textScale,
                             scrollController: _walkthroughScroll,
-                            aboveBarrier: _buildEdgeZones(overBarrier: true),
+                            aboveBarrier: _buildEdgeZones(),
                           ),
                         ),
                     ],
@@ -2020,43 +2020,37 @@ class _PerformProgramScreenState extends State<PerformProgramScreen>
   /// Giant edge hit zones (>=44pt) for touch/mouse. Accessibility and keyboard
   /// use go through the prev/next buttons, so these are excluded from
   /// semantics to avoid double-announcing. Laid over the card, or, while the
-  /// walkthrough is open, [overBarrier]: over its barrier and under its panel.
-  /// There they are opaque, so the barrier does not take the tap from them,
-  /// and an edge with no slot beyond it is left out, so a tap there closes
-  /// the walkthrough as any other tap outside it does.
-  List<Widget> _buildEdgeZones({bool overBarrier = false}) => [
-    if (!overBarrier || _hasPrev)
-      Positioned(
-        left: 0,
-        top: 0,
-        bottom: 0,
-        width: 56,
-        child: ExcludeSemantics(
-          child: GestureDetector(
-            key: const ValueKey('perform-edge-prev'),
-            behavior: overBarrier
-                ? HitTestBehavior.opaque
-                : HitTestBehavior.translucent,
-            onTap: _hasPrev ? _goPrev : null,
-          ),
+  /// walkthrough is open, over its barrier and under its panel. They stay
+  /// translucent there: an edge with no slot beyond it has no tap handler, so
+  /// its tap reaches the barrier and closes the walkthrough as any other tap
+  /// outside it does.
+  List<Widget> _buildEdgeZones() => [
+    Positioned(
+      left: 0,
+      top: 0,
+      bottom: 0,
+      width: 56,
+      child: ExcludeSemantics(
+        child: GestureDetector(
+          key: const ValueKey('perform-edge-prev'),
+          behavior: HitTestBehavior.translucent,
+          onTap: _hasPrev ? _goPrev : null,
         ),
       ),
-    if (!overBarrier || _hasNext)
-      Positioned(
-        right: 0,
-        top: 0,
-        bottom: 0,
-        width: 56,
-        child: ExcludeSemantics(
-          child: GestureDetector(
-            key: const ValueKey('perform-edge-next'),
-            behavior: overBarrier
-                ? HitTestBehavior.opaque
-                : HitTestBehavior.translucent,
-            onTap: _hasNext ? _goNext : null,
-          ),
+    ),
+    Positioned(
+      right: 0,
+      top: 0,
+      bottom: 0,
+      width: 56,
+      child: ExcludeSemantics(
+        child: GestureDetector(
+          key: const ValueKey('perform-edge-next'),
+          behavior: HitTestBehavior.translucent,
+          onTap: _hasNext ? _goNext : null,
         ),
       ),
+    ),
   ];
 
   /// The program footer: pause, previous, the position and timing readout,
