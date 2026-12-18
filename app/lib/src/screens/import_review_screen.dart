@@ -5675,6 +5675,7 @@ class _ImportReviewScreenState extends State<ImportReviewScreen> {
     int i,
     FigureDiffResult diff,
     String targetTitle,
+    String targetId,
   ) {
     final l10n = AppLocalizations.of(context);
     final theme = Theme.of(context);
@@ -5692,6 +5693,14 @@ class _ImportReviewScreenState extends State<ImportReviewScreen> {
               l10n.importReviewVariationTitle(targetTitle),
               style: theme.textTheme.titleSmall,
             ),
+            // Which of several same-titled dances this compares with
+            // (#3119 F26), as its option below says it.
+            if (_targetDetails(l10n, targetId) case final details?)
+              Text(
+                details,
+                key: ValueKey('import-row-$i-variation-target'),
+                style: theme.textTheme.bodySmall,
+              ),
             const SizedBox(height: 2),
             Text(
               l10n.importReviewVariationBody(targetTitle),
@@ -5927,6 +5936,7 @@ class _ImportReviewScreenState extends State<ImportReviewScreen> {
                 i,
                 diffs[compareWith]!,
                 _titlesById[compareWith] ?? compareWith,
+                compareWith,
               );
         options.add(
           _option(i, l10n.importReviewOptionDuplicate, _ActionKind.duplicate),

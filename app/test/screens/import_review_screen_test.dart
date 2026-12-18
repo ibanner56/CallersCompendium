@@ -13,6 +13,7 @@ import 'package:compendium_app/src/data/sync_writer_lifecycle_scope.dart';
 import 'package:compendium_app/src/screens/dance_editor_screen.dart';
 import 'package:compendium_app/src/screens/dance_detail_screen.dart';
 import 'package:compendium_app/src/screens/import_review_screen.dart';
+import 'package:compendium_app/src/theme/app_theme.dart';
 import 'package:compendium_app/src/widgets/figure_diff_view.dart';
 import 'package:compendium_core/compendium_core.dart';
 import 'package:compendium_core/testing.dart' show testFigure;
@@ -30,6 +31,8 @@ import '../support/fmp_fixture_builder.dart';
 import '../support/test_repositories.dart';
 import '../support/l10n_harness.dart';
 import '../support/pump_until.dart';
+import '../support/real_fonts.dart';
+import '../support/screen_size.dart';
 import '../support/usr_english_question.dart';
 
 /// A drift [drift.QueryInterceptor] that can hold the first write of a commit
@@ -2083,6 +2086,15 @@ void main() {
       final lines = diffLines(tester);
       expect(lines, contains('Second edition line'));
       expect(lines, isNot(contains('First edition line')));
+      // The comparison names which edition it is against.
+      expect(
+        tester
+            .widget<Text>(
+              find.byKey(const ValueKey('import-row-0-variation-target')),
+            )
+            .data,
+        contains(l10n.importReviewCandidateFigures(2)),
+      );
       expect(
         find.byKey(const ValueKey('import-overwrite-warning')),
         findsOneWidget,
@@ -2164,6 +2176,98 @@ void main() {
         findsOneWidget,
       );
       expect(find.byKey(const ValueKey('import-row-0-skip')), findsOneWidget);
+    });
+
+    // #3119: the options' details, the comparison and a note wrap, never
+    // clip, at 2× text on a 360 dp screen, with the bundled fonts.
+    testWidgets('wraps at 2x text on a 360 dp screen', (tester) async {
+      await loadBundledFonts(tester);
+      final repos = openTestRepositories();
+      await seedEditions(
+        repos,
+        first: [customFigure('First edition line')],
+        second: [
+          customFigure('Second edition line'),
+          customFigure('Second edition coda'),
+        ],
+      );
+      await setScreenSize(tester, const Size(360, 6000));
+      final notifier = ValueNotifier<Dialect>(Dialect.larksRobins);
+      addTearDown(notifier.dispose);
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: AppTheme.light,
+          localizationsDelegates: testLocalizationsDelegates,
+          supportedLocales: testSupportedLocales,
+          builder: (context, child) => MediaQuery(
+            data: MediaQuery.of(
+              context,
+            ).copyWith(textScaler: const TextScaler.linear(2)),
+            child: RepositoriesScope(
+              repositories: repos,
+              child: ActiveDialectScope(notifier: notifier, child: child!),
+            ),
+          ),
+          home: ImportReviewScreen(
+            sources: [
+              ImportSource(
+                kind: ImportSourceKind.genericJson,
+                adapterFactory: GenericJsonAdapter.new,
+              ),
+            ],
+            picker: () async => archivePayload(
+              incoming.copyWith(
+                figures: [
+                  customFigure(
+                    'Incoming line',
+                  ).copyWith(note: 'A note that runs long enough to wrap'),
+                ],
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      await _toReview(tester);
+      await tester.tap(find.byKey(const ValueKey('import-row-0-link-ed-2')));
+      await tester.pumpAndSettle();
+      final l10n = await AppLocalizations.delegate.load(const Locale('en'));
+      final toggle = find.widgetWithText(
+        TextButton,
+        l10n.importReviewVariationShowNote,
+      );
+      await tester.ensureVisible(toggle);
+      await tester.tap(toggle);
+      await tester.pumpAndSettle();
+
+      expect(tester.takeException(), isNull);
+      expect(
+        find.text(
+          '${l10n.importReviewMetadataAuthor('Bob Smith')} · '
+          '${l10n.importReviewCandidateFigures(2)}',
+        ),
+        // Its two options, and the comparison's heading.
+        findsNWidgets(3),
+      );
+      expect(
+        find.text(
+          l10n.importReviewVariationNote(
+            'A note that runs long enough to wrap',
+          ),
+        ),
+        findsOneWidget,
+      );
+      expect(
+        tester
+            .getSize(
+              find.widgetWithText(
+                TextButton,
+                l10n.importReviewVariationHideNote,
+              ),
+            )
+            .height,
+        greaterThanOrEqualTo(48),
+      );
     });
 
     testWidgets('one confident edition still shows its comparison at once', (
