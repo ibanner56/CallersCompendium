@@ -20,6 +20,7 @@ import 'package:compendium_app/src/screens/program_editor_screen.dart';
 import 'package:compendium_app/src/theme/app_theme.dart';
 import 'package:compendium_app/src/theme/wcag.dart';
 import 'package:compendium_app/src/widgets/command_palette.dart';
+import 'package:compendium_app/src/widgets/notice_card.dart';
 import 'package:compendium_app/src/widgets/dance_form_icon.dart';
 import 'package:compendium_app/src/widgets/program_slot_list_editor.dart';
 import 'package:compendium_app/src/widgets/saved_search_field.dart';
@@ -396,6 +397,55 @@ void main() {
       // A fresh screen for the next theme.
       await tester.pumpWidget(const SizedBox());
       await tester.pumpAndSettle();
+    }
+    expect(failures, isEmpty);
+  });
+
+  // A sibling the issue does not list (#3118, agent's call): a notice's own
+  // text and icon take its on-container colour, but a text or icon button
+  // inside it kept the theme's primary or onSurfaceVariant, as the insertion
+  // banner's Cancel did. Device Sync's notices carry both.
+  testWidgets('notices: text and icon buttons on every kind\'s fill', (
+    tester,
+  ) async {
+    final failures = <String>[];
+    for (final s in _selections) {
+      final scheme = _themeFor(s).colorScheme;
+      for (final (kind, fill) in [
+        (NoticeKind.info, scheme.secondaryContainer),
+        (NoticeKind.warning, scheme.tertiaryContainer),
+        (NoticeKind.error, scheme.errorContainer),
+      ]) {
+        await tester.pumpWidget(
+          _app(
+            s,
+            Scaffold(
+              body: NoticeCard(
+                key: const ValueKey('notice'),
+                kind: kind,
+                title: 'Title',
+                child: Column(
+                  children: [
+                    const Text('Body'),
+                    TextButton(onPressed: () {}, child: const Text('Action')),
+                    IconButton(
+                      onPressed: () {},
+                      icon: const Icon(Icons.content_copy_outlined),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        );
+        _checkLegible(
+          tester,
+          find.byKey(const ValueKey('notice')),
+          Color.alphaBlend(fill, scheme.surface),
+          '${s.name} ${kind.name}',
+          failures,
+        );
+      }
     }
     expect(failures, isEmpty);
   });
