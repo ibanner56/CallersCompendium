@@ -244,9 +244,11 @@ These work alongside the on-screen next and previous controls and the large edge
 zones, so you can use whichever suits you. On a computer, **F11** (**Ctrl-Cmd-F**
 on macOS) takes Perform full screen and back, and **Esc** leaves full screen
 without leaving Perform. When you are calling a program and a dance's walkthrough overlay is
-open, those keys pause — the
-**up** and **down** keys scroll the walkthrough instead — and **Esc** closes it,
-so reading ahead never changes your slot.
+open, those keys still change slot, and that closes the walkthrough. **Down**
+and **Page Down** scroll a long walkthrough to its end before they move on, as
+they do a long card, and **up** and **Page Up** scroll back to its top first.
+**Esc** closes the walkthrough without changing slot. The walkthrough's text
+follows the card's text size, so A− and A+ change both.
 
 **Reordering without dragging.** Program slots and figures also offer **move-up**
 and **move-down** actions, and figures additionally offer cut and paste, so you

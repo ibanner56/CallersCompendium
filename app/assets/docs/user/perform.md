@@ -153,7 +153,13 @@ screen. Both use your chosen A−/A+ size, even when auto-size is on.
 **Tap tempo** opens a silent, visual metronome: tap out the beat on the large
 target to see the tempo in beats per minute and a pulse you can follow or show
 the band. **Show walkthrough** — which appears when the dance has a
-walkthrough written — lays it over the card until you close it.
+walkthrough written — lays it over the card until you close it or move to
+another card. Its text is the same size as the card's: the size auto-size
+fitted, or your A−/A+ size. A− and A+ while it is open change both together.
+If the card was auto-sizing when you opened the walkthrough, the card goes back
+to its automatic fit when you close the walkthrough, so a size you chose for
+teaching lasts only while you teach. Like the other size adjustments, this is
+never saved.
 
 **Full screen.** On a computer, this takes the window over the whole display,
 covering the taskbar or Dock, and back again. The keyboard does the same:
@@ -201,11 +207,15 @@ When you perform a single dance, the same **up**, **down**, **Page Up** and
 walkthrough while it is open. There is no next slot to move to, so they stop at
 the top and the end.
 
-When you are calling a program and the walkthrough overlay is open, none of
-these change your slot: taps on
-the card are absorbed, the **up**, **down**, **Page Up** and **Page Down** keys
-scroll the walkthrough itself, and **Esc** closes it — so reading ahead can't
-move you off the dance you are calling.
+When you are calling a program and the walkthrough overlay is open, all of
+these still change your slot, and moving to another slot closes the
+walkthrough. It stays closed on the slot you reach, even if that dance has a
+walkthrough too. A long walkthrough reads like a long card: **down** and
+**Page Down** scroll it first, and move on only once you can see its end;
+**up** and **Page Up** scroll back to its top before going back. **Left** and
+**right** change slot straight away. To close the walkthrough and stay where you
+are, press **Esc**, use its close button, or tap the card away from the edges.
+A tap on the walkthrough itself does nothing.
 
 Between the two buttons, **Slot N of M** shows where you are. A dance and its
 alternates count as one slot, so stepping forward skips past the alternates.
@@ -214,7 +224,9 @@ While you are showing an alternate, the line names it, for example **Slot 2 of
 
 **Jump to slot** lists the whole program so you can go anywhere at once — useful
 if plans change mid-evening. Dances are numbered as in your set list, so a
-break takes no number. When the current slot has an
+break takes no number. Going back to a slot shows the card you last showed
+there. If that was an alternate, its row says so under the planned dance, for
+example **Opens alternate 1 of 2: Petronella**. When the current slot has an
 [alt](./glossary.md#alt), **Show alternate** switches the card to it (and on
 through any others, then back to the primary). This only changes what you are
 looking at; the program itself stays as it is.
