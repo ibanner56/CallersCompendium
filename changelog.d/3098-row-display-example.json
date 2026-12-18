@@ -1,0 +1,10 @@
+{
+  "id": "3098-row-display-example",
+  "user_visible": true,
+  "app": {
+    "added": [
+      "Settings ▸ Collection ▸ Collection card fields shows a made-up example row, labelled \"Example only · not in your collection\", that changes as you turn each detail off or on, so you can see what a switch does before you go back to your dances. It is never saved and can't be opened or selected.",
+      "You can open those settings from the Collection: choose \"Row display…\" from the ⋮ menu. Going back returns you to your search and the dance you had selected; on a phone, that takes Back twice."
+    ]
+  }
+}

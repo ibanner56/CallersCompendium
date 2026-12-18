@@ -2810,6 +2810,33 @@ class AppLocalizationsNl extends AppLocalizations {
       'Kies welke details op elke dansrij verschijnen. Alle velden worden standaard getoond.';
 
   @override
+  String get settingsCollectionRowExampleLabel =>
+      'Alleen een voorbeeld · niet in je collectie';
+
+  @override
+  String get settingsCollectionRowExampleSemantics =>
+      'Voorbeeldrij, niet in je collectie. Hij laat zien hoe je instellingen een dansrij veranderen.';
+
+  @override
+  String get settingsCollectionRowExampleWarningsNote =>
+      'Waarschuwingen over onleesbare figuren worden altijd getoond.';
+
+  @override
+  String get settingsCollectionRowExampleTitle => 'Voorbeeldreel';
+
+  @override
+  String get settingsCollectionRowExampleAuthor => 'A. Voorbeeld';
+
+  @override
+  String get settingsCollectionRowExampleTag => 'Proef';
+
+  @override
+  String get settingsCollectionRowExampleCustomField => 'Toon';
+
+  @override
+  String get settingsCollectionRowExampleCustomFieldValue => 'G';
+
+  @override
   String get settingsDefaultsCollectionCardAuthors => 'Auteurs';
 
   @override
@@ -4536,6 +4563,9 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get collectionSelectDancesTooltip => 'Dansen selecteren';
+
+  @override
+  String get collectionRowDisplayMenuItem => 'Rijweergave…';
 
   @override
   String get collectionManageCustomFieldsTooltip => 'Aangepaste velden beheren';

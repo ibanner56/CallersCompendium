@@ -2796,6 +2796,33 @@ class AppLocalizationsDa extends AppLocalizations {
       'Vælg hvilke detaljer der vises på hver dansrække. Alle felter vises som standard.';
 
   @override
+  String get settingsCollectionRowExampleLabel =>
+      'Kun et eksempel · ikke i din samling';
+
+  @override
+  String get settingsCollectionRowExampleSemantics =>
+      'Eksempelrække, ikke i din samling. Den viser, hvordan dine indstillinger ændrer en dansrække.';
+
+  @override
+  String get settingsCollectionRowExampleWarningsNote =>
+      'Advarsler om figurer, der ikke kan læses, vises altid.';
+
+  @override
+  String get settingsCollectionRowExampleTitle => 'Eksempelreel';
+
+  @override
+  String get settingsCollectionRowExampleAuthor => 'A. Eksempel';
+
+  @override
+  String get settingsCollectionRowExampleTag => 'Ny';
+
+  @override
+  String get settingsCollectionRowExampleCustomField => 'Toneart';
+
+  @override
+  String get settingsCollectionRowExampleCustomFieldValue => 'G';
+
+  @override
   String get settingsDefaultsCollectionCardAuthors => 'Forfattere';
 
   @override
@@ -4508,6 +4535,9 @@ class AppLocalizationsDa extends AppLocalizations {
 
   @override
   String get collectionSelectDancesTooltip => 'Vælg danse';
+
+  @override
+  String get collectionRowDisplayMenuItem => 'Rækkevisning…';
 
   @override
   String get collectionManageCustomFieldsTooltip =>

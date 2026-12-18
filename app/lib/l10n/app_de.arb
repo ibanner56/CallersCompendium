@@ -2744,6 +2744,38 @@
   "@settingsDefaultsCollectionCardSubtitle": {
     "x-sourceSha256": "c136d8381e6bd1fccc8a3442907f30a208d678a2b227df7a3d85fbd1a961e10d"
   },
+  "settingsCollectionRowExampleLabel": "Nur ein Beispiel · nicht in deiner Sammlung",
+  "@settingsCollectionRowExampleLabel": {
+    "x-sourceSha256": "fdafff4b51f92aa353b94215c9456e12ba34c5e0bf0699d3176721ea2fea3d4b"
+  },
+  "settingsCollectionRowExampleSemantics": "Beispielzeile, nicht in deiner Sammlung. So verändern deine Einstellungen eine Tanzzeile.",
+  "@settingsCollectionRowExampleSemantics": {
+    "x-sourceSha256": "6e45abd41d098dc23dccf9c885491455811a6f20b6a3e8c8e42b05e8666963ed"
+  },
+  "settingsCollectionRowExampleWarningsNote": "Warnungen zu nicht lesbaren Figuren werden immer angezeigt.",
+  "@settingsCollectionRowExampleWarningsNote": {
+    "x-sourceSha256": "efa32a3e2a13d01cff22bb93281a0d736aa0376da0ac0453cf548a881c6caa33"
+  },
+  "settingsCollectionRowExampleTitle": "Beispiel-Reel",
+  "@settingsCollectionRowExampleTitle": {
+    "x-sourceSha256": "e2b54fe8cda9cb33dae985265fc2ec6cca8a9a06df7cd34459a139515f5c3f98"
+  },
+  "settingsCollectionRowExampleAuthor": "A. Beispiel",
+  "@settingsCollectionRowExampleAuthor": {
+    "x-sourceSha256": "ae9371e11c5cf8e1abef506b0a631c197c5e589c1200c428d99a0797e3b038fc"
+  },
+  "settingsCollectionRowExampleTag": "Neu",
+  "@settingsCollectionRowExampleTag": {
+    "x-sourceSha256": "95a2f1edb08a76120b82cec7c93ca477618639f04beac7d2aeba2dc039d43715"
+  },
+  "settingsCollectionRowExampleCustomField": "Tonart",
+  "@settingsCollectionRowExampleCustomField": {
+    "x-sourceSha256": "99a52df3ff3d499488e2fa28150c4106a2cb5e928891a830a9aa3922b2d32160"
+  },
+  "settingsCollectionRowExampleCustomFieldValue": "G",
+  "@settingsCollectionRowExampleCustomFieldValue": {
+    "x-sourceSha256": "333e0a1e27815d0ceee55c473fe3dc93d56c63e3bee2b3b4aee8eed6d70191a3"
+  },
   "settingsDefaultsCollectionCardAuthors": "Autoren",
   "@settingsDefaultsCollectionCardAuthors": {
     "x-sourceSha256": "2c00c9aaa72c717ad6d901a09c4d698a68b2e9740be3769e0af7d6bd85d72d5d"
@@ -4595,6 +4627,10 @@
   "collectionSelectDancesTooltip": "Tänze auswählen",
   "@collectionSelectDancesTooltip": {
     "x-sourceSha256": "0d7b3abe89a85300faf1a204e7c794ec3bdbcd8ad4e89d6551974ed4363313ed"
+  },
+  "collectionRowDisplayMenuItem": "Zeilenanzeige…",
+  "@collectionRowDisplayMenuItem": {
+    "x-sourceSha256": "4cd7580955648b323f9c13e1c213a68f95358eac775b64ec9300baced639a568"
   },
   "collectionManageCustomFieldsTooltip": "Benutzerdefinierte Felder verwalten",
   "@collectionManageCustomFieldsTooltip": {

@@ -211,6 +211,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
         label: label,
         rowKey: entry.rowKey,
         groups: entry.groups,
+        alignment: entry.revealAlignment,
         stillWanted: () => mounted && generation == _revealGeneration,
       ),
     );

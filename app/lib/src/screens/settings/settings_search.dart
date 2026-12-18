@@ -37,6 +37,7 @@ class SettingsSearchEntry {
     this.groups = const [],
     this.rowKey,
     this.visible,
+    this.revealAlignment = 0.2,
   });
 
   /// Stable identifier for keys, tests and the index's own coverage check.
@@ -72,6 +73,14 @@ class SettingsSearchEntry {
   /// (`UpdateScope.maybeOf`, `SyncScope.maybeOf` and
   /// `UserFiguresScope.shownCatalogOf` do), so the results follow the state.
   final bool Function(BuildContext context)? visible;
+
+  /// Where in the pane the row comes to rest when the result is chosen, from
+  /// 0 (the top) to 1 (the bottom), as `Scrollable.ensureVisible` takes it.
+  /// Most rows rest a fifth of the way down, below what leads into them; a
+  /// heading whose own content is tall rests at the top, so the first setting
+  /// under it is on screen too (Collection card fields, with its example row,
+  /// #3098).
+  final double revealAlignment;
 
   /// Whether the row is on screen right now: [visible], else yes.
   bool isVisible(BuildContext context) => visible?.call(context) ?? true;
@@ -286,6 +295,7 @@ final List<SettingsSearchEntry> settingsSearchIndex = [
     SettingsSection.collection,
     (l) => l.settingsDefaultsCollectionCardHeader,
     rowKey: 'collection-card-fields-header',
+    revealAlignment: 0,
     keywords: [
       'card',
       'tile',

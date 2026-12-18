@@ -66,8 +66,11 @@ changing your search; **Discard** continues to the filtered Collection without
 another tap.
 
 To choose which of these details appear on
-each row, open **Settings ▸ Collection ▸ Collection card fields**. The
-**Can't be read** warning always shows.
+each row, choose **Row display…** from the **More actions** (**⋮**) menu, or
+open **Settings ▸ Collection ▸ Collection card fields**. An example row there
+changes as you turn each detail off or on. Going back returns you to your
+search as you left it (on a phone, **Back** twice). The **Can't be read** warning always shows. See
+[Collection card fields](./settings.md#collection-card-fields).
 
 *The Collection screen with a search query, the Filters panel open, and matching
 dances visible.*

@@ -2845,6 +2845,33 @@ class AppLocalizationsFr extends AppLocalizations {
       'Choisissez les détails qui apparaissent sur chaque ligne de danse. Tous les champs sont affichés par défaut.';
 
   @override
+  String get settingsCollectionRowExampleLabel =>
+      'Exemple uniquement · pas dans votre collection';
+
+  @override
+  String get settingsCollectionRowExampleSemantics =>
+      'Ligne d’exemple, pas dans votre collection. Elle montre comment vos réglages modifient une ligne de danse.';
+
+  @override
+  String get settingsCollectionRowExampleWarningsNote =>
+      'Les avertissements sur les figures illisibles s’affichent toujours.';
+
+  @override
+  String get settingsCollectionRowExampleTitle => 'Reel d’exemple';
+
+  @override
+  String get settingsCollectionRowExampleAuthor => 'A. Exemple';
+
+  @override
+  String get settingsCollectionRowExampleTag => 'Essai';
+
+  @override
+  String get settingsCollectionRowExampleCustomField => 'Ton';
+
+  @override
+  String get settingsCollectionRowExampleCustomFieldValue => 'Sol';
+
+  @override
   String get settingsDefaultsCollectionCardAuthors => 'Auteurs';
 
   @override
@@ -4575,6 +4602,9 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get collectionSelectDancesTooltip => 'Sélectionner des danses';
+
+  @override
+  String get collectionRowDisplayMenuItem => 'Affichage des lignes…';
 
   @override
   String get collectionManageCustomFieldsTooltip =>

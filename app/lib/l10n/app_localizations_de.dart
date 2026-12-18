@@ -2819,6 +2819,33 @@ class AppLocalizationsDe extends AppLocalizations {
       'Wähle aus, welche Details in jeder Tanzzeile erscheinen. Standardmäßig werden alle Felder angezeigt.';
 
   @override
+  String get settingsCollectionRowExampleLabel =>
+      'Nur ein Beispiel · nicht in deiner Sammlung';
+
+  @override
+  String get settingsCollectionRowExampleSemantics =>
+      'Beispielzeile, nicht in deiner Sammlung. So verändern deine Einstellungen eine Tanzzeile.';
+
+  @override
+  String get settingsCollectionRowExampleWarningsNote =>
+      'Warnungen zu nicht lesbaren Figuren werden immer angezeigt.';
+
+  @override
+  String get settingsCollectionRowExampleTitle => 'Beispiel-Reel';
+
+  @override
+  String get settingsCollectionRowExampleAuthor => 'A. Beispiel';
+
+  @override
+  String get settingsCollectionRowExampleTag => 'Neu';
+
+  @override
+  String get settingsCollectionRowExampleCustomField => 'Tonart';
+
+  @override
+  String get settingsCollectionRowExampleCustomFieldValue => 'G';
+
+  @override
   String get settingsDefaultsCollectionCardAuthors => 'Autoren';
 
   @override
@@ -4547,6 +4574,9 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get collectionSelectDancesTooltip => 'Tänze auswählen';
+
+  @override
+  String get collectionRowDisplayMenuItem => 'Zeilenanzeige…';
 
   @override
   String get collectionManageCustomFieldsTooltip =>
