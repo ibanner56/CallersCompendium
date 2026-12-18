@@ -314,6 +314,21 @@ void main() {
       variant: _platforms,
     );
 
+    testWidgets(
+      "the page's Perform guard reads the observer the app's own actions read",
+      (tester) async {
+        await _pump(tester, size: _wide);
+        await _openRowDisplay(tester);
+        final page = tester.element(find.byKey(_settingsSearch));
+        final root = Navigator.of(page, rootNavigator: true);
+        expect(
+          root.widget.observers.whereType<PerformRouteObserver>(),
+          hasLength(1),
+        );
+        expect(PerformRouteObserver.performingOf(page), isFalse);
+      },
+    );
+
     testWidgets('Ctrl/Cmd-K still opens Quick search', (tester) async {
       await _pump(tester, size: _wide);
       await _openRowDisplay(tester);

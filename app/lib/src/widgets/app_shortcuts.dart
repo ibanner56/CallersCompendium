@@ -13,6 +13,8 @@ library;
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 
+import '../utils/perform_route_observer.dart';
+
 /// Saves the open editor. Handled by the dance and program editors only.
 class SaveIntent extends Intent {
   const SaveIntent();
@@ -111,6 +113,10 @@ const Map<ShortcutActivator, Intent> appShortcuts = {
 /// When [onSearch] returns false (a guide that did not load has no Find), the
 /// key goes on to the app's action, as it would without this scope.
 ///
+/// While a program or dance is being performed, the key does nothing, as the
+/// app's own action does nothing then ([PerformRouteObserver.performingOf]).
+/// No Perform path pushes such a page today; this keeps that so if one does.
+///
 /// It adds no key binding, so a text field's own keys still come first: in a
 /// macOS text field, Ctrl-F still moves the cursor ([appShortcuts]).
 class PageSearchScope extends StatelessWidget {
@@ -131,6 +137,7 @@ class PageSearchScope extends StatelessWidget {
       actions: {
         FocusSearchIntent: CallbackAction<FocusSearchIntent>(
           onInvoke: (intent) {
+            if (PerformRouteObserver.performingOf(context)) return null;
             if (onSearch()) return null;
             // `context` is above this Actions: the app's action takes it.
             return Actions.maybeInvoke<FocusSearchIntent>(context, intent);
