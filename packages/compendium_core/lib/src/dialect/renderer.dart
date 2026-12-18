@@ -280,6 +280,49 @@ class FigureRenderer {
     canonicalizeDiscouragedTerms: true,
   );
 
+  /// [renderSummary] (or, with [canonicalDiscouragedTerms],
+  /// [renderSummaryWithCanonicalDiscouragedTerms]) plus what a **comparison**
+  /// line needs so that two figures that differ only in a param the summary
+  /// leaves out still read differently (#3119 F27, the maintainer's option
+  /// A): a hey's second pair (`pass2`), as " - then partners pass left".
+  /// An unstated pair adds nothing, so the line reads as the summary does.
+  ///
+  /// Display only, and only for a comparison such as [diffFigures]': the
+  /// summary every other screen shows, and the lines the figure reader reads
+  /// back, are unchanged. Calls the overridable summary methods, so a
+  /// renderer subclass's summary carries through.
+  String renderComparisonSummary(
+    Figure figure,
+    Dialect dialect, {
+    bool decimals = false,
+    bool canonicalDiscouragedTerms = false,
+  }) {
+    final summary = canonicalDiscouragedTerms
+        ? renderSummaryWithCanonicalDiscouragedTerms(
+            figure,
+            dialect,
+            decimals: decimals,
+          )
+        : renderSummary(figure, dialect, decimals: decimals);
+    final extra = _comparisonDetail(figure, dialect);
+    return extra.isEmpty ? summary : '$summary - $extra';
+  }
+
+  /// The words [renderComparisonSummary] adds for [figure], or ''.
+  String _comparisonDetail(Figure figure, Dialect dialect) {
+    if (figure.isCustom || figure.isContainer) return '';
+    if (taxonomy.resolve(figure.move)?.id != 'hey') return '';
+    final pass2 = figure.params['pass2'];
+    if (pass2 is! String || pass2 == ParamVocab.unspecified) return '';
+    final sh = taxonomy.effectiveParams(figure)['shoulder'];
+    final other = sh == 'right'
+        ? 'left'
+        : sh == 'left'
+        ? 'right'
+        : _displayScalar(sh);
+    return 'then ${_displayGroup(pass2, dialect)} pass $other';
+  }
+
   String _renderSummary(
     Figure figure,
     Dialect dialect, {
