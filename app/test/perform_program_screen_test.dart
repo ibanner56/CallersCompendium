@@ -3096,6 +3096,46 @@ void main() {
         expect(find.text('Slot 2 of 3'), findsOneWidget);
       });
 
+      testWidgets('opened from the toolbar with the keyboard, the slot keys '
+          'still reach it', (tester) async {
+        await pumpThree(tester);
+        final toggle = find.byKey(const ValueKey('perform-walkthrough-toggle'));
+        Focus.of(
+          tester.element(
+            find.descendant(of: toggle, matching: find.byType(Icon)),
+          ),
+        ).requestFocus();
+        await tester.pumpAndSettle();
+        await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+        await tester.pumpAndSettle();
+        expect(find.byType(PerformWalkthroughOverlay), findsOneWidget);
+        await tester.sendKeyEvent(LogicalKeyboardKey.arrowRight);
+        await tester.pumpAndSettle();
+        expectClosedOn('Slot 3 of 3', 'Third Dance');
+      });
+
+      // The agent's call (#3117): an alternate is another card, so Show
+      // alternate closes the walkthrough as the slot changes do.
+      testWidgets('Show alternate', (tester) async {
+        final data = await _dataWith([
+          _dance(id: 'd1', title: 'First Dance', walkthrough: 'A1: swing.'),
+          _dance(id: 'd1b', title: 'Backup Dance', walkthrough: 'B1: hey.'),
+        ]);
+        await _pumpProgram(
+          tester,
+          program: _program([
+            _slot(id: 's1', position: 0, danceId: 'd1'),
+            _slot(id: 's1b', position: 1, danceId: 'd1b', isAlt: true),
+          ]),
+          data: data,
+        );
+        await openWalkthrough(tester);
+        await tester.tap(find.byKey(const ValueKey('perform-alt-swap')));
+        await tester.pumpAndSettle();
+        expect(_textOf(tester, 'perform-title'), 'Backup Dance');
+        expect(find.byType(PerformWalkthroughOverlay), findsNothing);
+      });
+
       testWidgets('Jump to slot', (tester) async {
         await pumpThree(tester);
         await openWalkthrough(tester);
@@ -3209,6 +3249,40 @@ void main() {
 
         expect(await repos.settings.get(kPerformTextScaleKey), 1.8);
         expect(await repos.settings.get(kAutoSizePerformKey), isTrue);
+      });
+
+      testWidgets('auto-size turned back on while it is open is restored '
+          'after a later adjustment', (tester) async {
+        await pumpOne(tester, autoSize: true);
+        final toggle = find.byKey(const ValueKey('perform-autosize-toggle'));
+        bool fitting() => tester.widget<IconButton>(toggle).isSelected!;
+        await tester.tap(
+          find.byKey(const ValueKey('perform-walkthrough-close')),
+        );
+        await tester.pumpAndSettle();
+        await tester.tap(find.byKey(const ValueKey('decrease-text-size')));
+        await tester.pumpAndSettle();
+        expect(fitting(), isFalse);
+
+        // Opened on an adjusted card, then auto-size turned back on: from
+        // there the card is auto-sizing, so a teaching adjustment is undone.
+        await tester.tap(
+          find.byKey(const ValueKey('perform-walkthrough-toggle')),
+        );
+        await tester.pumpAndSettle();
+        await tester.tap(toggle);
+        await tester.pumpAndSettle();
+        expect(fitting(), isTrue);
+        final fitted = scaleOf(tester, cardTitle);
+        await tester.tap(find.byKey(const ValueKey('decrease-text-size')));
+        await tester.pumpAndSettle();
+        expect(fitting(), isFalse);
+        await tester.tap(
+          find.byKey(const ValueKey('perform-walkthrough-close')),
+        );
+        await tester.pumpAndSettle();
+        expect(fitting(), isTrue);
+        expect(scaleOf(tester, cardTitle), closeTo(fitted, 1e-9));
       });
 
       testWidgets('an adjustment made before opening it is kept', (
