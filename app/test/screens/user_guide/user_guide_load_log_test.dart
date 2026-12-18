@@ -1,5 +1,3 @@
-import 'dart:typed_data';
-
 import 'package:compendium_app/src/diagnostics/crash_reporter.dart';
 import 'package:compendium_app/src/diagnostics/error_log.dart';
 import 'package:compendium_app/src/screens/user_guide/user_guide_screen.dart';
