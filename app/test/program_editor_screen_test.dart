@@ -139,6 +139,32 @@ Widget _saveShortcuts(Widget child) => Shortcuts(
   child: child,
 );
 
+/// Scrolls [finder]'s widget into view, as `tester.ensureVisible` does, but
+/// moves each enclosing scrollable only as far as it must.
+///
+/// `tester.ensureVisible` aligns the widget's leading edge with the start of
+/// *every* scrollable around it, the editor's Editor/Matrix [TabBarView]
+/// included. On the two-pane layout the inline picker fills the right half of
+/// the page, so revealing anything in it slides that view more than half a page
+/// sideways, and the view settles on the Matrix tab: the Editor tab, with the
+/// picker and its open search panel, is then no longer built.
+///
+/// Two passes, because each policy scrolls one way only: `keepVisibleAtEnd`
+/// brings up a widget below the view, then `keepVisibleAtStart` brings down
+/// one above it (and keeps the top of a widget taller than the view).
+Future<void> _reveal(WidgetTester tester, Finder finder) async {
+  for (final policy in const [
+    ScrollPositionAlignmentPolicy.keepVisibleAtEnd,
+    ScrollPositionAlignmentPolicy.keepVisibleAtStart,
+  ]) {
+    await Scrollable.ensureVisible(
+      tester.element(finder),
+      alignmentPolicy: policy,
+    );
+    await tester.pump();
+  }
+}
+
 /// One dialect for every form from [notifier], or each form's own from
 /// [byForm] when given.
 Widget _dialectScope(
@@ -456,6 +482,74 @@ class _EditorHostState extends State<_EditorHost> {
 }
 
 void main() {
+  testWidgets('revealing something in the wide-layout picker brings it into '
+      'view and keeps the Editor tab, above or below the view', (tester) async {
+    final repos = openTestRepositories();
+    // ignore: unused_result
+    await repos.tags.upsert(Tag(id: 't1', name: 'Workshop'));
+    for (var i = 0; i < 40; i++) {
+      await repos.dances.create(
+        _dance(id: 'd$i', title: 'Dance $i', tagIds: const ['t1']),
+      );
+    }
+    await _pumpBuilder(tester, repos, size: const Size(1200, 700));
+    final picker = find.byKey(const ValueKey('inline-picker'));
+    Finder inPicker(Finder f) => find.descendant(of: picker, matching: f);
+    final tabs = tester.widget<TabBar>(find.byType(TabBar)).controller!;
+    expect(tabs.index, 0);
+    final filters = inPicker(
+      find.byKey(const ValueKey('picker-filters-panel')),
+    );
+    await tester.tap(filters);
+    await tester.pumpAndSettle();
+    final list = inPicker(
+      find.byWidgetPredicate(
+        (w) => w is Scrollable && w.axisDirection == AxisDirection.down,
+      ),
+    ).last;
+    final position = tester.state<ScrollableState>(list).position;
+    final view = tester.getRect(list);
+
+    Future<void> expectRevealed(Finder target) async {
+      await _reveal(tester, target);
+      await tester.pumpAndSettle();
+      expect(tabs.index, 0, reason: 'still on the Editor tab');
+      final shown = tester.getRect(target);
+      expect(shown.top, greaterThanOrEqualTo(view.top));
+      expect(shown.bottom, lessThanOrEqualTo(view.bottom));
+    }
+
+    // Above the view: the open panel's tag, scrolled just past the top edge
+    // (still built, inside the list's cache extent).
+    final tag = inPicker(
+      find.byKey(const ValueKey('tag-t1'), skipOffstage: false),
+    );
+    position.jumpTo(tester.getRect(tag).bottom - view.top);
+    await tester.pumpAndSettle();
+    expect(tester.getRect(tag).bottom, lessThanOrEqualTo(view.top));
+    await expectRevealed(tag);
+
+    // Below the view: the first dance tile that runs past its bottom edge, with
+    // the panel closed so the tiles start on screen.
+    await _reveal(tester, filters);
+    await tester.tap(filters);
+    await tester.pumpAndSettle();
+    position.jumpTo(0);
+    await tester.pumpAndSettle();
+    final below =
+        [
+          for (var i = 0; i < 40; i++)
+            inPicker(
+              find.byKey(ValueKey('picker-tile-d$i'), skipOffstage: false),
+            ),
+        ].firstWhere(
+          (tile) =>
+              tile.evaluate().isNotEmpty &&
+              tester.getRect(tile).bottom > view.bottom,
+        );
+    await expectRevealed(below);
+  });
+
   testWidgets('adding dances: the picker names each filter as a chip, and a '
       'chip removes only its own (#3087)', (tester) async {
     final repos = openTestRepositories();
@@ -470,10 +564,7 @@ void main() {
       _dance(id: 'easy', title: 'Easy Only', tagIds: const ['t2']),
     );
     await repos.dances.create(_dance(id: 'none', title: 'No Tags'));
-    // Tall enough that nothing scrolls: once ensureVisible has scrolled this
-    // layout, the open Filters panel is no longer built (seen before #3087
-    // too).
-    await _pumpBuilder(tester, repos, size: const Size(1200, 3200));
+    await _pumpBuilder(tester, repos);
     final picker = find.byKey(const ValueKey('inline-picker'));
     Finder inPicker(Finder f) => find.descendant(of: picker, matching: f);
     Set<String> listed() => {
@@ -492,9 +583,11 @@ void main() {
     await tester.pumpAndSettle();
     for (final id in ['t1', 't2']) {
       final tag = inPicker(find.byKey(ValueKey('tag-$id')));
+      await _reveal(tester, tag);
       await tester.tap(tag);
       await tester.pumpAndSettle();
     }
+    await _reveal(tester, filters);
     await tester.tap(filters);
     await tester.pumpAndSettle();
     expect(listed(), {'both'});
@@ -716,7 +809,7 @@ void main() {
 
     await _expandMoreDetails(tester);
     final toggle = find.byKey(const ValueKey('program-hide-alternates'));
-    await tester.ensureVisible(toggle);
+    await _reveal(tester, toggle);
     await tester.pumpAndSettle();
     // Default is off.
     expect(tester.widget<SwitchListTile>(toggle).value, isFalse);
@@ -765,7 +858,7 @@ void main() {
     Future<void> openPicker(WidgetTester tester) async {
       await _expandMoreDetails(tester);
       final field = find.byKey(const ValueKey('program-dialect'));
-      await tester.ensureVisible(field);
+      await _reveal(tester, field);
       await tester.pumpAndSettle();
       await tester.tap(field);
       await tester.pumpAndSettle();
@@ -843,7 +936,7 @@ void main() {
       );
 
       await _expandMoreDetails(tester);
-      await tester.ensureVisible(find.byKey(const ValueKey('program-dialect')));
+      await _reveal(tester, find.byKey(const ValueKey('program-dialect')));
       await tester.pumpAndSettle();
       expect(find.text('Gone (unavailable)'), findsOneWidget);
 
@@ -7177,7 +7270,7 @@ void main() {
   group('stale program copies (GIG-3)', () {
     Future<void> setStatusPerformed(WidgetTester tester) async {
       await _expandMoreDetails(tester);
-      await tester.ensureVisible(find.byKey(const ValueKey('program-status')));
+      await _reveal(tester, find.byKey(const ValueKey('program-status')));
       await tester.tap(find.byKey(const ValueKey('program-status')));
       await tester.pumpAndSettle();
       await tester.tap(find.text('Performed').last);
