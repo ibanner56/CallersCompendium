@@ -116,6 +116,8 @@ const Map<ShortcutActivator, Intent> appShortcuts = {
 /// While a program or dance is being performed, the key does nothing, as the
 /// app's own action does nothing then ([PerformRouteObserver.performingOf]).
 /// No Perform path pushes such a page today; this keeps that so if one does.
+/// An action of the page's own below this scope (a loaded guide's Find) takes
+/// the key first, so it keeps the same guard itself.
 ///
 /// It adds no key binding, so a text field's own keys still come first: in a
 /// macOS text field, Ctrl-F still moves the cursor ([appShortcuts]).
