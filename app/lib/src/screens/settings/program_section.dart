@@ -408,7 +408,8 @@ class _ProgramSectionState extends State<ProgramSection> {
 }
 
 /// The Program section's controls, grouped by subsection (Venues, Programs,
-/// Performance, Calling history). Pure presentation — its parent owns the
+/// Sharing, Perform mode, the three Calling history groups, Calendar). Pure
+/// presentation — its parent owns the
 /// notifiers and persistence.
 class _ProgramView extends StatelessWidget {
   const _ProgramView({

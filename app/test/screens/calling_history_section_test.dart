@@ -286,6 +286,59 @@ void main() {
       expect(neverIncluded, findsOne);
     });
 
+    testWidgets('the message wraps at 2x text at 320 dp in every locale', (
+      tester,
+    ) async {
+      await tester.binding.setSurfaceSize(const Size(320, 900));
+      addTearDown(() => tester.binding.setSurfaceSize(null));
+      final repos = openTestRepositories();
+      await repos.dances.create(dance('d1', 'Petronella'));
+      await repos.programs.create(
+        program(
+          id: 'p1',
+          title: 'Autumn Ball',
+          slots: [
+            ProgramSlot(id: 's1', position: 0, danceId: 'd1', isAlt: true),
+          ],
+        ),
+      );
+      for (final locale in AppLocalizations.supportedLocales) {
+        await tester.pumpWidget(
+          MaterialApp(
+            locale: locale,
+            localizationsDelegates: testLocalizationsDelegates,
+            supportedLocales: testSupportedLocales,
+            home: MediaQuery(
+              data: const MediaQueryData(
+                size: Size(320, 900),
+                textScaler: TextScaler.linear(2),
+              ),
+              child: Scaffold(
+                body: SingleChildScrollView(
+                  child: CallingHistorySection(
+                    repositories: repos,
+                    danceId: 'd1',
+                    performedOnly: false,
+                    trackAllCallers: true,
+                    onOpenProgram: (_) {},
+                  ),
+                ),
+              ),
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+        expect(noneCounts, findsOne, reason: '$locale');
+        final text = tester.widget<Text>(
+          find.descendant(of: noneCounts, matching: find.byType(Text)),
+        );
+        // Wrapping, not clipping: no line limit and no ellipsis.
+        expect(text.maxLines, isNull, reason: '$locale');
+        expect(text.overflow, isNot(TextOverflow.ellipsis), reason: '$locale');
+        expect(tester.takeException(), isNull, reason: '$locale');
+      }
+    });
+
     testWidgets('turning the gate off replaces the message with the rows', (
       tester,
     ) async {

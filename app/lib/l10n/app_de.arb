@@ -3540,7 +3540,7 @@
   "@settingsGeneralRequireEventDateForHistoryTitle": {
     "x-sourceSha256": "f62790f3e48e6bd9f8b81f3fee8782bbeba76923cdb1d175e50df7d053afe6a2"
   },
-  "settingsGeneralRequireEventDateForHistorySubtitle": "Legt fest, was als gecallt zählt. Wenn aktiviert, zählt ein Programm ohne Veranstaltungsdatum nirgends im Calling-Verlauf, bis du ihm eines gibst. Duplizierte und empfangene Programme kommen ohne Datum an. Wenn deaktiviert, zählt ein Programm unabhängig davon, ob es ein Datum hat. Ein Programm, das dies ausschließt, bleibt ausgeschlossen, was auch immer die Einstellungen zu Datierung und Sortierung sagen.",
+  "settingsGeneralRequireEventDateForHistorySubtitle": "Legt fest, was als gecallt zählt. Wenn aktiviert, zählt ein Programm ohne Veranstaltungsdatum nirgends im Calling-Verlauf, bis du ihm eines gibst. Duplizierte und empfangene Programme kommen ohne Datum an. Wenn deaktiviert, zählt ein Programm unabhängig davon, ob es ein Datum hat. Ein Programm, das hierdurch ausgeschlossen wird, bleibt ausgeschlossen, was auch immer die Einstellungen zu Datierung und Sortierung sagen.",
   "@settingsGeneralRequireEventDateForHistorySubtitle": {
     "x-sourceSha256": "8fd6db7fa202a2d2079e8b78b79278974fc073daf82e1fe40ac630701a32af22"
   },

@@ -631,12 +631,15 @@ The detail view brings together:
 - **Links** — to the source, a video, and related dances. The section starts
   folded so a long list doesn't push the rest of the page down, and its
   heading says how many links it holds; select **Links** to open it.
-- **Calling history** — which of your [programs](./glossary.md#program) include
-  this dance, the venues where you have called it more than once, and, for
-  programs with a break, how often it fell in the first or second half.
-  [Settings](./settings.md#calling-history) decide whether this counts only
-  slots you marked performed, or every program that contains the dance. An
-  alternate counts only once you mark it performed.
+- **Calling history** — which of your [programs](./glossary.md#program) count
+  as calling this dance, the venues where you have called it more than once,
+  and, for programs with a break, how often it fell in the first or second
+  half. The settings under [What counts](./settings.md#what-counts) decide
+  which programs count: only slots you marked performed or every program that
+  contains the dance, whether a program needs an event date, and whether
+  another caller's programs count. An alternate counts only once you mark it
+  performed. If none counts, the section says whether the dance is in no
+  program or in programs those settings leave out.
   Each row names **Event date**, **Marked date**, or **Program last edited**
   separately from **Marked performed** or **Not marked performed**. No mark
   does not mean the dance was not performed. Choose **About calling history**
