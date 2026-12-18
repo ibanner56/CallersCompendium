@@ -213,6 +213,39 @@ void main() {
       expect(find.text(noteText), findsNothing);
     });
 
+    testWidgets('the Show note button is announced with its line', (
+      tester,
+    ) async {
+      final handle = tester.ensureSemantics();
+      final l10n = await AppLocalizations.delegate.load(const Locale('en'));
+      final result = compare(
+        Figure(move: 'swing', params: {'who': 'neighbors'}),
+        Figure(
+          move: 'swing',
+          params: {'who': 'partners'},
+          note: 'long swing',
+        ),
+      );
+      await _pump(tester, result);
+      final added = result.entries.singleWhere((e) => e.note.isNotEmpty);
+      expect(
+        tester.getSemantics(
+          find.widgetWithText(TextButton, l10n.importReviewVariationShowNote),
+        ),
+        matchesSemantics(
+          label: l10n.importReviewVariationShowNote,
+          hint: added.displayText,
+          isButton: true,
+          hasTapAction: true,
+          hasFocusAction: true,
+          isFocusable: true,
+          hasEnabledState: true,
+          isEnabled: true,
+        ),
+      );
+      handle.dispose();
+    });
+
     testWidgets('a line with no note offers no button', (tester) async {
       final l10n = await AppLocalizations.delegate.load(const Locale('en'));
       await _pump(

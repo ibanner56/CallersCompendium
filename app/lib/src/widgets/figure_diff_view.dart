@@ -105,21 +105,24 @@ class _FigureDiffViewState extends State<FigureDiffView> {
             start: AppSpacing.md + AppSpacing.xxs,
           ),
           // The line it belongs to, so a screen reader can tell several
-          // Show note buttons apart.
-          child: Semantics(
-            hint: entry.displayText,
-            child: TextButton(
-            key: ValueKey('figure-diff-note-toggle-$index'),
-            style: TextButton.styleFrom(minimumSize: const Size(48, 48)),
-            onPressed: () => setState(() {
-              if (!_shownNotes.remove(index)) _shownNotes.add(index);
-            }),
-            child: Text(
-              shown
-                  ? l10n.importReviewVariationHideNote
-                  : l10n.importReviewVariationShowNote,
+          // Show note buttons apart. Merged, so the hint is on the button's
+          // own node rather than an unannounced parent.
+          child: MergeSemantics(
+            child: Semantics(
+              hint: entry.displayText,
+              child: TextButton(
+                key: ValueKey('figure-diff-note-toggle-$index'),
+                style: TextButton.styleFrom(minimumSize: const Size(48, 48)),
+                onPressed: () => setState(() {
+                  if (!_shownNotes.remove(index)) _shownNotes.add(index);
+                }),
+                child: Text(
+                  shown
+                      ? l10n.importReviewVariationHideNote
+                      : l10n.importReviewVariationShowNote,
+                ),
+              ),
             ),
-          ),
           ),
         ),
         if (shown)

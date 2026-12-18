@@ -5773,8 +5773,7 @@ class _ImportReviewScreenState extends State<ImportReviewScreen> {
                 style: labelStyle,
               ),
             ),
-          if (figureless && verdict.possibleMatchIds.isNotEmpty)
-            noFiguresNote,
+          if (figureless && verdict.possibleMatchIds.isNotEmpty) noFiguresNote,
           if (withheld.isNotEmpty) _withheldNote(i, l10n),
         ];
         if (header.isEmpty) return group;
