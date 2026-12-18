@@ -16,6 +16,18 @@ class PerformRouteObserver extends NavigatorObserver {
 
   bool get performing => _performing.value;
 
+  /// Whether a Perform route is in the stack of the app's root navigator, as
+  /// the [PerformRouteObserver] registered on it sees it; false when it has
+  /// none. For an action below the root that must keep quiet during Perform
+  /// as the root's own actions do (`PageSearchScope`).
+  static bool performingOf(BuildContext context) {
+    final navigator = Navigator.maybeOf(context, rootNavigator: true);
+    if (navigator == null) return false;
+    return navigator.widget.observers.whereType<PerformRouteObserver>().any(
+      (observer) => observer.performing,
+    );
+  }
+
   /// Whether a Perform route is in the stack, notifying when that changes.
   ValueListenable<bool> get performingChanges => _performing;
 

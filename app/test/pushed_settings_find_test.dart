@@ -6,11 +6,17 @@
 // (`PageSearchScope`), wherever the focus is on it, and Ctrl/Cmd-K and the
 // pages pushed over it keep the app's own behaviour.
 // `docs/user/accessibility.md` "Using the keyboard".
+import 'dart:async';
+import 'dart:convert' show utf8;
+
 import 'package:compendium_app/main.dart';
 import 'package:compendium_app/src/data/app_database.dart';
 import 'package:compendium_app/src/screens/settings_screen.dart';
 import 'package:compendium_app/src/screens/user_guide/user_guide_screen.dart';
+import 'package:compendium_app/src/utils/perform_route_observer.dart';
 import 'package:compendium_app/src/widgets/app_shortcuts.dart';
+import 'package:compendium_app/src/widgets/command_palette.dart'
+    show performRouteName;
 import 'package:compendium_core/compendium_core.dart';
 import 'package:drift/drift.dart' show driftRuntimeOptions;
 import 'package:flutter/foundation.dart';
@@ -137,6 +143,28 @@ final Finder _pushedSettings = find.byWidgetPredicate(
   skipOffstage: false,
 );
 
+/// What a `PopScope(canPop: false)` registers on its route: a page that asks
+/// before it closes. Counts the times it was asked.
+class _AskingPopEntry extends PopEntry<Object?> {
+  final ValueNotifier<bool> _canPop = ValueNotifier(false);
+  int asked = 0;
+
+  @override
+  ValueListenable<bool> get canPopNotifier => _canPop;
+
+  @override
+  void onPopInvokedWithResult(bool didPop, Object? result) {
+    if (!didPop) asked++;
+  }
+
+  void dispose() => _canPop.dispose();
+}
+
+/// The asset key a `flutter/assets` message asks for.
+String _assetKey(ByteData? message) => utf8.decode(
+  message!.buffer.asUint8List(message.offsetInBytes, message.lengthInBytes),
+);
+
 TextField _searchField(WidgetTester tester) =>
     tester.widget<TextField>(find.byKey(_settingsSearch));
 
@@ -238,6 +266,35 @@ void main() {
     );
 
     testWidgets(
+      'on a narrow window, a section page that asks before it closes is '
+      'asked, and stays',
+      (tester) async {
+        await _pump(tester, size: _narrow);
+        await _openRowDisplay(tester);
+        expect(find.byKey(_settingsSearch).hitTestable(), findsNothing);
+        // No section page asks today. This one does, as a `PopScope(canPop:
+        // false)` on it would: the same entry, registered on its route.
+        final sectionRoute = ModalRoute.of(
+          tester.element(find.byType(BackButton).hitTestable()),
+        )!;
+        final guard = _AskingPopEntry();
+        addTearDown(guard.dispose);
+        sectionRoute.registerPopEntry(guard);
+
+        await _press(tester, LogicalKeyboardKey.keyF);
+
+        expect(guard.asked, 1);
+        expect(sectionRoute.isCurrent, isTrue);
+        expect(find.byKey(_settingsSearch).hitTestable(), findsNothing);
+        expect(find.byKey(_palette), findsNothing);
+        expect(_pushedSettings, findsOneWidget);
+        // Off the route while it is still mounted, as a PopScope leaving it is.
+        sectionRoute.unregisterPopEntry(guard);
+      },
+      variant: _platforms,
+    );
+
+    testWidgets(
       'on a narrow window, back from the section page, the key focuses the '
       'search box',
       (tester) async {
@@ -254,6 +311,34 @@ void main() {
         expect(find.byKey(_palette), findsNothing);
       },
       variant: _platforms,
+    );
+
+    testWidgets(
+      "the page's Perform guard sees a Perform route on the app's navigator",
+      (tester) async {
+        await _pump(tester, size: _wide);
+        await _openRowDisplay(tester);
+        final page = tester.element(find.byKey(_settingsSearch));
+        expect(PerformRouteObserver.performingOf(page), isFalse);
+
+        // A route named as Perform's is, on the app's own navigator: the
+        // observer the app's actions read must see it, and so must the guard.
+        final root = Navigator.of(page, rootNavigator: true);
+        unawaited(
+          root.push(
+            MaterialPageRoute<void>(
+              settings: const RouteSettings(name: performRouteName),
+              builder: (_) => const Scaffold(body: Text('performing')),
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+        expect(PerformRouteObserver.performingOf(page), isTrue);
+
+        root.pop();
+        await tester.pumpAndSettle();
+        expect(PerformRouteObserver.performingOf(page), isFalse);
+      },
     );
 
     testWidgets('Ctrl/Cmd-K still opens Quick search', (tester) async {
@@ -315,7 +400,9 @@ void main() {
   });
 
   group('the guide pushed from a pushed Settings', () {
-    Future<void> openGuide(WidgetTester tester) async {
+    /// Opens the guide; with [loads] false, waits for the state a guide
+    /// that did not load shows instead of its Find button.
+    Future<void> openGuide(WidgetTester tester, {bool loads = true}) async {
       await _pump(tester, size: _wide);
       await _openRowDisplay(tester);
       await tester.tap(find.byKey(const ValueKey('settings-nav-about')));
@@ -331,7 +418,9 @@ void main() {
       expect(find.byType(UserGuideScreen), findsOneWidget);
       await pumpUntilFound(
         tester,
-        find.byKey(const ValueKey('user-guide-find-button')),
+        find.byKey(
+          ValueKey(loads ? 'user-guide-find-button' : 'user-guide-open-online'),
+        ),
       );
       await tester.pumpAndSettle();
     }
@@ -359,6 +448,35 @@ void main() {
       expect(find.byKey(_palette), findsNothing);
     }, variant: _platforms);
 
+    testWidgets(
+      'a guide that did not load passes the key on: Quick search opens',
+      (tester) async {
+        // Every guide page fails to read; the rest of the app's assets load.
+        final messenger = tester.binding.defaultBinaryMessenger;
+        messenger.allMessagesHandler = (channel, handler, message) {
+          if (channel == 'flutter/assets' &&
+              _assetKey(message).startsWith('assets/docs/user/')) {
+            return Future.value();
+          }
+          return handler != null
+              ? handler(message)
+              : messenger.delegate.send(channel, message);
+        };
+        addTearDown(() => messenger.allMessagesHandler = null);
+        await openGuide(tester, loads: false);
+        expect(
+          find.byKey(const ValueKey('user-guide-find-button')),
+          findsNothing,
+        );
+
+        await _press(tester, LogicalKeyboardKey.keyF);
+
+        expect(find.byKey(_palette), findsOneWidget);
+        expect(find.byKey(_guideFindField), findsNothing);
+      },
+      variant: _platforms,
+    );
+
     testWidgets('Ctrl/Cmd-K still opens Quick search', (tester) async {
       await openGuide(tester);
 
@@ -372,14 +490,30 @@ void main() {
   group('PageSearchScope', () {
     /// A page in a scope whose search takes the key when [takes] says so, in
     /// an app whose own action counts the keys that reach it.
+    ///
+    /// With [overPerform], the page is pushed over a route named as Perform's
+    /// is, in an app that watches its routes as the real one does
+    /// ([PerformRouteObserver]): no Perform path pushes a Settings or a guide
+    /// today, but the key must stay quiet there if one ever does.
     Future<({List<int> app, List<int> page})> pumpScope(
       WidgetTester tester, {
       required bool takes,
+      bool overPerform = false,
     }) async {
       final app = <int>[];
       final page = <int>[];
+      Widget scoped() => PageSearchScope(
+        onSearch: () {
+          page.add(1);
+          return takes;
+        },
+        child: const Scaffold(body: Text('page')),
+      );
+      final navigator = GlobalKey<NavigatorState>();
       await tester.pumpWidget(
         MaterialApp(
+          navigatorKey: navigator,
+          navigatorObservers: [PerformRouteObserver()],
           shortcuts: {...WidgetsApp.defaultShortcuts, ...appShortcuts},
           actions: {
             ...WidgetsApp.defaultActions,
@@ -387,16 +521,28 @@ void main() {
               onInvoke: (_) => app.add(1),
             ),
           },
-          home: PageSearchScope(
-            onSearch: () {
-              page.add(1);
-              return takes;
-            },
-            child: const Scaffold(body: Text('page')),
-          ),
+          home: overPerform ? const Scaffold(body: Text('home')) : scoped(),
         ),
       );
       await tester.pumpAndSettle();
+      if (overPerform) {
+        unawaited(
+          navigator.currentState!.push(
+            MaterialPageRoute<void>(
+              settings: const RouteSettings(name: performRouteName),
+              builder: (_) => const Scaffold(body: Text('performing')),
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+        unawaited(
+          navigator.currentState!.push(
+            MaterialPageRoute<void>(builder: (_) => scoped()),
+          ),
+        );
+        await tester.pumpAndSettle();
+        expect(find.text('page'), findsOneWidget);
+      }
       return (app: app, page: page);
     }
 
@@ -417,6 +563,18 @@ void main() {
         await _press(tester, LogicalKeyboardKey.keyF);
         expect(counts.page, [1]);
         expect(counts.app, [1]);
+      },
+      variant: _platforms,
+    );
+
+    testWidgets(
+      "over Perform, the key does nothing, as the app's own action does "
+      'nothing there',
+      (tester) async {
+        final counts = await pumpScope(tester, takes: true, overPerform: true);
+        await _press(tester, LogicalKeyboardKey.keyF);
+        expect(counts.page, isEmpty);
+        expect(counts.app, isEmpty);
       },
       variant: _platforms,
     );

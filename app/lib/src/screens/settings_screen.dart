@@ -307,12 +307,18 @@ class _SettingsScreenState extends State<SettingsScreen> {
   /// from [route] to this page and focuses its search box, as the shell does
   /// for its own Settings. Settings search covers every section.
   ///
-  /// It pops without asking: no section page has a `PopScope`. One that gains
-  /// one (unsaved edits) must ask first here, as the shell's
-  /// `_returnToShellThen` does.
+  /// A section page that would ask before it closes (a `PopScope` that says
+  /// it cannot pop) is asked, as the back button asks it, and stays: the key
+  /// is taken, and the search box is not focused, as the shell's
+  /// `_returnToShellThen` stops at such a page.
   bool _searchFromSectionPage(Route<void> route) {
     if (!route.isCurrent) return false;
-    route.navigator!.pop();
+    final navigator = route.navigator!;
+    if (route.popDisposition == RoutePopDisposition.doNotPop) {
+      unawaited(navigator.maybePop());
+      return true;
+    }
+    navigator.pop();
     return _focusSearch();
   }
 

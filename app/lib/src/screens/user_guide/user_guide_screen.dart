@@ -5,6 +5,7 @@ import '../../../l10n/app_localizations.dart';
 import '../../diagnostics/error_log.dart';
 import '../../theme/app_spacing.dart';
 import '../../utils/launch_external_url.dart';
+import '../../utils/perform_route_observer.dart';
 import '../../widgets/app_shortcuts.dart';
 import 'user_guide_doc_view.dart';
 import 'user_guide_docs.dart';
@@ -528,11 +529,16 @@ class _UserGuideScreenState extends State<UserGuideScreen> {
         // when the focus is elsewhere on the Guide tab). Only a loaded guide
         // has the action: an action that is there but disabled would still
         // swallow the key, so a guide that failed to load leaves it to the
-        // app's own action, Quick search.
+        // app's own action, Quick search. While a program or dance is being
+        // performed the key does nothing here, as the app's own action does
+        // nothing then (`PageSearchScope`).
         return Actions(
           actions: {
             FocusSearchIntent: CallbackAction<FocusSearchIntent>(
-              onInvoke: (_) => _openFindFromKey(),
+              onInvoke: (_) {
+                if (PerformRouteObserver.performingOf(context)) return null;
+                return _openFindFromKey();
+              },
             ),
           },
           child: _frame(
